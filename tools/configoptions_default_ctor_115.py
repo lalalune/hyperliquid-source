@@ -271,6 +271,12 @@ class ConfigOptions:
 
     def apply_override(self, offset, value):
         """Apply one post-ctor site override, by field offset."""
+        # The offset names a modelled field exactly, like the
+        # delimiter and call-site text: a str subclass spelling
+        # "+0x00" is not that field name.
+        if type(offset) is not str:
+            raise ValueError("unknown ConfigOptions offset %r"
+                             % (offset,))
         if offset == "+0x00":
             self.set_flag(0, value)
         elif offset == "+0x01":
@@ -399,7 +405,15 @@ def site_config(call_site):
 def bbtopen_gate(name_present, transform_present):
     """BlockBasedTable::Open constructs only when a stored prefix-extractor
     name exists and no transform is instantiated yet."""
-    return bool(name_present) and not bool(transform_present)
+    # Presence is an exact bool spelling: bool() would read the
+    # text "false" (or 1) as a stored name / instantiated
+    # transform, flipping the gate on a value no presence test
+    # in the window can produce.
+    if type(name_present) is not bool:
+        raise ValueError("name presence must be an exact bool")
+    if type(transform_present) is not bool:
+        raise ValueError("transform presence must be an exact bool")
+    return name_present and not transform_present
 
 
 def persist_scalar30(db_options_220):
