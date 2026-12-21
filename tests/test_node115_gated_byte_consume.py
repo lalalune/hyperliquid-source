@@ -144,6 +144,13 @@ class ExactImageTests(unittest.TestCase):
         class ImageBytes(bytes):
             pass
 
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+
+        class ForgedBytes(bytes, metaclass=LyingMeta):
+            pass
+
         section = {'address': 0, 'offset': 0, 'size': 16}
         for image in (bytearray(b'\x7fELF\x02\x01' + b'\0' * 100),
                       ImageBytes(b'\x7fELF\x02\x01' + b'\0' * 100)):
