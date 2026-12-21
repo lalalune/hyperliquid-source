@@ -161,11 +161,26 @@ class StepFill:
         else:
             # The TLS perf byte is one byte: 0x101 reads as 1.
             if _exact(cfg.get("perf_byte", 0), "perf byte", 0xFF) > 1:
-                if type(self.counters) is not dict or type(
-                        self.counters.get("perf_148")) is not int:
-                    raise ValueError("perf counter must be an exact int")
+                # The perf counter is a native qword slot: only an
+                # exact str key spells it (a str-subclass key
+                # hash-equals "perf_148" without being it), and a
+                # wide/negative preset wraps at qword width instead
+                # of counting past 2**64. Validate before the
+                # helper runs, then re-read after it: the helper
+                # must not leave a bool/non-integer spelling for
+                # the increment to silently alias.
+                def perf_counter():
+                    if type(self.counters) is not dict or not any(
+                            type(key) is str and key == "perf_148"
+                            for key in self.counters):
+                        raise ValueError(
+                            "perf counter must be an exact int")
+                    return _exact(self.counters["perf_148"],
+                                  "perf counter")
+                perf_counter()
                 self._call("perf_helper")
-                self.counters["perf_148"] += 1
+                self.counters["perf_148"] = (
+                    perf_counter() + 1) & ((1 << 64) - 1)
             self._call("inner_advance")
             self.valid = _flag(self._call("inner_valid"), "inner_valid")
         width = _exact(cfg.get("width", 0), "width")
