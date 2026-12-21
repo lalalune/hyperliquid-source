@@ -19,6 +19,7 @@ pub mod oracle_compute;
 pub mod oracle_notional;
 pub mod oracle_update;
 pub mod oracle_write;
+pub mod portfolio_margin_sim;
 pub mod position_risk;
 pub mod position_summary;
 pub mod reference_oracle;
@@ -46,8 +47,7 @@ pub use node115_outcome_record_msgpack as outcome_record_msgpack;
 pub use node115_position_transition as position_transition;
 
 /// Pinned SHA-256 digest of Linux x86-64 node #115 (`artifacts/node/115/hl-node`).
-pub const TARGET_SHA256: &str =
-    "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301";
+pub const TARGET_SHA256: &str = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301";
 
 /// 20-byte account address.
 pub type Address = [u8; 20];
