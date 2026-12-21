@@ -8,6 +8,7 @@ mod action_delayer;
 mod address_sets;
 mod agent_tracker;
 mod auctions;
+mod book_records;
 mod bridge2;
 mod bucket_guards;
 mod c_staking;

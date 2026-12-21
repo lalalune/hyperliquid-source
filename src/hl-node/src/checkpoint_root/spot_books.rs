@@ -1,16 +1,17 @@
 //! Slot 2: materialized 288-byte spot book records. See
-//! RE-009-i11359-compact-spot-books for the two excluded record types.
-use super::{Stream, group, signature_trackers::Reader, with_unit, word_leaf};
+//! RE-009-i11359-compact-spot-books, and `book_records` for the two nested
+//! record types.
+use super::{Stream, book_records, group, signature_trackers::Reader, with_unit, word_leaf};
 use node115_abci::abci_hash::{ReductionNode, ReductionRow};
 use std::collections::{BTreeMap, BTreeSet};
 
-fn word(b: &[u8], at: usize) -> u64 {
+pub(super) fn word(b: &[u8], at: usize) -> u64 {
     u64::from_le_bytes(b[at..at + 8].try_into().unwrap())
 }
 
-type Child = Option<ReductionNode>;
+pub(super) type Child = Option<ReductionNode>;
 
-fn column(rows: &[&[u8]], at: usize, width: usize) -> Child {
+pub(super) fn column(rows: &[&[u8]], at: usize, width: usize) -> Child {
     let mut stream = Stream::new();
     for b in rows {
         stream.append(&b[at..at + width]);
@@ -20,7 +21,7 @@ fn column(rows: &[&[u8]], at: usize, width: usize) -> Child {
 
 // Each visitor merges the same column across all parent rows and
 // retains one count for every parent, including the empty ones.
-struct Collection<'a> {
+pub(super) struct Collection<'a> {
     items: Vec<&'a [u8]>,
     counts: Stream,
 }
@@ -35,6 +36,25 @@ impl<'a> Collection<'a> {
             let field = &b[at..at + 32];
             result.counts.append(&field[24..32]);
             result.items.extend(reader.records(field, width)?);
+        }
+        Some(result)
+    }
+    pub(super) fn vector(
+        reader: &mut Reader<'a>,
+        rows: &[&[u8]],
+        at: usize,
+        width: usize,
+    ) -> Option<Self> {
+        let mut result = Self {
+            items: Vec::new(),
+            counts: Stream::new(),
+        };
+        for b in rows {
+            let field = &b[at..at + 24];
+            result.counts.append(&field[16..24]);
+            result
+                .items
+                .extend(reader.vector(field, width)?.chunks_exact(width));
         }
         Some(result)
     }
@@ -79,7 +99,7 @@ impl<'a> Collection<'a> {
         Some(group([key, value, self.counts.finish()]))
     }
 
-    fn list(
+    pub(super) fn list(
         self,
         reduce: impl FnOnce(&[&'a [u8]]) -> Option<ReductionNode>,
     ) -> Option<ReductionNode> {
@@ -92,7 +112,7 @@ impl<'a> Collection<'a> {
     }
 }
 
-fn optional_words(rows: &[&[u8]], at: usize) -> Option<ReductionNode> {
+pub(super) fn optional_words(rows: &[&[u8]], at: usize) -> Option<ReductionNode> {
     let mut words = Stream::new();
     let mut tags = Stream::new();
     for b in rows {
@@ -200,11 +220,13 @@ fn accounts(
         let set = set_leaves(&values, inputs)?;
         let queue =
             Collection::ring(reader, &values, 0, 8)?.list(|entries| column(entries, 0, 8))?;
-        // 0x4da1060 has 224-byte rows with a distinct nested visitor.
-        if values.iter().any(|v| word(v, 56) != 0) {
-            return None;
-        }
-        let inner = group([None, None, column(&values, 56, 8)]);
+        let inner = Collection::ring(reader, &values, 32, 224)?.map(|rows| {
+            let orders = rows.iter().map(|b| &b[8..]).collect::<Vec<_>>();
+            Some((
+                column(rows, 0, 8),
+                Some(book_records::account_orders(reader, &orders)?),
+            ))
+        })?;
         let payload = group([Some(set), Some(queue), Some(inner)]);
         Some((column(items, 0, 20), Some(payload)))
     })
@@ -215,15 +237,12 @@ pub(super) fn book_values(
     inputs: &BTreeMap<u64, &[u8]>,
     books: &[&[u8]],
 ) -> Option<ReductionNode> {
-    // 0x5aba080 would visit 272-byte records for a nonempty vector.
-    if books.iter().any(|b| word(b, 144) != 0) {
-        return None;
-    }
     let sides = sides(reader, books)?;
     let pairs = Collection::dense(reader, books, 0, 24, 8, 8)?
         .map(|rows| Some((column(rows, 8, 8), column(rows, 16, 8))))?;
     let tables = dense_tables(reader, books)?;
-    let history = group([None, column(books, 144, 8)]);
+    let history = Collection::vector(reader, books, 128, 272)?
+        .list(|rows| book_records::history(reader, rows))?;
     let counters = group([Some(history), column(books, 152, 8), column(books, 160, 8)]);
     let accounts = accounts(reader, inputs, books)?;
     Some(group([
