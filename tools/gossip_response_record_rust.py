@@ -7,7 +7,20 @@ C=ROOT/'src/node115-gossip-response-record'
 D=ROOT/'research/imported/node115-reader-45e91f8499f1a78460407d235f580c1625f44d1a'
 import gossip_response_record as oracle
 
-def digest(raw): return hashlib.sha256(raw).hexdigest()
+def digest(raw):
+ # Evidence digests are over exact bytes: refuse bytearray/memoryview/
+ # bytes-subclass spellings instead of letting a mutable or subclassed
+ # buffer alias the frozen stdout/stderr/source bytes being attested.
+ if type(raw) is not bytes: raise ValueError('digest input is not exact bytes: %r' % (raw,))
+ return hashlib.sha256(raw).hexdigest()
+def _case_rows(text):
+ # Frozen cases are exactly five tab-separated fields (four inputs, one
+ # expected output). Refuse short/extra-column/blank rows up front
+ # instead of silently dropping extra fields or dying with IndexError.
+ if type(text) is not str: raise ValueError('cases text is not exact str: %r' % (text,))
+ rows=[line.split('\t') for line in text.splitlines()]
+ if not rows or any(len(row)!=5 for row in rows): raise ValueError('cases.tsv rows must have exactly five tab-separated fields')
+ return rows
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  p.add_argument('--rustc',required=True,type=Path);p.add_argument('--linker',type=Path)
@@ -22,7 +35,7 @@ def main():
   if ok and q.returncode: raise RuntimeError(name+': '+q.stderr.decode(errors='replace'))
   return q
  target=a.binary.read_bytes();frozen=oracle.validate(a.binary)
- rows=[line.split('\t') for line in (C/'cases.tsv').read_text().splitlines()]
+ rows=_case_rows((C/'cases.tsv').read_text())
  inputs=(''.join('\t'.join(r[:4])+'\n' for r in rows)).encode()
  expected=(''.join(r[4]+'\n' for r in rows)).encode()
  version=run([a.rustc,'--version','--verbose'],'rustc-version').stdout.decode()
