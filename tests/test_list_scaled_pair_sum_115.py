@@ -260,6 +260,35 @@ def test_deleted_modelled_fields_refuse():
         _chain(["a"]), lambda *a: (3, 4), 0, 0) == (3, 4)
 
 
+
+def test_respelled_header_node_field_keys_refuse():
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: respelled first/payload/next_node refuse
+    # before the element reaches the callee.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    for target, field in (("header", "first"), ("node", "payload"),
+                          ("node", "next_node")):
+        header = _chain(["a"])
+        respell(header if target == "header" else header.first, field)
+        calls = []
+        try:
+            list_scaled_pair_sum(
+                header,
+                lambda p, a1, a2: calls.append(p) or (1, 2), 0, 0)
+            raise AssertionError("respelled %s did not raise" % field)
+        except ValueError:
+            pass
+        assert calls == []
+    assert list_scaled_pair_sum(
+        _chain(["a"]), lambda *a: (3, 4), 0, 0) == (3, 4)
+
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
