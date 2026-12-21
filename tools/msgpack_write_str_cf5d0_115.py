@@ -128,8 +128,12 @@ class Buffer:
 
     def __init__(self, capacity=0, contents=b""):
         capacity = _exact(capacity, "capacity")
-        if capacity < 0:
-            raise ValueError("capacity must be non-negative")
+        if capacity < 0 or capacity > MASK64:
+            # Capacity is the descriptor qword at +0x00: a wider
+            # spelling has no native value, and bytearray(capacity)
+            # below would crash raw with OverflowError (or attempt
+            # an unbounded allocation) instead of refusing.
+            raise ValueError("capacity must be an unsigned 64-bit integer")
         contents = _bytes_like(contents, "contents")
         # Contents longer than the capacity break the descriptor
         # invariant (data is exactly capacity bytes): the slice
@@ -181,6 +185,15 @@ def pinned_growth(buf):
                 or buf_length > len(buf.data):
             raise ValueError("buffer descriptor is inconsistent")
         new_capacity = max(2 * capacity, length + additional, 8)
+        if new_capacity > MASK64:
+            # The grown capacity is stored back into the +0x00
+            # qword: a request past 64 bits (e.g. length 1 << 64,
+            # or doubling a capacity above 2**63) cannot be
+            # spelled natively, and bytearray(new_capacity) would
+            # crash raw with OverflowError instead of refusing
+            # before any allocation is attempted.
+            raise ValueError(
+                "growth capacity exceeds an unsigned 64-bit integer")
         new_data = bytearray(new_capacity)
         new_data[:buf_length] = buf.data[:buf_length]
         buf.data = new_data
