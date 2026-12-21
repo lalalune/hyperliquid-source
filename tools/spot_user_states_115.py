@@ -124,7 +124,7 @@ def _image(data):
     # The captured image is exact bytes/bytearray: a subclass can
     # spell different bytes through __getitem__ than the section
     # walk reads, and a list/str/memoryview is not the image.
-    if type(data) not in (bytes, bytearray):
+    if type(data) is not bytes and type(data) is not bytearray:
         raise ValueError('image must be exact bytes or bytearray')
     return data
 
