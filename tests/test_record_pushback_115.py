@@ -240,6 +240,43 @@ def main():
     except LengthError:
         check(True, "size past MAX_SIZE refused")
 
+    # A mutated capacity above MAX_SIZE is no buffer the growth
+    # rule can spell: -1 wraps at qword width to 2**64-1 and
+    # MAX_SIZE+1 is past the pinned maximum, yet both took the
+    # fast path as spare capacity forever. Refuse before appending.
+    for bad_cap in (-1, MAX_SIZE + 1):
+        vec = RecordVector()
+        vec.capacity = bad_cap
+        try:
+            vec.push_back("k", 1, 2)
+            check(False, "capacity above MAX_SIZE accepted")
+        except ValueError:
+            check(len(vec) == 0 and vec.capacity == bad_cap,
+                  "refused capacity appends nothing")
+    # The element range is an exact list: a tuple range was
+    # silently replaced on the growth arm, a str range faulted
+    # raw on append, and a list subclass can swallow the record
+    # through append while reporting the fast path.
+    class EvilList(list):
+        def append(self, item):
+            pass
+    for bad_items, cap in (((), 0), ("ab", 10), (EvilList(), 10)):
+        vec = RecordVector()
+        vec.items = bad_items
+        vec.capacity = cap
+        try:
+            vec.push_back("k", 1, 2)
+            check(False, "non-exact items accepted: %r" % (bad_items,))
+        except ValueError:
+            check(vec.items is bad_items and len(vec.items) == len(bad_items),
+                  "refused items appends nothing")
+    # Controls: a plain vector still grows then takes the fast path.
+    vec = RecordVector()
+    check(vec.push_back("k", 1, 2) == "growth", "control growth path")
+    vec.capacity = 4
+    check(vec.push_back("k2", 3, 4) == "fast", "control fast path")
+    check(len(vec) == 2, "control appends both records")
+
     print("all %d checks passed" % CHECKS[0])
 
 
