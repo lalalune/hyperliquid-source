@@ -180,5 +180,27 @@ class GrowFamilyPanicStaticTests(unittest.TestCase):
                                  f'{path.name} did not regenerate')
 
 
+class UlebQwordWidthTests(unittest.TestCase):
+    def test_controls(self):
+        self.assertEqual(grow._uleb(b'\x00', 0), (0, 1))
+        self.assertEqual(grow._uleb(b'\xe5\x8e\x26', 0), (624485, 3))
+        self.assertEqual(
+            grow._uleb(b'\xff' * 9 + b'\x01', 0), (2 ** 64 - 1, 10))
+
+    def test_rejects_beyond_qword_and_wrong_types(self):
+        for blob, pos in (
+                (b'\x80' * 9 + b'\x02', 0),       # exactly 2**64
+                (b'\x80' * 18 + b'\x02', 0),      # 2**128
+                (b'\x01\x02', True),              # bool is not exact int
+                (bytearray(b'\x01'), 0),
+                ([1], 0),
+                (b'\x80', 0),                     # truncated
+                (b'\x01', -1),
+                (b'\x01', 1)):
+            with self.subTest(blob=blob, pos=pos):
+                with self.assertRaises(ValueError):
+                    grow._uleb(blob, pos)
+
+
 if __name__ == '__main__':
     unittest.main()
