@@ -291,6 +291,40 @@ def main():
         ("clear_ptr_count", 0), ("reset_ptr_end",),
     ], "deleted unread element slots stay unread")
 
+    class Resp(str):
+        pass
+
+    def respell(obj, field):
+        obj.__dict__[Resp(field)] = obj.__dict__.pop(field)
+    # A str-subclass key hash-equal to a field name is not that
+    # field: respelled read fields refuse like deleted ones,
+    # while an unread element's respelled fields stay unread.
+    for field in ("name", "elem_first", "elem_second", "ptr_first",
+                  "ptr_second", "elem_first_count", "ptr_first_count"):
+        obj = CompositeObject("m")
+        respell(obj, field)
+        expect_raises(
+            lambda obj=obj: destroy_composite(obj),
+            "respelled object %s refused" % field)
+    for field in ("name", "string", "entries"):
+        elem = Element("e", ("heap", "p", 4), [("o", 0x5d49000)])
+        respell(elem, field)
+        mutated = CompositeObject(
+            "m", elem_first=[elem], elem_first_count=1)
+        expect_raises(
+            lambda mutated=mutated: destroy_composite(mutated),
+            "respelled Element %s refused" % field)
+    extra = Element("x", ("heap", "p", 4))
+    respell(extra, "name")
+    respell(extra, "string")
+    respell(extra, "entries")
+    check(destroy_composite(CompositeObject(
+        "u", elem_first=[Element("e", ("inline", "s", None)), extra],
+        elem_first_count=1)) == [
+        ("reset_elem_count", 0), ("reset_elem_end",),
+        ("clear_ptr_count", 0), ("reset_ptr_end",),
+    ], "respelled unread element fields stay unread")
+
     print("%d checks pass" % CHECKS[0])
 
 
