@@ -141,6 +141,12 @@ RELOCS = MappingProxyType({INIT_SLOT: INIT, SINGLETON_SLOT: SINGLETON, VTABLE: P
 
 def disp_sites(raw):
     """rel32 positions (start of the 4-byte field) for e8, ff 15 and rex 8b/8d rip forms."""
+    # The raw window is the exact bytes read_va returns (bind already
+    # requires an exact-bytes image): a list of ints, a bytearray, or a
+    # bytes subclass spelling e8/ff15/rip forms through __getitem__/
+    # __len__ is not that window and must not invent rel32 sites.
+    if type(raw) is not bytes:
+        raise ValueError('disp_sites requires exact bytes raw')
     sites = {}
     for i in range(len(raw)):
         if raw[i] == 0xe8 and i + 5 <= len(raw):
