@@ -13,7 +13,15 @@ _DISASSEMBLY_FIELDS = (
 
 
 def is_target_disassembly(record):
-    return record.keys() in _DISASSEMBLY_FIELDS
+    # Exact plain dict with exact str keys only: a dict subclass can
+    # override keys() to spell a disassembly field set while carrying
+    # additional source/build evidence the exact field sets exist to
+    # keep in the scan, and a str-subclass key hash-equals a field
+    # name without being it. A non-record is simply not a disassembly
+    # record, not an AttributeError crash on .keys().
+    return (type(record) is dict
+            and all(type(key) is str for key in record)
+            and record.keys() in _DISASSEMBLY_FIELDS)
 
 
 def _unique_object(pairs):
