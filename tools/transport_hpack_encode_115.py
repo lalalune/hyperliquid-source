@@ -1225,7 +1225,18 @@ def huffman_ref(table, data):
     return bytes(out)
 
 
+def _exact_usize(value, name):
+    # The HPACK integer/index operands are native usize qwords:
+    # bool and int-subclass spellings alias a qword value, a
+    # negative crashes raw in bytearray, and a value past
+    # 2**64-1 encodes bytes no usize operand can produce.
+    if type(value) is not int or not 0 <= value <= 0xFFFFFFFFFFFFFFFF:
+        raise ValueError("%s must be an exact unsigned 64-bit int" % name)
+    return value
+
+
 def varint_ref(value):
+    value = _exact_usize(value, "value")
     out = bytearray()
     while value >= 0x80:
         out.append(value & 0x7F | 0x80)
@@ -1243,6 +1254,11 @@ def string_ref(table, data):
 
 
 def literal_ref(table, index, value, sensitive):
+    index = _exact_usize(index, "index")
+    # The sensitive flag is an exact bool: a truthy spelling
+    # such as 1 or "yes" must not select the 0x10 prefix form.
+    if type(sensitive) is not bool:
+        raise ValueError("sensitive must be an exact bool")
     flag = 0x10 if sensitive else 0x00
     head = bytes([flag | index]) if index <= 14 else bytes([flag | 0x0F]) + varint_ref(index - 15)
     return head + string_ref(table, value)
