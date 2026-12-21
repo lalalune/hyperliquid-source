@@ -44,6 +44,12 @@ class ChecksumRustTests(unittest.TestCase):
         for payload,seed,length in ((b'',True,0),(b'',-1,0),(b'',1<<32,0),('a',0,0),(None,0,-1),(None,0,1<<64)):
             with self.assertRaises(ValueError):self.oracle.hash(payload,seed,length)
         with self.assertRaises(ValueError):tool.evaluate(None,b'',0,offset=8)
+        class LyingBytes(bytes):
+            def __len__(self):return 20
+            def __getitem__(self,key):return b'\x01\x02\x03\x04'
+        with self.assertRaises(ValueError):self.oracle.hash(LyingBytes(b'abcd'),0)
+        with self.assertRaises(ValueError):tool.evaluate(None,LyingBytes(b'abcd'),0)
+        with self.assertRaises(ValueError):self.oracle.hash(bytearray(b'abcd'),0)
 
     def test_scoped_rotate_uses_architectural_flags(self):
         e=tool.engine;machine=tool.HashMachine([],tool.NoExternalMemory(),{})
