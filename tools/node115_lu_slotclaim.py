@@ -63,6 +63,10 @@ def fail(msg):
 
 
 def read_at(data, va, n):
+    if type(va) is not int or type(n) is not int:
+        raise TypeError("read_at requires exact int va and n")
+    if va < 0x1000 or n < 0:
+        raise ValueError("read_at va below 0x1000 or n negative")
     return data[va - 0x1000: va - 0x1000 + n]
 
 
