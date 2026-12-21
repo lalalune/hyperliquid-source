@@ -185,7 +185,8 @@ def _select(slots, expected, comparisons):
     # (a plain object with __len__/__getitem__) stay accepted.
     if isinstance(slots, (str, bytes, bytearray, memoryview, dict, set, frozenset)) \
             or (isinstance(slots, (list, tuple))
-                and type(slots) not in (list, tuple)) \
+                and type(slots) is not list
+                and type(slots) is not tuple) \
             or not hasattr(slots, "__len__") \
             or not hasattr(slots, "__getitem__"):
         raise ValueError("slots must be an indexable chain of slots")
