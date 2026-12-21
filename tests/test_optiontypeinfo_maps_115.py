@@ -289,3 +289,39 @@ def test_serialize_refuses_non_integer_storage():
             m.serialize(opts, "max_background_jobs")
     opts["mutable"][0xc] = 257
     assert m.serialize(opts, "avoid_flush_during_shutdown") == "true"
+
+def test_option_maps_exact_stored_keys():
+    class Resp(str):
+        pass
+
+    # Exact map/offset keys apply and serialize as before.
+    opts = _fresh()
+    assert m.apply(opts, "max_background_jobs", "5")[:2] == ("OK", True)
+    assert opts == {"mutable": {0: 5}, "dboptions": {}}
+    assert m.serialize(opts, "max_background_jobs") == "5"
+    # A str-subclass map key is not the documented map: the
+    # write/read arms keep the missing-map KeyError, while a
+    # verification-4 entry never reads the options at all.
+    respelled = {Resp("mutable"): {}, "dboptions": {}}
+    with pytest.raises(KeyError):
+        m.apply(respelled, "max_background_jobs", "5")
+    with pytest.raises(KeyError):
+        m.serialize(respelled, "max_background_jobs")
+    assert m.apply(respelled, "allow_os_buffer", "true")[:2] == \
+        ("OK", False)
+    assert m.serialize(respelled, "allow_os_buffer") is None
+    # A float offset key reads as missing in serialize and
+    # refuses a store that would leave it as the spelling.
+    opts = {"mutable": {0.0: 5}, "dboptions": {}}
+    assert m.serialize(opts, "max_background_jobs") is None
+    with pytest.raises(ValueError):
+        m.apply(opts, "max_background_jobs", "5")
+    assert opts == {"mutable": {0.0: 5}, "dboptions": {}}
+    # Respelled option/map names and kinds do not alias.
+    assert m.lookup(Resp("max_background_jobs")) is None
+    with pytest.raises(ValueError):
+        m.entries(Resp("mutable"))
+    with pytest.raises(ValueError):
+        m.parse_integer(1.0, "5")
+    with pytest.raises(ValueError):
+        m.emit_integer(True, 1)
