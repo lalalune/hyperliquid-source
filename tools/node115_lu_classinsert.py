@@ -60,6 +60,12 @@ def check(cond, msg):
 
 
 def off(va):
+    # va below 0x1000 gave a negative offset (tail slice) and
+    # bool va aliased 1: wrong bytes, no error.
+    if type(va) is not int:
+        raise TypeError('off requires exact int va')
+    if va < 0x1000:
+        raise ValueError('off va below 0x1000')
     return va - 0x1000
 
 
