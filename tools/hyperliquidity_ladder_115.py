@@ -52,21 +52,38 @@ class Panic(Exception):
         self.name = name
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError -- in some paths only after
+    # state had already moved -- instead of the ValueError every
+    # other malformed state gets. Preflight before anything moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Machine(cpu.Machine):
     """Shared evaluator plus the scalar and packed double forms these bodies use."""
 
     def x128(self, operand):
+        _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps")
         if operand[0] == "r":
             return self.xmm[operand[1]]
         at = self.address(operand)
         return struct.pack("<QQ", self.load(at, 8), self.load(at + 8, 8))
 
     def xd(self, operand):
+        _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps")
         if operand[0] == "r":
             return struct.unpack("<d", self.xmm[operand[1]][:8])[0]
         return struct.unpack("<d", struct.pack("<Q", self.load(self.address(operand), 8)))[0]
 
     def two_byte(self, insn, key, bits, rexr, here):
+        _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps")
         data = self.image.data
         two = key[1] if len(key) == 2 else None
         reg = ((data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
@@ -140,6 +157,7 @@ class Machine(cpu.Machine):
 
 class Recorder(Machine):
     def setup(self, case):
+        _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps")
         self.case = case
         self.trace = []
         self.targets = {}
@@ -147,10 +165,12 @@ class Recorder(Machine):
         self.heap = HEAP
 
     def put_mem(self, at, value, n=8):
+        _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps", "case", "trace", "targets", "calls", "heap")
         for i, b in enumerate(value.to_bytes(n, "little")):
             self.mem[at + i] = b
 
     def clobber(self, rax=None, rdx=None):
+        _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps", "case", "trace", "targets", "calls", "heap")
         for reg in cpu.CALLER_SAVED:
             self.put(reg, 64, None)
         self.flags = [None, None, None, None]
@@ -160,6 +180,7 @@ class Recorder(Machine):
             self.set_reg(cpu.RDX, rdx)
 
     def call(self, target, where):
+        _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps", "case", "trace", "targets", "calls", "heap")
         g = lambda r: self.get(r, 64)  # noqa: E731
         t = self.trace
         self.targets.setdefault(target, 0)
