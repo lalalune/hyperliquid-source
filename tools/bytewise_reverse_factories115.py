@@ -247,6 +247,25 @@ class GuardAbort(Exception):
     """operator new threw: __cxa_guard_abort ran, _Unwind_Resume resumed."""
 
 
+def _exact_family(family):
+    # The family selects one of the two pinned factory bodies: a
+    # str subclass hash-equals "bytewise"/"reverse" without being
+    # that name, and any other spelling died raw with KeyError.
+    if type(family) is not str or family not in FACTORIES:
+        raise ValueError("family must be 'bytewise' or 'reverse'")
+    return family
+
+
+def _exact_bool(value, name):
+    # fail_alloc/pre_initialized spell native outcomes (operator
+    # new threw / guard already released): truthiness would read
+    # "false", 1 or [0] as that outcome and abort or skip
+    # construction the caller never spelled.
+    if type(value) is not bool:
+        raise ValueError("%s must be a bool" % name)
+    return value
+
+
 class ComparatorObject:
     """A 0x30-byte singleton object, as the binary builds it.
 
@@ -256,6 +275,7 @@ class ComparatorObject:
     """
 
     def __init__(self, family):
+        family = _exact_family(family)
         spec = FACTORIES[family]
         self.family = family
         self.mem = bytearray(OBJECT_SIZE)
@@ -294,14 +314,14 @@ class SingletonFactory:
     """
 
     def __init__(self, family, fail_alloc=False, pre_initialized=False):
-        self.family = family
-        self.spec = FACTORIES[family]
+        self.family = _exact_family(family)
+        self.spec = FACTORIES[self.family]
         self.guard = 0
         self.instance = None
         self.allocations = 0
         self.acquires = 0
-        self.fail_alloc = fail_alloc
-        if pre_initialized:
+        self.fail_alloc = _exact_bool(fail_alloc, "fail_alloc")
+        if _exact_bool(pre_initialized, "pre_initialized"):
             # Another thread already ran construction to completion.
             self.guard = 1
             self.instance = ComparatorObject(family)
