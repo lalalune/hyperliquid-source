@@ -31,6 +31,25 @@ class PacketCopyTests(unittest.TestCase):
         self.assertTrue((base / "research" / "packet" / "records.json").exists())
         self.assertTrue((base / "artifacts" / "node" / "115" / "hl-node").exists())
 
+    def test_nested_and_top_level_verifier_copy(self):
+        # Valid relative verifier_rel spellings must copy, not crash
+        # raw: nested needs intermediate parents created, top-level
+        # has base itself as the (already existing) parent.
+        (self.root / "tools" / "sub").mkdir()
+        (self.root / "tools" / "sub" / "verifier.py").write_text("NESTED\n")
+        (self.root / "verifier.py").write_text("TOP\n")
+        for rel, text in (("tools/sub/verifier.py", "NESTED\n"),
+                          ("verifier.py", "TOP\n")):
+            with self.subTest(rel=rel):
+                base = subject.packet_copy(
+                    self.root, "research/packet", rel, "nested")
+                self.addCleanup(shutil.rmtree, base, True)
+                self.assertEqual((base / rel).read_text(), text)
+                self.assertTrue(
+                    (base / "research" / "packet" / "records.json").exists())
+                self.assertTrue(
+                    (base / "artifacts" / "node" / "115" / "hl-node").exists())
+
     def test_escaping_and_non_exact_spellings_reject(self):
         # Absolute / ".." rel paths discard or walk out of the
         # isolated base in ``base / rel``; they must refuse
