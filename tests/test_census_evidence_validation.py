@@ -178,5 +178,28 @@ class ExactCensusSpellingsTest(unittest.TestCase):
                          'research/x.json')
         self.assertEqual(ce._check_prefix('mine-'), 'mine-')
 
+    def test_disassembly_record_requires_exact_dict_and_keys(self):
+        fields = {'start': 1, 'end': 2, 'fde': 3, 'bytes': 'x'}
+        self.assertTrue(ce.is_target_disassembly(dict(fields)))
+        self.assertFalse(ce.is_target_disassembly(
+            dict(fields, source_evidence='extra')))
+
+        class LyingKeys(dict):
+            def keys(self):
+                return frozenset(fields)
+
+        # keys() spells the disassembly field set while the record
+        # actually carries extra source/build evidence.
+        self.assertFalse(ce.is_target_disassembly(
+            LyingKeys(fields, source_evidence='extra', build='y')))
+
+        class Text(str):
+            pass
+
+        self.assertFalse(ce.is_target_disassembly(
+            {Text(key): value for key, value in fields.items()}))
+        self.assertFalse(ce.is_target_disassembly(list(fields.items())))
+        self.assertFalse(ce.is_target_disassembly(None))
+
 if __name__ == '__main__':
     unittest.main()
