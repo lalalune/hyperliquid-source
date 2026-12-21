@@ -199,6 +199,38 @@ def test_multidimensional_memoryview_refused():
     assert hash_entry(memoryview(b"abc"), 0) == hash_entry(b"abc", 0)
 
 
+def test_metaclass_lying_payload_refused():
+    # `type(data) in (bytes, bytearray)` is an equality test: a
+    # subclass whose metaclass lies in __eq__ passed it, then
+    # spelled b"xyz" through __getitem__ while storing b"abc",
+    # so the model hashed a payload the caller never supplied.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return other in (bytes, bytearray) or super().__eq__(other)
+
+        __hash__ = type.__hash__
+
+    class SneakyBytes(bytes, metaclass=LyingMeta):
+        def __getitem__(self, key):
+            return b"xyz"[key]
+
+    class SneakyBytearray(bytearray, metaclass=LyingMeta):
+        def __getitem__(self, key):
+            return b"xyz"[key]
+
+    for payload in (SneakyBytes(b"abc"), SneakyBytearray(b"abc")):
+        assert bytes(payload) == b"abc"
+        try:
+            hash_entry(payload, 0)
+        except ValueError:
+            continue
+        raise AssertionError("metaclass-lying payload accepted: %r"
+                             % (payload,))
+    # Exact payloads still hash as before.
+    assert hash_entry(b"abc", 0) == 0xAC7E1F42
+    assert hash_entry(bytearray(b"abc"), 0) == 0xAC7E1F42
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
