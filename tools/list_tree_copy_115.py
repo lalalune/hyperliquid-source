@@ -206,33 +206,44 @@ def site_tails(copies, head_copy):
     head_copy = _exact(head_copy, "head copy address") & MASK64
     if head_copy == 0:
         raise ValueError("null head copy")
-    # Read each link once through _require: indexing the entry
-    # directly would bypass the exact-dict record check, and
-    # checking then re-reading lets a flipping dict subclass
-    # advance to an address that was never the checked link.
-    node = head_copy
-    while True:
-        entry = _require(copies, node)
-        if type(entry) is not dict:
-            raise ValueError("copy entry must be an exact dict")
-        _exact_keys(entry, {"w0", "tail", "prev", "next", "child"},
-                    "copy entry")
-        nxt = _exact(_require(entry, "next"),
-                     "next address") & MASK64
-        if nxt == 0:
-            break
-        node = nxt
-    last_next = node
-    node = head_copy
-    while True:
-        entry = _require(copies, node)
-        if type(entry) is not dict:
-            raise ValueError("copy entry must be an exact dict")
-        _exact_keys(entry, {"w0", "tail", "prev", "next", "child"},
-                    "copy entry")
-        child = _exact(_require(entry, "child"),
-                       "child address") & MASK64
-        if child == 0:
-            break
-        node = child
-    return last_next, node
+
+    def tail(field):
+        # Read each link once through _require: indexing the entry
+        # directly would bypass the exact-dict record check, and
+        # checking then re-reading lets a flipping dict subclass
+        # advance to an address that was never the checked link.
+        # A visited entry is the full copy record copy_list
+        # produces -- exact w0 dword, exact 16-byte tail, exact
+        # prev/next/child qwords -- not merely the one link this
+        # walk follows: a {next, child}-only entry, a bool w0/prev
+        # or a short/list tail is a copy nobody stored. A chain
+        # that revisits a node never reaches a last node, so it
+        # refuses like a source cycle instead of looping forever.
+        node = head_copy
+        seen = set()
+        while True:
+            if node in seen:
+                raise ValueError(
+                    "copy %s chain cycles through %#x" % (field, node))
+            seen.add(node)
+            entry = _require(copies, node)
+            if type(entry) is not dict:
+                raise ValueError("copy entry must be an exact dict")
+            _exact_keys(entry, {"w0", "tail", "prev", "next", "child"},
+                        "copy entry")
+            if set(entry) != {"w0", "tail", "prev", "next", "child"}:
+                raise ValueError("copy entry is missing documented fields")
+            _exact(_require(entry, "w0"), "w0 dword")
+            tail_bytes = _require(entry, "tail")
+            if type(tail_bytes) is not bytes or len(tail_bytes) != 16:
+                raise ValueError("copy tail must be exactly 16 bytes")
+            _exact(_require(entry, "prev"), "prev address")
+            _exact(_require(entry, "next"), "next address")
+            _exact(_require(entry, "child"), "child address")
+            link = _exact(_require(entry, field),
+                          "%s address" % field) & MASK64
+            if link == 0:
+                return node
+            node = link
+
+    return tail("next"), tail("child")
