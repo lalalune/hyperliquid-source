@@ -213,5 +213,45 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args, **kw)
 
+class WordDomainTests(unittest.TestCase):
+    def test_out_of_domain_words_refused(self):
+        class Va(int):
+            pass
+        for fn, args in ((tool.apply_op, (0x19, [-1], 20)),
+                         (tool.apply_op, (0x19, [1 << 256], 20)),
+                         (tool.apply_op, (0x04, [1 << 256, 1], 20)),
+                         (tool.apply_op, (0x01, [-1, 0], 20)),
+                         (tool.apply_op, (0x01, [True, 1], 20)),
+                         (tool.apply_op, (0x01, [Va(2), 3], 20)),
+                         (tool.apply_op, (0x01, [], 20)),
+                         (tool.apply_op, (0x01, [1, 2, 3, 4], 20)),
+                         (tool.apply_op, (0x01, [2, 3], -1)),
+                         (tool.apply_op, (0x01, [2, 3], 256)),
+                         (tool.sgn, (-1,)),
+                         (tool.sgn, (1 << 256,)),
+                         (tool.exp_cost, (-256, 50)),
+                         (tool.exp_cost, (1 << 256, 50)),
+                         (tool.exp_cost, (256, -50))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
+    def test_model_state_domain_refused(self):
+        bad = ({"op": 1, "spec": 20, "n": 5, "stack": [10, 3, 0, 7], "gas": 100, "per_byte": 50},
+               {"op": 1, "spec": 20, "n": 2, "stack": [3, 2], "gas": -5, "per_byte": 50},
+               {"op": 0x15, "spec": 20, "n": 2, "stack": [-1, 0], "gas": 100, "per_byte": 50},
+               {"op": 1, "spec": 20, "n": 2, "stack": [3, 1 << 256], "gas": 100, "per_byte": 50},
+               {"op": 1, "spec": 300, "n": 2, "stack": [3, 2], "gas": 100, "per_byte": 50},
+               {"op": 0x0a, "spec": 20, "n": 2, "stack": [256, 2], "gas": 100000, "per_byte": -1})
+        for c in bad:
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                tool.model(c)
+
+    def test_domain_boundaries_still_model(self):
+        self.assertEqual(tool.apply_op(0x19, [0], 20), M)
+        self.assertEqual(tool.apply_op(0x19, [M], 20), 0)
+        self.assertEqual(tool.sgn(M), -1)
+        self.assertEqual(tool.exp_cost(M, tool.M64), 32 * tool.M64)
+        self.assertEqual(tool.model(case(0x01, [2, 3], spec=255, gas=0, per_byte=0))[0], tool.R_OK)
+
 if __name__ == "__main__":
     unittest.main()
