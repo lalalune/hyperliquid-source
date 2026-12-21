@@ -217,6 +217,14 @@ def grow(buf, length, additional, forwarded, elem_size, allocator):
         if word1 == 0:
             raise GrowthFailure("capacity overflow")
         raise AllocFailure(word1, _exact(word2, "result word +0x10"))
+    # The callee publishes success only for a non-null allocator
+    # return (a null return takes tag 1 with the alignment as
+    # word1), and this routine's new capacity is at least the
+    # minimum 1, so a success word1 of 0 is no allocation the
+    # descriptor can hold: storing it would leave capacity over
+    # null storage. Refuse before the descriptor moves.
+    if word1 == 0:
+        raise ValueError("success result word is a null data pointer")
     # The result word is stored to descriptor +0x08 as one qword.
     buf.data_ptr = word1
     buf.capacity = cap
