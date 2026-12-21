@@ -132,7 +132,7 @@ def read_va(data, va, size):
     # into str/list spellings that compare unequal-or-equal by
     # accident); a negative size silently returned a truncated
     # slice instead of refusing.
-    if type(data) not in (bytes, bytearray):
+    if type(data) is not bytes:
         raise ValueError('data must be exact bytes')
     va = _exact_int(va, 'va')
     size = _exact_int(size, 'size')
@@ -149,8 +149,8 @@ def read_va(data, va, size):
 def rel_target(data, va, length):
     va = _exact_int(va, 'va')
     length = _exact_int(length, 'length')
-    if length < 4:
-        raise ValueError('length must cover the rel32 field')
+    if length < 5:
+        raise ValueError('length must cover an opcode byte plus the rel32 field')
     if va < 0:
         raise ValueError('rel target requires a non-negative instruction address')
     return va + length + struct.unpack('<i', read_va(data, va + length - 4, 4))[0]
