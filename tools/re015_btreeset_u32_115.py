@@ -986,17 +986,33 @@ def config_word(ser_cfg, mut=frozenset()):
     return lo | (mid & mask) << 16
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError -- in some paths only after
+    # state had already moved -- instead of the ValueError every
+    # other malformed state gets. Preflight before anything moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class VecSim:
     """Vec<u8> with the amortisation replaced by the contract stub: reserve(len, add) makes capacity len + add."""
     def __init__(self, cap, ln, events):
         self.cap, self.ln, self.out, self.events = cap, ln, bytearray(), events
 
     def ensure(self, add):
+        _require_fields(self, "cap", "ln", "out", "events")
         if self.cap - self.ln < add:
             self.events.append(("res", self.ln, add))
             self.cap = self.ln + add
 
     def push(self, bs):
+        _require_fields(self, "cap", "ln", "out", "events")
         self.ln += len(bs)
         self.out += bs
 

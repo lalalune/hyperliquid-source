@@ -409,5 +409,25 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             TOOL_MOD.fail("checked fact")
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del vec.out crashed push() with AttributeError only
+        # after ln had already advanced.
+        vec = tool.VecSim(4, 2, [])
+        del vec.out
+        with self.assertRaises(ValueError):
+            vec.push(b"xy")
+        self.assertEqual(vec.ln, 2)
+        vec = tool.VecSim(2, 2, [])
+        del vec.events
+        with self.assertRaises(ValueError):
+            vec.ensure(2)
+        self.assertEqual(vec.cap, 2)
+        vec = tool.VecSim(2, 2, [])
+        vec.ensure(2)
+        vec.push(b"xy")
+        self.assertEqual((vec.cap, vec.ln, bytes(vec.out)), (4, 4, b"xy"))
+
 if __name__ == "__main__":
     unittest.main()
