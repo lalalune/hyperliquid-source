@@ -81,6 +81,19 @@ def list_string_teardown(holder):
     """holder: {"nodes": [string field per node, head to tail],
     "buffer": "heap" | "inline", "count": int}.
     Returns the ordered op list."""
+    # The holder is the exact documented map, as in the sibling
+    # list_teardown model: an extra or non-str key is a field
+    # nobody modelled, not a spelling to silently ignore. The
+    # buffer kind and count are also validated before the node
+    # walk, so a malformed holder with a long chain refuses
+    # instead of materialising every per-node op first; both
+    # are still reloaded after the clear below.
+    if type(holder) is not dict or set(holder) != {
+            "nodes", "buffer", "count"} or any(
+            type(key) is not str for key in holder):
+        raise ValueError("holder is not an exact map: %r" % (holder,))
+    _buffer_kind(holder)
+    _byte_count(holder)
     ops = []
     nodes = _field(holder, "nodes")
     if type(nodes) is not list:
