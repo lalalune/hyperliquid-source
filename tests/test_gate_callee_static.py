@@ -88,6 +88,20 @@ class GateCalleePacketTests(unittest.TestCase):
                 packet.generate(b'\x00' * 1024, out)
             self.assertFalse(out.exists())
 
+    def test_exact_bytes_operand(self):
+        class BytesSubclass(bytes):
+            pass
+
+        for bad in (bytearray(self.data), memoryview(self.data),
+                    BytesSubclass(self.data)):
+            with self.assertRaises(ValueError):
+                packet.analyze(bad)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'out'
+            with self.assertRaises(ValueError):
+                packet.generate(bytearray(self.data), out)
+            self.assertFalse(out.exists())
+
     def test_digest_drift_in_gate_body(self):
         off = _file_offset(self.data, 0x434F790)
         with self.assertRaises(AssertionError):
