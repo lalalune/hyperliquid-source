@@ -62,7 +62,15 @@ def main():
     if len(data) != TARGET_SIZE:
         fail("binary size mismatch")
     print("binary sha ok (%d bytes)" % TARGET_SIZE)
-    off = lambda va: va - 0x1000
+    def off(va):
+        # bool/float va silently aliased (True -> -4095 tail index,
+        # float -> float offset); va below 0x1000 gave a negative
+        # offset that indexed from the tail instead of erroring.
+        if type(va) is not int:
+            raise TypeError("off requires exact int va")
+        if va < 0x1000:
+            raise ValueError("off va below 0x1000")
+        return va - 0x1000
 
     total_bytes = 0
     total_strict = 0
