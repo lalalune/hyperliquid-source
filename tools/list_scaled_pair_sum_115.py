@@ -41,9 +41,20 @@ def _field(obj, name, what):
     # spelling like any other: refuse with ValueError instead of
     # crashing raw with AttributeError part-way through the walk,
     # after earlier elements already reached the callee.
-    if name not in obj.__dict__:
-        raise ValueError("%s is missing field %r" % (what, name))
-    return obj.__dict__[name]
+    # Only an exact str key in the instance dict is the stored
+    # field: membership plus subscript also found a
+    # str-subclass key hash-equal to first/payload/next_node,
+    # so the walk start, the payload fed to the callee, and
+    # the chain step were read from a key nobody stored.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r" % (what, name))
 
 
 class ListNode:
