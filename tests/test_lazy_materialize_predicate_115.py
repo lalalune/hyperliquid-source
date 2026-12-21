@@ -79,5 +79,36 @@ class ExactIntFieldTests(unittest.TestCase):
         self.assertEqual(calls[0]["status"], 1)
 
 
+class StrSubclassKeyTests(unittest.TestCase):
+    def test_str_subclass_elt_keys_rejected(self):
+        class S(str):
+            pass
+
+        elt = {S("flag"): 0, S("p78"): 0, S("p08"): 0}
+        with self.assertRaises(ValueError):
+            mod.lazy_materialize_predicate(
+                {}, elt, lambda obj, e: (0, None))
+
+    def test_str_subclass_result_keys_rejected(self):
+        class S(str):
+            pass
+
+        result = {S(k): 7 for k in ("f58", "f68", "f48", "f40", "f78")}
+        with self.assertRaises(ValueError):
+            mod.lazy_materialize_predicate(
+                {}, _elt(), lambda obj, e: (0, result))
+
+    def test_str_subclass_error_target_key_ignored(self):
+        class S(str):
+            pass
+
+        calls = []
+        got = mod.lazy_materialize_predicate(
+            {S("error_target"): "x"}, _elt(p08=0xFF),
+            lambda obj, e: (1, None), calls)
+        self.assertEqual(got, 0)
+        self.assertIsNone(calls[0]["target"])
+
+
 if __name__ == "__main__":
     unittest.main()
