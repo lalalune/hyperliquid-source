@@ -136,5 +136,60 @@ class FeeSchedulePostTests(unittest.TestCase):
             subject.analyze(self.data[:-1])
 
 
+
+class PostPassesExactTypeTests(unittest.TestCase):
+    """Exact native types for the pure post-gate model (no binary needed)."""
+
+    def cert(self):
+        return {'map_sum': {'start': -0.0, 'fail_if': 'sum ja 1.0'},
+                'discount_range': {'fail_if': ['value ja 1.0', '0.0 ja value']},
+                'cross_range': {'fail_if': ['0.0 ja x', 'x ja 0.001'],
+                                'positive_test': 'continue if x jbe 0.0',
+                                'positive_minimum': 'continue if 0.0001 jbe x'},
+                'add_range': {'fail_if': ['|x| ja 0.001'],
+                              'positive_test': 'continue if x jbe 0.0',
+                              'positive_minimum': 'continue if 0.0001 jbe x'}}
+
+    def slices(self):
+        return {i: [] for i in (1, 2, 3, 4, 5, 6)}
+
+    def test_exact_types_only(self):
+        cert, slices = self.cert(), self.slices()
+        self.assertTrue(subject.post_passes(cert, slices, [0.25, 0.5], 0.4, (True, True)))
+        self.assertFalse(subject.post_passes(cert, slices, [0.6, 0.5], 0.4, (True, True)))
+        # bool/int values aliased f64 fields; 'false'/(1, 1)/(True,)
+        # all passed all() as the two floor-call results.
+        for map_values, discount, floors in [([True], 0.4, (True, True)),
+                                             ([1], 0.4, (True, True)),
+                                             ([], False, (True, True)),
+                                             ([], 0.4, 'false'),
+                                             ([], 0.4, (1, 1)),
+                                             ([], 0.4, (True,))]:
+            with self.assertRaises(ValueError):
+                subject.post_passes(cert, slices, map_values, discount, floors)
+        bad = self.slices(); bad[1] = [False]
+        with self.assertRaises(ValueError):
+            subject.post_passes(cert, bad, [], 0.4, (True, True))
+        # True aliased slice key 1.
+        bad = {True: [0.0], 2: [], 3: [], 4: [], 5: [], 6: []}
+        with self.assertRaises(ValueError):
+            subject.post_passes(cert, bad, [], 0.4, (True, True))
+        # A respelled 'nan' sum limit made every total pass.
+        cert = self.cert(); cert['map_sum']['fail_if'] = 'sum ja nan'
+        with self.assertRaises(ValueError):
+            subject.post_passes(cert, slices, [999.0], 0.4, (True, True))
+        # A str-subclass key respelled a certificate field.
+        class EvilStr(str):
+            pass
+        cert = self.cert()
+        cert['map_sum'] = {EvilStr('start'): -0.0, EvilStr('fail_if'): 'sum ja 1.0'}
+        with self.assertRaises(ValueError):
+            subject.post_passes(cert, slices, [], 0.4, (True, True))
+        with self.assertRaises(ValueError):
+            subject.cross_ok(self.cert(), False)
+        with self.assertRaises(ValueError):
+            subject.taken(EvilStr('ja'), 0.0, 0.0)
+
+
 if __name__ == '__main__':
     unittest.main()
