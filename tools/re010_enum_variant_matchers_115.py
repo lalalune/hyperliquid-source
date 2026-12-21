@@ -76,6 +76,18 @@ class Fault(Exception):
     pass
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of the ValueError
+    # every other malformed state gets. Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         if hashlib.sha256(data).hexdigest() != SHA256:
@@ -92,17 +104,20 @@ class Image:
                 self.relative[off] = add
 
     def off(self, va, n=1):
+        _require_fields(self, "secs")
         for s in self.secs:
             if s['address'] <= va and va + n <= s['address'] + s['size']:
                 return s['offset'] + va - s['address']
         raise Fault(f'unmapped static read {va:#x}+{n}')
 
     def read(self, va, n):
+        _require_fields(self, "data", "secs")
         o = self.off(va, n)
         return self.data[o:o + n]
 
     def plt_symbol(self, va):
         """Name of the JUMP_SLOT symbol behind a `jmp *GOT(%rip)` PLT stub."""
+        _require_fields(self, "data", "secs", "by_name")
         stub = self.read(va, 6)
         if stub[:2] != b'\xff\x25':
             raise Fault(f'{va:#x} is not a PLT jmp stub')
@@ -119,6 +134,7 @@ class Image:
 
     def call_sites(self, lsda, func_start):
         """LSDA call-site table: (start, end, landing pad or 0, action) as absolute VAs."""
+        _require_fields(self, "data", "secs")
         o = self.off(lsda, 4)
         end_all = o + 4096
         if self.data[o] != 0xff:
@@ -138,6 +154,7 @@ class Image:
         return rows
 
     def variants(self, va, count):
+        _require_fields(self, "data", "secs", "relative")
         names = []
         for i in range(count):
             slot = va + 16 * i
