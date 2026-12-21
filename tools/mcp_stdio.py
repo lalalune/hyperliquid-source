@@ -1,5 +1,6 @@
 """Deadline-bound JSON-lines reads from an owned subprocess pipe."""
 import json
+import math
 import queue
 import threading
 import time
@@ -65,6 +66,13 @@ class JsonLineReader:
             self.lines.put(error)
 
     def receive(self, request_id, timeout=60):
+        # The deadline is the contract: True would silently mean one
+        # second, inf/NaN would defeat or corrupt it, and a negative or
+        # non-numeric value must not masquerade as a peer timeout or leak
+        # a TypeError. Refuse before consuming any queued frame.
+        if type(timeout) not in (int, float) or not math.isfinite(timeout) \
+                or timeout < 0:
+            raise ValueError('timeout must be a finite non-negative number')
         deadline = time.monotonic() + timeout
         while True:
             remaining = deadline - time.monotonic()
