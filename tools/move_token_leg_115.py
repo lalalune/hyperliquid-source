@@ -229,21 +229,33 @@ def bind(data, fdes):
     }
 
 
-def _exact_evidence(value):
+def _exact_evidence(value, _seen=None):
     # bind() only ever produces exact str keys with exact str/int/bool
     # leaves in nested exact dicts. Anything else is a spelling the
     # packet never held: json.dumps silently rewrites int/bool keys
     # and tuple/list/float leaves (NaN renders as invalid JSON), and
-    # crashes raw with TypeError on object/bytes leaves.
+    # crashes raw with TypeError on object/bytes leaves. Identity,
+    # not membership: a metaclass __eq__ returning True would alias a
+    # foreign leaf as an exact str/int/bool. Visited dict ids refuse
+    # a cyclic evidence dict with ValueError instead of recursing
+    # until RecursionError (shared sub-dicts off the current path
+    # stay legal).
     if type(value) is not dict:
         raise ValueError('render requires an exact dict result')
+    if _seen is None:
+        _seen = set()
+    if id(value) in _seen:
+        raise ValueError('render requires an acyclic evidence dict')
+    _seen.add(id(value))
     for key, leaf in value.items():
         if type(key) is not str:
             raise ValueError('render requires exact str evidence keys')
         if type(leaf) is dict:
-            _exact_evidence(leaf)
-        elif type(leaf) not in (str, int, bool):
+            _exact_evidence(leaf, _seen)
+        elif not (type(leaf) is str or type(leaf) is int
+                  or type(leaf) is bool):
             raise ValueError('render requires exact str/int/bool evidence leaves')
+    _seen.discard(id(value))
 
 
 def render(result):
