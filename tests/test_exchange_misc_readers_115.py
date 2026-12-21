@@ -130,6 +130,21 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args, **kw)
 
+    def test_census_no_wrap_before_text(self):
+        # A disp32 at .text offset 0/1 has no opcode/ModRM pair before
+        # it in the section; the census must not read them from the
+        # section tail and report an operand before .text.
+        import struct
+        from unittest.mock import patch
+        disp = 0x39c8
+        raw = struct.pack('<i', disp)
+        cases = ((raw + b'\x90\x90\x8b\x80', []),
+                 (b'\x90' + raw + b'\x90\x8b', []),
+                 (b'\x8b\x80' + raw, [0x1001]))
+        for code, expected in cases:
+            with patch.object(packet, 'text', return_value=(0x1000, code)):
+                self.assertEqual(packet.census(b'x', disp), expected)
+
     def test_frame_entries_and_va_exact(self):
         class Frame(dict):
             pass
