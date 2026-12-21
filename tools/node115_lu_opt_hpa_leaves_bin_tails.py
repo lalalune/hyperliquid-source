@@ -34,6 +34,10 @@ def fail(msg):
 
 
 def check(cond, msg):
+    # A truthy spelling (1, "false") passed as the checked fact,
+    # and a non-str message rode into the failure record unchecked.
+    if type(cond) is not bool or type(msg) is not str:
+        raise TypeError('check requires exact bool condition and str message')
     if cond:
         PASSES[0] += 1
     else:
