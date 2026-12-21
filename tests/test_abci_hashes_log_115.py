@@ -130,6 +130,18 @@ class TruncatedInputRegressionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self._bind(bad)
 
+    def test_bind_rejects_non_qword_fde_extents(self):
+        good = [{'start': packet.STEP_B, 'end': packet.STEP_A},
+                {'start': packet.STEP_A, 'end': packet.STEP_A + 0x1000}]
+        self.assertEqual(self._bind(good + [{'start': 0x9000000}])['calls'],
+                         {'0x548d9e9': '0x548d8c0', '0x548dbf9': '0x548dad0'})
+        for bad in ({'start': -1, 'end': 0}, {'start': 1 << 64},
+                    {'start': 0x9000000, 'end': 1 << 64},
+                    {'start': 0x9000000, 'end': -1},
+                    {'start': 0x9000000, 'end': True}):
+            with self.assertRaisesRegex(ValueError, 'qword'):
+                self._bind(good + [bad])
+
     def test_render_rejects_fabricated_values(self):
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
         for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
