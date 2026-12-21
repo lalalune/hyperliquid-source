@@ -306,3 +306,74 @@ def test_deleted_modelled_fields_refuse():
     assert erase(holder, slot) == [("node", NODE_SIZE),
                                    ("cell", CELL_SIZE)]
     holder.check_links()
+
+def test_respelled_field_keys_refuse():
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: respelled holder/node/handle fields refuse
+    # with the list untouched, and the null-slot erase still
+    # never reads the holder.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    def refused(fn, label):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError(label)
+
+    for field in ("sentinel", "size", "source_value"):
+        holder = respell(Holder("v"), field)
+        refused(lambda h=holder: append(h),
+                "respelled holder %s accepted" % field)
+    holder = Holder("v")
+    respell(holder.sentinel, "prev")
+    refused(lambda: append(holder), "respelled sentinel prev accepted")
+    assert holder.size == 0
+
+    holder = Holder("v")
+    node = append(holder)
+    slot = Slot()
+    install_handle(slot, node)
+    respell(slot, "cell")
+    refused(lambda: install_handle(slot, node),
+            "respelled slot cell accepted by install")
+    refused(lambda: erase(holder, slot),
+            "respelled slot cell accepted by erase")
+    assert holder.size == 1 and holder.values() == ["v"]
+
+    holder = Holder("v")
+    node = append(holder)
+    slot = Slot()
+    install_handle(slot, node)
+    respell(slot.cell, "node")
+    refused(lambda: erase(holder, slot), "respelled cell node accepted")
+    assert holder.size == 1 and holder.values() == ["v"]
+
+    for field in ("prev", "next"):
+        holder = Holder("v")
+        node = append(holder)
+        slot = Slot()
+        install_handle(slot, node)
+        respell(node, field)
+        refused(lambda h=holder, s=slot: erase(h, s),
+                "respelled node %s accepted" % field)
+        assert holder.size == 1
+    holder = Holder("v")
+    node = append(holder)
+    slot = Slot()
+    install_handle(slot, node)
+    respell(holder, "size")
+    refused(lambda: erase(holder, slot), "respelled holder size accepted")
+    assert erase(object(), Slot()) == []
+    holder = Holder("v")
+    node = append(holder)
+    slot = Slot()
+    install_handle(slot, node)
+    assert erase(holder, slot) == [("node", NODE_SIZE),
+                                   ("cell", CELL_SIZE)]
+    holder.check_links()
