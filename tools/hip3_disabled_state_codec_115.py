@@ -606,8 +606,41 @@ def unknown_fill_stub(machine, args):
 
 # ---------------------------------------------------------------- reconstruction
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError('%s must be an exact integer' % name)
+    return value
+
+
+def _exact_names(names):
+    # The name pool is a fixed tuple of exact byte strings: a list
+    # or a bytearray/str entry would spell a name the pool never
+    # held (bytearray(b'Na') == b'Na' in a membership test).
+    if type(names) is not tuple or not names or any(
+            type(name) is not bytes for name in names):
+        raise ValueError('names must be an exact tuple of exact bytes')
+    return names
+
+
+def _tag_name(tag, names):
+    # The tag is the single byte the writers load before the
+    # 4-entry jump table (run_writer/run_record store it with
+    # width 1), so only its low byte selects: 256 reads as tag 0.
+    # A negative tag must not wrap to the last name through
+    # Python indexing, and a byte past the table is refused
+    # instead of raising a raw IndexError.
+    names = _exact_names(names)
+    tag = _exact_int(tag, 'tag') & 0xff
+    if tag >= len(names):
+        raise ValueError('tag byte %d is past the name table' % tag)
+    return names[tag]
+
+
 def recon_classify(text, names=NAMES):
     """Exact byte-for-byte match against the name set; declaration order is the tag."""
+    if type(text) is not bytes:
+        raise ValueError('text must be exact bytes')
+    names = _exact_names(names)
     return names.index(text) if text in names else None
 
 
@@ -688,6 +721,9 @@ BUF_STRIDE = 0x0100_0000
 
 def grow_cap(cap, length, need):
     """Capacity policy of the reserve/escape stand-ins (amortized doubling)."""
+    cap = _exact_int(cap, 'cap')
+    length = _exact_int(length, 'length')
+    need = _exact_int(need, 'need')
     return max(cap * 2, length + need, 8)
 
 
@@ -771,6 +807,12 @@ def run_writer(image, entry, roles, tag, cap, prefix):
 def recon_writer(tag, cap, prefix, names=NAMES, quote=b'"', grow_when_free=0, close=True):
     """Observable effect of one unit-variant writer: (bytes, events, final cap).
     Keyword arguments only exist for the negative controls."""
+    # cap is the Vec capacity qword (stored with width 8), so it
+    # is read at 64-bit width; prefix is the Vec's exact bytes.
+    cap = _exact_int(cap, 'cap') & MASK
+    if type(prefix) is not bytes:
+        raise ValueError('prefix must be exact bytes')
+    name = _tag_name(tag, names)
     buf = bytearray(prefix)
     events = []
 
@@ -781,7 +823,6 @@ def recon_writer(tag, cap, prefix, names=NAMES, quote=b'"', grow_when_free=0, cl
             cap = grow_cap(cap, len(buf), 1)
         buf.extend(byte)
     put(quote)
-    name = names[tag]
     if cap - len(buf) < len(name):
         cap = grow_cap(cap, len(buf), len(name))
     buf.extend(name)
@@ -1055,7 +1096,11 @@ def recon_record(flag, tag, n_reserve, m_byte, fail_at, keys=REC_KEYS, names=NAM
     # The serializer flag is the single byte at +0xb (run_record stores
     # it with width 1; the writer cmpb's it), so only its low byte
     # decides the header/key arms: 256 reads as flag 0, 257 as flag 1.
-    flag &= 0xff
+    flag = _exact_int(flag, 'flag') & 0xff
+    if fail_at is not None:
+        _exact_int(fail_at, 'fail_at')
+    if type(keys) is not tuple or any(type(k) is not bytes for k in keys):
+        raise ValueError('keys must be an exact tuple of exact bytes')
     log = []
 
     def call(entry, kind):
@@ -1082,11 +1127,13 @@ def recon_record(flag, tag, n_reserve, m_byte, fail_at, keys=REC_KEYS, names=NAM
         elif field == 'time20':
             err = call(('time', 0x14), 'time')
         elif field == 'u64':
-            err = call(('u64', n_reserve), 'u64')
+            # n_reserve is the qword at IN_BASE+0 (stored width 8).
+            err = call(('u64', _exact_int(n_reserve, 'n_reserve') & MASK), 'u64')
         elif field == 'enum':
-            err = call(('str', names[tag]), 'str')
+            err = call(('str', _tag_name(tag, names)), 'str')
         else:
-            err = call(('u8', m_byte), 'u8')
+            # m is the byte at IN_BASE+0x21; the stub logs args[2] & 0xff.
+            err = call(('u8', _exact_int(m_byte, 'm_byte') & 0xff), 'u8')
         if err:
             return err, tuple(log)
     return (OK_NICHE,), tuple(log)
