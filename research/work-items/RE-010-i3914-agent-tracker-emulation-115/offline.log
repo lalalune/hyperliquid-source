@@ -1,0 +1,49 @@
+target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exact_fdes: 59/59 verified (readelf_verified=59/59)
+got_callers: 0x64e7900->0x3be8660=[0x2be3ecd,0x54ae4f8,0x54bad84], 0x64e7ed0->0x3be8990=[0x2c75ba8,0x560c00a,0x560cd8a], 0x64e7ee0->0x3be7200=[0x2c76087,0x560c47c,0x560d1fc]
+relative_slots: 19/19 verified; rodata: 7/7 verified; locations: 1/1 verified; error_tags: 8/8 verified
+vectors: 72 (22 expire_pending, 22 approve_primary, 28 approve_named), total_steps=143864, sha256=a7ba7bafe97fc36b74a5c803ec7a3e0e8f4511a4e58701c21a8c068ec13d453d
+poison_independence: 72/72 vectors identical across 0xA5/0x00/0xCC
+target_coverage: 0x3be8660 agent_tracker_expire_pending 146/165 insns (100% of 146 reachable; 19 pad/unwind/dead; 804 B)
+target_coverage: 0x3be8990 agent_tracker_approve_primary 224/230 insns (100% of 224 reachable; 6 pad/unwind/dead; 1073 B)
+target_coverage: 0x3be7200 agent_tracker_approve_named 367/398 insns (100% of 367 reachable; 31 pad/unwind/dead; 1942 B)
+helper_coverage: 4454 native #115 helper instructions executed across 47/56 helper FDEs
+elf_mutants: 21/21 KILLED (semantically_killed=21/21, fault_kills=0, objdump_verified=21/21)
+  elf_mutant 0x3913a48 KILLED semantically by exp_signed_negative_date_due_vs_pos_now (expiry predicate: setg -> seta (unsigned instead of signed packed date))
+  elf_mutant 0x3913a56 KILLED semantically by exp_none_due_strict_future (expiry predicate: seta -> setb (secs < instead of >))
+  elf_mutant 0x3913a62 KILLED semantically by exp_exact_cutoff_equal_is_due (expiry predicate: ja -> jae (equal timestamp kept instead of expired))
+  elf_mutant 0x3be8877 KILLED semantically by exp_protected_multi_hash_hit_and_miss (expiry preserve_nonces hash lookup: je -> jne (inverts multi-entry protection))
+  elf_mutant 0x3be88ae KILLED semantically by exp_protected_len1_inline_hit (expiry preserve_nonces 1-entry inline match: je -> jne (inverts single-entry protection))
+  elf_mutant 0x3d96fe8 KILLED semantically by exp_a2u_len0_skip (expiry pending retain: je +0x20 -> je +0x00 (keeps emptied pending owner))
+  elf_mutant 0x3be89e1 KILLED semantically by pri_clear_absent_owner (primary zero-address test: je -> jne (inverts clear vs approve))
+  elf_mutant 0x3be8a34 KILLED semantically by pri_reject_bound_to_other_user (primary rejection status: 0x0054 -> 0x0055)
+  elf_mutant 0x3be8a3c KILLED semantically by pri_reapprove_same_agent_updates_valid_until_some (primary bound-user == owner check: jne -> je)
+  elf_mutant 0x3be8a7f KILLED semantically by pri_reapprove_same_agent_updates_valid_until_some (primary current-agent == next.address check: jne -> je)
+  elf_mutant 0x3be8adf KILLED semantically by pri_clear_existing_swap_remove_and_schedule (primary clear displaced schedule: jne +0xa9 -> jne +0x00 (skips scheduling on clear))
+  elf_mutant 0x3be8b85 KILLED semantically by pri_replace_existing_schedules_new_pending (primary replace displaced schedule: test [rsp],1 -> test [rsp],0 (skips scheduling))
+  elf_mutant 0x3be7220 KILLED semantically by nam_reject_empty_name (named length check: ja -> jae (accepts empty name len=0))
+  elf_mutant 0x3be7266 KILLED semantically by nam_accept_len_1_min (named agent_to_user collision test: je -> jne)
+  elf_mutant 0x3be741a KILLED semantically by nam_append_at_limit_minus_1 (named row bcmp match: jne -> je (inverts name match))
+  elf_mutant 0x3be74f8 KILLED semantically by nam_replace_existing_at_limit_succeeds (named schedule deadline nanos scale: 1_000_000_000 -> 1_000_000_001)
+  elf_mutant 0x3be7612 KILLED semantically by nam_append_at_limit_minus_1 (named extra-agent limit offset: +3 -> +2)
+  elf_mutant 0x3be764d KILLED semantically by nam_unlimited_owner_1_over_limit (named unlimited owner #1 bypass: je +0x6b -> je +0x00)
+  elf_mutant 0x3be767d KILLED semantically by nam_unlimited_owner_2_over_limit (named unlimited owner #2 bypass: je +0x3b -> je +0x00)
+  elf_mutant 0x3be76ad KILLED semantically by nam_unlimited_owner_3_over_limit (named unlimited owner #3 bypass: je +0x0b -> je +0x00)
+  elf_mutant 0x3be76b4 KILLED semantically by nam_reject_at_limit_once_3 (named cap comparison: jae -> ja (allows cap + 1 rows))
+rust_mutants: 15/15 KILLED (rc=101, test result: FAILED.)
+  rust_mutant cmp_timestamp_unsigned_ymdf KILLED
+  rust_mutant add_six_seconds_keep_leap_nanos KILLED
+  rust_mutant add_six_seconds_wrong_delay KILLED
+  rust_mutant expire_pending_strict_lt_instead_of_le KILLED
+  rust_mutant expire_pending_keep_empty_owner KILLED
+  rust_mutant expire_pending_shift_remove_a2u KILLED
+  rust_mutant expire_pending_ignore_preserve_nonces KILLED
+  rust_mutant primary_shift_remove_on_clear KILLED
+  rust_mutant primary_skip_same_agent_check KILLED
+  rust_mutant primary_skip_schedule_displaced KILLED
+  rust_mutant named_allow_len_17 KILLED
+  rust_mutant named_limit_plus_2 KILLED
+  rust_mutant named_limit_gt_instead_of_ge KILLED
+  rust_mutant named_ignore_unlimited_owners KILLED
+  rust_mutant named_append_pending_instead_of_replace KILLED
+STATUS: PASS
