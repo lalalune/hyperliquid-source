@@ -26,6 +26,21 @@ TESTS_FILE = os.path.join(
     ROOT, "tests", "test_node115_lu_bintableinit_caller_walk_rsp_4sites.py")
 BINARY = os.path.join(ROOT, "artifacts", "node", "115", "hl-node")
 
+# Temporary mutation roots use the same authenticated public reference
+# input (the verifier's disjointness scan reads the pinned prior
+# corpus instead of a private worktree glob).
+import os as _prior_os
+import sys as _prior_sys
+_NODE115_PRIOR_ROOT = _prior_os.path.dirname(
+    _prior_os.path.dirname(_prior_os.path.abspath(__file__)))
+_prior_os.environ["NODE115_PRIOR_ROOT"] = _NODE115_PRIOR_ROOT
+_prior_os.environ["PYTHONPATH"] = (
+    _prior_os.path.join(_NODE115_PRIOR_ROOT, "tools")
+    + _prior_os.pathsep + _prior_os.environ.get("PYTHONPATH", ""))
+_prior_sys.path.insert(
+    0, _prior_os.path.join(_NODE115_PRIOR_ROOT, "tools"))
+import node115_prior_corpus as prior_corpus  # noqa: E402
+
 PASS = 0
 FAIL = 0
 
