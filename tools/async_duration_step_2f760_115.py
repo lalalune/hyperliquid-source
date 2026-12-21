@@ -211,9 +211,20 @@ def _field(obj, name):
     # A modelled field deleted after construction is a malformed
     # spelling like any other: refuse with ValueError instead of
     # crashing raw with AttributeError on the reads below.
-    if name not in obj.__dict__:
-        raise ValueError("StepObject is missing field %r" % (name,))
-    return obj.__dict__[name]
+    # Only an exact str key in the instance dict is the stored
+    # field: membership plus subscript also found a str-subclass
+    # key hash-equal to tag/f64_bits/value_flag, so the tag arm,
+    # the f64 conversion input, and the value byte selecting the
+    # destructor callee were read from a key nobody stored.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("StepObject is missing field %r" % (name,))
 
 
 def step(obj, predicate_result, counter_reaches_zero=True,
