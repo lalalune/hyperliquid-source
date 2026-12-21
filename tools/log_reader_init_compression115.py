@@ -196,10 +196,44 @@ READER_LAYOUT = [
 ]
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _exact_byte(name, value):
+    # compression_type_ is the single byte at +0x72, read with movzbl:
+    # only an exact int in [0, 256) spells it. Masking instead let
+    # 0x107 alias kZSTD (7) and -1 alias 0xFF, and bool/float/int-
+    # subclass spellings (True, 7.0) passed the kind gate as a type
+    # the record byte never held.
+    if type(value) is not int or not 0 <= value <= 0xFF:
+        raise ValueError("%s is not an exact byte: %r" % (name, value))
+    return value
+
+
+def _exact_qword(name, value):
+    # uncompress_/uncompressed_buffer_ are qword pointer fields
+    # (+0x78/+0x80) and their tokens stand in for those pointers:
+    # refuse bool/float/subclass spellings and out-of-width values
+    # instead of letting struct.pack fail raw (or True install as
+    # pointer 1) after the flag/type stores.
+    if type(value) is not int or not 0 <= value <= MASK64:
+        raise ValueError("%s is not an exact qword: %r" % (name, value))
+    return value
+
+
+def _exact_bool(name, value):
+    # compression_type_record_read_ is the bool byte at +0x73; a
+    # truthy spelling such as "false" is not that byte.
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool: %r" % (name, value))
+    return value
+
+
 def create_product_token(ctype):
     """The factory's kind gate (merged RE-001-zstd-decompress-cache-115):
     kind 7 (kZSTD) builds the 0x38-byte holder; any other kind returns
     null. Token 900+type stands in for the holder pointer."""
+    ctype = _exact_byte("compression type", ctype)
     return 0 if ctype != 0x07 else 900 + ctype
 
 
@@ -211,10 +245,11 @@ class Reader:
     def __init__(self, compression_type=0, record_read=False,
                  uncompress=0, buffer=0):
         self.mem = bytearray(READER_SIZE)
-        self.compression_type = compression_type & 0xFF
-        self.record_read = bool(record_read)
-        self.uncompress = uncompress
-        self.buffer = buffer
+        self.compression_type = _exact_byte("compression type",
+                                            compression_type)
+        self.record_read = _exact_bool("record_read", record_read)
+        self.uncompress = _exact_qword("uncompress", uncompress)
+        self.buffer = _exact_qword("buffer", buffer)
         self.buffer_size = 0
         self.freed_buffers = []
         self.leaked_uncompress = []
@@ -222,6 +257,14 @@ class Reader:
         self._sync_mem()
 
     def _sync_mem(self):
+        # Re-read the pinned fields at native width: attributes are
+        # plain Python slots, so a post-construction assignment
+        # (the re-entry path sets compression_type directly) must
+        # not smuggle a wrapped/aliased spelling into the image.
+        _exact_byte("compression type", self.compression_type)
+        _exact_bool("record_read", self.record_read)
+        _exact_qword("uncompress", self.uncompress)
+        _exact_qword("buffer", self.buffer)
         self.mem[OFF_COMPRESSION_TYPE] = self.compression_type
         self.mem[OFF_RECORD_READ] = 1 if self.record_read else 0
         struct.pack_into("<Q", self.mem, OFF_UNCOMPRESS, self.uncompress)
@@ -245,15 +288,25 @@ def init_compression(reader, create_fn):
     Returns (state dict, events) in binary order. The routine
     returns void; the state dict is the observable result.
     """
+    # Read every pinned field at native width and refuse a
+    # non-callable factory before the first store, so a malformed
+    # spelling is refused side-effect-free instead of crashing raw
+    # after the flag/type stores (or wrapping into kZSTD).
+    ctype = _exact_byte("compression type", reader.compression_type)
+    _exact_bool("record_read", reader.record_read)
+    _exact_qword("uncompress", reader.uncompress)
+    _exact_qword("buffer", reader.buffer)
+    if not callable(create_fn):
+        raise ValueError("create_fn must be callable")
     events = []
-    ctype = reader.compression_type
     events.append(("read_type", ctype))
     # Binary order: flag first (0x5f01e90), then type (0x5f01e99).
     reader.record_read = True
     events.append(("set_record_read", True))
     reader.compression_type = ctype
     events.append(("set_compression_type", ctype))
-    product = create_fn(ctype, FORMAT_VERSION, KBLOCK_SIZE)
+    product = _exact_qword(
+        "create product", create_fn(ctype, FORMAT_VERSION, KBLOCK_SIZE))
     events.append(("create", (ctype, FORMAT_VERSION, KBLOCK_SIZE,
                              product)))
     # Install: the previous uncompress_ is overwritten, NOT deleted.
