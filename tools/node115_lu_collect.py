@@ -27,6 +27,12 @@ RECORDS = json.loads((PACKET / "records.json").read_text())
 
 
 def va_to_off(va):
+    # va below 0x1000 gave a negative offset (tail slice) and
+    # bool va aliased 1: wrong bytes, no error.
+    if type(va) is not int:
+        raise TypeError('va_to_off requires exact int va')
+    if va < 0x1000:
+        raise ValueError('va_to_off va below 0x1000')
     return va - 0x1000  # .text file offset convention
 
 
