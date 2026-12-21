@@ -57,8 +57,17 @@ def synthetic_elf(eh=b"", rela_dyn=(), rela_plt=()):
     return bytes(body)
 
 
-def cie_fde(init=0x5000, rng=0x40, enc=0x1B, cie_id_delta=None):
-    cie_body = bytes([1]) + b"zR\x00" + bytes([1, 1, 0x78, 16, enc])
+def cie_fde(init=0x5000, rng=0x40, enc=0x1B, cie_id_delta=None,
+            aug=b"zR"):
+    if aug == b"zR":
+        aug_data = bytes([enc])
+    elif aug == b"zPLR":
+        aug_data = (bytes([0x0A]) + struct.pack("<i", 0x1234)
+                    + bytes([0x9B, enc]))
+    else:
+        raise ValueError("unsupported synthetic augmentation: %r" % aug)
+    cie_body = (bytes([1]) + aug + b"\x00"
+                + bytes([1, 0x78, 16, len(aug_data)]) + aug_data)
     cie_total = len(cie_body) + 8
     cie_total += -cie_total % 8
     cie = struct.pack("<II", cie_total - 4, 0) + cie_body
@@ -147,7 +156,13 @@ class IdentityTest(unittest.TestCase):
         secs = mod.parse_elf_sections(img)
         self.assertEqual(mod.parse_eh_fdes(img, secs[".eh_frame"]),
                          [(0x5000, 0x5040)])
+        img = synthetic_elf(eh=cie_fde(aug=b"zPLR"))
+        self.assertEqual(
+            mod.parse_eh_fdes(img,
+                              mod.parse_elf_sections(img)[".eh_frame"]),
+            [(0x5000, 0x5040)])
         for eh in (cie_fde(cie_id_delta=8), cie_fde(enc=0x03),
+                   cie_fde(aug=b"zPLR", enc=0x03),
                    cie_fde(rng=0), cie_fde() + b"\x01\x00\x00\x00junk",
                    b"\x00\x00\x00\x00\xff\xff\xff\xff" + b"\x00" * 8):
             img = synthetic_elf(eh=eh)
@@ -321,7 +336,11 @@ class IdentityTest(unittest.TestCase):
             entries = mod._manifest_entries(
                 mod._decode_text(fh.read(), "MANIFEST.sha256"),
                 PACKET, ROOT)
-        self.assertEqual(len(entries), 7)
+        self.assertEqual(len(entries), 8)
+        self.assertIn(
+            "../../../tests/test_node115_lu_bintableinit_caller_walk"
+            "_60rsp_4sites_identity.py",
+            [name for _digest, name in entries])
         for digest, name in entries:
             path = os.path.normpath(os.path.join(PACKET, name))
             with open(path, "rb") as fh:

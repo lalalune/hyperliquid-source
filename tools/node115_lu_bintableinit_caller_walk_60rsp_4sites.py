@@ -527,12 +527,12 @@ def parse_eh_fdes(data, eh):
             except UnicodeDecodeError as exc:
                 raise ValueError("CIE augmentation is not ASCII") from exc
             q = z + 1
-            aug_len = None
-            if aug.startswith("z"):
-                aug_len, q = uleb(data, q)
             _ca, q = uleb(data, q)
             _da, q = sleb(data, q)
             _rar, q = uleb(data, q)
+            aug_len = None
+            if aug.startswith("z"):
+                aug_len, q = uleb(data, q)
             enc = None
             if aug.startswith("z"):
                 aug_end = q + aug_len
@@ -1006,14 +1006,15 @@ def main(argv):
         _read_file(os.path.join(packet_dir, "MANIFEST.sha256"),
                    "MANIFEST.sha256"), "MANIFEST.sha256"),
         packet_dir, root)
-    check("manifest-entry-count", len(entries) == 7, len(entries))
+    check("manifest-entry-count", len(entries) == 8, len(entries))
     check("manifest-names",
           [name for _digest, name in entries] == [
               "README.md", "EVIDENCE.md", "records.json",
               "bintableinit_caller_walk_60rsp_4sites.hex",
               "bintableinit_caller_walk_60rsp_4sites.objdump.txt",
               "../../../tools/node115_lu_bintableinit_caller_walk_60rsp_4sites.py",
-              "../../../tests/test_node115_lu_bintableinit_caller_walk_60rsp_4sites.py"])
+              "../../../tests/test_node115_lu_bintableinit_caller_walk_60rsp_4sites.py",
+              "../../../tests/test_node115_lu_bintableinit_caller_walk_60rsp_4sites_identity.py"])
     man_bad = []
     for digest, rel_path in entries:
         full = os.path.normpath(os.path.join(packet_dir, rel_path))
