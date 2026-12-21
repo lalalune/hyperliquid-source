@@ -84,7 +84,12 @@ def _need(mapping, field):
     # never stored).
     if type(mapping) is not dict:
         raise ValueError("field container must be an exact dict: %s" % field)
-    if field not in mapping:
+    # The field name itself is a plain str key: a str-subclass key
+    # hashes/compares equal to it, so membership alone would let a
+    # respelled key alias the documented field (and the flag store
+    # would then land beside it, leaving the subclass key reading
+    # as unattempted). Require the exact key.
+    if not any(type(key) is str and key == field for key in mapping):
         raise ValueError("missing field: %s" % field)
     return mapping[field]
 
@@ -160,7 +165,9 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
                 raise ValueError("obj must be an exact dict")
             error_calls.append({
                 "code": ERROR_CODE,
-                "target": obj.get("error_target"),
+                "target": (obj["error_target"] if any(
+                    type(key) is str and key == "error_target"
+                    for key in obj) else None),
                 "masked_p08": int.__and__(
                     _int_field(P08_FIELD, _need(elt, P08_FIELD)),
                     MASK_P08),
