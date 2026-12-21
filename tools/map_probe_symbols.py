@@ -82,9 +82,18 @@ class _Reader:
         if len(digits) > 1 and digits[0] == "0":
             self.fail("non-canonical base-62 number")
         self.pos += 1
+        # Only a backref reads the value, as an offset into this
+        # text; every other caller discards it (a disambiguator may
+        # legitimately run past eleven digits). Saturate the
+        # accumulation just past the text length instead of
+        # materialising an unbounded integer from a long digit run:
+        # values that can name an offset stay exact, larger ones
+        # still compare past every offset, and the spelling itself
+        # is copied verbatim either way.
+        cap = len(self.text) + 1
         value = 0
         for char in digits:
-            value = value * 62 + _DIGITS.index(char)
+            value = min(value * 62 + _DIGITS.index(char), cap)
         return value + bool(digits), start
 
     def decimal(self):
@@ -96,7 +105,17 @@ class _Reader:
         text = self.text[start:self.pos]
         if len(text) > 1 and text[0] == "0":
             self.fail("non-canonical decimal number")
-        return int(text)
+        # The value is an identifier length (or discarded, for the
+        # leading number copied verbatim): saturate just past the
+        # text length, as in base62(), so a digit run past Python's
+        # int-conversion limit refuses as a truncated identifier
+        # with this reader's message instead of crashing raw, and
+        # no unbounded integer is materialised.
+        cap = len(self.text) + 1
+        value = 0
+        for char in text:
+            value = min(value * 10 + (ord(char) - ord("0")), cap)
+        return value
 
     # -- identifiers -------------------------------------------------
     def disambiguator(self):
