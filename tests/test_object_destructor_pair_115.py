@@ -206,6 +206,29 @@ def test_deleted_modelled_fields_refuse_before_effects():
             assert obj.array_deleted is False and obj.freed is False
 
 
+def test_respelled_field_keys_refuse_before_effects():
+    # A str-subclass key hash-equal to the field name is not the
+    # stored field: getattr read the +0x48 array / +0x60 member
+    # from it, deleting an array (or destroying a member) that
+    # was never stored under the exact field name.
+    class S(str):
+        pass
+    for fn in (destroy, deleting_destroy):
+        for name in ("array", "member"):
+            obj = Object(array="arr", member="m")
+            state = obj.__dict__
+            del state[name]
+            state[S(name)] = "arr" if name == "array" else "ghost"
+            events = []
+            try:
+                fn(obj, events, _member_stub)
+                raise AssertionError("respelled field did not raise")
+            except ValueError:
+                pass
+            assert events == [] and obj.vptr is None
+            assert obj.array_deleted is False and obj.freed is False
+
+
 def _run():
     tests = [
         test_base_installs_vptr,
@@ -222,6 +245,7 @@ def _run():
         test_array_pointer_read_at_qword_width,
         test_exact_object_refuses_lying_subclass,
         test_deleted_modelled_fields_refuse_before_effects,
+        test_respelled_field_keys_refuse_before_effects,
     ]
     for fn in tests:
         fn()
