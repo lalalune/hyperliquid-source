@@ -358,6 +358,21 @@ class Trap(Exception):
         self.detail = detail
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with AttributeError -- in several paths only after
+    # earlier state had already moved -- instead of the
+    # ValueError every other malformed state gets. Preflight
+    # before any state moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Memory:
     def __init__(self):
         self.buf = bytearray(ARENA_SIZE)
@@ -369,10 +384,12 @@ class Memory:
         return off
 
     def read(self, va, n):
+        _require_fields(self, "buf")
         off = self._off(va, n)
         return bytes(self.buf[off:off + n])
 
     def write(self, va, data):
+        _require_fields(self, "buf")
         off = self._off(va, len(data))
         self.buf[off:off + len(data)] = data
 
