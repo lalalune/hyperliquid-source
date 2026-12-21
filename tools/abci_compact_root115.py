@@ -192,14 +192,30 @@ RELOCS = [
 ]
 
 
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the section
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    if type(record) is not dict:
+        raise ValueError('section records must be exact dicts')
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('section record is missing exact field %r' % name)
+
+
 def _exact_section_rows(rows):
     if type(rows) not in (list, tuple):
         raise ValueError('invalid section rows')
     for row in rows:
-        if type(row) is not dict or type(row.get('name')) is not str:
+        if type(row) is not dict or type(_exact_field(row, 'name')) is not str:
             raise ValueError('invalid section rows')
         for key in ('type', 'flags', 'address', 'offset', 'size'):
-            if type(row.get(key)) is not int or row[key] < 0:
+            value = _exact_field(row, key)
+            if type(value) is not int or value < 0:
                 raise ValueError('invalid section rows')
     return rows
 
