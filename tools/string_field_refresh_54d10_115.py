@@ -64,9 +64,16 @@ def _check(value, name):
         raise ValueError("%s: data must be bytes or None: %r"
                          % (name, data))
     if heap:
-        assert capacity is not None, f"{name}: heap value needs capacity"
+        # Capacity is meaningful for every heap value, null data
+        # included: reading it only when data is present let a
+        # null-pointer heap dest carry a bool/str/float/subclass
+        # capacity through the move path (which frees nothing for
+        # a null dest, so nothing downstream read it either), and
+        # a None capacity crashed with a raw AssertionError
+        # instead of refusing like the other malformed spellings.
+        capacity = _qword("capacity", capacity)
         if data is not None:
-            assert len(data) <= _qword("capacity", capacity), \
+            assert len(data) <= capacity, \
                 f"{name}: size over capacity"
     else:
         assert capacity is None, f"{name}: short value needs no capacity"
