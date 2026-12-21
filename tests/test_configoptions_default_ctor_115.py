@@ -346,4 +346,73 @@ cfg.destroy()
 check(cfg.registry.cb.disposed and cfg.registry.cb.destroyed,
       "repaired ConfigOptions still destroys cleanly")
 
+
+# A str-subclass key hash-equal to a field name is not that
+# field: respelled read fields refuse like deleted ones,
+# before any release or use-count bump.
+class _Resp(str):
+    pass
+
+
+def _respell(obj, field):
+    obj.__dict__[_Resp(field)] = obj.__dict__.pop(field)
+
+
+for _field_name in ("_destroyed", "delimiter", "registry"):
+    cfg = m.ConfigOptions.default()
+    _respell(cfg, _field_name)
+    try:
+        cfg.destroy()
+    except ValueError:
+        check(cfg.registry.cb.use_count == 1
+              and not cfg.registry.cb.disposed,
+              "respelled %s destroy refused, nothing released"
+              % _field_name)
+    else:
+        check(False, "respelled %s destroy refused" % _field_name)
+cfg = m.ConfigOptions.default()
+_respell(cfg.registry, "cb")
+try:
+    cfg.destroy()
+except ValueError:
+    check(not cfg._destroyed
+          and cfg.registry.cb.use_count == 1,
+          "respelled registry cb destroy refused")
+else:
+    check(False, "respelled registry cb destroy refused")
+cfg = m.ConfigOptions.default()
+_respell(cfg.registry.cb, "use_count")
+try:
+    cfg.destroy()
+except ValueError:
+    check(not cfg._destroyed
+          and cfg.registry.cb.use_count == 1
+          and not cfg.registry.cb.disposed,
+          "respelled cb use_count destroy refused")
+else:
+    check(False, "respelled cb use_count destroy refused")
+cfg = m.ConfigOptions.default()
+_respell(cfg, "flag1")
+try:
+    cfg.flags()
+except ValueError:
+    check(True, "respelled flag1 refused in flags")
+else:
+    check(False, "respelled flag1 refused in flags")
+cfg = m.ConfigOptions.default()
+_respell(cfg, "scalar30")
+try:
+    cfg.copy()
+except ValueError:
+    check(cfg.registry.cb.use_count == 1,
+          "respelled scalar30 copy refused, no bump")
+else:
+    check(False, "respelled scalar30 copy refused")
+cfg = m.ConfigOptions.default()
+check(cfg.flags() == (0, 1, 1, 1, 0),
+      "exact ConfigOptions still reads flags")
+cfg.destroy()
+check(cfg.registry.cb.disposed and cfg.registry.cb.destroyed,
+      "exact ConfigOptions still destroys cleanly")
+
 print("%d tests passed" % N)
