@@ -249,3 +249,39 @@ def test_deleted_modelled_fields_refused():
         except ValueError:
             continue
         raise AssertionError("deleted %s accepted" % name)
+
+
+def test_deleted_field_not_spelled_by_class_or_subclass_key():
+    # Only an exact str key in the instance dict is the stored
+    # field: a class attribute/descriptor or a str-subclass dict
+    # key must not resurrect a deleted member nobody stored.
+    class EvilStr(str):
+        pass
+
+    holder = Holder(sub_buf_begin=0x1088)
+    del holder.member_160
+    Holder.member_160 = "ghost"
+    try:
+        try:
+            destruct(holder, inline_base=0x1000)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("class attribute spelled deleted field")
+    finally:
+        del Holder.member_160
+    holder = Holder(sub_buf_begin=0x1088)
+    state = dict(holder.__dict__)
+    del state["member_160"]
+    state[EvilStr("member_160")] = "ghost"
+    holder.__dict__ = state
+    try:
+        destruct(holder, inline_base=0x1000)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("str-subclass key spelled deleted field")
+    # A normally stored field still reads back unchanged.
+    trace = destruct(Holder(member_160="m", sub_buf_begin=0x1088),
+                     inline_base=0x1000)
+    assert trace[0] == ("release", HELPER_RELEASE, "+0x160")
