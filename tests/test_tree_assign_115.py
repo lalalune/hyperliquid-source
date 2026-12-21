@@ -343,6 +343,48 @@ def main():
     check("deleted src child.next refused",
           _refuses_deleted(lambda d, s: delattr(s.root.child, "next")))
 
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: respelled container/node fields refuse with
+    # no events, and the write-only slot18 stays unread.
+    class Resp(str):
+        pass
+
+    def _respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    def _refuses_respelled(mutate):
+        dst = Container(root=Node("old", stra="x" * 20), count=1)
+        dst.root.link = HEADER
+        src = Container(root=Node("new", child=Node("kid")), count=1)
+        mutate(dst, src)
+        ev = []
+        try:
+            assign(dst, src, ev)
+        except ValueError:
+            return ev == []
+        return False
+
+    for _name in ("count", "root"):
+        check("respelled src.%s refused" % _name,
+              _refuses_respelled(
+                  lambda d, s, n=_name: _respell(s, n)))
+    for _name in ("root", "slot20"):
+        check("respelled dst.%s refused" % _name,
+              _refuses_respelled(
+                  lambda d, s, n=_name: _respell(d, n)))
+    for _name in ("label", "tag", "stra", "strb", "child", "next"):
+        check("respelled src node.%s refused" % _name,
+              _refuses_respelled(
+                  lambda d, s, n=_name: _respell(s.root, n)))
+    dst = Container(root=Node("old", stra="x" * 20), count=1)
+    dst.root.link = HEADER
+    src = Container(root=Node("new", child=Node("kid")), count=1)
+    _respell(dst, "slot18")
+    assign(dst, src, [])
+    check("respelled unread dst.slot18 still assigns",
+          dst.count == 1 and dst.root is not None)
+
     failed = [name for name, ok in _checks if not ok]
     print("%d checks pass" % (len(_checks) - len(failed)))
     if failed:
