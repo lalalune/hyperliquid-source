@@ -189,7 +189,8 @@ class IdentityTest(unittest.TestCase):
         self.assertEqual(skipped, [0])
         out, skipped = [], [0]
         ins.collect(
-            {"exhibits": [{"range": "0x300000..0x200000"}, "nope",
+            {"exhibits": [{"range": "0x300000..0x200000"},
+                          "0xzz..0x300000",
                           {"range": "garbage"},
                           {"range": "0x200000..0x300000 (999 bytes)"}],
              "windows": [{"start": True, "end": 0x300000}]},
@@ -199,6 +200,28 @@ class IdentityTest(unittest.TestCase):
         out, skipped = [], [0]
         ins.collect({"exhibits": "nope"}, out, skipped)
         self.assertEqual((out, skipped), ([], [1]))
+        # Corpus spellings that carry no claim are not skips: an
+        # exact-int count, label strings naming windows/exhibits
+        # claimed elsewhere, and a range string as a dict value.
+        # A prior record may also carry a wider-than-u64 exact int
+        # and control characters in recorded strings.
+        out, skipped = [], [0]
+        ins.collect(
+            {"counters": {"windows": 9},
+             "windows": ["caller_0x1000_entry", "join_0x2000"],
+             "observations": {"windows": {
+                 "getter": "0x5eecbb0..0x5eecd7e"}},
+             "scalar_tail": {"exhibits": ["mg_entry", "mg_scalar"]},
+             "wide": 36893488147419103230,
+             "fragment": "\rtimer error: "},
+            out, skipped)
+        self.assertEqual((out, skipped),
+                         ([(0x5EECBB0, 0x5EECD7E)], [0]))
+        # ...but this packet's own records stay exact.
+        with self.assertRaises(ValueError):
+            ins._read_records(b'{"a":36893488147419103230}')
+        with self.assertRaises(ValueError):
+            ins._read_records(b'{"a":"\\rtimer"}')
         cycle = {}
         cycle["self"] = cycle
         with self.assertRaises(ValueError):

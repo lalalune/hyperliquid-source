@@ -173,7 +173,8 @@ def _json_value(value, what, exact, seen, depth):
         for key, item in value.items():
             if type(key) is not str:
                 raise ValueError("%s keys must be exact strings" % what)
-            _text(key, what + " key")
+            if exact:
+                _text(key, what + " key")
             _json_value(item, what, exact, seen, depth + 1)
     elif type(value) is list:
         if id(value) in seen:
@@ -182,9 +183,19 @@ def _json_value(value, what, exact, seen, depth):
         for item in value:
             _json_value(item, what, exact, seen, depth + 1)
     elif type(value) is str:
-        _text(value, what + " string")
+        # Prior records (exact=False) legitimately carry control
+        # characters in recorded strings (a "\r" panic fragment, a
+        # "\x1c"-delimited simulation value); the JSON parser has
+        # already validated the spelling, and only claimed ranges
+        # are read from a prior, so printable-text identity is
+        # required only of this packet's own records.
+        if exact:
+            _text(value, what + " string")
     elif type(value) is int:
-        if not -(1 << 63) <= value <= _U64:
+        # Likewise a prior may record an exact integer wider than
+        # u64 (a 256-bit wire value); range bounds are bounded
+        # separately in num(), so only own records are bounded here.
+        if exact and not -(1 << 63) <= value <= _U64:
             raise ValueError("%s int out of range: %r" % (what, value))
     elif exact and value is not None and type(value) is not bool:
         # This packet records null/bool facts but no float fact; a
@@ -855,10 +866,14 @@ def collect(obj, out, skipped):
     """Collect claimed exhibit/window ranges; malformed ones are counted.
 
     ``skipped`` is the one-element counter list the nested version
-    used.  A non-list/dict exhibits/windows value, a non-dict item, a
-    reversed or otherwise malformed claimed range, and a cyclic or
-    non-JSON record all count as skipped instead of being silently
-    dropped or collected as-is.
+    used.  A reversed or otherwise malformed claimed range, a
+    non-dict/non-string item, a scalar exhibits/windows value that
+    is not an exact count, and a cyclic or non-JSON record all
+    count as skipped instead of being silently dropped or
+    collected as-is.  Spellings the pinned corpus actually uses
+    carry no claim and are not skips: an exact-int exhibits/windows
+    count, a label string naming a window/exhibit claimed
+    elsewhere in the record, and a range string as a dict value.
     """
     if type(out) is not list:
         raise ValueError("collect out must be an exact list")
@@ -875,6 +890,8 @@ def _collect(obj, out, skipped):
             if k in SKIP_KEYS:
                 continue
             if k in ("exhibits", "windows"):
+                if type(v) is int and v >= 0:
+                    continue  # a recorded count, not a claim
                 if type(v) is list:
                     items = v
                 elif type(v) is dict:
@@ -883,6 +900,14 @@ def _collect(obj, out, skipped):
                     skipped[0] += 1
                     continue
                 for e in items:
+                    if type(e) is str:
+                        if ".." not in e:
+                            continue  # a label claimed elsewhere
+                        try:
+                            out.append(_claimed_range(e))
+                        except ValueError:
+                            skipped[0] += 1
+                        continue
                     if type(e) is not dict:
                         skipped[0] += 1
                         continue
