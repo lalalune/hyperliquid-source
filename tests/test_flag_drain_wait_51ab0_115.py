@@ -344,3 +344,49 @@ def test_deleted_modelled_fields_refuse_cleanly():
     routine = DrainWait()
     assert routine.run(holder) is None
     assert routine.trace == [("entry_noop", LOCK_SLOT)]
+
+def test_respelled_field_keys_refuse():
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: respelled trace/hook/flag fields refuse on
+    # the arm that reads them, and watched stays unread while
+    # the wait flag is clear.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    def refuses(fn, error):
+        try:
+            fn()
+        except error:
+            return
+        raise AssertionError("respelled field accepted")
+
+    routine = DrainWait()
+    trace = routine.trace
+    respell(routine, "trace")
+    refuses(lambda: routine.run(Holder()), TypeError)
+    assert trace == []
+    for name in ("on_teardown", "on_wait", "on_mutex_lock",
+                 "on_mutex_unlock", "on_lock_700",
+                 "on_unlock_700"):
+        routine = DrainWait()
+        respell(routine, name)
+        refuses(lambda r=routine: r.run(Holder()), ValueError)
+        assert routine.trace == []
+    for name in ("flag_drain", "flag_wait"):
+        holder = respell(Holder(), name)
+        routine = DrainWait()
+        refuses(lambda h=holder, r=routine: r.run(h), ValueError)
+        assert routine.trace == [("entry_noop", LOCK_SLOT)]
+    holder = respell(Holder(flag_wait=True), "watched")
+    refuses(lambda: DrainWait().run(holder), ValueError)
+    holder = respell(Holder(flag_wait=False), "watched")
+    routine = DrainWait()
+    assert routine.run(holder) is None
+    assert routine.trace == [("entry_noop", LOCK_SLOT)]
+    routine = DrainWait()
+    assert routine.run(Holder(flag_drain=True)) is None
+    assert routine.trace.count(("teardown", TEARDOWN_ARG)) == 1
