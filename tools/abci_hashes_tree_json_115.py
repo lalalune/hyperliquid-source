@@ -222,9 +222,9 @@ def render(result):
         raise ValueError('render requires an exact dict result')
 
     def check(value, seen, depth):
-        if type(value) in (str, int, bool, type(None)):
+        if type(value) is str or type(value) is int or type(value) is bool or value is None:
             return
-        if type(value) in (list, dict):
+        if type(value) is list or type(value) is dict:
             # Evidence is a finite tree, like the hash tree above:
             # a cyclic or over-deep value recursed in check (and
             # would again in json.dumps) until RecursionError
