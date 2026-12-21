@@ -227,6 +227,29 @@ def test_exact_bytearray_slot_and_mem():
     assert slot[OWNS_OFFSET] == 1
 
 
+def test_throw_code_is_exact_signed_dword():
+    # The throw code is the C++ int in edi. Bool/float/subclass
+    # spellings must not alias code 1 with a non-int .code, and
+    # genuine ints wrap at signed dword width.
+    class SubInt(int):
+        pass
+
+    for bad in (True, False, 1.0, 1.9, "1", None, SubInt(1)):
+        try:
+            SystemErrorThrow(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted throw code %r" % (bad,))
+    assert SystemErrorThrow(THROW_CODE).code == 1
+    assert str(SystemErrorThrow(1)) == "__throw_system_error(1)"
+    assert SystemErrorThrow(0).code == 0
+    assert SystemErrorThrow(-1).code == -1
+    assert SystemErrorThrow((1 << 32) + 1).code == 1
+    assert SystemErrorThrow(0xFFFFFFFF).code == -1
+    assert SystemErrorThrow(-(1 << 31) - 1).code == (1 << 31) - 1
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]

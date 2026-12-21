@@ -54,6 +54,18 @@ class SystemErrorThrow(Exception):
     """The window's tail call to std::__throw_system_error(code)."""
 
     def __init__(self, code):
+        # The code is the C++ int argument in edi: a signed dword.
+        # Exact int only -- bool/float/int-subclass spellings were
+        # accepted with a .code that is not the int the message
+        # prints (True and 1.9 both spelled code 1), and a value
+        # past dword width kept bits the native argument never
+        # had. Wrap genuine ints to signed 32-bit width.
+        if type(code) is not int:
+            raise ValueError(
+                "throw code is not an integer value: %r" % (code,))
+        code &= 0xFFFFFFFF
+        if code >= 0x80000000:
+            code -= 1 << 32
         super().__init__("__throw_system_error(%d)" % code)
         self.code = code
 
