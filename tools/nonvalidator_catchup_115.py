@@ -62,6 +62,11 @@ TEMPLATES = {
 def movabs(reg_byte, value):
     if type(reg_byte) is not int or type(value) is not int:
         raise ValueError('movabs requires exact int reg_byte/value')
+    # reg_byte is the single opcode byte and value the imm64 qword:
+    # out-of-width spellings must refuse like the exact-type guard
+    # above, not leak struct.error (value) or bytes()'s range error.
+    if not 0 <= reg_byte <= 0xFF or not 0 <= value <= (1 << 64) - 1:
+        raise ValueError('movabs requires byte reg_byte and qword value')
     return (b'\x48' + bytes([reg_byte]) + struct.pack('<Q', value)).hex()
 
 
