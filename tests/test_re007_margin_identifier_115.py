@@ -266,5 +266,84 @@ class PacketTest(unittest.TestCase):
         self.assertTrue(summary['reconstruction_matches_all'])
 
 
+
+class SpecDomainsTest(unittest.TestCase):
+    """Spec-only checks: inputs the modelled Content pair cannot spell are
+    refused with ValueError instead of aliasing honest cases."""
+
+    t = T
+
+    def test_out_of_domain_inputs_are_refused(self):
+        t, C = self.t, self.t.Case
+        bad = [
+            lambda: t.recon(C('int8', 1, value=-1), 1),
+            lambda: t.recon(C('int8', 1, value=256), 1),
+            lambda: t.recon(C('int8', 1, value=True), 1),
+            lambda: t.recon(C('int8', 1, value=1.0), 1),
+            lambda: t.recon(C('int64', 4, value=-1), 1),
+            lambda: t.recon(C('int64', 4, value=1 << 64), 1),
+            lambda: t.recon(C('int64', 4, value=True), 1),
+            lambda: t.recon(C('int8', True, value=0), 1),
+            lambda: t.recon(C('int8', 256, value=0), 1),
+            lambda: t.recon(C('int8', 4, value=0), 1),
+            lambda: t.recon(C('str', 1, data=b'normal'), 1),
+            lambda: t.recon(C('other', 13, data=b'normal'), 1),
+            lambda: t.recon(C('str', 13, data='normal'), 1),
+            lambda: t.recon(C('str', 13, data=b'normal', cap=5), 1),
+            lambda: t.recon(C('str', 13, data=b'normal', value=7), 1),
+            lambda: t.recon(C('string', 12, data=b'normal', cap=-1), 1),
+            lambda: t.recon(C('string', 12, data=b'normal', cap=2), 1),
+            lambda: t.recon(C('string', 12, data=b'normal', cap=True), 1),
+            lambda: t.recon(C('int8', 1, value=0, data=b'x'), 1),
+            lambda: t.recon(C('other', 0, value=3), 1),
+            lambda: t.recon(C('int8', 1, value=0, c2=-1), 1),
+            lambda: t.recon(C('int8', 1, value=0, c2=256), 1),
+            lambda: t.recon(C('int8', 1, value=0), True),
+            lambda: t.recon(C('int8', 1, value=0), 4),
+            lambda: t.recon(C('int8', 1, value=0), 1, frozenset(['bogus_flaw'])),
+            lambda: t.recon(C('int8', 1, value=3), 1, 'int_bound'),
+            lambda: t.recon(C('int8', 1, value=0), 1, None),
+            lambda: t.classify('normal', frozenset()),
+            lambda: t.classify(b'normal', frozenset(['nope'])),
+            lambda: t.lossy_text('ab'),
+            lambda: t.c2_bytes(256),
+            lambda: t.c2_bytes(True),
+            lambda: t.case_list(0),
+            lambda: t.case_list(True),
+            lambda: t.fix_it_pool([], -1),
+            lambda: t.fix_it_pool([('uv', 'x', 1, 3)], 0),
+            lambda: t.event_text([('drop', 'c3', 1)]),
+            lambda: t.event_text([('iv', 1)]),
+            lambda: t.esc('ab'),
+            lambda: t.Recorder('bogus', 0),
+            lambda: t.build(b'', sample_rows=0),
+            lambda: t.build(b'', damage_sample=0),
+            lambda: t.run_damage(b'', 0, 3, 'result', {}, []),
+            lambda: t.run_damage(b'', 0, 1, 'tagged', [], []),
+            lambda: t.table_patches(0, [], 0, 1),
+            lambda: t.damage_sites([], 'abc'),
+        ]
+        for i, call in enumerate(bad):
+            with self.assertRaises(ValueError, msg='case %d' % i):
+                call()
+
+    def test_honest_spec_cases_are_unchanged(self):
+        t, C = self.t, self.t.Case
+        self.assertEqual(t.recon(C('int8', 1, value=2), 1)[0], ('ok', 2))
+        self.assertEqual(t.recon(C('int8', 1, value=3), 2)[0], ('err', 'invalid_value'))
+        self.assertEqual(t.recon(C('int64', 4, value=0xffffffffffffffff), 3)[0], ('err', 'invalid_value'))
+        self.assertEqual(t.recon(C('str', 13, data=b'noCross'), 1)[0], ('ok', 1))
+        self.assertEqual(t.recon(C('string', 12, data=b'strictIsolated', cap=0), 1)[0], ('ok', 2))
+        self.assertEqual(t.recon(C('string', 12, data=b'normal', cap=9), 1)[0], ('ok', 0))
+        self.assertEqual(t.recon(C('other', 0), 1)[0], ('err', 'invalid_type'))
+        for flaw in t.Flaws.ALL:
+            t.recon(C('bytes', 15, data=b'normal'), 1, frozenset([flaw]))
+        for case in t.case_list():
+            t.recon(case, 1)
+        self.assertEqual(t.classify(b'normal', frozenset()), 0)
+        self.assertIn('uv(', t.event_text(t.fix_it_pool(t.recon(C('str', 13, data=b'zz'), 1)[1], 7)))
+
+
+
 if __name__ == '__main__':
     unittest.main()
