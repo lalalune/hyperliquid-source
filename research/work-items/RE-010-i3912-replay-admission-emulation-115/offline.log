@@ -1,0 +1,58 @@
+target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exact_fdes: 26/26 verified (target=2, helper=20, leaf=4, readelf_verified=26/26)
+anchors: relative_slots=16/16, glob_dat=3/3, rodata_msg=1/1, location=1/1, twin_structural_diffs=0
+vectors: 81 (x2 twins = 162 twin runs), total_steps=151286, sha256=bf7e1897f295043bcfd95634ea5b2f3891832054ece97481112c96bac2705c6e
+poison_independence: 81/81 vectors identical across 0xA5/0x00/0xCC (both twins)
+coverage: 0x54848e0 replay_admission_a 434/455 insns (434/434 reachable, 2239 B)
+coverage: 0x54851a0 replay_admission_b 434/455 insns (434/434 reachable, 2239 B)
+elf_mutants: 32/32 KILLED (objdump_verified=32/32, fault_kills=0)
+  elf_mutant 0x54848fd KILLED by g04_precheck_err_0x1a3 (twin A: precheck OK tag cmp eax,0x1a2 -> 0x1a3)
+  elf_mutant 0x54849b5 KILLED by g05_elig_usage_len1_hit (twin A: eligibility singleton SIMD match jne -> je)
+  elf_mutant 0x5484b5e KILLED by g07_elig_usage_len0_fallback_reject (twin A: eligibility reject tag 0x36 -> 0x37)
+  elf_mutant 0x5484b64 KILLED by g10_elig_fallback_ok_vacant_usage_ordinary (twin A: eligibility fallback bool cmp 1 -> 2)
+  elf_mutant 0x5484b90 KILLED by g05_elig_usage_len1_hit (twin A: attempts saturation cmove -> cmovne)
+  elf_mutant 0x5484bec KILLED by g05_elig_usage_len1_hit (twin A: nonce admit OK tag cmp eax,0x1a2 -> 0x1a3)
+  elf_mutant 0x5484c09 KILLED by g05_elig_usage_len1_hit (twin A: admitted saturation cmove -> cmovne)
+  elf_mutant 0x5484c1a KILLED by g11_elig_fallback_ok_vacant_usage_expired (twin A: expires_after Some tag cmp 1 -> 2)
+  elf_mutant 0x5484cd7 KILLED by g11_elig_fallback_ok_vacant_usage_expired (twin A: inline BlockClock::millis clamp cmovg -> cmovle)
+  elf_mutant 0x5484cdd KILLED by g41_clock_ord300_nanos_999999_eq (twin A: expiry boundary jae (expiry>=now) -> ja (expiry>now))
+  elf_mutant 0x5484cf5 KILLED by g11_elig_fallback_ok_vacant_usage_expired (twin A: expired weight multiplier 5x -> 4x)
+  elf_mutant 0x548507e KILLED by g69_expired_usage_sat_add (twin A: expired usage saturating_add cmovae -> cmovb)
+  elf_mutant 0x5485099 KILLED by g11_elig_fallback_ok_vacant_usage_expired (twin A: expired reject tag 0xd0 -> 0xd1)
+  elf_mutant 0x5484ed0 KILLED by g05_elig_usage_len1_hit (twin A: ordinary usage add [rax+8] -> mov (no accumulation))
+  elf_mutant 0x5484ef6 KILLED by g05_elig_usage_len1_hit (twin A: ordinary clock stamp offset +0x30 -> +0x20)
+  elf_mutant 0x5484f94 KILLED by g72_observer_err_resp_heap_dealloc (twin A: observer is_err predicate cmp bpl,0x0f -> 0x0e)
+  elf_mutant 0x54851bd KILLED by g04_precheck_err_0x1a3 (twin B: precheck OK tag cmp eax,0x1a2 -> 0x1a3)
+  elf_mutant 0x5485275 KILLED by g05_elig_usage_len1_hit (twin B: eligibility singleton SIMD match jne -> je)
+  elf_mutant 0x548541e KILLED by g07_elig_usage_len0_fallback_reject (twin B: eligibility reject tag 0x36 -> 0x37)
+  elf_mutant 0x5485424 KILLED by g10_elig_fallback_ok_vacant_usage_ordinary (twin B: eligibility fallback bool cmp 1 -> 2)
+  elf_mutant 0x5485450 KILLED by g05_elig_usage_len1_hit (twin B: attempts saturation cmove -> cmovne)
+  elf_mutant 0x54854ac KILLED by g05_elig_usage_len1_hit (twin B: nonce admit OK tag cmp eax,0x1a2 -> 0x1a3)
+  elf_mutant 0x54854c9 KILLED by g05_elig_usage_len1_hit (twin B: admitted saturation cmove -> cmovne)
+  elf_mutant 0x54854da KILLED by g11_elig_fallback_ok_vacant_usage_expired (twin B: expires_after Some tag cmp 1 -> 2)
+  elf_mutant 0x5485597 KILLED by g11_elig_fallback_ok_vacant_usage_expired (twin B: inline BlockClock::millis clamp cmovg -> cmovle)
+  elf_mutant 0x548559d KILLED by g41_clock_ord300_nanos_999999_eq (twin B: expiry boundary jae (expiry>=now) -> ja (expiry>now))
+  elf_mutant 0x54855b5 KILLED by g11_elig_fallback_ok_vacant_usage_expired (twin B: expired weight multiplier 5x -> 4x)
+  elf_mutant 0x548593e KILLED by g69_expired_usage_sat_add (twin B: expired usage saturating_add cmovae -> cmovb)
+  elf_mutant 0x5485959 KILLED by g11_elig_fallback_ok_vacant_usage_expired (twin B: expired reject tag 0xd0 -> 0xd1)
+  elf_mutant 0x5485790 KILLED by g05_elig_usage_len1_hit (twin B: ordinary usage add [rax+8] -> mov (no accumulation))
+  elf_mutant 0x54857b6 KILLED by g05_elig_usage_len1_hit (twin B: ordinary clock stamp offset +0x30 -> +0x20)
+  elf_mutant 0x5485854 KILLED by g72_observer_err_resp_heap_dealloc (twin B: observer is_err predicate cmp bpl,0x0f -> 0x0e)
+rust_mutants: 16/16 KILLED (rc=101, test result: FAILED.)
+  rust_mutant block_clock_year_shift KILLED
+  rust_mutant block_clock_ordinal_shift KILLED
+  rust_mutant block_clock_ordinal_mask KILLED
+  rust_mutant replay_error_expired_tag KILLED
+  rust_mutant attempts_wrapping_add KILLED
+  rust_mutant attempts_step_2 KILLED
+  rust_mutant admitted_wrapping_add KILLED
+  rust_mutant admitted_skipped KILLED
+  rust_mutant expiry_boundary_le_instead_of_lt KILLED
+  rust_mutant expiry_inverted_gt KILLED
+  rust_mutant expired_charge_4x KILLED
+  rust_mutant expired_charge_wrapping_mul KILLED
+  rust_mutant ordinary_charge_zero KILLED
+  rust_mutant usage_weight_wrapping_add KILLED
+  rust_mutant usage_last_charge_none KILLED
+  rust_mutant expired_returns_ok KILLED
+STATUS: PASS
