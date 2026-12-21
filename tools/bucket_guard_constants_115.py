@@ -167,8 +167,18 @@ def direct_calls(data, targets):
 
 
 def base_operands(raw, base, disp):
-    if type(raw) is not bytes or type(base) is not int:
-        raise ValueError('base operands requires exact bytes raw and int base')
+    # Only two scans exist: base 3 (rbx/r11) and base 4 (rsp SIB).
+    # Any other exact int silently took the rsp arm, certifying an
+    # operand census for a base register the scan never looked for.
+    # The displacements are the raw disp8/disp32 words the scan
+    # compares, so they must be exact ints in dword range inside an
+    # exact set: True/1.0 hash-equal displacement 1, and a set
+    # subclass can spell membership through __contains__.
+    if type(raw) is not bytes or type(base) is not int or base not in (3, 4) \
+            or type(disp) not in (set, frozenset) \
+            or any(type(d) is not int or not 0 <= d < 1 << 32 for d in disp):
+        raise ValueError('base operands requires exact bytes raw, '
+                         'base 3 or 4 and exact dword displacements')
     """Every byte offset that could start a ModRM [base+disp] operand (base 3 = rbx/r11, 4 = rsp SIB).
 
     The scan runs over every offset, not over decoded instructions, so it
