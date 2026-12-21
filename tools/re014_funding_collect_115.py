@@ -27,6 +27,7 @@ import pathlib
 import re
 import struct
 import sys
+import types
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -100,14 +101,56 @@ class Case:
             setattr(self, key, kw.get(key))
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the
+    # instance dict, a class attribute shadowing a deleted
+    # slot, or a value parked in a subclass __dict__ beside an
+    # unset slot was read through attribute lookup as if it
+    # were the documented field, and a deleted field crashed
+    # raw with AttributeError instead of the ValueError every
+    # other malformed state gets. Preflight the exact stored
+    # fields before any rule reads them; exact objects behave
+    # the same.
+    for name in names:
+        entry = _MISSING
+        entry_key = None
+        for klass in type(obj).__mro__:
+            for key, value in vars(klass).items():
+                if key == name:
+                    entry, entry_key = value, key
+                    break
+            if entry is not _MISSING:
+                break
+        if entry is not _MISSING:
+            if type(entry_key) is not str or type(entry) is not types.MemberDescriptorType:
+                raise ValueError("state is missing field %r" % name)
+            try:
+                entry.__get__(obj)
+            except (AttributeError, TypeError):
+                raise ValueError("state is missing field %r" % name)
+            continue
+        try:
+            state = object.__getattribute__(obj, "__dict__")
+        except AttributeError:
+            state = None
+        if type(state) is not dict or not any(type(key) is str and key == name for key in state):
+            raise ValueError("state is missing field %r" % name)
+
+
 def premium_of(case, ident):
     """Deterministic fake premium answer for an id: (word0, tag, word2)."""
+    _require_fields(case, *Case.__slots__)
     a, b, c = words(3, (ident * 0x9E3779B97F4A7C15 ^ case.premium) & MASK[8])
     return b, (0 if a % 3 == 0 else 1 + b % 5), c
 
 
 def model_fold(case, variant=None):
     """Predicted (outcome, log) of the sequential fold; `variant` names one deliberately wrong reading."""
+    _require_fields(case, *Case.__slots__)
     log, items = [], [(sentinel_word(i), i & 1, sentinel_word(100 + i)) for i in range(case.len0)]
     cap = case.cap
     for ident in case.ids:
@@ -147,6 +190,7 @@ def free_chain(label, caps):
 
 def model_bridge(case, variant=None):
     """Predicted (outcome, log) of a bridge body."""
+    _require_fields(case, *Case.__slots__)
     n = len(case.ids)
     log = []
     half = case.total >> 1
