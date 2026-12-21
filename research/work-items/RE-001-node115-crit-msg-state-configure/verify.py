@@ -114,8 +114,8 @@ def sha(data):
 
 class Image:
     def __init__(self, data):
-        self.data = data
-        self.sections = sections(data)
+        self.data = bytes(data) if type(data) is bytearray else data
+        self.sections = sections(self.data)
         names = [s['name'] for s in self.sections]
         require(len(names) == len(set(names)), 'duplicate section names')
 
@@ -439,7 +439,7 @@ def observe(data, *, body_hashes=True, exports=True):
                         v[2], v[3]) for v in SUPPORT.values()])
         require(got == want, 'readelf FDE headers')
     return {
-        'schema': 1, 'target': 'artifacts/node/115/hl-node', 'target_sha256': sha(data),
+        'schema': 1, 'target': 'artifacts/node/115/hl-node', 'target_sha256': sha(image.data),
         'coordinates': 'linked ELF VA; half-open ranges',
         'bodies': bodies, 'support_windows': support,
         'measured_bytes': sum(r['bytes'] for r in bodies),
@@ -454,6 +454,7 @@ def observe(data, *, body_hashes=True, exports=True):
 
 def build(data):
     require(len(data) == SIZE and sha(data) == DIGEST, 'wrong node115 SHA-256 or size')
+    require(type(data) is bytes, 'authenticated node115 input must be immutable bytes')
     return observe(data)
 
 

@@ -621,8 +621,8 @@ def sha(data):
 class Image:
     def __init__(self, data):
         _exact_image_data(data, "data")
-        self.data = data
-        self.sections = sections(data)
+        self.data = bytes(data) if type(data) is bytearray else data
+        self.sections = sections(self.data)
         names = [s['name'] for s in self.sections]
         require(len(names) == len(set(names)), 'duplicate section names')
 
@@ -766,7 +766,7 @@ def observe(data, *, body_hashes=True, exports=True):
     _exact_bool(body_hashes, "body_hashes")
     _exact_bool(exports, "exports")
     image = Image(data)
-    _, fdes = eh_frame_records(data, image.sections)
+    _, fdes = eh_frame_records(image.data, image.sections)
     relocs = image.relocs()
     bodies, boundaries, ends = [], set(), set()
     for name, (start, end, fde_va, digest) in BODIES.items():
@@ -844,7 +844,7 @@ def observe(data, *, body_hashes=True, exports=True):
                            r['enclosing_fde']['cie'] - frame['address'],
                            int(r['start'], 16), int(r['end'], 16)) for r in bodies)
         require(actual == expected, 'independent readelf FDE headers')
-    return {'schema': 1, 'target_sha256': sha(data), 'coordinates': 'ELF VA; exclusive ends',
+    return {'schema': 1, 'target_sha256': sha(image.data), 'coordinates': 'ELF VA; exclusive ends',
             'bodies': bodies, 'measured_bytes': sum(r['bytes'] for r in bodies),
             'obligations': len(obligations), 'relative_bindings': bindings,
             'literals': literals, 'dynamic_imports': imports,
@@ -855,6 +855,7 @@ def observe(data, *, body_hashes=True, exports=True):
 def build(data):
     _exact_image_data(data, "data")
     require(len(data) == 105896032 and sha(data) == DIGEST, 'wrong node115 SHA-256 or size')
+    require(type(data) is bytes, 'authenticated node115 input must be immutable bytes')
     return observe(data)
 
 
