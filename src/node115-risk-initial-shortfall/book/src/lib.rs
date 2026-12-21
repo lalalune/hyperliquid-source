@@ -16,7 +16,7 @@ pub struct Leverage {
 impl Leverage {
     #[inline]
     pub fn is_cross(&self) -> bool {
-        self.mode == 0
+        self.mode != 1
     }
 }
 
@@ -78,13 +78,98 @@ pub fn summary(
     store: &Store,
 ) -> Summary {
     black_box((requirement, cap, store));
-    let signed = mark as i64 * position.size;
+    let signed = if (mark as i64) < 0 {
+        None
+    } else {
+        (mark as i64).checked_mul(position.size)
+    }
+    .unwrap();
     let notional = signed.unsigned_abs();
-    let Leverage { mode, by, raw_usd: balance } = position.leverage;
-    if mode == 0 {
+    let Leverage { by, raw_usd: balance, .. } = position.leverage;
+    if position.leverage.is_cross() {
         Summary::Cross(Figures { value: signed, required: notional / u64::from(by.get()), notional })
     } else {
-        let value = signed + balance;
+        let value = signed.checked_add(balance).unwrap_or_else(|| {
+            event(0, Location::caller());
+            signed.saturating_add(balance)
+        });
         Summary::Isolated(Figures { value, required: value.max(0) as u64, notional }, balance, notional / u64::from(by.get()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pos(mode: u32, lev: u32, raw_usd: i64, size: i64) -> Position {
+        Position {
+            leverage: Leverage {
+                mode,
+                by: NonZeroU32::new(lev).unwrap(),
+                raw_usd,
+            },
+            size,
+            words: [0; 5],
+        }
+    }
+
+    #[test]
+    fn non_one_mode_is_classified_as_cross_in_leverage_and_summary() {
+        let p = pos(2, 4, 100, -8);
+        assert!(p.leverage.is_cross());
+        match summary(&p, 10, Requirement::Initial, 0, &Store(0)) {
+            Summary::Cross(f) => {
+                assert_eq!(f.value, -80);
+                assert_eq!(f.required, 20);
+                assert_eq!(f.notional, 80);
+            }
+            Summary::Isolated(..) => panic!("expected mode != 1 to be cross"),
+        }
+
+        let iso = pos(1, 4, 100, -8);
+        assert!(!iso.leverage.is_cross());
+        match summary(&iso, 10, Requirement::Initial, 0, &Store(0)) {
+            Summary::Isolated(f, bal, req) => {
+                assert_eq!(f.value, 20);
+                assert_eq!(f.required, 20);
+                assert_eq!(f.notional, 80);
+                assert_eq!(bal, 100);
+                assert_eq!(req, 20);
+            }
+            Summary::Cross(..) => panic!("expected mode == 1 to be isolated"),
+        }
+    }
+
+    #[test]
+    fn isolated_balance_addition_saturates_and_reports_event() {
+        let before = EVENTS.get();
+        let high = pos(1, 1, 1, i64::MAX);
+        match summary(&high, 1, Requirement::Initial, 0, &Store(0)) {
+            Summary::Isolated(f, bal, _) => {
+                assert_eq!(f.value, i64::MAX);
+                assert_eq!(f.required, i64::MAX as u64);
+                assert_eq!(bal, 1);
+            }
+            Summary::Cross(..) => panic!("expected isolated"),
+        }
+        assert_eq!(EVENTS.get(), before + 1);
+
+        let low = pos(1, 1, -1, i64::MIN);
+        match summary(&low, 1, Requirement::Initial, 0, &Store(0)) {
+            Summary::Isolated(f, bal, _) => {
+                assert_eq!(f.value, i64::MIN);
+                assert_eq!(f.required, 0);
+                assert_eq!(bal, -1);
+            }
+            Summary::Cross(..) => panic!("expected isolated"),
+        }
+        assert_eq!(EVENTS.get(), before + 2);
+    }
+
+    #[test]
+    #[should_panic]
+    fn mark_exceeding_i64_max_does_not_silently_wrap_negative() {
+        let p = pos(0, 2, 0, 10);
+        let _ = summary(&p, u64::MAX, Requirement::Initial, 0, &Store(0));
     }
 }
