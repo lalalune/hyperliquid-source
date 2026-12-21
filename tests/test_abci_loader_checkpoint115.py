@@ -393,6 +393,27 @@ class RangeMapCopyTransferTest(unittest.TestCase):
         self.assertEqual(probe.decode_transfer(0x100, bytes.fromhex('e8fbffffff')),
                          ('call_rel32', 5, 256))
 
+
+class AbciLoaderCheckpointExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name supplied
+        # that field through dict lookup. Exact stored keys
+        # behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = dict(name='.data', type=1, flags=3, address=0x100, offset=0, size=8)
+        self.assertEqual(probe.read_va(b'abcdefgh', [good], 0x103, 2), (3, b'de'))
+        for field in ('type', 'flags', 'address', 'size', 'offset'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                probe.read_va(b'abcdefgh', [respell(good, field)], 0x103, 2)
+
+
 if __name__ == '__main__':
     unittest.main()
 
