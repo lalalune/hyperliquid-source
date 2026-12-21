@@ -133,5 +133,24 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+    def test_respelled_fde_fields_refuse(self):
+        # A str-subclass key hash-equal to 'start'/'end' in an
+        # fde record supplied that field to frame_finder() through dict
+        # lookup. Exact stored keys behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = [{'start': 0, 'end': 16}]
+        self.assertEqual(packet.frame_finder(good)(5), (0, 16))
+        with self.assertRaises(ValueError):
+            packet.frame_finder([respell(good[0], 'start')])
+        with self.assertRaises(ValueError):
+            packet.frame_finder([respell(good[0], 'end')])
+
 if __name__ == '__main__':
     unittest.main()
