@@ -77,6 +77,26 @@ class DigestQuorumStoreTests(unittest.TestCase):
         # mov esi, 2 -> 1
         self._rejects(self._patch(0x5392020 + 1, b'\x01'))
 
+    def test_render_requires_exact_evidence(self):
+        # Only bind()'s exact record renders: a non-dict packet, a
+        # dict subclass, coerced int/bool keys, a tuple aliasing a
+        # list, and non-JSON float spellings are all refused instead
+        # of rendering as (or crashing raw inside) the packet.
+        class LyingDict(dict):
+            pass
+
+        class LyingStr(str):
+            pass
+
+        for bad in ([], 'packet', None, 1, LyingDict(self.result),
+                    {1: 'x'}, {True: 'x'}, {'arms': ('0x1',)},
+                    {'x': float('nan')}, {'x': float('inf')},
+                    {'x': LyingStr('y')}, {'x': {('k',): 'y'}},
+                    {'x': {'y'}}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        self.assertEqual(packet.render(self.result), PACKET.read_bytes())
+
     def test_pinned_tables_inputs_and_census_are_exact(self):
         # The pinned instruction/call tables cannot be rewritten in
         # place before bind() reads them.
