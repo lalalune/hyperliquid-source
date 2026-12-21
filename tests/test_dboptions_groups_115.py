@@ -227,3 +227,46 @@ def test_deleted_modelled_fields_refused():
     assert vec.size == 2 and not hasattr(vec, "capacity")
     vec = build_dboptions_configurable()
     assert (vec.size, vec.capacity) == (2, 2)
+
+def test_respelled_group_vector_field_keys_refuse():
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: respelled group/vector fields refuse on the
+    # arm that reads them, and capacity stays unread by size.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    for field in ("name", "base_offset", "map_addr", "map_entries"):
+        group = respell(
+            OptionGroup("MutableDBOptions", 0x20, 0x6506DC0, 19), field)
+        try:
+            repr(group)
+            raise AssertionError("respelled %s did not raise" % field)
+        except ValueError:
+            pass
+    group = respell(
+        OptionGroup("MutableDBOptions", 0x20, 0x6506DC0, 19), "name")
+    try:
+        group.heap_backed
+        raise AssertionError("respelled name did not raise")
+    except ValueError:
+        pass
+    vec = respell(build_dboptions_configurable(), "groups")
+    try:
+        vec.size
+        raise AssertionError("respelled groups did not raise")
+    except ValueError:
+        pass
+    vec = respell(build_dboptions_configurable(), "capacity")
+    assert vec.size == 2
+    try:
+        vec.register("x", 0x20, 0x1000, 1)
+        raise AssertionError("respelled capacity did not raise")
+    except ValueError:
+        pass
+    assert vec.size == 2
+    vec = build_dboptions_configurable()
+    assert (vec.size, vec.capacity) == (2, 2)
