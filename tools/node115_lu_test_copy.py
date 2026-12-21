@@ -9,7 +9,7 @@ def _exact_path(name, value):
     # Only an exact str or the platform Path type spells a path
     # here: a str/Path subclass (or bytes/None/list) must not
     # decide which tree gets copied into the isolated base.
-    if type(value) not in (str, type(Path())):
+    if type(value) is not str and type(value) is not type(Path()):
         raise ValueError(f"{name} must be an exact str or Path")
     return Path(value)
 
