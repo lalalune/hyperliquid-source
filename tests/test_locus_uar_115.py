@@ -121,6 +121,8 @@ class ExactTypeControls(unittest.TestCase):
             pass
         raw = bytearray(200)
         raw[0:6] = b'\xff\x15' + struct.pack('<i', 0x200 - 6)
+        raw[8:12] = struct.pack('<i', 16)
+        raw[12:16] = struct.pack('<i', 20)
         raw[64:88] = struct.pack('<QQq', 0x300, 8, 0x400)
         data = bytes(raw)
         secs = [{'type': 1, 'address': 0, 'size': len(data), 'offset': 0, 'name': '.text'},
@@ -128,6 +130,26 @@ class ExactTypeControls(unittest.TestCase):
         with mock.patch.object(packet, 'sections', lambda data: secs):
             self.assertEqual(packet.read_va(data, 0, 2), b'\xff\x15')
             self.assertEqual(packet.rel_target(data, 0, 6), 0x200)
+            self.assertEqual(packet.table_entry(data, 8, 0), 24)
+            self.assertEqual(packet.table_entry(data, 8, 1), 28)
+            packet.branch(data, 0, 'ff15', 6, 0x200)
+            class Va(int):
+                pass
+            class Text(str):
+                pass
+            class Blob(bytes):
+                pass
+            for fn, args in ((packet.table_entry, (Blob(data), 8, 0)),
+                             (packet.table_entry, (data, Va(8), 0)),
+                             (packet.table_entry, (data, 8, True)),
+                             (packet.table_entry, (data, 8, Va(1))),
+                             (packet.branch, (Blob(data), 0, 'ff15', 6, 0x200)),
+                             (packet.branch, (data, Va(0), 'ff15', 6, 0x200)),
+                             (packet.branch, (data, 0, Text('ff15'), 6, 0x200)),
+                             (packet.branch, (data, 0, 'ff15', Va(6), 0x200)),
+                             (packet.branch, (data, 0, 'ff15', 6, Va(0x200)))):
+                with self.assertRaisesRegex(ValueError, 'exact'):
+                    fn(*args)
             for fn, args in ((packet.read_va, (bytearray(data), 0, 2)),
                              (packet.read_va, (data, True, 2)),
                              (packet.read_va, (data, 0, True)),
