@@ -155,6 +155,15 @@ class ExactTypeControls(unittest.TestCase):
                     {'a': ForeignLeaf()}):
             with self.assertRaises(ValueError):
                 packet.render(bad)
+        cyclic = {}
+        cyclic['a'] = cyclic
+        cyclic_list = []
+        cyclic_list.append(cyclic_list)
+        for bad in (cyclic, {'a': cyclic_list}):
+            with self.assertRaisesRegex(ValueError, 'acyclic'):
+                packet.render(bad)
+        shared = {'x': 1}
+        packet.render({'a': shared, 'b': [shared]})
         self.assertEqual(
             packet.render({'a': [True, None, 'x', {'c': False}]}),
             b'{\n  "a": [\n    true,\n    null,\n    "x",\n'
