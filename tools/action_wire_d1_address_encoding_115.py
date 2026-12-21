@@ -71,6 +71,21 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the section
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    if type(record) is not dict:
+        raise ValueError('section records must be exact dicts')
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('section record is missing exact field %r' % name)
+
+
 def read_at(data, section, va, size):
     if type(data) is not bytes or type(section) is not dict or type(va) is not int or type(size) is not int or not 0 <= va < 1 << 64 or size < 0:
         raise ValueError('read_at requires exact bytes data, dict section and int va/size')
@@ -79,10 +94,10 @@ def read_at(data, section, va, size):
     # comparisons, and a missing field crashed raw with KeyError
     # instead of refusing. A negative size likewise slipped past
     # both span checks and sliced backwards to b''.
-    name = section.get('name')
-    address = section.get('address')
-    section_size = section.get('size')
-    section_offset = section.get('offset')
+    name = _exact_field(section, 'name')
+    address = _exact_field(section, 'address')
+    section_size = _exact_field(section, 'size')
+    section_offset = _exact_field(section, 'offset')
     if type(name) is not str or any(
             type(value) is not int or not 0 <= value < 1 << 64
             for value in (address, section_size, section_offset)):

@@ -114,5 +114,27 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args, **kw)
 
+
+class SectionExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_section_fields_refuse(self):
+        # A str-subclass key hash-equal to a section field name
+        # supplied that field through dict lookup. Exact stored
+        # keys behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = {'name': '.text', 'address': 0x1000, 'size': 16, 'offset': 4}
+        self.assertEqual(subject.read_at(bytes(range(32)), good, 0x1002, 3),
+                         bytes([6, 7, 8]))
+        for field in ('name', 'address', 'size', 'offset'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                subject.read_at(bytes(range(32)), respell(good, field), 0x1002, 3)
+
+
 if __name__ == '__main__':
     unittest.main()
