@@ -112,13 +112,43 @@ def unique_sections(data):
     return seen
 
 
+def _exact_qword(value, name):
+    # Native address/length operand: refuse bool, float and int
+    # subclasses, and values outside the unsigned 64-bit width the
+    # ELF section fields and the routine's pointers carry. Unlike
+    # a stored field read, an address is not masked: wrapping a
+    # wide spelling would alias a different mapped byte.
+    if type(value) is not int or not 0 <= value <= (1 << 64) - 1:
+        raise ValueError('%s must be an exact qword' % name)
+    return value
+
+
 def file_offset(secs, va, size):
+    va = _exact_qword(va, 'va')
+    size = _exact_qword(size, 'size')
+    if type(secs) is not dict:
+        raise ValueError('secs must be an exact dict')
+
+    def field(sec, name):
+        # Only an exact str key is the documented section field: a
+        # str-subclass key hash-equal to it was found by dict lookup,
+        # so the mapping was read from a key nobody stored.
+        for key in sec:
+            if type(key) is str and key == name:
+                return sec[key]
+        return None
+
     for sec in secs.values():
-        start, end = sec['address'], sec['address'] + sec['size']
+        if type(sec) is not dict:
+            raise ValueError('section must be an exact dict')
+        start = _exact_qword(field(sec, 'address'), 'section address')
+        end = start + _exact_qword(field(sec, 'size'), 'section size')
         if start <= va and va + size <= end:
-            if sec['type'] == 8:  # SHT_NOBITS has no bytes to read.
+            if _exact_qword(field(sec, 'type'), 'section type') == 8:
+                # SHT_NOBITS has no bytes to read.
                 raise ValueError(f'NOBITS section at {va:#x}')
-            return sec['offset'] + (va - start)
+            return _exact_qword(field(sec, 'offset'),
+                                'section offset') + (va - start)
     raise ValueError(f'address {va:#x} outside mapped sections')
 
 
