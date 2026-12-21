@@ -44,7 +44,14 @@ raises ValueError: the native code would dereference a null vtable
 pointer there, so the model refuses rather than inventing a result.
 """
 
-SENTINELS = {0x70: 0x5D2EFC0, 0x78: 0x5D2EF10, 0x98: 0x5D2F070}
+from types import MappingProxyType
+
+# Pinned read-only: the sentinels are the RELATIVE addends of the
+# getters' .got globals, so a caller rewriting, deleting, or
+# adding an entry must not change which slot a later walk treats
+# as the default (or invent a fourth getter offset).
+SENTINELS = MappingProxyType(
+    {0x70: 0x5D2EFC0, 0x78: 0x5D2EF10, 0x98: 0x5D2F070})
 
 MASK64 = (1 << 64) - 1
 
@@ -137,6 +144,13 @@ def run_getter(outer, slot_offset, out):
                 # instead of the qword it spells.
                 raise ValueError("handler result is not a qword: %r"
                                  % (result,))
+            # The handler may have resized ``out`` while it ran;
+            # refuse a store target that is no longer the
+            # one-element list instead of crashing raw with
+            # IndexError on a cleared list or storing into a
+            # longer list the caller did not spell.
+            if type(out) is not list or len(out) != 1:
+                raise ValueError("out must be an exact one-element list")
             out[0] = result & MASK64 if type(result) is int else result
             return 1
         prev = slot_id
