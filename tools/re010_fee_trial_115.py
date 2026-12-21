@@ -305,6 +305,10 @@ SOURCE_SITES = (
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -348,7 +352,7 @@ def _seq(value, label, count=None):
 
 
 def _name(value, label):
-    require(type(value) is str and value
+    require(type(value) is str and bool(value)
             and all(ch in _NAME_CHARS for ch in value),
             label + ' is not an exact name')
     return value
@@ -394,7 +398,7 @@ def _validate_constants():
                                 ('BRANCHES', BRANCHES, 2),
                                 ('DIRECT_CALLS', DIRECT_CALLS, 2),
                                 ('RIP_CALLS', RIP_CALLS, 2)):
-        require(type(table) is tuple and table, label + ' is not an exact table')
+        require(type(table) is tuple and bool(table), label + ' is not an exact table')
         names = []
         for row in table:
             require(type(row) is tuple and len(row) == width,
@@ -409,7 +413,7 @@ def _validate_constants():
             'FUNCTIONS starts are not unique')
     for label, table in (('STORE_SITES', STORE_SITES),
                          ('SOURCE_SITES', SOURCE_SITES)):
-        require(type(table) is tuple and table, label + ' is not an exact table')
+        require(type(table) is tuple and bool(table), label + ' is not an exact table')
         for row in table:
             require(type(row) is tuple and len(row) == 2,
                     label + ' row has the wrong shape')
@@ -471,7 +475,7 @@ class Image:
         if type(va) is not int or type(executable) is not bool:
             raise ValueError('expect requires exact int va and bool executable')
         prefix = _bytes(prefix, 'expected pattern')
-        require(prefix, 'expected pattern is empty')
+        require(bool(prefix), 'expected pattern is empty')
         raw = self.read(va, len(prefix), executable)
         require(raw == prefix, 'unexpected instruction or data pattern at ' + hex(va))
         return raw
@@ -556,7 +560,7 @@ def rip_target(raw, va, prefix):
     raw = _bytes(raw, 'RIP-relative bytes')
     va = _int(va, 'RIP-relative address', 0, _U64)
     prefix = _bytes(prefix, 'RIP-relative prefix')
-    require(prefix, 'RIP-relative prefix is empty')
+    require(bool(prefix), 'RIP-relative prefix is empty')
     require(len(raw) == len(prefix) + 4 and raw.startswith(prefix), 'unexpected RIP-relative opcode')
     target = va + len(raw) + struct.unpack_from('<i', raw, len(prefix))[0]
     require(0 <= target <= _U64, 'RIP-relative target wraps the address space')
@@ -797,7 +801,7 @@ def build(image):
         data = image.read(lo, hi - lo, True)
         context = name.startswith('context_')
         owner = selected_owner(lo, hi)
-        require(context or owner, 'window outside selected FDE')
+        require(context or bool(owner), 'window outside selected FDE')
         windows.append([name, 'context' if context else 'selected', owner, hex(lo), hex(hi),
                         hex(image.offset(lo, len(data), True)), len(data), data.hex(),
                         hashlib.sha256(data).hexdigest()])
@@ -806,7 +810,7 @@ def build(image):
     for name, va in BRANCHES:
         raw = image.read(va, 6, True)
         kind, n, target = branch(raw, va)
-        require(selected_owner(va, va + n) and
+        require(bool(selected_owner(va, va + n)) and
                 selected_owner(va, va + n) == selected_owner(target, target + 1),
                 'selected branch not contained in its selected FDE')
         branches.append([name, hex(va), hex(image.offset(va, n, True)), raw[:n].hex(),
@@ -818,7 +822,7 @@ def build(image):
         raw = image.read(va, 5, True)
         target = rel_call(raw, va)
         context = name.startswith('context_')
-        require(context or selected_owner(va, va + 5), 'call outside selected FDEs')
+        require(context or bool(selected_owner(va, va + 5)), 'call outside selected FDEs')
         image.read(target, 1, True)
         role = selected[target][0] if target in selected else 'external_or_prior'
         edges.append([name, 'context' if context else 'selected', hex(va),
@@ -829,7 +833,7 @@ def build(image):
         target, off, relocation = image.relative_relocation(slot)
         image.read(target, 1, True)
         context = name.startswith('context_')
-        require(context or selected_owner(va, va + 6), 'slot call outside selected FDEs')
+        require(context or bool(selected_owner(va, va + 6)), 'slot call outside selected FDEs')
         role = selected[target][0] if target in selected else 'external_or_prior'
         edges.append([name, 'context' if context else 'selected', hex(va),
                       hex(image.offset(va, 6, True)), raw.hex(), 'rip_relative_rela',
@@ -1238,7 +1242,7 @@ def _validate_packet(files):
         except UnicodeDecodeError:
             raise ValueError(name + ' is not UTF-8')
         rows = list(csv.reader(io.StringIO(text, newline=''), delimiter='\t'))
-        require(rows and rows[0] == header, name + ' header is not pinned')
+        require(bool(rows) and rows[0] == header, name + ' header is not pinned')
         for row in rows:
             require(len(row) == len(header), name + ' row width drifted')
             for cell in row:
@@ -1336,7 +1340,7 @@ def _validate_packet(files):
 
 def read_packet(directory):
     """Read a written packet through the strict reader, writing nothing."""
-    require(isinstance(directory, (str, Path)) and str(directory),
+    require(isinstance(directory, (str, Path)) and bool(str(directory)),
             'packet directory is not an exact path')
     directory = Path(directory)
     require(directory.is_dir() and not directory.is_symlink(),
@@ -1364,7 +1368,7 @@ def read_packet(directory):
         listed = {}
         for line in lines.splitlines():
             digest, sep, name = line.partition('  ')
-            require(sep and name and name not in listed
+            require(bool(sep) and bool(name) and name not in listed
                     and '/' not in name,
                     'MANIFEST.sha256 line is not canonical')
             listed[name] = _digest(digest, 'manifest digest')
