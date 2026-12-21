@@ -315,6 +315,18 @@ def file_offset(secs, va, size, executable=False):
     return hits[0]['offset'] + va - hits[0]['address']
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of the ValueError
+    # every other malformed state gets. Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         self.data = data
@@ -328,11 +340,13 @@ class Image:
             self.relocs[slot] = (info, addend, off)
 
     def offset(self, va, size, executable=False):
+        _require_fields(self, "data", "sections")
         off = file_offset(self.sections, va, size, executable)
         require(off + size <= len(self.data), 'file range exceeds input')
         return off
 
     def read(self, va, size, executable=False):
+        _require_fields(self, "data", "sections")
         off = self.offset(va, size, executable)
         return self.data[off:off + size]
 
@@ -347,6 +361,7 @@ class Image:
         return raw
 
     def symbol(self, index):
+        _require_fields(self, "data", "sections")
         dynsym = [s for s in self.sections if s['name'] == '.dynsym' and s['type'] == 11]
         dynstr = [s for s in self.sections if s['name'] == '.dynstr' and s['type'] == 3]
         require(len(dynsym) == 1 and len(dynstr) == 1, 'missing dynamic symbol tables')
@@ -361,6 +376,7 @@ class Image:
         return bytes(self.data[start:end]).decode('ascii')
 
     def relative(self, slot):
+        _require_fields(self, "relocs")
         require(slot in self.relocs, 'missing relocation')
         info, addend, off = self.relocs[slot]
         require(info == 8 and addend >= 0, 'relocation is not symbol-free x86-64 RELATIVE')
