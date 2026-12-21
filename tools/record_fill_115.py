@@ -21,6 +21,16 @@ def _exact_int(value, name):
 
 
 def _read_field(mapping, offset, name):
+    # A dict subclass may fabricate absent fields instead of
+    # raising KeyError: defaultdict auto-inserts its default and
+    # Counter returns 0, so a missing field was modelled as a
+    # known zero. Probe the underlying dict storage directly:
+    # dict.__contains__ neither fetches the value (single-load
+    # reads stay single) nor runs an overridden __contains__.
+    # Non-dict mappings keep the KeyError contract below.
+    if isinstance(mapping, dict) and \
+            not dict.__contains__(mapping, offset):
+        raise ValueError("%s is missing field %#x" % (name, offset))
     # A Mapping may implement membership by fetching the value.
     try:
         value = mapping[offset]
@@ -42,7 +52,8 @@ def record_fill(src, dst, ptr_qword, oracle):
     so out-of-range bits are truncated, not seen by the routine.
     Raises ValueError when a field the routine reads or writes is
     absent, so a caller cannot silently model a partially known
-    record. Every operand the routine actually reads (the copied
+    record; a defaultdict/Counter operand does not fabricate the
+    absent field as zero. Every operand the routine actually reads (the copied
     qwords, the gate byte, src+0x40 on the taken arm, and the
     callee's 32-bit return) must be an exact integer: bool and
     non-integer values are rejected with ValueError rather than
@@ -86,6 +97,13 @@ def record_fill(src, dst, ptr_qword, oracle):
     # values the refused call then restores.
     saved = {}
     for offset in required:
+        # Same fabrication guard as _read_field: a defaultdict or
+        # Counter dst must not invent a required field (or insert
+        # it) during the snapshot.
+        if isinstance(dst, dict) and \
+                not dict.__contains__(dst, offset):
+            raise ValueError(
+                "dst is missing field %#x" % offset)
         try:
             saved[offset] = dst[offset]
         except KeyError:
