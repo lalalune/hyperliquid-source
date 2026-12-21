@@ -134,5 +134,33 @@ class ExactCounterHeightInvariantControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'render requires'):
                 packet.render(bad)
 
+    def test_bind_fde_records_exact(self):
+        # A str-subclass key hash-equals 'start' and an
+        # int-subclass/float start compares equal to the step
+        # address, so these spellings passed the step-extent
+        # hit test; a non-dict record crashed raw in the ends
+        # map. All must refuse with ValueError before any
+        # image read.
+        class Key(str):
+            pass
+
+        class Addr(int):
+            pass
+
+        genuine = [{'start': packet.STEP_A, 'end': packet.STEP_A + 0x100},
+                   {'start': packet.STEP_B, 'end': packet.STEP_B + 0x100}]
+        for bad in ([{Key('start'): packet.STEP_A,
+                      'end': packet.STEP_A + 0x100}, genuine[1]],
+                    [{'start': Addr(packet.STEP_A),
+                      'end': packet.STEP_A + 0x100}, genuine[1]],
+                    [{'start': float(packet.STEP_A),
+                      'end': packet.STEP_A + 0x100}, genuine[1]],
+                    [{'start': packet.STEP_A,
+                      'end': Addr(packet.STEP_A + 0x100)}, genuine[1]],
+                    genuine + [('start', 1)],
+                    genuine + [{'start': packet.STEP_A + 0x1000}]):
+            with self.assertRaisesRegex(ValueError, 'bind requires'):
+                packet.bind(b'', bad)
+
 if __name__ == '__main__':
     unittest.main()
