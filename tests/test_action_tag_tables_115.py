@@ -168,5 +168,30 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del rng.s / mem.regions / knobs.base crashed next()/
+        # add()/model_classifier() with AttributeError instead of
+        # the ValueError other malformed state gets.
+        rng = t.Rng(7)
+        del rng.s
+        with self.assertRaises(ValueError):
+            rng.next()
+        mem = t.Mem(None)
+        del mem.regions
+        with self.assertRaises(ValueError):
+            mem.add(t.OBJ_BASE, 0x80)
+        mem = t.Mem(None)
+        mem.add(t.OBJ_BASE, 0x80)
+        mem.w(t.OBJ_BASE, 8, 0)
+        knobs = t.Knobs()
+        del knobs.base
+        with self.assertRaises(ValueError):
+            t.model_classifier(mem, t.OBJ_BASE, k=knobs)
+        self.assertEqual(t.Rng(7).next(), t.Rng(7).next())
+        self.assertEqual(t.model_classifier(mem, t.OBJ_BASE), (0, ()))
+        self.assertEqual(mem.u(t.OBJ_BASE, 8), 0)
+
+
 if __name__ == '__main__':
     unittest.main()
