@@ -97,6 +97,35 @@ fn savep<T: Serialize>(
     stage(&bytes, path)
 }
 
+/// Persist an alert-config threshold through the `#115 0x4773b90` codec
+/// selector (`savep`): returns `Ok(())` without serialization or directory
+/// creation for `"/dev/null"`, encodes named MessagePack for a case-insensitive
+/// `.rmp` final extension, encodes pretty JSON otherwise, prepares parent
+/// directories via `ensure_dirs`, and hands the serialized bytes to `stage`.
+#[track_caller]
+pub fn save_alert_config(
+    bucket_limit_mult_threshold: u64,
+    path: &str,
+    stage: impl FnOnce(&[u8], &str) -> Result<()>,
+) -> Result<()> {
+    let config = AlertConfig {
+        bucket_limit_mult_threshold,
+    };
+    savep(&config, path, stage)
+}
+
+/// Persist an arbitrary `Serialize` payload through the `#115 0x4773b90` codec
+/// selector (`savep`), exposing both codec error paths (`savep {path}: {err}`)
+/// before parent-directory preparation.
+#[track_caller]
+pub fn save_payload<T: Serialize>(
+    value: &T,
+    path: &str,
+    stage: impl FnOnce(&[u8], &str) -> Result<()>,
+) -> Result<()> {
+    savep(value, path, stage)
+}
+
 #[inline(never)]
 #[track_caller]
 fn read_config(path: &str) -> Result<AlertConfig> {
