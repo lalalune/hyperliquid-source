@@ -622,6 +622,8 @@ class Script:
 
 
 def desc_value(p):
+    if type(p) is not int:
+        raise ValueError('desc_value requires exact int operand')
     if not IN_BASE <= p < IN_BASE + 0x200:
         raise Reject('value pointer 0x%x is outside the input block' % p)
     return 'v+0x%x' % (p - IN_BASE)
