@@ -473,5 +473,24 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_sse_arith_op_and_qword_width(self):
+        six, two = tool.to_bits(6.0), tool.to_bits(2.0)
+        for op, want in (('add', 8.0), ('sub', 4.0), ('mul', 12.0), ('div', 3.0)):
+            self.assertEqual(tool.sse_arith(op, six, two), tool.to_bits(want))
+        # A signalling NaN operand still wins and is quieted, in width.
+        self.assertEqual(tool.sse_arith('add', 0x7FF0000000000001, two),
+                         0x7FF8000000000001)
+        # Unknown ops used to fall through to division.
+        for op in ('pow', '', 'min', 'addsd', 'ADD'):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                tool.sse_arith(op, six, two)
+        # Bit operands are qwords: wide spellings aliased the low
+        # qword, and wide/negative NaN spellings were returned as-is.
+        nan = 0x7FF0000000000001
+        for left, right in ((six | (1 << 64), two), (six, two | (1 << 64)),
+                            (nan | (1 << 64), two), (-1, two), (six, -1)):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                tool.sse_arith('add', left, right)
+
 if __name__ == "__main__":
     unittest.main()
