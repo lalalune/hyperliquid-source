@@ -17,6 +17,15 @@ class _TupleSubclass(tuple):
     pass
 
 
+class _LyingMeta(type):
+    def __eq__(cls, other):
+        return other in (tuple, list)
+
+
+class _ForgedSpan(tuple, metaclass=_LyingMeta):
+    pass
+
+
 class WeightedFoldExactTests(unittest.TestCase):
     def test_exact_inputs_unchanged(self):
         self.assertEqual(subject.model(1, 1, (0,), ()), "1")
@@ -58,6 +67,8 @@ class WeightedFoldExactTests(unittest.TestCase):
     def test_non_exact_spans_refused(self):
         for args in [
             (1, 2, _TupleSubclass((1,)), ()),
+            (1, 2, _ForgedSpan((1,)), ()),
+            (1, 2, (), _ForgedSpan((1,))),
             (1, 2, {-5: 1}, ()),
             (1, 2, "1", ()),
             (1, 2, (value for value in (1,)), ()),
