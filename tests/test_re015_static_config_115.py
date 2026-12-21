@@ -366,5 +366,33 @@ class ExactSpanTest(unittest.TestCase):
                          (0, b'\x00', '.text'))
 
 
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+def _load_require():
+    # Extract require() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "re015_static_config_115.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "require"]
+    assert len(nodes) == 1
+    ns = {"span": lambda data, secs, va, size: (0, b'a' * size, 0)}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "re015_static_config_115.py", "exec"), ns)
+    return ns
+
+
+class RequireExactTests(_ut.TestCase):
+    def test_require_exact(self):
+        ns = _load_require()
+        for args in [(bytearray(b'ab'), [], 0x1000, b'a'), (b'ab', [], True, b'a'), (b'ab', [], 0x1000, bytearray(b'a')), (b'ab', [], 0x1000, b''), (b'ab', [], 0x1000, '61')]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["require"](*args)
+        self.assertEqual(ns['require'](b'ab', [], 0x1000, b'a'), b'a')
+
+
 if __name__ == '__main__':
     unittest.main()

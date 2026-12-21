@@ -574,6 +574,11 @@ def missing_name_model(marker, read_error, name_result):
 
 
 def require(data, secs, va, expected):
+    # Malformed operands (bool va, bytearray data/expected,
+    # non-canonical/empty expected) passed unchecked, so the
+    # pin could match the wrong bytes or no bytes at all.
+    if type(data) is not bytes or type(va) is not int or type(expected) is not bytes or not expected:
+        raise ValueError('require requires exact bytes data/expected and int va')
     _, raw, _ = span(data, secs, va, len(expected))
     if raw != expected:
         raise ValueError('selected instruction context changed')
