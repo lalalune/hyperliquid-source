@@ -98,8 +98,13 @@ def mem_mapping_release(mem, pair, env):
     # Exact buffer types only: a bytes/bytearray subclass can
     # lie through __len__/__getitem__ about the pair words, so
     # munmap would be called on a pointer/length that are not
-    # the pair's +0x00/+0x08 qwords.
-    if type(mem) not in (bytes, bytearray, memoryview):
+    # the pair's +0x00/+0x08 qwords. Identity, not tuple
+    # membership: `type(mem) in (...)` compares with ==, so a
+    # non-buffer class whose metaclass __eq__ answers True for
+    # bytes passes membership and its __bytes__ then supplies
+    # crafted pair words to the munmap call.
+    if (type(mem) is not bytes and type(mem) is not bytearray
+            and type(mem) is not memoryview):
         raise ValueError("mem must be a bytes-like buffer")
     # A strided memoryview compacts under bytes() and a
     # multi-dimensional one flattens, so the pair qwords
