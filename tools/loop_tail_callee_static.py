@@ -288,6 +288,16 @@ def sha(raw):
 
 
 def read(va, data, size=None):
+    # va is a native address and size a byte count: bool/float/str
+    # operands must not alias them (True reading one byte, a float
+    # va dying in the overrun message's hex formatting), and a
+    # negative size
+    # must not slip past the overrun check below and silently
+    # return an empty slice as if the read succeeded.
+    check(type(va) is int and 0 <= va <= (1 << 64) - 1,
+          f'read va is not an exact qword address: {va!r}')
+    check(size is None or (type(size) is int and size >= 0),
+          f'read size is not an exact non-negative count: {size!r}')
     for section in sections(data):
         start = section['address']
         if start <= va < start + section['size']:
