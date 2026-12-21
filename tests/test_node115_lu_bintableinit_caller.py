@@ -158,6 +158,34 @@ def test_strict_recount():
     check(strict == 1015, "independent strict recount == 1015, got %d" % strict)
 
 
+
+import ast as _ast
+import unittest as _ut
+
+
+def _load_fail_helpers():
+    # The verifier runs at import time (reads the hl-node artifact), so
+    # extract just ok()/fail() by AST instead of importing the module.
+    src = open(VERIFIER).read()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name in ("ok", "fail")]
+    assert {n.name for n in nodes} == {"ok", "fail"}
+    ns = {"PASS": 0, "FAIL": 0}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), VERIFIER, "exec"), ns)
+    return ns
+
+
+class FailExactTests(_ut.TestCase):
+    def test_fail_exact_str_message(self):
+        ns = _load_fail_helpers()
+        for message in (123, None, b"x", ["x"]):
+            with self.assertRaisesRegex(ValueError, "exact str message"):
+                ns["fail"](message)
+        ns["fail"]("checked fact")
+        self.assertEqual(ns["FAIL"], 1)
+
+
 if __name__ == "__main__":
     # Tamper controls FIRST.
     test_tamper_hex_flip()
