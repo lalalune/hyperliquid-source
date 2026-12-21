@@ -869,6 +869,29 @@ def _resolve_into(node, value, value_out, name_object):
     return result
 
 
+def _exact_attr(obj, name):
+    """The stored field ``name`` of ``obj``, or None.
+
+    Only an exact str key in the instance dict is the stored
+    field: getattr also found a str-subclass key hash-equal
+    to link/slot_0x48, so the matcher followed (or the
+    delegate called) a key that is not the documented field
+    name. A respelled stored field reads as missing (the
+    None arm); a class attribute/method with no stored field
+    still resolves as before.
+    """
+    state = object.__getattribute__(obj, "__dict__") \
+        if hasattr(obj, "__dict__") else None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+        for key in state:
+            if type(key) is not str and key == name:
+                return None
+    return getattr(obj, name, None)
+
+
 def _matcher_kind_0x15(node, value, name, value_out):
     """Kind 0x15: when +0xd8 & 0x800/0x400/0x200 is set, the
     name object is followed through *(%rbp) once and the body
@@ -877,7 +900,7 @@ def _matcher_kind_0x15(node, value, name, value_out):
     value-out unconditionally."""
     current = node.obj.name_object
     if node.flags & 0xE00:
-        nxt = getattr(current, "link", None)
+        nxt = _exact_attr(current, "link")
         if nxt is None:
             return Status.ok()
         current = nxt
@@ -905,7 +928,7 @@ def _matcher_kind_0x16(node, value, name, value_out):
     # The binary clears the value-out on every 0x16 entry.
     value_out[0] = ""
     if node.flags & 0xE00:
-        nxt = getattr(current, "link", None)
+        nxt = _exact_attr(current, "link")
         if nxt is None:
             # Chain exhausted: default name, or "" when the
             # 0xb1 flag is clear and +0x04 is set.
@@ -1072,6 +1095,7 @@ def delegate_impl(obj):
     """0x6097110: call the object's vtable slot 0x48, which
     fills the out Status. ``obj`` is a Delegate carrying a
     ``slot_0x48`` callable, or None."""
-    if obj is None or getattr(obj, "slot_0x48", None) is None:
+    slot = _exact_attr(obj, "slot_0x48") if obj is not None else None
+    if slot is None:
         return Status.ok()
-    return obj.slot_0x48()
+    return slot()
