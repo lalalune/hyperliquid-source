@@ -288,6 +288,64 @@ def test_str_subclass_field_keys_are_not_the_record():
         raise AssertionError("str-subclass field keys not refused")
     assert format_group_report(_obj(), []) == "files] max score 0.00"
 
+def test_metaclass_eq_lie_cannot_alias_exact_shapes():
+    # `type(x) in (list, tuple)` / `(int, float)` membership uses
+    # equality, so a metaclass __eq__ returning True let foreign
+    # objects alias the group array, a pair, arr18, and the double
+    # fields (via __float__). Identity checks refuse them.
+    class Meta(type):
+        def __eq__(cls, other):
+            return True
+
+    class EvilSeq(metaclass=Meta):
+        def __len__(self):
+            return 1
+
+        def __getitem__(self, index):
+            return (0, 16)
+
+    class EvilPair(metaclass=Meta):
+        def __len__(self):
+            return 2
+
+        def __iter__(self):
+            return iter((0, 16))
+
+    class EvilArr(metaclass=Meta):
+        def __len__(self):
+            return 1
+
+        def __getitem__(self, index):
+            return 7
+
+    class EvilNum(metaclass=Meta):
+        def __float__(self):
+            return 2.5
+
+    cases = [
+        (_obj(count=1), EvilSeq()),
+        (_obj(count=1), [EvilPair()]),
+        (_obj(flag_a90=0, count=2, af8=2.5, af0=0,
+              arr18=EvilArr()), [(0, 8), (8, 16)]),
+        (_obj(af8=EvilNum()), []),
+        (_obj(max_score=EvilNum()), []),
+    ]
+    for obj, groups in cases:
+        try:
+            format_group_report(obj, groups)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("metaclass-eq alias not refused")
+    # Exact shapes still render.
+    assert format_group_report(_obj(count=1), [(0, 16)]) == \
+        "files[2] max score 0.00"
+    assert format_group_report(
+        _obj(flag_a90=0, count=2, af8=2, af0=0, arr18=(7,)),
+        [(0, 8), (8, 16)]).startswith(
+            "base level 0 level multiplier 2.00 max bytes base 7 ")
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
