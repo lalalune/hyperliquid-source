@@ -127,6 +127,7 @@ def bind(data, fdes):
     # the FDE extents fde_extents produces.
     for f in fdes:
         if type(f) is not dict or not all(
+                type(key) is str for key in f) or not all(
                 any(type(key) is str and key == name for key in f)
                 and type(f[name]) is int
                 for name in ('start', 'end')):
