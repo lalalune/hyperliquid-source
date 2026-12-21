@@ -105,6 +105,26 @@ class FoldedProductUpdateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bind.model((0, 0, 0), 0, 1, block[:-1])
 
+    def test_model_and_fold_require_exact_containers_and_qwords(self):
+        block = (1).to_bytes(8, 'little') + bytes(8) + (0x89abcdef).to_bytes(4, 'little')
+        # A dict/set must not spell the state words (keys/hash
+        # order), nor a list/bytearray/str the 20-byte block.
+        for words in ({1: 99, 2: 99, 3: 99}, {1, 2, 3}, 'abc', None):
+            with self.assertRaises(ValueError):
+                bind.model(words, 4, 0, block)
+        for bad_block in (list(block), bytearray(block), 'x' * 20, None):
+            with self.assertRaises(ValueError):
+                bind.model((1, 2, 3), 4, 0, bad_block)
+        self.assertEqual(bind.model([1, 2, 3], 4, 0, block),
+                         bind.model((1, 2, 3), 4, 0, block))
+        # fold operands are qwords: bool/subclass refused, wide
+        # spellings read at native width.
+        for a, b in ((True, True), (type('I', (int,), {})(3), 2)):
+            with self.assertRaises(ValueError):
+                bind.fold(a, b)
+        self.assertEqual(bind.fold(1 << 64, 1), bind.fold(0, 1))
+        self.assertEqual(bind.fold(-1, 1), bind.fold((1 << 64) - 1, 1))
+
     def test_readme_counts_are_records_counts(self):
         text = (PACKET / 'README.md').read_text()
         counts = self.record['counts']
