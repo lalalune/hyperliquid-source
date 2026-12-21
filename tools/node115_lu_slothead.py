@@ -60,6 +60,12 @@ def fail(msg):
 
 
 def text_off(va):
+    # bool/float/str va or va below 0x1000 gave a negative offset
+    # indexing the binary from its tail instead of erroring.
+    if type(va) is not int:
+        raise TypeError('text_off requires exact int va')
+    if va < 0x1000:
+        raise ValueError('text_off va below 0x1000')
     return va - 0x1000
 
 
