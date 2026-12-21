@@ -477,17 +477,45 @@ class Statistics:
     def shard_count(self):
         return 1 << _field(self, "shard_bits", "statistics")
 
+    def _shard_at(self, shard):
+        # A shard selector names one of the 2**shard_bits shard
+        # records: a negative selector used to wrap to the last
+        # shard and an out-of-range one crashed with a raw
+        # IndexError, instead of the ValueError every other
+        # malformed shape in this model gets.
+        shards = _field(self, "shards", "statistics")
+        if type(shard) is not int or not 0 <= shard < len(shards):
+            raise ValueError(
+                "shard is not an exact in-range shard index: %r"
+                % (shard,))
+        return shards[shard]
+
     def set_ticker(self, shard, index, value):
         if type(shard) is not int or type(index) is not int or type(value) is not int:
             raise ValueError('set_ticker requires exact int shard/index/value')
         """Seed a shard counter (test/setup helper)."""
-        _field(self, "shards", "statistics")[shard]["counters"][
-            index & MASK64] = value & MASK64
+        # The getter zero-extends the ticker index from u32, so
+        # the seed must wrap at the same width: masking to u64
+        # stored counters at keys no read could ever reach.
+        self._shard_at(shard)["counters"][
+            index & 0xFFFFFFFF] = value & MASK64
 
     def set_histogram(self, shard, hist_id, histogram):
         """Seed a shard histogram record (test/setup helper)."""
-        _field(self, "shards", "statistics")[shard]["histograms"][
-            hist_id] = histogram
+        # The one seeding path with no exact-shape checks: a
+        # bool/float hist_id hash-aliased the integer id on the
+        # builder's dict read, a bool/negative shard aliased or
+        # wrapped to another shard, and a non-Histogram record
+        # was stored only to crash the builder with a raw
+        # AttributeError. Refuse all of them up front, like
+        # set_ticker and every other entry point here.
+        if type(hist_id) is not int:
+            raise ValueError(
+                'set_histogram requires exact int hist_id')
+        if type(histogram) is not Histogram:
+            raise ValueError(
+                'set_histogram requires an exact Histogram record')
+        self._shard_at(shard)["histograms"][hist_id] = histogram
 
     def _lock(self, routine):
         # Snapshot the event log first: a deleted lock_events
