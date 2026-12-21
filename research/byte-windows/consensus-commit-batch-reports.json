@@ -114,21 +114,28 @@
       "id": "node115-re008-commit-report-25f31e0",
       "target": "node115",
       "component": "foundation",
-      "comparison_mode": "extent-mismatch",
       "start": 39793120,
       "end": 39794996,
       "label": "Clocked JSON report for committed blocks and their transaction keys",
       "target_body_sha256": "d2e328553fc781454752ec400ebf1ea97c6097de131dd827c5adff0e730947a3",
       "source": {
-        "path": "research/work-items/RE-008-i3926-commit-batch-reports/long_tuple.bin",
+        "path": "research/work-items/RE-008-i3926-transaction-lists/commit.bin",
         "encoding": "binary",
         "offset": 0,
-        "length": 1875,
-        "body_sha256": "3e08f31daabad2619c57e219cedeba4373bb3c5a2a3ec61a620d6749ee90b651"
+        "length": 1876,
+        "body_sha256": "2b824f59544ac9ed83c6361b166fd869899f7e59b545a871b97c4dc1c0269fd6"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested commit report writers",
-      "boundary_basis": "Complete #115 .text FDE, verified caller and complete linked STT_FUNC with a different extent",
-      "evidence": "research/work-items/RE-008-i3926-commit-batch-reports/records.json"
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact transaction-list report",
+      "boundary_basis": "Whole #115 .text FDE and Rust STT_FUNC, frame and 8 exception ranges, 36 bound operands and two links",
+      "evidence": "research/work-items/RE-008-i3926-transaction-lists/commit.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-transaction-lists/commit.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }

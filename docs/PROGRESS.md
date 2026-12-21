@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,680,451 | 6,185 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,686,278 | 6,188 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 101,677 | 193 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 97,948 | 129 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 139,239 | 252 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**386 active Rust implementation areas · 385 top-level Cargo manifests · 13017 #115 research work items.**
+**386 active Rust implementation areas · 385 top-level Cargo manifests · 13018 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 69,510,754/83,719,936 | 83.02772% |
-| Target .text bytes raw-equal | 66,650,403/83,719,936 | 79.61115% |
-| Target .text bytes relocation-qualified | 69,450,848/83,719,936 | 82.95616% |
+| Target .text bytes compared | 69,516,581/83,719,936 | 83.03468% |
+| Target .text bytes raw-equal | 66,655,815/83,719,936 | 79.61761% |
+| Target .text bytes relocation-qualified | 69,456,675/83,719,936 | 82.96312% |
 | Non-.text file-backed bytes compared | 6,650,918/22,176,096 | 29.99138% |
 | Non-.text file-backed bytes raw-equal | 6,650,918/22,176,096 | 29.99138% |
-| Whole-ELF bytes compared | 76,161,672/105,896,032 | 71.92118% |
-| Whole-ELF bytes raw-equal | 73,301,321/105,896,032 | 69.22008% |
-| First-party .text bytes compared | 20,136,277/83,719,936 | 24.05195% |
-| Indexed unwind starts with a comparison window at the same address | 128,204/135,313 | 94.74625% |
+| Whole-ELF bytes compared | 76,167,499/105,896,032 | 71.92668% |
+| Whole-ELF bytes raw-equal | 73,306,733/105,896,032 | 69.22519% |
+| First-party .text bytes compared | 20,142,104/83,719,936 | 24.05891% |
+| Indexed unwind starts with a comparison window at the same address | 128,207/135,313 | 94.74847% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 386/386 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,889/13,017 | 99.02% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,890/13,018 | 99.02% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -142,10 +142,7 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: TcpClient write poll (0x5ab2e60) | transport | 3,053 | 2,968 | Unmatched; no aligned-byte comparison |
 | node115: TCP RPC frame poll (0x5ab4390) | transport | 6,077 | 5,130 | Unmatched; no aligned-byte comparison |
 | node115: TCP listener frame poll (0x2b788e0) | transport | 5,454 | 5,130 | Unmatched; no aligned-byte comparison |
-| node115: Clocked JSON report for missing transaction hashes in a stored block | foundation | 1,598 | 1,636 | Unmatched; no aligned-byte comparison |
 | node115: Compact consensus error encoder called by block registration | consensus | 10,646 | 10,330 | Unmatched; no aligned-byte comparison |
-| node115: Clocked JSON report for committed blocks and their transaction keys | foundation | 1,876 | 1,875 | Unmatched; no aligned-byte comparison |
-| node115: Clocked JSON report for received blocks and transaction key lists | foundation | 2,353 | 2,363 | Unmatched; no aligned-byte comparison |
 | node115: Profiled read/write lock action factory (0x4772530) | transport | 1,203 | 1,212 | Unmatched; no aligned-byte comparison |
 | node115: per-asset mark collection fold: skip assets in a BTreeSet<u64>, index the 288-byte book row (l1/src/books.rs:14:16) and the oracle row (oracle.rs:438:18), out-of-line pricing call (GOT 0x44d9060), push (asset, Computed(f64) | Oracle(u64)) into the folder Vec (extent mismatch: built size differs from 647 B) (0x24e5d00) | risk | 647 | 636 | Unmatched; no aligned-byte comparison |
 | node115: rayon bridge helper for the per-asset mark collection: sequential leaf calls consume_iter 0x24e5d00 then ListVecFolder::complete 0x229ba90; split path joins through 0x2951bf0 / in_worker_cross 0x295cf20 (extent mismatch: built size differs from 808 B) (0x29f9d30) | risk | 808 | 565 | Unmatched; no aligned-byte comparison |
@@ -154,11 +151,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 69,510,754/83,719,936 bytes (83.02772%). Raw-equal positions: 66,650,403/83,719,936 (79.61115%). Whole ELF reproduced: no.
+Compared .text: 69,516,581/83,719,936 bytes (83.03468%). Raw-equal positions: 66,655,815/83,719,936 (79.61761%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,650,918/22,176,096 bytes (29.99138%). Raw-equal positions: 6,650,918/22,176,096 (29.99138%).
 
-Of 135,313 node #115 unwind-index entries, 128,204 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 128,207 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -123285,13 +123282,16 @@ Of 135,313 node #115 unwind-index entries, 128,204 start at the address of a com
 | [Clocked JSON report for eviction of a displaced block](../research/work-items/RE-008-i3926-mempool-event-reports/records.json) | `0x25ef860..0x25efdb3` | Rust 1.95.0 ThinLTO object from the tested mempool report writers | 1,257/1,363 (92.22%) |
 | [Clocked JSON report for a borrowed block registration result](../research/work-items/RE-008-i3926-mempool-event-reports/records.json) | `0x25f69f0..0x25f6ed1` | Rust 1.95.0 ThinLTO object from the tested mempool report writers | 1,153/1,249 (92.31%) |
 | [Serialize Registered, NotNew and Equivocation from a block registration](../research/work-items/RE-008-i3926-mempool-event-reports/records.json) | `0x2e21840..0x2e21c14` | Rust 1.95.0 ThinLTO object from the tested mempool report writers | 904/980 (92.24%) |
+| [Clocked JSON report for missing transaction hashes in a stored block](../research/work-items/RE-008-i3926-transaction-lists/keys.json) | `0x25f2530..0x25f2b6e` | Rust 1.95.0 ThinLTO object from the tested compact transaction-list report | 1,480/1,598 (92.62%) |
 | [Clocked JSON report for dropping pending blocks after commit](../research/work-items/RE-008-i3926-commit-batch-reports/records.json) | `0x25f2170..0x25f2528` | Rust 1.95.0 ThinLTO object from the tested commit report writers | 867/952 (91.07%) |
 | [Clocked JSON report for committed block sizes and weights](../research/work-items/RE-008-i3926-commit-batch-reports/records.json) | `0x25f3940..0x25f4161` | Rust 1.95.0 ThinLTO object from the tested commit report writers | 1,933/2,081 (92.89%) |
 | [Clocked JSON report for expired transactions with arrival times](../research/work-items/RE-008-i3926-commit-batch-reports/records.json) | `0x25f0ae0..0x25f1337` | Rust 1.95.0 ThinLTO object from the tested commit report writers | 1,985/2,135 (92.97%) |
 | [Compact sequence element for the list of block hashes](../research/work-items/RE-008-i3926-commit-batch-reports/records.json) | `0x2609fe0..0x260a1ec` | Rust 1.95.0 serde_json 1.0.154 SerializeTuple::serialize_element with block hashes | 490/524 (93.51%) |
+| [Clocked JSON report for committed blocks and their transaction keys](../research/work-items/RE-008-i3926-transaction-lists/commit.json) | `0x25f31e0..0x25f3934` | Rust 1.95.0 ThinLTO object from the tested compact transaction-list report | 1,737/1,876 (92.59%) |
 | [Clocked JSON report for a request range and its ordered reasons](../research/work-items/RE-008-i3926-request-range-reports/records.json) | `0x25ebdb0..0x25ec3cc` | Rust 1.95.0 ThinLTO object from the tested request report writers | 1,445/1,564 (92.39%) |
 | [Clocked JSON report for both throttle counts and the expired pending ranges](../research/work-items/RE-008-i3926-clocked-counts/expiry.json) | `0x25edbb0..0x25ee1c6` | Rust 1.95.0 ThinLTO object from the tested compact report with explicit decimal append boundaries | 1,443/1,558 (92.62%) |
 | [Rust vector collector over block references and inner transaction keys](../research/work-items/RE-008-i3926-block-transaction-report/records.json) | `0x23800b0..0x23802ba` | Rust 1.95.0 ThinLTO object from the received block report replay | 482/522 (92.34%) |
+| [Clocked JSON report for received blocks and transaction key lists](../research/work-items/RE-008-i3926-transaction-lists/groups.json) | `0x25ee1d0..0x25eeb01` | Rust 1.95.0 ThinLTO object from the tested compact transaction-list report | 2,195/2,353 (93.29%) |
 | [Tokio 1.53.1 unbounded channel cleanup for the execution state queue (176-byte entries)](../research/work-items/RE-008-i3926-channel-exit-branches/records.json) | `0x2c90380..0x2c90447` | Rust 1.95.0 ThinLTO channel drop from the tested consensus queue probe | 182/199 (91.46%) |
 | [Tokio 1.53.1 unbounded channel cleanup for the in msg queue (64-byte entries)](../research/work-items/RE-008-i3926-channel-exit-branches/records.json) | `0x2c8e400..0x2c8e4c4` | Rust 1.95.0 ThinLTO channel drop from the tested consensus queue probe | 179/196 (91.33%) |
 | [Tokio 1.53.1 unbounded channel cleanup for the out msg queue (376-byte entries)](../research/work-items/RE-008-i3926-channel-exit-branches/records.json) | `0x2c8e830..0x2c8e8f7` | Rust 1.95.0 ThinLTO channel drop from the tested consensus queue probe | 182/199 (91.46%) |

@@ -140,21 +140,28 @@
       "id": "node115-re008-mempool-report-25f2530",
       "target": "node115",
       "component": "foundation",
-      "comparison_mode": "extent-mismatch",
       "start": 39789872,
       "end": 39791470,
       "label": "Clocked JSON report for missing transaction hashes in a stored block",
       "target_body_sha256": "10f8a656b2e39025d2f8f5c6853e77d01b133f2772b6f6fde67aa9c04926bbad",
       "source": {
-        "path": "research/work-items/RE-008-i3926-mempool-event-reports/unequal.bin",
+        "path": "research/work-items/RE-008-i3926-transaction-lists/keys.bin",
         "encoding": "binary",
         "offset": 0,
-        "length": 1636,
-        "body_sha256": "61ad67d8389ab5ff0be34cb85ebec183229f2efd792a3e1b63a4aea5b16777ed"
+        "length": 1598,
+        "body_sha256": "40cc1be0df595ec00a181efd2d5451435d60350ddd09c4e39b4d5ae3d132dc56"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
-      "boundary_basis": "Complete #115 .text FDE, verified caller and complete linked STT_FUNC with a different extent",
-      "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json"
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact transaction-list report",
+      "boundary_basis": "Whole #115 .text FDE and Rust STT_FUNC, frame and 7 exception ranges, 30 bound operands and two links",
+      "evidence": "research/work-items/RE-008-i3926-transaction-lists/keys.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-transaction-lists/keys.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     },
     {
       "id": "node115-re008-mempool-report-25fbb90",
