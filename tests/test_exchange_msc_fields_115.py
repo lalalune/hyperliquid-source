@@ -116,7 +116,15 @@ class ExactTypeControls(unittest.TestCase):
             pass
         class Map(dict):
             pass
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+        class SneakyInt(int, metaclass=LyingMeta):
+            pass
+        class Lying(metaclass=LyingMeta):
+            pass
         for bad in ({1: 'x'}, {Text('a'): 1}, {'a': (1, 2)},
+                    {'a': SneakyInt(1)}, {'a': Lying()},
                     {'a': 1.5}, {'a': float('nan')}, {'a': b'x'},
                     {'a': Text('x')}, {'a': Map(b=1)},
                     {'a': [{'b': 2.5}]}, {'a': '\ud800'}):
