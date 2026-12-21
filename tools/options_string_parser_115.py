@@ -44,6 +44,12 @@ def next_token(text, start):
     if type(start) is not int or start < 0:
         raise ValueError("start must be a non-negative exact integer")
     size = len(text)
+    # An offset past the end is not a position in the text (only
+    # ``size`` itself spells the end): it previously returned the
+    # same empty-token success as the end, fabricating a token
+    # boundary the caller never had.
+    if start > size:
+        raise ValueError("start is past the end of the text")
     while start < size and text[start] in SPACE:
         start += 1
     if start >= size:
