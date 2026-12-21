@@ -392,6 +392,27 @@ class ExactDigestModelTests(unittest.TestCase):
         self.assertFalse(re115.equal_saved_digest(bytes(range(32)), changed))
 
 
+class SectionExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_section_fields_refuse(self):
+        # A str-subclass key hash-equal to a section field name
+        # supplied that field through dict lookup. Exact stored
+        # keys behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = {'name': '.text', 'type': 1, 'flags': 2,
+                'address': 0x1000, 'offset': 0x40, 'size': 0x100}
+        self.assertEqual(re115.mapping([good], 0x1010, 8), (good, 0x50))
+        for field in ('name', 'type', 'flags', 'address', 'offset', 'size'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                re115.mapping([respell(good, field)], 0x1010, 8)
+
+
 if __name__ == '__main__':
     unittest.main()
 
