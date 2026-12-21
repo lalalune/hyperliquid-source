@@ -1,0 +1,55 @@
+target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exact_fdes: 8/8 verified (x86_115 + GNU readelf)
+direct_callers_0x4772530: 0x476fea0 (0x476fe80); vtable_refs: 0x64965e8, 0x64965f0
+relative_slots: 10/10 verified; glob_dat: 1/1 (0x64dfb50 memcmp); rodata_f64: 3/3; rodata_bytes: 5/5
+vectors: 75 (70 direct, 5 call_once), total_steps=26719, sha256=bea5d4b9138abfcd568b1044d31914b6af63f2925f7b3732a9f203e5e2ae8acb
+out_poison_independence: 75/75 vectors identical across 0xA5/0x00/0xCC
+coverage: 0x4772530 rw_action_observer 261/289 insns (1203 B)
+coverage: 0x476b250 deque_binary_search 175/176 insns (644 B)
+coverage: 0x4770c30 access_fmt 20/20 insns (94 B)
+coverage: 0x47735c0 str_ref_fmt 5/5 insns (19 B)
+coverage: 0x476f480 string_fmt 5/5 insns (20 B)
+coverage: 0x476fe80 rw_action_call_once 18/24 insns (81 B)
+coverage: 0x476ff50 rw_action_capture_drop 50/64 insns (209 B)
+coverage: 0x4766c60 btree_map_drop 134/209 insns (849 B)
+elf_mutants: 22/22 KILLED
+  elf_mutant 0x47725ce KILLED by a06_write_slow_abci_hit (0x4772530 primary None branch je->jne)
+  elf_mutant 0x47725e1 KILLED by a06_write_slow_abci_hit (0x4772530 primary Large vs Small jne->je)
+  elf_mutant 0x47725ee KILLED by b02_write_empty_large_both (0x4772530 primary empty BTree root==0 je->jne)
+  elf_mutant 0x47726bf KILLED by d04_btree_h0_miss_before (0x4772530 primary BTree height underflow jb->jae)
+  elf_mutant 0x47726e4 KILLED by a06_write_slow_abci_hit (0x4772530 primary Small Err branch jne->je)
+  elf_mutant 0x4772700 KILLED by a06_write_slow_abci_hit (0x4772530 primary Small ring wrap cmovae->cmovb)
+  elf_mutant 0x477272d KILLED by a01_read_none_none (0x4772530 access Read/Write secondary default jne->je)
+  elf_mutant 0x4772778 KILLED by a06_write_slow_abci_hit (0x4772530 secondary Large vs Small jne->je)
+  elf_mutant 0x477284b KILLED by d04_btree_h0_miss_before (0x4772530 secondary BTree height underflow jb->jae)
+  elf_mutant 0x477288c KILLED by a06_write_slow_abci_hit (0x4772530 secondary Small ring wrap cmovae->cmovb)
+  elf_mutant 0x477291e KILLED by a01_read_none_none (0x4772530 Observer.secondary Some(1)->None(0))
+  elf_mutant 0x4772933 KILLED by a01_read_none_none (0x4772530 Observer.scaled true(1)->false(0))
+  elf_mutant 0x476b294 KILLED by a06_write_slow_abci_hit (0x476b250 VecDeque wrapped split jbe->ja)
+  elf_mutant 0x476b386 KILLED by c05_small_contig7_hit_mid (0x476b250 VecDeque binary search cmovg->cmovle)
+  elf_mutant 0x4770c4a KILLED by a01_read_none_none (0x4770c30 Access::fmt read/write ptr cmovne->cmove)
+  elf_mutant 0x4770c4f KILLED by a01_read_none_none (0x4770c30 Access::fmt str len or 4->or 3)
+  elf_mutant 0x476ff70 KILLED by h01_call_once_none_empty_name (0x476ff50 capture_drop primary None skip je->jne)
+  elf_mutant 0x458d1f KILLED by a01_read_none_none (rodata primary default 0.02 exponent byte)
+  elf_mutant 0x459497 KILLED by a01_read_none_none (rodata Read secondary default 0.5 -> 2.0)
+  elf_mutant 0x45953f KILLED by a02_write_none_none (rodata Write secondary default 0.25 -> 1.0)
+  elf_mutant 0x434d7e KILLED by a01_read_none_none (rodata key template 'compute_' -> 'dompute_')
+  elf_mutant 0x432e2e KILLED by a01_read_none_none (rodata label template 'profiled_' -> 'qrofiled_')
+rust_mutants: 16/16 KILLED (rc=101, test result: FAILED.)
+  rust_mutant rw_default_primary KILLED
+  rust_mutant rw_default_secondary_read KILLED
+  rust_mutant rw_default_secondary_write KILLED
+  rust_mutant rw_access_display_swap KILLED
+  rust_mutant rw_key_prefix KILLED
+  rust_mutant rw_label_prefix KILLED
+  rust_mutant rw_swap_primary_secondary_lookup KILLED
+  rust_mutant rw_secondary_none KILLED
+  rust_mutant rw_slow_abci_primary_ms KILLED
+  rust_mutant rw_slow_abci_critical_ms KILLED
+  rust_mutant profiles_default_primary KILLED
+  rust_mutant profiles_default_secondary_read KILLED
+  rust_mutant profiles_default_secondary_write KILLED
+  rust_mutant profiles_unsampled_action KILLED
+  rust_mutant profiles_action_mode_true KILLED
+  rust_mutant profiles_without_write_sampling_flag KILLED
+STATUS: PASS
