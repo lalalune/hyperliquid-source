@@ -88,6 +88,12 @@ def main():
           f"{total_bytes} bytes, {total_strict} strict")
 
     def check(va, want, label):
+        if type(va) is not int:
+            raise TypeError('check requires exact int va')
+        if type(want) is not bytes or not want:
+            raise TypeError('check requires non-empty exact bytes want')
+        if type(label) is not str:
+            raise TypeError('check requires exact str label')
         got = data[va_to_off(va):va_to_off(va) + len(want)]
         if got != want:
             fail(f"{label} at {hex(va)}: {got.hex()} != {want.hex()}")
