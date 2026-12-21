@@ -173,6 +173,12 @@ def pack_sequence_and_type(seq, typ):
     wide spelling wraps inside its field instead of overflowing
     the 8-byte encoding or spilling into the sequence).
     """
+    # Exact ints only: bool would alias seq/type 1, a float/str/None
+    # crashes raw on the masking &, and an int subclass can override
+    # __and__ to pack a sequence/type it does not hold.
+    for name, value in (("seq", seq), ("typ", typ)):
+        if type(value) is not int:
+            raise ValueError("%s must be an exact integer" % name)
     packed = ((seq & ((1 << 56) - 1)) << 8) | (typ & 0xFF)
     return packed.to_bytes(8, "little")
 
