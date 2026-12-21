@@ -68,8 +68,10 @@ def build_temp_copy(root, tmp):
 
 
 def run_verifier(tmp):
+    # The verifier resolves every path from its own location and
+    # refuses extra arguments, so no --root is passed.
     r = subprocess.run(
-        [sys.executable, os.path.join(tmp, "tools", VERIFIER), "--root", tmp],
+        [sys.executable, os.path.join(tmp, "tools", VERIFIER)],
         capture_output=True, text=True)
     return r
 
