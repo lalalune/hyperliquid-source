@@ -509,7 +509,12 @@ def record_contradiction(root, question_id, *, url, summary, against_review_url)
 
 def validate_reservations(data, known_question_ids, now=None):
     """Validate coordinator reservation grants and single-active-grant serialization."""
-    if not isinstance(data, dict) or data.get("schema_version") != 1:
+    # Exact int only, as in the ownership-snapshot reader: a bare
+    # ``!= 1`` also accepts True and 1.0 (both == 1), so a ledger
+    # spelling schema_version as a JSON boolean/float validated as
+    # version 1 instead of being refused as malformed.
+    if not isinstance(data, dict) or type(data.get("schema_version")) is not int \
+            or data["schema_version"] != 1:
         raise ValueError("reservation ledger requires schema_version 1")
     coordinator = data.get("coordinator")
     if not isinstance(coordinator, str) or not coordinator.strip():
