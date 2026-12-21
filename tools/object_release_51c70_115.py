@@ -46,6 +46,24 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: plain attribute access crashed raw with
+    # AttributeError on a field deleted after construction, and
+    # found a str-subclass key hash-equal to the field name, so
+    # a head/single/buffer token nobody stored could be
+    # released. Refuse like every other malformed spelling.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise TypeError("ReleaseObject is missing field %r" % (name,))
+
+
 class ReleaseObject:
     """One composite object as the routine sees it.
 
@@ -109,9 +127,13 @@ def release_object(obj):
     # post-construction assignment (string elements, a non-string
     # buffer/head, length past capacity, elements under a null
     # buffer) must refuse instead of releasing invented slots.
-    name, head, single = obj.name, obj.head, obj.single
-    elements, buffer = obj.elements, obj.buffer
-    capacity_slots = _qword("capacity_slots", obj.capacity_slots)
+    name = _field(obj, "name")
+    head = _field(obj, "head")
+    single = _field(obj, "single")
+    elements = _field(obj, "elements")
+    buffer = _field(obj, "buffer")
+    capacity_slots = _qword("capacity_slots",
+                            _field(obj, "capacity_slots"))
     if type(elements) not in (list, tuple):
         raise TypeError("elements must be a list or tuple of slots")
     elements = list(elements)
