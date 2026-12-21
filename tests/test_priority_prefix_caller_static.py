@@ -125,3 +125,39 @@ class PriorityPrefixCallerTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+class _B(bytes):
+    pass
+
+
+class _S(str):
+    pass
+
+
+def _load_pin():
+    # Extract _pin() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "priority_prefix_caller_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "_pin"]
+    assert len(nodes) == 1
+    ns = {"EvidenceError": type("EvidenceError", (Exception,), {}),
+          "DerivationError": type("DerivationError", (Exception,), {})}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "priority_prefix_caller_static.py", "exec"), ns)
+    return ns
+
+
+class PinExactTests(_ut.TestCase):
+    def test_pin_exact(self):
+        ns = _load_pin()
+        for args in [(_B(b'ab'), 0, 0, '61', 'x', 'y'), (b'ab', True, 0, '61', 'x', 'y'), (b'ab', 0, True, '62', 'x', 'y'), (b'ab', 0, 0, _S('61'), 'x', 'y'), (b'ab', 0, 0, '61', 123, 'y'), (b'ab', 0, 0, '61', 'x', 123)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["_pin"](*args)
+        ns['_pin'](b'ab', 0, 0, '61', 'checked pin', 'owner')
+

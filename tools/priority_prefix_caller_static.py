@@ -130,6 +130,11 @@ def supply_route(marker,remaining,length,dl):
 
 
 def _pin(body,start,off,hexbytes,what,who):
+    # Malformed operands (bool address/offset, subclass
+    # body/hex, non-str label) passed unchecked, so the pin
+    # could match the wrong bytes or record a bad label.
+    if type(body) not in (bytes, bytearray) or type(start) is not int or type(off) is not int or type(hexbytes) is not str or type(what) is not str or type(who) is not str:
+        raise ValueError('_pin requires exact body/start/off/hexbytes/what/who')
     want=bytes.fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'{who} {what} changed')
