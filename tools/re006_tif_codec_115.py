@@ -87,12 +87,16 @@ def u64(x):
 def sx(value, bits):
     if type(value) is not int or type(bits) is not int:
         raise ValueError('sx requires exact int value/bits')
+    if bits not in (8, 16, 32, 64) or not 0 <= value < (1 << bits):
+        raise ValueError('sx value/bits outside the modelled widths')
     value &= (1 << bits) - 1
     return value - (1 << bits) if value >> (bits - 1) else value
 
 
 class Image:
     def __init__(self, data):
+        if type(data) is not bytes:
+            raise Reject('image data must be exact bytes')
         self.data = data
         self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s['address']]
         rela = [s for s in elf_index.sections(data) if s['type'] == 4 and s['name'] == '.rela.dyn']
@@ -102,19 +106,27 @@ class Image:
         self.cache = {}
 
     def section_of(self, va):
+        if type(va) is not int or not 0 <= va <= MASK:
+            raise Reject('VA outside the modelled address space')
         hits = [s for s in self.secs if s['address'] <= va < s['address'] + s['size']]
         if len(hits) != 1:
             raise Reject('VA 0x%x is not in exactly one file-backed section' % va)
         return hits[0]
 
     def read(self, va, n):
+        if type(n) is not int or n < 0:
+            raise Reject('read length outside the modelled domain')
         s = self.section_of(va)
         if va + n > s['address'] + s['size']:
             raise Reject('read crosses section end at 0x%x' % va)
         off = s['offset'] + va - s['address']
+        if off < 0 or off + n > len(self.data):
+            raise Reject('read crosses file end at 0x%x' % va)
         return self.data[off:off + n]
 
     def relative_addends(self, wanted):
+        if type(wanted) not in (set, frozenset) or any(type(w) is not int or not 0 <= w <= MASK for w in wanted):
+            raise Reject('wanted relocations outside the modelled domain')
         out = {}
         base, size = self.rela['offset'], self.rela['size']
         for pos in range(base, base + size - size % 24, 24):
@@ -142,27 +154,37 @@ JCC32 = {0x0f84: 'je', 0x0f85: 'jne', 0x0f82: 'jb', 0x0f83: 'jae', 0x0f86: 'jbe'
 
 def decode(image, va):
     """Decode one instruction of the supported subset; raise Reject otherwise."""
+    if type(va) is not int or not 0 <= va <= MASK:
+        raise Reject('decode VA outside the modelled address space')
     if va in image.cache:
         return image.cache[va]
     raw = image.read(va, 16)
+    if len(raw) < 16:
+        raise Reject('truncated instruction at 0x%x' % va)
     i = 0
     opsize16 = rep = False
-    while raw[i] in (0x66, 0xf3):
+    def need(k):
+        if i + k > len(raw):
+            raise Reject('truncated instruction at 0x%x' % va)
+    while i < len(raw) and raw[i] in (0x66, 0xf3):
         if raw[i] == 0x66:
             opsize16 = True
         else:
             rep = True
         i += 1
+    need(1)
     rex = 0
     if 0x40 <= raw[i] <= 0x4f:
         rex = raw[i]
         i += 1
     w = bool(rex & 8)
     rex_r, rex_x, rex_b = (rex >> 2) & 1, (rex >> 1) & 1, rex & 1
+    need(1)
     op = raw[i]
     i += 1
     two = False
     if op == 0x0f:
+        need(1)
         op = 0x0f00 | raw[i]
         i += 1
         two = True
@@ -170,6 +192,7 @@ def decode(image, va):
 
     def modrm():
         nonlocal i
+        need(1)
         m = raw[i]
         i += 1
         mod, reg, rm = m >> 6, ((m >> 3) & 7) | (rex_r << 3), m & 7
@@ -180,6 +203,7 @@ def decode(image, va):
         disp = 0
         riprel = False
         if rm == 4:
+            need(1)
             sib = raw[i]
             i += 1
             scale = 1 << (sib >> 6)
@@ -187,26 +211,31 @@ def decode(image, va):
             index = None if idx == 4 else idx
             b = sib & 7
             if b == 5 and mod == 0:
+                need(4)
                 disp = sx(struct.unpack_from('<I', raw, i)[0], 32)
                 i += 4
             else:
                 base = b | (rex_b << 3)
         elif rm == 5 and mod == 0:
             riprel = True
+            need(4)
             disp = sx(struct.unpack_from('<I', raw, i)[0], 32)
             i += 4
         else:
             base = rm | (rex_b << 3)
         if mod == 1:
+            need(1)
             disp = sx(raw[i], 8)
             i += 1
         elif mod == 2:
+            need(4)
             disp = sx(struct.unpack_from('<I', raw, i)[0], 32)
             i += 4
         return reg, ('mem', base, index, scale, disp, riprel), (m >> 3) & 7
 
     def imm(n):
         nonlocal i
+        need(n)
         v = int.from_bytes(raw[i:i + n], 'little')
         i += n
         return v
@@ -330,6 +359,8 @@ class Machine:
     """Interpreter for the decoded subset.  Flags kept: ZF, CF, SF and OF."""
 
     def __init__(self, image, stubs):
+        if type(stubs) is not dict or not hasattr(image, 'read'):
+            raise Reject('machine requires an image and a stub table')
         self.image = image
         self.stubs = stubs
         self.regs = {n: 0 for n in range(16)}
@@ -340,6 +371,8 @@ class Machine:
         self.trace = []
 
     def load(self, addr, n):
+        if type(addr) is not int or type(n) is not int or n not in (1, 2, 4, 8, 16) or not 0 <= addr <= MASK:
+            raise Reject('load outside the modelled domain')
         out = bytearray()
         for k in range(n):
             a = addr + k
@@ -352,12 +385,16 @@ class Machine:
         return int.from_bytes(out, 'little')
 
     def store(self, addr, value, n):
+        if type(addr) is not int or type(value) is not int or type(n) is not int or n not in (1, 2, 4, 8, 16) or not 0 <= value < (1 << (8 * n)):
+            raise Reject('store outside the modelled domain')
         if not (0x1000_0000 <= addr and addr + n <= 0x8000_0000):
             raise Reject('store outside scratch memory at 0x%x' % addr)
         for k, b in enumerate(int(value & ((1 << (8 * n)) - 1)).to_bytes(n, 'little')):
             self.mem[addr + k] = b
 
     def ea(self, rm):
+        if type(rm) is not tuple or len(rm) != 6 or rm[0] != 'mem' or rm[3] not in (1, 2, 4, 8) or type(rm[4]) is not int or type(rm[5]) is not bool or (rm[1] is not None and (type(rm[1]) is not int or not 0 <= rm[1] < 16)) or (rm[2] is not None and (type(rm[2]) is not int or not 0 <= rm[2] < 16)):
+            raise Reject('effective address outside the modelled domain')
         _, base, index, scale, disp, riprel = rm
         if riprel:
             return disp
@@ -369,11 +406,15 @@ class Machine:
         return u64(a)
 
     def get(self, rm, size):
+        if size not in (1, 2, 4, 8) or type(rm) is not tuple or not rm or rm[0] not in ('reg', 'mem') or (rm[0] == 'reg' and (len(rm) != 2 or type(rm[1]) is not int or not 0 <= rm[1] < 16)):
+            raise Reject('operand read outside the modelled domain')
         if rm[0] == 'reg':
             return self.regs[rm[1]] & ((1 << (8 * size)) - 1)
         return self.load(self.ea(rm), size)
 
     def put(self, rm, value, size):
+        if size not in (1, 2, 4, 8) or type(value) is not int or type(rm) is not tuple or not rm or rm[0] not in ('reg', 'mem') or (rm[0] == 'reg' and (len(rm) != 2 or type(rm[1]) is not int or not 0 <= rm[1] < 16)):
+            raise Reject('operand write outside the modelled domain')
         value &= (1 << (8 * size)) - 1
         if rm[0] == 'reg':
             r = rm[1]
@@ -386,11 +427,15 @@ class Machine:
             self.store(self.ea(rm), value, size)
 
     def xget(self, rm):
+        if type(rm) is not tuple or not rm or rm[0] not in ('reg', 'mem') or (rm[0] == 'reg' and (len(rm) != 2 or type(rm[1]) is not int or not 0 <= rm[1] < 16)):
+            raise Reject('vector operand outside the modelled domain')
         if rm[0] == 'reg':
             return self.xmm[rm[1]]
         return self.load(self.ea(rm), 16)
 
     def setflags(self, result, size, cf=False, of=False):
+        if size not in (1, 2, 4, 8) or type(result) is not int or type(cf) is not bool or type(of) is not bool:
+            raise Reject('flag update outside the modelled domain')
         m = (1 << (8 * size)) - 1
         self.zf = (result & m) == 0
         self.sf = bool((result >> (8 * size - 1)) & 1)
@@ -398,6 +443,8 @@ class Machine:
         self.of = of
 
     def run(self, entry, limit=600):
+        if type(entry) is not int or not 0 <= entry <= MASK or type(limit) is not int or limit <= 0:
+            raise Reject('run outside the modelled domain')
         self.regs[4] = STACK_TOP - 8
         self.store(self.regs[4], RETURN_SENTINEL, 8)
         pc = entry
@@ -514,6 +561,8 @@ class Machine:
 
 
 def linear(image, entry, end):
+    if type(entry) is not int or type(end) is not int or not 0 <= entry < end <= MASK + 1:
+        raise Reject('linear range outside the modelled domain')
     rows = []
     pc = entry
     while pc < end:
@@ -576,6 +625,8 @@ def unknown_fill_stub(machine, args):
 def recon_serialize(tag, cap, length):
     if type(tag) is not int or type(cap) is not int or type(length) is not int:
         raise ValueError('recon_serialize requires exact int tag/cap/length')
+    if not 0 <= tag < len(NAMES) or not 0 <= length <= cap <= MASK or length + 1 + len(NAMES[tag]) > MASK:
+        raise ValueError('recon_serialize tag/cap/length outside the modelled domain')
     """msgpack fixstr of the tag's name appended to a Vec<u8>; returns
     (appended bytes, grow calls as (length, additional), final length, result word)."""
     name = NAMES[tag]
@@ -612,7 +663,11 @@ def recon_visitor(kind, form, text, classify=recon_classify):
     if type(kind) is not str or type(form) is not str or type(text) is not bytes:
         raise ValueError('recon_visitor requires exact str kind/form and bytes text')
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
+    if kind not in ('str', 'bytes') or form not in ('result', 'tagged') or not callable(classify):
+        raise ValueError('recon_visitor kind/form/classify outside the modelled domain')
     tag = classify(text)
+    if tag is not None and (type(tag) is not int or not 0 <= tag < len(NAMES)):
+        raise ValueError('classifier result outside the modelled domain')
     if tag is not None:
         return ('ok', tag if form == 'result' else 0x09 | (tag << 8), None, False)
     if kind == 'str':
@@ -670,6 +725,7 @@ def wrong_serialize_marker(tag, cap, length):
 
 
 def wrong_serialize_strict(tag, cap, length):
+    recon_serialize(tag, cap, length)
     name = NAMES[tag]
     grows = []
     if cap == length:
@@ -689,12 +745,17 @@ def wrong_serialize_no_reserve(tag, cap, length):
 def wrong_serialize_order(tag, cap, length):
     """Alphabetical tag order (Alo, FrontendMarket, Gtc, Ioc, LiquidationMarket)."""
     alpha = sorted(range(5), key=lambda k: NAMES[k])
+    if type(tag) is not int or not 0 <= tag < len(NAMES):
+        raise ValueError('tag outside the modelled domain')
     return recon_serialize(alpha[tag], cap, length)
 
 
 # ---------------------------------------------------------------- interpretation drivers
 
 def run_serializer(image, entry, stubs, tag, cap, length):
+    recon_serialize(tag, cap, length)
+    if type(entry) is not int or not 0 <= entry <= MASK:
+        raise Reject('serializer entry outside the modelled domain')
     m = Machine(image, stubs)
     m.store(OUT_BASE, 0x1111_1111_1111_1111, 8)
     m.store(IN_BASE, tag, 1)
@@ -718,6 +779,8 @@ def run_serializer(image, entry, stubs, tag, cap, length):
 
 
 def run_visitor(image, entry, kind, form, stubs, roles, text, pool):
+    if kind not in ('str', 'bytes') or form not in ('result', 'tagged') or type(text) is not bytes or type(pool) is not int or not 0 <= pool <= MASK or type(entry) is not int or not 0 <= entry <= MASK or type(roles) is not dict:
+        raise Reject('visitor run outside the modelled domain')
     m = Machine(image, stubs)
     for k in range(32):
         m.store(OUT_BASE + k, 0xa5, 1)
@@ -823,6 +886,8 @@ def esc(b):
 
 
 def build(data):
+    if type(data) is not bytes:
+        raise Reject('input must be exact bytes')
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
     image = Image(data)
@@ -1049,6 +1114,8 @@ def build(data):
 def tsv(header, rows):
     if type(header) not in (tuple, list) or type(rows) is not list:
         raise ValueError('tsv requires exact tuple/list header and list rows')
+    if not header or any(type(h) is not str for h in header) or any(type(r) not in (tuple, list) or len(r) != len(header) or any(type(c) not in (str, int) or type(c) is bool for c in r) for r in rows):
+        raise ValueError('tsv header/rows outside the modelled shape')
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
