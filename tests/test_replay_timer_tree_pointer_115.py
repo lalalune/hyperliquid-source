@@ -31,7 +31,37 @@ class ReplayTimerTreePointer115Tests(unittest.TestCase):
                 offset = spans[0]['offset'] + va - spans[0]['address']
                 changed[offset] ^= 1
                 with self.assertRaises(ValueError):
-                    evidence.verify(changed, authenticate=False)
+                    evidence.verify(bytes(changed), authenticate=False)
+
+    def test_exact_type_controls(self):
+        class BytesSub(bytes):
+            pass
+
+        for bad in ('x', None, 1, 1.5, bytearray(self.target),
+                    BytesSub(self.target), memoryview(self.target)):
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                    evidence.verify(bad, authenticate=False)
+                with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                    evidence.verify_windows(bad)
+        # The digest gate is an exact bool: falsy spellings must
+        # not silently skip authentication, truthy non-bools must
+        # not spell it either.
+        for bad_auth in (0, '', None, [], 1, 'yes'):
+            with self.subTest(authenticate=repr(bad_auth)):
+                with self.assertRaisesRegex(ValueError, 'exact bool'):
+                    evidence.verify(self.target, authenticate=bad_auth)
+        secs = evidence.sections(self.target)
+        for bad_start in (True, float(0x5afa030), '0x5afa030', None):
+            with self.subTest(start=repr(bad_start)):
+                with self.assertRaisesRegex(ValueError, 'exact integers'):
+                    evidence.decode(self.target, bad_start, 0x5afa1ee, secs)
+        with self.assertRaisesRegex(ValueError, 'exact list'):
+            evidence.decode(self.target, 0x5afa030, 0x5afa1ee, None)
+        # Exact spellings still verify.
+        self.assertEqual(
+            evidence.verify(self.target, authenticate=False)['target_sha256'],
+            evidence.SHA)
 
 
 if __name__ == '__main__':
