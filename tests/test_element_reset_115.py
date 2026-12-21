@@ -78,5 +78,25 @@ def main():
            "non-callable callback refused")
     check(obj["dword_0x00"] == 1 and obj["buf_0x08"] == bytearray(b"x"),
           "refused callback leaves object untouched")
+    # A node missing id/callee_arg/next refuses before any
+    # store or callback, not after a half-reset + KeyError.
+    for node in ({"next": None, "callee_arg": 7},
+                 {"id": 1, "next": None},
+                 {"id": 1, "callee_arg": 7}):
+        obj = fresh(); obj["block_0x48"] = bytearray(b"\xaa" * 0x38)
+        obj["list_0xa8"]["head"] = node
+        calls = []
+        raises(lambda: element_reset(obj, calls.append),
+               "malformed node refused")
+        check(calls == [] and obj["dword_0x00"] == 1
+              and obj["buf_0x08"] == bytearray(b"x")
+              and obj["block_0x48"][0] == 0xAA,
+              "malformed node leaves object untouched")
+    obj = fresh()
+    obj["list_0xa8"]["head"] = {"id": 42, "next": None, "callee_arg": 7}
+    calls = []
+    check(element_reset(obj, calls.append)
+          == {"deletes": [(42, 0x30)], "node_calls": [7]}
+          and calls == [7], "valid node still resets")
     print(f"{CHECKS[0]} checks pass")
 if __name__=="__main__": main()
