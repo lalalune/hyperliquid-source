@@ -267,6 +267,10 @@ REG_NAMES = ['rax', 'rcx', 'rdx', 'rbx', 'rsp', 'rbp', 'rsi', 'rdi',
 
 
 def sections(data):
+    # A bytearray/bytes-subclass image passed unchecked, so a
+    # mutable or subclassed buffer could be parsed as evidence.
+    if type(data) is not bytes:
+        raise ValueError('sections requires exact bytes data')
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
     shentsize = struct.unpack_from('<H', data, 0x3a)[0]
     shnum = struct.unpack_from('<H', data, 0x3c)[0]
