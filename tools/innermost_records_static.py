@@ -2197,7 +2197,17 @@ def _slot_refs(rows, slot):
 
 
 def _binding_before(rows, reg, before, window=10):
-    addrs = [a for a in sorted(rows) if a < before][-window:]
+    # ``before`` is a virtual address and ``window`` a row count:
+    # exact ints only. A bool/float spelling aliased an address or a
+    # one-row lookback, a negative window sliced from the front of
+    # the row list, and window=0 sliced [-0:] -- every row -- so a
+    # zero-row lookback reported a binding it never inspected.
+    if type(before) is not int:
+        raise ValueError('before must be an exact integer address')
+    if type(window) is not int or window < 0:
+        raise ValueError('window must be a non-negative exact integer')
+    addrs = [a for a in sorted(rows) if a < before]
+    addrs = addrs[-window:] if window else []
     found = {}
     for addr in addrs:
         _b, text = rows[addr]
