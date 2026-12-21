@@ -223,6 +223,36 @@ def main():
                                     ("node", "u", 0x48)],
           "deleted unread inline capacity stays unread")
 
+    # A str-subclass key hash-equal to a modelled field is not
+    # that field: respelling child/next/name (or the string's
+    # inline/capacity) must refuse like a deleted field, not
+    # walk the respelled slot or size the delete from it.
+    class Respelled(str):
+        pass
+
+    def respell(obj, slot, value):
+        del obj.__dict__[slot]
+        obj.__dict__[Respelled(slot)] = value
+
+    for slot, value in (("child", Node("evil-child")),
+                        ("next", Node("evil-next")),
+                        ("name", "evil-name"),
+                        ("string", StringField())):
+        node = Node("r")
+        respell(node, slot, value)
+        expect_raises(lambda n=node: destroy_chain(n),
+                      "respelled node %s refused" % slot)
+    for slot, value in (("inline", True), ("capacity", 999)):
+        field = StringField(b"hi", inline=False, capacity=10)
+        respell(field, slot, value)
+        expect_raises(
+            lambda f=field: destroy_chain(Node("h", string=f)),
+            "respelled string %s refused" % slot)
+    check(destroy_chain(Node("ok", child=Node("c")))
+          == [("string", "c", None), ("node", "c", 0x48),
+              ("string", "ok", None), ("node", "ok", 0x48)],
+          "exact-key control still tears down")
+
     print("%d checks pass" % CHECKS[0])
 
 
