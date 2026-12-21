@@ -64,6 +64,20 @@ def load_image():
 
 
 # --------------------------------------------------------------------------- environment shared by model and stubs
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError -- in some paths only after
+    # state had already moved -- instead of the ValueError every
+    # other malformed state gets. Preflight before anything moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Env:
     """Recording callee environment; the case decides what every callee returns."""
 
@@ -80,13 +94,16 @@ class Env:
         self.put(CTX, struct.pack("<Q", VALUE))
 
     def put(self, at, data):
+        _require_fields(self, "case", "log", "next_heap", "mem", "blobs", "queue")
         for i, b in enumerate(data):
             self.mem[at + i] = b
 
     def read(self, at, n):
+        _require_fields(self, "case", "log", "next_heap", "mem", "blobs", "queue")
         return bytes(self.mem.get(at + i, 0) for i in range(n))
 
     def alloc(self, data):
+        _require_fields(self, "case", "log", "next_heap", "mem", "blobs", "queue")
         ptr = self.next_heap
         self.next_heap += (len(data) + 0x20) & ~0xf
         self.put(ptr, data)
