@@ -20,6 +20,12 @@ START, END = 0x59d6b80, 0x59d70ab
 
 def check_body(body):
     """Check instruction-boundary facts used by the bounded validation-order claim."""
+    # Exact bytes only: a bytearray/memoryview body is a mutable
+    # alias of the pinned instruction window, so the bytes the
+    # anchors decode need not be the bytes the caller later
+    # records; a str body crashed raw in the disassembler.
+    if type(body) is not bytes:
+        raise ValueError('check_body requires exact bytes body')
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, START))
     if sum(i.size for i in instructions) != END - START:
         raise ValueError('Incomplete native decode')
@@ -63,6 +69,13 @@ def check_body(body):
 
 
 def produce(data=None):
+    # Exact bytes only, as in sibling #115 verifiers: hashlib
+    # happily digests a bytearray/memoryview capture, so a
+    # mutable alias of the pinned target passed the digest gate
+    # and could change under the section/FDE reads below; a str
+    # capture crashed raw in hashlib instead of refusing.
+    if data is not None and type(data) is not bytes:
+        raise ValueError('Node115 capture must be exact bytes')
     data = TARGET.read_bytes() if data is None else data
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('Node115 digest mismatch')
@@ -129,6 +142,11 @@ def produce(data=None):
 
 
 def canonical_export(raw):
+    # Exact bytes only: a bytearray export input is a mutable
+    # alias of the retained asm, and a str input crashed raw
+    # joining bytes lines with str lines.
+    if type(raw) is not bytes:
+        raise ValueError('canonical_export requires exact bytes input')
     # Text-only trailing whitespace; original instruction bytes remain unchanged.
     return b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n'
 
