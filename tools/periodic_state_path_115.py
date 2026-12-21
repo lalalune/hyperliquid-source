@@ -222,18 +222,23 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
-    def check(value):
+    def check(value, path=(), depth=0):
+        if depth > 200:
+            raise ValueError('render requires exact evidence values')
         if type(value) in (str, int, bool, type(None)):
             return
-        if type(value) is list:
-            for item in value:
-                check(item)
-            return
-        if type(value) is dict:
-            for key, item in value.items():
-                if type(key) is not str:
-                    raise ValueError('render requires exact text keys')
-                check(item)
+        if type(value) is list or type(value) is dict:
+            if id(value) in path:
+                raise ValueError('render requires exact evidence values')
+            path = path + (id(value),)
+            if type(value) is list:
+                for item in value:
+                    check(item, path, depth + 1)
+            else:
+                for key, item in value.items():
+                    if type(key) is not str:
+                        raise ValueError('render requires exact text keys')
+                    check(item, path, depth + 1)
             return
         raise ValueError('render requires exact evidence values')
 
