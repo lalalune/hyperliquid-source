@@ -110,5 +110,17 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_movabs_native_widths(self):
+        # reg_byte is one opcode byte, value the imm64 qword: wider
+        # or negative spellings refuse with ValueError instead of
+        # leaking struct.error / bytes()'s range error, while the
+        # widest in-range spellings still encode.
+        self.assertEqual(packet.movabs(0xFF, (1 << 64) - 1),
+                         '48ffffffffffffffffff')
+        self.assertEqual(packet.movabs(0, 0), '48000000000000000000')
+        for args in ((0x100, 1), (-1, 1), (0xB9, -1), (0xB9, 1 << 64)):
+            with self.assertRaisesRegex(ValueError, 'byte reg_byte'):
+                packet.movabs(*args)
+
 if __name__ == '__main__':
     unittest.main()
