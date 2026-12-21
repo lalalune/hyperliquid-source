@@ -32,21 +32,28 @@
       "id": "node115-re008-size-record-25f51f0",
       "target": "node115",
       "component": "foundation",
-      "comparison_mode": "extent-mismatch",
       "start": 39801328,
       "end": 39806430,
       "label": "Clocked JSON size report with six counts and the ordered arrivals",
       "target_body_sha256": "969206654c2b6ae29666cc216c6fe167931e3f3b5a21fd4b3a45368069b19f03",
       "source": {
-        "path": "research/work-items/RE-008-i3926-mempool-size-record/writer.bin",
+        "path": "research/work-items/RE-008-i3926-clocked-counts/writer.bin",
         "encoding": "binary",
         "offset": 0,
-        "length": 5204,
-        "body_sha256": "5af30ea7cf7111df74608312a4855c0bceb5245d84f620cd3d68df438539da0c"
+        "length": 5102,
+        "body_sha256": "fe00309424b628e93bebd9c5629c292a3e00ae274232a23b619da02efdbae70d"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the mempool size report replay",
-      "boundary_basis": "Complete #115 .text FDE and linked STT_FUNC, 157 branches including an empty-list reload, 20 exception ranges checked, extents unequal",
-      "evidence": "research/work-items/RE-008-i3926-mempool-size-record/records.json"
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact report with explicit decimal append boundaries",
+      "boundary_basis": "Complete #115 .text FDE and STT_FUNC, matching frame and 20 exception ranges, 100 bound operands, all 4702 fixed bytes match",
+      "evidence": "research/work-items/RE-008-i3926-clocked-counts/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-clocked-counts/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }

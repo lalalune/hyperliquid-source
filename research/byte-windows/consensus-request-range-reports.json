@@ -32,21 +32,28 @@
       "id": "node115-re008-request-report-25edbb0",
       "target": "node115",
       "component": "foundation",
-      "comparison_mode": "extent-mismatch",
       "start": 39771056,
       "end": 39772614,
       "label": "Clocked JSON report for both throttle counts and the expired pending ranges",
       "target_body_sha256": "d52102699235c57aca58658b507e38f6fdf9ef8808cbfda1e174c4129f56d052",
       "source": {
-        "path": "research/work-items/RE-008-i3926-request-range-reports/pruned.bin",
+        "path": "research/work-items/RE-008-i3926-clocked-counts/pruned.bin",
         "encoding": "binary",
         "offset": 0,
-        "length": 1565,
-        "body_sha256": "f7b87bd776699c9e9f1545c63797a490fa3bd9cafe857c0ebd7a3d5833156926"
+        "length": 1558,
+        "body_sha256": "90111ea9c739bf6429765f48b5efdc1b1bd99e3598b66e59a46d123a133353bb"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested request report writers",
-      "boundary_basis": "Complete #115 .text FDE and linked STT_FUNC, all 52 branches and 11 exception ranges checked, extents unequal",
-      "evidence": "research/work-items/RE-008-i3926-request-range-reports/records.json"
+      "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact report with explicit decimal append boundaries",
+      "boundary_basis": "Complete #115 .text FDE and STT_FUNC, matching frame and 11 exception ranges, 32 bound operands, all 1430 fixed bytes match",
+      "evidence": "research/work-items/RE-008-i3926-clocked-counts/expiry.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-clocked-counts/expiry.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
