@@ -46,7 +46,7 @@ fn check_archive_before_accepting_the_remaining_fields() {
             CheckedArchiveRow::decode(&bad)
                 .unwrap_err()
                 .to_string()
-                .contains("invalid archived block")
+                .contains("EVM block hash mismatch")
         );
         for n in 0..bytes.len() {
             assert!(CheckedArchiveRow::decode(&bytes[..n]).is_err());

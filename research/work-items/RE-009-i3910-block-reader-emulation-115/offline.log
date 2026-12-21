@@ -1,0 +1,75 @@
+target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exact_fdes: 24/24 verified (readelf_verified=24/24)
+direct_callers: 0x2698f40=[0x2b2c078@0x2b2be60], 0x26985d0=[0x2698337@0x2698000,0x2698fc4@0x2698f40], 0x2698760=[0x2a26ad5@0x2a267a0,0x2a2712c@0x2a26d40], 0x41d5d90=relative[0x64e25a8]
+relative_slots: 21/21 verified; glob_dat_slots: 6/6 verified; rodata: 4/4 verified; jump_table_0x5f2b14: 7/7 verified
+vectors: 69 (10 point, 14 decode_stored, 22 tx_index, 23 checked_block), total_steps=1345629, sha256=ac6a8308af98c97951087dbaf9468cb7eaf44f4f80b1ad7ebca9721101830664
+poison_independence: 69/69 vectors identical across 0xA5/0x00/0xCC
+target_coverage: 0x2698f40 block_reader_point 84/93 insns (84/84 reachable, 394 B)
+target_coverage: 0x26985d0 decode_stored 80/94 insns (80/80 reachable, 398 B)
+target_coverage: 0x2698760 table_read_evm_tx_lookup 182/224 insns (182/182 reachable, 950 B)
+target_coverage: 0x41d5d90 checked_block_try_from 138/153 insns (138/138 reachable, 828 B)
+helper_coverage: 0x26990d0 block_reader_key 41/61 insns (241 B)
+helper_coverage: 0x2697f20 block_reader_key_prefix 46/54 insns (224 B)
+helper_coverage: 0x231fef0 slice_vec_concat 72/100 insns (392 B)
+helper_coverage: 0x2a0d810 owned_db_get_pinned 103/143 insns (576 B)
+helper_coverage: 0x26e2a80 base64_encode 74/116 insns (430 B)
+helper_coverage: 0x1607710 base64_engine_encode_slice 287/327 insns (1376 B)
+helper_coverage: 0x5c3ee30 rmp_decode_error_fmt 86/106 insns (454 B)
+helper_coverage: 0x262da70 string_display_fmt 5/5 insns (20 B)
+helper_coverage: 0x26ae520 io_error_drop 18/66 insns (206 B)
+helper_coverage: 0x1a17fb0 rmp_de_evm_tx_lookup 491/1322 insns (5436 B)
+helper_coverage: 0x1968f20 rmp_de_checked_archive_row 762/2225 insns (12255 B)
+helper_coverage: 0x176cc20 checked_block_assemble 80/115 insns (605 B)
+helper_coverage: 0x1426dc0 header_hash_slow 85/102 insns (470 B)
+helper_coverage: 0x1427910 header_rlp_encode 212/326 insns (1380 B)
+helper_coverage: 0x432b940 calculate_ommers_root 101/140 insns (585 B)
+helper_coverage: 0x43140f0 calculate_transaction_root 139/213 insns (999 B)
+helper_coverage: 0x4231a30 block_body_drop 75/122 insns (429 B)
+helper_coverage: 0x1439bc0 calculate_withdrawals_root 258 insns executed (2712 B)
+static_only_fdes: 2/2 verified (0x26ae850 rmp_decode_error_drop, 0x43ccd70 once_cell_get_or_init_slow)
+elf_mutants: 27/27 KILLED (semantic=27/27, objdump_verified=27/27)
+  elf_mutant 0x2698f88 KILLED by point_genesis_ok (0x2698f40 point: get_pinned Err jno -> jo)
+  elf_mutant 0x2698f91 KILLED by point_genesis_ok (0x2698f40 point: Option::Some tag 1 -> 2)
+  elf_mutant 0x2698fed KILLED by point_genesis_ok (0x2698f40 point: decode_stored Err jne -> je)
+  elf_mutant 0x2698ffb KILLED by point_decode_err_corrupt_msgpack (0x2698f40 point: decode Err None tag 2 -> 3)
+  elf_mutant 0x2699037 KILLED by point_missing_none (0x2698f40 point: Ok(None) tag 2 -> 3)
+  elf_mutant 0x26990fe KILLED by point_height1_ok (0x26990d0 key: bswap r15 -> bswap r8 (breaks BE height))
+  elf_mutant 0x269860a KILLED by point_genesis_ok (0x26985d0 decode_stored: max_depth 32 -> 4)
+  elf_mutant 0x26986e6 KILLED by point_genesis_ok (0x26985d0 decode_stored: Ok memcpy len 0x3e0 -> 0x2e0)
+  elf_mutant 0x269870f KILLED by stored_err_empty_marker_read (0x26985d0 decode_stored: StoredDecodeError tag 4 -> 5)
+  elf_mutant 0x2698716 KILLED by point_decode_err_corrupt_msgpack (0x26985d0 decode_stored: Result::Err tag 2 -> 3)
+  elf_mutant 0x26987f7 KILLED by tx_arr_ok (0x2698760 tx_read: tx hash slice len 32 -> 16)
+  elf_mutant 0x26988ab KILLED by tx_arr_ok (0x2698760 tx_read: get_pinned Err jno -> jo)
+  elf_mutant 0x26988b4 KILLED by tx_arr_ok (0x2698760 tx_read: Option::Some tag 1 -> 2)
+  elf_mutant 0x26988fd KILLED by tx_map_unknown_depth_28 (0x2698760 tx_read: max_depth 32 -> 4)
+  elf_mutant 0x269891d KILLED by tx_arr_ok (0x2698760 tx_read: EvmTxLookup load offset +0x60 -> +0x68)
+  elf_mutant 0x2698938 KILLED by tx_arr_ok (0x2698760 tx_read: Option::Some return tag 1 -> 0)
+  elf_mutant 0x41d5e12 KILLED by point_genesis_ok (0x41d5d90 checked: header hash_slow jne -> je)
+  elf_mutant 0x41d5e5a KILLED by chk_nonzero_ok_empty_w (0x41d5d90 checked: withdrawals None skip jo -> jno)
+  elf_mutant 0x41d5ecb KILLED by point_genesis_ok (0x41d5d90 checked: header.number == 0 override je -> jne)
+  elf_mutant 0x41d5f19 KILLED by point_genesis_ok (0x41d5d90 checked: state_root mismatch jne -> je)
+  elf_mutant 0x41d5f24 KILLED by point_genesis_ok (0x41d5d90 checked: non-empty ommers jne -> je)
+  elf_mutant 0x41d5f52 KILLED by point_genesis_ok (0x41d5d90 checked: ommers_hash mismatch jne -> je)
+  elf_mutant 0x41d5f83 KILLED by point_genesis_ok (0x41d5d90 checked: transactions_root match je -> jne)
+  elf_mutant 0x41d5f89 KILLED by stored_err_admission_hash_mismatch (0x41d5d90 checked: error discriminant 0x165 -> 0x164)
+  elf_mutant 0x41d6011 KILLED by point_genesis_ok (0x41d5d90 checked: header.withdrawals_root None je -> jne)
+  elf_mutant 0x41d604f KILLED by point_genesis_ok (0x41d5d90 checked: withdrawals_root bytes jne -> je)
+  elf_mutant 0x41d6059 KILLED by point_height1_ok (0x41d5d90 checked: withdrawals_root None expected Some jne -> je)
+rust_mutants: 16/16 KILLED (rc=101, test result: FAILED.)
+  rust_mutant reader_key_le_bytes KILLED
+  rust_mutant reader_point_drop_prefix KILLED
+  rust_mutant lib_decode_max_depth_4 KILLED
+  rust_mutant stored_error_separator_wrong KILLED
+  rust_mutant stored_error_omit_base64 KILLED
+  rust_mutant index_lookup_max_depth_4 KILLED
+  rust_mutant index_read_drop_prefix KILLED
+  rust_mutant index_lookup_return_none KILLED
+  rust_mutant checked_invalid_text_wrong KILLED
+  rust_mutant checked_skip_hash_slow KILLED
+  rust_mutant checked_genesis_check_inverted KILLED
+  rust_mutant checked_skip_state_root KILLED
+  rust_mutant checked_skip_ommers_empty KILLED
+  rust_mutant checked_skip_ommers_hash KILLED
+  rust_mutant checked_skip_tx_root KILLED
+  rust_mutant checked_skip_withdrawals_root KILLED
+STATUS: PASS

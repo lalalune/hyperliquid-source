@@ -134,7 +134,9 @@ impl TryFrom<SealedBlockWire> for CheckedBlock {
         let block = assemble(value);
         let header = block.header();
         let body = &block.body;
-        const INVALID: &str = "invalid archived block";
+        // #115 0x41d5f85 writes error discriminant 0x165 (357), which Display
+        // at 0x46ef710 (0x46f12b7, .rodata 0x7ddeb9) formats as "EVM block hash mismatch".
+        const INVALID: &str = "EVM block hash mismatch";
         if header.hash_slow() != block.hash() {
             return Err(INVALID);
         }
