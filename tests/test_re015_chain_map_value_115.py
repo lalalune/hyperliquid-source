@@ -46,5 +46,34 @@ class TestChainMapValue(unittest.TestCase):
             module.extract(bytes(changed), authenticate=False)
 
 
+class ExactInputTests(unittest.TestCase):
+    # No captured binary needed: every case is refused (or, for
+    # the exact-spelling control, digest-checked) before any
+    # section mapping is read.
+    def test_rejects_non_bool_authenticate(self):
+        # 0/None/'' previously bypassed the digest check entirely;
+        # 1/'yes' were accepted as truthy spellings of the flag.
+        for flag in (0, 1, None, '', 'yes'):
+            with self.subTest(authenticate=flag):
+                with self.assertRaisesRegex(
+                        ValueError, 'authenticate must be exact bool'):
+                    module.extract(b'not the target', authenticate=flag)
+
+    def test_rejects_non_exact_bytes_data(self):
+        class BytesSubclass(bytes):
+            pass
+
+        for data in (bytearray(b'x'), memoryview(b'x'),
+                     BytesSubclass(b'x'), 'x', None):
+            with self.subTest(data=type(data).__name__):
+                with self.assertRaisesRegex(
+                        ValueError, 'data must be exact bytes'):
+                    module.extract(data)
+
+    def test_exact_spellings_still_digest_checked(self):
+        with self.assertRaisesRegex(ValueError, 'target digest mismatch'):
+            module.extract(b'not the target', authenticate=True)
+
+
 if __name__ == '__main__':
     unittest.main()
