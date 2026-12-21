@@ -111,5 +111,19 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args, **kw)
 
+    def test_render_refuses_inexact_evidence(self):
+        class Text(str):
+            pass
+        class Map(dict):
+            pass
+        for bad in ({1: 'x'}, {Text('a'): 1}, {'a': (1, 2)},
+                    {'a': 1.5}, {'a': float('nan')}, {'a': b'x'},
+                    {'a': Text('x')}, {'a': Map(b=1)},
+                    {'a': [{'b': 2.5}]}, {'a': '\ud800'}):
+            with self.assertRaisesRegex(ValueError, 'render requires'):
+                packet.render(bad)
+        self.assertEqual(packet.render({'a': [1, True, None, 'x']}),
+                         b'{\n  "a": [\n    1,\n    true,\n    null,\n    "x"\n  ]\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
