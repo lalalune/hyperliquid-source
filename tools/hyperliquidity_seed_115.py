@@ -64,17 +64,33 @@ MSG_LEN = {"too_many": 30, "cannot_seed": 34, "exists": 29, "quote": 43, "hold":
            "mcap": 119, "funds": 44}
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError -- in some paths only after
+    # state had already moved -- instead of the ValueError every
+    # other malformed state gets. Preflight before anything moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Machine(cpu.Machine):
     """Shared evaluator plus ror-free scalar double forms and the vector moves of this body."""
 
     pf = False
 
     def xd(self, operand):
+        _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps")
         if operand[0] == "r":
             return struct.unpack("<d", self.xmm[operand[1]][:8])[0]
         return struct.unpack("<d", struct.pack("<Q", self.load(self.address(operand), 8)))[0]
 
     def two_byte(self, insn, key, bits, rexr, here):
+        _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps")
         data = self.image.data
         two = key[1] if len(key) == 2 else None
         reg = ((data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
@@ -135,12 +151,14 @@ class Machine(cpu.Machine):
 
 class Recorder(Machine):
     def setup(self, case):
+        _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps")
         self.case = case
         self.trace = []
         self.targets = {}
         self.start = ENTRY
 
     def rd(self, at, n):
+        _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps", "case", "trace", "targets", "start")
         out = bytearray()
         for i in range(n):
             b = self.mem.get(at + i)
@@ -152,10 +170,12 @@ class Recorder(Machine):
         return bytes(out)
 
     def wr(self, at, data):
+        _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps", "case", "trace", "targets", "start")
         for i, b in enumerate(data):
             self.mem[at + i] = b
 
     def clobber(self, rax=None, rdx=None):
+        _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps", "case", "trace", "targets", "start")
         for reg in cpu.CALLER_SAVED:
             self.put(reg, 64, None)
         self.xmm = [None] * 16
@@ -166,6 +186,7 @@ class Recorder(Machine):
             self.set_reg(cpu.RDX, rdx)
 
     def call(self, target, where):
+        _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps", "case", "trace", "targets", "start")
         site = SITES.get(where - self.start)
         if site is None:
             raise cpu.ToolError("unknown call site %#x" % where)

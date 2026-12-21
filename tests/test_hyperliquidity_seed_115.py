@@ -164,5 +164,27 @@ class ExactConvertInputs(unittest.TestCase):
         self.assertEqual(h.saturate(-1.0, self.CONSTS), 0)
         self.assertEqual(h.saturate(25.0, self.CONSTS), h.U64)
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del recorder.case crashed call() with AttributeError
+        # only after targets had already recorded the site.
+        recorder = h.Recorder(IMAGE)
+        recorder.setup({})
+        del recorder.case
+        with self.assertRaises(ValueError):
+            recorder.call(0, h.ENTRY + 0x118)
+        self.assertEqual(recorder.targets, {})
+        recorder = h.Recorder(IMAGE)
+        recorder.setup({})
+        del recorder.mem
+        with self.assertRaises(ValueError):
+            recorder.wr(0x1000, b"ab")
+        recorder = h.Recorder(IMAGE)
+        recorder.setup({})
+        recorder.wr(0x1000, b"ab")
+        self.assertEqual(recorder.rd(0x1000, 2), b"ab")
+
+
 if __name__ == "__main__":
     unittest.main()
