@@ -458,5 +458,27 @@ class FlawTests(Shared):
         self.assertGreater(count, 40)
 
 
+class ExactFieldKeysTests(unittest.TestCase):
+    def test_respelled_case_fields_refused(self):
+        # A str-subclass key hash-equal to a field name is not
+        # the stored field: respelled fields refuse with the
+        # missing-field ValueError on the domain check.
+        class Resp(str):
+            pass
+
+        def respell(case, name):
+            case.__dict__[Resp(name)] = case.__dict__.pop(name)
+            return case
+
+        for field in ("asset", "tick", "user", "rows", "tri1", "p"):
+            with self.subTest(field=field):
+                with self.assertRaises(ValueError):
+                    T.spec(respell(T.Case(), field))
+        # The label is never read by the spec, so respelled it
+        # stays unread and the exact case still runs.
+        out, _rax, _log = T.spec(respell(T.Case(), "label"))
+        self.assertEqual(len(out), 0x100)
+
+
 if __name__ == "__main__":
     unittest.main()
