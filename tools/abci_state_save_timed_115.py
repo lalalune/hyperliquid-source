@@ -245,6 +245,20 @@ def _ts_field(case):
     return tuple(w & 0xFFFF_FFFF for w in ts)
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError -- in some paths only after
+    # state had already moved -- instead of the ValueError every
+    # other malformed state gets. Preflight before anything moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Machine(cpu.Machine):
     """Evaluator with logging callee stubs and the scalar double instructions of the timing code."""
 
@@ -345,6 +359,7 @@ class Machine(cpu.Machine):
         return value
 
     def call(self, target, where):
+        _require_fields(self, "case", "start", "log", "roles", "layout")
         role = self.roles.get(target)
         if role is None:
             raise cpu.Done(f"unexpected call {target:#x}", where)
