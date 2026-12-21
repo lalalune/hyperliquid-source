@@ -332,3 +332,43 @@ class SizeHintSpecificationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SpecDomainTests(unittest.TestCase):
+    def test_sum_and_hints_refuse_inexact_u64(self):
+        for call in (lambda: subject.saturating_sum([1.5]),
+                     lambda: subject.saturating_sum([True]),
+                     lambda: subject.saturating_sum("ab"),
+                     lambda: subject.phase_hint(False, 0, 1.5, 0),
+                     lambda: subject.phase_hint("done", 0, 0, 0),
+                     lambda: subject.combine_hints((-1, None), (0, None)),
+                     lambda: subject.combine_hints((subject.U64 + 1, None), (0, None)),
+                     lambda: subject.filter_word(-1),
+                     lambda: subject.interesting(-4),
+                     lambda: subject.Sequence(-1),
+                     lambda: list(subject.generated_cases(-1)),
+                     lambda: list(subject.nested_cases(1.5))):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_keys_and_kinds_are_exact(self):
+        for call in (lambda: subject.Node([("x" * 20, 1)]),
+                     lambda: subject.Node([(key(1), 1.5)]),
+                     lambda: subject.Node([(key(1), 1)], [object(), object()]),
+                     lambda: subject.Case("c", 0, tree_mode="yes"),
+                     lambda: subject.Case("c", 0, tree=subject.Node([(key(1), 5)])),
+                     lambda: subject.InnerCollection("ring", [1.5], capacity=2),
+                     lambda: subject.InnerCollection("ring", [1], capacity=2.5),
+                     lambda: subject.inner_fixture("bogus", 7),
+                     lambda: subject.outer_fixture("bogus", 7),
+                     lambda: subject.terminal_after_call("x" * 0x210),
+                     lambda: subject.HintCase("h", (False, 0, 1, 0), (False, 0, 0, 0), (1,) * 6)):
+            with self.assertRaises(ValueError):
+                call()
+
+    def test_honest_models_still_answer(self):
+        self.assertEqual(subject.saturating_sum([1, 2], 3), 6)
+        self.assertEqual(subject.phase_hint(False, 0, 2, 3), (5, 5))
+        self.assertEqual(subject.inner_fixture("ring", 7).kind, "ring")
+        state = bytearray(0x210)
+        self.assertEqual(subject.terminal_after_call(state), bytes(state))
