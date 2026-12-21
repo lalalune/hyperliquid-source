@@ -8,8 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from map_grow_panic_static import (  # noqa: E402
-    GUARD_STRING_VA, PERSONALITY_SLOT, SIBLING_LSDA_VA, TARGET,
-    analyze, generate)
+    GUARD_STRING_VA, PERSONALITY_SLOT, SIBLING_LSDA_VA, STUB, TARGET,
+    _branch_to, _direct_call, _slot_bytes, _uleb, analyze, generate)
 
 
 def data_or_skip(test):
@@ -201,6 +201,47 @@ class MapGrowPanicStaticTests(unittest.TestCase):
                   'records.json')
         recorded = json.loads(packet.read_text())
         self.assertEqual(recorded, self.report)
+
+
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+
+        class Blob(bytes):
+            pass
+
+        self.assertEqual(
+            _slot_bytes(0x1000, 0x2000),
+            b'\xff\x15' + struct.pack('<i', 0x2000 - 0x1006))
+        self.assertEqual(
+            _direct_call(0x1000, 0x2000),
+            b'\xe8' + struct.pack('<i', 0x2000 - 0x1005))
+        self.assertEqual(_uleb(b'\x81\x01', 0), (129, 2))
+        self.assertEqual(
+            _uleb(b'\xff' * 9 + b'\x01', 0), ((1 << 64) - 1, 10))
+        self.assertEqual(
+            _branch_to(None, STUB - 2, b'\xeb\x00'), {STUB - 2: STUB})
+        for fn, args in (
+                (_slot_bytes, (True, 7)),
+                (_slot_bytes, (Va(0x1000), 0x2000)),
+                (_slot_bytes, (-6, 0)),
+                (_slot_bytes, (0, 1 << 64)),
+                (_direct_call, (True, 6)),
+                (_direct_call, (0x1000, Va(0x2000))),
+                (_uleb, (bytearray(b'\x81\x01'), 0)),
+                (_uleb, ([0x81, 0x01], 0)),
+                (_uleb, (Blob(b'\x01'), 0)),
+                (_uleb, (b'\x01\x02', -1)),
+                (_uleb, (b'\x01\x02', True)),
+                (_uleb, (b'\x80' * 10 + b'\x02', 0)),
+                (_uleb, (b'\x80', 0)),
+                (_branch_to, (None, STUB - 2, bytearray(b'\xeb\x00'))),
+                (_branch_to, (None, STUB - 2, [0xeb, 0])),
+                (_branch_to, (None, True, b'\xeb\x00'))):
+            with self.assertRaises(ValueError):
+                fn(*args)
 
 
 if __name__ == '__main__':
