@@ -286,7 +286,11 @@ def _emit(entry, value):
     if t == 10:
         # Mirror _coerce: only a finite exact int/float is a stored
         # double; str(True)/str(nan) is text the parser rejects.
-        if type(value) not in (int, float) or not math.isfinite(value):
+        # math.isfinite(10**400) raises OverflowError raw; bound the
+        # int arm first so huge exact ints refuse like nan/True do.
+        if type(value) not in (int, float) or (
+                type(value) is int and abs(value) > 2**1024) or (
+                type(value) is float and not math.isfinite(value)):
             raise ValueError(f"bad type 10 value: {value!r}")
         return str(value)
     if t in (9, 23):
