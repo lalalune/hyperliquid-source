@@ -84,6 +84,10 @@ def _rcx_plus58_load(win):
 def _mov_to(win, dest, before):
     if type(win) is not bytes or type(dest) is not int or type(before) is not int:
         raise ValueError('_mov_to requires exact bytes win and int dest/before')
+    if not 0 <= dest <= 15:
+        raise ValueError('_mov_to requires dest register 0..15')
+    if not 0 <= before <= len(win):
+        raise ValueError('_mov_to requires before within win')
     """Last `mov dest, reg` (89, mod 3) or `mov dest, [mem]` (8b) before `before`; dest 0..15."""
     best = None
     for i in range(before - 3, -1, -1):
