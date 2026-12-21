@@ -245,6 +245,41 @@ def main():
     else:
         check(False, "multi-dimensional secret view refused")
 
+    # A metaclass __eq__ that always answers True passed the
+    # old `type(x) in (...)` membership checks, so a class that
+    # is neither list/tuple nor a buffer could spell both the
+    # accumulators (via __len__/__iter__) and the secret
+    # window (via __bytes__). Identity checks refuse both,
+    # while the plain spellings above still merge.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+        __hash__ = type.__hash__
+
+    class EvilAcc(metaclass=LyingMeta):
+        def __len__(self):
+            return 8
+
+        def __iter__(self):
+            return iter(range(8))
+
+    class EvilSecret(metaclass=LyingMeta):
+        def __bytes__(self):
+            return bytes(CUSTOM_WIN)
+
+        def __len__(self):
+            return len(CUSTOM_WIN)
+
+    for fn in (lambda: merge_accs(EvilAcc(), CUSTOM_WIN, 7),
+               lambda: merge_accs(list(range(8)), EvilSecret(), 7)):
+        try:
+            fn()
+        except ValueError:
+            check(True, "metaclass-lying container refused")
+        else:
+            check(False, "metaclass-lying container refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
