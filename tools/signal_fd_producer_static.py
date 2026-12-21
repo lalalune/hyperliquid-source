@@ -185,6 +185,11 @@ def va2off(data, va):
 
 
 def read(data, va, size):
+    # A bytearray/bytes-subclass data, va=True (bool address reads
+    # at 1) or size=True (bool length reads one byte) passed
+    # unchecked, so a malformed operand could pin the wrong bytes.
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read requires exact bytes data and int va/size')
     off = va2off(data, va)
     return data[off:off + size]
 
