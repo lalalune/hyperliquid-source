@@ -46,12 +46,16 @@ REGS = {
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not condition:
         raise ValueError(message)
 
 
 def register(index, width, rex):
-    require(width != 8 or rex or index < 4, 'unsupported high-byte register')
+    require(width != 8 or bool(rex) or index < 4, 'unsupported high-byte register')
     return {'reg': REGS[width][index], 'width': width}
 
 
@@ -389,7 +393,7 @@ def inspect_static(data):
     secs = sections(data)
     texts = [s for s in secs if s['name'] == '.text']
     require(len(texts) == 1 and texts[0]['address'] == TEXT_START
-            and texts[0]['size'] == TEXT_END - TEXT_START and texts[0]['flags'] & 4,
+            and texts[0]['size'] == TEXT_END - TEXT_START and bool(texts[0]['flags'] & 4),
             'text section changed')
     text = texts[0]
     cies, fdes = eh_frame_records(data, secs)
