@@ -297,6 +297,28 @@ def test_native_width_exactness():
             raise AssertionError("absurd spelling accepted")
 
 
+def test_metrics_must_be_exact_dict():
+    # Only an exact dict models the map<int, double>: a subclass
+    # spelling entries through items() must not format a row from
+    # values it never stored, and non-dict spellings refuse with
+    # ValueError instead of a raw AttributeError on .items.
+    class Lying(dict):
+        def items(self):
+            return [(k, 999.0) for k in range(1, 22)]
+
+    for bad in (Lying(), [], None, "metrics",
+                [(k, 1.0) for k in range(1, 22)]):
+        try:
+            m.format_row("L0", bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted non-exact metrics %r" % (bad,))
+    # A genuine exact dict still formats.
+    metrics = {k: 1.0 for k in range(1, 22)}
+    assert "1/1" in m.format_row("L0", metrics)
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items())
              if n.startswith("test_") and callable(f)]
