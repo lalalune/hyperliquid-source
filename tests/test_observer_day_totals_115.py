@@ -139,5 +139,27 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+    def test_native_width_sign_controls(self):
+        import struct
+        from unittest import mock
+        data = b'\x90' * 64
+        secs = [{'type': 1, 'address': 0, 'size': len(data), 'offset': 0, 'name': '.text'}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 5, 2), b'\x90\x90')
+            self.assertIsNone(packet.fixed(data, 5, '9090'))
+            self.assertEqual(packet.direct_calls(data, 0x100), [])
+            field = b'\x8b' + struct.pack('<i', 0x98) + b'\x00' * 10
+            self.assertEqual(packet.field_refs(field, 0, len(field), 0x98), [0])
+            for fn, args in ((packet.read_va, (data, 5, -2)),
+                             (packet.read_va, (data, -1, 2)),
+                             (packet.fixed, (data, 5, '')),
+                             (packet.direct_calls, (data, -1)),
+                             (packet.direct_calls, (data, 1 << 64)),
+                             (packet.field_refs, (data, 10, 5, 0x98)),
+                             (packet.field_refs, (data, 0, 10, 1 << 31)),
+                             (packet.field_refs, (data, 0, 10, -(1 << 31) - 1))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
