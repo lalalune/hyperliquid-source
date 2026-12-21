@@ -55,7 +55,17 @@ def _flag_byte(value, label):
     return _byte(value, label)
 
 
+def _entry_pair(entry):
+    # A 16-byte index entry is exactly its two qwords: a third element
+    # was silently dropped, a dict spelled {0: first, 1: second} was
+    # walked as an entry, and a short entry crashed raw.
+    if type(entry) not in (tuple, list) or len(entry) != 2:
+        raise ValueError("entry must be an exact (first, second) pair")
+    return entry
+
+
 def _entry(entry):
+    entry = _entry_pair(entry)
     return (_qword(entry[0], "entry first qword"),
             _qword(entry[1], "entry second qword"))
 
@@ -88,6 +98,8 @@ def readopts_slot_48_callable(opts):
 
 def compare_entry(a, b):
     """Lexicographic unsigned order on (first, second); -1/0/1."""
+    a = _entry_pair(a)
+    b = _entry_pair(b)
     a_first = _qword(a[0], "entry first qword")
     b_first = _qword(b[0], "entry first qword")
     if a_first != b_first:
@@ -182,6 +194,11 @@ def sort_heap(entries):
 
 def depth_limit(n):
     """The host's depth computation: -2 when n == 0, else 2*bsr(n)."""
+    # n is an entry count: True aliased 1, an int subclass passed, a
+    # negative count aliased its bit_length, and a float crashed raw.
+    if type(n) is not int or n < 0:
+        raise ValueError("depth_limit count must be an exact "
+                         "non-negative integer")
     if n == 0:
         return -2
     return 2 * (n.bit_length() - 1)

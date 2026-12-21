@@ -318,6 +318,42 @@ def test_native_width():
         check(False, "bool entry qword refused")
 
 
+def test_exact_entry_and_count():
+    class Count(int):
+        pass
+
+    class Pair(tuple):
+        pass
+
+    # Genuine pairs (tuple or list) and counts are unchanged, and the
+    # lazy second-qword read pinned above still holds.
+    check(m.sort_index([[1, 2], (0, 0)]) == [(0, 0), (1, 2)],
+          "exact list/tuple entry pairs still sort")
+    check(m.depth_limit(16) == 8, "exact count depth unchanged")
+    for label, thunk in [
+            ("depth bool count refused", lambda: m.depth_limit(True)),
+            ("depth subclass count refused",
+             lambda: m.depth_limit(Count(16))),
+            ("depth negative count refused", lambda: m.depth_limit(-16)),
+            ("depth float count refused", lambda: m.depth_limit(16.0)),
+            ("sort extra entry element refused",
+             lambda: m.sort_index([(1, 2, 999)])),
+            ("dedup dict entry refused",
+             lambda: m.dedup_sorted([{0: 1, 1: 2}])),
+            ("compare extra entry element refused",
+             lambda: m.compare_entry((1, 2, 999), (1, 2))),
+            ("compare tuple-subclass entry refused",
+             lambda: m.compare_entry(Pair((1, 2)), (1, 2))),
+            ("sort short entry refused", lambda: m.sort_index([(1,)])),
+    ]:
+        try:
+            thunk()
+        except ValueError:
+            check(True, label)
+        else:
+            check(False, label)
+
+
 def main():
     test_readopts()
     test_compare()
@@ -334,6 +370,7 @@ def main():
     test_build_iterator()
     test_host()
     test_native_width()
+    test_exact_entry_and_count()
     print("%d tests passed" % CHECKS[0])
     return 0
 
