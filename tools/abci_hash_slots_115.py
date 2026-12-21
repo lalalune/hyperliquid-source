@@ -272,18 +272,28 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
-    def check(value):
+    def check(value, active=()):
         if type(value) in (str, int, bool, type(None)):
             return
         if type(value) is list:
+            # A cyclic list/dict is made of exact evidence types but
+            # is not evidence render can emit: check() recursed on it
+            # until RecursionError instead of refusing with the
+            # documented ValueError. Track only the containers on
+            # the current path, so a shared (acyclic) sub-record
+            # still renders in each place it appears.
+            if id(value) in active:
+                raise ValueError('render requires acyclic exact evidence values')
             for item in value:
-                check(item)
+                check(item, active + (id(value),))
             return
         if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires acyclic exact evidence values')
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
-                check(item)
+                check(item, active + (id(value),))
             return
         raise ValueError('render requires exact evidence values')
 
