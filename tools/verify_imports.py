@@ -6,7 +6,10 @@ before any file is hashed or any pinned source is inspected: an empty
 registry must not verify vacuously, a record's ``size`` must be the exact
 non-negative int the manifest writes (never ``true`` or ``7411.0``, which
 Python equality conflates with ``1``/``7411``), digests and commit pins
-must carry their recorded lowercase-hex shapes, and non-JSON numbers
+must carry their recorded lowercase-hex shapes, containers and strings
+must be the exact dict/list/str types JSON decoding produces (never a
+subclass whose accessors can spell a different manifest on re-read), and
+non-JSON numbers
 (``NaN``/``Infinity``/overflowing floats), duplicate keys, malformed
 JSON and invalid UTF-8 are refused as one manifest error. Unknown fields
 are tolerated for forward compatibility.
@@ -84,21 +87,21 @@ def _load(root, name):
 
 def _optional_strings(record, fields, label):
     for field in fields:
-        if field in record and not isinstance(record[field], str):
+        if field in record and type(record[field]) is not str:
             raise ValueError(f'Invalid {label} record')
 
 
 def validate_imports(manifest):
     """Return the imports manifest unchanged, or refuse it whole."""
-    if not isinstance(manifest, dict) or not isinstance(manifest.get('files'), list):
+    if type(manifest) is not dict or type(manifest.get('files')) is not list:
         raise ValueError('Invalid import manifest')
     _optional_strings(manifest, ('source_root', 'imported_on'), 'import manifest')
     if not manifest['files']:
         raise ValueError('Invalid import manifest: no imported files recorded')
     for item in manifest['files']:
-        if (not isinstance(item, dict)
-                or not isinstance(item.get('path'), str) or not item['path']
-                or not isinstance(item.get('sha256'), str)
+        if (type(item) is not dict
+                or type(item.get('path')) is not str or not item['path']
+                or type(item.get('sha256')) is not str
                 or not _SHA256.match(item['sha256'])
                 or type(item.get('size')) is not int or item['size'] < 0):
             raise ValueError('Invalid import manifest record')
@@ -108,16 +111,16 @@ def validate_imports(manifest):
 
 def validate_sources(sources):
     """Return the sources manifest unchanged, or refuse it whole."""
-    if not isinstance(sources, dict) or not isinstance(sources.get('repositories'), list):
+    if type(sources) is not dict or type(sources.get('repositories')) is not list:
         raise ValueError('Invalid sources manifest')
     _optional_strings(sources, ('captured_on',), 'sources manifest')
     if not sources['repositories']:
         raise ValueError('Invalid sources manifest: no pinned repositories recorded')
     for repo in sources['repositories']:
-        if (not isinstance(repo, dict)
-                or not isinstance(repo.get('path'), str) or not repo['path']
+        if (type(repo) is not dict
+                or type(repo.get('path')) is not str or not repo['path']
                 or os.path.normpath(repo['path']) == '.'
-                or not isinstance(repo.get('commit'), str)
+                or type(repo.get('commit')) is not str
                 or not _COMMIT.match(repo['commit'])):
             raise ValueError('Invalid source repository record')
         _optional_strings(repo, ('url',), 'source repository')
