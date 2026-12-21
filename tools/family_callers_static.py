@@ -125,6 +125,15 @@ def _raw_ref_scan(data, secs, targets, slots):
 
 
 def analyze(data):
+    # The pinned image is exact bytes: a bytearray/memoryview of the
+    # authentic image passes the size/digest check below while staying
+    # mutable under the census (generate() re-reads it for the FDE
+    # index after analyze returns), a bytes subclass can lie through
+    # __len__, and a str of the right length crashes raw in sha256.
+    # Refuse every non-exact spelling up front, as the sibling
+    # digest-quorum binders do.
+    if type(data) is not bytes:
+        raise PacketError('image is not exact bytes')
     if len(data) != NODE_SIZE \
             or hashlib.sha256(data).hexdigest() != NODE_SHA256:
         raise PacketError('artifact does not authenticate as node 115')
