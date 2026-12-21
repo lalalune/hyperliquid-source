@@ -28,6 +28,10 @@ GOT_PARK, GOT_HELPER, GOT_CLEANUP = 0x64EC188, 0x64EC160, 0x64EC150
 
 
 def fail(msg):
+    # A non-str message (123, None) was printed/recorded unchecked,
+    # so the failure record itself was malformed.
+    if type(msg) is not str:
+        raise ValueError('fail requires exact str message')
     print(f"FAIL: {msg}")
     sys.exit(1)
 
