@@ -263,3 +263,38 @@ def test_deleted_modelled_fields_refuse_cleanly():
         else:
             raise AssertionError("deleted %s accepted" % field)
         assert (first.low, first.high) == (1, 1)
+
+def test_respelled_refcounted_field_keys_refuse():
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: respelled name/low/high refuse before any
+    # count moves, on both entry points.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    for field in ("name", "low", "high"):
+        ref = respell(RefCounted("a", 1, 1), field)
+        events = []
+        try:
+            release(ref, events)
+            raise AssertionError("respelled %s did not raise" % field)
+        except ValueError:
+            pass
+        assert events == [] and (ref.low, ref.high) == (1, 1)
+        first = RefCounted("first", 1, 1)
+        holder = empty_holder()
+        holder["+0x28"] = first
+        holder["+0x18"] = ref
+        try:
+            run_teardown(holder)
+            raise AssertionError("respelled %s did not raise" % field)
+        except ValueError:
+            pass
+        assert (first.low, first.high) == (1, 1)
+    ref = RefCounted("a", 1, 1)
+    events = []
+    release(ref, events)
+    assert events == [("destructor", "a"), ("deleter", "a")]
