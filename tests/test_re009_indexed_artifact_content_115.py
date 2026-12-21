@@ -127,5 +127,31 @@ class IndexedArtifactContentTest(unittest.TestCase):
         self.assertEqual(struct.pack('<Q', tool.NONE_VALUE)[7], 0x80)
 
 
+    def test_respelled_fde_fields_refuse(self):
+        # A str-subclass key hash-equal to 'start'/'end' in an
+        # fde record supplied that field to fde_map() through
+        # dict lookup. Exact stored keys behave the same.
+        from unittest import mock
+
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        def fde_map(fdes):
+            with mock.patch.object(tool.fde_extents, 'fde_extents',
+                                   lambda data: (None, fdes, None)):
+                return tool.fde_map(b'xx')
+
+        good = [{'start': 0x1000, 'end': 0x2000}, {'start': 0x3000, 'end': 0x4000}]
+        self.assertEqual(fde_map(good), {0x1000: 0x2000, 0x3000: 0x4000})
+        with self.assertRaises(tool.Reject):
+            fde_map([respell(good[0], 'start')] + good[1:])
+        with self.assertRaises(tool.Reject):
+            fde_map([good[0], respell(good[1], 'end')])
+
 if __name__ == '__main__':
     unittest.main()
