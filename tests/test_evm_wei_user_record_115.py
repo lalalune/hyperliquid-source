@@ -421,5 +421,29 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             TOOL_MOD.fail("checked fact")
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _flow(self):
+        return t.Flow({"cap": 4, "prefix": b"ab", "extra": 1,
+                       "plan": [], "okplan": [], "fault": -1}, frozenset())
+
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del flow.c crashed reserve() with AttributeError only
+        # after the reserve call had already been recorded.
+        flow = self._flow()
+        del flow.c
+        with self.assertRaises(ValueError):
+            flow.reserve(2)
+        self.assertEqual(flow.calls, [])
+        flow = self._flow()
+        del flow.ln
+        with self.assertRaises(ValueError):
+            flow.push(b"xy")
+        self.assertEqual(bytes(flow.out), b"")
+        flow = self._flow()
+        flow.reserve(2)
+        flow.push(b"xy")
+        self.assertEqual((flow.cap, flow.ln, bytes(flow.out)), (5, 4, b"xy"))
+
 if __name__ == "__main__":
     unittest.main()
