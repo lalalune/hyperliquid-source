@@ -107,8 +107,15 @@ SECOND = {'leverage_compare': (0x44558d8, 0x44559b8, 13),
 
 
 def read_va(data, va, size):
+    if type(data) is not bytes:
+        raise ValueError('read_va requires exact bytes data')
     if type(va) is not int or type(size) is not int:
         raise ValueError('read_va requires exact int va/size')
+    if va < 0 or size <= 0:
+        # A negative size satisfied the mapping bound below and
+        # sliced to b'' instead of refusing, so a malformed read
+        # could compare equal to an empty expectation.
+        raise ValueError('read_va requires non-negative va and positive size')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -120,6 +127,11 @@ def read_va(data, va, size):
 def rel_target(data, va, length):
     if type(va) is not int or type(length) is not int:
         raise ValueError('rel_target requires exact int va/length')
+    if va < 0 or not (length == 2 or length >= 5):
+        # Only a rel8 (2-byte) or rel32 (>=5-byte) instruction has
+        # its displacement at va+length-width; other lengths read
+        # bytes before/inside the opcode and fabricate a target.
+        raise ValueError('rel_target requires rel8/rel32 instruction length')
     width = 1 if length == 2 else 4
     fmt = '<b' if width == 1 else '<i'
     return va + length + struct.unpack(fmt, read_va(data, va + length - width, width))[0]
