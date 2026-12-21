@@ -591,6 +591,21 @@ def decode_range(image, start, end):
     return rows
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with AttributeError -- in several paths only after
+    # earlier state had already moved -- instead of the
+    # ValueError every other malformed state gets. Preflight
+    # before any state moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Memory:
     def __init__(self, image):
         self.image = image
@@ -603,10 +618,12 @@ class Memory:
 
     def reset(self, used=HEAP_SIZE):
         """Refill the stack and the first `used` heap bytes; the rest must still be untouched."""
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         self.stack[:] = self.fresh[0]
         self.heap[:used] = memoryview(self.fresh[1])[:used]
 
     def locate(self, addr, count):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         if self.stack_base <= addr and addr + count <= STACK_TOP:
             return self.stack, addr - self.stack_base
         if HEAP_BASE <= addr and addr + count <= HEAP_BASE + HEAP_SIZE:
@@ -631,6 +648,7 @@ class Memory:
         buffer[at:at + len(data)] = data
 
     def bytes_at(self, addr, count):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         buffer, at = self.locate(addr, count)
         if buffer is not None:
             return bytes(buffer[at:at + count])
@@ -1188,6 +1206,7 @@ class Rng:
         self.s = (start * 0x9E3779B97F4A7C15 + 1) & M64 or 1
 
     def next(self):
+        _require_fields(self, "s")
         x = self.s
         x ^= x >> 12
         x ^= (x << 25) & M64
