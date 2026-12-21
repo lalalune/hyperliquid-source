@@ -224,3 +224,28 @@ def test_exact_buffer_shapes_refused():
             raise AssertionError("buffer subclass accepted: %r" % (bad,))
     assert hash64(memoryview(b"abc")) == hash64(b"abc")
     assert hash64(bytearray(b"abc")) == hash64(b"abc")
+
+
+def test_metaclass_eq_lie_cannot_alias_exact_buffer():
+    # Membership (type(data) not in (...)) compares by equality,
+    # so a foreign object whose metaclass __eq__ returns True
+    # passed as an exact bytes/bytearray/memoryview and spelled
+    # the buffer through __bytes__.
+    class Meta(type):
+        def __eq__(cls, other):
+            return True
+
+        __hash__ = type.__hash__
+
+    class Evil(metaclass=Meta):
+        def __bytes__(self):
+            return b"abc"
+
+    try:
+        hash64(Evil())
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("metaclass-eq alias accepted")
+    assert hash64(b"abc") == hash64(bytearray(b"abc"))
+    assert hash64(b"abc") == hash64(memoryview(b"abc"))
