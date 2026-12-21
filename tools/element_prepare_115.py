@@ -111,10 +111,19 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
         # Every element the walk will visit is an exact dict,
         # checked before the guard is acquired so a malformed
         # later element leaves no earlier element zeroed/prepared.
+        # The zeroed store key is checked here too: a respelled
+        # key on a later element otherwise refuses only after
+        # every earlier element was zeroed, prepared and counted.
         for index in range(total):
             element = (_field(collection, "first")[index] if index < 8
                        else _field(collection, "second")[index - 8])
             _exact_dict(element, "element")
+            _check_store_key(element, "zeroed_0xa88")
+
+    # The ready store always runs, so its store key is checked
+    # before the guard too: a respelled ready key otherwise
+    # refuses only after the whole walk was zeroed/prepared.
+    _check_store_key(holder, "ready")
 
     if guard_log is None:
         guard_log = []
@@ -127,9 +136,16 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
             # re-validate the shape the callback may have swapped.
             _exact_list(_field(collection, "first"), "first array")
             _exact_list(_field(collection, "second"), "second array")
+            # The callback may also have shrunk an array: refuse
+            # with the preflight bounds error instead of dying
+            # raw on the subscript below.
             if index < 8:
+                if index >= len(_field(collection, "first")):
+                    raise IndexError("first array index out of range")
                 element = _field(collection, "first")[index]
             else:
+                if index - 8 >= len(_field(collection, "second")):
+                    raise IndexError("second array index out of range")
                 element = _field(collection, "second")[index - 8]
             _exact_dict(element, "element")
             _check_store_key(element, "zeroed_0xa88")
