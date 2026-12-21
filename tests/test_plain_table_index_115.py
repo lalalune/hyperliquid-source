@@ -198,6 +198,25 @@ def test_varint_reads_value_at_dword_width():
         assert varint_len(value) == len(varint_encode(value))
 
 
+def test_varint_value_must_be_exact_int():
+    # The encoder argument is a uint32_t: bool must not alias 1,
+    # an int subclass must not mask through its own __and__ (a
+    # face value of 127 encoded as b"\x00"), and float/str/None
+    # refuse with ValueError instead of a raw TypeError.
+    class LyingInt(int):
+        def __and__(self, other):
+            return 0
+
+    for value in (True, False, LyingInt(127), 1.0, "1", None):
+        with pytest.raises(ValueError):
+            varint_encode(value)
+        with pytest.raises(ValueError):
+            varint_len(value)
+    # Exact ints keep the dword wrap pinned above.
+    assert varint_encode(127) == b"\x7f"
+    assert varint_len(127) == 1
+
+
 def test_hex_encode():
     assert hex_encode(b"abc", 0) == b"abc"
     assert hex_encode(b"", 0) == b""

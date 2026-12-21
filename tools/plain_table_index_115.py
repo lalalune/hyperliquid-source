@@ -112,10 +112,20 @@ def hex_encode(data, flag):
     return "".join("%02X" % b for b in data).encode("ascii")
 
 
+def _varint_value(value):
+    # The encoder argument is a uint32_t dword: only an exact int
+    # spells it. True aliased 1, an int subclass masked through
+    # its own __and__ (a face value of 127 encoded as 0), and a
+    # float/str/None died with a raw TypeError instead of refusing.
+    if type(value) is not int:
+        raise ValueError("value must be an exact integer")
+    return int.__and__(value, MASK32)
+
+
 def varint_len(value):
     """Unsigned LEB128 length: 1 byte to 0x7f, 2 to 0x3fff, 3 to
     0x1fffff, 4 to 0xfffffff, else 5."""
-    value &= MASK32
+    value = _varint_value(value)
     if value <= 0x7F:
         return 1
     if value <= 0x3FFF:
@@ -129,7 +139,7 @@ def varint_len(value):
 
 def varint_encode(value):
     """Unsigned LEB128 encoding, as written by 0x61bd410."""
-    value &= MASK32
+    value = _varint_value(value)
     out = bytearray()
     while True:
         byte = value & 0x7F
