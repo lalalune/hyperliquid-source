@@ -196,5 +196,32 @@ def strip_header(text):
     return text
 
 
+
+import ast as _ast
+import unittest as _ut
+
+
+def _load_ok():
+    # Extract ok() by AST: importing the verifier may run it against
+    # the materialised hl-node artifact.
+    src = open(VERIFIER).read()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "ok"]
+    assert len(nodes) == 1
+    ns = {"PASS": 0, "FAIL": 0, "passes": [], "FAILURES": []}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), VERIFIER, "exec"), ns)
+    return ns
+
+
+class OkExactTests(_ut.TestCase):
+    def test_ok_exact(self):
+        ns = _load_ok()
+        for msg in (123, None, b"x", ["x"]):
+            with self.assertRaisesRegex(ValueError, "exact str message"):
+                ns["ok"](msg)
+        ns["ok"]("checked fact")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
