@@ -296,7 +296,15 @@ def scan(data):
                 break
             site = TEXT_START + pos - TEXT_OFFSET
             raw = bytes(data[pos:pos + 5])
-            if direct_target(site, raw) == START:
+            try:
+                target = direct_target(site, raw)
+            except ValueError:
+                # A candidate byte pattern whose rel32 target wraps outside
+                # the qword address space cannot reference START; it is not
+                # a census hit, so scanning continues past it.
+                pos += 1
+                continue
+            if target == START:
                 check_reference(site, raw)
                 hits.append({'site': site, 'opcode': op.hex(), 'bytes': raw.hex(), 'target': START})
             pos += 1
