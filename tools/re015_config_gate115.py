@@ -190,6 +190,10 @@ FRAMES = (
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise EvidenceError('require condition must be exact bool')
+    if type(message) is not str:
+        raise EvidenceError('require message must be exact str')
     if not condition:
         raise EvidenceError(message)
 
@@ -282,7 +286,7 @@ def selected_frames(im):
         body = im.read(start, end - start, True)
         require(hashlib.sha256(body).hexdigest() == body_sha, 'selected body mismatch')
         rows = decode(body, start)
-        require(rows and rows[0]['va'] == start, 'empty selected FDE')
+        require(bool(rows) and rows[0]['va'] == start, 'empty selected FDE')
         fde.update(name=name, sha256=body_sha, index=idx[start]['index'],
                    file_offset=im.offset(start, end - start, True))
         frames.append(fde)
