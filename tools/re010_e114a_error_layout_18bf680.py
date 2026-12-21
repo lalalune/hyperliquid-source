@@ -67,6 +67,18 @@ def relocations(data, all_sections):
 
 
 def extract(data, *, expected_digest=TARGET_SHA256):
+    # Exact types only, checked before hashing: a str subclass
+    # overriding __eq__ spells a digest comparison that always
+    # succeeds (digest == expected_digest tries the subclass's
+    # reflected __eq__ first), so a right-size non-target binary
+    # passed the size/SHA-256 pin; a bytearray/memoryview/bytes
+    # subclass is a mutable or aliased spelling of the pinned
+    # artifact, and a str/None/list crashed raw in hashlib
+    # instead of refusing. expected_digest=None stays the
+    # documented corruption-test arm.
+    require(type(data) is bytes, 'extract requires exact bytes binary')
+    require(expected_digest is None or type(expected_digest) is str,
+            'expected_digest must be an exact str or None')
     digest = hashlib.sha256(data).hexdigest()
     if expected_digest is not None:
         require(len(data) == TARGET_SIZE and digest == expected_digest,
