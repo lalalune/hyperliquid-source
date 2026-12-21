@@ -57,12 +57,22 @@ def _field(obj, name, label):
     A field deleted after construction used to crash destruct()
     with a raw AttributeError instead of the ValueError every
     other malformed spelling gets. Only the field actually read
-    is checked, so an unread deleted slot stays unread.
+    is checked, so an unread deleted slot stays unread. Only an
+    exact str key in the instance dict is the stored field:
+    getattr also spelled a deleted field through a class
+    attribute/descriptor, and found a str-subclass dict key
+    through hash equality, so destruct() released members
+    nobody stored on the holder.
     """
     try:
-        return object.__getattribute__(obj, name)
+        state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("%s is missing field %r" % (label, name)) from None
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r" % (label, name))
 
 
 def _check_member(name, value):
