@@ -237,6 +237,73 @@ def test_exact_holder_out_inner_and_temp_shapes_refuse():
         assert holder.ops == ["acquire", "inner", "release"]
 
 
+def test_inner_mutating_modelled_state_refuses_and_restores():
+    # The inner query must not respell the state the move reads:
+    # mutating out.ptr fired the conditional delete[] the binary
+    # never fires, replacing holder.freed crashed raw after the
+    # move, and forging holder.ops rewrote the mutex sequence.
+    def refuses(inner):
+        holder = Holder(flag="f")
+        out = Triple(code=7, tag=3, ptr="stale")
+        try:
+            guarded_query(holder, out, inner(holder, out),
+                          "ks", "ca", "k16", "p16")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("mutating inner did not raise")
+        assert (out.code, out.tag, out.ptr) == (0, 0, None)
+        assert holder.ops == ["acquire", "release"]
+        assert holder.freed == [] and holder.locked is False
+
+    def mutate_out(holder, out):
+        def inner(*args):
+            out.ptr = "injected"
+            return Triple(code=11, tag=5, ptr="new-ptr")
+        return inner
+
+    def replace_freed(holder, out):
+        def inner(*args):
+            out.ptr = "injected"
+            holder.freed = ()
+            return Triple(code=11, tag=5, ptr="new-ptr")
+        return inner
+
+    def forge_ops(holder, out):
+        def inner(*args):
+            holder.ops.clear()
+            holder.ops.append("forged")
+            return Triple(code=11, tag=5, ptr="new-ptr")
+        return inner
+
+    for inner in (mutate_out, replace_freed, forge_ops):
+        refuses(inner)
+    # An int-subclass pointer aliases the qword null test.
+    class Aliased(int):
+        def __and__(self, other):
+            return 0
+
+    holder = Holder(flag="f")
+    out = Triple()
+    try:
+        guarded_query(holder, out,
+                      lambda *a: Triple(code=1, tag=1, ptr=Aliased(0x1000)),
+                      "ks", "ca", "k16", "p16")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("aliased pointer did not raise")
+    assert (out.code, out.tag, out.ptr) == (0, 0, None)
+    assert holder.freed == []
+    # Control: an honest inner still moves exactly as before.
+    holder = Holder(flag="f")
+    out = Triple()
+    guarded_query(holder, out, _inner(), "ks", "ca", "k16", "p16")
+    assert (out.code, out.tag, out.ptr) == (11, 5, "new-ptr")
+    assert holder.ops == ["acquire", "inner", "release"]
+    assert holder.freed == []
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
