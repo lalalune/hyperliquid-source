@@ -178,6 +178,14 @@ DESCRIPTOR_RELOCS = {0x64950f0: 0x4747850, 0x64950f8: 0x450150,
 
 
 def read(data, va, n):
+    # A negative n slipped past the section-end check and the
+    # slice silently returned truncated bytes; bool/int-subclass
+    # va/n and bytearray/bytes-subclass data were also accepted
+    # where the native qword address/length are exact.
+    if type(data) is not bytes or type(va) is not int or \
+            type(n) is not int or not 0 <= va < 1 << 64 or n < 0:
+        raise ValueError(
+            'read requires exact bytes data and int va/n in native width')
     for s in sections(data):
         if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
