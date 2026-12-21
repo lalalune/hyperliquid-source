@@ -374,6 +374,34 @@ def test_non_dict_obj_refuses_cleanly():
         raise AssertionError("missing flag accepted")
     assert level_gate({"flag": 1}) == 0
 
+def test_defaulting_dict_subclasses_do_not_fabricate_missing_fields():
+    # defaultdict auto-inserts its factory value and Counter returns
+    # 0 for absent keys, so the missing-field ValueError guard never
+    # fired: a missing flag/count read as 0, and missing needs/scores
+    # could be fabricated wholesale. Absent fields must refuse
+    # without auto-inserting; complete operands still work, and the
+    # tracing dict subclass above keeps its synthesized read.
+    from collections import Counter, defaultdict
+
+    missing_scores = defaultdict(lambda: [1.0], needs=ZERO_NEEDS,
+                                 flag=1, count=0)
+    for fn in (lambda: level_gate(Counter()),
+               lambda: level_gate(defaultdict(int, flag=0)),
+               lambda: predicate(defaultdict(
+                   lambda: [(16, 0, 0)] + [(0, 0, 0)] * 4)),
+               lambda: predicate(missing_scores)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("defaulting dict fabricated a field")
+    assert "scores" not in missing_scores
+    assert predicate(defaultdict(int, needs=ZERO_NEEDS, flag=1,
+                                 count=0, scores=[1.0])) == 1
+    assert level_gate(Counter(flag=0, count=5)) == 3
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
