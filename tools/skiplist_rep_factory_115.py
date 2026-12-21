@@ -300,10 +300,21 @@ class ArenaAllocator:
 
 # --- Pinned functions -------------------------------------------------------
 
+def _exact(value, name, mask):
+    # Native register/field reads are exact-width: a bool, float
+    # or int-subclass spelling (whose comparisons/arithmetic can
+    # alias the value) is not the qword/dword the binary reads,
+    # and only the low bits of a wide spelling participate.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
 def huge_align(value):
     """0x605cfa0: 0x1000 when value <= 0x1000 or value >=
     0x1000 + 0x7ffff000, else value rounded up to a 16-byte
     boundary (unchanged when already 16-aligned)."""
+    value = _exact(value, "huge_align value", 0xFFFFFFFFFFFFFFFF)
     if value <= 0x1000 or value >= 0x1000 + 0x7FFFF000:
         return 0x1000
     if value % 16 == 0:
@@ -314,6 +325,9 @@ def huge_align(value):
 def shard_bits(hardware_concurrency):
     """0x605e010: 3 when hw <= 8, else the smallest ecx >= 4 with
     2**ecx >= hw."""
+    # hardware_concurrency is the ecx dword count.
+    hardware_concurrency = _exact(
+        hardware_concurrency, "hardware_concurrency", 0xFFFFFFFF)
     if hardware_concurrency <= 8:
         return 3
     bits = 4
@@ -324,6 +338,7 @@ def shard_bits(hardware_concurrency):
 
 def arena_block_size(rsi):
     """0x605e010: rsi/8, capped at 0x20000 when rsi >= 0x100000."""
+    rsi = _exact(rsi, "rsi", 0xFFFFFFFFFFFFFFFF)
     if rsi >= ARENA_BLOCK_CAP_INPUT:
         return ARENA_BLOCK_CAP
     return rsi // 8
@@ -336,11 +351,13 @@ def arena_init(mem, arena, rsi, rdx, rcx, hardware_concurrency):
     the (arena, shard_count, shard_array) triple. The +0x60
     sub-init is modelled by arena_subinit below; rdx/rcx are
     passed through to it."""
-    mem.write_qword(arena, CONCURRENT_ARENA_VTABLE)
+    # Validate the exact-width inputs before any write, so a
+    # refused spelling leaves the arena untouched.
     block_size = arena_block_size(rsi)
+    bits = shard_bits(hardware_concurrency)
+    mem.write_qword(arena, CONCURRENT_ARENA_VTABLE)
     mem.write_qword(arena + 0x40, block_size)
     mem.write_qword(arena + 0x48, 0)
-    bits = shard_bits(hardware_concurrency)
     mem.write_u32(arena + 0x50, bits)
     count = 1 << bits
     array = mem.alloc(ARENA_SHARD_SIZE * count)
@@ -360,6 +377,8 @@ def arena_init(mem, arena, rsi, rdx, rcx, hardware_concurrency):
 def round_up_to(value, unit):
     """The +0x938 rounding in 0x605dd90: ((value - 1) // unit + 1)
     * unit, applied only when 0 < unit < value."""
+    value = _exact(value, "round_up_to value", 0xFFFFFFFFFFFFFFFF)
+    unit = _exact(unit, "round_up_to unit", 0xFFFFFFFFFFFFFFFF)
     return ((value - 1) // unit + 1) * unit
 
 
@@ -369,8 +388,8 @@ def arena_subinit(mem, sub, rsi, rdx, rcx):
     arena+0x60; rsi is the block-size input, rdx is &owner+0x80
     (kept at +0x948 of the arena), rcx is the rounding unit for
     +0x938. Returns the sub-object address."""
-    mem.write_qword(sub, EMBEDDED_ARENA_VTABLE)
     aligned = huge_align(rsi)
+    mem.write_qword(sub, EMBEDDED_ARENA_VTABLE)
     mem.write_qword(sub + EMBEDDED_ALIGNED_OFF, aligned)
     # Block pair A: 0x40-byte block, its +24 slot holds a 0x200 block.
     block_a = mem.alloc(EMBEDDED_BLOCK_SMALL)
@@ -501,6 +520,11 @@ def owner_dispatch(factory_slot20, factory):
     slot 20 (0x5f04d90) -> call slot 19 directly; anything else
     -> call slot 20 itself with the extra r9 argument. Returns
     "slot19" or "slot20"."""
+    # The slot-20 entry is a qword code pointer: a float spelling
+    # compares equal to the canonical address, and a wide spelling
+    # wraps to it.
+    factory_slot20 = _exact(
+        factory_slot20, "factory slot 20", 0xFFFFFFFFFFFFFFFF)
     if factory_slot20 == CANONICAL_SLOT20:
         return "slot19"
     return "slot20"
