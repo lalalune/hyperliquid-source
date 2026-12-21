@@ -124,6 +124,14 @@ class FdeRecordControls(unittest.TestCase):
                      [{'start': float(packet.BEGIN_BLOCK_A), 'end': packet.BEGIN_BLOCK_A + 0x10000}]):
             with self.assertRaises(ValueError):
                 self._bind(fdes)
+        class Key(str):
+            pass
+        for fdes in ([{Key('start'): packet.BEGIN_BLOCK_A,
+                       'end': packet.BEGIN_BLOCK_A + 0x10000}],
+                     [{'start': packet.BEGIN_BLOCK_A,
+                       Key('end'): packet.BEGIN_BLOCK_A + 0x10000}]):
+            with self.assertRaises(ValueError):
+                self._bind(fdes)
         with self.assertRaises(ValueError):
             packet.render({'a': b'x'})
         with self.assertRaises(ValueError):
