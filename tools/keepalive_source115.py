@@ -135,7 +135,7 @@ class Image:
 def decoded(im, start, end):
     md = Cs(CS_ARCH_X86, CS_MODE_64); md.detail = True
     rows = list(md.disasm(im.read(start, end - start), start))
-    need(rows and rows[0].address == start and rows[-1].address + rows[-1].size == end
+    need(bool(rows) and rows[0].address == start and rows[-1].address + rows[-1].size == end
          and sum(i.size for i in rows) == end - start, 'complete decode')
     starts = {i.address for i in rows}
     for i in rows:
