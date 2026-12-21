@@ -120,6 +120,25 @@ class ExactTypeControls(unittest.TestCase):
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
+        # Genuine bind shape (incl. exact f64 msc default) renders
+        # byte-identically; inexact spellings json.dumps would
+        # silently rewrite / emit as invalid JSON must refuse.
+        self.assertEqual(
+            packet.render({'a': [1, True, None, 0.4], 'b': {'c': 'x'}}),
+            b'{\n  "a": [\n    1,\n    true,\n    null,\n    0.4\n  ],\n'
+            b'  "b": {\n    "c": "x"\n  }\n}\n')
+        class TextStr(str):
+            pass
+        class ItemList(list):
+            pass
+        for bad in ({'a': (1, 2)}, {1: 'x'}, {True: 'x'},
+                    {'a': float('nan')}, {'a': float('inf')},
+                    {'a': float('-inf')}, {'a': b'x'},
+                    {'a': TextStr('x')}, {'a': ItemList([1])},
+                    {'a': {'b': (1,)}}, {'a': '\ud800'},
+                    {'\ud800': 1}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
 
 
 class ExactShapeTests(unittest.TestCase):
