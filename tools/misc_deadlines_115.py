@@ -159,23 +159,36 @@ def bind(data, fdes):
     }
 
 
-def _exact_evidence(value):
+def _exact_evidence(value, _seen=None):
     # Evidence is the plain JSON shape bind returns: exact dicts with
     # exact text keys, exact lists, and exact str/int/bool/None leaves.
     # Anything else (tuple, int key, float/NaN, bytes, subclass) would
     # be silently rewritten by json.dumps or emitted as invalid JSON.
-    if type(value) is dict:
-        for key, item in value.items():
-            if type(key) is not str:
-                raise ValueError('render requires exact text keys')
-            try:
-                key.encode('utf-8')
-            except UnicodeEncodeError:
-                raise ValueError('render requires UTF-8 text keys')
-            _exact_evidence(item)
-    elif type(value) is list:
-        for item in value:
-            _exact_evidence(item)
+    # A cyclic dict/list is not that shape either: recursing into it
+    # never reaches json.dumps and dies with a raw RecursionError
+    # instead of this refusal. Track containers on the current path
+    # only, so a shared (acyclic) subdict still renders twice.
+    if type(value) in (dict, list):
+        if _seen is None:
+            _seen = set()
+        if id(value) in _seen:
+            raise ValueError('render requires acyclic evidence')
+        _seen.add(id(value))
+        try:
+            if type(value) is dict:
+                for key, item in value.items():
+                    if type(key) is not str:
+                        raise ValueError('render requires exact text keys')
+                    try:
+                        key.encode('utf-8')
+                    except UnicodeEncodeError:
+                        raise ValueError('render requires UTF-8 text keys')
+                    _exact_evidence(item, _seen)
+            else:
+                for item in value:
+                    _exact_evidence(item, _seen)
+        finally:
+            _seen.discard(id(value))
     elif type(value) is str:
         try:
             value.encode('utf-8')
