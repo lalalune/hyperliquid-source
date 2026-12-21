@@ -69,13 +69,24 @@ def count_getter(member788):
 
     member788 is the [outer + 0x788] member dict {"sub30": {"begin": int,
     "end": int}}. The difference wraps to 64 bits and the shift is
-    arithmetic, so a malformed end < begin range yields a negative count
-    exactly as sar does.
+    arithmetic, so a negative whole-entry span (end < begin by a
+    multiple of 16) yields a negative count exactly as sar does; a
+    span that is not a whole number of 16-byte entries is refused,
+    as no entry range can spell it.
     """
     sub = _exact_dict(_exact_dict(member788, "member788",
                                   {"sub30"})["sub30"],
                       "sub30", {"begin", "end"})
     diff = _signed64(_wrap64(sub["end"]) - _wrap64(sub["begin"]))
+    # The range holds whole 16-byte entries (the twin entry-sum
+    # getters walk it entry by entry), so its span is a multiple
+    # of 16: an 8-byte span sar-floored to an empty range and a
+    # 24-byte span aliased a one-entry range, counts no entry
+    # range can spell. Refuse spans no whole-entry range can
+    # spell; negative multiples keep the pinned sar behavior.
+    if diff % 16:
+        raise ValueError(
+            "entry range span is not a whole number of 16-byte entries")
     return 1, diff >> 4
 
 
