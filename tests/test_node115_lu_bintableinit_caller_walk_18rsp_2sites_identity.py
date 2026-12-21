@@ -411,6 +411,32 @@ class IdentityTest(unittest.TestCase):
         self.assertEqual(by_addr[0x63D4177], ("lea", "0x1b0(%rdi),%rsi"))
         self.assertEqual(by_addr[0x63D4230], ("lea", "0x1b0(%rbx),%rdx"))
 
+    def test_metaclass_eq_foreign_object_refused(self):
+        class EqMeta(type):
+            def __eq__(cls, other):
+                return True
+
+            __hash__ = type.__hash__
+
+        class Foreign(metaclass=EqMeta):
+            def __bytes__(self):
+                return b"foreign"
+
+            def __bool__(self):
+                return True
+
+        foreign = Foreign()
+        self.assertTrue(type(foreign) == bytes)
+        with self.assertRaises(ValueError):
+            ins._data(foreign)
+        with self.assertRaises(ValueError):
+            ins._strict_tuples(foreign)
+        with self.assertRaises(ValueError):
+            ins.check("foreign detail", True, foreign)
+        self.assertEqual(ins.main(foreign), 2)
+        self.assertEqual(ins._data(b"ok"), b"ok")
+        self.assertEqual(ins._data(bytearray(b"ok")), b"ok")
+
     def test_main_identity(self):
         ins._validate_tables()
         self.assertEqual(ins.main(["--bogus"]), 2)

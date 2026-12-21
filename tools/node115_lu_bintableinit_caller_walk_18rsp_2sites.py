@@ -87,7 +87,7 @@ def _va(value, what="virtual address"):
 
 
 def _data(value, what="data"):
-    if type(value) not in (bytes, bytearray):
+    if type(value) is not bytes and type(value) is not bytearray:
         raise ValueError("%s must be exact bytes/bytearray: %r"
                          % (what, type(value).__name__))
     return bytes(value)
@@ -297,7 +297,7 @@ STRICT_RE = re.compile(
 
 def _strict_tuples(lines):
     """Strict (addr, mnemonic, operands), tiling with continuations."""
-    if type(lines) not in (list, tuple):
+    if type(lines) is not list and type(lines) is not tuple:
         raise ValueError("objdump lines must be an exact list/tuple")
     out = []
     expect = None
@@ -468,7 +468,8 @@ def check(name, cond, detail=""):
     _label(name, "check name")
     if type(cond) is not bool:
         raise ValueError("check verdict must be an exact bool: %r" % (cond,))
-    if type(detail) not in (str, int, list, tuple) or type(detail) is bool:
+    if (type(detail) is not str and type(detail) is not int
+            and type(detail) is not list and type(detail) is not tuple):
         raise ValueError("check detail must be exact text/count/list: %r"
                          % (detail,))
     if type(detail) is str:
@@ -754,7 +755,7 @@ def _collect(obj, out, skipped):
 
 
 def main(argv=()):
-    if type(argv) not in (list, tuple) or argv:
+    if (type(argv) is not list and type(argv) is not tuple) or argv:
         print("usage: python3 tools/" + os.path.basename(__file__),
               file=sys.stderr)
         return 2
