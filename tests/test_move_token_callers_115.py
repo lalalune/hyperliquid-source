@@ -90,6 +90,13 @@ class MoveTokenCallersTests(unittest.TestCase):
         class Count(int):
             pass
 
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return other in (str, int, bool)
+
+        class ForgedLeaf(str, metaclass=LyingMeta):
+            pass
+
         for result in [
                 {1: 'x'},
                 {'x': (1, 2)},
@@ -98,6 +105,7 @@ class MoveTokenCallersTests(unittest.TestCase):
                 Packet(x=1),
                 {Key('x'): 1},
                 {'x': Count(1)},
+                {'x': ForgedLeaf('x')},
                 {'x': {'y': (0, 1)}},
                 [('x', 1)],
         ]:
