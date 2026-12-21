@@ -407,6 +407,13 @@ class FactoryEntry:
         occupant through 0x6070ea0. The name/unique_ptr arguments
         are ignored."""
         # Slot and old occupant validate before building/installing.
+        # The owned pattern validates too: a destroyed entry
+        # (pattern cleared to None by destroy()) or a pattern slot
+        # replaced by a non-PatternEntry spelling must not create,
+        # matching the registry path in create_by_name, which
+        # already refuses a destroyed factory.
+        if type(_slot(self, "pattern")) is not PatternEntry:
+            raise ValueError("pattern must be a PatternEntry")
         if type(slot) is not _Slot:
             raise ValueError("slot must be a Statistics slot")
         old = slot.get()
@@ -421,6 +428,12 @@ class FactoryEntry:
     def destroy(self):
         """Destructor 0x606fad0: destroy the std::function via
         manager op 3, then delete the PatternEntry."""
+        # Only the owned exact PatternEntry (or the None a prior
+        # destroy left) may be cleared: a replaced pattern slot
+        # must refuse instead of being silently dropped undeleted.
+        pattern = _slot(self, "pattern")
+        if pattern is not None and type(pattern) is not PatternEntry:
+            raise ValueError("pattern must be a PatternEntry")
         self.pattern = None
 
 
