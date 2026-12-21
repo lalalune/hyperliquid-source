@@ -313,5 +313,25 @@ class EvidenceFiles(unittest.TestCase):
         self.assertEqual(executed, json.loads((FOLDER / "measure.json").read_text())["instructions_executed"])
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del memory.heap crashed reset() with AttributeError only
+        # after the stack had already been refilled.
+        memory = Q.Memory(None)
+        memory.stack[0] = 0
+        del memory.heap
+        with self.assertRaises(ValueError):
+            memory.reset()
+        self.assertEqual(memory.stack[0], 0)
+        memory = Q.Memory(None)
+        del memory.stack_base
+        with self.assertRaises(ValueError):
+            memory.write(Q.STACK_TOP - 8, 8, 0x1122334455667788)
+        memory = Q.Memory(None)
+        memory.write(Q.STACK_TOP - 8, 8, 0x1122334455667788)
+        self.assertEqual(memory.read(Q.STACK_TOP - 8, 8), 0x1122334455667788)
+
+
 if __name__ == "__main__":
     unittest.main()
