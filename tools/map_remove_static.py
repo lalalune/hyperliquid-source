@@ -255,6 +255,11 @@ def read(data, va, n):
 
 
 def _pin(data, site, expected, label):
+    # Malformed operands (bool address/offset, subclass
+    # body/hex, non-str label) passed unchecked, so the pin
+    # could match the wrong bytes or record a bad label.
+    if type(data) is not bytes or type(site) is not int or type(expected) is not bytes or type(label) is not str:
+        raise ValueError('_pin requires exact bytes data/expected, int site and str label')
     if read(data, site, len(expected))[1] != expected:
         raise ValueError(f'{label} changed')
 
