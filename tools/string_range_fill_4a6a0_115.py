@@ -50,6 +50,16 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _field(obj, name):
+    # A modelled field deleted after construction is a malformed
+    # spelling like any other: refuse with ValueError instead of
+    # crashing raw with AttributeError on the buffer/flag/size
+    # reads below.
+    if name not in obj.__dict__:
+        raise ValueError("string object is missing field %r" % name)
+    return obj.__dict__[name]
+
+
 class StringObject:
     """A libstdc++-layout string object as the routine sees it."""
 
@@ -88,12 +98,14 @@ class StringObject:
 
     @property
     def data(self):
-        return bytes(self.buffer[:_qword("size", self.size)])
+        return bytes(_field(self, "buffer")[
+            :_qword("size", _field(self, "size"))])
 
     @property
     def terminator(self):
-        size = _qword("size", self.size)
-        return self.buffer[size] if size < len(self.buffer) else None
+        size = _qword("size", _field(self, "size"))
+        buffer = _field(self, "buffer")
+        return buffer[size] if size < len(buffer) else None
 
 
 def fresh_string():
@@ -129,16 +141,17 @@ def string_range_fill(dest, source):
     # fill and took the stores without being that object.
     if type(dest) is not StringObject:
         raise ValueError("dest must be an exact StringObject")
-    if type(dest.buffer) is not bytearray:
+    buffer = _field(dest, "buffer")
+    if type(buffer) is not bytearray:
         raise ValueError("dest buffer must be a bytearray")
     length = len(source)
     if length <= SSO_LIMIT:
-        if length + 1 > len(dest.buffer):
+        if length + 1 > len(buffer):
             raise ValueError("short copy would overflow the buffer")
         # Length 1 takes the single-byte path, every other short
         # length takes memcpy; both copy exactly ``length`` bytes.
-        dest.buffer[:length] = source
-        dest.buffer[length] = 0
+        buffer[:length] = source
+        buffer[length] = 0
         # Capacity untouched on the short path.
     else:
         # _M_create path: the previous +0x00 pointer is replaced
@@ -149,11 +162,12 @@ def string_range_fill(dest, source):
         # bools on this arm (both unread on the short path):
         # truthiness spellings decided whether the previous
         # heap buffer was recorded as abandoned.
-        if type(dest.inline) is not bool or \
-                type(dest.abandoned_heap_buffer) is not bool:
+        inline = _field(dest, "inline")
+        abandoned = _field(dest, "abandoned_heap_buffer")
+        if type(inline) is not bool or type(abandoned) is not bool:
             raise ValueError("dest inline/abandoned flags must "
                              "be exact bools")
-        if not dest.inline:
+        if not inline:
             dest.abandoned_heap_buffer = True
         dest.buffer = bytearray(source) + bytearray(1)
         dest.capacity = length  # lower bound only; _M_create may round up
