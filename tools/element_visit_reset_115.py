@@ -32,6 +32,12 @@ def _exact_int(value, name):
     return value
 
 
+def _check_exact_offsets(obj):
+    for offset in (0x00, 0x08, 0x10):
+        if not any(type(key) is int and key == offset for key in obj):
+            raise ValueError("obj is missing field %#x" % offset)
+
+
 def element_visit_reset(obj, visit):
     """Apply the 0x5f6eac0 rule.
 
@@ -53,9 +59,7 @@ def element_visit_reset(obj, visit):
     # 0x00/0x08/0x10, and an int-subclass key spells an offset
     # without being it, so membership alone would let a non-offset
     # key alias the field the routine reads or stores.
-    for offset in (0x00, 0x08, 0x10):
-        if not any(type(key) is int and key == offset for key in obj):
-            raise ValueError("obj is missing field %#x" % offset)
+    _check_exact_offsets(obj)
     begin = _exact_int(obj[0x08], "begin") & MASK64
     end = _exact_int(obj[0x10], "end") & MASK64
     # Validate before any write: an unaligned/inverted range raises
@@ -79,6 +83,12 @@ def element_visit_reset(obj, visit):
         visit(cursor)
         visited.append(cursor)
         cursor = (cursor + STEP) & MASK64
+    # The visit callback can respell a field under a hash-equal
+    # non-offset key (0.0/16.0 or an int subclass): the final
+    # obj[0x10] store would then land under that alias and the
+    # zeroed 0x00 would be gone, yet success was reported.
+    # Re-check the exact offsets before the reset store.
+    _check_exact_offsets(obj)
     obj[0x10] = begin
     return visited
 
