@@ -117,7 +117,40 @@ def run_kernel(image, lo, mid, hi, e2, positive, is64, rounding):
 # ---------------------------------------------------------------------------
 # Independent specification, written from the listing.
 # ---------------------------------------------------------------------------
+# Every mutant name the specification arms below test for (kernel and
+# caller; spec_caller forwards its tuple into spec_kernel, so both
+# vocabularies are valid in either). A bare string spelled a mutant by
+# substring ("ignore_sign" flipped the sign), a list/dict spelled one
+# by membership, an unknown name was silently ignored -- a mistyped
+# negative control then attested the unmutated specification -- and a
+# non-iterable crashed raw. Only an exact tuple of known exact names
+# is a mutant selection.
+_MUTANTS = frozenset((
+    "floor_trim", "round_gt5", "round_up_any", "top_bit_94",
+    "scale_29", "scale_27", "no_div5", "no_overflow_refusal",
+    "odd_always_half", "no_clamp", "tiny_100", "no_tiny_exit",
+    "f32_limit_52", "limit_53", "no_strip", "flags_shift_15",
+    "sign_inverted", "ignore_sign", "passthrough_tag7",
+    "free_tags_5", "free_ignore_null", "nonfinite_accepted",
+    "wrong_flag_sign", "no_implicit_bit", "denormal_bias_1075",
+    "zero_sign_dropped", "kernel_is64_0", "kernel_round_0"))
+
+
+def _check_mut(mut):
+    if type(mut) is not tuple or any(
+            type(name) is not str or name not in _MUTANTS
+            for name in mut):
+        raise cpu.ToolError("mutants must be an exact tuple of known names")
+    return mut
+
+
 def div10_round(x, mut=()):
+    # The trimmed mantissa is a non-negative exact integer: bool
+    # aliased 1 and a float returned a float quotient no decimal
+    # word can spell.
+    if type(x) is not int or x < 0:
+        raise cpu.ToolError("trimmed value must be an exact non-negative int")
+    _check_mut(mut)
     q, r = divmod(x, 10)
     if "floor_trim" in mut:
         return q
@@ -131,6 +164,7 @@ def div10_round(x, mut=()):
 def spec_kernel(lo, mid, hi, e2, positive, is64, rounding, mut=()):
     """Return None for the refusal, else (flags, hi, lo_mid) of the produced decimal."""
     check_kernel_args(lo, mid, hi, e2, positive, is64, rounding)
+    _check_mut(mut)
     m = lo | (mid << 32) | (hi << 64)
     e10 = e2
     top = 94 if "top_bit_94" in mut else 95
@@ -273,6 +307,7 @@ def zero_bytes(image):
 
 def spec_caller(image, case, mut=()):
     """Return (tag, payload, trace, kernel_args) the caller must produce for the stub answers in `case`."""
+    _check_mut(mut)
     t = [("read", 0x30, STR_PTR + case["ptr"], case["len"])]
     tag = case["tag"]
     blob = case["blob"]
