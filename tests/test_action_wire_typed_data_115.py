@@ -198,5 +198,23 @@ class ExactEncodeType(unittest.TestCase):
             b'T(uint32 x)')
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = T.Image.__new__(T.Image)
+        img.data = b"12345678"
+        img.secs = [{"address": 0x1000, "size": 8, "offset": 0}]
+        img.patch = {}
+        img.got = []
+        return img
+    def test_deleted_image_fields_refused(self):
+        for field in ("data", "secs", "patch"):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                img.read(0x1000, 8)
+        self.assertEqual(self._image().read(0x1000, 8), b"12345678")
+
+
 if __name__ == '__main__':
     unittest.main()
