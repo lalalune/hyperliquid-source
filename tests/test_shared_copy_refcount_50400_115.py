@@ -254,3 +254,31 @@ def test_multi_dimensional_memoryview_record_refused():
     # The unselected record stays unread, flat or not.
     assert make_source(BASE, flat, None)["base"] == BASE
     assert make_source(memoryview(BASE), ALT, None)["base"] == BASE
+
+
+def test_metaclass_lying_record_refused():
+    # Membership (type(x) in (bytes, bytearray, memoryview))
+    # compares with ==, so a metaclass __eq__ that always answers
+    # True let a non-buffer class spell the 16-byte record via
+    # __bytes__. Exact identity must refuse it on both the
+    # make_source and copy paths, while exact bytes/bytearray/
+    # memoryview records are unchanged.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+        def __hash__(cls):
+            return type.__hash__(cls)
+
+    class Lying(metaclass=LyingMeta):
+        def __bytes__(self):
+            return BASE
+
+    _assert_value_error(lambda: make_source(Lying(), ALT, None))
+    _assert_value_error(lambda: make_source(BASE, Lying(), 1))
+    _assert_value_error(lambda: copy_shared(
+        {"base": Lying(), "alt": ALT, "selector": None}, None, True))
+    for record in (BASE, bytearray(BASE), memoryview(BASE)):
+        dest, ops = copy_shared(
+            {"base": record, "alt": ALT, "selector": None}, None, True)
+        assert dest == BASE and ops == [("copy", "base")]

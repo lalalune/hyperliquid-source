@@ -44,7 +44,11 @@ def _check_record(name, value):
     # counts, measured in underlying bytes (a multi-byte-format
     # memoryview of 8 elements is the 16-byte record). A bytes
     # subclass can lie about the buffer it spells; lists refuse.
-    if type(value) not in (bytes, bytearray, memoryview) or (
+    # Identity, not membership: `type(value) in (...)` compares
+    # with ==, so a non-buffer class whose metaclass __eq__ always
+    # answers True passed and spelled the record via __bytes__.
+    if (type(value) is not bytes and type(value) is not bytearray
+            and type(value) is not memoryview) or (
             type(value) is memoryview and (value.ndim != 1
                                            or not value.c_contiguous)):
         # bytes() compacts a strided view into a 16-byte record
