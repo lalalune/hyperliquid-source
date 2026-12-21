@@ -28,6 +28,28 @@ class CPUQuota115Tests(unittest.TestCase):
         image.data = bytes(data)
         return image
 
+    def test_offset_address_must_be_exact_qword(self):
+        # bool/int-subclass addresses alias va 1 and a float
+        # crashed in the refusal formatting; a virtual address
+        # is an exact qword, refused before the section scan.
+        class Lying(int):
+            def __ge__(self, other):
+                return True
+
+            def __add__(self, other):
+                return 0
+
+        image = c.Image.__new__(c.Image)
+        image.data = bytes(range(100))
+        image.sections = [{'type': 1, 'offset': 10, 'address': 0,
+                           'size': 0x100}]
+        self.assertEqual(image.offset(0, 4), 10)
+        self.assertEqual(image.read(4, 2), bytes([14, 15]))
+        for va in (True, 1.0, Lying(1), 1 + (1 << 64), -1):
+            with self.subTest(va=repr(va)), \
+                    self.assertRaisesRegex(ValueError, 'qword'):
+                image.read(va, 4)
+
     def test_authenticated_complete_bodies_and_record(self):
         self.assertEqual(self.record, json.loads((c.PACKET / 'static/records.json').read_bytes()))
         self.assertEqual([r['bytes'] for r in self.record['bodies']], [6466, 18, 312, 119])
