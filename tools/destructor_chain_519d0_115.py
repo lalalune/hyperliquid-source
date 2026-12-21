@@ -180,6 +180,13 @@ def destroy_chain(obj):
     second_cap_size = None
     if second_begin is not None:
         second_cap_size = _qword("second_cap_size", _field(obj, "second_cap_size", "object"))
+    # Store the count back at qword width now that every phase
+    # has validated: a wide-zero spelling (2**64, -2**64) reads
+    # as the zero qword above, so phase 3 emits no zeroing
+    # event, but the stored field must still end at 0 -- left
+    # wide, the torn-down object still reads as a non-empty
+    # count to any plain ``first_count == 0`` check.
+    obj.first_count = first_count
     events = []
     # Phase 1: composite destructor.
     events.append(("destructor_call",))
