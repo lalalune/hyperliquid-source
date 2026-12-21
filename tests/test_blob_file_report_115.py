@@ -264,6 +264,21 @@ def test_exact_field_keys_required():
     assert run_reporter(outer(entries))[0] == 1
 
 
+def test_format_double_refuses_int_past_double_range():
+    # The ratio is a native IEEE double: an exact int past the
+    # double range used to crash format() with OverflowError.
+    for bad in (10**400, -(10**400)):
+        try:
+            format_double(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"oversized int accepted: {bad}")
+    assert format_double(2) == "2"
+    assert format_double(1.5) == "1.5"
+    assert format_double(amplification(100, 25)) == "1.33333"
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
     for name, fn in tests:
