@@ -369,6 +369,25 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(image.read(0x1000, 4), b"\x01\x02\x03\x04")
         self.assertEqual(image.unique_section(".text")["size"], 4)
 
+
+class ExactStoredSectionFieldsTest(unittest.TestCase):
+    def test_section_fields_must_be_stored_under_exact_names(self):
+        # _exact_section_rows read fields through plain dict lookup,
+        # so a str-subclass key hash-equal to a field name supplied
+        # that field. Exact rows validate the same.
+        class Key(str):
+            pass
+
+        row = {'name': '.text', 'type': 1, 'flags': 2,
+               'address': 0x1000, 'offset': 0, 'size': 4}
+        self.assertEqual(subject._exact_section_rows([row]), [row])
+        for field in ('name', 'type', 'flags', 'address', 'offset',
+                      'size'):
+            bad = dict(row)
+            bad[Key(field)] = bad.pop(field)
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                subject._exact_section_rows([bad])
+
 if __name__ == '__main__':
     unittest.main()
 
