@@ -283,7 +283,7 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
-    def check(value):
+    def check(value, active=()):
         # Exact evidence values only, as in the sibling
         # visor_abci_states_log_115 render: json.dumps would
         # otherwise coerce int keys to text, tuples to lists and
@@ -298,14 +298,18 @@ def render(result):
                 raise ValueError('render requires finite evidence values')
             return
         if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
             for item in value:
-                check(item)
+                check(item, active + (id(value),))
             return
         if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
-                check(item)
+                check(item, active + (id(value),))
             return
         raise ValueError('render requires exact evidence values')
 
