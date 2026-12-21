@@ -116,6 +116,34 @@ def test_non_bool_heap_and_non_bytes_data_are_rejected():
     assert dest == sso(b"new") and frees == []
 
 
+def test_heap_null_data_capacity_must_be_exact_qword():
+    # A heap value's capacity is meaningful even with null data:
+    # a bool/str/float/None capacity on a null-pointer heap dest
+    # used to pass the shape check (capacity was only read when
+    # data was present) and the move path freed nothing, so the
+    # malformed dest refreshed as if it were the documented
+    # triple. The same spellings on the produced side refuse too.
+    class LyingInt(int):
+        def __and__(self, other):
+            return 999
+
+    for bad_capacity in (None, True, "16", 16.0, LyingInt(16)):
+        for dest, produced in (
+                (heap(None, bad_capacity), heap(b"new", 32)),
+                (sso(b"old"), heap(None, bad_capacity))):
+            try:
+                refresh_string_field(dest, produced)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(
+                    "heap null-data capacity %r accepted"
+                    % (bad_capacity,))
+    dest, frees = refresh_string_field(
+        heap(None, 16), heap(b"new-value", 32))
+    assert dest == heap(b"new-value", 32) and frees == []
+
+
 def test_lying_subclasses_refused():
     # A dest/produced dict subclass could spell the data, heap
     # form or capacity, and an int-subclass capacity could lie
