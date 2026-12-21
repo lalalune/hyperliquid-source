@@ -129,6 +129,27 @@ class ExactTypeControls(unittest.TestCase):
                 fn(*args)
 
 
+    def test_negative_and_short_read_lengths_refuse(self):
+        # A negative read_va size passed the section bound check
+        # and the slice wrapped, returning wrong bytes instead of
+        # refusing; a rip_target length below prefix + disp32
+        # crashed with a raw struct.error (negative lengths read
+        # a wrapped slice and returned a garbage target). Valid
+        # reads are unchanged.
+        data = packet.TARGET.read_bytes()
+        self.assertEqual(len(packet.read_va(data, packet.SPAWNER, 4)), 4)
+        self.assertEqual(
+            packet.rip_target(data, 0x5a81f51, b'\x48\x8d\x0d', 7), 0x93b963)
+        for fn, args in ((packet.read_va, (data, packet.SPAWNER, -1)),
+                         (packet.read_va, (data, packet.SPAWNER + 4, -4)),
+                         (packet.rip_target,
+                          (data, 0x5a81f51, b'\x48\x8d\x0d', 4)),
+                         (packet.rip_target,
+                          (data, 0x5a81f51, b'\x48\x8d\x0d', -1)),
+                         (packet.rip_target, (data, 0x5a81f51, b'', 3))):
+            with self.assertRaises(ValueError):
+                fn(*args)
+
     def test_respelled_fde_fields_refuse(self):
         # A str-subclass key hash-equal to 'start'/'end' in an
         # fde record supplied that field to frame_of() through
