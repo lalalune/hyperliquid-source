@@ -511,3 +511,67 @@ def test_deleted_modelled_fields_refuse_cleanly():
     # Intact control still inserts.
     rep = HashLinkListRep(1)
     assert rep.insert(Record(b"a"))[0] == "empty-bucket"
+
+
+def test_respelled_stored_field_keys_refuse_cleanly():
+    # A str-subclass key hash-equal to a field name is not
+    # that field: respelled read fields refuse like deleted
+    # ones, while fields never read on an arm stay unread.
+    class Resp(str):
+        pass
+
+    def respell(obj, field):
+        obj.__dict__[Resp(field)] = obj.__dict__.pop(field)
+
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("respelled field accepted")
+
+    rec = Record(b"k")
+    respell(rec, "key")
+    refuses(lambda: rec.encoded)
+    refuses(lambda: HashLinkListRep(4).insert(rec))
+    for name in ("transform_nodes", "bucket_count", "buckets"):
+        rep = HashLinkListRep(4)
+        respell(rep, name)
+        refuses(lambda r=rep: r.insert(Record(b"k")))
+    # Chain-head fields, read on the second insert into a bucket.
+    for name in ("convert_threshold", "log_threshold"):
+        rep = HashLinkListRep(1)
+        rep.insert(Record(b"a"))
+        respell(rep, name)
+        refuses(lambda r=rep: r.insert(Record(b"b")))
+    rep = HashLinkListRep(1, log_threshold=1, log_sink=lambda *a: None)
+    rep.insert(Record(b"a"))
+    respell(rep, "log_sink")
+    refuses(lambda: rep.insert(Record(b"b")))
+    # A chain head's count and a chained record's key.
+    rep = HashLinkListRep(1)
+    rep.insert(Record(b"a"))
+    rep.insert(Record(b"b"))
+    respell(rep.buckets[0], "count")
+    refuses(lambda: rep.insert(Record(b"c")))
+    rep = HashLinkListRep(1)
+    rep.insert(Record(b"a"))
+    rep.insert(Record(b"b"))
+    respell(rep.buckets[0].next, "key")
+    refuses(lambda: rep.insert(Record(b"c")))
+    # A converted bucket's index/count.
+    for name in ("index", "count"):
+        rep = HashLinkListRep(1)
+        for k in (b"a", b"b", b"c", b"d"):
+            rep.insert(Record(k))
+        respell(rep.buckets[0], name)
+        refuses(lambda r=rep: r.insert(Record(b"e")))
+    # log_sink under a nonpositive threshold and a fresh
+    # record's next on the empty-bucket arm stay unread.
+    rep = HashLinkListRep(1)
+    rep.insert(Record(b"a"))
+    respell(rep, "log_sink")
+    assert rep.insert(Record(b"b"))[0] == "linked"
+    rec = Record(b"a")
+    respell(rec, "next")
+    assert HashLinkListRep(1).insert(rec)[0] == "empty-bucket"
