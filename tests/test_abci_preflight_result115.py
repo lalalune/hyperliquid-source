@@ -449,6 +449,27 @@ class RangeContainedCounterTest(unittest.TestCase):
             subject.selected_counter_case(True, 0x1a2, 0x1a2, True, 0x1a2, 4, 7),
             (6, 9, 'both_success_tags'))
 
+
+class AbciPreflightResultExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name passed the
+        # key-set check and supplied that field through dict
+        # lookup. Exact stored keys behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = dict(name='.text', type=1, flags=6, address=0, offset=0, size=0x100)
+        self.assertEqual(subject.file_offset(b'\x00' * 0x100, [good], 1, 4), (1, '.text'))
+        for field in ('name', 'type', 'flags', 'address', 'offset', 'size'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                subject.file_offset(b'\x00' * 0x100, [respell(good, field)], 1, 4)
+
+
 if __name__ == '__main__':
     unittest.main()
 
