@@ -97,6 +97,12 @@ def fail(msg):
 
 
 def text_bytes(data, va, n):
+    # bool/float/str va or n, va below .text, or negative n silently
+    # sliced tail bytes (or a 1-byte bool length) instead of failing.
+    if type(va) is not int or type(n) is not int:
+        raise TypeError('text_bytes requires exact int va and n')
+    if va < 0x1000 or n < 0:
+        raise ValueError('text_bytes requires va >= 0x1000 and n >= 0')
     # .text file offset = VA - 0x1000
     off = va - 0x1000
     return data[off:off + n]
