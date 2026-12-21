@@ -55,8 +55,17 @@ def synthetic_elf(eh=b"", rela_dyn=(), rela_plt=()):
     return bytes(body)
 
 
-def cie_fde(init=0x5000, rng=0x40, enc=0x1B, cie_id_delta=None):
-    cie_body = bytes([1]) + b"zR\x00" + bytes([1, 1, 0x78, 16, enc])
+def cie_fde(init=0x5000, rng=0x40, enc=0x1B, cie_id_delta=None,
+            aug=b"zR", ca=1, aug_data=None, aug_len=None):
+    if aug_data is None:
+        aug_data = bytes([enc])
+    if aug_len is None:
+        aug_len = len(aug_data)
+    # Recorded CIE order: version, augmentation string, code
+    # alignment, data alignment, return-address register, then
+    # augmentation length and augmentation data.
+    cie_body = (bytes([1]) + aug + b"\x00"
+                + bytes([ca, 0x78, 16, aug_len]) + aug_data)
     cie_total = len(cie_body) + 8
     cie_total += -cie_total % 8
     cie = struct.pack("<II", cie_total - 4, 0) + cie_body
@@ -139,6 +148,22 @@ class IdentityTest(unittest.TestCase):
         img = synthetic_elf(eh=cie_fde() + b"\x00" * 8)
         self.assertEqual(mod.eh_frame_fdes(img, mod.parse_elf(img)),
                          [(0x5000, 0x5040)])
+        # aug_len != code alignment must still parse in recorded
+        # order: a zR CIE with ca=4/aug_len=1, and a zPLR CIE
+        # (P: encoding + 4-byte pointer, L: 1 byte, R: 1 byte,
+        # so aug_len=7 with ca=1).
+        for eh in (cie_fde(ca=4),
+                   cie_fde(aug=b"zPLR",
+                           aug_data=bytes([0x1B, 0, 0, 0, 0, 0x1B,
+                                           0x1B]))):
+            img = synthetic_elf(eh=eh)
+            self.assertEqual(mod.eh_frame_fdes(img, mod.parse_elf(img)),
+                             [(0x5000, 0x5040)])
+        # An aug_len that does not tile the augmentation data
+        # raises instead of landing on the R byte by coincidence.
+        img = synthetic_elf(eh=cie_fde(aug_len=2))
+        with self.assertRaises(ValueError):
+            mod.eh_frame_fdes(img, mod.parse_elf(img))
 
     def test_rela_census(self):
         img = synthetic_elf(rela_dyn=(8, 8, 1, 8), rela_plt=(7, 8))
