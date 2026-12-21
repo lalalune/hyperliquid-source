@@ -165,5 +165,56 @@ class AsciiDigitOperandTest(unittest.TestCase):
         self.assertEqual(f4.parse_operand("-0x2A"), ("imm", -42))
 
 
+
+import ast as _ast
+from pathlib import Path as _Path
+import struct as _struct
+import unittest as _ut
+
+
+class _B(bytes):
+    pass
+
+
+class _I(int):
+    pass
+
+
+def _elf():
+    data = bytearray(64 + 64 + 16)
+    data[:6] = b"\x7fELF\x02\x01"
+    _struct.pack_into("<Q", data, 40, 64)
+    _struct.pack_into("<HHH", data, 58, 64, 1, 0)
+    _struct.pack_into("<IIQQQQ", data, 64, 1, 3, 0, 0, 128, 11)
+    data[128:139] = b"\x00.shstrtab\x00"
+    return bytes(data)
+
+
+def _load_helpers():
+    # Extract the helpers by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "bit9_f4_trace_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name in ("sections", "hx",)]
+    assert len(nodes) == 2
+    ns = {"struct": _struct}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "bit9_f4_trace_static.py", "exec"), ns)
+    return ns
+
+
+class SectionsHxExactTests(_ut.TestCase):
+    def test_sections_hx_exact(self):
+        ns = _load_helpers()
+        for args in [bytearray(_elf()), _B(_elf())]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["sections"](args)
+        ns["sections"](_elf())
+        for args in [True, _I(5)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["hx"](args)
+        self.assertTrue(ns["hx"](5).endswith("5"))
+
+
 if __name__ == "__main__":
     unittest.main()
