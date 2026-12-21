@@ -131,5 +131,30 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 subject.relocation_targets(b'x' * 8, [bad])
 
+
+class SectionExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_section_fields_refuse(self):
+        # A str-subclass key hash-equal to a section field name
+        # supplied that field through dict lookup. Exact stored
+        # keys behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = {'address': 0, 'size': 10, 'offset': 0, 'name': 'x'}
+        self.assertEqual(subject.read_at(b'0123456789', good, 0, 2), b'01')
+        for field in ('name', 'address', 'size', 'offset'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                subject.read_at(b'0123456789', respell(good, field), 0, 2)
+        base = {'name': '.rela.dyn', 'type': 4, 'address': 0,
+                'size': 0, 'offset': 0}
+        with self.assertRaisesRegex(ValueError, 'exact field'):
+            subject.relocation_targets(b'x' * 8, [respell(base, 'type')])
+
+
 if __name__ == '__main__':
     unittest.main()
