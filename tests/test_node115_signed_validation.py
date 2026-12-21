@@ -56,6 +56,24 @@ class SignedValidationTests(unittest.TestCase):
     def test_primary_failure_must_skip_secondary(self):
         self.mutate(0x59d701a, '7526', '7426')
 
+    def test_capture_must_be_exact_bytes(self):
+        # A bytearray/memoryview alias of the pinned target used
+        # to pass the digest gate (hashlib accepts both) and be
+        # read as a mutable capture; a str crashed raw.
+        capture = subject.TARGET.read_bytes()
+        for bad in (bytearray(capture), memoryview(capture), 'not node115'):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                subject.produce(bad)
+
+    def test_body_and_export_must_be_exact_bytes(self):
+        for bad in (bytearray(self.body), memoryview(self.body)):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                subject.check_body(bad)
+        self.assertEqual(subject.canonical_export(b'a \nb\t\n'), b'a\nb\n')
+        for bad in (bytearray(b'a \n'), 'a \n'):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                subject.canonical_export(bad)
+
     def test_truncated_body(self):
         with self.assertRaisesRegex(ValueError, 'Incomplete native decode'):
             subject.check_body(self.body[:-1])
