@@ -450,6 +450,38 @@ _stats = Statistics()
 check("exact statistics still reads locked ticker",
       _stats.locked_ticker_read(7), 0)
 
+# Seeding helpers refuse inexact shapes up front: a bool/float
+# hist_id must not alias the integer id, a negative shard must
+# not wrap to the last shard, an out-of-range shard must not
+# crash raw, a non-Histogram record must not be stored, and a
+# ticker index wraps at the getter's u32 width.
+_stats = Statistics(shard_bits=1)
+_hist = Histogram()
+_hist.add(5)
+check_raises("bool hist_id refused in set_histogram",
+             lambda: _stats.set_histogram(0, True, _hist), ValueError)
+check_raises("float hist_id refused in set_histogram",
+             lambda: _stats.set_histogram(0, 1.0, _hist), ValueError)
+check_raises("bool shard refused in set_histogram",
+             lambda: _stats.set_histogram(True, 0, _hist), ValueError)
+check_raises("negative shard refused in set_histogram",
+             lambda: _stats.set_histogram(-1, 0, _hist), ValueError)
+check_raises("out-of-range shard refused in set_histogram",
+             lambda: _stats.set_histogram(2, 0, _hist), ValueError)
+check_raises("non-Histogram record refused in set_histogram",
+             lambda: _stats.set_histogram(0, 0, object()), ValueError)
+check("refused seeds store nothing",
+      _stats.build_histogram(1).count, 0)
+_stats.set_histogram(1, 0, _hist)
+check("exact seed still builds", _stats.build_histogram(0).count, 1)
+check_raises("negative shard refused in set_ticker",
+             lambda: _stats.set_ticker(-1, 0, 42), ValueError)
+check_raises("out-of-range shard refused in set_ticker",
+             lambda: _stats.set_ticker(2, 0, 42), ValueError)
+_stats.set_ticker(0, 1 << 32, 42)
+check("ticker index wraps at u32 like the getter",
+      _stats.locked_ticker_read(1 << 32), 42)
+
 print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
 for failure in FAILURES:
     print("FAIL: " + failure)
