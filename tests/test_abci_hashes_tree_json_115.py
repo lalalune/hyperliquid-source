@@ -157,5 +157,41 @@ class TruncatedInputRegressionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render([1])
 
+class FdeExactFieldKeysTest(unittest.TestCase):
+    def test_respelled_fde_fields_refused(self):
+        class Resp(str):
+            pass
+
+        refs = {va: t for va, p, l, t in packet.REFERENCES}
+        calls = {packet.NODE: [0x5025ADD, 0x5025C81], packet.LEAF: []}
+
+        def bind(fdes):
+            with mock.patch.object(packet, 'fixed', lambda *a: None), \
+                    mock.patch.object(packet, 'rip_target',
+                                      lambda d, va, p, l: refs[va]), \
+                    mock.patch.object(packet, 'read_va',
+                                      lambda d, va, n: b'0x' if n == 2 else b'000102'), \
+                    mock.patch.object(packet, 'direct_calls',
+                                      lambda d, t: calls[t]):
+                return packet.bind(b'xx', fdes)
+
+        good = [{'start': packet.NODE, 'end': packet.NODE + 0x1000}]
+        self.assertEqual(bind(good)['task'], 'RE-008')
+        # end stays unread on a non-NODE record, records after the
+        # NODE record stay unread, and unrelated extra keys stay unread.
+        self.assertEqual(
+            bind([{'start': 0x1000, Resp('end'): 0x2000}] + good)['task'],
+            'RE-008')
+        self.assertEqual(bind(good + [{Resp('start'): 1}])['task'], 'RE-008')
+        extra = [dict(good[0])]
+        extra[0][Resp('bogus')] = 1
+        self.assertEqual(bind(extra)['task'], 'RE-008')
+        for field in ('start', 'end'):
+            respelled = [{Resp(k) if k == field else k: v
+                          for k, v in good[0].items()}]
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                bind(respelled)
+
+
 if __name__ == '__main__':
     unittest.main()
