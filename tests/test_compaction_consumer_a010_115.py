@@ -32,6 +32,7 @@ from compaction_consumer_a010_115 import (
     compaction_key,
     digit_count,
     div100,
+    div_double,
     emit_compaction_stats,
     fill_outer,
     final_summary,
@@ -46,6 +47,8 @@ from compaction_consumer_a010_115 import (
     part_b,
     ratio_for_level,
     scalar_sum,
+    s32,
+    s64,
     snapshot_add,
     sum_ratio,
     tag_index,
@@ -159,6 +162,48 @@ def test_exact_operands():
             raise AssertionError(bad)
     assert to_decimal(42) == "42"
     assert format_f(1.5) == "1.500000"
+
+
+def test_exact_native_helpers():
+    # s32/s64/div100/div_double are public native-width helpers
+    # test_exact_operands did not cover: bool aliased 1, an int
+    # subclass spelled the word through __and__, div100 took
+    # out-of-u64 values, and div_double took int/bool doubles.
+    class I(int):
+        def __and__(self, other):
+            return 0
+
+    class F(float):
+        pass
+
+    for bad in (True, I(5), 1.0, "5"):
+        for fn in (s32, s64, div100):
+            try:
+                fn(bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError((fn.__name__, bad))
+    for bad in (-100, 2**64):
+        try:
+            div100(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(bad)
+    for bad in (True, 1, F(1.0), "1.0"):
+        for args in ((bad, 1.0), (1.0, bad)):
+            try:
+                div_double(*args)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(args)
+    assert s32(2**31) == -(2**31)
+    assert s64(2**63) == -(2**63)
+    assert div100(2**64 - 1) == ((2**64 - 1) // 100, 15)
+    assert div_double(1.0, 4.0) == 0.25
+    assert div_double(1.0, 0.0) == float("inf")
 
 
 def test_pair_table():
@@ -427,7 +472,8 @@ def main():
              test_snapshot_add, test_sum_ratio, test_fill_outer,
              test_label_for, test_emit_compaction_stats,
              test_tag_index_and_names, test_final_summary,
-             test_build_map, test_insert_or_assign, test_exact_operands]
+             test_build_map, test_insert_or_assign, test_exact_operands,
+             test_exact_native_helpers]
     for fn in tests:
         fn()
         print("PASS", fn.__name__)
