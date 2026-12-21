@@ -113,6 +113,19 @@ class LaterGroupPredicate:
         if group == 0:
             begin, end = self._entry(0)
             diff = _s64(end - begin)
+            # Entry 0 is the range of 8-byte element pointers the
+            # last-index computation divides by 8: a whole-element
+            # range spells only a non-negative byte length that is
+            # a multiple of 8. A reversed span (end before begin)
+            # or a byte length with a remainder floors/wraps to a
+            # last index no element of any real range has, so the
+            # model refuses instead of deciding from it. The
+            # later-group arms only test begin == end, which a
+            # reversed span still spells as nonempty, so they are
+            # left as they are.
+            if diff < 0 or diff & 7:
+                raise ValueError(
+                    "entry 0 span is not a whole-element range")
             last = ((_s64(diff >> 3) & MASK32) - 1) & MASK32
             if _exact_int(_field(self, "elem_index"), "elem_index") & MASK32 != last:
                 return 1
