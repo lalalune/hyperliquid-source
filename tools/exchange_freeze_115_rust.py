@@ -12,6 +12,10 @@ COMPONENT = ROOT / 'src/node115-exchange-freeze-prelude'
 
 
 def need(ok, message):
+    # A truthy spelling (1, "false", [1]) passed as the checked fact,
+    # and a non-str message rode into the error unchecked.
+    if type(ok) is not bool or type(message) is not str:
+        raise TypeError('need requires exact bool condition and str message')
     if not ok:
         raise ValueError(message)
 
