@@ -99,6 +99,17 @@ class DigestQuorumVoteItemTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.bind(self.data, [f for f in self.fdes if f['start'] != packet.UPDATE_B])
 
+    def test_bind_refuses_non_qword_fde_extents(self):
+        # An FDE extent is a qword VA range [start, end): negative,
+        # empty, reversed and wider-than-qword extents are refused
+        # even on a non-twin record bind() otherwise ignores.
+        for bad in ({'start': -1, 'end': -2},
+                    {'start': 0x1000, 'end': 0x500},
+                    {'start': 0x1000, 'end': 0x1000},
+                    {'start': 0x1000, 'end': (1 << 64) + 0x1000}):
+            with self.assertRaises(ValueError):
+                packet.bind(self.data, list(self.fdes) + [bad])
+
 
 if __name__ == '__main__':
     unittest.main()
