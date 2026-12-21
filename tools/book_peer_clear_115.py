@@ -596,6 +596,21 @@ def decode_range(image, start, end):
     return rows
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with AttributeError -- in several paths only after
+    # earlier state had already moved -- instead of the
+    # ValueError every other malformed state gets. Preflight
+    # before any state moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Memory:
     def __init__(self, image):
         self.image = image
@@ -608,10 +623,12 @@ class Memory:
 
     def reset(self, used=HEAP_SIZE):
         """Refill the stack and the first `used` heap bytes; the rest must still be untouched."""
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         self.stack[:] = self.fresh[0]
         self.heap[:used] = memoryview(self.fresh[1])[:used]
 
     def locate(self, addr, count):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         if self.stack_base <= addr and addr + count <= STACK_TOP:
             return self.stack, addr - self.stack_base
         if HEAP_BASE <= addr and addr + count <= HEAP_BASE + HEAP_SIZE:
@@ -636,6 +653,7 @@ class Memory:
         buffer[at:at + len(data)] = data
 
     def bytes_at(self, addr, count):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         buffer, at = self.locate(addr, count)
         if buffer is not None:
             return bytes(buffer[at:at + count])
@@ -1190,6 +1208,7 @@ class Rng:
         self.gen = lcg(seed)
 
     def below(self, count):
+        _require_fields(self, "gen")
         return next(self.gen) % count
 
     def between(self, low, high):
@@ -1202,6 +1221,7 @@ class Rng:
         return items[self.below(len(items))]
 
     def blob(self, count):
+        _require_fields(self, "gen")
         gen = self.gen
         data = b"".join(((next(gen) << 31) ^ next(gen)).to_bytes(8, "little") for _ in range((count + 7) // 8))
         return data[:count]
@@ -1579,6 +1599,7 @@ class Spec:
         self.last_probe_status = None
 
     def probe_result(self, oid):
+        _require_fields(self, "world", "log", "writes", "panic", "ring_calls", "probe_calls", "last_probe_status")
         occurrence = self.probe_calls[oid]
         self.probe_calls[oid] += 1
         response = self.world.probe_overrides.get((oid, occurrence))
@@ -1588,6 +1609,7 @@ class Spec:
         return response
 
     def ring_position(self, table, key, default, length):
+        _require_fields(self, "world", "log", "writes", "panic", "ring_calls", "probe_calls", "last_probe_status")
         occurrence = self.ring_calls[(table, key)]
         self.ring_calls[(table, key)] += 1
         response = self.world.ring_overrides.get((table, key, occurrence))
@@ -1599,6 +1621,7 @@ class Spec:
         return position
 
     def walk(self, root, height, key, user_kind):
+        _require_fields(self, "world", "log", "writes", "panic", "ring_calls", "probe_calls", "last_probe_status")
         node = root
         remaining = height
         if node is None:
@@ -1624,6 +1647,7 @@ class Spec:
 
     def locate(self, key, oid):
         """Address of the order body, or None."""
+        _require_fields(self, "world", "log", "writes", "panic", "ring_calls", "probe_calls", "last_probe_status")
         world = self.world
         self.log.append(("oid", oid))
         status, index = self.probe_result(oid)
@@ -1659,6 +1683,7 @@ class Spec:
         return user.orders[position]
 
     def store(self, addr, size, value):
+        _require_fields(self, "world", "log", "writes", "panic", "ring_calls", "probe_calls", "last_probe_status")
         self.writes.append((addr, size, value))
 
 
