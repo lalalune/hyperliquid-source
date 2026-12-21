@@ -130,5 +130,44 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+    def test_render_exact_evidence_values(self):
+        class IntSub(int): pass
+        class StrSub(str): pass
+        class ListSub(list): pass
+        class DictSub(dict): pass
+        class EqMeta(type):
+            def __eq__(cls, other):
+                return True
+
+            __hash__ = type.__hash__
+
+        class ForeignLeaf(metaclass=EqMeta):
+            pass
+        # bind() evidence is exact str/int/bool/None leaves in
+        # exact list/dict containers with text keys; every other
+        # spelling must refuse with ValueError, not render a
+        # coerced packet or crash raw from json.dumps.
+        for bad in ({'a': (1, 2)}, {'a': 1.5}, {'a': float('nan')},
+                    {'a': IntSub(1)}, {'a': StrSub('x')},
+                    {'a': ListSub([1])}, {'a': DictSub(b=1)},
+                    {1: 'x'}, {True: 'x'}, {'a': b'x'},
+                    {'a': {1, 2}}, {'a': [{'b': (1,)}]},
+                    {'a': ForeignLeaf()}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        cyclic = {}
+        cyclic['a'] = cyclic
+        cyclic_list = []
+        cyclic_list.append(cyclic_list)
+        for bad in (cyclic, {'a': cyclic_list}):
+            with self.assertRaisesRegex(ValueError, 'acyclic'):
+                packet.render(bad)
+        shared = {'x': 1}
+        packet.render({'a': shared, 'b': [shared]})
+        self.assertEqual(
+            packet.render({'a': [True, None, 'x', {'c': False}]}),
+            b'{\n  "a": [\n    true,\n    null,\n    "x",\n'
+            b'    {\n      "c": false\n    }\n  ]\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
