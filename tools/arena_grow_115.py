@@ -275,6 +275,49 @@ class ArenaGrow:
             _hook(_slot(self, "hooks"), "munmap")(
                 descriptor[0], descriptor[1])
 
+    def _canonical_contents(self, raw):
+        """Read one chunk's contents as the descriptors it holds.
+
+        A chunk is a 0x200-byte node of 16-byte descriptor slots,
+        so every stored entry must spell one: an exact integer
+        offset read at native width (bool/float keys refuse),
+        masked to a slot multiple of DESCRIPTOR_BYTES inside the
+        node, one entry per slot, holding an (address, length)
+        pair of exact qwords. Entries spelled any other way are
+        no descriptor the node holds: a bool/float key hash-
+        aliases a slot, a between-slot or past-node key names a
+        descriptor elements() never walks, two keys masking to
+        one slot name two descriptors for one slot, and a value
+        that is no qword pair is returned as an element verbatim.
+        Wide/negative spellings of a slot or a qword are read at
+        native width, as every modelled field is.
+        """
+        if type(raw) is not dict:
+            raise ValueError("chunk contents is not a dict: %r"
+                             % (raw,))
+        contents = {}
+        for key, value in raw.items():
+            if type(key) is not int:
+                raise ValueError(
+                    "descriptor offset is not an exact integer: %r"
+                    % (key,))
+            offset = key & U64
+            if offset >= NODE_BYTES or offset % DESCRIPTOR_BYTES:
+                raise ValueError(
+                    "descriptor offset %r spells no chunk slot"
+                    % (key,))
+            if offset in contents:
+                raise ValueError(
+                    "duplicate descriptor offset %d" % offset)
+            if type(value) is not tuple or len(value) != 2:
+                raise ValueError(
+                    "descriptor is not an (address, length) pair: %r"
+                    % (value,))
+            address, length = value
+            contents[offset] = (_qword(address, "descriptor address"),
+                                _qword(length, "descriptor length"))
+        return contents
+
     def _install(self, chunk_address, offset, slot):
         """0x60d4fe0 + 0x60d4fa0: zero the destination, move-assign.
 
@@ -285,7 +328,14 @@ class ArenaGrow:
         chunks = _slot(self, "chunks")
         if type(chunks) is not dict:
             raise ValueError("chunks is not a dict: %r" % (chunks,))
-        chunks.setdefault(chunk_address, {})[offset] = slot
+        if not 0 <= offset < NODE_BYTES \
+                or offset % DESCRIPTOR_BYTES:
+            raise ValueError(
+                "install offset %r spells no chunk slot" % (offset,))
+        contents = self._canonical_contents(chunks[chunk_address]) \
+            if chunk_address in chunks else {}
+        contents[offset] = slot
+        chunks[chunk_address] = contents
         return (0, 0)
 
     # -- notify callee (window 0x605e830) --------------------------
@@ -481,6 +531,9 @@ class ArenaGrow:
                 raise ValueError("map_slots is not a list")
             if type(_slot(self, "chunks")) is not dict:
                 raise ValueError("chunks is not a dict")
+            for _chunk in list(_slot(self, "chunks")):
+                self._canonical_contents(
+                    _slot(self, "chunks")[_chunk])
             hooks = _slot(self, "hooks")
             _hook(hooks, "munmap")
             aux = _field(self, "finish_cur") \
@@ -505,6 +558,12 @@ class ArenaGrow:
                                       + DESCRIPTOR_BYTES)
             else:
                 slot, new_finish_cur = self._append_aux(slot)
+            # The append landed: respell every chunk's contents at
+            # native width, as stored descriptors already are.
+            chunks = _slot(self, "chunks")
+            for _chunk in list(chunks):
+                chunks[_chunk] = self._canonical_contents(
+                    chunks[_chunk])
             self.used = _u64(_field(self, "used") + size)
             self.finish_cur = new_finish_cur
             if _slot(self, "notify") is not None:
@@ -528,7 +587,8 @@ class ArenaGrow:
         index = first_index
         while index <= last_index:
             chunk = self._map_slot(index)
-            contents = chunks.get(chunk, {})
+            contents = self._canonical_contents(chunks[chunk]) \
+                if chunk in chunks else {}
             lo = _field(self, "start_cur") if index == first_index \
                 else chunk
             hi = _field(self, "finish_cur") if index == last_index \
