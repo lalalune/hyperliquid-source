@@ -487,5 +487,41 @@ class ExactSectionConsumersTest(unittest.TestCase):
                 m.selected_unwind_witnesses(unwind, pins)
 
 
+class SectionFdeExactFieldKeysTest(unittest.TestCase):
+    def test_respelled_section_and_fde_fields_refused(self):
+        class Resp(str):
+            pass
+
+        sec = dict(name='.text', type=1, flags=6, address=0x1000,
+                   offset=0, size=32)
+        self.assertIs(m.one_section([sec], '.text'), sec)
+        self.assertEqual(m.file_mapping(bytes(32), [sec], 0x1000, 1),
+                         (0, '.text'))
+        # An unrelated respelled extra key stays unread.
+        extra = dict(sec)
+        extra[Resp('bogus')] = 1
+        self.assertIs(m.one_section([extra], '.text'), extra)
+        for field in ('name', 'type', 'flags', 'address', 'offset', 'size'):
+            respelled = {Resp(k) if k == field else k: v
+                         for k, v in sec.items()}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                m.one_section([respelled], '.text')
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                m.file_mapping(bytes(32), [respelled], 0x1000, 1)
+        fde = dict(start=0x2000, end=0x2010, lsda=None)
+        self.assertEqual(m.lsda_table(b'\x00', [], fde), [])
+        # start/end stay unread on the lsda=None arm.
+        unread = {Resp('start'): 0x2000, Resp('end'): 0x2010, 'lsda': None}
+        self.assertEqual(m.lsda_table(b'\x00', [], unread), [])
+        with self.assertRaises(ValueError):
+            m.lsda_table(b'\x00', [],
+                         {Resp('lsda'): None, 'start': 0x2000, 'end': 0x2010})
+        for field in ('start', 'end'):
+            respelled = {Resp(k) if k == field else k: v
+                         for k, v in dict(fde, lsda=0x1000).items()}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                m.lsda_table(b'\x00', [sec], respelled)
+
+
 if __name__ == '__main__':
     unittest.main()
