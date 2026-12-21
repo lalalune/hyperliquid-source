@@ -2,6 +2,7 @@
 //! at 0x56471b0 in node #115.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use net_utils::WireSignature;
 use node115_nested_certificate_decision::recover::{Secp256k1, recover_address};
@@ -264,4 +265,63 @@ pub fn state_signature_quorum(
             })
             .is_some_and(|result| result.has_quorum)
     }
+}
+
+/// Relative directory inside `STATIC_CONFIG.home_dir` read by `#115 0x5a6d760`
+/// (`.rodata 0x43bf07`: `{}/hyperliquid_data/replay_deploy_cold_quorum/{}.json`).
+pub const COLD_QUORUM_DIR: &str = "hyperliquid_data/replay_deploy_cold_quorum";
+
+/// Static greeting source label passed from `#115 0x5a6d8dd` (`.rodata 0x93b0f0`, 30 bytes)
+/// into `0x5647da0`.
+pub const INITIAL_NV_STREAM_GREETING_SRC: &str = "initial_nv_stream_greeting_src";
+
+/// Format the cold quorum JSON path matching `#115 0x5a6d794..0x5a6d7df`
+/// (`0x59dbfb0` `String::fmt`, `0x1689420` `u64::fmt`, `.rodata 0x43bf07`).
+pub fn cold_quorum_path(home_dir: &str, height: u64) -> String {
+    format!("{home_dir}/{COLD_QUORUM_DIR}/{height}.json")
+}
+
+/// Heap-allocated `Arc` payload constructed at `#115 0x5a6d901..0x5a6d9f6` (`0xb0` bytes
+/// including strong/weak refcounts `1, 1`, prefix words, quorum payload, suffix words, and `height`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ColdQuorumArcPayload<Q, P> {
+    pub prefix: P,
+    pub quorum: Q,
+    pub height: u64,
+}
+
+/// Loaded cold quorum greeting bundle returned by `#115 0x5a6d760..0x5a6db2a`
+/// (`node/src/node.rs:1012-1013`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LoadedColdQuorum<H, Q, P> {
+    pub header: H,
+    pub payload: Arc<ColdQuorumArcPayload<Q, P>>,
+}
+
+/// Reconstruct `#115 0x5a6d760..0x5a6db2a` (`node/src/node.rs:1012-1013`):
+/// formats [`cold_quorum_path`], unwraps the loader result (panicking on `Err` at
+/// `0x5a6da5e..0x5a6daaa`), returns `None` when absent (`0x5a6d88a..0x5a6d892`), and
+/// otherwise invokes the greeting-source builder with [`INITIAL_NV_STREAM_GREETING_SRC`]
+/// and wraps the resulting payload and `height` in an `Arc`.
+///
+/// # Panics
+/// Panics if `read_quorum` returns `Err`, matching `Result::unwrap()` at `node/src/node.rs:1013:14`.
+pub fn load_cold_quorum<Q, E: std::fmt::Debug, H, P>(
+    home_dir: &str,
+    flag: bool,
+    height: u64,
+    read_quorum: impl FnOnce(&str) -> Result<Option<Q>, E>,
+    build_greeting: impl FnOnce(&Q, bool, &'static str) -> (H, P),
+) -> Option<LoadedColdQuorum<H, Q, P>> {
+    let path = cold_quorum_path(home_dir, height);
+    let quorum = read_quorum(&path).unwrap()?;
+    let (header, prefix) = build_greeting(&quorum, flag, INITIAL_NV_STREAM_GREETING_SRC);
+    Some(LoadedColdQuorum {
+        header,
+        payload: Arc::new(ColdQuorumArcPayload {
+            prefix,
+            quorum,
+            height,
+        }),
+    })
 }

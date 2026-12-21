@@ -1,0 +1,61 @@
+target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exact_fdes: 7/7 verified (x86_115 + GNU readelf; +2 static helper FDEs)
+relative_slots: 22/22 verified (+pad_integral); glob_dat: 1/1 (0x64df508 memcpy); locations: 4/4; rodata_bytes: 5/5; helper_anchors: 4/4
+vectors: 67 (firewall_lookup=24, firewall_alert=13, gossip_retain=21, cold_quorum=9), total_steps=11784, sha256=b3ee519869ea18bb998ed8ad2abeb94dec151f5395080410e69e244ebcb8eaa6
+out_poison_independence: 67/67 vectors identical across 0xA5/0x00/0xCC
+coverage: 0x4d56d10 firewall_ips_alert_check 266/266 reachable (267/290 total insns, 1262 B)
+coverage: 0x4d56a00 firewall_lookup_ip_disallowed 213/213 reachable (216/217 total insns, 781 B)
+coverage: 0x57f6b50 firewall_small_binary_search 118/118 reachable (120/121 total insns, 373 B)
+coverage: 0x5a5d5a0 gossip_rpc_retain_client 194/194 reachable (196/233 total insns, 944 B)
+coverage: 0x5a6d760 cold_quorum_load 148/148 reachable (148/184 total insns, 970 B)
+coverage: 0x59dbfb0 cold_quorum_str_fmt 5/5 reachable (5/5 total insns, 20 B)
+coverage: 0x1689420 cold_quorum_u64_fmt 67/67 reachable (68/68 total insns, 266 B)
+elf_mutants: 32/32 KILLED (purely_semantic=true, objdump_verified=29/29)
+  elf_mutant 0x4d56d3d KILLED by fw_a04_skip_ee_18 (0x4d56d10 skip aws_name max 0x12->0x11 (Ee))
+  elf_mutant 0x4d56d3e KILLED by fw_a01_skip_dummy_tokyo_1 (0x4d56d10 skip aws_name bound ja->jbe)
+  elf_mutant 0x4d56d41 KILLED by fw_a01_skip_dummy_tokyo_1 (0x4d56d10 drop DummyTokyo(1) bit from 0x50006)
+  elf_mutant 0x4d56d43 KILLED by fw_a03_skip_eb_16 (0x4d56d10 drop Eb(16) bit from 0x50006)
+  elf_mutant 0x4d56d48 KILLED by fw_a01_skip_dummy_tokyo_1 (0x4d56d10 skip bitmask bt jae->jb)
+  elf_mutant 0x4d5708a KILLED by fw_a05_nonskip_ec_0_exact_match (0x4d56d10 abci_minus_firewall len!=0 jne->je)
+  elf_mutant 0x4d57094 KILLED by fw_a07_nonskip_solo_19_once_threshold_7_alerts (0x4d56d10 firewall_minus_abci threshold 6->7)
+  elf_mutant 0x4d57096 KILLED by fw_a05_nonskip_ec_0_exact_match (0x4d56d10 firewall_minus_abci jbe->ja)
+  elf_mutant 0x4d570b7 KILLED by fw_a07_nonskip_solo_19_once_threshold_7_alerts (0x4d56d10 BucketGuard::guard je->jne)
+  elf_mutant 0x4d570eb KILLED by fw_a07_nonskip_solo_19_once_threshold_7_alerts (0x4d56d10 alert msg len 0x45->0x43)
+  elf_mutant 0x4d56a15 KILLED by fw_l04_small_nat_10_allowed_once (0x4d56a00 RFC1918 10/8 -> 11/8)
+  elf_mutant 0x4d56a23 KILLED by fw_l07_small_nat_192_168_allowed (0x4d56a00 RFC1918 192.168/16 -> 193.168/16)
+  elf_mutant 0x4d56a2b KILLED by fw_l05_small_nat_172_16_blocked (0x4d56a00 RFC1918 172.16/12 -> 173.16/12)
+  elf_mutant 0x4d56a34 KILLED by fw_l05_small_nat_172_16_blocked (0x4d56a00 RFC1918 172.16/12 octet2 0x10->0x20)
+  elf_mutant 0x4d56a3d KILLED by fw_l07_small_nat_192_168_allowed (0x4d56a00 RFC1918 192.168/16 octet2 0xa8->0xa9)
+  elf_mutant 0x4d56b92 KILLED by fw_l01_small_direct_allowed (0x4d56a00 primary lookup !allowed xor 1->0)
+  elf_mutant 0x4d56c90 KILLED by fw_l04_small_nat_10_allowed_once (0x4d56a00 NAT fallback !allowed xor 1->0)
+  elf_mutant 0x5a5d74d KILLED by gr_01_small_empty_matches_fallback_qc (0x5a5d5a0 QC discontinuity clear jne->je)
+  elf_mutant 0x5a5d761 KILLED by gr_06_timeout_none_opt_qc_contiguous_advances_past_qc (0x5a5d5a0 Timeout opt_qc cmove->cmovne)
+  elf_mutant 0x5a5d795 KILLED by gr_01_small_empty_matches_fallback_qc (0x5a5d5a0 QC vs Timeout round source cmove->cmovne)
+  elf_mutant 0x5a5d7a7 KILLED by gr_01_small_empty_matches_fallback_qc (0x5a5d5a0 saturating_add(1) cmovne->cmove)
+  elf_mutant 0x5a5d7f4 KILLED by gr_18_evict_one_at_150001_rc1_slow_drop (0x5a5d5a0 cache evict gate 150001->150002)
+  elf_mutant 0x5a5d7f8 KILLED by gr_01_small_empty_matches_fallback_qc (0x5a5d5a0 cache evict entry jb->jae)
+  elf_mutant 0x5a5d824 KILLED by gr_19_evict_two_loop_at_150002_rc2_fast_drop (0x5a5d5a0 cache evict loop limit 150000->150001)
+  elf_mutant 0x5a5d828 KILLED by gr_18_evict_one_at_150001_rc1_slow_drop (0x5a5d5a0 cache evict loop jbe->ja)
+  elf_mutant 0x5a6d820 KILLED by cq_01_none_small_height_0 (0x5a6d760 Result::Err unwrap je->jne)
+  elf_mutant 0x5a6d88d KILLED by cq_01_none_small_height_0 (0x5a6d760 Option::None vs Some jne->je)
+  elf_mutant 0x5a6d8f5 KILLED by cq_03_some_flag_false_height_42 (0x5a6d760 greeting label len 30->29)
+  elf_mutant 0x5a6d9a9 KILLED by cq_03_some_flag_false_height_42 (0x5a6d760 Arc strong count 1->2)
+  elf_mutant 0x916032 KILLED by fw_a07_nonskip_solo_19_once_threshold_7_alerts (rodata firewall alert msg 'f'->'g')
+  elf_mutant 0x43bf09 KILLED by cq_01_none_small_height_0 (rodata cold quorum template '/'->'_')
+  elf_mutant 0x93b0f0 KILLED by cq_03_some_flag_false_height_42 (rodata greeting label 'i'->'j')
+rust_mutants: 14/14 KILLED (rc=101, test result: FAILED.)
+  rust_mutant fw_skip_mask_drop_ee KILLED
+  rust_mutant fw_skip_max_17 KILLED
+  rust_mutant fw_extra_threshold_7 KILLED
+  rust_mutant fw_rfc1918_drop_172 KILLED
+  rust_mutant fw_lookup_no_invert_allowed KILLED
+  rust_mutant fw_retain_invert_predicate KILLED
+  rust_mutant fw_ignore_bucket_guard KILLED
+  rust_mutant grpc_disable_discontinuity_clear KILLED
+  rust_mutant grpc_cache_limit_plus_one KILLED
+  rust_mutant grpc_pop_last_instead_of_first KILLED
+  rust_mutant cq_path_dir_typo KILLED
+  rust_mutant cq_greeting_label_typo KILLED
+  rust_mutant cq_invert_flag_forward KILLED
+  rust_mutant cq_height_plus_one KILLED
+STATUS: PASS

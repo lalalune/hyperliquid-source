@@ -270,9 +270,21 @@ impl GossipRpc {
             self.clients.clear();
         }
         self.clients.insert(round, client);
-        if self.clients.len() > CLIENT_BLOCK_CACHE_LIMIT {
-            self.clients.pop_first();
+        while self.clients.len() > CLIENT_BLOCK_CACHE_LIMIT {
+            self.clients
+                .pop_first()
+                .expect("client block cache non-empty above limit");
         }
+    }
+
+    /// Number of retained client blocks currently in the cache.
+    pub fn retained_client_len(&self) -> usize {
+        self.clients.len()
+    }
+
+    /// Sorted round keys currently retained in the cache.
+    pub fn retained_client_rounds(&self) -> Vec<u64> {
+        self.clients.keys().copied().collect()
     }
 
     pub fn cached_rounds(&self) -> Option<(u64, u64)> {
