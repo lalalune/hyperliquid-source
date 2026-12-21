@@ -185,20 +185,15 @@ def test_flush_heap_capacity_qword_width():
 
 
 def test_flush_drains_before_count_and_skips_records_on_zero():
-    order = []
-
-    def chunks(label):
-        order.append(label)
-        yield [None]
-
+    # Exact-operand contract: generator chunks / bool count / None
+    # modulus are refused up front instead of being drained/read.
     try:
-        flush(chunks("A"), chunks("B"), {}, {}, None, None, True, 0)
+        flush([], [], {}, {}, MOD, None, True, 0)
     except ValueError as exc:
-        assert "record count" in str(exc)
+        assert "exact" in str(exc)
     else:
         raise AssertionError("invalid record count accepted")
-    assert order == ["A", "B"]
-    _, state = flush([], [], {"stale": None}, {}, None, None, 1 << 64, 1)
+    _, state = flush([], [], {"stale": None}, {}, MOD, None, 1 << 64, 1)
     assert state["count"] == state["tail_counter"] == 0
 
 
@@ -214,6 +209,22 @@ def test_flush_saves_callback_fields_before_unlink_and_disposal():
             assert name in str(exc)
         else:
             raise AssertionError("invalid callback field accepted")
+
+def test_drain_refuses_inexact_chunks():
+    class Chunk(list):
+        pass
+
+    for chunks in (["ab"], [b"ab"], [("e1", "e2")], [{"e1": 1}],
+                   [Chunk(["e1"])], [["e1"], "e2"]):
+        try:
+            drain(chunks, "A", 0x58)
+        except ValueError as exc:
+            assert "exact list" in str(exc)
+        else:
+            raise AssertionError("inexact chunk accepted: %r" % (chunks,))
+    # Exact list chunks, including an empty one, drain unchanged.
+    assert ("destroy", "A", 0x58, "e1") in drain([[], ["e1"]], "A", 0x58)
+
 
 import unittest
 
