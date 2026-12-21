@@ -103,7 +103,19 @@ def resolve_field(store, base, offset, flags):
     signed_offset = (offset ^ 0x80000000) - 0x80000000
     addr = (base + signed_offset) & ((1 << 64) - 1)
     if flags & DEREF_FLAG_MASK:
-        return store[addr]
+        # The store is read only on this arm, as the documented
+        # address->pointer map: a dict subclass can fabricate the
+        # target through __getitem__, and a list/str store spells
+        # an element/character at a small address. Only an exact
+        # int key is the stored qword address: a bool/float or
+        # int-subclass key hash-equals it without being it. A
+        # missing exact slot keeps KeyError.
+        if type(store) is not dict:
+            raise ValueError("store must be an exact dict")
+        for key in store:
+            if type(key) is int and key == addr:
+                return store[key]
+        raise KeyError(addr)
     return addr
 
 
