@@ -127,3 +127,21 @@ class WireQtyNormalFormTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'pinned node115'):
                 subject.generate(p,out)
             self.assertFalse(out.exists())
+
+import unittest as _ut
+import importlib.util as _ilu
+from pathlib import Path as _Path
+_spec = _ilu.spec_from_file_location("wire_qty_normal_form", _Path(__file__).resolve().parents[1] / "tools" / "wire_qty_normal_form.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
+
+
+class RequireExactTests(_ut.TestCase):
+    def test_require_exact_bool_condition_and_str_message(self):
+        for ok, message in ((1, "x"), ("false", "x"), ([1], "x"), (True, 123), (False, None)):
+            with self.assertRaisesRegex(ValueError, "exact bool condition and str message"):
+                TOOL_MOD._require(ok, message)
+        self.assertIsNone(TOOL_MOD._require(True, "checked fact"))
+        with self.assertRaisesRegex(ValueError, "checked fact"):
+            TOOL_MOD._require(False, "checked fact")
+
