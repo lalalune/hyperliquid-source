@@ -75,7 +75,19 @@ def fail(msg):
 
 
 def read(va, n):
-    return DATA[va - 0x1000: va - 0x1000 + n]
+    # va is a native qword address and n a byte count: refuse
+    # bool/float/int-subclass spellings, addresses below the
+    # 0x1000 image base (which sliced from the tail of DATA),
+    # negative lengths (which truncated the window) and reads
+    # past the captured image (which silently came back short).
+    if type(va) is not int or type(n) is not int:
+        raise ValueError('read requires exact int va and length')
+    if not 0x1000 <= va <= (1 << 64) - 1 or not 0 <= n <= (1 << 64) - 1:
+        raise ValueError('read va/length outside native qword range')
+    offset = va - 0x1000
+    if offset + n > len(DATA):
+        raise ValueError('read outside captured image')
+    return DATA[offset:offset + n]
 
 
 def main():
