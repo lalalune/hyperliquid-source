@@ -245,6 +245,24 @@ class TestExactBufferShapes(unittest.TestCase):
             Buffer(capacity=8,
                    contents=memoryview(bytearray(b"aXbX"))[::2])
 
+    def test_capacity_past_qword_width_refused(self):
+        # Capacity is the descriptor qword at +0x00: 1 << 64 has
+        # no native spelling and must refuse with ValueError, not
+        # crash raw with OverflowError from bytearray(capacity).
+        with self.assertRaises(ValueError):
+            Buffer(capacity=1 << 64)
+        # Same for a growth request past qword width, and for
+        # doubling a capacity above 2**63: refuse before any
+        # allocation is attempted, leaving the buffer untouched.
+        buf = Buffer(capacity=8, contents=b"ab")
+        with self.assertRaises(ValueError):
+            pinned_growth(buf)(1 << 64, 1)
+        self.assertEqual(buf.capacity, 8)
+        self.assertEqual(buf.bytes(), b"ab")
+        buf.capacity = (1 << 63) + 1
+        with self.assertRaises(ValueError):
+            pinned_growth(buf)(2, 1)
+
     def test_buffer_bytes_rereads_descriptor_exactly(self):
         buf = Buffer(capacity=8, contents=b"ab")
         buf.length = True
