@@ -116,7 +116,18 @@ CALLERS = {CLEARINGHOUSE: (0x389a09e,), SEQUENCE: (0x2f4d668,),
            STRUCT: (0x2fd78dc, 0x32cb193)}
 
 
+MASK64 = (1 << 64) - 1
+
+
 def read_va(data, va, size):
+    # va is an ELF64 virtual address: read it at native qword width,
+    # so spellings differing by 2**64 name the same address. Exact
+    # types only: a bool/int subclass (whose comparisons could lie),
+    # bytearray data, or a negative size never spells a native read.
+    if type(data) is not bytes or type(va) is not int \
+            or type(size) is not int or size < 0:
+        raise ValueError('read_va needs exact bytes, int va and size >= 0')
+    va &= MASK64
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -126,13 +137,27 @@ def read_va(data, va, size):
 
 
 def rel_target(data, va, length):
+    # Only a rel8 (length 2) or a rel32 instruction (at least one
+    # opcode byte plus the 4-byte displacement) spells a branch;
+    # a bool/int-subclass or in-between length read the displacement
+    # from the wrong bytes instead of refusing.
+    if type(va) is not int or type(length) is not int \
+            or not (length == 2 or length >= 5):
+        raise ValueError('rel_target needs exact int length 2 or >= 5')
     width = 1 if length == 2 else 4
     fmt = '<b' if width == 1 else '<i'
-    return va + length + struct.unpack(fmt, read_va(data, va + length - width, width))[0]
+    disp = struct.unpack(fmt, read_va(data, va + length - width, width))[0]
+    return ((va & MASK64) + length + disp) & MASK64
 
 
 def table_entry(data, table, index):
-    return table + struct.unpack('<i', read_va(data, table + 4 * index, 4))[0]
+    # The table base is a qword address and the entry index a
+    # non-negative exact int: a bool/int-subclass index, or a
+    # negative one reading before the table, never spells an entry.
+    if type(table) is not int or type(index) is not int or index < 0:
+        raise ValueError('table_entry needs exact int table and index >= 0')
+    table &= MASK64
+    return (table + struct.unpack('<i', read_va(data, table + 4 * index, 4))[0]) & MASK64
 
 
 def pin_check(data):
@@ -234,6 +259,8 @@ def callers(data):
 
 
 def bind(data):
+    if type(data) is not bytes:
+        raise ValueError('bind requires exact bytes data')
     pin_check(data)
     return {
         'target': {'path': RELATIVE, 'sha256': SHA256},
@@ -265,6 +292,10 @@ def bind(data):
 
 
 def render(result):
+    # Only the exact dict bind() returns is the packet; any other
+    # JSON-serializable value rendered a packet nobody bound.
+    if type(result) is not dict:
+        raise ValueError('render needs the exact dict bind() returns')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
