@@ -154,6 +154,14 @@ def element_reset(obj, node_callback):
         if id(node) in seen:
             raise ValueError("cyclic list")
         seen.add(id(node))
+        # The walk below reads callee_arg (callback) and id
+        # (node delete) only after the head/block stores and
+        # the callback itself: a node missing either key
+        # fired the callback and half-reset the object before
+        # a raw KeyError. Refuse it here, before any store.
+        if not {"id", "next", "callee_arg"} <= set(node):
+            raise ValueError(
+                "list node must carry id/next/callee_arg")
         node = node["next"]
     # The callback is only read when a node exists; refuse a
     # non-callable one before the first store/delete.
