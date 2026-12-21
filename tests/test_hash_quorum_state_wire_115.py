@@ -293,6 +293,7 @@ class ExactTypeControls(unittest.TestCase):
         self.assertTrue(tool.on_stack(tool.STACK_TOP - 1))
         self.assertFalse(tool.on_stack(0))
         self.assertEqual(tool.desc_word(tool.WORD_TAG | 0x10), 'w+0x10')
+        self.assertEqual(tool.desc_value(tool.IN_BASE + 0x10), 'v+0x10')
         self.assertEqual(tool.fmt_log([('grow', 1, 2), ('x', 'call', ['a'])]), 'grow(1,+2) call(a)')
         self.assertEqual(tool.fmt_tag((1, 'a')), '0x1:a')
         self.assertEqual(tool.tsv(('a', 'b'), [['c', 1]]), 'a\tb\nc\t1\n')
@@ -305,12 +306,19 @@ class ExactTypeControls(unittest.TestCase):
                          (tool.err_words, (Va(0),)),
                          (tool.on_stack, (Va(0),)),
                          (tool.desc_word, (Va(tool.WORD_TAG | 0x10),)),
+                         (tool.desc_value, (Va(tool.IN_BASE + 0x10),)),
+                         (tool.desc_value, (float(tool.IN_BASE + 0x10),)),
                          (tool.fmt_log, (Keys([]),)),
                          (tool.fmt_tag, (Got((1, 'a')),)),
                          (tool.tsv, (Got(('a',)), [['c']])),
                          (tool.tsv, (('a',), Keys([['c']])))):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
+        class EvilVa(int):
+            def __sub__(self, other):
+                return 0x99
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            tool.desc_value(EvilVa(tool.IN_BASE + 0x10))
 
 if __name__ == '__main__':
     unittest.main()
