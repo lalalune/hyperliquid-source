@@ -97,7 +97,7 @@ class PipeTests(unittest.TestCase):
         _, reader = self.start(
             "import sys;sys.stdout.buffer.write("
             "b'{\"id\":1,\"result\":\"ready\"}\\n')")
-        for timeout in (True, math.nan, math.inf, -1, '5'):
+        for timeout in (True, math.nan, math.inf, -1, '5', 10**400):
             with self.subTest(timeout=timeout):
                 with self.assertRaisesRegex(ValueError, 'finite non-negative'):
                     reader.receive(1, timeout)
