@@ -141,9 +141,14 @@ def bind(data, fdes):
         raise ValueError('line call census changed')
     reach = max(line_calls)
     for f in fdes:
-        if type(f) is not dict or 'start' not in f or type(f['start']) is not int \
+        # Pin exact-str stored keys first: 'start' in f / f['start']
+        # hash-match a str-subclass key, so a respelled key would
+        # otherwise supply the field this exact-dict check means to pin.
+        if type(f) is not dict or any(type(k) is not str for k in f) \
+                or 'start' not in f or type(f['start']) is not int \
                 or not 0 <= f['start'] <= 0xffffffffffffffff:
-            raise ValueError('fde records must be exact dicts with an exact qword start')
+            raise ValueError('fde records must be exact dicts with exact str keys '
+                             'and an exact qword start')
         if 'end' in f and (type(f['end']) is not int
                            or not 0 <= f['end'] <= 0xffffffffffffffff):
             raise ValueError('fde end must be an exact qword')
