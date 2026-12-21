@@ -42,6 +42,10 @@ WHITELIST = (
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -158,7 +162,7 @@ def decode(data, base):
                        rip_target=base + pos + displacement, displacement=displacement,
                        memory_access='address-only')
             found = True
-        require(found, f'Unsupported instruction at {base + start:#x}')
+        require(bool(found), f'Unsupported instruction at {base + start:#x}')
         row.update(size=pos - start, bytes=data[start:pos].hex())
         rows.append(row)
     return rows
