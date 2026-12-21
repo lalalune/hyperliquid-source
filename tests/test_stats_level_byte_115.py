@@ -383,6 +383,23 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertTrue(s.record_hist(2, 3))
         self.assertEqual(s.hists[2], [3.0])
 
+    def test_out_of_enum_level_and_huge_hist_value_refuse(self):
+        # Byte 6 (also spelled 262) is outside StatsLevel 0..5:
+        # ValueError like set_stats_level, not a raw KeyError.
+        for bad in (6, 262, -250):
+            with self.assertRaises(ValueError):
+                m.level_name(bad)
+        self.assertEqual(m.level_name(261), "kAll")
+        # An exact int past the double range is not a histogram
+        # double: ValueError, not OverflowError, nothing stored.
+        s = m.build_statistics()
+        s.set_stats_level(m.K_ALL)
+        with self.assertRaises(ValueError):
+            s.record_hist(2, 10 ** 400)
+        self.assertEqual(s.hists, {})
+        self.assertTrue(s.record_hist(2, 3))
+        self.assertEqual(s.hists[2], [3.0])
+
     def test_timed_lock_presence_exact_bools(self):
         for bad in ("false", 1, 0, None, []):
             with self.assertRaises(ValueError):
