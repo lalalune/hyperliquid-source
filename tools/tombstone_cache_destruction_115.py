@@ -333,6 +333,14 @@ def rb_erase(nodes, node_size):
     """RB-tree erase (0x5f05b80 for 0x30-byte nodes, 0x5f06770 for
     0x60-byte nodes): recurse on the right child, dispose the value
     strings inline, delete the node, move to the left child."""
+    # Only the two modelled helpers exist, for 0x30- and 0x60-byte
+    # nodes: the size selects which helper's delete runs, so a
+    # bool/string/float spelling or any other size is not a node
+    # either helper frees. Refuse before the walk, so a refused
+    # size erases nothing (an empty tree included).
+    if type(node_size) is not int or node_size not in (0x30, 0x60):
+        raise ValueError("node_size is not a modelled node size: %r"
+                         % (node_size,))
     freed = []
 
     def erase(node):
