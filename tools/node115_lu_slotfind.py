@@ -61,6 +61,10 @@ JUMP_RE = re.compile(r"\s*[0-9a-f]+:\t[0-9a-f ]+\t(j\w+)\s+([0-9a-f]+)")
 
 
 def fail(msg):
+    # A non-str message (123, None) was printed/recorded unchecked,
+    # so the failure record itself was malformed.
+    if type(msg) is not str:
+        raise ValueError('fail requires exact str message')
     print("FAIL:", msg)
     sys.exit(1)
 
