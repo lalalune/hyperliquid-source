@@ -157,6 +157,25 @@ class TruncatedInputRegressionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render([1])
 
+    def test_render_refuses_cyclic_and_deep_values(self):
+        cyc = []
+        cyc.append(cyc)
+        with self.assertRaises(ValueError):
+            packet.render({'a': cyc})
+        cycd = {}
+        cycd['a'] = cycd
+        with self.assertRaises(ValueError):
+            packet.render(cycd)
+        deep = 1
+        for _ in range(200):
+            deep = [deep]
+        with self.assertRaises(ValueError):
+            packet.render({'a': deep})
+        shared = [1, 2]
+        self.assertEqual(packet.render({'a': shared, 'b': shared}),
+                         b'{\n  "a": [\n    1,\n    2\n  ],\n'
+                         b'  "b": [\n    1,\n    2\n  ]\n}\n')
+
 class FdeExactFieldKeysTest(unittest.TestCase):
     def test_respelled_fde_fields_refused(self):
         class Resp(str):
