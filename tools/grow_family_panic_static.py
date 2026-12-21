@@ -533,10 +533,20 @@ def _branch_scan(body, start, targets):
 
 
 def _uleb(blob, pos):
+    # LSDA ULEB128 fields are native qwords (#115): exact bytes/int
+    # only, and the decoded value must fit in 64 bits (at most ten
+    # bytes, with only bit 63 available in the tenth).
+    if type(blob) is not bytes or type(pos) is not int or \
+            not 0 <= pos < len(blob):
+        raise ValueError('ULEB128 requires exact bytes and in-range pos')
     result, shift = 0, 0
     while True:
+        if pos >= len(blob):
+            raise ValueError('truncated ULEB128')
         byte = blob[pos]
         pos += 1
+        if shift == 63 and byte > 1:
+            raise ValueError('ULEB128 exceeds qword width')
         result |= (byte & 0x7f) << shift
         if not byte & 0x80:
             return result, pos
