@@ -219,5 +219,29 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del recorder.calls crashed call() with AttributeError
+        # only after targets/trace had already been updated.
+        recorder = T.Recorder(IMAGE)
+        recorder.setup({})
+        del recorder.calls
+        with self.assertRaises(ValueError):
+            recorder.call(T.HASH, 0)
+        self.assertEqual(recorder.targets, {})
+        self.assertEqual(recorder.trace, [])
+        recorder = T.Recorder(IMAGE)
+        recorder.setup({})
+        del recorder.mem
+        with self.assertRaises(ValueError):
+            recorder.put_mem(0x1000, 0x1122334455667788)
+        recorder = T.Recorder(IMAGE)
+        recorder.setup({})
+        recorder.put_mem(0x1000, 0x1122334455667788)
+        self.assertEqual(recorder.mem[0x1000], 0x88)
+        self.assertEqual(recorder.mem[0x1007], 0x11)
+
+
 if __name__ == "__main__":
     unittest.main()
