@@ -236,6 +236,34 @@ class FiniteRatioClampTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'bit patterns'):
                 subject.model(x, y)
 
+    def test_epsilon_and_helper_bit_patterns_are_exact_qwords(self):
+        one = 0x3ff0000000000000
+
+        class IntSubclass(int):
+            pass
+
+        # epsilon is the pinned EPS binary64 encoding at qword width:
+        # bool/float/negative/over-wide/subclass overrides previously
+        # moved the clamp and divisor thresholds silently.
+        for epsilon in (True, 0.5, -5, 1 << 65, IntSubclass(subject.EPS)):
+            with self.assertRaisesRegex(ValueError, 'bit patterns'):
+                subject.model(subject.SIGN | 1, one, epsilon=epsilon)
+        # The public helpers take the same exact encoding: True was read
+        # as the minimum subnormal and 2**64|one was masked down to one.
+        for bits in (True, -one, (1 << 64) | one, IntSubclass(one)):
+            with self.assertRaisesRegex(ValueError, 'bit pattern'):
+                subject.positive_ratio(bits)
+            with self.assertRaisesRegex(ValueError, 'bit pattern'):
+                subject.rounded_division(bits, one)
+            with self.assertRaisesRegex(ValueError, 'bit pattern'):
+                subject.rounded_division(one, bits)
+        # Controls: the default and an explicit exact EPS are unchanged.
+        self.check_model(one, one, 1, one, True)
+        self.assertEqual(subject.model(one, one, epsilon=subject.EPS),
+                         subject.model(one, one))
+        self.assertEqual(subject.positive_ratio(one), (1 << 52, 1 << 52))
+        self.assertEqual(subject.rounded_division(one, one), one)
+
     def test_verifier_and_manifest_corruption_controls(self):
         self.assertEqual(self.verifier.verify()['target']['sha256'], subject.SHA)
         with tempfile.TemporaryDirectory() as folder:
