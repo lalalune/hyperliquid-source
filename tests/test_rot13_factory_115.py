@@ -134,6 +134,14 @@ class TestCipherObject(unittest.TestCase):
         )
         self.assertEqual(len(group["entries"]), 1)
 
+    def test_group_entries_not_aliased_to_static_map(self):
+        cipher = Rot13BlockCipher(2)
+        cipher.groups[0]["entries"]["block_size"]["type"] = 999
+        self.assertEqual(MAP_ENTRIES["block_size"]["type"], 22)
+        fresh = Rot13BlockCipher(2)
+        self.assertEqual(
+            fresh.groups[0]["entries"]["block_size"]["type"], 22)
+
     def test_map_entry_constants(self):
         self.assertEqual(MAP_ENTRIES["block_size"]["type"], 22)
         self.assertEqual(MAP_ENTRIES["block_size"]["verification"], 1)
