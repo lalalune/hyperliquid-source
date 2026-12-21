@@ -65,9 +65,15 @@ def section_by_name(rows: list[dict], name: str) -> dict:
     # a row without a name crashed with KeyError.
     require(type(rows) is list and type(name) is str,
             "section rows/name must be exact list/str")
-    found = [row for row in rows if type(row) is dict and any(
-        type(key) is str and key == "name" for key in row)
-        and type(row["name"]) is str and row["name"] == name]
+    # Validate every row before selecting: filtering malformed rows
+    # out would let a valid row plus a malformed duplicate (dict
+    # subclass, nameless, str-subclass name) pass as unambiguous.
+    for row in rows:
+        require(type(row) is dict
+                and any(type(key) is str and key == "name" for key in row)
+                and type(row["name"]) is str,
+                "section rows must be exact dicts with exact str name")
+    found = [row for row in rows if row["name"] == name]
     require(len(found) == 1, f"expected one {name} section")
     return found[0]
 
