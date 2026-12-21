@@ -139,7 +139,43 @@ CHAIN = [
 ENTRY_CALLERS = [0x2ae41e0, 0x2cde430]
 
 
+def _bytes_like(value, name):
+    # A native byte buffer: str/list spellings never alias, and
+    # neither do bytes/bytearray subclasses, whose __getitem__
+    # could forge the image bytes read_va/bind then check. No
+    # copy: the image is ~106 MB, so return the buffer itself
+    # (a multi-byte memoryview is viewed as underlying bytes).
+    if type(value) in (bytes, bytearray):
+        return value
+    if type(value) is memoryview:
+        if value.ndim != 1 or not value.c_contiguous:
+            raise ValueError(f'{name} must be a bytes-like buffer')
+        try:
+            return value.cast('B')
+        except (TypeError, ValueError):
+            raise ValueError(f'{name} must be a bytes-like buffer')
+    raise ValueError(f'{name} must be a bytes-like buffer')
+
+
+def _bounded(value, name):
+    # An address/range argument, not a native field: bool/float
+    # spellings alias a real address (True is va 1, a True size
+    # reads 1 byte) and a spelling that would wrap reads a
+    # different location, so refuse instead of masking.
+    if type(value) is not int or value < 0 or value >= (1 << 64):
+        raise ValueError(f'{name} must be an exact address')
+    return value
+
+
 def read_va(data, va, size):
+    data = _bytes_like(data, 'binary image')
+    va = _bounded(va, 'virtual address')
+    size = _bounded(size, 'read size')
+    if size == 0:
+        # A zero/negative size silently returned b'' before,
+        # spelling a successful empty read of bytes nobody
+        # checked; every pin/string read here is positive.
+        raise ValueError('read size must be positive')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -183,6 +219,11 @@ def position_keys(data):
 
 
 def table(data, base, index):
+    # The jump-table base is a qword address and the index a
+    # plain count: a bool index aliased entry 1 and a negative
+    # index read the word before the table.
+    base = _bounded(base, 'table base')
+    index = _bounded(index, 'table index')
     return base + struct.unpack('<i', read_va(data, base + 4 * index, 4))[0]
 
 
@@ -206,6 +247,7 @@ def matcher(data):
 
 
 def call_census(data):
+    data = _bytes_like(data, 'binary image')
     secs, entries = unwind_index(data)
     starts = [e['start'] for e in entries]
     text = next(s for s in secs if s['name'] == '.text')
@@ -225,6 +267,9 @@ def call_census(data):
 
 
 def loads(data, function, addr):
+    data = _bytes_like(data, 'binary image')
+    function = _bounded(function, 'function address')
+    addr = _bounded(addr, 'loaded address')
     _, entries = unwind_index(data)
     starts = [e['start'] for e in entries]
     end = starts[starts.index(function) + 1]
@@ -286,6 +331,10 @@ def bind(data):
 
 
 def render(result):
+    if type(result) is not dict:
+        # Only bind()'s exact dict is evidence; render(True)
+        # wrote 'true' as if it were the packet result.
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
