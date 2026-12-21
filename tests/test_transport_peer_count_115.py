@@ -207,5 +207,21 @@ class DecoderAndMachineTests(unittest.TestCase):
         self.assertEqual(m.mem.read(0x2000 - 4, 8), bytes([8, 7, 6, 5, 4, 3, 2, 1]))
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_pages_refuse_before_mutating(self):
+        # del memory.pages crashed map()/read() with AttributeError.
+        memory = tool.Memory()
+        del memory.pages
+        with self.assertRaises(ValueError):
+            memory.map(0x1000, 8)
+        with self.assertRaises(ValueError):
+            memory.read(0x1000, 8)
+        memory = tool.Memory()
+        memory.map(0x1000, 8)
+        memory.put(0x1000, 0x1122334455667788, 8)
+        self.assertEqual(memory.u(0x1000, 8), 0x1122334455667788)
+
+
 if __name__ == "__main__":
     unittest.main()
