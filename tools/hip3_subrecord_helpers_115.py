@@ -1112,12 +1112,18 @@ def run_helper(image, helper, stubs, inp):
 
 
 def fmt_arg(a):
-    if isinstance(a, tuple):
-        if a and a[0] == 'ref2':
+    if type(a) is tuple:
+        if a and type(a[0]) is str and a[0] == 'ref2':
+            if len(a) != 2:
+                raise ValueError('fmt_arg requires exact ref2 pair')
             return '**%s' % fmt_arg(a[1])
         return '[' + ','.join(fmt_arg(x) for x in a) + ']'
-    if a == STK:
-        return 'stk'
+    if type(a) is str:
+        if a == STK:
+            return 'stk'
+        raise ValueError('fmt_arg requires exact int, tuple, or stack marker')
+    if type(a) is not int or not 0 <= a <= MASK:
+        raise ValueError('fmt_arg requires exact qword int, tuple, or stack marker')
     names = {OUT_BASE: 'out', VEC_BASE: 'W', IN_BASE: 'v', NAME_BASE: 'name', HEX_PTR: 'hexbuf', VALUE: 'value'}
     if a in names:
         return names[a]
