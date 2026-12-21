@@ -109,6 +109,12 @@ def slot_calls(data, slot):
 def _disp(raw, at, width):
     if type(raw) is not bytes or type(at) is not int or type(width) is not int:
         raise ValueError('_disp requires exact bytes raw and int at/width')
+    # A displacement is a signed byte or a signed dword at a real
+    # offset inside raw: any other width silently read as a dword,
+    # a negative offset wrapped to the tail, and an out-of-range
+    # offset crashed with struct.error instead of refusing.
+    if width not in (1, 4) or not 0 <= at <= len(raw) - width:
+        raise ValueError('_disp requires width 1 or 4 within raw')
     return struct.unpack_from('<b' if width == 1 else '<i', raw, at)[0]
 
 
@@ -117,17 +123,25 @@ def decode(raw):
         raise ValueError('decode requires exact bytes raw')
     """Decode one of the argument-setting shapes at the start of raw; return (kind, value, length) or None."""
     b = raw
+    # A recognised prefix cut short is malformed, not undecoded:
+    # indexing/unpacking it crashed with IndexError/struct.error.
+    # _disp's bounds check refuses truncated displacements; the
+    # length guards below keep the prefix reads themselves safe.
     if b[:3] == b'\x48\x8d\x35':
         return 'name_rip', _disp(b, 3, 4), 7
     if b[:1] == b'\xba':
+        if len(b) < 5:
+            raise ValueError('decode requires a complete instruction')
         return 'len', struct.unpack_from('<I', b, 1)[0], 5
     for reg, m8, m32 in (('rdi', 0x7c, 0xbc), ('rsi', 0x74, 0xb4)):
-        if b[:2] == b'\x48\x8d' and b[2] == m8 and b[3] == 0x24:
+        if len(b) >= 4 and b[:2] == b'\x48\x8d' and b[2] == m8 and b[3] == 0x24:
             return reg, 'rsp+%#x' % _disp(b, 4, 1), 5
-        if b[:2] == b'\x48\x8d' and b[2] == m32 and b[3] == 0x24:
+        if len(b) >= 4 and b[:2] == b'\x48\x8d' and b[2] == m32 and b[3] == 0x24:
             return reg, 'rsp+%#x' % _disp(b, 4, 4), 8
-    if b[0] in (0x48, 0x4c) and b[1] == 0x8d and b[2] & 0xc7 in (0x44, 0x84) and b[3] == 0x24:
+    if len(b) >= 4 and b[0] in (0x48, 0x4c) and b[1] == 0x8d and b[2] & 0xc7 in (0x44, 0x84) and b[3] == 0x24:
         width = 1 if b[2] & 0xc0 == 0x40 else 4
+        if len(b) < 4 + width:
+            raise ValueError('decode requires a complete instruction')
         return 'other', None, 4 + width
     if b[:3] == b'\x48\x89\xdf':
         return 'rdi', 'rbx', 3
@@ -135,11 +149,11 @@ def decode(raw):
         return 'rdi', 'rsp+0x0', 3
     if b[:3] == b'\x48\x89\xde':
         return 'rsi', 'rbx', 3
-    if b[0] in (0x48, 0x4c) and b[1] == 0x89 and b[2] & 0xc7 == 0xc6:
+    if len(b) >= 3 and b[0] in (0x48, 0x4c) and b[1] == 0x89 and b[2] & 0xc7 == 0xc6:
         return 'name_reg', ((b[2] >> 3) & 7) | ((b[0] & 4) << 1), 3
-    if b[:3] == b'\x48\x8b\x54' and b[3] == 0x24:
+    if len(b) >= 4 and b[:3] == b'\x48\x8b\x54' and b[3] == 0x24:
         return 'len_stack', 'rsp+%#x' % _disp(b, 4, 1), 5
-    if b[:3] == b'\x48\x8b\x94' and b[3] == 0x24:
+    if len(b) >= 4 and b[:3] == b'\x48\x8b\x94' and b[3] == 0x24:
         return 'len_stack', 'rsp+%#x' % _disp(b, 4, 4), 8
     return None
 
