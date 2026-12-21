@@ -49,6 +49,10 @@ TAG4_SPANS = (
 
 
 def require(ok: bool, message: str) -> None:
+    if type(ok) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not ok:
         raise ValueError(message)
 
@@ -90,7 +94,7 @@ def collect(binary: Path) -> dict:
         offset = text["offset"] + start - text["address"]
         body = data[offset:offset + end - start]
         insns = list(md.disasm(body, start))
-        require(insns and insns[0].address == start, f"no decode at {start:#x}")
+        require(bool(insns) and insns[0].address == start, f"no decode at {start:#x}")
         require(insns[-1].address + insns[-1].size == end, f"decode does not reach FDE end {end:#x}")
         cursor = start
         for insn in insns:
@@ -128,7 +132,7 @@ def collect(binary: Path) -> dict:
             require(load_va in decoded_by_va, f"missing {variant} source instruction {load_va:#x}")
             require(store_va in decoded_by_va, f"missing {variant} destination instruction {store_va:#x}")
             store = decoded_by_va[store_va]
-            require(store.operands and store.operands[0].type == CS_OP_MEM and
+            require(bool(store.operands) and store.operands[0].type == CS_OP_MEM and
                     store.operands[0].mem.base == X86_REG_RSP and store.operands[0].mem.disp == dst,
                     f"changed {variant} stack destination at {store_va:#x}")
             span_facts.append((variant, f"r8+{src:#x}",
