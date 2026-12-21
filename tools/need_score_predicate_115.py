@@ -43,6 +43,7 @@ Assumptions, stated explicitly (see the work-item README):
   iteration; nothing in this function mutates the object, so the bound
   is constant across iterations for a fixed object.
 """
+from collections import Counter, defaultdict
 
 MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
@@ -91,6 +92,17 @@ def need_sum(first, second, base):
 
 
 def _field(obj, key):
+    # Defaulting dict subclasses fabricate absent fields instead of
+    # raising KeyError: defaultdict auto-inserts its factory value
+    # and Counter returns 0, so a missing flag/count/needs/scores
+    # would be modelled as a known value the object never held.
+    # Probe the underlying dict storage first (no value fetch, so
+    # the single ordered read below is preserved and nothing is
+    # auto-inserted). Plain dicts and tracing dict subclasses keep
+    # the existing read path.
+    if isinstance(obj, (defaultdict, Counter)) and not dict.__contains__(
+            obj, key):
+        raise ValueError("missing object field: %s" % key)
     try:
         return obj[key]
     except KeyError as exc:
@@ -116,10 +128,7 @@ def predicate(obj):
     """The whole 0x5dbd6d0 predicate; returns 1 or 0."""
     if not isinstance(obj, dict):
         raise ValueError("obj must be a dict")
-    try:
-        needs = obj["needs"]
-    except KeyError as exc:
-        raise ValueError("missing object field: %s" % exc.args[0])
+    needs = _field(obj, "needs")
     # needs is the five need ranges in instruction order: a dict
     # would iterate its keys, a str/bytes its characters/byte
     # values, none of which are ranges.
@@ -154,10 +163,7 @@ def predicate(obj):
             return 0
         # The signed branch at 0x5dbd794 returns to the base load
         # at 0x5dbd770 for every admitted index.
-        try:
-            scores = obj["scores"]
-        except KeyError as exc:
-            raise ValueError("missing object field: %s" % exc.args[0])
+        scores = _field(obj, "scores")
         # scores is the double array at [obj+0xf38]: bytes would
         # be scanned as byte values (b"\x01" meets the 1.0
         # threshold), a dict by integer key and a str by
