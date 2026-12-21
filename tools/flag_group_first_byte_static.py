@@ -341,7 +341,9 @@ def decoded_consumer(data):
 def first_byte_value(block):
     """The immediate the segment's entry store writes to the flag
     group's first byte: block A stores 1, block B stores 0."""
-    if block not in FIRST_BYTE:
+    # Only an exact str names a field block: a str subclass
+    # hash/eq-matches 'A'/'B' without being the documented block.
+    if type(block) is not str or block not in FIRST_BYTE:
         raise ValueError('unknown field block')
     return FIRST_BYTE[block]
 
@@ -349,7 +351,10 @@ def first_byte_value(block):
 def formatter_selection(flag_byte):
     """The established (pointer, length, bytes) the pointer
     formatter's two tables assign to a flag byte (#2440)."""
-    if flag_byte not in SELECTIONS:
+    # The flag is one stored byte: bool/float/int-subclass
+    # spellings hash/eq-match index 1 and select 'Warn' without
+    # being the byte the consumer stored.
+    if type(flag_byte) is not int or flag_byte not in SELECTIONS:
         raise ValueError('table index not pinned')
     return SELECTIONS[flag_byte]
 
