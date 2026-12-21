@@ -175,20 +175,32 @@ class Skip(Exception):
     pass
 
 
+# ---------------------------------------------------------------- spec domains
+def _check_int(value, label, lo=0, hi=M64):
+    if type(value) is not int or not lo <= value <= hi:
+        raise ValueError(f"{label} must be an exact integer in {lo}..{hi}")
+    return value
+
+
+def _check_bytes(value, label, size):
+    if type(value) is not bytes or len(value) != size:
+        raise ValueError(f"{label} must be exact bytes of length {size}")
+    return value
+
+
 def words_for(end_bytes):
-    if type(end_bytes) is not int:
-        raise ValueError('words_for requires exact int end_bytes')
+    _check_int(end_bytes, "words_for end_bytes")
     return (end_bytes >> 5) + (1 if end_bytes & 31 else 0)
 
 
 def limbs_ok(word):
-    if type(word) is not int:
-        raise ValueError('limbs_ok requires exact int word')
+    _check_int(word, "limbs_ok word", 0, (1 << 256) - 1)
     return word >> 64 == 0
 
 
 def jump_target(c, word):
     """Destination checks shared by JUMP and JUMPI: the valid offset, or None."""
+    _check_int(word, "jump_target word", 0, (1 << 256) - 1)
     dest = word & M64 if (word >> 64 == 0 or "jump_ignore_high" in c["mut"]) else M64
     if dest >= c["ana_len"] + (1 if "jump_len_inclusive" in c["mut"] else 0):
         return None
@@ -197,7 +209,54 @@ def jump_target(c, word):
     return dest
 
 
+_CASE_FIELDS = ("op", "table", "stack", "len", "pcoff", "pc", "code", "spec", "start",
+                "ana_len", "bitmap", "borrow", "base", "words", "interp", "host", "ana",
+                "mlen", "buf")
+
+
+def _check_case(c, mut):
+    """Refuse model state the harness cannot spell instead of aliasing honest cases.
+
+    Every field mirrors one fixed-width interpreter, host, analysis or buffer
+    slot that run_case packs into the machine: spec is the spec byte, pc,
+    start, base, words, borrow and mlen are u64 fields, the stack holds
+    1024 words, the jump bitmap covers 2048 code bytes, and the buffers have
+    the sizes the machine regions are built with.
+    """
+    if type(c) is not dict:
+        raise ValueError("model case must be an exact dict")
+    missing = [f for f in _CASE_FIELDS if f not in c]
+    if missing:
+        raise ValueError(f"model case is missing fields: {', '.join(missing)}")
+    if type(mut) is not frozenset or not mut <= _MUTANT_NAMES:
+        raise ValueError("model mut must be a frozenset of known mutant names")
+    _check_int(c["op"], "case op", 0, 255)
+    if c["op"] not in OPS:
+        raise ToolError(f"opcode {c['op']:#x} outside the model")
+    if type(c["table"]) is not str or c["table"] not in {name for name, _ in TABLES}:
+        raise ValueError("case table must be one of the modelled handler tables")
+    _check_bytes(c["stack"], "case stack", STACK_BYTES)
+    _check_bytes(c["buf"], "case buf", BUFSZ + 64)
+    _check_bytes(c["code"], "case code", 0x200)
+    _check_bytes(c["bitmap"], "case bitmap", 0x100)
+    _check_bytes(c["interp"], "case interp", 0x400)
+    _check_bytes(c["host"], "case host", 0x400)
+    _check_bytes(c["ana"], "case ana", 0x80)
+    _check_int(c["len"], "case len")
+    _check_int(c["spec"], "case spec", 0, 255)
+    _check_int(c["pc"], "case pc")
+    _check_int(c["start"], "case start")
+    _check_int(c["pcoff"], "case pcoff", 0, 0x1ff)
+    _check_int(c["ana_len"], "case ana_len", 0, 0x800)
+    _check_int(c["borrow"], "case borrow")
+    _check_int(c["base"], "case base")
+    _check_int(c["words"], "case words")
+    _check_int(c["mlen"], "case mlen")
+    return c
+
+
 def model(c, mut=frozenset()):
+    _check_case(c, mut)
     c = dict(c, mut=mut)
     stk = bytearray(c["stack"])
     mem = bytearray(c["buf"])
@@ -205,9 +264,12 @@ def model(c, mut=frozenset()):
     st = {"pc": c["pc"], "borrow": c["borrow"], "words": c["words"], "events": [], "boundary": None}
 
     def get(i):
+        _check_int(i, "stack index", 0, 0x3ff)
         return int.from_bytes(stk[32 * i:32 * i + 32], "little")
 
     def put(i, v):
+        _check_int(i, "stack index", 0, 0x3ff)
+        _check_int(v, "stack value", 0, (1 << 256) - 1)
         stk[32 * i:32 * i + 32] = v.to_bytes(32, "little")
 
     def done(ret, length=None):
@@ -237,13 +299,15 @@ def model(c, mut=frozenset()):
                 return done(0x2b)
         if n > (0x3fe if "push_limit" in mut else 0x3ff):
             return done(0x2d)
+        if c["pcoff"] + k > len(c["code"]):
+            raise ValueError("push immediate runs past the code buffer")
         data = c["code"][c["pcoff"]:c["pcoff"] + k]
         if op == 0x5f:
             value = 1 if "push0_nonzero" in mut else 0
         else:
             value = int.from_bytes(data, "little" if "push_little" in mut else "big")
             if "push_pc_stay" not in mut:
-                st["pc"] = c["pc"] + k
+                st["pc"] = (c["pc"] + k) & M64
         put(n, value)
         return done(0, n + 1)
     if 0x80 <= op <= 0x8f:
@@ -537,8 +601,15 @@ def mem_offset(rng, c, width):
 
 def stack_set(c, items):
     """Write the listed words (index -> value) into the case stack."""
+    if type(c) is not dict or "stack" not in c:
+        raise ValueError("stack_set case must be an exact dict with a stack")
+    _check_bytes(c["stack"], "case stack", STACK_BYTES)
+    if type(items) is not dict:
+        raise ValueError("stack_set items must be an exact dict")
     buf = bytearray(c["stack"])
     for i, v in items.items():
+        _check_int(i, "stack index", 0, 0x3ff)
+        _check_int(v, "stack value", 0, (1 << 256) - 1)
         buf[32 * i:32 * i + 32] = v.to_bytes(32, "little")
     c["stack"] = bytes(buf)
 
@@ -639,8 +710,9 @@ COUNTS = {"mem": 250, "jump": 180, "push": 50, "other": 50}
 
 
 def count_for(op):
-    if type(op) is not int:
-        raise ValueError('count_for requires exact int op')
+    _check_int(op, "count_for op", 0, 255)
+    if op not in OPS:
+        raise ValueError("count_for op must be a modelled opcode")
     if op in (0x51, 0x52, 0x53):
         return COUNTS["mem"]
     if op in (0x56, 0x57):
@@ -703,6 +775,7 @@ MUTANTS = (("push_limit", 0x60), ("push_little", 0x61), ("push_pc_stay", 0x60), 
            ("mload_little", 0x51), ("mload_base_ignored", 0x51), ("expand_skipped", 0x52),
            ("mstore_len_keep", 0x52), ("mstore_borrow_left", 0x52), ("mstore8_end_off", 0x53),
            ("mstore8_high", 0x53), ("env_gate_low", 0x46), ("addr_little", 0x30))
+_MUTANT_NAMES = frozenset(name for name, _ in MUTANTS)
 CORRUPT_OPS = (0x50, 0x51, 0x52, 0x53, 0x56, 0x57, 0x58, 0x59, 0x5f, 0x60, 0x61, 0x7f, 0x80, 0x81, 0x8f, 0x90,
                0x91, 0x9f, 0x30, 0x34, 0x46, 0x4a, 0x36, 0x5a, 0x38, 0x33, 0x42, 0x45)
 SWAPS = ((0x60, 0x61), (0x80, 0x81), (0x90, 0x91), (0x51, 0x52), (0x50, 0x5b), (0x56, 0x57), (0x30, 0x33),
