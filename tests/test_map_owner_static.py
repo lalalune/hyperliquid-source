@@ -124,6 +124,34 @@ class MapOwnerTests(unittest.TestCase):
         self.assertFalse(subject.drain_should_free(0x8000000000000000))
         self.assertTrue(subject.drain_should_free(0x5000))
 
+    def test_exact_qword_handle_models(self):
+        # Native qwords read exactly: bool/subclass/float
+        # spellings, negatives, and 2**64 never alias or wrap.
+        class IntSubclass(int):pass
+        class DictSubclass(dict):pass
+        handle={'root':0x5000,'height':2,'size':7}
+        bad=[lambda:subject.initialise_handle(True),
+             lambda:subject.initialise_handle(-1),
+             lambda:subject.initialise_handle(1<<64),
+             lambda:subject.initialise_handle(3.0),
+             lambda:subject.insert_into_empty(handle,True),
+             lambda:subject.insert_existing(DictSubclass(handle)),
+             lambda:subject.insert_existing({**handle,'extra':0}),
+             lambda:subject.insert_existing({**handle,'size':True}),
+             lambda:subject.insert_existing(
+                 {**handle,'size':(1<<64)-1}),
+             lambda:subject.root_split(
+                 {**handle,'height':(1<<64)-1},0x9000),
+             lambda:subject.root_split(handle,IntSubclass(0x9000)),
+             lambda:subject.phase2_probe_present(float(1<<63)),
+             lambda:subject.phase2_probe_present(True),
+             lambda:subject.drain_should_free(False),
+             lambda:subject.drain_should_free(float(1<<63)),
+             lambda:subject.drain_should_free(-1)]
+        for make in bad:
+            with self.assertRaisesRegex(ValueError,'exact'):
+                make()
+
     def test_slot_binding_counterfactual(self):
         changed=bytearray(self.data);changed[self.rela_field_offset(subject.ALLOC_SLOT,16)]^=1
         with self.assertRaisesRegex(ValueError,'slot binding'):

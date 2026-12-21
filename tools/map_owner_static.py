@@ -253,13 +253,28 @@ def _pins(data,table):
             for name,(site,expected) in table.items()}
 
 
+def _qword(value,name):
+    # A native qword read exactly: bool/int-subclass/float
+    # spellings never alias, and no value wraps past 2**64.
+    if type(value) is not int or not 0<=value<(1<<64):
+        raise ValueError(f'{name} must be an exact qword')
+    return value
+
+
+def _handle(handle):
+    if type(handle) is not dict or set(handle)!={'root','height','size'}:
+        raise ValueError('handle must be an exact root/height/size dict')
+    return {name:_qword(handle[name],name)
+            for name in ('root','height','size')}
+
+
 def initialise_handle(height):
     """The consumer's field-loop head, modelling the pinned
     stores: the root and the element count are zeroed in the
     body at every iteration; the height word is never stored
     by the consumer, so it keeps whatever the insert family
     last wrote through the handle pointer."""
-    return {'root':0,'height':height,'size':0}
+    return {'root':0,'height':_qword(height,'height'),'size':0}
 
 
 def insert_into_empty(handle,node):
@@ -268,15 +283,18 @@ def insert_into_empty(handle,node):
     through the handle pointer, the height word is zeroed
     through the same pointer, and the common exit increments
     the element count through the pointer."""
-    return {'root':node,'height':0,'size':handle['size']+1}
+    handle=_handle(handle)
+    return {'root':_qword(node,'node'),'height':0,
+            'size':_qword(handle['size']+1,'size')}
 
 
 def insert_existing(handle):
     """The delegate's non-split path, modelling the pinned
     bytes: no handle word is written by the delegate, and the
     insert's common exit still increments the count."""
+    handle=_handle(handle)
     return {'root':handle['root'],'height':handle['height'],
-            'size':handle['size']+1}
+            'size':_qword(handle['size']+1,'size')}
 
 
 def root_split(handle,new_root):
@@ -285,8 +303,10 @@ def root_split(handle,new_root):
     0x180-byte root replaces the old root word, and the
     height word is stored incremented by one; the insert's
     common exit increments the count."""
-    return {'root':new_root,'height':handle['height']+1,
-            'size':handle['size']+1}
+    handle=_handle(handle)
+    return {'root':_qword(new_root,'new_root'),
+            'height':_qword(handle['height']+1,'height'),
+            'size':_qword(handle['size']+1,'size')}
 
 
 def phase2_probe_present(entry_capacity):
@@ -294,7 +314,7 @@ def phase2_probe_present(entry_capacity):
     the walk reads only the found entry's capacity word and
     branches on whether it equals the sentinel; the entry is
     present exactly when the capacity differs."""
-    return entry_capacity!=SENTINEL
+    return _qword(entry_capacity,'entry_capacity')!=SENTINEL
 
 
 def drain_should_free(pointer_word):
@@ -302,7 +322,7 @@ def drain_should_free(pointer_word):
     compares: a collected element's buffer is freed through
     the dealloc slot unless the checked word is 0 or the
     sentinel."""
-    return pointer_word not in (0,SENTINEL)
+    return _qword(pointer_word,'pointer_word') not in (0,SENTINEL)
 
 
 def handle_census(data):
