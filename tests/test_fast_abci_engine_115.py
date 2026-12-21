@@ -173,5 +173,22 @@ class RangeFastEngineTest(unittest.TestCase):
         self.assertEqual(packet.disp_count(elf, 0x400000, 0x400100, 0x100), 1)
         self.assertEqual(packet.direct_callers(elf, 0x400115), [0x400010])
 
+    def test_duplicate_relative_relocation_refused(self):
+        import struct as _struct
+        elf = bytearray(self._elf())
+        # Rela entries sit at file offset 0x200 (24 bytes each):
+        # give the first a valid addend, then point the second at
+        # the same slot with a different addend. The duplicate
+        # must refuse instead of overwriting the first target.
+        _struct.pack_into('<q', elf, 0x200 + 16, 0x402000)
+        _struct.pack_into('<Q', elf, 0x200 + 24, 0x401000)
+        _struct.pack_into('<q', elf, 0x200 + 24 + 16, 0x403000)
+        with self.assertRaises(ValueError):
+            packet.relative_relocations(bytes(elf))
+        # The single-entry spelling still resolves.
+        _struct.pack_into('<Q', elf, 0x200 + 24, 0x401008)
+        self.assertEqual(packet.relative_relocations(bytes(elf)),
+                         {0x401000: 0x402000, 0x401008: 0x403000})
+
 if __name__ == '__main__':
     unittest.main()
