@@ -268,3 +268,31 @@ def test_exact_span_shapes_and_nested_options_refused():
     assert slot12_emit("", "bbt", ";", 0, 1) == "bbt"
     assert slot12_emit("", "", ";", 0, 0) == ""
     assert slot12_emit("", "bbt", ";", "", 0) == "bbt"
+
+
+def test_resolve_field_store_exact_shape():
+    class LyingStore(dict):
+        def __getitem__(self, key):
+            return "fabricated"
+
+    class SubInt(int):
+        pass
+
+    # Non-exact store shapes refuse on the deref arm instead of
+    # fabricating/spelling the target pointer.
+    for bad_store, base in ((LyingStore(), 0x1000), (["a", "b"], 1),
+                            ("ab", 1), (b"ab", 1)):
+        with pytest.raises(ValueError):
+            resolve_field(bad_store, base, 0, 0x200)
+    # Bool/float/int-subclass keys hash-equal the qword address
+    # without being the stored slot: missing-slot KeyError.
+    for bad_key, base in ((4096.0, 0x1000), (True, 1),
+                          (SubInt(0x1000), 0x1000)):
+        with pytest.raises(KeyError):
+            resolve_field({bad_key: "spelled"}, base, 0, 0x200)
+    # Exact store/key behaviour is unchanged, and the store stays
+    # unread on the non-deref and null-base arms.
+    assert resolve_field({0x1008: "target-obj"}, 0x1000, 8, 0x200) == "target-obj"
+    assert resolve_field({0x1008: None}, 0x1000, 8, 0x200) is None
+    assert resolve_field(LyingStore(), 0x1000, 8, 0) == 0x1008
+    assert resolve_field(LyingStore(), None, 8, 0x200) is None
