@@ -282,3 +282,36 @@ def test_holder_and_inner_must_be_exact_dicts():
     holder = {"inner": inner, "flag10": 0}
     lazy_init(holder)
     assert inner["field18"] == 50 and holder["flag10"] == 1
+
+
+def test_pointer_qword_rejects_bool_and_int_subclass():
+    class Pointer(int):
+        pass
+
+    # False/Pointer(0) spell the null qword [inner] but read as
+    # live, so the callback subtracted on a null pointer; True
+    # aliased qword 1. Exact ints and opaque tokens still work.
+    for bad in (False, True, Pointer(0), Pointer(1)):
+        inner = {"first": bad, "field20": 0, "field18": 100}
+        try:
+            callback(inner, 7)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("first accepted: %r" % (bad,))
+        assert inner["field18"] == 100
+        holder = {"inner": {"first": bad, "field20": 0, "field18": 100},
+                  "cb_arg": 7, "flag10": 0}
+        try:
+            lazy_init(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("lazy first accepted: %r" % (bad,))
+        assert holder["flag10"] == 0
+    inner = {"first": "obj", "field20": 0, "field18": 100}
+    callback(inner, 7)
+    assert inner["field18"] == 93
+    inner = {"first": 0, "field20": 0, "field18": 100}
+    callback(inner, 7)
+    assert inner["field18"] == 100
