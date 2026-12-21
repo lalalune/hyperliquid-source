@@ -705,12 +705,28 @@ def bijective_hash2x64_model(a, b, c):
     out1 = _avalanche(r ^ (r >> 37))
     return out1, out2
 
+def _exact_id_words(w0, w1, w2, flag):
+    # The id is three qwords plus a bool flag. Validate before any
+    # arithmetic: bool w0/w1 alias 1/0 through the salt addition
+    # (True + SALT is a plain int, so bijective_hash2x64's exact
+    # check never sees it), an int subclass can spell a different
+    # word through __add__, w2 was returned raw on the flag-False
+    # arm (even a str/float), and a truthy non-bool flag ("no", 2)
+    # took the third-word arm the native bool never spells.
+    if type(w0) is not int or type(w1) is not int or type(w2) is not int:
+        raise ValueError("unique-id words must be exact integers")
+    if type(flag) is not bool:
+        raise ValueError("unique-id flag must be an exact bool")
+    return w0 & MASK64, w1 & MASK64, w2 & MASK64, flag
+
+
 def to_external(w0, w1, w2, flag):
     """Transliteration of InternalUniqueIdToExternal at 0x61b0260.
 
     Transforms the 24-byte id in place; returns (w0', w1', w2').
     flag False leaves the third word untouched.
     """
+    w0, w1, w2, flag = _exact_id_words(w0, w1, w2, flag)
     a = (w1 + SALT_W1) & MASK64
     b = (w0 + SALT_W0) & MASK64
     out1, out2 = bijective_hash2x64(a, b, 0)
@@ -720,6 +736,7 @@ def to_external(w0, w1, w2, flag):
 
 def to_external_model(w0, w1, w2, flag):
     """Independent model of InternalUniqueIdToExternal (same staging)."""
+    w0, w1, w2, flag = _exact_id_words(w0, w1, w2, flag)
     a = (w1 + SALT_W1) & MASK64
     b = (w0 + SALT_W0) & MASK64
     out1, out2 = bijective_hash2x64_model(a, b, 0)
@@ -733,6 +750,10 @@ def encode_unique_id_bytes(w0, w1, w2, flag):
     24 little-endian bytes (w0, w1, w2) when flag is set, else
     16 bytes (w0, w1).
     """
+    # Same exact qword/bool gate as to_external: struct.pack alone
+    # accepts bool/int-subclass words, and a truthy non-bool flag
+    # spelled the 24-byte form.
+    w0, w1, w2, flag = _exact_id_words(w0, w1, w2, flag)
     if flag:
         return struct.pack("<QQQ", w0, w1, w2)
     return struct.pack("<QQ", w0, w1)
