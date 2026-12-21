@@ -325,3 +325,46 @@ def test_hash_strided_view():
             else:
                 raise AssertionError("strided view hashed: %r" % (view,))
     assert _hash_bytes(memoryview(b"hello")) == _hash_bytes(b"hello")
+
+def test_respelled_registry_fields_refused():
+    # A str-subclass key hash-equal to a modelled field name is
+    # not the stored field: respelled UnorderedMap/ObjectLibrary
+    # fields refuse instead of driving find/insert/count.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    def refused(call, label):
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
+
+    for name in ("buckets", "bucket_count"):
+        refused(lambda name=name: respell(UnorderedMap(), name).find(
+            ENVIRONMENT_KEY), "respelled map %s accepted" % name)
+    for name in ("element_count", "next_resize"):
+        refused(lambda name=name: respell(
+            UnorderedMap(), name).find_or_insert(ENVIRONMENT_KEY),
+            "respelled map %s accepted" % name)
+    refused(lambda: respell(UnorderedMap(), "max_load_factor")._rehash(3),
+            "respelled map max_load_factor accepted")
+    # destroyed is write-only in the map model and stays unread.
+    assert respell(UnorderedMap(), "destroyed").find(
+        ENVIRONMENT_KEY) is None
+    for name, call in (("map", lambda reg: reg.count()),
+                       ("locked", lambda reg: reg.count()),
+                       ("_register_done", lambda reg: reg.register()),
+                       ("_default_init_done",
+                        lambda reg: reg.default_init()),
+                       ("name", lambda reg: reg.dispose())):
+        refused(lambda name=name, call=call: call(
+            respell(_fresh_registry(), name)),
+            "respelled registry %s accepted" % name)
+    # name is never read by count.
+    assert respell(_fresh_registry(), "name").count() == (0, 0)
