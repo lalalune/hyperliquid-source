@@ -298,5 +298,44 @@ class Hip3DisabledStateCodec115(unittest.TestCase):
                             codec.recon_record(2, 0, 0, 0, None))
 
 
+class ExactTypeControls(unittest.TestCase):
+    def test_tag_byte_width_and_range(self):
+        # The tag byte selects through the 4-entry jump table:
+        # 256 is stored as byte 0, -1 as byte 255 (past the table,
+        # not a wrap to the last name), and bool is not a tag.
+        self.assertEqual(codec.recon_writer(256, 64, b''),
+                         codec.recon_writer(0, 64, b''))
+        self.assertEqual(codec.recon_record(1, 256, 7, 1, None),
+                         codec.recon_record(1, 0, 7, 1, None))
+        for fn in (lambda: codec.recon_writer(-1, 64, b''),
+                   lambda: codec.recon_writer(4, 64, b''),
+                   lambda: codec.recon_writer(True, 64, b''),
+                   lambda: codec.recon_record(1, -1, 7, 1, None),
+                   lambda: codec.recon_record(1, True, 7, 1, None)):
+            with self.assertRaises(ValueError):
+                fn()
+
+    def test_scalar_widths_and_exact_types(self):
+        # cap/n_reserve are qwords, flag/m are bytes: wider
+        # spellings read at native width, bool/float spellings
+        # and non-bytes prefix/text are refused.
+        self.assertEqual(codec.recon_writer(0, 1 << 64, b''),
+                         codec.recon_writer(0, 0, b''))
+        self.assertEqual(codec.recon_record(257, 0, (1 << 64) + 7, 257, None),
+                         codec.recon_record(1, 0, 7, 1, None))
+        for fn in (lambda: codec.recon_writer(0, True, b''),
+                   lambda: codec.recon_writer(0, 64, bytearray(b'ab')),
+                   lambda: codec.recon_writer(0, 64, [97, 98]),
+                   lambda: codec.recon_record(True, 0, 7, 1, None),
+                   lambda: codec.recon_record(1, 0, 7, True, None),
+                   lambda: codec.recon_record(1, 0, 7, 1, True),
+                   lambda: codec.recon_record(1, 0, 7, 1, 1.0),
+                   lambda: codec.recon_classify(bytearray(b'Na')),
+                   lambda: codec.recon_classify(b'Na', [b'Na'])):
+            with self.assertRaises(ValueError):
+                fn()
+        self.assertEqual(codec.recon_classify(b'Na'), 0)
+
+
 if __name__ == '__main__':
     unittest.main()
