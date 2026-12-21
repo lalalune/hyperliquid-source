@@ -388,6 +388,11 @@ class Image:
         return bytes(self.data[off:off + size])
 
     def expect(self, va, expected, executable=True):
+        # A bool/str va, non-bytes expected or non-bool executable was
+        # read/compared unchecked, so a malformed anchor check could
+        # pass or crash unclearly instead of refusing.
+        if type(va) is not int or type(expected) is not bytes or type(executable) is not bool:
+            raise ValueError('expect requires exact int va, bytes expected and bool executable')
         actual = self.read(va, len(expected), executable)
         require(actual == expected, 'unexpected pinned bytes at ' + hex(va))
         return actual
