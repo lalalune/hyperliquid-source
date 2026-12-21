@@ -133,8 +133,12 @@ def two_run_search(f0, f2, f3, keys, key):
     # keys is the physical record array: bytes would be searched
     # as its byte values, a dict by integer key and a str by
     # character, none of which is a record's first qword. Checked
-    # after the empty arm, which reads no record.
-    if type(keys) not in (list, tuple):
+    # after the empty arm, which reads no record. Identity, not
+    # membership: `type(keys) in (list, tuple)` compares with
+    # ==, so a list subclass whose metaclass __eq__ lies would
+    # pass and its __getitem__ could spell record keys other
+    # than the stored ones.
+    if type(keys) is not list and type(keys) is not tuple:
         raise ValueError("keys must be an exact list/tuple: %r" % (keys,))
     keys = _LazyKeys(keys)
     start = (f2 - f0) & MASK if f2 >= f0 else f2
