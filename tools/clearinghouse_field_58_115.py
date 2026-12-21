@@ -23,6 +23,7 @@ executed; objdump and readelf are not started.
 """
 import argparse
 import json
+import math
 from pathlib import Path
 from types import MappingProxyType
 
@@ -137,9 +138,42 @@ def bind(data):
     }
 
 
+def _check_json(value, seen):
+    # bind() builds the evidence packet from exact dict/str/int/bool
+    # only. json.dumps alone silently coerces int/bool keys to
+    # strings ("1"/"true"), accepts str/int/dict subclasses and
+    # tuples as if they were the stored shapes, emits the invalid
+    # JSON literals NaN/Infinity for non-finite floats, and crashes
+    # raw with TypeError on bytes. Refuse anything but the exact
+    # JSON shapes (finite exact float and exact list included), and
+    # refuse cycles instead of recursing into RecursionError.
+    if type(value) is dict:
+        if id(value) in seen:
+            raise ValueError("result must not contain a cycle")
+        seen.add(id(value))
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError("result keys must be exact strings")
+            _check_json(item, seen)
+        seen.discard(id(value))
+    elif type(value) is list:
+        if id(value) in seen:
+            raise ValueError("result must not contain a cycle")
+        seen.add(id(value))
+        for item in value:
+            _check_json(item, seen)
+        seen.discard(id(value))
+    elif type(value) is float:
+        if not math.isfinite(value):
+            raise ValueError("result floats must be finite")
+    elif type(value) not in (str, int, bool, type(None)):
+        raise ValueError("result values must be exact JSON values")
+
+
 def render(result):
     if type(result) is not dict:
         raise ValueError("result must be an exact dict")
+    _check_json(result, set())
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
