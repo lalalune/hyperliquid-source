@@ -115,6 +115,16 @@ class DerivedByteCalleeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'census'):
             subject.analyze(changed)
 
+    def test_analyze_exact_bytearray_snapshot(self):
+        # Mutated counterfactuals arrive as exact bytearray while
+        # elf_index requires exact bytes: analyze snapshots the
+        # exact spelling, and a bytearray subclass still refuses.
+        self.assertEqual(subject.analyze(bytearray(self.data)),self.report)
+        class Evil(bytearray):
+            pass
+        with self.assertRaisesRegex(ValueError,'ELF64'):
+            subject.analyze(Evil(self.data))
+
     def test_public_identity_rejection_precedes_output(self):
         with tempfile.TemporaryDirectory() as directory:
             p=Path(directory)/'changed';out=Path(directory)/'out'
