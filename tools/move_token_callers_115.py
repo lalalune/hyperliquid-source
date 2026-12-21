@@ -242,7 +242,7 @@ def _strict_value(value, name, path=()):
     elif type(value) is list:
         for item in value:
             _strict_value(item, name, path)
-    elif type(value) not in (str, int, bool) and value is not None:
+    elif type(value) is not str and type(value) is not int and type(value) is not bool and value is not None:
         raise ValueError('%s holds a non-JSON-exact value' % name)
 
 
