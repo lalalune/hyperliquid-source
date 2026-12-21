@@ -186,8 +186,28 @@ def call_slot(it, slot, *args):
     # not hash-alias its way into slot 14.
     if type(slot) is not int:
         raise ValueError("vtable slot must be an exact integer index")
-    name = it.VTABLE[slot]
-    return getattr(it, name)(*args)
+    # Only an exact int key in the class VTABLE is the stored
+    # slot: VTABLE[slot] also found a float/bool/int-subclass
+    # key equal to the slot, and an instance-dict VTABLE (exact
+    # or respelled) shadowed the class table the binary's
+    # vtable pointer names. A respelled slot key or a
+    # str-subclass method name is not a dispatchable slot and
+    # keeps the unknown-slot KeyError.
+    table = None
+    for cls in type(it).__mro__:
+        for key, value in vars(cls).items():
+            if type(key) is str and key == "VTABLE":
+                table = value
+                break
+        if table is not None:
+            break
+    if type(table) is dict:
+        for key, name in table.items():
+            if type(key) is int and key == slot:
+                if type(name) is not str:
+                    raise KeyError(slot)
+                return getattr(it, name)(*args)
+    raise KeyError(slot)
 
 
 class _Delegate(InternalIteratorBase):

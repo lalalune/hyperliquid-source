@@ -316,3 +316,30 @@ def test_dispatch_routes_by_slot_index():
         pass
     else:
         raise AssertionError("slot 99 should not dispatch")
+
+def test_vtable_slot_exact_stored_keys():
+    class Resp(str):
+        pass
+
+    class FloatSlot(InternalIteratorBase):
+        VTABLE = {14.0: "prepare_value"}
+
+    class RespName(InternalIteratorBase):
+        VTABLE = {14: Resp("prepare_value")}
+
+    # A float key equal to slot 14 is not the stored slot, and
+    # a str-subclass method name is not the documented slot
+    # target: both keep the unknown-slot KeyError.
+    for it in (FloatSlot(), RespName()):
+        try:
+            call_slot(it, 14)
+        except KeyError:
+            pass
+        else:
+            raise AssertionError("respelled vtable slot dispatched")
+    # An instance-dict VTABLE never shadows the class table.
+    it = InternalIteratorBase()
+    it.__dict__[Resp("VTABLE")] = {}
+    assert call_slot(it, 14) is True
+    it.__dict__["VTABLE"] = {}
+    assert call_slot(it, 14) is True
