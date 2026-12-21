@@ -276,5 +276,25 @@ class RefreshOwnership(unittest.TestCase):
                     self.assertEqual(path.read_bytes(), before)
 
 
+
+class ReservationLedgerSchemaVersion(unittest.TestCase):
+    def ledger(self, schema_version):
+        return {'schema_version': schema_version, 'coordinator': 'alice',
+                'updated_at': '2026-12-19T00:00:00Z', 'grants': []}
+
+    def test_exact_int_schema_version_passes(self):
+        data = self.ledger(1)
+        self.assertIs(qr.validate_reservations(data, set()), data)
+
+    def test_bool_float_and_int_subclass_schema_versions_refused(self):
+        class One(int):
+            pass
+
+        for schema_version in (True, 1.0, One(1)):
+            with self.subTest(schema_version=repr(schema_version)):
+                with self.assertRaisesRegex(
+                        ValueError, 'reservation ledger requires schema_version 1'):
+                    qr.validate_reservations(self.ledger(schema_version), set())
+
 if __name__ == '__main__':
     unittest.main()
