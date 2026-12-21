@@ -275,5 +275,29 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 next(fn(*args))
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del spec.case crashed malloc() with AttributeError only
+        # after index had advanced and the log had been appended.
+        spec = tool.Spec(tool.Case("collect", argv=(b"a",)))
+        del spec.case
+        with self.assertRaises(ValueError):
+            spec.malloc(8)
+        self.assertEqual(spec.index, 0)
+        self.assertEqual(spec.log, [])
+        case = tool.Case("collect", argv=(b"a",))
+        del case.argv
+        with self.assertRaises(ValueError):
+            tool.Spec(case).collect()
+        rng = tool.Lcg(1)
+        del rng.state
+        with self.assertRaises(ValueError):
+            rng.next(100)
+        spec = tool.Spec(tool.Case("collect", argv=(b"a",)))
+        self.assertEqual(spec.collect()[0], "ok")
+        self.assertEqual(tool.Lcg(1).next(100), tool.Lcg(1).next(100))
+
+
 if __name__ == "__main__":
     unittest.main()
