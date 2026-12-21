@@ -50,6 +50,10 @@ class Mismatch(Exception):
 
 
 def require(ok, message):
+    if type(ok) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not ok:
         raise ValueError(message)
 
@@ -133,7 +137,7 @@ class Decoder:
             return (va, mn, [fix(o, nxt) for o in ops], self.base + nxt)
 
         def reg8(idx, size):
-            require(size != 1 or rex or idx < 4 or idx >= 8, 'high byte register')
+            require(bool(size != 1 or rex or idx < 4 or idx >= 8), 'high byte register')
             return ('r', idx, size)
 
         if 0x50 <= op <= 0x5f:
