@@ -254,6 +254,51 @@ def main():
     check(m.probe(fl_refused, 0, 5) is True
           and fl_refused.index == [10, 20],
           "valid probe still builds the index once")
+    # -- ctors take exact holder/object spellings ---------------------
+    class _SubList(m.FragmentList):
+        pass
+
+    class _SubShared(m.SharedPtr):
+        pass
+
+    class _Duck:
+        frag_end = 0x2000
+        seq_base = 0x3000
+
+    for label, thunk in (
+            ("ctor A subclass list",
+             lambda: m.ctor_a(_SubList(0x2000, 0x3000, [10]),
+                              ICMP, 1, None, 0)),
+            ("ctor A cache as list",
+             lambda: m.ctor_a(cache, ICMP, 1, None, 0)),
+            ("ctor A duck list",
+             lambda: m.ctor_a(_Duck(), ICMP, 1, None, 0)),
+            ("ctor List cache ptr",
+             lambda: m.ctor_list(m.SharedPtr(cache, 0x5000, 1),
+                                 ICMP, 1, None, 0)),
+            ("ctor List subclass holder",
+             lambda: m.ctor_list(_SubShared(fl, 0x5000, 1),
+                                 ICMP, 1, None, 0)),
+            ("ctor Cache list ptr",
+             lambda: m.ctor_cache(m.SharedPtr(fl, 0x5000, 1),
+                                  ICMP, 1, None, 0)),
+            ("ctor Cache subclass holder",
+             lambda: m.ctor_cache(_SubShared(cache, 0x5000, 1),
+                                  ICMP, 1, None, 0)),
+            ("table duck null holder",
+             lambda: m.block_table_new_iterator(
+                 type("D", (), {"ptr": None})(), ICMP, 42, "ub")),
+            ("compaction duck list",
+             lambda: m.compaction_new_iterator(_Duck(), ICMP))):
+        try:
+            thunk()
+        except ValueError:
+            check(True, label + " refused")
+        else:
+            check(False, label + " refused")
+    check(m.block_table_new_iterator(
+        m.SharedPtr(None, None, 0, 0), True, True, "ub") is None,
+        "exact null holder still returns null unread")
     print("%d tests passed" % CHECKS[0])
     return 0
 
