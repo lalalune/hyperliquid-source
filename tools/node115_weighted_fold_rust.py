@@ -54,7 +54,7 @@ def _exact_u64(value,name):
 def _exact_span(values,name):
  # A span is a plain tuple/list of u64 weights; a subclass, dict
  # (sums its keys) or other iterable spells a different span.
- if type(values) not in (tuple,list):raise ValueError(f'{name} must be an exact tuple or list')
+ if type(values) is not tuple and type(values) is not list:raise ValueError(f'{name} must be an exact tuple or list')
  return [_exact_u64(value,name) for value in values]
 def model(status,basis,first,second):
  status=_exact_u64(status,'status');basis=_exact_u64(basis,'basis')
