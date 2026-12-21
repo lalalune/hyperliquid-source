@@ -1,4 +1,5 @@
 import json
+import struct
 import sys
 import tempfile
 import unittest
@@ -69,6 +70,39 @@ class BridgeCallerSourceFields115Tests(unittest.TestCase):
         with patch.object(T, "TARGET_SHA256", "0" * 64):
             with self.assertRaisesRegex(ValueError, "digest mismatch"):
                 T.collect(ROOT / "artifacts/node/115/hl-node")
+
+    def test_relocation_operands_must_be_exact_and_in_bounds(self):
+        data = struct.pack("<QQq", 0x1000, 8, 0x1234) + b"\x00" * 24
+
+        def row(offset=0, size=24):
+            return [{"name": ".rela.dyn", "offset": offset, "size": size}]
+
+        class Name(str):
+            pass
+
+        class Row(dict):
+            pass
+
+        self.assertEqual(T.relative_relocations(data, row()),
+                         {0x1000: (0, 8, 0x1234)})
+        for bad_data, bad_rows in (
+                (bytearray(data), row()),
+                (memoryview(data), row()),
+                (data, tuple(row())),
+                (data, [Row(name=".rela.dyn", offset=0, size=24)]),
+                (data, [{"name": Name(".rela.dyn"), "offset": 0, "size": 24}]),
+                (data, row(offset=-24)),
+                (data, row(size=-24)),
+                (data, row(offset=True)),
+                (data, row(size=24.0)),
+                (data, row(offset=24, size=48)),
+                (data, [{"offset": 0, "size": 24}]),
+                (data, row() + [Row(name=".rela.dyn", offset=0, size=24)]),
+                (data, row() + [{"offset": 0, "size": 24}]),
+                (data, row() + [{"name": Name(".rela.dyn"),
+                                 "offset": 0, "size": 24}])):
+            with self.assertRaises(ValueError):
+                T.relative_relocations(bad_data, bad_rows)
 
     def test_packet_output_is_deterministic(self):
         with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:

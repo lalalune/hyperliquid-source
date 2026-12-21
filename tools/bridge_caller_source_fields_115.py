@@ -58,14 +58,43 @@ def require(ok: bool, message: str) -> None:
 
 
 def section_by_name(rows: list[dict], name: str) -> dict:
+    # rows is the exact list of plain section dicts sections()
+    # returns and name an exact str: a tuple/dict rows, a dict
+    # subclass row, or a str-subclass name/value spells the section
+    # through __iter__/__getitem__/__eq__ instead of holding it, and
+    # a row without a name crashed with KeyError.
+    require(type(rows) is list and type(name) is str,
+            "section rows/name must be exact list/str")
+    # Validate every row before selecting: filtering malformed rows
+    # out would let a valid row plus a malformed duplicate (dict
+    # subclass, nameless, str-subclass name) pass as unambiguous.
+    for row in rows:
+        require(type(row) is dict
+                and any(type(key) is str and key == "name" for key in row)
+                and type(row["name"]) is str,
+                "section rows must be exact dicts with exact str name")
     found = [row for row in rows if row["name"] == name]
     require(len(found) == 1, f"expected one {name} section")
     return found[0]
 
 
 def relative_relocations(data: bytes, rows: list[dict]) -> dict[int, tuple[int, int, int]]:
+    # data is the exact authenticated bytes collect() read: a
+    # bytearray/memoryview spelling is mutable or view-compacted.
+    require(type(data) is bytes, "relocation data must be exact bytes")
     rela = section_by_name(rows, ".rela.dyn")
+    # offset/size are ELF qword fields: exact non-negative ints
+    # inside data. A bool offset read at byte 1, a negative offset
+    # unpacked the buffer tail as .rela.dyn, a negative size
+    # silently yielded no relocations, and float/out-of-bounds
+    # fields crashed raw instead of refusing.
+    for field in ("offset", "size"):
+        require(any(type(key) is str and key == field for key in rela)
+                and type(rela[field]) is int and rela[field] >= 0,
+                f"malformed .rela.dyn {field}")
     require(rela["size"] % 24 == 0, "malformed .rela.dyn size")
+    require(rela["offset"] + rela["size"] <= len(data),
+            "malformed .rela.dyn extent")
     result = {}
     for off in range(rela["offset"], rela["offset"] + rela["size"], 24):
         slot, info, addend = struct.unpack_from("<QQq", data, off)
