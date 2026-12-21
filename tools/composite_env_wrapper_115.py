@@ -95,6 +95,13 @@ MOCK_DIFF_SLOTS = (0, 1, 14)
 def selector_is_atomic(selector_byte):
     """The 0x64ed290 selector: byte 0 selects the lock forms,
     any other byte the plain forms."""
+    # The selector is a native byte: exact integers only, read at
+    # byte width. A bool spelled byte 0/1, an int subclass could
+    # override __and__ to mask a plain byte (1) to 0 and select
+    # the lock forms, and float/str/None crashed raw on the mask
+    # instead of refusing.
+    if type(selector_byte) is not int:
+        raise ValueError("selector_byte must be an exact integer")
     return selector_byte & 0xFF == 0
 
 
