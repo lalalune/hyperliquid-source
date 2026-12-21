@@ -327,6 +327,25 @@ class ExactFieldKeysTest(unittest.TestCase):
         self.assertEqual(spec(case)["state"]["counter"], 8)
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del memory.heap crashed reset() with AttributeError only
+        # after the stack was already refilled.
+        memory = tool.Memory(None)
+        memory.stack[0] = 0
+        del memory.heap
+        with self.assertRaises(ValueError):
+            memory.reset()
+        self.assertEqual(memory.stack[0], 0)
+        with self.assertRaises(ValueError):
+            memory.write(tool.HEAP_BASE, 8, 1)
+        memory = tool.Memory(None)
+        memory.write(tool.HEAP_BASE, 8, 0x1122334455667788)
+        self.assertEqual(memory.read(tool.HEAP_BASE, 8),
+                         0x1122334455667788)
+
+
 if __name__ == "__main__":
     unittest.main()
 
