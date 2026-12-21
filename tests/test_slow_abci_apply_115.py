@@ -93,3 +93,23 @@ class ExactTypeControls(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ExtentExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name supplied
+        # that field through dict lookup. Exact stored keys
+        # behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = {'start': 0x1000, 'end': 0x1100}
+        self.assertEqual(packet.extent([good], 0x1010), (0x1000, 0x1100))
+        for field in ('start', 'end'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                packet.extent([respell(good, field)], 0x1010)
