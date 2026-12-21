@@ -106,5 +106,33 @@ class ExactTypeControls(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'exact'):
                     fn(*args)
 
+    def test_render_exact_evidence_contents(self):
+        # render() checked only the outer dict: json.dumps then
+        # respelled an int key as a string, a tuple as a list, and
+        # str/int/dict subclasses as their face values, emitted
+        # invalid NaN/Infinity tokens, and crashed raw TypeError
+        # on a bytes leaf. Every non-exact spelling now refuses.
+        class LeafStr(str):
+            pass
+        class LeafInt(int):
+            pass
+        class LeafDict(dict):
+            pass
+        cyclic = {}
+        cyclic['self'] = cyclic
+        for bad in ({1: 'x'}, {'a': LeafStr('x')}, {'a': LeafInt(1)},
+                    {'a': (1, 2)}, {'a': LeafDict(b=1)},
+                    {'a': float('nan')}, {'a': float('inf')},
+                    {'a': b'x'}, cyclic):
+            with self.assertRaisesRegex(ValueError, 'exact|acyclic'):
+                packet.render(bad)
+        # Exact evidence still renders byte-identically, including
+        # a shared (non-cyclic) sub-dict rendered twice.
+        shared = {'x': [1, 'a', True, None, 1.5]}
+        self.assertEqual(packet.render({'a': shared, 'b': shared}),
+                         packet.render({'b': {'x': [1, 'a', True, None, 1.5]},
+                                        'a': {'x': [1, 'a', True, None, 1.5]}}))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
