@@ -124,7 +124,8 @@ def model(words, key, count, block):
     # the state with its keys (values ignored), a set spell it in
     # hash order, and a list/bytearray spell the block through
     # int.from_bytes, while a str/None crashes raw.
-    if type(words) not in (list, tuple) or type(block) is not bytes:
+    if (type(words) is not list and type(words) is not tuple) \
+            or type(block) is not bytes:
         raise ValueError('invalid model input')
     if len(words) != 3 or len(block) != 20:
         raise ValueError('invalid model input')
