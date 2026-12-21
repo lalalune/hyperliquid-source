@@ -220,8 +220,31 @@ def bind(data, fdes):
     }
 
 
+def _strict_value(value, name):
+    # The packet bind() returns is exact JSON data only: dicts with
+    # exact str keys, lists, and exact str/int/bool/None leaves.
+    # json.dumps alone silently rewrites an int key to a string, a
+    # tuple to an array, a float/NaN to a non-JSON or inexact
+    # spelling, and subclass containers/scalars to their base type,
+    # so a result nobody bound could render as a canonical packet.
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError('%s keys must be exact strings' % name)
+            _strict_value(item, name)
+    elif type(value) is list:
+        for item in value:
+            _strict_value(item, name)
+    elif type(value) not in (str, int, bool) and value is not None:
+        raise ValueError('%s holds a non-JSON-exact value' % name)
+
+
 def render(result):
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+    _strict_value(result, 'render result')
+    return (json.dumps(result, indent=2, sort_keys=True,
+                       allow_nan=False) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
