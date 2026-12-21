@@ -97,11 +97,26 @@ class Image:
 
 # ------------------------------------------------------------- memory ----
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError -- in some paths only after
+    # state had already moved -- instead of the ValueError every
+    # other malformed state gets. Preflight before anything moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Memory:
     def __init__(self, image):
         self.image, self.pages = image, {}
 
     def _page(self, addr, write):
+        _require_fields(self, "image", "pages")
         key = addr >> 12
         page = self.pages.get(key)
         if page is None:
@@ -116,6 +131,7 @@ class Memory:
         return page
 
     def read(self, addr, n):
+        _require_fields(self, "image", "pages")
         out = bytearray()
         while n:
             lo = addr & 4095
@@ -126,6 +142,7 @@ class Memory:
         return bytes(out)
 
     def write(self, addr, blob):
+        _require_fields(self, "image", "pages")
         pos = 0
         while pos < len(blob):
             lo = addr & 4095

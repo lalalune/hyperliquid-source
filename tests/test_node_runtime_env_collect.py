@@ -162,5 +162,27 @@ class NegativeControlTests(Base):
             t.Cpu(looping).run(t.ARGV_FN)
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refused_before_mutating(self):
+        class Image:
+            def read(self, addr, n):
+                return bytes(n)
+        memory = t.Memory(Image())
+        memory.write(0, b"12345678")
+        del memory.image
+        with self.assertRaises(ValueError):
+            memory.write(4096, b"abcdefgh")
+        self.assertEqual(memory.pages[0][:8], b"12345678")
+        self.assertNotIn(1, memory.pages)
+        memory = t.Memory(Image())
+        del memory.pages
+        with self.assertRaises(ValueError):
+            memory.read(0, 8)
+        memory = t.Memory(Image())
+        memory.write(0, b"12345678")
+        self.assertEqual(memory.read(0, 8), b"12345678")
+
+
 if __name__ == '__main__':
     unittest.main()
