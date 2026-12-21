@@ -82,8 +82,12 @@ def selector_inversion_wrapper(index, selector, link=None, source=None):
     # The source is the documented 4-tuple of raw qwords: unpacking
     # alone would read a dict as its keys (four integer keys pass
     # the exact-int checks and reach the selector as bogus records)
-    # or any other four-element iterable.
-    if type(source) not in (tuple, list) or len(source) != 4:
+    # or any other four-element iterable. Identity, not membership:
+    # `type(source) in (tuple, list)` compares with ==, so a list
+    # subclass whose metaclass __eq__ lies could pass and then spell
+    # different record fields through its own __iter__.
+    if (type(source) is not tuple and type(source) is not list) \
+            or len(source) != 4:
         raise ValueError("source must be an exact (f20, f28, f40, f48) tuple")
     f20, f28, f40, f48 = source
     f20 = _exact_int(f20, "source+0x20")

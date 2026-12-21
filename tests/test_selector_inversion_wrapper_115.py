@@ -189,6 +189,28 @@ def test_malformed_source_shape_refused_before_selector_call():
     check("list source still accepted",
           selector_inversion_wrapper(3, oracle, link=0x1000,
                                      source=[0, 8, 0, 8]) == 1)
+    # A list subclass is not the exact documented container, even
+    # when its metaclass __eq__ lies so that
+    # `type(source) in (tuple, list)` would pass; its __iter__
+    # could spell record fields other than the stored ones.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+        __hash__ = type.__hash__
+
+    class EvilSource(list, metaclass=LyingMeta):
+        def __iter__(self):
+            return iter((0xAA, 8, 0xBB, 8))
+
+    for bad in (EvilSource([0, 8, 0, 8]),):
+        oracle = Capture(0)
+        try:
+            selector_inversion_wrapper(3, oracle, link=0x1000, source=bad)
+            check("lying-metaclass source refused", False)
+        except ValueError:
+            check("lying-metaclass source refused", True)
+        check("no selector call on lying-metaclass source",
+              oracle.calls == [])
 
 
 def test_non_callable_selector_refused_at_call_point():
