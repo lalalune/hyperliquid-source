@@ -164,5 +164,26 @@ class ExactConvertInputs(unittest.TestCase):
         self.assertEqual(h.saturate(-1.0, self.CONSTS), 0)
         self.assertEqual(h.saturate(25.0, self.CONSTS), h.U64)
 
+
+class ExactBandInputs(unittest.TestCase):
+    def test_signed_widened_and_mut_spellings_refused(self):
+        # band_ok(-1, 1, 0) let a signed lower bound pass the band, a
+        # widened lo silently read as an overflowing qword, and non-str
+        # mut entries were silently ignored instead of naming a mutation.
+        low = 0xaae60 * 100
+        for args in ((-1, 1, 0), (1, -1, low), (1, 1, -1),
+                     (h.U64 + 1, 1, 0), (1, h.U64 + 1, low),
+                     (1, 1, h.U64 + 1), (1, 1, low, (1,)),
+                     (1, 1, low, (b"low_mul",))):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                h.band_ok(*args)
+
+    def test_exact_band_inputs_unchanged(self):
+        low = 0xaae60 * 100
+        self.assertTrue(h.band_ok(1, 1, low))
+        self.assertTrue(h.band_ok(0, 0, 0))
+        self.assertFalse(h.band_ok(1, 1, low - 1))
+        self.assertFalse(h.band_ok(h.U64, h.U64, h.U64))
+
 if __name__ == "__main__":
     unittest.main()
