@@ -91,6 +91,18 @@ def _check_deque_shape(slots, start, finish):
             and (type(chunk) is not list or len(chunk) != CHUNK_SLOTS)
             for chunk in slots):
         raise ValueError("slots must be a list of chunks or None")
+    # Each non-null map slot points at its own chunk allocation:
+    # the same chunk list in two slots made a store through the
+    # finish node appear in the other node too, a deque state no
+    # map of distinct chunk pointers can spell. Repeated None
+    # slots stay fine -- they are the map's empty entries.
+    seen = set()
+    for chunk in slots:
+        if chunk is None:
+            continue
+        if id(chunk) in seen:
+            raise ValueError("map slots alias the same chunk")
+        seen.add(id(chunk))
     for name, pos in (("start", start), ("finish", finish)):
         if type(pos) is not tuple or len(pos) != 2 or any(
                 type(v) is not int for v in pos) or pos[0] < 0 \
