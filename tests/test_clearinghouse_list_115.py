@@ -152,6 +152,19 @@ class ExactTypeControls(unittest.TestCase):
                     {'a': Keys([1])}):
             with self.assertRaisesRegex(ValueError, 'render requires exact'):
                 packet.render(bad)
+        cyclic_dict = {}
+        cyclic_dict['self'] = cyclic_dict
+        cyclic_list = []
+        cyclic_list.append(cyclic_list)
+        for bad in ({'a': cyclic_dict}, {'a': cyclic_list},
+                    {'a': '\ud800'}, {'\udfff': 1}):
+            with self.assertRaisesRegex(ValueError, 'render requires exact'):
+                packet.render(bad)
+        shared = {'b': 2}
+        self.assertEqual(
+            packet.render({'a': shared, 'c': [shared]}),
+            b'{\n  "a": {\n    "b": 2\n  },\n'
+            b'  "c": [\n    {\n      "b": 2\n    }\n  ]\n}\n')
 
 if __name__ == '__main__':
     unittest.main()
