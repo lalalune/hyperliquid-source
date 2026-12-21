@@ -96,6 +96,17 @@ def parse_eh_frame(data):
     return out
 
 
+def _range_num(x):
+    # isinstance(True, int) is True, so bool bounds were collected
+    # as plausible ints, while float/None bounds crashed with a
+    # bare TypeError. Require an exact int or a hex str instead.
+    if type(x) is str:
+        return int(x, 16)
+    if type(x) is int:
+        return x
+    raise ValueError("range bound requires exact int or hex str")
+
+
 def collect_ranges(node, out, in_exhibits=False):
     """Range-only collector: exhibited windows only, never fde/census
     metadata. Mirrors packet #253's recursive collector plus the
@@ -110,24 +121,21 @@ def collect_ranges(node, out, in_exhibits=False):
                     val.values() if isinstance(val, dict) else [])
                 for e in items:
                     if isinstance(e, dict):
-                        def num(x):
-                            return x if isinstance(x, int) else int(x, 16)
-
                         if "range" in e:
                             r = e["range"]
                             if isinstance(r, list):
-                                out.append((num(r[0]), num(r[1])))
+                                out.append((_range_num(r[0]), _range_num(r[1])))
                             else:
                                 a, b = r.split("..")
                                 out.append((int(a, 16), int(b, 16)))
                         elif "start" in e and "end" in e:
-                            out.append((num(e["start"]), num(e["end"])))
+                            out.append((_range_num(e["start"]), _range_num(e["end"])))
                 collect_ranges(val, out, in_exhibits=True)
             else:
                 collect_ranges(val, out, in_exhibits)
     elif isinstance(node, list):
         if in_exhibits and len(node) == 2 and all(
-                isinstance(x, int) for x in node):
+                type(x) is int for x in node):
             out.append((node[0], node[1]))
         for item in node:
             collect_ranges(item, out, in_exhibits)
