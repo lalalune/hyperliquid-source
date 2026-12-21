@@ -480,5 +480,27 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             TOOL_MOD.fail("checked fact")
 
+
+class DeletedFieldControls(_ut.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del machine.writes crashed store() with AttributeError
+        # only after the region buffer had already been written.
+        machine = TOOL_MOD.Machine(None)
+        addr = TOOL_MOD.STACK_TOP - 0x100
+        del machine.writes
+        with self.assertRaises(ValueError):
+            machine.store(addr, 8, 0x1122334455667788)
+        self.assertEqual(bytes(machine.regions[0][2][-0x100:-0x100 + 8]), bytes(8))
+        machine = TOOL_MOD.Machine(None)
+        rsp = machine.regs[4]
+        del machine.regions
+        with self.assertRaises(ValueError):
+            machine.push(1)
+        self.assertEqual(machine.regs[4], rsp)
+        machine = TOOL_MOD.Machine(None)
+        machine.store(addr, 8, 0x1122334455667788)
+        self.assertEqual(machine.load(addr, 8), 0x1122334455667788)
+
+
 if __name__ == "__main__":
     unittest.main()
