@@ -49,6 +49,13 @@ def fail(msg):
 
 
 def text_at(va, n, delta):
+    # bool/float va, n or delta silently seek/read the wrong bytes:
+    # text_at(True, 4, 0) reads at offset 1, n=True reads 1 byte,
+    # n=-1 reads to EOF, delta=True shifts the seek by one.
+    if type(va) is not int or type(n) is not int or type(delta) is not int:
+        raise TypeError('text_at requires exact int va, n and delta')
+    if delta < 0 or va < delta or n < 0:
+        raise ValueError('text_at requires va >= delta >= 0 and n >= 0')
     with NODE.open("rb") as fh:
         fh.seek(va - delta)
         return fh.read(n)
