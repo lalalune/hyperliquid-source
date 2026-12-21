@@ -645,6 +645,20 @@ def decode_range(image, start, end):
     return rows
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError -- in some paths only after
+    # state had already moved -- instead of the ValueError every
+    # other malformed state gets. Preflight before anything moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Memory:
     def __init__(self, image):
         self.image = image
@@ -656,12 +670,14 @@ class Memory:
         self.overlay = None
 
     def reset(self, used=HEAP_SIZE):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         """Refill the stack and the first `used` heap bytes; the rest must still be untouched."""
         _exact_int("reset used", used, 0, HEAP_SIZE)
         self.stack[:] = self.fresh[0]
         self.heap[:used] = memoryview(self.fresh[1])[:used]
 
     def locate(self, addr, count):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         if type(addr) is not int or type(count) is not int or count < 0:
             raise Halt("memory access requires exact int address and count >= 0")
         if self.stack_base <= addr and addr + count <= STACK_TOP:
@@ -673,21 +689,25 @@ class Memory:
         return None, 0
 
     def read(self, addr, count):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         return int.from_bytes(self.bytes_at(addr, count), "little")
 
     def write(self, addr, count, value):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         buffer, at = self.locate(addr, count)
         if buffer is None:
             raise Halt("write outside stack and heap: %#x" % addr)
         buffer[at:at + count] = (value & MASK.get(count, (1 << (8 * count)) - 1)).to_bytes(count, "little")
 
     def put_bytes(self, addr, data):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         buffer, at = self.locate(addr, len(data))
         if buffer is None:
             raise Halt("write outside stack and heap: %#x" % addr)
         buffer[at:at + len(data)] = data
 
     def bytes_at(self, addr, count):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         buffer, at = self.locate(addr, count)
         if buffer is not None:
             return bytes(buffer[at:at + count])
@@ -700,6 +720,7 @@ class Memory:
         return bytes(self.image.blob[offset:offset + count])
 
     def copy(self, dst, src, count):
+        _require_fields(self, "image", "stack", "heap", "stack_base", "fresh", "statics", "overlay")
         self.put_bytes(dst, self.bytes_at(src, count))
 
 class Machine:
