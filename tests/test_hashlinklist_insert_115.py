@@ -217,6 +217,40 @@ def test_chain_exhausted():
         run_transform_chain([None, None], b"0123456789abcdef")
 
 
+def test_chain_nodes_exact_container_and_callable():
+    key = bytes(range(24))
+    # A dict aliases the chain through its keys, a str through its
+    # characters, a generator has no len() for the exhausted arm,
+    # and a list subclass spells a different chain through
+    # __iter__ than it stores; none is the documented node list.
+    class LyingList(list):
+        def __iter__(self):
+            return iter([identity_transform])
+
+    for bad in ({None: 1, identity_transform: 2}, "ab",
+                (node for node in [None]), LyingList([None, None]),
+                5, None):
+        with pytest.raises(ValueError):
+            run_transform_chain(bad, key)
+    # A reached non-callable node is refused, not a raw TypeError;
+    # nodes past the terminal stay unread.
+    for bad_node in (5, True, "terminal"):
+        with pytest.raises(ValueError):
+            run_transform_chain([None, bad_node], key)
+    assert run_transform_chain([identity_transform, 5], key) == (key, 16)
+    # Exact list/tuple chains hash as before.
+    assert run_transform_chain((None, identity_transform), key) == (key, 8)
+    # The ctor refuses the same spellings instead of list()-ing a
+    # chain out of characters/keys/items.
+    for bad in ("ab", {identity_transform: 1},
+                (node for node in [identity_transform]), 5):
+        with pytest.raises(ValueError):
+            HashLinkListRep(1, transform_nodes=bad)
+    assert HashLinkListRep(
+        1, transform_nodes=(identity_transform,)).transform_nodes == [
+            identity_transform]
+
+
 def test_chain_thirteen_hop_unrolling():
     # The host unrolls 13 hops before calling the 13th node's slot;
     # the model walks the list, which is observationally identical.
