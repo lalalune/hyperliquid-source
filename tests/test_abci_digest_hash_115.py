@@ -209,5 +209,20 @@ class TruncatedInputRegressionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render([1, 2])
 
+    def test_render_refuses_cyclic_values(self):
+        # Cyclic exact containers recursed until RecursionError
+        # instead of the documented ValueError; a shared acyclic
+        # sub-record still renders in each place it appears.
+        cyclic = {}
+        cyclic['a'] = cyclic
+        loop = []
+        loop.append(loop)
+        for bad in (cyclic, {'a': loop}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        shared = {'x': 1}
+        self.assertEqual(packet.render({'a': shared, 'b': shared}),
+                         b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
