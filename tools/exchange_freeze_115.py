@@ -18,7 +18,10 @@ class Machine(cpu.Machine):
   # Selected ROR64 immediates only; count3 is the actual corruption control.
   # Intel SDM Vol2B RCL/RCR/ROL/ROR: CF=MSB, OF undefined for count>1,
   # other modeled flags unchanged. No shared evaluator change.
-  if bits!=64 or count not in (3,4) or value is None:raise ValueError('outside selected ROR64 domain')
+  # The rotated operand is a qword register value: a spelling
+  # outside u64 would wrap its high bits into the result (and
+  # set CF from a bit no qword holds) instead of refusing.
+  if bits!=64 or count not in (3,4) or type(value) is not int or not 0<=value<=cpu.U64:raise ValueError('outside selected ROR64 domain')
   result=((value>>count)|(value<<(64-count)))&cpu.U64
   self.flags=[bool(result>>63),self.flags[1],self.flags[2],None]
   return result
