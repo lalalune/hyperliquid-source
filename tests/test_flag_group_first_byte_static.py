@@ -197,3 +197,39 @@ class PinExactTests(_ut.TestCase):
         ns['_pin'](b'ab', 0, 0, '61', 'checked pin')
         ns['_pin'](bytearray(b'ab'), 0, 1, '62', 'checked pin')
 
+
+
+class _I(int):
+    pass
+
+
+def _load_selection():
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "flag_group_first_byte_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if (isinstance(n, _ast.Assign)
+                 and getattr(n.targets[0], "id", "") in ("SELECTIONS", "FIRST_BYTE"))
+             or (isinstance(n, _ast.FunctionDef)
+                 and n.name in ("first_byte_value", "formatter_selection",
+                                "selection_for_block"))]
+    ns = {}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]),
+                 "flag_group_first_byte_static.py", "exec"), ns)
+    return ns
+
+
+class SelectionExactTests(_ut.TestCase):
+    def test_selection_exact(self):
+        ns = _load_selection()
+        # bool/float/int-subclass spellings are not the stored byte,
+        # and a str subclass is not the documented field block.
+        for bad in (True, False, 1.0, 0.0, _I(1)):
+            with self.assertRaisesRegex(ValueError, "not pinned"):
+                ns["formatter_selection"](bad)
+        for bad in (_S("A"), _S("B")):
+            with self.assertRaisesRegex(ValueError, "unknown field block"):
+                ns["first_byte_value"](bad)
+            with self.assertRaisesRegex(ValueError, "unknown field block"):
+                ns["selection_for_block"](bad)
+        self.assertEqual(ns["formatter_selection"](1)[2], b"Warn")
+        self.assertEqual(ns["selection_for_block"]("B")["text"], "Error")
