@@ -191,5 +191,14 @@ class PostPassesExactTypeTests(unittest.TestCase):
             subject.taken(EvilStr('ja'), 0.0, 0.0)
 
 
+
+class NonFiniteF64Tests(unittest.TestCase):
+    def test_nan_and_inf_refused(self):
+        for bad in (math.nan, math.inf, -math.inf):
+            with self.assertRaises(ValueError):
+                subject._f64(bad, 'probe')
+        self.assertEqual(subject._f64(0.4, 'probe'), 0.4)
+
+
 if __name__ == '__main__':
     unittest.main()
