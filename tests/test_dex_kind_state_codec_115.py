@@ -156,6 +156,10 @@ class ExactTypeControls(unittest.TestCase):
             pass
         self.assertEqual(tool.u64(-1), (1 << 64) - 1)
         self.assertEqual(tool.sx(0x80, 8), -128)
+        self.assertEqual(tool.sx(0x7f, 8), 127)
+        self.assertEqual(tool.sx(0xffffffff, 32), -1)
+        self.assertEqual(tool.sx(1 << 63, 64), -(1 << 63))
+        self.assertEqual(tool.sx(1, 1), -1)
         self.assertEqual(tool.recon_classify(b'Main'), 0)
         self.assertEqual(tool.recon_visitor(b'Hip3'), ('ok', 0x109))
         self.assertEqual(tool.esc(b'\x01'), '01')
@@ -165,6 +169,13 @@ class ExactTypeControls(unittest.TestCase):
                          (tool.u64, (Va(1),)),
                          (tool.sx, (True, 8)),
                          (tool.sx, (0x80, Va(8))),
+                         (tool.sx, (0x100, 8)),
+                         (tool.sx, (-1, 8)),
+                         (tool.sx, (0x80, 7)),
+                         (tool.sx, (1, 0)),
+                         (tool.sx, (1, -8)),
+                         (tool.sx, (1, 65)),
+                         (tool.sx, (1 << 64, 64)),
                          (tool.recon_classify, (Blob(b'Main'),)),
                          (tool.recon_classify, (bytearray(b'Main'),)),
                          (tool.recon_visitor, (Blob(b'Hip3'),)),
