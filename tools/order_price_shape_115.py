@@ -1290,6 +1290,22 @@ def conv(x):
     return saturate(x)
 
 
+def _field(case, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: getattr/direct attribute lookup also found a
+    # str-subclass key hash-equal to the field name, so the
+    # domain check (and then the spec) read a key that is not
+    # the documented field name. A missing or respelled field
+    # keeps the missing-field ValueError.
+    state = object.__getattribute__(case, "__dict__") \
+        if hasattr(case, "__dict__") else None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("case is missing field %r" % (name,)) from None
+
+
 def _check_case_domains(case):
     """Refuse out-of-domain case fields instead of aliasing them.
 
@@ -1301,28 +1317,32 @@ def _check_case_domains(case):
     """
     for name in ("asset", "markets", "second", "junk", "delta", "size", "optref",
                  "avail", "q0", "q1", "stamp", "now", "last", "lim"):
-        value = getattr(case, name)
+        value = _field(case, name)
         if type(value) is not int or not 0 <= value <= M64:
             raise ValueError("%s must be an exact u64 word" % name)
-    if type(case.tick) is not int or not 1 <= case.tick <= M64:
+    tick = _field(case, "tick")
+    if type(tick) is not int or not 1 <= tick <= M64:
         raise ValueError("tick must be an exact positive u64 word")
     for name in ("blocked", "side", "flag_a", "flag_b", "gate", "band_exempt", "fill"):
-        value = getattr(case, name)
+        value = _field(case, name)
         if type(value) is not int or not 0 <= value <= 0xFF:
             raise ValueError("%s must be an exact byte" % name)
-    if type(case.ref_tag) is not int or not 0 <= case.ref_tag <= 0xFFFF:
+    ref_tag = _field(case, "ref_tag")
+    if type(ref_tag) is not int or not 0 <= ref_tag <= 0xFFFF:
         raise ValueError("ref_tag must be an exact u16 word")
-    if type(case.user) is not bytes or len(case.user) != 20:
+    user = _field(case, "user")
+    if type(user) is not bytes or len(user) != 20:
         raise ValueError("user must be a 20 byte key")
-    if type(case.rows) not in (tuple, list) or any(
-            type(row) is not int or not 0 <= row <= M64 for row in case.rows):
+    rows = _field(case, "rows")
+    if type(rows) not in (tuple, list) or any(
+            type(row) is not int or not 0 <= row <= M64 for row in rows):
         raise ValueError("rows must be a sequence of exact u64 words")
     for name in ("tri1", "tri2"):
-        value = getattr(case, name)
+        value = _field(case, name)
         if type(value) not in (tuple, list) or len(value) != 3 or any(
                 type(item) is not int or not 0 <= item <= 0xFFFFFFFF for item in value):
             raise ValueError("%s must be a triple of exact u32 words" % name)
-    if type(case.p) is not float:
+    if type(_field(case, "p")) is not float:
         raise ValueError("p must be an exact float")
 
 
