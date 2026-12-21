@@ -41,6 +41,10 @@ def text_bytes(data, va_start, va_end):
 
 
 def expect(cond, msg, failures):
+    # A non-bool condition (1, 'false') passed as a checked fact,
+    # and a non-str msg was recorded in failures unchecked.
+    if type(cond) is not bool or type(msg) is not str:
+        raise ValueError('expect requires exact bool condition and str msg')
     if not cond:
         failures.append(msg)
 
