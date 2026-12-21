@@ -265,6 +265,50 @@ def main():
             lambda ctx=ctx, index=index: pow10_divisibility_gate(
                 fresh_out(), 1, index, ctx),
             (ValueError,), "deleted read field " + field)
+    # A str-subclass key hash-equal to a field name is not
+    # that field: respelled read fields refuse like deleted
+    # ones, and respelled unread fields stay unread on the
+    # panic arms that never load them.
+    class Resp(str):
+        pass
+
+    def respell(ctx, field):
+        ctx.__dict__[Resp(field)] = ctx.__dict__.pop(field)
+
+    for field in ("elements", "bound", "record_area"):
+        ctx = make_context(8)
+        respell(ctx, field)
+        out = fresh_out()
+        expect_raises(
+            lambda ctx=ctx, out=out: pow10_divisibility_gate(
+                out, 1, 4, ctx),
+            (IndexPanic,), "index panic, respelled " + field)
+        check(out == fresh_out(),
+              "index panic writes nothing, respelled " + field)
+    ctx = make_context(8, element=100, bound=100)
+    respell(ctx, "record_area")
+    out = fresh_out()
+    expect_raises(
+        lambda: pow10_divisibility_gate(out, 1, 1, ctx),
+        (BoundPanic,), "bound panic, respelled record_area")
+    check(out == fresh_out(),
+          "bound panic writes nothing, respelled record_area")
+    for field, index in (("count", 4), ("elements", 1),
+                         ("bound", 1), ("record_area", 1)):
+        ctx = make_context(8)
+        respell(ctx, field)
+        out = fresh_out()
+        expect_raises(
+            lambda ctx=ctx, out=out, index=index:
+                pow10_divisibility_gate(out, 1, index, ctx),
+            (ValueError,), "respelled read field " + field)
+        check(out == fresh_out(),
+              "respelled read field writes nothing " + field)
+    check(pow10_divisibility_gate(
+        fresh_out(), 1, 1, make_context(8)).tag
+        == pow10_divisibility_gate(
+            fresh_out(), 1, 1, make_context(8)).tag,
+        "exact context still runs the gate")
     print("%d checks pass" % CHECKS[0])
 
 
