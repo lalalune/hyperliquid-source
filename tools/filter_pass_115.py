@@ -113,6 +113,19 @@ class PassObject(object):
         return list(self.scan_inline) + list(self.scan_heap)
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError -- in some paths only after
+    # state had already moved -- instead of the ValueError every
+    # other malformed state gets. Preflight before anything moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 def _check_obj(obj):
     # The pass object and its containers are the documented exact
     # shapes: a PassObject/list/dict subclass can lie through
@@ -121,6 +134,9 @@ def _check_obj(obj):
     # pass reports, so refuse them like a duck-typed object.
     if type(obj) is not PassObject:
         raise ValueError("obj must be an exact PassObject")
+    _require_fields(obj, "cursor", "inline_slots", "heap_slots",
+                    "elements", "scan_inline", "scan_heap",
+                    "scan_heap_capacity")
     for name in ("inline_slots", "heap_slots",
                  "scan_inline", "scan_heap"):
         if type(getattr(obj, name)) is not list:
@@ -130,6 +146,7 @@ def _check_obj(obj):
 
 
 def _grow_scan_heap(obj):
+    _require_fields(obj, "scan_heap", "scan_heap_capacity")
     size = len(obj.scan_heap)
     if size == MAX_RECORDS:
         raise LengthError_("scan heap at maximum record count")
@@ -149,6 +166,8 @@ def _grow_scan_heap(obj):
 def _append_scan(obj, record):
     # Re-check the sinks: the predicate runs between appends and
     # could swap in a subclass list that swallows the record.
+    _require_fields(obj, "scan_inline", "scan_heap",
+                    "scan_heap_capacity")
     if type(obj.scan_inline) is not list or type(
             obj.scan_heap) is not list:
         raise ValueError("scan lists must be exact lists")
@@ -211,6 +230,8 @@ def filter_pass(obj, predicate):
             # Re-read every raw qword at width before the predicate
             # runs, so a field mutated to a bool/non-integer after
             # construction is refused with no consultation or append.
+            _require_fields(element, "f28", "f30", "f38", "f40",
+                            "f48")
             f28 = _wrap64(element.f28)
             rsi = (_wrap64(element.f30), _wrap64(_wrap64(element.f38) - 8))
             rdx = (_wrap64(element.f40), _wrap64(_wrap64(element.f48) - 8))

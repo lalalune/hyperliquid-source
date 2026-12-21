@@ -222,6 +222,34 @@ def test_packet_records_match_census():
         "0x5da51be", "0x5f6d7e1"]
 
 
+
+def test_deleted_fields_refused_before_appending():
+    obj = _obj(1, [(1, "g0")] + [(0, "x")] * 7, [],
+               _elements("g0", [5]))
+    del obj.cursor
+    try:
+        filter_pass(obj, lambda o, rsi, rdx, i, r8: False)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("deleted cursor accepted")
+    assert obj.scan_inline == [] and obj.scan_heap == []
+    el = Element(5, 1, 2, 3, 4)
+    del el.f30
+    obj = _obj(1, [(1, "g0")] + [(0, "x")] * 7, [], {("g0", 0): el})
+    try:
+        filter_pass(obj, lambda o, rsi, rdx, i, r8: False)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("deleted element field accepted")
+    assert obj.scan_records == []
+    obj = _obj(1, [(1, "g0")] + [(0, "x")] * 7, [],
+               _elements("g0", [5]))
+    filter_pass(obj, lambda o, rsi, rdx, i, r8: False)
+    assert obj.scan_records == [(0, 5)]
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
