@@ -524,4 +524,19 @@ eq(_w.serialize_options([], Env(wrapped=Env(tag="x")), None,
                         lambda e, o: "<%s>" % e.tag),
    "base-serializationtarget=<x>", "slot 12 exact operands still work")
 
+# Exact selector byte: a bool spelled byte 0/1 and an int subclass
+# overriding __and__ masked a plain byte (1) to 0, selecting the
+# lock forms; float/str/None crashed raw on the mask.
+class _EvilByte(int):
+    def __and__(self, other):
+        return 0
+
+
+for _bad in (False, True, _EvilByte(1), 0.0, "0", None):
+    _raises(lambda _b=_bad: selector_is_atomic(_b),
+            "selector refuses %r" % (_bad,))
+check(selector_is_atomic(0), "selector exact 0 still atomic")
+check(not selector_is_atomic(1), "selector exact 1 still plain")
+check(selector_is_atomic(0x100), "selector exact 0x100 still byte 0")
+
 print("ALL CHECKS PASSED (%d checks)" % CHECKS)
