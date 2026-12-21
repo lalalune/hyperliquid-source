@@ -201,6 +201,8 @@ def fde_table():
 
 
 def fde_of(table, va):
+    if type(va) is not int:
+        raise ValueError('fde_of requires exact int va')
     import bisect
     starts = [s for s, _ in table]
     i = bisect.bisect_right(starts, va) - 1
@@ -213,6 +215,8 @@ def rip_scan(data, secs, table):
     """One pass over .text: disp-final census for all census
     targets, plus the trailing-immediate form (k = 1..8) for
     the queue words. Returns {name: [site records]}."""
+    if type(data) is not bytes:
+        raise ValueError('rip_scan requires exact bytes data')
     import numpy as np
     ts = secs['.text']
     base = ts['addr']
@@ -262,6 +266,8 @@ def rip_scan(data, secs, table):
 
 
 def rel32_census(data, secs, table, targets):
+    if type(data) is not bytes:
+        raise ValueError('rel32_census requires exact bytes data')
     ts = secs['.text']
     base = ts['addr']
     blob = data[ts['offset']:ts['offset'] + ts['size']]
@@ -344,6 +350,9 @@ def imul_scan(data, secs):
 
 
 def stored_scan(data, values):
+    if type(data) is not bytes or any(type(v) is not int
+                                      for v in values.values()):
+        raise ValueError('stored_scan requires exact bytes/int values')
     out = {}
     for name, va in values.items():
         needle = struct.pack('<Q', va)
