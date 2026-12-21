@@ -375,18 +375,37 @@ def named_section(secs, name):
     return matches[0]
 
 
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the section
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    if type(record) is not dict:
+        raise ValueError('section records must be exact dicts')
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('section record is missing exact field %r' % name)
+
+
 def file_offset(data, secs, va, size, executable=False):
     # Exact ints only: bool/int subclasses spell a VA/size
     # (size=True reads one byte) the caller never named as ints.
     require(type(va) is int and type(size) is int and va >= 0 and size > 0,
             'invalid address or range')
     require(va + size <= 1 << 64, 'address range overflows')
-    matches = [s for s in secs if s['type'] != 8 and
-               (not executable or s['flags'] & 4) and
-               s['address'] <= va and va + size <= s['address'] + s['size']]
+    matches = []
+    for s in secs:
+        if _exact_field(s, 'type') != 8 and \
+                (not executable or _exact_field(s, 'flags') & 4) and \
+                _exact_field(s, 'address') <= va \
+                and va + size <= _exact_field(s, 'address') + _exact_field(s, 'size'):
+            matches.append(s)
     require(len(matches) == 1, 'address is absent, ambiguous, or not file-backed')
     section = matches[0]
-    off = section['offset'] + va - section['address']
+    off = _exact_field(section, 'offset') + va - _exact_field(section, 'address')
     require(off >= 0 and off + size <= len(data), 'range outside file')
     return off
 
