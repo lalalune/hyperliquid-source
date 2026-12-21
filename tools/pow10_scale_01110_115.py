@@ -208,9 +208,20 @@ def _field(obj, name):
     # crashing raw with AttributeError on the reads below. Each
     # field is still read only where the binary reads it, so the
     # panic-before-lookup ordering is unchanged.
-    if name not in obj.__dict__:
-        raise ValueError("ScaleObject is missing field %r" % (name,))
-    return obj.__dict__[name]
+    # Only an exact str key in the instance dict is the stored
+    # field: membership plus subscript also found a str-subclass
+    # key hash-equal to quotient/bound/table_byte, so the checked
+    # decomposition and the table lookup selecting the returned
+    # power of ten were read from a key nobody stored.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("ScaleObject is missing field %r" % (name,))
 
 
 class ScaleObject:
