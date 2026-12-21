@@ -367,8 +367,17 @@ def test_chain_refuses_list_tuple_subclass_spellings():
         def __getitem__(self, index):
             return OTHER if index == 0 else EXPECTED_SLOT
 
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+    class EvilList(list, metaclass=LyingMeta):
+        def __getitem__(self, index):
+            return OTHER if index == 0 else EXPECTED_SLOT
+
     for slots in (ListLie([EXPECTED_SLOT] * 5),
-                  TupleLie([EXPECTED_SLOT] * 5)):
+                  TupleLie([EXPECTED_SLOT] * 5),
+                  EvilList([EXPECTED_SLOT] * 5)):
         for walk in (walk_chain, walk_expected):
             try:
                 walk(slots)
