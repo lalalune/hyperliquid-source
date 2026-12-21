@@ -107,6 +107,27 @@ class ThreeDigitDecimalTests(unittest.TestCase):
         self.assertEqual(bind.model(3, b'123'), 123)
         self.assertEqual(bind.model(3, bytearray(b'123')), 123)
 
+    def test_wide_format_memoryview_data_refused(self):
+        # A wide-format 1-D contiguous view spells three elements
+        # over more than the three adjacent bytes the leaf reads:
+        # array('H', [49, 50, 51]) modelled as 123 over the bytes
+        # b'1\\x002\\x003\\x00', array('d', ...) returned float
+        # 123.0, and a 'c' view crashed the range checks with a
+        # raw TypeError. Only byte-format views are the leaf's
+        # three bytes.
+        from array import array
+        for data in (memoryview(array('H', [49, 50, 51])),
+                     memoryview(array('i', [49, 50, 51])),
+                     memoryview(array('d', [49.0, 50.0, 51.0])),
+                     memoryview(b'123').cast('c')):
+            with self.assertRaises(ValueError):
+                bind.model(3, data)
+        self.assertEqual(bind.model(3, memoryview(b'123')), 123)
+        self.assertEqual(
+            bind.model(3, memoryview(array('B', b'123'))), 123)
+        self.assertEqual(
+            bind.model(3, memoryview(array('b', b'123'))), 123)
+
     def test_length_and_boundaries(self):
         for length in (0, 1, 2, 4, 2**64-1):
             self.assertEqual(bind.model(length, b''), 0)

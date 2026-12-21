@@ -137,11 +137,17 @@ def model(length, data):
         return 0
     if type(data) not in (bytes, bytearray, memoryview) or (
             type(data) is memoryview and (data.ndim != 1
-                                          or not data.c_contiguous)):
+                                          or not data.c_contiguous
+                                          or data.format not in ('B', 'b'))):
         # A strided/multi-dimensional view spells three digits
         # that are not the adjacent bytes the leaf reads, and a
         # bytes/bytearray subclass spells them through its own
-        # __getitem__/__len__ instead of its stored bytes.
+        # __getitem__/__len__ instead of its stored bytes. A
+        # wide-format view (e.g. 'H'/'d') likewise spells three
+        # elements over more than three bytes -- array('H',
+        # [49, 50, 51]) read as 123 over b'1\\x002\\x003\\x00',
+        # and 'd' returned a float -- while a 'c' view yields
+        # bytes objects the range checks cannot compare.
         raise ValueError('three readable bytes required')
     if len(data) < 3:
         raise ValueError('three readable bytes required')
