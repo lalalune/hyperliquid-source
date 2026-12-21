@@ -80,7 +80,10 @@ def _double(value, name):
     # the double range has no such spelling, so refuse it with
     # the model's ValueError instead of float()'s bare
     # OverflowError.
-    if type(value) not in (int, float):
+    # Identity, not membership: a metaclass __eq__ can lie and
+    # pass a `type(value) in (int, float)` check for a foreign
+    # object spelling the double through __float__.
+    if type(value) is not int and type(value) is not float:
         raise ValueError("%s must be an exact number" % name)
     try:
         return float(value)
@@ -140,7 +143,7 @@ def format_group_report(obj, groups):
         # Exact list/tuple only: a dict {0: 7} or b"\x07" would
         # alias the qword array through key/byte indexing.
         arr18 = _field(obj, "arr18")
-        if type(arr18) not in (list, tuple):
+        if type(arr18) is not list and type(arr18) is not tuple:
             raise ValueError("arr18 must be an exact list or tuple")
         if level < 0 or level >= len(arr18):
             raise IndexError("base level %d outside arr18" % level)
@@ -159,13 +162,16 @@ def format_group_report(obj, groups):
         # ({0: 0, 8: 8} reads as begin 0, end 8), a 2-byte bytes
         # group as its byte values, and a dict `groups` keyed by
         # index. Groups stay unread when count <= 0.
-        if type(groups) not in (list, tuple):
+        # Identity, not membership, for groups/pair too: a
+        # metaclass __eq__ lie must not alias the group array.
+        if type(groups) is not list and type(groups) is not tuple:
             raise ValueError("groups must be an exact list or tuple")
         if count > len(groups):
             raise ValueError("count exceeds the groups supplied")
         for i in range(count):
             pair = groups[i]
-            if type(pair) not in (list, tuple) or len(pair) != 2:
+            if (type(pair) is not list and type(pair) is not tuple) \
+                    or len(pair) != 2:
                 raise ValueError(
                     "group must be an exact (begin, end) pair")
             begin, end = pair
