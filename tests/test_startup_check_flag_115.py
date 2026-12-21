@@ -103,5 +103,25 @@ class StartupCheckFlagTests(unittest.TestCase):
         self._rejects(self._patch(0x4388e5 + 10, b's'))
 
 
+
+    def test_respelled_fde_fields_refuse(self):
+        # A str-subclass key hash-equal to 'start'/'end' in an
+        # fde record supplied that field to bind() through dict
+        # lookup. Exact stored keys behave the same.
+
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        self.assertEqual(packet.bind(self.data, self.fdes), self.result)
+        for field in ('start', 'end'):
+            bad = [respell(self.fdes[0], field)] + list(self.fdes[1:])
+            with self.assertRaises(ValueError):
+                packet.bind(self.data, bad)
+
 if __name__ == '__main__':
     unittest.main()
