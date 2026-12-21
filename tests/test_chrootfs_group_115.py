@@ -219,3 +219,40 @@ def test_size_reads_validate_stored_vector_0845():
                 pass
     vec = build_chrootfs()
     assert (vec.size, vec.byte_size) == (2, 2 * ELEMENT_SIZE)
+
+
+def test_name_key_must_be_utf8_encodable():
+    # A lone surrogate has no UTF-8 byte spelling for the
+    # std::string name/key: construction, map entry, and register
+    # refuse it (register without mutating), instead of storing it
+    # and crashing raw on the heap_backed byte-length read.
+    import chrootfs_group_115 as _m
+    for bad in ("\ud800", "chroot\udfff", "\ud800" * 16):
+        for make in (lambda: OptionGroup(bad, 0x30, CHROOT_MAP, 1),
+                     lambda: _m.MapEntry(bad, 0x9, 0x0, 0, False)):
+            try:
+                make()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"accepted surrogate name {bad!r}")
+        vec = build_chrootfs()
+        try:
+            vec.register(bad, 0x30, CHROOT_MAP, 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"registered surrogate name {bad!r}")
+        assert (vec.size, vec.capacity) == (2, 2)
+    # A name mutated to a surrogate after construction refuses on
+    # the byte-length read with the same ValueError.
+    g = OptionGroup("chroot_dir", 0x30, CHROOT_MAP, 1)
+    g.name = "\ud800"
+    try:
+        g.heap_backed
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("heap_backed accepted surrogate name")
+    # Valid multi-byte names still measure by UTF-8 bytes.
+    assert OptionGroup("é" * 8, 0, 0, None).heap_backed
