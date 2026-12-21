@@ -287,5 +287,80 @@ class EvmTxTypeNameCodec115(unittest.TestCase):
                             codec.recon_visitor('bytes', 'tagged', b'\xff'))
 
 
+class SpecDomainsTest(unittest.TestCase):
+    """Out-of-domain model state must be refused, not aliased to an honest case."""
+
+    def bad(self, fn):
+        with self.assertRaises(ValueError):
+            fn()
+
+    def env(self, **kw):
+        base = dict(tag=0, flag=1, cap=64, length=0, fail=None)
+        base.update(kw)
+        return codec.recon_envelope(**base)
+
+    def test_tag_domain(self):
+        for v in (-1, 5, 100, True, 1.0, "0", None):
+            self.bad(lambda v=v: self.env(tag=v))
+
+    def test_flag_domain(self):
+        for v in (256, -1, 512, True, 1.0, "1", None):
+            self.bad(lambda v=v: self.env(flag=v))
+
+    def test_vec_domain(self):
+        for kw in (dict(cap=-1), dict(cap=1 << 64), dict(cap=True), dict(cap=64.0),
+                   dict(length=-1), dict(length=65), dict(cap=7, length=8), dict(length="0")):
+            self.bad(lambda kw=kw: self.env(**kw))
+
+    def test_fail_and_kwargs_domain(self):
+        for v in ("bogus", "", 0, False, b"signature"):
+            self.bad(lambda v=v: self.env(fail=v))
+        self.bad(lambda: self.env(header=3))
+        self.bad(lambda: self.env(header=lambda f: 256))
+        self.bad(lambda: self.env(header=lambda f: "x"))
+        self.bad(lambda: self.env(sig_key_always="yes"))
+        self.bad(lambda: self.env(strict=1))
+        self.bad(lambda: self.env(tx_first=None))
+
+    def test_names_domain(self):
+        for names in ([b"Legacy"], (), (b"x" * 32,), (b"",), ("Legacy",), (b"A", b"A")):
+            self.bad(lambda names=names: self.env(names=names))
+            self.bad(lambda names=names: codec.recon_classify(b"Legacy", names))
+
+    def test_visitor_domains(self):
+        for kw in (dict(kind="bogus"), dict(kind=None), dict(form="bogus"), dict(form=""),
+                   dict(text="Legacy"), dict(text=bytearray(b"Legacy")), dict(text=None),
+                   dict(classify=3)):
+            base = dict(kind="str", form="result", text=b"Legacy")
+            base.update(kw)
+            self.bad(lambda base=base: codec.recon_visitor(**base))
+        for v in ("Legacy", bytearray(b"Legacy"), None, 3):
+            self.bad(lambda v=v: codec.recon_classify(v))
+            self.bad(lambda v=v: codec.lossy(v))
+
+    def test_helpers(self):
+        for args in ((-1, 0, 0), (0, -1, 0), (0, 0, -1), (1 << 64, 0, 0), (True, 0, 0), (8, 9, 0)):
+            self.bad(lambda a=args: codec.grown(*a))
+        for args in ((-1, 0, b"x"), (8, 9, b"x"), (8, 0, "x"), (8, 0, bytearray(b"x"))):
+            self.bad(lambda a=args: codec.appended_cap(*a))
+
+    def test_honest_cases_unchanged(self):
+        for tag, flag, cap, length, fail in codec.envelope_inputs():
+            codec.recon_envelope(tag, flag, cap, length, fail)
+            for kw in codec.ENVELOPE_NEGATIVES.values():
+                codec.recon_envelope(tag, flag, cap, length, fail, **kw)
+        for text in codec.visitor_inputs():
+            for kind in ("str", "bytes"):
+                for form in ("result", "tagged"):
+                    codec.recon_visitor(kind, form, text)
+            codec.recon_classify(text)
+            codec.lossy(text)
+        for flag in range(256):
+            codec.recon_envelope(4, flag, 64, 0, None)
+        self.assertEqual(codec.grown(8, 8, 1), 16)
+        self.assertEqual(codec.appended_cap(8, 8, b"xy"), 10)
+        self.assertEqual(codec.recon_classify(b"Eip7702"), 4)
+
+
 if __name__ == '__main__':
     unittest.main()
