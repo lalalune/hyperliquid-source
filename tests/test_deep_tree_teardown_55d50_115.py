@@ -294,3 +294,26 @@ def test_deleted_modelled_fields_refused():
         assert events == [] and not node.disposed
         if field == "name":
             assert ref.owners == 1
+
+
+def test_subclass_key_field_alias_refused():
+    # A str-subclass key hash-equal to a modelled field is not
+    # the stored field: teardown must refuse before any disposal.
+    class S(str):
+        pass
+
+    for field in ("name", "down", "next", "ref", "heap_string",
+                  "disposed"):
+        ref = Ref("P", owners=1)
+        node = Node("R", ref=ref)
+        node.__dict__[S(field)] = node.__dict__.pop(field)
+        events = []
+        _assert_value_error(lambda n=node, e=events: run_teardown(n, e))
+        assert events == [] and ref.owners == 1
+    for field in ("name", "owners", "destroyed"):
+        ref = Ref("P", owners=1)
+        ref.__dict__[S(field)] = ref.__dict__.pop(field)
+        node = Node("R", ref=ref)
+        events = []
+        _assert_value_error(lambda n=node, e=events: run_teardown(n, e))
+        assert events == [] and not node.disposed
