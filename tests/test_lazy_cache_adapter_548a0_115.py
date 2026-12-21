@@ -464,3 +464,43 @@ def test_respelled_field_keys_refuse():
     assert adapter(out, holder, _x(), [7], None, []) is out
     assert holder.cache.present == 1
     assert holder.cache.record.g == 0x1122334455667788
+
+
+def test_out_writes_truncate_to_native_width():
+    # The cached arm's stores are dword/word/qword: a native store
+    # truncates to its width (like _qword masks [Y]), and bool or
+    # int-subclass offsets/values are not exact spellings.
+    class Word(int):
+        pass
+
+    class LyingWrites(dict):
+        def __setitem__(self, key, value):
+            pass
+
+    out = Out("o")
+    out.write_dword(0x00, (1 << 32) + 11)
+    out.write_word(0x04, -1)
+    out.write_qword(0x08, (1 << 64) + 5)
+    assert out.writes == {0x00: ("dword", 11), 0x04: ("word", 0xFFFF),
+                          0x08: ("qword", 5)}
+    for write, offset, value in (
+            (out.write_dword, True, 11), (out.write_dword, 0, True),
+            (out.write_word, Word(4), 0), (out.write_qword, 8, Word(0)),
+            (out.write_dword, -4, 11)):
+        try:
+            write(offset, value)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed out write accepted")
+    assert out.writes == {0x00: ("dword", 11), 0x04: ("word", 0xFFFF),
+                          0x08: ("qword", 5)}
+    for bad_writes in (LyingWrites(), []):
+        out = Out("o")
+        out.writes = bad_writes
+        try:
+            out.write_dword(0x00, 11)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact writes container accepted")

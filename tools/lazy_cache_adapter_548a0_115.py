@@ -85,14 +85,31 @@ class Out:
         self.name = name
         self.writes = {}
 
+    def _write(self, kind, bits, offset, value):
+        # A native store truncates to its width, like _qword masks
+        # [Y]: write_dword(0, 2**32 + 11) stored the full Python
+        # int, write_word(4, -1) stored -1, and bool/int-subclass
+        # offsets and values aliased exact ones (True as offset 1).
+        # A replaced writes container could also swallow the store
+        # (dict subclass) or crash raw (list) instead of refusing
+        # like every other malformed spelling in this model.
+        writes = _field(self, "writes")
+        if type(writes) is not dict:
+            raise ValueError("out writes must be an exact dict")
+        if type(offset) is not int or offset < 0:
+            raise ValueError("out offset must be an exact non-negative int")
+        if type(value) is not int:
+            raise ValueError("%s value must be an exact integer" % kind)
+        writes[offset] = (kind, value & ((1 << bits) - 1))
+
     def write_dword(self, offset, value):
-        _field(self, "writes")[offset] = ("dword", value)
+        self._write("dword", 32, offset, value)
 
     def write_word(self, offset, value):
-        _field(self, "writes")[offset] = ("word", value)
+        self._write("word", 16, offset, value)
 
     def write_qword(self, offset, value):
-        _field(self, "writes")[offset] = ("qword", value)
+        self._write("qword", 64, offset, value)
 
 
 class Record:
