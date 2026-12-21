@@ -135,10 +135,29 @@ def slot_calls(data, slot):
             if m.start() + 6 <= len(code) and base + m.start() + 6 + struct.unpack_from('<i', code, m.start() + 2)[0] == slot]
 
 
+
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the fde
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    if type(record) is not dict:
+        raise ValueError('fde records must be exact dicts')
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('fde record is missing field %r' % name)
+
+
 def extent(fdes, va):
     for f in fdes:
-        if f['start'] <= va < f['end']:
-            return f['start'], f['end']
+        start = _exact_field(f, 'start')
+        if start <= va:
+            end = _exact_field(f, 'end')
+            if va < end:
+                return start, end
     raise ValueError(f'{va:#x} has no FDE')
 
 
