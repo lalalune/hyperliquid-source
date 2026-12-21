@@ -306,6 +306,19 @@ def test_exact_name_shapes():
     raises(lambda: m.create_host_decision(b"x", 0.0), "float create length")
     raises(lambda: m.find_entry_default_check(True, b"a"),
            "bool find_entry length")
+    # The empty-name gate must read the length at qword width too:
+    # zero spellings that are not exact ints must not alias empty,
+    # and a wide-zero exact int is the empty name.
+    raises(lambda: m.find_entry_default_check(False, b""),
+           "bool false find_entry length")
+    raises(lambda: m.find_entry_default_check(0.0, b""),
+           "float zero find_entry length")
+    raises(lambda: m.find_entry_default_check(EvilInt(0), b""),
+           "int subclass zero find_entry length")
+    eq(m.find_entry_default_check(1 << 64, b""), "clear",
+       "find_entry length wraps to zero")
+    eq(m.find_entry_default_check(-(1 << 64), b""), "clear",
+       "find_entry negative length wraps to zero")
     raises(lambda: m.matcher_wrapper_decision(0, True, DEFAULT, OTHER),
            "bool matcher kind")
     raises(lambda: m.matcher_wrapper_decision(True, 2, DEFAULT, OTHER),
