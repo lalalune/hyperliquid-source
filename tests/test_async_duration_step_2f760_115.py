@@ -103,4 +103,23 @@ _obj = _respell(m.StepObject(3), "value_flag")
 ok(m.step(_obj, True)[0] is True,
    "respelled unread value_flag still steps")
 ok(m.step(m.StepObject(3), True)[0] is True, "exact fields still step")
+# A malformed counter outcome is refused before any effect: the
+# construct/predicate calls must not run (and the constructed flag
+# must not be stored) for a step that then refuses. On the
+# predicate-true arm the counter stays unread.
+_calls = []
+_obj = m.StepObject(0)
+raises(lambda: m.step(_obj, False, "false", 7, on_call=_calls.append),
+       ValueError, "malformed counter refused")
+ok(_calls == [], "no effect before counter refusal")
+ok(_obj.tag == 0 and _obj.value_flag == 0,
+   "no store before counter refusal")
+ok(m.step(m.StepObject(3), True, "false")[0] is True,
+   "counter unread on predicate-true arm")
+# Same for a malformed value_flag selector on the tag-3 arm.
+_calls = []
+_obj = _respell(m.StepObject(3, 0, 1), "value_flag")
+raises(lambda: m.step(_obj, False, True, on_call=_calls.append),
+       ValueError, "respelled value_flag refused")
+ok(_calls == [], "no effect before value_flag refusal")
 print(f"PASS {checks} checks")
