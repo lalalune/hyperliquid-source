@@ -219,6 +219,25 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
