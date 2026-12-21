@@ -801,3 +801,24 @@ class RequireExactTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SectionExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_section_fields_refuse(self):
+        # A str-subclass key hash-equal to a section field name
+        # supplied that field through dict lookup. Exact stored
+        # keys behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = {'name': '.text', 'type': 1, 'flags': 2,
+                'address': 0x1000, 'offset': 0x40, 'size': 0x100}
+        self.assertEqual(research.read_va(bytes(0x140), [good], 0x1010, 8), (bytes(8), 0x50, '.text'))
+        for field in ('name', 'type', 'flags', 'address', 'offset', 'size'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                research.read_va(bytes(0x140), [respell(good, field)], 0x1010, 8)
