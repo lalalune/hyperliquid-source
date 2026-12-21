@@ -60,7 +60,11 @@ def hash_entry(data, seed):
         if data.ndim != 1 or not data.c_contiguous:
             raise ValueError("data must be a contiguous buffer")
         data = data.tobytes()
-    if type(data) not in (bytes, bytearray):
+    # Identity, not membership: a bytes/bytearray subclass whose
+    # metaclass lies in __eq__ passes `type(data) in (bytes,
+    # bytearray)` and then spells a different payload through
+    # __len__/__getitem__ than the bytes it stores.
+    if type(data) is not bytes and type(data) is not bytearray:
         raise ValueError("data must be a bytes-like payload")
     length = len(data)
     seed &= MASK32
