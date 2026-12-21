@@ -216,5 +216,80 @@ class PacketTest(unittest.TestCase):
         self.assertEqual(len(state()['cases']) * len(T.BODIES), json.loads((PACKET / 'summary.json').read_text())['cases'])
 
 
+
+class SpecDomainsTest(unittest.TestCase):
+    """Spec-only checks: no node #115 capture needed."""
+
+    def test_out_of_domain_inputs_are_refused(self):
+        C = T.Case
+        bad = [
+            lambda: T.recon(C('int8', 1, value=-1)),
+            lambda: T.recon(C('int8', 1, value=256)),
+            lambda: T.recon(C('int8', 1, value=True)),
+            lambda: T.recon(C('int8', 1, value=1.0)),
+            lambda: T.recon(C('int64', 4, value=-1)),
+            lambda: T.recon(C('int64', 4, value=1 << 64)),
+            lambda: T.recon(C('int8', True, value=0)),
+            lambda: T.recon(C('int8', 1.0, value=0)),
+            lambda: T.recon(C('other', -1)),
+            lambda: T.recon(C('other', 256)),
+            lambda: T.recon(C('int8', 4, value=0)),
+            lambda: T.recon(C('str', 1, data=b'borrow')),
+            lambda: T.recon(C('str', 13, data='borrow')),
+            lambda: T.recon(C('str', 13, data=bytearray(b'borrow'))),
+            lambda: T.recon(C('str', 13, data=None)),
+            lambda: T.recon(C('str', 13, data=b'borrow', cap=5)),
+            lambda: T.recon(C('str', 13, data=b'borrow', value=7)),
+            lambda: T.recon(C('string', 12, data=b'borrow', cap=-1)),
+            lambda: T.recon(C('string', 12, data=b'borrow', cap=True)),
+            lambda: T.recon(C('string', 12, data=b'borrow', cap=2)),
+            lambda: T.recon(C('int8', 1, value=0, data=b'borrow')),
+            lambda: T.recon(C('int8', 1, value=0, cap=5)),
+            lambda: T.recon(C('other', 0, value=5)),
+            lambda: T.recon(C('other', 0, c2=-1)),
+            lambda: T.recon(C('other', 0, c2=True)),
+            lambda: T.recon(C('other', 0, c2=256)),
+            lambda: T.recon(C('int8', 1, value=0), frozenset(['bogus_flaw'])),
+            lambda: T.recon(C('int8', 1, value=0), 'int_bound'),
+            lambda: T.recon(C('int8', 1, value=0), None),
+            lambda: T.recon(C('int8', 1, value=0), frozenset([1])),
+            lambda: T.fix_it_pool([('it', 0, 0)], -1),
+            lambda: T.fix_it_pool([('it', 0, 0)], True),
+            lambda: T.fix_it_pool([()], 0),
+            lambda: T.fix_it_pool([('zz', 1)], 0),
+            lambda: T.fix_it_pool([('vs', 'borrow')], 0),
+            lambda: T.event_text([('vs', 'borrow')]),
+            lambda: T.event_text([('drop', 'c3', 1)]),
+            lambda: T.control_subset(None),
+            lambda: T.control_subset('abc'),
+            lambda: T.Recorder('bogus'),
+            lambda: T.build(b'', sample_rows=0),
+            lambda: T.build(b'', sample_rows=-1),
+            lambda: T.build(b'', sample_rows=True),
+        ]
+        for i, fn in enumerate(bad):
+            with self.assertRaises(ValueError, msg='case %d' % i):
+                fn()
+
+    def test_honest_spec_cases_are_unchanged(self):
+        C = T.Case
+        self.assertEqual(T.recon(C('int8', 1, value=3))[0], ('ok', 3))
+        self.assertEqual(T.recon(C('int8', 1, value=4))[0], ('err', 'invalid_value'))
+        self.assertEqual(T.recon(C('int64', 4, value=(1 << 64) - 1))[0], ('err', 'invalid_value'))
+        self.assertEqual(T.recon(C('str', 13, data=b'withdraw'))[0], ('ok', 3))
+        self.assertEqual(T.recon(C('bytes', 15, data=b'nope'))[0], ('err', 'unknown_variant'))
+        self.assertEqual(T.recon(C('other', 0))[0], ('err', 'invalid_type'))
+        self.assertEqual(T.recon(C('string', 12, data=b'supply', cap=0))[0], ('ok', 1))
+        self.assertEqual(T.recon(C('string', 12, data=b'supply', cap=9))[0], ('ok', 1))
+        for flaw in T.Flaws.ALL:
+            T.recon(C('int8', 1, value=0), frozenset([flaw]))
+        cases = T.case_list()
+        self.assertTrue(cases)
+        for case in cases[::37]:
+            T.recon(case)
+        self.assertEqual(T.fix_it_pool([('it', 0, 0)], 0x1234), [('it', 0, 0x1234)])
+        self.assertEqual(T.event_text([('vs', b'borrow')]), 'vs(626f72726f77)')
+        self.assertTrue(T.control_subset(cases))
+
 if __name__ == '__main__':
     unittest.main()
