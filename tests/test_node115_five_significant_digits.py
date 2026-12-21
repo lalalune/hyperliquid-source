@@ -114,6 +114,28 @@ class FiveSignificantDigitsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'census'):
                 bind.scan(data)
 
+    def test_virtual_addresses_must_be_exact_qwords(self):
+        # Valid controls are unchanged.
+        self.assertEqual(bind.decode(b'\xc3', bind.START),
+                         [{'va': bind.START, 'bytes': 'c3', 'op': 'ret'}])
+        call = self.record['direct_references'][0]
+        raw = bytes.fromhex(call['bytes'])
+        self.assertEqual(bind.direct_target(call['site'], raw), bind.START)
+        bind.check_reference(call['site'], raw)
+        # bool/float/str lookalikes and out-of-qword addresses are rejected,
+        # including a float site that numerically equals the real call site.
+        for bad in (True, 1.5, str(bind.START), -1, 1 << 64):
+            with self.assertRaisesRegex(ValueError, 'exact qword'):
+                bind.decode(b'\xc3', bad)
+            with self.assertRaisesRegex(ValueError, 'exact qword'):
+                bind.direct_target(bad, raw)
+        with self.assertRaisesRegex(ValueError, 'exact qword'):
+            bind.check_reference(float(call['site']), raw)
+        with self.assertRaisesRegex(ValueError, 'empty'):
+            bind.decode(b'')
+        with self.assertRaisesRegex(ValueError, 'past the qword'):
+            bind.decode(b'\xc3\xc3', bind.MASK)
+
 
 if __name__ == '__main__':
     unittest.main()
