@@ -105,7 +105,10 @@ def _bytes_like(value, name):
             raise ValueError(
                 "%s must be a one-dimensional byte buffer" % name)
         return value.tobytes()
-    if type(value) not in (bytes, bytearray):
+    # Identity, not membership: tuple membership compares with ==,
+    # so a metaclass __eq__ that always answers True would pass a
+    # non-buffer class whose __bytes__ spells the input.
+    if type(value) is not bytes and type(value) is not bytearray:
         raise ValueError("%s must be a bytes-like buffer" % name)
     return bytes(value)
 
