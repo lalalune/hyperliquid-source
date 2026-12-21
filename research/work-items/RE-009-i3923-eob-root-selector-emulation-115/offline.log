@@ -1,0 +1,53 @@
+TARGET artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE selector_slow_1          [0x5a07ec0, 0x5a0871c)  2140 B sha256=25f84ed282112802
+FDE selector_slow_2          [0x5a08720, 0x5a08f7c)  2140 B sha256=d6ea4dbd983c09a2
+FDE raw_history_insert       [0x5a03fa0, 0x5a046ec)  1868 B sha256=5f6959df7e707821
+FDE linked_history_insert    [0x5a046f0, 0x5a04e3c)  1868 B sha256=a228d1176ae43ef9
+FDE linked_digest_rayon      [0x452aab0, 0x452aeb9)  1033 B sha256=cf60e97bab0d2aa5
+FDE linked_digest_body       [0x457cf60, 0x457d46f)  1295 B sha256=396989ec35f080f0
+FDE calendar_hour            [0x1567ad0, 0x1567b94)   196 B sha256=1c40eb321e4ae811
+FDE periodic_cleanup_gate    [0x1563fc0, 0x1564116)   342 B sha256=5193f1e3da627b35
+FDE compute_raw_1            [0x548dad0, 0x548dcd3)   515 B sha256=fc4926a17e2fb4e5
+FDE compute_raw_2            [0x548d8c0, 0x548dac3)   515 B sha256=72f50c536aa76757
+FDE save_checkpoint_1        [0x5485a60, 0x5485f7f)  1311 B sha256=8b5974d4336d5014
+FDE save_checkpoint_2        [0x5485f80, 0x548649f)  1311 B sha256=82b029af57791165
+FDE visor_abci_state_write   [0x5942b40, 0x5942bfa)   186 B sha256=534c2fc8af990b90
+FDE spawn_maint_1            [0x56141f0, 0x5614956)  1894 B sha256=d4886b8b5f001183
+FDE spawn_maint_2            [0x56150d0, 0x5615836)  1894 B sha256=804a18ab97e4ee7d
+TWIN 0x5a07ec0~0x5a08720: 434 insns equal, 9 state-field +0xb70 shifts, 3 monomorphized callee pairs
+EMULATION vectors=171 ok=151 panic=14 trap=6 twin_disagreements=0 sel1_insns=336/434 sel2_insns=336/434 reached_fdes=36
+VECTORS_OK count=171 sha256=42faae30847436802394c76d9406a5ec45e13d304834cf5612eecfab25034cb2
+ELF_CONTROL M01_fixed10k_threshold         va=0x5a07ef6 cc->cb case=a_fixed_largest10k_hit KILLED
+ELF_CONTROL M02_first_freeze_jb            va=0x5a07f14 82->83 case=b_freeze_non10k_past_mode2_panics_first KILLED
+ELF_CONTROL M03_mode2_cmp_active_freeze    va=0x5a07f20 02->03 case=c_mode_2_on_freeze_eq KILLED
+ELF_CONTROL M04_mode2_cmp_fixed10k         va=0x5a07f2b 02->03 case=b_freeze_10k_past_mode2_bypasses_second KILLED
+ELF_CONTROL M05_mode2_cmp_no_freeze        va=0x5a07f45 02->03 case=c_mode_2_on_skip KILLED
+ELF_CONTROL M06_second_freeze_jb           va=0x5a07f59 82->83 case=b_freeze_10k_past_mode0_panics_second KILLED
+ELF_CONTROL M07_bpl_bypass_cadence         va=0x5a07f83 75->74 case=a_fixed_10000_cad0_bypass KILLED
+ELF_CONTROL M08_cadence_div64_jne          va=0x5a07fa4 85->84 case=d_div64_pow32_hit KILLED
+ELF_CONTROL M09_cadence_div32_jne          va=0x5a07fb6 85->84 case=d_div32_cad100_hit KILLED
+ELF_CONTROL M10_raw_only_skip_ckpt         va=0x5a07fee 84->85 case=d_div32_cad100_hit KILLED
+ELF_CONTROL M11_freeze_vs_periodic_cmov    va=0x5a08016 45->44 case=b_freeze_exact_10k_wins_over_periodic KILLED
+ELF_CONTROL M12_cleanup_hour2_imm          va=0x5a080d1 02->03 case=g_clean_sec7200_h2_run KILLED
+ELF_CONTROL M13_evm_maint_date_jne         va=0x5a0839d 85->84 case=h_maint_date_forward_same_hour KILLED
+ELF_CONTROL M14_evm_maint_bucket_jne       va=0x5a083d8 75->74 case=h_maint_cross_b0_to_b1 KILLED
+ELF_CONTROL M15_evm_maint_div3_magic       va=0x5a083be ab->80 case=h_maint_cross_b0_to_b1 KILLED
+ELF_CONTROL M16_raw_history_51_imm         va=0x5a03fc4 33->34 case=e_ret_rawonly_50_evict_btree KILLED
+ELF_CONTROL M17_linked_history_51_imm      va=0x5a04714 33->34 case=e_ret_ckpt_50_evict_btree KILLED
+ELF_CONTROL M18_linked_blake3_iv           va=0x457ae0 67->66 case=f_linked_blake3_state12 KILLED
+ELF_CONTROL M19_calendar_hour_90000        va=0x1567af5 90->91 case=g_clean_sec90000_h25_panic KILLED
+ELF_CONTROL M20_cleanup_chain_tag          va=0x1563fcc 02->03 case=g_clean_chain_2 KILLED
+ELF_CONTROL M21_cleanup_aws_mask           va=0x1563fe9 a1->81 case=g_clean_aws_5 KILLED
+RUST_BASELINE rc=0 test result: ok.
+RUST_MUTANT R01_past_freeze_before_mode2   rc=101 test result: FAILED. KILLED
+RUST_MUTANT R02_mode2_check_imm            rc=101 test result: FAILED. KILLED
+RUST_MUTANT R03_freeze_vs_periodic_order   rc=101 test result: FAILED. KILLED
+RUST_MUTANT R04_cadence_zero_rawonly       rc=101 test result: FAILED. KILLED
+RUST_MUTANT R05_calendar_hour_leap24       rc=101 test result: FAILED. KILLED
+RUST_MUTANT R06_calendar_hour_u8_limit     rc=101 test result: FAILED. KILLED
+RUST_MUTANT R07_cleanup_hour2_threshold    rc=101 test result: FAILED. KILLED
+RUST_MUTANT R08_cleanup_aws_exempt_mask    rc=101 test result: FAILED. KILLED
+RUST_MUTANT R09_evm_maint_bucket_backward  rc=101 test result: FAILED. KILLED
+RUST_MUTANT R10_evm_maint_date_backward    rc=101 test result: FAILED. KILLED
+RUST_MUTANTS_OK 10/10 killed
+ALL_OK vectors=171 elf_controls=21/21 rust_mutants=10/10
