@@ -128,5 +128,24 @@ class ExactModelOperandsTest(unittest.TestCase):
                 subject.model(*args, p)
         self.assertEqual(subject.model(1, 4, 36, 32, p)['tag'], 0)
 
+    def test_model_requires_exact_bytes_payload(self):
+        # Payload is the native readable byte buffer: str/list/tuple/
+        # bytearray spellings of 32 elements must not be returned as
+        # the read value, and a 32-key dict must refuse with
+        # ValueError instead of crashing the slice with TypeError.
+        for payload in ('A' * 32, list(range(32)), tuple(range(32)),
+                        bytearray(range(32)),
+                        {i: i for i in range(32)}, None, 32):
+            with self.subTest(payload=type(payload).__name__), \
+                    self.assertRaisesRegex(ValueError, 'exact bytes'):
+                subject.model(0, 7, 0, 32, payload)
+        # Exact bytes still read, including past the 32-byte window.
+        r = subject.model(0, 7, 0, 32, bytes(range(40)))
+        self.assertEqual((r['tag'], r['value']), (0, bytes(range(32))))
+        # Payload is unread on the error returns: a malformed payload
+        # stays inert when remaining is short or the limit arm fails.
+        self.assertEqual(subject.model(0, 7, 0, 0, 'x')['error'], 0)
+        self.assertEqual(subject.model(1, 4, 35, 32, 'x')['error'], 2)
+
 if __name__ == '__main__':
     unittest.main()
