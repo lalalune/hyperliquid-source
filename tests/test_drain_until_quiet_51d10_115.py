@@ -188,6 +188,7 @@ def main():
                   "lying DrainObject subclass raises")
 
     test_missing_pending_fields_and_trace_counts_refused()
+    test_impossible_trace_counts_refused()
 
     print("%d checks pass" % CHECKS[0])
 
@@ -216,6 +217,24 @@ def test_missing_pending_fields_and_trace_counts_refused():
     trace = DrainTrace(0, 1, 1)
     check((trace.calls, trace.qword_reads, trace.dword_reads)
           == (0, 1, 1), "exact trace counts stored")
+
+
+def test_impossible_trace_counts_refused():
+    # Every iteration reads the qword, every iteration but the
+    # final quiet one calls the worker, and the dword is read
+    # only on qword-zero iterations including the final one:
+    # calls == qword_reads - 1 >= 0 and
+    # 1 <= dword_reads <= qword_reads. Anything else is a trace
+    # no drain run can observe.
+    for bad in ((0, 0, 0), (5, 1, 1), (0, 1, 2), (1, 1, 1),
+                (0, 2, 1), (2, 3, 0), (2, 3, 4)):
+        expect_raises(lambda bad=bad: DrainTrace(*bad),
+                      "impossible trace counts did not raise: %r"
+                      % (bad,))
+    for good in ((0, 1, 1), (1, 2, 1), (2, 3, 3), (3, 4, 2)):
+        trace = DrainTrace(*good)
+        check((trace.calls, trace.qword_reads, trace.dword_reads)
+              == good, "observable trace counts stored: %r" % (good,))
 
 if __name__ == "__main__":
     main()
