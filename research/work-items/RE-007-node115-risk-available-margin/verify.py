@@ -86,7 +86,11 @@ INSERTIONS = {
         ("752bb291c5ed80e09afa0dc76c27bd7872ed2c4fdf6c638073de775802475739", [(46, 55), (66, 79)]),
 }
 OWNED = "src/clearinghouse/src/margin_owned.rs"
-LIVE_REPORT = "ebcf0da316501153fcf52b9890faf605dfe86c168b3ffc90c4a5fbe0ad8ed704"
+AM = CRATE + "/src/am.rs"
+AM_DIGEST = "f6f6a1b634f886bbc98fa7fe267e98edbce680eb561558c34f6050033077beec"
+PRE_MODE_REPORT = "ebcf0da316501153fcf52b9890faf605dfe86c168b3ffc90c4a5fbe0ad8ed704"
+LIVE_REPORT = "6954496115dd6f1f9b68e4417044e8ef2d0e6ac5b44c0d3bcd0fb13a41e0a884"
+LIVE_BODIES = "9e5917680ad970979874e653347a3648a1a3e0cc828370f99471ac7a266796d7"
 
 
 def packet_sources(root=ROOT):
@@ -104,6 +108,12 @@ def packet_sources(root=ROOT):
             for first, last in reversed(spans):
                 del lines[first - 1:last]
             data = b"".join(lines)
+        if name == AM:
+            # Invert only the two mode predicates from #12995 for the archived
+            # build. Authenticate the full file on both sides of the edit.
+            require(digest(data) == AM_DIGEST, f"current source digest {name}")
+            data = data.replace(b"if !all && pos.mode == 1 {", b"if !all && pos.mode != 0 {", 1)
+            data = data.replace(b"if pos.mode != 1 {", b"if pos.mode == 0 {", 1)
         require(digest(data) == expected[name], f"source digest {name}")
         result[name] = data
     return result
@@ -285,6 +295,13 @@ def extent_record(spec, image, fdes, delta, body, callees, offset, objects):
                 target_btree_next_calls=calls, build_callees=callees, codegen_objects=objects, note=NOTE)
 
 
+def owned_build(root, report_digest):
+    bodies, report = measure(root)
+    report["sources"][OWNED] = digest((root / OWNED).read_bytes())
+    require(digest((json.dumps(report, indent=2) + "\n").encode()) == report_digest, "owned report drift")
+    return bodies
+
+
 def replay():
     with tempfile.TemporaryDirectory() as tmp:
         for name, data in packet_sources().items():
@@ -292,12 +309,15 @@ def replay():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
         code, doc = measure(Path(tmp))
-    # Same four emitted bodies. The current fold location symbols have
-    # different names, so pin the entire separate report without dropping them.
-    current, live = measure()
-    live["sources"][OWNED] = digest((ROOT / OWNED).read_bytes())
-    require(current == code, "current bodies drift")
-    require(digest((json.dumps(live, indent=2) + "\n").encode()) == LIVE_REPORT, "current report drift")
+        # Reproduce the previous seven-file comparison, keeping its complete
+        # report and byte equality check even after the new mode predicates.
+        for name in (*INSERTIONS, OWNED):
+            (Path(tmp) / name).write_bytes((ROOT / name).read_bytes())
+        require(owned_build(Path(tmp), PRE_MODE_REPORT) == code, "pre-#12995 bodies drift")
+    current = owned_build(ROOT, LIVE_REPORT)
+    require(digest(current) == LIVE_BODIES, "current bodies drift")
+    print(f"Pre-#12995 and archived builds agree on {len(code)} bytes. "
+          f"Current build verified separately ({len(current)} bytes).")
     return code, doc
 
 

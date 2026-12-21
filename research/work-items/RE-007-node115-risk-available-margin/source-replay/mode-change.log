@@ -1,0 +1,42 @@
+RE-007 #3916  available margin  a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base d3ea846cbeeffb2df87e6ac8d4ef5f9465ac28de  Linux x86-64, offline, read-only artifact
+Python 3.12.11
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+# Before
+$ python3 -Bu tools/run_tests.py tests --only test_risk_available_margin_115.py
+ValueError: source digest src/node115-risk-available-margin/src/am.rs
+Ran 9 tests in 6.005s
+FAILED (failures=6, errors=1)
+Isolated unittest discovery: 1 files attempted; 1 failed.
+
+# With the replay fix
+$ python3 -Bu research/work-items/RE-007-node115-risk-available-margin/verify.py --rebuild
+Pre-#12995 and archived builds agree on 4936 bytes. Current build verified separately (4938 bytes).
+RE-007-node115-risk-available-margin a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3beb700..0x3beb972: 626 B, 569 raw equal, 568/570 non-relocation bytes equal (differing offsets [45, 294]), relocation_qualified=False, 14 relocation fields resolved, rebuilt twice identical, rejected ['short source', 'missing relocation', 'flipped opcode']
+RE-007-node115-risk-available-margin 0x3beb980..0x3bebd62: extent mismatch, target FDE 994 B, built cross_summary 1479 B; target calls btree Iter::next at ['0x3bebb05'], build inlines it; no byte comparison
+RE-007-node115-risk-available-margin 0x3beb390..0x3beb700: extent mismatch, target FDE 880 B, built margin_deficits 1384 B; target calls btree Iter::next at ['0x3beb615'], build inlines it; no byte comparison
+RE-007-node115-risk-available-margin 0x3bebd70..0x3bec0f2: extent mismatch, target FDE 898 B, built initial_shortfall 1447 B; target calls btree Iter::next at ['0x3bebed5'], build inlines it; no byte comparison
+$ python3 -Bu tools/run_tests.py tests --only test_risk_available_margin_115.py
+Ran 9 tests in 29.211s
+OK
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+# Target VA, original length, current length, SHA-256 of each emitted Rust function
+0x3beb700 626 626 be86e8d560e640bb61e17d372e1bac6f2fca0475137c147c9ae1c62ddee1adb3 be86e8d560e640bb61e17d372e1bac6f2fca0475137c147c9ae1c62ddee1adb3
+0x3beb980 1479 1479 f2ef13e99234f42c93f1f12513cefa3f898ecfafb0dbad76cd40e3d0cb1b9d95 8b3d07dfc2443aef431f25917d88e5423b99fb14520a73368d1c398646c270b3
+0x3beb390 1384 1386 6c289d0f73228df1e25200f5c8332a4a507d0559a3af377fd54e4b729e4156be 3b5923be0d19546ea22fa86fbebe7f0b8c269442bc919bc8df39c7feaaaaec08
+0x3bebd70 1447 1447 3bc0d60497444f22c248d3f0b962059408ba30d630d291d555512ce35e9ba90e 3bc0d60497444f22c248d3f0b962059408ba30d630d291d555512ce35e9ba90e
+
+# SHA-256 of concatenated Rust bodies, then unabridged reports
+6fed75e8f5b74edae04ff71db9abaae1a46e7d780374a820c144bfdafad46e5b  archive and pre-#12995
+9e5917680ad970979874e653347a3648a1a3e0cc828370f99471ac7a266796d7  after #12995
+8e8a5d0a6b8275c3deaf09cd8bf361250cd15d9434d136a6520f53fc7415c5e5  records.json
+ebcf0da316501153fcf52b9890faf605dfe86c168b3ffc90c4a5fbe0ad8ed704  current.json
+6954496115dd6f1f9b68e4417044e8ef2d0e6ac5b44c0d3bcd0fb13a41e0a884  mode-change.json

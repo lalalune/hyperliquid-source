@@ -16,9 +16,9 @@ changed these files. The verifier authenticates the complete live files
 before removing the insertions in memory, then verifies every original
 digest before compiling the six original inputs in a temporary tree.
 
-Both the six-file and seven-file builds reproduce all 4,936 bytes of
+Both the six-file and pre-#12995 seven-file builds reproduce all 4,936 bytes of
 bodies.bin twice. The original report must reproduce byte for byte.
-The separate current report includes margin_owned.rs and is pinned by
+The separate pre-#12995 report includes margin_owned.rs and is pinned by
 SHA-256 ebcf0da316501153fcf52b9890faf605dfe86c168b3ffc90c4a5fbe0ad8ed704.
 The complete change from records.json is in current.diff.
 
@@ -33,6 +33,31 @@ At 0x3beb700 the historical result remains 568/570 outside relocations.
 Offsets 45 and 294 still differ. The other three extents still mismatch.
 All four registered windows have separate successor evidence. This replay
 does not change their owners or give any byte or gate credit.
+
+## Replaying the mode change
+
+[PR #12995](https://github.com/lalalune/hyperliquid-source/pull/12995)
+changed two predicates in `am.rs`. Only mode 1 is isolated. At
+`d3ea846cbeeffb2df87e6ac8d4ef5f9465ac28de` this prevented the verifier
+from recovering its historical inputs. The verifier now checks the entire
+current file, reverses the two predicates in memory for the two older builds,
+and checks the result against the original source hash. It also builds the
+unchanged current checkout twice and checks its full report and body digest.
+
+| Target VA | Function | Original bytes | Current bytes | Comparison between builds |
+| --- | --- | ---: | ---: | --- |
+| 0x3beb700 | available_margin | 626 | 626 | Equal |
+| 0x3beb980 | cross_summary | 1,479 | 1,479 | Different |
+| 0x3beb390 | margin_deficits | 1,384 | 1,386 | Different |
+| 0x3bebd70 | initial_shortfall | 1,447 | 1,447 | Equal |
+
+The [offline log](mode-change.log) retains the failing run, checks, compiler
+and per-function hashes. Applying [current.diff](current.diff) to a copy of
+records.json produces the pre-#12995 report. Applying
+[mode-change.diff](mode-change.diff) to that result gives the current report,
+including the two-byte shift of the final function. The target digests and
+the original reports are unchanged. These comparisons alone do not establish
+which mode values occur in live state.
 
 Run from the root with rustc 1.95.0 and binutils available offline.
 
