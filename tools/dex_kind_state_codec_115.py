@@ -101,9 +101,9 @@ def u64(x):
 
 
 def sx(value, bits):
-    if type(value) is not int or type(bits) is not int:
-        raise ValueError('sx requires exact int value and bits')
-    value &= (1 << bits) - 1
+    if type(value) is not int or type(bits) is not int \
+            or not 1 <= bits <= 64 or not 0 <= value < (1 << bits):
+        raise ValueError('sx requires exact int value fitting exact native width 1..64')
     return value - (1 << bits) if value >> (bits - 1) else value
 
 
