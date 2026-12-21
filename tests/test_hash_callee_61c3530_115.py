@@ -144,6 +144,34 @@ def test_strided_memoryview_refused():
         hash_callee(b"abc", 7)
 
 
+
+def test_metaclass_lying_buffer_refused():
+    # Membership (type(x) in (bytes, bytearray)) compares with ==,
+    # so a metaclass __eq__ that always answers True let a
+    # non-buffer class spell the input via __bytes__ and hash
+    # identically to b"abc". Exact identity must refuse it, while
+    # plain bytes/bytearray/memoryview spellings are unchanged.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+        def __hash__(cls):
+            return type.__hash__(cls)
+
+    class Lying(metaclass=LyingMeta):
+        def __bytes__(self):
+            return b"abc"
+
+    try:
+        hash_callee(Lying(), 7)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("metaclass-lying buffer accepted")
+    assert hash_callee(b"abc", 7) == hash_callee(bytearray(b"abc"), 7)
+    assert hash_callee(memoryview(b"abc"), 7) == hash_callee(b"abc", 7)
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
