@@ -227,8 +227,32 @@ def _merge(acc, val):
     return (acc * P1 + P4) & MASK64
 
 
+def _exact_seed(seed):
+    # The seed is one native 64-bit word: a bool spelling aliased
+    # seed 1 and a float seed seeded float lanes that digest could
+    # not return as a word. Exact int only; only its low 64 bits
+    # participate, as before.
+    if type(seed) is not int:
+        raise ValueError('seed must be an exact integer')
+    return seed & MASK64
+
+
+def _exact_data(data):
+    # The input is a byte buffer: bytes() on an int fabricated that
+    # many zero bytes and on a list fabricated its elements, hashing
+    # bytes no buffer held. Exact bytes/bytearray and contiguous
+    # memoryviews hash as their underlying bytes, as before.
+    if type(data) in (bytes, bytearray):
+        return bytes(data)
+    if isinstance(data, memoryview) and data.ndim == 1 and data.c_contiguous:
+        return data.tobytes()
+    raise ValueError('data must be a contiguous byte buffer')
+
+
 def xxh64_reference(data, seed=0):
     """Clean-room XXH64 one-shot from the public specification."""
+    data = _exact_data(data)
+    seed = _exact_seed(seed)
     n = len(data)
     i = 0
     if n >= 32:
@@ -300,6 +324,7 @@ class XXH64StreamingState:
         """reset(state, seed): zero the state, seed the lanes; returns 0."""
         if self.freed:
             raise ValueError('reset after freeState')
+        seed = _exact_seed(seed)
         # 0x61db164..0x61db18c: total_len = 0, then rep stos zeroes the
         # rest of the 0x58-byte state (mem and the trailing bytes too).
         self.total_len = 0
@@ -333,16 +358,11 @@ class XXH64StreamingState:
             # 0x61db1d4..0x61db1d7: test data; je -> return 0, the state
             # (including total_len) is untouched.
             return 0
-        # bytes() would compact a strided view, flatten a
-        # multi-dimensional one and reverse a reversed one,
-        # hashing bytes that are not adjacent in the caller's
-        # buffer; refuse those spellings before any state moves.
-        # Contiguous views (wide-format included) hash as their
-        # underlying bytes, as before.
-        if isinstance(data, memoryview) and (
-                data.ndim != 1 or not data.c_contiguous):
-            raise ValueError('data must be a contiguous byte buffer')
-        data = bytes(data)
+        # Refuse non-buffer spellings (and strided/multi-dimensional
+        # views, whose bytes are not adjacent in the caller's
+        # buffer) before any state moves; contiguous views
+        # (wide-format included) hash as their underlying bytes.
+        data = _exact_data(data)
         n = len(data)
         if n == 0:
             # The binary routes a zero length through the small-copy
