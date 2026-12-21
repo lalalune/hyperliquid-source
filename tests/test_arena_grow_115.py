@@ -462,6 +462,118 @@ def test_iterator_geometry_must_spell_a_node_slot():
     assert len(arena.elements()) == 32
 
 
+def test_iterator_chunk_must_match_its_map_slot():
+    # Geometry ties cur/last to first, but first itself must be
+    # the chunk the iterator's map slot spells, and the node
+    # field must spell that slot.  A first respelled to a
+    # foreign chunk (cur/last shifted with it) installed the
+    # descriptor where elements() never walks while grow still
+    # returned the region and advanced the used counter; a
+    # respelled map slot stranded every descriptor of its
+    # node; node fields naming no slot were truncated or only
+    # refused after the append landed; two slots spelling one
+    # chunk walked its descriptors twice.  Refuse before any
+    # write lands; the cleanup pad unmaps the produced region.
+    def respell(arena, name):
+        if name == "finish_first_foreign":
+            arena.finish_first += 0x100000
+            arena.finish_last += 0x100000
+            arena.finish_cur += 0x100000
+        elif name == "start_first_foreign":
+            arena.start_first += 0x100000
+            arena.start_last += 0x100000
+            arena.start_cur += 0x100000
+        elif name == "finish_slot_foreign":
+            arena.map_slots[0] = 0x300000
+        elif name == "nodes_between_slots":
+            arena.start_node += 4
+            arena.finish_node += 4
+        elif name == "finish_node_past_map":
+            arena.finish_node = MAP_ADDR + 80
+        elif name == "start_node_before_map":
+            arena.start_node = MAP_ADDR - 8
+        elif name == "slots_share_one_chunk":
+            arena.map_slots[1] = arena.map_slots[0]
+            arena.finish_first = arena.start_first
+            arena.finish_last = arena.start_last
+            arena.finish_cur = arena.finish_first + 48
+        elif name == "slot_spells_no_chunk":
+            arena.map_slots[0] = 0
+            arena.start_first = 0
+            arena.start_last = NODE_BYTES
+            arena.start_cur = 0
+            arena.finish_first = 0
+            arena.finish_last = NODE_BYTES
+            arena.finish_cur = 48
+            arena.chunks = {0: {0: (0xA0, 0x10), 16: (0xA1, 0x10),
+                                32: (0xA2, 0x10)}}
+
+    cases = [
+        ("finish_first_foreign", [3], {}),
+        ("finish_first_foreign", [31], {"map_size": 4}),
+        ("start_first_foreign", [3], {}),
+        ("finish_slot_foreign", [3], {}),
+        ("nodes_between_slots", [3], {}),
+        ("nodes_between_slots", [31], {"map_size": 4}),
+        ("finish_node_past_map", [3], {"map_size": 4}),
+        ("start_node_before_map", [3], {}),
+        ("slots_share_one_chunk", [3, 3], {"map_size": 4}),
+        ("slot_spells_no_chunk", [3], {}),
+    ]
+    for name, counts, kw in cases:
+        hooks, calls = make_hooks()
+        arena = make_arena(hooks, counts, used=100, **kw)
+        respell(arena, name)
+        before = (arena.start_node, arena.start_cur, arena.start_first,
+                  arena.start_last, arena.finish_node, arena.finish_cur,
+                  arena.finish_first, arena.finish_last, arena.used,
+                  list(arena.map_slots),
+                  {k: dict(v) for k, v in arena.chunks.items()})
+        try:
+            arena.grow(0x800)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "foreign chunk accepted: %s" % name)
+        after = (arena.start_node, arena.start_cur, arena.start_first,
+                 arena.start_last, arena.finish_node, arena.finish_cur,
+                 arena.finish_first, arena.finish_last, arena.used,
+                 list(arena.map_slots),
+                 {k: dict(v) for k, v in arena.chunks.items()})
+        assert after == before, name
+        assert ("munmap", REGION, 0x800) in calls, name
+        assert not [c for c in calls if c[0] == "new"], name
+        try:
+            arena.elements()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "elements walked foreign chunk: %s" % name)
+    # Boundary controls: wide spellings read at native width
+    # and still grow, and the fabricated max_size / map-growth
+    # arithmetic throws keep their native precedence over an
+    # unmaterialized node index.
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [3], used=100)
+    wide = 1 << 64
+    arena.start_first += wide
+    arena.start_last += wide
+    arena.start_cur += wide
+    arena.finish_first += wide
+    arena.finish_last += wide
+    arena.finish_cur += wide
+    arena.start_node += wide
+    arena.finish_node += wide
+    assert arena.grow(0x800) == REGION
+    assert arena.elements()[-1] == (REGION, 0x800)
+    test_length_error_at_deque_max_size()
+    test_map_growth_size_check_bad_alloc()
+    test_map_growth_size_check_bad_array_new_length()
+    test_aux_zero_map_size_allocates_three_slots()
+
+
 def test_duck_qwords_and_missing_slots_refuse_before_mutation():
     # Hook results and tracker/field qwords are read at native
     # width: a bool/float spelling must not alias a region
