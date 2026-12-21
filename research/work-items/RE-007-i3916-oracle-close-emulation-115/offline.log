@@ -1,0 +1,36 @@
+RE-007-i3916-oracle-close-emulation-115 verify
+ok   guards (__debug__=True, require exact bool/str)
+ok   binary sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ok   fdes verified (51 exact .eh_frame extents)
+ok   got slots verified (30 R_X86_64_RELATIVE entries)
+ok   rodata constants verified (7 anchors)
+ok   panic locations verified (7 records)
+ok   call edges verified (20 sites)
+ok   0x447fe90 emulated (51 vectors, statuses={'div_zero': 4, 'ok': 42, 'panic': 5})
+ok   0x44859a0 emulated (35 vectors, statuses={'ok': 30, 'panic': 5})
+ok   0x3c0c8b0 emulated (27 vectors, statuses={'ok': 27})
+ok   vectors.jsonl exact match (113 vectors, sha256=622731300da75e8becfc4aac6d5e74017b4574765bc907f6a23d05f321b67086)
+ok   elf_mutant elf_447fe90_stale_table_gate (0x447ff43 0x00->0x01) detected on lim_stale_table_non_priv
+ok   elf_mutant elf_447fe90_oo_cap_deduct (0x4480292 0x29->0x01) detected on lim_open_order_debit_resting
+ok   elf_mutant elf_447fe90_avail_sub_flip (0x4480445 0x29->0x01) detected on lim_cross_long_exact_full_and_flip
+ok   elf_mutant elf_447fe90_losing_close_branch (0x4480701 0x8e->0x8f) detected on lim_cross_backstop_losing_close_short
+ok   elf_mutant elf_447fe90_backstop_req_tag (0x4480829 0x03->0x02) detected on lim_cross_backstop_losing_close_short
+ok   elf_mutant elf_447fe90_backstop_slope_3x (0x448084f 0x49->0x09) detected on lim_cross_backstop_losing_close_short
+ok   elf_mutant elf_44859a0_side_sign_flip (0x448635a 0x45->0x44) detected on perp_fresh_cross_partial_close
+ok   elf_mutant elf_4472010_oi_dex_check (0x44725db 0x75->0x74) detected on perp_fresh_cross_partial_close
+ok   elf_mutant elf_448bc30_iso_mode_tag (0x448bc91 0x85->0x84) detected on perp_iso_healthy_partial_close
+ok   elf_mutant elf_448bc30_iso_zero_close (0x448c52a 0x74->0x75) detected on perp_iso_underwater_full_close_sweep
+ok   elf_mutant elf_3c0c8b0_fee_sub_flip (0x3c0d3e8 0x2b->0x03) detected on spot_fresh_oracle_baseline
+ok   elf_mutant elf_3c0c8b0_hold_clamp_flip (0x3c0d5dc 0x83->0x82) detected on spot_hold_underflow_clamp_both
+ok   elf_mutant elf_3d4e560_side_polarity (0x3d4e5ad 0x75->0x74) detected on spot_fresh_oracle_baseline
+ok   elf_mutant elf_3d4e900_deployer_halt_flat (0x3d4e9f9 0x85->0x84) detected on spot_quote_halted_flat
+ok   elf_mutant elf_3d4e900_deployer_halt_tree (0x3d4e9b6 0x74->0x75) detected on spot_quote_halted_tree
+ok   rust_clean oracle_close_emulation_115 (rc=0, test result: ok.)
+ok   rust_mutant rust_447fe90_drop_iso_underwater_zero detected (rc=101, test result: FAILED.)
+ok   rust_mutant rust_447fe90_skip_zero_oracle_resting_div0 detected (rc=101, test result: FAILED.)
+ok   rust_mutant rust_447fe90_losing_close_maint_slope detected (rc=101, test result: FAILED.)
+ok   rust_mutant rust_44859a0_iso_underwater_release_bug detected (rc=101, test result: FAILED.)
+ok   rust_mutant rust_447fe90_margin_used_before_av_check detected (rc=101, test result: FAILED.)
+ok   rust_mutant rust_44859a0_hip3_default_fee_scale_1x detected (rc=101, test result: FAILED.)
+ok   rust_mutant rust_3c0c8b0_flip_spot_side_polarity detected (rc=101, test result: FAILED.)
+0 failures
