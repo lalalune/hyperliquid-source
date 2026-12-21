@@ -186,6 +186,17 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_fmt_tags_exact_byte_operands(self):
+        class Va(int):
+            pass
+        self.assertEqual(tool.fmt_tags({}), '-')
+        self.assertEqual(tool.fmt_tags({0x20: 0, 0x84: 0xff}), '+0x20=0,+0x84=255')
+        for tags in ({True: 1}, {0x20: True}, {Va(0x20): 1}, {0x20: Va(1)},
+                     {0x20: 1.0}, {0x20: '1'}, {0x20: 256}, {0x20: -1},
+                     {-1: 1}):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                tool.fmt_tags(tags)
+
     def test_recon_serialize_exact_operands(self):
         class Map(dict):
             pass
