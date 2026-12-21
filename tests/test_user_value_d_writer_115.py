@@ -91,6 +91,34 @@ class UserValueDWriterTests(unittest.TestCase):
         # neg rcx -> not rcx: only the pin can see it
         self._rejects(self._patch(0x464d0e2, b'\xd1'))
 
+    def test_exact_native_types(self):
+        class Sub(int):
+            pass
+
+        class DSub(dict):
+            pass
+
+        va = next(iter(packet.PINS))
+        # A qword spelling past 2**64 names the same ELF64 address.
+        self.assertEqual(packet.read_va(self.data, va + (1 << 64), 3),
+                         packet.read_va(self.data, va, 3))
+        for call in (
+                lambda: packet.read_va(bytearray(self.data), va, 3),
+                lambda: packet.read_va(self.data, Sub(va), 3),
+                lambda: packet.read_va(self.data, va, Sub(3)),
+                lambda: packet.read_va(self.data, va, -1),
+                lambda: packet.read_va(self.data, float(va), 3),
+                lambda: packet.rel_target(self.data, va, bytearray(b'\xe8'), 5),
+                lambda: packet.rel_target(self.data, va, b'\xe8', Sub(5)),
+                lambda: packet.immediate(self.data, va, bytearray(b'\x48'), 1),
+                lambda: packet.immediate(self.data, va, b'\x48', -1),
+                lambda: packet.bind(bytearray(self.data)),
+                lambda: packet.render([1]),
+                lambda: packet.render(DSub(a=1)),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+
 
 if __name__ == '__main__':
     unittest.main()
