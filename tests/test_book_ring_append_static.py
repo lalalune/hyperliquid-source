@@ -168,5 +168,16 @@ class RequireExactTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'checked fact'):
             mod.require(False,'checked fact')
 
+class HxExactGuardTests(unittest.TestCase):
+    def test_hx_rejects_non_exact_int(self):
+        import book_ring_append_static as mod
+        class SubInt(int):
+            pass
+        for value in (True, False, SubInt(0x1234)):
+            with self.assertRaisesRegex(ValueError, 'exact int'):
+                mod.hx(value)
+        self.assertEqual(mod.hx(0x1234), '0x1234')
+
+
 if __name__ == '__main__':
     unittest.main()
