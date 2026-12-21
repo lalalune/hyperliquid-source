@@ -169,26 +169,6 @@ def test_hash_callee_must_be_callable():
     assert m.project(0x1000, 0x1000 + 56, b"k", lambda k: 0) == 0x1000
 
 
-TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
-
-
-def main():
-    failed = 0
-    for test in TESTS:
-        try:
-            test()
-        except Exception as exc:  # noqa: BLE001 - report and continue
-            failed += 1
-            print("FAIL %s: %r" % (test.__name__, exc))
-        else:
-            print("ok %s" % test.__name__)
-    print("%d passed, %d failed" % (len(TESTS) - failed, failed))
-    return 1 if failed else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
-
 
 def test_projection_refuses_nonwhole_spans():
     # A span that is not a whole number of 56-byte entries is not
@@ -252,3 +232,22 @@ def test_projection_whole_spans_unchanged():
         assert m.bucket_index(MASK64, span) == entries - 1
         addr = m.entry_address(0x1000, MASK64, span)
         assert addr == 0x1000 + 56 * (entries - 1)
+TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+
+
+def main():
+    failed = 0
+    for test in TESTS:
+        try:
+            test()
+        except Exception as exc:  # noqa: BLE001 - report and continue
+            failed += 1
+            print("FAIL %s: %r" % (test.__name__, exc))
+        else:
+            print("ok %s" % test.__name__)
+    print("%d passed, %d failed" % (len(TESTS) - failed, failed))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
