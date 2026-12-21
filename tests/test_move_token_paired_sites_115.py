@@ -128,5 +128,13 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_mov_to_register_and_window_bounds(self):
+        win = b'\x48\x89\xd8'
+        self.assertEqual(packet._mov_to(win, 0, 3), (0, 'rbx'))
+        self.assertEqual(packet._mov_to(win, 15, 3), None)
+        for dest, before in ((-1, 3), (16, 3), (0, -1), (0, 4)):
+            with self.assertRaisesRegex(ValueError, 'dest register|before within'):
+                packet._mov_to(win, dest, before)
+
 if __name__ == '__main__':
     unittest.main()
