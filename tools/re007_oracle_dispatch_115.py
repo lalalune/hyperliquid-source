@@ -55,10 +55,49 @@ class Panicked(Exception):
     pass
 
 
+_U64_MAX = (1 << 64) - 1
+_U32_MAX = (1 << 32) - 1
+
+
+def _exact_int(name, value, lo=None, hi=None):
+    if type(value) is not int:
+        raise ValueError("%s requires exact int, got %s" % (name, type(value).__name__))
+    if lo is not None and value < lo:
+        raise ValueError("%s requires int >= %d, got %d" % (name, lo, value))
+    if hi is not None and value > hi:
+        raise ValueError("%s requires int <= %d, got %d" % (name, hi, value))
+    return value
+
+
+def _exact_bytes(name, value, length=None):
+    if type(value) not in (bytes, bytearray):
+        raise ValueError("%s requires exact bytes, got %s" % (name, type(value).__name__))
+    if length is not None and len(value) != length:
+        raise ValueError("%s requires exactly %d bytes, got %d" % (name, length, len(value)))
+    return value
+
+
+def _check_mut(name, mut, allowed):
+    if type(mut) is not tuple:
+        raise ValueError("%s mut requires exact tuple of flags, got %s" % (name, type(mut).__name__))
+    for flag in mut:
+        if type(flag) is not str or flag not in allowed:
+            raise ValueError("%s mut requires flags from %s, got %r" % (name, sorted(allowed), flag))
+    return mut
+
+
+def _check_va(name, va):
+    if type(va) is not int:
+        raise EvidenceError("%s requires exact int address, got %s" % (name, type(va).__name__))
+    return va
+
+
 class Image:
     """Section, relocation and FDE views of one ELF byte string, through the shared parsers."""
 
     def __init__(self, blob):
+        if type(blob) not in (bytes, bytearray):
+            raise EvidenceError("Image requires exact bytes blob, got %s" % type(blob).__name__)
         self.blob = blob
         self.relative_map = None
         self.sections = sections(blob)
@@ -74,12 +113,14 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        _check_va("offset", va)
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
         raise EvidenceError("address outside file-backed sections: %#x" % va)
 
     def fde(self, va):
+        _check_va("fde", va)
         index = bisect.bisect_right(self.starts, va) - 1
         if index < 0 or va >= self.fde_ends[self.starts[index]]:
             raise EvidenceError("address outside every FDE: %#x" % va)
@@ -139,6 +180,10 @@ def fdiv(left, right):
     if type(left) not in (int, float) or type(right) not in (int, float):
         raise ValueError('fdiv requires exact numeric left/right')
     """Double division with the IEEE rules x86 follows: a zero divisor gives a signed infinity or NaN, never an exception."""
+    try:
+        left, right = float(left), float(right)
+    except OverflowError:
+        raise ValueError('fdiv requires operands within double range')
     if right == 0:
         if left == 0 or left != left:
             return math.nan
@@ -149,6 +194,10 @@ def fdiv(left, right):
 def sse_arith(op, left_bits, right_bits):
     if type(op) is not str or type(left_bits) is not int or type(right_bits) is not int:
         raise ValueError('sse_arith requires exact str op and int bits')
+    if op not in ("add", "sub", "mul", "div"):
+        raise ValueError('sse_arith requires op in add/sub/mul/div, got %r' % (op,))
+    _exact_int("sse_arith left_bits", left_bits, 0, _U64_MAX)
+    _exact_int("sse_arith right_bits", right_bits, 0, _U64_MAX)
     """Scalar double add/sub/mul/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
     for bits in (left_bits, right_bits):
         if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
@@ -168,13 +217,17 @@ def sse_arith(op, left_bits, right_bits):
 def to_float(bits):
     if type(bits) is not int:
         raise ValueError('to_float requires exact int bits')
-    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+    _exact_int("to_float bits", bits, 0, _U64_MAX)
+    return struct.unpack("<d", struct.pack("<Q", bits))[0]
 
 
 def to_bits(value):
     if type(value) not in (int, float):
         raise ValueError('to_bits requires exact numeric value')
-    return struct.unpack("<Q", struct.pack("<d", value))[0]
+    try:
+        return struct.unpack("<Q", struct.pack("<d", value))[0]
+    except (OverflowError, struct.error):
+        raise ValueError('to_bits requires a value within double range')
 
 
 class Insn:
@@ -572,6 +625,8 @@ def decode(read, va):
 
 def decode_range(image, start, end):
     """Decode [start, end) linearly; the last instruction must end exactly at end."""
+    _check_va("decode_range start", start)
+    _check_va("decode_range end", end)
     base = image.offset(start)
     code = image.blob[base:base + (end - start) + 16]
 
@@ -602,10 +657,13 @@ class Memory:
 
     def reset(self, used=HEAP_SIZE):
         """Refill the stack and the first `used` heap bytes; the rest must still be untouched."""
+        _exact_int("reset used", used, 0, HEAP_SIZE)
         self.stack[:] = self.fresh[0]
         self.heap[:used] = memoryview(self.fresh[1])[:used]
 
     def locate(self, addr, count):
+        if type(addr) is not int or type(count) is not int or count < 0:
+            raise Halt("memory access requires exact int address and count >= 0")
         if self.stack_base <= addr and addr + count <= STACK_TOP:
             return self.stack, addr - self.stack_base
         if HEAP_BASE <= addr and addr + count <= HEAP_BASE + HEAP_SIZE:
@@ -647,6 +705,12 @@ class Memory:
 class Machine:
     def __init__(self, image, patches=None):
         self.image = image
+        if patches is not None:
+            if type(patches) is not dict:
+                raise ValueError("patches requires exact dict of int address to byte")
+            for va, byte in patches.items():
+                _exact_int("patches address", va)
+                _exact_int("patches byte", byte, 0, 0xFF)
         self.patches = patches or {}
         self.memory = Memory(image)
         self.cache = {}
@@ -1212,18 +1276,24 @@ class Stopped(Exception):
 def u16(b, at):
     if type(b) not in (bytes, bytearray) or type(at) is not int:
         raise ValueError('u16 requires exact bytes/bytearray b and int at')
+    if at < 0 or at + 2 > len(b):
+        raise ValueError('u16 requires a full 2-byte read inside b')
     return int.from_bytes(b[at:at + 2], "little")
 
 
 def u32(b, at):
     if type(b) not in (bytes, bytearray) or type(at) is not int:
         raise ValueError('u32 requires exact bytes/bytearray b and int at')
+    if at < 0 or at + 4 > len(b):
+        raise ValueError('u32 requires a full 4-byte read inside b')
     return int.from_bytes(b[at:at + 4], "little")
 
 
 def u64(b, at):
     if type(b) not in (bytes, bytearray) or type(at) is not int:
         raise ValueError('u64 requires exact bytes/bytearray b and int at')
+    if at < 0 or at + 8 > len(b):
+        raise ValueError('u64 requires a full 8-byte read inside b')
     return int.from_bytes(b[at:at + 8], "little")
 
 
@@ -1248,6 +1318,7 @@ def p32(v):
 def sext(v, bits):
     if type(v) is not int or type(bits) is not int:
         raise ValueError('sext requires exact int v/bits')
+    _exact_int("sext bits", bits, 1)
     v &= (1 << bits) - 1
     return v - (1 << bits) if v >> (bits - 1) else v
 
@@ -1259,6 +1330,8 @@ class Fixture:
         self.buf = bytearray(USED)
 
     def put(self, addr, data):
+        _exact_bytes("put data", data)
+        _exact_int("put addr", addr, H, H + USED - len(data))
         self.buf[addr - H:addr - H + len(data)] = data
 
     def q(self, addr, v):
@@ -1268,12 +1341,16 @@ class Fixture:
         self.put(addr, p32(v))
 
     def get(self, addr, n):
+        _exact_int("get n", n, 0)
+        _exact_int("get addr", addr, H, H + USED - n)
         return bytes(self.buf[addr - H:addr - H + n])
 
     def gq(self, addr):
+        _exact_int("gq addr", addr, H, H + USED - 8)
         return u64(self.buf, addr - H)
 
     def gd(self, addr):
+        _exact_int("gd addr", addr, H, H + USED - 4)
         return u32(self.buf, addr - H)
 
 
@@ -1418,6 +1495,8 @@ class Rig:
 
 def model_root(fx, mut=()):
     """Root 0x2753b90: map the flat asset id to (clearinghouse, asset) and hand the update to the body, then flush events."""
+    _check_mut("model_root", mut, {"dex_div", "dex_cmp", "dex_stride", "local_mul", "asset_stride",
+                                   "price_off", "book_stride", "book_off", "key_cut"})
     arg = fx.get(ARG, 0x58)
     key = fx.get(KEY, 0x14)
     index = u64(arg, 0x38)
@@ -1449,6 +1528,7 @@ def model_root(fx, mut=()):
 
 def model_small_drop(fx, at, mut=()):
     """0x2783790: two Option<String>-shaped fields; the second capacity niche or zero frees nothing."""
+    _check_mut("model_small_drop", mut, {"first_niche1", "second_niche_free"})
     trace = []
     cap1 = fx.gq(at)
     if cap1 == NICHE + 1 and "first_niche1" not in mut:
@@ -1463,6 +1543,7 @@ def model_small_drop(fx, at, mut=()):
 
 def model_events_drop(fx, at, mut=()):
     """0x2776870: drop every 0x2b8-byte event of a Vec in order, then free the buffer when it had capacity."""
+    _check_mut("model_events_drop", mut, {"event_size", "cap_free"})
     cap, ptr, length = fx.gq(at), fx.gq(at + 8), fx.gq(at + 0x10)
     trace = [("event_drop", ptr + i * (0x2B0 if "event_size" in mut else 0x2B8)) for i in range(length)]
     if cap or "cap_free" in mut:
@@ -1494,6 +1575,10 @@ def ring_descriptor(fx, st):
 
 def days_millis(date, secs, nanos, mut=()):
     """The inline NaiveDate-to-milliseconds arithmetic of the non-trading branch (bit-exact with the asm)."""
+    _exact_int("days_millis date", date, 0, _U32_MAX)
+    _exact_int("days_millis secs", secs, 0, _U32_MAX)
+    _exact_int("days_millis nanos", nanos, 0, _U32_MAX)
+    _check_mut("days_millis", mut, {"century_m1", "epoch", "ms_shift", "no_clamp"})
     year = sext(date, 32) >> 13
     edx = (year - 1) & M32
     esi = 0
@@ -1538,8 +1623,28 @@ def drop_a(fx, at):
     return out
 
 
+def _check_body_cfg(cfg):
+    if type(cfg) is not dict:
+        raise ValueError("model_body cfg requires exact dict, got %s" % type(cfg).__name__)
+    for key in ("classify", "count", "f64_bits", "secs", "nanos"):
+        if key not in cfg:
+            raise ValueError("model_body cfg requires key %r" % (key,))
+        _exact_int("model_body cfg %s" % key, cfg[key], 0, _U64_MAX)
+    if "days_ret" not in cfg:
+        raise ValueError("model_body cfg requires key 'days_ret'")
+    _exact_int("model_body cfg days_ret", cfg["days_ret"], 0, _U32_MAX)
+    for key, length in (("validate_out", 0x70), ("time_out", 16), ("record_out", 0x78), ("const_default", 12)):
+        if key not in cfg:
+            raise ValueError("model_body cfg requires key %r" % (key,))
+        _exact_bytes("model_body cfg %s" % key, cfg[key], length)
+    return cfg
+
+
 def model_body(fx, cfg, mut=()):
     """0x2d35a80: validate the update, bump the event counter, then queue one event or apply a trading-state update."""
+    _check_mut("model_body", mut, {"classify_ge", "limit_cmp", "limit_code", "ok_tag", "flag_mask", "wrap",
+                                   "nonce_inc2", "f64_total", "ev_tag", "century_m1", "epoch", "ms_shift", "no_clamp"})
+    _check_body_cfg(cfg)
     ctx = fx.get(CTX, 0x94)
     key = ctx[0x80:0x94]
     a = ctx[:0x58]
@@ -1584,7 +1689,7 @@ def model_body(fx, cfg, mut=()):
         trace.append(("apply_update", STATE, block))
         wrote["events_len"] = fx.gq(events + 0x10)
         return "ret", trace + drop_a(fx, CTX), {0: (0x1A2).to_bytes(2, "little"), 8: p64(nonce)}, wrote
-    millis = days_millis(date, secs, nanos, mut)
+    millis = days_millis(date, secs, nanos, tuple(f for f in mut if f in ("century_m1", "epoch", "ms_shift", "no_clamp")))
     trace.append(("build_record", p64(head) + bytes([flag & 1]) + bytes(7) + payload + p64(millis) + key, dexrec))
     rec = cfg["record_out"]
     ev = bytearray(0x2B8)
@@ -1608,7 +1713,8 @@ def model_body(fx, cfg, mut=()):
 
 
 def elem_defined(ev):
-    return ev[:0x88] + ev[0x98:0xC0]
+    _exact_bytes("elem_defined ev", ev, 0x2B8)
+    return bytes(ev[:0x88]) + bytes(ev[0x98:0xC0])
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -1739,6 +1845,13 @@ def check_root(rig, rnd, mut=()):
 
 
 def body_path(status, trace, wrote, cfg):
+    if type(status) is not str:
+        raise ValueError("body_path requires exact str status")
+    if type(trace) not in (list, tuple) or any(type(t) is not tuple or not t for t in trace):
+        raise ValueError("body_path requires a trace of non-empty tuples")
+    if type(cfg) is not dict or "days_ret" not in cfg:
+        raise ValueError("body_path requires cfg dict with days_ret")
+    _exact_int("body_path cfg days_ret", cfg["days_ret"], 0, _U32_MAX)
     names = [t[0] for t in trace]
     if "apply_update" in names:
         last = [t for t in trace if t[0] == "date_days"]
@@ -1813,6 +1926,8 @@ class Probe(Fixture):
 
 
 def jump_table(image, base, count):
+    _check_va("jump_table base", base)
+    _exact_int("jump_table count", count, 0)
     off = image.offset(base)
     return [base + struct.unpack_from("<i", image.blob, off + 4 * i)[0] for i in range(count)]
 
@@ -1826,6 +1941,14 @@ def decode_tables(image):
 
 
 def handler_for_tag(tag, tables):
+    _exact_int("handler_for_tag tag", tag, 0, 0xFFFF)
+    if type(tables) not in (list, tuple) or len(tables) != 4:
+        raise ValueError("handler_for_tag requires the four decoded tables")
+    for table, need in zip(tables, (TABLE_A[1], TABLE_B[1], TABLE_C[1], TABLE_D[1])):
+        if type(table) not in (list, tuple) or len(table) < need:
+            raise ValueError("handler_for_tag requires tables of at least %d entries" % need)
+        for entry in table:
+            _exact_int("handler_for_tag table entry", entry)
     a, b, c, d = tables
     if tag <= 0xEF:
         i = tag - TABLE_A[2]
@@ -1843,6 +1966,7 @@ def handler_for_tag(tag, tables):
 
 
 def dyn_box(fx, r14, r15, mut=()):
+    _check_mut("dyn_box", mut, {"dyn_align"})
     out = []
     drop = fx.gq(r15)
     if drop and drop != DROPFN:
@@ -1864,11 +1988,14 @@ def dyn_box(fx, r14, r15, mut=()):
 
 
 def free_if(fx, at, size_at, nonzero_only=True):
+    if type(nonzero_only) is not bool:
+        raise ValueError("free_if requires exact bool nonzero_only")
     size = fx.gq(size_at)
-    return [("dealloc", fx.gq(at), size, 0)] if size else []
+    return [("dealloc", fx.gq(at), size, 0)] if size or not nonzero_only else []
 
 
 def model_enum_drop(fx, at, tables, mut=()):
+    _check_mut("model_enum_drop", mut, {"scale16", "free_pos", "k_range", "node_size", "dyn_align"})
     tag = u16(fx.get(at, 2), 0)
     h = handler_for_tag(tag, tables)
     q = lambda off: fx.gq(at + off)
@@ -1954,6 +2081,7 @@ def model_enum_drop(fx, at, tables, mut=()):
 
 def enum_fixture(rnd, tag):
     """A payload built from scalar pools and pointers to three universal objects plus a drop table."""
+    _exact_int("enum_fixture tag", tag, 0, 0xFFFF)
     fx = Fixture()
     vt = H + 0x8100          # {drop fn or 0, size, align} drop table
     u0, u1, uv = H + 0x8200, H + 0x8300, H + 0x8400
@@ -2028,6 +2156,9 @@ SAMPLE_EVERY = {"root": 8, "body": 8, "small": 5, "events": 5, "enum": 6}
 
 
 def case_rng(kind, index):
+    if type(kind) is not str or kind not in SALT:
+        raise ValueError("case_rng requires kind in %s" % sorted(SALT))
+    _exact_int("case_rng index", index, 0)
     return random.Random(SEED * 1000003 + SALT[kind] * 100000007 + index)
 
 
@@ -2167,6 +2298,12 @@ BYTE_PATCHES = [  # (kind, function, pattern, description); one byte of the firs
 
 
 def first_mismatch(kind, limit, mut=(), patches=None, image=None, rig=None):
+    if type(kind) is not str or kind not in CHECKS:
+        raise ValueError("first_mismatch requires kind in %s" % sorted(CHECKS))
+    _exact_int("first_mismatch limit", limit, 0)
+    _check_mut("first_mismatch", mut, {flag for k, flag, _ in MODEL_MUTANTS if k == kind})
+    if rig is None and image is None:
+        raise ValueError("first_mismatch requires a rig or an image")
     check = CHECKS[kind]
     if rig is None:
         rig = Rig(image, patches)
