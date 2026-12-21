@@ -538,6 +538,28 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del memory._bytes crashed alloc() with AttributeError
+        # only after _next had already moved; del _next crashed
+        # raw too.
+        mem = m.Memory()
+        nxt = mem._next
+        del mem._bytes
+        with self.assertRaises(ValueError):
+            mem.alloc(0x20)
+        self.assertEqual(mem._next, nxt)
+        mem = m.Memory()
+        addr = mem.alloc(0x20)
+        del mem._next
+        with self.assertRaises(ValueError):
+            mem.write_qword(addr, 1)
+        with self.assertRaises(ValueError):
+            mem.read_qword(addr)
+        mem = m.Memory()
+        addr = mem.alloc(0x20)
+        mem.write_qword(addr, 0x1122334455667788)
+        self.assertEqual(mem.read_qword(addr), 0x1122334455667788)
+
 import unittest as _unittest
 _suite = _unittest.TestLoader().loadTestsFromTestCase(ExactTypeControls)
 _result = _unittest.TextTestRunner(verbosity=0).run(_suite)
