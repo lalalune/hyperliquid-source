@@ -46,6 +46,10 @@ CONDITIONS = {3: 'ae', 4: 'e', 5: 'ne', 6: 'be', 7: 'a'}
 
 
 def require(ok, message):
+    if type(ok) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not ok:
         raise ValueError(message)
 
@@ -55,7 +59,7 @@ def digest(data):
 
 
 def reg(index, width, rex):
-    require(width != 8 or rex or index < 4, 'unsupported high-byte register')
+    require(width != 8 or bool(rex) or index < 4, 'unsupported high-byte register')
     return {'kind': 'reg', 'name': {8: REG8, 32: REG32, 64: REG64}[width][index],
             'width': width}
 
