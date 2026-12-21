@@ -329,5 +329,62 @@ class CaseDomainRegressionTests(unittest.TestCase):
         with self.assertRaises(tool.Fail):
             tool.rodata_bytes(img, 14, 8)
 
+
+class RespelledFieldKeyTests(unittest.TestCase):
+    def test_respelled_case_keys_refuse_on_read_arms(self):
+        # A str-subclass key hash-equal to a field name is not
+        # the stored field: respelled case fields refuse on the
+        # arm that reads them, and unread arms stay unread.
+        class Resp(str):
+            pass
+
+        def respell(case, *names):
+            for name in names:
+                case[Resp(name)] = case.pop(name)
+            return case
+
+        consts = {'rmp': 0x1111, 'indent': 0x2222}
+        for name in ('path', 'norm', 'cap', 'len', 'fmt_err',
+                     'prep_err', 'write_err'):
+            case = respell(tool.save_case(b'p', b'a.rmp'), name)
+            with self.assertRaises(tool.Fail, msg=name):
+                tool.model_save(tool.SAVE_A, case, consts)
+        case = respell(tool.save_case(b'p', b'a.json'), 'oom')
+        with self.assertRaises(tool.Fail):
+            tool.model_save(tool.SAVE_A, case, consts)
+        # oom is unread on the rmp arm, and every field but
+        # path is unread on the /dev/null arm.
+        case = respell(tool.save_case(b'p', b'a.rmp'), 'oom')
+        self.assertEqual(
+            tool.model_save(tool.SAVE_A, case, consts)[0], 'ret')
+        case = respell(tool.save_case(b'/dev/null', b'x.rmp'),
+                       'norm', 'cap', 'len', 'fmt_err', 'oom',
+                       'prep_err', 'write_err')
+        self.assertEqual(tool.model_save(tool.SAVE_A, case, consts),
+                         ('ret', (), 0))
+        for name in ('path', 'tag', 'parent', 'tp_kind', 'isdir'):
+            case = respell(tool.fs_case(b'a/b', tag=9, parent=5,
+                                        tp_kind=0, isdir=1), name)
+            with self.assertRaises(tool.Fail, msg=name):
+                tool.model_prep(case)
+        # mkdir_err is unread when the directory exists.
+        case = respell(tool.fs_case(b'a/b', tag=9, parent=5,
+                                    tp_kind=0, isdir=1), 'mkdir_err')
+        self.assertEqual(tool.model_prep(case)[0], 'ret')
+        for name in ('path', 'tmp_cap', 'fmt_cap', 'join_cap',
+                     'open_err', 'tag', 'parent', 'tp_kind',
+                     'isdir', 'rename_err'):
+            case = respell(tool.fs_case(b'a/b', tag=9, parent=3,
+                                        tp_kind=0, isdir=1), name)
+            with self.assertRaises(tool.Fail, msg=name):
+                tool.model_write(case)
+        case = respell(tool.fs_case(b'a/b', tag=9, parent=3,
+                                    tp_kind=0, isdir=1), 'mkdir_err')
+        self.assertEqual(tool.model_write(case)[0], 'ret')
+        self.assertEqual(
+            tool.model_save(tool.SAVE_A,
+                            tool.save_case(b'p', b'a.rmp'),
+                            consts)[0], 'ret')
+
 if __name__ == "__main__":
     unittest.main()
