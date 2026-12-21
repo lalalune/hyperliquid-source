@@ -100,6 +100,14 @@ def read(path):
 
 
 def toff(va):
+    # A bool/below-base va returned a negative offset, which
+    # slices silently wrap from the end of the image; a float
+    # va returned a float offset. Require an exact int va at
+    # or above the .text base, as hardened siblings do.
+    if type(va) is not int:
+        raise TypeError("toff requires exact int va")
+    if va < 0x1000:
+        raise ValueError("toff va below .text base: %r" % (va,))
     return va - 0x1000
 
 
