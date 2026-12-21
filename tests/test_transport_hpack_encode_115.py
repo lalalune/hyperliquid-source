@@ -64,6 +64,22 @@ class HpackEncodeTests(unittest.TestCase):
         self.assertEqual(hp.literal_ref(self.table, 16, b"", True), b"\x1f\x01\x00")
         self.assertEqual(hp.literal_ref(self.table, 143, b"", False), b"\x0f\x80\x01\x00")
 
+    def test_reference_integer_operands_are_exact_usize(self):
+        class Sub(int):
+            pass
+
+        self.assertEqual(hp.varint_ref((1 << 64) - 1),
+                         b"\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01")
+        for bad in (True, Sub(128), -1, 1 << 64, 1.0, "128"):
+            with self.assertRaises(ValueError):
+                hp.varint_ref(bad)
+        for bad_index in (True, Sub(3), -1, 1 << 64):
+            with self.assertRaises(ValueError):
+                hp.literal_ref(self.table, bad_index, b"", False)
+        for bad_sensitive in (1, 0, "yes", None):
+            with self.assertRaises(ValueError):
+                hp.literal_ref(self.table, 3, b"", bad_sensitive)
+
     # --- emulated function bodies against the model ---
 
     def test_huffman_every_symbol(self):
