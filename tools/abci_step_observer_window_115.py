@@ -476,6 +476,36 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value, active=()):
+        # No exactness check ran, so fabricated
+        # nested values (floats, tuples, bytes, non-text keys,
+        # subclass values) were emitted as if they were evidence,
+        # and a cyclic exact dict/list reached json.dumps instead
+        # of refusing here. Require exact acyclic evidence values
+        # throughout; a shared acyclic sub-record still renders in
+        # each place it appears.
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires an exact dict result')
+            for item in value:
+                check(item, active + (id(value),))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires an exact dict result')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires an exact dict result')
+                check(item, active + (id(value),))
+            return
+        raise ValueError('render requires an exact dict result')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
