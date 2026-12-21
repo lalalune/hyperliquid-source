@@ -130,5 +130,23 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaises(SystemExit):
             TOOL_MOD.fail("checked fact")
 
+
+class ReadExactTests(_ut.TestCase):
+    def test_read_refuses_wrapping_or_truncating_operands(self):
+        class Q(int):
+            pass
+
+        TOOL_MOD.DATA = bytes(range(256)) * 32
+        # Exact control: image base maps to offset 0.
+        self.assertEqual(TOOL_MOD.read(0x1000, 4), bytes([0, 1, 2, 3]))
+        self.assertEqual(TOOL_MOD.read(0x1000 + 8192, 0), b"")
+        for va, n in [(0, 4), (0x800, 4), (-1, 4), (True, 4),
+                      (4096.0, 4), (Q(0x1000), 4), (1 << 64, 4),
+                      (0x1000, -1), (0x1000, True), (0x1000, 4.0),
+                      (0x1000, Q(4)), (0x1000, 1 << 64),
+                      (0x1000 + 8192, 1), (0x1000, 8193)]:
+            with self.assertRaisesRegex(ValueError, "read"):
+                TOOL_MOD.read(va, n)
+
 if __name__ == "__main__":
     unittest.main()
