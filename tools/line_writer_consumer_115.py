@@ -183,6 +183,11 @@ REFERENCES = (
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read_va requires exact bytes data and int va/size')
+    # A negative size is not a native read length: the section
+    # bound check passed it and the slice wrapped (data[off:off-1]
+    # is almost the whole image), silently returning wrong bytes.
+    if size < 0:
+        raise ValueError('read_va size must be non-negative')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -194,6 +199,12 @@ def read_va(data, va, size):
 def rip_target(data, va, prefix, length):
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
         raise ValueError('rip_target requires exact bytes data/prefix and int va/length')
+    # The displacement is a signed dword after the prefix, so a
+    # length below len(prefix) + 4 cannot hold it: it used to
+    # crash with a raw struct.error (or, when negative, read a
+    # wrapped slice and return a garbage target).
+    if length < len(prefix) + 4:
+        raise ValueError('rip_target length must cover prefix plus disp32')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
