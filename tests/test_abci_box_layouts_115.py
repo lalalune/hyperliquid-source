@@ -170,7 +170,13 @@ class TruncatedInputRegressionTests(unittest.TestCase):
         self.assertEqual(self._bind(good)['shifted_offset_range_a'], ['0x7c0', '0x7c0'])
         # An end on a record that is not a pair endpoint is never read.
         self.assertEqual(self._bind(good + [{'start': 0x600000}])['shifted_offset_range_a'], ['0x7c0', '0x7c0'])
-        for bad in ([{'end': 1}] + good,
+        class Key(str):
+            pass
+        for bad in ([{Key('start'): f['start'], 'end': f['end']} if i == 0 else f
+                     for i, f in enumerate(good)],
+                    [{'start': f['start'], Key('end'): f['end']} if i == 0 else f
+                     for i, f in enumerate(good)],
+                    [{'end': 1}] + good,
                     [{'start': 0x54C9A90}] + [f for f in good if f['start'] != 0x54C9A90],
                     [{'start': float(0x54C9A90), 'end': 0x54C9A90 + 0xEB}] + [f for f in good if f['start'] != 0x54C9A90],
                     good + [{'start': 0x54C9A90, 'end': 0x54C9A90 + 0xEB}], None):
