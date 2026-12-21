@@ -181,5 +181,36 @@ class PinExactTests(_ut.TestCase):
         ns['_pin'](b'ab', 0, b'a', 'checked pin')
 
 
+class _I(int):
+    pass
+
+
+def _load_read():
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "merge_delegate_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "read"]
+    assert len(nodes) == 1
+    ns = {"sections": lambda data: [
+        {"type": 1, "address": 0x1000, "size": 16, "offset": 0}]}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]),
+                 "merge_delegate_static.py", "exec"), ns)
+    return ns["read"]
+
+
+class ReadExactTests(_ut.TestCase):
+    def test_read_exact(self):
+        read = _load_read()
+        data = bytes(range(16))
+        for args in [(data, 0x1000, -1), (data, 0x1000, True),
+                     (data, _I(0x1000), 4), (data, 0x1000, _I(4)),
+                     (bytearray(data), 0x1000, 4), (_B(data), 0x1000, 4),
+                     (data, True, 1), (data, -1, 1), (data, 1 << 64, 1)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                read(*args)
+        self.assertEqual(read(data, 0x1002, 4), (2, b"\x02\x03\x04\x05"))
+        self.assertEqual(read(data, 0x1000, 0), (0, b""))
+
+
 if __name__ == '__main__':
     unittest.main()
