@@ -59,7 +59,8 @@ def probe_passes(hash32, count, words, rounds):
     # as passing. Exact containers and custom indexable tables
     # keep their existing contract.
     if isinstance(words, (list, tuple, dict)) \
-            and type(words) not in (list, tuple, dict):
+            and type(words) is not list and type(words) is not tuple \
+            and type(words) is not dict:
         raise ValueError("probe words must be an exact container")
     base = probe_base(count, hash32)
     prod = (hash32 * MASK_CONST) & MASK64
