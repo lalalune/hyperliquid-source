@@ -383,12 +383,35 @@ FINDINGS = [
 # lane bootstrap; checked on every analyze() run.
 
 
+def _exact_va(va):
+    # A virtual address is a qword read exactly: bool/float
+    # spellings must not alias it (4096.0 named a section, and
+    # crashed raw with TypeError in the slice in read()).
+    if type(va) is not int:
+        raise ValueError('va is not an exact integer: %r' % (va,))
+    return va
+
+
 def read(va, data, size=None):
+    va = _exact_va(va)
+    if size is not None and (type(size) is not int or size < 0):
+        # A bool size aliased 1 byte and a negative size silently
+        # read empty; neither is a native read width.
+        raise ValueError('size is not an exact non-negative '
+                         'integer: %r' % (size,))
     for section in sections(data):
         if section['type'] == 8:
             continue
         if (section['address'] <= va and
                 va < section['address'] + section['size']):
+            if (size is not None
+                    and va + size > section['address'] + section['size']):
+                # The read is through this section: a size past
+                # its end returned the following sections' bytes
+                # as if they were this section's.
+                raise ValueError(
+                    'read of %d bytes at %s crosses section end'
+                    % (size, hex(va)))
             offset = section['offset'] + va - section['address']
             end = (section['offset'] + section['size'] if size is None
                    else offset + size)
@@ -402,6 +425,7 @@ def read_string(va, data, size):
 
 
 def section_name(va, data):
+    va = _exact_va(va)
     for section in sections(data):
         if (section['address'] <= va and
                 va < section['address'] + section['size']):
