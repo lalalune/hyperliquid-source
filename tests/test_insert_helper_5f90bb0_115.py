@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from insert_helper_5f90bb0_115 import (  # noqa: E402
-    BB, SINGLE, insert, need_rehash, new_table,
+    BB, SINGLE, insert, need_rehash, new_table, next_prime_above,
 )
 
 PACKET_DIR = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-insert-helper-5f90bb0-115"
@@ -328,6 +328,65 @@ def test_malformed_state_refused_before_allocating():
     assert inserted is True and st["nodes"][node]["key"] == 7
 
 
+def test_rehash_arithmetic_overflow_refused_before_allocating():
+    # Growth arithmetic past the double/qword range used to crash
+    # raw (OverflowError/KeyError/TypeError), wrap the growth
+    # target modulo 2**64 (insert with max_load_factor=1e-300
+    # "grew" to 2 buckets), store next_resize past its qword
+    # width, or -- for a subnormal factor -- crash after the new
+    # node was allocated, leaving an orphan. Each must now refuse
+    # with ValueError and leave the state byte-for-byte unchanged.
+    class DictSub(dict):
+        pass
+
+    for make in (lambda: new_table(10 ** 400),
+                 lambda: need_rehash({}, 1, 0, 1),
+                 lambda: need_rehash(None, 1, 0, 1),
+                 lambda: need_rehash([], 1, 0, 1),
+                 lambda: need_rehash(
+                     DictSub(max_load_factor=1.0, next_resize=0),
+                     1, 0, 1),
+                 lambda: need_rehash(
+                     {"max_load_factor": 1e308, "next_resize": 0},
+                     100, 50, 1),
+                 lambda: need_rehash(
+                     {"max_load_factor": 1e308, "next_resize": 0},
+                     0, 0, 1),
+                 lambda: need_rehash(
+                     {"max_load_factor": 1e-320, "next_resize": 0},
+                     1, 0, 1),
+                 lambda: next_prime_above(1 << 64),
+                 lambda: next_prime_above((1 << 64) + 12),
+                 lambda: next_prime_above(-1)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("overflow spelling accepted")
+    # A finite next_resize product wraps at qword width instead
+    # of being stored wider than the field.
+    state = {"max_load_factor": 3.0, "next_resize": 0}
+    assert need_rehash(state, 1 << 63, 10, 1) == (False, 0)
+    assert state["next_resize"] == 1 << 63
+    for factor in (1e-300, 1e-320, 10 ** 400):
+        state = new_table()
+        state["max_load_factor"] = factor
+        before = copy.deepcopy(state)
+        try:
+            insert(state, 7)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad factor insert accepted")
+        assert state == before
+    # Ordinary growth is unchanged.
+    assert next_prime_above(12) == 13
+    state = new_table(1.0)
+    node, inserted = insert(state, 5)
+    assert inserted is True and state["bucket_count"] == 13
+
+
 TESTS = [
     test_stored_qword_and_next_node_preserve_duplicate,
     test_stored_key_during_bucket_start_and_rehash,
@@ -347,6 +406,7 @@ TESTS = [
     test_native_width_exactness,
     test_element_count_increment_wraps_at_qword_width,
     test_malformed_state_refused_before_allocating,
+    test_rehash_arithmetic_overflow_refused_before_allocating,
 ]
 
 
