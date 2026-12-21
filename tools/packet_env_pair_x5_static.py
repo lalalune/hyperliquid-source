@@ -109,6 +109,8 @@ def hx(value):
 
 
 def parse_loads(data):
+    if type(data) is not bytes:
+        raise ValueError('parse_loads requires exact bytes data')
     if data[:4] != b'\x7fELF' or data[4] != 2 or data[5] != 1:
         raise ValueError('not a little-endian ELF64 image')
     phoff = struct.unpack_from('<Q', data, 0x20)[0]
@@ -129,7 +131,7 @@ def read(va, data, size):
     # A bytearray/bytes-subclass data, va=True (bool address reads
     # at 1) or size=True (bool length reads one byte) passed
     # unchecked, so a malformed operand could pin the wrong bytes.
-    if type(va) is not int or type(data) is not bytes or type(size) is not int:
+    if type(va) is not int or type(data) is not bytes or type(size) is not int or size < 0:
         raise ValueError('read requires exact int va, bytes data and int size')
     for vaddr, offset, filesz in parse_loads(data):
         if vaddr <= va and va + size <= vaddr + filesz:
@@ -199,6 +201,8 @@ def relocations(data):
 
 
 def identity(data):
+    if type(data) is not bytes:
+        raise ValueError('identity requires exact bytes data')
     digest = hashlib.sha256(data).hexdigest()
     return {'size': len(data), 'sha256': digest}
 

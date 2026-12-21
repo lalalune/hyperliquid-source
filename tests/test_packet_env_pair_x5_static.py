@@ -153,6 +153,7 @@ class PacketEnvPairX5StaticTest(unittest.TestCase):
 
 import ast as _ast
 from pathlib import Path as _Path
+import hashlib as _hashlib
 import struct as _struct
 import unittest as _ut
 
@@ -183,9 +184,9 @@ def _load_helpers():
     tree = _ast.parse(src)
     nodes = [n for n in tree.body
              if isinstance(n, _ast.FunctionDef)
-             and n.name in ("read", "sections", "hx")]
-    assert len(nodes) == 3
-    ns = {"struct": _struct, "parse_loads": lambda data: [(0, 0, 0x100)]}
+             and n.name in ("read", "sections", "hx", "parse_loads", "identity")]
+    assert len(nodes) == 5
+    ns = {"struct": _struct, "hashlib": _hashlib}
     exec(compile(_ast.Module(body=nodes, type_ignores=[]), "packet_env_pair_x5_static.py", "exec"), ns)
     return ns
 
@@ -199,7 +200,25 @@ class ReadSectionsHxExactTests(_ut.TestCase):
                      (0, b"\x01\x02\x03\x04", True)]:
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["read"](*args)
-        ns["read"](0, b"\x01\x02\x03\x04", 2)
+        img = bytearray(256)
+        img[:6] = b"\x7fELF\x02\x01"
+        _struct.pack_into("<Q", img, 0x20, 64)
+        _struct.pack_into("<H", img, 0x36, 56)
+        _struct.pack_into("<H", img, 0x38, 1)
+        _struct.pack_into("<IIQQQQQQ", img, 64, 1, 5, 0, 0, 0, 256, 256, 0x1000)
+        img = bytes(img)
+        ns["read"](0, img, 2)
+        for args in [(0x10, img, -1), (0x10, img, -0x20)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["read"](*args)
+        self.assertEqual(ns["read"](0x10, img, 4), (0x10, img[0x10:0x14]))
+        for bad in [bytearray(img), _B(img)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["parse_loads"](bad)
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["identity"](bad)
+        self.assertEqual(ns["parse_loads"](img), [(0, 0, 256)])
+        self.assertEqual(ns["identity"](img)["size"], 256)
         for args in [bytearray(_elf()), _B(_elf())]:
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["sections"](args)
