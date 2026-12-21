@@ -148,6 +148,17 @@ class ExactEvidenceRenderTests(unittest.TestCase):
                 packet.render(bad)
         # A shared acyclic sub-container is not a cycle: it renders
         # at each use, exactly as before.
+        class EqMeta(type):
+            def __eq__(cls, other):
+                return True
+
+            __hash__ = type.__hash__
+
+        class ForeignContainer(metaclass=EqMeta):
+            pass
+
+        with self.assertRaises(ValueError):
+            packet.render({'a': ForeignContainer()})
         shared = {'x': 1}
         self.assertEqual(
             packet.render({'a': shared, 'b': [shared]}),
