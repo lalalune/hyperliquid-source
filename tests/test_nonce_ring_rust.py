@@ -49,7 +49,8 @@ class NonceRingRustTests(unittest.TestCase):
         # Validation is the harness's synthetic-input boundary, not a claim
         # that the original native providers reject malformed metadata.
         for values,head,count in (([],1,0),([1],0,2),([1],-1,1),([1],0,-1),
-                                  ([True],0,1),([-1],0,1),([1<<64],0,1),([1],True,1)):
+                                  ([True],0,1),([-1],0,1),([1<<64],0,1),([1],True,1),
+                                  (b'\x01\x02',0,2),({1:'a',2:'b'},0,2),({1,2},0,2)):
             with self.assertRaises(ValueError):tool.evaluate(None,values,head,count)
 
         with self.assertRaises(ValueError):tool.evaluate(None,[1,2],0,2,8)
