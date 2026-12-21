@@ -100,5 +100,73 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+    def test_location_and_render_exact_shapes(self):
+        import struct
+        from unittest import mock
+        va, ptr = 0x100, 0x200
+        img = bytearray(0x300)
+        img[va + 8:va + 24] = struct.pack('<QII', 5, 11, 29)
+        img[ptr:ptr + 5] = b'a.rs!'
+        img2 = bytearray(0x300)
+        img2[9:25] = struct.pack('<QII', 5, 11, 29)
+        img2[ptr:ptr + 5] = b'a.rs!'
+
+        def read_va(data, addr, size):
+            if type(data) is not bytes or type(addr) is not int \
+                    or type(size) is not int or size <= 0 \
+                    or addr < 0 or addr + size > len(data):
+                raise ValueError('read outside model memory')
+            return data[addr:addr + size]
+
+        class IntSub(int):
+            pass
+
+        class StrSub(str):
+            pass
+
+        class RelDict(dict):
+            def __getitem__(self, key):
+                return ptr
+
+        class EqMeta(type):
+            def __eq__(cls, other):
+                return True
+
+            __hash__ = type.__hash__
+
+        class ForeignLeaf(metaclass=EqMeta):
+            pass
+
+        with mock.patch.object(packet, 'read_va', read_va):
+            self.assertEqual(
+                packet.location(bytes(img), {va: ptr}, va),
+                ('a.rs!', 11, 29))
+            for args in ((bytes(img), None, va), (bytes(img), [], va),
+                         (bytes(img), {}, va),
+                         (bytes(img), RelDict(), va),
+                         (bytes(img2), {1: ptr}, True),
+                         (bytes(img), {va: ptr}, IntSub(va)),
+                         (bytes(img2), {True: ptr}, 1),
+                         (bytes(img), {IntSub(va): ptr}, va)):
+                with self.assertRaises(ValueError):
+                    packet.location(*args)
+        for bad in ({1: 'x'}, {True: 1}, {StrSub('a'): 1},
+                    {'a': (1, 2)}, {'a': [1]}, {'a': 1.5},
+                    {'a': float('nan')}, {'a': IntSub(1)},
+                    {'a': object()}, {'a': b'x'},
+                    {'a': RelDict(b=1)}, {'a': {1: 'x'}},
+                    {'a': ForeignLeaf()}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        cyclic = {}
+        cyclic['a'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        self.assertEqual(
+            packet.render({'gates_changed': False,
+                           'leg': {'direct_calls': 13}}),
+            b'{\n  "gates_changed": false,\n  "leg": {\n'
+            b'    "direct_calls": 13\n  }\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
