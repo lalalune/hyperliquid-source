@@ -105,6 +105,10 @@ class SharedSDecoderTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.rel_target(self.data, -1, 6)
         with self.assertRaises(ValueError):
+            packet.read_va(bytearray(self.data), 0x31c32d0, 2)
+        with self.assertRaises(ValueError):
+            packet.rel_target(self.data, 0x30bd615, 4)
+        with self.assertRaises(ValueError):
             packet.render([])
         self.assertEqual(len(packet.read_va(self.data, 0x31c32d0, 4)), 4)
 
