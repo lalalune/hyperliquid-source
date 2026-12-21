@@ -288,5 +288,121 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class SpecDomainTests(unittest.TestCase):
+    def _image(self, data=None):
+        im = codec.Image.__new__(codec.Image)
+        im.data = data if data is not None else bytes(4096)
+        im.secs = [dict(type=1, address=0x1000, size=0x100, offset=0x100, name='.text')]
+        im.rela = dict(type=4, address=0, size=24, offset=0x200, name='.rela.dyn')
+        im.cache = {}
+        return im
+
+    def _machine(self):
+        m = codec.Machine(self._image(), {})
+        m.mem[0x10000000] = 0x2a
+        return m
+
+    def test_sx_domain(self):
+        self.assertEqual(codec.sx(0x80, 8), -128)
+        for args in ((256, 8), (-1, 8), (1, 0), (1, -8), (1, 65)):
+            with self.assertRaises(ValueError):
+                codec.sx(*args)
+
+    def test_recon_serialize_domain(self):
+        self.assertEqual(codec.recon_serialize(0, 64, 0)[0], b'\xa6borrow')
+        for args in ((-1, 8, 0), (-4, 8, 0), (4, 8, 0), (256, 8, 0), (0, -1, 0), (0, 8, -1), (0, 2, 5), (0, 1 << 64, 0), (0, (1 << 64) - 1, (1 << 64) - 1)):
+            with self.assertRaises(ValueError):
+                codec.recon_serialize(*args)
+
+    def test_recon_classify_name_set_domain(self):
+        self.assertEqual(codec.recon_classify(b'borrow'), 0)
+        self.assertEqual(codec.recon_classify(b'amount', codec.FIELD_NAMES), 2)
+        for names in ((), (b'borrow', b'borrow'), ('borrow',), (b'',)):
+            with self.assertRaises(ValueError):
+                codec.recon_classify(b'borrow', names)
+
+    def test_recon_visitor_domain(self):
+        self.assertEqual(codec.recon_visitor('str', 'result', b'borrow'), ('ok', 0, None, False))
+        with self.assertRaises(ValueError):
+            codec.recon_visitor('bogus', 'result', b'\xff')
+        with self.assertRaises(ValueError):
+            codec.recon_visitor('str', 'bogus', b'borrow')
+        for bad in (5, -1, True, 1.5, 4, 'x'):
+            with self.assertRaises(ValueError):
+                codec.recon_visitor('str', 'tagged', b'x', classify=lambda t, n, bad=bad: bad)
+        with self.assertRaises(ValueError):
+            codec.recon_visitor('str', 'result', b'x', classify=5)
+
+    def test_image_read_domain(self):
+        im = self._image()
+        self.assertEqual(len(im.read(0x1000, 16)), 16)
+        for args in ((0x1000, -1), (0x1000, 0), (4096.0, 1), (0x1000, 1.5)):
+            with self.assertRaises(codec.Reject):
+                im.read(*args)
+        with self.assertRaises(codec.Reject):
+            self._image(bytes(0x110)).read(0x1000, 0x40)
+        for wanted in ([0x1000], 'x', 5, {'x'}):
+            with self.assertRaises(codec.Reject):
+                im.relative_addends(wanted)
+
+    def test_decode_truncation_domain(self):
+        class Short:
+            cache = {}
+            def __init__(self, raw):
+                self.raw = raw
+            def read(self, va, n):
+                return self.raw
+        with self.assertRaises(codec.Reject):
+            codec.decode(Short(b'\x48\xb8\x01\x02'), 0x1000)
+        with self.assertRaises(codec.Reject):
+            codec.decode(Short(b'\x48\x8b'), 0x1000)
+        with self.assertRaises(codec.Reject):
+            codec.decode(Short(b'\x66' * 16), 0x1000)
+        with self.assertRaises(codec.Reject):
+            codec.decode(Short(b'\x90' + bytes(15)), 4096.5)
+        ins = codec.decode(Short(b'\x48\x89\xd8' + bytes(13)), 0x1000)
+        self.assertEqual((ins.op, ins.length), ('mov', 3))
+
+    def test_machine_domain(self):
+        m = self._machine()
+        self.assertEqual(m.load(0x10000000, 1), 0x2a)
+        for fn, args in ((m.load, (0x10000000, -1)), (m.load, (0x10000000, 0)), (m.load, (268435456.0, 1)),
+                         (m.store, (0x10000000, 1, 0)), (m.store, (0x10000000, 1, 17)), (m.store, (0x10000000, True, 1)),
+                         (m.store, (0x10000000, -1, 1)), (m.store, (0x10000000, 256, 1)),
+                         (m.get, (('reg', 0), 3)), (m.get, (('reg', 16), 1)), (m.get, (('bogus', 0), 1)),
+                         (m.put, (('reg', 0), 1, 3)), (m.put, (('reg', -1), 1, 1)), (m.put, (('reg', 0), -1, 1)),
+                         (m.ea, (('mem', 0, 1, 3, 0, False),)), (m.ea, (('mem', 16, None, 1, 0, False),)),
+                         (m.xget, (('reg', 99),)), (m.setflags, (1, 3)), (m.run, (4096.5,)), (m.run, (0x1000, 1.5))):
+            with self.assertRaises(codec.Reject):
+                fn(*args)
+        with self.assertRaises(codec.Reject):
+            m.setflags(1, 1, cf=1)
+        with self.assertRaises(codec.Reject):
+            codec.Machine(self._image(), [])
+        with self.assertRaises(codec.Reject):
+            codec.linear(self._image(), 0x1000, 0x1000)
+
+    def test_driver_and_tsv_domain(self):
+        im = self._image()
+        for args in ((256, 8, 0), (-1, 8, 0), (0, -1, 0), (0, 2, 5)):
+            with self.assertRaises(codec.Reject):
+                codec.run_serializer(im, 0x1000, {}, *args)
+        for kind, form, name, text, pool in (('bogus', 'result', 'variant', b'x', codec.VARIANT_POOLS[0]),
+                                             ('str', 'bogus', 'variant', b'x', codec.VARIANT_POOLS[0]),
+                                             ('str', 'result', 'bogus', b'x', codec.VARIANT_POOLS[0]),
+                                             ('str', 'result', 'variant', b'x', -1),
+                                             ('str', 'result', 'variant', 'borrow', codec.VARIANT_POOLS[0])):
+            with self.assertRaises(codec.Reject):
+                codec.run_visitor(im, 0x1000, kind, form, name, {}, {}, text, pool)
+        with self.assertRaises(codec.Reject):
+            codec.dispatch_head('x', 0x1000)
+        with self.assertRaises(codec.Reject):
+            codec.build('x')
+        self.assertEqual(codec.tsv(('a', 'b'), [['x', 1]]), 'a\tb\nx\t1\n')
+        for header, rows in ((('a', 'b'), ['xy']), (('a', 'b'), [['x']]), ((1, 'b'), [['x', 'y']]), (('a',), [[1.5]]), (('a',), [[True]])):
+            with self.assertRaises(ValueError):
+                codec.tsv(header, rows)
+
 if __name__ == '__main__':
     unittest.main()
