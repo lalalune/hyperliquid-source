@@ -170,6 +170,47 @@ def main():
     check("creator new object alive", second.destroyed is False)
     entry.destroy()
     check("factory destroy clears pattern", entry.pattern is None)
+    # A destroyed entry must not create, and a replaced pattern
+    # slot must refuse in both create and destroy instead of
+    # being ignored / silently dropped.
+    destroyed_slot = _Slot(second)
+    try:
+        entry.create(destroyed_slot)
+    except ValueError:
+        check("destroyed factory create refused untouched",
+              destroyed_slot.get() is second and second.destroyed is False)
+    else:
+        check("destroyed factory create refused untouched", False)
+    entry.destroy()
+    check("factory destroy idempotent", entry.pattern is None)
+    for bad_pattern in (5, "BasicStatistics", True):
+        bad_entry = FactoryEntry(PatternEntry("BasicStatistics"))
+        bad_entry.pattern = bad_pattern
+        bad_slot = _Slot()
+        try:
+            bad_entry.create(bad_slot)
+        except ValueError:
+            check("non-pattern factory create refused",
+                  bad_slot.get() is None)
+        else:
+            check("non-pattern factory create refused", False)
+        try:
+            bad_entry.destroy()
+        except ValueError:
+            check("non-pattern factory destroy refused",
+                  bad_entry.pattern is bad_pattern)
+        else:
+            check("non-pattern factory destroy refused", False)
+    class PatternSubclass(PatternEntry):
+        pass
+    sub_entry = FactoryEntry(PatternEntry("BasicStatistics"))
+    sub_entry.pattern = PatternSubclass("BasicStatistics")
+    try:
+        sub_entry.create(_Slot())
+    except ValueError:
+        check("pattern subclass factory create refused", True)
+    else:
+        check("pattern subclass factory create refused", False)
 
     # --- ObjectLibrary register / lookup (0x6075bc0, 0x5fd1da0) ---
     lib = ObjectLibrary()
