@@ -260,9 +260,20 @@ def template_field_map():
     ]
 
 
+def _exact_masked(value, mask, label):
+    # Native byte/dword/qword operands are exact integers: mask a
+    # genuine int to the field width, but refuse bool, int subclasses
+    # (whose __and__ can spell a different value than their face) and
+    # non-integers instead of aliasing or crashing with TypeError.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (label, value))
+    return value & mask
+
+
 def put_fixed32(value):
     """CompressionTypeRecord::EncodeTo: the 4-byte little-endian type."""
-    return struct.pack("<I", value & 0xFFFFFFFF)
+    return struct.pack("<I", _exact_masked(value, 0xFFFFFFFF,
+                                           "compression type"))
 
 
 def max_output_len(recycle):
@@ -280,12 +291,13 @@ class Status:
     """
 
     def __init__(self, code=0, subcode=0, b3=0, b4=0, b5=0, state=0):
-        self.code = code & 0xFF
-        self.subcode = subcode & 0xFF
-        self.b3 = b3 & 0xFF
-        self.b4 = b4 & 0xFF
-        self.b5 = b5 & 0xFF
-        self.state = state  # 0 = null, else a token standing in for a ptr
+        self.code = _exact_masked(code, 0xFF, "status code")
+        self.subcode = _exact_masked(subcode, 0xFF, "status subcode")
+        self.b3 = _exact_masked(b3, 0xFF, "status byte 3")
+        self.b4 = _exact_masked(b4, 0xFF, "status byte 4")
+        self.b5 = _exact_masked(b5, 0xFF, "status byte 5")
+        # 0 = null, else a token standing in for the state_ qword ptr.
+        self.state = _exact_masked(state, (1 << 64) - 1, "status state")
 
     def copy_from(self, other):
         """The routine's status copy (0x5f0433c): bytes 0-1, 3-4, 5,
