@@ -186,5 +186,17 @@ class DeletedFieldControls(unittest.TestCase):
         mem.write(tr.HEAP_BASE, 8, 0x1122334455667788)
         self.assertEqual(mem.read(tr.HEAP_BASE, 8), 0x1122334455667788)
 
+class ExactRol64GuardTests(unittest.TestCase):
+    def test_rol64_rejects_non_exact_int_and_bad_count(self):
+        class Word(int):
+            pass
+        self.assertEqual(tr.rol64(1, 1), 2)
+        self.assertEqual(tr.rol64(1, 63), 1 << 63)
+        for args in ((True, 1), (1, True), (Word(1), 1), (1, Word(1)),
+                     (1, -1), (1, 64), (1, 65)):
+            with self.assertRaisesRegex(ValueError, "rol64"):
+                tr.rol64(*args)
+
+
 if __name__ == "__main__":
     unittest.main()
