@@ -739,7 +739,16 @@ def _flow_values(v, keys):
     if type(v) is not dict:
         raise ValueError('flow projection input must be a dict')
     for key in keys:
-        if type(v.get(key)) is not int:
+        # Only an exact str key is the documented flow field:
+        # v.get(key) also found a str-subclass key hash-equal
+        # to the field name, and the v[key] reads that follow
+        # then consumed a key that is not the documented field.
+        value = None
+        for stored in v:
+            if type(stored) is str and stored == key:
+                value = v[stored]
+                break
+        if type(value) is not int:
             raise ValueError('flow projection value must be an exact int: ' + key)
 
 
