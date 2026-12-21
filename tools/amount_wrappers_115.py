@@ -144,9 +144,16 @@ _MUTS = ('mode_half_up', 'digits7', 'swap_pair', 'div_1000',
 
 
 def _field(case, name):
-    if name not in case:
-        raise Error("case is missing %s" % name)
-    return case[name]
+    # Only an exact str key is the documented case field:
+    # `name in case` / case[name] also found a str-subclass
+    # key hash-equal to dec/digits/index/pairs/table/asset/
+    # sizes, so the wrapper spec read a key that is not the
+    # documented field name. A field on an arm that never
+    # reads it stays unread.
+    for key in case:
+        if type(key) is str and key == name:
+            return case[key]
+    raise Error("case is missing %s" % name)
 
 
 def _sequence(case, name):
