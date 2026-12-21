@@ -67,15 +67,32 @@ def _exact_va(value, name):
     return value
 
 
+
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the fde
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    if type(record) is not dict:
+        raise ValueError('fde records must be exact dicts')
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('fde record is missing field %r' % name)
+
+
 def _check_fdes(fdes):
     if type(fdes) not in (list, tuple):
         raise ValueError('fdes is not a list or tuple of records')
     for fde in fdes:
         if type(fde) is not dict:
             raise ValueError('fde record is not an exact start/end record')
-        _exact_va(fde.get('start'), 'fde start')
+        _exact_va(_exact_field(fde, 'start'), 'fde start')
         # end is exclusive, so the one-past-the-top spelling is legal.
-        if type(fde.get('end')) is not int or not 0 <= fde['end'] <= MASK64 + 1:
+        end = _exact_field(fde, 'end')
+        if type(end) is not int or not 0 <= end <= MASK64 + 1:
             raise ValueError('fde end is not an exact qword bound')
     return fdes
 
