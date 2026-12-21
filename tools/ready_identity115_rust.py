@@ -10,6 +10,8 @@ SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 CRATE=ROOT/'src/node115-ready-identity'
 PACKET=ROOT/'research/work-items/RE-001-ready-identity-rust-115'
 def require(ok,message):
+ if type(ok) is not bool:raise ValueError('require condition must be exact bool')
+ if type(message) is not str:raise ValueError('require message must be exact str')
  if not ok:raise ValueError(message)
 class NoExternalMemory:
  def in_rodata(self,*args):return False
