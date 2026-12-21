@@ -43,6 +43,11 @@ def _reject_constant(text):
 
 
 def _loads(text, label):
+    # Exact str only: json.loads also accepts bytes/bytearray (and a
+    # str subclass can spell different text than it compares as), so
+    # a non-text spelling must fail cleanly instead of being read.
+    if type(text) is not str:
+        raise ValueError(f'Invalid {label}: expected JSON text')
     try:
         return json.loads(text, object_pairs_hook=_unique_object,
                           parse_float=_finite_float,
@@ -55,7 +60,7 @@ def _is_relative_target(value):
     # Targets name repository artifacts; an absolute or parent-escaping
     # spelling would point the smoke check (and the REA subprocess) at
     # bytes outside the tree the manifest authenticates.
-    return (isinstance(value, str) and bool(value)
+    return (type(value) is str and bool(value)
             and not PurePosixPath(value).is_absolute()
             and not PureWindowsPath(value).is_absolute()
             and not PureWindowsPath(value).drive
@@ -66,16 +71,20 @@ def _is_relative_target(value):
 def validate_config(config):
     """Return ``config`` unchanged, or raise ValueError naming the defect."""
     label = 'config/rea.json'
-    if not isinstance(config, dict):
+    # Exact container/string types throughout: these records are
+    # plain JSON values, and a dict/str/list subclass can answer
+    # get/items/iteration with spellings other than the ones the
+    # check reads (the same reason artifact bytes are exact below).
+    if type(config) is not dict or any(type(key) is not str for key in config):
         raise ValueError(f'Invalid {label}: expected an object')
     version = config.get('version')
-    if not isinstance(version, str) or not version:
+    if type(version) is not str or not version:
         raise ValueError(f'Invalid {label}: version must be a non-empty string')
     targets = config.get('targets')
-    if not isinstance(targets, dict) or not targets:
+    if type(targets) is not dict or not targets:
         raise ValueError(f'Invalid {label}: targets must be a non-empty object')
     for release, relative in targets.items():
-        if not release or not _is_relative_target(relative):
+        if type(release) is not str or not release or not _is_relative_target(relative):
             raise ValueError(
                 f'Invalid {label}: target {release!r} must name a '
                 'repository-relative artifact path')
@@ -83,29 +92,32 @@ def validate_config(config):
         if release not in targets:
             raise ValueError(f'Invalid {label}: no target for release {release}')
     for field in _OPTIONAL_STRINGS:
-        if field in config and not isinstance(config[field], str):
+        if field in config and type(config[field]) is not str:
             raise ValueError(f'Invalid {label}: {field} must be a string')
     profiles = config.get('profiles')
     if profiles is not None:
-        if not isinstance(profiles, dict):
+        if type(profiles) is not dict:
             raise ValueError(f'Invalid {label}: profiles must be an object')
         for name, profile in profiles.items():
-            if not isinstance(profile, dict):
+            if type(name) is not str or type(profile) is not dict or any(
+                    type(key) is not str for key in profile):
                 raise ValueError(f'Invalid {label}: profile {name!r} must be an object')
             analyzers = profile.get('disabled_analyzers')
             if analyzers is not None and (
-                    not isinstance(analyzers, list)
-                    or any(not isinstance(item, str) for item in analyzers)):
+                    type(analyzers) is not list
+                    or any(type(item) is not str for item in analyzers)):
                 raise ValueError(
                     f'Invalid {label}: profile {name!r} disabled_analyzers '
                     'must be a list of strings')
-            if 'coverage' in profile and not isinstance(profile['coverage'], str):
+            if 'coverage' in profile and type(profile['coverage']) is not str:
                 raise ValueError(
                     f'Invalid {label}: profile {name!r} coverage must be a string')
     return config
 
 
 def load_config(path):
+    if type(path) not in (str, Path):
+        raise ValueError('Invalid config/rea.json: expected a path')
     try:
         text = Path(path).read_bytes().decode('utf-8')
     except (OSError, UnicodeDecodeError) as error:
@@ -115,19 +127,28 @@ def load_config(path):
 
 def validate_evidence(evidence, expected):
     """Return ``evidence`` unchanged if it attests the expected artifact."""
-    if not isinstance(evidence, dict):
+    if type(evidence) is not dict or any(
+            type(key) is not str for key in evidence):
         raise ValueError('Invalid REA evidence: expected an object')
-    if evidence.get('operation') != 'inspect_rust_binary':
+    if type(evidence.get('operation')) is not str or \
+            evidence['operation'] != 'inspect_rust_binary':
         raise ValueError('Unexpected REA operation')
-    if not isinstance(evidence.get('evidence_id'), str) or not evidence['evidence_id']:
+    if type(evidence.get('evidence_id')) is not str or not evidence['evidence_id']:
         raise ValueError('Invalid REA evidence: evidence_id must be a non-empty string')
     result = evidence.get('normalized_result')
-    artifact = result.get('artifact') if isinstance(result, dict) else None
-    if not isinstance(artifact, dict):
+    artifact = result.get('artifact') if type(result) is dict else None
+    if type(artifact) is not dict or any(
+            type(key) is not str for key in artifact):
         raise ValueError('Invalid REA evidence: normalized_result.artifact must be an object')
-    # Exact types: True == 1 == 1.0, so equality alone would let a bool or
-    # float byte count attest a 1-byte artifact.
-    if (artifact.get('sha256') != expected['sha256']
+    # Exact types on both sides: True == 1 == 1.0, so equality alone
+    # would let a bool/float byte count attest a 1-byte artifact, and
+    # a bool expected size would attest it back. A mistyped or
+    # incomplete expected record is a clean refusal, not a KeyError.
+    if (type(expected) is not dict
+            or type(expected.get('sha256')) is not str
+            or type(expected.get('size')) is not int
+            or type(artifact.get('sha256')) is not str
+            or artifact['sha256'] != expected['sha256']
             or type(artifact.get('bytes')) is not int
             or artifact['bytes'] != expected['size']):
         raise ValueError('REA analyzed a different artifact')
