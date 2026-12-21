@@ -85,6 +85,15 @@ class CatchupInitialStateTests(unittest.TestCase):
         self._rejects(self._patch(0x2b1f02f, b'\x90'))
         self._rejects(self._patch(0x2d24ed9, b'\x90'))
 
+    def test_disp_sites_requires_exact_bytes(self):
+        # A list/bytearray/bytes-subclass spelling a call opcode is not
+        # the exact-bytes window read_va returns; exact bytes still work.
+        self.assertEqual(packet.disp_sites(b'\xe8\0\0\0\0'), {1: 5})
+        for raw in ([0xe8, 0, 0, 0, 0], bytearray(b'\xe8\0\0\0\0'),
+                    type('B', (bytes,), {})(b'\xe8\0\0\0\0')):
+            with self.assertRaises(ValueError):
+                packet.disp_sites(raw)
+
     def test_drop_map_offset_rejected(self):
         # mov rax, [rbx+0x400] -> [rbx+0x408]
         self._rejects(self._patch(0x2df77cd + 3, b'\x08'))
