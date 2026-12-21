@@ -905,6 +905,12 @@ RET_STATIC, RET_UNDERFLOW, RET_BIG, RET_GAS, RET_MEMGAS = 0x28, 0x2c, 0x24, 0x20
 # ---------------------------------------------------------------- pure-Python reconstruction
 def mem_cost(words, c50, c58):
     """Total memory gas for `words` 32-byte words: words*c50 + words*words/c58 (u64 saturating; c58 == 0 panics)."""
+    if type(words) is not int or not 0 <= words <= M64:
+        raise ValueError('mem_cost requires exact int words in u64 range')
+    if type(c50) is not int or not 0 <= c50 <= M64:
+        raise ValueError('mem_cost requires exact int c50 in u64 range')
+    if type(c58) is not int or not 0 <= c58 <= M64:
+        raise ValueError('mem_cost requires exact int c58 in u64 range')
     lin = words * c50
     lin = lin if lin <= M64 else M64
     sq = words * words
@@ -917,6 +923,8 @@ def mem_cost(words, c50, c58):
 
 def resize_model(s, words, mut=frozenset()):
     """Model of 0x45244c0 on the mutable state dict `s`; returns a status: 0, RET_MEMGAS or ('panic', msg)."""
+    if type(words) is not int or not 0 <= words <= M64:
+        raise ValueError('resize_model requires exact int words in u64 range')
     cost = mem_cost(words, s["c50"], s["c58"] if "no_square" not in mut else M64)
     if cost is None:
         return ("panic", RESIZE_MSG["div"])
@@ -950,6 +958,8 @@ def resize_model(s, words, mut=frozenset()):
 
 
 def u256_limbs(w):
+    if type(w) is not int or not 0 <= w <= M256:
+        raise ValueError('u256_limbs requires exact int word in u256 range')
     return [(w >> (64 * i)) & M64 for i in range(4)]
 
 
@@ -958,6 +968,10 @@ def log_model(n, fam, s, mut=frozenset()):
 
     Mutates the state dict s exactly as the handler mutates the host, the cell and the context.
     `mut` names deliberately wrong variants used as negative controls (empty in the reconstruction)."""
+    if type(n) is not int or not 0 <= n <= 4:
+        raise ValueError('log_model requires exact int n in LOG0..LOG4 range')
+    if type(fam) is not str or fam not in MSG:
+        raise ValueError('log_model requires a known handler family')
     msg = MSG[fam]
     if s["static"] and "static_ignored" not in mut:
         return RET_STATIC
@@ -1039,6 +1053,8 @@ def log_model(n, fam, s, mut=frozenset()):
 
 
 def alloc_model(s, size):
+    if type(size) is not int or not 0 <= size <= M64:
+        raise ValueError('alloc_model requires exact int size in u64 range')
     s["alloc_count"] += 1
     s["events"].append(("alloc", size))
     if s["alloc_fail"] and s["alloc_count"] == s["alloc_fail"]:
