@@ -254,6 +254,19 @@ def step(obj, predicate_result, counter_reaches_zero=True,
     # caught as one, run the cleanup arm, and poison the tag.
     if on_call is not None and not callable(on_call):
         raise ValueError("on_call is not callable")
+    if not predicate_result:
+        # The counter outcome and (on the tag-3 arm, where nothing
+        # overwrites it) the value_flag selector are read only on
+        # this arm, but both are known before any effect runs:
+        # refuse a malformed spelling here instead of after the
+        # construct/predicate calls have already been recorded
+        # (and the constructed flag stored). On the predicate-true
+        # arm both stay unread, as before. The selector is re-read
+        # below, so a callback store still selects the destructor.
+        if type(counter_reaches_zero) is not bool:
+            raise ValueError("counter_reaches_zero must be an exact bool")
+        if tag == 3:
+            _byte(_field(obj, "value_flag"), "value flag")
     effects = []
 
     def call(event, cleanup=None):
@@ -289,10 +302,6 @@ def step(obj, predicate_result, counter_reaches_zero=True,
         obj.tag = 3
         return (True, effects)
     selector = _byte(_field(obj, "value_flag"), "value flag")
-    # Read only on this arm: "false"/[0]/2 spelled the counter
-    # reaching zero through truthiness and ran the destructor.
-    if type(counter_reaches_zero) is not bool:
-        raise ValueError("counter_reaches_zero must be an exact bool")
     effects.append(("decq",))
     if counter_reaches_zero:
         destructor = DESTRUCTOR_FOR_FLAG_NONZERO if selector else DESTRUCTOR_FOR_FLAG_ZERO
