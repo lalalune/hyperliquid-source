@@ -164,6 +164,16 @@ class Arena115:
             tmp = build_string(errno())
             data = _slot(tmp, "data")
             is_sso = _slot(tmp, "is_sso")
+            # The temp is a basic_string: its data is exact text
+            # and is_sso is the exact pointer-equality outcome
+            # (data_ptr == object + 0x10), not a truthy spelling.
+            # is_sso=1 or "false" otherwise silently skips the
+            # sized delete of a heap buffer, and a non-text data
+            # reaches the report's %s detail slot unchecked.
+            if type(data) is not str:
+                raise ValueError("temp string data must be exact text")
+            if type(is_sso) is not bool:
+                raise ValueError("temp string is_sso must be exact bool")
             report(REPORT_LEVEL, logger, REPORT_FORMAT,
                    REPORT_FILE, data)
         except BaseException:
@@ -172,7 +182,10 @@ class Arena115:
             raise
         if not is_sso:
             sized_delete = _hook(hooks, "sized_delete")
-            data_ptr = _slot(tmp, "data_ptr")
+            # data_ptr is the qword buffer address handed to
+            # operator delete, read at the same native width as
+            # aux: bool/float/str spellings must not reach it.
+            data_ptr = _u64(_slot(tmp, "data_ptr"), "data_ptr")
             sized_delete(data_ptr, _u64(_u64(_slot(tmp, "aux"), "aux") + 1))
         return self._bump(size)
 

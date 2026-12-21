@@ -400,6 +400,47 @@ def test_slow_null_new_block_is_not_installed():
     assert (arena.cursor, arena.remaining) == (0x1000, 0x1000)
 
 
+def test_temp_string_spellings_are_refused():
+    # is_sso is the exact data_ptr == object+0x10 outcome: a truthy
+    # 1/"false" must not skip the sized delete of a heap temp, and
+    # non-text data must not reach the report detail slot. Both
+    # refusals dispose the temp (landing pad) and leave the arena
+    # untouched, with no report/sized_delete call.
+    for kw in ({"is_sso": 1}, {"is_sso": "false"}, {"is_sso": 0},
+               {"err_text": 123}, {"err_text": b"No space"}):
+        arena, calls = make_arena(cursor=0x1000, remaining=0x100,
+                                  gate=0x2000, grow_result=0, **kw)
+        try:
+            arena.allocate_aligned(0x30, 64, None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact temp string accepted: %r" % (kw,))
+        assert [c[0] for c in calls] == ["grow", "build_string", "dispose"], calls
+        assert (arena.cursor, arena.remaining) == (0x1000, 0x100)
+    # data_ptr is the qword handed to operator delete: bool/float
+    # spellings refuse after the report, before sized_delete/bump.
+    for ptr in (True, float(0x20000), "0x20000"):
+        arena, calls = make_arena(cursor=0x1000, remaining=0x100,
+                                  gate=0x2000, grow_result=0,
+                                  data_ptr=ptr, is_sso=False)
+        try:
+            arena.allocate_aligned(0x30, 64, None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact data_ptr accepted: %r" % (ptr,))
+        assert not [c for c in calls if c[0] == "sized_delete"], calls
+        assert (arena.cursor, arena.remaining) == (0x1000, 0x100)
+    # Exact spellings still report, free, and bump as before; a
+    # wide data_ptr reads at qword width like aux.
+    arena, calls = make_arena(cursor=0x1000, remaining=0x100,
+                              gate=0x2000, grow_result=0,
+                              data_ptr=(1 << 64) + 0x20000, is_sso=False)
+    assert arena.allocate_aligned(0x30, 64, None) == 0x1000
+    assert ("sized_delete", 0x20000, 0x41) in calls
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
