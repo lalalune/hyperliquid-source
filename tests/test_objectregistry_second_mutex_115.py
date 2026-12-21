@@ -364,5 +364,22 @@ class ExactShapeTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             m.LIBRARY_LOCKERS[0]["lock"] = 0
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_with_value_error(self):
+        # del memory.fields crashed put()/get() with AttributeError
+        # instead of the ValueError other malformed state gets.
+        memory = m.Memory()
+        memory.put(0x1000, 0x70, 7)
+        del memory.fields
+        with self.assertRaises(ValueError):
+            memory.put(0x1000, 0x70, 8)
+        with self.assertRaises(ValueError):
+            memory.get(0x1000, 0x70)
+        memory = m.Memory()
+        memory.put(0x1000, 0x70, 7)
+        self.assertEqual(memory.get(0x1000, 0x70), 7)
+
+
 if __name__ == "__main__":
     unittest.main()
