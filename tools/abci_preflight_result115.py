@@ -433,7 +433,13 @@ def _sections(secs):
     if type(secs) is not list:
         raise ValueError('expected exact list of sections')
     for sec in secs:
-        if type(sec) is not dict or frozenset(sec) != _SECTION_KEYS:
+        # frozenset equality hash-matches a str-subclass key to the
+        # documented field name, so a respelled 'name'/'type'/...
+        # passed the key-set check and was read through dict lookup
+        # as that field. Section fields must be stored under their
+        # exact names; exact records behave the same.
+        if type(sec) is not dict or frozenset(sec) != _SECTION_KEYS \
+                or any(type(key) is not str for key in sec):
             raise ValueError('section record has wrong keys')
         _printable(sec['name'], 'section name', allow_empty=True)
         _int(sec['type'], 'u32 section type', 0, (1 << 32) - 1)
