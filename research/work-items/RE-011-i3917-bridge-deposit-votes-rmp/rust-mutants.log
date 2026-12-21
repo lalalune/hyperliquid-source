@@ -1,0 +1,10 @@
+baseline rc=0 ok
+mutant deposit vote key "user" renamed to "destination"         rc=101 FAILED: deposit_vote_rows_match_interpreted_115_bytes
+mutant deposit qst always written N in deposit_vote_rows join   rc=101 FAILED: deposit_vote_rows_match_interpreted_115_bytes, live_deposit_votes_with_validators_and_members_encode_end_to_end
+mutant deposit hvs written always empty (0x90)                  rc=101 FAILED: deposit_vote_map_controls_are_told_apart, deposit_vote_rows_match_interpreted_115_bytes
+mutant deposit hvs member written without nil wrapper           rc=101 FAILED: deposit_vote_rows_match_interpreted_115_bytes
+mutant deposit vks validators reversed in deposit_vote_rows join rc=101 FAILED: deposit_vote_rows_match_interpreted_115_bytes
+mutant deposit hvs members reversed in deposit_vote_rows join   rc=101 FAILED: deposit_vote_rows_match_interpreted_115_bytes, live_deposit_votes_with_validators_and_members_encode_end_to_end
+mutant deposit vote map written empty in encode_bridge2_msgpack rc=101 FAILED: deposit_vote_rows_match_interpreted_115_bytes
+mutant deposit vote usd written before user                     rc=101 FAILED: deposit_vote_rows_match_interpreted_115_bytes
+rust-mutants 8/8 killed

@@ -12,23 +12,29 @@
 //! (one vote per request, with signatures) are also built as crate state and encoded whole.
 //!
 //! The third table (`RE-011-i3917-bridge-withdrawal-finalized-votes-rmp`) does the same for the
-//! vote map of `withdrawal_finalized_votes`, and the fourth
+//! vote map of `withdrawal_finalized_votes`, the fourth
 //! (`RE-011-i3917-bridge-validator-set-vote-maps-rmp`) for the vote maps of
-//! `validator_set_signatures` and `validator_set_finalized_votes` (u64 epochs).
+//! `validator_set_signatures` and `validator_set_finalized_votes` (u64 epochs), and the fifth
+//! (`RE-011-i3917-bridge-deposit-votes-rmp`) for `eth_id_to_deposit_votes` (`EthEventId` keys,
+//! `{user, usd}` votes, both `vks` validators and `hvs` deposit members), plus a combined
+//! `all-five-trackers` state exercising all 15 fields and all 5 tracker vote maps together.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
+use bridge::deposit_votes::{DepositEntry, DepositVoters};
 use bridge::dvs::DvsValue;
 use bridge::small_map::SmallMap;
 use bridge::state_rmp::{
-    encode_bridge2_msgpack, encode_request_vote_map, encode_vote_map, encode_withdrawal_signature_map,
-    validator_set_finalized_vote_rows, validator_set_signature_rows, withdrawal_finalized_vote_rows,
-    withdrawal_signature_rows, FinalizedVoteState, StateR, ValidatorSetSignatureState, ValidatorSetVoteState,
-    WithdrawalSignatureState, WithdrawalVote,
+    deposit_vote_rows, encode_bridge2_msgpack, encode_deposit_vote_map, encode_request_vote_map,
+    encode_vote_map, encode_withdrawal_signature_map, validator_set_finalized_vote_rows,
+    validator_set_signature_rows, withdrawal_finalized_vote_rows, withdrawal_signature_rows,
+    DepositVoteState, DepositVoteValueState, FinalizedVoteState, StateR,
+    ValidatorSetSignatureState, ValidatorSetVoteState, WithdrawalSignatureState, WithdrawalVote,
 };
 use bridge::{
-    Bridge2State, BridgeRequest, BridgeRequestKey, BridgeTime, DepositVotePayload, EpochVotes, EthEventId,
-    EthEventKey, FinishedDeposit, Node115BridgeEvent, PendingWithdrawal, SignatureRound,
+    Bridge2State, BridgeRequest, BridgeRequestKey, BridgeTime, DepositElectorate, DepositOutcome,
+    DepositVotePayload, DepositVoter, EpochVotes, EthEventId, EthEventKey, FinishedDeposit,
+    Node115BridgeEvent, PendingWithdrawal, SignatureRound, ValidatorSetSnapshot, ValidatorStake,
 };
 use global_constants::ChainName;
 
@@ -39,6 +45,8 @@ const FINALIZED: &str =
     include_str!("../../../research/work-items/RE-011-i3917-bridge-withdrawal-finalized-votes-rmp/oracle.tsv");
 const VALIDATOR_SET: &str =
     include_str!("../../../research/work-items/RE-011-i3917-bridge-validator-set-vote-maps-rmp/oracle.tsv");
+const DEPOSIT_VOTES: &str =
+    include_str!("../../../research/work-items/RE-011-i3917-bridge-deposit-votes-rmp/oracle.tsv");
 
 const EVENTS: [Node115BridgeEvent; 6] = [
     Node115BridgeEvent::Deposit,
@@ -222,11 +230,17 @@ fn finished_rows_with_changed_values_differ() {
 }
 
 #[test]
-fn a_state_with_unmodelled_rows_is_refused() {
+fn a_state_with_invalid_rows_is_refused_and_all_five_trackers_encode() {
     let mut s = Bridge2State::new(ChainName::Mainnet, [0; 20]);
     assert!(encode_bridge2_msgpack(&s, true).is_some());
+    // Deposit votes are now encoded row by row, including both validators and members.
     let id = rows().into_iter().find_map(|r| r.state.finished_deposits_data.keys().next().cloned()).unwrap();
     s.eth_id_to_deposit_votes.entries.insert(id, Default::default());
+    assert!(encode_bridge2_msgpack(&s, true).is_some());
+    // An EthEventKey with an unknown event tag (>= 6) in deposit votes is refused.
+    let mut bad_id = id;
+    bad_id.event_tag = 6;
+    s.eth_id_to_deposit_votes.entries.insert(bad_id, Default::default());
     assert_eq!(encode_bridge2_msgpack(&s, true), None);
     // The validator-set vote maps are written.
     let mut s = Bridge2State::new(ChainName::Mainnet, [0; 20]);
@@ -686,4 +700,246 @@ fn validator_set_vote_map_controls_are_told_apart() {
             assert_ne!(encode_epochs(&changed, row.named), reference, "{name} signature");
         }
     }
+}
+
+type DepositVoteRows = Vec<(EthEventId, DepositVoteState)>;
+
+struct DepositVoteRow {
+    name: String,
+    named: bool,
+    base_mode: u8,
+    rows: DepositVoteRows,
+    msgpack: Vec<u8>,
+}
+
+fn dep_vote_payload(cell: &str) -> DepositVotePayload {
+    let (user, usd) = cell.split_once(':').unwrap();
+    DepositVotePayload { user: hex(user).try_into().unwrap(), usd: usd.parse().unwrap() }
+}
+
+fn deposit_vote_oracle_rows() -> Vec<DepositVoteRow> {
+    DEPOSIT_VOTES
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .map(|line| {
+            let f: Vec<&str> = line.split('\t').collect();
+            assert_eq!(f.len(), 7, "{line}");
+            let rows = if f[4] == "-" {
+                Vec::new()
+            } else {
+                f[4].split(';')
+                    .map(|cell| {
+                        let c: Vec<&str> = cell.split('|').collect();
+                        assert_eq!(c.len(), 4, "{cell}");
+                        let ev = event(c[0]);
+                        let qst = c[1].strip_prefix("Q:").map(dep_vote_payload);
+                        let vts = if c[3] == "-" {
+                            Vec::new()
+                        } else {
+                            c[3].split('+')
+                                .map(|v| {
+                                    let p: Vec<&str> = v.split(':').collect();
+                                    assert_eq!(p.len(), 6, "{v}");
+                                    let payload = DepositVotePayload {
+                                        user: hex(p[0]).try_into().unwrap(),
+                                        usd: p[1].parse().unwrap(),
+                                    };
+                                    let vks = if p[3] == "-" {
+                                        Vec::new()
+                                    } else {
+                                        p[3].split(',').map(|k| hex(k).try_into().unwrap()).collect()
+                                    };
+                                    let hvs = if p[5] == "-" {
+                                        Vec::new()
+                                    } else {
+                                        p[5].split(',').map(|a| hex(a).try_into().unwrap()).collect()
+                                    };
+                                    (payload, DepositVoteValueState { vks, hvs })
+                                })
+                                .collect()
+                        };
+                        (ev, DepositVoteState { qst, vts })
+                    })
+                    .collect()
+            };
+            DepositVoteRow {
+                name: f[0].to_string(),
+                named: f[1] == "1",
+                base_mode: f[2].parse().unwrap(),
+                rows,
+                msgpack: hex(f[6]),
+            }
+        })
+        .collect()
+}
+
+fn ws_user_of(n: usize) -> [u8; 20] {
+    std::array::from_fn(|k| ((n * 29 + k * 7) ^ 0x3c) as u8)
+}
+
+fn ws_validator_of(n: usize) -> [u8; 32] {
+    std::array::from_fn(|k| ((n * 53 + k * 17) ^ 0xc5) as u8)
+}
+
+fn ws_sig_of(n: usize) -> [u8; 65] {
+    let mut out = [0u8; 65];
+    for (k, slot) in out[..32].iter_mut().enumerate() {
+        *slot = ((n * 31 + k * 3) ^ 0x77) as u8;
+    }
+    for (k, slot) in out[32..64].iter_mut().enumerate() {
+        *slot = ((n * 11 + k * 19) ^ 0x19) as u8;
+    }
+    out[64] = (27 + n % 2) as u8;
+    out
+}
+
+fn populate_other_four_trackers(state: &mut Bridge2State) {
+    let sigs2: BTreeMap<[u8; 32], [u8; 65]> = (0..2).map(|j| (ws_validator_of(810 + j), ws_sig_of(810 + j))).collect();
+    let vks2: BTreeSet<[u8; 32]> = sigs2.keys().copied().collect();
+    let ws_key = BridgeRequestKey { address: ws_user_of(801), word: 77 };
+    let ws_vote = WithdrawalVote { destination: ws_user_of(802), usd: 500_000 };
+    state.pending_withdrawals.insert(ws_key.clone(), pending(&ws_key, ws_vote, true));
+    state.withdrawal_signatures.insert(ws_key, sigs2.clone());
+    let wf_key = BridgeRequestKey { address: ws_user_of(803), word: 88 };
+    state.withdrawal_finalized_votes.entry(wf_key).or_default().insert(ws_validator_of(804), vks2.clone());
+    state.validator_set_signatures.insert(64, SignatureRound { decided: true, signatures: sigs2 });
+    state.validator_set_finalized_votes.insert(65, EpochVotes { decided: false, voters: vks2 });
+}
+
+#[test]
+fn deposit_vote_rows_match_interpreted_115_bytes() {
+    let base_rows = rows();
+    let oracle_rows = deposit_vote_oracle_rows();
+    assert_eq!(oracle_rows.len(), 92);
+    let mut whole = 0;
+    let mut all_five = 0;
+    for row in &oracle_rows {
+        let mut base = if row.base_mode >= 1 {
+            base_rows.iter().find(|b| b.name == "full" && b.named == row.named).unwrap().state.clone()
+        } else {
+            Bridge2State::new(ChainName::Mainnet, [0; 20])
+        };
+        if row.base_mode == 2 {
+            populate_other_four_trackers(&mut base);
+        }
+        let empty = encode_bridge2_msgpack(&base, row.named).unwrap();
+        if row.rows.is_empty() {
+            assert_eq!(empty, row.msgpack, "{}", row.name);
+        } else {
+            let mut segment = Vec::new();
+            encode_deposit_vote_map(&row.rows, row.named, &mut segment).unwrap();
+            assert_eq!(spliced(&empty, &row.msgpack, &segment, &row.name), row.msgpack, "{}", row.name);
+        }
+        // Build the full crate state (DepositTracker represents every #115 row here faithfully).
+        let mut state = base;
+        for (ev, dep) in &row.rows {
+            let mut votes = BTreeMap::new();
+            for (payload, voters) in &dep.vts {
+                let entry = DepositVoters {
+                    validators: voters.vks.iter().copied().collect(),
+                    members: voters.hvs.iter().copied().collect(),
+                };
+                assert!(votes.insert(payload.clone(), entry).is_none(), "{}", row.name);
+            }
+            let entry = DepositEntry { decided: dep.qst.clone(), votes };
+            assert!(state.eth_id_to_deposit_votes.entries.insert(EthEventKey::from(ev), entry).is_none());
+        }
+        assert_eq!(deposit_vote_rows(&state).unwrap(), row.rows, "{}", row.name);
+        assert_eq!(encode_bridge2_msgpack(&state, row.named).unwrap(), row.msgpack, "{}", row.name);
+        whole += 1;
+        if row.base_mode == 2 {
+            all_five += 1;
+        }
+    }
+    assert_eq!(whole, oracle_rows.len());
+    assert_eq!(all_five, 2);
+}
+
+#[test]
+fn deposit_vote_map_controls_are_told_apart() {
+    let encode = |rows: &DepositVoteRows, named| {
+        let mut out = Vec::new();
+        encode_deposit_vote_map(rows, named, &mut out).unwrap();
+        out
+    };
+    let oracle_rows = deposit_vote_oracle_rows();
+    let active: Vec<_> = oracle_rows
+        .iter()
+        .filter(|r| r.rows.iter().any(|(_, d)| d.vts.iter().any(|(_, v)| !v.vks.is_empty() && !v.hvs.is_empty())))
+        .collect();
+    assert!(!active.is_empty());
+    for row in active {
+        let reference = encode(&row.rows, row.named);
+        assert_ne!(encode(&row.rows, !row.named), reference, "{}", row.name);
+        for change in 0..7 {
+            let mut changed = row.rows.clone();
+            for (ev, dep) in &mut changed {
+                match change {
+                    0 => ev.block_number = ev.block_number.wrapping_add(1),
+                    1 => dep.qst = Some(dep.qst.clone().map_or(DepositVotePayload { user: [9; 20], usd: 1 }, |mut q| {
+                        q.usd = q.usd.wrapping_add(1);
+                        q
+                    })),
+                    2 => dep.vts.iter_mut().for_each(|(p, _)| p.user[0] ^= 1),
+                    3 => dep.vts.iter_mut().for_each(|(p, _)| p.usd = p.usd.wrapping_add(1)),
+                    4 => dep.vts.iter_mut().for_each(|(_, v)| v.vks.iter_mut().for_each(|k| k[31] ^= 1)),
+                    5 => dep.vts.iter_mut().for_each(|(_, v)| v.hvs.iter_mut().for_each(|a| a[19] ^= 1)),
+                    _ => dep.vts.iter_mut().for_each(|(_, v)| v.hvs.clear()),
+                }
+            }
+            assert_ne!(encode(&changed, row.named), reference, "{} change {change}", row.name);
+        }
+    }
+}
+
+#[test]
+fn live_deposit_votes_with_validators_and_members_encode_end_to_end() {
+    let mut state = Bridge2State::new(ChainName::Mainnet, [0x2d; 20]);
+    state.eth_id_to_deposit_votes.member_fraction = 0.5;
+    let valset = ValidatorSetSnapshot {
+        epoch: 1,
+        validators: vec![
+            ValidatorStake { key: [0x11; 32], hot_address: [0x11; 20], cold_address: [0xa1; 20], power: 100 },
+            ValidatorStake { key: [0x22; 32], hot_address: [0x22; 20], cold_address: [0xa2; 20], power: 100 },
+            ValidatorStake { key: [0x33; 32], hot_address: [0x33; 20], cold_address: [0xa3; 20], power: 100 },
+        ],
+    };
+    let members: BTreeSet<[u8; 20]> = [[0xb1; 20], [0xb2; 20]].into_iter().collect();
+    let electorate = DepositElectorate { validators: &valset, members: &members };
+    let ev = EthEventId {
+        block_number: 1_000,
+        t: 1_700_000_000,
+        event_type: Node115BridgeEvent::Deposit,
+        log_index: 2,
+        tx_hash: [0x55; 32],
+    };
+    let payload = DepositVotePayload { user: [0x44; 20], usd: 5_000_000 };
+    let now = BridgeTime::new(0x001e_d4e1, 100, 0);
+    for hot in [[0x11; 20], [0x22; 20], [0x33; 20]] {
+        assert_eq!(
+            state.vote_eth_deposit(DepositVoter::Validator(hot), &ev, &payload, now, electorate).unwrap(),
+            DepositOutcome::Recorded
+        );
+    }
+    assert_eq!(
+        state.vote_eth_deposit(DepositVoter::Member([0xb1; 20]), &ev, &payload, now, electorate).unwrap(),
+        DepositOutcome::Recorded
+    );
+    let pending_named = encode_bridge2_msgpack(&state, true).unwrap();
+    let pending_compact = encode_bridge2_msgpack(&state, false).unwrap();
+    assert_ne!(pending_named, pending_compact);
+    assert_eq!(deposit_vote_rows(&state).unwrap()[0].1.qst, None);
+    assert_eq!(deposit_vote_rows(&state).unwrap()[0].1.vts[0].1.hvs, vec![[0xb1; 20]]);
+
+    // Second member completes strict > 0.5 member quorum -> deposit finishes and qst becomes Q.
+    assert_eq!(
+        state.vote_eth_deposit(DepositVoter::Member([0xb2; 20]), &ev, &payload, now, electorate).unwrap(),
+        DepositOutcome::Finished { credited: true }
+    );
+    let decided_named = encode_bridge2_msgpack(&state, true).unwrap();
+    let decided_compact = encode_bridge2_msgpack(&state, false).unwrap();
+    assert_ne!(decided_named, pending_named);
+    assert_ne!(decided_compact, pending_compact);
+    assert_eq!(deposit_vote_rows(&state).unwrap()[0].1.qst, Some(payload));
+    assert_eq!(deposit_vote_rows(&state).unwrap()[0].1.vts[0].1.hvs, vec![[0xb1; 20], [0xb2; 20]]);
 }
