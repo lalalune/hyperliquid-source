@@ -136,6 +136,7 @@ class ReadExactTests(_ut.TestCase):
         class Q(int):
             pass
 
+        self.addCleanup(setattr, TOOL_MOD, "DATA", TOOL_MOD.DATA)
         TOOL_MOD.DATA = bytes(range(256)) * 32
         # Exact control: image base maps to offset 0.
         self.assertEqual(TOOL_MOD.read(0x1000, 4), bytes([0, 1, 2, 3]))
