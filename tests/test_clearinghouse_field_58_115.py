@@ -92,5 +92,37 @@ class ExactShapeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact dict'):
             packet.render([])
 
+    def test_render_rejects_coerced_and_subclass_shapes(self):
+        class S(str):
+            pass
+
+        class I(int):
+            pass
+
+        class D(dict):
+            pass
+
+        # json.dumps alone coerced int/bool keys to "1"/"true",
+        # accepted subclasses/tuples as the stored shapes, emitted
+        # invalid NaN, and crashed raw on bytes.
+        for bad in ({1: 'a'}, {True: 'a'}, {S('a'): 1},
+                    {'a': D(b=1)}, {'a': I(9)}, {'a': S('x')},
+                    {'a': (1, 2)}, {'a': float('nan')},
+                    {'a': float('inf')}, {'a': b'x'}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        cycle = {}
+        cycle['self'] = cycle
+        with self.assertRaisesRegex(ValueError, 'cycle'):
+            packet.render(cycle)
+
+    def test_render_accepts_exact_json_shapes(self):
+        result = {'a': {'b': [1, 'x', True, None, 1.5]}, 'c': 9}
+        self.assertEqual(
+            packet.render(result),
+            b'{\n  "a": {\n    "b": [\n      1,\n      "x",\n'
+            b'      true,\n      null,\n      1.5\n    ]\n  },\n'
+            b'  "c": 9\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
