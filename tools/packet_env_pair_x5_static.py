@@ -101,6 +101,10 @@ HEX = '0123456789abcdef'
 
 
 def hx(value):
+    # A bool/int-subclass value formatted unchecked (True ->
+    # '0x1'), recording a malformed address in the evidence.
+    if type(value) is not int:
+        raise ValueError('hx requires exact int value')
     return '0x%x' % value
 
 
@@ -122,6 +126,11 @@ def parse_loads(data):
 
 
 def read(va, data, size):
+    # A bytearray/bytes-subclass data, va=True (bool address reads
+    # at 1) or size=True (bool length reads one byte) passed
+    # unchecked, so a malformed operand could pin the wrong bytes.
+    if type(va) is not int or type(data) is not bytes or type(size) is not int:
+        raise ValueError('read requires exact int va, bytes data and int size')
     for vaddr, offset, filesz in parse_loads(data):
         if vaddr <= va and va + size <= vaddr + filesz:
             off = offset + (va - vaddr)
@@ -130,6 +139,10 @@ def read(va, data, size):
 
 
 def sections(data):
+    # A bytearray/bytes-subclass image passed unchecked, so a
+    # mutable or subclassed buffer could be parsed as evidence.
+    if type(data) is not bytes:
+        raise ValueError('sections requires exact bytes data')
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
     shentsize = struct.unpack_from('<H', data, 0x3a)[0]
     shnum = struct.unpack_from('<H', data, 0x3c)[0]
