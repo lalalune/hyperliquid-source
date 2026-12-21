@@ -155,6 +155,18 @@ def keccak256(data):
 
 # ----------------------------------------------------------------------------- image
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of the ValueError
+    # every other malformed state gets. Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     """Read-only view of the file-backed sections, with optional byte patches."""
 
@@ -165,6 +177,7 @@ class Image:
         self.got = [(g['address'], g['address'] + g['size']) for g in elf_index.sections(data) if g['name'] == '.got']
 
     def read(self, va, n):
+        _require_fields(self, "data", "secs", "patch")
         out = bytearray()
         for i in range(n):
             a = va + i
