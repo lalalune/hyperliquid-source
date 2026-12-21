@@ -173,6 +173,28 @@ def run_tests():
           two_run_search(0, 0, 0, b"\x0a\x14", 10), (1, 0))
     check("tuple keys", two_run_search(0, 0, 2, (10, 20), 10), (0, 0))
 
+    # A list subclass is not the exact record array, even when
+    # its metaclass __eq__ lies so that
+    # `type(keys) in (list, tuple)` would pass; its __getitem__
+    # could spell record keys other than the stored ones (here
+    # the stored 99s would read as a head key of 10).
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+        __hash__ = type.__hash__
+
+    class EvilKeys(list, metaclass=LyingMeta):
+        def __getitem__(self, index):
+            return (10, 20)[index]
+
+    try:
+        two_run_search(0, 0, 2, EvilKeys([99, 99]), 10)
+    except ValueError:
+        CHECKS.append("lying-metaclass keys refused")
+    else:
+        raise AssertionError(
+            "lying-metaclass keys: expected ValueError")
+
     print("%d checks pass" % len(CHECKS))
 
 
