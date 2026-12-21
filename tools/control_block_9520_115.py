@@ -69,9 +69,20 @@ def _field(obj, name, what):
     # A modelled field deleted after construction is a malformed
     # spelling like any other: refuse with ValueError instead of
     # crashing raw with AttributeError.
-    if name not in obj.__dict__:
-        raise ValueError("%s is missing field %r" % (what, name))
-    return obj.__dict__[name]
+    # Only an exact str key in the instance dict is the stored
+    # field: membership plus subscript also found a str-subclass
+    # key hash-equal to use_count/target/freed/vptr, so the count
+    # increment/decrement and the freed gate ran on a field nobody
+    # stored under that name.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r" % (what, name))
 
 
 class Target:
