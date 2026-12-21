@@ -117,6 +117,14 @@ def format_double(value):
     # (bool is already excluded, as type(True) is bool).
     if type(value) not in (int, float):
         raise ValueError("value must be a number")
+    # The ratio is a native IEEE double: an exact int past the
+    # double range (10**400) crashed format() with a raw
+    # OverflowError instead of the ValueError every other
+    # malformed spelling here gets.
+    try:
+        value = float(value)
+    except OverflowError:
+        raise ValueError("value must fit in a double") from None
     return format(value, ".6g")
 
 
