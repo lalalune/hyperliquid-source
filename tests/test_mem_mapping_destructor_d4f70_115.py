@@ -182,6 +182,38 @@ def main():
         else:
             check(False, "strided/multi-dim mem refused")
 
+    # A non-buffer whose class metaclass __eq__ answers True
+    # for bytes must not pass the exact-buffer gate through
+    # tuple-membership equality and feed crafted pair words
+    # (via __bytes__) to munmap.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+        __hash__ = type.__hash__
+
+    class EvilMem(metaclass=LyingMeta):
+        def __bytes__(self):
+            return bytes(fresh_mem(0x7F0000001000, 0x1000))
+
+    env = Env(0)
+    try:
+        mem_mapping_release(EvilMem(), PAIR, env)
+    except ValueError:
+        check(True, "lying-metaclass non-buffer mem refused")
+    else:
+        check(False, "lying-metaclass non-buffer mem refused")
+    check(env.events == [], "lying-metaclass mem: no munmap call")
+    # Exact controls still read as model memory.
+    for exact in (bytes(fresh_mem(0x7F0000001000, 0x1000)),
+                  fresh_mem(0x7F0000001000, 0x1000),
+                  memoryview(bytes(fresh_mem(0x7F0000001000, 0x1000)))):
+        env = Env(0)
+        check(mem_mapping_release(exact, PAIR, env) == 0,
+              "exact buffer mem still accepted")
+        check(env.events == [("munmap", 0x7F0000001000, 0x1000)],
+              "exact buffer mem munmap words unchanged")
+
     print("%d checks pass" % CHECKS[0])
     print("ALL TESTS PASSED")
     return 0
