@@ -232,6 +232,40 @@ def test_projection_whole_spans_unchanged():
         assert m.bucket_index(MASK64, span) == entries - 1
         addr = m.entry_address(0x1000, MASK64, span)
         assert addr == 0x1000 + 56 * (entries - 1)
+def test_projection_refuses_table_crossing_qword_wrap():
+    # A whole-entry span can still be unspellable at a base near
+    # the top of the address space: base 28 bytes below 2**64
+    # with a two-entry span wrapped its second entry to address
+    # 28, and even bucket 0 named an entry crossing the wrap.
+    # Refuse before the hash callee runs in project().
+    calls = []
+
+    def recording_hash(key):
+        calls.append(key)
+        return MASK64
+
+    for base, span in (((1 << 64) - 28, 112), ((1 << 64) - 55, 56),
+                       (MASK64, 56)):
+        for fn in (lambda b=base, s=span: m.entry_address(b, MASK64, s),
+                   lambda b=base, s=span: m.entry_address(b, 0, s),
+                   lambda b=base, s=span: m.project(
+                       b, (b + s) & MASK64, b"k", recording_hash)):
+            try:
+                fn()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("wrap-crossing table accepted")
+    assert calls == []
+    # Controls: a table ending exactly at 2**64, and the empty
+    # table at the top, project exactly as before.
+    assert m.entry_address((1 << 64) - 112, MASK64, 112) == (
+        (1 << 64) - 56)
+    assert m.project((1 << 64) - 112, 0, b"k",
+                     lambda k: MASK64) == (1 << 64) - 56
+    assert m.entry_address(MASK64, MASK64, 0) == MASK64
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
