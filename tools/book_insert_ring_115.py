@@ -898,6 +898,21 @@ def ring_slot(slot):
     return bytes((slot * 29 + at * 7 + 3) & 0xFF for at in range(ELEMENT_SIZE))
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with AttributeError -- in several paths only after
+    # earlier state had already moved -- instead of the
+    # ValueError every other malformed state gets. Preflight
+    # before any state moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Case:
     __slots__ = ("twin", "side", "key", "kind", "dc", "f0", "arg_q", "arg_d", "rcx", "xmm", "book110", "flag", "cached",
                  "cap", "head", "length", "found", "derived", "result", "seed", "label")
@@ -907,6 +922,7 @@ class Case:
             setattr(self, name, kw.get(name, 0))
 
     def patched(self, **kw):
+        _require_fields(self, *type(self).__slots__)
         out = Case(**{name: getattr(self, name) for name in self.__slots__})
         for name, value in kw.items():
             setattr(out, name, value)
@@ -914,6 +930,7 @@ class Case:
 
 
 def order_for(case):
+    _require_fields(case, *type(case).__slots__)
     data = bytearray(order_bytes(case.seed))
     struct.pack_into("<Q", data, 0xB0, case.key)
     data[0xD2] = case.side
@@ -925,6 +942,7 @@ def order_for(case):
 
 def spec_insert(case, variant=""):
     """Expected stub events, final level bytes, ring bytes and return word for one owner call."""
+    _require_fields(case, *type(case).__slots__)
     M = MASK[8]
     events = []
     order = order_for(case)
@@ -1410,6 +1428,12 @@ def build_tree(source, height, nodes, fixed=None):
 
 def write_tree(memory, nodes):
     for node in nodes:
+        _require_fields(node, *type(node).__slots__)
+        if node.parent is not None:
+            _require_fields(node.parent, "addr")
+        for child in node.children:
+            _require_fields(child, "addr")
+    for node in nodes:
         length = len(node.keys)
         for slot in range(length):
             memory.put_bytes(node.addr + 16 * slot, node.vals[slot])
@@ -1431,6 +1455,11 @@ class NextCase:
 
 def spec_next(case, variant=""):
     """Expected registers and state words for one call of the next function on a tag/words state."""
+    _require_fields(case, *type(case).__slots__)
+    for node in case.nodes:
+        _require_fields(node, *type(node).__slots__)
+        if node.parent is not None:
+            _require_fields(node.parent, *type(node.parent).__slots__)
     words = list(case.words)
     tag = words[0]
     if tag == 0:
