@@ -25,6 +25,10 @@ FAILURES = []
 
 
 def check(name, ok, detail=""):
+    # A truthy non-bool (1, "false") recorded a pass, and a non-str
+    # name crashed the report line instead of failing the check.
+    if type(name) is not str or type(ok) is not bool:
+        raise TypeError("check requires exact str name and bool ok")
     print(("ok: " if ok else "FAIL: ") + name + ("" if ok else " " + str(detail)))
     if not ok:
         FAILURES.append(name)
