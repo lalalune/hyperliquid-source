@@ -101,6 +101,13 @@ def scan_rel32(image, text_section):
         raise ValueError('text section must be an exact dict')
     fields = []
     for k in ('address', 'offset', 'size'):
+        # Only an exact str key is the documented field: .get()
+        # also found a str-subclass key hash-equal to
+        # address/offset/size, so the scan bounds were read
+        # from a key nobody stored as that field.
+        if not any(type(key) is str and key == k
+                   for key in text_section):
+            raise ValueError('text section is missing exact field ' + k)
         value = text_section.get(k)
         if type(value) is not int or value < 0:
             raise ValueError('text section ' + k + ' must be an exact '
