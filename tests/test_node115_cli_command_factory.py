@@ -127,3 +127,17 @@ class ExactReadVaTest(unittest.TestCase):
                     self.assertRaises(ValueError):
                 factory.read_va(b'abcd', secs, address, size)
         self.assertEqual(factory.read_va(b'abcd', secs, 0, 1), b'a')
+
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.subTest(condition=condition):
+                with self.assertRaisesRegex(ValueError, 'exact bool'):
+                    factory.require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(ValueError, 'exact str'):
+                    factory.require(True, message)
+        factory.require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            factory.require(False, 'checked fact')
