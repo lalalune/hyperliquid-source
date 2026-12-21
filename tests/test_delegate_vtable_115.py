@@ -559,6 +559,33 @@ def test_wrapped_object_and_record_name_exact_keys():
     assert m.resolve_name([(b"a", 1), (Blob(b"b"), 2)], b"a") == 1
 
 
+def test_unwrap_chain_requires_exact_qword_addresses():
+    class Va(int):
+        def __ne__(self, other):
+            return True
+
+    unwrap = m.SLOT98_UNWRAP_SCW
+    # Exact controls unchanged, including the 10-level cap.
+    assert m.unwrap_chain([unwrap, 0x1234]) == 0x1234
+    assert m.unwrap_chain([unwrap] * 10 + [0x1234]) == unwrap
+    assert m.unwrap_chain([]) is None
+    # A slot address is a qword: wider spellings wrap to it.
+    assert m.unwrap_chain([unwrap + (1 << 64), 0x1234]) == 0x1234
+    assert m.unwrap_chain([0x1234 + (1 << 64)]) == 0x1234
+    # Bool/float/str/int-subclass spellings are not addresses.
+    for bad in (True, float(unwrap), "0x1234", Va(unwrap), None):
+        try:
+            m.unwrap_chain([bad, 0x1234])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact slot address accepted: %r"
+                                 % (bad,))
+    # Levels after the tail-jump target stay unread.
+    assert m.unwrap_chain([0x1234, "junk"]) == 0x1234
+    assert m.unwrap_chain([unwrap] * 10 + ["junk"]) == unwrap
+
+
 def test_exact_type_controls():
     import unittest as _ut
     result = _ut.TextTestRunner(verbosity=0).run(
