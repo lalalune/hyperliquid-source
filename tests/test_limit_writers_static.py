@@ -212,5 +212,46 @@ class ReadExactTests(_ut.TestCase):
         ns["read"](b"\x01\x02\x03\x04", 0, 2)
 
 
+def _load_bounds():
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "limit_writers_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef)
+             and n.name in ("read", "require", "pin", "call_target")]
+    assert len(nodes) == 4
+    ns = {"struct": _struct,
+          "sections": lambda data: [{"type": 1, "address": 0x1000,
+                                     "offset": 0, "size": len(data)}]}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]),
+                 "limit_writers_static.py", "exec"), ns)
+    return ns
+
+
+class BoundsExactTests(_ut.TestCase):
+    def test_bounds_refused(self):
+        ns = _load_bounds()
+        bad = [
+            lambda: ns["read"](b"0123456789abcdef", 0x1002, -2),
+            lambda: ns["pin"](b"abc", 999, b"", "m"),
+            lambda: ns["pin"](b"abc", -1, b"a", "m"),
+            lambda: ns["pin"](b"abc", 3, b"a", "m"),
+            lambda: ns["call_target"](b"\xe8\x01\x00\x00\x00\x00",
+                                      True, 0x1000),
+            lambda: ns["call_target"](b"\xe8\x01\x00\x00\x00", 0, 4096.0),
+            lambda: ns["call_target"](bytearray(b"\xe8\x01\x00\x00\x00"),
+                                      0, 0x1000),
+            lambda: ns["call_target"](
+                b"\x00" * 10 + b"\xe8\x01\x00\x00\x00", -5, 0x1000),
+        ]
+        for fn in bad:
+            with self.assertRaises(ValueError):
+                fn()
+        self.assertEqual(
+            ns["read"](b"0123456789abcdef", 0x1002, 3), (2, b"234"))
+        ns["pin"](b"abcXYZ", 3, b"XYZ", "checked pin")
+        self.assertEqual(
+            ns["call_target"](b"\xe8\x01\x00\x00\x00", 0, 0x1000), 0x1006)
+
+
 if __name__ == '__main__':
     unittest.main()
