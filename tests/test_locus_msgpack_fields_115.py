@@ -171,6 +171,10 @@ class ExactTypeControls(unittest.TestCase):
                     fn(*args)
         with self.assertRaises(ValueError):
             packet.bind(bytearray(data))
+        with self.assertRaises(ValueError):
+            packet.rel_target(data, -1, 2)
+        with self.assertRaises(ValueError):
+            packet.rel_target(data, -1, 5)
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
