@@ -64,6 +64,10 @@ class Boundary(Exception):
         self.kind, self.regs = kind, list(regs)
 
 def fail(message):
+    # A non-str message (123, None) rode into the failure record
+    # unchecked, so the record itself was malformed.
+    if type(message) is not str:
+        raise ValueError('fail requires exact str message')
     raise ToolError(message)
 
 class Image:
