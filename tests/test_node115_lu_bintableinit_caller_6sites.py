@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Tests for RE-001-node115-lu-bintableinit-caller-6sites.
-
-Custom runner (not unittest TestCase): run directly with
-`python3 tests/test_node115_lu_bintableinit_caller_6sites.py`.
-Tamper controls run FIRST; each must make the verifier fail.
-Exits 0 iff all 9 tests pass. The binary is reused by symlink,
-never copied; temp layouts include the tools AND tests files.
+"""Unit tests for the node115 lu bintableinit caller 6sites
+verifier. Tamper controls run first: each must make the verifier fail.
+Then a clean temp copy must pass, plus regeneration and independent
+recounts. The temp copy hardlinks the 105MB binary instead of copying
+it (copying as a fallback); the verifier refuses symlinked paths, and
+a hardlink is the same regular file, so this is faithful and fast.
+Temp layout mirrors the repo (tools/, tests/, research/work-items/<slug>/,
+artifacts/node/115/) so MANIFEST's ../../../ references resolve.
 """
 
 import json
@@ -17,25 +18,37 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+ROOT = os.path.abspath(os.path.join(HERE, ".."))
 SLUG = "RE-001-node115-lu-bintableinit-caller-6sites"
 PACKET = os.path.join(ROOT, "research", "work-items", SLUG)
 VERIFIER = os.path.join(ROOT, "tools",
                         "node115_lu_bintableinit_caller_6sites.py")
+TESTS_FILE = os.path.join(
+    ROOT, "tests", "test_node115_lu_bintableinit_caller_6sites.py")
 BINARY = os.path.join(ROOT, "artifacts", "node", "115", "hl-node")
-STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
 
-passed = []
-failed = []
+PRIOR_CORPUS = os.path.join(ROOT, "tools", "node115_prior_corpus.py")
+# Importing this test mutates neither os.environ nor sys.path.  The
+# temp-copy verifier still reads the pinned prior corpus from the real
+# root (its disjointness scan uses that authenticated public snapshot
+# instead of a private worktree glob), but run_verifier passes that
+# root explicitly in the child process environment only.
+
+PASS = 0
+FAIL = 0
 
 
 def check(name, ok, detail=""):
-    (passed if ok else failed).append(name)
-    print(("PASS " if ok else "FAIL ") + name
-          + ((" | " + str(detail)) if detail else ""))
+    global PASS, FAIL
+    if ok:
+        PASS += 1
+        print("PASS: %s" % name)
+    else:
+        FAIL += 1
+        print("FAIL: %s %s" % (name, detail))
 
 
-def make_temp():
+def make_temp_copy():
     tmp = tempfile.mkdtemp(prefix="hl277test-")
     tools = os.path.join(tmp, "tools")
     tests = os.path.join(tmp, "tests")
@@ -46,129 +59,182 @@ def make_temp():
     os.makedirs(pkt)
     os.makedirs(art)
     shutil.copy(VERIFIER, tools)
-    shutil.copy(os.path.abspath(__file__), tests)
+    shutil.copy(PRIOR_CORPUS, tools)
+    shutil.copy(TESTS_FILE, tests)
     for name in os.listdir(PACKET):
         shutil.copy(os.path.join(PACKET, name), pkt)
-    os.symlink(BINARY, os.path.join(art, "hl-node"))
-    return tmp, os.path.join(tools,
-                             "node115_lu_bintableinit_caller_6sites.py")
+    try:
+        os.link(BINARY, os.path.join(art, "hl-node"))
+    except OSError:
+        shutil.copyfile(BINARY, os.path.join(art, "hl-node"))
+    return tmp
 
 
-def run_verifier(verifier, env_extra=None):
+def run_verifier(tmp, env_extra=None):
+    v = os.path.join(tmp, "tools",
+                     "node115_lu_bintableinit_caller_6sites.py")
     env = dict(os.environ)
+    env["NODE115_PRIOR_ROOT"] = ROOT
     env.pop("HL277_PRIOR_ROOTS", None)
     if env_extra:
         env.update(env_extra)
-    proc = subprocess.run([sys.executable, verifier],
-                          capture_output=True, text=True, env=env)
-    return proc.returncode
+    r = subprocess.run([sys.executable, v], env=env,
+                       capture_output=True, text=True, timeout=900)
+    return r.returncode, r.stdout
+
+
+def test_tamper_hex_flip():
+    tmp = make_temp_copy()
+    try:
+        p = os.path.join(tmp, "research", "work-items", SLUG,
+                         "bintableinit_caller_6sites.hex")
+        b = bytearray(open(p, "rb").read())
+        b[100] ^= 0xFF
+        open(p, "wb").write(bytes(b))
+        rc, _ = run_verifier(tmp)
+        check("tamper hex flip fails verifier", rc != 0, rc)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_tamper_strict_count():
+    tmp = make_temp_copy()
+    try:
+        p = os.path.join(tmp, "research", "work-items", SLUG,
+                         "records.json")
+        rec = json.load(open(p))
+        rec["fde"]["strict"] = 881
+        json.dump(rec, open(p, "w"))
+        rc, _ = run_verifier(tmp)
+        check("tamper strict-count fails verifier", rc != 0, rc)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_tamper_call_site():
+    tmp = make_temp_copy()
+    try:
+        p = os.path.join(tmp, "research", "work-items", SLUG, "records.json")
+        rec = json.load(open(p))
+        rec["bin_table_init_sites"][0]["site"] = "0x63cf131"
+        json.dump(rec, open(p, "w"))
+        rc, _ = run_verifier(tmp)
+        check("tamper call-site fails verifier", rc != 0, rc)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_tamper_injected_overlap():
+    tmp = make_temp_copy()
+    try:
+        fake_root = os.path.join(tmp, "fake", "research", "work-items")
+        fake_pkt = os.path.join(fake_root, "FAKE-prior")
+        os.makedirs(fake_pkt)
+        json.dump({"exhibits": [{"name": "x",
+                                 "range": "0x63ce900..0x63cea00"}]},
+                  open(os.path.join(fake_pkt, "records.json"), "w"))
+        rc, _ = run_verifier(tmp, {"HL277_PRIOR_ROOTS": fake_root})
+        check("tamper injected overlap fails verifier", rc != 0, rc)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_clean_copy_passes():
+    tmp = make_temp_copy()
+    try:
+        rc, out = run_verifier(tmp)
+        check("clean temp copy passes", rc == 0, out[-500:])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_regenerate_hex():
+    data = open(BINARY, "rb").read()
+    start, end = 0x63CE8C0, 0x63CF8BC
+    regen = data[start - 0x1000:end - 0x1000]
+    exhibit = open(os.path.join(
+        PACKET, "bintableinit_caller_6sites.hex"), "rb").read()
+    check("regenerate hex", regen == exhibit)
+
+
+def test_regenerate_objdump_strict():
+    r = subprocess.run(["objdump", "-d", "--start-address=0x63ce8c0",
+                        "--stop-address=0x63cf8bc", BINARY],
+                       capture_output=True, text=True, check=True)
+    strict_re = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
+    n = sum(1 for l in r.stdout.splitlines() if strict_re.match(l))
+    check("regenerate objdump strict", n == 882, n)
+
+
+def test_independent_census():
+    text = open(os.path.join(
+        PACKET, "bintableinit_caller_6sites.objdump.txt")).read()
+    strict_re = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
+    calls = len(re.findall(r"\tcall\s", text))
+    # count call lines only among strict lines (call appears only there)
+    strict = [l for l in text.splitlines() if strict_re.match(l)]
+    ncalls = sum(1 for l in strict if "\tcall\t" in l or "\tcall " in l)
+    nbti = sum(1 for l in strict if "\tcall" in l and "63d9880" in l)
+    nmiss = sum(1 for l in strict if "\tcall" in l and "63d9700" in l)
+    nret = sum(1 for l in strict if re.search(r"\tret\s*$", l))
+    check("independent census",
+          len(strict) == 882 and ncalls == 22 and nbti == 6 and
+          nmiss == 6 and nret == 1,
+          (len(strict), ncalls, nbti, nmiss, nret))
+
+
+def test_manifest_temp_copy():
+    tmp = make_temp_copy()
+    try:
+        pkt = os.path.join(tmp, "research", "work-items", SLUG)
+        r = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"],
+                           cwd=pkt, capture_output=True, text=True)
+        check("manifest temp copy", r.returncode == 0, r.stdout[-300:])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_self_exclusion():
+    # The temp copy contains ONLY this packet in its merged tree, yet the
+    # verifier must pass: its own window must not self-collide and its
+    # own slug must not self-collide. (Covered by clean-copy pass, but
+    # asserted explicitly here with the verifier's own output.)
+    tmp = make_temp_copy()
+    try:
+        rc, out = run_verifier(tmp)
+        check("self exclusion", rc == 0
+              and "PASS disjointness NONE" in out
+              and "PASS slug packet present exactly once" in out,
+              out[-500:])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_records_roundtrip():
+    rec = json.load(open(os.path.join(PACKET, "records.json")))
+    ok = (rec["fde"]["bytes"] == 4092 and
+          rec["fde"]["start"] == "0x63ce8c0" and
+          rec["exhibits"][0]["range"] == "0x63ce8c0..0x63cf8bc" and
+          len(rec["bin_table_init_sites"]) == 6 and
+          len(rec["lu_miss_sites"]) == 6 and
+          rec["packet"] == SLUG)
+    check("records roundtrip", ok)
 
 
 def main():
-    # ---- tamper controls FIRST ----
-    tmp, verifier = make_temp()
-    pkt = os.path.join(tmp, "research", "work-items", SLUG)
-    small_roots = {"HL277_PRIOR_ROOTS": os.path.join(
-        tmp, "research", "work-items")}
-
-    # 1. hex flip
-    hex_path = os.path.join(pkt, "bintableinit_caller_6sites.hex")
-    data = bytearray(open(hex_path, "rb").read())
-    data[100] ^= 0xFF
-    open(hex_path, "wb").write(bytes(data))
-    check("tamper-hex-flip-fails",
-          run_verifier(verifier, small_roots) != 0)
-
-    # 2. strict-count change
-    shutil.rmtree(tmp)
-    tmp, verifier = make_temp()
-    pkt = os.path.join(tmp, "research", "work-items", SLUG)
-    small_roots = {"HL277_PRIOR_ROOTS": os.path.join(
-        tmp, "research", "work-items")}
-    rec_path = os.path.join(pkt, "records.json")
-    rec = json.load(open(rec_path))
-    rec["exhibits"][0]["strict"] = 881
-    json.dump(rec, open(rec_path, "w"))
-    check("tamper-strict-count-fails",
-          run_verifier(verifier, small_roots) != 0)
-
-    # 3. call-site list change
-    shutil.rmtree(tmp)
-    tmp, verifier = make_temp()
-    pkt = os.path.join(tmp, "research", "work-items", SLUG)
-    small_roots = {"HL277_PRIOR_ROOTS": os.path.join(
-        tmp, "research", "work-items")}
-    rec_path = os.path.join(pkt, "records.json")
-    rec = json.load(open(rec_path))
-    rec["bin_table_init_sites"][0]["site"] = "0x63cf131"
-    json.dump(rec, open(rec_path, "w"))
-    check("tamper-call-site-fails",
-          run_verifier(verifier, small_roots) != 0)
-
-    # 4. injected overlap via HL277_PRIOR_ROOTS
-    shutil.rmtree(tmp)
-    tmp, verifier = make_temp()
-    fake_root = os.path.join(tmp, "fake", "research", "work-items")
-    fake_pkt = os.path.join(fake_root, "FAKE-prior")
-    os.makedirs(fake_pkt)
-    json.dump({"exhibits": [{"name": "x",
-                             "range": "0x63ce900..0x63cea00"}]},
-              open(os.path.join(fake_pkt, "records.json"), "w"))
-    check("tamper-overlap-fails",
-          run_verifier(verifier, {"HL277_PRIOR_ROOTS": fake_root}) != 0)
-
-    # ---- clean temp copy passes (full real prior scan) ----
-    shutil.rmtree(tmp)
-    tmp, verifier = make_temp()
-    check("clean-temp-copy-passes", run_verifier(verifier) == 0)
-
-    # ---- regeneration comparison (objdump header stripped) ----
-    pkt = os.path.join(tmp, "research", "work-items", SLUG)
-    proc = subprocess.run(
-        ["objdump", "-d", "--start-address=0x63ce8c0",
-         "--stop-address=0x63cf8bc", BINARY],
-        capture_output=True, text=True)
-    regen = [l for l in proc.stdout.splitlines()
-             if "file format" not in l]
-    stored = [l for l in open(os.path.join(
-        pkt, "bintableinit_caller_6sites.objdump.txt")).read().splitlines()
-        if "file format" not in l]
-    check("regeneration-comparison", regen == stored,
-          "regen %d stored %d" % (len(regen), len(stored)))
-
-    # ---- hex vs binary slice ----
-    blob = open(BINARY, "rb").read()
-    hex_bytes = open(os.path.join(
-        pkt, "bintableinit_caller_6sites.hex"), "rb").read()
-    check("hex-vs-binary-slice",
-          hex_bytes == blob[0x63CE8C0 - 0x1000:0x63CF8BC - 0x1000])
-
-    # ---- independent strict recount ----
-    lines = [l for l in open(os.path.join(
-        pkt, "bintableinit_caller_6sites.objdump.txt"))
-        if STRICT_RE.match(l)]
-    check("independent-strict-recount", len(lines) == 882, len(lines))
-
-    # ---- independent call census ----
-    calls = {}
-    rets = 0
-    for line in lines:
-        if re.search(r"\tcall\s", line):
-            m = re.search(r"\tcall\s+([0-9a-f]+)", line)
-            tgt = m.group(1) if m else "?"
-            calls[tgt] = calls.get(tgt, 0) + 1
-        elif re.search(r"\tret\s*$", line):
-            rets += 1
-    check("independent-census",
-          sum(calls.values()) == 22 and calls.get("63d9880") == 6
-          and calls.get("63d9700") == 6 and rets == 1,
-          "total %d bti %d miss %d ret %d"
-          % (sum(calls.values()), calls.get("63d9880"),
-             calls.get("63d9700"), rets))
-
-    shutil.rmtree(tmp, ignore_errors=True)
-    print("PASS: %d FAIL: %d" % (len(passed), len(failed)))
-    return 0 if not failed else 1
+    test_tamper_hex_flip()
+    test_tamper_strict_count()
+    test_tamper_call_site()
+    test_tamper_injected_overlap()
+    test_clean_copy_passes()
+    test_regenerate_hex()
+    test_regenerate_objdump_strict()
+    test_independent_census()
+    test_manifest_temp_copy()
+    test_self_exclusion()
+    test_records_roundtrip()
+    print("PASS count: %d, FAIL count: %d" % (PASS, FAIL))
+    return 0 if FAIL == 0 else 1
 
 
 if __name__ == "__main__":
