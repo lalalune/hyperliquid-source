@@ -166,5 +166,34 @@ class GateCheckersPacketTest(unittest.TestCase):
             gc.analyze(bytes(data))
 
 
+class ExactVaSizeTest(unittest.TestCase):
+    def setUp(self):
+        self._sections = gc.sections
+        gc.sections = lambda data: [
+            {'address': 0, 'size': 0x100, 'offset': 0x40,
+             'name': '.text'}]
+        self.data = bytes(range(256)) * 2
+
+    def tearDown(self):
+        gc.sections = self._sections
+
+    def test_exact_va_and_size(self):
+        class Va(int):
+            pass
+
+        self.assertEqual(gc.read(0x10, self.data, 4),
+                         (0x50, self.data[0x50:0x54]))
+        self.assertEqual(gc.read(0x10, self.data, 0), (0x50, b''))
+        self.assertEqual(gc.section_name(0x10, self.data), '.text')
+        for va in (True, Va(0x10), 16.0, -1, 1 << 64, '16', None):
+            with self.assertRaises(ValueError, msg=repr(va)):
+                gc.read(va, self.data, 4)
+            with self.assertRaises(ValueError, msg=repr(va)):
+                gc.section_name(va, self.data)
+        for size in (True, Va(4), 4.0, -1, '4'):
+            with self.assertRaises(ValueError, msg=repr(size)):
+                gc.read(0x10, self.data, size)
+
+
 if __name__ == '__main__':
     unittest.main()
