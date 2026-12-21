@@ -415,5 +415,41 @@ class BinaryEvidenceTests(unittest.TestCase):
         self.assertTrue(tally[(subject.LOOKUP, "miss", 1)])
 
 
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del spec.world crashed probe_result() with AttributeError
+        # only after probe_calls had advanced; del memory.heap
+        # crashed reset() after the stack was already refilled.
+        world = SimpleNamespace(probe_overrides={}, oid_map={},
+                                ring_overrides={})
+        spec = subject.Spec(world)
+        del spec.world
+        with self.assertRaises(ValueError):
+            spec.probe_result(1)
+        self.assertEqual(spec.probe_calls[1], 0)
+        spec = subject.Spec(world)
+        del spec.world
+        with self.assertRaises(ValueError):
+            spec.locate(bytes(20), 1)
+        self.assertEqual(spec.log, [])
+        rng = subject.Rng(7)
+        del rng.gen
+        with self.assertRaises(ValueError):
+            rng.below(10)
+        with self.assertRaises(ValueError):
+            rng.blob(4)
+        memory = subject.Memory(None)
+        memory.stack[0] = 0
+        del memory.heap
+        with self.assertRaises(ValueError):
+            memory.reset()
+        self.assertEqual(memory.stack[0], 0)
+        self.assertTrue(0 <= subject.Rng(7).below(10) < 10)
+        memory = subject.Memory(None)
+        memory.write(subject.HEAP_BASE, 8, 0x1122334455667788)
+        self.assertEqual(memory.read(subject.HEAP_BASE, 8),
+                         0x1122334455667788)
+
+
 if __name__ == "__main__":
     unittest.main()
