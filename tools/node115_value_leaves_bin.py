@@ -41,6 +41,10 @@ FAILURES = []
 
 
 def fail(msg):
+    # Same malformed-record defect ok() guards: a non-str
+    # message (123, None) was appended to FAILURES unchecked.
+    if type(msg) is not str:
+        raise ValueError('fail requires exact str message')
     FAILURES.append(msg)
     print("FAIL:", msg)
 

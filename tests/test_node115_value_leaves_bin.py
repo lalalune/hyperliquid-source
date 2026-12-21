@@ -188,8 +188,8 @@ def _load_ok():
     src = open(VERIFIER).read()
     tree = _ast.parse(src)
     nodes = [n for n in tree.body
-             if isinstance(n, _ast.FunctionDef) and n.name == "ok"]
-    assert len(nodes) == 1
+             if isinstance(n, _ast.FunctionDef) and n.name in ("ok", "fail")]
+    assert len(nodes) == 2
     ns = {"PASS": 0, "FAIL": 0, "passes": [], "FAILURES": []}
     exec(compile(_ast.Module(body=nodes, type_ignores=[]), VERIFIER, "exec"), ns)
     return ns
@@ -202,6 +202,12 @@ class OkExactTests(_ut.TestCase):
             with self.assertRaisesRegex(ValueError, "exact str message"):
                 ns["ok"](msg)
         ns["ok"]("checked fact")
+        for msg in (123, None, b"x", ["x"]):
+            with self.assertRaisesRegex(ValueError, "exact str message"):
+                ns["fail"](msg)
+        self.assertEqual(ns["FAILURES"], [])
+        ns["fail"]("checked failure")
+        self.assertEqual(ns["FAILURES"], ["checked failure"])
 
 
 if __name__ == "__main__":
