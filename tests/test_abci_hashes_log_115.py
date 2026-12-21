@@ -142,6 +142,21 @@ class TruncatedInputRegressionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'qword'):
                 self._bind(good + [bad])
 
+    def test_bind_rejects_respelled_fde_keys(self):
+        class Resp(str):
+            pass
+        good = [{'start': packet.STEP_B, 'end': packet.STEP_A},
+                {'start': packet.STEP_A, 'end': packet.STEP_A + 0x1000}]
+        self.assertEqual(self._bind(good)['calls'],
+                         {'0x548d9e9': '0x548d8c0', '0x548dbf9': '0x548dad0'})
+        # Valid values under respelled keys: only the exact-key pin
+        # rejects these ('start' in f hash-matches a str subclass).
+        for bad in ({Resp('start'): 0x9000000, 'end': 0x9001000},
+                    {'start': 0x9000000, Resp('end'): 0x9001000},
+                    {'start': 0x9000000, 'end': 0x9001000, Resp('x'): 1}):
+            with self.assertRaisesRegex(ValueError, 'exact str keys'):
+                self._bind(good + [bad])
+
     def test_render_rejects_fabricated_values(self):
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
         for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
