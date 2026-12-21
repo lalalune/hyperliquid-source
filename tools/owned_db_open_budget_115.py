@@ -121,8 +121,15 @@ def _section_map(data):
 
 
 def read_va(data, rows, va, size):
-    if type(rows) is not list or type(va) is not int or type(size) is not int:
-        raise ValueError('read_va requires exact list rows and int va/size')
+    if type(data) is not bytes or type(rows) is not list \
+            or type(va) is not int or type(size) is not int:
+        raise ValueError('read_va requires exact bytes data, list rows and int va/size')
+    if va < 0 or size < 0:
+        # A negative size is not a native read width: the slice
+        # below would silently return data[offset:offset+size]
+        # (e.g. size=-1 at offset 0 returns all but the last
+        # byte) instead of refusing the impossible width.
+        raise ValueError('read_va requires non-negative va/size')
     matches = [row for row in rows
                if row["type"] != 8 and row["address"] <= va < row["address"] + row["size"]]
     if len(matches) != 1:
@@ -135,8 +142,8 @@ def read_va(data, rows, va, size):
 
 
 def _relatives(data, rows):
-    if type(rows) is not list:
-        raise ValueError('_relatives requires exact list rows')
+    if type(data) is not bytes or type(rows) is not list:
+        raise ValueError('_relatives requires exact bytes data and list rows')
     section = next(row for row in rows if row["name"] == ".rela.dyn")
     if section["size"] % 24:
         raise ValueError("truncated relocation section")
@@ -151,8 +158,8 @@ def _relatives(data, rows):
 
 
 def _text(data, rows):
-    if type(rows) is not list:
-        raise ValueError('_text requires exact list rows')
+    if type(data) is not bytes or type(rows) is not list:
+        raise ValueError('_text requires exact bytes data and list rows')
     section = next(row for row in rows if row["name"] == ".text")
     return data[section["offset"]:section["offset"] + section["size"]], section["address"]
 
