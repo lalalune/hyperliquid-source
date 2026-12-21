@@ -80,17 +80,26 @@ def slot_bindings(data):
     return out
 
 
+def _exact_native(value,name,mask):
+    # Exact native word: bool/float alias 0/1, and an int subclass
+    # can flip the tested bit through __and__; bits above the
+    # native width never reach the guard/byte test.
+    if type(value) is not int:
+        raise ValueError('%s must be an exact integer' % name)
+    return value & mask
+
+
 def drop_guard_fires(first_qword):
     """Model of the callee record-drop guard at 0x15ae524: the dealloc call
     runs iff the record's first qword is neither 0 (neg clears CF) nor the
     sentinel 0x8000000000000000 (neg overflows)."""
-    return first_qword not in (0,SENTINEL)
+    return _exact_native(first_qword,'first_qword',(1<<64)-1) not in (0,SENTINEL)
 
 
 def record_variant(derived_byte):
     """Model of the consumer selection at 0x15a3f1f/0x15a4220: bit 0 of the
     derived byte selects the record whose first qword is the sentinel."""
-    return 'sentinel' if derived_byte & 1 else 'register'
+    return 'sentinel' if _exact_native(derived_byte,'derived_byte',0xFF) & 1 else 'register'
 
 
 def address_as_data_count(data):
