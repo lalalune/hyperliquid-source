@@ -176,5 +176,27 @@ class Evidence(Base):
                 self.assertEqual((pathlib.Path(tmp) / name).read_bytes(), (EVIDENCE / name).read_bytes(), name)
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _machine(self):
+        machine = object.__new__(tool.Machine)
+        machine.case, machine.roles = {}, {}
+        machine.log, machine.by_target = [], {}
+        return machine
+
+    def test_deleted_fields_refuse_with_value_error(self):
+        # del machine.by_target crashed call() with AttributeError
+        # instead of the refusal other malformed state gets.
+        machine = self._machine()
+        del machine.by_target
+        with self.assertRaises(ValueError):
+            machine.call(0x1000, 0x2000)
+        machine = self._machine()
+        del machine.log
+        with self.assertRaises(ValueError):
+            machine.call(0x1000, 0x2000)
+        with self.assertRaises(tool.cpu.Done):
+            self._machine().call(0x1000, 0x2000)
+
 if __name__ == "__main__":
     unittest.main()
