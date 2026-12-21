@@ -595,6 +595,22 @@ class RequireExactTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'checked fact'):
             mod.require(False, 'checked fact')
 
+import unittest as _ut
+import importlib.util as _ilu
+from pathlib import Path as _Path
+_spec = _ilu.spec_from_file_location("re010_claim_rewards_115", _Path(__file__).resolve().parents[1] / "tools" / "re010_claim_rewards_115.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
 
-if __name__ == '__main__':
-    unittest.main()
+class ExpectExactTests(_ut.TestCase):
+    def test_expect_matching_exact_types_and_str_label(self):
+        for actual, expected, label in ((True, 1, "x"), (1, True, "x"), (b"x", "x", "x"), (1, 1, 123), (b"x", b"x", None)):
+            with self.assertRaisesRegex(ValueError, "matching exact types and str label"):
+                TOOL_MOD.expect(actual, expected, label)
+        self.assertIsNone(TOOL_MOD.expect(b"x", b"x", "checked fact"))
+        self.assertIsNone(TOOL_MOD.expect(7, 7, "checked fact"))
+        with self.assertRaisesRegex(ValueError, "unexpected bytes: checked fact"):
+            TOOL_MOD.expect(b"x", b"y", "checked fact")
+
+if __name__ == "__main__":
+    _ut.main()

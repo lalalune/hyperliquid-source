@@ -512,6 +512,21 @@ class RequireExactTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'checked fact'):
             mod.require(False, 'checked fact')
 
+import unittest as _ut
+import importlib.util as _ilu
+from pathlib import Path as _Path
+_spec = _ilu.spec_from_file_location("re010_set_referrer_115", _Path(__file__).resolve().parents[1] / "tools" / "re010_set_referrer_115.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
 
-if __name__ == '__main__':
-    unittest.main()
+class ExpectExactTests(_ut.TestCase):
+    def test_expect_exact_int_va_bytes_expected_bool_executable(self):
+        import types as _types
+        stub = _types.SimpleNamespace(read=lambda va, size, executable=False: b"\x90" * size)
+        for va, expected, executable in ((True, b"\x90", True), ("0x1000", b"\x90", True), (0x1000, "90", True), (0x1000, bytearray(b"\x90"), True), (0x1000, b"\x90", 1)):
+            with self.assertRaisesRegex(ValueError, "exact int va, bytes expected and bool executable"):
+                TOOL_MOD.Image.expect(stub, va, expected, executable)
+        self.assertEqual(TOOL_MOD.Image.expect(stub, 0x1000, b"\x90"), b"\x90")
+
+if __name__ == "__main__":
+    _ut.main()

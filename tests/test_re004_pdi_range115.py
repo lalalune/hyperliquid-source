@@ -48,5 +48,31 @@ class PdiRangeEvidenceTests(unittest.TestCase):
             subject.verify_cases("\n".join(lines) + "\n")
 
 
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Text(str):
+            pass
+        class Blob(bytes):
+            pass
+        class Buf(bytearray):
+            pass
+        self.assertEqual(subject._sha256(b'a'), hashlib.sha256(b'a').hexdigest())
+        self.assertEqual(subject.evaluate(0, 1, 0, 0), ("ok", "0"))
+        for fn, args in ((subject._sha256, (Blob(b'a'),)),
+                         (subject._sha256, (Buf(b'a'),)),
+                         (subject._sha256, (memoryview(b'a'),)),
+                         (subject.verify_binary, (Blob(b''),)),
+                         (subject.verify_binary, (Buf(b''),)),
+                         (lambda: subject.verify_binary(b'', Text('0' * 64)), ()),
+                         (subject.verify_windows, (Blob(b''),)),
+                         (subject.verify_windows, (Buf(b''),)),
+                         (subject.verify_cases, (Text('x'),)),
+                         (lambda: subject.verify(data=Blob(b'')), ()),
+                         (lambda: subject.verify(data=Buf(b'')), ()),
+                         (lambda: subject.verify(cases=Text('x')), ())):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
+
 if __name__ == "__main__":
     unittest.main()

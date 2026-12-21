@@ -328,3 +328,22 @@ class ExactOffsetTest(unittest.TestCase):
             with self.subTest(va=va, size=size), self.assertRaises(ValueError):
                 evidence.va_offset([sec], va, size)
         self.assertEqual(evidence.va_offset([sec], 0x1000, 1), 0)
+
+import unittest as _ut
+import importlib.util as _ilu
+from pathlib import Path as _Path
+_spec = _ilu.spec_from_file_location("re010_cvalidator_unregister_115", _Path(__file__).resolve().parents[1] / "tools" / "re010_cvalidator_unregister_115.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
+
+class ExpectExactTests(_ut.TestCase):
+    def test_expect_exact_bytes_raw_str_prefix_and_label(self):
+        for raw, prefix, label in (("x", "00", "l"), (b"\x00", b"00", "l"), (b"\x00", "00", 123), (bytearray(b"\x00"), "00", "l")):
+            with self.assertRaisesRegex(ValueError, "exact bytes raw, str prefix and str label"):
+                TOOL_MOD.expect(raw, prefix, label)
+        self.assertIsNone(TOOL_MOD.expect(b"\x00\x01", "00", "checked fact"))
+        with self.assertRaisesRegex(ValueError, "unexpected bytes: checked fact"):
+            TOOL_MOD.expect(b"\x01", "00", "checked fact")
+
+if __name__ == "__main__":
+    _ut.main()

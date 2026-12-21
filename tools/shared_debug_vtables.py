@@ -246,6 +246,10 @@ FAMILIES = {0x20: "standalone", 0x58: "extended", 0x40: "tokio"}
 
 
 def require(condition: bool, message: str) -> None:
+    if type(condition) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -513,7 +517,7 @@ def analyze(data: bytes) -> dict:
     require(METHOD_STUB + 6 + jump == METHOD_GOT_SLOT,
             "stub does not jump through its recorded GOT slot")
     got = rel["map"].get(METHOD_GOT_SLOT)
-    require(got and got["type"] == 8 and got["addend"] == METHOD_BODY,
+    require(bool(got) and got["type"] == 8 and got["addend"] == METHOD_BODY,
             "method GOT slot does not resolve to the method body")
     require(METHOD_BODY in fdes, "method body has no FDE extent")
     mlen = fdes[METHOD_BODY]["bytes"]
@@ -672,7 +676,7 @@ def analyze(data: bytes) -> dict:
                     read(data, drop, dlen2)).hexdigest(),
                 "template": drop_template(data, fdes, drop)}
             t = drop_records[drop]["template"]
-            require(t["tag_mask"] and t["mov_0x18"] and t["word_load"]
+            require(bool(t["tag_mask"]) and bool(t["mov_0x18"]) and bool(t["word_load"])
                     and t["dealloc_refs"] >= 2,
                     f"drop {hx(drop)} lost the io-error template")
         vtables.append({

@@ -63,10 +63,16 @@ def _is_null_pointer(value, name):
 def _field(obj, name, what):
     # A modelled field deleted after construction is a malformed
     # spelling like any other: refuse with ValueError instead of
-    # crashing raw with AttributeError.
-    if name not in obj.__dict__:
+    # crashing raw with AttributeError. The field must be spelled
+    # by an exact str key in an exact instance dict: a str-subclass
+    # key, or a dict subclass installed as __dict__ lying through
+    # __contains__/__getitem__, must not spell the +0x4c9 flag byte
+    # that selects the node shape and insert callee.
+    fields = obj.__dict__
+    if type(fields) is not dict or not any(
+            type(key) is str and key == name for key in fields):
         raise ValueError("%s is missing field %r" % (what, name))
-    return obj.__dict__[name]
+    return fields[name]
 
 
 class Key:

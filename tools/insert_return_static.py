@@ -333,6 +333,10 @@ def store_census(data, start, end, bases=None):
 
 
 def expect(found, wanted, label):
+    # A non-list found/wanted or non-str label was iterated/compared
+    # unchecked, so the census record itself was malformed.
+    if type(found) is not list or type(wanted) is not list or type(label) is not str:
+        raise ValueError('expect requires exact list found/wanted and str label')
     got = [(e['site'], e['base'], e['disp']) for e in found]
     check(got == wanted, f'{label} census drift: {got}')
     return found

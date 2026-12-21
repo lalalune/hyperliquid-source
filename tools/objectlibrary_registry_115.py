@@ -138,6 +138,23 @@ class MapNode:
         self.hash = h
 
 
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: direct attribute lookup also found a str-subclass
+    # key hash-equal to the field name, so the model read a
+    # key that is not the documented field name. A missing or
+    # respelled field keeps the missing-field ValueError; a
+    # field on an arm that never reads it stays unread.
+    state = object.__getattribute__(obj, "__dict__") \
+        if hasattr(obj, "__dict__") else None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r"
+                     % (type(obj).__name__, name)) from None
+
+
 class UnorderedMap:
     """std::unordered_map<std::string, vector<FactoryEntry*>> as
     laid out in the registry: buckets, bucket_count, before_begin,
@@ -154,17 +171,18 @@ class UnorderedMap:
     def _need_rehash(self, n):
         """_Prime_rehash_policy::_M_need_rehash: rehash when the
         incoming element count exceeds next_resize."""
-        if n <= self.next_resize:
+        if n <= _field(self, "next_resize"):
             return None
-        new_count = _next_prime(max(self.next_resize * 2, n))
+        new_count = _next_prime(max(_field(self, "next_resize") * 2, n))
         return new_count
 
     def _rehash(self, new_count):
         """0x5fd1c60 _M_rehash_aux: fresh bucket array, re-link
         every node by hash % new_count, free the old array unless
         it was the single bucket."""
+        max_load_factor = _field(self, "max_load_factor")
         new_buckets = [None] * new_count
-        for head in self.buckets:
+        for head in _field(self, "buckets"):
             node = head
             while node is not None:
                 nxt = node.next
@@ -174,7 +192,7 @@ class UnorderedMap:
                 node = nxt
         self.buckets = new_buckets
         self.bucket_count = new_count
-        self.next_resize = int(new_count * self.max_load_factor)
+        self.next_resize = int(new_count * max_load_factor)
 
     def find_or_insert(self, key):
         """0x5fd1da0: hash, walk the bucket chain comparing stored
@@ -182,28 +200,28 @@ class UnorderedMap:
         0x48-byte node, rehash if the policy demands, link it and
         return its value vector."""
         h = _hash_bytes(key.encode())
-        b = h % self.bucket_count
-        node = self.buckets[b]
+        b = h % _field(self, "bucket_count")
+        node = _field(self, "buckets")[b]
         while node is not None:
             if (node.hash == h and len(node.key) == len(key)
                     and node.key == key):
                 return node.values
             node = node.next
-        new_count = self._need_rehash(self.element_count + 1)
+        new_count = self._need_rehash(_field(self, "element_count") + 1)
         if new_count is not None:
             self._rehash(new_count)
-            b = h % self.bucket_count
+            b = h % _field(self, "bucket_count")
         node = MapNode(key, h)
-        node.next = self.buckets[b]
-        self.buckets[b] = node
-        self.element_count += 1
+        node.next = _field(self, "buckets")[b]
+        _field(self, "buckets")[b] = node
+        self.element_count = _field(self, "element_count") + 1
         return node.values
 
     def find(self, key):
         """Read-only lookup (the registry's find path): same chain
         walk, no insertion."""
         h = _hash_bytes(key.encode())
-        node = self.buckets[h % self.bucket_count]
+        node = _field(self, "buckets")[h % _field(self, "bucket_count")]
         while node is not None:
             if (node.hash == h and len(node.key) == len(key)
                     and node.key == key):
@@ -216,7 +234,7 @@ class UnorderedMap:
         value-vector element through its vtable slot 1 (D0), free
         the vector buffer, destroy the key string, delete the
         0x48-byte node; free the bucket array unless single."""
-        for head in list(self.buckets):
+        for head in list(_field(self, "buckets")):
             node = head
             while node is not None:
                 nxt = node.next
@@ -451,11 +469,13 @@ class ObjectLibrary:
     def count(self):
         """Lock the mutex; *out = number of distinct map keys;
         return the total number of registered entries."""
+        _field(self, "locked")
+        registry_map = _field(self, "map")
         self.locked = True
         try:
-            keys = self.map.element_count
+            keys = _field(registry_map, "element_count")
             total = 0
-            for head in self.map.buckets:
+            for head in _field(registry_map, "buckets"):
                 node = head
                 while node is not None:
                     total += len(node.values)
@@ -474,9 +494,11 @@ class ObjectLibrary:
         of the source slot, zeroing it), unlock."""
         entry = PatternEntry(pattern)
         node = FactoryEntry(kind, entry, factory)
+        _field(self, "locked")
+        registry_map = _field(self, "map")
         self.locked = True
         try:
-            vec = self.map.find_or_insert(ENVIRONMENT_KEY)
+            vec = registry_map.find_or_insert(ENVIRONMENT_KEY)
             vec.append(node)  # vector-insert: move semantics
         finally:
             self.locked = False
@@ -488,14 +510,16 @@ class ObjectLibrary:
         "SystemClock" (the only registration that does NOT use
         the "Environment" key), then calls count(). Reached
         through pthread_once guard 0x6504B68, so it runs once."""
-        if self._default_init_done:
+        if _field(self, "_default_init_done"):
             return None
+        _field(self, "locked")
+        registry_map = _field(self, "map")
         self._default_init_done = True
         entry = PatternEntry(TIME_EMULATED_PATTERN)
         node = FactoryEntry("SystemClock", entry, "SystemClockFactory")
         self.locked = True
         try:
-            vec = self.map.find_or_insert(SYSTEMCLOCK_KEY)
+            vec = registry_map.find_or_insert(SYSTEMCLOCK_KEY)
             vec.append(node)
         finally:
             self.locked = False
@@ -508,7 +532,7 @@ class ObjectLibrary:
         insert() (both under "Environment"), then calls count().
         Reached through pthread_once guard 0x6504BB8 from two
         hosts, so it runs once."""
-        if self._register_done:
+        if _field(self, "_register_done"):
             return None
         self._register_done = True
         self.insert(MOCK_ENV_PATTERN, "Env", "MockEnvFactory")
@@ -522,8 +546,11 @@ class ObjectLibrary:
         the map (0x5ff7820), free the bucket array unless it is
         the single bucket. _M_destroy (0x5fefd50) then deletes
         the 0x90-byte block; D1 (0x5fefc70) is a bare return."""
+        _field(self, "name")
+        registry_map = _field(self, "map")
+        _field(self, "destroyed")
         self.name = ""
-        self.map.destroy()
+        registry_map.destroy()
         self.destroyed = True
 
     def get_deleter(self, type_name):

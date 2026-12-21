@@ -113,6 +113,13 @@ class ExactTypeControls(unittest.TestCase):
                          (packet.call_target, (b'\xe8\x01\x00\x00\x00', Va(0))),
                          (packet.bind, (Blob(b''), [])),
                          (packet.bind, (bytearray(b''), [])),
+                         (packet.bind, (b'', Keys())),
+                         (packet.bind, (b'', ())),
+                         (packet.str_record, (_data, {-8: 24}, -8)),
+                         (packet.str_record, (_data, {0: True}, 0)),
+                         (packet.str_record, (_data, {0: 1 << 64}, 0)),
+                         (packet.call_target, (b'\xe8\x01\x00\x00\x00', -5)),
+                         (packet.call_target, (b'\xe8\x01\x00\x00\x00', 1 << 64)),
                          (packet.render, (Map({'a': 2}),))):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)

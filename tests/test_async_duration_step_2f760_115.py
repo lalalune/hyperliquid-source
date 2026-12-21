@@ -77,4 +77,30 @@ for field in ("tag", "f64_bits", "value_flag"):
     else:
         raises(lambda _obj=_obj: m.step(_obj, True), ValueError,
                "deleted %s rejected" % field)
+# A str-subclass key hash-equal to a field name is not the stored
+# field: respelled tag/f64_bits/value_flag refuse on the arm that
+# reads them (value_flag selects the destructor callee), and stay
+# unread on the tag-3 predicate-true arm.
+class Resp(str):
+    pass
+
+def _respell(obj, name):
+    obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+    return obj
+
+_obj = _respell(m.StepObject(3), "tag")
+raises(lambda: m.step(_obj, True), ValueError, "respelled tag rejected")
+_obj = _respell(m.StepObject(0), "f64_bits")
+raises(lambda: m.step(_obj, True), ValueError,
+       "respelled f64_bits rejected")
+_obj = _respell(m.StepObject(3, 0, 1), "value_flag")
+raises(lambda: m.step(_obj, False), ValueError,
+       "respelled value_flag rejected")
+_obj = _respell(m.StepObject(3), "f64_bits")
+ok(m.step(_obj, True) == (True, [("predicate", m.PREDICATE)]),
+   "respelled unread f64_bits still steps")
+_obj = _respell(m.StepObject(3), "value_flag")
+ok(m.step(_obj, True)[0] is True,
+   "respelled unread value_flag still steps")
+ok(m.step(m.StepObject(3), True)[0] is True, "exact fields still step")
 print(f"PASS {checks} checks")

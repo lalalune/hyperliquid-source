@@ -30,6 +30,7 @@ pub mod solvency;
 pub mod spot;
 pub mod spot_balance;
 pub mod spot_books;
+pub mod spot_fee_breakdown;
 pub mod spot_fill;
 pub mod spot_exclusion;
 pub mod spot_index;
@@ -90,6 +91,15 @@ pub use solvency::{
     SCHEDULE_CANCEL_MIN_SCALED_VLM, SolvencyCheckInputs, check_combined_subaccount_volume_gate,
     check_net_fee_solvency_0x36a58d0, check_schedule_cancel_volume_gate, is_valid_maker_rate,
     is_valid_taker_rate,
+};
+pub use spot_fee_breakdown::{
+    BUILDER_RATE_DENOM, CALLER_HALTED_GROUP_STATUS, CALLER_MISSING_GROUP_ERR,
+    IgnoreSpotFeeOverflows, REFERRAL_DISCOUNT_VOLUME_CUTOFF, REFERRER_REWARD_VOLUME_CUTOFF,
+    RecordingSpotFeeOverflows, SPOT_FIFTH_DIVISOR, SpotBuilderCredit, SpotBuilderOrder,
+    SpotFeeBreakdown, SpotFeeError, SpotFeeGroupRow, SpotFeeGroupTarget, SpotFeeMarketConfig,
+    SpotFeeOverflowSink, SpotFeeOverflowSite, SpotFeeRequest, SpotFeeTracker, SpotFillFeeError,
+    SpotGroupFeeError, SpotGroupFeePreview, SpotPricingMode, SpotReferralCredit, SpotUserFeeState,
+    SpotUserRecord, float_to_i64_node115,
 };
 pub use tiers::{
     BaseFeeRates, BuilderFeeError, BuilderFeeRegistry, FeeSchedule, MAX_PERP_BUILDER_FEE_RATE,

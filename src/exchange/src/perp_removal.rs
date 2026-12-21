@@ -56,14 +56,17 @@ pub(crate) fn clear_peer(book: &mut Book, user: &Address, oid: u64) {
 struct RemovalPass<'a, S> {
     asset: PerpAsset,
     book: &'a mut Book,
+    open_orders: &'a mut crate::perp_match_entry::OpenOrderState,
     window: Option<(u64, f64)>,
     sink: &'a mut S,
     removed: Vec<(PerpRemoval, Tif, bool)>,
 }
 
 impl<S: OverflowSink> RemovalPass<'_, S> {
-    // 0x23ce3e0 detaches the children that are still present. A fill
-    // can leave those children live, unlike a recursive cancellation.
+    // 0x23ce3e0 / 0x58e2a80 detaches the children that are still present,
+    // including stored trigger children in the owner's off-book map (book +0xe8).
+    // A fill leaves those children live with parent_oid cleared, unlike a
+    // recursive cancellation.
     fn remove(&mut self, user: &Address, oid: u64, code: u8) -> Result<(), OrderError> {
         let Some(order) = self.book.get_order(oid) else {
             return Ok(());
@@ -73,13 +76,43 @@ impl<S: OverflowSink> RemovalPass<'_, S> {
         }
         let (side, price) = (order.side, order.limit_px);
         let (tif, unspecified) = self.book.order_terms(oid).ok_or(InvalidLayout)?;
-        for child in order.child_oids.clone() {
+        let children = order.child_oids.clone();
+        let peer_id = order.peer_oid;
+        let parent_id = order.parent_oid;
+        for child in children {
             if let Some(row) = self.book.find_order_mut(user, child) {
                 row.parent_oid = None;
+            } else if let Some(stored) = self
+                .open_orders
+                .perp_stored
+                .get_mut(&(self.asset, *user))
+                .and_then(|m| m.get_mut(&child))
+            {
+                stored.parent_oid = None;
             }
         }
         clear_peer(self.book, user, oid);
+        if let Some(peer) = peer_id {
+            if let Some(stored) = self
+                .open_orders
+                .perp_stored
+                .get_mut(&(self.asset, *user))
+                .and_then(|m| m.get_mut(&peer))
+            {
+                stored.peer_oid = None;
+            }
+        }
         detach_from_parent(self.book, user, oid);
+        if let Some(parent) = parent_id {
+            if let Some(stored) = self
+                .open_orders
+                .perp_stored
+                .get_mut(&(self.asset, *user))
+                .and_then(|m| m.get_mut(&parent))
+            {
+                stored.child_oids.retain(|&c| c != oid);
+            }
+        }
         if let Some((now_ms, seconds)) = self.window {
             self.book
                 .expire_level_priority(side, price, now_ms, seconds);
@@ -100,27 +133,82 @@ impl<S: OverflowSink> RemovalPass<'_, S> {
         Ok(())
     }
 
-    // 0x23cdb30 copies the child IDs before descending. Each child
-    // removal can compact the live vector in the parent.
+    // 0x23cdb30 / 0x58e0280 copies the child IDs before descending across both
+    // resting book orders and stored trigger orders. Each child removal can
+    // compact the live vector in the parent.
     fn cancel(&mut self, user: &Address, oid: u64, code: u8) -> Result<(), OrderError> {
         let mut stack = vec![(oid, false)];
         let mut path = BTreeSet::new();
         while let Some((id, visited)) = stack.pop() {
             if visited {
                 path.remove(&id);
-                self.remove(user, id, code)?;
+                if self.book.get_order(id).is_some_and(|o| &o.user == user) {
+                    self.remove(user, id, code)?;
+                } else {
+                    self.remove_stored(user, id);
+                }
                 continue;
             }
-            let Some(row) = self.book.find_order_mut(user, id) else {
+            let children = if let Some(row) = self.book.find_order_mut(user, id) {
+                Some(row.child_oids.clone())
+            } else {
+                self.open_orders
+                    .perp_stored
+                    .get(&(self.asset, *user))
+                    .and_then(|m| m.get(&id))
+                    .map(|row| row.child_oids.clone())
+            };
+            let Some(children) = children else {
                 continue;
             };
             if !path.insert(id) {
                 return Err(InvalidLayout);
             }
             stack.push((id, true));
-            stack.extend(row.child_oids.iter().rev().map(|&child| (child, false)));
+            stack.extend(children.into_iter().rev().map(|child| (child, false)));
         }
         Ok(())
+    }
+
+    fn remove_stored(&mut self, user: &Address, oid: u64) {
+        let key = (self.asset, *user);
+        let removed = {
+            let Some(orders) = self.open_orders.perp_stored.get_mut(&key) else {
+                return;
+            };
+            let Some(row) = orders.remove(&oid) else {
+                return;
+            };
+            if let Some(peer) = row.peer_oid {
+                if let Some(other) = orders.get_mut(&peer) {
+                    other.peer_oid = None;
+                } else if let Some(other) = self.book.find_order_mut(user, peer) {
+                    other.peer_oid = None;
+                }
+            }
+            if let Some(parent) = row.parent_oid {
+                if let Some(p) = orders.get_mut(&parent) {
+                    p.child_oids.retain(|&c| c != oid);
+                } else if let Some(p) = self.book.find_order_mut(user, parent) {
+                    p.child_oids.retain(|&c| c != oid);
+                }
+            }
+            if orders.is_empty() {
+                self.open_orders.perp_stored.remove(&key);
+            }
+            row
+        };
+        if matches!(
+            removed.rule,
+            crate::perp_stored_status::PerpTriggerRule::Trailing { .. }
+        ) {
+            self.open_orders.perp_trailing.release(*user);
+        }
+        let count = self.open_orders.counts.entry(*user).or_default();
+        *count = count.saturating_sub(1);
+        if let Some(cloid) = removed.order.cloid {
+            self.book.untrack_cloid(*user, cloid, oid);
+        }
     }
 }
 
@@ -152,6 +240,7 @@ impl Exchange {
         let mut pass = RemovalPass {
             asset,
             book,
+            open_orders: &mut self.open_orders,
             window: self
                 .priority_window_seconds
                 .map(|seconds| (now_ms, seconds)),

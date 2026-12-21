@@ -296,6 +296,46 @@ def test_inexact_shapes_refuse():
     assert scan([KeyRecord(9, 1), KeyRecord(4, 2)], None) == 4
 
 
+
+def test_deleted_slots_refuse():
+    # A modelled record whose slot was deleted after construction
+    # must refuse with ValueError, not crash mid-walk with a raw
+    # AttributeError.
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError for deleted slot")
+
+    record = KeyRecord(5, 1)
+    del record.value_c38
+    refuses(lambda: scan([record], None))
+    record = KeyRecord(5, 6)
+    del record.key_id
+    refuses(lambda: scan([record], HashQuery(4, [None] * 4)))
+    query = LinearQuery(ChainEntry(KeyRecord(0, 9)))
+    del query.head
+    refuses(lambda: scan([KeyRecord(5, 1)], query))
+    entry = ChainEntry(KeyRecord(0, 9))
+    del entry.nxt
+    refuses(lambda: scan([KeyRecord(5, 1)], LinearQuery(entry)))
+    entry = ChainEntry(KeyRecord(0, 9))
+    del entry.key
+    refuses(lambda: scan([KeyRecord(5, 1)], LinearQuery(entry)))
+    query = HashQuery(4, [None] * 4)
+    del query.divisor
+    refuses(lambda: scan([KeyRecord(5, 6)], query))
+    query = HashQuery(4, [None] * 4)
+    del query.buckets
+    refuses(lambda: scan([KeyRecord(5, 6)], query))
+    bucket = HashBucket(ChainEntry(KeyRecord(0, 6)))
+    del bucket.head
+    refuses(lambda: scan([KeyRecord(5, 6)],
+                         HashQuery(4, [None, None, bucket, None])))
+    assert scan([KeyRecord(9, 1), KeyRecord(4, 2)], None) == 4
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

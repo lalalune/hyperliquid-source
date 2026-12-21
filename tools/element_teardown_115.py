@@ -92,6 +92,23 @@ def destroy_loop_vector(vector, step, element_strings):
     ``element_strings`` lists, per element, the string keys in
     the order the routine destroys them (descending offsets).
     """
+    # The step is a fixed native stride (0x58/0x130/0x28 at the
+    # call sites): a float spelling (40.0) otherwise walks the
+    # range as that stride, a bool/int-subclass spells a stride
+    # it is not, and zero crashes raw on the span modulo instead
+    # of refusing. The string keys name distinct descending
+    # offsets: a repeated key would delete the same string
+    # twice, and a str-subclass key spells an offset field
+    # without being it.
+    if type(step) is not int or step <= 0:
+        raise ValueError("loop vector step is not a positive stride: %r"
+                         % (step,))
+    if type(element_strings) not in (list, tuple) or any(
+            type(key) is not str for key in element_strings) or len(
+            set(element_strings)) != len(element_strings):
+        raise ValueError(
+            "element_strings is not a list of distinct string keys: %r"
+            % (element_strings,))
     _exact_keys("loop vector", vector,
                 {"begin", "end", "cap", "elements"})
     begin = _qword("begin", _require(vector, "begin"))

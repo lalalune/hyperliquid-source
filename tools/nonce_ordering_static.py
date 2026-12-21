@@ -29,6 +29,15 @@ def specification():
 
 
 def read(data,va,n):
+    # va/n are native qword/length operands: a float va reached the
+    # slice arithmetic and crashed with a raw TypeError, and a bool
+    # n aliased a one-byte read. Exact bytes/bytearray only (the
+    # mutation controls pass a bytearray image, which sections()
+    # rejects, so normalize it before the section lookup).
+    if type(data) not in (bytes,bytearray):raise ValueError('read requires exact bytes/bytearray data')
+    if type(va) is not int or type(n) is not int:raise ValueError('read va/length must be exact integers')
+    if not 0<=va<=U64 or n<=0:raise ValueError('read outside raw u64/positive-length domain')
+    data=bytes(data)
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:raise ValueError('expected unique file-backed mapping')
     s=matches[0];off=s['offset']+va-s['address'];return off,bytes(data[off:off+n])

@@ -110,6 +110,10 @@ def destroy(wrapper, dispatch_fn):
     if type(sub) is not Subobject:
         raise ValueError("sub must be an exact Subobject")
     if not _is_derived(_field(sub, "slot0")):
+        # A deleted dispatched_with was silently recreated after
+        # the dispatch ran, instead of refusing before any effect
+        # like every other deleted modelled field.
+        _field(wrapper, "dispatched_with")
         if not callable(dispatch_fn):
             raise ValueError("dispatch_fn is not callable: %r"
                              % (dispatch_fn,))
@@ -119,6 +123,10 @@ def destroy(wrapper, dispatch_fn):
     released = _field(wrapper, "released")
     if type(released) is not list:
         raise ValueError("released must be an exact list")
+    # Deleted vptr/base_called_with were silently recreated by the
+    # writes below; refuse before any vptr write or release.
+    _field(sub, "vptr")
+    _field(wrapper, "base_called_with")
     field_48 = _field(sub, "field_48")
     field_38 = _field(sub, "field_38")
     release_48 = _non_null(field_48)

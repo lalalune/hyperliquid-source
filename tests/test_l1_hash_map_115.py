@@ -130,5 +130,16 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+    def test_address_operands_must_fit_qword(self):
+        from unittest import mock
+        for bad in (-1, 1 << 64):
+            with self.assertRaises(ValueError):
+                packet.count_in(bytes(64), [], bad, packet.WRAPPER_A)
+            with self.assertRaises(ValueError):
+                packet.count_in(bytes(64), [], 0x4de4a60, bad)
+            with mock.patch.object(packet, 'relative_relocations', lambda d: {}):
+                with self.assertRaises(ValueError):
+                    packet.location(bytes(64), bad)
+
 if __name__ == '__main__':
     unittest.main()

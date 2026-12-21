@@ -104,6 +104,12 @@ CLEAR_FIXED = {
 def slot_calls(data, slot):
     if type(data) is not bytes or type(slot) is not int:
         raise ValueError('slot-call census requires exact bytes data and int slot')
+    if not 0 <= slot < 1 << 64:
+        # A slot is a qword address: a wider or negative spelling
+        # (e.g. RECORDER_SLOT + 2**64) can never equal a computed
+        # RIP-relative target, so it silently censused as "no calls"
+        # instead of being refused before the scan.
+        raise ValueError('slot-call census requires a qword slot address')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xff\x15', code):

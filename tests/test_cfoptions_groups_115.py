@@ -234,3 +234,46 @@ def test_deleted_modelled_fields_refuse_with_value_error():
     intact = build_cfoptions_configurable()
     assert (intact.size, intact.capacity) == (2, 2)
     assert intact.groups[0].heap_backed
+
+def test_respelled_group_vector_field_keys_refuse():
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: respelled group/vector fields refuse on the
+    # arm that reads them, and capacity stays unread by size.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    for field in ("name", "base_offset", "map_addr", "map_entries"):
+        group = respell(
+            OptionGroup("MutableCFOptions", 0x20, 0x6506B20, 62), field)
+        try:
+            repr(group)
+            raise AssertionError("respelled %s did not raise" % field)
+        except ValueError:
+            pass
+    group = respell(
+        OptionGroup("MutableCFOptions", 0x20, 0x6506B20, 62), "name")
+    try:
+        group.heap_backed
+        raise AssertionError("respelled name did not raise")
+    except ValueError:
+        pass
+    vec = respell(build_cfoptions_configurable(), "groups")
+    try:
+        vec.size
+        raise AssertionError("respelled groups did not raise")
+    except ValueError:
+        pass
+    vec = respell(build_cfoptions_configurable(), "capacity")
+    assert vec.size == 2
+    try:
+        vec.register("x", 0x20, 0x1000, 1)
+        raise AssertionError("respelled capacity did not raise")
+    except ValueError:
+        pass
+    assert vec.size == 2
+    vec = build_cfoptions_configurable()
+    assert (vec.size, vec.capacity) == (2, 2)

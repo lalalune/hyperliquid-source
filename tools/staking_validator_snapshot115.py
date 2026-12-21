@@ -1143,15 +1143,74 @@ RING_ELEMENT = 0x38
 FILL = 0xA5
 
 
+def _check_int(value, label, low, high):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError("%s must be an exact integer in range" % label)
+    return value
+
+
+def _check_addr(value, label):
+    if type(value) is not bytes or len(value) != 20:
+        raise ValueError("%s must be exact 20-byte bytes" % label)
+    return value
+
+
+def _check_addrs(addrs, label):
+    if type(addrs) not in (list, tuple):
+        raise ValueError("%s must be a list or tuple of addresses" % label)
+    for addr in addrs:
+        _check_addr(addr, label)
+    if len(set(addrs)) != len(addrs):
+        raise ValueError("%s must not repeat an address" % label)
+    return addrs
+
+
+def _check_snaps(world):
+    if type(world) is not dict or type(world.get("snaps")) not in (list, tuple):
+        raise ValueError("world snaps must be a list or tuple of snapshots")
+    epochs = []
+    for snap in world["snaps"]:
+        if type(snap) is not dict:
+            raise ValueError("snapshot must be a dict")
+        epochs.append(_check_int(snap.get("epoch"), "snapshot epoch", 0, (1 << 64) - 1))
+        if snap.get("kind") not in ("vec", "tree"):
+            raise ValueError("snapshot kind must be vec or tree")
+        _check_int(snap.get("head"), "snapshot head", 0, (1 << 64) - 1)
+        _check_int(snap.get("spare"), "snapshot spare", 0, (1 << 64) - 1)
+        _check_addrs(snap.get("addrs"), "snapshot addresses")
+    if any(later <= earlier for earlier, later in zip(epochs, epochs[1:])):
+        raise ValueError("snapshot epochs must increase strictly")
+    return world["snaps"]
+
+
+def _check_lookup_world(world, signer=True):
+    _check_snaps(world)
+    _check_int(world.get("epoch"), "epoch", 0, (1 << 64) - 1)
+    if signer:
+        _check_addr(world.get("signer"), "signer")
+
+
+def _check_kinds_sizes(kinds, tree_sizes):
+    if type(kinds) not in (list, tuple) or not kinds or any(kind not in ("vec", "tree") for kind in kinds):
+        raise ValueError("kinds must be a nonempty list or tuple of vec/tree")
+    if type(tree_sizes) not in (list, tuple) or any(type(size) is not int or not 0 <= size <= (1 << 64) - 1 for size in tree_sizes):
+        raise ValueError("tree sizes must be exact nonnegative integers")
+    if "tree" in kinds and not tree_sizes:
+        raise ValueError("tree sizes must be nonempty for tree snapshots")
+
+
 def capacity(height):
+    _check_int(height, "height", 0, 64)
     return 11 if height == 0 else 12 * capacity(height - 1) + 11
 
 
 def minimum(height):
+    _check_int(height, "height", 0, 64)
     return 1 if height == 0 else 1 + 2 * minimum(height - 1)
 
 
 def tree_height(count):
+    _check_int(count, "count", 0, (1 << 64) - 1)
     height = 0
     while count > capacity(height):
         height += 1
@@ -1159,6 +1218,7 @@ def tree_height(count):
 
 
 def address(seed):
+    _check_int(seed, "seed", 0, (1 << 64) - 1)
     return bytes([0x30 + (seed * 7 & 0x3F)]) + bytes(15) +bytes([seed >> 8 & 255, seed & 255, (seed * 5 + 1) & 255, seed % 251 + 1])
 
 
@@ -1413,6 +1473,7 @@ class Lookup:
 
 def spec_lookup(world):
     """Returns (result byte, ordered drop log): the epoch must match a snapshot exactly and the signer must be in it."""
+    _check_lookup_world(world)
     snap = next((s for s in world["snaps"] if s["epoch"] == world["epoch"]), None)
     if snap is None:
         return 0, (("drop", STATUS_NO_SNAPSHOT, 0),)
@@ -1422,6 +1483,7 @@ def spec_lookup(world):
 
 
 def spec_search(world):
+    _check_lookup_world(world, signer=False)
     epochs = [s["epoch"] for s in world["snaps"]]
     target = world["epoch"]
     if target in epochs:
@@ -1431,6 +1493,7 @@ def spec_search(world):
 
 def drop_arm(image, word):
     """Entry of the arm the status drop must take for this word, from the jump tables and compare ladder read as bytes."""
+    _check_int(word, "word", 0, (1 << 64) - 1)
     if word <= 0xEF:
         table, bias, top = DROP_TABLES[0]
     elif word <= 0x15F:
@@ -1446,11 +1509,34 @@ def drop_arm(image, word):
 
 
 def spec_status(world):
+    if type(world) is not dict:
+        raise ValueError("world must be a dict")
+    _check_int(world.get("word"), "word", 0, (1 << 64) - 1)
+    if world.get("mode") not in STATUS_MODES:
+        raise ValueError("mode must be a status mode")
     return ("status", True)
 
 
 def spec_iter(world):
+    if type(world) is not dict or type(world.get("entries")) not in (list, tuple):
+        raise ValueError("entries must be a list or tuple of key/value pairs")
     entries = world["entries"]
+    keys = []
+    for entry in entries:
+        if type(entry) is not tuple or len(entry) != 2:
+            raise ValueError("entry must be a key/value pair")
+        key, value = entry
+        if type(key) is not bytes or len(key) != 32 or type(value) is not bytes or len(value) != 0x48:
+            raise ValueError("entry key must be 32 bytes and value 0x48 bytes")
+        keys.append(key)
+    if any(later <= earlier for earlier, later in zip(keys, keys[1:])):
+        raise ValueError("entry keys must increase strictly")
+    _check_int(world.get("extra", 0), "extra", 0, (1 << 64) - 1)
+    height = world.get("height")
+    if height is not None:
+        _check_int(height, "height", 0, 64)
+        if entries and not minimum(height) <= len(entries) <= capacity(height):
+            raise ValueError("height cannot hold the entry count")
     rows = tuple(entries) + (None,) * (1 + world.get("extra", 0))
     return ("iter", rows, 0)
 
@@ -1463,9 +1549,11 @@ class Stream:
     """xorshift64: the same numbers on every Python version."""
 
     def __init__(self, seed):
+        _check_int(seed, "seed", 0, (1 << 64) - 1)
         self.state = (seed * 0x9E3779B97F4A7C15 + 0x1234567) & MASK[8] or 1
 
     def next(self, bound):
+        _check_int(bound, "bound", 1, 1 << 64)
         x = self.state
         x ^= x << 13 & MASK[8]
         x ^= x >> 7
@@ -1481,6 +1569,9 @@ SNAP_COUNTS = (0, 1, 2, 3, 6, 11, 12, 25, 60)
 
 
 def make_snaps(stream, count, kinds, serial, tree_sizes):
+    _check_int(count, "count", 0, (1 << 64) - 1)
+    _check_kinds_sizes(kinds, tree_sizes)
+    _check_int(serial, "serial", 0, (1 << 64) - 1)
     snaps, epoch = [], (1 << 40 if serial % 3 == 0 else 100) + stream.next(50)
     for index in range(count):
         epoch += 1 + stream.next(9)
@@ -1493,6 +1584,15 @@ def make_snaps(stream, count, kinds, serial, tree_sizes):
 
 
 def lookup_world(shape, outer, snap_count, kinds, tree_sizes, target, probe):
+    _check_int(shape, "shape", 0, (1 << 64) - 1)
+    if outer not in ("ring", "tree"):
+        raise ValueError("outer must be ring or tree")
+    _check_int(snap_count, "snap_count", 0, (1 << 64) - 1)
+    _check_kinds_sizes(kinds, tree_sizes)
+    if target not in TARGETS + ("far",):
+        raise ValueError("target must be a named target")
+    if probe not in PROBES:
+        raise ValueError("probe must be a named probe")
     stream = Stream(shape)
     snaps = make_snaps(stream, snap_count, kinds, shape, tree_sizes)
     if snaps:
@@ -1533,6 +1633,12 @@ def lookup_world(shape, outer, snap_count, kinds, tree_sizes, target, probe):
 
 def swapped(world):
     """The same logical world in the other store forms: ring <-> tree outside, vec <-> tree inside. Membership must not change."""
+    _check_lookup_world(world)
+    if world.get("outer") not in ("ring", "tree"):
+        raise ValueError("outer must be ring or tree")
+    kinds = world.get("kinds")
+    if type(kinds) is not str or not kinds or any(kind not in "vt" for kind in kinds):
+        raise ValueError("kinds must spell vec/tree initials")
     snaps = [dict(snap, kind="tree" if snap["kind"] == "vec" else "vec") for snap in world["snaps"]]
     return dict(world, outer="tree" if world["outer"] == "ring" else "ring", snaps=snaps,
                 kinds="".join("t" if kind == "v" else "v" for kind in world["kinds"]))
@@ -1540,6 +1646,10 @@ def swapped(world):
 
 def ring_flags(world):
     """0 = no wrap, 1 = wrapped ring and the epoch falls in the first slice, 2 = in the second slice."""
+    _check_snaps(world)
+    _check_int(world.get("epoch"), "epoch", 0, (1 << 64) - 1)
+    _check_int(world.get("head"), "head", 0, (1 << 64) - 1)
+    _check_int(world.get("spare"), "spare", 0, (1 << 64) - 1)
     count = len(world["snaps"])
     cap = count + world["spare"]
     if not cap:
@@ -1557,6 +1667,7 @@ PROBES = ("first", "middle", "last", "other", "absent", "near_first", "near_mid"
 
 
 def all_cases(per_group=1):
+    _check_int(per_group, "per_group", 1, (1 << 64) - 1)
     serial = 0
     for outer in ("ring", "tree"):
         for snap_count in SNAP_COUNTS:
@@ -1699,6 +1810,9 @@ def mutant_task(job):
 
 def flawed_lookup(world, flaw):
     """The rule list with one deliberate mistake; it must disagree with the bytes somewhere."""
+    _check_lookup_world(world)
+    if flaw not in MODEL_FLAWS:
+        raise ValueError("flaw must be a named model flaw")
     snaps = world["snaps"]
     epoch, signer = world["epoch"], world["signer"]
     good = spec_lookup(world)

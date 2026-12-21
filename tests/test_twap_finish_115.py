@@ -276,6 +276,31 @@ class SpecCaseDomains(unittest.TestCase):
         self.assertIn("event", tree)
 
 
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del case.count crashed spec_finish()/_exact_case() with
+        # AttributeError instead of the ValueError every other
+        # malformed case field gets; del memory.heap crashed
+        # reset() only after the stack was already refilled.
+        for field, call in (
+                ("count", lambda c: tool.spec_finish(c)),
+                ("asset", lambda c: c.body()),
+                ("tree", lambda c: c.tree_nodes()),
+                ("decoy", lambda c: c.alt_payload())):
+            case = tool.FinCase("x")
+            delattr(case, field)
+            with self.assertRaises(ValueError):
+                call(case)
+        memory = tool.Memory(None)
+        memory.stack[0] = 0
+        del memory.heap
+        with self.assertRaises(ValueError):
+            memory.reset()
+        self.assertEqual(memory.stack[0], 0)
+        self.assertEqual(tool.spec_finish(tool.FinCase("base"))["ring_len"], 2)
+        self.assertEqual(len(tool.FinCase("x").body()), tool.BODY)
+
+
 if __name__ == "__main__":
     unittest.main(argv=[sys.argv[0]])
 

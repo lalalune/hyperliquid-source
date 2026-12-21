@@ -497,5 +497,114 @@ class ReplayedControls(Fixture):
             self.assertLessEqual(int(row[5]), int(row[3]))
 
 
+class SpecDomains(unittest.TestCase):
+    """Spec-only domain refusals; no binary fixture needed."""
+
+    class StubImage:
+        blob = bytes(0x10000)
+
+        def offset(self, va):
+            return va % 0x8000
+
+    def snap(self, epoch, addrs=(), kind="vec", head=0, spare=0):
+        return dict(epoch=epoch, kind=kind, head=head, spare=spare, addrs=tuple(addrs))
+
+    def world(self, snaps=None, epoch=10, signer=None):
+        member = tool.address(41)
+        if snaps is None:
+            snaps = [self.snap(10, (member, tool.address(42))), self.snap(20, (tool.address(43),), "tree")]
+        return dict(shape=7, outer="ring", snaps=snaps, epoch=epoch,
+                    signer=member if signer is None else signer, head=0, spare=1, target="first",
+                    probe="first", kinds="vt")
+
+    def entries(self, count=3):
+        return tuple(((n + 1).to_bytes(4, "big") + bytes([9]) * 28, bytes([n]) * 0x48) for n in range(count))
+
+    def test_out_of_domain_inputs_are_refused(self):
+        member = tool.address(41)
+        short = b"s" * 19
+        calls = [
+            lambda: tool.capacity(-1),
+            lambda: tool.capacity(True),
+            lambda: tool.minimum(-1),
+            lambda: tool.tree_height(-1),
+            lambda: tool.tree_height(1 << 64),
+            lambda: tool.address(-1),
+            lambda: tool.address(True),
+            lambda: tool.Stream(1 << 64),
+            lambda: tool.Stream(-1),
+            lambda: tool.Stream(5).next(0),
+            lambda: tool.Stream(5).next(-1),
+            lambda: tool.spec_lookup(self.world([self.snap(-1, (member,))], epoch=-1)),
+            lambda: tool.spec_lookup(self.world(epoch=True)),
+            lambda: tool.spec_lookup(self.world([self.snap(10, (short,))], signer=short)),
+            lambda: tool.spec_lookup(self.world(signer=bytearray(member))),
+            lambda: tool.spec_lookup(self.world([self.snap(10, (member, member))])),
+            lambda: tool.spec_lookup(self.world([self.snap(10, ()), self.snap(10, (member,))])),
+            lambda: tool.spec_lookup(self.world([self.snap(20, ()), self.snap(10, (member,))])),
+            lambda: tool.spec_lookup(self.world([self.snap(10, (member,), kind="bogus")])),
+            lambda: tool.spec_lookup(self.world([self.snap(10, (member,), head=-1)])),
+            lambda: tool.spec_lookup(self.world([self.snap(10, (member,), spare=-1)])),
+            lambda: tool.spec_lookup({k: v for k, v in self.world().items() if k != "signer"}),
+            lambda: tool.spec_lookup(dict(self.world(), snaps="ab")),
+            lambda: tool.spec_search(self.world([self.snap(20, ()), self.snap(10, ())])),
+            lambda: tool.spec_search(self.world(epoch=-1)),
+            lambda: tool.drop_arm(self.StubImage(), -1),
+            lambda: tool.drop_arm(self.StubImage(), 1 << 64),
+            lambda: tool.spec_status(dict(word=3, mode="bogus")),
+            lambda: tool.spec_status(dict(word=-1, mode="zero")),
+            lambda: tool.spec_status(dict(word=3)),
+            lambda: tool.spec_iter(dict(entries=self.entries(), extra=-1)),
+            lambda: tool.spec_iter(dict(entries=self.entries(), extra=True)),
+            lambda: tool.spec_iter(dict(entries=((b"k" * 31, bytes(0x48)),))),
+            lambda: tool.spec_iter(dict(entries=((bytes(32), bytes(0x47)),))),
+            lambda: tool.spec_iter(dict(entries=(self.entries(1)[0], self.entries(1)[0]))),
+            lambda: tool.spec_iter(dict(entries=tuple(reversed(self.entries())))),
+            lambda: tool.spec_iter(dict(entries=self.entries(20), height=0)),
+            lambda: tool.spec_iter(dict(entries=self.entries(), height=-1)),
+            lambda: tool.make_snaps(tool.Stream(3), -1, ("vec",), 1, (0,)),
+            lambda: tool.make_snaps(tool.Stream(3), 1, (), 1, (0,)),
+            lambda: tool.make_snaps(tool.Stream(3), 1, ("bogus",), 1, (0,)),
+            lambda: tool.make_snaps(tool.Stream(3), 1, ("tree",), 1, (-1,)),
+            lambda: tool.lookup_world(1, "bogus", 1, ("vec",), (0,), "first", "first"),
+            lambda: tool.lookup_world(1, "ring", 1, ("vec",), (0,), "bogus", "first"),
+            lambda: tool.lookup_world(1, "ring", 1, ("vec",), (0,), "first", "bogus"),
+            lambda: tool.lookup_world(1, "ring", -1, ("vec",), (0,), "first", "first"),
+            lambda: tool.swapped(self.world([self.snap(10, (member,), kind="bogus")])),
+            lambda: tool.ring_flags(dict(self.world(), spare=-1)),
+            lambda: tool.ring_flags(dict(self.world(), head=-1)),
+            lambda: tool.flawed_lookup(self.world(), "bogus_flaw"),
+            lambda: tool.flawed_lookup(self.world(), None),
+            lambda: next(tool.all_cases(0)),
+        ]
+        for index, call in enumerate(calls):
+            with self.assertRaises(ValueError, msg=index):
+                call()
+
+    def test_honest_spec_worlds_are_unchanged(self):
+        world = self.world()
+        self.assertEqual(tool.spec_lookup(world), (1, ()))
+        self.assertEqual(tool.spec_lookup(self.world(epoch=15)), (0, (("drop", tool.STATUS_NO_SNAPSHOT, 0),)))
+        self.assertEqual(tool.spec_lookup(self.world(signer=tool.address(99))), (0, (("drop", tool.STATUS_NOT_MEMBER),)))
+        self.assertEqual(tool.spec_search(world), ("search", 0, 0))
+        self.assertEqual(tool.spec_search(self.world(epoch=15)), ("search", 1, 1))
+        self.assertIn(tool.ring_flags(world), (0, 1, 2))
+        self.assertEqual(tool.spec_lookup(tool.swapped(world)), tool.spec_lookup(world))
+        self.assertEqual(tool.spec_status(dict(word=0x1FF, mode="k7")), ("status", True))
+        self.assertEqual(tool.drop_arm(self.StubImage(), 0x200), tool.DROP_EXIT)
+        self.assertEqual(tool.drop_arm(self.StubImage(), 0x160), tool.DROP_LADDER[0x160])
+        entries = self.entries(20)
+        self.assertEqual(tool.spec_iter(dict(entries=entries, extra=1, height=2))[1][-2:], (None, None))
+        self.assertEqual((tool.capacity(0), tool.capacity(1), tool.minimum(2), tool.tree_height(12)), (11, 143, 7, 1))
+        self.assertEqual(len(tool.address(7)), 20)
+        self.assertEqual([tool.Stream(5).next(10) for _ in range(3)], [tool.Stream(5).next(10) for _ in range(3)])
+        for flaw in tool.MODEL_FLAWS:
+            tool.flawed_lookup(world, flaw)
+        generated = tool.lookup_world(9, "tree", 4, ("vec", "tree"), (0, 12), "last", "last")
+        self.assertIn(tool.spec_lookup(generated)[0], (0, 1))
+        kinds = {case[0] for case in tool.all_cases()}
+        self.assertEqual(kinds, {"lookup", "ring_search", "form_pair", "ring_exhaustive", "status_drop", "tree_deep", "tree_iter"})
+
+
 if __name__ == "__main__":
     unittest.main()

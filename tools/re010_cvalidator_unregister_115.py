@@ -294,6 +294,10 @@ def verify_digest(data, expected=DIGEST):
 
 
 def expect(raw, prefix, label):
+    # A non-bytes raw, non-str hex prefix or non-str label crashed
+    # startswith/fromhex/concatenation unclearly instead of refusing.
+    if type(raw) is not bytes or type(prefix) is not str or type(label) is not str:
+        raise ValueError('expect requires exact bytes raw, str prefix and str label')
     if not raw.startswith(bytes.fromhex(prefix)):
         raise ValueError('unexpected bytes: ' + label)
 

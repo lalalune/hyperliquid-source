@@ -255,6 +255,33 @@ def test_deleted_modelled_fields_refuse():
     assert arena_allocate(a, 0x100, None) == 0x4F00
 
 
+def test_respelled_arena_field_keys_refuse_and_slow_arm_unread():
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: respelled remaining/end refuse on the arm
+    # that reads them, and end stays unread on the slow arm.
+    class Resp(str):
+        pass
+
+    def respell(arena, name):
+        arena.__dict__[Resp(name)] = arena.__dict__.pop(name)
+        return arena
+
+    for field in ("remaining", "end"):
+        a = respell(Arena(end=0x5000, remaining=0x800), field)
+        slow = Slow()
+        try:
+            arena_allocate(a, 0x100, slow)
+            raise AssertionError("respelled %s did not raise" % field)
+        except ValueError:
+            pass
+        assert slow.calls == []
+        assert (a.end, a.remaining) == (0x5000, 0x800)
+    a = respell(Arena(end=0x5000, remaining=0x10), "end")
+    assert arena_allocate(a, 0x100, lambda size, zero: 7) == 7
+    a = Arena(end=0x5000, remaining=0x800)
+    assert arena_allocate(a, 0x100, None) == 0x4F00
+
+
 def _run():
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0

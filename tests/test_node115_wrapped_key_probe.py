@@ -270,5 +270,33 @@ class WrappedKeyProbeTests(unittest.TestCase):
                 verifier.check_manifest(packet, root)
 
 
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+def _load_demand():
+    # Extract demand() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "node115_wrapped_key_probe.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name in ['demand']]
+    assert {n.name for n in nodes} == {'demand'}
+    ns = {"PASS": 0, "FAIL": 0, "passes": [], "FAILURES": []}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "node115_wrapped_key_probe.py", "exec"), ns)
+    return ns
+
+
+class DemandExactTests(_ut.TestCase):
+    def test_demand_exact(self):
+        ns = _load_demand()
+        for args in [(1, "x"), ("false", "x"), ([1], "x"), (True, 123), (False, None)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["demand"](*args)
+        ns["demand"](True, "checked fact")
+
+
 if __name__ == '__main__':
     unittest.main()

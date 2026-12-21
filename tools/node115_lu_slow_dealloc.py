@@ -100,6 +100,10 @@ STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t\S")
 
 
 def fail(msg):
+    # A non-str message (123, None) was printed/recorded unchecked,
+    # so the failure record itself was malformed.
+    if type(msg) is not str:
+        raise ValueError('fail requires exact str message')
     print(f"FAIL: {msg}", file=sys.stderr)
     sys.exit(1)
 

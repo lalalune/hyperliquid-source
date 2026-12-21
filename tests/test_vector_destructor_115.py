@@ -270,6 +270,52 @@ def main():
               ("delete-string", "0x0", 6),
               ("delete-storage", ELEMENT_STRIDE)],
           "distinct equal-capacity heap fields delete twice")
+
+    # A str-subclass key hash-equal to a modelled field name is
+    # not the stored field: respelled Node/StringField fields
+    # refuse in the check phase, before any delete is emitted.
+    # Capacity is read only on the heap arm, so a respelled
+    # capacity on an inline field stays unread.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    def refused(vec, label):
+        try:
+            destroy_vector(vec)
+        except ValueError:
+            check(True, label)
+        else:
+            check(False, label)
+
+    for name in ("label", "child", "next", "str_a", "str_b"):
+        node = respell(Node("N"), name)
+        refused({"begin_present": True,
+                 "elements": [element(trees={0x318: node, 0x2E8: None})],
+                 "capacity_bytes": ELEMENT_STRIDE},
+                "respelled node %s refused" % name)
+    strings = inline_strings()
+    strings[0x3B8] = respell(StringField("heap", 5), "kind")
+    refused({"begin_present": True,
+             "elements": [element(strings=strings)],
+             "capacity_bytes": ELEMENT_STRIDE},
+            "respelled string kind refused")
+    strings = inline_strings()
+    strings[0x3B8] = respell(StringField("heap", 5), "capacity")
+    refused({"begin_present": True,
+             "elements": [element(strings=strings)],
+             "capacity_bytes": ELEMENT_STRIDE},
+            "respelled heap capacity refused")
+    strings = inline_strings()
+    strings[0x3B8] = respell(StringField("inline", 5), "capacity")
+    check(destroy_vector({"begin_present": True,
+                          "elements": [element(strings=strings)],
+                          "capacity_bytes": ELEMENT_STRIDE})
+          == [("delete-storage", ELEMENT_STRIDE)],
+          "respelled inline capacity unread")
     print("checks pass (%d)" % CHECKS[0])
 
 

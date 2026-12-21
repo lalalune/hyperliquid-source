@@ -22,6 +22,18 @@ class TestChainCallContext(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'target digest mismatch'):
             module.extract(b'not the pinned artifact')
 
+    def test_rejects_inexact_binary_types(self):
+        class BytesSubclass(bytes):
+            pass
+
+        for value in (bytearray(b'not the pinned artifact'),
+                      memoryview(b'not the pinned artifact'),
+                      BytesSubclass(b'not the pinned artifact'),
+                      'not the pinned artifact'):
+            with self.subTest(type=type(value).__name__):
+                with self.assertRaisesRegex(ValueError, 'extract requires exact bytes binary'):
+                    module.extract(value)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -134,9 +134,65 @@ def malformed_shapes_refused_before_mutation():
           events == ["zero path: destination bytes 0-5, 8-15 zeroed"])
 
 
+def temp_inline_and_missing_fields_refused():
+    # inline spells the native SSO pointer comparison: a truthy
+    # 1/"false" claimed inline form and skipped the heap delete.
+    for bad in (1, "false", 0, None):
+        try:
+            TempString("heap-ptr", 7, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact inline accepted: %r" % (bad,))
+    check("exact inline forms still construct",
+          TempString("p", 7, True).inline is True
+          and TempString("p", 7, False).inline is False)
+
+    # A duck-typed temp from setup2 must not steer disposal.
+    class DuckTemp:
+        pointer = "heap-ptr"
+        capacity = 7
+        inline = 1
+
+    calls = []
+    try:
+        chain_walk(bytearray(16), source_with(chain([9])), SENTINEL,
+                   lambda a, s: "v", lambda a, s: DuckTemp(),
+                   lambda d, n, t: calls.append("virtual"), [])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("duck-typed temp accepted")
+    check("virtual not called on duck temp", calls == [])
+
+    # Missing documented fields refuse with ValueError, not a raw
+    # KeyError; a missing head refuses before any setup call.
+    for bad_source in ({}, {"field_0x418": 0},
+                       {"field_0x418": 1, "field_0x420": 0,
+                        "field_0x330": "x"},
+                       {"field_0x418": 1, "field_0x420": 0,
+                        "head": chain([9])}):
+        calls = []
+        events = []
+        try:
+            chain_walk(bytearray(16), bad_source, SENTINEL,
+                       lambda a, s: calls.append("setup1"),
+                       lambda a, s: calls.append("setup2"),
+                       lambda d, n, t: calls.append("virtual"),
+                       events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "missing-field source accepted: %r" % (bad_source,))
+        check("no setup ran on missing field %r" % (bad_source,),
+              calls == [] and events == [])
+
+
 def main():
     native_width_exactness()
     malformed_shapes_refused_before_mutation()
+    temp_inline_and_missing_fields_refused()
     check("sentinel address constant", SENTINEL_ADDRESS == 0x64ED1B8)
     check("max nodes constant", MAX_NODES == 5)
 

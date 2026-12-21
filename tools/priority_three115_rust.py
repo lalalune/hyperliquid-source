@@ -10,6 +10,8 @@ SHA256='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 CRATE=ROOT/'src/node115-priority-three'
 PACKET=ROOT/'research/work-items/RE-014-priority-three-115'
 def require(ok,message):
+    if type(ok) is not bool:raise ValueError('require condition must be exact bool')
+    if type(message) is not str:raise ValueError('require message must be exact str')
     if not ok:raise ValueError(message)
 class NoExternalMemory:
     def in_rodata(self,*args):return False
@@ -90,8 +92,14 @@ def corpus():
 
 def native_projection(prefix,cursor,count,values):
     """Selected literal/dataflow equations, no captured-PC or register stepping."""
-    require(cursor!=0 and cursor<=engine.MASK-3 and 0<=count<=engine.MASK-3,'Outside native qualified state cut')
-    require(len(values)==3 and all(type(v)is int and 0<=v<256 for v in values),'Three raw u8 values required')
+    # cursor/count are qword state: bool/float/int-subclass spellings
+    # (True==1, 4096.0) otherwise enter the qualified cut and leak
+    # into probe_words, unlike values below which are exact ints.
+    require(type(cursor)is int and type(count)is int,'cursor and count must be exact integers')
+    require(1<=cursor<=engine.MASK-3 and 0<=count<=engine.MASK-3,'Outside native qualified state cut')
+    # A dict {0:..,1:..,2:..} otherwise spells the triple through
+    # its keys and a set crashes raw on values[0] indexing.
+    require(type(values)in(list,tuple) and len(values)==3 and all(type(v)is int and 0<=v<256 for v in values),'Three raw u8 values required')
     for at,h in [(0xdb,'498d46'),(0xf1,'4d8d67'),(0x102,'b9'),(0x10e,'41be'),(0x114,'4c0f45f1'),(0x12d,'b8'),(0x136,'31c9'),(0x13c,'480f45c8'),(0x140,'4c8937'),(0x148,'48894f10'),(0x151,'f20f115720'),(0x156,'f20f115f28'),(0x15b,'f20f114f30'),(0x160,'44887f38')]:
         b=bytes.fromhex(h);require(prefix[at:at+len(b)]==b,'Qualified dataflow opcode changed')
     gates=native.numeric_certificate(prefix)

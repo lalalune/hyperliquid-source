@@ -35,6 +35,10 @@ EXPECT_E8 = [0x635F3F7, 0x635F497, 0x636370D, 0x63637C7, 0x636A035, 0x63B0675]
 
 
 def fail(msg):
+    # A non-str message (123, None) was printed/recorded unchecked,
+    # so the failure record itself was malformed.
+    if type(msg) is not str:
+        raise ValueError('fail requires exact str message')
     print(f"FAIL: {msg}")
     sys.exit(1)
 

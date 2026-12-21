@@ -25,6 +25,18 @@ U64=(1<<64)-1
 
 
 def read(data,va,n):
+    # Exact buffer and exact unsigned address/length only, as in the
+    # sibling models: a negative n passed the containment check and
+    # the slice below returned hundreds of bytes for a negative-size
+    # read, bool/float spellings aliased an address or length (or
+    # crashed raw in the slice), and a list/str payload spelled the
+    # ELF image as something other than the captured bytes.
+    if type(data) not in (bytes,bytearray):
+        raise ValueError('permit image must be exact bytes or bytearray')
+    if type(va) is not int or not 0<=va<=U64:
+        raise ValueError('permit read address must be an exact u64 integer')
+    if type(n) is not int or not 0<=n<=U64:
+        raise ValueError('permit read length must be an exact u64 integer')
     rows=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(rows)!=1:
         raise ValueError('expected one file-backed mapping')

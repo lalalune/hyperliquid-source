@@ -45,6 +45,10 @@ U64 = (1 << 64) - 1
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -167,7 +171,7 @@ def decode_leaf(body, start=START):
                 rex = take(1)[0]
             opcode = take(1)[0]
             if opcode in (0x8d, 0x89, 0x8b, 0x39, 0x3b, 0x01):
-                require(rex & 8, 'expected 64-bit scalar operand')
+                require(bool(rex & 8), 'expected 64-bit scalar operand')
                 _, dest, rm = modrm(rex)
                 op = {0x8d: 'lea', 0x89: 'mov', 0x8b: 'mov', 0x39: 'cmp', 0x3b: 'cmp', 0x01: 'add'}[opcode]
                 if opcode == 0x8d:
@@ -175,7 +179,7 @@ def decode_leaf(body, start=START):
                 operands = [dest, rm] if opcode in (0x8d, 0x8b, 0x3b) else [rm, dest]
                 row.update(op=op, width=8, operands=operands)
             elif opcode in (0x83, 0xc1):
-                require(rex & 8 and not rex & 4, 'unsupported immediate group prefix')
+                require(bool(rex & 8) and not rex & 4, 'unsupported immediate group prefix')
                 field, _, rm = modrm(rex)
                 require((opcode == 0x83 and field in (0, 7)) or
                         (opcode == 0xc1 and field == 4), 'unsupported immediate group')

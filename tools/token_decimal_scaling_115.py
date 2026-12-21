@@ -399,23 +399,39 @@ _U64_FIELDS = ("a", "b", "up")
 def _exact_case(case):
     if type(case) is not dict:
         raise ValueError("case must be a dict")
-    kind = case.get("kind")
+    # Only an exact str key is the stored field: dict lookup
+    # also found a str-subclass key hash-equal to kind/a/b/
+    # tok/toks/up/exp/value, so the spec ran from a key that
+    # is not the documented field name. A missing or
+    # respelled required field keeps its ValueError, and a
+    # respelled field on an arm that never reads it stays
+    # unread.
+    def has(name):
+        return any(type(key) is str and key == name for key in case)
+
+    def get(name, default=None):
+        for key in case:
+            if type(key) is str and key == name:
+                return case[key]
+        return default
+
+    kind = get("kind")
     if kind not in _CASE_FIELDS:
         raise ValueError("unknown case kind")
     for name in _CASE_FIELDS[kind]:
-        if name not in case:
+        if not has(name):
             raise ValueError("case field %s is required" % name)
     for name in ("a", "b", "tok", "up", "exp", "value"):
-        if name in case:
-            _exact_int(case[name])
+        if has(name):
+            _exact_int(get(name))
     for name in _U64_FIELDS:
-        if name in case and not 0 <= case[name] <= U64:
+        if has(name) and not 0 <= get(name) <= U64:
             raise ValueError("case field %s is a u64" % name)
-    if "tok" in case and case["tok"] < 0:
+    if has("tok") and get("tok") < 0:
         raise ValueError("tok is an unsigned token index")
-    if "value" in case and not 0 <= case["value"] <= U256:
+    if has("value") and not 0 <= get("value") <= U256:
         raise ValueError("value is a u256")
-    toks = case.get("toks", ())
+    toks = get("toks", ())
     if type(toks) not in (list, tuple):
         raise ValueError("toks must be a list of decimal pairs")
     for pair in toks:

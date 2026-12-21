@@ -82,6 +82,10 @@ BOUNDARY = [
 
 
 def require(condition: bool, message: str) -> None:
+    if type(condition) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -266,7 +270,7 @@ def glue_record(data: bytes, fdes: dict, body: int) -> dict:
             v = struct.unpack_from("<I", raw, i + 1)[0]
             if 0 < v <= 0x100 and v % 8 == 0:
                 sizes.append(v)
-    require(sizes, f"glue at {hx(body)} has no size immediate")
+    require(bool(sizes), f"glue at {hx(body)} has no size immediate")
     called = None
     for i in range(len(raw) - 5):
         if raw[i] == 0xE8:

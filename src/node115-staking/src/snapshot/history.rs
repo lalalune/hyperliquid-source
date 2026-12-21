@@ -102,7 +102,7 @@ impl StakeHistory<super::membership::StakeRow> {
 }
 
 impl<V> StakeHistory<V> {
-    pub(crate) fn latest_round(&self) -> Option<u64> {
+    pub fn latest_round(&self) -> Option<u64> {
         match &self.rows {
             HistoryRows::Ring(rows) => rows.back().map(|row| row.0),
             HistoryRows::Tree(rows) => rows.last_key_value().map(|(&key, _)| key),

@@ -456,14 +456,28 @@ LIMITS = (
 
 
 def read(va, data, size=None):
+    # Exact ints only, and the read must stay inside its section:
+    # an oversized size otherwise returns bytes past the section
+    # end (the size=None arm is section-bounded, and the sibling
+    # insert_return_static.read refuses the same overrun), a
+    # negative size silently returns b'', and bool/float spellings
+    # alias a 1-byte read or crash raw in the slice.
+    if type(va) is not int:
+        raise ValueError('va must be an exact integer: %r' % (va,))
+    if size is not None and (type(size) is not int or size < 0):
+        raise ValueError('size must be an exact non-negative '
+                         'integer: %r' % (size,))
     for section in sections(data):
         if section['type'] == 8:
             continue
         if (section['address'] <= va and
                 va < section['address'] + section['size']):
             offset = section['offset'] + va - section['address']
-            end = (section['offset'] + section['size'] if size is None
-                   else offset + size)
+            section_end = section['offset'] + section['size']
+            end = section_end if size is None else offset + size
+            if end > section_end:
+                raise ValueError(
+                    'read overruns section at %#x' % va)
             return offset, bytes(data[offset:end])
     raise ValueError(hex(va))
 

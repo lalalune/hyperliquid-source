@@ -46,6 +46,23 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: direct attribute lookup also found a str-subclass
+    # key hash-equal to the field name, so the model read a
+    # key that is not the documented field name. A missing or
+    # respelled field keeps the missing-field ValueError; a
+    # field on an arm that never reads it stays unread.
+    state = object.__getattribute__(obj, "__dict__") \
+        if hasattr(obj, "__dict__") else None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r"
+                     % (type(obj).__name__, name)) from None
+
+
 class Elf:
     def __init__(self, data):
         if type(data) is not bytes:
@@ -82,7 +99,7 @@ class Elf:
         # (read(MAIN, True) returned one byte) must not alias them.
         if type(va) is not int or type(size) is not int or va < 0 or size < 0:
             raise ValueError('section requires exact int va/size')
-        found = [s for s in self.sections
+        found = [s for s in _field(self, "sections")
                  if s['address'] <= va and va + size <= s['address'] + s['size']]
         if len(found) != 1:
             raise ValueError(f'ambiguous/unmapped span {va:#x}+{size}')
@@ -93,12 +110,12 @@ class Elf:
         if sec['type'] == 8:
             return bytes(size)
         off = sec['offset'] + va - sec['address']
-        return self.data[off:off + size]
+        return _field(self, "data")[off:off + size]
 
     def fde(self, va):
         if type(va) is not int or va < 0:
             raise ValueError('fde requires exact int va')
-        found = [f for f in self.fdes if f['start'] == va]
+        found = [f for f in _field(self, "fdes") if f['start'] == va]
         if len(found) != 1:
             raise ValueError(f'nonunique FDE start {va:#x}')
         return found[0]
@@ -110,7 +127,7 @@ class Elf:
     def relas_at(self, start, size):
         if type(start) is not int or type(size) is not int or start < 0 or size < 0:
             raise ValueError('relas_at requires exact int start/size')
-        return [r for r in self.relas if r['address'] < start + size
+        return [r for r in _field(self, "relas") if r['address'] < start + size
                 and start < r['address'] + 8]
 
 
@@ -164,8 +181,8 @@ def body(elf, fde):
 def incoming(elf):
     """Enumerate E8/E9 and FF15/FF25 slot candidates, then decode boundaries."""
     candidates = set()
-    slots = {r['address'] for r in elf.relas if r['kind'] == 8 and r['addend'] == MAIN}
-    for sec in elf.sections:
+    slots = {r['address'] for r in _field(elf, "relas") if r['kind'] == 8 and r['addend'] == MAIN}
+    for sec in _field(elf, "sections"):
         if not sec['flags'] & 4 or sec['type'] == 8:
             continue
         data = elf.read(sec['address'], sec['size'])
@@ -185,7 +202,7 @@ def incoming(elf):
                     if slot in slots:
                         candidates.add(sec['address'] + pos)
                 pos = data.find(opcode, pos + 1)
-    fdes = [f for f in elf.fdes if any(f['start'] <= a < f['end'] for a in candidates)]
+    fdes = [f for f in _field(elf, "fdes") if any(f['start'] <= a < f['end'] for a in candidates)]
     rows = []
     for f in fdes:
         b = body(elf, f)
@@ -210,9 +227,9 @@ def capture(data):
             raise ValueError('history jump table target outside instruction boundaries')
         tables.append(dict(address=address, hex=raw.hex(), targets=targets))
     return dict(schema=1, target_sha256=digest(data), target_size=len(data),
-                fde_count=len(elf.fdes), cie_count=len(elf.cies), bodies=bodies,
+                fde_count=len(_field(elf, "fdes")), cie_count=len(_field(elf, "cies")), bodies=bodies,
                 incoming=incoming(elf),
-                naming_relocations=[r for r in elf.relas if r['kind'] == 8 and r['addend'] in STARTS],
+                naming_relocations=[r for r in _field(elf, "relas") if r['kind'] == 8 and r['addend'] in STARTS],
                 history_jump_tables=tables,
                 data_spans=[dict(address=a, length=n, hex=elf.read(a,n).hex(),
                                  relocations=elf.relas_at(a,n)) for a,n in DATA_SPANS])

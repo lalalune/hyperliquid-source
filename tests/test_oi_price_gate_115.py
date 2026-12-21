@@ -205,5 +205,23 @@ class ExactHelperInputs(unittest.TestCase):
                          (gate.NONE_WORD, gate.MAP_HEADER, 1, 0xC011EC8))
 
 
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del memory.heap crashed reset() with AttributeError only
+        # after the stack was already refilled.
+        memory = gate.Memory(None)
+        memory.stack[0] = 0
+        del memory.heap
+        with self.assertRaises(ValueError):
+            memory.reset()
+        self.assertEqual(memory.stack[0], 0)
+        with self.assertRaises(ValueError):
+            memory.write(gate.HEAP_BASE, 8, 1)
+        memory = gate.Memory(None)
+        memory.write(gate.HEAP_BASE, 8, 0x1122334455667788)
+        self.assertEqual(memory.read(gate.HEAP_BASE, 8),
+                         0x1122334455667788)
+
+
 if __name__ == "__main__":
     unittest.main()

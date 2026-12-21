@@ -239,6 +239,23 @@ def submatch(mode, pattern, query, pos):
     return submatch(3, pattern, query, found + len(pattern))
 
 
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: direct attribute lookup also found a str-subclass
+    # key hash-equal to the field name, so the model read a
+    # key that is not the documented field name. A missing or
+    # respelled field keeps the missing-field ValueError; a
+    # field on an arm that never reads it stays unread.
+    state = object.__getattribute__(obj, "__dict__") \
+        if hasattr(obj, "__dict__") else None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r"
+                     % (type(obj).__name__, name)) from None
+
+
 class PatternEntry:
     """A 0x70-byte PatternEntry (vptr 0x64d8ed0).
 
@@ -261,7 +278,7 @@ class PatternEntry:
 
     def _helper(self, pattern, prefix_len, query):
         """Helper 0x61f8430 for one (pattern, prefix_len) pair."""
-        if not self.sub_patterns:
+        if not _field(self, "sub_patterns"):
             # Empty sub-pattern vector: the stored length must equal
             # the query length and the bytes must match exactly
             # (0x61f8580; the flag is not consulted on this path).
@@ -269,13 +286,13 @@ class PatternEntry:
         if prefix_len == len(query):
             # Whole query equals the pattern: the flag gates it
             # (0x61f8550); the sub-patterns are not consulted.
-            return bool(self.flag) and pattern == query
-        if self.offset + prefix_len > len(query):
+            return bool(_field(self, "flag")) and pattern == query
+        if _field(self, "offset") + prefix_len > len(query):
             return False
         if len(pattern) > prefix_len or not query.startswith(pattern):
             return False
         pos = prefix_len
-        for mode, text in self.sub_patterns:
+        for mode, text in _field(self, "sub_patterns"):
             pos = submatch(mode, text, query, pos)
             if pos == -1:
                 return False
@@ -283,16 +300,17 @@ class PatternEntry:
 
     def matches(self, query):
         """Slot 2 (0x61f8670): own name, then each extra pattern."""
-        if self._helper(self.name, self.name_length, query):
+        if self._helper(_field(self, "name"),
+                        _field(self, "name_length"), query):
             return True
-        for pattern, prefix_len in self.extra_patterns:
+        for pattern, prefix_len in _field(self, "extra_patterns"):
             if self._helper(pattern, prefix_len, query):
                 return True
         return False
 
     def entry_name(self):
         """Slot 3 (0x61f8120): the name string's data pointer."""
-        return self.name
+        return _field(self, "name")
 
 
 class StatisticsImpl:
@@ -314,7 +332,7 @@ class StatisticsImpl:
 
     def destroy(self):
         """Destructor 0x6070ea0: destroy shards, mutex, shared slot."""
-        if self.destroyed:
+        if _field(self, "destroyed"):
             return
         self.destroyed = True
         self.mutex_locked = False
@@ -329,7 +347,7 @@ def delete_object(obj):
     is destroyed; the size is recorded for the fast path."""
     if obj is None:
         return
-    if obj.vptr == STATISTICS_IMPL_VPTR:
+    if _field(obj, "vptr") == STATISTICS_IMPL_VPTR:
         obj.destroy()
         obj.deleted_size = STATISTICS_IMPL_SIZE
     else:
@@ -357,15 +375,16 @@ class CountedPtr:
         self.destroyed = False
 
     def release(self):
-        self.use_count -= 1
-        if self.use_count == 0:
+        self.use_count = _field(self, "use_count") - 1
+        if _field(self, "use_count") == 0:
             self.dispose()
             self.destroy()
 
     def dispose(self):
-        if self.obj is not None and not self.disposed:
+        if _field(self, "obj") is not None \
+                and not _field(self, "disposed"):
             self.disposed = True
-            delete_object(self.obj)
+            delete_object(_field(self, "obj"))
             self.obj = None
 
     def destroy(self):
@@ -391,7 +410,7 @@ class PtrSlot:
         self.obj = None
 
     def get(self):
-        return self.obj
+        return _field(self, "obj")
 
     def set(self, obj):
         self.obj = obj
@@ -416,11 +435,11 @@ class FactoryEntry:
 
     def matches(self, query):
         """Slot 2 (0x606fb40): forward to the pattern's Matches."""
-        return self.pattern.matches(query)
+        return _field(self, "pattern").matches(query)
 
     def entry_name(self):
         """Slot 3 (0x606fb50): forward to the pattern's Name."""
-        return self.pattern.entry_name()
+        return _field(self, "pattern").entry_name()
 
     def _basic_creator(self, functor, name, slot, err_string):
         """Creator 0x6071ba0: build a fresh StatisticsImpl, install
@@ -569,7 +588,7 @@ class FoundFactory:
 
     @property
     def found(self):
-        return self.manager is not None
+        return _field(self, "manager") is not None
 
 
 def find_factory(registry, name, type_key=TYPE_KEY):
@@ -584,24 +603,27 @@ def find_factory(registry, name, type_key=TYPE_KEY):
         return FoundFactory()
     registry.mutex_locked = True
     try:
-        for entry in reversed(registry.entries):
+        for entry in reversed(_field(registry, "entries")):
             entry.mutex_locked = True
             try:
-                factories = entry.map.find(type_key)
+                factories = _field(entry, "map").find(type_key)
                 if factories is None:
                     continue
                 for factory in factories:
                     if factory.matches(name):
                         # Clone the functor (op 2, no-op) into a
                         # fresh 16-byte slot; copy manager+creator.
-                        manager_call(2, [None], factory.functor)
-                        return FoundFactory(manager=factory.manager,
-                                            creator=factory.creator,
-                                            functor=factory.functor)
+                        manager_call(2, [None],
+                                     _field(factory, "functor"))
+                        return FoundFactory(
+                            manager=_field(factory, "manager"),
+                            creator=_field(factory, "creator"),
+                            functor=_field(factory, "functor"))
             finally:
                 entry.mutex_locked = False
-        if registry.parent is not None:
-            return find_factory(registry.parent, name, type_key)
+        if _field(registry, "parent") is not None:
+            return find_factory(_field(registry, "parent"),
+                                name, type_key)
         return FoundFactory()
     finally:
         registry.mutex_locked = False
@@ -624,7 +646,8 @@ def create_by_name(registry, name, shared_slot):
     slot = PtrSlot()
     err_string = [""]
     try:
-        returned = found.creator(found.functor, name, slot, err_string)
+        returned = _field(found, "creator")(
+            _field(found, "functor"), name, slot, err_string)
     except Exception:
         left = slot.get()
         if left is not None:
@@ -633,7 +656,8 @@ def create_by_name(registry, name, shared_slot):
         raise
     # The translator destroys the cloned functor (manager op 3)
     # once the creator has run; a no-op for this manager.
-    manager_call(3, [found.functor], found.functor)
+    manager_call(3, [_field(found, "functor")],
+                 _field(found, "functor"))
     if returned is None:
         # Creator failed. An object left in the slot is disposed
         # (translator tail 0x6076cfb); the message is the creator's
@@ -656,7 +680,7 @@ def create_by_name(registry, name, shared_slot):
     obj = slot.get()
     slot.set(None)
     control = CountedPtr(obj, COUNTED_STATS_VPTR)
-    old_control = shared_slot.control
+    old_control = _field(shared_slot, "control")
     shared_slot.install(obj, control)
     if old_control is not None:
         old_control.release()

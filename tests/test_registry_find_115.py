@@ -591,6 +591,66 @@ def test_hash_strided_view():
             raise AssertionError("aliased hash input accepted: %r" % (bad_data,))
 
 
+def test_respelled_link_and_slot_unread():
+    # A str-subclass key hash-equal to link/slot_0x48 is not
+    # the stored field: it reads as missing on the arm that
+    # reads it, and stays unread on arms that never read it.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    # Kind 0x16 chain arm: respelled link is chain-exhausted.
+    chained = m.NameObject("a=b")
+    chained.link = m.NameObject("c=d")
+    respell(chained, "link")
+    out = [""]
+    st = m.matcher(_node(kind=0x16, flags=0x800,
+                         obj=m.NodeObj(name_object=chained)),
+                   m.Value(has_value=0), "n", object(), out)
+    check("matcher 0x16 respelled link exhausted",
+          (st.is_ok(), out[0]), (True, "default"))
+    # Kind 0x15 chain arm: respelled link is no match.
+    chained = m.NameObject("a=b")
+    chained.link = m.NameObject("c=d")
+    respell(chained, "link")
+    out = ["keep"]
+    st = m.matcher(_node(kind=0x15, flags=0x800,
+                         obj=m.NodeObj(name_object=chained)),
+                   m.Value(has_value=0), "n", object(), out)
+    check("matcher 0x15 respelled link no match",
+          (st.is_ok(), out[0]), (True, "keep"))
+    # Without the chain flags the link is never read.
+    chained = m.NameObject("a=b")
+    chained.link = m.NameObject("c=d")
+    respell(chained, "link")
+    out = [""]
+    st = m.matcher(_node(kind=0x16, flags=0,
+                         obj=m.NodeObj(name_object=chained)),
+                   m.Value(has_value=0), "n", object(), out)
+    check("matcher 0x16 respelled link unread",
+          (st.is_ok(), out[0]), (True, "{a}"))
+    # Respelled slot_0x48 is not called; exact stored slot is.
+    calls = []
+
+    class Obj:
+        pass
+
+    obj = Obj()
+    obj.slot_0x48 = lambda: calls.append(1) or m.Status.build(
+        4, 0, "x", "y")
+    respell(obj, "slot_0x48")
+    st = m.delegate_impl(obj)
+    check("respelled slot_0x48 not called",
+          (st.is_ok(), calls), (True, []))
+    obj = Obj()
+    obj.slot_0x48 = lambda: m.Status.build(4, 0, "x", "y")
+    st = m.delegate_impl(obj)
+    check("exact slot_0x48 called", (st.code, st.msg), (4, "x: y"))
+
+
 def main():
     test_hash()
     test_hash_strided_view()
@@ -604,6 +664,7 @@ def main():
     test_worker()
     test_find_entry()
     test_fallback()
+    test_respelled_link_and_slot_unread()
     print("ALL %d CHECKS PASSED" % PASSED)
 
 

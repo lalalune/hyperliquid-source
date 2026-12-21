@@ -1,0 +1,55 @@
+target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exact_fdes: 18/18 verified
+direct_callers_0x3c16680: 0x3c00a4c (0x3c00900), 0x3c11fcb (0x3c11de0)
+relative_slots: 11/11 verified; locations: 6/6 verified; rodata_f64: 6/6 verified
+vectors: 65 (54 direct, 7 caller_fill, 4 caller_group), total_steps=82628, sha256=ba9bd2f4cf99b8aefb9644a98d3954171677334fb09317c658f9f86e1072dd3c
+out_poison_independence: 65/65 vectors identical across 0xA5/0x00/0xCC
+coverage: 0x3c16680 spot_fee_breakdown 710/727 insns (3344 B)
+coverage: 0x3c00900 caller_group_preview 128/162 insns (718 B)
+coverage: 0x3c11de0 caller_fill_fee 120/128 insns (549 B)
+coverage: 0x3c17390 active_referral_discount 128/133 insns (512 B)
+coverage: 0x3c154d0 builder_incremental_discount 202/205 insns (818 B)
+coverage: 0x3c15810 referrer_reward_fraction 221/231 insns (899 B)
+coverage: 0x4561f70 deque_ring_iter 31/34 insns (102 B)
+coverage: 0x37c6220 btree_iter_step 89/127 insns (552 B)
+coverage: 0x4716f00 tracker_user_lookup 55/59 insns (211 B)
+coverage: 0x4717440 siphash_address 91/91 insns (363 B)
+coverage: 0x3ee6280 probe_user_rawtable 62/77 insns (316 B)
+coverage: 0x3d4e450 spot_pricing_mode 71/75 insns (264 B)
+coverage: 0x3c07600 classify_base_token 99/113 insns (416 B)
+coverage: 0x47172c0 siphash_u64 91/91 insns (371 B)
+coverage: 0x3ed2180 probe_token_to_group 47/71 insns (244 B)
+coverage: 0x3ed2280 probe_groups 56/72 insns (244 B)
+coverage: 0x4556d70 deque_binary_search 68/92 insns (289 B)
+coverage: 0x45927a0 siphash_compress 63/141 insns (471 B)
+elf_mutants: 16/16 KILLED
+  elf_mutant 0x3c16704 KILLED by direct_special_ff_zero_fee_with_builder (special [0xff;20] mask cmp 0xffff -> 0xfffe)
+  elf_mutant 0x3c16764 KILLED by direct_std_single_entry_simd_hit_add (active spot add offset +0x20 -> +0x18)
+  elf_mutant 0x3c16792 KILLED by direct_trial_preview_uses_previous_and_drops_builder (trial previous add offset +0x68 -> +0x60)
+  elf_mutant 0x3c16807 KILLED by direct_scaled_mult_none_ignores_junk_payload (Scaled rate floor maxsd -> minsd)
+  elf_mutant 0x3c1682a KILLED by direct_scaled_mult_none_ignores_junk_payload (Scaled multiplier floor maxsd(m,1.0) -> minsd)
+  elf_mutant 0x3c1685f KILLED by direct_fifth_cross_with_discount (Fifth rate divsd /5.0 -> mulsd *5.0)
+  elf_mutant 0x3c16a8c KILLED by direct_trial_settle_positive_surcharge_std (trial surcharge subsd -> addsd)
+  elf_mutant 0x3c16b87 KILLED by direct_special_ff_zero_fee_with_builder (builder fee divsd /100000.0 -> mulsd *100000.0)
+  elf_mutant 0x3c17336 KILLED by direct_debit_builder_carry_saturates_and_reports (debit+builder saturation cmovae -> cmovb)
+  elf_mutant 0x3c17124 KILLED by direct_scaled_mult_half_floors_second_at_one (settle split ratio divsd -> mulsd)
+  elf_mutant 0x3c172f7 KILLED by direct_split_sub_overflow_settle_reports (settle split signed sub saturation cmovo -> cmovno)
+  elf_mutant 0x3c16fc7 KILLED by direct_volume_carry_reports_across_all_three_helpers (builder reward > 0 check jle -> jl)
+  elf_mutant 0x3c17567 KILLED by direct_disc_cutoff_ok_deque_15 (0x3c17390 referral discount cutoff 0x9502f8 -> 0x9502f7)
+  elf_mutant 0x3c15a18 KILLED by direct_ref_cutoff_ok_tree_15 (0x3c15810 referrer reward cutoff 0x2e90edc -> 0x2e90edb)
+  elf_mutant 0x3c00ad6 KILLED by caller_group_rejected_halted_status_2_after_quote (caller 0x3c00900 halted status == 2 -> == 3)
+  elf_mutant 0x3c11fbb KILLED by caller_fill_standard_unclassified (caller 0x3c11de0 pricing store +0x49 -> +0x48)
+rust_mutants: 12/12 KILLED (rc=101, test result: FAILED.)
+  rust_mutant special_users_skip KILLED
+  rust_mutant fifth_divisor_four KILLED
+  rust_mutant scaled_rate_no_floor KILLED
+  rust_mutant scaled_mult_no_floor KILLED
+  rust_mutant negative_leg_still_discounts KILLED
+  rust_mutant trial_surcharge_adds_rates KILLED
+  rust_mutant builder_rate_denom_wrong KILLED
+  rust_mutant debit_builder_wrapping_add KILLED
+  rust_mutant split_sub_wrapping KILLED
+  rust_mutant referral_cutoff_inclusive KILLED
+  rust_mutant referrer_cutoff_inclusive KILLED
+  rust_mutant caller_group_halted_ignored KILLED
+STATUS: PASS

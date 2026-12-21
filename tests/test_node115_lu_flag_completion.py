@@ -131,5 +131,25 @@ class FlagCompletionTests(unittest.TestCase):
             self.assertLess(max(addrs), int(rec["end"], 16))
 
 
+
+import unittest as _ut
+import importlib.util as _ilu
+from pathlib import Path as _Path
+_spec = _ilu.spec_from_file_location("node115_lu_flag_completion", _Path(__file__).resolve().parents[1] / "tools" / "node115_lu_flag_completion.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
+
+
+class ExpectExactTests(_ut.TestCase):
+    def test_expect_exact_bool_condition_and_str_msg(self):
+        for cond, msg in ((1, "x"), ("false", "x"), ([1], "x"), (True, 123), (False, None)):
+            with self.assertRaisesRegex(ValueError, "exact bool condition and str msg"):
+                TOOL_MOD.expect(cond, msg, [])
+        failures = []
+        TOOL_MOD.expect(True, "checked fact", failures)
+        self.assertEqual(failures, [])
+        TOOL_MOD.expect(False, "checked fact", failures)
+        self.assertEqual(failures, ["checked fact"])
+
 if __name__ == "__main__":
     unittest.main()

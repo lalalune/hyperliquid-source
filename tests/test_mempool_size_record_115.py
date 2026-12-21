@@ -125,7 +125,11 @@ class MempoolSizes(unittest.TestCase):
         from byte_progress import load_registry
         data = load_registry(ROOT)
         path = (HERE / "records.json").relative_to(ROOT).as_posix()
-        windows = [w for w in data["windows"] if w.get("evidence") == path]
+        # The collector remains in this packet. The line now has an aligned
+        # comparison. The original unequal body is still checked above.
+        current = HERE.parent / "RE-008-i3926-clocked-counts/records.json"
+        active = current.relative_to(ROOT).as_posix()
+        windows = [w for w in data["windows"] if w.get("evidence") in (path, active)]
         self.assertEqual([w["start"] for w in windows], [*m.NEW, m.WRITER])
         for w in windows:
             a, end = w["start"], w["end"]
@@ -137,24 +141,29 @@ class MempoolSizes(unittest.TestCase):
             src = w["source"]
             start, size = src["offset"], src["length"]
             self.assertEqual(src["encoding"], "binary")
-            for name in (src["path"], path):
+            for name in (src["path"], w["evidence"]):
                 self.assertEqual(data["evidence_sha256"][name], ref.sha((ROOT/name).read_bytes()))
             raw = (ROOT/src["path"]).read_bytes()[start:start+size]
             self.assertEqual(src["body_sha256"], ref.sha(raw))
             self.assertEqual(len(raw), size)
             if a in m.NEW:
+                self.assertEqual(w["evidence"], path)
                 row = self.by_addr[a]
                 self.assertEqual(raw, self.body(row))
                 self.assertEqual(size, end-a)
                 self.assertEqual(w["relocations"],
                                  dict(path=path, pointer=["records", m.NEW.index(a), "relocations"]))
             else:
-                self.assertEqual(w["comparison_mode"], "extent-mismatch")
-                self.assertNotIn("relocations", w)
-                self.assertNotEqual(size, end-a)
-                item = self.doc["unequal"]
-                self.assertEqual(item["source_sha256"], ref.sha(raw))
-                self.assertEqual(item["source_length"], size)
+                self.assertEqual(w["evidence"], active)
+                self.assertNotIn("comparison_mode", w)
+                self.assertEqual(w["relocations"], dict(path=active, pointer=["records", 0, "relocations"]))
+                self.assertEqual(size, end-a)
+                item, = json.loads(current.read_bytes())["records"]
+                self.assertEqual(item["source_body_sha256"], ref.sha(raw))
+                self.assertEqual(item["target_body_sha256"], w["target_body_sha256"])
+                historic = self.doc["unequal"]
+                self.assertNotEqual(historic["source_length"], size)
+                self.assertEqual(historic["source_sha256"], ref.sha((HERE / "writer.bin").read_bytes()))
 
     def test_bounds_frames_and_placements(self):
         image = m.q.stream.target()

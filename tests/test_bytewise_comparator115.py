@@ -368,3 +368,31 @@ def test_non_buffer_spellings_refused():
     assert m.compare(bytearray(b"ab"), b"ab") == 0
     assert m.compare(memoryview(bytearray(b"ab")), b"ab") == 0
     assert m.find_short_successor(bytearray(b"ab")) == b"b"
+
+
+def test_multibyte_element_views_refused():
+    # tobytes() expanded a 16-bit element in native byte order, so
+    # array("H", [0x6261]) compared equal to b"ab" though the
+    # caller supplied one element, not a two-byte key span.
+    from array import array
+
+    for view in (memoryview(array("H", [0x6261])),
+                 memoryview(b"abcd").cast("H"),
+                 memoryview(array("I", [0x64636261]))):
+        for call in (lambda: m.compare(view, b"ab"),
+                     lambda: m.compare(b"ab", view),
+                     lambda: m.reverse_compare(view, b"ab"),
+                     lambda: m.equal_without_timestamp(view, b"ab"),
+                     lambda: m.find_short_successor(view),
+                     lambda: m.find_shortest_separator(view, b"c"),
+                     lambda: m.is_same_length_immediate_successor(
+                         view, b"ac")):
+            try:
+                call()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("multi-byte view accepted")
+    # Single-byte views (including signed-byte format) keep working.
+    assert m.compare(memoryview(b"ab").cast("b"), b"ab") == 0
+    assert m.compare(memoryview(bytearray(b"ab")), b"ab") == 0

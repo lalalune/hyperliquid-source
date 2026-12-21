@@ -380,5 +380,31 @@ class FullRun(unittest.TestCase):
         self.assertIsNone(T.equivalence_reason(image, va, "imm-bit0", live.va))
 
 
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del memory.heap crashed reset() with AttributeError only
+        # after the stack was already refilled; del rng.s crashed
+        # next()/below()/raw() raw.
+        rng = T.Rng(7)
+        del rng.s
+        with self.assertRaises(ValueError):
+            rng.next()
+        with self.assertRaises(ValueError):
+            rng.below(10)
+        memory = T.Memory(None)
+        memory.stack[0] = 0
+        del memory.heap
+        with self.assertRaises(ValueError):
+            memory.reset()
+        self.assertEqual(memory.stack[0], 0)
+        with self.assertRaises(ValueError):
+            memory.write(T.HEAP_BASE, 8, 1)
+        self.assertEqual(T.Rng(7).next(), T.Rng(7).next())
+        memory = T.Memory(None)
+        memory.write(T.HEAP_BASE, 8, 0x1122334455667788)
+        self.assertEqual(memory.read(T.HEAP_BASE, 8),
+                         0x1122334455667788)
+
+
 if __name__ == "__main__":
     unittest.main()

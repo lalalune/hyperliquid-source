@@ -27,6 +27,18 @@ def _s64(value):
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
+def _field(obj, name):
+    # A modelled field deleted after construction is a malformed
+    # spelling like any other rewritten field: refuse with
+    # ValueError instead of crashing raw with AttributeError.
+    # Only fields the predicate actually reads go through here,
+    # so an unread deleted field (elem_index off the group-0
+    # arm, selector with no nonempty later group) stays unread.
+    if name not in obj.__dict__:
+        raise ValueError("predicate is missing field %r" % name)
+    return obj.__dict__[name]
+
+
 def _exact_int(value, name):
     # Stored fields are exact integers: bool is an int subclass, so
     # True/False would otherwise alias 1/0, and float/str/None crash
@@ -62,11 +74,12 @@ class LaterGroupPredicate:
         # The entries array is re-read on every entry read: a
         # predicate rewritten after construction (or by the
         # selector) must still hold the exact array shape.
-        if type(self.entries) not in (list, tuple):
+        entries = _field(self, "entries")
+        if type(entries) not in (list, tuple):
             raise ValueError("entries must be an exact list/tuple")
-        if index < 0 or index >= len(self.entries):
+        if index < 0 or index >= len(entries):
             raise ValueError("entry index out of range: %d" % index)
-        entry = self.entries[index]
+        entry = entries[index]
         # An entry is a (begin, end) qword pair. Unpacking alone
         # is shape-blind: a two-byte bytes entry reads as its byte
         # values, a two-key dict as its keys, and a list aliases
@@ -92,15 +105,16 @@ class LaterGroupPredicate:
         if type(self) is not LaterGroupPredicate:
             raise ValueError("predicate is not an exact "
                              "LaterGroupPredicate")
-        count = _s32(_exact_int(self.count, "count"))
-        if type(self.group) is not int or self.group < 0:
+        count = _s32(_exact_int(_field(self, "count"), "count"))
+        raw_group = _field(self, "group")
+        if type(raw_group) is not int or raw_group < 0:
             raise ValueError("group must be a non-negative index")
-        group = self.group & MASK32
+        group = raw_group & MASK32
         if group == 0:
             begin, end = self._entry(0)
             diff = _s64(end - begin)
             last = ((_s64(diff >> 3) & MASK32) - 1) & MASK32
-            if _exact_int(self.elem_index, "elem_index") & MASK32 != last:
+            if _exact_int(_field(self, "elem_index"), "elem_index") & MASK32 != last:
                 return 1
             if count <= 1:
                 return 0
@@ -113,9 +127,10 @@ class LaterGroupPredicate:
         while count > nxt:
             begin, end = self._entry(nxt)
             if begin != end:
-                if not callable(self.selector):
+                selector = _field(self, "selector")
+                if not callable(selector):
                     raise ValueError("selector is not callable")
-                verdict = self.selector(nxt)
+                verdict = selector(nxt)
                 # The oracle contract is exactly 0 or 1: a truthy
                 # string/list or a 2 must not silently decide
                 # against the element, and a falsy []/None must

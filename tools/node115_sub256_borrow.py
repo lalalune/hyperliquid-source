@@ -37,6 +37,10 @@ FRAME_PINS = {
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -357,9 +361,9 @@ def build_records(data):
     require(sha(data) == SHA, 'node #115 digest mismatch')
     secs = sections(data)
     texts = [s for s in secs if s['name'] == '.text']
-    require(len(texts) == 1 and texts[0]['flags'] & 4
+    require(bool(len(texts) == 1 and texts[0]['flags'] & 4
             and texts[0]['address'] == 0x1419300
-            and texts[0]['address'] + texts[0]['size'] == 0x63f0a00,
+            and texts[0]['address'] + texts[0]['size'] == 0x63f0a00),
             'target .text mapping changed')
     frames, fdes = check_frames(data, secs)
     body = read_va(data, secs, START, END - START)

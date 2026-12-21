@@ -59,19 +59,21 @@ TABLE_ADDR = 0x931ABC
 BODY_ADDR = 0x57AE540
 
 # Jump-table targets in input-tag order, read from the binary
-# (packet table.txt / records.json).
-CASE_ADDRS = [
+# (packet table.txt / records.json). Read-only tuples: these pin
+# the dispatch, so an importer must not rewrite a case address
+# or output tag before widen() reads it.
+CASE_ADDRS = (
     0x57AE5D0, 0x57AE5DC, 0x57AE59D, 0x57AE5B7, 0x57AE570,
     0x57AE5E9, 0x57AE604, 0x57AE5C3, 0x57AE621, 0x57AE58A,
     0x57AE612, 0x57AE565, 0x57AE57D, 0x57AE5F7, 0x57AE558,
     0x57AE5AA, 0x57AE553, 0x57AE553, 0x57AE638, 0x57AE63D,
     0x57AE62E, 0x57AE633,
-]
+)
 
-OUT_TAGS = [
+OUT_TAGS = (
     0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3,
     4, 5, 5, 6, 6, 8, 8, 7, 9, 10, 11,
-]
+)
 
 _MASK64 = (1 << 64) - 1
 

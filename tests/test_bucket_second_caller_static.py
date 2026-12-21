@@ -234,6 +234,22 @@ class BucketSecondCallerPacketTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             TOOL_MOD.analyze(bytes(bad_pin))
 
+import unittest as _ut
+import importlib.util as _ilu
+from pathlib import Path as _Path
+_spec = _ilu.spec_from_file_location("bucket_second_caller_static", _Path(__file__).resolve().parents[1] / "tools" / "bucket_second_caller_static.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
 
-if __name__ == '__main__':
-    unittest.main()
+class ExpectExactTests(_ut.TestCase):
+    def test_expect_exact_lists_and_str_label(self):
+        for found, wanted, label in (("x", [], "l"), ([], (), "l"), ([], [], 123), ([], [], None)):
+            with self.assertRaisesRegex(ValueError, "exact list found/wanted and str label"):
+                TOOL_MOD.expect(found, wanted, label)
+        entry = {"site": "0x1", "base": "rsp", "disp": 8}
+        self.assertEqual(TOOL_MOD.expect([entry], [("0x1", "rsp", 8)], "census"), [entry])
+        with self.assertRaisesRegex(ValueError, "census drift"):
+            TOOL_MOD.expect([entry], [], "census")
+
+if __name__ == "__main__":
+    _ut.main()

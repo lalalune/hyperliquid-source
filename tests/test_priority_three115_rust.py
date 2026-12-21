@@ -26,6 +26,14 @@ class PriorityThreeRustTests(unittest.TestCase):
     self.assertEqual(a,[1,4100,t.engine.MASK,0,0,*[int.from_bytes(struct.pack('<d',v),'little') for v in values],0])
   for args in ((0,0,(0,0,0)),(4096,t.engine.MASK,(0,0,0)),(4096,0,(256,0,0))):
    with self.assertRaises(ValueError):t.native_projection(self.prefix,*args)
+ def test_projection_refuses_inexact_cursor_count_and_values_container(self):
+  class WideInt(int):pass
+  for cursor,count in [(True,7),(4096.0,7),(WideInt(4096),7),(4096,False),(4096,7.0),(4096,WideInt(7))]:
+   with self.assertRaisesRegex(ValueError,'exact integers'):t.native_projection(self.prefix,cursor,count,(7,11,13))
+  for values in [{0:7,1:11,2:13},{7,11,13},'abc',None]:
+   with self.assertRaisesRegex(ValueError,'Three raw u8'):t.native_projection(self.prefix,4096,7,values)
+  with self.assertRaises(ValueError):t.native_projection(self.prefix,-4096,7,(7,11,13))
+  self.assertTrue(t.native_projection(self.prefix,4096,7,[7,11,13])['selected_path'])
  def test_captured_input_refused_before_compiler_or_object_dispatch(self):
   p=t.ROOT/t.BINARY
   with self.assertRaises(ValueError):t.own_machine(p)

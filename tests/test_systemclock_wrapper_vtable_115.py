@@ -250,3 +250,47 @@ def test_chain_canonicals():
     assert m.CHAIN_CANONICAL[19] == (0x64ECF80, 0x5D4D490)
     assert m.CHAIN_CANONICAL[23] == (0x64ED5F8, 0x5DD41A0)
     assert m.CHAIN_CANONICAL[24] == (0x64ED3E8, 0x5D4B100)
+
+def test_vtable_slot_exact_stored_keys():
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    # A float/bool key equal to a slot is not the stored slot,
+    # and a float/bool slot argument does not alias it either:
+    # both read as a null slot.
+    assert m.slot_address({15: (0x123, "x")}, 15) == 0x123
+    assert m.slot_address({15.0: (0x123, "x")}, 15) is None
+    assert m.slot_address({15: (0x123, "x")}, 15.0) is None
+    assert m.slot_address({1: (0x123, "x")}, True) is None
+    wrap = m.SystemClockWrapper(target=m.PosixClock())
+    assert wrap.call_slot(15) == "DefaultClock"
+    assert wrap.slot_ptr(15) == 0x5D32A30
+    wrap.vtable = {15.0: lambda: "respelled"}
+    try:
+        wrap.call_slot(15)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("float vtable slot key dispatched")
+    wrap = m.SystemClockWrapper(target=m.PosixClock())
+    wrap.slot_fn = {15.0: (0x123, "x")}
+    assert wrap.slot_ptr(15) is None
+    # Respelled vtable/slot_fn fields refuse; the field an arm
+    # never reads stays unread.
+    for name, call in (("vtable", lambda w: w.call_slot(15)),
+                       ("slot_fn", lambda w: w.slot_ptr(15))):
+        try:
+            call(respell(m.SystemClockWrapper(
+                target=m.PosixClock()), name))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("respelled %s accepted" % name)
+    assert respell(m.SystemClockWrapper(
+        target=m.PosixClock()), "slot_fn").call_slot(15) == "DefaultClock"
+    assert respell(m.SystemClockWrapper(
+        target=m.PosixClock()), "vtable").slot_ptr(15) == 0x5D32A30

@@ -676,6 +676,37 @@ def test_deleted_memory_fields_refused():
     check(trace["state_null"] is True, "intact Memory null state")
 
 
+def test_respelled_memory_fields_refused():
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: respelled fields refuse like deleted ones,
+    # before any free lands.
+    class Resp(str):
+        pass
+
+    def respell(obj, name):
+        obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+        return obj
+
+    for field in ("_bytes", "_next", "freed", "live"):
+        mem = respell(m.Memory(), field)
+        try:
+            m.big_dispose(mem, 0x1000, {})
+        except ValueError:
+            check(True, "respelled Memory.%s refused" % field)
+        else:
+            check(False, "respelled Memory.%s refused" % field)
+    mem = respell(m.Memory(), "freed")
+    try:
+        m.cleanable_init(mem, 0x1000)
+    except ValueError:
+        check(True, "respelled Memory.freed refused in cleanable_init")
+    else:
+        check(False, "respelled Memory.freed refused in cleanable_init")
+    # An intact Memory still disposes a null state plainly.
+    trace = m.big_dispose(m.Memory(), 0x1000, {})
+    check(trace["state_null"] is True, "intact Memory null state")
+
+
 def main():
     test_pair_less_and_depth()
     test_pair_qword_spellings()
@@ -695,6 +726,7 @@ def main():
     test_big_dispose_refuses_unresolvable_and_cyclic_shapes()
     test_vtables_and_typeinfo()
     test_deleted_memory_fields_refused()
+    test_respelled_memory_fields_refused()
     print("all %d checks passed" % CHECKS)
     return 0
 

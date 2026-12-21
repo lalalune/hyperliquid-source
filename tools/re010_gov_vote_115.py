@@ -337,6 +337,11 @@ class Image:
         return self.data[off:off + size]
 
     def expect(self, va, pattern, executable=True):
+        # A bool/str va, non-bytes pattern or non-bool executable was
+        # read/compared unchecked, so a malformed anchor check could
+        # pass or crash unclearly instead of refusing.
+        if type(va) is not int or type(pattern) is not bytes or type(executable) is not bool:
+            raise ValueError('expect requires exact int va, bytes pattern and bool executable')
         raw = self.read(va, len(pattern), executable)
         require(raw == pattern, 'instruction or data anchor mismatch at ' + hex(va))
         return raw

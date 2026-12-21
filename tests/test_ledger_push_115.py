@@ -315,5 +315,33 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del table.vals crashed insert() with AttributeError
+        # only after the control byte had already been set;
+        # del table.mask crashed set_ctrl after ctrl moved.
+        rng = t.Rng(7)
+        del rng.s
+        with self.assertRaises(ValueError):
+            rng.next()
+        tb = t.RawTable(8)
+        del tb.vals
+        with self.assertRaises(ValueError):
+            tb.insert(0x55 << 57 | 3, 9)
+        self.assertEqual(tb.ctrl[3], 0xff)
+        tb = t.RawTable(8)
+        del tb.mask
+        with self.assertRaises(ValueError):
+            tb.set_ctrl(3, 0x55)
+        self.assertEqual(tb.ctrl[3], 0xff)
+        tb = t.RawTable(8)
+        del tb.ctrl
+        with self.assertRaises(ValueError):
+            tb.copy()
+        tb = t.RawTable(8)
+        self.assertEqual(tb.insert(0x55 << 57 | 3, 9), 3)
+        self.assertEqual(tb.vals[3], 9)
+
+
 if __name__ == '__main__':
     unittest.main()

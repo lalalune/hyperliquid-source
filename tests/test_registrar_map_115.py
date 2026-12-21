@@ -305,5 +305,34 @@ class NativeWidthExactnessTests(unittest.TestCase):
         self.assertIn(a1, mem.cells)
 
 
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del memory.ops crashed alloc()/free() with AttributeError
+        # only after next_addr/cells had already moved; del
+        # map.addr crashed _get() raw.
+        mem = m.Memory()
+        del mem.ops
+        with self.assertRaises(ValueError):
+            mem.alloc(0x20)
+        self.assertEqual(mem.cells, {})
+        self.assertEqual(mem.next_addr, 0x1000000)
+        mem = m.Memory()
+        addr = mem.alloc(0x20)
+        del mem.ops
+        with self.assertRaises(ValueError):
+            mem.free(addr, 0x20)
+        self.assertIn(addr, mem.cells)
+        reg = m.RegistrarMap(m.Memory())
+        del reg.addr
+        with self.assertRaises(ValueError):
+            reg._get(0)
+        mem = m.Memory()
+        addr = mem.alloc(0x20)
+        mem.put(addr, 0, 0x1122334455667788)
+        self.assertEqual(mem.get(addr, 0), 0x1122334455667788)
+        mem.free(addr, 0x20)
+        self.assertNotIn(addr, mem.cells)
+
+
 if __name__ == "__main__":
     unittest.main()

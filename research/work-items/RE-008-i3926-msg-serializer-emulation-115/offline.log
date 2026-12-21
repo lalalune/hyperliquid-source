@@ -1,0 +1,32 @@
+binary sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 ok
+fdes verified=35 primary=0x5a758f0..0x5a77000 (5904 B)
+jump_table va=0x9397f8 entries=46 sentinel=0x5a772da ok
+relocations verified=11 tls_loc=library/std/src/thread/local.rs:479:25 ok
+vectors verified=65 variants=46/46 executed_fdes=27/27 fs_ops=9/9 total_steps=26897 sha256=7c917e70d4088fd3c904c75409ca3db2673e4c4fcdaadf3fd7b6c4efc476cecf ok
+error_path field_err_short_circuit=hardfork err_tag=0x8000000000000005 drop_sv=1 native_drop=0x5a517f0 ok
+error_path oom_unit_tag1=handle_alloc_error(1,30) ok
+error_path tls_null_tag0=panic(0x64c2540) ok
+elf_mutant E01 va=0x5a7592c vector=V001 killed ok (Hardfork variant literal 'H'->'X' at 0x5a7592c)
+elf_mutant E02 va=0x5a75f96 vector=V016 killed ok (BlockTcQcRound qc_round offset +0x8->+0x10 at 0x5a75f96)
+elf_mutant E03 va=0x5a76b1b vector=V051 killed ok (TxUnexpectedBroadcaster tx_hash offset +0x15->+0x1 at 0x5a76b1b)
+elf_mutant E04 va=0x5a75a24 vector=V060 killed ok (TxTooLarge tx_hash offset +0x10->+0x8 at 0x5a75a24)
+elf_mutant E05 va=0x4feb7d6 vector=V046 killed ok (Option<NodeIp> tag compare 1->0 at 0x4feb7d6)
+elf_mutant E06 va=0x4feb3bc vector=V045 killed ok (NodeIp 'Ip' key len 2->1 at 0x4feb3bc)
+elf_mutant E07 va=0x5a75e8a vector=V041 killed ok (NodeMsgDeserialize variant len 0x12->0x11 at 0x5a75e8a)
+elf_mutant E08 va=0x4d52361 vector=V001 killed ok (Hardfork 'version' key len 7->6 at 0x4d52361)
+elf_mutant E09 va=0x4e1c08c vector=V008 killed ok (serialize_raw skip_leading_zeros false->true at 0x4e1c08c)
+elf_mutant E10 va=0x5a765d5 vector=V011 killed ok (QcNoQuorum/TcNoQuorum tail 'um'->'uX' at 0x5a765d5)
+elf_mutant E11 va=0x50a2478 vector=V043 killed ok (Ipv4Addr 1-digit threshold 9->10 at 0x50a2478)
+elf_mutant E12 va=0x5a7673a vector=V064 killed ok (CertifiedRoundsOutOfOrder parent offset +0x10->+0x18 at 0x5a7673a)
+rust_baseline isolated_test=msg_serializer_emulation_115 rc=0 ok
+rust_mutant R01 rc=101 killed ok (swap Hardfork field order (round before version))
+rust_mutant R02 rc=101 killed ok (regress BlockTcQcRound from struct variant to tuple/newtype variant)
+rust_mutant R03 rc=101 killed ok (regress ValidatorIPMismatch.node_ip from NodeIp wrapper to bare IPv4)
+rust_mutant R04 rc=101 killed ok (invert ValidatorIPMismatch.expected_ip Option polarity)
+rust_mutant R05 rc=101 killed ok (swap TxUnexpectedBroadcaster field order to memory order)
+rust_mutant R06 rc=101 killed ok (swap TxTooLarge field order to memory order)
+rust_mutant R07 rc=101 killed ok (change lowercase hex table to uppercase)
+rust_mutant R08 rc=101 killed ok (omit 0x prefix in format_hex_prefixed)
+rust_mutant R09 rc=101 killed ok (corrupt unit variant name QcNoQuorum)
+rust_mutant R10 rc=101 killed ok (swap certified_parent_round and committed_round values)
+summary status=PASS vectors=65 elf_mutants=12 rust_mutants=10

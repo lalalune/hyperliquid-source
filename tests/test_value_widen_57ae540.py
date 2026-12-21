@@ -261,6 +261,23 @@ def main():
     check(out_flat == bytearray(24),
           "refused output slot left unwritten")
 
+    # The dispatch tables pin the binary's jump targets and output
+    # tags: as mutable lists an importer could rewrite a case
+    # address or output tag (OUT_TAGS[18] = 99 made tag 18 write
+    # tag 99) before widen() reads them. They are read-only.
+    check(type(CASE_ADDRS) is tuple and type(OUT_TAGS) is tuple,
+          "dispatch tables are read-only tuples")
+    for table in (CASE_ADDRS, OUT_TAGS):
+        try:
+            table[18] = 99
+        except TypeError:
+            check(True, "dispatch table mutation refused")
+        else:
+            check(False, "dispatch table mutation accepted")
+    unit_out = bytearray(24)
+    widen(bytes([18]) + bytes(31), unit_out)
+    check(unit_out[0] == 7, "tag 18 still writes output tag 7")
+
     print("%d checks pass" % CHECKS)
     return 0
 

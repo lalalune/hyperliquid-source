@@ -257,6 +257,108 @@ pub struct CheckpointBlockReport {
     pub pruned_linked_entries: usize,
 }
 
+/// Exempt `STATIC_CONFIG.aws_name` bitmask at `0x1563fe7` (`bt 0x2000800a1, rax` for `rax <= 0x21`):
+/// skips yesterday's `periodic_abci_states` cleanup for AWS name tags `{0, 5, 7, 19, 33}`.
+pub const PERIODIC_ABCI_CLEANUP_EXEMPT_AWS_MASK: u64 = 0x0000_0002_0008_00a1;
+
+/// Error returned by `#115` `0x1567ad0` (`calendar_hour`, GOT `0x64e0f58`) when `seconds_of_day`
+/// overflows `u8` hours (`>= 0xe1000` / `921_600`) or exceeds hour 24 (`>= 0x15f90` / `90_000`).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CalendarHourError {
+    /// `seconds_of_day >= 921_600` (`0xe1000` -> `0x1567b01` `TryFromIntError` unwrap).
+    U8Overflow { seconds_of_day: u32 },
+    /// `90_000 <= seconds_of_day < 921_600` (`0x15f90` -> `0x1567b26` `"hour out of range: {hour}"`).
+    OutOfRange { hour: u8 },
+}
+
+/// Exact `#115` `0x1567ad0` (`base/src/time.rs:57`) UTC hour extraction from `seconds_of_day`.
+/// Accepts leap-second hours `0..=24` (`seconds_of_day < 90_000`).
+pub const fn calendar_hour_115(seconds_of_day: u32) -> Result<u8, CalendarHourError> {
+    if seconds_of_day >= 0x000e_1000 {
+        return Err(CalendarHourError::U8Overflow { seconds_of_day });
+    }
+    let hour = (seconds_of_day / 3600) as u8;
+    if seconds_of_day >= 0x0001_5f90 {
+        return Err(CalendarHourError::OutOfRange { hour });
+    }
+    Ok(hour)
+}
+
+/// Outcome of the post-checkpoint daily `periodic_abci_states` cleanup gate
+/// (`0x5a080be..0x5a081e0` -> `0x1563fc0`).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PeriodicCleanupDecision {
+    /// `calendar_hour(now) < 2` (`0x5a080d0`: `cmp al, 2; jb 0x5a081e0`); `0x1563fc0` is bypassed.
+    SkippedBeforeHourTwo { hour: u8 },
+    /// Reached `0x1563fc0`, skipped because `chain_tag != 2` (`ChainName::Testnet`) or
+    /// `aws_name` is in [`PERIODIC_ABCI_CLEANUP_EXEMPT_AWS_MASK`] (`{0, 5, 7, 19, 33}`).
+    SkippedByGate,
+    /// Reached `0x1563fc0` with `chain_tag == 2` and non-exempt `aws_name`; probes `is_dir`
+    /// and invokes `remove_dir` on yesterday's `periodic_abci_states` directory.
+    EligibleForRemoval,
+}
+
+/// Evaluate `#115` `0x5a080be..0x5a081e0` + `0x1563fc0` on a checkpoint path.
+pub const fn evaluate_periodic_abci_cleanup(
+    now: ClockWords,
+    chain_tag: u8,
+    aws_name: u8,
+) -> Result<PeriodicCleanupDecision, CalendarHourError> {
+    let hour = match calendar_hour_115(now.seconds) {
+        Ok(h) => h,
+        Err(err) => return Err(err),
+    };
+    if hour < 2 {
+        return Ok(PeriodicCleanupDecision::SkippedBeforeHourTwo { hour });
+    }
+    if chain_tag != ChainName::Testnet.tag() {
+        return Ok(PeriodicCleanupDecision::SkippedByGate);
+    }
+    if aws_name <= 0x21 && ((PERIODIC_ABCI_CLEANUP_EXEMPT_AWS_MASK >> aws_name) & 1) != 0 {
+        return Ok(PeriodicCleanupDecision::SkippedByGate);
+    }
+    Ok(PeriodicCleanupDecision::EligibleForRemoval)
+}
+
+/// Exact 64-byte `visor_abci_state` snapshot packed by `0x5a07ec0` (`0x5a081e0..0x5a08250`)
+/// and `0x5a08720` (`0x5a08a40..0x5a08ab0`) before calling `0x5942b40`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct VisorAbciStateSnapshot {
+    pub scheduled_freeze_height: Option<u64>,
+    pub hardfork_version: u64,
+    pub initial_height: u64,
+    pub height: u64,
+    pub consensus_time: ClockWords,
+    pub wall_clock_time: ClockWords,
+}
+
+/// External clock and host configuration inputs observed by `0x5a07ec0` / `0x5a08720`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct EndOfBlockSelectorEnv {
+    pub now: ClockWords,
+    pub chain_tag: u8,
+    pub aws_name: u8,
+}
+
+/// Error returned by [`AbciEngine::select_end_of_block_root`] matching `#115` `0x5a07ec0` panics/traps.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum EndOfBlockSelectorError {
+    Plan(RootPlanError),
+    CalendarHour(CalendarHourError),
+}
+
+/// Complete observable outcome of `#115` `0x5a07ec0` / `0x5a08720`.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct EndOfBlockSelectorReport {
+    pub plan: RootPlan,
+    pub raw_digest: Option<Digest>,
+    pub checkpoint: Option<LinkedCheckpoint>,
+    pub periodic_cleanup: Option<PeriodicCleanupDecision>,
+    pub visor_snapshot: Option<VisorAbciStateSnapshot>,
+    /// `Some(daily_tar)` iff `0x5a08351..0x5a084f1` triggers EVM checkpoint maintenance (`0x4d98c40`).
+    pub evm_maintenance_daily_tar: Option<bool>,
+}
+
 /// Cohesive offline ABCI engine uniting `AbciState`, `HashSignatureTracker` (`S + 0x3e50`),
 /// quorum JSON sink (`ctx + 0x280`), local raw-root history (`ctx + 0x400`), and root selector cell (`0x6500098`).
 #[derive(Clone, Debug)]
@@ -274,6 +376,10 @@ pub struct AbciEngine {
     root_context_mode: u32,
     /// Stable single-owner projection of the mode-2 counter at ctx+0x458 -> +0x10.
     pub shared_height: u64,
+    /// Kept wall-clock timestamp at `ctx + 0x460..0x46c` for the 3-hour EVM maintenance gate (`0x5a0838e`).
+    pub last_evm_maintenance_time: ClockWords,
+    /// Daily EVM tar flag at `ctx + 0x46d` forwarded to `dispatch_evm_maintenance` (`0x5a0836d`).
+    pub daily_evm_tar: bool,
 }
 
 impl AbciEngine {
@@ -290,6 +396,12 @@ impl AbciEngine {
             selector_cell: RootSelectorCell::default(),
             seal_target: None,
             root_context_mode: 0,
+            last_evm_maintenance_time: ClockWords {
+                date_word: 0,
+                seconds: 0,
+                nanos: 0,
+            },
+            daily_evm_tar: false,
         }
     }
 
@@ -297,6 +409,137 @@ impl AbciEngine {
     pub fn with_root_context_mode(mut self, context_mode: u32) -> Self {
         self.root_context_mode = context_mode;
         self
+    }
+
+    /// Configure the kept EVM maintenance clock (`ctx + 0x460`) and daily tar flag (`ctx + 0x46d`).
+    pub fn with_evm_maintenance_state(mut self, last_time: ClockWords, daily_tar: bool) -> Self {
+        self.last_evm_maintenance_time = last_time;
+        self.daily_evm_tar = daily_tar;
+        self
+    }
+
+    /// Evaluate `#115` `0x5a07f2e` + `0x5a08351..0x5a084f1`:
+    /// - Mode 2 exits early before reading the clock or updating `last_evm_maintenance_time`.
+    /// - Different `date_word` triggers immediately without calling `calendar_hour_115`.
+    /// - Equal `date_word` checks `calendar_hour_115(now) / 3 != calendar_hour_115(last) / 3`.
+    /// - Updates `last_evm_maintenance_time = now` iff maintenance triggers.
+    pub fn check_evm_maintenance_due(
+        &mut self,
+        now: ClockWords,
+    ) -> Result<Option<bool>, CalendarHourError> {
+        if self.root_context_mode == 2 {
+            return Ok(None);
+        }
+        if now.date_word != self.last_evm_maintenance_time.date_word {
+            self.last_evm_maintenance_time = now;
+            return Ok(Some(self.daily_evm_tar));
+        }
+        let now_hour = calendar_hour_115(now.seconds)?;
+        let last_hour = calendar_hour_115(self.last_evm_maintenance_time.seconds)?;
+        if now_hour / 3 != last_hour / 3 {
+            self.last_evm_maintenance_time = now;
+            Ok(Some(self.daily_evm_tar))
+        } else {
+            Ok(None)
+        }
+    }
+
+    /// Project the exact 64-byte `visor_abci_state` snapshot built at `0x5a081e0..0x5a08250`.
+    pub fn visor_abci_state_snapshot(&self, wall_clock_time: ClockWords) -> VisorAbciStateSnapshot {
+        let consensus_time = self.state.clocks.map_or(
+            ClockWords {
+                date_word: 0,
+                seconds: 0,
+                nanos: 0,
+            },
+            |c| c.current,
+        );
+        VisorAbciStateSnapshot {
+            scheduled_freeze_height: self.state.hardfork_height,
+            hardfork_version: self.state.inner.loader_seq,
+            initial_height: self.state.inner.replay_initializer.initial_height,
+            height: self.state.height(),
+            consensus_time,
+            wall_clock_time,
+        }
+    }
+
+    /// Execute the complete `#115` `0x5a07ec0` / `0x5a08720` end-of-block root selector pipeline
+    /// in binary order: root plan, raw digest + 50-entry raw history retention (`0x5a03fa0`),
+    /// checkpoint serialization + linked BLAKE3 digest (`0x457cf60`), `hour >= 2` daily cleanup
+    /// gate (`0x1563fc0`), `visor_abci_state` snapshot (`0x5942b40`), 50-entry linked history
+    /// retention (`0x5a046f0`), and 3-hour / date-change EVM maintenance scheduling (`0x5a08351`).
+    pub fn select_end_of_block_root(
+        &mut self,
+        env: EndOfBlockSelectorEnv,
+        compute_raw: impl FnOnce(&AbciState) -> Digest,
+        serialize: impl FnOnce(&AbciState, CheckpointKind) -> Vec<u8>,
+    ) -> Result<EndOfBlockSelectorReport, EndOfBlockSelectorError> {
+        let height = self.state.height();
+        let plan = self
+            .root_plan(height)
+            .map_err(EndOfBlockSelectorError::Plan)?;
+        if self.root_context_mode == 2 {
+            return Ok(EndOfBlockSelectorReport {
+                plan,
+                raw_digest: None,
+                checkpoint: None,
+                periodic_cleanup: None,
+                visor_snapshot: None,
+                evm_maintenance_daily_tar: None,
+            });
+        }
+        if plan == RootPlan::Skip {
+            let evm_maintenance_daily_tar = self
+                .check_evm_maintenance_due(env.now)
+                .map_err(EndOfBlockSelectorError::CalendarHour)?;
+            return Ok(EndOfBlockSelectorReport {
+                plan,
+                raw_digest: None,
+                checkpoint: None,
+                periodic_cleanup: None,
+                visor_snapshot: None,
+                evm_maintenance_daily_tar,
+            });
+        }
+        let raw_digest = compute_raw(&self.state);
+        publish_into(&mut self.local_raw_history, height, raw_digest);
+
+        let (checkpoint, periodic_cleanup, visor_snapshot) =
+            if let RootPlan::Checkpoint(kind) = plan {
+                let serialized_state = serialize(&self.state, kind);
+                let linked_digest = compute_linked_l1_digest(&serialized_state, &raw_digest);
+                let cleanup = evaluate_periodic_abci_cleanup(env.now, env.chain_tag, env.aws_name)
+                    .map_err(EndOfBlockSelectorError::CalendarHour)?;
+                let visor = self.visor_abci_state_snapshot(env.now);
+                publish_into(&mut self.linked_history, height, linked_digest);
+                (
+                    Some(LinkedCheckpoint {
+                        kind,
+                        serialized_state,
+                        height,
+                        linked_digest,
+                        raw_digest,
+                    }),
+                    Some(cleanup),
+                    Some(visor),
+                )
+            } else {
+                (None, None, None)
+            };
+
+        let evm_maintenance_daily_tar = self
+            .check_evm_maintenance_due(env.now)
+            .map_err(EndOfBlockSelectorError::CalendarHour)?;
+
+        Ok(EndOfBlockSelectorReport {
+            plan,
+            raw_digest: Some(raw_digest),
+            checkpoint,
+            periodic_cleanup,
+            visor_snapshot,
+            evm_maintenance_daily_tar,
+        })
     }
 
     /// Re-evaluate the tracker against updated support using the same

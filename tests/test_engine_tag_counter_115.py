@@ -111,5 +111,14 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact'):
             packet.render(ResultDict(a=1))
 
+    def test_slot_and_va_must_fit_unsigned_qword(self):
+        # A slot/VA is a native qword address: -1 or 1 << 64 names no
+        # address, so it must be refused rather than matching nothing.
+        data = b'\x90' * 16
+        for fn in (packet.slot_calls, packet.location):
+            for value in (-1, 1 << 64):
+                with self.assertRaisesRegex(ValueError, 'qword'):
+                    fn(data, value)
+
 if __name__ == '__main__':
     unittest.main()
