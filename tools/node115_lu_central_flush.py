@@ -141,7 +141,14 @@ def fail(msg):
 
 
 def text_bytes(data, va, n):
-    return data[va - 0x1000:va - 0x1000 + n]
+    # .text file offset = VA - 0x1000; va below 0x1000 sliced from
+    # the tail, n<=0 returned empty/long bytes, bool va/n aliased 1.
+    if type(va) is not int or type(n) is not int or n <= 0:
+        raise TypeError("text_bytes requires exact int va and positive int n")
+    off = va - 0x1000
+    if off < 0 or off + n > len(data):
+        raise ValueError("text_bytes range out of bounds")
+    return data[off:off + n]
 
 
 def sections(data):
