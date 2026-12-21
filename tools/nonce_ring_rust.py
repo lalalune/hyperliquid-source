@@ -44,6 +44,10 @@ def own_machine(path):
 
 
 def evaluate(machine,values,head,count,offset=0):
+    # values is the raw u64 storage array, as in native.ordered: bytes
+    # would be read as byte values, a dict by its keys and a set in
+    # arbitrary order, none of which are nonce slots.
+    if type(values) is not list and type(values) is not tuple:raise ValueError('values must be an exact list/tuple')
     capacity=len(values)
     if type(offset) is not int or not 0<=offset<8:raise ValueError('Synthetic alignment offset must be0..7')
     if any(type(v) is not int or not 0<=v<1<<64 for v in values):raise ValueError('Raw u64 storage values required')
