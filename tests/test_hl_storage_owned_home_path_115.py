@@ -511,5 +511,59 @@ class Loader(unittest.TestCase):
             rig[0].run(tool.CTOR, {tool.RDI: tool.STRUCT})
 
 
+class VerifyModelExactInputs(unittest.TestCase):
+    hay = b"ab" + b"heckpoint" + b"zz"
+
+    def test_exact_inputs_unchanged(self):
+        self.assertEqual(tool.verify_model(self.hay, tool.REST, 1, 1, 0), 1)
+        self.assertEqual(tool.verify_model(self.hay, tool.REST, 1, 1, 1), 0)
+        # The flag is a dword: bits above bit 31 are not part of it.
+        self.assertEqual(
+            tool.verify_model(self.hay, tool.REST, 1, 1, 1 << 32), 1)
+        # Mask bits above the 16 candidate bits stay ignored.
+        self.assertEqual(
+            tool.verify_model(self.hay, tool.REST, 1, 1 | (1 << 16), 0), 1)
+        self.assertEqual(
+            tool.verify_model(bytearray(self.hay), bytearray(tool.REST),
+                              1, 1, 0), 1)
+        self.assertEqual(
+            tool.verify_model(memoryview(self.hay), memoryview(tool.REST),
+                              1, 1, 0), 1)
+
+    def test_nonzero_flag_reads_nothing_else(self):
+        self.assertEqual(tool.verify_model("x", "y", True, True, 1), 0)
+
+    def test_bool_float_and_subclass_scalars_refused(self):
+        class LyingFlag(int):
+            def __and__(self, other):
+                return 0
+
+        class LyingMask(int):
+            def __rshift__(self, other):
+                return 1
+
+        for flag in (True, 0.0, LyingFlag(1)):
+            with self.assertRaises(ValueError):
+                tool.verify_model(self.hay, tool.REST, 1, 1, flag)
+        for offset in (True, 1.0, -1):
+            with self.assertRaises(ValueError):
+                tool.verify_model(self.hay, tool.REST, offset, 1, 0)
+        for mask in (True, 1.0, LyingMask(0)):
+            with self.assertRaises(ValueError):
+                tool.verify_model(self.hay, tool.REST, 1, mask, 0)
+
+    def test_non_bytes_hay_and_rest_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        for hay, rest in (("abheckpointzz", "heckpoint"),
+                          (list(self.hay), list(tool.REST)),
+                          (LyingBytes(self.hay), tool.REST),
+                          (self.hay, LyingBytes(tool.REST)),
+                          (memoryview(self.hay)[::2], tool.REST)):
+            with self.assertRaises(ValueError):
+                tool.verify_model(hay, rest, 1, 1, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
