@@ -29,6 +29,24 @@ class TestChainKeyContexts(unittest.TestCase):
                 self.assertLessEqual(row['fde']['start'], literal['load_and_store_site'])
                 self.assertLess(literal['load_and_store_site'], row['fde']['end'])
 
+    def test_load_pattern_requires_exact_qword_addresses(self):
+        class VA(int):
+            pass
+        for site, destination in ((True, 0x455a90), (0x24062ae, True),
+                                  (VA(0x24062ae), 0x455a90),
+                                  (-1, 0x455a90), (0x24062ae, -8),
+                                  (1 << 64, 0x455a90), (0, 1 << 64)):
+            with self.assertRaisesRegex(ValueError, 'exact qword address'):
+                module._load_pattern(site, destination)
+        with self.assertRaisesRegex(ValueError, 'signed dword'):
+            module._load_pattern(0, 1 << 63)
+        self.assertEqual(module._load_pattern(0x24062ae, 0x455a90).hex(),
+                         '0f1005dbf704fe0f11')
+
+    def test_extract_requires_exact_bytes(self):
+        with self.assertRaisesRegex(ValueError, 'exact bytes'):
+            module.extract(bytearray(b'not the pinned artifact'))
+
     def test_rejects_wrong_target_digest(self):
         with self.assertRaisesRegex(ValueError, 'target digest mismatch'):
             module.extract(b'not the pinned artifact')
