@@ -327,5 +327,30 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             TOOL_MOD.fail("checked fact")
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        image = object.__new__(tool.Image)
+        image.data = b"0123456789abcdef"
+        image.secs = []
+        image.mapped = [(0, 0, 16, ".text")]
+        image.text = {"address": 0, "offset": 0, "size": 16}
+        image.relative = {}
+        image.imports = {}
+        return image
+
+    def test_deleted_fields_refuse_with_value_error(self):
+        # del image.data crashed read() with AttributeError after
+        # the section lookup had already succeeded.
+        image = self._image()
+        del image.data
+        with self.assertRaises(ValueError):
+            image.read(0, 4)
+        image = self._image()
+        del image.mapped
+        with self.assertRaises(ValueError):
+            image.section_of(0)
+        self.assertEqual(self._image().read(4, 4), b"4567")
+
 if __name__ == "__main__":
     unittest.main()
