@@ -657,6 +657,83 @@ def test_exact_stored_slots_required():
     assert arena.grow(0x2000) == REGION
     assert arena.used == 100 + 0x2000
 
+def test_live_descriptor_slots_must_hold_descriptors():
+    # Every live descriptor slot of a real deque holds a
+    # constructed descriptor: middle nodes are full, the start
+    # node is full from start.cur on, the finish node is full
+    # up to finish.cur.  A live slot with no descriptor made
+    # grow return the region while elements() silently walked
+    # past the missing descriptors.
+    def refuse(mutate, counts=(32, 32, 3), map_size=8,
+               start_index=1, start_skip=0):
+        hooks, calls = make_hooks()
+        arena = make_arena(hooks, list(counts), map_size=map_size,
+                           start_index=start_index,
+                           start_skip=start_skip, used=100)
+        mutate(arena)
+        before = (arena.finish_cur, arena.used,
+                  {k: dict(v) for k, v in arena.chunks.items()},
+                  list(arena.map_slots))
+        try:
+            arena.elements()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("missing live descriptor walked")
+        try:
+            arena.grow(0x800)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("missing live descriptor grew")
+        assert (arena.finish_cur, arena.used,
+                {k: dict(v) for k, v in arena.chunks.items()},
+                list(arena.map_slots)) == before
+        # The cleanup pad unmaps the produced region; the
+        # refusal lands before any operator_new call.
+        assert ("munmap", REGION, 0x800) in calls
+        assert not [c for c in calls if c[0] == "new"]
+
+    mid = lambda a: a.map_slots[2]
+    # Middle slot respelled to a chunk with no contents entry.
+    refuse(lambda a: a.map_slots.__setitem__(2, 0x900000))
+    # Middle chunk contents dropped entirely.
+    refuse(lambda a: a.chunks.pop(mid(a)))
+    # One live offset dropped from a middle chunk.
+    refuse(lambda a: a.chunks[mid(a)].pop(160))
+    # One live offset dropped from the finish chunk.
+    refuse(lambda a: a.chunks[a.finish_first].pop(16))
+    # One live offset dropped from the start chunk.
+    refuse(lambda a: a.chunks[a.start_first].pop(320), start_skip=5)
+    # Start chunk contents dropped entirely.
+    refuse(lambda a: a.chunks.pop(a.start_first))
+    # The auxiliary path refuses before installing a chunk.
+    refuse(lambda a: a.chunks[a.map_slots[14]].pop(0),
+           counts=(32, 32, 31), map_size=16, start_index=13)
+
+    # Controls: complete states grow as before, including a
+    # middle slot respelled together with its full contents
+    # (the chunk simply lives elsewhere) and the auxiliary
+    # recenter path; the fabricated field-only throws keep
+    # their native precedence.
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [32, 32, 3], map_size=8,
+                       start_index=1, used=100)
+    arena.chunks[0x900000] = arena.chunks.pop(arena.map_slots[2])
+    arena.map_slots[2] = 0x900000
+    assert arena.grow(0x800) == REGION
+    assert len(arena.elements()) == 68
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [32, 32, 31], map_size=16,
+                       start_index=13, used=100)
+    assert arena.grow(0x800) == REGION
+    assert len(arena.elements()) == 96
+    test_length_error_at_deque_max_size()
+    test_map_growth_size_check_bad_alloc()
+    test_map_growth_size_check_bad_array_new_length()
+    test_aux_zero_map_size_allocates_three_slots()
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
