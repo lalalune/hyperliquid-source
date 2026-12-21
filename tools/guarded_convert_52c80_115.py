@@ -143,6 +143,15 @@ def guarded_convert(owner, memory, events=None):
     _exact_memory(memory)
     if events is not None and type(events) is not list:
         raise ValueError("events must be an exact list")
+    # The owner record is a dict (a subclass stays readable, per
+    # the load-order pin): a list/set/tuple merely containing the
+    # field name passes the exact-key scan in _owner_field and
+    # then crashes raw with TypeError on the subscript, and a
+    # foreign mapping spells the +0x9c8 member and slots through
+    # its own __getitem__. Refuse non-dict owners before the
+    # acquire is reported.
+    if not isinstance(owner, dict):
+        raise ValueError("owner must be a dict")
     mutex = _owner_field(owner, "mutex_0x9c8")
     if events is not None:
         events.append(("acquire", mutex))
