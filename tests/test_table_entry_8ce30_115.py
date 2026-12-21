@@ -10,6 +10,8 @@ repository root:
 """
 
 import sys
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -155,7 +157,16 @@ def main():
              "float entry refused"),
             ({"table_begin_0x988": [1 + 0j],
               "table_end_0x990": ["x"]}, 0,
-             "complex entry refused")):
+             "complex entry refused"),
+            ({"table_begin_0x988": [Decimal(1)],
+              "table_end_0x990": ["x"]}, 0,
+             "Decimal entry refused"),
+            ({"table_begin_0x988": [Decimal(0)],
+              "table_end_0x990": ["x"]}, 0,
+             "Decimal null entry refused"),
+            ({"table_begin_0x988": [Fraction(1, 1)],
+              "table_end_0x990": ["x"]}, 0,
+             "Fraction entry refused")):
         try:
             table_entry(owner, index)
             check(name, False)
