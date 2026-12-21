@@ -1,0 +1,62 @@
+target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exact_fdes: 30/30 verified (target=7, helper=22, leaf=1, readelf_verified=30/30)
+anchors: relative_slots=10/10, glob_dat=3/3, rodata_f64=3/3, jump_tables=5/5, admission_table=92/92, cmpunordsd=1/1
+vectors: 490 (delay_cancel=159, batch_modify_direct=11, action_weight=176, multisig_weight_direct=6, multisig_precheck=138 [x2 twins]), total_steps=504108, sha256=9e99162d6732861d91207b47f614dd15664f17185f2bce67616faedcb56986a2
+poison_independence: 490/490 vectors identical across 0xA5/0x00/0xCC
+coverage: 0x36c3030 delay_seconds 55/55 insns (55/55 reachable, 192 B)
+coverage: 0x36c5b00 is_cancel 20/21 insns (20/20 reachable, 80 B)
+coverage: 0x41d5c40 batch_modify_delay 29/29 insns (29/29 reachable, 100 B)
+coverage: 0x36c5a80 action_weight 29/29 insns (29/29 reachable, 120 B)
+coverage: 0x3d38680 multisig_weight 22/22 insns (22/22 reachable, 63 B)
+coverage: 0x4d90ee0 multisig_precheck_a 351/357 insns (351/351 reachable, 1751 B)
+coverage: 0x4d915c0 multisig_precheck_b 351/357 insns (351/351 reachable, 1751 B)
+elf_mutants: 28/28 KILLED
+  elf_mutant 0x36c3037 KILLED by dc_idx00 (0x36c3030 tag base sub r8,0x86 -> 0x87)
+  elf_mutant 0x36c308c KILLED by dc_idx03 (0x36c3030 cancel immediate je -> jne)
+  elf_mutant 0x36c30cf KILLED by dc_idx44 (0x36c3030 VaultTransfer constant 4.0 -> 262144.0)
+  elf_mutant 0x36c305f KILLED by dc_idx52_wrap_cancel (0x36c3030 MultiSig inner tag base sub r8,0x86 -> 0x87)
+  elf_mutant 0x36c5b06 KILLED by dc_idx03 (0x36c5b00 tag base sub rsi,0x86 -> 0x87)
+  elf_mutant 0x36c5b4e KILLED by dc_idx03 (0x36c5b00 cancel return mov al,1 -> 0)
+  elf_mutant 0x36c5b3a KILLED by dc_idx52_wrap_cancel (0x36c5b00 MultiSig inner tag base sub rsi,0x86 -> 0x87)
+  elf_mutant 0x41d5c4a KILLED by bm_10000_alo (0x41d5c40 row cap cmp rdi,0x2711 -> 0x2710)
+  elf_mutant 0x41d5c53 KILLED by bm_10001_f0 (0x41d5c40 overflow error tag 0x158 -> 0x159)
+  elf_mutant 0x41d5c5e KILLED by bm_empty_f0 (0x41d5c40 use_default branch jne -> je)
+  elf_mutant 0x41d5c7b KILLED by bm_one_alo_f0 (0x41d5c40 ALO kind byte 2 -> 1)
+  elf_mutant 0x36c5a85 KILLED by w_idx02_n5 (0x36c5a80 tag base sub rax,0x86 -> 0x87)
+  elf_mutant 0x36c5a93 KILLED by w_idx00 (0x36c5a80 default weight mov eax,1 -> 2)
+  elf_mutant 0x36c5aaf KILLED by w_idx02_edge_1 (0x36c5a80 batch/order count floor cmp rax,1 -> 2)
+  elf_mutant 0x36c5ae9 KILLED by w_idx24_20_20 (0x36c5a80 oracle div-20 shift shr rax,4 -> 5)
+  elf_mutant 0x3d38695 KILLED by mw_dir_1sig_order0 (0x3d38680 sig count floor cmp rcx,1 -> 2)
+  elf_mutant 0x3d386ae KILLED by mw_dir_overflow (0x3d38680 overflow guard jne -> je)
+  elf_mutant 0x3d386b9 KILLED by mw_dir_overflow (0x3d38680 saturation value u64::MAX -> u64::MAX-1)
+  elf_mutant 0x4d90f13 KILLED by ms_idx52 (0x4d90ee0 nested MultiSig guard 0xba -> 0xbb)
+  elf_mutant 0x4d90f54 KILLED by ms_idx00 (0x4d90ee0 outer signer compare je -> jne)
+  elf_mutant 0x4d90fa5 KILLED by ms_idx00 (0x4d90ee0 admission class cmp al,2 -> 0)
+  elf_mutant 0x4d910fe KILLED by ms_g4_miss_btree_empty (0x4d90ee0 InvalidAccount tag 0x123 -> 0x124)
+  elf_mutant 0x4d91213 KILLED by ms_g11_10_dups_thresh2 (0x4d90ee0 max sigs cmp rcx,10 -> 9)
+  elf_mutant 0x4d914fe KILLED by ms_idx01 (0x4d90ee0 threshold jae -> jb)
+  elf_mutant 0x4d915f3 KILLED by ms_idx52 (0x4d915c0 nested MultiSig guard 0xba -> 0xbb)
+  elf_mutant 0x4d91634 KILLED by ms_idx00 (0x4d915c0 outer signer compare je -> jne)
+  elf_mutant 0x4d918f3 KILLED by ms_g11_10_dups_thresh2 (0x4d915c0 max sigs cmp rcx,10 -> 9)
+  elf_mutant 0x4d91bde KILLED by ms_idx01 (0x4d915c0 threshold jae -> jb)
+rust_mutants: 19/19 KILLED (rc=101, test result: FAILED.)
+  rust_mutant delay_order_wire_alo_tif_check KILLED
+  rust_mutant delay_classify_is_cancel_drops_cloid KILLED
+  rust_mutant delay_seconds_vault_transfer_const KILLED
+  rust_mutant delay_seconds_cancel_immediate_inverted KILLED
+  rust_mutant delay_seconds_batch_cap_off_by_one KILLED
+  rust_mutant delay_seconds_modify_empty_sentinel_ignored KILLED
+  rust_mutant delay_seconds_order_asset_mod_check KILLED
+  rust_mutant delay_seconds_order_mixed_types_skipped KILLED
+  rust_mutant weight_from_count_zero_floor_removed KILLED
+  rust_mutant weight_multisig_empty_sigs_not_floored KILLED
+  rust_mutant weight_oracle_divisor_wrong KILLED
+  rust_mutant weight_hip3_tag17_niche4_wrong KILLED
+  rust_mutant msig_nested_multisig_allowed KILLED
+  rust_mutant msig_outer_signer_check_skipped KILLED
+  rust_mutant msig_l1_user_check_skipped KILLED
+  rust_mutant msig_resolve_known_user_bypassed KILLED
+  rust_mutant msig_sig_count_cap_off_by_one KILLED
+  rust_mutant msig_inner_authorized_check_skipped KILLED
+  rust_mutant msig_threshold_strict_gt KILLED
+STATUS: PASS
