@@ -190,14 +190,27 @@ def index_leas(base, code, *, byte_scan=False):
     return leas
 
 
+def _exact_field(record, name):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the fde
+    # record was read through dict lookup as if it were the
+    # documented field. Read the exact stored key at the same
+    # arm that reads the field, so fields an arm never reaches
+    # stay unread; exact records behave the same.
+    for key in record:
+        if type(key) is str and key == name:
+            return record[key]
+    raise ValueError('fde record is missing field %r' % name)
+
+
 def frame_finder(fdes):
     if type(fdes) is not list or not fdes:
         raise ValueError('frame finder requires a non-empty exact list of FDEs')
     extents = []
     for f in fdes:
-        if type(f) is not dict or 'start' not in f or 'end' not in f:
+        if type(f) is not dict:
             raise ValueError('fde records must be exact dicts with start and end')
-        start, end = f['start'], f['end']
+        start, end = _exact_field(f, 'start'), _exact_field(f, 'end')
         if (type(start) is not int or type(end) is not int
                 or not 0 <= start <= end <= _VA_LIMIT):
             raise ValueError('fde extents must be exact in-range ints with start <= end')
