@@ -16,6 +16,7 @@ binary itself checks nothing before the pthread call, so that
 guard is model-side and stated openly.
 """
 
+from numbers import Number
 from types import MappingProxyType
 
 ACCEPTED_RESULTS = frozenset((0, 16, 110))
@@ -64,6 +65,13 @@ def run_wrapper(op, mutex, result, error_text):
     # spelling are the null pointer; opaque tokens pass through.
     if isinstance(mutex, bool):
         raise ValueError("mutex pointer must not be a bool")
+    # A non-integer number cannot spell the qword pointer:
+    # 0.0/0j/Decimal(0)/Fraction(0) slipped past the null guard
+    # below as opaque tokens, and 1.5 is no pointer either.
+    # Opaque non-numeric tokens and integer spellings pass on.
+    if isinstance(mutex, Number) and not isinstance(mutex, int):
+        raise ValueError("mutex pointer must not be a "
+                         "non-integer number")
     # Read the qword through int.__and__ so an int subclass cannot
     # invent a null (or non-null) pointer through an __and__ override.
     if mutex is None or (isinstance(mutex, int)
