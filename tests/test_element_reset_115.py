@@ -98,5 +98,9 @@ def main():
     check(element_reset(obj, calls.append)
           == {"deletes": [(42, 0x30)], "node_calls": [7]}
           and calls == [7], "valid node still resets")
+    class EvilKey(str): pass
+    obj = fresh()
+    obj["list_0xa8"]["head"] = {EvilKey("id"): 42, EvilKey("next"): None, EvilKey("callee_arg"): 7}
+    raises(lambda: element_reset(obj, lambda v: None), "str-subclass node keys refused")
     print(f"{CHECKS[0]} checks pass")
 if __name__=="__main__": main()
