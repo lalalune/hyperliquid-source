@@ -154,6 +154,11 @@ class ExactTypeControls(unittest.TestCase):
             dict(self.base(), signer=bytearray(tool.address(5))),
             dict(self.base(), check=list(tool.CHECK_OUT)),
             dict(self.base(), old=b"\x00" * 31),
+            dict(self.base(), fanout=True),
+            dict(self.base(), fanout=0),
+            dict(self.base(), fanout=-1),
+            dict(self.base(), fanout=1.0),
+            dict(self.base(), fanout="11"),
         ]
         for case in bad:
             with self.assertRaises(tool.Fail):
