@@ -1,5 +1,6 @@
 """Transport tests use real subprocess pipes, without a REA/Ghidra fixture."""
 import json
+import math
 from pathlib import Path
 import subprocess
 import sys
@@ -91,3 +92,13 @@ class PipeTests(unittest.TestCase):
         _, reader = self.start("print('{\"id\":1,\"error\":{\"code\":-1}}')")
         with self.assertRaisesRegex(RuntimeError, 'code'):
             reader.receive(1, 5)
+
+    def test_invalid_timeout_is_refused_without_consuming_frame(self):
+        _, reader = self.start(
+            "import sys;sys.stdout.buffer.write("
+            "b'{\"id\":1,\"result\":\"ready\"}\\n')")
+        for timeout in (True, math.nan, math.inf, -1, '5'):
+            with self.subTest(timeout=timeout):
+                with self.assertRaisesRegex(ValueError, 'finite non-negative'):
+                    reader.receive(1, timeout)
+        self.assertEqual(reader.receive(1, 5), 'ready')
