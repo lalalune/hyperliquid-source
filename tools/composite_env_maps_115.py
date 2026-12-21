@@ -85,9 +85,9 @@ def decode_pack(pack: int) -> tuple[int, int]:
 def _map_addr(map_addr):
     # Map addresses are pointers (qwords), read exactly: an int
     # subclass overriding __and__ must not alias another map.
-    if type(map_addr) is not int:
-        raise ValueError("map_addr must be an exact integer")
-    return map_addr & ((1 << 64) - 1)
+    if type(map_addr) is not int or not 0 <= map_addr < 2**64:
+        raise ValueError("map_addr must be an exact qword address")
+    return map_addr
 
 
 def _entry(map_addr):
