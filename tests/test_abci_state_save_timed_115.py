@@ -538,5 +538,27 @@ class RespelledFieldKeyTests(unittest.TestCase):
             tool.model_full(tool.base_case(b'p', b'a.rmp'),
                             consts)[0], 'ret')
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _machine(self):
+        machine = object.__new__(tool.Machine)
+        machine.case, machine.start = {}, tool.FULL
+        machine.log, machine.roles, machine.layout = [], {}, None
+        return machine
+
+    def test_deleted_fields_refuse_with_value_error(self):
+        # del machine.roles crashed call() with AttributeError
+        # instead of the refusal other malformed state gets.
+        machine = self._machine()
+        del machine.roles
+        with self.assertRaises(ValueError):
+            machine.call(0x1000, 0x2000)
+        machine = self._machine()
+        del machine.layout
+        with self.assertRaises(ValueError):
+            machine.call(0x1000, 0x2000)
+        with self.assertRaises(tool.cpu.Done):
+            self._machine().call(0x1000, 0x2000)
+
 if __name__ == "__main__":
     unittest.main()
