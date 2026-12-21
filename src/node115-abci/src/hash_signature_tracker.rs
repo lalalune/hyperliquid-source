@@ -18,7 +18,9 @@ use node115_digest_reference_handoff::{
     Digest, MemberId, ReferenceRow, Registry, TrackerProjection,
 };
 use node115_digest_support_gate::supports;
-use node115_digest_vote_admission::{Admission, Snapshot as AdmissionSnapshot, Voter, admission_for};
+use node115_digest_vote_admission::{
+    Admission, Snapshot as AdmissionSnapshot, Voter, admission_for,
+};
 use node115_quorum_line::quorum_log_line;
 
 /// Saturating prune window observed at `0x276063a` and `0x5afb284` (`0xc350`).
@@ -40,17 +42,19 @@ pub enum TimedDrainError {
 pub const QRS_ENTRY_SIZE_BYTES: usize = 0x68;
 
 /// Exact 6-field serialization wire order proven in `0x275ef30..0x275f127` (`.rodata 0x5f6b28`).
-pub const HASH_SIGNATURE_TRACKER_WIRE_FIELDS: [&str; 6] = [
-    "tracker",
-    "qrs",
-    "highest_quorum_height",
-    "htm",
-    "adu",
-    "h",
-];
+pub const HASH_SIGNATURE_TRACKER_WIRE_FIELDS: [&str; 6] =
+    ["tracker", "qrs", "highest_quorum_height", "htm", "adu", "h"];
 
 mod quorum_tag;
+mod record_vote;
 pub use quorum_tag::QuorumTag;
+pub use record_vote::{
+    LOCATION_LINE_PRUNE_BELOW, LOCATION_LINE_SCHEDULE_INSERT, REPORT_CODE_TWIN_A,
+    REPORT_CODE_TWIN_B, REPORT_LINE_PRIOR_LOOKUP, REPORT_LINE_REPLACED_MISMATCH,
+    TRACKER_RECORD_ERR_UNAUTHORIZED_TAG, TRACKER_RECORD_OK_TAG, TrackerRecordTwin,
+    TrackerRecordVoteError, TrackerRecordVoteHooks, TrackerRecordVoteOutcome, TrackerVoteCallEvent,
+    TrackerVoteMessage, TrackerVoteRecord, TrackerVoteReport,
+};
 
 /// Binary-proven 2-variant `QuorumStatus` wire encoding (`0x28a05e0..0x28a0856`, `.rodata 0x5ff063`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -170,6 +174,13 @@ pub struct HashSignatureTracker {
     pub max_watermark: u64,
     /// `tracker + 0x90`: seal marker set when a transitioning height equals `seal_target`.
     pub seal_marker: bool,
+    /// `tracker + 0x91..+0xb2`: optional pre-seal boundary digest (`0 = None`, `1 = Some([u8; 32])`).
+    ///
+    /// Written before `recover`/`check` in `0x27606d0`/`0x2760bc0` when unsealed,
+    /// `height == boundary_height`, and the privileged predicate holds; cleared to `None`
+    /// atomically alongside `seal_marker = true` (`mov WORD PTR [r14+0x90], 0x1`) in
+    /// `0x27605d0`/`0x27604d0`.
+    pub boundary_digest: Option<Digest>,
     /// `tracker + 0x38`: count-gate fraction, written by the threshold setters
     /// `0x54cf1b0` / `0x54cf3c0` (selectors 2 and 3) and read by the recheck producers.
     pub count_fraction: f64,
@@ -298,6 +309,7 @@ impl HashSignatureTracker {
         self.pending_heights.insert(height);
         if seal_target == Some(height) {
             self.seal_marker = true;
+            self.boundary_digest = None;
         }
         let cutoff = height.saturating_sub(PRUNE_WINDOW_HEIGHTS);
         self.prune_below(cutoff);
@@ -411,8 +423,10 @@ impl HashSignatureTracker {
         registry_context: u64,
     ) -> Result<(Vec<ReferenceRow>, Vec<String>), TimedDrainError> {
         let delay = delay_secs_to_nanos(delay_secs).ok_or(TimedDrainError::InvalidDelay)?;
-        let mut secondary_budget =
-            self.pending_heights.len().saturating_sub(PENDING_CUTOFF_WINDOW as usize);
+        let mut secondary_budget = self
+            .pending_heights
+            .len()
+            .saturating_sub(PENDING_CUTOFF_WINDOW as usize);
         let mut eligible = Vec::new();
         let mut expired = Vec::new();
         for &height in &self.pending_heights {

@@ -1,0 +1,66 @@
+TARGET artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE tracker_record_vote_a  [0x27606d0, 0x2760bbc)  1260 B sha256=76c45ec9c3872ff5
+FDE tracker_record_vote_b  [0x2760bc0, 0x27610ac)  1260 B sha256=abd63c20a05a36bd
+FDE watermark_step_a       [0x27605d0, 0x27606cd)   253 B sha256=190ecf7e9bfe00fa
+FDE watermark_step_b       [0x27604d0, 0x27605cd)   253 B sha256=947e7d10a0798314
+FDE prior_lookup_a         [0x2bafce0, 0x2baff7a)   666 B sha256=6b3ac03678d2cbe0
+FDE prior_lookup_b         [0x2baff80, 0x2bb021a)   666 B sha256=97d7151e2e3baf6e
+FDE insert_a               [0x28aeac0, 0x28b02a9)  6121 B sha256=09203c426cc7ba45
+FDE insert_b               [0x28b2f10, 0x28b46f9)  6121 B sha256=a535f9c0ab2676da
+FDE drop_check             [0x277e390, 0x277e683)   755 B sha256=7a79b3a94a74c18a
+FDE drop_old               [0x277d220, 0x277d38a)   362 B sha256=72d3ae3dd17685d3
+FDE schedule_insert        [0x2daf740, 0x2dafc0d)  1229 B sha256=70dbb3aa0a8dfe7b
+FDE prune_a                [0x28ac490, 0x28acecb)  2619 B sha256=e9e98d73e1779019
+FDE prune_b                [0x28aced0, 0x28ad90b)  2619 B sha256=8f7b6d36e19ae2b4
+FDE predicate              [0x3c3a3f0, 0x3c3a6f2)   770 B sha256=a55f3dc2b91b3192
+FDE recover                [0x3c3d240, 0x3c3d47d)   573 B sha256=041fe7bc5a03b8bf
+FDE check                  [0x36ca5b0, 0x36ca93b)   907 B sha256=101a7da1f89de644
+FDE report                 [0x4524e40, 0x4524fb1)   369 B sha256=757524c681b8370f
+FDE inline_sibling_a       [0x5afa7f0, 0x5afadc3)  1491 B sha256=af2e3ddcdbc1c9a4
+FDE inline_sibling_b       [0x5afadd0, 0x5afb3a3)  1491 B sha256=0f02e39161af4e10
+ANCHORS relative_slots=7/7 glob_dat_memcmp=0x64dfb50
+LOCATIONS verified=4/4 rodata_src=l1/src/abci/hash_signature_tracker.rs
+TWIN_DIFF 0x27606d0~0x2760bc0: 260 insns equal, 21 differing insns (11 RIP slots/locs, 8 rel32 calls [3 monomorphized], 2 report immediates 10 vs 11)
+TWIN_DIFF 0x27605d0~0x27604d0: 60 insns equal, 11 differing insns (9 RIP slots/locs, 2 rel32 calls [prune 0x28ac490 vs 0x28aced0])
+COVERAGE twin_a   0x27606d0 reachable=243/243 (total=243/260, excluded=1_pad+16_unwind)
+COVERAGE twin_b   0x2760bc0 reachable=243/243 (total=243/260, excluded=1_pad+16_unwind)
+COVERAGE tail_a   0x27605d0 reachable=60/60 (100%)
+COVERAGE tail_b   0x27604d0 reachable=60/60 (100%)
+EMULATION vectors=77 ok_true=24 ok_false=48 err_0x95=5 twin_disagreements=0 poison_independence=77/77 (0xA5/0x00/0xCC)
+VECTORS_OK count=77 sha256=a3c91b31005853e2ffcc2587228f6489670f6187f6f534a4f9fcdf0488f77b78
+ELF_MUTANT M01_preseal_sealed_guard         va=0x2760749 75->74 case=a_preseal_s0_eq1_p1 KILLED (semantic)
+ELF_MUTANT M02_preseal_boundary_eq          va=0x2760751 94->95 case=a_preseal_s0_eq1_p1 KILLED (semantic)
+ELF_MUTANT M03_preseal_pred_gate            va=0x2760755 74->75 case=a_preseal_s0_eq1_p1 KILLED (semantic)
+ELF_MUTANT M04_recover_some_tag             va=0x27607a3 01->02 case=c_chk_err_member_true_p0_continues KILLED (semantic)
+ELF_MUTANT M05_btree_memcmp_gt_continue     va=0x276084b 01->02 case=b_tree_2lvl_hit_rightmost_edge KILLED (semantic)
+ELF_MUTANT M06_btree_memcmp_eq_match        va=0x2760853 75->74 case=b_tree_leaf1_hit KILLED (semantic)
+ELF_MUTANT M07_check_ok_tag_0x1a2           va=0x27608d6 a2->a3 case=c_chk_ok_member_false_p0 KILLED (semantic)
+ELF_MUTANT M08_err_unauthorized_tag_0x95    va=0x2760b64 95->96 case=c_chk_err_member_false_p0_unauth KILLED (semantic)
+ELF_MUTANT M09_err_pred_false_gate          va=0x2760b6b 74->75 case=c_chk_err_member_false_p0_unauth KILLED (semantic)
+ELF_MUTANT M10_prior_none_niche_jo          va=0x2760955 70->71 case=d_prior_some_cap0_no_dealloc KILLED (semantic)
+ELF_MUTANT M11_prior_report_code_twin_a     va=0x2760967 0a->0b case=d_prior_some_cap0_no_dealloc KILLED (semantic)
+ELF_MUTANT M12_prior_dealloc_nonzero_cap    va=0x2760974 74->75 case=d_prior_some_cap3_dealloc96 KILLED (semantic)
+ELF_MUTANT M13_old_hash_eq_mask_0xffff      va=0x2760b03 ff->fe case=e_old_same_word0_0x11 KILLED (semantic)
+ELF_MUTANT M14_replaced_report_code_twin_b  va=0x2761001 0b->0a case=e_old_diff_byte31_reports_123 KILLED (semantic)
+ELF_MUTANT M15_ok_return_tag_0x1a2          va=0x2760b47 a2->a3 case=e_old_none_returns_false KILLED (semantic)
+ELF_MUTANT M16_ok_replaced_flag_setne       va=0x2760b42 95->94 case=e_old_same_word0_0x11 KILLED (semantic)
+ELF_MUTANT M17_watermark_unsigned_cmova     va=0x27605f0 47->4f case=f_wm_unsigned_high_height_beats_small_wm KILLED (semantic)
+ELF_MUTANT M18_seal_clears_boundary_word    va=0x2760637 00->01 case=f_seal_clears_just_written_preseal_digest KILLED (semantic)
+ELF_MUTANT M19_prune_window_50000           va=0x276063d 50->51 case=f_prune_h50001_exact_1 KILLED (semantic)
+ELF_MUTANT M20_prune_saturating_cmovb       va=0x2760643 42->43 case=f_prune_h49999_saturates_0 KILLED (semantic)
+ELF_MUTANTS_OK killed=20/20 fault_kills=0 objdump_verified=20/20
+RUST_BASELINE rc=0 test result: ok.
+RUST_MUTANT R01_preseal_ignores_sealed             rc=101 test result: FAILED. KILLED
+RUST_MUTANT R02_preseal_ignores_predicate          rc=101 test result: FAILED. KILLED
+RUST_MUTANT R03_preseal_ge_boundary                rc=101 test result: FAILED. KILLED
+RUST_MUTANT R04_member_skips_validator_set         rc=101 test result: FAILED. KILLED
+RUST_MUTANT R05_check_err_ignores_pred             rc=101 test result: FAILED. KILLED
+RUST_MUTANT R06_check_err_ignores_member_fallback  rc=101 test result: FAILED. KILLED
+RUST_MUTANT R07_prior_swapped_twin_code            rc=101 test result: FAILED. KILLED
+RUST_MUTANT R08_prior_dealloc_zero_cap             rc=101 test result: FAILED. KILLED
+RUST_MUTANT R09_replaced_always_reports_123        rc=101 test result: FAILED. KILLED
+RUST_MUTANT R10_watermark_signed_max               rc=101 test result: FAILED. KILLED
+RUST_MUTANT R11_seal_keeps_boundary_digest         rc=101 test result: FAILED. KILLED
+RUST_MUTANT R12_prune_wrapping_cutoff              rc=101 test result: FAILED. KILLED
+RUST_MUTANTS_OK 12/12 killed
+ALL_OK vectors=77 elf_mutants=20/20 fault_kills=0 objdump_verified=20/20 rust_mutants=12/12
