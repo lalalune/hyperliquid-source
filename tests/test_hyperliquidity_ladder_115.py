@@ -199,5 +199,25 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_native_width_operands(self):
+        _consts = (float('inf'), 1.8446744073709552e19, 9.223372036854776e18, 1.8446744073709552e19)
+        self.assertEqual(T.digits_tick(0), 1)
+        self.assertEqual(T.digits_tick(T.U64), 10 ** 15)
+        self.assertEqual(T.floor_to(T.U64, 10 ** 15), (T.U64 // 10 ** 15) * 10 ** 15)
+        self.assertEqual(T.saturate(5.0, _consts), 5)
+        for fn, args in ((T.digits_tick, (-1,)),
+                         (T.digits_tick, (-123456,)),
+                         (T.digits_tick, (T.U64 + 1,)),
+                         (T.floor_to, (-5, 10)),
+                         (T.floor_to, (T.U64 + 1, 10)),
+                         (T.floor_to, (123, 0)),
+                         (T.floor_to, (123, -10)),
+                         (T.floor_to, (123, T.U64 + 1)),
+                         (T.saturate, (5.0, (True,) + _consts[1:])),
+                         (T.saturate, (5.0, _consts[:2] + (9,) + _consts[3:])),
+                         (T.saturate, (5.0, _consts[:3]))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
