@@ -49,7 +49,7 @@ def _exact_image(data):
     # a bytearray (or bytes subclass) spelling slices equal to the
     # pinned mappings and used to be authenticated/extracted as the
     # #115 image, the same spelling decode_body refuses for the body.
-    require(type(data) in (bytes, mmap.mmap),
+    require(type(data) is bytes or type(data) is mmap.mmap,
             'image must be exact bytes or mmap')
 
 
