@@ -60,6 +60,13 @@ def _is_null_qword(value):
 
     None also represents a null pointer. Opaque object tokens stay live.
     """
+    # A bool/int-subclass spelling of the qword is not an opaque
+    # token: False/P(0) hash-equal the null qword yet read as live
+    # (the exact-int test misses them), so the callback subtracted
+    # on a null [inner]. Refuse them like the other qword fields.
+    if isinstance(value, int) and type(value) is not int:
+        raise ValueError("pointer qword is not an exact integer: %r"
+                         % (value,))
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
