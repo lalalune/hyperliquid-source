@@ -114,7 +114,7 @@ pub fn decode(bytes: &[u8]) -> serde_json::Result<LtHashes> {
     serde_json::from_str::<Records>(text).map(Into::into)
 }
 
-/// The JSON arm of read_from_file::<LtHashes> (0x422e730), which the EVM
+/// The JSON arm of `read_from_file::<LtHashes>` (0x422e730), which the EVM
 /// loader calls at 0x38c2749 for `{dir}/lt_hashes.json` (template 0x44f3c9).
 /// A path that is not a regular file after following links, such as a
 /// directory or a FIFO, is reported without being opened: is_file 0x1500d20

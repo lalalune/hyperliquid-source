@@ -1,0 +1,59 @@
+target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exact_fdes: 25/25 verified (x86_115 + GNU readelf)
+relative_slots: 35/35 verified; glob_dat: 1/1 (0x64df508 memcpy); rodata: 21/21; locations: 9/9
+vectors: 53 (15 maint, 16 restore, 22 read_lt), total_steps=15091, sha256=ced82522a0a957ddf6aad2f443251a127d8a0773addd1067177b50df6f5f62b5
+out_poison_independence: 53/53 vectors identical across 0xA5/0x00/0xCC
+coverage: 0x38c51f0 maint_prune_checkpoints 216/264 insns (1268 B)
+coverage: 0x44681e0 restore_evm_checkpoint 393/513 insns (2434 B)
+coverage: 0x422e730 read_from_file_lt_hashes 176/194 insns (901 B)
+coverage: 0x436cb90 insert_sort_desc 42/44 insns (178 B)
+coverage: 0x3d5dab0 collect_skip_paths 80/131 insns (486 B)
+coverage: 0x37c1330 collect_skip_inner 92/97 insns (323 B)
+coverage: 0x1696b90 checkpoint_complete_marker_path 66/96 insns (403 B)
+coverage: 0x1500c10 expand_tilde_1500c10 65/68 insns (266 B)
+coverage: 0x41ca900 limited_display_41ca900 28/28 insns (120 B)
+elf_mutants: 26/26 KILLED (semantic_only=26/26, objdump_verified=21/21, rodata=5/5)
+  elf_mutant 0x38c522d KILLED by m01_scan_err_keep_zero (0x38c51f0 scan error propagation jo->jno)
+  elf_mutant 0x38c525c KILLED by m07_two_rows_unsorted_keep1 (0x38c51f0 sort len>=2 threshold 2->3)
+  elf_mutant 0x38c52ab KILLED by m03_empty_rows (0x38c51f0 empty-tail early return je->jne)
+  elf_mutant 0x38c5314 KILLED by m05_single_row_pruned_keep0 (0x38c51f0 warn Once init gate jne->je)
+  elf_mutant 0x38c54eb KILLED by m05_single_row_pruned_keep0 (0x38c51f0 is_dir recheck guard je->jne)
+  elf_mutant 0x38c54fb KILLED by m05_single_row_pruned_keep0 (0x38c51f0 remove_dir label len 10->9)
+  elf_mutant 0x38c55e4 KILLED by m06_keep_exceeds_count (0x38c51f0 driftsort len>=21 cutoff jae->jb)
+  elf_mutant 0x436cbef KILLED by m07_two_rows_unsorted_keep1 (0x436cb90 insertion sort descending jae->jb)
+  elf_mutant 0x435bcf KILLED by m05_single_row_pruned_keep0 (rodata pruning warn template 'pruning'->'qruning')
+  elf_mutant 0x44682b5 KILLED by r01_mode0_basic_existing_home (0x44681e0 home is_dir guard jne->je)
+  elf_mutant 0x44682bb KILLED by r02_mode0_creates_missing_home (0x44681e0 DirBuilder mode 0o777->0o755)
+  elf_mutant 0x44682ea KILLED by r01_mode0_basic_existing_home (0x44681e0 CheckpointMode Zero vs Checkpoint je->jne)
+  elf_mutant 0x4468375 KILLED by r08_mode1_full_with_sidecar (0x44681e0 live copy hardlink flag 1->0)
+  elf_mutant 0x4468478 KILLED by r08_mode1_full_with_sidecar (0x44681e0 marker shard tag EvmState(2)->Exchange(0))
+  elf_mutant 0x44684b5 KILLED by r08_mode1_full_with_sidecar (0x44681e0 existing marker skip jne->je)
+  elf_mutant 0x44685ae KILLED by r08_mode1_full_with_sidecar (0x44681e0 sidecar is_file guard je->jne)
+  elf_mutant 0x7d2284 KILLED by r01_mode0_basic_existing_home (rodata cp_checkpoint_height -> dp_checkpoint_height)
+  elf_mutant 0x44f3cc KILLED by r08_mode1_full_with_sidecar (rodata /lt_hashes.json -> /mt_hashes.json)
+  elf_mutant 0x422e776 KILLED by l01_missing_sidecar (0x422e730 pre-open is_file guard je->jne)
+  elf_mutant 0x422e834 KILLED by l17_rmp_ok_lowercase (0x422e730 Component::Normal tag 9->8)
+  elf_mutant 0x422e878 KILLED by l12_json_arm_dotfile_rmp_not_ext (0x422e730 leading-dot .rmp guard je->jne)
+  elf_mutant 0x422e888 KILLED by l17_rmp_ok_lowercase (0x422e730 rmp extension len 3->2)
+  elf_mutant 0x422e893 KILLED by l05_json_ok_sidecar (0x422e730 rmp vs json dispatch je->jne)
+  elf_mutant 0x422e9e6 KILLED by l17_rmp_ok_lowercase (0x422e730 rmp_serde max_depth 32->16)
+  elf_mutant 0x446b16 KILLED by l01_missing_sidecar (rodata 'missing file: ' -> 'nissing file: ')
+  elf_mutant 0x7c95c0 KILLED by l17_rmp_ok_lowercase (rodata 'rmp' -> 'smp')
+rust_mutants: 16/16 KILLED (rc=101, test result: FAILED.)
+  rust_mutant retention_sort_ascending KILLED
+  rust_mutant retention_skip_plus_one KILLED
+  rust_mutant maint_skip_is_dir_check KILLED
+  rust_mutant maint_retry_delay_last KILLED
+  rust_mutant restore_mode_guard_inverted KILLED
+  rust_mutant restore_marker_guard_inverted KILLED
+  rust_mutant restore_sidecar_guard_disabled KILLED
+  rust_mutant restore_height_filename KILLED
+  rust_mutant restore_sidecar_delays KILLED
+  rust_mutant restore_copy_status_nonzero_ok KILLED
+  rust_mutant cache_missing_file_prefix KILLED
+  rust_mutant cache_read_to_string_prefix KILLED
+  rust_mutant cache_serde_json_prefix KILLED
+  rust_mutant cache_sidecar_filename KILLED
+  rust_mutant cache_is_file_to_exists KILLED
+  rust_mutant cache_load_or_rebuild_skip_decode KILLED
+STATUS: PASS
