@@ -134,8 +134,14 @@ def model(mode, count, limit, remaining, payload):
             return {'tag': 1, 'error': 2, 'count': next_count, 'remaining': remaining}
     if remaining < 32:
         return {'tag': 1, 'error': 0, 'missing': 32 - remaining, 'count': next_count, 'remaining': remaining}
-    if len(payload) < 32:
-        raise ValueError('readable payload must contain 32 bytes')
+    # Payload is the native readable byte buffer: a 32-char str, a
+    # list/tuple of ints or a bytearray would otherwise be returned
+    # as the read value at face spelling, and a 32-key dict crashes
+    # the slice raw with TypeError. Checked only here, where the
+    # read actually consumes it, so the error returns above (which
+    # never touch the buffer) stay payload-blind like limit.
+    if type(payload) is not bytes or len(payload) < 32:
+        raise ValueError('readable payload must be exact bytes containing 32 bytes')
     return {'tag': 0, 'value': payload[:32], 'count': next_count, 'remaining': remaining - 32, 'advance': 32}
 
 
