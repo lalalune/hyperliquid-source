@@ -167,5 +167,24 @@ class ExactHashInputs(unittest.TestCase):
                 fn(*args)
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del mem.heap crashed reset() with AttributeError only
+        # after the stack had already been refilled.
+        mem = tr.Memory(None)
+        mem.stack[0] = 0
+        del mem.heap
+        with self.assertRaises(ValueError):
+            mem.reset()
+        self.assertEqual(mem.stack[0], 0)
+        mem = tr.Memory(None)
+        del mem.statics
+        with self.assertRaises(ValueError):
+            mem.read(tr.HEAP_BASE, 8)
+        mem = tr.Memory(None)
+        mem.write(tr.HEAP_BASE, 8, 0x1122334455667788)
+        self.assertEqual(mem.read(tr.HEAP_BASE, 8), 0x1122334455667788)
+
 if __name__ == "__main__":
     unittest.main()
