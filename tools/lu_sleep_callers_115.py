@@ -116,6 +116,8 @@ REFERENCES = (
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read_va requires exact bytes data and int va/size')
+    if not 0 <= va <= 0xffffffffffffffff or not 0 <= size <= 0xffffffffffffffff:
+        raise ValueError('read_va va/size must fit an unsigned qword')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -134,6 +136,8 @@ def fixed(data, va, expect):
 def rip_target(data, va, prefix, length):
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
         raise ValueError('rip_target requires exact bytes data/prefix and int va/length')
+    if length != len(prefix) + 4:
+        raise ValueError('rip_target length must be the prefix plus a rel32 dword')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
