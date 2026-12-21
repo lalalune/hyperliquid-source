@@ -89,6 +89,10 @@ EXPECTED_FDE_COUNT = 135313
 
 
 def hx(value):
+    # A bool/int-subclass value formatted unchecked (True ->
+    # '0x1'), recording a malformed address in the evidence.
+    if type(value) is not int:
+        raise ValueError('hx requires exact int value')
     return f"0x{value:x}"
 
 
@@ -96,6 +100,10 @@ def hx(value):
 
 
 def sections(data):
+    # A bytearray/bytes-subclass image passed unchecked, so a
+    # mutable or subclassed buffer could be parsed as evidence.
+    if type(data) is not bytes:
+        raise ValueError('sections requires exact bytes data')
     if data[:6] != b"\x7fELF\x02\x01" or len(data) < 64:
         raise ValueError("Expected ELF64 little-endian input")
     shoff = struct.unpack_from("<Q", data, 40)[0]
