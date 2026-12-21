@@ -934,15 +934,14 @@ def unsigned_model(n, small, wide, shift, tags):
         raise ValueError('invalid encoding parameters')
     if small <= 0 or small > 256 or wide <= small or wide > (1 << 16) or shift <= 0 or shift > 32:
         raise ValueError('invalid encoding parameters')
-    if len({tag_value for tag_value in tags
-            if type(tag_value) is int}) != 3:
+    if any(type(tag_value) is not int or not 0 <= tag_value <= 255
+           for tag_value in tags):
+        raise ValueError('encoding tags must be exact bytes')
+    if len(set(tags)) != 3:
         raise ValueError('encoding tags are not distinct exact bytes')
 
     def tag(index):
-        value = tags[index]
-        if type(value) is not int or not 0 <= value <= 255:
-            raise ValueError('encoding tags must be exact bytes')
-        return value
+        return tags[index]
 
     if n < small:
         return bytes([n])

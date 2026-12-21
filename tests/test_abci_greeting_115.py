@@ -403,3 +403,29 @@ class DecCellAsciiDigitTests(unittest.TestCase):
         self.assertEqual(m._dec_cell('42', 'count'), 42)
         self.assertEqual(m._dec_cell('-42', 'count'), -42)
         self.assertEqual(m._dec_cell('0', 'count'), 0)
+
+
+class UnsignedModelTagDomainTests(unittest.TestCase):
+    """Every encoding tag is a native byte, even one this call never emits."""
+
+    def test_unused_tags_must_still_be_exact_bytes(self):
+        for value, tags in ((0, [256, 257, 258]), (0, [251, 252, 999]),
+                            (250, [-1, 252, 253]), (251, [251, 999, 888]),
+                            (251, [251, 252, 256]), (65536, [999, 252, 253]),
+                            (65536, [251, 252, -1]),
+                            (1 << 32, [999, 888, 253]),
+                            (1 << 32, [251, -7, 253]),
+                            (0, [251, 252, 253.0]), (0, [251, 252, '253']),
+                            (0, [True, 252, 253])):
+            with self.subTest(value=value, tags=tags), \
+                    self.assertRaisesRegex(ValueError, 'exact bytes'):
+                m.unsigned_model(value, 251, 65536, 32, tags)
+
+    def test_in_domain_tags_unchanged(self):
+        vectors = {0: '00', 250: 'fa', 251: 'fbfb00', 65535: 'fbffff',
+                   65536: 'fc00000100', 1 << 32: 'fd0000000001000000'}
+        for value, expected in vectors.items():
+            with self.subTest(value=value):
+                self.assertEqual(
+                    m.unsigned_model(value, 251, 65536, 32,
+                                     [251, 252, 253]).hex(), expected)
