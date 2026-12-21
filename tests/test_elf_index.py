@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import struct
 import sys
@@ -108,6 +109,49 @@ class ExactExpectedArtifactTests(unittest.TestCase):
                 with self.assertRaisesRegex(
                         ValueError, 'Invalid expected artifact identity'):
                     _check_expected(None, artifact)
+
+class HardlinkedOutputTests(unittest.TestCase):
+    def test_hardlink_alias_of_binary_refused(self):
+        # resolve() compares spellings: a hardlink of the binary at the
+        # output name is the same inode under a different path, so the
+        # TSV write used to overwrite the binary itself.
+        data = build([(0x400100, 0x401010)])
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp) / 'bin'
+            binary.write_bytes(data)
+            for alias in ('out.tsv', 'out.json'):
+                os.link(binary, Path(tmp) / alias)
+                with self.subTest(alias=alias):
+                    with self.assertRaisesRegex(
+                            ValueError, 'overwrite the binary'):
+                        generate(binary, Path(tmp) / 'out')
+                    self.assertEqual(binary.read_bytes(), data)
+                (Path(tmp) / alias).unlink()
+
+    def test_hardlinked_outputs_refused(self):
+        data = build([(0x400100, 0x401010)])
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp) / 'bin'
+            binary.write_bytes(data)
+            tsv = Path(tmp) / 'out.tsv'
+            tsv.write_bytes(b'placeholder')
+            os.link(tsv, Path(tmp) / 'out.json')
+            with self.assertRaisesRegex(ValueError, 'alias each other'):
+                generate(binary, Path(tmp) / 'out')
+            self.assertEqual(binary.read_bytes(), data)
+            self.assertEqual(tsv.read_bytes(), b'placeholder')
+
+    def test_plain_outputs_still_written(self):
+        data = build([(0x400100, 0x401010)])
+        with tempfile.TemporaryDirectory() as tmp:
+            binary = Path(tmp) / 'bin'
+            binary.write_bytes(data)
+            summary = generate(binary, Path(tmp) / 'out')
+            self.assertEqual(summary['unwind_entries'], 1)
+            self.assertEqual(binary.read_bytes(), data)
+            self.assertTrue((Path(tmp) / 'out.tsv').is_file())
+            self.assertTrue((Path(tmp) / 'out.json').is_file())
+
 
 if __name__ == '__main__':
     unittest.main()
