@@ -3,6 +3,8 @@
 Run under pytest when available, or directly: python3 tests/test_blob_file_report_115.py
 (pytest is not installed on this VM, so the __main__ runner below is the honest path.)
 """
+import os
+import runpy
 import sys
 from pathlib import Path
 
@@ -179,12 +181,24 @@ def test_format_double_refuses_number_subclasses():
     assert format_double(0.0) == "0"
 
 
-if __name__ == "__main__":
-    tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
-    for name, fn in tests:
-        fn()
-        print(f"PASS {name}")
-    print(f"{len(tests)} tests passed")
+def test_excerpt_preserves_every_byte_outside_the_checkout_directory():
+    packet = Path(__file__).resolve().parents[1] / "research/work-items/RE-001-blob-file-report-115"
+    checker = runpy.run_path(str(packet / "verify.py"))
+    matches = checker["matches_excerpt"]
+    for name in checker["WINDOWS"]:
+        archived = (packet / name).read_bytes()
+        _, separator, rest = archived.partition(b"/work/hl-node-115.bin:")
+        assert separator
+        fresh = b"\n" + os.fsencode(checker["BIN"]) + b":" + rest
+        assert matches(archived, fresh)
+        assert matches(b"\n/old checkout" + separator + rest, fresh)
+        assert not matches(b"\n/extra\n/path" + separator + rest, fresh)
+        assert not matches(archived, fresh.replace(b"elf64", b"elf32", 1))
+        assert not matches(archived, fresh.replace(b"hl-node-115.bin", b"other.bin", 1))
+        assert not matches(archived, fresh.replace(b"endbr64", b"nop", 1))
+        assert not matches(archived, fresh.replace(b"\t", b" ", 1))
+        assert not matches(archived, fresh[:-1])
+        assert not matches(archived, fresh + b"\n")
 
 
 def test_exact_outer_chain_and_entry_container_refused():
@@ -248,3 +262,11 @@ def test_exact_field_keys_required():
     # Exact keys still sum and report as before.
     assert sums(entries) == (100, 25)
     assert run_reporter(outer(entries))[0] == 1
+
+
+if __name__ == "__main__":
+    tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
+    for name, fn in tests:
+        fn()
+        print(f"PASS {name}")
+    print(f"{len(tests)} tests passed")
