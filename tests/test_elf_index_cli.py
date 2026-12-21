@@ -16,7 +16,7 @@ def stage_tree(root):
     """Copy the CLI and its artifacts helper into a scratch tree whose pinned
     artifacts are unresolved LFS pointers, as in a fresh clone."""
     (root / 'tools').mkdir(parents=True)
-    for name in ('elf_index.py', 'artifacts.py'):
+    for name in ('elf_index.py', 'artifacts.py', 'reproduce.py'):
         (root / 'tools' / name).write_bytes((ROOT / 'tools' / name).read_bytes())
     manifest = json.loads((ROOT / 'provenance' / 'artifacts.json').read_text())
     (root / 'provenance').mkdir()
