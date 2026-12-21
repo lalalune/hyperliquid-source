@@ -159,5 +159,37 @@ class PinExactTests(_ut.TestCase):
         ns['_pin'](b'ab', 0, b'a', 'checked pin')
 
 
+def _load_read():
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "map_insert_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "read"]
+    assert len(nodes) == 1
+    ns = {"sections": lambda data: [
+        {"type": 1, "address": 0x1000, "size": 16, "offset": 0}]}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]),
+                 "map_insert_static.py", "exec"), ns)
+    return ns
+
+
+class ReadExactTests(_ut.TestCase):
+    def test_read_exact(self):
+        read = _load_read()["read"]
+        data = b"0123456789abcdef"
+        self.assertEqual(read(data, 0x1000, 4), (0, b"0123"))
+        self.assertEqual(read(data, 0x1004, 0), (4, b""))
+        for args in [(bytearray(data), 0x1000, 4),
+                     (_B(data), 0x1000, 4),
+                     (data, True, 4),
+                     (data, 4096.0, 4),
+                     (data, -0x1000, 4),
+                     (data, (1 << 64) + 0x1000, 4),
+                     (data, 0x1000, True),
+                     (data, 0x1000, 4.0),
+                     (data, 0x1004, -2)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                read(*args)
+
+
 if __name__ == '__main__':
     unittest.main()
