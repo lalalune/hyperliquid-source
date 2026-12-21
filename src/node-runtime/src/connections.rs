@@ -10,7 +10,11 @@ mod startup;
 
 pub use checkpoint::{EvmCheckpointHome, EvmCheckpointStore};
 pub use evm_kvs::recv_evm_kvs_pages;
-pub use quorum::{SignatureListResult, StateMapPolicy, state_quorum, state_signature_quorum};
+pub use quorum::{
+    COLD_QUORUM_DIR, ColdQuorumArcPayload, INITIAL_NV_STREAM_GREETING_SRC, LoadedColdQuorum,
+    SignatureListResult, StateMapPolicy, cold_quorum_path, load_cold_quorum, state_quorum,
+    state_signature_quorum,
+};
 pub use replay::{ReplayConnections, ReplayEncodeError, ReplaySchedule};
 pub use snapshot::{CachedGossipState, EvmKvsSource, GossipNext, GossipSession, GossipSnapshot};
 pub use startup::{
