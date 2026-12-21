@@ -284,6 +284,18 @@ for _alias, _w in (("rax", 64), ("eax", 32), ("ax", 16), ("al", 8), ("ah", 8),
 INSN_LINE = re.compile(r"^ ([0-9a-f]+):\t([0-9a-f ]*?)\s*\t(.*)$")
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Insn:
     __slots__ = ("va", "data", "text", "mnemonic", "operands", "comment")
 
@@ -304,9 +316,11 @@ class Insn:
 
     @property
     def end(self):
+        _require_fields(self, "va", "data")
         return self.va + len(self.data)
 
     def comment_target(self):
+        _require_fields(self, "comment")
         m = re.match(r"^([0-9a-f]+)\b", self.comment)
         return int(m.group(1), 16) if m else None
 
