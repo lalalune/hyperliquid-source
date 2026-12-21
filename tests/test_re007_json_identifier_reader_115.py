@@ -272,5 +272,96 @@ class PacketTests(unittest.TestCase):
         self.assertTrue(all(r[5] == 0 for r in guards))
 
 
+class SpecDomainsTest(unittest.TestCase):
+    """Spec-only checks: inputs the modelled readers cannot spell are
+    refused with ValueError instead of aliasing honest cases or crashing."""
+
+    def test_out_of_domain_inputs_are_refused(self):
+        t, S = tool, tool.Spec
+        bad = [
+            lambda: t.recon('bogus', b'"normal":', 0, None, S()),
+            lambda: t.recon('VALUE', b'"normal"', 0, None, S()),
+            lambda: t.recon('value', b'"normal"', -1, None, S()),
+            lambda: t.recon('value', b'"normal"', True, None, S()),
+            lambda: t.recon('value', b'"normal"', 1.0, None, S()),
+            lambda: t.recon('value', b'"normal"', 1 << 64, None, S()),
+            lambda: t.recon('value', '"normal"', 0, None, S()),
+            lambda: t.recon('value', bytearray(b'"normal"'), 0, None, S()),
+            lambda: t.recon('value', b'"zz"', 0, 'pool!', S()),
+            lambda: t.recon('value', b'"zz"', 0, True, S()),
+            lambda: t.recon('value', b'"zz"', 0, -1, S()),
+            lambda: t.recon('value', b'"normal"', 0, None, None),
+            lambda: t.recon('value', b'', 0, None, S(eof_value=-1)),
+            lambda: t.recon('value', b'', 0, None, S(eof_value=256)),
+            lambda: t.recon('key', b'', 0, None, S(eof_key=True)),
+            lambda: t.recon('key', b'}', 0, None, S(brace_code=0x100)),
+            lambda: t.recon('key', b'"normal";', 0, None, S(colon=0x100)),
+            lambda: t.recon('key', b'"normal";', 0, None, S(colon_code=-1)),
+            lambda: t.recon('value', b'x', 0, None, S(expected=-1)),
+            lambda: t.recon('value', b'x', 0, None, S(expected=True)),
+            lambda: t.recon('value', b' "normal"', 0, None, S(ws='abc')),
+            lambda: t.recon('value', b' "normal"', 0, None, S(ws=frozenset((9, 256)))),
+            lambda: t.recon('value', b' "normal"', 0, None, S(ws=frozenset((9, True)))),
+            lambda: t.recon('value', b' "normal"', 0, None, S(ws={9, 10})),
+            lambda: t.recon('value', b' "normal"', 0, None, S(ws_everything_below=-1)),
+            lambda: t.recon('value', b'"normal"', 0, None, S(classify='bogus')),
+            lambda: t.recon('value', b'"zz"', 0, None, S(finish_unknown=1)),
+            lambda: t.recon('value', b'"normal"', 0, None, S(clear_scratch=None)),
+            lambda: t.json_str(b'"ab"', -1),
+            lambda: t.json_str(b'"ab"', True),
+            lambda: t.json_str('"ab"', 0),
+            lambda: t.classify_name('normal', 'exact'),
+            lambda: t.classify_name(bytearray(b'normal'), 'exact'),
+            lambda: t.classify_name(None, 'exact'),
+            lambda: t.case_inputs('bogus'),
+            lambda: t.esc('ab'),
+            lambda: t.esc(5),
+            lambda: t.build(b'', step=0),
+            lambda: t.build(b'', step=True),
+            lambda: t.build('not bytes'),
+            lambda: t.run_case(IMAGE, 0x1e201f0, {}, 'bogus', b'"normal"', 0),
+            lambda: t.run_case(IMAGE, 0x1e201f0, {}, 'value', b'"normal"', -1),
+            lambda: t.bind_stubs([], 'bogus', 0x1e201f0),
+        ]
+        for i, call in enumerate(bad):
+            with self.assertRaises(ValueError, msg='case %d' % i):
+                call()
+
+    def test_mutated_spec_fields_are_refused_at_use(self):
+        t = tool
+        sp = t.Spec()
+        sp.ws = 'abc'
+        with self.assertRaises(ValueError):
+            t.recon('value', b' "normal"', 0, None, sp)
+        sp = t.Spec()
+        sp.eof_value = -1
+        with self.assertRaises(ValueError):
+            t.recon('value', b'', 0, None, sp)
+
+    def test_honest_spec_cases_are_unchanged(self):
+        t, S = tool, tool.Spec
+        self.assertEqual(t.recon('value', b'"normal"', 0, None, S())[0], 0)
+        self.assertEqual(t.recon('value', b'"noCross"', 0, None, S())[0], 1)
+        self.assertEqual(t.recon('value', b'"strictIsolated"', 0, None, S())[0], 2)
+        self.assertEqual(t.recon('key', b'"normal" :', 0, 0x643e188, S())[0], 0)
+        self.assertEqual(t.recon('key', b'}', 0, None, S())[1], t.ERR_CODE | 0xa)
+        self.assertEqual(t.recon('value', b'  ', t.MASK, None, S())[1], t.ERR_CODE | 5)
+        self.assertEqual(t.recon('value', b'  ', 1 << 63, None, S())[1], t.ERR_CODE | 5)
+        self.assertEqual(t.recon('value', b'"zz"', 0, None, S())[4][1], ('unknown', b'zz', None, 3))
+        self.assertEqual(t.classify_name(b'normal', 'exact'), 0)
+        self.assertEqual(t.classify_name(b'zz', 'exact'), None)
+        self.assertEqual(t.json_str(b'"a\\n"', 1), ('ok', b'a\n', 5, True))
+        self.assertEqual(t.esc(b''), '-')
+        self.assertEqual(t.esc(b'\x00\xff'), '00ff')
+        for kind in ('value', 'key'):
+            for buf, pos in t.case_inputs(kind):
+                t.recon(kind, buf, pos, None, S())
+        for kw in (dict(ws=frozenset((9, 10, 13, 32, 0x0b))), dict(ws_everything_below=0x21),
+                   dict(classify='prefix'), dict(eof_value=3), dict(expected=1),
+                   dict(finish_unknown=False), dict(brace_code=0x11, other_code=0xa),
+                   dict(colon_code=5), dict(colon=0x3b), dict(eof_key=6)):
+            t.recon('key', b'"normal" :', 0, None, S(**kw))
+
+
 if __name__ == '__main__':
     unittest.main()
