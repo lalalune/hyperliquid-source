@@ -267,6 +267,40 @@ def test_review_exactness_gaps():
     assert m.run()[0] is True
 
 
+def test_perf_counter_exact_key_and_qword_wrap():
+    # Only an exact str key spells the perf_148 qword slot, and
+    # the increment wraps at qword width.
+    class ForgedKey(str):
+        pass
+
+    calls = []
+    m = base(perf_byte=2, perf_helper=lambda: calls.append(1))
+    m.counters = {ForgedKey("perf_148"): 0}
+    try:
+        m.run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("str-subclass perf counter key accepted")
+    assert calls == []
+    for preset, expected in ((2 ** 64 - 1, 0), (-1, 0), (2 ** 64, 1)):
+        m = base(perf_byte=2, perf_helper=lambda: None)
+        m.counters = {"perf_148": preset}
+        m.run()
+        assert m.counters == {"perf_148": expected}
+    # A helper that leaves a bool spelling is refused at the
+    # increment instead of aliasing True + 1 == 2.
+    m = base(perf_byte=2,
+             perf_helper=lambda: m.counters.__setitem__(
+                 "perf_148", True))
+    try:
+        m.run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool perf counter after helper accepted")
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
