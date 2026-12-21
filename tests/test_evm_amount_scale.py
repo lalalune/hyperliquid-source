@@ -148,5 +148,39 @@ class SignedTests(unittest.TestCase):
                 engine.signed(val, bits)
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = engine.Image.__new__(engine.Image)
+        img.data = bytes(0x200)
+        img.sec = {".text": (0x1000, 0, 0x100),
+                   ".rodata": (0x2000, 0x100, 0x100),
+                   ".rela.dyn": (0, 0, 0), ".dynsym": (0, 0, 0),
+                   ".dynstr": (0, 0, 0), ".got": (0x3000, 0, 0)}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().off(0x1000), 0)
+        self.assertEqual(self._image().read(0x1000, 4), bytes(4))
+        self.assertEqual(self._image().section(".text"), (0x1000, 0, 0x100))
+        self.assertEqual(self._image().text(), (0x1000, bytes(0x100)))
+        self.assertTrue(self._image().in_rodata(0x2000, 4))
+        self.assertEqual(self._image().slots(), {})
+        self.assertEqual(self._image().relative_relocs(), {})
+        for field, call in (("sec", lambda i: i.off(0x1000)),
+                            ("data", lambda i: i.read(0x1000, 4)),
+                            ("sec", lambda i: i.read(0x1000, 4)),
+                            ("sec", lambda i: i.section(".text")),
+                            ("data", lambda i: i.text()),
+                            ("sec", lambda i: i.text()),
+                            ("sec", lambda i: i.in_rodata(0x2000, 4)),
+                            ("data", lambda i: i.slots()),
+                            ("sec", lambda i: i.slots()),
+                            ("data", lambda i: i.relative_relocs()),
+                            ("sec", lambda i: i.relative_relocs())):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == '__main__':
     unittest.main()

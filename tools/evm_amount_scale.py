@@ -118,37 +118,55 @@ def sections(data):
     return out
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         self.data = data
         self.sec = sections(data)
 
     def off(self, va, size=1):
+        _require_fields(self, "sec")
         for addr, off, sz in self.sec.values():
             if addr and addr <= va and va + size <= addr + sz:
                 return off + va - addr
         raise EvidenceError(f'VA {va:#x} is outside every allocated section')
 
     def read(self, va, size):
+        _require_fields(self, "data", "sec")
         o = self.off(va, size)
         return self.data[o:o + size]
 
     def section(self, name):
+        _require_fields(self, "sec")
         try:
             return self.sec[name]
         except KeyError:
             raise EvidenceError(f'missing required section {name}') from None
 
     def text(self):
+        _require_fields(self, "data", "sec")
         addr, off, size = self.section('.text')
         return addr, self.data[off:off + size]
 
     def in_rodata(self, va, size):
+        _require_fields(self, "sec")
         addr, _, sz = self.section('.rodata')
         return addr <= va and va + size <= addr + sz
 
     def slots(self):
         """GOT contents after load: RELATIVE addends, plus the two libc symbols the helpers use."""
+        _require_fields(self, "data", "sec")
         _, off, size = self.section('.rela.dyn')
         if off + size > len(self.data) or size % 24:
             raise EvidenceError('.rela.dyn truncated')
@@ -182,6 +200,7 @@ class Image:
         return out
 
     def relative_relocs(self):
+        _require_fields(self, "data", "sec")
         _, off, size = self.section('.rela.dyn')
         if off + size > len(self.data) or size % 24:
             raise EvidenceError('.rela.dyn truncated')
