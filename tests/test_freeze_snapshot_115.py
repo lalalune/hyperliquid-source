@@ -230,5 +230,22 @@ class TruncatedInputRegressionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.text(data)
 
+    def test_vacuous_and_respelled_pins_refuse(self):
+        data = self._data()
+        with self._patch_sections(self.SECTIONS):
+            self.assertEqual(packet.rip_target(data, 0x100010, b'\xff\x15', 6), 0x100020)
+            with self.assertRaises(ValueError):
+                packet.rip_target(data, 0x100010, b'', 4)
+            self.assertIsNone(packet.fixed(data, 0x100010, 'ff15'))
+            for expect in (' ff 15 ', 'ff 15', 'ff\t15'):
+                with self.assertRaises(ValueError):
+                    packet.fixed(data, 0x100010, expect)
+
+    def test_render_refuses_surrogate_text(self):
+        self.assertEqual(packet.render({'a': 'x'}), b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
