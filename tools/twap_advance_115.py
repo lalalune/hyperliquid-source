@@ -1113,6 +1113,24 @@ def f64(value):
 
 
 
+def _field(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # field: direct attribute lookup also found a str-subclass
+    # key hash-equal to the field name, so the domain check
+    # (and then the spec) read a key that is not the
+    # documented field name. A missing or respelled field
+    # keeps the missing-field ValueError; a field on an arm
+    # that never reads it stays unread.
+    state = object.__getattribute__(obj, "__dict__") \
+        if hasattr(obj, "__dict__") else None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r"
+                     % (type(obj).__name__, name)) from None
+
+
 def _exact_case(case, variant):
     """Refuse case fields the harness cannot encode as spelled, so the spec never predicts a run the bytes do not take.
 
@@ -1160,43 +1178,43 @@ def _exact_case(case, variant):
 
     if variant != "" and variant not in VARIANTS:
         raise ValueError("unknown variant %r" % (variant,))
-    if case.lookup not in ("found", "user_missing", "absent2", "beyond"):
-        raise ValueError("unknown lookup %r" % (case.lookup,))
-    u64(case.oid, "oid")
-    exact_int(case.user, "user")
-    if not isinstance(case.date_none, bool):
-        raise ValueError("date_none must be a bool, got %r" % (case.date_none,))
-    ring(case.users, "users", case.lookup == "user_missing")
-    ring(case.orders, "orders", case.lookup != "found")
-    if case.lookup == "user_missing" and case.users[2] > 0x3F and getattr(case, "family", None) not in (PERP, SPOT):
-        raise ValueError("family must be perp or spot on the promotion path, got %r" % (getattr(case, "family", None),))
-    moment(case.now, "now")
-    if case.carry is not None:
-        u64(case.carry, "carry")
-    if case.behind is not None:
-        if not isinstance(case.behind, (tuple, list)) or len(case.behind) != 2:
-            raise ValueError("behind must be a (whole, part) pair, got %r" % (case.behind,))
-        whole, part = case.behind
+    if _field(case, "lookup") not in ("found", "user_missing", "absent2", "beyond"):
+        raise ValueError("unknown lookup %r" % (_field(case, "lookup"),))
+    u64(_field(case, "oid"), "oid")
+    exact_int(_field(case, "user"), "user")
+    if not isinstance(_field(case, "date_none"), bool):
+        raise ValueError("date_none must be a bool, got %r" % (_field(case, "date_none"),))
+    ring(_field(case, "users"), "users", _field(case, "lookup") == "user_missing")
+    ring(_field(case, "orders"), "orders", _field(case, "lookup") != "found")
+    if _field(case, "lookup") == "user_missing" and _field(case, "users")[2] > 0x3F and _field(case, "family") not in (PERP, SPOT):
+        raise ValueError("family must be perp or spot on the promotion path, got %r" % (_field(case, "family"),))
+    moment(_field(case, "now"), "now")
+    if _field(case, "carry") is not None:
+        u64(_field(case, "carry"), "carry")
+    if _field(case, "behind") is not None:
+        if not isinstance(_field(case, "behind"), (tuple, list)) or len(_field(case, "behind")) != 2:
+            raise ValueError("behind must be a (whole, part) pair, got %r" % (_field(case, "behind"),))
+        whole, part = _field(case, "behind")
         exact_int(whole, "behind[0]")
         if not -(1 << 63) <= whole <= (1 << 63) - 1:
             raise ValueError("behind[0] must fit in i64, got %r" % (whole,))
         exact_int(part, "behind[1]")
         if not 0 <= part < NANOS:
             raise ValueError("behind[1] must be a normalised nanos part, got %r" % (part,))
-    order = case.order
+    order = _field(case, "order")
     for name in ("asset", "total", "executed", "counter"):
-        u64(getattr(order, name), "order." + name)
+        u64(_field(order, name), "order." + name)
     for name in ("side", "reduce_only", "randomize"):
-        exact_int(getattr(order, name), "order." + name)
-        if not 0 <= getattr(order, name) <= 0xFF:
-            raise ValueError("order.%s must fit in a byte, got %r" % (name, getattr(order, name)))
-    if isinstance(order.duration, bool) or not isinstance(order.duration, (int, float)):
-        raise ValueError("order.duration must be a number, got %r" % (order.duration,))
-    if order.raw_duration is not None:
-        u64(order.raw_duration, "order.raw_duration")
-    if order.owner is not None and (not isinstance(order.owner, (bytes, bytearray)) or len(order.owner) != 20):
-        raise ValueError("order.owner must be the 20-byte user id or None, got %r" % (order.owner,))
-    moment(order.due, "order.due")
+        exact_int(_field(order, name), "order." + name)
+        if not 0 <= _field(order, name) <= 0xFF:
+            raise ValueError("order.%s must fit in a byte, got %r" % (name, _field(order, name)))
+    if isinstance(_field(order, "duration"), bool) or not isinstance(_field(order, "duration"), (int, float)):
+        raise ValueError("order.duration must be a number, got %r" % (_field(order, "duration"),))
+    if _field(order, "raw_duration") is not None:
+        u64(_field(order, "raw_duration"), "order.raw_duration")
+    if _field(order, "owner") is not None and (not isinstance(_field(order, "owner"), (bytes, bytearray)) or len(_field(order, "owner")) != 20):
+        raise ValueError("order.owner must be the 20-byte user id or None, got %r" % (_field(order, "owner"),))
+    moment(_field(order, "due"), "order.due")
 
 def spec_advance(case, constants, default, variant=""):
     """Everything the advance body must do for one case: stub calls in order, plus the order record and user ring afterwards."""
