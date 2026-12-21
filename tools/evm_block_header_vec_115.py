@@ -926,9 +926,12 @@ class TraceMachine(Machine):
 # ---------------------------------------------------------------- deterministic streams
 class Stream:
     def __init__(self, label):
+        if type(label) is not str:
+            raise ValueError("label must be an exact str")
         self.label, self.n, self.buf = label.encode(), 0, b""
 
     def take(self, k):
+        _check_int("k", k, 0, M64)
         while len(self.buf) < k:
             self.buf += hashlib.sha512(self.label + self.n.to_bytes(8, "little")).digest()
             self.n += 1
@@ -936,17 +939,23 @@ class Stream:
         return out
 
     def below(self, n):
+        _check_int("n", n, 1, M64)
         return int.from_bytes(self.take(8), "little") % n
 
     def pick(self, seq):
+        if type(seq) not in (tuple, list) or not seq:
+            raise ValueError("seq must be a non-empty tuple or list")
         return seq[self.below(len(seq))]
 
 
 def put(buf, off, size, value):
-    buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
+    _check_slot(buf, off, size, mutable=True)
+    _check_int("value", value, 0, (1 << (8 * size)) - 1)
+    buf[off:off + size] = value.to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    _check_slot(buf, off, size)
     return int.from_bytes(buf[off:off + size], "little")
 
 # ---------------------------------------------------------------- target constants
@@ -1069,10 +1078,100 @@ SAVED = tuple(0x5150_0000_0000_0000 | (k << 8) for k in SAVED_REGS)
 STACK_LO = STACK_TOP - 0x10000
 
 
+
+# ---------------------------------------------------------------- model-domain validation
+def _check_int(name, value, lo, hi):
+    if type(value) is not int or not lo <= value <= hi:
+        raise ValueError(f"{name} must be an exact int in [{lo}, {hi}]")
+
+
+def _check_mut(mut):
+    if type(mut) is not frozenset or not mut <= set(MODEL_MUTANTS):
+        raise ValueError("mut must be an exact frozenset subset of MODEL_MUTANTS")
+
+
+def _check_buf(name, buf, size=None, mutable=False):
+    if mutable:
+        if type(buf) is not bytearray:
+            raise ValueError(f"{name} must be an exact bytearray")
+    elif type(buf) not in (bytes, bytearray):
+        raise ValueError(f"{name} must be exact bytes or bytearray")
+    if size is not None and len(buf) != size:
+        raise ValueError(f"{name} must be exactly {size} bytes")
+
+
+def _check_plan_words(name, words):
+    if type(words) is not list:
+        raise ValueError(f"{name} must be an exact list of u64 word triples")
+    for entry in words:
+        if type(entry) is not tuple or len(entry) != 3:
+            raise ValueError(f"{name} entries must be exact 3-tuples")
+        for w in entry:
+            _check_int(f"{name} word", w, 0, M64)
+
+
+def _check_case(c):
+    if type(c) is not dict:
+        raise ValueError("case must be an exact dict")
+    body = c.get("body")
+    if type(body) is not int or (body != HEAD and body not in WRITERS):
+        raise ValueError("body must be HEAD or a WRITERS key")
+    expected = {"body", "k", "st", "ser", "flag", "prefix", "cap", "extra", "fault", "plan", "okplan"}
+    if body != HEAD:
+        expected.add("off")
+        if WRITERS[body][1] == "str":
+            expected.add("name")
+    if set(c) != expected:
+        raise ValueError("case keys must match the body shape exactly")
+    _check_int("k", c["k"], 0, M64)
+    _check_buf("st", c["st"], ST_SIZE)
+    _check_buf("ser", c["ser"], 0x20)
+    _check_int("flag", c["flag"], 0, 0xff)
+    if c["ser"][VFLAG_AT] != c["flag"]:
+        raise ValueError("flag must equal the serializer flag byte")
+    _check_buf("prefix", c["prefix"])
+    if len(c["prefix"]) > BUF_SIZE:
+        raise ValueError("prefix must fit the Vec buffer")
+    _check_int("cap", c["cap"], len(c["prefix"]), BUF_SIZE)
+    _check_int("extra", c["extra"], 0, BUF_SIZE)
+    _check_plan_words("plan", c["plan"])
+    _check_plan_words("okplan", c["okplan"])
+    if len(c["plan"]) != len(c["okplan"]):
+        raise ValueError("plan and okplan must have equal length")
+    _check_int("fault", c["fault"], -1, len(c["plan"]) - 1)
+    if body != HEAD:
+        shape = WRITERS[body][3]
+        need = {"copy": 16, "opt_dword": 16, "opt_qword": 8}.get(shape, 1)
+        _check_int("off", c["off"], 0, ST_SIZE - need)
+        if WRITERS[body][1] == "str":
+            name = c["name"]
+            if type(name) is not str:
+                raise ValueError("name must be an exact str")
+            try:
+                encoded = name.encode()
+            except UnicodeEncodeError:
+                raise ValueError("name must be encodable text")
+            if len(encoded) > 0x40:
+                raise ValueError("name must fit the name region")
+
+
+def _check_stream(stream):
+    if type(stream) is not Stream:
+        raise ValueError("stream must be an exact Stream")
+
+
+def _check_slot(buf, off, size, mutable=False):
+    _check_buf("buf", buf, mutable=mutable)
+    if type(size) is not int or size not in (1, 4, 8):
+        raise ValueError("size must be one of 1, 4, 8")
+    _check_int("off", off, 0, len(buf) - size)
+
 # ---------------------------------------------------------------- reconstruction
 def header_count(st, mut=frozenset()):
     """Map/array length: 16 - (word 0 == 0) + the RAW option tags (bytes +0x27c/+0x29d/+0x2be/+0x2df and the low
     32 bits of words +0x10/+0x20/+0x30), wrapping at 2^32. Presence is tested differently (see HEAD_FIELDS)."""
+    _check_buf("st", st, ST_SIZE)
+    _check_mut(mut)
     n = 0x10
     for kind, off in HEADER_TERMS:
         if kind == "w0":
@@ -1093,6 +1192,8 @@ class Flow:
     Every call that a stub answers draws its words from the case plan; `fault` names the call that fails."""
 
     def __init__(self, c, mut):
+        _check_case(c)
+        _check_mut(mut)
         self.c, self.mut = c, mut
         self.cap, self.ln = c["cap"], len(c["prefix"])
         self.out = bytearray()
@@ -1250,6 +1351,8 @@ class Flow:
 
 def model(c, mut=frozenset()):
     """Predict calls, appended Vec bytes, final capacity/length and the result record of one case."""
+    _check_case(c)
+    _check_mut(mut)
     f = Flow(c, mut)
     if c["body"] == HEAD:
         res = f.head()
@@ -1387,6 +1490,10 @@ def match_call(want, got):
 
 
 def result_bytes(res):
+    if type(res) is not tuple or len(res) not in (1, 3):
+        raise ValueError("res must be an exact 1- or 3-tuple of u64 words")
+    for w in res:
+        _check_int("res word", w, 0, M64)
     if len(res) == 1:
         return res[0].to_bytes(8, "little") + b"\x5a" * 0x10
     return b"".join((x & M64).to_bytes(8, "little") for x in res)
@@ -1422,6 +1529,9 @@ SLACK = tuple(range(0, 40)) + (120, 400)
 
 def plan_words(stream, kind):
     """(ok words, failing words) for one stubbed call."""
+    _check_stream(stream)
+    if type(kind) is not str or kind not in set(ROLE_KIND.values()):
+        raise ValueError("kind must be a stub kind")
     junk = (int.from_bytes(stream.take(8), "little"), int.from_bytes(stream.take(8), "little"))
     if kind in ("rax_writer", "slot_writer", "reserve"):
         okw = WRITER_OK
@@ -1433,17 +1543,21 @@ def plan_words(stream, kind):
 
 
 def tag_word(stream):
+    _check_stream(stream)
     return stream.pick((0, 0, 1, 1, 1, 2, 0x100000001, 1 << 32, 0xffffffff, 0x1_0000_0000_0001,
                         int.from_bytes(stream.take(8), "little")))
 
 
 def tag_byte(stream):
+    _check_stream(stream)
     return stream.pick((0, 0, 1, 1, 1, 2, 0xff, stream.below(256)))
 
 
 def fill_plan(stream, c):
     """Grow the per-call word plan along the fault-free path until the call list is stable, then pick the failing
     call: head cases fail on every third case (position walks the whole path), writer cases on k % (n + 2)."""
+    _check_stream(stream)
+    _check_case(c)
     for _ in range(200):
         calls = model(c)[0]
         if len(calls) <= len(c["plan"]):
@@ -1465,6 +1579,10 @@ def fill_plan(stream, c):
 
 
 def base_case(stream, body, k):
+    _check_stream(stream)
+    if type(body) is not int or (body != HEAD and body not in WRITERS):
+        raise ValueError("body must be HEAD or a WRITERS key")
+    _check_int("k", k, 0, M64)
     st = bytearray(stream.take(ST_SIZE))
     ser = bytearray(stream.take(0x20))
     flag = FLAGS[k % len(FLAGS)] if k % 13 else stream.below(256)
@@ -1476,6 +1594,8 @@ def base_case(stream, body, k):
 
 
 def head_case(stream, k):
+    _check_stream(stream)
+    _check_int("k", k, 0, M64)
     c = base_case(stream, HEAD, k)
     st = c["st"]
     for kind, off in HEADER_TERMS:
@@ -1491,6 +1611,10 @@ WRITER_OFF = 0x40
 
 
 def writer_case(stream, va, k):
+    _check_stream(stream)
+    if type(va) is not int or va not in WRITERS:
+        raise ValueError("va must be a WRITERS key")
+    _check_int("k", k, 0, M64)
     c = base_case(stream, va, k)
     key, how, test, shape, role = WRITERS[va]
     c["off"] = WRITER_OFF
@@ -1505,6 +1629,8 @@ def writer_case(stream, va, k):
 
 
 def all_cases(per_body=PER_BODY, head_cases=HEAD_CASES):
+    _check_int("per_body", per_body, 0, M64)
+    _check_int("head_cases", head_cases, 0, M64)
     out = []
     s = Stream(f"evm-block-header-vec-115/{HEAD:#x}")
     for k in range(head_cases):
