@@ -12,6 +12,8 @@
 //! - [`commit`]: HotStuff-2 certified two-chain commit rule (`0x2e157c0`),
 //!   128-bit strict 2/3 stake quorum (`0x4d3e1a0`), and `register_block`
 //!   stale/duplicate guards (`0x2e1da10`);
+//! - [`error_serialize`]: 46-variant consensus `Error` `serde_json::Value`
+//!   serializer (`0x5a758f0..0x5a77000`, `5,904 B`);
 //! - [`heartbeat`]: validator heartbeat liveness window (`0x5a71e20` / `0x5a71ee0`,
 //!   180-second lookback `0xb4` and `"validator_latency_ema"` tracking);
 //! - [`override_watch`]: `consensus_override_fraction` watcher (`0x5a794a0`);
@@ -36,6 +38,7 @@ pub mod admission;
 pub mod block_rules;
 pub mod certificate_decode;
 pub mod commit;
+pub mod error_serialize;
 pub mod heartbeat;
 pub mod heartbeat_refresh;
 pub mod liner;
@@ -86,6 +89,11 @@ pub use commit::{
 pub use certificate_decode::{
     CertificateRead, OptionalCertificateError, OptionalCertificateRead, TimeoutCertificateRead,
     decode_certificate_prefix, decode_optional_certificate_prefix, decode_timeout_certificate_prefix,
+};
+pub use error_serialize::{
+    CONSENSUS_ERROR_VARIANT_COUNT, ConsensusError, ConsensusHardfork, ConsensusNodeIp,
+    ErrorJsonValue, format_hex_prefixed, format_ipv4, serialize_consensus_error_json,
+    serialize_consensus_error_value,
 };
 pub use heartbeat::{
     HEARTBEAT_WINDOW_SECS, HeartbeatClass, HeartbeatError, HeartbeatRows, HeartbeatSample,
