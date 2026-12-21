@@ -178,6 +178,12 @@ def free_mem_with_cache(mem, log, this, size, lock_fail=None,
     if chain_call is None:
         def chain_call(fn, out, obj, total):
             return None
+    elif not callable(chain_call):
+        # Refuse before the outer lock: a non-callable stand-in
+        # otherwise surfaces as a raw TypeError only after the
+        # total is subtracted and mutexes are held, with no
+        # unlock sequence logged.
+        raise ValueError("chain_call must be callable or None")
     outer = this + 0x30
     rc = _lock(log, lock_fail, outer)
     if rc != 0:
@@ -238,18 +244,25 @@ def maybe_end_write_stall(mem, log, this, local_head, lock_fail=None,
     """
     this = _exact(this, "this")
     local_head = _exact(local_head, "local head")
-    if notify_call is None:
-        def notify_call(fn, elem):
-            return None
-    if direct_call is None:
-        def direct_call(target, arg):
-            return None
     if mem.byte(this + 0x98) == 0:
         return "gated_flag"
     if mem.q(this + 0x10) >= mem.q(this + 0x00):
         return "gated_total"
     # Validated only once the gates pass and a lock is actually
-    # taken: a gated return never reads the map.
+    # taken: a gated return never reads the map or the callees.
+    # A non-callable stand-in is refused here, before the lock:
+    # otherwise it surfaces as a raw TypeError after the mutex
+    # is held and the +0x99 flag cleared, with no unlock logged.
+    if notify_call is None:
+        def notify_call(fn, elem):
+            return None
+    elif not callable(notify_call):
+        raise ValueError("notify_call must be callable or None")
+    if direct_call is None:
+        def direct_call(target, arg):
+            return None
+    elif not callable(direct_call):
+        raise ValueError("direct_call must be callable or None")
     lock_fail = _lock_fail_map(lock_fail)
     mutex = this + 0x70
     rc = _lock(log, lock_fail, mutex)
