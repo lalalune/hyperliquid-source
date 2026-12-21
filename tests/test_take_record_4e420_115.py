@@ -430,6 +430,87 @@ def test_exact_shapes_and_callees():
     print("ok: exact shapes and callees")
 
 
+def test_pointer_spellings_refused():
+    # The +0x650 slot and +0x08 pointer are qwords: a bool,
+    # float/complex, or int/str-subclass spelling is not that
+    # qword. Before, False/0.0 slots took the live path (fill,
+    # destroy, sized delete) and a bool old pointer was deleted.
+    class LyingInt(int):
+        def __and__(self, mask):
+            return 0
+
+    class LyingToken(str):
+        def __eq__(self, other):
+            return True
+
+    for bad in (True, False, 0.0, 1.0, 1 + 0j,
+                LyingInt(0x1000), LyingToken("slot")):
+        source, calls, hooks = harness(bad)
+        out = Record(value=7, flags=8, pointer="pre-init")
+        try:
+            run(out, source, *hooks)
+        except ModelError:
+            pass
+        else:
+            raise AssertionError("bad slot spelling accepted: %r" % (bad,))
+        # Refused before the acquire: nothing ran, out untouched.
+        assert calls == [], calls
+        assert (out.value, out.flags, out.pointer) == (7, 8, "pre-init")
+        # Move-assign refuses a bad old or moved pointer before
+        # any store or delete.
+        for dest, src in (
+                (Record(1, 1, pointer=bad), Record(2, 2, pointer="new")),
+                (Record(1, 1, pointer=None), Record(2, 2, pointer=bad))):
+            deleted = []
+            try:
+                move_assign(dest, src, deleted.append)
+            except ModelError:
+                pass
+            else:
+                raise AssertionError(
+                    "bad record pointer accepted: %r" % (bad,))
+            assert deleted == []
+            assert (dest.value, dest.flags) == (1, 1)
+            assert (src.value, src.flags) == (2, 2)
+    # A fill-set bad temp pointer is refused before the move
+    # into out, the slot clear, and destroy/delete.
+    slot = object()
+    source = Source(slot=slot, guard="G")
+    calls = []
+
+    def fill(temp, slot_object):
+        temp.value = 1
+        temp.flags = 2
+        temp.pointer = False
+
+    out = Record()
+    try:
+        run(out, source,
+            lambda g: calls.append(("acquire", g)),
+            lambda g: calls.append(("release", g)), fill,
+            lambda s: calls.append(("destroy", s)),
+            lambda s, size: calls.append(("delete_object", s, size)),
+            lambda *a: calls.append(("report",)),
+            lambda ptr: calls.append(("delete_array", ptr)))
+    except ModelError:
+        pass
+    else:
+        raise AssertionError("bad temp pointer accepted")
+    assert (out.value, out.flags, out.pointer) == (0, 0, None)
+    assert source.slot is slot
+    assert calls == [("acquire", "G")], calls
+    # Controls: exact int/str/object pointer spellings still run.
+    source, calls, hooks = harness(0x1000)
+    out = Record()
+    run(out, source, *hooks)
+    assert out.pointer == "data"
+    assert ("destroy", 0x1000) in calls
+    dest = Record(1, 1, pointer="old")
+    move_assign(dest, Record(2, 2, pointer=0x2000), lambda p: None)
+    assert dest.pointer == 0x2000
+    print("ok: bool/float/subclass pointer spellings refused")
+
+
 def main():
     test_normal_take()
     test_prefilled_out_pointer_dropped_without_delete()
@@ -447,6 +528,7 @@ def main():
     test_protected_calls_unwind()
     test_acquire_has_no_cleanup()
     test_exact_shapes_and_callees()
+    test_pointer_spellings_refused()
     print("ALL MODEL TESTS PASSED")
 
 
