@@ -346,13 +346,27 @@ def _dynsym_names(secs, data):
     return names
 
 
+def _exact_qword(value, label):
+    if type(value) is not int or not 0 <= value < (1 << 64):
+        raise ValueError(f'{label} must be an exact qword int')
+    return value
+
+
+def _rel32(site, target, length, label):
+    _exact_qword(site, 'site')
+    _exact_qword(target, label)
+    disp = target - (site + length)
+    if not -(1 << 31) <= disp < (1 << 31):
+        raise ValueError(f'{label} displacement does not fit rel32')
+    return struct.pack('<i', disp)
+
+
 def _slot_bytes(site, slot):
-    disp = slot - (site + 6)
-    return b'\xff\x15' + struct.pack('<i', disp)
+    return b'\xff\x15' + _rel32(site, slot, 6, 'slot')
 
 
 def _direct_call(site, target):
-    return b'\xe8' + struct.pack('<i', target - (site + 5))
+    return b'\xe8' + _rel32(site, target, 5, 'target')
 
 
 def _branch_to(read, start, body):
@@ -362,6 +376,9 @@ def _branch_to(read, start, body):
     another instruction; on this body it returns exactly the four
     instruction sites the disassembly shows, and the caller pins each
     site's full encoding, so a false candidate fails the comparison."""
+    _exact_qword(start, 'start')
+    if type(body) is not bytes:
+        raise ValueError('body must be exact bytes')
     found = {}
     for i in range(len(body) - 1):
         va = start + i
@@ -388,10 +405,18 @@ def _branch_to(read, start, body):
 
 
 def _uleb(blob, pos):
+    if type(blob) is not bytes:
+        raise ValueError('blob must be exact bytes')
+    if type(pos) is not int or not 0 <= pos < len(blob):
+        raise ValueError('pos must be an exact int inside blob')
     result, shift = 0, 0
     while True:
+        if pos >= len(blob):
+            raise ValueError('unterminated uleb128')
         byte = blob[pos]
         pos += 1
+        if shift >= 64 or (byte & 0x7f) >> (64 - shift):
+            raise ValueError('uleb128 value does not fit qword')
         result |= (byte & 0x7f) << shift
         if not byte & 0x80:
             return result, pos
