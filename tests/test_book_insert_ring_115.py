@@ -262,5 +262,36 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(len(tool.order_for(tool.Case())), tool.ORDER_SIZE)
 
 
+
+class ExactStoredFieldControls(unittest.TestCase):
+    def test_shadowed_or_dict_stored_slots_refuse(self):
+        # A class attribute shadowing the cap slot, or a cap
+        # parked in a subclass __dict__ beside the unset slot,
+        # supplied the field to spec_insert through attribute
+        # lookup; a plain object crashed raw on __slots__.
+        # Exact stored slots behave the same.
+        class Shadow(tool.Case):
+            cap = 4
+
+        class DictCase(tool.Case):
+            pass
+
+        case = Shadow()
+        del case.cap
+        with self.assertRaises(ValueError):
+            tool.spec_insert(case)
+        case = Shadow()
+        with self.assertRaises(ValueError):
+            tool.spec_insert(case)
+        case = DictCase()
+        del case.cap
+        case.__dict__["cap"] = 4
+        with self.assertRaises(ValueError):
+            tool.spec_insert(case)
+        with self.assertRaises(ValueError):
+            tool.spec_insert(object())
+        self.assertEqual(len(tool.order_for(tool.Case())), tool.ORDER_SIZE)
+        self.assertEqual(tool.spec_next(tool.NextCase("zero"))["rax"], 0)
+
 if __name__ == "__main__":
     unittest.main()
