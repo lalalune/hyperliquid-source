@@ -172,6 +172,25 @@ class ControlTests(unittest.TestCase):
     def test_mutated_specification_differs_on_a_witness(self):
         self.assertNotEqual(tool.spec_kernel(5, 0, 0, 0, 0, 1, 1), tool.spec_kernel(5, 0, 0, 0, 0, 1, 1, mut=("ignore_sign",)))
 
+    def test_inexact_mutant_selection_is_rejected(self):
+        # A bare string spelled a mutant by substring, a list by
+        # membership, and an unknown name was silently ignored, so a
+        # mistyped negative control attested the unmutated spec.
+        for mut in ("ignore_sign", ["ignore_sign"], {"ignore_sign"},
+                    ("ignore_sing",), (b"ignore_sign",), 123, None):
+            with self.assertRaises(tool.cpu.ToolError):
+                tool.spec_kernel(5, 0, 0, 0, 0, 1, 1, mut=mut)
+        with self.assertRaises(tool.cpu.ToolError):
+            tool.div10_round(15, "floor_trim")
+        for bad in (True, 15.0, -5, "15"):
+            with self.assertRaises(tool.cpu.ToolError):
+                tool.div10_round(bad)
+        self.assertEqual(tool.div10_round(15), 2)
+        self.assertEqual(tool.div10_round(15, ("floor_trim",)), 1)
+        self.assertEqual(
+            tool.spec_kernel(5, 0, 0, 0, 0, 1, 1, mut=("ignore_sign",)),
+            (0, 0, 5))
+
 
 class EvidenceTests(unittest.TestCase):
     def test_measure_summary_is_consistent(self):
