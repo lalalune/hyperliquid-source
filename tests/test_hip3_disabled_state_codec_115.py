@@ -298,5 +298,28 @@ class Hip3DisabledStateCodec115(unittest.TestCase):
                             codec.recon_record(2, 0, 0, 0, None))
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        image = object.__new__(codec.Image)
+        image.data = b"0123456789abcdef"
+        image.secs = [{"address": 0x1000, "size": 16, "offset": 0}]
+        image.rela = {"offset": 0, "size": 0}
+        image.cache = {}
+        return image
+
+    def test_deleted_fields_refuse_with_value_error(self):
+        # del image.data crashed read() with AttributeError after
+        # the section lookup had already succeeded.
+        image = self._image()
+        del image.data
+        with self.assertRaises(ValueError):
+            image.read(0x1000, 4)
+        image = self._image()
+        del image.secs
+        with self.assertRaises(ValueError):
+            image.section_of(0x1000)
+        self.assertEqual(self._image().read(0x1004, 4), b"4567")
+
 if __name__ == '__main__':
     unittest.main()
