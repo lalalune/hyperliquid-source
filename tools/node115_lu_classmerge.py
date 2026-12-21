@@ -83,7 +83,15 @@ def main():
         fail("binary size mismatch")
     if FDE_END - FDE_START != 824:
         fail("FDE size mismatch")
-    off = lambda va: va - 0x1000
+    def off(va):
+        # bool/float va silently aliased (True -> -4095 tail index,
+        # float -> float offset); va below 0x1000 gave a negative
+        # offset that indexed from the tail instead of erroring.
+        if type(va) is not int:
+            raise TypeError("off requires exact int va")
+        if va < 0x1000:
+            raise ValueError("off va below 0x1000")
+        return va - 0x1000
     if data[off(FDE_START):off(FDE_START) + 4] != bytes.fromhex("f30f1efa"):
         fail("entry is not endbr64")
     for site in RET_SITES:
