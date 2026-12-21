@@ -164,6 +164,26 @@ def install_handle(slot, node):
     return [("cell", CELL_SIZE)]
 
 
+def _is_member(sentinel, node):
+    # Walk this holder's own chain by identity: a node linked
+    # into a different holder's list passes the reciprocal
+    # prev/next check (its neighbours point back at it), so
+    # membership in this list is the only thing that separates
+    # it from a genuine handle. A chain that cycles without
+    # reaching the sentinel, or holds a non-Node/deleted link,
+    # is malformed and refuses instead of hanging the walk.
+    seen = set()
+    cur = _field(sentinel, "next", "sentinel")
+    while cur is not sentinel:
+        if type(cur) is not Node or id(cur) in seen:
+            raise ValueError("handle node is not linked into the list")
+        if cur is node:
+            return True
+        seen.add(id(cur))
+        cur = _field(cur, "next", "node")
+    return False
+
+
 def erase(holder, slot):
     """Erase through a handle slot; return the frees in binary order."""
     if type(slot) is not Slot:
@@ -195,6 +215,14 @@ def erase(holder, slot):
     if type(nxt) is not Node or \
             _field(prev, "next", "node") is not node or \
             _field(nxt, "prev", "node") is not node:
+        raise ValueError("handle node is not linked into the list")
+    # Reciprocal links alone do not prove membership: a node
+    # linked into another holder's list satisfies them, and
+    # erasing it through this holder emptied that other list
+    # while wrapping this holder's size from 0 to 2**64 - 1.
+    # Refuse before the size decrement unless this holder's
+    # own chain actually contains the node.
+    if not _is_member(sentinel, node):
         raise ValueError("handle node is not linked into the list")
     holder.size = (_qword("size", _field(holder, "size", "holder"))
                    - 1) & MASK64
