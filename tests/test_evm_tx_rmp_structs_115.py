@@ -316,5 +316,88 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             TOOL_MOD.fail("checked fact")
 
+
+class SpecDomainsTest(unittest.TestCase):
+    """Out-of-domain model state must be refused, not aliased to an honest case."""
+
+    def setUp(self):
+        self.va = sorted(T.BODIES)[3]
+        self.c = case_for(self.va, 1, fault=0)
+        iva = sorted(T.INLINE_BODIES)[0]
+        self.ic = T.inline_case(T.Stream("spec-domains"), iva, 5)
+
+    def bad(self, fn):
+        with self.assertRaises(ValueError):
+            fn()
+
+    def test_flag_domain(self):
+        for v in (256, -1, True, 1.0, "1", None):
+            c = dict(self.c, flag=v)
+            self.bad(lambda c=c: T.model(c))
+        c = dict(self.c, flag=(self.c["flag"] + 1) % 256)
+        self.bad(lambda: T.model(c))
+
+    def test_case_shape(self):
+        for st in (bytearray(0x100), bytearray(0x400), [0] * T.ST_SIZE, None):
+            self.bad(lambda st=st: T.model(dict(self.c, st=st)))
+        self.bad(lambda: T.model(dict(self.c, ser=bytearray(4))))
+        self.bad(lambda: T.model(dict(self.c, family="zz")))
+        self.bad(lambda: T.model(dict(self.c, body=0x1234)))
+        self.bad(lambda: T.model(dict(self.c, struct="bogus")))
+        self.bad(lambda: T.model({k: v for k, v in self.c.items() if k != "flag"}))
+        self.bad(lambda: T.model([1, 2]))
+
+    def test_fault_and_plan(self):
+        for v in (-2, True, 1.0, "0", 10 ** 6):
+            self.bad(lambda v=v: T.model(dict(self.c, fault=v)))
+        plan = [(-1, 0, 0)] + list(self.c["plan"][1:])
+        self.bad(lambda: T.model(dict(self.c, plan=plan)))
+        plan = [(1 << 64, 0, 0)] + list(self.c["plan"][1:])
+        self.bad(lambda: T.model(dict(self.c, plan=plan)))
+        self.bad(lambda: T.model(dict(self.c, plan="abc")))
+        self.bad(lambda: T.model(dict(self.c, fault=len(self.c["plan"]) + 5)))
+
+    def test_mut_domain(self):
+        self.bad(lambda: T.model(self.c, frozenset({"bogus-mutant"})))
+        self.bad(lambda: T.model(self.c, "keys-when-nonzero"))
+        self.bad(lambda: T.model(self.c, frozenset({"inline-header-bool"})))
+        self.bad(lambda: T.inline_model(self.ic, frozenset({"count-plus-one"})))
+
+    def test_helpers(self):
+        self.bad(lambda: T.u(bytearray(8), -1, 8))
+        self.bad(lambda: T.u(bytearray(8), 4, 8))
+        self.bad(lambda: T.u(bytearray(8), 0, 3))
+        self.bad(lambda: T.put(bytearray(8), 0, 8, -1))
+        self.bad(lambda: T.put(bytearray(8), 0, 8, 1 << 64))
+        self.bad(lambda: T.put(bytearray(8), -8, 8, 1))
+        self.bad(lambda: T.header_count(bytearray(0x100)))
+        self.bad(lambda: T.inline_header_byte(256))
+        self.bad(lambda: T.inline_header_byte(True))
+
+    def test_inline_domains(self):
+        self.bad(lambda: T.inline_model(dict(self.ic, cap=len(self.ic["prefix"]) - 1)))
+        self.bad(lambda: T.inline_model(dict(self.ic, cap=T.BUF_SIZE + 1)))
+        self.bad(lambda: T.inline_model(dict(self.ic, extra=-1)))
+        self.bad(lambda: T.inline_model(dict(self.ic, prefix="abc")))
+        self.bad(lambda: T.inline_model(dict(self.ic, flag=256)))
+
+    def test_honest_cases_unchanged(self):
+        calls, res = T.model(self.c)
+        self.assertEqual(res[0], T.ERR_TAG)
+        calls, res = T.model(case_for(self.va, 1))
+        self.assertEqual(res, (T.OK_TAG,))
+        for va in sorted(T.BODIES):
+            for k in range(0, 60, 7):
+                c = T.make_case(T.Stream(f"spec-domains/{va:#x}"), va, k)
+                T.model(c)
+                T.fields_of(c)
+        for va in sorted(T.INLINE_BODIES):
+            for k in range(0, 60, 7):
+                T.inline_model(T.inline_case(T.Stream(f"spec-domains-inline/{va:#x}"), va, k))
+        self.assertEqual(T.inline_header_byte(1), 0x85)
+        self.assertEqual(T.inline_header_byte(0), 0x95)
+        self.assertEqual(T.u(bytearray(b"\x01\x00\x00\x00"), 0, 4), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
