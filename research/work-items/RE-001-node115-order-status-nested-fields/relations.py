@@ -74,7 +74,7 @@ def evaluate(data):
     memory=bytearray(48);memory[1]=1;memory[2:18]=bytes(range(16));struct.pack_into('<Q',memory,40,255)
     formatted={24:b'12.50000000',32:b'-0.00000000'}
     for va,new in [(0x5189162,32),(0x5188f9e,2),(0x5189205,0x75),(0x44a623c,0x31)]:
-        changed=bytearray(data);changed[verify.Image(data).off(va)]=new
+        changed = verify.replace_byte(data, verify.Image(data).off(va), new)
         before=project('filled',1,memory,formatted,o);after=project('filled',1,memory,formatted,operands(changed))
         verify.require(before!=after,'operand counterfactual survived');mutations.append({'va':hex(va),'new_byte':new,'different':True})
     return {'native_operands':{k:v.hex() if isinstance(v,bytes) else v for k,v in o.items()},'normalization_cases':len(texts),'projection_cases':cases,
