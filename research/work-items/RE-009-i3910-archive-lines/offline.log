@@ -1,0 +1,83 @@
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+build 1
+
+running 3 tests
+test layout ... ok
+test missing ... ok
+test output ... height lines 261 bytes 21560
+transaction lines 261 bytes 28758
+clock lines 261 bytes 570160
+block lines 261 bytes 566403
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 3 tests
+test layout ... ok
+test missing ... ok
+test output ... height lines 261 bytes 21560
+transaction lines 261 bytes 28758
+clock lines 261 bytes 570160
+block lines 261 bytes 566403
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+files agree 4 1186881 bytes
+
+running 1 test
+test binary_payload_is_a_sequence_of_unsigned_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test binary_signature_parity_and_address_boundaries ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test legacy_map_alias_and_missing_price ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test receipt_positions_required_and_type_checked ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test typed_point_value_and_every_truncation ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 1 test
+test archive_identifier_dispatch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+reader verified 261 aligned records and 786 supplied call results
+verified 26 full placements 9218 bytes 226 operands
+verified 26 full placements 9218 bytes 226 operands
+control lengths [284, 358, 75] wrong name rejected at +55 despite identical code
+bodies.bin 5268 a189b567d2e07cb7d5bf5c267bdda996fa0e1982ee5b84715f4971878893d4e5
+records.json 80100 691ba6a7f6b0e52094505cd0012e67efc5bd35c803bbbdc26cf3ca5daef15e7a
+0x4e39e40 raw 474 extent 477 bindings 1
+0x4e3a980 raw 474 extent 477 bindings 1
+0x4e3ab60 raw 474 extent 477 bindings 1
+0x4e3c1e0 raw 474 extent 477 bindings 1
+0x4e507b0 raw 210 extent 213 bindings 1
+0x50dfa20 raw 815 extent 819 bindings 1
+0x50e32a0 raw 705 extent 712 bindings 2
+0x50e39e0 raw 575 extent 578 bindings 1
+0x50e4c70 raw 676 extent 679 bindings 1
