@@ -819,6 +819,37 @@ def _collect(obj, out, skipped):
             _collect(v, out, skipped)
 
 
+
+def scan_priors(paths):
+    """Scan prior records.json paths for claimed ranges.
+
+    Returns ``(priors, skipped)`` where ``skipped`` is the one-element
+    counter ``collect`` uses.  An unreadable file, malformed JSON, or
+    a malformed claimed range all increment ``skipped``; nothing is
+    silently excluded, and ``check_priors_skipped`` turns any such
+    skip into a failing check so disjointness cannot pass on a
+    partial prior corpus.
+    """
+    if type(paths) is not list and type(paths) is not tuple:
+        raise ValueError("scan_priors paths must be an exact list/tuple")
+    priors, skipped = [], [0]
+    for d in paths:
+        try:
+            collect(_parse_json(_read_file(d, "prior records"),
+                                "prior records"), priors, skipped)
+        except Exception:
+            skipped[0] += 1
+    return priors, skipped
+
+
+def check_priors_skipped(skipped):
+    """Fail unless every prior record was read and collected."""
+    if type(skipped) is not list or len(skipped) != 1 \
+            or type(skipped[0]) is not int or skipped[0] < 0:
+        raise ValueError("priors skipped must be a one-element counter")
+    check("collector skipped 0", skipped[0] == 0, str(skipped[0]))
+
+
 def main(argv=()):
     if (type(argv) is not list and type(argv) is not tuple) or argv:
         print("usage: python3 tools/" + os.path.basename(__file__),
@@ -983,21 +1014,18 @@ def main(argv=()):
     # Disjointness: range-only collector.  An unreadable or malformed
     # prior record counts as skipped instead of being silently
     # swallowed.
-    priors, skipped = [], [0]
     paths = set(glob.glob(os.path.join(
         ROOT, "research", "work-items", "*", "records.json")))
     paths |= set(prior_corpus.paths(ROOT, "*/records.json"))
-    for d in sorted(paths):
-        try:
-            collect(_parse_json(_read_file(d, "prior records"),
-                                "prior records"), priors, skipped)
-        except Exception:
-            skipped[0] += 1
+    priors, skipped = scan_priors(sorted(paths))
     priors = [p for p in priors if p != WINDOW]
     bad = [p for p in priors if WINDOW[0] < p[1] and p[0] < WINDOW[1]]
     check("disjointness NONE", not bad, str(bad[:3]))
+    check_priors_skipped(skipped)
     check("priors scanned", prior_corpus.is_verified(ROOT),
           str(len(priors)))
+    print("INFO priors scanned:", len(priors),
+          "skipped:", skipped[0])
 
     # Slug check: this packet is the one slug directory here, and any
     # same-slug prior-corpus dir must carry the same window.  (The old
