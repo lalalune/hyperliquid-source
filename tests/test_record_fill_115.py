@@ -7,6 +7,7 @@ Run from the repository root: python3 tests/test_record_fill_115.py
 
 import json
 import sys
+from collections import Counter, defaultdict
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -259,6 +260,37 @@ def main():
     dst = NoProbe(fresh_dst(1))
     record_fill({0xD8: 1, 0x40: 2}, dst, 3, lambda a, d: 7)
     check("single-load snapshot fills", dst[0x60], 7)
+    count += 1
+
+    # Defaulting dict subclasses must not fabricate absent
+    # fields: defaultdict auto-inserts its default on lookup and
+    # Counter returns 0, so a missing src+0xd8 / dst gate /
+    # required dst field was silently modelled as a known zero
+    # instead of raising the documented missing-field ValueError.
+    # The refusal must not insert the field or write anything.
+    dst = fresh_dst(0)
+    before = dict(dst)
+    expect_raises("defaultdict src missing +0xd8", record_fill,
+                  defaultdict(int), dst, 7, lambda a, d: 0)
+    check("defaultdict src leaves dst untouched", dst, before)
+    expect_raises("Counter src missing +0xd8", record_fill,
+                  Counter(), fresh_dst(0), 7, lambda a, d: 0)
+    dst = Counter({0x58: 0})
+    expect_raises("Counter dst missing gate/fields", record_fill,
+                  {0xD8: 5}, dst, 7, lambda a, d: 0)
+    check("Counter dst untouched", dict(dst), {0x58: 0})
+    bad = fresh_dst(1)
+    del bad[0x7D]
+    dst = defaultdict(int, bad)
+    expect_raises("defaultdict dst missing +0x7d", record_fill,
+                  {0xD8: 1, 0x40: 2}, dst, 3, lambda a, d: 7)
+    check("defaultdict dst not auto-inserted", 0x7D in dst, False)
+    check("defaultdict dst untouched", dict(dst), bad)
+    # A defaulting dst carrying every field still fills normally.
+    dst = defaultdict(int, fresh_dst(1))
+    record_fill({0xD8: 5, 0x40: 7}, dst, 9, lambda a, d: 0x55)
+    check("complete defaultdict dst fills",
+          (dst[0x58], dst[0x70], dst[0x60]), (5, 9, 0x55))
     count += 1
 
     # Packet checks: semantic records only, bound to the digest,
