@@ -174,10 +174,14 @@ def bind(data, fdes):
         raise ValueError('writer call census changed')
     reach = max(write_calls + [0x5a6c42c])
     for f in fdes:
-        if type(f) is not dict or 'start' not in f or type(f['start']) is not int:
-            raise ValueError('fde records must be exact dicts with an exact int start')
-        if f['start'] <= reach and ('end' not in f or type(f['end']) is not int):
-            raise ValueError('reached fde end must be an exact int')
+        if type(f) is not dict or 'start' not in f or type(f['start']) is not int \
+                or not 0 <= f['start'] <= 0xffffffffffffffff:
+            raise ValueError('fde records must be exact dicts with an exact qword start')
+        if 'end' in f and (type(f['end']) is not int
+                           or not 0 <= f['end'] <= 0xffffffffffffffff):
+            raise ValueError('fde end must be an exact qword')
+        if f['start'] <= reach and 'end' not in f:
+            raise ValueError('reached fde end must be an exact qword')
     if [frame(fdes, v) for v in write_calls] != [WRAP_A, WRAP_B]:
         raise ValueError('writer callers moved')
     if frame(fdes, 0x5a6c42c) != BUILDER:
