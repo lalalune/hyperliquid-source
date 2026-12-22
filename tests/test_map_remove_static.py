@@ -191,5 +191,43 @@ class PinExactTests(_ut.TestCase):
         ns['_pin'](b'ab', 0, b'a', 'checked pin')
 
 
+class _I(int):
+    pass
+
+
+def _load_byte_imm_stores():
+    import re as _re
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "map_remove_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "byte_imm_stores"]
+    assert len(nodes) == 1
+    ns = {"re": _re}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "map_remove_static.py", "exec"), ns)
+    return ns["byte_imm_stores"]
+
+
+class ByteImmStoresExactTests(_ut.TestCase):
+    def test_exact_imm8_and_bytes(self):
+        fn = _load_byte_imm_stores()
+        # Exact controls: imm8 0x80 / 0xff / 0x00 stores are found.
+        self.assertEqual(fn(b'\xc6\x00\x80', 0x80), [0])
+        self.assertEqual(fn(b'\xc6\x44\x28\x10\xff', 0xff), [0])
+        self.assertEqual(fn(b'\xc6\x00\x00', 0), [0])
+        self.assertEqual(fn(b'\xc6\x00\x80', 0xff), [])
+        # Malformed spellings refuse instead of matching by
+        # equality (float/bool/subclass) or silently matching
+        # nothing (out of byte width).
+        for raw, val in [(b'\xc6\x00\x80', 128.0),
+                         (b'\xc6\x00\x01', True),
+                         (b'\xc6\x00\x80', _I(0x80)),
+                         (b'\xc6\x00\x80', 0x180),
+                         (b'\xc6\x00\x80', -1),
+                         (bytearray(b'\xc6\x00\x80'), 0x80),
+                         (_B(b'\xc6\x00\x80'), 0x80)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(raw, val)
+
+
 if __name__ == '__main__':
     unittest.main()
