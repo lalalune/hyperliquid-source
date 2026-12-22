@@ -144,7 +144,16 @@ class Image:
         return Image(bytes(data), self.secs, self.fdes)
 
     def file_offset(self, va, size):
-        if type(va) is not int or type(size) is not int:
+        # A native address span: exact ints alone let a negative
+        # size through the section test (va + size shrinks), so
+        # read(va, -1) returned data[off:-1] -- almost the whole
+        # image -- and an over-qword va/size fell through to the
+        # unmapped DecodeError instead of this gate.  Require one
+        # exact u64 address and a non-negative span that stays
+        # inside the qword address space (end may be 2**64).
+        if type(va) is not int or type(size) is not int \
+                or not 0 <= va <= U64 or not 0 <= size <= U64 + 1 \
+                or va + size > U64 + 1:
             raise ValueError('file offset requires exact int va and size')
         for s in self.secs:
             if s['address'] <= va and va + size <= s['address'] + s['size']:
