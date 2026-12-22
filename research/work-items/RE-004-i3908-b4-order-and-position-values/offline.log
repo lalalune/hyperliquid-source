@@ -6,3 +6,18 @@ $ census.py --verify --rebuild
    Compiling hl_i3908_b4_bin v0.0.0 (research/work-items/RE-004-i3908-b4-order-and-position-values/harness/bin)
     Finished `release` profile [optimized] target(s) in 4.92s
 Verified 5 complete FDEs, 4 first-party (1519 B, raw_equal=1382 B / 90.98%)
+
+== 2026-12-22 operand-content audit (perp_meta.rs 163:38 and 287:28, spot_meta.rs 590:25, qtys/mod.rs 833:1 and 848:1)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b4-order-and-position-values/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b4-order-and-position-values $T/x86_64-unknown-linux-gnu/release/deps
+0x25da0b0 330 node115-fp-i3908-b4-assets-25da0b0 ok _ZN14hl_i3908_b4_l17trigger28order_type_from_wire_25da0b017h60358b1b1bf4f0edE 4
+0x2ef3f00 333 node115-fp-i3908-b4-assets-2ef3f00 ok _ZN14hl_i3908_b4_l17closing20max_sizes_with_close28_$u7b$$u7b$closure$u7d$$u7d$17heaf2335cedad6076E 6
+0x3d1a200 180 node115-fp-i3908-b4-assets-3d1a200 ok _ZN14hl_i3908_b4_l17outcome21outcome_scale_3d1a20017hce5f95057a99c50dE 6
+0x3dafb40 337 node115-fp-i3908-b4-assets-3dafb40 ok _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h8f92b18649175ee1E 10
+0x433d6f0 339 node115-fp-i3908-b4-assets-433d6f0 ok _ZN14hl_i3908_b4_l16volume17add_total_433d6f017h6bdaa13b545833e4E 9
+windows 5 checked 5 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b4-order-and-position-values/census.py --verify --rebuild
+   Compiling hl_i3908_b4_bin v0.0.0 (research/work-items/RE-004-i3908-b4-order-and-position-values/harness/bin)
+    Finished `release` profile [optimized] target(s) in 3.95s
+Verified 5 complete FDEs, 4 first-party (1519 B, raw_equal=1382 B / 90.98%)
