@@ -101,5 +101,32 @@ class MsgpackIdentifierTest(unittest.TestCase):
                                  hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), name)
 
 
+
+class DeletedImageFieldTests(unittest.TestCase):
+    def make_image(self):
+        img = object.__new__(tool.Image)
+        img.data = bytes(256)
+        img.secs = [dict(type=1, address=0x1000, size=256, offset=0, name='.text')]
+        img.by_name = {'.text': img.secs[0]}
+        img.relative = {}
+        return img
+
+    def test_deleted_image_fields_refused(self):
+        img = self.make_image()
+        self.assertEqual(img.off(0x1000, 4), 0)
+        self.assertEqual(img.read(0x1000, 4), bytes(4))
+        self.assertEqual(img.table(0x1000, 1), [0x1000])
+        for field, call in (
+                ('secs', lambda i: i.off(0x1000, 4)),
+                ('secs', lambda i: i.read(0x1000, 4)),
+                ('data', lambda i: i.read(0x1000, 4)),
+                ('data', lambda i: i.plt_symbol(0x1000)),
+                ('data', lambda i: i.call_sites(0x1000, 0x1000)),
+                ('by_name', lambda i: i.plt_symbol(0x1000))):
+            img = self.make_image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == '__main__':
     unittest.main()
