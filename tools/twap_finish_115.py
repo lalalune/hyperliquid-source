@@ -989,6 +989,8 @@ def phys(ring):
 
 
 def signed64(value):
+    if type(value) is not int or not 0 <= value <= MASK[8]:
+        raise ValueError('signed64 requires exact int qword value')
     return value - (1 << 64) if value & SIGN[8] else value
 
 
