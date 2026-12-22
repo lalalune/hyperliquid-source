@@ -181,6 +181,8 @@ class ExactEncodedAddressTest(unittest.TestCase):
         self.assertEqual(subject.encoded(buf, 0, 0x1B, 0x1000, 0x1000), (0x1010, 4))
         self.assertEqual(subject.encoded(buf, 0, 0x3B, 0x1000, 0x2000), (0x2010, 4))
         self.assertEqual(subject.encoded(buf, 0, 0x0B, 0, 0), (16, 4))
+        with self.assertRaises(subject.DerivationError):
+            subject.encoded(struct.pack('<i', -16), 0, 0x0B, 0, 0)
 
 
 if __name__ == '__main__':
