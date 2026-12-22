@@ -132,7 +132,8 @@ class ExactTypeControls(unittest.TestCase):
         for bad in ({'a': (1, 2)}, {1: 'a'}, {'a': StrValue('x')},
                     {'a': IntValue(1)}, {'a': DictValue(b=1)},
                     {'a': float('nan')}, {'a': float('inf')},
-                    {'a': {1, 2}}, cyclic):
+                    {'a': {1, 2}}, cyclic, {'a': '\ud800'},
+                    {'\ud800': 1}, {'a': ['ok', '\udfff']}):
             with self.assertRaisesRegex(ValueError, 'exact|acyclic|finite'):
                 packet.render(bad)
 
