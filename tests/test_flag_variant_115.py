@@ -174,6 +174,19 @@ def main():
                 {float(0x10): 10}):
         expect_raises("malformed obj", flag_variant, bad, 0)
         count += 1
+    # Every key is a field offset, not just the 0x10 entry: a
+    # str/bool/float/None or int-subclass key beside a valid
+    # 0x10 is no offset the object can carry and must refuse
+    # instead of being silently ignored. Extra exact-integer
+    # offsets stay allowed -- only 0x10 is read.
+    for bad in ({0x10: 10, "x": 1}, {0x10: 10, True: 1},
+                {0x10: 10, 16.5: 1}, {0x10: 10, None: 1},
+                {0x10: 10, _Sub(0x18): 1}):
+        expect_raises("non-offset key", flag_variant, bad, 0)
+        count += 1
+    check("extra exact offset ignored",
+          flag_variant({0x10: 10, 0x18: 99}, 0), 9)
+    count += 1
     # Packet checks: digest-bound semantic records, single site.
     records = json.loads((PACKET / "records.json").read_text())
     check("records digest", records["artifact_sha256"],
