@@ -198,5 +198,18 @@ class RenderCycleTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render({'a': loop})
 
+class RenderSurrogateTest(unittest.TestCase):
+    def test_lone_surrogate_text_refuses(self):
+        # A lone surrogate key/leaf rendered as an unpaired \udXXX
+        # escape, which is not valid JSON text; exact UTF-8 text
+        # (including non-ASCII) still renders the same.
+        self.assertEqual(packet.render({'a': 'héllo'}),
+                         b'{\n  "a": "h\\u00e9llo"\n}\n')
+        for bad in ({'\ud800': 1}, {'a': 'x\udfffy'},
+                    {'a': ['\udc00']}, {'a': {'b': '\ud800'}}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+
 if __name__ == '__main__':
     unittest.main()
