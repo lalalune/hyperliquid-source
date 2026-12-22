@@ -66,7 +66,10 @@ def _is_null_qword(value):
 
 def _flag_byte(value, name):
     if type(value) is not int:
-        raise ValueError("%s is not an integer: %r" % (name, value))
+        # Static refusal: formatting the rejected value would let
+        # an exploding __repr__ replace this ValueError with its
+        # own exception.
+        raise ValueError("%s is not an integer" % name)
     return value & 0xFF
 
 
