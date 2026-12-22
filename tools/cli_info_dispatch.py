@@ -80,7 +80,9 @@ def sha256_file(path):
 
 
 def require_digest(digest, stage):
-    if digest != TARGET_SHA256:
+    # Exact str only: a str subclass can override __eq__/__ne__ and
+    # alias a wrong digest past the pinned-identity comparison.
+    if type(digest) is not str or digest != TARGET_SHA256:
         raise AssertionError('%s target digest is %s, pinned %s' % (stage, digest, TARGET_SHA256))
     return digest
 
@@ -443,7 +445,9 @@ def _exact_equal(recorded, expected):
 
 
 def compare(recorded, expected):
-    if not isinstance(recorded, dict):
+    # Exact container/key types, matching _exact_equal below: a dict
+    # or str-key subclass must not alias the recorded evidence object.
+    if type(recorded) is not dict or any(type(key) is not str for key in recorded):
         raise AssertionError('evidence.json must hold a JSON object')
     if set(recorded) != set(expected):
         missing = sorted(set(expected) - set(recorded))
