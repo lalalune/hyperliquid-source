@@ -9,12 +9,12 @@ Status: partial. No gate is claimed.
 
 | Metric | Value |
 | --- | ---: |
-| Target FDEs examined (`targets.json`) | 12 |
-| Windows registered here | 11 (23,036 bytes) |
-| Equal outside relocation fields | 21,844 of 21,844 bytes |
-| Raw-equal bytes, relocation fields included | 21,965 |
-| Distinct compiled bodies | 5 |
-| Relocation fields, each bound (table below) | 298 |
+| Target FDEs examined (`targets.json`) | 16 |
+| Windows registered here | 15 (30,492 bytes) |
+| Equal outside relocation fields | 28,836 of 28,836 bytes |
+| Raw-equal bytes, relocation fields included | 28,981 |
+| Distinct compiled bodies | 8 |
+| Relocation fields, each bound (table below) | 414 |
 | Rejected | 1 (0x2524320) |
 
 The windows are in `research/byte-windows/dep-json-nested-l1map-seq.json`. All numbers are in `offline.log`.
@@ -25,7 +25,8 @@ Question
 Which source gives the 2,110-byte `Serializer::collect_seq` functions of shapes 213a331c00 (0x25217f0, 0x2529130,
 0x500ba90, 0x5055050) and c1fc52804c (0x2524320, 0x50013d0), the 2,825-byte ones of shape 09ed75082e
 (0x25303e0, 0x500af80), and the SeqMap writers of shapes 29ab49d669 (0x2522930, 0x5010cf0; 1,685 bytes) and 7e2175426f
-(0x2541930, 0x503a750; 1,733 bytes)?
+(0x2541930, 0x503a750; 1,733 bytes), and the 1,864-byte ones of shape fcc0fed60c (0x2533cd0, 0x503d570) and
+its same-sized neighbours 0x2546240 and 0x258c8b0?
 
 Observations
 ------------
@@ -43,17 +44,20 @@ Observations
   RE-008-staking-delegation-json `tree.rs`). It builds the binary crate `trading_state_encoders_one` with
   rustc 1.95.0, opt-level 3, overflow checks, thin LTO and 24 codegen units. Two builds from different directories
   give identical `bodies.bin` and `bodies.json` (`offline.log`).
-* Every byte outside the relocation fields is equal for all six target FDEs. `compare.py --match` accepts a window
+* Every byte outside the relocation fields is equal for all six nested-map target FDEs. `compare.py --match` accepts a window
   only when every relocation field also binds:
 
 | Field | Requirement | Count |
 | --- | --- | ---: |
-| memcpy GOT slot | GLOB_DAT relocation for `memcpy` | 27 |
-| overflow panic GOT slot | RELATIVE value is the add or sub overflow panic | 22 |
+| memcpy GOT slot | GLOB_DAT relocation for `memcpy` | 43 |
+| overflow panic GOT slot | RELATIVE value is the add or sub overflow panic | 30 |
+| `core::panicking::panic` GOT slot | RELATIVE value is 0x1680e60 | 4 |
 | zmij GOT slot (0x64e13d0) | RELATIVE value is the registered `write_to_zmij_buffer` window 0x5d0e4c0, and that FDE equals the compiled 945-byte callee | 2 |
-| panic `Location` | same line and column in serde_json `src/ser.rs` | 22 |
-| RawVec grow, string writers, itoa and the inner `collect_seq` | target callee FDE equals the compiled callee outside that callee's relocation fields | 207 |
-| hex `serialize_raw`, B-tree `Iter::next` | callee is a registered window of that function; for `next` the node `len`/`parent_idx` offsets are equal | 18 |
+| panic `Location` | same line and column in serde_json `src/ser.rs` | 34 |
+| `unreachable!()` message | the 40 target bytes are `internal error: entered unreachable code` | 4 |
+| RawVec grow, string writers, itoa and the inner `collect_seq` | target callee FDE equals the compiled callee outside that callee's relocation fields | 267 |
+| ReferenceOracleKey element writer and value writers | target address is an FDE start; not compared | 8 |
+| hex `serialize_raw`, B-tree `Iter::next` | callee is a registered window of that function; for `next` the node `len`/`parent_idx` offsets are equal | 22 |
 
 | Window | Inner `collect_seq` callee (equal to compiled) | Compiled body | Replaces copy entry |
 | --- | --- | --- | --- |
@@ -68,6 +72,10 @@ Observations
 | 0x5010cf0 | none | `&IndexMap<Address, User>` (same bytes as `&IndexMap<User, User>`) | none (not registered before) |
 | 0x2541930 | none | `&IndexMap<Cloid, Oid>` | none (not registered before) |
 | 0x503a750 | none | `&IndexMap<Cloid, Oid>` | none (not registered before) |
+| 0x2533cd0 | none; key element writer 0x26095c0, FDE start only | `Iter<ReferenceOracleKey, ReferenceOracleConfigChange>` | none (not registered before) |
+| 0x503d570 | none; key element writer in the 0x50 band, FDE start only | `Iter<ReferenceOracleKey, ReferenceOracleConfigChange>` | none (not registered before) |
+| 0x2546240 | none; key element writer 0x26095c0, FDE start only | `Iter<ReferenceOracleKey, MedianStreamTracker<Px>>` | none (not registered before) |
+| 0x258c8b0 | none; key element writer 0x26095c0, FDE start only | `Iter<ReferenceOracleKey, ErrDurGuard>` | none (not registered before) |
 
 `TwapState<PerpMarket>` and `TwapState<SpotMarket>` compile to the same bytes; the record lists the second as an
 equivalent body.
@@ -94,6 +102,26 @@ equivalent body.
   writers are then equal to the four extents at every byte outside relocation fields, with every field bound. This
   edit leaves the seven L1Map bodies unchanged. It changes every other `SeqMap` writer in the build, so the
   harness itself is not edited: other packets compare its `.iter()` form.
+* Shape fcc0fed60c (0x2533cd0, 0x503d570) and the same-sized writers at 0x2546240 and 0x258c8b0 (added in run 9 of
+  p09) are the pretty `collect_seq` writers of the three `ReferenceOracle` maps keyed by `ReferenceOracleKey` in
+  the harness `oracle_hip3.rs`: `ReferenceOracleConfigs.kto` with values `ReferenceOracleConfigChange`,
+  `ReferenceOracle.ktm` with `MedianStreamTracker<Px>` and `ReferenceOracle.pxdg` with `ErrDurGuard`. Ring pairs are
+  0x38 bytes: a 16-byte key enum, `s` = special key or `p` = perp and oracle kind, then the value. The caller of 0x2533cd0
+  is the map entry writer 0x2597170, called from 0x2752560 under the key `kto` after a `d` record at 0x2751a50 whose
+  fields m, n, r, k, c are those of `ReferenceOracleConfig`. In the node the key goes through one out-of-line
+  `Compound::serialize_element::<&ReferenceOracleKey>` at 0x26095c0, 1,966 bytes, shared by the three 0x25-band writers,
+  with the key match inlined into it; the value goes through its own out-of-line `Serialize::serialize`.
+  With the harness derive the key `Serialize` stays out of line, the element is inlined, and the writers are 1,851
+  bytes: see `compare.py --probe-derive-key` in `offline.log`. Unit counts 8, 12, 16 and 32 gave the same 1,851 bytes
+  in scratch builds that are not logged. `compare.py` replaces the derive on the copied `ReferenceOracleKey` with a
+  hand-written impl of the same serialization marked `#[inline]`. Rustc then emits a local copy of it in the serde_json
+  unit, where it is inlined into the element writer, and that writer is then too large to inline into the map writers.
+  All four writers are then equal at every byte outside relocation fields. The key element writer and the three value
+  writers are bound only to an FDE start, the `payload writer` rows: they are not equal to the compiled ones, for
+  example 0x26095c0 is 1,966 bytes and the compiled element 2,764, so those callees stay unproved. The `unreachable!()`
+  message of serde_json's RawValue arm binds by its 40 bytes, and the `core::panicking::panic` slot by its RELATIVE
+  value 0x1680e60, the registered window `node115-std-1680e60`. The patch leaves the eleven earlier windows unchanged:
+  same bodies, bindings and raw-equal counts in `windows.json`.
 * Rejected: 0x2524320 is equal outside relocations, but its inner callee 0x2565080 (1,984 bytes) is not equal to the
   compiled `collect_seq<Iter<Token, Wei>>`. Its inner map has 16-byte pairs of some other type. It keeps its
   existing `node115-dcopy-2524320` entry.
@@ -108,6 +136,12 @@ Inferences and limits
   `windows.json`). The registered byte total does not change.
 * Equal code and an equal inner writer show that the node's types have the same layout and serialization as the
   harness types. They do not prove the node's type names; other types with the same layout would compile the same.
+* The `#[inline]` key impl is the simplest source found that gives the node's inlining. It is not proof that the
+  original impl is hand-written: any source that puts a local copy of the key serializer in the serde_json unit would
+  compile the same. The registry labels 0x2752560, 0x4207c20 and 0x4d73520 as `PerpDexKeyTracker` and 0x2751a50 as
+  its `KeyDecay` record; the `kto` field, the m/n/r/k/c record and the map type above point to
+  `ReferenceOracleConfigs` and `ReferenceOracleConfig` instead. Those labels belong to other packets and are not
+  changed here.
 * The `tree_next` wrapper is a build device that keeps `Iter::next` out of line as in the node. It is not a claim
   about the original source.
 
@@ -120,6 +154,7 @@ Run from the repository root (Linux x86-64, rustc 1.95.0, Python 3):
 p=research/work-items/RE-002-node115-json-nested-l1map-seq
 python3 -B $p/compare.py --check work/nested-d   # rebuild, must equal bodies.bin and bodies.json
 python3 -B $p/compare.py --probe-default-zmij work/nested-z   # negative control: default zmij split
+python3 -B $p/compare.py --probe-derive-key work/nested-k     # negative control: derived ReferenceOracleKey Serialize
 python3 -B $p/compare.py --match                 # rewrites windows.json; must be unchanged
 python3 tools/run_tests.py --only tests/test_json_nested_l1map_seq_115.py
 (cd $p && sha256sum -c MANIFEST.sha256)

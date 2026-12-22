@@ -7,29 +7,39 @@ host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
 $ python3 -B research/work-items/RE-002-node115-json-nested-l1map-seq/compare.py --check work/nested-d
-bodies.bin 60865 dc6f6f81ee1a5e52c36b346e77067b777aaaafc41ab4486bd75ba4caa4f353ec
-bodies.json 36f738fe082492e43b78d51d36298dba08aa2c10fc17c162d6c3fb10ae8894ce
     Finished `release` profile [optimized] target(s) in N
+bodies.bin 80327 1bfbf56a8759f161a77bc3546f2a1ffd8c32674c6e0e95a174ed9bbee909abfd
+bodies.json bcc3b9be66353ef7cf55728fb6d8d790e7e3cb6908875500d4efc179b8791ed8
 $ python3 -B research/work-items/RE-002-node115-json-nested-l1map-seq/compare.py --probe-default-zmij work/nested-z
+    Finished `release` profile [optimized] target(s) in N
 default zmij split: 0x25303e0 target 2825 bytes, compiled 2825 bytes, relocation_qualified False, equal outside relocations 2540 of 2657
 default zmij split: 0x500af80 target 2825 bytes, compiled 2825 bytes, relocation_qualified False, equal outside relocations 2540 of 2657
 zmij callees: ['zmij::write::<f64>']
+$ python3 -B research/work-items/RE-002-node115-json-nested-l1map-seq/compare.py --probe-derive-key work/nested-k
     Finished `release` profile [optimized] target(s) in N
+derived key: l1_map::Iter<oracle_hip3::ReferenceOracleKey, oracle_hip3::MedianStreamTracker<Px>> compiled 1851 bytes, targets 1864, equal outside relocations at []
+derived key: l1_map::Iter<oracle_hip3::ReferenceOracleKey, small::ErrDurGuard> compiled 1851 bytes, targets 1864, equal outside relocations at []
+derived key: l1_map::Iter<oracle_hip3::ReferenceOracleKey, trackers::ReferenceOracleConfigChange> compiled 1851 bytes, targets 1864, equal outside relocations at []
+derived key: l1_map::Iter<oracle_hip3::ReferenceOracleKey, oracle_hip3::MedianStreamTracker<Px>> compiled 1255 bytes, targets 1864, equal outside relocations at []
+derived key: l1_map::Iter<oracle_hip3::ReferenceOracleKey, small::ErrDurGuard> compiled 1255 bytes, targets 1864, equal outside relocations at []
+derived key: l1_map::Iter<oracle_hip3::ReferenceOracleKey, trackers::ReferenceOracleConfigChange> compiled 1255 bytes, targets 1864, equal outside relocations at []
 $ python3 -B research/work-items/RE-002-node115-json-nested-l1map-seq/compare.py --match
 {
- "targets": 12,
- "windows": 11,
- "bytes": 23036,
- "raw_equal_bytes": 21965,
- "non_relocation_bytes": 21844,
- "distinct_bodies": 5,
- "relocations": 298,
+ "targets": 16,
+ "windows": 15,
+ "bytes": 30492,
+ "raw_equal_bytes": 28981,
+ "non_relocation_bytes": 28836,
+ "distinct_bodies": 8,
+ "relocations": 414,
  "bindings": {
-  "GLOB_DAT memcpy": 27,
-  "Location": 22,
-  "RELATIVE": 24,
-  "callee equals compiled callee": 207,
-  "registered": 18
+  "GLOB_DAT memcpy": 43,
+  "Location": 34,
+  "RELATIVE": 36,
+  "callee equals compiled callee": 267,
+  "payload writer": 8,
+  "registered": 22,
+  "unreachable!() message": 4
  },
  "rejected": 1
 }
@@ -40,6 +50,8 @@ $ python3 tools/run_tests.py --only tests/test_json_nested_l1map_seq_115.py
 
 [1/1] test_json_nested_l1map_seq_115.py
 test_controls (test_json_nested_l1map_seq_115.NestedSequences.test_controls) ... ok
+test_oracle_key_writers (test_json_nested_l1map_seq_115.NestedSequences.test_oracle_key_writers)
+ReferenceOracleKey maps: one shared out-of-line key element writer per band, bound only by FDE start. ... ok
 test_sources (test_json_nested_l1map_seq_115.NestedSequences.test_sources) ... ok
 test_summary_and_registry (test_json_nested_l1map_seq_115.NestedSequences.test_summary_and_registry) ... ok
 test_windows_and_bindings (test_json_nested_l1map_seq_115.NestedSequences.test_windows_and_bindings) ... ok
@@ -47,7 +59,7 @@ test_zmij_slot (test_json_nested_l1map_seq_115.NestedSequences.test_zmij_slot)
 The f64 writers call zmij through the GOT slot of the registered write_to_zmij_buffer window. ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in N
+Ran 6 tests in N
 
 OK
 
