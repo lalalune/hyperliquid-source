@@ -83,7 +83,7 @@ def require_digest(digest, stage):
     # Exact str only: a str subclass can override __eq__/__ne__ and
     # alias a wrong digest past the pinned-identity comparison.
     if type(digest) is not str or digest != TARGET_SHA256:
-        raise AssertionError('%s target digest is %s, pinned %s' % (stage, digest, TARGET_SHA256))
+        raise AssertionError('target digest mismatch')
     return digest
 
 
