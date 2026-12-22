@@ -1,0 +1,45 @@
+[package]
+name = "scan-bridge-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "scan_bridge_probe"
+path = "main.rs"
+
+[workspace]
+
+[dependencies]
+state = { path = "state" }
+indexmap = { version = "=2.7.1", features = ["rayon"] }
+rayon = "=1.10.0"
+rayon-core = "=1.12.1"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 9
+
+[profile.release.package."*"]
+codegen-units = 256
+
+[patch.crates-io]
+cc = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }
+crossbeam-deque = { path = "../../../../src/net-utils/vendor/crossbeam-deque-0.8.8" }
+crossbeam-epoch = { path = "../../../../src/net-utils/vendor/crossbeam-epoch-0.9.21" }
+crossbeam-utils = { path = "../../../../src/net-utils/vendor/crossbeam-utils-0.8.23" }
+either = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0" }
+equivalent = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+find-msvc-tools = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18" }
+hashbrown = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2" }
+indexmap = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+rayon = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0" }
+rayon-core = { path = "../../../../src/net-utils/vendor/rayon-core-1.12.1" }
+shlex = { path = "../../../../src/node115-consensus/vendor/shlex-2.0.1" }
+tikv-jemalloc-sys = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }

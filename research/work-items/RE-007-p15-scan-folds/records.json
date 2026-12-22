@@ -1,0 +1,247 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 59852416,
+   "end": 59852920,
+   "target_body_sha256": "c50ccc51047c78f527ba13aa02e1e310e9fbdd430aa4c559e0c76c2d73deec53",
+   "source_length": 504,
+   "source_body_sha256": "4f81a4d8ccd1365ec664af92a13ddf6b19fac6450170034e0032c75c02ba08d2",
+   "symbol": "_ZN5rayon4iter8plumbing8Producer9fold_with17h5f1cfcf86bbb089aE",
+   "relocations": [
+    {
+     "offset": 192,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 258,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 455,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 465,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 473,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 479,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 500,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 192,
+     "kind": 4,
+     "symbol": "_ZN17scan_bridge_probe4scan4row217hb9fbaf242f27b123E",
+     "node": "0x38da9e0"
+    },
+    {
+     "offset": 258,
+     "kind": 9,
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h3893f93c8e3f561fE",
+     "slot": "0x64e8ca8",
+     "node": "0x43bbb80"
+    },
+    {
+     "offset": 455,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 465,
+     "kind": 4,
+     "symbol": "_ZN4core3ptr74drop_in_place$LT$rayon..iter..extend..ListVecFolder$LT$state..Row2$GT$$GT$17hfc11475ea2e878bdE.llvm.2844253908315638565",
+     "node": "0x36d7660"
+    },
+    {
+     "offset": 473,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "node": "0x63f0a50"
+    },
+    {
+     "offset": 479,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "node": "0x1680cab"
+    },
+    {
+     "offset": 492,
+     "kind": 4,
+     "symbol": "_ZN4core3ptr74drop_in_place$LT$rayon..iter..extend..ListVecFolder$LT$state..Row2$GT$$GT$17hfc11475ea2e878bdE.llvm.8032309611590979924",
+     "node": "0x38f2da0"
+    },
+    {
+     "offset": 500,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "node": "0x63f0a50"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 504,
+    "raw_equal_bytes": 472,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 472,
+    "equal_non_relocation_bytes": 472,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 0,
+   "role": "rayon 1.10.0 Producer::fold_with<IterProducer<Bucket<User, V>>, MapFolder<FilterMapFolder<ListVecFolder<R>, F>, Bucket::refs>> of an IndexMap scan whose filter_map closure is the out-of-line call 0x38da9e0 (args: captured word, &user at bucket+0x58, &value at bucket+0); buckets of 0x70 bytes, 64-byte rows with an Option<Vec<16-byte>> at 0x18; stand-in closure body and row fields, only the call shape, bucket stride, row size, row None niche and row drop reach this body; called only from the bridge helper 0x3ebf870"
+  },
+  {
+   "start": 59855456,
+   "end": 59855954,
+   "target_body_sha256": "2bb713c88df16355c4b0e40a541677fb9d3ef5353dd5d3849cdeab53d5be1c8d",
+   "source_length": 498,
+   "source_body_sha256": "9740173910caa371c3b20f5809f7b616e3e961ee76e10ca0b320dbc8b0701805",
+   "symbol": "_ZN5rayon4iter8plumbing8Producer9fold_with17hfbd9821d168a1b3cE",
+   "relocations": [
+    {
+     "offset": 196,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 301,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 440,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 450,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 458,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 464,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 480,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 488,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 494,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 196,
+     "kind": 4,
+     "symbol": "_ZN17scan_bridge_probe4scan4row417hcb5612cef69d999fE",
+     "node": "0x38d9ee0"
+    },
+    {
+     "offset": 301,
+     "kind": 9,
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hb81b3d1f9b435eefE",
+     "slot": "0x64e65d8",
+     "node": "0x43bbe90"
+    },
+    {
+     "offset": 440,
+     "kind": 4,
+     "symbol": "_ZN4core3ptr85drop_in_place$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$state..L1Map$LT$u64$C$u64$GT$$RP$$GT$17h28e74c7c278c2e1dE.llvm.2844253908315638565",
+     "node": "0x36d0040"
+    },
+    {
+     "offset": 450,
+     "kind": 4,
+     "symbol": "_ZN4core3ptr127drop_in_place$LT$rayon..iter..extend..ListVecFolder$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$state..L1Map$LT$u64$C$u64$GT$$RP$$GT$$GT$17h0d88ad2c6e4a412bE.llvm.2844253908315638565",
+     "node": "0x36d3c60"
+    },
+    {
+     "offset": 458,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "node": "0x1680cab"
+    },
+    {
+     "offset": 464,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "node": "0x1680cab"
+    },
+    {
+     "offset": 480,
+     "kind": 4,
+     "symbol": "_ZN4core3ptr127drop_in_place$LT$rayon..iter..extend..ListVecFolder$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$state..L1Map$LT$u64$C$u64$GT$$RP$$GT$$GT$17h0d88ad2c6e4a412bE.llvm.8032309611590979924",
+     "node": "0x38f0af0"
+    },
+    {
+     "offset": 488,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "node": "0x63f0a50"
+    },
+    {
+     "offset": 494,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "node": "0x1680cab"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 498,
+    "raw_equal_bytes": 462,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 462,
+    "equal_non_relocation_bytes": 462,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 504,
+   "role": "rayon 1.10.0 Producer::fold_with<IterProducer<Bucket<User, V>>, MapFolder<FilterMapFolder<ListVecFolder<R>, F>, Bucket::refs>> of an IndexMap scan whose filter_map closure is the out-of-line call 0x38d9ee0 (args: captured word, &user at bucket+0x58, &value at bucket+0); buckets of 0x70 bytes, 56-byte rows (User, L1Map<_, _> of 16-byte entries); stand-in closure body and row fields, only the call shape, bucket stride, row size, row None niche and row drop reach this body; called only from the bridge helper 0x3ec0620"
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+== two clean builds (compiler, LLVM and result lines of the cargo output)
+$ build.sh $TMPDIR/rdj; build.sh $TMPDIR/rdjB
+rdj.log:rustc 1.95.0 (59807616e 2026-04-14)
+rdj.log:LLVM version: 22.1.2
+rdj.log:    Finished `release` profile [optimized] target(s) in 1m 21s
+rdj.log:    Finished `release` profile [optimized] target(s) in 1m 30s
+rdj.log:    Finished `release` profile [optimized] target(s) in 2m 01s
+rdj.log:    Finished `release` profile [optimized] target(s) in 1m 37s
+rdjB.log:rustc 1.95.0 (59807616e 2026-04-14)
+rdjB.log:LLVM version: 22.1.2
+rdjB.log:    Finished `release` profile [optimized] target(s) in 1m 20s
+rdjB.log:    Finished `release` profile [optimized] target(s) in 1m 32s
+rdjB.log:    Finished `release` profile [optimized] target(s) in 2m 07s
+rdjB.log:    Finished `release` profile [optimized] target(s) in 1m 40s
+
+$ python3 research/work-items/RE-002-p15-rayon-drain-jobs/census.py --write $TMPDIR/rdj $TMPDIR/rdjB
+2 identical builds; excluded {'probe or glue symbol': 165}
+verified {"checked_data_fields": 9, "locations": 8, "calls": 42, "callees_matching_this_build": 14, "functions": 3, "bytes": 2388, "raw_equal_bytes": 2166, "shapes": 3, "named_callees": 13}
+
+$ python3 research/work-items/RE-002-p15-rayon-drain-jobs/census.py --register
+verified {"checked_data_fields": 9, "locations": 8, "calls": 42, "callees_matching_this_build": 14, "functions": 3, "bytes": 2388, "raw_equal_bytes": 2166, "shapes": 3, "named_callees": 13}
+registered 3 windows, 2388 bytes
+
+$ overlaps.py
+
+$ python3 tools/run_tests.py --only tests/test_rayon_drain_jobs_p15_115.py
+
+[1/1] test_rayon_drain_jobs_p15_115.py
+test_changed_extent_mask_or_count (test_rayon_drain_jobs_p15_115.DrainBridgeTests.test_changed_extent_mask_or_count) ... ok
+test_changed_instruction (test_rayon_drain_jobs_p15_115.DrainBridgeTests.test_changed_instruction) ... ok
+test_drain_producer_windows (test_rayon_drain_jobs_p15_115.DrainBridgeTests.test_drain_producer_windows) ... ok
+test_one_callee_name_leads_to_one_function (test_rayon_drain_jobs_p15_115.DrainBridgeTests.test_one_callee_name_leads_to_one_function) ... ok
+test_only_library_functions_are_credited (test_rayon_drain_jobs_p15_115.DrainBridgeTests.test_only_library_functions_are_credited) ... ok
+test_panic_location_is_checked (test_rayon_drain_jobs_p15_115.DrainBridgeTests.test_panic_location_is_checked) ... ok
+test_registered_rows (test_rayon_drain_jobs_p15_115.DrainBridgeTests.test_registered_rows) ... ok
+test_stored_records (test_rayon_drain_jobs_p15_115.DrainBridgeTests.test_stored_records) ... ok
+test_vendored_deque_release_has_the_target_lines (test_rayon_drain_jobs_p15_115.DrainBridgeTests.test_vendored_deque_release_has_the_target_lines) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.454s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+EXIT
