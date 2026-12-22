@@ -1,0 +1,40 @@
+binary sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 ok
+fdes verified=38 (x86_115+readelf) entry_a=0x368b9d0..0x368c5ab (3035 B) entry_b=0x368c5b0..0x368d379 (3529 B) ok
+anchors callers=(0x3f0e952,0x3f0eb42) relative=5 got_memcmp=0x64dfb50 locations=2 ok
+vectors verified=47 executed_fdes=17/17 cov_a=560/560 cov_b=649/649 total_steps=1494338 sha256=ed0518959a7bdcaf9d121d5c1eda662de4ff78c7ee03afa71c64a975eccffeec ok
+poison_independence fills=(0xA5,0x00,0xCC) vectors=47/47 ok
+panic_and_unwind btree_loc=0x646f278 (A+B set1+set2) novoter_ud2=0x458ac61 unwind_drop=0x36cd770 ok
+elf_mutant E01 va=0x368ba11 vector=V01 killed=semantic objdump=ok (Entry A voter tag check cmp 1 -> 0)
+elf_mutant E02 va=0x368c5fc vector=V22 killed=semantic objdump=ok (Entry B voter tag check cmp 1 -> 0)
+elf_mutant E03 va=0x368bab0 vector=V03 killed=semantic objdump=ok (Entry A missing-epoch diagnostic 0x9b -> 0x9c)
+elf_mutant E04 va=0x368c690 vector=V24 killed=semantic objdump=ok (Entry B missing-epoch diagnostic 0x9b -> 0x9c)
+elf_mutant E05 va=0x368bda9 vector=V10 killed=semantic objdump=ok (Entry A BTree voter key memcmp len 32 -> 31)
+elf_mutant E06 va=0x368c999 vector=V31 killed=semantic objdump=ok (Entry B BTree voter key memcmp len 32 -> 31)
+elf_mutant E07 va=0x368ca8f vector=V36 killed=semantic objdump=ok (Entry B SIMD decided-value mask 0xffff -> 0xfe)
+elf_mutant E08 va=0x368c023 vector=V18 killed=semantic objdump=ok (Entry A outstanding vote limit 0x897 -> 0x896)
+elf_mutant E09 va=0x368cc5c vector=V43 killed=semantic objdump=ok (Entry B outstanding vote limit 0x897 -> 0x896)
+elf_mutant E10 va=0x368c106 vector=V16 killed=semantic objdump=ok (Entry A already-quorate latch branch jne -> je)
+elf_mutant E11 va=0x368ce32 vector=V39 killed=semantic objdump=ok (Entry B already-quorate latch branch jne -> je)
+elf_mutant E12 va=0x368c121 vector=V13 killed=semantic objdump=ok (Entry A decided tag store 0 -> 1)
+elf_mutant E13 va=0x368ce4d vector=V37 killed=semantic objdump=ok (Entry B decided tag store 0 -> 1)
+elf_mutant E14 va=0x368c3de vector=V20 killed=semantic objdump=ok (Entry A post-loop double bound 0x899 -> 0x897)
+elf_mutant E15 va=0x368d1b5 vector=V45 killed=semantic objdump=ok (Entry B post-loop double bound 0x899 -> 0x897)
+elf_mutant E16 va=0x368c4bc vector=V21 killed=semantic objdump=ok (Entry A post-loop sample limit 10 -> 9)
+elf_mutant E17 va=0x368d275 vector=V46 killed=semantic objdump=ok (Entry B post-loop sample limit 10 -> 9)
+elf_mutant E18 va=0x35be4bd vector=V35 killed=semantic objdump=ok (BTree BridgeRequestKey address memcmp len 20 -> 19)
+elf_mutants killed=18/18 fault_kills=0 objdump_verified=18/18 ok
+rust_baseline isolated_test=bridge_sig_trackers_emulation_115 rc=0 ok
+rust_mutant R01 rc=101 killed ok (missing-epoch code 0x009b -> 0x009c)
+rust_mutant R02 rc=101 killed ok (outstanding vote limit 0x0897 -> 0x0896)
+rust_mutant R03 rc=101 killed ok (post-loop double bound 0x0899 -> 0x0897)
+rust_mutant R04 rc=101 killed ok (post-loop sample limit 10 -> 9)
+rust_mutant R05 rc=101 killed ok (no-decision sentinel 2^63+1 -> 2^63)
+rust_mutant R06 rc=101 killed ok (count decided values as outstanding votes)
+rust_mutant R07 rc=101 killed ok (always run outstanding-vote limit even on known (key, value))
+rust_mutant R08 rc=101 killed ok (invert decided-value conflict check polarity)
+rust_mutant R09 rc=101 killed ok (omit recording voter on LateVote)
+rust_mutant R10 rc=101 killed ok (omit already-quorate latch guard)
+rust_mutant R11 rc=101 killed ok (omit storing entry.decided on Decided)
+rust_mutant R12 rc=101 killed ok (corrupt post-loop freed-bytes element shift 3 -> 2)
+rust_mutants killed=12/12 ok
+summary status=PASS vectors=47 cov_a=560/560 cov_b=649/649 elf_mutants=18 fault_kills=0 objdump_verified=18/18 rust_mutants=12
