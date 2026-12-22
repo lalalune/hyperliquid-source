@@ -252,5 +252,16 @@ class Packet(unittest.TestCase):
             self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), digest, name)
 
 
+class ExactU64GuardTests(unittest.TestCase):
+    def test_u64_rejects_non_exact_int(self):
+        class Word(int):
+            pass
+        self.assertEqual(w.u64(5), 5)
+        self.assertEqual(w.u64(-1), (1 << 64) - 1)
+        for bad in (True, Word(5)):
+            with self.assertRaisesRegex(ValueError, "exact int"):
+                w.u64(bad)
+
+
 if __name__ == '__main__':
     unittest.main()
