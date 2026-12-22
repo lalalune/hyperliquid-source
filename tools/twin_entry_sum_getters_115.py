@@ -26,9 +26,12 @@ MASK = (1 << 64) - 1
 
 def _exact_qword(value, name):
     # Entry fields are qwords read exactly: bool and non-integer
-    # spellings refuse instead of aliasing a qword value.
+    # spellings refuse instead of aliasing a qword value. The
+    # refusal is static: rendering the refused value would run
+    # caller code (an exploding __repr__) in place of the
+    # ValueError, so the value itself is never formatted.
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        raise ValueError("%s is not an exact integer" % name)
     return value & MASK
 
 
