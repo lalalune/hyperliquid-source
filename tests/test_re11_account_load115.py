@@ -183,5 +183,23 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class LdGuard(unittest.TestCase):
+    def test_ld_requires_exact_int_at_n(self):
+        model = object.__new__(t.ModelView)
+        model.regions = [(0x1000, bytearray(range(32)))]
+        model.image = None
+        self.assertEqual(model.ld(0x1000, 8), bytes(range(8)))
+        mach = object.__new__(t.MachView)
+        mach.m = type("M", (), {"regions": [(0x1000, 0x1020,
+                                             bytearray(range(32)))],
+                                "image": None})()
+        self.assertEqual(mach.ld(0x1000, 8), bytes(range(8)))
+        for view in (model, mach):
+            for at, n in ((float(0x1000), 8), (0x1000, 8.0), (True, 8),
+                          (0x1000, -1)):
+                with self.assertRaises(ValueError):
+                    view.ld(at, n)
+
+
 if __name__ == "__main__":
     unittest.main()
