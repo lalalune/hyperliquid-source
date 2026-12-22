@@ -343,6 +343,23 @@ def test_out_shrunk_by_hash_fn_refused_before_store():
             raise AssertionError(
                 "out shrunk to %d not refused" % shrink_to)
         assert len(out) == shrink_to
+    # Growth/insertion shifts the slot just as surely as shrink.
+    for mutate in (lambda o: o.insert(0, 0),
+                   lambda o: o.extend(b"\xbb"),
+                   lambda o: o.__setitem__(slice(8, 8), b"\xbb")):
+        out = fresh_out()
+        done = []
+        def grow(data, seed, out=out, mutate=mutate, done=done):
+            if not done:
+                done.append(1); mutate(out)
+            return 0x1122334455667788
+        try:
+            resolve_and_store(8, out, hash_fn=grow)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("out length change not refused")
+        assert len(out) == 17
     # Control: an intact slot still stores on the hash path.
     out = fresh_out()
     stored, _ = resolve_and_store(8, out, hash_fn=lambda d, s: 1)
