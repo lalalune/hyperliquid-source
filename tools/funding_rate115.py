@@ -138,7 +138,9 @@ def load_image(path=BINARY, expected=SHA256):
 
 
 def to_float(bits):
-    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+    if type(bits) is not int or not 0 <= bits <= MASK[8]:
+        raise ValueError("to_float requires exact qword int bits")
+    return struct.unpack("<d", struct.pack("<Q", bits))[0]
 
 
 def to_bits(value):
@@ -1052,14 +1054,14 @@ def constant_bits(image):
 # --- written rule list (bit level, no instruction decoding) ---------------------------------------------------------------
 
 def is_nan(bits):
-    if type(bits) is not int:
-        raise ValueError("is_nan requires exact int bits")
+    if type(bits) is not int or not 0 <= bits <= MASK[8]:
+        raise ValueError("is_nan requires exact qword int bits")
     return (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1) != 0
 
 
 def is_finite(bits):
-    if type(bits) is not int:
-        raise ValueError("is_finite requires exact int bits")
+    if type(bits) is not int or not 0 <= bits <= MASK[8]:
+        raise ValueError("is_finite requires exact qword int bits")
     return bits & ~SIGN64 <= MAX_FINITE_ABS
 
 
