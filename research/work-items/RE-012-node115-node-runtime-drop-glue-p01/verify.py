@@ -28,6 +28,7 @@ import byte_progress  # noqa: E402
 TARGET = ROOT / "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 CORE = ("foundation", "rust-core")
+MULTI = ("r291-corestage",)  # one mono item emitted as a local copy in two codegen units
 NODE, EXCH, INFO = ("node-runtime", None), ("exchange", None), ("info-api", None)
 DIP = r"^_ZN4core3ptr\d+drop_in_place\$LT\$"
 # (key, mangled-name regex, size, (component, dependency), label, addresses)
@@ -54,6 +55,8 @@ SPEC = [
      291, CORE, "core drop_in_place::<Result<Result<Vec<_>, _>, JoinError>>", (0x2aac2e0,)),
     ("r291-stage", DIP + r"nr\.\.base\.\.Stage\$LT\$core\.\.option\.\.Option\$LT\$nr\.\.r291", 106, CORE,
      "core drop_in_place of a tokio blocking-task stage", (0x2ab1c00,)),
+    ("r291-corestage", DIP + r"tokio\.\.runtime\.\.task\.\.core\.\.CoreStage\$LT\$tokio\.\.runtime\.\.blocking\.\.task\.\.BlockingTask\$LT\$nr\.\.r291b", 106, CORE,
+     "core drop_in_place of a tokio blocking-task CoreStage", (0x2ab1fe0,)),
     ("r291-cell", DIP + r"nr\.\.r291\.\.Cell\$GT\$", 274, CORE,
      "core drop_in_place of a tokio task cell", (0x2ab55e0,)),
     ("p188", DIP + r"one\.\.base\.\.Stage\$LT\$", 188, CORE,
@@ -128,8 +131,9 @@ def extract(elf):
     out = dict()
     for key, pat, size, _, _, _ in SPEC:
         hits = [s for s in syms if s[1] == 2 and re.match(pat, s[0]) and s[4] == size]
-        need(len(hits) == 1, "%s: %d compiled candidates" % (key, len(hits)))
-        name, _, _, addr, _ = hits[0]
+        need(len(hits) == 1 or (key in MULTI and len(set(h[0] for h in hits)) == 1),
+             "%s: %d compiled candidates" % (key, len(hits)))
+        name, _, _, addr, _ = min(hits, key=lambda h: h[3])
         body = bytearray(elf.read(addr, size))
         rows = []
         for off, info, add in rel[bisect.bisect_left(keys, addr):bisect.bisect_left(keys, addr + size)]:
