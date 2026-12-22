@@ -26,6 +26,11 @@ buffer when the begin is non-inline.
 
 NODE_SIZE = 0x18
 MASK64 = (1 << 64) - 1
+# The model materialises one op tuple per walked node, so an
+# unbounded chain length (up to MASK64) turns a single call into
+# a hang/OOM instead of a refusal. Cap the materialised walk;
+# real chains in this reconstruction are far below this.
+MAX_NODES = 1_000_000
 
 
 def _qword(name, value):
@@ -50,6 +55,8 @@ def list_teardown(holder):
     # fractional or wider than a qword.
     if type(nodes) is not int or not 0 <= nodes <= MASK64:
         raise ValueError("nodes must be an unsigned 64-bit integer")
+    if nodes > MAX_NODES:
+        raise ValueError("nodes exceeds materialised walk cap")
     buffer_inline = holder["buffer_inline"]
     if type(buffer_inline) is not bool:
         raise ValueError("buffer_inline must be a bool")
