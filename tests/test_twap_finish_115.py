@@ -334,3 +334,18 @@ if __name__ == "__main__":
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Surrogate0415Test(unittest.TestCase):
+    def test_refuses_malformed_input_0415(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact str name"):
+            tool.builder_output('\ud800', b'record', 3)
+        with self.assertRaisesRegex(ValueError, "exact str name"):
+            tool.builder_output('5182b60', '\ud800', 3)
+        with self.assertRaisesRegex(ValueError, "exact str name"):
+            tool.builder_output('5182b60', b'record', True)
+        self.assertEqual(len(tool.builder_output('5182b60', b'record', 3)), 0x78)
+        self.assertNotEqual(tool.builder_output('5182b60', b'record', 3), tool.builder_output('5182b60', b'record', 4))
