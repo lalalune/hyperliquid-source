@@ -204,10 +204,22 @@ CODE_INVALID_ARGUMENT = 4
 CODE_IO_ERROR = 5
 
 
+def _u64(value, name):
+    # CreateWAL's log_file_num / recycle_log_number are uint64_t and
+    # preallocate_block_size is size_t (all qwords in rdx/rcx/r8):
+    # refuse bool, int subclasses, floats, negatives and values past
+    # 2**64 - 1 instead of aliasing a file number through %06d
+    # (True -> 000001.log, 1.9 -> 000001.log, -1 -> -00001.log,
+    # 2**64 -> a 20-digit name no %06llu can print).
+    if type(value) is not int or not 0 <= value <= (1 << 64) - 1:
+        raise ValueError("%s must be an exact u64" % name)
+    return value
+
+
 def log_file_name(wal_dir, number):
     """LogFileName: MakeFileName formats "%06llu.%s" and joins
     wal_dir + "/" + that (0x603cb70, format at 0x4394a1)."""
-    return "%s/%06d.log" % (wal_dir, number)
+    return "%s/%06d.log" % (wal_dir, _u64(number, "log file number"))
 
 
 def get_wal_dir(dbname, wal_dir):
@@ -412,6 +424,9 @@ def create_wal(state, log_file_num, recycle_log_number,
                preallocate_block_size):
     """The CreateWAL model. Returns the IOStatus; the writer (if
     built) is stored in state.new_log[0], exactly as *new_log."""
+    log_file_num = _u64(log_file_num, "log_file_num")
+    recycle_log_number = _u64(recycle_log_number,
+                              "recycle_log_number")
     trace = state.trace
     # 1. BuildDBOptions (opaque; destroyed at the epilogue).
     trace.append({"op": "build_db_options"})
@@ -457,6 +472,10 @@ def create_wal(state, log_file_num, recycle_log_number,
     # 7. Lifetime hint (constant 2) + preallocation.
     lfile.set_write_lifetime_hint(WRITE_LIFETIME_HINT)
     trace.append({"op": "set_write_lifetime_hint", "hint": 2})
+    # Read only on the OK arm (step 6 returns first on failure), so
+    # a malformed size stays unread when the open fails.
+    preallocate_block_size = _u64(preallocate_block_size,
+                                  "preallocate_block_size")
     lfile.set_preallocation_block_size(preallocate_block_size)
     trace.append({"op": "set_preallocation_block_size",
                   "size": preallocate_block_size})
