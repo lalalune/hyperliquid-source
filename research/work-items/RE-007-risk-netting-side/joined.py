@@ -77,9 +77,11 @@ def bind(objects):
         rows[a] = (name, body, refs, frame, data)
 
     visit(A, "side")
+    # The 783-byte caller places the shared drop call at +0x289.
+    drop_field = 650 if len(rows[A][1]) == 783 else 649
     for parent, va, field, role in [
         (A, GET, 71, "3get17h"), (A, MOVE, 291, "10transition17h"),
-        (A, OUT, 649, "errors..Error$GT$"), (GET, HASH, 115, "4hash17h"),
+        (A, OUT, drop_field, "errors..Error$GT$"), (GET, HASH, 115, "4hash17h"),
         (GET, FIND, 151, "4find17h"), (HASH, WRITE, 117, "13DefaultHash"),
         (OUT, IO, 309, "std..io..error..Error"), (OUT, INNER, 498, "errors..tm..T")
     ]:
