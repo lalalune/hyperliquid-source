@@ -36,6 +36,18 @@ class TcParallel115Tests(unittest.TestCase):
             with self.subTest(size=len(data)),self.assertRaisesRegex(ValueError,'complete target'):
                 p.verify(data,{})
 
+    def test_artifact_data_must_be_exact_bytes(self):
+        class BytesSubclass(bytes):pass
+        for data in (bytearray(self.data),memoryview(self.data),
+                     BytesSubclass(self.data),'target',None):
+            with self.subTest(type=type(data).__name__):
+                with self.assertRaisesRegex(ValueError,'exact bytes'):
+                    p.Elf(data)
+                with self.assertRaisesRegex(ValueError,'exact bytes'):
+                    p.capture(data)
+                with self.assertRaisesRegex(ValueError,'exact bytes'):
+                    p.verify(data,{})
+
     def test_full_target_bindings_and_two_native_decoders(self):
         result=p.verify(self.data,self.bind)
         self.assertEqual((result['core_fdes'],result['core_bytes']),(7,6034))
