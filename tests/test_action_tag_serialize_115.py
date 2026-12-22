@@ -189,5 +189,25 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exact"):
             tool.spec_serialize({}, -1)
 
+    def test_image_span_exact_u64(self):
+        # Exact-int type alone let a negative size shrink the
+        # section test: read(0x1000, -1) returned data[0:-1]
+        # instead of refusing, and an over-qword va/size fell
+        # through to the unmapped error.  Genuine spans, the
+        # empty span at the section end included, are unchanged.
+        img = tool.Image(b"\x00\x01\x02\x03", secs=[{"address": 0x1000, "size": 4, "offset": 0}], fdes={})
+        self.assertEqual(img.read(0x1000, 4), b"\x00\x01\x02\x03")
+        self.assertEqual(img.read(0x1004, 0), b"")
+        self.assertEqual(img.file_offset(0x1004, 0), 4)
+        for fn, args in ((img.read, (0x1000, -1)),
+                         (img.read, (0x1002, -1)),
+                         (img.read, (-1, 1)),
+                         (img.read, (0x1000, 1 << 64)),
+                         (img.read, ((1 << 64) + 0x1000, 1)),
+                         (img.file_offset, (tool.U64, 2)),
+                         (img.patched, (-1, b"\xff"))):
+            with self.assertRaisesRegex(ValueError, "exact"):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
