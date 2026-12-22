@@ -172,5 +172,17 @@ class RequireExactTests(unittest.TestCase):
         with self.assertRaisesRegex(PacketError,'checked fact'):
             mod.require(False,'checked fact')
 
+    def test_require_rejects_lone_surrogate_message(self):
+        import cursor_search_static as mod
+        # An exact str can still carry a lone surrogate; raising
+        # PacketError with it would crash any utf-8 rendering of
+        # the failure with UnicodeEncodeError instead.
+        for message in ('\ud800','bad \udfff','\ud800checked'):
+            with self.assertRaisesRegex(PacketError,'utf-8 encodable'):
+                mod.require(False,message)
+            with self.assertRaisesRegex(PacketError,'utf-8 encodable'):
+                mod.require(True,message)
+        mod.require(True,'checked fact')
+
 if __name__ == '__main__':
     unittest.main()
