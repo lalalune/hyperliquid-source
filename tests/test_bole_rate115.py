@@ -564,5 +564,30 @@ class ImageOffsetGuard(unittest.TestCase):
             with self.assertRaises(ValueError):
                 img.offset(va)
 
+
+class MemoryResetGuard(unittest.TestCase):
+    def test_reset_requires_exact_heap_extent_before_mutating(self):
+        # reset(-1) refilled heap[:-1], reset(True) one byte, and an
+        # extent past HEAP_SIZE truncated silently via slice semantics.
+        class IntSubclass(int):
+            pass
+
+        for bad in (-1, True, 1.0, IntSubclass(8), tool.HEAP_SIZE + 1):
+            memory = tool.Memory(None)
+            memory.stack[:] = bytes(len(memory.stack))
+            memory.heap[:] = bytes(len(memory.heap))
+            with self.assertRaises(ValueError):
+                memory.reset(bad)
+            self.assertEqual(bytes(memory.stack), bytes(len(memory.stack)))
+            self.assertEqual(bytes(memory.heap), bytes(len(memory.heap)))
+        memory = tool.Memory(None)
+        memory.heap[:] = bytes(len(memory.heap))
+        memory.reset(tool.USED)
+        self.assertEqual(bytes(memory.heap[:tool.USED]),
+                         bytes([tool.STACK_MARK]) * tool.USED)
+        self.assertEqual(bytes(memory.heap[tool.USED:]),
+                         bytes(len(memory.heap) - tool.USED))
+
+
 if __name__ == "__main__":
     unittest.main()
