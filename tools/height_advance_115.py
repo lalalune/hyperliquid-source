@@ -174,8 +174,20 @@ def render(result):
         # RecursionError (pre-fix json.dumps raised ValueError
         # for circular references); shared acyclic
         # sub-containers off the path stay legal.
-        if (type(value) is str or type(value) is int
-                or type(value) is bool or type(value) is type(None)):
+        if type(value) is str:
+            # An exact str can still carry a lone surrogate, which
+            # json.dumps escapes as \udXXX: bytes no UTF-8 JSON
+            # reader can decode back to the evidence text. bind()
+            # text is plain ASCII, so refuse unencodable leaves
+            # (and, below, keys) instead of rendering them.
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError(
+                    'render requires UTF-8 encodable text') from None
+            return
+        if (type(value) is int or type(value) is bool
+                or type(value) is type(None)):
             return
         if type(value) is list or type(value) is dict:
             if _active is None:
@@ -192,6 +204,7 @@ def render(result):
                         if type(key) is not str:
                             raise ValueError(
                                 'render requires exact text keys')
+                        check(key, _active)
                         check(item, _active)
             finally:
                 _active.discard(id(value))
