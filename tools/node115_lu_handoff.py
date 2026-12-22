@@ -43,6 +43,12 @@ failures = []
 
 
 def check(cond, msg):
+    # A non-bool condition (1, "false") passed as a checked fact, and a
+    # non-str msg was recorded in failures unchecked.
+    if type(cond) is not bool:
+        raise TypeError("check requires exact bool condition")
+    if type(msg) is not str:
+        raise TypeError("check requires exact str msg")
     if cond:
         print("ok:", msg)
     else:
@@ -51,6 +57,13 @@ def check(cond, msg):
 
 
 def off(va):
+    # bool/float/str VAs and VAs below the 0x1000 mapping base silently
+    # produced float/negative offsets that tail-slice the capture; a VA
+    # past the native qword width is not a #115 address either.
+    if type(va) is not int:
+        raise TypeError("off requires exact int va")
+    if not 0x1000 <= va <= 0xFFFFFFFFFFFFFFFF:
+        raise ValueError("off va outside qword mapping range")
     return va - 0x1000
 
 
