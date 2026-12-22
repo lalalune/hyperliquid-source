@@ -240,5 +240,36 @@ class PinExactTests(_ut.TestCase):
         ns["pin"](b"ab", 0, b"a", "checked pin")
 
 
+class MarkerByteExactTests(unittest.TestCase):
+    def test_marker_must_be_exact_byte(self):
+        # The marker is one movzx-loaded byte: -1 is not a
+        # single-byte value, 256 must not crash raw with KeyError
+        # from ERROR_FIELD2, and True/251.0 do not spell 1/251.
+        for marker in (-1, 256, True, 251.0, '251'):
+            with self.assertRaisesRegex(ValueError, 'exact byte'):
+                fast_marker_outcome(marker)
+            with self.assertRaisesRegex(ValueError, 'exact byte'):
+                slow_outcome(marker, 1)
+
+    def test_total_must_be_exact_count(self):
+        for total in (2.5, -1, True, False, '2'):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                slow_outcome(251, total)
+
+    def test_valid_outcomes_unchanged(self):
+        self.assertEqual(fast_marker_outcome(0)['consumed'], 1)
+        self.assertEqual(fast_marker_outcome(253)['consumed'], 9)
+        self.assertEqual(fast_marker_outcome(255),
+                         {'outcome': 'error', 'field1': 5,
+                          'field2': 12, 'consumed': 0})
+        self.assertEqual(slow_outcome(253, 0),
+                         {'outcome': 'need', 'additional': 1,
+                          'consumed': 0})
+        self.assertEqual(slow_outcome(251, 2),
+                         {'outcome': 'need', 'additional': 1,
+                          'consumed': 1})
+
+
+
 if __name__ == '__main__':
     unittest.main()
