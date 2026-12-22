@@ -274,6 +274,29 @@ def test_unhashable_container_pointer_spellings_refuse():
     assert chain_length("h", {"h": "h"}) == 0
 
 
+def test_decimal_fraction_complex_pointer_spellings_refuse():
+    # Decimal/Fraction/complex spellings hash/compare equal to the
+    # integer address they alias exactly as floats do, and a zero
+    # spelling is not the null qword: Decimal(0) head/link used to
+    # pass _ptr and _is_null, walking a record filed under that
+    # spelling instead of faulting/refusing like 0.0.
+    from decimal import Decimal
+    from fractions import Fraction
+
+    for bad in (Decimal(0), Fraction(0), complex(0),
+                Decimal(1), Fraction(1), 1 + 0j):
+        for head, chain in ((bad, {bad: bad}), (1, {1: bad, bad: 1})):
+            try:
+                chain_length(head, chain)
+            except ValueError:
+                continue
+            raise AssertionError(
+                "numeric pointer spelling accepted: %r" % (bad,))
+    # Exact int/str opaque controls are unchanged.
+    assert chain_length(1, {1: 1}) == 0
+    assert chain_length("h", {"h": "h"}) == 0
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]

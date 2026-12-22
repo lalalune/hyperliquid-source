@@ -43,6 +43,8 @@ the walk calls it only after its own membership test failed, so its
 rehash internals cannot change the total.
 """
 
+import numbers
+
 MASK64 = (1 << 64) - 1
 LEAF_ADDEND = 62
 
@@ -52,17 +54,17 @@ MASK64 = (1 << 64) - 1
 def _ptr(value, name="pointer"):
     # Pointer slots are qwords: an integer spelling reads masked
     # (a wide zero is null); opaque tokens pass through unchanged.
-    # A float or int-subclass spelling is not an opaque token: it
-    # hashes and compares equal to the integer address it aliases
-    # (1.0 and an int subclass of 1 both find node 1), so the walk
-    # dereferences a record the spelling never named.
-    if isinstance(value, bool) or isinstance(value, float):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
-    if isinstance(value, int) and type(value) is not int:
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    # A float, Decimal, Fraction, complex or int-subclass spelling
+    # is not an opaque token: it hashes and compares equal to the
+    # integer address it aliases (1.0, Decimal(1), Fraction(1),
+    # 1+0j and an int subclass of 1 all spell node 1), and a zero
+    # spelling is not None, so the walk would dereference a record
+    # filed under the null spelling instead of faulting.
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
+    if isinstance(value, numbers.Number):
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
     return value
 
 
@@ -81,8 +83,7 @@ def _canon(token):
     # Canonical form of a _ptr'd token: exact int/str/bytes tokens
     # compare by value, every other token by identity only. No
     # equality is ever called on an opaque token, so a permissive
-    # __eq__ (or a complex spelling hashing equal to an integer
-    # address) cannot alias a record it never named -- the
+    # __eq__ cannot alias a record it never named -- the
     # hash-before-equality barrier, taken to identity.
     if type(token) is int:
         return ("int", token)
@@ -95,6 +96,21 @@ def _canon(token):
 
 def _token_eq(a, b):
     return _canon(a) == _canon(b)
+
+
+def _integral(value):
+    # The integer a numeric spelling aliases, or None when it has
+    # none (Fraction(1, 2), 1+1j, NaN): such keys stay unread
+    # unless the walk itself reaches them through _ptr.
+    try:
+        whole = int(value)
+    except (TypeError, ValueError, OverflowError):
+        # int(complex) refuses; only a zero imaginary part aliases.
+        if isinstance(value, complex) and value.imag == 0:
+            whole = int(value.real)
+        else:
+            return None
+    return whole if value == whole else None
 
 
 def _lookup(mapping, target, name):
@@ -123,8 +139,11 @@ def _lookup(mapping, target, name):
         elif isinstance(key, int):
             key_canon = ("int", int(key) & MASK64)
             aliasing = True
-        elif type(key) is float and key == int(key):
-            key_canon = ("int", int(key) & MASK64)
+        elif isinstance(key, numbers.Number) and _integral(key) is not None:
+            # Decimal/Fraction/complex/float integral keys alias the
+            # integer address they hash/compare equal to, like the
+            # float spelling above them in this guard's history.
+            key_canon = ("int", _integral(key) & MASK64)
             aliasing = True
         else:
             key_canon = _canon(key)
