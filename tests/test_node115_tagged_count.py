@@ -59,6 +59,18 @@ class TaggedCountTests(unittest.TestCase):
                     subject.verify()
 
 
+    def test_window_body_reference_checked(self):
+        with tempfile.TemporaryDirectory() as folder:
+            packet = Path(folder) / 'packet'
+            shutil.copytree(subject.PACKET, packet)
+            with patch.object(subject, 'PACKET', packet):
+                records = packet / 'records.json'
+                record = json.loads(records.read_text())
+                record['windows'][0]['body_sha256'] = '0' * 64
+                records.write_text(json.dumps(record))
+                with self.assertRaisesRegex(ValueError, 'Window body reference changed'):
+                    subject.verify()
+
     def test_capture_must_be_exact_bytes(self):
         for bad in (bytearray(b'x'), memoryview(b'x'), '', 0, False):
             with self.assertRaisesRegex(ValueError, 'exact bytes'):
