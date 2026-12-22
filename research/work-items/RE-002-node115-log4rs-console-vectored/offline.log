@@ -35,3 +35,84 @@ R_X86_64_PLT32	_ZN4core3ptr59drop_in_place$LT$log4rs..encode..pattern..parser..P
 R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
 R_X86_64_PLT32	_Unwind_Resume-0x4
 R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x4
+$ 2026-12-22: add drop_in_place<Piece> 0x474dde0 and <Vec<Vec<Piece>> as Drop>::drop 0x474e6c0 (build.sh now also builds pinned/)
+$ bash research/work-items/RE-002-node115-log4rs-console-vectored/build.sh OUT_A  (tail)
+    Finished `release` profile [optimized] target(s) in 59.68s
+    Finished `release` profile [optimized] target(s) in 54.15s
+$ bash research/work-items/RE-002-node115-log4rs-console-vectored/build.sh OUT_B  (tail)
+    Finished `release` profile [optimized] target(s) in 1m 01s
+    Finished `release` profile [optimized] target(s) in 57.58s
+$ python3 research/work-items/RE-002-node115-log4rs-console-vectored/census.py --write OUT_A OUT_B
+2 identical builds
+verified {"fdes": 4, "bytes": 1419, "raw_equal_bytes": 1295}
+$ python3 research/work-items/RE-002-node115-log4rs-console-vectored/census.py
+verified {"fdes": 4, "bytes": 1419, "raw_equal_bytes": 1295}
+$ per-record: start size raw_equal relocation_fields symbol
+0x4746200 587 541 12 _ZN3std2io5Write18write_all_vectored17hd93dc9c1979632caE
+0x474dde0 58 50 2 _ZN4core3ptr59drop_in_place$LT$log4rs..encode..pattern..parser..Piece$GT$17hdd5c8c916bb4382aE.llvm.7498088590502135646
+0x474e140 300 270 8 _ZN4core3ptr82drop_in_place$LT$alloc..vec..Vec$LT$log4rs..encode..pattern..parser..Piece$GT$$GT$17h24cc3fb646a3f554E.llvm.12523378295378410929
+0x474e6c0 474 434 10 _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h2c810d460964732fE
+$ diff of crate versions: Cargo.lock (<) vs pinned/Cargo.lock (>)
+< name = "anyhow"	version = "1.0.105"	--
+< name = "arc-swap"	version = "1.9.5"	--
+> name = "android-tzdata"	version = "0.1.1"	--
+> name = "anyhow"	version = "1.0.86"	--
+> name = "arc-swap"	version = "1.7.1"	--
+< name = "chrono"	version = "0.4.46"	--
+> name = "chrono"	version = "0.4.38"	--
+< name = "futures-core"	version = "0.3.34"	--
+< name = "futures-task"	version = "0.3.34"	--
+< name = "futures-util"	version = "0.3.34"	--
+> name = "futures-core"	version = "0.3.31"	--
+> name = "futures-task"	version = "0.3.31"	--
+> name = "futures-util"	version = "0.3.31"	--
+< name = "iana-time-zone"	version = "0.1.65"	--
+> name = "iana-time-zone"	version = "0.1.60"	--
+< name = "parking_lot_core"	version = "0.9.12"	--
+< name = "parking_lot"	version = "0.12.5"	--
+> name = "parking_lot_core"	version = "0.9.10"	--
+> name = "parking_lot"	version = "0.12.3"	--
+> name = "pin-utils"	version = "0.1.1"	--
+< name = "slab"	version = "0.4.12"	--
+< name = "smallvec"	version = "1.16.6"	--
+> name = "slab"	version = "0.4.9"	--
+> name = "smallvec"	version = "1.13.2"	--
+$ exploration sweep (scratch, not stored): sizes of drop_in_place<log4rs Piece> per variant (cgu16, ThinLTO)
+-- sweep.log (sweep.log: crates.io latest versions + one extra feature; sweep2/sweep3: versions of pinned/Cargo.lock, sweep3 + one extra feature)
+none 140
+none 241
+file_appender 144
+delete_roller 140
+delete_roller 301
+time_trigger 140
+time_trigger 301
+json_encoder 140
+json_encoder 301
+threshold_filter 140
+threshold_filter 301
+background_rotation 140
+background_rotation 241
+config_parsing 140
+config_parsing 144
+yaml_format 140
+yaml_format 301
+-- sweep2.log (sweep.log: crates.io latest versions + one extra feature; sweep2/sweep3: versions of pinned/Cargo.lock, sweep3 + one extra feature)
+none 140
+none 301
+all_ok 140
+all_ok 144
+-- sweep3.log (sweep.log: crates.io latest versions + one extra feature; sweep2/sweep3: versions of pinned/Cargo.lock, sweep3 + one extra feature)
+file_appender 140
+file_appender 58
+delete_roller 140
+delete_roller 241
+time_trigger 140
+time_trigger 301
+json_encoder 140
+json_encoder 241
+threshold_filter 140
+threshold_filter 301
+background_rotation 140
+background_rotation 301
+config_parsing 140
+config_parsing 144

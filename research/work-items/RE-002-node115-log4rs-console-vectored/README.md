@@ -9,7 +9,18 @@ are left unfilled in the stored body; none are taken from node 115.
 
 Second record (added 2026-12-19): the 300-byte function at `0x474e140` (complete FDE) is relocation-qualified equal
 to core 1.95.0 `drop_in_place<Vec<log4rs::encode::pattern::parser::Piece>>` from the same build: 300/300 outside the
-8 relocation fields, 270 of 300 raw-equal. Packet totals: 2 functions, 887 bytes, 811 raw-equal.
+8 relocation fields, 270 of 300 raw-equal.
+
+Third and fourth records (added 2026-12-22): from a second project, `pinned/` (same source, log4rs feature
+`file_appender` added, dependencies pinned to the versions node 115 carries per
+`RE-002-node115-data-objects/versions.tsv`: anyhow 1.0.86, arc-swap 1.7.1, chrono 0.4.38, futures 0.3.31,
+iana-time-zone 0.1.60, parking_lot 0.12.3 / parking_lot_core 0.9.10, slab 0.4.9, smallvec 1.13.2), the 58-byte
+`0x474dde0` is relocation-qualified equal to core 1.95.0 `drop_in_place<log4rs::encode::pattern::parser::Piece>`
+(58/58 outside 2 relocation fields, 50 raw-equal) and the 474-byte `0x474e6c0` to alloc 1.95.0
+`<Vec<Vec<Piece>> as Drop>::drop` (474/474 outside 10 fields, 434 raw-equal). Packet totals: 4 functions,
+1419 bytes, 1295 raw-equal; relocation fields are left unfilled, none are taken from node 115.
+`0x474dde0` was registered before by `RE-015-i3921-descriptor-record` as a hand-written model of unknown type
+(`descriptor stream record cleanup`, not raw-equal outside its fields); this packet replaces that window.
 
 ## Observations (offline.log, census.py)
 
@@ -28,8 +39,13 @@ to core 1.95.0 `drop_in_place<Vec<log4rs::encode::pattern::parser::Piece>>` from
 - `0x474e140`: relocation field 1 reaches `0x474e6c0` and field 4 reaches `0x474dde0`; in the build those fields
   name `<Vec<T> as Drop>::drop` and `drop_in_place<Piece>` (objdump in offline.log). census.py checks both referents
   and that the registered log4rs `Parser::next` `0x4744b60` contains a direct call to `0x474dde0`.
-- The callees themselves are not matched here: node `0x474dde0` is 58 bytes (it tail-jumps to `0x474dae0`) and
-  `0x474e6c0` is 474 bytes; this build has 140/241-byte `drop_in_place<Piece>` and a 458-byte `Vec::drop`.
+- In the first build (`cgu16`) the callees do not match: it has 140/241-byte `drop_in_place<Piece>` and a 458-byte
+  `Vec::drop`, because `drop_in_place<Vec<Vec<Piece>>>` is inlined into `drop_in_place<Piece>`. The `pinned` build
+  keeps it out (node `0x474dde0` tail-jumps to `0x474dae0`), giving both node sizes; census.py checks that tail jump.
+- Exploration sweep (offline.log, scratch builds not stored): with crates.io-latest versions plus any one extra
+  log4rs feature, or with the pinned versions and no extra feature, no 58-byte `drop_in_place<Piece>` appears; only
+  pinned versions plus `file_appender` gave it. Which version pin matters is not isolated, and the sizes move
+  between 140/144/241/301 bytes across variants, so this is a codegen-unit partitioning effect, not a source fact.
   `0x474dae0` (already registered by another packet under a probe-type label) has the same size and is
   relocation-qualified equal to this build's `drop_in_place<Vec<Vec<Piece>>>` (192 bytes, exploration check, not
   stored); it is not re-registered here.
@@ -39,7 +55,7 @@ to core 1.95.0 `drop_in_place<Vec<log4rs::encode::pattern::parser::Piece>>` from
 - The Piece type of `0x474e140` follows from the layout (80-byte elements, niche in the `Option<usize>` at offset 0
   giving Text = 2 with nothing to drop, Error = 3 with a String at +8, Argument holding `Vec<Vec<Piece>>` at +0x28)
   and from the `Parser::next` caller of its element drop. The current label of `0x474dde0` (descriptor stream record
-  cleanup, type unknown) names other code; that window belongs to another packet and is not changed here.
+  cleanup, type unknown) named other code; this packet now carries that extent with the compiled body.
 
 - Which log4rs features node 115 enables is inferred: its strings name `append/rolling_file/mod.rs`,
   `policy/compound/roll/fixed_window.rs`, `encode/pattern/mod.rs` and `encode/writer/ansi.rs`, and it contains
@@ -53,7 +69,7 @@ to core 1.95.0 `drop_in_place<Vec<log4rs::encode::pattern::parser::Piece>>` from
 
 ## Reproduce
 
-    bash research/work-items/RE-002-node115-log4rs-console-vectored/build.sh OUT_A
+    bash research/work-items/RE-002-node115-log4rs-console-vectored/build.sh OUT_A   (builds OUT_A/cgu16 and OUT_A/pinned)
     bash research/work-items/RE-002-node115-log4rs-console-vectored/build.sh OUT_B
     python3 research/work-items/RE-002-node115-log4rs-console-vectored/census.py --write OUT_A OUT_B
     python3 research/work-items/RE-002-node115-log4rs-console-vectored/census.py

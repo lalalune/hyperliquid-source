@@ -20,7 +20,7 @@ class Log4rsConsoleVectoredTests(unittest.TestCase):
         cls.blob = (PACKET / "bodies.bin").read_bytes()
 
     def test_records(self):
-        self.assertEqual(self.m.verify(self.doc, self.blob), dict(fdes=2, bytes=887, raw_equal_bytes=811))
+        self.assertEqual(self.m.verify(self.doc, self.blob), dict(fdes=4, bytes=1419, raw_equal_bytes=1295))
 
     def test_changed_code_symbol_extent_or_mask_is_rejected(self):
         for index, row in enumerate(self.doc["records"]):

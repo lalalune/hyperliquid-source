@@ -24,19 +24,29 @@ SPEC.loader.exec_module(join)
 require, digest = join.require, join.digest
 REL = HERE.relative_to(join.ROOT).as_posix()
 ONE = "cgu16/release/deps/*.o"
-KINDS = dict([(ONE, "rustc 1.95.0 ThinLTO build (16 codegen units) of log4rs 1.3.0 with console, rolling-file, compound-policy, fixed-window, size-trigger and pattern-encoder features")])
+PIN = "pinned/release/deps/*.o"
+KINDS = dict([(ONE, "rustc 1.95.0 ThinLTO build (16 codegen units) of log4rs 1.3.0 with console, rolling-file, compound-policy, fixed-window, size-trigger and pattern-encoder features"),
+              (PIN, "rustc 1.95.0 ThinLTO build (16 codegen units) of log4rs 1.3.0, same features plus file-appender, dependencies pinned to the node's recovered versions")])
 ENTRY = "_ZN3std2io5Write18write_all_vectored17h"
 LABEL = ("log4rs 1.3.0 append::console::WriterLock: std 1.95.0 io::Write::write_all_vectored default method (vtable slot 0x64950e0); "
          "both writer arms reach StdWriterLock::write 0x474a5f0 through one GOT slot")
 DROP_VEC_PIECE = "_ZN4core3ptr82drop_in_place$LT$alloc..vec..Vec$LT$log4rs..encode..pattern..parser..Piece$GT$$GT$17h"
 PIECE_LABEL = ("log4rs 1.3.0 encode::pattern::parser: core 1.95.0 drop_in_place<Vec<Piece>> (80-byte Piece: Text, Argument, Error); "
                "calls Vec<Vec<Piece>>::drop 0x474e6c0 and drop_in_place<Piece> 0x474dde0")
-PARSER_NEXT, DROP_PIECE, DROP_ARGS = 0x4744B60, 0x474DDE0, 0x474E6C0
+DROP_ONE_PIECE = "_ZN4core3ptr59drop_in_place$LT$log4rs..encode..pattern..parser..Piece$GT$17h"
+ONE_PIECE_LABEL = ("log4rs 1.3.0 encode::pattern::parser: core 1.95.0 drop_in_place<Piece> (tag niche at +0; Argument tail-jumps to "
+                   "drop_in_place<Vec<Vec<Piece>>> 0x474dae0, Error frees its String)")
+VEC_DROP = "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h"
+ARGS_LABEL = ("log4rs 1.3.0 encode::pattern::parser: alloc 1.95.0 <Vec<Vec<Piece>> as Drop>::drop (Formatter args; recursive, "
+              "landing pad calls drop_in_place<Piece> 0x474dde0)")
+PARSER_NEXT, DROP_PIECE, DROP_ARGS, DROP_VEC_ARGS = 0x4744B60, 0x474DDE0, 0x474E6C0, 0x474DAE0
 VTABLE_SLOTS = dict([(0x64950D0, 0x47475C0), (0x64950D8, 0x4747680), (0x64950E0, 0x4746200)])
 WRITE_SLOT, WRITE, DROP_ERROR = 0x64EAF98, 0x474A5F0, 0x4746700
 TARGETS = dict((row[0], row[1:]) for row in [
     (0x4746200, ONE, ENTRY, LABEL, "vendored-crates", ()),
     (0x474E140, ONE, DROP_VEC_PIECE, PIECE_LABEL, "vendored-crates", ((1, DROP_ARGS), (4, DROP_PIECE))),
+    (0x474DDE0, PIN, DROP_ONE_PIECE, ONE_PIECE_LABEL, "vendored-crates", ((0, DROP_VEC_ARGS),)),
+    (0x474E6C0, PIN, VEC_DROP, ARGS_LABEL, "vendored-crates", ()),
 ])
 
 
