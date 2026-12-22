@@ -137,5 +137,39 @@ class FeeScheduleSourcesTests(unittest.TestCase):
             subject.analyze(self.data[:-1])
 
 
+class FeeScheduleDisp8SignTests(unittest.TestCase):
+    # disp8 is signed: 0xf8 encodes [rsp-8], not [rsp+248].  Crafted
+    # instruction bytes are fed through a stubbed code() so this runs
+    # without the pinned binary; disp32 forms already sign-extended.
+    def decode(self, raw, fn):
+        original = subject.code
+        subject.code = lambda data, va, n: raw
+        try:
+            return fn(None, 0)
+        finally:
+            subject.code = original
+
+    def test_stack_store_disp8_sign_extended(self):
+        # movsd [rsp-8],xmm0 ; movsd [rsp-128],xmm2 ; [rsp+0x70],xmm0
+        self.assertEqual(self.decode(bytes.fromhex('f20f114424f8') + b'\0' * 3,
+                                     subject.stack_store), (0, -8))
+        self.assertEqual(self.decode(bytes.fromhex('f20f11542480') + b'\0' * 3,
+                                     subject.stack_store), (2, -128))
+        self.assertEqual(self.decode(bytes.fromhex('f20f11442470') + b'\0' * 3,
+                                     subject.stack_store), (0, 0x70))
+        # disp32 control: movsd [rsp-8],xmm0 in disp32 form agrees.
+        self.assertEqual(self.decode(bytes.fromhex('f20f118424f8ffffff'),
+                                     subject.stack_store), (0, -8))
+
+    def test_stack_load_disp8_sign_extended(self):
+        # movsd xmm0,[rsp-8] ; movsd xmm0,[rsp+0x70]
+        self.assertEqual(self.decode(bytes.fromhex('f20f104424f8') + b'\0' * 3,
+                                     subject.stack_load_xmm0), -8)
+        self.assertEqual(self.decode(bytes.fromhex('f20f10442470') + b'\0' * 3,
+                                     subject.stack_load_xmm0), 0x70)
+        self.assertEqual(self.decode(bytes.fromhex('f20f108424f8ffffff'),
+                                     subject.stack_load_xmm0), -8)
+
+
 if __name__ == '__main__':
     unittest.main()
