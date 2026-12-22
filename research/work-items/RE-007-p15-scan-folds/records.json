@@ -7,7 +7,7 @@
    "target_body_sha256": "c50ccc51047c78f527ba13aa02e1e310e9fbdd430aa4c559e0c76c2d73deec53",
    "source_length": 504,
    "source_body_sha256": "4f81a4d8ccd1365ec664af92a13ddf6b19fac6450170034e0032c75c02ba08d2",
-   "symbol": "_ZN5rayon4iter8plumbing8Producer9fold_with17h5f1cfcf86bbb089aE",
+   "symbol": "_ZN5rayon4iter8plumbing8Producer9fold_with17hd0de24753ca0a34cE",
    "relocations": [
     {
      "offset": 192,
@@ -54,13 +54,13 @@
     {
      "offset": 192,
      "kind": 4,
-     "symbol": "_ZN17scan_bridge_probe4scan4row217hb9fbaf242f27b123E",
+     "symbol": "_ZN17scan_bridge_probe4scan4row217he1b994727b8b0c30E",
      "node": "0x38da9e0"
     },
     {
      "offset": 258,
      "kind": 9,
-     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h3893f93c8e3f561fE",
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h01adfb6b007d65fcE",
      "slot": "0x64e8ca8",
      "node": "0x43bbb80"
     },
@@ -74,7 +74,7 @@
     {
      "offset": 465,
      "kind": 4,
-     "symbol": "_ZN4core3ptr74drop_in_place$LT$rayon..iter..extend..ListVecFolder$LT$state..Row2$GT$$GT$17hfc11475ea2e878bdE.llvm.2844253908315638565",
+     "symbol": "_ZN4core3ptr74drop_in_place$LT$rayon..iter..extend..ListVecFolder$LT$state..Row2$GT$$GT$17h874df9bc7a9fa233E.llvm.7455714600626508533",
      "node": "0x36d7660"
     },
     {
@@ -93,7 +93,7 @@
     {
      "offset": 492,
      "kind": 4,
-     "symbol": "_ZN4core3ptr74drop_in_place$LT$rayon..iter..extend..ListVecFolder$LT$state..Row2$GT$$GT$17hfc11475ea2e878bdE.llvm.8032309611590979924",
+     "symbol": "_ZN4core3ptr55drop_in_place$LT$alloc..vec..Vec$LT$state..Row2$GT$$GT$17h6fb4a9a3927f89c3E.llvm.10694712279778145025",
      "node": "0x38f2da0"
     },
     {
@@ -113,8 +113,78 @@
     "raw_equal": false,
     "relocation_qualified": true
    },
-   "source_offset": 0,
+   "source_offset": 1161,
    "role": "rayon 1.10.0 Producer::fold_with<IterProducer<Bucket<User, V>>, MapFolder<FilterMapFolder<ListVecFolder<R>, F>, Bucket::refs>> of an IndexMap scan whose filter_map closure is the out-of-line call 0x38da9e0 (args: captured word, &user at bucket+0x58, &value at bucket+0); buckets of 0x70 bytes, 64-byte rows with an Option<Vec<16-byte>> at 0x18; stand-in closure body and row fields, only the call shape, bucket stride, row size, row None niche and row drop reach this body; called only from the bridge helper 0x3ebf870"
+  },
+  {
+   "start": 59853632,
+   "end": 59854295,
+   "target_body_sha256": "e56250014003d42cef81f83cf3c31b6909056f18ea2646542bb813dbbf034906",
+   "source_length": 663,
+   "source_body_sha256": "f80bd17b089aa39a39122e3194195edeaf346b6a1963059c53f67186039e9345",
+   "symbol": "_ZN5rayon4iter8plumbing8Producer9fold_with17h805588f3f07a5028E",
+   "relocations": [
+    {
+     "offset": 409,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 541,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 651,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 659,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 409,
+     "kind": 4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hcb63046949aecc41E",
+     "node": "0x45584b0"
+    },
+    {
+     "offset": 541,
+     "kind": 9,
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h7023fbaa2fc05f1eE",
+     "slot": "0x64e8c88",
+     "node": "0x43bbc60"
+    },
+    {
+     "offset": 651,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 659,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "node": "0x63f0a50"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 663,
+    "raw_equal_bytes": 648,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 647,
+    "equal_non_relocation_bytes": 647,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 0,
+   "role": "rayon 1.10.0 Producer::fold_with<IterProducer<Bucket<User, V>>, MapFolder<FilterMapFolder<ListVecFolder<R>, F>, Bucket::refs>> of an IndexMap scan whose filter_map closure is inlined: skip the captured user, L1Map<u64, 24-byte value>::get of a captured key (VecDeque::binary_search_by 0x45584b0 or the tree search), keep a nonzero first value word; buckets of 0x70 bytes, 40-byte rows (user, captured word, value word); stand-in map value and row types; called only from the bridge helper 0x3ebd5a0"
   },
   {
    "start": 59855456,
@@ -122,7 +192,7 @@
    "target_body_sha256": "2bb713c88df16355c4b0e40a541677fb9d3ef5353dd5d3849cdeab53d5be1c8d",
    "source_length": 498,
    "source_body_sha256": "9740173910caa371c3b20f5809f7b616e3e961ee76e10ca0b320dbc8b0701805",
-   "symbol": "_ZN5rayon4iter8plumbing8Producer9fold_with17hfbd9821d168a1b3cE",
+   "symbol": "_ZN5rayon4iter8plumbing8Producer9fold_with17h9f48da0a0fa42544E",
    "relocations": [
     {
      "offset": 196,
@@ -174,26 +244,26 @@
     {
      "offset": 196,
      "kind": 4,
-     "symbol": "_ZN17scan_bridge_probe4scan4row417hcb5612cef69d999fE",
+     "symbol": "_ZN17scan_bridge_probe4scan4row417h891ffce8cdd0cd13E",
      "node": "0x38d9ee0"
     },
     {
      "offset": 301,
      "kind": 9,
-     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hb81b3d1f9b435eefE",
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h95f9e02e07081111E",
      "slot": "0x64e65d8",
      "node": "0x43bbe90"
     },
     {
      "offset": 440,
      "kind": 4,
-     "symbol": "_ZN4core3ptr85drop_in_place$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$state..L1Map$LT$u64$C$u64$GT$$RP$$GT$17h28e74c7c278c2e1dE.llvm.2844253908315638565",
+     "symbol": "_ZN4core3ptr85drop_in_place$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$state..L1Map$LT$u64$C$u64$GT$$RP$$GT$17h218f958bb99ca284E.llvm.7455714600626508533",
      "node": "0x36d0040"
     },
     {
      "offset": 450,
      "kind": 4,
-     "symbol": "_ZN4core3ptr127drop_in_place$LT$rayon..iter..extend..ListVecFolder$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$state..L1Map$LT$u64$C$u64$GT$$RP$$GT$$GT$17h0d88ad2c6e4a412bE.llvm.2844253908315638565",
+     "symbol": "_ZN4core3ptr127drop_in_place$LT$rayon..iter..extend..ListVecFolder$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$state..L1Map$LT$u64$C$u64$GT$$RP$$GT$$GT$17hde99081af18d8cdbE.llvm.7455714600626508533",
      "node": "0x36d3c60"
     },
     {
@@ -213,7 +283,7 @@
     {
      "offset": 480,
      "kind": 4,
-     "symbol": "_ZN4core3ptr127drop_in_place$LT$rayon..iter..extend..ListVecFolder$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$state..L1Map$LT$u64$C$u64$GT$$RP$$GT$$GT$17h0d88ad2c6e4a412bE.llvm.8032309611590979924",
+     "symbol": "_ZN4core3ptr108drop_in_place$LT$alloc..vec..Vec$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$state..L1Map$LT$u64$C$u64$GT$$RP$$GT$$GT$17hb8ea1bafbb539d8dE.llvm.10694712279778145025",
      "node": "0x38f0af0"
     },
     {
@@ -240,7 +310,7 @@
     "raw_equal": false,
     "relocation_qualified": true
    },
-   "source_offset": 504,
+   "source_offset": 663,
    "role": "rayon 1.10.0 Producer::fold_with<IterProducer<Bucket<User, V>>, MapFolder<FilterMapFolder<ListVecFolder<R>, F>, Bucket::refs>> of an IndexMap scan whose filter_map closure is the out-of-line call 0x38d9ee0 (args: captured word, &user at bucket+0x58, &value at bucket+0); buckets of 0x70 bytes, 56-byte rows (User, L1Map<_, _> of 16-byte entries); stand-in closure body and row fields, only the call shape, bucket stride, row size, row None niche and row drop reach this body; called only from the bridge helper 0x3ec0620"
   }
  ]
