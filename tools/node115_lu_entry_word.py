@@ -32,6 +32,12 @@ def fail(msg):
     # so the failure record itself was malformed.
     if type(msg) is not str:
         raise ValueError('fail requires exact str message')
+    # An exact str can still carry a lone surrogate, which crashes
+    # print() with UnicodeEncodeError instead of the clean FAIL/exit.
+    try:
+        msg.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('fail requires utf-8 encodable message') from None
     print(f"FAIL: {msg}")
     sys.exit(1)
 
