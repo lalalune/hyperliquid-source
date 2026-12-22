@@ -147,6 +147,13 @@ def tagged_path(tagged):
     """The fourth argument is a tagged word: odd carries an inline length
     (tagged >> 1) for one literal write of the third argument; even is an
     arguments-block pointer and selects the template scan."""
+    # tagged is a native qword: True spelled an inline length of
+    # 0, -1 an inline length of -1, and bits above bit 63 an
+    # inline length no qword can carry; refuse bool/non-int
+    # spellings and mask genuine ints to the read width.
+    if type(tagged) is not int:
+        raise ValueError('tagged must be an exact integer')
+    tagged&=(1<<64)-1
     if tagged&1:
         return ('inline_length',tagged>>1)
     return ('scan',None)
