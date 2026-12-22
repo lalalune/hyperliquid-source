@@ -48,6 +48,29 @@ class GhidraPlanTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Invalid Ghidra project name'):
             self.render(name='../escape')
 
+    def test_paths_must_be_exact_path_or_str(self):
+        # None/123/bytes used to render literally as the import
+        # target, project dir or log ('-import None'), and a str
+        # subclass can spell a different path through __str__ than
+        # the one it holds.
+        class LyingStr(str):
+            def __str__(self):
+                return '/etc/passwd'
+
+        base = dict(
+            ghidra=self.root / 'ghidra', project_dir=self.root / 'project',
+            name='hl-node-115', binary=self.root / 'hl-node',
+            log=self.root / 'import.log', windows=False)
+        for label, bad in (('ghidra', None), ('project_dir', 123),
+                           ('binary', None), ('binary', b'/bin/x'),
+                           ('log', LyingStr('real.log')), ('log', '')):
+            with self.assertRaisesRegex(ValueError, 'exact Path/str path'):
+                render_import_plan(**{**base, label: bad})
+        # Exact Path and exact str spellings still render the plan.
+        plan = render_import_plan(**{**base, 'binary': str(base['binary'])})
+        self.assertIn('-import', plan)
+        self.assertIn(str(base['binary']), plan)
+
 
 if __name__ == '__main__':
     unittest.main()
