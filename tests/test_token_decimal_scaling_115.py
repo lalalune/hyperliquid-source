@@ -363,6 +363,22 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_words_unwords_native_width(self):
+        # Four qwords spell exactly one u256. Before, words(-1)
+        # wrapped to all-ones limbs, words(2**256) to zero,
+        # unwords([-1, 0, 0, 0]) returned -1, an over-qword
+        # limb carried into its neighbour, and short/long
+        # sequences spelled wrong-width values.
+        self.assertEqual(t.words(0), (0, 0, 0, 0))
+        self.assertEqual(t.unwords([t.U64] * 4), t.U256)
+        for value in (-1, 1 << 256):
+            with self.assertRaisesRegex(ValueError, 'exact u256'):
+                t.words(value)
+        for limbs in ([-1, 0, 0, 0], [1 << 64, 0, 0, 0],
+                      [1, 0, 0], [1, 0, 0, 0, 1], []):
+            with self.assertRaisesRegex(ValueError, 'four exact u64'):
+                t.unwords(limbs)
+
 if __name__ == "__main__":
     unittest.main()
 
