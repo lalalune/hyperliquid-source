@@ -166,22 +166,37 @@ def bind(data, fdes):
     }
 
 
-def _exact_json(value):
+def _exact_json(value, _active=None):
     # json.dumps silently respells non-JSON spellings: int/bool/None
     # keys become their string forms (render({1: 'a'}) aliases
     # render({'1': 'a'})), tuples become lists, subclasses ride
     # through, NaN/Infinity emit invalid JSON tokens, and lone
     # surrogates emit \\udXXX escapes no strict parser accepts.
     # The packet is exact JSON data, so refuse every respelling.
-    if type(value) is dict:
-        for key, item in value.items():
-            if type(key) is not str or any(
-                    0xD800 <= ord(char) <= 0xDFFF for char in key):
-                raise ValueError('render requires exact str keys: %r' % (key,))
-            _exact_json(item)
-    elif type(value) is list:
-        for item in value:
-            _exact_json(item)
+    if type(value) is dict or type(value) is list:
+        # A cyclic container would recurse until RecursionError;
+        # refuse it with the same ValueError as every other
+        # respelling. Only the active path is tracked, so a
+        # shared acyclic sub-record still renders in both places.
+        if _active is None:
+            _active = set()
+        if id(value) in _active:
+            raise ValueError('render refuses cyclic containers')
+        _active.add(id(value))
+        try:
+            if type(value) is dict:
+                for key, item in value.items():
+                    if type(key) is not str or any(
+                            0xD800 <= ord(char) <= 0xDFFF
+                            for char in key):
+                        raise ValueError(
+                            'render requires exact str keys: %r' % (key,))
+                    _exact_json(item, _active)
+            else:
+                for item in value:
+                    _exact_json(item, _active)
+        finally:
+            _active.discard(id(value))
     elif type(value) is str:
         if any(0xD800 <= ord(char) <= 0xDFFF for char in value):
             raise ValueError('render refuses lone-surrogate text')
