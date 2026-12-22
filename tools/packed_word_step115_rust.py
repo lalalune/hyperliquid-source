@@ -137,6 +137,7 @@ def evaluate(machine, argument, schedule=None):
 
 
 def expected_step(parameters, word, schedule):
+    _exact_qword(word, 'word')
     _exact_schedule(schedule)
     attempts = []
     current = word
