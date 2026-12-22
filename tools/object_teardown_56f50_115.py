@@ -73,6 +73,9 @@ buffer's size, a string's text, and pointer/member identities (only
 null-ness is read).
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 ENTRY_CALL = 0x5F3C850
 ENTRY_SIZE = 0x10
 RECORD_CALL = 0x5D8D820
@@ -92,7 +95,14 @@ def _qword(name, value):
 
 def _is_null_pointer(value):
     """A pointer qword is null as None, 0, or 2**64 wrapping to 0;
-    opaque non-integer tokens stay live."""
+    opaque non-integer tokens stay live. Inexact numeric spellings
+    (bool/int-subclass, float, complex, Decimal, Fraction) hash and
+    compare equal to the exact qwords they spell, so they are refused
+    rather than read as live pointers."""
+    if type(value) is bool or (isinstance(value, int)
+                               and type(value) is not int) or \
+            isinstance(value, (float, complex, Decimal, Fraction)):
+        raise ValueError("pointer is not an exact qword spelling")
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
