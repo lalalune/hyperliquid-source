@@ -33,6 +33,11 @@ invokes end_seq at 0x3d41321. The string path calls parse_str via
 0x64e08f8, then visit_str at 0x3d477c0 or visit_borrowed_str at
 0x3d3c500. These names are inferred from the compiled instances.
 
+The second extent was registered from another published-crate build in the
+meantime ([RE-002-node115-vendored-p16-fixedbytes-seq](../RE-002-node115-vendored-p16-fixedbytes-seq/)).
+That window stays. This packet registers [0x3d411c0,0x3d4185c) only and keeps
+its comparison of the visitor as a second, independent build.
+
 ## Implementation and comparison
 
 read.rs retains a JSON StrRead consumer of FixedBytes<32>, u8 decoding,
@@ -93,5 +98,6 @@ python3 -B research/work-items/RE-008-alt-state-decoders/census.py --packet "$p"
 ~~~
 
 Initial capture adds --write to rebuild.py. Registration uses the same
-census.py with --register in place of --verify, followed by make catalogue.
+census.py with --register in place of --verify, then removes the 0x3d44b70
+row again, followed by make catalogue.
 peers.log is a registry snapshot and may change if peer candidates move.
