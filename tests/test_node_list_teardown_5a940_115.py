@@ -92,3 +92,16 @@ def test_exact_shapes_refused():
     _expect_value_error(lambda: destroy_holder({"a": 1}, "heap", 0))
     _expect_value_error(lambda: destroy_holder((None,), "heap", 0))
     _expect_value_error(lambda: destroy_holder([], S("heap"), 0))
+
+
+def test_non_list_nodes_refusal_does_not_repr_the_value():
+    class RaisingRepr:
+        def __repr__(self):
+            raise RuntimeError("repr boom")
+
+    # The refusal must be the model's ValueError, not whatever the
+    # caller-controlled __repr__ raises while formatting it.
+    _expect_value_error(lambda: destroy_holder(RaisingRepr(), "heap", 0))
+    _expect_value_error(lambda: destroy_holder("\ud800", "heap", 0))
+    # Valid exact-list callers are unaffected.
+    assert destroy_holder([None], "heap", 1)[0] == ("free_node", 0x38)
