@@ -148,3 +148,13 @@ def test_exact_shapes_refused():
                   (S("heap"), 3)):
         _expect_value_error(lambda field=field: record_teardown(
             _holder([[field, SHORT, SHORT, SHORT]], 0x130)))
+
+
+def test_holder_extra_keys_refused():
+    # The holder map is exactly {elements, buffer}: a stray
+    # field must not ride along unmodelled.
+    for bad in ({"elements": [], "buffer": 0x130, "extra": 1},
+                {"elements": [], "buffer": 0x130, 1: "x"},
+                {"elements": [], "buffer": 0x130, True: None}):
+        _expect_value_error(lambda bad=bad: record_teardown(bad))
+    assert record_teardown(_holder([], 0x130)) == [("free_buffer", 0x130)]
