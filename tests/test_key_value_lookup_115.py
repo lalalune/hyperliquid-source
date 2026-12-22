@@ -464,6 +464,38 @@ def main():
                         "id": 7, "hash": 0}),
                     b"ZZ", 0), 7)
 
+    # Tuple membership compares with ==: a bucket subclass whose
+    # metaclass __eq__ always returns True passed the exact
+    # list/tuple gate in _exact_buckets and fabricated a hit.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+        __hash__ = type.__hash__
+
+    class EvilList(list, metaclass=LyingMeta):
+        pass
+
+    class EvilTuple(tuple, metaclass=LyingMeta):
+        pass
+
+    check_raises("lying-metaclass list buckets refused",
+                 lambda: lookup_id(
+                     base_map(count=21,
+                              buckets=EvilList(
+                                  [None, {"next": hit}, None, None])),
+                     b"apple", 13))
+    check_raises("lying-metaclass tuple buckets refused",
+                 lambda: lookup_id(
+                     base_map(count=21,
+                              buckets=EvilTuple(
+                                  [None, {"next": hit}, None, None])),
+                     b"apple", 13))
+    check("exact list buckets still hit",
+          lookup_id(base_map(count=21,
+                             buckets=[None, {"next": hit}, None, None]),
+                    b"apple", 13), 42)
+
     print("%d checks pass" % len(CHECKS))
 
 
