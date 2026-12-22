@@ -156,5 +156,28 @@ class ExactLimbOperandsTest(unittest.TestCase):
         self.assertEqual(bind.model([1, 0, 0, 0], [0] * 4),
                          ([1, 0, 0, 0], 0))
 
+    def test_model_requires_exact_limb_containers(self):
+        # Only an exact list/tuple spells an ordered operand: a
+        # dict was read as its keys (values ignored), a set/bytes/
+        # bytearray as its elements/byte values, a list subclass
+        # could spell its own iteration, and None/generator
+        # crashed raw in len() instead of refusing with ValueError.
+        class Limbs(list):
+            pass
+        bad = ({0: 9, 1: 9, 2: 9, 3: 9}, {0, 1, 2, 3},
+               b'\x01\x00\x00\x00', bytearray([1, 0, 0, 0]),
+               Limbs([1, 0, 0, 0]), None,
+               (x for x in [1, 0, 0, 0]))
+        for operand in bad:
+            with self.subTest(operand=type(operand).__name__):
+                with self.assertRaises(ValueError):
+                    bind.model(operand, [0] * 4)
+                with self.assertRaises(ValueError):
+                    bind.model([0] * 4, operand)
+        self.assertEqual(bind.model([1, 0, 0, 0], [0] * 4),
+                         ([1, 0, 0, 0], 0))
+        self.assertEqual(bind.model((1, 0, 0, 0), (0,) * 4),
+                         ([1, 0, 0, 0], 0))
+
 if __name__ == '__main__':
     unittest.main()
