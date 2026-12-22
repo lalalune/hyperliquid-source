@@ -213,6 +213,23 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args, **kw)
 
+    def test_model_exact_case_and_mut(self):
+        class Map(dict):
+            pass
+        class Frozen(frozenset):
+            pass
+        under = {"op": 1, "spec": 20, "n": 1, "stack": [3], "gas": 100, "per_byte": 50}
+        gate = {"op": 0x1b, "spec": 4, "n": 2, "stack": [3, 2], "gas": 100, "per_byte": 50}
+        oog = {"op": 0x0a, "spec": 20, "n": 2, "stack": [2, 256], "gas": 0, "per_byte": 50}
+        self.assertEqual(tool.model(dict(under))[0], tool.R_UNDERFLOW)
+        self.assertEqual(tool.model(dict(gate))[0], tool.R_NOT_ACTIVATED)
+        for c, kw in ((Map(under), {}), (Map(gate), {}), ([under], {}),
+                      (dict(under), {'mut': set()}), (dict(gate), {'mut': Frozen()}),
+                      (dict(oog), {'mut': set()})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                tool.model(c, **kw)
+
+
 class WordDomainTests(unittest.TestCase):
     def test_out_of_domain_words_refused(self):
         class Va(int):
