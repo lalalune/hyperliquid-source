@@ -213,6 +213,33 @@ class ExactShapes(unittest.TestCase):
         with self.assertRaises(cpu.ToolError):
             tool.half_even(True, 1, 2)
 
+    def test_unknown_or_conflicting_mutations_are_refused(self):
+        for mut in (("round_half_upp",), ("tol_1e3",),
+                    ("round_floor", "round_floor"),
+                    ("round_half_up", "round_floor"),
+                    ("digits_20", "digits_18"),
+                    ("tol_1e2", "tol_1e4"),
+                    ("never_touch", "always_touch"),
+                    ("limit_plus1", "limit_u64")):
+            with self.assertRaises(cpu.ToolError, msg=mut):
+                tool.spec_scaler(0, 0, 15, 0, 2, 0, mut=mut)
+        # An implemented mutant still mutates: 2.5 rounds half-even
+        # to 2 unmutated and half-up to 3.
+        self.assertEqual(tool.spec_scaler(1 << 16, 0, 25, 0, 2, 0),
+                         (("ok", 2), 0))
+        self.assertEqual(
+            tool.spec_scaler(1 << 16, 0, 25, 0, 2, 0,
+                             mut=("round_half_up",)),
+            (("ok", 3), 0))
+
+    def test_impossible_remainder_is_refused(self):
+        with self.assertRaises(cpu.ToolError):
+            tool.half_even(0, 10, 10)
+        with self.assertRaises(cpu.ToolError):
+            tool.half_even(0, 15, 10)
+        self.assertEqual(tool.half_even(2, 5, 10), 2)
+        self.assertEqual(tool.half_even(0, 9, 10), 1)
+
     def test_genuine_words_still_scale(self):
         self.assertEqual(tool.spec_scaler(0, 0, 15, 0, 2, 1), (("ok", 150), 0))
         self.assertEqual(tool.spec_scaler(0, 0, 15, 0, 2, 20), (("err",), 0))
