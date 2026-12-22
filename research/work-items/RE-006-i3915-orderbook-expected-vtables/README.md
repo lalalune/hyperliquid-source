@@ -1,12 +1,14 @@
-# RE-006 #3915: 113 single-method vtables of orderbook types (`dyn Expected`, `dyn Debug`), compared with compiled ones
+# RE-006 #3915: 114 single-method vtables of orderbook types (`dyn Expected`, `dyn Debug`), compared with compiled ones
 
-- Component: `orderbook` (84 windows) and `action-wire` (3 windows, by the owner of their slot function). Target:
+- Component: `orderbook` (85 windows) and `action-wire` (3 windows, by the owner of their slot function). Target:
   Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are
   ELF virtual addresses.
 - Claim status: observation for every byte, relocation and body compared below. Inference for the type names, which
-  come from the `expecting` strings and the Debug texts. Registers 87 `.data.rel.ro` data windows (2,784 bytes): 43
+  come from the `expecting` strings and the Debug texts. Registers 88 `.data.rel.ro` data windows (2,816 bytes): 43
   landed in 365b54f990, 7 `Side` windows in 5ce1da6ff6, 20 `&T` and `OrderDescription` windows in the previous
-  revision, and 17 vtables with a drop slot (`OrderCore` x10, `Relationships` x7) in this one. 26 more pairs are
+  revision, and 17 vtables with a drop slot (`OrderCore` x10, `Relationships` x7) on 2026-12-19, and 1 `OpenOrderTracker` `Expected` vtable (0x6425950,
+  slot 0x2d4a7d0) on 2026-12-22, after the data inventory was regenerated from the larger ownership inventory
+  (255 -> 313 vtables in `data.tsv`). 26 more pairs are
   recorded and not registered, because their slot function belongs to `foundation` or has no registered window
   (generic `Vec<Oid>`, `Option<Oid>`, `Option<OrderBuilderInfo>`, `&Option<Oid>`, and `&Tpsl`). No code window and
   no gate changes.
@@ -16,10 +18,10 @@
 
 ## Question
 
-The [data inventory](../RE-006-i3915-orderbook-data-inventory/README.md) found 255 vtables used by orderbook functions
+The [data inventory](../RE-006-i3915-orderbook-data-inventory/README.md) found 313 vtables used by orderbook functions (255 before its 2026-12-22 regeneration)
 and no `.data.rel.ro` item compared. Can a family of them be compared with vtables rustc emits from source?
 
-## Result: 113 vtables equal
+## Result: 114 vtables equal
 
 [vtables.py](vtables.py) reads every single-method vtable of ours.elf whose slot is an `Expected::fmt` or
 `Debug::fmt` of the [crate](crate/src/main.rs), and every vtable of `data.tsv` with a null drop word and one method.
@@ -28,7 +30,7 @@ the same masked fields (rip-relative displacements and the rel32 of calls and ju
 outside them, the same number of outside calls, and the same loaded texts (read with the length in `edx`; a table
 indexed by `movsxd` is compared as its function-relative jump targets instead). The families that pair:
 
-- 43 `dyn serde::de::Expected` vtables of 14 orderbook visitor types: `[null, 0, 1, <V as Expected>::fmt]`, a
+- 44 `dyn serde::de::Expected` vtables of 14 orderbook visitor types: `[null, 0, 1, <V as Expected>::fmt]`, a
   25-byte method that is the inlined `Formatter::write_str` of the literal.
 - 7 `dyn Debug` vtables of `derive(Debug) enum Side { Bid, Ask }`: `[null, 1, 1, <Side as Debug>::fmt]`, 42 bytes.
 - 7 `dyn Debug` vtables of `enum OrderDescription` (11 variants, `TwapSlice(TwapId)`): `[null, 16, 8, fmt]`,
@@ -58,7 +60,7 @@ records.json records this check for every pair. It is false for the `OrderCore`,
 where the node field vtables point to slot bodies that differ from the rebuilt ones; it was not needed to choose
 their type.
 
-For every one of the 113 (see [offline.log](offline.log) and [records.json](records.json)):
+For every one of the 114 (see [offline.log](offline.log) and [records.json](records.json)):
 
 - the 32 node bytes equal the 32 bytes of the rebuilt vtable in [ours.elf](ours.elf);
 - the only dynamic relocation in the node extent is `R_X86_64_RELATIVE` at offset 24, and so is the only one in the
