@@ -388,6 +388,24 @@ def test_exact_native_width_helpers():
         refuses(lambda b=bad: m.round_up_to(10, b),
                 "round_up_to unit refuses %r" % (bad,))
     check(m.round_up_to(10, 4) == 12, "round_up_to exact pair")
+    for zero in (0, 2 ** 64):
+        refuses(lambda z=zero: m.round_up_to(10, z),
+                "round_up_to zero/wrapped-zero unit refuses %r" % (zero,))
+    # A bad rounding unit is refused before arena_subinit writes.
+    for bad in (True, 64.0, Resp(64)):
+        mem_bad = m.Memory()
+        arena_bad = mem_bad.alloc(0x9B0)
+        refuses(lambda b=bad, mm=mem_bad, aa=arena_bad:
+                m.arena_subinit(mm, aa + 0x60, 0x1000, 0, b),
+                "arena_subinit refuses bad rcx %r" % (bad,))
+        check(mem_bad.read_qword(arena_bad + 0x60) == 0,
+              "refused arena_subinit left vtable unwritten")
+    # rcx wrapping to qword zero is the rcx == 0 no-rounding case.
+    mem_wrap = m.Memory()
+    arena_wrap = mem_wrap.alloc(0x9B0)
+    m.arena_subinit(mem_wrap, arena_wrap + 0x60, 0x1010, 0, 2 ** 64)
+    check(mem_wrap.read_qword(arena_wrap + 0x938) == 0,
+          "arena_subinit rcx 2**64 wraps to 0, no rounding")
     for bad in (True, float(m.CANONICAL_SLOT20),
                 Resp(m.CANONICAL_SLOT20)):
         refuses(lambda b=bad: m.owner_dispatch(b, 0),
