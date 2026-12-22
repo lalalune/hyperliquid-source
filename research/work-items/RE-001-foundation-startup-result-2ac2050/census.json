@@ -1,0 +1,313 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 2,
+  "bytes_total": 745,
+  "raw_equal_bytes": 657,
+  "windows": [
+    {
+      "start": 44801376,
+      "end": 44801453,
+      "offset": 0,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "body_sha256": "76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0",
+      "target_body_sha256": "237731d106c1f4b8b6a564d33b864cedd1d0fcb940fff3570213d84313422464",
+      "symbol": "Startup result core::ptr::drop_in_place::<app::Outcome>",
+      "exception_table": "",
+      "relocations": [
+        {
+          "offset": 64,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 72,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::boxed::Box<app::Outer<app::F13>>>"
+        }
+      ],
+      "destinations": [
+        "0x64df4a0",
+        "0x2ac3a80"
+      ],
+      "fde": 14143400,
+      "cie": 13266648,
+      "lsda": null,
+      "bytes": 77,
+      "raw_equal_bytes": 71,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 69,
+      "equal_non_relocation_bytes": 69,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        64,
+        65,
+        66,
+        67,
+        72,
+        73
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "start": 44834896,
+      "end": 44835564,
+      "offset": 77,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "body_sha256": "addf968c64f7023b4a4e93dad8675b9ad1f96fe14a6eb0d2ab05c277eb7a9a38",
+      "target_body_sha256": "acbdd15abfb811f9501951679bc8cd2fc16b0c85dcf6d64ee5b65e03b00e4b48",
+      "symbol": "Startup result core::ptr::drop_in_place::<app::parent::{closure#0}>",
+      "exception_table": "ff9b4d01463605810400a001059e0400b80106ca0300cc0106c50300d2013e000090020ba30400d30205c30300810306990400990306940400ac03098f0400db03af019605018a051200007f0000000000000000",
+      "relocations": [
+        {
+          "offset": 55,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<app::cycle::{closure#0}>"
+        },
+        {
+          "offset": 80,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 161,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<app::setup::{closure#0}>"
+        },
+        {
+          "offset": 186,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::sync::Arc<dep::Provider>>::drop_slow"
+        },
+        {
+          "offset": 206,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::sync::Arc<dep::Remote>>::drop_slow"
+        },
+        {
+          "offset": 242,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::sync::Arc<dep::Config>>::drop_slow"
+        },
+        {
+          "offset": 279,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<alloc::collections::btree::map::IntoIter<u32, ()>>::dying_next"
+        },
+        {
+          "offset": 340,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::boxed::Box<app::Outer<app::F13>>>"
+        },
+        {
+          "offset": 361,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 387,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::sync::Arc<dep::Config>>::drop_slow"
+        },
+        {
+          "offset": 411,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::sync::Arc<dep::Remote>>::drop_slow"
+        },
+        {
+          "offset": 433,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::sync::Arc<dep::Provider>>::drop_slow"
+        },
+        {
+          "offset": 477,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::sync::Arc<dep::Remote>>::drop_slow"
+        },
+        {
+          "offset": 504,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::sync::Arc<dep::Config>>::drop_slow"
+        },
+        {
+          "offset": 521,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<app::Rows>"
+        },
+        {
+          "offset": 574,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<app::Outcome>"
+        },
+        {
+          "offset": 600,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::sync::Arc<dep::Config>>::drop_slow"
+        },
+        {
+          "offset": 624,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::sync::Arc<dep::Remote>>::drop_slow"
+        },
+        {
+          "offset": 646,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::sync::Arc<dep::Provider>>::drop_slow"
+        },
+        {
+          "offset": 658,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 664,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup"
+        }
+      ],
+      "destinations": [
+        "0x2a94e10",
+        "0x64df4a0",
+        "0x2a93ba0",
+        "0x64e7280",
+        "0x64e7250",
+        "0x64e7220",
+        "0x24415c0",
+        "0x2ac3a80",
+        "0x64df4a0",
+        "0x64e7220",
+        "0x64e7250",
+        "0x64e7280",
+        "0x64e7250",
+        "0x64e7220",
+        "0x2ab9cc0",
+        "0x2ab9d60",
+        "0x64e7220",
+        "0x64e7250",
+        "0x64e7280",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "fde": 18326072,
+      "cie": 17028612,
+      "lsda": 2473844,
+      "bytes": 668,
+      "raw_equal_bytes": 586,
+      "relocation_bytes": 84,
+      "non_relocation_bytes": 584,
+      "equal_non_relocation_bytes": 584,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        55,
+        56,
+        57,
+        58,
+        80,
+        81,
+        82,
+        83,
+        161,
+        162,
+        163,
+        164,
+        186,
+        187,
+        188,
+        189,
+        206,
+        207,
+        208,
+        209,
+        242,
+        243,
+        244,
+        245,
+        279,
+        280,
+        281,
+        282,
+        340,
+        341,
+        361,
+        362,
+        363,
+        364,
+        387,
+        388,
+        389,
+        390,
+        411,
+        412,
+        413,
+        414,
+        433,
+        434,
+        435,
+        436,
+        477,
+        478,
+        479,
+        480,
+        504,
+        505,
+        506,
+        507,
+        521,
+        522,
+        523,
+        524,
+        574,
+        575,
+        576,
+        577,
+        600,
+        601,
+        602,
+        603,
+        624,
+        625,
+        626,
+        627,
+        646,
+        647,
+        648,
+        649,
+        658,
+        659,
+        660,
+        661,
+        664,
+        665,
+        666,
+        667
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}
