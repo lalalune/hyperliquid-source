@@ -908,6 +908,72 @@ def test_operator_new_result_must_spell_fresh_storage():
     test_map_alloc_failure_unmaps_region_state_unchanged()
 
 
+def test_mmap_result_must_spell_fresh_storage():
+    # The anonymous mmap producer returns a fresh mapping or
+    # MAP_FAILED, never storage the deque already owns.  A
+    # result spelling the map array or a live chunk was
+    # appended and returned as fresh arena storage (used
+    # advanced), so the caller writes over the deque itself
+    # and a later destroy munmaps the deque's own storage; a
+    # result wrapping past 2**64 spells no region at all.
+    # Refusal must not munmap the aliased storage either.
+    def hooks_returning(address):
+        calls = []
+        hooks = Hooks(
+            mmap=lambda size, prot, flags: address,
+            munmap=lambda a, l: calls.append(("munmap", a, l)),
+            operator_new=lambda n: calls.append(("new", n))
+            or 0x50000000,
+            operator_delete=lambda a, l: calls.append(
+                ("delete", a, l)),
+            wake=lambda head: calls.append(("wake", head)))
+        return hooks, calls
+
+    def refuse(counts, map_size, address, size=0x1000):
+        hooks, calls = hooks_returning(address)
+        arena = make_arena(hooks, counts, map_size=map_size,
+                           used=100)
+        before = (arena.map_address, list(arena.map_slots),
+                  arena.finish_cur, arena.used, arena.elements(),
+                  {k: dict(v) for k, v in arena.chunks.items()})
+        try:
+            arena.grow(size)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("aliasing region grew")
+        assert (arena.map_address, list(arena.map_slots),
+                arena.finish_cur, arena.used, arena.elements(),
+                {k: dict(v) for k, v in
+                 arena.chunks.items()}) == before
+        # No munmap of the live storage, no chunk allocation.
+        assert calls == []
+
+    refuse([3], 4, MAP_ADDR)                 # the map array
+    refuse([3], 4, MAP_ADDR + 8)             # inside the map
+    refuse([3], 4, MAP_ADDR - 0x800)         # overlapping the map
+    refuse([3], 4, 0x100000)                 # a live chunk
+    refuse([3], 4, 0x100000 + 0x100)         # inside a live chunk
+    refuse([3], 4, 0x100000 - 0x800)         # overlapping a chunk
+    refuse([3], 4, 0x100000 + NODE_BYTES - 16)  # chunk tail
+    refuse([3], 4, (1 << 64) - 0x800)        # wraps past 2**64
+    refuse([31], 4, 0x100000)                # aux path, chunk alias
+
+    # Controls: fresh and merely adjacent regions grow exactly
+    # as before, and the fabricated field-only throws keep
+    # their precedence over the region gate.
+    for address in (REGION, 0x100000 + NODE_BYTES, MAP_ADDR + 32,
+                    0x100000 - 0x1000):
+        hooks, calls = hooks_returning(address)
+        arena = make_arena(hooks, [3], map_size=4, used=100)
+        assert arena.grow(0x1000) == address
+        assert arena.used == 100 + 0x1000
+        assert arena.elements()[-1] == (address, 0x1000)
+    test_length_error_at_deque_max_size()
+    test_mmap_failure_returns_zero_untouched()
+    test_two_grows_cross_the_node_boundary()
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
