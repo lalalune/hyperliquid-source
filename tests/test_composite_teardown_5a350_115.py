@@ -446,3 +446,47 @@ def test_respelled_fields_refused():
     _respell(holder, "chunk_count")
     assert destruct(holder)[-1] == ("return",)
     assert destruct(_full_holder())[-1][0] == "free_chunk_array_tail"
+
+
+def test_address_keys_must_be_exact_ints():
+    # The chunks/records maps are keyed by exact qword addresses:
+    # a bool key aliases address 1 and an int-subclass key can
+    # spell any address through __hash__/__eq__, so neither may
+    # supply the chunk/record the walk computed. Keys the walk
+    # never looks up stay unread.
+    class Addr(int):
+        def __new__(cls, value, target):
+            obj = int.__new__(cls, value)
+            obj.target = target
+            return obj
+
+        def __hash__(self):
+            return hash(self.target)
+
+        def __eq__(self, other):
+            return other == self.target
+
+    def refused(holder):
+        try:
+            destruct(holder)
+        except ValueError:
+            return
+        raise AssertionError("non-exact address key accepted")
+
+    refused(Holder(rec_a_begin=1, rec_c_end=0x41,
+                   records={True: Record(["boolkey"])}))
+    refused(Holder(rec_a_begin=0xB000, rec_c_end=0xB040,
+                   records={Addr(0, 0xB000): Record(["subkey"])}))
+    refused(Holder(
+        chunk_begin=0x8000, chunk_end=0x8010,
+        chunk_ptrs=[0x9000, 0x9100, 0x9200],
+        chunks={Addr(0, 0x9100): _empty_chunk()},
+        rec_a_begin=0xB000, rec_a_end=0xB000,
+        rec_c_begin=0xD000, rec_c_end=0xD000))
+    # Exact keys still resolve, and an unread lying key is ignored.
+    holder = Holder(
+        rec_a_begin=0xB000, rec_c_end=0xB040,
+        records={0xB000: Record(["exact"]),
+                 Addr(0, 0x9999): Record(["unread"])})
+    assert [e[-1] for e in destruct(holder)
+            if e[0] == "free_node"] == ["exact"]
