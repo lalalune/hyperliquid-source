@@ -84,7 +84,7 @@ def _exact_int(value, field):
     # with the model's guard error at the read point.
     if type(value) is not int:
         raise ElementRatePassError(
-            "%s is not an exact integer: %r" % (field, value))
+            "%s is not an exact integer" % field)
     return value
 
 
