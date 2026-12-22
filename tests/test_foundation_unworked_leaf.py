@@ -199,5 +199,28 @@ class PacketCorruptionTest(unittest.TestCase):
             self.module.verify_packet(ROOT)
 
 
+class ExactFieldAddressTest(unittest.TestCase):
+    """field_va is a native qword address in both pointer readers."""
+
+    def test_non_exact_or_out_of_qword_field_va_is_refused(self):
+        import struct
+        module = load_checker()
+
+        class IntSubclass(int):
+            pass
+
+        pcrel = struct.pack("<i", 4)  # DW_EH_PE_pcrel | DW_EH_PE_sdata4
+        absolute = struct.pack("<Q", 7)  # DW_EH_PE_absptr
+        for reader in (module.read_encoded, module._read_stored):
+            for field_va in (True, 4.0, IntSubclass(0x1000), -1, 1 << 64):
+                with self.assertRaises(ValueError):
+                    reader(pcrel, 0, 0x1B, field_va)
+            for field_va in (-1, 1 << 64):
+                with self.assertRaises(ValueError):
+                    reader(absolute, 0, 0x00, field_va)
+            self.assertEqual(reader(pcrel, 0, 0x1B, 0x1000), (0x1004, 4))
+            self.assertEqual(reader(absolute, 0, 0x00, 0x1000), (7, 8))
+
+
 if __name__ == "__main__":
     unittest.main()
