@@ -138,3 +138,38 @@ class ExactShapeTests(unittest.TestCase):
             subject.scalar_identity(LayoutDict(fields=[]),bytearray(56),bytearray(33))
         with self.assertRaises(ValueError):
             subject.analyze('image')
+
+    def test_lying_metaclass_bytes_like_refused(self):
+        # type(x) in (bytes, bytearray) consults the metaclass __eq__,
+        # so a forged bytes-like passed every exact-bytes gate; the
+        # gates must check type identity instead.
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+        class Forged(metaclass=LyingMeta):
+            def __init__(self, raw):
+                self.raw = raw
+            def __len__(self):
+                return len(self.raw)
+            def __getitem__(self, index):
+                return self.raw[index]
+        body = bytearray(299)
+        for at, opcode in [(0xc9, '4d397c1d'), (0xd0, '4539641d'),
+                           (0xd7, '4d39741d')]:
+            body[at:at + 4] = bytes.fromhex(opcode)
+        layout = {'fields': [{'record_offset': 8, 'input_offset': 8,
+                              'width': 8}]}
+        for call in (lambda: subject.probe_layout(Forged(bytes(body))),
+                     lambda: subject.scalar_identity(
+                         layout, Forged(bytearray(56)), bytearray(33)),
+                     lambda: subject.scalar_identity(
+                         layout, bytearray(56), Forged(bytearray(33))),
+                     lambda: subject.read(Forged(b''), 0, 0),
+                     lambda: subject.analyze(Forged(b''))):
+            with self.assertRaises(ValueError):
+                call()
+        # Genuine bytes/bytearray still pass the gates.
+        self.assertEqual(
+            subject.probe_layout(bytes(body))['fields'][0]['width'], 8)
+        self.assertTrue(subject.scalar_identity(
+            layout, bytearray(56), bytearray(33)))
