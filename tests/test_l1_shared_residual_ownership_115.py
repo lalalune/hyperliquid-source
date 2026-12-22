@@ -23,7 +23,7 @@ class L1SharedResidualOwnership115(unittest.TestCase):
         self.assertEqual(verify.summary(self.rows), self.records['verdicts'])
 
     def test_controls_are_rejected(self):
-        self.assertEqual(verify.controls(self.target, self.rows), 9)
+        self.assertEqual(verify.controls(self.target, self.rows), 11)
 
     def test_abi_decode_instances_share_one_panic_path(self):
         family = [r for r in self.rows if 'T:0x452a890' in r['anchors']]

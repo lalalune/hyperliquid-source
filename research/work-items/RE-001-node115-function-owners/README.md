@@ -298,6 +298,13 @@ begin with the new one.
   and :1055, and research/components.json gives l1/spot_meta.rs to assets. The owner table had it as a registered-claim lead.
   Eight retain predicates of RE-001-i3917-bridge-retain-predicates (drop_listed_rows) go from l1-shared to orderbook: each is
   called only from orderbook Book user map filter bodies (that packet, callers.log).
+  l1-shared-lead review (issue 3914, 2026-12-22) moved six Debug formatters of RE-007-node115-stream-e2-debug-byte-matches out of l1-shared.
+  Each body passes its type-name literal (lea rsi, length in edx) to the core Formatter debug helpers, and type-owners.tsv settles the type
+  (reviewed): PriorityRate `0x241ea90`, `0x2453910`, `0x50d8a20`, `0x51f5840` to node-runtime; OrderBuilderInfo `0x5940be0` to orderbook;
+  SubBuilder `0x5941770` to fees. `0x51f5840` was labelled priority_rate_limit_fmt but loads PriorityRate (12 bytes); the label is corrected.
+  The leading "l1-shared" is dropped from all six labels. Kept in l1-shared: the Decibps and Nonce formatters (type owner l1-shared).
+  Not decided: Float `0x44db400` and Unverified `0x5b08b00` (no type-owners row). [l1_shared_moves.py](l1_shared_moves.py) checks each row;
+  its output is in l1-shared-lead-moves.log. RE-001-i3914-l1-shared-relocations now replays with moved.restore, so its derivation is unchanged.
   Three more of that packet (drop_listed_ids: L1Map retain 0x3ce8df0, retain_mut 0x454f190, ExtractIf::next 0x3877d60) go
   from l1-shared to assets on 2026-12-19: 0x3ce8df0 is called only from 0x2c509b0, 0x55bef10 and 0x55c0010, whose own
   Locations are spot_meta.rs and asset/pdi.rs; the other two are called only from 0x3ce8df0.

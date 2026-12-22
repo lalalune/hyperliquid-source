@@ -100,3 +100,15 @@ $ grep -n spot_meta research/components.json
 503:        "l1/spot_meta.rs",
  432b6f l1/src/spot_meta.rs
 ['assets'] <- components.json owner of l1/spot_meta.rs
+
+$ python3 research/work-items/RE-001-node115-function-owners/l1_shared_moves.py   (l1-shared-lead 2026-12-22; Debug formatters by type-name literal)
+type-owners OrderBuilderInfo: component:orderbook (reviewed)
+type-owners PriorityRate: component:node-runtime (reviewed)
+type-owners SubBuilder: component:fees (reviewed)
+0x241ea90 node115-fp-w5-l1-shared-241ea90: 0x241eab3 lea rsi -> 0x5ee125, 0x241eaba mov edx 12 -> 'PriorityRate'; type owner node-runtime; moved l1-shared -> node-runtime; registry now node-runtime
+0x2453910 node115-fp-w5-l1-shared-2453910: 0x2453930 lea rsi -> 0x5ee125, 0x2453937 mov edx 12 -> 'PriorityRate'; type owner node-runtime; moved l1-shared -> node-runtime; registry now node-runtime
+0x50d8a20 node115-fp-w5-l1-shared-50d8a20: 0x50d8a43 lea rsi -> 0x91c245, 0x50d8a4a mov edx 12 -> 'PriorityRate'; type owner node-runtime; moved l1-shared -> node-runtime; registry now node-runtime
+0x51f5840 node115-fp-w5-l1-shared-51f5840: 0x51f5860 lea rsi -> 0x91fda9, 0x51f5867 mov edx 12 -> 'PriorityRate'; type owner node-runtime; moved l1-shared -> node-runtime; registry now node-runtime
+0x5940be0 node115-fp-w5-l1-shared-5940be0: 0x5940c05 lea rsi -> 0x454e40, 0x5940c0c mov edx 16 -> 'OrderBuilderInfo'; type owner orderbook; moved l1-shared -> orderbook; registry now orderbook
+0x5941770 node115-fp-w5-l1-shared-5941770: 0x594178f lea rsi -> 0x9381ff, 0x5941796 mov edx 10 -> 'SubBuilder'; type owner fees; moved l1-shared -> fees; registry now fees
+all 6 checked
