@@ -41,10 +41,19 @@ def _field(obj, name, what):
     # A modelled field deleted after construction is a malformed
     # spelling like any other: refuse with ValueError instead of
     # crashing raw with AttributeError on the slot/contribution
-    # reads below.
-    if name not in obj.__dict__:
-        raise ValueError("%s is missing field %r" % (what, name))
-    return obj.__dict__[name]
+    # reads below. Only an exact str key in the instance dict is
+    # the stored field: membership plus subscript also found a
+    # str-subclass key hash-equal to slot_fn/contribution, so the
+    # gate/call read a field nobody stored under that name.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r" % (what, name))
 
 
 class Subobject:
