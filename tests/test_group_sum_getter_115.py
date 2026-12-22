@@ -368,6 +368,37 @@ def test_descriptor_count_beyond_items_refused():
     assert calls == []
 
 
+def test_exploding_repr_fields_refuse_with_value_error():
+    # The exact-qword refusal used to format the rejected value
+    # with %r, so a non-int whose __repr__ raises escaped as that
+    # error instead of the documented ValueError, at every qword
+    # read point (vec bounds, field70, descriptor count, address
+    # fields, callee result).
+    class _Boom:
+        def __repr__(self):
+            raise RuntimeError("repr exploded")
+
+    boom = _Boom()
+    for make in (lambda: m.group_sum(_obj([], [], boom),
+                                     lambda *a: 0),
+                 lambda: m.group_sum(
+                     _obj([(boom, [{"field28": 1}])], [], 1),
+                     lambda *a: 1),
+                 lambda: m.group_sum(
+                     _obj([(1, [{"field28": 1}])], [], 1),
+                     lambda *a: boom),
+                 lambda: m.group_sum(
+                     _obj([(1, [{"field28": 1}])], [], 1,
+                          addr=boom),
+                     lambda *a: 1)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("exploding-repr field accepted")
+
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
