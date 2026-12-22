@@ -57,6 +57,34 @@ class ExactNodeInsertTest(unittest.TestCase):
         self.assertEqual(study.node_insert_case(10, 10), 'full-error')
 
 
+class ExactSectionFieldsTest(unittest.TestCase):
+    def test_mapped_offset_requires_exact_section_fields(self):
+        class FakeInt(int):
+            pass
+
+        class FakeStr(str):
+            pass
+
+        blob = bytes(range(16))
+        good = {'name': '.text', 'address': 100, 'size': 8,
+                'offset': 2, 'type': 1}
+        self.assertEqual(study.mapped_offset(blob, [good], 103, 3),
+                         (5, '.text'))
+        for field, bad in [('address', 100.0), ('address', FakeInt(100)),
+                           ('address', -100), ('size', 8.0),
+                           ('size', FakeInt(8)), ('size', 1 << 64),
+                           ('offset', True), ('offset', FakeInt(2)),
+                           ('offset', -1), ('type', True),
+                           ('type', 1.0), ('type', 1 << 32),
+                           ('name', FakeStr('.text'))]:
+            section = dict(good, **{field: bad})
+            if field == 'address' and bad == -100:
+                section = dict(section, size=208, offset=-95)
+            with self.subTest(field=field, bad=repr(bad)), \
+                    self.assertRaises(ValueError):
+                study.mapped_offset(blob, [section], 103, 3)
+
+
 class ScheduledCancelStudy(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
