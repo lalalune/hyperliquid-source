@@ -42,6 +42,13 @@ EXPECTED = {
     0x3EC18C0: ("bridge_producer_consumer6helper", ROLE2 % ("0x28", "0x98", "0x3b91cb0", "the assets driver 0x44732a0")),
     0x3EC1A20: ("bridge_producer_consumer6helper", ROLE2 % ("0x20", "0x70", "0x3b91230",
                                                          "bridge 0x3ddbb40 of the risk function 0x3bfa110")),
+    0x3EC0880: ("bridge_producer_consumer6helper", (
+        "rayon 1.10.0 bridge_producer_consumer::helper<IterMutProducer<Bucket<User, V>>, ForEachConsumer<F>> for a "
+        "parallel for_each over IndexMap entries (buckets of 0x98 bytes, value at 0, key at 0x80) that calls 0x3cea900 "
+        "with the value, a copy of the 20-byte key passed by value and one reference the closure captures (stand-in "
+        "value type and callee; only bucket stride, key offset, argument passing and callee reach this body): join "
+        "through in_worker 0x3b90d40, reached from the outer helper 0x29f90f0 (0x510-byte elements, map at +0x60) "
+        "called by the exchange function 0x2bdf8f0")),
     0x3EC10B0: ("bridge_producer_consumer6helper", (
         "rayon 1.10.0 bridge_producer_consumer::helper<DrainProducer<(&User, &V)>, FilterMapConsumer<ListVecConsumer, F>> "
         "for a Vec of 16-byte (&key, &value) pairs (vec::IntoIter::with_producer 0x457da80) filtered into 22-byte rows "
@@ -49,7 +56,7 @@ EXPECTED = {
         "FilterMapFolder::consume 0x3876b80, ListVecFolder::complete 0x35c3840, join through in_worker 0x3b922f0, "
         "reached from par_extend 0x3d9dda0 for the L1Map collect 0x3c6d480")),
 }
-COMPONENT = {0x3EBF5A0: "assets", 0x3EBF870: "risk", 0x3EBFB40: "risk", 0x3EC0620: "foundation", 0x3EC18C0: "assets", 0x3EC1A20: "risk", 0x3EC10B0: "exchange"}
+COMPONENT = {0x3EBF5A0: "assets", 0x3EBF870: "risk", 0x3EBFB40: "risk", 0x3EC0620: "foundation", 0x3EC18C0: "assets", 0x3EC1A20: "risk", 0x3EC10B0: "exchange", 0x3EC0880: "foundation"}
 REL = HERE.relative_to(ROOT).as_posix()
 SHARD = ROOT / "research/byte-windows/i3912-scan-bridge-helpers.json"
 INDEX = ROOT / "research/byte-windows.json"
