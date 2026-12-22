@@ -187,6 +187,10 @@ def is_invalid(text):
 
 def fill_length(raw, pos):
     """Independent byte matcher: length of an int3 or canonical NOP at raw[pos], else 0."""
+    if type(raw) is not bytes:
+        raise TypeError('raw must be exact bytes')
+    if type(pos) is not int or not 0 <= pos < len(raw):
+        raise ValueError('pos must be an exact int offset inside raw')
     if raw[pos] == 0xcc:
         return 1
     cursor = pos
@@ -201,6 +205,8 @@ def fill_length(raw, pos):
 
 
 def leading_fill(raw):
+    if type(raw) is not bytes:
+        raise TypeError('raw must be exact bytes')
     pos = 0
     while pos < len(raw):
         step = fill_length(raw, pos)
