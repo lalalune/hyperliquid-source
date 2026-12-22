@@ -155,5 +155,79 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+
+
+class ExactTypeControls_pr13217(unittest.TestCase):
+    def test_read_rip_fixed_reloc_dyn_frame_text_slot_accepted_render_exact(self):
+        import struct
+        from unittest import mock
+        class HexStr(str):
+            pass
+        class ResultDict(dict):
+            pass
+        code = (b'\xe8' + struct.pack('<i', 0x100 - 5) + b'\x90\x90'
+                + b'\xff\x15' + struct.pack('<i', 0x200 - 13))
+        data = code + struct.pack('<I', 1) + b'\x00' * 20 + b'\x00memcpy\x00'
+        secs = [{'type': 1, 'address': 0, 'size': len(code), 'offset': 0, 'name': '.text'},
+                {'type': 11, 'address': 4096, 'size': 24, 'offset': len(code), 'name': '.dynsym'},
+                {'type': 3, 'address': 8192, 'size': 8, 'offset': len(code) + 24, 'name': '.dynstr'}]
+
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 5, 2), (5, b'\x90\x90'))
+            self.assertEqual(packet.rip_target(data, 0, b'\xe8', 5), 0x100)
+            self.assertIsNone(packet.fixed(data, 5, '9090'))
+            self.assertEqual(packet.relocations(data), ({}, {}))
+            self.assertEqual(packet.dynamic_symbol_name(data, 0), b'memcpy')
+            self.assertEqual(packet.frame([{'start': 0, 'end': 16}], 5), (0, 16))
+            self.assertEqual(packet.text(data), (0, code))
+            self.assertEqual(packet.slot_calls(data, 0x200), [7])
+            self.assertTrue(packet.accepted(60.0))
+            self.assertFalse(packet.accepted(-1.0))
+            for fn, args in ((packet.read_va, (bytearray(data), 5, 2)),
+                             (packet.read_va, (data, 5.0, 2)),
+                             (packet.read_va, (data, 5, True)),
+                             (packet.rip_target, (data, 0, bytearray(b'\xe8'), 5)),
+                             (packet.rip_target, (data, 0, b'\xe8', 5.0)),
+                             (packet.fixed, (data, 5.0, '9090')),
+                             (packet.fixed, (data, 5, HexStr('9090'))),
+                             (packet.relocations, (bytearray(data),)),
+                             (packet.dynamic_symbol_name, (bytearray(data), 0)),
+                             (packet.dynamic_symbol_name, (data, True)),
+                             (packet.frame, ([{'start': 0, 'end': 16}], 5.0)),
+                             (packet.text, (bytearray(data),)),
+                             (packet.slot_calls, (bytearray(data), 0x200)),
+                             (packet.slot_calls, (data, float(0x200))),
+                             (packet.accepted, (60,)),
+                             (packet.accepted, (True,))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
+
+    def test_frame_rip_refs_location_bind_exact(self):
+        from unittest import mock
+        class FdesList(list):
+            pass
+        class ResultDict(dict):
+            pass
+        data = bytes(64)
+        secs = [{'type': 1, 'address': 0, 'size': len(data), 'offset': 0, 'name': '.text'}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.rip_refs(data, 0, 16), [])
+        self.assertEqual(packet.frame([{'start': 0, 'end': 16}], 5), (0, 16))
+        for fn, args in ((packet.frame, (FdesList([{'start': 0, 'end': 16}]), 5)),
+                         (packet.frame, ([ResultDict(start=0, end=16)], 5)),
+                         (packet.rip_refs, (bytearray(data), 0, 16)),
+                         (packet.rip_refs, (data, True, 16)),
+                         (packet.rip_refs, (data, 0, 16.0)),
+                         (packet.location, (bytearray(data), 0)),
+                         (packet.location, (data, True)),
+                         (packet.bind, (bytearray(data), [])),
+                         (packet.bind, (data, FdesList()))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()

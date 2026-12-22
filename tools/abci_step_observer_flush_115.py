@@ -268,6 +268,10 @@ def dynamic_symbol_name(data, index):
 def frame(fdes, va):
     if type(va) is not int:
         raise ValueError('frame lookup requires an exact int va')
+    if type(fdes) not in (list, tuple) or type(va) is not int:
+        raise ValueError('frame lookup requires exact list/tuple fdes and int va')
+    if any(type(f) is not dict for f in fdes):
+        raise ValueError('frame lookup requires exact dict FDE entries')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -285,6 +289,8 @@ def rip_refs(data, lo, hi):
     """Instructions in .text with a mod=00 rm=101 (rip-relative) ModRM whose
     disp32 resolves into [lo, hi), for no immediate, imm8 or imm32 tails.
     Returns the ModRM addresses."""
+    if type(data) is not bytes or type(lo) is not int or type(hi) is not int:
+        raise ValueError('rip-ref census requires exact bytes data and int lo/hi')
     base, raw = text(data)
     out = set()
     unpack = struct.unpack_from
@@ -336,6 +342,8 @@ def state_copies(data):
 
 
 def location(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('location lookup requires exact bytes data and int va')
     _, raw = read_va(data, va, 24)
     rel, _ = relocations(data)
     if va not in rel:
@@ -356,6 +364,8 @@ def accepted(value):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) not in (list, tuple):
+        raise ValueError('bind requires exact bytes data and list/tuple fdes')
     rel, glob = relocations(data)
     for slot, target in SLOTS.items():
         if rel.get(slot) != target:
