@@ -339,8 +339,22 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
     
+    def check_text(value):
+        # Exact text only: a lone surrogate is not encodable
+        # evidence text and must refuse here instead of being
+        # emitted as an unpaired \udXXX escape.
+        if any(0xD800 <= ord(char) <= 0xDFFF for char in value):
+            raise ValueError('render requires exact evidence values')
+
     def check(value):
-        if type(value) in (str, int, bool, type(None)):
+        # Identity, not tuple membership: membership consults
+        # the metaclass __eq__, so a forged value whose class
+        # lies about equality passed this gate and crashed raw
+        # in json.dumps instead of refusing.
+        if type(value) is str:
+            check_text(value)
+            return
+        if type(value) is int or type(value) is bool or value is None:
             return
         if type(value) is list:
             for item in value:
@@ -350,6 +364,7 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
+                check_text(key)
                 check(item)
             return
         raise ValueError('render requires exact evidence values')
