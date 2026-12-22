@@ -308,5 +308,27 @@ class DeletedFieldControls(unittest.TestCase):
                          0x1122334455667788)
 
 
+
+class Surrogate0445Test(unittest.TestCase):
+    def test_refuses_malformed_input_0445(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        k = {"scale_table": b"".join(fp.to_bits(10.0 ** i).to_bytes(8, "little") for i in range(7)),
+             "half": fp.to_bits(0.5).to_bytes(8, "little")}
+        with self.assertRaisesRegex(ValueError, "index in"):
+            fp.scale_of(k, '\ud800')
+        with self.assertRaisesRegex(ValueError, "index in"):
+            fp.scale_of(k, 7)
+        with self.assertRaisesRegex(ValueError, "known constant"):
+            fp.one(k, '\ud800')
+        with self.assertRaisesRegex(ValueError, "known constant"):
+            fp.word(k, '\ud800')
+        with self.assertRaisesRegex(ValueError, "known constant"):
+            fp.one({"half": b"\x00\x00"}, "half")
+        self.assertEqual(fp.scale_of(k, 2), 100.0)
+        self.assertEqual(fp.scale_of(k, -2), 0.01)
+        self.assertEqual(fp.one(k, "half"), 0.5)
+        self.assertEqual(fp.word(k, "half"), fp.to_bits(0.5))
 if __name__ == "__main__":
     unittest.main()
