@@ -25,6 +25,18 @@ def require(condition, message):
         raise ValueError(message)
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         self.data = data
@@ -42,6 +54,7 @@ class Image:
                      'symbol': info >> 32, 'addend': hex(addend)})
 
     def offset(self, va, size):
+        _require_fields(self, "sections")
         matches = [section['offset'] + va - section['address']
                    for section in self.sections if section['type'] != 8
                    and section['address'] <= va
@@ -50,20 +63,24 @@ class Image:
         return matches[0]
 
     def read(self, va, size):
+        _require_fields(self, "data", "sections")
         start = self.offset(va, size)
         return self.data[start:start + size]
 
     def fde(self, start, end):
+        _require_fields(self, "fdes")
         matches = [f for f in self.fdes if f['start'] == start]
         require(len(matches) == 1 and matches[0]['end'] == end, 'FDE extent')
         return matches[0]
 
     def relative(self, va, opcode):
+        _require_fields(self, "data", "sections")
         raw = self.read(va, len(opcode) + 4)
         require(raw.startswith(opcode), 'relative instruction opcode')
         return va + len(raw) + struct.unpack_from('<i', raw, len(opcode))[0]
 
     def writer(self, slot, target):
+        _require_fields(self, "relocations")
         actual = self.relocations.get(slot, [])
         require(actual == [{'slot': hex(slot), 'type': 8, 'symbol': 0,
                             'addend': hex(target)}], 'exact RELATIVE writer')
