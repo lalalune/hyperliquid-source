@@ -308,16 +308,37 @@ def read(data, section_list, va, size):
     return offset, data[offset:offset + size]
 
 
-def resolve_e8(body, base, va):
+def _checked_disp_target(body, base, va, length):
+    # Native operands: exact bytes body, exact u64 base/va, and an
+    # exact instruction length covering at least the trailing i32
+    # displacement.  The whole instruction must lie inside body and
+    # the resolved target must stay inside the u64 address space;
+    # anything else is a ValueError, not a struct.error/TypeError or
+    # a silently wrapped/negative target.
+    require(type(body) is bytes, 'body must be exact bytes')
+    require(type(base) is int and type(va) is int
+            and type(length) is int,
+            'base, va and length must be exact ints')
+    require(0 <= base <= 0xFFFFFFFFFFFFFFFF
+            and 0 <= va <= 0xFFFFFFFFFFFFFFFF,
+            'base and va must be u64 addresses')
+    require(length >= 4, 'instruction must cover its i32 displacement')
     offset = va - base
-    disp = struct.unpack_from('<i', body, offset + 1)[0]
-    return va + 5 + disp
+    require(0 <= offset and offset + length <= len(body),
+            'instruction lies outside body')
+    disp = struct.unpack_from('<i', body, offset + length - 4)[0]
+    target = va + length + disp
+    require(0 <= target <= 0xFFFFFFFFFFFFFFFF,
+            'resolved target lies outside the u64 address space')
+    return target
+
+
+def resolve_e8(body, base, va):
+    return _checked_disp_target(body, base, va, 5)
 
 
 def resolve_slot(body, base, va, length):
-    offset = va - base
-    disp = struct.unpack_from('<i', body, offset + length - 4)[0]
-    return va + length + disp
+    return _checked_disp_target(body, base, va, length)
 
 
 # --- operand-level scan helpers (mirrored from the twin-caller
