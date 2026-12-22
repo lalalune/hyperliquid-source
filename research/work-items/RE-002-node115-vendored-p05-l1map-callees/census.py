@@ -65,7 +65,7 @@ def functions(build):
     """Every function body of the harness build with its relocation shape and all symbol names."""
     found = defaultdict(set)
     objects = sorted((Path(build) / "x86_64-unknown-linux-gnu/release/deps").glob("*.o"))
-    require(objects, "missing build objects")
+    require(bool(objects), "missing build objects")
     for path in objects:
         for names, body, rels in helper["object_functions_xindex"](path.read_bytes()):
             found[bytes(body), tuple(rels)].update((n, "l1v") for n in names)
