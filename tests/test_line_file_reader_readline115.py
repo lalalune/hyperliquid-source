@@ -460,6 +460,19 @@ class StatusByteTests(unittest.TestCase):
         self.assertNotIn("status_move",
                          [event["op"] for event in reader.trace])
 
+    def test_mutated_refill_subcode_refused_before_status_move(self):
+        status = m.IOStatus.io_error("disk error")
+        status.subcode = 256
+        reader = m.LineFileReader(m.FakeSequentialFile(
+            b"a", script={"fail_at_read": 0, "fail_size": 0,
+                          "fail_status": status}))
+        with self.assertRaises(ValueError):
+            reader.read_line(m.OutStr())
+        self.assertTrue(reader.get_status().is_ok())
+        self.assertEqual(reader.iostats_bytes_read, 0)
+        self.assertNotIn("status_move",
+                         [event["op"] for event in reader.trace])
+
     def test_mutated_equality_never_aliases_ok(self):
         for field, bad in (("code", False), ("code", 256),
                            ("subcode", False), ("subcode", 1.0)):
