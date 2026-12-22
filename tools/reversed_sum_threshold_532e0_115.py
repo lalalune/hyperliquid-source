@@ -72,7 +72,11 @@ def _elements(value, name):
     # alone would alias a dict to its keys, a str to its
     # characters and a generator to a one-shot stream whose
     # length the threshold then cannot read.
-    if type(value) not in (list, tuple):
+    # Identity, not tuple membership: membership compares with
+    # ==, so a list/tuple subclass whose metaclass __eq__ lies
+    # (always True) passed as an exact list/tuple.
+    value_type = type(value)
+    if value_type is not list and value_type is not tuple:
         raise ValueError("%s must be an exact list/tuple" % name)
     return value
 
