@@ -44,7 +44,11 @@ def run_wrapper(op, mutex, result, error_text):
     # __eq__/__hash__ match "lock" while __str__ prints something
     # else would report a fatal path for an op that never ran.
     if type(op) is not str or op not in OPS:
-        raise ValueError("unknown op: %r" % (op,))
+        # Only an exact str is repr'd into the refusal: a foreign
+        # object (or str subclass) whose __repr__ raises would
+        # otherwise escape as that exception instead of ValueError.
+        raise ValueError("unknown op: %r" % (op,)
+                         if type(op) is str else "unknown op")
     # The error text is the strerror slice the fatal path prints:
     # a non-string (or lying str subclass) must refuse before any
     # event is built, not format into a report the binary's
