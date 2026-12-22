@@ -376,5 +376,16 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             TOOL_MOD.fail("checked fact")
 
+
+class Surrogate2345Test(unittest.TestCase):
+    def test_refuses_surrogate_text_2345(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the text itself.
+        import re015_rmp_seq_newtype_115 as _mod2345
+        with self.assertRaises(ValueError):
+            _mod2345.fail('\ud800')
+        with self.assertRaises(_mod2345.ToolError):
+            _mod2345.fail('checked fact')
 if __name__ == "__main__":
     unittest.main()
