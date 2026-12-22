@@ -107,7 +107,7 @@ def model(a, b):
     # keys/elements/byte values (dict values silently ignored),
     # a subclass could spell its own iteration, and None/generator
     # crashed raw in len() instead of refusing.
-    if type(a) not in (list, tuple) or type(b) not in (list, tuple) \
+    if type(a) is not list and type(a) is not tuple or type(b) is not list and type(b) is not tuple \
             or len(a) != 4 or len(b) != 4 or any(
             type(x) is not int for x in (*a, *b)):
         raise ValueError('Expected four unsigned 64-bit limbs per operand')
