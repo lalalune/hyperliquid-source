@@ -406,6 +406,85 @@ class ArenaGrow:
             raise ValueError(
                 "start iterator is past the finish iterator")
 
+    def _iterator_chunks(self, aux_throw=False):
+        """Refuse iterators whose node slot spells another chunk.
+
+        Geometry alone does not tie an iterator to its node: the
+        node field must spell a map slot (map_address + 8 * index
+        for a materialized index), that slot must hold a node
+        chunk, and first must be the chunk the slot spells.
+        Without this gate a first respelled to a foreign chunk
+        (cur/last shifted with it, so geometry still spells a
+        node) made grow install the descriptor where elements()
+        never walks while still returning the region and
+        advancing the used counter, a map slot respelled the
+        same way stranded every descriptor of the node, node
+        fields naming no slot (between slots, before the map,
+        or past its materialized slots) were truncated or
+        walked into a refusal only after the append landed, and
+        two slots spelling one chunk walked its descriptors
+        twice.  Wide spellings read at native width, as every
+        modelled field does.  ``aux_throw`` keeps the native
+        order for fabricated field arithmetic: the auxiliary
+        path throws its length_error / allocation-length
+        exceptions from the fields alone before any slot is
+        dereferenced, so an unmaterialized node index does not
+        preempt those throws.
+        """
+        slots = _slot(self, "map_slots")
+        if type(slots) is not list:
+            raise ValueError("map_slots is not a list: %r" % (slots,))
+        map_address = _field(self, "map_address")
+        indices = {}
+        for name in ("start", "finish"):
+            delta = (_field(self, name + "_node") - map_address) & U64
+            if delta % 8:
+                raise ValueError(
+                    "%s node spells no map slot" % name)
+            index = delta // 8
+            indices[name] = index
+            if index < len(slots):
+                chunk = self._map_slot(index)
+                if chunk == 0:
+                    raise ValueError(
+                        "%s map slot spells no node chunk" % name)
+                if _field(self, name + "_first") != chunk:
+                    raise ValueError(
+                        "%s iterator spells a chunk its map "
+                        "slot does not" % name)
+            elif not aux_throw:
+                raise ValueError(
+                    "%s node spells no map slot" % name)
+        seen = set()
+        last = min(indices["finish"], len(slots) - 1)
+        for index in range(indices["start"], last + 1):
+            chunk = self._map_slot(index)
+            if chunk == 0:
+                raise ValueError(
+                    "map slot %d spells no node chunk" % index)
+            if chunk in seen:
+                raise ValueError(
+                    "map slots spell one node chunk twice")
+            seen.add(chunk)
+
+    def _aux_throws(self):
+        """Whether the auxiliary path throws from the fields
+        alone (max_size, then the map-growth size check) before
+        any map slot is dereferenced."""
+        if self._deque_size() == DEQUE_MAX_SIZE:
+            return True
+        span_count = _sar(_field(self, "finish_node")
+                          - _field(self, "start_node"), 3)
+        finish_index = _sar(_field(self, "finish_node")
+                            - _field(self, "map_address"), 3)
+        map_size = _field(self, "map_size")
+        if _i64(map_size) - finish_index > 1:
+            return False
+        new_num_nodes = _u64(span_count + 2)
+        if _u64(new_num_nodes * 2) < map_size or map_size == 0:
+            return False
+        return _u64(2 * (map_size + 1)) >> 0x3C != 0
+
     def _deque_size(self):
         """Element count exactly as the auxiliary path computes it."""
         span = _i64(_field(self, "finish_node")
@@ -584,6 +663,7 @@ class ArenaGrow:
             _hook(hooks, "munmap")
             aux = _field(self, "finish_cur") \
                 == _field(self, "finish_last") - DESCRIPTOR_BYTES
+            self._iterator_chunks(aux and self._aux_throws())
             if aux:
                 _hook(hooks, "operator_new")
             tracker = _slot(self, "notify")
@@ -631,6 +711,7 @@ class ArenaGrow:
         if type(chunks) is not dict:
             raise ValueError("chunks is not a dict: %r" % (chunks,))
         self._iterator_geometry()
+        self._iterator_chunks()
         index = first_index
         while index <= last_index:
             chunk = self._map_slot(index)
