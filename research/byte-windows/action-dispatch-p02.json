@@ -2141,6 +2141,60 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-i3924-book-user-state-from-58c2440",
+   "label": "orderbook From impl turning UserStateSerde into BookUserState (serde from): take U or convert the legacy untriggered_orders L1Map row by row [market instance paired with PerpMarket by address order only; payload types are layout stand-ins] (0x58c2440)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 93070400,
+   "end": 93070831,
+   "target_body_sha256": "fdbab43a77bfeb51417356e507eb0a1d7f107fa3e600762e51cec587af231211",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-book-user-state-from/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 431,
+    "body_sha256": "10e098cfac3b2b476a51522de1ad0435395faa78f4835f12dbd9f8948b935400"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-book-user-state-from/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-book-user-state-from/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-book-user-state-from-58c25f0",
+   "label": "orderbook From impl turning UserStateSerde into BookUserState (serde from): take U or convert the legacy untriggered_orders L1Map row by row [market instance paired with SpotMarket by address order only; payload types are layout stand-ins] (0x58c25f0)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 93070832,
+   "end": 93071263,
+   "target_body_sha256": "4897d58fe6efd9cddab4fc564fde79492d7124e17be541b624291e5a677a2504",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-book-user-state-from/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 431,
+    "length": 431,
+    "body_sha256": "10e098cfac3b2b476a51522de1ad0435395faa78f4835f12dbd9f8948b935400"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-book-user-state-from/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-book-user-state-from/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
   }
  ]
 }
