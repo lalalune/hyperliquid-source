@@ -77,12 +77,21 @@ def _exact(value, name, mask=MASK64):
 
 def _field(obj, name):
     # A deleted modelled field crashed raw with AttributeError
-    # instead of refusing before the descriptor moves.
+    # instead of refusing before the descriptor moves. Only an
+    # exact str key in the instance dict is the stored field:
+    # getattr also spelled a deleted slot through a class
+    # attribute and found a str-subclass dict key through hash
+    # equality, so grow() sized/stored a descriptor nobody stored.
     try:
-        return getattr(obj, name)
+        state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("%s is missing field %r"
-                         % (type(obj).__name__, name))
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r"
+                     % (type(obj).__name__, name))
 
 
 class GrowthFailure(Exception):
