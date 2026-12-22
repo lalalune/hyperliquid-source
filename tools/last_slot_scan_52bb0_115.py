@@ -42,8 +42,12 @@ def _exact_entries(entries):
     # table index, or an exact dict for a sparse table (the tests pin
     # both). A subclass or other indexable could run __getitem__ side
     # effects or answer differently on each read, so it must not alias
-    # the plain table.
-    if type(entries) not in (list, tuple, dict):
+    # the plain table. Identity, not tuple membership: a foreign
+    # class whose metaclass __eq__ lies can pass
+    # `type(entries) in (list, tuple, dict)` and then run
+    # __len__/__getitem__ side effects during the scan.
+    if (type(entries) is not list and type(entries) is not tuple
+            and type(entries) is not dict):
         raise ValueError("entries is not an exact list/tuple/dict: %r" % (entries,))
     return entries
 
