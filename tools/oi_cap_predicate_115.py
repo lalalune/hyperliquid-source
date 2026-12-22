@@ -152,10 +152,14 @@ def load_image(path=BINARY, expected=SHA256):
 
 
 def to_float(bits):
-    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+    if type(bits) is not int or not 0 <= bits <= MASK[8]:
+        raise ValueError("to_float requires an exact int qword")
+    return struct.unpack("<d", struct.pack("<Q", bits))[0]
 
 
 def to_bits(value):
+    if type(value) is not float:
+        raise ValueError("to_bits requires an exact float value")
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -1200,10 +1204,14 @@ class RealExcept:
 
 
 def min_items(height):
+    if type(height) is not int or height < 0:
+        raise ValueError("min_items requires an exact non-negative int height")
     return 1 if height == 0 else 2 * min_items(height - 1) + 1
 
 
 def fit_height(count):
+    if type(count) is not int or count < 0:
+        raise ValueError("fit_height requires an exact non-negative int count")
     height, room = 0, CAPACITY
     while room < count:
         height += 1
@@ -1551,6 +1559,12 @@ def run_case(harness, w):
 
 
 def verify_digest(blob, expected=SHA256):
+    if type(blob) is not bytes or type(expected) is not str:
+        raise ValueError("verify_digest requires exact bytes blob and text expected digest")
+    try:
+        expected.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("verify_digest requires exact bytes blob and text expected digest")
     digest = hashlib.sha256(blob).hexdigest()
     if digest != expected:
         raise EvidenceError("binary SHA-256 mismatch: %s" % digest)
