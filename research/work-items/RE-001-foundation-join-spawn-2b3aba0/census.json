@@ -1,0 +1,446 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 2,
+  "bytes_total": 1111,
+  "task_slots": [
+    45211488,
+    45274656,
+    45273296,
+    45180672,
+    45190560,
+    45187504,
+    45276608
+  ],
+  "raw_equal_bytes": 976,
+  "windows": [
+    {
+      "start": 45180672,
+      "end": 45181051,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "symbol": "Slow-state join tokio::runtime::task::harness::Harness<T,S>::try_read_output::h6047861b19930a58",
+      "body_sha256": "d3338cbb703921690ba9ef86846dd6c8e40d446e10f2e66731f02f590c768763",
+      "target_body_sha256": "469780aae3ccedceac7472d575afb7186bcd16fe88d10066bfe8d8b0a9a2918d",
+      "relocations": [
+        {
+          "offset": 29,
+          "type": 9,
+          "addend": -4,
+          "symbol": "tokio::runtime::task::harness::can_read_output::h49cb0feacf6381d2"
+        },
+        {
+          "offset": 53,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcpy"
+        },
+        {
+          "offset": 212,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 222,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place<alloc::boxed::Box<worker::State>>::h9691d3f09d0dc7b5"
+        },
+        {
+          "offset": 234,
+          "type": 2,
+          "addend": -4,
+          "symbol": "JoinHandle polled after completion"
+        },
+        {
+          "offset": 241,
+          "type": 2,
+          "addend": -4,
+          "symbol": "/src/runtime/task/core.rs:427:22"
+        },
+        {
+          "offset": 252,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_fmt"
+        },
+        {
+          "offset": 301,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 341,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 361,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::wide::{{closure}}>>>::he92abea20c8dcef7"
+        },
+        {
+          "offset": 369,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 375,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup"
+        }
+      ],
+      "exception_table": "ff9b2d012700a7010000a70105820200da0108b30200e70119d902008002630000e3020af50201ed020e00007f00000000000000",
+      "destinations": [
+        "0x64dfe80",
+        "0x64df508",
+        "0x64df4a0",
+        "0x2ac3a80",
+        "0x6068d2",
+        "0x644a460",
+        "0x64df6b8",
+        "0x64df4a0",
+        "0x63f0a50",
+        "0x2aaf100",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "cie": 17028612,
+      "fde": 18341708,
+      "lsda": 2498580,
+      "bytes": 379,
+      "raw_equal_bytes": 332,
+      "relocation_bytes": 48,
+      "non_relocation_bytes": 331,
+      "equal_non_relocation_bytes": 331,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        29,
+        30,
+        31,
+        32,
+        53,
+        54,
+        55,
+        56,
+        212,
+        213,
+        214,
+        215,
+        222,
+        223,
+        224,
+        225,
+        234,
+        236,
+        237,
+        241,
+        242,
+        243,
+        244,
+        252,
+        253,
+        254,
+        255,
+        301,
+        302,
+        303,
+        304,
+        341,
+        342,
+        343,
+        344,
+        361,
+        362,
+        363,
+        364,
+        369,
+        370,
+        371,
+        372,
+        375,
+        376,
+        377,
+        378
+      ],
+      "non_relocation_difference_offsets": [],
+      "offset": 0
+    },
+    {
+      "start": 45329312,
+      "end": 45330044,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "symbol": "Slow-state join tokio::runtime::blocking::pool::spawn_blocking::h4cf0680874ab974d",
+      "body_sha256": "8874eef6fcc1d8a7fa6b7ba4d3407478e3c0b33957c408d6b1d8908ce6773f7f",
+      "target_body_sha256": "b33592b3e2458d7cc2201a464dbb439e5665a536dfedb6fed2a208c3dfa85245",
+      "relocations": [
+        {
+          "offset": 35,
+          "type": 9,
+          "addend": -4,
+          "symbol": "tokio::runtime::scheduler::Handle::current::h421f3928892a6f59"
+        },
+        {
+          "offset": 60,
+          "type": 9,
+          "addend": -4,
+          "symbol": "tokio::runtime::task::id::Id::next::NEXT_ID::hf0488dbb98072f4c"
+        },
+        {
+          "offset": 147,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcpy"
+        },
+        {
+          "offset": 186,
+          "type": 2,
+          "addend": -4,
+          "symbol": "blocking task table"
+        },
+        {
+          "offset": 328,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_mallocx"
+        },
+        {
+          "offset": 391,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcpy"
+        },
+        {
+          "offset": 413,
+          "type": 9,
+          "addend": -4,
+          "symbol": "tokio::runtime::blocking::pool::Spawner::spawn_task::hb2ed5b55d030b451"
+        },
+        {
+          "offset": 455,
+          "type": 9,
+          "addend": -4,
+          "symbol": "alloc::sync::Arc<T,A>::drop_slow::hac65f97fb9453a74"
+        },
+        {
+          "offset": 479,
+          "type": 9,
+          "addend": -4,
+          "symbol": "alloc::sync::Arc<T,A>::drop_slow::h108f2bc92fdedd88"
+        },
+        {
+          "offset": 513,
+          "type": 9,
+          "addend": -4,
+          "symbol": "alloc::alloc::handle_alloc_error"
+        },
+        {
+          "offset": 541,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<std::io::error::Error as core::fmt::Display>::fmt"
+        },
+        {
+          "offset": 556,
+          "type": 2,
+          "addend": -4,
+          "symbol": "1e4f532063616e277420737061776e20776f726b6572207468726561643a20c000"
+        },
+        {
+          "offset": 575,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_fmt"
+        },
+        {
+          "offset": 618,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup"
+        },
+        {
+          "offset": 629,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place<worker::wide::{{closure}}>::h4570637393a34c4f"
+        },
+        {
+          "offset": 647,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place<std::io::error::Error>::h0e448de2221869e9"
+        },
+        {
+          "offset": 682,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup"
+        },
+        {
+          "offset": 698,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<worker::wide::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::he085134a80ca9782"
+        },
+        {
+          "offset": 708,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place<tokio::runtime::handle::Handle>::hd250ff903eab5416"
+        },
+        {
+          "offset": 716,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 722,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup"
+        },
+        {
+          "offset": 728,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup"
+        }
+      ],
+      "exception_table": "ff9b4901441e09ee040027e40200008b0316c80400a103540000f50310ae0500a9041afb0400e00406e80401f10408d00501fe0428a80501b1050dd60501be050ad00501c8051400007f000000000000",
+      "destinations": [
+        "0x64e0848",
+        "0x64e16c0",
+        "0x64df508",
+        "0x6449fb0",
+        "0x64df590",
+        "0x64df508",
+        "0x64e7718",
+        "0x64dfdc8",
+        "0x64dfdb8",
+        "0x64df490",
+        "0x64df4b0",
+        "0x431a60",
+        "0x64df6b8",
+        "0x64df4c0",
+        "0x2a9fba0",
+        "0x2ab0780",
+        "0x64df4c0",
+        "0x2ab1410",
+        "0x2ab55b0",
+        "0x63f0a50",
+        "0x64df4c0",
+        "0x64df4c0"
+      ],
+      "cie": 17028612,
+      "fde": 18360388,
+      "lsda": 2514012,
+      "bytes": 732,
+      "raw_equal_bytes": 644,
+      "relocation_bytes": 88,
+      "non_relocation_bytes": 644,
+      "equal_non_relocation_bytes": 644,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        35,
+        36,
+        37,
+        38,
+        60,
+        61,
+        62,
+        63,
+        147,
+        148,
+        149,
+        150,
+        186,
+        187,
+        188,
+        189,
+        328,
+        329,
+        330,
+        331,
+        391,
+        392,
+        393,
+        394,
+        413,
+        414,
+        415,
+        416,
+        455,
+        456,
+        457,
+        458,
+        479,
+        480,
+        481,
+        482,
+        513,
+        514,
+        515,
+        516,
+        541,
+        542,
+        543,
+        544,
+        556,
+        557,
+        558,
+        559,
+        575,
+        576,
+        577,
+        578,
+        618,
+        619,
+        620,
+        621,
+        629,
+        630,
+        631,
+        632,
+        647,
+        648,
+        649,
+        650,
+        682,
+        683,
+        684,
+        685,
+        698,
+        699,
+        700,
+        701,
+        708,
+        709,
+        710,
+        711,
+        716,
+        717,
+        718,
+        719,
+        722,
+        723,
+        724,
+        725,
+        728,
+        729,
+        730,
+        731
+      ],
+      "non_relocation_difference_offsets": [],
+      "offset": 379
+    }
+  ]
+}
