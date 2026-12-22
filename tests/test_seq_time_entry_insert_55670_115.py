@@ -445,3 +445,24 @@ def test_deleted_modelled_fields_refuse_cleanly():
     events = []
     assert insert(Holder(node, 0x5D48710, 77), _producer(),
                   lambda h: 9, _consumer(1), events) == 1
+
+
+def test_log_component_refuses_lone_surrogates():
+    # The component is the %s argument of the native log call; a
+    # lone surrogate is not UTF-8 text and must refuse on the log
+    # arm (and stay unread off it), like a non-string component.
+    for component in ("\ud800", "x\udfff", "\ud83d\ude00"):
+        holder = _holder([0x111])
+        holder.component = component
+        events = []
+        assert insert(holder, _producer(), lambda h: 9,
+                      _consumer(1), events) == 1
+        events = []
+        try:
+            insert(holder, _producer(), lambda h: 9,
+                   _consumer(0), events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("lone-surrogate component accepted")
+        assert not any(event[0] == "log" for event in events)
