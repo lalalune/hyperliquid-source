@@ -80,6 +80,10 @@ def text_off(va):
 
 
 def sections(data):
+    # A bytearray/bytes-subclass image passed unchecked, so a
+    # mutable or subclassed buffer could be parsed as evidence.
+    if type(data) is not bytes:
+        raise ValueError('sections requires exact bytes data')
     e_shoff = struct.unpack("<Q", data[0x28:0x30])[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack("<HHH", data[0x3A:0x40])
     secs = []
