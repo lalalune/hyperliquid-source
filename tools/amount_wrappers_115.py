@@ -57,6 +57,9 @@ def lcg(seed):
 
 
 def put(m, addr, value, size=8):
+    if type(addr) is not int or type(value) is not int \
+            or type(size) is not int:
+        raise Error('put requires exact int addr, value and size')
     for j, byte in enumerate(value.to_bytes(size, 'little')):
         m.mem[addr + j] = byte
 
