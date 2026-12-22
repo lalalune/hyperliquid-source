@@ -287,3 +287,21 @@ def test_sort_entry_refuses_noncallable_comparators_before_swaps():
     else:
         raise AssertionError("deleted data slot accepted")
 
+
+
+def test_slot_refusals_do_not_repr_the_refused_value():
+    class Exploding:
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    c = SsoList([(1, 0), (2, 1)])
+    for make in (lambda: c.slot(Exploding()),
+                 lambda: c.store(Exploding(), (9, 9)),
+                 lambda: c.address_kind(Exploding())):
+        try:
+            make()
+        except IndexError:
+            pass
+        else:
+            raise AssertionError("exploding index not refused")
+    assert c.data == [(1, 0), (2, 1)]
