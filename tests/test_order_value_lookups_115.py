@@ -457,5 +457,31 @@ class ExactStoredFieldControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             T.ring_expected(ring)
 
+
+class Surrogate0615Test(unittest.TestCase):
+    def test_refuses_malformed_input_0615(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "non-negative"):
+            T.gen_keys(T.Lcg(3), -1)
+        with self.assertRaisesRegex(ValueError, "body name"):
+            T.cases('\ud800', 1)
+        with self.assertRaisesRegex(ValueError, "body name"):
+            T.cases('bogus_body', 1)
+        with self.assertRaisesRegex(ValueError, "body name"):
+            T.cases('ring_search', -1)
+        with self.assertRaisesRegex(ValueError, "body name"):
+            T.cases('ring_search', '\ud800')
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            T.digest('\ud800')
+        with self.assertRaisesRegex(ValueError, "exact text"):
+            T.tsv(('\ud800',), [])
+        with self.assertRaisesRegex(ValueError, "exact text"):
+            T.tsv(('a',), ['\ud800'])
+        self.assertEqual(len(T.gen_keys(T.Lcg(3), 2)), 2)
+        self.assertEqual(len(list(T.cases('ring_search', 2))), 2)
+        self.assertEqual(T.digest(bytearray(b'x')), T.digest(b'x'))
+        self.assertEqual(T.tsv(('a', 'b'), ['1']), 'a\tb\n1\n')
 if __name__ == "__main__":
     unittest.main()
