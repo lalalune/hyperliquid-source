@@ -151,8 +151,22 @@ def copy_record(dest, src, tracker):
     # so a refused copy leaves the destination untouched.
     for name in ("field32", "field16", "text"):
         _check_store_key(dest, name)
-    dropped_old = None if _is_null_pointer(
-        _optional_field(dest, "text")) else _optional_field(dest, "text")
+    # The dropped +0x08 pointer is a qword like the source one:
+    # an exact-int spelling is reported at 64-bit width (so
+    # 2**64 + 5 drops pointer 5 and -1 drops 2**64 - 1), a
+    # bool/int-subclass must not alias a pointer, and opaque
+    # allocation ids pass through unchanged. Read before any
+    # write, so a refused spelling leaves dest untouched.
+    old_text = _optional_field(dest, "text")
+    if _is_null_pointer(old_text):
+        dropped_old = None
+    elif type(old_text) is int:
+        dropped_old = old_text & MASK64
+    elif isinstance(old_text, int):
+        raise ValueError(
+            "destination text pointer must be an exact integer")
+    else:
+        dropped_old = old_text
     dest["field32"] = field32 & 0xFFFFFFFF
     dest["field16"] = field16 & 0xFFFF
     # Prologue zero: the prior destination string is dropped here,
