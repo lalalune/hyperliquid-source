@@ -1,0 +1,47 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+571aa1822fb1fac4f6a7606ccfe4227b059f5353ec96def9f354a06667414281  controls.rs
+37d81c5142accb187fdf7097f509d726e31ee48891a434bcebea89eb23ec31f8  rows.rs
+0a041fb0cefbb64cf0e4c48692b77cfe80beea1e3de9abda7b71cfe0c2be6a21  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/Cargo.lock
+
+running 7 tests
+test controls::empty ... ok
+test controls::layout ... ok
+test controls::panic_positions_stop_consumption ... ok
+test controls::residual ... ok
+test controls::spare_capacity_survives_collection ... ok
+test controls::success ... ok
+test controls::unwind ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #3908 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Standalone extent mismatch _ZN5alloc3vec16in_place_collect18from_iter_in_place17hadf26117ac2e7d5aE 332 508a3d0405e65928e794cd93d1629350fe1081d37564fb05197f6645f5b56912
+Standalone extent mismatch _ZN103_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17he0344be6fe9857ffE 636 6d93aa2485dbe52f08caf80abe6cad08c8168171fa7bb904088d4a8e8b4d3e4c
+0x3d19df0 call 0x46decb0
+0x3d19e00 call 0x46e0fe0
+0x3d19e15 cmp rax, 2
+0x3d19fcf call 0x449bbc0
+0x3d19fdc cmp rbx, 2
+0x3d19fe2 mov byte ptr [r14 + 8], 0x11
+0x3d19fe7 mov qword ptr [r14], 3
+rows.rows.228848f345f7a5ab-cgu.2.rcgu.o _ZN103_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17he0344be6fe9857ffE 0x58688c0 raw 513 / 525 outside RELA 509 placed 525
+62 equal-size text FDEs, masked matches 0x27058e0 0x58688c0 CFI padding 0 LSDA ffff011100f8010000f80111e20300890284020000000000
+525 byte mutations and 4 wrong destinations rejected
+rows.rows.228848f345f7a5ab-cgu.2.rcgu.o _ZN5alloc3vec16in_place_collect18from_iter_in_place17hadf26117ac2e7d5aE 0x5962040 raw 240 / 262 outside RELA 238 placed 262
+157 equal-size text FDEs, masked matches 0x5962040 CFI padding 0 LSDA ffff010a3d15f3010052b40100000000
+262 byte mutations and 6 wrong destinations rejected
+rows.rows.228848f345f7a5ab-cgu.2.rcgu.o _ZN4core3ptr41drop_in_place$LT$$u5b$rows..Both$u5d$$GT$17hd4e5bc6d7a87ca35E.llvm.12640789003491580029 0x5948190 raw 187 / 190 outside RELA 186 placed 190
+114 equal-size text FDEs, masked matches 0x5948190 CFI padding 0 LSDA None
+190 byte mutations and 1 wrong destinations rejected
+rows.rows.228848f345f7a5ab-cgu.2.rcgu.o _ZN4core3ptr270drop_in_place$LT$core..iter..adapters..GenericShunt$LT$core..iter..adapters..map..Map$LT$alloc..vec..into_iter..IntoIter$LT$rows..Both$GT$$C$rows..collect_rows..$u7b$$u7b$closure$u7d$$u7d$$GT$$C$core..result..Result$LT$core..convert..Infallible$C$rows..Error$GT$$GT$$GT$17hc5b8a71a58dc498cE.llvm.12640789003491580029 0x5953a30 raw 61 / 68 outside RELA 60 placed 68
+312 equal-size text FDEs, masked matches 0x2826700 0x5953a30 0x59cf3f0 CFI padding 0 LSDA None
+68 byte mutations and 2 wrong destinations rejected
+bodies.bin e9170deb73063209657005101812902d6bd7bc821c83760586cf7a8f26644dae
+census.json a9d9e066748c56917d2cc3d869d11b5a76e8191d03aa8ae874d5854271ccff6b

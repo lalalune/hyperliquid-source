@@ -1,0 +1,36 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+d2ec188c13686589400ae966c4df3460996142bc2ca60e8144384275171163b2  research/work-items/RE-004-bole-halves-115/halves.rs
+d6dac5e089f449b8d1fdc80bebf5f3a04c576c41b5a7ca4604cd7b4d2313c090  research/work-items/RE-004-bole-halves-115/controls.rs
+92e1b4a9fc789ac6f75a1f50d034b079959c85fdbf2395e54ac895dcf24ac1e2  src/node115-base/src/l1_map.rs
+
+running 10 tests
+test controls::empty ... ok
+test controls::exact_threshold ... ok
+test controls::layout ... ok
+test controls::maximum ... ok
+test controls::tree ... ok
+test controls::wrapped ... ok
+test controls::zero_is_present ... ok
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #3908 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+GOT 0x64dfaf8 -> 0x63efec0 __udivti3 190/190 raw
+0x38e6214 halves call and tag checks 0f10000f298424e00000000f1040100f298424f00000004c897c2408488d8424980000004889442410488d8424280100004889442418488d7c2420488db424e0000000488d542408e8578fdf00488b542440488b4c24484c8b642428490fcc488b6c243031c0f6442420014c0f44e0480fcd480f44e8f644243801480fca480f44d04889942418010000480fc9480f44c848898c2420010000
+Rejected length limit90 0x46df170 654 vs 485
+0x46df170 461 / 485 raw, 6 placed, CFI checked, 1 masked FDEs, 485 mutations and 6 shifts rejected
+Unique among 54 equal-size text FDEs, no LSDA
+0x35bf460 146 / 146 raw, 0 placed, CFI checked, 1 masked FDEs, 146 mutations and 0 shifts rejected
+0x4556410 308 / 308 raw, 0 placed, CFI checked, 3 masked FDEs, 308 mutations and 0 shifts rejected
+bodies.bin 709dbbf57eb0096e1c978db8483d573c753c90660cbecf7574982e4f3085bf77
+census.json fcd3e2ef31a7c822896380dbe03559e1025d6ddc7e225580d47d165bba6d36bf
