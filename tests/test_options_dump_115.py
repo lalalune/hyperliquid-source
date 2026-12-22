@@ -147,6 +147,13 @@ class TestHelperGate(unittest.TestCase):
         self.assertFalse(model.should_log(2, 1))
         self.assertFalse(model.should_log(5, 1))
 
+    def test_malformed_levels_refused(self):
+        for bad in (True, 1.0, "1", None):
+            with self.assertRaises(ValueError):
+                model.should_log(bad, 5)
+            with self.assertRaises(ValueError):
+                model.should_log(1, bad)
+
     def test_level_constants(self):
         self.assertEqual((model.DEBUG_LEVEL, model.INFO_LEVEL,
                           model.WARN_LEVEL, model.ERROR_LEVEL,
@@ -210,6 +217,29 @@ class TestDumpLines(unittest.TestCase):
                                      "blob_cache_prepopulated": 0})
         self.assertIn("blob_cache prepopulated: flush only", flush)
         self.assertIn("blob_cache prepopulated: disabled", disabled)
+
+    def test_malformed_scalars_refused(self):
+        # bool/float/str must not coerce into integer struct fields.
+        for bad in (True, 2.9, "7"):
+            with self.assertRaises(ValueError):
+                model.dump_lines({"num_levels": bad})
+            with self.assertRaises(ValueError):
+                model.dump_lines(
+                    {"max_bytes_for_level_multiplier_additional": [bad]})
+            with self.assertRaises(ValueError):
+                model.dump_lines({"blob_cache": "C",
+                                  "blob_cache_prepopulated": bad})
+        for bad in (True, "1.5"):
+            with self.assertRaises(ValueError):
+                model.dump_lines({"max_bytes_for_level_multiplier": bad})
+        # Controls: exact values and missing/None defaults still work.
+        lines = model.dump_lines({"num_levels": 7,
+                                  "max_bytes_for_level_multiplier": 1.5})
+        self.assertIn("Options.num_levels: 7", lines)
+        self.assertIn("Options.max_bytes_for_level_multiplier: 1.500000",
+                      lines)
+        self.assertIn("Options.num_levels: 0",
+                      model.dump_lines({"num_levels": None}))
 
     def test_line_counts(self):
         # 91 main-body lines; each loop adds (n - 1) over its single
