@@ -127,12 +127,23 @@ def test_missing_group_raises():
 
 
 def test_missing_field_guards():
-    try:
-        leaf_sum({})
-    except KeyError:
-        pass
-    else:
-        raise AssertionError("expected KeyError for a missing pointers field")
+    # The documented group/element shapes are exact key sets: a
+    # missing field refuses with ValueError, like an extra key,
+    # instead of leaking a raw KeyError from the field read.
+    # Elements after the null stop stay unread.
+    for call in (lambda: leaf_sum({}),
+                 lambda: leaf_sum({"pointers": [{}]}),
+                 lambda: downward_scan(
+                     3, [group(1), group(1), {}, group(1)],
+                     [0, 0, 0, 0])):
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "expected ValueError for a missing field")
+    assert leaf_sum({"pointers": [None, {}]}) == 0
 
 
 def test_packet_checks():
