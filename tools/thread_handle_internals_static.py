@@ -350,6 +350,13 @@ class Elf:
         return None
 
     def read(self, va, n):
+        # A bool/int-subclass va or n (True reads at 1 / one byte),
+        # a bytearray/bytes-subclass data, or a negative n passed
+        # unchecked, so a malformed operand could pin the wrong
+        # bytes (str/float operands crashed with a raw TypeError).
+        check(type(va) is int and type(n) is int and n >= 0
+              and type(self.data) is bytes,
+              'read requires exact int va/n and bytes data')
         off = self.va2off(va)
         check(off is not None, f'unmapped va {va:#x}')
         return self.data[off:off + n]
