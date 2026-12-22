@@ -226,6 +226,8 @@ class Insn:
 def signed(val, bits):
     if type(val) is not int or type(bits) is not int:
         raise ValueError('signed requires exact int val and bits')
+    if not 1 <= bits <= 64 or not 0 <= val < (1 << bits):
+        raise ValueError('signed requires val within the native width given by bits')
     return val - (1 << bits) if val >> (bits - 1) & 1 else val
 
 
@@ -1395,6 +1397,8 @@ def double_to_bits(x):
 def u64_to_double(x):
     if type(x) is not int:
         raise ValueError('u64_to_double requires exact int operand')
+    if not 0 <= x <= U64:
+        raise ValueError('u64_to_double requires operand within qword width')
     """`(double)u64` as the code computes it: punpckldq with 0x4330000045300000, subpd with (2^52, 2^84), addsd."""
     lo = bits_to_double(0x4330000000000000 | (x & 0xffffffff))
     hi = bits_to_double(0x4530000000000000 | (x >> 32))
