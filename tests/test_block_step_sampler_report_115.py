@@ -116,5 +116,31 @@ class ExactTypeControls(unittest.TestCase):
             packet.render(ResultDict(a=1))
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
 
+    def test_render_exact_evidence_values(self):
+        class KeyStr(str):
+            pass
+
+        class ValueInt(int):
+            pass
+
+        cyclic = {}
+        cyclic['a'] = cyclic
+        for bad in ({KeyStr('a'): 1},
+                    {'a': ValueInt(1)},
+                    {1: 'a'},
+                    {'a': float('nan')},
+                    cyclic):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        # A nested dict subclass is not exact evidence either.
+        class NestedDict(dict):
+            pass
+
+        with self.assertRaises(ValueError):
+            packet.render({'a': NestedDict(b=1)})
+        self.assertEqual(
+            packet.render({'a': [1, True, None, 'x']}),
+            b'{\n  "a": [\n    1,\n    true,\n    null,\n    "x"\n  ]\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
