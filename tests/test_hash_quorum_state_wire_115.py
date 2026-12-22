@@ -320,5 +320,23 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact'):
             tool.desc_value(EvilVa(tool.IN_BASE + 0x10))
 
+
+class HashQuorumStateWireSurrogateRenderTest(unittest.TestCase):
+    def test_render_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        summary = {'cases': 0, 'negative_controls': 0,
+                    'negative_detected': 0, 'mismatches': 0}
+        exact = {'summary': summary, 'functions': [], 'instructions': [],
+                  'roles': [], 'helper_keys': [], 'keys': [], 'cases': [],
+                  'paths': [], 'negatives': []}
+        self.assertIn('"cases": 0', tool.render(exact)['summary.json'])
+        for bad in ({'summary': {'a': '\ud800'}},
+                    {'summary': {'\ud800': 1}},
+                    {'summary': {'a': ['\udfff']}}):
+            with self.assertRaises(ValueError):
+                tool.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
