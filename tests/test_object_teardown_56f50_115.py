@@ -263,3 +263,34 @@ def test_null_qword_pointers_skip_member_calls():
                        ("member_call", "obj+0xb0", 0x5D35C30),
                        ("dispose_string", "obj+0x38[0]", "short"),
                        ("plain_return",)], ops
+
+
+def test_same_buffer_dict_in_two_fields_refused_not_double_freed():
+    # Distinct buffer fields are distinct native allocations; one
+    # dict spelled in two fields would emit two sized deletes of
+    # the same buffer, so it is refused before any op is emitted.
+    shared = {"begin": True, "size": 0x40}
+    obj = _empty()
+    obj["buf_98"] = shared
+    obj["buf_80"] = shared
+    try:
+        run_teardown(obj)
+        raise AssertionError("accepted aliased obj buffers")
+    except ValueError:
+        pass
+    # The same gate covers a record buffer aliased with an obj one.
+    obj = _empty()
+    obj["buf_50"] = shared
+    obj["records"] = [dict(_record(), strvec_buf=shared)]
+    try:
+        run_teardown(obj)
+        raise AssertionError("accepted aliased record/obj buffers")
+    except ValueError:
+        pass
+    # Equal but distinct buffer dicts stay accepted and both free.
+    obj = _empty()
+    obj["buf_98"] = {"begin": True, "size": 0x40}
+    obj["buf_80"] = {"begin": True, "size": 0x40}
+    ops = run_teardown(obj)
+    assert ("free_buffer", "obj+0x98", 0x40) in ops
+    assert ("free_buffer", "obj+0x80", 0x40) in ops
