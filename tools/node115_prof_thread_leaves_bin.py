@@ -103,6 +103,8 @@ def main():
     exhibits = rec["exhibits"]
 
     def toff(va):
+        if type(va) is not int:
+            raise TypeError('toff requires exact int va')
         return va - 0x1000
 
     # 2. exhibit bytes
