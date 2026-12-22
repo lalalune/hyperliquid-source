@@ -1,0 +1,28 @@
+{
+ "prefix": "node115-vc13-archstage-",
+ "shard": "research/byte-windows/dep-vendored-crates-p13.json",
+ "package": "p13n",
+ "binary": "p13app",
+ "harness": [
+  "p13n",
+  "p13app"
+ ],
+ "codegen_units": [
+  16
+ ],
+ "only": [
+  45291184
+ ],
+ "versions": {
+  "tokio": "1.53.1",
+  "std": "rustc 1.95.0",
+  "core": "rustc 1.95.0",
+  "alloc": "rustc 1.95.0"
+ },
+ "attribute": {
+  "node115-vc13-archstage-2b316b0": {
+   "dependency": "vendored-crates",
+   "label": "tokio 1.53.1 runtime::task::core::Core<BlockingTask<F>, BlockingSchedule>::set_stage for the 56-byte archive range-read closure (BlockReader, start, end)"
+  }
+ }
+}

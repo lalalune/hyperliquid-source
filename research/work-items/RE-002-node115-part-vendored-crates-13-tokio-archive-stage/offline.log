@@ -1,0 +1,48 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+(tm-8 and tm-9 were built with: python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-tokio-archive-stage/census.py --build OUT; each printed:)
+built codegen-units 16 objects 276
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-tokio-archive-stage/census.py --write ../../tmp/vendored-crates-p13/b/tm-8 ../../tmp/vendored-crates-p13/b/tm-9
+2 identical builds; excluded {}
+verified {"fdes": 1, "bytes": 351, "raw_equal_bytes": 301, "shapes": 1, "by_crate": {"tokio": [1, 351]}}
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-tokio-archive-stage/census.py
+verified {"fdes": 1, "bytes": 351, "raw_equal_bytes": 301, "shapes": 1, "by_crate": {"tokio": [1, 351]}}
+$ objdump -dr ../../tmp/vendored-crates-p13/b/tm-8/cgu16/p13app-42b9b657681fba21.p13app.11c115d17f2eff72-cgu.01.rcgu.o, relocation targets of _ZN5tokio7runtime4task4core17Core$LT$T$C$S$GT$9set_stage17h55477a1494e3e955E
+R_X86_64_GOTTPOFF	_ZN5tokio7runtime7context7CONTEXT29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17h79b250421d7ae8bcE-0x4
+R_X86_64_PC32	_ZN3std3sys12thread_local6native5eager7destroy17hc4527cc33b536049E.llvm.1300216819254050962-0x4
+R_X86_64_GOTPCREL	_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register-0x4
+R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+R_X86_64_GOTPCREL	_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h882224bf1013672fE-0x4
+R_X86_64_PLT32	_ZN4core3ptr128drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$p13n..arch..Row$GT$$C$tokio..runtime..task..error..JoinError$GT$$GT$17h02eb6b115b9e13e0E.llvm.3016266732723532181-0x4
+R_X86_64_PC32	_ZN3std3sys12thread_local6native5eager7destroy17hc4527cc33b536049E.llvm.1300216819254050962-0x4
+R_X86_64_GOTPCREL	_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register-0x4
+R_X86_64_PLT32	_ZN4core3ptr189drop_in_place$LT$tokio..runtime..task..core..Stage$LT$tokio..runtime..blocking..task..BlockingTask$LT$p13n..arch..range..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$$GT$17had48c3e02b3b591aE.llvm.3016266732723532181-0x4
+R_X86_64_GOTPCREL	_ZN81_$LT$tokio..runtime..task..core..TaskIdGuard$u20$as$u20$core..ops..drop..Drop$GT$4drop17h1262a620c773c08bE-0x4
+R_X86_64_PLT32	_Unwind_Resume-0x4
+R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x4
+$ objdump -d -M intel --start-address=0x2b31715 --stop-address=0x2b31765 artifacts/node/115/hl-node   (node: Running(F) drop: Vec cap with the None niche, sdallocx, Arc decrement; Finished drop 0x2aa2690)
+0000000002b31715:
+lea    rbp,[r15+0x18]
+mov    eax,DWORD PTR [r15+0x18]
+cmp    eax,0x1
+je     2b31759
+test   eax,eax
+jne    2b31765
+mov    rsi,QWORD PTR [r15+0x20]
+mov    rax,rsi
+neg    rax
+jo     2b31765
+jae    2b31740
+mov    rdi,QWORD PTR [r15+0x28]
+xor    edx,edx
+call   QWORD PTR [rip+0x39add60]        # 64df4a0
+mov    rax,QWORD PTR [r15+0x38]
+lock dec QWORD PTR [rax]
+jne    2b31765
+add    r15,0x38
+mov    rdi,r15
+call   QWORD PTR [rip+0x39b0999]        # 64e20f0
+jmp    2b31765
+add    r15,0x20
+mov    rdi,r15
+call   2aa2690

@@ -1,0 +1,9 @@
+[package]
+name = "p13app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+p13n = { path = "../n" }
+tokio = { version = "=1.53.1", features = ["full"] }
+tikv-jemallocator = "=0.6.0"
