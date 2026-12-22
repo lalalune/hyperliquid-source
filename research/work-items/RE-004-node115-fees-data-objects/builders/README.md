@@ -33,7 +33,7 @@ Their name strings and field vtables:
 
 `build_compare.py` builds [harness/main.rs](harness/main.rs) with `Addr` (the Display stand-in) in its own rlib
 [harness/addr.rs](harness/addr.rs), and as a control the one-crate [harness/single.rs](harness/single.rs) (rustc 1.95.0,
-opt-level 3, overflow checks, ThinLTO). It then runs the unchanged RE-002 `compare.py` over all objects of each build.
+opt-level 3, overflow checks, ThinLTO, explicit `-C codegen-units=16`). It then runs the unchanged RE-002 `compare.py` over all objects of each build.
 [results.json](results.json):
 
 | Object | Two crates | One crate (control) |
@@ -41,21 +41,22 @@ opt-level 3, overflow checks, ThinLTO). It then runs the unchanged RE-002 `compa
 | 0x64503a0 (User) | equal | callee differs |
 | 0x6452ba8 (Decibps) | equal | equal |
 | 0x64526c0 (&Decibps) | equal | equal |
-| 0x6452bc8 (&Vec<SubBuilder>) | callee differs | callee differs |
+| 0x6452bc8 (&Vec<SubBuilder>) | equal | equal |
 
 | Function | Two crates | One crate |
 | --- | --- | --- |
 | 0x4301aa0 User Debug (68 B) | equal | not paired (Display fn taken with `lea`, not a GOT load) |
 | 0x2d48b00 SubBuilder Debug | equal | callee differs |
-| 0x2d48450 OrderBuilderInfo Debug | callee differs (its `sub_builders` callee 0x22f4a30 does not pair) | callee differs |
+| 0x2d48450 OrderBuilderInfo Debug | equal | callee differs |
 | 0x2e21fb0 / 0x2c7c7e0 Decibps Debug | equal | equal |
-| 0x22f4a30 &Vec<SubBuilder> Debug | not paired | not paired |
+| 0x22f4a30 &Vec<SubBuilder> Debug | equal | equal |
 
 - 0x64503a0 needs the Display impl in another crate. Inside one crate rustc takes the fn address with `lea` (one opcode byte
   differs), and the 68-byte body no longer pairs.
-- 0x6452bc8 stays open. Our `<&Vec<SubBuilder> as Debug>::fmt` is 514 B: it inlines `DebugList::entry` and calls the element
-  fmt directly four times (relocations in `offline.log`). The 205 B node body calls `entry` through the GOT. The parent
-  packet has the same open build condition for 0x64690b0 (`<&Vec<f64> as Debug>`).
+- 0x6452bc8 needs the explicit `-C codegen-units=16`. Without it (first version of this packet) our
+  `<&Vec<SubBuilder> as Debug>::fmt` is 514 B: it inlines `DebugList::entry` and calls the element fmt directly four times.
+  With it the body is 205 B and calls `entry` through the GOT like the node's 0x22f4a30. The parent packet's 0x64690b0
+  (`<&Vec<f64> as Debug>`) closes the same way.
 - Not claimed: `Addr` Display is a stand-in for the node 0x150d0c0 (a rust-core window). This packet does not change the
   owner or label of `node115-dcopy-4301aa0`.
 

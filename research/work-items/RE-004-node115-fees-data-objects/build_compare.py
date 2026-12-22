@@ -17,7 +17,7 @@ RE002 = ROOT / 'research/work-items/RE-002-node115-data-objects'
 TAG = 'fees-data-objects'
 ORIGINAL = 'research/work-items/RE-001-node115-first-party-debug-wave1-census/main.rs'
 FLAGS = ['--edition=2021', '--crate-name', 'fp_debug_w1', '-C', 'opt-level=3', '-C', 'overflow-checks=yes',
-         '-C', 'lto=thin', '-C', 'save-temps']
+         '-C', 'lto=thin', '-C', 'codegen-units=16', '-C', 'save-temps']
 OBJECTS = ['0x6468b98', '0x6483fe0', '0x6493610', '0x64aa3c8', '0x64503a0', '0x64526c0', '0x6452ba8',
            '0x6452bc8', '0x6468e00', '0x64690b0', '0x646a1c0', '0x646a1e0', '0x929d7c', '0x6407988']
 
