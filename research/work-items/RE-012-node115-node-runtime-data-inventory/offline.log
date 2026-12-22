@@ -1,16 +1,17 @@
 $ git rev-parse origin/main
-bcd3b0dfdcf118a920da0a4b7f19e75b3744e8ce
+d901485bf680c605e160a7f784897afa8590f051
+(working tree: function inventory refreshed to 877 functions in the same commit)
 $ ls -l work/RE-002-node115-data-objects/refs.pickle (rebuilt by RE-002 scan.py 4 on 2026-12-19)
 40230938
 $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_inventory.py
 {
  "exclusive": {
-  "bytes": 79243,
+  "bytes": 79255,
   "differs_by_link_packets_bytes": 0,
   "equal_by_link_packets_bytes": 0,
   "equal_bytes": 37133,
   "equal_objects": 116,
-  "objects": 1761,
+  "objects": 1762,
   "open_by_kind": {
    "Rust vtable": 3536,
    "binary data, referenced": 5565,
@@ -23,17 +24,17 @@ $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_in
    "string pointer table": 64,
    "string slices": 976,
    "text, length from a slice": 67,
-   "text, referenced": 12586,
+   "text, referenced": 12598,
    "tokio task table": 80,
    "zero bytes, referenced": 24,
    "zero words, referenced": 32
   },
-  "open_bytes": 42110,
-  "open_bytes_all_users_compared": 11871,
+  "open_bytes": 42122,
+  "open_bytes_all_users_compared": 11883,
   "open_bytes_some_user_uncompared": 30239,
   "open_text_in_source": {
-   "bytes": 5987,
-   "objects": 342
+   "bytes": 5999,
+   "objects": 343
   },
   "open_text_not_in_source": {
    "bytes": 6666,
@@ -41,12 +42,12 @@ $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_in
   }
  },
  "shared": {
-  "bytes": 11832,
+  "bytes": 11856,
   "differs_by_link_packets_bytes": 0,
   "equal_by_link_packets_bytes": 55,
-  "equal_bytes": 4946,
-  "equal_objects": 235,
-  "objects": 526,
+  "equal_bytes": 4970,
+  "equal_objects": 237,
+  "objects": 528,
   "open_by_kind": {
    "Rust vtable": 1576,
    "binary data, referenced": 612,

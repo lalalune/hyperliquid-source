@@ -18,14 +18,14 @@ slots run while the next word is relocated, points at an `.eh_frame` function st
 
 | Measure | Count |
 | --- | ---: |
-| vtables listed and re-derived from the ELF | 131 |
-| relocated slots | 193 (19 drop, 174 method) |
-| distinct slot targets | 107 |
+| vtables listed and re-derived from the ELF | 133 |
+| relocated slots | 195 (20 drop, 175 method) |
+| distinct slot targets | 109 |
 | slot targets without a registered window | 17 |
-| first-party node-runtime windows referenced from `.data.rel.ro` | 84, all inside a listed vtable |
+| first-party node-runtime windows referenced from `.data.rel.ro` | 86, all inside a listed vtable |
 | inventory functions without a window referenced from `.data.rel.ro` | 11: 9 inside a listed vtable, 2 in tokio task vtables |
 
-Slot targets by registered component: node-runtime 170, node-runtime/rust-core 4, foundation/rust-core 2, unregistered
+Slot targets by registered component: node-runtime 172, node-runtime/rust-core 4, foundation/rust-core 2, unregistered
 17. 112 vtables are `size 0, align 1` with one method. The most shared targets are clap validator closures:
 `0x564e0f0` (String, 28 vtables), `0x561fb30` (String, 14) and `0x56544b0` (u64, 8), registered as the argument
 validator closures of `node/src/hl_node.rs`.
