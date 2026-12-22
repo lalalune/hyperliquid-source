@@ -591,5 +591,19 @@ class ExactStoredFieldControls(unittest.TestCase):
             tool.spec(case)
         self.assertEqual(tool.spec(base_case()), ("tag", tool.TAG_OK))
 
+
+class Surrogate0415Test(unittest.TestCase):
+    def test_refuses_malformed_input_0415(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "known flaw"):
+            tool.spec(tool.Case(), flaw='\ud800')
+        with self.assertRaisesRegex(ValueError, "known flaw"):
+            tool.spec(tool.Case(), flaw=True)
+        with self.assertRaisesRegex(ValueError, "known flaw"):
+            tool.spec(tool.Case(), flaw='no_such_flaw')
+        self.assertEqual(tool.spec(tool.Case()), ("tag", tool.TAG_NOT_ENABLED))
+        self.assertEqual(tool.spec(tool.Case(), flaw='no_skip'), ("tag", tool.TAG_NOT_ENABLED))
 if __name__ == "__main__":
     unittest.main()
