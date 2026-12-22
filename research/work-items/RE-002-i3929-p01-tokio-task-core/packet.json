@@ -19,6 +19,8 @@
   "0x15efec0": "drop_in_place task Cell, current_thread scheduler (layout representative: probe async job holding a oneshot Receiver<String> and a nested sleep, 232-byte future; the #115 future type is not named)",
   "0x15f0310": "drop_in_place task Cell, multi_thread scheduler (layout representative: probe async job holding a oneshot Receiver<String> and a nested sleep, 232-byte future; the #115 future type is not named)",
   "0x147ef70": "Harness::poll, current_thread scheduler (layout representative: probe async job holding a oneshot Receiver<String> and a nested sleep, 232-byte future; the #115 future type is not named)",
-  "0x147fb70": "Harness::poll, multi_thread scheduler (layout representative: probe async job holding a oneshot Receiver<String> and a nested sleep, 232-byte future; the #115 future type is not named)"
+  "0x147fb70": "Harness::poll, multi_thread scheduler (layout representative: probe async job holding a oneshot Receiver<String> and a nested sleep, 232-byte future; the #115 future type is not named)",
+  "0x15ca9e0": "tokio::task::spawn::spawn_inner (layout representative: Pin<Box<dyn Future<Output = ()> + Send>> spawned through tokio::task::spawn; in #115 the only caller is first-party 0x15d6ef0)",
+  "0x15e6260": "current_thread Handle::spawn (layout representative: Pin<Box<dyn Future<Output = ()> + Send>> spawned through tokio::task::spawn; in #115 the only caller is first-party 0x15d6ef0)"
  }
 }

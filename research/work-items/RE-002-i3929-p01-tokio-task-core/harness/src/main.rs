@@ -20,9 +20,13 @@ fn job(name: String, delay: Duration, receiver: Receiver<String>) -> impl std::f
         panic!("probe");
     }
 }
+type BoxSendFuture = std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send>>;
+#[inline(never)]
+fn execute(fut: BoxSendFuture) { drop(tokio::task::spawn(fut)); }
 fn main() {
     black_box(std::ptr::drop_in_place::<tokio::runtime::Handle> as *const ());
     let (tx,rx) = carrier::channel();
     carrier::close(tx);
+    execute(Box::pin(later(black_box(3))));
     drop(tokio::spawn(job(String::new(),Duration::ZERO,rx)));
 }
