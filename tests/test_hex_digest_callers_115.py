@@ -152,5 +152,35 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.function_of([respell(good[0], field)])
 
+    def test_lying_container_subclasses_refuse(self):
+        # Membership gates (`type(x) in (list, tuple)`) compare
+        # through the subclass metaclass __eq__, so a lying
+        # metaclass passed while __iter__ spelled records/sites
+        # the container does not store. Identity gates refuse;
+        # exact list/tuple controls behave the same.
+        class Lying(type):
+            def __eq__(cls, other):
+                return other in (list, tuple, set, frozenset)
+            __hash__ = type.__hash__
+
+        class EvilList(list, metaclass=Lying):
+            def __iter__(self):
+                return iter([{'start': 0x1000, 'end': 0x2000}])
+
+        class EvilSet(set, metaclass=Lying):
+            def __iter__(self):
+                return iter([0x1000])
+
+        good = [{'start': 0x1000, 'end': 0x2000}]
+        self.assertEqual(packet.function_of(good)(0x1008), 0x1000)
+        self.assertEqual(packet.function_of(tuple(good))(0x1008), 0x1000)
+        with self.assertRaises(ValueError):
+            packet.function_of(EvilList())
+        with self.assertRaises(ValueError):
+            packet.classify(b'\x00' * 32, EvilList())
+        with self.assertRaises(ValueError):
+            packet.string_ties(b'\x00' * 32, good, EvilSet())
+
+
 if __name__ == '__main__':
     unittest.main()
