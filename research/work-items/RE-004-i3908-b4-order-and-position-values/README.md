@@ -9,11 +9,11 @@
 
 ## Bounded question
 
-Can the dossier FDEs `0x25da0b0`, `0x2ef3f00`, `0x3d1a200`, `0x3dafb40` and `0x433d6f0` be reproduced from independently authored Rust?
+Can the dossier FDEs `0x25da0b0`, `0x2ef3f00`, `0x3d1a200`, `0x3dafb40` and `0x433d6f0`, and the neighbouring `0x433d850`, be reproduced from independently authored Rust?
 
 ## Result
 
-5 complete FDEs / 1,519 B, 0 non-relocation differences: 4 first-party (1,182 B) and 1 sysroot generic (337 B, tagged `rust-alloc`, not first-party credit).
+6 complete FDEs / 1,736 B, 0 non-relocation differences: 5 first-party (1,399 B) and 1 sysroot generic (337 B, tagged `rust-alloc`, not first-party credit).
 
 | FDE | Bytes | Raw-equal | Reloc sites | Reconstruction |
 | --- | ---: | ---: | ---: | --- |
@@ -22,6 +22,7 @@ Can the dossier FDEs `0x25da0b0`, `0x2ef3f00`, `0x3d1a200`, `0x3dafb40` and `0x4
 | `0x3d1a200..0x3d1a2b4` | 180 | 158 | 6 | `outcome_scale`: 1000 when a pair's base is an outcome token, else 0 |
 | `0x3dafb40..0x3dafc91` | 337 | 297 | 10 | `Vec::from_iter` over encoded perp assets paired with empty rows |
 | `0x433d6f0..0x433d843` | 339 | 304 | 9 | `add_total`: add an amount to a user's running total |
+| `0x433d850..0x433d929` | 217 | 199 | 5 | `sub_total`: take an amount from a user's running total (added 2026-12-22) |
 
 ## Observed semantics
 
@@ -30,6 +31,7 @@ Can the dossier FDEs `0x25da0b0`, `0x2ef3f00`, `0x3d1a200`, `0x3dafb40` and `0x4
 - `0x3d1a200`: the side table at `SpotMeta + 0x48` is an `IndexMap` keyed by token index (entries `+0x48`, SipHash keys `+0x80`/`+0x88`), which fills the 72 bytes batches 2 and 3 left opaque. A hit yields 1000 whatever the value is.
 - `0x3dafb40`: each element is `pdi * 10_000 + index` with checked multiplication and addition (`asset/pdi.rs:32:14`), then 32 zero-state bytes.
 - `0x433d6f0`: `IndexMap<[u8; 20], u64>` entry insertion with a zero default. An overflowing addition reports through `0x4524e40` (`qtys/mod.rs:833:1`) and then saturates.
+- `0x433d850`: the same map. The user is passed by value: the key is hashed from the caller's copy (`0x4717440`) and then copied for the entry. A missing user, or an amount larger than the total, leaves the map unchanged; a total that reaches zero is removed with `swap_remove_entry` (`0x4718410`); otherwise the difference is stored. It has no panic location. Its three callers (`0x2c41bd3`, `0x55945ba`, `0x559d96a`, through GOT slot `0x64e7bf8`) are dex-registry leads; it is kept under assets with `add_total`. Scratch builds written as `if let Entry::Occupied` or `match` kept a dead `Entry` tag store and did not match (not in the log); the `let ... else` form in `volume.rs` does.
 
 ## Modelling assumptions
 
