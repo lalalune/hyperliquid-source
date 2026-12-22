@@ -24,7 +24,22 @@ def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+MUTATIONS = [
+    ('strict-span', 'span > 30_000', 'span >= 30_000'),
+    ('borrow', 'target.checked_sub(lower)', 'Some(target.wrapping_sub(lower))'),
+    ('inclusive-lower', 'if lower > target', 'if lower >= target'),
+    ('window99', 'saturating_add(99)', 'saturating_add(98)'),
+    ('overflow', 'saturating_add(99)', 'wrapping_add(99)')]
+
+
 def build(rustc, output):
+    # Validate every mutation binding before creating the must-be-new
+    # output directory: the count check ran inside the mutant loop,
+    # after the o0/o3 profiles, so a drifted binding stranded a
+    # partial output and every retry failed with 'output must be new'.
+    source = (COMPONENT / 'lib.rs').read_text()
+    for name, before, after in MUTATIONS:
+        need(source.count(before) == 1, 'compiled mutation binding')
     need(not output.exists(), 'output must be new')
     output.mkdir(parents=True)
     replay = output / 'native-replay'
@@ -75,16 +90,10 @@ def build(rustc, output):
         need(answer == expected, 'compiled Rust differs')
         need(smoke(COMPONENT / 'lib.rs', folder) == 0, 'native smoke failed')
         profiles[str(opt)] = {'rows': freeze['rows'], 'match': True, 'stdout_sha256': sha(answer)}
-    source = (COMPONENT / 'lib.rs').read_text(); controls = []
-    for name, before, after in [
-        ('strict-span', 'span > 30_000', 'span >= 30_000'),
-        ('borrow', 'target.checked_sub(lower)', 'Some(target.wrapping_sub(lower))'),
-        ('inclusive-lower', 'if lower > target', 'if lower >= target'),
-        ('window99', 'saturating_add(99)', 'saturating_add(98)'),
-        ('overflow', 'saturating_add(99)', 'wrapping_add(99)')]:
-        need(source.count(before) == 1, 'compiled mutation binding')
+    controls = []
+    for name, before, after in MUTATIONS:
         folder = output / ('mutant-' + name); folder.mkdir()
-        changed = folder / 'lib.rs'; changed.write_text(source.replace(before, after))
+        changed = folder / 'lib.rs'; changed.write_text(source.replace(before, after, 1))
         (folder / 'target-smoke.tsv').write_bytes((COMPONENT / 'target-smoke.tsv').read_bytes())
         _, answer = compile_library(changed, folder / 'build', 3)
         actual = answer.splitlines(); wanted = expected.splitlines()
