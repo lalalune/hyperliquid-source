@@ -423,8 +423,16 @@ class ArenaGrow:
         or past its materialized slots) were truncated or
         walked into a refusal only after the append landed, and
         two slots spelling one chunk walked its descriptors
-        twice.  Wide spellings read at native width, as every
-        modelled field does.  ``aux_throw`` keeps the native
+        twice.  The materialized map array and every node chunk
+        in the span must also fit below the top of the address
+        space: no allocation spells storage wrapping past
+        2**64, and a wrapping chunk made elements() silently
+        drop its live descriptors (or refuse after grow had
+        already landed and advanced ``used``), while a wrapping
+        map or chunk tail let a producer result alias the
+        wrapped tail as fresh storage.  Wide spellings read at
+        native width, as every modelled field does.
+        ``aux_throw`` keeps the native
         order for fabricated field arithmetic: the auxiliary
         path throws its length_error / allocation-length
         exceptions from the fields alone before any slot is
@@ -435,6 +443,10 @@ class ArenaGrow:
         if type(slots) is not list:
             raise ValueError("map_slots is not a list: %r" % (slots,))
         map_address = _field(self, "map_address")
+        if map_address + 8 * len(slots) > (1 << 64):
+            raise ValueError(
+                "map array wraps past the top of the address "
+                "space")
         indices = {}
         for name in ("start", "finish"):
             delta = (_field(self, name + "_node") - map_address) & U64
@@ -465,6 +477,10 @@ class ArenaGrow:
             if chunk in seen:
                 raise ValueError(
                     "map slots spell one node chunk twice")
+            if chunk + NODE_BYTES > (1 << 64):
+                raise ValueError(
+                    "map slot %d node chunk wraps past the top "
+                    "of the address space" % index)
             seen.add(chunk)
 
     def _live_descriptors(self, aux_throw=False):
