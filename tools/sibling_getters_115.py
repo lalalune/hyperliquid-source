@@ -23,7 +23,7 @@ def _ptr(value, name="pointer"):
     # Pointer slots are qwords: an integer spelling reads masked
     # (a wide zero is null); opaque tokens pass through unchanged.
     if isinstance(value, bool):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+        raise ValueError("%s is not a pointer value" % name)
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
@@ -33,7 +33,7 @@ def _ptr(value, name="pointer"):
     # node was summed, and a str subclass could do the same.
     if value is None or type(value) is str:
         return value
-    raise ValueError("%s is not a pointer value: %r" % (name, value))
+    raise ValueError("%s is not a pointer value" % name)
 
 
 def _exact_dict(value, name):
@@ -71,7 +71,7 @@ def _field(mapping, key, name):
 
 def _exact_qword(value, name):
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        raise ValueError("%s is not an exact integer" % name)
     return value & MASK64
 
 
