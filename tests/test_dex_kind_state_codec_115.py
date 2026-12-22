@@ -240,5 +240,22 @@ class DeletedImageFieldTests(unittest.TestCase):
                 call(img)
 
 
+class DexKindStateCodecSurrogateRender1645Test(unittest.TestCase):
+    def test_render_refuses_surrogate_text_1645(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 (or an unencodable TSV cell)
+        # instead of refusing.
+        exact = {'functions': [{'a': 'x'}], 'instructions': [], 'roles': [], 'literals': [], 'visitor_literals': [], 'variant_tables': [], 'serializer': [], 'failures': [], 'visitor': [], 'paths': [], 'negatives': [], 'summary': {'a': 'x'}}
+        self.assertEqual(tool.render(exact)['summary.json'],
+                         '{\n  "a": "x"\n}\n')
+        for bad in (dict(exact, summary={'a': '\ud800'}),
+                    dict(exact, summary={'\ud800': 1}),
+                    dict(exact, summary={'a': ['\udfff']}),
+                    dict(exact, paths=[('\ud800',)])):
+            with self.assertRaises(ValueError):
+                tool.render(bad)
+
+
 if __name__ == '__main__':
     unittest.main()

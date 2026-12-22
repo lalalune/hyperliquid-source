@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate node #115 scope and evidence tables from authenticated inputs."""
 import argparse
+import bisect
 import csv
 import fnmatch
 import hashlib
@@ -354,7 +355,8 @@ def _replaced_packets(root, path):
     records.json is a duplicate-free object whose replaces_scope_of names
     discovered packets, and inventory.tsv has one start, end and size
     column, uniform rows, 0x addresses, a positive size equal to
-    end - start, and no duplicated start.
+    end - start, and no duplicated start. Counted extents must also not overlap
+    each other or a registered window, or their bytes count twice.
     """
     name = path.parent.name
     def invalid(reason):
@@ -445,11 +447,17 @@ def module_code(root, components, coverage):
     root = Path(root).resolve()
     code = {c['id']: {} for c in components}
     registered = set()
+    registered_extents = []
     for w in coverage['windows']:
         if w['target'] == 'node115':
             registered.add(w['start'])
+            registered_extents.append((w['start'], w['start'] + w['bytes']))
             if 'dependency' not in w:
                 code[w['component']][w['start']] = (w['bytes'], w['relocation_qualified'])
+    registered_extents.sort()
+    registered_ends = []
+    for _, end in registered_extents:
+        registered_ends.append(max(end, registered_ends[-1] if registered_ends else end))
     paths = sorted((root / 'research/work-items').glob('*-inventory/inventory.tsv'))
     discovered = {path.parent.name for path in paths}
     replaced = set()
@@ -460,6 +468,7 @@ def module_code(root, components, coverage):
                                  f'replaces_scope_of names undiscovered packet {hidden}')
             replaced.add(hidden)
     inventoried = {c['id']: {} for c in components}
+    inventoried_extents = {c['id']: [] for c in components}
     for path in paths:
         packet = INVENTORY_PACKET.fullmatch(path.parent.name)
         if not packet or packet[1] not in code or path.parent.name in replaced:
@@ -467,11 +476,28 @@ def module_code(root, components, coverage):
         for start, size, owner_class in _inventory_entries(root, path):
             if start in registered or owner_class.startswith(NOT_OWNED):
                 continue
-            previous = inventoried[packet[1]].setdefault(start, size)
-            if previous != size:
+            previous = inventoried[packet[1]].get(start)
+            if previous is not None:
+                if previous != size:
+                    raise ValueError(f'Invalid inventory packet {path.parent.name}: '
+                                     f'start {start:#x} already inventoried for '
+                                     f'{packet[1]} with size {previous}, not {size}')
+                continue
+            end = start + size
+            at = bisect.bisect_right(registered_extents, (start, end))
+            if (at and registered_ends[at - 1] > start) or \
+                    (at < len(registered_extents) and registered_extents[at][0] < end):
                 raise ValueError(f'Invalid inventory packet {path.parent.name}: '
-                                 f'start {start:#x} already inventoried for '
-                                 f'{packet[1]} with size {previous}, not {size}')
+                                 f'extent {start:#x}..{end:#x} overlaps a registered window')
+            extents = inventoried_extents[packet[1]]
+            at = bisect.bisect_right(extents, (start, end))
+            if (at and extents[at - 1][1] > start) or \
+                    (at < len(extents) and extents[at][0] < end):
+                raise ValueError(f'Invalid inventory packet {path.parent.name}: '
+                                 f'extent {start:#x}..{end:#x} overlaps another '
+                                 f'inventoried extent for {packet[1]}')
+            extents.insert(at, (start, end))
+            inventoried[packet[1]][start] = size
             code[packet[1]][start] = (size, False)
     return code
 
