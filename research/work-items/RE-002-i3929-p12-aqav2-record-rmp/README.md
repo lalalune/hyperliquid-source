@@ -58,7 +58,7 @@ The name Aqav2TokenInfo and the key set come from RE-007-node115-serde-field-vis
 Unknowns
 --------
 - Whether ts is a plain u64 or a newtype around one is not decided (both write through write_uint).
-- The JSON writer of the same record (0x2928940, 968 B, serde_json PrettyFormatter) is not matched here.
+- The JSON writer of the same record (0x2928940, 968 B, serde_json PrettyFormatter) is matched in RE-002-i3929-p12-aqav2-record-json.
 
 Replay (repository root, Linux x86-64, Rust 1.95.0, Python 3 with capstone and pyelftools)
 ---------------------------------------------------------------------------------------------
