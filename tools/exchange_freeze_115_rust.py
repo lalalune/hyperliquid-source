@@ -24,7 +24,26 @@ def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+MUTATIONS = [
+    ('first-gate-order', 'if !fixed && past', 'if past'),
+    ('outer-tag', 'outer_tag == 2', 'outer_tag == 3'),
+    ('fixed-period', 'height.is_multiple_of(10_000)', 'height.is_multiple_of(1_000)'),
+    ('second-target', '    if past {\n        return Selection::PastTargetBoundary;\n    }', '    // omit second target gate'),
+    ('secondary-period', 'height.is_multiple_of(cadence.get())', 'height.is_multiple_of(10_000)')]
+
+
 def build(rustc, output):
+    # Validate every mutation binding, including the secondary
+    # '|cadence|' rename the secondary-period mutant also needs,
+    # before creating the must-be-new output directory. The rename
+    # was an unchecked replace inside the mutant loop: a drifted
+    # spelling silently left 'cadence' unused, the mutant compile
+    # then failed under -D warnings, and the stranded output made
+    # every retry fail with 'output must be new'.
+    source = (COMPONENT / 'lib.rs').read_text()
+    for name, before, after in MUTATIONS:
+        need(source.count(before) == 1, 'compiled mutation binding')
+    need(source.count('|cadence|') == 1, 'compiled mutation binding')
     need(not output.exists(), 'output must be new')
     output.mkdir(parents=True)
     replay = output / 'native-replay'
@@ -75,18 +94,12 @@ def build(rustc, output):
         need(answer == expected, 'compiled Rust differs')
         need(smoke(COMPONENT / 'lib.rs', folder) == 0, 'native smoke failed')
         profiles[str(opt)] = {'rows': freeze['rows'], 'match': True, 'stdout_sha256': sha(answer)}
-    source = (COMPONENT / 'lib.rs').read_text(); controls = []
-    for name, before, after in [
-        ('first-gate-order', 'if !fixed && past', 'if past'),
-        ('outer-tag', 'outer_tag == 2', 'outer_tag == 3'),
-        ('fixed-period', 'height.is_multiple_of(10_000)', 'height.is_multiple_of(1_000)'),
-        ('second-target', '    if past {\n        return Selection::PastTargetBoundary;\n    }', '    // omit second target gate'),
-        ('secondary-period', 'height.is_multiple_of(cadence.get())', 'height.is_multiple_of(10_000)')]:
-        need(source.count(before) == 1, 'compiled mutation binding')
+    controls = []
+    for name, before, after in MUTATIONS:
         folder = output / ('mutant-' + name); folder.mkdir()
         changed = folder / 'lib.rs'
         variant = source.replace(before, after)
-        if name == 'secondary-period': variant = variant.replace('|cadence|', '|_cadence|')
+        if name == 'secondary-period': variant = variant.replace('|cadence|', '|_cadence|', 1)
         changed.write_text(variant)
         (folder / 'target-smoke.tsv').write_bytes((COMPONENT / 'target-smoke.tsv').read_bytes())
         _, answer = compile_library(changed, folder / 'build', 3)
