@@ -162,6 +162,36 @@ class CrcTests(unittest.TestCase):
         for v in (0, 1, 0xDEADBEEF, 0xFFFFFFFF, 0x12345678):
             self.assertEqual(m.crc32c_unmask(m.crc32c_mask(v)), v)
 
+    def test_crc_helpers_refuse_non_u32_and_non_byte_inputs(self):
+        # The native helpers take uint32_t CRCs and a byte buffer:
+        # bool/int-subclass/wider-than-32-bit/negative CRCs and
+        # non-byte data used to alias real values instead of
+        # refusing (crc32c_mask(True) == crc32c_mask(1 << 32), and
+        # a list element 0x100 hashed as the byte 0x00).
+        class Q(int):
+            pass
+
+        class EvilBytes(bytes):
+            pass
+
+        for fn, args in (
+                (m.crc32c_extend, (True, b"a")),
+                (m.crc32c_extend, (Q(1), b"a")),
+                (m.crc32c_extend, (1 << 32, b"a")),
+                (m.crc32c_extend, (-1, b"a")),
+                (m.crc32c_extend, (0, [0x100])),
+                (m.crc32c_value, (EvilBytes(b"a"),)),
+                (m.crc32c_mask, (True,)),
+                (m.crc32c_mask, (1 << 32,)),
+                (m.crc32c_unmask, (-1,)),
+                (m.crc32c_unmask, (Q(7),))):
+            with self.assertRaises(ValueError):
+                fn(*args)
+        # Exact controls still work, bytearray included.
+        self.assertEqual(m.crc32c_value(bytearray(b"123456789")),
+                         0xE3069283)
+        self.assertEqual(m.crc32c_extend(0xFFFFFFFF, b""), 0xFFFFFFFF)
+
     def test_correct_crc_returns_raw(self):
         out = _run(_header(1, 3, b"abc"), checksum=True)
         self.assertEqual(out["return"], 1)
