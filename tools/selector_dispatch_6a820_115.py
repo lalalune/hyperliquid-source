@@ -197,6 +197,12 @@ class SelectorDispatch:
                 raise ValueError("find oracle is not callable")
             built = _build(self.smallest)
             index = _exact(self.find(built), "find result", MASK32)
+        # The find oracle just ran caller code that may have
+        # mutated the count: re-read it at exact qword width
+        # before the bound check, so a mutated str/None/int-
+        # subclass count refuses with ValueError instead of
+        # crashing raw on the comparison (or letting an int
+        # subclass spell the bound via __le__).
         self.count = _exact(self.count, "count", MASK64)
         if index >= self.count:
             return 0
@@ -208,6 +214,13 @@ class SelectorDispatch:
             return self.flag
         key_a, _key_b = self._entry(index)
         result = self._compare(_slice(self.largest), user_slice(key_a))
+        # The compare oracle just ran caller code that may have
+        # mutated the flag: re-read it at dword width before
+        # returning, as on the largest-is-None arm above, so a
+        # mutated str/None/int-subclass flag refuses with
+        # ValueError instead of being left as the dispatch state
+        # (or letting an int subclass spell it via __and__).
+        self.flag = _exact(self.flag, "flag", MASK32)
         return 1 if result >= 0 else 0
 
     def run(self):
