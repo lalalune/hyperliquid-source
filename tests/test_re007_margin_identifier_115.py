@@ -345,5 +345,22 @@ class SpecDomainsTest(unittest.TestCase):
 
 
 
+
+class Re007MarginIdentifierSurrogateRender1715Test(unittest.TestCase):
+    def test_render_refuses_surrogate_text_1715(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 (or an unencodable TSV cell)
+        # instead of refusing.
+        exact = {'summary': {'a': 'x', 'cases': 0, 'negative_controls': 0, 'negative_detected': 0}, 'functions': [], 'instructions': [], 'tables': [], 'callees': [], 'literals': [], 'cases': [], 'paths': [], 'damage': [], 'negatives': []}
+        self.assertEqual(T.render(exact)['summary.json'],
+                         '{\n  "a": "x",\n  "cases": 0,\n  "negative_controls": 0,\n  "negative_detected": 0\n}\n')
+        for bad in (dict(exact, summary={'a': '\ud800'}),
+                    dict(exact, summary={'\ud800': 1}),
+                    dict(exact, summary={'a': ['\udfff']}),
+                    dict(exact, paths=[('\ud800',)])):
+            with self.assertRaises(ValueError):
+                T.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
