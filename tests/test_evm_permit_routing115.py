@@ -66,6 +66,17 @@ class PermitPathEvidenceTests(unittest.TestCase):
             with self.subTest(va=va, size=size), self.assertRaises(ValueError):
                 evidence.va_offset([progbits], va, size)
 
+    def test_section_file_span_must_not_wrap_u64_offset_space(self):
+        top = 1 << 64
+        edge = {'name': 'file', 'type': 1, 'address': 0x1000,
+                'offset': top - 8, 'size': 8}
+        self.assertEqual(evidence.va_offset([edge], 0x1007, 1), (top - 1, 'file'))
+        for size in (9, 16):
+            with self.subTest(size=size), self.assertRaisesRegex(ValueError, 'u64 offset'):
+                evidence.va_offset([dict(edge, size=size)], 0x1000, 1)
+        with self.assertRaisesRegex(ValueError, 'u64 offset'):
+            evidence.va_offset([dict(edge, offset=top - 1, size=2)], 0x1000, 1)
+
     def test_fde_extent_and_exclusive_end(self):
         fdes = {f['start_va']: f for f in self.record['functions']}
         gate = fdes['0x2a04070']
