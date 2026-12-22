@@ -251,7 +251,26 @@ def slow_semantics(data):
             'error_slot': hex(CTOR_SLOT)}
 
 
+def _exact_marker(marker):
+    # The marker is one movzx-loaded byte (0fb611 / 440fb601), so
+    # only an exact int in 0..255 spells it: -1 read as a
+    # single-byte value, 256 crashed raw with KeyError from
+    # ERROR_FIELD2, and True/251.0 aliased markers 1/251.
+    if type(marker) is not int or not 0 <= marker <= 255:
+        raise ValueError('marker must be an exact byte')
+    return marker
+
+
+def _exact_total(total):
+    # total is a remaining byte count: 2.5 reported needing 0.5
+    # more bytes, -1 needing 4, and True/False spelled 1/0.
+    if type(total) is not int or total < 0:
+        raise ValueError('total must be an exact non-negative integer')
+    return total
+
+
 def fast_marker_outcome(marker):
+    marker = _exact_marker(marker)
     if marker < 251:
         return {'outcome': 'value', 'payload': 'marker itself',
                 'consumed': 1}
@@ -270,8 +289,11 @@ def fast_marker_outcome(marker):
 
 def slow_outcome(marker, total):
     """total is the remaining byte count including the marker byte."""
+    total = _exact_total(total)
     if total == 0:
+        # No byte remains, so the marker byte is never read.
         return {'outcome': 'need', 'additional': 1, 'consumed': 0}
+    marker = _exact_marker(marker)
     if marker < 251:
         return {'outcome': 'value', 'payload': 'marker itself',
                 'consumed': 1}
