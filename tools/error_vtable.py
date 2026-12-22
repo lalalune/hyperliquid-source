@@ -730,6 +730,17 @@ def analyze(data):
 
 
 def decode_export(asm, start, end, blob):
+    # An int-subclass start, a bool/subclass end (otherwise
+    # ignored), a str-subclass asm, or a bytearray/list blob
+    # passed unchecked, so a malformed export could pin bytes
+    # for a range it does not actually describe.
+    if (type(asm) is not str or type(start) is not int
+            or type(end) is not int or type(blob) is not bytes):
+        raise ValueError('decode_export requires exact str asm, '
+                         'int start/end and bytes blob')
+    if not 0 <= start < end or len(blob) != end - start:
+        raise ValueError('decode_export requires 0 <= start < end '
+                         'and len(blob) == end - start')
     import re
     starts, total = set(), 0
     for line in asm.splitlines():
