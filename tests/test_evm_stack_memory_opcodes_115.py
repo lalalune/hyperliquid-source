@@ -315,6 +315,40 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_result_fields_refuse_non_exact_or_out_of_width(self):
+        class Va(int):
+            pass
+        class Blob(bytes):
+            pass
+        class Text(str):
+            pass
+        good = {'ret': 0x50, 'len': 1, 'pc': 2, 'borrow': 3, 'words': 4,
+                'events': [('expand', 5)], 'boundary': None, 'mlen': 6,
+                'stack': b's', 'mem': b'm'}
+        self.assertEqual(len(t.digest(good)), 16)
+        self.assertEqual(t.result_text({'boundary': ('panic', 0x123), 'ret': None}), 'panic:0x123')
+        self.assertEqual(t.result_text({'boundary': None, 'ret': 255}), '0xff')
+        bad = [
+            dict(good, ret=True), dict(good, ret=Va(0x50)), dict(good, ret=256),
+            dict(good, ret=-1), dict(good, len=True), dict(good, pc=Va(2)),
+            dict(good, borrow=-1), dict(good, words=t.M64 + 1), dict(good, mlen=1.0),
+            dict(good, events=[('expand', True)]), dict(good, events=[['expand', 5]]),
+            dict(good, events=[(Text('expand'), 5)]), dict(good, events=('expand',)),
+            dict(good, boundary=['panic', 0x123]), dict(good, boundary=('panic', True)),
+            dict(good, boundary=(Text('panic'), 0x123)), dict(good, boundary=('other', 0x123)),
+            dict(good, stack=bytearray(b's')), dict(good, mem=Blob(b'm')),
+            {k: v for k, v in good.items() if k != 'mem'},
+        ]
+        for i, res in enumerate(bad):
+            with self.assertRaises(ValueError, msg='digest case %d' % i):
+                t.digest(res)
+        for i, res in enumerate(({'boundary': None, 'ret': True},
+                                 {'boundary': None, 'ret': 256},
+                                 {'boundary': ('panic', Va(0x123)), 'ret': None},
+                                 {'boundary': ['panic', 0x123], 'ret': None})):
+            with self.assertRaises(ValueError, msg='result_text case %d' % i):
+                t.result_text(res)
+
 class SpecDomainsTest(unittest.TestCase):
     """Spec-only checks: model state the harness cannot spell is refused
     with ValueError instead of aliasing honest cases or crashing."""
