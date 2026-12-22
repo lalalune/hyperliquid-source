@@ -263,6 +263,26 @@ def test_metaclass_lying_containers_are_refused():
     out = apply_group_stamp(1, [[5], LyingGroup([7])], 999, 0)
     assert list.__getitem__(out["groups"][1], 0) == 7
 
+def test_slot_must_be_exact_integer():
+    # The counter slot (arg2+0x9e0) is a native qword whose old
+    # value the entry xchg discards; bool/float/str/subclass
+    # spellings were silently accepted as that discarded value.
+    class SubInt(int):
+        pass
+
+    for bad in (True, 1.0, "999", None, SubInt(999), b"\x01"):
+        try:
+            apply_group_stamp(1, [[5]], bad, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact slot accepted: %r" % (bad,))
+    # Controls: genuine ints of any width are still discarded.
+    assert apply_group_stamp(1, [[5]], 999, 0)["slot"] == 6
+    assert apply_group_stamp(1, [[5]], 1 << 64, 0)["slot"] == 6
+    assert apply_group_stamp(1, [[0]], -1, 0)["path"] == "stamp"
+
+
 TESTS = [v for k, v in sorted(list(globals().items())) if k.startswith("test_")]
 
 if __name__ == "__main__":
