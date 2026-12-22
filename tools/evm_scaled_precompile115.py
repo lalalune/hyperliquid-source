@@ -653,6 +653,10 @@ def model_scaled_09(gas: int, payload: bytes, divisor: int):
     """Synthetic arithmetic model; it never executes a captured instruction."""
     if type(gas) is not int or not 0 <= gas <= U64_MAX or type(divisor) is not int or not 1 <= divisor <= U64_MAX:
         raise ValueError('invalid synthetic gas or divisor')
+    # A bytearray/bytes-subclass/list/memoryview payload was
+    # accepted unchecked; the native input is an exact byte slice.
+    if type(payload) is not bytes:
+        raise ValueError('payload must be exact bytes')
     if len(payload) != 213:
         return 'length', None
     rounds = int.from_bytes(payload[:4], 'big')
