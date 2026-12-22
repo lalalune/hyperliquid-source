@@ -63,6 +63,12 @@ def sections(data):
     # mutable or subclassed buffer could be parsed as evidence.
     if type(data) is not bytes:
         raise EvidenceError('sections requires exact bytes data')
+    # A bytearray/bytes-subclass image passed unchecked, so a mutable
+    # or subclassed buffer could be parsed as evidence, while a
+    # memoryview died later with a bare AttributeError. Require the
+    # exact bytes the in-repo callers read.
+    if type(data) is not bytes:
+        raise ValueError('sections requires exact bytes data')
     if data[:6] != b'\x7fELF\x02\x01':
         raise EvidenceError('not an ELF64 little-endian file')
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
