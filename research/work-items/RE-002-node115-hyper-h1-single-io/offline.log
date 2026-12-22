@@ -1,0 +1,15 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cd research/work-items/RE-002-node115-hyper-h1-single-io/harness/server && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=<tmp>/t-s5 RUSTFLAGS='-C save-temps' cargo +1.95.0 build --release --offline --locked
+    Finished `release` profile [optimized] target(s) in 2m 07s
+$ cd research/work-items/RE-002-node115-hyper-h1-single-io/harness/https-client && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=<tmp>/t-tls RUSTFLAGS='-C save-temps' cargo +1.95.0 build --release --offline --locked
+    Finished `release` profile [optimized] target(s) in 1m 40s
+$ cd research/work-items/RE-002-node115-hyper-h1-single-io && python3 census.py --generate server-cgu5=<tmp>/t-s5/release/deps https-client=<tmp>/t-tls/release/deps
+Generated 4 pure-vendor FDEs (12,640 B, 11,483 raw-equal, 0 raw-equal FDEs, 0 TLS-relaxed, 4 Location-proven, rejected_1p=0)
+  futures-util        :    2 FDEs,    1,118 B
+  hyper               :    2 FDEs,   11,522 B
+$ cd research/work-items/RE-002-node115-hyper-h1-single-io && python3 census.py --verify
+VERIFIED: 4 FDEs, 12,640 B (11,483 raw-equal), 0 overlaps, 0 first-party leaks.
+$ nm -S -C <tmp>/t-s5/release/hl_h2_probe and <tmp>/t-tls/release/hl_h2_probe, hyper functions over 12,000 B
+t-s5: 12106 0000000000152890 0000000000002f4a T <hyper::proto::h1::role::Server as hyper::proto::h1::Http1Transaction>::encode
+t-tls: 12308 0000000000154d40 0000000000003014 t hyper::client::client::Client<C,B>::retryably_send_request::{{closure}}
+t-tls: 14361 00000000001c9e90 0000000000003819 T <hyper::proto::h1::role::Client as hyper::proto::h1::Http1Transaction>::parse
