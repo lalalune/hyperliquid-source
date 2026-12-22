@@ -154,6 +154,29 @@ class AdjacentKeyLastTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bind.compact_model([bytes(31)])
 
+    def test_record_models_require_exact_list_and_bytes(self):
+        a, b = self.row(1, 1), self.row(1, 2)
+
+        class ForgedBytes(bytes):
+            pass
+
+        class ForgedList(list):
+            pass
+
+        for bad in (iter([a, b]), (a, b), ForgedList([a, b]),
+                    [ForgedBytes(a)], [bytearray(a)], 'x' * 32):
+            with self.assertRaises(ValueError, msg=repr(type(bad))):
+                bind.compact_model(bad)
+            with self.assertRaises(ValueError, msg=repr(type(bad))):
+                bind.byte_walk_model(bad)
+        for left, right in ((ForgedBytes(a), b), (a, ForgedBytes(b)),
+                            ([0] * 32, [0] * 32), (bytearray(a), b)):
+            with self.assertRaises(ValueError):
+                bind.equality_mask(left, right)
+        self.assertEqual(bind.compact_model([a, b]), [b])
+        self.assertEqual(bind.byte_walk_model([a, b]), ([b, a], 1))
+        self.assertEqual(bind.equality_mask(a, b), 65535)
+
     def test_wrong_digest_and_truncation_fail_before_output(self):
         with self.changed(self.offset(bind.START), b'\x49'):
             with self.assertRaisesRegex(ValueError, 'digest mismatch'):
