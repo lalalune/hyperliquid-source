@@ -260,5 +260,18 @@ class Controls(Fixture):
             self.assertEqual(path.read_text().count("\n"), len(first))
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('FILL', lambda: tool.Spec.pack()), ('STR', lambda: tool.Spec().ok(0, 0)), ('WHITESPACE', lambda: tool.Spec.trim_count(b' x')), ('MINUS_SIGN', lambda: tool.Spec().tz(tool.Case(tool.TZ, b'+05:30'))), ('ZONE_NAMES', lambda: tool.Spec().zone(tool.Case(tool.ZONE, b'EST'))), ('hashlib', lambda: tool.digest(('out', b''))), ('struct', lambda: tool.Spec().finish(b'', tool.Case(tool.TZ, b'Z'), []))]
+        for field, call in cases:
+            saved = getattr(tool, field)
+            delattr(tool, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(tool, field, saved)
+
 if __name__ == "__main__":
     unittest.main()

@@ -27,6 +27,12 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import bole_rate115 as cpu  # noqa: E402
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 BINARY = cpu.BINARY
 SHA256 = cpu.SHA256
 EvidenceError = cpu.EvidenceError
@@ -68,6 +74,7 @@ class Case:
         self.date, self.time, self.pset, self.pval, self.crit = date, time, pset, pval, crit
 
     def label(self):
+        _require_fields('TZ')
         if self.kind == TZ:
             return "tz|%s|%d%d%d" % (self.data.hex(), self.zulu, self.missing, self.minus)
         return "tail|%s|%s%d|%s%d|%d:%d" % (self.data.hex(), self.date[0], self.date[1], self.time[0], self.time[1], self.pset, self.pval)
@@ -93,6 +100,7 @@ class Spec:
 
     @staticmethod
     def pack(*fields):
+        _require_fields('FILL')
         out = bytearray(FILL)
         for offset, size, value in fields:
             out[offset:offset + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
@@ -102,6 +110,7 @@ class Spec:
         return self.pack((0, 8, 0), (8, 1, tag))
 
     def ok(self, rest_at, length, value=None):
+        _require_fields('STR')
         fields = [(0, 8, STR + rest_at), (8, 8, length)]
         if value is not None:
             fields.append((0x10, 4, value))
@@ -109,6 +118,7 @@ class Spec:
 
     @staticmethod
     def trim_count(text, extra=()):
+        _require_fields('WHITESPACE')
         cut = 0
         for char in text.decode("utf-8", "surrogateescape"):
             if ord(char) in WHITESPACE or ord(char) in extra:
@@ -127,6 +137,7 @@ class Spec:
 
     def tz(self, case):
         """timezone_offset(s, colon_or_space, allow_zulu, allow_missing_minutes, allow_minus_sign) as (out bytes) or a panic."""
+        _require_fields('INVALID', 'MINUS_SIGN', 'OUT_OF_RANGE', 'TOO_SHORT')
         data, size = case.data, len(case.data)
         m = self.m
         zulu_ok = case.zulu and "tz-zulu-ignored" not in m
@@ -203,6 +214,7 @@ class Spec:
 
     def tail(self, case):
         """The date-time tail: date items, separator, time items, optional UTC or numeric offset, then the offset merge."""
+        _require_fields('Case', 'DATE_ITEMS', 'IMPOSSIBLE', 'INVALID', 'PARSED', 'STR', 'TIME_ITEMS', 'TOO_SHORT', 'TZ', 'struct')
         m = self.m
         data, size = case.data, len(case.data)
         log = [("date", PARSED, 0, size, DATE_ITEMS)]
@@ -259,12 +271,14 @@ class Spec:
         return self.finish(out, case, log, (1, offset))
 
     def finish(self, out, case, log, state=None):
+        _require_fields('struct')
         if state is None:
             state = (case.pset, case.pval)
         return ("out", out, struct.pack("<Ii", state[0] & 0xFFFFFFFF, state[1]), tuple(log))
 
     def zone(self, case):
         """timezone_offset_2822: an ASCII letter run is a zone word (UT, GMT, US names, one military letter), otherwise [+-]hhmm."""
+        _require_fields('INVALID', 'MINUS_SIGN', 'OUT_OF_RANGE', 'TOO_SHORT', 'ZONE_NAMES')
         data, size = case.data, len(case.data)
         m = self.m
         if size == 0:
@@ -327,6 +341,7 @@ class Spec:
         return self.err(INVALID)
 
     def run(self, case):
+        _require_fields('TZ', 'ZONE')
         if case.kind in (TZ, ZONE):
             got = self.tz(case) if case.kind == TZ else self.zone(case)
             return got if isinstance(got, tuple) else ("out", got)
@@ -346,6 +361,7 @@ class Wrong(Spec):
     """One mistake each (more than the table above: the shape-level mistakes live here); the case set must contradict every one."""
 
     def tz(self, case):
+        _require_fields('Case', 'INVALID', 'OUT_OF_RANGE', 'Spec', 'TOO_SHORT', 'TZ', 'struct')
         m = self.m
         got = Spec.tz(self, case)
         if isinstance(got, tuple):
@@ -369,6 +385,7 @@ class Wrong(Spec):
         return got
 
     def zone(self, case):
+        _require_fields('INVALID', 'Spec', 'struct')
         m = self.m
         got = Spec.zone(self, case)
         if isinstance(got, tuple):
@@ -385,6 +402,7 @@ class Wrong(Spec):
         return got
 
     def tail(self, case):
+        _require_fields('IMPOSSIBLE', 'INVALID', 'PARSED', 'Spec', 'TIME_ITEMS', 'struct')
         m = self.m
         got = Spec.tail(self, case)
         if got[0] != "out":
@@ -419,6 +437,7 @@ class Machine(cpu.Machine):
     """The shared evaluator leaves OF alone on imul; the bodies branch on it, so it is added here."""
 
     def step(self, row):
+        _require_fields('cpu')
         if row.op in ("imul2", "imul3"):
             width = row.width
             sign = cpu.SIGN[width]
@@ -437,6 +456,7 @@ class Machine(cpu.Machine):
 
 class Harness:
     def __init__(self, image, patches=None):
+        _require_fields('COLON', 'MARK_BASE', 'Machine', 'PANIC_SLOTS', 'PARSE', 'SLOT_WS_TABLE', 'TRIM', 'TZ')
         self.image = image
         machine = Machine(image, patches)
         self.machine = machine
@@ -453,6 +473,7 @@ class Harness:
 
     @staticmethod
     def panic_hook(name):
+        _require_fields('Panicked', 'cpu')
         def hook(machine):
             regs = machine.regs
             if name == "slice":
@@ -466,6 +487,7 @@ class Harness:
 
     def on_parse(self, machine):
         """The stubbed parse_internal(out, parsed, s_ptr, s_len, items_begin, items_end)."""
+        _require_fields('STR', 'cpu')
         regs = machine.regs
         out, parsed, ptr, length, begin, end = regs[cpu.RDI], regs[cpu.RSI], regs[cpu.RDX], regs[cpu.RCX], regs[cpu.R8], regs[cpu.R9]
         which = "date" if len(self.log) == 0 else "time"
@@ -481,6 +503,7 @@ class Harness:
             memory.write(out + 8, 8, length - res[1])
 
     def fresh(self, case):
+        _require_fields('FILL', 'OUT', 'PARSED', 'PARSED_FLAG', 'STR', 'USED', 'WRAP', 'cpu', 'struct')
         memory = self.machine.memory
         memory.reset(USED)
         memory.put_bytes(cpu.HEAP_BASE, bytes(((index * 13) ^ (index >> 8)) & 0xFF or 1 for index in range(0x1000)))
@@ -491,6 +514,7 @@ class Harness:
         return bytes(memory.heap[:USED])
 
     def run(self, case):
+        _require_fields('Halt', 'OUT', 'OUT_SIZE', 'PARSED', 'PARSED_FLAG', 'Panicked', 'STR', 'TZ', 'USED', 'WRAP', 'ZONE', 'cpu')
         before = self.fresh(case)
         machine = self.machine
         memory = machine.memory
@@ -549,6 +573,7 @@ def stray(stream, flags_rate=11):
 
 
 def tz_random(stream):
+    _require_fields('Case', 'HOURS', 'LEADS', 'MINUTES', 'SEPS', 'TAILS', 'TZ', 'pick', 'stray')
     lead = pick(stream, LEADS).encode()
     hours = pick(stream, HOURS).encode()
     sep = pick(stream, SEPS).encode()
@@ -569,6 +594,7 @@ def tz_random(stream):
 
 def tz_grid():
     """Every sign, every two-digit hour and minute value, in every flag combination of the three call shapes."""
+    _require_fields('Case', 'TZ')
     for lead in (b"+", b"-", "−".encode()):
         for hours in range(100):
             for minutes in range(0, 100, 1 if hours % 7 == 0 else 7):
@@ -587,6 +613,7 @@ def tz_grid():
 
 def tz_leads():
     """The first character: every scalar below U+3100 and a stride over the planes."""
+    _require_fields('Case', 'TZ')
     sweep = [c for c in range(0, 0x3100) if not 0xD800 <= c < 0xE000]
     sweep += [c for c in range(0x3100, 0x110000, 0x2B7) if not 0xD800 <= c < 0xE000] + [0x10FFFF, 0xFF0B, 0xFE63, 0x207A, 0x208A, 0x2212]
     for code in sweep:
@@ -599,6 +626,7 @@ def tz_leads():
 
 def tz_positions():
     """Every byte value at every position of a full offset string, the whole byte-level boundary of the body."""
+    _require_fields('Case', 'TZ')
     for base, flags in ((b"+05:30", (1, 0, 1)), ("−09:45x".encode(), (0, 1, 1)), (b"-1200", (0, 0, 0)), (b"Zx", (1, 0, 0))):
         for position in range(len(base)):
             for value in range(256):
@@ -615,6 +643,7 @@ OFFSETS = ("", "Z", "z", "UTC", "utc", "Utc", "uTC", "+05:30", "-08:00", "+0530"
 
 
 def tail_case(stream):
+    _require_fields('Case', 'DATES', 'OFFSETS', 'SEPARATORS', 'TIMES', 'WRAP', 'pick', 'stray')
     date, time = pick(stream, DATES), pick(stream, TIMES)
     sep = pick(stream, SEPARATORS).encode()
     offset = pick(stream, OFFSETS).encode()
@@ -633,6 +662,7 @@ def tail_case(stream):
 
 def tail_grid():
     """Each stub result against each separator, each tag value, and each parsed-state word."""
+    _require_fields('Case', 'OFFSETS', 'WRAP')
     for tag in range(0, 7):
         yield Case(WRAP, b"2020-01-02T03:04:05Z", date=("err", tag), time=("ok", 8))
         yield Case(WRAP, b"2020-01-02T03:04:05Z", date=("ok", 10), time=("err", tag))
@@ -651,6 +681,7 @@ def tail_grid():
 
 def admissible(case):
     """Inputs a `&str` could hold, plus one stray continuation byte at the exact byte the body checks for a char boundary."""
+    _require_fields('Spec')
     try:
         case.data.decode("utf-8")
         return True
@@ -661,6 +692,7 @@ def admissible(case):
 
 
 def admitted(cases):
+    _require_fields('admissible')
     for case in cases:
         if admissible(case):
             yield case
@@ -668,6 +700,7 @@ def admitted(cases):
 
 def zone_cases(stream):
     """Every 1, 2 and 3 letter word in both cases, then names behind tails, then the numeric form."""
+    _require_fields('Case', 'ZONE', 'ZONE_NAMES', 'pick')
     letters = "abcdefghijklmnopqrstuvwxyz"
     for a in letters:
         yield Case(ZONE, a.encode())
@@ -701,10 +734,12 @@ def zone_cases(stream):
 
 
 def all_cases(scale=1):
+    _require_fields('admitted', 'raw_cases')
     yield from admitted(raw_cases(scale))
 
 
 def raw_cases(scale=1):
+    _require_fields('lcg', 'tail_case', 'tail_grid', 'tz_grid', 'tz_leads', 'tz_positions', 'tz_random', 'zone_cases')
     stream = lcg(0x115)
     for _ in range(9000 * scale):
         yield tz_random(stream)
@@ -719,6 +754,7 @@ def raw_cases(scale=1):
 
 def named_cases():
     """Hand-written edge inputs that the generated streams are not guaranteed to hit in every build."""
+    _require_fields('Case', 'TZ', 'WRAP', 'ZONE', 'admissible')
     rows = [
         (b"", 1, 1, 1), (b"Z", 1, 0, 0), (b"z", 1, 0, 0), (b"Z", 0, 0, 0), (b"Zx", 1, 0, 0), (b"Z\x80", 1, 0, 0), (b"+", 0, 0, 0), (b"-", 0, 0, 0),
         (b"+0", 0, 0, 0), (b"+05", 0, 0, 0), (b"+05", 0, 1, 0), (b"+05:", 0, 1, 0), (b"+05:3", 0, 1, 0), (b"+05:30", 0, 0, 0), (b"-05:30", 0, 0, 0),
@@ -748,10 +784,12 @@ def named_cases():
 # ---------------------------------------------------------------- checking
 
 def digest(outcome):
+    _require_fields('hashlib')
     return hashlib.sha256(repr(outcome).encode()).hexdigest()[:12]
 
 
 def classify(case, outcome):
+    _require_fields('TZ', 'ZONE', 'struct')
     if outcome[0] == "panic":
         return "panic-" + outcome[1]
     blob = outcome[1]
@@ -765,6 +803,7 @@ def classify(case, outcome):
 
 def check_stream(harness, cases, spec, tally, samples, sample_every, chosen=None):
     """Run each case, compare at once, keep only counts, every `sample_every`-th row and a class-picked subset for the edit controls."""
+    _require_fields('EvidenceError', 'classify', 'digest')
     count = 0
     taken = {}
     for case in cases:
@@ -787,6 +826,7 @@ def check_stream(harness, cases, spec, tally, samples, sample_every, chosen=None
 
 
 def first_failure(harness, cases, spec):
+    _require_fields('EvidenceError', 'Halt', 'struct')
     for case in cases:
         try:
             if harness.run(case) != spec.run(case):
@@ -797,6 +837,7 @@ def first_failure(harness, cases, spec):
 
 
 def edit_rows(image):
+    _require_fields('ALL_BODIES', 'cpu')
     rows = {}
     for target in ALL_BODIES:
         start, end = image.exact_fde(target)
@@ -808,6 +849,7 @@ def edit_rows(image):
 
 def read_items(image, begin, end):
     """Decode a chrono Item slice: 24-byte entries, tag byte, kind byte, padding byte; literals point at 1 byte."""
+    _require_fields('struct')
     relative = image.relative()
     tags = {0: "Literal", 1: "OwnedLiteral", 2: "Space", 3: "OwnedSpace", 4: "Numeric", 5: "Fixed", 6: "Error"}
     rows = []
@@ -827,6 +869,7 @@ def read_items(image, begin, end):
 
 
 def item_rows(image):
+    _require_fields('DATE_ITEMS', 'TIME_ITEMS', 'read_items')
     rows = []
     for name, (begin, end) in (("DATE", DATE_ITEMS), ("TIME", TIME_ITEMS)):
         for row in read_items(image, begin, end):
@@ -836,6 +879,7 @@ def item_rows(image):
 
 def text_calls(image):
     """(call site, callee) for every direct near call or jump in .text, found by the E8/E9 byte pattern."""
+    _require_fields('ALL_BODIES', 'PARSE', 're', 'struct')
     section = image.named[".text"]
     base, address, size = section["offset"], section["address"], section["size"]
     blob = bytes(image.blob[base:base + size])
@@ -857,6 +901,7 @@ def owner_of(image, va):
 
 
 def caller_rows(image):
+    _require_fields('COLON', 'NAMES', 'PARSE', 'TRIM', 'owner_of', 'text_calls')
     rows = []
     for site, target, is_call in sorted(text_calls(image)):
         if not is_call:
@@ -868,6 +913,7 @@ def caller_rows(image):
 
 def flag_rows(image, rows):
     """For every call of timezone_offset: the constants loaded into rcx, r8 and r9 (zulu, missing minutes, minus sign)."""
+    _require_fields('TZ', 'cpu', 'owner_of', 'text_calls')
     out = []
     for site, target, is_call in sorted(text_calls(image)):
         if target != TZ or not is_call:
@@ -888,6 +934,7 @@ def flag_rows(image, rows):
 
 
 def render_functions(image, rows):
+    _require_fields('ALL_BODIES', 'COLON', 'NAMES', 'TRIM')
     lines = ["function\tstart\tend\tsize\tinstructions\tconditionals\tcalls"]
     names = dict(NAMES)
     names[TRIM], names[COLON] = "trim_start", "trim_colon_space"
@@ -900,6 +947,7 @@ def render_functions(image, rows):
 
 
 def render_reach(rows, seen):
+    _require_fields('ALL_BODIES', 'COLON', 'TRIM', 'TZ', 'WRAP', 'ZONE')
     lines = ["function\tinsns\treached\tunreached\tfirst_unreached"]
     for target in ALL_BODIES:
         body = rows[target]
@@ -912,6 +960,7 @@ def render_reach(rows, seen):
 # ---------------------------------------------------------------- mutants
 
 def run_byte_mutants(image, rows, seen, chosen):
+    _require_fields('Harness', 'NAMES', 'Spec', 'TARGETS', 'cpu', 'first_failure')
     results = []
     spec = Spec()
     for target in TARGETS:
@@ -927,6 +976,7 @@ def run_byte_mutants(image, rows, seen, chosen):
 
 
 def spec_mutant_rows(image, cases):
+    _require_fields('Harness', 'SPEC_MUTANTS', 'WRONG_MUTANTS', 'Wrong', 'ZONE_MUTANTS')
     rows = []
     harness = Harness(image)
     for name in SPEC_MUTANTS + WRONG_MUTANTS + ZONE_MUTANTS:
@@ -941,6 +991,7 @@ def spec_mutant_rows(image, cases):
 
 
 def structural_rows(image):
+    _require_fields('Case', 'EvidenceError', 'Halt', 'Harness', 'SHA256', 'SLOT_WS_TABLE', 'Spec', 'TRIM', 'TZ', 'WRAP', 'hashlib', 'text_calls')
     rows = []
     blob = bytearray(image.blob)
     blob[1000] ^= 1
@@ -971,6 +1022,7 @@ def structural_rows(image):
 # ---------------------------------------------------------------- driver
 
 def analyse(image, mutate=True):
+    _require_fields('Harness', 'Spec', 'TARGETS', 'all_cases', 'caller_rows', 'check_stream', 'edit_rows', 'flag_rows', 'item_rows', 'named_cases', 'run_byte_mutants', 'spec_mutant_rows', 'structural_rows')
     harness = Harness(image)
     spec = Spec()
     tally, samples = {}, []
@@ -1000,6 +1052,7 @@ def write_lines(path, lines):
 
 
 def render(result, image):
+    _require_fields('NAMES', 'SHA256', 'json', 'render_functions', 'render_reach', 'tsv')
     files = {}
     files["functions.tsv"] = render_functions(image, result["rows"])
     files["reach.tsv"] = render_reach(result["rows"], result["seen"])
