@@ -15112,6 +15112,87 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3921-evm-arc-pair-drop-29eed20",
+      "label": "drop glue releasing an Arc at +0x130 (0x800-byte no-drop payload) and an Arc at +0x208 with no landing pad between them (layout model; struct unknown; only caller is an evm cleanup pad in 0x29a6b90)",
+      "component": "evm",
+      "target": "node115",
+      "start": 43969824,
+      "end": 43969889,
+      "target_body_sha256": "3cc40b811586251cb2b703fa0c92a95b0cf9f818e7f8338b51aa5e0814efb013",
+      "source": {
+        "path": "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 65,
+        "body_sha256": "7c93da3f2268659f9d2717f799ec7904b5d7354bbc9fcfbcdd521f83adbde822"
+      },
+      "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3921-evm-precompile-set-spec-2a6b7a0",
+      "label": "HyperEVM precompile provider set_spec: on a new spec, select the OnceLock precompile slot via the from_spec_id table, store it and the spec, and rebuild the 20-byte address set through read_precompile_addresses_set 0x38be4a0; returns whether the spec changed",
+      "component": "evm",
+      "target": "node115",
+      "start": 44480416,
+      "end": 44480629,
+      "target_body_sha256": "f89b5ad45e9ecfb6da66663eb70e601e5fd5781fe73837457f7e38bdf1062815",
+      "source": {
+        "path": "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 213,
+        "body_sha256": "46bf4638d668874468b50199e12f3adab0149e7f73dca863e8d6707918ac9bbe"
+      },
+      "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3921-perp-annotation-info-2f04f70",
+      "label": "Perp annotation info view: stored Annotation (category, description, displayName?, keywords) projected to the 0x60-byte info reply payload by field clones; called through GOT 0x64e6db8 from perpAnnotation query 0x297bfa0",
+      "component": "info-api",
+      "target": "node115",
+      "start": 49303408,
+      "end": 49303872,
+      "target_body_sha256": "72afff92d630a21951152dcb6eae40e68cceba41b97ffe2cd993af4c7a0439bb",
+      "source": {
+        "path": "research/work-items/RE-012-i3921-perp-annotation-info-2f04f70/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 464,
+        "body_sha256": "e5a52d746710195117ce0aef2a378872e675fc352206c8fa0eb144f7f98f0471"
+      },
+      "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-012-i3921-perp-annotation-info-2f04f70/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3921-perp-annotation-info-2f04f70/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
