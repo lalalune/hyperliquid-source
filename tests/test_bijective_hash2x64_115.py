@@ -211,5 +211,24 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.generate_cases(-1, 7)
 
+    def test_case_aggregate_exact_qword_rows(self):
+        class Qword(int):
+            pass
+        # Genuine run_cases rows still digest, boundary qwords incl.
+        self.assertEqual(len(m.case_aggregate(
+            [(0, 0, 0, 1, 2), (m.MASK64,) * 5])), 64)
+        # A bool/subclass field must not alias the qword it packs
+        # as, a non-tuple/short row is not a run_cases row, and a
+        # negative/over-qword field refuses with ValueError rather
+        # than leaking struct.error from the pack.
+        for bad in ([(True, 0, 0, 1, 2)],
+                    [(0, 0, 0, 1, Qword(2))],
+                    [[0, 0, 0, 1, 2]],
+                    [(0, 0, 0, 1)],
+                    [(-1, 0, 0, 1, 2)],
+                    [(1 << 64, 0, 0, 1, 2)]):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                m.case_aggregate(bad)
+
 if __name__ == '__main__':
     unittest.main()
