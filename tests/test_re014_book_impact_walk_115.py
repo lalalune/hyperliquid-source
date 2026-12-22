@@ -179,5 +179,33 @@ class EvidenceTests(unittest.TestCase):
         self.assertGreaterEqual(measure["cases"], 10000)
 
 
+
+
+class ExactStoredFieldControls(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name in the
+        # case dict supplied that field to spec_walk through
+        # dict lookup, and a deleted field crashed raw with
+        # KeyError. Exact stored keys behave the same.
+        class Resp(str):
+            pass
+
+        def respell(case, field):
+            case[Resp(field)] = case.pop(field)
+            return case
+
+        case = example(TWO_LEVELS, TWO_ARENA, 500)
+        self.assertEqual(walk.spec_walk(case), {"ret": 100, "events": []})
+        with self.assertRaises(ValueError):
+            walk.spec_walk(respell(example(TWO_LEVELS, TWO_ARENA, 500), "target"))
+        with self.assertRaises(ValueError):
+            walk.spec_walk(respell(example(TWO_LEVELS, TWO_ARENA, 500), "rows"))
+        with self.assertRaises(ValueError):
+            walk.spec_walk(respell(example([(5, 2, 0)], [(1, 0, 9, 4)], 10, flag=3), "flag"))
+        case = example(TWO_LEVELS, TWO_ARENA, 500)
+        del case["target"]
+        with self.assertRaises(ValueError):
+            walk.spec_walk(case)
+
 if __name__ == "__main__":
     unittest.main()

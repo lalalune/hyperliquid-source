@@ -78,9 +78,48 @@ def test_caller_trailing_garbage_and_parse_failure_fail():
     )
 
 
-def test_caller_odd_byte_span_shifts():
+def test_caller_odd_byte_span_refused():
+    # A span of 28 bytes is no whole number of 8-byte elements:
+    # the shift used to floor it onto the honest span 24.
     groups = [(500, 500 + 8 * 3 + 4)]
-    assert decimal_index_group_count(10, groups, b"0") == (True, "3")
+    try:
+        decimal_index_group_count(10, groups, b"0")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("odd byte span not refused")
+
+
+def test_group_span_must_be_whole_elements():
+    # Spans that are not whole multiples of 8 cannot be spelled
+    # by any element range; the arithmetic shift aliased them
+    # onto honest counts (12 as 8, 4/7 as empty, -10 as -16,
+    # -7 as -8, a wide spelling of 12 as 8).
+    for groups in ([(0, 12)], [(0, 4)], [(0, 7)], [(100, 90)],
+                   [(16, 9)], [(0, (1 << 64) + 12)], [(3, 20)]):
+        try:
+            decimal_index_group_count(10, groups, b"0")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unspellable span not refused: %r"
+                                 % (groups,))
+    # Whole-multiple spans keep their counts, including zero,
+    # negative multiples, and wide qword spellings.
+    assert decimal_index_group_count(10, [(0, 8)], b"0") == (True, "1")
+    assert decimal_index_group_count(10, [(0, 24)], b"0") == (True, "3")
+    assert decimal_index_group_count(10, [(7, 7)], b"0") == (True, "0")
+    assert decimal_index_group_count(10, [(100, 84)], b"0") == (True, "-2")
+    assert decimal_index_group_count(10, [(16, 8)], b"0") == (True, "-1")
+    assert decimal_index_group_count(
+        10, [(1000, (1 << 64) + 1008)], b"0") == (True, "1")
+    # An unspellable span in a group the index never selects is
+    # never read, and parse/bound failures return before the
+    # selected group's span is read at all.
+    assert decimal_index_group_count(
+        10, [(0, 8), (0, 5)], b"0") == (True, "1")
+    assert decimal_index_group_count(10, [(0, 12)], b"x") == (False, None)
+    assert decimal_index_group_count(0, [(0, 12)], b"0") == (False, None)
 
 
 def test_caller_negative_index32_guarded():
@@ -191,7 +230,8 @@ TESTS = [
     test_caller_zero_index_and_empty_group,
     test_caller_at_or_above_bound_fails_unchanged,
     test_caller_trailing_garbage_and_parse_failure_fail,
-    test_caller_odd_byte_span_shifts,
+    test_caller_odd_byte_span_refused,
+    test_group_span_must_be_whole_elements,
     test_caller_negative_index32_guarded,
     test_caller_missing_group_guarded,
     test_packet_records_match_model,

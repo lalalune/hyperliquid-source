@@ -256,5 +256,28 @@ class StridedUpdateTests(unittest.TestCase):
         self.assertEqual(state.digest(),
                          m.xxh64_reference(b'abcd', 0))
 
+
+
+class Xxh64ExactSeedDataTest(unittest.TestCase):
+    def test_exact_seed_and_data(self):
+        # A bool seed aliased seed 1, a float seed seeded float
+        # lanes, and bytes() fabricated input from an int/list.
+        state = m.XXH64StreamingState.create()
+        for bad_seed in (True, 1.5, '1'):
+            with self.assertRaises(ValueError):
+                state.reset(bad_seed)
+            with self.assertRaises(ValueError):
+                m.xxh64_reference(b'abc', bad_seed)
+        state.reset(0)
+        for bad_data in (5, [97, 98, 99], 'abc'):
+            with self.assertRaises(ValueError):
+                state.update(bad_data)
+            with self.assertRaises(ValueError):
+                m.xxh64_reference(bad_data, 0)
+        # Refused updates moved no state; exact buffers still hash.
+        self.assertEqual(state.total_len, 0)
+        state.update(bytearray(b'abc'))
+        self.assertEqual(state.digest(), m.xxh64_reference(b'abc', 0))
+
 if __name__ == '__main__':
     unittest.main()

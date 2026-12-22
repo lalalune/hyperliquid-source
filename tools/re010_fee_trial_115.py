@@ -446,6 +446,18 @@ def file_offset(secs, va, size, executable=False):
     return hits[0]['offset'] + va - hits[0]['address']
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of the ValueError
+    # every other malformed state gets. Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         # Copy once: a bytearray image is the same identity as its bytes,
@@ -465,11 +477,13 @@ class Image:
             self.relocations[slot] = (info, addend, off)
 
     def offset(self, va, size, executable=False):
+        _require_fields(self, "data", "secs")
         off = file_offset(self.secs, va, size, executable)
         require(off + size <= len(self.data), 'file range outside image')
         return off
 
     def read(self, va, size, executable=False):
+        _require_fields(self, "data", "secs")
         off = self.offset(va, size, executable)
         return self.data[off:off + size]
 
@@ -485,6 +499,7 @@ class Image:
         return raw
 
     def _relocation(self, slot):
+        _require_fields(self, "data", "relocations")
         slot = _int(slot, 'relocation slot', 0, _U64)
         require(type(self.relocations) is dict
                 and slot in self.relocations, 'missing dynamic relocation')
@@ -503,6 +518,7 @@ class Image:
         info, addend, rela_off = self._relocation(slot)
         index, kind = info >> 32, info & 0xffffffff
         require(kind == 6 and index > 0 and addend == 0, 'expected GLOB_DAT import')
+        _require_fields(self, "data", "secs", "relocations")
         secs = _sections(self.secs)
         symbols = [s for s in secs if s['name'] == '.dynsym' and s['type'] == 11]
         strings = [s for s in secs if s['name'] == '.dynstr' and s['type'] == 3]
@@ -527,6 +543,7 @@ class Image:
         return name, index, rela_off, sym_off, start
 
     def relative_relocation(self, slot):
+        _require_fields(self, "data", "relocations")
         info, addend, off = self._relocation(slot)
         require(info == 8 and addend >= 0, 'expected R_X86_64_RELATIVE without symbol')
         return addend, off, self.data[off:off + 24]

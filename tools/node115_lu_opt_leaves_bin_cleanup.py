@@ -45,6 +45,10 @@ def check(cond, msg):
 
 def va_to_off(data, va):
     """Program-header VA -> file offset; None if VA is outside file data."""
+    # A float va in range returned a float offset (and bool va
+    # silently fell through to None); require an exact int va.
+    if type(va) is not int:
+        raise TypeError("va_to_off requires exact int va")
     e_phoff = struct.unpack("<Q", data[0x20:0x28])[0]
     e_phentsize = struct.unpack("<H", data[0x36:0x38])[0]
     e_phnum = struct.unpack("<H", data[0x38:0x3a])[0]

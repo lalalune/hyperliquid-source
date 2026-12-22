@@ -307,5 +307,37 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+
+class ExactStoredFieldControls(unittest.TestCase):
+    def test_shadowed_or_dict_stored_slots_refuse(self):
+        # A class attribute shadowing the kind slot, or a kind
+        # parked in a subclass __dict__ beside the unset slot,
+        # supplied the field to Spec.run through attribute
+        # lookup; a plain object crashed raw on kind. Exact
+        # stored slots behave the same.
+        class Shadow(tool.Case):
+            kind = tool.WEEK
+
+        class DictCase(tool.Case):
+            pass
+
+        got = tool.Spec().run(tool.Case(tool.WEEK, b"Mon"))
+        self.assertEqual(got[0], "out")
+        self.assertEqual(got[1][0x10], 0)
+        case = tool.Case(tool.WEEK, b"Mon")
+        case.__class__ = Shadow
+        del case.kind
+        with self.assertRaises(ValueError):
+            tool.Spec().run(case)
+        case = tool.Case(tool.WEEK, b"Mon")
+        case.__class__ = DictCase
+        del case.kind
+        case.__dict__["kind"] = tool.WEEK
+        with self.assertRaises(ValueError):
+            tool.Spec().run(case)
+        with self.assertRaises(ValueError):
+            tool.Spec().run(object())
+
 if __name__ == "__main__":
     unittest.main()

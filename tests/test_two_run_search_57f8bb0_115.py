@@ -195,6 +195,32 @@ def run_tests():
         raise AssertionError(
             "lying-metaclass keys: expected ValueError")
 
+    # A head word past 2*f0 spells start > f0: run A [start, f0)
+    # would run backwards, and the wrapped skip instead searches
+    # [start, start + f3), fabricating matches from records past
+    # the ring end. Refuse it; the f2 == 2*f0 boundary (skip 0)
+    # and the empty arm stay as pinned above.
+    for label, call in (
+            ("head past ring end match",
+             lambda: two_run_search(3, 10, 2, list(range(0, 100, 10)), 80)),
+            ("head past ring end insertion",
+             lambda: two_run_search(3, 10, 2, list(range(0, 100, 10)), 5)),
+            ("minimal overshoot f2=2f0+1",
+             lambda: two_run_search(8, 17, 3, list(range(0, 100, 10)), 90)),
+            ("zero capacity head word",
+             lambda: two_run_search(0, 5, 2, list(range(0, 100, 10)), 50)),
+            ("wide words still backwards",
+             lambda: two_run_search((1 << 64) + 3, (1 << 64) + 10, 2,
+                                    list(range(0, 100, 10)), 80))):
+        try:
+            call()
+        except ValueError:
+            CHECKS.append(label)
+        else:
+            raise AssertionError("%s: expected ValueError" % label)
+    check("empty arm ignores backwards descriptor",
+          two_run_search(3, 10, 0, list(range(0, 100, 10)), 80), (1, 0))
+
     print("%d checks pass" % len(CHECKS))
 
 

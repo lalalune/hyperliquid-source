@@ -43,5 +43,36 @@ class ExactTypeControls(unittest.TestCase):
                 fn(*args)
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = packet.Image.__new__(packet.Image)
+        img.blob = b"12345678"
+        img.mapped = [{"address": 0x1000, "size": 8, "offset": 0}]
+        img.named = {".text": {"address": 0x1000, "offset": 0, "size": 8},
+                     ".rela.dyn": {"offset": 0, "size": 0}}
+        img.starts = [0x1000]
+        img.fde_ends = {0x1000: 0x1008}
+        img.relative_map = {}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().offset(0x1000), 0)
+        self.assertEqual(self._image().fde(0x1000), (0x1000, 0x1008))
+        self.assertEqual(self._image().exact_fde(0x1000), (0x1000, 0x1008))
+        self.assertEqual(self._image().text_bytes(), (0x1000, b"12345678"))
+        self.assertEqual(list(self._image().relocations()), [])
+        self.assertEqual(self._image().relative(), {})
+        for field, call in (("mapped", lambda i: i.offset(0x1000)),
+                            ("starts", lambda i: i.fde(0x1000)),
+                            ("fde_ends", lambda i: i.fde(0x1000)),
+                            ("named", lambda i: i.text_bytes()),
+                            ("blob", lambda i: i.text_bytes()),
+                            ("named", lambda i: list(i.relocations())),
+                            ("relative_map", lambda i: i.relative())):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == '__main__':
     unittest.main()

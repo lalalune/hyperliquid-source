@@ -183,5 +183,34 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_view_fields_refused(self):
+        class Img:
+            def read(self, at, n):
+                return b"12345678"[:n]
+        view = t.ModelView([(0x1000, bytearray(b"12345678"))], Img())
+        self.assertEqual(view.ld(0x1000, 8), b"12345678")
+        for field in ("regions", "image"):
+            view = t.ModelView([(0x1000, bytearray(b"12345678"))], Img())
+            delattr(view, field)
+            with self.assertRaises(ValueError):
+                view.ld(0x2000, 8)
+            view = t.ModelView([(0x1000, bytearray(b"12345678"))], Img())
+            delattr(view, field)
+            with self.assertRaises(ValueError):
+                view.st(0x1000, b"9")
+        class Mach:
+            regions = [(0x1000, 0x1008, bytearray(b"12345678"))]
+            image = Img()
+        view = t.MachView(Mach())
+        self.assertEqual(view.ld(0x1000, 8), b"12345678")
+        del view.m
+        with self.assertRaises(ValueError):
+            view.ld(0x1000, 8)
+        with self.assertRaises(ValueError):
+            view.st(0x1000, b"9")
+
+
 if __name__ == "__main__":
     unittest.main()

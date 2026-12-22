@@ -365,6 +365,18 @@ def imported_symbol(row, symbols, names):
     return index, name
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of the ValueError
+    # every other malformed state gets. Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         verify_digest(data)
@@ -387,19 +399,23 @@ class Image:
         self.relocations = self._relocations()
 
     def read(self, va, length, *, executable=False):
+        _require_fields(self, "data", "secs")
         off = file_offset(self.secs, len(self.data), va, length, executable=executable)
         return self.data[off:off + length]
 
     def offset(self, va, length=1, *, executable=False):
+        _require_fields(self, "data", "secs")
         return file_offset(self.secs, len(self.data), va, length, executable=executable)
 
     def owner(self, start, end):
+        _require_fields(self, "functions")
         rows = [(role, row) for role, (row, _) in self.functions.items()
                 if row['start'] <= start < end <= row['end']]
         require(len(rows) == 1, 'window is outside a unique selected FDE')
         return rows[0]
 
     def _relocations(self):
+        _require_fields(self, "data", "secs")
         matches = [s for s in self.secs if s['name'] == '.rela.dyn' and s['type'] == 4]
         require(len(matches) == 1, 'expected one file-backed .rela.dyn')
         sec = matches[0]
@@ -419,6 +435,7 @@ class Image:
         return kind, raw[:size], target
 
     def indirect(self, va):
+        _require_fields(self, "data", "secs", "relocations")
         raw = self.read(va, 6, executable=True)
         self.owner(va, va + 6)
         slot = decode_rip(raw, va, b'\xff\x15')
@@ -428,6 +445,7 @@ class Image:
         return raw, row
 
     def imported(self, va):
+        _require_fields(self, "data", "secs", "relocations")
         raw = self.read(va, 6, executable=True)
         self.owner(va, va + 6)
         slot = decode_rip(raw, va, b'\xff\x15')

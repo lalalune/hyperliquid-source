@@ -384,6 +384,11 @@ def _rip_target(data, site, insn_len):
 
 
 def _slot_call(data, site, slot, label):
+    # Bool site/slot, a bytearray/subclass data or a non-str
+    # label passed unchecked, so the slot pin could match
+    # the wrong call site or record a malformed label.
+    if type(data) is not bytes or type(site) is not int or type(slot) is not int or type(label) is not str:
+        raise ValueError('_slot_call requires exact bytes data, int site/slot and str label')
     raw = read(data, site, 6)[1]
     require(raw[:2] == b'\xff\x15', f'{label} is not a slot call')
     disp = struct.unpack('<i', raw[2:])[0]
