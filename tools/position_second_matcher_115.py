@@ -120,8 +120,13 @@ LEAS = {0x32d438f: (FIELD_TABLE, 0, None),
 
 
 def read_va(data, va, size):
-    if type(va) is not int or type(size) is not int:
-        raise ValueError('read_va requires exact int va/size')
+    # A negative size is not a native read width: it slipped the
+    # exact-int gate, passed va + size <= section end, and the
+    # slice data[off:off + size] silently returned b'' (or, when
+    # off + size wrapped negative, unrelated bytes) instead of
+    # refusing. Zero stays a legitimate empty read.
+    if type(va) is not int or type(size) is not int or size < 0:
+        raise ValueError('read_va requires exact int va/size with size >= 0')
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
