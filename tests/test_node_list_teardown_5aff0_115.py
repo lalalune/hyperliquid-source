@@ -156,3 +156,30 @@ def test_events_aliasing_node_list_refused_before_any_event():
     assert destroy(holder, events=events) is events
     assert events == [("free", 16), ("free", 16),
                       ("zero", 8), ("free_span", 8)]
+
+
+def test_refusals_do_not_render_untrusted_values():
+    # A malformed field whose __repr__ raises must still surface
+    # the model's static ValueError, not the repr's exception.
+    class Evil:
+        def __repr__(self):
+            raise RuntimeError("repr boom")
+
+    class EvilInt(int):
+        def __repr__(self):
+            raise RuntimeError("repr boom")
+
+    for holder in (
+            {"nodes": [], "begin": 1000, "count": EvilInt(1),
+             "inline": False},
+            _holder([], Evil(), 1),
+            _holder(Evil(), 1000, 1),
+            {Evil(): [], "begin": 1000, "count": 1, "inline": False}):
+        try:
+            destroy(holder)
+        except ValueError as exc:
+            str(exc).encode("utf-8")
+        else:
+            raise AssertionError("malformed holder did not raise")
+    assert destroy(_holder([], 1000, 1)) == [("zero", 8),
+                                             ("free_span", 8)]
