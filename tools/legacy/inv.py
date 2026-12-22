@@ -16,7 +16,8 @@ path, out_path = sys.argv[1], sys.argv[2]
 data = open(path, "rb").read()
 if len(data) < 64:  # ELF64 header size
     raise ValueError("malformed ELF: truncated header")
-assert data[:4] == b"\x7fELF" and data[4] == 2 and data[5] == 1, "expect ELF64 LE"
+if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
+    raise ValueError("malformed ELF: expect ELF64 LE")
 
 e_type, e_machine = struct.unpack_from("<HH", data, 0x10)
 e_entry, = struct.unpack_from("<Q", data, 0x18)
