@@ -612,5 +612,17 @@ class ExpectExactTests(_ut.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected bytes: checked fact"):
             TOOL_MOD.expect(b"x", b"y", "checked fact")
 
+
+class RequireSurrogate2245Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2245(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        import re010_claim_rewards_115 as _mod2245
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                _mod2245.require(ok, '\ud800')
+        _mod2245.require(True, 'checked fact')
+
 if __name__ == "__main__":
     _ut.main()
