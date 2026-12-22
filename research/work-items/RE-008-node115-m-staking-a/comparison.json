@@ -1,0 +1,147 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "frames": [
+    {
+      "start_va": "0x3c3b790",
+      "end_va": "0x3c3b8d5",
+      "size": "325",
+      "section": ".text",
+      "fde_va": "0xe534d0",
+      "cie_va": "0xca6ed8",
+      "lsda_va": "",
+      "unwind_index": "66823"
+    },
+    {
+      "start_va": "0x3d5dfb0",
+      "end_va": "0x3d5e1f8",
+      "size": "584",
+      "section": ".text",
+      "fde_va": "0x125d5c4",
+      "cie_va": "0x103d604",
+      "lsda_va": "0x305fac",
+      "unwind_index": "69255"
+    },
+    {
+      "start_va": "0x4556850",
+      "end_va": "0x4556a4d",
+      "size": "509",
+      "section": ".text",
+      "fde_va": "0xed0638",
+      "cie_va": "0xca6ed8",
+      "lsda_va": "",
+      "unwind_index": "83546"
+    }
+  ],
+  "caller": "0x3c3b8c2",
+  "calls": [
+    [
+      "0x3d5e093",
+      "0x64dfb50"
+    ],
+    [
+      "0x3d5e118",
+      "0x4556850"
+    ],
+    [
+      "0x3d5e1ea",
+      "0x64df4a0"
+    ],
+    [
+      "0x3d5e1f3",
+      "0x63f0a50"
+    ]
+  ],
+  "flags": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2024",
+    "--crate-type=cdylib",
+    "--crate-name=p",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=16",
+    "-Clto=thin",
+    "-Csave-temps",
+    "-Clinker=true",
+    "-Cllvm-args=-threads=2",
+    "-Cllvm-args=-inline-threshold=300",
+    "-Cllvm-args=-import-instr-limit=500",
+    "probe.rs",
+    "-o",
+    "lib.so"
+  ],
+  "source_sha256": "0e60f3473427bcd140215de66b04eba01ff8a8b66fef94a5c56d3e8912fcece1",
+  "symbol": "_ZN1p4paid17h02605e0f9dfb46f4E",
+  "fields": [
+    [
+      245,
+      9,
+      "memcmp"
+    ],
+    [
+      377,
+      4,
+      "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h18b885514d9d57a2E"
+    ],
+    [
+      561,
+      4,
+      "_Unwind_Resume"
+    ],
+    [
+      583,
+      9,
+      "_rjem_sdallocx"
+    ],
+    [
+      591,
+      4,
+      "_Unwind_Resume"
+    ]
+  ],
+  "trace": [
+    "3d5e156 mov rax, qword ptr [r13]",
+    "3d5e15a sub rax, qword ptr [rsp + 0x40]",
+    "3d5e15f jb 0x3d5e010",
+    "3d5e165 mov qword ptr [r13], rax",
+    "3d5e169 movaps xmm0, xmmword ptr [rsp + 0x40]",
+    "3d5e16e movaps xmm1, xmmword ptr [rsp + 0x50]",
+    "3d5e173 movaps xmmword ptr [rsp + 0x70], xmm1",
+    "3d5e178 movaps xmmword ptr [rsp + 0x60], xmm0",
+    "3d5e17d mov rax, qword ptr [rsp]",
+    "3d5e181 movups xmmword ptr [rax + 0x10], xmm1",
+    "3d5e185 movups xmmword ptr [rax], xmm0",
+    "3d5e188 add rax, 0x20",
+    "3d5e18c mov qword ptr [rsp], rax",
+    "3d5e190 jmp 0x3d5e010"
+  ],
+  "search_fields": [
+    [
+      68,
+      9,
+      "memcmp"
+    ],
+    [
+      232,
+      9,
+      "memcmp"
+    ],
+    [
+      282,
+      9,
+      "memcmp"
+    ],
+    [
+      408,
+      9,
+      "memcmp"
+    ],
+    [
+      462,
+      9,
+      "memcmp"
+    ]
+  ],
+  "search_raw_sha256": "c10079d73c84e5b42b86312d2cc2350696a618c1dbcaa3179e0cdddd877e2e1b",
+  "search_placed_sha256": "487dd1ca75340cfe63b7fc47453afebe7b643f31c428793d1baf6fdbb76f0e5b"
+}
