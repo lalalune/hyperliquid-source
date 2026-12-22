@@ -25,6 +25,16 @@ def require(condition, message):
         raise EvidenceError('require condition must be exact bool')
     if type(message) is not str:
         raise EvidenceError('require message must be exact str')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        # A lone-surrogate message is exact str, but the refusal
+        # carrying it cannot be rendered as UTF-8 evidence text:
+        # printing the EvidenceError crashes with a codec error
+        # that masks the checked fact. Refuse it up front, on
+        # both the passing and failing paths.
+        raise EvidenceError(
+            'require message must be UTF-8 encodable') from None
     if not condition:
         raise EvidenceError(message)
 
