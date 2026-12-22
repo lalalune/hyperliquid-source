@@ -467,6 +467,67 @@ class ArenaGrow:
                     "map slots spell one node chunk twice")
             seen.add(chunk)
 
+    def _live_descriptors(self, aux_throw=False):
+        """Refuse live descriptor slots holding no descriptor.
+
+        A deque node between start and finish is full, the start
+        node is full from start.cur to its end, and the finish
+        node is full from its start to finish.cur: every live
+        descriptor slot holds a constructed descriptor.  Without
+        this gate a middle map slot respelled to a chunk with no
+        contents entry, a chunk contents entry dropped, or one
+        live offset dropped from a chunk's contents made grow
+        return the region and advance the used counter while
+        elements() silently walked past the missing descriptors
+        (a whole middle node's 32 descriptors dropped, while
+        the auxiliary path's element count still counted them).
+        Only presence is checked here; the spelling of the
+        descriptors that are present is the contents gate's
+        surface.  ``aux_throw`` keeps the native order for
+        fabricated field arithmetic, exactly as in
+        ``_iterator_chunks``: the auxiliary path throws its
+        length_error / allocation-length exceptions from the
+        fields alone before any descriptor is read, so the
+        fabricated max_size/overflow states (whose spans name
+        no materialized contents at all) keep those throws.
+        Callers run ``_iterator_chunks`` first, so every index
+        in the span is materialized here.
+        """
+        if aux_throw:
+            return
+        chunks = _slot(self, "chunks")
+        if type(chunks) is not dict:
+            raise ValueError("chunks is not a dict: %r" % (chunks,))
+        map_address = _field(self, "map_address")
+        start_index = ((_field(self, "start_node") - map_address)
+                       & U64) // 8
+        finish_index = ((_field(self, "finish_node") - map_address)
+                        & U64) // 8
+        start_offset = (_field(self, "start_cur")
+                        - _field(self, "start_first")) & U64
+        finish_offset = (_field(self, "finish_cur")
+                         - _field(self, "finish_first")) & U64
+        for index in range(start_index, finish_index + 1):
+            lo = start_offset if index == start_index else 0
+            hi = finish_offset if index == finish_index \
+                else NODE_BYTES
+            if hi <= lo:
+                # A fully consumed start node (or an empty
+                # deque) spells no live descriptor slot, so
+                # its chunk needs no contents entry.
+                continue
+            chunk = self._map_slot(index)
+            contents = chunks.get(chunk)
+            if type(contents) is not dict:
+                raise ValueError(
+                    "map slot %d chunk spells no descriptor "
+                    "contents" % index)
+            for offset in range(lo, hi, DESCRIPTOR_BYTES):
+                if offset not in contents:
+                    raise ValueError(
+                        "live descriptor slot %d of map slot %d "
+                        "holds no descriptor" % (offset, index))
+
     def _aux_throws(self):
         """Whether the auxiliary path throws from the fields
         alone (max_size, then the map-growth size check) before
@@ -663,7 +724,9 @@ class ArenaGrow:
             _hook(hooks, "munmap")
             aux = _field(self, "finish_cur") \
                 == _field(self, "finish_last") - DESCRIPTOR_BYTES
-            self._iterator_chunks(aux and self._aux_throws())
+            aux_throw = aux and self._aux_throws()
+            self._iterator_chunks(aux_throw)
+            self._live_descriptors(aux_throw)
             if aux:
                 _hook(hooks, "operator_new")
             tracker = _slot(self, "notify")
@@ -712,6 +775,7 @@ class ArenaGrow:
             raise ValueError("chunks is not a dict: %r" % (chunks,))
         self._iterator_geometry()
         self._iterator_chunks()
+        self._live_descriptors()
         index = first_index
         while index <= last_index:
             chunk = self._map_slot(index)
