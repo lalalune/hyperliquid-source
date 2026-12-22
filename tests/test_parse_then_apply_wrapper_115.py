@@ -1,6 +1,8 @@
 """Tests for the node #115 parse-then-apply wrapper model (RE-001)."""
 import os
 import sys
+from decimal import Decimal
+from fractions import Fraction
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -254,7 +256,7 @@ def test_numeric_arg5_spellings_refuse_on_value_parse_path():
     class EvilInt(int):
         pass
 
-    for bad in (False, True, 0.0, 1.5, EvilInt(0)):
+    for bad in (False, True, 0.0, 1.5, EvilInt(0), Decimal(0), Fraction(0), complex(0), Decimal(1)):
         try:
             parse_then_apply("max_open_files=1", TYPE_INFO, arg5=bad)
         except ValueError:
