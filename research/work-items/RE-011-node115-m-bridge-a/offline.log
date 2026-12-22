@@ -1,0 +1,33 @@
+0x283cc50 0x283cd48 call qword ptr [rip + 0x3ca9ce2] -> 0x64e6a30 -> 0x44d6400, 0x283cdc1 cmp al, 6
+0x285eb90 0x285ed03 call qword ptr [rip + 0x3c87d27] -> 0x64e6a30 -> 0x44d6400, 0x285ed8b cmp al, 6
+FDE [0x44d6400,0x44d667c) 636 bytes
+44d643b 49bacccccccccccccc0c movabs r10, 0xccccccccccccccc
+44d6448 731a jae 0x44d6464
+44d6455 66c7003900 mov word ptr [rax], 0x39
+44d645a c6400200 mov byte ptr [rax + 2], 0
+44d645e 44885003 mov byte ptr [rax + 3], r10b
+44d6464 66c7005401 mov word ptr [rax], 0x154
+44d648b 767e jbe 0x44d650b
+44d64b5 715e jno 0x44d6515
+44d64f0 e80b820eff call 0x35be700
+44d650b 66c7002f00 mov word ptr [rax], 0x2f
+44d6536 e8e5010800 call 0x4556720
+44d65ad e8ce7ca3ff call 0x3f0e280
+44d65d7 e89480a3ff call 0x3f0e670
+44d65df 41c6454006 mov byte ptr [r13 + 0x40], 6
+44d65e4 6641c74500a201 mov word ptr [r13], 0x1a2
+44d660b e86080a3ff call 0x3f0e670
+44d6661 6641c74500a201 mov word ptr [r13], 0x1a2
+44d6670 6641c745002e00 mov word ptr [r13], 0x2e
+unlinked 07ae6e34b1a022a53c6d890a7ef7792ee58e6ec56c390251684624f7e5a3f8cd target 59d3e66d9be4d324804cdd528297513c47150218bc128edf9c277125a143f198
+PLT32 +0xe6 tree -> 0x35be700
+PLT32 +0x160 known -> 0x3f0e280
+PLT32 +0x18a decide -> 0x3f0e670
+PLT32 +0x1b2 flat -> 0x4556720
+PLT32 +0x1dd decide -> 0x3f0e670
+placed 249a2d456a86c0a98fb496868558a70f56f55da9831602e4db1b0cf8a94b98e8 equal at same offset 121 of 636 candidate 521
+rejected candidate None tag 6 -> 5 5
+ABI cases 136 trace+output 96ce55672f4d1b56eac31379350e4c329fde7e32e30824d7c591ecd3f7a7375c all instruction starts target/probe 146 121
+votes 1105 both equal oracle 55f8528732119bcefce4c6f56672bea81f99506e9a0a0624ec6e042986427481
+rejected target limit jae to ja usd_922337203685477580
+rejected target pruned jbe to jb block_100_pruned_100
