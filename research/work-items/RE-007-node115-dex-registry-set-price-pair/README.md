@@ -46,3 +46,8 @@ Controls (offline.log): `--cfg px0` (pair at V + 0) and `--cfg no_size_hint` (no
 `size_hint` on the L1Map iterator) break both collect helpers and leave the three main
 windows qualified; `--cfg direct` (write the slots in place, no Vec) gives 440 B against 525
 for the three main windows.
+
+Registration note (2026-12-22): the Vec collect copies 0x234d370 and 0x5b97860 were registered first, also from
+source and relocation-qualified, by RE-007-i3920-dex-pair-target-collect, so this packet registers only its three setter
+windows (1575 B). That packet's rows for the setters 0x2bf2a60 and 0x54cf1b0 did not qualify (two stack stores in a
+different order); the qualified rebuilds from this packet replace them in the registry.
