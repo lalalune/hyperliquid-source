@@ -389,6 +389,12 @@ begin with the new one.
 - abci dependency tags of commit 25590b159b (issue #3923, 2026-12-19) are recorded the same way: eight abci windows that copy rust-core or
   rust-std code (`0x24a7460`, `0x5615af0`, `0x5b16ef0`, `0x2930210`, `0x2930b30`, `0x3d95590`, `0x41c70d0`, `0x41d4490`) keep component abci
   but gained a dependency tag, which removed them from the abci relocation replays.
+- action-wire-lead review (issue 3912, 2026-12-19) moved 172 windows (78,790 B) to action-wire, appended to `moved-windows.tsv`:
+  the field visitors of 19 `payload` types (staking 82, bridge 20, fees 20, vaults 20, exchange 10, orderbook 10, risk 10).
+  Each loads the `FIELDS` slice of its type and is called only by that type's decoder, which this packet already assigns to
+  action-wire by `own-type`. Labels now name the calling decoder's type (old labels are in `moved-windows.tsv`). Ids, extents,
+  sources and evidence are unchanged. Evidence: `payload_moves.py` and `payload-moves.tsv` in
+  [RE-010 action-wire owned inventory](../RE-010-node115-action-wire-owned-inventory/README.md).
 
 Three label-only `Chain` candidates were checked through their specialized `variant_seed` callees and relocated variant-name tables (issue #11362). Only `0x268fe60` is `Chain` and moves to constants. `0x23c1930` is `GovCategory` and stays in action-wire; `0x2690710` is `BoleOperation` and moves to exchange. The two mislabels are corrected. The shared 643-byte outer body is only a shape match and is not used as type evidence. See [RE-001-node115-chain-decoder-owners](../RE-001-node115-chain-decoder-owners/README.md).
 

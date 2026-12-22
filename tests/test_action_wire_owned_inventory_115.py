@@ -28,6 +28,12 @@ class OwnedInventory(unittest.TestCase):
             self.assertIsNone(progress["total_function_windows"])
             self.assertFalse(progress["gates"]["identity"])
 
+    def test_payload_field_visitors_moved(self):
+        run = subprocess.run([sys.executable, "-B", str(PACKET / "payload_moves.py"), "--self-test"],
+                             capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout[-2000:] + run.stderr)
+        self.assertIn("payload moves 172 table matches registry carries 172", run.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,93 +1,1074 @@
+command: python3 -B research/work-items/RE-010-node115-action-wire-owned-inventory/gen_types.py
+types 37
+exit: 0
+command: python3 -B research/work-items/RE-010-node115-action-wire-owned-inventory/payload_moves.py --self-test
+from bridge 20 windows 7056 bytes
+from exchange 10 windows 3835 bytes
+from fees 20 windows 9775 bytes
+from orderbook 10 windows 4456 bytes
+from risk 10 windows 3523 bytes
+from staking 82 windows 36678 bytes
+from vaults 20 windows 7467 bytes
+move 0x23be1e0 staking GovVoteAction GovVoteAction 0x20ea750
+move 0x23be450 staking GovVoteAction GovVoteAction 0x20aedb0
+move 0x23be6b0 staking GovVoteAction GovVoteAction 0x20ea750
+move 0x23be780 staking GovVoteAction GovVoteAction 0x20aedb0
+move 0x23bf5b0 staking CWithdrawAction CDepositAction/CWithdrawAction 0x205e2b0 0x2112230
+move 0x23bf7e0 staking CWithdrawAction CDepositAction/CWithdrawAction 0x20365d0 0x204c8a0
+move 0x23bfa10 staking CWithdrawAction CDepositAction/CWithdrawAction 0x20365d0 0x204c8a0
+move 0x23bfad0 staking CWithdrawAction CDepositAction/CWithdrawAction 0x205e2b0 0x2112230
+move 0x23c1fa0 staking GovProposeAction GovProposeAction 0x2031030
+move 0x23c22b0 staking GovProposeAction GovProposeAction 0x20cd990
+move 0x23c25d0 staking GovProposeAction GovProposeAction 0x2031030
+move 0x23c26e0 staking GovProposeAction GovProposeAction 0x20cd990
+move 0x23c3830 staking TokenDelegateAction TokenDelegateAction 0x209a090
+move 0x23c3b50 staking TokenDelegateAction TokenDelegateAction 0x20b8950
+move 0x23c3e60 staking TokenDelegateAction TokenDelegateAction 0x20b8950
+move 0x23c3f80 staking TokenDelegateAction TokenDelegateAction 0x209a090
+move 0x23c44c0 fees StartFeeTrialAction StartFeeTrialAction 0x202d010
+move 0x23c47d0 fees StartFeeTrialAction StartFeeTrialAction 0x2117d20
+move 0x23c4af0 fees StartFeeTrialAction StartFeeTrialAction 0x2117d20
+move 0x23c4be0 fees StartFeeTrialAction StartFeeTrialAction 0x202d010
+move 0x23c7190 fees ApproveBuilderFeeAction ApproveBuilderFeeAction 0x207f3d0
+move 0x23c7460 fees ApproveBuilderFeeAction ApproveBuilderFeeAction 0x2044820
+move 0x23c7720 fees ApproveBuilderFeeAction ApproveBuilderFeeAction 0x207f3d0
+move 0x23c7800 fees ApproveBuilderFeeAction ApproveBuilderFeeAction 0x2044820
+move 0x23ca030 exchange ConvertToMultiSigUserAction ConvertToMultiSigUserAction 0x20d84e0
+move 0x23ca290 exchange ConvertToMultiSigUserAction ConvertToMultiSigUserAction 0x21057b0
+move 0x23ca4e0 exchange ConvertToMultiSigUserAction ConvertToMultiSigUserAction 0x20d84e0
+move 0x23ca590 exchange ConvertToMultiSigUserAction ConvertToMultiSigUserAction 0x21057b0
+move 0x2744d70 risk SetGlobalAction SetGlobalAction 0x2095900
+move 0x2744f70 risk SetGlobalAction SetGlobalAction 0x2076110
+move 0x2745170 risk SetGlobalAction SetGlobalAction 0x2076110
+move 0x2745230 risk SetGlobalAction SetGlobalAction 0x2095900
+move 0x2880d70 vaults CreateVaultAction CreateVaultAction 0x2080ee0
+move 0x2880fc0 vaults CreateVaultAction CreateVaultAction 0x20f9610
+move 0x2881200 vaults CreateVaultAction CreateVaultAction 0x20f9610
+move 0x2881300 vaults CreateVaultAction CreateVaultAction 0x2080ee0
+move 0x288c380 orderbook TrailingStopOrderAction TrailingStopOrderAction 0x20e2f90
+move 0x288c5f0 orderbook TrailingStopOrderAction TrailingStopOrderAction 0x2027be0
+move 0x288c870 orderbook TrailingStopOrderAction TrailingStopOrderAction 0x20e2f90
+move 0x288c990 orderbook TrailingStopOrderAction TrailingStopOrderAction 0x2027be0
+move 0x288d880 vaults SubAccountSpotTransferAction SubAccountSpotTransferAction 0x2038f40
+move 0x288da70 vaults SubAccountSpotTransferAction SubAccountSpotTransferAction 0x20328a0
+move 0x288dc50 vaults SubAccountSpotTransferAction SubAccountSpotTransferAction 0x20328a0
+move 0x288dd30 vaults SubAccountSpotTransferAction SubAccountSpotTransferAction 0x2038f40
+move 0x288ddf0 bridge ValidatorSignWithdrawalAction ValidatorSignWithdrawalAction 0x21076e0
+move 0x288dfe0 bridge ValidatorSignWithdrawalAction ValidatorSignWithdrawalAction 0x2103700
+move 0x288e1c0 bridge ValidatorSignWithdrawalAction ValidatorSignWithdrawalAction 0x2103700
+move 0x288e2b0 bridge ValidatorSignWithdrawalAction ValidatorSignWithdrawalAction 0x21076e0
+move 0x288e5a0 bridge VoteEthFinalizedWithdrawalAction VoteEthFinalizedWithdrawalAction 0x206d880
+move 0x288e790 bridge VoteEthFinalizedWithdrawalAction VoteEthFinalizedWithdrawalAction 0x20a71a0
+move 0x288e970 bridge VoteEthFinalizedWithdrawalAction VoteEthFinalizedWithdrawalAction 0x206d880
+move 0x288ea50 bridge VoteEthFinalizedWithdrawalAction VoteEthFinalizedWithdrawalAction 0x20a71a0
+move 0x2d13000 staking CUserModifyAction CUserModifyAction 0x20c68e0
+move 0x2d132f0 staking CUserModifyAction CUserModifyAction 0x20a8330
+move 0x2d135d0 staking CUserModifyAction CUserModifyAction 0x20a8330
+move 0x2d136b0 staking CUserModifyAction CUserModifyAction 0x20c68e0
+move 0x2d144f0 staking LinkStakingUserAction LinkStakingUserAction 0x2018560
+move 0x2d14790 staking LinkStakingUserAction LinkStakingUserAction 0x2046db0
+move 0x2d14a40 staking LinkStakingUserAction LinkStakingUserAction 0x2046db0
+move 0x2d14b10 staking LinkStakingUserAction LinkStakingUserAction 0x2018560
+move 0x2d14d80 staking RegisterValidatorAction RegisterValidatorAction 0x206f370
+move 0x2d15020 staking RegisterValidatorAction RegisterValidatorAction 0x200f0d0
+move 0x2d152b0 staking RegisterValidatorAction RegisterValidatorAction 0x200f0d0
+move 0x2d153c0 staking RegisterValidatorAction RegisterValidatorAction 0x206f370
+move 0x2d154b0 staking StakingLinkDisableTradingUserAction StakingLinkDisableTradingUserAction 0x20c1b20
+move 0x2d15730 staking StakingLinkDisableTradingUserAction StakingLinkDisableTradingUserAction 0x209ca80
+move 0x2d159b0 staking StakingLinkDisableTradingUserAction StakingLinkDisableTradingUserAction 0x20c1b20
+move 0x2d15a70 staking StakingLinkDisableTradingUserAction StakingLinkDisableTradingUserAction 0x209ca80
+move 0x3668e70 fees StartFeeTrialAction StartFeeTrialAction 0x3a6c140
+move 0x3669180 fees StartFeeTrialAction StartFeeTrialAction 0x3a19500
+move 0x36694a0 fees StartFeeTrialAction StartFeeTrialAction 0x3a6c140
+move 0x36695a0 fees StartFeeTrialAction StartFeeTrialAction 0x3a19500
+move 0x3bd6550 risk SetGlobalAction SetGlobalAction 0x3a30950
+move 0x3bd6750 risk SetGlobalAction SetGlobalAction 0x3a651e0
+move 0x3bd6950 risk SetGlobalAction SetGlobalAction 0x3a30950
+move 0x3bd6a10 risk SetGlobalAction SetGlobalAction 0x3a651e0
+move 0x4451b70 staking GovVoteAction GovVoteAction 0x3a457c0
+move 0x4451de0 staking GovVoteAction GovVoteAction 0x39b7d30
+move 0x4452040 staking GovVoteAction GovVoteAction 0x3a457c0
+move 0x4452110 staking GovVoteAction GovVoteAction 0x39b7d30
+move 0x4452970 staking CWithdrawAction CDepositAction/CWithdrawAction 0x39e6090 0x3a20c80
+move 0x4452ba0 staking CWithdrawAction CDepositAction/CWithdrawAction 0x3a10300 0x3a3d220
+move 0x4452dd0 staking CWithdrawAction CDepositAction/CWithdrawAction 0x3a10300 0x3a3d220
+move 0x4452e80 staking CWithdrawAction CDepositAction/CWithdrawAction 0x39e6090 0x3a20c80
+move 0x4455050 staking GovProposeAction GovProposeAction 0x3a4eaf0
+move 0x4455370 staking GovProposeAction GovProposeAction 0x39c12b0
+move 0x4455680 staking GovProposeAction GovProposeAction 0x39c12b0
+move 0x4455790 staking GovProposeAction GovProposeAction 0x3a4eaf0
+move 0x4456390 staking CUserModifyAction CUserModifyAction 0x39f4130
+move 0x4456680 staking CUserModifyAction CUserModifyAction 0x39f96c0
+move 0x4456960 staking CUserModifyAction CUserModifyAction 0x39f4130
+move 0x4456a20 staking CUserModifyAction CUserModifyAction 0x39f96c0
+move 0x4459460 staking TokenDelegateAction TokenDelegateAction 0x3a81220
+move 0x4459770 staking TokenDelegateAction TokenDelegateAction 0x39f7ad0
+move 0x4459a90 staking TokenDelegateAction TokenDelegateAction 0x39f7ad0
+move 0x4459ba0 staking TokenDelegateAction TokenDelegateAction 0x3a81220
+move 0x445e4c0 staking LinkStakingUserAction LinkStakingUserAction 0x39a05e0
+move 0x445e760 staking LinkStakingUserAction LinkStakingUserAction 0x3a924d0
+move 0x445ea10 staking LinkStakingUserAction LinkStakingUserAction 0x39a05e0
+move 0x445eb00 staking LinkStakingUserAction LinkStakingUserAction 0x3a924d0
+move 0x4460c00 staking RegisterValidatorAction RegisterValidatorAction 0x39d3550
+move 0x4460ea0 staking RegisterValidatorAction RegisterValidatorAction 0x39fba70
+move 0x4461130 staking RegisterValidatorAction RegisterValidatorAction 0x39fba70
+move 0x4461240 staking RegisterValidatorAction RegisterValidatorAction 0x39d3550
+move 0x4461390 fees ApproveBuilderFeeAction ApproveBuilderFeeAction 0x3a33170
+move 0x4461650 fees ApproveBuilderFeeAction ApproveBuilderFeeAction 0x3a42540
+move 0x4461920 fees ApproveBuilderFeeAction ApproveBuilderFeeAction 0x3a33170
+move 0x4461a20 fees ApproveBuilderFeeAction ApproveBuilderFeeAction 0x3a42540
+move 0x4464e30 exchange ConvertToMultiSigUserAction ConvertToMultiSigUserAction 0x3a82390
+move 0x4465090 exchange ConvertToMultiSigUserAction ConvertToMultiSigUserAction 0x3993720
+move 0x44652e0 exchange ConvertToMultiSigUserAction ConvertToMultiSigUserAction 0x3a82390
+move 0x4465390 exchange ConvertToMultiSigUserAction ConvertToMultiSigUserAction 0x3993720
+move 0x4465b00 bridge ValidatorSignWithdrawalAction ValidatorSignWithdrawalAction 0x39dae00
+move 0x4465ce0 bridge ValidatorSignWithdrawalAction ValidatorSignWithdrawalAction 0x3a8b1f0
+move 0x4465ed0 bridge ValidatorSignWithdrawalAction ValidatorSignWithdrawalAction 0x39dae00
+move 0x4465fc0 bridge ValidatorSignWithdrawalAction ValidatorSignWithdrawalAction 0x3a8b1f0
+move 0x44662f0 bridge VoteEthFinalizedWithdrawalAction VoteEthFinalizedWithdrawalAction 0x3a0b8e0
+move 0x44664d0 bridge VoteEthFinalizedWithdrawalAction VoteEthFinalizedWithdrawalAction 0x3a765d0
+move 0x44666c0 bridge VoteEthFinalizedWithdrawalAction VoteEthFinalizedWithdrawalAction 0x3a0b8e0
+move 0x44667b0 bridge VoteEthFinalizedWithdrawalAction VoteEthFinalizedWithdrawalAction 0x3a765d0
+move 0x4466a30 staking StakingLinkDisableTradingUserAction StakingLinkDisableTradingUserAction 0x39ac670
+move 0x4466cb0 staking StakingLinkDisableTradingUserAction StakingLinkDisableTradingUserAction 0x39ee6e0
+move 0x4466f30 staking StakingLinkDisableTradingUserAction StakingLinkDisableTradingUserAction 0x39ee6e0
+move 0x4467000 staking StakingLinkDisableTradingUserAction StakingLinkDisableTradingUserAction 0x39ac670
+move 0x4690e00 vaults CreateVaultAction CreateVaultAction 0x3a88d40
+move 0x4691040 vaults CreateVaultAction CreateVaultAction 0x3a08700
+move 0x4691290 vaults CreateVaultAction CreateVaultAction 0x3a08700
+move 0x4691380 vaults CreateVaultAction CreateVaultAction 0x3a88d40
+move 0x46962c0 orderbook TrailingStopOrderAction TrailingStopOrderAction 0x3a8cb60
+move 0x4696530 orderbook TrailingStopOrderAction TrailingStopOrderAction 0x398df80
+move 0x46967b0 orderbook TrailingStopOrderAction TrailingStopOrderAction 0x3a8cb60
+move 0x46968d0 orderbook TrailingStopOrderAction TrailingStopOrderAction 0x398df80
+move 0x4697c40 vaults SubAccountSpotTransferAction SubAccountSpotTransferAction 0x3991f50
+move 0x4697e30 vaults SubAccountSpotTransferAction SubAccountSpotTransferAction 0x39d4d90
+move 0x4698010 vaults SubAccountSpotTransferAction SubAccountSpotTransferAction 0x39d4d90
+move 0x46980f0 vaults SubAccountSpotTransferAction SubAccountSpotTransferAction 0x3991f50
+move 0x5176380 fees StartFeeTrialAction StartFeeTrialAction 0x56ae7d0
+move 0x51766a0 fees StartFeeTrialAction StartFeeTrialAction 0x56ae7d0
+move 0x5176920 orderbook TrailingStopOrderAction TrailingStopOrderAction 0x56c70d0
+move 0x5176ba0 orderbook TrailingStopOrderAction TrailingStopOrderAction 0x56c70d0
+move 0x5354340 staking CWithdrawAction CWithdrawAction 0x5704dc0
+move 0x5354570 staking CWithdrawAction CWithdrawAction 0x5704dc0
+move 0x5354620 risk SetGlobalAction SetGlobalAction 0x56cfd70
+move 0x5354820 risk SetGlobalAction SetGlobalAction 0x56cfd70
+move 0x5358cc0 vaults CreateVaultAction CreateVaultAction 0x56aa8a0
+move 0x5358f10 vaults CreateVaultAction CreateVaultAction 0x56aa8a0
+move 0x535a030 staking TokenDelegateAction TokenDelegateAction 0x56e0ed0
+move 0x535a350 staking TokenDelegateAction TokenDelegateAction 0x56e0ed0
+move 0x535cb50 vaults SubAccountSpotTransferAction SubAccountSpotTransferAction 0x5726cb0
+move 0x535cd40 vaults SubAccountSpotTransferAction SubAccountSpotTransferAction 0x5726cb0
+move 0x535d140 bridge VoteEthFinalizedWithdrawalAction VoteEthFinalizedWithdrawalAction 0x56d9d70
+move 0x535d330 bridge VoteEthFinalizedWithdrawalAction VoteEthFinalizedWithdrawalAction 0x56d9d70
+move 0x58d7000 staking GovVoteAction GovVoteAction 0x5728480
+move 0x58d7270 staking GovVoteAction GovVoteAction 0x5728480
+move 0x58d77e0 staking CWithdrawAction CDepositAction 0x56e4690
+move 0x58d7a10 staking CWithdrawAction CDepositAction 0x56e4690
+move 0x58d8800 staking GovProposeAction GovProposeAction 0x56f3d50
+move 0x58d8b20 staking GovProposeAction GovProposeAction 0x56f3d50
+move 0x58d8d80 staking CUserModifyAction CUserModifyAction 0x56ca0b0
+move 0x58d9070 staking CUserModifyAction CUserModifyAction 0x56ca0b0
+move 0x58d9b10 staking LinkStakingUserAction LinkStakingUserAction 0x56a6e80
+move 0x58d9dc0 staking LinkStakingUserAction LinkStakingUserAction 0x56a6e80
+move 0x58da780 staking RegisterValidatorAction RegisterValidatorAction 0x56f5ca0
+move 0x58daa20 staking RegisterValidatorAction RegisterValidatorAction 0x56f5ca0
+move 0x58dab10 fees ApproveBuilderFeeAction ApproveBuilderFeeAction 0x57251a0
+move 0x58dade0 fees ApproveBuilderFeeAction ApproveBuilderFeeAction 0x57251a0
+move 0x58dbba0 exchange ConvertToMultiSigUserAction ConvertToMultiSigUserAction 0x5734d60
+move 0x58dbe00 exchange ConvertToMultiSigUserAction ConvertToMultiSigUserAction 0x5734d60
+move 0x58dc000 bridge ValidatorSignWithdrawalAction ValidatorSignWithdrawalAction 0x56bf290
+move 0x58dc1f0 bridge ValidatorSignWithdrawalAction ValidatorSignWithdrawalAction 0x56bf290
+move 0x58dc470 staking StakingLinkDisableTradingUserAction StakingLinkDisableTradingUserAction 0x5702fa0
+move 0x58dc6f0 staking StakingLinkDisableTradingUserAction StakingLinkDisableTradingUserAction 0x5702fa0
+payload moves 172 table matches registry carries 172
+exit: 0
 command: python3 -B research/work-items/RE-010-node115-action-wire-owned-inventory/inventory.py --self-test
-base-instance 2 2732
-caller-only 330 239017
-lead 541 552375
-lead-library 312 524452
-library-instance 224 301652
+base-instance 1 2283
+caller-only 100 116850
+lead 211 213672
+lead-library 169 254225
+library-instance 79 220119
 mixed-source 3 135006
-other-source 42 67427
-registered 3691 3551066
-type-strings 2 17740
-functions 5147 inventory matches
+other-source 29 55508
+registered 4367 4163109
+source-path 2 2130
+type-library 8 51702
+type-strings 7 6299
+functions 4976 inventory matches
 registered since the snapshot: action-wire 0 elsewhere 0
 action-wire windows no longer registered to action-wire: 0
-variant names Action 0x273bf30 6/92 - callers 0x2e3ed10
-variant names OutcomeDeployOperation 0x275bd60 5/13 - callers 0x25a05d0
-variant names OutcomeDeployOperation 0x275bf40 5/13 - callers 0x2257290,0x2d1bd20
-variant names OutcomeDeployOperation 0x275c010 5/13 - callers 0x2532d50,0x2d1ba10
+variant names SettleOutcomeArgs 0x1b486b0 5/5 - callers 0x19bd520,0x2884690
+variant names SettleOutcomeArgs 0x1f93ba0 5/5 - callers 0x1e2cc80,0x29067b0
+variant names RegisterValidatorAction 0x200f0d0 5/5 - callers 0x2b817d0,0x2bd34f0
+variant names LinkStakingUserAction 0x2018560 5/5 - callers 0x2b817d0,0x2bd34f0
+variant names UserDexAbstractionAction 0x201a3e0 5/5 - callers 0x2b817d0,0x2bd34f0
+variant names UserSetAbstractionAction 0x201b480 5/5 - callers 0x2b817d0,0x2bd34f0
+variant names AgentSendAssetAction 0x201e360 5/7 - callers 0x2b817d0,0x2bd34f0
+variant names SendAssetAction 0x201e360 7/9 - callers 0x2b817d0,0x2bd34f0
+variant names SendToEvmWithDataAction 0x201e360 11/11 - callers 0x2b817d0,0x2bd34f0
+variant names SpotSendAction 0x201e360 5/6 - callers 0x2b817d0,0x2bd34f0
+variant names SpotSendAction 0x2020930 5/6 - callers 0x2b817d0,0x2bd34f0
+variant names UsdSendAction 0x2020930 5/5 - callers 0x2b817d0,0x2bd34f0
+variant names TrailingStopOrderAction 0x2027be0 5/6 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names GovProposeAction 0x2031030 6/6 - callers 0x2b817d0,0x2bd34f0
+variant names UserSetAbstractionAction 0x2040050 5/5 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names SendAssetAction 0x2042560 5/9 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names SpotSendAction 0x2042560 6/6 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names UsdSendAction 0x2042560 5/5 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names ApproveBuilderFeeAction 0x2044820 5/5 - callers 0x2b817d0,0x2bd34f0
+variant names AgentSendAssetAction 0x2045d70 5/7 - callers 0x2b817d0,0x2bd34f0
+variant names SendAssetAction 0x2045d70 5/9 - callers 0x2b817d0,0x2bd34f0
+variant names SystemSendAssetAction 0x2045d70 6/6 - callers 0x2b817d0,0x2bd34f0
+variant names LinkStakingUserAction 0x2046db0 5/5 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names SendAssetAction 0x20490b0 5/9 - callers 0x2b817d0,0x2bd34f0
+variant names SpotSendAction 0x20490b0 6/6 - callers 0x2b817d0,0x2bd34f0
+variant names UsdSendAction 0x20490b0 5/5 - callers 0x2b817d0,0x2bd34f0
+variant names AgentSendAssetAction 0x2052980 7/7 - callers 0x2b817d0,0x2bd34f0
+variant names SendAssetAction 0x2052980 7/9 - callers 0x2b817d0,0x2bd34f0
+variant names UserDexAbstractionAction 0x2054920 5/5 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names ApproveAgentAction3 0x205f6e0 5/5 - callers 0x2b817d0,0x2bd34f0
+variant names VoteEthFinalizedWithdrawalAction 0x206d880 5/5 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names RegisterValidatorAction 0x206f370 5/5 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names ApproveAgentAction3 0x20779b0 5/5 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names SettleOutcomeArgs 0x207a280 5/5 - callers 0x1fedb90,0x2883c50
+variant names ApproveBuilderFeeAction 0x207f3d0 5/5 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names CreateVaultAction 0x2080ee0 5/5 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names UsdClassTransferAction 0x2085050 5/5 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names UserDexAbstractionAction 0x2094150 5/5 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names TokenDelegateAction 0x209a090 6/6 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names SpotSendAction 0x209e2f0 5/6 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names UsdSendAction 0x209e2f0 5/5 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names SpotSendAction 0x20a3c70 5/6 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names UsdSendAction 0x20a3c70 5/5 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names VoteEthFinalizedWithdrawalAction 0x20a71a0 5/5 - callers 0x2b817d0,0x2bd34f0
+variant names AgentSendAssetAction 0x20a9130 5/7 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names SendAssetAction 0x20a9130 7/9 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names SendToEvmWithDataAction 0x20a9130 11/11 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names SpotSendAction 0x20a9130 5/6 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names AgentSendAssetAction 0x20b3540 5/7 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names SendAssetAction 0x20b3540 5/9 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names SystemSendAssetAction 0x20b3540 6/6 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names SpotSendAction 0x20b5640 5/6 - callers 0x2b817d0,0x2bd34f0
+variant names UsdSendAction 0x20b5640 5/5 - callers 0x2b817d0,0x2bd34f0
+variant names TokenDelegateAction 0x20b8950 6/6 - callers 0x2b817d0,0x2bd34f0
+variant names GovProposeAction 0x20cd990 6/6 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names AgentSendAssetAction 0x20d9cc0 7/7 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names SendAssetAction 0x20d9cc0 7/9 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names AgentSendAssetAction 0x20e0200 7/7 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names SendAssetAction 0x20e0200 9/9 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names SendToEvmWithDataAction 0x20e0200 6/11 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names SpotSendAction 0x20e0200 5/6 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names TrailingStopOrderAction 0x20e2f90 5/6 - callers 0x2b817d0,0x2bd34f0
+variant names UserDexAbstractionAction 0x20e7d40 5/5 - callers 0x2b817d0,0x2bd34f0
+variant names SettleOutcomeArgs 0x20ebda0 5/5 - callers 0x1feb3b0,0x2884a70
+variant names UsdClassTransferAction 0x20f6fb0 5/5 - callers 0x2b817d0,0x2bd34f0
+variant names CreateVaultAction 0x20f9610 5/5 - callers 0x2b817d0,0x2bd34f0
+variant names AgentSendAssetAction 0x20fc5d0 7/7 - callers 0x2b817d0,0x2bd34f0
+variant names SendAssetAction 0x20fc5d0 9/9 - callers 0x2b817d0,0x2bd34f0
+variant names SendToEvmWithDataAction 0x20fc5d0 6/11 - callers 0x2b817d0,0x2bd34f0
+variant names SpotSendAction 0x20fc5d0 5/6 - callers 0x2b817d0,0x2bd34f0
+variant names ValidatorSignWithdrawalAction 0x2103700 5/5 - callers 0x2b817d0,0x2bd34f0
+variant names ValidatorSignWithdrawalAction 0x21076e0 5/5 - callers 0x2b84370,0x2bd6140,0x2bd8480
+variant names AgentSendAssetAction 0x2406a50 6/7 registered callers 0x2bce570
+variant names SendAssetAction 0x2406a50 8/9 registered callers 0x2bce570
+variant names SendToEvmWithDataAction 0x2406a50 5/11 registered callers 0x2bce570
+variant names AgentSendAssetAction 0x2406da0 7/7 registered callers 0x2bc95f0
+variant names SendAssetAction 0x2406da0 9/9 registered callers 0x2bc95f0
+variant names SendToEvmWithDataAction 0x2406da0 6/11 registered callers 0x2bc95f0
+variant names SpotSendAction 0x2406da0 5/6 registered callers 0x2bc95f0
+variant names AgentSendAssetAction 0x2407020 7/7 registered callers 0x2bd0ef0
+variant names SendAssetAction 0x2407020 9/9 registered callers 0x2bd0ef0
+variant names SendToEvmWithDataAction 0x2407020 6/11 registered callers 0x2bd0ef0
+variant names SpotSendAction 0x2407020 5/6 registered callers 0x2bd0ef0
+variant names AgentSendAssetAction 0x2407270 6/7 registered callers 0x2bcbbf0
+variant names SendAssetAction 0x2407270 6/9 registered callers 0x2bcbbf0
+variant names GovProposeAction 0x2407710 5/6 registered callers 0x2bc95f0
+variant names GovProposeAction 0x24078f0 5/6 registered callers 0x2bd0ef0
+variant names GovProposeAction 0x2407a90 5/6 caller-only callers 0x2bce570
+variant names TokenDelegateAction 0x24086b0 6/6 registered callers 0x2bc95f0
+variant names TokenDelegateAction 0x2408930 6/6 registered callers 0x2bd0ef0
+variant names TokenDelegateAction 0x2408f80 6/6 registered callers 0x2bce570
+variant names AgentSendAssetAction 0x2409a20 7/7 registered callers 0x2bce570
+variant names SendAssetAction 0x2409a20 7/9 registered callers 0x2bce570
+variant names AgentSendAssetAction 0x2409cc0 7/7 registered callers 0x2bc95f0
+variant names SendAssetAction 0x2409cc0 7/9 registered callers 0x2bc95f0
+variant names AgentSendAssetAction 0x240a260 7/7 registered callers 0x2bd0ef0
+variant names SendAssetAction 0x240a260 7/9 registered callers 0x2bd0ef0
+variant names UsdClassTransferAction 0x240a9f0 5/5 registered callers 0x2bc95f0
+variant names UsdClassTransferAction 0x240abc0 5/5 registered callers 0x2bd0ef0
+variant names UsdClassTransferAction 0x240b170 5/5 registered callers 0x2bce570
+variant names ApproveBuilderFeeAction 0x240b410 5/5 registered callers 0x2bd0ef0
+variant names ApproveBuilderFeeAction 0x240b5a0 5/5 registered callers 0x2bce570
+variant names ApproveBuilderFeeAction 0x240b830 5/5 registered callers 0x2bc95f0
+variant names UserDexAbstractionAction 0x240d590 5/5 registered callers 0x2bd0ef0
+variant names UserDexAbstractionAction 0x240d720 5/5 registered callers 0x2bce570
+variant names UserDexAbstractionAction 0x240d9d0 5/5 registered callers 0x2bc95f0
+variant names UserSetAbstractionAction 0x240dc20 5/5 type-strings callers 0x2bce570
+variant names UserSetAbstractionAction 0x240e2d0 5/5 registered callers 0x2bd0ef0
+variant names UserSetAbstractionAction 0x240e460 5/5 registered callers 0x2bc95f0
+variant names AgentSendAssetAction 0x240eef0 5/7 registered callers 0x2bce570
+variant names SendAssetAction 0x240eef0 7/9 registered callers 0x2bce570
+variant names SendToEvmWithDataAction 0x240eef0 7/11 registered callers 0x2bce570
+variant names SpotSendAction 0x240eef0 5/6 registered callers 0x2bce570
+variant names AgentSendAssetAction 0x240f720 5/7 registered callers 0x2bd0ef0
+variant names SendAssetAction 0x240f720 7/9 registered callers 0x2bd0ef0
+variant names SendToEvmWithDataAction 0x240f720 8/11 registered callers 0x2bd0ef0
+variant names SpotSendAction 0x240f720 5/6 registered callers 0x2bd0ef0
+variant names AgentSendAssetAction 0x240f990 5/7 registered callers 0x2bc95f0
+variant names SendAssetAction 0x240f990 7/9 registered callers 0x2bc95f0
+variant names SendToEvmWithDataAction 0x240f990 8/11 registered callers 0x2bc95f0
+variant names SpotSendAction 0x240f990 5/6 registered callers 0x2bc95f0
+variant names UserDexAbstractionAction 0x240fc30 5/5 registered callers 0x2bd0ef0
+variant names UserDexAbstractionAction 0x240fdc0 5/5 registered callers 0x2bc95f0
+variant names SpotSendAction 0x2412410 5/6 registered callers 0x2bd0ef0
+variant names UsdSendAction 0x2412410 5/5 registered callers 0x2bd0ef0
+variant names SpotSendAction 0x24125a0 5/6 registered callers 0x2bce570
+variant names UsdSendAction 0x24125a0 5/5 registered callers 0x2bce570
+variant names SpotSendAction 0x2412c30 5/6 registered callers 0x2bc95f0
+variant names UsdSendAction 0x2412c30 5/5 registered callers 0x2bc95f0
+variant names SendAssetAction 0x2413520 5/9 registered callers 0x2bc95f0
+variant names SpotSendAction 0x2413520 6/6 registered callers 0x2bc95f0
+variant names UsdSendAction 0x2413520 5/5 registered callers 0x2bc95f0
+variant names SendAssetAction 0x2413710 5/9 registered callers 0x2bce570
+variant names SpotSendAction 0x2413710 6/6 registered callers 0x2bce570
+variant names UsdSendAction 0x2413710 5/5 registered callers 0x2bce570
+variant names SendAssetAction 0x24139e0 5/9 registered callers 0x2bd0ef0
+variant names SpotSendAction 0x24139e0 6/6 registered callers 0x2bd0ef0
+variant names UsdSendAction 0x24139e0 5/5 registered callers 0x2bd0ef0
+variant names SpotSendAction 0x2413ba0 5/6 registered callers 0x2bd0ef0
+variant names UsdSendAction 0x2413ba0 5/5 registered callers 0x2bd0ef0
+variant names SpotSendAction 0x2413d30 5/6 registered callers 0x2bc95f0
+variant names UsdSendAction 0x2413d30 5/5 registered callers 0x2bc95f0
+variant names Hip3StarProxyOperation 0x28c0b10 7/7 type-strings callers 0x28c6300
+variant names Hip3StarProxyOperation 0x28c1180 7/7 type-strings callers 0x28c5ee0
+variant names Hip3DeployAction 0x28c25c0 18/18 registered callers 0x2bd0ef0
+variant names Hip3DeployAction 0x28c34d0 18/18 registered callers 0x2bc95f0
+variant names Hip3DeployAction 0x28c43e0 18/18 registered callers 0x2bcbbf0
+variant names Hip3DeployAction 0x28c5160 18/18 registered callers 0x2bce570
+variant names SpotDeployAction 0x28c66b0 16/16 registered callers 0x2bce570
+variant names SpotDeployAction 0x28c8010 16/16 registered callers 0x2bc95f0
+variant names SpotDeployAction 0x28c9a60 16/16 registered callers 0x2bd0ef0
+variant names SpotDeployAction 0x28cb4b0 16/16 registered callers 0x2bcbbf0
+variant names CreateVaultAction 0x28fb360 5/5 registered callers 0x2bd0ef0
+variant names CreateVaultAction 0x28fb4f0 5/5 registered callers 0x2bce570
+variant names CreateVaultAction 0x28fba30 5/5 registered callers 0x2bc95f0
+variant names SettleOutcomeArgs 0x28ffab0 5/5 registered callers 0x2271480,0x2902a60
 variant names OutcomeDeployOperation 0x2902a60 13/13 registered callers 0x227cbb0,0x2286000,0x2900770,0x29128d0
 variant names OutcomeDeployOperation 0x29032d0 13/13 registered callers 0x25ba640,0x290e590
 variant names OutcomeDeployOperation 0x2904810 13/13 registered callers 0x26216d0,0x28355d0,0x2900b50
-variant names Action 0x2b817d0 17/92 - callers 0x20f00b0
-variant names Action 0x2b84370 17/92 - callers 0x20bc850
+variant names AgentSendAssetAction 0x290d800 5/7 registered callers 0x2bd0ef0
+variant names SendAssetAction 0x290d800 5/9 registered callers 0x2bd0ef0
+variant names SystemSendAssetAction 0x290d800 6/6 registered callers 0x2bd0ef0
+variant names AgentSendAssetAction 0x290d9c0 5/7 registered callers 0x2bce570
+variant names SendAssetAction 0x290d9c0 5/9 registered callers 0x2bce570
+variant names SystemSendAssetAction 0x290d9c0 5/6 registered callers 0x2bce570
+variant names AgentSendAssetAction 0x290de40 5/7 registered callers 0x2bc95f0
+variant names SendAssetAction 0x290de40 5/9 registered callers 0x2bc95f0
+variant names SystemSendAssetAction 0x290de40 6/6 registered callers 0x2bc95f0
+variant names ValidatorSignWithdrawalAction 0x2919bf0 5/5 registered callers 0x2bce570
+variant names VoteEthFinalizedWithdrawalAction 0x291b170 5/5 registered callers 0x2bc95f0
+variant names VoteEthFinalizedWithdrawalAction 0x291b3e0 5/5 registered callers 0x2bce570
+variant names VoteEthFinalizedWithdrawalAction 0x291b6d0 5/5 registered callers 0x2bd0ef0
+variant names Hip3StarProxyOperation 0x2bc6090 7/7 - callers 0x2bc8a50
+variant names Hip3DeployAction 0x2bc71a0 15/18 registered callers 0x2d1b600,0x2d1bf70
+variant names Hip3DeployAction 0x2bc8160 15/18 - callers 0x2545090
+variant names Hip3StarProxyOperation 0x2bc8160 7/7 - callers 0x2545090
+variant names Hip3DeployAction 0x2bc8a50 15/18 - callers 0x2255a40
 variant names Action 0x2bc95f0 92/92 registered callers 0x2755630,0x2d45bd0
 variant names Action 0x2bcbbf0 92/92 registered callers 0x2755c50,0x2d452c0
 variant names Action 0x2bce570 92/92 registered callers 0x2755900,0x2d45780
 variant names Action 0x2bd0ef0 92/92 registered callers 0x259c0c0,0x25b0d90
-variant names Action 0x2bd34f0 17/92 lead-library callers 0x1d77ef0,0x1f5ab90
-variant names Action 0x2bd6140 17/92 registered callers 0x18edd30
-variant names Action 0x2bd8480 17/92 - callers 0x18138b0
-variant names OutcomeDeployOperation 0x2eded10 5/13 - callers 0x2ead7e0,0x2ec6a90
+variant names ApproveAgentAction3 0x2d3e3a0 5/5 registered callers 0x2bce570
+variant names LinkStakingUserAction 0x2d3ee90 5/5 registered callers 0x2bce570
+variant names RegisterValidatorAction 0x2d3fe50 5/5 registered callers 0x2bce570
+variant names Hip3DeployAction 0x2edf260 15/18 - callers 0x2eafcb0
+variant names Hip3StarProxyOperation 0x2edf260 7/7 - callers 0x2eafcb0
 variant names OutcomeDeployOperation 0x2f10d70 13/13 registered callers 0x2ee2f60
+variant names SettleOutcomeArgs 0x33b4fe0 5/5 - callers 0x30a2210,0x4457740
+variant names Hip3StarProxyOperation 0x36a5d40 7/7 registered callers 0x36aa1d0
+variant names Hip3StarProxyOperation 0x36a6440 7/7 registered callers 0x36aa580
+variant names Hip3DeployAction 0x36a77e0 18/18 registered callers 0x36b1600
+variant names Hip3DeployAction 0x36a8550 18/18 registered callers 0x36aef70
+variant names Hip3DeployAction 0x36a9460 18/18 registered callers 0x36b3f80
 variant names Action 0x36aef70 92/92 registered callers 0x3beee80,0x3c27690
 variant names Action 0x36b1600 92/92 registered callers 0x36aa9a0,0x36c5720,0x3beeb30,0x3d2fb50,0x41d4870
 variant names Action 0x36b3f80 92/92 registered callers 0x3bee640,0x3c26dd0
-variant names Action 0x36b6980 17/92 lead callers 0x31ed0f0,0x38d96c0
-variant names Action 0x36b8c90 17/92 lead callers 0x3a1f060,0x3b92540
-variant names Action 0x36baef0 17/92 lead callers 0x39b8f20,0x3b925f0
-variant names Action 0x36bd1f0 17/92 lead callers 0x2f98810
-variant names Action 0x36bf4f0 17/92 lead-library callers 0x3fd7b40
-variant names OutcomeDeployOperation 0x3c0b800 5/13 - callers 0x461c380,0x4623ab0
-variant names OutcomeDeployOperation 0x3c0b9e0 5/13 - callers 0x4132ae0,0x469d780
+variant names TrailingStopOrderAction 0x398df80 5/6 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names AgentSendAssetAction 0x3997e10 5/7 - callers 0x36b8c90,0x36bf4f0
+variant names SendAssetAction 0x3997e10 7/9 - callers 0x36b8c90,0x36bf4f0
+variant names SendToEvmWithDataAction 0x3997e10 11/11 - callers 0x36b8c90,0x36bf4f0
+variant names SpotSendAction 0x3997e10 5/6 - callers 0x36b8c90,0x36bf4f0
+variant names UserDexAbstractionAction 0x399a5a0 5/5 - callers 0x36b8c90,0x36bf4f0
+variant names LinkStakingUserAction 0x39a05e0 5/5 - callers 0x36b8c90,0x36bf4f0
+variant names AgentSendAssetAction 0x39b1810 7/7 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names SendAssetAction 0x39b1810 7/9 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names AgentSendAssetAction 0x39b6600 5/7 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names SendAssetAction 0x39b6600 5/9 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names SystemSendAssetAction 0x39b6600 6/6 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names UsdClassTransferAction 0x39bc110 5/5 - callers 0x36b8c90,0x36bf4f0
+variant names GovProposeAction 0x39c12b0 6/6 - callers 0x36b8c90,0x36bf4f0
+variant names ApproveAgentAction3 0x39c3330 5/5 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names SettleOutcomeArgs 0x39c9390 5/5 - callers 0x396a790,0x4456f10
+variant names UserDexAbstractionAction 0x39cb5f0 5/5 - callers 0x36b8c90,0x36bf4f0
+variant names SettleOutcomeArgs 0x39cc690 5/5 - callers 0x3969fe0,0x4457b20
+variant names RegisterValidatorAction 0x39d3550 5/5 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names SpotSendAction 0x39d9010 5/6 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names UsdSendAction 0x39d9010 5/5 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names ValidatorSignWithdrawalAction 0x39dae00 5/5 - callers 0x36b8c90,0x36bf4f0
+variant names AgentSendAssetAction 0x39e3b90 7/7 - callers 0x36b8c90,0x36bf4f0
+variant names SendAssetAction 0x39e3b90 9/9 - callers 0x36b8c90,0x36bf4f0
+variant names SendToEvmWithDataAction 0x39e3b90 6/11 - callers 0x36b8c90,0x36bf4f0
+variant names SpotSendAction 0x39e3b90 5/6 - callers 0x36b8c90,0x36bf4f0
+variant names AgentSendAssetAction 0x39f0f10 5/7 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names SendAssetAction 0x39f0f10 7/9 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names SendToEvmWithDataAction 0x39f0f10 11/11 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names SpotSendAction 0x39f0f10 5/6 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names TokenDelegateAction 0x39f7ad0 6/6 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names RegisterValidatorAction 0x39fba70 5/5 - callers 0x36b8c90,0x36bf4f0
+variant names AgentSendAssetAction 0x3a05970 7/7 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names SendAssetAction 0x3a05970 9/9 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names SendToEvmWithDataAction 0x3a05970 6/11 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names SpotSendAction 0x3a05970 5/6 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names CreateVaultAction 0x3a08700 5/5 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names UserSetAbstractionAction 0x3a0a1c0 5/5 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names VoteEthFinalizedWithdrawalAction 0x3a0b8e0 5/5 - callers 0x36b8c90,0x36bf4f0
+variant names UsdClassTransferAction 0x3a12a40 5/5 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names AgentSendAssetAction 0x3a16a30 7/7 - callers 0x36b8c90,0x36bf4f0
+variant names SendAssetAction 0x3a16a30 7/9 - callers 0x36b8c90,0x36bf4f0
+variant names SendAssetAction 0x3a2be00 5/9 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names SpotSendAction 0x3a2be00 6/6 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names UsdSendAction 0x3a2be00 5/5 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names ApproveBuilderFeeAction 0x3a33170 5/5 - callers 0x36b8c90,0x36bf4f0
+variant names SpotSendAction 0x3a35390 5/6 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names UsdSendAction 0x3a35390 5/5 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names ApproveBuilderFeeAction 0x3a42540 5/5 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names GovProposeAction 0x3a4eaf0 6/6 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names AgentSendAssetAction 0x3a52200 5/7 - callers 0x36b8c90,0x36bf4f0
+variant names SendAssetAction 0x3a52200 5/9 - callers 0x36b8c90,0x36bf4f0
+variant names SystemSendAssetAction 0x3a52200 6/6 - callers 0x36b8c90,0x36bf4f0
+variant names ApproveAgentAction3 0x3a53240 5/5 - callers 0x36b8c90,0x36bf4f0
+variant names SendAssetAction 0x3a551a0 5/9 - callers 0x36b8c90,0x36bf4f0
+variant names SpotSendAction 0x3a551a0 6/6 - callers 0x36b8c90,0x36bf4f0
+variant names UsdSendAction 0x3a551a0 5/5 - callers 0x36b8c90,0x36bf4f0
+variant names SpotSendAction 0x3a5e9f0 5/6 - callers 0x36b8c90,0x36bf4f0
+variant names UsdSendAction 0x3a5e9f0 5/5 - callers 0x36b8c90,0x36bf4f0
+variant names VoteEthFinalizedWithdrawalAction 0x3a765d0 5/5 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names UserDexAbstractionAction 0x3a7a5a0 5/5 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names UserDexAbstractionAction 0x3a7fa70 5/5 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names TokenDelegateAction 0x3a81220 6/6 - callers 0x36b8c90,0x36bf4f0
+variant names CreateVaultAction 0x3a88d40 5/5 - callers 0x36b8c90,0x36bf4f0
+variant names ValidatorSignWithdrawalAction 0x3a8b1f0 5/5 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names TrailingStopOrderAction 0x3a8cb60 5/6 - callers 0x36b8c90,0x36bf4f0
+variant names LinkStakingUserAction 0x3a924d0 5/5 - callers 0x36b6980,0x36baef0,0x36bd1f0
+variant names UserSetAbstractionAction 0x3a944c0 5/5 - callers 0x36b8c90,0x36bf4f0
+variant names SpotSendAction 0x3a96690 5/6 - callers 0x36b8c90,0x36bf4f0
+variant names UsdSendAction 0x3a96690 5/5 - callers 0x36b8c90,0x36bf4f0
+variant names SpotDeployAction 0x3b57270 16/16 registered callers 0x36aef70
+variant names SpotDeployAction 0x3b58cc0 16/16 registered callers 0x36b1600
+variant names SpotDeployAction 0x3b5a630 16/16 registered callers 0x36b3f80
+variant names SettleOutcomeArgs 0x411bc80 5/5 type-library callers 0x3fc91d0,0x44bd910
+variant names Hip3StarProxyOperation 0x44a28c0 7/7 - callers 0x44a4d60
+variant names Hip3DeployAction 0x44a48f0 15/18 registered callers 0x459ec70,0x45a09f0
+variant names Hip3DeployAction 0x44a4d60 15/18 - callers 0x4154710
+variant names Hip3DeployAction 0x44a5080 15/18 - callers 0x4602ed0
+variant names Hip3StarProxyOperation 0x44a5080 7/7 - callers 0x4602ed0
+variant names AgentSendAssetAction 0x44b11d0 6/7 registered callers 0x36b1600
+variant names SendAssetAction 0x44b11d0 8/9 registered callers 0x36b1600
+variant names SendToEvmWithDataAction 0x44b11d0 5/11 registered callers 0x36b1600
+variant names AgentSendAssetAction 0x44b1520 6/7 registered callers 0x36b3f80
+variant names SendAssetAction 0x44b1520 6/9 registered callers 0x36b3f80
+variant names AgentSendAssetAction 0x44b19c0 7/7 registered callers 0x36aef70
+variant names SendAssetAction 0x44b19c0 9/9 registered callers 0x36aef70
+variant names SendToEvmWithDataAction 0x44b19c0 6/11 registered callers 0x36aef70
+variant names SpotSendAction 0x44b19c0 5/6 registered callers 0x36aef70
+variant names GovProposeAction 0x44b4620 6/6 registered callers 0x36b1600
+variant names GovProposeAction 0x44b48f0 5/6 registered callers 0x36aef70
+variant names ApproveAgentAction3 0x44b7b70 5/5 registered callers 0x36aef70
+variant names ApproveAgentAction3 0x44b7d60 5/5 registered callers 0x36b1600
+variant names SettleOutcomeArgs 0x44b81c0 5/5 registered callers 0x41a5a00,0x44bd0a0
 variant names OutcomeDeployOperation 0x44bb100 13/13 registered callers 0x44b9340,0x4595500,0x47206e0
 variant names OutcomeDeployOperation 0x44bd0a0 13/13 registered callers 0x41a8100,0x41b8c80,0x44b91b0,0x46d1850
-variant names Action 0x4d3f940 17/92 - callers 0x5707dd0
-variant names OutcomeDeployOperation 0x4d7c850 5/13 - callers 0x504bf40,0x5362cf0
-variant names OutcomeDeployOperation 0x4d7ca30 5/13 - callers 0x5274280,0x5363610
-variant names OutcomeDeployOperation 0x4d7cd80 5/13 - callers 0x5099b50
+variant names TokenDelegateAction 0x44c2fe0 6/6 registered callers 0x36b1600
+variant names TokenDelegateAction 0x44c3750 6/6 registered callers 0x36aef70
+variant names LinkStakingUserAction 0x44c54d0 5/5 registered callers 0x36b1600
+variant names LinkStakingUserAction 0x44c5780 5/5 registered callers 0x36aef70
+variant names AgentSendAssetAction 0x44c5dc0 5/7 registered callers 0x36aef70
+variant names SendAssetAction 0x44c5dc0 5/9 registered callers 0x36aef70
+variant names SystemSendAssetAction 0x44c5dc0 6/6 registered callers 0x36aef70
+variant names AgentSendAssetAction 0x44c5fd0 5/7 registered callers 0x36b1600
+variant names SendAssetAction 0x44c5fd0 5/9 registered callers 0x36b1600
+variant names SystemSendAssetAction 0x44c5fd0 6/6 registered callers 0x36b1600
+variant names RegisterValidatorAction 0x44c69b0 5/5 registered callers 0x36aef70
+variant names RegisterValidatorAction 0x44c71a0 5/5 registered callers 0x36b1600
+variant names UsdClassTransferAction 0x44c7bd0 5/5 registered callers 0x36aef70
+variant names UsdClassTransferAction 0x44c7d30 5/5 registered callers 0x36b1600
+variant names ApproveBuilderFeeAction 0x44c86c0 5/5 registered callers 0x36b1600
+variant names ApproveBuilderFeeAction 0x44c8950 5/5 registered callers 0x36aef70
+variant names UserDexAbstractionAction 0x44c9b40 5/5 registered callers 0x36aef70
+variant names UserDexAbstractionAction 0x44c9d30 5/5 registered callers 0x36b1600
+variant names UserSetAbstractionAction 0x44c9fe0 5/5 registered callers 0x36b1600
+variant names UserSetAbstractionAction 0x44ca6c0 5/5 registered callers 0x36aef70
+variant names SendToEvmWithDataAction 0x44cac50 5/11 registered callers 0x36b3f80
+variant names AgentSendAssetAction 0x44cb110 5/7 registered callers 0x36aef70
+variant names SendAssetAction 0x44cb110 7/9 registered callers 0x36aef70
+variant names SendToEvmWithDataAction 0x44cb110 9/11 registered callers 0x36aef70
+variant names SpotSendAction 0x44cb110 5/6 registered callers 0x36aef70
+variant names AgentSendAssetAction 0x44cb370 5/7 registered callers 0x36b1600
+variant names SendAssetAction 0x44cb370 7/9 registered callers 0x36b1600
+variant names SendToEvmWithDataAction 0x44cb370 8/11 registered callers 0x36b1600
+variant names SpotSendAction 0x44cb370 5/6 registered callers 0x36b1600
+variant names UserDexAbstractionAction 0x44cb700 5/5 registered callers 0x36aef70
+variant names ValidatorSignWithdrawalAction 0x44cd370 5/5 registered callers 0x36b1600
+variant names ValidatorSignWithdrawalAction 0x44cd620 5/5 registered callers 0x36aef70
+variant names VoteEthFinalizedWithdrawalAction 0x44ce360 5/5 registered callers 0x36aef70
+variant names VoteEthFinalizedWithdrawalAction 0x44cea30 5/5 registered callers 0x36b1600
+variant names SpotSendAction 0x44d0ab0 5/6 registered callers 0x36aef70
+variant names UsdSendAction 0x44d0ab0 5/5 registered callers 0x36aef70
+variant names SpotSendAction 0x44d1010 5/6 registered callers 0x36b1600
+variant names UsdSendAction 0x44d1010 5/5 registered callers 0x36b1600
+variant names SendAssetAction 0x44d1860 5/9 registered callers 0x36b1600
+variant names SpotSendAction 0x44d1860 6/6 registered callers 0x36b1600
+variant names UsdSendAction 0x44d1860 5/5 registered callers 0x36b1600
+variant names SendAssetAction 0x44d1b30 5/9 registered callers 0x36aef70
+variant names SpotSendAction 0x44d1b30 6/6 registered callers 0x36aef70
+variant names UsdSendAction 0x44d1b30 5/5 registered callers 0x36aef70
+variant names SpotSendAction 0x44d2210 5/6 registered callers 0x36aef70
+variant names UsdSendAction 0x44d2210 5/5 registered callers 0x36aef70
+variant names CreateVaultAction 0x46c8ad0 5/5 registered callers 0x36b1600
+variant names CreateVaultAction 0x46c8cb0 5/5 registered callers 0x36aef70
+variant names CreateVaultAction 0x46c9450 5/5 registered callers 0x41d4c70
+variant names AgentSendAssetAction 0x46cac60 5/7 registered callers 0x36b1600
+variant names SendAssetAction 0x46cac60 5/9 registered callers 0x36b1600
+variant names TrailingStopOrderAction 0x46d4190 5/6 registered callers 0x36aef70
+variant names SettleOutcomeArgs 0x4a4c0b0 5/5 - callers 0x48d6480,0x50b7860
 variant names Action 0x4d81e00 92/92 registered callers 0x4d75560,0x4d92800
 variant names Action 0x4d84400 92/92 registered callers 0x4d75be0,0x4d91dd0,0x59230d0
 variant names Action 0x4d86d80 92/92 registered callers 0x4d75830,0x4d920b0,0x5923510
 variant names Action 0x4d89700 92/92 registered callers 0x507d360,0x50979c0
-variant names Action 0x4d8bd80 17/92 lead callers 0x4acfff0
-variant names Action 0x4d8fcd0 7/92 - callers 0x59229a0
-variant names Action 0x4e11020 17/92 - callers 0x47eafa0
-variant names OutcomeDeployOperation 0x50c35b0 13/13 type-strings callers 0x50c1150,0x50cc490,0x5120790,0x5327e10
-variant names OutcomeDeployOperation 0x50c5a90 13/13 type-strings callers 0x506f4d0,0x512a040
+variant names SettleOutcomeArgs 0x50c0580 5/5 registered callers 0x52fc050,0x53007a0
+variant names OutcomeDeployOperation 0x50c35b0 13/13 registered callers 0x50c1150,0x50cc490,0x5120790,0x5327e10
+variant names OutcomeDeployOperation 0x50c5a90 13/13 registered callers 0x506f4d0,0x512a040
 variant names OutcomeDeployOperation 0x50c88f0 13/13 registered callers 0x50c14b0,0x52ff1a0,0x530d800
-name slice OutcomeDeployOperation 0x2871710 5114 registered: foundation vendored-crates node115-alt-decode7-2871710
+variant names Hip3StarProxyOperation 0x5199080 7/7 registered callers 0x519e560
+variant names Hip3StarProxyOperation 0x5199780 7/7 registered callers 0x519e910
+variant names Hip3DeployAction 0x519ac40 18/18 registered callers 0x4d84400
+variant names Hip3DeployAction 0x519b9c0 18/18 registered callers 0x4d86d80
+variant names Hip3DeployAction 0x519c740 18/18 registered callers 0x4d89700
+variant names Hip3DeployAction 0x519d650 18/18 registered callers 0x4d81e00
+variant names SpotDeployAction 0x53855a0 16/16 registered callers 0x4d89700
+variant names SpotDeployAction 0x5386ff0 16/16 registered callers 0x4d84400
+variant names SpotDeployAction 0x5388950 16/16 registered callers 0x4d86d80
+variant names SpotDeployAction 0x538a2b0 16/16 registered callers 0x4d81e00
+variant names CreateVaultAction 0x53c4320 5/5 registered callers 0x4d81e00
+variant names CreateVaultAction 0x53c4480 5/5 registered callers 0x4d84400
+variant names CreateVaultAction 0x53c4670 5/5 registered callers 0x4d89700
+variant names ApproveAgentAction3 0x53c59c0 5/5 registered callers 0x4d84400
+variant names ApproveAgentAction3 0x53c5cb0 5/5 registered callers 0x4d89700
+variant names TokenDelegateAction 0x53c6510 6/6 registered callers 0x4d89700
+variant names TokenDelegateAction 0x53c66d0 5/6 registered callers 0x4d81e00
+variant names TokenDelegateAction 0x53c6930 5/6 registered callers 0x4d84400
+variant names UserSetAbstractionAction 0x53cc440 5/5 registered callers 0x4d89700
+variant names UserSetAbstractionAction 0x53cc5d0 5/5 registered callers 0x4d84400
+variant names VoteEthFinalizedWithdrawalAction 0x53cffb0 5/5 registered callers 0x4d84400
+variant names AgentSendAssetAction 0x53d2ff0 6/7 - callers 0x509edf0
+variant names SendAssetAction 0x53d2ff0 6/9 - callers 0x509edf0
+variant names Hip3StarProxyOperation 0x54a1030 7/7 - callers 0x54a2bf0
+variant names Hip3DeployAction 0x54a1340 15/18 registered callers 0x5363000,0x53632c0
+variant names Hip3DeployAction 0x54a17b0 15/18 - callers 0x5044960
+variant names Hip3StarProxyOperation 0x54a17b0 7/7 - callers 0x5044960
+variant names Hip3DeployAction 0x54a2bf0 15/18 - callers 0x52df900
+variant names LinkStakingUserAction 0x56a6e80 5/5 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names CreateVaultAction 0x56aa8a0 5/5 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names UsdClassTransferAction 0x56ac360 5/5 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names AgentSendAssetAction 0x56bac40 7/7 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names SendAssetAction 0x56bac40 9/9 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names SendToEvmWithDataAction 0x56bac40 6/11 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names SpotSendAction 0x56bac40 5/6 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names ValidatorSignWithdrawalAction 0x56bf290 5/5 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names TrailingStopOrderAction 0x56c70d0 5/6 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names UserDexAbstractionAction 0x56ce5c0 5/5 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names VoteEthFinalizedWithdrawalAction 0x56d9d70 5/5 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names AgentSendAssetAction 0x56dc0c0 5/7 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names SendAssetAction 0x56dc0c0 7/9 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names SendToEvmWithDataAction 0x56dc0c0 11/11 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names SpotSendAction 0x56dc0c0 5/6 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names TokenDelegateAction 0x56e0ed0 6/6 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names UserSetAbstractionAction 0x56eae40 5/5 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names SendAssetAction 0x56ec560 5/9 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names SpotSendAction 0x56ec560 6/6 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names UsdSendAction 0x56ec560 5/5 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names GovProposeAction 0x56f3d50 6/6 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names RegisterValidatorAction 0x56f5ca0 5/5 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names SpotSendAction 0x56fad70 5/6 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names UsdSendAction 0x56fad70 5/5 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names AgentSendAssetAction 0x56ff4d0 5/7 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names SendAssetAction 0x56ff4d0 5/9 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names SystemSendAssetAction 0x56ff4d0 6/6 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names SettleOutcomeArgs 0x57122d0 5/5 - callers 0x50b7030,0x56937a0
+variant names AgentSendAssetAction 0x5719c90 7/7 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names SendAssetAction 0x5719c90 7/9 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names ApproveBuilderFeeAction 0x57251a0 5/5 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names UserDexAbstractionAction 0x572f760 5/5 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names SpotSendAction 0x5731ea0 5/6 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names UsdSendAction 0x5731ea0 5/5 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names ApproveAgentAction3 0x5736ef0 5/5 - callers 0x4d3f940,0x4d8bd80,0x4e11020
+variant names AgentSendAssetAction 0x591e990 6/7 registered callers 0x4d89700
+variant names SendAssetAction 0x591e990 8/9 registered callers 0x4d89700
+variant names SendToEvmWithDataAction 0x591e990 5/11 registered callers 0x4d89700
+variant names AgentSendAssetAction 0x591ebc0 6/7 registered callers 0x4d81e00
+variant names SendAssetAction 0x591ebc0 8/9 registered callers 0x4d81e00
+variant names SendToEvmWithDataAction 0x591ebc0 5/11 registered callers 0x4d81e00
+variant names AgentSendAssetAction 0x591ee30 6/7 registered callers 0x4d84400
+variant names SendAssetAction 0x591ee30 8/9 registered callers 0x4d84400
+variant names SendToEvmWithDataAction 0x591ee30 5/11 registered callers 0x4d84400
+variant names AgentSendAssetAction 0x591f180 6/7 registered callers 0x4d86d80
+variant names SendAssetAction 0x591f180 6/9 registered callers 0x4d86d80
+variant names GovProposeAction 0x591fa60 6/6 registered callers 0x4d84400
+variant names GovProposeAction 0x591fd30 5/6 registered callers 0x4d81e00
+variant names GovProposeAction 0x591ff10 5/6 registered callers 0x4d89700
+variant names AgentSendAssetAction 0x5923cf0 7/7 registered callers 0x4d84400
+variant names SendAssetAction 0x5923cf0 7/9 registered callers 0x4d84400
+variant names AgentSendAssetAction 0x5923f90 6/7 registered callers 0x4d81e00
+variant names SendAssetAction 0x5923f90 6/9 registered callers 0x4d81e00
+variant names AgentSendAssetAction 0x5924140 6/7 registered callers 0x4d89700
+variant names SendAssetAction 0x5924140 6/9 registered callers 0x4d89700
+variant names LinkStakingUserAction 0x59262e0 5/5 registered callers 0x4d81e00
+variant names LinkStakingUserAction 0x5926530 5/5 registered callers 0x4d84400
+variant names LinkStakingUserAction 0x5926c30 5/5 registered callers 0x4d89700
+variant names AgentSendAssetAction 0x5926dc0 5/7 registered callers 0x4d84400
+variant names SendAssetAction 0x5926dc0 5/9 registered callers 0x4d84400
+variant names SystemSendAssetAction 0x5926dc0 6/6 registered callers 0x4d84400
+variant names SystemSendAssetAction 0x5927250 5/6 registered callers 0x4d89700
+variant names SystemSendAssetAction 0x5927940 5/6 registered callers 0x4d81e00
+variant names RegisterValidatorAction 0x5927b40 5/5 registered callers 0x4d84400
+variant names RegisterValidatorAction 0x5928280 5/5 registered callers 0x4d89700
+variant names RegisterValidatorAction 0x5928410 5/5 registered callers 0x4d81e00
+variant names UsdClassTransferAction 0x5928760 5/5 registered callers 0x4d81e00
+variant names UsdClassTransferAction 0x5928d50 5/5 registered callers 0x4d84400
+variant names UsdClassTransferAction 0x5928ff0 5/5 registered callers 0x4d89700
+variant names ApproveBuilderFeeAction 0x59295a0 5/5 registered callers 0x4d89700
+variant names ApproveBuilderFeeAction 0x5929730 5/5 registered callers 0x4d84400
+variant names ApproveBuilderFeeAction 0x59299c0 5/5 registered callers 0x4d81e00
+variant names UserDexAbstractionAction 0x592a300 5/5 registered callers 0x4d81e00
+variant names UserDexAbstractionAction 0x592a9a0 5/5 registered callers 0x4d89700
+variant names UserDexAbstractionAction 0x592ab30 5/5 registered callers 0x4d84400
+variant names AgentSendAssetAction 0x592b040 5/7 registered callers 0x4d84400
+variant names SendAssetAction 0x592b040 7/9 registered callers 0x4d84400
+variant names SendToEvmWithDataAction 0x592b040 8/11 registered callers 0x4d84400
+variant names SpotSendAction 0x592b040 5/6 registered callers 0x4d84400
+variant names AgentSendAssetAction 0x592b3d0 5/7 registered callers 0x4d89700
+variant names SendAssetAction 0x592b3d0 7/9 registered callers 0x4d89700
+variant names SendToEvmWithDataAction 0x592b3d0 8/11 registered callers 0x4d89700
+variant names SpotSendAction 0x592b3d0 5/6 registered callers 0x4d89700
+variant names SendToEvmWithDataAction 0x592b640 5/11 registered callers 0x4d86d80
+variant names AgentSendAssetAction 0x592bb00 5/7 registered callers 0x4d81e00
+variant names SendAssetAction 0x592bb00 7/9 registered callers 0x4d81e00
+variant names SendToEvmWithDataAction 0x592bb00 8/11 registered callers 0x4d81e00
+variant names SpotSendAction 0x592bb00 5/6 registered callers 0x4d81e00
+variant names UserDexAbstractionAction 0x592bda0 5/5 registered callers 0x4d81e00
+variant names UserDexAbstractionAction 0x592bff0 5/5 registered callers 0x4d89700
+variant names ValidatorSignWithdrawalAction 0x592d920 5/5 registered callers 0x4d89700
+variant names ValidatorSignWithdrawalAction 0x592dab0 5/5 registered callers 0x4d84400
+variant names ValidatorSignWithdrawalAction 0x592dd60 5/5 registered callers 0x4d81e00
+variant names SpotSendAction 0x5936320 5/6 registered callers 0x4d84400
+variant names UsdSendAction 0x5936320 5/5 registered callers 0x4d84400
+variant names SpotSendAction 0x59365b0 5/6 registered callers 0x4d81e00
+variant names UsdSendAction 0x59365b0 5/5 registered callers 0x4d81e00
+variant names SpotSendAction 0x5936780 5/6 registered callers 0x4d89700
+variant names UsdSendAction 0x5936780 5/5 registered callers 0x4d89700
+variant names SpotSendAction 0x5937640 5/6 registered callers 0x4d89700
+variant names SpotSendAction 0x5937bf0 5/6 registered callers 0x4d81e00
+variant names SendAssetAction 0x5937dd0 5/9 registered callers 0x4d84400
+variant names SpotSendAction 0x5937dd0 6/6 registered callers 0x4d84400
+variant names UsdSendAction 0x5937dd0 5/5 registered callers 0x4d84400
+variant names SpotSendAction 0x5938760 5/6 registered callers 0x4d81e00
+variant names UsdSendAction 0x5938760 5/5 registered callers 0x4d81e00
+variant names SpotSendAction 0x5938930 5/6 registered callers 0x4d89700
+variant names UsdSendAction 0x5938930 5/5 registered callers 0x4d89700
+name slice GovVoteAction 0x23be1e0 621 registered: action-wire - node115-fp-serde-23be1e0
+name slice GovVoteAction 0x23be450 607 registered: action-wire - node115-fp-serde3-staking-23be450
+name slice GovVoteAction 0x23be6b0 198 registered: action-wire - node115-fp-w3-field-gov-vote-action-rmp-23be6b0
+name slice GovVoteAction 0x23be780 222 registered: action-wire - node115-fp-w3-field-gov-vote-action-json-23be780
+name slice UsdSendAction 0x23be860 701 registered: action-wire - node115-fp-serde-23be860
+name slice UsdSendAction 0x23beb20 687 registered: action-wire - node115-fp-serde3-action-wire-23beb20
+name slice UsdSendAction 0x23bedd0 213 registered: action-wire - node115-fp-w3-field-usd-send-action-rmp-23bedd0
+name slice UsdSendAction 0x23beeb0 237 registered: action-wire - node115-fp-w3-field-usd-send-action-json-23beeb0
+name slice CWithdrawAction 0x23bf5b0 559 registered: action-wire - node115-fp-serde-23bf5b0
+name slice CWithdrawAction 0x23bf7e0 545 registered: action-wire - node115-fp-serde3-staking-23bf7e0
+name slice CWithdrawAction 0x23bfa10 190 registered: action-wire - node115-fp-w3-field-c-deposit-action-json-23bfa10
+name slice CWithdrawAction 0x23bfad0 165 registered: action-wire - node115-fp-w3-field-c-deposit-action-rmp-23bfad0
+name slice SpotSendAction 0x23bfb80 749 registered: action-wire - node115-fp-serde3-action-wire-23bfb80
+name slice SpotSendAction 0x23bfe70 763 registered: action-wire - node115-fp-serde-23bfe70
+name slice SpotSendAction 0x23c0170 244 registered: action-wire - node115-fp-w3-field-spot-send-action-rmp-23c0170
+name slice SpotSendAction 0x23c0270 268 registered: action-wire - node115-fp-w3-field-spot-send-action-json-23c0270
+name slice SendAssetAction 0x23c0a20 1185 registered: action-wire - node115-fp-serde-23c0a20
+name slice SendAssetAction 0x23c0ed0 1171 registered: action-wire - node115-fp-serde3-action-wire-23c0ed0
+name slice SendAssetAction 0x23c1370 383 registered: action-wire - node115-fp-w3-field-send-asset-signed-rmp-23c1370
+name slice SendAssetAction 0x23c14f0 407 registered: action-wire - node115-fp-w3-field-send-asset-signed-json-23c14f0
+name slice GovProposeAction 0x23c1fa0 782 registered: action-wire - node115-fp-serde3-staking-23c1fa0
+name slice GovProposeAction 0x23c22b0 796 registered: action-wire - node115-fp-serde-23c22b0
+name slice GovProposeAction 0x23c25d0 272 registered: action-wire - node115-fp-w3-field-gov-propose-action-json-23c25d0
+name slice GovProposeAction 0x23c26e0 248 registered: action-wire - node115-fp-w3-field-gov-propose-action-rmp-23c26e0
+name slice TokenDelegateAction 0x23c3830 793 registered: action-wire - node115-fp-serde-23c3830
+name slice TokenDelegateAction 0x23c3b50 779 registered: action-wire - node115-fp-serde3-staking-23c3b50
+name slice TokenDelegateAction 0x23c3e60 282 registered: action-wire - node115-fp-w3-field-token-delegate-action-json-23c3e60
+name slice TokenDelegateAction 0x23c3f80 257 registered: action-wire - node115-fp-w3-field-token-delegate-action-rmp-23c3f80
+name slice StartFeeTrialAction 0x23c44c0 778 registered: action-wire - node115-fp-serde3-fees-23c44c0
+name slice StartFeeTrialAction 0x23c47d0 792 registered: action-wire - node115-fp-serde-23c47d0
+name slice StartFeeTrialAction 0x23c4af0 226 registered: action-wire - node115-fp-w3-field-base-fee-rates-rmp-23c4af0
+name slice StartFeeTrialAction 0x23c4be0 250 registered: action-wire - node115-fp-w3-field-base-fee-rates-json-23c4be0
+name slice AgentSendAssetAction 0x23c5560 838 registered: action-wire - node115-fp-serde-23c5560
+name slice AgentSendAssetAction 0x23c58b0 824 registered: action-wire - node115-fp-serde3-action-wire-23c58b0
+name slice AgentSendAssetAction 0x23c5bf0 311 registered: action-wire - node115-fp-w3-field-send-asset-wire-rmp-23c5bf0
+name slice AgentSendAssetAction 0x23c5d30 333 registered: action-wire - node115-fp-w3-field-send-asset-wire-json-23c5d30
+name slice UsdClassTransferAction 0x23c6ab0 650 registered: action-wire - node115-fp-serde3-action-wire-23c6ab0
+name slice UsdClassTransferAction 0x23c6d40 664 registered: action-wire - node115-fp-serde-23c6d40
+name slice UsdClassTransferAction 0x23c6fe0 220 registered: action-wire - node115-fp-w3-field-usd-class-transfer-json-23c6fe0
+name slice UsdClassTransferAction 0x23c70c0 196 registered: action-wire - node115-fp-w3-field-usd-class-transfer-rmp-23c70c0
+name slice ApproveBuilderFeeAction 0x23c7190 711 registered: action-wire - node115-fp-serde-23c7190
+name slice ApproveBuilderFeeAction 0x23c7460 697 registered: action-wire - node115-fp-serde3-fees-23c7460
+name slice ApproveBuilderFeeAction 0x23c7720 218 registered: action-wire - node115-fp-w3-field-approve-builder-fee-rmp-23c7720
+name slice ApproveBuilderFeeAction 0x23c7800 242 registered: action-wire - node115-fp-w3-field-approve-builder-fee-json-23c7800
+name slice UserDexAbstractionAction 0x23c8090 651 registered: action-wire - node115-fp-serde-23c8090
+name slice UserDexAbstractionAction 0x23c8320 637 registered: action-wire - node115-fp-serde3-action-wire-23c8320
+name slice UserDexAbstractionAction 0x23c85a0 197 registered: action-wire - node115-fp-w3-field-user-dex-abstraction-rmp-23c85a0
+name slice UserDexAbstractionAction 0x23c8670 221 registered: action-wire - node115-fp-w3-field-user-dex-abstraction-json-23c8670
+name slice UserSetAbstractionAction 0x23c8750 677 registered: action-wire - node115-fp-serde3-action-wire-23c8750
+name slice UserSetAbstractionAction 0x23c8a00 691 registered: action-wire - node115-fp-serde-23c8a00
+name slice UserSetAbstractionAction 0x23c8cc0 234 registered: action-wire - node115-fp-w3-field-user-set-abstraction-json-23c8cc0
+name slice UserSetAbstractionAction 0x23c8db0 210 registered: action-wire - node115-fp-w3-field-user-set-abstraction-rmp-23c8db0
+name slice SendToEvmWithDataAction 0x23c8e90 1452 registered: action-wire - node115-fp-serde3-action-wire-23c8e90
+name slice SendToEvmWithDataAction 0x23c9440 1466 registered: action-wire - node115-fp-serde-23c9440
+name slice SendToEvmWithDataAction 0x23c9a00 451 registered: action-wire - node115-fp-w3-field-send-asset-cross-chain-rmp-23c9a00
+name slice SendToEvmWithDataAction 0x23c9bd0 477 registered: action-wire - node115-fp-w3-field-send-asset-cross-chain-json-23c9bd0
+name slice ConvertToMultiSigUserAction 0x23ca030 599 registered: action-wire - node115-fp-serde-23ca030
+name slice ConvertToMultiSigUserAction 0x23ca290 585 registered: action-wire - node115-fp-serde3-exchange-23ca290
+name slice ConvertToMultiSigUserAction 0x23ca4e0 164 registered: action-wire - node115-fp-w3-field-convert-multisig-user-rmp-23ca4e0
+name slice ConvertToMultiSigUserAction 0x23ca590 188 registered: action-wire - node115-fp-w3-field-convert-multisig-user-json-23ca590
+name slice RegisterTemplateArgs 0x268bd00 560 registered: action-wire vendored-crates node115-alt-action-deserialize-268bd00
+name slice SetGlobalAction 0x2744d70 498 registered: action-wire - node115-fp-serde3-risk-2744d70
+name slice SetGlobalAction 0x2744f70 512 registered: action-wire - node115-fp-serde-2744f70
+name slice SetGlobalAction 0x2745170 189 registered: action-wire - node115-fp-w3-field-set-oracle-action-rmp-2745170
+name slice SetGlobalAction 0x2745230 212 registered: action-wire - node115-fp-w3-field-set-oracle-action-json-2745230
+name slice VoteGlobalAction 0x27a9840 1212 registered: foundation - node115-p02-decode-27a9840
+name slice OutcomeDeployOperation 0x2871710 5114 registered: action-wire - node115-alt-decode7-2871710
+name slice Hip3DeployAction 0x28795e0 2946 registered: dex-registry - node115-fp-serde-28795e0
+name slice Hip3DeployAction 0x287a170 2932 registered: dex-registry - node115-fp-serde3-dex-registry-287a170
+name slice Hip3DeployAction 0x287acf0 904 registered: dex-registry - node115-fp-w3-enum-perp-deploy-v2-json-287acf0
+name slice Hip3DeployAction 0x287b080 874 registered: dex-registry - node115-fp-w3-enum-perp-deploy-v2-rmp-287b080
+name slice SpotDeployAction 0x287b3f0 2842 registered: assets - node115-fp-serde-287b3f0
+name slice SpotDeployAction 0x287bf10 2828 registered: assets - node115-fp-serde3-assets-287bf10
+name slice SpotDeployAction 0x287ca20 822 registered: assets - node115-fp-w3-enum-spot-deploy-rmp-287ca20
+name slice SpotDeployAction 0x287cd60 853 registered: assets - node115-fp-w3-enum-spot-deploy-json-287cd60
+name slice VoteGlobalAction 0x287d520 1923 registered: action-wire - node115-fp-serde4-action-wire-287d520
+name slice VoteGlobalAction 0x287dcb0 1937 registered: action-wire - node115-fp-serde4-action-wire-287dcb0
+name slice VoteGlobalAction 0x287e450 2095 registered: action-wire - node115-fp-short114-json-287e450
+name slice VoteGlobalAction 0x287ec80 1761 registered: action-wire - node115-fp-short114-rmp-287ec80
+name slice CreateVaultAction 0x2880d70 579 registered: action-wire - node115-fp-serde-2880d70
+name slice CreateVaultAction 0x2880fc0 565 registered: action-wire - node115-fp-serde3-vaults-2880fc0
+name slice CreateVaultAction 0x2881200 248 registered: action-wire - node115-fp-w3-field-create-vault-action-json-2881200
+name slice CreateVaultAction 0x2881300 226 registered: action-wire - node115-fp-w3-field-create-vault-action-rmp-2881300
+name slice UserOutcomeAction 0x28813f0 638 registered: dex-registry - node115-fp-serde3-dex-registry-28813f0
+name slice UserOutcomeAction 0x2881670 652 registered: dex-registry - node115-fp-serde-2881670
+name slice UserOutcomeAction 0x2881900 225 registered: dex-registry - node115-fp-w3-enum-outcome-token-op-json-2881900
+name slice UserOutcomeAction 0x28819f0 203 registered: dex-registry - node115-fp-w3-enum-outcome-token-op-rmp-28819f0
+name slice Hip3StarProxyOperation 0x2882f00 1083 registered: action-wire - node115-fp-serde-2882f00
+name slice Hip3StarProxyOperation 0x2883340 1069 registered: action-wire - node115-fp-serde3-action-wire-2883340
+name slice Hip3StarProxyOperation 0x2883770 350 registered: action-wire - node115-fp-w3-enum-agent-action-json-2883770
+name slice Hip3StarProxyOperation 0x28838d0 327 registered: action-wire - node115-fp-w3-enum-agent-action-rmp-28838d0
+name slice RegisterTemplateArgs 0x2883c50 1573 registered: action-wire - node115-harness-rematch-01-2883c50
+name slice RegisterTemplateArgs 0x2884a70 2092 registered: action-wire - node115-harness-rematch-01-2884a70
 name slice OutcomeDeployOperation 0x2886700 3516 registered: dex-registry - node115-fp-serde3-dex-registry-2886700
 name slice OutcomeDeployOperation 0x28874c0 3530 registered: dex-registry - node115-fp-serde-28874c0
 name slice OutcomeDeployOperation 0x2888290 707 registered: dex-registry - node115-fp-w3-enum-outcome-deploy-json-2888290
 name slice OutcomeDeployOperation 0x2888560 727 registered: dex-registry - node115-fp-w3-enum-outcome-deploy-rmp-2888560
-name slice OutcomeDeployOperation 0x2888ae0 411 registered: foundation vendored-crates node115-alt-decode7-2888ae0
+name slice OutcomeDeployOperation 0x2888ae0 411 registered: action-wire - node115-alt-decode7-2888ae0
 name slice OutcomeDeployOperation 0x2888e30 676 registered: action-wire - node115-alt-action-deserialize-2888e30
 name slice OutcomeDeployOperation 0x28890e0 873 registered: action-wire - node115-alt-action-deserialize-28890e0
+name slice VoteGlobalAction 0x288a160 351 registered: - - -
+name slice SystemSendAssetAction 0x288ab20 856 registered: action-wire - node115-fp-serde-288ab20
+name slice SystemSendAssetAction 0x288ae80 842 registered: action-wire - node115-fp-serde3-action-wire-288ae80
+name slice SystemSendAssetAction 0x288b1d0 297 registered: action-wire - node115-fp-w3-field-send-asset-internal-rmp-288b1d0
+name slice SystemSendAssetAction 0x288b300 321 registered: action-wire - node115-fp-w3-field-send-asset-internal-json-288b300
+name slice TrailingStopOrderAction 0x288c380 623 registered: action-wire - node115-fp-serde3-orderbook-288c380
+name slice TrailingStopOrderAction 0x288c5f0 637 registered: action-wire - node115-fp-serde-288c5f0
+name slice TrailingStopOrderAction 0x288c870 273 registered: action-wire - node115-fp-w3-field-trailing-stop-order-json-288c870
+name slice TrailingStopOrderAction 0x288c990 251 registered: action-wire - node115-fp-w3-field-trailing-stop-order-rmp-288c990
+name slice SubAccountSpotTransferAction 0x288d880 492 registered: action-wire - node115-fp-serde-288d880
+name slice SubAccountSpotTransferAction 0x288da70 478 registered: action-wire - node115-fp-serde3-vaults-288da70
+name slice SubAccountSpotTransferAction 0x288dc50 212 registered: action-wire - node115-fp-w3-field-subaccount-spot-transfer-json-288dc50
+name slice SubAccountSpotTransferAction 0x288dd30 190 registered: action-wire - node115-fp-w3-field-subaccount-spot-transfer-rmp-288dd30
+name slice ValidatorSignWithdrawalAction 0x288ddf0 492 registered: action-wire - node115-fp-serde-288ddf0
+name slice ValidatorSignWithdrawalAction 0x288dfe0 478 registered: action-wire - node115-fp-serde3-bridge-288dfe0
+name slice ValidatorSignWithdrawalAction 0x288e1c0 233 registered: action-wire - node115-fp-w3-field-bridge-withdrawal-req-json-288e1c0
+name slice ValidatorSignWithdrawalAction 0x288e2b0 210 registered: action-wire - node115-fp-w3-field-bridge-withdrawal-req-rmp-288e2b0
+name slice VoteEthFinalizedWithdrawalAction 0x288e5a0 492 registered: action-wire - node115-fp-serde-288e5a0
+name slice VoteEthFinalizedWithdrawalAction 0x288e790 478 registered: action-wire - node115-fp-serde3-bridge-288e790
+name slice VoteEthFinalizedWithdrawalAction 0x288e970 210 registered: action-wire - node115-fp-w3-field-bridge-deposit-req-rmp-288e970
+name slice VoteEthFinalizedWithdrawalAction 0x288ea50 233 registered: action-wire - node115-fp-w3-field-bridge-deposit-req-json-288ea50
+name slice RegisterTemplateArgs 0x29067b0 2005 registered: action-wire - node115-alt-action-deserialize-29067b0
+name slice CreateVaultAction 0x2b817d0 11157 registered: foundation vendored-crates node115-alt-action-deserialize-2b817d0
+name slice CreateVaultAction 0x2b84370 11083 registered: foundation vendored-crates node115-alt-action-deserialize-2b84370
 name slice Action 0x2b99100 15524 registered: action-wire - node115-fp-serde3-action-wire-2b99100
 name slice Action 0x2b9cdb0 15538 registered: action-wire - node115-fp-serde-2b9cdb0
 name slice Action 0x2ba0a70 4223 registered: action-wire - node115-fp-action92-json-2ba0a70
 name slice Action 0x2ba1af0 4334 registered: action-wire - node115-fp-action92-rmp-2ba1af0
+name slice CreateVaultAction 0x2bd34f0 11126 registered: action-wire - node115-aw-json-action-reader-2bd34f0
+name slice CreateVaultAction 0x2bd6140 9014 registered: action-wire - node115-alt-action-deserialize-2bd6140
+name slice CreateVaultAction 0x2bd8480 9011 registered: action-wire - node115-aw-action-u8-2bd8480
+name slice CUserModifyAction 0x2d13000 739 registered: action-wire - node115-fp-serde-2d13000
+name slice CUserModifyAction 0x2d132f0 725 registered: action-wire - node115-fp-serde3-staking-2d132f0
+name slice CUserModifyAction 0x2d135d0 210 registered: action-wire - node115-fp-w3-field-long-term-staking-action-json-2d135d0
+name slice CUserModifyAction 0x2d136b0 185 registered: action-wire - node115-fp-w3-field-long-term-staking-action-rmp-2d136b0
+name slice ApproveAgentAction3 0x2d13af0 737 registered: action-wire - node115-fp-serde3-action-wire-2d13af0
+name slice ApproveAgentAction3 0x2d13de0 751 registered: action-wire - node115-fp-serde-2d13de0
+name slice ApproveAgentAction3 0x2d140d0 248 registered: action-wire - node115-fp-w3-field-approve-agent-action-json-2d140d0
+name slice ApproveAgentAction3 0x2d141d0 224 registered: action-wire - node115-fp-w3-field-approve-agent-action-rmp-2d141d0
+name slice LinkStakingUserAction 0x2d144f0 667 registered: action-wire - node115-fp-serde3-staking-2d144f0
+name slice LinkStakingUserAction 0x2d14790 681 registered: action-wire - node115-fp-serde-2d14790
+name slice LinkStakingUserAction 0x2d14a40 207 registered: action-wire - node115-fp-w3-field-link-staking-user-rmp-2d14a40
+name slice LinkStakingUserAction 0x2d14b10 231 registered: action-wire - node115-fp-w3-field-link-staking-user-json-2d14b10
+name slice RegisterValidatorAction 0x2d14d80 659 registered: action-wire - node115-fp-serde-2d14d80
+name slice RegisterValidatorAction 0x2d15020 645 registered: action-wire - node115-fp-serde3-staking-2d15020
+name slice RegisterValidatorAction 0x2d152b0 257 registered: action-wire - node115-fp-w3-field-validator-cold-user-json-2d152b0
+name slice RegisterValidatorAction 0x2d153c0 234 registered: action-wire - node115-fp-w3-field-validator-cold-user-rmp-2d153c0
+name slice StakingLinkDisableTradingUserAction 0x2d154b0 639 registered: action-wire - node115-fp-serde-2d154b0
+name slice StakingLinkDisableTradingUserAction 0x2d15730 625 registered: action-wire - node115-fp-serde3-staking-2d15730
+name slice StakingLinkDisableTradingUserAction 0x2d159b0 177 registered: action-wire - node115-fp-w3-field-link-trading-user-rmp-2d159b0
+name slice StakingLinkDisableTradingUserAction 0x2d15a70 201 registered: action-wire - node115-fp-w3-field-link-trading-user-json-2d15a70
 name slice Action 0x3659d20 15524 registered: action-wire - node115-fp-serde3-action-wire-3659d20
 name slice Action 0x365d9d0 15538 registered: action-wire - node115-fp-serde-365d9d0
 name slice Action 0x36616b0 4223 registered: action-wire - node115-fp-action92-json-36616b0
 name slice Action 0x3662730 4334 registered: action-wire - node115-fp-action92-rmp-3662730
+name slice Hip3DeployAction 0x3665700 2946 registered: dex-registry - node115-fp-serde-3665700
+name slice Hip3DeployAction 0x3666290 2932 registered: dex-registry - node115-fp-serde3-dex-registry-3666290
+name slice Hip3DeployAction 0x3666e10 874 registered: dex-registry - node115-fp-w3-enum-perp-deploy-v2-rmp-3666e10
+name slice Hip3DeployAction 0x3667180 904 registered: dex-registry - node115-fp-w3-enum-perp-deploy-v2-json-3667180
+name slice Hip3StarProxyOperation 0x3668230 1069 registered: action-wire - node115-fp-serde3-action-wire-3668230
+name slice Hip3StarProxyOperation 0x3668660 1083 registered: action-wire - node115-fp-serde-3668660
+name slice Hip3StarProxyOperation 0x3668aa0 350 registered: action-wire - node115-fp-w3-enum-agent-action-json-3668aa0
+name slice Hip3StarProxyOperation 0x3668c00 327 registered: action-wire - node115-fp-w3-enum-agent-action-rmp-3668c00
+name slice StartFeeTrialAction 0x3668e70 778 registered: action-wire - node115-fp-serde3-fees-3668e70
+name slice StartFeeTrialAction 0x3669180 792 registered: action-wire - node115-fp-serde-3669180
+name slice StartFeeTrialAction 0x36694a0 250 registered: action-wire - node115-fp-w3-field-base-fee-rates-json-36694a0
+name slice StartFeeTrialAction 0x36695a0 226 registered: action-wire - node115-fp-w3-field-base-fee-rates-rmp-36695a0
+name slice VoteGlobalAction 0x3669b70 351 registered: - - -
+name slice ValidatorSignWithdrawalAction 0x36b6980 8964 registered: action-wire - node115-aw-rmp-action-input-36b6980
+name slice ValidatorSignWithdrawalAction 0x36b8c90 8796 registered: action-wire - node115-aw-outlined-action-decoder-36b8c90
+name slice ValidatorSignWithdrawalAction 0x36baef0 8959 registered: action-wire - node115-aw-outlined-action-decoder-36baef0
+name slice ValidatorSignWithdrawalAction 0x36bd1f0 8959 registered: action-wire - node115-aw-rmp-action-input-36bd1f0
+name slice ValidatorSignWithdrawalAction 0x36bf4f0 11072 registered: action-wire - node115-aw-json-action-reader-36bf4f0
+name slice VoteGlobalAction 0x3744b40 1212 registered: foundation - node115-p02-decode-3744b40
+name slice RegisterTemplateArgs 0x38a6160 560 registered: foundation vendored-crates alt-trading-json-38a6160
+name slice SpotDeployAction 0x3b50bc0 2816 registered: action-wire - node115-aw-spot-variant-bytes-3b50bc0
+name slice SpotDeployAction 0x3b516c0 2833 registered: action-wire - node115-aw-spot-variant-bytes-3b516c0
+name slice SpotDeployAction 0x3b521e0 838 registered: action-wire - node115-re005-i3912-decoder-layout-3b521e0
+name slice SpotDeployAction 0x3b52530 765 registered: action-wire - node115-re005-i3912-decoder-layout-3b52530
+name slice UserOutcomeAction 0x3b52cf0 626 registered: action-wire - node115-re005-i3912-decoder-layout-3b52cf0
+name slice UserOutcomeAction 0x3b52f70 643 registered: action-wire - node115-re005-i3912-decoder-layout-3b52f70
+name slice UserOutcomeAction 0x3b53200 178 registered: action-wire - node115-re005-i3912-decoder-layout-3b53200
+name slice UserOutcomeAction 0x3b532c0 219 registered: action-wire - node115-re005-i3912-decoder-layout-3b532c0
+name slice SetGlobalAction 0x3bd6550 512 registered: action-wire - node115-fp-serde-3bd6550
+name slice SetGlobalAction 0x3bd6750 498 registered: action-wire - node115-fp-serde3-risk-3bd6750
+name slice SetGlobalAction 0x3bd6950 189 registered: action-wire - node115-fp-w3-field-set-oracle-action-rmp-3bd6950
+name slice SetGlobalAction 0x3bd6a10 212 registered: action-wire - node115-fp-w3-field-set-oracle-action-json-3bd6a10
+name slice GovVoteAction 0x4451b70 621 registered: action-wire - node115-fp-serde-4451b70
+name slice GovVoteAction 0x4451de0 607 registered: action-wire - node115-fp-serde3-staking-4451de0
+name slice GovVoteAction 0x4452040 198 registered: action-wire - node115-fp-w3-field-gov-vote-action-rmp-4452040
+name slice GovVoteAction 0x4452110 222 registered: action-wire - node115-fp-w3-field-gov-vote-action-json-4452110
+name slice UsdSendAction 0x44521f0 701 registered: action-wire - node115-fp-serde-44521f0
+name slice UsdSendAction 0x44524b0 687 registered: action-wire - node115-fp-serde3-action-wire-44524b0
+name slice UsdSendAction 0x4452760 237 registered: action-wire - node115-fp-w3-field-usd-send-action-json-4452760
+name slice UsdSendAction 0x4452850 213 registered: action-wire - node115-fp-w3-field-usd-send-action-rmp-4452850
+name slice CWithdrawAction 0x4452970 545 registered: action-wire - node115-fp-serde3-staking-4452970
+name slice CWithdrawAction 0x4452ba0 559 registered: action-wire - node115-fp-serde-4452ba0
+name slice CWithdrawAction 0x4452dd0 165 registered: action-wire - node115-fp-w3-field-c-deposit-action-rmp-4452dd0
+name slice CWithdrawAction 0x4452e80 190 registered: action-wire - node115-fp-w3-field-c-deposit-action-json-4452e80
+name slice SpotSendAction 0x4452f40 749 registered: action-wire - node115-fp-serde3-action-wire-4452f40
+name slice SpotSendAction 0x4453230 763 registered: action-wire - node115-fp-serde-4453230
+name slice SpotSendAction 0x4453530 244 registered: action-wire - node115-fp-w3-field-spot-send-action-rmp-4453530
+name slice SpotSendAction 0x4453630 268 registered: action-wire - node115-fp-w3-field-spot-send-action-json-4453630
+name slice SendAssetAction 0x4453f30 1185 registered: action-wire - node115-fp-serde-4453f30
+name slice SendAssetAction 0x44543e0 1171 registered: action-wire - node115-fp-serde3-action-wire-44543e0
+name slice SendAssetAction 0x4454880 407 registered: action-wire - node115-fp-w3-field-send-asset-signed-json-4454880
+name slice SendAssetAction 0x4454a20 383 registered: action-wire - node115-fp-w3-field-send-asset-signed-rmp-4454a20
+name slice GovProposeAction 0x4455050 796 registered: action-wire - node115-fp-serde-4455050
+name slice GovProposeAction 0x4455370 782 registered: action-wire - node115-fp-serde3-staking-4455370
+name slice GovProposeAction 0x4455680 272 registered: action-wire - node115-fp-w3-field-gov-propose-action-json-4455680
+name slice GovProposeAction 0x4455790 248 registered: action-wire - node115-fp-w3-field-gov-propose-action-rmp-4455790
+name slice CUserModifyAction 0x4456390 739 registered: action-wire - node115-fp-serde-4456390
+name slice CUserModifyAction 0x4456680 725 registered: action-wire - node115-fp-serde3-staking-4456680
+name slice CUserModifyAction 0x4456960 185 registered: action-wire - node115-fp-w3-field-long-term-staking-action-rmp-4456960
+name slice CUserModifyAction 0x4456a20 210 registered: action-wire - node115-fp-w3-field-long-term-staking-action-json-4456a20
+name slice RegisterTokensAndQuestionArgs 0x4456f10 2092 registered: action-wire - node115-harness-rematch-01-4456f10
+name slice RegisterTokensAndQuestionArgs 0x4457b20 1573 registered: action-wire - node115-harness-rematch-01-4457b20
+name slice ApproveAgentAction3 0x4458ca0 737 registered: action-wire - node115-fp-serde3-action-wire-4458ca0
+name slice ApproveAgentAction3 0x4458f90 751 registered: action-wire - node115-fp-serde-4458f90
+name slice ApproveAgentAction3 0x4459280 224 registered: action-wire - node115-fp-w3-field-approve-agent-action-rmp-4459280
+name slice ApproveAgentAction3 0x4459360 248 registered: action-wire - node115-fp-w3-field-approve-agent-action-json-4459360
+name slice TokenDelegateAction 0x4459460 779 registered: action-wire - node115-fp-serde3-staking-4459460
+name slice TokenDelegateAction 0x4459770 793 registered: action-wire - node115-fp-serde-4459770
+name slice TokenDelegateAction 0x4459a90 257 registered: action-wire - node115-fp-w3-field-token-delegate-action-rmp-4459a90
+name slice TokenDelegateAction 0x4459ba0 282 registered: action-wire - node115-fp-w3-field-token-delegate-action-json-4459ba0
 name slice OutcomeDeployOperation 0x445a030 3516 registered: dex-registry - node115-fp-serde3-dex-registry-445a030
 name slice OutcomeDeployOperation 0x445adf0 3530 registered: dex-registry - node115-fp-serde-445adf0
 name slice OutcomeDeployOperation 0x445bbc0 727 registered: dex-registry - node115-fp-w3-enum-outcome-deploy-rmp-445bbc0
 name slice OutcomeDeployOperation 0x445bea0 707 registered: dex-registry - node115-fp-w3-enum-outcome-deploy-json-445bea0
-name slice OutcomeDeployOperation 0x4686df0 5114 registered: foundation vendored-crates node115-alt-decode7-4686df0
+name slice LinkStakingUserAction 0x445e4c0 667 registered: action-wire - node115-fp-serde3-staking-445e4c0
+name slice LinkStakingUserAction 0x445e760 681 registered: action-wire - node115-fp-serde-445e760
+name slice LinkStakingUserAction 0x445ea10 231 registered: action-wire - node115-fp-w3-field-link-staking-user-json-445ea10
+name slice LinkStakingUserAction 0x445eb00 207 registered: action-wire - node115-fp-w3-field-link-staking-user-rmp-445eb00
+name slice SystemSendAssetAction 0x445ebd0 856 registered: action-wire - node115-fp-serde-445ebd0
+name slice SystemSendAssetAction 0x445ef30 842 registered: action-wire - node115-fp-serde3-action-wire-445ef30
+name slice SystemSendAssetAction 0x445f280 297 registered: action-wire - node115-fp-w3-field-send-asset-internal-rmp-445f280
+name slice SystemSendAssetAction 0x445f3b0 321 registered: action-wire - node115-fp-w3-field-send-asset-internal-json-445f3b0
+name slice UsdClassTransferAction 0x44603a0 650 registered: action-wire - node115-fp-serde3-action-wire-44603a0
+name slice UsdClassTransferAction 0x4460630 664 registered: action-wire - node115-fp-serde-4460630
+name slice UsdClassTransferAction 0x44608d0 220 registered: action-wire - node115-fp-w3-field-usd-class-transfer-json-44608d0
+name slice UsdClassTransferAction 0x44609b0 196 registered: action-wire - node115-fp-w3-field-usd-class-transfer-rmp-44609b0
+name slice RegisterValidatorAction 0x4460c00 659 registered: action-wire - node115-fp-serde-4460c00
+name slice RegisterValidatorAction 0x4460ea0 645 registered: action-wire - node115-fp-serde3-staking-4460ea0
+name slice RegisterValidatorAction 0x4461130 257 registered: action-wire - node115-fp-w3-field-validator-cold-user-json-4461130
+name slice RegisterValidatorAction 0x4461240 234 registered: action-wire - node115-fp-w3-field-validator-cold-user-rmp-4461240
+name slice ApproveBuilderFeeAction 0x4461390 697 registered: action-wire - node115-fp-serde3-fees-4461390
+name slice ApproveBuilderFeeAction 0x4461650 711 registered: action-wire - node115-fp-serde-4461650
+name slice ApproveBuilderFeeAction 0x4461920 242 registered: action-wire - node115-fp-w3-field-approve-builder-fee-json-4461920
+name slice ApproveBuilderFeeAction 0x4461a20 218 registered: action-wire - node115-fp-w3-field-approve-builder-fee-rmp-4461a20
+name slice UserDexAbstractionAction 0x44624c0 637 registered: action-wire - node115-fp-serde3-action-wire-44624c0
+name slice UserDexAbstractionAction 0x4462740 651 registered: action-wire - node115-fp-serde-4462740
+name slice UserDexAbstractionAction 0x44629d0 197 registered: action-wire - node115-fp-w3-field-user-dex-abstraction-rmp-44629d0
+name slice UserDexAbstractionAction 0x4462aa0 221 registered: action-wire - node115-fp-w3-field-user-dex-abstraction-json-4462aa0
+name slice UserSetAbstractionAction 0x4462b80 677 registered: action-wire - node115-fp-serde3-action-wire-4462b80
+name slice UserSetAbstractionAction 0x4462e30 691 registered: action-wire - node115-fp-serde-4462e30
+name slice UserSetAbstractionAction 0x44630f0 234 registered: action-wire - node115-fp-w3-field-user-set-abstraction-json-44630f0
+name slice UserSetAbstractionAction 0x44631e0 210 registered: action-wire - node115-fp-w3-field-user-set-abstraction-rmp-44631e0
+name slice SendToEvmWithDataAction 0x44632c0 1452 registered: action-wire - node115-fp-serde3-action-wire-44632c0
+name slice SendToEvmWithDataAction 0x4463870 1466 registered: action-wire - node115-fp-serde-4463870
+name slice SendToEvmWithDataAction 0x4463e30 451 registered: action-wire - node115-fp-w3-field-send-asset-cross-chain-rmp-4463e30
+name slice SendToEvmWithDataAction 0x4464000 477 registered: action-wire - node115-fp-w3-field-send-asset-cross-chain-json-4464000
+name slice ConvertToMultiSigUserAction 0x4464e30 599 registered: action-wire - node115-fp-serde-4464e30
+name slice ConvertToMultiSigUserAction 0x4465090 585 registered: action-wire - node115-fp-serde3-exchange-4465090
+name slice ConvertToMultiSigUserAction 0x44652e0 164 registered: action-wire - node115-fp-w3-field-convert-multisig-user-rmp-44652e0
+name slice ConvertToMultiSigUserAction 0x4465390 188 registered: action-wire - node115-fp-w3-field-convert-multisig-user-json-4465390
+name slice ValidatorSignWithdrawalAction 0x4465b00 478 registered: action-wire - node115-fp-serde3-bridge-4465b00
+name slice ValidatorSignWithdrawalAction 0x4465ce0 492 registered: action-wire - node115-fp-serde-4465ce0
+name slice ValidatorSignWithdrawalAction 0x4465ed0 233 registered: action-wire - node115-fp-w3-field-bridge-withdrawal-req-json-4465ed0
+name slice ValidatorSignWithdrawalAction 0x4465fc0 210 registered: action-wire - node115-fp-w3-field-bridge-withdrawal-req-rmp-4465fc0
+name slice VoteEthFinalizedWithdrawalAction 0x44662f0 478 registered: action-wire - node115-fp-serde3-bridge-44662f0
+name slice VoteEthFinalizedWithdrawalAction 0x44664d0 492 registered: action-wire - node115-fp-serde-44664d0
+name slice VoteEthFinalizedWithdrawalAction 0x44666c0 233 registered: action-wire - node115-fp-w3-field-bridge-deposit-req-json-44666c0
+name slice VoteEthFinalizedWithdrawalAction 0x44667b0 210 registered: action-wire - node115-fp-w3-field-bridge-deposit-req-rmp-44667b0
+name slice StakingLinkDisableTradingUserAction 0x4466a30 639 registered: action-wire - node115-fp-serde-4466a30
+name slice StakingLinkDisableTradingUserAction 0x4466cb0 625 registered: action-wire - node115-fp-serde3-staking-4466cb0
+name slice StakingLinkDisableTradingUserAction 0x4466f30 201 registered: action-wire - node115-fp-w3-field-link-trading-user-json-4466f30
+name slice StakingLinkDisableTradingUserAction 0x4467000 177 registered: action-wire - node115-fp-w3-field-link-trading-user-rmp-4467000
+name slice RegisterTokensAndQuestionArgs 0x44bd910 1926 registered: - - -
+name slice OutcomeDeployOperation 0x4686df0 5114 registered: action-wire - node115-alt-decode7-4686df0
+name slice VoteGlobalAction 0x468e470 1937 registered: action-wire - node115-fp-serde4-action-wire-468e470
+name slice VoteGlobalAction 0x468ec10 1923 registered: action-wire - node115-fp-serde4-action-wire-468ec10
+name slice VoteGlobalAction 0x468f3a0 2095 registered: action-wire - node115-fp-short114-json-468f3a0
+name slice VoteGlobalAction 0x468fbd0 1761 registered: action-wire - node115-fp-short114-rmp-468fbd0
+name slice CreateVaultAction 0x4690e00 565 registered: action-wire - node115-fp-serde3-vaults-4690e00
+name slice CreateVaultAction 0x4691040 579 registered: action-wire - node115-fp-serde-4691040
+name slice CreateVaultAction 0x4691290 226 registered: action-wire - node115-fp-w3-field-create-vault-action-rmp-4691290
+name slice CreateVaultAction 0x4691380 248 registered: action-wire - node115-fp-w3-field-create-vault-action-json-4691380
 name slice OutcomeDeployOperation 0x4693ce0 873 registered: action-wire - node115-alt-action-deserialize-4693ce0
-name slice OutcomeDeployOperation 0x4694200 411 registered: foundation vendored-crates node115-alt-decode7-4694200
+name slice OutcomeDeployOperation 0x4694200 411 registered: action-wire - node115-alt-decode7-4694200
 name slice OutcomeDeployOperation 0x46943a0 676 registered: action-wire - node115-alt-action-deserialize-46943a0
+name slice AgentSendAssetAction 0x4694670 838 registered: action-wire - node115-fp-serde-4694670
+name slice AgentSendAssetAction 0x46949c0 824 registered: action-wire - node115-fp-serde3-action-wire-46949c0
+name slice AgentSendAssetAction 0x4694d00 311 registered: action-wire - node115-fp-w3-field-send-asset-wire-rmp-4694d00
+name slice AgentSendAssetAction 0x4694e40 333 registered: action-wire - node115-fp-w3-field-send-asset-wire-json-4694e40
+name slice TrailingStopOrderAction 0x46962c0 623 registered: action-wire - node115-fp-serde3-orderbook-46962c0
+name slice TrailingStopOrderAction 0x4696530 637 registered: action-wire - node115-fp-serde-4696530
+name slice TrailingStopOrderAction 0x46967b0 273 registered: action-wire - node115-fp-w3-field-trailing-stop-order-json-46967b0
+name slice TrailingStopOrderAction 0x46968d0 251 registered: action-wire - node115-fp-w3-field-trailing-stop-order-rmp-46968d0
+name slice SubAccountSpotTransferAction 0x4697c40 492 registered: action-wire - node115-fp-serde-4697c40
+name slice SubAccountSpotTransferAction 0x4697e30 478 registered: action-wire - node115-fp-serde3-vaults-4697e30
+name slice SubAccountSpotTransferAction 0x4698010 212 registered: action-wire - node115-fp-w3-field-subaccount-spot-transfer-json-4698010
+name slice SubAccountSpotTransferAction 0x46980f0 190 registered: action-wire - node115-fp-w3-field-subaccount-spot-transfer-rmp-46980f0
+name slice SpotSendAction 0x4d3f940 11058 registered: action-wire vendored-crates node115-aw-boxed-action-4d3f940
 name slice Action 0x4d63870 15538 registered: action-wire - node115-fp-serde-4d63870
 name slice Action 0x4d67530 4334 registered: action-wire - node115-fp-action92-rmp-4d67530
+name slice SpotSendAction 0x4d8bd80 8989 registered: action-wire - node115-action-reader-4d8bd80-rmp
+name slice SpotSendAction 0x4e11020 11018 registered: - - -
+name slice RegisterTemplateArgs 0x50b7030 2092 registered: action-wire - node115-harness-rematch-01-50b7030
 name slice OutcomeDeployOperation 0x50b8080 3530 registered: dex-registry - node115-fp-serde-50b8080
 name slice OutcomeDeployOperation 0x50b8e50 727 registered: dex-registry - node115-fp-w3-enum-outcome-deploy-rmp-50b8e50
 name slice OutcomeDeployOperation 0x50b9210 873 registered: action-wire - node115-alt-action-deserialize-50b9210
-name slice OutcomeDeployOperation 0x50b9730 411 registered: foundation vendored-crates node115-alt-decode7-50b9730
-name slice OutcomeDeployOperation 0x534f7a0 5114 registered: foundation vendored-crates node115-alt-decode7-534f7a0
+name slice OutcomeDeployOperation 0x50b9730 411 registered: action-wire - node115-alt-decode7-50b9730
+name slice Hip3DeployAction 0x51741e0 2946 registered: dex-registry - node115-fp-serde-51741e0
+name slice Hip3DeployAction 0x5174d70 874 registered: dex-registry - node115-fp-w3-enum-perp-deploy-v2-rmp-5174d70
+name slice Hip3StarProxyOperation 0x5175ad0 1083 registered: action-wire - node115-fp-serde-5175ad0
+name slice Hip3StarProxyOperation 0x5175f10 327 registered: action-wire - node115-fp-w3-enum-agent-action-rmp-5175f10
+name slice StartFeeTrialAction 0x5176380 792 registered: action-wire - node115-fp-serde-5176380
+name slice StartFeeTrialAction 0x51766a0 226 registered: action-wire - node115-fp-w3-field-base-fee-rates-rmp-51766a0
+name slice TrailingStopOrderAction 0x5176920 637 registered: action-wire - node115-fp-serde-5176920
+name slice TrailingStopOrderAction 0x5176ba0 251 registered: action-wire - node115-fp-w3-field-trailing-stop-order-rmp-5176ba0
+name slice OutcomeDeployOperation 0x534f7a0 5114 registered: action-wire - node115-alt-decode7-534f7a0
+name slice CWithdrawAction 0x5354340 559 registered: action-wire - node115-fp-serde-5354340
+name slice CWithdrawAction 0x5354570 165 registered: action-wire - node115-fp-w3-field-c-deposit-action-rmp-5354570
+name slice SetGlobalAction 0x5354620 512 registered: action-wire - node115-fp-serde-5354620
+name slice SetGlobalAction 0x5354820 189 registered: action-wire - node115-fp-w3-field-set-oracle-action-rmp-5354820
+name slice SpotDeployAction 0x53565b0 2842 registered: assets - node115-fp-serde-53565b0
+name slice SpotDeployAction 0x53570d0 822 registered: assets - node115-fp-w3-enum-spot-deploy-rmp-53570d0
+name slice VoteGlobalAction 0x5357850 1937 registered: action-wire - node115-fp-serde4-action-wire-5357850
+name slice VoteGlobalAction 0x5357ff0 1761 registered: action-wire - node115-fp-short114-rmp-5357ff0
+name slice CreateVaultAction 0x5358cc0 579 registered: action-wire - node115-fp-serde-5358cc0
+name slice CreateVaultAction 0x5358f10 226 registered: action-wire - node115-fp-w3-field-create-vault-action-rmp-5358f10
+name slice ApproveAgentAction3 0x5359c60 751 registered: action-wire - node115-fp-serde-5359c60
+name slice ApproveAgentAction3 0x5359f50 224 registered: action-wire - node115-fp-w3-field-approve-agent-action-rmp-5359f50
+name slice TokenDelegateAction 0x535a030 793 registered: action-wire - node115-fp-serde-535a030
+name slice TokenDelegateAction 0x535a350 257 registered: action-wire - node115-fp-w3-field-token-delegate-action-rmp-535a350
+name slice VoteGlobalAction 0x535af40 351 registered: - - -
+name slice UserSetAbstractionAction 0x535c320 691 registered: action-wire - node115-fp-serde-535c320
+name slice UserSetAbstractionAction 0x535c5e0 210 registered: action-wire - node115-fp-w3-field-user-set-abstraction-rmp-535c5e0
+name slice SubAccountSpotTransferAction 0x535cb50 492 registered: action-wire - node115-fp-serde-535cb50
+name slice SubAccountSpotTransferAction 0x535cd40 190 registered: action-wire - node115-fp-w3-field-subaccount-spot-transfer-rmp-535cd40
+name slice VoteEthFinalizedWithdrawalAction 0x535d140 492 registered: action-wire - node115-fp-serde-535d140
+name slice VoteEthFinalizedWithdrawalAction 0x535d330 210 registered: action-wire - node115-fp-w3-field-bridge-deposit-req-rmp-535d330
+name slice UserOutcomeAction 0x57a2d60 643 registered: action-wire - node115-re005-i3912-decoder-layout-57a2d60
+name slice UserOutcomeAction 0x57a2ff0 178 registered: action-wire - node115-re005-i3912-decoder-layout-57a2ff0
+name slice GovVoteAction 0x58d7000 621 registered: action-wire - node115-fp-serde-58d7000
+name slice GovVoteAction 0x58d7270 198 registered: action-wire - node115-fp-w3-field-gov-vote-action-rmp-58d7270
+name slice UsdSendAction 0x58d7340 701 registered: action-wire - node115-fp-serde-58d7340
+name slice UsdSendAction 0x58d7600 213 registered: action-wire - node115-fp-w3-field-usd-send-action-rmp-58d7600
+name slice CWithdrawAction 0x58d77e0 559 registered: action-wire - node115-fp-serde-58d77e0
+name slice CWithdrawAction 0x58d7a10 165 registered: action-wire - node115-fp-w3-field-c-deposit-action-rmp-58d7a10
+name slice SpotSendAction 0x58d7ac0 763 registered: action-wire - node115-fp-serde-58d7ac0
+name slice SpotSendAction 0x58d7dc0 244 registered: action-wire - node115-fp-w3-field-spot-send-action-rmp-58d7dc0
+name slice SendAssetAction 0x58d81d0 1185 registered: action-wire - node115-fp-serde-58d81d0
+name slice SendAssetAction 0x58d8680 383 registered: action-wire - node115-fp-w3-field-send-asset-signed-rmp-58d8680
+name slice GovProposeAction 0x58d8800 796 registered: action-wire - node115-fp-serde-58d8800
+name slice GovProposeAction 0x58d8b20 248 registered: action-wire - node115-fp-w3-field-gov-propose-action-rmp-58d8b20
+name slice CUserModifyAction 0x58d8d80 739 registered: action-wire - node115-fp-serde-58d8d80
+name slice CUserModifyAction 0x58d9070 185 registered: action-wire - node115-fp-w3-field-long-term-staking-action-rmp-58d9070
+name slice AgentSendAssetAction 0x58d9130 838 registered: action-wire - node115-fp-serde-58d9130
+name slice AgentSendAssetAction 0x58d9480 311 registered: action-wire - node115-fp-w3-field-send-asset-wire-rmp-58d9480
+name slice LinkStakingUserAction 0x58d9b10 681 registered: action-wire - node115-fp-serde-58d9b10
+name slice LinkStakingUserAction 0x58d9dc0 207 registered: action-wire - node115-fp-w3-field-link-staking-user-rmp-58d9dc0
+name slice SystemSendAssetAction 0x58d9e90 856 registered: action-wire - node115-fp-serde-58d9e90
+name slice SystemSendAssetAction 0x58da1f0 297 registered: action-wire - node115-fp-w3-field-send-asset-internal-rmp-58da1f0
+name slice UsdClassTransferAction 0x58da410 664 registered: action-wire - node115-fp-serde-58da410
+name slice UsdClassTransferAction 0x58da6b0 196 registered: action-wire - node115-fp-w3-field-usd-class-transfer-rmp-58da6b0
+name slice RegisterValidatorAction 0x58da780 659 registered: action-wire - node115-fp-serde-58da780
+name slice RegisterValidatorAction 0x58daa20 234 registered: action-wire - node115-fp-w3-field-validator-cold-user-rmp-58daa20
+name slice ApproveBuilderFeeAction 0x58dab10 711 registered: action-wire - node115-fp-serde-58dab10
+name slice ApproveBuilderFeeAction 0x58dade0 218 registered: action-wire - node115-fp-w3-field-approve-builder-fee-rmp-58dade0
+name slice UserDexAbstractionAction 0x58daec0 651 registered: action-wire - node115-fp-serde-58daec0
+name slice UserDexAbstractionAction 0x58db150 197 registered: action-wire - node115-fp-w3-field-user-dex-abstraction-rmp-58db150
+name slice SendToEvmWithDataAction 0x58db220 1466 registered: action-wire - node115-fp-serde-58db220
+name slice SendToEvmWithDataAction 0x58db7e0 451 registered: action-wire - node115-fp-w3-field-send-asset-cross-chain-rmp-58db7e0
+name slice ConvertToMultiSigUserAction 0x58dbba0 599 registered: action-wire - node115-fp-serde-58dbba0
+name slice ConvertToMultiSigUserAction 0x58dbe00 164 registered: action-wire - node115-fp-w3-field-convert-multisig-user-rmp-58dbe00
+name slice ValidatorSignWithdrawalAction 0x58dc000 492 registered: action-wire - node115-fp-serde-58dc000
+name slice ValidatorSignWithdrawalAction 0x58dc1f0 210 registered: action-wire - node115-fp-w3-field-bridge-withdrawal-req-rmp-58dc1f0
+name slice StakingLinkDisableTradingUserAction 0x58dc470 639 registered: action-wire - node115-fp-serde-58dc470
+name slice StakingLinkDisableTradingUserAction 0x58dc6f0 177 registered: action-wire - node115-fp-w3-field-link-trading-user-rmp-58dc6f0
+name slice VoteGlobalAction 0x5988230 1212 registered: - - -
 control dropped window rejected
 control window registered elsewhere rejected
 control caller outside action-wire rejected
 control variant names withheld rejected
-exit=0
+exit: 0
