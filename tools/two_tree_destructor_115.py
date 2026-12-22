@@ -57,6 +57,13 @@ class StringField:
         self.capacity = capacity
 
     def delete_size(self):
+        # Exact slots only: a deleted kind/capacity slot crashed
+        # raw with AttributeError, and an extra slot hid beside
+        # the modelled string field.
+        slots = self.__dict__
+        if type(slots) is not dict or set(slots) != {"kind", "capacity"} \
+                or any(type(key) is not str for key in slots):
+            raise ValueError("string field slots are not exact")
         if type(self.kind) is not str or self.kind not in ("inline", "heap"):
             raise ValueError("bad string kind %r" % (self.kind,))
         if self.kind != "heap":
@@ -100,6 +107,15 @@ def _check_list(head, seen):
             continue
         if type(node) is not Node:
             raise ValueError("dangling node reference")
+        # Exact slots only, checked before any slot is read: a
+        # deleted child/next/string slot crashed raw with
+        # AttributeError part-way through validation, and an
+        # extra slot hid beside the modelled node.
+        slots = node.__dict__
+        if type(slots) is not dict or set(slots) != {
+                "label", "child", "next", "str_a", "str_b"} or any(
+                type(key) is not str for key in slots):
+            raise ValueError("node slots are not exact")
         if id(node) in seen:
             raise ValueError("cyclic tree at node %r" % (node.label,))
         if type(node.label) is not str:
@@ -147,7 +163,11 @@ def destroy_object(obj):
     -> StringField, required for all twelve offsets). The input
     is not mutated. Shapes are read exactly and validated before any delete is emitted.
     """
-    if type(obj) is not dict or set(obj) != {"trees", "strings"}:
+    # Exact str keys: a str-subclass spelling of "trees"/"strings"
+    # hash-equals the field name and passed the bare set compare,
+    # unlike the exact-int offset keys checked just below.
+    if type(obj) is not dict or set(obj) != {"trees", "strings"} or any(
+            type(key) is not str for key in obj):
         raise ValueError("object must carry 'trees' and 'strings'")
     if type(obj["trees"]) is not dict or \
             set(obj["trees"]) != set(TREE_OFFSETS) or \
