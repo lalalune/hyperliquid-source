@@ -115,5 +115,26 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact'):
             packet.render(ResultDict(a=1))
 
+    def test_render_nested_exact_evidence(self):
+        class StrValue(str):
+            pass
+        class IntValue(int):
+            pass
+        class DictValue(dict):
+            pass
+        shared = {'b': [1, True, None]}
+        self.assertEqual(
+            packet.render({'a': shared, 'c': shared}),
+            packet.render({'c': {'b': [1, True, None]},
+                           'a': {'b': [1, True, None]}}))
+        cyclic = {}
+        cyclic['x'] = cyclic
+        for bad in ({'a': (1, 2)}, {1: 'a'}, {'a': StrValue('x')},
+                    {'a': IntValue(1)}, {'a': DictValue(b=1)},
+                    {'a': float('nan')}, {'a': float('inf')},
+                    {'a': {1, 2}}, cyclic):
+            with self.assertRaisesRegex(ValueError, 'exact|acyclic|finite'):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
