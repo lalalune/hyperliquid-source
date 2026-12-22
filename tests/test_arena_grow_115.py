@@ -378,6 +378,90 @@ def test_malformed_size_refused_before_mmap_or_mutation():
                 arena.chunks) == before
 
 
+def test_iterator_geometry_must_spell_a_node_slot():
+    # The start/finish iterators each name one 0x200-byte node:
+    # last is first + NODE_BYTES and cur sits on a descriptor
+    # slot.  A respelled cur/last/node field installed the
+    # descriptor where elements() never walks (or past the
+    # chunk end) while grow still returned the region and
+    # advanced the used counter.  Refuse before any write
+    # lands; the cleanup pad unmaps the produced region.
+    def respell(arena, name):
+        if name == "finish_cur_between_slots":
+            arena.finish_cur = arena.finish_first + 8
+        elif name == "finish_cur_past_last":
+            arena.finish_cur = arena.finish_last + 16
+        elif name == "finish_cur_before_first":
+            arena.finish_cur = arena.finish_first - 16
+        elif name == "finish_cur_at_last":
+            arena.finish_cur = arena.finish_last
+        elif name == "start_cur_between_slots":
+            arena.start_cur = arena.start_first + 8
+        elif name == "finish_last_wider_node":
+            arena.finish_last = arena.finish_first + 0x1000
+            arena.finish_cur = arena.finish_last - 16
+        elif name == "start_past_finish_same_node":
+            arena.start_cur = arena.start_first + 32
+            arena.finish_cur = arena.finish_first + 16
+        elif name == "finish_node_unaligned":
+            arena.finish_node = MAP_ADDR + 4
+        elif name == "finish_node_before_start":
+            arena.finish_node = arena.start_node - 8
+
+    cases = [
+        ("finish_cur_between_slots", [3], {}),
+        ("finish_cur_past_last", [3], {}),
+        ("finish_cur_before_first", [3], {}),
+        ("finish_cur_at_last", [3], {}),
+        ("start_cur_between_slots", [3], {}),
+        ("finish_last_wider_node", [31], {"map_size": 4}),
+        ("start_past_finish_same_node", [3], {}),
+        ("finish_node_unaligned", [31], {"map_size": 4}),
+        ("finish_node_before_start", [32, 3], {"map_size": 4}),
+    ]
+    for name, counts, kw in cases:
+        hooks, calls = make_hooks()
+        arena = make_arena(hooks, counts, used=100, **kw)
+        respell(arena, name)
+        before = (arena.start_node, arena.start_cur, arena.start_first,
+                  arena.start_last, arena.finish_node, arena.finish_cur,
+                  arena.finish_first, arena.finish_last, arena.used,
+                  list(arena.map_slots),
+                  {k: dict(v) for k, v in arena.chunks.items()})
+        try:
+            arena.grow(0x800)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unspellable geometry accepted: %s"
+                                 % name)
+        after = (arena.start_node, arena.start_cur, arena.start_first,
+                 arena.start_last, arena.finish_node, arena.finish_cur,
+                 arena.finish_first, arena.finish_last, arena.used,
+                 list(arena.map_slots),
+                 {k: dict(v) for k, v in arena.chunks.items()})
+        assert after == before, name
+        assert ("munmap", REGION, 0x800) in calls, name
+        assert not [c for c in calls if c[0] == "new"], name
+        try:
+            arena.elements()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("elements walked geometry: %s" % name)
+    # Boundary controls: a fully consumed start node (start_cur
+    # at last) and the auxiliary trigger (finish_cur at
+    # last - 16) still spell node slots and grow normally.
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [32, 3], map_size=4, start_skip=32)
+    assert arena.grow(0x800) == REGION
+    assert len(arena.elements()) == 4
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [31], map_size=4)
+    assert arena.grow(0x800) == REGION
+    assert len(arena.elements()) == 32
+
+
 def test_duck_qwords_and_missing_slots_refuse_before_mutation():
     # Hook results and tracker/field qwords are read at native
     # width: a bool/float spelling must not alias a region
