@@ -1,0 +1,9 @@
+{"prefix": "node115-evm-query-reader-",
+ "shard": "research/byte-windows/fp-evm.json",
+ "windows": [
+  {"start": "0x5480650", "symbol": "5probe3one17h", "objects": "probe.probe.*.o", "builds": ["first", "second"], "group": "probe", "component": "evm", "label": "EVM one-address gated query with optional array collect"},
+  {"start": "0x5480200", "symbol": "5probe3two17h", "objects": "probe.probe.*.o", "builds": ["first", "second"], "group": "probe", "component": "evm", "label": "EVM two-address gated query with optional array collect"},
+  {"start": "0x43c89a0", "symbol": "^storage_ref$", "objects": "read.read.*.o", "builds": ["first", "second"], "component": "evm", "label": "EVM account-gated slot lookup (storage_ref)"},
+  {"start": "0x434cff0", "symbol": "^storage$", "objects": "read.read.*.o", "builds": ["first", "second"], "component": "evm", "label": "EVM account-gated slot lookup (storage)"},
+  {"start": "0x434d160", "symbol": "^zero$", "objects": "read.read.*.o", "builds": ["first", "second"], "component": "evm", "label": "EVM account-gated slot lookup, zero slot"}
+ ]}
