@@ -277,8 +277,17 @@ def fixture(data):
         rows.append('\t'.join(map(str, (*inputs, *result)))+'\n')
     return ''.join(rows).encode()
 
+# Path() itself is PosixPath/WindowsPath depending on the host, so
+# the exact concrete type is captured once instead of naming Path.
+_PATH_TYPE = type(Path())
+
+
 def validate(binary):
-    need(isinstance(binary, Path), 'binary must be a Path')
+    # Identity, not isinstance: a Path subclass can spell one path
+    # while its read_bytes() returns another image's bytes, so the
+    # attestation below would name a binary it never read. Only an
+    # exact host Path names the file validate() claims to check.
+    need(type(binary) is _PATH_TYPE, 'binary must be an exact Path')
     data = binary.read_bytes()
     record = analyze(data)
     need(record == json.loads((PACKET/'records.json').read_text()), 'frozen native records differ')
