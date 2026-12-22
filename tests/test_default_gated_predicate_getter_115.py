@@ -303,3 +303,51 @@ def test_override_resizing_out_refuses_store():
     else:
         raise AssertionError("resized out accepted")
     assert out == [None, 9]
+
+
+def test_foreign_record_keys_refuse():
+    # Documented records are outer {"field788"}, member
+    # {"field950", "field30"} and obj {"slot"}: a foreign key at
+    # any level was silently walked as that record, on both arms,
+    # and a non-str key likewise. Refuse before any call/store.
+    calls = []
+
+    def override(obj, arg):
+        calls.append(arg)
+        return 1
+
+    cases = [
+        {"field788": member(DEFAULT_SLOT), "bogus": 1},
+        {"field788": {"field950": {"slot": DEFAULT_SLOT},
+                      "field30": 0, "bogus": 1}},
+        {"field788": {"field950": {"slot": DEFAULT_SLOT, "bogus": 1},
+                      "field30": 0}},
+        {"field788": member(override), 7: 1},
+        {"field788": {"field950": {"slot": override},
+                      "field30": 0, "bogus": 1}},
+        {"field788": {"field950": {"slot": override, "bogus": 1},
+                      "field30": 0}},
+    ]
+    for outer in cases:
+        out = [None]
+        try:
+            predicate_getter(outer, out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("foreign record key accepted: %r"
+                                 % (outer,))
+        assert out == [None]
+    assert calls == []  # refused before the override ever ran
+    # Exact documented records still work on both arms, and a
+    # respelled field30 stays unread on the default arm.
+    class Resp(str):
+        pass
+    out = [None]
+    outer = {"field788": {"field950": {"slot": DEFAULT_SLOT},
+                          Resp("field30"): "bad"}}
+    assert predicate_getter(outer, out) == 1 and out == [0]
+    out = [None]
+    assert predicate_getter(
+        {"field788": member(override, field30=0)}, out) == 1
+    assert out == [1] and calls == [0x40]
