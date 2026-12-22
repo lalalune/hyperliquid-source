@@ -594,3 +594,15 @@ class ExactOperandControls(unittest.TestCase):
                 lambda: item.read_field(raw, raw.hex(), 0, 1, signed=1)):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 call()
+
+
+
+class AbciItemPrepSurrogateJsonTest(unittest.TestCase):
+    def test_json_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(item.json_bytes({'a': 'x'}), b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': {'b': '\udfff'}}):
+            with self.assertRaises(ValueError):
+                item.json_bytes(bad)

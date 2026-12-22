@@ -70,6 +70,8 @@ FIELD_RULES = (
 
 class Rng:
     def __init__(self, seed):
+        if type(seed) is not int or not 0 <= seed <= M64:
+            raise ValueError('Rng requires exact int seed in u64 range')
         self.state = (seed * 0x9E3779B97F4A7C15 + 1) & M64
 
     def u64(self):
@@ -80,6 +82,8 @@ class Rng:
         return x ^ (x >> 32)
 
     def below(self, count):
+        if type(count) is not int or count <= 0:
+            raise ValueError('Rng.below requires exact int count > 0')
         return self.u64() % count
 
     def between(self, low, high):

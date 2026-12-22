@@ -225,7 +225,17 @@ def render(result):
     def check(value, path=(), depth=0):
         if depth > 200:
             raise ValueError('render requires exact evidence values')
-        if type(value) in (str, int, bool, type(None)):
+        if type(value) is str:
+            # A lone surrogate is an exact str but not UTF-8
+            # text: json.dumps would emit it as an invalid
+            # JSON escape instead of refusing.
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError(
+                    'render requires UTF-8 text') from None
+            return
+        if type(value) in (int, bool, type(None)):
             return
         if type(value) is list or type(value) is dict:
             if id(value) in path:
@@ -238,6 +248,7 @@ def render(result):
                 for key, item in value.items():
                     if type(key) is not str:
                         raise ValueError('render requires exact text keys')
+                    check(key, path, depth + 1)
                     check(item, path, depth + 1)
             return
         raise ValueError('render requires exact evidence values')

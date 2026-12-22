@@ -173,5 +173,35 @@ class RequireExactTests(unittest.TestCase):
             mod.require(False, 'checked fact')
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = Image.__new__(Image)
+        img.data = bytes(0x100)
+        img.sections = [{"name": ".text", "type": 1, "address": 0x1000,
+                         "offset": 0, "size": 0x100}]
+        img.cies, img.fdes = {}, []
+        return img
+    def _rela_image(self):
+        img = self._image()
+        img.data = struct.pack("<QQq", 0x2000, 8, 0x3000)
+        img.sections = [{"name": ".rela.dyn", "type": 4, "address": 0x4000,
+                         "offset": 0, "size": 24}]
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().offset(0x1000, 4), 0)
+        self.assertEqual(self._image().read(0x1000, 4), bytes(4))
+        self.assertEqual(self._rela_image().relative_writers(0x2000),
+                         [(8, 0, 0x3000)])
+        for field, call in (("sections", lambda i: i.offset(0x1000, 4)),
+                            ("data", lambda i: i.read(0x1000, 4)),
+                            ("sections", lambda i: i.read(0x1000, 4)),
+                            ("data", lambda i: i.relative_writers(0x2000)),
+                            ("sections", lambda i: i.relative_writers(0x2000))):
+            img = self._rela_image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == '__main__':
     unittest.main()

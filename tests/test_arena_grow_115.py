@@ -1141,6 +1141,59 @@ def test_live_descriptor_must_spell_a_produced_region():
     test_map_growth_size_check_bad_alloc()
     test_map_growth_size_check_bad_array_new_length()
 
+def test_aux_finish_at_last_materialized_slot_leaks_no_chunk():
+    # _append_aux trusts the map_size field for slack: a field
+    # claiming slots past finish while finish sits in the last
+    # materialized slot skipped the map growth, allocated the
+    # node chunk, and only then refused the missing slot,
+    # leaking the chunk (operator_new with no operator_delete).
+    for counts, slots, field in (([31], 1, 2), ([31], 1, 100),
+                                 ([32, 32, 32, 31], 4, 5),
+                                 ([32, 32, 32, 31], 4, 100)):
+        hooks, calls = make_hooks()
+        arena = make_arena(hooks, counts, map_size=slots, used=100)
+        arena.map_size = field
+        before = (list(arena.map_slots), arena.finish_node,
+                  arena.finish_cur, len(arena.elements()))
+        try:
+            arena.grow(0x100)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "unmaterialized slot grew: field %d slots %d"
+                % (field, slots))
+        assert arena.used == 100
+        assert (list(arena.map_slots), arena.finish_node,
+                arena.finish_cur, len(arena.elements())) == before
+        # Cleanup munmap only: no chunk was allocated to leak.
+        assert [c for c in calls if c[0] != "mmap"] == \
+            [("munmap", REGION, 0x100)]
+    # Controls: a field past the materialized map still grows
+    # while a materialized slot follows finish, the fast path
+    # never needs that slot, and an honest field at the last
+    # slot grows the map as before.
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [31], map_size=4, used=100)
+    arena.map_size = 100
+    assert arena.grow(0x100) == REGION
+    assert arena.used == 356
+    assert len(arena.elements()) == 32
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [3], map_size=1, used=100)
+    arena.map_size = 100
+    assert arena.grow(0x100) == REGION
+    assert not [c for c in calls if c[0] == "new"]
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [31], map_size=1, used=100)
+    assert arena.grow(0x100) == REGION
+    assert arena.map_size == 4
+    assert len(arena.elements()) == 32
+    # Fabricated field-only throws keep their precedence.
+    test_length_error_at_deque_max_size()
+    test_map_growth_size_check_bad_alloc()
+    test_map_growth_size_check_bad_array_new_length()
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 

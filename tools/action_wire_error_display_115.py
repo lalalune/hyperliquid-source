@@ -40,6 +40,15 @@ class Reject(Exception):
     pass
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     """Read-only view of the mapped PROGBITS sections plus RELATIVE relocation addends."""
 
@@ -55,21 +64,25 @@ class Image:
         self.patch = {}
 
     def section_of(self, va):
+        _require_fields(self, 'secs')
         for s in self.secs:
             if s['address'] <= va < s['address'] + s['size']:
                 return s
         raise Reject('unmapped %#x' % va)
 
     def byte(self, va):
+        _require_fields(self, 'patch', 'secs', 'data')
         if va in self.patch:
             return self.patch[va]
         s = self.section_of(va)
         return self.data[s['offset'] + va - s['address']]
 
     def read(self, va, n):
+        _require_fields(self, 'patch', 'secs', 'data')
         return bytes(self.byte(va + i) for i in range(n))
 
     def q(self, va):
+        _require_fields(self, 'rel', 'patch', 'secs', 'data')
         if va in self.rel and not any(va + i in self.patch for i in range(8)):
             return self.rel[va]
         return int.from_bytes(self.read(va, 8), 'little')

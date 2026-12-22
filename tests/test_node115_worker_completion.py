@@ -190,5 +190,41 @@ class PacketInventory(unittest.TestCase):
                     v.verify_manifest(self.root)
 
 
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = m.Image.__new__(m.Image)
+        img.data = bytes(0x100)
+        img.sections = [{"name": ".text", "type": 1, "address": 0x1000,
+                         "offset": 0, "size": 0x100}]
+        img.by_name = {".text": img.sections[0]}
+        img.cies, img.fdes = {}, [{"start": 0x1000, "end": 0x1100}]
+        img.starts = [0x1000]
+        img.relocations = {0x2000: dict(slot="0x2000", kind=8, symbol_index=0,
+                                        addend=0x1000, file_offset="0x0",
+                                        record_hex="00" * 24)}
+        img.md = object()
+        return img
+
+    def test_deleted_image_fields_refused(self):
+        img = self._image()
+        self.assertEqual(img.offset(0x1000, 4), 0)
+        self.assertEqual(img.read(0x1000, 4), bytes(4))
+        self.assertEqual(img.owner(0x1000), {"start": 0x1000, "end": 0x1100})
+        self.assertEqual(img.binding(0x2000)["target"], "0x1000")
+        self.assertIsNone(img.binding(0x9999))
+        for field, call in (("sections", lambda i: i.offset(0x1000, 4)),
+                            ("data", lambda i: i.read(0x1000, 4)),
+                            ("sections", lambda i: i.read(0x1000, 4)),
+                            ("starts", lambda i: i.owner(0x1000)),
+                            ("fdes", lambda i: i.owner(0x1000)),
+                            ("md", lambda i: i.decode(0x1000, 0x1004)),
+                            ("relocations", lambda i: i.binding(0x2000)),
+                            ("by_name", lambda i: i.binding(0x2000))):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
 if __name__ == '__main__':
     unittest.main()

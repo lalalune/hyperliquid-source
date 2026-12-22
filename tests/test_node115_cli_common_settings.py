@@ -144,5 +144,35 @@ class RequireExactTests(unittest.TestCase):
             mod.require(False, 'checked fact')
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = common.Image.__new__(common.Image)
+        img.data = b"\xff\x15" + struct.pack("<i", 0x10) + bytes(0x100)
+        img.sections = [{"name": ".text", "type": 1, "address": 0x1000,
+                         "offset": 0, "size": 0x100}]
+        img.cies = {}
+        img.fdes = [{"start": 0x1000, "end": 0x1010}]
+        img.relocations = {0x2000: [{"slot": "0x2000", "type": 8,
+                                     "symbol": 0, "addend": "0x3000"}]}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().offset(0x1000, 4), 0)
+        self.assertEqual(self._image().read(0x1002, 2), bytes(2))
+        self.assertEqual(self._image().fde(0x1000, 0x1010)["end"], 0x1010)
+        self.assertEqual(self._image().relative(0x1000, b"\xff\x15"), 0x1016)
+        self.assertEqual(self._image().writer(0x2000, 0x3000)["type"], 8)
+        for field, call in (("sections", lambda i: i.offset(0x1000, 4)),
+                            ("data", lambda i: i.read(0x1000, 4)),
+                            ("sections", lambda i: i.read(0x1000, 4)),
+                            ("fdes", lambda i: i.fde(0x1000, 0x1010)),
+                            ("data", lambda i: i.relative(0x1000, b"\xff\x15")),
+                            ("sections", lambda i: i.relative(0x1000, b"\xff\x15")),
+                            ("relocations", lambda i: i.writer(0x2000, 0x3000))):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == '__main__':
     unittest.main()

@@ -25,6 +25,11 @@ def sha(raw):
 
 
 def build(rustc, output):
+    # Check the pinned compiler before creating output or replaying the
+    # freeze: a wrong/missing rustc otherwise leaves a partial output
+    # directory that then blocks every retry as 'output must be new'.
+    version = subprocess.check_output([str(rustc), '-Vv'], text=True)
+    need(version.startswith('rustc 1.94.1 ('), 'pinned compiler required')
     need(not output.exists(), 'output must be new')
     output.mkdir(parents=True)
     replay = output / 'native-replay'
@@ -39,8 +44,6 @@ def build(rustc, output):
             need(current[field] == freeze[field], 'freeze differs: ' + field)
     inputs = (replay / 'inputs.tsv').read_bytes(); expected = (replay / 'expected.tsv').read_bytes()
     need(sha(inputs) == freeze['input_sha256'] and sha(expected) == freeze['expected_sha256'], 'frozen corpus differs')
-    version = subprocess.check_output([str(rustc), '-Vv'], text=True)
-    need(version.startswith('rustc 1.94.1 ('), 'pinned compiler required')
     commands = []
 
     def run(argv, **kw):

@@ -7,6 +7,11 @@ TARGET=ROOT/'artifacts/node/115/hl-node';SHA='a6e2897cd051213d004802deca416e8eca
 CTX=cpu.INPUT;OUTER=CTX+0x10000;OUT=OUTER+0x1000
 CASES=tuple(MappingProxyType(c) for c in [dict(start=0x2d25620,end=0x2d275c3,entry=0x2d25642,tag=0x10e8,extra=None,cold=(0x2d26226,0x2d2623f),sentinel=0x2d2569b,prepare=0x2d25712,skip=0x2d257bc),dict(start=0x5a07ec0,end=0x5a0871c,entry=0x5a07ee2,tag=0x10e8,extra=0x39c8,cold=(0x5a08563,0x5a0857c),sentinel=0x5a07f3b,prepare=0x5a07fce,skip=0x5a08351),dict(start=0x5a08720,end=0x5a08f7c,entry=0x5a08742,tag=0x1c58,extra=0x4538,cold=(0x5a08dc3,0x5a08ddc),sentinel=0x5a0879b,prepare=0x5a0882e,skip=0x5a08bb1)])
 class Machine(cpu.Machine):
+ def __init__(self,image):
+  # The prelude runs on the exact pinned image type: a fake or
+  # subclass image would fabricate the bytes being qualified.
+  if type(image) is not cpu.Image:raise ValueError('exchange freeze image must be exact')
+  super().__init__(image)
  def shift(self,kind,value,count,bits):
   if kind==1 and type(kind) is not int:raise ValueError('outside selected ROR64 domain')
   if kind!=1:return super().shift(kind,value,count,bits)
@@ -38,15 +43,27 @@ class Machine(cpu.Machine):
    if c['extra'] is not None:roles.append((CTX+c['extra'],8))
   if not any(lo<=a and a+n<=lo+size for lo,size in roles):raise ValueError('outside exchange prelude fields')
  def load(self,a,n):self.bounds(a,n);return super().load(a,n)
- def reload(self,r,a,n):self.bounds(a,n);return super().reload(r,a,n)
- def store(self,a,n,v):self.bounds(a,n,True);return super().store(a,n,v)
- def spill(self,a,r,n):self.bounds(a,n,True);return super().spill(a,r,n)
+ def reload(self,r,a,n):
+  # Registers are exact native indices: a bool register aliased
+  # r1 and a str/out-of-range register crashed raw mid-load.
+  if type(r) is not int or not 0<=r<16:raise ValueError('outside exchange prelude fields')
+  self.bounds(a,n);return super().reload(r,a,n)
+ def store(self,a,n,v):
+  # A stored word is exact (or None for unknown) and fits its
+  # width: a bool aliased 1, a wide value silently truncated,
+  # and a float crashed raw instead of refusing.
+  self.bounds(a,n,True)
+  if v is not None and (type(v) is not int or not 0<=v<(1<<(8*n))):raise ValueError('outside exchange prelude fields')
+  return super().store(a,n,v)
+ def spill(self,a,r,n):
+  if type(r) is not int or not 0<=r<16:raise ValueError('outside exchange prelude fields')
+  self.bounds(a,n,True);return super().spill(a,r,n)
  def call(self,*args):raise ValueError('exchange prelude helper execution forbidden')
 def put(m,a,v,n=8):
  # A field store is an exact native word at an exact address: a
  # bool/float/subclass value or an out-of-width value crashed raw
  # (or aliased the field) instead of refusing.
- if type(a) is not int or type(v) is not int or type(n) is not int or n not in (1,2,4,8) or not 0<=v<(1<<(8*n)):raise ValueError('exchange freeze field must be an exact native word')
+ if type(m) is not Machine or type(a) is not int or type(v) is not int or type(n) is not int or n not in (1,2,4,8) or not 0<=v<(1<<(8*n)):raise ValueError('exchange freeze field must be an exact native word')
  for j,b in enumerate(v.to_bytes(n,'little')):m.mem[a+j]=b
 def _word(value,bits,name):
  # Fields are native words (outer/tag dwords, height/target

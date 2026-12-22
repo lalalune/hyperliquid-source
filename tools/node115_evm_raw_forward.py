@@ -315,12 +315,25 @@ def check_digest(data, expected=TARGET_SHA256):
     return actual
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data, secs=None):
         self.data = data
         self.sections = sections(data) if secs is None else secs
 
     def resolve(self, va, length, required_flags=2):
+        _require_fields(self, "data", "sections")
         if (type(va) is not int or type(length) is not int or va < 0 or length <= 0
                 or va + length > 1 << 64):
             raise EvidenceError('invalid virtual address range')
@@ -336,6 +349,7 @@ class Image:
         return s, off
 
     def read(self, va, length, required_flags=2):
+        _require_fields(self, "data", "sections")
         _, off = self.resolve(va, length, required_flags)
         return self.data[off:off + length]
 

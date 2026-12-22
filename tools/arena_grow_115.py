@@ -766,10 +766,19 @@ class ArenaGrow:
 
     def _install_chunk(self, slot):
         """0x605d144: fresh chunk, append, advance finish (0x605d069
-        stores the returned value into finish.cur afterwards)."""
-        chunk = _qword(_hook(_slot(self, "hooks"), "operator_new")(
-            NODE_BYTES), "operator new result")
-        self._fresh_allocation(chunk, NODE_BYTES, "node chunk")
+        stores the returned value into finish.cur afterwards).
+
+        The slot after finish is checked materialized before the
+        chunk allocation: ``_append_aux`` trusts the map_size
+        field for its slack arithmetic, so a field claiming slack
+        past the last materialized slot (finish sitting in that
+        slot) skipped the map growth and only refused here, after
+        operator_new had already returned a chunk nothing then
+        installed or deleted -- a leaked node chunk on a refusal
+        that otherwise left the object unchanged.  After a map
+        growth the slot always exists, so this only refuses the
+        field-versus-materialized spelling, before any allocation.
+        """
         finish_index = self._node_index(_field(self, "finish_node"))
         slots = _slot(self, "map_slots")
         if type(slots) is not list:
@@ -777,6 +786,9 @@ class ArenaGrow:
         if not 0 <= finish_index + 1 < len(slots):
             raise ValueError("map slot %d out of range"
                              % (finish_index + 1))
+        chunk = _qword(_hook(_slot(self, "hooks"), "operator_new")(
+            NODE_BYTES), "operator new result")
+        self._fresh_allocation(chunk, NODE_BYTES, "node chunk")
         slots[finish_index + 1] = chunk
         chunks = _slot(self, "chunks")
         if type(chunks) is not dict:

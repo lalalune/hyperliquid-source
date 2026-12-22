@@ -369,5 +369,39 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             TOOL_MOD.fail("checked fact")
 
+
+class DeletedImageFieldTests(_ut.TestCase):
+    def make_image(self):
+        img = object.__new__(TOOL_MOD.Image)
+        data = bytearray(128)
+        data[64:68] = b"foo\0"
+        img.data = bytes(data)
+        img.secs = [dict(name=".dynsym", offset=0), dict(name=".dynstr", offset=64)]
+        img.mapped = [(0x1000, 0, 64, ".text")]
+        img.relative = {0x2000: 7}
+        img.imports = {0x3000: 0}
+        img.text = dict(address=0x1000, offset=0, size=64)
+        return img
+
+    def test_deleted_image_fields_refused(self):
+        img = self.make_image()
+        self.assertEqual(img.import_name(0x3000), "foo")
+        self.assertEqual(img.section_of(0x1000), (".text", 0))
+        self.assertEqual(img.read(0x1000, 4), bytes(4))
+        self.assertEqual(img.word(0x2000), 7)
+        self.assertEqual(img.word(0x1000), 0)
+        self.assertEqual(img.code(0x1000, 4), bytes(4))
+        for field, call in (('data', lambda i: i.read(0x1000, 4)),
+                            ('secs', lambda i: i.import_name(0x3000)),
+                            ('mapped', lambda i: i.section_of(0x1000)),
+                            ('relative', lambda i: i.word(0x2000)),
+                            ('imports', lambda i: i.import_name(0x3000)),
+                            ('text', lambda i: i.code(0x1000, 4))):
+            img = self.make_image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
 if __name__ == "__main__":
     unittest.main()

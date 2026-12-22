@@ -152,8 +152,13 @@ class Elf:
         return None
 
     def read(self, va, n):
-        o = self.va2off(va)
-        return self.data[o:o + n]
+        if type(va) is not int or type(n) is not int or n < 0:
+            raise ValueError('Elf.read requires exact int va and exact int n >= 0')
+        for sva, soff, sfz in self.segs:
+            if sva <= va and va + n <= sva + sfz:
+                o = soff + (va - sva)
+                return self.data[o:o + n]
+        raise ValueError('Elf.read VA %#x+%d is outside every load segment' % (va, n))
 
     def u64(self, va):
         return struct.unpack('<Q', self.read(va, 8))[0]

@@ -195,8 +195,8 @@ def verify(rustc, output):
     record = native_record(data)
     parameters = record['parameters']
     output = Path(output)
-    output.mkdir(parents=True, exist_ok=False)
     source = (CRATE / 'src/lib.rs').read_text(encoding='utf8')
+    output.mkdir(parents=True, exist_ok=False)
     flags = [
         '--crate-name', 'node115_packed_word_step', '--edition=2024', '--crate-type=lib',
         '--emit=obj', '--target=x86_64-unknown-linux-gnu', '-C', 'opt-level=3',

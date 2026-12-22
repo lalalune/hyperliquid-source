@@ -137,3 +137,14 @@ class ExtentExactStoredFieldsTest(unittest.TestCase):
         for field in ('start', 'end'):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 packet.extent([respell(good, field)], 0x1010)
+
+
+class SlowAbciApplySurrogateRenderTest(unittest.TestCase):
+    def test_render_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.render({'a': 'x'}), b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
