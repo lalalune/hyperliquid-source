@@ -479,5 +479,27 @@ class AbciBlockRootExactStoredFieldsTest(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 image.offset(110, 5, True)
 
+
+class ExactU64AddressLookupTest(unittest.TestCase):
+    def test_containing_fde_and_relocation_slot_must_be_exact_u64(self):
+        class FakeInt(int):
+            pass
+
+        image = study.Image.__new__(study.Image)
+        image.starts = [0]
+        image.all_fdes = [{'start': 0, 'end': 0x2000, 'fde': 0x3000}]
+        image.relocations = {0x4000: [(8, 0x5000, 0x10)],
+                             1: [(8, 0x5000, 0x10)]}
+        self.assertEqual(image.containing_fde(0x1005)['start'], 0)
+        self.assertEqual(study.relative_relocation(image, 0x4000)['addend'],
+                         0x5000)
+        for va in (FakeInt(0x1005), True, -1, 1 << 64):
+            with self.subTest(va=repr(va)), self.assertRaises(ValueError):
+                image.containing_fde(va)
+        for slot in (FakeInt(0x4000), True, -1, 1 << 64):
+            with self.subTest(slot=repr(slot)), self.assertRaises(ValueError):
+                study.relative_relocation(image, slot)
+
+
 if __name__ == '__main__':
     unittest.main()
