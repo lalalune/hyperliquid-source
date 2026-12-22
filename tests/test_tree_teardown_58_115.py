@@ -197,6 +197,28 @@ def main():
           destroy(Node58("a", next=Node58("b"))) ==
           [("delete", "a", 0x58), ("delete", "b", 0x58)])
 
+    # The name label is an exact UTF-8-encodable string, as in
+    # the 0x48-byte sibling model: non-string spellings, a
+    # str subclass and lone surrogates refuse, with nothing
+    # appended even after a valid prefix.
+    class NameSub(str):
+        pass
+
+    for label, bad_name in (
+            ("bool name refused", True),
+            ("int name refused", 123),
+            ("None name refused", None),
+            ("list name refused", ["a"]),
+            ("str-subclass name refused", NameSub("a")),
+            ("lone-surrogate name refused", "\ud800"),
+            ("trailing lone-surrogate name refused", "a\udcff")):
+        refused(label, Node58(bad_name))
+    refused("bad name after valid prefix refused",
+            Node58("a", next=Node58("\ud800")))
+    check("exact name unchanged",
+          destroy(Node58("a", nested=object())) ==
+          [("nested", "a"), ("delete", "a", 0x58)])
+
     print("%d checks pass" % len(CHECKS))
 
 
