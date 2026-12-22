@@ -174,6 +174,17 @@ class AbciHashTreeEncodingRenderCycleTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render({'a': loop})
 
+    def test_lone_surrogate_evidence_text_refuses(self):
+        # Exact str leaves/keys holding a lone surrogate are not
+        # UTF-8 evidence text; json.dumps escaped them into the
+        # packet bytes instead of refusing.
+        self.assertEqual(packet.render({'a': 'ok'}),
+                         b'{\n  "a": "ok"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\udfff': 1},
+                    {'a': [{'b': 'x\udc00y'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
 
 if __name__ == '__main__':
     unittest.main()
