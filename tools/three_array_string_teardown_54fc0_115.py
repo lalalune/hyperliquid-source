@@ -33,7 +33,9 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a field at native qword width, at its read site."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        # Static refusal: rendering the refused value (%r) would let a
+        # raising __repr__ mask this ValueError with its own exception.
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -46,22 +48,21 @@ def teardown(holder):
         # ValueError, not a raw KeyError part-way through the frees),
         # an extra field would be a vector silently never freed, and
         # a str-subclass key aliases the field it equals.
-        raise ValueError("holder is not an exact A/B/C map: %r" % (holder,))
+        raise ValueError("holder is not an exact A/B/C map")
     frees = []
     for name in VECTORS:
         vector = holder[name]
         if type(vector) is not tuple or len(vector) != 3:
             raise ValueError(
                 "vector %s is not a (begin_present, elements, "
-                "capacity_bytes) triple: %r" % (name, vector))
+                "capacity_bytes) triple" % name)
         begin_present, elements, capacity_bytes = vector
         if type(begin_present) is not bool:
             raise ValueError(
-                "vector %s begin_present is not a bool: %r"
-                % (name, begin_present))
+                "vector %s begin_present is not a bool" % name)
         if type(elements) is not list:
             raise ValueError(
-                "vector %s elements is not a list: %r" % (name, elements))
+                "vector %s elements is not a list" % name)
         if not begin_present:
             if elements:
                 raise ValueError(f"vector {name}: null begin with elements")
@@ -70,11 +71,11 @@ def teardown(holder):
             if type(element) is not tuple or len(element) != 2:
                 raise ValueError(
                     "vector %s element is not an (is_heap, capacity) "
-                    "pair: %r" % (name, element))
+                    "pair" % name)
             is_heap, capacity = element
             if type(is_heap) is not bool:
                 raise ValueError(
-                    "vector %s is_heap is not a bool: %r" % (name, is_heap))
+                    "vector %s is_heap is not a bool" % name)
             if is_heap:
                 # Short-string capacity is never read; the heap
                 # sized delete takes (capacity + 1) modulo 2**64.
