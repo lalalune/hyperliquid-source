@@ -65,6 +65,15 @@ def _field70(obj):
     # under a key that is not the offset.
     if type(obj) is not dict:
         raise ValueError("obj must be an exact dict: %r" % (obj,))
+    # Every key is a byte offset, not just +0x70: a float/subclass key
+    # such as 24.0 hash-equals offset 0x18 and would leave a ghost
+    # field readable as obj[0x18] though never stored under that
+    # offset, and bool/str/negative keys are not byte offsets at all.
+    for key in obj:
+        if type(key) is not int or key < 0:
+            raise ValueError(
+                "obj offset keys must be exact non-negative ints: %r"
+                % (key,))
     if not any(type(key) is int and key == 0x70 for key in obj):
         raise ValueError("missing +0x70 field")
     return _native(obj[0x70], MASK32, "field +0x70")
