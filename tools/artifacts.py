@@ -64,17 +64,29 @@ def canonical_manifest_path(relative):
     separates on Windows, a segment Windows strips trailing dots/spaces
     from -- are refused rather than normalized, so one file cannot enter
     a manifest twice under two names or slip past the signature pairing
-    and item lookup that match entry paths exactly. The returned path's
+    and item lookup that match entry paths exactly. A segment Windows
+    cannot hold as a file at all -- a reserved device name ('CON',
+    'bin/nul.txt', 'com1.log'), or one carrying a character Windows
+    forbids in file names ('<', '>', '"', '|', '?', '*') -- is refused
+    for the same reason: the entry names a regular file on POSIX but
+    a device, or nothing, on a Windows checkout, so fetch/verify there
+    would not touch the file the manifest pins. The returned path's
     POSIX spelling is the entry string itself.
     """
     if not isinstance(relative, str) or not relative:
         raise ValueError(f'Invalid manifest path: {relative!r}')
     if '\\' in relative or ':' in relative or any(
-            ord(ch) < 0x20 or ord(ch) == 0x7f for ch in relative):
+            ch in '<>"|?*' or ord(ch) < 0x20 or ord(ch) == 0x7f
+            for ch in relative):
         raise ValueError(f'Invalid manifest path: {relative!r}')
     parts = relative.split('/')
+    reserved = {'CON', 'PRN', 'AUX', 'NUL', 'CONIN$', 'CONOUT$'} | {
+        f'{prefix}{digit}' for prefix in ('COM', 'LPT')
+        for digit in '123456789'}
     if any(part in ('', '.', '..') or part != part.strip()
-           or part != part.rstrip('.') for part in parts):
+           or part != part.rstrip('.')
+           or part.split('.')[0].rstrip(' .').upper() in reserved
+           for part in parts):
         raise ValueError(f'Invalid manifest path: {relative!r}')
     return Path(*parts)
 
