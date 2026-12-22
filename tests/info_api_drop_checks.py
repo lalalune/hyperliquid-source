@@ -15,6 +15,17 @@ finally:
     sys.path.pop(0)
 
 
+def _exact_index(value, name):
+    """Native file offsets / record indices are exact non-negative ints.
+
+    bool (True == 1) and int subclasses must not alias a real offset or
+    record, and a negative index must not wrap to the last record/byte.
+    """
+    if type(value) is not int or value < 0:
+        raise ValueError(f"{name} must be a non-negative exact int")
+    return value
+
+
 @functools.lru_cache(maxsize=1)
 def windows():
     return load_registry(ROOT)["windows"]
@@ -23,6 +34,8 @@ def windows():
 def check_owner(case, packet, row, owner_id, source_packet, offset, record_index,
                 *, evidence=None, core=False):
     """A replacement must use the same complete body, extent and relocation fields."""
+    _exact_index(offset, "offset")
+    _exact_index(record_index, "record_index")
     start, end = row["start"], row["end"]
     window, = [w for w in windows() if w["target"] == "node115" and start < w["end"] and w["start"] < end]
     case.assertEqual((window["id"], window["start"], window["end"]), (owner_id, start, end))
@@ -52,6 +65,7 @@ def check_owner(case, packet, row, owner_id, source_packet, offset, record_index
 
 def check_failed_candidate(case, row, archive, index):
     """Replay the original rejected census even if its row has left the registry."""
+    _exact_index(index, "index")
     path = WORK / archive
     original = json.loads((path / "census.json").read_bytes())["records"][index]
     for key in ("id", "start", "end"):
