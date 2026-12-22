@@ -308,6 +308,27 @@ def test_aliased_delete_pointers_refuse():
                             Node(0x3000, "arg2", short(), short()))
     refused(obj)
 
+
+    # Partially overlapping ranges double-delete the shared bytes
+    # even when start pointers differ (string-in-string and
+    # string-inside-node 0x60 range).
+    obj = empty_obj()
+    obj["str_228"] = heap(0x1000, 0xFF)
+    obj["str_c8"] = heap(0x1080, 3)
+    refused(obj)
+
+    obj = empty_obj()
+    obj["chain_288"] = Node(0x2000, "arg", short(), short())
+    obj["str_c8"] = heap(0x2020, 3)
+    refused(obj)
+
+    # Adjacent (touching, not overlapping) ranges still pass.
+    obj = empty_obj()
+    obj["str_228"] = heap(0x1000, 3)
+    obj["str_c8"] = heap(0x1004, 3)
+    assert object_teardown(obj) == [("delete", 0x1000, 4),
+                                    ("delete", 0x1004, 4)]
+
     # Distinct pointers still tear down as before.
     obj = empty_obj()
     obj["str_228"] = heap(0x1000, 3)
