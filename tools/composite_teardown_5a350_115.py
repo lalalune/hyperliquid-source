@@ -101,6 +101,20 @@ def _snapshot_dict(name, value):
     return dict(value)
 
 
+def _lookup_address(mapping, addr, label):
+    # The chunks/records maps are keyed by exact qword addresses:
+    # a bool key hash/eq-matches address 1, and an int-subclass
+    # key can spell any address through __hash__/__eq__, so plain
+    # subscript would tear down a chunk/record stored under a key
+    # that is not the address the walk computed. Only an exact
+    # int key spells the address; keys the walk never looks up
+    # stay unread.
+    for key in mapping:
+        if type(key) is int and key == addr:
+            return mapping[key]
+    raise ValueError("no %s at %#x" % (label, addr))
+
+
 def _field(obj, name, label):
     """Read a modelled field, refusing a deleted slot.
 
@@ -245,9 +259,7 @@ def destruct(holder):
     # Plan every record teardown, in phase order, before emitting.
     plan = []
     for chunk_addr in chunk_addrs:
-        if chunk_addr not in chunks:
-            raise ValueError("no chunk at %#x" % chunk_addr)
-        chunk = chunks[chunk_addr]
+        chunk = _lookup_address(chunks, chunk_addr, "chunk")
         if type(chunk) not in (list, tuple) \
                 or len(chunk) != RECORDS_PER_CHUNK:
             raise ValueError("a chunk holds exactly eight records")
@@ -260,9 +272,8 @@ def destruct(holder):
         count = _steps(name, begin, end, RECORD_SIZE, len(records))
         cursor = begin
         for _ in range(count):
-            if cursor not in records:
-                raise ValueError("no record at %#x" % cursor)
-            plan.append(_plan_record(records[cursor], cursor))
+            plan.append(_plan_record(
+                _lookup_address(records, cursor, "record"), cursor))
             cursor = (cursor + RECORD_SIZE) & MASK64
 
     if chunk_begin != chunk_end:
