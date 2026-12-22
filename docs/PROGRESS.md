@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**387 active Rust implementation areas · 386 top-level Cargo manifests · 13067 #115 research work items.**
+**387 active Rust implementation areas · 386 top-level Cargo manifests · 13069 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 69,600,292/83,719,936 | 83.13467% |
-| Target .text bytes raw-equal | 66,732,562/83,719,936 | 79.70928% |
-| Target .text bytes relocation-qualified | 69,540,386/83,719,936 | 83.06311% |
+| Target .text bytes compared | 69,600,765/83,719,936 | 83.13523% |
+| Target .text bytes raw-equal | 66,732,940/83,719,936 | 79.70974% |
+| Target .text bytes relocation-qualified | 69,540,859/83,719,936 | 83.06368% |
 | Non-.text file-backed bytes compared | 6,658,840/22,176,096 | 30.02711% |
 | Non-.text file-backed bytes raw-equal | 6,658,840/22,176,096 | 30.02711% |
-| Whole-ELF bytes compared | 76,259,132/105,896,032 | 72.01321% |
-| Whole-ELF bytes raw-equal | 73,391,402/105,896,032 | 69.30515% |
+| Whole-ELF bytes compared | 76,259,605/105,896,032 | 72.01366% |
+| Whole-ELF bytes raw-equal | 73,391,780/105,896,032 | 69.30551% |
 | First-party .text bytes compared | 20,377,979/83,719,936 | 24.34065% |
-| Indexed unwind starts with a comparison window at the same address | 128,365/135,313 | 94.86524% |
+| Indexed unwind starts with a comparison window at the same address | 128,366/135,313 | 94.86598% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 387/387 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,939/13,067 | 99.02% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,941/13,069 | 99.02% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,242,792/7,454,468 (97.16%) | 9,959/20,315 (49.02%) | 20,310/20,315 (99.98%) |
 | node115 | rust-std | 495,021/514,663 (96.18%) | 567/1,236 (45.87%) | 1,234/1,236 (99.84%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 25,917,940/27,266,101 (95.06%) | 36,592/60,194 (60.79%) | 60,132/60,194 (99.90%) |
+| node115 | vendored-crates | 25,918,318/27,266,574 (95.06%) | 36,592/60,195 (60.79%) | 60,133/60,195 (99.90%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -151,11 +151,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 69,600,292/83,719,936 bytes (83.13467%). Raw-equal positions: 66,732,562/83,719,936 (79.70928%). Whole ELF reproduced: no.
+Compared .text: 69,600,765/83,719,936 bytes (83.13523%). Raw-equal positions: 66,732,940/83,719,936 (79.70974%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,658,840/22,176,096 bytes (30.02711%). Raw-equal positions: 6,658,840/22,176,096 (30.02711%).
 
-Of 135,313 node #115 unwind-index entries, 128,365 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 128,366 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -90044,6 +90044,7 @@ Of 135,313 node #115 unwind-index entries, 128,365 start at the address of a com
 | [<ErrorCode as Debug>::fmt (0x2f1ec20)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x2f1ec20..0x2f1ee12` | published-crate rebuild | 438/498 (87.95%) |
 | [core Map<IntoIter<B256>>::fold into a hashbrown set [one of 2 equal instances] (0x3d3a190)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x3d3a190..0x3d3a231` | published-crate rebuild | 145/161 (90.06%) |
 | [<ErrorCode as Debug>::fmt (0x5bd7af0)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x5bd7af0..0x5bd7ce2` | published-crate rebuild | 439/498 (88.15%) |
+| [alloy-rpc-types-eth 2.1.1 Serialize for Log<LogData> over serde_json Compound<&mut BoundedWriter> (jsonrpsee reply buffer) (0x299e070)](../research/work-items/RE-011-node115-eth-log-serialize/README.md) | `0x299e070..0x299e249` | published-crate rebuild | 378/473 (79.92%) |
 | [tokio::time::timeout::<F> (tokio 1.53.1), F a 16-byte boxed future (Pin<Box<dyn Future>> layout), called by the eth_sendRawTransaction forwarder 0x17480e0 (0x16f6bc0)](../research/work-items/RE-011-i3922-evm-rpc-tokio-timeouts/records.json) | `0x16f6bc0..0x16f6d6a` | published-crate rebuild | 386/426 (90.61%) |
 | [tokio::time::timeout::<Semaphore::acquire_owned future> (tokio 1.53.1), called by the expensive-call permit wait 0x2a04070 (0x2b13e50)](../research/work-items/RE-011-i3922-evm-rpc-tokio-timeouts/records.json) | `0x2b13e50..0x2b14007` | published-crate rebuild | 399/439 (90.89%) |
 | [drop_in_place::<form_urlencoded::Serializer<url::UrlQuery>> (url 2.5.4) in the eth_sendRawTransaction forwarder (0x174ed40)](../research/work-items/RE-011-i3922-evm-rpc-url-query-drop/records.json) | `0x174ed40..0x174eda5` | published-crate rebuild | 93/101 (92.08%) |
