@@ -99,5 +99,41 @@ class SmallInputOrderingPacketTest(unittest.TestCase):
         self.assertIn("model relation", proc.stderr)
 
 
+class QwordAddressTest(unittest.TestCase):
+    """Recorded/direct addresses are qwords: >= 2**64 must be refused."""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "foundation_small_input_ordering", CHECKER)
+        cls.checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.checker)
+
+    def test_as_int_refuses_over_qword_addresses(self):
+        checker = self.checker
+        self.assertEqual(checker.as_int(2**64 - 1), 2**64 - 1)
+        self.assertEqual(checker.as_int("0xffffffffffffffff"), 2**64 - 1)
+        for value in (2**64, 2**64 + 5, "0x10000000000000000"):
+            with self.assertRaises(checker.CheckError):
+                checker.as_int(value)
+
+    def test_direct_va_entry_points_refuse_over_qword(self):
+        checker = self.checker
+        with self.assertRaises(checker.CheckError):
+            checker.hexdump("x", 2**64, b"\x00")
+        with self.assertRaises(checker.CheckError):
+            checker.hexdump("x", 2**64 - 1, b"\x00\x00")
+        with self.assertRaises(checker.CheckError):
+            checker.read_va(b"\x00" * 8, [(0, 2**64, 8)], 2**64, 1)
+        with self.assertRaises(checker.CheckError):
+            checker.read_va(b"\x00" * 8, [(0, 0, 8)], 2**64 - 1, 2)
+        self.assertEqual(
+            checker.read_va(b"\x00" * 8, [(0, 0, 8)], 0, 1), b"\x00")
+        self.assertEqual(
+            checker.hexdump("x", 0, b"\x00"), ["x 0x00000000  00"])
+
+
 if __name__ == "__main__":
     unittest.main()
