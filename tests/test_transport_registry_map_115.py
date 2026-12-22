@@ -192,8 +192,10 @@ class ExactRol64GuardTests(unittest.TestCase):
             pass
         self.assertEqual(tr.rol64(1, 1), 2)
         self.assertEqual(tr.rol64(1, 63), 1 << 63)
+        self.assertEqual(tr.rol64(0xFFFFFFFFFFFFFFFF, 63), 0xFFFFFFFFFFFFFFFF)
         for args in ((True, 1), (1, True), (Word(1), 1), (1, Word(1)),
-                     (1, -1), (1, 64), (1, 65)):
+                     (1, -1), (1, 64), (1, 65), (-1, 0), (1 << 64, 0),
+                     ((1 << 64) | 1, 1)):
             with self.assertRaisesRegex(ValueError, "rol64"):
                 tr.rol64(*args)
 
