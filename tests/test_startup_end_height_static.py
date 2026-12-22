@@ -24,9 +24,9 @@ class StartupEndHeightTests(unittest.TestCase):
 
     def mutate(self, address, raw, data=None):
         changed = bytearray(self.data if data is None else data)
-        offset = subject.reader(changed)[1](address, len(raw))[0]
+        offset = subject.reader(bytes(changed))[1](address, len(raw))[0]
         changed[offset:offset + len(raw)] = raw
-        return changed
+        return bytes(changed)
 
     def test_two_complete_native_exports_and_retained_record(self):
         self.assertEqual(self.report, json.loads((subject.PACKET / 'records.json').read_text()))
@@ -84,7 +84,7 @@ class StartupEndHeightTests(unittest.TestCase):
         else:
             self.fail('measured RELA slot missing')
         with self.assertRaisesRegex(ValueError, 'selector relocation changed'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_wrong_target_fails_before_output(self):
         for data in [b'wrong', self.data[:-1], self.mutate(0x595b3a9, b'\x47')]:
@@ -108,6 +108,20 @@ class StartupEndHeightTests(unittest.TestCase):
                       {'cmov_conditions': []}, {}, None):
             with self.assertRaises(ValueError):
                 subject.reduce_values(bad_p, [1, 2])
+
+
+class ExactBytesTest(unittest.TestCase):
+    def test_reader_parameters_analyze_refuse_non_exact_bytes(self):
+        class BytesSubclass(bytes):
+            pass
+
+        for bad in (bytearray(b'\x7fELF'), memoryview(b'\x7fELF'),
+                    BytesSubclass(b'\x7fELF'), '\x7fELF', None):
+            for entry in (subject.reader, subject.parameters,
+                          subject.analyze):
+                with self.assertRaisesRegex(
+                        ValueError, 'artifact data must be exact bytes'):
+                    entry(bad)
 
 
 if __name__ == '__main__':
