@@ -279,7 +279,9 @@ class RecordCopyTest(unittest.TestCase):
         # before any write).
         src = {"field32": 1, "field16": 2, "text": None}
         for old_text, expected in ((2 ** 64 + 5, 5),
-                                   (-1, 2 ** 64 - 1),
+                                   (-1, 2 ** 64 - 1), (0, None),
+                                   (2 ** 64, None),
+                                   (2 ** 65, None), (-2 ** 64, None),
                                    (5, 5), ("alloc0", "alloc0")):
             dest = {"field32": 0, "field16": 0, "text": old_text}
             out = copy_record(dest, dict(src), new_tracker())
