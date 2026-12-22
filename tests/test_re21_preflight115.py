@@ -468,5 +468,18 @@ class PreflightEvidenceTests(unittest.TestCase):
         self.assertIn('no whole-EVM coverage', summary['scope'])
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('U64', lambda: p.checked_u64(1)), ('PINS', lambda: p.checked_windows(b'', [])), ('FUNCTIONS', lambda: p.selected_functions(b'', [])), ('EDGES', lambda: p.edge_rows(b'', [])), ('SHA115', lambda: p.generate(b'')), ('hashlib', lambda: p.check_digest(b'', 'x')), ('json', lambda: p.json_output({}))]
+        for field, call in cases:
+            saved = getattr(p, field)
+            delattr(p, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(p, field, saved)
+
 if __name__ == '__main__':
     unittest.main()
