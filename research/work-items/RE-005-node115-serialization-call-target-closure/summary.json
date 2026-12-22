@@ -1,0 +1,538 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "counted_functions": 192,
+ "counted_bytes": 101429,
+ "edges": 1215,
+ "distinct_targets": 333,
+ "edges_by_kind": {
+  "call": 783,
+  "got": 404,
+  "lea": 26,
+  "jmp": 2
+ },
+ "got_slots": 44,
+ "got_sites": 451,
+ "got_slots_relative_to_function": 42,
+ "got_imports": [
+  "memcmp",
+  "memcpy"
+ ],
+ "by_compare_state": {
+  "raw-equal": 271,
+  "relocation-only": 62
+ },
+ "not_raw_equal": [
+  [
+   "0x141e3a0",
+   408,
+   "registered",
+   "foundation/rust-alloc",
+   "relocation-only"
+  ],
+  [
+   "0x1628f50",
+   378,
+   "registered",
+   "foundation/vendored-crates",
+   "relocation-only"
+  ],
+  [
+   "0x22fb580",
+   103,
+   "registered",
+   "foundation/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x22fdb10",
+   256,
+   "registered",
+   "foundation/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x22ff460",
+   86,
+   "registered",
+   "foundation/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x2325ab0",
+   180,
+   "registered",
+   "consensus/rust-alloc",
+   "relocation-only"
+  ],
+  [
+   "0x232b210",
+   340,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x232b370",
+   354,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x23a3800",
+   381,
+   "registered",
+   "foundation/rust-alloc",
+   "relocation-only"
+  ],
+  [
+   "0x24ce380",
+   334,
+   "registered",
+   "foundation/rust-alloc",
+   "relocation-only"
+  ],
+  [
+   "0x24d0960",
+   376,
+   "registered",
+   "foundation/rust-alloc",
+   "relocation-only"
+  ],
+  [
+   "0x24d6e80",
+   362,
+   "registered",
+   "foundation/rust-alloc",
+   "relocation-only"
+  ],
+  [
+   "0x24d9a40",
+   327,
+   "registered",
+   "foundation/rust-alloc",
+   "relocation-only"
+  ],
+  [
+   "0x24e8860",
+   536,
+   "registered",
+   "serialization/vendored-crates",
+   "relocation-only"
+  ],
+  [
+   "0x2780350",
+   443,
+   "registered",
+   "foundation/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x2781da0",
+   190,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x2783d20",
+   44,
+   "registered",
+   "foundation/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x2784410",
+   43,
+   "registered",
+   "foundation",
+   "relocation-only"
+  ],
+  [
+   "0x2784440",
+   232,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x2935e30",
+   680,
+   "registered",
+   "foundation/vendored-crates",
+   "relocation-only"
+  ],
+  [
+   "0x29360e0",
+   155,
+   "registered",
+   "foundation/vendored-crates",
+   "relocation-only"
+  ],
+  [
+   "0x2ab8e20",
+   443,
+   "registered",
+   "foundation/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x2ac6430",
+   283,
+   "registered",
+   "foundation/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x2c98b20",
+   272,
+   "registered",
+   "foundation/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x2cabdf0",
+   264,
+   "registered",
+   "foundation/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x2cd7830",
+   291,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x2dafd30",
+   297,
+   "registered",
+   "abci",
+   "relocation-only"
+  ],
+  [
+   "0x2db0090",
+   289,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x2e064e0",
+   232,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x4dbf950",
+   289,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x4dc0330",
+   297,
+   "registered",
+   "abci",
+   "relocation-only"
+  ],
+  [
+   "0x4e04cc0",
+   457,
+   "registered",
+   "node-runtime",
+   "relocation-only"
+  ],
+  [
+   "0x4e04e90",
+   296,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x4e05180",
+   354,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x4e052f0",
+   402,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x4f34080",
+   443,
+   "registered",
+   "foundation/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x4f35b70",
+   44,
+   "registered",
+   "foundation/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x4f35d10",
+   283,
+   "registered",
+   "foundation/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x515d170",
+   381,
+   "registered",
+   "foundation/rust-alloc",
+   "relocation-only"
+  ],
+  [
+   "0x53e6aa0",
+   407,
+   "registered",
+   "foundation/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x57dd6f0",
+   92,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x57e2a70",
+   166,
+   "registered",
+   "transport/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x57e5b20",
+   362,
+   "registered",
+   "foundation/rust-alloc",
+   "relocation-only"
+  ],
+  [
+   "0x5821020",
+   291,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x5824840",
+   795,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x5824b60",
+   249,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x5824c60",
+   696,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x5828000",
+   340,
+   "registered",
+   "consensus/vendored-crates",
+   "relocation-only"
+  ],
+  [
+   "0x59532f0",
+   262,
+   "registered",
+   "foundation/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x5a437d0",
+   121,
+   "registered",
+   "foundation/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x5a8d7c0",
+   160,
+   "registered",
+   "foundation/rust-alloc",
+   "relocation-only"
+  ],
+  [
+   "0x5aaa740",
+   200,
+   "registered",
+   "node-runtime",
+   "relocation-only"
+  ],
+  [
+   "0x5aaa810",
+   851,
+   "registered",
+   "node-runtime",
+   "relocation-only"
+  ],
+  [
+   "0x5aaab70",
+   200,
+   "registered",
+   "node-runtime",
+   "relocation-only"
+  ],
+  [
+   "0x5aaac40",
+   788,
+   "registered",
+   "node-runtime",
+   "relocation-only"
+  ],
+  [
+   "0x5b10cf0",
+   44,
+   "registered",
+   "foundation/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x5b1fc50",
+   443,
+   "registered",
+   "foundation/rust-core",
+   "relocation-only"
+  ],
+  [
+   "0x5b4c550",
+   180,
+   "registered",
+   "consensus/rust-alloc",
+   "relocation-only"
+  ],
+  [
+   "0x5b50990",
+   183,
+   "registered",
+   "consensus/rust-alloc",
+   "relocation-only"
+  ],
+  [
+   "0x5b56070",
+   363,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x5b561e0",
+   311,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ],
+  [
+   "0x5b5b360",
+   175,
+   "registered",
+   "consensus",
+   "relocation-only"
+  ]
+ ],
+ "by_class": {
+  "counted": {
+   "targets": 149,
+   "bytes": 77989
+  },
+  "registered": {
+   "targets": 184,
+   "bytes": 73174
+  }
+ },
+ "registered_by_component": {
+  "abci": {
+   "targets": 2,
+   "bytes": 594
+  },
+  "consensus": {
+   "targets": 45,
+   "bytes": 17347
+  },
+  "consensus/rust-alloc": {
+   "targets": 5,
+   "bytes": 1494
+  },
+  "consensus/vendored-crates": {
+   "targets": 1,
+   "bytes": 340
+  },
+  "evm/vendored-crates": {
+   "targets": 1,
+   "bytes": 106
+  },
+  "foundation": {
+   "targets": 1,
+   "bytes": 43
+  },
+  "foundation/native-libraries": {
+   "targets": 3,
+   "bytes": 8265
+  },
+  "foundation/rust-alloc": {
+   "targets": 39,
+   "bytes": 11824
+  },
+  "foundation/rust-core": {
+   "targets": 44,
+   "bytes": 11974
+  },
+  "foundation/vendored-crates": {
+   "targets": 3,
+   "bytes": 1213
+  },
+  "node-runtime": {
+   "targets": 8,
+   "bytes": 3093
+  },
+  "node-runtime/rust-alloc": {
+   "targets": 2,
+   "bytes": 280
+  },
+  "serialization/rust-core": {
+   "targets": 4,
+   "bytes": 2045
+  },
+  "serialization/vendored-crates": {
+   "targets": 24,
+   "bytes": 14139
+  },
+  "transport": {
+   "targets": 1,
+   "bytes": 251
+  },
+  "transport/rust-core": {
+   "targets": 1,
+   "bytes": 166
+  }
+ },
+ "unregistered_by_owner": {},
+ "unregistered": []
+}

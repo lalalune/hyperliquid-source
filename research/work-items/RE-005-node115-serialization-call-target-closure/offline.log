@@ -1,0 +1,40 @@
+$ git rev-parse --short HEAD
+7ec630d2c4
+$ python3 -B research/work-items/RE-005-node115-serialization-call-target-closure/calltargets.py
+{"counted_functions": 192, "counted_bytes": 101429, "edges": 1215, "edges_by_kind": {"call": 783, "got": 404, "lea": 26, "jmp": 2}, "distinct_targets": 333, "got_slots": 44, "got_sites": 451, "got_slots_relative_to_function": 42, "got_imports": ["memcmp", "memcpy"], "by_class": {"counted": {"targets": 149, "bytes": 77989}, "registered": {"targets": 184, "bytes": 73174}}, "by_compare_state": {"raw-equal": 271, "relocation-only": 62}}
+$ python3 -B research/work-items/RE-005-node115-serialization-call-target-closure/verify.py
+functions decoded 192, edges 841, targets 333, got slots 44 (imports memcmp,memcpy), disagreements 0
+control drop caller of 0x1608340: detected
+control move 0x141e251 by 1: detected
+control drop got slot 0x64df480: detected
+$ python3: summary.json registered_by_component
+  abci                                  2     594
+  consensus                            45   17347
+  consensus/rust-alloc                  5    1494
+  consensus/vendored-crates             1     340
+  evm/vendored-crates                   1     106
+  foundation                            1      43
+  foundation/native-libraries           3    8265
+  foundation/rust-alloc                39   11824
+  foundation/rust-core                 44   11974
+  foundation/vendored-crates            3    1213
+  node-runtime                          8    3093
+  node-runtime/rust-alloc               2     280
+  serialization/rust-core               4    2045
+  serialization/vendored-crates        24   14139
+  transport                             1     251
+  transport/rust-core                   1     166
+$ python3: targets that are not raw-equal, by component
+  abci                                  2     594
+  consensus                            19    6241
+  consensus/rust-alloc                  3     543
+  consensus/vendored-crates             1     340
+  foundation                            1      43
+  foundation/rust-alloc                 9    3091
+  foundation/rust-core                 17    4241
+  foundation/vendored-crates            3    1213
+  node-runtime                          5    2496
+  serialization/vendored-crates         1     536
+  transport/rust-core                   1     166
+  total 62 19504
+  states ['relocation-only']
