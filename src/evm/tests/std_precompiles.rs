@@ -579,8 +579,10 @@ fn evm_bytecode_staticcall_executes_0x03_0x05_and_0x09_end_to_end() {
 }
 
 #[test]
-fn unimplemented_precompiles_still_fail_honestly_with_fatal() {
-    let unimplemented: &[u8] = &[0x0a, 0x0f];
+fn all_18_standard_precompiles_are_implemented_and_never_return_fatal() {
+    let mut all_addrs: Vec<Address> = (0x01..=0x11u8).map(precompile_addr).collect();
+    all_addrs.push(evm::p256::P256VERIFY_ADDRESS);
+    assert_eq!(all_addrs.len(), 18);
 
     for scaled_active in [false, true] {
         let mut pre = HyperEvmPrecompiles {
@@ -589,13 +591,12 @@ fn unimplemented_precompiles_still_fail_honestly_with_fatal() {
         }
         .with_scaled(scaled_active);
 
-        for &last in unimplemented {
-            let addr = precompile_addr(last);
-            assert!(pre.is_precompile(&addr), "0x{last:02x} must remain registered");
-            assert_eq!(
-                pre.run(&addr, &[], 1_000_000),
-                Err(Fatal::UnimplementedPrecompile(addr)),
-                "0x{last:02x} (scaled={scaled_active}) must still return Fatal::UnimplementedPrecompile"
+        for addr in &all_addrs {
+            assert!(pre.is_precompile(addr), "{addr:02x?} must be registered on Osaka");
+            let res = pre.run(addr, &[], 3_000_000);
+            assert!(
+                !matches!(res, Err(Fatal::UnimplementedPrecompile(_))),
+                "{addr:02x?} (scaled={scaled_active}) must be implemented inline, got {res:?}"
             );
         }
     }

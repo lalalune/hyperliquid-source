@@ -7,7 +7,7 @@ use evm::bls12_381::{
 use evm::interpreter::PrecompileResult;
 use evm::{
     build_evm_block_and_apply_l1_effects, keccak256, Address, EvmAccountRecord, EvmBlockKind,
-    EvmStateAdapter, ExecError, ExecutorConfig, ExitKind, Fatal, Halt, HyperEvmBlockEnv,
+    EvmStateAdapter, ExecError, ExecutorConfig, ExitKind, Halt, HyperEvmBlockEnv,
     HyperEvmPrecompiles, HyperEvmSpecId, Precompiles, Transaction, TxKind, U256,
 };
 
@@ -983,13 +983,13 @@ fn spec_gating_unscaled_dispatch_and_evm_staticcall_end_to_end() {
     .expect("bad G1MSM input halts frame instead of aborting block");
     assert_eq!(out_fail.receipts[0].1.exit, ExitKind::Halt(Halt::PrecompileFailure));
 
-    // 5. 0x0f (BLS12_PAIRING_CHECK) still aborts block honestly with Fatal::UnimplementedPrecompile.
+    // 5. 0x0f (BLS12_PAIRING_CHECK) succeeds on a valid infinity pair and returns 32-byte 1.
     let mut st_pair = EvmStateAdapter::new();
     st_pair.set_account(
         ALICE,
         EvmAccountRecord { nonce: 0, balance: 10u128.pow(20), code_hash: [0; 32] },
     );
-    let err = run_single_tx(
+    let out_pair = run_single_tx(
         &mut st_pair,
         HyperEvmSpecId::Prague,
         false,
@@ -997,8 +997,9 @@ fn spec_gating_unscaled_dispatch_and_evm_staticcall_end_to_end() {
         vec![0u8; 384],
         200_000,
     )
-    .unwrap_err();
-    assert_eq!(err, ExecError::Fatal(Fatal::UnimplementedPrecompile(precompile_addr(0x0f))));
+    .expect("0x0f pairing check on infinity pair must succeed");
+    assert_eq!(out_pair.receipts[0].1.exit, ExitKind::Success);
+    assert_eq!(out_pair.receipts[0].1.output, U256::ONE.to_be_bytes());
 }
 
 #[test]
