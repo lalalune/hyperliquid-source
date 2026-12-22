@@ -168,6 +168,14 @@ def insert(holder, producer, resolver, consumer, events):
         component = _field(holder, "component")
         if type(component) is not str:
             raise ValueError("component must be an exact string")
+        # The component is the %s argument of the native log call:
+        # a lone surrogate is not UTF-8 text a char* can carry, so
+        # it must refuse instead of entering the log event.
+        try:
+            component.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError(
+                "component must be UTF-8 text") from None
         events.append(("log", LOG_FILE, LOG_FORMAT,
                        component, r13, length))
     return result
