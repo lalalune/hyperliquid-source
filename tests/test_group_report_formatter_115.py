@@ -346,6 +346,26 @@ def test_metaclass_eq_lie_cannot_alias_exact_shapes():
             "base level 0 level multiplier 2.00 max bytes base 7 ")
 
 
+def test_rendering_reaching_buffer_size_is_refused():
+    # The caller buffer is 1000 bytes (999 chars + NUL) and the
+    # model covers the non-truncating regime only: each group
+    # here renders "1 ", so 489 groups give a 999-char report
+    # that fits exactly, while 490 groups reach 1001 chars and would
+    # take the unpinned native snprintf truncation arms.
+    out = format_group_report(
+        _obj(count=489), [(0, 8)] * 489)
+    assert len(out) == 999
+    for count in (490, 600):
+        try:
+            format_group_report(
+                _obj(count=count), [(0, 8)] * count)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "over-buffer rendering not refused")
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
