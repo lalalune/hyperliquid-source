@@ -14,6 +14,7 @@ import os
 import re
 import struct
 import subprocess
+import sys
 import unittest
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -150,6 +151,45 @@ class HandoffTests(unittest.TestCase):
         rets = [line for line in lines if re.search(r"\tret$", line)]
         self.assertEqual(len(rets), 1)
         self.assertIn("63d87f7", rets[0])
+
+
+class CheckOffExactTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import node115_lu_handoff
+        cls.mod = node115_lu_handoff
+
+    def tearDown(self):
+        self.mod.failures.clear()
+
+    def test_check_rejects_non_bool_and_non_str(self):
+        class S(str):
+            pass
+        for cond, msg in [(1, "x"), ("false", "x"), (True, 123),
+                          (False, None), (True, S("x"))]:
+            with self.assertRaises(TypeError):
+                self.mod.check(cond, msg)
+        self.assertEqual(self.mod.failures, [])
+
+    def test_check_exact_bool_str_unchanged(self):
+        self.mod.check(True, "fine")
+        self.mod.check(False, "bad")
+        self.assertEqual(self.mod.failures, ["bad"])
+
+    def test_off_rejects_wrong_type_and_width(self):
+        class I(int):
+            pass
+        for va in [True, 1.0, "0x63d8790", I(0x63D8790)]:
+            with self.assertRaises(TypeError):
+                self.mod.off(va)
+        for va in [0, 0xFFF, -1, 1 << 64]:
+            with self.assertRaises(ValueError):
+                self.mod.off(va)
+
+    def test_off_exact_va_unchanged(self):
+        self.assertEqual(self.mod.off(0x63D8790), 0x63D8790 - 0x1000)
+        self.assertEqual(self.mod.off(0x1000), 0)
 
 
 if __name__ == "__main__":
