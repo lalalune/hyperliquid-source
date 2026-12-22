@@ -159,5 +159,16 @@ class ExactUserStateValueControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'render requires'):
                 packet.render(bad)
 
+    def test_render_refuses_lone_surrogate_text(self):
+        # Exact str leaves/keys holding a lone surrogate are not
+        # UTF-8 encodable; json.dumps would escape them into the
+        # packet bytes instead of render() refusing.
+        for bad in ({'a': '\ud800'}, {'\udfff': 'a'},
+                    {'a': ['x\udc00y']}, {'a': {'b': '\ud800'}}):
+            with self.assertRaisesRegex(ValueError, 'render requires'):
+                packet.render(bad)
+        self.assertEqual(packet.render({'a': 'ok'}),
+                         b'{\n  "a": "ok"\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
