@@ -138,6 +138,34 @@ def main():
     return 0
 
 
+
+def test_refuses_malformed_input_0645():
+    # Malformed input passed unchecked, so the outcome carried
+    # text that cannot be written as UTF-8 (or died raw)
+    # instead of refusing the input itself.
+    import amount_wrappers_115 as tool
+    class _M:
+        def load(self, at, size):
+            return tool.OK if size == 2 else 42
+    class _Img:
+        data = '\ud800'
+        text_va = 0
+        text_off = 0
+    for fn, args in ((tool.read_result, (_M(), '\ud800', {})),
+                     (tool.read_result, (_M(), 'bogus', {})),
+                     (tool.read_result, (_M(), 'assetrec', {'asset': '\ud800'})),
+                     (tool.execute_counted, (None, '\ud800', 'const6', {}, [0])),
+                     (tool.execute_counted, (None, -1, 'const6', {}, [0])),
+                     (tool.execute_counted, (None, 0, '\ud800', {}, [0])),
+                     (tool.execute_counted, (None, 0, 'const6', {}, '\ud800')),
+                     (tool.byte_mutants, (_Img(),))):
+        try:
+            fn(*args)
+        except tool.Error:
+            pass
+        else:
+            raise AssertionError('%s accepted %r' % (fn.__name__, args))
+    assert tool.read_result(_M(), 'const6', {}) == (tool.OK, 42)
 if __name__ == "__main__":
     raise SystemExit(main())
 
