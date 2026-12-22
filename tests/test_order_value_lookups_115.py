@@ -457,5 +457,29 @@ class ExactStoredFieldControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             T.ring_expected(ring)
 
+
+class Surrogate0645Test(unittest.TestCase):
+    def test_refuses_malformed_input_0645(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        _ring = T.Box(box=T.Box(pairs=[(bytes(20), 1)], head=0, cap=4), key=bytes(20))
+        with self.assertRaisesRegex(ValueError, "label_of"):
+            T.label_of('\ud800', _ring, 'found')
+        with self.assertRaisesRegex(ValueError, "label_of"):
+            T.label_of('bogus_body', _ring, 'found')
+        with self.assertRaisesRegex(ValueError, "label_of"):
+            T.label_of('ring_search', _ring, '\ud800')
+        with self.assertRaisesRegex(ValueError, "evaluate"):
+            T.evaluate(None, '\ud800', _ring, {})
+        with self.assertRaisesRegex(ValueError, "evaluate"):
+            T.evaluate(None, 'ring_search', _ring, {}, flaw='\ud800')
+        with self.assertRaisesRegex(ValueError, "evaluate"):
+            T.evaluate(None, 'ring_search', _ring, {}, flaw='bogus_flaw')
+        with self.assertRaisesRegex(ValueError, "attempt"):
+            T.attempt(None, 'bogus_body', _ring, {})
+        with self.assertRaisesRegex(ValueError, "attempt"):
+            T.attempt(None, 'ring_search', _ring, {}, flaw='\ud800')
+        self.assertEqual(T.label_of('ring_search', _ring, 'found'), 'rows=1 wrap=0 -> found')
 if __name__ == "__main__":
     unittest.main()
