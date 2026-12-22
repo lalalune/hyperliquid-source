@@ -45,10 +45,15 @@ def _require(ok, message):
 
 def _group_name(kind, name):
     """A component/dependency name that is safe to embed in a shard filename."""
-    _require(bool(isinstance(name, str) and name
+    # Exact str only: a subclass can lie about containment/iteration,
+    # and a lone surrogate (reachable via a JSON "\ud800" escape)
+    # cannot be encoded into a shard filename at all.
+    _require(bool(type(name) is str and name
              and '/' not in name and '\\' not in name
              and name not in ('.', '..')
-             and all(ord(char) >= 32 and ord(char) != 127 for char in name)),
+             and all(ord(char) >= 32 and ord(char) != 127
+                     and not 0xD800 <= ord(char) <= 0xDFFF
+                     for char in name)),
              f'byte registry {kind} is not a shard-safe name: {name!r}')
     return name
 
