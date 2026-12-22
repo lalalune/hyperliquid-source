@@ -211,6 +211,16 @@ def bind(data, fdes):
     }
 
 
+def _exact_utf8(value):
+    # An exact str can still hold a lone surrogate, which
+    # json.dumps emits as the invalid JSON escape "\\ud800";
+    # refuse anything that is not encodable UTF-8 evidence.
+    try:
+        value.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError(
+            'render requires exact UTF-8 evidence strings') from None
+
 def _exact_render_value(value, path_ids):
     # Identity, not equality: json.dumps silently respells an int
     # key as a string, a tuple as a list, and str/int/dict/list
@@ -230,6 +240,7 @@ def _exact_render_value(value, path_ids):
                     if type(key) is not str:
                         raise ValueError(
                             'render requires exact str evidence keys')
+                    _exact_utf8(key)
                     _exact_render_value(item, path_ids)
             else:
                 for item in value:
@@ -238,6 +249,8 @@ def _exact_render_value(value, path_ids):
             # Path ids only: a shared (non-cyclic) sub-dict/list
             # stays legal, as json.dumps renders it twice.
             path_ids.discard(id(value))
+    elif kind is str:
+        _exact_utf8(value)
     elif kind is float:
         if not math.isfinite(value):
             raise ValueError('render requires finite exact evidence')
