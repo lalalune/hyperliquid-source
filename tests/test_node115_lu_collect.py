@@ -113,5 +113,17 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaises(SystemExit):
             TOOL_MOD.fail("checked fact")
 
+
+class FailSurrogate2015Test(_ut.TestCase):
+    def test_fail_refuses_surrogate_message_2015(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so printing the failure record crashed with
+        # UnicodeEncodeError instead of refusing cleanly.
+        for message in ('\ud800', '\udfff', 'bad \ud800 fact'):
+            with self.assertRaises(ValueError):
+                TOOL_MOD.fail(message)
+        with self.assertRaises(SystemExit):
+            TOOL_MOD.fail("checked fact")
+
 if __name__ == "__main__":
     unittest.main()
