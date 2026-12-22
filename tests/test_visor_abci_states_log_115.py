@@ -269,5 +269,27 @@ class TruncatedInputRegressionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.render(bad)
 
+    def test_render_rejects_lying_metaclass_and_lone_surrogates(self):
+        # Tuple membership consulted the metaclass __eq__, so a
+        # forged value passed the exact-value gate and crashed
+        # raw in json.dumps; lone surrogates were emitted as
+        # unpaired escapes instead of refusing.
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+            __hash__ = type.__hash__
+
+        class Forged(metaclass=LyingMeta):
+            pass
+
+        self.assertEqual(
+            packet.render({'a': [1, True, None, 'x']}),
+            b'{\n  "a": [\n    1,\n    true,\n    null,\n    "x"\n  ]\n}\n')
+        for bad in ({'a': Forged()}, {'a': [Forged()]},
+                    {'a': '\ud800'}, {'\ud800': 1},
+                    {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
