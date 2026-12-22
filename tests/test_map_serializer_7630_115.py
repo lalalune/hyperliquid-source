@@ -245,6 +245,33 @@ def test_serialize_map_entry_containers_are_exact():
     assert serialize_map([entry(name="a", value="1")]) == (0, "a=1; ")
 
 
+def test_lying_metaclass_entries_refused():
+    # `type(entries) not in (list, tuple)` compares with `==`, so a
+    # subclass whose metaclass `__eq__` always returns True passed
+    # the exact list/tuple gate and was serialized.
+    class _Meta(type):
+        def __eq__(cls, other):
+            return True
+
+        __hash__ = type.__hash__
+
+    class _EvilList(list, metaclass=_Meta):
+        pass
+
+    class _EvilTuple(tuple, metaclass=_Meta):
+        pass
+
+    for bad in (_EvilList([entry()]), _EvilTuple((entry(),))):
+        try:
+            serialize_map(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("lying-metaclass entries not refused")
+    assert serialize_map([entry(name="a", value="1")]) == (0, "a=1; ")
+    assert serialize_map((entry(name="a", value="1"),)) == (0, "a=1; ")
+
+
 def test_missing_entry_fields_refuse_only_when_read():
     # A missing required field used to leak KeyError, and a
     # verification-skipped entry crashed on its unread flags.
