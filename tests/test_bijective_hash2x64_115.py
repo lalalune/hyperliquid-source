@@ -211,5 +211,27 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.generate_cases(-1, 7)
 
+
+class Surrogate0645Test(unittest.TestCase):
+    def test_refuses_malformed_input_0645(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        _flat = {'s': {'address': 0, 'size': 0x100, 'type': 1, 'offset': 0}}
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m._imm64('\ud800', _flat, 0, 0)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m._imm64(b'\x01' + bytes(15), _flat, -8, 0)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m._transfer_target('\ud800', _flat, 0)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m._transfer_target(b'\xe8' + bytes(4), _flat, -5)
+        with self.assertRaisesRegex(ValueError, "file offset"):
+            m.file_offset({'s': {'address': '\ud800', 'size': 0x100, 'type': 1, 'offset': 0}}, 0, 8)
+        with self.assertRaisesRegex(ValueError, "file offset"):
+            m.file_offset(_flat, -8, 8)
+        self.assertEqual(m._imm64(b'\x01' + bytes(15), _flat, 0, 0), 1)
+        self.assertEqual(m._transfer_target(bytearray(b'\xe8' + bytes(4)), _flat, 0), 5)
+        self.assertEqual(m.file_offset(_flat, 8, 8), 8)
 if __name__ == '__main__':
     unittest.main()
