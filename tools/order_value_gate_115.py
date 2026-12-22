@@ -963,6 +963,8 @@ def _require_fields(obj, *names):
 
 def spec(case, flaw=None):
     """The reconstructed gate. Returns the outcome tuple the evaluator must match."""
+    if flaw is not None and not (type(flaw) is str and flaw in FLAWS):
+        raise ValueError('spec requires a known flaw name or None')
     _require_fields(case, *Case.__slots__)
     if not case.enabled:
         return ("tag", TAG_NOT_ENABLED)
