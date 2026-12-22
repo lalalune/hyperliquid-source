@@ -48,6 +48,9 @@ calls 0x60d52f0 (release) and returns the node; with flag == 0 it
 returns the node with no release call.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 VPTR = 0x64C92D0
 NODE_SIZE = 0x48
 CHAIN_HEAD_OFFSET = 0x540
@@ -75,6 +78,14 @@ def _qword(value, name):
 def _is_null_pointer(value):
     """A pointer qword is null as None, 0, or 2**64 wrapping to 0;
     opaque non-integer tokens stay live."""
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque token: False, 0.0 and Decimal(0)
+    # hash/compare as the null qword (True/1.0 as qword 1) yet
+    # read as a live out-pair pointer and were freed with
+    # delete[]. Refuse them instead of freeing.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("out pair pointer must be an exact integer")
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
@@ -146,8 +157,8 @@ def _slot_eq(a, b):
     # stand-ins compare by identity/equality as before. An int
     # subclass (bool included) is not the exact qword spelling:
     # its __and__/__eq__ could lie about the stored value.
-    if ((isinstance(a, int) and type(a) is not int)
-            or (isinstance(b, int) and type(b) is not int)):
+    if any(isinstance(v, (int, float, complex, Decimal, Fraction))
+           and type(v) is not int for v in (a, b)):
         raise ValueError("slot value must be an exact integer")
     if type(a) is int and type(b) is int:
         return a & MASK64 == b & MASK64
@@ -231,7 +242,8 @@ def link_node(holder, byte_arg, flag):
         raise ValueError("anchor tail must be an exact Node")
     # Anchor address is stored as a qword.
     anchor_addr = _field(holder, "anchor_addr")
-    if (isinstance(anchor_addr, int)
+    if (isinstance(anchor_addr,
+                   (int, float, complex, Decimal, Fraction))
             and type(anchor_addr) is not int):
         raise ValueError("anchor address must be an exact integer")
     anchor = anchor_addr & MASK64 \
