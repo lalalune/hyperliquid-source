@@ -92,6 +92,36 @@ def main():
     # Oracles stay unread on the arms that never call them.
     eq(dispatch(count=0, compare=42, entries="junk").run(), 0)
     eq(dispatch(find=42).run(), 0)
+    # Oracle mutation: the compare/find oracles run caller code
+    # mid-dispatch. A count mutated to a str/None/int subclass
+    # must refuse with ValueError at the bound re-read, not crash
+    # raw with TypeError or spell the bound; a flag mutated by
+    # the find oracle must not be returned verbatim.
+    def mutating_count(value, result=1, **kw):
+        d = dispatch(count=2, entries=[((b"a", 9), (b"b", 9))] * 2,
+                     **kw)
+        def compare(a, b):
+            d.count = value
+            return result
+        d.compare = compare
+        return d
+    raises(lambda: mutating_count("evil").run())
+    raises(lambda: mutating_count(None).run())
+    raises(lambda: mutating_count(EvilAnd(2)).run())
+    raises(lambda: mutating_count("evil", result=-1, smallest=None,
+                                  largest=(b"a", 1)).run())
+    # A count mutated to a genuine smaller qword ends the scan.
+    eq(mutating_count(1).run(), 0)
+    def mutating_flag(value):
+        d = dispatch(flag=1, smallest=(b"a", 1), largest=None)
+        def find(built):
+            d.flag = value
+            return 0
+        d.find = find
+        return d
+    raises(lambda: mutating_flag("evil-flag").run())
+    raises(lambda: mutating_flag(EvilAnd(1)).run())
+    eq(mutating_flag((1 << 32) + 7).run(), 7)
     print("%d checks pass" % CHECKS)
 
 
