@@ -65,11 +65,15 @@ that contract range.
 MASK = (1 << 64) - 1
 
 def _bytes_like(value, name):
-    if type(value) not in (bytes, bytearray, memoryview):
-        # Exact types only (as in the sibling hash64 model): a
-        # bytes/bytearray subclass can override __bytes__ and make
-        # bytes(value) return a different buffer and length than
-        # the native pointer+length pair this body hashes.
+    # Identity, not membership: tuple membership compares with
+    # ==, so a bytes/bytearray subclass whose metaclass lies in
+    # __eq__ passes `type(value) in (bytes, bytearray,
+    # memoryview)` and its __bytes__ then spells a different
+    # buffer and length than the native pointer+length pair
+    # this body hashes (the sibling hash-delegate model refuses
+    # the same spelling). Exact types only.
+    if (type(value) is not bytes and type(value) is not bytearray
+            and type(value) is not memoryview):
         raise ValueError("%s must be a bytes-like buffer" % name)
     if type(value) is memoryview and (
             value.ndim != 1 or value.format not in (None, "B", "b", "c")):
