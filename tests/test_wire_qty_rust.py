@@ -96,3 +96,32 @@ class NeedExactTests(_ut.TestCase):
                 ns["need"](*args)
         ns["need"](True, "checked fact")
 
+
+
+def _load_row():
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "wire_qty_rust.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name in ("need", "row")]
+    assert len(nodes) == 2
+    class _Native:
+        U32 = (1 << 32) - 1
+    ns = {"native": _Native}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "wire_qty_rust.py", "exec"), ns)
+    return ns["row"]
+
+
+class RowExactTests(_ut.TestCase):
+    def test_row_exact_scalar_cut(self):
+        row = _load_row()
+        for args in [(True, True, True), ("1", 1, 8), (1.5, 2.5, 3),
+                     (-1, -1, -1), (0, 0, 9), (0, 0, -1),
+                     (0, 1 << 64, 0), (1 << 63, 1, 8),
+                     (0, 1 << 63, 8)]:
+            with self.assertRaisesRegex(ValueError, "admitted scalar cut"):
+                row(*args)
+        self.assertEqual(row(0, 0, 0), "0\t0\t0\t0\t0\t0\t0\n")
+        self.assertEqual(row(10**9, 10, 0),
+                         "1000000000\t10\t0\t0\t0\t10\t0\n")
+        self.assertEqual(row((1 << 63) - 1, (1 << 63) - 1, 8).split("\t")[3],
+                         str(8 << 16))
