@@ -93,5 +93,23 @@ class ActionWireVariantDispatchCrosswalkTests(unittest.TestCase):
         self.assertEqual(first, second)
 
 
+class DeletedImageFieldTests(unittest.TestCase):
+    def make_image(self):
+        img = object.__new__(packet.Image)
+        img.data = bytes(256)
+        img.file_sections = [dict(type=1, address=0x1000, size=256, offset=0, name=".text")]
+        return img
+
+    def test_deleted_image_fields_refused(self):
+        img = self.make_image()
+        self.assertEqual(img.offset(0x1000, 4), 0)
+        self.assertEqual(img.read(0x1000, 4), bytes(4))
+        for field, call in (("file_sections", lambda i: i.offset(0x1000, 4)),
+                            ("data", lambda i: i.read(0x1000, 4))):
+            img = self.make_image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == "__main__":
     unittest.main()
