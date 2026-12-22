@@ -69,7 +69,8 @@ class Elf:
         return struct.unpack(fmt, self.bytes(offset, struct.calcsize(fmt)))
 
     def offset(self, va, size=1):
-        require(type(va) is int and type(size) is int, 'VA range operands')
+        require(type(va) is int and type(size) is int and size >= 0,
+                'VA range operands')
         matches = [s for s in self.loads
                    if s[3] <= va and size <= s[5] - (va - s[3])]
         require(len(matches) == 1, 'unique file-backed VA')
