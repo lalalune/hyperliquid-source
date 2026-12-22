@@ -64,6 +64,13 @@ def _signed(value, bits, name):
 def _key_name(value):
     if type(value) is not str:
         raise ValueError("name must be a string")
+    # The inserted keys are ASCII literals in the binary; a lone
+    # surrogate is not encodable text and can never spell one, so
+    # refuse it instead of silently comparing unequal.
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("name must be encodable text") from None
     return value
 
 
