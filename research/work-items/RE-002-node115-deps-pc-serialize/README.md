@@ -34,10 +34,30 @@ probably not plain `Option<u64>`.
   0x2bbad80 (811 B) is probably the serde_json form (not checked).
 
 ## Windows
-`census.py` verifies both records against the capture. `windows()` produces the two shard rows in
-research/byte-windows/deps-pc-serialize.json (component abci, labelled partial). They are not relocation-qualified.
+`census.py` verifies both records against the capture. `windows()` produces the shard rows in
+research/byte-windows/deps-pc-serialize.json (labelled partial). They are not relocation-qualified.
 
 ## Reproduce
     research/work-items/RE-002-node115-deps-pc-serialize/build.sh work/pc
     python3 research/work-items/RE-002-node115-deps-pc-serialize/census.py --write work/pc
     python3 research/work-items/RE-002-node115-deps-pc-serialize/census.py
+
+Copies, added 2026-12-22 with `census.py --copies`: the same two shapes occur twice more in node 115. Each copy has the
+primary's FDE length and, compared with the same compiled probe body, the same 8 non-relocation difference offsets;
+only call and rip-relative displacements differ (other callee copies). One compiled body is reused for each copy,
+so these rows are copies with differing callees, not separate compilations.
+
+| copy | primary | component | caller chain read from the target |
+| --- | --- | --- | --- |
+| 0x537ebf0, 403 B | 0x2bbb0b0 | abci | collect_seq 0x52a53b0, called from S323 copy 2 at 0x537f140 |
+| 0x537e940, 680 B | 0x2bbb250 | abci | same |
+| 0x3694d30, 403 B | 0x2bbb0b0 | exchange | collect_seq 0x418d3e0 <- e/er struct 0x37bb4f0 <- exchange 22-field Locus record 0x3699a90 |
+| 0x3695200, 680 B | 0x2bbb250 | exchange | same |
+
+Diagnostic, not a recipe and not committed as source: the cmp [r14+0xb],1/jne vs cmp 0/je difference follows the IR
+successor order of the is_named branch. In the probe, rmp-serde's non-inline Serializer::serialize_u64 and
+serialize_none sit in another codegen unit and are inlined only after ThinLTO import. A scratch copy of rmp-serde
+1.3.0 with those two marked inline, so that they are inlined before ThinLTO, turned the p and P checks into the
+target's cmp 0/je at the same 403/680 B, leaving 4 differing bytes per body: the c field, test bpl and its cmp.
+This suggests that in node 115 those methods shared the codegen unit of Pc::serialize; no real unit layout that
+gives this has been found.
