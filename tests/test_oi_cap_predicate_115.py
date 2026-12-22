@@ -216,5 +216,31 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(memory.read(tool.HEAP_BASE, 8),
                          0x1122334455667788)
 
+
+class Surrogate0545Test(unittest.TestCase):
+    def test_refuses_malformed_input_0545(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "qword"):
+            tool.to_float('\ud800')
+        with self.assertRaisesRegex(ValueError, "qword"):
+            tool.to_float(-1)
+        with self.assertRaisesRegex(ValueError, "exact float"):
+            tool.to_bits('\ud800')
+        with self.assertRaisesRegex(ValueError, "height"):
+            tool.min_items(-1)
+        with self.assertRaisesRegex(ValueError, "count"):
+            tool.fit_height('\ud800')
+        with self.assertRaisesRegex(ValueError, "count"):
+            tool.fit_height(-5)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            tool.verify_digest('\ud800')
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            tool.verify_digest(b'x', '\ud800')
+        self.assertEqual(tool.to_float(tool.to_bits(1.5)), 1.5)
+        self.assertEqual(tool.min_items(2), 7)
+        self.assertEqual(tool.fit_height(11), 0)
+        self.assertEqual(tool.fit_height(12), 1)
 if __name__ == "__main__":
     unittest.main()
