@@ -461,6 +461,49 @@ def test_exact_stored_slots_required():
     assert arena.grow(0x2000) == REGION
     assert arena.used == 100 + 0x2000
 
+def test_constructor_reads_stored_fields_at_qword_width():
+    # start/finish node addresses were stored unvalidated, so a
+    # bool/float/str/int-subclass spelling aliased a node address
+    # until grow; the other stored qwords sat unwrapped (negative
+    # or past 2**64) in the modelled state. Construction now
+    # reads every stored field at native qword width, like
+    # map_address and the map slots already did.
+    class SubInt(int):
+        pass
+
+    hooks, _calls = make_hooks()
+    for bad in (True, 1.5, "0x80000", SubInt(MAP_ADDR)):
+        for kw in ("start_node_addr", "finish_node_addr"):
+            try:
+                ArenaGrow(hooks, **{kw: bad})
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(
+                    "malformed %s accepted: %r" % (kw, bad))
+    arena = ArenaGrow(
+        hooks, map_address=MAP_ADDR, map_slots=[0x100000],
+        map_size_field=-1, start_cur=-1,
+        start_first=(1 << 64) + 5, used=(1 << 64) + 7,
+        start_node_addr=(1 << 64) + MAP_ADDR, finish_node_addr=-8)
+    assert arena.map_size == (1 << 64) - 1
+    assert arena.start_cur == (1 << 64) - 1
+    assert arena.start_first == 5
+    assert arena.used == 7
+    assert arena.start_node == MAP_ADDR
+    assert arena.finish_node == (1 << 64) - 8
+    # Derived node addresses wrap at qword width too.
+    derived = ArenaGrow(hooks, map_address=(1 << 64) - 8,
+                        start_node_index=2, finish_node_index=3)
+    assert derived.start_node == 8
+    assert derived.finish_node == 16
+    # In-width construction still grows as before.
+    hooks, _calls = make_hooks()
+    arena = make_arena(hooks, [3], used=100)
+    assert arena.grow(0x2000) == REGION
+    assert arena.used == 100 + 0x2000
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
