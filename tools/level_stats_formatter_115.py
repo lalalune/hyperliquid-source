@@ -88,7 +88,10 @@ def _elements(group):
     if type(group) is not dict:
         raise ValueError("group must be an exact dict")
     elements = _exact_field(group, "elements")
-    if type(elements) not in (list, tuple):
+    # Identity, not tuple membership: membership compares with
+    # ==, so a list/tuple subclass with a lying metaclass __eq__
+    # would pass as an exact list/tuple.
+    if type(elements) is not list and type(elements) is not tuple:
         raise ValueError("elements must be an exact list/tuple")
     return elements
 
@@ -143,7 +146,7 @@ def format_levels(count, groups):
     count = _signed32(count)
     if count <= 0:
         return out
-    if type(groups) not in (list, tuple):
+    if type(groups) is not list and type(groups) is not tuple:
         # Checked after the non-positive arm, which reads no
         # group: a dict `groups` would be read by integer key
         # instead of as the level array at [sub + 0xad8].
