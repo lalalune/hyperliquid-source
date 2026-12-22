@@ -7,16 +7,16 @@ addresses. The captured node was only read, never executed.
 ## Result
 
 `harness/l` is a Rust type library of the trading state with `Serialize` implementations. Compiled with rustc 1.95.0
-it gives bodies equal to 175 whole `.text` functions (113,453 bytes) outside their relocation fields. All are in
+it gives bodies equal to 176 whole `.text` functions (113,915 bytes) outside their relocation fields. All are in
 `scope.txt`, the 709 functions (444,524 bytes) assigned to this packet, and
 no other packet holds them. Functions of `scope.txt` that another packet registered first are left out, also where this source matches them.
 
 | Source of the body | Functions | Bytes |
 | --- | ---: | ---: |
-| `Serialize` of a type written in `harness/l` | 47 | 47,311 |
+| `Serialize` of a type written in `harness/l` | 48 | 47,773 |
 | generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 128 | 66,142 |
 
-Raw equality is 106,223 of 113,453 bytes; the rest are relocation fields. The functions use 44 distinct compiled
+Raw equality is 106,657 of 113,915 bytes; the rest are relocation fields. The functions use 44 distinct compiled
 bodies. A body used for more than one address is marked as reused in `source_kind`.
 
 ## Origin of the source
@@ -29,11 +29,11 @@ Type names, field order and keys therefore come from the target, through that pa
 
 - Every byte outside the relocation fields is equal and the extent is a complete FDE.
 - Every string literal and jump table at a relocation equals the compiled one (243 operands checked).
-- The function is identified by its literals (46), by an accepted caller (2), or, for a library generic only, by
-  64 or more bytes of code (127). Such a generic makes no claim about its type arguments: its label says so,
+- The function is identified by its literals (46), by an accepted caller (0), or, for a library generic only, by
+  64 or more bytes of code (130). Such a generic makes no claim about its type arguments: its label says so,
   and it is registered under `foundation` with its dependency.
 
-The other 1,818 operands (calls, panic locations, vtables) are recorded and not checked. Several types can have the
+The other 1,825 operands (calls, panic locations, vtables) are recorded and not checked. Several types can have the
 same encoder; the label then names each of them. The component of a first-party type comes from `components.json`,
 which follows the neighbouring types of the same module where no earlier packet assigns one.
 

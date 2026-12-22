@@ -41,3 +41,7 @@ $ CARGO_INCREMENTAL=0 python3 -B research/work-items/RE-002-node115-trading-stat
 {"by_caller": 2, "by_code": 127, "by_literals": 46, "bytes": 113453, "checked_operands": 243, "distinct_bodies": 44, "first-party bytes": 47311, "first-party functions": 47, "functions": 175, "raw_equal": 106223, "recorded_operands": 1818, "vendored-crates bytes": 66142, "vendored-crates functions": 128}
 rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
 registered functions, bytes: 175 113453
+== 2 records were removed afterwards, because another packet had registered those functions first; the bodies were repacked ==
+$ python3 -B research/work-items/RE-002-node115-trading-state-encoders/rebuild.py
+{"by_code": 130, "by_literals": 46, "bytes": 113915, "checked_operands": 243, "distinct_bodies": 44, "first-party bytes": 47773, "first-party functions": 48, "functions": 176, "raw_equal": 106657, "recorded_operands": 1825, "vendored-crates bytes": 66142, "vendored-crates functions": 128}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
