@@ -40,5 +40,17 @@ class TestPinnedCensus(unittest.TestCase):
                 module.extract(bad)
 
 
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        for field in ('TARGET_SHA256', 'EXPECTED', 'sections', 'eh_frame_records'):
+            saved = getattr(module, field)
+            delattr(module, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    module.extract(b'')
+            finally:
+                setattr(module, field, saved)
+
+
 if __name__ == '__main__':
     unittest.main()
