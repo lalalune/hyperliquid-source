@@ -53,3 +53,13 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests.test_assets_i3908_b2_asse
 ```
 
 Negative controls in the test module: a flipped non-relocation byte in each window, a shifted FDE bound and a dropped dependency tag must each fail verification. Output: [offline.log](offline.log).
+
+## Operand content (2026-12-19)
+
+The windows are byte-equal outside relocation fields. The operand-content audit (tools/operand_audit_115.py) compares the constants, strings, statics and panic locations behind each relocation with what node 115 loads. It found that the harness reported panic locations node 115 does not have. These are now fixed, with no function body changed:
+
+- 0x421a8b0: the overflowing perp asset id arithmetic reports l1/src/asset/pdi.rs:32:14 in node 115. harness/l1/src/asset/pdi.rs holds an encode helper with that expression on that line (the lines before it are not recovered).
+- 0x37c18f0 and 0x3c11a70: the spot index reports l1/src/spot_meta.rs:590:25, and the token lookup reports :119:33. SpotMeta::spot and SpotMeta::token sit on those lines.
+- 0x434f580: the decimals unwrap reports spot_meta.rs:1206:57. wei_to_sz_434f580 now sits at the end of spot_meta.rs, with the same expression as before and its unwrap on line 1206, column 57. Routing it through a SpotMeta helper on that line changed the body, so the function itself was moved.
+
+After the change all 5 windows pass the audit, and the rebuild reproduces every committed body (bodies.bin unchanged). The log is at the end of offline.log. Byte counts are unchanged.

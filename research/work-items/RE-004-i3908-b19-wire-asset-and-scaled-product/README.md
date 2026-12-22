@@ -68,3 +68,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests.test_assets_i3908_b19_wir
 The rebuild compiles the vendored jemalloc C source, so it needs `make` and a C compiler.
 
 Negative controls in the test module: a flipped non-relocation byte in each window, a shifted FDE bound and a foreign dependency tag must each fail verification. Output: [offline.log](offline.log).
+
+## Operand content (2026-12-19)
+
+The windows are byte-equal outside relocation fields. The operand-content audit (tools/operand_audit_115.py) compares the constants, strings, statics and panic locations behind each relocation with what node 115 loads. 0x3c201e0 (product.rs) and 0x46aac00 (resolve.rs) reported the spot index, token lookup and decimals unwrap at harness lines, while node 115 reports l1/src/spot_meta.rs:590:25, :119:33 and :1206:57. harness/l1/src/spot_meta.rs holds inline token, spot and decimals helpers on those lines (the same file as batch 13), and the lookups in meta.rs, product.rs and resolve.rs go through them. No function body changed. After the change every audited window passes, and census.py --verify --rebuild reproduces every committed body. The log is at the end of offline.log. Byte counts are unchanged. The lines of the node files between the recovered locations are not recovered.

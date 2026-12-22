@@ -5,7 +5,7 @@ use std::hint::black_box;
 
 use indexmap::IndexMap;
 
-use crate::qty::SignedNtl;
+use crate::qtys::SignedNtl;
 
 pub type User = [u8; 20];
 
