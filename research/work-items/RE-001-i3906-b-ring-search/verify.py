@@ -36,6 +36,10 @@ def require(ok, message):
 def text_at(data, start, size):
     # Callers may hand over a mutated bytearray/memoryview image;
     # that is the same input bytes, so normalise before parsing.
+    # Anything else (e.g. an int or a list of ints) is not an image
+    # and must not be spelled as ELF bytes via bytes(data).
+    require(type(data) in (bytes, bytearray, memoryview),
+            "image must be exact bytes, bytearray, or memoryview")
     if type(data) is not bytes:
         data = bytes(data)
     text, = (s for s in sections(data) if s["name"] == ".text")
