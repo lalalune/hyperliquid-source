@@ -336,5 +336,42 @@ class Surrogate2345Test(unittest.TestCase):
         _mod2345.Harness.expect(object(), True, 'checked fact')
         with self.assertRaises(_mod2345.Halt):
             _mod2345.Harness.expect(object(), False, 'checked fact')
+
+
+
+class ExactStoredFieldControls(unittest.TestCase):
+    def test_shadowed_or_dict_stored_slots_refuse(self):
+        # A class attribute shadowing the cap slot, or a cap
+        # parked in a subclass __dict__ beside the unset slot,
+        # supplied the field to model_fold through attribute
+        # lookup; a plain object crashed raw on len0. Exact
+        # stored slots behave the same.
+        class Shadow(fc.Case):
+            cap = 2
+
+        class DictCase(fc.Case):
+            pass
+
+        def hand():
+            return fc.Case(name="hand", ids=[], members=set(), height=0, chunks=[], stale=None,
+                           len_a=9, len_b=9, oracles=[], premium=7, cap=2, len0=0, total=0, mig=0,
+                           splits=0, minimum=0, nthreads=0, worker=0, left=None, right=None,
+                           lens=(0, 0), weird=False)
+
+        self.assertEqual(fc.model_fold(hand()), (("ok", 2, ()), []))
+        self.assertEqual(fc.model_bridge(hand()), (("list", 0, 0, 0), []))
+        case = hand()
+        case.__class__ = Shadow
+        del case.cap
+        with self.assertRaises(ValueError):
+            fc.model_fold(case)
+        case = hand()
+        case.__class__ = DictCase
+        del case.cap
+        case.__dict__["cap"] = 2
+        with self.assertRaises(ValueError):
+            fc.model_fold(case)
+        with self.assertRaises(ValueError):
+            fc.model_fold(object())
 if __name__ == "__main__":
     unittest.main()
