@@ -329,9 +329,6 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(len(tool.FinCase("x").body()), tool.BODY)
 
 
-if __name__ == "__main__":
-    unittest.main(argv=[sys.argv[0]])
-
 class ImageOffsetGuard(unittest.TestCase):
     def test_offset_requires_exact_int_va(self):
         img = object.__new__(tool.Image)
@@ -345,4 +342,5 @@ class ImageOffsetGuard(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(argv=[sys.argv[0]])
+
