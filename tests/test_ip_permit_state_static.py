@@ -137,6 +137,17 @@ class ExactShapeTests(unittest.TestCase):
             # A negative length used to pass containment and return a
             # 412-byte slice; bool/float/list/str spellings aliased
             # the address, length or image (or crashed raw).
+            # A forged bytes-like whose metaclass lies in __eq__
+            # passed the old `type(data) in (bytes, bytearray)`
+            # membership gate and read as the image; only identity
+            # spells the exact buffer.
+            class LyingMeta(type):
+                def __eq__(cls,other):return True
+                __hash__=type.__hash__
+            class Forged(metaclass=LyingMeta):
+                def __getitem__(self,sl):return data[sl]
+            with self.assertRaisesRegex(ValueError,'exact'):
+                subject.read(Forged(),0x1000,4)
             for bad in [(data,0x1000,-100),(data,0x1000,True),
                         (data,0x1000,4.0),(data,True,4),
                         (data,4096.0,4),(data,-1,4),
