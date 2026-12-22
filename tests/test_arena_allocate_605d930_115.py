@@ -282,6 +282,41 @@ def test_respelled_arena_field_keys_refuse_and_slow_arm_unread():
     assert arena_allocate(a, 0x100, None) == 0x4F00
 
 
+def test_refusal_does_not_render_rejected_qword():
+    # The exact-int refusal must be static: rendering the rejected
+    # value lets a lying __repr__ replace the ValueError with its
+    # own exception (or smuggle a lone surrogate into the message),
+    # so a malformed qword spelling crashes raw instead of refusing.
+    class ExplodingRepr:
+        def __repr__(self):
+            raise RuntimeError("repr boom")
+
+    class SurrogateRepr(int):
+        def __repr__(self):
+            return "\ud800"
+
+    for bad in (ExplodingRepr(), SurrogateRepr(1)):
+        for make in (lambda: Arena(end=bad),
+                     lambda: Arena(remaining=bad),
+                     lambda: arena_allocate(Arena(end=0x5000,
+                                                  remaining=0x800),
+                                            bad, Slow())):
+            try:
+                make()
+                raise AssertionError("malformed qword accepted")
+            except ValueError as exc:
+                str(exc).encode("utf-8")  # no lone surrogate smuggled
+    a = Arena(end=0x5000, remaining=0x800)
+    a.remaining = ExplodingRepr()
+    try:
+        arena_allocate(a, 0x100, Slow())
+        raise AssertionError("malformed remaining accepted")
+    except ValueError:
+        pass
+    assert arena_allocate(Arena(end=0x5000, remaining=0x800),
+                          0x100, Slow()) == 0x4F00
+
+
 def _run():
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0
