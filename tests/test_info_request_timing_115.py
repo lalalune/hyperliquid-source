@@ -155,5 +155,38 @@ class ExactTypeControls(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, '32-bit r_sym'):
                     packet.dynamic_symbol_name(data, index)
 
+    def test_render_exact_evidence_values(self):
+        class LeafStr(str):
+            pass
+        class LeafInt(int):
+            pass
+        class LeafFloat(float):
+            pass
+        class LeafList(list):
+            pass
+        cyclic = {}
+        cyclic['self'] = cyclic
+        shared = ['x']
+        # Exact evidence, including the finite 0.0 bind() records
+        # and a shared acyclic sub-list, renders unchanged.
+        self.assertEqual(
+            packet.render({'a': [1, 0.0, True, None, 'x'],
+                           'b': shared, 'c': shared}),
+            b'{\n  "a": [\n    1,\n    0.0,\n    true,\n    null,'
+            b'\n    "x"\n  ],\n  "b": [\n    "x"\n  ],'
+            b'\n  "c": [\n    "x"\n  ]\n}\n')
+        # Spellings bind() never produces refuse with ValueError
+        # instead of rendering respelled/invalid JSON or crashing
+        # raw from json.dumps/.encode().
+        for bad in ({'a': (1, 2)}, {'a': float('nan')},
+                    {'a': float('inf')}, {'a': float('-inf')},
+                    {1: 'x'}, {'a': LeafStr('x')},
+                    {'a': LeafInt(1)}, {'a': LeafFloat(0.0)},
+                    {'a': LeafList([1])}, {'a': b'x'},
+                    {'a': {'x'}}, {'a': '\ud800'},
+                    {'\udfff': 1}, cyclic):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
