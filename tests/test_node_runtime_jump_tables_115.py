@@ -40,10 +40,12 @@ class NodeRuntimeJumpTableTests(unittest.TestCase):
 
     def test_object_totals(self):
         whole = [o for o in self.data['objects'] if o['covered'] == 'whole']
-        self.assertEqual(len(whole), 8)
-        self.assertEqual(sum(o['size'] for o in whole), 3832)
-        self.assertEqual(self.data['equal_bytes'], 3832)
-        self.assertIn('0x14aaab0 body not found', (PACKET / 'offline.log').read_text())
+        self.assertEqual(len(whole), 11)
+        self.assertEqual(sum(o['size'] for o in whole), 5704)
+        self.assertEqual(self.data['equal_bytes'], 5704)
+        log = (PACKET / 'offline.log').read_text()
+        self.assertIn('does not reproduce 0x14aaab0', log)
+        self.assertIn("16 [(1539, '67417790'), (6076, '5405ae4f')]", log)
 
 
 if __name__ == '__main__':
