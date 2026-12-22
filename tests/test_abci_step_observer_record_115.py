@@ -217,5 +217,14 @@ class TruncatedInputRegressionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.render(bad)
 
+    def test_render_rejects_lone_surrogates(self):
+        # A lone surrogate in a key or value was rendered as a
+        # \ud800-style escape instead of being refused.
+        self.assertEqual(packet.render({'a': 'x'}), b'{\n  "a": "x"\n}\n')
+        for bad in ({'\ud800': 1}, {'a': '\udfff'}, {'a': ['x\ud800y']},
+                    {'a': {'b': '\udc00'}}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
