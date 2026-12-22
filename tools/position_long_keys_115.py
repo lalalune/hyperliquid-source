@@ -149,7 +149,17 @@ DEFAULT_SITE = 0x1bb7b4f    # mov ecx, 0x14 used for leverage and M
 L_UNSET_SITE = 0x1bb7b4c    # cmp ebp, 2 (l tag 2 = not seen)
 
 
+def _exact_data(data):
+    # The image is exact bytes: a bytes subclass, bytearray,
+    # memoryview, str or list slice otherwise rides through
+    # read_va and is compared/handed out as if it were the
+    # pinned #115 image bytes.
+    if type(data) is not bytes:
+        raise ValueError('data requires exact bytes')
+
+
 def read_va(data, va, size):
+    _exact_data(data)
     if type(va) is not int or type(size) is not int:
         raise ValueError('read_va requires exact int va/size')
     hits = [s for s in sections(data)
@@ -209,6 +219,7 @@ def index_at(data, m, site):
 
 
 def spell_bytes(data, sites):
+    _exact_data(data)
     if type(sites) is not list:
         raise ValueError('spell_bytes requires exact list sites')
     out = b''
@@ -227,6 +238,7 @@ def spell_bytes(data, sites):
 
 
 def spell_string(data, parts):
+    _exact_data(data)
     if type(parts) is not list:
         raise ValueError('spell_string requires exact list parts')
     key = bytearray(max(off + size for _, size, off in parts))
