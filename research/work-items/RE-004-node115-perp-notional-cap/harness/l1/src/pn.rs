@@ -75,7 +75,7 @@ impl Meta {
             Some(a) if is_special(a) => 3,
             _ => 1,
         };
-        let info = self.asset(asset).unwrap();
+        let info = self.info(asset);
         let lev = self.table(info.table).tiers.first().map(|t| t.max_leverage);
         let base = lev
             .and_then(|l| TIERS.into_iter().find(|(x, _)| l as u64 >= *x))

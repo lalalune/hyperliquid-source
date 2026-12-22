@@ -68,7 +68,7 @@ fn ratio(v: &Val) -> Option<f64> {
 #[inline(never)]
 pub fn scaled(book: &Book, asset: u64, n: u64, meta: &Meta) -> u64 {
     let r = book.get(&asset).and_then(ratio).unwrap_or(0.0);
-    meta.asset(asset).unwrap();
+    meta.info(asset);
     let x = ((1.0 + r.clamp(-1.0, 1.0)) * n as f64).round().max(0.0);
     let x = if x.is_finite() { if x > u64::MAX as f64 { u64::MAX as f64 } else { x } } else { 0.0 };
     (x as u64).max(1)

@@ -26,3 +26,14 @@ scaled body 695 B (target 695 B) relocation_qualified False raw_equal_bytes 605 
 $ python3 research/work-items/RE-004-node115-book-ratio-size/census.py --verify --rebuild 2>&1 | tail -2
     Finished `release` profile [optimized] target(s) in 42.42s
 Verified 1 complete first-party assets FDE(s) (695 B, raw_equal=632 B / 90.94%)
+
+== 2026-12-22 operand-content audit (l1/src/perp_meta.rs:163:38 (asset lookup unwrap))
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-book-ratio-size/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-book-ratio-size $T/x86_64-unknown-linux-gnu/release/deps
+0x38b7060 695 node115-re004-bkratio-assets-38b7060 ok _ZN8hl_br_l12br6scaled17h5f1c16081e3cf27aE 16
+windows 1 checked 1 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-node115-book-ratio-size/census.py --verify --rebuild
+   Compiling hl_br_bin v0.0.0 (research/work-items/RE-004-node115-book-ratio-size/harness/bin)
+    Finished `release` profile [optimized] target(s) in 22.41s
+Verified 1 complete first-party assets FDE(s) (695 B, raw_equal=632 B / 90.94%)
