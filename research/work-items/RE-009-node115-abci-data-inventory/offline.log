@@ -1,0 +1,50 @@
+$ python3 research/work-items/RE-009-node115-abci-data-inventory/data.py
+target_sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 2639
+addresses 3302
+kinds {'.bss other': 2, '.data other': 11, '.data.rel.ro location': 191, '.data.rel.ro pointer-table': 64, '.data.rel.ro vtable': 1497, '.rodata constant': 1537}
+vtable_methods 1449
+vtable_methods_in_inventory 1314
+vtable_drops 595
+data.tsv b070eede574db9476638c337cde36b757b96df8be5e07e81e7a207371231063e
+$ python3 research/work-items/RE-009-node115-abci-data-inventory/coverage.py
+registry moved since the snapshot: 0 addresses changed window
+addresses 3302
+snapshot: .bss other                           0 of     2 covered by a data window
+snapshot: .data other                          0 of    11 covered by a data window
+snapshot: .data.rel.ro location               58 of   191 covered by a data window
+snapshot: .data.rel.ro pointer-table           0 of    64 covered by a data window
+snapshot: .data.rel.ro vtable                 17 of  1497 covered by a data window
+snapshot: .rodata constant                   151 of  1537 covered by a data window
+snapshot: covering window component {'abci': 150, 'action-wire': 5, 'consensus': 1, 'evm': 12, 'fees': 1, 'foundation': 8, 'library:foundation': 42, 'risk': 4, 'staking': 3}
+coverage.tsv bc7c92688238d14613d34a65e94e03179607775fc035a69296bd3516bc9d841c
+$ python3 research/work-items/RE-009-node115-abci-data-inventory/locations.py
+  37 open of   37  vendored crate serde_json
+  21 open of   21  vendored crate rayon
+  17 open of   17  vendored crate rmp-serde
+  11 open of   11  rust sysroot core
+  11 open of   11  rust sysroot std
+   9 open of    9  rust sysroot alloc
+   6 open of    6  first-party l1/src/qtys/mod.rs
+   3 open of    3  vendored crate rayon-core
+   3 open of    3  vendored crate serde_core
+   2 open of    2  first-party l1/src/evm/hyper_evm.rs
+   2 open of    2  first-party l1/src/exchange/exchange.rs
+   2 open of    2  vendored crate chrono
+   1 open of    1  first-party l1/src/books.rs
+   1 open of    1  first-party l1/src/clearinghouse/oracle/oracle.rs
+   1 open of    1  first-party l1/src/dex_registry/clearinghouses.rs
+   1 open of    1  first-party l1/src/exchange/end_block.rs
+   1 open of    1  first-party l1/src/qtys/impl_wei.rs
+   1 open of    1  first-party l1/src/simulate_panic.rs
+   1 open of    1  first-party l1/src/spot_meta.rs
+   1 open of    1  first-party node/src/hl_node.rs
+   1 open of    1  vendored crate revm-bytecode
+   0 open of    1  first-party base/src/bucket_guard.rs
+   0 open of    1  first-party base/src/data_cache.rs
+   0 open of    2  first-party base/src/l1_map/entry.rs
+   0 open of    2  first-party l1/src/abci/abci_hash.rs
+   0 open of   20  first-party l1/src/abci/engine.rs
+   0 open of    8  first-party l1/src/abci/hash_signature_tracker.rs
+   0 open of   24  first-party l1/src/abci/state.rs
+locations 191 open 133
