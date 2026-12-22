@@ -227,5 +227,30 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 tool.fmt_arg(bad)
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = tool.Image.__new__(tool.Image)
+        img.data = bytes(0x1100)
+        img.secs = [{"name": ".text", "type": 1, "flags": 6,
+                     "address": 0, "offset": 0x100, "size": 0x1000}]
+        img.rela = {"offset": 0, "size": 0}
+        img.cache = {}
+        img.reloc = {}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().section_of(0)["name"], ".text")
+        self.assertEqual(self._image().read(0, 4), bytes(4))
+        self.assertEqual(self._image().relative_addends(set()), {})
+        for field, call in (("secs", lambda i: i.section_of(0)),
+                            ("data", lambda i: i.read(0, 4)),
+                            ("secs", lambda i: i.read(0, 4)),
+                            ("rela", lambda i: i.relative_addends(set())),
+                            ("data", lambda i: i.relative_addends(set()))):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == '__main__':
     unittest.main()

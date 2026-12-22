@@ -441,6 +441,43 @@ def test_temp_string_spellings_are_refused():
     assert ("sized_delete", 0x20000, 0x41) in calls
 
 
+def test_install_block_must_hold_the_allocation():
+    # The installed block spans [block, block + hint) and must hold
+    # the size-byte allocation. The grow arm installs the gate
+    # value as the hint, so a gate below the request installed a
+    # block smaller than the allocation: remaining wrapped to
+    # nearly 2**64, the cursor parked past the block end, and the
+    # next bump handed out pointers beyond the block. A block
+    # whose span wraps the address space likewise installed an
+    # end below the block start. Refuse both spellings with every
+    # field untouched; hint == size and a span ending exactly at
+    # 2**64 - 1 still install.
+    for kw, size, consume in (
+            (dict(gate=0x80, grow_result=0x20000), 0x100, 1),
+            (dict(gate=0x80, grow_result=0x20000), 0x100, 0),
+            (dict(gate=0xFF, grow_result=0x20000), 0x100, 1),
+            (dict(gate=0, new_block_result=(1 << 64) - 1 - 0x100), 0x100, 1),
+            (dict(gate=0x8000, grow_result=(1 << 64) - 1 - 0x100), 0x100, 1)):
+        arena, _ = make_arena(end=0x2000, **kw)
+        try:
+            arena.slow_allocate(size, consume)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unspellable install accepted: %r" % (kw,))
+        assert (arena.cursor, arena.remaining, arena.end) == (
+            0x1000, 0x1000, 0x2000)
+    arena, _ = make_arena(gate=0x100, grow_result=0x20000)
+    assert arena.slow_allocate(0x100, 1) == 0x20000
+    assert (arena.cursor, arena.remaining, arena.end) == (
+        0x20100, 0, 0x20100)
+    arena, _ = make_arena(gate=0, block_hint=0x4000,
+                          new_block_result=(1 << 64) - 1 - 0x4000)
+    assert arena.slow_allocate(0x100, 1) == (1 << 64) - 1 - 0x4000
+    assert arena.end == (1 << 64) - 1
+    assert arena.remaining == 0x4000 - 0x100
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 

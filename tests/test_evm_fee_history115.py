@@ -419,5 +419,30 @@ class ExactPercentileInputs(unittest.TestCase):
                          [9])
         self.assertEqual(evidence.model_reward_selection([50], [(1, 7)], 1), [7])
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = evidence.Image.__new__(evidence.Image)
+        img.data = bytes(0x1100)
+        img.secs = [{"name": ".text", "type": 1, "flags": 6,
+                     "address": 0, "offset": 0x100, "size": 0x1000}]
+        img.ordered = [0]
+        img.selected = {0: ("fn", {"end": 0x100})}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().offset(0, 4), 0x100)
+        self.assertEqual(self._image().read(0, 4), bytes(4))
+        self.assertEqual(self._image().owner(0)[0], "fn")
+        for field, call in (("secs", lambda i: i.offset(0, 4)),
+                            ("data", lambda i: i.read(0, 4)),
+                            ("secs", lambda i: i.read(0, 4)),
+                            ("ordered", lambda i: i.owner(0)),
+                            ("selected", lambda i: i.owner(0)),
+                            ("secs", lambda i: i.read_relocations())):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == '__main__':
     unittest.main()

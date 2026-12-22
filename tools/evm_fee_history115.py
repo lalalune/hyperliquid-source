@@ -569,6 +569,18 @@ def model_reward_selection(percentiles, rows, total):
     return result
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data, *, require_digest=True):
         self.data = data
@@ -597,9 +609,11 @@ class Image:
         self.relocs = self.read_relocations()
 
     def offset(self, va, size=1):
+        _require_fields(self, "secs")
         return file_offset(self.secs, va, size)
 
     def read(self, va, size, *, executable=False):
+        _require_fields(self, "data", "secs")
         off = self.offset(va, size)
         if executable:
             matches = [s for s in self.secs if s['type'] != 8 and s['flags'] & 4
@@ -612,6 +626,7 @@ class Image:
         return result
 
     def owner(self, va, size=1):
+        _require_fields(self, "ordered", "selected")
         i = bisect.bisect_right(self.ordered, va) - 1
         if i < 0:
             raise ValueError('site outside selected FDEs')
@@ -632,6 +647,7 @@ class Image:
         return raw
 
     def read_relocations(self):
+        _require_fields(self, "data", "secs")
         sec = read_unique_section(self.secs, '.rela.dyn')
         if sec['size'] % 24:
             raise ValueError('truncated relocation section')

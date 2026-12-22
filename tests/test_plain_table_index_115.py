@@ -349,6 +349,57 @@ def test_chunked_store_growth():
     assert [e.hash for e in store.entries()] == [100, 101, 102, 103, 104]
 
 
+def test_entry_fields_must_be_u32_values():
+    # The entry fields are u32 values in the 16-byte entry
+    # {u32 hash, u32 arg4, u64 next}: an oversize hash
+    # bucketed differently from the field it claims to be,
+    # a negative or oversize arg4 crashed dump with a raw
+    # OverflowError only after the record state had moved,
+    # True aliased arg4 1, and float/str spellings died
+    # with raw AttributeError/TypeError at dump. Refuse at
+    # the write, before any state moves; a field respelled
+    # after append refuses at dump before its side effects.
+    class SInt(int):
+        pass
+
+    for bad in (-1, 2 ** 32, 2 ** 32 + 5, True, False, 1.0, "7", None,
+                SInt(5)):
+        store = ChunkedStore(entries_per_chunk=2)
+        store.append(100, 1)
+        with pytest.raises(ValueError):
+            store.append(bad, 7)
+        with pytest.raises(ValueError):
+            store.append(7, bad)
+        assert store.total() == 1
+        idx = _small_index()
+        idx.record_key(b"a", 1)
+        with pytest.raises(ValueError):
+            idx.record_key(b"b", bad)
+        assert idx.total_keys == 1 and idx.last_key == b"a"
+        assert idx.histogram.count == 1
+        assert [e.arg4 for e in idx.store.entries()] == [1]
+    idx = _small_index()
+    idx.record_key(b"a", 1)
+    idx.store.entries()[0].arg4 = -1
+    with pytest.raises(ValueError):
+        idx.dump()
+    assert idx.bucket_count == 0 and idx.log_records == []
+    assert all(e.next is None for e in idx.store.entries())
+    idx = _small_index()
+    idx.record_key(b"a", 1)
+    idx.store.entries()[0].hash = 2 ** 32 + 5
+    with pytest.raises(ValueError):
+        idx.dump()
+    # The u32 boundaries still record and dump, and arg4
+    # stays unread on the same-key counter path.
+    idx = _small_index()
+    idx.record_key(b"a", 0)
+    idx.record_key(b"b", 2 ** 32 - 1)
+    idx.record_key(b"b", -1)
+    assert [e.arg4 for e in idx.store.entries()] == [0, 2 ** 32 - 1]
+    assert idx.dump()
+
+
 # ---------------------------------------------------------------- owner end to end
 
 def _small_index(**kwargs):

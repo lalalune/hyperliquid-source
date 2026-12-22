@@ -342,6 +342,13 @@ def _elf_span(data, sec, what):
 
 
 def check(label, ok, detail=""):
+    if type(label) is not str or not label or label != label.strip():
+        raise ValueError("check label must be exact non-empty unpadded "
+                         "str: %r" % (label,))
+    if type(ok) is not bool:
+        raise ValueError("check verdict must be an exact bool: %r" % (ok,))
+    if type(detail) is not str:
+        raise ValueError("check detail must be exact str: %r" % (detail,))
     global PASS, FAIL
     _label(label, "check label")
     if type(ok) is not bool:

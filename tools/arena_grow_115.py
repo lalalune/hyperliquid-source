@@ -311,6 +311,51 @@ class ArenaGrow:
             raise ValueError("map slot %d out of range" % index)
         return _qword(slots[index], "map slot")
 
+    def _iterator_geometry(self):
+        """Refuse iterator fields no deque node can spell.
+
+        The start/finish iterators each name one 0x200-byte node:
+        last is first + NODE_BYTES and cur sits on a 16-byte
+        descriptor slot of that node.  Without this gate a cur
+        respelled between slots, before first, or past last made
+        grow install the descriptor where elements() never walks
+        (or past the chunk end) while still returning the region
+        and advancing the used counter, a last respelled to a
+        wider node let the auxiliary path install a descriptor
+        thousands of bytes into a 512-byte chunk, and node fields
+        naming no map slot (unaligned, or finish before start)
+        were walked as if they did.  The finish iterator must
+        also leave a descriptor slot in its node: cur == last
+        spells a 33rd descriptor, which push_back_aux exists to
+        prevent.  The start iterator may sit at last (a fully
+        consumed start node), as the max_size fabrication does.
+        """
+        span = (_field(self, "finish_node")
+                - _field(self, "start_node")) & U64
+        if span % 8 or span >= (1 << 63):
+            raise ValueError(
+                "iterator node fields spell no map slot span")
+        offsets = {}
+        for name in ("start", "finish"):
+            first = _field(self, name + "_first")
+            last = _field(self, name + "_last")
+            cur = _field(self, name + "_cur")
+            if (last - first) & U64 != NODE_BYTES:
+                raise ValueError(
+                    "%s iterator spells no node chunk" % name)
+            offset = (cur - first) & U64
+            if offset % DESCRIPTOR_BYTES or offset > NODE_BYTES:
+                raise ValueError(
+                    "%s iterator spells no descriptor slot" % name)
+            offsets[name] = offset
+        if offsets["finish"] == NODE_BYTES:
+            raise ValueError(
+                "finish iterator spells a descriptor past the "
+                "node end")
+        if span == 0 and offsets["start"] > offsets["finish"]:
+            raise ValueError(
+                "start iterator is past the finish iterator")
+
     def _deque_size(self):
         """Element count exactly as the auxiliary path computes it."""
         span = _i64(_field(self, "finish_node")
@@ -477,6 +522,7 @@ class ArenaGrow:
                           "finish_node", "finish_cur", "finish_first",
                           "finish_last", "used"):
                 _field(self, _name)
+            self._iterator_geometry()
             if type(_slot(self, "map_slots")) is not list:
                 raise ValueError("map_slots is not a list")
             if type(_slot(self, "chunks")) is not dict:
@@ -525,6 +571,7 @@ class ArenaGrow:
         chunks = _slot(self, "chunks")
         if type(chunks) is not dict:
             raise ValueError("chunks is not a dict: %r" % (chunks,))
+        self._iterator_geometry()
         index = first_index
         while index <= last_index:
             chunk = self._map_slot(index)

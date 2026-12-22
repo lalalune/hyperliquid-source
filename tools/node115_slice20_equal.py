@@ -246,12 +246,25 @@ def vectors():
     return rows
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         self.data = data
         self.sections = sections(data)
 
     def read(self, address, size):
+        _require_fields(self, "data", "sections")
         ss = [s for s in self.sections if s['type'] != 8 and s['address'] <= address
               and address + size <= s['address'] + s['size']]
         require(len(ss) == 1 and size > 0, 'ambiguous or invalid VA mapping')
@@ -260,11 +273,13 @@ class Image:
         return offset, self.data[offset:offset + size]
 
     def region(self, start, end):
+        _require_fields(self, "data", "sections")
         offset, raw = self.read(start, end - start)
         return {'start': start, 'end': end, 'size': end - start, 'file_offset': offset,
                 'sha256': hashlib.sha256(raw).hexdigest(), 'bytes_hex': raw.hex()}
 
     def frame(self, row):
+        _require_fields(self, "data", "sections")
         result = dict(row)
         for kind in ('fde', 'cie'):
             address = row[kind]

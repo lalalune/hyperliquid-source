@@ -71,6 +71,18 @@ def sx(value, bits):
     return value - (1 << bits) if value >> (bits - 1) else value
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         self.data = data
@@ -83,12 +95,14 @@ class Image:
         self.reloc = {}  # slot VA -> R_X86_64_RELATIVE addend, for loads of relocated words
 
     def section_of(self, va):
+        _require_fields(self, "secs")
         hits = [s for s in self.secs if s['address'] <= va < s['address'] + s['size']]
         if len(hits) != 1:
             raise Reject('VA 0x%x is not in exactly one file-backed section' % va)
         return hits[0]
 
     def read(self, va, n):
+        _require_fields(self, "data", "secs")
         s = self.section_of(va)
         if va + n > s['address'] + s['size']:
             raise Reject('read crosses section end at 0x%x' % va)
@@ -96,6 +110,7 @@ class Image:
         return self.data[off:off + n]
 
     def relative_addends(self, wanted):
+        _require_fields(self, "data", "rela")
         out = {}
         base, size = self.rela['offset'], self.rela['size']
         for pos in range(base, base + size - size % 24, 24):

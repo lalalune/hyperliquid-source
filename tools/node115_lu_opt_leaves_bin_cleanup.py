@@ -105,14 +105,16 @@ def collect_ranges(node, out, in_exhibits=False):
                 continue
             collect_ranges(val, out, in_exhibits)
     elif isinstance(node, list):
+        # type(x) is int, not isinstance: bool is an int subclass, so
+        # [True, end] was collected as the plausible range (1, end).
         if in_exhibits and len(node) == 2 and all(
-                isinstance(x, int) for x in node):
+                type(x) is int for x in node):
             out.append((node[0], node[1]))
             return
         for item in node:
             if isinstance(item, dict) and in_exhibits and \
-                    isinstance(item.get("start"), int) and \
-                    isinstance(item.get("end"), int):
+                    type(item.get("start")) is int and \
+                    type(item.get("end")) is int:
                 out.append((item["start"], item["end"]))
                 # Still walk the item for nested range fields, but the
                 # start/end pair itself is already collected.
