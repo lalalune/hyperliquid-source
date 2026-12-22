@@ -57,7 +57,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 
 The low end counts only milestones with evidence for their full scope. The high end is the share of
 known node code with a matching rebuild. Code counts as matched when it equals the original after
-masking linked addresses. Another 9.3 MB is not yet assigned to a module or a matched library.
+masking linked addresses. Another 9.2 MB is not yet assigned to a module or a matched library.
 
 ## Progress by module
 
@@ -80,7 +80,7 @@ masking linked addresses. Another 9.3 MB is not yet assigned to a module or a ma
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **74%** | 1,380 of 1,516 | 2,221 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **73%** | 2,317 of 2,446 | 1,187 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **72%** | 645 of 760 | 974 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **71%** | 879 of 979 | 719 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **71%** | 880 of 979 | 719 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **65%** | 158 of 175 | 279 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **53%** | 556 of 649 | 481 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **49%** | 916 of 1,219 | 2,639 KB |
