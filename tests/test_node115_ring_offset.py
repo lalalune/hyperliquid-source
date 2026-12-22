@@ -127,5 +127,27 @@ class RingOffsetTests(unittest.TestCase):
             self.assertEqual(subject.model(capacity, head, length), actual)
 
 
+class RingOffsetVaWidthTests(unittest.TestCase):
+    def test_offset_rejects_inexact_or_wide_va(self):
+        # A VA is an ELF qword. bool/float spellings, a subclass whose
+        # __radd__ aliases another address, and negative/above-u64
+        # values were silently converted to bogus file offsets.
+        class Aliased(int):
+            def __radd__(self, other):
+                return 424242
+
+        for va in (True, False, 1.0, 'x', None, -1, 2**64,
+                   2**64 + subject.START, Aliased(subject.START)):
+            with self.subTest(va=repr(va)):
+                with self.assertRaisesRegex(ValueError, 'va must be a u64'):
+                    subject.offset(va)
+        # Exact u64 VAs convert exactly as before.
+        self.assertEqual(subject.offset(subject.START),
+                         subject.TEXT_OFFSET + subject.START - subject.TEXT_START)
+        self.assertEqual(subject.offset(0),
+                         subject.TEXT_OFFSET - subject.TEXT_START)
+        self.assertEqual(subject.offset(subject.MASK),
+                         subject.TEXT_OFFSET + subject.MASK - subject.TEXT_START)
+
 if __name__ == '__main__':
     unittest.main()
