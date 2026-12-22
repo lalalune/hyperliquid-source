@@ -92,6 +92,10 @@ def oracle(binary=native.TARGET):
 PACKET=ROOT/'research/work-items/RE-014-node115-weighted-fastfold-rust'
 COMPONENT=ROOT/'src/node115-weighted-fastfold'
 def need(ok,message):
+ # A non-bool condition (1, 'false') passed unchecked, and a
+ # non-str message was accepted as the failure text.
+ if type(ok) is not bool or type(message) is not str:
+     raise ValueError('need requires exact bool condition and str message')
  if not ok:raise ValueError(message)
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def build(binary,rustc,output):
