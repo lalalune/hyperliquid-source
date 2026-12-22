@@ -1,0 +1,95 @@
+RE-007-i3916-outcome-split-amount a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+clean cargo +1.95.0 build --release --offline --locked
+rejected outcome_split_amount opcode +0 - difference outside relocation fields
+rejected outcome_split_amount target +100 - GOT relocation at +100
+rejected outcome_split_amount target end - difference outside relocation fields
+rejected outcome_split_amount short - extent
+rejected outcome_split_amount placed - unplaced field at +44
+rejected outcome_split_amount missing relocation - difference outside relocation fields
+rejected outcome_split_amount other callee - call at +44
+rejected outcome_split_amount other GOT symbol - call at +100
+outcome_split_amount object 415741564154534881ecd80000004d89cf4d89c64889f04889fb488d7c24104889d64889ca4889c14d89c8e800000000807c2410017509c6430808e9710100004d85f60f84e5000000488b5424184c8b6424204983c710488d7c24104c89fe4c89f1ff15000000000fb74424108b4c2412894c24080fb74c241666894c240c0f10442418488b4c24180f104c24280f298c24800000000f104c24380f298c24900000000f104c24480f298c24a00000000f104c24580f298c24b00000000f104c24680f298c24c0000000488b54247848899424d00000003da2010000755b4889c848c1e80348bacff753e3a59bc42048f7e248b8d578e9263108ac1c480fafc148c1c80348bef0a7c64b378941004839f00f839600000048c1ea04b8010000004939d4730bc6430803e98300000031c048890348894b08eb7f0fb74c240c66894c24168b4c2408894c24120f288c24800000000f289424900000000f289c24a00000000f28a424b00000000f114c24280f115424380f115c24480f116424580f288c24c00000000f114c2468488b8c24d000000048894c247866894424100f11442418488d7c2410e800000000c643080148c703020000004889d84881c4d80000005b415c415e415fc3
+outcome_split_amount target 415741564154534881ecd80000004d89cf4d89c64889f04889fb488d7c24104889d64889ca4889c14d89c8e8a0c86000807c2410017509c6430808e9710100004d85f60f84e5000000488b5424184c8b6424204983c710488d7c24104c89fe4c89f1ff15406f8e020fb74424108b4c2412894c24080fb74c241666894c240c0f10442418488b4c24180f104c24280f298c24800000000f104c24380f298c24900000000f104c24480f298c24a00000000f104c24580f298c24b00000000f104c24680f298c24c0000000488b54247848899424d00000003da2010000755b4889c848c1e80348bacff753e3a59bc42048f7e248b8d578e9263108ac1c480fafc148c1c80348bef0a7c64b378941004839f00f839600000048c1ea04b8010000004939d4730bc6430803e98300000031c048890348894b08eb7f0fb74c240c66894c24168b4c2408894c24120f288c24800000000f289424900000000f289c24a00000000f28a424b00000000f114c24280f115424380f115c24480f116424580f288c24c00000000f114c2468488b8c24d000000048894c247866894424100f11442418488d7c2410e873801000c643080148c703020000004889d84881c4d80000005b415c415e415fc3
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "outcome_split_amount",
+      "component": "risk",
+      "start": 62917584,
+      "end": 62918042,
+      "symbol": "<outcome_split::SpotState>::outcome_split_amount",
+      "source_sha256": "0a88d66fd3019fbcae642888862f279655d0c2c90aeef38dbc67d828d1d9523f",
+      "target_body_sha256": "5979289afa5cb5791c4e368198ede1e32ad18f37975d9be7f0f481bddf53c000",
+      "raw_equal": 448,
+      "non_relocation_equal": 446,
+      "differing_offsets": [
+        44,
+        45,
+        46,
+        100,
+        101,
+        102,
+        103,
+        425,
+        426,
+        427
+      ],
+      "callers": [],
+      "caller_fdes": [
+        [
+          42186160,
+          42188701
+        ],
+        [
+          90687536,
+          90690077
+        ],
+        [
+          90690080,
+          90692621
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 44,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 425,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 44,
+          "source": "outcome_split::quote_available",
+          "target": "direct call to FDE 420d4a0..420d5ee"
+        },
+        {
+          "offset": 100,
+          "source": "outcome_split_ext::parse_amount",
+          "target": "GOT 64e7b78 -> RELATIVE 3c4a730 (FDE start)"
+        },
+        {
+          "offset": 425,
+          "source": "core::ptr::drop_in_place::<outcome_split_ext::err::L1Err>",
+          "target": "direct call to FDE 3d08df0..3d0913a"
+        }
+      ],
+      "data_hex": {}
+    }
+  ]
+}
+outcome_split_amount: 448/458 raw equal, 446/446 outside 3 relocation fields

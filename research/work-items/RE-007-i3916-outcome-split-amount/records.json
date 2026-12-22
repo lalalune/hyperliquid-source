@@ -1,0 +1,81 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "outcome_split_amount",
+      "component": "risk",
+      "start": 62917584,
+      "end": 62918042,
+      "symbol": "<outcome_split::SpotState>::outcome_split_amount",
+      "source_sha256": "0a88d66fd3019fbcae642888862f279655d0c2c90aeef38dbc67d828d1d9523f",
+      "target_body_sha256": "5979289afa5cb5791c4e368198ede1e32ad18f37975d9be7f0f481bddf53c000",
+      "raw_equal": 448,
+      "non_relocation_equal": 446,
+      "differing_offsets": [
+        44,
+        45,
+        46,
+        100,
+        101,
+        102,
+        103,
+        425,
+        426,
+        427
+      ],
+      "callers": [],
+      "caller_fdes": [
+        [
+          42186160,
+          42188701
+        ],
+        [
+          90687536,
+          90690077
+        ],
+        [
+          90690080,
+          90692621
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 44,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 425,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 44,
+          "source": "outcome_split::quote_available",
+          "target": "direct call to FDE 420d4a0..420d5ee"
+        },
+        {
+          "offset": 100,
+          "source": "outcome_split_ext::parse_amount",
+          "target": "GOT 64e7b78 -> RELATIVE 3c4a730 (FDE start)"
+        },
+        {
+          "offset": 425,
+          "source": "core::ptr::drop_in_place::<outcome_split_ext::err::L1Err>",
+          "target": "direct call to FDE 3d08df0..3d0913a"
+        }
+      ],
+      "data_hex": {}
+    }
+  ]
+}
