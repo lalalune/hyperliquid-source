@@ -116,9 +116,13 @@ def location(data, rel, va):
     if type(data) is not bytes or type(rel) is not dict or type(va) is not int \
             or not 0 <= va <= MASK64:
         raise ValueError('location requires exact bytes, an exact relocation dict and a qword va')
+    if type(data) is not bytes or type(rel) is not dict or type(va) is not int or va < 0:
+        raise ValueError('location requires exact bytes, an exact relocation dict and an int va')
     ptr = rel[va]
     if type(ptr) is not int or not 0 <= ptr <= MASK64:
         raise ValueError('location pointer must be an exact qword int')
+    if type(ptr) is not int or ptr < 0:
+        raise ValueError('location pointer must be an exact non-negative int')
     length, line, col = struct.unpack('<QII', read_va(data, va + 8, 16))
     return '%s:%d:%d' % (read_va(data, ptr, length).decode(), line, col)
 
@@ -129,6 +133,8 @@ def bind(data, fdes):
     # with, so refuse instead of silently ignoring the argument.
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and an exact fdes list')
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for table in (FIELD_OFFSET_INSNS, LENGTH_INSNS, CALLER_FILL):
         for va, expect in table.items():
             fixed(data, va, expect)
@@ -199,6 +205,8 @@ def _exact_json(value):
 
 def render(result):
     if type(result) is not dict or not _exact_json(result):
+        raise ValueError('render requires an exact dict result')
+    if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
