@@ -171,9 +171,18 @@ def decode(code, start):
     return rows
 
 
+def _exact_records(records):
+    # Exact container/record types: a one-shot iterator would be consumed by
+    # validation and then silently model as empty, and bytes/list subclasses
+    # can lie about slicing, iteration, or equality.
+    require(type(records) is list
+            and all(type(r) is bytes and len(r) == 32 for r in records),
+            'Expected 32-byte records')
+
+
 def compact_model(records):
     """Independent grouping specification: last complete record of each key run."""
-    require(all(isinstance(r, bytes) and len(r) == 32 for r in records), 'Expected 32-byte records')
+    _exact_records(records)
     result = []
     for record in records:
         if result and result[-1][:20] == record[:20]:
@@ -195,7 +204,7 @@ def byte_walk_model(records):
     This is an authored Python algorithm, not a CPU interpreter or target run.
     The returned count is the stored length, not a native return-register claim.
     """
-    require(all(isinstance(r, bytes) and len(r) == 32 for r in records), 'Expected 32-byte records')
+    _exact_records(records)
     rows, n = list(records), len(records)
     first = next((i for i in range(n - 1) if rows[i][:20] == rows[i + 1][:20]), None)
     if first is None:
@@ -213,7 +222,8 @@ def byte_walk_model(records):
 
 def equality_mask(a, b):
     """MOVD zero-fill + PCMPEQB + PAND + PMOVMSKB, for the observed load offsets."""
-    require(len(a) == len(b) == 32, 'Expected complete records')
+    require(type(a) is bytes and type(b) is bytes and len(a) == len(b) == 32,
+            'Expected complete records')
     first = [0xff if x == y else 0 for x, y in zip(a[:16], b[:16])]
     tail = [0xff if x == y else 0 for x, y in zip(a[16:20], b[16:20])] + [0xff] * 12
     return sum(((x & y) >> 7) << i for i, (x, y) in enumerate(zip(first, tail)))
