@@ -48,7 +48,7 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -56,7 +56,7 @@ def _exact_keys(name, mapping, allowed):
     if type(mapping) is not dict or any(
             type(key) is not str for key in mapping) or not (
             set(mapping) <= allowed):
-        raise ValueError("%s is not an exact map: %r" % (name, mapping))
+        raise ValueError("%s is not an exact map" % name)
 
 
 def _require(mapping, key):
@@ -101,14 +101,12 @@ def destroy_loop_vector(vector, step, element_strings):
     # twice, and a str-subclass key spells an offset field
     # without being it.
     if type(step) is not int or step <= 0:
-        raise ValueError("loop vector step is not a positive stride: %r"
-                         % (step,))
+        raise ValueError("loop vector step is not a positive stride")
     if type(element_strings) not in (list, tuple) or any(
             type(key) is not str for key in element_strings) or len(
             set(element_strings)) != len(element_strings):
         raise ValueError(
-            "element_strings is not a list of distinct string keys: %r"
-            % (element_strings,))
+            "element_strings is not a list of distinct string keys")
     _exact_keys("loop vector", vector,
                 {"begin", "end", "cap", "elements"})
     begin = _qword("begin", _require(vector, "begin"))
