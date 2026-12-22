@@ -64,7 +64,7 @@ bindings = {
 }
 entries = {'request': (0x5aaa740,0x5aaab70), 'response': (0x5aaac40,0x5aaa810),
            'status': bindings['6status17'], 'peer': (None,0x5aaa630)}
-registry = {w['start']:w for w in json.loads(Path('research/byte-windows/fp-node-runtime.json').read_text())['windows']}
+registry = {w['start']:w for w in json.loads((P / 'unplaced.json').read_text())['windows']}
 
 
 def jump_table(obj, sec, a, code):

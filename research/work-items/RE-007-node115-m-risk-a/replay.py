@@ -99,7 +99,8 @@ row = dict(id="node115-risk-mark-clear-366cc80", component="risk", target="node1
            evidence=str(packet/"records.json"),
            source=dict(path=str(packet/"bodies.bin"),encoding="binary",offset=0,length=size,body_sha256=sha(built)),
            relocations=dict(path=str(packet/"records.json"),pointer=["records",0,"relocations"]))
-records = dict(binary_sha256=digest, records=[dict(start=start,end=end,relocations=rels,raw_differences=delta)])
+records = dict(binary_sha256=digest, records=[dict(start=start,end=end,relocations=rels,raw_differences=delta,
+    source_offset=0, source_body_sha256=sha(built))])
 print("body", sha(built))
 for file,data in [("bodies.bin",built),("records.json",records),("candidate.json",row)]:
     if isinstance(data,dict):

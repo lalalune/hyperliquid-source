@@ -86,3 +86,8 @@ The initial recording used python3 -u "$p/replay.py" --record > work/msa/log
 and copied that log to offline.log. make doctor completed. make verify passed
 artifact and import checks then stopped at the preexisting tools/elf_index.py
 packet digest mismatch. Full catalogue integration remains centralized.
+
+For replay after registration, `unplaced.json` preserves the seven original
+rows from `research/byte-windows/fp-node-runtime.json` at
+`eb77703b648a6d53a7670e4d15cf927a2db0b661`. Each retained Rust body is
+still hash-checked before measuring the pre-placement comparison.
