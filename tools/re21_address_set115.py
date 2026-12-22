@@ -200,12 +200,25 @@ def authenticate(data: bytes) -> None:
         raise ValueError("node 115 SHA-256 mismatch")
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data: bytes):
         self.data = data
         self.sections = sections(data)
 
     def section(self, name):
+        _require_fields(self, "sections")
         rows = [s for s in self.sections if s["name"] == name]
         if len(rows) != 1 or rows[0]["type"] == 8:
             raise ValueError("missing, duplicate or NOBITS section: " + name)
@@ -214,6 +227,7 @@ class Image:
     def locate(self, va, size=1, *, file_backed=True):
         # Exact ints only: bool/int subclasses spell a VA/size
         # (size=True reads one byte) the caller never named as ints.
+        _require_fields(self, "sections")
         if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
             raise ValueError("invalid VA or length")
         found = [s for s in self.sections if s["flags"] & 2 and s["size"]
@@ -225,6 +239,7 @@ class Image:
         return s, s["offset"] + va - s["address"]
 
     def read(self, va, size):
+        _require_fields(self, "data", "sections")
         _, off = self.locate(va, size)
         return self.data[off:off + size]
 
