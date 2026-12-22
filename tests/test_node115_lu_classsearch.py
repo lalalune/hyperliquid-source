@@ -90,7 +90,7 @@ class ClasssearchTests(unittest.TestCase):
     def test_manifest_coverage(self):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             entries = [line.split() for line in f if line.strip()]
-        self.assertEqual(len(entries), 15)
+        self.assertEqual(len(entries), 16)
         names = [path for _digest, path in entries]
         self.assertNotIn("MANIFEST.sha256", names)
         for digest, path in entries:
