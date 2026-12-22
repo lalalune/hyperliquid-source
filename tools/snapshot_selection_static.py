@@ -50,7 +50,11 @@ def parameters(data,a):
 
 def local_route(p,word,count):
     """Abstract branch predicate for valid raw words; not an instruction emulator."""
-    if type(p) is not dict or type(p.get('condition')) is not int or type(p.get('threshold')) is not int:raise ValueError('selector parameters must be exact ints')
+    # threshold is the sign-extended byte parameters() masks to a
+    # qword, so a negative or wider-than-u64 spelling is not that
+    # word: -1 routed every count to the limit exit and 2**64
+    # routed none, neither a threshold the routine can hold.
+    if type(p) is not dict or type(p.get('condition')) is not int or type(p.get('threshold')) is not int or not 0<=p['threshold']<=U64:raise ValueError('selector parameters must be exact ints')
     if type(word) is not int or type(count) is not int or not 0<=word<=U64 or not 0<=count<=U64:raise ValueError('outside raw u64 domain')
     overflow=word==1<<63  # exact 64-bit NEG overflow condition
     if p['condition']==0x81:explicit=not overflow
@@ -71,7 +75,11 @@ def exit_helper_parameters(data):
 
 
 def exit_helper_projection(p,tag):
-    if type(p) is not dict or any(type(p.get(k)) is not int for k in ('lower','upper','bias','table_last')):raise ValueError('exit helper parameters must be exact ints')
+    # lower/upper/table_last are the dword fields and bias the
+    # signed dword exit_helper_parameters() unpacks; wider or
+    # negative spellings (lower=-1, upper/bias=2**40) projected a
+    # return route no dword comparison can spell.
+    if type(p) is not dict or any(type(p.get(k)) is not int for k in ('lower','upper','bias','table_last')) or not 0<=p['lower']<=0xffffffff or not 0<=p['upper']<=0xffffffff or not -(1<<31)<=p['bias']<(1<<31) or not 0<=p['table_last']<=0xffffffff:raise ValueError('exit helper parameters must be exact ints')
     if type(tag) is not int or not 0<=tag<=0xffff:raise ValueError('outside raw u16 tag domain')
     if p['lower']<tag<=p['upper'] and ((tag+p['bias'])&0xffffffff)>p['table_last']:
         return 'return-without-internal-call'
