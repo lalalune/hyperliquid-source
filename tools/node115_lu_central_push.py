@@ -106,6 +106,14 @@ def read_bytes(va, n):
 
 
 def strict_count(start, end):
+    # The exhibit range is exact ints with start < end: bool
+    # aliased address 0x1, float/str crashed raw in hex(), and a
+    # reversed/empty/negative range was handed to objdump and
+    # silently counted 0, like read_bytes' exact-operand guard.
+    if type(start) is not int or type(end) is not int:
+        raise TypeError("strict_count requires exact int start and end")
+    if not 0 <= start < end:
+        raise ValueError("strict_count range out of bounds")
     out = subprocess.run(
         ["objdump", "-d", f"--start-address={hex(start)}",
          f"--stop-address={hex(end)}", BINARY],
