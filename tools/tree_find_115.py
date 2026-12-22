@@ -180,6 +180,16 @@ def tree_find(tree, key):
         raise ValueError("tree root must be an exact qword")
     if type(tree.nodes) is not dict:
         raise ValueError("tree nodes must be an exact dict")
+    # Node ids are exact qword addresses (add() enforces it), but a
+    # registry respelled after construction bypasses add(): a float,
+    # bool or int-subclass key hash-equals the exact id the walk
+    # looks up, so a node never registered under an exact qword id
+    # fabricates a hit. Re-pin every registered id, sentinel included.
+    if any(type(node_id) is not int
+           or not 0 <= node_id <= (1 << 64) - 1
+           or node_id == tree.sentinel
+           for node_id in tree.nodes):
+        raise ValueError("tree node ids must be exact qwords")
     sentinel = tree.sentinel
     candidate = sentinel
     node_id = tree.root
