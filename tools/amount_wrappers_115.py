@@ -338,6 +338,8 @@ def execute(image, entry, kind, case):
 # ---- case generation ----------------------------------------------------------------
 
 def make_decimal(rng, digits):
+    if type(digits) is not int or not 0 <= digits <= 19:
+        raise Error('make_decimal requires exact int digits in 0..19')
     pick = next(rng) % 12
     scale = next(rng) % 10 if pick < 9 else next(rng) % 29
     if pick == 0:
@@ -543,6 +545,14 @@ def run(out_dir):
 
 
 def sample_row(name, n, kind, case, got, steps):
+    if type(name) is not str or type(n) is not int or n < 0 or kind not in ('const6', 'digits', 'pair', 'asset', 'assetrec') or type(steps) is not int or steps < 0:
+        raise Error('sample_row requires exact text name, wrapper kind and non-negative int n/steps')
+    try:
+        name.encode('utf-8')
+    except UnicodeEncodeError:
+        raise Error('sample_row requires exact text name, wrapper kind and non-negative int n/steps')
+    if type(case) is not dict or type(case.get('dec')) is not tuple or len(case['dec']) != 4 or any(type(v) is not int or not 0 <= v <= 0xffffffff for v in case['dec']):
+        raise Error('sample_row requires an exact u32 decimal tuple in the case')
     flags, lo, mid, hi = case['dec']
     if kind == 'const6':
         inputs = '-'
