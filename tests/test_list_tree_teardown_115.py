@@ -147,6 +147,16 @@ def main():
     expect_raise("str-subclass field key refused",
                  lambda: destroy_list(0x1000, {
                      0x1000: {S("next"): 0, "child": 0}}))
+    # The refusal is static: a rejected node holding a value
+    # whose __repr__ raises must still raise ValueError, not
+    # that value's exception from rendering the node.
+    class Evil:
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    expect_raise("raising-repr node value refused statically",
+                 lambda: destroy_list(0x1000, {
+                     0x1000: {"next": Evil()}}))
     check("exact node still destroys",
           destroy_list(0x1000, {0x1000: {"next": 0, "child": 0}}),
           [(0x1000, 0x30)])
