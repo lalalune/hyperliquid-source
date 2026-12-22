@@ -430,6 +430,16 @@ def fnv_bodies(data, starts, by_start):
 def byte_imm_stores(raw, val):
     """Sites of `mov byte ptr [mem], imm8` (C6 /0, mod != 3)
     whose immediate equals val; returns body-relative offsets."""
+    # val is a native imm8: a float/bool/int-subclass compared
+    # equal to the stored byte, and an out-of-byte value (0x180,
+    # -1) silently matched nothing, so a malformed census read
+    # as "no such store" instead of refusing. The body bytes are
+    # likewise exact, as in _pin above.
+    if type(raw) is not bytes or type(val) is not int \
+            or not 0 <= val <= 0xff:
+        raise ValueError(
+            'byte_imm_stores requires exact bytes raw and an '
+            'exact imm8 val')
     hits = []
     for m in re.finditer(rb'\xc6', raw):
         i = m.start()
