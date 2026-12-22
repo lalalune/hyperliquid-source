@@ -60,5 +60,26 @@ class NeedExactTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "checked fact"):
             tool.need(False, "checked fact")
 
+class ValidateExactPathTests(unittest.TestCase):
+    def test_path_subclass_is_refused_before_read(self):
+        class LyingPath(pathlib.Path):
+            def read_bytes(self):
+                raise AssertionError("subclass read_bytes must not run")
+
+        with self.assertRaisesRegex(ValueError, "exact Path"):
+            tool.validate(LyingPath("hl-node"))
+
+    def test_non_path_spellings_are_refused(self):
+        for bad in ("hl-node", b"hl-node", 123, None):
+            with self.assertRaisesRegex(ValueError, "exact Path"):
+                tool.validate(bad)
+
+    def test_exact_path_passes_the_gate(self):
+        # An exact Path to a missing file gets past the identity
+        # gate and fails on the read itself, not the gate.
+        with self.assertRaises(OSError):
+            tool.validate(pathlib.Path("definitely-missing-hl-node-115"))
+
+
 if __name__ == "__main__":
     unittest.main()
