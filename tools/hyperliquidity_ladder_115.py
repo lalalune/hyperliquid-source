@@ -459,9 +459,19 @@ def spec_ladder(case, consts, mut=()):
 
 
 def spec_cost(case, mut=()):
+    if type(case) is not dict or type(mut) is not tuple:
+        raise ValueError('spec_cost requires exact dict case and tuple mut')
+    if type(case.get("take")) is not int or case["take"] < 0 \
+            or type(case.get("size")) is not int or case["size"] < 0 \
+            or type(case.get("levels")) not in (list, tuple):
+        raise ValueError('spec_cost requires exact nonnegative int take/size and list/tuple levels')
     acc = 0
     take = case["take"] + (1 if "take_plus1" in mut else 0)
-    for a, b, price in case["levels"][:take]:
+    for level in case["levels"][:take]:
+        if type(level) is not tuple or len(level) != 3 \
+                or any(type(v) is not int for v in level):
+            raise ValueError('spec_cost requires exact int level triples')
+        a, b, price = level
         prod = price * case["size"]
         bad = prod > U64 or (prod >= COST_LIMIT if "cost_ge" in mut else prod > COST_LIMIT)
         if not bad and "no_add_check" not in mut:
