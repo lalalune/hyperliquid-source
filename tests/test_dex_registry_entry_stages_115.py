@@ -198,5 +198,25 @@ class EntryStageTests(unittest.TestCase):
         self.assertGreaterEqual(summary['negative_controls'], 30)
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [
+            ('MASK', lambda: tool.Rng(1)),
+            ('HEAP_BASE', lambda: tool.Machine(None, None, None, None, None)),
+            ('NICHE', lambda: tool.m_stage_end(None, None, None)),
+            ('COPIES', lambda: tool.range_controls(None, None)),
+            ('hashlib', lambda: tool.check_input(b'')),
+            ('gen_cases', lambda: tool.control_cases()),
+        ]
+        for field, call in cases:
+            saved = getattr(tool, field)
+            delattr(tool, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(tool, field, saved)
+
 if __name__ == '__main__':
     unittest.main()
