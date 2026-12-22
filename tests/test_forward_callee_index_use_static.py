@@ -14,6 +14,8 @@ from forward_callee_index_use_static import (
     fwd1_verdict,
     fwd2_verdict,
     generate,
+    resolve_e8,
+    resolve_slot,
 )
 from elf_index import sections
 
@@ -175,6 +177,64 @@ class ForwardCalleeIndexUseStaticTests(unittest.TestCase):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError, message):
                     analyze(self.mutate_va_byte(va))
+
+
+class _IntSubclass(int):
+    pass
+
+
+class _BytesSubclass(bytes):
+    pass
+
+
+class ResolveExactTests(unittest.TestCase):
+    # resolve_e8/resolve_slot take native operands (exact bytes body,
+    # exact u64 base/va, exact instruction length covering the i32
+    # displacement); malformed operands must raise ValueError rather
+    # than struct.error/TypeError or a wrapped/negative target.
+    E8 = b'\xe8\x01\x00\x00\x00'
+    SLOT = b'\xff\x15\x01\x00\x00\x00'
+
+    def test_valid_targets_unchanged(self):
+        self.assertEqual(resolve_e8(self.E8, 0x1000, 0x1000), 0x1006)
+        self.assertEqual(
+            resolve_slot(self.SLOT, 0x1000, 0x1000, 6), 0x1007)
+        self.assertEqual(
+            resolve_e8(b'\xe8\xfb\xff\xff\xff', 0x1000, 0x1000),
+            0x1000)
+
+    def test_malformed_operands_rejected(self):
+        u64 = 0xFFFFFFFFFFFFFFFF
+        cases = (
+            lambda: resolve_e8(bytearray(self.E8), 0x1000, 0x1000),
+            lambda: resolve_e8(_BytesSubclass(self.E8), 0x1000, 0x1000),
+            lambda: resolve_e8(self.E8, True, True),
+            lambda: resolve_e8(self.E8, _IntSubclass(0x1000), 0x1000),
+            lambda: resolve_e8(self.E8, 0x1000, _IntSubclass(0x1000)),
+            lambda: resolve_e8(self.E8, 0x1000, 4096.0),
+            lambda: resolve_e8(self.E8, -1, 0),
+            lambda: resolve_e8(self.E8, 0, u64 + 1),
+            lambda: resolve_e8(self.E8, 0x2000, 0x1000),
+            lambda: resolve_e8(self.E8[:4], 0x1000, 0x1000),
+            lambda: resolve_e8(
+                b'\xe8\x00\x00\x00\x80', 0, 0),
+            lambda: resolve_e8(
+                b'\xe8\xff\xff\xff\x7f', u64 - 4, u64 - 4),
+            lambda: resolve_slot(self.SLOT, 0x1000, 0x1000, True),
+            lambda: resolve_slot(
+                self.SLOT, 0x1000, 0x1000, _IntSubclass(6)),
+            lambda: resolve_slot(self.SLOT, 0x1000, 0x1000, 6.0),
+            lambda: resolve_slot(self.SLOT, 0x1000, 0x1000, 0),
+            lambda: resolve_slot(self.SLOT, 0x1000, 0x1000, 3),
+            lambda: resolve_slot(self.SLOT, 0x1000, 0x1000, -4),
+            lambda: resolve_slot(self.SLOT, 0x1000, 0x1000, 7),
+            lambda: resolve_slot(
+                bytearray(self.SLOT), 0x1000, 0x1000, 6),
+        )
+        for case in cases:
+            with self.subTest(case=case):
+                with self.assertRaises(ValueError):
+                    case()
 
 
 if __name__ == '__main__':
