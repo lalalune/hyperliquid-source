@@ -529,6 +529,45 @@ def test_dump_multi_bucket_slots():
             assert slot == entry.arg4
 
 
+def test_deleted_fields_refuse_before_mutating():
+    # del hist.sum used to crash record() with AttributeError
+    # after buckets/min/max/count had already moved; a deleted
+    # store/entry field crashed record_key()/dump() after
+    # total_keys and the entry chains had already moved.
+    hist = Histogram([10, 20])
+    del hist.sum
+    try:
+        hist.record(5)
+        raise AssertionError("deleted sum accepted")
+    except ValueError:
+        pass
+    assert hist.count == 0 and hist.buckets == [0, 0]
+    idx = _small_index()
+    idx.record_key(b"a", 1)
+    del idx.store
+    before = idx.total_keys
+    try:
+        idx.record_key(b"b", 2)
+        raise AssertionError("deleted store accepted")
+    except ValueError:
+        pass
+    assert idx.total_keys == before
+    idx = _small_index()
+    idx.record_key(b"a", 1)
+    idx.record_key(b"b", 2)
+    del idx.store.entries()[0].hash
+    try:
+        idx.dump()
+        raise AssertionError("deleted entry hash accepted")
+    except ValueError:
+        pass
+    assert idx.bucket_count == 0
+    assert all(e.next is None for e in idx.store.entries())
+    idx = _small_index()
+    idx.record_key(b"a", 1)
+    assert idx.dump()
+
+
 def test_dump_allocator_callback_receives_total():
     seen = []
 
