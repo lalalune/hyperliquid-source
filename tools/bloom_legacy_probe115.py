@@ -222,13 +222,23 @@ def sext8(b):
 
 def hash32(data, seed=SEED, mut=()):
     """Model of 0x61c34a0 (hash(data, len, seed))."""
-    if type(data) is memoryview and (data.ndim != 1
-                                     or not data.c_contiguous):
+    if type(data) not in (bytes, bytearray, memoryview) or (
+            type(data) is memoryview and (data.ndim != 1
+                                          or not data.c_contiguous
+                                          or data.itemsize != 1)):
         # Slicing/indexing below gathers a strided view (and a
         # multi-dimensional one faults in the slice), hashing
         # bytes that are not adjacent in the caller's buffer;
-        # only a contiguous 1-D view spells the buffer.
+        # only a contiguous 1-D view spells the buffer.  A list or
+        # tuple of ints, or a bytes/bytearray subclass spelling its
+        # length/elements, is likewise not the caller's buffer.
         raise ValueError("data must be a contiguous byte buffer")
+    if type(seed) is not int or not 0 <= seed <= M32:
+        # The seed arrives in a dword register (callers load it
+        # with mov edx, 0xbc9f1d34): a bool/int-subclass, wide, or
+        # negative seed aliases a u32 seed the caller never passed
+        # once masked below, and a float crashes raw on the xor.
+        raise ValueError("seed must be an exact u32")
     m = MUL - 1 if "mul" in mut else MUL
     n = len(data)
     h = (seed ^ (((n + 1) if "initlen" in mut else n) * m)) & M32
