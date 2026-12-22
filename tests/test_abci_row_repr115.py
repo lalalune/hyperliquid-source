@@ -486,6 +486,27 @@ class LsdaBranchRangeTest(unittest.TestCase):
         self.assertEqual(evidence.branch_bytes(b'\xe8' + struct.pack('<i', -5), (1 << 64) - 5, 'call'),
                          (5, (1 << 64) - 5))
 
+
+class AbciRowReprJsonCycleTest(unittest.TestCase):
+    def test_render_refuses_cyclic_evidence(self):
+        # Exact shapes were checked recursively with no cycle
+        # tracking, so a cyclic exact dict/list died with
+        # RecursionError, not ValueError.
+        self.assertEqual(evidence.encoded_json({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            evidence.encoded_json({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            evidence.encoded_json(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            evidence.encoded_json({'a': loop})
+
+
 if __name__ == '__main__':
     unittest.main()
 
