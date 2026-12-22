@@ -995,7 +995,11 @@ def _check_book(book):
         if key not in book:
             raise ValueError("book is missing %s" % key)
     entries, slab, slab_len = book["entries"], book["slab"], book["slab_len"]
-    if type(entries) not in (list, tuple) or type(slab) not in (list, tuple):
+    # Identity, not tuple membership: membership consults __eq__, so
+    # a metaclass claiming equality with list/tuple let a fake
+    # entries/slab answer the iteration, length and slicing below.
+    if (type(entries) is not list and type(entries) is not tuple) \
+            or (type(slab) is not list and type(slab) is not tuple):
         raise ValueError("entries and slab must be exact lists or tuples")
     if type(slab_len) is not int or not 0 <= slab_len <= len(slab):
         raise ValueError("slab_len must be an exact integer within the slab")
