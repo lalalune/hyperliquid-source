@@ -116,3 +116,19 @@ def test_holder_and_slots_must_be_exact_shapes():
         except ValueError:
             continue
         raise AssertionError("malformed holder accepted: %r" % (bad,))
+
+
+def test_slots_must_be_exact_pointer_identities():
+    class LyingStr(str):
+        pass
+
+    for bad in (True, 42, 1.5, b"a", "", LyingStr("a"), ["a"], {"a": 1}):
+        try:
+            chunked_array_teardown({"inner_count": 1, "slots": ["a", bad]})
+        except ValueError:
+            continue
+        raise AssertionError("malformed slot accepted: %r" % (bad,))
+    # Null and exact-string slots keep the pinned behaviour.
+    ops = chunked_array_teardown({"inner_count": 1, "slots": [None, "a"]})
+    assert ops == [("free_chunk", 0x200), ("free_chunk", 0x200),
+                   ("free_inner", 8)]
