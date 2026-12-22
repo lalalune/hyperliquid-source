@@ -84,6 +84,21 @@ class ExactTypeTests(unittest.TestCase):
         self.assertEqual(mod.callees(CODE, 0x1000, 0x1005, 0x1005),
                          set())
 
+    def test_direct_call_sites_requires_qword_base_and_target(self):
+        # callees() already refuses non-qword ranges, but
+        # direct_call_sites() returned sites at negative and
+        # past-qword bases and matched negative targets.
+        for base, target in ((-5, 0),
+                             (1 << 64, (1 << 64) + 5),
+                             ((1 << 64) - 2, 0),
+                             (0x1000, -1),
+                             (0x1000, 1 << 64)):
+            with self.assertRaises(ValueError):
+                mod.direct_call_sites(CODE, base, target)
+        self.assertEqual(mod.direct_call_sites(CODE, 0x1000, 0x1005),
+                         [0x1000])
+        self.assertEqual(mod.direct_call_sites(CODE, 0, 5), [0])
+
 
 
     def test_respelled_fde_fields_refuse(self):
