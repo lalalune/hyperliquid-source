@@ -40,6 +40,12 @@ objects (vtable 0x64d52e0). Whether upstream intends that is an open
 unknown; the invoker bodies are pinned, the intent is not.
 """
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 # The pinned routines.
 REGISTRAR = 0x6137FE0          # builtin FilterPolicy registrar
 PER_FACTORY_REGISTRAR = 0x6137810  # per-factory registrar
@@ -79,6 +85,7 @@ def _exact(value, name, mask=(1 << 64) - 1):
 
 
 def _signed(value, name, bits=32):
+    _require_fields('_exact')
     value = _exact(value, name, (1 << bits) - 1)
     return value - (1 << bits) if value >= (1 << (bits - 1)) else value
 
@@ -99,6 +106,7 @@ class FactoryEntry:
     def __init__(self, index, entry_name, pattern_parts, option_elements,
                  manager, invoker, call_site, policy_class, size,
                  vtable, typeinfo, ctor):
+        _require_fields('_exact', '_text')
         if type(index) is not int or index < 0:
             raise ValueError("index must be an exact count")
         self.index = index
@@ -189,6 +197,7 @@ class Policy:
     """A policy object built by a creator invoker."""
 
     def __init__(self, policy_class, size, vtable, bits=None, int_param=None):
+        _require_fields('_exact', '_signed', '_text')
         self.policy_class = _text(policy_class, "policy class")
         self.size = _exact(size, "size")
         self.vtable = _exact(vtable, "vtable")
@@ -212,6 +221,7 @@ class Policy:
 
 def split_name(name):
     """The observed ':'-split contract of 0x61d2380 (cited, not pinned)."""
+    _require_fields('_text')
     return _text(name, "name").split(":")
 
 
@@ -223,6 +233,7 @@ def parse_double(text):
     none of which the native parse produces a finite bits value
     from; an overflowing exponent refuses instead of yielding inf.
     """
+    _require_fields('_text')
     text = _text(text, "double text")
     body = text[1:] if text[:1] in ("+", "-") else text
     mantissa, sep, exponent = body.lower().partition("e")
@@ -248,6 +259,7 @@ def parse_int(text):
     ASCII decimal only (no underscores/whitespace/unicode digits),
     read at signed-dword width like the native int.
     """
+    _require_fields('_signed', '_text')
     text = _text(text, "int text")
     body = text[1:] if text[:1] in ("+", "-") else text
     if not body or not body.isascii() or not body.isdigit():
@@ -263,6 +275,7 @@ def _option_matches(entry, parts):
     carries a third ':'-separated part. Entries without option elements
     match any suffix.
     """
+    _require_fields('_exact', '_text')
     elements = [(_text(text, "option element"),
                  _exact(tag, "option tag", 0xFF))
                 for text, tag in entry.option_elements]
@@ -288,6 +301,7 @@ def find_factory(requested_name):
     matching option elements wins. The exact Matches (0x61f8670)
     semantics are cited, not pinned.
     """
+    _require_fields('REGISTRATIONS', '_option_matches', '_text', 'split_name')
     parts = split_name(requested_name)
     best = None
     for entry in REGISTRATIONS:
@@ -308,6 +322,7 @@ def create(requested_name, slot=None):
     dropping the reference, as the invokers do through vtable slot 1).
     Raises LookupError when no factory matches.
     """
+    _require_fields('Policy', '_exact', 'find_factory', 'parse_double', 'parse_int', 'split_name')
     if slot is not None and type(slot) is not dict:
         raise ValueError("slot must be a dict or None")
     entry = find_factory(requested_name)
@@ -338,6 +353,7 @@ def manager_op(manager, op, functor=None):
     Op 0 returns the lambda typeinfo, op 1 returns the functor pointer,
     op 2 (clone) and op 3 (destroy) are no-ops returning None.
     """
+    _require_fields('MANAGER_OP_CLONE', 'MANAGER_OP_DESTROY', 'MANAGER_OP_FUNCTOR_PTR', 'MANAGER_OP_TYPEINFO', 'REGISTRATIONS', '_exact')
     manager = _exact(manager, "manager")
     if manager not in {entry.manager for entry in REGISTRATIONS}:
         raise ValueError("unknown manager %#x" % manager)
