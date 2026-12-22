@@ -9,7 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from lu_lazylock_global_static import (ACCESSOR, BUILDER, CELL,
                                        CFG_CTOR, ONCE, OWNERS,
                                        PACKET, SHA, SIZE, TARGET,
-                                       analyze, generate,
+                                       analyze, dynsym_name,
+                                       generate, read,
                                        text_census)
 from elf_index import sections
 
@@ -147,6 +148,32 @@ class LuLazyLockGlobalStaticTest(unittest.TestCase):
         # census loses one validated reference.
         with self.assertRaises(Exception):
             text_census(self.mutated(0x150bd74, 2, 0x06))
+
+
+class ExactArgumentGateTest(unittest.TestCase):
+    """Refusals that happen before any section lookup, so they
+    run without the pinned target materialised."""
+
+    def test_read_refuses_coerced_arguments(self):
+        class Q(int):
+            pass
+
+        for data, va, size in [
+                (b'', True, 1), (b'', 0, True), (b'', Q(0), 1),
+                (b'', 0, -1), (b'', -1, 1), (b'', 0, 1.5),
+                (b'', (1 << 64) - 1, 2), (bytearray(b'x'), 0, 1)]:
+            with self.assertRaises(ValueError):
+                read(data, va, size)
+
+    def test_dynsym_name_refuses_coerced_index(self):
+        class Q(int):
+            pass
+
+        for index in (True, Q(0), -1, 1.5, 1 << 64):
+            with self.assertRaises(ValueError):
+                dynsym_name(b'', index)
+        with self.assertRaises(ValueError):
+            dynsym_name(bytearray(b'x'), 0)
 
 
 if __name__ == '__main__':
