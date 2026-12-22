@@ -168,6 +168,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 ARTIFACT_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 START, END = 0x5E59CD0, 0x5E59FD3
 BODY_SHA256 = "fe207dc0945912c63ccf42fee9aec9147a2969a5c005339aee8d9c31f6f221a2"
@@ -280,6 +286,7 @@ class StackCheckFailed(Exception):
 
 def _state_id(message):
     """Deterministic heap id for a Status state_ buffer."""
+    _require_fields('hashlib')
     return "state:" + hashlib.sha256(message.encode()).hexdigest()[:16]
 
 
@@ -305,12 +312,14 @@ class Status:
 
     @classmethod
     def error(cls, code_name, message, subcode=0, severity=0):
+        _require_fields('CODE')
         return cls(CODE[code_name], subcode, severity, message)
 
     def is_ok(self):
         return self.code == 0
 
     def state_id(self):
+        _require_fields('_state_id')
         return None if self.state is None else _state_id(self.state)
 
     def state_buffer(self):
@@ -327,6 +336,7 @@ class Status:
         return len(self.state.encode()) + 1
 
     def image(self):
+        _require_fields('struct')
         buf = bytearray(16)
         buf[0] = self.code
         buf[1] = self.subcode
@@ -337,6 +347,7 @@ class Status:
         return bytes(buf)
 
     def as_dict(self):
+        _require_fields('CODE_NAME')
         return {"code": self.code,
                 "code_name": CODE_NAME.get(self.code, "?"),
                 "subcode": self.subcode, "severity": self.severity,
@@ -347,11 +358,13 @@ class Status:
                 "image_hex": self.image().hex()}
 
     def __eq__(self, other):
+        _require_fields('Status')
         return isinstance(other, Status) and \
             (self.code, self.subcode, self.severity, self.state) == \
             (other.code, other.subcode, other.severity, other.state)
 
     def __repr__(self):
+        _require_fields('CODE_NAME')
         return "Status(%s, sub=%d, sev=%d, state=%r)" % (
             CODE_NAME.get(self.code, self.code), self.subcode,
             self.severity, self.state)
@@ -371,6 +384,7 @@ def status_ctor(code, message, msg2="", subcode=0, severity=0,
     (no LSDA), so the exception propagates to the caller as-is.
     The ctor's trailing delete[] of the old state_ is dead: state_
     was zeroed before the read, so it never fires."""
+    _require_fields('BadAlloc', 'Status')
     out = Status(code, subcode, severity, None)
     if not alloc_ok:
         err = BadAlloc()
@@ -410,6 +424,7 @@ def _failing_check(db_options):
     """The first failing check number (1-9), or 0 when all pass.
     Follows the binary's control flow exactly, including the two
     entries into check 7 and the two entries into check 8."""
+    _require_fields('DB_PATHS_BYTE_LIMIT', 'DB_PATH_SIZE')
     db_paths_bytes = len(db_options["db_paths"]) * DB_PATH_SIZE
     if db_paths_bytes > DB_PATHS_BYTE_LIMIT:
         return 1
@@ -453,6 +468,7 @@ def validate_options(db_options, canary_ok=True, alloc_ok=True,
     fires only on a normal return -- a ctor throw never reaches
     the epilogue, so the throw is not masked by a canary failure.
     Returns the resulting Status."""
+    _require_fields('CHECKS', 'CODE', 'StackCheckFailed', 'Status', '_failing_check', 'status_ctor')
     check = _failing_check(db_options)
     if check == 0:
         result = Status.ok()
@@ -474,6 +490,7 @@ def _status_dict(status):
 
 def run_case(inputs):
     """Run one case and return the expected outputs."""
+    _require_fields('BODY_SHA256', 'BadAlloc', 'CHECKS', 'CODE', 'DB_PATH_SIZE', 'RELOCATIONS', 'SOURCE_SHA256', 'StackCheckFailed', 'Status', '_failing_check', '_status_dict', 'default_db_options', 'hashlib', 'status_ctor', 'validate_options')
     group = inputs["group"]
     if group == "checks":
         db_opts = default_db_options()
@@ -574,6 +591,7 @@ _CHECK_FAIL_OVERRIDES = [
 
 
 def _gen_group(rng, group, n):
+    _require_fields('CALLERS', '_CHECK_FAIL_OVERRIDES', 'run_case')
     rows = []
     for i in range(n):
         case_id = "%s-%03d" % (group, i)
@@ -703,6 +721,7 @@ def _gen_group(rng, group, n):
 
 
 def write_cases():
+    _require_fields('CASES', '_gen_group', 'json', 'random')
     all_rows = []
     for gi, group in enumerate(["checks", "status", "throw", "bindings"]):
         rng = random.Random(115100 + gi)
@@ -718,6 +737,7 @@ def write_cases():
 
 
 def verify_cases():
+    _require_fields('CASES', 'json', 'run_case')
     rows = []
     with open(CASES) as fh:
         header = fh.readline().rstrip("\n").split("\t")
@@ -742,6 +762,7 @@ def verify_cases():
 # ---------------------------------------------------------------- live
 
 def _bin_path():
+    _require_fields('ARTIFACT_SHA256', 'Path', 'hashlib')
     for path in (Path(__file__).resolve().parents[1] / 'artifacts' / 'node' / '115' / 'hl-node',):
         data = open(path, "rb").read()
         if hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256:
@@ -750,6 +771,7 @@ def _bin_path():
 
 
 def _sections(data):
+    _require_fields('_bin_path', 'subprocess')
     out = subprocess.check_output(
         ["readelf", "-lW", str(_bin_path())]).decode()
     secs = {}
@@ -768,10 +790,12 @@ def _va2off(secs, va):
 
 
 def _read_va(data, secs, va, size):
+    _require_fields('_va2off')
     return data[_va2off(secs, va):_va2off(secs, va) + size]
 
 
 def _fde_hashes(data, secs):
+    _require_fields('BODY_SHA256', 'END', 'Path', 'RELOCATIONS', 'SOURCE_SHA256', 'START', '_read_va', 'hashlib', 'json')
     legs = []
     body = _read_va(data, secs, START, END - START)
     legs.append(("body hash",
@@ -804,6 +828,7 @@ def _fde_hashes(data, secs):
 
 
 def _disasm(data, secs, start, end):
+    _require_fields('_bin_path', 'subprocess')
     out = subprocess.check_output(
         ["objdump", "-d", "--start-address=0x%x" % start,
          "--stop-address=0x%x" % end, str(_bin_path())]).decode()
@@ -811,6 +836,7 @@ def _disasm(data, secs, start, end):
 
 
 def _engine_calls(data, secs):
+    _require_fields('END', 'START', '_disasm')
     legs = []
     dis = _disasm(data, secs, START, END)
     legs.append(("status ctor 0x61cf670 x2",
@@ -832,6 +858,7 @@ def _engine_calls(data, secs):
 
 
 def _field_cmps(data, secs):
+    _require_fields('END', 'START', '_disasm')
     legs = []
     dis = _disasm(data, secs, START, END)
     checks = [
@@ -866,6 +893,7 @@ def _field_cmps(data, secs):
 
 
 def _messages(data, secs):
+    _require_fields('CHECKS', 'EMPTY_MSG2_ADDR', '_read_va')
     legs = []
     for n, _c, msg, addr, ln, _t in CHECKS:
         raw = _read_va(data, secs, addr, ln)
@@ -878,6 +906,7 @@ def _messages(data, secs):
 
 
 def _no_lsda(data):
+    _require_fields('FDE_AUG_LEN', 'FDE_EH_FRAME_OFF', 'START', '_bin_path', 'struct', 'subprocess')
     legs = []
     # .eh_frame section: file offset == VA 0xca6ed8.
     eh = subprocess.check_output(
@@ -906,6 +935,7 @@ def _no_lsda(data):
 
 
 def _caller_scan():
+    _require_fields('PACKET', 'START', 'sys')
     sys.path.insert(0, str(PACKET))
     import census as census_mod
     text_va, _off, text = census_mod.load_text()
@@ -923,6 +953,7 @@ def _caller_scan():
 
 
 def live_engine_check():
+    _require_fields('CHECKS', 'CODE', 'CODE_NAME', 'MESSAGES', '_CHECK_FAIL_OVERRIDES', '_bin_path', '_caller_scan', '_engine_calls', '_fde_hashes', '_field_cmps', '_messages', '_no_lsda', '_sections', 'default_db_options', 'status_ctor', 'validate_options')
     data = open(_bin_path(), "rb").read()
     secs = _sections(data)
     legs = []
