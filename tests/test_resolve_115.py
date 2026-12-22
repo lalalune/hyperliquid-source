@@ -223,6 +223,58 @@ def main():
           resolve(obj, 7, lambda s, i: 5), 1)
     check("nonzero-default-unread-slot", obj["slot_0x10"], 5)
 
+    # The slot-key scan must not invoke a key's own __eq__: a
+    # str-subclass slot spelling whose __eq__ lies False slipped
+    # past the guard above (leaving duplicate exact+subclass
+    # slot keys), an exploding __eq__ on a slot spelling crashed
+    # with RuntimeError, and an unrelated foreign key with an
+    # exploding __eq__ crashed a scan that should ignore it.
+    class LyingEqStr(str):
+        def __eq__(self, other):
+            return False
+
+        __hash__ = str.__hash__
+
+    class ExplodingEqStr(str):
+        def __eq__(self, other):
+            raise RuntimeError("boom-eq")
+
+        __hash__ = str.__hash__
+
+    for spelling in (LyingEqStr, ExplodingEqStr):
+        for slot in ("slot_0x10", "slot_0x38"):
+            calls = []
+            obj = {"sub": {"default": 1}, spelling(slot): 111}
+            check_raises("eq-spelled-slot-%s-%s" % (spelling.__name__, slot),
+                         lambda obj=obj: resolve(
+                             obj, 7, lambda s, i: calls.append(i) or 5))
+            check("eq-spelled-slot-calls-%s-%s" % (spelling.__name__, slot),
+                  calls, [])
+            check("eq-spelled-slot-no-write-%s-%s" % (spelling.__name__, slot),
+                  [k for k in obj if type(k) is str], ["sub"])
+
+    def lying_respelling_lookup(sub, obj_id):
+        obj[LyingEqStr("slot_0x38")] = 999
+        return 5
+
+    obj = {"sub": {"default": 1}}
+    check_raises("lookup-lying-respells-slot", lambda: resolve(
+        obj, 7, lying_respelling_lookup))
+    check("lookup-lying-respell-no-write",
+          [k for k in obj if type(k) is str], ["sub"])
+
+    class ForeignKey:
+        def __hash__(self):
+            return hash("unrelated-field")
+
+        def __eq__(self, other):
+            raise RuntimeError("boom-eq")
+
+    obj = {"sub": {"default": 7}, ForeignKey(): 1}
+    check("foreign-key-ignored", resolve(obj, 0, None), 1)
+    check("foreign-key-slot10", obj["slot_0x10"], 7)
+    check("foreign-key-slot38", obj["slot_0x38"], 7)
+
     print("checks pass (%d checks)" % len(CHECKS))
 
 
