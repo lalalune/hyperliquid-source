@@ -177,6 +177,26 @@ def test_packet_records():
           records["census"]["bisect"]["relative_reloc_offsets"], [])
 
 
+def test_refused_values_are_not_repr_ed():
+    # The refusal must not %r the refused value: a caller __repr__
+    # that raises would replace BisectLeafError with its own error
+    # on every gate (target/key qword, byte_span, records shape).
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("boom-repr")
+
+    expect_error("exploding-repr target",
+                 lambda: bisect_leaf([3, 7], Boom()))
+    expect_error("exploding-repr key",
+                 lambda: bisect_leaf([Boom()], 1))
+    expect_error("exploding-repr byte_span",
+                 lambda: bisect_leaf([3], 1, byte_span=Boom()))
+    expect_error("exploding-repr records, default span",
+                 lambda: bisect_leaf(Boom(), 1))
+    expect_error("exploding-repr records, explicit span",
+                 lambda: bisect_leaf(Boom(), 1, byte_span=16))
+
+
 def main():
     test_empty()
     test_single()
@@ -190,6 +210,7 @@ def main():
     test_records_must_be_exact_list()
     test_int_subclass_key_target_and_span_rejected()
     test_packet_records()
+    test_refused_values_are_not_repr_ed()
     print("ALL MODEL TESTS PASSED")
 
 
