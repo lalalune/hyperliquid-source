@@ -63,7 +63,19 @@ def _field(obj, field):
                      % (type(obj).__name__, field))
 
 
-def _read_string(name, string):
+def _claim_delete(freed, name, pointer):
+    # Identity checks alone do not stop a double free: distinct
+    # modelled members can carry the same nonzero pointer token
+    # (after qword wrapping), and teardown would sized-delete
+    # that address twice. Claim each deleted address once.
+    if pointer and pointer in freed:
+        raise ValueError("%s pointer is deleted twice: %#x"
+                         % (name, pointer))
+    if pointer:
+        freed.add(pointer)
+
+
+def _read_string(name, string, freed):
     """Snapshot one string member; return its delete op or None.
 
     The shape is read exactly: a plain String whose is_heap flag is a
@@ -79,12 +91,13 @@ def _read_string(name, string):
     if not is_heap:
         return None
     pointer = _qword(name + ".pointer", _field(string, "pointer"))
+    _claim_delete(freed, name, pointer)
     size = (_qword(name + ".capacity",
                    _field(string, "capacity")) + 1) & MASK64
     return ("delete", pointer, size)
 
 
-def _read_chain(name, node, seen, ops):
+def _read_chain(name, node, seen, freed, ops):
     """Snapshot one chain exactly, appending its ops in native order.
 
     Every node must be a plain Node whose pointer token is read at
@@ -102,9 +115,10 @@ def _read_chain(name, node, seen, ops):
                          _field(node, "pointer"))
         field_18 = _field(node, "field_18")
         str_40 = _read_string(name + ".str_40",
-                              _field(node, "str_40"))
+                              _field(node, "str_40"), freed)
         str_20 = _read_string(name + ".str_20",
-                              _field(node, "str_20"))
+                              _field(node, "str_20"), freed)
+        _claim_delete(freed, name + " node", pointer)
         nxt = _field(node, "next")
         ops.append(("call", field_18))
         if str_40 is not None:
@@ -143,10 +157,11 @@ def object_teardown(obj):
         members[key] = obj[key]
     ops = []
     seen = set()
+    freed = set()
     for key in _CHAIN_KEYS:
-        _read_chain(key, members[key], seen, ops)
+        _read_chain(key, members[key], seen, freed, ops)
     for key in _STRING_KEYS:
-        op = _read_string(key, members[key])
+        op = _read_string(key, members[key], freed)
         if op is not None:
             ops.append(op)
     return ops
