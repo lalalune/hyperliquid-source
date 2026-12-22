@@ -78,6 +78,18 @@ pub fn lookup(book: &Book, meta: &Meta, quote: u64) -> Option<Out> {
     })
 }
 
+#[inline(never)]
+pub fn reset(book: &mut Book) {
+    *book = Book::Small(VecDeque::new());
+}
+
+#[inline(never)]
+pub fn drain_large(m: BTreeMap<u64, Val>) -> Vec<(u64, Val)> {
+    m.into_iter().collect()
+}
+
 pub fn anchor_sl(b: &Book, m: &Meta) {
+    black_box(reset as fn(&mut Book));
+    black_box(drain_large as fn(BTreeMap<u64, Val>) -> Vec<(u64, Val)>);
     black_box(lookup(black_box(b), black_box(m), black_box(3)));
 }
