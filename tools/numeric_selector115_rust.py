@@ -11,6 +11,8 @@ CRATE=ROOT/'src/node115-numeric-selector'
 PACKET=ROOT/'research/work-items/RE-014-numeric-byte-policy-115'
 FROZEN_EXPECTED_SHA256='1196742a5801a2c392ec494e60eb029876db02ef1f6d62359f1e5f25cb14685e'
 def require(ok,message):
+    if type(ok) is not bool:raise ValueError('require condition must be exact bool')
+    if type(message) is not str:raise ValueError('require message must be exact str')
     if not ok:raise ValueError(message)
 class NoExternalMemory:
     def in_rodata(self,*args):return False
