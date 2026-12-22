@@ -12,7 +12,7 @@ from dispatcher_table_static import (BODIES, PACKET, SHA, SIZE,
                                      location_records, relocations,
                                      run_pins, slot_records,
                                      string_records, table_records,
-                                     body_map)
+                                     body_map, read, va_to_offset)
 from elf_index import sections
 
 
@@ -199,6 +199,45 @@ class DispatcherTableStaticTest(unittest.TestCase):
         mutated = bytes(data)
         with self.assertRaises(ValueError):
             slot_records(mutated, relocations(mutated))
+
+
+class ReadExactnessTest(unittest.TestCase):
+    """Synthetic ELF: one 16-byte section at va 0, offset 64."""
+
+    @classmethod
+    def setUpClass(cls):
+        header = bytearray(64)
+        header[:6] = b'\x7fELF\x02\x01'
+        struct.pack_into('<Q', header, 40, 96)       # shoff
+        struct.pack_into('<HHH', header, 58, 64, 2, 1)
+        payload = bytes(range(16))
+        names = b'\0' + bytes(15)
+        secs = (struct.pack('<IIQQQQIIQQ', 0, 1, 0, 0, 64, 16,
+                            0, 0, 1, 0)
+                + struct.pack('<IIQQQQIIQQ', 0, 3, 0, 0, 80, 1,
+                              0, 0, 1, 0))
+        cls.data = bytes(header) + payload + names + secs
+
+    def test_controls(self):
+        self.assertEqual(read(self.data, 0, 4), bytes(range(4)))
+        self.assertEqual(read(self.data, 15, 1), b'\x0f')
+        self.assertEqual(va_to_offset(self.data, 3), 67)
+
+    def test_read_rejects_inexact_operands(self):
+        class Va(int):
+            pass
+        for va, n in ((True, 1), (Va(1), 1), (1.0, 1), (-1, 1),
+                      (0, True), (0, Va(1)), (0, 1.0), (0, 0),
+                      (0, -1), (0, -16)):
+            with self.assertRaises(ValueError, msg=(va, n)):
+                read(self.data, va, n)
+
+    def test_va_to_offset_rejects_inexact_va(self):
+        class Va(int):
+            pass
+        for va in (True, Va(1), 1.0, -1):
+            with self.assertRaises(ValueError, msg=va):
+                va_to_offset(self.data, va)
 
 
 if __name__ == '__main__':
