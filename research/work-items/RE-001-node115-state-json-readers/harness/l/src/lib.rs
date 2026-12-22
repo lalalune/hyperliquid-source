@@ -190,7 +190,7 @@ macro_rules! unsigned_qty {
         pub struct $public(pub $private);
     };
 }
-unsigned_qty!(WeiPriv, Wei);
+pub use exch::{Wei, WeiPriv};
 unsigned_qty!(SzPriv, Sz);
 unsigned_qty!(NtlPriv, Ntl);
 unsigned_qty!(UsdcNtlPriv, UsdcNtl);
