@@ -102,13 +102,20 @@ def refresh(array_base, shift_dword, selector, seed):
     fallback path).
     """
     selector = _exact(selector, "selector") & U32
+    # The seed is a per-thread 32-bit word and seed_after returns
+    # it on both arms: a bool/float/string spelling, or a wide
+    # value past the word, is not the stored seed. Read it at
+    # dword width exactly, as the fallback step already does.
+    seed_word = _exact(seed, "seed") & U32
+    shift = _exact(shift_dword, "shift dword") & U32
+    base = _exact(array_base, "array base") & U64
     if selector < 0x80000000:
         value = selector
-        seed_after = seed
+        seed_after = seed_word
     else:
-        seed_after = park_miller_step(seed)
+        seed_after = park_miller_step(seed_word)
         value = seed_after
-    index = value & index_mask(shift_dword)
-    tls_value = index | (1 << (shift_dword & 63))
-    entry = (_exact(array_base, "array base") + index * 64) & U64
+    index = value & index_mask(shift)
+    tls_value = index | (1 << (shift & 63))
+    entry = (base + index * 64) & U64
     return entry, tls_value, seed_after
