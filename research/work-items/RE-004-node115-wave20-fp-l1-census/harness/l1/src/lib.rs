@@ -4,6 +4,7 @@
 use std::hint::black_box;
 pub mod dex;
 pub mod qtys;
+pub mod spot_meta;
 pub mod spot;
 pub mod outcome;
 pub mod notional;
@@ -179,12 +180,6 @@ pub struct SpotMeta {
     pub token_infos: Vec<TokenInfo>,
 }
 
-impl SpotMeta {
-    #[inline(always)]
-    fn token_info(&self, token: usize) -> &TokenInfo {
-        self.token_infos.get(token).unwrap()
-    }
-}
 
 #[inline(never)]
 pub fn spot_token_name_t3c49700(meta: &SpotMeta, token: usize) -> String {
