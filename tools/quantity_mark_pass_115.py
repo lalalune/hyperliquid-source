@@ -81,16 +81,33 @@ class Case:
         self.real_kernel = False
 
 
+def _f64(x, name):
+    # An exact int spelling outside f64 range is a malformed
+    # operand, not a raw OverflowError from float() conversion.
+    try:
+        return float(x)
+    except OverflowError:
+        raise ValueError(f'{name} requires exact f64-range numeric x') from None
+
+
 def u64_cast(x):
     if type(x) not in (int, float):
         raise ValueError('u64_cast requires exact numeric x')
-    """The saturating f64 -> u64 sequence of the pass for x >= 0 or NaN-free input (see model)."""
+    """The saturating f64 -> u64 sequence of the pass: NaN and
+    negative values saturate to 0, values past the top saturate
+    to M64 (the model clamps before the cast; the cast itself is
+    total, like the native saturating conversion)."""
+    if type(x) is int:
+        return 0 if x <= 0 else M64 if x > M64 else x
+    if x != x or x <= 0.0:
+        return 0
     return M64 if x > SATURATE else int(x)
 
 
 def round_away(x):
     if type(x) not in (int, float):
         raise ValueError('round_away requires exact numeric x')
+    x = _f64(x, 'round_away')
     if x != x or x in (math.inf, -math.inf):
         return x
     a = abs(x)
@@ -100,9 +117,10 @@ def round_away(x):
 
 
 def mark_count(mark, scale, mut):
-    if type(mark) is not int or type(scale) not in (int, float) or type(mut) is not tuple:
-        raise ValueError('mark_count requires exact int mark, numeric scale and tuple mut')
-    prod = float(mark) * scale
+    if type(mark) is not int or type(scale) not in (int, float) or type(mut) is not tuple \
+            or any(type(name) is not str for name in mut):
+        raise ValueError('mark_count requires exact int mark, numeric scale and tuple mut of exact str')
+    prod = _f64(mark, 'mark_count') * _f64(scale, 'mark_count')
     r = round_away(prod)
     if "round_half_even" in mut:
         r = float(round(prod)) if prod == prod and abs(prod) != math.inf else prod
@@ -263,7 +281,7 @@ def callee_rows(image):
 def pack_double(x):
     if type(x) not in (int, float):
         raise ValueError('pack_double requires exact numeric x')
-    return struct.unpack("<Q", struct.pack("<d", x))[0]
+    return struct.unpack("<Q", struct.pack("<d", _f64(x, 'pack_double')))[0]
 
 
 class Harness:
