@@ -486,6 +486,18 @@ class LsdaBranchRangeTest(unittest.TestCase):
         self.assertEqual(evidence.branch_bytes(b'\xe8' + struct.pack('<i', -5), (1 << 64) - 5, 'call'),
                          (5, (1 << 64) - 5))
 
+
+class AbciRowReprSurrogateJsonTest(unittest.TestCase):
+    def test_json_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(evidence.encoded_json({'a': 'x'}),
+                         b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': {'b': '\udfff'}}):
+            with self.assertRaises(ValueError):
+                evidence.encoded_json(bad)
+
 if __name__ == '__main__':
     unittest.main()
 
