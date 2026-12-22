@@ -239,6 +239,26 @@ def test_increment_rejects_non_offset_keys():
         else:
             raise AssertionError("accepted offset key %r" % (bad_key,))
 
+    # A rejected key whose __repr__ raises (or returns a lone
+    # surrogate) must still surface as ValueError, untouched.
+    class RaisingReprInt(int):
+        def __repr__(self):
+            raise RuntimeError("repr boom")
+
+    class SurrogateReprInt(int):
+        def __repr__(self):
+            return "\ud800"
+
+    for bad_key in (RaisingReprInt(0x18), SurrogateReprInt(0x18)):
+        obj = {0x70: 5, bad_key: 99}
+        try:
+            increment_field70(obj)
+        except ValueError as exc:
+            str(exc).encode("utf-8")
+            expect_equal(obj[0x70], 5)
+        else:
+            raise AssertionError("accepted lying-repr offset key")
+
     # Exact non-negative offsets beside +0x70 stay legal and untouched.
     obj = {0x70: 5, 0: 1, 0x18: 99}
     expect_equal(increment_field70(obj), 6)
