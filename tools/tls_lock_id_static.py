@@ -35,7 +35,9 @@ DIRECT = MappingProxyType({0x14c2b1d:0x154c2c0,0x14c2c18:0x154c4e0,
 
 
 def read(data,va,n):
-    if type(data) not in (bytes,bytearray) or type(va) is not int or type(n) is not int or va<0 or n<0:
+    # Identity, not tuple membership: a lying metaclass __eq__ makes
+    # type(forged) in (bytes,bytearray) true for a non-bytes object.
+    if (type(data) is not bytes and type(data) is not bytearray) or type(va) is not int or type(n) is not int or va<0 or n<0:
         raise ValueError('read requires exact image bytes and exact non-negative va/n')
     rows=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(rows)!=1:
@@ -45,7 +47,7 @@ def read(data,va,n):
 
 
 def probe_layout(body):
-    if type(body) not in (bytes,bytearray) or len(body)<0xdc:
+    if (type(body) is not bytes and type(body) is not bytearray) or len(body)<0xdc:
         raise ValueError('probe layout requires the exact 299-byte probe body')
     fields=[]
     for at,opcode,width in [(0xc9,'4d397c1d',8),(0xd0,'4539641d',4),(0xd7,'4d39741d',8)]:
@@ -61,7 +63,8 @@ def probe_layout(body):
 def scalar_identity(layout,record,key):
     """Independent field projection used in corruption controls, not a CPU model."""
     if type(layout) is not dict or type(layout.get('fields')) is not list \
-            or type(record) not in (bytes,bytearray) or type(key) not in (bytes,bytearray) \
+            or (type(record) is not bytes and type(record) is not bytearray) \
+            or (type(key) is not bytes and type(key) is not bytearray) \
             or any(type(f) is not dict or type(f.get('record_offset')) is not int
                    or type(f.get('input_offset')) is not int or type(f.get('width')) is not int
                    or f['record_offset']<0 or f['input_offset']<0 or f['width']<=0
@@ -72,7 +75,7 @@ def scalar_identity(layout,record,key):
 
 
 def analyze(data):
-    if type(data) not in (bytes,bytearray):
+    if type(data) is not bytes and type(data) is not bytearray:
         raise ValueError('analyze requires exact image bytes')
     _,fs,_=fde_extents(data)
     fdes={(f['start'],f['end']):f for f in fs}
