@@ -1,4 +1,5 @@
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -18,6 +19,31 @@ class RequireExactTests(unittest.TestCase):
         byte_progress.require(True, 'checked fact')
         with self.assertRaisesRegex(ValueError, 'checked fact'):
             byte_progress.require(False, 'checked fact')
+
+
+class StrictEvidenceJsonTests(unittest.TestCase):
+    def test_load_registry_refuses_non_finite_and_non_object(self):
+        for raw, pattern in (
+                ('{"schema_version": 1, "x": NaN}', 'Non-JSON constant'),
+                ('{"schema_version": 1, "x": Infinity}', 'Non-JSON constant'),
+                ('{"schema_version": 1, "windows": [{"x": 1e999}]}',
+                 'Non-finite number'),
+                ('{"schema_version": 1, "windows": [{"x": -1e999}]}',
+                 'Non-finite number'),
+                ('[]', 'must be a JSON object'),
+                ('{"schema_version": 1, "schema_version": 1}',
+                 'Duplicate key')):
+            with tempfile.TemporaryDirectory() as tmp:
+                Path(tmp, 'reg.json').write_text(raw)
+                with self.assertRaisesRegex(ValueError, pattern):
+                    byte_progress.load_registry(tmp, 'reg.json')
+
+    def test_load_registry_accepts_finite_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, 'reg.json').write_text(
+                '{"schema_version": 1, "windows": [{"x": 1.5}]}')
+            registry = byte_progress.load_registry(tmp, 'reg.json')
+            self.assertEqual(registry['windows'], [{'x': 1.5}])
 
 
 if __name__ == '__main__':

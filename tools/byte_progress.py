@@ -25,6 +25,26 @@ def unique_object(pairs):
     return result
 
 
+def _reject_constant(name):
+    raise ValueError('Non-JSON constant in byte evidence: ' + name)
+
+
+def _finite_float(text):
+    value = float(text)
+    require(value == value and value not in (float('inf'), float('-inf')),
+            'Non-finite number in byte evidence: ' + text)
+    return value
+
+
+def loads_evidence(raw):
+    """Strict byte-evidence JSON: duplicate keys, NaN/Infinity constants and
+    overflowing literals such as 1e999 (which float() decodes to inf) are
+    refused instead of silently attesting the #115 byte-coverage evidence."""
+    return json.loads(raw, object_pairs_hook=unique_object,
+                      parse_constant=_reject_constant,
+                      parse_float=_finite_float)
+
+
 # x86-64 psABI GOTPCRELX relaxations: (start relative to the four-byte field,
 # source bytes, relaxed target bytes). mov reg,[rip] keeps its ModRM byte at -1.
 RELAXATIONS = {'gotpcrelx-mov-lea': (-2, b'\x8b', b'\x8d'), 'gotpcrelx-call': (-2, b'\xff\x15', b'\x67\xe8')}
@@ -234,7 +254,8 @@ def load_registry(root, registry_path='research/byte-windows.json'):
         require(candidate.is_relative_to(root) and candidate.is_file(), 'Missing/external byte evidence')
         return candidate.read_bytes()
 
-    registry = json.loads(read_checked(registry_path), object_pairs_hook=unique_object)
+    registry = loads_evidence(read_checked(registry_path))
+    require(isinstance(registry, dict), 'Byte registry must be a JSON object')
     require(type(registry.get('schema_version')) is int and registry['schema_version'] == 1,
             'Unknown byte registry schema')
     shards = registry.get('shards', [])
@@ -249,7 +270,8 @@ def load_registry(root, registry_path='research/byte-windows.json'):
         return registry
     windows, data_windows = [], []
     for shard_path in shards:
-        shard = json.loads(read_checked(shard_path), object_pairs_hook=unique_object)
+        shard = loads_evidence(read_checked(shard_path))
+        require(isinstance(shard, dict), 'Byte shard must be a JSON object: ' + shard_path)
         require(type(shard.get('schema_version')) is int and shard['schema_version'] == 1,
                 'Unknown byte shard schema: ' + shard_path)
         shard_windows = shard.get('windows')
@@ -305,7 +327,7 @@ def load_coverage(root, registry_path, components):
     records = {}
     def record(path, pointer):
         if path not in records:
-            records[path] = json.loads(evidence(path), object_pairs_hook=unique_object)
+            records[path] = loads_evidence(evidence(path))
         value = records[path]
         for key in pointer:
             value = value[key]
@@ -314,8 +336,9 @@ def load_coverage(root, registry_path, components):
         evidence(path)
     component_targets = {c['id']: c['artifact'] for c in components}
     require(len(component_targets) == len(components), 'Duplicate component id')
-    manifest_files = json.loads(read('provenance/artifacts.json'),
-                                object_pairs_hook=unique_object)['files']
+    manifest_doc = loads_evidence(read('provenance/artifacts.json'))
+    require(isinstance(manifest_doc, dict), 'Invalid artifact manifest')
+    manifest_files = manifest_doc.get('files')
     require(isinstance(manifest_files, list)
             and all(isinstance(x, dict) and 'path' in x for x in manifest_files),
             'Invalid artifact manifest')
