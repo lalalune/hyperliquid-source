@@ -38,6 +38,17 @@ class ValidateRecords(unittest.TestCase):
         with self.assertRaises(ValueError):
             _validate_records((record(),))
 
+    def test_rejects_missing_or_non_exact_str_keys(self):
+        for key in ('start', 'end', 'source_offset'):
+            row = record(); del row[key]
+            with self.assertRaises(ValueError):
+                _validate_records([row])
+        class Sub(str):
+            pass
+        row = record(); row[Sub('start')] = row.pop('start')
+        with self.assertRaises(ValueError):
+            _validate_records([row])
+
     def test_entry_point_gates_before_any_file_access(self):
         with self.assertRaises(ValueError):
             original_rows(None, None, 'base',
