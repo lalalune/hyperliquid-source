@@ -134,5 +134,22 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_image_data_must_be_exact_bytes(self):
+        class Blob(bytes):
+            pass
+        class Buf(bytearray):
+            pass
+        # Non-exact image data sliced through read_va (and the
+        # empty spell_bytes path) as if it were the pinned bytes.
+        for bad in (Blob(b'ABCD'), bytearray(b'ABCD'), Buf(b'ABCD'),
+                    memoryview(b'ABCD'), 'ABCD', [65, 66, 67, 68]):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                packet.read_va(bad, 0, 2)
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                packet.spell_bytes(bad, [])
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                packet.spell_string(bad, [])
+        self.assertEqual(packet.spell_bytes(b'', []), '')
+
 if __name__ == '__main__':
     unittest.main()
