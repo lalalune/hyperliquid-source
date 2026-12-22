@@ -1,0 +1,14 @@
+[package]
+name = "family_b_bin"
+version = "0.0.0"
+edition = "2021"
+
+[features]
+state_margin = ["family_b/state_margin"]
+json = ["family_b/json"]
+second = ["family_b/second"]
+rmp = ["family_b/rmp"]
+content = ["family_b/content"]
+
+[dependencies]
+family_b = { path = "../l" }
