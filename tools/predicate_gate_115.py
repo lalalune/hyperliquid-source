@@ -30,6 +30,15 @@ def _exact_dict(value, name, keys=()):
     # are required, so unread arms stay unread.
     if type(value) is not dict:
         raise ValueError(f"{name} must be an exact dict")
+    # The documented record has exactly the four fields above:
+    # an unknown key (a non-str, a str subclass, or a plain
+    # extra name) hides beside the modelled record and is
+    # refused, while a subset of the four stays allowed so
+    # unread arms stay unread.
+    for key in value:
+        if type(key) is not str or key not in (
+                "link_value", "value", "threshold", "flag"):
+            raise ValueError(f"{name} has unknown field {key!r}")
     for key in keys:
         if not any(type(k) is str and k == key for k in value):
             raise ValueError(f"{name} is missing field {key}")
