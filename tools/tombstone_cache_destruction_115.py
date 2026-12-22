@@ -383,8 +383,19 @@ def memtable_dtor_order():
 def concurrent_arena_d1(arena):
     """ConcurrentArena D1 (0x5f10180): install the Arena vtable, call
     Arena::~Arena(this+0x60), operator delete[] on *(this+0x48)."""
+    # The arena is the documented plain dict holding the blocks
+    # pointer at +0x48: a non-dict crashes raw on .get, a dict
+    # subclass spells the pointer through its own get, a missing
+    # blocks field silently skips the delete[], and a bool/float/
+    # string spelling (False/0/"" included) is not the pointer
+    # operator delete[] receives. None and the null qword skip it.
+    if type(arena) is not dict or any(
+            type(key) is not str for key in arena) or \
+            set(arena) != {"blocks"}:
+        raise ValueError("arena must be an exact dict with a blocks field")
+    blocks = arena["blocks"]
     trace = ["install_arena_vtable", "arena_dtor"]
-    if arena.get("blocks") is not None:
+    if blocks is not None and _qword("blocks", blocks) != 0:
         trace.append("delete_array_blocks")
     return trace
 
