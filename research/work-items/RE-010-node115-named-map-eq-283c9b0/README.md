@@ -23,8 +23,10 @@ Inferences (model, not proven names):
   48-byte L1Map entries. Named, the key/value types (u64, [u64; 5]) and the field names are
   placeholders that give the same layout. The L1Map definition and its out-of-line eq are copied
   from the foundation packet (its eq is #[inline(never)] there as well).
-- Attribution to action-dispatch follows the FDE-neighbour inference of the residual ledger.
-  The type's owner is not proven. The bcmp and L1Map eq callees are not credited here.
+- Owner (2026-12-22): action-wire. The body is byte-identical, destinations included, to 0x262f480, the
+  registered action-wire `<OutcomeDeployAction as PartialEq>::eq` (RE-010-i3912-action-traits-clone-debug), and its
+  only caller is the action enum PartialEq 0x293a3a0 (owner table: action-wire lead). The earlier attribution to
+  action-dispatch came from the FDE-neighbour inference of the residual ledger. The window id keeps its old name. The bcmp and L1Map eq callees are not credited here.
 
 Negative control: declaring the map before the name changes the comparison order and fails at
 the first relocation field (verify.py --negative).
