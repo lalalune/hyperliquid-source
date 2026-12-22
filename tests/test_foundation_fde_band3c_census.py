@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import struct
 import sys
 import tempfile
 import unittest
@@ -45,6 +46,26 @@ class PacketControls(unittest.TestCase):
                 'prologue_hex=', 'prologue_hex=00', 1), encoding='utf-8')
             with self.assertRaisesRegex(AssertionError, 'manifest mismatch'):
                 census.verify_manifest(packet)
+
+
+class RecordBytesExactTypes(unittest.TestCase):
+    def test_rejects_non_exact_data_and_address(self):
+        data = struct.pack('<I', 4) + b'abcd'
+        section = {'offset': 0, 'address': 0x1000, 'size': len(data)}
+
+        class BytesSubclass(bytes):
+            pass
+
+        class IntSubclass(int):
+            pass
+
+        self.assertEqual(census.record_bytes(data, section, 0x1000), data)
+        for bad_data in (bytearray(data), BytesSubclass(data), memoryview(data)):
+            with self.assertRaisesRegex(TypeError, 'data must be exact bytes'):
+                census.record_bytes(bad_data, section, 0x1000)
+        for bad_address in (IntSubclass(0x1000), True):
+            with self.assertRaisesRegex(TypeError, 'address must be exact int'):
+                census.record_bytes(data, section, bad_address)
 
 
 if __name__ == '__main__':
