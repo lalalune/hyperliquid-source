@@ -294,6 +294,43 @@ class CloseGuardTests(unittest.TestCase):
             self.assertIs(guards[0]["taken"], False)
 
 
+class U64ArgumentTests(unittest.TestCase):
+    def test_u64_arguments_refuse_aliasing_values(self):
+        class Sub(int):
+            pass
+
+        bad = [True, Sub(7), 1.9, -1, 1 << 64, "7", None]
+        for value in bad:
+            with self.subTest(value=repr(value)):
+                with self.assertRaises(ValueError):
+                    m.create_wal(_state(), value, 0, 0)
+                with self.assertRaises(ValueError):
+                    m.create_wal(_state(), 1, value, 0)
+                with self.assertRaises(ValueError):
+                    m.create_wal(_state(), 1, 0, value)
+                with self.assertRaises(ValueError):
+                    m.log_file_name("/tmp/db", value)
+        # Boundary controls: 0 and 2**64 - 1 are exact u64s.
+        self.assertEqual(m.log_file_name("/tmp/db", 0),
+                         "/tmp/db/000000.log")
+        self.assertEqual(
+            m.log_file_name("/tmp/db", (1 << 64) - 1),
+            "/tmp/db/18446744073709551615.log")
+        st = _state()
+        m.create_wal(st, (1 << 64) - 1, 0, (1 << 64) - 1)
+        self.assertEqual(st.new_log[0].params["log_number"],
+                         (1 << 64) - 1)
+
+    def test_preallocate_unread_when_open_fails(self):
+        # Step 6 returns on a non-OK open before the size_t in r8 is
+        # consumed, so a malformed size cannot crash that arm.
+        st = _state(fs=m.FakeFS(script={
+            "new_writable_file": m.IOStatus.io_error("disk full")}))
+        status = m.create_wal(st, 1, 0, -5)
+        self.assertFalse(status.is_ok())
+        self.assertIsNone(st.new_log[0])
+
+
 class CensusTests(unittest.TestCase):
     def test_body_hashes(self):
         data = open(BIN, "rb").read()
