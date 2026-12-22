@@ -9,9 +9,35 @@ def _unique_object(pairs):
     out = {}
     for key, value in pairs:
         if key in out:
-            raise ValueError(f'duplicate key {key!r}')
+            # Static message: a duplicate key may itself carry a lone
+            # surrogate, whose repr would poison the refusal text.
+            raise ValueError('duplicate key')
         out[key] = value
     return out
+
+
+def _require_utf8_text(value):
+    # json.loads accepts lone-surrogate escapes ("\ud800") in keys
+    # and values at any depth. Such text has no UTF-8 spelling, so
+    # it is not a frame this pipe can carry: returning it only
+    # defers the failure to a UnicodeEncodeError wherever the
+    # caller re-encodes the result. Refuse it here, statically.
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if type(item) is str:
+            try:
+                item.encode('utf-8')
+            except UnicodeEncodeError:
+                raise RuntimeError(
+                    'REA stdio server sent a frame with lone-surrogate text'
+                ) from None
+        elif type(item) is dict:
+            for key, nested in item.items():
+                stack.append(key)
+                stack.append(nested)
+        elif type(item) is list:
+            stack.extend(item)
 
 
 def _reject_constant(name):
@@ -36,6 +62,7 @@ def _parse_frame(line):
         raise RuntimeError(f'REA stdio server sent an invalid JSON frame: {error}') from error
     if not isinstance(value, dict):
         raise RuntimeError('REA stdio server sent a non-object JSON frame')
+    _require_utf8_text(value)
     if 'jsonrpc' in value and value['jsonrpc'] != '2.0':
         raise RuntimeError('REA stdio server sent a frame with an unsupported jsonrpc version')
     return value
