@@ -152,5 +152,27 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.frame_finder([respell(good[0], 'end')])
 
+    def test_byte_scan_flag_must_be_exact_bool(self):
+        # byte_scan selects skip-vs-refuse for a wrapped byte-pattern
+        # target, but 1/0/'yes'/None were accepted and silently
+        # treated as False. Exact True/False behave as before.
+        import struct
+        code = b'\xe8' + struct.pack('<i', 0x100 - 5) + b'\x90' * 20
+        lea = b'\x48\x8d\x05' + struct.pack('<i', 0x200 - 7) + b'\x90' * 20
+        for bad in (1, 0, 'yes', None):
+            for fn, args in ((packet.index_calls, (0, code)),
+                             (packet.index_leas, (0, lea)),
+                             (packet.calls_in, (0, code, 0, len(code)))):
+                with self.assertRaises(ValueError):
+                    fn(*args, byte_scan=bad)
+        with self.assertRaises(ValueError):
+            packet.index_calls(0, b'', byte_scan=1)
+        self.assertEqual(packet.index_calls(0, code, byte_scan=True), {0x100: [0]})
+        self.assertEqual(packet.index_calls(0, code, byte_scan=False), {0x100: [0]})
+        self.assertEqual(packet.index_leas(0, lea, byte_scan=True), {0x200: [0]})
+        self.assertEqual(packet.calls_in(0, code, 0, len(code), byte_scan=True),
+                         [(0, 0x100)])
+
+
 if __name__ == '__main__':
     unittest.main()
