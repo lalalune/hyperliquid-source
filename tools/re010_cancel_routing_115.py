@@ -565,12 +565,17 @@ def walk_model(root, graph):
         raise ValueError('walk_model requires exact int root and dict graph')
     """Model selected snapshot-first child ordering on a finite acyclic fixture."""
     trace = []
+    active = set()
     def visit(key):
+        if key in active:
+            raise ValueError('walk_model graph contains a cycle')
         if key not in graph:
             return 0
+        active.add(key)
         children = tuple(graph[key])
         for child in children:
             visit(child)  # The observed caller does not branch on the child return.
+        active.discard(key)
         trace.append(key)  # Finalizer invocation, not proof of committed state.
         return 2
     return visit(root), tuple(trace)
