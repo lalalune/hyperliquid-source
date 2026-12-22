@@ -213,30 +213,39 @@ def bind(data, fdes):
     }
 
 
-def _exact_evidence(value):
+def _exact_evidence(value, _active=None):
     # Evidence is the plain JSON shape bind returns: exact dicts with
     # exact text keys, exact lists, and exact str/int/bool/None leaves.
     # Anything else (tuple, int/bool key, float/NaN, bytes, subclass,
     # lone surrogate) would be silently rewritten by json.dumps or
     # emitted as invalid JSON instead of the pinned evidence shape.
-    if type(value) is dict:
-        for key, item in value.items():
-            if type(key) is not str:
-                raise ValueError('render requires exact text keys')
-            try:
-                key.encode('utf-8')
-            except UnicodeEncodeError:
-                raise ValueError('render requires UTF-8 text keys')
-            _exact_evidence(item)
-    elif type(value) is list:
-        for item in value:
-            _exact_evidence(item)
+    if type(value) is dict or type(value) is list:
+        if _active is None:
+            _active = set()
+        if id(value) in _active:
+            raise ValueError('render requires acyclic evidence values')
+        _active.add(id(value))
+        try:
+            if type(value) is dict:
+                for key, item in value.items():
+                    if type(key) is not str:
+                        raise ValueError('render requires exact text keys')
+                    try:
+                        key.encode('utf-8')
+                    except UnicodeEncodeError:
+                        raise ValueError('render requires UTF-8 text keys')
+                    _exact_evidence(item, _active)
+            else:
+                for item in value:
+                    _exact_evidence(item, _active)
+        finally:
+            _active.discard(id(value))
     elif type(value) is str:
         try:
             value.encode('utf-8')
         except UnicodeEncodeError:
             raise ValueError('render requires UTF-8 text values')
-    elif type(value) not in (int, bool) and value is not None:
+    elif type(value) is not int and type(value) is not bool and value is not None:
         raise ValueError('render requires exact evidence values')
 
 
