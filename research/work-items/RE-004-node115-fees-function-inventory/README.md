@@ -33,15 +33,15 @@ type names, not fees source paths, and would otherwise not be counted.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 425 | 411,338 | 419 (76 raw-equal), 398,166 B |
+| A registered | 426 | 412,511 | 420 (77 raw-equal), 399,339 B |
 | B own-location | 3 | 20,040 | 0 |
 | M owner-inventory | 10 | 52,800 | 0 |
 | C private callee | 9 | 10,418 | 0 |
-| **Counted** | **447** | **494,596** | **419** |
+| **Counted** | **448** | **495,769** | **420** |
 | library, only fees callers | 7 | 9,293 | not counted |
 | open | 3 | 6,859 | not counted |
 
-`total_function_windows` for fees is 447 (76 raw-equal, 343 equal only outside relocations, 28 not compared).
+`total_function_windows` for fees is 448 (77 raw-equal, 343 equal only outside relocations, 28 not compared).
 
 - B: the per-user rate selection `0x2beafb0`, `0x54c2af0` and `0x54c4510` (`l1/src/scaled_vlm.rs`).
 - M: the FeeTracker decoders `0x1ed4320`, `0x40ebcb0` and `0x2f932a0`, `0x4816260`, `0x4816a20`, and the user-state

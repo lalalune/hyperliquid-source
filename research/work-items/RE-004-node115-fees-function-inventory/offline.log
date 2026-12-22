@@ -134,3 +134,14 @@ A windows whose owners.tsv owner is not fees 80 60593
 $ python3 research/work-items/RE-004-node115-fees-function-inventory/excluded.py
 0x549fe10 locations: ['/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs']
   caller 0x5001c10 - dex-registry:vendored-crates
+
+## 2026-12-22 refresh: new registered fees window 0x3d3b6c0 (node115-fees-schedule-scan-3d3b6c0, 1,173 B)
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/inventory.py --write
+{"functions": 448, "bytes": 495769, "compared": 420, "raw_equal": 77, "normalized_only": 343, "compared_bytes": 399339}
+{"functions": 426, "bytes": 412511, "compared": 420, "raw_equal": 77, "compared_bytes": 399339}
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/verify.py
+ "negative_controls": {
+  "drop_one_seed_breaks_C": true,
+  "shift_C_start_rejected": true
+ }
+}
