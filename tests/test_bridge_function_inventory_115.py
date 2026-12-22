@@ -29,6 +29,7 @@ class BridgeFunctionInventory115Test(unittest.TestCase):
         self.assertEqual(rows["0x5afedf0"][3], "B")
         self.assertNotIn("0x368c5b0", rows)
         self.assertNotIn("0x1f33910", rows)
+        self.assertNotIn("0x422e0f0", rows)
 
     @unittest.skipUnless(TARGET.is_file() and TARGET.stat().st_size > 1 << 20, "node #115 binary not present")
     def test_verify_against_binary(self) -> None:

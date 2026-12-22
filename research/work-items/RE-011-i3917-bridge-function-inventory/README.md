@@ -38,24 +38,23 @@ verdict, and [summary.json](summary.json) holds the totals.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 342 | 311,495 | 342 (151 raw-equal) |
+| A registered | 341 | 311,108 | 341 (151 raw-equal) |
 | B own-location | 2 | 5,018 | 0 |
 | M owner-inventory | 3 | 40,298 | 0 |
 | E dispatch-entry | 3 | 4,332 | 0 |
-| C private callee | 3 | 4,090 | 0 |
-| **Counted** | **353** | **365,233** | **342** |
+| C private callee | 2 | 3,672 | 0 |
+| **Counted** | **351** | **364,428** | **341** |
 | library, only bridge callers | 17 | 23,109 | not counted |
 | open | 3 | 2,601 | not counted |
 
-`total_function_windows` for bridge is 353 in `research/progress.json`; `raw_equal_bodies` 151 and
-`normalized_only_bodies` 191 are the compared A rows. 11 functions (53,738 B) are not compared:
+`total_function_windows` for bridge is 351 in `research/progress.json`; `raw_equal_bodies` 151 and
+`normalized_only_bodies` 190 are the compared A rows. 10 functions (53,320 B) are not compared:
 
 - B: the statistics pair `0x5afedf0`, `0x5aff7c0` (2,509 B each).
 - M: the rmp Bridge2 `any_inner` reader `0x30f5f90` (19,433 B), the Bridge2 `visit_seq` copy `0x2f84690` (4,053 B)
   and the second JSON Bridge2 reader `0x40b5b20` (16,812 B).
 - E: `0x44d6400` (636 B), `0x44d69f0` (2,080 B), `0x44d7210` (1,616 B).
-- C: `0x368a570` (1,884 B, called by `0x44d7f10`), `0x53758a0` (1,788 B, called by the statistics pair),
-  `0x4351520` (418 B, called by `0x422e0f0`; owners.tsv has it as a staking lead).
+- C: `0x368a570` (1,884 B, called by `0x44d7f10`) and `0x53758a0` (1,788 B, called by the statistics pair).
 
 The compared counts read `research/catalogue/byte-coverage.json` after a local `make catalogue` on the commit in
 [offline.log](offline.log); the committed catalogue is regenerated on main by the central job.
@@ -70,8 +69,8 @@ the seed a C row is called from, and moving a C start by 4 bytes, are both rejec
 [checks.py](checks.py) uses the registry and earlier packets:
 
 - Every caller of the three E rows is a registered action-dispatch window.
-- The 365 rows of [RE-011 bridge mapped inventory](../RE-011-node115-bridge-mapped-inventory/README.md): 233 are A
-  here; 61 are registered under bridge with a dependency tag; 36 are registered under other components; 13 (21,500 B)
+- The 365 rows of [RE-011 bridge mapped inventory](../RE-011-node115-bridge-mapped-inventory/README.md): 232 are A
+  here; 61 are registered under bridge with a dependency tag; 37 are registered under other components; 13 (21,500 B)
   are bridge leads in owners.tsv that no rule here admits; the others are proved or led elsewhere (for example the
   tracker inserts `0x368c5b0` and `0x368d380`, proved `l1-shared` by the Location `l1/src/raw_signature_tracker.rs:231`).
 - Every open function of issue #3917, and where it is now.
@@ -85,12 +84,20 @@ evm by own type and [RE-011 evm function ownership](../RE-011-node115-evm-functi
 evm/intrinsic. It was moved to evm in c3b9a57ab7 (row in `RE-001-node115-function-owners/moved-windows.tsv`), before
 this inventory was taken.
 
+`0x422e0f0` (387 B, the stake quorum predicate `2 * total < 3 * voted`) was registered under bridge with the label
+`has_bridge_quorum`. Its only caller (direct, address or GOT) is `0x36c7f70`, which owners.tsv proves staking by its own
+Location `l1/src/staking.rs:185`; [RE-008 staking jailing](../RE-008-node115-staking-jailing/README.md) and
+[RE-001 staking row comparison](../RE-001-node115-staking-row-comparison/README.md) treat it as that function's
+weight comparison. It has no Location of its own, so the evidence is the caller rule (weak, see RE-001 function owners)
+and the staking packets. It is moved to staking with this packet (row in `moved-windows.tsv`); its private callee
+`0x4351520` (418 B) then leaves this inventory too.
+
 ## Limits
 
 - A lower bound. Functions without a Location, own type or caller path to a seed are not found. The 13 old-inventory
   leads above and the 17 library rows called only by bridge are not counted.
 - E rests on the registry owner of the callers (action-dispatch) and on calling a bridge row; it is an inference that a
-  handler called only by the dispatcher and calling bridge code is bridge code. Without E the count is 350.
+  handler called only by the dispatcher and calling bridge code is bridge code. Without E the count is 348.
 - The owners of A windows are the registry's; owners.tsv is the 2026-12-17 snapshot.
 - GOT callers are counted only in this packet; the shared RE-001 decoder is unchanged.
 

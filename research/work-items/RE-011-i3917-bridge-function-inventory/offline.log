@@ -1,15 +1,15 @@
 $ git rev-parse HEAD
-606e2ae436c39a892c52b86def855bd7962104a1
+72ea49b4f3439a9aab0c8f76dd0297dec7868e1d
 $ make catalogue   (local regeneration so that the compared counts include 0x1e75780 and the 0x1f33910 move; catalogue not committed)
 $ python3 research/work-items/RE-011-i3917-bridge-function-inventory/inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 342,
-   "bytes": 311495,
-   "compared": 342,
+   "functions": 341,
+   "bytes": 311108,
+   "compared": 341,
    "raw_equal": 151,
-   "compared_bytes": 311495
+   "compared_bytes": 311108
   },
   "B own-location": {
    "functions": 2,
@@ -19,8 +19,8 @@ $ python3 research/work-items/RE-011-i3917-bridge-function-inventory/inventory.p
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 3,
-   "bytes": 4090,
+   "functions": 2,
+   "bytes": 3672,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -55,20 +55,20 @@ $ python3 research/work-items/RE-011-i3917-bridge-function-inventory/inventory.p
   }
  },
  "total_function_windows": {
-  "functions": 353,
-  "bytes": 365233,
-  "compared": 342,
+  "functions": 351,
+  "bytes": 364428,
+  "compared": 341,
   "raw_equal": 151,
-  "normalized_only": 191,
-  "compared_bytes": 311495
+  "normalized_only": 190,
+  "compared_bytes": 311108
  }
 }
 $ python3 research/work-items/RE-011-i3917-bridge-function-inventory/verify.py
 {
- "rows": 373,
+ "rows": 371,
  "counted": {
-  "functions": 353,
-  "bytes": 365233
+  "functions": 351,
+  "bytes": 364428
  },
  "failures": [],
  "failure_count": 0,
@@ -83,7 +83,7 @@ E rows and their callers
   0x44d69f0 2080 callers 0x296e160 0x2c1edc0 0x551d430 0x552e1c0 0x58c2cc0 0x58c2e10 all action-dispatch
   0x44d7210 1616 callers 0x2bdbaa0 0x2c103b0 0x54fe9b0 0x553d9f0 0x55f99b0 0x55faa80 all action-dispatch
 earlier mapped inventory rows by place now (functions, bytes)
-  233 154721 inventory A registered 0x154d390 0x155c8d0 0x155cd10 0x1603620
+  232 154334 inventory A registered 0x154d390 0x155c8d0 0x155cd10 0x1603620
   31 37912 registered bridge:rust-alloc 0x1533700 0x1533a00 0x34c8cd0 0x34e97b0
   25 8506 registered bridge:vendored-crates 0x293d430 0x293e600 0x293e660 0x293ece0
   13 21500 not counted, owners.tsv component:bridge lead inventory 0x14ceb60 0x155ca60 0x29a0440 0x29a0530
@@ -109,6 +109,7 @@ earlier mapped inventory rows by place now (functions, bytes)
   1 812 registered action-dispatch 0x283cc50
   1 394 registered assets 0x51fb310
   1 1001 registered exchange 0x4de1990
+  1 387 registered staking 0x422e0f0
 issue 3917 items
   0x5afedf0 inventory B own-location
   0x5aff7c0 inventory B own-location
