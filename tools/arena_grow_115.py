@@ -423,8 +423,16 @@ class ArenaGrow:
         or past its materialized slots) were truncated or
         walked into a refusal only after the append landed, and
         two slots spelling one chunk walked its descriptors
-        twice.  Wide spellings read at native width, as every
-        modelled field does.  ``aux_throw`` keeps the native
+        twice.  The materialized map array and every node chunk
+        in the span must also fit below the top of the address
+        space: no allocation spells storage wrapping past
+        2**64, and a wrapping chunk made elements() silently
+        drop its live descriptors (or refuse after grow had
+        already landed and advanced ``used``), while a wrapping
+        map or chunk tail let a producer result alias the
+        wrapped tail as fresh storage.  Wide spellings read at
+        native width, as every modelled field does.
+        ``aux_throw`` keeps the native
         order for fabricated field arithmetic: the auxiliary
         path throws its length_error / allocation-length
         exceptions from the fields alone before any slot is
@@ -435,6 +443,10 @@ class ArenaGrow:
         if type(slots) is not list:
             raise ValueError("map_slots is not a list: %r" % (slots,))
         map_address = _field(self, "map_address")
+        if map_address + 8 * len(slots) > (1 << 64):
+            raise ValueError(
+                "map array wraps past the top of the address "
+                "space")
         indices = {}
         for name in ("start", "finish"):
             delta = (_field(self, name + "_node") - map_address) & U64
@@ -465,6 +477,10 @@ class ArenaGrow:
             if chunk in seen:
                 raise ValueError(
                     "map slots spell one node chunk twice")
+            if chunk + NODE_BYTES > (1 << 64):
+                raise ValueError(
+                    "map slot %d node chunk wraps past the top "
+                    "of the address space" % index)
             seen.add(chunk)
 
     def _live_descriptors(self, aux_throw=False):
@@ -481,9 +497,20 @@ class ArenaGrow:
         elements() silently walked past the missing descriptors
         (a whole middle node's 32 descriptors dropped, while
         the auxiliary path's element count still counted them).
-        Only presence is checked here; the spelling of the
-        descriptors that are present is the contents gate's
-        surface.  ``aux_throw`` keeps the native order for
+        Presence is checked here, and so is the region each
+        live descriptor spells: the producer only ever installs
+        a nonzero address with a nonzero length, fitting below
+        the top of the address space and aliasing no deque
+        storage (the same spelling the mmap freshness gate
+        requires of a fresh result), so a live descriptor
+        spelling a null, empty, wrapping, or deque-aliasing
+        region is one no grow installed -- yet grow appended
+        past it and elements() returned it as arena storage a
+        later destroy would munmap out from under the deque.
+        Region-versus-region overlap is not gated: the hook
+        contract lets two grows return one address.  Stale
+        descriptors outside the live range are not read.
+        ``aux_throw`` keeps the native order for
         fabricated field arithmetic, exactly as in
         ``_iterator_chunks``: the auxiliary path throws its
         length_error / allocation-length exceptions from the
@@ -527,6 +554,37 @@ class ArenaGrow:
                     raise ValueError(
                         "live descriptor slot %d of map slot %d "
                         "holds no descriptor" % (offset, index))
+                self._live_region(contents[offset], index, offset)
+
+    def _live_region(self, descriptor, index, offset):
+        """Refuse a live descriptor spelling no produced region."""
+        if type(descriptor) is not tuple or len(descriptor) != 2 \
+                or type(descriptor[0]) is not int \
+                or type(descriptor[1]) is not int:
+            raise ValueError(
+                "live descriptor slot %d of map slot %d holds "
+                "no region descriptor" % (offset, index))
+        address = descriptor[0] & U64
+        length = descriptor[1] & U64
+        if address == 0 or length == 0 \
+                or address + length > (1 << 64):
+            raise ValueError(
+                "live descriptor slot %d of map slot %d spells "
+                "no produced region" % (offset, index))
+        slots = _slot(self, "map_slots")
+        live = [(_field(self, "map_address"), 8 * len(slots))]
+        map_address = _field(self, "map_address")
+        start_index = ((_field(self, "start_node") - map_address)
+                       & U64) // 8
+        finish_index = ((_field(self, "finish_node") - map_address)
+                        & U64) // 8
+        for slot_index in range(start_index, finish_index + 1):
+            live.append((self._map_slot(slot_index), NODE_BYTES))
+        for base, span in live:
+            if address < base + span and base < address + length:
+                raise ValueError(
+                    "live descriptor slot %d of map slot %d "
+                    "aliases live deque storage" % (offset, index))
 
     def _aux_throws(self):
         """Whether the auxiliary path throws from the fields
@@ -562,11 +620,14 @@ class ArenaGrow:
                                   - _field(self, "start_cur"), 4))
         return total
 
-    def _fresh_allocation(self, address, nbytes, what):
-        """Refuse an operator_new result spelling no fresh storage.
+    def _fresh_allocation(self, address, nbytes, what,
+                          source="operator new"):
+        """Refuse a producer result spelling no fresh storage.
 
         The throwing operator new either raises BadAlloc or
-        returns storage that aliases nothing live: never null,
+        returns storage that aliases nothing live, and the
+        anonymous mmap producer likewise returns a fresh
+        mapping or MAP_FAILED: never null,
         never the map array, never a node chunk in the
         start..finish span, and never wrapping past the top of
         the address space.  Without this gate a null or
@@ -582,11 +643,17 @@ class ArenaGrow:
         Refusing here, before the result is installed or the
         old map is deleted, keeps the object unchanged apart
         from any map reallocation that already landed (exactly
-        as a BadAlloc from the chunk allocation does).
+        as a BadAlloc from the chunk allocation does).  The
+        same gate on the mmap result keeps a region spelling
+        the map array or a live chunk (or wrapping past the
+        top of the address space) from being appended and
+        returned as fresh arena storage the caller then writes
+        over the deque itself, and that a later destroy would
+        munmap out from under the deque.
         """
         if address == 0 or address + nbytes > (1 << 64):
             raise ValueError(
-                "operator new result spells no fresh %s" % what)
+                "%s result spells no fresh %s" % (source, what))
         slots = _slot(self, "map_slots")
         if type(slots) is not list:
             raise ValueError("map_slots is not a list: %r" % (slots,))
@@ -598,7 +665,7 @@ class ArenaGrow:
         for base, length in live:
             if address < base + length and base < address + nbytes:
                 raise ValueError(
-                    "operator new result aliases live deque storage")
+                    "%s result aliases live deque storage" % source)
 
     def _append_aux(self, slot):
         """push_back_aux: finish node has one free slot left.
@@ -767,6 +834,16 @@ class ArenaGrow:
             aux_throw = aux and self._aux_throws()
             self._iterator_chunks(aux_throw)
             self._live_descriptors(aux_throw)
+            if not aux_throw:
+                try:
+                    self._fresh_allocation(result, size, "region",
+                                           source="mmap")
+                except ValueError:
+                    # The result spells storage the deque already
+                    # owns, so the cleanup pad must not munmap
+                    # it: drop the slot before refusing.
+                    slot = (0, 0)
+                    raise
             if aux:
                 _hook(hooks, "operator_new")
             tracker = _slot(self, "notify")

@@ -52,6 +52,8 @@ def sha(raw):
 
 
 def sections(data):
+    if type(data) is not bytes:
+        raise ValueError('sections requires exact bytes data')
     check(data[:4] == b'\x7fELF', 'not an ELF')
     e_shoff = struct.unpack_from('<Q', data, 0x28)[0]
     e_shentsize = struct.unpack_from('<H', data, 0x3a)[0]

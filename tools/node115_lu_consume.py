@@ -57,6 +57,8 @@ def fail(msg):
 
 
 def elf_sections(data):
+    if type(data) is not bytes:
+        raise ValueError("elf_sections requires exact bytes data")
     e_shoff = struct.unpack_from("<Q", data, 0x28)[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 0x3A)
     secs = []

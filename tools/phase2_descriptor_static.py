@@ -351,6 +351,12 @@ def second_structure_payload(branch):
 
 
 def read(data, va, n):
+    # A negative n passed the range test from outside the section and
+    # returned no bytes; a bool va or n was read as 0 or 1.
+    if type(va) is not int or type(n) is not int:
+        raise TypeError('read requires exact int va and n')
+    if n <= 0:
+        raise ValueError('read requires positive n')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va
                and va + n <= s['address'] + s['size']]

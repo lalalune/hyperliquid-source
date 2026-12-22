@@ -34,6 +34,17 @@ def require(ok, message):
 
 
 def text_at(data, start, size):
+    # Callers may hand over a mutated bytearray/memoryview image;
+    # that is the same input bytes, so normalise before parsing.
+    # Anything else (e.g. an int or a list of ints) is not an image
+    # and must not be spelled as ELF bytes via bytes(data).
+    # Identity, not membership: `type(data) in (...)` would honour a
+    # lying metaclass __eq__ and let a fake reach bytes(data).
+    require(type(data) is bytes or type(data) is bytearray
+            or type(data) is memoryview,
+            "image must be exact bytes, bytearray, or memoryview")
+    if type(data) is not bytes:
+        data = bytes(data)
     text, = (s for s in sections(data) if s["name"] == ".text")
     delta = start - text["address"]
     require(0 <= delta and delta + size <= text["size"], "outside .text")

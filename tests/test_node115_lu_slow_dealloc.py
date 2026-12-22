@@ -133,7 +133,8 @@ class TestSlowDealloc(unittest.TestCase):
                   "full.hex", "full.objdump.txt",
                   "page.hex", "page.objdump.txt",
                   "../../../tools/node115_lu_slow_dealloc.py",
-                  "../../../tests/test_node115_lu_slow_dealloc.py"}
+                  "../../../tests/test_node115_lu_slow_dealloc.py",
+                  "../../../tests/test_node115_lu_slow_dealloc_identity.py"}
         self.assertEqual(set(listed), expect)
         for path, digest in listed.items():
             blob = (PACKET / path).read_bytes()
