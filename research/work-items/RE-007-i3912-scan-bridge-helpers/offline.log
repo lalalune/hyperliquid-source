@@ -1,22 +1,69 @@
 $ rustc +1.95.0 --version
 rustc 1.95.0 (59807616e 2026-04-14)
-$ python3 research/work-items/RE-007-i3912-scan-bridge-helpers/check.py --out <new directory>
-    Finished `release` profile [optimized] target(s) in 39.42s
+$ python3 research/work-items/RE-007-i3912-scan-bridge-helpers/check.py --out <new directory> --write
+    Finished `release` profile [optimized] target(s) in 34.78s
 node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
- 710 B   9 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h696bdc76a29ff555E
+ 657 B   9 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h52d22c7ecaef0a69E
+       census ['0x3ec10b0']
+       0x3ec10b0 rayon 1.10.0 bridge_producer_consumer::helper<DrainProducer<(&User, &V)>, FilterMapConsumer<ListVecConsumer, F>> for a Vec of 16-byte (&key, &value) pairs (vec::IntoIter::with_producer 0x457da80) filtered into 22-byte rows (key, u8, u8) (stand-in closure; only the item size, the out-of-line consume and the row size reach this body): FilterMapFolder::consume 0x3876b80, ListVecFolder::complete 0x35c3840, join through in_worker 0x3b922f0, reached from par_extend 0x3d9dda0 for the L1Map collect 0x3c6d480: 621 of 621 bytes outside relocation fields equal, 621 raw-equal of 657
+ 673 B   9 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17ha70f696dd362cef8E
+       census []
+ 714 B   9 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17hd09a51949ad29c6dE
+       census ['0x3ebf2d0']
+ 710 B   9 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h520788729ca350a7E
        census ['0x3ebf5a0']
        0x3ebf5a0 rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<Bucket<User, V>>, MapConsumer<FilterMapConsumer<ListVecConsumer, F>, Bucket::refs>> for an IndexMap scan collected into 104-byte rows with a Vec of 72-byte elements at 0x18, buckets of 0x98 bytes (stand-in closure and row fields; only bucket stride, row size and row drop reach this body): fold_with 0x3914040, ListVecFolder::complete 0x35c3610, join through in_worker 0x3b914c0, reached from par_extend 0x3d9cb20 for the L1Map collect 0x3c6d940: 674 of 674 bytes outside relocation fields equal, 674 raw-equal of 710
- 710 B   9 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h090ab272e1b1abb4E
+ 622 B   9 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h0c1865fab5430ad4E
+       census ['0x3ebfb40']
+       0x3ebfb40 rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<Bucket<User, V>>, MapConsumer<FilterMapConsumer<ListVecConsumer, F>, Bucket::refs>> for an IndexMap scan collected into 20-byte rows (alignment 1, no drop; the user keys), buckets of 0x70 bytes (stand-in closure and row fields; only bucket stride, row size and row drop reach this body): fold_with 0x3914f90, ListVecFolder::complete 0x35c3b40, join through in_worker 0x3b92150, reached from par_extend 0x3d9e390 for the L1Map collect 0x3c6d7b0: 586 of 586 bytes outside relocation fields equal, 586 raw-equal of 622
+ 710 B   9 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h91f853c741608cf8E
        census ['0x3ebf870']
        0x3ebf870 rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<Bucket<User, V>>, MapConsumer<FilterMapConsumer<ListVecConsumer, F>, Bucket::refs>> for an IndexMap scan collected into 64-byte rows with an Option<Vec<16-byte>> at 0x18, buckets of 0x70 bytes (stand-in closure and row fields; only bucket stride, row size and row drop reach this body): fold_with 0x3914680, ListVecFolder::complete 0x35c3e40, join through in_worker 0x3b90e10, reached from par_extend 0x3d9c7d0 for the L1Map collect 0x3c6dac0: 674 of 674 bytes outside relocation fields equal, 674 raw-equal of 710
- 714 B   9 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h3897b8c5e50c4889E
-       census ['0x3ebf2d0']
-bodies.bin bc3d0bc934f0f09049e1c6466efb7eddbe2782f611d00371ecf744a67f5d6eb9
-records.json ee0686302b230dab8d9c792bd6029117bc476794edef6afd5e95315378ff295a
+ 600 B   9 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h2110b3aa7d749d08E
+       census ['0x3ec0620']
+       0x3ec0620 rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<Bucket<User, V>>, MapConsumer<FilterMapConsumer<ListVecConsumer, F>, Bucket::refs>> for an IndexMap scan collected into 56-byte rows with an enum (Vec of 16-byte or BTreeMap) at 0x18, buckets of 0x70 bytes (stand-in closure and row fields; only bucket stride, row size and row drop reach this body): fold_with 0x3915260, ListVecFolder::complete 0x35c3710, join through in_worker 0x3b90ee0, reached from par_extend 0x3d9d790 for the L1Map collect 0x3c6e0e0: 564 of 564 bytes outside relocation fields equal, 565 raw-equal of 600
+ 343 B   7 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h079bb76833a73a8fE
+       census ['0x3ec18c0']
+       0x3ec18c0 rayon 1.10.0 bridge_producer_consumer::helper<IterMutProducer<Bucket<User, V>>, ForEachConsumer<F>> for a parallel for_each over IndexMap values that updates the field at value offset 0x28 in place (call 0x3674a40 with the field and a u32 captured by reference), buckets of 0x98 bytes (stand-in value type and field; only bucket stride, field offset and callee reach this body): join through in_worker 0x3b91cb0, reached from the assets driver 0x44732a0: 315 of 315 bytes outside relocation fields equal, 315 raw-equal of 343
+ 337 B   7 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h41a1d0a08cd63ec8E
+       census ['0x3ec1a20']
+       0x3ec1a20 rayon 1.10.0 bridge_producer_consumer::helper<IterMutProducer<Bucket<User, V>>, ForEachConsumer<F>> for a parallel for_each over IndexMap values that updates the field at value offset 0x20 in place (call 0x3674a40 with the field and a u32 captured by reference), buckets of 0x70 bytes (stand-in value type and field; only bucket stride, field offset and callee reach this body): join through in_worker 0x3b91230, reached from bridge 0x3ddbb40 of the risk function 0x3bfa110: 309 of 309 bytes outside relocation fields equal, 309 raw-equal of 337
+bodies.bin 8c4b97c1b3b6f9cfe157d9a95a2eae4b141742d46dc3d51dcf7d02c52b856054
+records.json 50b3146cc3efd413627cdbd8293467c10120bce6015578985b1a0382f98b8b88
+registered 7 windows, 3979 bytes
 $ python3 ~/bin/overlaps.py
 (no output: no overlapping node115 windows)
 
-Negative results: scratch sweep of [profile.release] codegen-units (root, deps) with the same main.rs, before the
+$ near.py <build of the --write run above> bridge_producer_consumer6helper 0x3ebf010   (scratch comparison tool, not in the repo)
+Near miss, same build: node 115 0x3ebf010 against the nearest probe bridge helpers, as (size difference, bytes
+differing outside relocation fields, probe size, object):
+0x3ebf010 689
+    (16, 538, 673, 'scan_bridge_probe-32a5b795a61fec49.scan_
+    (21, 603, 710, 'scan_bridge_probe-32a5b795a61fec49.scan_
+
+Negative results, second sweep (previous revision, five scans, before module sweep, [profile.release] codegen-units of the probe crate,
+deps at 256; per count: set the first codegen-units line of probe/Cargo.toml, run check.py --out DIR and read its
+census lines): node 115 helpers whose census finds a probe helper of equal bytes outside relocation fields.
+cgu 1: 0 of 5 
+cgu 2: 0 of 5 
+cgu 3: 0 of 5 
+cgu 4: 0 of 5 
+cgu 5: 0 of 5 
+cgu 6: 0 of 5 
+cgu 7: 0 of 5 
+cgu 8: 5 of 5 0x3ebf2d0 0x3ebf5a0 0x3ebf870 0x3ebfb40 0x3ec0620
+cgu 9: 0 of 5 
+cgu 10: 0 of 5 
+cgu 11: 0 of 5 
+cgu 12: 0 of 5 
+cgu 13: 0 of 5 
+cgu 14: 0 of 5 
+cgu 16: 0 of 5 
+cgu 20: 0 of 5 
+cgu 24: 0 of 5 
+cgu 32: 0 of 5 
+
+Negative results, first sweep (first revision, three scans): scratch sweep of [profile.release] codegen-units (root, deps) with the same main.rs, before the
 rename to scan-bridge-probe. Columns per target 0x3ebf2d0 0x3ebf5a0 0x3ebf870: (size difference, differing bytes outside
 relocation fields, probe body size) of the nearest probe helper.
 8 8:     (16, 534, 69     (12, 534, 69     (12, 519, 69 
