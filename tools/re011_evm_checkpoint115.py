@@ -475,6 +475,15 @@ def split_es_key(key, prefix, first_size, second_size):
 
 def first_missing(mask, ordered_names):
     """Model the checked post-map presence tests, not earlier parser errors."""
+    if type(ordered_names) not in (tuple, list):
+        raise ValueError('first_missing requires tuple/list ordered_names')
+    for name in ordered_names:
+        if type(name) is not str:
+            raise ValueError('first_missing requires exact str names')
+        try:
+            name.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('first_missing names must be UTF-8 text') from None
     if type(mask) is not int or mask < 0 or mask >= (1 << len(ordered_names)):
         raise ValueError('invalid field-presence mask')
     return next((name for index, name in enumerate(ordered_names) if not (mask >> index) & 1), None)
