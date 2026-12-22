@@ -56,7 +56,7 @@ def _qword(name, value):
     # 3-byte source size as 0), so refuse it instead of letting
     # the spelling drive the copy/allocation.
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -70,7 +70,7 @@ def _exact_bytes(data, name):
         # A strided/multi-dimensional view would be compacted or
         # flattened by bytes(), spelling contents the caller
         # never supplied.
-        raise ValueError("%s is not exact bytes: %r" % (name, data))
+        raise ValueError("%s is not exact bytes" % name)
     return bytes(data)
 
 
@@ -104,8 +104,7 @@ def _ptr_kind(ptr):
         return "null"
     if type(ptr) is HeapBuffer:
         return "heap"
-    raise ValueError("string pointer is not a modelled pointer: %r"
-                     % (ptr,))
+    raise ValueError("string pointer is not a modelled pointer")
 
 
 def _check_heap_buffer(buf):
