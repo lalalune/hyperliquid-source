@@ -60,6 +60,8 @@ class Reject(Exception):
 
 
 def u64(x):
+    if type(x) is not int:
+        raise ValueError('u64 requires exact int value')
     return x & MASK
 
 

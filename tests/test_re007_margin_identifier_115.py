@@ -345,5 +345,16 @@ class SpecDomainsTest(unittest.TestCase):
 
 
 
+class ExactU64GuardTests(unittest.TestCase):
+    def test_u64_rejects_non_exact_int(self):
+        class Word(int):
+            pass
+        self.assertEqual(T.u64(5), 5)
+        self.assertEqual(T.u64(-1), (1 << 64) - 1)
+        for bad in (True, Word(5)):
+            with self.assertRaisesRegex(ValueError, "exact int"):
+                T.u64(bad)
+
+
 if __name__ == '__main__':
     unittest.main()
