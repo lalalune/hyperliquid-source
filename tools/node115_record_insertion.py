@@ -95,6 +95,8 @@ class Image:
 
     def offset(self, va, size=1):
         _require_fields(self, "sections")
+        if type(va) is not int or type(size) is not int:
+            raise ValueError('Image.offset requires exact int va and size')
         rows = [s for s in self.sections if s['type'] != 8 and s['address'] <= va
                 and va + size <= s['address'] + s['size']]
         require(len(rows) == 1, 'ambiguous or missing file-backed mapping')
