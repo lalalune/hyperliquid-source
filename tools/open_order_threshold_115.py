@@ -144,6 +144,8 @@ class Insn:
 def signed(val, bits):
     if type(val) is not int or type(bits) is not int:
         raise ValueError('signed requires exact int val/bits')
+    if bits not in (8, 16, 32, 64) or not 0 <= val < (1 << bits):
+        raise ValueError('signed requires a native-width unsigned val')
     return val - (1 << bits) if val >> (bits - 1) & 1 else val
 
 
