@@ -462,6 +462,96 @@ impl Book {
         }
     }
 
+    /// Per-owner FIFO queue of tracked reduce-only order IDs (may include
+    /// recently unlinked IDs until the next post-fill reconciliation pass).
+    pub fn reduce_only_order_ids(&self, user: &UserAddress) -> Vec<u64> {
+        self.reduce_only_orders
+            .get(user)
+            .map(|q| q.iter().map(|&(oid, _)| oid).collect())
+            .unwrap_or_default()
+    }
+
+    /// Reconcile a single user's resting reduce-only FIFO queue after fills
+    /// (`#115` `0x5904633..0x5905013` + `0x5b7f350` + `0x5192060`).
+    fn reconcile_reduce_only_for_user(
+        &mut self,
+        user: UserAddress,
+        risk: &impl BookRiskOracle,
+        cancelled_resting: &mut Vec<(u64, RestingCancelReason)>,
+        sink: &mut impl OverflowSink,
+    ) -> Result<(), SlabError> {
+        let mut queue = self.take_reduce_only_orders(&user);
+        if queue.is_empty() {
+            return Ok(());
+        }
+        // Drop stale unlinked IDs before querying `signed_position` (`0x5b7f350` / `0x5904ab0`).
+        queue.retain(|&(oid, _)| self.oid_to_slot.contains_key(&oid));
+        if queue.is_empty() {
+            return Ok(());
+        }
+
+        let pos = risk.signed_position(&user);
+        let pos_raw = pos.raw();
+        let mut cancel_oids = Vec::new();
+        queue.retain(|&(oid, _)| {
+            let Some(order) = self.get_order(oid) else {
+                return false;
+            };
+            if pos_raw == 0 || (pos_raw > 0) != (order.side == Side::Ask) {
+                cancel_oids.push(oid);
+                return false;
+            }
+            true
+        });
+
+        let limit = pos.abs_sz().raw();
+        let mut total = Sz(0);
+        for &(oid, cap) in &queue {
+            let Some(cur_sz) = self.get_order(oid).map(|o| o.sz.raw()) else {
+                continue;
+            };
+            let target = cur_sz.min(limit).min(cap.map_or(limit, |sz| sz.raw()));
+            if cur_sz > target {
+                self.reduce_resting_size(oid, Sz(cur_sz - target), sink);
+            }
+            total = total.sat_add(Sz(target), sink);
+        }
+
+        while total.raw() > limit {
+            let Some(&(oid, _)) = queue.front() else {
+                break;
+            };
+            let excess = total.raw() - limit;
+            let Some(cur_sz) = self.get_order(oid).map(|o| o.sz.raw()) else {
+                queue.pop_front();
+                continue;
+            };
+            if cur_sz > excess {
+                self.reduce_resting_size(oid, Sz(excess), sink);
+                break;
+            }
+            queue.pop_front();
+            cancel_oids.push(oid);
+            total = Sz(total.raw() - cur_sz);
+        }
+
+        self.restore_reduce_only_orders(user, queue);
+
+        for oid in cancel_oids {
+            if let Some(slot) = self.oid_to_slot.get(&oid).map(|s| s.index) {
+                let resting = self
+                    .slab
+                    .get(slot)
+                    .expect("queued reduce-only order still linked")
+                    .clone();
+                let key = resting.side.signed_price_key(resting.limit_px.raw());
+                self.unlink_resting_slot(resting.side, key, slot, &resting, sink)?;
+                cancelled_resting.push((oid, RestingCancelReason::ReduceOnly));
+            }
+        }
+        Ok(())
+    }
+
     /// Resting orders belonging to `user`, sorted deterministically by ascending `oid`.
     pub fn open_orders_for_user(&self, user: &UserAddress) -> Vec<&OrderRecord> {
         let Some(slots) = self.user_slots.get(user) else {
@@ -816,44 +906,53 @@ impl Book {
                 .map_err(InsertError::Slab)?;
         }
 
-        if taker_limited {
-            return Ok(InsertOutcome {
-                status: OrderStatus::TakerLimit {
-                    filled: Sz(req.sz.raw() - remaining.raw()),
-                    cancelled: remaining,
-                },
-                fills,
-                cancelled_resting,
-            });
+        if is_ioc && fills.is_empty() {
+            // `#115` `0x590416e..0x590419d`: an IOC/Market order whose sweep
+            // unlinked makers without executing any fill rejects as `IocCancel`
+            // (reason `0x8000_0000_0000_0008`), keeping those unlinks applied.
+            return Err(InsertError::IocCancel);
         }
 
-        // Rest or cancel unfilled remainder based on TIF.
-        if remaining.is_zero() {
-            return Ok(InsertOutcome {
-                status: OrderStatus::Filled,
-                fills,
-                cancelled_resting,
-            });
-        }
-        if is_ioc {
+        let mut status = if taker_limited {
+            OrderStatus::TakerLimit {
+                filled: Sz(req.sz.raw() - remaining.raw()),
+                cancelled: remaining,
+            }
+        } else if remaining.is_zero() {
+            OrderStatus::Filled
+        } else if is_ioc {
             let filled = Sz(req.sz.raw() - remaining.raw());
-            return Ok(InsertOutcome {
-                status: OrderStatus::IocRemainderCancelled {
-                    filled,
-                    cancelled: remaining,
-                },
-                fills,
-                cancelled_resting,
-            });
-        }
-
-        self.append_resting(&req, remaining, None, sink)?;
-
-        Ok(InsertOutcome {
-            status: OrderStatus::Resting {
+            OrderStatus::IocRemainderCancelled {
+                filled,
+                cancelled: remaining,
+            }
+        } else {
+            self.append_resting(&req, remaining, None, sink)?;
+            OrderStatus::Resting {
                 oid: req.oid,
                 remaining,
-            },
+            }
+        };
+
+        // `#115` `0x5904633..0x5905013`: reconcile every fill-affected user's
+        // resting reduce-only FIFO queue in ascending `UserAddress` order.
+        if self.kind == BookKind::Perp && !fills.is_empty() {
+            let mut affected = BTreeSet::new();
+            for fill in &fills {
+                affected.insert(fill.taker);
+                affected.insert(fill.maker);
+            }
+            for user in affected {
+                self.reconcile_reduce_only_for_user(user, risk, &mut cancelled_resting, sink)
+                    .map_err(InsertError::Slab)?;
+            }
+            if let OrderStatus::Resting { oid, ref mut remaining } = status {
+                *remaining = self.get_order(oid).map_or(Sz(0), |o| o.sz);
+            }
+        }
+
+        Ok(InsertOutcome {
+            status,
             fills,
             cancelled_resting,
         })
