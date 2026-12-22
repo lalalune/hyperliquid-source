@@ -281,3 +281,36 @@ def test_exact_stored_fields_required():
     obj = empty_obj()
     obj["str_c8"] = heap(0x1000, 3)
     assert object_teardown(obj) == [("delete", 0x1000, 4)]
+
+
+def test_aliased_delete_pointers_refuse():
+    # Distinct members carrying the same nonzero pointer token
+    # (including a spelling that wraps to it) would sized-delete
+    # one address twice; identity sharing checks missed this.
+    def refused(obj):
+        try:
+            object_teardown(obj)
+        except ValueError:
+            return
+        raise AssertionError("aliased delete pointer accepted")
+
+    obj = empty_obj()
+    obj["str_228"] = heap(0x1000, 3)
+    obj["str_c8"] = heap((1 << 64) + 0x1000, 3)
+    refused(obj)
+
+    obj = empty_obj()
+    obj["chain_288"] = Node(0x2000, "arg", heap(0x2000, 3), short())
+    refused(obj)
+
+    obj = empty_obj()
+    obj["chain_288"] = Node(0x3000, "arg", short(), short(),
+                            Node(0x3000, "arg2", short(), short()))
+    refused(obj)
+
+    # Distinct pointers still tear down as before.
+    obj = empty_obj()
+    obj["str_228"] = heap(0x1000, 3)
+    obj["str_c8"] = heap(0x2000, 3)
+    assert object_teardown(obj) == [("delete", 0x1000, 4),
+                                    ("delete", 0x2000, 4)]
