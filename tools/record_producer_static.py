@@ -1070,6 +1070,8 @@ PINS = {
 }
 
 def read(va, data, size=None):
+    if type(va) is not int or type(data) is not bytes or (size is not None and (type(size) is not int or size <= 0)):
+        raise ValueError('read requires exact int va, exact bytes data and positive exact int size')
     for section in sections(data):
         if section['type'] == 8:
             continue
