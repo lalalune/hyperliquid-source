@@ -148,6 +148,12 @@ def hx(value: int) -> str:
 
 
 def read(data: bytes, va: int, size: int) -> bytes:
+    # A negative size passed the range test from outside the section and
+    # returned no bytes; a bool va or size was read as 0 or 1.
+    if type(va) is not int or type(size) is not int:
+        raise TypeError('read requires exact int va and size')
+    if size <= 0:
+        raise ValueError('read requires positive size')
     for sec in sections(data):
         start = sec["address"]
         if start <= va and va + size <= start + sec["size"]:
