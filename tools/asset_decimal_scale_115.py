@@ -339,6 +339,8 @@ def agree(got, want):
 # ---- case streams ---------------------------------------------------------------------------------------------------------------------
 
 def lcg(seed):
+    if type(seed) is not int or seed < 0:
+        raise ValueError('lcg requires exact non-negative int seed')
     state = seed
     while True:
         state = (state * 0x5851F42D4C957F2D + 0x14057B7EF767814F) & TOP
@@ -351,6 +353,8 @@ EDGE = (0, 1, 2, 9, 10, 11, 99, 100, 101, 10 ** 9, 2 ** 32 - 1, 2 ** 32, 2 ** 32
 def word(stream):
     pick = next(stream)
     value = next(stream)
+    if type(pick) is not int or not 0 <= pick <= TOP or type(value) is not int or not 0 <= value <= TOP:
+        raise ValueError('word requires exact int u64 stream values')
     kind = pick & 7
     if kind == 0:
         return EDGE[(pick >> 8) % len(EDGE)]
@@ -368,6 +372,12 @@ def word(stream):
 
 
 def mkcase(target, name, **fields):
+    if type(target) is not int or type(name) is not str:
+        raise ValueError('mkcase requires exact int target and text name')
+    try:
+        name.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('mkcase requires exact int target and text name')
     fields.update(target=target, name=name)
     return fields
 
