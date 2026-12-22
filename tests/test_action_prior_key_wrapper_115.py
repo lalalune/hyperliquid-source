@@ -170,5 +170,18 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('hashlib', lambda: T.digest(False, b'', [])), ('SHA256', lambda: T.check_digest(b'')), ('Fail', lambda: T.check_digest(b'')), ('FRAME', lambda: T.norm(0)), ('OUT', lambda: T.norm(0)), ('elf_index', lambda: T.load_binary('/nonexistent')), ('Path', lambda: T.load_binary('/nonexistent')), ('json', lambda: T.write_outputs('/tmp', b'', {})), ('M64', lambda: T.Machine(T.Code(b'', {}), {}).setr(0, 8, 1)), ('STACK', lambda: T.Machine(T.Code(b'', {}), {}).run(0, ()))]
+        for field, call in cases:
+            saved = getattr(T, field)
+            delattr(T, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(T, field, saved)
+
 if __name__ == '__main__':
     unittest.main()
