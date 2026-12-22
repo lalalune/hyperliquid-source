@@ -37,8 +37,16 @@ def _ptr(value, name="pointer"):
     # float spelling would alias the integer address it equals, an
     # int subclass would be masked through its own __and__ (a dangling
     # pointer could report qword zero and be skipped as null), and an
-    # unhashable spelling would die with TypeError mid-walk.
-    if value is None or type(value) is str:
+    # unhashable spelling would die with TypeError mid-walk. A
+    # string token is emitted verbatim in the delete order, so a
+    # lone surrogate (U+D800..U+DFFF) would yield an order that
+    # cannot be encoded/rendered; refuse it like other spellings.
+    if value is None:
+        return value
+    if type(value) is str:
+        if any(0xD800 <= ord(ch) <= 0xDFFF for ch in value):
+            raise ValueError(
+                "%s is not a pointer value: %r" % (name, value))
         return value
     if type(value) is int:
         masked = value & MASK64
