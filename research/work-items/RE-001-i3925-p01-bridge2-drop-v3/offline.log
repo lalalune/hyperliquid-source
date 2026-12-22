@@ -1,0 +1,429 @@
+$ sh rebuild.sh <empty target dir>
+rustc 1.95.0 (59807616e 2026-04-14)
+lines removed from the RE-001-node115-state-type-drop-glue harness:
+30:    walk::<CValidator, DepositStats>(std::hint::black_box(Default::default()));
+337:    keep_map::<alt_state_decode::CValidator, alt_state_decode::bridge::DepositStats>();
+341:    keep_map::<alt_state_decode::CValidator, alt_state_decode::bridge::DepositStats>();
+and, for the third copy (eth_id_to_deposit_votes drop inlined), the EthEventId vote-tracker users:
+320:    keep::<alt_state_decode::VoteTracker<alt_state_decode::HardQuorum, alt_state_decode::bridge::EthEventId, alt_state_decode::UserUsd, alt_state_decode::Validator, alt_state_decode::CValidator, ()>>();
+321:    keep::<alt_state_decode::VoteTrackerInner<alt_state_decode::HardQuorum, alt_state_decode::bridge::EthEventId, alt_state_decode::UserUsd, alt_state_decode::Validator, alt_state_decode::CValidator, ()>>();
+f7b1a5dac3392442c38bbbfdc29c7c3d6bee56f3153ac1060a01f7528476b71b  /home/user/tmp/vaults-p01/b3b/x/y/z/harness/l/src/bridge.rs
+8c7e145845fa282c7d73df31bd80e1748c13371e70de8397cefd1d210622b241  /home/user/tmp/vaults-p01/b3b/x/y/z/harness/k/src/kinds.rs
+07c521e3d83d49065a9ebe9e19590414752aed417fd0f20b1fe8dd54c5e9301d  /home/user/tmp/vaults-p01/b3b/x/y/z/harness/Cargo.lock
+link step fails by design (allocator only declared); objects are written
+extent mismatch 0x3d09390 target 970 rebuild 967
+verified 1 windows 970 bytes 0 raw-equal; 0 one-bit changes rejected
+rebuild gives the same 1 bodies
+
+$ packet.py --sizes Bridge2 drop
+967 _ZN4core3ptr54drop_in_place$LT$alt_state_decode..bridge..Bridge2$GT$
+
+$ python3 insdiff.py PACKET (objdump of the #115 extent against the saved rebuild body; call/jump/rip targets normalised)
+target instructions 248 rebuild instructions 250 equal in sequence (difflib, rel/rip normalised) 112
+--- node115
++++ rebuild
+@@ -2,5 +2,6 @@
+ push %r14
++push %r13
+ push %r12
+ push %rbx
+-sub $0x68,%rsp
++sub $0x60,%rsp
+ mov %rdi,%rbx
+@@ -8,54 +9,55 @@
+ test %rsi,%rsi
+-je X
++je 0x25
+ mov 0x20(%rbx),%rdi
+ xor %edx,%edx
+-call *RIP # 64df4a0
+-mov 0x30(%rbx),%rsi
+-mov %rsi,%rax
++call *RIP # 0x25
++mov 0x30(%rbx),%r13
++mov %r13,%rax
+ neg %rax
+-jno X
++jno 0x6f
+ mov 0x38(%rbx),%rcx
+ test %rcx,%rcx
+-je X
++je 0x9b
+ mov 0x40(%rbx),%rdx
+ mov 0x48(%rbx),%rax
+-movq $0x0,0x10(%rsp)
+-
+-mov %rcx,0x18(%rsp)
+-mov %rdx,0x20(%rsp)
+-movq $0x0,0x30(%rsp)
+-
+-mov %rcx,0x38(%rsp)
+-mov %rdx,0x40(%rsp)
++movq $0x0,0x8(%rsp)
++
++mov %rcx,0x10(%rsp)
++mov %rdx,0x18(%rsp)
++movq $0x0,0x28(%rsp)
++
++mov %rcx,0x30(%rsp)
++mov %rdx,0x38(%rsp)
+ mov $0x1,%ecx
+-jmp X
+-mov 0x48(%rbx),%rcx
+-test %rcx,%rcx
+-je X
++jmp 0x9f
++mov 0x48(%rbx),%rsi
++test %rsi,%rsi
++je 0xb7
+ mov 0x40(%rbx),%rax
+-xor %edx,%edx
+-cmp %rsi,%rax
+-cmovae %rsi,%rdx
+-sub %rdx,%rax
+-mov %rsi,%rdx
+-sub %rax,%rdx
+-mov %rcx,%r15
+-sub %rdx,%r15
+-ja X
+-add %rax,%rcx
+-xor %r15d,%r15d
+-mov %rcx,%rsi
+-jmp X
+-xor %ecx,%ecx
+-xor %eax,%eax
+-mov %rcx,0x8(%rsp)
+-mov %rcx,0x28(%rsp)
+-mov %rax,0x48(%rsp)
+-lea 0x8(%rsp),%rdi
+-call X
+-jmp X
+-xor %r15d,%r15d
++xor %ecx,%ecx
++cmp %r13,%rax
++cmovae %r13,%rcx
++sub %rcx,%rax
++mov %r13,%rcx
++sub %rax,%rcx
++mov %rsi,%r12
++sub %rcx,%r12
++jbe 0xc0
++mov %r13,%rsi
++jmp 0xc6
++xor %ecx,%ecx
++xor %eax,%eax
++mov %rcx,(%rsp)
++mov %rcx,0x20(%rsp)
++mov %rax,0x40(%rsp)
++mov %rsp,%rdi
++call 0xb5
++jmp 0x106
++xor %r12d,%r12d
+ xor %esi,%esi
+ xor %eax,%eax
+-mov 0x38(%rbx),%r12
++jmp 0xc6
++add %rax,%rsi
++xor %r12d,%r12d
++mov 0x38(%rbx),%r15
+ mov %rax,%rcx
+@@ -63,17 +65,16 @@
+ lea (%rcx,%rax,8),%rdi
+-add %r12,%rdi
++add %r15,%rdi
+ sub %rax,%rsi
+-call X
+-mov %r12,%rdi
+-mov %r15,%rsi
+-call X
+-mov 0x30(%rbx),%rax
+-test %rax,%rax
+-je X
+-mov 0x38(%rbx),%rdi
+-mov %rax,%rcx
+-shl $0x7,%rcx
+-lea (%rcx,%rax,8),%rsi
+-xor %edx,%edx
+-call *RIP # 64df4a0
++call 0xe0
++mov %r15,%rdi
++mov %r12,%rsi
++call 0xeb
++test %r13,%r13
++je 0x106
++mov %r13,%rax
++shl $0x7,%rax
++lea (%rax,%r13,8),%rsi
++mov %r15,%rdi
++xor %edx,%edx
++call *RIP # 0x106
+ movabs $0x8000000000000000,%r12
+@@ -82,20 +83,20 @@
+ cmp %r12,%rax
+-jne X
++jne 0x163
+ mov 0x168(%rbx),%rcx
+ test %rcx,%rcx
+-je X
++je 0x17d
+ mov 0x170(%rbx),%rdx
+ mov 0x178(%rbx),%rax
+-movq $0x0,0x10(%rsp)
+-
+-mov %rcx,0x18(%rsp)
+-mov %rdx,0x20(%rsp)
+-movq $0x0,0x30(%rsp)
+-
+-mov %rcx,0x38(%rsp)
+-mov %rdx,0x40(%rsp)
++movq $0x0,0x8(%rsp)
++
++mov %rcx,0x10(%rsp)
++mov %rdx,0x18(%rsp)
++movq $0x0,0x28(%rsp)
++
++mov %rcx,0x30(%rsp)
++mov %rdx,0x38(%rsp)
+ mov $0x1,%ecx
+-jmp X
+-test %rax,%rax
+-je X
++jmp 0x181
++test %rax,%rax
++je 0x1b3
+ mov 0x168(%rbx),%rdi
+@@ -103,20 +104,21 @@
+ xor %edx,%edx
+-call *RIP # 64df4a0
+-jmp X
+-xor %ecx,%ecx
+-xor %eax,%eax
+-mov %rcx,0x8(%rsp)
+-mov %rcx,0x28(%rsp)
+-mov %rax,0x48(%rsp)
+-lea 0x50(%rsp),%r14
+-lea 0x8(%rsp),%r15
+-xchg %ax,%ax
++call *RIP # 0x17b
++jmp 0x1b3
++xor %ecx,%ecx
++xor %eax,%eax
++mov %rcx,(%rsp)
++mov %rcx,0x20(%rsp)
++mov %rax,0x40(%rsp)
++lea 0x48(%rsp),%r14
++mov %rsp,%r15
++nopw 0x0(%rax,%rax,1)
++
+ mov %r14,%rdi
+ mov %r15,%rsi
+-call X
+-cmpq $0x0,0x50(%rsp)
+-jne X
++call 0x1ab
++cmpq $0x0,0x48(%rsp)
++jne 0x1a0
+ mov 0x60(%rbx),%rax
+ test %rax,%rax
+-je X
++je 0x1d0
+ mov 0x68(%rbx),%rdi
+@@ -125,11 +127,11 @@
+ xor %edx,%edx
+-call *RIP # 64df4a0
++call *RIP # 0x1d0
+ mov 0x180(%rbx),%rax
+ cmp %r12,%rax
+-jne X
++jne 0x1ea
+ lea 0x188(%rbx),%rdi
+-call X
+-jmp X
+-test %rax,%rax
+-je X
++call 0x1e8
++jmp 0x202
++test %rax,%rax
++je 0x202
+ mov 0x188(%rbx),%rdi
+@@ -137,27 +139,27 @@
+ xor %edx,%edx
+-call *RIP # 64df4a0
++call *RIP # 0x202
+ lea 0x80(%rbx),%rdi
+-call X
++call 0x20e
+ lea 0xb8(%rbx),%rdi
+-call X
++call 0x21a
+ mov 0x1a0(%rbx),%rax
+ cmp %r12,%rax
+-jne X
++jne 0x26d
+ mov 0x1a8(%rbx),%rcx
+ test %rcx,%rcx
+-je X
++je 0x28b
+ mov 0x1b0(%rbx),%rdx
+ mov 0x1b8(%rbx),%rax
+-movq $0x0,0x10(%rsp)
+-
+-mov %rcx,0x18(%rsp)
+-mov %rdx,0x20(%rsp)
+-movq $0x0,0x30(%rsp)
+-
+-mov %rcx,0x38(%rsp)
+-mov %rdx,0x40(%rsp)
++movq $0x0,0x8(%rsp)
++
++mov %rcx,0x10(%rsp)
++mov %rdx,0x18(%rsp)
++movq $0x0,0x28(%rsp)
++
++mov %rcx,0x30(%rsp)
++mov %rdx,0x38(%rsp)
+ mov $0x1,%ecx
+-jmp X
+-test %rax,%rax
+-je X
++jmp 0x28f
++test %rax,%rax
++je 0x2c3
+ mov 0x1a8(%rbx),%rdi
+@@ -166,12 +168,12 @@
+ xor %edx,%edx
+-call *RIP # 64df4a0
+-jmp X
+-xor %ecx,%ecx
+-xor %eax,%eax
+-mov %rcx,0x8(%rsp)
+-mov %rcx,0x28(%rsp)
+-mov %rax,0x48(%rsp)
+-lea 0x50(%rsp),%r14
+-lea 0x8(%rsp),%r15
+-nopl 0x0(%rax,%rax,1)
++call *RIP # 0x289
++jmp 0x2c3
++xor %ecx,%ecx
++xor %eax,%eax
++mov %rcx,(%rsp)
++mov %rcx,0x20(%rsp)
++mov %rax,0x40(%rsp)
++lea 0x48(%rsp),%r14
++mov %rsp,%r15
++data16 cs nopw 0x0(%rax,%rax,1)
+ 
+@@ -179,52 +181,52 @@
+ mov %r15,%rsi
+-call X
+-cmpq $0x0,0x50(%rsp)
+-jne X
++call 0x2bb
++cmpq $0x0,0x48(%rsp)
++jne 0x2b0
+ lea 0xf0(%rbx),%rdi
+-call X
++call 0x2cf
+ add $0x128,%rbx
+ mov %rbx,%rdi
+-add $0x68,%rsp
++add $0x60,%rsp
+ pop %rbx
+ pop %r12
++pop %r13
+ pop %r14
+ pop %r15
+-jmp X
+-mov %rax,%r14
+-jmp X
+-mov %rax,%r14
+-jmp X
+-mov %rax,%r14
+-mov %r12,%rdi
+-mov %r15,%rsi
+-call X
+-mov 0x30(%rbx),%rax
+-test %rax,%rax
+-je X
+-mov 0x38(%rbx),%rdi
+-mov %rax,%rcx
+-shl $0x7,%rcx
+-lea (%rcx,%rax,8),%rsi
+-xor %edx,%edx
+-call *RIP # 64df4a0
+-jmp X
+-call *RIP # 64df4c0
++jmp 0x2eb
++mov %rax,%r14
++jmp 0x39b
++mov %rax,%r14
++jmp 0x306
++mov %rax,%r14
++mov %r15,%rdi
++mov %r12,%rsi
++call 0x306
++test %r13,%r13
++je 0x32c
++mov %r13,%rax
++shl $0x7,%rax
++lea (%rax,%r13,8),%rsi
++mov %r15,%rdi
++xor %edx,%edx
++call *RIP # 0x321
++jmp 0x32c
++call *RIP # 0x329
+ mov %rax,%r14
+ lea 0x160(%rbx),%rdi
+-call X
+-jmp X
+-mov %rax,%r14
+-jmp X
+-mov %rax,%r14
+-jmp X
+-mov %rax,%r14
+-jmp X
++call 0x338
++jmp 0x372
++mov %rax,%r14
++jmp 0x358
++mov %rax,%r14
++jmp 0x3b3
++mov %rax,%r14
++jmp 0x3a7
+ mov %rax,%r14
+ lea 0xf0(%rbx),%rdi
+-call X
++call 0x358
+ add $0x128,%rbx
+ mov %rbx,%rdi
+-call X
++call 0x367
+ mov %r14,%rdi
+-call X
++call 0x36f
+ mov %rax,%r14
+@@ -232,3 +234,3 @@
+ test %rax,%rax
+-je X
++je 0x38f
+ mov 0x68(%rbx),%rdi
+@@ -237,12 +239,12 @@
+ xor %edx,%edx
+-call *RIP # 64df4a0
++call *RIP # 0x38f
+ lea 0x180(%rbx),%rdi
+-call X
++call 0x39b
+ lea 0x80(%rbx),%rdi
+-call X
++call 0x3a7
+ lea 0xb8(%rbx),%rdi
+-call X
++call 0x3b3
+ lea 0x1a0(%rbx),%rdi
+-call X
+-jmp X
+-call *RIP # 64df4c0
++call 0x3bf
++jmp 0x34c
++call *RIP # 0x3c7
