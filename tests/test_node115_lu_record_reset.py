@@ -82,7 +82,7 @@ with patch.object(corpus, "paths", side_effect=with_extra), patch(
                 if line.strip():
                     digest, rel = line.split()
                     entries.append((digest, rel))
-        self.assertEqual(len(entries), 13)
+        self.assertEqual(len(entries), 14)
         for digest, rel in entries:
             p = os.path.normpath(os.path.join(PACKET, rel))
             with open(p, "rb") as f:
