@@ -198,5 +198,18 @@ class RenderCycleTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render({'a': loop})
 
+
+
+class ExactTypeRelocationControls(unittest.TestCase):
+    def test_relocations_require_exact_bytes(self):
+        import struct
+        from unittest import mock
+        data = struct.pack('<QQq', 0x100, 8, 0x200)
+        secs = [{'type': 4, 'name': '.rela.dyn', 'offset': 0, 'size': len(data)}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.relocations(data), [(0x100, 8, 0x200)])
+            with self.assertRaises(ValueError):
+                packet.relocations(bytearray(data))
+
 if __name__ == '__main__':
     unittest.main()

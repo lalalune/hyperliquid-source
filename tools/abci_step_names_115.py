@@ -114,6 +114,8 @@ def rip_target(body, start, offset, prefix, length):
 
 
 def relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relocations require exact bytes data')
     rows = []
     for sec in sections(data):
         if sec['type'] != 4:
@@ -446,6 +448,25 @@ def render(result):
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
                 check(item, active + (id(value),))
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            for item in value:
+                check(item)
+            return
+        if type(value) is dict:
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item)
             return
         raise ValueError('render requires exact evidence values')
 
