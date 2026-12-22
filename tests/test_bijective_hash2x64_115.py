@@ -211,5 +211,20 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.generate_cases(-1, 7)
 
+
+class Surrogate0545Test(unittest.TestCase):
+    def test_refuses_malformed_input_0545(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m.unique_sections('\ud800')
+        with self.assertRaisesRegex(ValueError, "u64 triples"):
+            m.run_cases([('\ud800', 0, 0)])
+        with self.assertRaisesRegex(ValueError, "u64 triples"):
+            m.run_cases([(-1, 0, 0)])
+        with self.assertRaisesRegex(ValueError, "u64 triples"):
+            m.run_cases([(1 << 64, 0, 0)])
+        self.assertEqual(m.run_cases([(0, 0, 0)])[0][:3], (0, 0, 0))
 if __name__ == '__main__':
     unittest.main()
