@@ -138,6 +138,28 @@ def main():
     return 0
 
 
+
+def test_refuses_malformed_input_0515():
+    # Malformed input passed unchecked, so the outcome carried
+    # text that cannot be written as UTF-8 (or died raw)
+    # instead of refusing the input itself.
+    import types
+    import amount_wrappers_115 as tool
+    for fn, args in ((tool.lcg, ('\ud800',)), (tool.lcg, (-1,)),
+                     (tool.zero, (types.SimpleNamespace(mem={}), '\ud800', 4)),
+                     (tool.zero, (types.SimpleNamespace(mem={}), 0, -1)),
+                     (tool.text_offset, (types.SimpleNamespace(text_va=0x1000, text_off=0x40), '\ud800'))):
+        try:
+            fn(*args)
+        except tool.Error:
+            pass
+        else:
+            raise AssertionError('%s accepted %r' % (fn.__name__, args))
+    assert next(tool.lcg(7)) == next(tool.lcg(7))
+    _m = types.SimpleNamespace(mem={})
+    tool.zero(_m, 0x1000, 3)
+    assert _m.mem == {0x1000: 0, 0x1001: 0, 0x1002: 0}
+    assert tool.text_offset(types.SimpleNamespace(text_va=0x1000, text_off=0x40), 0x1010) == 0x50
 if __name__ == "__main__":
     raise SystemExit(main())
 
