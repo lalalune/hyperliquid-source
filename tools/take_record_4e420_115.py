@@ -32,6 +32,8 @@ It deletes a live out pointer, releases the guard and resumes the
 exception. Cleanup hooks are assumed to return normally.
 """
 
+import numbers
+
 REPORT_MESSAGE = "No trace file to close"
 REPORT_MESSAGE_LENGTH = 22
 # EndTrace passes two length-delimited slices to Status at 0x5d4e563.
@@ -56,9 +58,12 @@ def _is_null_pointer(value):
     # tokens stay live. A bool/float/complex spelling is not
     # that qword (False and 0.0 took the live-slot path and
     # were destroyed/deleted), and an int/str subclass spells
-    # the pointer through its own __and__/__eq__.
-    if isinstance(value, (int, str, float, complex)) \
-            and type(value) not in (int, str):
+    # the pointer through its own __and__/__eq__. Decimal and
+    # Fraction spellings register as numbers.Number too:
+    # Decimal(0)/Fraction(0) compare equal to the null qword
+    # yet slipped past the float/complex list as a live slot.
+    if type(value) not in (int, str) \
+            and isinstance(value, (str, numbers.Number)):
         raise ModelError("pointer is not an exact qword or token: %r"
                          % (value,))
     return value is None or (type(value) is int
