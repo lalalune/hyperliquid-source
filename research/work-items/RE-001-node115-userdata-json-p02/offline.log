@@ -1,0 +1,39 @@
+$ bash research/work-items/RE-001-node115-userdata-json-p02/rebuild.sh $TMPDIR/rj   (run before census.json existed, so its last step fails with FileNotFoundError)
+== build packet
+    Finished `release` profile [optimized] target(s) in 1m 58s
+size 0x0000000000000ba7 = 2983  <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<al
+probe 0x1e94860 2983 equal bodies: 1
+== control A: source field order a, e (as in RE-001-node115-state-json-readers)
+== build control-a
+    Finished `release` profile [optimized] target(s) in 1m 54s
+size 0x0000000000000db8 = 3512  <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<al
+probe 0x1e94860 2983 equal bodies: 0
+== control B: SeqMap::default via IndexMap::with_hasher (as in RE-001-node115-state-json-readers)
+== build control-b
+    Finished `release` profile [optimized] target(s) in 1m 48s
+size 0x0000000000000ba7 = 2983  <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<al
+probe 0x1e94860 2983 equal bodies: 0
+== saved packet against the fresh packet build
+Traceback (most recent call last):
+  File "/home/user/w/foundation-p02/research/work-items/RE-001-node115-userdata-json-p02/census.py", line 506, in <module>
+    d = verify(a.rebuild)
+        ^^^^^^^^^^^^^^^^^
+  File "/home/user/w/foundation-p02/research/work-items/RE-001-node115-userdata-json-p02/census.py", line 460, in verify
+    doc = json.loads((HERE / 'census.json').read_text())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/user/w/foundation-p02/research/work-items/RE-001-node115-userdata-json-p02/census.json'
+$ python3 research/work-items/RE-001-node115-userdata-json-p02/census.py --write $TMPDIR/rj/packet-objs
+('orderbook', '') 1 2983
+windows 1 bytes 2983 {}
+$ python3 research/work-items/RE-001-node115-userdata-json-p02/census.py --verify --rebuild $TMPDIR/rj/packet-objs
+verified 1 windows 2983 bytes 2689 raw-equal
+$ python3 research/work-items/RE-001-node115-userdata-json-p02/census.py --register
+registered research/byte-windows/orderbook-userdata-json-p02.json 1 windows
+$ python3 research/work-items/RE-001-node115-userdata-json-p02/census.py --verify
+verified 1 windows 2983 bytes 2689 raw-equal
