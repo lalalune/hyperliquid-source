@@ -1,0 +1,42 @@
+$ bash research/work-items/RE-008-alt-userdata-reader-p02/rebuild.sh $TMPDIR/rb
+== build packet
+    Finished `release` profile [optimized] target(s) in 3m 00s
+size 0x00000000000014fd = 5373  <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserData
+size 0x00000000000001ee = 494  <<alt_state_decode::book::UserData as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::
+probe 0x184f9e0 494 equal bodies: 1
+probe 0x2fd6640 494 equal bodies: 1
+probe 0x4827250 494 equal bodies: 1
+probe 0x1bc2bc0 5373 equal bodies: 1
+probe 0x316eb30 5373 equal bodies: 1
+probe 0x49cc590 5373 equal bodies: 1
+== control A: source field order a, e (as in RE-008-alt-exchange-book-multi)
+== build control-a
+    Finished `release` profile [optimized] target(s) in 2m 50s
+size 0x0000000000001784 = 6020  <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserData
+size 0x0000000000000318 = 792  <<alt_state_decode::book::UserData as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::
+probe 0x184f9e0 494 equal bodies: 0
+probe 0x2fd6640 494 equal bodies: 0
+probe 0x4827250 494 equal bodies: 0
+probe 0x1bc2bc0 5373 equal bodies: 0
+probe 0x316eb30 5373 equal bodies: 0
+probe 0x49cc590 5373 equal bodies: 0
+== control B: SeqMap::default via IndexMap::with_hasher (as in RE-008-alt-exchange-book-multi)
+== build control-b
+    Finished `release` profile [optimized] target(s) in 2m 49s
+size 0x00000000000014fd = 5373  <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::UserData
+size 0x00000000000001ee = 494  <<alt_state_decode::book::UserData as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::
+probe 0x184f9e0 494 equal bodies: 0
+probe 0x2fd6640 494 equal bodies: 0
+probe 0x4827250 494 equal bodies: 0
+probe 0x1bc2bc0 5373 equal bodies: 0
+probe 0x316eb30 5373 equal bodies: 0
+probe 0x49cc590 5373 equal bodies: 0
+== saved packet against the fresh packet build
+verified 6 windows 17601 bytes 16504 raw-equal
+$ python3 research/work-items/RE-008-alt-userdata-reader-p02/census.py --write $TMPDIR/rb/packet-objs
+('orderbook', '') 6 17601
+windows 6 bytes 17601 {}
+$ python3 research/work-items/RE-008-alt-userdata-reader-p02/census.py --register
+registered research/byte-windows/orderbook-userdata-reader-p02.json 6 windows
+$ python3 research/work-items/RE-008-alt-userdata-reader-p02/census.py --verify
+verified 6 windows 17601 bytes 16504 raw-equal
