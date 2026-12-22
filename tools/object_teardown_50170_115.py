@@ -70,16 +70,27 @@ def _claim_delete(freed, name, pointer, size):
     # and teardown would sized-delete those bytes twice. Claim
     # each deleted [pointer, pointer+size) range once and refuse
     # any new range intersecting an already-claimed one.
-    if not pointer or not size:
+    if not size:
         return
+    # Normalise at qword width: a range whose end passes 2**64
+    # wraps onto low addresses, so claim both segments; a range
+    # covering the whole address space claims all of it.
+    limit = 1 << 64
     end = pointer + size
-    for start, claimed_end in freed:
-        if pointer < claimed_end and start < end:
-            raise ValueError(
-                "%s delete range [%#x, %#x) overlaps claimed "
-                "[%#x, %#x)" % (name, pointer, end, start,
-                                claimed_end))
-    freed.append((pointer, end))
+    if size >= limit:
+        segments = [(0, limit)]
+    elif end > limit:
+        segments = [(pointer, limit), (0, end - limit)]
+    else:
+        segments = [(pointer, end)]
+    for seg_start, seg_end in segments:
+        for start, claimed_end in freed:
+            if seg_start < claimed_end and start < seg_end:
+                raise ValueError(
+                    "%s delete range [%#x, %#x) overlaps claimed "
+                    "[%#x, %#x)" % (name, seg_start, seg_end, start,
+                                    claimed_end))
+    freed.extend(segments)
 
 
 def _read_string(name, string, freed):
