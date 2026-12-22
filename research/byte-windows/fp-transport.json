@@ -6257,6 +6257,32 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-fp-transport-lz4-477f8c0",
+      "label": "net_utils bounded LZ4 decoder (0x477f8c0)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74971328,
+      "end": 74973986,
+      "target_body_sha256": "10a9048db35784eedbcd3273dff3b2c159163a9cc0b8fc080c8d4b09a6c7ab92",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-lz4-decoder/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "5a04a45a8ce6efb965a849e53c91672f2f5520506023bd693c82e3292ee5efcd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-lz4-decoder/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-lz4-decoder/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
