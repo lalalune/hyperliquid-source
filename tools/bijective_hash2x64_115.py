@@ -401,8 +401,19 @@ def case_aggregate(rows):
     if type(rows) is not list:
         raise ValueError('case aggregate requires exact list rows')
     hasher = hashlib.sha256()
-    for a, b, c, out1, out2 in rows:
-        for value in (a, b, c, out1, out2):
+    for row in rows:
+        # Each row is the exact (a, b, c, out1, out2) qword tuple
+        # run_cases emits. Without this gate a bool/int-subclass
+        # field packs as its integer value, so a fabricated row
+        # digests identically to the genuine qword row, and a
+        # negative or over-qword field leaks struct.error instead
+        # of the ValueError every other gate here raises.
+        if type(row) is not tuple or len(row) != 5 or any(
+                type(value) is not int or not 0 <= value <= MASK64
+                for value in row):
+            raise ValueError(
+                'case aggregate requires exact qword tuple rows')
+        for value in row:
             hasher.update(struct.pack('<Q', value))
     return hasher.hexdigest()
 
