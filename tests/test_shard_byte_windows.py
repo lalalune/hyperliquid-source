@@ -258,5 +258,16 @@ class RequireExactTests(_ut.TestCase):
         with self.assertRaisesRegex(ValueError, "checked fact"):
             TOOL_MOD._require(False, "checked fact")
 
+
+class ExplodingReprGroupNameTest(_ut.TestCase):
+    def test_exploding_repr_str_subclass_refused_with_valueerror(self):
+        class Boom(str):
+            def __repr__(self):
+                raise RuntimeError("boom")
+        with self.assertRaises(ValueError):
+            TOOL_MOD._group_name("component", Boom("core"))
+        self.assertEqual(TOOL_MOD._group_name("component", "core"), "core")
+
+
 if __name__ == "__main__":
     unittest.main()
