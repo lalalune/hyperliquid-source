@@ -81,8 +81,12 @@ def window(index, record):
         relocations=dict(path=REL + "/records.json", pointer=["records", index, "relocations"]))
 
 
+ALREADY = {0x3EC18C0: "node115-retention-entry-layouts-3ec18c0 (RE-004-i3908-retention-entry-layouts)"}
+
+
 def windows(records):
-    return [window(i, r) for i, r in enumerate(records)]
+    """Windows to register; extents already registered from another compiled packet stay compared here only."""
+    return [window(i, r) for i, r in enumerate(records) if r["start"] not in ALREADY]
 
 
 def register(records):
@@ -96,7 +100,8 @@ def register(records):
     for name in ("bodies.bin", "records.json"):
         index["evidence_sha256"][REL + "/" + name] = harness.sha((HERE / name).read_bytes())
     INDEX.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n")
-    print("registered", len(records), "windows,", sum(r["end"] - r["start"] for r in records), "bytes")
+    kept = [r for r in records if r["start"] not in ALREADY]
+    print("registered", len(kept), "windows,", sum(r["end"] - r["start"] for r in kept), "bytes")
 
 
 def main():

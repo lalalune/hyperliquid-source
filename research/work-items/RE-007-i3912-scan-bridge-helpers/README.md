@@ -20,8 +20,10 @@ FDE of the same size finds each only at one address. Every relocation binds cons
 | 0x3ec1a20 | 337 | 309/309 | 309/337 | risk | per-value call 0x3674a40 / - / 0x3b91230 | bridge 0x3ddbb40, risk function 0x3bfa110 |
 | 0x3ec10b0 | 657 | 621/621 | 621/657 | exchange | consume 0x3876b80 / 0x35c3840 / 0x3b922f0 | with_producer 0x457da80, par_extend 0x3d9dda0, L1Map collect 0x3c6d480 |
 
-7 registered windows, 3,979 B (0x3ebfb40, 0x3ec0620, 0x3ec18c0, 0x3ec1a20 and 0x3ec10b0, 2,559 B, newly registered in this revision), dependency `vendored-crates` (rayon generics instantiated for first-party
-closures), shard `research/byte-windows/i3912-scan-bridge-helpers.json`. Already registered, no credit here: the
+6 registered windows, 3,636 B (0x3ebfb40, 0x3ec0620, 0x3ec1a20 and 0x3ec10b0, 2,216 B, newly registered in this revision), dependency `vendored-crates` (rayon generics instantiated for first-party
+closures), shard `research/byte-windows/i3912-scan-bridge-helpers.json`. Already registered, no credit here: 0x3ec18c0
+(343 B) is compared above but registered from source by RE-004-i3908-retention-entry-layouts
+(node115-retention-entry-layouts-3ec18c0), so check.py leaves it out of the shard; the
 third helper of the probe (714 B, `deficits_all` of the source crate) equals 0x3ebf2d0, held by
 RE-007-node115-risk-deficit-scan.
 
