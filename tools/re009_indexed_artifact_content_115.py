@@ -402,6 +402,15 @@ def sx(value, bits):
     return value - (1 << bits) if value >> (bits - 1) else value
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         self.data = _data(data)
@@ -419,6 +428,7 @@ class Image:
         self.cache = {}
 
     def section_of(self, va):
+        _require_fields(self, 'secs')
         va = _u64(va, 'va')
         hits = [s for s in self.secs if s['address'] <= va < s['address'] + s['size']]
         if len(hits) != 1:
@@ -426,6 +436,7 @@ class Image:
         return hits[0]
 
     def read(self, va, n):
+        _require_fields(self, 'secs', 'data')
         va = _u64(va, 'va')
         n = _int(n, 'read length', 1, len(self.data))
         s = self.section_of(va)
@@ -435,6 +446,7 @@ class Image:
         return self.data[off:off + n]
 
     def relative_addends(self, wanted):
+        _require_fields(self, 'rela', 'data')
         if type(wanted) not in (set, frozenset):
             raise Reject('wanted relocations are not a set: %r' % (wanted,))
         wanted = frozenset(_u64(va, 'relocation slot') for va in wanted)
