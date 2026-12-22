@@ -97,6 +97,12 @@ def jne_target(address, instruction):
 
 
 def checked_window(data, text, extent, address, expected):
+    if type(expected) is not str:
+        raise ValueError('checked_window requires exact str expected')
+    try:
+        expected.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('checked_window expected must be UTF-8 text') from None
     raw = bytes.fromhex(expected)
     start, end = extent
     if not start <= address < address + len(raw) <= end:
