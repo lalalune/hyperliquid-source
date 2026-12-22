@@ -321,5 +321,22 @@ class DeletedFieldControls(unittest.TestCase):
             image.section_of(0x1000)
         self.assertEqual(self._image().read(0x1004, 4), b"4567")
 
+
+class Hip3DisabledStateSurrogateRender1515Test(unittest.TestCase):
+    def test_render_refuses_surrogate_text_1515(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 (or an unencodable TSV cell)
+        # instead of refusing.
+        exact = {'functions': [{'a': 'x'}], 'instructions': [], 'callees': [], 'literals': [], 'jump_tables': [], 'writer_names': [], 'variant_refs': [], 'variant_tables': [], 'record': [], 'record_keys': [], 'writer': [], 'visitor': [], 'paths': [], 'negatives': [], 'summary': {'a': 'x'}}
+        self.assertEqual(codec.render(exact)['summary.json'],
+                         '{\n  "a": "x"\n}\n')
+        for bad in (dict(exact, summary={'a': '\ud800'}),
+                    dict(exact, summary={'\ud800': 1}),
+                    dict(exact, summary={'a': ['\udfff']}),
+                    dict(exact, paths=[('\ud800',)])):
+            with self.assertRaises(ValueError):
+                codec.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
