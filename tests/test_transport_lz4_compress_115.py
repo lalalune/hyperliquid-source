@@ -234,6 +234,17 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(memory.read(t.HEAP_BASE, 8),
                          0x1122334455667788)
 
+class HashCellBoundsGuard(unittest.TestCase):
+    def test_at_must_be_inside_src(self):
+        flags = t.Flags()
+        src = bytes(range(32))
+        self.assertLess(t.hash_cell(t.SMALL, src, 0, flags), 4096)
+        self.assertLess(t.hash_cell(t.LARGE, src, 24, flags), 4096)
+        for kind, at in ((t.SMALL, -1), (t.SMALL, -4), (t.LARGE, -8),
+                         (t.SMALL, 32), (t.LARGE, 32), (t.SMALL, 100)):
+            with self.assertRaises(ValueError):
+                t.hash_cell(kind, src, at, flags)
+
 
 if __name__ == "__main__":
     unittest.main()
