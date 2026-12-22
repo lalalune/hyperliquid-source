@@ -405,5 +405,61 @@ class RespelledFieldTests(unittest.TestCase):
         self.assertTrue(reader.read_line(out))
         self.assertEqual(out.value, b"a")
 
+class StatusByteTests(unittest.TestCase):
+    def test_constructor_refuses_non_byte_code_and_subcode(self):
+        class Code(int):
+            pass
+
+        for bad in (True, False, 256, -1, 5.0, "5", Code(5), None):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                m.IOStatus(bad)
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                m.IOStatus(0, bad)
+
+    def test_byte_boundaries_and_controls_unchanged(self):
+        self.assertTrue(m.IOStatus(0, 255).is_ok())
+        self.assertEqual(m.IOStatus(255, 0).summary(),
+                         {"code": 255, "subcode": 0, "state": 0,
+                          "message": None})
+        self.assertEqual(m.IOStatus.io_error("disk error").summary(),
+                         {"code": 5, "subcode": 0, "state": 1,
+                          "message": "disk error"})
+
+    def test_mutated_status_bytes_refused_at_use(self):
+        status = m.IOStatus.ok()
+        status.code = False
+        with self.assertRaises(ValueError):
+            status.is_ok()
+        with self.assertRaises(ValueError):
+            status.summary()
+        status = m.IOStatus.ok()
+        status.subcode = 256
+        self.assertTrue(status.is_ok())
+        with self.assertRaises(ValueError):
+            status.summary()
+
+    def test_mutated_sticky_code_refused_before_out_moves(self):
+        reader = m.LineFileReader(m.FakeSequentialFile(b"a\n"))
+        reader.io_status.code = 256
+        out = m.OutStr(b"keep")
+        with self.assertRaises(ValueError):
+            reader.read_line(out)
+        self.assertEqual(out.value, b"keep")
+        self.assertEqual(reader.trace, [])
+
+    def test_mutated_refill_code_refused_before_status_move(self):
+        status = m.IOStatus.io_error("disk error")
+        status.code = 256
+        reader = m.LineFileReader(m.FakeSequentialFile(
+            b"a", script={"fail_at_read": 0, "fail_size": 0,
+                          "fail_status": status}))
+        with self.assertRaises(ValueError):
+            reader.read_line(m.OutStr())
+        self.assertTrue(reader.get_status().is_ok())
+        self.assertEqual(reader.iostats_bytes_read, 0)
+        self.assertNotIn("status_move",
+                         [event["op"] for event in reader.trace])
+
+
 if __name__ == "__main__":
     unittest.main()
