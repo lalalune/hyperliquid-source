@@ -110,6 +110,33 @@ class LuF64ScalingTests(unittest.TestCase):
         self.assertIsNone(subject._fde_at(fdes, 0x2000))
         self.assertEqual(subject._fde_at(fdes[:1], 0x1000), fdes[0])
 
+    def test_respelled_hex_va_refused(self):
+        # int(value, 16) accepts the respellings below for the
+        # same address; the packet spelling is canonical only.
+        for bad in ('0X15D5CB0', ' 0x15d5cb0 ', '+0x15d5cb0',
+                    '0x015d5cb0', '0x15d_5cb0', '15d5cb0',
+                    '0x15d5cb0\n', '-0x15d5cb0', '', '0x',
+                    b'0x15d5cb0', 0x15d5cb0, True, None):
+            with self.assertRaisesRegex(ValueError, 'Non-canonical hex VA'):
+                subject._hex_va(bad)
+        with self.assertRaisesRegex(ValueError, 'exceeds qword'):
+            subject._hex_va('0x10000000000000000')
+        self.assertEqual(subject._hex_va('0x15d5cb0'), 0x15d5cb0)
+        self.assertEqual(subject._hex_va('0x0'), 0)
+        self.assertEqual(subject._hex_va('0xffffffffffffffff'),
+                         0xFFFFFFFFFFFFFFFF)
+        # A respelled owner start in records.json must not verify.
+        with tempfile.TemporaryDirectory() as folder:
+            packet = Path(folder) / 'packet'
+            shutil.copytree(subject.PACKET, packet)
+            records = packet / 'records.json'
+            record = json.loads(records.read_text())
+            record['owners'][0]['start'] = '0X15D5CB0'
+            records.write_text(json.dumps(record))
+            with patch.object(subject, 'PACKET', packet), \
+                    self.assertRaisesRegex(ValueError, 'Non-canonical hex VA'):
+                subject.verify()
+
 
 if __name__ == '__main__':
     unittest.main()
