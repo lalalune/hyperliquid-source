@@ -324,6 +324,29 @@ def main():
     assert tree_find(build([b"banana"]), b"banana") != 0x1008
     count += 1
 
+    # A registry respelled after construction bypasses add(): float,
+    # bool and int-subclass node-id keys hash-equal the exact qword
+    # id the walk looks up and fabricate a hit for a node never
+    # registered under an exact id. Exact ids still hit.
+    class SubId(int):
+        pass
+    for key, root in ((float(0x2000), 0x2000), (True, 1),
+                      (SubId(0x2000), 0x2000)):
+        respelled = Tree(header=0x1000)
+        respelled.root = root
+        respelled.nodes = {key: Node(b"banana")}
+        try:
+            tree_find(respelled, b"banana")
+        except ValueError:
+            count += 1
+        else:
+            raise AssertionError("respelled node id accepted %r" % (key,))
+    exact = Tree(header=0x1000)
+    exact.add(0x2000, Node(b"banana"))
+    exact.root = 0x2000
+    assert tree_find(exact, b"banana") == 0x2000
+    count += 1
+
     print("%d checks pass" % count)
 
 
