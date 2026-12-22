@@ -162,7 +162,9 @@ class ExactTypeControls(unittest.TestCase):
         for bad in ({1: 'a'}, {True: 1}, {'x': (1, 2)}, {'x': 1.5},
                     {'x': Text('a')}, {'x': Number(1)},
                     {'x': Record(a=1)}, {'x': Rows([1])},
-                    {'x': b'a'}, cyclic):
+                    {'x': b'a'}, cyclic,
+                    {'a': '\ud800'}, {'\ud800': 1},
+                    {'x': [{'y': '\udfff'}]}):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 packet.render(bad)
         shared = {'b': 2}
