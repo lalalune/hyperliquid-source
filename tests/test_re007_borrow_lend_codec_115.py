@@ -288,5 +288,18 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class Surrogate0115Test(unittest.TestCase):
+    def test_refuses_surrogate_text_0115(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the outcome carried text that cannot be
+        # written as UTF-8 instead of refusing the text itself.
+        import re007_borrow_lend_codec_115 as _mod0115
+        with self.assertRaisesRegex(ValueError, "UTF-8"):
+            _mod0115.recon_visitor('\ud800', 'result', b'borrow')
+        with self.assertRaisesRegex(ValueError, "UTF-8"):
+            _mod0115.recon_visitor('str', '\ud800', b'borrow')
+        self.assertEqual(_mod0115.recon_visitor('str', 'result', b'borrow'),
+                         ('ok', 0, None, False))
 if __name__ == '__main__':
     unittest.main()
