@@ -308,8 +308,8 @@ def _require_fields(obj, *names):
 
 
 def gen_keys(rng, n):
-    if type(n) is not int:
-        raise ValueError('gen_keys requires exact int n')
+    if type(n) is not int or n < 0:
+        raise ValueError('gen_keys requires exact non-negative int n')
     prefix = bytes(rng.below(256) for _ in range(rng.pick((0, 4, 16, 19))))
     seen, keys = set(), []
     while len(keys) < n:
@@ -698,6 +698,12 @@ def seed_of(body):
 
 
 def cases(body, count):
+    if type(body) is not str or body not in START or type(count) is not int or count < 0:
+        raise ValueError('cases requires exact body name and non-negative int count')
+    return _cases(body, count)
+
+
+def _cases(body, count):
     rng = Lcg(seed_of(body))
     for _ in range(count):
         if body in LOOKUP_BODIES:
@@ -935,10 +941,19 @@ def slot_rows(image):
 def tsv(header, rows):
     if type(header) is not tuple or type(rows) is not list:
         raise ValueError('tsv requires exact header/rows')
+    for text in header + tuple(rows):
+        if type(text) is not str:
+            raise ValueError('tsv requires exact text header/rows')
+        try:
+            text.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('tsv requires exact text header/rows')
     return "\t".join(header) + "\n" + "".join(row + "\n" for row in rows)
 
 
 def digest(blob):
+    if type(blob) not in (bytes, bytearray):
+        raise ValueError('digest requires exact bytes/bytearray blob')
     return hashlib.sha256(blob).hexdigest()
 
 
