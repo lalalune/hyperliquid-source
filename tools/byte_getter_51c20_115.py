@@ -24,6 +24,12 @@ pointers, and the default byte -- in particular it never reads
 vector bytes past the first, and it never reads a size field.
 """
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 FLAG_OFFSET = 0x00
 SELECTOR_OFFSET = 0x100
 VECTOR_BEGIN_OFFSET = 0x1C8
@@ -63,6 +69,7 @@ class ByteSource:
     """
 
     def __init__(self, flag, selector, vector=b"", default=0):
+        _require_fields('_byte', '_selector')
         flag = _byte(flag, "flag")
         selector = _selector(selector)
         # Exact bytes/bytearray only: a subclass can lie through
@@ -100,6 +107,7 @@ def byte_getter(source):
     # selector, vector and default through properties, so the
     # byte returned would not be a byte of the modelled object
     # (the same reason the fields and vector are exact above).
+    _require_fields('ByteSource', '_byte', '_field', '_selector', '_vector_or_default')
     if type(source) is not ByteSource:
         raise TypeError("source must be a ByteSource")
     # Re-read each field at native width on the arm that reads
@@ -114,6 +122,7 @@ def byte_getter(source):
 
 
 def _vector_or_default(source):
+    _require_fields('_byte', '_field')
     vector = _field(source, "vector")
     if type(vector) not in (bytes, bytearray):
         raise TypeError("vector must be bytes")
