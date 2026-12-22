@@ -174,8 +174,14 @@ def _refuse_strided(value, name):
     # multi-dimensional one and reverse a reversed one, so the
     # built key / options fold would run over bytes that are not
     # adjacent in the caller's buffer.
+    # A wide-format view (cast('H') and friends) is 1-D and
+    # contiguous, but len() counts elements while bytes()
+    # spells twice as many bytes: the varint/inline/total
+    # arithmetic below would size a key shorter than the
+    # bytes actually built. Only byte views spell the buffer.
     if isinstance(value, memoryview) and (
-            value.ndim != 1 or not value.c_contiguous):
+            value.itemsize != 1 or value.ndim != 1
+            or not value.c_contiguous):
         raise ValueError("%s must be a contiguous byte buffer" % name)
 
 
