@@ -157,6 +157,21 @@ def main():
                                    ("delete_array", 0x80, "x")],
           "deleted unread name stays unread")
 
+    # Lone-surrogate buffer tokens cannot be rendered as UTF-8
+    # in the delete_array event; refuse at construction and
+    # when mutated in afterwards, on either slot.
+    expect_raises(lambda: Record("s1", buffer_80="buf\ud800"),
+                  "surrogate +0x80 token raises")
+    expect_raises(lambda: Record("s2", buffer_70="buf\udfff"),
+                  "surrogate +0x70 token raises")
+    mutated = Record("s3", flag=1, buffer_80="x")
+    mutated.buffer_80 = "buf\ud800"
+    expect_raises(lambda: teardown_record(mutated),
+                  "mutated surrogate token raises")
+    check(teardown_record(Record("s4", buffer_80="buf-\u00e9")) ==
+          [("delete_array", 0x80, "buf-\u00e9")],
+          "encodable non-ascii token still freed")
+
     print("%d checks pass" % CHECKS[0])
 
 
