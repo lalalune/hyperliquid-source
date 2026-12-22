@@ -1,0 +1,41 @@
+RE-009 #11359 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5483850 0x5483f43 6b4e071e8f5b7506c79c4ec7e77d409b86fe1fa4705cc1c9bdae6e407c7dd9c8
+0x5a04e40 0x5a065f8 0b02c1aa991621342fe2b8142673bcc4df5b8f4bc7e692779b2802870b114388
+0x5a04e71 mov rax, qword ptr [rbx + 0x18]
+0x5a04e93 mov r13, qword ptr [rax + 0x18]
+0x5a04ebb mov rcx, qword ptr [r12 + 0x450]
+0x5a04fde lea rsi, [r12 + 0x450]
+0x5a04fe6 mov rcx, r13
+0x5a04fe9 call 0x5483850
+0x5483867 mov r13, qword ptr [rsi]
+0x548386f lea r12, [r13 + 0x60]
+0x5a04ed5 jne 0x5a04eea
+0x5a04ede jb 0x5a062d4
+0x5a04ee4 je 0x5a06235
+0x5a04eed jbe 0x5a0621d
+0x5a04eff jne 0x5a0624a
+0x5a04f1a jne 0x5a0626d
+0x5a04f23 jne 0x5a0626d
+0x5a04f4c jne 0x5a06290
+0x5a04f59 jne 0x5a062b6
+boundary begin 11
+boundary 0x5a06235 2
+boundary 0x5a062d4 5
+clock begin 48
+combined begin 1
+combined 0x5a0621d 32
+combined 0x5a0624a 16
+combined 0x5a0626d 12
+combined 0x5a06290 2
+combined 0x5a062b6 1
+combined 0x5a062d4 64
+feature begin 1
+feature 0x5a062b6 255
+header-clock begin 96
+header-count 0x5a06290 64
+header-parent 0x5a0621d 63
+header-parent 0x5a0624a 1
+header-round begin 62
+header-round 0x5a0621d 2
+header-time 0x5a0626d 128
+PASS 866 records 4344 state bytes compared per record
