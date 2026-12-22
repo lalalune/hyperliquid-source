@@ -347,6 +347,28 @@ def rb_erase(nodes, node_size):
     if type(node_size) is not int or node_size not in (0x30, 0x60):
         raise ValueError("node_size is not a modelled node size: %r"
                          % (node_size,))
+    # Validate the whole tree before freeing anything: a dict
+    # subclass can spell children/id through its own get() that
+    # it never held, a missing id crashed raw after the right
+    # subtree was already walked, a non-dict node crashed raw on
+    # .get, and a cycle recursed until RecursionError. Only
+    # exact dicts with an id and exact-dict/None children, seen
+    # once each, are nodes either helper frees.
+    seen = set()
+    stack = [nodes]
+    while stack:
+        node = stack.pop()
+        if node is None:
+            continue
+        if type(node) is not dict or "id" not in node \
+                or not set(node) <= {"id", "left", "right"}:
+            raise ValueError("node is not a modelled RB node: %r"
+                             % (node,))
+        if id(node) in seen:
+            raise ValueError("RB tree node seen twice (cycle/shared)")
+        seen.add(id(node))
+        stack.append(node.get("right"))
+        stack.append(node.get("left"))
     freed = []
 
     def erase(node):
