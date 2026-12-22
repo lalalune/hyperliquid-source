@@ -102,7 +102,24 @@ CASES = PACKET / "cases.tsv"
 
 
 def _u64(v):
+    # A size_t/qword read exactly: bool/float spellings and int
+    # subclasses (whose __and__ can alias the mask) never spell it.
+    if type(v) is not int:
+        raise ValueError("value must be an exact integer: %r" % (v,))
     return v & 0xFFFFFFFFFFFFFFFF
+
+
+def _exact_record(value, keys, name):
+    # Documented plain-dict records only: a dict subclass spells
+    # the field reads through its own __getitem__, a list/str
+    # crashes raw, and a foreign/missing key is not the modelled
+    # writer/generator/Slice shape.
+    if type(value) is not dict or any(
+            type(key) is not str for key in value) or \
+            set(value) != keys:
+        raise ValueError("%s must be an exact dict with keys %r"
+                         % (name, sorted(keys)))
+    return value
 
 
 def update(writer, data):
@@ -112,10 +129,19 @@ def update(writer, data):
     data: {"ptr": str (deterministic id), "len": int (size_t)}.
     Returns {"called": bool, "update_call": None | {...}}.
     """
+    _exact_record(writer, {"checksum_generator"}, "writer")
     gen = writer["checksum_generator"]
-    n = _u64(data["len"])
+    # The je on the null generator returns before either Slice
+    # field is loaded, so data stays unread on that arm.
     if gen is None:
         return {"called": False, "update_call": None}
+    _exact_record(gen, {"name"}, "checksum_generator")
+    if type(gen["name"]) is not str:
+        raise ValueError("generator name must be an exact string")
+    _exact_record(data, {"ptr", "len"}, "data")
+    if type(data["ptr"]) is not str:
+        raise ValueError("data ptr must be an exact string")
+    n = _u64(data["len"])
     return {"called": True, "update_call": {
         "target": "FileChecksumGenerator::Update "
                   "(vtable slot 2, *0x10(%rax))",
