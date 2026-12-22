@@ -38,7 +38,10 @@ def text_at(data, start, size):
     # that is the same input bytes, so normalise before parsing.
     # Anything else (e.g. an int or a list of ints) is not an image
     # and must not be spelled as ELF bytes via bytes(data).
-    require(type(data) in (bytes, bytearray, memoryview),
+    # Identity, not membership: `type(data) in (...)` would honour a
+    # lying metaclass __eq__ and let a fake reach bytes(data).
+    require(type(data) is bytes or type(data) is bytearray
+            or type(data) is memoryview,
             "image must be exact bytes, bytearray, or memoryview")
     if type(data) is not bytes:
         data = bytes(data)
