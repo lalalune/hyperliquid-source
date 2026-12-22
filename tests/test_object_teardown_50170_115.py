@@ -322,6 +322,13 @@ def test_aliased_delete_pointers_refuse():
     obj["str_c8"] = heap(0x2020, 3)
     refused(obj)
 
+    # A range wrapping past 2**64 claims the low addresses it
+    # wraps onto, so a second delete there is refused too.
+    obj = empty_obj()
+    obj["str_228"] = heap((1 << 64) - 2, 3)
+    obj["str_c8"] = heap(0, 3)
+    refused(obj)
+
     # Adjacent (touching, not overlapping) ranges still pass.
     obj = empty_obj()
     obj["str_228"] = heap(0x1000, 3)
