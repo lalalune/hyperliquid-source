@@ -271,5 +271,31 @@ class RecordCopyTest(unittest.TestCase):
             clone_string("hello", {Resp("strings"): {}})
 
 
+    def test_dropped_old_pointer_read_at_qword_width(self):
+        # The dropped destination +0x08 pointer is a qword like
+        # the source one: wide/negative exact-int spellings drop
+        # their low 64 bits, opaque ids pass through, and a
+        # bool/int-subclass must not alias a pointer (refused
+        # before any write).
+        src = {"field32": 1, "field16": 2, "text": None}
+        for old_text, expected in ((2 ** 64 + 5, 5),
+                                   (-1, 2 ** 64 - 1),
+                                   (5, 5), ("alloc0", "alloc0")):
+            dest = {"field32": 0, "field16": 0, "text": old_text}
+            out = copy_record(dest, dict(src), new_tracker())
+            self.assertEqual(out, {"dropped_old": expected,
+                                   "freed": []})
+            self.assertIsNone(dest["text"])
+
+        class Pointer(int):
+            pass
+        for bad in (True, Pointer(5)):
+            dest = {"field32": 7, "field16": 9, "text": bad}
+            with self.assertRaises(ValueError):
+                copy_record(dest, dict(src), new_tracker())
+            self.assertEqual(dest, {"field32": 7, "field16": 9,
+                                    "text": bad})
+
+
 if __name__ == "__main__":
     unittest.main()
