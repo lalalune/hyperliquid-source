@@ -132,4 +132,18 @@ class ExactSelectorOperandControls(unittest.TestCase):
                 subject.read(*args)
         with self.assertRaisesRegex(ValueError,'outside measured'):
             subject.parameters(b'',float(subject.MAINS[0]))
+        # Native-width spellings: threshold is a masked qword and
+        # the exit-helper fields are dwords (bias signed), so
+        # negative/wider values refuse instead of projecting.
+        for threshold in [-1,1<<64]:
+            with self.assertRaises(ValueError):
+                subject.local_route({'condition':0x81,'threshold':threshold},0,0)
+        self.assertEqual(
+            subject.local_route({'condition':0x81,'threshold':subject.U64},
+                                0,subject.U64),'limit-exit-route')
+        for changed in [dict(helper,lower=-1),dict(helper,upper=1<<32),
+                        dict(helper,bias=1<<31),dict(helper,bias=-(1<<31)-1),
+                        dict(helper,table_last=-1),dict(helper,table_last=1<<32)]:
+            with self.assertRaises(ValueError):
+                subject.exit_helper_projection(changed,0x158)
 
