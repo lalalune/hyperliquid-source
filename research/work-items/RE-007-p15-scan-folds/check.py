@@ -1,4 +1,4 @@
-"""Rebuild two rayon fold_with bodies of IndexMap scans (0x3914680, 0x3915260) and compare them with node 115.
+"""Rebuild three rayon fold_with bodies of IndexMap scans (0x3914680, 0x3914b40, 0x3915260) and compare them with node 115.
 
 Usage: check.py --out DIR [--write]
 --out DIR  scratch directory for the cargo build
@@ -27,7 +27,12 @@ EXPECTED = {
     0x3915260: ("fold_with", ROLE % ("0x38d9ee0", "buckets of 0x70 bytes, 56-byte rows (User, L1Map<_, _> of 16-byte "
                                    "entries)", "0x3ec0620")),
 }
-COMPONENT = {0x3914680: "risk", 0x3915260: "assets"}
+EXPECTED[0x3914B40] = ("fold_with", ROLE.split(" whose filter_map")[0] + " whose filter_map closure is inlined: skip the "
+                      "captured user, L1Map<u64, 24-byte value>::get of a captured key (VecDeque::binary_search_by %s or "
+                      "the tree search), keep a nonzero first value word; buckets of 0x70 bytes, 40-byte rows (user, "
+                      "captured word, value word); stand-in map value and row types; called only from the bridge helper "
+                      "%s" % ("0x45584b0", "0x3ebd5a0"))
+COMPONENT = {0x3914680: "risk", 0x3915260: "assets", 0x3914B40: "assets"}
 REL = HERE.relative_to(ROOT).as_posix()
 SHARD = ROOT / "research/byte-windows/deps-scan-folds-p15.json"
 INDEX = ROOT / "research/byte-windows.json"

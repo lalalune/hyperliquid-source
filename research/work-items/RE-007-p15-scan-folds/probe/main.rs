@@ -6,6 +6,9 @@
 //!   its Row2 type lives in the upstream state crate with a Vec::push user, so the fold reaches
 //!   RawVec::grow_one through the GOT as node 115 does.
 //! - rows4_all: the same shape for node 115 0x3915260 (closure 0x38d9ee0), rows of (User, L1Map).
+//! - rows6_all: node 115 0x3914b40, the closure inlined (user filter, L1Map::get, nonzero value).
+//! - codegen-units = 8 for this crate (9 in the derived probe): with rows6_all added, 9 inlines every
+//!   fold into its helper; 8 keeps the folds out of line and leaves the other bodies unchanged.
 //! - rows_all and rows5_all are attempts at node 115 0x3914040 and 0x3914880 that do NOT match
 //!   (883 vs 980 B and 737 vs 701 B; see the packet README); kept because they are part of the
 //!   build that produced the matched bodies.
@@ -101,11 +104,29 @@ pub mod scan {
             .collect()
     }
 
-    pub use state::{Held, L1Map, Row2, Row4, Row5};
+    pub use state::{Held, L1Map, Row2, Row4, Row5, Row6};
 
     #[inline(never)]
     pub fn collect_rows<I: Iterator<Item = Option<[u64; 9]>>>(it: I) -> Option<Vec<[u64; 9]>> {
         it.collect()
+    }
+
+    pub fn rows6_all(states: &IndexMap<User, state::Lots>, me: &User, key: &u64, x: &u64) -> Vec<Row6> {
+        let find = |user: &User, m: &state::Lots| {
+            if *user == *me {
+                return None;
+            }
+            let k = *key;
+            let a = m.m.get(&k)?.a?;
+            Some(Row6 { user: *user, x: *x, a })
+        };
+        states
+            .par_iter()
+            .filter_map(|(user, m)| {
+                let entry = (*user, m);
+                find(&entry.0, entry.1)
+            })
+            .collect()
     }
 
     pub fn rows5_all(states: &IndexMap<User, Held>) -> Vec<Row5> {
@@ -155,6 +176,7 @@ fn main() {
     black_box(state::push_row3 as fn(_, _));
     black_box(state::push_row4 as fn(_, _));
     black_box(state::push_row5 as fn(_, _));
+    black_box(state::push_row6 as fn(_, _));
     let args: Option<(
         &indexmap::IndexMap<state::User, state::Account>,
         &scan::Params,
@@ -171,5 +193,7 @@ fn main() {
         println!("{}", scan::rows4_all(m, &black_box(6)).len());
         let hm: &indexmap::IndexMap<state::User, state::Held> = black_box(&*Box::leak(Box::new(indexmap::IndexMap::new())));
         println!("{}", scan::rows5_all(hm).len());
+        let lm: &indexmap::IndexMap<state::User, state::Lots> = black_box(&*Box::leak(Box::new(indexmap::IndexMap::new())));
+        println!("{}", scan::rows6_all(lm, &[1; 20], &black_box(2), &black_box(3)).len());
     }
 }

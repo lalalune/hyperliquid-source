@@ -112,6 +112,18 @@ impl<'a, K, V> Iterator for Iter<'a, K, V> {
     }
 }
 
+impl<K: Ord, V> L1Map<K, V> {
+    pub fn get(&self, key: &K) -> Option<&V> {
+        match self {
+            Self::Small(deque) => deque
+                .binary_search_by(|(k, _)| k.cmp(key))
+                .ok()
+                .and_then(|idx| deque.get(idx).map(|(_, v)| v)),
+            Self::Large(map) => map.get(key),
+        }
+    }
+}
+
 impl<K, V> L1Map<K, V> {
     pub fn iter(&self) -> Iter<'_, K, V> {
         match self {
@@ -133,5 +145,33 @@ pub type Row5 = (User, Vec<[u64; 9]>);
 
 /// Appends one Row5.
 pub fn push_row5(list: &mut Vec<Row5>, row: Row5) {
+    list.push(row)
+}
+
+/// A 24-byte map entry value whose first word is an optional nonzero amount.
+#[repr(C)]
+pub struct Lot {
+    pub a: Option<std::num::NonZeroU64>,
+    pub b: u64,
+    pub c: u64,
+}
+
+/// A 0x50-byte map value that starts with an L1Map<u64, Lot> (stand-in of the observed layout).
+#[repr(C)]
+pub struct Lots {
+    pub m: L1Map<u64, Lot>,
+    pub rest: [u64; 6],
+}
+
+/// A 40-byte scan row: the user, a captured word and the nonzero amount.
+#[repr(C)]
+pub struct Row6 {
+    pub user: User,
+    pub x: u64,
+    pub a: std::num::NonZeroU64,
+}
+
+/// Appends one Row6.
+pub fn push_row6(list: &mut Vec<Row6>, row: Row6) {
     list.push(row)
 }
