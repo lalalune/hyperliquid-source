@@ -222,6 +222,42 @@ def test_deleted_modelled_fields_refuse():
     assert idle.call(object(), None) == 0
 
 
+def test_deleted_fields_cannot_be_respelled_by_str_subclass_key():
+    # A str-subclass instance-dict key hash-equals the documented
+    # field name, so a deleted slot_fn/contribution could be
+    # respelled from a key nobody stored it under and the total
+    # ran on the ghost value. Only an exact str key is the field.
+    class Respelled(str):
+        pass
+
+    idle = Subobject(None)
+    broken = Subobject(OTHER, 20)
+    del broken.slot_fn
+    broken.__dict__[Respelled("slot_fn")] = OTHER
+    for fn in (lambda: broken.is_default,
+               lambda: broken.call(1, 2),
+               lambda: pair_total(broken, idle, 1, 2),
+               lambda: scaled_total(broken, idle, 100, 30, 1, 2)):
+        try:
+            fn()
+            raise AssertionError("respelled slot_fn did not raise")
+        except ValueError:
+            pass
+    broken = Subobject(OTHER, 20)
+    del broken.contribution
+    broken.__dict__[Respelled("contribution")] = 20
+    for fn in (lambda: broken.call(1, 2),
+               lambda: pair_total(broken, idle, 1, 2),
+               lambda: scaled_total(broken, idle, 100, 30, 1, 2)):
+        try:
+            fn()
+            raise AssertionError("respelled contribution did not raise")
+        except ValueError:
+            pass
+    # Normally stored fields are unchanged.
+    assert pair_total(Subobject(OTHER, 20), idle, 1, 2) == 20
+
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
