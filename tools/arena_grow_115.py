@@ -224,11 +224,15 @@ class ArenaGrow:
         # The +0x870 field itself; normally len(map_slots), but a
         # caller may state it independently to reproduce the
         # native arithmetic on fabricated field values.
-        if map_size_field is not None and type(map_size_field) is not int:
-            raise ValueError("map_size is not a qword: %r"
-                             % (map_size_field,))
         self.map_size = len(self.map_slots) if map_size_field is None \
-            else map_size_field
+            else _qword(map_size_field, "map_size")
+        # Every stored field is a native qword (as map_address and
+        # the map slots already are): read each at that width on
+        # construction, so a bool/float/str/int-subclass spelling
+        # cannot alias a node address and an out-of-width value
+        # cannot sit in the modelled state unwrapped until a later
+        # _field read masks it.
+        _fields = {}
         for _name, _value in (("start_node_index", start_node_index),
                               ("finish_node_index", finish_node_index),
                               ("start_cur", start_cur),
@@ -238,21 +242,22 @@ class ArenaGrow:
                               ("finish_first", finish_first),
                               ("finish_last", finish_last),
                               ("used", used)):
-            if type(_value) is not int:
-                raise ValueError("%s is not a qword: %r" % (_name, _value))
+            _fields[_name] = _qword(_value, _name)
         if start_node_addr is None:
-            start_node_addr = self.map_address + 8 * start_node_index
+            start_node_addr = self.map_address \
+                + 8 * _fields["start_node_index"]
         if finish_node_addr is None:
-            finish_node_addr = self.map_address + 8 * finish_node_index
-        self.start_node = start_node_addr
-        self.start_cur = start_cur
-        self.start_first = start_first
-        self.start_last = start_last
-        self.finish_node = finish_node_addr
-        self.finish_cur = finish_cur
-        self.finish_first = finish_first
-        self.finish_last = finish_last
-        self.used = used
+            finish_node_addr = self.map_address \
+                + 8 * _fields["finish_node_index"]
+        self.start_node = _qword(start_node_addr, "start_node")
+        self.start_cur = _fields["start_cur"]
+        self.start_first = _fields["start_first"]
+        self.start_last = _fields["start_last"]
+        self.finish_node = _qword(finish_node_addr, "finish_node")
+        self.finish_cur = _fields["finish_cur"]
+        self.finish_first = _fields["finish_first"]
+        self.finish_last = _fields["finish_last"]
+        self.used = _fields["used"]
         self.notify = notify
         self.chunks = {}
 
