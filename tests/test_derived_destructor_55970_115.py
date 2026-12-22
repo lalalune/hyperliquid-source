@@ -307,3 +307,48 @@ def test_respelled_stored_field_keys_refused():
     respell(obj, "vptr")
     respell(obj, "self_freed")
     assert complete_destroy(obj).frees == [("buffer", 0)]
+
+
+def test_ref_destroyed_deleted_flags_must_be_exact_bools():
+    # destroyed/deleted are written only on destroy arms: a deleted
+    # or junk flag used to survive a surviving release (strong 2 -> 1)
+    # or the destroy-but-not-delete arm (strong 1, weak 2) instead of
+    # refusing before any mutation, like the other Ref fields.
+    class Resp(str):
+        pass
+
+    def respell(ref, field):
+        ref.__dict__[Resp(field)] = ref.__dict__.pop(field)
+
+    for flag in ("destroyed", "deleted"):
+        for mutate in ("delete", "respell", "junk", "int"):
+            r38 = Ref("r38", strong=1, weak=2)
+            if mutate == "delete":
+                delattr(r38, flag)
+            elif mutate == "respell":
+                respell(r38, flag)
+            elif mutate == "junk":
+                setattr(r38, flag, "junk")
+            else:
+                setattr(r38, flag, 1)
+            obj = Obj((True, [], 0), ptr38=r38)
+            try:
+                complete_destroy(obj)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(
+                    "%s %s flag accepted" % (mutate, flag))
+            assert obj.frees == [] and obj.vptr is None
+            assert (r38.strong, r38.weak) == (1, 2)
+            try:
+                r38.release([])
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(
+                    "%s %s flag released" % (mutate, flag))
+    # Exact flags still release normally on every arm.
+    r38 = Ref("r38", strong=2)
+    complete_destroy(Obj((True, [], 0), ptr38=r38))
+    assert r38.strong == 1 and not r38.destroyed and not r38.deleted
