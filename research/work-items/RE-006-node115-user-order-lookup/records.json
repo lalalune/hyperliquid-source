@@ -1,0 +1,49 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "fad97ac42506ee14ec12dde32cd26eaf2b2ef58063e4a80ad6ef22bb5d35747f",
+ "records": [
+  {
+   "id": "node115-re006-uolook-2427350",
+   "label": "user order walk lookup closure <&mut F as FnMut>::call_mut: IndexMap<u64, usize> (Fx, rustc-hash 2.1.0) -> slab of 0x110-byte orders (tag 2 vacant) -> user at +0xf8 equal (0x2427350)",
+   "component": "orderbook",
+   "dependency": null,
+   "start": 37909328,
+   "end": 37909604,
+   "symbol": "_ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mut17he487ee3ff1bebfe1E",
+   "source_offset": 0,
+   "source_body_sha256": "fad97ac42506ee14ec12dde32cd26eaf2b2ef58063e4a80ad6ef22bb5d35747f",
+   "raw_equal_bytes": 265,
+   "relocations": [
+    {
+     "offset": 112,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17hb9003dd796cd8638E",
+     "destination": 40852496,
+     "section": ".text",
+     "callee_bytes": 244,
+     "callee_equal": true
+    },
+    {
+     "offset": 260,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.d44f561edb1f0447ab61b015eca567b3.1.llvm.17571252874512432582",
+     "destination": 105163784,
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 272,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "destination": 105772576,
+     "section": ".got"
+    }
+   ]
+  }
+ ]
+}
