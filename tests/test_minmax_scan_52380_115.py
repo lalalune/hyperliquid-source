@@ -276,3 +276,25 @@ def test_colliding_qword_spellings_refuse_in_either_order():
     refuses(lambda: scan_list({1 + (1 << 64): root, 1: None}, 1))
     refuses(lambda: scan_list({1: None}, 1))
     assert scan_list({1: root}, 1) is None
+
+
+def test_numeric_node_id_spellings_refuse():
+    # Complex/Decimal/Fraction ids hash/compare equal to the
+    # integer id they alias yet passed _token as opaque ids,
+    # unlike bool/float/int-subclass spellings.
+    from decimal import Decimal
+    from fractions import Fraction
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError for numeric id")
+    nodes = {1: {"next": 2, "a": 0, "b": 0, "flag": 0},
+             2: {"next": 1, "a": 5, "b": 5, "flag": 0}}
+    for bad in (Decimal(1), Fraction(1), 1 + 0j, Decimal(0)):
+        refuses(lambda bad=bad: scan_list(nodes, bad))
+        refuses(lambda bad=bad: walk_chain(
+            {1: {"kind": 4, "nxt": 3, "down": None},
+             3: {"kind": 3, "nxt": None, "down": None}}, bad, "s"))
+    assert scan_list(nodes, 1) == (5, 5)
