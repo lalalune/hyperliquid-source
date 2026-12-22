@@ -381,6 +381,47 @@ class TestExactShapes(unittest.TestCase):
         with self.assertRaises(ValueError):
             cipher.register_group(GROUP_NAME, MAP_BLOCK)
 
+    def test_respelled_field_keys_refuse_cleanly(self):
+        # Only an exact str key in an exact dict is the stored
+        # field: a str-subclass key hash-equal to the field name
+        # (or a dict-subclass __dict__ spelling __getitem__) was
+        # read as code/use_count/cipher nobody stored.
+        class Resp(str):
+            pass
+
+        def respell(obj, name):
+            obj.__dict__[Resp(name)] = obj.__dict__.pop(name)
+            return obj
+
+        with self.assertRaises(ValueError):
+            respell(Status(K_OK), "code").is_ok()
+        with self.assertRaises(ValueError):
+            respell(ControlBlock(1), "use_count").release()
+        with self.assertRaises(ValueError):
+            respell(SharedPtr(), "ptr").is_null()
+        with self.assertRaises(ValueError):
+            dispatch("CTR", 32, respell(Holder(), "cipher"))
+        with self.assertRaises(ValueError):
+            respell(ConfigOptions(), "byte_0x01").byte_01()
+        with self.assertRaises(ValueError):
+            respell(ROT13BlockCipher(32),
+                    "groups_registered").register_group(
+                        GROUP_NAME, MAP_BLOCK)
+
+        class Lying(dict):
+            def __getitem__(self, key):
+                return K_OK
+
+        status = Status(K_NOT_SUPPORTED)
+        status.__dict__ = Lying(code=K_NOT_SUPPORTED)
+        with self.assertRaises(ValueError):
+            status.is_ok()
+        # Exact fields still read normally.
+        self.assertTrue(Status(K_OK).is_ok())
+        self.assertTrue(ControlBlock(1).release())
+        self.assertEqual(dispatch("CTR", 32, Holder())[1],
+                         ("delegate", "CTR", 32))
+
     def test_wrapper_guard_flag_must_be_exact_bool(self):
         for bad in ("false", [0], 2, None):
             with self.assertRaises(ValueError):
