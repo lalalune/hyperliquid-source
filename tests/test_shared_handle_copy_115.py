@@ -334,6 +334,22 @@ def main():
           and ctrl.count == 4,
           "respelled unselected slot stays unread")
 
+    # The copied pointer is a qword read at native width, like
+    # the selector/control pointers: wide/negative exact-int
+    # spellings wrap to their low 64 bits, while str/opaque
+    # tokens and None pass through unchanged.
+    for wide, wrapped in ((1 << 64, 0), ((1 << 64) + 7, 7),
+                          (-1, (1 << 64) - 1)):
+        ctrl = ControlBlock(3)
+        holder = Holder((wide, ctrl), None, ("b", None))
+        check(copy_active_handle(holder) == (wrapped, ctrl, "lock"),
+              "wide pointer %r wraps to qword %r" % (wide, wrapped))
+        check(ctrl.count == 4,
+              "wide pointer still increments the control")
+    holder = Holder((None, None), None, ("b", None))
+    check(copy_active_handle(holder) == (None, None, None),
+          "None pointer passes through unchanged")
+
     print("%d checks pass" % CHECKS[0])
 
 
