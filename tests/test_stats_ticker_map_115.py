@@ -235,6 +235,25 @@ def main():
     check(model.rebuild_slot_target(
         {model.REBUILD_SLOT: (1 << 64) + 7}) == 7,
         "rebuild target read at u64 width")
+    # Slot keys read at qword width too: wide/negative spellings
+    # of 0x2d0 are the rebuild slot, and two keys masking to one
+    # slot refuse instead of returning the first target scanned.
+    check(model.rebuild_slot_target(
+        {(1 << 64) + model.REBUILD_SLOT: 7}) == 7,
+        "rebuild slot key read at u64 width")
+    check(model.rebuild_slot_target(
+        {model.REBUILD_SLOT - (1 << 64): 7}) == 7,
+        "negative rebuild slot key read at u64 width")
+    for dup in ({model.REBUILD_SLOT: 7,
+                 (1 << 64) + model.REBUILD_SLOT: 9},
+                {0x10: 1, (1 << 64) + 0x10: 2,
+                 model.REBUILD_SLOT: 7}):
+        try:
+            model.rebuild_slot_target(dup)
+        except ValueError:
+            check(True, "duplicate vtable slot refusal")
+        else:
+            check(False, "duplicate vtable slot refusal")
     for table in (model.DB_VTABLES, model.DB_OVERRIDES,
                   model.DB_OVERRIDES["DBImplReadOnly"]):
         try:
