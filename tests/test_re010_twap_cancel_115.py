@@ -582,5 +582,17 @@ class DemandExactTests(_ut.TestCase):
         ns["demand"](True, "checked fact")
 
 
+
+class Surrogate2315Test(unittest.TestCase):
+    def test_refuses_surrogate_text_2315(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the text itself.
+        from tools import re010_twap_cancel_115 as _mod2315
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                _mod2315.demand(ok, '\ud800')
+        _mod2315.demand(True, 'checked fact')
+
 if __name__ == '__main__':
     unittest.main()
