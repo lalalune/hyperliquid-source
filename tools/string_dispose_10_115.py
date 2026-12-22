@@ -69,6 +69,14 @@ def _field(obj, name, label):
     return state[name]
 
 
+def _has_exact_offset(fields, offset):
+    # Only an exact int key is the documented field offset: a
+    # float (400.0), bool (False for 0x00), or int-subclass key
+    # hash-equals the offset, so a bare `in` test spelled the
+    # field from a key nobody stored under that offset.
+    return any(type(key) is int and key == offset for key in fields)
+
+
 class StringField:
     """One 32-byte string field: pointer token, capacity, inline flag.
 
@@ -101,7 +109,7 @@ class Record:
         if type(fields) is not dict:
             raise ValueError("fields must be an exact dict")
         for offset in FIELD_OFFSETS:
-            if offset not in fields:
+            if not _has_exact_offset(fields, offset):
                 raise ValueError("missing string field %#x" % offset)
         self.fields = fields
 
@@ -128,7 +136,7 @@ def dispose_record_strings(record):
     # deleted slot on a later offset refuses with nothing freed.
     snapshot = []
     for offset in FIELD_OFFSETS:
-        if offset not in fields:
+        if not _has_exact_offset(fields, offset):
             raise ValueError("missing string field %#x" % offset)
         field = fields[offset]
         if type(field) is not StringField:
