@@ -196,5 +196,38 @@ class PinExactTests(_ut.TestCase):
         ns['_pin'](b'ab', 0, b'a', 'checked pin')
 
 
+class _I(int):
+    pass
+
+
+def _load_read():
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "entry_tag_consumers_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "read"]
+    assert len(nodes) == 1
+    ns = {"sections": lambda data: [
+        {"type": 1, "address": 0x1000, "size": 0x100, "offset": 0}]}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]),
+                 "entry_tag_consumers_static.py", "exec"), ns)
+    return ns["read"]
+
+
+class ReadExactTests(_ut.TestCase):
+    def test_read_exact_u64(self):
+        read = _load_read()
+        data = b"\xaa" * 0x100
+        for args in [(bytearray(data), 0x1000, 1), (_B(data), 0x1000, 1),
+                     (data, True, 1), (data, _I(0x1000), 1),
+                     (data, 0x1000, True), (data, 0x1000, _I(1)),
+                     (data, 0x1000, -1), (data, -1, 1),
+                     (data, 1 << 64, 1), (data, 0x1000, 1 << 64),
+                     (data, 4096.0, 1)]:
+            with self.assertRaisesRegex(ValueError, "exact bytes"):
+                read(*args)
+        self.assertEqual(read(data, 0x1000, 2), (0, b"\xaa\xaa"))
+        self.assertEqual(read(data, 0x1000, 0), (0, b""))
+
+
 if __name__ == '__main__':
     unittest.main()
