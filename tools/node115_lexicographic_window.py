@@ -36,11 +36,16 @@ BRANCHES = {0x55ff980:0x55ff99d, 0x55ff98e:0x55ff99d, 0x55ff999:0x55ff9a1,
 
 
 def need(value, msg):
+    if type(value) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(msg) is not str:
+        raise ValueError('requirement message must be exact str')
     if not value:
         raise ValueError(msg)
 
 
 def decode(body):
+    need(type(body) is bytes, 'instruction body must be exact bytes')
     rows, pos = [], 0
     for pattern, mnemonic in FORMS:
         tokens = [pattern[i:i+2] for i in range(0, len(pattern), 2)]
