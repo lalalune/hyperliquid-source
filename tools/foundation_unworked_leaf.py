@@ -68,6 +68,13 @@ def _exact_int(value, what):
     return value
 
 
+def _exact_va(value, what):
+    _exact_int(value, what)
+    if not 0 <= value <= _MASK64:
+        raise ValueError(what + " is outside the qword address space")
+    return value
+
+
 def _encode_uleb(value):
     out = bytearray()
     while True:
@@ -160,7 +167,7 @@ def _read_raw(data, pos, fmt):
 
 def read_encoded(data, pos, encoding, field_va):
     """Decode one encoded pointer: absolute or pc-relative, never indirect."""
-    _exact_int(field_va, "encoded pointer field address")
+    _exact_va(field_va, "encoded pointer field address")
     _check_encoding(encoding, "DW_EH_PE", allow_indirect=False,
                     applications=(0x00, 0x10))
     value, pos = _read_raw(data, pos, encoding & 0x0F)
@@ -175,6 +182,7 @@ def _read_stored(data, pos, encoding, field_va):
     """Decode a stored pointer that may carry the indirect flag (personality
     and LSDA slots): the flag is recorded in the encoding, the stored value
     itself is what is attested, never dereferenced."""
+    _exact_va(field_va, "stored pointer field address")
     _check_encoding(encoding, "DW_EH_PE", allow_indirect=True,
                     applications=(0x00, 0x10))
     value, pos = _read_raw(data, pos, encoding & 0x0F)
