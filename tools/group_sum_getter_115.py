@@ -53,7 +53,10 @@ MASK64 = (1 << 64) - 1
 
 def _exact_qword(value, name):
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        # Static refusal: formatting the rejected value with %r ran
+        # its __repr__, so a non-int whose repr raises escaped as
+        # that error instead of this ValueError.
+        raise ValueError("%s is not an exact integer" % name)
     return value & MASK64
 
 
