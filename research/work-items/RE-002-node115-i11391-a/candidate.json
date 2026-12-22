@@ -1,0 +1,22 @@
+[
+  {
+    "id": "node115-init-fini-relative-prefix",
+    "label": "LLD startup array relative relocations",
+    "component": "foundation",
+    "target": "node115",
+    "section": ".rela.dyn",
+    "address": 27624,
+    "size": 4056,
+    "target_body_sha256": "bc8ad0241a4c3dd4668aa66e4a5ba61b9e065ff1970b08fdbb009a831b04d431",
+    "source": {
+      "path": "research/work-items/RE-002-node115-i11391-a/linked.bin",
+      "encoding": "binary",
+      "offset": 0,
+      "body_sha256": "bc8ad0241a4c3dd4668aa66e4a5ba61b9e065ff1970b08fdbb009a831b04d431"
+    },
+    "source_kind": "Rust 1.95.0 static registration model linked with LLD 22.1.2",
+    "boundary_basis": "All 169 contiguous ELF64 Rela records for .fini_array and .init_array",
+    "evidence": "research/work-items/RE-002-node115-i11391-a/offline.log",
+    "relocations": null
+  }
+]
