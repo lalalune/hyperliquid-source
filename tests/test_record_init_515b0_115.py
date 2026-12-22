@@ -206,3 +206,33 @@ _mutated_table_refused((0x08, -1, 0), "negative width")
 _mutated_table_refused((True, 8, 0), "bool offset")
 _mutated_table_refused((0x08, 4, 1 << 40), "value wider than field")
 
+
+
+def test_exploding_repr_base_refused_with_static_message():
+    class ExplodingRepr:
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    class ExplodingInt(int):
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    for bad_base in (ExplodingRepr(), ExplodingInt(0x100000)):
+        try:
+            Record(base=bad_base)
+        except ValueError as exc:
+            assert str(exc) == "base is not a qword pointer"
+        else:
+            raise AssertionError("exploding-repr base accepted")
+    # A base mutated after construction is re-read by
+    # _check_state; the refusal must stay a static ValueError
+    # and write nothing.
+    record = Record(base=0x100000)
+    record.base = ExplodingRepr()
+    try:
+        record.init()
+    except ValueError as exc:
+        assert str(exc) == "base is not a qword pointer"
+    else:
+        raise AssertionError("mutated exploding-repr base accepted")
+    assert record.mem == {}, "refused init wrote bytes"
