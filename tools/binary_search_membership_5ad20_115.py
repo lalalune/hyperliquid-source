@@ -51,7 +51,11 @@ def _effective(record):
     # int buffer to that many NUL bytes (bytes(2) == b"\x00\x00",
     # a false exact match for a NUL key) and raise TypeError for
     # a str/None buffer instead of this refusal.
-    if type(buffer) not in (bytes, bytearray, memoryview) or (
+    # Identity, not tuple membership: a lying metaclass __eq__
+    # makes ``type(buffer) in (bytes, ...)`` true for a class that
+    # is none of them, and its __bytes__ then spells the record.
+    if (type(buffer) is not bytes and type(buffer) is not bytearray
+            and type(buffer) is not memoryview) or (
             type(buffer) is memoryview and buffer.itemsize != 1):
         raise ValueError("record buffer must be bytes-like")
     # A strided view is not the contiguous data-pointer target:
