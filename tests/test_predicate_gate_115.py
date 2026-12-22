@@ -217,7 +217,35 @@ def test_inexact_record_refuses():
     assert gate(record) == 7
 
 
-TESTS = [test_inexact_record_refuses, 
+def test_unknown_record_fields_refuse():
+    # The documented record has exactly link_value/value/
+    # threshold/flag: an unknown key hides beside the modelled
+    # record. Subsets of the four stay allowed (unread arms).
+    class S(str):
+        pass
+
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError for unknown field")
+
+    base = {"flag": 2, "value": 5, "threshold": 0, "link_value": 5}
+    for extra in ("bogus", 1, S("bogus"), None):
+        record = dict(base)
+        record[extra] = 999
+        refuses(lambda record=record: flag_compare(record))
+        refuses(lambda record=record: gate(record))
+        refuses(lambda record=record: getter(record))
+    assert flag_compare(base) == 2
+    assert gate(base) == 2
+    assert flag_compare({"flag": 2, "value": 5}) == 2
+    assert gate({"link_value": 4, "value": 5}) == 1
+
+
+TESTS = [test_unknown_record_fields_refuse,
+    test_inexact_record_refuses,
     test_threshold_read_only_after_flag_and_signed_branch,
     test_gate_single_link_load_and_tail_reload,
     test_flag_zero_always_compares,
