@@ -918,6 +918,8 @@ def user_id(number):
 
 
 def signed32(value):
+    if type(value) is not int:
+        raise ValueError('signed32 requires exact int value')
     value &= MASK[4]
     return value - (1 << 32) if value & SIGN[4] else value
 
