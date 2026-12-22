@@ -75,6 +75,19 @@ class KeepaliveEvidence(unittest.TestCase):
         with self.assertRaises(k.EvidenceError):
             k.inspect(self.data[:-1])
 
+    def test_inspect_flags_must_be_exact_bools(self):
+        # 0/''/None silently skipped whole-target authentication
+        # and 'false' read as True; both gates refuse non-bools
+        # before any data is read. Exact True/False keep their
+        # arms (test_exact_regeneration / rejects() above).
+        for bad in (0, 1, '', 'false', None):
+            with self.subTest(authenticate=bad):
+                with self.assertRaisesRegex(k.EvidenceError, 'authenticate'):
+                    k.inspect(b'', authenticate=bad)
+            with self.subTest(check_body_hashes=bad):
+                with self.assertRaisesRegex(k.EvidenceError, 'check_body_hashes'):
+                    k.inspect(b'', authenticate=False, check_body_hashes=bad)
+
     def test_boundaries_and_short_circuit(self):
         # Expectations below use direct literal event lists, separate from the
         # table relation. Values are artificial raw target-boundary probes.
