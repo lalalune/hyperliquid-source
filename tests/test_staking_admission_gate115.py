@@ -329,5 +329,17 @@ class ExpectExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             expect(None, False, "checked fact")
 
+
+class Surrogate0315Test(unittest.TestCase):
+    def test_refuses_malformed_input_0315(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            tool.spec_class('\ud800', list(range(30)))
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            tool.spec_class(True, list(range(30)))
+        self.assertEqual(tool.spec_class(0, list(range(30))), 20)
+        self.assertEqual(tool.spec_class(tool.RAW_BASE, list(range(30))), 0)
 if __name__ == "__main__":
     unittest.main()
