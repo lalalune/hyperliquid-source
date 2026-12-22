@@ -223,6 +223,42 @@ def test_increment_rejects_non_dict_obj():
     expect_equal(site_disposition([0x70], 5), None)
 
 
+def test_refusals_do_not_repr_rejected_value():
+    # Rejection messages must not format the rejected value: an
+    # int/dict subclass whose __repr__ raises would otherwise turn
+    # the documented ValueError into that subclass's exception.
+    class BoomInt(int):
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    class BoomDict(dict):
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    obj = {0x70: BoomInt(1)}
+    try:
+        increment_field70(obj)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted exploding-repr field")
+
+    obj = {0x70: 10}
+    try:
+        site_disposition(obj, BoomInt(0))
+    except ValueError:
+        expect_equal(obj[0x70], 10)
+    else:
+        raise AssertionError("accepted exploding-repr lookup")
+
+    try:
+        increment_field70(BoomDict({0x70: 5}))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted exploding-repr obj")
+
+
 def main():
     tests = [
         ("increment_zero", test_increment_zero),
@@ -250,6 +286,8 @@ def main():
          test_site_taken_arm_leaves_obj_unread),
         ("increment_rejects_non_dict_obj",
          test_increment_rejects_non_dict_obj),
+        ("refusals_do_not_repr_rejected_value",
+         test_refusals_do_not_repr_rejected_value),
     ]
     passed = sum(check(name, fn) for name, fn in tests)
     print("%d/%d checks pass" % (passed, len(tests)))
