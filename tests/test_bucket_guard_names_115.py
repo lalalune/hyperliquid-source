@@ -175,5 +175,24 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact'):
             packet.render(ResultDict(a=1))
 
+
+class FrameDirectExactTypeControls(unittest.TestCase):
+    def test_frame_entries_exact(self):
+        class EntryDict(dict):
+            pass
+        self.assertEqual(packet.frame([{'start': 0, 'end': 16}], 5), (0, 16))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fdes in ([EntryDict(start=0, end=16)],
+                     [{'start': True, 'end': 16}],
+                     [{'start': 0, 'end': True}]):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.frame(fdes, 5)
+    def test_direct_calls_targets_exact(self):
+        class TargetSet(set):
+            pass
+        for targets in (TargetSet({0x200}), {True}, [0x200]):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.direct_calls(bytes(64), targets)
+
 if __name__ == '__main__':
     unittest.main()

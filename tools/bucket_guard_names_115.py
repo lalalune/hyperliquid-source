@@ -269,6 +269,11 @@ def dynamic_symbol(data, index):
 def frame(fdes, va):
     if type(fdes) is not list or type(va) is not int:
         raise ValueError('frame requires exact list fdes and int va')
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame requires exact list fdes and int va')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame requires exact dict FDE entries')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -278,6 +283,8 @@ def frame(fdes, va):
 def direct_calls(data, targets):
     if type(data) is not bytes:
         raise ValueError('direct calls requires exact bytes data')
+    if type(data) is not bytes or type(targets) is not set or any(type(t) is not int for t in targets):
+        raise ValueError('direct calls requires exact bytes data and set of int targets')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     out, start = collections.defaultdict(list), 0
