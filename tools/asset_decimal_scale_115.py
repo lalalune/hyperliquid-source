@@ -243,6 +243,21 @@ class Harness:
         return before, ("ret", value)
 
 
+_CASE_FIELDS = frozenset(
+    ("target", "name", "lo", "hi", "x", "idx", "m", "d", "flag",
+     "a", "b", "entries"))
+
+
+def _exact_case_keys(case):
+    # An unknown key was silently ignored, so a misspelled variant
+    # field left the rule unvaried and could agree for the wrong
+    # reason; a str-subclass/int/lone-surrogate key is not a field
+    # name either. Refuse statically, without echoing the key.
+    for key in case:
+        if type(key) is not str or key not in _CASE_FIELDS:
+            raise ValueError("case fields must be exact known names")
+
+
 def _exact_case(case):
     """Validate a case record and read its fields at native width.
 
@@ -256,6 +271,7 @@ def _exact_case(case):
     """
     if type(case) is not dict:
         raise ValueError("case must be an exact dict")
+    _exact_case_keys(case)
     if "target" not in case:
         raise ValueError("case is missing its target")
     target = case["target"]
@@ -325,7 +341,13 @@ def rule_run(case, variant=None):
     if variant is not None:
         if type(variant) is not dict:
             raise ValueError("variant must be an exact dict")
-        case = _exact_case(dict(case, **variant))
+        # Validate before merging: dict(case, **variant) died raw
+        # with TypeError on a non-str key, and merging first would
+        # hide a str-subclass spelling of an existing field.
+        _exact_case_keys(variant)
+        merged = dict(case)
+        merged.update(variant)
+        case = _exact_case(merged)
     try:
         return RULES[case["target"]](case, None)
     except Rule as fault:
