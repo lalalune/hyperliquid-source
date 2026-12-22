@@ -384,7 +384,7 @@ def _validate_constants():
     naming no selected function) is refused whole."""
     _digest(TARGET, 'pinned digest')
     _digest(HISTORICAL_TARGET, 'pinned historical digest')
-    require(type(WINDOWS) is list and WINDOWS, 'WINDOWS is not an exact table')
+    require(type(WINDOWS) is list and len(WINDOWS) > 0, 'WINDOWS is not an exact table')
     names = []
     for row in WINDOWS:
         require(type(row) is tuple and len(row) == 3,
@@ -397,7 +397,7 @@ def _validate_constants():
         require(row[1] + len(row[2]) // 2 <= _U64 + 1,
                 'WINDOWS range wraps the address space')
     require(len(set(names)) == len(names), 'WINDOWS names are not unique')
-    require(type(FUNCTIONS) is list and FUNCTIONS,
+    require(type(FUNCTIONS) is list and len(FUNCTIONS) > 0,
             'FUNCTIONS is not an exact table')
     names, starts = [], []
     for row in FUNCTIONS:
@@ -407,7 +407,7 @@ def _validate_constants():
         starts.append(_int(row[1], 'FUNCTIONS start', 0, _U64))
     require(len(set(names)) == len(names), 'FUNCTIONS names are not unique')
     require(len(set(starts)) == len(starts), 'FUNCTIONS starts are not unique')
-    require(type(TRANSFERS) is list and TRANSFERS,
+    require(type(TRANSFERS) is list and len(TRANSFERS) > 0,
             'TRANSFERS is not an exact table')
     names = []
     for row in TRANSFERS:
@@ -417,7 +417,7 @@ def _validate_constants():
         _int(row[1], 'TRANSFERS site', 0, _U64)
         _int(row[2], 'TRANSFERS target', 0, _U64)
     require(len(set(names)) == len(names), 'TRANSFERS names are not unique')
-    require(type(TABLES) is list and TABLES, 'TABLES is not an exact table')
+    require(type(TABLES) is list and len(TABLES) > 0, 'TABLES is not an exact table')
     names = []
     for row in TABLES:
         require(type(row) is tuple and len(row) == 4,
@@ -428,7 +428,7 @@ def _validate_constants():
         require(_int(row[3], 'TABLES owner', 0, _U64) in set(starts),
                 'TABLES owner is not a selected function')
     require(len(set(names)) == len(names), 'TABLES names are not unique')
-    require(type(LITERALS) is list and LITERALS,
+    require(type(LITERALS) is list and len(LITERALS) > 0,
             'LITERALS is not an exact table')
     names = []
     for row in LITERALS:
@@ -440,7 +440,7 @@ def _validate_constants():
                 and all(0x20 <= byte < 0x7f for byte in row[2]),
                 'LITERALS bytes are not exact printable ASCII')
     require(len(set(names)) == len(names), 'LITERALS names are not unique')
-    require(type(RELOCS) is list and RELOCS, 'RELOCS is not an exact table')
+    require(type(RELOCS) is list and len(RELOCS) > 0, 'RELOCS is not an exact table')
     names, slots = [], []
     for row in RELOCS:
         require(type(row) is tuple and len(row) == 4,
@@ -741,7 +741,7 @@ def _json_value(value, label='JSON value'):
     if type(value) is dict:
         out = {}
         for key, item in value.items():
-            require(type(key) is str and key, label + ' key is not exact text')
+            require(type(key) is str and len(key) > 0, label + ' key is not exact text')
             out[key] = _json_value(item, label)
         return out
     raise ValueError(label + ' is not a strict JSON value')
@@ -1595,7 +1595,7 @@ def _validate_packet(files):
 
 def read_packet(directory):
     """Read a written packet through the strict reader, writing nothing."""
-    require(isinstance(directory, (str, Path)) and str(directory),
+    require(isinstance(directory, (str, Path)) and len(str(directory)) > 0,
             'packet directory is not an exact path')
     directory = Path(directory)
     require(directory.is_dir() and not directory.is_symlink(),

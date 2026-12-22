@@ -275,6 +275,49 @@ class ArenaGrow:
             _hook(_slot(self, "hooks"), "munmap")(
                 descriptor[0], descriptor[1])
 
+    def _canonical_contents(self, raw):
+        """Read one chunk's contents as the descriptors it holds.
+
+        A chunk is a 0x200-byte node of 16-byte descriptor slots,
+        so every stored entry must spell one: an exact integer
+        offset read at native width (bool/float keys refuse),
+        masked to a slot multiple of DESCRIPTOR_BYTES inside the
+        node, one entry per slot, holding an (address, length)
+        pair of exact qwords. Entries spelled any other way are
+        no descriptor the node holds: a bool/float key hash-
+        aliases a slot, a between-slot or past-node key names a
+        descriptor elements() never walks, two keys masking to
+        one slot name two descriptors for one slot, and a value
+        that is no qword pair is returned as an element verbatim.
+        Wide/negative spellings of a slot or a qword are read at
+        native width, as every modelled field is.
+        """
+        if type(raw) is not dict:
+            raise ValueError("chunk contents is not a dict: %r"
+                             % (raw,))
+        contents = {}
+        for key, value in raw.items():
+            if type(key) is not int:
+                raise ValueError(
+                    "descriptor offset is not an exact integer: %r"
+                    % (key,))
+            offset = key & U64
+            if offset >= NODE_BYTES or offset % DESCRIPTOR_BYTES:
+                raise ValueError(
+                    "descriptor offset %r spells no chunk slot"
+                    % (key,))
+            if offset in contents:
+                raise ValueError(
+                    "duplicate descriptor offset %d" % offset)
+            if type(value) is not tuple or len(value) != 2:
+                raise ValueError(
+                    "descriptor is not an (address, length) pair: %r"
+                    % (value,))
+            address, length = value
+            contents[offset] = (_qword(address, "descriptor address"),
+                                _qword(length, "descriptor length"))
+        return contents
+
     def _install(self, chunk_address, offset, slot):
         """0x60d4fe0 + 0x60d4fa0: zero the destination, move-assign.
 
@@ -285,7 +328,14 @@ class ArenaGrow:
         chunks = _slot(self, "chunks")
         if type(chunks) is not dict:
             raise ValueError("chunks is not a dict: %r" % (chunks,))
-        chunks.setdefault(chunk_address, {})[offset] = slot
+        if not 0 <= offset < NODE_BYTES \
+                or offset % DESCRIPTOR_BYTES:
+            raise ValueError(
+                "install offset %r spells no chunk slot" % (offset,))
+        contents = self._canonical_contents(chunks[chunk_address]) \
+            if chunk_address in chunks else {}
+        contents[offset] = slot
+        chunks[chunk_address] = contents
         return (0, 0)
 
     # -- notify callee (window 0x605e830) --------------------------
@@ -356,6 +406,146 @@ class ArenaGrow:
             raise ValueError(
                 "start iterator is past the finish iterator")
 
+    def _iterator_chunks(self, aux_throw=False):
+        """Refuse iterators whose node slot spells another chunk.
+
+        Geometry alone does not tie an iterator to its node: the
+        node field must spell a map slot (map_address + 8 * index
+        for a materialized index), that slot must hold a node
+        chunk, and first must be the chunk the slot spells.
+        Without this gate a first respelled to a foreign chunk
+        (cur/last shifted with it, so geometry still spells a
+        node) made grow install the descriptor where elements()
+        never walks while still returning the region and
+        advancing the used counter, a map slot respelled the
+        same way stranded every descriptor of the node, node
+        fields naming no slot (between slots, before the map,
+        or past its materialized slots) were truncated or
+        walked into a refusal only after the append landed, and
+        two slots spelling one chunk walked its descriptors
+        twice.  Wide spellings read at native width, as every
+        modelled field does.  ``aux_throw`` keeps the native
+        order for fabricated field arithmetic: the auxiliary
+        path throws its length_error / allocation-length
+        exceptions from the fields alone before any slot is
+        dereferenced, so an unmaterialized node index does not
+        preempt those throws.
+        """
+        slots = _slot(self, "map_slots")
+        if type(slots) is not list:
+            raise ValueError("map_slots is not a list: %r" % (slots,))
+        map_address = _field(self, "map_address")
+        indices = {}
+        for name in ("start", "finish"):
+            delta = (_field(self, name + "_node") - map_address) & U64
+            if delta % 8:
+                raise ValueError(
+                    "%s node spells no map slot" % name)
+            index = delta // 8
+            indices[name] = index
+            if index < len(slots):
+                chunk = self._map_slot(index)
+                if chunk == 0:
+                    raise ValueError(
+                        "%s map slot spells no node chunk" % name)
+                if _field(self, name + "_first") != chunk:
+                    raise ValueError(
+                        "%s iterator spells a chunk its map "
+                        "slot does not" % name)
+            elif not aux_throw:
+                raise ValueError(
+                    "%s node spells no map slot" % name)
+        seen = set()
+        last = min(indices["finish"], len(slots) - 1)
+        for index in range(indices["start"], last + 1):
+            chunk = self._map_slot(index)
+            if chunk == 0:
+                raise ValueError(
+                    "map slot %d spells no node chunk" % index)
+            if chunk in seen:
+                raise ValueError(
+                    "map slots spell one node chunk twice")
+            seen.add(chunk)
+
+    def _live_descriptors(self, aux_throw=False):
+        """Refuse live descriptor slots holding no descriptor.
+
+        A deque node between start and finish is full, the start
+        node is full from start.cur to its end, and the finish
+        node is full from its start to finish.cur: every live
+        descriptor slot holds a constructed descriptor.  Without
+        this gate a middle map slot respelled to a chunk with no
+        contents entry, a chunk contents entry dropped, or one
+        live offset dropped from a chunk's contents made grow
+        return the region and advance the used counter while
+        elements() silently walked past the missing descriptors
+        (a whole middle node's 32 descriptors dropped, while
+        the auxiliary path's element count still counted them).
+        Only presence is checked here; the spelling of the
+        descriptors that are present is the contents gate's
+        surface.  ``aux_throw`` keeps the native order for
+        fabricated field arithmetic, exactly as in
+        ``_iterator_chunks``: the auxiliary path throws its
+        length_error / allocation-length exceptions from the
+        fields alone before any descriptor is read, so the
+        fabricated max_size/overflow states (whose spans name
+        no materialized contents at all) keep those throws.
+        Callers run ``_iterator_chunks`` first, so every index
+        in the span is materialized here.
+        """
+        if aux_throw:
+            return
+        chunks = _slot(self, "chunks")
+        if type(chunks) is not dict:
+            raise ValueError("chunks is not a dict: %r" % (chunks,))
+        map_address = _field(self, "map_address")
+        start_index = ((_field(self, "start_node") - map_address)
+                       & U64) // 8
+        finish_index = ((_field(self, "finish_node") - map_address)
+                        & U64) // 8
+        start_offset = (_field(self, "start_cur")
+                        - _field(self, "start_first")) & U64
+        finish_offset = (_field(self, "finish_cur")
+                         - _field(self, "finish_first")) & U64
+        for index in range(start_index, finish_index + 1):
+            lo = start_offset if index == start_index else 0
+            hi = finish_offset if index == finish_index \
+                else NODE_BYTES
+            if hi <= lo:
+                # A fully consumed start node (or an empty
+                # deque) spells no live descriptor slot, so
+                # its chunk needs no contents entry.
+                continue
+            chunk = self._map_slot(index)
+            contents = chunks.get(chunk)
+            if type(contents) is not dict:
+                raise ValueError(
+                    "map slot %d chunk spells no descriptor "
+                    "contents" % index)
+            for offset in range(lo, hi, DESCRIPTOR_BYTES):
+                if offset not in contents:
+                    raise ValueError(
+                        "live descriptor slot %d of map slot %d "
+                        "holds no descriptor" % (offset, index))
+
+    def _aux_throws(self):
+        """Whether the auxiliary path throws from the fields
+        alone (max_size, then the map-growth size check) before
+        any map slot is dereferenced."""
+        if self._deque_size() == DEQUE_MAX_SIZE:
+            return True
+        span_count = _sar(_field(self, "finish_node")
+                          - _field(self, "start_node"), 3)
+        finish_index = _sar(_field(self, "finish_node")
+                            - _field(self, "map_address"), 3)
+        map_size = _field(self, "map_size")
+        if _i64(map_size) - finish_index > 1:
+            return False
+        new_num_nodes = _u64(span_count + 2)
+        if _u64(new_num_nodes * 2) < map_size or map_size == 0:
+            return False
+        return _u64(2 * (map_size + 1)) >> 0x3C != 0
+
     def _deque_size(self):
         """Element count exactly as the auxiliary path computes it."""
         span = _i64(_field(self, "finish_node")
@@ -371,6 +561,44 @@ class ArenaGrow:
         total = _u64(total + _sar(_field(self, "start_last")
                                   - _field(self, "start_cur"), 4))
         return total
+
+    def _fresh_allocation(self, address, nbytes, what):
+        """Refuse an operator_new result spelling no fresh storage.
+
+        The throwing operator new either raises BadAlloc or
+        returns storage that aliases nothing live: never null,
+        never the map array, never a node chunk in the
+        start..finish span, and never wrapping past the top of
+        the address space.  Without this gate a null or
+        duplicate chunk result was installed in the slot after
+        finish and grow returned the region with ``used``
+        advanced, leaving a deque elements() itself refuses
+        (a zero finish slot, or one chunk spelled by two
+        slots); a chunk aliasing the map array or a live chunk
+        overlaid the descriptor storage on live state; and a
+        null, old-map, or live-chunk map result rehomed the
+        deque onto storage it already owned, with
+        operator_delete then freeing the map still in use.
+        Refusing here, before the result is installed or the
+        old map is deleted, keeps the object unchanged apart
+        from any map reallocation that already landed (exactly
+        as a BadAlloc from the chunk allocation does).
+        """
+        if address == 0 or address + nbytes > (1 << 64):
+            raise ValueError(
+                "operator new result spells no fresh %s" % what)
+        slots = _slot(self, "map_slots")
+        if type(slots) is not list:
+            raise ValueError("map_slots is not a list: %r" % (slots,))
+        live = [(_field(self, "map_address"), 8 * len(slots))]
+        start_index = self._node_index(_field(self, "start_node"))
+        finish_index = self._node_index(_field(self, "finish_node"))
+        for index in range(start_index, finish_index + 1):
+            live.append((self._map_slot(index), NODE_BYTES))
+        for base, length in live:
+            if address < base + length and base < address + nbytes:
+                raise ValueError(
+                    "operator new result aliases live deque storage")
 
     def _append_aux(self, slot):
         """push_back_aux: finish node has one free slot left.
@@ -413,6 +641,7 @@ class ArenaGrow:
                 raise BadArrayNewLength("bad_array_new_length")
         new_map = _qword(_hook(_slot(self, "hooks"), "operator_new")(
             alloc_bytes), "operator new result")
+        self._fresh_allocation(new_map, alloc_bytes, "map")
         new_slots = [0] * new_map_size
         start_off = _u64(new_map_size - new_num_nodes) >> 1
         span_incl = _i64(_field(self, "finish_node") + 8
@@ -473,6 +702,7 @@ class ArenaGrow:
         stores the returned value into finish.cur afterwards)."""
         chunk = _qword(_hook(_slot(self, "hooks"), "operator_new")(
             NODE_BYTES), "operator new result")
+        self._fresh_allocation(chunk, NODE_BYTES, "node chunk")
         finish_index = self._node_index(_field(self, "finish_node"))
         slots = _slot(self, "map_slots")
         if type(slots) is not list:
@@ -527,10 +757,16 @@ class ArenaGrow:
                 raise ValueError("map_slots is not a list")
             if type(_slot(self, "chunks")) is not dict:
                 raise ValueError("chunks is not a dict")
+            for _chunk in list(_slot(self, "chunks")):
+                self._canonical_contents(
+                    _slot(self, "chunks")[_chunk])
             hooks = _slot(self, "hooks")
             _hook(hooks, "munmap")
             aux = _field(self, "finish_cur") \
                 == _field(self, "finish_last") - DESCRIPTOR_BYTES
+            aux_throw = aux and self._aux_throws()
+            self._iterator_chunks(aux_throw)
+            self._live_descriptors(aux_throw)
             if aux:
                 _hook(hooks, "operator_new")
             tracker = _slot(self, "notify")
@@ -551,6 +787,12 @@ class ArenaGrow:
                                       + DESCRIPTOR_BYTES)
             else:
                 slot, new_finish_cur = self._append_aux(slot)
+            # The append landed: respell every chunk's contents at
+            # native width, as stored descriptors already are.
+            chunks = _slot(self, "chunks")
+            for _chunk in list(chunks):
+                chunks[_chunk] = self._canonical_contents(
+                    chunks[_chunk])
             self.used = _u64(_field(self, "used") + size)
             self.finish_cur = new_finish_cur
             if _slot(self, "notify") is not None:
@@ -572,10 +814,13 @@ class ArenaGrow:
         if type(chunks) is not dict:
             raise ValueError("chunks is not a dict: %r" % (chunks,))
         self._iterator_geometry()
+        self._iterator_chunks()
+        self._live_descriptors()
         index = first_index
         while index <= last_index:
             chunk = self._map_slot(index)
-            contents = chunks.get(chunk, {})
+            contents = self._canonical_contents(chunks[chunk]) \
+                if chunk in chunks else {}
             lo = _field(self, "start_cur") if index == first_index \
                 else chunk
             hi = _field(self, "finish_cur") if index == last_index \

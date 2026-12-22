@@ -453,6 +453,18 @@ def check_literal(image, record):
     require(image.read(va, len(literal)) == literal, 'literal mismatch: ' + label)
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         authenticate(data)
@@ -471,14 +483,17 @@ class Image:
         self._relocs = None
 
     def read(self, va, n, executable=False):
+        _require_fields(self, "data", "secs")
         offset = va_offset(self.secs, va, n, executable)
         require(offset + n <= len(self.data), 'mapped range outside input')
         return bytes(self.data[offset:offset + n])
 
     def offset(self, va, n=1, executable=False):
+        _require_fields(self, "secs")
         return va_offset(self.secs, va, n, executable)
 
     def owner(self, va, size=1):
+        _require_fields(self, "starts", "fdes", "index")
         pos = bisect.bisect_right(self.starts, va) - 1
         require(pos >= 0, 'address has no FDE')
         f = self.fdes[pos]
@@ -488,6 +503,7 @@ class Image:
         return f
 
     def relocations(self):
+        _require_fields(self, "_relocs", "data", "secs")
         if self._relocs is not None:
             return self._relocs
         section = named_section(self.secs, '.rela.dyn')

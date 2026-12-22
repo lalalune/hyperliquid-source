@@ -142,6 +142,12 @@ def require(condition, message):
 
 
 def hx(value):
+    # A bool/int-subclass value formatted unchecked (True ->
+    # '0x1'), recording a malformed address in the evidence; a
+    # negative or over-qword exact int is the same malformed
+    # address ('0x-1' / 17+ hex digits), so refuse it too.
+    if type(value) is not int or not 0 <= value < 1 << 64:
+        raise ValueError('hx requires exact int value in qword range')
     return f'0x{value:x}'
 
 

@@ -51,6 +51,12 @@ def toff(va):
 
 
 def sections(node):
+    # A bytearray/bytes-subclass image passed unchecked, so a mutable
+    # or subclassed buffer could be parsed as evidence, while a
+    # memoryview died later with a bare AttributeError.  Require the
+    # exact bytes read() returns.
+    if type(node) is not bytes:
+        raise ValueError("sections requires exact bytes data")
     e_shoff = struct.unpack_from("<Q", node, 0x28)[0]
     e_shentsize = struct.unpack_from("<H", node, 0x3A)[0]
     e_shnum = struct.unpack_from("<H", node, 0x3C)[0]
@@ -177,9 +183,14 @@ def dst_reg(line):
 
 
 def parse_int(v):
-    if isinstance(v, str):
+    # int(v) coerced bool to 1 and truncated float bounds, so a
+    # malformed bound entered the range list as a plausible int.
+    # Require an exact int or a hex str instead.
+    if type(v) is str:
         return int(v, 16)
-    return int(v)
+    if type(v) is int:
+        return v
+    raise ValueError("range bound requires exact int or hex str")
 
 
 def parse_range(v):

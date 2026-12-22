@@ -207,5 +207,36 @@ class RecordInsertionTests(unittest.TestCase):
                 verifier['verify'](packet)
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = bind.Image.__new__(bind.Image)
+        img.data = bytes(0x100)
+        img.sections = [{"name": ".text", "type": 1, "flags": 6,
+                         "address": 0x1000, "offset": 0, "size": 0x100}]
+        img.cies = {}
+        img.fdes = [{"start": 0x1000, "end": 0x1010, "fde": 7}]
+        img.starts = [0x1000]
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().section(".text")["size"], 0x100)
+        self.assertEqual(self._image().offset(0x1000), 0)
+        self.assertEqual(self._image().read(0x1000, 4), bytes(4))
+        self.assertEqual(self._image().owner(0x1000)["fde"], 7)
+        for field, call in (("sections", lambda i: i.section(".text")),
+                            ("sections", lambda i: i.offset(0x1000)),
+                            ("data", lambda i: i.read(0x1000, 4)),
+                            ("sections", lambda i: i.read(0x1000, 4)),
+                            ("starts", lambda i: i.owner(0x1000)),
+                            ("fdes", lambda i: i.owner(0x1000)),
+                            ("fdes", lambda i: i.frame(bind.START)),
+                            ("cies", lambda i: i.frame(bind.START)),
+                            ("data", lambda i: i.frame(bind.START)),
+                            ("sections", lambda i: i.frame(bind.START))):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == '__main__':
     unittest.main()

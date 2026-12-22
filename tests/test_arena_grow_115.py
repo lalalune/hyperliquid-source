@@ -462,6 +462,118 @@ def test_iterator_geometry_must_spell_a_node_slot():
     assert len(arena.elements()) == 32
 
 
+def test_iterator_chunk_must_match_its_map_slot():
+    # Geometry ties cur/last to first, but first itself must be
+    # the chunk the iterator's map slot spells, and the node
+    # field must spell that slot.  A first respelled to a
+    # foreign chunk (cur/last shifted with it) installed the
+    # descriptor where elements() never walks while grow still
+    # returned the region and advanced the used counter; a
+    # respelled map slot stranded every descriptor of its
+    # node; node fields naming no slot were truncated or only
+    # refused after the append landed; two slots spelling one
+    # chunk walked its descriptors twice.  Refuse before any
+    # write lands; the cleanup pad unmaps the produced region.
+    def respell(arena, name):
+        if name == "finish_first_foreign":
+            arena.finish_first += 0x100000
+            arena.finish_last += 0x100000
+            arena.finish_cur += 0x100000
+        elif name == "start_first_foreign":
+            arena.start_first += 0x100000
+            arena.start_last += 0x100000
+            arena.start_cur += 0x100000
+        elif name == "finish_slot_foreign":
+            arena.map_slots[0] = 0x300000
+        elif name == "nodes_between_slots":
+            arena.start_node += 4
+            arena.finish_node += 4
+        elif name == "finish_node_past_map":
+            arena.finish_node = MAP_ADDR + 80
+        elif name == "start_node_before_map":
+            arena.start_node = MAP_ADDR - 8
+        elif name == "slots_share_one_chunk":
+            arena.map_slots[1] = arena.map_slots[0]
+            arena.finish_first = arena.start_first
+            arena.finish_last = arena.start_last
+            arena.finish_cur = arena.finish_first + 48
+        elif name == "slot_spells_no_chunk":
+            arena.map_slots[0] = 0
+            arena.start_first = 0
+            arena.start_last = NODE_BYTES
+            arena.start_cur = 0
+            arena.finish_first = 0
+            arena.finish_last = NODE_BYTES
+            arena.finish_cur = 48
+            arena.chunks = {0: {0: (0xA0, 0x10), 16: (0xA1, 0x10),
+                                32: (0xA2, 0x10)}}
+
+    cases = [
+        ("finish_first_foreign", [3], {}),
+        ("finish_first_foreign", [31], {"map_size": 4}),
+        ("start_first_foreign", [3], {}),
+        ("finish_slot_foreign", [3], {}),
+        ("nodes_between_slots", [3], {}),
+        ("nodes_between_slots", [31], {"map_size": 4}),
+        ("finish_node_past_map", [3], {"map_size": 4}),
+        ("start_node_before_map", [3], {}),
+        ("slots_share_one_chunk", [3, 3], {"map_size": 4}),
+        ("slot_spells_no_chunk", [3], {}),
+    ]
+    for name, counts, kw in cases:
+        hooks, calls = make_hooks()
+        arena = make_arena(hooks, counts, used=100, **kw)
+        respell(arena, name)
+        before = (arena.start_node, arena.start_cur, arena.start_first,
+                  arena.start_last, arena.finish_node, arena.finish_cur,
+                  arena.finish_first, arena.finish_last, arena.used,
+                  list(arena.map_slots),
+                  {k: dict(v) for k, v in arena.chunks.items()})
+        try:
+            arena.grow(0x800)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "foreign chunk accepted: %s" % name)
+        after = (arena.start_node, arena.start_cur, arena.start_first,
+                 arena.start_last, arena.finish_node, arena.finish_cur,
+                 arena.finish_first, arena.finish_last, arena.used,
+                 list(arena.map_slots),
+                 {k: dict(v) for k, v in arena.chunks.items()})
+        assert after == before, name
+        assert ("munmap", REGION, 0x800) in calls, name
+        assert not [c for c in calls if c[0] == "new"], name
+        try:
+            arena.elements()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "elements walked foreign chunk: %s" % name)
+    # Boundary controls: wide spellings read at native width
+    # and still grow, and the fabricated max_size / map-growth
+    # arithmetic throws keep their native precedence over an
+    # unmaterialized node index.
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [3], used=100)
+    wide = 1 << 64
+    arena.start_first += wide
+    arena.start_last += wide
+    arena.start_cur += wide
+    arena.finish_first += wide
+    arena.finish_last += wide
+    arena.finish_cur += wide
+    arena.start_node += wide
+    arena.finish_node += wide
+    assert arena.grow(0x800) == REGION
+    assert arena.elements()[-1] == (REGION, 0x800)
+    test_length_error_at_deque_max_size()
+    test_map_growth_size_check_bad_alloc()
+    test_map_growth_size_check_bad_array_new_length()
+    test_aux_zero_map_size_allocates_three_slots()
+
+
 def test_duck_qwords_and_missing_slots_refuse_before_mutation():
     # Hook results and tracker/field qwords are read at native
     # width: a bool/float spelling must not alias a region
@@ -544,6 +656,257 @@ def test_exact_stored_slots_required():
     arena = make_arena(hooks, [3], used=100)
     assert arena.grow(0x2000) == REGION
     assert arena.used == 100 + 0x2000
+
+def test_live_descriptor_slots_must_hold_descriptors():
+    # Every live descriptor slot of a real deque holds a
+    # constructed descriptor: middle nodes are full, the start
+    # node is full from start.cur on, the finish node is full
+    # up to finish.cur.  A live slot with no descriptor made
+    # grow return the region while elements() silently walked
+    # past the missing descriptors.
+    def refuse(mutate, counts=(32, 32, 3), map_size=8,
+               start_index=1, start_skip=0):
+        hooks, calls = make_hooks()
+        arena = make_arena(hooks, list(counts), map_size=map_size,
+                           start_index=start_index,
+                           start_skip=start_skip, used=100)
+        mutate(arena)
+        before = (arena.finish_cur, arena.used,
+                  {k: dict(v) for k, v in arena.chunks.items()},
+                  list(arena.map_slots))
+        try:
+            arena.elements()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("missing live descriptor walked")
+        try:
+            arena.grow(0x800)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("missing live descriptor grew")
+        assert (arena.finish_cur, arena.used,
+                {k: dict(v) for k, v in arena.chunks.items()},
+                list(arena.map_slots)) == before
+        # The cleanup pad unmaps the produced region; the
+        # refusal lands before any operator_new call.
+        assert ("munmap", REGION, 0x800) in calls
+        assert not [c for c in calls if c[0] == "new"]
+
+    mid = lambda a: a.map_slots[2]
+    # Middle slot respelled to a chunk with no contents entry.
+    refuse(lambda a: a.map_slots.__setitem__(2, 0x900000))
+    # Middle chunk contents dropped entirely.
+    refuse(lambda a: a.chunks.pop(mid(a)))
+    # One live offset dropped from a middle chunk.
+    refuse(lambda a: a.chunks[mid(a)].pop(160))
+    # One live offset dropped from the finish chunk.
+    refuse(lambda a: a.chunks[a.finish_first].pop(16))
+    # One live offset dropped from the start chunk.
+    refuse(lambda a: a.chunks[a.start_first].pop(320), start_skip=5)
+    # Start chunk contents dropped entirely.
+    refuse(lambda a: a.chunks.pop(a.start_first))
+    # The auxiliary path refuses before installing a chunk.
+    refuse(lambda a: a.chunks[a.map_slots[14]].pop(0),
+           counts=(32, 32, 31), map_size=16, start_index=13)
+
+    # Controls: complete states grow as before, including a
+    # middle slot respelled together with its full contents
+    # (the chunk simply lives elsewhere) and the auxiliary
+    # recenter path; the fabricated field-only throws keep
+    # their native precedence.
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [32, 32, 3], map_size=8,
+                       start_index=1, used=100)
+    arena.chunks[0x900000] = arena.chunks.pop(arena.map_slots[2])
+    arena.map_slots[2] = 0x900000
+    assert arena.grow(0x800) == REGION
+    assert len(arena.elements()) == 68
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [32, 32, 31], map_size=16,
+                       start_index=13, used=100)
+    assert arena.grow(0x800) == REGION
+    assert len(arena.elements()) == 96
+    test_length_error_at_deque_max_size()
+    test_map_growth_size_check_bad_alloc()
+    test_map_growth_size_check_bad_array_new_length()
+    test_aux_zero_map_size_allocates_three_slots()
+
+def test_chunk_contents_must_spell_descriptor_slots():
+    # A chunk holds 16-byte descriptor slots: contents spelled
+    # any other way are no descriptor the node holds. A bool or
+    # float key hash-aliases a slot, a between-slot or past-node
+    # key names a descriptor elements() never walks, two keys
+    # masking to one slot name two descriptors for one slot,
+    # and a value that is no (address, length) qword pair was
+    # returned as an element verbatim while grow still landed.
+    chunk = 0x100000
+    good = {0: (0xA0, 0x10), 16: (0xA1, 0x10), 32: (0xA2, 0x10)}
+    refusals = [
+        {False: (0xA0, 0x10), 16: (0xA1, 0x10), 32: (0xA2, 0x10)},
+        {0: (0xA0, 0x10), 16.0: (0xA1, 0x10), 32: (0xA2, 0x10)},
+        {0: (0xA0, 0x10), 8: (0xA1, 0x10), 32: (0xA2, 0x10)},
+        {0: (0xA0, 0x10), 16: (0xA1, 0x10), 512: (0xA2, 0x10)},
+        {0: (0xA0, 0x10), 16: (0xA1, 0x10),
+         (1 << 64) + 16: (0xB1, 0x10), 32: (0xA2, 0x10)},
+        {0: "junk", 16: (0xA1, 0x10), 32: (0xA2, 0x10)},
+        {0: (True, 0x10), 16: (0xA1, 0x10), 32: (0xA2, 0x10)},
+        {0: (0xA0,), 16: (0xA1, 0x10), 32: (0xA2, 0x10)},
+        {0: [0xA0, 0x10], 16: (0xA1, 0x10), 32: (0xA2, 0x10)},
+        [0],
+    ]
+    for inner in refusals:
+        hooks, calls = make_hooks()
+        arena = make_arena(hooks, [3], used=100)
+        arena.chunks[chunk] = inner
+        before = (arena.finish_cur, arena.used, arena.chunks)
+        try:
+            arena.elements()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "unspellable contents walked: %r" % (inner,))
+        try:
+            arena.grow(0x800)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "unspellable contents grew: %r" % (inner,))
+        assert (arena.finish_cur, arena.used, arena.chunks) == before
+        # The cleanup pad unmaps the produced region.
+        assert ("munmap", REGION, 0x800) in calls
+    # Wide spellings of a slot and a qword read at native width:
+    # the descriptor is found, and grow respells it in place.
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [3], used=100)
+    arena.chunks[chunk] = {0: ((1 << 64) + 9, 0x10),
+                           (1 << 64) + 16: (0xA1, 0x10),
+                           32: (0xA2, 0x10)}
+    assert arena.elements() == [(9, 0x10), (0xA1, 0x10), (0xA2, 0x10)]
+    assert arena.grow(0x800) == REGION
+    assert arena.chunks[chunk][0] == (9, 0x10)
+    assert arena.chunks[chunk][16] == (0xA1, 0x10)
+    assert all(type(k) is int for k in arena.chunks[chunk])
+    assert arena.elements()[-1] == (REGION, 0x800)
+    # Spellable contents outside the walked range still grow:
+    # consumed start-node slots and a stale slot past finish.
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [3], used=100, start_skip=1)
+    arena.chunks[chunk][48] = (0xDEAD, 0x10)
+    assert arena.elements() == [(0xABC001, 0x1000), (0xABC002, 0x1000)]
+    assert arena.grow(0x800) == REGION
+    assert arena.elements()[-1] == (REGION, 0x800)
+    assert arena.chunks[chunk] == {
+        16: (0xABC001, 0x1000), 32: (0xABC002, 0x1000),
+        48: (REGION, 0x800)}
+
+
+def test_operator_new_result_must_spell_fresh_storage():
+    # The throwing operator new either raises BadAlloc or
+    # returns storage aliasing nothing live.  A null or
+    # duplicate chunk result was installed after finish and
+    # grow returned the region with used advanced, leaving a
+    # deque elements() itself refuses; a result aliasing the
+    # map array or a live chunk overlaid descriptor storage on
+    # live state; a null/old-map/live-chunk map result rehomed
+    # the deque onto storage it already owned and then freed
+    # the map still in use.
+    def hooks_returning(values):
+        calls = []
+        seq = list(values)
+
+        def mmap(size, prot, flags):
+            calls.append(("mmap", size, prot, flags))
+            return REGION
+
+        def operator_new(nbytes):
+            calls.append(("new", nbytes))
+            return seq.pop(0) if seq else 0x60000000
+
+        hooks = Hooks(
+            mmap=mmap,
+            munmap=lambda a, l: calls.append(("munmap", a, l)),
+            operator_new=operator_new,
+            operator_delete=lambda a, l: calls.append(
+                ("delete", a, l)),
+            wake=lambda head: calls.append(("wake", head)))
+        return hooks, calls
+
+    def refuse(counts, map_size, start_index, values,
+               map_landed=False):
+        hooks, calls = hooks_returning(values)
+        arena = make_arena(hooks, counts, map_size=map_size,
+                           start_index=start_index, used=100)
+        before_elements = arena.elements()
+        before = (arena.map_address, arena.map_size,
+                  list(arena.map_slots), arena.finish_node,
+                  arena.finish_cur, arena.finish_first, arena.used,
+                  {k: dict(v) for k, v in arena.chunks.items()})
+        try:
+            arena.grow(0x800)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("aliasing allocation grew")
+        # The cleanup pad unmaps the produced region; used and
+        # the walked descriptors never move.  When the map
+        # reallocation already landed (chunk refused after it),
+        # that is exactly where a BadAlloc from the chunk
+        # allocation leaves the object too.
+        assert ("munmap", REGION, 0x800) in calls
+        assert arena.used == 100
+        assert arena.elements() == before_elements
+        if not map_landed:
+            assert (arena.map_address, arena.map_size,
+                    list(arena.map_slots), arena.finish_node,
+                    arena.finish_cur, arena.finish_first,
+                    arena.used,
+                    {k: dict(v) for k, v in
+                     arena.chunks.items()}) == before
+            assert not [c for c in calls if c[0] == "delete"]
+
+    # Chunk allocation (map slack / recenter shapes).
+    refuse([31], 4, 0, [0])                    # null chunk
+    refuse([32, 31], 8, 1, [0x100000])         # start chunk again
+    refuse([32, 31], 8, 1, [0x110000])         # finish chunk again
+    refuse([31], 4, 0, [MAP_ADDR])             # the map array
+    refuse([31], 4, 0, [0x100000 + 16])        # inside a live chunk
+    refuse([31], 4, 0, [MAP_ADDR - 16])        # overlapping the map
+    # Map allocation: refused before the old map is deleted.
+    refuse([31], 1, 0, [0])                    # null map
+    refuse([31], 1, 0, [MAP_ADDR])             # the old map itself
+    refuse([31], 1, 0, [0x100000])             # a live chunk
+    # Chunk refused after a genuine map reallocation landed.
+    refuse([31], 1, 0, [0x70000000, 0x70000000], map_landed=True)
+    refuse([31], 1, 0, [0x70000000, 0], map_landed=True)
+
+    # Controls: fresh results grow exactly as before on the
+    # slack, new-map, recenter, and zero-map-size paths, and
+    # the fabricated field-only throws keep their precedence.
+    for counts, map_size, start_index in (
+            ([31], 4, 0), ([31], 1, 0), ([32, 32, 31], 16, 13)):
+        hooks, calls = make_hooks()
+        arena = make_arena(hooks, counts, map_size=map_size,
+                           start_index=start_index, used=100)
+        assert arena.grow(0x800) == REGION
+        assert arena.used == 100 + 0x800
+    # A chunk reusing the just-freed old map address is
+    # genuinely fresh storage, not an alias.
+    hooks, calls = hooks_returning([0x70000000, MAP_ADDR])
+    arena = make_arena(hooks, [31], map_size=1, used=100)
+    assert arena.grow(0x800) == REGION
+    assert arena.finish_first == MAP_ADDR
+    assert len(arena.elements()) == 32
+    test_aux_zero_map_size_allocates_three_slots()
+    test_length_error_at_deque_max_size()
+    test_map_growth_size_check_bad_alloc()
+    test_map_growth_size_check_bad_array_new_length()
+    test_chunk_alloc_failure_unmaps_region_state_unchanged()
+    test_map_alloc_failure_unmaps_region_state_unchanged()
+
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 

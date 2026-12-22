@@ -255,5 +255,17 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(memory.read(T.STACK_TOP - 8, 8), 0x1122334455667788)
 
 
+class RangeGuardTests(unittest.TestCase):
+    def test_crc_hash_and_siphash13_u64_reject_out_of_range(self):
+        self.assertIsInstance(T.crc_hash(b"a", (1 << 64) - 1), int)
+        self.assertIsInstance(T.siphash13_u64(0, 0, (1 << 64) - 1), int)
+        for fn, args in ((T.crc_hash, (-1,)), (T.crc_hash, (1 << 64,)),
+                         (T.siphash13_u64, (1 << 64, 0, 0)),
+                         (T.siphash13_u64, (0, -1, 0)),
+                         (T.siphash13_u64, (0, 0, 1 << 64))):
+            with self.assertRaisesRegex(ValueError, "range"):
+                fn(*args)
+
+
 if __name__ == "__main__":
     unittest.main()

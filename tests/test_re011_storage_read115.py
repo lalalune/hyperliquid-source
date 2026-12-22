@@ -550,5 +550,37 @@ class RequireExactTests(unittest.TestCase):
             mod.require(False, 'checked fact')
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = subject.Image.__new__(subject.Image)
+        img.data = bytes(0x100)
+        img.secs = [{"name": ".text", "type": 1, "flags": 6,
+                     "address": 0, "offset": 0, "size": 0x100}]
+        img.cies = []
+        img.fdes = [{"start": 0, "end": 0x10, "fde": 7}]
+        img.starts = [0]
+        img.index = {0: {"fde": 7}}
+        img._relocs = {"cached": 1}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().read(0, 4), bytes(4))
+        self.assertEqual(self._image().offset(0), 0)
+        self.assertEqual(self._image().owner(0)["fde"], 7)
+        self.assertEqual(self._image().relocations(), {"cached": 1})
+        for field, call in (("data", lambda i: i.read(0, 4)),
+                            ("secs", lambda i: i.read(0, 4)),
+                            ("secs", lambda i: i.offset(0)),
+                            ("starts", lambda i: i.owner(0)),
+                            ("fdes", lambda i: i.owner(0)),
+                            ("index", lambda i: i.owner(0)),
+                            ("_relocs", lambda i: i.relocations()),
+                            ("data", lambda i: i.relocations()),
+                            ("secs", lambda i: i.relocations())):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == '__main__':
     unittest.main()

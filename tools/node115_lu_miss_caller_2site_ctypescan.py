@@ -152,9 +152,14 @@ def operands_of(line):
 
 
 def parse_int(v):
-    if isinstance(v, str):
+    # int(v) coerced bool to 1 and truncated float bounds, so a
+    # malformed bound entered the range list as a plausible int.
+    # Require an exact int or a hex str instead.
+    if type(v) is str:
         return int(v, 16)
-    return int(v)
+    if type(v) is int:
+        return v
+    raise ValueError("range bound requires exact int or hex str")
 
 
 def parse_range(v):
