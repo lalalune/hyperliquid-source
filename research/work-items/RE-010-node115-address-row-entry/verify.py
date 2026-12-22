@@ -397,7 +397,8 @@ def main():
     else:
         if (PACKET / "body.bin").read_bytes() != body:
             problems.append("body.bin differs from the build")
-        if json.loads((PACKET / "records.json").read_text()) != json.loads(json.dumps(doc)):
+        unhash = lambda text: re.sub(r"17h[0-9a-f]{16}E|(?<=anon\.)[0-9a-f]{32}|\.llvm\.[0-9]+", "", text)  # path-dependent name hashes
+        if json.loads(unhash((PACKET / "records.json").read_text())) != json.loads(unhash(json.dumps(doc))):
             problems.append("records.json differs from the build")
     for p in problems:
         print("PROBLEM", p)
