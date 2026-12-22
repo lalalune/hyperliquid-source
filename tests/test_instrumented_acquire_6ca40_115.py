@@ -271,6 +271,31 @@ class ExactShapeTests(unittest.TestCase):
         hooks["lock"] = lambda: cell.clear()
         with self.assertRaises(ValueError):
             mod.acquire(obj(ctx_byte=9), hooks)
+        # Replacing the cell with a different valid int is
+        # mutation too, even though it passes the shape check:
+        # on the write path it must refuse instead of silently
+        # overwriting the hook's value with the updated total.
+        hooks, calls = make_hooks(tls_byte=6, timer_values=(10, 25))
+        cell = hooks["counter"]
+        hooks["begin"] = lambda record: cell.__setitem__(0, 999)
+        with self.assertRaises(ValueError):
+            mod.acquire(obj(ctx_byte=None, flag=False), hooks)
+        self.assertEqual(cell, [999])
+        # On a no-write path it must refuse instead of returning
+        # a counter the stored cell disagrees with.
+        hooks, calls = make_hooks(tls_byte=0, timer_values=())
+        cell = hooks["counter"]
+        hooks["lock"] = lambda: cell.__setitem__(0, 999)
+        with self.assertRaises(ValueError):
+            mod.acquire(obj(ctx_byte=None, flag=False), hooks)
+        # After the write, observe replacing the updated total
+        # with a valid int is refused before return as well.
+        hooks, calls = make_hooks(tls_byte=6, timer_values=(10, 25))
+        cell = hooks["counter"]
+        hooks["observe"] = lambda ctx, typ, elapsed: (
+            cell.__setitem__(0, 999))
+        with self.assertRaises(ValueError):
+            mod.acquire(obj(ctx_byte=9), hooks)
         # Unmutated control still reports and stores the total.
         hooks, calls = make_hooks(tls_byte=6, timer_values=(10, 25))
         out = mod.acquire(obj(ctx_byte=None, flag=False), hooks)
