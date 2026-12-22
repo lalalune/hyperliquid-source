@@ -70,7 +70,11 @@ def parse_decimal_u64(text):
     # only: a bytes/bytearray subclass can substitute different
     # digits through __bytes__, so the parsed key would not be
     # the key its stored bytes spell.
-    if type(text) not in (bytes, bytearray, memoryview) or (
+    # Identity, not tuple membership: a subclass whose metaclass
+    # __eq__ lies would compare equal to bytes/list/tuple and pass
+    # a `type(x) in (...)` gate while substituting other contents.
+    if (type(text) is not bytes and type(text) is not bytearray
+            and type(text) is not memoryview) or (
             type(text) is memoryview and (text.ndim != 1
                                           or not text.c_contiguous)):
         # bytes() flattens a multi-dimensional view into digit
@@ -129,13 +133,13 @@ def keyed_group_sum(key_text, count, groups):
     # would crash the slice, a str/bytes would be read element-wise
     # as characters/byte values. Only checked once the parse has
     # succeeded, matching the binary's read order above.
-    if type(groups) not in (list, tuple):
+    if type(groups) is not list and type(groups) is not tuple:
         raise ValueError("groups must be an exact list/tuple")
     if count > len(groups):
         raise ValueError("groups are required for count")
     if count > 0:
         for group in groups[:count]:
-            if type(group) not in (list, tuple):
+            if type(group) is not list and type(group) is not tuple:
                 raise ValueError("group must be an exact list/tuple")
             for element in group:
                 # An element is a (key_byte, value) pair. Unpacking
