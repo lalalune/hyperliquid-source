@@ -1,0 +1,22 @@
+$ python3 packet.py --rebuild DIR --plain   (control: control_edit only, Reserve y/v keep skip_serializing_if)
+40303 functions compiled, 0 of 12 targets matched, missing: ['0x2bbdba0', '0x2bbdf50', '0x2bbe3a0', '0x2d37650', '0x2ead7e0', '0x2eaefc0', '0x2eafcb0', '0x2eb8dd0', '0x2ebe9d0', '0x2ebed90', '0x369dc80', '0x5a09eb0']
+compiled sizes, Reserve serializers: [3, 774, 782, 783, 861, 863, 1032, 1037, 1093, 1607]
+$ python3 packet.py --rebuild DIR --write
+40302 functions compiled, 3 of 12 targets matched, missing: ['0x2bbdba0', '0x2bbe3a0', '0x2d37650', '0x2ead7e0', '0x2eaefc0', '0x2eafcb0', '0x2eb8dd0', '0x2ebe9d0', '0x2ebed90']
+3 functions, 3282 bytes, 2923 raw-equal, from 1 compiled bodies
+operands: 27 constants and jump tables equal, 69 recorded only
+callee sizes: 41 equal, 13 different
+negative controls rejected: 4/4
+$ python3 packet.py --rebuild DIR
+40302 functions compiled, 3 of 12 targets matched, missing: ['0x2bbdba0', '0x2bbe3a0', '0x2d37650', '0x2ead7e0', '0x2eaefc0', '0x2eafcb0', '0x2eb8dd0', '0x2ebe9d0', '0x2ebed90']
+rebuilt bodies equal the stored ones
+3 functions, 3282 bytes, 2923 raw-equal, from 1 compiled bodies
+operands: 27 constants and jump tables equal, 69 recorded only
+callee sizes: 41 equal, 13 different
+negative controls rejected: 4/4
+$ python3 packet.py
+3 functions, 3282 bytes, 2923 raw-equal, from 1 compiled bodies
+operands: 27 constants and jump tables equal, 69 recorded only
+callee sizes: 41 equal, 13 different
+negative controls rejected: 4/4
+done
