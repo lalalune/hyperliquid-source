@@ -57,6 +57,24 @@ def _signed_dword(value, name):
     return bits - (1 << 32) if bits >= (1 << 31) else bits
 
 
+def _stored_field(obj, name):
+    # Only an exact str key in the exact instance dict is the
+    # stored field: getattr also finds a str-subclass key
+    # hash-equal to count/f30/inline/heap/groups, so a field
+    # nobody stored under its exact name drove the pass (the
+    # count/cursor/slots read and mutated were the respelled
+    # entries, with exact keys only appearing on assignment).
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s field must be stored" % name)
+
+
 class PipelineGroupPass:
     """Mutable object state for the 0x5f801f0 step."""
 
@@ -81,35 +99,34 @@ class PipelineGroupPass:
         # walking keys/characters mid-run. Validate into locals
         # and store only once every check has passed, so a
         # refused run leaves count/cursor/slots untouched.
-        missing = object()
+        vectors = {}
         for name in ("inline", "heap", "groups"):
-            if type(getattr(self, name, missing)) is not list:
+            vectors[name] = _stored_field(self, name)
+            if type(vectors[name]) is not list:
                 raise ValueError("%s must be a list" % name)
-        if getattr(self, "count", missing) is missing \
-                or getattr(self, "f30", missing) is missing:
-            raise ValueError("count/f30 fields must be stored")
-        count = _signed_dword(self.count, "count")
+        count = _signed_dword(_stored_field(self, "count"), "count")
         if count < 0:
             raise ValueError("count must be a non-negative integer")
-        if type(self.f30) is not int or self.f30 < 0:
+        raw_f30 = _stored_field(self, "f30")
+        if type(raw_f30) is not int or raw_f30 < 0:
             raise ValueError("f30 cursor must be a non-negative integer")
         # f30 is the qword at obj+0x30, so it cannot carry bits
         # above bit 63: 2**64 + 5 reads back as cursor 5, which
         # zero-fills from slot 5 instead of clamping down.
-        f30 = self.f30 & MASK64
-        if len(self.inline) != 8:
+        f30 = raw_f30 & MASK64
+        if len(vectors["inline"]) != 8:
             raise ValueError("inline must hold exactly 8 slots")
-        if len(self.groups) < count:
+        if len(vectors["groups"]) < count:
             raise ValueError("group list shorter than count")
         # The slots are 16-byte records: a str/int/list slot or
         # a short bytes slot otherwise rides through the pass
         # and is handed to the per-group callee as the record.
         # Heap slots past the surviving prefix are truncated
         # unread, and grown slots stay None (content unpinned).
-        for slot in self.inline:
+        for slot in vectors["inline"]:
             if type(slot) is not bytes or len(slot) != 16:
                 raise ValueError("inline slot must be exact 16 bytes")
-        surviving = self.heap[:count - 8] if count > 8 else []
+        surviving = vectors["heap"][:count - 8] if count > 8 else []
         for slot in surviving:
             if slot is not None and \
                     (type(slot) is not bytes or len(slot) != 16):
