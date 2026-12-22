@@ -245,6 +245,55 @@ class ThrowTest(unittest.TestCase):
                                        alloc_ok=False)
 
 
+class ExactFieldWidthTest(unittest.TestCase):
+    """compaction_style is a u8 (+0xe8) and the path counts are
+    vector<DbPath> element counts: bool/int-subclass/float,
+    negative, and over-width values must be refused, not silently
+    compared as if they were native fields."""
+
+    def test_bad_compaction_style_refused(self):
+        class Style(int):
+            pass
+        for style in (True, False, 0.0, 1.0, -1, 256, 2 ** 64,
+                      "0", Style(0), Style(2)):
+            db_opts, cf_opts = _opts(cf={"compaction_style": style})
+            with self.assertRaises(ValueError, msg=repr(style)):
+                m.check_cf_paths_supported(db_opts, cf_opts)
+
+    def test_bad_path_counts_refused(self):
+        class Count(int):
+            pass
+        too_many = (2 ** 64 - 1) // 0x28 + 1
+        for count in (True, 1.0, 0.5, -1, too_many, "1", Count(1)):
+            db_opts, cf_opts = _opts(
+                cf={"compaction_style": 2, "cf_paths_count": count})
+            with self.assertRaises(ValueError, msg=repr(count)):
+                m.check_cf_paths_supported(db_opts, cf_opts)
+            db_opts, cf_opts = _opts(
+                db={"db_paths_count": count},
+                cf={"compaction_style": 2, "cf_paths_count": 0})
+            with self.assertRaises(ValueError, msg=repr(count)):
+                m.check_cf_paths_supported(db_opts, cf_opts)
+
+    def test_exact_width_controls_unchanged(self):
+        # u8 ceiling style with one cf path: falls through to OK.
+        db_opts, cf_opts = _opts(
+            cf={"compaction_style": 255, "cf_paths_count": 1})
+        self.assertTrue(
+            m.check_cf_paths_supported(db_opts, cf_opts).is_ok())
+        # Level style passes regardless of path counts.
+        db_opts, cf_opts = _opts(
+            db={"db_paths_count": 2},
+            cf={"compaction_style": 1, "cf_paths_count": 2})
+        self.assertTrue(
+            m.check_cf_paths_supported(db_opts, cf_opts).is_ok())
+        # FIFO style with two cf paths: still NotSupported.
+        db_opts, cf_opts = _opts(
+            cf={"compaction_style": 2, "cf_paths_count": 2})
+        st = m.check_cf_paths_supported(db_opts, cf_opts)
+        self.assertEqual(st.code, m.CODE["kNotSupported"])
+
+
 class CasesTest(unittest.TestCase):
     def test_cases_tsv_is_reproducible(self):
         import json
