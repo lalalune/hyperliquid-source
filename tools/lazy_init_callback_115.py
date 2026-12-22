@@ -29,13 +29,17 @@ MASK64 = (1 << 64) - 1
 
 def _flag_byte(value, name):
     if type(value) is not int:
-        raise ValueError("%s is not an integer: %r" % (name, value))
+        # Never repr the refused value: an exploding __repr__
+        # must not replace this ValueError with its own error.
+        raise ValueError("%s is not an integer" % name)
     return value & 0xFF
 
 
 def _qword(value, name):
     if type(value) is not int:
-        raise ValueError("%s is not an integer: %r" % (name, value))
+        # Never repr the refused value: an exploding __repr__
+        # must not replace this ValueError with its own error.
+        raise ValueError("%s is not an integer" % name)
     return value & MASK64
 
 
@@ -65,8 +69,7 @@ def _is_null_qword(value):
     # (the exact-int test misses them), so the callback subtracted
     # on a null [inner]. Refuse them like the other qword fields.
     if isinstance(value, int) and type(value) is not int:
-        raise ValueError("pointer qword is not an exact integer: %r"
-                         % (value,))
+        raise ValueError("pointer qword is not an exact integer")
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
