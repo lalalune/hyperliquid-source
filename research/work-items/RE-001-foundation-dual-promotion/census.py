@@ -1,0 +1,170 @@
+"""RE-001 #3906. Verify the 168-byte deque promotion and adjacent witnesses."""
+import json
+from pathlib import Path
+import runpy
+import sys
+
+ROOT = Path.cwd()
+PACKET = Path(__file__).resolve().parent.relative_to(ROOT)
+ITEMS = Path('research/work-items')
+pair = runpy.run_path(str(ITEMS/'RE-001-foundation-unwind-pair/census.py'))
+dual = runpy.run_path(str(ITEMS/'RE-001-foundation-dual-loader/census.py'))
+v, guard, fields = pair['v'], pair['guard'], pair['fields']
+load, unwind = pair['load'], pair['unwind']
+WINDOW_PREFIX = 'node115-foundation-dual-promotion-'
+ENTRY, PROMOTE, COLLECT, BULK = 0x2dbc240, 0x23b8640, 0x237cd20, 0x1cee690
+CASES = {PROMOTE: (433, 'BTreeMap::from_iter from deque, 168-byte row')}
+EDGES = [COLLECT, 0x64df480, BULK, 0x64df4a0, 0x26cb410, 0x64df490, 0x64e5950,
+         0x2428080, 0x64df4c0, 0x2428080, 0x63f0a50, 0x64df4c0]
+GOT = {**pair['GOT'], 0x64e5950: 0x4f3f380}
+ROLES = {**pair['ROLES'], COLLECT: 'SpecFromIter', BULK: 'bulk_push', 0x64e5950: 'driftsort_main',
+         0x26cb410: 'insertion_sort_shift_left', 0x2428080: '3vec3Vec'}
+WITNESSES = {ENTRY: 'RE-008-node115-l1map-entry-global-layouts',
+             COLLECT: 'RE-001-foundation-deque-collect', BULK: 'RE-001-foundation-dual-loader'}
+
+
+def witness(t, a):
+    folder = ITEMS/WITNESSES[a]
+    doc = json.loads((folder/('records.json' if a == ENTRY else 'census.json')).read_bytes())
+    assert doc['target_sha256'] == v.SHA
+    r, = [x for x in doc['records'] if x['start'] == a]
+    size = t.fde[a]-a
+    assert t.fde[a] == r['end']
+    if a == ENTRY:
+        code = bytes.fromhex((folder/'source-g_u64_mm.hex').read_text())
+        slots = [int(x['resolved_va'], 16) for x in r['resolved_relocations']]
+        assert slots[r['relocations'].index(dict(offset=309, kind=4, width=4, addend=-4))] == PROMOTE
+    else:
+        off = r['source_offset']
+        code = (folder/'bodies.bin').read_bytes()[off:off+size]
+        slots = [x['destination'] for x in r['references']]
+        assert any(x['caller'] == PROMOTE for x in r['callers'])
+    raw = t.read(a, size)
+    assert v.sha(code) == r['source_body_sha256'] and v.sha(raw) == r['target_body_sha256']
+    cmp = v.compare(code, raw, r['relocations'])
+    assert cmp['relocation_qualified']
+    assert [guard['rel32'](raw, a, x['offset']) for x in r['relocations']] == slots
+    print('witness', hex(a), size, cmp['raw_equal_bytes'], [hex(x) for x in slots])
+    return dict(start=a, size=size, packet=folder.name, source=v.sha(code), target=v.sha(raw), slots=slots)
+
+
+def select(objects):
+    return pair['select'](objects, pair['RECORD'])
+
+
+def build_delta(records, bodies_sha, census_sha):
+    code, evidence = [str(PACKET / f) for f in ('bodies.bin', 'census.json')]
+    windows = []
+    for i, (a, row) in enumerate(zip(CASES, records, strict=True)):
+        n, label = CASES[a][:2]
+        assert row['comparison']['relocation_qualified'] and (row['start'], row['end']) == (a, a+n)
+        windows.append(dict(id=WINDOW_PREFIX + format(a, 'x'),
+            label=f'alloc {label} ({a:#x})',
+            component='foundation', dependency='rust-alloc', target='node115', start=a, end=a+n,
+            target_body_sha256=row['target_body_sha256'], evidence=evidence,
+            source=dict(path=code, encoding='binary', offset=row['source_offset'], length=n,
+                        body_sha256=row['source_body_sha256']),
+            source_kind='rustc 1.95.0 sysroot-crate rebuild',
+            boundary_basis='Full #115 .text FDE and post-ThinLTO STT_FUNC, CFI and LSDA checked',
+            relocations=dict(path=evidence, pointer=['records', i, 'relocations'])))
+    return dict(windows=windows, evidence_sha256={code: bodies_sha, evidence: census_sha})
+
+
+def main(root):
+    assert __debug__ and not (root/'a').samefile(root/'b')
+    t = v.state.Target()
+    assert v.sha(t.raw) == v.SHA == guard['DIGEST']
+    print('RE-001 #3906 node #115', v.SHA)
+    adjacent = [witness(t, a) for a in WITNESSES]
+    objs, hashes = load(root/'a')
+    assert len(hashes) == 4 and hashes == load(root/'b')[1]
+    obj, fn = select(objs)
+    name, code, reloc, _, _ = fn
+    a, size = PROMOTE, len(code)
+    frames = v.eh_frame_records(t.raw)[1]
+    index = {f['start']: f for f in frames}
+    assert size == 433 and index[a]['end'] == t.fde[a] == a+size
+    raw, rels = t.read(a, size), fields(fn)
+    result = v.compare(code, raw, rels)
+    assert result['relocation_qualified']
+    print(hex(a), name, size, result['raw_equal_bytes'], result['non_relocation_bytes'])
+    u = unwind(obj, fn, t, index[a])
+    assert u['target_cfi'] == u['object_cfi']
+    assert u['object_lsda'] == u['target_lsda'] and len(u['object_lsda']) == 96
+    print(u)
+    with Path('artifacts/node/115/hl-node').open('rb') as file:
+        elf = v.ELFFile(file)
+        sec = elf.get_section_by_name('.text')
+        text, base = sec.data(), sec['sh_addr']
+        slot = pair['RESUME']+6+v.i32(t.read(pair['RESUME'], 6), 2)
+        r, = [r for r in elf.get_section_by_name('.rela.plt').iter_relocations() if r['r_offset'] == slot]
+        assert r['r_info_type'] == 7 and r['r_addend'] == 0
+        assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
+    sites = guard['incoming'](text, base, a, frames)
+    assert [(s['caller'], s['site'], s['opcode']) for s in sites] == [(ENTRY, 0x2dbc374, 'call')]
+    peers = guard['twins'](text, base, code, rels, frames)
+    assert [x['start'] for x in peers] == [a, 0x5168770] and peers[0]['slots'] == EDGES
+    print(sites, [hex(x['start']) for x in peers])
+    refs, bindings = [], {}
+    for (x, k, s, add), dest in zip(reloc, EDGES, strict=True):
+        label = s.name or obj.sections[s['st_shndx']].name
+        assert add == -4 and ROLES[dest] in label and bindings.setdefault(label, dest) == dest
+        assert guard['rel32'](raw, a, x) == dest
+        helper = None
+        resolved = dest
+        if dest in GOT:
+            assert k == 9 and raw[x-2:x] == bytes.fromhex('ff15')
+            resolved = t.rel[dest]
+            assert resolved == GOT[dest] and resolved in index
+        else:
+            assert k == 4 and raw[x-1] == 0xe8
+            if dest != pair['RESUME']:
+                owner, child = dual['resolve'](objs, obj, label)
+                if dest in (COLLECT, BULK):
+                    assert len(child[1]) == {COLLECT: 1182, BULK: 2807}[dest] != t.fde[dest]-dest
+                    helper = dict(length=len(child[1]), body=child[1].hex(), relocations=fields(child))
+                else:
+                    helper = dual['measure'](t, child, dest)
+                    assert helper['comparison']['relocation_qualified']
+        refs.append(dict(destination=dest, resolved=resolved, symbol=label, helper=helper))
+        print(hex(x), k, hex(dest), hex(resolved), label)
+    spans = list(zip([0]+[x+4 for x, *_ in reloc], [x for x, *_ in reloc]+[size]))
+
+    def accepts(b):
+        return len(b) == size and all(b[l:h] == code[l:h] for l, h in spans) and all(
+            guard['rel32'](b, a, x) == d for (x, *_), d in zip(reloc, EDGES, strict=True))
+
+    assert accepts(raw)
+    assert not any(accepts(b) for b in [raw[:-1], raw+b'\0', t.read(a-1, size), t.read(a+1, size)])
+    for i in range(size*8):
+        bad = bytearray(raw)
+        bad[i//8] ^= 1 << (i%8)
+        assert not accepts(bad)
+    for x, *_ in reloc:
+        bad = bytearray(raw)
+        bad[x] ^= 1
+        assert v.compare(code, bad, rels)['relocation_qualified'] and not accepts(bad)
+    print('rejected shifts and length +/-1, bit mutations', size*8, 'redirects', len(rels))
+    controls = {}
+    for mode in ('control', 'peer'):
+        group, shas = load(root/mode)
+        _, alt = select(group)
+        if mode == 'control':
+            assert len(alt[1]) == 635
+        else:
+            assert alt[1] == code and fields(alt) == rels
+        print(mode, len(alt[1]), v.sha(alt[1]))
+        controls[mode] = dict(objects=shas, body=alt[1].hex(), relocations=fields(alt))
+    rec = dict(start=a, end=a+size, frame=index[a], symbol=name, callers=sites, source_offset=0,
+               source_body_sha256=v.sha(code), target_body_sha256=v.sha(raw), comparison=result,
+               relocations=rels, references=refs, peers=peers, unwind=u)
+    doc = dict(target_sha256=v.SHA, objects=hashes, records=[rec], adjacent=adjacent, controls=controls)
+    for filename, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', code)]:
+        if '--write' in sys.argv:
+            (PACKET/filename).write_bytes(data)
+        assert (PACKET/filename).read_bytes() == data
+        print(filename, v.sha(data))
+
+
+if __name__ == '__main__':
+    main(Path(sys.argv[1]))
