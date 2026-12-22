@@ -30,6 +30,7 @@ The captured binary is not executed. objdump and readelf are not started.
 import argparse
 import hashlib
 import json
+import math
 import struct
 from pathlib import Path
 
@@ -165,10 +166,38 @@ def bind(data, fdes):
     }
 
 
+def _exact_json(value):
+    # json.dumps silently respells non-JSON spellings: int/bool/None
+    # keys become their string forms (render({1: 'a'}) aliases
+    # render({'1': 'a'})), tuples become lists, subclasses ride
+    # through, NaN/Infinity emit invalid JSON tokens, and lone
+    # surrogates emit \\udXXX escapes no strict parser accepts.
+    # The packet is exact JSON data, so refuse every respelling.
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str or any(
+                    0xD800 <= ord(char) <= 0xDFFF for char in key):
+                raise ValueError('render requires exact str keys: %r' % (key,))
+            _exact_json(item)
+    elif type(value) is list:
+        for item in value:
+            _exact_json(item)
+    elif type(value) is str:
+        if any(0xD800 <= ord(char) <= 0xDFFF for char in value):
+            raise ValueError('render refuses lone-surrogate text')
+    elif type(value) is float:
+        if not math.isfinite(value):
+            raise ValueError('render refuses non-finite floats')
+    elif type(value) not in (bool, int, type(None)):
+        raise ValueError('render requires exact JSON values: %r' % (value,))
+
+
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    _exact_json(result)
+    return (json.dumps(result, indent=2, sort_keys=True,
+                       allow_nan=False) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
