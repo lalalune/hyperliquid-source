@@ -211,6 +211,8 @@ def encoded(buf, pos, enc, field_va, section_va):
         value = i64(buf, pos)
         pos += 8
     if base == 0x00:
+        need(0 <= value < 1 << 64,
+             "absolute encoded address %r is outside the qword range" % (value,))
         return value, pos
     resolved = value + (field_va if base == 0x10 else section_va)
     need(0 <= resolved < 1 << 64,
