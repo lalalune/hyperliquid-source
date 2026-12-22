@@ -228,5 +228,42 @@ class ImageOffsetGuard(unittest.TestCase):
                 img.offset(va)
 
 
+
+class Surrogate0645Test(unittest.TestCase):
+    def test_refuses_malformed_input_0645(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        _w = {'kind': 'pred', 'dex': 0, 'count': 0, 'row_len': 0, 'prices': {}, 'sizes': {}, 'caps': {}, 'mode_set': False, 'set': [], 'total': 1000, 'asset': 1}
+        class _Rng:
+            def below(self, bound):
+                return 0
+            def pick(self, items):
+                return items[0]
+            def next(self):
+                return 0
+        with self.assertRaisesRegex(ValueError, "spec_fold"):
+            tool.spec_fold(_w, -1, 0, 0, (0, 0))
+        with self.assertRaisesRegex(ValueError, "spec_fold"):
+            tool.spec_fold(_w, 0, 0, 0, ('\ud800', 0))
+        with self.assertRaisesRegex(ValueError, "spec_fold"):
+            tool.spec_fold(_w, 0, 0, 0, (0, 0), bug='\ud800')
+        with self.assertRaisesRegex(ValueError, "spec_pred"):
+            tool.spec_pred(_w, bug='bogus_bug')
+        with self.assertRaisesRegex(ValueError, "spec_for"):
+            tool.spec_for(dict(_w, kind='\ud800'))
+        with self.assertRaisesRegex(ValueError, "pick_value"):
+            tool.pick_value(_Rng(), ('\ud800',))
+        with self.assertRaisesRegex(ValueError, "pick_value"):
+            tool.pick_value(_Rng(), (5,), small=0)
+        with self.assertRaisesRegex(ValueError, "label_for"):
+            tool.label_for(dict(_w, kind='\ud800'))
+        with self.assertRaisesRegex(ValueError, "label_for"):
+            tool.label_for(dict(_w, asset=-1))
+        self.assertEqual(tool.spec_fold(_w, 0, 0, 0, (0, 0)), ('fold', 1, 0, 0))
+        self.assertEqual(tool.spec_pred(_w), ('ret', 0))
+        self.assertEqual(tool.spec_for(_w), ('ret', 0))
+        self.assertEqual(tool.pick_value(_Rng(), (5,)), 5)
+        self.assertEqual(tool.label_for(_w), 'pred caps asset=1')
 if __name__ == "__main__":
     unittest.main()
