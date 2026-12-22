@@ -165,6 +165,17 @@ class RenderCycleTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render({'a': loop})
 
+    def test_lone_surrogate_evidence_refuses(self):
+        # A lone surrogate is an exact str, but render escaped it
+        # as \ud800: bytes no strict UTF-8 JSON reader decodes
+        # back to the claimed string, in values, keys, or nested.
+        self.assertEqual(packet.render({'a': 'ok'}),
+                         b'{\n  "a": "ok"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\udcff': 1},
+                    {'a': ['x\ud800y']}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
 
