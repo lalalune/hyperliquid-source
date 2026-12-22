@@ -192,3 +192,17 @@ def test_exact_holder_elements_control_string_shapes():
         except ValueError:
             pass
     assert ctrl.use == 2 and not ctrl.disposed
+
+def test_undocumented_extra_keys_refuse():
+    ctrl = Control(2, 2)
+    bad_holder = _holder([], None); bad_holder["extra"] = 1
+    bad_elem = _elem(ctrl, ("short",)); bad_elem["extra"] = 1
+    for holder in (bad_holder, _holder([bad_elem], 0x40)):
+        try:
+            release_array(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("undocumented extra key accepted")
+    assert ctrl.use == 2 and not ctrl.disposed
+    assert release_array(_holder([], None)) == ["return_null_buffer"]
