@@ -197,6 +197,33 @@ def main():
         make_record([False] * 10, [7] * 10))) == 10,
         "exact record still disposes ten heap strings")
 
+    # Only an exact int key is a field offset: float/bool/
+    # int-subclass keys hash-equal the offsets, so a bare `in`
+    # test spelled all ten fields from keys never stored under
+    # those offsets. Refused at construction and, for a fields
+    # map respelled afterwards, at disposal.
+    class _SubOffset(int):
+        pass
+
+    for respell in (lambda off: float(off),
+                    lambda off: False if off == 0 else off,
+                    _SubOffset):
+        expect_raises(
+            ValueError,
+            lambda respell=respell: Record(
+                {respell(off): StringField("p", 7, False)
+                 for off in FIELD_OFFSETS}),
+            "non-exact offset key rejected")
+    mutated = make_record([False] * 10, [7] * 10)
+    mutated.fields = {float(off): field
+                      for off, field in mutated.fields.items()}
+    expect_raises(ValueError,
+                  lambda: dispose_record_strings(mutated),
+                  "respelled offset keys refused at disposal")
+    check(len(dispose_record_strings(
+        make_record([False] * 10, [7] * 10))) == 10,
+        "exact offset keys still dispose ten heap strings")
+
     print("%d checks pass" % CHECKS[0])
 
 
