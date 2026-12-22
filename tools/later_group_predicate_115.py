@@ -34,9 +34,19 @@ def _field(obj, name):
     # Only fields the predicate actually reads go through here,
     # so an unread deleted field (elem_index off the group-0
     # arm, selector with no nonempty later group) stays unread.
-    if name not in obj.__dict__:
-        raise ValueError("predicate is missing field %r" % name)
-    return obj.__dict__[name]
+    # Only an exact str key in the instance dict is the stored
+    # field: membership plus subscript also found a str-subclass
+    # key hash-equal to count/group/entries/elem_index/selector,
+    # so the predicate was decided from a key nobody stored.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("predicate is missing field %r" % name)
 
 
 def _exact_int(value, name):
