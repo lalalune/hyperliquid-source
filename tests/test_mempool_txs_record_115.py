@@ -114,6 +114,8 @@ class ExactTypeControls(unittest.TestCase):
             for fn, args in ((packet.read_va, (bytearray(data), 0, 2)),
                              (packet.read_va, (data, True, 2)),
                              (packet.read_va, (data, 0, True)),
+                             (packet.read_va, (data, 0, -1)),
+                             (packet.read_va, (data, 10, -5)),
                              (packet.fixed, (bytearray(data), 0, 'ff15')),
                              (packet.fixed, (data, 0.0, 'ff15')),
                              (packet.fixed, (data, 0, Expect('ff15'))),
