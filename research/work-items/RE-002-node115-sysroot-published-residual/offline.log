@@ -1,0 +1,76 @@
+rustc 1.95.0 (59807616e 2026-04-14)
++ python3 -B research/work-items/RE-002-node115-sysroot-published-residual/scan.py --scan
+{
+ "hits": 1569,
+ "hit_bytes": 149789,
+ "uncovered": [],
+ "rlib_vs_tag": {
+  "libaddr2line -> rust-alloc": 1,
+  "libaddr2line -> rust-std": 2,
+  "libadler2 -> rust-std": 1,
+  "liballoc -> action-wire": 15,
+  "liballoc -> exchange": 3,
+  "liballoc -> info-api": 1,
+  "liballoc -> rust-alloc": 82,
+  "liballoc -> rust-core": 298,
+  "liballoc -> rust-std": 11,
+  "liballoc -> vendored-crates": 46,
+  "libcompiler_builtins -> compiler-builtins": 14,
+  "libcompiler_builtins -> rust-core": 5,
+  "libcompiler_builtins -> rust-std": 2,
+  "libcompiler_builtins -> vendored-crates": 6,
+  "libcore -> action-wire": 45,
+  "libcore -> assets": 3,
+  "libcore -> bridge": 9,
+  "libcore -> consensus": 3,
+  "libcore -> dex-registry": 3,
+  "libcore -> evm": 3,
+  "libcore -> exchange": 21,
+  "libcore -> fees": 9,
+  "libcore -> foundation": 6,
+  "libcore -> info-api": 8,
+  "libcore -> l1-shared": 3,
+  "libcore -> native-libraries": 2,
+  "libcore -> node-runtime": 2,
+  "libcore -> orderbook": 3,
+  "libcore -> risk": 24,
+  "libcore -> rust-alloc": 6,
+  "libcore -> rust-core": 383,
+  "libcore -> rust-std": 6,
+  "libcore -> staking": 6,
+  "libcore -> vaults": 3,
+  "libcore -> vendored-crates": 59,
+  "libgetopts -> rust-alloc": 2,
+  "libgimli -> rust-alloc": 11,
+  "libgimli -> rust-std": 4,
+  "libmemchr -> rust-std": 2,
+  "libminiz_oxide -> rust-std": 4,
+  "libobject -> rust-std": 1,
+  "libpanic_unwind -> rust-std": 1,
+  "libproc_macro -> abci": 2,
+  "libproc_macro -> rust-alloc": 71,
+  "libproc_macro -> rust-core": 9,
+  "librustc_demangle -> rust-core": 12,
+  "librustc_demangle -> rust-std": 6,
+  "librustc_demangle -> vendored-crates": 1,
+  "libstd -> info-api": 5,
+  "libstd -> rust-alloc": 20,
+  "libstd -> rust-core": 52,
+  "libstd -> rust-std": 188,
+  "libstd -> transport": 3,
+  "libstd -> vaults": 6,
+  "libstd -> vendored-crates": 56,
+  "libstd_detect -> rust-std": 1,
+  "libtest -> rust-core": 18
+ }
+}
+exit 0
++ python3 -B research/work-items/RE-002-node115-sysroot-published-residual/firstparty.py
+untagged windows over hits 186 bytes 4655
+by size {20: 2, 25: 183, 40: 1}
+by component {'action-wire': 60, 'exchange': 24, 'risk': 24, 'info-api': 14, 'bridge': 9, 'fees': 9, 'vaults': 9, 'foundation': 6, 'staking': 6, 'evm': 3, 'l1-shared': 3, 'transport': 3, 'assets': 3, 'consensus': 3, 'dex-registry': 3, 'orderbook': 3, 'abci': 2, 'node-runtime': 2}
+exit 0
++ python3 tools/run_tests.py --only tests/test_node115_sysroot_published_residual.py
+}
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
