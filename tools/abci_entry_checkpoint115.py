@@ -501,7 +501,10 @@ def map_copy(position, source, destination, length, width):
 
 
 def projection(values):
+    # Exact stored keys only: a str-subclass key hash-equal to a
+    # field name was read through dict lookup as that field.
     require(type(values) is dict
+            and all(type(key) is str for key in values)
             and all(type(field) is int for field in values.values()),
             'projection fields must be exact int')
     v = values
