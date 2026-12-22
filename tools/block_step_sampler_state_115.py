@@ -263,9 +263,11 @@ def render(result):
         raise ValueError('render requires an exact dict result')
 
     def check(value, active=()):
-        if type(value) in (str, int, bool, type(None)):
+        if (type(value) is str or type(value) is int or type(value) is bool
+                or type(value) is type(None)):
             return
-        if type(value) in (list, tuple, dict):
+        if (type(value) is list or type(value) is tuple
+                or type(value) is dict):
             if id(value) in active:
                 raise ValueError(
                     'render requires acyclic exact evidence values')
