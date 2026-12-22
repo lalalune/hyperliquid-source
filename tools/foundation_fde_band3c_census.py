@@ -117,6 +117,10 @@ def checked_rows(data, found, text, frames=None):
 
 
 def record_bytes(data, section, address):
+    if type(data) is not bytes:
+        raise TypeError('data must be exact bytes')
+    if type(address) is not int:
+        raise TypeError('address must be exact int')
     offset = section['offset'] + address - section['address']
     if offset < section['offset'] or offset + 4 > section['offset'] + section['size']:
         raise AssertionError('DWARF record header outside section: %x' % address)
