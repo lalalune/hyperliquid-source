@@ -194,6 +194,36 @@ def main():
             check("str-subclass slot key refused", True)
     check("exact slots still select", table_entry(good, 0) == "e0")
 
+    # The owner holds exactly the two documented slots, and
+    # both slots are lists or None: the same non-list object in
+    # both slots must not spell an empty table, a distinct
+    # non-list end must not spell a non-empty one, and a
+    # foreign owner key must not hide beside the slots.
+    same_text = "abc"
+    for owner, name in (
+            ({"table_begin_0x988": same_text,
+              "table_end_0x990": same_text},
+             "same str slots refused"),
+            ({"table_begin_0x988": 0, "table_end_0x990": 0},
+             "same int slots refused"),
+            ({"table_begin_0x988": False, "table_end_0x990": False},
+             "same bool slots refused"),
+            ({"table_begin_0x988": shared, "table_end_0x990": 123},
+             "non-list end refused"),
+            ({"table_begin_0x988": shared, "table_end_0x990": "x"},
+             "str end refused"),
+            (dict(good, foreign=1), "foreign owner key refused")):
+        try:
+            table_entry(owner, 0)
+            check(name, False)
+        except ValueError:
+            check(name, True)
+    check("exact slots still load after slot guards",
+          table_entry(good, 2) == "e2")
+    check("empty exact slots still return null",
+          table_entry({"table_begin_0x988": shared,
+                       "table_end_0x990": shared}, 0) is None)
+
     print("%d checks pass" % len(CHECKS))
 
 
