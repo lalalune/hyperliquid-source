@@ -332,6 +332,41 @@ def test_exact_stored_slots_and_fields_required():
     # Exact stored slots and fields still sum as before.
     assert sum_a70(make_list([(7, 11)])) == 7
 
+
+def test_refusals_do_not_render_refused_values():
+    # _exact_qword formatted the refused value with %r, so an
+    # exploding __repr__ replaced the ValueError refusal with
+    # caller code's exception at every qword position.
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("boom-repr")
+
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError")
+
+    boom = Boom()
+    refuses(lambda: sum_a70(make_list([(boom, 11)])))
+    refuses(lambda: sum_a78(make_list([(7, boom)])))
+    refuses(lambda: composite(
+        make_outer([], record_a70=boom), lambda arg: 0))
+    refuses(lambda: composite(
+        make_outer([], record_a78=boom), lambda arg: 0))
+    refuses(lambda: composite(
+        make_outer([], field30=boom), lambda arg: 0))
+    refuses(lambda: composite(
+        make_outer([]), lambda arg: boom))
+
+    # Valid qwords still sum/compose as before.
+    assert sum_a70(make_list([(7, 11)])) == 7
+    assert sum_a78(make_list([(7, 11)])) == 11
+    assert composite(make_outer([], record_a70=5),
+                     lambda arg: 0) == (5, 1)
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
