@@ -168,6 +168,11 @@ def relative_relocations(data):
 def frame_of(fdes, va):
     if type(fdes) not in (list, tuple) or type(va) is not int:
         raise ValueError('frame_of requires list/tuple fdes and an exact int va')
+    if type(fdes) not in (list, tuple) or type(va) is not int:
+        raise ValueError('frame_of requires list/tuple fdes and an exact int va')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame requires exact dict FDE entries')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
     i = bisect.bisect_right(starts, va) - 1

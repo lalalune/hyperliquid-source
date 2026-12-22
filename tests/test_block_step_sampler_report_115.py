@@ -116,5 +116,18 @@ class ExactTypeControls(unittest.TestCase):
             packet.render(ResultDict(a=1))
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
 
+class FrameEntryExactTypeControls(unittest.TestCase):
+    def test_frame_of_entries_exact(self):
+        class EntryDict(dict):
+            pass
+        self.assertEqual(packet.frame_of([{'start': 0, 'end': 16}], 5), (0, 16))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.frame_of([EntryDict(start=0, end=16)], 5)
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.frame_of([{'start': True, 'end': 16}], 5)
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.frame_of([{'start': 0, 'end': True}], 0)
+
 if __name__ == '__main__':
     unittest.main()
