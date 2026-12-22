@@ -14,6 +14,8 @@ import sys
 
 path, out_path = sys.argv[1], sys.argv[2]
 data = open(path, "rb").read()
+if len(data) < 64:  # ELF64 header size
+    raise ValueError("malformed ELF: truncated header")
 assert data[:4] == b"\x7fELF" and data[4] == 2 and data[5] == 1, "expect ELF64 LE"
 
 e_type, e_machine = struct.unpack_from("<HH", data, 0x10)
@@ -21,19 +23,39 @@ e_entry, = struct.unpack_from("<Q", data, 0x18)
 shoff, = struct.unpack_from("<Q", data, 0x28)
 shentsize, shnum, shstrndx = struct.unpack_from("<HHH", data, 0x3A)
 
+# Section header table must lie inside the file, with native 64-byte
+# entries and an in-range string-table index; otherwise the unpacks and
+# name lookups below crash with struct.error/IndexError (or, for a small
+# shentsize, silently read overlapping garbage) on malformed input.
+if shnum == 0 or shentsize < 64 or shstrndx >= shnum \
+        or shoff + shnum * shentsize > len(data):
+    raise ValueError("malformed ELF: section header table out of bounds")
+
 secs = []
 for i in range(shnum):
     name, typ, flags, addr, off, size, link, info, align, entsize = struct.unpack_from(
         "<IIQQQQIIQQ", data, shoff + i * shentsize)
     secs.append(dict(name=name, type=typ, addr=addr, off=off, size=size, link=link))
-stroff = secs[shstrndx]["off"]
+stroff, strsize = secs[shstrndx]["off"], secs[shstrndx]["size"]
+if stroff + strsize > len(data):
+    raise ValueError("malformed ELF: section string table out of bounds")
 for s in secs:
-    s["name"] = data[stroff + s["name"]:data.index(b"\0", stroff + s["name"])].decode()
+    if s["name"] >= strsize:
+        raise ValueError("malformed ELF: section name offset out of bounds")
+    end = data.find(b"\0", stroff + s["name"], stroff + strsize)
+    if end < 0:
+        raise ValueError("malformed ELF: unterminated section name")
+    try:
+        s["name"] = data[stroff + s["name"]:end].decode()
+    except UnicodeDecodeError:
+        raise ValueError("malformed ELF: section name is not UTF-8") from None
 sec = {s["name"]: s for s in secs}
 
 
 def blob(name):
     s = sec[name]
+    if s["off"] + s["size"] > len(data):
+        raise ValueError("malformed ELF: section contents out of bounds")
     return data[s["off"]:s["off"] + s["size"]]
 
 
