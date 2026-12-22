@@ -315,6 +315,17 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_signed_requires_native_width_word(self):
+        self.assertEqual(t.signed(0, 8), 0)
+        self.assertEqual(t.signed(0x80, 8), -128)
+        self.assertEqual(t.signed(0xffff, 16), -1)
+        self.assertEqual(t.signed((1 << 64) - 1, 64), -1)
+        for val, bits in ((-1, 8), (0x100, 8), (0x1ff, 8),
+                          (1 << 64, 64), (0, 0), (1, 7), (1, -8)):
+            with self.assertRaisesRegex(ValueError, 'native-width'):
+                t.signed(val, bits)
+
+
 class DeletedFieldControls(unittest.TestCase):
     def test_deleted_fields_refuse_before_mutating(self):
         # del table.vals crashed insert() with AttributeError
