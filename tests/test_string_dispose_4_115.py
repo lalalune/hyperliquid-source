@@ -163,6 +163,23 @@ def main():
     check(dispose_record_strings(unread) == [],
           "deleted inline capacity/pointer unread")
 
+    # Offset keys must be exact ints: float and int-subclass keys
+    # compare/hash equal to the native offsets but are not them,
+    # at construction and after mutating a valid record's fields.
+    class OffsetKey(int):
+        pass
+
+    for alias in (float, OffsetKey):
+        aliased = {alias(offset): StringField("ptr", 7, False)
+                   for offset in FIELD_OFFSETS}
+        expect_raises(ValueError, lambda aliased=aliased: Record(aliased),
+                      "non-exact offset key rejected")
+        mutated = make_record([False] * 4, [7] * 4)
+        mutated.fields = aliased
+        expect_raises(ValueError,
+                      lambda mutated=mutated: dispose_record_strings(mutated),
+                      "mutated non-exact offset key rejected")
+
     print("%d checks pass" % CHECKS[0])
 
 
