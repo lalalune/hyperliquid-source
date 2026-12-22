@@ -562,6 +562,44 @@ class ArenaGrow:
                                   - _field(self, "start_cur"), 4))
         return total
 
+    def _fresh_allocation(self, address, nbytes, what):
+        """Refuse an operator_new result spelling no fresh storage.
+
+        The throwing operator new either raises BadAlloc or
+        returns storage that aliases nothing live: never null,
+        never the map array, never a node chunk in the
+        start..finish span, and never wrapping past the top of
+        the address space.  Without this gate a null or
+        duplicate chunk result was installed in the slot after
+        finish and grow returned the region with ``used``
+        advanced, leaving a deque elements() itself refuses
+        (a zero finish slot, or one chunk spelled by two
+        slots); a chunk aliasing the map array or a live chunk
+        overlaid the descriptor storage on live state; and a
+        null, old-map, or live-chunk map result rehomed the
+        deque onto storage it already owned, with
+        operator_delete then freeing the map still in use.
+        Refusing here, before the result is installed or the
+        old map is deleted, keeps the object unchanged apart
+        from any map reallocation that already landed (exactly
+        as a BadAlloc from the chunk allocation does).
+        """
+        if address == 0 or address + nbytes > (1 << 64):
+            raise ValueError(
+                "operator new result spells no fresh %s" % what)
+        slots = _slot(self, "map_slots")
+        if type(slots) is not list:
+            raise ValueError("map_slots is not a list: %r" % (slots,))
+        live = [(_field(self, "map_address"), 8 * len(slots))]
+        start_index = self._node_index(_field(self, "start_node"))
+        finish_index = self._node_index(_field(self, "finish_node"))
+        for index in range(start_index, finish_index + 1):
+            live.append((self._map_slot(index), NODE_BYTES))
+        for base, length in live:
+            if address < base + length and base < address + nbytes:
+                raise ValueError(
+                    "operator new result aliases live deque storage")
+
     def _append_aux(self, slot):
         """push_back_aux: finish node has one free slot left.
 
@@ -603,6 +641,7 @@ class ArenaGrow:
                 raise BadArrayNewLength("bad_array_new_length")
         new_map = _qword(_hook(_slot(self, "hooks"), "operator_new")(
             alloc_bytes), "operator new result")
+        self._fresh_allocation(new_map, alloc_bytes, "map")
         new_slots = [0] * new_map_size
         start_off = _u64(new_map_size - new_num_nodes) >> 1
         span_incl = _i64(_field(self, "finish_node") + 8
@@ -663,6 +702,7 @@ class ArenaGrow:
         stores the returned value into finish.cur afterwards)."""
         chunk = _qword(_hook(_slot(self, "hooks"), "operator_new")(
             NODE_BYTES), "operator new result")
+        self._fresh_allocation(chunk, NODE_BYTES, "node chunk")
         finish_index = self._node_index(_field(self, "finish_node"))
         slots = _slot(self, "map_slots")
         if type(slots) is not list:
