@@ -213,5 +213,29 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class DeletedImageFieldTests(unittest.TestCase):
+    def make_image(self):
+        img = object.__new__(codec.Image)
+        img.data = bytes(64)
+        img.secs = [dict(name='.text', type=1, address=0x1000, size=64, offset=0)]
+        img.rela = dict(name='.rela.dyn', type=4, address=0x2000, size=24, offset=0)
+        return img
+
+    def test_deleted_image_fields_refused(self):
+        img = self.make_image()
+        self.assertEqual(img.section_of(0x1000)['name'], '.text')
+        self.assertEqual(img.read(0x1000, 4), bytes(4))
+        self.assertEqual(img.relative_addends(set()), {})
+        for field, call in (('secs', lambda i: i.section_of(0x1000)),
+                            ('data', lambda i: i.read(0x1000, 4)),
+                            ('rela', lambda i: i.relative_addends(set())),
+                            ('data', lambda i: i.relative_addends(set()))):
+            img = self.make_image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
 if __name__ == '__main__':
     unittest.main()
