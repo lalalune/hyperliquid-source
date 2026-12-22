@@ -1,0 +1,91 @@
+$ python3 research/work-items/RE-002-node115-vendored-p16-fixedbytes-seq/verify.py --write
+RE-002-node115-vendored-p16-fixedbytes-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean RUSTFLAGS='-Csymbol-mangling-version=v0 -Clink-arg=-Wl,--emit-relocs' cargo +1.95.0 build --release --offline --locked --quiet
+clean RUSTFLAGS='-Csymbol-mangling-version=v0 -Clink-arg=-Wl,--emit-relocs' cargo +1.95.0 build --release --offline --locked --quiet
+rejected opcode +0 - difference outside relocation fields at [0]
+rejected target +100 - difference outside relocation fields at [100]
+rejected target +3 - difference outside relocation fields at [3]
+rejected short - extent
+rejected body against the caller prefix - difference outside relocation fields at [0, 1, 2, 3]
+rejected missing relocations - difference outside relocation fields at [55, 56, 57, 58]
+rejected wrong addend - relocation kind at +55
+0x3d44b70 324 B: 286 raw equal, 284/284 outside 10 relocation fields equal
+   +55 type 4 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::Sli -> 0x3f4cb30
+   +89 type 4 <&mut serde_json::de::Deserializer<serde_json::read::SliceRead> as serde_core::de::Deserializer>::deserialize_u8::<<u8 a -> 0x3f86140
+   +127 type 4 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::Sli -> 0x3f4cb30
+   +153 type 4 <&mut serde_json::de::Deserializer<serde_json::read::SliceRead> as serde_core::de::Deserializer>::deserialize_u8::<<u8 a -> 0x3f86140
+   +199 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +223 type 4 core::ptr::drop_in_place::<std::io::error::Error> -> 0x3d57fc0
+   +239 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +284 type 4 <<alloy_primitives::bits::fixed::FixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<32> as serde_c -> 0x3d472e0
+   +312 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +320 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+0x3d44760 1039 B: 960 raw equal, 955/955 outside 21 relocation fields equal
+   +37 type 4 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::Sli -> 0x3f4cb30
+   +70 type 4 <&mut serde_json::de::Deserializer<serde_json::read::SliceRead> as serde_core::de::Deserializer>::deserialize_u8::<<u8 a -> 0x3f86140
+   +134 type 4 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::Sli -> 0x3f4cb30
+   +167 type 4 <&mut serde_json::de::Deserializer<serde_json::read::SliceRead> as serde_core::de::Deserializer>::deserialize_u8::<<u8 a -> 0x3f86140
+   +231 type 4 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::Sli -> 0x3f4cb30
+   +264 type 4 <&mut serde_json::de::Deserializer<serde_json::read::SliceRead> as serde_core::de::Deserializer>::deserialize_u8::<<u8 a -> 0x3f86140
+   +328 type 4 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::Sli -> 0x3f4cb30
+   +361 type 4 <&mut serde_json::de::Deserializer<serde_json::read::SliceRead> as serde_core::de::Deserializer>::deserialize_u8::<<u8 a -> 0x3f86140
+   +431 type 4 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::Sli -> 0x3f4cb30
+   +460 type 4 <&mut serde_json::de::Deserializer<serde_json::read::SliceRead> as serde_core::de::Deserializer>::deserialize_u8::<<u8 a -> 0x3f86140
+   +530 type 4 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::Sli -> 0x3f4cb30
+   +609 type 4 <&mut serde_json::de::Deserializer<serde_json::read::SliceRead> as serde_core::de::Deserializer>::deserialize_u8::<<u8 a -> 0x3f86140
+   +673 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +720 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +767 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +846 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +884 type 4 core::ptr::drop_in_place::<std::io::error::Error> -> 0x3d57fc0
+   +902 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1001 type 4 .text+171296 -> 0x3d46ef0
+   +1027 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1035 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+0x3d45670 448 B: 407 raw equal, 404/404 outside 11 relocation fields equal
+   +167 type 4 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::Sli -> 0x3f4cb30
+   +201 type 4 <&mut serde_json::de::Deserializer<serde_json::read::SliceRead> as serde_core::de::Deserializer>::deserialize_u8::<<u8 a -> 0x3f86140
+   +242 type 4 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::Sli -> 0x3f4cb30
+   +268 type 4 <&mut serde_json::de::Deserializer<serde_json::read::SliceRead> as serde_core::de::Deserializer>::deserialize_u8::<<u8 a -> 0x3f86140
+   +318 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +342 type 4 core::ptr::drop_in_place::<std::io::error::Error> -> 0x3d57fc0
+   +358 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +378 type 9 memcpy -> GOT 0x64df508 -> import memcpy
+   +408 type 4 <<alloy_primitives::bits::fixed::FixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<256> as serde_ -> 0x3d47030
+   +436 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +444 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+0x3d466a0 1766 B: 1637 raw equal, 1634/1634 outside 33 relocation fields equal
+   +37 type 4 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::Sli -> 0x3f4cb30
+   +70 type 4 <&mut serde_json::de::Deserializer<serde_json::read::SliceRead> as serde_core::de::Deserializer>::deserialize_u8::<<u8 a -> 0x3f86140
+   +133 type 4 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::Sli -> 0x3f4cb30
+   +166 type 4 <&mut serde_json::de::Deserializer<serde_json::read::SliceRead> as serde_core::de::Deserializer>::deserialize_u8::<<u8 a -> 0x3f86140
+   +230 type 4 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::Sli -> 0x3f4cb30
+   +263 type 4 <&mut serde_json::de::Deserializer<serde_json::read::SliceRead> as serde_core::de::Deserializer>::deserialize_u8::<<u8 a -> 0x3f86140
+   +327 type 4 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::Sli -> 0x3f4cb30
+   +360 type 4 <&mut serde_json::de::Deserializer<serde_json::read::SliceRead> as serde_core::de::Deserializer>::deserialize_u8::<<u8 a -> 0x3f86140
+   +431 type 4 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::Sli -> 0x3f4cb30
+   +460 type 4 <&mut serde_json::de::Deserializer<serde_json::read::SliceRead> as serde_core::de::Deserializer>::deserialize_u8::<<u8 a -> 0x3f86140
+   +530 type 4 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::Sli -> 0x3f4cb30
+   +609 type 4 <&mut serde_json::de::Deserializer<serde_json::read::SliceRead> as serde_core::de::Deserializer>::deserialize_u8::<<u8 a -> 0x3f86140
+   +670 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +713 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +756 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +799 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +842 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +885 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +928 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +971 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +1014 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +1057 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +1100 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +1143 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +1186 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +1229 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +1274 type 4 <serde_json::de::SeqAccess<serde_json::read::SliceRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker: -> 0x3f70400
+   +1369 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1538 type 4 core::ptr::drop_in_place::<std::io::error::Error> -> 0x3d57fc0
+   +1556 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1728 type 4 .text+170976 -> 0x3d46f90
+   +1754 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1762 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+ok 4 windows 3577 bytes

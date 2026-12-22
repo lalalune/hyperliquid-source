@@ -1,10 +1,7 @@
-//! Clean-room model of the MultiSigVecData decoder field that node 115 reads with serde_bytes.
+//! Library half of the harness (decoder in an upstream crate of the binary, as in #115). Clean-room model of the MultiSigVecData decoder field that node 115 reads with serde_bytes.
 //! MIT licensed. Only the field type and the deserializer matter to the compared helper; the other
 //! field types are stand-ins.
 use serde::Deserialize;
-
-#[global_allocator]
-static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
 #[derive(Deserialize)]
 pub struct Signature { pub r: [u64; 4], pub s: [u64; 4], pub v: u8 }
@@ -21,12 +18,6 @@ pub struct MultiSigVecData {
 
 #[inline(never)]
 pub fn decode(b: &[u8]) -> Option<MultiSigVecData> { rmp_serde::from_slice(b).ok() }
-
-fn main() {
-    let v: Vec<u8> = std::env::args().flat_map(|a| a.into_bytes()).collect();
-    let n = decode(&v).map(|d| d.inner_custom_vec.len() + d.signatures.len()).unwrap_or(0);
-    std::process::exit(n as i32);
-}
 
 #[cfg(test)]
 mod tests {

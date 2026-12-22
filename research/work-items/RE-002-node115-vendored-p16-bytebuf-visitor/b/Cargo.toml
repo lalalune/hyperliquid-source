@@ -1,0 +1,12 @@
+[package]
+name="p16b"
+version="0.1.0"
+edition="2021"
+license="MIT"
+publish=false
+[[bin]]
+name="p16b"
+path="main.rs"
+[dependencies]
+p16l={path="../l"}
+tikv-jemallocator = "=0.6.0"
