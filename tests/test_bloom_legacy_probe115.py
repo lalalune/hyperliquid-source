@@ -109,8 +109,18 @@ class ExactShapeTests(unittest.TestCase):
         # A list/tuple of ints or a bytes subclass spells the
         # buffer; a bool/subclass/wide/negative/float seed aliases
         # (or crashes on) the dword seed.  All refuse.
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+
+            def __hash__(cls):
+                return type.__hash__(cls)
+
+        class EvilBytes(bytes, metaclass=LyingMeta):
+            pass
+
         for data in ([1, 2, 3], (1, 2, 3), SpellingBytes(b"abc"),
-                     "abc"):
+                     "abc", EvilBytes(b"abc")):
             with self.assertRaises(ValueError, msg=repr(data)):
                 t.hash32(data)
         for seed in (True, SpellingInt(t.SEED), t.SEED + (1 << 32),
