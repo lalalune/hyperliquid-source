@@ -28,11 +28,18 @@ RECORDS = json.loads((PACKET / "records.json").read_text())
 
 def va_to_off(va):
     # va below 0x1000 gave a negative offset (tail slice) and
-    # bool va aliased 1: wrong bytes, no error.
+    # bool va aliased 1: wrong bytes, no error. Symmetrically, a
+    # va past the authenticated image (including one carrying
+    # bits above the native qword, e.g. 2**64 + a real site)
+    # gave an offset past EOF, so slices silently read empty
+    # instead of the verifier refusing the bogus address. The
+    # end-exclusive va one past the last byte stays valid.
     if type(va) is not int:
         raise TypeError('va_to_off requires exact int va')
     if va < 0x1000:
         raise ValueError('va_to_off va below 0x1000')
+    if va > 0x1000 + EXPECT_SIZE:
+        raise ValueError('va_to_off va above node #115 image')
     return va - 0x1000  # .text file offset convention
 
 
