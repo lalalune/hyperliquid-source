@@ -1666,12 +1666,16 @@ GARB = bytes([FILL]) * 0x48
 def u64(data, at):
     if type(data) not in (bytes, bytearray) or type(at) is not int:
         raise ValueError('u64 requires exact bytes/bytearray data and exact int offset')
+    if not 0 <= at <= len(data) - 8:
+        raise ValueError('u64 offset out of range for data')
     return struct.unpack_from("<Q", data, at)[0]
 
 
 def hash_of(value):
     if type(value) is not int:
         raise ValueError('hash_of requires exact int value')
+    if not 0 <= value < (1 << 32):
+        raise ValueError('hash_of value out of range for 4-byte prefix')
     """A 32 byte hash ordered like its integer: 4 big-endian bytes then a sha256 tail."""
     return value.to_bytes(4, "big") + hashlib.sha256(b"h%d" % value).digest()[:K32 - 4]
 

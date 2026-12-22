@@ -284,5 +284,15 @@ class DeletedFieldControls(unittest.TestCase):
         mem.write(tool.HEAP_BASE, 8, 0x1122334455667788)
         self.assertEqual(mem.read(tool.HEAP_BASE, 8), 0x1122334455667788)
 
+
+class RangeGuardTests(unittest.TestCase):
+    def test_u64_and_hash_of_reject_out_of_range(self):
+        self.assertEqual(tool.u64(b"\x01" + bytes(7), 0), 1)
+        self.assertEqual(len(tool.hash_of((1 << 32) - 1)), 32)
+        for fn, args in ((tool.u64, (bytes(8), 1)), (tool.u64, (bytes(8), -1)),
+                         (tool.hash_of, (-1,)), (tool.hash_of, (1 << 32,))):
+            with self.assertRaisesRegex(ValueError, "range"):
+                fn(*args)
+
 if __name__ == "__main__":
     unittest.main()
