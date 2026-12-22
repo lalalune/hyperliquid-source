@@ -355,6 +355,7 @@ def arena_init(mem, arena, rsi, rdx, rcx, hardware_concurrency):
     # refused spelling leaves the arena untouched.
     block_size = arena_block_size(rsi)
     bits = shard_bits(hardware_concurrency)
+    rcx = _exact(rcx, "arena_init rcx", 0xFFFFFFFFFFFFFFFF)
     mem.write_qword(arena, CONCURRENT_ARENA_VTABLE)
     mem.write_qword(arena + 0x40, block_size)
     mem.write_qword(arena + 0x48, 0)
@@ -379,6 +380,8 @@ def round_up_to(value, unit):
     * unit, applied only when 0 < unit < value."""
     value = _exact(value, "round_up_to value", 0xFFFFFFFFFFFFFFFF)
     unit = _exact(unit, "round_up_to unit", 0xFFFFFFFFFFFFFFFF)
+    if unit == 0:
+        raise ValueError("round_up_to unit must be non-zero")
     return ((value - 1) // unit + 1) * unit
 
 
@@ -389,6 +392,7 @@ def arena_subinit(mem, sub, rsi, rdx, rcx):
     (kept at +0x948 of the arena), rcx is the rounding unit for
     +0x938. Returns the sub-object address."""
     aligned = huge_align(rsi)
+    rcx = _exact(rcx, "arena_subinit rcx", 0xFFFFFFFFFFFFFFFF)
     mem.write_qword(sub, EMBEDDED_ARENA_VTABLE)
     mem.write_qword(sub + EMBEDDED_ALIGNED_OFF, aligned)
     # Block pair A: 0x40-byte block, its +24 slot holds a 0x200 block.
