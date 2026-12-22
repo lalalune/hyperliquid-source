@@ -75,6 +75,12 @@ HELPERS = {EQ_NOCASE: "eq_ignore_ascii_case", WRAP: "wrap_error", RMP_ERR: "rmp_
            0x5ca4940: "other_load", 0x141e3a0: "format", 0x635de30: "dealloc", 0x63f0a50: "_Unwind_Resume"}
 
 
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
+
 def S(off):
     if type(off) is not int:
         raise ValueError('S requires exact int off')
@@ -82,6 +88,7 @@ def S(off):
 
 
 def sym(v):
+    _require_fields('NAME_AT', 'PATH_AT', 'NORM_AT', 'REGION', 'R')
     if type(v) is not int:
         raise ValueError('sym requires exact int v')
     for base, tag in ((NAME_AT, "name"), (PATH_AT, "clone"), (NORM_AT, "norm")):
@@ -105,6 +112,7 @@ TAGS = (9, 9, 9, 9, 0, 1, 6, 8, 10, 0x109)
 
 
 def pick_norm(s):
+    _require_fields('STEMS', 'EXTS')
     k = s.below(8)
     if k == 0:
         return s.pick((b"..", b".", b"", b"...", b".rmp", b".RMP", b"a.", b"a..", b"x.rmp.", b"..rmp", b"a.rmp.rmp"))
@@ -118,6 +126,7 @@ def pick_norm(s):
 
 
 def make_case(s, idx):
+    _require_fields('TAGS', 'STEMS', 'EXTS', 'MIN64', 'M64')
     pick = idx % 12
     path = s.pick((b"/node/state.rmp", b"state.rmp", b"", b"/", b"/x", b"rel/s.json", b"\xff/a", b"a"))
     if s.below(3) == 0:
@@ -180,6 +189,7 @@ def eq_nocase(a, b, mut=frozenset()):
 
 
 def model(c, mut=frozenset()):
+    _require_fields('TEMPLATE_AT', 'EXT_AT', 'MIN64')
     """Pure reconstruction: (calls, return rax, return rdx)."""
     path = c["path"]
     n = len(path)
@@ -390,6 +400,7 @@ def merge_eq(m, got):
 
 
 def evaluate(image, cases, override=None, mut=frozenset(), stop_on_first=False, keep=None):
+    _require_fields('ToolError', 'Boundary')
     m = EqTrace(image, override)
     bad = n = 0
     classes = {}
@@ -475,6 +486,7 @@ def slot_users(image, slot):
 
 
 def static_evidence(image):
+    _require_fields('LOOKUP', 'HELPERS', 'CHECKED', 'EXT_AT', 'TEMPLATE_AT', 'SHA256', 'CLONE_SLOT', 'VALID_SLOT', 'RESOLVE_SLOT', 'RMP_LOAD_SLOT', 'OTHER_LOAD_SLOT', 'FMT_SLOT', 'DEALLOC_SLOT', 'R', 'E')
     rows = mat.fde_rows(image, [LOOKUP])
     lo, hi = rows[LOOKUP]
     decoded = mat.sweep_padded(image, lo, hi)
@@ -512,6 +524,7 @@ def static_evidence(image):
 
 # ---------------------------------------------------------------- controls
 def controls(image, cases):
+    _require_fields('MODEL_MUTANTS', 'BYTE_MUTANTS', 'ToolError')
     rows = []
     for name in MODEL_MUTANTS:
         n, bad, _, _ = evaluate(image, cases, mut=frozenset([name]), stop_on_first=True)
@@ -536,6 +549,7 @@ def controls(image, cases):
 
 # ---------------------------------------------------------------- output
 def generate(out):
+    _require_fields('BINARY', 'SHA256', 'CASES')
     image = mat.Image(BINARY.read_bytes())
     ev, call_rows, decoded = static_evidence(image)
     out.mkdir(parents=True, exist_ok=True)
