@@ -26,7 +26,9 @@ Shapes are read exactly: a pointer spelling is None or an exact
 int at qword width (bool and int subclasses are refused, so a
 subclass ``__and__`` cannot spell a dangling pointer as null or
 a null as dangling), every node is an exact Node58 whose slots
-are snapshotted once from a plain dict, and the whole tree is
+are snapshotted once from a plain dict, its ``name`` label is an
+exact UTF-8-encodable string (as in the 0x48-byte sibling model),
+and the whole tree is
 validated before any event is appended, so a malformed node
 after a valid prefix is refused with nothing emitted.
 """
@@ -63,11 +65,18 @@ def _snapshot(node):
             "name", "child", "next", "nested"} or any(
             type(key) is not str for key in slots):
         raise ValueError("node slots are not an exact plain dict")
+    # The name is the label every emitted event carries: a
+    # bool/int/None/list or str-subclass spelling is not that
+    # label, and a lone surrogate cannot be the native text
+    # the label stands for (it fails UTF-8 encoding).
+    name = slots["name"]
+    if type(name) is not str:
+        raise ValueError("node name must be an exact string")
     try:
-        return (slots["name"], slots["child"], slots["next"],
-                slots["nested"])
-    except KeyError:
-        raise ValueError("node is missing a slot: %r" % (node,))
+        name.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("node name must be UTF-8-encodable")
+    return (name, slots["child"], slots["next"], slots["nested"])
 
 
 class Node58:
