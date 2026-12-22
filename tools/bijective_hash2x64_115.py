@@ -273,6 +273,8 @@ def seed0_adapter(a, b):
 
 
 def window_hashes(data, secs):
+    if type(data) is not bytes or type(secs) is not dict:
+        raise ValueError('window hashes requires exact bytes data and dict secs')
     out = {}
     for label, start, end in WINDOWS:
         off = file_offset(secs, start, end - start)
@@ -281,8 +283,8 @@ def window_hashes(data, secs):
 
 
 def body_hash(data, secs, start, end):
-    if type(secs) is not dict or type(start) is not int or type(end) is not int:
-        raise ValueError('body hash requires exact dict secs and int start/end')
+    if type(data) is not bytes or type(secs) is not dict or type(start) is not int or type(end) is not int or start < 0 or end < 0:
+        raise ValueError('body hash requires exact bytes data, dict secs and non-negative int start/end')
     if end < start:
         raise ValueError(f'body range end {end:#x} before start {start:#x}')
     off = file_offset(secs, start, end - start)
@@ -290,8 +292,8 @@ def body_hash(data, secs, start, end):
 
 
 def fde_extent(data, start):
-    if type(start) is not int:
-        raise ValueError('fde extent requires exact int start')
+    if type(data) is not bytes or type(start) is not int or start < 0:
+        raise ValueError('fde extent requires exact bytes data and non-negative int start')
     """Return the .eh_frame extent starting at start, or None."""
     _, fdes = eh_frame_records(data)
     for rec in fdes:
