@@ -76,6 +76,25 @@ class BindingTests(unittest.TestCase):
             self.assertNotEqual(result.returncode,0)
             self.assertFalse(out.exists())
 
+    def test_need_exact_bool_str_and_decode_exact_bytes(self):
+        for condition in (1,0,'false','',None,[1]):
+            with self.assertRaisesRegex(ValueError,'exact bool'):
+                b.need(condition,'checked fact')
+        for message in (123,None,b'x'):
+            with self.assertRaisesRegex(ValueError,'exact str'):
+                b.need(True,message)
+        b.need(True,'checked fact')
+        with self.assertRaisesRegex(ValueError,'checked fact'):
+            b.need(False,'checked fact')
+        off=b.TEXT_OFFSET+b.START-b.TEXT_START
+        body=bytes(self.image[off:off+b.END-b.START])
+        self.assertEqual(len(b.decode(body)),len(b.FORMS))
+        class BytesSubclass(bytes):
+            pass
+        for bad in (bytearray(body),BytesSubclass(body),list(body),memoryview(body)):
+            with self.assertRaisesRegex(ValueError,'exact bytes'):
+                b.decode(bad)
+
     def corrupt(self,offset):
         old=self.image[offset]
         self.image[offset]=old ^ 1
