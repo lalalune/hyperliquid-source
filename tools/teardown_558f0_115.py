@@ -43,7 +43,15 @@ def _ptr(value, name):
     # Anything else is refused rather than read blind: an int
     # subclass or float spelling of zero would otherwise pass as a
     # non-null pointer and run a phase the null field skips.
-    if value is None or type(value) is str:
+    if value is None:
+        return value
+    if type(value) is str:
+        # The ref token is embedded in the release event, so it
+        # must render: a lone surrogate is not encodable text and
+        # would poison the event list the model returns.
+        if any(0xD800 <= ord(ch) <= 0xDFFF for ch in value):
+            raise ValueError(
+                "%s is not a renderable pointer token: %r" % (name, value))
         return value
     if type(value) is int:
         masked = value & MASK64
