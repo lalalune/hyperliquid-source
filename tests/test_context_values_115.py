@@ -140,5 +140,38 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact'):
             packet.render(ResultDict(a=1))
 
+    def test_render_requires_exact_evidence_values(self):
+        class Text(str):
+            pass
+
+        class Number(int):
+            pass
+
+        class Record(dict):
+            pass
+
+        class Rows(list):
+            pass
+
+        cyclic = {}
+        cyclic['x'] = cyclic
+        # json.dumps coerced each of these spellings into evidence
+        # bind() never builds (int/bool key to its text name, tuple
+        # to a list, subclasses to their exact bases), and bytes
+        # died raw with TypeError instead of refusing.
+        for bad in ({1: 'a'}, {True: 1}, {'x': (1, 2)}, {'x': 1.5},
+                    {'x': Text('a')}, {'x': Number(1)},
+                    {'x': Record(a=1)}, {'x': Rows([1])},
+                    {'x': b'a'}, cyclic):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.render(bad)
+        shared = {'b': 2}
+        self.assertEqual(
+            packet.render({'a': [1, True, None, 'x', shared],
+                           'c': shared}),
+            b'{\n  "a": [\n    1,\n    true,\n    null,\n    "x",\n'
+            b'    {\n      "b": 2\n    }\n  ],\n'
+            b'  "c": {\n    "b": 2\n  }\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
