@@ -9,6 +9,7 @@ the observed absence of direct references to the two contextual callers.
 """
 import hashlib
 import json
+import re
 import struct
 from pathlib import Path
 
@@ -19,6 +20,28 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-lu-f64-scaling'
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+
+
+_HEX_VA = re.compile(r'0x(?:0|[1-9a-f][0-9a-f]*)')
+
+
+def _hex_va(value):
+    """Parse a record VA only in its canonical spelling.
+
+    int(value, 16) also accepts respellings of the same address
+    ('0X15D5CB0', ' 0x15d5cb0 ', '+0x15d5cb0', '0x015d5cb0',
+    '0x15d_5cb0', even bare '15d5cb0'), so a records.json whose
+    VA spellings were rewritten would still verify against the
+    pinned bodies. The packet writes every VA as lowercase
+    0x-prefixed hex with no leading zero; require exactly that
+    exact-str form, within qword width.
+    """
+    if type(value) is not str or _HEX_VA.fullmatch(value) is None:
+        raise ValueError('Non-canonical hex VA in record')
+    parsed = int(value, 16)
+    if parsed > 0xFFFFFFFFFFFFFFFF:
+        raise ValueError('Hex VA exceeds qword width in record')
+    return parsed
 
 
 def _va_to_offset(data, secs, va):
@@ -149,16 +172,16 @@ def verify(data=None):
     hex_for_role = {'conversion': 'conversion.hex', 'caller_context': 'caller.hex',
                     'guard_context': 'guard.hex'}
     for owner in record['owners']:
-        start, end = int(owner['start'], 16), int(owner['end'], 16)
+        start, end = _hex_va(owner['start']), _hex_va(owner['end'])
         body = bytes.fromhex((PACKET / hex_for_role[owner['role']]).read_text())
         fde = _fde_at(fdes, start)
         if fde is None or fde['end'] != end:
             raise ValueError(f"Exact FDE changed for {owner['role']}")
-        if fde['fde'] != int(owner['frames']['fde']['va'], 16):
+        if fde['fde'] != _hex_va(owner['frames']['fde']['va']):
             raise ValueError(f"FDE record VA changed for {owner['role']}")
-        if fde['cie'] != int(owner['frames']['cie']['va'], 16):
+        if fde['cie'] != _hex_va(owner['frames']['cie']['va']):
             raise ValueError(f"CIE record VA changed for {owner['role']}")
-        if fde['lsda'] != int(owner['frames']['lsda'], 16):
+        if fde['lsda'] != _hex_va(owner['frames']['lsda']):
             raise ValueError(f"LSDA changed for {owner['role']}")
         if len(body) != owner['bytes'] or hashlib.sha256(body).hexdigest() != owner['sha256']:
             raise ValueError(f"Body reference changed for {owner['role']}")
@@ -168,21 +191,21 @@ def verify(data=None):
 
     # Dispatch tables: raw bytes and resolved targets.
     for table in record['dispatch_tables']:
-        base = int(table['base'], 16)
+        base = _hex_va(table['base'])
         off = _va_to_offset(data, secs, base)
         raw = data[off:off + 16]
         if raw.hex() != table['raw_hex']:
             raise ValueError(f"Dispatch table raw bytes changed at {table['base']}")
         for entry in table['entries']:
             value = struct.unpack_from('<i', raw, entry['index'] * 4)[0]
-            if value != entry['offset'] or base + value != int(entry['target'], 16):
+            if value != entry['offset'] or base + value != _hex_va(entry['target']):
                 raise ValueError(f"Dispatch table entry changed at {table['base']}[{entry['index']}]")
 
     # Location records via RELATIVE addends.
     rel = _rela_relative(data, secs)
     for rec in record['location_records']:
-        slot = int(rec['slot'], 16)
-        if rel.get(slot) != int(rec['rela_addend'], 16):
+        slot = _hex_va(rec['slot'])
+        if rel.get(slot) != _hex_va(rec['rela_addend']):
             raise ValueError(f"Location relocation changed for {rec['slot']}")
         if _read_cstr(data, secs, rel[slot]) != rec['string']:
             raise ValueError(f"Location string changed for {rec['slot']}")
@@ -195,14 +218,14 @@ def verify(data=None):
 
     # Skeleton family: FDE extents, lu-site pattern, direct call counts.
     family = record['skeleton_family']
-    wanted = [int(m['start'], 16) for m in family]
+    wanted = [_hex_va(m['start']) for m in family]
     counts = _e8_counts(data, secs, wanted)
     for member in family:
-        start, end = int(member['start'], 16), int(member['end'], 16)
+        start, end = _hex_va(member['start']), _hex_va(member['end'])
         fde = _fde_at(fdes, start)
         if fde is None or fde['end'] != end:
             raise ValueError(f"Family FDE changed for {member['start']}")
-        if fde['fde'] != int(member['fde_va'], 16) or fde['lsda'] != int(member['lsda_va'], 16):
+        if fde['fde'] != _hex_va(member['fde_va']) or fde['lsda'] != _hex_va(member['lsda_va']):
             raise ValueError(f"Family frame record changed for {member['start']}")
         if counts[start] != member['e8_calls']:
             raise ValueError(f"Family call count changed for {member['start']}")
