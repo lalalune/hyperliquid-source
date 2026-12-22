@@ -339,7 +339,12 @@ def _section(row):
     # flags/address may be omitted by the existing relocation-only
     # callers (read as 0); every field present must be spelled exactly
     # and no extra field is reinterpreted.
-    require(set(row) <= {'name', 'type', 'flags', 'address', 'offset', 'size'}
+    # Only exact str keys are the documented section fields:
+    # set(row) / row.get('name') / row['type'] also found a
+    # str-subclass key hash-equal to name/type/flags/address/
+    # offset/size, so a respelled key supplied the field.
+    require(all(type(key) is str for key in row)
+            and set(row) <= {'name', 'type', 'flags', 'address', 'offset', 'size'}
             and {'type', 'offset', 'size'} <= set(row),
             'section record has the wrong fields')
     name = row.get('name', '')
