@@ -100,6 +100,18 @@ class ExactShapeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        # Non-evidence shapes must refuse instead of being silently
+        # rewritten by json.dumps (int/bool keys, tuple, float/NaN)
+        # or emitted as invalid JSON (lone surrogates).
+        for bad in ({1: 'x'}, {True: 1}, {'a': (1, 2)}, {'a': 1.5},
+                    {'a': float('nan')}, {'a': b'x'},
+                    {'a': '\ud800'}, {'\ud800': 1},
+                    {'a': ResultDict(b=1)}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        self.assertEqual(
+            packet.render({'a': [1, True, None, 'x']}),
+            b'{\n  "a": [\n    1,\n    true,\n    null,\n    "x"\n  ]\n}\n')
 
 if __name__ == '__main__':
     unittest.main()
