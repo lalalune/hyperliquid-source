@@ -147,5 +147,13 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_read_va_rejects_negative_size(self):
+        # Negative size used to pass the exact-int gate and the
+        # va + size mapping check, then slice back b'' or wrapped
+        # unrelated bytes; it must refuse before any section read.
+        for size in (-1, -5, -(1 << 32)):
+            with self.assertRaisesRegex(ValueError, 'size >= 0'):
+                packet.read_va(b'', packet.DECODER, size)
+
 if __name__ == '__main__':
     unittest.main()
