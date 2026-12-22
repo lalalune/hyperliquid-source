@@ -1,0 +1,80 @@
+$ python3 research/work-items/RE-006-i3915-orderbook-book-locations/locations.py --scan
+0x642d398 l1/src/book/book/mod.rs 1148 79
+0x642d3b0 l1/src/book/book/mod.rs 1149 54
+0x642d3c8 l1/src/book/book/mod.rs 1149 64
+0x642f810 l1/src/book/book_orders.rs 81 40
+0x642f828 l1/src/book/book_orders.rs 89 40
+0x642f858 l1/src/book/book_orders.rs 137 44
+0x642f870 l1/src/book/book_orders.rs 145 44
+0x642f888 l1/src/book/book/mod.rs 1153 17
+0x642f8a0 l1/src/book/book/impl_insert_order.rs 537 45
+0x642f8b8 l1/src/book/book/impl_insert_order.rs 593 43
+0x642f8d0 l1/src/book/book/impl_insert_order.rs 597 54
+0x642f8e8 l1/src/book/book/impl_insert_order.rs 744 91
+0x642f900 l1/src/book/book/impl_insert_order.rs 197 17
+0x642f9c8 l1/src/book/level.rs 32 54
+0x642fa20 l1/src/slab/slab.rs 78 21
+0x6437528 l1/src/books.rs 14 16
+0x6437540 l1/src/books.rs 19 47
+0x647dc08 l1/src/books.rs 14 16
+0x64a1280 l1/src/book/book/mod.rs 1148 79
+0x64a1298 l1/src/book/book/mod.rs 1149 54
+0x64a12b0 l1/src/book/book/mod.rs 1149 64
+0x64a3508 l1/src/book/level.rs 32 54
+0x64b64c8 l1/src/book/book_orders.rs 81 40
+0x64b64e0 l1/src/book/book_orders.rs 89 40
+0x64b6510 l1/src/book/book_orders.rs 137 44
+0x64b6528 l1/src/book/book_orders.rs 145 44
+0x64b6540 l1/src/book/book/mod.rs 1153 17
+0x64b6558 l1/src/book/book/impl_insert_order.rs 537 45
+0x64b6570 l1/src/book/book/impl_insert_order.rs 593 43
+0x64b6588 l1/src/book/book/impl_insert_order.rs 597 54
+0x64b65a0 l1/src/book/book/impl_insert_order.rs 744 91
+0x64b65b8 l1/src/book/book/impl_insert_order.rs 197 17
+0x64b6630 l1/src/slab/slab.rs 78 21
+0x64b6648 l1/src/books.rs 14 16
+0x64b6660 l1/src/books.rs 19 47
+35 Location records name l1/src/book* or l1/src/slab* files
+$ python3 research/work-items/RE-006-i3915-orderbook-book-locations/locations.py --build $PROBE
+rustc 1.95.0 (59807616e 2026-04-14); cargo +1.95.0 build --release --offline, CARGO_INCREMENTAL=0
+$ python3 research/work-items/RE-006-i3915-orderbook-book-locations/locations.py --objects $PROBE
+probe Location sections 17 for 35 #115 records
+$ python3 research/work-items/RE-006-i3915-orderbook-book-locations/locations.py --verify
+0x642d398 24 B raw_equal True l1/src/book/book/mod.rs 1148 79
+0x642d3b0 24 B raw_equal True l1/src/book/book/mod.rs 1149 54
+0x642d3c8 24 B raw_equal True l1/src/book/book/mod.rs 1149 64
+0x642f810 24 B raw_equal True l1/src/book/book_orders.rs 81 40
+0x642f828 24 B raw_equal True l1/src/book/book_orders.rs 89 40
+0x642f858 24 B raw_equal True l1/src/book/book_orders.rs 137 44
+0x642f870 24 B raw_equal True l1/src/book/book_orders.rs 145 44
+0x642f888 24 B raw_equal True l1/src/book/book/mod.rs 1153 17
+0x642f8a0 24 B raw_equal True l1/src/book/book/impl_insert_order.rs 537 45
+0x642f8b8 24 B raw_equal True l1/src/book/book/impl_insert_order.rs 593 43
+0x642f8d0 24 B raw_equal True l1/src/book/book/impl_insert_order.rs 597 54
+0x642f8e8 24 B raw_equal True l1/src/book/book/impl_insert_order.rs 744 91
+0x642f900 24 B raw_equal True l1/src/book/book/impl_insert_order.rs 197 17
+0x642f9c8 24 B raw_equal True l1/src/book/level.rs 32 54
+0x642fa20 24 B raw_equal True l1/src/slab/slab.rs 78 21
+0x6437528 24 B raw_equal True l1/src/books.rs 14 16
+0x6437540 24 B raw_equal True l1/src/books.rs 19 47
+0x647dc08 24 B raw_equal True l1/src/books.rs 14 16
+0x64a1280 24 B raw_equal True l1/src/book/book/mod.rs 1148 79
+0x64a1298 24 B raw_equal True l1/src/book/book/mod.rs 1149 54
+0x64a12b0 24 B raw_equal True l1/src/book/book/mod.rs 1149 64
+0x64a3508 24 B raw_equal True l1/src/book/level.rs 32 54
+0x64b64c8 24 B raw_equal True l1/src/book/book_orders.rs 81 40
+0x64b64e0 24 B raw_equal True l1/src/book/book_orders.rs 89 40
+0x64b6510 24 B raw_equal True l1/src/book/book_orders.rs 137 44
+0x64b6528 24 B raw_equal True l1/src/book/book_orders.rs 145 44
+0x64b6540 24 B raw_equal True l1/src/book/book/mod.rs 1153 17
+0x64b6558 24 B raw_equal True l1/src/book/book/impl_insert_order.rs 537 45
+0x64b6570 24 B raw_equal True l1/src/book/book/impl_insert_order.rs 593 43
+0x64b6588 24 B raw_equal True l1/src/book/book/impl_insert_order.rs 597 54
+0x64b65a0 24 B raw_equal True l1/src/book/book/impl_insert_order.rs 744 91
+0x64b65b8 24 B raw_equal True l1/src/book/book/impl_insert_order.rs 197 17
+0x64b6630 24 B raw_equal True l1/src/slab/slab.rs 78 21
+0x64b6648 24 B raw_equal True l1/src/books.rs 14 16
+0x64b6660 24 B raw_equal True l1/src/books.rs 19 47
+35 of 35 records raw-equal, 840 B
+$ python3 research/work-items/RE-006-i3915-orderbook-book-locations/locations.py --register
+registered 35 data windows 840 B

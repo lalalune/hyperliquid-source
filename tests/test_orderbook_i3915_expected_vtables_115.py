@@ -23,6 +23,37 @@ class OrderbookExpectedVtables115(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(done.stdout, (PACKET / "offline.log").read_text().split("\n", 1)[1])
 
+    def test_toolchain(self):
+        comment = (PACKET / "ours.elf").read_bytes()
+        self.assertIn(b"rustc version 1.95.0", comment)
+        self.assertNotIn(b"rustc version 1.97", comment)
+
+    def test_owners(self):
+        records = json.loads((PACKET / "records.json").read_text())["vtables"]
+        shard = json.loads((ROOT / "research/data-windows/fp-orderbook-expected-vtables.json").read_text())["data_windows"]
+        kept = [r for r in records if r["component"] in ("orderbook", "action-wire")]
+        self.assertEqual([w["component"] for w in shard], [r["component"] for r in kept])
+        self.assertEqual(len(shard), 87)
+        for r in kept:
+            self.assertTrue(r["slot_window"], r["address"])
+        for r in records:
+            self.assertTrue(all(c["equal_outside_relocation"] for c in r["fmt_callees"]), r["address"])
+            if "drop_target" in r:
+                self.assertTrue(r["drop_equal_outside_relocation"], r["address"])
+                self.assertEqual([x["offset"] for x in r["relocations"]], [0, 24])
+        dropped = [r for r in kept if "drop_target" in r]
+        self.assertEqual(sorted((r["type"], r["component"]) for r in dropped),
+                         sorted([("OrderCore", "orderbook")] * 10 + [("Relationships", "orderbook")] * 6
+                                + [("Relationships", "action-wire")]))
+
+    def test_data_windows_load(self):
+        components = json.loads((ROOT / "research/components.json").read_text())["components"]
+        coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
+        mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-ob-") and "-vtable-" in r["id"]]
+        self.assertEqual(len(mine), 87)
+        self.assertTrue(all(r["raw_equal"] for r in mine))
+        self.assertEqual(sorted({r["relocation_bytes"] for r in mine}), [8, 16])
+
     def test_controls(self):
         records = json.loads((PACKET / "records.json").read_text())
         blob = (PACKET / "vtables.bin").read_bytes()
