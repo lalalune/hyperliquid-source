@@ -214,10 +214,12 @@ leaf!(B5242f10, n115_5242f10, l, U<3>);
 #[repr(C)] struct V2d(String, String, U<1>, B5242f10, B5242f10);
 enum E5b0df60 { D(V0d), A, B(V2d), C }
 
+#[repr(C)] struct I50eebd0(U<4>, String, U<11>);
+#[repr(C)] struct S50eebd0(Option<Vec<I50eebd0>>, U<14>);
 keep!(K1 R2aa1110, K2 R29e6c40, K3 R277aec0, K4 Option<S29e1400>, K5 Option<S29e7c40>, K6 Option<S29e14a0>, K7 S2aae4e0, K8 S2aac260,
  K9 S29e2550, K10 S2a966c0, K11 Option<std::backtrace::Backtrace>, K12 S29f1080, K13 S29e1900, K14 Option<L2a9cb20>,
  K15 Result<Vec<L230af10>, Er>, K16 Result<Option<Vec<L230f6b0>>, Er>, K17 Result<Option<V2329000>, Er>, K18 R29e5e80,
  K19 R292f300, K20 R2931280, K21 Option<M2a9dba0>, K22 S29e93f0, K23 S2a93f30, K24 R2abefc0, K25 R2abb590, K26 S29e8250, K27 R2ab1c00,
  K28 Option<S2a9fc30>, K29 R2ab9c50, K30 S292f7f0, K31 InPlace, Y5 Z5, Y6 Z6, Y7 Z7, Y8 Z8, Y9 Z9, Y1 Z1, Y2 Z2, Y3 Z3, Y4 Z4,
- M1 Result<BTreeMap<String, ()>, Er>, N1 Option<S2780be0<u64>>, O1 S2ab9cc0<()>, Q1 Result<L1<(String, u64), String, u8>, Er2>, P1 Vec<E2abefc0>, P2 InPlace72, P3 S5bcf010, P4 S59474d0, P5 InPlaceV, P6 S5a546c0, P7 S5a59a70, P8 S5a5b250, P9 S5b0e280, P10 S56419c0, P11 S5638ef0, P12 S50efeb0, P13 S5b134c0, P14 S5628d20, P15 IPD72, P16 S5b1f550, P17 Option<W51c8640>, P18 Option<Option<E5b0df60>>);
+ M1 Result<BTreeMap<String, ()>, Er>, N1 Option<S2780be0<u64>>, O1 S2ab9cc0<()>, Q1 Result<L1<(String, u64), String, u8>, Er2>, P1 Vec<E2abefc0>, P2 InPlace72, P3 S5bcf010, P4 S59474d0, P5 InPlaceV, P6 S5a546c0, P7 S5a59a70, P8 S5a5b250, P9 S5b0e280, P10 S56419c0, P11 S5638ef0, P12 S50efeb0, P13 S5b134c0, P14 S5628d20, P15 IPD72, P16 S5b1f550, P17 Option<W51c8640>, P18 Option<Option<E5b0df60>>, X46 Vec<S50eebd0>);
 fn main() {}

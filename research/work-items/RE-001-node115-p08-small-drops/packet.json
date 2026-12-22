@@ -24,7 +24,8 @@
   "IPD72": "an in-place-collect guard (ptr, len, source capacity) over 72-byte items dropped by 0x5951ca0 (layout stand-in)",
   "S5b1f550": "two words, then an Option<vec::IntoIter<(u64, String)>> and an Option of a String-or-empty enum (layout stand-in)",
   "W51c8640": "an Option of a value whose Drop impl is 0x51c3960 (the rolling record writer: last flush), holding at +0xb0 a three-variant enum of Vec of 0xe8-byte rows with a byte buffer at +0x90 (layout stand-in)",
-  "E5b0df60": "an Option of an Option of a four-variant enum: four Strings at +0/+0x20/+0x40/+0x58 (capacity niche at +0), or two Strings at +8/+0x20 and two values dropped by 0x5242f10 (a BTreeMap drop) at +0x40/+0x58, or two empty variants (layout stand-in)"
+  "E5b0df60": "an Option of an Option of a four-variant enum: four Strings at +0/+0x20/+0x40/+0x58 (capacity niche at +0), or two Strings at +8/+0x20 and two values dropped by 0x5242f10 (a BTreeMap drop) at +0x40/+0x58, or two empty variants (layout stand-in)",
+  "S50eebd0": "a Vec of 0x88-byte rows, each an Option<Vec<_>> of 0x90-byte items holding a String at +0x20, then 112 bytes of plain data (layout stand-in)"
  },
  "components": {
   "5958a60": "assets",

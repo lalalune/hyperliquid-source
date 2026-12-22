@@ -1,10 +1,10 @@
 $ bash build.sh SCRATCH
 14
 $ python3 -B tools/packet.py PACKET --write --objects SCRATCH/objects --lib SYSROOT/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcore-120cbae4e86ec454.rlib
-objects 14 functions 411; free FDEs 7359; hits 19 / 2717 B ; no contradicted reference 8 / 1037 B ; every reference equal 6 / 761 B
-wrote 19 windows; matched but not taken: []
+objects 14 functions 417; free FDEs 7010; hits 20 / 2972 B ; no contradicted reference 9 / 1292 B ; every reference equal 7 / 1016 B
+wrote 20 windows; matched but not taken: []
 $ python3 -B tools/packet.py PACKET --rebuild --objects SCRATCH/objects
-rebuild: all 17 distinct compiled bodies reproduced
+rebuild: all 18 distinct compiled bodies reproduced
 $ python3 -B tools/packet.py PACKET --check
     1 functions     98 bytes  InPlaceDrop of 72-byte items (String at +0, 48 bytes plain data)
     1 functions    132 bytes  InPlaceDrop of 72-byte items dropped by 0x5951ca0 (layout stand-in)
@@ -12,6 +12,7 @@ $ python3 -B tools/packet.py PACKET --check
     1 functions    111 bytes  a (pointer value dropped by 0x5a57e10, Arc dropped by 0x5a8c0f0) pair and a value dropped by 0x5a4bb80 (layout stand-in)
     1 functions    129 bytes  a (pointer value dropped by 0x5a57e10, Arc) pair and an Option of a value dropped by 0x5a4c8a0 (layout stand-in)
     1 functions    150 bytes  a Box of a value dropped by 0x5642360, an Arc and a value dropped by 0x56324b0 (layout stand-in)
+    1 functions    255 bytes  a Vec of 0x88-byte rows, each an Option<Vec<_>> of 0x90-byte items holding a String at +0x20, then 112 bytes of plain data (layout stand-in)
     1 functions    122 bytes  a pair of 0x110-byte halves, each with a Vec<u64> and an Option<Vec<_>> (layout stand-in)
     1 functions    129 bytes  a repr(C) triple: Option of a value dropped by 0x567a320, two Options of values dropped by 0x59ce240 (layout stand-in)
     2 functions    214 bytes  a struct of Option<Bytes> and a wrapper holding Option<BTreeMap> (layout stand-in)
@@ -23,6 +24,6 @@ $ python3 -B tools/packet.py PACKET --check
     1 functions    136 bytes  an Option<Vec<16-byte items>> and two Option values dropped by 0x5b1b100 (layout stand-in)
     1 functions    172 bytes  an in-place-collect guard (ptr, len, source capacity) over 72-byte items dropped by 0x5951ca0 (layout stand-in)
     2 functions    327 bytes  two words, then an Option<vec::IntoIter<(u64, String)>> and an Option of a String-or-empty enum (layout stand-in)
-check: 19 functions, 2717 bytes, 2378 raw-equal, 0 differences outside 107 relocation fields
-operands: {'equal': 61, 'stand-in': 46} ; controls: 145 one-bit changes and 19 one-byte shifts rejected
+check: 20 functions, 2972 bytes, 2625 raw-equal, 0 differences outside 109 relocation fields
+operands: {'equal': 63, 'stand-in': 46} ; controls: 159 one-bit changes and 20 one-byte shifts rejected
 $ overlaps.py (node115 overlapping windows, empty = none)
