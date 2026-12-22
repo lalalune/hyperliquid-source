@@ -210,7 +210,16 @@ def render(result):
         raise ValueError('render requires an exact dict result')
 
     def check(value):
-        if type(value) in (str, int, bool, type(None)):
+        if type(value) is str:
+            # Exact str is not enough: a lone surrogate is not
+            # UTF-8 encodable evidence text, yet json.dumps would
+            # escape it into the packet bytes instead of refusing.
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError('render requires UTF-8 encodable text')
+            return
+        if type(value) in (int, bool, type(None)):
             return
         if type(value) is list:
             for item in value:
@@ -220,6 +229,7 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
+                check(key)
                 check(item)
             return
         raise ValueError('render requires exact evidence values')
