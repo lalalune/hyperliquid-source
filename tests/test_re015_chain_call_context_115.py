@@ -35,5 +35,20 @@ class TestChainCallContext(unittest.TestCase):
                     module.extract(value)
 
 
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        data = module.TARGET.read_bytes()
+        self.assertEqual(module.extract(data)['map_key']['text'], 'hyperliquidChain')
+        for field in ('TARGET_SHA256', 'TEXT_SPANS', 'CALL_SITE', 'CALL_TARGET',
+                      'FDE_RANGE', 'KEY_VA', 'KEY_BYTES'):
+            saved = getattr(module, field)
+            delattr(module, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    module.extract(data)
+            finally:
+                setattr(module, field, saved)
+
+
 if __name__ == '__main__':
     unittest.main()
