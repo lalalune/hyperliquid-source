@@ -898,7 +898,13 @@ def spec_tick(price, decimals, variant=None):
 def spec_millis(date, variant=None):
     if type(date) is not tuple or (variant is not None and type(variant) is not str):
         raise ValueError('spec_millis requires exact tuple date and str variant')
-    word, seconds, nanos = date
+    # The harness installs the date as three dwords at TIME_FIELD+0/+4/+8,
+    # so each field is an exact integer read at dword width: bool, an
+    # int subclass or a float must not alias a field, and bits above
+    # bit 31 wrap as the native dword store/load does.
+    if len(date) != 3 or any(type(part) is not int for part in date):
+        raise ValueError('spec_millis requires exact int date fields')
+    word, seconds, nanos = (part & MASK[4] for part in date)
     signed = word - (1 << 32) if word & SIGN[4] else word
     year = (signed >> 13) - 1
     days = 0
