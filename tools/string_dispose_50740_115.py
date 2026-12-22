@@ -49,6 +49,17 @@ def _field(obj, name, label):
         raise ValueError("%s is missing field %r" % (label, name)) from None
 
 
+def _exact_offset_field(fields, offset):
+    # Only an exact int key is the modelled field offset: a float
+    # key (128.0) or int-subclass key hash-equals 0x80, so a bare
+    # `offset in fields` spelled a field nobody stored under the
+    # exact offset the routine walks.
+    for key in fields:
+        if type(key) is int and key == offset:
+            return fields[key]
+    raise ValueError("missing string field %#x" % offset)
+
+
 class StringField:
     """One 32-byte string field: pointer token, capacity, inline flag.
 
@@ -80,8 +91,7 @@ class Record:
         if type(fields) is not dict:
             raise ValueError("fields must be an exact dict")
         for offset in FIELD_OFFSETS:
-            if offset not in fields:
-                raise ValueError("missing string field %#x" % offset)
+            _exact_offset_field(fields, offset)
         self.fields = fields
 
 
@@ -105,9 +115,7 @@ def dispose_record_strings(record):
     # a deleted slot refuses with nothing freed.
     snapshot = []
     for offset in FIELD_OFFSETS:
-        if offset not in fields:
-            raise ValueError("missing string field %#x" % offset)
-        field = fields[offset]
+        field = _exact_offset_field(fields, offset)
         if type(field) is not StringField:
             raise ValueError("field must be an exact StringField")
         # The inline flag is the pointer-equality outcome, an exact
