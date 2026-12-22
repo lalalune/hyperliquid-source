@@ -99,6 +99,30 @@ class ExactShapeTests(unittest.TestCase):
         self.assertEqual(t.hash32(memoryview(data)), t.hash32(data))
         self.assertEqual(t.hash32(bytearray(data)), t.hash32(data))
 
+    def test_hash32_requires_exact_buffer_and_u32_seed(self):
+        class SpellingBytes(bytes):
+            pass
+
+        class SpellingInt(int):
+            pass
+
+        # A list/tuple of ints or a bytes subclass spells the
+        # buffer; a bool/subclass/wide/negative/float seed aliases
+        # (or crashes on) the dword seed.  All refuse.
+        for data in ([1, 2, 3], (1, 2, 3), SpellingBytes(b"abc"),
+                     "abc"):
+            with self.assertRaises(ValueError, msg=repr(data)):
+                t.hash32(data)
+        for seed in (True, SpellingInt(t.SEED), t.SEED + (1 << 32),
+                     -1, 1.0):
+            with self.assertRaises(ValueError, msg=repr(seed)):
+                t.hash32(b"abc", seed)
+        # Exact buffers and u32 seeds are unchanged.
+        self.assertEqual(t.hash32(b"abc"), t.hash32(bytearray(b"abc")))
+        self.assertEqual(t.hash32(b"abc", 0), t.hash32(b"abc", 0))
+        self.assertEqual(t.hash32(b"abc", t.M32),
+                         t.hash32(memoryview(b"abc"), t.M32))
+
     def test_add_key_requires_exact_u32_vector_record(self):
         h = t.hash32(b"k")
 
