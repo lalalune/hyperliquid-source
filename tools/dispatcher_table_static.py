@@ -287,7 +287,21 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def _exact_va(va):
+    # A bool/int-subclass/float va would otherwise alias a real
+    # address (True reads at 1) or crash raw in the slice below;
+    # refuse it like the exact-width fields elsewhere in #115.
+    if type(va) is not int or va < 0:
+        raise ValueError(f'invalid va {va!r}')
+    return va
+
+
 def read(data, va, n):
+    va = _exact_va(va)
+    if type(n) is not int or n <= 0:
+        # n=True spelled a 1-byte read; n<=0 returned an empty or
+        # tail-wrapped slice instead of refusing.
+        raise ValueError(f'invalid read length {n!r}')
     for s in sections(data):
         if (s['type'] != 8 and s['address'] <= va
                 and va + n <= s['address'] + s['size']):
@@ -297,6 +311,7 @@ def read(data, va, n):
 
 
 def va_to_offset(data, va):
+    va = _exact_va(va)
     for s in sections(data):
         if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
             return s['offset'] + va - s['address']
