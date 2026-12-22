@@ -165,3 +165,14 @@ class RequireExactTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'checked fact'):
             mod.require(False, 'checked fact')
 
+
+class RequireSurrogate2215Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2215(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        import numeric_selector_static as _mod2215
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                _mod2215.require(ok, '\ud800')
+        _mod2215.require(True, 'checked fact')
