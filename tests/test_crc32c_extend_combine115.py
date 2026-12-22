@@ -182,6 +182,30 @@ def test_exact_buffer_shapes():
     assert m.extend(0, memoryview(bytearray(b"123456789"))) == 0xE3069283
 
 
+def test_lying_metaclass_buffer_refused():
+    # `type(value) in (bytes, bytearray)` used == on the class, so a
+    # metaclass whose __eq__ always returns True passed the exact-
+    # buffer gate and spelled the contents through __bytes__.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+        __hash__ = type.__hash__
+    class Evil(metaclass=LyingMeta):
+        def __bytes__(self):
+            return b"123456789"
+    for make in (lambda: m.extend(0, Evil()),
+                 lambda: m.extend_bitref(0, Evil())):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted lying-metaclass buffer")
+    # Exact buffers still agree (control).
+    assert m.extend(0, b"123456789") == 0xE3069283
+    assert m.extend(0, bytearray(b"123456789")) == 0xE3069283
+
+
 def test_bodies_match_census():
     binary = BINARY.read_bytes()
     census = json.loads((ROOT / m.CENSUS_PATH).read_text())
