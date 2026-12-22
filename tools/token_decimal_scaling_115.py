@@ -103,14 +103,23 @@ class Machine(cpu.Machine):
 
 
 def words(value):
-    if type(value) is not int:
-        raise ValueError('exact int value required')
+    # Four qwords spell exactly one u256: a negative value
+    # wrapped to its two's-complement limbs and 2**256
+    # wrapped to zero, aliasing values the scaler domain
+    # itself refuses.
+    if type(value) is not int or not 0 <= value <= U256:
+        raise ValueError('exact u256 value required')
     return tuple((value >> (64 * i)) & U64 for i in range(4))
 
 
 def unwords(w):
-    if type(w) not in (list, tuple) or any(type(x) is not int for x in w):
-        raise ValueError('exact list/tuple of exact int words required')
+    # Each limb is one qword and there are four of them:
+    # a negative or over-qword limb carried into its
+    # neighbour, and a short/long sequence silently
+    # spelled a value of the wrong width.
+    if (type(w) not in (list, tuple) or len(w) != 4
+            or any(type(x) is not int or not 0 <= x <= U64 for x in w)):
+        raise ValueError('exact list/tuple of four exact u64 words required')
     return sum(x << (64 * i) for i, x in enumerate(w))
 
 
