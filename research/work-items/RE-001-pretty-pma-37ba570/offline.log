@@ -1,0 +1,27 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+e772ee710ee95d4deb43c5e8cd23f08a5c8fbd7770f52d821efeb3f5e317bf21  research/work-items/RE-001-node115-foundation-smallmap-content-wave5/Cargo.lock
+df908fdcd1617d87e5358aa6904fb28425b4d9e569a9f18c5edceb5e73fc2338  research/work-items/RE-001-node115-foundation-smallmap-content-wave5/Cargo.toml
+f2b8cc0b97e30c49dbc58698fa22c14a7d56ea616cdb57b067835a59af49a75f  src/node-runtime/vendor/serde_json-1.0.154/src/ser.rs
+22f02b06399d4c6849dac5a1b517d3e5736dd33edc3955101ee0be6afc8376eb  src/node115-risk-question-entry/vendor/itoa-1.0.11/src/lib.rs
+6fb976a2ad2daf0c8ae5d74f4ee4c9d7c6da5dff2d17f674e2d26ce7757d772b  research/work-items/RE-001-node115-l1map-sampler/jem.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.33
+partial caller +461 488db328010000 target 488bb328010000
+0x36997f9 e8720d1200 calls 0x37ba570
+control.o bcf1b42460eedf1e995670110057995b73e33f12513ba7f37d24395e95cf57bd two builds identical
+inline.o 9fcc6c6f78453c68ee6da28286b993b79e0699e39d2ec86b3607865ff80b35ae two builds identical
+default invalid_raw_value control 170 dac534a4da5f32a1b7a769644159fed37670af00677d409aba2d01f598e73ef9 extent mismatch
+0x37ba570 193 raw 164 outside 161 fields 8
+related lengths [('0x4713ba0', [1032, 520]), ('0x41d5380', [474, 474]), ('0x43bd910', [127, 142])]
+CFI equal, FDE lengths 52 52 LSDA absent
+0x41d5380 474 raw 439 outside 438 fields 9
+related lengths [('0x43bd910', [127, 142])]
+CFI equal, FDE lengths 60 60 LSDA absent
+verified shifts +/-1, short/long, 193+474 single-byte changes
+bodies.bin db62cb7d3aa94d64839df11843dc08cccce5274f0efa07643c532f67269587cc
+census.json 4d88466435b0ddaa21d19c6f8b3c4eb9a3b7b197c05758c160a0cd4c6f36e4c8
