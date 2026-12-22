@@ -35,3 +35,16 @@ warning: unexpected `cfg` condition value: `powerpc64le`
 warning: `tikv-jemallocator` (lib) generated 2 warnings
    Compiling hl_i3908_b9_bin v0.0.0 (research/work-items/RE-004-i3908-b9-price-band-and-average/harness/bin)
     Finished `release` profile [optimized] target(s) in 39.26s
+
+== 2026-12-22 operand-content audit (l1/src/perp_meta.rs:163:38 (asset lookup unwrap) and :287:28 (price-decimals subtraction), l1/src/spot_meta.rs:590:25 (spot index))
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b9-price-band-and-average/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b9-price-band-and-average $T/x86_64-unknown-linux-gnu/release/deps
+0x3c0fe80 379 node115-fp-i3908-b9-assets-3c0fe80 ok _ZN14hl_i3908_b9_l14band19within_band_3c0fe8017hc742aeee65bb907bE 9
+0x42051d0 410 node115-fp-i3908-b9-assets-42051d0 ok _ZN14hl_i3908_b9_l18leverage19asset_state_42051d017h6110376836c4a23fE 4
+0x4525f90 497 node115-fp-i3908-b9-assets-4525f90 ok _ZN14hl_i3908_b9_l17average14update_4525f9017hf94d35861ed121c0E 14
+windows 3 checked 3 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b9-price-band-and-average/census.py --verify --rebuild
+   Compiling hl_i3908_b9_bin v0.0.0 (research/work-items/RE-004-i3908-b9-price-band-and-average/harness/bin)
+    Finished `release` profile [optimized] target(s) in 27.54s
+Verified 3 complete FDEs, 3 first-party (1286 B, raw_equal=1182 B / 91.91%)
