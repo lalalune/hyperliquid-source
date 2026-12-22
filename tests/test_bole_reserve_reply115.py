@@ -234,5 +234,26 @@ class ExpectExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             expect(None, False, "checked fact")
 
+
+class RingSearchExactQwordTests(_ut.TestCase):
+    def test_refuses_non_exact_or_over_width_keys_and_token(self):
+        ring_search = TOOL_MOD.ring_search
+
+        class Sub(int):
+            pass
+
+        for keys, token in (([1], True), ([True], 1), (b"\x01\x02", 1), ("ab", "a"),
+                            ([1 << 64], 1 << 64), ([0], -1), ([Sub(7)], Sub(7)), ((1, 2), 2)):
+            with self.assertRaisesRegex(ValueError, "exact qword"):
+                ring_search(keys, token)
+
+    def test_ordinary_and_max_width_search_unchanged(self):
+        ring_search = TOOL_MOD.ring_search
+        self.assertEqual(ring_search([5, 9, 14], 9), (0, 1))
+        self.assertEqual(ring_search([5, 9, 14], 10), (1, 2))
+        self.assertEqual(ring_search([], 0), (1, 0))
+        self.assertEqual(ring_search([TOOL_MOD.TOP], TOOL_MOD.TOP), (0, 0))
+
+
 if __name__ == "__main__":
     unittest.main()
