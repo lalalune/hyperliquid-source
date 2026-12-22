@@ -334,3 +334,26 @@ if __name__ == "__main__":
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Surrogate0445Test(unittest.TestCase):
+    def test_refuses_malformed_input_0445(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "byte seed"):
+            tool.user_id('\ud800')
+        with self.assertRaisesRegex(ValueError, "byte seed"):
+            tool.user_id(256)
+        with self.assertRaisesRegex(ValueError, "ring tuple"):
+            tool.phys((5, 4, 3, '\ud800'))
+        with self.assertRaisesRegex(ValueError, "ring tuple"):
+            tool.phys((0, 0, 0, 0))
+        with self.assertRaisesRegex(ValueError, "exact int salt"):
+            tool.pattern('\ud800', 3)
+        with self.assertRaisesRegex(ValueError, "exact int salt"):
+            tool.pattern(0, -1)
+        self.assertEqual(len(tool.user_id(0)), 20)
+        self.assertEqual(tool.user_id(0)[0], 5)
+        self.assertEqual(tool.phys((5, 4, 3, 2)), 1)
+        self.assertEqual(tool.pattern(0, 3), bytes((7, 20, 33)))
