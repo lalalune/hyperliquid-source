@@ -112,6 +112,8 @@ class Trace:
     """A rocksdb::Trace: timestamp, type byte, payload bytes."""
 
     def __init__(self, timestamp=0, type_=0, payload=b""):
+        if type(timestamp) is not int or type(type_) is not int:
+            raise ValueError("timestamp and type_ must be exact ints")
         self.timestamp = timestamp
         self.type = type_ & 0xFF
         self.payload = _checked_bytes(payload, "payload")
