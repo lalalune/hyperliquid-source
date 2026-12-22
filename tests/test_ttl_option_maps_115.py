@@ -126,3 +126,19 @@ def test_pinned_map_entries_are_read_only():
             raise AssertionError("MAP_ENTRIES is mutable")
     assert entry_for(0x6509440)["key"] == "ttl"
     assert lookup(0x6509440, "ttl")
+
+
+def test_lookup_refuses_lone_surrogate_key():
+    # Inserted keys are ASCII literals; a lone-surrogate key is not
+    # encodable text and must refuse, not silently compare unequal.
+    # The empty map still never reads the key.
+    for bad in ("\ud800", "ttl\udfff", "\udc00x", "user_filter\ud800"):
+        try:
+            lookup(0x6509440, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted lone-surrogate key")
+    assert lookup(0x6509440, "ttl")
+    assert not lookup(0x6509440, "user_filter")
+    assert not lookup(EMPTY_MAP, "\ud800")
