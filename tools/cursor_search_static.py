@@ -345,6 +345,11 @@ def require(condition, message):
         raise PacketError('requirement condition must be exact bool')
     if type(message) is not str:
         raise PacketError('requirement message must be exact str')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise PacketError(
+            'requirement message must be utf-8 encodable') from None
     if not condition:
         raise PacketError(message)
 
