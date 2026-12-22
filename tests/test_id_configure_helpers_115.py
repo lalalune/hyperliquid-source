@@ -309,5 +309,32 @@ class TestExactShapes(unittest.TestCase):
         self.assertFalse(Status(0xFF).is_ok())
 
 
+class TestLoneSurrogateText(unittest.TestCase):
+    def test_lone_surrogate_text_refuses_at_read_points(self):
+        # A lone surrogate has no UTF-8 byte spelling, so it
+        # cannot be a native std::string name/key/value/message.
+        from tools.id_configure_helpers_115 import Status
+        with self.assertRaises(ValueError):
+            resolve_id_name("plain\ud800", "myid", BSS, False, None)
+        with self.assertRaises(ValueError):
+            resolve_id_name("", "my\udc00id", BSS, False, None)
+        with self.assertRaises(ValueError):
+            map_find({"id": "x\udfff"}, "id")
+        with self.assertRaises(ValueError):
+            map_find({"\ud800": "x"}, "id")
+        with self.assertRaises(ValueError):
+            map_find({"id": "x"}, "\ud800")
+        with self.assertRaises(ValueError):
+            Status(4, "bad\ud800")
+        # Valid text is unchanged, and unread inputs stay unread.
+        name, surviving, _ = resolve_id_name(
+            "plain", "myid", BSS, False, None)
+        self.assertEqual((name, surviving), ("plain", None))
+        self.assertEqual(map_find({"id": "héllo"}, "id"), "héllo")
+        name, surviving, _ = resolve_id_name(
+            "", "myid", "\ud800", "bogus", None)
+        self.assertEqual((name, surviving), ("myid", None))
+
+
 if __name__ == "__main__":
     unittest.main()
