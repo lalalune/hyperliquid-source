@@ -150,6 +150,10 @@ def fdiv(left, right):
 def sse_arith(op, left_bits, right_bits):
     if type(op) is not str or type(left_bits) is not int or type(right_bits) is not int:
         raise ValueError('sse_arith requires exact str op and int bits')
+    try:
+        op.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('sse_arith op must be UTF-8 text') from None
     """Scalar double add/sub/mul/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
     for bits in (left_bits, right_bits):
         if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
