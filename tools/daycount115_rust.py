@@ -110,6 +110,11 @@ PACKET=ROOT/"research/work-items/RE-014-daycount-date-115"
 CRATE=ROOT/"src/node115-daycount-date"
 
 def beginning(year):
+    # Exact int year only, as in target.days_from_civil: bool/float/
+    # int-subclass spellings must not alias a calendar year (True and
+    # 1.0 both used to compute year 1, the latter returning a float
+    # day count) or drive the division through a subclass __divmod__.
+    if type(year) is not int:raise ValueError('exact int year required')
     cycle,y=divmod(year,400)
     return cycle*146097+365*y+(y+3)//4-(y+99)//100+(y+399)//400-365
 
