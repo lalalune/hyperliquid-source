@@ -191,10 +191,20 @@ def _exact_json(value):
     would otherwise silently respell int keys as strings, tuples
     as arrays, and subclass leaves as their base values."""
     if type(value) is dict:
-        return all(type(k) is str and _exact_json(v) for k, v in value.items())
+        return all(type(k) is str and _exact_json(k) and _exact_json(v)
+                   for k, v in value.items())
     if type(value) is list:
         return all(_exact_json(v) for v in value)
-    return value is None or type(value) in (str, int, bool)
+    if type(value) is str:
+        # A lone surrogate is an exact str but not UTF-8 text:
+        # json.dumps would emit it as an invalid JSON escape
+        # instead of refusing like other malformed spellings.
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            return False
+        return True
+    return value is None or type(value) in (int, bool)
 
 
 def render(result):
