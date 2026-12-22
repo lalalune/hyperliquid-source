@@ -130,6 +130,27 @@ class CommonSettingsTests(unittest.TestCase):
 
 
 
+class OffsetExactTests(unittest.TestCase):
+    def image(self):
+        image = object.__new__(common.Image)
+        image.sections = [{'offset': 100, 'type': 1, 'address': 0, 'size': 16}]
+        return image
+
+    def test_offset_rejects_bool_float_and_int_subclass(self):
+        class IntSubclass(int):
+            pass
+
+        image = self.image()
+        for va, size in [(True, 1), (1, True), (1.0, 1), (1, 1.0),
+                         (IntSubclass(1), 1), (1, IntSubclass(1)),
+                         ('1', 1), (1, '1'), (-1, 1), (1, -1),
+                         (1 << 64, 0), (0, 1 << 64)]:
+            with self.assertRaisesRegex(ValueError, 'exact qword va/size'):
+                image.offset(va, size)
+        self.assertEqual(image.offset(1, 2), 101)
+        self.assertEqual(image.offset(0, 0), 100)
+
+
 class RequireExactTests(unittest.TestCase):
     def test_require_exact_bool_and_str(self):
         import node115_cli_common_settings as mod
