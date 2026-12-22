@@ -287,9 +287,29 @@ def lay_tree(m, nodes):
 
 
 def entry_address(case):
-    if case["form"] == "map":
-        return MAPNODE + case["sidx"] * 72 + 0x60
-    return RING + (case["ridx"] + case["head"] - (case["cap"] if case["ridx"] + case["head"] >= case["cap"] else 0)) * 80 + 8
+    # Only the two modelled forms exist: an unknown form used to
+    # fall through to the ring arm and spell a ring address, a
+    # bool/float/negative index spelled a slot nobody modelled
+    # (sidx=-1 lands below MAPNODE), cap=0 silently meant no
+    # wrap, and a missing key crashed raw. Refuse all of those.
+    if type(case) is not dict:
+        raise ValueError("case must be an exact dict")
+    form = case.get("form")
+    if form == "map":
+        sidx = case.get("sidx")
+        if type(sidx) is not int or sidx < 0:
+            raise ValueError("sidx must be a non-negative exact int")
+        return MAPNODE + sidx * 72 + 0x60
+    if form == "ring":
+        ridx, head, cap = case.get("ridx"), case.get("head"), case.get("cap")
+        if type(ridx) is not int or ridx < 0 \
+                or type(head) is not int or head < 0 \
+                or type(cap) is not int or cap <= 0:
+            raise ValueError(
+                "ridx/head must be non-negative exact ints and "
+                "cap a positive exact int")
+        return RING + (ridx + head - (cap if ridx + head >= cap else 0)) * 80 + 8
+    raise ValueError("unknown entry form: %r" % (form,))
 
 
 def lookup_setup(m, case):
