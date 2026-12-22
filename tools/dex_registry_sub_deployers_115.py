@@ -39,6 +39,12 @@ import elf_index  # noqa: E402,F401
 import fde_extents  # noqa: E402
 import hip3_subrecord_helpers_115 as eng  # noqa: E402  (shared image reader)
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 TARGET = eng.TARGET
 SHA115 = eng.SHA115
 MASK = (1 << 64) - 1
@@ -62,6 +68,7 @@ class Insn:
 
 def decode(image, va):
     """Decode one instruction of the supported subset; raise Reject otherwise."""
+    _require_fields('ALU', 'CC', 'Insn', 'MASK', 'Reject', 'struct', 'sx')
     if va in image.cache:
         return image.cache[va]
     raw = image.read(va, 16)
@@ -287,6 +294,7 @@ def decode(image, va):
 
 
 def linear(image, entry, end):
+    _require_fields('Reject', 'decode')
     rows, pc = [], entry
     while pc < end:
         ins = decode(image, pc)
@@ -324,6 +332,7 @@ class Machine:
     records its arguments.  Anything else is refused."""
 
     def __init__(self, image, real, stubs, slots, cover):
+        _require_fields('HEAP_BASE', 'STACK_TOP')
         self.image, self.real, self.stubs, self.slots, self.cover = image, real, stubs, slots, cover
         self.regs = [0] * 16
         self.xmm = [0] * 16
@@ -339,6 +348,7 @@ class Machine:
 
     # memory
     def load(self, addr, n):
+        _require_fields('Reject', 'SCRATCH_LO')
         if n == 8 and addr in self.image.reloc:
             return self.image.reloc[addr]
         if addr < SCRATCH_LO:
@@ -354,6 +364,7 @@ class Machine:
         return int.from_bytes(out, 'little')
 
     def store(self, addr, value, n):
+        _require_fields('Reject', 'SCRATCH_HI', 'SCRATCH_LO', 'mask')
         if not (SCRATCH_LO <= addr and addr + n <= SCRATCH_HI):
             raise Reject('store outside scratch memory at 0x%x' % addr)
         data = (value & mask(n)).to_bytes(n, 'little')
@@ -374,6 +385,7 @@ class Machine:
         return self.load(addr, 8)
 
     def ea(self, o):
+        _require_fields('MASK')
         _, base, index, scale, disp, rip = o
         if rip:
             return disp
@@ -385,6 +397,7 @@ class Machine:
         return a & MASK
 
     def get(self, o, size):
+        _require_fields('mask')
         k = o[0]
         if k == 'i':
             return o[1] & mask(size)
@@ -395,6 +408,7 @@ class Machine:
         return self.load(self.ea(o), size)
 
     def put(self, o, v, size):
+        _require_fields('MASK', 'mask')
         v &= mask(size)
         k = o[0]
         if k == 'x':
@@ -409,12 +423,14 @@ class Machine:
             self.store(self.ea(o), v, size)
 
     def flags(self, r, size, cf, of):
+        _require_fields('mask')
         m = mask(size)
         self.zf = (r & m) == 0
         self.sf = bool((r >> (8 * size - 1)) & 1)
         self.cf, self.of = cf, of
 
     def cond(self, c):
+        _require_fields('Reject')
         z, cf, sf, of = self.zf, self.cf, self.sf, self.of
         if None in (z, cf, sf, of) and c in (0, 1, 12, 13, 14, 15):
             if of is None:
@@ -426,6 +442,7 @@ class Machine:
                 sf != of, sf == of, z or sf != of, (not z) and sf == of][c]
 
     def alu(self, mn, a, b, size):
+        _require_fields('mask')
         m = mask(size)
         sign = 1 << (8 * size - 1)
         a &= m
@@ -452,12 +469,14 @@ class Machine:
         return v
 
     def call_stub(self, fn):
+        _require_fields('CLOBBER')
         args = tuple(self.regs[r] for r in (7, 6, 2, 1, 8, 9))
         for r in (0, 1, 2, 6, 7, 8, 9, 10, 11):
             self.regs[r] = CLOBBER
         fn(self, args)
 
     def run(self, entry, limit=60000):
+        _require_fields('CC', 'MASK', 'Reject', 'SENTINEL', 'STACK_TOP', 'decode', 'mask', 'sx')
         self.regs[4] = STACK_TOP - 8
         self.store(self.regs[4], SENTINEL, 8)
         pc = entry
@@ -624,9 +643,11 @@ class PatchedImage(Image):
 
 class Rng:
     def __init__(self, seed):
+        _require_fields('MASK')
         self.s = (seed * 0x9E3779B97F4A7C15 + 1) & MASK
 
     def next(self):
+        _require_fields('MASK')
         x = self.s
         x ^= (x << 13) & MASK
         x ^= x >> 7
@@ -704,6 +725,7 @@ ITEM, SETP, BUFP = 0x2400_0000, 0x2500_0000, 0x2600_0000
 
 def calls_in_order(image, by_start, entry):
     """Distinct direct call or tail-jump targets that are unwind-table entries, in first-use order."""
+    _require_fields('linear')
     out = []
     end = by_start[entry]['end']
     for i in linear(image, entry, end):
@@ -715,6 +737,7 @@ def calls_in_order(image, by_start, entry):
 
 def derive_copies(image, by_start):
     """Check every role address of COPIES against the call order inside the original bodies."""
+    _require_fields('COPIES', 'Reject', 'calls_in_order')
     for c in COPIES:
         res = c['res']
         el = [t for t in calls_in_order(image, by_start, c['elem']) if t != res]
@@ -759,6 +782,7 @@ class Model:
     """Writer state of the reconstruction: output vector, allocator events and the call log."""
 
     def __init__(self, cap, data, alloc_fail, bad):
+        _require_fields('Vec')
         self.main = Vec(cap, data)
         self.log = []
         self.nalloc = 0
@@ -766,6 +790,7 @@ class Model:
         self.bad = bad
 
     def event(self, kind, size):
+        _require_fields('AllocFail')
         self.log.append((kind, size))
         n = self.nalloc
         self.nalloc += 1
@@ -773,6 +798,7 @@ class Model:
             raise AllocFail()
 
     def push(self, vec, data, copy=False):
+        _require_fields('bsl_reserve')
         n = len(data)
         if vec.room() < n:
             grow = bsl_reserve(vec.cap, len(vec.buf), n, self.bad)
@@ -811,6 +837,7 @@ class Model:
             self.push(vec, bytes([v]))
 
     def name(self, tag):
+        _require_fields('OUTER_FIRST', 'TABLE_INNER', 'TABLE_OUTER', 'WRAP_KEY')
         v = self.main
         outer = list(TABLE_OUTER)
         inner = list(TABLE_INNER)
@@ -833,6 +860,7 @@ class Model:
         return text.encode()
 
     def array(self, vec_dst, keys, root, lenword):
+        _require_fields('Exhausted', 'Vec')
         n = lenword if root else 0
         buffered = (n >> 32) != 0
         if buffered:
@@ -860,6 +888,7 @@ class Model:
 
 def model_run(case, keys, root, lenword, bad=None):
     """Expected observation of one case."""
+    _require_fields('AllocFail', 'Exhausted', 'Model', 'NICHE', 'OK_WORD')
     cap, data, _flag, _w18, _w1a = case['writer']
     st = Model(cap, data, case.get('alloc_fail'), bad)
     panic = None
@@ -892,6 +921,7 @@ class World:
 
 
 def make_stubs(world):
+    _require_fields('Panic', 'SCRATCH_LO', 'SLOT')
     st = {}
 
     def do_alloc(m, a):
@@ -953,6 +983,7 @@ def make_stubs(world):
 
 
 def write_writer(m, cap, data, flag, w18, w1a):
+    _require_fields('VB', 'WR')
     m.w64(WR, cap)
     if cap == 0:
         m.w64(WR + 8, 1)
@@ -969,6 +1000,7 @@ def write_writer(m, cap, data, flag, w18, w1a):
 
 def build_set(m, rng, height, maxlen, sizes=None):
     """Random B-tree set of 20-byte keys; returns (root, keys in order).  `sizes` fixes the node lengths."""
+    _require_fields('EDGE_OFF', 'KEY_LEN', 'KEY_OFF', 'LEN_OFF', 'PIDX_OFF', 'TREE')
     nxt = [TREE]
     keys = []
     sizes = list(sizes) if sizes else None
@@ -1001,6 +1033,7 @@ def build_set(m, rng, height, maxlen, sizes=None):
 
 
 def observe(m, panic):
+    _require_fields('OUT', 'WR')
     cap = m.r64(WR)
     ln = m.r64(WR + 0x10)
     ptr = m.r64(WR + 8)
@@ -1009,6 +1042,7 @@ def observe(m, panic):
 
 def run_case(image, cover, cp, case, bad=None, real=None):
     """Run the original bodies of copy `cp` for one case; return (observed, expected, steps)."""
+    _require_fields('BUFP', 'HEXF', 'ITEM', 'Machine', 'NICHE', 'OUT', 'Panic', 'Rng', 'SETP', 'SLOT', 'WR', 'World', 'build_set', 'make_stubs', 'model_run', 'observe', 'write_writer')
     rng = Rng(case['seed'])
     world = World(case.get('alloc_fail'))
     keep = set(v for k, v in cp.items() if k != 'copy')
@@ -1092,6 +1126,7 @@ W1A = (0, 1, 0x100, 0x101, 0xffff)
 
 
 def rand_writer(rng, tight=False):
+    _require_fields('FLAGS', 'ROOMS', 'W18', 'W1A')
     pre = rng.pick((0, 0, 1, 2, 5))
     room = rng.pick(ROOMS) if tight else rng.pick(ROOMS + (4096, 4096))
     cap = 0 if (pre == 0 and room == 0 and rng.below(2)) else pre + room
@@ -1101,6 +1136,7 @@ def rand_writer(rng, tight=False):
 
 def gen_cases():
     """Deterministic case stream: (family, copy index, case)."""
+    _require_fields('NICHE', 'ROOMS', 'Rng', 'TAGS', 'rand_writer')
     seed = 1
     for ci in range(3):
         rng = Rng(900 + ci)
@@ -1147,6 +1183,7 @@ def gen_cases():
 
 def control_cases():
     """A fixed, family-spanning subset used by every control."""
+    _require_fields('gen_cases')
     out = []
     seen = {}
     for fam, ci, case in gen_cases():
@@ -1203,6 +1240,7 @@ BYTE_CONTROLS = (
 
 
 def find_patch(image, by_start, cp, key, mn, pred, from_end, new):
+    _require_fields('Reject', 'linear')
     ent = cp[key]
     hits = [i for i in linear(image, ent, by_start[ent]['end']) if i.mn == mn and pred(i)]
     if not hits:
@@ -1213,6 +1251,7 @@ def find_patch(image, by_start, cp, key, mn, pred, from_end, new):
 
 def table_patches(image, by_start):
     """Hex digit table byte and outer jump table entries as data corruptions."""
+    _require_fields('COPIES', 'HEXF', 'Reject', 'jump_table', 'linear')
     out = []
     hx = [i for i in linear(image, HEXF, by_start[HEXF]['end']) if i.mn == 'lea' and i.b[5]]
     if not hx:
@@ -1227,6 +1266,7 @@ def table_patches(image, by_start):
 
 def jump_table(image, by_start, entry, count=64):
     """(table base, [target VAs]) of the first jump through a register in the body."""
+    _require_fields('Reject', 'linear', 'struct', 'sx')
     end = by_start[entry]['end']
     rows = linear(image, entry, end)
     j = [k for k, r in enumerate(rows) if r.mn == 'jmp_reg']
@@ -1246,6 +1286,7 @@ def jump_table(image, by_start, entry, count=64):
 
 def run_control(image, cover, subset, patches=None, bad=None, real_drop=None):
     """A reason string when a mismatch (or a refusal) is seen: the wrong reconstruction or corrupted bytes are caught."""
+    _require_fields('COPIES', 'HEXF', 'Panic', 'PatchedImage', 'Reject', 'compare', 'run_case')
     img = image if not patches else PatchedImage(image.data, patches)
     if patches:
         img.reloc = image.reloc
@@ -1265,6 +1306,7 @@ def run_control(image, cover, subset, patches=None, bad=None, real_drop=None):
 
 
 def range_controls(image, by_start):
+    _require_fields('COPIES', 'Panic', 'Reject', 'TAGS', 'check_input', 'compare', 'control_cases', 'linear', 'run_case', 'run_control')
     rows = []
     try:
         check_input(b'not the capture')
@@ -1296,6 +1338,7 @@ def range_controls(image, by_start):
 
 
 def check_input(data):
+    _require_fields('Reject', 'SHA115', 'hashlib')
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
 
@@ -1308,6 +1351,7 @@ def tsv(header, rows):
 
 def decode_name(raw):
     """Read one msgpack str (and the optional one-entry map around it) back from written bytes."""
+    _require_fields('Reject')
     def one(b):
         if b[0] & 0xe0 == 0xa0:
             n = b[0] & 0x1f
@@ -1323,6 +1367,7 @@ def decode_name(raw):
 
 
 def build(data, out):
+    _require_fields('BYTE_CONTROLS', 'COPIES', 'DEP_KEYS', 'HEXF', 'HEX_SLOT', 'Image', 'MODEL_MUTANTS', 'NEW_KEYS', 'Path', 'ROLE_TEXT', 'Reject', 'SLOT_NAMES', 'TABLE_INNER', 'TABLE_OUTER', 'TAGS', 'check_input', 'compare', 'control_cases', 'decode_name', 'derive_copies', 'fde_extents', 'find_patch', 'gen_cases', 'hashlib', 'json', 'jump_table', 'linear', 'range_controls', 'run_case', 'run_control', 'table_patches', 'tsv')
     check_input(data)
     image = Image(data)
     _, recs, _ = fde_extents.fde_extents(data)
