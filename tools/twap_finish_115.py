@@ -998,7 +998,13 @@ def pattern(salt, count):
 
 def builder_output(name, record, argument):
     """The stub's deterministic 0x78 byte status record: the same function drives the stub and the specification."""
-    material = hashlib.sha256(b"%s|%d|" % (name.encode(), argument) + record).digest()
+    if type(name) is not str or type(record) is not bytes or type(argument) is not int:
+        raise ValueError('builder_output requires exact str name, bytes record and exact int argument')
+    try:
+        encoded = name.encode()
+    except UnicodeEncodeError:
+        raise ValueError('builder_output requires exact str name, bytes record and exact int argument')
+    material = hashlib.sha256(b"%s|%d|" % (encoded, argument) + record).digest()
     material += hashlib.sha256(material + b"2").digest() + hashlib.sha256(material + b"3").digest() + hashlib.sha256(material + b"4").digest()
     return material[:0x78]
 
