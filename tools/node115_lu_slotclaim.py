@@ -63,11 +63,20 @@ def fail(msg):
 
 
 def read_at(data, va, n):
+    # The image is exact bytes: a bytearray/str/list slice compares
+    # or renders as other content, and a read past the end silently
+    # truncated (b"" / short slice) instead of refusing, so a key
+    # byte site could crash or compare against missing bytes.
+    if type(data) is not bytes:
+        raise TypeError("read_at requires exact bytes data")
     if type(va) is not int or type(n) is not int:
         raise TypeError("read_at requires exact int va and n")
     if va < 0x1000 or n < 0:
         raise ValueError("read_at va below 0x1000 or n negative")
-    return data[va - 0x1000: va - 0x1000 + n]
+    off = va - 0x1000
+    if off > len(data) or n > len(data) - off:
+        raise ValueError("read_at past end of data")
+    return data[off:off + n]
 
 
 def main():
