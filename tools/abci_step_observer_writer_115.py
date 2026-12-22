@@ -372,6 +372,50 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+
+    # bind() emits only exact dict/list/str/int/bool/None leaves.
+    # Checking just the outer dict let json.dumps silently respell
+    # the rest: a tuple as a list, an int key as a text key, a
+    # str/list/dict subclass as its base, NaN/Infinity as invalid
+    # JSON literals, and a lone surrogate as a \udXXX escape no
+    # strict JSON reader accepts; bytes died with a raw TypeError.
+    # Walk the whole result (iteratively, tracking only containers
+    # on the current path so a shared acyclic sub-record still
+    # renders in each place it appears, while a cycle refuses
+    # instead of recursing) and refuse anything bind() cannot emit.
+    def exact_text(value):
+        return type(value) is str and not any(
+            0xD800 <= ord(ch) <= 0xDFFF for ch in value)
+
+    active = set()
+    stack = [(result, False)]
+    while stack:
+        value, leaving = stack.pop()
+        if leaving:
+            active.discard(id(value))
+            continue
+        if value is None or type(value) in (bool, int):
+            continue
+        if type(value) is str:
+            if not exact_text(value):
+                raise ValueError('render requires an exact dict result')
+            continue
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires an exact dict result')
+            active.add(id(value))
+            stack.append((value, True))
+            stack.extend((item, False) for item in value)
+            continue
+        if type(value) is dict:
+            if id(value) in active or not all(
+                    exact_text(key) for key in value):
+                raise ValueError('render requires an exact dict result')
+            active.add(id(value))
+            stack.append((value, True))
+            stack.extend((item, False) for item in value.values())
+            continue
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
