@@ -157,6 +157,16 @@ class PositionMZeroRenderExactTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render({'a': loop})
 
+    def test_render_refuses_lone_surrogate_text(self):
+        # Exact str values/keys carrying a lone surrogate rendered
+        # as \ud800-style escapes no UTF-8 JSON reader can decode.
+        for bad in ({'a': '\ud800'}, {'\udfff': 1},
+                    {'a': ['ok', 'x\ud800y']}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        self.assertEqual(packet.render({'a': '☃\U0001f600'}),
+                         b'{\n  "a": "\\u2603\\ud83d\\ude00"\n}\n')
+
 
 if __name__ == '__main__':
     unittest.main()
