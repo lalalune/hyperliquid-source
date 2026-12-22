@@ -33,8 +33,14 @@ def buffer_inner_teardown(holder):
     # spells buffer_begin/buffer_cap_end through __getitem__, a
     # list/string/bool crashes raw on the field read, and a
     # missing field crashed with KeyError instead of refusing.
+    # Only the two documented exact-str keys may appear: an
+    # extra key (a stray name, a non-str key, or a str subclass)
+    # spells a holder field the 0x18-byte inner object does not
+    # have, yet was silently ignored while both frees ran.
     if type(holder) is not dict or not any(
-            type(key) is str and key == "buffer_begin" for key in holder):
+            type(key) is str and key == "buffer_begin" for key in holder) \
+            or any(type(key) is not str or key not in (
+                "buffer_begin", "buffer_cap_end") for key in holder):
         raise ValueError("holder must be an exact dict with buffer_begin")
     ops = []
     begin = holder["buffer_begin"]
