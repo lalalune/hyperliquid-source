@@ -159,6 +159,11 @@ def slot_calls(data, slot):
 def framer(fdes):
     if type(fdes) is not list:
         raise ValueError('framer requires an exact list of FDEs')
+    if type(fdes) is not list:
+        raise ValueError('framer requires an exact list of FDEs')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('framer requires exact dict FDE entries')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
@@ -202,6 +207,8 @@ SHAPES = {
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')

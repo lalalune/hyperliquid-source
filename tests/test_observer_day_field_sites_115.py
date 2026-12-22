@@ -119,5 +119,23 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+
+class BindFramerExactTypeControls(unittest.TestCase):
+    def test_bind_framer_exact(self):
+        class FdesList(list):
+            pass
+        class EntryDict(dict):
+            pass
+        self.assertEqual(packet.framer([{'start': 0, 'end': 16}])(5), 0)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fn, args in ((packet.framer, ([EntryDict(start=0, end=16)],)),
+                         (packet.framer, ([{'start': True, 'end': 16}],)),
+                         (packet.framer, ([{'start': 0, 'end': True}],)),
+                         (packet.bind, (bytearray(64), [])),
+                         (packet.bind, (bytes(64), FdesList())),
+                         (packet.bind, (bytes(64), ()))) :
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
