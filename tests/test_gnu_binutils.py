@@ -57,5 +57,36 @@ class ValidatedBannerExactTextTests(unittest.TestCase):
         self.assertIsNone(validated_banner("objdump", "LLVM objdump 99"))
 
 
+class ValidatedBannerLineBoundaryTests(unittest.TestCase):
+    def test_unicode_separators_cannot_hide_trailing_garbage(self) -> None:
+        # splitlines() breaks on these, so garbage glued to the
+        # version after one landed on a phantom second line and
+        # the banner attested anyway; only \n ends a banner line.
+        for separator in ("\x0b", "\x0c", "\x1c", "\x85", "\u2028", "\u2029"):
+            self.assertIsNone(
+                validated_banner(
+                    "objdump",
+                    f"GNU objdump (GNU Binutils) 2.44{separator}evil\n",
+                ),
+                repr(separator),
+            )
+        # Unicode space padding is not banner padding either.
+        self.assertIsNone(
+            validated_banner("objdump", "\u00a0GNU objdump (GNU Binutils) 2.44\n")
+        )
+        self.assertIsNone(
+            validated_banner("objdump", "GNU objdump (GNU Binutils) 2.44\u2003\n")
+        )
+
+    def test_canonical_banners_still_attest(self) -> None:
+        for text in (
+            "GNU objdump (GNU Binutils) 2.44\n",
+            "\n\nGNU objdump (GNU Binutils for Ubuntu) 2.44\r\nrest\n",
+            "\ufffdGNU objdump 2.44.1 \ufffd\n",
+            "GNU objdump (GNU Binutils) 2.44\nevil second line\n",
+        ):
+            self.assertIsNotNone(validated_banner("objdump", text), repr(text))
+
+
 if __name__ == "__main__":
     unittest.main()
