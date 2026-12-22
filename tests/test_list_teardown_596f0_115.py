@@ -162,3 +162,22 @@ def test_bad_count_refused_before_node_walk():
         except ValueError:
             continue
         raise AssertionError("accepted %r" % (holder,))
+
+
+def test_huge_node_count_refused_before_materialising_ops():
+    # nodes is bounded only by MASK64, but the model builds one
+    # op tuple per node: a huge valid count used to hang/OOM
+    # materialising the op list instead of refusing up front.
+    for nodes in (1_000_001, (1 << 64) - 1):
+        try:
+            list_teardown({"nodes": nodes, "count": 0,
+                           "buffer_inline": True})
+        except ValueError:
+            continue
+        raise AssertionError("accepted nodes=%r" % (nodes,))
+    # The cap boundary itself still walks normally.
+    ops = list_teardown({"nodes": 1_000_000, "count": 0,
+                         "buffer_inline": True})
+    assert len(ops) == 1_000_002
+    assert ops[0] == ("free_node", 0x18)
+    assert ops[-1] == ("clear_list_slots",)
