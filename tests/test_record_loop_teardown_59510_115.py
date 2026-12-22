@@ -153,3 +153,22 @@ def test_exact_holder_key_set():
             lambda bad=bad: record_loop_teardown(bad))
     assert record_loop_teardown(
         {"records": [], "buffer_size": None}) == []
+
+
+def test_refusals_do_not_render_untrusted_values():
+    # A malformed value whose __repr__ raises must not mask the
+    # documented ValueError refusal with that exception.
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("repr boom")
+
+    _expect_value_error(lambda: record_loop_teardown(
+        {"records": [[("short", Boom())] + [SHORT] * 10],
+         "buffer_size": 0}))
+    _expect_value_error(lambda: record_loop_teardown(
+        {"records": Boom(), "buffer_size": 0}))
+    _expect_value_error(lambda: record_loop_teardown(Boom()))
+    _expect_value_error(lambda: record_loop_teardown(
+        {"records": [Boom()], "buffer_size": 0}))
+    assert record_loop_teardown(
+        {"records": [], "buffer_size": None}) == []
