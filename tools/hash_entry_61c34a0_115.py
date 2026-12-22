@@ -50,7 +50,11 @@ def hash_entry(data, seed):
     if type(seed) is not int:
         raise ValueError("seed must be an exact integer")
     if isinstance(data, memoryview):
-        if data.itemsize != 1:
+        # Itemsize alone is not the byte type: a bool-format ('?')
+        # view is one byte per element yet spells booleans, not the
+        # char span the body reads, and prefixed spellings ('@B')
+        # are not the plain byte formats the sibling models accept.
+        if data.itemsize != 1 or data.format not in (None, "B", "b", "c"):
             raise ValueError("data must be a bytes-like payload")
         # A strided view is not the contiguous [data, data+length)
         # span: tobytes() would compact every other byte, hashing
