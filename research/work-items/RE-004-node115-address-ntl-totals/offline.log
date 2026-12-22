@@ -35,3 +35,17 @@ $ CARGO_TARGET_DIR=/tmp/negnt RUSTFLAGS='-C save-temps' cargo +1.95.0 build --re
 $ python3 /tmp/cmpsz.py /tmp/negnt/x86_64-unknown-linux-gnu/release/deps
 [('9add_ntl_a17h227a94af4bb71727E', 369), ('9add_ntl_b17h127faa90f95dc016E', 369), ('take_ntl_a17hde5cc8d3e9d76d85E', 353), ('take_ntl_b17h5b152e1a8a620b1fE', 353)] targets take 379, 379; add 369, 369
 [exit 0]
+
+== 2026-12-22 operand-content audit (l1/src/qtys/impl_ntl.rs:683:1 (overflowing signed addition) and l1/src/qtys/mod.rs:847:1 (Ntl to Ntli conversion, as the packet text cites; the audit does not reach that location in these windows))
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-address-ntl-totals/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-address-ntl-totals $T/x86_64-unknown-linux-gnu/release/deps
+0x54e5aa0 369 node115-re004-ntltot-assets-54e5aa0 ok _ZN11hl_nt115_l12St9add_ntl_a17h913915261baad207E 7
+0x54e5c20 369 node115-re004-ntltot-assets-54e5c20 ok _ZN11hl_nt115_l13St29add_ntl_b17h68bac5ff3dd55eefE 7
+0x54e0ec0 379 node115-re004-ntltot-assets-54e0ec0 ok _ZN11hl_nt115_l13St210take_ntl_a17h1a240a6e707e9d3bE 10
+0x54e1040 379 node115-re004-ntltot-assets-54e1040 ok _ZN11hl_nt115_l12St10take_ntl_b17h46f6dac2b8a26911E 10
+windows 4 checked 4 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-node115-address-ntl-totals/census.py --verify --rebuild
+   Compiling hl_nt115_bin v0.0.0 (research/work-items/RE-004-node115-address-ntl-totals/harness/bin)
+    Finished `release` profile [optimized] target(s) in 24.62s
+Verified 4 complete first-party assets FDE(s) (1496 B, raw_equal=1383 B / 92.45%)
