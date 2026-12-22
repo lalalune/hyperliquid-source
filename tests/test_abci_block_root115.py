@@ -479,5 +479,21 @@ class AbciBlockRootExactStoredFieldsTest(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 image.offset(110, 5, True)
 
+
+class AbciBlockRootSurrogateJsonTest(unittest.TestCase):
+    def test_write_json_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate was written as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'evidence.json'
+            study.write_json(path, {'a': 'x'})
+            self.assertEqual(path.read_bytes(), b'{\n  "a": "x"\n}\n')
+            for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+                path.unlink()
+                with self.assertRaises(ValueError):
+                    study.write_json(path, bad)
+                self.assertFalse(path.exists())
+
 if __name__ == '__main__':
     unittest.main()
