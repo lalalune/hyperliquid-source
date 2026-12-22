@@ -292,5 +292,22 @@ class DeletedFieldControls(unittest.TestCase):
                          0x1122334455667788)
 
 
+
+class Surrogate0445Test(unittest.TestCase):
+    def test_refuses_malformed_input_0445(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "mode 2/3"):
+            v.stub_quotient(2, '\ud800', 0, 0)
+        with self.assertRaisesRegex(ValueError, "mode 2/3"):
+            v.stub_quotient('\ud800', 10, 0, 0)
+        with self.assertRaisesRegex(ValueError, "mode 2/3"):
+            v.stub_quotient(99, 10, 0, 0)
+        with self.assertRaisesRegex(ValueError, "mode 2/3"):
+            v.stub_quotient(2, 10, 0, -1)
+        self.assertEqual(v.stub_quotient(2, 10, 0, 0), 3)
+        self.assertEqual(v.stub_quotient(3, 10, 0, 0), 4)
+        self.assertEqual(v.stub_quotient(2, 10, 5, 2), 11)
 if __name__ == "__main__":
     unittest.main()
