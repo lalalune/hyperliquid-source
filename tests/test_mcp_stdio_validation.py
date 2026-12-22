@@ -24,6 +24,7 @@ class ValidatedFrameTests(unittest.TestCase):
                b'{"jsonrpc":"2.0","id":1,"result":{"nested":[1,true,null,"x"]}}\n')
         self.assertEqual(receive(raw), {'nested': [1, True, None, 'x']})
         self.assertEqual(receive(b'{"id":1,"result":null}\n'), None)
+        self.assertEqual(receive(b'{"id":1,"result":1e308}\n'), 1e308)
 
     def test_duplicate_keys_refused_at_any_depth(self):
         for raw in (b'{"id":999,"id":1,"result":"shadowed"}\n',
@@ -43,7 +44,11 @@ class ValidatedFrameTests(unittest.TestCase):
     def test_non_json_constants_refused(self):
         for raw in (b'{"id":1,"result":NaN}\n',
                     b'{"id":1,"result":Infinity}\n',
-                    b'{"id":1,"result":[-Infinity]}\n'):
+                    b'{"id":1,"result":[-Infinity]}\n',
+                    # Overflowing JSON numbers decode to inf/-inf
+                    # unless the float reader refuses them too.
+                    b'{"id":1,"result":1e999}\n',
+                    b'{"id":1,"result":[-1e999]}\n'):
             with self.subTest(raw=raw):
                 with self.assertRaisesRegex(RuntimeError, 'invalid JSON frame'):
                     receive(raw)

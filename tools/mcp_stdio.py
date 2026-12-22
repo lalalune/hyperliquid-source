@@ -1,5 +1,6 @@
 """Deadline-bound JSON-lines reads from an owned subprocess pipe."""
 import json
+import math
 import queue
 import threading
 import time
@@ -20,6 +21,16 @@ def _reject_constant(name):
     raise ValueError(f'non-JSON constant {name}')
 
 
+def _finite_float(text):
+    # A JSON number past float range (1e999) otherwise decodes to
+    # inf/-inf, the same non-finite result the constant check below
+    # refuses when it is spelled Infinity.
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError(f'non-finite number {text}')
+    return value
+
+
 def _parse_frame(line):
     """Decode one frame strictly; every malformed shape is a RuntimeError.
 
@@ -31,7 +42,8 @@ def _parse_frame(line):
     """
     try:
         value = json.loads(line, object_pairs_hook=_unique_object,
-                           parse_constant=_reject_constant)
+                           parse_constant=_reject_constant,
+                           parse_float=_finite_float)
     except (ValueError, UnicodeDecodeError) as error:
         raise RuntimeError(f'REA stdio server sent an invalid JSON frame: {error}') from error
     if not isinstance(value, dict):
