@@ -57,8 +57,10 @@ def _exact(value, name):
     still wrap at native width (see the callers).
     """
     if type(value) is not int:
-        raise ValueError("%s must be an exact int, got %s"
-                         % (name, type(value).__name__))
+        # Static message: type(value).__name__ is metaclass-controlled
+        # and may raise or carry a lone surrogate, which would replace
+        # this ValueError or make it unencodable.
+        raise ValueError("%s must be an exact int" % name)
     return value
 
 
