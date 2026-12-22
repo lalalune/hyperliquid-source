@@ -1,0 +1,56 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ bash build.sh DIR1 ; bash build.sh DIR2   (rustc -Vv, cargo and test lines from both builds)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+host: x86_64-unknown-linux-gnu
+LLVM version: 22.1.2
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.36s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 56.30s
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+host: x86_64-unknown-linux-gnu
+LLVM version: 22.1.2
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.76s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 53.85s
+$ sha256sum vendor/serde_path_to_error-0.1.17 tree is the p05 copy (diff -r against RE-002-node115-vendored-p05-content-rows/vendor)
+identical
+$ diff Cargo.toml against the p05 harness
+30a31,33
+> [profile.release.package.serde_path_to_error]
+> codegen-units = 1
+> 
+$ census.py --write DIR1 DIR2 (selection against origin/main b05267841f)
+2 identical builds; excluded {}
+verified {"fdes": 5, "bytes": 1984, "raw_equal_bytes": 1765, "shapes": 5}
+$ records: start bytes raw-equal crate symbol
+0x1fb0d00 1279 1159 serde _ZN102_$LT$serde..private..de..content..TaggedContentVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_map17h59deb99668fa5732E
+0x2692620 139 116 serde_path_to_error _ZN19serde_path_to_error2de94_$LT$impl$u20$serde_core..de..Visitor$u20$for$u20$serde_path_to_error..wrap..Wrap$LT$X$GT$$GT$9visit_f6417h630e3544526b8082E
+0x26926b0 138 115 serde_path_to_error _ZN19serde_path_to_error2de94_$LT$impl$u20$serde_core..de..Visitor$u20$for$u20$serde_path_to_error..wrap..Wrap$LT$X$GT$$GT$9visit_i6417hfa174fc9ec61220bE
+0x26927c0 138 115 serde_path_to_error _ZN19serde_path_to_error2de94_$LT$impl$u20$serde_core..de..Visitor$u20$for$u20$serde_path_to_error..wrap..Wrap$LT$X$GT$$GT$9visit_u6417h9e28d382c4a13ebbE
+0x26ec5e0 290 260 serde_path_to_error _ZN89_$LT$serde_path_to_error..de..MapAccess$LT$X$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed17h5344fb3f1101fc29E
+$ function sizes in DIR1 (nm -S requests): trigger_impl, Wrap visitors, deserialize_any
+0000000000000149 t serde_path_to_error::de::deserialize
+000000000000008f t serde_path_to_error::de::<impl serde_core::de::Visitor for serde_path_to_error::wrap::Wrap<X>>::visit_str
+000000000000007a t serde_path_to_error::de::<impl serde_core::de::Visitor for serde_path_to_error::wrap::Wrap<X>>::visit_str
+00000000000005e8 T serde_path_to_error::Track::trigger_impl
+00000000000008d9 t <serde_path_to_error::de::Deserializer<D> as serde_core::de::Deserializer>::deserialize_any
+$ control: RE-002-node115-vendored-p05-content-rows/build.sh CTL (no package override), select with this census.py
+control (p05 build.sh, serde_path_to_error at 32 units): {'fdes': 0, 'bytes': 0, 'raw_equal_bytes': 0, 'shapes': 0}
+$ control sizes (nm -S requests)
+0000000000000143 t serde_path_to_error::de::<impl serde_core::de::Visitor for serde_path_to_error::wrap::Wrap<X>>::visit_f64
+0000000000000143 t serde_path_to_error::de::<impl serde_core::de::Visitor for serde_path_to_error::wrap::Wrap<X>>::visit_i64
+0000000000000143 t serde_path_to_error::de::<impl serde_core::de::Visitor for serde_path_to_error::wrap::Wrap<X>>::visit_u64
+0000000000000409 t serde_path_to_error::path::Path::from_chain
+$ target FDE sizes (tools/fde_extents.py eh_frame_records) of the related #115 functions
+0x5c5ea20 1512 Track::trigger_impl (registered node115-thinlto-5c5ea20)
+0x2692590 140 Wrap::visit_str (not matched: probe 143 B)
+0x2692440 333 serde_path_to_error::deserialize (not matched: probe 329 B)
+0x26f8c40 3042 Deserializer<D>::deserialize_any (not matched: probe 2265 B)
