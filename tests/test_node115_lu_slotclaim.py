@@ -139,5 +139,21 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaises(SystemExit):
             TOOL_MOD.fail("checked fact")
 
+class ReadAtExactTests(_ut.TestCase):
+    def test_read_at_exact_bytes_and_bounds(self):
+        data = bytes(range(256)) * 32
+        self.assertEqual(TOOL_MOD.read_at(data, 0x1000, 4), data[:4])
+        self.assertEqual(TOOL_MOD.read_at(data, 0x1000 + len(data), 0), b"")
+        for bad in (bytearray(data), memoryview(data), "A" * len(data),
+                    list(data)):
+            with self.assertRaisesRegex(TypeError, "exact bytes"):
+                TOOL_MOD.read_at(bad, 0x1000, 4)
+        for va, n in ((0x1000, len(data) + 1),
+                      (0x1000 + len(data), 1),
+                      (0x1000 + len(data) + 1, 0)):
+            with self.assertRaisesRegex(ValueError, "past end"):
+                TOOL_MOD.read_at(data, va, n)
+
+
 if __name__ == "__main__":
     unittest.main()
