@@ -48,7 +48,11 @@ MASK64 = (1 << 64) - 1
 
 def _exact(value, name="field"):
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        # Static refusal: formatting the rejected value with %r
+        # invoked its __repr__, so a lying/raising repr replaced
+        # this ValueError (or ran caller code) on the refusal
+        # path itself.
+        raise ValueError("%s is not an exact integer" % name)
     return value
 
 
