@@ -72,7 +72,12 @@ def _census_heap_elements(elements, seen):
     Malformed elements are left for the caller's own validation.
     """
     for el in elements:
-        if type(el) is dict and el.get("inline") is False:
+        # Only an exact str "inline" key spells the short-form
+        # flag; a respelled key is left for the caller's own
+        # validation to refuse, not censused as a heap slot.
+        if type(el) is dict and any(
+                type(key) is str and key == "inline"
+                for key in el) and el["inline"] is False:
             if id(el) in seen:
                 raise ValueError(
                     "heap string element aliased into two slots")
@@ -91,7 +96,8 @@ def string_vector(elements, buffer_size):
     _census_heap_elements(elements, set())
     ops = []
     for el in elements:
-        if type(el) is not dict or set(el) != {"inline", "capacity"}:
+        if type(el) is not dict or set(el) != {"inline", "capacity"} or any(
+                type(key) is not str for key in el):
             raise ValueError("string element must carry exactly "
                              "'inline' and 'capacity'")
         if type(el["inline"]) is not bool:
@@ -132,15 +138,22 @@ def destroy_record(rec):
     +0x210, +0x1f8, +0x1d8, +0x130 in phase order; "last" is
     phase 13.
     """
+    # A str-subclass key hash/eq-matches a member name, so the
+    # key-set pin alone would read the six members (and the
+    # nested field names below, via .get()) from keys that are
+    # not the documented field names. Only exact str keys spell
+    # them; an absent optional field still spells its skip.
     if type(rec) is not dict or set(rec) != {
-            "inlined", "strings", "helpers", "shared", "plain", "last"}:
+            "inlined", "strings", "helpers", "shared", "plain", "last"} or any(
+            type(key) is not str for key in rec):
         raise ValueError("record must carry exactly its six members")
     for member, fields in (
             ("inlined", {"0x2f8", "0x2e8", "0x298"}),
             ("helpers", {"0x2c0", "0x210", "0x1f8", "0x1d8", "0x130"}),
             ("plain", {"0xb0", "0x70"})):
         if type(rec[member]) is not dict or \
-                not set(rec[member]) <= fields:
+                not set(rec[member]) <= fields or any(
+                    type(key) is not str for key in rec[member]):
             raise ValueError("%s carries an unknown field" % member)
     for member in ("strings", "shared"):
         if type(rec[member]) is not tuple or len(rec[member]) != 2:
