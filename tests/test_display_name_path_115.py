@@ -254,6 +254,17 @@ class ExactTypeControls(unittest.TestCase):
                  'duplicate_error_word': 8}
         self.assertEqual(evidence.table_index(12, _vals, 5), 2)
         self.assertEqual(evidence.predict(0, False, False, _vals), ('empty', 1, 5, 'erase'))
+        _img = evidence.Image.__new__(evidence.Image)
+        _img.data = b'\x00' * 16
+        _img.sections = [{'type': 1, 'flags': 4, 'address': 0, 'size': 16,
+                          'offset': 0, 'name': '.text'}]
+        self.assertEqual(_img.offset(1, 1, executable=True), 1)
+        for fn, args, kwargs in ((_img.offset, (True, True), {}),
+                                 (_img.offset, (Va(1), Va(1)), {}),
+                                 (_img.offset, (1, 1), {'executable': 'yes'}),
+                                 (_img.offset, (1, 1), {'executable': 1})):
+            with self.assertRaisesRegex(ValueError, 'exact int va/size'):
+                fn(*args, **kwargs)
         with self.assertRaisesRegex(ValueError, 'SHA-256'):
             evidence.verify_digest(b'x')
         import tempfile as _tf
