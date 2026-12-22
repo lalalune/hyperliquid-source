@@ -17,6 +17,12 @@ sys.path.insert(0, str(ROOT / "tools"))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TARGET_SIZE = 105_896_032
 FUNCTIONS = (0x44D69F0, 0x44D7210)
@@ -63,6 +69,7 @@ def section_by_name(rows: list[dict], name: str) -> dict:
     # subclass row, or a str-subclass name/value spells the section
     # through __iter__/__getitem__/__eq__ instead of holding it, and
     # a row without a name crashed with KeyError.
+    _require_fields('require')
     require(type(rows) is list and type(name) is str,
             "section rows/name must be exact list/str")
     # Validate every row before selecting: filtering malformed rows
@@ -81,6 +88,7 @@ def section_by_name(rows: list[dict], name: str) -> dict:
 def relative_relocations(data: bytes, rows: list[dict]) -> dict[int, tuple[int, int, int]]:
     # data is the exact authenticated bytes collect() read: a
     # bytearray/memoryview spelling is mutable or view-compacted.
+    _require_fields('require', 'section_by_name', 'struct')
     require(type(data) is bytes, "relocation data must be exact bytes")
     rela = section_by_name(rows, ".rela.dyn")
     # offset/size are ELF qword fields: exact non-negative ints
@@ -103,6 +111,7 @@ def relative_relocations(data: bytes, rows: list[dict]) -> dict[int, tuple[int, 
 
 
 def collect(binary: Path) -> dict:
+    _require_fields('CAPSTONE_VERSION', 'CONSTRUCTOR', 'CONSTRUCTOR_SLOT', 'CS_ARCH_X86', 'CS_MODE_64', 'CS_OP_MEM', 'Cs', 'FUNCTIONS', 'OUTER_HELPER', 'OUTER_SLOT', 'ROOT', 'TAG4_SPANS', 'TAG5_SPANS', 'TARGET_SHA256', 'TARGET_SIZE', 'X86_REG_RSP', 'eh_frame_records', 'hashlib', 'relative_relocations', 'require', 'section_by_name', 'sections')
     data = binary.read_bytes()
     require(len(data) == TARGET_SIZE, "unexpected target size")
     digest = hashlib.sha256(data).hexdigest()
@@ -191,6 +200,7 @@ def collect(binary: Path) -> dict:
 
 
 def write_packet(result: dict, out: Path) -> None:
+    _require_fields('hashlib', 'json')
     out.mkdir(parents=True, exist_ok=True)
     (out / "tag5-spans.tsv").unlink(missing_ok=True)
     evidence = {key: value for key, value in result.items() if key != "instructions"}
