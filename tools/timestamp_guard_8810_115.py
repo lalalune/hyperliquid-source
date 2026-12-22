@@ -47,6 +47,8 @@ Status bytes +0x06..+0x07 are never written by either path and
 are not modelled.
 """
 
+import numbers
+
 PREFIX = "cannot call this method on column family "
 SUFFIX = " that enables timestamp"
 CODE_OK = 0
@@ -83,6 +85,15 @@ def _is_null_pointer(value, name):
             # its face value is not the pointer being tested.
             raise ValueError("%s must be an exact integer" % name)
         return value & ((1 << 64) - 1) == 0
+    if isinstance(value, numbers.Number):
+        # Decimal/Fraction/complex spellings compare equal to
+        # the integer pointer they alias exactly as floats do:
+        # Decimal(0)/Fraction(0)/0j are not the null qword, yet
+        # used to pass as a live obj/factory/gate pointer (a
+        # Decimal(0) field_0x28 built the error message instead
+        # of taking the null OK arm) instead of refusing.
+        raise ValueError("%s must not be a %s"
+                         % (name, type(value).__name__))
     return False
 
 
