@@ -497,9 +497,20 @@ class ArenaGrow:
         elements() silently walked past the missing descriptors
         (a whole middle node's 32 descriptors dropped, while
         the auxiliary path's element count still counted them).
-        Only presence is checked here; the spelling of the
-        descriptors that are present is the contents gate's
-        surface.  ``aux_throw`` keeps the native order for
+        Presence is checked here, and so is the region each
+        live descriptor spells: the producer only ever installs
+        a nonzero address with a nonzero length, fitting below
+        the top of the address space and aliasing no deque
+        storage (the same spelling the mmap freshness gate
+        requires of a fresh result), so a live descriptor
+        spelling a null, empty, wrapping, or deque-aliasing
+        region is one no grow installed -- yet grow appended
+        past it and elements() returned it as arena storage a
+        later destroy would munmap out from under the deque.
+        Region-versus-region overlap is not gated: the hook
+        contract lets two grows return one address.  Stale
+        descriptors outside the live range are not read.
+        ``aux_throw`` keeps the native order for
         fabricated field arithmetic, exactly as in
         ``_iterator_chunks``: the auxiliary path throws its
         length_error / allocation-length exceptions from the
@@ -543,6 +554,37 @@ class ArenaGrow:
                     raise ValueError(
                         "live descriptor slot %d of map slot %d "
                         "holds no descriptor" % (offset, index))
+                self._live_region(contents[offset], index, offset)
+
+    def _live_region(self, descriptor, index, offset):
+        """Refuse a live descriptor spelling no produced region."""
+        if type(descriptor) is not tuple or len(descriptor) != 2 \
+                or type(descriptor[0]) is not int \
+                or type(descriptor[1]) is not int:
+            raise ValueError(
+                "live descriptor slot %d of map slot %d holds "
+                "no region descriptor" % (offset, index))
+        address = descriptor[0] & U64
+        length = descriptor[1] & U64
+        if address == 0 or length == 0 \
+                or address + length > (1 << 64):
+            raise ValueError(
+                "live descriptor slot %d of map slot %d spells "
+                "no produced region" % (offset, index))
+        slots = _slot(self, "map_slots")
+        live = [(_field(self, "map_address"), 8 * len(slots))]
+        map_address = _field(self, "map_address")
+        start_index = ((_field(self, "start_node") - map_address)
+                       & U64) // 8
+        finish_index = ((_field(self, "finish_node") - map_address)
+                        & U64) // 8
+        for slot_index in range(start_index, finish_index + 1):
+            live.append((self._map_slot(slot_index), NODE_BYTES))
+        for base, span in live:
+            if address < base + span and base < address + length:
+                raise ValueError(
+                    "live descriptor slot %d of map slot %d "
+                    "aliases live deque storage" % (offset, index))
 
     def _aux_throws(self):
         """Whether the auxiliary path throws from the fields

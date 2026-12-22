@@ -1084,6 +1084,63 @@ def test_live_storage_must_not_wrap_past_address_space():
     test_aux_zero_map_size_allocates_three_slots()
 
 
+
+def test_live_descriptor_must_spell_a_produced_region():
+    # The producer only installs a nonzero address with a
+    # nonzero length fitting below 2**64 and aliasing no deque
+    # storage.  A live descriptor spelling a null, empty,
+    # wrapping, or deque-aliasing region was returned by
+    # elements() as arena storage and grow appended past it.
+    bad = [(2**64 - 0x100, 0x1000), (0, 0x1000), (0x900000, 0),
+           (MAP_ADDR + 8, 0x1000), (0x100100, 0x200), "junk"]
+    for descriptor in bad:
+        for counts in ([3], [31]):  # fast and auxiliary paths
+            hooks, calls = make_hooks()
+            arena = make_arena(hooks, counts, map_size=4, used=100)
+            arena.chunks[0x100000][0] = descriptor
+            for action in (arena.elements,
+                           lambda: arena.grow(0x100)):
+                try:
+                    action()
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError(
+                        "unproduced region walked/grew: %r"
+                        % (descriptor,))
+            assert arena.used == 100
+            assert [c for c in calls if c[0] != "mmap"] == \
+                [("munmap", REGION, 0x100)]
+    # Controls: ordinary, ending exactly at the top, adjacent
+    # to the map, and a duplicate of the produced region (two
+    # grows may return one address) all grow as before; stale
+    # descriptors outside the live range are not read.
+    for descriptor in [(0x900000, 0x1000),
+                       (2**64 - 0x1000, 0x1000),
+                       (MAP_ADDR - 0x1000, 0x1000),
+                       (REGION, 0x100)]:
+        hooks, calls = make_hooks()
+        arena = make_arena(hooks, [3], map_size=4, used=100)
+        arena.chunks[0x100000][0] = descriptor
+        assert len(arena.elements()) == 3
+        assert arena.grow(0x100) == REGION
+        assert arena.used == 356
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [3], map_size=4, used=100)
+    arena.chunks[0x100000][3 * 16] = (2**64 - 0x100, 0x1000)
+    assert len(arena.elements()) == 3
+    assert arena.grow(0x100) == REGION
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [32, 3], map_size=6, start_index=1,
+                       start_skip=20, used=100)
+    arena.chunks[0x100000][0] = (0, 0x1000)
+    assert len(arena.elements()) == 15
+    assert arena.grow(0x100) == REGION
+    # Fabricated field-only throws keep their precedence.
+    test_length_error_at_deque_max_size()
+    test_map_growth_size_check_bad_alloc()
+    test_map_growth_size_check_bad_array_new_length()
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
