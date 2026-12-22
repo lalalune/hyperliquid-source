@@ -215,6 +215,40 @@ def test_first_null_qword_spelling():
         assert inner["field18"] == 50
 
 
+def test_refusals_do_not_repr_the_refused_value():
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    class BoomInt(int):
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    # A malformed flag/qword/pointer is refused with ValueError;
+    # formatting that refusal must not invoke the value's
+    # __repr__, which would leak RuntimeError instead.
+    cases = [
+        lambda: lazy_init({"inner": {"first": "obj", "field18": 1},
+                           "cb_arg": 1, "flag10": Boom()}),
+        lambda: callback({"first": "obj", "field18": Boom()}, 1),
+        lambda: callback({"first": "obj", "field18": 1}, Boom()),
+        lambda: callback({"first": BoomInt(0), "field18": 1}, 1),
+        lambda: lazy_init({"inner": BoomInt(0), "flag10": 0}),
+    ]
+    for case in cases:
+        try:
+            case()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("exploding-repr value not refused")
+    # Control: ordinary values still work.
+    inner = {"first": "obj", "field20": 0, "field18": 100}
+    holder = make_holder(flag10=0, inner=inner, cb_arg=30)
+    lazy_init(holder)
+    assert inner["field18"] == 70 and holder["flag10"] == 1
+
+
 def test_packet_checks():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task_id"] == "RE-001"
