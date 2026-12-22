@@ -21,8 +21,10 @@ def _u64(value, label):
     # participate. Bool/non-integer inputs are still refused, and
     # so is an int subclass: a qword field holds an exact integer.
     if type(value) is not int:
-        raise ValueError("%s is not an unsigned 64-bit value: %r"
-                         % (label, value))
+        # Static refusal: formatting the rejected value would let a
+        # raising __repr__ replace this ValueError (and a huge
+        # container dump unbounded text into the message).
+        raise ValueError("%s is not an unsigned 64-bit value" % label)
     return value & MASK64
 
 
