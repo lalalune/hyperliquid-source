@@ -98,5 +98,18 @@ class ExactTypeControls(unittest.TestCase):
                 fn(*args)
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
 
+
+class UserStateLongNamesSurrogateRender1715Test(unittest.TestCase):
+    def test_render_refuses_surrogate_text_1715(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.render({'a': 'x'}),
+                         b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1},
+                    {'a': ['\udfff']}, {'a': ('\ud800',)}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
