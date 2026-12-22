@@ -32,24 +32,25 @@ the same extent.
 
 | Decision | Functions | Bytes | Compared functions | Compared bytes |
 | --- | ---: | ---: | ---: | ---: |
-| proved storage | 27 | 49,084 | 26 | 47,101 |
-| lead storage | 118 | 63,304 | 102 | 48,646 |
+| proved storage | 27 | 49,084 | 27 | 49,084 |
+| lead storage | 116 | 63,003 | 101 | 48,667 |
 | undecided | 3 | 1,490 | 0 | 0 |
-| upstream (dependency code) | 445 | 142,508 | n/a | n/a |
-| elsewhere (other component) | 70 | 45,567 | n/a | n/a |
+| upstream (dependency code) | 451 | 145,002 | n/a | n/a |
+| elsewhere (other component) | 71 | 45,764 | n/a | n/a |
 
-Refreshed 2026-12-18 with `--write` against the live registry (663 candidates, 301,953 B); the
+Refreshed 2026-12-22 with `--write` against the live registry at `507fa6c99f` (668 candidates, 304,343 B).
+The 2026-12-18 refresh gave 27 proved (26 compared) and 118 lead (102 compared); the
 first pin (registry `9b586d10f9`) gave 28 proved (22 compared) and 110 lead (78 compared).
 
 Of the 176 old inventory rows, 67 (44,020 B) are registered to or owned by another component
 (evm 34, foundation 22, info-api 6, abci 3, evm-rpc 1, assets 1), 10 (6,109 B) are upstream code
-and 3 (1,490 B) are undecided. 49 storage functions (36,050 B) are outside the old inventory.
+and 3 (1,490 B) are undecided. 48 storage functions (35,853 B) are outside the old inventory.
 
-The one proved function that is not compared is `0x183e710` (own-type, 1,983 B). The `db/src` items
-`0x25d3f20`, `0x59ffa30`, `0x4468e30` and `0x57c6530` are now compared. `0x2b2be60` (1,681 B,
+All 27 proved functions are now compared (`0x183e710`, own-type, 1,983 B, was the last one; see
+[archive-bin](../RE-009-i3910-archive-bin/README.md)). `0x2b2be60` (1,681 B,
 RE-001 own-location: it loads the `db/src/block_reader.rs:29` Location) is registered by
 [point-task](../RE-009-i3910-point-task/README.md) as a Tokio `raw::poll` dependency window, so it
-counts as upstream here; the closure inlined into it is storage code. 16 lead functions (14,658 B) are
+counts as upstream here; the closure inlined into it is storage code. 15 lead functions (14,336 B) are
 not compared; `offline.log` lists them.
 
 ## Observations, inferences, unknowns
