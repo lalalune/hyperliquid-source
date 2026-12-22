@@ -159,6 +159,35 @@ def main():
     bad_kind.kind = "bogus"
     expect_raises("mutated-kind",
                   lambda: destroy_object(obj(strings={0xC8: bad_kind})))
+    # Exact keys/slots: a str-subclass spelling of the top-level
+    # field names, a node/string slot deleted or added after
+    # construction -- all refused with ValueError, not accepted
+    # or crashed raw with AttributeError.
+    class S(str):
+        pass
+
+    plain = obj()
+    expect_raises("subclass-trees-key", lambda: destroy_object(
+        {S("trees"): plain["trees"], "strings": plain["strings"]}))
+    expect_raises("subclass-strings-key", lambda: destroy_object(
+        {"trees": plain["trees"], S("strings"): plain["strings"]}))
+    missing_slot = Node("m")
+    del missing_slot.child
+    expect_raises("node-missing-slot",
+                  lambda: destroy_object(obj(t288=missing_slot)))
+    extra_slot = Node("e")
+    extra_slot.bogus = 1
+    expect_raises("node-extra-slot",
+                  lambda: destroy_object(obj(t288=extra_slot)))
+    missing_capacity = heap(3)
+    del missing_capacity.capacity
+    expect_raises("string-missing-capacity", lambda: destroy_object(
+        obj(strings={0xC8: missing_capacity})))
+    extra_string_slot = heap(3)
+    extra_string_slot.bogus = 1
+    expect_raises("string-extra-slot", lambda: destroy_object(
+        obj(strings={0xC8: extra_string_slot})))
+    check("exact-keys-control", destroy_object(obj()), [])
     # Deep child chain: validation and teardown walk it on an
     # explicit stack, deleting deepest-first, instead of dying
     # with a raw RecursionError on a valid tree.
