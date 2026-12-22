@@ -191,5 +191,25 @@ class ModelDomainControls(unittest.TestCase):
                                    (ar.model(3, 1, ar.NOWS[0], ar.PTRS[0])[0], b'x')))
         self.assertFalse(ar.compare(((('now', 1.0),), b'x', True), ((('now', 1),), b'x')))
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = ar.Image.__new__(ar.Image)
+        img.parts = [(0x1000, b"12345678")]
+        img.patches = {}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().read(0x1000, 8), b"12345678")
+        self.assertEqual(self._image().byte(0x1000), 0x31)
+        for field in ("parts", "patches"):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                img.read(0x1000, 8)
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                img.byte(0x1000)
+
 if __name__ == '__main__':
     unittest.main()
