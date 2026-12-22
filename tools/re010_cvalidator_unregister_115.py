@@ -434,6 +434,10 @@ def rows_tsv(columns, rows):
 
 
 def hx(value):
+    # A bool/int-subclass value formatted unchecked (True ->
+    # '0x1'), recording a malformed address in the evidence.
+    if value is not None and type(value) is not int:
+        raise ValueError('hx requires exact int or None value')
     return '' if value is None else hex(value)
 
 
