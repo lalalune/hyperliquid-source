@@ -86,7 +86,14 @@ HELPERS = {EQ_NOCASE: "eq_ignore_ascii_case", 0x3c13960: "rmp_serialize_a", 0x3c
            0x15024a0: "write_buffer", 0x141e264: "alloc_error", 0x1680cab: "cold_stub"}
 
 
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
+
 def A(v):
+    _require_fields('M64')
     if type(v) is not int:
         raise ValueError('A requires exact int v')
     return ("abs", v & M64)
@@ -99,6 +106,7 @@ def S(base, off):
 
 
 def sym(v):
+    _require_fields('PATH_AT', 'NORM_AT', 'ERR_AT', 'OUT_AT', 'VEC_AT', 'ARGS_AT', 'REGION', 'E')
     if type(v) is not int:
         raise ValueError('sym requires exact int v')
     for base, tag in ((PATH_AT, "path"), (NORM_AT, "norm"), (ERR_AT, "err"), (OUT_AT, "out"), (VEC_AT, "vec"),
@@ -134,6 +142,7 @@ TAGS = (9, 9, 9, 9, 0, 1, 6, 8, 10, 0x109)
 
 
 def pick_norm(s):
+    _require_fields('STEMS', 'EXTS')
     k = s.below(8)
     if k == 0:
         return s.pick((b"..", b".", b"", b"...", b".rmp", b".RMP", b"a.", b"a..", b"x.rmp.", b"..rmp", b"a.rmp.rmp"))
@@ -145,6 +154,7 @@ def pick_norm(s):
 
 
 def struct_case(s, flag):
+    _require_fields('OKW', 'MIN64')
     return {"flag": flag, "hdr": (s.pick((2, 2, 2, 2, 2, 2, 2, 0, 1, 3)) if s.below(8) else rnd(s), rnd(s)),
             "names": [(2, rnd(s)) if s.below(4) else (s.pick((0, 1, 3, rnd(s))), rnd(s)) for _ in range(3)],
             "subs": [(OKW, rnd(s), rnd(s)) if s.below(4) else (s.pick((MIN64, MIN64 | 5, 0, rnd(s))), rnd(s), rnd(s))
@@ -153,6 +163,7 @@ def struct_case(s, flag):
 
 
 def writer_case(s, idx):
+    _require_fields('DEVNULL', 'TAGS', 'STEMS', 'OKW', 'MIN64', 'M64')
     pick = idx % 16
     path = s.pick((b"/node/state.rmp", b"state.rmp", b"", b"/", b"/x", b"rel/s.json", b"\xff/a", b"a", DEVNULL, DEVNULL,
                    b"/dev/nulL", b"/dev/nul", b"/dev/null0", b"xdev/null", b"/dev/nulx"))
@@ -182,6 +193,7 @@ def writer_case(s, idx):
 
 
 def err_case(s, idx, boxed):
+    _require_fields('MIN64', 'M64')
     first = (s.pick((0, 1, 2, 3, 5)) if s.below(2) else rnd(s) >> s.below(64)) if boxed else \
         s.pick((0, 1, 2, 3, 4, 5, MIN64, MIN64 + 1, MIN64 + 2, MIN64 + 3, MIN64 + 4, MIN64 + 5, M64, rnd(s), rnd(s) | MIN64,
                 rnd(s) >> 1))
@@ -208,6 +220,7 @@ def ctxb_case(s, idx):
 
 
 def all_cases(fn, count):
+    _require_fields('WA', 'WB', 'E670', 'E740', 'PRE', 'CTXB')
     s = mat.Stream(f"re16-state-writer-115-{fn:x}")
     for k in range(count):
         yield (writer_case(s, k) if fn in (WA, WB) else err_case(s, k, fn == E670) if fn in (E670, E740) else
@@ -234,6 +247,7 @@ def ext_of(norm, mut=frozenset()):
 
 
 def model_ser(c, R, args_sym, dword, vec_in, mut=frozenset()):
+    _require_fields('MIN64', 'NAMES', 'VALUE', 'SUBOFF', 'OKW')
     """0x38c20b0: header, three named fields, early exit on the first failure.  Returns (events, out words, vec or None)."""
     ev, flag, vec = [], c["flag"], None
     plain = (flag == 0) != ("hdr_swapped" in mut)
@@ -253,6 +267,7 @@ def model_ser(c, R, args_sym, dword, vec_in, mut=frozenset()):
 
 
 def model_writer(c, fn, mut=frozenset()):
+    _require_fields('FRAME', 'DEVNULL', 'EXT_AT', 'WA', 'VALUE', 'SER_IN_W', 'OKW', 'MIN64', 'JSON_TAG_AT')
     """Returns (events, rax or None for the noreturn arm)."""
     R, path = FRAME[fn], c["path"]
     n = len(path)
@@ -312,6 +327,7 @@ def model_writer(c, fn, mut=frozenset()):
 
 
 def model_wrap(c, boxed, mut=frozenset()):
+    _require_fields('FRAME', 'E670', 'E740', 'FMT_AT', 'VT_AT', 'MIN64', 'M64')
     R = FRAME[E670 if boxed else E740]
     ev = [("ctx", A(FMT_AT), S(R, 8), (A(c["slot"]), A(VT_AT), S(R, 0) if boxed else ("err", 0), A(c["got"])))]
     w, p, q = c["err"][:3]
@@ -336,6 +352,7 @@ def model_wrap(c, boxed, mut=frozenset()):
 WRITER_MUT = ["no_dotdot", "dot_char", "hidden_ok", "case_sensitive", "abs_always", "rmp_swapped", "devnull_off", "ok_inverted",
               "pre_ignored", "free_skipped"]
 def model_pre(c, mut=frozenset()):
+    _require_fields('FRAME', 'PRE')
     R, path = FRAME[PRE], c["path"]
     n = len(path)
     ev = [("resolve", S(R, 0x40), S(R, 0), ("req", ("path", 0), n, 6, 0x0201, int(n != 0 and path[0] == 0x2f)))]
@@ -358,6 +375,7 @@ def model_pre(c, mut=frozenset()):
 
 
 def model_ctxb(c, mut=frozenset()):
+    _require_fields('FRAME', 'CTXB')
     R = FRAME[CTXB]
     if (c["b"] & 1) != ("bit_swapped" in mut):
         return [("tail", A(c["a"]), A(c["b"] >> 1 if "no_shift" not in mut else c["b"]))], c["wrapret"]
@@ -605,6 +623,7 @@ def run_case(m, fn, c):
 
 
 def expected(fn, c, mut=frozenset()):
+    _require_fields('WA', 'WB', 'PRE', 'CTXB', 'E670', 'E740', 'FRAME', 'SER', 'OUT_AT')
     """(events, ret, out, vec) from the pure models."""
     if fn in (WA, WB):
         ev, ret = model_writer(c, fn, mut)
@@ -639,6 +658,7 @@ def got_const(image, fn):
 
 
 def evaluate(image, fn, count, override=None, mut=frozenset(), stop_on_first=False, keep=None):
+    _require_fields('ToolError', 'Boundary')
     m = EqTrace(image, override)
     bad = n = 0
     classes = {}
@@ -786,6 +806,7 @@ def slot_users(image, slot):
 
 
 def static_evidence(image):
+    _require_fields('SHA256', 'ENDS', 'NAMEOF', 'HELPERS', 'CHECKED', 'EXT_AT', 'DEVNULL', 'JSON_TAG_AT', 'NAMES', 'SLOT', 'FMT_AT')
     info = {"binary_sha256": SHA256, "functions": {}, "checked_bytes": {}, "constants": {}}
     calls, decoded_all = [], {}
     rows = mat.fde_rows(image, list(ENDS))
@@ -824,6 +845,7 @@ def static_evidence(image):
 
 # ---------------------------------------------------------------- controls
 def controls(image):
+    _require_fields('MODEL_MUTANTS', 'NAMEOF', 'BYTE_MUTANTS', 'WA', 'WB', 'ToolError')
     rows = []
     for fn in MODEL_MUTANTS:
         for name in MODEL_MUTANTS[fn]:
@@ -851,6 +873,7 @@ def controls(image):
 
 # ---------------------------------------------------------------- output
 def describe(c, fn):
+    _require_fields('WA', 'WB', 'PRE', 'CTXB', 'SER', 'OKW')
     if fn in (WA, WB):
         return f"{len(c['path'])}\t{c['norm'].hex()}\t{c['tag'] & 0xff}"
     if fn == PRE:
@@ -863,6 +886,7 @@ def describe(c, fn):
 
 
 def generate(out):
+    _require_fields('BINARY', 'SHA256', 'ENDS', 'NAMEOF', 'PER_UNIT')
     image = mat.Image(BINARY.read_bytes())
     ev, call_rows, decoded = static_evidence(image)
     out.mkdir(parents=True, exist_ok=True)
