@@ -221,6 +221,24 @@ def main():
     check("refused float-key triple applies no store", bad[0xD8], 0)
     count += 1
 
+    # Refusals are static: a rejected value whose __repr__ raises
+    # must still surface as ValueError (not the repr's exception),
+    # and a huge rejected container must not dump into the message.
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("boom-repr")
+
+    for leaf, obj, bad in ((advance_past, {0xD8: 0}, Boom()),
+                           (max_store, {0xE0: Boom()}, 9),
+                           (advance_past, {0xD8: 0}, list(range(5000)))):
+        try:
+            leaf(obj, bad)
+            raise AssertionError("bad value did not raise")
+        except ValueError as exc:
+            check("static refusal message bounded",
+                  len(str(exc)) <= 64, True)
+    count += 1
+
     # Packet checks: records bind the digest and both censuses.
     records = json.loads((PACKET / "records.json").read_text())
     check("records digest", records["artifact_sha256"],
