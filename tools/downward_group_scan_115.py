@@ -80,10 +80,13 @@ def _exact(value, name, mask):
 
 def _exact_dict(value, name, allowed):
     # Exact dict only: a dict subclass can spell the modelled
-    # entry's fields through __getitem__.
+    # entry's fields through __getitem__. The key set must match
+    # the documented shape exactly: extra keys already refused,
+    # and a missing field must refuse the same way instead of
+    # leaking a raw KeyError from the field read.
     if type(value) is not dict or any(
-            type(key) is not str for key in value) or not (
-            set(value) <= allowed):
+            type(key) is not str for key in value) or (
+            set(value) != allowed):
         raise ValueError("%s must be a dict" % name)
     return value
 
