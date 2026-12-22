@@ -42,6 +42,9 @@ def read(p):
 
 def toff(va):
     # .text file offset = VA - 0x1000 (node #115 hl-node).
+    # A bool/float va silently produced a bool/float offset.
+    if type(va) is not int:
+        raise TypeError('toff requires exact int va')
     return va - 0x1000
 
 
