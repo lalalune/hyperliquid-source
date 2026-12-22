@@ -22,7 +22,7 @@ def candidates(out, bodies):
     by_body = defaultdict(list)
     for profile in PROFILES:
         paths = sorted((out / profile / "objects").glob("*.o"))
-        require(paths, profile)
+        require(bool(paths), profile)
         for obj in t.objects.load(paths):
             for _, (name, _, _, sec, value, n) in obj.funcs:
                 if value or n != obj.secs[sec][4] or obj.body(sec) not in bodies:

@@ -21,6 +21,13 @@ done
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
 
+f67f0d4da0 later made the shared RE-004 b19 `meta.rs` depend on `crate::spot_meta`, so the group harness no longer
+compiles against the current tree. Check out `research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/l1/src`
+at its parent revision 64667fec4e before running build.sh, in the same checkout directory (symbol hashes depend on the path).
+Replayed that way on 2026-12-22: the table, its report and every check pass and records.json is reproduced. One log line
+differs: this link put the selector at 0x30a70 and its table at 0x1da08, both 0x20 lower than recorded, with the same
+39,577,288 shift. The reason for the different local link layout was not determined.
+
 Use `--discover --register` on the Python command to regenerate the
 window with the repository switch registrar. [build.sh](build.sh) uses
 the existing RE-010 manifest and lock with 16-unit ThinLTO and checked

@@ -57,7 +57,7 @@ def compare(out, discover):
     for k in BUILDS:
         folder = out / k / "x86_64-unknown-linux-gnu/release/deps"
         paths = sorted(folder.glob("*.rcgu.o.rcgu.o"))
-        require(paths, k)
+        require(bool(paths), k)
         for obj in objects.load(paths):
             for _, (symbol, _, _, sec, value, length) in obj.funcs:
                 if value or length != obj.secs[sec][4]:

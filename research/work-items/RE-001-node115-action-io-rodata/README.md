@@ -106,6 +106,11 @@ source <(sed -n '/^d=\$deps/,$p' "$p/build.sh")
 python3 -B research/work-items/RE-001-node115-action-io-rodata/helper.py "$out"
 ```
 
+9f2f97903f later changed `src/node115-alt-trading-action-deserialize`: the
+current reader compiles to 9,009 bytes, not 9,011, and its table no longer
+matches by code. Check that directory out at 9f2f97903f^1 before build.sh.
+Replayed that way on 2026-12-22, all five tables and every check pass.
+
 For initial registration use `--discover --register` on the first
 replay and run `make catalogue`. Only these five sections count.
 Serializer payload types and helper identities remain inferred.
