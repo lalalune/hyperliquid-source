@@ -863,5 +863,18 @@ class DeletedFieldControls(unittest.TestCase):
                          0x1122334455667788)
 
 
+
+class Surrogate0015Test(unittest.TestCase):
+    def test_refuses_surrogate_text_0015(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the text itself.
+        import re008_listener_chan_115 as _mod0015
+        one = _mod0015.to_bits(1.0)
+        two = _mod0015.to_bits(2.0)
+        with self.assertRaises(ValueError):
+            _mod0015.sse_arith('\ud800', one, two)
+        self.assertEqual(_mod0015.sse_arith('add', one, two),
+                         _mod0015.to_bits(3.0))
 if __name__ == "__main__":
     unittest.main()
