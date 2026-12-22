@@ -1,0 +1,97 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+$ grep -A1 -E "^name = .(alloy-primitives|revm|revm-context|foldhash|hashbrown|bytes|ruint|alloy-trie).$" research/work-items/RE-002-i11389-revm-foldhash-journal/harness/Cargo.lock | grep -v -- --
+name = "alloy-primitives"
+version = "1.6.1"
+name = "alloy-trie"
+version = "0.9.5"
+name = "bytes"
+version = "1.11.1"
+name = "foldhash"
+version = "0.2.0"
+name = "hashbrown"
+version = "0.12.3"
+name = "hashbrown"
+version = "0.15.5"
+name = "hashbrown"
+version = "0.17.2"
+name = "revm"
+version = "41.0.0"
+name = "revm-context"
+version = "41.0.0"
+name = "ruint"
+version = "1.18.0"
+exit 0
+$ diff research/work-items/RE-002-i11389-revm-optional-cfg/harness/lib_revm/Cargo.toml research/work-items/RE-002-i11389-revm-foldhash-journal/harness/lib_revm/Cargo.toml
+8c8
+< alloy-primitives = { version = "=1.5.2", features = ["std", "rlp", "serde", "asm-keccak"] }
+---
+> alloy-primitives = { version = "=1.6.1", features = ["std", "rlp", "serde", "asm-keccak", "rand"]}
+exit 1
+$ tail -n1 $TMPDIR/rv/f1.log; tail -n1 $TMPDIR/rv/f2.log
+    Finished `release` profile [optimized] target(s) in 1m 38s
+    Finished `release` profile [optimized] target(s) in 1m 40s
+exit 0
+$ python3 -B research/work-items/RE-002-i11389-revm-foldhash-journal/census.py --generate $TMPDIR/rv/f1/x86_64-unknown-linux-gnu/release/deps $TMPDIR/rv/f2/x86_64-unknown-linux-gnu/release/deps
+7 windows, 4196 bytes, 3943 raw-equal, 6 compiled bodies, 21 relocation symbols consistent (3 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+exit 0
+$ python3 -B research/work-items/RE-002-i11389-revm-foldhash-journal/census.py --rebuild $TMPDIR/rv/f2/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 6 bodies
+7 windows, 4196 bytes, 3943 raw-equal, 6 compiled bodies, 21 relocation symbols consistent (3 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+exit 0
+$ python3 -B research/work-items/RE-002-i11389-revm-foldhash-journal/census.py
+7 windows, 4196 bytes, 3943 raw-equal, 6 compiled bodies, 21 relocation symbols consistent (3 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+exit 0
+$ python3 -B -c "import json; d=json.load(open(\"research/work-items/RE-002-i11389-revm-foldhash-journal/records.json\")); [print(hex(r[\"start\"]), r[\"end\"]-r[\"start\"], r[\"raw_equal\"], d[\"models\"][r[\"model\"]][\"symbol\"]) for r in d[\"records\"]]"
+0x2973130 772 729 _ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$9commit_tx17he4c64ecdcca342a5E
+0x4322450 1036 989 _ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$10discard_tx17hd6bd3e520451c585E
+0x4323110 351 311 _ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$18set_code_with_hash17h50020d1b714b3406E
+0x4324300 388 361 _ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$40eip7708_emit_burn_remaining_balance_logs17h4852775f0c9eb40bE
+0x4324d60 772 729 _ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$9commit_tx17he4c64ecdcca342a5E
+0x4f00920 364 340 _ZN125_$LT$revm_interpreter..interpreter..ext_bytecode..ExtBytecode$u20$as$u20$revm_interpreter..interpreter_types..LoopControl$GT$10set_action17h5ebbc58bc94abf9aE
+0x5bd06a0 513 484 _ZN4core3ptr91drop_in_place$LT$core..option..Option$LT$alloy_trie..proof..retainer..ProofRetainer$GT$$GT$17h1c83668e5d0b66deE
+exit 0
+$ python3 -B research/work-items/RE-002-i11389-revm-foldhash-journal/census.py --survey /home/user/tmp/vendored-crates-p17/rv/b12/x86_64-unknown-linux-gnu/release/deps
+2973130 772 bytes: qualified False, raw-equal 629, closest body length 772
+4322450 1036 bytes: qualified False, raw-equal -1, closest body length 1020
+4323110 351 bytes: qualified False, raw-equal -1, closest body length 549
+4324300 388 bytes: qualified False, raw-equal -1, closest body length 398
+4324d60 772 bytes: qualified False, raw-equal 629, closest body length 772
+4f00920 364 bytes: qualified True, raw-equal 340, closest body length 364
+5bd06a0 513 bytes: qualified False, raw-equal 476, closest body length 513
+exit 0
+$ echo control build: sh research/work-items/RE-002-i11389-revm-optional-cfg/build.sh /home/user/tmp/vendored-crates-p17/rv/b12, see that packet offline.log
+control build: sh research/work-items/RE-002-i11389-revm-optional-cfg/build.sh /home/user/tmp/vendored-crates-p17/rv/b12, see that packet offline.log
+exit 0
+$ overlaps.py
+exit 0
+$ python3 -B research/work-items/RE-002-i11389-revm-foldhash-journal/lookup.py
+0x3ed7e80 cmp qword ptr [rdi + 0x18], 0
+0x3ed7e85 je 0x3ed7f80
+0x3ed7e8b mov rcx, qword ptr [rsi]
+0x3ed7e8e mov rax, qword ptr [rip + 0x2607be3]
+0x3ed7e95 mov r8, qword ptr [rax]
+0x3ed7e98 mov r9d, dword ptr [rsi + 0x10]
+0x3ed7e9c xor rcx, qword ptr [rdi + 0x20]
+0x3ed7ea0 mov rax, qword ptr [rsi + 8]
+0x3ed7ea4 xor rax, r8
+0x3ed7ea7 mul rcx
+0x3ed7eaa xor r9, rdx
+0x3ed7ead xor rax, r9
+0x3ed7eb0 mul r8
+0x3ed7eb3 xor rdx, rax
+registered: 4323270..43234d9 node115-zforks-w2-vendored-crates-4323270
+registered: 3ed7e80..3ed7f94 node115-w4-thinlto-vendored-crates-3ed7e80
+exit 0
+$ grep -n "FbHasherInner =" ~/.cargo/registry/src/*/alloy-primitives-1.5.2/src/map/fixed.rs ~/.cargo/registry/src/*/alloy-primitives-1.6.1/src/map/fixed.rs; grep -n "pub type EvmState" ~/.cargo/registry/src/*/revm-state-41.0.0/src/types.rs
+/home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-primitives-1.5.2/src/map/fixed.rs:56:type FbHasherInner = rustc_hash::FxHasher;
+/home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/alloy-primitives-1.6.1/src/map/fixed.rs:56:type FbHasherInner = foldhash::fast::FoldHasher<'static>;
+6:pub type EvmState = AddressMap<Account>;
+exit 0

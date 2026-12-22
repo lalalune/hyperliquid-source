@@ -1,7 +1,9 @@
 """RE-010 #3924: compile the open action-dispatch packets with their own verifiers and compare unwind records.
 
-For each line of packets.txt (packet, optional flag), this runs that packet's verify.py with the flag (never --write)
-in a child process whose tempfile.TemporaryDirectory keeps its directory, copies every ELF relocatable object the
+For each line of packets.txt (packet, optional script name, optional flags), this runs that packet's script (verify.py
+unless the line names another, such as census.py) with the flags (never --write)
+in a child process whose tempfile.TemporaryDirectory keeps its directory (created where the script asks, listed in
+keep/dirs.txt), copies every ELF relocatable object the
 verifier compiled into work/action-dispatch-unwind/objs/<packet>, deletes the build directory, and hands the objects
 to RE-002-node115-unwind-comparison/compare.py (Ledger.add_objects, ledger work/action-dispatch-unwind/ledger.pickle).
 That code binds a compiled function only when its body equals a registered window outside relocation fields and then
@@ -12,7 +14,6 @@ Needs rustc/cargo 1.95.0 and each packet's offline dependencies; prints one line
 import argparse
 import csv
 import importlib.util
-import itertools
 import os
 import runpy
 import shutil
@@ -28,14 +29,21 @@ WORK = ROOT / 'work' / 'action-dispatch-unwind'
 RANK = {'equal': 0, 'padding': 1}
 
 
-def run_one(packet, keep, flags):
+def split_line(line):
+    packet, *rest = line.split()
+    script = rest.pop(0) if rest and rest[0].endswith('.py') else 'verify.py'
+    return packet, script, rest
+
+
+def run_one(packet, script, keep, flags):
     keep.mkdir(parents=True, exist_ok=True)
-    counter = itertools.count()
 
     class Keep:
-        def __init__(self, *a, **k):
-            self.name = str(keep / ('t%d' % next(counter)))
-            os.makedirs(self.name, exist_ok=True)
+        def __init__(self, suffix=None, prefix=None, dir=None, **k):
+            base = Path(dir) if dir is not None else keep
+            self.name = tempfile.mkdtemp(suffix=suffix, prefix=prefix or 'unwind-keep-', dir=base)
+            with open(keep / 'dirs.txt', 'a') as out:
+                out.write(self.name + chr(10))
 
         def __enter__(self):
             return self.name
@@ -46,7 +54,7 @@ def run_one(packet, keep, flags):
         def cleanup(self):
             pass
     tempfile.TemporaryDirectory = Keep
-    verify = ITEMS / packet / 'verify.py'
+    verify = ITEMS / packet / script
     sys.argv = [str(verify)] + flags
     sys.path.insert(0, str(verify.parent))
     os.chdir(ROOT)
@@ -62,7 +70,7 @@ def compare_module():
 
 def collect(packets):
     for line in packets:
-        packet, *flags = line.split()
+        packet, script, flags = split_line(line)
         if '--write' in flags:
             raise SystemExit('refusing --write')
         objs, keep = WORK / 'objs' / packet, WORK / 'keep'
@@ -72,16 +80,20 @@ def collect(packets):
         log = WORK / 'logs' / (packet + '.log')
         log.parent.mkdir(parents=True, exist_ok=True)
         with open(log, 'w') as out:
-            rc = subprocess.run([sys.executable, __file__, '--run-one', packet, str(keep), *flags], stdout=out,
+            rc = subprocess.run([sys.executable, __file__, '--run-one', packet, script, str(keep), *flags], stdout=out,
                                 stderr=subprocess.STDOUT, timeout=1800).returncode
         objs.mkdir(parents=True)
         n = 0
-        for path in sorted(keep.rglob('*.o')) if keep.exists() else []:
+        listed = (keep / 'dirs.txt').read_text().split() if (keep / 'dirs.txt').exists() else []
+        dirs = [keep] + [Path(x) for x in listed]
+        found = sorted({p for d in dirs if d.exists() for p in d.rglob('*.o')})
+        for path in found:
             blob = path.read_bytes()
             if blob[:4] == bytes.fromhex('7f454c46') and blob[16] == 1:
                 n += 1
                 (objs / ('%d-%s' % (n, path.name))).write_bytes(blob)
-        shutil.rmtree(keep, ignore_errors=True)
+        for d in dirs:
+            shutil.rmtree(d, ignore_errors=True)
         print(packet, 'verify exit', rc, 'objects', n, flush=True)
 
 
@@ -116,8 +128,8 @@ def export(ledger):
 
 def main():
     if sys.argv[1:2] == ['--run-one']:
-        packet, keep, *flags = sys.argv[2:]
-        return run_one(packet, Path(keep), flags)
+        packet, script, keep, *flags = sys.argv[2:]
+        return run_one(packet, script, Path(keep), flags)
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--export-only', action='store_true')
     args = ap.parse_args()

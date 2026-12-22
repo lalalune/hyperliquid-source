@@ -1,0 +1,38 @@
+RE-004 #3908 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x2894640 0x28946a8
+FDE 0x3c087b0 0x3c08902
+FDE 0x46aac00 0x46aae2e
+FDE 0x46aae30 0x46ab03e
+FDE 0x517a600 0x517a668
+0x289465a e8d167e101 0x46aae30 -> 0x46aae30
+0x517a61a e8110853ff 0x46aae30 -> 0x46aae30
+0x46aae72 ff15e8abe301 qword ptr [rip + 0x1e3abe8] -> 0x3c087b0
+0x46aac6f ff15ebade301 qword ptr [rip + 0x1e3adeb] -> 0x3c087b0
+0x46ab038 ff15e245e301 qword ptr [rip + 0x1e345e2] -> 0x1680cbf
+fixture #115-left #115-right Rust
+first 0/42 c8/05f5e2a4 0/42 c8/05f5e2a4 0/42 c8/05f5e2a4
+second 1/42 c8/05f5e2a5 1/42 c8/05f5e2a5 1/42 c8/05f5e2a5
+both 0/42 c8/05f5e2a4 0/42 c8/05f5e2a4 0/42 c8/05f5e2a4
+wrong-index 2/- c8/00002717 2/- c8/00002717 2/- c8/00002717
+missing-row 3/4 c8/00002717 3/4 c8/00002717 3/4 c8/00002717
+wrong-row 3/4 c8/00002717 3/4 c8/00002717 3/4 c8/00002717
+wrong-sides 3/2 c8/00002717 3/2 c8/00002717 3/2 c8/00002717
+bounds bounds bounds bounds
+empty-0 2/- c8/00002710 2/- c8/00002710 2/- c8/00002710
+empty-99999 2/- c8/0001adaf 2/- c8/0001adaf 2/- c8/0001adaf
+empty-100000 2/- c8/ffffffff 2/- c8/ffffffff 2/- c8/ffffffff
+empty-99999999 2/- c8/ffffffff 2/- c8/ffffffff 2/- c8/ffffffff
+empty-100000000 2/- c8/05f5e100 2/- c8/05f5e100 2/- c8/05f5e100
+empty-4294967294 2/- c8/fffffffe 2/- c8/fffffffe 2/- c8/fffffffe
+empty-4294967295 2/- c8/ffffffff 2/- c8/ffffffff 2/- c8/ffffffff
+empty-4294967296 2/- c8/ffffffff 2/- c8/ffffffff 2/- c8/ffffffff
+override-gap 0/42 c8/05f5e2a4 0/42 c8/05f5e2a4 0/42 c8/05f5e2a4
+error-gap 3/4 c8/ffffffff 3/4 c8/ffffffff 3/4 c8/ffffffff
+outcome-0 1/0 c8/05f5e101 1/0 c8/05f5e101 1/0 c8/05f5e101
+outcome-419496729 1/419496729 c8/fffffffb 1/419496729 c8/fffffffb 1/419496729 c8/fffffffb
+outcome-419496730 1/419496730 c8/ffffffff 1/419496730 c8/ffffffff 1/419496730 c8/ffffffff
+outcome-1844674407370955161 1/1844674407370955161 c8/ffffffff 1/1844674407370955161 c8/ffffffff 1/1844674407370955161 c8/ffffffff
+outcome-1844674407370955162 1/1844674407370955162 c8/ffffffff 1/1844674407370955162 c8/ffffffff 1/1844674407370955162 c8/ffffffff
+outcome-18446744073709551615 1/18446744073709551615 c8/ffffffff 1/18446744073709551615 c8/ffffffff 1/18446744073709551615 c8/ffffffff
+rejected error-as-side wrong-row 3/4 c8/05f5e101 expected 3/4 c8/00002717
+rejected swap-sides first 1/42 c8/05f5e2a5 expected 0/42 c8/05f5e2a4

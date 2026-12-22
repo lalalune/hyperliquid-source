@@ -19,6 +19,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent / "RE-001-node115-fde-component-ownership"))
 import ownership  # noqa: E402
 
+READ = HERE / "read.tsv"
 OLD = HERE.parent / "RE-006-node115-orderbook-mapped-inventory/inventory.tsv"
 CORE = ("l1/src/book/", "l1/src/slab/")
 EXCHANGE = "l1/src/exchange/impl_"
@@ -32,8 +33,27 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def read_rows():
+    """Rows settled by reading the function: start -> (lead owner, texts it must load, reason)."""
+    out = {}
+    with READ.open() as stream:
+        for r in csv.DictReader(stream, delimiter="	"):
+            out[int(r["start"], 16)] = (r["lead"], r["texts"].split("|"), r["reason"])
+    return out
+
+
+LOADED = {}
+
+
+def loads(start, text):
+    """True when the function at start references a .rodata address whose bytes begin with text."""
+    return any(blob.startswith(text.encode()) for blob in LOADED.get(start, []))
+
+
 def load():
     image, fdes, rows = ownership.graph(4)
+    wanted = read_rows()
+    loaded = {}
     extent = dict(fdes)
     starts = [s for s, _ in fdes]
     locations = image.locations()
@@ -46,6 +66,9 @@ def load():
     files, callers, callees = {}, collections.defaultdict(set), collections.defaultdict(set)
     for start, branches, taken, refs, _ in rows:
         named = sorted({locations[r] for r in refs if r in locations and part[locations[r]]})
+        if start in wanted:
+            loaded[start] = [bytes(image.data[image.offset(r):image.offset(r) + 96]) for r in refs
+                             if image.within(r, ".rodata")]
         if named:
             files[start] = named
         for target in branches | taken:
@@ -60,10 +83,15 @@ def load():
         if (w["target"] == "node115" and w.get("comparison_mode") != "extent-mismatch"
                 and extent.get(w["start"]) == w["end"]):
             reviewed[w["start"]] = ("library" if w.get("dependency") else "first-party", w["component"])
-    return extent, files, callers, callees, pointed, reviewed
+    LOADED.update(loaded)
+    for start, (_, texts, _) in wanted.items():
+        for text in texts:
+            if not loads(start, text):
+                raise ValueError(f"read.tsv: {start:#x} does not load {text!r}")
+    return extent, files, callers, callees, pointed, reviewed, wanted
 
 
-def classify(files, calls_core, dispatch_only=False, caller_component=None):
+def classify(files, calls_core, dispatch_only=False, caller_component=None, caller_file=None):
     """Owner named by a source file that reviewed windows show is not inlined elsewhere."""
     if any(f.startswith(CORE) for f in files):
         return "core-file", "orderbook"
@@ -78,11 +106,13 @@ def classify(files, calls_core, dispatch_only=False, caller_component=None):
         return "calls-core", "orderbook"
     if caller_component:
         return "caller-component", "elsewhere"
+    if caller_file:
+        return "caller-file", "elsewhere"
     return ("accessor-file" if files else "no-file"), "unresolved"
 
 
 def build(work, recorded=()):
-    extent, files, callers, callees, pointed, reviewed = load()
+    extent, files, callers, callees, pointed, reviewed, read = load()
     size = {s: e - s for s, e in extent.items()}
     mine = {s for s, r in reviewed.items() if r == ("first-party", "orderbook")}
     core = {s for s, f in files.items() if any(x.startswith(CORE) for x in f)}
@@ -108,14 +138,33 @@ def build(work, recorded=()):
         kind, name = owners.pop()
         return name if kind == "first-party" and name != "orderbook" else None
 
+    def file_component(s):
+        """The one component named by the non-accessor first-party files of s, if no core file is named."""
+        f = files.get(s, [])
+        if any(x.startswith(CORE) for x in f):
+            return None
+        named = {ownership.component(x, COMPONENTS) for x in f if not x.startswith(ACCESSOR)}
+        return named.pop() if len(named) == 1 else None
+
+    def one_caller_file(s):
+        """The component when every caller names first-party files of one non-orderbook component only."""
+        near = callers[s] - {s}
+        owners = {file_component(c) for c in near}
+        if not near or s in pointed or None in owners or len(owners) != 1:
+            return None
+        name = owners.pop()
+        return name if name != "orderbook" else None
+
     table = []
     for s in sorted(universe):
         if s in reviewed:
             kind, name = reviewed[s]
             kind = "reviewed-" + kind
+        elif s in read:
+            kind, name = "read-text", read[s][0]
         else:
             kind, name = classify(files.get(s, []), bool(callees[s] & core), only_dispatch(s),
-                                  one_caller_component(s))
+                                  one_caller_component(s), one_caller_file(s))
         table.append([hex(s), hex(extent[s]), str(size[s]), kind, name, ",".join(files.get(s, [])) or "-",
                       str(len(callers[s])), ",".join(k for k, v in sources.items() if s in v)])
 
@@ -156,6 +205,12 @@ def build(work, recorded=()):
         if c:
             single["library" if kind == "library" else "orderbook" if name == "orderbook" else
                    "caller component" if name == c else "third component"] += 1
+    by_file = collections.Counter(orderbook=0)
+    for s, (kind, name) in reviewed.items():
+        c = one_caller_file(s)
+        if c and not one_caller_component(s):
+            by_file["library" if kind == "library" else "orderbook" if name == "orderbook" else
+                    "caller file component" if name == c else "third component"] += 1
     stale = [[hex(s), *reviewed[s]] for s in sorted(old) if s in reviewed and reviewed[s] != ("first-party", "orderbook")]
     records = {
         "target_sha256": ownership.SHA, "issue": 3915,
@@ -167,6 +222,7 @@ def build(work, recorded=()):
         "other_component_file_rule": dict(sorted(named.items())),
         "dispatch_callee_rule": dict(sorted(callee.items())),
         "caller_component_rule": dict(sorted(single.items())),
+        "caller_file_rule": dict(sorted(by_file.items())),
         "old_inventory": {"functions": len(old), "now_reviewed_elsewhere_or_library": stale,
                           "owned_windows_it_lacks": len(mine - old)},
         "total_function_windows": None,
@@ -189,7 +245,7 @@ def check(table, live):
                 raise ValueError("target data differs at " + row[0])
         if row[3:5] == cur[3:5]:
             continue
-        late = {row[3], cur[3]} & {"dispatch-callee", "caller-component"}  # follows the review state of the callers
+        late = {row[3], cur[3]} & {"dispatch-callee", "caller-component", "caller-file"}  # follows the review state of the callers
         if not late and not row[3].startswith("reviewed") and not cur[3].startswith("reviewed"):
             raise ValueError("classification differs at " + row[0])
         moved += 1
@@ -218,6 +274,9 @@ def controls(table, live):
             check(bad, live)
         except ValueError:
             rejected += 1
+    for start in sorted(read_rows()):
+        rejected += not loads(start, "orderbook ") and not loads(start, read_rows()[start][1][0] + "\x00\x01")
+        cases.append(start)
     if rejected != len(cases):
         raise ValueError(f"only {rejected} of {len(cases)} corruptions rejected")
     return rejected
@@ -256,6 +315,7 @@ def main():
     print("names a non-accessor file outside l1/src/book, reviewed owner:", records["other_component_file_rule"])
     print("all callers reviewed action-dispatch, reviewed owner:", records["dispatch_callee_rule"])
     print("all callers reviewed first-party of one other component, reviewed owner:", records["caller_component_rule"])
+    print("all callers name files of one other component, reviewed owner:", records["caller_file_rule"])
     print("old inventory:", records["old_inventory"]["functions"], "functions,",
           len(records["old_inventory"]["now_reviewed_elsewhere_or_library"]), "now reviewed as another owner or library,",
           records["old_inventory"]["owned_windows_it_lacks"], "owned windows missing from it")

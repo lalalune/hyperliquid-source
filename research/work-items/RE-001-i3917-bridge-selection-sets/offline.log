@@ -26,3 +26,181 @@ $ python3 research/work-items/RE-001-i3917-bridge-selection-sets/verify.py   (af
 0x451d490 425 bytes, 389 equal outside 9 operands: BTreeSet<[u8; 20]>::from_iter: collect, sort, bulk build
 0x451d7f0 425 bytes, 389 equal outside 9 operands: BTreeSet<[u8; 20]>::from_iter: collect, sort, bulk build
 11 functions, 3429 bytes; {'byte_flips_rejected': 3429, 'omitted_operands_rejected': 77}
+
+$ python3 research/work-items/RE-001-i3917-bridge-selection-sets/verify.py --write   (2026-12-18: third program refs adds the two BTreeSet<&u64> collects)
+two clean builds agree, 2257 compiled bytes
+0x5345600 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346320 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346940 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346ee0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347370 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347860 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347ce0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x53482d0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x53e8770 627 bytes, 615 equal outside 3 operands: insertion_sort_shift_left for 16-byte enum key with offset 1 and the comparator folded in
+0x451d490 425 bytes, 389 equal outside 9 operands: BTreeSet<[u8; 20]>::from_iter: collect, sort, bulk build
+0x451d7f0 425 bytes, 389 equal outside 9 operands: BTreeSet<[u8; 20]>::from_iter: collect, sort, bulk build
+0x5346dd0 268 bytes, 240 equal outside 7 operands: BTreeSet<&u64>::from_iter over an 80-byte iterator: collect, sort, bulk build
+0x5348e90 268 bytes, 240 equal outside 7 operands: BTreeSet<&u64>::from_iter over an 80-byte iterator: collect, sort, bulk build
+13 functions, 3965 bytes; {'byte_flips_rejected': 3965, 'omitted_operands_rejected': 91}
+
+$ python3 verify.py --build   (2026-12-19, after adding the quads and nrefs probes)
+two clean builds agree, 3310 compiled bytes
+0x5345600 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346320 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346940 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346ee0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347370 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347860 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347ce0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x53482d0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x53e8770 627 bytes, 615 equal outside 3 operands: insertion_sort_shift_left for 16-byte enum key with offset 1 and the comparator folded in
+0x451d490 425 bytes, 389 equal outside 9 operands: BTreeSet<[u8; 20]>::from_iter: collect, sort, bulk build
+0x451d7f0 425 bytes, 389 equal outside 9 operands: BTreeSet<[u8; 20]>::from_iter: collect, sort, bulk build
+0x5346dd0 268 bytes, 240 equal outside 7 operands: BTreeSet<&u64>::from_iter over an 80-byte iterator: collect, sort, bulk build
+0x5348e90 268 bytes, 240 equal outside 7 operands: BTreeSet<&u64>::from_iter over an 80-byte iterator: collect, sort, bulk build
+0x5346a40 403 bytes, 367 equal outside 9 operands: BTreeSet<[u8; 4]>::from_iter (big-endian byte order, as Ipv4Addr) over a 72-byte iterator: collect, sort, bulk build
+0x5349480 403 bytes, 367 equal outside 9 operands: BTreeSet<[u8; 4]>::from_iter (big-endian byte order, as Ipv4Addr) over a 72-byte iterator: collect, sort, bulk build
+0x5345ca0 247 bytes, 215 equal outside 8 operands: BTreeSet<&u32>::from_iter over a 160-byte iterator: collect, sort, bulk build
+16 functions, 5018 bytes; {'byte_flips_rejected': 5018, 'omitted_operands_rejected': 117}
+
+$ python3 sweep.py   (2026-12-19)
+quads codegen-units=2: 685 bytes against 403 at 0x5346a40, differs
+quads codegen-units=3: 410 bytes against 403 at 0x5346a40, differs
+quads codegen-units=4: 410 bytes against 403 at 0x5346a40, differs
+quads codegen-units=5: 403 bytes against 403 at 0x5346a40, equal outside operands
+quads codegen-units=6: 410 bytes against 403 at 0x5346a40, differs
+quads codegen-units=7: 413 bytes against 403 at 0x5346a40, differs
+nrefs codegen-units=2: 611 bytes against 247 at 0x5345ca0, differs
+nrefs codegen-units=3: 260 bytes against 247 at 0x5345ca0, differs
+nrefs codegen-units=4: 384 bytes against 247 at 0x5345ca0, differs
+nrefs codegen-units=5: 247 bytes against 247 at 0x5345ca0, equal outside operands
+nrefs codegen-units=6: 247 bytes against 247 at 0x5345ca0, equal outside operands
+nrefs codegen-units=7: 260 bytes against 247 at 0x5345ca0, differs
+
+$ python3 verify.py --build   (2026-12-19, after adding the oids probe)
+two clean builds agree, 4869 compiled bytes
+0x5345600 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346320 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346940 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346ee0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347370 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347860 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347ce0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x53482d0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x53e8770 627 bytes, 615 equal outside 3 operands: insertion_sort_shift_left for 16-byte enum key with offset 1 and the comparator folded in
+0x451d490 425 bytes, 389 equal outside 9 operands: BTreeSet<[u8; 20]>::from_iter: collect, sort, bulk build
+0x451d7f0 425 bytes, 389 equal outside 9 operands: BTreeSet<[u8; 20]>::from_iter: collect, sort, bulk build
+0x5346dd0 268 bytes, 240 equal outside 7 operands: BTreeSet<&u64>::from_iter over an 80-byte iterator: collect, sort, bulk build
+0x5348e90 268 bytes, 240 equal outside 7 operands: BTreeSet<&u64>::from_iter over an 80-byte iterator: collect, sort, bulk build
+0x5346a40 403 bytes, 367 equal outside 9 operands: BTreeSet<[u8; 4]>::from_iter (big-endian byte order, as Ipv4Addr) over a 72-byte iterator: collect, sort, bulk build
+0x5349480 403 bytes, 367 equal outside 9 operands: BTreeSet<[u8; 4]>::from_iter (big-endian byte order, as Ipv4Addr) over a 72-byte iterator: collect, sort, bulk build
+0x5345ca0 247 bytes, 215 equal outside 8 operands: BTreeSet<&u32>::from_iter over a 160-byte iterator: collect, sort, bulk build
+0x5346be0 489 bytes, 465 equal outside 6 operands: BTreeSet<u64>::from_iter over an 80-byte iterator: collect, inlined insertion sort, bulk build
+0x5346fe0 489 bytes, 465 equal outside 6 operands: BTreeSet<u64>::from_iter over an 80-byte iterator: collect, inlined insertion sort, bulk build
+0x5346040 468 bytes, 440 equal outside 7 operands: BTreeSet<u64>::from_iter over a 152-byte iterator: collect, inlined insertion sort, bulk build
+0x53483d0 468 bytes, 440 equal outside 7 operands: BTreeSet<u64>::from_iter over a 152-byte iterator: collect, inlined insertion sort, bulk build
+0x5345a40 602 bytes, 574 equal outside 7 operands: BTreeSet<u64>::from_iter over the first u64 of 32-byte slice rows: collect, inlined insertion sort, bulk build
+21 functions, 7534 bytes; {'byte_flips_rejected': 7534, 'omitted_operands_rejected': 150}
+
+$ python3 sweep.py   (2026-12-19, with the oids probe)
+quads codegen-units=2: 685 bytes against 403 at 0x5346a40, differs
+quads codegen-units=3: 410 bytes against 403 at 0x5346a40, differs
+quads codegen-units=4: 410 bytes against 403 at 0x5346a40, differs
+quads codegen-units=5: 403 bytes against 403 at 0x5346a40, equal outside operands
+quads codegen-units=6: 410 bytes against 403 at 0x5346a40, differs
+quads codegen-units=7: 413 bytes against 403 at 0x5346a40, differs
+nrefs codegen-units=2: 611 bytes against 247 at 0x5345ca0, differs
+nrefs codegen-units=3: 260 bytes against 247 at 0x5345ca0, differs
+nrefs codegen-units=4: 384 bytes against 247 at 0x5345ca0, differs
+nrefs codegen-units=5: 247 bytes against 247 at 0x5345ca0, equal outside operands
+nrefs codegen-units=6: 247 bytes against 247 at 0x5345ca0, equal outside operands
+nrefs codegen-units=7: 260 bytes against 247 at 0x5345ca0, differs
+oids codegen-units=2: 852 bytes against 489 at 0x5346be0, differs
+oids codegen-units=3: 493 bytes against 489 at 0x5346be0, differs
+oids codegen-units=4: 490 bytes against 489 at 0x5346be0, differs
+oids codegen-units=5: 489 bytes against 489 at 0x5346be0, equal outside operands
+oids codegen-units=6: 356 bytes against 489 at 0x5346be0, differs
+oids codegen-units=7: 356 bytes against 489 at 0x5346be0, differs
+oids codegen-units=2: 772 bytes against 468 at 0x5346040, differs
+oids codegen-units=3: 460 bytes against 468 at 0x5346040, differs
+oids codegen-units=4: 460 bytes against 468 at 0x5346040, differs
+oids codegen-units=5: 468 bytes against 468 at 0x5346040, equal outside operands
+oids codegen-units=6: 335 bytes against 468 at 0x5346040, differs
+oids codegen-units=7: 335 bytes against 468 at 0x5346040, differs
+oids codegen-units=2: 451 bytes against 602 at 0x5345a40, differs
+oids codegen-units=3: 566 bytes against 602 at 0x5345a40, differs
+oids codegen-units=4: 566 bytes against 602 at 0x5345a40, differs
+oids codegen-units=5: 602 bytes against 602 at 0x5345a40, equal outside operands
+oids codegen-units=6: 451 bytes against 602 at 0x5345a40, differs
+oids codegen-units=7: 451 bytes against 602 at 0x5345a40, differs
+
+$ python3 verify.py --build   (2026-12-19, after adding the addrs2 probe)
+two clean builds agree, 5296 compiled bytes
+0x5345600 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346320 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346940 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346ee0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347370 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347860 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347ce0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x53482d0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x53e8770 627 bytes, 615 equal outside 3 operands: insertion_sort_shift_left for 16-byte enum key with offset 1 and the comparator folded in
+0x451d490 425 bytes, 389 equal outside 9 operands: BTreeSet<[u8; 20]>::from_iter: collect, sort, bulk build
+0x451d7f0 425 bytes, 389 equal outside 9 operands: BTreeSet<[u8; 20]>::from_iter: collect, sort, bulk build
+0x5346dd0 268 bytes, 240 equal outside 7 operands: BTreeSet<&u64>::from_iter over an 80-byte iterator: collect, sort, bulk build
+0x5348e90 268 bytes, 240 equal outside 7 operands: BTreeSet<&u64>::from_iter over an 80-byte iterator: collect, sort, bulk build
+0x5346a40 403 bytes, 367 equal outside 9 operands: BTreeSet<[u8; 4]>::from_iter (big-endian byte order, as Ipv4Addr) over a 72-byte iterator: collect, sort, bulk build
+0x5349480 403 bytes, 367 equal outside 9 operands: BTreeSet<[u8; 4]>::from_iter (big-endian byte order, as Ipv4Addr) over a 72-byte iterator: collect, sort, bulk build
+0x5345ca0 247 bytes, 215 equal outside 8 operands: BTreeSet<&u32>::from_iter over a 160-byte iterator: collect, sort, bulk build
+0x5346be0 489 bytes, 465 equal outside 6 operands: BTreeSet<u64>::from_iter over an 80-byte iterator: collect, inlined insertion sort, bulk build
+0x5346fe0 489 bytes, 465 equal outside 6 operands: BTreeSet<u64>::from_iter over an 80-byte iterator: collect, inlined insertion sort, bulk build
+0x5346040 468 bytes, 440 equal outside 7 operands: BTreeSet<u64>::from_iter over a 152-byte iterator: collect, inlined insertion sort, bulk build
+0x53483d0 468 bytes, 440 equal outside 7 operands: BTreeSet<u64>::from_iter over a 152-byte iterator: collect, inlined insertion sort, bulk build
+0x5345a40 602 bytes, 574 equal outside 7 operands: BTreeSet<u64>::from_iter over the first u64 of 32-byte slice rows: collect, inlined insertion sort, bulk build
+0x5346790 427 bytes, 391 equal outside 9 operands: BTreeSet<[u8; 20]>::from_iter over a 96-byte iterator: collect, sort, inlined bulk build
+22 functions, 7961 bytes; {'byte_flips_rejected': 7961, 'omitted_operands_rejected': 159}
+
+$ python3 sweep.py   (2026-12-19, with the addrs2 probe)
+quads codegen-units=2: 685 bytes against 403 at 0x5346a40, differs
+quads codegen-units=3: 410 bytes against 403 at 0x5346a40, differs
+quads codegen-units=4: 410 bytes against 403 at 0x5346a40, differs
+quads codegen-units=5: 403 bytes against 403 at 0x5346a40, equal outside operands
+quads codegen-units=6: 410 bytes against 403 at 0x5346a40, differs
+quads codegen-units=7: 413 bytes against 403 at 0x5346a40, differs
+nrefs codegen-units=2: 611 bytes against 247 at 0x5345ca0, differs
+nrefs codegen-units=3: 260 bytes against 247 at 0x5345ca0, differs
+nrefs codegen-units=4: 384 bytes against 247 at 0x5345ca0, differs
+nrefs codegen-units=5: 247 bytes against 247 at 0x5345ca0, equal outside operands
+nrefs codegen-units=6: 247 bytes against 247 at 0x5345ca0, equal outside operands
+nrefs codegen-units=7: 260 bytes against 247 at 0x5345ca0, differs
+oids codegen-units=2: 852 bytes against 489 at 0x5346be0, differs
+oids codegen-units=3: 493 bytes against 489 at 0x5346be0, differs
+oids codegen-units=4: 490 bytes against 489 at 0x5346be0, differs
+oids codegen-units=5: 489 bytes against 489 at 0x5346be0, equal outside operands
+oids codegen-units=6: 356 bytes against 489 at 0x5346be0, differs
+oids codegen-units=7: 356 bytes against 489 at 0x5346be0, differs
+oids codegen-units=2: 772 bytes against 468 at 0x5346040, differs
+oids codegen-units=3: 460 bytes against 468 at 0x5346040, differs
+oids codegen-units=4: 460 bytes against 468 at 0x5346040, differs
+oids codegen-units=5: 468 bytes against 468 at 0x5346040, equal outside operands
+oids codegen-units=6: 335 bytes against 468 at 0x5346040, differs
+oids codegen-units=7: 335 bytes against 468 at 0x5346040, differs
+oids codegen-units=2: 451 bytes against 602 at 0x5345a40, differs
+oids codegen-units=3: 566 bytes against 602 at 0x5345a40, differs
+oids codegen-units=4: 566 bytes against 602 at 0x5345a40, differs
+oids codegen-units=5: 602 bytes against 602 at 0x5345a40, equal outside operands
+oids codegen-units=6: 451 bytes against 602 at 0x5345a40, differs
+oids codegen-units=7: 451 bytes against 602 at 0x5345a40, differs
+addrs2 codegen-units=2: 899 bytes against 427 at 0x5346790, differs
+addrs2 codegen-units=3: 427 bytes against 427 at 0x5346790, equal outside operands
+addrs2 codegen-units=4: 437 bytes against 427 at 0x5346790, differs
+addrs2 codegen-units=5: 437 bytes against 427 at 0x5346790, differs
+addrs2 codegen-units=6: 437 bytes against 427 at 0x5346790, differs
+addrs2 codegen-units=7: 437 bytes against 427 at 0x5346790, differs
+addrs2 codegen-units=2: 371 bytes against 486 at 0x5346420, differs
+addrs2 codegen-units=3: 486 bytes against 486 at 0x5346420, differs
+addrs2 codegen-units=4: 496 bytes against 486 at 0x5346420, differs
+addrs2 codegen-units=5: 496 bytes against 486 at 0x5346420, differs
+addrs2 codegen-units=6: 496 bytes against 486 at 0x5346420, differs
+addrs2 codegen-units=7: 496 bytes against 486 at 0x5346420, differs

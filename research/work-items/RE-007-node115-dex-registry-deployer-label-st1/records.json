@@ -1,0 +1,134 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "id": "node115-re007-dlabel1-2c55890",
+   "label": "l1/dex_registry set deployer label (single-layout crate copy): Err 0x108 when the state flag at +0x42ac is set, duplicate deployer label when the GOT check (label, &state+0x7c0, &state+0x90) is true, deployer label already set when the user is in the IndexMap<H160, String> at +0x2b0, else out-of-line VacantEntry::insert (0x2c55890)",
+   "start": 46487696,
+   "end": 46488091,
+   "symbol": "_ZN25dexreg_deployer_label_st12St9set_label17h35eb1b6c0b1a115eE",
+   "body_offset": 0,
+   "body_sha256": "efbf0c7034eaa8564b5fc4eae145fc6ff05ee496d0bd2493f84a8ee3d6063cb6",
+   "source_offset": 0,
+   "source_body_sha256": "efbf0c7034eaa8564b5fc4eae145fc6ff05ee496d0bd2493f84a8ee3d6063cb6",
+   "relocations": [
+    {
+     "offset": 84,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN7support11label_taken17h01585608ef0e1be8E"
+    },
+    {
+     "offset": 100,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "",
+     "literal": "6475706c6963617465206465706c6f796572206c6162656c"
+    },
+    {
+     "offset": 151,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hd9136be299398d09E"
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h87a817c9eb6f867dE.llvm.4599275380016496378"
+    },
+    {
+     "offset": 232,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "",
+     "literal": "6465706c6f796572206c6162656c20616c726561647920736574"
+    },
+    {
+     "offset": 264,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 354,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN8indexmap3map4core5entry24VacantEntry$LT$K$C$V$GT$6insert17h8c19c99555043ff1E"
+    },
+    {
+     "offset": 383,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 391,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "literals": 2,
+   "callees_equal": 1,
+   "callees_other": [
+    [
+     84,
+     "_ZN7support11label_taken17h01585608ef0e1be8E",
+     "GOT",
+     [],
+     null
+    ],
+    [
+     151,
+     "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hd9136be299398d09E",
+     "0x2b6e540",
+     [
+      388
+     ],
+     363
+    ],
+    [
+     264,
+     "_rjem_sdallocx",
+     "GOT",
+     [],
+     null
+    ],
+    [
+     354,
+     "_ZN8indexmap3map4core5entry24VacantEntry$LT$K$C$V$GT$6insert17h8c19c99555043ff1E",
+     "0x26f7950",
+     [
+      445
+     ],
+     993
+    ],
+    [
+     383,
+     "_rjem_sdallocx",
+     "GOT",
+     [],
+     null
+    ],
+    [
+     391,
+     "_Unwind_Resume",
+     "0x63f0a50",
+     [],
+     null
+    ]
+   ],
+   "raw_equal_bytes": 359
+  }
+ ]
+}

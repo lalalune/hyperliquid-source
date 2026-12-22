@@ -12,3 +12,7 @@ PASS: owned=678 FDEs (511187 B, nonpanic=547), elsewhere=89 FDEs (124565 B), reg
 $ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --self-test
 PASS: owned=678 FDEs (511187 B, nonpanic=547), elsewhere=89 FDEs (124565 B), registered=582, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected registered_after_snapshot=0
 exit=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-19, after the orderbook owner move)
+PASS: owned=687 FDEs (519986 B, nonpanic=556), elsewhere=89 FDEs (124565 B), registered=592, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected registered_after_snapshot=0
+exit=0

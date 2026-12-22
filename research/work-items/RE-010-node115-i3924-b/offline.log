@@ -1,0 +1,38 @@
+0x3ee6740..0x3ee687c stride=0x98 key=0x80 index>=len->0x3ee685f->0x3ee6869 slot=0x64df620
+0x3ee69c0..0x3ee6aec stride=0x70 key=0x58 index>=len->0x3ee6acf->0x3ee6ad9 slot=0x64df620
+0x283cc50 @0x283ce52->0x2c00e90..0x2c01378
+ H 0x2c00f13->0x4717440
+ M 0x2c00f44->0x3ee6740
+ H 0x2c01006->0x4717440
+ S 0x2c01038->0x3ee69c0
+ A 0x2c01149->0x2c01570
+ C 0x2c011d9->0x4472ea0
+ predicates 2c00eda/je(test rax, rax) 2c00f4c/jne(test rax, rax) 2c00f5c/je(cmp r14, r12) 2c00f7d/je(test r13, r13) 2c00f83/jne(cmp r13, 1) 2c00fc1/jne(cmp eax, 0xffff) 2c00fea/je(cmp r14, 1) 2c00fef/je(test r14, r14) 2c01040/jne(test rax, rax) 2c0107c/je(cmp eax, 0xffff) 2c010eb/je(test rax, rax) 2c0119f/je(cmp qword ptr [r15 + 0x7d0], 0)
+ 310 paths agree; 340 market JNE inverted: HMHMC -> HMC
+ zero count: 0x2c0131c slot=0x64df6a0
+ 0x2c00f44 wrong callee 0x3ee69c0 rejected by singleton key offset
+ 0x2c01038 wrong callee 0x3ee6740 rejected by singleton key offset
+0x5869820 @0x5869a22->0x54ee070..0x54ee685
+ H 0x54ee0f3->0x4717440
+ M 0x54ee124->0x3ee6740
+ H 0x54ee1ea->0x4717440
+ S 0x54ee21c->0x3ee69c0
+ A 0x54ee331->0x54ef2c0
+ C 0x54ee3c3->0x4472ea0
+ predicates 54ee0ba/je(test rax, rax) 54ee12c/jne(test rax, rax) 54ee13c/je(cmp rbp, r12) 54ee15f/je(test r13, r13) 54ee165/jne(cmp r13, 1) 54ee1a3/jne(cmp eax, 0xffff) 54ee1ce/je(cmp rbx, 1) 54ee1d3/je(test rbx, rbx) 54ee224/jne(test rax, rax) 54ee260/je(cmp eax, 0xffff) 54ee2d1/je(test rax, rax) 54ee387/je(cmp qword ptr [r14 + 0x7d0], 0)
+ 310 paths agree; 340 market JNE inverted: HMHMC -> HMC
+ zero count: 0x54ee629 slot=0x64df6a0
+ 0x54ee124 wrong callee 0x3ee69c0 rejected by singleton key offset
+ 0x54ee21c wrong callee 0x3ee6740 rejected by singleton key offset
+0x5869b50 @0x5869d52->0x54ee690..0x54eecac
+ H 0x54ee713->0x4717440
+ M 0x54ee74d->0x3ee6740
+ H 0x54ee801->0x4717440
+ S 0x54ee83c->0x3ee69c0
+ A 0x54ee960->0x54ef7b0
+ C 0x54ee9f5->0x4472ea0
+ predicates 54ee6e0/je(test rax, rax) 54ee755/jne(test rax, rax) 54ee765/je(cmp rbx, r12) 54ee782/je(test r13, r13) 54ee788/jne(cmp r13, 1) 54ee7c0/jne(cmp eax, 0xffff) 54ee7e5/je(cmp rbx, 1) 54ee7ea/je(test rbx, rbx) 54ee844/jne(test rax, rax) 54ee87a/je(cmp eax, 0xffff) 54ee8e2/je(test rax, rax) 54ee9b9/je(cmp qword ptr [r14 + 0x1340], 0)
+ 310 paths agree; 340 market JNE inverted: HMHMC -> HMC
+ zero count: 0x54eec50 slot=0x64df6a0
+ 0x54ee74d wrong callee 0x3ee69c0 rejected by singleton key offset
+ 0x54ee83c wrong callee 0x3ee6740 rejected by singleton key offset

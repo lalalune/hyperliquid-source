@@ -2141,6 +2141,144 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-i3924-book-user-state-from-58c2440",
+   "label": "orderbook From impl turning UserStateSerde into BookUserState (serde from): take U or convert the legacy untriggered_orders L1Map row by row [market instance paired with PerpMarket by address order only; payload types are layout stand-ins] (0x58c2440)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 93070400,
+   "end": 93070831,
+   "target_body_sha256": "fdbab43a77bfeb51417356e507eb0a1d7f107fa3e600762e51cec587af231211",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-book-user-state-from/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 431,
+    "body_sha256": "10e098cfac3b2b476a51522de1ad0435395faa78f4835f12dbd9f8948b935400"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-book-user-state-from/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-book-user-state-from/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-book-user-state-from-58c25f0",
+   "label": "orderbook From impl turning UserStateSerde into BookUserState (serde from): take U or convert the legacy untriggered_orders L1Map row by row [market instance paired with SpotMarket by address order only; payload types are layout stand-ins] (0x58c25f0)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 93070832,
+   "end": 93071263,
+   "target_body_sha256": "4897d58fe6efd9cddab4fc564fde79492d7124e17be541b624291e5a677a2504",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-book-user-state-from/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 431,
+    "length": 431,
+    "body_sha256": "10e098cfac3b2b476a51522de1ad0435395faa78f4835f12dbd9f8948b935400"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-book-user-state-from/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-book-user-state-from/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-u64-set-from-iter-53497f0",
+   "label": "alloc (rustc 1.95.0 sysroot) BTreeSet<u64>::from_iter of the dex-registry key-set GenericShunt (caller 0x50f9920): collect to Vec, insertion sort up to 20 keys, driftsort_main through the GOT, bulk build [iterator is a layout stand-in] (0x53497f0)",
+   "component": "dex-registry",
+   "dependency": "rust-alloc",
+   "target": "node115",
+   "start": 87332848,
+   "end": 87333328,
+   "target_body_sha256": "cb12f0f4b00934cac769de5140005749c7e84a7da48209b4a7ef0334f4607f69",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-u64-set-from-iter/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 480,
+    "body_sha256": "3a7a4be1e25f5dbca0b10fe3c897bf5183488b727850f93f8e38f1d186da3e83"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-u64-set-from-iter/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-u64-set-from-iter/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-u64-set-from-iter-5347b00",
+   "label": "alloc (rustc 1.95.0 sysroot) BTreeSet<u64>::from_iter of the dex-registry key-set GenericShunt (caller 0x50fb0e0): collect to Vec, insertion sort up to 20 keys, driftsort_main through the GOT, bulk build [iterator is a layout stand-in] (0x5347b00)",
+   "component": "dex-registry",
+   "dependency": "rust-alloc",
+   "target": "node115",
+   "start": 87325440,
+   "end": 87325920,
+   "target_body_sha256": "87fc04c1043d5538ae9efdbf9d56fe6c266da5db02f89859b5d43198e972e7d9",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-u64-set-from-iter/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 480,
+    "length": 480,
+    "body_sha256": "3a7a4be1e25f5dbca0b10fe3c897bf5183488b727850f93f8e38f1d186da3e83"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-u64-set-from-iter/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-u64-set-from-iter/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-log-fields-drop-51c16d0",
+   "label": "core (rustc 1.95.0) drop glue of a node-runtime struct of eight 0xc8-byte fields, each dropped out of line, the last by tail call [layout representative; field types not rebuilt] (0x51c16d0)",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "target": "node115",
+   "start": 85726928,
+   "end": 85727168,
+   "target_body_sha256": "2152cfb599f289e065d9ce8a443093f23360931efbe7223f69e80d95cbab9806",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-log-fields-drop/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 240,
+    "body_sha256": "8a88ba7784009d2a5cdf7e880d8da5432388bed68f4bbad28981ea2b5c55d79f"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-log-fields-drop/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-log-fields-drop/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
   }
  ]
 }

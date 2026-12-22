@@ -1,0 +1,66 @@
+RE-012 #3921 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 python3 -B research/work-items/RE-012-node115-i3921-b/replay.py
+fde 26eb830..26eba5f insns=135
+fde 26ebe80..26ec0f7 insns=153
+fde 26ec100..26ec2ad insns=100
+fde 273bf30..273ebc0 insns=2238
+fde 2e3ed10..2e414d3 insns=1723
+fde 2b6cb40..2b6cd1b insns=124
+fde 26f3fc0..26f4630 insns=368
+fde 26ae950..26aeaf1 insns=122
+fde 2eabb50..2eabcde insns=96
+273c03f fileSnapshot.outPath +0x0 -> 26eb830
+273c063 fileSnapshot.includeHeightInOutput +0x38 -> 26ec100
+273c1dd perpAnnotation.coin +0x8 -> 26eb830
+273c699 marginTable.dex +0x8 -> 26eb830
+273c8d0 vaultSummaries.leader +0x8 -> 26ebe80
+273ca5d settledOutcome.only_use_db +0x10 -> 26ec100
+273cb3b frontendOpenOrders.dex +0x8 -> 26eb830
+273cc2f settledQuestion.only_use_db +0x10 -> 26ec100
+273cd02 spotMeta.includeDebugDetails +0x8 -> 26ec100
+273ce9d activeAssetData.coin +0x8 -> 26eb830
+273cf7b openOrders.dex +0x8 -> 26eb830
+273d308 meta.dex +0x8 -> 26eb830
+273d3e6 clearinghouseState.dex +0x8 -> 26eb830
+273d4a3 webData2.user +0x8 -> 26ebe80
+273d560 perpsAtOpenInterestCap.dex +0x8 -> 26eb830
+273da1f outcomeDeployerLimits.venue +0x8 -> 26eb830
+273dafd subAccounts.dex +0x8 -> 26eb830
+273dc74 spotClearinghouseState.ignorePortfolioMargin +0x8 -> 26ec100
+273ddee perpDexLimits.dex +0x8 -> 26eb830
+273e46c perpDexStatus.dex +0x8 -> 26eb830
+00 equal layout 104 24 96 80 8
+01 equal 2 1 22 [9223372036854775811, 0, 1, 0] 0 []
+02 equal 2 1 11 [9223372036854775811, 0, 1, 0] 1 [22]
+03 equal 2 1 11 [9223372036854775811, 0, 1, 0] 1 [22]
+04 equal 2 1 11 [9223372036854775811, 0, 1, 0] 1 [22]
+05 equal 2 1 11 [9223372036854775811, 0, 1, 0] 1 [22, 55]
+06 equal 2 1 22 [9223372036854775811, 2, 77, 2] 0 []
+07 equal 2 1 11 [9223372036854775811, 2, 77, 2] 1 [22]
+08 equal 2 1 11 [9223372036854775811, 2, 77, 2] 1 [22]
+09 equal 2 1 11 [9223372036854775811, 2, 77, 2] 1 [22]
+10 equal 2 1 11 [9223372036854775811, 2, 77, 2] 1 [22, 55]
+11 equal 2 1 22 [9223372036854775808, 0, 0, 0] 0 []
+12 equal 2 1 11 [9223372036854775808, 0, 0, 0] 1 [22]
+13 equal 2 1 11 [9223372036854775808, 0, 0, 0] 1 [22]
+14 equal 2 1 11 [9223372036854775808, 0, 0, 0] 1 [22]
+15 equal 2 1 11 [9223372036854775808, 0, 0, 0] 1 [22, 55]
+16 equal 2 1 22 [9223372036854775811, 42, 77, 42] 0 []
+17 equal 2 1 11 [9223372036854775811, 42, 77, 42] 1 [22]
+18 equal 2 1 11 [9223372036854775811, 42, 77, 42] 1 [22]
+19 equal 2 1 11 [9223372036854775811, 42, 77, 42] 1 [22]
+20 equal 2 1 11 [9223372036854775811, 42, 77, 42] 1 [22, 55]
+21 equal 2 1 22 [9223372036854775809, 0, 0, 0] 0 []
+22 equal 2 1 11 [9223372036854775809, 0, 0, 0] 1 [22]
+23 equal 2 1 11 [9223372036854775809, 0, 0, 0] 1 [22]
+24 equal 2 1 11 [9223372036854775809, 0, 0, 0] 1 [22]
+25 equal 2 1 11 [9223372036854775809, 0, 0, 0] 1 [22, 55]
+26 equal 2 1 22 [9223372036854775809, 1, 0, 0] 0 []
+27 equal 2 1 11 [9223372036854775809, 1, 0, 0] 1 [22]
+28 equal 2 1 11 [9223372036854775809, 1, 0, 0] 1 [22]
+29 equal 2 1 11 [9223372036854775809, 1, 0, 0] 1 [22]
+30 equal 2 1 11 [9223372036854775809, 1, 0, 0] 1 [22, 55]
+reject reply offset 26f41e3 0f114308 -> 0f114300 KeyError
+reject writer reload 26ec1fc f30f6f442428 -> f30f6f442420 KeyError
+reject None tag 26f43d4 48b80500000000000080 -> 48b80400000000000080 AssertionError
+reject drop branch 26ec23a 740a -> 750a AssertionError
+reject adapter destination 2b6cd05 e8b672b8ff -> e8b672b8fe AssertionError

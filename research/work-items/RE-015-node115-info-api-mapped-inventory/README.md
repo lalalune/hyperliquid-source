@@ -23,17 +23,17 @@ This packet unifies all binary-backed `info-api` inventories directly against ra
 | Metric | Count |
 | --- | ---: |
 | Legacy closure Location FDEs (`RE-015-node115-info-api-closure`) | 131 |
-| Live registered `info-api` byte-windows (`0` extent mismatches) | 582 (`282,390 B`) |
+| Live registered `info-api` byte-windows (`0` extent mismatches) | 592 (`290,752 B`) |
 | Dispatcher-map FDEs (`0x29738e0`, `0x29ebca0`, 53 vtables) | 79 |
 | Query-chain FDEs (outer/inner polls, locked wrappers, timed closures) | 184 |
 | State-pointer reader FDEs | 21 |
 | `InfoResponse::serialize` wrapper / inner serializer FDEs (`0x2f00c30`, 55 jt entries) | 53 / 53 |
-| `src/`-cited FDEs across 7 crate paths | 80 |
-| Strictly `info-api`-bracketed residual `.eh_frame` FDEs | 23 |
-| **Unified `info-api`-owned `.eh_frame` FDEs** | **678 (`511,187 B`)** |
-| Owned non-panicking FDEs (outside 131 panic-Location FDEs) | 547 |
+| `src/`-cited FDEs across 7 crate paths | 89 |
+| Strictly `info-api`-bracketed residual `.eh_frame` FDEs | 22 |
+| **Unified `info-api`-owned `.eh_frame` FDEs** | **687 (`519,986 B`)** |
+| Owned non-panicking FDEs (outside 131 panic-Location FDEs) | 556 |
 | Sibling-owned FDEs cleanly excluded (`registered_elsewhere`) | 89 (`124,565 B`) |
-| Total inventory rows (`inventory.tsv`) | 767 |
+| Total inventory rows (`inventory.tsv`) | 776 |
 | Verified `.data.rel.ro` Locations / `InfoRequest` variants | 43/43 / 55/55 |
 | Verified `.rodata` literals / `.text` instruction anchors | 14/14 / 4/4 |
 | Verified `.rodata` jump tables (`0x5f45d0`, `0x5fff80`, `0x600060`, `0x600a70`, `0x642598`) | 5/5 (277 entries) |
@@ -67,6 +67,15 @@ and before the push on three vault-summary windows (`0x230f770`, `0x294ef80`, `0
 (RE-001-node115-function-owners) names `0x3dd4ec0` an l1-shared lead (one first-party caller) and leaves `0x57cdcf0`
 unknown; both inherited info-api from their source windows, so this inventory counts them only because they are
 registered under info-api.
+
+On 19 December the lead moved eight windows to orderbook (`0x23db9b0`, `0x23dbe90`, `0x23de9f0`,
+`0x23de360`, `0x234e5f0`, `0x236a2e0`, `0x2427800`, `0x2427470`). They are shared order-row renderers
+that orderbook, risk and action paths also call (RE-015-node115-info-api-order-render-owners). They left the inventory.
+`--generate` then gives 592 registered windows (`290,752 B`), 687 owned FDEs (`519,986 B`, 556 non-panicking),
+89 registered elsewhere and 776 rows. This folds in eight windows registered after the snapshot (`0x230c250`,
+`0x2351960`, `0x23d3510`, `0x23d3800`, `0x23ddd90`, `0x2df1660`, `0x2ee8d20`, `0x2f0eeb0`) and new `src/`
+citations. `0x23ddd90` (node115-xcopy-23ddd90) is a copy of an orderbook window and is still listed as info-api until
+the hourly copy job sets its owner again from its callers. `0x2df1660` carries the rust-core dependency tag.
 
 Since 18 December the check no longer fails when info-api windows are registered after the snapshot. It prints
 `registered_after_snapshot=N` and still requires every such window to start an exact `.eh_frame` FDE. All other

@@ -36,3 +36,12 @@ Isolated unittest discovery: 1 files attempted; 0 failed.
 $ python3 -B research/work-items/RE-002-node115-trading-state-encoders/rebuild.py
 {"by_caller": 2, "by_code": 127, "by_literals": 40, "bytes": 106616, "checked_operands": 210, "distinct_bodies": 42, "first-party bytes": 40474, "first-party functions": 41, "functions": 169, "raw_equal": 99823, "recorded_operands": 1722, "vendored-crates bytes": 66142, "vendored-crates functions": 128}
 rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+== 2026-12-19: clean build after AbstractionKind got payload variants in l/src/wrapped.rs (result lines; cargo progress left out) ==
+$ CARGO_INCREMENTAL=0 python3 -B research/work-items/RE-002-node115-trading-state-encoders/rebuild.py --build <new dir> --write
+{"by_caller": 2, "by_code": 127, "by_literals": 46, "bytes": 113453, "checked_operands": 243, "distinct_bodies": 44, "first-party bytes": 47311, "first-party functions": 47, "functions": 175, "raw_equal": 106223, "recorded_operands": 1818, "vendored-crates bytes": 66142, "vendored-crates functions": 128}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+registered functions, bytes: 175 113453
+== 2 records were removed afterwards, because another packet had registered those functions first; the bodies were repacked ==
+$ python3 -B research/work-items/RE-002-node115-trading-state-encoders/rebuild.py
+{"by_code": 130, "by_literals": 46, "bytes": 113915, "checked_operands": 243, "distinct_bodies": 44, "first-party bytes": 47773, "first-party functions": 48, "functions": 176, "raw_equal": 106657, "recorded_operands": 1825, "vendored-crates bytes": 66142, "vendored-crates functions": 128}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}

@@ -48,15 +48,15 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 69,516,581/83,719,936 | 83.03468% |
-| Target .text bytes raw-equal | 66,655,815/83,719,936 | 79.61761% |
-| Target .text bytes relocation-qualified | 69,456,675/83,719,936 | 82.96312% |
+| Target .text bytes compared | 69,521,113/83,719,936 | 83.04009% |
+| Target .text bytes raw-equal | 66,660,035/83,719,936 | 79.62265% |
+| Target .text bytes relocation-qualified | 69,461,207/83,719,936 | 82.96854% |
 | Non-.text file-backed bytes compared | 6,650,918/22,176,096 | 29.99138% |
 | Non-.text file-backed bytes raw-equal | 6,650,918/22,176,096 | 29.99138% |
-| Whole-ELF bytes compared | 76,167,499/105,896,032 | 71.92668% |
-| Whole-ELF bytes raw-equal | 73,306,733/105,896,032 | 69.22519% |
+| Whole-ELF bytes compared | 76,172,031/105,896,032 | 71.93096% |
+| Whole-ELF bytes raw-equal | 73,310,953/105,896,032 | 69.22918% |
 | First-party .text bytes compared | 20,142,104/83,719,936 | 24.05891% |
-| Indexed unwind starts with a comparison window at the same address | 128,207/135,313 | 94.74847% |
+| Indexed unwind starts with a comparison window at the same address | 128,218/135,313 | 94.75660% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 386/386 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,901/13,029 | 99.02% |
@@ -81,7 +81,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,687,521/6,840,117 (97.77%) | 5,684/10,616 (53.54%) | 10,615/10,616 (99.99%) |
+| node115 | rust-alloc | 6,691,741/6,844,649 (97.77%) | 5,684/10,627 (53.49%) | 10,626/10,627 (99.99%) |
 | node115 | rust-core | 7,229,581/7,439,755 (97.17%) | 9,961/20,265 (49.15%) | 20,260/20,265 (99.98%) |
 | node115 | rust-std | 495,003/514,633 (96.19%) | 567/1,235 (45.91%) | 1,233/1,235 (99.84%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -151,11 +151,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 69,516,581/83,719,936 bytes (83.03468%). Raw-equal positions: 66,655,815/83,719,936 (79.61761%). Whole ELF reproduced: no.
+Compared .text: 69,521,113/83,719,936 bytes (83.04009%). Raw-equal positions: 66,660,035/83,719,936 (79.62265%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,650,918/22,176,096 bytes (29.99138%). Raw-equal positions: 6,650,918/22,176,096 (29.99138%).
 
-Of 135,313 node #115 unwind-index entries, 128,207 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 128,218 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2545,6 +2545,17 @@ Of 135,313 node #115 unwind-index entries, 128,207 start at the address of a com
 | [VecDeque<([u8; 20], sender handle, u64)>::retain_mut, !set.contains(k) (0x57f1880)](../research/work-items/RE-001-i3917-bridge-retain-predicates/records.json) | `0x57f1880..0x57f1d60` | first-party clean-room rebuild | 1,214/1,248 (97.28%) |
 | [VecDeque<(u64, row with an L1Map and a time)>::retain_mut calling an out-of-line expiry closure (0x57f1d60)](../research/work-items/RE-001-i3917-bridge-retain-predicates/records.json) | `0x57f1d60..0x57f2014` | first-party clean-room rebuild | 656/692 (94.80%) |
 | [VecDeque<([u8; 20], 88-byte row)>::retain_mut, !set.contains(k) (0x57f2020)](../research/work-items/RE-001-i3917-bridge-retain-predicates/records.json) | `0x57f2020..0x57f260c` | first-party clean-room rebuild | 1,457/1,516 (96.11%) |
+| [BTreeSet<u64>::from_iter over the first u64 of 32-byte slice rows: collect, inlined insertion sort, bulk build (0x5345a40)](../research/work-items/RE-001-i3917-bridge-selection-sets/records.json) | `0x5345a40..0x5345c9a` | first-party clean-room rebuild | 574/602 (95.35%) |
+| [BTreeSet<&u32>::from_iter over a 160-byte iterator: collect, sort, bulk build (0x5345ca0)](../research/work-items/RE-001-i3917-bridge-selection-sets/records.json) | `0x5345ca0..0x5345d97` | first-party clean-room rebuild | 217/247 (87.85%) |
+| [BTreeSet<u64>::from_iter over a 152-byte iterator: collect, inlined insertion sort, bulk build (0x5346040)](../research/work-items/RE-001-i3917-bridge-selection-sets/records.json) | `0x5346040..0x5346214` | first-party clean-room rebuild | 441/468 (94.23%) |
+| [BTreeSet<[u8; 20]>::from_iter over a 96-byte iterator: collect, sort, inlined bulk build (0x5346790)](../research/work-items/RE-001-i3917-bridge-selection-sets/records.json) | `0x5346790..0x534693b` | first-party clean-room rebuild | 393/427 (92.04%) |
+| [BTreeSet<[u8; 4]>::from_iter (big-endian byte order, as Ipv4Addr) over a 72-byte iterator: collect, sort, bulk build (0x5346a40)](../research/work-items/RE-001-i3917-bridge-selection-sets/records.json) | `0x5346a40..0x5346bd3` | first-party clean-room rebuild | 369/403 (91.56%) |
+| [BTreeSet<u64>::from_iter over an 80-byte iterator: collect, inlined insertion sort, bulk build (0x5346be0)](../research/work-items/RE-001-i3917-bridge-selection-sets/records.json) | `0x5346be0..0x5346dc9` | first-party clean-room rebuild | 466/489 (95.30%) |
+| [BTreeSet<&u64>::from_iter over an 80-byte iterator: collect, sort, bulk build (0x5346dd0)](../research/work-items/RE-001-i3917-bridge-selection-sets/records.json) | `0x5346dd0..0x5346edc` | first-party clean-room rebuild | 242/268 (90.30%) |
+| [BTreeSet<u64>::from_iter over an 80-byte iterator: collect, inlined insertion sort, bulk build (0x5346fe0)](../research/work-items/RE-001-i3917-bridge-selection-sets/records.json) | `0x5346fe0..0x53471c9` | first-party clean-room rebuild | 466/489 (95.30%) |
+| [BTreeSet<u64>::from_iter over a 152-byte iterator: collect, inlined insertion sort, bulk build (0x53483d0)](../research/work-items/RE-001-i3917-bridge-selection-sets/records.json) | `0x53483d0..0x53485a4` | first-party clean-room rebuild | 441/468 (94.23%) |
+| [BTreeSet<&u64>::from_iter over an 80-byte iterator: collect, sort, bulk build (0x5348e90)](../research/work-items/RE-001-i3917-bridge-selection-sets/records.json) | `0x5348e90..0x5348f9c` | first-party clean-room rebuild | 242/268 (90.30%) |
+| [BTreeSet<[u8; 4]>::from_iter (big-endian byte order, as Ipv4Addr) over a 72-byte iterator: collect, sort, bulk build (0x5349480)](../research/work-items/RE-001-i3917-bridge-selection-sets/records.json) | `0x5349480..0x5349613` | first-party clean-room rebuild | 369/403 (91.56%) |
 | [Optional block cleanup model, original type unknown (release)](../research/work-items/RE-008-i3926-block-unwind/records.json) | `0x4f2d880..0x4f2d8b2` | rustc 1.95.0 ThinLTO unplaced compiler section | 44/50 (88.00%) |
 | [Optional block cleanup model, original type unknown (release)](../research/work-items/RE-008-i3926-block-unwind/records.json) | `0x4f30cd0..0x4f30d02` | rustc 1.95.0 ThinLTO unplaced compiler section | 44/50 (88.00%) |
 | [_ZN10alloy_eips7eip484416fake_exponential17hfa93ea3eb85b1abcE (0x14258d0) [harness symbol; code and data equal to the node115-vendor-census-build2 rebuild]](../research/work-items/RE-002-node115-data-equal-functions/windows.json) | `0x14258d0..0x14268dc` | committed-harness rebuild with equal data objects | 4,076/4,108 (99.22%) |

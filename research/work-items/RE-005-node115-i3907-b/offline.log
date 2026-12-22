@@ -1,0 +1,29 @@
+RE-005 #3907 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+LSDA 0x3ef2dc ff9b21011c00e9010000e9010dcb0500f601d8030000ce0508de0501d6050e0000 protected +233..246 -> +715 cleanup
+582b5e6 e8b5542a00 -> 5ad0aa0
+5ad0b5f e8ccf72eff -> 4dc0330
+4dc039c e8bf693a00 -> 5166d60
+5166e25 e84609b6ff -> 4cc7770
+5ad0b91 e8aa5431ff -> 4de6040
+5ad0d71 e81a840500 -> 5b29190
+5ad0d79 e8d2fc9100 -> 63f0a50
+5ad0d56 e835cd70ff -> 51dda90
+5b29226 e865486bff -> 51dda90
+inline = unwind [1, 0, 'root', 'height', 1, 0, 'root', 'height', 'len'] fanout 12 node sizes 1024 1120
+free slot 64df4a0 RELATIVE -> 635de30
+rejected 5ad0d72 xor 01 landing call 0x5ad0d71
+rejected 5b29208 xor 08 count aliases back height iterator state
+rejected 5ad0d64 xor 01 loop polarity 0x5ad0d64
+rejected 51ddcac xor 08 ascent size size disagreement
+rejected 51ddca4 xor 02 parent index aliases length 0x51ddca0
+rustc 1.95.0 (59807616e 2026-04-14)
+143 walk 13 node frees equal, first/last raw 12:1024 24:1024 ... 108:1024 120:1024 132:1024 144:1024 144:1120
+143 error 13 node frees equal, first/last raw 1:1024 1:1024 ... 1:1024 1:1024 1:1024 1:1024 1:1120
+143 unwind 13 node frees equal, first/last raw 1:1024 1:1024 ... 1:1024 1:1024 1:1024 1:1120 1:56
+1727 walk 157 node frees equal, first/last raw 12:1024 24:1024 ... 1704:1024 1716:1024 1728:1024 1728:1120 1728:1120
+1727 error 157 node frees equal, first/last raw 1:1024 1:1024 ... 1:1024 1:1024 1:1024 1:1120 1:1120
+1727 unwind 157 node frees equal, first/last raw 1:1024 1:1024 ... 1:1024 1:1024 1:1120 1:1120 1:56
+20735 walk 1885 node frees equal, first/last raw 12:1024 24:1024 ... 20724:1024 20736:1024 20736:1120 20736:1120 20736:1120
+20735 error 1885 node frees equal, first/last raw 1:1024 1:1024 ... 1:1024 1:1024 1:1120 1:1120 1:1120
+20735 unwind 1885 node frees equal, first/last raw 1:1024 1:1024 ... 1:1024 1:1120 1:1120 1:1120 1:56
+rejected same-stride K24 (12, 1072) (144, 1168) expected (12, 1024) (144, 1120)

@@ -20,8 +20,9 @@ and is not part of the log.)
   `with_struct_map()`; o1n and s0..s5 without). `verify.py --build` compares every compiled function of a published
   crate (rmp-serde, serde_core) with each node 115 function that has no window yet: whole FDE extent equal outside
   relocations, at least 128 fixed bytes, every relocation consistent with the compiled symbol.
-- 41 node 115 functions agree, from 12 distinct compiled bodies. All are `collect_seq` with writer `Vec<u8>`. The map
-  forms go through `indexmap::map::serde_seq` and call `(&K, &V)::serialize` out of line:
+- 61 node 115 functions agree, from 16 distinct compiled bodies. 41 of them (12 bodies, table below) are `collect_seq`
+  with writer `Vec<u8>` and had no window before. The other 20 (4 bodies, second table) had only an automatic copy entry
+  and are now registered from this compiled source. The map forms go through `indexmap::map::serde_seq` and call `(&K, &V)::serialize` out of line:
 
 | bytes | copies | starts | sequence (stand-in types) | bucket stride, key offset |
 |---|---|---|---|---|
@@ -38,10 +39,26 @@ and is not part of the log.)
 | 492 | 3 | 0x2213fe0 0x4174bc0 0x52bd770 | `&VecDeque` of 8-byte elements (`VecDeque<u64>`), loop in an out-of-line `try_fold` | 8 |
 | 510 | 3 | 0x21ff1b0 0x4172120 0x52bc710 | `&VecDeque` of 32-byte elements (`VecDeque<R4>`), loop in an out-of-line `try_fold` | 32 |
 
-- A second build and a build of the packet copied below another root reproduce 41 of 41 records. The same harness
-  built with one codegen unit reproduces 0 of 41.
-- `--register` adds 41 windows (30,374 bytes; 28,653 raw-equal, the rest in relocation fields) to
-  `research/byte-windows/dep-vendored-crates-06.json`. None was registered before; `overlaps.py` prints nothing.
+- Functions that had only an automatic copy entry (`node115-xcopy-*`, `node115-dcopy-*`, which reuse the compiled body
+  of another window) are searched as well. 20 agree with this build:
+
+| bytes | copies | starts | compiled function | replaced entries (component kept) |
+|---|---|---|---|---|
+| 589 | 10 | 0x21fd150 0x2242b80 0x2246990 0x224b440 0x4175910 0x4177e10 0x5280b80 0x52921f0 0x52b7b50 0x52eb140 | owned-writer `collect_seq` over a `&BTreeSet` (stand-in element type), `btree::Iter::next` out of line | xcopy, risk |
+| 453 | 6 | 0x228a860 0x2290380 0x41c1df0 0x41c33f0 0x5315a00 0x531a7a0 | serde_core `(T0, T1)::serialize` (pair element of the IndexMap forms) | dcopy, dex-registry |
+| 316 | 3 | 0x531f560 0x531fff0 0x5321a20 | rmp-serde `Tuple::serialize_element` | dcopy, foundation |
+| 796 | 1 | 0x4ecced0 | `<rmp_serde::encode::Error as Debug>::fmt` | xcopy, node-runtime |
+
+- A second build and a build of the packet copied below another root reproduce 61 of 61 records. The same harness
+  built with one codegen unit reproduces 0 of 61.
+- `--register` registers 61 windows (40,726 bytes; 38,282 raw-equal, the rest in relocation fields) in
+  `research/byte-windows/dep-vendored-crates-06.json`: the 41 earlier windows (30,374 bytes) and 20 that replace the
+  automatic copy entries above (10,352 bytes), which it removes from `exact-copies.json` and
+  `exact-copies-differing-callees.json`. Those 10,352 bytes were already counted through the copy entries, so they
+  add no new coverage; only their source changes to a compiled body. `overlaps.py` prints nothing.
+- The 589-byte form was out of reach in earlier exploratory builds, which all set the codegen-unit count through
+  `CARGO_PROFILE_RELEASE_CODEGEN_UNITS`; that changes cargo metadata hashes and with them the codegen-unit merge.
+  This harness leaves the count at its default.
 
 ## Inference
 

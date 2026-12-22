@@ -31,7 +31,10 @@ added 24 tables and 26 other read-only objects. The
 [diagnostic comparison](../RE-005-i3907-serialization-diagnostic-objects/)
 covers the remaining 33 read-only destinations, 12 panic Locations
 and the 48-byte PadAdapter vtable. All three updates used
-`refs.py --write` to refresh only the `covered_by` column.
+`refs.py --write` to refresh only the `covered_by` column. The check compares every column except
+`covered_by`, so a later data window elsewhere no longer fails it; the last
+block of the offline log is the check on 2026-12-22 (113 of 113 .rodata and
+27 of 27 .data.rel.ro destinations covered).
 
 Inferences at the initial inventory
 ------------------------------------------

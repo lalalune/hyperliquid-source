@@ -339,6 +339,17 @@ begin with the new one.
   rows of moved-windows.tsv. Ids, extents, labels, sources and evidence are unchanged. That the types are exchange's comes from owners.tsv.gz
   (rule own-type); this review did not test the type owners again.
 
+- orderbook-lead review (issue 3915, 2026-12-19) applied the dependency-tag rule to 71 of the 82 orderbook rows of proposed-moves.tsv
+  with this kind (222,323 B): decoders of Trigger, Half, OrderBuilderInfo, LevelSummary, Level, TwapTriggerWire, TwapDetailsWire,
+  TriggerWireSerde, CancelByCloid, Cancel, TwapTracker and OpenOrderTracker go from foundation (70) and action-wire (1), each with the
+  vendored-crates tag, to orderbook without a tag. [orderbook_moves.py](orderbook_moves.py) is exchange_moves.py with two changes: a row
+  moves only when its own owners.tsv.gz row is `component:orderbook` by rule `own-type`, and a row that fails a check is printed as a
+  kept lead instead of stopping the run. Every moved body has a RIP-relative load that reaches its own type's derive string, through a
+  .data.rel.ro slot filled by an R_X86_64_RELATIVE relocation. Kept as leads (11): PriorityKey x3 and CloidTracker x3 (owners.tsv
+  `type-unsettled`), UserCloidTracker x2 and CloidTracker x2 (owners.tsv `crate:serde_json` by registered symbol), and the 25-byte
+  `Entry` body 0x24202c0, which loads no derive string. Output: orderbook-lead-moves.log; the moves are rows of moved-windows.tsv.
+  Ids, extents, labels, sources and evidence are unchanged; type ownership comes from owners.tsv.gz and was not retested here.
+
 - action-wire-lead review (issue 3912, 2026-12-17) moved 6 windows from foundation (`vendored-crates` tag) to action-wire, appended to
   `moved-windows.tsv`: the `VoteGlobalAction` decoders `0x2871710`, `0x4686df0`, `0x534f7a0` and the `ValidatorL1VoteAction` decoders
   `0x2888ae0`, `0x4694200`, `0x50b9730` (RE-008-alt-global-votes). The census tags derive visitors as serde code unless their `.rodata`

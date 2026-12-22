@@ -7,3 +7,13 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node
 === Offline rebuild & verify ===
     Finished `release` profile [optimized] target(s) in 38.70s
 Verified 1 complete first-party assets FDE(s) (915 B, raw_equal=867 B / 94.75%)
+
+== 2026-12-19 offline rebuild from repo sources (rust_decimal shim over src/hl-node/vendor) and operand-content audit (wire_qty.rs:29:48)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-wire-qty-decimal-string/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-wire-qty-decimal-string $T/x86_64-unknown-linux-gnu/release/deps
+0x41c57f0 915 node115-re004-wireqty-assets-41c57f0 ok _ZN11hl_wq115_l18wire_qty18wire_qty_to_string17h19010137c7073686E 12
+path prefix differs: /usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/string.rs -> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs
+windows 1 checked 1 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-node115-wire-qty-decimal-string/census.py --verify --rebuild
+Verified 1 complete first-party assets FDE(s) (915 B, raw_equal=867 B / 94.75%)

@@ -1,0 +1,15 @@
+[package]
+name="register-asset-quote"
+version="0.1.0"
+edition="2021"
+license="MIT"
+publish=false
+
+[lib]
+path="lib.rs"
+
+[dependencies]
+dex-registry={path="../../../src/dex-registry"}
+node115-price-core={path="../../../src/node115-price-core"}
+
+[workspace]

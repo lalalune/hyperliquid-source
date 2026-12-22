@@ -1,0 +1,230 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "tags": {
+    "0x6460f28": {
+      "tag": "VaultRelationship::normal",
+      "source_va": "0x8c00",
+      "index": 0,
+      "fde_lea_bytes": [
+        "0x2ed8c30",
+        "0x2ed8cb5",
+        "488d0d6c825803"
+      ],
+      "rejected_neighbor": "0x6460f50",
+      "relocations": [
+        {
+          "offset": 0,
+          "kind": 8,
+          "addend": 6561304,
+          "width": 8
+        },
+        {
+          "offset": 16,
+          "kind": 8,
+          "addend": 6561321,
+          "width": 8
+        }
+      ]
+    },
+    "0x6460f50": {
+      "tag": "VaultRelationship::child",
+      "source_va": "0x8c40",
+      "index": 1,
+      "fde_lea_bytes": [
+        "0x2ed8c30",
+        "0x2ed8c7b",
+        "488d0dce825803"
+      ],
+      "rejected_neighbor": "0x6460f78",
+      "relocations": [
+        {
+          "offset": 0,
+          "kind": 8,
+          "addend": 6561304,
+          "width": 8
+        },
+        {
+          "offset": 16,
+          "kind": 8,
+          "addend": 6561327,
+          "width": 8
+        }
+      ]
+    },
+    "0x6460f78": {
+      "tag": "VaultRelationship::parent",
+      "source_va": "0x8c68",
+      "index": 2,
+      "fde_lea_bytes": [
+        "0x2ed8c30",
+        "0x2ed8d3f",
+        "488d0d32825803"
+      ],
+      "rejected_neighbor": "0x6460f50",
+      "relocations": [
+        {
+          "offset": 0,
+          "kind": 8,
+          "addend": 6561304,
+          "width": 8
+        },
+        {
+          "offset": 16,
+          "kind": 8,
+          "addend": 6561206,
+          "width": 8
+        }
+      ]
+    },
+    "0x64612a0": {
+      "tag": "FAssetPosition::oneWay",
+      "source_va": "0x8bc0",
+      "index": 0,
+      "fde_lea_bytes": [
+        "0x2ee20a0",
+        "0x2ee20de",
+        "488d0dbbf15703"
+      ],
+      "rejected_neighbor": "0x64612c8",
+      "relocations": [
+        {
+          "offset": 0,
+          "kind": 8,
+          "addend": 6562649,
+          "width": 8
+        },
+        {
+          "offset": 16,
+          "kind": 8,
+          "addend": 6562663,
+          "width": 8
+        }
+      ]
+    },
+    "0x64612c8": {
+      "tag": "UserRole::missing",
+      "source_va": "0x8ae0",
+      "index": 0,
+      "fde_lea_bytes": [
+        "0x2ee27b0",
+        "0x2ee27fe",
+        "488d0dc3ea5703"
+      ],
+      "rejected_neighbor": "0x64612f0",
+      "relocations": [
+        {
+          "offset": 0,
+          "kind": 8,
+          "addend": 4561936,
+          "width": 8
+        },
+        {
+          "offset": 16,
+          "kind": 8,
+          "addend": 6562729,
+          "width": 8
+        }
+      ]
+    },
+    "0x64612f0": {
+      "tag": "UserRole::user",
+      "source_va": "0x8b20",
+      "index": 1,
+      "fde_lea_bytes": [
+        "0x2ee27b0",
+        "0x2ee29b9",
+        "488d0d30e95703"
+      ],
+      "rejected_neighbor": "0x6461318",
+      "relocations": [
+        {
+          "offset": 0,
+          "kind": 8,
+          "addend": 4561936,
+          "width": 8
+        },
+        {
+          "offset": 16,
+          "kind": 8,
+          "addend": 4562852,
+          "width": 8
+        }
+      ]
+    },
+    "0x6461318": {
+      "tag": "UserRole::agent",
+      "source_va": "0x8b48",
+      "index": 2,
+      "fde_lea_bytes": [
+        "0x2ee27b0",
+        "0x2ee28c8",
+        "488d0d49ea5703"
+      ],
+      "rejected_neighbor": "0x6461340",
+      "relocations": [
+        {
+          "offset": 0,
+          "kind": 8,
+          "addend": 4561936,
+          "width": 8
+        },
+        {
+          "offset": 16,
+          "kind": 8,
+          "addend": 6562736,
+          "width": 8
+        }
+      ]
+    },
+    "0x6461340": {
+      "tag": "UserRole::vault",
+      "source_va": "0x8b70",
+      "index": 3,
+      "fde_lea_bytes": [
+        "0x2ee27b0",
+        "0x2ee297e",
+        "488d0dbbe95703"
+      ],
+      "rejected_neighbor": "0x6461368",
+      "relocations": [
+        {
+          "offset": 0,
+          "kind": 8,
+          "addend": 4561936,
+          "width": 8
+        },
+        {
+          "offset": 16,
+          "kind": 8,
+          "addend": 6562741,
+          "width": 8
+        }
+      ]
+    },
+    "0x6461368": {
+      "tag": "UserRole::subAccount",
+      "source_va": "0x8b98",
+      "index": 4,
+      "fde_lea_bytes": [
+        "0x2ee27b0",
+        "0x2ee283e",
+        "488d0d23eb5703"
+      ],
+      "rejected_neighbor": "0x6461340",
+      "relocations": [
+        {
+          "offset": 0,
+          "kind": 8,
+          "addend": 4561936,
+          "width": 8
+        },
+        {
+          "offset": 16,
+          "kind": 8,
+          "addend": 6562746,
+          "width": 8
+        }
+      ]
+    }
+  }
+}

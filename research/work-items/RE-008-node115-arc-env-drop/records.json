@@ -1,0 +1,319 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "note": "bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
+ "records": [
+  {
+   "start": 83053216,
+   "end": 83053364,
+   "start_va": "0x4f34aa0",
+   "label": "core (rustc 1.95.0) drop_in_place of a 16-byte enum {A(Arc<_> released by 0x5a8d7c0, Option<Arc<_>> released by 0x5a8b3e0), B(Arc<_> at +8 released by 0x5a8e7c0)}, null first word selects B; every Arc::drop_slow called through the GOT [layout-equivalent representative] (0x4f34aa0)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "callers 0x4fba28c and 0x4fba2db in 0x4fba210 (owners.tsv: foundation, inventory)",
+   "call_sites": [
+    "0x4fba28c",
+    "0x4fba2db"
+   ],
+   "source_symbol": "_ZN4core3ptr38drop_in_place$LT$arc_env_drop..Env$GT$17h73d7f2c37a65af64E",
+   "source_offset": 0,
+   "source_body_sha256": "02c5bc75c1a5538394501c8e8cb3bd041a549bdd4ee370ff8ee1ee2a0155209f",
+   "target_body_sha256": "9fdb8b67207f3cf697bf3ed344142fecb69e50f7d97937f9275162aaa3c58eb0",
+   "comparison": {
+    "bytes": 148,
+    "raw_equal_bytes": 124,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 124,
+    "equal_non_relocation_bytes": 124,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x1a got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hbcd4e3a185b62d1fE -> slot 0x64e4f98 RELATIVE 0x5a8d7c0 (160 B)",
+    "+0x3d got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd30c7b55e530d65E -> slot 0x64e4fa0 RELATIVE 0x5a8b3e0 (155 B)",
+    "+0x5b got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd32b6d39ee4b4406E -> slot 0x64e4cb8 RELATIVE 0x5a8e7c0 (57 B)",
+    "+0x82 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd30c7b55e530d65E -> slot 0x64e4fa0 RELATIVE 0x5a8b3e0 (155 B)",
+    "+0x8a code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol",
+    "+0x90 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 26,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hbcd4e3a185b62d1fE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 61,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd30c7b55e530d65E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 91,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd32b6d39ee4b4406E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 130,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd30c7b55e530d65E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 138,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 144,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 92161248,
+   "end": 92161396,
+   "start_va": "0x57e44e0",
+   "label": "core (rustc 1.95.0) drop_in_place of a 16-byte enum {A(Arc<_> released by 0x5a8d7c0, Option<Arc<_>> released by 0x5a8b3e0), B(Arc<_> at +8 released by 0x5a8e7c0)}, null first word selects B; every Arc::drop_slow called through the GOT [layout-equivalent representative] (0x57e44e0)",
+   "component": "transport",
+   "dependency": "rust-core",
+   "context": "callers 0x4e49490 (transport net_utils::tcp::typed decode of a 16-byte Drop payload) and 0x57d8f30",
+   "call_sites": [
+    "0x4e498f7",
+    "0x4e49922",
+    "0x4e49937",
+    "0x57d8f3c"
+   ],
+   "source_symbol": "_ZN4core3ptr38drop_in_place$LT$arc_env_drop..Env$GT$17h73d7f2c37a65af64E",
+   "source_offset": 0,
+   "source_body_sha256": "02c5bc75c1a5538394501c8e8cb3bd041a549bdd4ee370ff8ee1ee2a0155209f",
+   "target_body_sha256": "68749ac13c652aa33655cf8004fc019f4fc00194598f75b1fb327175ebbbbb11",
+   "comparison": {
+    "bytes": 148,
+    "raw_equal_bytes": 130,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 124,
+    "equal_non_relocation_bytes": 124,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x1a got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hbcd4e3a185b62d1fE -> slot 0x64e4f98 RELATIVE 0x5a8d7c0 (160 B)",
+    "+0x3d got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd30c7b55e530d65E -> slot 0x64e4fa0 RELATIVE 0x5a8b3e0 (155 B)",
+    "+0x5b got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd32b6d39ee4b4406E -> slot 0x64e4cb8 RELATIVE 0x5a8e7c0 (57 B)",
+    "+0x82 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd30c7b55e530d65E -> slot 0x64e4fa0 RELATIVE 0x5a8b3e0 (155 B)",
+    "+0x8a code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol",
+    "+0x90 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 26,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hbcd4e3a185b62d1fE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 61,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd30c7b55e530d65E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 91,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd32b6d39ee4b4406E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 130,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd30c7b55e530d65E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 138,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 144,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 93678464,
+   "end": 93678612,
+   "start_va": "0x5956b80",
+   "label": "core (rustc 1.95.0) drop_in_place of a 16-byte enum {A(Arc<_> released by 0x5a8d7c0, Option<Arc<_>> released by 0x5a8b3e0), B(Arc<_> at +8 released by 0x5a8e7c0)}, null first word selects B; every Arc::drop_slow called through the GOT [layout-equivalent representative] (0x5956b80)",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "context": "callers 0x594de60 and 0x59d6520 (node-runtime) and the tokio-located task functions 0x5963aa0, 0x5969290",
+   "call_sites": [
+    "0x594deb1",
+    "0x594df34",
+    "0x5963b3b",
+    "0x5963c4e",
+    "0x596937c",
+    "0x59d65f5"
+   ],
+   "source_symbol": "_ZN4core3ptr38drop_in_place$LT$arc_env_drop..Env$GT$17h73d7f2c37a65af64E",
+   "source_offset": 0,
+   "source_body_sha256": "02c5bc75c1a5538394501c8e8cb3bd041a549bdd4ee370ff8ee1ee2a0155209f",
+   "target_body_sha256": "167dbc57490859eb41dcf60c7be93a41d5af42dc60b163d63169a510c0b38161",
+   "comparison": {
+    "bytes": 148,
+    "raw_equal_bytes": 130,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 124,
+    "equal_non_relocation_bytes": 124,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x1a got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hbcd4e3a185b62d1fE -> slot 0x64e4f98 RELATIVE 0x5a8d7c0 (160 B)",
+    "+0x3d got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd30c7b55e530d65E -> slot 0x64e4fa0 RELATIVE 0x5a8b3e0 (155 B)",
+    "+0x5b got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd32b6d39ee4b4406E -> slot 0x64e4cb8 RELATIVE 0x5a8e7c0 (57 B)",
+    "+0x82 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd30c7b55e530d65E -> slot 0x64e4fa0 RELATIVE 0x5a8b3e0 (155 B)",
+    "+0x8a code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol",
+    "+0x90 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 26,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hbcd4e3a185b62d1fE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 61,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd30c7b55e530d65E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 91,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hd32b6d39ee4b4406E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 130,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd30c7b55e530d65E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 138,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 144,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    }
+   ]
+  }
+ ]
+}

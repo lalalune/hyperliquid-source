@@ -309,6 +309,10 @@ def require(condition, message):
         raise ValueError('require condition must be exact bool')
     if type(message) is not str:
         raise ValueError('require message must be exact str')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('require message must be UTF-8 text') from None
     if not condition:
         raise ValueError(message)
 

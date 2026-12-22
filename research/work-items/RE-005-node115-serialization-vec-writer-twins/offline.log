@@ -179,3 +179,6 @@ NEGATIVE state record with a flat tail vs 0x4e09fe0: 438 B (target 534 B)
 NEGATIVE VecWriter::write marked inline vs 0x2cd6de0: 1275 B (target 1305 B)
 NEGATIVE enum writer without a byte-order argument vs 0x2cd6de0: 1286 B (target 1305 B)
 NEGATIVE corrupted body rejected: FAIL: 0x2a01300: non-relocation differences at [0]
+
+$ python3 -B research/work-items/RE-005-node115-serialization-vec-writer-twins/rebuild.py --rebuild   (2026-12-19: stable() ignores the ThinLTO .llvm.<n> suffix of promoted local symbol names, which differs per build)
+REBUILD OK: {"windows": 5, "bytes": 4307, "relocations": 80}

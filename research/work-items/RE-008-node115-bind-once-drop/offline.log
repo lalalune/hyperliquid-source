@@ -1,0 +1,34 @@
+$ python3 -B research/work-items/RE-008-node115-bind-once-drop/verify.py 
+0x2ac88f0 35 B, non-relocation 31/31, 1 relocations: core (rustc 1.95.0) drop_in_place::<net_utils::tcp::incoming::Listener::bind_once::{{closure}}>: future of the async fn awaiting tokio TcpListener::bind(SocketAddr) with the address live across the await; drops the pending io::Error of the ready to_socket_addrs result (0x2ac88f0)
+    +0x1e code _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h251dc4e43152b238E -> 0x2ab0780 (209 B)
+0x2cab610 35 B, non-relocation 31/31, 1 relocations: core (rustc 1.95.0) drop_in_place::<net_utils::tcp::incoming::Listener::bind_once::{{closure}}>: future of the async fn awaiting tokio TcpListener::bind(SocketAddr) with the address live across the await; drops the pending io::Error of the ready to_socket_addrs result (0x2cab610)
+    +0x1e code _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h251dc4e43152b238E -> 0x2c96c90 (209 B)
+0x5a5ba20 35 B, non-relocation 31/31, 1 relocations: core (rustc 1.95.0) drop_in_place::<net_utils::tcp::incoming::Listener::bind_once::{{closure}}>: future of the async fn awaiting tokio TcpListener::bind(SocketAddr) with the address live across the await; drops the pending io::Error of the ready to_socket_addrs result (0x5a5ba20)
+    +0x1e code _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h251dc4e43152b238E -> 0x5a4b8f0 (209 B)
+PASS 3 windows, 105 B, 1 distinct bodies, 93 non-relocation bytes equal, every relocation destination decoded
+exit 0
+$ python3 -B research/work-items/RE-008-node115-bind-once-drop/verify.py --build
+0x2ac88f0 35 B, non-relocation 31/31, 1 relocations: core (rustc 1.95.0) drop_in_place::<net_utils::tcp::incoming::Listener::bind_once::{{closure}}>: future of the async fn awaiting tokio TcpListener::bind(SocketAddr) with the address live across the await; drops the pending io::Error of the ready to_socket_addrs result (0x2ac88f0)
+    +0x1e code _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h251dc4e43152b238E -> 0x2ab0780 (209 B)
+0x2cab610 35 B, non-relocation 31/31, 1 relocations: core (rustc 1.95.0) drop_in_place::<net_utils::tcp::incoming::Listener::bind_once::{{closure}}>: future of the async fn awaiting tokio TcpListener::bind(SocketAddr) with the address live across the await; drops the pending io::Error of the ready to_socket_addrs result (0x2cab610)
+    +0x1e code _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h251dc4e43152b238E -> 0x2c96c90 (209 B)
+0x5a5ba20 35 B, non-relocation 31/31, 1 relocations: core (rustc 1.95.0) drop_in_place::<net_utils::tcp::incoming::Listener::bind_once::{{closure}}>: future of the async fn awaiting tokio TcpListener::bind(SocketAddr) with the address live across the await; drops the pending io::Error of the ready to_socket_addrs result (0x5a5ba20)
+    +0x1e code _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h251dc4e43152b238E -> 0x5a4b8f0 (209 B)
+PASS 3 windows, 105 B, 1 distinct bodies, 93 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+exit 0
+$ python3 -B research/work-items/RE-008-node115-bind-once-drop/verify.py --controls
+committed harness: 3/3 windows match
+control: no never-inlined second user of drop_in_place::<io::Error>: 0/3 windows still match; lost: 0x2ac88f0 0x2cab610 0x5a5ba20
+control: listen future never polled (no bind retry poll instantiated): 0/3 windows still match; lost: 0x2ac88f0 0x2cab610 0x5a5ba20
+exit 0
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x2ac88f0 --stop-address=0x2ac8913 artifacts/node/115/hl-node
+0000000002ac88f0 :
+ 2ac88f0:	cmp    BYTE PTR [rdi+0x88],0x3
+ 2ac88f7:	jne    2ac8912 
+ 2ac88f9:	cmp    BYTE PTR [rdi+0x80],0x3
+ 2ac8900:	jne    2ac8912 
+ 2ac8902:	cmp    WORD PTR [rdi+0x60],0x3
+ 2ac8907:	jne    2ac8912 
+ 2ac8909:	add    rdi,0x68
+ 2ac890d:	jmp    2ab0780 
+ 2ac8912:	ret

@@ -12,7 +12,26 @@ ADDRESS = {"9from_iter": None, "16from_sorted_iter": (0x3595C90,), "25insertion_
            "_Unwind_Resume": (0x63F0A50,)}
 ADDRESS_SLOTS = {"_rjem_malloc": 0x6355830, "_rjem_sdallocx": 0x635DE30, "18handle_alloc_error": 0x141E251,
                  "14driftsort_main": 0x36FE7D0}
-DEPENDENCIES = {"from_iter": "rust-alloc", "insertion_sort": "rust-core"}
+REF = {"16from_sorted_iter": (0x51D1410,), "25insertion_sort_shift_left": (0x53F0D90,), "_Unwind_Resume": (0x63F0A50,)}
+REF_SLOTS = {"_rjem_sdallocx": 0x635DE30, "14driftsort_main": 0x4F3A3E0}
+QUAD = {"9bulk_push": (0x4CD1160,), "25insertion_sort_shift_left": (0x53F0BB0,), "_Unwind_Resume": (0x63F0A50,)}
+QUAD_SLOTS = {"_rjem_malloc": 0x6355830, "_rjem_sdallocx": 0x635DE30, "18handle_alloc_error": 0x141E251,
+              "14driftsort_main": 0x4F3F270}
+NREF = {"16from_sorted_iter": (0x51D17D0,), "25insertion_sort_shift_left": (0x53EBA00,), "_Unwind_Resume": (0x63F0A50,),
+        "9from_iter": (0x5B94720,)}
+NREF_SLOTS = {"_rjem_sdallocx": 0x635DE30, "14driftsort_main": 0x4F3C040, "memcpy": "memcpy"}
+OID = {"16from_sorted_iter": (0x51D18C0,), "_Unwind_Resume": (0x63F0A50,)}
+OID_SLOTS = {"_rjem_sdallocx": 0x635DE30, "14driftsort_main": 0x4F3B740, "memcpy": "memcpy"}
+ROW_SLOTS = {"_rjem_malloc": 0x6355830, "_rjem_mallocx": 0x63577F0, "_rjem_sdallocx": 0x635DE30,
+             "12handle_error": 0x141E264, "14driftsort_main": 0x4F3B740}
+ADR = {"9bulk_push": (0x4CA9730,), "25insertion_sort_shift_left": (0x53E5830,), "_Unwind_Resume": (0x63F0A50,),
+       "9from_iter": (0x5B9A180,)}
+ADR_SLOTS = {"_rjem_malloc": 0x6355830, "_rjem_sdallocx": 0x635DE30, "18handle_alloc_error": 0x141E251,
+             "14driftsort_main": 0x36E2EB0}
+DEPENDENCIES = {"from_iter": "rust-alloc", "insertion_sort": "rust-core", "ref_from_iter": "rust-alloc",
+                "quad_from_iter": "rust-alloc", "nref_from_iter": "rust-alloc",
+                "oid_from_iter": "rust-alloc", "big_from_iter": "rust-alloc", "row_from_iter": "rust-alloc",
+                "adr_from_iter": "rust-alloc"}
 FUNCTIONS = (
     ("from_iter", "sets", "foundation", f"BTreeSet<{KEY}>::from_iter: collect, sort, bulk build",
      (0x5345600, 0x5346320, 0x5346940, 0x5346EE0, 0x5347370, 0x5347860, 0x5347CE0, 0x53482D0),
@@ -23,4 +42,29 @@ FUNCTIONS = (
      (0x451D490,), ADDRESS_SLOTS, ADDRESS | {"9from_iter": (0x3DCDED0,)}),
     ("address_from_iter", "addrs", "l1-shared", "BTreeSet<[u8; 20]>::from_iter: collect, sort, bulk build",
      (0x451D7F0,), ADDRESS_SLOTS, ADDRESS | {"9from_iter": (0x3DBB170,)}),
+    ("ref_from_iter", "refs", "foundation", "BTreeSet<&u64>::from_iter over an 80-byte iterator: collect, sort, bulk build",
+     (0x5346DD0,), REF_SLOTS, REF | {"9from_iter": (0x5B89B80,)}),
+    ("ref_from_iter", "refs", "foundation", "BTreeSet<&u64>::from_iter over an 80-byte iterator: collect, sort, bulk build",
+     (0x5348E90,), REF_SLOTS, REF | {"9from_iter": (0x5B6FA00,)}),
+    ("quad_from_iter", "quads", "node-runtime",
+     "BTreeSet<[u8; 4]>::from_iter (big-endian byte order, as Ipv4Addr) over a 72-byte iterator: collect, sort, bulk build",
+     (0x5346A40,), QUAD_SLOTS, QUAD | {"9from_iter": (0x5B8DAF0,)}),
+    ("quad_from_iter", "quads", "node-runtime",
+     "BTreeSet<[u8; 4]>::from_iter (big-endian byte order, as Ipv4Addr) over a 72-byte iterator: collect, sort, bulk build",
+     (0x5349480,), QUAD_SLOTS, QUAD | {"9from_iter": (0x5B91E90,)}),
+    ("nref_from_iter", "nrefs", "node-runtime",
+     "BTreeSet<&u32>::from_iter over a 160-byte iterator: collect, sort, bulk build",
+     (0x5345CA0,), NREF_SLOTS, NREF),
+    ("oid_from_iter", "oids", "orderbook",
+     "BTreeSet<u64>::from_iter over an 80-byte iterator: collect, inlined insertion sort, bulk build",
+     (0x5346BE0, 0x5346FE0), OID_SLOTS, OID | {"9from_iter": (0x5B84420,)}),
+    ("big_from_iter", "oids", "orderbook",
+     "BTreeSet<u64>::from_iter over a 152-byte iterator: collect, inlined insertion sort, bulk build",
+     (0x5346040, 0x53483D0), OID_SLOTS, OID | {"9from_iter": (0x5BA2D60, 0x5B712F0)}),
+    ("row_from_iter", "oids", "orderbook",
+     "BTreeSet<u64>::from_iter over the first u64 of 32-byte slice rows: collect, inlined insertion sort, bulk build",
+     (0x5345A40,), ROW_SLOTS, OID),
+    ("adr_from_iter", "addrs2", "node-runtime",
+     "BTreeSet<[u8; 20]>::from_iter over a 96-byte iterator: collect, sort, inlined bulk build",
+     (0x5346790,), ADR_SLOTS, ADR),
 )

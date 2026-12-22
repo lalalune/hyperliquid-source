@@ -1,0 +1,130 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "note": "bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
+ "records": [
+  {
+   "start": 44861680,
+   "end": 44861715,
+   "start_va": "0x2ac88f0",
+   "label": "core (rustc 1.95.0) drop_in_place::<net_utils::tcp::incoming::Listener::bind_once::{{closure}}>: future of the async fn awaiting tokio TcpListener::bind(SocketAddr) with the address live across the await; drops the pending io::Error of the ready to_socket_addrs result (0x2ac88f0)",
+   "component": "transport",
+   "dependency": "rust-core",
+   "context": "only caller node-runtime Listener bind poll 0x2a64130 (net_utils AsyncSleepRetry bind retry)",
+   "call_sites": [
+    "0x2a64614"
+   ],
+   "source_symbol": "_ZN4core3ptr95drop_in_place$LT$net_utils..tcp..incoming..Listener..bind_once..$u7b$$u7b$closure$u7d$$u7d$$GT$17h3f64445710297fcdE",
+   "source_offset": 0,
+   "source_body_sha256": "93f193f983df0943112284d7d33dba8e11dd82dff47ffc43e908ea8d9fc53171",
+   "target_body_sha256": "0a419947028859eba6456f6840f33fe0421303b16009a70ee8212031ed0577f3",
+   "comparison": {
+    "bytes": 35,
+    "raw_equal_bytes": 31,
+    "relocation_bytes": 4,
+    "non_relocation_bytes": 31,
+    "equal_non_relocation_bytes": 31,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x1e code _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h251dc4e43152b238E -> 0x2ab0780 (209 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 30,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h251dc4e43152b238E",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 46839312,
+   "end": 46839347,
+   "start_va": "0x2cab610",
+   "label": "core (rustc 1.95.0) drop_in_place::<net_utils::tcp::incoming::Listener::bind_once::{{closure}}>: future of the async fn awaiting tokio TcpListener::bind(SocketAddr) with the address live across the await; drops the pending io::Error of the ready to_socket_addrs result (0x2cab610)",
+   "component": "transport",
+   "dependency": "rust-core",
+   "context": "only caller 0x2b90a79 (unwind path of a listener bind retry poll, second instance)",
+   "call_sites": [
+    "0x2b90a79"
+   ],
+   "source_symbol": "_ZN4core3ptr95drop_in_place$LT$net_utils..tcp..incoming..Listener..bind_once..$u7b$$u7b$closure$u7d$$u7d$$GT$17h3f64445710297fcdE",
+   "source_offset": 0,
+   "source_body_sha256": "93f193f983df0943112284d7d33dba8e11dd82dff47ffc43e908ea8d9fc53171",
+   "target_body_sha256": "253930374ab351e1c4e9733ac51f419eecc9330ea4a3b56887d3ac83d65e789f",
+   "comparison": {
+    "bytes": 35,
+    "raw_equal_bytes": 31,
+    "relocation_bytes": 4,
+    "non_relocation_bytes": 31,
+    "equal_non_relocation_bytes": 31,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x1e code _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h251dc4e43152b238E -> 0x2c96c90 (209 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 30,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h251dc4e43152b238E",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 94747168,
+   "end": 94747203,
+   "start_va": "0x5a5ba20",
+   "label": "core (rustc 1.95.0) drop_in_place::<net_utils::tcp::incoming::Listener::bind_once::{{closure}}>: future of the async fn awaiting tokio TcpListener::bind(SocketAddr) with the address live across the await; drops the pending io::Error of the ready to_socket_addrs result (0x5a5ba20)",
+   "component": "transport",
+   "dependency": "rust-core",
+   "context": "only caller 0x5a5f5d6 (unwind path of a listener bind retry poll, third instance)",
+   "call_sites": [
+    "0x5a5f5d6"
+   ],
+   "source_symbol": "_ZN4core3ptr95drop_in_place$LT$net_utils..tcp..incoming..Listener..bind_once..$u7b$$u7b$closure$u7d$$u7d$$GT$17h3f64445710297fcdE",
+   "source_offset": 0,
+   "source_body_sha256": "93f193f983df0943112284d7d33dba8e11dd82dff47ffc43e908ea8d9fc53171",
+   "target_body_sha256": "e6416118a881745ea612fdbc02008e1af247c57351af39ab2845b58fcb86e2d5",
+   "comparison": {
+    "bytes": 35,
+    "raw_equal_bytes": 31,
+    "relocation_bytes": 4,
+    "non_relocation_bytes": 31,
+    "equal_non_relocation_bytes": 31,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x1e code _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h251dc4e43152b238E -> 0x5a4b8f0 (209 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 30,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h251dc4e43152b238E",
+      "addend": -4
+     }
+    }
+   ]
+  }
+ ]
+}

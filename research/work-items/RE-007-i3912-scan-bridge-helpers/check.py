@@ -1,4 +1,5 @@
-"""Rebuild the rayon bridge helpers of two IndexMap scans (0x3ebf5a0, 0x3ebf870) and compare them with node 115.
+"""Rebuild the rayon bridge helpers of four IndexMap scans (0x3ebf5a0, 0x3ebf870, 0x3ebfb40, 0x3ec0620), two IndexMap
+for_each sweeps (0x3ec18c0, 0x3ec1a20) and one Vec-of-pairs filter_map collect (0x3ec10b0) and compare them with node 115.
 
 Usage: check.py --out DIR [--write]
 --out DIR  scratch directory for the cargo build
@@ -21,6 +22,10 @@ ROLE = ("rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<Bucket<User,
         "ListVecConsumer, F>, Bucket::refs>> for an IndexMap scan collected into %s (stand-in closure and row "
         "fields; only bucket stride, row size and row drop reach this body): fold_with %s, ListVecFolder::complete %s, "
         "join through in_worker %s, reached from par_extend %s for the L1Map collect %s")
+ROLE2 = ("rayon 1.10.0 bridge_producer_consumer::helper<IterMutProducer<Bucket<User, V>>, ForEachConsumer<F>> for a "
+         "parallel for_each over IndexMap values that updates the field at value offset %s in place (call 0x3674a40 "
+         "with the field and a u32 captured by reference), buckets of %s bytes (stand-in value type and field; only "
+         "bucket stride, field offset and callee reach this body): join through in_worker %s, reached from %s")
 EXPECTED = {
     0x3EBF5A0: ("bridge_producer_consumer6helper", ROLE % (
         "104-byte rows with a Vec of 72-byte elements at 0x18, buckets of 0x98 bytes", "0x3914040", "0x35c3610",
@@ -28,8 +33,23 @@ EXPECTED = {
     0x3EBF870: ("bridge_producer_consumer6helper", ROLE % (
         "64-byte rows with an Option<Vec<16-byte>> at 0x18, buckets of 0x70 bytes", "0x3914680", "0x35c3e40",
         "0x3b90e10", "0x3d9c7d0", "0x3c6dac0")),
+    0x3EBFB40: ("bridge_producer_consumer6helper", ROLE % (
+        "20-byte rows (alignment 1, no drop; the user keys), buckets of 0x70 bytes", "0x3914f90", "0x35c3b40",
+        "0x3b92150", "0x3d9e390", "0x3c6d7b0")),
+    0x3EC0620: ("bridge_producer_consumer6helper", ROLE % (
+        "56-byte rows with an enum (Vec of 16-byte or BTreeMap) at 0x18, buckets of 0x70 bytes", "0x3915260", "0x35c3710",
+        "0x3b90ee0", "0x3d9d790", "0x3c6e0e0")),
+    0x3EC18C0: ("bridge_producer_consumer6helper", ROLE2 % ("0x28", "0x98", "0x3b91cb0", "the assets driver 0x44732a0")),
+    0x3EC1A20: ("bridge_producer_consumer6helper", ROLE2 % ("0x20", "0x70", "0x3b91230",
+                                                         "bridge 0x3ddbb40 of the risk function 0x3bfa110")),
+    0x3EC10B0: ("bridge_producer_consumer6helper", (
+        "rayon 1.10.0 bridge_producer_consumer::helper<DrainProducer<(&User, &V)>, FilterMapConsumer<ListVecConsumer, F>> "
+        "for a Vec of 16-byte (&key, &value) pairs (vec::IntoIter::with_producer 0x457da80) filtered into 22-byte rows "
+        "(key, u8, u8) (stand-in closure; only the item size, the out-of-line consume and the row size reach this body): "
+        "FilterMapFolder::consume 0x3876b80, ListVecFolder::complete 0x35c3840, join through in_worker 0x3b922f0, "
+        "reached from par_extend 0x3d9dda0 for the L1Map collect 0x3c6d480")),
 }
-COMPONENT = {0x3EBF5A0: "assets", 0x3EBF870: "risk"}
+COMPONENT = {0x3EBF5A0: "assets", 0x3EBF870: "risk", 0x3EBFB40: "risk", 0x3EC0620: "foundation", 0x3EC18C0: "assets", 0x3EC1A20: "risk", 0x3EC10B0: "exchange"}
 REL = HERE.relative_to(ROOT).as_posix()
 SHARD = ROOT / "research/byte-windows/i3912-scan-bridge-helpers.json"
 INDEX = ROOT / "research/byte-windows.json"
@@ -61,8 +81,12 @@ def window(index, record):
         relocations=dict(path=REL + "/records.json", pointer=["records", index, "relocations"]))
 
 
+ALREADY = {0x3EC18C0: "node115-retention-entry-layouts-3ec18c0 (RE-004-i3908-retention-entry-layouts)"}
+
+
 def windows(records):
-    return [window(i, r) for i, r in enumerate(records)]
+    """Windows to register; extents already registered from another compiled packet stay compared here only."""
+    return [window(i, r) for i, r in enumerate(records) if r["start"] not in ALREADY]
 
 
 def register(records):
@@ -76,7 +100,8 @@ def register(records):
     for name in ("bodies.bin", "records.json"):
         index["evidence_sha256"][REL + "/" + name] = harness.sha((HERE / name).read_bytes())
     INDEX.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n")
-    print("registered", len(records), "windows,", sum(r["end"] - r["start"] for r in records), "bytes")
+    kept = [r for r in records if r["start"] not in ALREADY]
+    print("registered", len(kept), "windows,", sum(r["end"] - r["start"] for r in kept), "bytes")
 
 
 def main():

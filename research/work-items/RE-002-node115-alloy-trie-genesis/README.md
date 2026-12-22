@@ -1,6 +1,6 @@
 # RE-002 node 115: alloy-genesis GenesisAccount into an alloy-trie TrieAccount
 
-Status: **3 windows, 3,195 B, equal outside relocation fields; one near miss (storage_root_unhashed) not registered.**
+Status: **3 functions, 3,195 B, equal outside relocation fields; 2 windows (2,682 B) registered here; one near miss (storage_root_unhashed) not registered.**
 One rustc 1.95.0 cargo release build of a probe that converts an alloy-genesis 2.1.1 `GenesisAccount` into an
 alloy-trie 0.9.5 `TrieAccount` (ThinLTO, default codegen units, prefixed jemalloc, the alloy-evm crypto features of
 the node) reproduces three complete node 115 FDEs. Exception tables are equal; referenced constants, panic Locations
@@ -17,7 +17,9 @@ with dependency `vendored-crates` under component `foundation`, and are no first
 | 0x5bd06a0 | 513 | `drop_in_place::<Option<alloy_trie::proof::ProofRetainer>>` |
 
 - 0x5bd06a0 has the same code and call destinations as 0x143aa90, which another packet registers
-  (node115-i3929-hse2-143aa90); this packet registers only the second extent.
+  (node115-i3929-hse2-143aa90). Its own extent 0x5bd06a0 is already registered by dep-revm-foldhash-journal
+  (node115-revm-foldhash-5bd06a0, a published-crate rebuild that landed first), so this packet registers no window
+  for it; the record stays in records.json as reproduced evidence only.
 - 0x144bd00 (`drop_in_place::<HashBuilder>`, 501 B) is also equal in this build, but it is already registered
   (node115-w20-unattributed-a-144bd00); the discovery search skips registered extents, so it is not claimed here.
 - Versions: the probe uses the Cargo.lock of RE-002-node115-alloy-evm-tx-env plus alloy-genesis 2.1.1 and

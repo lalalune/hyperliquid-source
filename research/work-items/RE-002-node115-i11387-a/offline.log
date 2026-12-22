@@ -1,0 +1,24 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+tokio 1.53.1 net ['libc', 'mio/os-poll', 'mio/os-ext', 'mio/net', 'socket2']
+mio ^1.2.0 locked 1.2.5 ['net', 'os-ext', 'os-poll'] table ['1.0.2', '1.2.4', '1.2.5', '1.2.6'] edge fits ['1.2.4', '1.2.5', '1.2.6']
+socket2 ^0.6.3 locked 0.6.5 ['all'] table ['0.4.10', '0.5.7', '0.5.10', '0.6.5', '0.6.7'] edge fits ['0.6.5', '0.6.7']
+tcp6accept 0x475b050 260 raw_equal 248 fixed 248 object_sha256 c5dd74b8d0758d18bd6d61b3d6d53d9017975217260278bd7a2e1f61ed550ca6
+26/9:accept4@64eb068 57/9:__errno_location@64dffc8 f4/9:close@64dfe78
+uds4pair 0x475b160 175 raw_equal 135 fixed 135 object_sha256 69bd01fdf3a5da6c7fe0df630b0c7f4ce78d1b4c714789eedb6e64dbd816a8f9
+25/9:socketpair@64eb078 4a/9:__errno_location@64dffc8 6b/2:message@458e10 72/2:Location@6496020 7d/9:expect_failed@64df770 84/2:message@458e10 8b/2:Location@6496020 96/9:expect_failed@64df770 a3/9:close@64dfe78 ab/4:_Unwind_Resume@63f0a50
+uds4pair 0x475b160 175 raw_equal 135 fixed 135 object_sha256 69bd01fdf3a5da6c7fe0df630b0c7f4ce78d1b4c714789eedb6e64dbd816a8f9
+25/9:socketpair@64eb078 4a/9:__errno_location@64dffc8 6b/2:message@458e10 72/2:Location@6496020 7d/9:expect_failed@64df770 84/2:message@458e10 8b/2:Location@6496020 96/9:expect_failed@64df770 a3/9:close@64dfe78 ab/4:_Unwind_Resume@63f0a50
+Tokio undefined symbol resolved in Mio _ZN3mio3net3tcp8listener11TcpListener4bind
+bind xref 0x2a64130 0x2a6481a ff158828a803
+bind xref 0x2b905a0 0x2b90c7c ff1526649503
+bind xref 0x5a5e290 0x5a5ef5b ff154781a800
+TcpListener4bind 0x475b3f0 305 raw_equal 277 fixed 277 object_sha256 d97f7fed34285ebf112034cb6c23d5ca349b9ab4583a65ced1c27905fef59e7c
+25/9:socket@64e8a10 50/9:setsockopt@64e1410 84/9:__errno_location@64dffc8 dd/9:bind@64e8a20 ee/9:listen@64eb070 103/9:__errno_location@64dffc8 11f/9:close@64dfe78
+rejected bind corruption 0x0
+rejected bind corruption 0xee
+drop_io_error source vs target size (172, 206)
+TcpStream7connect 0x475b2e0 271 raw_equal 239 fixed 239 object_sha256 7f2de108e403cd6e2eb68d22a224a4acbad4c712f665c8728de50ca3b8fc3669
+25/9:socket@64e8a10 57/9:__errno_location@64dffc8 ad/9:connect@64e14d0 b7/9:__errno_location@64dffc8 cd/4:drop_io_error@475b210 f6/9:close@64dfe78 103/9:close@64dfe78 10b/4:_Unwind_Resume@63f0a50
+source Location (b'std/src/os/unix/net/datagram.rs', 976, 63)
+source Location (b'std/src/os/unix/net/stream.rs', 707, 61)
+one CGU [('TcpListener4bind', 365), ('TcpStream7connect', 289)]
