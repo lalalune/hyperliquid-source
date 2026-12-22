@@ -298,9 +298,31 @@ def registry_name(table, value):
     return f"unknown_{value}"
 
 
+def _exact_int(value, name):
+    # Scalar struct fields are fixed-width integers: a bool, float or
+    # string must not silently coerce/truncate into one (True -> 1,
+    # 2.9 -> 2, "7" -> 7).  None keeps the documented missing default.
+    if value is None:
+        return 0
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _exact_number(value, name):
+    # %f fields are doubles; exact int/float only, no bool/str coercion.
+    if value is None:
+        return 0.0
+    if type(value) not in (int, float):
+        raise ValueError("%s must be an exact number" % name)
+    return float(value)
+
+
 def should_log(logger_level, message_level):
     """The 0x5fceda0 gate: emit only when the logger level is <= the
     message level.  A HEADER (5) message therefore always emits."""
+    if type(logger_level) is not int or type(message_level) is not int:
+        raise ValueError("log levels must be exact integers")
     return logger_level <= message_level
 
 
@@ -331,7 +353,7 @@ def dump_lines(opts):
             continue
         if line == 44:
             for i, value in enumerate(opts.get(key, [])):
-                out.append(_py_fmt(fmt) % (i, value))
+                out.append(_py_fmt(fmt) % (i, _exact_int(value, key)))
             continue
         if line == 62:
             out.append(_py_fmt(fmt) % ", ".join(opts.get(key, [])))
@@ -382,10 +404,11 @@ def dump_lines(opts):
                 out.append(fmt % (value or ""))
         else:  # scalar
             if key == "blob_cache_prepopulated":
-                out.append(_py_fmt(fmt) % ("flush only" if (value or 0) == 1
-                                  else "disabled"))
+                out.append(_py_fmt(fmt) % (
+                    "flush only" if _exact_int(value, key) == 1
+                    else "disabled"))
             elif fmt.endswith("%f"):
-                out.append(_py_fmt(fmt) % float(value or 0))
+                out.append(_py_fmt(fmt) % _exact_number(value, key))
             else:
-                out.append(_py_fmt(fmt) % int(value or 0))
+                out.append(_py_fmt(fmt) % _exact_int(value, key))
     return out
