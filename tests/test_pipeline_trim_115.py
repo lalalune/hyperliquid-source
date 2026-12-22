@@ -183,6 +183,13 @@ def test_exact_group_shapes():
         expect_error("steps shape %r" % (bad_steps,),
                      lambda bad_steps=bad_steps: pipeline_prologue(
                          1, [(0, 8)], 0, steps=bad_steps))
+    # The step record must not alias the group list: recording
+    # calls onto it pollutes the returned sequence with the
+    # (begin, end) entries and destroys the caller's groups.
+    aliased = [(0, 8), (8, 16), E]
+    expect_error("steps aliasing groups refused",
+                 lambda: pipeline_prologue(3, aliased, 0, steps=aliased))
+    check("aliased groups left untouched", aliased, [(0, 8), (8, 16), E])
 
 
 def main():
