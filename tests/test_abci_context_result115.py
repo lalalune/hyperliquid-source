@@ -35,6 +35,12 @@ class ExactContextResultTest(unittest.TestCase):
                            (float(0x14c37f0), 1), (0x14c37f0, 1.0)):
             with self.assertRaises(ValueError):
                 evidence.instruction_scope(va, length)
+        for va, length in ((-1, 1), (0x14c37f0, 0), (0x14c37f0, -5),
+                           ((1 << 64) - 1, 2), (1 << 64, 1)):
+            with self.assertRaises(ValueError):
+                evidence.instruction_scope(va, length)
+        self.assertEqual(evidence.instruction_scope((1 << 64) - 1, 1),
+                         'context')
         for va, width in ((FakeInt(start), 1), (start, True),
                           (start, FakeInt(1))):
             with self.assertRaises(ValueError):
