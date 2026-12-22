@@ -32,6 +32,14 @@ def fail(msg):
     # so the failure record itself was malformed.
     if type(msg) is not str:
         raise ValueError('fail requires exact str message')
+    # An exact str can still carry a lone surrogate, which the
+    # print below cannot encode as UTF-8: the verifier then dies
+    # with UnicodeEncodeError instead of recording the failure
+    # and exiting 1. Refuse unencodable messages up front.
+    try:
+        msg.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('fail requires exact str message') from None
     print(f"FAIL: {msg}")
     sys.exit(1)
 
