@@ -491,6 +491,19 @@ class DecimalCellTest(unittest.TestCase):
             tree._decimal('\u00b2', 'cell')
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('TARGET_SHA', lambda: tree.authenticate(b'')), ('hashlib', lambda: tree.authenticate(b'')), ('FUNCTIONS', lambda: tree.selected_fdes(b'', [])), ('WINDOWS', lambda: tree.selected_windows(b'', [], [])), ('TRANSFERS', lambda: tree.selected_transfers(b'', [], [])), ('json', lambda: tree._json_bytes({}))]
+        for field, call in cases:
+            saved = getattr(tree, field)
+            delattr(tree, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(tree, field, saved)
+
 if __name__ == '__main__':
     unittest.main()
 
