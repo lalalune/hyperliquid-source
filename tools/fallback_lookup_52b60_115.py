@@ -36,6 +36,8 @@ binary behaviour here: the binary reads past the array
 unchecked, and the model raises instead.
 """
 
+import numbers
+
 CALLEE = 0x5D8CE30
 ARRAY_FIELD_OFFSET = 0xD10
 DEFAULT_FIELD_OFFSET = 0xD08
@@ -48,9 +50,8 @@ def _ptr(value, name):
     # A float or complex spelling is neither: 0.0/0j is not the
     # null qword and 1.0/1+0j hashes/compares equal to pointer
     # 1, so it would alias a distinct slot instead of naming one.
-    if isinstance(value, (float, complex)):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
-    if isinstance(value, bool):
+    # Decimal/Fraction spellings alias the same way as float/complex.
+    if isinstance(value, numbers.Number) and type(value) is not int:
         raise ValueError("%s is not a pointer value: %r" % (name, value))
     if isinstance(value, int) and type(value) is not int:
         # An int subclass is a qword spelling, not an opaque
@@ -98,7 +99,7 @@ def fallback_lookup(obj, query, index, callee):
     index &= MASK64
     if type(query) is int:
         query &= MASK64
-    elif isinstance(query, (int, float, complex)):
+    elif isinstance(query, numbers.Number):
         # Bool, int-subclass, float and complex spellings never
         # reach the callee as the qword they claim to be.
         raise ValueError("query is not a pointer value: %r" % (query,))
