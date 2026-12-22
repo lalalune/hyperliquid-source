@@ -230,6 +230,19 @@ def main():
                   ObjDict({0x00: 1, 0x08: 0x1000, 0x10: 0x1000 + 384}))
     count += 1
 
+    # Refusal must not render the refused obj: a raising
+    # __repr__ would mask the documented ValueError.
+    class RaisingRepr:
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    expect_raises("raising-repr obj refused cleanly",
+                  span_count_predicate, RaisingRepr())
+    count += 1
+    check("control after raising-repr refusal",
+          span_count_predicate({0x00: 1, 0x08: 0x1000, 0x10: 0x1000 + 384}), 1)
+    count += 1
+
     # Packet checks: the semantic records name the predicate, its
     # sole site and the digest-bound artifact.
     records = json.loads((PACKET / "records.json").read_text())
