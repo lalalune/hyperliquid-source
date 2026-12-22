@@ -30,6 +30,12 @@ def elf(shnum=2, shstrndx=1, shentsize=64, shoff=64, name_off=1,
     return bytes(data[:truncate] if truncate else data)
 
 
+def mutated(index, value):
+    data = bytearray(elf())
+    data[index] = value
+    return bytes(data)
+
+
 def run(data):
     with tempfile.TemporaryDirectory() as td:
         binary = pathlib.Path(td) / "bin"
@@ -59,6 +65,9 @@ class InvTests(unittest.TestCase):
             "name_off_beyond_eof": elf(name_off=10 ** 5),
             "string_table_beyond_eof": elf(sec_off=10 ** 5, sec_size=50),
             "shnum_zero": elf(shnum=0),
+            "wrong_magic": mutated(0, 0),
+            "class_32": mutated(4, 1),
+            "big_endian": mutated(5, 2),
         }
         for name, data in cases.items():
             with self.subTest(name=name):
