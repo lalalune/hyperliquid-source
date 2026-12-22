@@ -69,3 +69,11 @@ $ objdump -D -b binary -mi386:x86-64 -Mintel --adjust-vma=START on the #115 byte
 >  2bbb37a:	test   rbp,rbp
 <  2bbb37f:	cmp    BYTE PTR [r14+0x1b],0x0
 >  2bbb37f:	cmp    BYTE PTR [r14+0x1b],0x1
+
+$ python3 census.py --copies    [2026-12-22, rerun after adding per-copy relocation lists: compare the four same-shape copies with the committed probe bodies]
+verified 0x2bbb0b0 403 351 8
+verified 0x2bbb250 680 628 8
+verified 0x537ebf0 403 359 8
+verified 0x537e940 680 639 8
+verified 0x3694d30 403 359 8
+verified 0x3695200 680 639 8

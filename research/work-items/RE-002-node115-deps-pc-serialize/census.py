@@ -23,6 +23,14 @@ SYMBOL = "_ZN7deps_pc1_68_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$de
 TARGETS = ((0x2BBB0B0, 403, "rmp_serde::Serializer over a borrowed writer (to_vec_named path)"),
            (0x2BBB250, 680, "rmp_serde::Serializer<Vec<u8>> owned buffer (one_buffered path)"))
 NAMES = ["p", "P", "c"]
+# Copies of the same shape elsewhere in node 115 (identical apart from call and rip-relative displacements):
+# copy start, primary start, component, caller chain read from the target.
+COPIES = ((0x537EBF0, 0x2BBB0B0, "abci", "collect_seq 0x52a53b0 called from S323 copy 2 (0x537f140)"),
+          (0x537E940, 0x2BBB250, "abci", "collect_seq 0x52a53b0 called from S323 copy 2 (0x537f140)"),
+          (0x3694D30, 0x2BBB0B0, "exchange",
+           "collect_seq 0x418d3e0 <- e/er struct 0x37bb4f0 <- exchange 22-field Locus record 0x3699a90"),
+          (0x3695200, 0x2BBB250, "exchange",
+           "collect_seq 0x418d3e0 <- e/er struct 0x37bb4f0 <- exchange 22-field Locus record 0x3699a90"))
 
 
 def digest(data):
@@ -63,7 +71,8 @@ def field_names(data, shift, start, rels):
 
 
 def frame_size(data, start):
-    return next(n for a, n, _ in TARGETS if a == start)
+    sizes = dict((a, n) for a, n, _ in TARGETS)
+    return sizes.get(start) or next(sizes[of] for a, of, _, _ in COPIES if a == start)
 
 
 def bodies(build):
@@ -95,7 +104,32 @@ def select(build):
             non_relocation_difference_offsets=res["non_relocation_difference_offsets"],
             target_field_names=field_names(data, shift, start, rels), relocations=fields(rels)))
         blob += body
-    return bytes(blob), dict(target_sha256=NODE, bodies_sha256=digest(bytes(blob)), records=records)
+    doc = dict(target_sha256=NODE, bodies_sha256=digest(bytes(blob)), records=records)
+    doc["copies"] = copy_records(doc, bytes(blob))
+    return bytes(blob), doc
+
+
+def copy_records(doc, blob):
+    """Compare each copy with the probe body already selected for its primary (one compiled body, other callees)."""
+    data, shift, frames = image()
+    prim = {r["start"]: r for r in doc["records"]}
+    out = []
+    for start, of, component, chain in COPIES:
+        r = prim[of]
+        size = r["end"] - r["start"]
+        require(frames.get(start) == start + size, "complete FDE of the primary's length")
+        body = blob[r["source_offset"]:r["source_offset"] + size]
+        target = data[start + shift:start + shift + size]
+        res = compare(body, target, r["relocations"])
+        rels = tuple((f["offset"], f["kind"], f["addend"]) for f in r["relocations"])
+        out.append(dict(
+            start=start, end=start + size, primary=of, component=component, caller_chain=chain,
+            source_offset=r["source_offset"], source_body_sha256=r["source_body_sha256"],
+            target_body_sha256=digest(target), raw_equal_bytes=res["raw_equal_bytes"],
+            relocation_qualified=res["relocation_qualified"],
+            non_relocation_difference_offsets=res["non_relocation_difference_offsets"],
+            target_field_names=field_names(data, shift, start, rels), relocations=r["relocations"]))
+    return out
 
 
 def verify(doc, blob):
@@ -116,6 +150,14 @@ def verify(doc, blob):
                 and res["relocation_qualified"] == r["relocation_qualified"]
                 and res["non_relocation_difference_offsets"] == r["non_relocation_difference_offsets"], "comparison")
         out.append((hex(a), b - a, res["raw_equal_bytes"], len(res["non_relocation_difference_offsets"])))
+    require([(c["start"], c["primary"], c["component"], c["caller_chain"]) for c in doc["copies"]]
+            == list(COPIES), "copy scope")
+    fresh = copy_records(doc, blob)
+    require(fresh == doc["copies"], "copy comparison")
+    for c in fresh:
+        require(c["target_field_names"] == NAMES, "copy field names p, P, c")
+        out.append((hex(c["start"]), c["end"] - c["start"], c["raw_equal_bytes"],
+                    len(c["non_relocation_difference_offsets"])))
     return out
 
 
@@ -131,13 +173,31 @@ def windows(doc):
         boundary_basis="Complete .eh_frame .text FDE and complete compiler function",
         evidence=f"{REL}/census.json",
         relocations=dict(path=f"{REL}/census.json", pointer=["records", i, "relocations"]))
-        for i, r in enumerate(doc["records"])]
+        for i, r in enumerate(doc["records"])] + [dict(
+        id=f"node115-deps-pc-serialize-{c['start']:x}",
+        label=(f"same compiled body as node115-deps-pc-serialize-{c['primary']:x} (Pc rmp-serde Serialize, fields p, P, c), "
+               f"copy reached via {c['caller_chain']}; callees differ; partial: "
+               f"{len(c['non_relocation_difference_offsets'])} non-relocation bytes differ"),
+        component=c["component"], target="node115", start=c["start"], end=c["end"],
+        target_body_sha256=c["target_body_sha256"],
+        source=dict(path=f"{REL}/bodies.bin", encoding="binary", offset=c["source_offset"],
+                    length=c["end"] - c["start"], body_sha256=c["source_body_sha256"]),
+        source_kind=("rustc 1.95.0 ThinLTO build (16 codegen units) of a serde-derive stand-in type with rmp-serde 1.3.0; "
+                     "body compiled once for the primary and compared with this copy"),
+        boundary_basis="Complete .eh_frame .text FDE and complete compiler function",
+        evidence=f"{REL}/census.json",
+        relocations=dict(path=f"{REL}/census.json", pointer=["copies", i, "relocations"]))
+        for i, c in enumerate(doc["copies"])]
 
 
 def main(argv):
     if argv[:1] == ["--write"]:
         blob, doc = select(argv[1])
         (HERE / "bodies.bin").write_bytes(blob)
+        (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n")
+    elif argv[:1] == ["--copies"]:
+        doc = json.loads((HERE / "census.json").read_bytes())
+        doc["copies"] = copy_records(doc, (HERE / "bodies.bin").read_bytes())
         (HERE / "census.json").write_text(json.dumps(doc, indent=1) + "\n")
     doc = json.loads((HERE / "census.json").read_bytes())
     for row in verify(doc, (HERE / "bodies.bin").read_bytes()):
