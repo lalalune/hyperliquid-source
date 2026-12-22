@@ -158,6 +158,13 @@ class SelectorDispatch:
                                  user_slice(key_a)) >= 0:
                     return 1
             index += 1
+            # The native bound check re-reads the count qword, and
+            # the compare oracle just ran caller code that may have
+            # mutated it: re-read at exact qword width so a mutated
+            # str/None/int-subclass count refuses with ValueError
+            # instead of crashing raw on the comparison (or letting
+            # an int subclass spell the bound via __le__).
+            self.count = _exact(self.count, "count", MASK64)
             if index >= self.count:
                 return 0
 
@@ -172,6 +179,13 @@ class SelectorDispatch:
             if self._compare(largest, user_slice(key_a)) >= 0:
                 return 1
             index += 1
+            # The native bound check re-reads the count qword, and
+            # the compare oracle just ran caller code that may have
+            # mutated it: re-read at exact qword width so a mutated
+            # str/None/int-subclass count refuses with ValueError
+            # instead of crashing raw on the comparison (or letting
+            # an int subclass spell the bound via __le__).
+            self.count = _exact(self.count, "count", MASK64)
             if index >= self.count:
                 return 0
 
@@ -187,6 +201,10 @@ class SelectorDispatch:
         if index >= self.count:
             return 0
         if self.largest is None:
+            # The find oracle just ran caller code that may have
+            # mutated the flag: return it re-read at dword width,
+            # not whatever spelling the oracle left behind.
+            self.flag = _exact(self.flag, "flag", MASK32)
             return self.flag
         key_a, _key_b = self._entry(index)
         result = self._compare(_slice(self.largest), user_slice(key_a))
