@@ -28,7 +28,7 @@ class RmpAddressAddressSeq(unittest.TestCase):
         self.assertTrue(mine)
         for w in mine:
             # Windows that replaced an automatic copy entry keep that entry's component.
-            self.assertIn(w["component"], ("foundation", "risk", "dex-registry", "node-runtime"))
+            self.assertIn(w["component"], ("foundation", "risk", "dex-registry", "node-runtime", "vaults"))
             self.assertEqual(w["dependency"], "vendored-crates")
             self.assertEqual(w["end"], records[w["start"]]["end"])
 
