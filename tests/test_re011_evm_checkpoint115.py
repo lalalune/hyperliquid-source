@@ -420,5 +420,42 @@ class Node115CheckpointEvidenceTests(unittest.TestCase):
         self.assertEqual(self.vectors['target_sha256'], packet.SHA256)
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = packet.Image.__new__(packet.Image)
+        img.data = bytes(0x100)
+        img.secs = []
+        img.named = {".text": {"name": ".text", "type": 1, "flags": 6,
+                               "address": 0x1000, "offset": 0, "size": 0x100},
+                     ".rela.dyn": {"name": ".rela.dyn", "type": 1, "flags": 2,
+                                   "address": 0, "offset": 0, "size": 0}}
+        img.file_backed = [img.named[".text"]]
+        img.fde_by_start = {0x1000: {"start": 0x1000, "end": 0x1010, "fde": 7}}
+        img.index_by_start = {0x1000: {"start": 0x1000, "fde": 7}}
+        img.relocations = {0x1000: (42, 0, 0)}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().offset(0x1000), 0)
+        self.assertEqual(self._image().read(0x1000, 4), bytes(4))
+        self.assertEqual(self._image()._relative_relocations(), {})
+        self.assertEqual(self._image().relative(0x1000), 42)
+        self.assertEqual(self._image().fde(0x1000, 0x1010)["fde"], 7)
+        for field, call in (("file_backed", lambda i: i.offset(0x1000)),
+                            ("data", lambda i: i.read(0x1000, 4)),
+                            ("file_backed", lambda i: i.read(0x1000, 4)),
+                            ("named", lambda i: i._relative_relocations()),
+                            ("data", lambda i: i._relative_relocations()),
+                            ("relocations", lambda i: i.relative(0x1000)),
+                            ("file_backed", lambda i: i.relative(0x1000)),
+                            ("fde_by_start", lambda i: i.fde(0x1000, 0x1010)),
+                            ("index_by_start", lambda i: i.fde(0x1000, 0x1010)),
+                            ("named", lambda i: i.fde(0x1000, 0x1010)),
+                            ("file_backed", lambda i: i.fde(0x1000, 0x1010))):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == '__main__':
     unittest.main()
