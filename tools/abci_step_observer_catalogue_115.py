@@ -194,6 +194,10 @@ def relative_addends(data):
 def frame(fdes, va):
     if type(va) is not int:
         raise ValueError('frame lookup requires an exact int va')
+    if type(fdes) not in (list, tuple) or type(va) is not int:
+        raise ValueError('frame lookup requires exact list/tuple fdes and int va')
+    if any(type(f) is not dict for f in fdes):
+        raise ValueError('frame lookup requires exact dict FDE entries')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -262,6 +266,8 @@ def location(data, relocs, va):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) not in (list, tuple):
+        raise ValueError('bind requires exact bytes data and list/tuple fdes')
     relocs = relative_addends(data)
     for slot, target in ((RECORD_SLOT, RECORD), (CTOR_SLOT, CTOR), (FORMAT_SLOT, FORMAT)):
         if relocs.get(slot) != target:
@@ -401,6 +407,8 @@ def render(result):
         raise ValueError('render requires an exact dict result')
 
     check(result)
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
