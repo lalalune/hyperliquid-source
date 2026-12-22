@@ -17,6 +17,12 @@ FDE, CIE = 0x1037d48, 0xca6ed8
 BODY_HASH = '28a0128a34a47371283b6550713075e152b3c8f3f91cd676d12b83cabf598a85'
 
 
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
+
 def _exact_bytes(value, name):
     if type(value) is not bytes:
         raise ValueError(f'{name} must be exact bytes')
@@ -34,6 +40,7 @@ def _exact_image(value):
 # Complete instruction encodings. Immediates are parsed separately, not guessed
 # from source: the shape is strict and the resulting operands are checked.
 def decode(body):
+    _require_fields('START')
     _exact_bytes(body, 'body')
     specs = [
         ('f30f1efa', 'endbr64'), ('48b8', 'movabs rax,imm64', 8),
@@ -62,6 +69,7 @@ def decode(body):
 
 
 def frame(fde, cie):
+    _require_fields('FDE', 'CIE', 'START', 'END')
     _exact_bytes(fde, 'fde')
     _exact_bytes(cie, 'cie')
     # This CIE is the first record in .eh_frame, with the observed zR layout.
@@ -93,11 +101,13 @@ def direct_target(site, data):
 
 
 def check_reference(site, data):
+    _require_fields('START')
     if direct_target(site, data) != START:
         raise ValueError('unexpected direct-reference target')
 
 
 def scan(data):
+    _require_fields('TEXT_START', 'TEXT_END', 'TEXT_OFFSET', 'START')
     _exact_image(data)
     # Scan each byte, not just presumed instruction boundaries. This includes
     # accidental opcode bytes; the two hits are separately contextualized.
@@ -123,6 +133,8 @@ def scan(data):
 
 
 def checked_records(data):
+    _require_fields('DIGEST', 'TEXT_START', 'TEXT_END', 'TEXT_OFFSET',
+                    'CIE', 'START', 'END', 'BODY_HASH', 'FDE')
     _exact_image(data)
     if len(data) != 105896032 or hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('node #115 size or digest mismatch')
@@ -191,6 +203,7 @@ def checked_records(data):
 
 
 def generate(binary, out):
+    _require_fields('PACKET')
     with binary.open('rb') as file, mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ) as data:
         record = checked_records(data)
     # Authenticate before creating output. Static packet companions are copied verbatim.
@@ -204,6 +217,7 @@ def generate(binary, out):
 
 
 def main():
+    _require_fields('TARGET')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, default=TARGET)
     parser.add_argument('--out', type=Path, required=True)
