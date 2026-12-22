@@ -175,3 +175,28 @@ def test_multidimensional_memoryview_buffer_refused():
             else:
                 raise AssertionError("multi-dimensional view accepted")
     assert present([(memoryview(b"ab"), 2)], _rec(b"ab")) is True
+
+
+def test_lying_metaclass_buffer_refused():
+    # Tuple membership compares the type object with __eq__, so a
+    # metaclass claiming equality with bytes passed the bytes-like
+    # gate and its __bytes__ spelled a false exact match.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+        __hash__ = type.__hash__
+
+    class Evil(metaclass=LyingMeta):
+        def __bytes__(self):
+            return b"ab"
+
+    for fn in (lambda: present([(Evil(), 2)], _rec(b"ab")),
+               lambda: present([_rec(b"ab")], (Evil(), 2))):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("lying-metaclass buffer accepted")
+    for buffer in (b"ab", bytearray(b"ab"), memoryview(b"ab")):
+        assert present([(buffer, 2)], _rec(b"ab")) is True
