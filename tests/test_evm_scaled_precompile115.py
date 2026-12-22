@@ -443,5 +443,27 @@ class NeedExactTests(_ut.TestCase):
         ns['need'](b'a', b'a', 'checked bytes')
 
 
+
+def _load_model_scaled_09():
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "evm_scaled_precompile115.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name in ("model_scaled_09", "saturating_scale")]
+    assert len(nodes) == 2
+    ns = {"U64_MAX": (1 << 64) - 1}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "evm_scaled_precompile115.py", "exec"), ns)
+    return ns
+
+
+class ModelScaled09ExactPayloadTests(_ut.TestCase):
+    def test_payload_must_be_exact_bytes(self):
+        model = _load_model_scaled_09()["model_scaled_09"]
+        payload = bytes(213)
+        for bad in (bytearray(payload), _B(payload), list(payload), memoryview(payload)):
+            with self.assertRaisesRegex(ValueError, "exact bytes"):
+                model(0, bad, 10)
+        self.assertEqual(model(0, payload, 10), ("success", 0))
+        self.assertEqual(model(0, bytes(212), 10), ("length", None))
+
 if __name__ == '__main__':
     unittest.main()
