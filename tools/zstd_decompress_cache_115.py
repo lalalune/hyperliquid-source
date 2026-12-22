@@ -116,6 +116,9 @@ def table_params(ncpu):
     return shift, count, count * ENTRY_SIZE + TABLE_ALLOC_OVERHEAD
 
 
+_MISSING = object()
+
+
 class Entry:
     """One 64-byte shard entry; `claim` is this entry while unclaimed."""
 
@@ -153,6 +156,16 @@ def _validate_table(table, allow_dead=False):
     # teardown's equality), and a claim word that is the entry
     # itself or None. Duck-typed tables/entries and respelled
     # containers are not shapes the native table ever has.
+    # A field deleted after construction used to crash here (or,
+    # for entry.obj, inside claim() after the claim word had
+    # already moved) with AttributeError instead of the
+    # ValueError every other malformed shape gets.
+    if type(table) is Table:
+        state = object.__getattribute__(table, "__dict__")
+        for name in ("shift", "count", "alloc_bytes", "entries",
+                     "alive"):
+            if type(state) is not dict or name not in state:
+                raise ValueError("table is missing field %r" % name)
     if type(table) is not Table or type(table.alive) is not bool:
         raise ValueError("table must be an exact Table with exact alive")
     if type(table.shift) is not int or type(table.count) is not int \
@@ -171,6 +184,10 @@ def _validate_table(table, allow_dead=False):
     if len(table.entries) != table.count:
         raise ValueError("table entries must number count")
     for entry in table.entries:
+        if type(entry) is Entry and any(
+                getattr(entry, name, _MISSING) is _MISSING
+                for name in ("obj", "marker", "claim")):
+            raise ValueError("table entry is missing a field")
         if type(entry) is not Entry or type(entry.marker) is not int \
                 or not (entry.claim is entry or entry.claim is None):
             raise ValueError("table entries must be exact Entry objects")
@@ -189,6 +206,9 @@ class SeedState:
 
     def advance(self):
         """Advance once by *0x41a7 mod 0x7fffffff and store it back."""
+        state = object.__getattribute__(self, "__dict__")
+        if type(state) is not dict or "seed" not in state:
+            raise ValueError("seed state is missing field 'seed'")
         self.seed = mersenne_step(self.seed)
         return self.seed
 
@@ -333,6 +353,10 @@ class Cache:
         self.built = False
 
     def get(self, ncpu):
+        state = object.__getattribute__(self, "__dict__")
+        for name in ("table", "built"):
+            if type(state) is not dict or name not in state:
+                raise ValueError("cache is missing field %r" % name)
         if type(self.built) is not bool:
             raise ValueError("cache built flag must be an exact bool")
         if not self.built:
