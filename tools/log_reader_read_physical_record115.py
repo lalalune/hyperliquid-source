@@ -275,10 +275,29 @@ def _make_crc32c_table():
 _CRC32C_TABLE = _make_crc32c_table()
 
 
+def _exact_u32(name, value):
+    """Read a native uint32_t field: exact integers only (bool and
+    int subclasses refused), no wider than 32 bits, never negative,
+    so distinct spellings cannot alias the same register value."""
+    if type(value) is not int or not 0 <= value <= 0xFFFFFFFF:
+        raise ValueError("%s must be an exact unsigned 32-bit integer"
+                         % name)
+    return value
+
+
+def _exact_crc_data(data):
+    """The CRC input is a native byte buffer: exact bytes/bytearray
+    only, so a list of wider-than-byte ints or a bytes subclass
+    cannot alias a byte string it does not spell."""
+    if type(data) is not bytes and type(data) is not bytearray:
+        raise ValueError("data must be exact bytes or bytearray")
+    return data
+
+
 def crc32c_extend(crc, data):
     """rocksdb::crc32c::Extend(init_crc, data, n)."""
-    crc ^= 0xFFFFFFFF
-    for b in data:
+    crc = _exact_u32("crc", crc) ^ 0xFFFFFFFF
+    for b in _exact_crc_data(data):
         crc = _CRC32C_TABLE[(crc ^ b) & 0xFF] ^ (crc >> 8)
     return (crc ^ 0xFFFFFFFF) & 0xFFFFFFFF
 
@@ -290,12 +309,14 @@ def crc32c_value(data):
 
 def crc32c_mask(crc):
     """Mask: ((crc >> 15) | (crc << 17)) + kMaskDelta."""
+    crc = _exact_u32("crc", crc)
     return ((((crc >> 15) | ((crc << 17) & 0xFFFFFFFF)) + K_MASK_DELTA)
             & 0xFFFFFFFF)
 
 
 def crc32c_unmask(masked_crc):
     """Unmask: rot = masked - kMaskDelta; (rot >> 17) | (rot << 15)."""
+    masked_crc = _exact_u32("masked_crc", masked_crc)
     rot = (masked_crc - K_MASK_DELTA) & 0xFFFFFFFF
     return ((rot >> 17) | ((rot << 15) & 0xFFFFFFFF)) & 0xFFFFFFFF
 
