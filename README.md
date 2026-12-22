@@ -69,7 +69,7 @@ masking linked addresses. Another 9.6 MB is not yet assigned to a module or a ma
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **88%** | 6,188 of 6,627 | 5,349 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **87%** | 854 of 895 | 922 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **85%** | 420 of 445 | 472 KB |
-| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 739 of 769 | 1,130 KB |
+| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 740 of 770 | 1,131 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **83%** | 129 of 149 | 118 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **82%** | 669 of 720 | 815 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **82%** | 541 of 576 | 896 KB |
