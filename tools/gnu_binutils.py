@@ -28,11 +28,27 @@ _VERSION = r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*))?"
 
 
 def _banner_pattern(name):
+    # ASCII space/tab only around the banner: \s also matches the
+    # Unicode line/space separators (U+2028, U+0085, U+00A0, ...)
+    # that no --version line carries as banner padding.
     return (
-        rf"\ufffd*\s*GNU {re.escape(name)}"
+        rf"\ufffd*[ \t]*GNU {re.escape(name)}"
         rf"(?: \(GNU Binutils(?:[ ;][^)]*)?\))? {_VERSION}"
-        rf"(?:\s|\ufffd)*"
+        rf"(?:[ \t]|\ufffd)*"
     )
+
+
+def _first_nonempty_line(text):
+    # Split on \n only (tolerating a trailing \r): str.splitlines()
+    # also breaks on \x0b, \x0c, \x1c-\x1e, U+0085 and U+2028/U+2029,
+    # so garbage glued to the version after one of those separators
+    # ("2.44\x0bevil") was hidden on a phantom second line and the
+    # banner attested anyway.
+    for candidate in text.split("\n"):
+        line = candidate[:-1] if candidate.endswith("\r") else candidate
+        if line.strip(" \t"):
+            return line
+    return None
 
 
 def validated_banner(name, text):
@@ -47,10 +63,10 @@ def validated_banner(name, text):
     # attesting a tool whose --version text never said so.
     if _validated_name(name) is None or type(text) is not str:
         return None
-    lines = [candidate for candidate in text.splitlines() if candidate.strip()]
-    if not lines or re.fullmatch(_banner_pattern(name), lines[0]) is None:
+    line = _first_nonempty_line(text)
+    if line is None or re.fullmatch(_banner_pattern(name), line) is None:
         return None
-    return lines[0]
+    return line
 
 
 def _validated_name(name):
@@ -83,8 +99,7 @@ def gnu_tool(name):
     except (OSError, subprocess.SubprocessError) as exc:
         return None, f"{name} --version failed: {exc}"
     text = (proc.stdout or "") + (proc.stderr or "")
-    lines = [candidate for candidate in text.splitlines() if candidate.strip()]
-    line = lines[0] if lines else "(empty --version)"
+    line = _first_nonempty_line(text) or "(empty --version)"
     # The canonical banner of the named GNU program, read whole: not any
     # line mentioning "GNU" (LLVM's banner, a negation, or the sibling
     # tool answering), and not a banner with garbage glued to the version
