@@ -27,8 +27,8 @@ FUNCTIONS = {
 
 
 def va_to_offset(data, secs, va, size=1):
-    if type(data) not in (bytes, bytearray) or type(secs) not in (list, tuple) or type(va) is not int or type(size) is not int:
-        raise ValueError('va_to_offset requires exact bytes/bytearray data, list/tuple secs and int va/size')
+    if type(data) not in (bytes, bytearray) or type(secs) not in (list, tuple) or type(va) is not int or type(size) is not int or va < 0 or size < 1:
+        raise ValueError('va_to_offset requires exact bytes/bytearray data, list/tuple secs, non-negative int va and positive int size')
     hits = [s for s in secs if s['type'] != 8 and s['address'] <= va
             and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -38,8 +38,8 @@ def va_to_offset(data, secs, va, size=1):
 
 
 def read_va(data, secs, va, size):
-    if type(data) not in (bytes, bytearray) or type(secs) not in (list, tuple) or type(va) is not int or type(size) is not int:
-        raise ValueError('read_va requires exact bytes/bytearray data, list/tuple secs and int va/size')
+    if type(data) not in (bytes, bytearray) or type(secs) not in (list, tuple) or type(va) is not int or type(size) is not int or va < 0 or size < 1:
+        raise ValueError('read_va requires exact bytes/bytearray data, list/tuple secs, non-negative int va and positive int size')
     off = va_to_offset(data, secs, va, size)
     return data[off:off + size]
 
