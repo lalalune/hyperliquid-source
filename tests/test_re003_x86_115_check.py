@@ -596,5 +596,15 @@ class UnsupportedSemanticsTests(unittest.TestCase):
         self.assertEqual(run_code(register_code, {x86.RDI: 1, x86.RSI: 64})[1], 1)
 
 
+
+class Surrogate0215Test(unittest.TestCase):
+    def test_refuses_malformed_input_0215(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw /
+        # recursed) instead of refusing the input itself.
+        import re003_x86_115_check as _mod0215
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            _mod0215.prefix_key('\ud800' * 16)
+        self.assertEqual(_mod0215.prefix_key(b'\x66\x90\x90\x90'), '909090')
 if __name__ == "__main__":
     unittest.main()
