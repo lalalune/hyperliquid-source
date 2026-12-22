@@ -127,6 +127,17 @@ SKIP_KEYS = ("census", "cited", "survey", "callers",
              "largest_caller_fde", "fde")
 
 
+def _range_num(x):
+    # isinstance(True, int) is True, so bool bounds entered the range
+    # list unchecked, while float/None bounds were silently dropped
+    # and the disjointness check never saw the malformed range.
+    if type(x) is str:
+        return int(x, 16)
+    if type(x) is int:
+        return x
+    raise ValueError("range bound requires exact int or hex str")
+
+
 def parse_range_value(v):
     """Parse a range value into (start, end) ints or None."""
     if isinstance(v, str) and ".." in v:
@@ -134,10 +145,7 @@ def parse_range_value(v):
         return (int(a, 16), int(b, 16))
     if isinstance(v, list) and len(v) == 2:
         a, b = v
-        if isinstance(a, int) and isinstance(b, int):
-            return (a, b)
-        if isinstance(a, str) and isinstance(b, str):
-            return (int(a, 16), int(b, 16))
+        return (_range_num(a), _range_num(b))
     return None
 
 
@@ -159,11 +167,8 @@ def collect_ranges(node, out):
                     if "range" in e:
                         r = parse_range_value(e["range"])
                     elif "start" in e and "end" in e:
-                        s, en = e["start"], e["end"]
-                        if isinstance(s, int) and isinstance(en, int):
-                            r = (s, en)
-                        elif isinstance(s, str) and isinstance(en, str):
-                            r = (int(s, 16), int(en, 16))
+                        r = (_range_num(e["start"]),
+                             _range_num(e["end"]))
                     if r is not None:
                         out.append(r)
             else:
