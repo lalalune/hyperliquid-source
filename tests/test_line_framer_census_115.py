@@ -152,5 +152,25 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.frame_finder([respell(good[0], 'end')])
 
+    def test_byte_scan_requires_exact_bool(self):
+        # A non-bool byte_scan (1, 'yes', None) was silently read as
+        # the strict arm by the `is True` check, so the relaxed
+        # full-text scan a caller asked for never ran. Exact bools
+        # behave as before.
+        import struct
+        code = b'\xe8' + struct.pack('<i', 0x100 - 5) + b'\x90' * 20
+        lea = b'\x48\x8d\x05' + struct.pack('<i', 0x200 - 7) + b'\x90' * 20
+        self.assertEqual(packet.index_calls(0, code, byte_scan=True),
+                         {0x100: [0]})
+        self.assertEqual(packet.index_calls(0, code, byte_scan=False),
+                         {0x100: [0]})
+        for bad in (1, 0, 'yes', None):
+            for fn, args in ((packet.index_calls, (0, code)),
+                             (packet.index_leas, (0, lea)),
+                             (packet.calls_in, (0, code, 0, len(code)))):
+                with self.assertRaises(ValueError):
+                    fn(*args, byte_scan=bad)
+
+
 if __name__ == '__main__':
     unittest.main()
