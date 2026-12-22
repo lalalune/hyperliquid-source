@@ -62,7 +62,8 @@ def build():
             *(every["oids"][callee("oids", probe("oids", mark), "8BTreeSet")]
               for mark in ("4sets5oid_a", "4sets5big_a", "4sets9row_ids_a")),
             every["addrs2"][callee("addrs2", probe("addrs2", "4sets5adr_a"), "8BTreeSet")],
-            every["pairb"][callee("pairb", probe("pairb", "5pairl4pr_a"), "8BTreeSet")]]
+            *(every["pairb"][callee("pairb", probe("pairb", mark), "8BTreeSet")]
+              for mark in ("5pairl4pr_a", "5pairl5big_a", "5pairl8addr_map"))]
 
 
 def clean(row):

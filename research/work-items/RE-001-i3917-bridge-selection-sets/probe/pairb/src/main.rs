@@ -1,7 +1,9 @@
-// Program that links the pairl collect (MIT). Nothing here is run.
+// Program that links the pairl collects (MIT). Nothing here is run.
 use std::hint::black_box;
 fn main() {
     support::touch();
     black_box(pairl::pr_a(pairl::mk()));
     pairl::srt(black_box(&mut Vec::new()));
+    black_box(pairl::big_a(pairl::mk2()));
+    black_box(pairl::addr_map(black_box(&Default::default())));
 }

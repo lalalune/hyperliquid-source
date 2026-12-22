@@ -31,10 +31,17 @@ ADR_SLOTS = {"_rjem_malloc": 0x6355830, "_rjem_sdallocx": 0x635DE30, "18handle_a
 PAIR = {"9from_iter": (0x3DB2850,), "16from_sorted_iter": (0x3900110,), "11insert_tail": (0x4363680,),
         "_Unwind_Resume": (0x63F0A50,)}
 PAIR_SLOTS = {"_rjem_sdallocx": 0x635DE30, "14driftsort_main": 0x36EA2C0}
+WIDE = {"9from_iter": (0x3DC77C0,), "16from_sorted_iter": (0x39002F0,), "_Unwind_Resume": (0x63F0A50,)}
+WIDE_SLOTS = {"_rjem_sdallocx": 0x635DE30, "14driftsort_main": 0x3703D70, "memcpy": "memcpy"}
+MAPPED = {"14extend_trusted": (0x37BF830,), "9bulk_push": (0x3595C90,), "25insertion_sort_shift_left": (0x436EBB0,),
+          "_Unwind_Resume": (0x63F0A50,)}
+MAPPED_SLOTS = {"_rjem_malloc": 0x6355830, "_rjem_sdallocx": 0x635DE30, "18handle_alloc_error": 0x141E251,
+                "12handle_error": 0x141E264, "14driftsort_main": 0x36FE7D0}
 DEPENDENCIES = {"from_iter": "rust-alloc", "insertion_sort": "rust-core", "ref_from_iter": "rust-alloc",
                 "quad_from_iter": "rust-alloc", "nref_from_iter": "rust-alloc",
                 "oid_from_iter": "rust-alloc", "big_from_iter": "rust-alloc", "row_from_iter": "rust-alloc",
-                "adr_from_iter": "rust-alloc", "pair_from_iter": "rust-alloc"}
+                "adr_from_iter": "rust-alloc", "pair_from_iter": "rust-alloc",
+                "wide_from_iter": "rust-alloc", "mapped_from_iter": "rust-alloc"}
 FUNCTIONS = (
     ("from_iter", "sets", "foundation", f"BTreeSet<{KEY}>::from_iter: collect, sort, bulk build",
      (0x5345600, 0x5346320, 0x5346940, 0x5346EE0, 0x5347370, 0x5347860, 0x5347CE0, 0x53482D0),
@@ -73,4 +80,10 @@ FUNCTIONS = (
     ("pair_from_iter", "pairb", "foundation",
      "BTreeSet<(float key, [u8; 20])>::from_iter over a 72-byte iterator: collect, inlined insertion sort calling "
      "insert_tail, bulk build", (0x451F270,), PAIR_SLOTS, PAIR),
+    ("wide_from_iter", "pairb", "risk",
+     "BTreeSet<u64>::from_iter over a 144-byte iterator: collect, inlined insertion sort, bulk build",
+     (0x451E590,), WIDE_SLOTS, WIDE),
+    ("mapped_from_iter", "pairb", "foundation",
+     "BTreeSet<[u8; 20]>::from_iter over a BTreeSet<[u8; 20]> iterator mapped by a closure: exact-size collect with "
+     "the fold out of line, sort, inlined bulk build", (0x451F060,), MAPPED_SLOTS, MAPPED),
 )

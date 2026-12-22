@@ -241,3 +241,48 @@ $ zcat research/work-items/RE-001-node115-function-owners/owners.tsv.gz | grep -
 0x37131a0	0x37132f8	344	0	lead	crate:rayon	library-location	Locations of crate:rayon		
 $ zcat research/work-items/RE-001-node115-function-owners/owners.tsv.gz | grep -E ^0x451f270
 0x451f270	0x451f3a3	307	0	lead	crate:rayon	callers-dependency	all 1 callers		
+$ python3 verify.py --write   (2026-12-22, after adding big_a and addr_map to pairl)
+two clean builds agree, 6454 compiled bytes
+0x5345600 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346320 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346940 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346ee0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347370 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347860 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347ce0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x53482d0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x53e8770 627 bytes, 615 equal outside 3 operands: insertion_sort_shift_left for 16-byte enum key with offset 1 and the comparator folded in
+0x451d490 425 bytes, 389 equal outside 9 operands: BTreeSet<[u8; 20]>::from_iter: collect, sort, bulk build
+0x451d7f0 425 bytes, 389 equal outside 9 operands: BTreeSet<[u8; 20]>::from_iter: collect, sort, bulk build
+0x5346dd0 268 bytes, 240 equal outside 7 operands: BTreeSet<&u64>::from_iter over an 80-byte iterator: collect, sort, bulk build
+0x5348e90 268 bytes, 240 equal outside 7 operands: BTreeSet<&u64>::from_iter over an 80-byte iterator: collect, sort, bulk build
+0x5346a40 403 bytes, 367 equal outside 9 operands: BTreeSet<[u8; 4]>::from_iter (big-endian byte order, as Ipv4Addr) over a 72-byte iterator: collect, sort, bulk build
+0x5349480 403 bytes, 367 equal outside 9 operands: BTreeSet<[u8; 4]>::from_iter (big-endian byte order, as Ipv4Addr) over a 72-byte iterator: collect, sort, bulk build
+0x5345ca0 247 bytes, 215 equal outside 8 operands: BTreeSet<&u32>::from_iter over a 160-byte iterator: collect, sort, bulk build
+0x5346be0 489 bytes, 465 equal outside 6 operands: BTreeSet<u64>::from_iter over an 80-byte iterator: collect, inlined insertion sort, bulk build
+0x5346fe0 489 bytes, 465 equal outside 6 operands: BTreeSet<u64>::from_iter over an 80-byte iterator: collect, inlined insertion sort, bulk build
+0x5346040 468 bytes, 440 equal outside 7 operands: BTreeSet<u64>::from_iter over a 152-byte iterator: collect, inlined insertion sort, bulk build
+0x53483d0 468 bytes, 440 equal outside 7 operands: BTreeSet<u64>::from_iter over a 152-byte iterator: collect, inlined insertion sort, bulk build
+0x5345a40 602 bytes, 574 equal outside 7 operands: BTreeSet<u64>::from_iter over the first u64 of 32-byte slice rows: collect, inlined insertion sort, bulk build
+0x5346790 427 bytes, 391 equal outside 9 operands: BTreeSet<[u8; 20]>::from_iter over a 96-byte iterator: collect, sort, inlined bulk build
+0x451f270 307 bytes, 279 equal outside 7 operands: BTreeSet<(float key, [u8; 20])>::from_iter over a 72-byte iterator: collect, inlined insertion sort calling insert_tail, bulk build
+0x451e590 335 bytes, 307 equal outside 7 operands: BTreeSet<u64>::from_iter over a 144-byte iterator: collect, inlined insertion sort, bulk build
+0x451f060 516 bytes, 468 equal outside 12 operands: BTreeSet<[u8; 20]>::from_iter over a BTreeSet<[u8; 20]> iterator mapped by a closure: exact-size collect with the fold out of line, sort, inlined bulk build
+25 functions, 9119 bytes; {'byte_flips_rejected': 9119, 'omitted_operands_rejected': 185}
+$ zcat research/work-items/RE-001-node115-function-owners/owners.tsv.gz | grep -E "^0x451e590|^0x451f060"
+0x451e590	0x451e6df	335	0	lead	component:risk	callers-first-party	all 1 callers		
+0x451f060	0x451f264	516	0	unknown		none	no evidence of its own; its callers have no owner		
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x37bf830 --stop-address=0x37bfc8e artifacts/node/115/hl-node | grep -E "0xd8\]|0x3d0\]|0x4ae\]|0x4b0\]|0x70$|r14\+0x3c|call" | cut -c1-60   (the fold 0x37bf830: map arms and value stride)
+ 37bf896:	lea    rax,[r14+0x3c]
+ 37bfac1:	mov    rbx,QWORD PTR [r12+0xd8]
+ 37bfae9:	lea    rsi,[rbx+0x3d0]
+ 37bfaf0:	movzx  eax,WORD PTR [rbx+0x4ae]
+ 37bfb33:	call   QWORD PTR [rip+0x2d20017]        # 64dfb50 
+ 37bfba3:	mov    rbx,QWORD PTR [rbx+r12*8+0x4b0]
+ 37bfbb5:	call   4554cb0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0
+ 37bfbf1:	mov    rax,QWORD PTR [rcx+0xd8]
+ 37bfbf8:	imul   rcx,rdx,0x70
+ 37bfc55:	call   QWORD PTR [rip+0x2d1fbd5]        # 64df830 
+ 37bfc64:	call   QWORD PTR [rip+0x2d1fbc6]        # 64df830 
+ 37bfc77:	call   63f0a50 <_Unwind_Resume@plt>
+ 37bfc87:	call   63f0a50 <_Unwind_Resume@plt>

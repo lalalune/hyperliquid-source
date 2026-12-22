@@ -7,9 +7,9 @@ attributed there; the two address sets below have other callers. Linux x86-64 no
 
 ## Result
 
-Twenty-three complete #115 FDEs, 8,268 bytes, match eight probe programs outside 166 bound operands (eleven, 3,429 bytes,
+Twenty-five complete #115 FDEs, 9,119 bytes, match eight probe programs outside 185 bound operands (eleven, 3,429 bytes,
 until 2026-12-18; the two `refs` collects were added then, the three firewall address collects, five order-id
-collects and one more address collect on 2026-12-19, and the (float, address) collect on 2026-12-22, see below). In the first program,
+collects and one more address collect on 2026-12-19, and three collects of the `pairl` library on 2026-12-22, see below). In the first program,
 `sets`, two compiled bodies equal nine of them, 2,579 bytes, outside their relocation operands: eight copies of
 `BTreeSet<Key>::from_iter` (244 bytes each, one per source iterator) and the insertion sort they share at 0x53e8770
 (627 bytes). No function is raw-equal: 59 operands are bound one by one in `records.json`, including the three jump
@@ -131,6 +131,28 @@ sort stayed a call; with a struct `{ f: Fx, a: [u8; 20] }` instead of the tuple,
 into the collect's unit, proved it does not unwind and dropped its landing pad, two bytes short. The tuple's
 comparison is larger before optimization, which is the likely reason the import does not happen. Names and the
 tuple form are inferred; any type with the same layout and pre-LTO code size would do.
+
+## Two more collects of the same unit (added 2026-12-22)
+
+The same build of `pairl` gives two more collects that sit next to 0x451f270 in #115:
+
+* `big_a`: `BTreeSet<u64>::from_iter` over a 144-byte iterator (copied in with `memcpy`), equal to 0x451e590, 335
+  bytes, outside 7 operands (307 bytes equal). `Vec::from_iter` 0x3dc77c0 and the bulk build 0x39002f0 are calls,
+  the insertion sort is inlined, `driftsort_main` 0x3703d70 is reached through the GOT. The owners table gives
+  0x451e590 to `component:risk` (rule `callers-first-party`, one caller); it is registered there with dependency
+  `rust-alloc`.
+* `addr_map`: `BTreeSet<[u8; 20]>::from_iter` over `btree_set::Iter<[u8; 20]>` mapped by a closure, equal to
+  0x451f060, 516 bytes, outside 12 operands (468 bytes equal). The vector is allocated at its exact length and
+  filled by an out-of-line `extend_trusted` fold, which is 0x37bf830 in #115. That fold is NOT compared: in #115
+  the closure looks each address up in an `L1Map`-shaped map of 88-byte values (both arms, the sorted row deque
+  and the B-tree, are visible in it) and yields a 20-byte field of the value, or the address itself when it is
+  missing. The probe's closure is `|a| *a`, a stand-in that gives the same collect body because the fold is a
+  bound callee. The sort is the shared `[u8; 20]` insertion sort 0x436ebb0, the bulk push 0x3595c90 is called.
+  The owners table has no owner for 0x451f060; it is registered as `foundation` with dependency `rust-alloc`.
+
+Not matched: 0x451e1a0 (1,004 bytes), the collect of `iter().copied()` over a `BTreeSet<[u8; 20]>` with the whole
+fold inlined. `copied()` and `cloned()` give shorter bodies at 16 codegen units with the same instructions in a
+different block order; these scratch builds are not part of this packet.
 
 ## What decided the shapes
 
