@@ -34,6 +34,10 @@ def check_table(va, raw, starts):
         raise ValueError('Retry dispatch table changed')
     if type(starts) is not set or any(type(x) is not int for x in starts):
         raise ValueError('Retry dispatch table changed')
+    # Each entry is one native i32; a truncated/oversized table must be
+    # refused here, not leak struct.error from iter_unpack.
+    if len(raw) != len(TABLES[va]) * 4:
+        raise ValueError('Retry dispatch table changed')
     targets = [va + n[0] for n in struct.iter_unpack('<i', raw)]
     if targets != list(TABLES[va]) or any(target not in starts for target in targets):
         raise ValueError('Retry dispatch table changed')
