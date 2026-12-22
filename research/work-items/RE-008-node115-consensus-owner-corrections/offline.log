@@ -10,8 +10,10 @@ RoundVisitor 3 windows -> l1-shared
 ConsensusTxHash 5 windows -> l1-shared
 HashSignatureTracker 4 windows -> abci
 HardQuorumPolicy 3 windows -> l1-shared
-windows 183 bytes 117450
-type paths 8 caller chains 5
+NRoundsVisitor 3 windows -> l1-shared
+NRounds 1 windows -> l1-shared
+windows 187 bytes 117542
+type paths 9 caller chains 5
 errors [] registry mismatches []
 control type path rejected
 control chain edge rejected
@@ -19,3 +21,13 @@ control chain source rejected
 control extent rejected
 control caller rejected
 control key rejected
+
+command (live registry, 2026-12-22): python3 -B research/work-items/RE-008-node115-consensus-owner-corrections/nrounds.py
+0x2d4a750 end 0x2d4a769 callers [('0x2d15c00', 'foundation/vendored-crates')] data users []
+0x452a1c0 end 0x452a1d9 callers [('0x4524ba0', 'foundation/vendored-crates')] data users []
+0x53d64d0 end 0x53d64e9 callers [('0x535eae0', 'foundation/vendored-crates')] data users []
+0x535eac0 end 0x535ead1 callers [('0x4a844c0', 'staking'), ('0x4bf13e0', 'staking')] data users []
+0x4a844c0 staking <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::EpochTracker<_> as serde_core::de::Deseriali
+0x4bf13e0 staking <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::EpochTracker<_> as serde_core::de::Deseriali
+0x59a5700 foundation L1Map<User, NRounds> MessagePack visit_seq (0x59a5700) [2 of 2 measured callees have the compiled size; other value types of this layout are possible]
+0x59aa200 foundation L1Map<User, NRounds> MessagePack visit_seq (0x59aa200) [2 of 2 measured callees have the compiled size; other value types of this layout are possible]
