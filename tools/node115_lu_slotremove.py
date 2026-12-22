@@ -53,11 +53,15 @@ def fail(msg):
 
 def text_off(va):
     # bool/float/str va, or va below .text base, produced a negative
-    # tail index into the binary instead of failing.
+    # tail index into the binary instead of failing. A va past the
+    # image end (or above qword width) likewise returned a bogus
+    # offset whose slices silently read empty instead of failing.
     if type(va) is not int:
         raise TypeError('text_off requires exact int va')
     if va < 0x1000:
         raise ValueError('text_off requires va >= 0x1000')
+    if va - 0x1000 > TARGET_SIZE:
+        raise ValueError('text_off va above node #115 image')
     return va - 0x1000
 
 
