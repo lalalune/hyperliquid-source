@@ -65,7 +65,14 @@ that contract range.
 MASK = (1 << 64) - 1
 
 def _bytes_like(value, name):
-    if type(value) not in (bytes, bytearray, memoryview):
+    # Identity, not tuple membership: `type(value) not in (bytes,
+    # ...)` is an equality test, so a class whose metaclass lies
+    # in __eq__ passes it -- even a non-buffer class spelling the
+    # payload through __bytes__, or a bytes subclass whose
+    # __bytes__ swaps in a different buffer than the one stored.
+    # The sibling hash_entry/hash_delegate models refuse this.
+    if (type(value) is not bytes and type(value) is not bytearray
+            and type(value) is not memoryview):
         # Exact types only (as in the sibling hash64 model): a
         # bytes/bytearray subclass can override __bytes__ and make
         # bytes(value) return a different buffer and length than
