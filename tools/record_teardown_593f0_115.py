@@ -60,9 +60,13 @@ def record_teardown(holder):
     # different buffer on the post-traversal reload), and a
     # list/string/bool holder or a missing field crashed raw
     # instead of refusing. Both fields are read on every arm.
-    if type(holder) is not dict or not all(
-            any(type(key) is str and key == field for key in holder)
-            for field in ("elements", "buffer")):
+    # Extra keys are refused too: the holder map is exactly
+    # {elements, buffer}, so a stray field (exact-str or not)
+    # cannot ride along unmodelled, matching the sibling
+    # record-loop teardown's exact-map gate.
+    if type(holder) is not dict or set(holder) != {
+            "elements", "buffer"} or any(
+            type(key) is not str for key in holder):
         raise ValueError(
             "holder must be an exact dict with elements/buffer")
     elements = holder["elements"]
