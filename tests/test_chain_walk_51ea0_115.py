@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import chain_walk_51ea0_115 as m
 from chain_walk_51ea0_115 import (MAX_NODES, SENTINEL_ADDRESS, Node,
                                   TempString, chain_walk)
 
@@ -333,6 +334,34 @@ def main():
         check("source dict subclass refused", True)
 
     print("%d checks pass" % len(CHECKS))
+
+
+
+def test_deleted_module_fields_refused():
+    def walk():
+        return m.chain_walk(
+            bytearray(16), source_with(chain([SENTINEL])), SENTINEL,
+            lambda a, s: "v",
+            lambda a, s: m.TempString("p", 7, False),
+            lambda d, n, t: None, [])
+    cases = [
+        ("MASK64", lambda: m.TempString("p", 7, False)),
+        ("_exact", lambda: m.TempString("p", 7, False)),
+        ("MAX_NODES", walk),
+        ("TempString", walk),
+    ]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                assert "missing field" in str(exc), (field, exc)
+            else:
+                raise AssertionError("deleted field accepted: %s" % field)
+        finally:
+            setattr(m, field, saved)
 
 
 if __name__ == "__main__":
