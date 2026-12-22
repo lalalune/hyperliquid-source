@@ -72,7 +72,7 @@ def _field70(obj):
     # beside a field no native access could spell.
     for key in obj:
         if type(key) is not int or key < 0:
-            raise ValueError("obj key is not a byte offset: %r" % (key,))
+            raise ValueError("obj key is not a byte offset")
     if not any(type(key) is int and key == 0x70 for key in obj):
         raise ValueError("missing +0x70 field")
     return _native(obj[0x70], MASK32, "field +0x70")
