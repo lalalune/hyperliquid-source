@@ -34,3 +34,14 @@ instructions target 189 compiled 189
 $ python3 research/work-items/RE-004-node115-spot-balance-apply-delta/got_unwrap.py
 call site 0x3bfabe1 -> GOT slot 0x64df830 -> RELATIVE 0x1680c10
 target 0x1680c10: rdx=Location, rdi=0x46e992, esi=0x2b -> called `Option::unwrap()` on a `None` value
+
+== 2026-12-22 operand-content audit (l1/src/spot_clearinghouse/types.rs:159:50 (unwrap of the checked total debit), l1/src/qtys/impl_wei.rs:6:1 (overflowing wei subtraction) and l1/src/qtys/mod.rs:835:1 (overflowing wei addition). The registry already attributes this window to risk (its own location is in spot_clearinghouse/types.rs); this packet's windows.json still says assets)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-spot-balance-apply-delta/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-spot-balance-apply-delta $T/x86_64-unknown-linux-gnu/release/deps
+0x3bfa910 761 node115-re004-apply-delta-assets-3bfa910 ok _ZN8hl_ad_l12sb2Sc11apply_delta17h33e263d246f1f440E 19
+windows 1 checked 1 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-node115-spot-balance-apply-delta/census.py --verify --rebuild
+   Compiling hl_ad_bin v0.0.0 (research/work-items/RE-004-node115-spot-balance-apply-delta/harness/bin)
+    Finished `release` profile [optimized] target(s) in 25.07s
+Verified 1 complete first-party assets FDE(s) (761 B, raw_equal=694 B / 91.20%)
