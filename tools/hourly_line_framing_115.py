@@ -100,6 +100,15 @@ def fixed(data, va, expect):
 def direct_call_sites(code, base, target):
     if type(code) is not bytes or type(base) is not int or type(target) is not int:
         raise ValueError('direct call sites requires exact bytes code and int base/target')
+    # base/target are ELF virtual addresses (qwords) and the code
+    # span must fit under the qword ceiling, as callees() already
+    # requires: a negative or past-qword base returned call sites
+    # at addresses no FDE extent names, and a negative or
+    # past-qword target matched a displacement spelling an
+    # address outside the native address space.
+    if not 0 <= base <= base + len(code) <= 1 << 64 \
+            or not 0 <= target < 1 << 64:
+        raise ValueError('direct call sites base/target is not a qword range')
     out = []
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
