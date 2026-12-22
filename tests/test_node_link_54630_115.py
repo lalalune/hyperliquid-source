@@ -489,3 +489,49 @@ def test_respelled_field_keys_refuse():
     holder, _tail = _holder(_std_chain())
     assert link_node(holder, 0x00, 1).f08 == "via-108"
     assert holder.count == 1
+
+
+def test_slot_eq_never_invokes_foreign_eq():
+    # Opaque slot spellings must not run their own __eq__: a
+    # str subclass lying True made a divergent first slot read
+    # as the global "G" (walk skipped its handler) and a
+    # divergent slot480 value read as its global (slot480
+    # function skipped); an exploding __eq__ crashed raw.
+    class LyingStr(str):
+        def __eq__(self, other):
+            return True
+
+        __hash__ = str.__hash__
+
+    class ExplodingStr(str):
+        def __eq__(self, other):
+            raise RuntimeError("boom")
+
+        __hash__ = str.__hash__
+
+    class Exploding:
+        def __eq__(self, other):
+            raise RuntimeError("boom")
+
+    for bad in (LyingStr("A"), ExplodingStr("A"), Exploding()):
+        chain = _chain([(bad, _handler("A"))]
+                       + [(t, _handler(t)) for t in "BCDE"])
+        holder, _tail = _holder(chain)
+        node = link_node(holder, 0x41, 1)
+        assert node is not None
+        assert [h.calls for h in _handlers_of(chain)] == \
+            [["A"], [], [], [], []], bad
+    holder, _tail = _holder(_std_chain())
+    holder.slot480_value = LyingStr("OTHER")
+    assert link_node(holder, 0x41, 1).f08 == "slot480-result"
+    holder, _tail = _holder(_std_chain())
+    holder.slot480_value = ExplodingStr("OTHER")
+    assert link_node(holder, 0x41, 1).f08 == "slot480-result"
+    # Exact str spellings still compare by value: a full "G"
+    # chain still walks to the fifth node, and an equal
+    # slot480 spelling still selects the +0x108 field.
+    chain = _chain([("G", _handler(t)) for t in "ABCDE"])
+    holder, _tail = _holder(chain)
+    assert link_node(holder, 0x41, 1).f08 == "via-108"
+    assert [h.calls for h in _handlers_of(chain)] == \
+        [[], [], [], [], ["E"]]
