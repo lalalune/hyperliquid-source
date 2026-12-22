@@ -209,5 +209,49 @@ class ReadExactTests(_ut.TestCase):
         ns["read"](b"\x01\x02\x03\x04", 0, 2)
 
 
+
+class FlagsTakenExactTests(_ut.TestCase):
+    def _load(self):
+        src = (_Path(__file__).resolve().parents[1] / "tools" /
+               "fee_schedule_gate_static.py").read_text()
+        tree = _ast.parse(src)
+        nodes = [n for n in tree.body
+                 if isinstance(n, _ast.FunctionDef)
+                 and n.name in ("flags", "taken")]
+        assert len(nodes) == 2
+        ns = {"math": math}
+        exec(compile(_ast.Module(body=nodes, type_ignores=[]),
+                     "fee_schedule_gate_static.py", "exec"), ns)
+        return ns
+
+    def test_flags_exact_native_operands(self):
+        ns = self._load()
+        class S(str):
+            pass
+        for args in [("u64", -1, 1), ("u64", 1 << 64, 0),
+                     ("u64", True, 2), ("u64", 1.0, 2),
+                     ("f64", True, 2.0), ("f64", 1, 2.0),
+                     ("bogus", 1, 2), (S("u64"), 1, 2)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["flags"](*args)
+        self.assertEqual(ns["flags"]("u64", (1 << 64) - 1, 1),
+                         (False, False))
+        self.assertEqual(ns["flags"]("u64", 1, 1), (False, True))
+        self.assertEqual(ns["flags"]("f64", 1.0, 2.0), (True, False))
+        self.assertEqual(ns["flags"]("f64", NAN, 2.0), (True, True))
+
+    def test_taken_exact_cc_and_flags(self):
+        ns = self._load()
+        class S(str):
+            pass
+        for args in [("jb", 1, 0), ("jb", True, 0), ("bogus", True, False),
+                     (S("jb"), True, False)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["taken"](*args)
+        self.assertIs(ns["taken"]("jb", True, False), True)
+        self.assertIs(ns["taken"]("ja", False, False), True)
+        self.assertIs(ns["taken"]("jbe", False, False), False)
+
+
 if __name__ == '__main__':
     unittest.main()
