@@ -364,12 +364,35 @@ def destroy_flush_job_info(info):
     """The 0x5ecd650 unique_ptr<FlushJobInfo> destructor: 13 strings,
     two maps at +0x2d0/+0x300 (0x60-byte nodes), one vector at +0x328
     of 0x38-byte elements."""
+    # Validate the whole shape before tracing: a non-dict info
+    # crashed with a raw AttributeError, a str strings/maps was
+    # iterated per character (disposing/erasing names that were
+    # never modelled), a non-str item crashed with a raw
+    # TypeError, and a str-subclass key was read as the
+    # documented field. Missing fields keep their defaults,
+    # extra keys stay unread, and vector_len keeps its qword
+    # masking.
+    if type(info) is not dict:
+        raise ValueError("flush job info must be an exact dict")
+    for field in ("strings", "maps", "vector_len"):
+        if any(key == field and type(key) is not str for key in info):
+            raise ValueError(
+                "flush job info field %r must use an exact str key"
+                % (field,))
+    strings = info.get("strings", [])
+    maps = info.get("maps", [])
+    if type(strings) is not list or type(maps) is not list or any(
+            type(name) is not str for name in strings + maps):
+        raise ValueError(
+            "flush job info strings/maps must be exact lists "
+            "of exact str names")
+    vector_len = _qword("vector_len", info.get("vector_len", 0))
     trace = []
-    for name in info.get("strings", []):
+    for name in strings:
         trace.append("dispose_string:" + name)
-    for name in info.get("maps", []):
+    for name in maps:
         trace.append("erase_map:" + name)
-    for i in range(_qword("vector_len", info.get("vector_len", 0))):
+    for i in range(vector_len):
         trace.append("destroy_vector_element:%d" % i)
     trace.append("delete_0x340")
     return trace
