@@ -157,5 +157,21 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.render(bad)
 
+    def test_render_refuses_cyclic_evidence(self):
+        cyclic_dict = {'a': 1}
+        cyclic_dict['self'] = cyclic_dict
+        cyclic_list = [1]
+        cyclic_list.append(cyclic_list)
+        for bad in (cyclic_dict, {'a': cyclic_list}):
+            with self.assertRaisesRegex(
+                    ValueError, 'render requires acyclic evidence'):
+                packet.render(bad)
+        # A shared but acyclic subdict is plain JSON shape and
+        # must still render at each position.
+        shared = {'x': 1}
+        self.assertEqual(packet.render({'a': shared, 'b': shared}),
+                         b'{\n  "a": {\n    "x": 1\n  },\n'
+                         b'  "b": {\n    "x": 1\n  }\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
