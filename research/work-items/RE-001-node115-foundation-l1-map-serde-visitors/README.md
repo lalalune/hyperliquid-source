@@ -6,11 +6,11 @@ compiled functions with complete functions of hl-node #115 (SHA-256 `a6e2897c...
 
 | Result | Count |
 |---|---|
-| Complete functions equal outside relocation fields | 219 (174,536 bytes) |
-| Bytes also equal without masking | 162,082 |
-| Distinct compiled bodies | 119 |
+| Complete functions equal outside relocation fields | 223 (179,031 bytes) |
+| Bytes also equal without masking | 166,324 |
+| Distinct compiled bodies | 123 |
 | Functions where several K, V pairs compile to the same code | 46 |
-| Callees whose own compiled body was compared / is equal | 1,311 / 1,006 |
+| Callees whose own compiled body was compared / is equal | 1,345 / 1,027 |
 
 Each function has the length of a complete `.eh_frame` function, the same bytes outside its relocation fields, and
 operands that name the right kind of object: constants, strings and jump tables are compared by content, calls must land
@@ -52,6 +52,11 @@ saved bodies and checks that one flipped byte per function is rejected; the oper
   `BTreeSet<CValidator>` (`validators_of`, an `into_iter().collect()`), the device the shared BTreeMap-drop finding
   describes. That function is a build device, not a claim about the node. It gave three windows: 0x598e2f0
   (visit_map), 0x59cbfa0 (SeqAccess visit_seq) and 0x599bec0 (byte SeqDeserializer visit_seq).
+- `harness/l4` (crate `alt_state_decode_d`) reads `L1Map<User, exch::ReferrerState>` and `L1Map<Address, trackers::Vault>`
+  through `state_map_b` in a crate of its own. The key and value types are those of the #115 tuple readers the
+  SeqAccess visitors call (their registered symbols are `TupleVisitor<User, exch::ReferrerState>` and
+  `TupleVisitor<Address, trackers::Vault>`); the part list had named other types for these extents. It gave four
+  windows: 0x596eb00 and 0x5990870 (visit_map), 0x59998d0 and 0x59ccf10 (SeqAccess visit_seq).
 - Three extents that main held only as automatic copy entries (`node115-dcopy-27c5680`, `node115-xcopy-2814490`,
   `node115-xcopy-59c69e0`) are registered here from compiled source instead.
 - The final link ignores unresolved jemalloc symbols. The linked program is not used, only the post-ThinLTO objects.

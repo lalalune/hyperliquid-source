@@ -1,0 +1,10 @@
+[package]
+name = "alt_state_decode_d"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+serde = "=1.0.229"
+rmp-serde = "=1.3.0"
+state_map_b = { path = "../m2" }
+alt_state_decode = { path = "../l" }
