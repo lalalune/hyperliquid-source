@@ -39,6 +39,22 @@ def _is_null_qword(value):
                              and value & MASK64 == 0)
 
 
+def _check_token(token):
+    if _is_null_qword(token):
+        return
+    if type(token) is not str:
+        raise TypeError("buffer token must be a string or None")
+    # A lone surrogate cannot be rendered as UTF-8 in the
+    # delete_array event identity; refuse it like other
+    # malformed token spellings instead of emitting an
+    # unencodable event.
+    try:
+        token.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError(
+            "buffer token must be UTF-8 encodable") from None
+
+
 def _byte(name, value):
     """Read the +0x50 flag at native byte width."""
     # Exact int only: an int subclass lying through __and__
@@ -69,8 +85,7 @@ class Record:
     def __init__(self, name, flag=0, buffer_80=None, buffer_70=None):
         flag = _byte("flag", flag)
         for token in (buffer_80, buffer_70):
-            if not _is_null_qword(token) and type(token) is not str:
-                raise TypeError("buffer token must be a string or None")
+            _check_token(token)
         self.name = name
         self.flag = flag
         self.buffer_80 = None if _is_null_qword(buffer_80) else buffer_80
@@ -98,8 +113,7 @@ def teardown_record(record):
     buffer_80 = _field(record, "buffer_80", "Record")
     buffer_70 = _field(record, "buffer_70", "Record")
     for token in (buffer_80, buffer_70):
-        if not _is_null_qword(token) and type(token) is not str:
-            raise TypeError("buffer token must be a string or None")
+        _check_token(token)
     events = []
     if flag != 0:
         events.append(("condition_variable", "destroy"))
