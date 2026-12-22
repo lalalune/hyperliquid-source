@@ -136,6 +136,74 @@ class TestByteWidthReads(unittest.TestCase):
                     value, "unknown_%d" % value))
 
 
+class TestScalarWidthReads(unittest.TestCase):
+    # Scalar fields are read at the native width their format
+    # specifier names (%d i32, %u u32, %zu/%lu u64, %f double),
+    # like the byte fields above: out-of-width bits are not in
+    # the object, and bool/float/string operands are refused
+    # instead of being coerced by int()/float().
+
+    def test_i32_reads_signed_width(self):
+        lines = model.dump_lines({"num_levels": 2 ** 31})
+        self.assertIn("Options.num_levels: -2147483648", lines)
+        lines = model.dump_lines({"num_levels": 2 ** 32 + 7})
+        self.assertIn("Options.num_levels: 7", lines)
+
+    def test_u32_reads_unsigned_width(self):
+        key = "bottommost_compression_opts.max_dict_bytes"
+        lines = model.dump_lines({key: -1})
+        self.assertIn("Options.%s: 4294967295" % key, lines)
+
+    def test_u64_reads_unsigned_width(self):
+        lines = model.dump_lines({"write_buffer_size": -1})
+        self.assertIn(
+            "Options.write_buffer_size: 18446744073709551615", lines)
+        lines = model.dump_lines({"write_buffer_size": 2 ** 64 + 5})
+        self.assertIn("Options.write_buffer_size: 5", lines)
+
+    def test_additional_loop_reads_i32_width(self):
+        key = "max_bytes_for_level_multiplier_additional"
+        lines = model.dump_lines({key: [2 ** 31, -1]})
+        self.assertIn(
+            "Options.max_bytes_for_level_multiplier_addtl[0]: "
+            "-2147483648", lines)
+        self.assertIn(
+            "Options.max_bytes_for_level_multiplier_addtl[1]: -1",
+            lines)
+
+    def test_scalar_reads_refuse_non_exact_operands(self):
+        class Level(int):
+            pass
+
+        for opts in ({"num_levels": True},
+                     {"num_levels": 2.9},
+                     {"num_levels": "7"},
+                     {"num_levels": Level(7)},
+                     {"write_buffer_size": 1.0},
+                     {"max_bytes_for_level_multiplier": True},
+                     {"max_bytes_for_level_multiplier": "1.5"},
+                     {"max_bytes_for_level_multiplier_additional":
+                      [True]},
+                     {"blob_cache": "C",
+                      "blob_cache_prepopulated": True}):
+            with self.assertRaises(ValueError):
+                model.dump_lines(opts)
+
+    def test_scalar_domain_unchanged(self):
+        lines = model.dump_lines(
+            {"num_levels": 7, "write_buffer_size": 4096,
+             "max_bytes_for_level_multiplier": 1.5})
+        self.assertIn("Options.num_levels: 7", lines)
+        self.assertIn("Options.write_buffer_size: 4096", lines)
+        self.assertIn(
+            "Options.max_bytes_for_level_multiplier: 1.500000", lines)
+        lines = model.dump_lines(
+            {"max_bytes_for_level_multiplier": 2})
+        self.assertIn(
+            "Options.max_bytes_for_level_multiplier: 2.000000", lines)
+        self.assertEqual(len(model.dump_lines({})), 87)
+
+
 class TestHelperGate(unittest.TestCase):
     def test_header_always_emits(self):
         for logger_level in range(6):
