@@ -254,8 +254,8 @@ class Image:
         self.sections = sections(data)
 
     def offset(self, va, size=1, *, executable=False):
-        if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
-            raise ValueError('invalid address or size')
+        if type(va) is not int or type(size) is not int or type(executable) is not bool or va < 0 or size <= 0:
+            raise ValueError('invalid address or size: exact int va/size and bool executable required')
         matches = [s for s in self.sections
                    if s['type'] != 8 and (not executable or s['flags'] & 4)
                    and s['address'] <= va and va + size <= s['address'] + s['size']]
