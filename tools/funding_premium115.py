@@ -1197,6 +1197,8 @@ def spec_premium(case, k, flags=frozenset()):
 
 
 def clamp_value(value, low, high, off):
+    if type(value) is not float or type(low) is not float or type(high) is not float or type(off) is not bool:
+        raise ValueError('clamp_value requires exact float value/low/high and bool off')
     if off or value != value or abs(value) == math.inf:
         return value
     if low > value:
