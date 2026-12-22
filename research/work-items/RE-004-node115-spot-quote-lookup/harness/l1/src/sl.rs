@@ -60,7 +60,7 @@ pub struct Out {
 
 impl Meta {
     pub fn quote(&self, i: u64) -> u64 {
-        self.universe[i as usize].tokens[1]
+        self.spot(i as usize).tokens[1]
     }
 }
 
@@ -69,7 +69,7 @@ pub fn lookup(book: &Book, meta: &Meta, quote: u64) -> Option<Out> {
     if meta.kind != 1 {
         return None;
     }
-    let tok = meta.tokens.get(meta.token as usize).unwrap();
+    let tok = meta.token_info(meta.token as usize);
     let a = *tok.spots.iter().find(|&&i| meta.quote(i) == 0)?;
     let b = *tok.spots.iter().find(|&&i| meta.quote(i) == quote)?;
     book.get(&a).map(|v| {

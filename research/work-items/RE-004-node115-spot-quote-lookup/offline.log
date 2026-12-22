@@ -20,3 +20,14 @@ lookup body 561 B (target 561 B) relocation_qualified False raw_equal_bytes 507 
 $ python3 research/work-items/RE-004-node115-spot-quote-lookup/census.py --verify --rebuild 2>&1 | tail -2
     Finished `release` profile [optimized] target(s) in 39.51s
 Verified 1 complete first-party assets FDE(s) (561 B, raw_equal=534 B / 95.19%)
+
+== 2026-12-22 operand-content audit (l1/src/spot_meta.rs:119:33 (token lookup unwrap) and :590:25 (spot index))
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-spot-quote-lookup/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-spot-quote-lookup $T/x86_64-unknown-linux-gnu/release/deps
+0x420e860 561 node115-re004-spotql-assets-420e860 ok _ZN8hl_sl_l12sl6lookup17h591306600f41babcE 7
+windows 1 checked 1 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-node115-spot-quote-lookup/census.py --verify --rebuild
+   Compiling hl_sl_bin v0.0.0 (research/work-items/RE-004-node115-spot-quote-lookup/harness/bin)
+    Finished `release` profile [optimized] target(s) in 23.01s
+Verified 1 complete first-party assets FDE(s) (561 B, raw_equal=534 B / 95.19%)
