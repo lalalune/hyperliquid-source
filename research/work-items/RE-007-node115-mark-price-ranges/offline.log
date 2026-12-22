@@ -1,0 +1,158 @@
+$ bash research/work-items/RE-007-node115-mark-price-ranges/build.sh --write
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /var/tmp/hl115/markwrite/tree/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /var/tmp/hl115/markwrite/tree/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /var/tmp/hl115/markwrite/tree/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /var/tmp/hl115/markwrite/tree/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 start 0x366cc80 prior fixed-byte differences [143, 147]
+compiler object 8baf2537652246bd63270c54079e3587d53d8c8e95169cf4ca43122cdb17f2e7
+full 412 raw 372 fixed 372 object body 73c9fb8db7b175549d0e87658e4a287de207dbd36911239039c736dca462558e
+operand 190 9 _ZN70_$LT$node115_risk_mark_clear..Source$u20$as$u20$core..fmt..Display$GT$3fmt17h31d99c2bb09c5ca9E 0x64e8c68
+operand 212 9 _RNvXs8_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impmNtB9_7Display3fmt 0x64e8090
+operand 234 9 _ZN74_$LT$node115_risk_mark_clear..OracleKind$u20$as$u20$core..fmt..Display$GT$3fmt17h7e3aeef51ccdd655E 0x64e8098
+operand 251 2 .Lanon.c3f720b36a98c300742f56838f85ff66.1 0x43af28
+operand 262 9 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner 0x64df6e8
+operand 286 9 _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecNtNtB7_6string6StringE8grow_oneCsjrHSEGnQ3l9_3std 0x64e0c10
+operand 326 9 _rjem_sdallocx 0x64df4a0
+operand 367 9 _rjem_sdallocx 0x64df4a0
+operand 400 9 _rjem_sdallocx 0x64df4a0
+operand 408 4 _Unwind_Resume 0x63f0a50
+controls rejected: 372 fixed bytes, 10 dropped displacements, 3 unwind changes
+equal normalized unwind CIE 32 CFI 68 LSDA 21
+linked 0x28060 raw 372 linked body 5f985257814bc850e82801d42b12900bdee65697cd8eefd2ff307fdb02fbdb03
+equal normalized unwind CIE 32 CFI 68 LSDA 21
+body.bin 73c9fb8db7b175549d0e87658e4a287de207dbd36911239039c736dca462558e
+records.json 164a56ba31e66fadf54d311aa34a7eadd9543b38392b0807090c27a8157c19fb
+
+$ bash research/work-items/RE-007-node115-mark-price-ranges/build.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /var/tmp/hl115/markexact/tree/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /var/tmp/hl115/markexact/tree/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /var/tmp/hl115/markexact/tree/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /var/tmp/hl115/markexact/tree/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 start 0x366cc80 prior fixed-byte differences [143, 147]
+compiler object 854cba45be8385fab6c7566767f2681abc2b7a744968b1fca291865301144157
+full 412 raw 372 fixed 372 object body 73c9fb8db7b175549d0e87658e4a287de207dbd36911239039c736dca462558e
+operand 190 9 _ZN70_$LT$node115_risk_mark_clear..Source$u20$as$u20$core..fmt..Display$GT$3fmt17hf5b4b929fb13e01fE 0x64e8c68
+operand 212 9 _RNvXs8_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impmNtB9_7Display3fmt 0x64e8090
+operand 234 9 _ZN74_$LT$node115_risk_mark_clear..OracleKind$u20$as$u20$core..fmt..Display$GT$3fmt17h724f31b620a0bd1bE 0x64e8098
+operand 251 2 .Lanon.6664c04add19ecac364e6e57a6a60ddd.1 0x43af28
+operand 262 9 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner 0x64df6e8
+operand 286 9 _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecNtNtB7_6string6StringE8grow_oneCsjrHSEGnQ3l9_3std 0x64e0c10
+operand 326 9 _rjem_sdallocx 0x64df4a0
+operand 367 9 _rjem_sdallocx 0x64df4a0
+operand 400 9 _rjem_sdallocx 0x64df4a0
+operand 408 4 _Unwind_Resume 0x63f0a50
+diagnostic template 0x43af28 60 de007ed51672f4fe6916b4dbe7ad255bdfd0727ce636d55f2fc06de01891179a
+controls rejected: 372 fixed bytes, 10 dropped displacements, 3 unwind changes
+equal normalized unwind CIE 32 CFI 68 LSDA 21
+linked 0x28060 raw 372 linked body 5f985257814bc850e82801d42b12900bdee65697cd8eefd2ff307fdb02fbdb03
+equal normalized unwind CIE 32 CFI 68 LSDA 21
+body.bin 73c9fb8db7b175549d0e87658e4a287de207dbd36911239039c736dca462558e
+records.json d8cd0e69084cae4029388ef4ae658d2d44a7927f683587d62c850b6f20aa2117
