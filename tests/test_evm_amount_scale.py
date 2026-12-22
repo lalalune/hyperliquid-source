@@ -148,5 +148,26 @@ class SignedTests(unittest.TestCase):
                 engine.signed(val, bits)
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = engine.Image.__new__(engine.Image)
+        img.data = b"12345678"
+        img.sec = {".text": (0x1000, 0, 8), ".rodata": (0x2000, 0, 8)}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().read(0x1000, 8), b"12345678")
+        self.assertEqual(self._image().off(0x1000, 8), 0)
+        self.assertEqual(self._image().text(), (0x1000, b"12345678"))
+        self.assertTrue(self._image().in_rodata(0x2000, 8))
+        for field, call in (("data", lambda i: i.read(0x1000, 8)),
+                            ("sec", lambda i: i.off(0x1000, 8)),
+                            ("sec", lambda i: i.section(".text")),
+                            ("data", lambda i: i.text())):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == '__main__':
     unittest.main()
