@@ -904,6 +904,116 @@ def test_mmap_result_must_spell_fresh_storage():
     test_two_grows_cross_the_node_boundary()
 
 
+
+def test_live_storage_must_not_wrap_past_address_space():
+    # No allocation spells storage wrapping past 2**64.  A node
+    # chunk wrapping past the top made elements() silently drop
+    # its live descriptors, and grow still landed (used advanced,
+    # descriptor installed at a negative offset) leaving a deque
+    # elements() itself then refused; a wrapping map array or
+    # chunk tail let an mmap result alias the wrapped tail as
+    # fresh arena storage.  Storage ending exactly at the top
+    # still spells a whole map/chunk and grows as before.
+    top = 1 << 64
+
+    def wrapping_arena(hooks, map_addr=MAP_ADDR, slots=None,
+                       finish_index=0, start_chunk=0x100000,
+                       finish_chunk=0x100000, finish_count=3):
+        if slots is None:
+            slots = [finish_chunk, 0, 0, 0]
+        arena = ArenaGrow(
+            hooks, map_address=map_addr, map_slots=slots,
+            start_node_index=0, finish_node_index=finish_index,
+            start_cur=start_chunk % top, start_first=start_chunk % top,
+            start_last=(start_chunk + NODE_BYTES) % top,
+            finish_cur=(finish_chunk + finish_count * 16) % top,
+            finish_first=finish_chunk % top,
+            finish_last=(finish_chunk + NODE_BYTES) % top, used=100)
+        return arena
+
+    def fill(arena, chunk, count):
+        arena.chunks[chunk % top] = {
+            k * 16: (0xABC000 + k, 0x1000) for k in range(count)}
+
+    def refuse(build, produced=REGION):
+        hooks, calls = make_hooks()
+        if produced != REGION:
+            hooks.mmap = lambda size, prot, flags: produced
+        arena = build(hooks)
+        before = (arena.map_address, list(arena.map_slots),
+                  arena.finish_cur, arena.used,
+                  {k: dict(v) for k, v in arena.chunks.items()})
+        for action in (arena.elements, lambda: arena.grow(0x800)):
+            try:
+                action()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("wrapping storage walked/grew")
+        assert (arena.map_address, list(arena.map_slots),
+                arena.finish_cur, arena.used,
+                {k: dict(v) for k, v in arena.chunks.items()}) == before
+        # The cleanup pad unmaps the produced region; no chunk
+        # allocation is reached on either path.
+        assert [c for c in calls if c[0] != "mmap"] == \
+            [("munmap", produced, 0x800)]
+
+    chunk = top - 0x100
+    # Finish chunk wraps, finish.cur past the wrap (fast path).
+    def build_fast(hooks):
+        arena = wrapping_arena(hooks, slots=[chunk, 0, 0, 0],
+                               start_chunk=chunk, finish_chunk=chunk,
+                               finish_count=20)
+        fill(arena, chunk, 20)
+        return arena
+    refuse(build_fast)
+    # Finish chunk wraps on the auxiliary path (31 live).
+    def build_aux(hooks):
+        arena = wrapping_arena(hooks, slots=[chunk, 0, 0, 0],
+                               start_chunk=chunk, finish_chunk=chunk,
+                               finish_count=31)
+        fill(arena, chunk, 31)
+        return arena
+    refuse(build_aux)
+    # Middle chunk wraps; the mmap result spells its wrapped tail.
+    def build_middle(hooks):
+        arena = wrapping_arena(
+            hooks, slots=[0x100000, chunk, 0x120000, 0],
+            finish_index=2, finish_chunk=0x120000)
+        fill(arena, 0x100000, 32)
+        fill(arena, chunk, 32)
+        fill(arena, 0x120000, 3)
+        return arena
+    refuse(build_middle, produced=0x40)
+    # Map array wraps; the mmap result spells its wrapped tail.
+    def build_map(hooks):
+        arena = wrapping_arena(hooks, map_addr=top - 16)
+        fill(arena, 0x100000, 3)
+        return arena
+    refuse(build_map, produced=8)
+
+    # Controls: chunk/map ending exactly at the top, and the
+    # fabricated field-only throws keep their precedence.
+    for map_addr, ctrl_chunk in ((MAP_ADDR, top - NODE_BYTES),
+                                 (top - 32, 0x100000),
+                                 (MAP_ADDR, 0x100000)):
+        hooks, calls = make_hooks()
+        arena = wrapping_arena(hooks, map_addr=map_addr,
+                               slots=[ctrl_chunk, 0, 0, 0],
+                               start_chunk=ctrl_chunk,
+                               finish_chunk=ctrl_chunk)
+        fill(arena, ctrl_chunk, 3)
+        assert len(arena.elements()) == 3
+        assert arena.grow(0x800) == REGION
+        assert arena.used == 100 + 0x800
+        assert arena.elements()[-1] == (REGION, 0x800)
+        assert [c for c in calls if c[0] != "mmap"] == []
+    test_length_error_at_deque_max_size()
+    test_map_growth_size_check_bad_alloc()
+    test_map_growth_size_check_bad_array_new_length()
+    test_aux_zero_map_size_allocates_three_slots()
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
