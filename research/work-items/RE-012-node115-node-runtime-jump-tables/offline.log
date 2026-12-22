@@ -1,18 +1,31 @@
 $ git rev-parse origin/main
-5198edd896ffa0dd59d3edc48476c8c5a4a97582
-$ rustc +1.95.0 -vV | tail -3
+bcd3b0dfdcf118a920da0a4b7f19e75b3744e8ce
+$ rustc +1.95.0 -vV | tail -3; cargo +1.95.0 -V
 host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
-$ research/work-items/RE-008-alt-state-type-decoders/build.sh misc work/b/misc-alerts --features alerts
-$ research/work-items/RE-008-alt-state-type-decoders/build.sh state work/b/rmp-full --features full
-(both finished; build directories outside the repository; misc-alerts rebuilt twice more from clean, once without CARGO_BUILD_JOBS, same result)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ research/work-items/RE-008-alt-state-type-decoders/build.sh misc work/b/misc-alerts-default --features alerts   (CARGO_PROFILE_RELEASE_CODEGEN_UNITS unset, as the RE-008 README reproduce line)
+$ python3 research/work-items/RE-008-alt-state-type-decoders/census.py --verify misc-alerts=work/b/misc-alerts-default/x86_64-unknown-linux-gnu/release/deps
+AssertionError: build misc-alerts does not reproduce 0x14aaab0
+$ research/work-items/RE-012-node115-node-runtime-jump-tables/cgu_sweep.sh work/sweep
+unset [(1539, '67417790'), (5987, 'b7bd85f3')]
+1 [(1640, '148472bd')]
+2 [(1539, '67417790'), (5987, 'b7bd85f3')]
+8 [(1539, '67417790'), (6076, '5405ae4f')]
+16 [(1539, '67417790'), (6076, '5405ae4f')]
+32 [(1539, '67417790'), (6076, '5405ae4f')]
+64 [(1539, '67417790'), (6076, '5405ae4f')]
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 research/work-items/RE-008-alt-state-type-decoders/build.sh misc work/b/misc-alerts --features alerts   (as RE-008 offline.log line 35)
+$ research/work-items/RE-008-alt-state-type-decoders/build.sh state work/b/rmp-full --features full   (variable unset)
+$ python3 research/work-items/RE-008-alt-state-type-decoders/census.py --verify misc-alerts=work/b/misc-alerts/x86_64-unknown-linux-gnu/release/deps
+verified 66 windows 279448 bytes 261889 raw-equal
 $ python3 research/work-items/RE-008-alt-state-type-decoders/census.py --verify rmp-full=work/b/rmp-full/x86_64-unknown-linux-gnu/release/deps
 verified 66 windows 279448 bytes 261889 raw-equal
-$ python3 research/work-items/RE-008-alt-state-type-decoders/census.py --verify misc-alerts=work/b/misc-alerts/x86_64-unknown-linux-gnu/release/deps
-AssertionError: build misc-alerts does not reproduce 0x14aaab0
 $ python3 research/work-items/RE-012-node115-node-runtime-jump-tables/jumptables.py --json misc-alerts=work/b/misc-alerts/x86_64-unknown-linux-gnu/release/deps rmp-full=work/b/rmp-full/x86_64-unknown-linux-gnu/release/deps
-0x14aaab0 body not found
+0x14aaab0 0x45e084 0x45e7d4 cells 468 fields 1 equal differing []
+0x14aaab0 0x45e408 0x45e7d4 cells 243 fields 1 equal differing []
+0x14aaab0 0x45e450 0x45e7d4 cells 225 fields 1 equal differing []
 0x14aeeb0 0x45fad0 0x460220 cells 468 fields 1 equal differing []
 0x14aeeb0 0x45fe54 0x460220 cells 243 fields 1 equal differing []
 0x14aeeb0 0x45fe9c 0x460220 cells 225 fields 1 equal differing []
@@ -21,7 +34,10 @@ $ python3 research/work-items/RE-012-node115-node-runtime-jump-tables/jumptables
 0x48c7510 0x80d7a4 0x80db80 cells 247 fields 1 equal differing []
 0x48c7510 0x80db28 0x80db80 cells 22 fields 1 equal differing []
 0x48c7510 0x80db70 0x80db80 cells 4 fields 6 equal differing []
-tables 9 equal 8 distinct bytes in equal tables 3832
+tables 11 equal 11 distinct bytes in equal tables 5704
+object 0x45e084 900 exclusive equal before 0 covered whole
+object 0x45e408 72 exclusive equal before 0 covered whole
+object 0x45e450 900 exclusive equal before 0 covered whole
 object 0x45fad0 900 exclusive equal before 0 covered whole
 object 0x45fe54 72 exclusive equal before 0 covered whole
 object 0x45fe9c 900 exclusive equal before 0 covered whole
@@ -30,4 +46,4 @@ object 0x80d75c 72 exclusive equal before 0 covered whole
 object 0x80d7a4 900 exclusive equal before 0 covered whole
 object 0x80db28 72 exclusive equal before 0 covered whole
 object 0x80db70 16 exclusive equal before 0 covered whole
-data-inventory jump-table objects wholly covered 8 bytes 3832 of which open before 3832
+data-inventory jump-table objects wholly covered 11 bytes 5704 of which open before 5704
