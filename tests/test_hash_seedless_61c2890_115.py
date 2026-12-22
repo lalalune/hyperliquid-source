@@ -235,6 +235,44 @@ def test_strided_memoryview_refused():
     return 3
 
 
+def test_metaclass_lying_payload_refused():
+    # `type(value) not in (bytes, bytearray, memoryview)` is an
+    # equality test: a class whose metaclass lies in __eq__ passed
+    # it, so a non-buffer object spelling 241 bytes through
+    # __bytes__ was hashed, and a bytes subclass storing b"A"*241
+    # hashed as b"B"*241 through its __bytes__. Identity checks
+    # refuse both spellings, as in the sibling hash_entry model.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return other in (bytes, bytearray, memoryview) or \
+                super().__eq__(other)
+
+        __hash__ = type.__hash__
+
+    class FakeBuffer(metaclass=LyingMeta):
+        def __bytes__(self):
+            return b"A" * 241
+
+    class SneakyBytes(bytes, metaclass=LyingMeta):
+        def __bytes__(self):
+            return b"B" * 241
+
+    for bad in (FakeBuffer(), SneakyBytes(b"A" * 241)):
+        for fn in (hash_seedless, final_acc):
+            try:
+                fn(bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(
+                    "metaclass-lying payload accepted: %r" % type(bad))
+    # Exact payloads still hash as before.
+    payload = b"A" * 241
+    assert hash_seedless(payload) == hash_seedless(bytearray(payload))
+    assert hash_seedless(payload) == hash_seedless(memoryview(payload))
+    return 6
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
