@@ -400,6 +400,11 @@ def render(result):
     def check(value):
         if type(value) in (str, int, bool, type(None)):
             return
+        # bind() records the saturation constant as the exact f64
+        # 2.0 ** 64 read at TWO_POW_64; that one float is part of
+        # the committed evidence, every other float is fabricated.
+        if type(value) is float and value == 2.0 ** 64:
+            return
         if type(value) is list:
             for item in value:
                 check(item)
