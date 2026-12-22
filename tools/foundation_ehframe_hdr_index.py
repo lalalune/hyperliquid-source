@@ -172,7 +172,7 @@ def _check_encoding(enc):
 
 def _exact_va(value, what):
     need(type(value) is int and 0 <= value < 1 << 64,
-         "%s %r is not an exact qword address" % (what, value))
+         "%s is not an exact qword address" % (what,))
     return value
 
 
