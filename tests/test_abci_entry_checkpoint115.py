@@ -458,3 +458,18 @@ class SectionExactStoredFieldsTest(unittest.TestCase):
         for field in ('type', 'flags', 'address', 'offset', 'size'):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 packet.file_offset(bytes(512), [respell(good, field)], 0x1004, 4, True)
+
+
+class ProjectionExactStoredKeysTest(unittest.TestCase):
+    def test_respelled_projection_fields_refuse(self):
+        class Resp(str):
+            pass
+
+        base = dict(ExactCopyProjectionBucketTest.VALUES)
+        self.assertEqual(packet.projection(base)[-1]['height'], '0x100')
+        for field in ('parent_result_stack', 'copy_a_length',
+                      'worker_sink_offset', 'mode_compare'):
+            respelled = dict(base)
+            respelled[Resp(field)] = respelled.pop(field)
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                packet.projection(respelled)
