@@ -580,5 +580,18 @@ class BalanceEvidenceTests(unittest.TestCase):
             self.assertTrue(value.endswith(b'\n'), name)
 
 
+
+class Surrogate0245Test(unittest.TestCase):
+    def test_refuses_malformed_input_0245(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        from tools import re011_balance_read115 as _mod0245
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            _mod0245.outcome_model(1, 4, 1, '\ud800' * 32)
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            _mod0245.outcome_model(True, 4, 1, bytes(32))
+        self.assertEqual(_mod0245.outcome_model(1, 4, 1, bytes(range(32))),
+                         ('copy', 'none', bytes(range(32))))
 if __name__ == '__main__':
     unittest.main()
