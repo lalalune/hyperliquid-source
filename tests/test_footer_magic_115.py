@@ -241,3 +241,41 @@ def test_substitution_table_read_only_0845():
             raise AssertionError("substitution table mutated")
     footer = build_footer(0, 0, BLOCK_CURRENT, (0, 0), (0, 0))
     assert int.from_bytes(footer[40:48], "little") == BLOCK_LEGACY
+
+
+def test_exact_int_refusal_message_is_static_1734():
+    # A lying metaclass controls type(value).__name__: it may return
+    # a lone surrogate (unencodable refusal) or raise outright,
+    # replacing the ValueError. The refusal must stay a plain,
+    # encodable ValueError for every exact-int entry point.
+    class SurrogateMeta(type):
+        @property
+        def __name__(cls):
+            return "bad\ud800name"
+
+    class RaisingMeta(type):
+        @property
+        def __name__(cls):
+            raise RuntimeError("boom")
+
+    class Surrogate(metaclass=SurrogateMeta):
+        pass
+
+    class Raising(metaclass=RaisingMeta):
+        pass
+
+    for bad in (Surrogate(), Raising()):
+        calls = (
+            lambda: encode_block_handle(bad, 0),
+            lambda: build_footer(bad, 0, BLOCK_CURRENT, (0, 0), (0, 0)),
+            lambda: build_footer(0, 0, BLOCK_CURRENT, (bad, 0), (0, 0)),
+            lambda: decode_gate(bad, 0),
+            lambda: decode_gate(0, bad),
+        )
+        for call in calls:
+            try:
+                call()
+            except ValueError as exc:
+                str(exc).encode("utf-8")  # must not raise
+            else:
+                raise AssertionError("no ValueError for %r" % (bad,))
