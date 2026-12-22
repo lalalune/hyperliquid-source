@@ -9,7 +9,9 @@
   revision, and 17 vtables with a drop slot (`OrderCore` x10, `Relationships` x7) on 2026-12-19, and 1 `OpenOrderTracker` `Expected` vtable (0x6425950,
   slot 0x2d4a7d0) on 2026-12-22, after the data inventory was regenerated from the larger ownership inventory
   (255 -> 313 vtables in `data.tsv`). 26 more pairs are
-  recorded and not registered, because their slot function belongs to `foundation` or has no registered window
+  recorded and not registered, because their slot function belongs to `foundation` (the `&Option<Oid>` slot 0x22f4740 is the inline
+  `research/byte-windows.json` window node115-i3929-hse-22f4740, `rust-core`; since 2026-12-22 the slot lookup reads the
+  registry through `tools/byte_progress.load_registry`, inline windows and every listed shard)
   (generic `Vec<Oid>`, `Option<Oid>`, `Option<OrderBuilderInfo>`, `&Option<Oid>`, and `&Tpsl`). No code window and
   no gate changes.
 - **Correction.** The ours.elf committed with 365b54f990 and 5ce1da6ff6 was built by rustc 1.97.1 (its `.comment`
