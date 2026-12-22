@@ -103,7 +103,14 @@ def _bytes_like(value, name):
         # and decodes words nobody supplied as the id, and
         # flattens a multi-dimensional one; only a contiguous
         # 1-D view spells the id bytes.
-        if value.ndim != 1 or not value.c_contiguous:
+        # A wide-element view (array('Q'/'H'/'d', ...)) is also
+        # 1-D and contiguous, but its elements are not the id
+        # bytes: tobytes() reinterprets typed values (floats,
+        # qwords) as a 24-byte id nobody supplied as bytes.
+        # Only a byte-format view spells the id bytes.
+        if (value.ndim != 1 or not value.c_contiguous
+                or value.itemsize != 1
+                or value.format not in (None, "B", "b", "c")):
             raise ValueError("%s must be a bytes-like buffer" % name)
         return value.tobytes()
     raise ValueError("%s must be a bytes-like buffer" % name)
