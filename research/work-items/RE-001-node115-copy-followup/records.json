@@ -1,0 +1,2145 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 94348336,
+      "end": 94349382,
+      "origin": "node115-dep-rlp-pair-29875e0",
+      "twin": "node115-dep-rlp-pair-29875e0",
+      "twin_start": 43546080,
+      "twin_label": "alloy-consensus 2.1.1 TxEip4844::rlp_decode_signed (0x29875e0)",
+      "source_offset": 0,
+      "source_body_sha256": "12a511bc7eb5ca3d53a2e7fc8fb5fc5ceeb6d0be4f262586b181c9950f68b95b",
+      "prior_body_sha256": "43d7dcd661ef2bb3c582a8ce273291589e300d75860c878a3c82742ec3dcfa59",
+      "relocations": [
+        {
+          "offset": 243,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "filled_in_source": true
+        },
+        {
+          "offset": 343,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "filled_in_source": true
+        },
+        {
+          "offset": 419,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "filled_in_source": true
+        },
+        {
+          "offset": 534,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "filled_in_source": true
+        },
+        {
+          "offset": 699,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "filled_in_source": true
+        },
+        {
+          "offset": 975,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "filled_in_source": true
+        },
+        {
+          "offset": 989,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "filled_in_source": true
+        },
+        {
+          "offset": 995,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "filled_in_source": true
+        },
+        {
+          "offset": 1004,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "filled_in_source": true
+        },
+        {
+          "offset": 1010,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "filled_in_source": true
+        },
+        {
+          "offset": 1028,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "filled_in_source": true
+        },
+        {
+          "offset": 1036,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "filled_in_source": true
+        },
+        {
+          "offset": 1042,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "filled_in_source": true
+        }
+      ],
+      "referents": [
+        [
+          243,
+          "d",
+          105772296,
+          105772296
+        ],
+        [
+          343,
+          "d",
+          105773296,
+          105773296
+        ],
+        [
+          419,
+          "d",
+          105772296,
+          105772296
+        ],
+        [
+          534,
+          "c",
+          43577696,
+          82844400
+        ],
+        [
+          699,
+          "d",
+          105772296,
+          105772296
+        ],
+        [
+          975,
+          "c",
+          43976800,
+          94707216
+        ],
+        [
+          989,
+          "d",
+          105133688,
+          105610328
+        ],
+        [
+          995,
+          "d",
+          105772320,
+          105772320
+        ],
+        [
+          1004,
+          "d",
+          105133712,
+          105610352
+        ],
+        [
+          1010,
+          "d",
+          105773128,
+          105773128
+        ],
+        [
+          1028,
+          "c",
+          43976800,
+          94707216
+        ],
+        [
+          1036,
+          "c",
+          104794704,
+          104794704
+        ],
+        [
+          1042,
+          "d",
+          105772224,
+          105772224
+        ]
+      ],
+      "placed": [
+        243,
+        343,
+        419,
+        699,
+        995,
+        1010,
+        1036,
+        1042
+      ],
+      "differing_fields": [
+        [
+          534,
+          43577696,
+          82844400
+        ]
+      ],
+      "target_body_sha256": "bc8eb53141ebbd8c04a90d7b51907ff10b20deb3db32a82232cecea54e6f1d7c",
+      "bytes": 1046,
+      "raw_equal_bytes": 1030,
+      "relocation_bytes": 52,
+      "non_relocation_bytes": 994,
+      "equal_non_relocation_bytes": 994,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        534,
+        535,
+        536,
+        537,
+        975,
+        976,
+        977,
+        989,
+        990,
+        992,
+        1004,
+        1005,
+        1007,
+        1028,
+        1029,
+        1030
+      ],
+      "non_relocation_difference_offsets": [],
+      "owner_rule": "dependency",
+      "owner_evidence": "Shared code. Component is the research allocation."
+    },
+    {
+      "start": 36136080,
+      "end": 36136852,
+      "origin": "node115-fees-rate-tuple-52f6ef0",
+      "twin": "node115-fees-rate-tuple-52f6ef0",
+      "twin_start": 86994672,
+      "twin_label": "FeeRateMapSerde copied lanes to owned Vec via rmp-serde",
+      "source_offset": 1046,
+      "source_body_sha256": "afa2f5d2798d3b92e8ca709f2393f25dad099428a33c5453a2f93ae9806fe9e1",
+      "prior_body_sha256": "afa2f5d2798d3b92e8ca709f2393f25dad099428a33c5453a2f93ae9806fe9e1",
+      "relocations": [
+        {
+          "offset": 318,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 373,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 402,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 458,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 504,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 547,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 589,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 632,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 674,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 717,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 756,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "referents": [
+        [
+          318,
+          "c",
+          82018320,
+          39748848
+        ],
+        [
+          373,
+          "c",
+          87183680,
+          36280800
+        ],
+        [
+          402,
+          "d",
+          9569773,
+          6197433
+        ],
+        [
+          458,
+          "c",
+          93731344,
+          36823120
+        ],
+        [
+          504,
+          "c",
+          93731344,
+          36823120
+        ],
+        [
+          547,
+          "c",
+          93731344,
+          36823120
+        ],
+        [
+          589,
+          "c",
+          93731344,
+          36823120
+        ],
+        [
+          632,
+          "c",
+          93731344,
+          36823120
+        ],
+        [
+          674,
+          "c",
+          93731344,
+          36823120
+        ],
+        [
+          717,
+          "c",
+          93731344,
+          36823120
+        ],
+        [
+          756,
+          "c",
+          93731344,
+          36823120
+        ]
+      ],
+      "placed": [],
+      "differing_fields": [
+        [
+          318,
+          82018320,
+          39748848
+        ]
+      ],
+      "target_body_sha256": "c68a36569d707e931ababb712c8c15ed524ed93255c49d797f04ccec774ccb10",
+      "bytes": 772,
+      "raw_equal_bytes": 738,
+      "relocation_bytes": 44,
+      "non_relocation_bytes": 728,
+      "equal_non_relocation_bytes": 728,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        318,
+        319,
+        320,
+        373,
+        374,
+        375,
+        402,
+        403,
+        404,
+        405,
+        458,
+        459,
+        460,
+        504,
+        505,
+        506,
+        547,
+        548,
+        549,
+        589,
+        590,
+        591,
+        632,
+        633,
+        634,
+        674,
+        675,
+        676,
+        717,
+        718,
+        719,
+        756,
+        757,
+        758
+      ],
+      "non_relocation_difference_offsets": [],
+      "owner_rule": "dependency",
+      "owner_evidence": "Shared code. Component is the research allocation."
+    },
+    {
+      "start": 29751664,
+      "end": 29752033,
+      "origin": "node115-re008-store-release-4f34f60",
+      "twin": "node115-re008-store-release-4f34f60",
+      "twin_start": 83054432,
+      "twin_label": "Drop Option<DailyLiner> in the store profile (0x4f34f60)",
+      "source_offset": 1818,
+      "source_body_sha256": "264eb7197b5cb7d2202b8638cff051423db1c196edcadc277cf517512380c4b0",
+      "prior_body_sha256": "a2d8b4ae80b6950016b6af1790560491f464a2621d83d07d3eff6b66100e6270",
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 139,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 203,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 239,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 313,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 353,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 359,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 365,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "referents": [
+        [
+          46,
+          "c",
+          21772624,
+          21772624
+        ],
+        [
+          54,
+          "c",
+          22232704,
+          22232704
+        ],
+        [
+          71,
+          "c",
+          21777664,
+          21777664
+        ],
+        [
+          89,
+          "c",
+          92455952,
+          36928016
+        ],
+        [
+          110,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          119,
+          "d",
+          105774712,
+          105774712
+        ],
+        [
+          139,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          159,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          172,
+          "d",
+          105779360,
+          105779360
+        ],
+        [
+          203,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          239,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          248,
+          "d",
+          105774712,
+          105774712
+        ],
+        [
+          273,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          281,
+          "c",
+          104794704,
+          104794704
+        ],
+        [
+          293,
+          "c",
+          83023344,
+          29705024
+        ],
+        [
+          313,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          333,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          345,
+          "c",
+          83051648,
+          29744496
+        ],
+        [
+          353,
+          "c",
+          104794704,
+          104794704
+        ],
+        [
+          359,
+          "d",
+          105772224,
+          105772224
+        ],
+        [
+          365,
+          "d",
+          105772224,
+          105772224
+        ]
+      ],
+      "placed": [
+        46,
+        54,
+        71,
+        110,
+        119,
+        139,
+        159,
+        172,
+        203,
+        239,
+        248,
+        273,
+        281,
+        313,
+        333,
+        353,
+        359,
+        365
+      ],
+      "differing_fields": [
+        [
+          89,
+          92455952,
+          36928016
+        ],
+        [
+          293,
+          83023344,
+          29705024
+        ]
+      ],
+      "target_body_sha256": "7c60cee1f3b29d76bc1d72c63f0566bd5b5ddb8fb0b65e36fe5c09cd5a93975c",
+      "bytes": 369,
+      "raw_equal_bytes": 358,
+      "relocation_bytes": 84,
+      "non_relocation_bytes": 285,
+      "equal_non_relocation_bytes": 285,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        89,
+        90,
+        91,
+        293,
+        294,
+        295,
+        296,
+        345,
+        346,
+        347,
+        348
+      ],
+      "non_relocation_difference_offsets": [],
+      "owner_rule": "dependency",
+      "owner_evidence": "Shared code. Component is the research allocation."
+    },
+    {
+      "start": 40588432,
+      "end": 40588801,
+      "origin": "node115-re008-store-release-4f34f60",
+      "twin": "node115-re008-store-release-4f34f60",
+      "twin_start": 83054432,
+      "twin_label": "Drop Option<DailyLiner> in the store profile (0x4f34f60)",
+      "source_offset": 2187,
+      "source_body_sha256": "1070680f2d19d3e9770c7432cab7bbaf1815b42eb1e14e6f63b513c9cd686786",
+      "prior_body_sha256": "a2d8b4ae80b6950016b6af1790560491f464a2621d83d07d3eff6b66100e6270",
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 139,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 203,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 239,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 313,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 353,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 359,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 365,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "referents": [
+        [
+          46,
+          "c",
+          21772624,
+          21772624
+        ],
+        [
+          54,
+          "c",
+          22232704,
+          22232704
+        ],
+        [
+          71,
+          "c",
+          21777664,
+          21777664
+        ],
+        [
+          89,
+          "c",
+          92455952,
+          36928016
+        ],
+        [
+          110,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          119,
+          "d",
+          105774712,
+          105774712
+        ],
+        [
+          139,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          159,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          172,
+          "d",
+          105779360,
+          105779360
+        ],
+        [
+          203,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          239,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          248,
+          "d",
+          105774712,
+          105774712
+        ],
+        [
+          273,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          281,
+          "c",
+          104794704,
+          104794704
+        ],
+        [
+          293,
+          "c",
+          83023344,
+          40536960
+        ],
+        [
+          313,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          333,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          345,
+          "c",
+          83051648,
+          40574144
+        ],
+        [
+          353,
+          "c",
+          104794704,
+          104794704
+        ],
+        [
+          359,
+          "d",
+          105772224,
+          105772224
+        ],
+        [
+          365,
+          "d",
+          105772224,
+          105772224
+        ]
+      ],
+      "placed": [
+        46,
+        54,
+        71,
+        110,
+        119,
+        139,
+        159,
+        172,
+        203,
+        239,
+        248,
+        273,
+        281,
+        313,
+        333,
+        353,
+        359,
+        365
+      ],
+      "differing_fields": [
+        [
+          89,
+          92455952,
+          36928016
+        ],
+        [
+          293,
+          83023344,
+          40536960
+        ]
+      ],
+      "target_body_sha256": "760bd7b770c46fa39a00f90bfc781fc8d228ec3ad2d92486d8519dc3128f66b4",
+      "bytes": 369,
+      "raw_equal_bytes": 357,
+      "relocation_bytes": 84,
+      "non_relocation_bytes": 285,
+      "equal_non_relocation_bytes": 285,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        89,
+        90,
+        91,
+        92,
+        293,
+        294,
+        295,
+        296,
+        345,
+        346,
+        347,
+        348
+      ],
+      "non_relocation_difference_offsets": [],
+      "owner_rule": "dependency",
+      "owner_evidence": "Shared code. Component is the research allocation."
+    },
+    {
+      "start": 55240752,
+      "end": 55241121,
+      "origin": "node115-re008-store-release-4f34f60",
+      "twin": "node115-re008-store-release-4f34f60",
+      "twin_start": 83054432,
+      "twin_label": "Drop Option<DailyLiner> in the store profile (0x4f34f60)",
+      "source_offset": 2556,
+      "source_body_sha256": "459ddc7020ffc0228db4d3e4ef78fe40a19d9bd2850dd4d72da38f4b568a8e1b",
+      "prior_body_sha256": "a2d8b4ae80b6950016b6af1790560491f464a2621d83d07d3eff6b66100e6270",
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 139,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 203,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 239,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 313,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 353,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 359,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 365,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "referents": [
+        [
+          46,
+          "c",
+          21772624,
+          21772624
+        ],
+        [
+          54,
+          "c",
+          22232704,
+          22232704
+        ],
+        [
+          71,
+          "c",
+          21777664,
+          21777664
+        ],
+        [
+          89,
+          "c",
+          92455952,
+          69026464
+        ],
+        [
+          110,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          119,
+          "d",
+          105774712,
+          105774712
+        ],
+        [
+          139,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          159,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          172,
+          "d",
+          105779360,
+          105779360
+        ],
+        [
+          203,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          239,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          248,
+          "d",
+          105774712,
+          105774712
+        ],
+        [
+          273,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          281,
+          "c",
+          104794704,
+          104794704
+        ],
+        [
+          293,
+          "c",
+          83023344,
+          55195872
+        ],
+        [
+          313,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          333,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          345,
+          "c",
+          83051648,
+          55233120
+        ],
+        [
+          353,
+          "c",
+          104794704,
+          104794704
+        ],
+        [
+          359,
+          "d",
+          105772224,
+          105772224
+        ],
+        [
+          365,
+          "d",
+          105772224,
+          105772224
+        ]
+      ],
+      "placed": [
+        46,
+        54,
+        71,
+        110,
+        119,
+        139,
+        159,
+        172,
+        203,
+        239,
+        248,
+        273,
+        281,
+        313,
+        333,
+        353,
+        359,
+        365
+      ],
+      "differing_fields": [
+        [
+          89,
+          92455952,
+          69026464
+        ],
+        [
+          293,
+          83023344,
+          55195872
+        ]
+      ],
+      "target_body_sha256": "f79e5046233ad2ea92ad7a45a3b8ad0bffd4a91b9a5e0865e7bb221e4873d90e",
+      "bytes": 369,
+      "raw_equal_bytes": 358,
+      "relocation_bytes": 84,
+      "non_relocation_bytes": 285,
+      "equal_non_relocation_bytes": 285,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        89,
+        90,
+        91,
+        293,
+        294,
+        295,
+        296,
+        345,
+        346,
+        347,
+        348
+      ],
+      "non_relocation_difference_offsets": [],
+      "owner_rule": "dependency",
+      "owner_evidence": "Shared code. Component is the research allocation."
+    },
+    {
+      "start": 57542464,
+      "end": 57542833,
+      "origin": "node115-re008-store-release-4f34f60",
+      "twin": "node115-re008-store-release-4f34f60",
+      "twin_start": 83054432,
+      "twin_label": "Drop Option<DailyLiner> in the store profile (0x4f34f60)",
+      "source_offset": 2925,
+      "source_body_sha256": "c32d610b0c33f4553918e5cdc129bcaed7bae188d18716e3269c6b4bdffaaaa4",
+      "prior_body_sha256": "a2d8b4ae80b6950016b6af1790560491f464a2621d83d07d3eff6b66100e6270",
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 139,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 203,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 239,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 313,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 353,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 359,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 365,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "referents": [
+        [
+          46,
+          "c",
+          21772624,
+          21772624
+        ],
+        [
+          54,
+          "c",
+          22232704,
+          22232704
+        ],
+        [
+          71,
+          "c",
+          21777664,
+          21777664
+        ],
+        [
+          89,
+          "c",
+          92455952,
+          69026464
+        ],
+        [
+          110,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          119,
+          "d",
+          105774712,
+          105774712
+        ],
+        [
+          139,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          159,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          172,
+          "d",
+          105779360,
+          105779360
+        ],
+        [
+          203,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          239,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          248,
+          "d",
+          105774712,
+          105774712
+        ],
+        [
+          273,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          281,
+          "c",
+          104794704,
+          104794704
+        ],
+        [
+          293,
+          "c",
+          83023344,
+          57469808
+        ],
+        [
+          313,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          333,
+          "d",
+          105772192,
+          105772192
+        ],
+        [
+          345,
+          "c",
+          83051648,
+          57527168
+        ],
+        [
+          353,
+          "c",
+          104794704,
+          104794704
+        ],
+        [
+          359,
+          "d",
+          105772224,
+          105772224
+        ],
+        [
+          365,
+          "d",
+          105772224,
+          105772224
+        ]
+      ],
+      "placed": [
+        46,
+        54,
+        71,
+        110,
+        119,
+        139,
+        159,
+        172,
+        203,
+        239,
+        248,
+        273,
+        281,
+        313,
+        333,
+        353,
+        359,
+        365
+      ],
+      "differing_fields": [
+        [
+          89,
+          92455952,
+          69026464
+        ],
+        [
+          293,
+          83023344,
+          57469808
+        ]
+      ],
+      "target_body_sha256": "082cdb11dc853f45f1b5b93aa88bf12aacc5493ba0206def4d5fbf101fdf4598",
+      "bytes": 369,
+      "raw_equal_bytes": 358,
+      "relocation_bytes": 84,
+      "non_relocation_bytes": 285,
+      "equal_non_relocation_bytes": 285,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        89,
+        90,
+        91,
+        293,
+        294,
+        295,
+        296,
+        345,
+        346,
+        347,
+        348
+      ],
+      "non_relocation_difference_offsets": [],
+      "owner_rule": "dependency",
+      "owner_evidence": "Shared code. Component is the research allocation."
+    }
+  ],
+  "rejected": [
+    {
+      "start": 41216256,
+      "end": 41217519,
+      "twins": [
+        "node115-risk-margin-vec-writer-38b60e0"
+      ],
+      "reasons": [
+        "registered twin: source body differs outside operand fields"
+      ],
+      "fixed_differences": [
+        653,
+        764,
+        766,
+        791,
+        792,
+        793,
+        794,
+        795,
+        796,
+        797,
+        798,
+        799,
+        800,
+        801,
+        802,
+        807,
+        808,
+        809,
+        810,
+        811,
+        814,
+        816,
+        817,
+        818,
+        819,
+        820,
+        821,
+        822,
+        823,
+        824,
+        825,
+        826,
+        827,
+        828,
+        829,
+        830,
+        831,
+        832,
+        833,
+        838,
+        839,
+        840,
+        842,
+        843,
+        844,
+        845,
+        846,
+        847,
+        848,
+        849,
+        850,
+        851,
+        852,
+        853,
+        854,
+        855,
+        856,
+        857,
+        858,
+        859,
+        860,
+        861,
+        862,
+        863,
+        864,
+        865,
+        866,
+        867,
+        868,
+        869,
+        870,
+        871,
+        872,
+        873,
+        874,
+        875,
+        876,
+        877,
+        878,
+        879,
+        880,
+        881,
+        882,
+        913,
+        915
+      ]
+    },
+    {
+      "start": 81206064,
+      "end": 81207327,
+      "twins": [
+        "node115-risk-margin-vec-writer-38b60e0"
+      ],
+      "reasons": [
+        "registered twin: source body differs outside operand fields"
+      ],
+      "fixed_differences": [
+        653,
+        764,
+        766,
+        791,
+        792,
+        793,
+        794,
+        795,
+        796,
+        797,
+        798,
+        799,
+        800,
+        801,
+        802,
+        807,
+        808,
+        809,
+        810,
+        811,
+        814,
+        816,
+        817,
+        818,
+        819,
+        820,
+        821,
+        822,
+        823,
+        824,
+        825,
+        826,
+        827,
+        828,
+        829,
+        830,
+        831,
+        832,
+        833,
+        838,
+        839,
+        840,
+        842,
+        843,
+        844,
+        845,
+        846,
+        847,
+        848,
+        849,
+        850,
+        851,
+        852,
+        853,
+        854,
+        855,
+        856,
+        857,
+        858,
+        859,
+        860,
+        861,
+        862,
+        863,
+        864,
+        865,
+        866,
+        867,
+        868,
+        869,
+        870,
+        871,
+        872,
+        873,
+        874,
+        875,
+        876,
+        877,
+        878,
+        879,
+        880,
+        881,
+        882,
+        913,
+        915
+      ]
+    },
+    {
+      "start": 90232912,
+      "end": 90233772,
+      "twins": [
+        "node115-i3924-display-core-2c76380"
+      ],
+      "reasons": [
+        "registered twin: source body differs outside operand fields"
+      ],
+      "fixed_differences": [
+        391,
+        524,
+        525,
+        526,
+        527,
+        528,
+        529,
+        530,
+        531,
+        532,
+        533,
+        534,
+        535,
+        536,
+        537,
+        538,
+        539,
+        540,
+        541,
+        542,
+        543,
+        544,
+        545,
+        546,
+        547,
+        548,
+        549,
+        550,
+        551,
+        553,
+        554,
+        555,
+        556,
+        561,
+        562,
+        563,
+        564,
+        565
+      ]
+    },
+    {
+      "start": 83027392,
+      "end": 83028136,
+      "twins": [
+        "node115-i3929-hse2-29e3690"
+      ],
+      "reasons": [
+        "registered twin: source body differs outside operand fields"
+      ],
+      "fixed_differences": [
+        146,
+        274,
+        276,
+        279,
+        281,
+        283,
+        284,
+        286
+      ]
+    },
+    {
+      "start": 90335232,
+      "end": 90335976,
+      "twins": [
+        "node115-i3929-hse2-29e3690"
+      ],
+      "reasons": [
+        "registered twin: source body differs outside operand fields"
+      ],
+      "fixed_differences": [
+        146,
+        274,
+        276,
+        279,
+        281,
+        283,
+        284,
+        286
+      ]
+    },
+    {
+      "start": 57233920,
+      "end": 57234600,
+      "twins": [
+        "node115-deps-pc-serialize-2bbb250"
+      ],
+      "reasons": [
+        "registered twin: source body differs outside operand fields"
+      ],
+      "fixed_differences": [
+        123,
+        124,
+        217,
+        218,
+        298,
+        299,
+        307,
+        308
+      ]
+    },
+    {
+      "start": 87550272,
+      "end": 87550952,
+      "twins": [
+        "node115-deps-pc-serialize-2bbb250"
+      ],
+      "reasons": [
+        "registered twin: source body differs outside operand fields"
+      ],
+      "fixed_differences": [
+        123,
+        124,
+        217,
+        218,
+        298,
+        299,
+        307,
+        308
+      ]
+    },
+    {
+      "start": 57232688,
+      "end": 57233091,
+      "twins": [
+        "node115-deps-pc-serialize-2bbb0b0"
+      ],
+      "reasons": [
+        "registered twin: source body differs outside operand fields"
+      ],
+      "fixed_differences": [
+        145,
+        146,
+        218,
+        219,
+        274,
+        275,
+        283,
+        284
+      ]
+    },
+    {
+      "start": 87550960,
+      "end": 87551363,
+      "twins": [
+        "node115-deps-pc-serialize-2bbb0b0"
+      ],
+      "reasons": [
+        "registered twin: source body differs outside operand fields"
+      ],
+      "fixed_differences": [
+        145,
+        146,
+        218,
+        219,
+        274,
+        275,
+        283,
+        284
+      ]
+    },
+    {
+      "start": 82857920,
+      "end": 82858274,
+      "twins": [
+        "node115-i3929-hse-29951e0"
+      ],
+      "reasons": [
+        "registered twin: source body differs outside operand fields"
+      ],
+      "fixed_differences": [
+        65,
+        83,
+        128,
+        131,
+        171,
+        207,
+        253,
+        254,
+        255,
+        256,
+        257,
+        258,
+        259,
+        260,
+        261,
+        262,
+        263
+      ]
+    },
+    {
+      "start": 70609488,
+      "end": 70609664,
+      "twins": [
+        "node115-i3929-hse2-29efc10"
+      ],
+      "reasons": [
+        "registered twin: source body differs outside operand fields"
+      ],
+      "fixed_differences": [
+        16,
+        17,
+        36,
+        59,
+        100,
+        130,
+        131,
+        150
+      ]
+    }
+  ]
+}

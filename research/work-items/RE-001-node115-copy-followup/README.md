@@ -1,0 +1,50 @@
+# RE-001 #11355 — Six more complete #115 bodies with different destinations
+
+Target Linux x86-64 node #115, SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+The compiled code for six additional frames agrees on all 2,862 bytes outside
+108 PC-relative operands. Of 3,294 bytes, 3,199 match before masking after
+placing 80 fields. Ten references fail the depth-six equivalence check.
+None of these six frames establishes the concrete type or full call graph.
+
+| #115 copy | Compiled twin | Length | Equal raw | Placed | Differing reference offsets |
+| --- | --- | ---: | ---: | ---: | --- |
+| `0x59fa430` | `0x29875e0` | 1046 | 1030 | 8 | `+0x216` |
+| `0x2276490` | `0x52f6ef0` | 772 | 738 | 0 | `+0x13e` |
+| `0x1c5f970` | `0x4f34f60` | 369 | 358 | 18 | `+0x59`, `+0x125` |
+| `0x26b5490` | `0x4f34f60` | 369 | 357 | 18 | `+0x59`, `+0x125` |
+| `0x34ae830` | `0x4f34f60` | 369 | 358 | 18 | `+0x59`, `+0x125` |
+| `0x36e0740` | `0x4f34f60` | 369 | 358 | 18 | `+0x59`, `+0x125` |
+
+## Evidence
+
+- Change types include an offline code comparison and a Rust placement check for #11355.
+- The search snapshot in [twins.json](twins.json) pins the input rows selected
+  on a pre-publication integration revision. The public comparison inputs landed
+  in `49dde1db17828296976ec97f9bf4d020937b3921`. The replay uses these rows
+  directly so later registrations cannot circularly prove their own provenance.
+- [records.json](records.json) separates field destinations from body matches.
+  Both sides must have a complete FDE and the same decoded instruction bytes
+  and operand layout. Each source excerpt must match its own pinned hash.
+  The Rust helper accepts only the existing compiled bytes and independently
+  checked shared or frame-relative destinations. For offsets with differing
+  destinations, the bytes stay as compiled. The masks are four bytes per
+  recorded PC32, PLT32 or GOTPCREL operand.
+- [offline.log](offline.log) contains the per-frame counts, opcode mutation
+  results and the first fixed-byte difference for every rejection. The other
+  eleven search hits were rejected because even the registered twin differs
+  outside its operand fields. The complete offsets are retained in the records.
+- Source comparison, bounds and signed displacement controls run with Rust
+  1.95.0. Only the independent helper and its tests run. The captured ELF is
+  read as data. No component gate changes.
+
+From the repository root with the indexed #115 FDE table available, run
+
+```sh
+p=research/work-items/RE-001-node115-copy-followup
+python3 -B "$p/replay.py" > work/copy-followup.log
+diff -u "$p/offline.log" work/copy-followup.log
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+The global remaining-copy scan is a separate check on the live registry.
