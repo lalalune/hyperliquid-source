@@ -48,15 +48,15 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 69,518,579/83,719,936 | 83.03707% |
-| Target .text bytes raw-equal | 66,657,617/83,719,936 | 79.61977% |
-| Target .text bytes relocation-qualified | 69,458,673/83,719,936 | 82.96551% |
+| Target .text bytes compared | 69,518,729/83,719,936 | 83.03725% |
+| Target .text bytes raw-equal | 66,657,755/83,719,936 | 79.61993% |
+| Target .text bytes relocation-qualified | 69,458,823/83,719,936 | 82.96569% |
 | Non-.text file-backed bytes compared | 6,653,360/22,176,096 | 30.00240% |
 | Non-.text file-backed bytes raw-equal | 6,653,360/22,176,096 | 30.00240% |
-| Whole-ELF bytes compared | 76,171,939/105,896,032 | 71.93087% |
-| Whole-ELF bytes raw-equal | 73,310,977/105,896,032 | 69.22920% |
+| Whole-ELF bytes compared | 76,172,089/105,896,032 | 71.93101% |
+| Whole-ELF bytes raw-equal | 73,311,115/105,896,032 | 69.22933% |
 | First-party .text bytes compared | 20,143,628/83,719,936 | 24.06073% |
-| Indexed unwind starts with a comparison window at the same address | 128,210/135,313 | 94.75069% |
+| Indexed unwind starts with a comparison window at the same address | 128,211/135,313 | 94.75143% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 386/386 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,907/13,035 | 99.02% |
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,229,531/7,439,697 (97.18%) | 9,961/20,264 (49.16%) | 20,259/20,264 (99.98%) |
 | node115 | rust-std | 495,003/514,633 (96.19%) | 567/1,235 (45.91%) | 1,233/1,235 (99.84%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 26,080,647/27,441,741 (95.04%) | 36,594/60,202 (60.79%) | 60,140/60,202 (99.90%) |
+| node115 | vendored-crates | 26,080,785/27,441,891 (95.04%) | 36,594/60,203 (60.78%) | 60,141/60,203 (99.90%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -151,11 +151,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 69,518,579/83,719,936 bytes (83.03707%). Raw-equal positions: 66,657,617/83,719,936 (79.61977%). Whole ELF reproduced: no.
+Compared .text: 69,518,729/83,719,936 bytes (83.03725%). Raw-equal positions: 66,657,755/83,719,936 (79.61993%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,653,360/22,176,096 bytes (30.00240%). Raw-equal positions: 6,653,360/22,176,096 (30.00240%).
 
-Of 135,313 node #115 unwind-index entries, 128,210 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 128,211 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -122260,6 +122260,7 @@ Of 135,313 node #115 unwind-index entries, 128,210 start at the address of a com
 | [revm-bytecode Bytecode::default_ref: OnceLock initializer of the shared one-STOP bytecode _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hc67ed0b56afcafb8E](../research/work-items/RE-002-node115-revm-bytecode-default/census.json) | `0x5b07eb0..0x5b080c7` | rustc 1.95.0 ThinLTO build of revm-bytecode 41.0.0, one codegen unit | 484/535 (90.47%) |
 | [revm-bytecode Bytecode::default_ref: OnceLock initializer of the shared one-STOP bytecode _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hc67ed0b56afcafb8E](../research/work-items/RE-002-node115-revm-bytecode-default/census.json) | `0x5be6db0..0x5be6fc7` | rustc 1.95.0 ThinLTO build of revm-bytecode 41.0.0, one codegen unit | 486/535 (90.84%) |
 | [log4rs 1.3.0 append::console::WriterLock: std 1.95.0 io::Write::write_all_vectored default method (vtable slot 0x64950e0); both writer arms reach StdWriterLock::write 0x474a5f0 through one GOT slot _ZN3std2io5Write18write_all_vectored17hd93dc9c1979632caE](../research/work-items/RE-002-node115-log4rs-console-vectored/census.json) | `0x4746200..0x474644b` | rustc 1.95.0 ThinLTO build (16 codegen units) of log4rs 1.3.0 with console, rolling-file, compound-policy, fixed-window, size-trigger and pattern-encoder features | 541/587 (92.16%) |
+| [log4rs 1.3.0 config::runtime: core 1.95.0 drop_in_place<Vec<ConfigError>> (called by ConfigBuilder::build_lossy 0x4748500; variant jump table 0x7df924) _ZN4core3ptr80drop_in_place$LT$alloc..vec..Vec$LT$log4rs..config..runtime..ConfigError$GT$$GT$17h7b6a411311542007E](../research/work-items/RE-002-node115-log4rs-console-vectored/census.json) | `0x4748270..0x4748306` | rustc 1.95.0 ThinLTO build (16 codegen units) of log4rs 1.3.0, same features plus file-appender, dependencies pinned to the node's recovered versions | 138/150 (92.00%) |
 | [log4rs 1.3.0 encode::pattern::parser: core 1.95.0 drop_in_place<Piece> (tag niche at +0; Argument tail-jumps to drop_in_place<Vec<Vec<Piece>>> 0x474dae0, Error frees its String) _ZN4core3ptr59drop_in_place$LT$log4rs..encode..pattern..parser..Piece$GT$17hdd5c8c916bb4382aE.llvm.7498088590502135646](../research/work-items/RE-002-node115-log4rs-console-vectored/census.json) | `0x474dde0..0x474de1a` | rustc 1.95.0 ThinLTO build (16 codegen units) of log4rs 1.3.0, same features plus file-appender, dependencies pinned to the node's recovered versions | 50/58 (86.21%) |
 | [log4rs 1.3.0 encode::pattern::parser: core 1.95.0 drop_in_place<Vec<Piece>> (80-byte Piece: Text, Argument, Error); calls Vec<Vec<Piece>>::drop 0x474e6c0 and drop_in_place<Piece> 0x474dde0 _ZN4core3ptr82drop_in_place$LT$alloc..vec..Vec$LT$log4rs..encode..pattern..parser..Piece$GT$$GT$17h24cc3fb646a3f554E.llvm.12523378295378410929](../research/work-items/RE-002-node115-log4rs-console-vectored/census.json) | `0x474e140..0x474e26c` | rustc 1.95.0 ThinLTO build (16 codegen units) of log4rs 1.3.0 with console, rolling-file, compound-policy, fixed-window, size-trigger and pattern-encoder features | 270/300 (90.00%) |
 | [log4rs 1.3.0 encode::pattern::parser: alloc 1.95.0 <Vec<Vec<Piece>> as Drop>::drop (Formatter args; recursive, landing pad calls drop_in_place<Piece> 0x474dde0) _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h2c810d460964732fE](../research/work-items/RE-002-node115-log4rs-console-vectored/census.json) | `0x474e6c0..0x474e89a` | rustc 1.95.0 ThinLTO build (16 codegen units) of log4rs 1.3.0, same features plus file-appender, dependencies pinned to the node's recovered versions | 434/474 (91.56%) |

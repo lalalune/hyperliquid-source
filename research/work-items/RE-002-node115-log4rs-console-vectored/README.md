@@ -19,6 +19,12 @@ iana-time-zone 0.1.60, parking_lot 0.12.3 / parking_lot_core 0.9.10, slab 0.4.9,
 (58/58 outside 2 relocation fields, 50 raw-equal) and the 474-byte `0x474e6c0` to alloc 1.95.0
 `<Vec<Vec<Piece>> as Drop>::drop` (474/474 outside 10 fields, 434 raw-equal). Packet totals: 4 functions,
 1419 bytes, 1295 raw-equal; relocation fields are left unfilled, none are taken from node 115.
+
+Fifth record (added 2026-12-22, same `pinned` build): the 150-byte `0x4748270` is relocation-qualified equal to core
+1.95.0 `drop_in_place<Vec<log4rs::config::runtime::ConfigError>>` (150/150 outside 3 relocation fields, 138
+raw-equal). census.py checks that its only direct caller `ConfigBuilder::build_lossy` `0x4748500` (registered) calls it,
+that relocation field 0 reaches the variant jump table `0x7df924` and that all four table entries land inside the
+function. Packet totals: 5 functions, 1569 bytes, 1433 raw-equal.
 `0x474dde0` was registered before by `RE-015-i3921-descriptor-record` as a hand-written model of unknown type
 (`descriptor stream record cleanup`, not raw-equal outside its fields); this packet replaces that window.
 

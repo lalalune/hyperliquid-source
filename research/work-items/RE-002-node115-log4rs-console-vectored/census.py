@@ -40,6 +40,10 @@ VEC_DROP = "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..D
 ARGS_LABEL = ("log4rs 1.3.0 encode::pattern::parser: alloc 1.95.0 <Vec<Vec<Piece>> as Drop>::drop (Formatter args; recursive, "
               "landing pad calls drop_in_place<Piece> 0x474dde0)")
 PARSER_NEXT, DROP_PIECE, DROP_ARGS, DROP_VEC_ARGS = 0x4744B60, 0x474DDE0, 0x474E6C0, 0x474DAE0
+CONFIG_ERRORS = "_ZN4core3ptr80drop_in_place$LT$alloc..vec..Vec$LT$log4rs..config..runtime..ConfigError$GT$$GT$17h"
+CONFIG_LABEL = ("log4rs 1.3.0 config::runtime: core 1.95.0 drop_in_place<Vec<ConfigError>> (called by ConfigBuilder::build_lossy "
+                "0x4748500; variant jump table 0x7df924)")
+BUILD_LOSSY, CONFIG_DROP, CONFIG_TABLE = 0x4748500, 0x4748270, 0x7DF924
 VTABLE_SLOTS = dict([(0x64950D0, 0x47475C0), (0x64950D8, 0x4747680), (0x64950E0, 0x4746200)])
 WRITE_SLOT, WRITE, DROP_ERROR = 0x64EAF98, 0x474A5F0, 0x4746700
 TARGETS = dict((row[0], row[1:]) for row in [
@@ -47,6 +51,7 @@ TARGETS = dict((row[0], row[1:]) for row in [
     (0x474E140, ONE, DROP_VEC_PIECE, PIECE_LABEL, "vendored-crates", ((1, DROP_ARGS), (4, DROP_PIECE))),
     (0x474DDE0, PIN, DROP_ONE_PIECE, ONE_PIECE_LABEL, "vendored-crates", ((0, DROP_VEC_ARGS),)),
     (0x474E6C0, PIN, VEC_DROP, ARGS_LABEL, "vendored-crates", ()),
+    (0x4748270, PIN, CONFIG_ERRORS, CONFIG_LABEL, "vendored-crates", ((0, CONFIG_TABLE),)),
 ])
 
 
@@ -163,6 +168,9 @@ def verify(doc, blob):
     require(WRITE_SLOT in reach and DROP_ERROR in reach, "StdWriterLock::write GOT slot and io::Error drop")
     require(got_target(data, WRITE_SLOT) == WRITE, "GOT slot holds StdWriterLock::write")
     require(calls(data, shift, frames, PARSER_NEXT, DROP_PIECE), "Parser::next calls drop_in_place<Piece>")
+    require(calls(data, shift, frames, BUILD_LOSSY, CONFIG_DROP), "ConfigBuilder::build_lossy calls drop_in_place<Vec<ConfigError>>")
+    table = [CONFIG_TABLE + v for v in struct.unpack("<4i", loaded(data, CONFIG_TABLE, 16))]
+    require(all(CONFIG_DROP < t < frames[CONFIG_DROP] for t in table), "ConfigError jump table targets")
     require(doc["totals"] == totals(doc["records"]), "totals")
     return doc["totals"]
 

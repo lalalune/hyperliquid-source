@@ -116,3 +116,13 @@ background_rotation 140
 background_rotation 301
 config_parsing 140
 config_parsing 144
+$ 2026-12-22: add drop_in_place<Vec<ConfigError>> 0x4748270 (pinned build; scan of both builds against all node FDEs not covered by the registry index or shards)
+$ scan result (scratch scan.py, relocation-qualified, uncovered FDEs 7046): only two hits
+0x1584bf0 448 396 log4rs_console_vectored-187842ceb8c999ed _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h699dca746df58556E
+0x4748270 150 138 log4rs_console_vectored-187842ceb8c999ed _ZN4core3ptr80drop_in_place$LT$alloc..vec..Vec$LT$log4rs..config..runtime..ConfigError$GT$$GT$17h7b6a
+$ 0x1584bf0 (&T Debug) not taken: owner and T not established
+$ python3 research/work-items/RE-002-node115-log4rs-console-vectored/census.py --write OUT_A OUT_B
+2 identical builds
+verified {"fdes": 5, "bytes": 1569, "raw_equal_bytes": 1433}
+$ python3 research/work-items/RE-002-node115-log4rs-console-vectored/census.py
+verified {"fdes": 5, "bytes": 1569, "raw_equal_bytes": 1433}
