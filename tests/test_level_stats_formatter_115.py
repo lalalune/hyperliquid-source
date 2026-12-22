@@ -210,3 +210,44 @@ def test_native_width_exactness_2300():
     assert format_levels(0, ["unread"]) == HEADER_TEXT
     # A wide size_field wraps at qword width.
     assert leaf_sum(group([(1 << 64) + 5])) == 5
+
+
+def test_lying_metaclass_containers_refused():
+    # Tuple membership compares with ==, so a list/tuple subclass
+    # whose metaclass __eq__ always returns True passed the exact
+    # list/tuple gates for both `elements` and `groups`. Identity
+    # comparison refuses it; exact list/tuple controls still work.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+        __hash__ = type.__hash__
+
+    class EvilList(list, metaclass=LyingMeta):
+        pass
+
+    class EvilTuple(tuple, metaclass=LyingMeta):
+        pass
+
+    one = group([1048576])
+    for cls in (EvilList, EvilTuple):
+        evil_elements = cls([{"size_field": 1048576}])
+        evil_groups = cls([one])
+        for fn in (lambda e=evil_elements: leaf_sum({"elements": e}),
+                   lambda e=evil_elements: group_sum({"elements": e}),
+                   lambda e=evil_elements: level_line(0, {"elements": e}),
+                   lambda g=evil_groups: format_levels(1, g)):
+            try:
+                fn()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("lying-metaclass container not refused")
+    assert leaf_sum(one) == 1048576
+    assert leaf_sum({"elements": ({"size_field": 1048576},)}) == 1048576
+    assert format_levels(1, [one]) == HEADER_TEXT + (
+        "%3d %8d %8.0f\n" % (0, 1, 1))
+    assert format_levels(1, (one,)) == HEADER_TEXT + (
+        "%3d %8d %8.0f\n" % (0, 1, 1))
+    # The non-positive count arm still reads no group.
+    assert format_levels(0, EvilList([one])) == HEADER_TEXT
