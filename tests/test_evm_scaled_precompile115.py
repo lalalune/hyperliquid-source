@@ -443,5 +443,28 @@ class NeedExactTests(_ut.TestCase):
         ns['need'](b'a', b'a', 'checked bytes')
 
 
+class RouteExactSpellingTests(unittest.TestCase):
+    def test_route_and_payload_refuse_inexact_spellings(self):
+        class EvilKey(bytes):
+            def __eq__(self, other):
+                return True
+            __hash__ = bytes.__hash__
+        scaled = [{'key_hex': 'ff' * 20}]
+        with self.assertRaises(ValueError):
+            p.select_route(EvilKey(b'\x00' * 20), True, scaled, [])
+        with self.assertRaises(ValueError):
+            p.select_route(b'\x11' * 20, False, [],
+                           [{'key_hex': '11' * 20,
+                             'private_index_accepted': 'yes'}])
+        with self.assertRaises(ValueError):
+            p.model_scaled_09(10 ** 9, [0] * 213, 1)
+        with self.assertRaises(ValueError):
+            p.model_scaled_09(10 ** 9, bytearray(213), 1)
+        self.assertEqual(
+            p.select_route(b'\xff' * 20, True, scaled, []), 'scaled')
+        self.assertEqual(
+            p.model_scaled_09(10 ** 9, bytes(213), 1), ('success', 0))
+
+
 if __name__ == '__main__':
     unittest.main()
