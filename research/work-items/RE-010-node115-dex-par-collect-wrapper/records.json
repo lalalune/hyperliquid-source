@@ -1,0 +1,37 @@
+{
+ "schema_version": 1,
+ "packet": "RE-010-node115-dex-par-collect-wrapper",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "records": [
+  {
+   "id": "node115-dex-par-collect-wrapper-2bdf210",
+   "label": "dex-registry state.rows.par_iter().filter_map(..).collect() wrapper: closure borrows state+0x670 and state+0x7c0 and a copy of the flag byte at state+0xb9a, Vec at state+0x968; collector 0x2d55d30 out of line in another codegen unit (0x2bdf210)",
+   "component": "dex-registry",
+   "start": 46002704,
+   "end": 46002798,
+   "symbol": "_ZN21dex_par_collect_probe3dex7wrapper17h834207e9ebc5f788E",
+   "target_body_sha256": "6d736dbc98e6327ab48f6b2601e9635e3c82917fc98f1db20966acdd1b0fd8b1",
+   "source_body_sha256": "d79893729eee9930495f4a0ae859938a7a9fa78fbfb904c194b5486994439e19",
+   "comparison": {
+    "bytes": 94,
+    "raw_equal_bytes": 91,
+    "relocation_bytes": 4,
+    "equal_non_relocation_bytes": 90
+   },
+   "relocations": [
+    {
+     "offset": 81,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN111_$LT$outmap..Out$u20$as$u20$rayon..iter..FromParallelIterator$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$u64$RP$$GT$$GT$13from_par_iter17h6a041291ecb9eaa2E",
+     "target": "0x2d55d30"
+    }
+   ],
+   "source_offset": 0
+  }
+ ]
+}

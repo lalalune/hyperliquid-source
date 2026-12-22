@@ -1,0 +1,18 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-002-node115-deque-pair-vec-collect/build.sh OUT
+$ nm -S OUT/objects/*.o | grep " T " | (Vec from vec_deque::IntoIter symbol) | size
+000000000000046d
+$ control: the same OUT/src/p.rs with -Ccodegen-units=16
+0000000000000274
+$ control: value L1Map<Bytes, (u64, Out)> replaced by the opaque 32-byte O<4> (3 units)
+1
+00000000000003cb
+$ python3 -B research/work-items/RE-002-node115-deque-pair-vec-collect/tools/packet.py research/work-items/RE-002-node115-deque-pair-vec-collect --rebuild --objects OUT/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-002-node115-deque-pair-vec-collect/verify.py
+    1 functions   1133 bytes  Vec<(K, M)>::from_iter(vec_deque::IntoIter<(K, M)>), 0x38-byte pair whose M at +0x18 is a VecDeque of 0x58-byte (Bytes, (u64, tagged result)) pairs or, by capacity niche, a BTreeMap (layout stand-ins)
+    5 functions   5665 bytes  Vec<(K, M)>::from_iter(vec_deque::IntoIter<(K, M)>), the same code for another 0x38-byte pair type of the same shape (layout stand-ins)
+check: 6 functions, 6798 bytes, 6354 raw-equal, 0 differences outside 120 relocation fields
+operands: {'equal': 78, 'registered': 42} ; controls: 384 one-bit changes and 6 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+verify: target observations hold for 6 from_iter copies
