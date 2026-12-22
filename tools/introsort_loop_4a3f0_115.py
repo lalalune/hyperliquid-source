@@ -62,8 +62,12 @@ def _check(pairs):
     # keys, a generator spell it by consumption, and a
     # bytes/list/dict entry spell the two qwords by unpacking
     # (b"\x01\x02" read as the pair (1, 2)) -- none of which
-    # is a 16-byte element of the modelled range.
-    if type(pairs) not in (list, tuple):
+    # is a 16-byte element of the modelled range. Identity, not
+    # membership: tuple membership compares with ==, so a list/
+    # tuple subclass whose metaclass lies in __eq__ passes
+    # ``type(pairs) in (list, tuple)`` and then spells a foreign
+    # range through __iter__ than the elements it stores.
+    if type(pairs) is not list and type(pairs) is not tuple:
         raise ValueError("pairs must be an exact list or tuple")
     out = []
     for pair in pairs:
