@@ -101,5 +101,32 @@ class ExactShapeTests(unittest.TestCase):
                 packet.render(bad)
 
 
+class ExactShapeTests_pr13077(unittest.TestCase):
+    def test_pinned_tables_read_only(self):
+        for table, key in ((packet.LABELS, 'freeze'), (packet.STRINGS, 0x929ae3),
+                           (packet.TEMPLATES, 0x448b77), (packet.LOCATIONS, 0x64aa230),
+                           (packet.SLOTS, 0x64e4f30), (packet.FIXED, 0x5485faa)):
+            with self.assertRaises(TypeError):
+                table[key] = None
+
+    def test_location_exact_qword(self):
+        for va in (True, float(0x64aa230), -1, (1 << 64) - 8):
+            with self.assertRaisesRegex(ValueError, 'exact qword'):
+                packet.location(b'', va)
+
+
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        for args in ((bytearray(64), []), (bytes(64), FdesList())):
+            with self.assertRaises(ValueError):
+                packet.bind(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
+
 if __name__ == '__main__':
     unittest.main()
