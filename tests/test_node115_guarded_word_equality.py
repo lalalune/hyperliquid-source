@@ -277,5 +277,44 @@ class GuardedWordEqualityTests(unittest.TestCase):
                 self.verifier.verify(packet)
 
 
+class GuardedWordEqualityContainerTests(unittest.TestCase):
+    def test_inexact_word_containers_refuse(self):
+        class WordList(list):
+            pass
+
+        class WordTuple(tuple):
+            pass
+
+        class WordSequence:
+            def __len__(self):
+                return 5
+
+            def __iter__(self):
+                return iter([2, 0, 0, 0, 0])
+
+            def __getitem__(self, index):
+                return [2, 0, 0, 0, 0][index]
+
+        # A dict iterates its keys, so the u64 element gate used to inspect
+        # 0..4 while model() compared the unchecked values.
+        bad = ({0: 1 << 64, 1: 0, 2: 0, 3: 0, 4: 0},
+               {0: 0, 1: True, 2: -1, 3: 1 << 64, 4: 1.5},
+               bytes([2, 0, 0, 0, 0]), bytearray([2, 0, 0, 0, 0]),
+               WordList([2, 0, 0, 0, 0]), WordTuple((2, 0, 0, 0, 0)),
+               WordSequence(), range(5), None, 123)
+        for words in bad:
+            with self.subTest(words=type(words).__name__):
+                with self.assertRaisesRegex(ValueError, 'five raw words'):
+                    subject.model(words, [0] * 5)
+                with self.assertRaisesRegex(ValueError, 'five raw words'):
+                    subject.model([0] * 5, words)
+
+    def test_genuine_word_containers_unchanged(self):
+        self.assertEqual(subject.model([2, 9, 8, 7, 6], [0, 0, 0, 0, 0]), 0)
+        self.assertEqual(subject.model((2, 9, 8, 7, 6), (0, 0, 0, 0, 0)), 0)
+        self.assertEqual(subject.model([0, 0, 1, 1, 7], [0, 0, 1, 1, 7]), 1)
+        self.assertEqual(subject.model((0, 0, 1, 1, 7), [0, 0, 1, 1, 7]), 1)
+
+
 if __name__ == '__main__':
     unittest.main()
