@@ -1450,6 +1450,8 @@ def tree_search(keys, key):
 
 
 def spec_class(word, table):
+    if type(word) is not int or type(table) not in (list, tuple):
+        raise ValueError('spec_class requires exact int word and list/tuple table')
     return table[RAW_NICHE_INDEX if word < RAW_BASE else word - RAW_BASE]
 
 
