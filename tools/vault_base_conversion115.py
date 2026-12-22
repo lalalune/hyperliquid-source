@@ -1057,6 +1057,8 @@ def sat_unsigned(total, delta, loc, log, wrap=False):
 
 
 def stub_quotient(mode, magnitude, ctx, prec):
+    if type(mode) is not int or mode not in (2, 3) or type(magnitude) is not int or not 0 <= magnitude <= U64 or type(ctx) is not int or not 0 <= ctx <= U64 or type(prec) is not int or not 0 <= prec <= MASK[4]:
+        raise ValueError('stub_quotient requires mode 2/3, exact int u64 magnitude/ctx and u32 prec')
     scaled = magnitude * (prec + 1) + ctx
     return (scaled // 3 if mode == 2 else (scaled + 2) // 3) & U64
 
