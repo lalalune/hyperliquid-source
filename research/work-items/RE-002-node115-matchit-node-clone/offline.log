@@ -1,0 +1,29 @@
+Run from the packet directory with rustc 1.95.0 and the cargo registry cache. The target is never executed.
+
+$ python3 verify.py --rebuild --self-test
+rebuild: 1 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x2323e60
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x2323e70
+control rejected: dropped relocation: bytes or extent differ at 0x2323e60
+control rejected: wrong callee size: callee at 0x2323fc8
+control rejected: wrong callee: destination at 0x2324255
+control rejected: duplicate window: duplicate window
+foundation (vendored-crates): 1 windows, 1142 bytes, 1054 raw-equal, 0 differences outside relocation fields
+calls: 4, of which 4 reach a callee this build also reproduces
+callees not reproduced here: 
+
+$ python3 search.py 1:0 2:0 3:0 4:0 5:0 6:0 7:0 8:0 2:150 4:150 5:150 6:150 2:200
+units 1 steps 0: clone 1139 bytes, differences -, sret move (mov rax, rdx; add rsp) no
+units 2 steps 0: clone 456 bytes, differences -, sret move (mov rax, rdx; add rsp) no
+units 3 steps 0: clone 507 bytes, differences -, sret move (mov rax, rdx; add rsp) no
+units 4 steps 0: clone 507 bytes, differences -, sret move (mov rax, rdx; add rsp) no
+units 5 steps 0: clone 507 bytes, differences -, sret move (mov rax, rdx; add rsp) no
+units 6 steps 0: clone 507 bytes, differences -, sret move (mov rax, rdx; add rsp) no
+units 7 steps 0: clone 1290 bytes, differences -, sret move (mov rax, rdx; add rsp) no
+units 8 steps 0: clone 507 bytes, differences -, sret move (mov rax, rdx; add rsp) no
+units 2 steps 150: clone 456 bytes, differences -, sret move (mov rax, rdx; add rsp) no
+units 4 steps 150: clone 1290 bytes, differences -, sret move (mov rax, rdx; add rsp) no
+units 5 steps 150: clone 1142 bytes, differences 0, sret move (mov rax, rdx; add rsp) yes
+units 6 steps 150: clone 507 bytes, differences -, sret move (mov rax, rdx; add rsp) no
+units 2 steps 200: clone 456 bytes, differences -, sret move (mov rax, rdx; add rsp) no
