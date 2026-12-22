@@ -236,6 +236,12 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 REPO = Path(os.environ.get("HL_REPO") or Path(__file__).resolve().parents[1])
 BIN_WORK = REPO / "work" / "hl-node-115.bin"
 BIN_LFS = REPO / "artifacts" / "node" / "115" / "hl-node"
@@ -316,6 +322,7 @@ def _name(value, what, empty=False):
 
 
 def _digest(value, what='digest'):
+    _require_fields('_HEXDIGITS')
     if type(value) is not str or len(value) != 64 \
             or any(ch not in _HEXDIGITS for ch in value):
         raise ValueError(what + ' must be a lowercase SHA-256 hex digest')
@@ -323,6 +330,7 @@ def _digest(value, what='digest'):
 
 
 def _hexbytes(value, what, empty=False):
+    _require_fields('_HEXDIGITS')
     if type(value) is not str or len(value) % 2 or (not value and not empty) \
             or any(ch not in _HEXDIGITS for ch in value):
         raise ValueError(what + ' must be exact lowercase hex bytes')
@@ -337,6 +345,7 @@ def _data(value, what='image data'):
 
 def _validate_shared(value, what):
     """A shared_ptr model value: None, or one exact control block."""
+    _require_fields('_U64', '_int')
     if value is None:
         return None
     if type(value) is not dict or set(value) != {"obj", "ctrl", "refcount"}:
@@ -351,6 +360,7 @@ def _validate_shared(value, what):
 
 
 def _validate_field_value(name, kind, value):
+    _require_fields('DB_PATH_ELEM_SIZE', 'LISTENER_ELEM_SIZE', '_U64', '_data', '_int', '_validate_shared')
     what = 'field ' + name
     if kind == "bool":
         if type(value) is not bool:
@@ -397,6 +407,7 @@ def _validate_field_value(name, kind, value):
 
 def _validate_fields(fields):
     """The 93 fields are one identity, validated whole."""
+    _require_fields('FIELDS', '_validate_field_value', '_validate_tables')
     _validate_tables()
     if type(fields) is not dict \
             or set(fields) != {name for _o, name, _k, _d in FIELDS}:
@@ -421,6 +432,7 @@ def _validate_fields(fields):
 
 
 def _validate_overrides(overrides):
+    _require_fields('FIELD_BY_NAME', '_name', '_validate_field_value')
     if type(overrides) is not dict:
         raise ValueError('overrides must be an exact dict')
     for name, value in overrides.items():
@@ -432,6 +444,7 @@ def _validate_overrides(overrides):
 
 
 def _exact_json_value(value, _seen=None, _depth=0):
+    _require_fields('_U64', '_exact_json_value', '_int', '_name')
     if _depth > 64:
         raise ValueError('JSON evidence is nested too deeply')
     if type(value) is str:
@@ -464,6 +477,7 @@ def _exact_json_value(value, _seen=None, _depth=0):
 def _heap_put(heap, addr, data):
     """One heap id, one byte identity: a truncated-id collision
     between different buffers is refused instead of overwriting."""
+    _require_fields('_U64', '_data', '_int')
     _int(addr, 1, _U64, 'heap id')
     _data(data, 'heap allocation')
     if addr in heap and heap[addr] != data:
@@ -586,6 +600,7 @@ LISTENER_ELEM_SIZE = 0x10
 
 def _validate_tables():
     """The field, caller and landing-pad tables are one identity."""
+    _require_fields('ARTIFACT_SHA256', 'CALLERS', 'CTOR_BODY_SHA256', 'CTOR_END', 'CTOR_SOURCE_SHA256', 'CTOR_START', 'DBOPTIONS_SIZE', 'DB_PATH_ELEM_SIZE', 'FIELDS', 'FIELD_BY_NAME', 'HEAP_BASE', 'LISTENER_ELEM_SIZE', 'LSDA_HEX', 'LSDA_VA', 'OFF_TO_NAME', 'PAD_CHAIN', 'PAD_DESTROYED', 'SHARED_PTR_FIELDS', 'STRING_FIELDS', 'THIS_BASE', '_FAIL_SITES', '_KIND_SIZE', '_U64', '_digest', '_hexbytes', '_int', '_name', '_validate_field_value')
     if DBOPTIONS_SIZE != 0x290 or CTOR_END - CTOR_START != 1621 \
             or THIS_BASE != 0x1000 or HEAP_BASE != 0x7F0000000000 \
             or DB_PATH_ELEM_SIZE != 0x28 or LISTENER_ELEM_SIZE != 0x10:
@@ -660,6 +675,7 @@ class BadArrayNewLength(Exception):
 
 
 def _heap_id(role, kind, content):
+    _require_fields('HEAP_BASE', '_data', '_name', 'hashlib')
     if role not in ("src", "dst"):
         raise ValueError('heap role must be src or dst')
     _name(kind, 'heap kind')
@@ -671,19 +687,23 @@ def _heap_id(role, kind, content):
 
 
 def _string_heap_id(role, value):
+    _require_fields('_heap_id')
     return _heap_id(role, "str", value)
 
 
 def _vec_heap_id(role, name, elements_repr):
+    _require_fields('_heap_id')
     return _heap_id(role, "vec:" + name, elements_repr.encode())
 
 
 def _dbpath_elem_heap_id(role, path):
+    _require_fields('_heap_id')
     return _heap_id(role, "dbpath-str", path)
 
 
 
 def _put(buf, off, data):
+    _require_fields('_data', '_int')
     if type(buf) is not bytearray:
         raise ValueError('image buffer must be an exact bytearray')
     _int(off, 0, len(buf), 'image offset')
@@ -695,29 +715,34 @@ def _put(buf, off, data):
 
 
 def _put_u8(buf, off, value):
+    _require_fields('_int', '_put', 'struct')
     _put(buf, off, struct.pack("<B", _int(value, 0, 0xFF, 'u8 value')))
 
 
 
 def _put_u32(buf, off, value):
+    _require_fields('_int', '_put', 'struct')
     _put(buf, off, struct.pack(
         "<I", _int(value, 0, 0xFFFFFFFF, 'u32 value')))
 
 
 
 def _put_i32(buf, off, value):
+    _require_fields('_int', '_put', 'struct')
     _put(buf, off, struct.pack(
         "<i", _int(value, -(1 << 31), (1 << 31) - 1, 'i32 value')))
 
 
 
 def _put_u64(buf, off, value):
+    _require_fields('_U64', '_int', '_put', 'struct')
     _put(buf, off, struct.pack("<Q", _int(value, 0, _U64, 'u64 value')))
 
 
 
 def _put_string(buf, off, value, role):
     """libstdc++ SSO string: ptr at +0, size at +8, buffer at +16."""
+    _require_fields('DBOPTIONS_SIZE', 'THIS_BASE', '_data', '_int', '_put', '_put_u64', '_put_u8', '_string_heap_id')
     _data(value, 'string value')
     if role not in ("src", "dst"):
         raise ValueError('heap role must be src or dst')
@@ -735,6 +760,7 @@ def _put_string(buf, off, value, role):
 
 
 def _put_shared_ptr(buf, off, value):
+    _require_fields('_int', '_put', '_put_u64', '_validate_shared')
     _validate_shared(value, 'shared_ptr value')
     _int(off, 0, max(len(buf) - 16, 0), 'shared_ptr offset')
     if value is None:
@@ -746,6 +772,7 @@ def _put_shared_ptr(buf, off, value):
 
 
 def _put_vector(buf, off, name, elements, role):
+    _require_fields('DBOPTIONS_SIZE', 'DB_PATH_ELEM_SIZE', 'LISTENER_ELEM_SIZE', '_U64', '_int', '_put', '_put_u64', '_validate_field_value', '_vec_heap_id')
     if name not in ("db_paths", "listeners"):
         raise ValueError('unknown vector field %r' % (name,))
     _validate_field_value(name, "vector", elements)
@@ -768,6 +795,7 @@ def _put_vector(buf, off, name, elements, role):
 
 
 def _scalar_bytes(kind, value):
+    _require_fields('_U64', '_int', 'struct')
     if kind == "bool":
         if type(value) is not bool:
             raise ValueError('bool value must be an exact bool')
@@ -792,6 +820,7 @@ def default_fields():
     Mutable defaults are fresh objects on every call: mutating one
     caller's db_paths/listeners never pollutes the next default.
     """
+    _require_fields('FIELDS', '_validate_tables')
     _validate_tables()
     out = {}
     for _off, name, _kind, default in FIELDS:
@@ -814,6 +843,7 @@ def build_image(fields, role):
     (image_bytes, heap_dict) where heap_dict maps heap ids to the
     bytes stored there (heap strings, vector element buffers).
     """
+    _require_fields('DBOPTIONS_SIZE', 'DB_PATH_ELEM_SIZE', 'FIELDS', 'LISTENER_ELEM_SIZE', '_dbpath_elem_heap_id', '_heap_put', '_put', '_put_shared_ptr', '_put_string', '_put_u64', '_put_u8', '_put_vector', '_scalar_bytes', '_string_heap_id', '_validate_fields')
     _validate_fields(fields)
     if role not in ("src", "dst"):
         raise ValueError('heap role must be src or dst')
@@ -872,6 +902,7 @@ def build_image(fields, role):
 
 def _copy_shared(value):
     """The __shared_count copy: same object + ctrl, refcount +1."""
+    _require_fields('_validate_shared')
     _validate_shared(value, 'shared_ptr value')
     if value is None:
         return None
@@ -896,6 +927,7 @@ def copy_db_options(src_fields, fail_at=None, fail_index=None):
     allocations (new heap ids); shared_ptrs share their control
     blocks with refcount +1.
     """
+    _require_fields('BadAlloc', 'BadArrayNewLength', 'FIELDS', 'PAD_DESTROYED', '_FAIL_SITES', '_copy_shared', '_int', '_validate_fields', 'build_image', 'hashlib')
     _validate_fields(src_fields)
     if fail_at is not None and fail_at not in _FAIL_SITES:
         raise ValueError('unknown fail_at site %r' % (fail_at,))
@@ -992,6 +1024,7 @@ CALLERS = [
 
 
 def _jsonable(value, _seen=None, _depth=0):
+    _require_fields('_exact_json_value', '_jsonable', '_name')
     if _depth > 64:
         raise ValueError('case value is nested too deeply')
     if type(value) is bytes:
@@ -1017,6 +1050,7 @@ def _jsonable(value, _seen=None, _depth=0):
 
 
 def _shared(obj_id, ctrl_id, refcount=1):
+    _require_fields('_validate_shared')
     return _validate_shared(
         {"obj": obj_id, "ctrl": ctrl_id, "refcount": refcount},
         'shared_ptr value')
@@ -1024,6 +1058,7 @@ def _shared(obj_id, ctrl_id, refcount=1):
 
 def _variant_value(name, kind, default, i):
     """A deterministic non-default value for field `name` (case i)."""
+    _require_fields('FIELD_BY_NAME', '_int', '_name', '_shared', '_validate_tables')
     _validate_tables()
     _name(name, 'field name')
     if name not in FIELD_BY_NAME or FIELD_BY_NAME[name][1] != kind \
@@ -1067,6 +1102,7 @@ def _variant_value(name, kind, default, i):
 
 
 def _source_with_overrides(overrides):
+    _require_fields('_validate_fields', '_validate_overrides', 'default_fields')
     _validate_overrides(overrides)
     fields = default_fields()
     fields.update(overrides)
@@ -1075,6 +1111,7 @@ def _source_with_overrides(overrides):
 
 def run_case(inputs):
     """Run one case: copy (or throw) and return expected outputs."""
+    _require_fields('BadAlloc', 'BadArrayNewLength', 'CALLERS', 'DEFAULT_HOST_ID', 'FIELD_BY_NAME', '_U64', '_hexbytes', '_int', '_jsonable', '_name', '_source_with_overrides', '_validate_tables', '_variant_value', 'copy_db_options')
     _validate_tables()
     if type(inputs) is not dict:
         raise ValueError('case inputs must be an exact dict')
@@ -1188,6 +1225,7 @@ _STR_POOL = [
 
 
 def _gen_group(rng, group, n):
+    _require_fields('CALLERS', 'DEFAULT_HOST_ID', 'FIELDS', 'SHARED_PTR_FIELDS', '_LISTENER_POOL', '_PATH_POOL', '_STR_POOL', '_int', '_jsonable', '_shared', '_validate_tables', 'random', 'run_case')
     _validate_tables()
     if type(rng) is not random.Random:
         raise ValueError('case generator requires an exact Random')
@@ -1279,6 +1317,7 @@ _CASE_GROUPS = ("fields", "containers", "throw", "bindings")
 
 
 def _canonical_json(text, what):
+    _require_fields('_exact_json_value', 'json')
     def no_dup(pairs):
         out = {}
         for key, value in pairs:
@@ -1304,6 +1343,7 @@ def _canonical_json(text, what):
 def _parse_cases(text, recompute=False):
     """Strictly read a cases ledger: exact header, 4x600 rows in
     group/case order, canonical JSON, inputs naming their row."""
+    _require_fields('_CASE_GROUPS', '_canonical_json', '_unjsonable', '_validate_tables', 'run_case')
     _validate_tables()
     if type(text) is not str or not text.endswith("\n") \
             or "\r" in text or "\x00" in text:
@@ -1341,6 +1381,7 @@ def _parse_cases(text, recompute=False):
 def read_cases(path=None):
     """Read and strictly validate a written/committed cases ledger,
     recomputing every case, without rewriting it."""
+    _require_fields('CASES', 'Path', '_parse_cases')
     target = CASES if path is None else path
     if not isinstance(target, Path):
         raise ValueError('cases path must be an exact Path')
@@ -1356,6 +1397,7 @@ def write_cases():
     """Render and validate the whole ledger in memory before
     touching the file, then replace it atomically: malformed
     generation never leaves a partial ledger behind."""
+    _require_fields('CASES', 'Path', '_CASE_GROUPS', '_gen_group', '_parse_cases', '_validate_tables', 'json', 'os', 'random', 'tempfile')
     _validate_tables()
     if not isinstance(CASES, Path):
         raise ValueError('cases path must be an exact Path')
@@ -1389,6 +1431,7 @@ def write_cases():
 
 
 def _unjsonable(value, _seen=None, _depth=0):
+    _require_fields('_exact_json_value', '_hexbytes', '_name', '_unjsonable')
     if _depth > 64:
         raise ValueError('case value is nested too deeply')
     if type(value) in (list, dict):
@@ -1418,6 +1461,7 @@ def _unjsonable(value, _seen=None, _depth=0):
 
 
 def verify_cases():
+    _require_fields('CASES', 'Path', '_parse_cases', '_unjsonable', 'json', 'run_case')
     if not isinstance(CASES, Path):
         raise ValueError('cases path must be an exact Path')
     try:
@@ -1446,6 +1490,7 @@ def verify_cases():
 
 
 def _bin_path():
+    _require_fields('ARTIFACT_SHA256', 'BIN_LFS', 'BIN_WORK', 'Path', '_validate_tables', 'hashlib')
     _validate_tables()
     for path in (BIN_WORK, BIN_LFS):
         if not isinstance(path, Path) or not path.is_file():
@@ -1459,6 +1504,7 @@ def _bin_path():
 def _tool_on_image(argv, data):
     """Run readelf/objdump on exactly the image bytes given, never
     on whatever file a path happens to name now."""
+    _require_fields('_data', 'os', 'subprocess', 'tempfile')
     _data(data)
     if not data:
         raise ValueError('image data must be nonempty')
@@ -1476,6 +1522,7 @@ def _tool_on_image(argv, data):
 
 
 def _validate_sections(secs):
+    _require_fields('_U64', '_int', '_name')
     if type(secs) is not dict or not secs:
         raise ValueError('sections must be an exact nonempty dict')
     for name, row in secs.items():
@@ -1493,6 +1540,7 @@ def _validate_sections(secs):
 
 
 def _sections(data):
+    _require_fields('_data', '_tool_on_image', '_validate_sections', 're')
     _data(data)
     out = _tool_on_image(["readelf", "-SW"], data)
     secs = {}
@@ -1510,6 +1558,7 @@ def _sections(data):
 
 
 def _va2off(secs, va):
+    _require_fields('_U64', '_int', '_validate_sections')
     _validate_sections(secs)
     _int(va, 0, _U64, 'virtual address')
     matches = [off + (va - addr) for addr, off, size in secs.values()
@@ -1522,6 +1571,7 @@ def _va2off(secs, va):
 
 
 def _read_va(data, secs, va, size):
+    _require_fields('_U64', '_data', '_int', '_va2off')
     _data(data)
     _int(size, 1, _U64, 'read size')
     off = _va2off(secs, va)
@@ -1532,6 +1582,7 @@ def _read_va(data, secs, va, size):
 
 def _fde_hashes(data, secs):
     """Body + source hashes for the copy-ctor FDE, from the binary."""
+    _require_fields('CTOR_END', 'CTOR_START', 'REPO', '_canonical_json', '_data', '_int', '_validate_sections', 'hashlib', 'json')
     _data(data)
     _validate_sections(secs)
     if ".text" not in secs:
@@ -1595,6 +1646,7 @@ def _fde_hashes(data, secs):
 
 def _caller_scan(data, secs):
     """Whole-.text E8/E9/LEA scan for the copy ctor, Capstone-validated."""
+    _require_fields('CTOR_START', '_data', '_tool_on_image', '_validate_sections', 're')
     import bisect
     import capstone
     _data(data)
@@ -1681,6 +1733,7 @@ def _copy_map(data, secs):
     the source (%rbp / %rsi+0x18) and written to the destination
     (%rbx / %rdi+0x18), and calls counts the engine-callee sites.
     """
+    _require_fields('CTOR_END', 'CTOR_START', '_REG_SIZE', '_data', '_tool_on_image', '_validate_sections', 're')
     _data(data)
     _validate_sections(secs)
     if ".text" not in secs:
@@ -1763,6 +1816,7 @@ def _copy_map(data, secs):
 
 
 def _covered(ranges, off, size):
+    _require_fields('_U64', '_int')
     if type(ranges) not in (list, tuple):
         raise ValueError('copy ranges must be an exact list')
     _int(off, 0, _U64, 'covered offset')
@@ -1787,6 +1841,7 @@ def _covered(ranges, off, size):
 
 def live_engine_check():
     """Live check against work/hl-node-115.bin. 7 legs."""
+    _require_fields('ARTIFACT_SHA256', 'CALLERS', 'CTOR_BODY_SHA256', 'CTOR_SOURCE_SHA256', 'FIELDS', 'LSDA_HEX', 'LSDA_VA', '_bin_path', '_caller_scan', '_copy_map', '_covered', '_fde_hashes', '_read_va', '_sections', '_validate_tables', 'build_image', 'copy_db_options', 'default_fields')
     _validate_tables()
     report = {"ok": False, "legs": []}
 
