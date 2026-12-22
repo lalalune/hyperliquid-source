@@ -154,3 +154,8 @@ python3 -B "$p/census.py" --verify DIR,DIR   # every window from fresh objects
 Owner correction 2026-12-19: the three Hyperliquidity visit_seq readers 0x1826cd0, 0x2fab5b0 and 0x47fea80 are l1-shared
 (type of l1/src/hyperliquidity.rs; RE-001-node115-function-owners moved them, and an exchange label in functions.tsv
 had undone it). Bodies unchanged.
+
+Dependency correction 2026-12-22 (exchange lead, #3919): the three rmp_serde
+`SeqAccess::next_element::<NonZero<u64>>` windows 0x18bb8b0, 0x3041e40 and 0x488f670 are generic rmp_serde code over a
+core type, called from exchange readers. They keep component exchange and now carry dependency vendored-crates, like the
+same specializations in RE-010-i3919-wide-seq. Bodies, extents and raw-equal bytes unchanged.
