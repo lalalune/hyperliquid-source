@@ -44,7 +44,11 @@ def list_teardown(holder):
     if type(holder) is not dict or set(holder) != {
             "nodes", "count", "buffer_inline"} or any(
             type(key) is not str for key in holder):
-        raise ValueError("holder is not an exact map: %r" % (holder,))
+        # Refuse without rendering the holder: a dict subclass, a
+        # respelled key or an extra field's value can carry an
+        # exploding __repr__, so %r turned this ValueError refusal
+        # into a foreign exception.
+        raise ValueError("holder is not an exact map")
     nodes = holder["nodes"]
     # The chain length is a count of walked nodes: it cannot be negative,
     # fractional or wider than a qword.
