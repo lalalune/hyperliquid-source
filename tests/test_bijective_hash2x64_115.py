@@ -211,5 +211,25 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.generate_cases(-1, 7)
 
+
+class Surrogate0615Test(unittest.TestCase):
+    def test_refuses_malformed_input_0615(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        _flat = {'s': {'address': 0, 'size': 0x100, 'type': 1, 'offset': 0}}
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m.body_hash('\ud800', _flat, 1, 4)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m.body_hash(b'abcdef', _flat, -1, 4)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m.fde_extent('\ud800', 0)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m.fde_extent(b'x', -1)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m.window_hashes('\ud800', _flat)
+        import hashlib
+        self.assertEqual(m.body_hash(b'abcdef', _flat, 1, 4), hashlib.sha256(b'bcd').hexdigest())
+        self.assertEqual(len(m.generate_cases(3, 7)), 3)
 if __name__ == '__main__':
     unittest.main()
