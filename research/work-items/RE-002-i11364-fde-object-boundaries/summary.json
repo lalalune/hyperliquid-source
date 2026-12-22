@@ -1,0 +1,70 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "eh_frame_hdr": {
+  "derived_bytes": 1082516,
+  "section_bytes": 1082516,
+  "equal": true,
+  "unequal_positions": 0,
+  "sha256": "f5b75e576a2eb73c5f41dec52ace27c4a1f12ea57ed6468ab315140ba14c4bc9",
+  "entries": 135313,
+  "eh_frame_cie_runs": 3,
+  "fdes_padded_as_last_of_an_object": 457
+ },
+ "total_fdes": 135313,
+ "padded_fdes": 457,
+ "spans": 457,
+ "single_fde_spans": 17,
+ "trailing_nops_histogram": {
+  "4": 83,
+  "5": 76,
+  "6": 132,
+  "7": 166
+ },
+ "by_cie": {
+  "0": {
+   "cie_va": "0xca6ed8",
+   "total_fdes": 82631,
+   "padded_fdes": 197,
+   "eh_order_vs_text_out_of_order": 30,
+   "padded_eh_order_vs_text_out_of_order": 0
+  },
+  "1": {
+   "cie_va": "0x103d604",
+   "total_fdes": 48005,
+   "padded_fdes": 232,
+   "eh_order_vs_text_out_of_order": 0,
+   "padded_eh_order_vs_text_out_of_order": 0
+  },
+  "2": {
+   "cie_va": "0x13d7108",
+   "total_fdes": 4677,
+   "padded_fdes": 28,
+   "eh_order_vs_text_out_of_order": 1901,
+   "padded_eh_order_vs_text_out_of_order": 0
+  }
+ },
+ "catalogue_annotations": {
+  "owner_histogram": {
+   "vendored-crates": 170,
+   "native-libraries": 149,
+   "rust-alloc": 39,
+   "rust-core": 39,
+   "uncompared": 26,
+   "compiler-builtins": 10,
+   "rust-std": 9,
+   "transport": 5,
+   "abci": 2,
+   "action-wire": 2,
+   "consensus": 1,
+   "evm": 1,
+   "foundation": 1,
+   "info-api": 1,
+   "node-runtime": 1,
+   "storage": 1
+  },
+  "owner_transitions": 168,
+  "homogeneous_owner_spans": 184
+ },
+ "catalogue_sha256": "1d8069ee0d70667b922830d504791b119418a434c9d1682e7861f4b768c7a069",
+ "compiler_rule_verified": true
+}
