@@ -468,6 +468,17 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class Surrogate0215Test(unittest.TestCase):
+    def test_refuses_malformed_input_0215(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw /
+        # recursed) instead of refusing the input itself.
+        import re010_cancel_routing_115 as _mod0215
+        with self.assertRaisesRegex(ValueError, "cycle"):
+            _mod0215.walk_model(1, {1: [2], 2: [1]})
+        self.assertEqual(_mod0215.walk_model(1, {1: [2, 3], 2: [4], 3: [], 4: []}),
+                         (2, (4, 2, 3, 1)))
 if __name__ == '__main__':
     unittest.main()
 
