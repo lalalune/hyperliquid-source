@@ -23,7 +23,7 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 OWN = "node/src/consensus/"
 SHARED = ("base/src/", "net_utils/src/", "global_constants/src/", "bincode_fork/src/", "db/src/")
 FIRST = re.compile(r"(?:^|/)((?:l1|node|base|net_utils|info_server|evm_rpc|db|bincode_fork|global_constants)/src/.+\.rs)$")
-BACKED = ("registered", "source-path", "type-strings")  # inventory.tsv; tools/catalogue.py counts it as module scope
+BACKED = ("registered", "source-path", "type-strings", "emulated-entry")  # inventory.tsv; tools/catalogue.py counts it as module scope
 UNDECIDED = ("caller-only", "lead", "library-instance", "lead-library")
 COVER = 0.9  # share of a consensus type's variant names, or of its field names, a function must reference
 COLUMNS = ["start", "end", "size", "class", "sources", "consensus_callers", "other_callers"]
@@ -87,6 +87,23 @@ def type_users(g, types):
     return {s: name for (s, name), hit in coverage(g, types).items() if hit >= COVER * len(types[name])}
 
 
+def emulated(g):
+    """Entry points that a committed consensus emulation packet executes, checked against its verify.py."""
+    import importlib.util
+    out = {}
+    with (HERE / "emulated.tsv").open() as handle:
+        for r in csv.DictReader(handle, delimiter="\t"):
+            start, end = int(r["start"], 16), int(r["end"], 16)
+            path = ROOT / "research/work-items" / r["packet"] / "verify.py"
+            spec = importlib.util.spec_from_file_location("emulated_" + r["constant"].lower(), path)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            if getattr(mod, r["constant"]) != start or getattr(mod, r["constant"] + "_END") != end or g.fde.get(start) != end:
+                raise SystemExit(f"emulated.tsv row {r['start']} does not match {r['packet']}")
+            out[start] = r["packet"]
+    return out
+
+
 def proved_elsewhere():
     """Starts that the RE-001 owner table marks proved for an owner other than consensus."""
     path = ROOT / "research/work-items/RE-001-node115-function-owners/owners.tsv.gz"
@@ -95,7 +112,7 @@ def proved_elsewhere():
                 if r["class"] == "proved" and r["owner"] != "component:consensus"}
 
 
-def classify(g, registered, frontier, leads, types=None, generics=None, proved=None):
+def classify(g, registered, frontier, leads, types=None, generics=None, proved=None, entries=None):
     """registered: consensus windows. frontier: other registered starts. leads: extra rows to place."""
     users = sorted({s for t in g.data_users if t in g.rel for s in g.data_users[t]})
     source = {s for s in users if any(p.startswith(OWN) for p in paths(g, s)[0])}
@@ -128,6 +145,9 @@ def classify(g, registered, frontier, leads, types=None, generics=None, proved=N
         first, _ = paths(g, s)
         if rows.get(s, "caller-only") in UNDECIDED and all(p.startswith((OWN,) + SHARED) for p in first):
             rows[s] = "type-strings"
+    entries = emulated(g) if entries is None else entries
+    for s in [s for s, c in rows.items() if c in ("caller-only", "lead") and s in entries]:
+        rows[s] = "emulated-entry"
     helpers = generics if generics is not None else column("generics.tsv")
     for s in [s for s, c in rows.items() if c in ("caller-only", "lead") and g.calls.get(s, set()) & helpers]:
         rows[s] = "generic-instance"
@@ -171,7 +191,15 @@ def controls(g, registered, frontier, leads, rows):
     other = copy(g)
     other.callers_of = {**g.callers_of, inner: g.callers_of[inner] | {outside}}
     yield "caller outside consensus", classify(other, registered, frontier, leads).get(inner) != rows[inner]
-    yield "generic helper withheld", classify(g, registered, frontier, leads, generics=set()) != rows
+    if "generic-instance" in rows.values():
+        yield "generic helper withheld", classify(g, registered, frontier, leads, generics=set()) != rows
+    else:
+        helper = min(column("generics.tsv"))
+        hooked = copy(g)
+        hooked.calls = {**g.calls, inner: g.calls.get(inner, set()) | {helper}}
+        moved = classify(hooked, registered, frontier, leads)
+        yield "generic helper withheld", (moved.get(inner) == "generic-instance"
+                                          and classify(hooked, registered, frontier, leads, generics=set()) == rows)
     yield "variant names withheld", classify(g, registered, frontier, leads, {"none": ["\0"]}) != rows
     mixed = next(s for s in sorted(rows) if rows[s] == "inlined-into-other")
     called = copy(g)
@@ -180,6 +208,7 @@ def controls(g, registered, frontier, leads, rows):
     lead = next(s for s in sorted(rows) if rows[s] == "callers-elsewhere")
     yield "lead caller unregistered", classify(g, registered, frontier - {min(g.callers_of[lead])}, leads).get(lead) != rows[lead]
     yield "owner table withheld", classify(g, registered, frontier, leads, proved={}) != rows
+    yield "emulation list withheld", classify(g, registered, frontier, leads, entries={}) != rows
 
 
 def column(name):

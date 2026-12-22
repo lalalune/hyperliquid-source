@@ -14,7 +14,7 @@ class OwnedInventory(unittest.TestCase):
         run = subprocess.run([sys.executable, "-B", str(PACKET / "inventory.py"), "--self-test"],
                              capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        self.assertEqual(run.stdout.count("rejected"), 8)
+        self.assertEqual(run.stdout.count("rejected"), 9)
 
     def test_total_is_not_claimed_while_rows_are_undecided(self):
         classes = json.loads((PACKET / "records.json").read_text())["classes"]
