@@ -381,5 +381,35 @@ class TestExactStoredFields(unittest.TestCase):
         self.assertEqual((buf.capacity, buf.data_ptr), (8, 0x5000))
 
 
+
+class TestSuccessNullDataPointer(unittest.TestCase):
+    def test_success_null_data_pointer_refused(self):
+        # The allocator callee publishes tag 0 only for a non-null
+        # return (null takes tag 1), and the new capacity here is
+        # at least 1, so a success word1 of 0 spells no allocation:
+        # it must refuse with the descriptor unchanged, on the
+        # fresh and the existing-buffer arms alike, for any
+        # success tag and for a wide spelling that masks to 0.
+        for buf, length, additional, elem_size, result in (
+                (Buffer(0, 0, 0), 0, 1, 1, (0, 0, 0)),
+                (Buffer(4, 0x1000, 4), 4, 1, 1, (0, 0, 0xDEAD)),
+                (Buffer(2, 0x2000, 2), 2, 1, 24, (2, 0, 0)),
+                (Buffer(0, 0, 0), 0, 1, 1, (0, 1 << 64, 0))):
+            before = (buf.capacity, buf.data_ptr, buf.length)
+            with self.assertRaises(ValueError):
+                grow(buf, length, additional, 8, elem_size,
+                     lambda *a: result)
+            self.assertEqual(
+                (buf.capacity, buf.data_ptr, buf.length), before)
+        # A non-null success word still installs, and the tag-1
+        # zero-word1 arm still reports capacity overflow.
+        buf = Buffer(4, 0x1000, 4)
+        self.assertEqual(grow(buf, 4, 1, 8, 1, ok_allocator(0x9000)), 8)
+        self.assertEqual((buf.capacity, buf.data_ptr), (8, 0x9000))
+        with self.assertRaises(GrowthFailure):
+            grow(Buffer(4, 0x1000, 4), 4, 1, 8, 1,
+                 lambda *a: (1, 0, 0xBBBB))
+
+
 if __name__ == "__main__":
     unittest.main()
