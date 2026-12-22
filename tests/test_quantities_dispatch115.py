@@ -91,6 +91,30 @@ class PureHelpers(unittest.TestCase):
         self.assertEqual(len(Q.expand(b"s", 33)), 33)
         self.assertNotEqual(Q.expand(b"s", 8), Q.expand(b"t", 8))
 
+    def test_render_exact_leaves_only(self):
+        self.assertEqual(Q.render(0), "0")
+        self.assertEqual(Q.render(9), "9")
+        self.assertEqual(Q.render(10), "0xa")
+        self.assertEqual(Q.render(-1), "-1")
+        self.assertEqual(Q.render(b""), "")
+        self.assertEqual(Q.render(b"\x01\x02"), "0102")
+        self.assertEqual(Q.render(bytes(range(13))), bytes(range(12)).hex() + "..(13)")
+
+        class IntSubclass(int):
+            pass
+
+        class BytesSubclass(bytes):
+            pass
+
+        class LyingStr:
+            def __str__(self):
+                raise AssertionError("render must not call foreign __str__")
+
+        for bad in (True, False, IntSubclass(16), BytesSubclass(b"\x01"), bytearray(b"\x01"),
+                    memoryview(b"\x01"), 1.5, "x", "\ud800", None, LyingStr()):
+            with self.assertRaises(Q.EvidenceError):
+                Q.render(bad)
+
     def test_range_model(self):
         log = []
         case = {"r_end": 3, "r_scale": 7, "alloc_fail": False}
