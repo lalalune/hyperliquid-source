@@ -11,8 +11,11 @@ address copy family in the [inventory](../RE-004-node115-fees-function-inventory
 Change types: non-ui
 
 Proof of change: [Two-build comparison](census.json) and [raw object bytes](bodies.bin).
-The 425 and 487 byte results remain in the original packet and as prior
-candidates in the dependency shard. The array builds give the following
+The 425 and 487 byte results remain in the original packet. When this
+packet was brought onto main (2026-12-22) 0x52f6ef0 and 0x52f88e0 had
+already been closed by RE-004-node115-m-fees-a and RE-002-node115-i11389-a.
+Those registry rows stay; only 0x226b810 is registered from here, and the
+two others are independent confirmations without credit. The array builds give the following
 complete FDE and post-ThinLTO STT_FUNC comparisons. Addresses are ELF VAs.
 
 | Range | FDE | Direct sites | Raw equal | Bound fields | Status |

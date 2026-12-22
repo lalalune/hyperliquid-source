@@ -1,4 +1,4 @@
-"""Replace the two unequal extents in their existing shard and add the short writer."""
+"""Add the short writer. The two other extents keep whatever row already closes them."""
 import json
 from pathlib import Path
 from census import HERE, ROOT, WINDOW_PREFIX, LABELS, SHORT
@@ -13,15 +13,17 @@ assert set(rows) in (set(LABELS)-{SHORT}, set(LABELS))
 for v, w in rows.items():
     assert w['component'] == 'fees' and w['dependency'] == 'vendored-crates'
     assert w['evidence'] == str(HERE.relative_to(ROOT) / 'census.json') or (
-        w['comparison_mode'] == 'extent-mismatch' and
+        w.get('comparison_mode') != 'extent-mismatch' or
         w['evidence'] == 'research/work-items/RE-004-fees-rate-tuple/census.json')
 register(HERE)
 doc = json.loads(index.read_bytes())
 fp = json.loads((ROOT/shard).read_bytes())
 added = [w for w in doc['windows'] if w['id'].startswith(WINDOW_PREFIX)]
 assert [w['start'] for w in added] == list(LABELS)
-for w in added:
-    if w['start'] in rows:
+for i, w in enumerate(added):
+    if w['start'] in rows and rows[w['start']].get('comparison_mode') != 'extent-mismatch':
+        added[i] = rows[w['start']]
+    elif w['start'] in rows:
         prior = rows[w['start']]
         assert all(prior[k] == w[k] for k in ('end', 'id', 'target_body_sha256'))
         if w['start'] != SHORT:
