@@ -5,8 +5,8 @@ TOTAL open uncompared bytes 67904
 TOTAL open uncompared functions 26
 TOTAL other uncompared bytes 127334
 TOTAL other uncompared functions 13
-TOTAL owned compared bytes 1327302
-TOTAL owned compared functions 908
+TOTAL owned compared bytes 1328430
+TOTAL owned compared functions 910
 TOTAL owned uncompared bytes 1214628
 TOTAL owned uncompared functions 75
 open-location-shared-line uncompared bytes 67904
@@ -17,8 +17,8 @@ owned-derived-visitor uncompared bytes 338954
 owned-derived-visitor uncompared functions 5
 owned-location uncompared bytes 390091
 owned-location uncompared functions 35
-owned-reviewed-window compared bytes 1297519
-owned-reviewed-window compared functions 903
+owned-reviewed-window compared bytes 1298647
+owned-reviewed-window compared functions 905
 owned-type compared bytes 29783
 owned-type compared functions 5
 owned-type uncompared bytes 485583
@@ -63,10 +63,12 @@ callers of open 0x5a07ec0 0x5a04e40 0x5a08f80
 callers of open 0x5a08720 0x5a06600 0x5a6bfb0
 callers of open 0x5af2180 0x55746e0 0x558bb80 0x558cc90
 callers of open 0x5af3990 0x5573d40 0x5590380 0x5591ce0
-candidates called only by owned functions 235 bytes 507835
-  [('no Location', 102), ('library', 78), ('assets', 9), ('assets library', 9), ('dex-registry', 5), ('foundation', 4), ('dex-registry library risk', 3), ('assets dex-registry library risk', 3)]
-candidates by specific Location owner [('bridge', 2), ('evm', 1), ('l1-shared', 1), ('node-runtime', 1), ('none', 226), ('risk', 2), ('vaults', 2)] bytes 67566
+candidates called only by owned functions 234 bytes 509310
+  [('no Location', 100), ('library', 79), ('assets', 9), ('assets library', 9), ('dex-registry', 5), ('foundation', 4), ('dex-registry library risk', 3), ('assets dex-registry library risk', 3)]
+candidates by specific Location owner [('bridge', 2), ('evm', 1), ('l1-shared', 1), ('node-runtime', 1), ('none', 225), ('risk', 2), ('vaults', 2)] bytes 67566
 candidates proved for another owner (rule 7) [('component:bridge', 2), ('component:fees', 2), ('component:l1-shared', 4), ('component:node-runtime', 1), ('component:risk', 6), ('component:vaults', 2)] functions 17 bytes 163207
-candidates left after rules 5 and 7 217 bytes 331629
-earlier inventory, only bracketed [('candidate', 18), ('no exchange evidence', 125), ('owned-reviewed-window', 8)]
+registered windows with the next_element body (rule 9 control) [(('exchange', 'vendored-crates'), 30), (('foundation', 'vendored-crates'), 232), (('risk', 'vendored-crates'), 6)]
+candidates that are rmp_serde next_element specializations (rule 9) 24 bytes 4110
+candidates left after rules 5, 7 and 9 192 bytes 328994
+earlier inventory, only bracketed [('candidate', 18), ('no exchange evidence', 124), ('owned-reviewed-window', 9)]
 earlier inventory, only src_cited [('candidate', 17), ('no exchange evidence', 126), ('owned-reviewed-window', 3)]
