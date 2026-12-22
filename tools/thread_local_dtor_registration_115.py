@@ -83,6 +83,27 @@ def _signed(value, name, bits=64):
     value = _exact(value, name, (1 << bits) - 1)
     return value - (1 << bits) if value >= (1 << (bits - 1)) else value
 
+
+def _field(obj, name, label):
+    """Read a modelled field by its exact str key.
+
+    A field deleted after construction crashed register/run/
+    enable with a raw AttributeError, and a str-subclass key
+    hash-equal to guard/capacity/entries/key spelled a slot
+    nobody stored under that name. Only fields on the arm
+    actually read go through here (the fast path reads none).
+    """
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("%s is missing field %r" % (label, name))
+
+
 GLOBAL_EPOCH_COUNTER = 0x6500050
 
 REGISTER_DTOR = 0x5CA0D20
@@ -165,8 +186,10 @@ class KeyState:
     def enable(self):
         """Create the key once (CAS-install); setspecific(key, 1) every time.
         Returns True when this call created the key."""
-        key = _exact(self.key, "pthread key", 0xFFFFFFFF)
-        calls = _count(self.setspecific_calls, "setspecific calls")
+        key = _exact(_field(self, "key", "key state"),
+                     "pthread key", 0xFFFFFFFF)
+        calls = _count(_field(self, "setspecific_calls", "key state"),
+                       "setspecific calls")
         created = False
         if key == 0:
             self.key = 1  # pthread_key_create; any non-zero key value
@@ -177,7 +200,8 @@ class KeyState:
     def race_loser(self):
         """The losing side of the creation race deletes its spare key."""
         self.spare_keys_deleted = _count(
-            self.spare_keys_deleted, "spare keys deleted") + 1
+            _field(self, "spare_keys_deleted", "key state"),
+            "spare keys deleted") + 1
 
 
 class DtorRegistry:
@@ -210,44 +234,51 @@ class DtorRegistry:
         # count (entries must be the exact list the count slot
         # mirrors, never past capacity), and the pthread key --
         # validates before guard is poisoned to -1.
-        guard = _signed(self.guard, "guard")
+        guard = _signed(_field(self, "guard", "registry"), "guard")
         if guard != 0:
             raise RegistrationPanic(f"guard is {guard}, registration refused")
-        capacity = _exact(self.capacity, "capacity")
-        if type(self.entries) is not list:
+        capacity = _exact(_field(self, "capacity", "registry"),
+                          "capacity")
+        entries = _field(self, "entries", "registry")
+        if type(entries) is not list:
             raise ValueError("entries must be the exact entry list")
-        count = _count(len(self.entries), "count")
+        count = _count(len(entries), "count")
         if count > capacity:
             raise ValueError("count past capacity")
-        _exact(self.key.key, "pthread key", 0xFFFFFFFF)
-        _count(self.key.setspecific_calls, "setspecific calls")
-        _count(self.key.spare_keys_deleted, "spare keys deleted")
+        key_state = _field(self, "key", "registry")
+        _exact(_field(key_state, "key", "key state"),
+               "pthread key", 0xFFFFFFFF)
+        _count(_field(key_state, "setspecific_calls", "key state"),
+               "setspecific calls")
+        _count(_field(key_state, "spare_keys_deleted", "key state"),
+               "spare keys deleted")
         self.guard = -1
-        self.key.enable()
+        key_state.enable()
         if count == capacity:
             self.capacity = grow_capacity(capacity)
             self.freed = False
-        self.entries.append((t, dtor))
+        entries.append((t, dtor))
         self.guard = 0
         return ("slow-path", dtor, t, DSO_HANDLE_SLOT)
 
     def run_dtors(self):
         """dtor_runner 0x5ca53f0: drain LIFO, free the array, reset the
         slots. Returns the list of (dtor, t) calls in the order made."""
-        guard = _signed(self.guard, "guard")
+        guard = _signed(_field(self, "guard", "registry"), "guard")
         if guard != 0:
             raise RunnerPanic(f"guard is {guard} at runner entry")
         # Every entry validates before the first pop, so a
         # malformed entry cannot half-drain the registry.
-        if type(self.entries) is not list:
+        entries = _field(self, "entries", "registry")
+        if type(entries) is not list:
             raise ValueError("entries must be the exact entry list")
-        for entry in self.entries:
+        for entry in entries:
             if type(entry) is not tuple or len(entry) != 2 \
                     or not callable(entry[1]):
                 raise ValueError("entry must be a (t, dtor) pair")
         calls = []
-        while self.entries:
-            t, dtor = self.entries.pop()
+        while entries:
+            t, dtor = entries.pop()
             calls.append((dtor, t))
             dtor(t)
         self.freed = True
