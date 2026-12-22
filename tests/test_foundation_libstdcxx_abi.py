@@ -14,6 +14,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import pathlib
 import tempfile
 import unittest
 
@@ -74,6 +75,76 @@ class FoundationLibstdcxxAbiTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             with self.assertRaises(CHECKER.DerivationError):
                 CHECKER.compare_packet(temp, self.result)
+
+
+class _StrSubclass(str):
+    pass
+
+
+class _FakePath:
+    def __init__(self, value):
+        self.value = value
+
+    def __fspath__(self):
+        if isinstance(self.value, Exception):
+            raise self.value
+        return self.value
+
+
+class ExactPathSpellingTest(unittest.TestCase):
+    """Path gates refuse respelled spellings; no pinned capture needed."""
+
+    BAD = (
+        _FakePath(b"/tmp"),
+        _FakePath(1),
+        _FakePath(True),
+        _FakePath(_StrSubclass("/tmp")),
+        _FakePath("/tmp/\ud800"),
+        _FakePath(RuntimeError("boom")),
+        "/tmp/\ud800",
+        _StrSubclass("/tmp"),
+        b"/tmp",
+        123,
+        True,
+        None,
+    )
+
+    def test_read_bytes_refuses_respelled_paths(self):
+        for bad in self.BAD:
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaises(CHECKER.DerivationError):
+                    CHECKER.read_bytes(bad)
+
+    def test_compare_packet_refuses_respelled_paths(self):
+        for bad in self.BAD:
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaises(CHECKER.DerivationError):
+                    CHECKER.compare_packet(bad, {})
+
+    def test_target_path_refuses_respelled_roots(self):
+        for bad in self.BAD:
+            if bad is None:
+                continue  # None keeps its documented default-root meaning
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaises(CHECKER.DerivationError):
+                    CHECKER.target_path(bad)
+
+    def test_exact_spellings_still_work(self):
+        with tempfile.TemporaryDirectory() as temp:
+            target = os.path.join(temp, "blob.bin")
+            with open(target, "wb") as handle:
+                handle.write(b"pinned")
+            self.assertEqual(CHECKER.read_bytes(target), b"pinned")
+            self.assertEqual(CHECKER.read_bytes(pathlib.Path(target)), b"pinned")
+            self.assertEqual(CHECKER.read_bytes(_FakePath(target)), b"pinned")
+            with self.assertRaises(CHECKER.DerivationError):
+                CHECKER.compare_packet(temp, {})
+            with self.assertRaises(CHECKER.DerivationError):
+                CHECKER.compare_packet(pathlib.Path(temp), {})
+        want = os.path.join("/repo", CHECKER.TARGET_RELATIVE)
+        self.assertEqual(CHECKER.target_path("/repo"), want)
+        self.assertEqual(CHECKER.target_path(pathlib.Path("/repo")), want)
+        self.assertEqual(CHECKER.target_path(""), CHECKER.target_path())
 
 
 if __name__ == "__main__":
