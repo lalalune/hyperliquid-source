@@ -151,7 +151,13 @@ def _exact_evidence(value):
             value.encode('utf-8')
         except UnicodeEncodeError:
             raise ValueError('render requires UTF-8 text values')
-    elif type(value) not in (int, bool) and value is not None:
+    elif type(value) is not int and type(value) is not bool \
+            and value is not None:
+        # Identity, not membership: a class whose metaclass
+        # __eq__ always answers True passes `type(value) in
+        # (int, bool)`, so a foreign leaf (or an int subclass
+        # spelling itself exact) slipped past this check and
+        # either crashed raw in json.dumps or rendered silently.
         raise ValueError('render requires exact evidence values')
 
 
