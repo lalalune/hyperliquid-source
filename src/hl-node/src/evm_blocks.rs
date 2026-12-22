@@ -116,6 +116,9 @@ pub struct StoredEvmBlock {
     pub base_fee_per_gas: u64,
     pub transactions: Vec<StoredEvmTx>,
     pub receipts: Vec<StoredEvmReceipt>,
+    /// System transactions recorded for this block (`#115` `0x232dff0`), kept separate
+    /// from ordinary transaction lookup (`tx_index`) matching `evm_rpc::RpcBlock`.
+    pub system_transactions: Vec<StoredEvmTx>,
 }
 
 impl StoredEvmBlock {
@@ -308,6 +311,7 @@ impl StoredEvmBlock {
             base_fee_per_gas,
             transactions,
             receipts,
+            system_transactions: Vec::new(),
         }
     }
 
@@ -342,7 +346,12 @@ impl StoredEvmBlock {
             blob_gas_used: None,
             excess_blob_gas: None,
             tx_hashes: self.transactions.iter().map(|tx| tx.hash).collect(),
-            system_transactions: Vec::new(),
+            system_transactions: self
+                .system_transactions
+                .iter()
+                .enumerate()
+                .map(|(idx, tx)| tx.to_rpc(self.hash, self.number, idx as u64))
+                .collect(),
         }
     }
 
@@ -425,7 +434,7 @@ type ReceiptRow = ((u8, u64), (u64, Vec<LogRow>));
 type BlockRow = (
     (u64, ([u8; 32], [u8; 32])),
     ((u64, bool), (u64, (u64, u64))),
-    (Vec<TxRow>, Vec<ReceiptRow>),
+    (Vec<TxRow>, (Vec<ReceiptRow>, Vec<TxRow>)),
 );
 
 impl EvmBlockStore {
@@ -478,6 +487,11 @@ impl EvmBlockStore {
                 return Err("duplicate evm transaction hash".into());
             }
         }
+        for tx in &block.system_transactions {
+            if tx.tx_type > 2 || (tx.tx_type == 2) != tx.dynamic_fee.is_some() {
+                return Err("invalid evm system transaction type or dynamic fee".into());
+            }
+        }
         for receipt in &block.receipts {
             if receipt.status > 1 {
                 return Err("invalid evm receipt status".into());
@@ -503,6 +517,25 @@ impl EvmBlockStore {
             self.tx_index.insert(tx.hash, (number, idx));
         }
         self.blocks_by_number.insert(number, block);
+        Ok(())
+    }
+
+    /// Attach or replace system transactions for an already-stored executed EVM block,
+    /// validating wire invariants while keeping them separate from `tx_index`.
+    pub fn set_system_transactions(
+        &mut self,
+        number: u64,
+        system_transactions: Vec<StoredEvmTx>,
+    ) -> Result<(), String> {
+        for tx in &system_transactions {
+            if tx.tx_type > 2 || (tx.tx_type == 2) != tx.dynamic_fee.is_some() {
+                return Err("invalid evm system transaction type or dynamic fee".into());
+            }
+        }
+        let Some(block) = self.blocks_by_number.get_mut(&number) else {
+            return Err(format!("invalid block height: {number}"));
+        };
+        block.system_transactions = system_transactions;
         Ok(())
     }
 
@@ -549,27 +582,24 @@ impl EvmBlockStore {
             return Vec::new();
         }
         let mut out = Vec::new();
+        let encode_tx = |tx: &StoredEvmTx| -> TxRow {
+            (
+                (tx.hash, (tx.from, tx.to)),
+                ((tx.value, tx.gas), (tx.gas_price, tx.nonce)),
+                (
+                    tx.input.clone(),
+                    (
+                        tx.dynamic_fee.map(|d| (d.max_fee_per_gas, d.max_priority_fee_per_gas)),
+                        tx.tx_type,
+                    ),
+                ),
+            )
+        };
         let rows: Vec<BlockRow> = self
             .blocks_by_number
             .values()
             .map(|b| {
-                let txs = b
-                    .transactions
-                    .iter()
-                    .map(|tx| {
-                        (
-                            (tx.hash, (tx.from, tx.to)),
-                            ((tx.value, tx.gas), (tx.gas_price, tx.nonce)),
-                            (
-                                tx.input.clone(),
-                                (
-                                    tx.dynamic_fee.map(|d| (d.max_fee_per_gas, d.max_priority_fee_per_gas)),
-                                    tx.tx_type,
-                                ),
-                            ),
-                        )
-                    })
-                    .collect();
+                let txs = b.transactions.iter().map(encode_tx).collect();
                 let receipts = b
                     .receipts
                     .iter()
@@ -582,10 +612,11 @@ impl EvmBlockStore {
                         ((r.status, r.gas_used), (r.cumulative_gas_used, logs))
                     })
                     .collect();
+                let sys_txs = b.system_transactions.iter().map(encode_tx).collect();
                 (
                     (b.number, (b.hash, b.parent_hash)),
                     ((b.timestamp, b.is_big_block), (b.gas_limit, (b.gas_used, b.base_fee_per_gas))),
-                    (txs, receipts),
+                    (txs, (receipts, sys_txs)),
                 )
             })
             .collect();
@@ -611,7 +642,7 @@ impl EvmBlockStore {
         for (
             (number, (hash, parent_hash)),
             ((timestamp, is_big_block), (gas_limit, (gas_used, base_fee_per_gas))),
-            (tx_rows, receipt_rows),
+            (tx_rows, (receipt_rows, sys_tx_rows)),
         ) in rows
         {
             if tx_rows.len() != receipt_rows.len() {
@@ -674,6 +705,34 @@ impl EvmBlockStore {
                     logs,
                 });
             }
+            let mut system_transactions = Vec::with_capacity(sys_tx_rows.len());
+            for (
+                (tx_hash, (from, to)),
+                ((value, gas), (gas_price, nonce)),
+                (tx_input, (dynamic_fee, tx_type)),
+            ) in sys_tx_rows
+            {
+                if tx_type > 2 || (tx_type == 2) != dynamic_fee.is_some() {
+                    return Err("invalid evm system transaction type or dynamic fee".into());
+                }
+                system_transactions.push(StoredEvmTx {
+                    hash: tx_hash,
+                    from,
+                    to,
+                    value,
+                    gas,
+                    gas_price,
+                    nonce,
+                    input: tx_input,
+                    dynamic_fee: dynamic_fee.map(|(max_fee_per_gas, max_priority_fee_per_gas)| {
+                        DynamicFee {
+                            max_fee_per_gas,
+                            max_priority_fee_per_gas,
+                        }
+                    }),
+                    tx_type,
+                });
+            }
             store.insert_block(StoredEvmBlock {
                 number,
                 hash,
@@ -685,6 +744,7 @@ impl EvmBlockStore {
                 base_fee_per_gas,
                 transactions,
                 receipts,
+                system_transactions,
             })?;
         }
         Ok(store)
@@ -727,6 +787,18 @@ impl EvmBlockStore {
                         topics: vec![[0x95; 32]],
                         data: vec![0x01, 0x02],
                     }],
+                }],
+                system_transactions: vec![StoredEvmTx {
+                    hash: [0x96; 32],
+                    from: [0x22; 20],
+                    to: Some([0x93; 20]),
+                    value: 5_000,
+                    gas: 21_000,
+                    gas_price: 0,
+                    nonce: 0,
+                    input: Vec::new(),
+                    dynamic_fee: None,
+                    tx_type: 0,
                 }],
             })
             .expect("sample block satisfies invariants");

@@ -641,7 +641,7 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         r#"{"jsonrpc":"2.0","id":11,"method":"eth_feeHistory","params":[5,"latest",[]]}"#,
     )
     .expect("eth_feeHistory");
-    assert_eq!(fee_hist.body, r#"{"jsonrpc":"2.0","id":11,"error":{"code":-32000,"message":"eth_feeHistory requires EVM state that is not loaded"}}"#);
+    assert_eq!(fee_hist.body, r#"{"jsonrpc":"2.0","id":11,"error":{"code":-32602,"message":"invalid block range"}}"#);
 
     let logs = http_post(
         addr,
@@ -693,8 +693,10 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         r#"{"jsonrpc":"2.0","id":18,"method":"eth_getSystemTxsByBlockNumber","params":["latest"]}"#,
     )
     .expect("eth_getSystemTxsByBlockNumber");
-    assert!(sys_txs.body.contains("\"error\":{\"code\":-32000"), "{}", sys_txs.body);
-    assert!(!sys_txs.body.contains("\"result\""));
+    assert_eq!(
+        sys_txs.body,
+        r#"{"jsonrpc":"2.0","id":18,"error":{"code":-32603,"message":"invalid block height: 3"}}"#
+    );
 
     let tx_bad = http_post(
         addr,

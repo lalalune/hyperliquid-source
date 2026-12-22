@@ -161,6 +161,63 @@ fn deserialize_strict<'de, S: de::DeserializeSeed<'de>>(
     Ok(parsed)
 }
 
+/// Parse `[address]` or `{"address": ...}` for `eth_usingBigBlocks` (`#115` `0x1f2ab10..0x1f2b1c0`,
+/// `RE-011-i3922-using-big-blocks`): accepts positional single-element array or named object
+/// with `"address"`, ignores unknown named keys, rejects duplicate `"address"` and extra args.
+pub(super) fn parse_single_address(raw: Option<&[u8]>) -> Result<[u8; 20], RpcError> {
+    enum Parsed {
+        Missing,
+        Present(String),
+    }
+    struct Seed;
+    impl<'de> de::DeserializeSeed<'de> for Seed {
+        type Value = Parsed;
+        fn deserialize<D: Deserializer<'de>>(self, deserializer: D) -> Result<Self::Value, D::Error> {
+            struct V;
+            impl<'de> Visitor<'de> for V {
+                type Value = Parsed;
+                fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                    f.write_str("positional array or named parameter object")
+                }
+                fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
+                    let Some(first) = seq.next_element::<Option<String>>()? else {
+                        return Ok(Parsed::Missing);
+                    };
+                    let address = first.ok_or_else(|| de::Error::custom("null address"))?;
+                    if seq.next_element::<IgnoredAny>()?.is_some() {
+                        return Err(de::Error::custom("too many parameters"));
+                    }
+                    Ok(Parsed::Present(address))
+                }
+                fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+                    let mut address: Option<String> = None;
+                    while let Some(key) = map.next_key::<String>()? {
+                        match key.as_str() {
+                            "address" => {
+                                if address.is_some() {
+                                    return Err(de::Error::duplicate_field("address"));
+                                }
+                                address = Some(map.next_value()?);
+                            }
+                            _ => {
+                                let _ = map.next_value::<IgnoredAny>()?;
+                            }
+                        }
+                    }
+                    let address = address.ok_or_else(|| de::Error::missing_field("address"))?;
+                    Ok(Parsed::Present(address))
+                }
+            }
+            deserializer.deserialize_any(V)
+        }
+    }
+
+    match deserialize_strict(raw, Seed)? {
+        Parsed::Missing => Err(RpcError::MissingParams),
+        Parsed::Present(text) => parse_address20(&text).map_err(|_| RpcError::InvalidParams),
+    }
+}
+
 /// Parse `(address, optional block_id)` for `eth_getBalance`, `eth_getTransactionCount`, `eth_getCode`.
 pub(super) fn parse_address_opt_block(
     raw: Option<&[u8]>,
@@ -864,6 +921,21 @@ pub(super) fn format_tx_json(block: &StoredEvmBlock, tx_index: usize, tx: &Store
     )
 }
 
+/// Format a block's system transactions matching `#115` `0x232dff0` -> `0x255bc60`
+/// (`RE-011-evm-block-projection-115/system-rows`) and `evm_rpc::handlers::format_system_transactions`
+/// byte-for-byte, projecting `blockHash`, `blockNumber`, and `transactionIndex` (`0..N`) from `block`.
+pub(super) fn format_system_transactions_json(block: &StoredEvmBlock) -> String {
+    let mut out = String::from("[");
+    for (idx, tx) in block.system_transactions.iter().enumerate() {
+        if idx != 0 {
+            out.push(',');
+        }
+        out.push_str(&format_tx_json(block, idx, tx));
+    }
+    out.push(']');
+    out
+}
+
 /// Format an executed EVM block matching `evm_rpc::handlers::EvmRpcServer::format_block_json`
 /// byte-for-byte.
 pub(super) fn format_block_json(block: &StoredEvmBlock, full_txs: bool) -> String {
@@ -1018,7 +1090,8 @@ pub(super) fn scan_logs_for_engine(
 }
 
 /// Compute `eth_feeHistory` over persisted executed EVM blocks through `evm_rpc::fee_history_block`.
-/// Refuses any range with missing executed EVM headers honestly with `-32000`.
+/// Matches `#115` `0x2a205d0` (`RE-011-node115-fee-history-range-rows`): any missing block in
+/// `oldest..=newest` rejects the whole request with `-32602 "invalid block range"`.
 pub(super) fn compute_fee_history(
     engine: &NodeEngine,
     range: FeeHistoryRange,
@@ -1028,7 +1101,7 @@ pub(super) fn compute_fee_history(
         .filter_map(|height| engine.evm_block_at(height))
         .collect();
     if blocks.len() as u64 != range.count {
-        return Err(RpcError::Unavailable("eth_feeHistory"));
+        return Err(RpcError::Log(evm_rpc::RpcError::invalid_params("invalid block range")));
     }
     let mut res = FeeHistoryResult {
         oldest_block: range.oldest_block,

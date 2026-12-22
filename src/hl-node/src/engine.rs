@@ -1833,6 +1833,18 @@ impl NodeEngine {
         self.evm_blocks.latest_parent_gas(is_big_block)
     }
 
+    /// Record `#115` HyperEVM system transactions for an executed EVM block height and
+    /// recompute `abci_state_root` so persisted checkpoints commit to them.
+    pub fn record_evm_system_transactions(
+        &mut self,
+        height: u64,
+        system_transactions: Vec<StoredEvmTx>,
+    ) -> Result<(), String> {
+        self.evm_blocks.set_system_transactions(height, system_transactions)?;
+        self.refresh_state_root();
+        Ok(())
+    }
+
     /// Whether `hash` identifies the current tip block (the executed EVM block hash if one
     /// was executed at `latest_height()`, otherwise the local block digest).
     pub fn matches_tip_block_hash(&self, hash: [u8; 32]) -> bool {

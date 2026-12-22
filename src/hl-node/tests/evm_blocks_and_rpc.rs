@@ -975,11 +975,13 @@ fn negative_controls_historical_refusal_missing_heights_and_strict_param_validat
         assert_eq!(resp["result"], Value::Null, "{method} {params} -> {resp}");
     }
 
-    // 4. eth_feeHistory: block 2 alone succeeds; requesting 2 blocks (1..=2) refuses with -32000 because block 1 has no EVM header!
+    // 4. eth_feeHistory: block 2 alone succeeds; requesting 2 blocks (1..=2) refuses with
+    // #115 `0x2a205d0` `-32602 "invalid block range"` because block 1 has no EVM header!
     let fh_ok = post_rpc(addr, r#"{"jsonrpc":"2.0","id":5,"method":"eth_feeHistory","params":[1,"latest",[]]}"#);
     assert_eq!(fh_ok["result"]["oldestBlock"], "0x2");
     let fh_missing = post_rpc(addr, r#"{"jsonrpc":"2.0","id":6,"method":"eth_feeHistory","params":[2,"latest",[]]}"#);
-    assert_eq!(fh_missing["error"]["code"], -32000);
+    assert_eq!(fh_missing["error"]["code"], -32602);
+    assert_eq!(fh_missing["error"]["message"], "invalid block range");
 
     // 5. Strict #115 parameter validation (-32602).
     for (method, params) in [
@@ -1015,17 +1017,31 @@ fn negative_controls_historical_refusal_missing_heights_and_strict_param_validat
         assert_eq!(resp["error"]["code"], -32602, "{method} {params} -> {resp}");
     }
 
-    // 6. Unbacked system-tx methods stay honestly fail-closed (-32000).
-    for (method, params) in [
-        ("eth_getSystemTxsByBlockNumber", r#"["0x2"]"#),
-        ("eth_getSystemTxsByBlockHash", &format!(r#"["{unknown_hash}"]"#)),
-    ] {
-        let resp = post_rpc(
-            addr,
-            &format!(r#"{{"jsonrpc":"2.0","id":8,"method":"{method}","params":{params}}}"#),
-        );
-        assert_eq!(resp["error"]["code"], -32000, "{method} -> {resp}");
-    }
+    // 6. System-tx methods match #115 (`0x2a288e0` -> `0x2a0b970` -> `0x2a0bf50`, `0x2a28c80`):
+    // existing block -> `[]`, missing height -> `-32603`, `pending` / unknown hash -> `null`,
+    // named `eth_usingBigBlocks` accepts `{"address": ...}` and rejects duplicates.
+    let sys_ok = post_rpc(addr, r#"{"jsonrpc":"2.0","id":8,"method":"eth_getSystemTxsByBlockNumber","params":["0x2"]}"#);
+    assert_eq!(sys_ok["result"], serde_json::json!([]));
+    let sys_missing = post_rpc(addr, r#"{"jsonrpc":"2.0","id":9,"method":"eth_getSystemTxsByBlockNumber","params":["0x1"]}"#);
+    assert_eq!(sys_missing["error"]["code"], -32603);
+    assert_eq!(sys_missing["error"]["message"], "invalid block height: 1");
+    let sys_pending = post_rpc(addr, r#"{"jsonrpc":"2.0","id":10,"method":"eth_getSystemTxsByBlockNumber","params":["pending"]}"#);
+    assert_eq!(sys_pending["result"], Value::Null);
+    let sys_unk_hash = post_rpc(
+        addr,
+        &format!(r#"{{"jsonrpc":"2.0","id":11,"method":"eth_getSystemTxsByBlockHash","params":["{unknown_hash}"]}}"#),
+    );
+    assert_eq!(sys_unk_hash["result"], Value::Null);
+    let big_named = post_rpc(
+        addr,
+        &format!(r#"{{"jsonrpc":"2.0","id":12,"method":"eth_usingBigBlocks","params":{{"address":"{addr_hex}","ignored":1}}}}"#),
+    );
+    assert_eq!(big_named["result"], Value::Bool(false));
+    let big_dup = post_rpc(
+        addr,
+        &format!(r#"{{"jsonrpc":"2.0","id":13,"method":"eth_usingBigBlocks","params":{{"address":"{addr_hex}","address":"{addr_hex}"}}}}"#),
+    );
+    assert_eq!(big_dup["error"]["code"], -32602);
 
     server.stop();
 
