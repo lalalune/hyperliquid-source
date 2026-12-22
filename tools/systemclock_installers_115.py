@@ -172,6 +172,13 @@ class OptionsVector:
         """0x6099ce0: grow when full, then copy the record. The
         string is stored inline when len<=15, heap-allocated
         otherwise (the model keeps the heap flag)."""
+        # The record name is a std::string: refuse a non-string
+        # spelling before growing, so a malformed append cannot
+        # double the capacity / free the old buffer and then raise
+        # raw on len(name), and a list/bytes name cannot alias a
+        # heap string record.
+        if type(name) is not str:
+            raise ValueError("record name must be an exact str: %r" % (name,))
         if len(self.records) == self.capacity:
             self.grow()
         heap = len(name) > self.SSO_LIMIT
@@ -365,6 +372,12 @@ def manager_dispatch(thunk, dest, src, op):
     one body each: op 0 installs the vtable at (%rdi), op 1 stores
     rsi at (%rdi), op 2 clones the storage, op 3 destroys it.
     Only ops 2 and 3 are ever invoked in the binary."""
+    # The op is a native integer selector: bool/float/str spellings
+    # compare equal to a real op (True == 1 stores src, 2.0 == 2
+    # clones) and an out-of-range op fell through to the destroy
+    # arm's return 0, aliasing an honest op. Refuse both.
+    if type(op) is not int or op not in (0, 1, 2, 3):
+        raise ValueError("manager op must be an exact int in 0..3: %r" % (op,))
     if op == 0:
         dest.storage = src  # install the vtable at (%rdi)
         return 0
@@ -429,12 +442,21 @@ class Registry:
     def insert(self, name, function):
         """0x5fd24c0: clone the function, build the node and the
         entry, lock the registry, place the node, unlock."""
+        # The registry key is the entry's std::string name: refuse
+        # a non-string spelling before cloning/locking, so an
+        # unhashable name cannot raise after the lock is taken and
+        # leave the registry locked forever, and a bool/int/float
+        # name cannot alias a distinct string entry.
+        if type(name) is not str:
+            raise ValueError("registry name must be an exact str: %r" % (name,))
         cloned = function.clone()
         entry = RegistryEntry(name, cloned)
         node = RegistryNode(entry, cloned)
         self.locked = True
-        self.nodes[name] = node
-        self.locked = False
+        try:
+            self.nodes[name] = node
+        finally:
+            self.locked = False
         return node
 
     def register_builtin_system_clocks(self):
