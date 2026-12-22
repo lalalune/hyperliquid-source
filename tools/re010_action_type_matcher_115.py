@@ -53,6 +53,18 @@ class Fault(Exception):
     pass
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of the ValueError
+    # every other malformed state gets. Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         if hashlib.sha256(data).hexdigest() != SHA256:
@@ -71,22 +83,26 @@ class Image:
                 self.symbolic[off] = (info >> 32, info & 0xffffffff)
 
     def off(self, va, n=1):
+        _require_fields(self, "secs")
         for s in self.secs:
             if s['address'] <= va and va + n <= s['address'] + s['size']:
                 return s['offset'] + va - s['address']
         raise Fault(f'unmapped static read {va:#x}+{n}')
 
     def read(self, va, n):
+        _require_fields(self, "data", "secs")
         o = self.off(va, n)
         return self.data[o:o + n]
 
     def symbol_name(self, index):
+        _require_fields(self, "data", "by_name")
         dynsym, dynstr = self.by_name['.dynsym'], self.by_name['.dynstr']
         name = struct.unpack_from('<I', self.data, dynsym['offset'] + 24 * index)[0]
         start = dynstr['offset'] + name
         return self.data[start:self.data.index(b'\0', start)].decode()
 
     def variants(self, va):
+        _require_fields(self, "data", "secs", "relative")
         names = []
         for i in range(VARIANT_COUNT):
             slot = va + 16 * i
