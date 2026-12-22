@@ -1,0 +1,461 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "windows": [
+  {
+   "start": 62810352,
+   "end": 62811021,
+   "symbol": "<state_serializers::epoch::EpochValues<state_serializers::epoch::V72> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "offset": 0,
+   "length": 669,
+   "body_sha256": "8e458688a15c9bad351a9c1e7ce3524944c97495c39e5adf26ee6b9c72176035",
+   "target_body_sha256": "37343ab8cf8f58002394e36b08782289be1741f0f98b65f6965b23f24ad4d3c0",
+   "raw_equal_bytes": 605,
+   "outside_relocation_bytes": 597,
+   "outside_relocation_equal": 597,
+   "differing_offsets": [
+    88,
+    89,
+    90,
+    91,
+    103,
+    104,
+    105,
+    172,
+    173,
+    174,
+    184,
+    185,
+    186,
+    187,
+    202,
+    203,
+    204,
+    338,
+    339,
+    340,
+    341,
+    413,
+    414,
+    415,
+    497,
+    498,
+    499,
+    533,
+    534,
+    535,
+    552,
+    553,
+    554,
+    555,
+    559,
+    560,
+    561,
+    562,
+    570,
+    571,
+    572,
+    573,
+    594,
+    595,
+    596,
+    630,
+    631,
+    632,
+    646,
+    647,
+    648,
+    649,
+    652,
+    653,
+    654,
+    655,
+    659,
+    660,
+    661,
+    662,
+    665,
+    666,
+    667,
+    668
+   ],
+   "calls_from": [
+    "0x420af50",
+    1
+   ],
+   "relocations": [
+    {
+     "offset": 88,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": "data:696e697469616c5f726f756e",
+     "target": "data 0x7bacc4"
+    },
+    {
+     "offset": 103,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_key::<str>",
+     "target": "direct 0x4713ba0"
+    },
+    {
+     "offset": 172,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::serialize_u64",
+     "target": "direct 0x4504e20"
+    },
+    {
+     "offset": 184,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": "data:726f756e645f746f5f76616c",
+     "target": "data 0x7bacd1"
+    },
+    {
+     "offset": 202,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, state_serializers::epoch::L1Map<state_serializers::epoch::Round, state_serializers::epoch::V72>>",
+     "target": "direct 0x4648e30"
+    },
+    {
+     "offset": 338,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "memcpy",
+     "target": "GOT 0x64df508 -> import memcpy"
+    },
+    {
+     "offset": 413,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "target": "direct 0x43bd910"
+    },
+    {
+     "offset": 497,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "target": "direct 0x43bd910"
+    },
+    {
+     "offset": 533,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "target": "direct 0x43bd910"
+    },
+    {
+     "offset": 552,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": "anon.929aa5145db582588d85d44ce869954d.1.llvm.4978131667629309457",
+     "target": "direct 0x7db8e6"
+    },
+    {
+     "offset": 559,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": "anon.929aa5145db582588d85d44ce869954d.7.llvm.4978131667629309457",
+     "target": "direct 0x6493ad0"
+    },
+    {
+     "offset": 570,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "core::panicking::panic",
+     "target": "GOT 0x64df730 -> 0x1680e60"
+    },
+    {
+     "offset": 594,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "target": "direct 0x43bd910"
+    },
+    {
+     "offset": 630,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "target": "direct 0x43bd910"
+    },
+    {
+     "offset": 646,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": "section .data.rel.ro..Lanon.87f3b33c1abdaac39dd77b0096b425e5.8-4",
+     "target": "direct 0x64787e0"
+    },
+    {
+     "offset": 652,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "core::panicking::panic_const::panic_const_add_overflow",
+     "target": "GOT 0x64df520 -> 0x1681da0"
+    },
+    {
+     "offset": 659,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": "section .data.rel.ro..Lanon.87f3b33c1abdaac39dd77b0096b425e5.5-4",
+     "target": "direct 0x64787c8"
+    },
+    {
+     "offset": 665,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "core::panicking::panic_const::panic_const_sub_overflow",
+     "target": "GOT 0x64df848 -> 0x1681e40"
+    }
+   ]
+  },
+  {
+   "start": 62811024,
+   "end": 62811693,
+   "symbol": "<state_serializers::epoch::EpochValues<state_serializers::epoch::V24> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "offset": 669,
+   "length": 669,
+   "body_sha256": "8e458688a15c9bad351a9c1e7ce3524944c97495c39e5adf26ee6b9c72176035",
+   "target_body_sha256": "1a5ec13a8680b7c7c70de5fddb78a70f93e4e68bf766da19a2c98953866d7c07",
+   "raw_equal_bytes": 606,
+   "outside_relocation_bytes": 597,
+   "outside_relocation_equal": 597,
+   "differing_offsets": [
+    88,
+    89,
+    90,
+    91,
+    103,
+    104,
+    105,
+    172,
+    173,
+    174,
+    184,
+    185,
+    186,
+    187,
+    202,
+    203,
+    204,
+    338,
+    339,
+    340,
+    341,
+    413,
+    414,
+    415,
+    497,
+    498,
+    499,
+    533,
+    534,
+    535,
+    552,
+    553,
+    554,
+    555,
+    559,
+    560,
+    561,
+    562,
+    570,
+    571,
+    572,
+    573,
+    594,
+    595,
+    596,
+    630,
+    631,
+    632,
+    646,
+    647,
+    648,
+    649,
+    653,
+    654,
+    655,
+    659,
+    660,
+    661,
+    662,
+    665,
+    666,
+    667,
+    668
+   ],
+   "calls_from": [
+    "0x420b1a0",
+    1
+   ],
+   "relocations": [
+    {
+     "offset": 88,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": "data:696e697469616c5f726f756e",
+     "target": "data 0x7bacc4"
+    },
+    {
+     "offset": 103,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_key::<str>",
+     "target": "direct 0x4713ba0"
+    },
+    {
+     "offset": 172,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::serialize_u64",
+     "target": "direct 0x4504e20"
+    },
+    {
+     "offset": 184,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": "data:726f756e645f746f5f76616c",
+     "target": "data 0x7bacd1"
+    },
+    {
+     "offset": 202,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, state_serializers::epoch::L1Map<state_serializers::epoch::Round, state_serializers::epoch::V24>>",
+     "target": "direct 0x464a260"
+    },
+    {
+     "offset": 338,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "memcpy",
+     "target": "GOT 0x64df508 -> import memcpy"
+    },
+    {
+     "offset": 413,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "target": "direct 0x43bd910"
+    },
+    {
+     "offset": 497,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "target": "direct 0x43bd910"
+    },
+    {
+     "offset": 533,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "target": "direct 0x43bd910"
+    },
+    {
+     "offset": 552,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": "anon.929aa5145db582588d85d44ce869954d.1.llvm.4978131667629309457",
+     "target": "direct 0x7db8e6"
+    },
+    {
+     "offset": 559,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": "anon.929aa5145db582588d85d44ce869954d.7.llvm.4978131667629309457",
+     "target": "direct 0x6493ad0"
+    },
+    {
+     "offset": 570,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "core::panicking::panic",
+     "target": "GOT 0x64df730 -> 0x1680e60"
+    },
+    {
+     "offset": 594,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "target": "direct 0x43bd910"
+    },
+    {
+     "offset": 630,
+     "type": 4,
+     "addend": -4,
+     "width": 4,
+     "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "target": "direct 0x43bd910"
+    },
+    {
+     "offset": 646,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": "section .data.rel.ro..Lanon.87f3b33c1abdaac39dd77b0096b425e5.8-4",
+     "target": "direct 0x64787e0"
+    },
+    {
+     "offset": 652,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "core::panicking::panic_const::panic_const_add_overflow",
+     "target": "GOT 0x64df520 -> 0x1681da0"
+    },
+    {
+     "offset": 659,
+     "type": 2,
+     "addend": -4,
+     "width": 4,
+     "source": "section .data.rel.ro..Lanon.87f3b33c1abdaac39dd77b0096b425e5.5-4",
+     "target": "direct 0x64787c8"
+    },
+    {
+     "offset": 665,
+     "type": 9,
+     "addend": -4,
+     "width": 4,
+     "source": "core::panicking::panic_const::panic_const_sub_overflow",
+     "target": "GOT 0x64df848 -> 0x1681e40"
+    }
+   ]
+  }
+ ]
+}

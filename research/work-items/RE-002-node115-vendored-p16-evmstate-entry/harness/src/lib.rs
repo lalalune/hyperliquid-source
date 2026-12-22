@@ -61,28 +61,23 @@ pub fn jl(j: &mut revm_context::journal::JournalInner<revm_context::journal::Jou
 
 pub fn anchor() {
     wc::anchor();
+    black_box(m_sload::f as fn(&mut revm_context::journal::JournalInner<revm_context::journal::JournalEntry>, &mut NodeDb, Address, U256) -> bool);
     black_box(other::st2 as fn(&mut revm_state::EvmState, Address) -> bool);
     black_box(resv::tr as fn(&mut revm_state::EvmState, usize) -> bool);
     black_box(jl as fn(&mut revm_context::journal::JournalInner<revm_context::journal::JournalEntry>, &mut NodeDb, Address) -> bool);
 }
 
-pub mod company {
-    use std::collections::HashMap;
-    use alloy_primitives::{Address, B256, U256};
-    #[inline(never)] pub fn c1(m: &mut HashMap<Address, u64>, k: Address) { m.insert(k, 1); }
-    #[inline(never)] pub fn c2(m: &mut HashMap<B256, U256>, k: B256) { m.insert(k, U256::ZERO); }
-    #[inline(never)] pub fn c3(m: &mut HashMap<u64, [u8; 48]>, k: u64) { m.insert(k, [0; 48]); }
-    #[inline(never)] pub fn c4(m: &mut HashMap<U256, revm_state::EvmStorageSlot>, k: U256) { m.insert(k, Default::default()); }
-    pub fn anchor() {
-        std::hint::black_box(c1 as fn(&mut HashMap<Address, u64>, Address));
-        std::hint::black_box(c2 as fn(&mut HashMap<B256, U256>, B256));
-        std::hint::black_box(c3 as fn(&mut HashMap<u64, [u8; 48]>, u64));
-        std::hint::black_box(c4 as fn(&mut HashMap<U256, revm_state::EvmStorageSlot>, U256));
-    }
-}
 
 pub mod wc {
     #[inline(never)] pub fn w1(n: usize) -> revm_state::EvmState { revm_state::EvmState::with_capacity_and_hasher(n, Default::default()) }
     #[inline(never)] pub fn w2(n: usize) -> revm_state::EvmStorage { revm_state::EvmStorage::with_capacity_and_hasher(n, Default::default()) }
     pub fn anchor() { std::hint::black_box(w1 as fn(usize) -> revm_state::EvmState); std::hint::black_box(w2 as fn(usize) -> revm_state::EvmStorage); }
+}
+
+pub mod m_sload {
+    use super::*;
+    #[inline(never)]
+    pub fn f(j: &mut revm_context::journal::JournalInner<revm_context::journal::JournalEntry>, db: &mut NodeDb, a: Address, k: U256) -> bool {
+        j.sload(db, a, k, false).map(|s| s.is_cold).unwrap_or(false)
+    }
 }

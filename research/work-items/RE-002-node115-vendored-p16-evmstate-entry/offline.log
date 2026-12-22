@@ -6,7 +6,7 @@ rejected opcode +0 - difference outside relocation fields at [0]
 rejected target +100 - difference outside relocation fields at [100]
 rejected target +3 - difference outside relocation fields at [3]
 rejected short - extent
-rejected body against the caller prefix - extent
+rejected body against the caller prefix - difference outside relocation fields at [0, 1, 2, 3]
 rejected missing relocations - difference outside relocation fields at [20, 21, 22, 23]
 rejected wrong addend - relocation kind at +20
 0x3ed7040 360 B: 352 raw equal, 352/352 outside 2 relocation fields equal
@@ -19,8 +19,8 @@ rejected wrong addend - relocation kind at +20
    +108 type 4 <hashbrown::raw::RawTableInner>::fallible_with_capacity::<alloc::alloc::Global> -> 0x3ed8040
    +292 type 9 foldhash::seed::global::GLOBAL_SEED_STORAGE -> GOT 0x64dfa78 -> 0x64ffe90
    +446 type 9 memcpy -> GOT 0x64df508 -> import memcpy
-   +611 type 2 .LCPI4_0 -> 0x454f80 (.rodata)
-   +694 type 2 .LCPI4_0 -> 0x454f80 (.rodata)
+   +611 type 2 .LCPI2_0 -> 0x454f80 (.rodata)
+   +694 type 2 .LCPI2_0 -> 0x454f80 (.rodata)
    +730 type 9 memmove -> GOT 0x64df568 -> import memmove
    +746 type 9 foldhash::seed::global::GLOBAL_SEED_STORAGE -> GOT 0x64dfa78 -> 0x64ffe90
    +1522 type 9 memcpy -> GOT 0x64df508 -> import memcpy
@@ -29,8 +29,30 @@ rejected wrong addend - relocation kind at +20
    +1708 type 2 anon.fc0f47fa9653821f57d5a55292b6eb36.0.llvm.11340752617015147710 -> 0x49bd80 (.rodata)
    +1715 type 2 anon.fc0f47fa9653821f57d5a55292b6eb36.2.llvm.11340752617015147710 -> 0x641cc98 (.data.rel.ro)
    +1726 type 9 core::panicking::panic_fmt -> GOT 0x64df6b8 -> 0x1680e80
-ok 3 windows 2460 bytes
-exit 0
-$ python3 (pyelftools): read #115 bytes at the reserve_rehash PC32 data targets
-0x454f80 16 B: 80808080808080808080808080808080
-0x49bd80 28 B: b'Hash table capacity overflow'
+0x3ed6d80 348 B: 340 raw equal, 340/340 outside 2 relocation fields equal
+   +17 type 9 foldhash::seed::global::GLOBAL_SEED_STORAGE -> GOT 0x64dfa78 -> 0x64ffe90
+   +336 type 9 <hashbrown::raw::RawTable<(ruint::Uint<256, 4>, revm_state::EvmStorageSlot)>>::reserve_rehash::<hashbrown::map::make_has -> GOT 0x64e7028 -> 0x3ee1680
+0x3ee1680 1590 B: 1551 raw equal, 1550/1550 outside 10 relocation fields equal
+   +108 type 4 <hashbrown::raw::RawTableInner>::fallible_with_capacity::<alloc::alloc::Global> -> 0x3ed8040
+   +257 type 9 foldhash::seed::global::GLOBAL_SEED_STORAGE -> GOT 0x64dfa78 -> 0x64ffe90
+   +627 type 2 .LCPI0_0 -> 0x454f80 (.rodata)
+   +710 type 2 .LCPI0_0 -> 0x454f80 (.rodata)
+   +746 type 9 memmove -> GOT 0x64df568 -> import memmove
+   +761 type 9 foldhash::seed::global::GLOBAL_SEED_STORAGE -> GOT 0x64dfa78 -> 0x64ffe90
+   +1538 type 9 _rjem_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1558 type 2 anon.fc0f47fa9653821f57d5a55292b6eb36.0.llvm.11340752617015147710 -> 0x49bd80 (.rodata)
+   +1565 type 2 anon.fc0f47fa9653821f57d5a55292b6eb36.2.llvm.11340752617015147710 -> 0x641cc98 (.data.rel.ro)
+   +1576 type 9 core::panicking::panic_fmt -> GOT 0x64df6b8 -> 0x1680e80
+0x3eda870 1430 B: 1391 raw equal, 1390/1390 outside 10 relocation fields equal
+   +108 type 4 <hashbrown::raw::RawTableInner>::fallible_with_capacity::<alloc::alloc::Global> -> 0x3ed8040
+   +260 type 9 foldhash::seed::global::GLOBAL_SEED_STORAGE -> GOT 0x64dfa78 -> 0x64ffe90
+   +582 type 2 .LCPI2_0 -> 0x454f80 (.rodata)
+   +662 type 2 .LCPI2_0 -> 0x454f80 (.rodata)
+   +698 type 9 memmove -> GOT 0x64df568 -> import memmove
+   +713 type 9 foldhash::seed::global::GLOBAL_SEED_STORAGE -> GOT 0x64dfa78 -> 0x64ffe90
+   +1378 type 9 _rjem_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1398 type 2 anon.fc0f47fa9653821f57d5a55292b6eb36.0.llvm.11340752617015147710 -> 0x49bd80 (.rodata)
+   +1405 type 2 anon.fc0f47fa9653821f57d5a55292b6eb36.2.llvm.11340752617015147710 -> 0x641cc98 (.data.rel.ro)
+   +1416 type 9 core::panicking::panic_fmt -> GOT 0x64df6b8 -> 0x1680e80
+GOT 0x64e7030 -> 0x3eda870 (AddressMap<HashSet<StorageKey>> reserve_rehash)
+ok 6 windows 5828 bytes
