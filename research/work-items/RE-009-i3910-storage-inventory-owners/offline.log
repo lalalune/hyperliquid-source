@@ -1,36 +1,36 @@
 $ python3 research/work-items/RE-009-i3910-storage-inventory-owners/inventory.py --check
-candidates 663 functions 301953 B
-  proved      27 functions   49084 B, compared   26 functions   47101 B
-  lead       118 functions   63304 B, compared  102 functions   48646 B
+candidates 668 functions 304343 B
+  proved      27 functions   49084 B, compared   27 functions   49084 B
+  lead       116 functions   63003 B, compared  101 functions   48667 B
   conflict     0 functions       0 B, compared    0 functions       0 B
   undecided    3 functions    1490 B, compared    0 functions       0 B
-  upstream   445 functions  142508 B, compared    0 functions       0 B
-  elsewhere   70 functions   45567 B, compared    0 functions       0 B
+  upstream   451 functions  145002 B, compared    0 functions       0 B
+  elsewhere   71 functions   45764 B, compared    0 functions       0 B
 old mapped inventory 176 functions 127957 B
   elsewhere abci                              3 functions    7473 B
   elsewhere assets                            1 functions     246 B
   elsewhere component:info-api                2 functions    1880 B
   elsewhere evm                              34 functions   16329 B
   elsewhere evm-rpc                           1 functions    1639 B
-  elsewhere foundation                       22 functions   10587 B
+  elsewhere foundation                       16 functions    9901 B
   elsewhere info-api                          4 functions    5866 B
-  lead                                       71 functions   33813 B
+  elsewhere node-runtime                      6 functions     686 B
+  lead                                       70 functions   33709 B
   proved                                     25 functions   42525 B
   undecided                                   3 functions    1490 B
   upstream foundation/rust-core               2 functions     616 B
-  upstream foundation/vendored-crates         1 functions     254 B
+  upstream foundation/vendored-crates         2 functions     358 B
   upstream storage/rust-alloc                 4 functions    1029 B
   upstream storage/vendored-crates            1 functions    1681 B
   upstream sysroot:std                        2 functions    2529 B
-first-party storage outside the old inventory 49 functions 36050 B
-$ python3 research/work-items/RE-009-i3910-storage-inventory-owners/inventory.py --drift  (registry refreshed with --write at 6158d68133; no output = pinned equals live)
+first-party storage outside the old inventory 48 functions 35853 B
+$ python3 research/work-items/RE-009-i3910-storage-inventory-owners/inventory.py --drift  (registry refreshed with --write at 507fa6c99f; no output = pinned equals live)
 $ objdump destinations of the four 61-byte display bodies (rip-relative targets)
 0x1692bf0: # 1696d50 # 43b857 # 64df6f0 
 0x5c15220: # 167b550 # 44d668 # 64df6f0 
 0x292c620: # 5bb77e0 # 9400d5 # 64df6f0 
 0x16a1b60: # 167b550 # 44d668 # 64df6f0 
 $ awk proved rows with compared=0
-0x183e710 1983 own-type
 $ awk lead rows with compared=0
 0x1505de0 431 inventory
 0x22b6070 421 inventory
@@ -45,7 +45,6 @@ $ awk lead rows with compared=0
 0x2b3ddb0 747 callers-first-party
 0x38c3240 2129 inventory
 0x41d5d90 828 inventory
-0x57c42d0 322 inventory
 0x57c49f0 1840 inventory
 0x57c5120 1967 inventory
 $ awk rows RE-001 proves storage (own-location/own-type) but registered with a dependency tag
