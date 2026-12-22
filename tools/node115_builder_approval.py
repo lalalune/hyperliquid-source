@@ -445,9 +445,21 @@ def status_info(image, table, code, start, end):
             'text_va': text_va, 'text': image.read(text_va, size).decode('ascii')}
 
 
+def _require_exact_model_inputs(q, has_root, balance, count, present,
+                                row_exists):
+    if (type(q) is not int or type(balance) is not int
+            or type(count) is not int or type(has_root) is not bool
+            or type(present) is not bool or type(row_exists) is not bool):
+        raise ValueError('exact int/bool model inputs expected')
+
+
 def system_model(c, q, has_root, balance, count, present, row_exists=True,
                  preflight='pass'):
     """Selected normal-path predicate model; it never executes node bytes."""
+    _require_exact_model_inputs(q, has_root, balance, count, present,
+                                row_exists)
+    if type(preflight) is not str:
+        raise ValueError('exact str preflight expected')
     if not 0 <= q < 1 << 64 or not -(1 << 63) <= balance < 1 << 63:
         raise ValueError('input outside machine integer width')
     if not 0 <= count < 1 << 64 or (present and count == 0) or (not row_exists and count != 0):
@@ -480,6 +492,8 @@ def shared_model(c, q, has_root, balance, count, present, row_exists):
 def user_word_model(c, q, has_root, balance, count, present, row_exists=True):
     # Conditional on the earlier decimal helper yielding the given word.
     # This does not assert that any particular input text is accepted.
+    _require_exact_model_inputs(q, has_root, balance, count, present,
+                                row_exists)
     if not 0 <= q < 1 << 64 or not -(1 << 63) <= balance < 1 << 63:
         raise ValueError('input outside machine integer width')
     if not 0 <= count < 1 << 64 or (present and count == 0) or (not row_exists and count != 0):
@@ -491,6 +505,9 @@ def user_word_model(c, q, has_root, balance, count, present, row_exists=True):
 
 def caller_model(c, preflight_tag, mode, counter):
     # Only the selected caller continuation is represented here.
+    if (type(preflight_tag) is not int or type(mode) is not int
+            or type(counter) is not int):
+        raise ValueError('exact int caller model inputs expected')
     if not (0 <= preflight_tag <= 255 and 0 <= mode <= 255 and 0 <= counter < 1 << 64):
         raise ValueError('caller model input outside machine width')
     if preflight_tag == c['caller_special_tag']:
