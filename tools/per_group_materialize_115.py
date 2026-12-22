@@ -180,6 +180,17 @@ def _field(record, name, owner):
     raise ValueError(f"{owner} is missing field {name!r}")
 
 
+def _check_store_key(record, name):
+    # A pre-existing respelled key would keep the store under that
+    # spelling (the exact-key store lands in the same slot),
+    # including when the allocator respells it while it runs:
+    # out would carry "count"/"buffer" under a str-subclass key
+    # nobody stored under that name, as _field already refuses
+    # for the group/element input records.
+    if any(key == name and type(key) is not str for key in record):
+        raise ValueError(f"out key {name!r} is not an exact str")
+
+
 def u64(value):
     return _exact(value, 64, "value")
 
@@ -280,6 +291,12 @@ def materialize(out, group, allocator):
                 _bytes_like(_field(elt, "seg1", "element"), "seg1"),
                 _bytes_like(_field(elt, "seg2", "element"), "seg2"),
             ))
+    # Refuse respelled out store keys before any store or
+    # allocator call; "buffer" is stored only off the
+    # overlong-span throw arm, so it stays unread there.
+    _check_store_key(out, "count")
+    if span_u <= SPAN_LIMIT:
+        _check_store_key(out, "buffer")
     out["count"] = count
     calls = {"allocator": [], "factory": 0, "memcpy": []}
 
@@ -288,6 +305,11 @@ def materialize(out, group, allocator):
     if span_u > SPAN_LIMIT:
         raise BadArrayNewLength(
             "element byte span %#x exceeds %#x" % (span_u, SPAN_LIMIT))
+    # The allocator ran after the count store and may have
+    # respelled either store key; refuse before the buffer
+    # store lands under that spelling.
+    _check_store_key(out, "count")
+    _check_store_key(out, "buffer")
     out["buffer"] = buffer
 
     init_slots = []
@@ -322,5 +344,10 @@ def materialize(out, group, allocator):
             0x48: len(seg2),
         }
         slots.append(slot)
+    # The per-element concat allocator calls ran after both
+    # stores and may have respelled either key; do not hand
+    # back an out record spelled through a subclass key.
+    _check_store_key(out, "count")
+    _check_store_key(out, "buffer")
     return {"out": out, "slots": slots, "init_slots": init_slots,
             "concats": concats, "calls": calls}
