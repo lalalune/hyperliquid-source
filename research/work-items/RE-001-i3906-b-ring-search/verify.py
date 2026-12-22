@@ -34,6 +34,10 @@ def require(ok, message):
 
 
 def text_at(data, start, size):
+    # Callers may hand over a mutated bytearray/memoryview image;
+    # that is the same input bytes, so normalise before parsing.
+    if type(data) is not bytes:
+        data = bytes(data)
     text, = (s for s in sections(data) if s["name"] == ".text")
     delta = start - text["address"]
     require(0 <= delta and delta + size <= text["size"], "outside .text")

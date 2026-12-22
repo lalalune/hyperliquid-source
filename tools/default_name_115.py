@@ -283,7 +283,10 @@ class MapEntry:
         # that key, and the record is the documented pair.
         if type(key) is not bytes:
             raise TypeError("map key must be exact bytes")
-        _exact_name(record, "record")
+        # A node may carry no mapped record at all (None); when a
+        # record is present it is the documented exact pair.
+        if record is not None:
+            _exact_name(record, "record")
         self.key = key
         self.record = record
         self.stored_hash = _hash_bytes(self.key, MAP_HASH_SEED)
