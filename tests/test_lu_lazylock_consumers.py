@@ -139,6 +139,9 @@ class ExactTypeControls(unittest.TestCase):
         self.assertEqual(lu.va_bytes(b'0123456789', secs, 0x1002, 3), b'234')
         self.assertEqual(lu.offset_of(b'0123456789', secs, 0x1002), 2)
         self.assertEqual(lu.extent_of([(0, 16)], 5), (0, 16))
+        rec = lu.body_record(b'0123456789', secs, (0x1002, 0x1005))
+        self.assertEqual((rec['start'], rec['end'], rec['size']),
+                         ('0x1002', '0x1005', 3))
         for fn, args in ((lu.va_bytes, (Blob(b'0123456789'), secs, 0x1002, 3)),
                          (lu.va_bytes, (bytearray(b'0123456789'), secs, 0x1002, 3)),
                          (lu.va_bytes, (b'0123456789', Secs(secs), 0x1002, 3)),
@@ -148,7 +151,14 @@ class ExactTypeControls(unittest.TestCase):
                          (lu.offset_of, (bytearray(b'0123456789'), secs, 0x1002)),
                          (lu.extent_of, ([[0, 16]], 5)),
                          (lu.extent_of, ([(0, True)], 5)),
-                         (lu.extent_of, ([(0, 16)], True))):
+                         (lu.extent_of, ([(0, 16)], True)),
+                         (lu.va_bytes, (b'0123456789', secs, 0x1002, -1)),
+                         (lu.body_record,
+                          (b'0123456789', secs, [0x1002, 0x1005])),
+                         (lu.body_record,
+                          (b'0123456789', secs, (True, 0x1005))),
+                         (lu.body_record,
+                          (b'0123456789', secs, (0x1005, 0x1002)))):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
