@@ -512,11 +512,14 @@ class ArenaGrow:
                                   - _field(self, "start_cur"), 4))
         return total
 
-    def _fresh_allocation(self, address, nbytes, what):
-        """Refuse an operator_new result spelling no fresh storage.
+    def _fresh_allocation(self, address, nbytes, what,
+                          source="operator new"):
+        """Refuse a producer result spelling no fresh storage.
 
         The throwing operator new either raises BadAlloc or
-        returns storage that aliases nothing live: never null,
+        returns storage that aliases nothing live, and the
+        anonymous mmap producer likewise returns a fresh
+        mapping or MAP_FAILED: never null,
         never the map array, never a node chunk in the
         start..finish span, and never wrapping past the top of
         the address space.  Without this gate a null or
@@ -532,11 +535,17 @@ class ArenaGrow:
         Refusing here, before the result is installed or the
         old map is deleted, keeps the object unchanged apart
         from any map reallocation that already landed (exactly
-        as a BadAlloc from the chunk allocation does).
+        as a BadAlloc from the chunk allocation does).  The
+        same gate on the mmap result keeps a region spelling
+        the map array or a live chunk (or wrapping past the
+        top of the address space) from being appended and
+        returned as fresh arena storage the caller then writes
+        over the deque itself, and that a later destroy would
+        munmap out from under the deque.
         """
         if address == 0 or address + nbytes > (1 << 64):
             raise ValueError(
-                "operator new result spells no fresh %s" % what)
+                "%s result spells no fresh %s" % (source, what))
         slots = _slot(self, "map_slots")
         if type(slots) is not list:
             raise ValueError("map_slots is not a list: %r" % (slots,))
@@ -548,7 +557,7 @@ class ArenaGrow:
         for base, length in live:
             if address < base + length and base < address + nbytes:
                 raise ValueError(
-                    "operator new result aliases live deque storage")
+                    "%s result aliases live deque storage" % source)
 
     def _append_aux(self, slot):
         """push_back_aux: finish node has one free slot left.
@@ -714,6 +723,16 @@ class ArenaGrow:
             aux_throw = aux and self._aux_throws()
             self._iterator_chunks(aux_throw)
             self._live_descriptors(aux_throw)
+            if not aux_throw:
+                try:
+                    self._fresh_allocation(result, size, "region",
+                                           source="mmap")
+                except ValueError:
+                    # The result spells storage the deque already
+                    # owns, so the cleanup pad must not munmap
+                    # it: drop the slot before refusing.
+                    slot = (0, 0)
+                    raise
             if aux:
                 _hook(hooks, "operator_new")
             tracker = _slot(self, "notify")
