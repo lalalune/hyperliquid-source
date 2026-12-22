@@ -106,7 +106,8 @@ def table_at(va):
 registry = json.loads(Path("research/data-windows.json").read_text())
 windows = registry["data_windows"][:]
 for shard in registry["shards"]:
-    windows.extend(json.loads(Path(shard).read_text())["data_windows"])
+    if Path(shard) != packet / "candidates.json":
+        windows.extend(json.loads(Path(shard).read_text())["data_windows"])
 records, candidates = [], []
 raw = bytearray()
 for root, (literal, groups) in sites.items():

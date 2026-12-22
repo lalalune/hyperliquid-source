@@ -190,6 +190,11 @@ def main():
                 evidence=str(D/'README.md'),
                 relocations=dict(path=str(D/'records.json'), pointer=['records', len(records)-1, 'relocations'])))
             blob += src
+    for record, window in zip(records, windows, strict=True):
+        source = window["source"]
+        record.update(start=window["start"], end=window["end"],
+                      source_offset=source.get("offset", 0),
+                      source_body_sha256=source["body_sha256"])
     for name, data in [('bodies.bin', blob), ('records.json', dict(target_sha256=SHA, records=records)),
                        ('candidates.json', dict(schema_version=1, windows=windows))]:
         raw = data if isinstance(data, bytes) else (json.dumps(data, indent=2)+'\n').encode()

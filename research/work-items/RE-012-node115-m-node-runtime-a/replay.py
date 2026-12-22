@@ -114,6 +114,11 @@ def main():
                          relocations=dict(path=str(P / "records.json"),
                                           pointer=["records", len(rows), "relocations"])))
     save("body.bin", code)
+    for record, window in zip(records, rows, strict=True):
+        source = window["source"]
+        record.update(start=window["start"], end=window["end"],
+                      source_offset=source.get("offset", 0),
+                      source_body_sha256=source["body_sha256"])
     for filename, result in [
         ("records.json", dict(node=SHA, source=code.hex(), source_drop_size=size, records=records)),
         ("candidates.json", dict(schema_version=1, windows=rows)),
