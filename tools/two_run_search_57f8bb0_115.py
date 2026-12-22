@@ -142,6 +142,18 @@ def two_run_search(f0, f2, f3, keys, key):
         raise ValueError("keys must be an exact list/tuple: %r" % (keys,))
     keys = _LazyKeys(keys)
     start = (f2 - f0) & MASK if f2 >= f0 else f2
+    # Run A is [start, start + skip) with skip = f0 - start, so it
+    # ends at f0. A head word past 2*f0 spells start > f0: run A
+    # would run backwards from past the ring end, and the wrapped
+    # skip instead searches [start, start + f3), fabricating
+    # matches from records the ring never holds (or dying with a
+    # raw list IndexError when the list ends before start). No
+    # ring producer spells a head offset past the end its run
+    # wraps at, so refuse it. The empty arm above reads no
+    # record and keeps its (1, 0) return for such descriptors.
+    if start > f0:
+        raise ValueError(
+            "descriptor start %d past ring end %d" % (start, f0))
     skip = (f0 - start) & MASK
     if f3 <= skip:
         return _search_from_base(keys, start, f3, key)
