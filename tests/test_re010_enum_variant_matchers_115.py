@@ -193,6 +193,18 @@ class DeletedFieldControls(unittest.TestCase):
             img.variants(0x1000, 1)
         self.assertEqual(self._image().read(0x1000, 8), b"12345678")
 
+class ImageOffGuard(unittest.TestCase):
+    def test_off_requires_exact_int_va_and_n(self):
+        img = object.__new__(tool.Image)
+        img.data = bytes(32)
+        img.secs = [{"address": 0x1000, "offset": 0, "size": 16, "type": 1}]
+        self.assertEqual(img.off(0x1000), 0)
+        self.assertEqual(img.off(0x100F, 1), 15)
+        for va, n in ((float(0x1000), 1), (True, 1), ("4096", 1),
+                      (0x1000, 1.0), (0x1000, True), (0x1000, "1")):
+            with self.assertRaises(ValueError):
+                img.off(va, n)
+
 
 if __name__ == '__main__':
     unittest.main()
