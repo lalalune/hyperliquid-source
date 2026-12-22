@@ -226,7 +226,27 @@ def require(cond, msg):
         raise ValueError(msg)
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _exact_qword(name, value):
+    """A native qword argument: exact int only (bool and int
+    subclasses refused), unsigned 64-bit range, no wrap."""
+    if type(value) is not int or not 0 <= value <= MASK64:
+        raise ValueError(f'{name} must be an unsigned 64-bit integer')
+    return value
+
+
 def read(data, va, size):
+    # Exact bytes and qword va/size: a bool va/size, a negative
+    # size (which sliced to a short/empty read instead of
+    # refusing) or a va+size wrapping past 2**64 must not be
+    # silently coerced into a section read.
+    if type(data) is not bytes:
+        raise ValueError('data must be exact bytes')
+    va = _exact_qword('va', va)
+    size = _exact_qword('size', size)
+    require(size <= MASK64 - va + 1, 'va + size wraps past 2**64')
     for s in sections(data):
         if (s['type'] != 8 and s['address'] <= va
                 and va + size <= s['address'] + s['size']):
@@ -240,14 +260,29 @@ def word(data, va):
 
 
 def dynsym_name(data, index):
+    # Exact index first: bool/float/negative indexes used to read
+    # a name offset from before .dynsym (or raise a raw struct
+    # error) instead of refusing.
+    if type(data) is not bytes:
+        raise ValueError('data must be exact bytes')
+    index = _exact_qword('index', index)
     sym = next((s for s in sections(data) if s['name'] == '.dynsym'), None)
     require(sym is not None, 'missing.dynsym section')
     strs = next((s for s in sections(data) if s['name'] == '.dynstr'), None)
     require(strs is not None, 'missing.dynstr section')
+    require(sym['size'] % 24 == 0 and index < sym['size'] // 24,
+            'dynamic symbol index out of range')
     noff = struct.unpack_from('<I', data, sym['offset'] + index * 24)[0]
+    require(noff < strs['size'],
+            'dynamic symbol name offset out of range')
     o = strs['offset'] + noff
     try:
-        return data[o:data.index(b'\0', o)].decode()
+        end = data.index(b'\0', o, strs['offset'] + strs['size'])
+    except ValueError:
+        raise ValueError('dynamic symbol name is not NUL-terminated'
+                         ' inside .dynstr') from None
+    try:
+        return data[o:end].decode()
     except UnicodeDecodeError:
         raise ValueError('dynamic symbol name is not valid UTF-8') from None
 
