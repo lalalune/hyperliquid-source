@@ -320,18 +320,26 @@ def _exact_tsv(headers, rows):
     return rows
 
 
-def _exact_json_value(value):
+def _exact_json_value(value, active=()):
+    # Containers on the current path are tracked, so a cyclic
+    # exact dict/list refuses with ValueError instead of
+    # recursing until RecursionError; a shared acyclic
+    # sub-record still renders in each place it appears.
     if type(value) in (str, int, bool, type(None)):
         return value
     if type(value) is list:
+        if id(value) in active:
+            raise ValueError('JSON evidence requires acyclic values')
         for item in value:
-            _exact_json_value(item)
+            _exact_json_value(item, active + (id(value),))
         return value
     if type(value) is dict:
+        if id(value) in active:
+            raise ValueError('JSON evidence requires acyclic values')
         for key, item in value.items():
             if type(key) is not str:
                 raise ValueError('JSON evidence requires exact text keys')
-            _exact_json_value(item)
+            _exact_json_value(item, active + (id(value),))
         return value
     raise ValueError('JSON evidence requires exact values')
 
