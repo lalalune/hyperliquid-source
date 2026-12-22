@@ -33,7 +33,14 @@ CALLEE = 0x5F09A50
 def _exact_qword(value, name):
     if type(value) is not int:
         raise ValueError("%s is not an exact integer: %r" % (name, value))
-    return value & MASK
+    # A qword register holds exactly 0..MASK: masking alone
+    # silently wrapped a negative component to a huge qword
+    # and a wider-than-qword component modulo 2**64, neither
+    # of which the callee's rax/rdx pair can spell. The sums
+    # still wrap; the components themselves must fit.
+    if not 0 <= value <= MASK:
+        raise ValueError("%s is outside the qword range: %r" % (name, value))
+    return value
 
 
 def _field(obj, name, what):
