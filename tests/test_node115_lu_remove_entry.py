@@ -108,7 +108,7 @@ class TestRemoveEntry(unittest.TestCase):
     def test_manifest_covers_packet(self):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             lines = [l for l in f.read().splitlines() if l.strip()]
-        self.assertEqual(len(lines), 17)
+        self.assertEqual(len(lines), 18)
         for l in lines:
             h, p = l.split(None, 1)
             full = os.path.normpath(os.path.join(PACKET, p.lstrip("*")))
