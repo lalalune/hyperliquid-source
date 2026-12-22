@@ -171,6 +171,16 @@ def main():
           ("delete-node", "n0", 0x60))
     check("deep-child-chain-last", deletes[-1],
           ("delete-node", "n4999", 0x60))
+
+    # Respelled member keys refuse: a str-subclass key is not
+    # the documented "trees"/"strings" field name.
+    class Resp(str):
+        pass
+    for name in ("trees", "strings"):
+        bad = obj()
+        bad[Resp(name)] = bad.pop(name)
+        expect_raises("respelled-%s" % name,
+                      lambda bad=bad: destroy_object(bad))
     print("checks pass (%d checks)" % len(CHECKS))
 
 
