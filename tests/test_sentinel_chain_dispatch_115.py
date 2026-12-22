@@ -186,6 +186,27 @@ def test_node_fields_read_from_exact_stored_keys():
     assert run_sentinel(chain([0x1111]), 0x70) == "r0"
 
 
+def test_refusals_do_not_render_refused_value():
+    # Both refusal sites rendered the refused value, so a value
+    # whose __repr__ raises masked the documented ValueError
+    # with that RuntimeError. Refusals are static now.
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("repr boom")
+
+    for recv, offset in ((chain([0x1111]), Boom()),
+                         (chain([Boom()]), 0x70)):
+        try:
+            run_sentinel(recv, offset)
+        except ValueError:
+            pass
+        except RuntimeError:
+            raise AssertionError("raising __repr__ masked ValueError")
+        else:
+            raise AssertionError("bad value accepted")
+    assert run_sentinel(chain([0x1111]), 0x70) == "r0"
+
+
 def test_packet_checks():
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-sentinel-chain-dispatch-115"
     assert (packet / "records.json").exists()
