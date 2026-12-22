@@ -147,6 +147,46 @@ class SpecWorldDomains(unittest.TestCase):
         for case in subject.structured_cases():
             self.assertEqual(subject.spec_run(case)["stop"], None, case.label)
 
+    def test_metaclass_lying_entries_and_slab_are_refused(self):
+        # Tuple membership consults __eq__: a metaclass claiming
+        # equality with list/tuple let a fake entries/slab answer
+        # the spec's iteration, length and slicing. Identity
+        # checks refuse it; exact list/tuple worlds are unchanged.
+        class _LyingMeta(type):
+            def __eq__(cls, other):
+                return other in (list, tuple)
+
+            __hash__ = type.__hash__
+
+        class _Fake(metaclass=_LyingMeta):
+            def __init__(self, rows):
+                self.rows = rows
+
+            def __len__(self):
+                return len(self.rows)
+
+            def __iter__(self):
+                return iter(self.rows)
+
+            def __getitem__(self, index):
+                return self.rows[index]
+
+        for world in (
+                {"entries": _Fake([subject.entry(1)]), "slab": [],
+                 "slab_len": 0},
+                {"entries": [subject.entry(1)],
+                 "slab": _Fake([subject.slot(1)]), "slab_len": 1}):
+            with self.assertRaises(ValueError):
+                self.run_spec(world)
+        for entries, slab in (([subject.entry(1)], []),
+                              ((subject.entry(1),), ()),
+                              ([subject.entry(1)], [subject.slot(1)]),
+                              ((subject.entry(1),), (subject.slot(1),))):
+            world = {"entries": entries, "slab": slab,
+                     "slab_len": len(slab)}
+            self.assertEqual(self.run_spec(world)["length"],
+                             1 if slab else 0)
+
 
 
 class DeletedFieldControls(unittest.TestCase):
