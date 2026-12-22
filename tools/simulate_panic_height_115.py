@@ -231,8 +231,21 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
+    def check_text(value):
+        # An exact str holding a lone surrogate is not UTF-8 text:
+        # json.dumps respells it as a \udXXX escape, so the rendered
+        # evidence would carry a string no UTF-8 reader can decode
+        # back to the value that was checked.
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text') from None
+
     def check(value):
-        if type(value) in (str, int, bool, type(None)):
+        if type(value) is str:
+            check_text(value)
+            return
+        if type(value) in (int, bool, type(None)):
             return
         if type(value) is list:
             for item in value:
@@ -242,6 +255,7 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
+                check_text(key)
                 check(item)
             return
         raise ValueError('render requires exact evidence values')
