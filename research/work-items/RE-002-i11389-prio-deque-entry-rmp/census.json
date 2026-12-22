@@ -1,0 +1,229 @@
+{
+ "schema_version": 1,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "window_count": 2,
+ "total_bytes": 636,
+ "raw_equal_bytes": 577,
+ "unique_bodies": 1,
+ "bodies_sha256": "71e51bac4f6e07992ea36ffa772e30f09a77ad26378e57df011730e47fb0296f",
+ "callee_rows": {
+  "different length": 8,
+  "equal outside relocations": 2
+ },
+ "records": [
+  {
+   "id": "node115-i11389-prio-deque-entry-4496850",
+   "start": 71919696,
+   "end": 71920014,
+   "bytes": 318,
+   "target_body_sha256": "28ad2fc0b5a2288c756b42808efc2016d3ae6463c3abebcbe405418e02d02316",
+   "harness_crate": "hl_i11389_prio_deque_rmp",
+   "source_symbol": "_ZN24hl_i11389_prio_deque_rmp1_101_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_i11389_prio_deque_rmp..PriorityDequeEntry$GT$9serialize17h7d4fa200e3a5e95dE",
+   "source_body_sha256": "71e51bac4f6e07992ea36ffa772e30f09a77ad26378e57df011730e47fb0296f",
+   "source_offset": 0,
+   "raw_equal_bytes": 286,
+   "locations": [],
+   "calls": [
+    {
+     "callee": "_ZN3rmp6encode13write_map_len",
+     "destination": 64288464,
+     "body": "different length",
+     "sites": [
+      52
+     ]
+    },
+    {
+     "callee": "_ZN3rmp6encode15write_array_len",
+     "destination": 64291440,
+     "body": "different length",
+     "sites": [
+      102
+     ]
+    },
+    {
+     "callee": "_ZN3rmp6encode3str9write_str",
+     "destination": 68968720,
+     "body": "different length",
+     "sites": [
+      140,
+      222
+     ]
+    },
+    {
+     "callee": "_ZN10serde_core3ser10Serializer11collect_str",
+     "destination": 68881024,
+     "body": "equal outside relocations",
+     "sites": [
+      183
+     ]
+    },
+    {
+     "callee": "_ZN24harness1_94_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$harness..PriorityKey$GT$9serialize",
+     "destination": 71912432,
+     "body": "different length",
+     "sites": [
+      244
+     ]
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 102,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 127,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 140,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 183,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 209,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 244,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "id": "node115-i11389-prio-deque-entry-5191920",
+   "start": 85530912,
+   "end": 85531230,
+   "bytes": 318,
+   "target_body_sha256": "bb77611daf47c4843b3e98ce142107b02ebb5c4cac1773ee3e43b9880a8aba10",
+   "harness_crate": "hl_i11389_prio_deque_rmp",
+   "source_symbol": "_ZN24hl_i11389_prio_deque_rmp1_101_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_i11389_prio_deque_rmp..PriorityDequeEntry$GT$9serialize17h7d4fa200e3a5e95dE",
+   "source_body_sha256": "71e51bac4f6e07992ea36ffa772e30f09a77ad26378e57df011730e47fb0296f",
+   "source_offset": 0,
+   "raw_equal_bytes": 291,
+   "locations": [],
+   "calls": [
+    {
+     "callee": "_ZN3rmp6encode13write_map_len",
+     "destination": 92070144,
+     "body": "different length",
+     "sites": [
+      52
+     ]
+    },
+    {
+     "callee": "_ZN3rmp6encode15write_array_len",
+     "destination": 92072864,
+     "body": "different length",
+     "sites": [
+      102
+     ]
+    },
+    {
+     "callee": "_ZN3rmp6encode3str9write_str",
+     "destination": 92076128,
+     "body": "different length",
+     "sites": [
+      140,
+      222
+     ]
+    },
+    {
+     "callee": "_ZN10serde_core3ser10Serializer11collect_str",
+     "destination": 87061776,
+     "body": "equal outside relocations",
+     "sites": [
+      183
+     ]
+    },
+    {
+     "callee": "_ZN24harness1_94_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$harness..PriorityKey$GT$9serialize",
+     "destination": 85523520,
+     "body": "different length",
+     "sites": [
+      244
+     ]
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 102,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 127,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 140,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 183,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 209,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 244,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}

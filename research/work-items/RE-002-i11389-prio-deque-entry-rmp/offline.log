@@ -1,0 +1,28 @@
+RE-002-i11389-prio-deque-entry-rmp offline log (static analysis only; nothing from node 115 was run)
+$ cargo +1.95.0 --version; rustc +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+$ CARGO_INCREMENTAL=0 RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR=<pd2> cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu (in harness/)
+    Finished `release` profile [optimized] target(s) in 36.84s
+$ nm -S built binary | serialize / collect_str / try_fold sizes (decimal)
+279 PriorityKey
+318 PriorityDequeEntry
+337 collect_str
+337 collect_str
+478 PriorityKey
+495 PriorityDequeEntry
+552 Level
+606 try_fold
+$ python3 -B census.py --generate <pd2>/x86_64-unknown-linux-gnu/release/deps
+{'window_count': 2, 'total_bytes': 636, 'raw_equal_bytes': 577, 'unique_bodies': 1, 'callee_rows': {'different length': 8, 'equal outside relocations': 2}}
+$ python3 -B ../RE-002-i11389-book-order-rmp-fields/insn_diff.py 0x4496850 0x449698e <built> @32230+13e
+
+instructions: target 83, built 83, equal in place 83
+$ python3 -B ../RE-002-i11389-book-order-rmp-fields/insn_diff.py 0x5191920 0x5191a5e <built> @32230+13e
+
+instructions: target 83, built 83, equal in place 83
+--- negative control <ctl>: same harness without Level.p (PriorityKey has one user) ---
+    Finished `release` profile [optimized] target(s) in 36.32s
+487 Level
+518 PriorityDequeEntry
+832 PriorityDequeEntry
