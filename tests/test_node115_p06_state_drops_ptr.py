@@ -18,8 +18,15 @@ class SeqMapReaders(unittest.TestCase):
     def test_shard_lists_the_census_windows(self):
         census = json.loads((PACKET / "census.json").read_text())
         shard = json.loads(SHARD.read_text())
-        self.assertEqual([(w["start"], w["end"]) for w in shard["windows"]],
-                         [(w["start"], w["end"]) for w in census["windows"]])
+        wins = [(w["start"], w["end"]) for w in census["windows"]]
+        kept = [(w["start"], w["end"]) for w in shard["windows"]]
+        self.assertTrue(kept and set(kept) <= set(wins), "shard must list census windows only")
+        others = set()
+        for f in (ROOT / "research/byte-windows").glob("*.json"):
+            if f != SHARD:
+                others |= set((w["start"], w["end"]) for w in json.loads(f.read_text()).get("windows", []))
+        self.assertEqual(set(wins) - set(kept), set(wins) & others - set(kept),
+                         "each census window left out of the shard is registered by an earlier entry")
 
     def test_manifest(self):
         import hashlib

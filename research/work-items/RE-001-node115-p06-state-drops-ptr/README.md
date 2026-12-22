@@ -45,3 +45,11 @@ CARGO_INCREMENTAL=0 sh $p/build.sh work/p06-stptr
 python3 $p/census.py --packet $p --verify --rebuild work/p06-stptr/objects
 python3 tools/run_tests.py --only test_node115_p06_state_drops_ptr.py
 ```
+
+## Registration after rebase (2026-12-22)
+
+While this packet waited for a green main, other entries registered 3 of its census windows. The shard keeps the other 16 windows (4,848 bytes); the census and saved bodies are unchanged, so the left-out windows still recheck here but are not credited to this packet.
+
+- 0x3d5b5c0 (187 B): already registered by `node115-referrer-drop-loops-3d5b5c0` (foundation-referrer-drop-loops), left to that entry.
+- 0x3d950f0 (187 B): already registered by `node115-referrer-drop-loops-3d950f0` (foundation-referrer-drop-loops), left to that entry.
+- 0x4535f30 (187 B): already registered by `node115-referrer-drop-loops-4535f30` (foundation-referrer-drop-loops), left to that entry.

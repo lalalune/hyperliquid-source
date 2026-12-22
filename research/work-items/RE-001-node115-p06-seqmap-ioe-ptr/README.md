@@ -45,3 +45,10 @@ p=research/work-items/RE-001-node115-p06-seqmap-ioe-ptr
 python3 $p/census.py --packet $p --verify --rebuild work/p06-sqioe/release/deps
 python3 tools/run_tests.py --only test_node115_p06_seqmap_ioe_ptr.py
 ```
+
+## Registration after rebase (2026-12-22)
+
+While this packet waited for a green main, other entries registered 2 of its census windows. The shard keeps the other 17 windows (5,398 bytes); the census and saved bodies are unchanged, so the left-out windows still recheck here but are not credited to this packet.
+
+- 0x301ffc0 (288 B): already registered by `node115-settled-result-width-301ffc0` (exchange-settled-result-width), left to that entry.
+- 0x30205c0 (288 B): already registered by `node115-settled-result-width-30205c0` (exchange-settled-result-width), left to that entry.

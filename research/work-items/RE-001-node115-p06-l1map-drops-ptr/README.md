@@ -46,3 +46,16 @@ p=research/work-items/RE-001-node115-p06-l1map-drops-ptr
 python3 $p/census.py --packet $p --verify --rebuild work/p06-l1dptr/release/deps
 python3 tools/run_tests.py --only test_node115_p06_l1map_drops_ptr.py
 ```
+
+## Registration after rebase (2026-12-22)
+
+While this packet waited for a green main, other entries registered 8 of its census windows. The shard keeps the other 10 windows (2,745 bytes); the census and saved bodies are unchanged, so the left-out windows still recheck here but are not credited to this packet.
+
+- 0x2de9ee0 (302 B): already registered by `node115-json-map-row48-2de9ee0` (foundation-json-map-row48), left to that entry.
+- 0x2dee930 (302 B): already registered by `node115-json-map-row48-2dee930` (foundation-json-map-row48), left to that entry.
+- 0x30051b0 (265 B): already registered by `node115-map-drop-table56-30051b0` (foundation-map-drop-table56), left to that entry.
+- 0x3014aa0 (265 B): already registered by `node115-map-drop-table56-3014aa0` (foundation-map-drop-table56), left to that entry.
+- 0x3020300 (273 B): already registered by `node115-map-drop-strides-3020300` (foundation-map-drop-strides), left to that entry.
+- 0x3022260 (273 B): already registered by `node115-map-drop-strides-3022260` (foundation-map-drop-strides), left to that entry.
+- 0x3022b20 (273 B): already registered by `node115-map-drop-strides-3022b20` (foundation-map-drop-strides), left to that entry.
+- 0x30239f0 (273 B): already registered by `node115-map-drop-strides-30239f0` (foundation-map-drop-strides), left to that entry.
