@@ -1037,14 +1037,14 @@ class Div:
 
 
 def low(value):
-    if type(value) is not int:
-        raise ValueError("low requires an exact int word")
+    if type(value) is not int or not 0 <= value <= TOP128:
+        raise ValueError("low requires an exact int 128-bit word")
     return value & TOP
 
 
 def high(value):
-    if type(value) is not int:
-        raise ValueError("high requires an exact int word")
+    if type(value) is not int or not 0 <= value <= TOP128:
+        raise ValueError("high requires an exact int 128-bit word")
     return value >> 64
 
 
