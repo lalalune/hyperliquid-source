@@ -152,3 +152,37 @@ def test_holder_must_carry_exactly_a_b_c_fields():
         else:
             raise AssertionError(label + " did not raise")
     assert run_teardown(empty_holder()) == []
+
+
+def test_refusals_do_not_render_refused_value():
+    # A refused value whose __repr__ raises must still surface the
+    # model's ValueError, not the repr's own exception: the refusal
+    # messages are static and never render the refused value.
+    class Bad:
+        def __repr__(self):
+            raise RuntimeError("repr boom")
+
+    def with_a(vector):
+        holder = empty_holder()
+        holder["A"] = vector
+        return holder
+
+    bad = Bad()
+    for holder, label in [
+        ({"A": (False, [], 0), "B": (False, [], 0), "C": bad},
+         "bad vector"),
+        (with_a((bad, [], 32)), "bad begin_present"),
+        (with_a((True, bad, 32)), "bad elements"),
+        (with_a((True, [bad], 32)), "bad element"),
+        (with_a((True, [(bad, 10)], 32)), "bad is_heap"),
+        (with_a((True, [(True, bad)], 32)), "bad capacity"),
+        (with_a((True, [], bad)), "bad capacity_bytes"),
+        (bad, "bad holder"),
+    ]:
+        try:
+            run_teardown(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label + " did not raise ValueError")
+    assert run_teardown(empty_holder()) == []
