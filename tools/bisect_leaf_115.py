@@ -82,7 +82,9 @@ def _u64(value):
     # subclass can override __and__ and corrupt the qword mask below
     # (e.g. mask a target/key to 0), which no native qword can do.
     if type(value) is not int:
-        raise BisectLeafError("value is not an integer: %r" % (value,))
+        # No %r of the refused value: its __repr__ is caller code
+        # and can raise (or lie) in place of this refusal.
+        raise BisectLeafError("value is not an integer")
     # Key ([[record]]) and target are qwords compared unsigned:
     # read them at 64-bit width, as the byte span already is.
     return value & MASK64
@@ -103,12 +105,11 @@ def bisect_leaf(records, target, byte_span=None):
     """
     if byte_span is None:
         if type(records) is not list:
-            raise BisectLeafError("records is not a list: %r" % (records,))
+            raise BisectLeafError("records is not a list")
         span = 16 * len(records)
     else:
         if type(byte_span) is not int:
-            raise BisectLeafError("byte_span is not an integer: %r"
-                                  % (byte_span,))
+            raise BisectLeafError("byte_span is not an integer")
         span = byte_span & MASK64
     diff = _s64(span)
     # The range holds whole 16-byte records (begin/end bracket
@@ -134,7 +135,7 @@ def bisect_leaf(records, target, byte_span=None):
     # and a list subclass spells the probed [[record]] qwords
     # through __getitem__/__len__ instead of holding them.
     if type(records) is not list:
-        raise BisectLeafError("records is not a list: %r" % (records,))
+        raise BisectLeafError("records is not a list")
     target = _u64(target)
     remaining = diff >> 4
     lo = 0
