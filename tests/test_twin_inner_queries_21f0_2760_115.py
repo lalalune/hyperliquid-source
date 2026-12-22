@@ -441,6 +441,29 @@ def test_refused_query_restores_throttle_counter():
     assert obj.counter30 == 0
 
 
+
+def test_respelled_out_field_keys_refuse_and_qword_unread():
+    class Resp(str):
+        pass
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    for name in ("u32", "u16"):
+        out = respell({"u32": 0x11111111, "u16": 0x2222,
+                       "qword": 0x3333333333333333}, name)
+        try:
+            caller_out_copy(out)
+        except KeyError:
+            pass
+        else:
+            raise AssertionError("respelled %s accepted" % name)
+    # The qword is never copied, so its spelling stays unread,
+    # and an absent qword copies the same.
+    out = respell({"u32": 0x11111111, "u16": 0x2222,
+                   "qword": 0x3333333333333333}, "qword")
+    assert caller_out_copy(out) == (0x11111111, 0x2222)
+    assert caller_out_copy({"u32": 1, "u16": 2}) == (1, 2)
+
 if __name__ == "__main__":
     passed = 0
     for name in sorted(dir()):
