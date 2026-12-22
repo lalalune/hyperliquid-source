@@ -188,6 +188,17 @@ def _slot(obj, name):
         raise ValueError("missing %s slot" % name)
 
 
+def _free_lock(obj, name, label):
+    # Lock spins are abstracted as free (see Allocator.allocate):
+    # only an exact False spells that state. A set lock byte was
+    # carved under anyway -- and a held global lock was cleared
+    # by the finally arm -- while 0/1/str spellings of the byte
+    # were silently overwritten. Refuse before any carve or lock
+    # store, leaving the held lock and the fields untouched.
+    if _slot(obj, name) is not False:
+        raise ValueError("%s lock must be exact False (free)" % label)
+
+
 def fallback_decision(lock_slot_null, lock_flag_set):
     """Fallback throws: 1 for a null slot, 0x23 for a set flag, else None."""
     # The null test is a pointer comparison and the flag a byte:
@@ -283,6 +294,7 @@ class Allocator:
             cur_remaining = _exact(_slot(self, "cur_remaining"), "cur remaining")
             member_940 = _exact(_slot(self, "member_940"), "member +0x940")
             member_counter = _exact(_slot(self, "member_counter"), "member counter")
+            _free_lock(self, "global_locked", "global")
             self.global_locked = True
             try:
                 carved = current_carve(cur_end, cur_remaining, size)
@@ -309,6 +321,7 @@ class Allocator:
         shard = shards[index]
         if type(shard) is not Shard:
             raise ValueError("shard entry must be an exact Shard")
+        _free_lock(shard, "locked", "shard")
         bumped = shard_bump(_slot(shard, "cursor"), _slot(shard, "remaining"), size)
         if bumped is not None:
             result, shard.cursor, shard.remaining = bumped
@@ -337,6 +350,7 @@ class Allocator:
         _exact(snapshot["cur_end"], "cur end")
         _exact(snapshot["member_940"], "member +0x940")
         _exact(snapshot["member_counter"], "member counter")
+        _free_lock(self, "global_locked", "global")
         self.global_locked = True
         try:
             result = self._refill_locked(route, size, shard, snapshot)
