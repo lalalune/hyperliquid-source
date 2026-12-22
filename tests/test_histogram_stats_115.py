@@ -373,6 +373,26 @@ def main():
         else:
             check("duck/subclass merge refused", False, True)
 
+    # The rounding step reads a u64 boundary qword exactly:
+    # bool/float/int-subclass spellings refuse instead of
+    # aliasing or skipping the rounding, and wide/negative
+    # values wrap mod 2**64 before rounding.
+    class LyingBoundary(int):
+        def __le__(self, other):
+            return True
+    for bad_boundary in (True, 115.0, LyingBoundary(1234)):
+        try:
+            _truncate_boundary(bad_boundary)
+        except ValueError:
+            check("non-exact boundary refused", True, True)
+        else:
+            check("non-exact boundary refused", False, True)
+    check("wide boundary wraps then rounds",
+          _truncate_boundary((1 << 64) + 115), 110)
+    check("negative boundary wraps to qword",
+          _truncate_boundary(-5), 18000000000000000000)
+    check("exact boundary still rounds", _truncate_boundary(115), 110)
+
     print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
     for failure in FAILURES:
         print("FAIL: " + failure)
