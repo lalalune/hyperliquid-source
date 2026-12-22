@@ -730,6 +730,13 @@ def _json_value(value, label='JSON value'):
     if type(value) is str:
         require(all(ord(ch) >= 0x20 and ord(ch) != 0x7f for ch in value),
                 label + ' is not exact text')
+        # A lone surrogate passes the range check above but is
+        # not UTF-8 text: json.dumps would emit it as an
+        # invalid JSON escape instead of refusing.
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError(label + ' is not UTF-8 text') from None
         return value
     if type(value) is list:
         return [_json_value(item, label) for item in value]
@@ -737,6 +744,7 @@ def _json_value(value, label='JSON value'):
         out = {}
         for key, item in value.items():
             require(type(key) is str and key, label + ' key is not exact text')
+            _json_value(key, label)
             out[key] = _json_value(item, label)
         return out
     raise ValueError(label + ' is not a strict JSON value')
