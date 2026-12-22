@@ -26,7 +26,7 @@ use super::*;
 #[derive(De, PartialEq, Eq, PartialOrd, Ord)] pub struct TwapHeapKey { pub next_slice_time: Time, pub user: User, pub twap_id: TwapId }
 #[derive(De)] pub struct GasMinimum { pub gm: u64 }
 /// How a trading account and a staking account are linked.
-#[derive(De)] pub enum StakingLink { Requested { staking_user: User }, Linked { staking_user: User }, Staker { trading_user: User }, None }
+#[derive(De)] pub enum StakingLink { Requested { staking_user: User }, TradingUser { staking_user: User }, StakingUser { trading_user: User } }
 
 pub fn run(b: &[u8]) {
     use_it::<EvmContract>(b); use_it::<Option<EvmContract>>(b);

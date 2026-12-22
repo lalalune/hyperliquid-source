@@ -20,6 +20,33 @@ Inference: those types are `Copy` in #115; the earlier harness cloned the list e
 2 windows, 5,086 B, 4,906 B raw-equal, both first party, component action-wire (`CancelAction` is an action
 payload). Both extents were unregistered.
 
+Follow-up 2026-12-19: three more windows, all first party (action-wire), all previously unregistered.
+
+- `0x5b5a120..0x5b5b358` (4,664 B, on the consensus part list by address) is `<VoteGlobalAction as Clone>::clone`,
+  the callee of the dataful arm of `Action::clone` (call at 0x5b3f4e1). One jump table over the 114 variants
+  (tags 0x14..0x85, dataful variant at index 77); 4,462 B raw-equal, 67 relocation fields masked (33 calls, 26 GOT
+  function and 6 GOT data loads, 1 jump table, 1 data operand), all operands checked.
+- `0x5b6ced0..0x5b6cffd` (301 B) is `<UnvalidatedVec<Index> as Clone>::clone` with the slice copy inlined (element
+  by element, 8-byte elements); `VoteGlobalAction::clone` calls it with pointer and length. 292 B raw-equal.
+- `0x5b6d000..0x5b6d0a2` (162 B) is `<UnvalidatedVec<User> as Clone>::clone` (the `Copy` path: one `memcpy` of the
+  20-byte elements), called twice from the `L` arm. 150 B raw-equal.
+
+5 windows, 10,213 B, 9,810 B raw-equal at that point. After the `SpotDeployAction` follow-up below landed first on
+main, both were rebuilt together: packet total 8 windows, 15,997 B, 15,121 B raw-equal, 6 stored bodies (offline.log,
+last section).
+
+How the arms were read (observation): rustc folds an arm into the copy of the whole value, with no constant tag
+store, when the payload is a plain primitive (`bool`, `u64`, `NonZeroU64`, `u8`) or plain `Copy` fields; a newtype
+or enum payload keeps its own arm. #115 has its own arm for ten 8-byte variants (`b_ e_ m_ o_ q_ g x bb_ cc_ ooo_`),
+for `jj_` and for `q` (`Option`), and folds `aa_` and `hh_`. The harness changes in `vote_global.rs`:
+those twelve payloads are newtypes that are `Clone` but not `Copy` (`ClonedU64`, `ClonedNonZeroU64`, `ClonedU8`);
+`aa_` is `(Ipv4Addr, bool)` and `hh_.a` is `[u8; 20]`; `n` has two `Option<u32>` fields (#115 copies them as one
+16-byte block); `x_` is `UnvalidatedVec<Index>` (#115 calls the slice copy directly, as for `UnvalidatedVec`;
+a plain `Vec` kept `Vec::clone` out of line); `User` is `Copy` (memcpy path). Inference only: these are codegen
+stand-ins that reproduce the clone code; the real #115 type names of those payloads are unknown, and the
+`hh_` and `aa_` stand-ins do not keep the serialized form of an address or node IP. `Action::clone` and
+`CancelAction::clone` are unchanged by these edits (same stored bodies).
+
 ### What changed against the earlier harness
 
 `harness/` is the harness of [RE-010-i3912-action-traits-clone-debug](../RE-010-i3912-action-traits-clone-debug/README.md)

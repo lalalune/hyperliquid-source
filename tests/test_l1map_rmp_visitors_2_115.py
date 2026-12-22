@@ -19,7 +19,7 @@ class L1MapRmpVisitors2(unittest.TestCase):
     def test_stored_windows(self):
         run = subprocess.run([sys.executable, "-B", str(PACKET / "visitors.py"), "--verify"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        self.assertIn("49 windows 39412 bytes 37102 raw-equal 47 bodies 43 with all callee sizes equal", run.stdout)
+        self.assertIn("51 windows 41109 bytes 38716 raw-equal 49 bodies 45 with all callee sizes equal", run.stdout)
 
     def test_registered_once(self):
         plan = json.loads((PACKET / "plan.json").read_text())
