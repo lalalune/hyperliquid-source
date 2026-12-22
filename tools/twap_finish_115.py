@@ -979,11 +979,17 @@ def lcg(variant):
 
 
 def user_id(number):
+    if type(number) is not int or not 0 <= number <= 0xFF:
+        raise ValueError('user_id requires exact int byte seed')
     return bytes((number * 37 + index * 11 + 5) & 0xFF for index in range(20))
 
 
 def phys(ring):
+    if type(ring) is not tuple or len(ring) != 4 or any(type(value) is not int for value in ring):
+        raise ValueError('phys requires an exact 4-int ring tuple')
     capacity, head, length, index = ring
+    if capacity < 1 or not 0 <= head < capacity or not 0 <= length <= capacity or not 0 <= index < capacity:
+        raise ValueError('phys requires an exact 4-int ring tuple within capacity')
     at = index + head
     return at - capacity if at >= capacity else at
 
@@ -993,6 +999,8 @@ def signed64(value):
 
 
 def pattern(salt, count):
+    if type(salt) is not int or salt < 0 or type(count) is not int or not 0 <= count <= MASK[4]:
+        raise ValueError('pattern requires exact int salt and u32 count')
     return bytes((salt * 31 + at * 13 + 7) & 0xFF for at in range(count))
 
 
