@@ -67,6 +67,7 @@ pub mod placement_accounts;
 pub mod placement_gate;
 pub mod priority;
 pub mod priority_debit;
+pub mod question_settlement;
 pub mod reserve_vote;
 pub mod resting_priority;
 pub mod set_bole;
