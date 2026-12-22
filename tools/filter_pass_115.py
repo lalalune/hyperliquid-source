@@ -77,7 +77,7 @@ def _wrap64(value):
     # its __and__ could report a different masked value than it
     # holds -- so refuse it like bool/non-int.
     if type(value) is not int:
-        raise ValueError("field is not a qword: %r" % (value,))
+        raise ValueError("field is not a qword")
     return value & MASK64
 
 
