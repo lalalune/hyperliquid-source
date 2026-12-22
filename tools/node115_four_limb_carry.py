@@ -64,8 +64,24 @@ def sections(data):
 
 
 def read_va(data, sec, address, size):
+    # address/size and the section fields are native VA/offset
+    # operands: exact ints only. A bool or int subclass aliased
+    # another extent (True read one byte; a subclass with lying
+    # comparisons/arithmetic passed the range check for an
+    # out-of-section VA), and a negative size sliced
+    # data[p:p + size] from the end, silently returning bytes
+    # nobody asked for instead of refusing.
+    if type(sec) is not dict or any(
+            type(sec.get(k)) is not int or sec[k] < 0
+            for k in ('address', 'offset', 'size')):
+        raise ValueError('section must be an exact dict of exact '
+                         'non-negative address/offset/size ints')
+    if type(address) is not int or type(size) is not int or size < 0:
+        raise ValueError('read_va requires exact int address and '
+                         'exact non-negative int size')
     require(sec['address'] <= address and address + size <= sec['address'] + sec['size'], 'address outside section')
     p = sec['offset'] + address - sec['address']
+    require(0 <= p and p + size <= len(data), 'read outside data')
     return bytes(data[p:p + size])
 
 
