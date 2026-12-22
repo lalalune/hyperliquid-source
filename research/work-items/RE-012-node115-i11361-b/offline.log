@@ -1,0 +1,52 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x2a2cb70..0x2a2f0c7
+FDE 0x2502740..0x250277a
+FDE 0x29b30c0..0x29b39e5
+FDE 0x2a35070..0x2a3518f
+0x2a2d8ec e84f4eadff call 0x2502740
+0x2502770 e84b094b00 call 0x29b30c0
+0x29b3138 e8331f0800 call 0x2a35070
+0x29b38aa e8c1170800 call 0x2a35070
+0x29b38b9 31c0 xor eax, eax
+0x29b38cc c3 ret
+0x2a3509c f00fb08bd0020000 lock cmpxchg byte ptr [rbx + 0x2d0], cl
+0x2a350e1 f0410fb00e lock cmpxchg byte ptr [r14], cl
+0x2a35115 80bbc802000001 cmp byte ptr [rbx + 0x2c8], 1
+0x2a2d8a0 c1e912 shr ecx, 0x12
+0x2a2d8f1 84c0 test al, al
+0x2a2d8f6 0f8462faffff je 0x2a2d35e
+span client permit | units lock AL polls outcome (target == Rust)
+0 01/fe pending | None - None 0 scan
+0 01/fe acquired | None - None 0 scan
+0 01/fe rejected | None - None 0 scan
+4 01/fe pending | None - None 0 scan
+4 01/fe acquired | None - None 0 scan
+4 01/fe rejected | None - None 0 scan
+5 01/fe pending | None - None 1 permit-pending
+5 01/fe acquired | None - None 1 scan
+5 01/fe rejected | None - None 1 -32005/rate limited
+9 01/fe pending | None - None 1 permit-pending
+9 01/fe acquired | None - None 1 scan
+9 01/fe rejected | None - None 1 -32005/rate limited
+10 01/fe pending | 1 010 0 1 permit-pending
+10 01/fe acquired | 1 010 0 1 scan
+10 01/fe rejected | 1 010 0 1 -32005/rate limited
+14 01/fe pending | 1 010 0 1 permit-pending
+14 01/fe acquired | 1 010 0 1 scan
+14 01/fe rejected | 1 010 0 1 -32005/rate limited
+15 01/fe pending | 2 010 0 1 permit-pending
+15 01/fe acquired | 2 010 0 1 scan
+15 01/fe rejected | 2 010 0 1 -32005/rate limited
+999 01/fe pending | 198 010 0 1 permit-pending
+999 01/fe acquired | 198 010 0 1 scan
+999 01/fe rejected | 198 010 0 1 -32005/rate limited
+1000 01/fe pending | 199 010 0 1 permit-pending
+1000 01/fe acquired | 199 010 0 1 scan
+1000 01/fe rejected | 199 010 0 1 -32005/rate limited
+1001 01/fe pending | None - None 0 -32602/query exceeds max block range 1000
+1001 01/fe acquired | None - None 0 -32602/query exceeds max block range 1000
+1001 01/fe rejected | None - None 0 -32602/query exceeds max block range 1000
+all 1001 accepted spans matched with permit pending when polled
+prior forced rejection -32005 rate limited polls 0
+control 0x29b38b9 2 010 1 0 -32005/rate limited != 2 010 0 1 scan
+control 0x2a2d8a2 5 010 0 1 scan != 2 010 0 1 scan
