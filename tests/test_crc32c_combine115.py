@@ -188,6 +188,37 @@ class ExactReferenceInputTests(unittest.TestCase):
         self.assertEqual(m.extend_stored_bitwise(0, bytearray(b'123456789')),
                          0xE3069283)
 
+    def test_helpers_require_exact_u32_operands(self):
+        # step/step_inv/advance/mul_loop/mul_poly model u32
+        # registers: bool/subclass spellings aliased the value 1,
+        # a float crashed raw in the shifts, bits above bit 31
+        # shifted down into the state, and advance(True/-1)
+        # aliased a one/zero byte count.
+        class State(int):
+            pass
+
+        for fn in (m.step, m.step_inv):
+            for bad in (True, 1.0, State(1), '1'):
+                with self.assertRaises(ValueError):
+                    fn(bad)
+        for state, nbytes in ((True, 1), (State(1), 1), (1, True),
+                              (1, -1), (1, 1.0)):
+            with self.assertRaises(ValueError):
+                m.advance(state, nbytes)
+        for bad in (True, 1.0, State(1)):
+            with self.assertRaises(ValueError):
+                m.mul_loop(bad, 1)
+            with self.assertRaises(ValueError):
+                m.mul_loop(1, bad)
+            with self.assertRaises(ValueError):
+                m.mul_poly(bad, 1)
+        # Wide exact ints read at native u32 width, as the
+        # combine masks its crc operands; pinned values unchanged.
+        self.assertEqual(m.step(1 << 32), m.step(0))
+        self.assertEqual(m.step(1), 0x82F63B78)
+        self.assertEqual(m.advance(1, 4), 0xDD45AAB8)
+        self.assertEqual(m.mul_poly(1, 1), 1)
+
     def test_generate_cases_requires_exact_count_and_seed(self):
         for count in (True, -1, 1.5, '2'):
             with self.assertRaises(ValueError):
