@@ -57,7 +57,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 
 The low end counts only milestones with evidence for their full scope. The high end is the share of
 known node code with a matching rebuild. Code counts as matched when it equals the original after
-masking linked addresses. Another 9.3 MB is not yet assigned to a module or a matched library.
+masking linked addresses. Another 9.2 MB is not yet assigned to a module or a matched library.
 
 ## Progress by module
 
