@@ -63,16 +63,23 @@ def _field(obj, field):
                      % (type(obj).__name__, field))
 
 
-def _claim_delete(freed, name, pointer):
+def _claim_delete(freed, name, pointer, size):
     # Identity checks alone do not stop a double free: distinct
     # modelled members can carry the same nonzero pointer token
-    # (after qword wrapping), and teardown would sized-delete
-    # that address twice. Claim each deleted address once.
-    if pointer and pointer in freed:
-        raise ValueError("%s pointer is deleted twice: %#x"
-                         % (name, pointer))
-    if pointer:
-        freed.add(pointer)
+    # (after qword wrapping), or partially overlapping ranges,
+    # and teardown would sized-delete those bytes twice. Claim
+    # each deleted [pointer, pointer+size) range once and refuse
+    # any new range intersecting an already-claimed one.
+    if not pointer or not size:
+        return
+    end = pointer + size
+    for start, claimed_end in freed:
+        if pointer < claimed_end and start < end:
+            raise ValueError(
+                "%s delete range [%#x, %#x) overlaps claimed "
+                "[%#x, %#x)" % (name, pointer, end, start,
+                                claimed_end))
+    freed.append((pointer, end))
 
 
 def _read_string(name, string, freed):
@@ -91,9 +98,9 @@ def _read_string(name, string, freed):
     if not is_heap:
         return None
     pointer = _qword(name + ".pointer", _field(string, "pointer"))
-    _claim_delete(freed, name, pointer)
     size = (_qword(name + ".capacity",
                    _field(string, "capacity")) + 1) & MASK64
+    _claim_delete(freed, name, pointer, size)
     return ("delete", pointer, size)
 
 
@@ -118,7 +125,7 @@ def _read_chain(name, node, seen, freed, ops):
                               _field(node, "str_40"), freed)
         str_20 = _read_string(name + ".str_20",
                               _field(node, "str_20"), freed)
-        _claim_delete(freed, name + " node", pointer)
+        _claim_delete(freed, name + " node", pointer, 0x60)
         nxt = _field(node, "next")
         ops.append(("call", field_18))
         if str_40 is not None:
@@ -157,7 +164,7 @@ def object_teardown(obj):
         members[key] = obj[key]
     ops = []
     seen = set()
-    freed = set()
+    freed = []
     for key in _CHAIN_KEYS:
         _read_chain(key, members[key], seen, freed, ops)
     for key in _STRING_KEYS:
