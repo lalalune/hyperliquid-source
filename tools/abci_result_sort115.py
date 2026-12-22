@@ -19,6 +19,12 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 HISTORICAL_SHA256 = '3b7179cd967d1b13b683e05debfc685ad4c750e918226402d5d575eff1c0459f'
@@ -207,6 +213,7 @@ RELOCATIONS = {
 
 
 def require_digest(data, expected=TARGET_SHA256):
+    _require_fields('TARGET_SHA256', 'hashlib')
     actual = hashlib.sha256(data).hexdigest()
     if actual != expected:
         raise ValueError('input SHA-256 mismatch')
@@ -236,6 +243,7 @@ def _exact_field(record, name):
 
 
 def mapped_offset(data, secs, va, size):
+    _require_fields('_exact_field')
     if va < 0 or size <= 0 or va + size > 1 << 64:
         raise ValueError('invalid address range')
     matches = []
@@ -254,22 +262,26 @@ def mapped_offset(data, secs, va, size):
 
 
 def read_va(data, secs, va, size):
+    _require_fields('mapped_offset')
     off = mapped_offset(data, secs, va, size)
     return bytes(data[off:off + size])
 
 
 def check_window(data, secs, va, expected_hex):
+    _require_fields('read_va')
     expected = bytes.fromhex(expected_hex)
     if read_va(data, secs, va, len(expected)) != expected:
         raise ValueError('selected byte window mismatch at ' + hex(va))
 
 
 def check_windows(data, secs):
+    _require_fields('WINDOWS', 'check_window')
     for _, va, expected in WINDOWS:
         check_window(data, secs, va, expected)
 
 
 def parse_relocations(data, secs, selected):
+    _require_fields('only_section', 'struct', 'validate_relocations')
     rela = only_section(secs, '.rela.dyn')
     if rela['size'] % 24:
         raise ValueError('invalid RELA section size')
@@ -315,6 +327,7 @@ def validate_relocations(rows, selected):
 
 
 def location(data, secs, rows, address, expected_line, expected_col, expected_suffix):
+    _require_fields('mapped_offset', 'read_va', 'struct')
     row = next(r for r in rows if r['slot'] == address)
     n, line, col = struct.unpack('<QII', read_va(data, secs, address + 8, 16))
     if n == 0 or n > 256:
@@ -329,6 +342,7 @@ def location(data, secs, rows, address, expected_line, expected_col, expected_su
 
 
 def checked_fdes(data, secs):
+    _require_fields('OWNED', 'eh_frame_records', 'hashlib', 'mapped_offset', 'unwind_index')
     _, index = unwind_index(data)
     cies, fdes = eh_frame_records(data, secs)
     by_start, by_index_start = {}, {}
@@ -357,6 +371,7 @@ def checked_fdes(data, secs):
 
 
 def decode_transfer(data, secs, va, opcode):
+    _require_fields('read_va', 'struct')
     if type(va) is not int:
         raise ValueError('transfer address must be exact')
     op = bytes.fromhex(opcode)
@@ -381,6 +396,7 @@ def decode_transfer(data, secs, va, opcode):
 
 
 def check_transfers(data, secs):
+    _require_fields('TRANSFERS', 'decode_transfer', 'mapped_offset')
     rows = []
     for role, va, op, expected in TRANSFERS:
         target, raw = decode_transfer(data, secs, va, op)
@@ -393,6 +409,7 @@ def check_transfers(data, secs):
 
 
 def constants(data, secs):
+    _require_fields('read_va', 'struct')
     u8 = lambda a: read_va(data, secs, a, 1)[0]
     u32 = lambda a: struct.unpack('<I', read_va(data, secs, a, 4))[0]
     u64 = lambda a: struct.unpack('<Q', read_va(data, secs, a, 8))[0]
@@ -422,6 +439,7 @@ def constants(data, secs):
 
 
 def _exact_constants(c, keys):
+    _require_fields('U64_MAX')
     if type(c) is not dict or any(type(c.get(key)) is not int
                                   or not 0 <= c[key] <= U64_MAX for key in keys):
         raise ValueError('sort constants must be exact unsigned words')
@@ -429,6 +447,7 @@ def _exact_constants(c, keys):
 
 
 def classify_buffer(n, c):
+    _require_fields('U64_MAX', '_exact_constants')
     if type(n) is not int or n < 0 or n > U64_MAX:
         raise ValueError('count outside unsigned 64-bit range')
     _exact_constants(c, ('entry_count_cap', 'stack_threshold',
@@ -451,6 +470,7 @@ def classify_buffer(n, c):
 
 
 def min_run(n, c):
+    _require_fields('U64_MAX', '_exact_constants')
     if type(n) is not int or n < 0 or n > U64_MAX:
         raise ValueError('count outside unsigned 64-bit range')
     _exact_constants(c, ('minrun_threshold', 'minrun_cap'))
@@ -464,6 +484,7 @@ def min_run(n, c):
 
 
 def scan_run(rows):
+    _require_fields('U64_MAX')
     if type(rows) not in (list, tuple) or any(
             type(item) not in (list, tuple) or len(item) < 1
             or type(item[0]) is not int or not 0 <= item[0] <= U64_MAX
@@ -484,6 +505,7 @@ def scan_run(rows):
 
 
 def validate_sorted_rows(rows):
+    _require_fields('U64_MAX')
     if type(rows) not in (list, tuple):
         raise ValueError('invalid synthetic row')
     for index, item in enumerate(rows):
@@ -494,6 +516,7 @@ def validate_sorted_rows(rows):
 
 
 def merge_forward(left, right, *, left_wins_tie=True):
+    _require_fields('validate_sorted_rows')
     if type(left_wins_tie) is not bool:
         raise ValueError('left_wins_tie must be exact bool')
     validate_sorted_rows(left)
@@ -510,6 +533,7 @@ def merge_forward(left, right, *, left_wins_tie=True):
 
 
 def merge_backward(left, right):
+    _require_fields('validate_sorted_rows')
     validate_sorted_rows(left)
     validate_sorted_rows(right)
     i, j, result = len(left) - 1, len(right) - 1, []
@@ -524,6 +548,7 @@ def merge_backward(left, right):
 
 
 def reduce_last(rows):
+    _require_fields('validate_sorted_rows')
     validate_sorted_rows(rows)
     result = []
     for row in rows:
@@ -535,6 +560,7 @@ def reduce_last(rows):
 
 
 def two_run_example(c):
+    _require_fields('classify_buffer', 'merge_backward', 'merge_forward', 'min_run', 'reduce_last', 'scan_run')
     count = c['stack_threshold'] - 1
     if count != 64 or count % 2:
         raise ValueError('example requires the observed 64-entry stack case')
@@ -562,6 +588,7 @@ def ring_lookup_model(capacity, head, keys, key):
     target restriction. It returns (0, position) for a hit, (1, position) for
     a miss. The byte-backed branches do not validate the caller's invariants.
     """
+    _require_fields('U64_MAX', 'validate_sorted_rows')
     if type(capacity) is not int or not 0 <= capacity <= 65536:
         raise ValueError('invalid synthetic capacity')
     if type(head) is not int or head < 0 or (head >= capacity if capacity else head != 0):
@@ -599,6 +626,7 @@ def ring_lookup_model(capacity, head, keys, key):
 
 
 def ring_decision(found_tag, count, c):
+    _require_fields('U64_MAX')
     if type(found_tag) is not int or type(count) is not int:
         raise ValueError('invalid synthetic decision')
     if found_tag not in (0, 1) or not 0 <= count <= U64_MAX:
@@ -610,6 +638,7 @@ def ring_decision(found_tag, count, c):
 
 def run_power(n, start, previous_length, current_length, c):
     """Selected nonzero-XOR case from the run scheduler's integer operands."""
+    _require_fields('U64_MAX')
     if any(type(v) is not int for v in (n, start, previous_length, current_length)):
         raise ValueError('invalid synthetic run')
     if (n < 2 or not 0 <= start < n or not 0 <= previous_length <= start
@@ -625,6 +654,7 @@ def run_power(n, start, previous_length, current_length, c):
 
 
 def example_path(c):
+    _require_fields('run_power')
     count = c['stack_threshold'] - 1
     half = count // 2
     p0 = run_power(count, 0, 0, half, c)
@@ -645,6 +675,7 @@ def example_path(c):
 
 def check_historical(data):
     """Optional, independent #94 control; it never supplies #115 bytes or output."""
+    _require_fields('HISTORICAL_SHA256', 'check_window', 'decode_transfer', 'eh_frame_records', 'location', 'parse_relocations', 'require_digest', 'sections', 'unwind_index')
     require_digest(data, HISTORICAL_SHA256)
     secs = sections(data)
     selected = {0x56dfbf8: (8, 0, 0x1dd8eb, ''),
@@ -672,6 +703,7 @@ def check_historical(data):
 
 
 def as_tsv(headers, rows):
+    _require_fields('csv', 'io')
     stream = io.StringIO(newline='')
     writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
     writer.writerow(headers)
@@ -680,6 +712,7 @@ def as_tsv(headers, rows):
 
 
 def produce(data):
+    _require_fields('RELOCATIONS', 'TARGET_SHA256', 'U64_MAX', 'WINDOWS', 'as_tsv', 'check_transfers', 'check_windows', 'checked_fdes', 'classify_buffer', 'constants', 'example_path', 'json', 'location', 'mapped_offset', 'merge_backward', 'merge_forward', 'min_run', 'parse_relocations', 'read_va', 'require_digest', 'ring_decision', 'ring_lookup_model', 'scan_run', 'sections', 'two_run_example')
     require_digest(data)
     secs = sections(data)
     check_windows(data, secs)
