@@ -308,5 +308,19 @@ class DeletedFieldControls(unittest.TestCase):
                          0x1122334455667788)
 
 
+class ToFloatExactQwordTests(_ut.TestCase):
+    def test_to_float_refuses_non_qword_bits(self):
+        class Sub(int):
+            pass
+
+        for bits in (True, False, Sub(0x3FF0000000000000), -1, 1 << 64,
+                     (1 << 64) + 0x3FF0000000000000, 1.0, "0"):
+            with self.assertRaisesRegex(ValueError, "exact qword"):
+                TOOL_MOD.to_float(bits)
+        self.assertEqual(TOOL_MOD.to_float(0), 0.0)
+        self.assertEqual(TOOL_MOD.to_float(0x3FF0000000000000), 1.0)
+        self.assertEqual(TOOL_MOD.to_float(0xBFF0000000000000), -1.0)
+
+
 if __name__ == "__main__":
     unittest.main()
