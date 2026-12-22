@@ -254,8 +254,15 @@ class IOStatus:
                 "message": message}
 
     def __eq__(self, other):
-        return isinstance(other, IOStatus) and \
-            self.summary() == other.summary()
+        # Re-validate both operands via summary(): a mutated
+        # non-byte code/subcode (e.g. False == CODE_OK) is not
+        # equal to any stored status, never an alias for ok().
+        if not isinstance(other, IOStatus):
+            return NotImplemented
+        try:
+            return self.summary() == other.summary()
+        except ValueError:
+            return False
 
     def __repr__(self):
         return "IOStatus(%r)" % (self.summary(),)
