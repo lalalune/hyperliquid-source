@@ -80,6 +80,14 @@ GOT_SLOTS = {
 
 class Elf:
     def __init__(self, data):
+        # The artifact image is exact bytes: a bytearray/memoryview
+        # is mutable under the censuses, and a bytes subclass can
+        # spell different bytes to the header parses, the slice
+        # reads and the find/index scans, so one analyze() run
+        # need not describe a single artifact. Refuse before any
+        # header field is read.
+        if type(data) is not bytes:
+            raise ValueError('artifact data must be exact bytes')
         self.data = data
         phoff = struct.unpack_from('<Q', data, 0x20)[0]
         phes, phnum = struct.unpack_from('<HH', data, 0x36)
