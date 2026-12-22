@@ -54,11 +54,20 @@ LIMITS=('Format consumer 0x141e3a0 only: the tagged third argument (odd is an in
 
 
 def read(data,va,n):
+    # va/n are native addresses/counts: True spelled va/n of 1
+    # and a negative n returned a short/fabricated slice; a
+    # truncated image likewise returned fewer than n bytes
+    # instead of refusing.
+    if type(data) not in (bytes,bytearray) or type(va) is not int or type(n) is not int or va<0 or n<=0:
+        raise ValueError('read requires exact data (bytes/bytearray), non-negative int va and positive int n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
     s=matches[0];o=s['offset']+va-s['address']
-    return o,bytes(data[o:o+n])
+    chunk=bytes(data[o:o+n])
+    if len(chunk)!=n:
+        raise ValueError('read extends past end of image')
+    return o,chunk
 
 
 def relocations(data):
@@ -213,8 +222,13 @@ def slot_call_census(data,fdes):
 
 
 def _pin(body,base,va,hexbytes,what):
+    # Bool/subclass base/va shifted the pin, and va<base made
+    # off negative so the slice wrapped to the body tail and
+    # could pass a pin at the wrong address.
+    if type(body) not in (bytes,bytearray) or type(base) is not int or type(va) is not int or type(hexbytes) is not str or type(what) is not str:
+        raise ValueError('_pin requires exact body (bytes/bytearray), int base/va and str hexbytes/what')
     off=va-base;want=bytes.fromhex(hexbytes)
-    if body[off:off+len(want)]!=want:
+    if not want or off<0 or off+len(want)>len(body) or body[off:off+len(want)]!=want:
         raise ValueError(f'format consumer {what} changed')
 
 
