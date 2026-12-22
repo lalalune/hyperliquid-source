@@ -12,11 +12,13 @@
 
 ## Method
 
-1. [collect.py](collect.py) runs the own `rebuild.py` of each of the 73 harness packets in
-   [packets.txt](packets.txt) under [hook.py](hook.py), which saves every relocatable ELF object (and every ELF
-   member of an ar archive) that the rebuild reads. The packets compile with rustc 1.95.0 as their READMEs say.
-   68 packets gave objects; 5 gave none (two relocation-placement packets with no compiler step, and
-   `signed-rows`, `upstream-seq-varint`, `vec-u8-decode-narrowing`).
+1. [collect.py](collect.py) runs the packet scripts named in [packets.txt](packets.txt) (76 lines: the
+   `rebuild.py` of 73 harness packets, plus `split.py` of header-pair, `replay.py` of header-inline-address and
+   `build.sh` of resolve-serialization-58235d0-proof) under [hook.py](hook.py), which saves every relocatable
+   ELF object (and every ELF member of an ar archive) that the script reads; for `build.sh` the `.o` files it
+   writes under `work/` are copied. The packets compile with rustc 1.95.0 as their READMEs say. 71 lines gave
+   objects; 5 gave none (two relocation-placement packets with no compiler step, and `signed-rows`,
+   `upstream-seq-varint`, `vec-u8-decode-narrowing`).
 2. [unwind.py](unwind.py) takes every codec of the
    [codec-closure inventory](../RE-005-node115-serialization-codec-closure/README.md) (owner `serialization`) and
    every captured function of the same size whose code equals the #115 body outside relocation fields
@@ -36,13 +38,15 @@ All output is in [offline.log](offline.log).
 
 | Result | Codecs | Code bytes |
 | --- | ---: | ---: |
-| **equal** | **157** | **79,011** |
-| equal except end-of-object padding | 21 | 11,798 |
+| **equal** | **159** | **81,037** |
+| equal except end-of-object padding | 22 | 13,495 |
 | call-site ranges differ (same landing pads) | 11 | 6,897 |
-| no captured function has the code | 3 | 3,723 |
 | total | 192 | 101,429 |
 
-- 148 of the 192 had no RE-002 result; here 120 of them are equal and 17 differ only by padding.
+Every codec has at least one compiled candidate with its code.
+
+- 148 of the 192 had no RE-002 result; here 122 of them are equal, 18 differ only by padding and 8 in
+  call-site ranges.
 - Of the 44 with an RE-002 result, 41 agree. The other three differ only between `equal` and `padding`
   (`0x2cd7ca0` and `0x5821430` equal here, `0x5821940` equal in RE-002): which FDE is last in its object
   depends on the harness, not on the record.
@@ -53,15 +57,14 @@ All output is in [offline.log](offline.log).
   `0x232c140` from `RE-005-i3907-serialization-drop-and-vec-decode-wave1`. Three of them (`0x232be90`,
   `0x232c5f0`, `0x232d270`) are among RE-002's 13. RE-002 traces this kind to the codegen-unit split (whether
   a callee is known not to unwind), so a candidate needs a different unit layout, not different source.
-- `no-candidate`: `0x2cdc130` (1,697 B) and `0x59d5ea0` (1,654 B), whose windows come from relocation and
-  call-binding packets without a compiler step of their own, and `0x58235d0` (372 B,
-  `RE-005-node115-resolve-serialization-58235d0-proof`).
+- The two header readers come from header-pair `split.py` (`0x59d5ea0`, equal) and header-inline-address
+  `replay.py` (`0x2cdc130`, padding); `0x58235d0` (equal) comes from the `build.sh` of its proof packet.
 
 ## Open for the gate
 
-- 21 padding rows: equal records in the wrong position in their object. A harness that puts each of them last
+- 22 padding rows: equal records in the wrong position in their object. A harness that puts each of them last
   or not last as #115 does would close them; whether "padding" counts as equal is a gate decision.
-- 11 call-site-range rows and 3 codecs without a compiled candidate.
+- 11 call-site-range rows.
 
 Reproduce: `python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check`
 (seconds). Full rebuild: `collect.py OUTDIR` (about 25 min), then `unwind.py --write OUTDIR/*`.

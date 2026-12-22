@@ -40,6 +40,7 @@ def read_bytes(self):
 
 pathlib.Path.read_bytes = read_bytes
 sys.argv = sys.argv[2:]
+sys.path.insert(0, str(pathlib.Path(sys.argv[0]).resolve().parent))
 try:
     runpy.run_path(sys.argv[0], run_name="__main__")
 except SystemExit:

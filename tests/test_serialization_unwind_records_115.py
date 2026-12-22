@@ -20,8 +20,8 @@ class SerializationUnwindRecords115Tests(unittest.TestCase):
         out = subprocess.run([sys.executable, "-B", str(PACKET / "unwind.py"), "--check"], cwd=ROOT,
                              capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout[-2000:] + out.stderr[-2000:])
-        self.assertIn("check: 192 codecs, 189 records, 0 disagreements; "
-                      "call-site-ranges=11 equal=157 no-candidate=3 padding=21", out.stdout)
+        self.assertIn("check: 192 codecs, 192 records, 0 disagreements; "
+                      "call-site-ranges=11 equal=159 padding=22", out.stdout)
         self.assertIn("is detected", out.stdout)
 
 
