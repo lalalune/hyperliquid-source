@@ -315,6 +315,20 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class Surrogate0245Test(unittest.TestCase):
+    def test_refuses_malformed_input_0245(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        from tools import re015_config_cleanup_115 as _mod0245
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            _mod0245.hour_case(7199, '\ud800', 0x91a2b3c5, 43, 90000)
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            _mod0245.hour_case(True, 921600, 0x91a2b3c5, 43, 90000)
+        self.assertEqual(
+            _mod0245.hour_case(7199, 921600, 0x91a2b3c5, 43, 90000),
+            ('normal', 1, 'skip'))
 if __name__ == '__main__':
     unittest.main()
 
