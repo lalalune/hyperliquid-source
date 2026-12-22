@@ -59,6 +59,10 @@ def _sha256(data: bytes) -> str:
 def _hex_bytes(name: str, value: str, expected_length: int | None = None) -> bytes:
     if type(name) is not str or type(value) is not str or type(expected_length) not in (int, type(None)):
         raise ValueError('_hex_bytes requires exact str name/value and exact int/None expected_length')
+    try:
+        name.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('_hex_bytes name must be UTF-8 text') from None
     if not value or len(value) % 2 or not HEX_FIELD.fullmatch(value):
         raise ValueError(f"malformed {name}")
     decoded = bytes.fromhex(value)
