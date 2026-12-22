@@ -189,6 +189,15 @@ def build(binary,rustc,output):
          'frozen expectations differ before compiler')
     version=subprocess.check_output([str(rustc),'-Vv'],text=True)
     need(version.startswith('rustc 1.94.1 ('),'pinned rustc1.94.1 required')
+    source=(COMPONENT/'lib.rs').read_text()
+    mutations=[('worker-sentinel','selector == ALL','selector == SPECIAL'),
+               ('count','count >= 101','count > 101'),
+               ('normalization-width','raw_mode as u32','raw_mode'),
+               ('selector-byte','selector_byte != 0','selector_byte & 1 != 0'),
+               ('mode','mode == 1','mode != 0'),
+               ('exit','266..=351','267..=351')]
+    for _,old,_ in mutations:
+        need(source.count(old)==1,'compiled mutation binding changed')
     output.mkdir(parents=True)
     (output/'inputs.tsv').write_bytes(result['inputs']);(output/'expected.tsv').write_bytes(result['expected'])
     commands=[]
@@ -220,14 +229,8 @@ def build(binary,rustc,output):
         return run([exe])
     p=test(COMPONENT/'lib.rs',output);need(p.returncode==0,p.stdout+p.stderr)
     (output/'unit-test-output.txt').write_text(p.stdout)
-    source=(COMPONENT/'lib.rs').read_text();mutants=[]
-    for name,old,new in [('worker-sentinel','selector == ALL','selector == SPECIAL'),
-                         ('count','count >= 101','count > 101'),
-                         ('normalization-width','raw_mode as u32','raw_mode'),
-                         ('selector-byte','selector_byte != 0','selector_byte & 1 != 0'),
-                         ('mode','mode == 1','mode != 0'),
-                         ('exit','266..=351','267..=351')]:
-        need(source.count(old)==1,'compiled mutation binding changed')
+    mutants=[]
+    for name,old,new in mutations:
         folder=output/('mutant-'+name);folder.mkdir()
         changed=folder/'lib.rs';changed.write_text(source.replace(old,new))
         (folder/'target-smoke.tsv').write_bytes((COMPONENT/'target-smoke.tsv').read_bytes())
