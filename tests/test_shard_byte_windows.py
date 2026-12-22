@@ -140,6 +140,33 @@ class ShardByteWindows(unittest.TestCase):
                 self.assert_refused_unchanged(root=root)
                 self.assertFalse((self.base / "outside.json").exists())
 
+    def test_surrogate_and_subclass_group_names_refused(self):
+        # A lone surrogate reaches _group_name via a JSON escape and
+        # cannot be encoded into a shard filename; it must be refused
+        # as not shard-safe, not blow up later as UnicodeEncodeError.
+        for label, rows in [
+                ("component-surrogate", [window("a", "bad\ud800name")]),
+                ("dependency-surrogate",
+                 [window("a", dependency="bad\udfffname", pad="y" * 200000)]),
+        ]:
+            with self.subTest(label=label):
+                root = self.base / label
+                self.write_registry(rows, root=root)
+                before = self.snapshot(root)
+                with self.assertRaises(ValueError) as caught:
+                    sbw.shard_registry(root)
+                self.assertIs(type(caught.exception), ValueError)
+                self.assertIn("shard-safe", str(caught.exception))
+                self.assertEqual(self.snapshot(root), before)
+
+        class LyingStr(str):
+            def __contains__(self, item):
+                return False
+
+        with self.assertRaises(ValueError):
+            sbw._group_name("component", LyingStr("zzz/nope"))
+        self.assertEqual(sbw._group_name("component", "core"), "core")
+
     def test_malformed_rows_refused_unchanged(self):
         for label, rows in [
                 ("non-object", ["x"]),
