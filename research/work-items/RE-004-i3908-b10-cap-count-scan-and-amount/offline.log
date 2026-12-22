@@ -69,3 +69,16 @@ warning: unexpected `cfg` condition value: `powerpc64le`
 warning: `tikv-jemallocator` (lib) generated 2 warnings
    Compiling hl_i3908_b10_bin v0.0.0 (research/work-items/RE-004-i3908-b10-cap-count-scan-and-amount/harness/bin)
     Finished `release` profile [optimized] target(s) in 39.69s
+
+== 2026-12-22 operand-content audit (l1/src/perp_meta.rs:163:38 (asset lookup unwrap), l1/src/asset/pdi.rs:32:14 (asset id encoding), l1/src/qtys/mod.rs:832:1 (signed-size arithmetic alerts, one macro invocation) and :848:1 (u64 to i64 conversion))
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b10-cap-count-scan-and-amount/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b10-cap-count-scan-and-amount $T/x86_64-unknown-linux-gnu/release/deps
+0x2a91740 423 node115-fp-i3908-b10-assets-2a91740 ok _ZN15hl_i3908_b10_l14scan15holding_2a9174017hd51283717b3b9769E 7
+0x4206f70 404 node115-fp-i3908-b10-assets-4206f70 ok _ZN15hl_i3908_b10_l15count14change_4206f7017h4490d73ef04cd2a8E 11
+0x447c620 420 node115-fp-i3908-b10-assets-447c620 ok _ZN15hl_i3908_b10_l13cap16exceeded_447c62017h70508d3243bebadfE 13
+windows 3 checked 3 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b10-cap-count-scan-and-amount/census.py --verify --rebuild
+   Compiling hl_i3908_b10_bin v0.0.0 (research/work-items/RE-004-i3908-b10-cap-count-scan-and-amount/harness/bin)
+    Finished `release` profile [optimized] target(s) in 25.18s
+Verified 3 complete FDEs, 3 first-party (1247 B, raw_equal=1127 B / 90.38%)
