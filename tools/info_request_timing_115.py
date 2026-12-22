@@ -299,6 +299,65 @@ def bind(data):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires exact dict result')
+
+    # Exact evidence values only, as in the sibling
+    # height_advance_115 render: bind() produces only exact
+    # str/int/finite-float/bool leaves (the recorded 0.0) in
+    # exact list/dict containers with text keys. Anything else
+    # is a spelling the evidence packet never had -- a tuple
+    # silently rendered as an array, NaN/inf as invalid JSON, an
+    # int/str/float/list/dict subclass, or a non-text key coerced
+    # to a string, a lone surrogate emitted as a raw \udXXX
+    # escape -- or crashed raw from json.dumps (bytes/set).
+    def check(value, _active=None):
+        # Identity, not membership: a metaclass __eq__ returning
+        # True would alias a foreign object as an exact leaf.
+        # Container ids on the current path refuse a cyclic
+        # dict/list with ValueError instead of recursing to
+        # RecursionError; shared acyclic sub-containers off the
+        # path stay legal.
+        if type(value) is str:
+            # A lone surrogate is not text the packet can hold:
+            # json.dumps emits it as a raw \udXXX escape no JSON
+            # reader can decode back to the evidence text.
+            if any(0xD800 <= ord(ch) <= 0xDFFF for ch in value):
+                raise ValueError(
+                    'render requires exact evidence values')
+            return
+        if type(value) is float:
+            # bind() records only the finite 0.0; NaN and the
+            # infinities would render as bare NaN/Infinity
+            # tokens, which are not JSON.
+            if value != value or value in (float('inf'), float('-inf')):
+                raise ValueError(
+                    'render requires exact evidence values')
+            return
+        if (type(value) is int or type(value) is bool
+                or type(value) is type(None)):
+            return
+        if type(value) is list or type(value) is dict:
+            if _active is None:
+                _active = set()
+            if id(value) in _active:
+                raise ValueError('render requires acyclic evidence')
+            _active.add(id(value))
+            try:
+                if type(value) is list:
+                    for item in value:
+                        check(item, _active)
+                else:
+                    for key, item in value.items():
+                        if type(key) is not str:
+                            raise ValueError(
+                                'render requires exact evidence values')
+                        check(key, _active)
+                        check(item, _active)
+            finally:
+                _active.discard(id(value))
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
