@@ -1,0 +1,173 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "outcome_leg_plan",
+      "component": "risk",
+      "start": 62926144,
+      "end": 62926662,
+      "symbol": "<outcome_plan::State>::outcome_leg_plan",
+      "source_sha256": "f0a71282caca523ade3f1dc7962efba9e651c2e9c546bff83c18171cb6766d66",
+      "target_body_sha256": "af3a7f00a88b663046fa9c47407f229aed233315d90bb7b65a0ae332c86028c7",
+      "raw_equal": 482,
+      "non_relocation_equal": 482,
+      "differing_offsets": [
+        196,
+        197,
+        198,
+        199,
+        223,
+        224,
+        225,
+        226,
+        234,
+        235,
+        236,
+        237,
+        375,
+        376,
+        377,
+        378,
+        409,
+        410,
+        411,
+        412,
+        440,
+        441,
+        442,
+        443,
+        460,
+        461,
+        462,
+        463,
+        506,
+        507,
+        508,
+        509,
+        514,
+        515,
+        516,
+        517
+      ],
+      "callers": [],
+      "caller_fdes": [
+        [
+          42186160,
+          42188701
+        ],
+        [
+          90687536,
+          90690077
+        ],
+        [
+          90690080,
+          90692621
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 196,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 223,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 375,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 409,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 440,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 460,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 506,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 514,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 196,
+          "source": "<alloc::raw_vec::RawVec<outcome_plan::Leg>>::grow_one",
+          "target": "GOT 64e95f8 -> RELATIVE 43bbf00 (FDE start)"
+        },
+        {
+          "offset": 223,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 234,
+          "source": "_rjem_malloc",
+          "target": "GOT 64df480 -> RELATIVE 6355830 (FDE start)"
+        },
+        {
+          "offset": 375,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 409,
+          "source": "alloc::alloc::handle_alloc_error",
+          "target": "GOT 64df490 -> RELATIVE 141e251 (FDE start)"
+        },
+        {
+          "offset": 440,
+          "source": "_Unwind_Resume",
+          "target": "PLT stub 63f0a50 -> GOT 64ee178 JUMP_SLOT _Unwind_Resume"
+        },
+        {
+          "offset": 460,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 506,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 514,
+          "source": "_Unwind_Resume",
+          "target": "PLT stub 63f0a50 -> GOT 64ee178 JUMP_SLOT _Unwind_Resume"
+        }
+      ],
+      "data_hex": {}
+    }
+  ]
+}
