@@ -44,6 +44,14 @@ def fail(msg):
 
 
 def va_to_off(va):
+    # A bool/float/int-subclass VA, or one below the 0x1000 load bias /
+    # past the #115 image end (incl. >2**64), produced a negative or
+    # out-of-image offset; negative offsets wrap when slicing data, so
+    # check() could compare against tail bytes instead of failing.
+    if type(va) is not int:
+        raise TypeError('va_to_off requires exact int va')
+    if not 0x1000 <= va <= 0x1000 + EXPECT_SIZE:
+        raise ValueError('va_to_off va outside #115 image')
     return va - 0x1000
 
 
