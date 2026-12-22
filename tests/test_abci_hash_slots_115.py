@@ -204,6 +204,18 @@ class AbciHashSlotsRenderCycleTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render({'a': loop})
 
+    def test_lone_surrogate_evidence_refuses(self):
+        # Exact str keys/values carrying lone surrogates rendered
+        # as \ud800-style escapes, which no strict JSON/UTF-8
+        # reader can decode; valid text renders unchanged.
+        self.assertEqual(
+            packet.render({'a': 'ok'}),
+            b'{\n  "a": "ok"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\udfff': 1},
+                    {'a': ['x\udc00y']}, {'a': {'b': '\ud83d'}}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
 
 if __name__ == '__main__':
     unittest.main()
