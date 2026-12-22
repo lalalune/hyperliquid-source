@@ -122,6 +122,52 @@ class FourLimbCarry(unittest.TestCase):
                 self.assertEqual((out / name).read_bytes(), (b.PACKET / name).read_bytes())
 
 
+class ReadVaExactTests(unittest.TestCase):
+    # Synthetic section/data: no pinned binary needed.
+    def setUp(self):
+        self.data = b'0123456789'
+        self.sec = {'address': 0x1000, 'offset': 0, 'size': 10,
+                    'flags': 6}
+
+    def test_exact_read_unchanged(self):
+        self.assertEqual(b.read_va(self.data, self.sec, 0x1000, 4),
+                         b'0123')
+        self.assertEqual(b.read_va(self.data, self.sec, 0x100A, 0),
+                         b'')
+
+    def test_negative_bool_and_subclass_size_refused(self):
+        # size=-1 used to slice data[0:-1] and return 9 bytes;
+        # True read one byte; a subclass spelled another extent.
+        class SubInt(int):
+            pass
+        for size in (-1, True, SubInt(4), 4.0, None):
+            with self.assertRaises(ValueError):
+                b.read_va(self.data, self.sec, 0x1000, size)
+
+    def test_lying_address_and_section_refused(self):
+        class Lying(int):
+            def __ge__(self, other):
+                return True
+
+            def __add__(self, other):
+                return 0x1000
+
+            def __sub__(self, other):
+                return 0
+        with self.assertRaises(ValueError):
+            b.read_va(self.data, self.sec, Lying(0x9999), 4)
+        for sec in (dict(self.sec, size=True),
+                    dict(self.sec, offset=-1),
+                    {k: v for k, v in self.sec.items()
+                     if k != 'offset'}):
+            with self.assertRaises(ValueError):
+                b.read_va(self.data, sec, 0x1000, 4)
+
+    def test_short_data_refused_not_truncated(self):
+        with self.assertRaises(ValueError):
+            b.read_va(b'012', self.sec, 0x1000, 4)
+
+
 class RequireExactTests(unittest.TestCase):
     def test_require_exact_bool_and_str(self):
         from tools import node115_four_limb_carry as mod
