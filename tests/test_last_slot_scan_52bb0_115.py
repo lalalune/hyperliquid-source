@@ -274,3 +274,31 @@ def test_sparse_table_keys_are_exact_integer_indices():
     # too short for it refuses instead of crashing.
     with pytest.raises(ValueError):
         last_slot_scan(0x80000000, [(0, 0), (0, 8)], _never, _never_count)
+
+
+def test_metaclass_lying_entries_refused():
+    import pytest
+
+    # Tuple membership consults __eq__: a class whose metaclass
+    # claims equality with list/tuple/dict passed the exact-table
+    # check while its __len__/__getitem__ answered the scan.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return other in (list, tuple, dict)
+
+        __hash__ = type.__hash__
+
+    class FakeTable(metaclass=LyingMeta):
+        def __len__(self):
+            return 10
+
+        def __getitem__(self, idx):
+            return (0, 80)
+
+    with pytest.raises(ValueError):
+        last_slot_scan(3, FakeTable(), _never, _never_count)
+    # Exact tables still scan as before.
+    for entries in ([(0, 0), (0, 0), (0, 80)],
+                    ((0, 0), (0, 0), (0, 80)), {2: (0, 80)}):
+        result, _events = last_slot_scan(3, entries, _never, _never_count)
+        assert result == 3
