@@ -235,6 +235,10 @@ IMPORT_SITES = [
 def authenticate(data, expected=TARGET_SHA256):
     if type(data) is not bytes or type(expected) is not str:
         raise ValueError('authenticate requires exact bytes data and exact str expected')
+    try:
+        expected.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('authenticate expected must be UTF-8 text') from None
     if hashlib.sha256(data).hexdigest() != expected:
         raise ValueError('artifact SHA-256 mismatch')
 
