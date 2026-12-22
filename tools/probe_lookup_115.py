@@ -269,8 +269,18 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
         # crashes the reads with a raw TypeError/KeyError.
         if type(probe_table) is not dict:
             raise ValueError("probe table must be an exact dict")
+        # Only an exact str key is the stored field: membership
+        # plus subscript also found a str-subclass key hash-equal
+        # to words/count/rounds, so the probe hashed words and
+        # bounds read from a key nobody stored. Extract the
+        # exact-key fields once and read only those below.
+        probe_fields = {}
+        for key in probe_table:
+            if type(key) is str and key in ("words", "count",
+                                            "rounds"):
+                probe_fields[key] = probe_table[key]
         for field in ("words", "count", "rounds"):
-            if field not in probe_table:
+            if field not in probe_fields:
                 raise ValueError("probe table is missing %r" % field)
     out82 = 0
     out81 = 0
@@ -330,8 +340,9 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
             raise ValueError("hash function is not callable")
         probe_len = probe_length(range_start, range_end, holder_adj)
         hash32 = hash_fn(range_start, probe_len, SEED)
-        hit = probe_check(probe_table["words"], probe_table["count"],
-                          probe_table["rounds"], hash32)
+        hit = probe_check(probe_fields["words"],
+                          probe_fields["count"],
+                          probe_fields["rounds"], hash32)
     else:
         # The virtual predicate result is a byte (a bool is the
         # pinned Python spelling of it): a truthy string/list
@@ -357,8 +368,9 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
             if not callable(hash_fn):
                 raise ValueError("hash function is not callable")
             hash32 = hash_fn(ptr, length, SEED)
-            hit = probe_check(probe_table["words"], probe_table["count"],
-                              probe_table["rounds"], hash32)
+            hit = probe_check(probe_fields["words"],
+                              probe_fields["count"],
+                              probe_fields["rounds"], hash32)
     if hit is False:
         res.counters["plus_0x208"] += 1
         res.events.append("probe_miss")
