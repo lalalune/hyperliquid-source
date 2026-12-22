@@ -138,6 +138,25 @@ def main():
     return 0
 
 
+
+def test_refuses_malformed_input_0545():
+    # Malformed input passed unchecked, so the outcome carried
+    # text that cannot be written as UTF-8 (or died raw)
+    # instead of refusing the input itself.
+    import amount_wrappers_115 as tool
+    for fn, args in ((tool.make_case, ('\ud800', 7)), (tool.make_case, ('bogus', 7)),
+                     (tool.make_case, ('const6', -1)), (tool.cases, ('const6', -1, 1000)),
+                     (tool.cases, ('\ud800', 1, 1000)), (tool.battery, ('bogus', 2)),
+                     (tool.battery, ('pair', -1))):
+        try:
+            fn(*args)
+        except tool.Error:
+            pass
+        else:
+            raise AssertionError('%s accepted %r' % (fn.__name__, args))
+    assert len(list(tool.cases('const6', 3, 1000))) == 3
+    assert len(tool.battery('assetrec', 2)) == 2
+    assert tool.make_case('digits', 7) == tool.make_case('digits', 7)
 if __name__ == "__main__":
     raise SystemExit(main())
 
