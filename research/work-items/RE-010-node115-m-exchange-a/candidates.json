@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3919-exchange-pair-5b6d600",
+      "component": "exchange",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 95868416,
+      "end": 95868751,
+      "label": "Extend exchange envelopes from two chained optional outcome updates",
+      "source": {
+        "path": "research/work-items/RE-010-node115-m-exchange-a/pair.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 335,
+        "body_sha256": "6023841c3fe1bf6f7d38cf14754a5ced059721e77d7d800de83758c1e8da0e44"
+      },
+      "source_kind": "Rust 1.95.0 Vec::extend with outcome layout stand-ins",
+      "boundary_basis": "Complete #115 FDE and STT_FUNC, callers 0x55dea90 and 0x55deb20",
+      "target_body_sha256": "5dc0bc47a4e6ab80d3c2201995d9a0ee37ac8fdb07b9abaec94ee50bf420e317",
+      "evidence": "research/work-items/RE-010-node115-m-exchange-a/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-010-node115-m-exchange-a/comparison.json",
+        "pointer": [
+          "relocations"
+        ]
+      }
+    }
+  ]
+}
