@@ -57,6 +57,37 @@ class RoundingAndCast(unittest.TestCase):
         self.assertEqual(q.mark_count(3, -2.0, ())[1], 1)
         self.assertEqual(q.mark_count(5, 0.5, ())[1], 3)
 
+    def test_cast_saturates_and_overflow_refuses(self):
+        # Saturating f64 -> u64: NaN/negative/-inf read as 0,
+        # never a negative count or a raw OverflowError.
+        self.assertEqual(q.u64_cast(-1.5), 0)
+        self.assertEqual(q.u64_cast(-5), 0)
+        self.assertEqual(q.u64_cast(math.nan), 0)
+        self.assertEqual(q.u64_cast(-math.inf), 0)
+        self.assertEqual(q.u64_cast(math.inf), (1 << 64) - 1)
+        self.assertEqual(q.u64_cast(10 ** 400), (1 << 64) - 1)
+        self.assertEqual(q.u64_cast(-(10 ** 400)), 0)
+        self.assertEqual(q.u64_cast(7.0), 7)
+        # Exact int spellings outside f64 range refuse with
+        # ValueError instead of crashing raw with OverflowError.
+        class Lying(str):
+            def __eq__(self, other):
+                return True
+
+            __hash__ = str.__hash__
+
+        for fn, args in ((q.round_away, (10 ** 400,)),
+                         (q.round_away, (-(10 ** 400),)),
+                         (q.mark_count, (10 ** 400, 1.0, ())),
+                         (q.mark_count, (1, 10 ** 400, ())),
+                         (q.mark_count, (5, 0.5, (Lying("nope"),))),
+                         (q.pack_double, (10 ** 400,))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+        self.assertEqual(q.round_away(2.5), 3.0)
+        self.assertEqual(q.mark_count(5, 0.5, ())[1], 3)
+        self.assertEqual(q.pack_double(1.0), 0x3FF0000000000000)
+
     def test_count_variants_differ(self):
         self.assertNotEqual(q.mark_count(5, 0.5, ())[1], q.mark_count(5, 0.5, ("round_half_even",))[1])
         self.assertNotEqual(q.mark_count(3, 0.0, ())[1], q.mark_count(3, 0.0, ("no_floor",))[1])
