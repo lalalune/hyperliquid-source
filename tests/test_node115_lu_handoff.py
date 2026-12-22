@@ -152,5 +152,23 @@ class HandoffTests(unittest.TestCase):
         self.assertIn("63d87f7", rets[0])
 
 
+
+import importlib.util as _ilu
+from pathlib import Path as _Path
+_spec = _ilu.spec_from_file_location("node115_lu_handoff", _Path(__file__).resolve().parents[1] / "tools" / "node115_lu_handoff.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
+
+
+class CheckExactTests(unittest.TestCase):
+    def test_check_exact_bool_and_str(self):
+        for condition in (1, 0, "false", "", None, [1]):
+            with self.assertRaisesRegex(TypeError, "exact bool condition and str message"):
+                TOOL_MOD.check(condition, "checked fact")
+        for message in (123, None, b"x"):
+            with self.assertRaisesRegex(TypeError, "exact bool condition and str message"):
+                TOOL_MOD.check(True, message)
+        TOOL_MOD.check(True, "checked fact")
+
 if __name__ == "__main__":
     unittest.main()
