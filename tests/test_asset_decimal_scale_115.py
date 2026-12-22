@@ -232,5 +232,27 @@ class CaseRecordControls(unittest.TestCase):
         self.assertEqual(tool.rule_run(dict(lo=0, hi=2, target=tool.POW)), ('ret', 100))
         self.assertEqual(tool.rule_run(dict(idx=0, x=7, m=3, target=tool.MULFLOOR)), ('pair', 1, 21))
 
+
+
+class ExactStoredFieldControls(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name in the
+        # case dict supplied that field to rule_run through
+        # dict lookup. Exact stored keys behave the same.
+        class Resp(str):
+            pass
+
+        def respell(case, field):
+            case[Resp(field)] = case.pop(field)
+            return case
+
+        self.assertEqual(tool.rule_run(dict(lo=0, hi=2, target=tool.POW)), ("ret", 100))
+        with self.assertRaises(ValueError):
+            tool.rule_run(respell(dict(lo=0, hi=2, target=tool.POW), "lo"))
+        with self.assertRaises(ValueError):
+            tool.rule_run(respell(dict(lo=0, hi=2, target=tool.POW), "target"))
+        with self.assertRaises(ValueError):
+            tool.rule_run(respell(dict(idx=0, x=7, m=3, target=tool.MULFLOOR), "x"))
+
 if __name__ == "__main__":
     unittest.main()
