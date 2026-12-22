@@ -66,6 +66,10 @@ UPDATE_SLOT = 0x64e76f0
 
 
 def need(ok, message):
+    # A non-bool condition (1, 'false') passed unchecked, and a
+    # non-str message was accepted as the failure text.
+    if type(ok) is not bool or type(message) is not str:
+        raise ValueError('need requires exact bool condition and str message')
     if not ok:
         raise ValueError(message)
 
