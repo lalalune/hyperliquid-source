@@ -251,6 +251,7 @@ CONTEXT_LEGEND = {
 def va_bytes(data, secs, va, size):
     if (type(data) is not bytes or type(secs) not in (list, tuple)
             or type(va) is not int or type(size) is not int
+            or va < 0 or size < 0
             or any(type(s) is not dict
                    or type(s.get('type')) is not int
                    or type(s.get('address')) is not int
@@ -308,6 +309,15 @@ def extent_of(extents, va):
 
 
 def body_record(data, secs, extent):
+    # extent_of returns an exact (start, end) tuple of exact ints;
+    # unpacking alone also accepted a list extent and a reversed
+    # extent, the latter recording a negative size and the sha256
+    # of an empty slice instead of refusing.
+    if (type(extent) is not tuple or len(extent) != 2
+            or type(extent[0]) is not int
+            or type(extent[1]) is not int
+            or extent[1] < extent[0]):
+        raise ValueError('exact (start, end) extent required')
     lo, hi = extent
     b = va_bytes(data, secs, lo, hi - lo)
     return {'start': hex(lo), 'end': hex(hi), 'size': hi - lo,
