@@ -989,6 +989,10 @@ SECONDS = ("none", "single_hit", "single_miss", "multi_hit", "multi_miss", "mult
 # ---- specification, written from the claim and not from the walker ----
 
 def band_ratio(a, b):
+    # Native prices are u64 qwords: bool/int-subclass, signed,
+    # over-wide, float and str spellings are not that operand.
+    if type(a) is not int or type(b) is not int or not 0 <= a <= MASK[8] or not 0 <= b <= MASK[8]:
+        raise ValueError("band prices require exact u64 operands")
     left, right = float(a), float(b)
     if right == 0.0:
         return math.nan if left == 0.0 else math.inf
@@ -996,6 +1000,10 @@ def band_ratio(a, b):
 
 
 def band_admits(a, b, p):
+    # The distance is a native f64: bool/int, float-subclass and
+    # str spellings refuse instead of comparing as a distance.
+    if type(p) is not float:
+        raise ValueError("band distance requires exact float operand")
     ratio = band_ratio(a, b)
     if abs(ratio) < p:
         return True
@@ -1034,6 +1042,8 @@ SECOND_INDEX = {"multi_hit": 2, "multi_oob": 3, "multi_null": 1}
 
 
 def cap_outcome(a):
+    if type(a) is not int or not 0 <= a <= MASK[8]:
+        raise ValueError("cap price requires exact u64 operand")
     return (TAG_OK, None) if a <= CAP else (TAG_LARGE, None)
 
 
