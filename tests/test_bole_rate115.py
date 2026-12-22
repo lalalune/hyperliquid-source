@@ -529,5 +529,29 @@ class ExpectExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             expect(None, False, "checked fact")
 
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_and_foreign_fields_refuse_before_mutating(self):
+        # del div.faults crashed Div.__call__ with AttributeError
+        # only after the request had been appended to the log;
+        # a record missing a field KeyErrored after divide
+        # requests were logged, a foreign key hid beside it.
+        div = tool.Div({})
+        del div.faults
+        with self.assertRaises(ValueError):
+            div(10, 3)
+        self.assertEqual(div.log, [])
+        before = bytes(tool.OUT - tool.HEAP_BASE + tool.OUT_SIZE)
+        for mutate in (lambda c: delattr(c, "rec"),
+                       lambda c: delattr(c, "kind"),
+                       lambda c: c.rec.pop("kr"),
+                       lambda c: c.rec.update(foreign=1)):
+            case = tool.Case("probe", tool.RATE, rec=tool.record())
+            mutate(case)
+            with self.assertRaises(ValueError):
+                tool.spec_run(case, before)
+        case = tool.Case("probe", tool.RATE, rec=tool.record())
+        self.assertEqual(tool.spec_run(case, before)[0], "xmm")
+        self.assertEqual(tool.Div({})(10, 3), 3)
+
 if __name__ == "__main__":
     unittest.main()

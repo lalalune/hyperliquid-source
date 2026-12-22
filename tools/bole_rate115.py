@@ -1011,6 +1011,30 @@ VARIANTS = (
 )
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with AttributeError -- in several paths only after
+    # earlier state had already moved -- instead of the
+    # ValueError every other malformed state gets. Preflight
+    # before any state moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
+def _require_record(rec):
+    # The record is the exact dict record() builds: a missing
+    # field used to KeyError only after divide requests had
+    # been logged (spec_run) or record bytes written (put_rec),
+    # and a foreign key hid beside the modelled record.
+    if type(rec) is not dict or set(rec) != {"a", "ia", "b", "ib", "mn", "mx", "kr", "k", "ltv", "px", "bal"}:
+        raise ValueError("record must carry exactly the modelled fields")
+
+
 class Case:
     __slots__ = ("name", "kind", "rec", "faults")
 
@@ -1029,6 +1053,9 @@ class Div:
         self.log, self.faults = [], faults
 
     def __call__(self, num, den):
+        _require_fields(self, "log", "faults")
+        if type(self.log) is not list or type(self.faults) is not dict:
+            raise ValueError("div state must be the exact log list and faults dict")
         index = len(self.log)
         self.log.append((num, den))
         if index in self.faults:
@@ -1167,6 +1194,10 @@ def result_bytes(base, outcome, word, m=frozenset()):
 
 
 def spec_run(case, before, m=frozenset()):
+    _require_fields(case, *type(case).__slots__)
+    _require_record(case.rec)
+    if type(case.faults) is not dict:
+        raise ValueError("case faults must be an exact dict")
     base = before[OUT - HEAP_BASE:OUT - HEAP_BASE + OUT_SIZE]
     div = Div(case.faults)
     if case.kind == RATE:
@@ -1198,6 +1229,10 @@ class Harness:
             raise Halt("stub check failed: " + text)
 
     def on_div(self, machine):
+        _require_fields(self, "log", "case")
+        _require_fields(self.case, "faults")
+        if type(self.log) is not list or type(self.case.faults) is not dict:
+            raise ValueError("harness div state must be the exact log list and faults dict")
         regs = machine.regs
         num, den = regs[RDI] | regs[RSI] << 64, regs[RDX] | regs[RCX] << 64
         index = len(self.log)
@@ -1211,6 +1246,8 @@ class Harness:
         machine.keep_rdx = True
 
     def put_rec(self, at, rec):
+        _require_fields(self, "machine")
+        _require_record(rec)
         memory = self.machine.memory
         memory.put_bytes(at, bytes((0x31 + 7 * index) & 0xFF for index in range(REC_SIZE)))
         tag = 2 if rec["ltv"] is None else 1
@@ -1219,6 +1256,9 @@ class Harness:
             memory.write(at + offset, 8, value)
 
     def fresh(self, case):
+        _require_fields(self, "machine")
+        _require_fields(case, *type(case).__slots__)
+        _require_record(case.rec)
         machine = self.machine
         memory = machine.memory
         memory.reset(USED)
@@ -1230,6 +1270,7 @@ class Harness:
         return bytes(memory.heap[:USED])
 
     def run(self, case):
+        _require_fields(case, *type(case).__slots__)
         before = self.fresh(case)
         machine = self.machine
         args = {RATE: {RDI: REC}, RATE_INT: {RDI: REC}, UTIL_WORD: {RDI: OUT, RSI: REC}, UTIL_F64: {RDI: OUT, RSI: REC}}[case.kind]
