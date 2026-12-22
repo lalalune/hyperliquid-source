@@ -209,6 +209,14 @@ def sha(raw):
 
 
 def read(va, data, size=None):
+    # A bool/int-subclass va or size (True reads at 1 / one byte),
+    # a bytearray/bytes-subclass data, or a negative size passed
+    # unchecked, so a malformed operand could pin the wrong bytes
+    # (and a str/float operand crashed with a raw TypeError).
+    if type(va) is not int or type(data) is not bytes or (
+            size is not None and (type(size) is not int or size < 0)):
+        raise ValueError(
+            'read requires exact int va, bytes data, int size')
     for section in sections(data):
         start = section['address']
         if start <= va < start + section['size']:
