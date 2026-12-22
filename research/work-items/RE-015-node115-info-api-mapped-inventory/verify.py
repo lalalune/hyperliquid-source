@@ -275,6 +275,27 @@ def _collect_sources(image, fde_map: dict[int, int]):
         if va in fde_map:
             src_cited[va].add(f"key_entrypoint:{role}")
 
+    # A source-comment citation is not owner evidence on its own (lead review 2026-12-22): keep a
+    # src-cited FDE only when a direct E8 call from the binary-backed info-api set (closure, registered,
+    # dispatcher, query chain, state readers, response serializers, key entrypoints) reaches it,
+    # directly or through other kept src-cited FDEs. The rest are reported as src_cited_unreached.
+    strong = (set(closure_fdes) | set(reg_info) | dispatcher_fdes | query_chain_fdes
+              | state_reader_fdes | resp_all | {va for va in KEY_ENTRYPOINTS if va in fde_map})
+    strong = {va for va in strong if va in fde_map}
+    pending = {va for va in src_cited if va not in strong}
+    fde_starts_all = set(fde_map)
+    reached: set[int] = set()
+    frontier = set(strong)
+    while frontier:
+        nxt: set[int] = set()
+        for va in frontier:
+            for c in _scan_e8_calls(image, va, fde_map[va], fde_starts_all):
+                if c in pending and c not in reached:
+                    reached.add(c)
+                    nxt.add(c)
+        frontier = nxt
+    src_unreached = {va: src_cited.pop(va) for va in sorted(pending - reached)}
+
     # Combine candidate universe and cleanly partition owned vs registered_elsewhere
     candidate_vas = (
         set(closure_fdes.keys())
@@ -324,6 +345,7 @@ def _collect_sources(image, fde_map: dict[int, int]):
         "resp_inners": resp_inners,
         "resp_entries": resp_entries,
         "src_cited": src_cited,
+        "src_unreached": src_unreached,
         "bracketed": bracketed,
         "owned_vas": owned_vas,
         "elsewhere_vas": elsewhere_vas,
@@ -536,6 +558,8 @@ def _build_inventory():
             "response_wrapper_fdes": len(src["resp_wrappers"]),
             "response_serializer_fdes": len(src["resp_inners"]),
             "src_cited_fdes": len(src["src_cited"]),
+            "src_cited_unreached_fdes": len(src["src_unreached"]),
+            "src_cited_unreached": [hex(va) for va in src["src_unreached"]],
             "bracketed_residual_fdes": len(src["bracketed"]),
             "unified_owned_fdes": len(owned_set),
             "unified_owned_bytes": owned_bytes,
