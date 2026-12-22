@@ -61,6 +61,12 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 TARGET = ROOT / "artifacts" / "node" / "115" / "hl-node"
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 PACKET = ROOT / 'research' / 'work-items' / 're-002-node115-file-checksum-get-checksum-115'
@@ -118,12 +124,14 @@ STRUCTURED_CONTENTS = (
 
 def authenticate(data):
     """Reject anything that is not the pinned node #115 binary."""
+    _require_fields('DIGEST', 'hashlib')
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('target digest mismatch: not node #115')
     return True
 
 
 def unique_sections(data):
+    _require_fields('sections')
     secs = sections(data)
     seen = {}
     for sec in secs:
@@ -173,6 +181,7 @@ def copy_string_reference(source):
 
 
 def window_hashes(data, secs):
+    _require_fields('WINDOWS', 'file_offset', 'hashlib')
     out = {}
     for label, start, end in WINDOWS:
         off = file_offset(secs, start, end - start)
@@ -181,12 +190,14 @@ def window_hashes(data, secs):
 
 
 def body_hash(data, secs, start, end):
+    _require_fields('file_offset', 'hashlib')
     off = file_offset(secs, start, end - start)
     return hashlib.sha256(data[off:off + (end - start)]).hexdigest()
 
 
 def fde_extent(data, start):
     """Return the .eh_frame extent starting at start, or None."""
+    _require_fields('eh_frame_records')
     _, fdes = eh_frame_records(data)
     for rec in fdes:
         if rec['start'] == start:
@@ -196,6 +207,7 @@ def fde_extent(data, start):
 
 def verify(data):
     """Authenticate the binary and check every pinned byte of the packet."""
+    _require_fields('CENSUS_BODY', 'CREATE_PLT', 'CREATE_PLT_END', 'FUNCTION_END', 'FUNCTION_START', 'MEMCPY_PLT', 'MEMCPY_PLT_END', 'STACK_CHK_FAIL_PLT', 'STACK_CHK_FAIL_PLT_END', 'authenticate', 'body_hash', 'copy_string', 'fde_extent', 'unique_sections', 'window_hashes')
     authenticate(data)
     secs = unique_sections(data)
     if secs['.text']['address'] != 0x1419300 or secs['.rodata']['address'] != 0x430400:
@@ -233,6 +245,7 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
     random pairs. Sources are capped at 1024 bytes so every sampled
     case fits in cases.tsv in full.
     """
+    _require_fields('BOUNDARY_LENGTHS', 'STRUCTURED_CONTENTS', 'random')
     rng = random.Random(seed)
     cases = list(STRUCTURED_CONTENTS)
     for length in BOUNDARY_LENGTHS:
@@ -246,6 +259,7 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 
 def run_cases(cases):
     """Run the model against the independent reference; return rows."""
+    _require_fields('copy_string', 'copy_string_reference')
     rows = []
     for source in cases:
         out = copy_string(source)
@@ -259,6 +273,7 @@ def run_cases(cases):
 
 
 def case_aggregate(rows):
+    _require_fields('hashlib', 'struct')
     hasher = hashlib.sha256()
     for source, out in rows:
         hasher.update(struct.pack('<Q', len(source)))
@@ -269,6 +284,7 @@ def case_aggregate(rows):
 
 def generate(data, dest):
     """Write the evidence packet files into dest (deterministic)."""
+    _require_fields('CASE_SEED', 'CREATE_PLT', 'CREATE_PLT_END', 'DIGEST', 'FUNCTION_END', 'FUNCTION_START', 'MEMCPY_PLT', 'MEMCPY_PLT_END', 'Path', 'WINDOWS', 'case_aggregate', 'copy_string', 'generate_cases', 'json', 'run_cases', 'verify')
     checked = verify(data)
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
