@@ -91,7 +91,31 @@ def own_machine(path, probe):
     return PermitMachine(rows, SyntheticMemory(), {}), body
 
 
+def _exact_qword(value, name):
+    # Scheduled writes and the probe argument are native qwords:
+    # bool/float/int-subclass spellings and out-of-width values are
+    # not qwords, even when == to one (4.0 == 4 forged a successful
+    # CAS attempt in expected_step). Refuse before any use, matching
+    # the exact u64 domain native.attempt_projection/guard_passes
+    # already enforce for word/capacity.
+    if type(value) is not int or not 0 <= value <= engine.MASK:
+        raise ValueError(f'{name} must be an exact u64 integer')
+    return value
+
+
+def _exact_schedule(schedule):
+    if type(schedule) is not tuple:
+        raise ValueError('schedule must be an exact tuple')
+    for entry in schedule:
+        if entry is not None:
+            _exact_qword(entry, 'scheduled word')
+    return schedule
+
+
 def evaluate(machine, argument, schedule=None):
+    _exact_qword(argument, 'argument')
+    if schedule is not None:
+        _exact_schedule(schedule)
     machine.reset()
     machine.setreg(engine.RSP, engine.STACK_TOP)
     machine.store(engine.STACK_TOP, 8, engine.RET_MAGIC)
@@ -113,6 +137,7 @@ def evaluate(machine, argument, schedule=None):
 
 
 def expected_step(parameters, word, schedule):
+    _exact_schedule(schedule)
     attempts = []
     current = word
     while True:
