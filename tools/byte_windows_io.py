@@ -158,8 +158,21 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
     pending.difference_update(hit)
     if pending:
         raise KeyError("windows not in registry: " + ", ".join(sorted(pending)))
-    for path, shard in shards:
-        path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
     if evidence_sha256 is not None:
         index["evidence_sha256"] = evidence_sha256
-    index_path.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    # Serialize every payload before writing any file: a replacement
+    # value JSON cannot spell (a set, bytes, ...) or a non-finite float
+    # (which json.dumps would otherwise write as the invalid JSON
+    # tokens NaN/Infinity) must refuse the whole registry, not leave
+    # earlier shards rewritten when a later payload fails to encode.
+    payloads = [
+        (path, json.dumps(shard, separators=(",", ":"), allow_nan=False) + "\n")
+        for path, shard in shards
+    ]
+    payloads.append((
+        index_path,
+        json.dumps(index, separators=(",", ":"), ensure_ascii=False,
+                   allow_nan=False) + "\n",
+    ))
+    for path, payload in payloads:
+        path.write_text(payload, encoding="utf-8")
