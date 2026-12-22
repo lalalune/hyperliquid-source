@@ -124,7 +124,7 @@ def extract(build):
                     continue
                 if res["relocation_qualified"]:
                     found.append((name, bytes(body), tuple(rels), res["raw_equal_bytes"]))
-        require(found, "no match for " + hex(start))
+        require(bool(found), "no match for " + hex(start))
         name, body, rels, equal = min(found)
         records.append(dict(
             id=f"node115-log4rs-console-vectored-{start:x}", start=start, end=end, symbol=name, source_offset=len(blob),
