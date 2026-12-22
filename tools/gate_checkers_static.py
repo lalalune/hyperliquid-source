@@ -310,7 +310,7 @@ def _exact_va(va):
     # (a float VA crashes the slice raw, a subclass can compare
     # into a section it does not name) and out-of-qword values.
     if type(va) is not int or not 0 <= va < (1 << 64):
-        raise ValueError('va is not a qword address: %r' % (va,))
+        raise ValueError('va is not a qword address')
     return va
 
 
@@ -319,7 +319,7 @@ def read(va, data, size=None):
     if size is not None and (type(size) is not int or size < 0):
         # A negative size silently read b'' and True read one
         # byte; a float size crashed the slice with TypeError.
-        raise ValueError('size is not a byte count: %r' % (size,))
+        raise ValueError('size is not a byte count')
     for section in sections(data):
         start = section['address']
         if start <= va < start + section['size']:
