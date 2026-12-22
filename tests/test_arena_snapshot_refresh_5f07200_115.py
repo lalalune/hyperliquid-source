@@ -152,6 +152,30 @@ def test_bytearray_subclass_refused_before_any_copy():
     assert bytes(obj) == before
 
 
+def test_refusal_does_not_render_object():
+    # The refusal must not render the rejected object: a hostile
+    # __repr__ would otherwise raise in place of ValueError or
+    # return a lone surrogate making the message unencodable,
+    # and a short bytearray would be dumped whole.
+    class RaisingRepr:
+        def __repr__(self):
+            raise RuntimeError("repr boom")
+
+    class SurrogateRepr:
+        def __repr__(self):
+            return "\ud800"
+
+    for bad in (RaisingRepr(), SurrogateRepr(),
+                bytearray(b"A" * (OBJECT_MIN_SIZE - 1))):
+        try:
+            snapshot_refresh(bad)
+        except ValueError as exc:
+            str(exc).encode()  # message stays encodable
+            assert "A" * 16 not in str(exc)
+        else:
+            raise AssertionError("malformed object accepted")
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
