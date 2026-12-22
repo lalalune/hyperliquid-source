@@ -111,5 +111,17 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaises(SystemExit):
             TOOL_MOD.fail("checked fact")
 
+    def test_fail_lone_surrogate_message_refused(self):
+        # Exact str is not enough: a lone surrogate cannot be
+        # printed as UTF-8, so fail() died with UnicodeEncodeError
+        # instead of recording the failure and exiting 1.
+        for message in ("bad\ud800", "bad\udfff"):
+            with self.assertRaisesRegex(ValueError, "exact str message"):
+                TOOL_MOD.fail(message)
+        # Encodable non-ASCII still records and exits 1.
+        with self.assertRaises(SystemExit) as cm:
+            TOOL_MOD.fail("caf\u00e9")
+        self.assertEqual(cm.exception.code, 1)
+
 if __name__ == "__main__":
     unittest.main()
