@@ -213,5 +213,18 @@ class TruncatedInputRegressionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.fixed(b'xx', 0x1000, '')
 
+
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        for args in ((bytearray(64), []), (bytes(64), FdesList())):
+            with self.assertRaises(ValueError):
+                packet.bind(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
 if __name__ == '__main__':
     unittest.main()

@@ -69,6 +69,8 @@ def classify(data, a0, b0, length, starts):
         raise ValueError('classify inputs must be exact bytes, int addresses/length and set')
     if length < 0 or any(type(s) is not int for s in starts):
         raise ValueError('classify length and FDE starts must be exact non-negative ints')
+    if type(data) is not bytes or type(a0) is not int or type(b0) is not int or type(length) is not int or type(starts) is not set:
+        raise ValueError('classify inputs must be exact bytes, int addresses/length and set')
     A = read_va(data, a0, length)
     B = read_va(data, b0, length)
     if len(A) != length or len(B) != length:
@@ -267,6 +269,8 @@ def render(result):
         raise ValueError('render requires exact evidence values')
 
     check(result)
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
