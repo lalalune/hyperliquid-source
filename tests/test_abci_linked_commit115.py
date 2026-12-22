@@ -533,6 +533,18 @@ class LsdaRowRangeTest(unittest.TestCase):
         self.assertEqual(self._lsda((1 << 64) - 8, 1 << 64, [(0, 8, 0, 0)]),
                          [(4, (1 << 64) - 8, 1 << 64, None, 0)])
 
+
+class AbciLinkedCommitSurrogateJsonTest(unittest.TestCase):
+    def test_json_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.render_json({'a': 'x'}),
+                         b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                packet.render_json(bad)
+
 if __name__ == '__main__':
     unittest.main()
 
