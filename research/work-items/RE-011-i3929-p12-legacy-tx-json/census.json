@@ -1,0 +1,143 @@
+{
+ "crate": "ev",
+ "windows_total": 1,
+ "bytes_total": 314,
+ "raw_equal_bytes": 258,
+ "windows": [
+  {
+   "start": 43392928,
+   "end": 43393242,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "serde_core 1.0.229 Serialize for Cow<TxLegacy> (alloy-consensus 2.1.1 TxLegacy fields chainId nonce gasPrice gas to value input) into serde's FlatMapSerializer over the jsonrpsee bounded JSON writer; callers are the Signed<TxLegacy> writers 0x298a000 and 0x2988400",
+   "mangled": "_ZN10serde_core3ser5impls84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloc..borrow..Cow$LT$T$GT$$GT$9serialize17h296f36913a57216aE.llvm.17861626045587082971",
+   "kind": "legacy",
+   "offset": 0,
+   "body_sha256": "132f4ffd2c747655bb325e7ca4e84a6906f09367f672ce380c6843fbc2dd5750",
+   "target_body_sha256": "8cac63895d4f43c046cbd1a52c44911187f278c68e7851c7aeb4a68127ba1290",
+   "raw_equal_bytes": 258,
+   "relocations": [
+    {
+     "offset": 47,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 67,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 96,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 116,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 137,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 157,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 178,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 198,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 218,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 233,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 256,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 266,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 289,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 302,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "operands": {
+    "constant": 7,
+    "function": 7
+   },
+   "literals": [
+    "chainId",
+    "gas",
+    "gasPrice",
+    "input",
+    "nonce",
+    "to",
+    "value"
+   ],
+   "callees": [
+    {
+     "offset": 67,
+     "symbol": "_ZN105_$LT$serde..private..ser..FlatMapSerializeStruct$LT$M$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h034dd30863d465feE",
+     "target": "0x250e570"
+    },
+    {
+     "offset": 116,
+     "symbol": "_ZN105_$LT$serde..private..ser..FlatMapSerializeStruct$LT$M$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h256b54002e487a6dE",
+     "target": "0x250e2a0"
+    },
+    {
+     "offset": 157,
+     "symbol": "_ZN105_$LT$serde..private..ser..FlatMapSerializeStruct$LT$M$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5590025d66a6d826E",
+     "target": "0x250e8f0"
+    },
+    {
+     "offset": 198,
+     "symbol": "_ZN105_$LT$serde..private..ser..FlatMapSerializeStruct$LT$M$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17heaefc649f76a88daE",
+     "target": "0x250e2a0"
+    },
+    {
+     "offset": 233,
+     "symbol": "_ZN105_$LT$serde..private..ser..FlatMapSerializeStruct$LT$M$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h9de32e9cdfe9d25aE",
+     "target": "0x250ebe0"
+    },
+    {
+     "offset": 266,
+     "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hb17495d059706536E",
+     "target": "0x25b3530"
+    },
+    {
+     "offset": 302,
+     "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h4e37f1f7eaf9b2d3E",
+     "target": "0x25a2fc0"
+    }
+   ]
+  }
+ ]
+}
