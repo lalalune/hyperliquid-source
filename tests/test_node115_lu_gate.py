@@ -137,11 +137,12 @@ class GateTests(unittest.TestCase):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             entries = [line.split() for line in f.read().splitlines()
                        if line.strip()]
-        self.assertEqual(len(entries), 17)
+        self.assertEqual(len(entries), 18)
         names = sorted(path for _digest, path in entries)
         self.assertIn("README.md", names)
         self.assertIn("../../../tools/node115_lu_gate.py", names)
         self.assertIn("../../../tests/test_node115_lu_gate.py", names)
+        self.assertIn("../../../tests/test_node115_lu_gate_identity.py", names)
 
     def test_size_argument_dead(self):
         # The incoming rdx is overwritten before any read: main path
