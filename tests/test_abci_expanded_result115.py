@@ -565,3 +565,16 @@ class SectionExactStoredFieldsTest(unittest.TestCase):
         for field in ('type', 'flags', 'address', 'offset', 'size'):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 evidence.file_offset(bytes(512), [respell(good, field)], 0x104, 4, executable=True)
+
+
+class RegisterTransferVaRangeTest(unittest.TestCase):
+    def test_register_transfer_va_stays_in_u64_space(self):
+        # The ff /2 register arm returned before the u64 check, so a
+        # negative or over-qword VA was accepted unlike every other arm.
+        for va in (-1, 1 << 64, (1 << 64) - 1, (1 << 64) - 2):
+            with self.subTest(va=va), self.assertRaises(ValueError):
+                evidence.decode_transfer(va, b'\xff\x53\x20')
+        self.assertEqual(
+            evidence.decode_transfer(0x548587b, b'\xff\x53\x20'), ('reg', 0x20))
+        self.assertEqual(
+            evidence.decode_transfer((1 << 64) - 3, b'\xff\x53\x20'), ('reg', 0x20))
