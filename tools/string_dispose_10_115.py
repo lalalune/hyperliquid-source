@@ -144,6 +144,13 @@ def dispose_record_strings(record):
             continue
         capacity = _field(field, "capacity", "StringField")
         pointer = _field(field, "pointer", "StringField")
+        # The heap pointer token is exact: a null/empty/int/
+        # bytes/bool or str-subclass pointer was recorded as a
+        # freed buffer the routine never held (the sibling
+        # string_dispose_4_115 model already refuses these).
+        # Inline pointers stay unread, as the routine leaves them.
+        if type(pointer) is not str or not pointer:
+            raise ValueError("pointer must be a non-empty exact string")
         snapshot.append((pointer,
                          (_qword("capacity", capacity) + 1) & MASK64))
     return [entry for entry in snapshot if entry is not None]
