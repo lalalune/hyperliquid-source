@@ -129,6 +129,30 @@ class WithSeedTests(unittest.TestCase):
                              m.xxh3_128bits(data))
 
 
+class ExactInputTests(unittest.TestCase):
+    def test_rejects_non_exact_seed_and_data(self):
+        class SeedInt(int):
+            pass
+
+        class DataBytes(bytes):
+            pass
+
+        for seed in (True, SeedInt(1), -1, 1 << 64, 1.0, "1"):
+            with self.assertRaises(TypeError):
+                m.xxh3_128bits_with_seed(b"abc", seed)
+            with self.assertRaises(TypeError):
+                m.ref_128bits_with_seed(b"abc", seed)
+        for data in (bytearray(b"abc"), memoryview(b"abc"),
+                     DataBytes(b"abc"), [256], "abc"):
+            with self.assertRaises(TypeError):
+                m.xxh3_128bits(data)
+            with self.assertRaises(TypeError):
+                m.ref_128bits(data)
+        # Exact inputs at the qword edges still hash.
+        self.assertEqual(m.xxh3_128bits_with_seed(b"abc", (1 << 64) - 1),
+                         m.ref_128bits_with_seed(b"abc", (1 << 64) - 1))
+
+
 class BinaryGroundingTests(unittest.TestCase):
     def test_body_hashes_and_secret(self):
         blob = m._read_binary()
