@@ -183,6 +183,29 @@ def test_documented_key_sets_exact():
     assert getter_a([{"f10": 0, "e50": True}]) == 62
 
 
+def test_refusal_does_not_render_value():
+    # The exact-qword refusal must not format the refused value:
+    # an object whose __repr__ raises would otherwise replace the
+    # ValueError with caller code's exception, in every position
+    # a field is read (leaf, getter A f10, getter B e50).
+    class Evil:
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    for make in (lambda: leaf_value(Evil()),
+                 lambda: getter_a([{"f10": Evil(), "e50": 0}]),
+                 lambda: getter_b([{"f10": 0, "e50": Evil()}])):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("exploding-repr field not refused")
+    # Controls: exact fields still read, unread e50 stays unread.
+    assert leaf_value(0) == 62
+    assert getter_a([{"f10": 0, "e50": Evil()}]) == 62
+
+
 def test_packet_records_exist():
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-twin-entry-sum-getters-115"
     for name in ("records.json", "MANIFEST.sha256", "verify.py", "export_excerpts.py", "census.py"):
