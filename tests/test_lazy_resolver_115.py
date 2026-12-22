@@ -196,6 +196,14 @@ def main():
     check(model.winner_at_level(chain, 1, 1) == 1, "winner at level 1")
     check(model.winner_at_level(chain, 1, 99) is None,
           "winner past the end is None")
+    # Levels are 1-based: a non-positive level must not alias
+    # level 1 and return the head.
+    for bad_level in (0, -1, -(1 << 63)):
+        try:
+            model.winner_at_level(chain, 1, bad_level)
+            check(False, "non-positive level must raise")
+        except ValueError:
+            check(True, "non-positive level raises")
 
     # Constants pinned to the binary.
     check(model.SENTINEL == 0xFFFFFFFFFFFFFFFF, "sentinel is -1")
