@@ -9,6 +9,10 @@ Sources, each a committed packet whose own verifier compares a compiled unwind r
                                                 its replay.py against fresh rustc frames;
   objects.tsv (this packet's collect.py)        objects compiled by the open packets' own verifiers, compared by
                                                 the survey's compare.py (source named collect.py:<packet>).
+  FRAMES (packet census/comparison files)      records holding compiled_frame and target_frame, written by
+                                                verifiers that link the harness and check the frame themselves;
+                                                equal when tools/unwind_compare_115.FIELDS are equal, padding when
+                                                only the trailing DW_CFA_nop of the call frame program differs.
 --refresh takes the action-dispatch windows of the live registry (research/byte-windows.json and its shards) and
 writes ledger.tsv and summary.json. Without it, the committed ledger.tsv is re-derived from the same sources for its
 own window list and must be unchanged; windows added to or removed from the registry since are reported, not failed.
@@ -25,8 +29,12 @@ PACKET = Path(__file__).resolve().parent
 ROOT = PACKET.parents[2]
 ITEMS = PACKET.parent
 sys.path.insert(0, str(ROOT / 'tools'))
+import unwind_compare_115 as unwind  # noqa: E402
 from byte_progress import load_registry  # noqa: E402
 
+FRAMES = ('RE-001-node115-residual-spot-product/comparison.json', 'RE-010-node115-cancel-oid-conversion/census.json',
+          'RE-010-node115-evm-action-product/census.json', 'RE-010-node115-liquidation-drop/census.json',
+          'RE-010-node115-recording-endpoints/census.json', 'RE-010-node115-link-admission-pair/census.json')
 RANK = {'equal': 0, 'padding': 1}
 
 
@@ -58,11 +66,33 @@ def sources():
     wrap = 'RE-010-node115-wrapper-unwind'
     for r in json.loads((ITEMS / wrap / 'frames.json').read_text())['rows']:
         put(int(r['va'], 16), None, r['result'], wrap)
+    for name in FRAMES:
+        for r in frame_pairs(json.loads((ITEMS / name).read_text())):
+            put(r[0], None, r[1], name.split('/')[0])
     objs = PACKET / 'objects.tsv'
     if objs.exists():
         for r in csv.DictReader(open(objs), delimiter='	'):
             put(int(r['start'], 16), None, r['result'], 'collect.py:' + r['packet'])
     return found
+
+
+def frame_pairs(obj):
+    """(target start, result) for each record of obj that keeps a compiled and a target unwind frame."""
+    if isinstance(obj, list):
+        for v in obj:
+            yield from frame_pairs(v)
+    elif isinstance(obj, dict):
+        if isinstance(obj.get('compiled_frame'), dict) and isinstance(obj.get('target_frame'), dict):
+            c, t = obj['compiled_frame'], obj['target_frame']
+            diff = unwind.differences(c, t)
+            if not diff:
+                yield t['start'], 'equal'
+            elif diff == ['cfa'] and unwind.trimmed(bytes.fromhex(c['cfa'])) == unwind.trimmed(bytes.fromhex(t['cfa'])):
+                yield t['start'], 'padding'
+            else:
+                yield t['start'], '-'.join(diff)
+        for v in obj.values():
+            yield from frame_pairs(v)
 
 
 def open_reasons():

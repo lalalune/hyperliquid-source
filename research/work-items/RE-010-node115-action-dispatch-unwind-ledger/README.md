@@ -7,7 +7,7 @@
 ## Method
 
 [ledger.py](ledger.py) takes every window of component action-dispatch in the registry (research/byte-windows.json and
-its shards, dependency-tagged ones included) and looks its start up in four sources, each a compiled unwind record
+its shards, dependency-tagged ones included) and looks its start up in five kinds of source, each a compiled unwind record
 (CIE, call frame program, LSDA) compared with the node's:
 
 - [RE-002-node115-unwind-comparison](../RE-002-node115-unwind-comparison/README.md) results.tsv: the bulk survey
@@ -16,13 +16,21 @@ its shards, dependency-tagged ones included) and looks its start up in four sour
   must both match the window.
 - [RE-010-node115-wrapper-unwind](../RE-010-node115-wrapper-unwind/README.md) frames.json: 180 wrapper frames,
   equal or padding.
-- [objects.tsv](objects.tsv), written by [collect.py](collect.py): for the 78 packets in [packets.txt](packets.txt)
+- Frame pairs kept by a packet's own verifier (FRAMES in ledger.py: residual-spot-product, cancel-oid-conversion,
+  evm-action-product, liquidation-drop, recording-endpoints, link-admission-pair): records with compiled_frame and
+  target_frame, which these verifiers read from the linked harness and require equal. Equal when the fields of
+  tools/unwind_compare_115.py (range, CFA program, CIE, personality, LSDA, types) are equal; padding as below.
+- [objects.tsv](objects.tsv), written by [collect.py](collect.py): for the 91 packets in [packets.txt](packets.txt)
   (open action-dispatch packets whose verify.py, or the script the line names, such as census.py, compiles in a
   temporary directory), collect.py runs that script with
   its rebuild flag (never --write; packets that call another packet's main() take that one's --rebuild), keeps the directory, copies every ELF relocatable object out of it and passes them
   to the survey's own compare.py (Ledger.add_objects, a separate ledger in work/action-dispatch-unwind). That code
   binds a compiled function only where its body equals a registered window outside relocation fields, then compares
   the records. objects.tsv keeps the best candidate per action-dispatch window (equal, then padding, then the rest).
+  A line with +save-temps (not passed to the script) puts a rustc shim first on PATH and sets RUSTC_WRAPPER, both
+  adding -Csave-temps, for verifiers that link an executable and so leave no relocatable object; -Csave-temps keeps
+  the codegen objects (after ThinLTO too) and does not change code generation. A packet whose objects directory is
+  empty is rebuilt, and objects collected after the last ledger save are compared again.
 
 When several sources hold a window, the best result is kept. Padding means four extra trailing DW_CFA_nop bytes on
 one side only; everything else is equal. [ledger.tsv](ledger.tsv) lists every window; [summary.json](summary.json)
@@ -33,51 +41,52 @@ it reports registry windows added or removed since, without failing.
 
 | Status | Windows | Text bytes |
 | --- | ---: | ---: |
-| Unwind record equal | 639 | 645,017 |
-| Equal except end-of-object padding | 30 | 21,826 |
+| Unwind record equal | 679 | 657,779 |
+| Equal except end-of-object padding | 33 | 22,611 |
 | Compared, differs (call-site-ranges 1, cfa-and-table 2) | 3 | 9,625 |
-| No compared unwind record | 61 | 20,287 |
-| **All action-dispatch windows** | **733** | **696,755** |
+| No compared unwind record | 21 | 11,318 |
+| **All action-dispatch windows** | **736** | **701,333** |
 
-Equal or padding by source: bulk survey 46 windows (37,726 B), dispatch-unwind 83 (113,559 B; of its other 22 records,
-20 are equal in the survey too and 2 are windows of other components now), wrapper-unwind 180 (371,988 B, 5 padding),
-collect.py 363 (153,195 B, from 60 of the 78 packets).
+Equal or padding by source: bulk survey 45 windows (37,652 B), dispatch-unwind 83 (113,559 B), wrapper-unwind 180
+(371,988 B, 5 padding), packet frame pairs 11 (8,270 B, 2 padding), collect.py 393 (148,921 B, 26 padding, from 71
+of the 91 packets).
 
 The 3 differing windows are router copies: timed-second 0x55faa80 (call-site-ranges) and the outer routers 0x54a2f90 /
 0x54a3a00 (cfa-and-table). Their only compiled candidate is the roots::dispatch probe of
 [RE-010-node115-dispatch-switches](../RE-010-node115-dispatch-switches/README.md), a model of the routers whose text
-matches outside relocations but whose cleanup is not the node's. The sibling routers 0x2bda7c0 / 0x2bdbaa0 / 0x55f99b0
-get the same differing candidate from that probe and an equal record from dispatch-unwind or the survey.
+matches outside relocations but whose cleanup differs from the node. The sibling routers 0x2bda7c0 / 0x2bdbaa0 /
+0x55f99b0 get the same differing candidate from that probe and an equal record from dispatch-unwind or the survey.
 
-Open: 57 windows (18,468 B) whose packet no source built (not-built in the survey and not in packets.txt, mostly
-packets that fill relocation fields from #115 or reuse a body compiled elsewhere, such as relocations-wave1), and 4
-(1,819 B) that the survey does not list and no listed packet compiles (no-record: 0x2cfe960 l1-direct-link,
-0x557dbc0 recording-endpoints, 0x58c1ac0 evm-keys-recording, 0x59d9bb0 recording-spot-keys).
+2026-12-22 extension (last sections of offline.log): 13 packets added to packets.txt (token-selectors, cancel-wrappers,
+fee-trial-sub-account and text-amount-handler with --rebuild; dispatch-low-asset-scopes, -spot-keys, -evm-keys,
+-endpoint-keys, -group-router, evm-keys-recording-58c1ac0 and recording-spot-keys with --rebuild +save-temps;
+recording-endpoints census.py and dispatch-admission/freeze), +save-temps on gossip-bid-validate,
+dispatch-high-system-spot-send, -spot-user, -preflight-drop, -spot-send-drop and recording-key-pair, and the frame-pair
+source. Against the 2026-12-19 ledger: 44 open windows now have an equal (40, 12,350 B) or padding-only (4, 1,271 B)
+record and one padding window became equal (486 B). The registry moved 0x283c9b0 to action-wire and added 4 windows
+since (0x2c76380, 0x4d8e0a0, 0x55f3d50, 0x59227c0), all open.
 
-2026-12-19 extension: 22 packets built by census.py were added (20 with their default run, state-reply-fields and
-success-data-fields with --build into work/action-dispatch-unwind/keep/target). They closed 74 of the 78 no-record
-windows (72 equal, 2 padding), and 3 padding windows became equal with a candidate from nested-group-selection (see
-the last sections of offline.log). state-reply-fields and success-data-fields exit 1 on their own census.json check:
-the regenerated census differs from the committed one only in mangled symbol hashes (bodies.bin is equal and every
-compared byte count is unchanged), so their windows still reproduce; the unwind comparison binds by body equality.
+Open: 21 windows (11,318 B). 16 not-built (5,962 B): relocations-wave1 and peer-relocations placements whose body was
+compiled elsewhere (0x1506710, 0x5349d90, 0x5349ec0, 0x55e8d30), linked-dispatch referrer inners (0x23853b0,
+0x285c730, 0x532ec80, 0x5342cd0), five dispatch-low-asset-scopes bodies and the group router 0x2bdb920 (their builds
+bind other functions, not these), multisig-layout 0x41d5cb0 and system-spot-send 0x5869130. 5 no-record (5,356 B):
+0x2cfe960 l1-direct-link, 0x2c76380, 0x4d8e0a0, 0x55f3d50, 0x59227c0.
 
-Separate finding from the collect.py run (each verifier's raw log goes to work/action-dispatch-unwind/logs; exit codes
-are in offline.log): 10 verifiers exit non-zero under their rebuild flag on this host: evm-handlers, user-abstraction,
-signer-and-transfer-handlers, single-order-handlers, empty-key-handlers and fallible-handlers (records.json differs:
-rerun with --write, each diff touches only the .llvm.<N> suffix of ThinLTO-local symbol names, 8 to 44 lines, no
-bytes), dispatch-low-vault-scope (packet drift: the rebuilt binary links the function 48 B lower, so relocation
-fields, jump slot and callee hashes move; its own result is unchanged, raw 115 / 129 and non-relocation 113 / 113),
-delayed-action-rmp-serialize (ambiguous or missing instance), and dispatch-high-system-spot-send and
-dispatch-high-spot-send-drop (offline cargo build fails on this host). The
-objects they compiled before failing are used as they are; the survey binds them by body equality only, so a failed
-packet check cannot make a record equal.
+Separate finding from the collect.py runs (the raw log of each verifier goes to work/action-dispatch-unwind/logs; exit
+codes are in offline.log): verifiers that exit non-zero under their rebuild flag on this host include evm-handlers,
+user-abstraction, signer-and-transfer-handlers, single-order-handlers, empty-key-handlers and fallible-handlers
+(records.json differs only in the .llvm.<N> suffix of ThinLTO-local symbol names), dispatch-low-vault-scope and the
+dispatch-low packets that reuse its check (packet drift: the rebuilt binary links functions at other addresses),
+recording-endpoints (census.json drift; it compiled no relocatable object, so only its stored frame pair counts) and
+dispatch-high-spot-send-drop. The objects they compiled before failing are used as they are; the survey binds them by
+body equality only, so a failed packet check cannot make a record equal.
 
 ## Inference and next step
 
-The only differing records come from a model probe, so no real action-dispatch function is known to differ. The 61
-open windows were never compared; they are not evidence of a difference. Next: give the open relocation-placement
-windows a compiled source (the packet that compiled each body), and check the
-six failing rebuilds other than the four symbol-suffix ones.
+The only differing records come from a model probe, so no real action-dispatch function is known to differ. The 21
+open windows were never compared; they are not evidence of a difference. Next: compile the bodies behind the
+relocation placements and the linked-dispatch referrer inners as objects, and find out why the dispatch-low-asset-scopes
+and group-router builds do not give objects whose bodies equal those windows.
 
 ## Reproduce
 

@@ -16,6 +16,7 @@ import csv
 import importlib.util
 import os
 import runpy
+import shlex
 import shutil
 import subprocess
 import sys
@@ -33,6 +34,25 @@ def split_line(line):
     packet, *rest = line.split()
     script = rest.pop(0) if rest and rest[0].endswith('.py') else 'verify.py'
     return packet, script, rest
+
+
+SHIM = 'case " $* " in *" --crate-name ___ "*|*" -vV "*|*" --version "*|*" --print"*) X= ;; *) X=-Csave-temps ;; esac'
+
+
+def save_temps(keep):
+    """+save-temps: verifiers that link an executable leave no relocatable object. This adds -Csave-temps (which
+    keeps every codegen object, after thin LTO too, and does not change code generation) to each rustc call: through
+    RUSTC_WRAPPER for cargo and through a rustc shim first on PATH for direct calls."""
+    shim = keep / 'shim'
+    shim.mkdir(parents=True, exist_ok=True)
+    path = os.environ.get('PATH', '')
+    (shim / 'rustc').write_text(chr(35) + '!/bin/sh' + chr(10) + SHIM + chr(10) + 'PATH=' + shlex.quote(path) +
+                                ' exec rustc "$@" $X' + chr(10))
+    (shim / 'wrap').write_text(chr(35) + '!/bin/sh' + chr(10) + SHIM + chr(10) + 'exec "$@" $X' + chr(10))
+    for name in ('rustc', 'wrap'):
+        (shim / name).chmod(0o755)
+    os.environ['PATH'] = str(shim) + os.pathsep + path
+    os.environ['RUSTC_WRAPPER'] = str(shim / 'wrap')
 
 
 def run_one(packet, script, keep, flags):
@@ -54,6 +74,9 @@ def run_one(packet, script, keep, flags):
         def cleanup(self):
             pass
     tempfile.TemporaryDirectory = Keep
+    if '+save-temps' in flags:
+        flags = [f for f in flags if f != '+save-temps']
+        save_temps(keep)
     verify = ITEMS / packet / script
     sys.argv = [str(verify)] + flags
     sys.path.insert(0, str(verify.parent))
@@ -74,8 +97,9 @@ def collect(packets):
         if '--write' in flags:
             raise SystemExit('refusing --write')
         objs, keep = WORK / 'objs' / packet, WORK / 'keep'
-        if objs.exists():
+        if objs.exists() and any(objs.iterdir()):
             continue
+        shutil.rmtree(objs, ignore_errors=True)
         shutil.rmtree(keep, ignore_errors=True)
         log = WORK / 'logs' / (packet + '.log')
         log.parent.mkdir(parents=True, exist_ok=True)
@@ -99,8 +123,14 @@ def collect(packets):
 
 def compare(packets):
     mod = compare_module()
-    ledger = mod.Ledger(mod.unwind.load_target(), path=WORK / 'ledger.pickle')
-    done = {h['name'] for h in ledger.harnesses}
+    pickle = WORK / 'ledger.pickle'
+    saved = pickle.stat().st_mtime if pickle.exists() else 0
+    ledger = mod.Ledger(mod.unwind.load_target(), path=pickle)
+    # Objects collected after the last ledger save are compared again (adding a record twice keeps one row), and a
+    # packet whose earlier run gave no object added nothing, so it is compared again too.
+    fresh = {line.split()[0] for line in packets if (WORK / 'objs' / line.split()[0]).exists()
+             and (WORK / 'objs' / line.split()[0]).stat().st_mtime > saved}
+    done = {h['name'] for h in ledger.harnesses if h.get('functions')} - {'research/work-items/' + p for p in fresh}
     for line in packets:
         packet = line.split()[0]
         name = 'research/work-items/' + packet
@@ -121,7 +151,7 @@ def export(ledger):
         if not cands:
             continue
         rec, (result, h, symbol, _) = min(cands.items(), key=lambda kv: (RANK.get(kv[1][0], 9), kv[1][0], kv[0]))
-        out.append('\t'.join([hex(s), result, rec, symbol, ledger.harnesses[h]['name'].split('/')[-1]]))
+        out.append('\t'.join([hex(s), result, rec, symbol, ledger.harnesses[h]['name'].split('/', 2)[-1]]))
     (PACKET / 'objects.tsv').write_text('\n'.join(out) + '\n')
     print('exported', len(out) - 1, 'action-dispatch windows')
 
