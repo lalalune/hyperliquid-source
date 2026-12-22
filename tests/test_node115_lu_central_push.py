@@ -135,5 +135,27 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaises(SystemExit):
             TOOL_MOD.fail("checked fact")
 
+
+class StrictCountExactTests(_ut.TestCase):
+    def test_strict_count_exact_range(self):
+        from unittest import mock
+
+        class _Result:
+            stdout = "  1000:\tf3\tendbr64\n"
+
+        with mock.patch.object(TOOL_MOD.subprocess, "run",
+                               return_value=_Result()) as run:
+            for start, end in ((True, 0x2000), (0x1000, True),
+                               (1.5, 0x2000), ("4096", 0x2000)):
+                with self.assertRaisesRegex(TypeError, "exact int"):
+                    TOOL_MOD.strict_count(start, end)
+            for start, end in ((0x2000, 0x1000), (0x1000, 0x1000),
+                               (-1, 0x1000)):
+                with self.assertRaisesRegex(ValueError, "out of bounds"):
+                    TOOL_MOD.strict_count(start, end)
+            run.assert_not_called()
+            self.assertEqual(TOOL_MOD.strict_count(0x1000, 0x2000), 1)
+            run.assert_called_once()
+
 if __name__ == "__main__":
     unittest.main()
