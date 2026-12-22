@@ -137,5 +137,31 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+    def test_render_exact_leaves(self):
+        class LeafStr(str):
+            pass
+        class LeafList(list):
+            pass
+        cyclic_list = []
+        cyclic_list.append(cyclic_list)
+        cyclic_dict = {}
+        cyclic_dict['x'] = cyclic_dict
+        # bind() emits only exact dict/list/str/int/bool/None leaves:
+        # json.dumps must not respell a tuple/int key/subclass, emit
+        # NaN/Infinity or a lone-surrogate escape, or die raw.
+        for bad in ({'a': float('nan')}, {'a': float('inf')},
+                    {'a': (1, 2)}, {1: 'x'}, {'a': LeafStr('x')},
+                    {'a': LeafList([1])}, {'a': {'b': LeafStr('x')}},
+                    {'a': '\ud800'}, {'\udfff': 1}, {'a': b'x'},
+                    {'a': cyclic_list}, {'a': cyclic_dict}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        shared = {'n': [1, True, None, 'x']}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "n": [\n      1,\n      true,\n      null,\n'
+            b'      "x"\n    ]\n  },\n  "b": {\n    "n": [\n      1,\n'
+            b'      true,\n      null,\n      "x"\n    ]\n  }\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
