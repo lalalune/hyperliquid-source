@@ -262,6 +262,8 @@ def relative_relocations(data):
 
 
 def read(data, section_list, va, size):
+    if type(data) is not bytes or type(section_list) is not list or type(va) is not int or type(size) is not int or size <= 0:
+        raise ValueError('read requires exact bytes data, exact list section_list, exact int va and positive exact int size')
     matches = [
         section for section in section_list
         if section['type'] != 8
