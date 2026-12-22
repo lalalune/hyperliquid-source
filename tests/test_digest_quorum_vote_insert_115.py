@@ -99,6 +99,11 @@ class ExactTypeControls(unittest.TestCase):
             packet.call_sites(bytearray(64), {1})
         with self.assertRaisesRegex(ValueError, 'exact'):
             packet.call_sites(bytes(64), {True})
+        # Targets are qword VAs: empty crashed raw in min(), and a
+        # negative/above-qword target silently censused as absent.
+        for wanted in (set(), {-1}, {1 << 64}):
+            with self.assertRaisesRegex(ValueError, 'qword'):
+                packet.call_sites(bytes(64), wanted)
 
 if __name__ == '__main__':
     unittest.main()
