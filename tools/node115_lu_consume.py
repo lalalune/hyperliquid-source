@@ -57,6 +57,11 @@ def fail(msg):
 
 
 def elf_sections(data):
+    # bytearray / bytes-subclass inputs parsed unchecked, so a mutable
+    # or subclassed buffer could change under the section walk; the
+    # #115 image read in main() is exact bytes.
+    if type(data) is not bytes:
+        raise TypeError('elf_sections requires exact bytes data')
     e_shoff = struct.unpack_from("<Q", data, 0x28)[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 0x3A)
     secs = []
