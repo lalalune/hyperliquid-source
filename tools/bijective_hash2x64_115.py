@@ -127,6 +127,8 @@ def authenticate(data):
 
 
 def unique_sections(data):
+    if type(data) is not bytes:
+        raise ValueError('unique sections requires exact bytes data')
     secs = sections(data)
     seen = {}
     for sec in secs:
@@ -385,6 +387,9 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 def run_cases(cases):
     if type(cases) is not list:
         raise ValueError('run cases requires exact list cases')
+    for case in cases:
+        if type(case) is not tuple or len(case) != 3 or any(type(v) is not int or not 0 <= v <= MASK64 for v in case):
+            raise ValueError('run cases requires exact list of u64 triples')
     """Run the transliteration against the structured model; return rows."""
     rows = []
     for a, b, c in cases:
