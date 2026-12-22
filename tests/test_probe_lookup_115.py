@@ -546,6 +546,36 @@ def test_bytes_like_refuses_strided_and_non_exact_spellings():
           m.hash115(bytearray(b"ABCD"), 0) == m.hash115(b"ABCD", 0))
 
 
+def test_probe_table_fields_need_exact_str_keys():
+    # Only an exact str key is the stored probe field: a
+    # str-subclass key hash-equal to words/count/rounds was
+    # found by membership plus subscript, so the probe ran on
+    # a field nobody stored under that name. Each position
+    # refuses as missing; the exact-key table still probes.
+    class Key(str):
+        pass
+
+    def scan_table(table):
+        return m.scan(True, None, 0, 16, 0, [0], None, [], 0, 0,
+                      None, table, 1, 6, False, None,
+                      lambda p, n, s: 0x12345678,
+                      lambda: (1, 0), 0)
+
+    for field in ("words", "count", "rounds"):
+        table = {"words": [0], "count": 1, "rounds": 0}
+        table[Key(field)] = table.pop(field)
+        try:
+            scan_table(table)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "str-subclass %s key accepted" % field)
+    check("exact-key probe table still probes",
+          "probe_miss" in scan_table(
+              {"words": [0], "count": 1, "rounds": 0}).events)
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
