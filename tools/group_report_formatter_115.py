@@ -37,6 +37,22 @@ unknown in the packet.
 """
 
 MASK = (1 << 64) - 1
+BUFFER_BYTES = 1000
+
+
+def _within_buffer(out):
+    # The caller buffer is 1000 bytes, so at most 999 characters
+    # plus the NUL fit. This model covers the non-truncating
+    # regime only (see the module docstring): a rendering that
+    # reaches the buffer size would take the native snprintf
+    # truncation arms, which are not pinned here, so refuse it
+    # instead of returning text no run of the window can leave
+    # in the buffer.
+    if len(out) >= BUFFER_BYTES:
+        raise ValueError(
+            "group report does not fit the %d-byte buffer"
+            % BUFFER_BYTES)
+    return out
 
 
 def _exact(value, name):
@@ -150,6 +166,7 @@ def format_group_report(obj, groups):
         base = arr18[level]
         out += ("base level %d level multiplier %s max bytes base %d "
                 % (level, _fmt_double_2(af8), _u64(base)))
+        _within_buffer(out)
     out += "files["
     # Tracked offset ebp: special length + 6, then one "%d " line per
     # group. In the non-truncating regime ebp == len(out) throughout,
@@ -177,6 +194,7 @@ def format_group_report(obj, groups):
             begin, end = pair
             cnt64 = _group_element_count(begin, end)
             out += "%d " % _c_percent_d(cnt64)
+            _within_buffer(out)
             ebp += len("%d " % _c_percent_d(cnt64))
     if ebp > 0:
         out = out[:-1]
@@ -187,4 +205,4 @@ def format_group_report(obj, groups):
         # C %zu prints the unsigned 64-bit value; Python %d of the
         # already-unsigned value renders the same decimal text.
         out += " (%d files need compaction)" % need
-    return out
+    return _within_buffer(out)
