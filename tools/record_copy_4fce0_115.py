@@ -161,7 +161,8 @@ def copy_record(dest, src, tracker):
     if _is_null_pointer(old_text):
         dropped_old = None
     elif type(old_text) is int:
-        dropped_old = old_text & MASK64
+        # Masked zero is the null pointer, like 0 / 2**64.
+        dropped_old = (old_text & MASK64) or None
     elif isinstance(old_text, int):
         raise ValueError(
             "destination text pointer must be an exact integer")
