@@ -331,6 +331,8 @@ def apply_op(op, st, spec, mut=frozenset()):
 
 def model(c, mut=frozenset()):
     """Expected (result code, new stack length, replaced stack words {index: word}, gas)."""
+    if type(c) is not dict or type(mut) is not frozenset:
+        raise ValueError('model requires exact dict case and frozenset mut')
     op, spec, n, st, gas = c["op"], c["spec"], c["n"], c["stack"], c["gas"]
     if (type(op) is not int or not 0 <= op <= 0xff or type(spec) is not int or not 0 <= spec <= 0xff
             or type(n) is not int or type(st) is not list or len(st) != n
