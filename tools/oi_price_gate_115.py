@@ -981,8 +981,8 @@ class Machine:
 # ---- specification, written from a full instruction read and kept apart from the evaluator ----
 
 def signed(value):
-    if type(value) is not int:
-        raise ValueError("signed requires exact int value")
+    if type(value) is not int or not 0 <= value <= MASK[8]:
+        raise ValueError("signed requires exact int qword value")
     return value - (1 << 64) if value & SIGN[8] else value
 
 
