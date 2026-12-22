@@ -277,6 +277,46 @@ def test_bytes_subclass_key_refused():
     assert keyed_group_sum(b"1", 1, [[(1, 10)]]) == (True, 10)
 
 
+def test_lying_metaclass_subclasses_refused():
+    # Tuple-membership gates (`type(x) in (bytes, ...)`) compare the
+    # type object with __eq__, so a subclass whose metaclass lies
+    # about equality passes as an exact type while substituting
+    # contents (EvilBytes(b"1") parses as 999; EvilList spells a
+    # different group array). Identity gates refuse both.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+        __hash__ = type.__hash__
+
+    class EvilBytes(bytes, metaclass=LyingMeta):
+        def __bytes__(self):
+            return b"999"
+
+    class EvilList(list, metaclass=LyingMeta):
+        pass
+
+    try:
+        parse_decimal_u64(EvilBytes(b"1"))
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("lying-metaclass bytes subclass accepted")
+    for bad_groups in (EvilList([[(1, 10)]]), [EvilList([(1, 10)])]):
+        try:
+            keyed_group_sum(b"1", 1, bad_groups)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "lying-metaclass list subclass accepted: %r"
+                % (bad_groups,))
+    # Exact controls still parse and sum.
+    assert parse_decimal_u64(b"1") == (True, 1, b"")
+    assert keyed_group_sum(b"1", 1, [[(1, 10)]]) == (True, 10)
+    assert keyed_group_sum(b"1", 1, (((1, 10),),)) == (True, 10)
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
