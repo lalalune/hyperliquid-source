@@ -116,5 +116,14 @@ class ExactJoinInitialStateAwaitControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'render requires'):
                 packet.render(bad)
 
+    def test_render_refuses_lone_surrogate_text(self):
+        for bad in ({'a': '\ud800'}, {'\udfff': 'a'},
+                    {'a': ['x\udc00y']}, {'a': {'b': '\ud83d\ude00'}}):
+            with self.assertRaisesRegex(ValueError, 'lone surrogates'):
+                packet.render(bad)
+        self.assertEqual(packet.render({'a': ['ok', 1, True, None]}),
+                         b'{\n  "a": [\n    "ok",\n    1,\n'
+                         b'    true,\n    null\n  ]\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
