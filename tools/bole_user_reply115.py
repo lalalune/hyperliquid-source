@@ -211,6 +211,9 @@ class Layout:
         self.build_users()
 
     def put(self, addr, value, size=8):
+        if type(addr) is not int or type(value) is not int \
+                or type(size) is not int:
+            raise ValueError('put requires exact int addr, value and size')
         self.data[addr - HEAP_BASE:addr - HEAP_BASE + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
     def blob(self, addr, data):
