@@ -213,7 +213,13 @@ def render(result):
         raise ValueError('render requires an exact dict result')
     
     def check(value):
-        if type(value) in (str, int, bool, type(None)):
+        # Identity, not tuple membership: `type(value) in (...)`
+        # compares with ==, so a class whose metaclass __eq__
+        # answers True for str/int/bool/NoneType passed this leaf
+        # gate and then died raw in json.dumps instead of the
+        # documented ValueError refusal.
+        leaf = type(value)
+        if leaf is str or leaf is int or leaf is bool or leaf is type(None):
             return
         if type(value) is list or type(value) is tuple:
             for item in value:
