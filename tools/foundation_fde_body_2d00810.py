@@ -452,69 +452,77 @@ def _exact(value, expected):
     return type(value) is type(expected) and value == expected
 
 
+def _exact_str_list(value, expected):
+    return (type(value) is list and len(value) == len(expected)
+            and all(_exact(item, want) for item, want in zip(value, expected)))
+
+
 def check_evidence(data, derived_fde_record=None):
-    if not isinstance(data, dict):
+    # Exact containers/strings only: a dict subclass can lie through
+    # __getitem__/keys and a str/list subclass aliases the recorded
+    # identity, contradicting the exact-types packet claim above.
+    if type(data) is not dict:
         return fail("evidence.json is not an object")
     if frozenset(data) != _TOP_KEYS:
         return fail("evidence field set mismatch")
     for field in ("question", "selection_rule", "ownership", "limits"):
-        if not isinstance(data[field], str) or not data[field]:
+        if type(data[field]) is not str or not data[field]:
             return fail("evidence %s mismatch" % field)
-    if data["task"] != "RE-001":
+    if not _exact(data["task"], "RE-001"):
         return fail("evidence task mismatch")
-    if data["target"] != "artifacts/node/115/hl-node":
+    if not _exact(data["target"], "artifacts/node/115/hl-node"):
         return fail("evidence target mismatch")
-    if data["target_sha256"] != PINNED_SHA256:
+    if not _exact(data["target_sha256"], PINNED_SHA256):
         return fail("evidence target_sha256 mismatch")
     if not _exact(data["target_size_bytes"], TARGET_SIZE):
         return fail("evidence target_size_bytes mismatch")
-    if data["fde_record"] != FDE_RECORD:
+    if not _exact(data["fde_record"], FDE_RECORD):
         return fail("evidence fde_record mismatch")
-    if derived_fde_record is not None and data["fde_record"] != derived_fde_record:
+    if derived_fde_record is not None and not _exact(data["fde_record"], derived_fde_record):
         return fail("evidence fde_record does not match the derived record")
     if not _exact(data["objdump_line_count"], OBJDUMP_LINE_COUNT):
         return fail("evidence objdump_line_count mismatch")
-    if data["re_derived_by_checker"] != _RE_DERIVED:
+    if not _exact_str_list(data["re_derived_by_checker"], _RE_DERIVED):
         return fail("evidence re_derived_by_checker mismatch")
-    if data["recorded_not_re_derived"] != _RECORDED_NOT_RE_DERIVED:
+    if not _exact_str_list(data["recorded_not_re_derived"], _RECORDED_NOT_RE_DERIVED):
         return fail("evidence recorded_not_re_derived mismatch")
     window = data["window"]
-    if not isinstance(window, dict) or frozenset(window) != _WINDOW_KEYS:
+    if type(window) is not dict or frozenset(window) != _WINDOW_KEYS:
         return fail("evidence window missing")
-    if window["start"] != "0x%x" % WINDOW_START:
+    if not _exact(window["start"], "0x%x" % WINDOW_START):
         return fail("evidence window start mismatch")
-    if window["end"] != "0x%x" % WINDOW_END:
+    if not _exact(window["end"], "0x%x" % WINDOW_END):
         return fail("evidence window end mismatch")
     if not _exact(window["size_bytes"], WINDOW_SIZE):
         return fail("evidence window size mismatch")
-    if window["file_offset"] != "0x%x" % FILE_OFFSET:
+    if not _exact(window["file_offset"], "0x%x" % FILE_OFFSET):
         return fail("evidence file_offset mismatch")
-    if window["body_sha256"] != BODY_SHA256:
+    if not _exact(window["body_sha256"], BODY_SHA256):
         return fail("evidence body_sha256 mismatch")
     if window["covered"] is not False:
         return fail("evidence window covered mismatch")
     text = data["text_section"]
-    if not isinstance(text, dict) or frozenset(text) != _TEXT_KEYS:
+    if type(text) is not dict or frozenset(text) != _TEXT_KEYS:
         return fail("evidence text_section missing")
-    if text["va"] != "0x%x" % TEXT_VA:
+    if not _exact(text["va"], "0x%x" % TEXT_VA):
         return fail("evidence text_section va mismatch")
-    if text["file_offset"] != "0x%x" % TEXT_OFF:
+    if not _exact(text["file_offset"], "0x%x" % TEXT_OFF):
         return fail("evidence text_section file_offset mismatch")
-    if text["size"] != "0x%x" % TEXT_SIZE:
+    if not _exact(text["size"], "0x%x" % TEXT_SIZE):
         return fail("evidence text_section size mismatch")
     edge = data["call_edge"]
-    if not isinstance(edge, dict) or frozenset(edge) != _EDGE_KEYS:
+    if type(edge) is not dict or frozenset(edge) != _EDGE_KEYS:
         return fail("evidence call_edge missing")
     for field, expected in EDGE_FIELDS:
         if not _exact(edge[field], expected):
             return fail("evidence call_edge %s mismatch" % field)
-    if edge["derivation"] != "0x%x + (%s) = 0x%x" % (
+    if not _exact(edge["derivation"], "0x%x + (%s) = 0x%x" % (
         CALL_NEXT_VA, CALL_DISP_SIGNED_STR, CALL_TARGET_VA
-    ):
+    )):
         return fail("evidence call_edge derivation mismatch")
-    if edge["callee_label"] != CALL_CALLEE_LABEL:
+    if not _exact(edge["callee_label"], CALL_CALLEE_LABEL):
         return fail("evidence call_edge callee_label mismatch")
-    if not isinstance(edge["caller_ownership"], str) or not edge["caller_ownership"]:
+    if type(edge["caller_ownership"]) is not str or not edge["caller_ownership"]:
         return fail("evidence call_edge caller_ownership mismatch")
     return 0
 
