@@ -229,7 +229,17 @@ def render(result):
         raise ValueError('render requires an exact dict result')
 
     def check(value):
-        if type(value) in (str, int, bool, type(None)):
+        if type(value) is str:
+            # A lone surrogate is exact str but not evidence text:
+            # json.dumps escapes it as \udXXX, writing an unpaired
+            # surrogate escape no strict JSON reader accepts as the
+            # pinned UTF-8 packet. Refuse keys and values alike.
+            if any(0xD800 <= ord(ch) <= 0xDFFF for ch in value):
+                raise ValueError(
+                    'render requires exact evidence text without '
+                    'lone surrogates')
+            return
+        if type(value) in (int, bool, type(None)):
             return
         if type(value) is list:
             for item in value:
@@ -239,6 +249,7 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
+                check(key)
                 check(item)
             return
         raise ValueError('render requires exact evidence values')
