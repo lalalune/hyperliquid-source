@@ -334,3 +334,18 @@ if __name__ == "__main__":
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Surrogate0345Test(unittest.TestCase):
+    def test_refuses_malformed_input_0345(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact int qword"):
+            tool.signed64('\ud800')
+        with self.assertRaisesRegex(ValueError, "exact int qword"):
+            tool.signed64(True)
+        with self.assertRaisesRegex(ValueError, "exact int qword"):
+            tool.signed64(-1)
+        self.assertEqual(tool.signed64(1 << 63), -(1 << 63))
+        self.assertEqual(tool.signed64(5), 5)
