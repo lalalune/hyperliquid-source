@@ -134,22 +134,20 @@ class RateLimitCoordinatesTests(unittest.TestCase):
 
 class RequireExactTests(unittest.TestCase):
     def test_require_exact_bool_and_str(self):
-        import node115_rate_limit_coordinates as mod
         for condition in (1, 0, 'false', '', None, [1]):
             with self.assertRaisesRegex(ValueError, 'exact bool'):
-                mod.require(condition, 'checked fact')
+                proof.require(condition, 'checked fact')
         for message in (123, None, b'x'):
             with self.assertRaisesRegex(ValueError, 'exact str'):
-                mod.require(True, message)
-        mod.require(True, 'checked fact')
+                proof.require(True, message)
+        proof.require(True, 'checked fact')
         with self.assertRaisesRegex(ValueError, 'checked fact'):
-            mod.require(False, 'checked fact')
+            proof.require(False, 'checked fact')
 
 
 class OffsetSizeSignTests(unittest.TestCase):
     def test_offset_rejects_negative_size(self):
-        import node115_rate_limit_coordinates as mod
-        elf = object.__new__(mod.Elf)
+        elf = object.__new__(proof.Elf)
         elf.loads = [(1, 5, 0x1000, 0x400000, 0x400000, 0x100, 0x100, 0x1000)]
         for va, size in ((0x400000, -1), (0x400100, -1),
                          (0x400164, -200), (0x400000, -(2 ** 63))):
