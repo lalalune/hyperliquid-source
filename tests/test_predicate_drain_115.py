@@ -433,6 +433,72 @@ def test_respelled_field_keys_refuse_and_unread_arms_stay_unread():
     assert transfer([100], coll, payload, lambda p: 0) is False
     assert payload == {"refcount": 2}
 
+def test_aggregate_mutation_refuses_before_any_store_or_pop():
+    # The aggregate is a callback: mutating the operands it was
+    # validated against must refuse with ValueError, not crash
+    # raw after half the stores landed or act on stale reads.
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("aggregate mutation accepted")
+
+    # Clearing the subtraction target crashed the final store
+    # with IndexError after refcount/count/append had landed.
+    payload, coll, target = make_payload(1), make_collection(), [100]
+    def clearing_aggregate(p):
+        target.clear()
+        return 5
+    refuses(lambda: transfer(target, coll, payload, clearing_aggregate))
+    assert payload == {"refcount": 1}
+    assert coll == make_collection() and target == []
+
+    # Rebinding the destination left the payload appended to a
+    # list the collection no longer holds; rewriting the
+    # target/count/refcount was overwritten from stale reads.
+    for mutate in (lambda coll, target, payload: coll.update(inline=[]),
+                   lambda coll, target, payload: target.__setitem__(0, 7),
+                   lambda coll, target, payload: coll.update(count=3),
+                   lambda coll, target, payload: payload.update(refcount=9),
+                   lambda coll, target, payload: coll["inline"].append(None)):
+        payload, coll, target = make_payload(1), make_collection(), [100]
+        def mutating_aggregate(p, mutate=mutate):
+            mutate(coll, target, payload)
+            return 5
+        refuses(lambda: transfer(target, coll, payload,
+                                 mutating_aggregate))
+        assert payload["refcount"] in (1, 9)
+        assert all(item is not payload for item in coll["inline"])
+        assert target in ([100], [7])
+
+    # Emptying list2 crashed the drain pop raw; swapping the
+    # last payload popped a node nobody transferred.
+    for mutate in ("empty", "swap", "resize"):
+        payload = make_payload(1)
+        obj = {"list2": [payload], "size": 1}
+        coll, target = make_collection(), [100]
+        def object_aggregate(p, mutate=mutate):
+            if mutate == "empty":
+                obj["list2"].clear()
+                obj["size"] = 0
+            elif mutate == "swap":
+                obj["list2"][-1] = make_payload(1)
+            else:
+                obj["size"] = 2
+            return 5
+        refuses(lambda: drain(obj, coll, target, 0, lambda o, a: 1,
+                              object_aggregate))
+        assert coll == make_collection() and target == [100]
+        assert payload == {"refcount": 1}
+
+    # Control: a non-mutating aggregate transfers as before.
+    payload, coll, target = make_payload(1), make_collection(), [100]
+    assert transfer(target, coll, payload, lambda p: 5) is True
+    assert coll["inline"] == [payload] and coll["count"] == 1
+    assert target == [95] and payload == {"refcount": 0}
+
+
 def main():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
