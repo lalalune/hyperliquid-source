@@ -292,5 +292,24 @@ class DeletedFieldControls(unittest.TestCase):
                          0x1122334455667788)
 
 
+
+class Surrogate0415Test(unittest.TestCase):
+    def test_refuses_malformed_input_0415(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            v.sat_signed('\ud800', 1, 'loc', [])
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            v.sat_signed(v.INT_MAX, 1, '\ud800', [])
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            v.sat_unsigned('\ud800', 1, 'loc', [])
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            v.sat_unsigned(v.U64, 1, '\ud800', [])
+        log = []
+        self.assertEqual(v.sat_signed(5, 3, 'loc', log), 8)
+        self.assertEqual(v.sat_signed(v.INT_MAX, 1, 'loc', log), v.INT_MAX)
+        self.assertEqual(v.sat_unsigned(5, 3, 'loc', log), 8)
+        self.assertEqual(v.sat_unsigned(v.U64, 1, 'loc', log), v.U64)
 if __name__ == "__main__":
     unittest.main()
