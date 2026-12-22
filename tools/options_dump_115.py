@@ -304,6 +304,27 @@ def should_log(logger_level, message_level):
     return logger_level <= message_level
 
 
+def _scalar(value, fmt, name):
+    # Scalar fields are read at the native width their format
+    # specifier names (%d i32, %u u32, %zu/%lu u64, %f double),
+    # like _byte above: bits outside the field are not in the
+    # object, and a bool/float/string must not alias a stored
+    # scalar (int()/float() coercion would silently truncate or
+    # parse them).
+    if fmt.endswith("%f"):
+        if type(value) not in (int, float):
+            raise ValueError("%s must be an exact number" % name)
+        return float(value)
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    if fmt.endswith(("%zu", "%lu")):
+        return value & 0xFFFFFFFFFFFFFFFF
+    value &= 0xFFFFFFFF
+    if fmt.endswith("%u"):
+        return value
+    return value - 0x100000000 if value & 0x80000000 else value
+
+
 def _py_fmt(fmt):
     """The same format string with C size specifiers Python's % lacks."""
     return fmt.replace("%zu", "%d").replace("%lu", "%d")
@@ -331,7 +352,7 @@ def dump_lines(opts):
             continue
         if line == 44:
             for i, value in enumerate(opts.get(key, [])):
-                out.append(_py_fmt(fmt) % (i, value))
+                out.append(_py_fmt(fmt) % (i, _scalar(value, "%d", key)))
             continue
         if line == 62:
             out.append(_py_fmt(fmt) % ", ".join(opts.get(key, [])))
@@ -382,10 +403,12 @@ def dump_lines(opts):
                 out.append(fmt % (value or ""))
         else:  # scalar
             if key == "blob_cache_prepopulated":
-                out.append(_py_fmt(fmt) % ("flush only" if (value or 0) == 1
+                if value is not None and type(value) is not int:
+                    raise ValueError(
+                        "%s must be an exact integer" % key)
+                out.append(_py_fmt(fmt) % ("flush only" if value == 1
                                   else "disabled"))
-            elif fmt.endswith("%f"):
-                out.append(_py_fmt(fmt) % float(value or 0))
             else:
-                out.append(_py_fmt(fmt) % int(value or 0))
+                out.append(_py_fmt(fmt) % _scalar(
+                    0 if value is None else value, fmt, key))
     return out
