@@ -403,7 +403,9 @@ def main():
     else:
         if (PACKET / "body.bin").read_bytes() != body:
             problems.append("body.bin differs from the build")
-        if json.loads((PACKET / "records.json").read_text()) != json.loads(json.dumps(doc)):
+        # Mangled-name hashes (17h...E) follow the checkout path of the probe crate; compare without them.
+        unhash = lambda text: re.sub(r"17h[0-9a-f]{16}E", "17hE", text)
+        if json.loads(unhash((PACKET / "records.json").read_text())) != json.loads(unhash(json.dumps(doc))):
             problems.append("records.json differs from the build")
     for p in problems:
         print("PROBLEM", p)
