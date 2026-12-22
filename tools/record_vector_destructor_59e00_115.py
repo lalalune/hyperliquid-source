@@ -44,7 +44,9 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        # Static message: never render the refused value, whose
+        # __repr__ could raise and mask this refusal.
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
