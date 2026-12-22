@@ -1,0 +1,117 @@
+$ python3 research/work-items/RE-010-node115-user-outcome-settle/rebuild.py --build $TMPDIR/stb2   (fresh directory, no --write: must reproduce comparison.json)
+compiled functions 2 matched FDEs 3
+build reproduces the stored result
+{"functions": 3, "bytes": 306, "raw_equal": 285, "checked_literals": 0, "callee_extent_equal": 0, "callee_extent_differs": 3, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
+
+$ python3 research/work-items/RE-010-node115-user-outcome-settle/rebuild.py   (replay against artifacts/node/115/hl-node)
+{"functions": 3, "bytes": 306, "raw_equal": 285, "checked_literals": 0, "callee_extent_equal": 0, "callee_extent_differs": 3, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
+
+$ readelf -rW artifacts/node/115/hl-node | grep 64df508   (GOT slot of the copy call in all three bodies)
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+
+$ python3 callers.py 0x28fbb90 0x57a4430 0x57a44a0 0x2c25160 0x555bee0 0x555ad20   (rel32 call scan of .text)
+0x28fbb90 ['0x2c3985c', '0x2c398a7']
+0x57a4430 ['0x5592f4a', '0x559311c']
+0x57a44a0 ['0x558ddba', '0x558df8c']
+0x2c25160 ['0x283bde4', '0x28fbbe3', '0x2c39396', '0x2c3963e']
+0x555bee0 ['0x5592991', '0x5592c96', '0x567da54', '0x57a4483']
+0x555ad20 ['0x558d801', '0x558db06', '0x567d064', '0x57a44f3']
+
+$ objdump -d -M intel --start-address=0x28fbb90 --stop-address=0x28fbb90+102 artifacts/node/115/hl-node
+ 28fbb90:	mov    rcx,QWORD PTR [rdx]
+ 28fbb93:	cmp    rcx,0x3
+ 28fbb97:	je     28fbbf3 
+ 28fbb99:	movzx  eax,BYTE PTR [rdx+0x8]
+ 28fbb9d:	cmp    ecx,0x4
+ 28fbba0:	je     28fbbf5 
+ 28fbba2:	push   r14
+ 28fbba4:	push   rbx
+ 28fbba5:	sub    rsp,0xe8
+ 28fbbac:	add    rdx,0x9
+ 28fbbb0:	mov    QWORD PTR [rsp+0x8],rcx
+ 28fbbb5:	mov    BYTE PTR [rsp+0x10],al
+ 28fbbb9:	lea    rax,[rsp+0x11]
+ 28fbbbe:	mov    rcx,rdx
+ 28fbbc1:	mov    edx,0xd7
+ 28fbbc6:	mov    rbx,rdi
+ 28fbbc9:	mov    rdi,rax
+ 28fbbcc:	mov    r14,rsi
+ 28fbbcf:	mov    rsi,rcx
+ 28fbbd2:	call   QWORD PTR [rip+0x3be3930]        # 64df508 
+ 28fbbd8:	lea    rdx,[rsp+0x8]
+ 28fbbdd:	mov    rdi,r14
+ 28fbbe0:	mov    rsi,rbx
+ 28fbbe3:	call   2c25160 
+ 28fbbe8:	add    rsp,0xe8
+ 28fbbef:	pop    rbx
+ 28fbbf0:	pop    r14
+ 28fbbf2:	ret
+ 28fbbf3:	mov    al,0x25
+ 28fbbf5:	ret
+
+$ objdump -d -M intel --start-address=0x57a4430 --stop-address=0x57a4430+102 artifacts/node/115/hl-node
+ 57a4430:	mov    rcx,QWORD PTR [rdx]
+ 57a4433:	cmp    rcx,0x3
+ 57a4437:	je     57a4493 
+ 57a4439:	movzx  eax,BYTE PTR [rdx+0x8]
+ 57a443d:	cmp    ecx,0x4
+ 57a4440:	je     57a4495 
+ 57a4442:	push   r14
+ 57a4444:	push   rbx
+ 57a4445:	sub    rsp,0xe8
+ 57a444c:	add    rdx,0x9
+ 57a4450:	mov    QWORD PTR [rsp+0x8],rcx
+ 57a4455:	mov    BYTE PTR [rsp+0x10],al
+ 57a4459:	lea    rax,[rsp+0x11]
+ 57a445e:	mov    rcx,rdx
+ 57a4461:	mov    edx,0xd7
+ 57a4466:	mov    rbx,rdi
+ 57a4469:	mov    rdi,rax
+ 57a446c:	mov    r14,rsi
+ 57a446f:	mov    rsi,rcx
+ 57a4472:	call   QWORD PTR [rip+0xd3b090]        # 64df508 
+ 57a4478:	lea    rdx,[rsp+0x8]
+ 57a447d:	mov    rdi,r14
+ 57a4480:	mov    rsi,rbx
+ 57a4483:	call   555bee0 
+ 57a4488:	add    rsp,0xe8
+ 57a448f:	pop    rbx
+ 57a4490:	pop    r14
+ 57a4492:	ret
+ 57a4493:	mov    al,0x25
+ 57a4495:	ret
+
+$ objdump -d -M intel --start-address=0x57a44a0 --stop-address=0x57a44a0+102 artifacts/node/115/hl-node
+ 57a44a0:	mov    rcx,QWORD PTR [rdx]
+ 57a44a3:	cmp    rcx,0x3
+ 57a44a7:	je     57a4503 
+ 57a44a9:	movzx  eax,BYTE PTR [rdx+0x8]
+ 57a44ad:	cmp    ecx,0x4
+ 57a44b0:	je     57a4505 
+ 57a44b2:	push   r14
+ 57a44b4:	push   rbx
+ 57a44b5:	sub    rsp,0xe8
+ 57a44bc:	add    rdx,0x9
+ 57a44c0:	mov    QWORD PTR [rsp+0x8],rcx
+ 57a44c5:	mov    BYTE PTR [rsp+0x10],al
+ 57a44c9:	lea    rax,[rsp+0x11]
+ 57a44ce:	mov    rcx,rdx
+ 57a44d1:	mov    edx,0xd7
+ 57a44d6:	mov    rbx,rdi
+ 57a44d9:	mov    rdi,rax
+ 57a44dc:	mov    r14,rsi
+ 57a44df:	mov    rsi,rcx
+ 57a44e2:	call   QWORD PTR [rip+0xd3b020]        # 64df508 
+ 57a44e8:	lea    rdx,[rsp+0x8]
+ 57a44ed:	mov    rdi,r14
+ 57a44f0:	mov    rsi,rbx
+ 57a44f3:	call   555ad20 
+ 57a44f8:	add    rsp,0xe8
+ 57a44ff:	pop    rbx
+ 57a4500:	pop    r14
+ 57a4502:	ret
+ 57a4503:	mov    al,0x25
+ 57a4505:	ret
+
+$ overlaps.py   (prints overlapping node115 windows; none)
+rc=0
