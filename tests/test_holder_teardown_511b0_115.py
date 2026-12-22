@@ -381,3 +381,57 @@ def test_exact_documented_key_sets():
     record["inline_count"] = 1
     holder["records"] = [record]
     assert teardown_holder(holder) == []
+
+
+def test_refusals_do_not_repr_the_refused_value():
+    # A malformed shape whose __repr__ raises must still refuse
+    # with the documented ValueError: the refusal messages used
+    # to format the refused value with %r, so its repr escaped
+    # as RuntimeError from the qword, exact-dict and snapshot
+    # gates alike, before any event or mutation.
+    class EvilRepr:
+        def __repr__(self):
+            raise RuntimeError("repr must not run")
+
+    evil = EvilRepr()
+    holder = empty_holder()
+    holder["tail_scalar"] = evil
+    try:
+        teardown_holder(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("exploding-repr tail accepted")
+    assert holder["tail_scalar"] is evil
+    assert "phase2_heap_cleared" not in holder
+
+    for bad_holder in (evil,):
+        try:
+            teardown_holder(bad_holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("exploding-repr holder accepted")
+
+    holder = empty_holder()
+    holder["records"] = evil
+    try:
+        teardown_holder(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("exploding-repr records accepted")
+
+    # Nested: an extra key carrying the evil value made the
+    # exact-dict refusal repr the whole holder dict.
+    holder = empty_holder()
+    holder["extra"] = evil
+    try:
+        teardown_holder(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("exploding-repr extra key accepted")
+
+    # Control: a well-formed holder still tears down silently.
+    assert teardown_holder(empty_holder()) == []
