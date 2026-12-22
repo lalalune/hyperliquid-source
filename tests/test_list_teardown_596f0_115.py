@@ -162,3 +162,39 @@ def test_bad_count_refused_before_node_walk():
         except ValueError:
             continue
         raise AssertionError("accepted %r" % (holder,))
+
+
+def test_holder_refusal_does_not_render_holder():
+    # The exact-map refusal must not %r-render the holder: an
+    # exploding __repr__ (on the holder, a respelled key or an
+    # extra field's value) turned the ValueError into a foreign
+    # RuntimeError.
+    class BoomDict(dict):
+        def __repr__(self):
+            raise RuntimeError("boom-repr")
+
+    class BoomKey(str):
+        def __repr__(self):
+            raise RuntimeError("boom-repr")
+
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("boom-repr")
+
+    for holder in (
+            BoomDict(nodes=0, count=0, buffer_inline=True),
+            {BoomKey("nodes"): 0, "count": 0, "buffer_inline": True},
+            Boom(),
+            {"nodes": 0, "count": 0, "buffer_inline": True,
+             "extra": Boom()}):
+        try:
+            list_teardown(holder)
+        except ValueError as exc:
+            str(exc).encode()  # refusal message stays encodable
+        else:
+            raise AssertionError("malformed holder did not raise")
+    # Control: a well-formed holder is unchanged.
+    assert list_teardown(
+        {"nodes": 1, "count": 1, "buffer_inline": True}) == [
+        ("free_node", 0x18), ("memset_buffer", 8),
+        ("clear_list_slots",)]
