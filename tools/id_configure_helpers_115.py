@@ -54,6 +54,17 @@ def _byte(value, name):
 def _exact_str(value, name):
     if type(value) is not str:
         raise ValueError("%s must be an exact string" % name)
+    # The native strings are byte strings: a lone surrogate is
+    # exact text but has no UTF-8 byte spelling, so it cannot
+    # be the content of any std::string the model reads or
+    # returns (input/id/.bss names, map keys/values, Status
+    # message). Refuse it at the same read points instead of
+    # carrying a name no native caller could have produced.
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError(
+            "%s must be UTF-8 encodable text" % name) from None
     return value
 
 
