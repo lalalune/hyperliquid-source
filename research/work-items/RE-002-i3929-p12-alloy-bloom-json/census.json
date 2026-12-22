@@ -1,0 +1,664 @@
+{
+ "crate": "p12_bloom_json",
+ "windows_total": 8,
+ "bytes_total": 3168,
+ "raw_equal_bytes": 2954,
+ "windows": [
+  {
+   "start": 43559520,
+   "end": 43559984,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "alloy-primitives 1.6.1 Serialize for FixedBytes<8> (B64), serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x-prefixed const-hex encode; every caller writes the nonce key)",
+   "mangled": "_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$9serialize17hb4e422b655912035E",
+   "kind": "b64",
+   "offset": 0,
+   "body_sha256": "312ecc747614c342f64b9e624baede551b3eb022fd0e87d72614fdf86bee9af3",
+   "target_body_sha256": "4ee6c351a4d9e2ef7dfba59233e6b1911063ae8a2698ecdf76495aac7c76d03e",
+   "raw_equal_bytes": 437,
+   "relocations": [
+    {
+     "offset": 28,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 66,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 321,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 366,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 424,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 454,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "operands": {
+    "function": 4,
+    "got-function": 1,
+    "got-other": 1,
+    "plt-or-data": 1
+   },
+   "literals": [],
+   "callees": [
+    {
+     "offset": 321,
+     "symbol": "_ZN9const_hex4arch3x8612encode_ssse317hf3f99f4165bab459E",
+     "target": "0x2a31790"
+    },
+    {
+     "offset": 366,
+     "symbol": "_ZN10serde_json3ser27format_escaped_str_contents17heb1d143167c837fcE.llvm.143564995389090273",
+     "target": "0x25bf330"
+    },
+    {
+     "offset": 424,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb6db2afab5757e8eE",
+     "target": "0x231e050"
+    },
+    {
+     "offset": 454,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb6db2afab5757e8eE",
+     "target": "0x231e050"
+    }
+   ]
+  },
+  {
+   "start": 43565504,
+   "end": 43565832,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "alloy-primitives 1.6.1 Serialize for FixedBytes<256> (Bloom), serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x-prefixed const-hex encode; every caller writes the logsBloom key)",
+   "mangled": "_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$9serialize17h62f5f7aac32ae2c1E",
+   "kind": "bloom",
+   "offset": 464,
+   "body_sha256": "ca53936477615f2a7db017f90772f9784cb8bd6f208f307719b2546db2c7bd5b",
+   "target_body_sha256": "16590dcb9f7982340ee6ee464b2a4d3b47b6dc169c6d0bd64e694002a0fb196e",
+   "raw_equal_bytes": 297,
+   "relocations": [
+    {
+     "offset": 35,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 49,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 76,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 157,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 180,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 288,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 318,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "operands": {
+    "function": 4,
+    "got-external": 1,
+    "got-function": 1,
+    "got-other": 1,
+    "plt-or-data": 1
+   },
+   "literals": [],
+   "callees": [
+    {
+     "offset": 180,
+     "symbol": "_ZN9const_hex4arch3x8612encode_ssse317hf3f99f4165bab459E",
+     "target": "0x2a31790"
+    },
+    {
+     "offset": 225,
+     "symbol": "_ZN10serde_json3ser27format_escaped_str_contents17heb1d143167c837fcE.llvm.143564995389090273",
+     "target": "0x25bf330"
+    },
+    {
+     "offset": 288,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb6db2afab5757e8eE",
+     "target": "0x231e050"
+    },
+    {
+     "offset": 318,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb6db2afab5757e8eE",
+     "target": "0x231e050"
+    }
+   ]
+  },
+  {
+   "start": 64224064,
+   "end": 64224392,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "alloy-primitives 1.6.1 Serialize for FixedBytes<256> (Bloom), serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x-prefixed const-hex encode; every caller writes the logsBloom key)",
+   "mangled": "_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$9serialize17h62f5f7aac32ae2c1E",
+   "kind": "bloom",
+   "offset": 464,
+   "body_sha256": "ca53936477615f2a7db017f90772f9784cb8bd6f208f307719b2546db2c7bd5b",
+   "target_body_sha256": "a6268a7d058a715f68923c9e6ce676e0f41106c692925e93cf2fbf312c8652a9",
+   "raw_equal_bytes": 300,
+   "relocations": [
+    {
+     "offset": 35,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 49,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 76,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 157,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 180,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 288,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 318,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "operands": {
+    "function": 4,
+    "got-external": 1,
+    "got-function": 1,
+    "got-other": 1,
+    "plt-or-data": 1
+   },
+   "literals": [],
+   "callees": [
+    {
+     "offset": 180,
+     "symbol": "_ZN9const_hex4arch3x8612encode_ssse317hf3f99f4165bab459E",
+     "target": "0x47358a0"
+    },
+    {
+     "offset": 225,
+     "symbol": "_ZN10serde_json3ser27format_escaped_str_contents17heb1d143167c837fcE.llvm.143564995389090273",
+     "target": "0x46708b0"
+    },
+    {
+     "offset": 288,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb6db2afab5757e8eE",
+     "target": "0x43bd910"
+    },
+    {
+     "offset": 318,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb6db2afab5757e8eE",
+     "target": "0x43bd910"
+    }
+   ]
+  },
+  {
+   "start": 64228992,
+   "end": 64229456,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "alloy-primitives 1.6.1 Serialize for FixedBytes<8> (B64), serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x-prefixed const-hex encode; every caller writes the nonce key)",
+   "mangled": "_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$9serialize17hb4e422b655912035E",
+   "kind": "b64",
+   "offset": 0,
+   "body_sha256": "312ecc747614c342f64b9e624baede551b3eb022fd0e87d72614fdf86bee9af3",
+   "target_body_sha256": "43baf018b0f9a32e01e43996887fcf5ae2614c402e56100bd5c1b8de51e5fb6d",
+   "raw_equal_bytes": 440,
+   "relocations": [
+    {
+     "offset": 28,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 66,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 321,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 366,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 424,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 454,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "operands": {
+    "function": 4,
+    "got-function": 1,
+    "got-other": 1,
+    "plt-or-data": 1
+   },
+   "literals": [],
+   "callees": [
+    {
+     "offset": 321,
+     "symbol": "_ZN9const_hex4arch3x8612encode_ssse317hf3f99f4165bab459E",
+     "target": "0x47358a0"
+    },
+    {
+     "offset": 366,
+     "symbol": "_ZN10serde_json3ser27format_escaped_str_contents17heb1d143167c837fcE.llvm.143564995389090273",
+     "target": "0x46708b0"
+    },
+    {
+     "offset": 424,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb6db2afab5757e8eE",
+     "target": "0x43bd910"
+    },
+    {
+     "offset": 454,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb6db2afab5757e8eE",
+     "target": "0x43bd910"
+    }
+   ]
+  },
+  {
+   "start": 81974816,
+   "end": 81975280,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "alloy-primitives 1.6.1 Serialize for FixedBytes<8> (B64), serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x-prefixed const-hex encode; every caller writes the nonce key)",
+   "mangled": "_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$9serialize17hb4e422b655912035E",
+   "kind": "b64",
+   "offset": 0,
+   "body_sha256": "312ecc747614c342f64b9e624baede551b3eb022fd0e87d72614fdf86bee9af3",
+   "target_body_sha256": "9e96d857aac33bd8351abca316e3540ac84ecd42c89fffca5fd1cf282299e435",
+   "raw_equal_bytes": 440,
+   "relocations": [
+    {
+     "offset": 28,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 66,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 321,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 366,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 424,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 454,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "operands": {
+    "function": 4,
+    "got-function": 1,
+    "got-other": 1,
+    "plt-or-data": 1
+   },
+   "literals": [],
+   "callees": [
+    {
+     "offset": 321,
+     "symbol": "_ZN9const_hex4arch3x8612encode_ssse317hf3f99f4165bab459E",
+     "target": "0x4ef75a0"
+    },
+    {
+     "offset": 366,
+     "symbol": "_ZN10serde_json3ser27format_escaped_str_contents17heb1d143167c837fcE.llvm.143564995389090273",
+     "target": "0x50a3510"
+    },
+    {
+     "offset": 424,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb6db2afab5757e8eE",
+     "target": "0x5963a10"
+    },
+    {
+     "offset": 454,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb6db2afab5757e8eE",
+     "target": "0x5963a10"
+    }
+   ]
+  },
+  {
+   "start": 81978816,
+   "end": 81979144,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "alloy-primitives 1.6.1 Serialize for FixedBytes<256> (Bloom), serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x-prefixed const-hex encode; every caller writes the logsBloom key)",
+   "mangled": "_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$9serialize17h62f5f7aac32ae2c1E",
+   "kind": "bloom",
+   "offset": 464,
+   "body_sha256": "ca53936477615f2a7db017f90772f9784cb8bd6f208f307719b2546db2c7bd5b",
+   "target_body_sha256": "b6dd773e07e8401b597c158a1ff5b88f20c5e07f4fe6cd9f998944f5ca1fac2b",
+   "raw_equal_bytes": 300,
+   "relocations": [
+    {
+     "offset": 35,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 49,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 76,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 157,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 180,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 288,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 318,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "operands": {
+    "function": 4,
+    "got-external": 1,
+    "got-function": 1,
+    "got-other": 1,
+    "plt-or-data": 1
+   },
+   "literals": [],
+   "callees": [
+    {
+     "offset": 180,
+     "symbol": "_ZN9const_hex4arch3x8612encode_ssse317hf3f99f4165bab459E",
+     "target": "0x4ef75a0"
+    },
+    {
+     "offset": 225,
+     "symbol": "_ZN10serde_json3ser27format_escaped_str_contents17heb1d143167c837fcE.llvm.143564995389090273",
+     "target": "0x50a3510"
+    },
+    {
+     "offset": 288,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb6db2afab5757e8eE",
+     "target": "0x5963a10"
+    },
+    {
+     "offset": 318,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb6db2afab5757e8eE",
+     "target": "0x5963a10"
+    }
+   ]
+  },
+  {
+   "start": 81980256,
+   "end": 81980584,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "alloy-primitives 1.6.1 Serialize for FixedBytes<256> (Bloom), serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x-prefixed const-hex encode; every caller writes the logsBloom key)",
+   "mangled": "_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$9serialize17h62f5f7aac32ae2c1E",
+   "kind": "bloom",
+   "offset": 464,
+   "body_sha256": "ca53936477615f2a7db017f90772f9784cb8bd6f208f307719b2546db2c7bd5b",
+   "target_body_sha256": "52bebbee4010188edef41c8af07eaa11d4feff215aff9c441c402c53c6735a61",
+   "raw_equal_bytes": 300,
+   "relocations": [
+    {
+     "offset": 35,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 49,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 76,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 157,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 180,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 225,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 288,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 318,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "operands": {
+    "function": 4,
+    "got-external": 1,
+    "got-function": 1,
+    "got-other": 1,
+    "plt-or-data": 1
+   },
+   "literals": [],
+   "callees": [
+    {
+     "offset": 180,
+     "symbol": "_ZN9const_hex4arch3x8612encode_ssse317hf3f99f4165bab459E",
+     "target": "0x4ef75a0"
+    },
+    {
+     "offset": 225,
+     "symbol": "_ZN10serde_json3ser27format_escaped_str_contents17heb1d143167c837fcE.llvm.143564995389090273",
+     "target": "0x50a3510"
+    },
+    {
+     "offset": 288,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb6db2afab5757e8eE",
+     "target": "0x5963a10"
+    },
+    {
+     "offset": 318,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb6db2afab5757e8eE",
+     "target": "0x5963a10"
+    }
+   ]
+  },
+  {
+   "start": 81981472,
+   "end": 81981936,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "alloy-primitives 1.6.1 Serialize for FixedBytes<8> (B64), serde_json Serializer<&mut Vec<u8>, PrettyFormatter> (0x-prefixed const-hex encode; every caller writes the nonce key)",
+   "mangled": "_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$9serialize17hb4e422b655912035E",
+   "kind": "b64",
+   "offset": 0,
+   "body_sha256": "312ecc747614c342f64b9e624baede551b3eb022fd0e87d72614fdf86bee9af3",
+   "target_body_sha256": "0fe98d816e91567e774f8d8d711c4e67a9a660b302616914ae254fe6eedb2ef1",
+   "raw_equal_bytes": 440,
+   "relocations": [
+    {
+     "offset": 28,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 66,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 321,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 366,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 424,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 454,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "operands": {
+    "function": 4,
+    "got-function": 1,
+    "got-other": 1,
+    "plt-or-data": 1
+   },
+   "literals": [],
+   "callees": [
+    {
+     "offset": 321,
+     "symbol": "_ZN9const_hex4arch3x8612encode_ssse317hf3f99f4165bab459E",
+     "target": "0x4ef75a0"
+    },
+    {
+     "offset": 366,
+     "symbol": "_ZN10serde_json3ser27format_escaped_str_contents17heb1d143167c837fcE.llvm.143564995389090273",
+     "target": "0x50a3510"
+    },
+    {
+     "offset": 424,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb6db2afab5757e8eE",
+     "target": "0x5963a10"
+    },
+    {
+     "offset": 454,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hb6db2afab5757e8eE",
+     "target": "0x5963a10"
+    }
+   ]
+  }
+ ]
+}
