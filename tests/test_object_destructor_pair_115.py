@@ -229,6 +229,38 @@ def test_respelled_field_keys_refuse_before_effects():
             assert obj.array_deleted is False and obj.freed is False
 
 
+def test_decimal_fraction_complex_array_spellings_refuse():
+    # Decimal/Fraction/complex spellings compare equal to the
+    # integer pointer they alias exactly as floats do, and a
+    # zero spelling is not the null qword: Decimal(0) array
+    # used to read as a live array and run delete[] instead of
+    # refusing like 0.0, before any teardown side effect.
+    from decimal import Decimal
+    from fractions import Fraction
+
+    for bad in (Decimal(0), Fraction(0), complex(0),
+                Decimal(1), Fraction(1), 1 + 0j):
+        for fn in (destroy, deleting_destroy):
+            obj = Object(array=bad, member="m")
+            events = []
+            try:
+                fn(obj, events, _member_stub)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(
+                    "numeric array spelling accepted: %r" % (bad,))
+            assert events == [] and obj.vptr is None
+            assert obj.array_deleted is False and obj.freed is False
+    # Exact int/str/None controls are unchanged.
+    obj = Object(array=0, member="m")
+    destroy(obj, [], _member_stub)
+    assert obj.array_deleted is False
+    obj = Object(array="arr", member="m")
+    destroy(obj, [], _member_stub)
+    assert obj.array_deleted is True
+
+
 def _run():
     tests = [
         test_base_installs_vptr,
@@ -246,6 +278,7 @@ def _run():
         test_exact_object_refuses_lying_subclass,
         test_deleted_modelled_fields_refuse_before_effects,
         test_respelled_field_keys_refuse_before_effects,
+        test_decimal_fraction_complex_array_spellings_refuse,
     ]
     for fn in tests:
         fn()
