@@ -283,6 +283,38 @@ def test_exact_pass_object_and_stored_fields_required():
     # The exact object with stored fields still runs.
     assert fresh(0, 0).run() == []
 
+def test_respelled_stored_fields_refuse():
+    # A str-subclass key hash-equal to a field name is not the
+    # stored field: getattr found it, so count/cursor/slots
+    # nobody stored under the exact name drove the pass.
+    class Resp(str):
+        pass
+
+    def expect_raises(fn, label):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
+
+    for field in ("count", "f30", "inline", "heap", "groups"):
+        obj = fresh(3, 1)
+        obj.__dict__ = {Resp(k) if k == field else k: v
+                        for k, v in obj.__dict__.items()}
+        expect_raises(obj.run,
+                      "respelled %s field did not raise" % field)
+        # Refusal mutates nothing and adds no exact key.
+        assert obj.__dict__[Resp(field)] is not None
+        assert all(type(k) is not str or k != field
+                   for k in obj.__dict__)
+    # All fields respelled at once refuse too; exact still runs.
+    obj = fresh(3, 1)
+    obj.__dict__ = {Resp(k): v for k, v in obj.__dict__.items()}
+    expect_raises(obj.run, "all-respelled fields did not raise")
+    assert fresh(3, 1).run()
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
