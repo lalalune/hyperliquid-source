@@ -977,6 +977,14 @@ def sip_round(v0, v1, v2, v3):
 
 
 def siphash(k0, k1, data, c=1, d=3, length_byte=True, swap_keys=False, xor_ff=0xff):
+    if (type(k0) is not int or type(k1) is not int
+            or not 0 <= k0 <= U64 or not 0 <= k1 <= U64
+            or type(data) is not bytes
+            or type(c) is not int or type(d) is not int or c < 0 or d < 0
+            or type(length_byte) is not bool or type(swap_keys) is not bool
+            or type(xor_ff) is not int or not 0 <= xor_ff <= 0xff):
+        raise ValueError('siphash requires exact qword keys, bytes data, '
+                         'exact round counts/flags and a byte xor_ff')
     if swap_keys:
         k0, k1 = k1, k0
     v0, v1, v2, v3 = k0 ^ SIP_CONST[0], k1 ^ SIP_CONST[1], k0 ^ SIP_CONST[2], k1 ^ SIP_CONST[3]
