@@ -176,6 +176,8 @@ CASES = {2: 0x2cde67c, 3: 0x2cdf519}
 def read_va(data, va, size):
     if type(va) is not int or type(size) is not int:
         raise ValueError('read_va requires exact int va/size')
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read_va requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -187,6 +189,8 @@ def read_va(data, va, size):
 def rip_target(data, va, prefix, length):
     if type(va) is not int or type(prefix) is not bytes or type(length) is not int:
         raise ValueError('rip_target requires exact int va/length and bytes prefix')
+    if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
+        raise ValueError('rip_target requires exact bytes data/prefix and int va/length')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -194,6 +198,8 @@ def rip_target(data, va, prefix, length):
 
 
 def relative_relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relative_relocations requires exact bytes data')
     rel = {}
     for sec in sections(data):
         if sec['type'] != 4:
@@ -216,6 +222,8 @@ def frame_of(fdes, va):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')

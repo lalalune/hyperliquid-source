@@ -118,5 +118,18 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class ExactDataControls(unittest.TestCase):
+    def test_exact_data_types(self):
+        class FdesList(list): pass
+        for fn, args in ((packet.read_va, (bytearray(64), 0, 1)),
+                         (packet.rip_target, (bytearray(64), 0, b'\xe8', 5)),
+                         (packet.relative_relocations, (bytearray(64),)),
+                         (packet.bind, (bytearray(64), [])),
+                         (packet.bind, (bytes(64), FdesList()))):
+            with self.assertRaises(ValueError):
+                fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
