@@ -526,6 +526,9 @@ def time_operands(image):
 
 
 def hour_case(n, top, factor, bits, limit):
+    require(type(n) is int and type(top) is int and type(factor) is int
+            and type(bits) is int and type(limit) is int,
+            'hour_case requires exact int operands')
     require(0 <= n < (1 << 32), 'hour input outside u32')
     if n >= top:
         return 'overflow_diagnostic', '', ''
