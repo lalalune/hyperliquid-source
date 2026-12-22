@@ -400,6 +400,36 @@ def test_exact_documented_key_sets():
     assert obj["f28"] == SENTINEL
 
 
+def test_exact_scan_record_pair():
+    # A scan record is the documented 16-byte pair: list/dict
+    # spellings, a tuple subclass, and a 3-tuple all refuse before
+    # the collection/minimum clear; a record past the total and an
+    # exact pair stay as before.
+    class LyingTuple(tuple):
+        def __getitem__(self, index):
+            return (0, make_element(0, 5))[index]
+
+    for record in ([0, make_element(0, 5)],
+                   (0, make_element(0, 5), "extra"),
+                   {0: 0, 1: make_element(0, 5)},
+                   LyingTuple((999, make_element(0, 99)))):
+        obj = make_obj(f28=50, f30=10, coll_size=1,
+                       coll_inline=[rec(3)], scan_inline=[record],
+                       scan_extra=1)
+        try:
+            recompute(obj)
+        except ThresholdStoreError:
+            pass
+        else:
+            raise AssertionError(f"accepted scan record {record!r}")
+        assert obj["coll_size"] == 1 and obj["f28"] == 50
+    obj = make_obj(f28=50, f30=10,
+                   scan_inline=[rec(5), [0, make_element(0, 1)]],
+                   scan_extra=1)
+    recompute(obj)
+    assert collection(obj) == [rec(5)] and obj["f28"] == SENTINEL
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
