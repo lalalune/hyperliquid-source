@@ -257,12 +257,21 @@ def va_bytes(data, secs, va, size):
                    or type(s.get('size')) is not int
                    or type(s.get('offset')) is not int for s in secs)):
         raise ValueError('exact bytes data, section entries and int va/size required')
+    if (va < 0 or size < 0
+            or any(s['address'] < 0 or s['size'] < 0
+                   or s['offset'] < 0 for s in secs)):
+        raise ValueError('exact non-negative va/size and '
+                         'section fields required')
     for s in secs:
         if (s['type'] != 8 and s['address'] <= va
-                < s['address'] + s['size']):
+                < s['address'] + s['size']
+                and va + size <= s['address'] + s['size']):
             off = s['offset'] + (va - s['address'])
+            if off + size > len(data):
+                continue
             return data[off:off + size]
-    raise ValueError(f'va {va:#x} not in a file-backed section')
+    raise ValueError(f'va {va:#x} range not fully in a '
+                     'file-backed section')
 
 
 def offset_of(data, secs, va):
@@ -274,10 +283,18 @@ def offset_of(data, secs, va):
                    or type(s.get('size')) is not int
                    or type(s.get('offset')) is not int for s in secs)):
         raise ValueError('exact bytes data, section entries and int va required')
+    if (va < 0
+            or any(s['address'] < 0 or s['size'] < 0
+                   or s['offset'] < 0 for s in secs)):
+        raise ValueError('exact non-negative va and section '
+                         'fields required')
     for s in secs:
         if (s['type'] != 8 and s['address'] <= va
                 < s['address'] + s['size']):
-            return s['offset'] + (va - s['address'])
+            off = s['offset'] + (va - s['address'])
+            if off >= len(data):
+                continue
+            return off
     raise ValueError(f'va {va:#x} not in a file-backed section')
 
 
