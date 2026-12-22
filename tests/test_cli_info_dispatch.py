@@ -103,3 +103,32 @@ class CliInfoDispatchPacketTests(unittest.TestCase):
             subject.compare(extra, self.recorded)
         with self.assertRaises(AssertionError):
             subject.require_digest('0' * 64, 'control')
+        # Exact identity types: subclasses must not alias the guards.
+        class EvilStr(str):
+            def __eq__(self, other):
+                return True
+
+            def __ne__(self, other):
+                return False
+
+            __hash__ = str.__hash__
+
+        class EvilDict(dict):
+            pass
+
+        class EvilKey(str):
+            pass
+
+        with self.assertRaises(AssertionError):
+            subject.require_digest(EvilStr('0' * 64), 'control')
+        with self.assertRaises(AssertionError):
+            subject.compare(EvilDict(self.recorded), self.recorded)
+        evil_keyed = {EvilKey(key): value
+                      for key, value in self.recorded.items()}
+        with self.assertRaises(AssertionError):
+            subject.compare(evil_keyed, self.recorded)
+        # Controls: exact types still pass both guards.
+        self.assertEqual(
+            subject.require_digest(subject.TARGET_SHA256, 'control'),
+            subject.TARGET_SHA256)
+        subject.compare(dict(self.recorded), self.recorded)
