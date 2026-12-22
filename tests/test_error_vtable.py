@@ -216,5 +216,47 @@ class ReadExactTests(_ut.TestCase):
         ns["read"](b"\x01\x02\x03\x04", 0, 2)
 
 
+class _I(int):
+    pass
+
+
+class _S(str):
+    pass
+
+
+def _load_decode_export():
+    src = (_Path(__file__).resolve().parents[1] / "tools"
+           / "error_vtable.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef)
+             and n.name == "decode_export"]
+    assert len(nodes) == 1
+    ns = {"BODIES": {"body": 0x1000}, "PIN_STARTS": {},
+          "require": lambda c, msg: (
+              (_ for _ in ()).throw(ValueError(msg))
+              if not c else None)}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]),
+                 "error_vtable.py", "exec"), ns)
+    return ns["decode_export"]
+
+
+class DecodeExportExactTests(_ut.TestCase):
+    def test_decode_export_exact(self):
+        decode = _load_decode_export()
+        asm = " 1000:\t90 90\n"
+        decode(asm, 0x1000, 0x1002, b"\x90\x90")
+        for args in [(_S(asm), 0x1000, 0x1002, b"\x90\x90"),
+                     (asm, _I(0x1000), 0x1002, b"\x90\x90"),
+                     (asm, 0x1000, True, b"\x90\x90"),
+                     (asm, 0x1000, _I(0x1002), b"\x90\x90"),
+                     (asm, 0x1000, 0x1002, bytearray(b"\x90\x90")),
+                     (asm, 0x1000, 0x1002, [0x90, 0x90]),
+                     (asm, 0x1000, 0x1003, b"\x90\x90"),
+                     (asm, -1, 0x1002, b"\x90\x90")]:
+            with self.assertRaisesRegex(ValueError, "decode_export"):
+                decode(*args)
+
+
 if __name__ == '__main__':
     unittest.main()
