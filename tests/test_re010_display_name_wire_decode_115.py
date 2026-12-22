@@ -104,5 +104,17 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_negative_va_and_nonpositive_size_rejected(self):
+        secs = [{'type': 1, 'address': 0x1000, 'size': 10, 'offset': 0}]
+        self.assertEqual(profile.read_va(b'0123456789', secs, 0x1002, 3), b'234')
+        for fn, args in ((profile.va_to_offset, (b'0123456789', secs, 0x1002, -3)),
+                         (profile.va_to_offset, (b'0123456789', secs, 0x1002, 0)),
+                         (profile.read_va, (b'0123456789', secs, 0x1002, -3)),
+                         (profile.read_va, (b'0123456789', secs, 0x1002, 0)),
+                         (profile.va_to_offset, (b'0123456789',
+                          [{'type': 1, 'address': -10, 'size': 20, 'offset': 10}], -2, 3))):
+            with self.assertRaisesRegex(ValueError, 'non-negative int va and positive int size'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
