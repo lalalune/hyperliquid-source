@@ -291,5 +291,17 @@ class ExpectExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             expect(None, False, "checked fact")
 
+
+class Surrogate0315Test(unittest.TestCase):
+    def test_refuses_malformed_input_0315(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            T.memcmp_result('\ud800', '\ud800')
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            T.memcmp_result(b'a', '\ud800')
+        self.assertEqual(T.memcmp_result(b'\x02', b'\x01'), 1)
+        self.assertEqual(T.memcmp_result(bytearray(b'a'), b'a'), 0)
 if __name__ == "__main__":
     unittest.main()
