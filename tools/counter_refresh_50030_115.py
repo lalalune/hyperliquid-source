@@ -40,6 +40,16 @@ def _qword(value, name):
     return _exact(value, name) & MASK
 
 
+def _qword_value(value, name):
+    # Arithmetic operands are stored/produced qwords, not cmp operands:
+    # a negative or over-width spelling has no native qword identity
+    # and must not alias one through the wrapping arithmetic below.
+    value = _exact(value, name)
+    if not 0 <= value <= MASK:
+        raise ValueError("%s must be a qword" % name)
+    return value
+
+
 def _phase_b(counter, ops, slot_c8, waiter_byte):
     """Run phase B; return (counter, exit, ops)."""
     if _qword(slot_c8, "slot_c8") != KNOWN_HANDLER:
@@ -67,8 +77,8 @@ def refresh(counter, flag20, flag21, flag22, sub38, sub28, producer_value,
         # +0x98 at 0x5d5012b. This arm never tests the producer identity.
         slot_c8 = _qword(slot_c8, "slot_c8")
         _qword(slot98, "slot98")
-        adjusted = (_exact(producer_value, "producer_value")
-                    - _exact(sub38, "sub38")) & MASK
+        adjusted = (_qword_value(producer_value, "producer_value")
+                    - _qword_value(sub38, "sub38")) & MASK
         ops.append(("producer_null_path", adjusted, "computed_unconsumed"))
         return _phase_b(None, ops, slot_c8, waiter_byte)
     # Phase A.
@@ -77,11 +87,11 @@ def refresh(counter, flag20, flag21, flag22, sub38, sub28, producer_value,
         ops.append(("producer", "delegate"))
     else:
         ops.append(("producer", "direct"))
-    result = _exact(producer_value, "producer_value")
+    result = _qword_value(producer_value, "producer_value")
     if flag20 == 0:
         flag21 = _byte(flag21, "flag21")
-        result += _exact(counter, "counter")
-    counter = (result - _exact(sub38, "sub38")) & MASK
+        result += _qword_value(counter, "counter")
+    counter = (result - _qword_value(sub38, "sub38")) & MASK
     flag22 = _byte(flag22, "flag22")
     if flag20 != 0:
         flag21 = _byte(flag21, "flag21")
@@ -89,7 +99,7 @@ def refresh(counter, flag20, flag21, flag22, sub38, sub28, producer_value,
     # second store at 0x5d50092, including when sub28 is zero.
     ops.append(("store", counter))
     if flag22:
-        counter = (counter - _exact(sub28, "sub28")) & MASK
+        counter = (counter - _qword_value(sub28, "sub28")) & MASK
         ops.append(("store", counter))
     if flag21 == 0:
         return counter, "return", ops
