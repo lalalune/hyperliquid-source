@@ -149,6 +149,36 @@ class TestMutexesReset(unittest.TestCase):
                     if any(x < b and a < y for x, y in V.MY_RANGES)]
         self.assertEqual(overlaps, [])
 
+    def test_rela_helpers_require_exact_native_types(self):
+        class IntSubclass(int):
+            pass
+
+        buf = bytearray(16384)
+        buf[-8192:-8184] = struct.pack("<Q", 0xDEADBEEF)
+        buf[0:8] = struct.pack("<Q", 0x1122334455667788)
+        data = bytes(buf)
+        # Control: exact qword VA reads the mapped file offset.
+        self.assertEqual(V.runtime_value(data, {}, 0x2000),
+                         0x1122334455667788)
+        self.assertEqual(V.runtime_value(data, {0x3000: -8}, 0x3000), -8)
+        # VA below the 0x2000 mapping base must not wrap to the tail.
+        for bad_va in (0, 0x1FF8, True, IntSubclass(0x3000), 1 << 64, -8):
+            with self.assertRaises((TypeError, ValueError)):
+                V.runtime_value(data, {1: 42, 1 << 64: 43, 0x3000: 44},
+                                bad_va)
+        with self.assertRaises(TypeError):
+            V.runtime_value(bytearray(data), {}, 0x2000)
+        with self.assertRaises(ValueError):
+            V.runtime_value(data, {0x3000: True}, 0x3000)
+        with self.assertRaises(ValueError):
+            V.runtime_value(data, {0x3000: 1 << 63}, 0x3000)
+        with self.assertRaises(ValueError):
+            V.runtime_value(data, {}, 0x2000 + len(data))
+        with self.assertRaises(TypeError):
+            V.parse_rela(bytearray(0x6BE8 + 0x163CC8))
+        with self.assertRaisesRegex(ValueError, "truncated"):
+            V.parse_rela(b"\x00" * 100)
+
     def test_verifier_exit_zero(self):
         proc = subprocess.run([sys.executable, VERIFIER],
                               capture_output=True, text=True)
