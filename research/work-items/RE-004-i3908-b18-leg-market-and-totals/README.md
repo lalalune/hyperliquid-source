@@ -65,3 +65,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests.test_assets_i3908_b18_leg
 The rebuild compiles the vendored jemalloc C source, so it needs `make` and a C compiler.
 
 Negative controls in the test module: a flipped non-relocation byte in each window, a shifted FDE bound and a foreign dependency tag must each fail verification. Output: [offline.log](offline.log).
+
+## Operand content (2026-12-22)
+
+The windows are byte-equal outside relocation fields. The operand-content audit (tools/operand_audit_115.py) compares the constants, strings, statics and panic locations behind each relocation with what node 115 loads. Before this change the harness named invented panic files (l1/src/meta.rs, l1/src/leg.rs, l2/src/totals.rs). It now reports the locations node 115 has: l1/src/spot_meta.rs:119:33 (token lookup unwrap) and :590:25 (spot index), l1/src/qtys/mod.rs:834:1 (overflowing signed-quantity addition), and the vendored indexmap 2.10.0 src/map.rs:762:26 for the outcome lookup, which the harness now takes from indexmap itself instead of a hand model (company users of the map type as in b4 keep its helpers out of line; the directory prefix of vendored paths differs only by build directory). They sit in harness files named after the node files, whose other lines are not recovered; lines and columns are set by padding. The bodies are unchanged (census rebuild: Verified 2 complete FDEs, 2 first-party (1105 B, raw_equal=997 B / 90.23%)). offline.log holds the build, the audit and the census rebuild.
