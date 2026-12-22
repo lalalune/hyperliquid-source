@@ -197,6 +197,34 @@ def test_decode_refuses_strided_or_multi_dim():
             raise AssertionError("strided/multi-dim id accepted")
 
 
+def test_decode_refuses_wide_element_memoryview():
+    # A wide-element memoryview is 1-D and contiguous, so it
+    # passed the strided/multi-dim gate: array('Q', [1, 2, 3])
+    # decoded as the 24-byte id (1, 2, 3), and float/short/int
+    # views reinterpreted typed values as id bytes nobody
+    # supplied as bytes. Only a byte-format view is the id.
+    from array import array
+
+    for view in (memoryview(array("Q", [1, 2, 3])),
+                 memoryview(array("H", range(12))),
+                 memoryview(array("i", range(6))),
+                 memoryview(array("d", [1.0, 2.0, 3.0]))):
+        try:
+            m.decode_unique_id_bytes(view, True)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("wide-element id view accepted")
+    # Byte-format views still decode exactly as before.
+    data = struct.pack("<QQQ", 1, 2, 3)
+    assert m.decode_unique_id_bytes(memoryview(data), True) == \
+        (True, (1, 2, 3), "")
+    assert m.decode_unique_id_bytes(
+        memoryview(array("B", data)), True) == (True, (1, 2, 3), "")
+    assert m.decode_unique_id_bytes(
+        memoryview(bytearray(data)), True) == (True, (1, 2, 3), "")
+
+
 def test_decode_error_message_bytes():
     binary = BINARY.read_bytes()
     # .rodata file offset == VA for this section.
