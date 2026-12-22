@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**386 active Rust implementation areas · 385 top-level Cargo manifests · 13029 #115 research work items.**
+**386 active Rust implementation areas · 385 top-level Cargo manifests · 13030 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -59,7 +59,7 @@ These inventory counts describe available work, not completed components.
 | Indexed unwind starts with a comparison window at the same address | 128,207/135,313 | 94.74847% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 386/386 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,901/13,029 | 99.02% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,902/13,030 | 99.02% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -143,6 +143,7 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: TCP RPC frame poll (0x5ab4390) | transport | 6,077 | 5,130 | Unmatched; no aligned-byte comparison |
 | node115: TCP listener frame poll (0x2b788e0) | transport | 5,454 | 5,130 | Unmatched; no aligned-byte comparison |
 | node115: Compact consensus error encoder called by block registration | consensus | 10,646 | 10,330 | Unmatched; no aligned-byte comparison |
+| node115: Return distance: entry 0x5a4a630 | rust-core | 186 | 188 | Unmatched; no aligned-byte comparison |
 | node115: Profiled read/write lock action factory (0x4772530) | transport | 1,203 | 1,212 | Unmatched; no aligned-byte comparison |
 | node115: per-asset mark collection fold: skip assets in a BTreeSet<u64>, index the 288-byte book row (l1/src/books.rs:14:16) and the oracle row (oracle.rs:438:18), out-of-line pricing call (GOT 0x44d9060), push (asset, Computed(f64) | Oracle(u64)) into the folder Vec (extent mismatch: built size differs from 647 B) (0x24e5d00) | risk | 647 | 636 | Unmatched; no aligned-byte comparison |
 | node115: rayon bridge helper for the per-asset mark collection: sequential leaf calls consume_iter 0x24e5d00 then ListVecFolder::complete 0x229ba90; split path joins through 0x2951bf0 / in_worker_cross 0x295cf20 (extent mismatch: built size differs from 808 B) (0x29f9d30) | risk | 808 | 565 | Unmatched; no aligned-byte comparison |
