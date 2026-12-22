@@ -107,6 +107,10 @@ def read(path):
 
 
 def toff(va):
+    if type(va) is not int:
+        raise TypeError('toff requires exact int va')
+    if va < 0x1000:
+        raise ValueError('toff va below .text base 0x1000')
     return va - 0x1000
 
 
