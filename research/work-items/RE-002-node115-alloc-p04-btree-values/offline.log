@@ -1,7 +1,7 @@
 $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py --build DIR/probe
-{"functions": 10, "windows": 12, "bytes": 25624, "relocation_fields": 474, "bulk_push": {"windows": 1, "bytes": 1482}, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 5, "bytes": 18906}, "remove_leaf_kv": {"windows": 1, "bytes": 3177}}
-    Finished `release` profile [optimized] target(s) in 21.74s
-    Finished `release` profile [optimized] target(s) in 21.93s
+{"functions": 11, "windows": 13, "bytes": 28819, "relocation_fields": 511, "bulk_push": {"windows": 1, "bytes": 1482}, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 5, "bytes": 18906}, "remove_leaf_kv": {"windows": 2, "bytes": 6372}}
+    Finished `release` profile [optimized] target(s) in 34.93s
+    Finished `release` profile [optimized] target(s) in 33.99s
 exit 0
 
 $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py --compare-builds DIR/probe
@@ -12,6 +12,7 @@ $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.p
 0x4c82320  3758  insert_recursing  default equal  limit70 equal
 0x4cc44d0  1482  bulk_push  default equal  limit70 equal
 0x4d2ca30  3177  remove_leaf_kv  default equal  limit70 equal
+0x4d2ec40  3195  remove_leaf_kv  default equal  limit70 equal
 0x51ef6f0  395  insert_entry  default equal  limit70 equal
 0x51f16c0  395  insert_entry  default equal  limit70 equal
 0x51f1d30  395  insert_entry  default equal  limit70 equal
@@ -20,21 +21,17 @@ $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.p
 exit 0
 
 $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py
-{"functions": 10, "windows": 12, "bytes": 25624, "relocation_fields": 474, "bulk_push": {"windows": 1, "bytes": 1482}, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 5, "bytes": 18906}, "remove_leaf_kv": {"windows": 1, "bytes": 3177}}
+{"functions": 11, "windows": 13, "bytes": 28819, "relocation_fields": 511, "bulk_push": {"windows": 1, "bytes": 1482}, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 5, "bytes": 18906}, "remove_leaf_kv": {"windows": 2, "bytes": 6372}}
 exit 0
 
 $ python3 -B -m unittest tests.test_node115_alloc_p04_btree_values
 ....
 ----------------------------------------------------------------------
-Ran 4 tests in 2.940s
+Ran 4 tests in 5.799s
 OK
 exit 0
 
-== discovery: every free FDE that a function of both builds equals (records.json keeps the ones on this part list)
-0x2826430 426 drop
-0x2826870 426 drop
-0x3d63250 426 drop
-0x3d653a0 426 drop
+== discovery: every free FDE that a function of both builds equals (records.json keeps every one)
 0x4c3d600 3569 insert_recursing
 0x4c47d10 3711 insert_recursing
 0x4c552b0 4157 insert_recursing
@@ -42,13 +39,10 @@ exit 0
 0x4c82320 3758 insert_recursing
 0x4cc44d0 1482 bulk_push
 0x4d2ca30 3177 remove_leaf_kv
+0x4d2ec40 3195 remove_leaf_kv
 0x51ef6f0 395 insert_entry
 0x51f16c0 395 insert_entry
 0x51f1d30 395 insert_entry
-0x59cfcf0 426 drop
-0x59d0070 194 drop
-0x59d23e0 194 drop
-0x59d5460 426 drop
 0x5b4cbe0 429 drop
 0x5b4ea10 445 drop
 
@@ -62,3 +56,14 @@ exit 0
 3693 ... qIC0_18btree_owned_values5ThreeINtNtCsgEmfK2I1SDS_4core6option6OptionyENtNtBc_6string6StringINtB1H_9OutOfLineKj47_EENtB1n_4LeafENtB1n_4EdgeE
 3711 ... Z2PlqIC0_18btree_owned_values4FiveINtNtCsgEmfK2I1SDS_4core6option6OptionyEINtB1H_9OutOfLineKj14_EB2Y_B2Y_IB2Z_Kje_EENtB1n_4LeafENtB1n_4EdgeE
 3739 ... marker3MuthINtCs9n6Z2PlqIC0_18btree_owned_values3TwoINtNtCsgEmfK2I1SDS_4core6option6OptionyEINtB1H_9OutOfLineKj4a_EENtB1n_4LeafENtB1n_4EdgeE
+
+== removal layouts that do not give the node bodies (remove_leaf_kv; node 3195 bytes for 0x4d2ec40, 3110 for 0x4d1c300)
+    black_box(call::tree_retain::<u64, Words<6>> as *const ());
+    black_box(call::tree_remove::<u64, Words<6>> as *const ());
+    black_box(call::tree_retain::<Words<4>, Two<Vec<Words<4>>, OutOfLine<44>>> as *const ());
+620 remove ... ree6removeINtNtB7_4node6HandleINtBY_7NodeRefNtNtBY_6marker3MutyAyj6_NtB1v_4LeafENtB1v_2KVE
+743 retain ... ree6removeINtNtB7_4node6HandleINtBY_7NodeRefNtNtBY_6marker3MutyAyj6_NtB1v_4LeafENtB1v_2KVE
+2929 remove ... HSEGnQ3l9_3std3sys3pal4unix14stack_overflow11thread_info10ThreadInfoNtB1v_4LeafENtB1v_2KVE
+3177 retain ... O_3TwoINtNtNtNtCsi5QVrWfEAcU_5tokio4sync4mpsc7bounded6SenderyEAmj2_ENtB1v_4LeafENtB1v_2KVE
+3195 retain ... Z2PlqIC0_18btree_owned_values3TwoINtNtB1P_6l1_map5L1MapyAyj3_EAyj2_ENtB1v_4LeafENtB1v_2KVE
+3278 retain ... 8btree_owned_values3TwoINtNtBb_3vec3VecB1L_EINtB1T_9OutOfLineKj2c_EENtB1v_4LeafENtB1v_2KVE
