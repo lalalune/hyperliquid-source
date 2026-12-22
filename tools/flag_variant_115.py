@@ -45,9 +45,17 @@ def flag_variant(obj, flag):
     # offset: a dict subclass spells the field through
     # __contains__/__getitem__, a list/string crashes raw on the
     # membership read, and a float key (16.0) hash-equals offset
-    # 0x10 without being it.
-    if type(obj) is not dict or not any(
-            type(key) is int and key == 0x10 for key in obj):
+    # 0x10 without being it. Every key must be an exact integer
+    # offset, not just the 0x10 entry: a str/bool/float/None or
+    # int-subclass key beside a valid 0x10 is no field offset
+    # the object can carry, yet it was silently ignored.
+    # Extra exact-integer offsets stay allowed -- the object
+    # has other fields; only 0x10 is read.
+    if type(obj) is not dict or any(
+            type(key) is not int for key in obj):
+        raise ValueError("obj must be a plain dict keyed by "
+                         "exact integer field offsets")
+    if 0x10 not in obj:
         raise ValueError("obj is missing field 0x10")
     field = _require_int("field 0x10", obj[0x10], MASK32)
     flag = _require_int("flag", flag, MASK64)
