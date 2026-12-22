@@ -1,0 +1,20 @@
+# RE-002 rayon IndexMap for_each helper: raw log (2026-12-22)
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-002-node115-rayon-indexmap-helper/build.py --build
+bodies 1 bytes 358 lengths {'indexmap_for_each_helper': 358}
+$ python3 -B research/work-items/RE-002-node115-rayon-indexmap-helper/build.py --register
+{
+ "windows": 2,
+ "bytes": 716,
+ "raw_equal_bytes": 668,
+ "by_probe": {
+  "indexmap_for_each_helper": 2
+ },
+ "already_registered_controls": 0
+}
+$ python3 -B research/work-items/RE-002-node115-rayon-indexmap-helper/build.py --units-control   (codegen-units 1 negative control)
+4 | pub struct Ctx { m: IndexMap<u64, usize>, slab: Vec<[u64; 34]> }
+codegen-units 1 bodies {'indexmap_for_each_helper': 2673}
+$ overlaps.py
+(end of overlaps.py output)
