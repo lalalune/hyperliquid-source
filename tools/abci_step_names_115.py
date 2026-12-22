@@ -425,7 +425,18 @@ def render(result):
         raise ValueError('render requires an exact dict result')
 
     def check(value, active=()):
-        if type(value) in (str, int, bool, type(None)):
+        if type(value) is str:
+            # A lone surrogate is exact text but not evidence render
+            # can emit: json.dumps escapes it as an unpaired \udXXX,
+            # which is not valid JSON text and cannot round-trip as
+            # UTF-8. Refuse it like the other fabricated values.
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError(
+                    'render requires UTF-8 encodable text') from None
+            return
+        if type(value) in (int, bool, type(None)):
             return
         if type(value) is list:
             # A cyclic list/dict is made of exact evidence types but
@@ -445,6 +456,7 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
+                check(key, active)
                 check(item, active + (id(value),))
             return
         raise ValueError('render requires exact evidence values')
