@@ -313,6 +313,8 @@ ADAPTERS = {
 
 def pick(cases, wanted):
     """At most `wanted` cases spread evenly over the generator order."""
+    if type(wanted) is not int or wanted < 0:
+        raise ValueError('pick requires exact nonnegative int wanted')
     if len(cases) <= wanted:
         return list(range(len(cases)))
     return sorted({index * len(cases) // wanted for index in range(wanted)})
