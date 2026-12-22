@@ -5,7 +5,10 @@ pub mod assets;
 pub mod closing;
 pub mod err;
 pub mod outcome;
+pub mod perp_meta;
 pub mod qty;
+pub mod qtys;
+pub mod spot_meta;
 pub mod trigger;
 pub mod volume;
 

@@ -55,3 +55,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests.test_assets_i3908_b4_orde
 ```
 
 Negative controls in the test module: a flipped non-relocation byte in each window, a shifted FDE bound and a foreign dependency tag must each fail verification. Output: [offline.log](offline.log).
+
+## Operand content (2026-12-22)
+
+The windows are byte-equal outside relocation fields. The operand-content audit (tools/operand_audit_115.py) compares the constants, strings, statics and panic locations behind each relocation with what node 115 loads. Before this change four of the five windows named invented panic files (trigger.rs, closing.rs, outcome.rs, volume.rs). The harness now reports the locations node 115 has: l1/src/perp_meta.rs:163:38 (asset lookup unwrap) and :287:28 (price-decimals subtraction), l1/src/spot_meta.rs:590:25 (spot index), l1/src/qtys/mod.rs:833:1 (overflowing addition alert) and :848:1 (u64 to i64 conversion), in harness files whose other lines are not recovered (lines and columns are set by padding). The bodies are unchanged: the census rebuild gives the same 1,382 raw-equal bytes. offline.log holds the build, the audit (5 of 5 ok) and the census rebuild.
