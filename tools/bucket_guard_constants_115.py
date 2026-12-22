@@ -144,6 +144,11 @@ def relocations(data):
 def frame(fdes, va):
     if type(fdes) is not list or type(va) is not int:
         raise ValueError('frame requires exact list fdes and int va')
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame requires exact list fdes and int va')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame requires exact dict FDE entries')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -153,6 +158,8 @@ def frame(fdes, va):
 def direct_calls(data, targets):
     if type(data) is not bytes:
         raise ValueError('direct calls requires exact bytes data')
+    if type(data) is not bytes or type(targets) is not set or any(type(t) is not int for t in targets):
+        raise ValueError('direct calls requires exact bytes data and set of int targets')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     out, start = {t: [] for t in targets}, 0
@@ -169,6 +176,8 @@ def direct_calls(data, targets):
 def base_operands(raw, base, disp):
     if type(raw) is not bytes or type(base) is not int:
         raise ValueError('base operands requires exact bytes raw and int base')
+    if type(raw) is not bytes or type(base) is not int or type(disp) is not set or any(type(d) is not int for d in disp):
+        raise ValueError('base operands requires exact bytes raw, int base and set of int disp')
     """Every byte offset that could start a ModRM [base+disp] operand (base 3 = rbx/r11, 4 = rsp SIB).
 
     The scan runs over every offset, not over decoded instructions, so it
