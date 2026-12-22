@@ -1,0 +1,23 @@
+$ bash build.sh SCRATCH
+11
+$ python3 -B tools/packet.py PACKET --write --objects SCRATCH/objects --lib SYSROOT/lib/rustlib/x86_64-unknown-linux-gnu/lib/libcore-120cbae4e86ec454.rlib
+objects 11 functions 88; free FDEs 6990; hits 1 / 270 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+wrote 1 windows; matched but not taken: []
+$ python3 -B tools/packet.py PACKET --rebuild --objects SCRATCH/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B tools/packet.py PACKET --check
+    1 functions    270 bytes  an entry holding a ValidatorL1VoteAction at +0x20 (dropped first) and an Option<BTreeSet<[u8; 20]>> at +0 (plain fields not visible; Entry is a stand-in name)
+check: 1 functions, 270 bytes, 249 raw-equal, 0 differences outside 6 relocation fields
+operands: {'equal': 4, 'registered': 2} ; controls: 14 one-bit changes and 1 one-byte shifts rejected
+$ sha256sum bodies.bin
+33f5006e237f403bd102ff4995d7826b402f8954703c860ccc322ffc327a13bf  bodies.bin
+$ overlaps.py (node115 overlapping windows, empty = none)
+$ negative results of the search (scratch builds of the same crate, earlier variants; output of a mnemonic-similarity scorer, size then ratio)
+no extra users (OutcomeDeployOperation and BTreeMap drops inlined):        893 0.150 core::ptr::drop_in_place<p08_vote_entry::Entry>
+address-taken OutcomeDeployOperation drop only (BTreeMap::drop tail-called): 162 0.707 core::ptr::drop_in_place<p08_vote_entry::Entry>
+plus the never-inlined set consumer c1:                                     270 1.000 core::ptr::drop_in_place<p08_vote_entry::Entry>
+Option<BTreeMap<u64, [u8; 20]>> instead of the set: the 270-byte body still forms, but relmatch reports its dying_next callee
+  as differing and that callee frees 0x1a0-byte nodes, against 0x148 (internal nodes; 0xe8-byte leaves) in node 0x51dc470.
+  Option<BTreeMap<[u8; 20], u64>>: relmatch also reports the dying_next callee as differing (774 bytes differ).
+  With the set, dying_next is reported as 766 bytes differ: same length, but this build unrolls the leaf descent
+  (8 at a time) where the node does not; the field is accepted as 'registered' (node115-w20-sysroot-mono-51dc470).
