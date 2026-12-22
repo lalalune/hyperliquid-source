@@ -80,7 +80,10 @@ impl<M: Market> From<UserStateSerde<M>> for BookUserState<M> { fn from(s: UserSt
 #[derive(Ser, Default, PartialEq)] pub struct AddCrossScaledVlm { #[serde(skip_serializing_if = "is_default")] pub a: ScaledVlm, #[serde(skip_serializing_if = "is_default")] pub c: ScaledVlm }
 #[derive(Ser, Default, PartialEq)] pub struct ScaledAndRawVlm { #[serde(skip_serializing_if = "is_default")] pub s: ScaledVlm, #[serde(skip_serializing_if = "is_default")] pub r: RawVlm }
 #[derive(Ser, Default, PartialEq)] pub struct DailyScaledVlms(pub L1Map<Date, AddCrossScaledVlm>);
+#[cfg(not(feature = "position-module"))]
 #[derive(Ser, Default, PartialEq)] pub struct PositionMap { #[serde(rename = "p", skip_serializing_if = "is_default")] pub perp_to_position: L1Map<Perp, Position>, #[serde(rename = "n", skip_serializing_if = "is_default")] pub n_open_positions: usize }
+#[cfg(feature = "position-module")]
+pub use crate::positions::PositionMap;
 #[derive(Ser, PartialEq)] #[serde(rename = "UserState")] pub struct PerpUserState {
     #[serde(skip_serializing_if = "is_default")] pub u: Ntli, #[serde(skip_serializing_if = "is_default")] pub p: PositionMap, #[serde(skip_serializing_if = "is_default")] pub D: DailyScaledVlms, #[serde(skip_serializing_if = "is_default")] pub l: Option<Time>, #[serde(skip_serializing_if = "is_default")] pub S: ScaledAndRawVlm, #[serde(skip_serializing_if = "is_default")] pub r: ScaledVlm,
 }
