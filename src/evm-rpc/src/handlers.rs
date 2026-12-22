@@ -33,6 +33,9 @@ use crate::fee_history_block::{
     HeaderFeeFields, RewardTxFields,
 };
 use crate::fee_history_result::FeeHistoryResult;
+use crate::system_tx::{
+    build_system_transactions, format_rpc_system_transactions_json, SpotTokenRegistry, SystemTxRow,
+};
 use crate::forwarder::{
     decode_raw_tx_hex, finish_forward_body, forward_url_for_selector, ForwardError, ForwardErrorKind,
     Response,
@@ -344,6 +347,13 @@ pub struct InMemoryEvmRpcBackend {
     /// Hardfork activation conditions a variable kind consults. The constant kind never reads
     /// them; the default is empty (the #115 constructor's fork map is not reconstructed here).
     pub fork_conditions: BTreeMap<String, ForkCondition>,
+    /// Spot token contract registry consulted by `#115` `0x232dff0` -> `0x29ba3d0` -> `0x2a35640`
+    /// when deriving senders for non-empty-input system transactions with `from: None`.
+    pub spot_token_registry: SpotTokenRegistry,
+    /// Optional stored wire-form system transaction rows per block height. When present for a
+    /// block, `eth_getSystemTxsByBlock{Number,Hash}` projects them through `#115` `0x232dff0` +
+    /// `0x255bc60` instead of the legacy pre-decoded `RpcBlock.system_transactions` fallback.
+    pub system_tx_wires_by_block: BTreeMap<u64, Vec<SystemTxRow>>,
 }
 
 impl InMemoryEvmRpcBackend {
@@ -374,12 +384,37 @@ impl InMemoryEvmRpcBackend {
             reject_log_range_charges: false,
             base_fee_params: BaseFeeParamsKind::HYPEREVM,
             fork_conditions: BTreeMap::new(),
+            spot_token_registry: SpotTokenRegistry::default(),
+            system_tx_wires_by_block: BTreeMap::new(),
         }
     }
 
     pub fn insert_block(&mut self, block: RpcBlock) {
         self.hash_to_number.insert(block.hash, block.number);
         self.blocks_by_number.insert(block.number, block);
+    }
+
+    /// Store raw `#115` `SystemTxRow` records for `block_number` so
+    /// `eth_getSystemTxsByBlock{Number,Hash}` projects them through `0x232dff0` + `0x255bc60`.
+    pub fn insert_block_system_tx_wires(&mut self, block_number: u64, rows: Vec<SystemTxRow>) {
+        self.system_tx_wires_by_block.insert(block_number, rows);
+    }
+
+    /// Format system transactions for `block`, preferring `#115` `0x232dff0` wire projection when
+    /// wire rows are stored for `block.number`.
+    #[must_use]
+    pub fn format_block_system_txs(&self, block: &RpcBlock) -> String {
+        if let Some(rows) = self.system_tx_wires_by_block.get(&block.number) {
+            let built = build_system_transactions(
+                block.number,
+                block.hash,
+                rows,
+                &self.spot_token_registry,
+            );
+            format_rpc_system_transactions_json(&built)
+        } else {
+            format_system_transactions(block)
+        }
     }
 
     pub fn insert_tx_and_receipt(&mut self, tx: RpcTransaction, receipt: RpcReceipt) {
@@ -927,7 +962,7 @@ impl EvmRpcServer {
                 let Some(blk) = self.backend.archive_block(blk_param)? else {
                     return Ok("null".to_string());
                 };
-                Ok(format_system_transactions(blk))
+                Ok(self.backend.format_block_system_txs(blk))
             }
             "eth_getSystemTxsByBlockHash" => {
                 let hash = parse_hash32_param(params.first())?;
@@ -939,7 +974,7 @@ impl EvmRpcServer {
                 else {
                     return Ok("null".to_string());
                 };
-                Ok(format_system_transactions(blk))
+                Ok(self.backend.format_block_system_txs(blk))
             }
             "eth_call" => self.handle_eth_call(params),
             "eth_estimateGas" => self.handle_eth_estimate_gas(params),

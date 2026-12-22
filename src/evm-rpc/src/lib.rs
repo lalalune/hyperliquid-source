@@ -26,6 +26,7 @@ pub mod request_future;
 pub mod request_poll;
 pub mod store;
 pub mod storage_key_read;
+pub mod system_tx;
 pub mod transaction;
 
 pub use block_id::{parse_block_id_text, BlockIdText, BlockIdTextError};
@@ -56,6 +57,16 @@ pub use node115_storage_key_builder::{
     build_storage_key, storage_key_suffix, ADDRESS_BYTES, SLOT_BYTES, STORAGE_KEY_SUFFIX_BYTES,
 };
 pub use store::{build_block_height_key, decode_block_height_suffix, SYSTEM_TXS_BY_BLOCK_TABLE};
+pub use system_tx::{
+    build_system_transactions, build_system_transactions_lazy_hash, encode_erc20_transfer_calldata,
+    erc20_system_address, format_rpc_system_transaction_json, format_rpc_system_transactions_json,
+    legacy_zero_sig_v, resolve_system_tx_sender, system_tx_hash, system_tx_rlp_signed_zero,
+    AccessListItem, RpcSystemTransaction, SignedAuthorizationWire, SpotTokenRegistry,
+    SystemTxBlockHeader, SystemTxBuilderClient, SystemTxRow, SystemTxWire, TransactionWire,
+    TxEip1559Wire, TxEip2930Wire, TxEip4844Wire, TxEip7702Wire, TxLegacyWire,
+    ERC20_SYSTEM_ADDRESS_PREFIX, ERC20_TRANSFER_SELECTOR, SYSTEM_TXS_BY_BLOCK_LABEL,
+    SYSTEM_TX_STOP_SENTINEL,
+};
 
 pub use handlers::{
     admit_log_filter, evm_chain_id_for, format_log_json, parse_json, receipt_blob_gas_used, invalid_block_height, receipt_effective_gas_price, receipt_prefix, receipt_price, receipt_rpc_logs, logs_bloom, create_address,
