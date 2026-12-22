@@ -344,6 +344,36 @@ class SpecDomainsTest(unittest.TestCase):
         for args in ((-1, 0, b"x"), (8, 9, b"x"), (8, 0, "x"), (8, 0, bytearray(b"x"))):
             self.bad(lambda a=args: codec.appended_cap(*a))
 
+    def test_domain_refusals_do_not_invoke_rejected_value(self):
+        # Refusal must stay a plain encodable ValueError: formatting the
+        # rejected value would invoke its __repr__, and membership on
+        # fail/kind/form would invoke its __eq__.
+        class RaisingReprInt(int):
+            def __repr__(self):
+                raise RuntimeError("repr boom")
+
+        class SurrogateReprBytes(bytes):
+            def __repr__(self):
+                return "'\ud800'"
+
+        class RaisingEq:
+            def __eq__(self, other):
+                raise RuntimeError("eq boom")
+
+            def __repr__(self):
+                raise RuntimeError("repr boom")
+
+        for fn in (lambda: self.env(tag=RaisingReprInt(0)),
+                   lambda: codec.recon_classify(SurrogateReprBytes(b"Legacy")),
+                   lambda: self.env(fail=RaisingEq()),
+                   lambda: codec.recon_visitor(RaisingEq(), "result", b"Legacy"),
+                   lambda: codec.recon_visitor("str", RaisingEq(), b"Legacy"),
+                   lambda: codec.recon_visitor("str", "result", b"Legacy",
+                                                classify=RaisingEq())):
+            with self.assertRaises(ValueError) as caught:
+                fn()
+            str(caught.exception).encode("utf-8")
+
     def test_honest_cases_unchanged(self):
         for tag, flag, cap, length, fail in codec.envelope_inputs():
             codec.recon_envelope(tag, flag, cap, length, fail)
