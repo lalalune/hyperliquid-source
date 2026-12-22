@@ -16861,6 +16861,114 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-outcome-json-5af5b00",
+      "component": "evm",
+      "target": "node115",
+      "label": "ReadPrecompileResult JSON (0x5af5b00)",
+      "start": 95378176,
+      "end": 95379158,
+      "target_body_sha256": "b3a1e9553418a99fa676a05055da8b3203ae8367e1cfecc9afdc8bf330b3a752",
+      "source": {
+        "path": "research/work-items/RE-011-evm-outcome-5af5b00/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 982,
+        "body_sha256": "7c5ac811e3b63fcea1695c2743eb2815f2c8933a765000797e14133301e7b1d0"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO wire reconstruction",
+      "evidence": "research/work-items/RE-011-evm-outcome-5af5b00/census.json",
+      "boundary_basis": "Complete #115 FDE, CFI, precompile result edges and equal STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-outcome-5af5b00/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-chain-json-44caa00",
+      "component": "evm",
+      "target": "node115",
+      "label": "Pretty JSON destination_chain_id newtype (0x44caa00)",
+      "start": 72133120,
+      "end": 72133547,
+      "target_body_sha256": "539f585ffe043efcfeb86bf3a4f022fb9c69e187667ca1e153f5512fc481bfa3",
+      "source": {
+        "path": "research/work-items/RE-011-evm-chain-json-44caa00/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 427,
+        "body_sha256": "581f27df5a222f9ec2bc1cec27eb72452839e5cfd5462f288e1ae6f02b47efb7"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-chain-json-44caa00/census.json",
+      "boundary_basis": "Full #115 FDE and CFI, two E8 callers and equal STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-chain-json-44caa00/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-send-json-44daad0",
+      "component": "evm",
+      "target": "node115",
+      "label": "SendToEvmData pretty JSON writer (0x44daad0)",
+      "start": 72198864,
+      "end": 72199543,
+      "target_body_sha256": "d5632c38066b2157f16718a049d147c1fd555cb51583b8e46201a5b297be063a",
+      "evidence": "research/work-items/RE-011-evm-send-44daad0/census.json",
+      "source": {
+        "path": "research/work-items/RE-011-evm-send-44daad0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 679,
+        "body_sha256": "6847d7fc2daa08923f62feaa814bd665f80817a9e17c0063908e8cb2f2f2646d"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO specialized in-memory writer",
+      "boundary_basis": "Complete node115 FDE, CFI, decoded caller and equal STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-send-44daad0/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-hyper-seq-2fc0e20",
+      "component": "evm",
+      "target": "node115",
+      "label": "HyperEvm byte sequence visitor (0x2fc0e20)",
+      "start": 50073120,
+      "end": 50076924,
+      "target_body_sha256": "eeab0f83c147f35a2d015aec24027f2ec429dca6d989f95e49f1f1de511f4f18",
+      "evidence": "research/work-items/RE-011-evm-hyper-seq-2fc0e20/census.json",
+      "source": {
+        "path": "research/work-items/RE-011-evm-hyper-seq-2fc0e20/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 3804,
+        "body_sha256": "faec01af7a41903b850fc866a2d14fc0165a750e332db4eec5efd0f5ebaa626c"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "boundary_basis": "Complete node115 FDE, decoded caller, CFI, LSDA and equal-length STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-hyper-seq-2fc0e20/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
