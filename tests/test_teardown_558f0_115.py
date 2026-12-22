@@ -158,3 +158,27 @@ def test_pointer_fields_refuse_inexact_spellings():
         ("release", "r"), ("cond_destroy", 0)]
     assert run_teardown(None, None, 22, P(0), 0.0, S("a18")) == [
         ("cond_destroy_abort", 22)]
+
+
+def test_pointer_tokens_refuse_lone_surrogates():
+    # The ref token is embedded in the release event, so an exact
+    # string token carrying a lone surrogate would return an event
+    # list that cannot be encoded/rendered. Every pointer field
+    # refuses such a token; renderable tokens are unchanged, and
+    # array fields stay unread on the cond-abort arm.
+    for bad in ("\ud800", "r\udfff", "\ud83dX"):
+        for args in ((bad, None, 0, None, None, None),
+                     (None, None, 0, bad, None, None),
+                     (None, None, 0, None, bad, None),
+                     (None, None, 0, None, None, bad)):
+            try:
+                run_teardown(*args)
+                raise AssertionError("surrogate token %r did not raise"
+                                     % (bad,))
+            except ValueError:
+                pass
+    assert run_teardown("réf", None, 0, "a38", None, None) == [
+        ("release", "réf"), ("cond_destroy", 0),
+        ("delete_array", "38")]
+    assert run_teardown(None, None, 22, "\ud800", None, None) == [
+        ("cond_destroy_abort", 22)]
