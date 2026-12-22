@@ -119,3 +119,36 @@ class SectionExactStoredFieldsTest(unittest.TestCase):
         for field in ('name', 'type', 'flags', 'address', 'offset', 'size'):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 subject.file_bytes([respell(good, field)], bytes(512), 0x1010, 4)
+
+
+class SectionNativeWidthTest(unittest.TestCase):
+    def test_section_fields_refuse_beyond_elf64_width(self):
+        # sh_type is a dword; sh_flags/sh_addr/sh_offset/sh_size
+        # are qwords. Wider values cannot come from the node #115
+        # section table, yet previously satisfied every range
+        # check in file_bytes and returned bytes.
+        data = bytes(range(256)) * 2
+
+        def sec(**kw):
+            row = {'name': '.text', 'type': 1, 'flags': 6,
+                   'address': 0x1000, 'offset': 0, 'size': 0x100}
+            row.update(kw)
+            return row
+
+        self.assertEqual(
+            subject.file_bytes([sec()], data, 0x1004, 4),
+            (4, data[4:8]))
+        # Largest representable field values still behave the same.
+        self.assertEqual(
+            subject.file_bytes(
+                [sec(type=0xFFFFFFFF, flags=(1 << 64) - 1,
+                     size=(1 << 64) - 1)], data, 0x1004, 4)[0], 4)
+        for rows, va in (
+                ([sec(type=(1 << 32) + 1)], 0x1004),
+                ([sec(flags=1 << 64)], 0x1004),
+                ([sec(size=(1 << 64) + 0x100)], 0x1004),
+                ([sec(offset=1 << 64)], 0x1004),
+                ([sec(address=1 << 64)], 1 << 64)):
+            with self.subTest(rows=rows, va=va), \
+                    self.assertRaises(ValueError):
+                subject.file_bytes(rows, data, va, 4)
