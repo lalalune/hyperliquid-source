@@ -66,7 +66,9 @@ by teardown(); teardown returns the operation list.
 Shapes are read exactly: the object, each record and each buffer must
 be a plain dict carrying every read member under a plain-str key,
 flags and buffer begin/end_differs must be plain bools, each string
-and element a plain 2-tuple, and each vector a plain list. Malformed
+and element a plain 2-tuple, and each vector a plain list. Each
+buffer field must also be a distinct dict: the same buffer spelled
+in two fields would be freed twice. Malformed
 shapes are refused with ValueError before any op is emitted. Slots
 the routine never reads stay unread: extra members, a null-begin
 buffer's size, a string's text, and pointer/member identities (only
@@ -136,7 +138,7 @@ def _string(name, string):
     return (_qword(name + ".capacity", heap_cap) + 1) & MASK64
 
 
-def _buffer(name, buf, reset):
+def _buffer(name, buf, reset, seen_buffers=None):
     """Snapshot a buffer as (begin, end_differs, masked size or None).
 
     The size is read only when begin is non-null; a null-begin
@@ -144,6 +146,14 @@ def _buffer(name, buf, reset):
     """
     required = ("begin", "end_differs") if reset else ("begin",)
     members = _members(name, buf, required)
+    if seen_buffers is not None:
+        # Distinct buffer fields are distinct allocations in the
+        # native object; one dict spelled twice would emit two
+        # sized deletes of the same buffer (a double free).
+        if id(buf) in seen_buffers:
+            raise ValueError(
+                "%s is the same buffer as an earlier field" % name)
+        seen_buffers.add(id(buf))
     begin = _bool(name + ".begin", members["begin"])
     end_differs = (_bool(name + ".end_differs", members["end_differs"])
                    if reset else False)
@@ -171,7 +181,7 @@ def _pair(name, value):
     return value
 
 
-def _record(name, record):
+def _record(name, record, seen_buffers=None):
     members = _members(name, record, (
         "elem_210", "count_strings", "strvec", "strvec_buf",
         "flag_00", "buf_50"))
@@ -179,9 +189,11 @@ def _record(name, record):
         members["elem_210"],
         _strings(name + ".count_strings", members["count_strings"]),
         _strings(name + ".strvec", members["strvec"]),
-        _buffer(name + ".strvec_buf", members["strvec_buf"], False),
+        _buffer(name + ".strvec_buf", members["strvec_buf"], False,
+                seen_buffers),
         _bool(name + ".flag_00", members["flag_00"]),
-        _buffer(name + ".buf_50", members["buf_50"], True),
+        _buffer(name + ".buf_50", members["buf_50"], True,
+                seen_buffers),
     )
 
 
@@ -238,9 +250,11 @@ def teardown(obj):
         "flag_c8", "buf_118", "buf_98", "buf_80", "strvec_68",
         "buf_68", "buf_50", "elems_38", "buf_38", "elems_08",
         "buf_08"))
+    seen_buffers = set()
     ptr_1f0 = members["ptr_1f0"]
     flag_148 = _bool("obj.flag_148", members["flag_148"])
-    buf_198 = _buffer("obj.buf_198", members["buf_198"], True)
+    buf_198 = _buffer("obj.buf_198", members["buf_198"], True,
+                      seen_buffers)
     raw_records = _vector("obj.records", members["records"])
     # Each record is a distinct array element torn down once:
     # the same record dict spelled twice would run its member
@@ -253,24 +267,31 @@ def teardown(obj):
             raise ValueError(
                 "obj.records holds the same record twice")
         seen_records.add(id(record))
-    records = [_record("obj.records[%d]" % i, record)
+    records = [_record("obj.records[%d]" % i, record, seen_buffers)
                for i, record in enumerate(raw_records)]
     record_array = _buffer("obj.record_array",
-                           members["record_array"], False)
+                           members["record_array"], False,
+                           seen_buffers)
     flag_c8 = _bool("obj.flag_c8", members["flag_c8"])
-    buf_118 = _buffer("obj.buf_118", members["buf_118"], True)
-    buf_98 = _buffer("obj.buf_98", members["buf_98"], False)
-    buf_80 = _buffer("obj.buf_80", members["buf_80"], False)
+    buf_118 = _buffer("obj.buf_118", members["buf_118"], True,
+                      seen_buffers)
+    buf_98 = _buffer("obj.buf_98", members["buf_98"], False,
+                      seen_buffers)
+    buf_80 = _buffer("obj.buf_80", members["buf_80"], False,
+                      seen_buffers)
     strvec_68 = _strings("obj.strvec_68", members["strvec_68"])
-    buf_68 = _buffer("obj.buf_68", members["buf_68"], False)
-    buf_50 = _buffer("obj.buf_50", members["buf_50"], False)
+    buf_68 = _buffer("obj.buf_68", members["buf_68"], False,
+                      seen_buffers)
+    buf_50 = _buffer("obj.buf_50", members["buf_50"], False,
+                      seen_buffers)
     elems_38 = []
     for i, elem in enumerate(_vector("obj.elems_38",
                                      members["elems_38"])):
         member, string = _pair("obj.elems_38[%d]" % i, elem)
         elems_38.append((member, _string(
             "obj.elems_38[%d].string" % i, string)))
-    buf_38 = _buffer("obj.buf_38", members["buf_38"], False)
+    buf_38 = _buffer("obj.buf_38", members["buf_38"], False,
+                      seen_buffers)
     elems_08 = []
     for i, elem in enumerate(_vector("obj.elems_08",
                                      members["elems_08"])):
@@ -278,7 +299,8 @@ def teardown(obj):
         elems_08.append((
             _string("obj.elems_08[%d].string_b" % i, string_b),
             _string("obj.elems_08[%d].string_a" % i, string_a)))
-    buf_08 = _buffer("obj.buf_08", members["buf_08"], False)
+    buf_08 = _buffer("obj.buf_08", members["buf_08"], False,
+                      seen_buffers)
 
     ops = []
     if not _is_null_pointer(ptr_1f0):
