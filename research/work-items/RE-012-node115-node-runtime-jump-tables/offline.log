@@ -1,0 +1,33 @@
+$ git rev-parse origin/main
+5198edd896ffa0dd59d3edc48476c8c5a4a97582
+$ rustc +1.95.0 -vV | tail -3
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ research/work-items/RE-008-alt-state-type-decoders/build.sh misc work/b/misc-alerts --features alerts
+$ research/work-items/RE-008-alt-state-type-decoders/build.sh state work/b/rmp-full --features full
+(both finished; build directories outside the repository; misc-alerts rebuilt twice more from clean, once without CARGO_BUILD_JOBS, same result)
+$ python3 research/work-items/RE-008-alt-state-type-decoders/census.py --verify rmp-full=work/b/rmp-full/x86_64-unknown-linux-gnu/release/deps
+verified 66 windows 279448 bytes 261889 raw-equal
+$ python3 research/work-items/RE-008-alt-state-type-decoders/census.py --verify misc-alerts=work/b/misc-alerts/x86_64-unknown-linux-gnu/release/deps
+AssertionError: build misc-alerts does not reproduce 0x14aaab0
+$ python3 research/work-items/RE-012-node115-node-runtime-jump-tables/jumptables.py --json misc-alerts=work/b/misc-alerts/x86_64-unknown-linux-gnu/release/deps rmp-full=work/b/rmp-full/x86_64-unknown-linux-gnu/release/deps
+0x14aaab0 body not found
+0x14aeeb0 0x45fad0 0x460220 cells 468 fields 1 equal differing []
+0x14aeeb0 0x45fe54 0x460220 cells 243 fields 1 equal differing []
+0x14aeeb0 0x45fe9c 0x460220 cells 225 fields 1 equal differing []
+0x48c7510 0x80d3d8 0x80db80 cells 490 fields 1 equal differing []
+0x48c7510 0x80d75c 0x80db80 cells 265 fields 1 equal differing []
+0x48c7510 0x80d7a4 0x80db80 cells 247 fields 1 equal differing []
+0x48c7510 0x80db28 0x80db80 cells 22 fields 1 equal differing []
+0x48c7510 0x80db70 0x80db80 cells 4 fields 6 equal differing []
+tables 9 equal 8 distinct bytes in equal tables 3832
+object 0x45fad0 900 exclusive equal before 0 covered whole
+object 0x45fe54 72 exclusive equal before 0 covered whole
+object 0x45fe9c 900 exclusive equal before 0 covered whole
+object 0x80d3d8 900 exclusive equal before 0 covered whole
+object 0x80d75c 72 exclusive equal before 0 covered whole
+object 0x80d7a4 900 exclusive equal before 0 covered whole
+object 0x80db28 72 exclusive equal before 0 covered whole
+object 0x80db70 16 exclusive equal before 0 covered whole
+data-inventory jump-table objects wholly covered 8 bytes 3832 of which open before 3832
