@@ -24,6 +24,8 @@ def _validate_records(records):
     for record in records:
         if type(record) is not dict:
             raise ValueError('record must be an exact dict')
+        if any(type(k) is not str for k in record) or not {'start', 'end', 'source_offset'} <= set(record):
+            raise ValueError('record must have exact-str start/end/source_offset keys')
         for key in ('start', 'end', 'source_offset'):
             value = record[key]
             if type(value) is not int:
