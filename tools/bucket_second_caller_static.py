@@ -185,6 +185,10 @@ STORE_MNEMS = {'mov', 'movq', 'movl', 'movw', 'movb', 'movups',
 
 
 def check(condition, message):
+    # A truthy spelling (1, "false") passed as the checked fact,
+    # and a non-str message rode into the error unchecked.
+    if type(condition) is not bool or type(message) is not str:
+        raise ValueError('check requires exact bool condition and str message')
     if not condition:
         raise ValueError(message)
 
@@ -478,7 +482,7 @@ def fde_ranges(data):
     ranges = sorted(
         (int(a, 16), int(b, 16)) for a, b in re.findall(
             r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', text))
-    check(ranges, 'no FDE ranges parsed')
+    check(bool(ranges), 'no FDE ranges parsed')
     return ranges
 
 
