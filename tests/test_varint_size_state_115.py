@@ -69,5 +69,31 @@ class SizeStateTests(unittest.TestCase):
             self.assertNotEqual(control['before'], control['after'])
 
 
+
+    def test_memory_spellings_are_exact(self):
+        # A negative size qualified an address outside every role,
+        # a bool size aliased a 1-byte access, a non-bool write flag
+        # chose the role set, and put/Machine accepted spellings no
+        # exact input named.
+        machine = subject.Machine(self.image); machine.counter = subject.COUNTER
+        for call in (lambda: machine.load(subject.VALUE + 100, -100),
+                     lambda: machine.load(subject.VALUE, True),
+                     lambda: machine.bounds(subject.VALUE, 8, write=''),
+                     lambda: machine.store(subject.OUT, True, 1),
+                     lambda: machine.store(subject.OUT, 8, True),
+                     lambda: machine.reload(True, subject.VALUE, 8),
+                     lambda: machine.spill(subject.OUT, 'x', 8),
+                     lambda: subject.put(object(), subject.OUT, 1),
+                     lambda: subject.put(machine, subject.OUT, True),
+                     lambda: subject.put(machine, subject.OUT, 1, True),
+                     lambda: subject.put(machine, subject.OUT, 1 << 64),
+                     lambda: subject.Machine(object())):
+            with self.assertRaises(ValueError):
+                call()
+        machine.bounds(subject.VALUE, 8)
+        subject.put(machine, subject.OUT, 0x55)
+        self.assertEqual(machine.load(subject.OUT, 8), 0x55)
+
+
 if __name__ == '__main__':
     unittest.main()
