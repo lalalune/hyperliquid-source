@@ -116,5 +116,14 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaises(SystemExit):
             TOOL_MOD.fail("checked fact")
 
+
+class FailSurrogateTests(_ut.TestCase):
+    def test_fail_rejects_lone_surrogate_message(self):
+        for message in ("bad \ud800", "\udfff tail"):
+            with self.assertRaisesRegex(ValueError, "utf-8 encodable"):
+                TOOL_MOD.fail(message)
+        with self.assertRaises(SystemExit):
+            TOOL_MOD.fail("checked fact")
+
 if __name__ == "__main__":
     unittest.main()
