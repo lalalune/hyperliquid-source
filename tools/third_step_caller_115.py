@@ -113,6 +113,24 @@ def call_target(data, va):
 def extent(fdes, va):
     if type(fdes) is not list or type(va) is not int:
         raise ValueError('extent requires exact list fdes and int va')
+    # Every entry validates before the scan: a non-dict entry
+    # or a str start crashed with a raw TypeError, a missing
+    # end with a raw KeyError (or was silently skipped when va
+    # fell below start), and bool/str-subclass-key spellings
+    # were accepted as the documented start/end. Extra keys
+    # (fde/cie/lsda from fde_extents) and zero-length extents
+    # stay accepted.
+    for f in fdes:
+        if type(f) is not dict or not any(
+                type(key) is str and key == 'start' for key in f) \
+                or not any(type(key) is str and key == 'end'
+                           for key in f) \
+                or type(f['start']) is not int \
+                or type(f['end']) is not int \
+                or f['end'] < f['start']:
+            raise ValueError(
+                'extent requires exact dict FDE entries with '
+                'exact int start and end')
     hits = [f for f in fdes if f['start'] <= va < f['end']]
     if len(hits) != 1:
         raise ValueError(f'{va:#x} is not in exactly one FDE')
