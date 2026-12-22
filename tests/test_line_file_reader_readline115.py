@@ -460,6 +460,15 @@ class StatusByteTests(unittest.TestCase):
         self.assertNotIn("status_move",
                          [event["op"] for event in reader.trace])
 
+    def test_mutated_equality_never_aliases_ok(self):
+        for field, bad in (("code", False), ("code", 256),
+                           ("subcode", False), ("subcode", 1.0)):
+            status = m.IOStatus.ok()
+            setattr(status, field, bad)
+            self.assertFalse(status == m.IOStatus.ok())
+            self.assertTrue(status != m.IOStatus.ok())
+            self.assertFalse(m.IOStatus.ok() == status)
+
 
 if __name__ == "__main__":
     unittest.main()
