@@ -11,6 +11,8 @@ PACKET=ROOT/'research/work-items/RE-014-newline-requests-rust-115'
 NATIVE_PACKET=ROOT/'research/work-items/RE-014-node115-newline-protocol'
 ORACLE_PATH=ROOT/'tests/test_node_padadapter_semantic_comparison.py'
 def require(ok,message):
+ if type(ok) is not bool:raise ValueError('require condition must be exact bool')
+ if type(message) is not str:raise ValueError('require message must be exact str')
  if not ok:raise ValueError(message)
 def load_module(name,path):
  spec=importlib.util.spec_from_file_location(name,path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
