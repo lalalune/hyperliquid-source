@@ -1,0 +1,224 @@
+== offline.log for research/work-items/RE-015-node115-base-build-mode-arguments (generated 2026-12-22T22:31Z, rustc rustc 1.95.0 (59807616e 2026-04-14))
+
+== harness source, base codegen-units 16
+$ research/work-items/RE-015-node115-base-build-mode-arguments/build.sh $OUT/b
+$ python3 research/work-items/RE-015-node115-base-build-mode-arguments/compare.py $OUT/b/target/release/build_mode_app --diff
+node bytes 2364 insns 538 | ours bytes 2399 insns 539
+mnemonic LCS 497 / 538
+operand-exact LCS 294 / 538
+frame node sub    rsp,0x128 | ours sub    rsp,0x128
+inlined slash memrchr (movabs 0x2f2f2f2f2f2f2f2f) node 1 | ours 1
+--- insert 104 104
+  O jae T
+  O xor    r12d,r12d
+  O xor    r15d,r15d
+  O lea    rax,[r12+0x15]
+  O cmp    rax,rbp
+  O jae T
+  O test   r15b,r15b
+  O mov    r13,QWORD PTR [rip+X]
+  O jne T
+  O cs nop WORD PTR [rax+rax*1+0x0]
+  O movdqu xmm0,XMMWORD PTR [r14+r12*1]
+  O movdqu xmm1,XMMWORD PTR [r14+r12*1+0x4]
+  O pcmpeqb xmm0,XMMWORD PTR [rip+X]
+  O pcmpeqb xmm1,XMMWORD PTR [rip+X]
+  O pand   xmm1,xmm0
+  O pmovmskb edx,xmm1
+  O test   edx,edx
+  O jne T
+  O xor    r15d,r15d
+  O lea    rax,[r12+0x25]
+  O cmp    rax,rbp
+  O jae T
+  O add    r12,0x10
+  O test   r15b,r15b
+  O je T
+  O jmp T
+  O lea    rdi,[rsp+0x20]
+  O mov    rsi,r12
+  O xor    ecx,ecx
+  O call T
+  O mov    r15d,eax
+  O lea    rax,[r12+0x25]
+  O cmp    rax,rbp
+--- insert 105 138
+  O jmp T
+--- replace 106 140
+  N cs nop WORD PTR [rax+rax*1+0x0]
+  O nop    DWORD PTR [rax+0x0]
+--- delete 203 237
+  N xor    r15d,r15d
+  N xor    r14d,r14d
+  N lea    rax,[r15+0x15]
+  N cmp    rax,r13
+  N jae T
+  N test   r14b,r14b
+  N lea    rbx,[rsp+0x38]
+  N jne T
+  N xchg   ax,ax
+  N movdqu xmm0,XMMWORD PTR [r12+r15*1]
+  N movdqu xmm1,XMMWORD PTR [r12+r15*1+0x4]
+  N pcmpeqb xmm0,XMMWORD PTR [rip+X]
+  N pcmpeqb xmm1,XMMWORD PTR [rip+X]
+  N pand   xmm1,xmm0
+  N pmovmskb edx,xmm1
+  N test   edx,edx
+  N jne T
+  N xor    r14d,r14d
+  N lea    rax,[r15+0x25]
+  N cmp    rax,r13
+  N jae T
+  N add    r15,0x10
+  N test   r14b,r14b
+  N je T
+  N jmp T
+  N lea    rdi,[rsp+0x18]
+--- delete 230 238
+  N xor    ecx,ecx
+  N call T
+  N mov    r14d,eax
+  N lea    rax,[r15+0x25]
+  N cmp    rax,r13
+  N jb T
+  N jmp T
+  N lea    rbx,[rsp+0x38]
+--- delete 247 247
+  N mov    r15,QWORD PTR [rip+X]
+--- insert 249 248
+  O lea    r12,[rsp+0x68]
+--- replace 257 257
+  N nop    WORD PTR [rax+rax*1+0x0]
+  O data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+--- delete 353 353
+  N mov    r15,QWORD PTR [rip+X]
+--- insert 355 354
+  O lea    r12,[rsp+0x68]
+--- insert 450 450
+  O test   rbx,rbx
+--- replace 511 512
+  N jmp T
+  O mov    r14,r15
+  O mov    rbx,rbp
+--- replace 516 518
+  N mov    rbx,rax
+  N mov    r14,r12
+  O jmp T
+
+== harness source, BASE_CGU=1
+$ BASE_CGU=1 research/work-items/RE-015-node115-base-build-mode-arguments/build.sh $OUT/b
+$ python3 research/work-items/RE-015-node115-base-build-mode-arguments/compare.py $OUT/b/target/release/build_mode_app
+node bytes 2364 insns 538 | ours bytes 2169 insns 489
+mnemonic LCS 371 / 538
+operand-exact LCS 205 / 538
+frame node sub    rsp,0x128 | ours sub    rsp,0x138
+inlined slash memrchr (movabs 0x2f2f2f2f2f2f2f2f) node 1 | ours 0
+
+== harness source, BASE_CGU=2
+$ BASE_CGU=2 research/work-items/RE-015-node115-base-build-mode-arguments/build.sh $OUT/b
+$ python3 research/work-items/RE-015-node115-base-build-mode-arguments/compare.py $OUT/b/target/release/build_mode_app
+node bytes 2364 insns 538 | ours bytes 2393 insns 538
+mnemonic LCS 496 / 538
+operand-exact LCS 293 / 538
+frame node sub    rsp,0x128 | ours sub    rsp,0x128
+inlined slash memrchr (movabs 0x2f2f2f2f2f2f2f2f) node 1 | ours 1
+
+== harness source, BASE_CGU=4
+$ BASE_CGU=4 research/work-items/RE-015-node115-base-build-mode-arguments/build.sh $OUT/b
+$ python3 research/work-items/RE-015-node115-base-build-mode-arguments/compare.py $OUT/b/target/release/build_mode_app
+node bytes 2364 insns 538 | ours bytes 2399 insns 539
+mnemonic LCS 497 / 538
+operand-exact LCS 294 / 538
+frame node sub    rsp,0x128 | ours sub    rsp,0x128
+inlined slash memrchr (movabs 0x2f2f2f2f2f2f2f2f) node 1 | ours 1
+
+== open_range.rs with BASE_CGU=1
+$ BASE_CGU=1 research/work-items/RE-015-node115-base-build-mode-arguments/build.sh $OUT/b research/work-items/RE-015-node115-base-build-mode-arguments/harness/variants/open_range.rs
+$ python3 research/work-items/RE-015-node115-base-build-mode-arguments/compare.py $OUT/b/target/release/build_mode_app
+node bytes 2364 insns 538 | ours bytes 2137 insns 483
+mnemonic LCS 373 / 538
+operand-exact LCS 199 / 538
+frame node sub    rsp,0x128 | ours sub    rsp,0x148
+inlined slash memrchr (movabs 0x2f2f2f2f2f2f2f2f) node 1 | ours 0
+
+== variant open_range.rs, base codegen-units 16
+$ research/work-items/RE-015-node115-base-build-mode-arguments/build.sh $OUT/b research/work-items/RE-015-node115-base-build-mode-arguments/harness/variants/open_range.rs
+$ python3 research/work-items/RE-015-node115-base-build-mode-arguments/compare.py $OUT/b/target/release/build_mode_app
+node bytes 2364 insns 538 | ours bytes 2502 insns 551
+mnemonic LCS 494 / 538
+operand-exact LCS 248 / 538
+frame node sub    rsp,0x128 | ours sub    rsp,0x148
+inlined slash memrchr (movabs 0x2f2f2f2f2f2f2f2f) node 1 | ours 1
+
+== variant shadow.rs, base codegen-units 16
+$ research/work-items/RE-015-node115-base-build-mode-arguments/build.sh $OUT/b research/work-items/RE-015-node115-base-build-mode-arguments/harness/variants/shadow.rs
+$ python3 research/work-items/RE-015-node115-base-build-mode-arguments/compare.py $OUT/b/target/release/build_mode_app
+node bytes 2364 insns 538 | ours bytes 2512 insns 565
+mnemonic LCS 476 / 538
+operand-exact LCS 279 / 538
+frame node sub    rsp,0x128 | ours sub    rsp,0x148
+inlined slash memrchr (movabs 0x2f2f2f2f2f2f2f2f) node 1 | ours 1
+
+== variant rsplit_once.rs, base codegen-units 16
+$ research/work-items/RE-015-node115-base-build-mode-arguments/build.sh $OUT/b research/work-items/RE-015-node115-base-build-mode-arguments/harness/variants/rsplit_once.rs
+$ python3 research/work-items/RE-015-node115-base-build-mode-arguments/compare.py $OUT/b/target/release/build_mode_app
+node bytes 2364 insns 538 | ours bytes 2260 insns 482
+mnemonic LCS 375 / 538
+operand-exact LCS 217 / 538
+frame node sub    rsp,0x128 | ours sub    rsp,0x158
+inlined slash memrchr (movabs 0x2f2f2f2f2f2f2f2f) node 1 | ours 0
+
+== variant split_at.rs, base codegen-units 16
+$ research/work-items/RE-015-node115-base-build-mode-arguments/build.sh $OUT/b research/work-items/RE-015-node115-base-build-mode-arguments/harness/variants/split_at.rs
+$ python3 research/work-items/RE-015-node115-base-build-mode-arguments/compare.py $OUT/b/target/release/build_mode_app
+node bytes 2364 insns 538 | ours bytes 2501 insns 551
+mnemonic LCS 493 / 538
+operand-exact LCS 246 / 538
+frame node sub    rsp,0x128 | ours sub    rsp,0x148
+inlined slash memrchr (movabs 0x2f2f2f2f2f2f2f2f) node 1 | ours 1
+
+== variant to_string.rs, base codegen-units 16
+$ research/work-items/RE-015-node115-base-build-mode-arguments/build.sh $OUT/b research/work-items/RE-015-node115-base-build-mode-arguments/harness/variants/to_string.rs
+$ python3 research/work-items/RE-015-node115-base-build-mode-arguments/compare.py $OUT/b/target/release/build_mode_app
+node bytes 2364 insns 538 | ours bytes 2502 insns 551
+mnemonic LCS 494 / 538
+operand-exact LCS 248 / 538
+frame node sub    rsp,0x128 | ours sub    rsp,0x148
+inlined slash memrchr (movabs 0x2f2f2f2f2f2f2f2f) node 1 | ours 1
+
+== variant mutarg.rs, base codegen-units 16
+$ research/work-items/RE-015-node115-base-build-mode-arguments/build.sh $OUT/b research/work-items/RE-015-node115-base-build-mode-arguments/harness/variants/mutarg.rs
+$ python3 research/work-items/RE-015-node115-base-build-mode-arguments/compare.py $OUT/b/target/release/build_mode_app
+node bytes 2364 insns 538 | ours bytes 2399 insns 539
+mnemonic LCS 497 / 538
+operand-exact LCS 294 / 538
+frame node sub    rsp,0x128 | ours sub    rsp,0x128
+inlined slash memrchr (movabs 0x2f2f2f2f2f2f2f2f) node 1 | ours 1
+
+== variant endstr.rs, base codegen-units 16
+$ research/work-items/RE-015-node115-base-build-mode-arguments/build.sh $OUT/b research/work-items/RE-015-node115-base-build-mode-arguments/harness/variants/endstr.rs
+$ python3 research/work-items/RE-015-node115-base-build-mode-arguments/compare.py $OUT/b/target/release/build_mode_app
+node bytes 2364 insns 538 | ours bytes 2399 insns 539
+mnemonic LCS 497 / 538
+operand-exact LCS 294 / 538
+frame node sub    rsp,0x128 | ours sub    rsp,0x128
+inlined slash memrchr (movabs 0x2f2f2f2f2f2f2f2f) node 1 | ours 1
+
+== variant inl.rs, base codegen-units 16
+$ research/work-items/RE-015-node115-base-build-mode-arguments/build.sh $OUT/b research/work-items/RE-015-node115-base-build-mode-arguments/harness/variants/inl.rs
+$ python3 research/work-items/RE-015-node115-base-build-mode-arguments/compare.py $OUT/b/target/release/build_mode_app
+node bytes 2364 insns 538 | ours bytes 2399 insns 539
+mnemonic LCS 497 / 538
+operand-exact LCS 294 / 538
+frame node sub    rsp,0x128 | ours sub    rsp,0x128
+inlined slash memrchr (movabs 0x2f2f2f2f2f2f2f2f) node 1 | ours 1
+
+== variant pubfn.rs, base codegen-units 16
+$ research/work-items/RE-015-node115-base-build-mode-arguments/build.sh $OUT/b research/work-items/RE-015-node115-base-build-mode-arguments/harness/variants/pubfn.rs
+$ python3 research/work-items/RE-015-node115-base-build-mode-arguments/compare.py $OUT/b/target/release/build_mode_app
+node bytes 2364 insns 538 | ours bytes 2399 insns 539
+mnemonic LCS 497 / 538
+operand-exact LCS 294 / 538
+frame node sub    rsp,0x128 | ours sub    rsp,0x128
+inlined slash memrchr (movabs 0x2f2f2f2f2f2f2f2f) node 1 | ours 1
+
