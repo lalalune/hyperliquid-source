@@ -248,3 +248,35 @@ def test_int_subclass_fields_refused_where_read():
                    waiter_byte=_Sub(9))[0] == 12
     assert refresh("stored", 1, 0, 0, 3, _Sub(7), 5,
                    slot98=OTHER_PRODUCER)[0] == 2
+
+
+def test_arithmetic_qword_operands_refuse_out_of_width():
+    # counter/producer_value/sub38/sub28 are qword operands: negative
+    # and >=2**64 spellings previously aliased a native qword through
+    # the wrapping arithmetic (e.g. counter=-1 as MASK, producer
+    # 2**64+5 as 5, sub38=-3 as an addition).
+    bad_calls = [
+        lambda: refresh(-1, 0, 0, 0, 3, 7, 5),
+        lambda: refresh(1 << 64, 0, 0, 0, 3, 7, 5),
+        lambda: refresh(10, 0, 0, 0, 3, 7, -5),
+        lambda: refresh(10, 0, 0, 0, 3, 7, (1 << 64) + 5),
+        lambda: refresh(10, 0, 0, 0, -3, 7, 5),
+        lambda: refresh(10, 0, 0, 0, (1 << 64) + 3, 7, 5),
+        lambda: refresh(10, 0, 0, 1, 3, -7, 5),
+        lambda: refresh(10, 0, 0, 1, 3, (1 << 64) + 7, 5),
+        lambda: refresh(None, 0, 1, 0, -3, 0, 8),
+        lambda: refresh(None, 0, 1, 0, 3, 0, (1 << 64) + 8),
+    ]
+    for call in bad_calls:
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("out-of-width qword operand not refused")
+    # Exact native qwords, including the wrapping boundary, still work;
+    # unread operands (replace-arm counter, flag22=0 sub28) stay unread.
+    assert refresh((1 << 64) - 1, 0, 0, 0, 0, 0, 1,
+                   slot98=OTHER_PRODUCER)[0] == 0
+    assert refresh("stored", 1, 0, 0, 3, -7, 5,
+                   slot98=OTHER_PRODUCER)[0] == 2
