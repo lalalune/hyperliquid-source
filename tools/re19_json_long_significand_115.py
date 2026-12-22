@@ -95,6 +95,13 @@ def _exact_env(env):
     # a fault on state the model was not handed.
     if type(env) is not dict:
         raise ValueError("env must be an exact dict")
+    # A str-subclass key hash/eq-matches "table"/"scale", so
+    # plain subscript would read the scaling env from a key
+    # that is not the field name. Only an exact str key spells
+    # the field; a missing one keeps its KeyError.
+    for name in ("table", "scale"):
+        if not any(type(key) is str and key == name for key in env):
+            raise KeyError(name)
     table = env["table"]
     if type(table) is not list or any(type(v) is not float for v in table):
         raise ValueError("env table must be an exact list of floats")

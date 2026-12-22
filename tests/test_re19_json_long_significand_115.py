@@ -104,6 +104,23 @@ class LongSignificand(unittest.TestCase):
             with self.assertRaises(ValueError):
                 bad()
 
+    def test_respelled_env_keys_refuse_and_exponent_arm_unread(self):
+        class Resp(str):
+            pass
+        coefficient = 1844674407370955161
+        for name in ("table", "scale"):
+            env = dict(ENV)
+            env[Resp(name)] = env.pop(name)
+            with self.assertRaises(KeyError):
+                finish_long_fraction(b"7,", 0, coefficient, -7,
+                                     True, env)
+            # The exponent arm never reads the env.
+            self.assertEqual(
+                finish_long_fraction(b"678E0", 0, coefficient, -7,
+                                     True, env),
+                ExponentHandoff(coefficient, -7, True, 3),
+            )
+
     def test_error_cursor(self):
         coefficient = 1844674407370955161
         self.assertEqual(finish_long_whole(b"6.", 0, coefficient, True, ENV), ParseError(5, 2))
