@@ -133,11 +133,25 @@ if __name__=='__main__':
 
 import ast as _ast
 from pathlib import Path as _Path
+import struct as _struct
 import unittest as _ut
 
 
 class _B(bytes):
     pass
+
+
+def _load_rip():
+    # Extract the rip helpers by AST: importing the verifier may run
+    # it against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "derived_byte_callee_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name in ("_rip", "_rip8",)]
+    assert len(nodes) == 2
+    ns = {"struct": _struct}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "derived_byte_callee_static.py", "exec"), ns)
+    return ns
 
 
 class _S(str):
@@ -165,4 +179,15 @@ class PinExactTests(_ut.TestCase):
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["_pin"](*args)
         ns['_pin'](b'ab', 0, 0, '61', 'checked pin', 'owner')
+
+
+class RipExactTests(_ut.TestCase):
+    def test_rip_exact(self):
+        ns = _load_rip()
+        for h in ("_rip", "_rip8",):
+            for args in [(_B(b'\x01\x00\x00\x00'), 0, 0x1000, 7, 0), (b'\x00\x01\x00\x00\x00', True, 0x1000, 7, 1), (b'\x01\x00\x00\x00', 0, True, 7, 0), (b'\x01\x00\x00\x00', 0, 0x1000, True, 0), (b'\x00\x01\x00\x00\x00', 0, 0x1000, 7, True)]:
+                with self.assertRaisesRegex(ValueError, "exact"):
+                    ns[h](*args)
+        self.assertEqual(ns['_rip'](b'\x01\x00\x00\x00', 0, 0x1000, 7, 0), 0x1008)
+        self.assertEqual(ns['_rip8'](b'\x01', 0, 0x1000, 7, 0), 0x1008)
 
