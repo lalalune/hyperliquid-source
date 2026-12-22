@@ -146,5 +146,19 @@ class RequireExactTests(unittest.TestCase):
             mod.require(False, 'checked fact')
 
 
+class OffsetSizeSignTests(unittest.TestCase):
+    def test_offset_rejects_negative_size(self):
+        import node115_rate_limit_coordinates as mod
+        elf = object.__new__(mod.Elf)
+        elf.loads = [(1, 5, 0x1000, 0x400000, 0x400000, 0x100, 0x100, 0x1000)]
+        for va, size in ((0x400000, -1), (0x400100, -1),
+                         (0x400164, -200), (0x400000, -(2 ** 63))):
+            with self.subTest(va=hex(va), size=size), \
+                    self.assertRaisesRegex(ValueError, 'VA range operands'):
+                elf.offset(va, size)
+        self.assertEqual(elf.offset(0x400000, 0x100), 0x1000)
+        self.assertEqual(elf.offset(0x400100, 0), 0x1100)
+
+
 if __name__ == '__main__':
     unittest.main()
