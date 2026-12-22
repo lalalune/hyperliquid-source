@@ -262,5 +262,32 @@ class DeletedFieldControls(unittest.TestCase):
                          0x1122334455667788)
 
 
+class QwordBitWidth(unittest.TestCase):
+    def test_out_of_qword_bits_refused_not_aliased(self):
+        # to_float masked with MASK[8], so bits | 2**64 aliased the
+        # qword below it (and True read as the smallest denormal);
+        # is_finite(-1) was True and smin could return the wide
+        # value itself as the selected f64 bits.
+        one = fr.to_bits(1.0)
+        wide = one + (1 << 64)
+        for call in (lambda: fr.to_float(True),
+                     lambda: fr.to_float(wide),
+                     lambda: fr.to_float(-1),
+                     lambda: fr.is_nan(0x7FF8000000000001 + (1 << 64)),
+                     lambda: fr.is_finite(-1),
+                     lambda: fr.arith("add", wide, one),
+                     lambda: fr.smin(fr.to_bits(2.0), wide),
+                     lambda: fr.smax(wide, one)):
+            with self.assertRaisesRegex(ValueError, "qword"):
+                call()
+
+    def test_qword_edge_bits_unchanged(self):
+        self.assertEqual(fr.to_float(0), 0.0)
+        self.assertTrue(fr.is_nan(0x7FF8000000000001))
+        self.assertFalse(fr.is_finite(0xFFF0000000000000))
+        self.assertEqual(fr.smin(fr.to_bits(1.0), fr.to_bits(2.0)),
+                         fr.to_bits(1.0))
+
+
 if __name__ == "__main__":
     unittest.main()
