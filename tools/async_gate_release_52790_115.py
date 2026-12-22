@@ -306,7 +306,13 @@ def canonical_export(raw):
     if type(raw) is not bytes:
         raise ValueError('canonical_export requires exact bytes operand')
     # Text-only trailing whitespace; original instruction bytes remain unchanged.
-    return b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n'
+    # Split on '\n' only: bytes.splitlines() also breaks on a lone
+    # '\r', rewriting that interior byte to '\n' instead of leaving
+    # the original bytes unchanged.
+    lines = raw.split(b'\n')
+    if lines[-1] == b'':
+        lines.pop()
+    return b'\n'.join(line.rstrip() for line in lines) + b'\n'
 
 
 def main():
