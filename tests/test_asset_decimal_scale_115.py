@@ -232,5 +232,22 @@ class CaseRecordControls(unittest.TestCase):
         self.assertEqual(tool.rule_run(dict(lo=0, hi=2, target=tool.POW)), ('ret', 100))
         self.assertEqual(tool.rule_run(dict(idx=0, x=7, m=3, target=tool.MULFLOOR)), ('pair', 1, 21))
 
+
+class Surrogate0515Test(unittest.TestCase):
+    def test_refuses_malformed_input_0515(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "seed"):
+            next(tool.lcg('\ud800'))
+        with self.assertRaisesRegex(ValueError, "seed"):
+            next(tool.lcg(-1))
+        with self.assertRaisesRegex(ValueError, "stream values"):
+            tool.word(iter(['\ud800', 1]))
+        with self.assertRaisesRegex(ValueError, "text name"):
+            tool.mkcase(tool.POW, '\ud800')
+        self.assertEqual(next(tool.lcg(7)), next(tool.lcg(7)))
+        self.assertEqual(tool.mkcase(tool.POW, 'pow-5_5', lo=5, hi=5),
+                         {'lo': 5, 'hi': 5, 'target': tool.POW, 'name': 'pow-5_5'})
 if __name__ == "__main__":
     unittest.main()
