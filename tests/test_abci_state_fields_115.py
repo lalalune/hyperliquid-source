@@ -211,5 +211,27 @@ class ExactFdeFieldKeysTests(unittest.TestCase):
                 len(packet.builder(b'', [other, exact])[1]), 58)
 
 
+class RenderLeafIdentityTests(unittest.TestCase):
+    def test_lying_metaclass_leaf_is_refused(self):
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+
+            __hash__ = type.__hash__
+
+        class Sneaky(metaclass=LyingMeta):
+            pass
+
+        # Exact evidence leaves still render.
+        self.assertEqual(
+            packet.render({'a': [1, True, None, 'x', ('locus', '0x1')]}),
+            b'{\n  "a": [\n    1,\n    true,\n    null,\n    "x",\n'
+            b'    [\n      "locus",\n      "0x1"\n    ]\n  ]\n}\n')
+        for bad in ({'a': Sneaky()}, {'a': [Sneaky()]},
+                    {'a': {'b': Sneaky()}}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+
 if __name__ == '__main__':
     unittest.main()
