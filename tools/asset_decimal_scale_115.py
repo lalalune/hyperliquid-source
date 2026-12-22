@@ -340,6 +340,15 @@ def rule_run(case, variant=None):
 
 
 def agree(got, want):
+    for outcome in (got, want):
+        if type(outcome) is not tuple or not outcome or type(outcome[0]) is not str or any(type(v) not in (int, str) for v in outcome[1:]):
+            raise ValueError('agree requires exact outcome tuples')
+        for v in outcome:
+            if type(v) is str:
+                try:
+                    v.encode('utf-8')
+                except UnicodeEncodeError:
+                    raise ValueError('agree requires exact outcome tuples')
     return got == want
 
 
@@ -459,6 +468,8 @@ def stream_cases(count, seed=0x5EED0115):
 
 
 def check_stream(harness, cases, rows=None, every=0):
+    if type(cases) in (str, bytes, bytearray, dict) or (rows is not None and type(rows) is not list) or type(every) is not int or every < 0:
+        raise ValueError('check stream requires exact cases, list rows and non-negative int every')
     count = 0
     for case in cases:
         before, got = harness.run(case)
@@ -472,6 +483,8 @@ def check_stream(harness, cases, rows=None, every=0):
 
 
 def first_failure(harness, cases):
+    if type(cases) in (str, bytes, bytearray, dict):
+        raise ValueError('first failure requires exact cases')
     for case in cases:
         try:
             before, got = harness.run(case)
