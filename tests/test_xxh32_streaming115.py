@@ -243,5 +243,35 @@ class StridedUpdateTests(unittest.TestCase):
         self.assertEqual(state.digest(), m.xxh32_reference(b'abcd', 0))
 
 
+    def test_deleted_state_fields_refused_before_mutation(self):
+        for field in ('freed', 'initialised', 'total_len',
+                      'mem', 'memsize', 'v1'):
+            state = m.XXH32StreamingState.create()
+            state.reset(0)
+            delattr(state, field)
+            with self.assertRaises(ValueError):
+                state.update(b'x' * 40)
+            with self.assertRaises(ValueError):
+                state.digest()
+        # Refusal happens before total_len moves.
+        state = m.XXH32StreamingState.create()
+        state.reset(0)
+        del state.memsize
+        with self.assertRaises(ValueError):
+            state.update(b'x' * 40)
+        self.assertEqual(state.total_len, 0)
+        state = m.XXH32StreamingState.create()
+        del state.freed
+        with self.assertRaises(ValueError):
+            state.reset(0)
+        with self.assertRaises(ValueError):
+            state.free()
+        # A live state still hashes as before.
+        state = m.XXH32StreamingState.create()
+        state.reset(0)
+        state.update(b'abcd')
+        self.assertEqual(state.digest(),
+                         m.xxh32_reference(b'abcd', 0))
+
 if __name__ == '__main__':
     unittest.main()
