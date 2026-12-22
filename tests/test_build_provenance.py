@@ -346,3 +346,21 @@ class ExactDynamicStringTest(unittest.TestCase):
             with self.subTest(offset=offset), self.assertRaises(ValueError):
                 bp.dynamic_string(b'\0abc\0', offset, 'test')
         self.assertEqual(bp.dynamic_string(b'\0abc\0', 1, 'test'), 'abc')
+
+class ExactDynamicStringTableTest(unittest.TestCase):
+    def test_dynamic_string_requires_exact_bytes_table_and_str_context(self):
+        class LyingTable(bytes):
+            def __len__(self):
+                return 100
+            def find(self, sub, start=0):
+                return 4
+            def __getitem__(self, key):
+                return b'abc'
+        class Context(str):
+            pass
+        for table, context in ((LyingTable(b'\0'), 'test'),
+                               (bytearray(b'\0abc\0'), 'test'),
+                               (b'\0abc\0', Context('test'))):
+            with self.subTest(table=type(table), context=type(context)), self.assertRaises(ValueError):
+                bp.dynamic_string(table, 1, context)
+        self.assertEqual(bp.dynamic_string(b'\0abc\0', 1, 'test'), 'abc')
