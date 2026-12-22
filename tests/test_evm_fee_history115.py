@@ -417,5 +417,40 @@ class ExactPercentileInputs(unittest.TestCase):
                          [9])
         self.assertEqual(evidence.model_reward_selection([50], [(1, 7)], 1), [7])
 
+
+class ExactDecodeOperandTests(unittest.TestCase):
+    def test_decode_requires_exact_qword_va_and_exact_bytes(self):
+        # bool/float/int-subclass VAs and bytearray/bytes-subclass windows
+        # previously decoded (True at VA 1, 256.0 to a float target), as did
+        # negative/over-qword VAs and targets past the qword range.
+        class Va(int):
+            pass
+        class Raw(bytes):
+            pass
+        decoders = (
+            (evidence.decode_rel32, bytes.fromhex('e805000000')),
+            (evidence.decode_indirect_slot, bytes.fromhex('ff150a000000')),
+            (evidence.decode_lea, bytes.fromhex('488d0509000000')),
+            (evidence.decode_branch, bytes.fromhex('75fc')),
+        )
+        for decode, raw in decoders:
+            for va, window in ((True, raw), (256.0, raw), (Va(256), raw),
+                               (-256, raw), (1 << 64, raw),
+                               (256, bytearray(raw)), (256, Raw(raw))):
+                with self.subTest(decode=decode.__name__, va=va,
+                                  window=type(window).__name__):
+                    with self.assertRaises(ValueError):
+                        decode(va, window)
+        with self.assertRaises(ValueError):
+            evidence.decode_branch((1 << 64) - 1, bytes.fromhex('7502'))
+        with self.assertRaises(ValueError):
+            evidence.decode_rel32(0, bytes.fromhex('e8f6ffffff'))
+
+    def test_exact_decode_operands_unchanged(self):
+        self.assertEqual(evidence.decode_rel32(0x100, bytes.fromhex('e805000000')), 0x10a)
+        self.assertEqual(evidence.decode_indirect_slot(0x100, bytes.fromhex('ff150a000000')), 0x110)
+        self.assertEqual(evidence.decode_lea(0x100, bytes.fromhex('488d0509000000')), 0x110)
+        self.assertEqual(evidence.decode_branch(0x100, bytes.fromhex('75fc')), ('jne', 0xfe))
+
 if __name__ == '__main__':
     unittest.main()
