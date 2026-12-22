@@ -516,6 +516,11 @@ class Memory:
 
     def reset(self, used=HEAP_SIZE):
         """Refill the stack and the first `used` heap bytes; the rest must still be untouched."""
+        # Exact heap byte count only: bool aliased 1, a negative count
+        # refilled all but the tail, and an over-heap count was silently
+        # capped by the fresh buffer instead of refused at native width.
+        if type(used) is not int or not 0 <= used <= HEAP_SIZE:
+            raise ValueError("used must be an exact integer within the heap")
         self.stack[:] = self.fresh[0]
         self.heap[:used] = memoryview(self.fresh[1])[:used]
 
