@@ -23,6 +23,8 @@ Nothing else about the class is claimed: fields other than +0x48 and
 class's source name is unknown.
 """
 
+import numbers
+
 VPTR = 0x64CC5D8
 MEMBER_OFFSET = 0x60
 ARRAY_OFFSET = 0x48
@@ -61,8 +63,12 @@ def _field(obj, name):
 def _is_null_array(value):
     # The +0x48 array slot is a qword pointer: a wide-zero
     # integer spelling is the null that skips delete[].
-    if isinstance(value, bool) or isinstance(value, float) or (
-            isinstance(value, int) and type(value) is not int):
+    # A bool/float/Decimal/Fraction/complex or int-subclass
+    # spelling is not that pointer: Decimal(0)/Fraction(0)/0j
+    # compare equal to the null qword yet are not None, so they
+    # used to read as a live array and run delete[] on a null
+    # spelling instead of refusing like 0.0.
+    if type(value) is not int and isinstance(value, numbers.Number):
         raise ValueError("array is not a pointer value: %r" % (value,))
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
