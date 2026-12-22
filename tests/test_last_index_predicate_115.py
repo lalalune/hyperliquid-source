@@ -152,6 +152,27 @@ def main():
           predicate_from_obj({"link_byte": 0, FieldKey("count"): 2}, 1, 0), 0)
     check("failed gate ignores subclass count key",
           predicate_from_obj({"link_byte": 1, FieldKey("count"): 2}, 0, 0), 0)
+    # Refusal is static: a rejected value whose __repr__ raises
+    # must still surface as ValueError, not the repr's exception.
+    class ExplodingRepr:
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    for name, fn in (
+            ("link exploding repr",
+             lambda: last_index_predicate(ExplodingRepr(), 5, 0, 6)),
+            ("index exploding repr",
+             lambda: last_index_predicate(1, ExplodingRepr(), 0, 6)),
+            ("flag exploding repr",
+             lambda: last_index_predicate(1, 0, ExplodingRepr(), 1)),
+            ("count exploding repr",
+             lambda: last_index_predicate(1, 5, 0, ExplodingRepr())),
+            ("obj count exploding repr",
+             lambda: predicate_from_obj(
+                 {"link_byte": 1, "count": ExplodingRepr()}, 5, 0))):
+        check_raises(name, fn)
+    check("control after exploding repr",
+          last_index_predicate(1, 5, 0, 6), 1)
     print("OK: checks passed")
 
 
