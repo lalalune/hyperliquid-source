@@ -333,5 +333,17 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(memory.read(Q.STACK_TOP - 8, 8), 0x1122334455667788)
 
 
+class ExactU64GuardTests(unittest.TestCase):
+    def test_u64_rejects_non_exact_and_short(self):
+        class Blob(bytes):
+            pass
+        self.assertEqual(Q.u64(b"\x01" + bytes(7), 0), 1)
+        self.assertEqual(Q.u64(bytearray(b"\x02" + bytes(7)), 0), 2)
+        for args in ((Blob(bytes(8)), 0), (bytes(8), True),
+                     (bytes(4), 0), (bytes(8), 1), (bytes(8), -1)):
+            with self.assertRaisesRegex(ValueError, "u64"):
+                Q.u64(*args)
+
+
 if __name__ == "__main__":
     unittest.main()
