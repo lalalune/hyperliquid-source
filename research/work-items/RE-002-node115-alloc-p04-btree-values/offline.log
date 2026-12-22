@@ -1,14 +1,10 @@
 $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py --build DIR/probe
-{"functions": 14, "windows": 21, "bytes": 31763, "relocation_fields": 583, "bulk_push": {"windows": 1, "bytes": 1482}, "drop": {"windows": 10, "bytes": 3818}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 5, "bytes": 18906}, "remove_leaf_kv": {"windows": 2, "bytes": 6372}}
-    Finished `release` profile [optimized] target(s) in 24.57s
-    Finished `release` profile [optimized] target(s) in 26.29s
+{"functions": 11, "windows": 13, "bytes": 28819, "relocation_fields": 511, "bulk_push": {"windows": 1, "bytes": 1482}, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 5, "bytes": 18906}, "remove_leaf_kv": {"windows": 2, "bytes": 6372}}
+    Finished `release` profile [optimized] target(s) in 34.93s
+    Finished `release` profile [optimized] target(s) in 33.99s
 exit 0
 
 $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py --compare-builds DIR/probe
-0x2826430  426  drop  default equal  limit70 equal
-0x2826870  426  drop  default equal  limit70 equal
-0x3d63250  426  drop  default equal  limit70 equal
-0x3d653a0  426  drop  default equal  limit70 equal
 0x4c3d600  3569  insert_recursing  default equal  limit70 equal
 0x4c47d10  3711  insert_recursing  default equal  limit70 equal
 0x4c552b0  4157  insert_recursing  default equal  limit70 equal
@@ -20,30 +16,22 @@ $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.p
 0x51ef6f0  395  insert_entry  default equal  limit70 equal
 0x51f16c0  395  insert_entry  default equal  limit70 equal
 0x51f1d30  395  insert_entry  default equal  limit70 equal
-0x59cfcf0  426  drop  default equal  limit70 equal
-0x59d0070  194  drop  default equal  limit70 equal
-0x59d23e0  194  drop  default equal  limit70 equal
-0x59d5460  426  drop  default equal  limit70 equal
 0x5b4cbe0  429  drop  default equal  limit70 equal
 0x5b4ea10  445  drop  default equal  limit70 equal
 exit 0
 
 $ python3 -B research/work-items/RE-002-node115-alloc-p04-btree-values/rebuild.py
-{"functions": 14, "windows": 21, "bytes": 31763, "relocation_fields": 583, "bulk_push": {"windows": 1, "bytes": 1482}, "drop": {"windows": 10, "bytes": 3818}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 5, "bytes": 18906}, "remove_leaf_kv": {"windows": 2, "bytes": 6372}}
+{"functions": 11, "windows": 13, "bytes": 28819, "relocation_fields": 511, "bulk_push": {"windows": 1, "bytes": 1482}, "drop": {"windows": 2, "bytes": 874}, "insert_entry": {"windows": 3, "bytes": 1185}, "insert_recursing": {"windows": 5, "bytes": 18906}, "remove_leaf_kv": {"windows": 2, "bytes": 6372}}
 exit 0
 
 $ python3 -B -m unittest tests.test_node115_alloc_p04_btree_values
 ....
 ----------------------------------------------------------------------
-Ran 4 tests in 3.925s
+Ran 4 tests in 5.799s
 OK
 exit 0
 
 == discovery: every free FDE that a function of both builds equals (records.json keeps every one)
-0x2826430 426 drop
-0x2826870 426 drop
-0x3d63250 426 drop
-0x3d653a0 426 drop
 0x4c3d600 3569 insert_recursing
 0x4c47d10 3711 insert_recursing
 0x4c552b0 4157 insert_recursing
@@ -55,10 +43,6 @@ exit 0
 0x51ef6f0 395 insert_entry
 0x51f16c0 395 insert_entry
 0x51f1d30 395 insert_entry
-0x59cfcf0 426 drop
-0x59d0070 194 drop
-0x59d23e0 194 drop
-0x59d5460 426 drop
 0x5b4cbe0 429 drop
 0x5b4ea10 445 drop
 

@@ -1,11 +1,11 @@
-# RE-002 node #115: B-tree insertion for four key/value layouts, one bulk push, two removals, and eight Vec drops
+# RE-002 node #115: B-tree insertion for four key/value layouts, one bulk push, two removals and two Vec drops
 
 Issue #11390 (rust-alloc part p04). Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
 **Result.** The probe crate of [RE-002-node115-btree-owned-values](../RE-002-node115-btree-owned-values/README.md), with four
-more insertion layouts, compiled with Rust 1.95.0, emits 14 functions that equal 21 complete `.eh_frame` FDEs (31,763 bytes).
+more insertion layouts, compiled with Rust 1.95.0, emits 11 functions that equal 13 complete `.eh_frame` FDEs (28,819 bytes).
 Every byte outside a relocation field and every exception table is equal, referenced constants are equal, and each of the
-583 relocation fields resolves consistently (one source symbol, one destination). All 21 are code of Rust `alloc` library
+511 relocation fields resolves consistently (one source symbol, one destination). All 13 are code of Rust `alloc` library
 (`dependency: rust-alloc`). No first-party credit and no gate.
 
 | Window | Bytes | Function |
@@ -19,14 +19,11 @@ Every byte outside a relocation field and every exception table is equal, refere
 | `0x4cc44d0` | 1,482 | `NodeRef::bulk_push` for the same row |
 | `0x4d2ca30` | 3,177 | `Handle::remove_leaf_kv` (the `ExtractIf` closure of `retain`) for the same row |
 | `0x4d2ec40` | 3,195 | `Handle::remove_leaf_kv` (`retain` closure), 8-byte key, 0x30-byte value holding an `L1Map` |
-| `0x2826430`, `0x3d653a0`, `0x59cfcf0` | 426 each | `<vec::IntoIter<((u32, u32, u32), Vec<Row>)> as Drop>::drop`, row `Two<Option<u64>, OutOfLine<39>>` |
-| `0x2826870`, `0x3d63250`, `0x59d5460` | 426 each | `<vec::IntoIter<(Bytes<20>, Vec<Row>)> as Drop>::drop`, row `Two<Option<u64>, OutOfLine<42>>` |
-| `0x59d0070`, `0x59d23e0` | 194 each | `<vec::IntoIter<(K, V)> as Drop>::drop` for the 0x260-byte value; the build has a 1-byte key, and the node calls `0x59d0070` from a bulk push with 8-byte keys (`0x4ce10b0`); the body is the same for both |
 | `0x5b4cbe0` | 429 | `<Vec<T> as Drop>::drop`, row `Two<Option<u64>, OutOfLine<42>>` |
 | `0x5b4ea10` | 445 | `<Vec<T> as Drop>::drop`, row `Two<Option<u64>, OutOfLine<39>>` |
 
 The two Vec drops come from layouts that the owned-values packet already compiles; that packet only scans insertion and
-bulk-push functions, so they were never compared. Both builds of the probe (`default` and `limit70`) give all 21; the
+bulk-push functions, so they were never compared. Both builds of the probe (`default` and `limit70`) give all 13; the
 default release profile alone is enough (`--compare-builds` output in `offline.log`).
 
 ## Observations
@@ -101,9 +98,9 @@ The insertion caller `0x51f0490` and `remove_kv_tracking` `0x4d37710` are alread
 
 ## Windows from other part lists
 
-The eight `vec::IntoIter` drops (`0x2826430` ... `0x59d23e0`) sit on the rust-alloc-p03, foundation-p05 and rust-alloc-p05
-lists. `--discover` found them in this build on 2026-12-18; none was registered a day later, so `records.json` now keeps every
-window the discovery reports (output in `offline.log`).
+The eight `vec::IntoIter` drops (`0x2826430` ... `0x59d23e0`) that `--discover` also finds in this build are registered
+by other compiled packets (rust-alloc-p03 iter drops, l1map616 driftsort, evm tx-group iter drop). Discovery skips extents
+that another packet registers, so this packet no longer records them (`offline.log` lists what discovery returns).
 
 ## Reproduction
 
