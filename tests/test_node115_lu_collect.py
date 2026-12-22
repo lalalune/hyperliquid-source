@@ -113,5 +113,21 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaises(SystemExit):
             TOOL_MOD.fail("checked fact")
 
+
+class VaToOffBoundsTests(_ut.TestCase):
+    def test_va_above_image_rejected(self):
+        # Past-EOF and above-qword VAs used to return bogus
+        # offsets whose slices silently read empty.
+        for va in (0x1000 + TOOL_MOD.EXPECT_SIZE + 1,
+                   (1 << 64) + 0x6363560):
+            with self.assertRaisesRegex(ValueError, "above node #115 image"):
+                TOOL_MOD.va_to_off(va)
+
+    def test_valid_va_unchanged(self):
+        self.assertEqual(TOOL_MOD.va_to_off(0x6363560), 0x6362560)
+        # End-exclusive VA one past the last byte stays valid.
+        self.assertEqual(TOOL_MOD.va_to_off(0x1000 + TOOL_MOD.EXPECT_SIZE),
+                         TOOL_MOD.EXPECT_SIZE)
+
 if __name__ == "__main__":
     unittest.main()
