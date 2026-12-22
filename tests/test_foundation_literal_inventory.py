@@ -55,6 +55,24 @@ class LiteralInventoryTest(unittest.TestCase):
         self.assertIn('evidence fields', self.tool.compare(recorded, self.derived))
         self.assertEqual(['evidence record'], self.tool.compare([], self.derived))
 
+    def test_lying_dict_subclass_record_is_rejected(self):
+        derived = self.derived
+
+        class LyingRecord(dict):
+            def __iter__(self):
+                return iter(derived)
+
+            def keys(self):
+                return derived.keys()
+
+            def get(self, key, default=None):
+                return derived.get(key, default)
+
+        fake = LyingRecord({'target': {'sha256': '0' * 64},
+                            'captured_code_executed': True})
+        self.assertEqual(['evidence record'], self.tool.compare(fake, derived))
+        self.assertEqual([], self.tool.compare(copy.deepcopy(derived), derived))
+
 
 if __name__ == '__main__':
     unittest.main()
