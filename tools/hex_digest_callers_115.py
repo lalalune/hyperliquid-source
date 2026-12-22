@@ -84,7 +84,11 @@ def _exact_field(record, name):
 
 
 def _check_fdes(fdes):
-    if type(fdes) not in (list, tuple):
+    # Identity, not membership: a list/tuple subclass whose
+    # metaclass lies in __eq__ passes `type(fdes) in (list, tuple)`
+    # and then spells FDE records through __iter__ that it does
+    # not store. Same for the calls/functions containers below.
+    if type(fdes) is not list and type(fdes) is not tuple:
         raise ValueError('fdes is not a list or tuple of records')
     for fde in fdes:
         if type(fde) is not dict:
@@ -116,7 +120,7 @@ def slot_sites(data):
 def classify(data, calls):
     if type(data) is not bytes:
         raise ValueError('image is not exact bytes')
-    if type(calls) not in (list, tuple):
+    if type(calls) is not list and type(calls) is not tuple:
         raise ValueError('calls is not a list or tuple of site addresses')
     for va in calls:
         _exact_va(va, 'call site')
@@ -162,7 +166,8 @@ def string_ties(data, fdes, functions):
     """Per tag, how many of the functions load (lea rip) a string that starts with that tag."""
     if type(data) is not bytes:
         raise ValueError('image is not exact bytes')
-    if type(functions) not in (set, frozenset, list, tuple):
+    if (type(functions) is not set and type(functions) is not frozenset
+            and type(functions) is not list and type(functions) is not tuple):
         raise ValueError('functions is not a collection of addresses')
     ends = {f['start']: f['end'] for f in _check_fdes(fdes)}
     for start in functions:
