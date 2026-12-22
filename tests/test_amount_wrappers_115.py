@@ -138,6 +138,29 @@ def main():
     return 0
 
 
+
+def test_refuses_malformed_input_0615():
+    # Malformed input passed unchecked, so the outcome carried
+    # text that cannot be written as UTF-8 (or died raw)
+    # instead of refusing the input itself.
+    import amount_wrappers_115 as tool
+    for fn, args in ((tool.make_decimal, (tool.lcg(1), '\ud800')),
+                     (tool.make_decimal, (tool.lcg(1), -1)),
+                     (tool.make_decimal, (tool.lcg(1), 20)),
+                     (tool.sample_row, ('\ud800', 1, 'const6', {'dec': (0, 5, 0, 0)}, 'panic', 3)),
+                     (tool.sample_row, ('w1', -1, 'const6', {'dec': (0, 5, 0, 0)}, 'panic', 3)),
+                     (tool.sample_row, ('w1', 1, '\ud800', {'dec': (0, 5, 0, 0)}, 'panic', 3)),
+                     (tool.sample_row, ('w1', 1, 'const6', {'dec': ('\ud800', 5, 0, 0)}, 'panic', 3)),
+                     (tool.sample_row, ('w1', 1, 'const6', {'dec': (0, 5, 0, 0)}, 'panic', -1))):
+        try:
+            fn(*args)
+        except tool.Error:
+            pass
+        else:
+            raise AssertionError('%s accepted %r' % (fn.__name__, args))
+    assert tool.make_decimal(tool.lcg(7), 6) == tool.make_decimal(tool.lcg(7), 6)
+    assert len(tool.make_decimal(tool.lcg(7), 19)) == 4
+    assert tool.sample_row('w1', 1, 'const6', {'dec': (0, 5, 0, 0)}, 'panic', 3).startswith('w1\t1\t')
 if __name__ == "__main__":
     raise SystemExit(main())
 
