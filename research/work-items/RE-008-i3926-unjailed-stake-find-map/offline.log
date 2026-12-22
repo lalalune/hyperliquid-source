@@ -1,0 +1,82 @@
+RE-008-i3926-unjailed-stake-find-map a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+clean cargo +1.95.0 build --release --offline --locked
+rejected find_not_in_set opcode +0 - difference outside relocation fields
+rejected find_not_in_set target +100 - difference outside relocation fields
+rejected find_not_in_set target end - difference outside relocation fields
+rejected find_not_in_set short - extent
+rejected find_not_in_set placed - unplaced field at +164
+rejected find_not_in_set missing relocation - difference outside relocation fields
+rejected find_not_in_set other callee - GOT relocation at +164
+rejected find_not_in_set other GOT symbol - GOT slot 64dfb50
+find_not_in_set object 554157415641554154534883ec584989f74889fb488d46084889442408488d46184889442448488b0248894424184531f648897c24104889742450eb100f1f00488b5c24104531f64c8b7c245041833f02754d498b4708498b4f104839c87526488b5424480f1002488b5424080f11024989471849894f20498b4708493b47100f84f0000000488d4820488b54240848890a488d50184885c07516e9120100004c89ffe8000000004885c00f8401010000488b0a8b5010895424300f10000f2944242048894c2438488b4424184c8b284d85ed0f84ae000000488b442418488b5808498d7508450fb7b5e6000000428d04b5000000004c8d3c8048c7c5ffffffff6666666666662e0f1f8400000000004d85ff744b4c8d6614ba14000000488d7c2420ff150000000048984885c00f98c10f9fc028c848ffc54983c7ec4c89e63c0174cc0fb6c085c00f84f1feffff4883eb017314eb30660f1f8400000000004c89f54883eb01721e4d8bacede8000000e96cffffff31c0488d50184885c00f852cffffffeb2b0f284424208b442430488b5c24108943188b44243489431c488b442438488943200f11430841be010000004c89334889d84883c4585b415c415d415e415f5dc3
+find_not_in_set target 554157415641554154534883ec584989f74889fb488d46084889442408488d46184889442448488b0248894424184531f648897c24104889742450eb100f1f00488b5c24104531f64c8b7c245041833f02754d498b4708498b4f104839c87526488b5424480f1002488b5424080f11024989471849894f20498b4708493b47100f84f0000000488d4820488b54240848890a488d50184885c07516e9120100004c89ffe8184ccfff4885c00f8401010000488b0a8b5010895424300f10000f2944242048894c2438488b4424184c8b284d85ed0f84ae000000488b442418488b5808498d7508450fb7b5e6000000428d04b5000000004c8d3c8048c7c5ffffffff6666666666662e0f1f8400000000004d85ff744b4c8d6614ba14000000488d7c2420ff15a70d0a0148984885c00f98c10f9fc028c848ffc54983c7ec4c89e63c0174cc0fb6c085c00f84f1feffff4883eb017314eb30660f1f8400000000004c89f54883eb01721e4d8bacede8000000e96cffffff31c0488d50184885c00f852cffffffeb2b0f284424208b442430488b5c24108943188b44243489431c488b442438488943200f11430841be010000004c89334889d84883c4585b415c415d415e415f5dc3
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "find_not_in_set",
+      "component": "consensus",
+      "start": 88337536,
+      "end": 88337991,
+      "symbol": "<node115_consensus_unjailed_stake::SmallMapIter<[u8; 20], u64> as core::iter::traits::iterator::Iterator>::find_map::<([u8; 20], u64), ",
+      "source_sha256": "1b58736fa8ed6af5f7372ec6ef4377c104d66cb75258386fe6dc7dabd0693765",
+      "target_body_sha256": "718e7f20f5c7fefdccbd293aaf0ca077d020bad88b1328c16daa05e1bba7083d",
+      "raw_equal": 447,
+      "non_relocation_equal": 447,
+      "differing_offsets": [
+        164,
+        165,
+        166,
+        167,
+        293,
+        294,
+        295,
+        296
+      ],
+      "callers": [
+        95943872,
+        95944114
+      ],
+      "caller_fdes": [
+        [
+          95943840,
+          95944318
+        ],
+        [
+          95943840,
+          95944318
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 164,
+          "source": "<node115_consensus_unjailed_stake::SmallMapIter<[u8; 20], u64>>::next_slow",
+          "target": "direct call to FDE 5133940..5133b54"
+        },
+        {
+          "offset": 293,
+          "source": "memcmp",
+          "target": "GOT 64dfb50 -> GLOB_DAT memcmp"
+        }
+      ],
+      "data_hex": {}
+    }
+  ]
+}
+find_not_in_set: 447/455 raw equal, 447/447 outside 2 relocation fields
+rc=0
