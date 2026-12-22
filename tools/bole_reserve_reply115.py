@@ -221,6 +221,14 @@ class Layout:
 
 def ring_search(keys, token):
     """Ok(index) as (0, index), Err(insertion) as (1, insertion)."""
+    # Keys and the parsed token index are qwords in the ring entries
+    # and the lookup register. Refuse bool/int subclasses, non-list
+    # key containers (bytes/str iterate as byte/character keys), and
+    # values outside qword width, which would alias a stored key
+    # once written through Layout.put's & TOP mask.
+    if type(keys) is not list or type(token) is not int or not 0 <= token <= TOP or any(
+            type(key) is not int or not 0 <= key <= TOP for key in keys):
+        raise ValueError("ring keys and token must be exact qword integers")
     low, high = 0, len(keys)
     while low < high:
         mid = (low + high) // 2
