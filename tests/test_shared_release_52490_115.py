@@ -220,6 +220,7 @@ def main():
 
     test_native_width_exactness_2300()
     test_exact_fail_shapes_0745()
+    test_respelled_cell_field_keys_refuse_and_unread_arms_stay_unread()
     print("%d checks pass" % len(CHECKS))
 
 
@@ -302,6 +303,39 @@ def test_exact_fail_shapes_0745():
     cell = Cell(state=0, refcount=2, callback_table=0)
     del cell.callback_data
     check("absent table leaves callback_data unread",
+          release(cell, []) == "returned")
+
+
+def test_respelled_cell_field_keys_refuse_and_unread_arms_stay_unread():
+    class Resp(str):
+        pass
+
+    def respell(cell, name):
+        cell.__dict__[Resp(name)] = cell.__dict__.pop(name)
+        return cell
+
+    for field in ("state", "refcount", "callback_table",
+                  "callback_data"):
+        cell = respell(Cell(state=0, refcount=2,
+                            callback_table=0x1000, callback_data=7),
+                       field)
+        events = []
+        try:
+            release(cell, events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("respelled %s accepted" % field)
+        check("respelled %s emits nothing" % field, events == [])
+    # The released arm touches nothing else: a respelled refcount
+    # stays unread there, and an absent table leaves a respelled
+    # callback_data unread.
+    cell = respell(Cell(state=2, refcount=2), "refcount")
+    check("noop arm leaves respelled refcount unread",
+          release(cell, []) == "noop")
+    cell = respell(Cell(state=0, refcount=2, callback_table=0),
+                   "callback_data")
+    check("absent table leaves respelled callback_data unread",
           release(cell, []) == "returned")
 
 
