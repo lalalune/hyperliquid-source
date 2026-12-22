@@ -364,3 +364,27 @@ class ExactIntCaseFieldsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Surrogate0445Test(unittest.TestCase):
+    def test_refuses_malformed_input_0445(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact float"):
+            tool.fused('\ud800', 1.0, 0.0)
+        with self.assertRaisesRegex(ValueError, "exact float"):
+            tool.fused('1.5', 2.0, 0.0)
+        with self.assertRaisesRegex(ValueError, "exact int u64"):
+            tool.five_figures('\ud800')
+        with self.assertRaisesRegex(ValueError, "exact int u64"):
+            tool.five_figures(-123456)
+        with self.assertRaisesRegex(ValueError, "positive divisor"):
+            tool.ceil_div('\ud800', 3)
+        with self.assertRaisesRegex(ValueError, "positive divisor"):
+            tool.ceil_div(7, 0)
+        self.assertEqual(tool.fused(2.0, 3.0, 1.0), 7.0)
+        self.assertEqual(tool.fused(0.5, 0.5, -0.25), 0.0)
+        self.assertEqual(tool.five_figures(123456), 123450)
+        self.assertEqual(tool.ceil_div(7, 3), 3)
+        self.assertEqual(tool.ceil_div(6, 3), 2)
