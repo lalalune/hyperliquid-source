@@ -22,6 +22,10 @@ claims. This packet supplies a complete compiler-produced comparator body and
 explicitly measures its concrete compiler callee gaps. Existing logical
 semantics and helper findings remain credited to their original packets.
 
+Registered 2026-12-19 by the consensus lead as `node115-re008-row-comparator-26a7880`
+(research/byte-windows/consensus-row-comparator.json): relocation-qualified, 324/324 bytes equal outside the
+four relocation fields, which the registry masks; the bound targets were decoded from #115 (`FIELDS` in replay.py).
+
 ## Observations and comparison
 
 Original coordinates are ELF virtual addresses. The actual FDE is
@@ -39,7 +43,8 @@ observed loads through RSI/RDX; this source shape is a compatible ABI inference,
 not recovered original type names. A repr(C) row has size 64, map offset 8 and
 set offset 40. Native allocation and lifetime identities are not established.
 
-Two fresh Rust 1.95.0 builds produce identical object files. The **complete
+Two fresh Rust 1.95.0 builds produce identical object files. The whole-object digest is not retained:
+it differed between the author's and a later 1.95.0 environment (2026-12-19) while the function bytes stayed equal. The **complete
 340-byte function has 325/340 raw-equal bytes, 324/324 equal bytes outside the
 four real relocation fields, and 340/340 equal bytes after S + A - P resolution**.
 The extra raw-equal byte is an incidental zero within a relocation field.
