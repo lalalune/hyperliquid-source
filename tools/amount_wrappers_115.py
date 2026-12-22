@@ -361,7 +361,16 @@ def make_decimal(rng, digits):
     return (sign | scale << 16, mant & 0xffffffff, mant >> 32 & 0xffffffff, mant >> 64 & 0xffffffff)
 
 
+def _exact_kind(kind):
+    if kind not in ('const6', 'digits', 'pair', 'asset', 'assetrec'):
+        raise Error('case kind must be a wrapper class name')
+    return kind
+
+
 def make_case(kind, seed):
+    _exact_kind(kind)
+    if type(seed) is not int or seed < 0:
+        raise Error('make_case requires exact non-negative int seed')
     rng = lcg(seed)
     case = {}
     sizes = [next(rng) % 9 for _ in range(ARRAY_LEN)]
@@ -389,11 +398,16 @@ def make_case(kind, seed):
 
 
 def cases(kind, count, base):
-    for i in range(count):
-        yield make_case(kind, base + i * 7919)
+    _exact_kind(kind)
+    if type(count) is not int or count < 0 or type(base) is not int or base < 0:
+        raise Error('cases requires exact non-negative int count/base')
+    return (make_case(kind, base + i * 7919) for i in range(count))
 
 
 def battery(kind, count=24):
+    _exact_kind(kind)
+    if type(count) is not int or count < 0:
+        raise Error('battery requires exact non-negative int count')
     return [make_case(kind, 424242 + 31 * i) for i in range(count)]
 
 
