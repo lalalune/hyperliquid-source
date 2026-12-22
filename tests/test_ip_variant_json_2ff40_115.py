@@ -118,5 +118,57 @@ for field in ("data", "length", "capacity", "grow_calls", "append_log"):
         fresh.__dict__[field] = value
         ok(fresh.bytes() == b"", "nothing written for bad %s" % field)
 
+# Identity, not membership, for the exact-bytes and exact-ctx
+# gates: a metaclass __eq__ that always answers True passes a
+# `type(value) in (bytes, bytearray)` / `in (list, tuple)` tuple
+# membership check, so a foreign object could spell the chunk
+# through __bytes__ and the context through __len__/__getitem__.
+class LyingMeta(type):
+    def __eq__(cls, other):
+        return True
+
+    __hash__ = type.__hash__
+
+
+class EvilBytes(metaclass=LyingMeta):
+    def __bytes__(self):
+        return b"evil"
+
+
+class EvilCtx(metaclass=LyingMeta):
+    def __init__(self, buf):
+        self.buf = buf
+
+    def __len__(self):
+        return 1
+
+    def __getitem__(self, index):
+        return self.buf
+
+
+fresh = mod.Buffer(capacity=0)
+rejects(lambda: fresh.append_bytes(EvilBytes()),
+        "lying-metaclass chunk refused")
+ok(fresh.bytes() == b"" and fresh.append_log == [],
+   "refused lying chunk left buffer and log untouched")
+rejects(lambda: mod.Buffer(capacity=4, initial=EvilBytes()),
+        "lying-metaclass initial refused")
+fresh = mod.Buffer(capacity=0)
+called = []
+rejects(lambda: mod.write_ip_variant(
+    None, EvilCtx(fresh), lambda v, ctx: called.append(1) or 0),
+    "lying-metaclass ctx refused")
+ok(called == [] and fresh.bytes() == b"",
+   "writer not called and nothing written for lying ctx")
+# Exact controls still work.
+fresh = mod.Buffer(capacity=0)
+fresh.append_bytes(bytearray(b"ab"))
+ok(fresh.bytes() == b"ab", "exact bytearray chunk still appends")
+fresh = mod.Buffer(capacity=0)
+status = mod.write_ip_variant(
+    None, (fresh,), lambda v, ctx: (ctx[0].append_bytes(b"1"), 0)[1])
+ok(status == 0 and fresh.bytes() == b'{"Ip":1}',
+   "exact tuple ctx still writes")
+
 print(f"{checks} checks pass")
 sys.exit(0)
