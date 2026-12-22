@@ -136,3 +136,31 @@ def test_exact_node_and_string_key_sets():
     assert destroy_node({"a": {"inline": True},
                          "b": {"inline": False, "capacity": 3}}) == [
         ("free_string", "b", 4), ("free_node", 0x68)]
+
+
+def test_refusals_do_not_render_refused_values():
+    # Every refusal is static: formatting the refused value with
+    # %r ran caller code, so an exploding __repr__ replaced the
+    # model's ValueError with RuntimeError at all four sites
+    # (qword capacity/count, string map, node map, nodes list).
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("boom-repr")
+
+    for fn in (
+            lambda: dispose_string({"inline": False, "capacity": Boom()}),
+            lambda: destroy_holder([], "heap", Boom()),
+            lambda: dispose_string({"inline": True, "extra": Boom()}),
+            lambda: destroy_node({"a": Boom()}),
+            lambda: destroy_holder(Boom(), "heap", 1)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed input accepted")
+    # Controls: valid teardown and unread short-form capacity.
+    assert destroy_holder([empty_node()], "heap", 1) == [
+        ("free_node", 0x68), ("memset_buffer", 8),
+        ("zero_fields", ["+0x10", "+0x18"]), ("free_buffer", 8)]
+    assert dispose_string({"inline": True, "capacity": Boom()}) is None
