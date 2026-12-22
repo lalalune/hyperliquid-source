@@ -122,6 +122,16 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_canonical_export_preserves_interior_bytes(self):
+        # Only '\n' is a line boundary and only trailing whitespace is
+        # stripped: a lone interior '\r' must not be rewritten to '\n'
+        # the way bytes.splitlines() rewrote it.
+        for raw in (b'a\rb', b'a\n\rb', b'a\x0bb', b'a\x0cb'):
+            self.assertEqual(subject.canonical_export(raw), raw + b'\n')
+        self.assertEqual(subject.canonical_export(b'a \r\nb\t\n'), b'a\nb\n')
+        self.assertEqual(subject.canonical_export(b'a\n\n'), b'a\n\n')
+        self.assertEqual(subject.canonical_export(b'\n'), b'\n')
+
     def test_caller_window_must_end_in_rdi_setup(self):
         # Synthetic windows at 0x1000: mov rdi, r12 is 4c89e7 and
         # each e8 call targets the gate at 0x5a52790. The exact
