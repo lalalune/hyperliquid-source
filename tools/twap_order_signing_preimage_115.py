@@ -76,6 +76,13 @@ def _exact_flag(row: dict, field: str) -> int:
     return int(value)
 
 
+def _exact_selector(row: dict) -> int:
+    """The selector lands in rdx, one native qword: a bool/float/str
+    spelling, a negative, or a value past 2**64-1 is not that qword
+    and must refuse before the emulator, like every other field."""
+    return _exact_uint(row, "selector", 64)
+
+
 def _exact_expiry(row: dict):
     expiry = row["expiry"]
     if expiry is None:
@@ -132,6 +139,7 @@ def expected_suffix(row: dict) -> bytes:
 
 def run_case(rig: emu.Rig, row: dict) -> dict:
     action, suffix = encode_input(row)
+    selector = _exact_selector(row)
     machine, memory = rig.m, rig.m.memory
     rig.reset()
     memory.put_bytes(emu.ACT, action)
@@ -152,7 +160,7 @@ def run_case(rig: emu.Rig, row: dict) -> dict:
         machine.run(0x36AA9A0, {
             emu.RDI: emu.OUT,
             emu.RSI: emu.ACT,
-            emu.RDX: row["selector"],
+            emu.RDX: selector,
             emu.RCX: suffix_ptr,
         })
     finally:
