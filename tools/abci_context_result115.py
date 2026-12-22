@@ -327,6 +327,11 @@ def read_va(data, sec_rows, va, size, executable=False):
 def instruction_scope(va, length):
     if type(va) is not int or type(length) is not int:
         raise ValueError('scope operands must be exact int')
+    # VAs are qwords and a scope covers at least one byte: a negative
+    # length made va+length shrink inside a selected FDE, and an
+    # over-qword va/length wrapped past the native address space.
+    if va < 0 or length <= 0 or va + length > MASK64 + 1:
+        raise ValueError('scope outside unsigned 64-bit address space')
     return ('selected' if any(start <= va and va + length <= end
                               for _, start, end in FUNCTIONS) else 'context')
 
