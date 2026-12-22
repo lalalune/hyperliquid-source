@@ -200,8 +200,35 @@ def test_deleted_modelled_fields_refused():
     print("deleted modelled field checks pass")
 
 
+def test_exact_offset_keys():
+    # Only an exact int key is a modelled field offset: float keys
+    # (128.0/96.0/32.0/0.0) and int-subclass keys hash-equal the
+    # offsets, so they spelled fields nobody stored under the
+    # exact offsets. Refused at construction and when the fields
+    # dict is respelled after construction; extra unread fields
+    # stay unread.
+    class OffsetKey(int):
+        pass
+    for spell in (float, OffsetKey):
+        fields = {spell(off): StringField("ptr", 7, False)
+                  for off in FIELD_OFFSETS}
+        expect_raises(ValueError, lambda f=fields: Record(f),
+                      "%s offset keys refused" % spell.__name__)
+        record = make_record([False] * 4, [7] * 4)
+        record.fields = fields
+        expect_raises(ValueError,
+                      lambda r=record: dispose_record_strings(r),
+                      "respelled %s offset keys refused" % spell.__name__)
+    record = make_record([False] * 4, [7] * 4)
+    record.fields[0x999] = "unread"
+    check(len(dispose_record_strings(record)) == 4,
+          "extra unread field stays unread")
+    print("exact offset key checks pass")
+
+
 if __name__ == "__main__":
     main()
     test_exact_record_and_fields()
     test_exact_inline_flag()
     test_deleted_modelled_fields_refused()
+    test_exact_offset_keys()
