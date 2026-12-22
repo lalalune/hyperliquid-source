@@ -310,5 +310,22 @@ class CasesTest(unittest.TestCase):
             self.assertEqual(m.run_case(inputs), expected)
 
 
+
+class ExplodingReprRefusalTest(unittest.TestCase):
+    def test_exploding_repr_style_and_count_refused_with_valueerror(self):
+        class Boom(int):
+            def __repr__(self):
+                raise RuntimeError("boom")
+        for cf in ({"compaction_style": Boom(2)},
+                   {"compaction_style": 2, "cf_paths_count": Boom(2)}):
+            db_opts, cf_opts = _opts(cf=cf)
+            with self.assertRaises(ValueError):
+                m.check_cf_paths_supported(db_opts, cf_opts)
+        db_opts, cf_opts = _opts(db={"db_paths_count": Boom(2)},
+                                 cf={"compaction_style": 2})
+        with self.assertRaises(ValueError):
+            m.check_cf_paths_supported(db_opts, cf_opts)
+
+
 if __name__ == "__main__":
     unittest.main()
