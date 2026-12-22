@@ -16,8 +16,10 @@ class Machine(cpu.Machine):
   # Addresses/sizes are native integers and write is a plain flag:
   # a negative size qualified an address outside every role
   # (a+n shrinks back inside), a bool size aliased a 1-byte access,
-  # and a truthy/falsy non-bool silently chose the role set.
-  if type(a) is not int or type(n) is not int or n<0 or type(write) is not bool:raise ValueError('outside qualified size-state fields')
+  # and a truthy/falsy non-bool silently chose the role set. The
+  # counter cell address itself is exact too: counter=True made
+  # address 1 a qualified 8-byte field.
+  if type(self.counter) is not int or type(a) is not int or type(n) is not int or n<0 or type(write) is not bool:raise ValueError('outside qualified size-state fields')
   roles=[(self.counter,8),(OUT,8),(cpu.STACK+120,16)]
   if not write:roles +=[(VALUE,8),(RECORD+0x10,8)]
   if not any(lo<=a and a+n<=lo+size for lo,size in roles):raise ValueError('outside qualified size-state fields')
@@ -37,7 +39,13 @@ def put(m,a,v,n=8):
  # Same exact spellings as the domain check: a bool value/width
  # wrote a qword no exact input named, into whatever object was
  # passed, and an out-of-width value crashed raw in to_bytes.
- if type(m) is not Machine or type(a) is not int or type(v) is not int or type(n) is not int or not 1<=n<=8 or not 0<=v<1<<(8*n):raise ValueError('size-state put')
+ # Setup writes stay inside the qualified fields evaluate seeds
+ # (counter/OUT/stack slot, plus the read-role VALUE and record
+ # counter cells): an arbitrary address, or one crossing a field
+ # end, wrote memory no qualified access could name.
+ if type(m) is not Machine or type(m.counter) is not int or type(a) is not int or type(v) is not int or type(n) is not int or not 1<=n<=8 or not 0<=v<1<<(8*n):raise ValueError('size-state put')
+ roles=[(m.counter,8),(OUT,8),(cpu.STACK+120,16),(VALUE,8),(RECORD+0x10,8)]
+ if not any(lo<=a and a+n<=lo+size for lo,size in roles):raise ValueError('size-state put')
  for j,b in enumerate(v.to_bytes(n,'little')):m.mem[a+j]=b
 def evaluate(image,which,value,count,flag=0):
  # The site selector and the value/count/flag operands are exact
