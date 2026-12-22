@@ -143,6 +143,12 @@ def apply_group_stamp(count, groups, slot, flag_byte):
     stamps = ([[_u64(s) for s in _groups(group, "group")]
                for group in groups[:count]]
               + list(groups[count:]))
+    # The slot is the arg2+0x9e0 counter qword: its previous value
+    # is discarded by the entry xchg, but it is still a native
+    # integer field like count/flag/stamps. Refuse bool/float/
+    # str/int-subclass spellings instead of silently accepting a
+    # slot value no qword could hold.
+    _exact(slot, "slot")
     slot = 1  # entry xchg writes 1 to the slot
     if _exact(flag_byte, "flag byte") & 0xFF:
         slot = _u64(slot + 1)  # lock xadd before the first log call
