@@ -417,6 +417,7 @@ class LineFileReader:
             # refuse a non-byte spelling before it is traced or
             # moved into io_status_ (iostats must not move either).
             status_code = _status_byte("code", _field(status, "code"))
+            _status_byte("subcode", _field(status, "subcode"))
             self.trace.append({"op": "read", "n": BUF_SIZE,
                                "priority": priority,
                                "result_size": len(chunk),
