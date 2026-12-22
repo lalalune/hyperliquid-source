@@ -280,6 +280,16 @@ DEST_SLOT_PATTERN = b'\x24\x78\x02\x00\x00'
 
 
 def read(data, va, n):
+    # A negative n sliced almost the whole buffer (data[off:off-1])
+    # instead of failing, and bool/int-subclass va/n, float va, and
+    # bytes-subclass/bytearray data were accepted for a native u64
+    # address/length read.
+    if type(data) is not bytes or type(va) is not int \
+            or type(n) is not int \
+            or not 0 <= va <= 0xffffffffffffffff \
+            or not 0 <= n <= 0xffffffffffffffff:
+        raise ValueError(
+            'read requires exact bytes data and u64 int va/n')
     for s in sections(data):
         if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
