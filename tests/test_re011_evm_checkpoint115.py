@@ -420,5 +420,19 @@ class Node115CheckpointEvidenceTests(unittest.TestCase):
         self.assertEqual(self.vectors['target_sha256'], packet.SHA256)
 
 
+
+class Surrogate0245Test(unittest.TestCase):
+    def test_refuses_malformed_input_0245(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        import re011_evm_checkpoint115 as _mod0245
+        _table0245 = b''.join(b'%02d' % _i for _i in range(100))
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            _mod0245.decimal_byte(10, '\ud800' * 200)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            _mod0245.decimal_byte(100, '\ud800' * 200)
+        self.assertEqual(_mod0245.decimal_byte(10, _table0245), b'10')
+        self.assertEqual(_mod0245.decimal_byte(100, bytearray(_table0245)), b'100')
 if __name__ == '__main__':
     unittest.main()
