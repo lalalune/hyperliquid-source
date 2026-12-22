@@ -954,6 +954,8 @@ def unix_millis(moment):
 
 def saturate(value):
     """f64 to u64: NaN and infinities give 0, negatives 0, values above the top u64::MAX."""
+    if type(value) is not float:
+        raise ValueError('saturate requires exact float value')
     if value != value or value in (math.inf, -math.inf) or value <= 0.0:
         return 0
     return MASK[8] if value >= 18446744073709551616.0 else int(value)
@@ -968,6 +970,8 @@ def duration_steps(duration):
 
 
 def round_half_away(value):
+    if type(value) is not float:
+        raise ValueError('round_half_away requires exact float value')
     whole = float(math.floor(abs(value))) if abs(value) < 4503599627370496.0 else abs(value)
     if abs(value) - whole >= 0.5:
         whole += 1.0
