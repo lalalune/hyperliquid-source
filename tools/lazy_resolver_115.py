@@ -223,8 +223,11 @@ def chain_depth_to_winner(chain, head):
 
 def winner_at_level(chain, head, level):
     """The node id at a 1-based chain level, or None."""
-    if type(level) is not int:
-        raise ValueError("level must be an exact integer")
+    # Levels are 1-based (level 1 is the head): range(level - 1)
+    # is empty for level <= 0, so a non-positive level would
+    # silently alias level 1 and return the head.
+    if type(level) is not int or level < 1:
+        raise ValueError("level must be a positive exact integer")
     node = head
     for _ in range(level - 1):
         if node is None:
