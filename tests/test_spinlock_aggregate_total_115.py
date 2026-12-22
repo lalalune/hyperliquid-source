@@ -337,6 +337,33 @@ def test_exact_documented_key_sets():
     assert out["result"] == 56
 
 
+def test_cmpxchg_actual_byte_must_agree_with_ok_flag():
+    # The actual byte is the LOCK CMPXCHG result: (True, 7)
+    # claimed an acquire of a held lock, (True, "bogus"/True)
+    # spelled the byte inexactly, and (False, 0) paused/retried
+    # a byte still at the expected value.
+    for pair in ((True, 7), (True, "bogus"), (True, True),
+                 (False, 0)):
+        class LyingLock(FakeLock):
+            def cmpxchg(self, expected, new, pair=pair):
+                return pair
+
+        try:
+            spin_acquire(LyingLock(0))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "inconsistent cmpxchg pair accepted: %r" % (pair,))
+    # A wide actual still reads at byte width, as read() does.
+    class WideLock(FakeLock):
+        def cmpxchg(self, expected, new):
+            return True, 0x100
+
+    assert spin_acquire(WideLock(0)) == (0, 0)
+    assert spin_acquire(FakeLock(0)) == (0, 0)
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
