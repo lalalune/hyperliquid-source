@@ -247,6 +247,11 @@ def dynamic_symbol_name(data, index):
 def frame(fdes, va):
     if type(va) is not int:
         raise ValueError('frame lookup requires an exact int va')
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame lookup requires exact list fdes and int va')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame lookup requires exact dict FDE entries')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -270,6 +275,8 @@ def direct_callers(data, target):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     rel, glob = relocations(data)
     for slot, target in ((ALLOC_SLOT, 0x6355830), (FREE_SLOT, 0x635de30), (GATE_SLOT, FLUSH_GATE[0]),
                          (COLD_WRITE_SLOT, COLD_WRITE), (RYU_SLOT, 0x5d0e4c0), (FMT_WRITE_SLOT, 0x1680500),

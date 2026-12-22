@@ -137,5 +137,23 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+
+class FrameBindExactTypeControls(unittest.TestCase):
+    def test_frame_bind_exact(self):
+        class FdesList(list):
+            pass
+        class ResultDict(dict):
+            pass
+        data = bytes(64)
+        self.assertEqual(packet.frame([{'start': 0, 'end': 16}], 5), (0, 16))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fn, args in ((packet.frame, (FdesList([{'start': 0, 'end': 16}]), 5)),
+                         (packet.frame, ([ResultDict(start=0, end=16)], 5)),
+                         (packet.frame, ([{'start': 0, 'end': True}], 5)),
+                         (packet.bind, (bytearray(data), [])),
+                         (packet.bind, (data, FdesList()))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
