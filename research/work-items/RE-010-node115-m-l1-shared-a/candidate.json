@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-l1-shared-system-address-421a680",
+      "component": "l1-shared",
+      "target": "node115",
+      "start": 69314176,
+      "end": 69314354,
+      "target_body_sha256": "86d163051d70f09c2eafd1561f64e8e3360f76f8fc4e3f91f117471b1d695578",
+      "label": "System address equality and token index range (0x421a680)",
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-010-node115-m-l1-shared-a/records.json",
+      "boundary_basis": "Complete node #115 .text FDE and rustc 1.95.0 function symbol",
+      "source": {
+        "path": "research/work-items/RE-010-node115-m-l1-shared-a/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 178,
+        "body_sha256": "597b6ad1a375eba88e4c7c6fefce3f8aa70299304c6e17f437bc46683c976abc"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-010-node115-m-l1-shared-a/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      }
+    }
+  ]
+}
