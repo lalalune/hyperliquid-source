@@ -48,15 +48,15 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 69,676,545/83,719,936 | 83.22575% |
-| Target .text bytes raw-equal | 66,803,273/83,719,936 | 79.79375% |
-| Target .text bytes relocation-qualified | 69,615,556/83,719,936 | 83.15290% |
+| Target .text bytes compared | 69,677,017/83,719,936 | 83.22631% |
+| Target .text bytes raw-equal | 66,803,666/83,719,936 | 79.79422% |
+| Target .text bytes relocation-qualified | 69,616,028/83,719,936 | 83.15347% |
 | Non-.text file-backed bytes compared | 6,659,256/22,176,096 | 30.02898% |
 | Non-.text file-backed bytes raw-equal | 6,659,256/22,176,096 | 30.02898% |
-| Whole-ELF bytes compared | 76,335,801/105,896,032 | 72.08561% |
-| Whole-ELF bytes raw-equal | 73,462,529/105,896,032 | 69.37232% |
+| Whole-ELF bytes compared | 76,336,273/105,896,032 | 72.08606% |
+| Whole-ELF bytes raw-equal | 73,462,922/105,896,032 | 69.37269% |
 | First-party .text bytes compared | 20,401,154/83,719,936 | 24.36833% |
-| Indexed unwind starts with a comparison window at the same address | 128,433/135,313 | 94.91549% |
+| Indexed unwind starts with a comparison window at the same address | 128,435/135,313 | 94.91697% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 387/387 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 13,054/13,182 | 99.03% |
@@ -82,8 +82,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
 | node115 | rust-alloc | 6,698,609/6,851,993 (97.76%) | 5,684/10,643 (53.41%) | 10,642/10,643 (99.99%) |
-| node115 | rust-core | 7,242,971/7,454,708 (97.16%) | 9,959/20,316 (49.02%) | 20,311/20,316 (99.98%) |
-| node115 | rust-std | 495,021/514,663 (96.18%) | 567/1,236 (45.87%) | 1,234/1,236 (99.84%) |
+| node115 | rust-core | 7,243,159/7,454,934 (97.16%) | 9,959/20,317 (49.02%) | 20,312/20,317 (99.98%) |
+| node115 | rust-std | 495,226/514,909 (96.18%) | 567/1,237 (45.84%) | 1,235/1,237 (99.84%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 25,963,400/27,315,264 (95.05%) | 36,592/60,225 (60.76%) | 60,163/60,225 (99.90%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -151,11 +151,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 69,676,545/83,719,936 bytes (83.22575%). Raw-equal positions: 66,803,273/83,719,936 (79.79375%). Whole ELF reproduced: no.
+Compared .text: 69,677,017/83,719,936 bytes (83.22631%). Raw-equal positions: 66,803,666/83,719,936 (79.79422%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,659,256/22,176,096 bytes (30.02898%). Raw-equal positions: 6,659,256/22,176,096 (30.02898%).
 
-Of 135,313 node #115 unwind-index entries, 128,433 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 128,435 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -37905,6 +37905,8 @@ Of 135,313 node #115 unwind-index entries, 128,433 start at the address of a com
 | [drop glue of a rayon join-closure value holding two 16-byte DrainProducer values at +0x18 and +0x50, each dropped by 0x29e7ff0 (layout stand-in; called from rayon StackJob::execute 0x2a10380, 0x2a17160) (0x29e8e80)](../research/work-items/RE-002-node115-core-drop-partials/records.json) | `0x29e8e80..0x29e8ec0` | Rust 1.95.0 drop glue (core::ptr::drop_in_place) of a layout-equivalent probe type | 45/64 (70.31%) |
 | [core::ptr::drop_in_place::<ArcInner<Vec<T>>>, T of 0x40 bytes whose only owned field is a byte buffer at +0x10 (layout stand-in) (0x29e8ff0)](../research/work-items/RE-002-node115-core-drop-partials/records.json) | `0x29e8ff0..0x29e9069` | Rust 1.95.0 drop glue (core::ptr::drop_in_place) of a layout-equivalent probe type | 113/121 (93.39%) |
 | [core::ptr::drop_in_place::<Result<Vec<T>, Box<E>>>, T of 16 bytes without drop glue, E a serde_json-ErrorImpl-shaped 0x28-byte error (Box<str> message, io::Error dropped by 0x2df7230); pointer argument promoted to two words (layout stand-in) (0x2ddd5b0)](../research/work-items/RE-002-node115-core-drop-partials/records.json) | `0x2ddd5b0..0x2ddd636` | Rust 1.95.0 drop glue (core::ptr::drop_in_place) of a layout-equivalent probe type | 115/134 (85.82%) |
+| [std HashMap<alloy Address, revm_state 41.0.0 Account, alloy FbBuildHasher<20>> (revm EvmState) FromIterator::from_iter for [(Address, Account); 1] (0x23bb360)](../research/work-items/RE-020-i3924-evmstate-account-drops/records.json) | `0x23bb360..0x23bb456` | upstream crate build | 205/246 (83.33%) |
+| [core drop_glue (alloy Address, revm_state 41.0.0 Account) (0x243aa10)](../research/work-items/RE-020-i3924-evmstate-account-drops/records.json) | `0x243aa10..0x243aaf2` | upstream crate build | 188/226 (83.19%) |
 | [core::ptr::drop_in_place of a 16-byte type whose Drop impl compiles to nothing (drop slot of the vtable at 0x644ae98, size 16, align 8): empty drop glue (0x2aa96a0)](../research/work-items/RE-002-node115-core-drop-slot-leaves/records.json) | `0x2aa96a0..0x2aa96a1` | rustc 1.95.0 ET_REL rebuild (drop_in_place of a type with an empty Drop impl, packet leaves.rs) | 1/1 (100.00%) |
 | [core::ptr::drop_in_place of a 16-byte type whose Drop impl compiles to nothing (drop slot of the vtable at 0x644f6c0, size 16, align 8): empty drop glue (0x2df19b0)](../research/work-items/RE-002-node115-core-drop-slot-leaves/records.json) | `0x2df19b0..0x2df19b1` | rustc 1.95.0 ET_REL rebuild (drop_in_place of a type with an empty Drop impl, packet leaves.rs) | 1/1 (100.00%) |
 | [core::ptr::drop_in_place of a 2-byte type whose Drop impl compiles to nothing (drop slot of the vtable at 0x6452588, size 2, align 1): empty drop glue (0x2df6930)](../research/work-items/RE-002-node115-core-drop-slot-leaves/records.json) | `0x2df6930..0x2df6931` | rustc 1.95.0 ET_REL rebuild (drop_in_place of a type with an empty Drop impl, packet leaves.rs) | 1/1 (100.00%) |

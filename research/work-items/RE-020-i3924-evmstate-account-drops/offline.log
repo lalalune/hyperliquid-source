@@ -1,0 +1,24 @@
+$ python3 research/work-items/RE-020-i3924-evmstate-account-drops/verify.py --write
+rebuilt: 2 functions equal the committed bodies
+0x23bb360..0x23bb456   246 B,  12 relocation fields, 5 unproven: equal outside relocations
+    unproven +0x23 tls -> -0x578 (rebuilt: thread-pointer offset -0x68 (R_X86_64_TPOFF32, local exec))
+    unproven +0x37 tls -> -0x578 (rebuilt: thread-pointer offset -0x68 (R_X86_64_TPOFF32, local exec))
+    unproven +0x51 mov -> 0x64dfa78 (rebuilt: GOT data pointer)
+    unproven +0x6f movups -> 0x642edb0 (rebuilt: constant)
+    unproven +0x99 call -> 0x296de00 (rebuilt: _ZN121_$LT$hashbrown..map..HashMap$LT$K$C$V$C$S$C$A$GT$$u20$as$u20$core..iter..traits..collect..Extend$LT$$LP$K$C$V$RP$$GT$$GT$6extend17hd430c072fa3f6ae0E)
+0x243aa10..0x243aaf2   226 B,  10 relocation fields, 2 unproven: equal outside relocations
+    unproven +0x27 call -> 0x64e4fa8 (rebuilt: _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha0690d7a878287f7E)
+    unproven +0x83 call -> 0x64e4fa8 (rebuilt: _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha0690d7a878287f7E)
+OK: 2 functions, 472 bytes, 22 relocation fields, 7 destinations with unproven content
+$ python3 research/work-items/RE-020-i3924-evmstate-account-drops/verify.py --build
+rebuilt: 2 functions equal the committed bodies
+0x23bb360..0x23bb456   246 B,  12 relocation fields, 5 unproven: equal outside relocations
+    unproven +0x23 tls -> -0x578 (rebuilt: thread-pointer offset -0x68 (R_X86_64_TPOFF32, local exec))
+    unproven +0x37 tls -> -0x578 (rebuilt: thread-pointer offset -0x68 (R_X86_64_TPOFF32, local exec))
+    unproven +0x51 mov -> 0x64dfa78 (rebuilt: GOT data pointer)
+    unproven +0x6f movups -> 0x642edb0 (rebuilt: constant)
+    unproven +0x99 call -> 0x296de00 (rebuilt: _ZN121_$LT$hashbrown..map..HashMap$LT$K$C$V$C$S$C$A$GT$$u20$as$u20$core..iter..traits..collect..Extend$LT$$LP$K$C$V$RP$$GT$$GT$6extend17hd430c072fa3f6ae0E)
+0x243aa10..0x243aaf2   226 B,  10 relocation fields, 2 unproven: equal outside relocations
+    unproven +0x27 call -> 0x64e4fa8 (rebuilt: _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha0690d7a878287f7E)
+    unproven +0x83 call -> 0x64e4fa8 (rebuilt: _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha0690d7a878287f7E)
+OK: 2 functions, 472 bytes, 22 relocation fields, 7 destinations with unproven content
