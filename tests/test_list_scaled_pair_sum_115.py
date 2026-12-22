@@ -289,6 +289,24 @@ def test_respelled_header_node_field_keys_refuse():
         _chain(["a"]), lambda *a: (3, 4), 0, 0) == (3, 4)
 
 
+def test_out_of_qword_range_callee_components_refuse():
+    # Callee components are rax/rdx qwords: a negative or
+    # wider-than-64-bit component was silently masked into
+    # range instead of refused, while in-range maxima and the
+    # wrapping of the sums themselves stay valid.
+    for bad in (-1, -(1 << 63), MASK + 1, 1 << 65):
+        for pair in ((bad, 1), (1, bad)):
+            header = _chain(["a"])
+            try:
+                list_scaled_pair_sum(header, lambda *a: pair, 0, 0)
+                raise AssertionError("out-of-range component did not raise")
+            except ValueError:
+                pass
+    header = _chain(["a", "b"])
+    table = {"a": (MASK, MASK), "b": (1, 2)}
+    assert list_scaled_pair_sum(header, _by_payload(table), 0, 0) == (0, 1)
+
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
