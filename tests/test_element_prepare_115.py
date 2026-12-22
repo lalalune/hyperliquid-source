@@ -405,6 +405,73 @@ def test_prepare_respelling_zeroed_refuses():
     assert holder == {"counter": 0, "ready": 0}
 
 
+def test_later_respelled_store_keys_refuse_before_any_prepare():
+    # A respelled zeroed key on a later element (or a respelled
+    # holder ready key) must refuse in preflight: the in-loop
+    # store checks alone fire only after every earlier element
+    # was zeroed, prepared and counted.
+    class Resp(str):
+        pass
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    good = make_element("a")
+    bad = respell({"name": "b", "zeroed_0xa88": False}, "zeroed_0xa88")
+    cases = [
+        (make_holder(),
+         {"field_0x00": 2, "first": [good, bad], "second": []}),
+        (respell(make_holder(), "ready"),
+         {"field_0x00": 2, "first": [good, make_element("b")],
+          "second": []}),
+    ]
+    for holder, coll in cases:
+        calls = []
+        log = []
+        try:
+            element_prepare(holder, coll,
+                            lambda e: calls.append(e), guard_log=log)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("later respelled store key accepted")
+        assert calls == [] and log == []
+        assert "zeroed_0xa88" not in good
+        assert holder["counter"] == 0
+    # Second-array elements get the same preflight store check.
+    first = [make_element("f%d" % i) for i in range(8)]
+    bad_second = respell({"name": "s", "zeroed_0xa88": False},
+                         "zeroed_0xa88")
+    calls = []
+    try:
+        element_prepare(make_holder(),
+                        {"field_0x00": 8, "first": first,
+                         "second": [bad_second]},
+                        lambda e: calls.append(e))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("second-array respelled key accepted")
+    assert calls == []
+    assert not any("zeroed_0xa88" in e for e in first)
+
+
+def test_callback_shrinking_array_refuses_with_bounds_error():
+    # Bases are reloaded after each callback; a callback that
+    # shrinks an array must hit the deliberate bounds refusal,
+    # not a raw list-subscript IndexError.
+    coll = {"field_0x00": 3,
+            "first": [make_element(n) for n in "abc"], "second": []}
+    def shrink(element):
+        if element["name"] == "a":
+            coll["first"] = coll["first"][:1]
+    try:
+        element_prepare(make_holder(), coll, shrink)
+    except IndexError as exc:
+        assert "array index out of range" in str(exc)
+    else:
+        raise AssertionError("shrunk array accepted")
+
+
 def _main():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
