@@ -6,5 +6,5 @@ serialization/deserialization routines, targeting Linux x86-64 `artifacts/node/1
 (SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
 
 - All reconstructed `risk` types and conversion/serde logic live in `src/lib.rs` under `#![forbid(unsafe_code)]`.
-- `src/jem_shim.rs` provides a minimal zero-dependency jemalloc-ABI `GlobalAlloc` adapter matching `tikv-jemallocator` 0.6.0 call lowering on Linux x86-64 so post-ThinLTO `.rcgu.o` objects build deterministically offline with zero `crates.io` registry dependencies and zero C toolchain dependencies.
+- On Linux the probe uses the vendored `tikv-jemallocator` 0.6.0. Both the executable and tests link offline with the committed lockfile. The [linkage comparison](../../research/work-items/RE-007-node115-risk-probe-linkage/README.md) checks the original #115 object matches.
 - Evidence packet: `research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/`.

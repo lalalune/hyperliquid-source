@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-mod jem_shim;
 
 use node115_risk_margin_table_serde::{L1Map, MarginTable, MarginTier, MarginTierSerde};
 use std::cell::Cell;
@@ -7,8 +6,9 @@ use std::collections::{BTreeMap, VecDeque};
 use std::hint::black_box;
 use std::num::NonZeroU8;
 
+#[cfg(target_os = "linux")]
 #[global_allocator]
-static GLOBAL: jem_shim::JemShim = jem_shim::JemShim;
+static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
 fn main() {
     let t = black_box(MarginTierSerde {

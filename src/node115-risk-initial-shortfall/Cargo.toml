@@ -25,3 +25,14 @@ codegen-units = 4
 book = { path = "book" }
 margin = { path = "margin" }
 rows = { path = "rows" }
+
+[patch.crates-io]
+cc = { path = "../node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }
+find-msvc-tools = { path = "../node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18" }
+libc = { path = "../net-utils/vendor/libc-0.2.191" }
+shlex = { path = "../node115-consensus/vendor/shlex-2.0.1" }
+tikv-jemalloc-sys = { path = "../node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+tikv-jemallocator = { path = "../node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+tikv-jemallocator = "=0.6.0"
