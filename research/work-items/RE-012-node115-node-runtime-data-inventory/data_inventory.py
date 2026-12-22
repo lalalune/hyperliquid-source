@@ -29,6 +29,7 @@ CACHE = ROOT / 'work/RE-002-node115-data-objects/refs.pickle'
 INVENTORY = ROOT / 'research/work-items/RE-012-node115-node-runtime-function-inventory/inventory.tsv'
 LINK_DATA = ROOT / 'research/work-items/RE-010-i3919-exchange-data-inventory/link-data.json'
 NODE = ROOT / 'artifacts/node/115/hl-node'
+JUMP_TABLES = ROOT / 'research/work-items/RE-012-node115-node-runtime-jump-tables/tables.json'
 TEXT_KINDS = ('text, referenced', 'text, length from a slice')
 ME = 'node-runtime'
 TAB, NL = chr(9), chr(10)
@@ -125,6 +126,10 @@ def build():
             users[i].add(index)
     node = NODE.read_bytes()
     source = b''.join(p.read_bytes() for p in sorted((ROOT / 'src').rglob('*.rs')))
+    jump_equal = set()
+    if JUMP_TABLES.exists():
+        jump_equal = {int(o['address'], 16) for o in json.loads(JUMP_TABLES.read_text())['objects']
+                      if o['covered'] == 'whole'}
     rows = []
     for i, fn in sorted(users.items()):
         who = [owner[f] for f in fn]
@@ -139,6 +144,8 @@ def build():
         ls = link_status(checks, a, size)
         if equal == size:
             status, basis = 'equal', 'RE-002 build'
+        elif a in jump_equal:
+            status, basis, equal = 'equal', 'jump-table packet build', size
         elif ls == 'equal':
             status, basis, equal = 'equal', 'link packets build', size
         elif ls:

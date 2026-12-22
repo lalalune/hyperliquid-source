@@ -119,7 +119,7 @@ def main(argv):
         a, n = int(c[0], 16), int(c[1])
         if c[3] == 'jump table' and any(x in covered for x in range(a, a + n)):
             whole = all(x in covered for x in range(a, a + n))
-            objects.append({'address': c[0], 'size': n, 'scope': c[7], 'build_equal_before': int(c[4]),
+            objects.append({'address': c[0], 'size': n, 'scope': c[7], 'build_equal_before': 0 if c[6] == 'jump-table packet build' else int(c[4]),
                             'covered': 'whole' if whole else 'part'})
             print('object', c[0], n, c[7], 'equal before', c[4], 'covered', objects[-1]['covered'])
     print('data-inventory jump-table objects wholly covered', sum(o['covered'] == 'whole' for o in objects),
