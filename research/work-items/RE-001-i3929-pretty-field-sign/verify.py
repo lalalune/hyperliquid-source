@@ -182,6 +182,9 @@ from map_probe_symbols import portable_name
 def stable(symbol):
     if re.fullmatch(r"anon\.[0-9a-f]{32}\.[0-9]+(?:\.llvm\.[0-9]+)?", symbol):
         return "anon." + symbol.split(".")[2]
+    # LLVM names anonymous sections with a module-specific digest.
+    # Preserve the section class and ordinal, including distinct keys.
+    symbol = re.sub(r"(?<=\.Lanon\.)[0-9a-f]{32}(?=\.[0-9]+$)", "#", symbol)
     return portable_name(symbol)
 
 funcs = {stable(k): (b, [dict(f, symbol=stable(f["symbol"])) for f in fields])
