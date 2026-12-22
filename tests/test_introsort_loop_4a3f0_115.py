@@ -134,6 +134,32 @@ class IntrosortLoopTest(unittest.TestCase):
         self.assertEqual(introsort_loop(((2, 2), (1, 1)), 0),
                          [(2, 2), (1, 1)])
 
+    def test_lying_metaclass_range_refused(self):
+        # Tuple membership compares with ==: a list/tuple subclass
+        # whose metaclass lies in __eq__ passed the exact-range
+        # gate and spelled a foreign range through __iter__.
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return other is list or other is tuple
+            __hash__ = type.__hash__
+
+        class EvilList(list, metaclass=LyingMeta):
+            def __iter__(self):
+                return iter([(2, 2), (1, 1)] * 20)
+
+        class EvilTuple(tuple, metaclass=LyingMeta):
+            def __iter__(self):
+                return iter([(9, 9)] * 20)
+
+        for bad in (EvilList(), EvilTuple()):
+            with self.assertRaises(ValueError):
+                introsort_loop(bad, 0)
+        # Exact controls are unchanged.
+        self.assertEqual(introsort_loop([(2, 2), (1, 1)], 0),
+                         [(2, 2), (1, 1)])
+        self.assertEqual(introsort_loop(((2, 2), (1, 1)), 0),
+                         [(2, 2), (1, 1)])
+
 
 class MedianToFirstTest(unittest.TestCase):
     def test_median_moves_to_begin(self):
