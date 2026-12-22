@@ -311,5 +311,18 @@ class RestartThresholdEvidence(unittest.TestCase):
                 self.assertEqual((target / name).read_bytes(), (expected / name).read_bytes(), name)
 
 
+
+class Surrogate0215Test(unittest.TestCase):
+    def test_refuses_malformed_input_0215(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw /
+        # recursed) instead of refusing the input itself.
+        from tools import re015_restart_threshold_115 as _mod0215
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            _mod0215.require_digest('\ud800')
+        with self.assertRaisesRegex(ValueError, "UTF-8"):
+            _mod0215.require_digest(b'', '\ud800')
+        with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+            _mod0215.require_digest(b'')
 if __name__ == '__main__':
     unittest.main()
