@@ -174,6 +174,17 @@ def _state_id(message):
     return "state:" + hashlib.sha256(message.encode()).hexdigest()[:16]
 
 
+def _u8_value(name, value):
+    """A native u8 Status field: exact int in 0..255 only.
+
+    Bool and int-subclass spellings are refused rather than
+    aliasing the byte the Status ctor writes, as are negative,
+    over-width, and non-int spellings."""
+    if type(value) is not int or not 0 <= value <= 0xFF:
+        raise ValueError("%s must be an exact int in 0..255" % name)
+    return value
+
+
 class Status:
     """A RocksDB Status as the ctor at 0x61cf670 lays it out
     (16 bytes): code u8 +0x0, subcode u8 +0x1, severity u8 +0x2,
@@ -185,9 +196,9 @@ class Status:
     __slots__ = ("code", "subcode", "severity", "state")
 
     def __init__(self, code=0, subcode=0, severity=0, state=None):
-        self.code = code
-        self.subcode = subcode
-        self.severity = severity
+        self.code = _u8_value("code", code)
+        self.subcode = _u8_value("subcode", subcode)
+        self.severity = _u8_value("severity", severity)
         self.state = state  # None, or a message string
 
     @classmethod
