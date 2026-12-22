@@ -32,10 +32,15 @@ def _token(value, name="node id"):
     # integer id it aliases (True and 1.0 both find node 1), and
     # a str subclass can spell return-to-root through __eq__, so
     # those spellings never name a node.
+    # Refusal messages stay static: interpolating the rejected
+    # value with %r would run its __repr__, so an int subclass
+    # (or opaque token below) whose repr raises -- or a huge
+    # str/list token -- escapes as a raw error or an unbounded
+    # message instead of this ValueError.
     if isinstance(value, bool) or isinstance(value, float):
-        raise ValueError("%s is not a node id: %r" % (name, value))
+        raise ValueError("%s is not a node id" % name)
     if isinstance(value, int) and type(value) is not int:
-        raise ValueError("%s is not a node id: %r" % (name, value))
+        raise ValueError("%s is not a node id" % name)
     if type(value) is int:
         return value & MASK64
     return value
@@ -75,10 +80,10 @@ def _node(nodes, node_id):
     for key, value in nodes.items():
         if _canon(key) == _canon(token):
             if found is not _MISSING:
-                raise ValueError("node ids collide at %r" % (token,))
+                raise ValueError("node ids collide")
             found = value
     if found is _MISSING:
-        raise ValueError("missing node %r" % (token,))
+        raise ValueError("missing node")
     return _exact_dict(found, "node")
 
 
