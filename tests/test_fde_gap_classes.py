@@ -50,6 +50,26 @@ class ParseAndFillTests(unittest.TestCase):
         self.assertEqual(g.fill_length(bytes.fromhex('0f1f8400010000 00'), 0), 0)  # non-zero displacement
         self.assertEqual(g.fill_length(bytes.fromhex('0000'), 0), 0)
 
+    def test_byte_matcher_rejects_wrapped_and_non_exact_offsets(self):
+        class BytesSubclass(bytes):
+            pass
+
+        class IntSubclass(int):
+            pass
+
+        # A negative offset must not wrap to the trailing int3, and bool /
+        # int-subclass offsets are not exact native offsets.
+        for pos in (-1, True, IntSubclass(1), 2):
+            with self.assertRaises(ValueError):
+                g.fill_length(bytes.fromhex('90cc'), pos)
+        for raw in (bytearray(b'\xcc'), BytesSubclass(b'\xcc'), memoryview(b'\xcc')):
+            with self.assertRaises(TypeError):
+                g.fill_length(raw, 0)
+            with self.assertRaises(TypeError):
+                g.leading_fill(raw)
+        self.assertEqual(g.fill_length(bytes.fromhex('90cc'), 1), 1)
+        self.assertEqual(g.leading_fill(b''), 0)
+
 
 class ClassifyTests(unittest.TestCase):
     def test_islands_split_at_int3_and_trim_fill(self):
