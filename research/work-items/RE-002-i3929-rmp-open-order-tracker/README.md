@@ -26,7 +26,7 @@ What map and value type does it serialize, and can the value serializer it calls
 - 0x22229b0 (`a`, 72-byte buckets, value at +0, 8-byte key at +0x40) writes the value with 0x2d164f0, the PerpData
   writer (fields n, s, P, p, l), and the key with the by-reference tuple element writer 0x22985f0.
 
-## Harness (`harness/`, unchanged from RE-002-i3929-rmp-cloid-pair-seq except `s11::c2`)
+## Harness (`harness/`, RE-002-i3929-rmp-cloid-pair-seq plus `s11::c2` and the crate `s12`)
 
 `s11::c2` holds `OpenOrderTracker { user_to_data: Sq<Address, UserData> }`,
 `UserData { e: Ntl (skip if default), a: Sq<u64, PerpData> (skip if empty) }` and a PerpData stand-in with the
@@ -36,6 +36,13 @@ serialized with `to_vec_named` and with an owned `Serializer::new(Vec::new())`; 
 Option<PerpData>) gives UserData::serialize and PerpData::serialize a second caller so they stay out of line, as in
 node 115. That is a build device, not a claim about the node. Perp, PerpData, Ntl and the rest are stand-ins of equal
 layout; only the `e`/`a` field names, their order and the skip tests are read from the target.
+
+`s12` repeats `c2` with `vals::k::K8` as the key of `a` and adds `Extra.x1: Sq<K8, u64>`, `x2: Sq<K8, Address>` and
+`x3: Sq<u64, K8>`. It is a separate crate so that the codegen-unit split of `s11` stays as it is. Its
+`collect_seq` over `&IndexMap<K8, u64>` (24-byte buckets, key and value through the by-value element writer 0x2293c30)
+gives 0x2217a10 and its copy 0x417fd60. Both have no direct caller in node 115, so their real key and value types are
+not known; K8 and u64 are layout stand-ins. 0x2263f50 has the same length and calls two different address writers
+(0x2297dd0, 0x2297f40) where 0x2217a10 calls 0x2293c30 twice; `verify.py` does not accept it.
 
 ## Result (`offline.log`)
 
@@ -49,6 +56,7 @@ compiled symbol, one node address per compiled symbol.
 | 1,254 | 2 | 0x22137b0 0x4145130 | `collect_seq` over `&IndexMap<Address, UserData>`, `&mut Vec<u8>` writer | foundation, dependency vendored-crates |
 | 334 | 3 | 0x2d16ca0 0x4484e70 0x517df50 | `UserData::serialize`, `&mut Vec<u8>` writer | orderbook |
 | 501 | 3 | 0x2d16740 0x4484fc0 0x517e0a0 | `UserData::serialize`, owned `Vec<u8>` writer | orderbook |
+| 1,270 | 2 | 0x2217a10 0x417fd60 | `collect_seq` over `&IndexMap<K8, u64>` (stand-ins), `&mut Vec<u8>` writer | foundation, dependency vendored-crates |
 
 The byte counts, the reproduction in a second build and below another root, the one-unit control and the
 registration are in `offline.log`.
@@ -58,6 +66,6 @@ registration are in `offline.log`.
 - 0x22229b0 and its copy 0x413e2a0 (`a`: IndexMap<Perp, PerpData>): with a `u64` key our build differs in one place:
   it loads the key and passes it by value to the tuple element writer, where node 115 passes a pointer to 0x22985f0.
   A local `Perp(u64)` newtype inlines the element writer (857 bytes); `vals::k::K8` (the newtype that gives 0x22985f0
-  in RE-002-i3929-indexmap-serde-seq) changes the codegen-unit split so that the 1,254-byte forms above no longer
-  appear. Next: try the K8-style key in a separate crate, or work out the split with the codegen-unit simulator.
+  in RE-002-i3929-indexmap-serde-seq) in `s11` changes the codegen-unit split so that the 1,254-byte forms above no
+  longer appear; in `s12` the K8 element writer is inlined again. Next: the codegen-unit simulator.
 - PerpData::serialize 0x2d164f0 (592 bytes) does not match in this harness.

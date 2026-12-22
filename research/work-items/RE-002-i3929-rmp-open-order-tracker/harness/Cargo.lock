@@ -270,6 +270,7 @@ version = "0.0.0"
 dependencies = [
  "s10",
  "s11",
+ "s12",
  "tikv-jemallocator",
 ]
 
@@ -485,6 +486,19 @@ dependencies = [
 
 [[package]]
 name = "s11"
+version = "0.0.0"
+dependencies = [
+ "alloy-primitives",
+ "base",
+ "const-hex",
+ "indexmap",
+ "rmp-serde",
+ "serde",
+ "vals",
+]
+
+[[package]]
+name = "s12"
 version = "0.0.0"
 dependencies = [
  "alloy-primitives",

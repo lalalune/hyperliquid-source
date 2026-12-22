@@ -3,10 +3,11 @@ name = "hx"
 version = "0.0.0"
 edition = "2021"
 [workspace]
-members = ["base", "vals", "s10", "s11"]
+members = ["base", "vals", "s10", "s11", "s12"]
 [dependencies]
 s10 = { path = "s10" }
 s11 = { path = "s11" }
+s12 = { path = "s12" }
 tikv-jemallocator = "=0.6.0"
 [profile.release]
 opt-level = 3
