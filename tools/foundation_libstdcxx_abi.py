@@ -78,6 +78,32 @@ def _exact_bytes(data):
     return data
 
 
+def _exact_path(path, label):
+    """The exact ``str`` spelling of ``path``, identity-checked.
+
+    An exact ``str`` passes as itself; a path-like object passes only
+    when its ``__fspath__()`` returns an exact ``str``. Bytes, int,
+    str-subclass or lone-surrogate spellings, and a ``__fspath__``
+    that raises, are refused here instead of aliasing a different
+    path (or escaping as TypeError/RuntimeError) downstream.
+    """
+    if type(path) is str:
+        value = path
+    elif hasattr(path, "__fspath__"):
+        try:
+            value = path.__fspath__()
+        except Exception:
+            raise DerivationError("%s must be an exact path spelling" % label)
+        need(type(value) is str, "%s must be an exact path spelling" % label)
+    else:
+        raise DerivationError("%s must be an exact path spelling" % label)
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise DerivationError("%s is not an encodable path spelling" % label)
+    return value
+
+
 def _elf_hash(name):
     value = 0
     for byte in name.encode("ascii"):
@@ -466,12 +492,14 @@ def repo_root():
 
 
 def target_path(root=None):
-    return os.path.join(root or repo_root(), TARGET_RELATIVE)
+    if root is None:
+        root = repo_root()
+    root = _exact_path(root, "root") or repo_root()
+    return os.path.join(root, TARGET_RELATIVE)
 
 
 def read_bytes(path):
-    need(type(path) is str or hasattr(path, "__fspath__"),
-         "path must be an exact path spelling")
+    path = _exact_path(path, "path")
     need(os.path.isfile(path), "not a regular file: %s" % path)
     with open(path, "rb") as handle:
         return handle.read()
@@ -494,8 +522,7 @@ def summary(path=None):
 
 
 def compare_packet(packet, derived):
-    need(type(packet) is str or hasattr(packet, "__fspath__"),
-         "packet must be an exact path spelling")
+    packet = _exact_path(packet, "packet")
     need(type(derived) is dict, "derived record must be an exact object")
     evidence_path = os.path.join(packet, "evidence.json")
     need(os.path.isfile(evidence_path), "missing %s" % evidence_path)
