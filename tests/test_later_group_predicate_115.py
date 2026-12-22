@@ -342,6 +342,43 @@ def test_deleted_fields_refuse_cleanly():
     del p.selector
     assert p.run() == 0
 
+def test_str_subclass_field_key_is_missing_field():
+    # A str-subclass key hash-equals the field name without being
+    # it: membership/subscript read count/group/entries/elem_index/
+    # selector from a key nobody stored. Only an exact str key is
+    # the modelled field, as with a deleted field.
+    class Key(str):
+        pass
+
+    def respell(p, field):
+        state = dict(p.__dict__)
+        value = state.pop(field)
+        state[Key(field)] = value
+        p.__dict__.clear()
+        p.__dict__.update(state)
+        return p
+
+    cases = []
+    for field in ("count", "group", "entries", "elem_index"):
+        cases.append(respell(
+            pred(1, [(0, 8)], 0, 0), field))
+    cases.append(respell(
+        pred(3, [(0, 0), (0, 0), (0x2000, 0x2010)], 1, 0,
+             lambda g: 1), "selector"))
+    for p in cases:
+        try:
+            p.run()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "expected ValueError for str-subclass field key")
+    # Control: exact keys decide as before.
+    assert pred(1, [(0, 8)], 0, 0).run() == 0
+    assert pred(3, [(0, 0), (0, 0), (0x2000, 0x2010)], 1, 0,
+                lambda g: 1).run() == 1
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
