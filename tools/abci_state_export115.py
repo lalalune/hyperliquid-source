@@ -15,6 +15,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
@@ -294,6 +300,7 @@ def _exact_field(record, name):
 
 
 def _exact_section_rows(rows):
+    _require_fields('_exact_field')
     if type(rows) not in (list, tuple):
         raise ValueError('invalid section rows')
     for row in rows:
@@ -312,17 +319,20 @@ def _exact_target(target):
 
 
 def digest(data):
+    _require_fields('hashlib')
     if type(data) is not bytes:
         raise ValueError('digest input must be exact bytes')
     return hashlib.sha256(data).hexdigest()
 
 
 def authenticate(data):
+    _require_fields('DIGEST', 'digest')
     if digest(data) != DIGEST:
         raise ValueError('node 115 SHA-256 mismatch')
 
 
 def file_offset(secs, va, length):
+    _require_fields('_exact_section_rows')
     _exact_section_rows(secs)
     if type(va) is not int or type(length) is not int or va < 0 or length <= 0 \
             or va + length > (1 << 64):
@@ -336,6 +346,7 @@ def file_offset(secs, va, length):
 
 
 def read(data, secs, va, length):
+    _require_fields('file_offset')
     if type(data) is not bytes:
         raise ValueError('read requires exact bytes data')
     pos = file_offset(secs, va, length)
@@ -348,6 +359,7 @@ def read(data, secs, va, length):
 
 
 def unique_sections(data):
+    _require_fields('_exact_section_rows', 'sections')
     if type(data) is not bytes:
         raise ValueError('section lookup requires exact bytes data')
     secs = _exact_section_rows(sections(data))
@@ -359,6 +371,7 @@ def unique_sections(data):
 
 
 def selected_relocations(data, secs, wanted):
+    _require_fields('_exact_section_rows', 'struct')
     if type(data) is not bytes:
         raise ValueError('relocation data must be exact bytes')
     _exact_section_rows(secs)
@@ -387,6 +400,7 @@ def selected_relocations(data, secs, wanted):
 
 def selected_imports(data, secs):
     """Resolve the selected dynamic symbol as context for the parent copy."""
+    _require_fields('IMPORT_PINS', '_exact_section_rows', 'struct')
     if type(data) is not bytes:
         raise ValueError('import lookup requires exact bytes data')
     _exact_section_rows(secs)
@@ -431,6 +445,7 @@ def selected_imports(data, secs):
 
 
 def selected_fdes(data, secs):
+    _require_fields('FDE_PINS', 'FDE_ROLES', 'digest', 'eh_frame_records', 'file_offset', 'read', 'unwind_index')
     _, fdes = eh_frame_records(data, secs)
     _, hdr = unwind_index(data)
     chosen = []
@@ -454,6 +469,7 @@ def selected_fdes(data, secs):
 
 
 def selected_windows(data, secs):
+    _require_fields('WINDOWS', 'digest', 'file_offset', 'read')
     rows = []
     for label, start, end, expected in WINDOWS:
         raw = read(data, secs, start, end - start)
@@ -466,6 +482,7 @@ def selected_windows(data, secs):
 
 
 def transfer(data, secs, site):
+    _require_fields('_exact_target', 'read', 'struct')
     first = read(data, secs, site, 2)
     if first[0] in (0xe8, 0xe9):
         size = 5
@@ -501,6 +518,7 @@ def _exact_relocation_rows(relocations):
 
 
 def selected_edges(data, secs, relocations):
+    _require_fields('EDGE_PINS', 'RELOCATION_PINS', '_exact_relocation_rows', 'file_offset', 'read', 'transfer')
     _exact_relocation_rows(relocations)
     rows = []
     for label, site, expected, opcode in EDGE_PINS:
@@ -520,6 +538,7 @@ def selected_edges(data, secs, relocations):
 
 
 def selected_tables(data, secs):
+    _require_fields('TABLES', 'TABLE_HASHES', 'digest', 'file_offset', 'read', 'struct')
     rows = []
     for label, base, count, start, end in TABLES:
         if digest(read(data, secs, base, 4 * count)) != TABLE_HASHES[label]:
@@ -542,6 +561,7 @@ def selected_tables(data, secs):
 
 
 def selected_locations(data, secs, relocations):
+    _require_fields('_exact_relocation_rows', 'file_offset', 'read', 'struct')
     _exact_relocation_rows(relocations)
     out = []
     for label, va, expected_line, expected_col in (
@@ -562,6 +582,7 @@ def selected_locations(data, secs, relocations):
 
 
 def selected_location_refs(data, secs):
+    _require_fields('LOCATION_REF_PINS', 'file_offset', 'read', 'struct')
     rows = []
     for label, site, prefix, expected in LOCATION_REF_PINS:
         raw = read(data, secs, site, 7)
@@ -576,6 +597,7 @@ def selected_location_refs(data, secs):
 
 
 def selected_operands(data, secs):
+    _require_fields('OPERAND_PINS', 'file_offset', 'read', 'struct')
     rows = []
     for label, site, prefix_hex, fmt, expected, suffix_hex in OPERAND_PINS:
         if type(fmt) is not str or type(expected) is not int:
@@ -602,6 +624,7 @@ def selected_operands(data, secs):
 
 
 def name_at(data, secs, site):
+    _require_fields('file_offset', 'read', 'struct')
     raw = read(data, secs, site, 20)
     if raw[:3] != b'\x48\x8d\x35' or raw[7] != 0xba or raw[15] != 0xe8:
         raise ValueError('unsupported name reference')
@@ -621,6 +644,7 @@ def name_at(data, secs, site):
 
 
 def selected_names(data, secs):
+    _require_fields('NAME_HASH', 'digest', 'name_at', 're', 'read')
     start, end = 0x3c13960, 0x3c154c1
     body = read(data, secs, start, end - start)
     pat = re.compile(rb'\x48\x8d\x35....\xba....(?:\x4c\x89\xf7|\x4c\x89\xef|\x48\x89\xdf)\xe8....', re.S)
@@ -636,6 +660,7 @@ def selected_names(data, secs):
 
 
 def selected_fields(data, secs, names):
+    _require_fields('FIELD_PINS', 'read', 'struct')
     if type(names) not in (list, tuple) or any(
             type(item) is not dict or type(item.get('instruction')) is not int
             or item['instruction'] < 0 or type(item.get('name')) is not str
@@ -670,6 +695,7 @@ def fold_ascii(byte):
 
 def route_case(full_path, component_tag, component, sink, suffix):
     """Model only the pinned post-parser fragment; component is synthetic."""
+    _require_fields('fold_ascii')
     if (type(full_path) is not bytes or type(component) is not bytes
             or type(sink) is not bytes or type(suffix) is not bytes
             or type(component_tag) is not int):
@@ -690,6 +716,7 @@ def route_case(full_path, component_tag, component, sink, suffix):
 
 
 def extract_constants(data, secs):
+    _require_fields('read', 'struct')
     immediate = read(data, secs, 0x422ed70, 10)
     last = read(data, secs, 0x422ed82, 4)
     ref = read(data, secs, 0x422ee28, 7)
@@ -704,6 +731,7 @@ def extract_constants(data, secs):
 
 
 def synthetic_cases(sink, suffix):
+    _require_fields('route_case')
     if type(sink) is not bytes or type(suffix) is not bytes or not sink or not suffix \
             or any(not 0x61 <= ch <= 0x7a for ch in suffix):
         raise ValueError('synthetic route constants must be exact')
@@ -727,6 +755,7 @@ def synthetic_cases(sink, suffix):
 
 
 def rows_tsv(columns, rows):
+    _require_fields('csv', 'io')
     if type(columns) not in (list, tuple) or not columns \
             or any(type(col) is not str for col in columns) \
             or len(set(columns)) != len(columns):
@@ -759,6 +788,7 @@ def hexrows(rows, keys):
 
 
 def format_constants(data, secs):
+    _require_fields('read', 'struct')
     config = read(data, secs, 0x422ee5f, 11)
     outer = read(data, secs, 0x3c1398f, 5)
     inner = read(data, secs, 0x3c13a11, 5)
@@ -795,6 +825,7 @@ def map_header(count):
 
 
 def map_cases(data, secs):
+    _require_fields('map_header', 'read', 'struct')
     wide = read(data, secs, 0x3d4f6de, 6)
     short = read(data, secs, 0x3d4f6e9, 3)
     if wide[:2] != bytes.fromhex('81fa') or short[:2] != bytes.fromhex('83fa'):
@@ -817,6 +848,7 @@ def command_index(tag):
 
 
 def command_cases():
+    _require_fields('command_index')
     tags = (0, 1, 2, 3, 4, 13, 14, 15, (1 << 64) - 1)
     return [{'tag': str(tag), 'index': str(command_index(tag)),
              'inside_selected_table': int(command_index(tag) < 13)} for tag in tags]
@@ -841,6 +873,7 @@ def write_step(remaining, result_word, errno):
 
 
 def write_cases():
+    _require_fields('write_step')
     inputs = [(0, 0, 0), (8, 8, 0), (8, 3, 0), (8, 0, 0),
               (8, (1 << 64) - 1, 4), (8, (1 << 64) - 1, 5),
               (8, 9, 0), (1, 1, 0), (1, 2, 0)]
@@ -853,6 +886,7 @@ def write_cases():
 
 
 def analyse(data):
+    _require_fields('DIGEST', 'RELOCATION_PINS', 'authenticate', 'command_cases', 'extract_constants', 'format_constants', 'map_cases', 'selected_edges', 'selected_fdes', 'selected_fields', 'selected_imports', 'selected_location_refs', 'selected_locations', 'selected_names', 'selected_operands', 'selected_relocations', 'selected_tables', 'selected_windows', 'synthetic_cases', 'unique_sections', 'write_cases')
     authenticate(data)
     secs = unique_sections(data)
     fdes = selected_fdes(data, secs)
@@ -888,6 +922,7 @@ def analyse(data):
 
 
 def generate(data, output):
+    _require_fields('analyse', 'hexrows', 'json', 'rows_tsv')
     fdes, windows, edges, tables, locations, location_refs, operands, names, fields, reloc, imports, cases, constants, map_vectors, write_vectors, command_vectors, summary = analyse(data)
     output.mkdir(parents=True, exist_ok=True)
     specs = [
@@ -927,6 +962,7 @@ def generate(data, output):
 
 def check_historical(data):
     """Optionally verify the old release as a navigation comparison only."""
+    _require_fields('digest', 'eh_frame_records', 'read', 'selected_relocations', 'struct', 'transfer', 'unique_sections', 'unwind_index')
     old_sha = '3b7179cd967d1b13b683e05debfc685ad4c750e918226402d5d575eff1c0459f'
     if digest(data) != old_sha:
         raise ValueError('historical node 94 SHA-256 mismatch')
