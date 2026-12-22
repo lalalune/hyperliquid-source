@@ -325,6 +325,31 @@ def main():
         ("clear_ptr_count", 0), ("reset_ptr_end",),
     ], "respelled unread element fields stay unread")
 
+    # Lone-surrogate tokens are exact non-empty strings, so they
+    # used to pass every shape gate and land verbatim in the
+    # event list, which no UTF-8 rendering can carry. Every
+    # token site (names, string pointer, entry object, pointer
+    # vector) now refuses them; ordinary text still passes.
+    bad = "\ud800"
+    expect_raises(lambda: CompositeObject(bad),
+                  "surrogate object name refused")
+    expect_raises(lambda: Element(bad, ("inline", "s", None)),
+                  "surrogate element name refused")
+    expect_raises(lambda: Element("e", ("heap", bad, 1)),
+                  "surrogate string pointer refused")
+    expect_raises(
+        lambda: Element("e", ("inline", "s", None), [(bad, 1)]),
+        "surrogate entry object refused")
+    expect_raises(lambda: CompositeObject("o", ptr_first=[bad]),
+                  "surrogate pointer token refused")
+    mutated = CompositeObject("o", ptr_first=["p"], ptr_first_count=1)
+    mutated.ptr_first[0] = bad
+    expect_raises(lambda: destroy_composite(mutated),
+                  "mutated surrogate pointer token refused")
+    check(destroy_composite(CompositeObject(
+        "ok", ptr_first=["p"], ptr_first_count=1))[0]
+        == ("destroy", "p"), "ordinary pointer token still destroys")
+
     print("%d checks pass" % CHECKS[0])
 
 
