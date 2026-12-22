@@ -256,6 +256,13 @@ def main():
     check(len(original_calls) == 1 and replaced_calls == [],
           "original sibling hook runs, replacement does not")
 
+    # A lone-surrogate name is exact str but not encodable text:
+    # it must refuse at snapshot time, not ride into the events.
+    expect_raises(lambda: destroy_chain(Node("\ud800")),
+                  "lone-surrogate name refused")
+    expect_raises(lambda: node_order(Node("ok", child=Node("\udfff"))),
+                  "lone-surrogate child name refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
