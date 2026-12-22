@@ -502,6 +502,17 @@ class ExactFileOffsetTest(unittest.TestCase):
         self.assertEqual(item.file_offset(bytes(0x1100), secs, 0, 1), 0x100)
 
 
+
+class AbciItemPrepSurrogateJsonTest(unittest.TestCase):
+    def test_json_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(item.json_bytes({'a': 'x'}), b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': {'b': '\udfff'}}):
+            with self.assertRaises(ValueError):
+                item.json_bytes(bad)
+
 if __name__ == '__main__':
     unittest.main()
 
