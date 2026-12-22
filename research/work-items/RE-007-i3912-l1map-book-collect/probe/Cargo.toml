@@ -11,6 +11,7 @@ name = "l1map_par_dedup"
 rayon = "=1.10.0"
 tikv-jemallocator = "=0.6.0"
 [profile.release]
+codegen-units = 15
 lto = "thin"
 overflow-checks = true
 [patch.crates-io]

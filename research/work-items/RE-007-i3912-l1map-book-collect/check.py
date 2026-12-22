@@ -28,8 +28,14 @@ EXPECTED = {
         "rayon 1.10.0 MapFolder<CollectResult<(K, V)>, F>::consume_iter over 8-byte items: calls the out-of-line "
         "closure shim 0x44dcd90 (not compared), writes 40-byte rows (one-byte niche at +8, BTreeMap at +0x10) and "
         "panics when the target is full (stand-in K, V and closure), for the helper 0x3ec1350")),
+    0x3EBDF70: ("bridge_producer_consumer6helper", (
+        "rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<Row>, MapConsumer<FilterConsumer<MapConsumer<"
+        "SumConsumer<usize>, one>, P>, G>> for a parallel count of 0xa0-byte rows whose Option<[u8; 20]> at +0x78 equals "
+        "a key the filter closure captures by reference (stand-in row type and map stage; only the row size, the field "
+        "offset, the three-word consumer and the checked +1 reach this body): fold inlined, join through in_worker "
+        "0x3b91150, reached from the bridge callback 0x3ddbac0 called from 12 sites, 0x55dad50 proved exchange")),
 }
-COMPONENT = {0x3EC1350: "risk", 0x37131A0: "risk"}
+COMPONENT = {0x3EC1350: "risk", 0x37131A0: "risk", 0x3EBDF70: "exchange"}
 REL = HERE.relative_to(ROOT).as_posix()
 SHARD = ROOT / "research/byte-windows/i3912-l1map-book-collect.json"
 INDEX = ROOT / "research/byte-windows.json"

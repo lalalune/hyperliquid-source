@@ -23,7 +23,7 @@ class L1MapBookCollect(unittest.TestCase):
 
     def test_records_are_the_expected_copies(self):
         self.assertEqual({r["start"] for r in self.records}, set(check.EXPECTED))
-        self.assertEqual(set(check.EXPECTED), {0x3EC1350, 0x37131A0})
+        self.assertEqual(set(check.EXPECTED), {0x3EC1350, 0x37131A0, 0x3EBDF70})
 
     def test_bodies_equal_the_node_outside_relocations(self):
         for r in self.records:

@@ -5,6 +5,8 @@
 //! 8-byte items (references to a 16-byte key: u64 and a one-byte enum) into 40-byte (key, BTreeMap) rows
 //! collected into an L1Map, the shape of node 115 0x3ec1350 / 0x37131a0. The closure body, `Book` and the
 //! value map are stand-ins; they only have to keep the closure shim out of line (it is not compared).
+//! `count_for` (also added here) counts 0xa0-byte rows whose Option<[u8; 20]> at +0x78 equals a captured key,
+//! the shape of node 115 0x3ebdf70; `Row` and the map stage are stand-ins of the observed layout and consumer.
 use rayon::prelude::*;
 use std::collections::{BTreeMap, VecDeque};
 
@@ -93,4 +95,18 @@ pub fn collect_books(keys: &[&Key], book: &Book, skip: &[u64]) -> L1Map<Key, BTr
             (**k, m)
         })
         .collect()
+}
+
+#[repr(C)]
+pub struct Row {
+    pub head: [u64; 15],
+    pub who: Option<Address>,
+    pub tail: [u64; 2],
+}
+
+const _: () = assert!(std::mem::size_of::<Row>() == 0xa0);
+
+#[inline(never)]
+pub fn count_for(rows: &[Row], user: &Address) -> usize {
+    rows.par_iter().map(|r| &r.who).filter(|w| **w == Some(*user)).count()
 }
