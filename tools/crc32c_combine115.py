@@ -132,13 +132,27 @@ def file_offset(secs, va, size):
     raise ValueError(f'address {va:#x} outside mapped sections')
 
 
+def _u32(value, label):
+    # The helpers below model u32 registers (crc1/crc2 in edi/esi,
+    # table entries as u32 words): read an exact int at native
+    # width, as crc32c_combine already masks its crc operands.
+    # Bool/int-subclass spellings are not u32 values, and a float
+    # or str died raw in the shifts instead of refusing cleanly;
+    # bits above bit 31 must not shift down into the state either.
+    if type(value) is not int:
+        raise ValueError('%s must be an exact u32 int' % label)
+    return value & 0xFFFFFFFF
+
+
 def step(state):
     """One reflected CRC32C bit step (the R operation)."""
+    state = _u32(state, 'state')
     return (state >> 1) ^ POLY if state & 1 else state >> 1
 
 
 def step_inv(state):
     """Inverse of step: multiply the raw state by x in the same arithmetic."""
+    state = _u32(state, 'state')
     low = (state >> 31) & 1
     out = low
     for j in range(31):
@@ -149,6 +163,11 @@ def step_inv(state):
 
 def advance(state, nbytes):
     """Raw state after feeding nbytes zero bytes (bit-by-bit reference)."""
+    state = _u32(state, 'state')
+    if type(nbytes) is not int or nbytes < 0:
+        # A bool advanced one byte and a negative count advanced
+        # none, aliasing nbytes=0; neither is a byte count.
+        raise ValueError('nbytes must be an exact non-negative int')
     for _ in range(8 * nbytes):
         state = step(state)
     return state & 0xFFFFFFFF
@@ -160,6 +179,8 @@ def mul_loop(state, multiplier):
     Accumulates the state shifted right with polynomial reduction whenever
     the multiplier's top bit is set, while the multiplier shifts left.
     """
+    state = _u32(state, 'state')
+    multiplier = _u32(multiplier, 'multiplier')
     result = 0
     for _ in range(32):
         if (multiplier >> 31) & 1:
