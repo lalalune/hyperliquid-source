@@ -31,6 +31,14 @@ failures = []
 def check(name, ok, detail=""):
     if type(name) is not str or type(detail) is not str:
         raise TypeError('check requires exact str name and detail')
+    try:
+        name.encode('utf-8')
+        detail.encode('utf-8')
+    except UnicodeEncodeError:
+        # A lone surrogate is an exact str but cannot be printed as
+        # UTF-8; refuse it here instead of dying in print() before
+        # the failure is recorded.
+        raise TypeError('check requires exact str name and detail') from None
     if type(ok) is not bool:
         raise TypeError('check requires exact bool condition')
     print(("ok: " if ok else "FAIL: ") + name + (f" ({detail})" if detail else ""))
