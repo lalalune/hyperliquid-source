@@ -1,4 +1,4 @@
-"""Controls for the partial Pc rmp serializer comparison (node #115 0x2bbb0b0, 0x2bbb250; issue #11389)."""
+"""Controls for the original and inlined Pc rmp serializer comparison (node #115 0x2bbb0b0, 0x2bbb250; issue #11389)."""
 import copy
 import json
 from pathlib import Path
@@ -46,12 +46,38 @@ class PcSerializeTests(unittest.TestCase):
         self.rejects(lambda d: d["copies"][2].update(component="abci"))
         self.rejects(lambda d: d["copies"].pop())
 
-    def test_registered_rows(self):
+    def test_original_rows(self):
         shard = json.loads((ROOT / "research/byte-windows/deps-pc-serialize.json").read_bytes())
         self.assertEqual(shard["windows"], self.m["windows"](self.doc))
         for w in shard["windows"]:
             self.assertIn("partial", w["label"])
         self.assertEqual([w["component"] for w in shard["windows"]], ["abci"] * 4 + ["exchange"] * 2)
+
+    def test_registered_writer_bodies_and_frames(self):
+        packet = PACKET.parent / "RE-002-node115-pc-field-writers"
+        replay = runpy.run_path(str(packet / "compare.py"))
+        replay["main"]([])
+        registry = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        self.assertNotIn(replay["PREVIOUS"], registry["shards"])
+        self.assertIn(replay["REL"] + "/windows.json", registry["shards"])
+        for name in ("bodies.bin", "census.json"):
+            path = replay["REL"] + "/" + name
+            self.assertEqual(registry["evidence_sha256"][path], self.m["digest"]((ROOT / path).read_bytes()))
+
+    def test_census_accepts_only_the_rust_disambiguator(self):
+        packet = PACKET.parent / "RE-002-node115-pc-field-writers"
+        replay = runpy.run_path(str(packet / "compare.py"))
+        doc = json.loads((packet / "census.json").read_bytes())
+        first = doc["records"][0]
+        first["symbol"] = self.m["SYMBOL"] + "17h0123456789abcdefE"
+        replay["check_census"](replay["encoded"](doc))
+        first["start"] += 1
+        with self.assertRaises(ValueError):
+            replay["check_census"](replay["encoded"](doc))
+        first["start"] -= 1
+        first["symbol"] += "X"
+        with self.assertRaises(ValueError):
+            replay["check_census"](replay["encoded"](doc))
 
 
 if __name__ == "__main__":
