@@ -78,6 +78,33 @@ def _exact_bytes(value, name):
     return value
 
 
+def _field(record, name):
+    # A str-subclass key hash/eq-matches the documented field name,
+    # so plain subscript would read the field from a key that is
+    # not the field name. Only an exact str key spells the field;
+    # a missing one keeps KeyError.
+    if not any(type(key) is str and key == name for key in record):
+        raise KeyError(name)
+    return record[name]
+
+
+def _check_store_key(record, name):
+    # A pre-existing respelled key would keep the store under that
+    # spelling (the exact-key store lands in the same slot).
+    if any(key == name and type(key) is not str for key in record):
+        raise ValueError("%s key is not an exact str" % name)
+
+def _optional_field(record, name, default):
+    # Like _field for a field whose absence spells the default:
+    # absent reads as the default, but a respelled key refuses
+    # instead of spelling the field through .get().
+    if any(type(key) is str and key == name for key in record):
+        return record[name]
+    if any(key == name for key in record):
+        raise ValueError("%s key is not an exact str" % name)
+    return default
+
+
 class Status:
     """The 16-byte Status: code, subcode, message (or None)."""
 
@@ -279,14 +306,23 @@ class SnapshotNode:
         # Header fields are a dword at +0x50 and a word at +0x54.
         if type(owner) is not dict:
             raise ValueError("owner must be an exact dict")
+        # Read and validate every header field, and refuse
+        # respelled owner store keys, before any write, so a
+        # refused copy leaves the owner untouched.
+        values = {}
         for name, mask in (("header_u32", 0xFFFFFFFF),
                            ("header_u16", 0xFFFF)):
-            if type(self.fields[name]) is not int:
+            value = _field(self.fields, name)
+            if type(value) is not int:
                 raise ValueError("%s must be an exact integer" % name)
-            owner[name] = self.fields[name] & mask
-        owner["header_ptr"] = (None if _is_null_qword(
-            self.fields["header_ptr"])
-                               else str(self.fields["header_ptr"]))
+            values[name] = value & mask
+        header_ptr = _field(self.fields, "header_ptr")
+        for name in ("header_u32", "header_u16", "header_ptr"):
+            _check_store_key(owner, name)
+        for name, value in values.items():
+            owner[name] = value
+        owner["header_ptr"] = (None if _is_null_qword(header_ptr)
+                               else str(header_ptr))
         return owner
 
 
@@ -426,9 +462,15 @@ def caller_build(owner, source, lower, upper, slot, source_tree=None,
     if _is_null_qword(slot):
         return Status(INVALID_ARGUMENT, 0, NOT_PREALLOCATED_MSG), None
     if type(owner) is not dict or type(slot) is not dict \
-            or set(slot) != {"node"}:
+            or set(slot) != {"node"} or any(
+                type(key) is not str for key in slot):
         raise ValueError("owner/slot must be exact dicts, slot keyed by node")
-    old = slot.get("node")
+    # The slot-7 header copy stores into the owner at the end;
+    # refuse respelled owner store keys before building or
+    # replacing anything.
+    for name in ("header_u32", "header_u16", "header_ptr"):
+        _check_store_key(owner, name)
+    old = _field(slot, "node")
     if not _is_null_qword(old) and type(old) is not SnapshotNode:
         raise ValueError("replaced node must be an exact SnapshotNode")
     if source is None:
@@ -439,7 +481,7 @@ def caller_build(owner, source, lower, upper, slot, source_tree=None,
         # The selector is the flag byte at source +0x4c9: a bool
         # spelling aliases 1 and a wide spelling such as 0x100
         # reads as byte zero, not as a nonzero flag.
-        flag = source.get("flag_4c9", 0)
+        flag = _optional_field(source, "flag_4c9", 0)
         if type(flag) is not int:
             raise ValueError("flag_4c9 must be an exact integer")
         flag_nonzero = (flag & 0xFF) != 0
