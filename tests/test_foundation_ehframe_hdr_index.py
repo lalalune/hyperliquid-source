@@ -149,5 +149,39 @@ class EhFrameHdrIndexTests(unittest.TestCase):
                     path.write_bytes(saved)
 
 
+class ExactEncodedAddressTest(unittest.TestCase):
+    """encoded() bases are native qword addresses, not arbitrary numbers."""
+
+    def test_non_exact_or_out_of_qword_bases_are_refused(self):
+        import struct
+
+        class IntSubclass(int):
+            pass
+
+        buf = struct.pack('<i', 16)
+        cases = (
+            (0x1B, True, 0x1000), (0x1B, IntSubclass(0x1000), 0x1000),
+            (0x1B, -1, 0x1000), (0x1B, 1 << 64, 0x1000),
+            (0x1B, 4096.5, 0x1000), (0x3B, 0x1000, -1),
+            (0x3B, 0x1000, 1 << 64), (0x3B, 0x1000, False),
+        )
+        for enc, field_va, section_va in cases:
+            with self.assertRaises(subject.DerivationError,
+                                   msg=(enc, field_va, section_va)):
+                subject.encoded(buf, 0, enc, field_va, section_va)
+
+    def test_resolved_address_must_stay_in_qword_range(self):
+        import struct
+
+        with self.assertRaises(subject.DerivationError):
+            subject.encoded(struct.pack('<i', 16), 0, 0x1B, (1 << 64) - 1, 0)
+        with self.assertRaises(subject.DerivationError):
+            subject.encoded(struct.pack('<i', -16), 0, 0x1B, 0, 0)
+        buf = struct.pack('<i', 16)
+        self.assertEqual(subject.encoded(buf, 0, 0x1B, 0x1000, 0x1000), (0x1010, 4))
+        self.assertEqual(subject.encoded(buf, 0, 0x3B, 0x1000, 0x2000), (0x2010, 4))
+        self.assertEqual(subject.encoded(buf, 0, 0x0B, 0, 0), (16, 4))
+
+
 if __name__ == '__main__':
     unittest.main()
