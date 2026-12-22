@@ -289,6 +289,24 @@ def test_respelled_header_node_field_keys_refuse():
         _chain(["a"]), lambda *a: (3, 4), 0, 0) == (3, 4)
 
 
+def test_out_of_qword_callee_components_refuse():
+    # rax/rdx are qwords: negative or >64-bit components refuse
+    # instead of being masked into range (-1 -> MASK, 2**64 -> 0).
+    for bad in (-1, -2, 1 << 64, 1 << 65):
+        for pair in ((bad, 1), (1, bad)):
+            header = _chain(["a"])
+            try:
+                list_scaled_pair_sum(header, lambda *a: pair, 0, 0)
+                raise AssertionError("out-of-qword component did not raise")
+            except ValueError:
+                pass
+    # In-width extremes still sum (with wrapping across nodes).
+    header = _chain(["a", "b"])
+    table = {"a": (MASK, 0), "b": (1, MASK)}
+    assert list_scaled_pair_sum(
+        header, _by_payload(table), 0, 0) == (0, MASK)
+
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
