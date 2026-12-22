@@ -2,14 +2,16 @@ census.py --write CARGO_TARGET_DIR/release/deps
 ('foundation', '') 73 76431
 ('foundation', 'rust-alloc') 46 39494
 ('foundation', 'rust-core') 74 14175
-('foundation', 'vendored-crates') 109 124546
-windows 302 bytes 254646 {}
+('foundation', 'vendored-crates') 139 153409
+windows 332 bytes 283509 {}
 census.py --verify --rebuild CARGO_TARGET_DIR/release/deps
-verified 302 windows 254646 bytes 237377 raw-equal
+verified 332 windows 283509 bytes 264963 raw-equal
 0x17b0ce0 549 raw-equal 510 foundation vendored-crates
 0x17b3490 656 raw-equal 614 foundation vendored-crates
 0x17b4900 656 raw-equal 614 foundation vendored-crates
 0x17b9fd0 607 raw-equal 567 foundation vendored-crates
+0x17cdfd0 720 raw-equal 702 foundation vendored-crates
+0x17f5f80 7385 raw-equal 7011 foundation vendored-crates struct RawSignatureTracker with 3 elements
 0x1816c80 323 raw-equal 292 foundation vendored-crates
 0x1818280 363 raw-equal 335 foundation vendored-crates
 0x1819b30 417 raw-equal 390 foundation vendored-crates
@@ -42,7 +44,15 @@ verified 302 windows 254646 bytes 237377 raw-equal
 0x1899c00 152 raw-equal 124 foundation rust-core
 0x18ae870 1875 raw-equal 1759 foundation vendored-crates
 0x18b24a0 2003 raw-equal 1886 foundation vendored-crates
+0x18b8030 222 raw-equal 220 foundation vendored-crates
+0x18b9050 192 raw-equal 189 foundation vendored-crates
+0x18b9110 281 raw-equal 274 foundation vendored-crates
+0x18b92a0 197 raw-equal 190 foundation vendored-crates
+0x18bb200 149 raw-equal 146 foundation vendored-crates
 0x18bb790 144 raw-equal 141 foundation vendored-crates
+0x18bc680 116 raw-equal 113 foundation vendored-crates
+0x18bca10 152 raw-equal 149 foundation vendored-crates
+0x18bd120 207 raw-equal 204 foundation vendored-crates
 0x18bd3c0 407 raw-equal 400 foundation vendored-crates
 0x18bd560 174 raw-equal 167 foundation vendored-crates
 0x18bd610 174 raw-equal 167 foundation vendored-crates
@@ -117,6 +127,8 @@ verified 302 windows 254646 bytes 237377 raw-equal
 0x2820dc0 764 raw-equal 701 foundation -
 0x28265e0 274 raw-equal 250 foundation rust-alloc
 0x2829ba0 242 raw-equal 206 foundation rust-alloc
+0x2f77650 720 raw-equal 701 foundation vendored-crates
+0x2f7b110 7385 raw-equal 7006 foundation vendored-crates struct RawSignatureTracker with 3 elements
 0x2f99de0 323 raw-equal 293 foundation vendored-crates
 0x2f9a860 339 raw-equal 308 foundation vendored-crates
 0x2f9b720 613 raw-equal 549 foundation vendored-crates
@@ -136,10 +148,18 @@ verified 302 windows 254646 bytes 237377 raw-equal
 0x301a910 184 raw-equal 153 foundation rust-core
 0x303bb20 2003 raw-equal 1883 foundation vendored-crates
 0x303f760 1875 raw-equal 1757 foundation vendored-crates
+0x3041890 281 raw-equal 273 foundation vendored-crates
+0x30426a0 197 raw-equal 190 foundation vendored-crates
+0x3042d20 116 raw-equal 113 foundation vendored-crates
+0x3042f60 207 raw-equal 204 foundation vendored-crates
 0x30434b0 174 raw-equal 167 foundation vendored-crates
 0x3043b20 407 raw-equal 400 foundation vendored-crates
+0x3044e60 149 raw-equal 146 foundation vendored-crates
+0x3044f70 192 raw-equal 189 foundation vendored-crates
+0x3045650 152 raw-equal 149 foundation vendored-crates
 0x3045a80 174 raw-equal 167 foundation vendored-crates
 0x3045c80 144 raw-equal 141 foundation vendored-crates
+0x3045eb0 222 raw-equal 219 foundation vendored-crates
 0x30a5b80 2443 raw-equal 2278 foundation vendored-crates
 0x314aed0 3276 raw-equal 3115 foundation vendored-crates
 0x31bd510 3414 raw-equal 3275 foundation vendored-crates
@@ -215,6 +235,8 @@ verified 302 windows 254646 bytes 237377 raw-equal
 0x478a3b0 656 raw-equal 613 foundation vendored-crates
 0x478cb90 656 raw-equal 613 foundation vendored-crates
 0x478ede0 607 raw-equal 568 foundation vendored-crates
+0x47a4290 720 raw-equal 702 foundation vendored-crates
+0x47cbfd0 7385 raw-equal 7012 foundation vendored-crates struct RawSignatureTracker with 3 elements
 0x47ec8b0 339 raw-equal 307 foundation vendored-crates
 0x47ed9e0 339 raw-equal 307 foundation vendored-crates
 0x47edef0 265 raw-equal 241 foundation vendored-crates
@@ -241,9 +263,17 @@ verified 302 windows 254646 bytes 237377 raw-equal
 0x4887a80 2003 raw-equal 1883 foundation vendored-crates
 0x4888260 1875 raw-equal 1755 foundation vendored-crates
 0x488bee0 174 raw-equal 167 foundation vendored-crates
+0x488d520 192 raw-equal 189 foundation vendored-crates
+0x488d680 149 raw-equal 146 foundation vendored-crates
+0x488f200 197 raw-equal 190 foundation vendored-crates
+0x488fba0 281 raw-equal 274 foundation vendored-crates
+0x488fec0 116 raw-equal 113 foundation vendored-crates
 0x488ff40 174 raw-equal 167 foundation vendored-crates
+0x4890090 222 raw-equal 219 foundation vendored-crates
 0x48905f0 144 raw-equal 141 foundation vendored-crates
 0x4890680 407 raw-equal 400 foundation vendored-crates
+0x4890af0 207 raw-equal 204 foundation vendored-crates
+0x4890da0 152 raw-equal 149 foundation vendored-crates
 0x4899630 3256 raw-equal 3086 foundation vendored-crates
 0x494df40 2429 raw-equal 2277 foundation vendored-crates
 0x4967fe0 2916 raw-equal 2775 foundation vendored-crates
