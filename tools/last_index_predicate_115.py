@@ -14,7 +14,10 @@ def _exact_int(value, label):
     # bool/non-integer inputs instead of letting True alias 1 or
     # crashing with TypeError on float/str/None.
     if type(value) is not int:
-        raise ValueError("%s is not an integer value: %r" % (label, value))
+        # Static refusal: formatting the rejected value would let
+        # a hostile __repr__ replace this ValueError with its own
+        # exception (or leak lone-surrogate text into the message).
+        raise ValueError("%s is not an integer value" % label)
     return value
 
 
