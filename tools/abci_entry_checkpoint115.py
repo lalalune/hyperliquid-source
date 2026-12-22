@@ -240,6 +240,10 @@ RELOCATIONS = [
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -450,7 +454,7 @@ def lsda_rows(data, secs, fde):
         size, pos = uleb(data, pos, stop)
         landing, pos = uleb(data, pos, stop)
         action, pos = uleb(data, pos, stop)
-        require(size and start >= previous_end
+        require(bool(size) and start >= previous_end
                 and start + size <= fde['end'] - fde['start'],
                 'LSDA call range outside FDE or overlaps')
         previous_end = start + size
