@@ -90,7 +90,7 @@ def _exact(name, value, mask):
     # subclass spelling can alias the mask through its own
     # __and__, so only the exact integer spells the field.
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        raise ValueError("%s is not an exact integer" % name)
     return value & mask
 
 
@@ -99,7 +99,7 @@ def _exact_string(node):
     # dict spelling has a length too, and would spell the
     # inline/heap dispose size without being the string.
     if type(node.s) is not str:
-        raise ValueError("node string is not an exact str: %r" % (node.s,))
+        raise ValueError("node string is not an exact str")
     return node.s
 
 
