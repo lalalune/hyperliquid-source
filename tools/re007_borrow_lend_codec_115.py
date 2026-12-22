@@ -628,6 +628,11 @@ def lossy(text):
 def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
     if type(kind) is not str or type(form) is not str or type(text) is not bytes or type(names) is not tuple:
         raise ValueError('recon_visitor requires exact str kind/form, bytes text and tuple names')
+    try:
+        kind.encode('utf-8')
+        form.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('recon_visitor kind/form must be UTF-8 text') from None
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
     tag = classify(text, names)
     if tag is not None:
