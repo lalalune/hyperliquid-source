@@ -152,5 +152,36 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_va_range_bounds(self):
+        import lu_lazylock_consumers as lu
+        secs = [{'type': 1, 'address': 0x1000, 'size': 10,
+                 'offset': 0}]
+        # canonical in-range reads are unchanged
+        self.assertEqual(
+            lu.va_bytes(b'0123456789', secs, 0x1000, 10),
+            b'0123456789')
+        self.assertEqual(
+            lu.va_bytes(b'0123456789', secs, 0x1009, 1), b'9')
+        self.assertEqual(
+            lu.offset_of(b'0123456789', secs, 0x1009), 9)
+        wide = [{'type': 1, 'address': 0x1000, 'size': 100,
+                 'offset': 0}]
+        neg_off = [{'type': 1, 'address': 0x1000, 'size': 10,
+                    'offset': -5}]
+        # negative / overrunning ranges must refuse instead of
+        # silently returning a truncated slice (or, for
+        # offset_of, a negative file offset)
+        for fn, args in (
+                (lu.va_bytes, (b'0123456789', secs, 0x1002, -1)),
+                (lu.va_bytes, (b'0123456789', secs, 0x1008, 10)),
+                (lu.va_bytes,
+                 (b'0123456789', secs, 0x1000, 2 ** 64)),
+                (lu.va_bytes, (b'0123456789', wide, 0x1008, 10)),
+                (lu.va_bytes, (b'0123456789', neg_off, 0x1002, 3)),
+                (lu.offset_of, (b'0123456789', neg_off, 0x1002)),
+                (lu.offset_of, (b'0123456789', wide, 0x100a))):
+            with self.assertRaises(ValueError):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
