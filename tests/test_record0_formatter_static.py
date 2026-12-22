@@ -217,3 +217,31 @@ class RipExactTests(_ut.TestCase):
         self.assertEqual(ns['_rip'](b'\x01\x00\x00\x00', 0, 0x1000, 7, 0), 0x1008)
         self.assertEqual(ns['_rip'](bytearray(b'\x01\x00\x00\x00'), 0, 0x1000, 7, 0), 0x1008)
 
+
+class _S(str):
+    pass
+
+
+def _load_pin():
+    # Extract _pin() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "record0_formatter_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "_pin"]
+    assert len(nodes) == 1
+    ns = {"EvidenceError": type("EvidenceError", (Exception,), {}),
+          "DerivationError": type("DerivationError", (Exception,), {})}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "record0_formatter_static.py", "exec"), ns)
+    return ns
+
+
+class PinExactTests(_ut.TestCase):
+    def test_pin_exact(self):
+        ns = _load_pin()
+        for args in [(_B(b'ab'), 0, 0, '61', 'x'), (b'ab', True, 1, '61', 'x'), (b'ab', 0, True, '62', 'x'), (b'ab', 0, 0, _S('61'), 'x'), (b'ab', 0, 0, '61', 123)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["_pin"](*args)
+        ns['_pin'](b'ab', 0, 0, '61', 'checked pin')
+        ns['_pin'](bytearray(b'ab'), 0, 1, '62', 'checked pin')
+
