@@ -149,5 +149,29 @@ class ExactTypeControls(unittest.TestCase):
         self.assertEqual(packet.frame([good[0], {'start': 0x9000, Resp('end'): 0xA000}], 0x1008),
                          (0x1000, 0x1010))
 
+    def test_fde_bounds_are_exact_qwords(self):
+        # FDE start/end are native qword addresses, but frame()
+        # compared them unchecked: float/bool/int-subclass
+        # spellings, a negative start, and an end wider than a
+        # qword all supplied a forged frame. Exact bounds behave
+        # the same, and an unreached record's end stays unread.
+        class Va(int):
+            pass
+
+        good = [{'start': 0x1000, 'end': 0x1010}]
+        self.assertEqual(packet.frame(good, 0x1008), (0x1000, 0x1010))
+        self.assertEqual(packet.frame(good + [{'start': 0x9000, 'end': 1.5}], 0x1008),
+                         (0x1000, 0x1010))
+        for fdes, va in (([{'start': 4096.0, 'end': 0x1010}], 0x1008),
+                         ([{'start': True, 'end': 0x1010}], 0x1008),
+                         ([{'start': Va(0x1000), 'end': 0x1010}], 0x1008),
+                         ([{'start': 0x1000, 'end': 4112.0}], 0x1008),
+                         ([{'start': -0x10, 'end': 0x1010}], 0x1008),
+                         ([{'start': 0x1000, 'end': 1 << 64}], 0x1008),
+                         (good, -1),
+                         (good, 1 << 64)):
+            with self.assertRaisesRegex(ValueError, 'exact qword'):
+                packet.frame(fdes, va)
+
 if __name__ == '__main__':
     unittest.main()
