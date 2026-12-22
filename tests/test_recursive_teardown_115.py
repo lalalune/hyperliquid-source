@@ -191,6 +191,32 @@ def test_deep_child_chain_beyond_python_recursion():
     assert run_teardown(1, nodes) == list(range(depth, 0, -1))
 
 
+def test_pointer_tokens_refuse_lone_surrogates():
+    # String tokens are emitted verbatim in the delete order, so a
+    # lone-surrogate token would yield an unencodable order. Refuse
+    # it on the head, node-key, child, and next spellings alike.
+    leaf = {"next": None, "child": None}
+    bad = [
+        lambda: run_teardown("\ud800", {"\ud800": leaf}),
+        lambda: run_teardown("a", {"a": leaf, "\udfff": leaf}),
+        lambda: run_teardown(
+            "a", {"a": {"next": None, "child": "\ud800"},
+                  "\ud800": leaf}),
+        lambda: run_teardown(
+            "a", {"a": {"next": "\udfff", "child": None},
+                  "\udfff": leaf}),
+    ]
+    for fn in bad:
+        try:
+            fn()
+        except ValueError:
+            continue
+        raise AssertionError("lone-surrogate token accepted: %r" % (fn,))
+    # Renderable non-ASCII tokens still pass through unchanged.
+    nodes = {"caf\u00e9": {"next": None, "child": None}}
+    assert run_teardown("caf\u00e9", nodes) == ["caf\u00e9"]
+
+
 TESTS = [
     test_null_head_deletes_nothing,
     test_single_node_no_child_no_next,
@@ -205,6 +231,7 @@ TESTS = [
     test_node_pointers_read_at_qword_width,
     test_exact_pointer_and_node_shapes,
     test_deep_child_chain_beyond_python_recursion,
+    test_pointer_tokens_refuse_lone_surrogates,
 ]
 
 
