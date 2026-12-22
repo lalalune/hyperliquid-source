@@ -57,7 +57,11 @@ def parse_decimal_u64(text):
     # different digits through __bytes__, and a memoryview over
     # wider elements reinterprets its storage as digit bytes;
     # neither is the byte view the parser reads.
-    if type(text) not in (bytes, bytearray, memoryview) or (
+    # Identity, not membership: a lying metaclass __eq__ answers
+    # True for `type(text) in (bytes, ...)` and lets a subclass
+    # substitute its digits.
+    if (type(text) is not bytes and type(text) is not bytearray
+            and type(text) is not memoryview) or (
             type(text) is memoryview and (text.itemsize != 1
                                           or text.ndim != 1
                                           or not text.c_contiguous)):
@@ -116,7 +120,8 @@ def decimal_index_group_count(bound, groups, text):
     if index >= len(groups):
         raise ValueError("index names no group: binary reads past the array")
     pair = groups[index]
-    if type(pair) not in (list, tuple) or len(pair) != 2:
+    if (type(pair) is not list and type(pair) is not tuple) \
+            or len(pair) != 2:
         raise ValueError("group must be an exact (begin, end) pair")
     begin, end = pair
     begin = _exact(begin, "group begin") & U64_MAX
