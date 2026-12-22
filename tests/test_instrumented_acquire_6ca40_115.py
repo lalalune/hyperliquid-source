@@ -252,6 +252,31 @@ class ExactShapeTests(unittest.TestCase):
         out = mod.acquire(obj(ctx_byte=9), hooks)
         self.assertIn("observe", out["events"])
 
+    def test_hook_mutated_counter_cell_refused(self):
+        # The counter cell is validated before begin, but begin
+        # runs before the counter write: clearing it crashed with
+        # IndexError, growing/respelling it was silently accepted.
+        for mutate in (lambda c: c.clear(),
+                       lambda c: c.append(999),
+                       lambda c: c.__setitem__(0, 1.5)):
+            hooks, calls = make_hooks(tls_byte=6,
+                                      timer_values=(10, 25))
+            cell = hooks["counter"]
+            hooks["begin"] = lambda record, m=mutate: m(cell)
+            with self.assertRaises(ValueError):
+                mod.acquire(obj(ctx_byte=None, flag=False), hooks)
+        # Mutation on a no-write path is refused before return too.
+        hooks, calls = make_hooks(tls_byte=0, timer_values=(10, 25))
+        cell = hooks["counter"]
+        hooks["lock"] = lambda: cell.clear()
+        with self.assertRaises(ValueError):
+            mod.acquire(obj(ctx_byte=9), hooks)
+        # Unmutated control still reports and stores the total.
+        hooks, calls = make_hooks(tls_byte=6, timer_values=(10, 25))
+        out = mod.acquire(obj(ctx_byte=None, flag=False), hooks)
+        self.assertEqual(out["counter"], 15)
+        self.assertEqual(hooks["counter"], [15])
+
 
 if __name__ == "__main__":
     unittest.main()
