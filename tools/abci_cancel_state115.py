@@ -391,12 +391,29 @@ def mapped_offset(data, secs, va, size):
     for sec in secs:
         start = _exact_field(sec, 'address')
         extent = _exact_field(sec, 'size')
-        if _exact_field(sec, 'type') != 8 and start <= va \
+        sec_type = _exact_field(sec, 'type')
+        # Section address/size are native u64 fields and type is a
+        # native u32: float/bool/int-subclass values compared equal
+        # to the modelled fields (a float address even returned a
+        # float file offset), and widths past u64 were accepted.
+        if (type(start) is not int or type(extent) is not int
+                or type(sec_type) is not int
+                or not 0 <= start < 1 << 64
+                or not 0 <= extent < 1 << 64
+                or extent > (1 << 64) - start
+                or not 0 <= sec_type < 1 << 32):
+            raise ValueError('section address/size/type outside native widths')
+        if sec_type != 8 and start <= va \
                 and va + size <= start + extent:
-            off = _exact_field(sec, 'offset') + va - start
+            offset = _exact_field(sec, 'offset')
+            name = _exact_field(sec, 'name')
+            if (type(offset) is not int or not 0 <= offset < 1 << 64
+                    or type(name) is not str):
+                raise ValueError('section offset/name outside native types')
+            off = offset + va - start
             if off < 0 or off + size > len(data):
                 raise ValueError('mapped bytes outside file')
-            matches.append((off, _exact_field(sec, 'name')))
+            matches.append((off, name))
     if len(matches) != 1:
         raise ValueError('address is not uniquely file-backed')
     return matches[0]
