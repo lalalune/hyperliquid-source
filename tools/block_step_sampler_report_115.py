@@ -295,7 +295,8 @@ def render(result):
     seen = set()
 
     def check(value):
-        if type(value) in (str, int, bool, type(None)):
+        if (type(value) is str or type(value) is int
+                or type(value) is bool or type(value) is type(None)):
             return
         if type(value) is list or type(value) is dict:
             if id(value) in seen:
