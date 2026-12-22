@@ -177,10 +177,17 @@ def text(data):
 def frame_starts(fdes):
     if type(fdes) not in (list, tuple):
         raise ValueError('frame_starts requires list/tuple fdes')
+    if type(fdes) not in (list, tuple):
+        raise ValueError('frame_starts requires list/tuple fdes')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame requires exact dict FDE entries')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
     def frame(va):
+        if type(va) is not int:
+            raise ValueError('frame lookup requires an exact int va')
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
             raise ValueError(f'{va:#x} has no FDE')
