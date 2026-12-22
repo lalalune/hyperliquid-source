@@ -185,6 +185,17 @@ registered by [RE-002-node115-deps-wave-content](../RE-002-node115-deps-wave-con
 - Cargo hashes the absolute path of path dependencies into crate names, which affects the merging. Every checkout
   therefore builds through the symlink `/tmp/node115-re010-action-deserializers`.
 
+## Source edits of 2026-12-19
+
+Four later edits to `src/node115-alt-trading-action-deserialize` (70aab5258d HexBytes odd-length hex, 9f2f97903f
+`scaled` overflow and sign checks, fa3460fab7 `cautious` zero-size guard, 7eaa0026c8 `ValidatorProfile` trailing
+segments) were merged without rerunning this packet. [source-edits-2026-12-22.log](source-edits-2026-12-22.log)
+records what they do to the build. With only the last two reverted, the rebuild differs from the stored result:
+9,487 records instead of 9,523, and 8 registered windows (2,302 B) no longer match (one 48 B window would be
+gained). With all four reverted, the rebuild reproduces comparison.json and bodies.bin byte for byte. The
+decoder crate therefore keeps the earlier readers; its tests now pin that behaviour. Which of the 8 windows each
+edit breaks was not separated.
+
 ## Build
 
 rustc 1.95.0 for x86_64-unknown-linux-gnu, `opt-level=3`, overflow checks, ThinLTO, at most 24, 16, 5, 4 and 3 codegen
