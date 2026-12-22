@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-abci-boxed-seven-3b84b90",
+      "label": "Boxed seven-child state-root visitor (0x3b84b90)",
+      "component": "abci",
+      "target": "node115",
+      "start": 62409616,
+      "end": 62409957,
+      "target_body_sha256": "922ae746592f3ec45f9c3e62d57aba6e2815f26c4a2f4affdfbbb21439ef2531",
+      "source": {
+        "path": "research/work-items/RE-009-node115-m-abci-a/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 341,
+        "body_sha256": "bfe33b1ee9cd9ca68f365a2ae1a4313ad8de998fccf81d6cb79eb3445d5b8aec"
+      },
+      "source_kind": "Independent Rust 1.95.0 layout model",
+      "boundary_basis": "Complete #115 FDE 0xe3ec78 and whole boxed_visit STT_FUNC",
+      "evidence": "research/work-items/RE-009-node115-m-abci-a/offline.log",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-m-abci-a/fields.json",
+        "pointer": [
+          "fields"
+        ]
+      }
+    }
+  ]
+}

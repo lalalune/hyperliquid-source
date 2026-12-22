@@ -1,0 +1,15 @@
+[package]
+name = "staking_expected"
+edition = "2021"
+version = "0.1.0"
+license = "MIT"
+
+[[bin]]
+name = "staking_expected"
+path = "probe.rs"
+
+[dependencies]
+serde_core = "=1.0.229"
+
+[profile.release]
+lto = "thin"
