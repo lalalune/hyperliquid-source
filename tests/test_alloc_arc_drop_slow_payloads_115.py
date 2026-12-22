@@ -16,7 +16,8 @@ HERE = ROOT / "research/work-items/RE-001-node115-alloc-arc-drop-slow-payloads"
 ELF = ROOT / "artifacts/node/115/hl-node"
 FDE = ROOT / "work/index/node-115-fde.tsv"
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-EXPECTED = dict([(0x5A8E750, "X200"), (0x5A8E530, "B40"), (0x5A8EA90, "E78"), (0x5A8C320, "L1Map"), (0x5A8F070, "F28"), (0x5A8EEF0, "C70"), (0x5A8EB50, "Nine")])
+CONTROLS = {0x5A8E750: "X200"}
+EXPECTED = dict([(0x5A8E530, "B40"), (0x5A8EA90, "E78"), (0x5A8C320, "L1Map"), (0x5A8F070, "F28"), (0x5A8EEF0, "C70"), (0x5A8EB50, "Nine")])
 
 
 def load_build():
@@ -62,6 +63,7 @@ class ArcDropSlowPayloads(unittest.TestCase):
 
     def test_recompare_and_negative_control(self):
         self.assertEqual({r["start"]: r["layout"] for r in self.doc["records"]}, EXPECTED)
+        self.assertEqual({r["start"]: r["layout"] for r in self.doc["already_registered_controls"]}, CONTROLS)
         fx = self.doc["fixed_destinations"]
         self.assertEqual(sorted(fx), sorted(build.FIXED))
         for i, r in enumerate(self.doc["records"]):

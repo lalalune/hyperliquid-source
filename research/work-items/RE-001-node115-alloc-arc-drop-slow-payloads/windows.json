@@ -39,11 +39,11 @@
   "panic_in_cleanup": "0x1680cab"
  },
  "summary": {
-  "windows": 7,
-  "bytes": 1545,
-  "raw_equal_bytes": 1374,
+  "windows": 6,
+  "bytes": 1445,
+  "raw_equal_bytes": 1287,
   "by_layout": {
-   "X200": 1,
+   "X200": 0,
    "B40": 1,
    "E78": 1,
    "L1Map": 1,
@@ -51,7 +51,7 @@
    "C70": 1,
    "Nine": 1
   },
-  "already_registered_controls": 0
+  "already_registered_controls": 1
  },
  "records": [
   {
@@ -251,81 +251,6 @@
     },
     {
      "offset": 122,
-     "kind": 4,
-     "role": "_Unwind_Resume",
-     "va": "0x63f0a50"
-    }
-   ]
-  },
-  {
-   "id": "node115-arcdropslow-5a8e750",
-   "start": 94955344,
-   "end": 94955444,
-   "layout": "X200",
-   "body": "_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcINtNtNtNtCsjrHSEGnQ3l9_3std4sync6poison5mutex5MutexNtCseUCHcqZXrdT_19arc_drop_slow_probe4X200EE9drop_slowB1x_",
-   "source_offset": 1445,
-   "source_body_sha256": "4cee1c61ae37cdaf81c3d7b98d7f6652e941930187dbf13c5e335875dc85bdba",
-   "target_body_sha256": "f7f907c4fcbb93bb51e0f9971fb8cbe84bb279e534d10007291fa041aa8a30d6",
-   "comparison": {
-    "bytes": 100,
-    "raw_equal_bytes": 87,
-    "relocation_bytes": 16,
-    "non_relocation_bytes": 84,
-    "equal_non_relocation_bytes": 84,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 12,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 48,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 88,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 96,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 12,
-     "kind": 4,
-     "role": "payload_drop",
-     "va": "0x5a59fb0",
-     "fde_start": true,
-     "registered_window_at_destination": null
-    },
-    {
-     "offset": 48,
-     "kind": 9,
-     "role": "_rjem_sdallocx",
-     "got_slot": "0x64df4a0",
-     "va": "0x635de30"
-    },
-    {
-     "offset": 88,
-     "kind": 9,
-     "role": "_rjem_sdallocx",
-     "got_slot": "0x64df4a0",
-     "va": "0x635de30"
-    },
-    {
-     "offset": 96,
      "kind": 4,
      "role": "_Unwind_Resume",
      "va": "0x63f0a50"
@@ -908,6 +833,85 @@
    ]
   }
  ],
- "already_registered_controls": [],
+ "already_registered_controls": [
+  {
+   "id": null,
+   "start": 94955344,
+   "end": 94955444,
+   "layout": "X200",
+   "body": "_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcINtNtNtNtCsjrHSEGnQ3l9_3std4sync6poison5mutex5MutexNtCseUCHcqZXrdT_19arc_drop_slow_probe4X200EE9drop_slowB1x_",
+   "source_offset": 1445,
+   "source_body_sha256": "4cee1c61ae37cdaf81c3d7b98d7f6652e941930187dbf13c5e335875dc85bdba",
+   "target_body_sha256": "f7f907c4fcbb93bb51e0f9971fb8cbe84bb279e534d10007291fa041aa8a30d6",
+   "comparison": {
+    "bytes": 100,
+    "raw_equal_bytes": 87,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 84,
+    "equal_non_relocation_bytes": 84,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "relocations": [
+    {
+     "offset": 12,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 48,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 88,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 96,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 12,
+     "kind": 4,
+     "role": "payload_drop",
+     "va": "0x5a59fb0",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-nr-drop20-5a59fb0"
+    },
+    {
+     "offset": 48,
+     "kind": 9,
+     "role": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "va": "0x635de30"
+    },
+    {
+     "offset": 88,
+     "kind": 9,
+     "role": "_rjem_sdallocx",
+     "got_slot": "0x64df4a0",
+     "va": "0x635de30"
+    },
+    {
+     "offset": 96,
+     "kind": 4,
+     "role": "_Unwind_Resume",
+     "va": "0x63f0a50"
+    }
+   ],
+   "registered_by": [
+    "node115-arc-release-pair-5a8e750"
+   ]
+  }
+ ],
  "captured_binary_executed": false
 }

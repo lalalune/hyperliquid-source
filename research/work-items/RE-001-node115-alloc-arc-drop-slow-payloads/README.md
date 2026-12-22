@@ -33,8 +33,10 @@ Static only: the captured binary is read, never executed. Raw log of every numbe
   into_iter) keep the slice, ring and tree-iterator drops out of line; they are a build device, not a node claim.
   build.py --build (cargo, rustc 1.95.0, thin LTO, overflow checks, codegen-units 16,
   tikv-jemallocator 0.6.0) gives bodies of 100, 126, 178, 182, 272, 306 and 381 bytes. build.py --register scans every
-  complete .text FDE of those lengths: exactly the seven compare relocation-qualified (no further copies);
-  7 windows, 1,545 bytes, 1,374 raw-equal.
+  complete .text FDE of those lengths: exactly the seven compare relocation-qualified (no further copies).
+  0x5a8e750 (100 bytes, X200) was registered on main first by node115-arc-release-pair-5a8e750
+  (RE-001-i3906-arc-release-pair), so it is kept here as an already-registered control, not credited:
+  6 new windows, 1,445 bytes, 1,287 raw-equal.
 - Build facts found while fitting (scratch probes, not committed, so not part of the evidence): the inner Arc's
   drop_slow is a 6-byte GOT call only when its payload type lives in another crate that instantiates that
   drop_slow itself (adl::hold); with a local type it is a 5-byte direct call (180 bytes instead of 182). With a
