@@ -241,14 +241,28 @@ def rebuild_slot_target(vtable_slots):
     `vtable_slots` is a {slot offset: target} dict."""
     if type(vtable_slots) is not dict:
         raise ValueError("vtable_slots must be an exact dict")
-    # Slot offsets are native addresses: a float key such as
-    # 720.0 hashes and compares equal to 0x2d0, so scan exactly.
+    # Slot offsets are native qword addresses: a float key such
+    # as 720.0 hashes and compares equal to 0x2d0, so scan
+    # exactly, and read each key at qword width like the target
+    # (and like ticker_sum's shard keys): a wide spelling
+    # (1 << 64) + 0x2d0 is the rebuild slot, not a missing one,
+    # and two keys masking to one slot spell that slot twice,
+    # so refuse the duplicate instead of returning whichever
+    # target the scan reached first.
+    seen = set()
+    found = None
     for key, target in vtable_slots.items():
         if type(key) is not int:
             raise ValueError("slot key must be an exact integer")
-        if key == REBUILD_SLOT:
-            return _exact(target, "rebuild slot target")
-    raise KeyError(REBUILD_SLOT)
+        slot = key & 0xFFFFFFFFFFFFFFFF
+        if slot in seen:
+            raise ValueError("duplicate vtable slot")
+        seen.add(slot)
+        if slot == REBUILD_SLOT:
+            found = _exact(target, "rebuild slot target")
+    if found is None:
+        raise KeyError(REBUILD_SLOT)
+    return found
 
 
 def override_slots(class_name):
