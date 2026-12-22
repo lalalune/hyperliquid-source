@@ -1,0 +1,61 @@
+--- serde/src/private/ser.rs
++++ serde/src/private/ser.rs
+@@ -28,0 +29,2 @@
++    ::core::hint::black_box(<TaggedSerializer<S> as Serializer>::serialize_tuple_variant as fn(_,_,_,_,_)->_);
++    ::core::hint::black_box(<TaggedSerializer<S> as Serializer>::serialize_struct_variant as fn(_,_,_,_,_)->_);
+@@ -367,0 +370 @@
++        #[inline(always)]
+@@ -390,0 +394,12 @@
++    impl<M: ser::SerializeMap> SerializeStructVariantAsMapValue<M> {
++        #[inline(never)]
++        pub(super) fn buffer_field<T>(&mut self, key: &'static str, value: &T) -> Result<(), M::Error>
++        where
++            T: ?Sized + Serialize,
++        {
++            let value = tri!(value.serialize(ContentSerializer::<M::Error>::new()));
++            self.fields.push((key, value));
++            Ok(())
++        }
++
++    }
+@@ -408,0 +424 @@
++        #[inline(always)]
+@@ -412,0 +429,3 @@
++            if key.len() >= 14 && key.len() != 15 {
++                return self.buffer_field(key,value);
++            }
+@@ -1382,0 +1402,6 @@
++
++#[cfg(any(feature = "std",feature = "alloc"))]
++pub fn retain_tagged<S:Serializer,T:Serialize,U:Serialize>() {
++    ::core::hint::black_box(<TaggedSerializer<S> as Serializer>::serialize_newtype_variant::<T> as fn(_,_,_,_,&T)->_);
++    ::core::hint::black_box(SerializeStructVariantAsMapValue::<S::SerializeMap>::buffer_field::<U> as fn(&mut _,_,&U)->_);
++}
+--- action/src/vote_global.rs
++++ action/src/vote_global.rs
+@@ -217 +217 @@
+-    D(Text),
++    D(VoteText),
+@@ -225 +225 @@
+-        token: Unvalidated<Token>,
++        token: VoteToken<Token>,
+@@ -619,0 +620,11 @@
++
++#[derive(Serialize)]
++pub struct VoteText(pub String);
++
++pub struct VoteToken<T>(pub T);
++impl<T: Serialize> Serialize for VoteToken<T> {
++    #[inline(never)]
++    fn serialize<S: serde::Serializer>(&self, s:S)->Result<S::Ok,S::Error> {
++        s.serialize_newtype_struct("Unvalidated",&self.0)
++    }
++}
+--- harness/src/bin/indented.rs
++++ harness/src/bin/indented.rs
+@@ -8,0 +9 @@
++#[path="../separate.rs"] mod separate;
+@@ -9,0 +11,3 @@
++    use node115_alt_trading_action_serialize::{outcome::OutcomeDeployOperation,unvalidated::Unvalidated,vote_global::Token};
++    serde::__private229::ser::retain_tagged::<&mut serde_json::Serializer<&mut Vec<u8>,serde_json::ser::PrettyFormatter>,OutcomeDeployOperation,node115_alt_trading_action_serialize::vote_global::User>();
++    black_box((separate::held as fn(&_) -> _, separate::BULK));
