@@ -34,3 +34,14 @@ $ python3 research/work-items/RE-004-node115-qty-aggregate-ratio/census.py --ver
 Verified 2 complete first-party assets FDE(s) (980 B, raw_equal=931 B / 95.00%)
 $ python3 overlaps.py (after registering both windows in research/byte-windows.json; prints nothing when no node115 windows overlap)
 exit 0
+
+== 2026-12-22 operand-content audit (l1/src/qtys/mod.rs:831:1 (overflowing addition of the first quantity; the audit does not reach the second quantity, whose line 832 is a placeholder; a single macro invocation for both types lets LLVM merge the two alert paths and the census rebuild then fails, so #115 has two distinct location constants))
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-qty-aggregate-ratio/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-qty-aggregate-ratio $T/x86_64-unknown-linux-gnu/release/deps
+0x22f0280 490 node115-re004-qtyagg-assets-22f0280 ok _ZN8hl_qa_l12qa9aggregate17hfcdc560fbc4ff7a8E 7
+windows 1 checked 1 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-node115-qty-aggregate-ratio/census.py --verify --rebuild
+   Compiling hl_qa_bin v0.0.0 (research/work-items/RE-004-node115-qty-aggregate-ratio/harness/bin)
+    Finished `release` profile [optimized] target(s) in 26.42s
+Verified 2 historical assets FDE comparisons (980 B, raw_equal=931 B / 95.00%)
