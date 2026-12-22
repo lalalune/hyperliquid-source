@@ -450,5 +450,40 @@ class AssertWindowExactTests(_ut.TestCase):
         with self.assertRaisesRegex(ValueError, "reviewed instruction window changed"):
             TOOL_MOD.assert_window(b"checked fact", "0" * 64)
 
+
+class ModelExactInputTests(_ut.TestCase):
+    def test_models_reject_bool_float_and_int_subclass_inputs(self):
+        c = dict(system_limit=1000, parsed_word_upper_exclusive=1000,
+                 balance_limit=99999999, count_limit=10, identity_error=1,
+                 number_error=2, percentage_error=3, balance_error=4,
+                 count_error=5, success=6, caller_special_tag=0x10,
+                 caller_dispatch_tag=0xf, caller_direct_mode=1,
+                 caller_flag_set_value=1, caller_flag_clear_value=0)
+
+        class IntSubclass(int):
+            pass
+
+        bad_calls = (
+            lambda: TOOL_MOD.system_model(c, True, True, 100000000, 0, False),
+            lambda: TOOL_MOD.system_model(c, 1.0, True, 100000000, 0, False),
+            lambda: TOOL_MOD.system_model(
+                c, 1, True, IntSubclass(100000000), 0, False),
+            lambda: TOOL_MOD.system_model(c, 1, True, 100000000, True, True),
+            lambda: TOOL_MOD.system_model(c, 1, 1, 100000000, 0, False),
+            lambda: TOOL_MOD.user_word_model(
+                c, True, True, 100000000, 0, False),
+            lambda: TOOL_MOD.caller_model(c, 15.0, 1, 10),
+            lambda: TOOL_MOD.caller_model(c, 15, True, 10),
+            lambda: TOOL_MOD.caller_model(c, 15, 0, IntSubclass(10)),
+        )
+        for call in bad_calls:
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                call()
+        self.assertEqual(
+            TOOL_MOD.system_model(c, 1, True, 100000000, 0, False),
+            (6, 'insert', False))
+        self.assertEqual(TOOL_MOD.caller_model(c, 15, 1, 10),
+                         ('direct', 10, None, None))
+
 if __name__ == "__main__":
     _ut.main()
