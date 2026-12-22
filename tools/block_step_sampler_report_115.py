@@ -283,6 +283,41 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+
+    # Exact evidence shapes only, matching sibling #115 tools
+    # (e.g. abci_layout_selection_115.render): checking only the
+    # outer dict let a str/int/dict subclass be spelled as plain
+    # evidence, an int key be coerced to text, and float NaN be
+    # emitted as the non-JSON token NaN. bind() only produces
+    # exact str/bool/list/dict values, so this changes no
+    # legitimate output. A cyclic container is refused here
+    # instead of relying on the JSON encoder's error.
+    seen = set()
+
+    def check(value):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list or type(value) is dict:
+            if id(value) in seen:
+                raise ValueError(
+                    'render requires acyclic exact evidence values')
+            seen.add(id(value))
+            try:
+                if type(value) is list:
+                    for item in value:
+                        check(item)
+                else:
+                    for key, item in value.items():
+                        if type(key) is not str:
+                            raise ValueError(
+                                'render requires exact text keys')
+                        check(item)
+            finally:
+                seen.discard(id(value))
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
