@@ -216,5 +216,33 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(memory.read(tool.HEAP_BASE, 8),
                          0x1122334455667788)
 
+
+class Surrogate0615Test(unittest.TestCase):
+    def test_refuses_malformed_input_0615(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "Lcg"):
+            tool.Lcg('\ud800')
+        with self.assertRaisesRegex(ValueError, "Lcg"):
+            tool.Lcg(-1)
+        with self.assertRaisesRegex(ValueError, "below"):
+            tool.Lcg(7).below(0)
+        with self.assertRaisesRegex(ValueError, "below"):
+            tool.Lcg(7).below(-3)
+        with self.assertRaisesRegex(ValueError, "pick"):
+            tool.Lcg(7).pick('\ud800')
+        with self.assertRaisesRegex(ValueError, "pick"):
+            tool.Lcg(7).pick(())
+        with self.assertRaisesRegex(ValueError, "describe"):
+            tool.describe({'kind': '\ud800'}, ('ret', 1))
+        with self.assertRaisesRegex(ValueError, "describe"):
+            tool.describe({'kind': 'pred', 'mode_set': False}, ('\ud800', 1))
+        with self.assertRaisesRegex(ValueError, "detects_bug"):
+            tool.detects_bug('\ud800', lambda: iter(()))
+        self.assertEqual(tool.Lcg(7).below(10), tool.Lcg(7).below(10))
+        self.assertEqual(tool.Lcg(7).pick((5,)), 5)
+        self.assertEqual(tool.describe({'kind': 'pred', 'mode_set': False}, ('ret', 1)), 'pred caps at cap')
+        self.assertFalse(tool.detects_bug('cap_factor_low', lambda: iter(())))
 if __name__ == "__main__":
     unittest.main()
