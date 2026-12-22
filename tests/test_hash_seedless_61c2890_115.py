@@ -235,6 +235,47 @@ def test_strided_memoryview_refused():
     return 3
 
 
+def test_lying_metaclass_buffers_refused():
+    # Identity, not membership: a buffer subclass (or a foreign
+    # class) whose metaclass __eq__ always answers True passes a
+    # `type(value) in (bytes, bytearray, memoryview)` check and
+    # then swaps in a different buffer through __bytes__, so the
+    # hash is of bytes the caller never handed over.
+    payload = bytes(range(256)) + b"seedless"
+
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+        __hash__ = type.__hash__
+
+    class EvilBytes(bytes, metaclass=LyingMeta):
+        def __bytes__(self):
+            return bytes(241)
+
+    class EvilBytearray(bytearray, metaclass=LyingMeta):
+        def __bytes__(self):
+            return b"\x01" * 241
+
+    class Foreign(metaclass=LyingMeta):
+        def __bytes__(self):
+            return payload
+
+    for bad in (EvilBytes(payload), EvilBytearray(payload), Foreign()):
+        for fn in (hash_seedless, final_acc):
+            try:
+                fn(bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(
+                    "lying-metaclass buffer accepted: %r" % type(bad))
+    # Exact buffer types still hash identically.
+    assert hash_seedless(bytearray(payload)) == hash_seedless(payload)
+    assert hash_seedless(memoryview(payload)) == hash_seedless(payload)
+    return 6
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
