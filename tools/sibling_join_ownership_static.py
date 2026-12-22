@@ -486,6 +486,10 @@ def read(va, data, size=None):
 
 
 def check(condition, message):
+    # A truthy spelling (1, "false") passed as the checked fact,
+    # and a non-str message rode into the error unchecked.
+    if type(condition) is not bool or type(message) is not str:
+        raise ValueError('check requires exact bool condition and str message')
     if not condition:
         raise ValueError(message)
 
@@ -592,7 +596,7 @@ def slots(data):
                         ('cell_drop_x5', 0x64ecc48),
                         ('thread_create', 0x64e1580)):
         rows = rela.get(slot)
-        check(rows, f'slot {label} {slot:#x} has no relocation')
+        check(bool(rows), f'slot {label} {slot:#x} has no relocation')
         typ, sym, add = rows[0]
         rec = {'slot': hex(slot), 'type': typ,
                'target': hex(add) if typ == 8 else None}
@@ -604,7 +608,7 @@ def slots(data):
     join_slots = {}
     for slot in (JOIN_SLOT_USED, JOIN_SLOT_UNUSED):
         rows = rela.get(slot)
-        check(rows, f'join slot {slot:#x} has no relocation')
+        check(bool(rows), f'join slot {slot:#x} has no relocation')
         typ, sym, add = rows[0]
         check(name(sym) == 'pthread_join',
               f'slot {slot:#x} is not pthread_join')
