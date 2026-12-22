@@ -27,7 +27,7 @@ class ColdSetTests(unittest.TestCase):
                 mutant = bytearray(self.target)
                 mutant[offset] = value
                 with self.assertRaisesRegex(ValueError, 'Unexpected bytes'):
-                    cold.trace_cold_path(mutant)
+                    cold.trace_cold_path(bytes(mutant))
 
     def test_capture_must_be_exact_bytes(self):
         for bad in (bytearray(b'x'), memoryview(b'x'), '', 0, False, None):

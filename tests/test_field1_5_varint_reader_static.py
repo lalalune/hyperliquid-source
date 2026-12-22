@@ -145,12 +145,12 @@ class Field15VarintReaderStaticTest(unittest.TestCase):
         data = self.mutated(0x5821354, 3, 0x04)
         with self.assertRaisesRegex(ValueError,
                                     'mode-1 charge increment 8'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_marker_boundary_counterfactual(self):
         data = self.mutated(0x2cd7bea, 3, 0xfa)
         with self.assertRaisesRegex(ValueError, 'marker boundary 251'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_dispatch_table_counterfactual(self):
         data = bytearray(self.data)
@@ -163,25 +163,25 @@ class Field15VarintReaderStaticTest(unittest.TestCase):
         data = self.mutated(0x58213f8, 1, 0x02)
         with self.assertRaisesRegex(ValueError,
                                     'marker 254 error field1 5'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_fe_error_code_counterfactual(self):
         data = self.mutated(0x2cd7c6d, 1, 0x05)
         with self.assertRaisesRegex(ValueError,
                                     'marker 254 error field2 4'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_fd_payload_width_counterfactual(self):
         data = self.mutated(0x58213b6, 2, 0x08)
         with self.assertRaisesRegex(ValueError,
                                     'marker 253 consumes 9'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_slow_width_counterfactual(self):
         data = self.mutated(0x5822777, 3, 0x04)
         with self.assertRaisesRegex(ValueError,
                                     'marker 251 total width 3'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_slow_slot_relocation_counterfactual(self):
         data = bytearray(self.data)
@@ -201,7 +201,7 @@ class Field15VarintReaderStaticTest(unittest.TestCase):
     def test_frame_record_counterfactual(self):
         data = self.mutated(0xd8bc98, 24, 0x42)
         with self.assertRaisesRegex(ValueError, 'frame records changed'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_public_identity_rejection(self):
         output = Path(tempfile.mkdtemp()) / 'packet'

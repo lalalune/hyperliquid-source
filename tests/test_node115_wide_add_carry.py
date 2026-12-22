@@ -62,20 +62,20 @@ class WideAddCarry(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'digest mismatch'):
             subject.inspect(data)
         with self.assertRaisesRegex(ValueError, 'body hash'):
-            subject.inspect(data, authenticate=False)
+            subject.inspect(bytes(data), authenticate=False)
 
     def test_shifted_fde(self):
         data = bytearray(self.data)
         data[0xd78358] ^= 1
         with self.assertRaisesRegex(ValueError, 'FDE'):
-            subject.inspect(data, authenticate=False)
+            subject.inspect(bytes(data), authenticate=False)
 
     def test_retargeted_call(self):
         data = bytearray(self.data)
         text_offset = 0x2a1e7b7 - 0x1000
         data[text_offset + 1] ^= 1
         with self.assertRaisesRegex(ValueError, 'census'):
-            subject.inspect(data, authenticate=False)
+            subject.inspect(bytes(data), authenticate=False)
 
     def test_instruction_decoder_rejects_changes(self):
         off = self.record['function']['file_offset']

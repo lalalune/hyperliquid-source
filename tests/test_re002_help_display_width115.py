@@ -33,4 +33,4 @@ class DisplayWidthCalls(unittest.TestCase):
         changed = bytearray(self.data)
         changed[offset:offset + 2] = bytes.fromhex("31c2")
         with self.assertRaisesRegex(ValueError, "changed call-site"):
-            self.subject.call_sites(changed, self.fdes)
+            self.subject.call_sites(bytes(changed), self.fdes)

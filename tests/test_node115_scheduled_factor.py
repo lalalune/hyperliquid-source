@@ -102,7 +102,7 @@ class ScheduledObserverEvidenceTest(unittest.TestCase):
         offset, _ = self.image.rels[0x64e1850]
         damaged[offset + 16] ^= 1
         modified_hash = hashlib.sha256(damaged).hexdigest()
-        reparsed = tool.Image(damaged, modified_hash, tool.SIZE115)
+        reparsed = tool.Image(bytes(damaged), modified_hash, tool.SIZE115)
         with self.assertRaisesRegex(ValueError, 'RELATIVE addend'):
             tool.collect(reparsed)
 
@@ -115,7 +115,7 @@ class ScheduledObserverEvidenceTest(unittest.TestCase):
         struct.pack_into('<Q', damaged, second_offset, first_slot)
         modified_hash = hashlib.sha256(damaged).hexdigest()
         with self.assertRaisesRegex(ValueError, 'duplicate RELATIVE'):
-            tool.Image(damaged, modified_hash, tool.SIZE115)
+            tool.Image(bytes(damaged), modified_hash, tool.SIZE115)
 
     def test_template_terminator_and_length_corruption(self):
         raw = tool.template(self.image, 0x44ab69, b'/cham')

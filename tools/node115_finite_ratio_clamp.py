@@ -247,6 +247,8 @@ def source_location(data, secs, relocs, va):
 
 def inspect_static(data):
     """Internal certificate checks; public generate() additionally authenticates all bytes."""
+    if isinstance(data, mmap.mmap):
+        data = data[:]  # The ELF reader requires an immutable snapshot.
     secs = sections(data)
     text = next(s for s in secs if s['name'] == '.text')
     require((text['address'], text['size'], text['offset'], text['flags']) ==

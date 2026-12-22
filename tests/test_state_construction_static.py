@@ -189,77 +189,77 @@ class StateConstructionStaticTest(unittest.TestCase):
         with self.assertRaisesRegex(
                 ValueError, 'mode store at state \\+0x0 is the '
                             'immediate 1'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_ctor_twin_a_mode_counterfactual(self):
         data = self.mutated(0x26ff5e9, 8, 0x03)
         with self.assertRaisesRegex(ValueError,
                                     'third-site mode store'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_ctor_twin_b_mode_counterfactual(self):
         data = self.mutated(0x4e4673a, 5, 0x02)
         with self.assertRaisesRegex(
                 ValueError, 'mode store at state \\+0x0 is the '
                             'immediate 1'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_mode_caller_argument_counterfactual(self):
         data = self.mutated(0x4e4850b, 1, 0x02)
         with self.assertRaisesRegex(
                 ValueError, 'site 2 mode argument is the '
                             'immediate 1'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_ctor_bulk_a_limit_store_counterfactual(self):
         data = self.mutated(0x26fea14, 0, 0x4d)
         with self.assertRaisesRegex(ValueError,
                                     'limit store at state \\+0x8'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_helper_charge_size_counterfactual(self):
         data = self.mutated(0x232cdc5, 1, 0x19)
         with self.assertRaisesRegex(ValueError,
                                     'bulk charge element size'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_helper_element_call_register_counterfactual(self):
         data = self.mutated(0x232cebc, 2, 0xd5)
         with self.assertRaisesRegex(
                 ValueError, 'element decoder called through '
                             'the saved rdx register'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_helper_u64_target_counterfactual(self):
         data = self.mutated(0x232cdac, 1, 0x0e)
         with self.assertRaisesRegex(ValueError,
                                     'u64 count call target'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_wrap_lea_target_counterfactual(self):
         data = self.mutated(0x2dd298e, 3, 0x7a)
         with self.assertRaisesRegex(ValueError,
                                     'twin lea target changed'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_forwarder_target_counterfactual(self):
         data = self.mutated(0x2ceaf98, 1, 0x22)
         with self.assertRaisesRegex(ValueError,
                                     'downward call target'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_top_caller_target_counterfactual(self):
         data = self.mutated(0x2b688b4, 1, 0x86)
         with self.assertRaisesRegex(ValueError,
                                     'constructor call target'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_helper_twin_diff_counterfactual(self):
         data = self.mutated(0x5825210, 0, 0x0e)
         with self.assertRaisesRegex(
                 ValueError, 'helper bodies differ outside the '
                             'displacement fields'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_slot_relocation_counterfactual(self):
         data = bytearray(self.data)

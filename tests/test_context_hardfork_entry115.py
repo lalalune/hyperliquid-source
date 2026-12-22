@@ -19,7 +19,7 @@ class ContextHardforkEntry115(unittest.TestCase):
         cls.expected = json.loads((PACKET / 'joins.json').read_text())
 
     def test_real_image_replay(self):
-        self.assertEqual(m.replay(self.data), self.expected)
+        self.assertEqual(m.replay(bytes(self.data)), self.expected)
         self.assertEqual(len(m.excerpt_bytes()), 511)
 
     def test_continuation_whitespace_is_not_evidence(self):
@@ -52,7 +52,7 @@ class ContextHardforkEntry115(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     m.inspect(self.data)
             else:
-                self.assertNotEqual(m.inspect(self.data), self.expected)
+                self.assertNotEqual(m.inspect(bytes(self.data)), self.expected)
         finally:
             self.data[offset] = old
 

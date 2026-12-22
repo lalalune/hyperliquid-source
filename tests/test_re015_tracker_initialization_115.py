@@ -13,7 +13,9 @@ class TrackerEvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = bytearray(tracker.BINARY.read_bytes())
-        cls.image = tracker.Image(cls.data)
+        cls.image = tracker.Image(bytes(cls.data))
+        # Keep subsequent mutations visible after validating the original ELF.
+        cls.image.data = cls.data
 
     @contextmanager
     def changed(self, va, replacement):

@@ -110,17 +110,17 @@ class Record0FormatterTests(unittest.TestCase):
             with self.subTest(slot=hex(slot)):
                 changed=bytearray(self.data);changed[offsets[slot]+16]^=1
                 with self.assertRaisesRegex(ValueError,'slot binding'):
-                    subject.analyze(changed)
+                    subject.analyze(bytes(changed))
 
     def test_template_counterfactual(self):
         with self.assertRaisesRegex(ValueError,'template'):
-            subject.analyze(self.mutate(subject.TEMPLATE))
+            subject.analyze(bytes(self.mutate(subject.TEMPLATE)))
 
     def test_body_counterfactuals(self):
         for va in (0x16035e4,0x16035fc,0x160360f,0x16035f3):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'body changed'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_extra_slot_reference_counterfactual(self):
         text=next(s for s in self.secs if s['name']=='.text')
@@ -136,7 +136,7 @@ class Record0FormatterTests(unittest.TestCase):
             index=body.find(b'\xff\x15',index+1)
         self.assertTrue(made)
         with self.assertRaisesRegex(ValueError,'census'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_public_identity_rejection_precedes_output(self):
         with tempfile.TemporaryDirectory() as directory:

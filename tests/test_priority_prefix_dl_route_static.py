@@ -102,7 +102,7 @@ class PriorityPrefixDlRouteTests(unittest.TestCase):
         for va in [start+0x17,start+0x6a,start+0x0d]:
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'alternate trace'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_caller_window_counterfactuals(self):
         start=subject.CALLERS['caller_a']['fde'][0]
@@ -110,26 +110,26 @@ class PriorityPrefixDlRouteTests(unittest.TestCase):
         for va in [start+0xe68,start+subject.OFF['site2_alt_call']-6]:
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'caller boundary'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_parent_counterfactual(self):
         site=subject.PARENTS['parent_a']['sites'][0]
         with self.assertRaisesRegex(ValueError,'parent'):
-            subject.analyze(self.mutate(site-1))
+            subject.analyze(bytes(self.mutate(site-1)))
 
     def test_census_counterfactual(self):
         # Turning a parent's E8 call into an E9 jump breaks the census:
         # caller_a loses an E8 site and gains an E9 reference.
         site=subject.PARENTS['parent_a']['sites'][0]
         with self.assertRaisesRegex(ValueError,'census'):
-            subject.analyze(self.mutate(site,0xe9))
+            subject.analyze(bytes(self.mutate(site,0xe9)))
 
     def test_body_and_fde_controls(self):
         with self.assertRaisesRegex(ValueError,'body changed'):
-            subject.analyze(self.mutate(subject.HELPERS['helper_a']['fde'][0]+0x30))
+            subject.analyze(bytes(self.mutate(subject.HELPERS['helper_a']['fde'][0]+0x30)))
         fde=int(self.report['owners'][0]['frames']['fde']['va'],16)
         with self.assertRaisesRegex(ValueError,'FDE'):
-            subject.analyze(self.mutate(fde+12))
+            subject.analyze(bytes(self.mutate(fde+12)))
 
     def test_public_identity_rejection_precedes_output(self):
         with tempfile.TemporaryDirectory() as directory:

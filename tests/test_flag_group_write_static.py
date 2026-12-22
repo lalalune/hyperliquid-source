@@ -191,7 +191,7 @@ class FlagGroupWriteTests(unittest.TestCase):
         offsets={struct.unpack_from('<Q',self.data,p)[0]:p for p in range(sec['offset'],sec['offset']+sec['size'],24)}
         changed=bytearray(self.data);changed[offsets[subject.SLOT_WRITE]+16]^=1
         with self.assertRaisesRegex(ValueError,'slot binding|relocation reference'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_table_method_counterfactual(self):
         sec=next(s for s in self.secs if s['name']=='.rela.dyn')
@@ -203,13 +203,13 @@ class FlagGroupWriteTests(unittest.TestCase):
         else:
             changed[self.offset(va)]^=1
         with self.assertRaisesRegex(ValueError,'table method'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_body_counterfactuals(self):
         for va in (0x168051a,0x168065e,0x1680666):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'body changed'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_extra_slot_caller_counterfactual(self):
         text=next(s for s in self.secs if s['name']=='.text')
@@ -226,7 +226,7 @@ class FlagGroupWriteTests(unittest.TestCase):
             index=body.find(b'\xff\x15',index+1)
         self.assertTrue(made)
         with self.assertRaisesRegex(ValueError,'census'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_public_identity_rejection_precedes_output(self):
         with tempfile.TemporaryDirectory() as directory:

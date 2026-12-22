@@ -12,10 +12,10 @@ class XXH64OneshotTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = bytearray(m.TARGET.read_bytes())
-        cls.checked = m.verify(cls.data)
+        cls.checked = m.verify(bytes(cls.data))
 
     def alter(self, va, size, fn):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         pos = m.file_offset(secs, va, size)
         original = bytes(self.data[pos:pos + size])
         try:
@@ -83,9 +83,9 @@ class XXH64OneshotTests(unittest.TestCase):
                                  m.xxh64_model(data, seed))
 
     def test_prime_immediates_and_p1p2(self):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         for name, site, value in m.PRIME_SITES:
-            self.assertEqual(m._movabs_immediate(self.data, secs, site),
+            self.assertEqual(m._movabs_immediate(bytes(self.data), secs, site),
                              value, name)
         self.assertEqual(m._movabs_immediate(self.data, secs, m.P1P2_SITE),
                          m.P1_TIMES_P2)

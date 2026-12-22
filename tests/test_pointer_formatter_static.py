@@ -135,7 +135,7 @@ class PointerFormatterTests(unittest.TestCase):
         offsets={struct.unpack_from('<Q',self.data,p)[0]:p for p in range(sec['offset'],sec['offset']+sec['size'],24)}
         changed=bytearray(self.data);changed[offsets[subject.CHAIN_METHOD_SLOT]+16]^=1
         with self.assertRaisesRegex(ValueError,'chain method binding'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_selection_counterfactuals(self):
         # A length entry, a relative-pointer entry and a selected string
@@ -143,19 +143,19 @@ class PointerFormatterTests(unittest.TestCase):
         for va in (subject.LENGTH_TABLE,subject.POINTER_TABLE,0x46a5c4):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'selection'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_body_counterfactuals(self):
         for va in (0x15eadd0,0x15eadd3,0x15eaddd,0x15eadfd):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'body changed'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_lea_target_counterfactual(self):
         # One byte inside the predecessor's lea displacement breaks the
         # sole rip-relative reference to the formatter.
         with self.assertRaisesRegex(ValueError,'census'):
-            subject.analyze(self.mutate(0x16035f3))
+            subject.analyze(bytes(self.mutate(0x16035f3)))
 
     def test_public_identity_rejection_precedes_output(self):
         with tempfile.TemporaryDirectory() as directory:

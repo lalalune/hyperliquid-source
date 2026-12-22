@@ -268,6 +268,7 @@ def verify(rustc, output):
         changed = bytearray(data)
         offset, _ = native.read(data, address, 1)
         changed[offset] = replacement
+        changed = bytes(changed)
         operands = native.parameters(changed)
         if name == 'capacity_limit':
             expected = expected_init(parameters, word)

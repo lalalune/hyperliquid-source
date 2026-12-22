@@ -99,15 +99,15 @@ class FlagGroupFirstByteTests(unittest.TestCase):
         # The immediate byte of each first-byte store (value 1 -> 0
         # and 0 -> 1) is rejected by the write pin.
         with self.assertRaisesRegex(ValueError,'first-byte write A'):
-            subject.analyze(self.mutate(0x15a3f14))
+            subject.analyze(bytes(self.mutate(0x15a3f14)))
         with self.assertRaisesRegex(ValueError,'first-byte write B'):
-            subject.analyze(self.mutate(0x15a4210))
+            subject.analyze(bytes(self.mutate(0x15a4210)))
 
     def test_gate_counterfactuals(self):
         with self.assertRaisesRegex(ValueError,'segment A gate'):
-            subject.analyze(self.mutate(0x15a3ee3))
+            subject.analyze(bytes(self.mutate(0x15a3ee3)))
         with self.assertRaisesRegex(ValueError,'segment B gate'):
-            subject.analyze(self.mutate(0x15a4163))
+            subject.analyze(bytes(self.mutate(0x15a4163)))
 
     def test_population_store_counterfactuals(self):
         for va,what in ((0x15a3c55,'flag byte store'),
@@ -115,23 +115,23 @@ class FlagGroupFirstByteTests(unittest.TestCase):
                         (0x15a3d14,'counter byte store')):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,what):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_group_lea_and_call_counterfactuals(self):
         with self.assertRaisesRegex(ValueError,'group lea'):
-            subject.analyze(self.mutate(0x15a3f52))
+            subject.analyze(bytes(self.mutate(0x15a3f52)))
         with self.assertRaisesRegex(ValueError,'direct call census'):
-            subject.analyze(self.mutate(0x15a3f60))
+            subject.analyze(bytes(self.mutate(0x15a3f60)))
 
     def test_selection_counterfactuals(self):
         for va in (subject.LENGTH_TABLE,subject.POINTER_TABLE,0x459e50,0x46a5c4):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'selection'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_body_counterfactual(self):
         with self.assertRaisesRegex(ValueError,'body changed'):
-            subject.analyze(self.mutate(0x15a5000))
+            subject.analyze(bytes(self.mutate(0x15a5000)))
 
     def test_scans_reject_synthetic_extra_store(self):
         insns,rows=subject.decoded_consumer(self.data)

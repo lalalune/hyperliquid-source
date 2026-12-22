@@ -64,7 +64,7 @@ class EntryStartTests(unittest.TestCase):
         # One flipped opcode byte in either function is rejected.
         for site, _ in subject.START_ANCHORS + subject.MAIN_ANCHORS:
             with self.assertRaisesRegex(ValueError, 'opcode changed'):
-                subject.analyze(self.mutate(site))
+                subject.analyze(bytes(self.mutate(site)))
         # A flipped displacement byte retargets the resolved call/lea and is rejected.
         for site, opcode_len, pattern in [(0x1419318, 3, '_start RIP target'),
                                           (0x141931f, 2, '_start RIP target'),
@@ -72,18 +72,18 @@ class EntryStartTests(unittest.TestCase):
                                           (0x2cef902, 3, 'main RIP target'),
                                           (0x2cef90f, 2, 'main RIP target')]:
             with self.assertRaisesRegex(ValueError, pattern):
-                subject.analyze(self.mutate(site + opcode_len))
+                subject.analyze(bytes(self.mutate(site + opcode_len)))
     def test_body_digest_pins_bytes_outside_opcode_anchors(self):
         # The recorded per-function sha256 covers bytes the opcode/RIP checks skip
         # (e.g. unanalyzed operand bytes). Patch START_RIP so the RIP gate passes
         # and the body-digest gate is the one that rejects the altered disp byte.
         changed = self.mutate(0x141931b)  # first displacement byte of lea rdi
-        retargeted = subject.rip_target(changed, 0x1419318, 3)
+        retargeted = subject.rip_target(bytes(changed), 0x1419318, 3)
         saved = subject.START_RIP[0x1419318]
         subject.START_RIP[0x1419318] = ('main', retargeted)
         try:
             with self.assertRaisesRegex(ValueError, 'instruction bytes changed'):
-                subject.analyze(changed)
+                subject.analyze(bytes(changed))
         finally:
             subject.START_RIP[0x1419318] = saved
 
@@ -100,11 +100,11 @@ class EntryStartTests(unittest.TestCase):
         changed = bytearray(self.data)
         changed[offsets[subject.LIBC_SLOT] + 8] ^= 1  # perturb r_info (type/symbol)
         with self.assertRaisesRegex(ValueError, 'libc_start_main'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
         changed = bytearray(self.data)
         changed[offsets[subject.LANG_SLOT] + 16] ^= 1  # perturb RELATIVE addend
         with self.assertRaisesRegex(ValueError, 'lang_start_internal relocation changed'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_public_identity_gate_precedes_outputs(self):
         with tempfile.TemporaryDirectory() as directory:

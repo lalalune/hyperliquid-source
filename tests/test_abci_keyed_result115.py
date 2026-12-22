@@ -97,7 +97,7 @@ class PacketControls(unittest.TestCase):
         altered = bytearray(self.data)
         altered[off] ^= 1
         with self.assertRaisesRegex(ValueError, 'FDE/header mismatch'):
-            packet.selected_fdes(altered, self.secs)
+            packet.selected_fdes(bytes(altered), self.secs)
 
     def test_corrupted_descriptor_relocation_bytes_are_rejected(self):
         altered = bytearray(self.data)

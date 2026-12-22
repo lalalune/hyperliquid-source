@@ -86,7 +86,7 @@ class TargetEvidence(unittest.TestCase):
         changed[off + 12] ^= 1  # first byte of sdata4 PC range
         with mock.patch.object(vote, 'verify_digest', lambda data: None):
             with self.assertRaisesRegex(ValueError, 'FDE range mismatch'):
-                vote.build(changed)
+                vote.build(bytes(changed))
 
     def test_corrupted_field_literal_rejected_after_digest_gate(self):
         # The production digest rejects this first; bypass it to test the
@@ -96,7 +96,7 @@ class TargetEvidence(unittest.TestCase):
         changed[offset] ^= 1
         with mock.patch.object(vote, 'verify_digest', lambda data: None):
             with self.assertRaisesRegex(ValueError, 'unexpected field descriptor'):
-                vote.build(changed)
+                vote.build(bytes(changed))
 
     def test_file_backed_rejects_bss(self):
         bss = next(s for s in self.image.sections if s['name'] == '.bss')

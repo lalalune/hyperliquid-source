@@ -47,7 +47,7 @@ class StakingErrorDisplayTests(unittest.TestCase):
                                  (collector.FLOAT_FMT, 'changed native anchor'),
                                  (0x457740, 'staking arm text mismatch')):
             mutated = bytearray(self.data)
-            offset, _ = collector.read_va(mutated, collector.sections(mutated), address, 1)
+            offset, _ = collector.read_va(mutated, collector.sections(bytes(mutated)), address, 1)
             mutated[offset] ^= 1
             with tempfile.TemporaryDirectory() as directory:
                 with self.assertRaisesRegex(ValueError, message):

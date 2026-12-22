@@ -125,12 +125,12 @@ class U32VarintReaderStaticTest(unittest.TestCase):
         data = self.mutated(0x5821164, 3, 0x08)
         with self.assertRaisesRegex(ValueError,
                                     'mode-1 charge increment 4'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_marker_boundary_counterfactual(self):
         data = self.mutated(0x2cd79fa, 2, 0xfa)
         with self.assertRaisesRegex(ValueError, 'marker boundary 251'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_dispatch_table_counterfactual(self):
         data = bytearray(self.data)
@@ -143,13 +143,13 @@ class U32VarintReaderStaticTest(unittest.TestCase):
         data = self.mutated(0x2cd7a8b, 1, 0x05)
         with self.assertRaisesRegex(ValueError,
                                     'marker 253 error field2 3'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_slow_width_counterfactual(self):
         data = self.mutated(0x58224f7, 3, 0x04)
         with self.assertRaisesRegex(ValueError,
                                     'marker 251 total width 3'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_slow_slot_relocation_counterfactual(self):
         data = bytearray(self.data)
@@ -169,7 +169,7 @@ class U32VarintReaderStaticTest(unittest.TestCase):
     def test_frame_record_counterfactual(self):
         data = self.mutated(0xd8bc2c, 24, 0x42)
         with self.assertRaisesRegex(ValueError, 'frame records changed'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_public_identity_rejection(self):
         output = Path(tempfile.mkdtemp()) / 'packet'

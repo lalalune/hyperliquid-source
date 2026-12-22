@@ -11,10 +11,10 @@ class XXH64StreamingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = bytearray(m.TARGET.read_bytes())
-        cls.checked = m.verify(cls.data)
+        cls.checked = m.verify(bytes(cls.data))
 
     def alter(self, va, size, fn):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         pos = m.file_offset(secs, va, size)
         original = bytes(self.data[pos:pos + size])
         try:
@@ -165,17 +165,17 @@ class XXH64StreamingTests(unittest.TestCase):
             'cc1b2023dbe85386763c5ecb9b1979f27003d1a39270ba4251c0e335fb13531a')
 
     def test_prime_immediates(self):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         for name, site, value in m.PRIME_SITES:
-            self.assertEqual(m._movabs_immediate(self.data, secs, site),
+            self.assertEqual(m._movabs_immediate(bytes(self.data), secs, site),
                              value, f'{name} at {site:#x}')
         self.assertEqual(m.PRIME_SITES[0][2], (m.P1 + m.P2) & m.MASK64)
         self.assertEqual(m.PRIME_SITES[2][2], (-m.P1) & m.MASK64)
 
     def test_arm_call_sites(self):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         for name, site, target in m.ARM_CALLS:
-            self.assertEqual(m._call_target(self.data, secs, site), target,
+            self.assertEqual(m._call_target(bytes(self.data), secs, site), target,
                              f'{name} at {site:#x}')
 
     def test_fde_extents_and_body_hashes(self):
