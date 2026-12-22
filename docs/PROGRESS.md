@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,082,525 | 4,191 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 671,047 | 669 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 1,297,519 | 903 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,399,604 | 1,290 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,400,540 | 1,296 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 511,961 | 881 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 804,770 | 854 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 399,339 | 420 |
@@ -48,15 +48,15 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 69,516,581/83,719,936 | 83.03468% |
-| Target .text bytes raw-equal | 66,655,815/83,719,936 | 79.61761% |
-| Target .text bytes relocation-qualified | 69,456,675/83,719,936 | 82.96312% |
+| Target .text bytes compared | 69,517,517/83,719,936 | 83.03580% |
+| Target .text bytes raw-equal | 66,656,639/83,719,936 | 79.61860% |
+| Target .text bytes relocation-qualified | 69,457,611/83,719,936 | 82.96424% |
 | Non-.text file-backed bytes compared | 6,650,918/22,176,096 | 29.99138% |
 | Non-.text file-backed bytes raw-equal | 6,650,918/22,176,096 | 29.99138% |
-| Whole-ELF bytes compared | 76,167,499/105,896,032 | 71.92668% |
-| Whole-ELF bytes raw-equal | 73,306,733/105,896,032 | 69.22519% |
-| First-party .text bytes compared | 20,142,104/83,719,936 | 24.05891% |
-| Indexed unwind starts with a comparison window at the same address | 128,207/135,313 | 94.74847% |
+| Whole-ELF bytes compared | 76,168,435/105,896,032 | 71.92756% |
+| Whole-ELF bytes raw-equal | 73,307,557/105,896,032 | 69.22597% |
+| First-party .text bytes compared | 20,143,040/83,719,936 | 24.06003% |
+| Indexed unwind starts with a comparison window at the same address | 128,213/135,313 | 94.75291% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 386/386 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,901/13,029 | 99.02% |
@@ -151,11 +151,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 69,516,581/83,719,936 bytes (83.03468%). Raw-equal positions: 66,655,815/83,719,936 (79.61761%). Whole ELF reproduced: no.
+Compared .text: 69,517,517/83,719,936 bytes (83.03580%). Raw-equal positions: 66,656,639/83,719,936 (79.61860%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,650,918/22,176,096 bytes (29.99138%). Raw-equal positions: 6,650,918/22,176,096 (29.99138%).
 
-Of 135,313 node #115 unwind-index entries, 128,207 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 128,213 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -123305,6 +123305,12 @@ Of 135,313 node #115 unwind-index entries, 128,207 start at the address of a com
 | [serde_core 1.0.229 collect_seq for Full response groups, compact JSON (0x502d0d0)](../research/work-items/RE-001-i3906-line-serializer-targets/records.json) | `0x502d0d0..0x502d408` | Rust 1.95.0 ThinLTO object from the tested compact JSON projection | 787/824 (95.51%) |
 | [Per-action success or error response, compact JSON (0x59227c0)](../research/work-items/RE-001-i3906-line-serializer-targets/records.json) | `0x59227c0..0x5922998` | Rust 1.95.0 ThinLTO object from the tested compact JSON projection | 422/472 (89.41%) |
 | [Structured success response with 15 arms, compact JSON (0x4d8e0a0)](../research/work-items/RE-001-i3906-line-serializer-targets/records.json) | `0x4d8e0a0..0x4d8eac8` | Rust 1.95.0 ThinLTO object from the tested compact JSON projection | 2,279/2,600 (87.65%) |
+| [BookUserState U8Deserializer: caller 0x1817a50](../research/work-items/RE-008-i3915-book-state-u8/records.json) | `0x23fae40..0x23faedc` | rustc 1.95.0 ThinLTO unplaced compiler section | 137/156 (87.82%) |
+| [BookUserState U8Deserializer: caller 0x181e8a0](../research/work-items/RE-008-i3915-book-state-u8/records.json) | `0x23faee0..0x23faf7c` | rustc 1.95.0 ThinLTO unplaced compiler section | 137/156 (87.82%) |
+| [BookUserState U8Deserializer: caller 0x2fa3ca0](../research/work-items/RE-008-i3915-book-state-u8/records.json) | `0x38d0400..0x38d049c` | rustc 1.95.0 ThinLTO unplaced compiler section | 137/156 (87.82%) |
+| [BookUserState U8Deserializer: caller 0x2fa48f0](../research/work-items/RE-008-i3915-book-state-u8/records.json) | `0x38d04a0..0x38d053c` | rustc 1.95.0 ThinLTO unplaced compiler section | 137/156 (87.82%) |
+| [BookUserState U8Deserializer: caller 0x47f2f40](../research/work-items/RE-008-i3915-book-state-u8/records.json) | `0x5918360..0x59183fc` | rustc 1.95.0 ThinLTO unplaced compiler section | 138/156 (88.46%) |
+| [BookUserState U8Deserializer: caller 0x47fb780](../research/work-items/RE-008-i3915-book-state-u8/records.json) | `0x59182c0..0x591835c` | rustc 1.95.0 ThinLTO unplaced compiler section | 138/156 (88.46%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
