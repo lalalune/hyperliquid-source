@@ -73,7 +73,11 @@ def read_binary():
 
 
 def parse_rela(data):
+    if type(data) is not bytes:
+        raise TypeError('parse_rela requires exact bytes data')
     off0, size = 0x6BE8, 0x163CC8
+    if len(data) < off0 + size:
+        raise ValueError('parse_rela data truncated before .rela.dyn end')
     rela = {}
     for i in range(size // 24):
         o, _info, add = struct.unpack(
@@ -83,8 +87,23 @@ def parse_rela(data):
 
 
 def runtime_value(data, rela, va):
+    if type(data) is not bytes:
+        raise TypeError('runtime_value requires exact bytes data')
+    if type(rela) is not dict:
+        raise TypeError('runtime_value requires exact dict rela')
+    if type(va) is not int or not 0x2000 <= va < 1 << 64:
+        raise ValueError('runtime_value va must be exact int qword >= 0x2000')
     if va in rela:
-        return rela[va]
+        key = next(k for k in rela if k == va)
+        value = rela[va]
+        if type(key) is not int or type(value) is not int \
+                or not -(1 << 63) <= value < 1 << 63:
+            raise ValueError(
+                'runtime_value rela entry must be exact int key and '
+                'signed qword addend')
+        return value
+    if va - 0x2000 + 8 > len(data):
+        raise ValueError('runtime_value va beyond data')
     return struct.unpack("<Q", data[va - 0x2000: va - 0x2000 + 8])[0]
 
 
