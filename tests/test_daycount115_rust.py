@@ -59,6 +59,20 @@ class DaycountRustTests(unittest.TestCase):
         for raw in (True,-(1<<31)-1,1<<31):
             with self.assertRaises(ValueError):self.oracle.date(raw)
 
+    def test_beginning_requires_exact_int_year(self):
+        # bool/float/int-subclass years must not alias a calendar year:
+        # True and 1.0 used to compute year 1 (1.0 returning a float
+        # day count), unlike target.days_from_civil's exact-int gate.
+        class YearSubclass(int):pass
+        for year in (True,False,1.0,1970.0,YearSubclass(1970),'1970',None):
+            with self.subTest(year=repr(year)):
+                with self.assertRaisesRegex(ValueError,'exact int year'):
+                    tool.beginning(year)
+        self.assertEqual(tool.beginning(1),1)
+        self.assertEqual(tool.beginning(1970),719163)
+        self.assertEqual(tool.beginning(-262143),
+                         tool.target.days_from_civil(-262143,1,1)+719163)
+
     def test_only_needed_scoped_instruction_extensions(self):
         engine=tool.engine;machine=tool.DateMachine([],tool.NoExternalMemory(),{})
         for value in (0,1,0x7fffffff,0x80000000,0xffffffff):
