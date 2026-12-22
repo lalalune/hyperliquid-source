@@ -61,6 +61,18 @@ def authenticate(data):
     require(len(data) == SIZE and sha(data) == SHA, 'node #115 size/SHA-256 mismatch')
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         self.data = data
@@ -76,26 +88,31 @@ class Image:
                 == (TEXT_START, TEXT_END - TEXT_START, 0x1418300, 6), 'text geometry changed')
 
     def section(self, name):
+        _require_fields(self, "sections")
         rows = [s for s in self.sections if s['name'] == name]
         require(len(rows) == 1, 'missing or ambiguous section')
         return rows[0]
 
     def offset(self, va, size=1):
+        _require_fields(self, "sections")
         rows = [s for s in self.sections if s['type'] != 8 and s['address'] <= va
                 and va + size <= s['address'] + s['size']]
         require(len(rows) == 1, 'ambiguous or missing file-backed mapping')
         return rows[0]['offset'] + va - rows[0]['address']
 
     def read(self, va, size):
+        _require_fields(self, "data", "sections")
         off = self.offset(va, size)
         return self.data[off:off + size]
 
     def owner(self, va):
+        _require_fields(self, "starts", "fdes")
         i = bisect.bisect_right(self.starts, va) - 1
         require(i >= 0 and va < self.fdes[i]['end'], 'call candidate outside FDE')
         return self.fdes[i]
 
     def frame(self, start):
+        _require_fields(self, "fdes", "cies", "data", "sections")
         expected = FRAMES[start]
         rows = [f for f in self.fdes if f['start'] <= start < f['end']]
         require(rows == [expected], 'selected FDE geometry changed')
