@@ -37,6 +37,18 @@ class CheckExactTests(unittest.TestCase):
         check('fact', False, 'detail')
         self.assertEqual(failures, ['fact'])
 
+    def test_check_lone_surrogate_refused(self):
+        check, failures = load_check()
+        # Exact str, but not UTF-8 encodable: print() would die with
+        # UnicodeEncodeError before the failure is recorded.
+        for name, detail in (('bad\ud800', ''), ('fact', 'bad\udfff')):
+            with self.subTest(detail=detail.encode('unicode_escape')):
+                with self.assertRaisesRegex(TypeError, 'exact str'):
+                    check(name, False, detail)
+        self.assertEqual(failures, [])
+        check('café', False, 'détail')
+        self.assertEqual(failures, ['café'])
+
 
 if __name__ == '__main__':
     unittest.main()
