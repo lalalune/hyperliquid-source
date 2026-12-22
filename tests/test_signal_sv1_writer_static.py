@@ -119,5 +119,18 @@ class SignalSv1WriterPacketTest(unittest.TestCase):
                          'sigaction')
 
 
+class ExactBytesTest(unittest.TestCase):
+    def test_analyze_refuses_non_exact_bytes(self):
+        class ForgedBytes(bytes):
+            pass
+
+        for bad in (bytearray(b'\x7fELF'), memoryview(b'\x7fELF'),
+                    ForgedBytes(b'\x7fELF'), '\x7fELF', None):
+            with self.assertRaises(ValueError):
+                sw.analyze(bad)
+            with self.assertRaises(ValueError):
+                sw.Elf(bad)
+
+
 if __name__ == '__main__':
     unittest.main()
