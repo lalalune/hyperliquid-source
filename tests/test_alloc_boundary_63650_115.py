@@ -206,6 +206,34 @@ def main():
     check("allocator unread on zero arm",
           calls == [] and words(result) == (0, 8, 0))
 
+    # Refusals are static: a refused value whose __repr__ raises
+    # must still surface the documented ValueError, not its own
+    # exception (qword gate, initial struct, allocator gate, and
+    # the allocator-return qword gate).
+    class Exploding:
+        def __repr__(self):
+            raise RuntimeError("boom-repr")
+
+    def exploding_return(kind, args):
+        return Exploding()
+
+    for bad_call in (
+            lambda: alloc_boundary(0, OLD_PTR, Exploding(), 8, 0x40,
+                                   fresh_allocate, initial=POISON),
+            lambda: alloc_boundary(0, OLD_PTR, 3, 8, 0x40,
+                                   fresh_allocate,
+                                   initial=Exploding()),
+            lambda: alloc_boundary(0, OLD_PTR, 3, 8, 0x40,
+                                   Exploding(), initial=POISON),
+            lambda: alloc_boundary(0, OLD_PTR, 3, 8, 0x40,
+                                   exploding_return,
+                                   initial=POISON)):
+        try:
+            bad_call()
+            check("refused value is not repr-ed", False)
+        except ValueError:
+            check("refused value is not repr-ed", True)
+
     print("%d checks pass" % len(CHECKS))
 
 
