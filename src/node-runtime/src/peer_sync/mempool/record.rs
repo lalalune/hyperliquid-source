@@ -25,6 +25,27 @@ pub struct SignedAction<A> {
     pub expires_after: Option<u64>,
 }
 
+impl<A> SignedAction<A> {
+    /// Recoverable ECDSA signature in `#115` native little-endian `(r_le, s_le, v)` layout
+    /// (`0x38d87d5..0x38d883e` limbs serialized in little-endian order for `0x1536a90`).
+    pub fn signature_le(&self) -> [u8; 65] {
+        let mut out = [0u8; 65];
+        for (i, word) in self.signature.r.0.iter().enumerate() {
+            out[i * 8..(i + 1) * 8].copy_from_slice(&word.to_le_bytes());
+        }
+        for (i, word) in self.signature.s.0.iter().enumerate() {
+            out[32 + i * 8..32 + (i + 1) * 8].copy_from_slice(&word.to_le_bytes());
+        }
+        out[64] = self.signature.v;
+        out
+    }
+
+    /// Optional 20-byte vault / sub-account address carried by this signed action.
+    pub fn vault_address(&self) -> Option<[u8; 20]> {
+        self.vault_address.as_ref().map(|v| v.0)
+    }
+}
+
 // The decoder places the action before the signature in memory.
 // 0x5923350 emits the signature first and omits absent optional fields.
 impl<A: Serialize> Serialize for SignedAction<A> {
