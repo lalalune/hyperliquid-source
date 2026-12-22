@@ -245,6 +245,8 @@ FNV_BASIS = bytes.fromhex('25232284e49cf2cb')
 
 
 def read(data, va, n):
+    if type(data) is not bytes or type(va) is not int or type(n) is not int or n <= 0:
+        raise ValueError('read requires exact bytes data, exact int va and positive exact int n')
     for s in sections(data):
         if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
