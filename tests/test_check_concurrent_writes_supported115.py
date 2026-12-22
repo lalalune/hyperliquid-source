@@ -46,6 +46,35 @@ class StatusLayoutTest(unittest.TestCase):
         self.assertEqual(img[3:8], b"\x00" * 5)  # padding never written
         self.assertNotEqual(struct.unpack_from("<Q", img, 8)[0], 0)
 
+    def test_status_u8_fields_refuse_non_exact_or_out_of_width(self):
+        # code/subcode/severity are the u8 bytes at +0x0/+0x1/+0x2:
+        # bool and int-subclass spellings must not alias a byte, and
+        # negative/over-width/non-int spellings are refused at
+        # construction instead of failing later in image().
+        class Sub(int):
+            pass
+
+        bad = [
+            {"code": True}, {"code": Sub(4)}, {"code": 256},
+            {"code": -1}, {"code": 4.0}, {"code": "4"},
+            {"subcode": False}, {"subcode": Sub(1)},
+            {"subcode": 256}, {"subcode": -1},
+            {"severity": True}, {"severity": Sub(1)},
+            {"severity": 256}, {"severity": None},
+        ]
+        for kwargs in bad:
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    m.Status(**kwargs)
+                with self.assertRaises(ValueError):
+                    m.status_ctor(kwargs.get("code", 4), "x", "",
+                                  subcode=kwargs.get("subcode", 0),
+                                  severity=kwargs.get("severity", 0))
+        # Exact u8 boundaries still construct and lay out as bytes.
+        st = m.Status(255, 0, 255)
+        self.assertEqual(st.image()[:3], bytes([255, 0, 255]))
+        self.assertTrue(m.Status.ok().is_ok())
+
     def test_state_buffer_is_msg_plus_nul(self):
         msg = m.MESSAGES["inplace"][0]
         st = m.status_ctor(m.CODE["kInvalidArgument"], msg, "")
