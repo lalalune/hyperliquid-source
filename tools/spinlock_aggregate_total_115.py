@@ -132,9 +132,18 @@ def spin_acquire(lock, on_pause=None, on_yield=None):
         result = lock.cmpxchg(observed, 1)
         if type(result) is not tuple or len(result) != 2:
             raise ValueError("cmpxchg must return an exact pair")
-        ok, _actual = result
+        ok, actual = result
         if type(ok) is not bool:
             raise ValueError("cmpxchg ok flag must be a bool")
+        # The actual byte is the LOCK CMPXCHG result in AL: it
+        # must be an exact byte, and the ok flag must agree with
+        # it -- (True, 7) reported an acquire of a held lock and
+        # (False, 0) paused/retried a byte still at the expected
+        # value, neither of which the native cmpxchg can return.
+        actual = _exact(actual, "lock byte") & 0xFF
+        if ok != (actual == observed):
+            raise ValueError(
+                "cmpxchg ok flag disagrees with the actual byte")
         if ok:
             return pauses, yields
         # Lost the race between the read and the cmpxchg: pause and
