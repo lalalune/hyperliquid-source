@@ -104,5 +104,64 @@ class FailExactTests(_ut.TestCase):
                 TOOL_MOD.fail(message)
         self.assertEqual(TOOL_MOD.fail("checked fact"), 1)
 
+
+class CheckEvidenceExactTypeTests(_ut.TestCase):
+    def _valid(self):
+        m = TOOL_MOD
+        edge = dict(m.EDGE_FIELDS)
+        edge.update({
+            "derivation": "0x%x + (%s) = 0x%x" % (
+                m.CALL_NEXT_VA, m.CALL_DISP_SIGNED_STR, m.CALL_TARGET_VA),
+            "callee_label": m.CALL_CALLEE_LABEL,
+            "caller_ownership": "recorded",
+        })
+        return {
+            "task": "RE-001", "question": "q",
+            "target": "artifacts/node/115/hl-node",
+            "target_sha256": m.PINNED_SHA256,
+            "target_size_bytes": m.TARGET_SIZE,
+            "window": {"start": "0x%x" % m.WINDOW_START,
+                       "end": "0x%x" % m.WINDOW_END,
+                       "size_bytes": m.WINDOW_SIZE,
+                       "file_offset": "0x%x" % m.FILE_OFFSET,
+                       "body_sha256": m.BODY_SHA256, "covered": False},
+            "fde_record": m.FDE_RECORD,
+            "text_section": {"va": "0x%x" % m.TEXT_VA,
+                             "file_offset": "0x%x" % m.TEXT_OFF,
+                             "size": "0x%x" % m.TEXT_SIZE},
+            "objdump_line_count": m.OBJDUMP_LINE_COUNT,
+            "call_edge": edge, "selection_rule": "s", "ownership": "o",
+            "re_derived_by_checker": list(m._RE_DERIVED),
+            "recorded_not_re_derived": list(m._RECORDED_NOT_RE_DERIVED),
+            "limits": "l",
+        }
+
+    def test_exact_evidence_passes(self):
+        self.assertEqual(TOOL_MOD.check_evidence(self._valid()), 0)
+
+    def test_subclass_containers_and_strings_refused(self):
+        class DictSub(dict):
+            pass
+
+        class StrSub(str):
+            pass
+
+        class ListSub(list):
+            pass
+
+        cases = []
+        data = self._valid(); cases.append(DictSub(data))
+        data = self._valid(); data["window"] = DictSub(data["window"]); cases.append(data)
+        data = self._valid(); data["question"] = StrSub("q"); cases.append(data)
+        data = self._valid(); data["task"] = StrSub("RE-001"); cases.append(data)
+        data = self._valid()
+        data["re_derived_by_checker"] = ListSub(data["re_derived_by_checker"])
+        cases.append(data)
+        data = self._valid()
+        data["re_derived_by_checker"] = [StrSub(x) for x in data["re_derived_by_checker"]]
+        cases.append(data)
+        for case in cases:
+            self.assertEqual(TOOL_MOD.check_evidence(case), 1)
+
 if __name__ == '__main__':
     unittest.main()
