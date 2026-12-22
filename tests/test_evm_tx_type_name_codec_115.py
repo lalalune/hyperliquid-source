@@ -362,5 +362,16 @@ class SpecDomainsTest(unittest.TestCase):
         self.assertEqual(codec.recon_classify(b"Eip7702"), 4)
 
 
+class ExactU64GuardTests(unittest.TestCase):
+    def test_u64_rejects_non_exact_int(self):
+        class Word(int):
+            pass
+        self.assertEqual(codec.u64(5), 5)
+        self.assertEqual(codec.u64(-1), (1 << 64) - 1)
+        for bad in (True, Word(5)):
+            with self.assertRaisesRegex(ValueError, "exact int"):
+                codec.u64(bad)
+
+
 if __name__ == '__main__':
     unittest.main()
