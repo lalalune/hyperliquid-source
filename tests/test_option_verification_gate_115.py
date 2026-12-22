@@ -233,6 +233,22 @@ class TestExactSpellings(unittest.TestCase):
         with self.assertRaises(ValueError):
             gate.verification_counts(LyingPart("cfoptions"))
 
+    def test_pinned_tables_cannot_be_rewritten(self):
+        with self.assertRaises(TypeError):
+            gate.DISTRIBUTION["dboptions"]["counts"][0] = 999
+        with self.assertRaises(TypeError):
+            gate.DISTRIBUTION["total_entries"] = 0
+        with self.assertRaises(AttributeError):
+            gate.VERIFICATION_4_NAMES["dboptions"].append("bogus")
+        self.assertEqual(gate.verification_counts("dboptions")[0], 83)
+        self.assertEqual(len(gate.VERIFICATION_4_NAMES["dboptions"]), 14)
+
+    def test_unknown_part_refused(self):
+        for part in ("combined", "total_entries", "nope", ""):
+            with self.assertRaises(ValueError):
+                gate.verification_counts(part)
+        self.assertEqual(gate.verification_counts("cfoptions")[5], 3)
+
 
 if __name__ == "__main__":
     unittest.main()
