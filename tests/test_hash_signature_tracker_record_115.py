@@ -122,5 +122,33 @@ class ExactTypeControls(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'qword'):
                     packet.slot_calls(data, slot)
 
+    def test_render_exact_evidence_values(self):
+        class LeafStr(str):
+            pass
+        class LeafInt(int):
+            pass
+        class LeafList(list):
+            pass
+        cyclic = {}
+        cyclic['self'] = cyclic
+        shared = ['x']
+        # Exact evidence, including a shared acyclic sub-list,
+        # renders unchanged.
+        self.assertEqual(
+            packet.render({'a': [1, True, None, 'x'],
+                           'b': shared, 'c': shared}),
+            b'{\n  "a": [\n    1,\n    true,\n    null,\n    "x"\n  ],'
+            b'\n  "b": [\n    "x"\n  ],\n  "c": [\n    "x"\n  ]\n}\n')
+        # Spellings bind() never produces refuse with ValueError
+        # instead of rendering respelled/invalid JSON or crashing
+        # raw from json.dumps/.encode().
+        for bad in ({'a': (1, 2)}, {'a': float('nan')},
+                    {'a': 1.5}, {1: 'x'}, {'a': LeafStr('x')},
+                    {'a': LeafInt(1)}, {'a': LeafList([1])},
+                    {'a': b'x'}, {'a': {'x'}},
+                    {'a': '\ud800'}, {'\udfff': 1}, cyclic):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
