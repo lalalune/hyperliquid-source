@@ -1,0 +1,80 @@
+$ git rev-parse origin/main
+436fdf15ab43bddb57add7fdddec43a7eaf55ef3
+$ ls -l work/RE-002-node115-data-objects/refs.pickle (rebuilt by RE-002 scan.py 4 on 2026-12-19)
+40230938
+$ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_inventory.py
+{
+ "exclusive": {
+  "bytes": 79323,
+  "differs_by_link_packets_bytes": 0,
+  "equal_by_link_packets_bytes": 0,
+  "equal_bytes": 35261,
+  "equal_objects": 113,
+  "objects": 1762,
+  "open_by_kind": {
+   "Rust vtable": 3536,
+   "binary data, referenced": 5565,
+   "constant loaded by code": 980,
+   "function pointer table": 16,
+   "jump table": 9228,
+   "panic location": 10776,
+   "plain words, type undecided": 8,
+   "relative string table": 44,
+   "string pointer table": 64,
+   "string slices": 976,
+   "text, length from a slice": 67,
+   "text, referenced": 12586,
+   "tokio task table": 160,
+   "zero bytes, referenced": 24,
+   "zero words, referenced": 32
+  },
+  "open_bytes": 44062,
+  "open_bytes_all_users_compared": 13743,
+  "open_bytes_some_user_uncompared": 30319,
+  "open_text_in_source": {
+   "bytes": 5987,
+   "objects": 342
+  },
+  "open_text_not_in_source": {
+   "bytes": 6666,
+   "objects": 205
+  }
+ },
+ "shared": {
+  "bytes": 11822,
+  "differs_by_link_packets_bytes": 0,
+  "equal_by_link_packets_bytes": 55,
+  "equal_bytes": 4946,
+  "equal_objects": 235,
+  "objects": 525,
+  "open_by_kind": {
+   "Rust vtable": 1576,
+   "binary data, referenced": 612,
+   "bytes smaller than a word": 1,
+   "constant loaded by code": 304,
+   "function pointer table": 72,
+   "panic location": 1536,
+   "plain words, type undecided": 32,
+   "string pointer table": 8,
+   "string slices": 560,
+   "text, length from a slice": 32,
+   "text, referenced": 2103,
+   "zero bytes, referenced": 16,
+   "zero words, referenced": 24
+  },
+  "open_bytes": 6876,
+  "open_bytes_all_users_compared": 894,
+  "open_bytes_some_user_uncompared": 5982,
+  "open_text_in_source": {
+   "bytes": 1245,
+   "objects": 74
+  },
+  "open_text_not_in_source": {
+   "bytes": 890,
+   "objects": 19
+  }
+ }
+}
+
+$ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_inventory.py --check
+check equal
