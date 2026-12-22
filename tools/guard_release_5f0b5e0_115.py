@@ -61,8 +61,11 @@ class SystemErrorThrow(Exception):
         # past dword width kept bits the native argument never
         # had. Wrap genuine ints to signed 32-bit width.
         if type(code) is not int:
-            raise ValueError(
-                "throw code is not an integer value: %r" % (code,))
+            # Never repr the refused value: an object whose
+            # __repr__ raises would escape as that exception
+            # instead of this ValueError (same for the slot/mem
+            # refusals below).
+            raise ValueError("throw code is not an integer value")
         code &= 0xFFFFFFFF
         if code >= 0x80000000:
             code -= 1 << 32
@@ -93,8 +96,8 @@ def guard_release(slot, mem):
     # __setitem__ after the lock byte is already cleared.
     if type(slot) is not bytearray or len(slot) < SLOT_SIZE:
         raise ValueError(
-            "slot must be a bytearray of at least %#x bytes: %r"
-            % (SLOT_SIZE, slot))
+            "slot must be a bytearray of at least %#x bytes"
+            % SLOT_SIZE)
     if slot[OWNS_OFFSET] == 0:
         raise SystemErrorThrow(THROW_CODE)
     device = _load_qword(slot, DEVICE_OFFSET)
@@ -106,8 +109,7 @@ def guard_release(slot, mem):
         # __setitem__ would clear owns while the lock stays set.
         if type(mem) is not bytearray or device >= len(mem):
             raise ValueError(
-                "device offset %#x names no byte of mem: %r"
-                % (device, mem))
+                "device offset %#x names no byte of mem" % device)
         mem[device] = 0
         slot[OWNS_OFFSET] = 0
     return None
