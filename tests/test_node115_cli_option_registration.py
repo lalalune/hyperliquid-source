@@ -172,6 +172,18 @@ class RequireExactTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'checked fact'):
             mod.require(False, 'checked fact')
 
+class ImageOffsetGuard(unittest.TestCase):
+    def test_offset_requires_exact_int_va_and_size(self):
+        img = object.__new__(Image)
+        img.data = bytes(32)
+        img.sections = [{"address": 0x1000, "offset": 0, "size": 16, "type": 1}]
+        self.assertEqual(img.offset(0x1000, 1), 0)
+        self.assertEqual(img.offset(0x100F, 1), 15)
+        for va, size in ((float(0x1000), 1), (True, 1), ("4096", 1),
+                         (0x1000, 1.0), (0x1000, True), (0x1000, "1")):
+            with self.assertRaises(ValueError):
+                img.offset(va, size)
+
 
 if __name__ == '__main__':
     unittest.main()

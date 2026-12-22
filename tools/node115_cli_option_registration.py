@@ -29,6 +29,8 @@ class Image:
         self.cies, self.fdes = eh_frame_records(data, self.sections)
 
     def offset(self, va, size):
+        if type(va) is not int or type(size) is not int:
+            raise ValueError('Image.offset requires exact int va and size')
         matches = [s['offset'] + va - s['address'] for s in self.sections
                    if s['type'] != 8 and s['address'] <= va
                    and va + size <= s['address'] + s['size']]
