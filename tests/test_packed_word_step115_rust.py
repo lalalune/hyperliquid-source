@@ -50,6 +50,11 @@ class PackedWordStepTests(unittest.TestCase):
         for schedule in [(4.0,), (Word(4),), (True,), (-2,), ((1 << 64) + 6,), [6]]:
             with self.assertRaises(ValueError):
                 subject.expected_step(self.params, 4, schedule)
+        # The starting word is a native qword too: 4.0/bool/subclass
+        # spellings must not enter the transcript via == to a schedule.
+        for word in [4.0, True, Word(4), -2, (1 << 64) + 4]:
+            with self.assertRaises(ValueError):
+                subject.expected_step(self.params, word, (6,))
         # evaluate validates before touching the machine.
         for argument, schedule in [(True, None), ((1 << 64) + 4, None),
                                    (4, (4.0,)), (4, [6])]:
