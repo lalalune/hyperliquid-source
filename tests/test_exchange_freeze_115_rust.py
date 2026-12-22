@@ -19,5 +19,24 @@ class NeedExactTests(_exact_unittest.TestCase):
         TOOL_MOD.need(True, 'checked fact')
 
 
+
+class BuildExactPathTests(_exact_unittest.TestCase):
+    def test_build_requires_exact_path_types(self):
+        import tempfile
+        class SubPath(type(_ExactPath())):
+            pass
+        with tempfile.TemporaryDirectory() as td:
+            out = _ExactPath(td) / 'out'
+            for rustc, output in (
+                ('rustc', out), (b'rustc', out), (None, out),
+                (SubPath('rustc'), out),
+                (_ExactPath('rustc'), 'out'), (_ExactPath('rustc'), None),
+                (_ExactPath('rustc'), SubPath(out)),
+            ):
+                with self.assertRaisesRegex(TypeError, 'exact Path rustc and output'):
+                    TOOL_MOD.build(rustc, output)
+            self.assertFalse(out.exists())
+
+
 if __name__ == '__main__':
     _exact_unittest.main()
