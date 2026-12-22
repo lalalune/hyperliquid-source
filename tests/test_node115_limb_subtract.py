@@ -164,9 +164,15 @@ class ExactLimbOperandsTest(unittest.TestCase):
         # crashed raw in len() instead of refusing with ValueError.
         class Limbs(list):
             pass
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+            __hash__ = type.__hash__
+        class EvilList(list, metaclass=LyingMeta):
+            pass
         bad = ({0: 9, 1: 9, 2: 9, 3: 9}, {0, 1, 2, 3},
                b'\x01\x00\x00\x00', bytearray([1, 0, 0, 0]),
-               Limbs([1, 0, 0, 0]), None,
+               Limbs([1, 0, 0, 0]), EvilList([1, 0, 0, 0]), None,
                (x for x in [1, 0, 0, 0]))
         for operand in bad:
             with self.subTest(operand=type(operand).__name__):
