@@ -31,7 +31,10 @@ def read(data,va,n):
     # read, bool/float spellings aliased an address or length (or
     # crashed raw in the slice), and a list/str payload spelled the
     # ELF image as something other than the captured bytes.
-    if type(data) not in (bytes,bytearray):
+    # Identity, not tuple membership: a forged bytes-like whose
+    # metaclass lies in __eq__ passes `type(data) in (bytes,
+    # bytearray)` and spells the ELF image without being either.
+    if type(data) is not bytes and type(data) is not bytearray:
         raise ValueError('permit image must be exact bytes or bytearray')
     if type(va) is not int or not 0<=va<=U64:
         raise ValueError('permit read address must be an exact u64 integer')
