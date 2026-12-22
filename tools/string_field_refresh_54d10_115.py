@@ -72,13 +72,21 @@ def _check(value, name):
         # a None capacity crashed with a raw AssertionError
         # instead of refusing like the other malformed spellings.
         capacity = _qword("capacity", capacity)
-        if data is not None:
-            assert len(data) <= capacity, \
-                f"{name}: size over capacity"
+        if data is not None and len(data) > capacity:
+            # Refuse like every other malformed spelling: a raw
+            # AssertionError also vanishes under python -O.
+            raise ValueError(f"{name}: size over capacity")
     else:
-        assert capacity is None, f"{name}: short value needs no capacity"
-        assert data is not None, f"{name}: short value needs a buffer"
-        assert len(data) <= MAX_SHORT, f"{name}: short value over 15 bytes"
+        # Same refusal as the exact-type guards above: these
+        # shape checks were raw asserts, so malformed short
+        # values crashed with AssertionError (and passed
+        # silently under python -O) instead of refusing.
+        if capacity is not None:
+            raise ValueError(f"{name}: short value needs no capacity")
+        if data is None:
+            raise ValueError(f"{name}: short value needs a buffer")
+        if len(data) > MAX_SHORT:
+            raise ValueError(f"{name}: short value over 15 bytes")
 
 
 def assign_produced(dest, produced):
@@ -100,12 +108,13 @@ def assign_produced(dest, produced):
         # produced). The destination buffer must exist: a null-pointer
         # destination cannot receive a copy, matching the binary,
         # which stores through the destination pointer unconditionally.
-        assert dest["data"] is not None, "copy into null-pointer dest"
+        if dest["data"] is None:
+            raise ValueError("copy into null-pointer dest")
         capacity = dest["capacity"]
         if dest["heap"]:
             capacity = _qword("capacity", capacity)
-            assert capacity >= len(produced["data"]), \
-                "copy overflows heap destination"
+            if capacity < len(produced["data"]):
+                raise ValueError("copy overflows heap destination")
         new_dest = {"data": produced["data"], "heap": dest["heap"],
                     "capacity": capacity}
     return new_dest, frees

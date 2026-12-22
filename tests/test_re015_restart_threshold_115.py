@@ -311,5 +311,25 @@ class RestartThresholdEvidence(unittest.TestCase):
                 self.assertEqual((target / name).read_bytes(), (expected / name).read_bytes(), name)
 
 
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        for field in ('TARGET', 'FDE_SPECS', 'WINDOWS', 'TRANSFERS',
+                      'RELOCATIONS', 'RIP_REFERENCES', 'TABLE_SLOTS', 'MAX_U64'):
+            saved = getattr(collector, field)
+            delattr(collector, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    collector.generate(b'', Path('unused'))
+            finally:
+                setattr(collector, field, saved)
+        saved = collector.HISTORICAL_TARGET
+        del collector.HISTORICAL_TARGET
+        try:
+            with self.assertRaisesRegex(ValueError, 'missing field'):
+                collector.compare_historical(b'', b'')
+        finally:
+            collector.HISTORICAL_TARGET = saved
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -53,10 +53,28 @@ def _field(obj, name, label):
     gets. Only the field actually read is checked, so the
     capacity/pointer of an inline string stay unread.
     """
+    # Only an exact str key is the documented field: a
+    # str-subclass key hash-equal to the field name was found by
+    # attribute lookup, so the model read a key that is not the
+    # documented field (the sibling string_dispose_10_115 model
+    # already refuses this). A missing or respelled field keeps
+    # the missing-field ValueError; fields never read stay unread.
     try:
-        return object.__getattribute__(obj, name)
+        state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
         raise ValueError("%s is missing field %r" % (label, name)) from None
+    if type(state) is not dict or not any(
+            type(key) is str and key == name for key in state):
+        raise ValueError("%s is missing field %r" % (label, name))
+    return state[name]
+
+
+def _has_exact_offset(fields, offset):
+    # Only an exact int key is the documented field offset: a
+    # float (248.0) or int-subclass key hash-equals the offset,
+    # so a bare `in` test spelled a field nobody stored under
+    # that offset. Extra unread keys stay unread.
+    return any(type(key) is int and key == offset for key in fields)
 
 
 class StringField:
@@ -91,7 +109,7 @@ class Record:
         if type(fields) is not dict:
             raise ValueError("fields must be an exact dict")
         for offset in FIELD_OFFSETS:
-            if offset not in fields:
+            if not _has_exact_offset(fields, offset):
                 raise ValueError("missing string field %#x" % offset)
         self.fields = fields
 
@@ -118,7 +136,7 @@ def dispose_record_strings(record):
         raise ValueError("record must be an exact Record with an exact fields dict")
     plan = []
     for offset in FIELD_OFFSETS:
-        if offset not in fields:
+        if not _has_exact_offset(fields, offset):
             raise ValueError("missing string field %#x" % offset)
         field = fields[offset]
         if type(field) is not StringField:

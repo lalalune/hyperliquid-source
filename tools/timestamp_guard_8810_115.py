@@ -86,6 +86,21 @@ def _is_null_pointer(value, name):
     return False
 
 
+def _field(mapping, name, label):
+    """Read a documented dict field by its exact str key.
+
+    A missing factory/describe field crashed with a raw KeyError,
+    and a str-subclass key hash-equal to slot_0x3e8/field_0x740/
+    field_0x28 spelled a slot nobody stored under that name.
+    Only the field on the arm actually read goes through here.
+    """
+    if type(mapping) is dict:
+        for key in mapping:
+            if type(key) is str and key == name:
+                return mapping[key]
+    raise ValueError("%s is missing field %r" % (label, name))
+
+
 class Status:
     """A 16-byte status: code at +0x00, subcode at +0x01,
     message pointer at +0x08 (None when there is no message)."""
@@ -162,7 +177,7 @@ def timestamp_guard(factory, obj, describe, name, events):
             raise ValueError("null object and null factory")
         if type(factory) is not dict:
             raise ValueError("factory must be an exact dict")
-        slot = factory["slot_0x3e8"]
+        slot = _field(factory, "slot_0x3e8", "factory")
         if isinstance(slot, bool):
             raise ValueError("slot_0x3e8 must not be a bool")
         # Only the exact "default" spelling (or the exact
@@ -173,7 +188,7 @@ def timestamp_guard(factory, obj, describe, name, events):
         if (type(slot) is str and slot == "default") or (type(slot) is int and
                                  slot & ((1 << 64) - 1)
                                  == DEFAULT_GETTER):
-            obj = factory["field_0x740"]
+            obj = _field(factory, "field_0x740", "factory")
             events.append("resolve: default getter *(factory+0x740)")
         elif callable(slot):
             obj = slot(factory)
@@ -190,9 +205,10 @@ def timestamp_guard(factory, obj, describe, name, events):
     events.append("describe called (vtable slot 0x28)")
     if _is_null_pointer(target, "describe result"):
         raise ValueError("describe returned null")
-    if type(target) is not dict or "field_0x28" not in target:
+    if type(target) is not dict:
         raise ValueError("describe result must be a dict with field_0x28")
-    if _is_null_pointer(target["field_0x28"], "field_0x28"):
+    if _is_null_pointer(_field(target, "field_0x28", "describe result"),
+                        "field_0x28"):
         events.append("gate: +0x28 null, OK status")
         return Status(CODE_OK, SUBCODE, None)
     if not callable(name):

@@ -164,6 +164,12 @@ TABLE_SLOTS = [
 ]
 
 
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
+
 def require_digest(data, expected=TARGET):
     if hashlib.sha256(data).hexdigest() != expected:
         raise ValueError('artifact SHA-256 mismatch')
@@ -456,6 +462,7 @@ def tsv(out, name, headers, rows):
 
 def generate(data, out):
     """Authenticate first and write only deterministic ELF-derived records."""
+    _require_fields('TARGET', 'FDE_SPECS', 'WINDOWS', 'TRANSFERS', 'RELOCATIONS', 'RIP_REFERENCES', 'TABLE_SLOTS', 'MAX_U64')
     require_digest(data)
     secs, index = unwind_index(data)
     fdes = find_fdes(data, secs, index)
@@ -522,6 +529,7 @@ def generate(data, out):
 
 def compare_historical(old_data, new_data):
     """Optional comparison. Neither retired nor current executable is run."""
+    _require_fields('HISTORICAL_TARGET', 'TARGET')
     require_digest(old_data, HISTORICAL_TARGET)
     require_digest(new_data)
     old_secs = sections(old_data)
@@ -596,6 +604,7 @@ def compare_historical(old_data, new_data):
 
 
 def main(argv=None):
+    _require_fields('BINARY', 'TARGET')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--compare-94', type=Path)

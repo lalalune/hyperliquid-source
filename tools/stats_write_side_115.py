@@ -164,6 +164,12 @@ def bucket_index(value):
     At or above the ceiling goes to the last bucket; otherwise the
     first boundary >= value (lower_bound).
     """
+    # The value is a u64: a bool/float spelling aliased the
+    # bucket, a str crashed raw on the comparison, and bits
+    # above bit 63 named a bucket past the ceiling arm.
+    if type(value) is not int:
+        raise ValueError("bucket value must be an exact integer")
+    value &= MASK64
     if value >= BOUNDARIES[-1]:
         return len(BOUNDARIES) - 1
     lo, hi = 0, len(BOUNDARIES)
