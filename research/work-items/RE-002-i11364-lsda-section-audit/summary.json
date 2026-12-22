@@ -1,0 +1,181 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "sections": {
+  ".eh_frame": {
+   "va": "0xca6ed8",
+   "size": 7803772,
+   "cies": 3,
+   "cie_bytes": 88,
+   "fdes": 135313,
+   "fde_bytes": 7803680,
+   "zero_terminator_bytes": 4,
+   "unaccounted_bytes": 0,
+   "cie_records": [
+    {
+     "index": 0,
+     "va": "0xca6ed8",
+     "augmentation": "zR",
+     "personality_slot": null,
+     "personality_symbol": null,
+     "fdes": 82631
+    },
+    {
+     "index": 1,
+     "va": "0x103d604",
+     "augmentation": "zPLR",
+     "personality_slot": "0x64efa28",
+     "personality_symbol": "rust_eh_personality",
+     "fdes": 48005
+    },
+    {
+     "index": 2,
+     "va": "0x13d7108",
+     "augmentation": "zPLR",
+     "personality_slot": "0x64fee68",
+     "personality_symbol": "__gxx_personality_v0",
+     "fdes": 4677
+    }
+   ]
+  },
+  ".eh_frame_hdr": {
+   "va": "0xb9ea40",
+   "size": 1082516,
+   "derived_equal": true,
+   "sha256": "f5b75e576a2eb73c5f41dec52ace27c4a1f12ea57ed6468ab315140ba14c4bc9",
+   "entries": 135313,
+   "unaccounted_bytes": 0
+  },
+  ".gcc_except_table": {
+   "va": "0x16c2c0",
+   "size": 2900276,
+   "referenced_lsdas": 52682,
+   "referenced_bytes": 2667338,
+   "orphaned_lsdas": 5269,
+   "orphaned_bytes": 116852,
+   "orphaned_byte_identical_to_referenced": 2281,
+   "alignment_zero_bytes": 116086,
+   "unaccounted_bytes": 0,
+   "region_boundaries": {
+    "rust_main": "0x16c2c0..0x405c1c",
+    "cpp": "0x405c1c..0x4303e4",
+    "rust_tail": "0x4303e4..0x4303f4"
+   },
+   "counts_by_region": {
+    "orphan.cpp": 1492,
+    "orphan.rust_main": 3777,
+    "ref.cpp": 4677,
+    "ref.rust_main": 48004,
+    "ref.rust_tail": 1
+   },
+   "bytes_by_region": {
+    "orphan.cpp": 32982,
+    "orphan.rust_main": 83870,
+    "pad.cpp": 417,
+    "pad.rust_main": 115666,
+    "pad.rust_tail": 3,
+    "ref.cpp": 140625,
+    "ref.rust_main": 2526700,
+    "ref.rust_tail": 13
+   },
+   "referenced_alignment": {
+    "cie1.mod0": 48005,
+    "cie2.mod0": 1799,
+    "cie2.mod1": 955,
+    "cie2.mod2": 1021,
+    "cie2.mod3": 902
+   },
+   "orphaned_alignment": {
+    "cpp.mod0": 552,
+    "cpp.mod1": 330,
+    "cpp.mod2": 295,
+    "cpp.mod3": 315,
+    "rust_main.mod0": 3777
+   },
+   "ttype_encodings": {
+    "orphan.0x9b": 2114,
+    "orphan.0xff": 3155,
+    "ref.0x9b": 29332,
+    "ref.0xff": 23350
+   },
+   "null_type_slots": {
+    "orphan": 128,
+    "ref": 1378
+   },
+   "nonnull_type_slots": {
+    "orphan.cpp.0x64fee78._ZTISt9exception": 3,
+    "ref.cpp.0x64fee78._ZTISt9exception": 2
+   },
+   "sample_orphans": [
+    {
+     "va": "0x16c46c",
+     "region": "rust_main",
+     "size": 33,
+     "ttype": "0x9b"
+    },
+    {
+     "va": "0x16c4e4",
+     "region": "rust_main",
+     "size": 25,
+     "ttype": "0x9b"
+    },
+    {
+     "va": "0x16c534",
+     "region": "rust_main",
+     "size": 21,
+     "ttype": "0x9b"
+    },
+    {
+     "va": "0x16c54c",
+     "region": "rust_main",
+     "size": 25,
+     "ttype": "0x9b"
+    },
+    {
+     "va": "0x16c6b0",
+     "region": "rust_main",
+     "size": 33,
+     "ttype": "0x9b"
+    },
+    {
+     "va": "0x16cf18",
+     "region": "rust_main",
+     "size": 20,
+     "ttype": "0xff"
+    },
+    {
+     "va": "0x16d548",
+     "region": "rust_main",
+     "size": 16,
+     "ttype": "0xff"
+    },
+    {
+     "va": "0x16d5d8",
+     "region": "rust_main",
+     "size": 15,
+     "ttype": "0xff"
+    },
+    {
+     "va": "0x16d6f0",
+     "region": "rust_main",
+     "size": 13,
+     "ttype": "0xff"
+    },
+    {
+     "va": "0x16d714",
+     "region": "rust_main",
+     "size": 16,
+     "ttype": "0xff"
+    }
+   ]
+  }
+ },
+ "total_unwind_section_bytes": 11786564,
+ "total_unaccounted_bytes": 0,
+ "native7": {
+  "windows": 7,
+  "fde_bytes": 188,
+  "lsda_bytes": 4,
+  "native_libraries_total_complete_fdes": 12338,
+  "native_libraries_open_remaining": 0
+ }
+}
