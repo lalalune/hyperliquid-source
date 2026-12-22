@@ -295,3 +295,57 @@ def test_refill_uses_one_snapshot_of_cur_remaining():
     assert alloc.__dict__["_stored"] == 84
     assert alloc.calls == [("post_direct",)]
     assert alloc.global_locked is False
+
+
+def test_held_or_inexact_locks_refused_before_carve():
+    # Lock spins are abstracted as free: only exact False spells
+    # that state. A held shard lock was carved under, a held
+    # global lock was cleared by the finally arm, and 0/1/str
+    # lock spellings were silently overwritten.
+    for bad in (True, 1, 0, "free", None):
+        alloc = Allocator(field40=400, shift=0,
+                          shards=[Shard(0x1000, 100)])
+        alloc.shards[0].locked = bad
+        try:
+            alloc.allocate(8)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact/held shard lock accepted")
+        assert alloc.shards[0].cursor == 0x1000
+        assert alloc.shards[0].remaining == 100
+        assert alloc.shards[0].locked is bad
+
+        alloc = Allocator(field40=0)
+        alloc.cur_end = 0x2000
+        alloc.cur_remaining = 100
+        alloc.global_locked = bad
+        try:
+            alloc.allocate(8)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact/held global lock accepted")
+        assert alloc.cur_end == 0x2000
+        assert alloc.cur_remaining == 100
+        assert alloc.global_locked is bad
+
+    # Refill arm: the global lock is taken there too, so a held
+    # global lock refuses before the refill carve/grow.
+    alloc = Allocator(field40=400, shift=0, shards=[Shard(0x1000, 0)])
+    alloc.global_locked = True
+    try:
+        alloc.allocate(8)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("held global lock accepted on refill")
+    assert alloc.global_locked is True
+    assert alloc.calls == []
+
+    # Controls: free locks carve exactly as before, and the
+    # global lock stays unread on the shard-bump arm.
+    alloc = Allocator(field40=400, shift=0, shards=[Shard(0x1000, 100)])
+    alloc.global_locked = True
+    assert alloc.allocate(8) == 0x1000
+    assert alloc.shards[0].remaining == 92
