@@ -23,7 +23,7 @@ pub struct PerpUniverse {
 impl PerpUniverse {
     #[inline]
     fn asset(&self, index: usize) -> usize {
-        self.pdi * 10_000 + index
+        crate::asset::pdi::encode(self.pdi, index)
     }
 }
 

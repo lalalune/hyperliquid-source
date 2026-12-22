@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 #![allow(dead_code)]
 
+pub mod spot_meta;
 pub mod balance;
 pub mod extras;
 pub mod meta;

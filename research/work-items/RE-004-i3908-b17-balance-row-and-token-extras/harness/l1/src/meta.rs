@@ -84,7 +84,7 @@ pub struct SpotMeta {
 impl SpotMeta {
     #[inline]
     pub fn token(&self, token: usize) -> &TokenInfo {
-        self.token_infos.get(token).unwrap()
+        crate::spot_meta::token(&self.token_infos, token)
     }
 }
 

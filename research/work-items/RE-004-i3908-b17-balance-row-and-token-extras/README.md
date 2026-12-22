@@ -61,3 +61,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests.test_assets_i3908_b17_bal
 The rebuild compiles the vendored jemalloc C source, so it needs `make` and a C compiler.
 
 Negative controls in the test module: a flipped non-relocation byte in each window, a shifted FDE bound and a foreign dependency tag must each fail verification. Output: [offline.log](offline.log).
+
+## Operand content (2026-12-19)
+
+The windows are byte-equal outside relocation fields. The operand-content audit (tools/operand_audit_115.py) compares the constants, strings, statics and panic locations behind each relocation with what node 115 loads. The harness now reports the panic locations node 115 has (l1/src/spot_meta.rs:119:33, in harness l1/src/spot_meta.rs, whose other lines are not recovered). The bodies are unchanged; offline.log holds the audit and the census rebuild.

@@ -4,19 +4,12 @@
 use std::hint::black_box;
 
 use crate::err::L1Err;
-
-/// Token row (0x158 B stride).
-#[repr(C)]
-pub struct TokenInfo {
-    pub pad00: [u64; 6],           // +0x00
-    pub name: String,              // +0x30
-    pub pad48: [u8; 0x158 - 0x48], // +0x48
-}
+use crate::spot_meta::SpotMeta;
 
 #[repr(C)]
 pub struct State {
-    pub pad00: [u64; 21],
-    pub token_infos: Vec<TokenInfo>, // +0xa8
+    pub pad00: [u64; 18],  // +0x00
+    pub meta: SpotMeta,    // +0x90 (token_infos at +0xa8)
 }
 
 impl State {
@@ -24,7 +17,7 @@ impl State {
         if token == 0 {
             "USDC"
         } else {
-            &self.token_infos.get(token).unwrap().name
+            &self.meta.token(token).name
         }
     }
 }
