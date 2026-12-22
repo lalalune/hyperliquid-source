@@ -54,6 +54,15 @@ def cases():
 
 
 def row(n, coefficient, scale):
+    # A fixture row spells the admitted scalar cut only: n and the
+    # coefficient are exact ints below 2**63 and scale is an exact
+    # int in 0..8. Before, bool/str spellings and negative or
+    # over-wide values rendered rows (negative or >u32 words) the
+    # native cut never produces, and a float crashed raw.
+    need(type(n) is int and type(coefficient) is int
+         and type(scale) is int and 0 <= n < 1 << 63
+         and 0 <= coefficient < 1 << 63 and 0 <= scale <= 8,
+         'row requires exact ints in the admitted scalar cut')
     words = (scale << 16, 0, coefficient & native.U32, coefficient >> 32)
     return '\t'.join(map(str, (n, coefficient, scale, *words)))+'\n'
 
