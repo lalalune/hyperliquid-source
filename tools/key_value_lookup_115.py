@@ -141,10 +141,17 @@ def _key_bytes(value, name):
     # and fabricated a hit; a str/list spelling would otherwise
     # silently miss (or match by element values).
     if type(value) is memoryview:
-        if value.ndim != 1 or not value.c_contiguous:
+        if (value.ndim != 1 or not value.c_contiguous
+                or value.itemsize != 1
+                or (value.format or "B").lstrip("@")
+                not in ("B", "b", "c")):
             # tobytes() would compact a strided view or flatten a
             # multi-dimensional one, fabricating a memcmp hit on
-            # a key the caller never supplied.
+            # a key the caller never supplied. A wider element
+            # format does the same: one 0x4241 'H' element (or a
+            # '?' view over the raw bytes) tobytes()es to b"AB"
+            # without the caller ever supplying that byte key.
+            # Only a one-byte element format is the key itself.
             raise ValueError("%s must be bytes-like, got %s"
                              % (name, type(value).__name__))
         return value.tobytes()
