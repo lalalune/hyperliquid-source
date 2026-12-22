@@ -438,5 +438,40 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(memory.read(tool.HEAP_BASE, 8),
                          0x1122334455667788)
 
+
+class ExactBandOperands(unittest.TestCase):
+    def test_non_u64_prices_and_non_float_distance_refuse(self):
+        # Prices are native u64 qwords and the distance a native
+        # f64; other spellings used to be admitted as operands.
+        class _Int(int):
+            pass
+
+        class _Float(float):
+            pass
+
+        for a, b in ((True, 100), (_Int(100), 100), (-1, 100),
+                     (2 ** 64, 100), (100.0, 100), ("100", 100),
+                     (100, -100), (100, 2 ** 64)):
+            with self.assertRaises(ValueError):
+                tool.band_ratio(a, b)
+            with self.assertRaises(ValueError):
+                tool.band_outcome(a, b, 0.5)
+        for p in (True, 1, _Float(0.5), "0.5"):
+            with self.assertRaises(ValueError):
+                tool.band_admits(100, 100, p)
+        for a in (True, _Int(1), -1, 1.5, 2 ** 64):
+            with self.assertRaises(ValueError):
+                tool.cap_outcome(a)
+        # Exact operands keep the documented decisions.
+        self.assertFalse(tool.band_admits(50, 100, 0.5))
+        self.assertTrue(tool.band_admits(51, 100, 0.5))
+        self.assertTrue(tool.band_admits(200, 100, 0.5))
+        self.assertFalse(tool.band_admits(201, 100, 0.5))
+        self.assertEqual(tool.band_ratio(2 ** 64 - 1, 2 ** 64 - 1), 0.0)
+        self.assertEqual(tool.cap_outcome(tool.CAP), (tool.TAG_OK, None))
+        self.assertEqual(tool.cap_outcome(tool.CAP + 1),
+                         (tool.TAG_LARGE, None))
+
+
 if __name__ == "__main__":
     unittest.main()
