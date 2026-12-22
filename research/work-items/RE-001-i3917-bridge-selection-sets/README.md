@@ -7,9 +7,9 @@ attributed there; the two address sets below have other callers. Linux x86-64 no
 
 ## Result
 
-Twenty-two complete #115 FDEs, 7,961 bytes, match seven probe programs outside 159 bound operands (eleven, 3,429 bytes,
-until 2026-12-18; the two `refs` collects were added then, and the three firewall address collects, five order-id
-collects and one more address collect on 2026-12-19, see below). In the first program,
+Twenty-three complete #115 FDEs, 8,268 bytes, match eight probe programs outside 166 bound operands (eleven, 3,429 bytes,
+until 2026-12-18; the two `refs` collects were added then, the three firewall address collects, five order-id
+collects and one more address collect on 2026-12-19, and the (float, address) collect on 2026-12-22, see below). In the first program,
 `sets`, two compiled bodies equal nine of them, 2,579 bytes, outside their relocation operands: eight copies of
 `BTreeSet<Key>::from_iter` (244 bytes each, one per source iterator) and the insertion sort they share at 0x53e8770
 (627 bytes). No function is raw-equal: 59 operands are bound one by one in `records.json`, including the three jump
@@ -108,6 +108,29 @@ Not matched: 0x5346420 (486 bytes, one caller 0x50fde50), the same collect over 
 differs in the empty-input path: #115 stores both words of the empty set and jumps past the shared length store, the
 probe stores one and jumps to `mov [rbx+0x10], rax` with `rax` zeroed (tail merging). The row layout is
 `#[repr(C)]` in the probe, a layout device. The sweep rows for it are in `offline.log`; it is not registered.
+
+## One (float, address) set (added 2026-12-22)
+
+The program `pairb` links the library `pairl`, whose `pr_a` collects a 72-byte iterator into
+`BTreeSet<(Fx, [u8; 20])>`. `Fx` (crate `fx`) wraps an `f64` and orders it by its IEEE 754 bit pattern with the sign
+bit set for positive values and all bits inverted for negative ones, the key order the RE-001-i3929 stable-sorts
+packet read from the insertion step 0x4363680. The collect equals 0x451f270, 307 bytes, outside 7 operands (279
+bytes equal), at the profile's 16 codegen units. Its callees are bound by address: `Vec::from_iter` 0x3db2850,
+the bulk build 0x3900110, `insert_tail` 0x4363680 (registered by RE-001-i3929), `driftsort_main` 0x36ea2c0 through
+the GOT and `sdallocx`.
+
+Observations: #115 inlines `insertion_sort_shift_left` into the collect and calls `insert_tail` with two
+arguments, and its call-site table gives that call its own landing pad, separate from the `driftsort_main` call.
+The one caller is 0x44dcd90, at 0x44dcf38; 0x44dcd90 is in turn called at 0x371320f, inside 0x37131a0, which the owners
+table gives to `crate:rayon` by library location. So 0x44dcd90 is a closure run by a rayon job; no first-party owner is
+proven for it. The window is registered as `foundation` with dependency `rust-alloc`, like the other unowned collects
+here (`offline.log` holds the call lines).
+
+Inferences, from scratch builds that are not part of this packet: with the collect in the program crate the insertion
+sort stayed a call; with a struct `{ f: Fx, a: [u8; 20] }` instead of the tuple, ThinLTO imported `insert_tail`
+into the collect's unit, proved it does not unwind and dropped its landing pad, two bytes short. The tuple's
+comparison is larger before optimization, which is the likely reason the import does not happen. Names and the
+tuple form are inferred; any type with the same layout and pre-LTO code size would do.
 
 ## What decided the shapes
 

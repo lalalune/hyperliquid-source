@@ -28,10 +28,13 @@ ADR = {"9bulk_push": (0x4CA9730,), "25insertion_sort_shift_left": (0x53E5830,), 
        "9from_iter": (0x5B9A180,)}
 ADR_SLOTS = {"_rjem_malloc": 0x6355830, "_rjem_sdallocx": 0x635DE30, "18handle_alloc_error": 0x141E251,
              "14driftsort_main": 0x36E2EB0}
+PAIR = {"9from_iter": (0x3DB2850,), "16from_sorted_iter": (0x3900110,), "11insert_tail": (0x4363680,),
+        "_Unwind_Resume": (0x63F0A50,)}
+PAIR_SLOTS = {"_rjem_sdallocx": 0x635DE30, "14driftsort_main": 0x36EA2C0}
 DEPENDENCIES = {"from_iter": "rust-alloc", "insertion_sort": "rust-core", "ref_from_iter": "rust-alloc",
                 "quad_from_iter": "rust-alloc", "nref_from_iter": "rust-alloc",
                 "oid_from_iter": "rust-alloc", "big_from_iter": "rust-alloc", "row_from_iter": "rust-alloc",
-                "adr_from_iter": "rust-alloc"}
+                "adr_from_iter": "rust-alloc", "pair_from_iter": "rust-alloc"}
 FUNCTIONS = (
     ("from_iter", "sets", "foundation", f"BTreeSet<{KEY}>::from_iter: collect, sort, bulk build",
      (0x5345600, 0x5346320, 0x5346940, 0x5346EE0, 0x5347370, 0x5347860, 0x5347CE0, 0x53482D0),
@@ -67,4 +70,7 @@ FUNCTIONS = (
     ("adr_from_iter", "addrs2", "node-runtime",
      "BTreeSet<[u8; 20]>::from_iter over a 96-byte iterator: collect, sort, inlined bulk build",
      (0x5346790,), ADR_SLOTS, ADR),
+    ("pair_from_iter", "pairb", "foundation",
+     "BTreeSet<(float key, [u8; 20])>::from_iter over a 72-byte iterator: collect, inlined insertion sort calling "
+     "insert_tail, bulk build", (0x451F270,), PAIR_SLOTS, PAIR),
 )

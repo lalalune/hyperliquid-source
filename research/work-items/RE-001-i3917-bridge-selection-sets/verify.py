@@ -21,20 +21,24 @@ PC32, PLT, GOT = 2, 4, 9
 
 
 def build():
-    """Compile the three probe programs; pick each collect through its probe function and the sort through the collect."""
+    """Compile the probe programs; pick each collect through its probe function and the sort through the collect."""
     every = {}
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as out:
         env = {**os.environ, "RUSTC_BOOTSTRAP": "1", "RUSTC_WRAPPER": str(HERE / "share-generics.sh"),
                "RUSTFLAGS": "-C link-arg=-Wl,--unresolved-symbols=ignore-all"}
         for crate, extra in (("sets", ["-Ccodegen-units=5"]), ("addrs", []), ("refs", ["-Ccodegen-units=5"]),
                              ("quads", ["-Ccodegen-units=5"]), ("nrefs", ["-Ccodegen-units=5"]),
-                             ("oids", ["-Ccodegen-units=5"]), ("addrs2", ["-Ccodegen-units=3"])):
+                             ("oids", ["-Ccodegen-units=5"]), ("addrs2", ["-Ccodegen-units=3"]),
+                             ("pairb", [])):
             subprocess.run(["cargo", "+1.95.0", "rustc", "--quiet", "--release", "--offline", "--locked",
                             "--manifest-path", HERE / "probe/Cargo.toml", "-p", crate, "--bin", crate,
                             "--target-dir", out, "--", "-Csave-temps", *extra],
                            check=True, cwd=ROOT, stderr=subprocess.DEVNULL, env=env)
             every[crate] = {}
-            for path in sorted(Path(out, "release/deps").glob(f"{crate}-*.{crate}.*.rcgu.o")):
+            # pairb links the pairl library; ThinLTO writes the optimized pairl units under the program name.
+            paths = [*Path(out, "release/deps").glob(f"{crate}-*.{crate}.*.rcgu.o"),
+                     *Path(out, "release/deps").glob(f"{crate}-*.pairl-*.rcgu.o.rcgu.o")]
+            for path in sorted(paths):
                 for name, body, rows in functions_in(path.read_bytes(), {}):
                     every[crate].setdefault(name, (body, rows))
 
@@ -57,7 +61,8 @@ def build():
             address, address, refs, refs, quads, quads, nrefs,
             *(every["oids"][callee("oids", probe("oids", mark), "8BTreeSet")]
               for mark in ("4sets5oid_a", "4sets5big_a", "4sets9row_ids_a")),
-            every["addrs2"][callee("addrs2", probe("addrs2", "4sets5adr_a"), "8BTreeSet")]]
+            every["addrs2"][callee("addrs2", probe("addrs2", "4sets5adr_a"), "8BTreeSet")],
+            every["pairb"][callee("pairb", probe("pairb", "5pairl4pr_a"), "8BTreeSet")]]
 
 
 def clean(row):

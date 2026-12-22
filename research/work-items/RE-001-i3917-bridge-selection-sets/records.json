@@ -921,6 +921,56 @@
      "symbol": "_Unwind_Resume"
     }
    ]
+  },
+  {
+   "name": "pair_from_iter",
+   "offset": 5296,
+   "length": 307,
+   "body_sha256": "b80fa052daae51b2793214b53e0c99e820c01c984c0b3fb4fa04ab5107d59683",
+   "operands": [
+    {
+     "offset": 71,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTNtCs1NrUxebzfzd_2fx2FxAhj14_EEINtB2_12SpecFromIterBU_INtCslgJMZb2jirL_4keys2ItBU_NtCsbcNE7Nymzgn_5pairl3PrAKj9_EE9from_iterB2g_"
+    },
+    {
+     "offset": 137,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvMsi_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB6_8BTreeMapTNtCs1NrUxebzfzd_2fx2FxAhj14_ENtNtB8_7set_val9SetValZSTE27bulk_build_from_sorted_iterINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtBc_3vec9into_iter8IntoIterB18_ENCINvMse_NtB8_3setINtB44_8BTreeSetB18_E16from_sorted_iterB3j_E0EECsbcNE7Nymzgn_5pairl"
+    },
+    {
+     "offset": 181,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 229,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6shared9smallsort11insert_tailTNtCs1NrUxebzfzd_2fx2FxAhj14_ENvYB18_NtNtBa_3cmp10PartialOrd2ltECsbcNE7Nymzgn_5pairl"
+    },
+    {
+     "offset": 260,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable14driftsort_mainTNtCs1NrUxebzfzd_2fx2FxAhj14_ENvYBZ_NtNtB8_3cmp10PartialOrd2ltINtNtCslNYArtu3iFV_5alloc3vec3VecBZ_EECsbcNE7Nymzgn_5pairl"
+    },
+    {
+     "offset": 295,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 303,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ]
   }
  ],
  "records": [
@@ -2523,10 +2573,81 @@
      "role": "0x63f0a50"
     }
    ]
+  },
+  {
+   "start": 72479344,
+   "end": 72479651,
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "name": "pair_from_iter",
+   "label": "BTreeSet<(float key, [u8; 20])>::from_iter over a 72-byte iterator: collect, inlined insertion sort calling insert_tail, bulk build",
+   "source_offset": 5296,
+   "source_body_sha256": "b80fa052daae51b2793214b53e0c99e820c01c984c0b3fb4fa04ab5107d59683",
+   "target_body_sha256": "d8dda0d0fd766096a9026a546d0ac78efafb263d04546f4c00076ecb5b254aa1",
+   "bytes": 307,
+   "equal_outside_operands": 279,
+   "relocations": [
+    {
+     "offset": 71,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x3db2850",
+     "role": "0x3db2850"
+    },
+    {
+     "offset": 137,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x3900110",
+     "role": "0x3900110"
+    },
+    {
+     "offset": 181,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4a0",
+     "role": "0x635de30"
+    },
+    {
+     "offset": 229,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x4363680",
+     "role": "0x4363680"
+    },
+    {
+     "offset": 260,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64e90f8",
+     "role": "0x36ea2c0"
+    },
+    {
+     "offset": 295,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4a0",
+     "role": "0x635de30"
+    },
+    {
+     "offset": 303,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x63f0a50",
+     "role": "0x63f0a50"
+    }
+   ]
   }
  ],
  "controls": {
-  "byte_flips_rejected": 7961,
-  "omitted_operands_rejected": 159
+  "byte_flips_rejected": 8268,
+  "omitted_operands_rejected": 166
  }
 }

@@ -204,3 +204,40 @@ addrs2 codegen-units=4: 496 bytes against 486 at 0x5346420, differs
 addrs2 codegen-units=5: 496 bytes against 486 at 0x5346420, differs
 addrs2 codegen-units=6: 496 bytes against 486 at 0x5346420, differs
 addrs2 codegen-units=7: 496 bytes against 486 at 0x5346420, differs
+$ python3 verify.py --write   (2026-12-22, after adding the fx, pairl and pairb probe crates)
+two clean builds agree, 5603 compiled bytes
+0x5345600 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346320 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346940 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5346ee0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347370 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347860 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x5347ce0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x53482d0 244 bytes, 216 equal outside 7 operands: BTreeSet<16-byte enum key>::from_iter: collect, sort, bulk build
+0x53e8770 627 bytes, 615 equal outside 3 operands: insertion_sort_shift_left for 16-byte enum key with offset 1 and the comparator folded in
+0x451d490 425 bytes, 389 equal outside 9 operands: BTreeSet<[u8; 20]>::from_iter: collect, sort, bulk build
+0x451d7f0 425 bytes, 389 equal outside 9 operands: BTreeSet<[u8; 20]>::from_iter: collect, sort, bulk build
+0x5346dd0 268 bytes, 240 equal outside 7 operands: BTreeSet<&u64>::from_iter over an 80-byte iterator: collect, sort, bulk build
+0x5348e90 268 bytes, 240 equal outside 7 operands: BTreeSet<&u64>::from_iter over an 80-byte iterator: collect, sort, bulk build
+0x5346a40 403 bytes, 367 equal outside 9 operands: BTreeSet<[u8; 4]>::from_iter (big-endian byte order, as Ipv4Addr) over a 72-byte iterator: collect, sort, bulk build
+0x5349480 403 bytes, 367 equal outside 9 operands: BTreeSet<[u8; 4]>::from_iter (big-endian byte order, as Ipv4Addr) over a 72-byte iterator: collect, sort, bulk build
+0x5345ca0 247 bytes, 215 equal outside 8 operands: BTreeSet<&u32>::from_iter over a 160-byte iterator: collect, sort, bulk build
+0x5346be0 489 bytes, 465 equal outside 6 operands: BTreeSet<u64>::from_iter over an 80-byte iterator: collect, inlined insertion sort, bulk build
+0x5346fe0 489 bytes, 465 equal outside 6 operands: BTreeSet<u64>::from_iter over an 80-byte iterator: collect, inlined insertion sort, bulk build
+0x5346040 468 bytes, 440 equal outside 7 operands: BTreeSet<u64>::from_iter over a 152-byte iterator: collect, inlined insertion sort, bulk build
+0x53483d0 468 bytes, 440 equal outside 7 operands: BTreeSet<u64>::from_iter over a 152-byte iterator: collect, inlined insertion sort, bulk build
+0x5345a40 602 bytes, 574 equal outside 7 operands: BTreeSet<u64>::from_iter over the first u64 of 32-byte slice rows: collect, inlined insertion sort, bulk build
+0x5346790 427 bytes, 391 equal outside 9 operands: BTreeSet<[u8; 20]>::from_iter over a 96-byte iterator: collect, sort, inlined bulk build
+0x451f270 307 bytes, 279 equal outside 7 operands: BTreeSet<(float key, [u8; 20])>::from_iter over a 72-byte iterator: collect, inlined insertion sort calling insert_tail, bulk build
+23 functions, 8268 bytes; {'byte_flips_rejected': 8268, 'omitted_operands_rejected': 166}
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x44dcd90 --stop-address=0x44dcf71 artifacts/node/115/hl-node | grep call | cut -c1-40   (2026-12-22, the one caller)
+ 44dce06:	call   3c6dc40 <_ZNKSt5ctypeIc
+ 44dceb5:	call   3dbd970 <_ZNKSt5ctypeIc
+ 44dcef1:	call   457c740 <_ZNKSt5ctypeIc
+ 44dcf38:	call   451f270 <_ZNKSt5ctypeIc
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x37131a0 --stop-address=0x37132f8 artifacts/node/115/hl-node | grep 44dcd90 | cut -c1-40   (its caller)
+ 371320f:	call   44dcd90 <_ZNKSt5ctypeIc
+$ zcat research/work-items/RE-001-node115-function-owners/owners.tsv.gz | grep -E ^0x37131a0
+0x37131a0	0x37132f8	344	0	lead	crate:rayon	library-location	Locations of crate:rayon		
+$ zcat research/work-items/RE-001-node115-function-owners/owners.tsv.gz | grep -E ^0x451f270
+0x451f270	0x451f3a3	307	0	lead	crate:rayon	callers-dependency	all 1 callers		
