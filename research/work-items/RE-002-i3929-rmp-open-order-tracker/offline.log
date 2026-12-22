@@ -1,0 +1,25 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-002-i3929-rmp-open-order-tracker/verify.py --build DIR/b/1 --write
+built 1016 functions; 8 target functions agree
+replay {"bytes": 5013, "direct_calls": 64, "direct_calls_same_callee_size": 34, "distinct_bodies": 3, "functions": 8, "raw_equal": 4690}
+controls rejected {"dropped_relocation": 8, "flipped_byte": 24, "shifted_start": 8}
+$ python3 research/work-items/RE-002-i3929-rmp-open-order-tracker/verify.py --build DIR/b/2
+built 1016 functions; 8 target functions agree
+stored records reproduced by this build: 8 of 8
+replay {"bytes": 5013, "direct_calls": 64, "direct_calls_same_callee_size": 34, "distinct_bodies": 3, "functions": 8, "raw_equal": 4690}
+controls rejected {"dropped_relocation": 8, "flipped_byte": 24, "shifted_start": 8}
+$ python3 research/work-items/RE-002-i3929-rmp-open-order-tracker/verify.py --build DIR/b/one-unit --control one-unit
+built 662 functions; 0 target functions agree
+control one-unit reproduces 0 of 8 stored records
+(same packet copied below another root)
+$ python3 research/work-items/RE-002-i3929-rmp-open-order-tracker/verify.py --build DIR/b/3
+built 1016 functions; 8 target functions agree
+stored records reproduced by this build: 8 of 8
+replay {"bytes": 5013, "direct_calls": 64, "direct_calls_same_callee_size": 34, "distinct_bodies": 3, "functions": 8, "raw_equal": 4690}
+controls rejected {"dropped_relocation": 8, "flipped_byte": 24, "shifted_start": 8}
+$ python3 research/work-items/RE-002-i3929-rmp-open-order-tracker/verify.py --register
+replay {"bytes": 5013, "direct_calls": 64, "direct_calls_same_callee_size": 34, "distinct_bodies": 3, "functions": 8, "raw_equal": 4690}
+controls rejected {"dropped_relocation": 8, "flipped_byte": 24, "shifted_start": 8}
+registered: 8 windows, 5013 bytes; 0 records already registered by other packets; 0 automatic copy entries replaced ( 0 bytes )
+$ overlaps.py
+(no output: no overlapping windows)
