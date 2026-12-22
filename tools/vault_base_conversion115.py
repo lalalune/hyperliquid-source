@@ -1039,6 +1039,12 @@ def row_value(tag=0, div=1, off=0, mult=1, prec=0):
 # --- the independent rule list ----------------------------------------------------------------------------------------------------
 
 def sat_signed(total, delta, loc, log, wrap=False):
+    if type(total) is not int or type(delta) is not int or type(loc) is not str or type(log) is not list or type(wrap) is not bool:
+        raise ValueError('sat_signed requires exact int total/delta, str loc, list log and bool wrap')
+    try:
+        loc.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('sat_signed requires exact int total/delta, str loc, list log and bool wrap')
     result = total + delta
     if INT_MIN <= result <= INT_MAX:
         return result
@@ -1049,6 +1055,12 @@ def sat_signed(total, delta, loc, log, wrap=False):
 
 
 def sat_unsigned(total, delta, loc, log, wrap=False):
+    if type(total) is not int or type(delta) is not int or type(loc) is not str or type(log) is not list or type(wrap) is not bool:
+        raise ValueError('sat_unsigned requires exact int total/delta, str loc, list log and bool wrap')
+    try:
+        loc.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('sat_unsigned requires exact int total/delta, str loc, list log and bool wrap')
     result = total + delta
     if result <= U64:
         return result
