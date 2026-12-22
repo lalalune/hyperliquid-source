@@ -320,7 +320,17 @@ def bind(data, fdes):
 
 
 def _exact_json(value, active=()):
-    if value is None or type(value) in (bool, str, int):
+    if type(value) is str:
+        # A lone surrogate is an exact str but not evidence text:
+        # json.dumps escapes it as \ud800, so render emitted
+        # bytes no strict UTF-8 JSON reader can decode back to
+        # the string the record claims to hold.
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires an exact dict result')
+        return value
+    if value is None or type(value) in (bool, int):
         return value
     if type(value) is list:
         # A cyclic list/dict is made of exact evidence types but is
@@ -340,6 +350,7 @@ def _exact_json(value, active=()):
         for key, item in value.items():
             if type(key) is not str:
                 raise ValueError('render requires an exact dict result')
+            _exact_json(key, active + (id(value),))
             _exact_json(item, active + (id(value),))
         return value
     raise ValueError('render requires an exact dict result')
