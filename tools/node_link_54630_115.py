@@ -143,15 +143,24 @@ class Holder:
 
 def _slot_eq(a, b):
     # Slot values are qwords at node +0xc0; opaque non-integer
-    # stand-ins compare by identity/equality as before. An int
-    # subclass (bool included) is not the exact qword spelling:
-    # its __and__/__eq__ could lie about the stored value.
+    # stand-ins compare without invoking their own __eq__: a
+    # str-subclass spelling whose __eq__ lies (True) made a
+    # divergent slot read as matching the global/previous slot
+    # (and a divergent slot480 value read as its global), so
+    # the walk called the wrong handler / skipped the slot480
+    # function, and an exploding __eq__ crashed raw. Str
+    # spellings compare by value through str.__eq__; any other
+    # opaque token matches only itself. An int subclass (bool
+    # included) is not the exact qword spelling: its
+    # __and__/__eq__ could lie about the stored value.
     if ((isinstance(a, int) and type(a) is not int)
             or (isinstance(b, int) and type(b) is not int)):
         raise ValueError("slot value must be an exact integer")
     if type(a) is int and type(b) is int:
         return a & MASK64 == b & MASK64
-    return a == b
+    if isinstance(a, str) and isinstance(b, str):
+        return str.__eq__(a, b)
+    return a is b
 
 
 def walk_chain(head, global_slot):
