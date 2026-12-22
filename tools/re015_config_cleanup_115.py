@@ -490,6 +490,10 @@ def close_case(result, errno):
 
 
 def template(raw, literal, second_argument=False):
+    if type(raw) is not bytes or type(literal) is not bytes:
+        raise ValueError('template requires exact bytes raw/literal')
+    if type(second_argument) is not bool:
+        raise ValueError('template requires exact bool second_argument')
     tail = b'\xc0\x00' if second_argument else b'\x00'
     expected = b'\xc0' + bytes([len(literal)]) + literal + tail
     require(raw == expected, 'format template bytes changed')
