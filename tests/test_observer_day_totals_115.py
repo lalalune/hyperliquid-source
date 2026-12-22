@@ -161,5 +161,72 @@ class ExactTypeControls(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     fn(*args)
 
+
+
+class ExactTypeControls_pr13302(unittest.TestCase):
+    def test_read_fixed_call_rip_frame_direct_field_render_exact(self):
+        import struct
+        from unittest import mock
+        class HexStr(str):
+            pass
+        class ResultDict(dict):
+            pass
+        code = (b'\xe8' + struct.pack('<i', 0x100 - 5) + b'\x90\x90'
+                + b'\xff\x15' + struct.pack('<i', 0x200 - 13))
+        data = code + b'\x00' * 300
+        secs = [{'type': 1, 'address': 0, 'size': len(data), 'offset': 0, 'name': '.text'}]
+
+        lea = b'\x48\x8d\x35' + struct.pack('<i', 0x300 - 7) + b'\x00' * 100
+        field = b'\x8b' + struct.pack('<i', 0x98) + b'\x00' * 100
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 5, 2), b'\x90\x90')
+            self.assertIsNone(packet.fixed(data, 5, '9090'))
+            self.assertEqual(packet.call_target(data, 0), 0x100)
+            self.assertEqual(packet.call_target(data, 7), 0x200)
+            self.assertEqual(packet.rip_target(lea, 0), 0x300)
+            self.assertEqual(packet.frame_of([{'start': 0, 'end': 16}], 5), (0, 16))
+            self.assertEqual(packet.direct_calls(data, 0x100), [0])
+            self.assertEqual(packet.field_refs(field, 0, len(field), 0x98), [0])
+            for fn, args in ((packet.read_va, (bytearray(data), 5, 2)),
+                             (packet.read_va, (data, 5.0, 2)),
+                             (packet.read_va, (data, 5, True)),
+                             (packet.fixed, (data, 5.0, '9090')),
+                             (packet.fixed, (data, 5, HexStr('9090'))),
+                             (packet.call_target, (bytearray(data), 0)),
+                             (packet.call_target, (data, 0.0)),
+                             (packet.rip_target, (bytearray(lea), 0)),
+                             (packet.rip_target, (lea, 0.0)),
+                             (packet.frame_of, (({'start': 0, 'end': 16},), 5)),
+                             (packet.frame_of, ([{'start': 0, 'end': 16}], 5.0)),
+                             (packet.direct_calls, (bytearray(data), 0x100)),
+                             (packet.direct_calls, (data, float(0x100))),
+                             (packet.field_refs, (bytearray(field), 0, len(field), 0x98)),
+                             (packet.field_refs, (field, 0.0, len(field), 0x98)),
+                             (packet.field_refs, (field, 0, float(len(field)), 0x98)),
+                             (packet.field_refs, (field, 0, len(field), float(0x98)))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
+
+class BindFrameExactTypeControls(unittest.TestCase):
+    def test_bind_frame_exact(self):
+        class FdesList(list):
+            pass
+        class EntryDict(dict):
+            pass
+        self.assertEqual(packet.frame_of([{'start': 0, 'end': 16}], 5), (0, 16))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fn, args in ((packet.frame_of, ([EntryDict(start=0, end=16)], 5)),
+                         (packet.frame_of, ([{'start': True, 'end': 16}], 5)),
+                         (packet.frame_of, ([{'start': 0, 'end': True}], 0)),
+                         (packet.bind, (bytearray(64), [])),
+                         (packet.bind, (bytes(64), FdesList())),
+                         (packet.bind, (bytes(64), ()))) :
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
