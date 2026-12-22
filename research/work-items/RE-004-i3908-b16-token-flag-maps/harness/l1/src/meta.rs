@@ -22,11 +22,11 @@ pub struct SpotMeta {
 impl SpotMeta {
     #[inline]
     pub fn token(&self, token: usize) -> &TokenInfo {
-        self.token_infos.get(token).unwrap()
+        crate::spot_meta::token(&self.token_infos, token)
     }
 
     #[inline]
     pub fn spot(&self, spot: usize) -> &[usize; 4] {
-        &self.spot_infos[spot]
+        crate::spot_meta::spot(&self.spot_infos, spot)
     }
 }
