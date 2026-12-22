@@ -64,6 +64,8 @@ def _expect(data, va, want, message):
 def parse_sections(data):
     """Return (sections, rela) where sections maps name -> (addr, offset, size)
     and rela maps r_offset -> addend for R_X86_64_RELATIVE entries."""
+    if type(data) is not bytes:
+        raise ValueError("parse_sections requires exact bytes data")
     if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
         raise ValueError("not a 64-bit little-endian ELF file")
     (e_shoff,) = struct.unpack_from("<Q", data, 0x28)
