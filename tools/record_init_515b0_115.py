@@ -27,9 +27,13 @@ MASK64 = (1 << 64) - 1
 def _qword(value):
     """Read the record base pointer at native qword width."""
     # Exact int only: an int subclass can lie through __and__
-    # about the base every self-pointer is computed from.
+    # about the base every self-pointer is computed from. The
+    # refusal message is static: formatting the rejected value
+    # with %r let an exploding __repr__ replace the ValueError
+    # with its own exception, in the constructor and again when
+    # _check_state re-reads a mutated base.
     if type(value) is not int:
-        raise ValueError("base is not a qword pointer: %r" % (value,))
+        raise ValueError("base is not a qword pointer")
     return value & MASK64
 
 
