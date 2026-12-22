@@ -73,6 +73,15 @@ VALUE_FIXED = {
 def fixed(data, va, expect):
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed requires exact bytes data, int va and str expect')
+    # Canonical pinned spelling only: bytes.fromhex also accepts
+    # ASCII whitespace and uppercase, so '48 8d7b60' / '488D7B60'
+    # passed as the caller instruction even though every pinned
+    # expectation in this module is contiguous lowercase hex, and
+    # the read length len(expect) // 2 then no longer matches the
+    # decoded byte count by construction.
+    if (not expect or len(expect) % 2
+            or any(c not in '0123456789abcdef' for c in expect)):
+        raise ValueError('fixed requires exact canonical lowercase hex expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
