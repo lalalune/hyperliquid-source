@@ -102,12 +102,31 @@ def rel32(va, b, length):
 
 def flags(kind, lhs, rhs):
     """CF/ZF after `ucomisd lhs, rhs` (f64) or unsigned `cmp lhs, rhs` (u64)."""
-    if kind == 'f64' and (math.isnan(lhs) or math.isnan(rhs)):
-        return True, True
+    # The operands are native-width values: an f64 element is an
+    # exact float (True/int spellings aliased 1.0) and a u64 element
+    # an exact qword (True aliased 1, -1 compared below 1 instead of
+    # as the maximum qword, 2**64 escaped the width). An unknown or
+    # str-subclass kind silently fell through to the unsigned arm.
+    if type(kind) is not str or kind not in ('f64', 'u64'):
+        raise ValueError('flags kind must be exact f64 or u64')
+    if kind == 'f64':
+        if type(lhs) is not float or type(rhs) is not float:
+            raise ValueError('f64 operands must be exact floats')
+        if math.isnan(lhs) or math.isnan(rhs):
+            return True, True
+    elif type(lhs) is not int or type(rhs) is not int or not (
+            0 <= lhs <= (1 << 64) - 1 and 0 <= rhs <= (1 << 64) - 1):
+        raise ValueError('u64 operands must be exact qwords')
     return lhs < rhs, lhs == rhs
 
 
 def taken(cc, cf, zf):
+    # CF/ZF are exact bools from flags(): 1/0 spellings returned a
+    # non-bool verdict, a str-subclass cc aliased a mnemonic, and an
+    # unknown cc crashed with a raw KeyError.
+    if type(cc) is not str or cc not in ('jb', 'jae', 'jbe', 'ja') or (
+            type(cf) is not bool or type(zf) is not bool):
+        raise ValueError('taken requires an exact cc and bool CF/ZF')
     return {'jb': cf, 'jae': not cf, 'jbe': cf or zf, 'ja': not (cf or zf)}[cc]
 
 
