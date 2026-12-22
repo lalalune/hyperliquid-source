@@ -49,14 +49,16 @@ def stack_store(data, va):
     require(b[:3] == bytes.fromhex('f20f11'), f'expected movsd store at {va:#x}')
     modrm = b[3]
     require(b[4] == 0x24 and modrm & 0xc7 in (0x44, 0x84), f'expected rsp store at {va:#x}')
-    d = b[5] if modrm & 0xc0 == 0x40 else struct.unpack_from('<i', b, 5)[0]
+    # disp8 is signed (like disp32 and disp() above): 0xf8 is [rsp-8],
+    # not [rsp+248], so sign-extend instead of taking the raw byte.
+    d = disp(b[5:6]) if modrm & 0xc0 == 0x40 else struct.unpack_from('<i', b, 5)[0]
     return (modrm >> 3) & 7, d
 
 
 def stack_load_xmm0(data, va):
     b = code(data, va, 9)
     require(b[:5] in (bytes.fromhex('f20f104424'), bytes.fromhex('f20f108424')), f'expected movsd xmm0,[rsp+d] at {va:#x}')
-    return b[5] if b[3] == 0x44 else struct.unpack_from('<i', b, 5)[0]
+    return disp(b[5:6]) if b[3] == 0x44 else struct.unpack_from('<i', b, 5)[0]
 
 
 def tier_loop(data):
