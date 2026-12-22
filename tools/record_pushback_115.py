@@ -93,6 +93,21 @@ def new_capacity(size):
     return doubled if doubled <= MAX_SIZE else MAX_SIZE
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with AttributeError -- in several paths only after
+    # earlier state had already moved -- instead of the
+    # ValueError every other malformed state gets. Preflight
+    # before any state moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Record:
     """One 48-byte record: (key, a, b)."""
 
@@ -107,6 +122,7 @@ class Record:
         self.storage = storage
 
     def as_tuple(self):
+        _require_fields(self, "key", "a", "b")
         return (self.key, self.a, self.b)
 
     def __eq__(self, other):
@@ -114,6 +130,7 @@ class Record:
                 and self.as_tuple() == other.as_tuple())
 
     def __repr__(self):
+        _require_fields(self, "key", "a", "b")
         return "Record(%r, %#x, %#x)" % (self.key, self.a, self.b)
 
 
@@ -130,6 +147,7 @@ class RecordVector:
         self.capacity = 0
 
     def __len__(self):
+        _require_fields(self, "items")
         return len(self.items)
 
     def _realloc_insert(self, value):
@@ -137,6 +155,10 @@ class RecordVector:
         (string-move semantics: the record values are preserved
         in order), construct the new record at the end, free the
         old buffer, publish the new triple."""
+        _require_fields(self, "items", "capacity")
+        for existing in self.items:
+            _require_fields(existing, "key", "a", "b")
+        _require_fields(value, "key", "a", "b")
         size = len(self.items)
         new_cap = new_capacity(size)
         moved = [Record(r.key, r.a, r.b) for r in self.items]
@@ -149,6 +171,9 @@ class RecordVector:
         """Append exactly one record. Returns 'fast' when spare
         capacity covered it, 'growth' when the realloc-insert
         path ran."""
+        _require_fields(self, "items", "capacity")
+        for existing in self.items:
+            _require_fields(existing, "key", "a", "b")
         # Capacity is the vector-triple qword, re-read exactly so a
         # mutated bool/float spelling refuses before anything appends.
         self.capacity = _exact(self.capacity, "capacity")
