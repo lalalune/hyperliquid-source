@@ -156,5 +156,15 @@ class TestMutexesReset(unittest.TestCase):
         self.assertIn("ALL CHECKS PASSED", proc.stdout)
 
 
+
+class CheckSurrogate1915Test(unittest.TestCase):
+    def test_check_refuses_surrogate_text_1915(self):
+        # Exact str name/detail passed the type gate, so a lone
+        # surrogate printed into the check record as text that
+        # cannot be written as UTF-8 instead of refusing.
+        for name, detail in (('\ud800', ''), ('checked', '\udfff')):
+            with self.assertRaises(TypeError):
+                V.check(name, True, detail)
+
 if __name__ == "__main__":
     unittest.main()
