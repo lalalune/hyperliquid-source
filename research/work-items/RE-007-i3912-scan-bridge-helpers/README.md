@@ -1,4 +1,4 @@
-# RE-007 · 3912: rayon bridge helpers of four IndexMap scans two for_each sweeps and a Vec-of-pairs collect (0x3ebf5a0, 0x3ebf870, 0x3ebfb40, 0x3ec0620, 0x3ec18c0, 0x3ec1a20, 0x3ec10b0)
+# RE-007 · 3912: rayon bridge helpers of four IndexMap scans, three for_each sweeps and a Vec-of-pairs collect (0x3ebf5a0, 0x3ebf870, 0x3ebfb40, 0x3ec0620, 0x3ec18c0, 0x3ec1a20, 0x3ec0880, 0x3ec10b0)
 
 Issue 3912 (found on the action-wire-p03 part list). Target: Linux x86-64 node 115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static analysis only; the node binary was not run.
@@ -6,8 +6,8 @@ Issue 3912 (found on the action-wire-p03 part list). Target: Linux x86-64 node 1
 ## Result (from `offline.log`)
 
 The probe in `probe/` (rustc 1.95.0, ThinLTO, jemalloc, overflow checks, vendored Rayon 1.10.0 / rayon-core 1.12.1,
-indexmap 2.7.1) is `src/node115-risk-deficit-scan` with four added scans, a module `sweep` of two parallel for_each passes, a module `grades` of two filter_map collects and codegen-units 8 for the probe crate.
-It compiles nine `rayon::iter::plumbing::bridge_producer_consumer::helper` bodies. The census over every node 115
+indexmap 2.7.1) is `src/node115-risk-deficit-scan` with four added scans, a module `sweep` of three parallel for_each passes, a module `grades` of two filter_map collects and codegen-units 8 for the probe crate.
+It compiles ten `rayon::iter::plumbing::bridge_producer_consumer::helper` bodies. The census over every node 115
 FDE of the same size finds each only at one address. Every relocation binds consistently (`records.json`).
 
 | node 115 function | Bytes | Equal outside relocation fields | Raw-equal | Component | Calls fold / complete / in_worker | Reached from |
@@ -18,9 +18,10 @@ FDE of the same size finds each only at one address. Every relocation binds cons
 | 0x3ec0620 | 600 | 564/564 | 565/600 | foundation | 0x3915260 / 0x35c3710 / 0x3b90ee0 | par_extend 0x3d9d790, L1Map collect 0x3c6e0e0 |
 | 0x3ec18c0 | 343 | 315/315 | 315/343 | assets | per-value call 0x3674a40 / - / 0x3b91cb0 | driver 0x44732a0 |
 | 0x3ec1a20 | 337 | 309/309 | 309/337 | risk | per-value call 0x3674a40 / - / 0x3b91230 | bridge 0x3ddbb40, risk function 0x3bfa110 |
+| 0x3ec0880 | 359 | 331/331 | 331/359 | exchange | per-entry call 0x3cea900 / - / 0x3b90d40 | outer helper 0x29f90f0, exchange function 0x2bdf8f0 |
 | 0x3ec10b0 | 657 | 621/621 | 621/657 | exchange | consume 0x3876b80 / 0x35c3840 / 0x3b922f0 | with_producer 0x457da80, par_extend 0x3d9dda0, L1Map collect 0x3c6d480 |
 
-6 registered windows, 3,636 B (0x3ebfb40, 0x3ec0620, 0x3ec1a20 and 0x3ec10b0, 2,216 B, newly registered in this revision), dependency `vendored-crates` (rayon generics instantiated for first-party
+7 registered windows, 3,995 B (0x3ec0880, 359 B, newly registered in this revision; 0x3ebfb40, 0x3ec0620, 0x3ec1a20 and 0x3ec10b0 in the previous one), dependency `vendored-crates` (rayon generics instantiated for first-party
 closures), shard `research/byte-windows/i3912-scan-bridge-helpers.json`. Already registered, no credit here: 0x3ec18c0
 (343 B) is compared above but registered from source by RE-004-i3908-retention-entry-layouts
 (node115-retention-entry-layouts-3ec18c0), so check.py leaves it out of the shard; the
@@ -57,6 +58,14 @@ RE-007-node115-risk-deficit-scan.
   copy. 0x3ec1a20 is entered through the out-of-line bridge 0x3ddbb40 (risk lead, not compared here), called from
   0x3bfa110, which the owner table proves as risk.
 
+- 0x3ec0880 is the same for_each shape over buckets of 0x98 bytes, but its loop copies the 20-byte key (bucket +0x80)
+  to the stack and calls 0x3cea900 (934 B, not compared; owner table: foundation lead by inventory) with the value
+  (bucket +0) in rdi, the address of the key copy in rsi and one pointer loaded once from the closure in rdx. Its only
+  direct callers are rayon-core job bodies and 0x29f90f0 (525 B, not compared, on vendored-crates part lists), a
+  helper over a slice of 0x510-byte elements that runs the inner bridge on the map whose entries pointer and length
+  are at element +0x68/+0x70 and passes the element address as the captured pointer. 0x29f90f0 is called from
+  0x2bdf8f0 (exchange lead in the owner table, 46,769 B) at 0x2be43dd on a Vec read from +0x7c8/+0x7d0 of its state,
+  so 0x3ec0880 is registered under exchange. Which exchange field and which callee semantics are inferences left open.
 - 0x3ec10b0 walks a Vec of 16-byte items, (&key, &value) pairs, and calls the out-of-line FilterMapFolder::consume
   0x3876b80 for each. That consume (441 B, not compared) pushes 22-byte rows of alignment 1: the 20-byte key and two
   bytes. Its caller 0x457da80 is rayon vec::IntoIter::with_producer (registered); par_extend 0x3d9dda0 is called from
@@ -80,7 +89,10 @@ RE-007-node115-risk-deficit-scan.
 - `codegen-units = 8` for the probe crate is a build device. With four scans the first revision needed 9; adding
   `rows3_all` moved the unit split, and in the second sweep at the end of `offline.log` only 8 reproduces the five
   scan helpers (all other counts tried give none). The `sweep` module was added after that sweep, at 8, and all
-  seven helpers still match (`offline.log`). A probe with only module `sweep` (no state crate, no scans) inlined the
+  seven helpers still match (`offline.log`). The third pass `mark_keyed` (for 0x3ec0880) was added at 8 as well and all
+  eight helpers match (last section of `offline.log`); the codegen-unit sweep was not repeated for it. A nested stand-in
+  (outer Vec of 0x510-byte elements, to build 0x29f90f0 too) moved the unit split: 0x3ec0620 came out 674 B and the
+  outer helper 438 B against 525 (unlogged scratch observation), so the flat pass is kept. A probe with only module `sweep` (no state crate, no scans) inlined the
   thread-local access into the helpers (unlogged scratch observation). The first sweep, for the first revision, is kept below it.
 
 ## Replay

@@ -21,6 +21,11 @@
 //! that the closure captures by reference; it rebuilds an enum whose niche is the capacity of a Vec of
 //! 24-byte elements, the other variant a BTreeMap. Value types, field names and the body of
 //! `retain_since` are stand-ins of the observed sizes and offsets; `retain_since` is not compared.
+//! A third pass (node 115 0x3ec0880: buckets of 0x98 bytes, value at 0, key at 0x80) calls one
+//! out-of-line function (node 115 0x3cea900) with the value, the key by value and one captured
+//! reference. The key is copied to the stack before each call, so the callee does not leave its key
+//! argument read-only; `mark_since` lets it escape through black_box for that reason. Its body is a
+//! stand-in and is not compared.
 //! Build device: codegen-units = 8 for this crate (13 in the source crate). With the five scans and the two sweeps, the
 //! other counts tried (1 to 7, 9 to 14, 16, 20, 24, 32; sweep in the packet offline.log) give different
 //! inlining in these helpers.
@@ -202,6 +207,28 @@ pub mod sweep {
         retain_since(own, t);
         m.par_values_mut().for_each(|v| retain_since(&mut v.recent, t));
     }
+
+    pub struct Mark {
+        pub at: u64,
+        pub by: User,
+    }
+
+    #[inline(never)]
+    pub fn mark_since(r: &mut Recent, user: User, m: &Mark) {
+        if *std::hint::black_box(&user) == m.by {
+            retain_since(r, m.at as u32);
+        }
+    }
+
+    #[repr(C)]
+    pub struct Keyed {
+        pub recent: Recent,
+        pub tail: [u64; 11],
+    }
+
+    pub fn mark_keyed(map: &mut IndexMap<User, Keyed>, m: &Mark) {
+        map.par_iter_mut().for_each(|(k, v)| mark_since(&mut v.recent, *k, m));
+    }
 }
 
 pub mod grades {
@@ -284,6 +311,10 @@ fn main() {
     let b: Option<(&mut sweep::Recent, &mut indexmap::IndexMap<sweep::User, sweep::Large>)> = black_box(None);
     if let Some((own, b)) = b {
         sweep::retain_large(own, b, t);
+    }
+    let c: Option<(&mut indexmap::IndexMap<sweep::User, sweep::Keyed>, &sweep::Mark)> = black_box(None);
+    if let Some((c, m)) = c {
+        sweep::mark_keyed(c, m);
     }
     let g: Option<(&[grades::Entry], Vec<(&grades::User, &[u64; 7])>, &grades::Ctx)> = black_box(None);
     if let Some((e, p, c)) = g {
