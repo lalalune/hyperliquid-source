@@ -154,6 +154,9 @@ class Memory:
         return int.from_bytes(self.read(addr, n), 'little')
 
     def put(self, addr, value, n):
+        if type(addr) is not int or type(value) is not int \
+                or type(n) is not int:
+            raise EmuError('put requires exact int addr, value and n')
         self.write(addr, (value & ((1 << (8 * n)) - 1)).to_bytes(n, 'little'))
 
 
