@@ -82,6 +82,8 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        if type(va) is not int:
+            raise ValueError('Image.offset requires exact int va')
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
@@ -1242,8 +1244,8 @@ class Harness:
 
     @staticmethod
     def hash_of(key):
-        if type(key) is not int:
-            raise ValueError('hash_of requires exact int key')
+        if type(key) is not int or not 0 <= key <= MASK[8]:
+            raise ValueError('hash_of requires exact int key in u64 range')
         return (key * 0x9E3779B97F4A7C15 + 0x1234) & MASK[8]
 
     def on_find(self, machine):
