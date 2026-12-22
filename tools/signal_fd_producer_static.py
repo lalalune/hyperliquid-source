@@ -178,6 +178,9 @@ def _segments(data):
 
 
 def va2off(data, va):
+    # A float va returned a float offset and a bool va was read as 0 or 1.
+    if type(va) is not int:
+        raise TypeError('va2off requires exact int va')
     for vaddr, offset, filesz in _segments(data):
         if vaddr <= va < vaddr + filesz:
             return offset + (va - vaddr)
