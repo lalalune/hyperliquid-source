@@ -53,7 +53,17 @@ def chunked_array_teardown(holder):
     if type(slots) is not list:
         raise ValueError("slots must be an exact list")
     ops = []
-    for _slot in slots:
+    for slot in slots:
+        # A slot is a chunk-pointer identity: None (the loop has
+        # no null test, so a null slot is still freed) or an
+        # exact non-empty str, as the tests spell slots. A
+        # bool/int/float/bytes slot, an empty string, or a str
+        # subclass with lying equality is not a pointer the
+        # holder can hold, yet each was silently freed as a
+        # 0x200 chunk.
+        if slot is not None and (type(slot) is not str or not slot):
+            raise ValueError(
+                "slot must be a chunk pointer identity: %r" % (slot,))
         ops.append(("free_chunk", CHUNK_SIZE))
     # The tail reads +0x08 only after traversing the slot range,
     # so its presence is required only here.
