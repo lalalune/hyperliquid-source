@@ -43,7 +43,13 @@ def _bytes_like(value, name):
     # Exact buffer spellings only: a bytes/bytearray subclass can
     # lie through __len__/__getitem__ about the character bytes
     # the concatenation reads.
-    if type(value) not in (bytes, bytearray, memoryview) or (
+    # Identity, not tuple membership: a bytes/bytearray subclass
+    # whose metaclass answers __eq__ True for every class passed
+    # `type(value) in (bytes, bytearray, memoryview)` while being
+    # none of them, so its lying __len__/__getitem__ spelled the
+    # character bytes after all.
+    if (type(value) is not bytes and type(value) is not bytearray
+            and type(value) is not memoryview) or (
             type(value) is memoryview and (value.ndim != 1
                                            or not value.c_contiguous)):
         # bytes() compacts a strided view into a string that
