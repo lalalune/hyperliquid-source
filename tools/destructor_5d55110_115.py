@@ -93,13 +93,26 @@ class Node:
         self.str_b = str_b if str_b is not None else StringField("inline")
 
 
-def _check_string(field):
+def _check_string(field, heap_ids=None):
     if type(field) is not StringField:
         raise ValueError("bad string field %r" % (field,))
-    field.delete_size()
+    size = field.delete_size()
+    # One heap StringField spelled in two slots (two of the
+    # fifteen fields, or a node's str_a/str_b, or a node field
+    # and a top-level field) emitted its sized delete twice:
+    # the modelled fields are distinct std::string objects, so
+    # an aliased heap field is a double delete no destructor
+    # run produces. Inline fields emit no delete and stay
+    # shareable. Checked in the validation pass, before any
+    # delete is emitted.
+    if size is not None and heap_ids is not None:
+        if id(field) in heap_ids:
+            raise ValueError("aliased heap string field")
+        heap_ids.add(id(field))
+    return size
 
 
-def _check_list(head, seen):
+def _check_list(head, seen, heap_ids=None):
     # Explicit stack, not recursion on the child link: a child
     # chain deeper than Python's recursion limit used to raise
     # RecursionError during validation, so a well-formed deep
@@ -111,8 +124,8 @@ def _check_list(head, seen):
     while stack:
         kind, node = stack.pop()
         if kind == "after":
-            _check_string(_field(node, "str_b", "node"))
-            _check_string(_field(node, "str_a", "node"))
+            _check_string(_field(node, "str_b", "node"), heap_ids)
+            _check_string(_field(node, "str_a", "node"), heap_ids)
             stack.append(("list", _field(node, "next", "node")))
             continue
         if node is None:
@@ -177,11 +190,12 @@ def destroy_object(obj):
             any(type(offset) is not int for offset in obj["strings"]):
         raise ValueError("strings must carry exactly the fifteen "
                          "string fields")
+    heap_ids = set()
     for offset in STRING_OFFSETS:
-        _check_string(obj["strings"][offset])
+        _check_string(obj["strings"][offset], heap_ids)
     seen = set()
-    _check_list(obj["teardown_list"], seen)
-    _check_list(obj["inline_list"], seen)
+    _check_list(obj["teardown_list"], seen, heap_ids)
+    _check_list(obj["inline_list"], seen, heap_ids)
     deletes = []
     seen = set()
     _destroy_list(obj["teardown_list"], deletes, seen)
