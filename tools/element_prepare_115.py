@@ -21,7 +21,7 @@ MASK32 = (1 << 32) - 1
 
 def _exact(value, name="field"):
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        raise ValueError("%s is not an exact integer" % name)
     return value
 
 
