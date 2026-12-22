@@ -342,6 +342,11 @@ def build_iterator_seek_payload(cf_id, key, lower_bound=b"",
     EncodeTrace, so the map value is visible only as these 8
     payload bytes.
     """
+    if type(cf_id) is not int:
+        raise ValueError("cf_id must be an exact int")
+    key = _checked_bytes(key, "key")
+    lower_bound = _checked_bytes(lower_bound, "lower_bound")
+    upper_bound = _checked_bytes(upper_bound, "upper_bound")
     payload_map, _c1 = set_payload_map(0, K_ITER_CF_ID)
     payload_map, _c2 = set_payload_map(payload_map, K_ITER_KEY)
     if lower_bound:
