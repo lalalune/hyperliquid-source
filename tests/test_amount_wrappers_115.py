@@ -138,6 +138,26 @@ def main():
     return 0
 
 
+
+def test_refuses_malformed_input_0545():
+    # Malformed input passed unchecked, so the outcome carried
+    # text that cannot be written as UTF-8 (or died raw)
+    # instead of refusing the input itself.
+    import types
+    import amount_wrappers_115 as tool
+    _img = types.SimpleNamespace(text_va=0x1000, text_off=0x40)
+    _data = bytes(0x50)
+    for args in (('\ud800', _img, []), (_data, _img, [('\ud800', 0, 1)]),
+                 (_data, _img, [(0x0fff, 0, 1)]), (_data, _img, [(0x1010, 0, 256)]),
+                 (_data, _img, [(0x1010, -1, 1)])):
+        try:
+            tool.patch_bytes(*args)
+        except tool.Error:
+            pass
+        else:
+            raise AssertionError('patch_bytes accepted %r' % (args,))
+    assert tool.patch_bytes(_data, _img, [(0x1000, 0, 7)])[0x40] == 7
+    assert tool.patch_bytes(_data, _img, []) == _data
 if __name__ == "__main__":
     raise SystemExit(main())
 
