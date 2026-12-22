@@ -882,6 +882,11 @@ def metric_count_model(old):
 
 def outcome_model(tag, subtag, auxiliary_word, payload):
     """Selected caller tag branches only; backend provenance is not inferred."""
+    require(type(tag) is int and type(subtag) is int
+            and type(auxiliary_word) is int,
+            'outcome_model requires exact int tag/subtag/auxiliary_word')
+    require(type(payload) is bytes,
+            'outcome_model requires exact bytes payload')
     require(tag in (0, 1, 2), 'unsupported tag')
     require(0 <= subtag < 1 << 64 and 0 <= auxiliary_word < 1 << 64,
             'invalid selected result inputs')
