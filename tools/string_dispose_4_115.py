@@ -59,6 +59,22 @@ def _field(obj, name, label):
         raise ValueError("%s is missing field %r" % (label, name)) from None
 
 
+def _field_at(fields, offset):
+    """Field at an exact-int offset key, refusing alias keys.
+
+    A float or int-subclass key (248.0, K(0xf8)) hashes and
+    compares equal to the native offset, so ``offset in fields``
+    accepted it as the modelled slot even though every other
+    modelled value here is exact-typed. Match on the key's exact
+    type instead of dict equality, which also keeps a hostile
+    extra key's __eq__ out of the lookup.
+    """
+    for key, field in fields.items():
+        if type(key) is int and key == offset:
+            return field
+    raise ValueError("missing string field %#x" % offset)
+
+
 class StringField:
     """One 32-byte string field: pointer token, capacity, inline flag.
 
@@ -91,8 +107,7 @@ class Record:
         if type(fields) is not dict:
             raise ValueError("fields must be an exact dict")
         for offset in FIELD_OFFSETS:
-            if offset not in fields:
-                raise ValueError("missing string field %#x" % offset)
+            _field_at(fields, offset)
         self.fields = fields
 
 
@@ -118,9 +133,7 @@ def dispose_record_strings(record):
         raise ValueError("record must be an exact Record with an exact fields dict")
     plan = []
     for offset in FIELD_OFFSETS:
-        if offset not in fields:
-            raise ValueError("missing string field %#x" % offset)
-        field = fields[offset]
+        field = _field_at(fields, offset)
         if type(field) is not StringField:
             raise ValueError("field must be an exact StringField")
         inline = _field(field, "inline", "StringField")
