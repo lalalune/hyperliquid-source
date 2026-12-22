@@ -36,6 +36,10 @@ def corrupt_and_run(name, mutate):
         import shutil
         shutil.copytree(PACKET, td / "research" / PACKET.name)
         shutil.copy(TOOL, td / "tools" / TOOL.name)
+        identity = ROOT / "tests" / "test_node115_lu_timed_wait_identity.py"
+        if identity.exists():
+            (td / "tests").mkdir()
+            shutil.copy(identity, td / "tests" / identity.name)
         shutil.copy(NODE, td / "artifacts" / "node" / "115" / "hl-node")
         mutate(td / "research" / PACKET.name)
         return run_verifier(td, td / "tools" / TOOL.name)
