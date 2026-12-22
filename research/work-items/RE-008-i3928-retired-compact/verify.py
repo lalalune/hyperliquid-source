@@ -164,6 +164,9 @@ def stable(symbol):
     if re.fullmatch(r"anon\.[0-9a-f]{32}\.[0-9]+(?:\.llvm\.[0-9]+)?", symbol):
         return "anon." + symbol.split(".")[2]
     symbol = re.sub(r"(?<=\.Lanon\.)[0-9a-f]{32}(?=\.[0-9]+$)", "#", symbol)
+    # Legacy Rust symbols end with a build-specific disambiguator.
+    if symbol.startswith("_ZN"):
+        symbol = re.sub(r"17h[0-9a-f]{16}E$", "E", symbol)
     return re.sub(r"\.llvm\.[0-9]+$", "", portable_name(symbol))
 
 funcs = {stable(k): (b, [dict(f, symbol=stable(f["symbol"])) for f in fields])
