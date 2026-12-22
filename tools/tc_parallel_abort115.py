@@ -41,13 +41,23 @@ ANCHORS = {
     'flat-count-size':0x5b3de97, 'outer-tls-offset':0x5aac31b,
 }
 
+def _exact_bytes(data):
+    # The pinned artifact image is exact bytes (Path.read_bytes()):
+    # a bytearray/memoryview/bytes-subclass spelling is a mutable
+    # or lying view of the image, not the digest-bound subject,
+    # so refuse it before any section/relocation field is read.
+    if type(data) is not bytes:
+        raise ValueError('artifact data must be exact bytes')
+    return data
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
 class Elf:
     def __init__(self, data):
-        self.data = data
+        self.data = _exact_bytes(data)
         self.sections = sections(data)
         self.cies, self.fdes = eh_frame_records(data, self.sections)
         self.relas = []
@@ -263,6 +273,7 @@ def capture(data):
 
 
 def verify(data, expected):
+    _exact_bytes(data)
     if digest(data) != SHA256:
         raise ValueError('wrong complete target digest')
     actual = capture(data)
