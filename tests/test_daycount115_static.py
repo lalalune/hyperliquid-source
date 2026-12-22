@@ -63,3 +63,12 @@ def test_require_exact_bool_and_str_unchanged():
     tool.require(True,'checked fact')
     with pytest.raises(ValueError,match='checked fact'):
         tool.require(False,'checked fact')
+
+def test_require_refuses_surrogate_message_1915():
+    # An exact str holding a lone surrogate passed the type gate,
+    # so the refusal carried text that cannot be written as
+    # UTF-8 instead of refusing the message itself.
+    for ok in (True, False):
+        with pytest.raises(ValueError):
+            tool.require(ok, '\ud800')
+    tool.require(True, 'checked fact')
