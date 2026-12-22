@@ -37,6 +37,9 @@ or behaviour on dangling pointers. A null object raises,
 matching the binary's unconditional read of +0x548.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 FORMAT_STRING = "[%s:774] STATISTICS:\n %s"
 FILE_STRING = "db/db_impl/db_impl.cc"
 EMIT_LEVEL = 1
@@ -74,8 +77,9 @@ def _pointer(value, name):
 
     An exact integer is masked to 64 bits (a wide zero is the
     null pointer); opaque tokens pass through unchanged. A
-    bool/float/complex or int/str-subclass spelling must not
-    alias a pointer value: False/0.0 compared as a live
+    bool/float/complex/Decimal/Fraction or int/str-subclass
+    spelling must not alias a pointer value: False/0.0/
+    Decimal(0)/Fraction(0) compared as a live
     +0x548 slot and reached produce, and a wide integer
     reached produce/emit with bits above bit 63 intact.
     """
@@ -84,7 +88,8 @@ def _pointer(value, name):
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
-    if isinstance(value, (int, str, float, complex)) \
+    if isinstance(value, (int, str, float, complex, Decimal,
+                          Fraction)) \
             and type(value) is not str:
         raise ValueError("%s must be an exact qword pointer: %r"
                          % (name, value))

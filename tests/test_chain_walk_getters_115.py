@@ -287,6 +287,27 @@ def test_sentinels_pinned_and_out_survives_handler():
     assert run(node(1, 7)) == (1, 7)
 
 
+def test_handler_decimal_fraction_results_refused():
+    # Decimal/Fraction compare equal to qwords (Decimal(0) and
+    # Fraction(0) to null, Decimal(1)/Fraction(1) to 1), so like
+    # bool/float/complex they must refuse with out untouched
+    # instead of being stored as opaque tokens.
+    from decimal import Decimal
+    from fractions import Fraction
+    for bad in (Decimal(0), Decimal(1), Fraction(0, 1),
+                Fraction(1, 1)):
+        out = ["untouched"]
+        try:
+            run_getter(outer(node(1, bad)), 0x70, out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "Decimal/Fraction handler result accepted: %r" % (bad,))
+        assert out == ["untouched"]
+    assert run(node(1, 7)) == (1, 7)
+
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
