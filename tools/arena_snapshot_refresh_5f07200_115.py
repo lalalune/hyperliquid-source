@@ -67,9 +67,13 @@ def snapshot_refresh(obj):
     # the size gate with a shorter real buffer, and take the first
     # copies before struct.error leaves a half-refreshed snapshot.
     if type(obj) is not bytearray or len(obj) < OBJECT_MIN_SIZE:
+        # Static refusal: rendering obj with %r lets a hostile
+        # __repr__ raise in place of this ValueError or return a
+        # lone surrogate that makes the message unencodable, and
+        # dumps a merely-short bytearray's whole contents.
         raise ValueError(
-            "object must be a bytearray of at least %#x bytes: %r"
-            % (OBJECT_MIN_SIZE, obj))
+            "object must be a bytearray of at least %#x bytes"
+            % OBJECT_MIN_SIZE)
     for src, dst in COPIES:
         _store_qword(obj, dst, _load_qword(obj, src))
     return None
