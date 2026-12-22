@@ -220,6 +220,12 @@ def half_even(q, r, t):
     _exact_count(r, "remainder")
     if type(t) is not int or t < 1:
         raise cpu.ToolError("divisor must be an exact positive integer")
+    # q/r spell a divmod result, so r < t always: a remainder at or
+    # above the divisor is a quotient/remainder pair no division
+    # produces, and rounding it here aliases a different value
+    # (half_even(0, 15, 10) returned 1 for the value 1.5).
+    if r >= t:
+        raise cpu.ToolError("remainder must be below the divisor")
     return q + (1 if 2 * r > t or (2 * r == t and q & 1) else 0)
 
 
@@ -284,6 +290,24 @@ def spec_scaler(flags, hi, lo, mid, mode, digits, mut=()):
     _exact_scaler_args(flags, hi, lo, mid, mode, digits)
     if type(mut) is not tuple or any(type(item) is not str for item in mut):
         raise cpu.ToolError("mutations must be an exact tuple of names")
+    # A mutation name the spec does not implement was silently
+    # ignored, so a misspelled control ran the unmutated spec and
+    # could be reported as a detected wrong specification that was
+    # never exercised; duplicates and mutually exclusive names
+    # likewise collapsed to whichever spelling the branches below
+    # happen to test first. Only the implemented names, each once,
+    # with no conflicting pair, spell a mutation.
+    if (len(set(mut)) != len(mut)
+            or any(item not in MUTANTS for item in mut)
+            or any(sum(item in mut for item in group) > 1
+                   for group in (("digits_20", "digits_18"),
+                                 ("round_half_up", "round_floor",
+                                  "round_ceil"),
+                                 ("tol_1e2", "tol_1e4"),
+                                 ("never_touch", "always_touch"),
+                                 ("limit_plus1", "limit_minus1",
+                                  "limit_u64")))):
+        raise cpu.ToolError("mutations must name implemented mutants once")
     max_digits = 20 if "digits_20" in mut else 18 if "digits_18" in mut else 19
     if digits > max_digits:
         return ("err",), 0
