@@ -227,3 +227,43 @@ class RipExactTests(_ut.TestCase):
         self.assertEqual(ns['_rip'](b'\x01\x00\x00\x00', 0, 0x1000, 7, 0), 0x1008)
         self.assertEqual(ns['_rip8'](b'\x01', 0, 0x1000, 7, 0), 0x1008)
 
+
+
+class ReadPinExactTests(_ut.TestCase):
+    def _load(self):
+        src = (_Path(__file__).resolve().parents[1] / "tools" / "flag_group_format_static.py").read_text()
+        tree = _ast.parse(src)
+        nodes = [n for n in tree.body
+                 if isinstance(n, _ast.FunctionDef) and n.name in ("read", "_pin")]
+        assert len(nodes) == 2
+        ns = {"sections": lambda data: [
+            {"type": 1, "address": 0x1000, "size": 16, "offset": 0}]}
+        exec(compile(_ast.Module(body=nodes, type_ignores=[]),
+                     "flag_group_format_static.py", "exec"), ns)
+        return ns
+
+    def test_read_exact_and_bounded(self):
+        ns = self._load()
+        data = bytes(range(16))
+        for args in [(data, True, 4), (data, 0x1000, True),
+                     (data, 0x1000, -1), (data, 0x1000, 0),
+                     (_B(data), 0x1000, 4), (data[:4], 0x1000, 8)]:
+            with self.assertRaises(ValueError):
+                ns["read"](*args)
+        self.assertEqual(ns["read"](data, 0x1000, 4), (0, bytes(range(4))))
+        self.assertEqual(ns["read"](bytearray(data), 0x1002, 2),
+                         (2, bytes([2, 3])))
+
+    def test_pin_exact_and_no_wrap(self):
+        ns = self._load()
+        body = b"\x00\x01\x02\x03"
+        # va<base wrapped to the tail bytes 02 03 and passed.
+        for args in [(body, 0x1002, 0x1000, "0203", "site"),
+                     (body, True, 0x1000, "00", "site"),
+                     (body, 0x1000, True, "00", "site"),
+                     (_B(body), 0x1000, 0x1000, "00", "site"),
+                     (body, 0x1000, 0x1004, "00", "site"),
+                     (body, 0x1000, 0x1000, "", "site")]:
+            with self.assertRaises(ValueError):
+                ns["_pin"](*args)
+        self.assertIsNone(ns["_pin"](body, 0x1000, 0x1001, "0102", "site"))
