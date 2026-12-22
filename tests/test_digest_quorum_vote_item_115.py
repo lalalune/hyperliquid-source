@@ -100,5 +100,24 @@ class DigestQuorumVoteItemTests(unittest.TestCase):
             packet.bind(self.data, [f for f in self.fdes if f['start'] != packet.UPDATE_B])
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        class ResultDict(dict): pass
+        class Targets(list): pass
+        class FdesList(list): pass
+        for fn, args in ((packet.fixed, (bytearray(64), 0, '00')),
+                         (packet.fixed, (bytes(64), True, '00')),
+                         (packet.call_census, (bytearray(64), [0x1000])),
+                         (packet.call_census, (bytes(64), Targets([0x1000]))),
+                         (packet.call_census, (bytes(64), [True])),
+                         (packet.twin_diff, (bytearray(64), [])),
+                         (packet.twin_diff, (bytes(64), FdesList())),
+                         (packet.render, (ResultDict(a=1),))):
+            with self.assertRaises(ValueError):
+                fn(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
+
 if __name__ == '__main__':
     unittest.main()
