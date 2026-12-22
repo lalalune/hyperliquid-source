@@ -80,7 +80,11 @@ def _bytes_like(value, name):
     # never one contiguous buffer. Exact bytes/bytearray and
     # a one-dimensional contiguous byte memoryview are the
     # shapes the native pointer/length pair can name.
-    if type(value) in (bytes, bytearray):
+    # Identity, not tuple membership: `type(value) in (bytes,
+    # bytearray)` compares the class with ==, so a lying metaclass
+    # whose __eq__ always returns True passes the gate and then
+    # spells the buffer through __bytes__.
+    if type(value) is bytes or type(value) is bytearray:
         return bytes(value)
     if type(value) is memoryview:
         if value.format not in (None, "B", "b") or value.ndim != 1 \
