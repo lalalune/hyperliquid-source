@@ -174,5 +174,18 @@ class EnumEntry115(unittest.TestCase):
         self.assertEqual(measure['cases'], summary['cases'])
 
 
+
+class RiskOutcomeEnumEntrySurrogateRender1845Test(unittest.TestCase):
+    def test_render_refuses_surrogate_text_1845(self):
+        # Exact str cells were accepted without a UTF-8 check,
+        # so a lone surrogate in a controls/sample/paths cell
+        # rendered into a TSV cell that cannot be written as
+        # UTF-8 instead of refusing.
+        for bad in ({'controls': [('\ud800', 1)]},
+                    {'sample': [('x', 0, 0, '\udfff', 'y', 0, 0, True)]},
+                    {'paths': {('\ud800', 0, 0, 'x', None): 1}}):
+            with self.assertRaises(ValueError):
+                tool.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
