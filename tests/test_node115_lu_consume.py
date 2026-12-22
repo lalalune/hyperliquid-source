@@ -174,5 +174,25 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaises(SystemExit):
             TOOL_MOD.fail("checked fact")
 
+
+class ElfSectionsExactBytesTests(_ut.TestCase):
+    def _elf(self):
+        data = bytearray(256)
+        struct.pack_into("<Q", data, 0x28, 64)
+        struct.pack_into("<HHH", data, 0x3A, 64, 1, 0)
+        struct.pack_into("<IIQQQQ", data, 64, 0, 0, 0, 0x1000, 128, 16)
+        data[128:135] = b"\x00.text\x00"
+        return bytes(data)
+
+    def test_elf_sections_requires_exact_bytes(self):
+        data = self._elf()
+        class BytesSubclass(bytes):
+            pass
+        for bad in (bytearray(data), memoryview(data), BytesSubclass(data),
+                    "", 0, None):
+            with self.assertRaisesRegex(TypeError, "exact bytes"):
+                TOOL_MOD.elf_sections(bad)
+        self.assertEqual(TOOL_MOD.elf_sections(data), {"": (0x1000, 128, 16)})
+
 if __name__ == "__main__":
     unittest.main()
