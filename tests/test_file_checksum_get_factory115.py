@@ -83,6 +83,50 @@ class GetFactoryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.run_sequence_model(m.initialised_state(0), 'R')
 
+    def test_state_and_ops_must_be_exact_native_spellings(self):
+        # Guard/thread-flag are bytes and counts are dwords: wider,
+        # float, bool or subclass spellings must not alias them.
+        class _Sub(int):
+            pass
+
+        class _LyingStr(str):
+            pass
+
+        for bad in (256, -1, 0.0, True, _Sub(0)):
+            state = m.fresh_state()
+            state['guard'] = bad
+            with self.assertRaises(ValueError):
+                m.call_getter_model(state)
+            self.assertEqual(state['init_runs'], 0)
+        for bad in (256, 1, 'yes', None):
+            with self.assertRaises(ValueError):
+                m.fresh_state(threaded=bad)
+        for bad in (True, -1, 1.0, _Sub(1), (1 << 32) - 1):
+            with self.assertRaises(ValueError):
+                m.initialised_state(bad)
+        state = m.initialised_state(0)
+        state['static_ptr'] = _LyingStr('A')
+        with self.assertRaises(ValueError):
+            m.call_getter_model(state)
+        # Unknown ops are not releases, in model or reference.
+        for ops in ('GX', 'g', 'GR ', b'GR', _LyingStr('GR')):
+            with self.assertRaises(ValueError):
+                m.run_sequence_model(m.fresh_state(), ops)
+            with self.assertRaises(ValueError):
+                m.run_sequence_reference(m.fresh_state(), ops)
+        # The dword increment wraps like the native addl.
+        state = m.initialised_state(0)
+        state['use_count'] = (1 << 32) - 1
+        self.assertEqual(m.call_getter_model(state)[2], 0)
+        state = m.initialised_state(0)
+        state['use_count'] = (1 << 32) - 1
+        self.assertEqual(m.call_getter_reference(state)[2], 0)
+        # Exact spellings still model as before.
+        self.assertEqual(m.call_getter_model(m.fresh_state()),
+                         ('A', 'B', 2, True, 'lock'))
+        self.assertEqual(
+            m.run_sequence_model(m.fresh_state(), 'GR')['final_use'], 1)
+
     def test_model_matches_reference_on_all_cases(self):
         cases = m.generate_cases()
         self.assertEqual(len(cases), m.CASE_COUNT)
