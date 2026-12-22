@@ -73,6 +73,26 @@ class DecimalScaleTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             tool.rule_run(dict(entry, target=tool.ENTRY, entries=[(0, 9), (1.0, 8)]))
 
+    def test_unknown_or_inexact_case_keys_rejected(self):
+        # An unknown key was silently ignored, so a misspelled
+        # variant field left the rule unvaried; non-str keys in a
+        # variant died raw with TypeError from ** unpacking.
+        class Key(str):
+            pass
+
+        case = dict(target=tool.POW, name="pow", lo=0, hi=2)
+        self.assertEqual(tool.rule_run(case), ("ret", 100))
+        self.assertEqual(tool.rule_run(case, {"hi": 3}), ("ret", 1000))
+        for bad in (dict(case, bogus=1), {**case, 1: 2},
+                    {**case, Key("bogus"): 1}, {**case, "\ud800": 1},
+                    {Key("lo"): 0, "target": tool.POW, "hi": 2}):
+            with self.assertRaises(ValueError):
+                tool.rule_run(bad)
+        for variant in ({"hii": 5}, {1: 2}, {Key("hi"): 5},
+                        {"\ud800": 1}):
+            with self.assertRaises(ValueError):
+                tool.rule_run(case, variant)
+
     def test_ladder_limits(self):
         for diff in range(0, 26):
             got, want = self.pair(tool.mkcase(tool.POW, "d%d" % diff, lo=10, hi=10 + diff))
