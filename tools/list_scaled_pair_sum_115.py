@@ -31,9 +31,13 @@ CALLEE = 0x5F09A50
 
 
 def _exact_qword(value, name):
-    if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
-    return value & MASK
+    # Both callee components are qword registers (rax/rdx): a
+    # negative or wider-than-64-bit component cannot be a register
+    # value, so refuse it instead of silently masking it into
+    # range. The refusal is static (no %r of the rejected value).
+    if type(value) is not int or not 0 <= value <= MASK:
+        raise ValueError("%s is not an exact qword" % name)
+    return value
 
 
 def _field(obj, name, what):
