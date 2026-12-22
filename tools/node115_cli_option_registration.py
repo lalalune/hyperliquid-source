@@ -29,6 +29,12 @@ class Image:
         self.cies, self.fdes = eh_frame_records(data, self.sections)
 
     def offset(self, va, size):
+        # bool/float/int-subclass va or size aliased a native qword
+        # address/length (float offsets then failed raw in read()'s
+        # slice); require exact ints within qword width, no wrap.
+        require(type(va) is int and type(size) is int
+                and 0 <= va < 1 << 64 and 0 <= size < 1 << 64
+                and va + size <= 1 << 64, 'unique file-backed VA')
         matches = [s['offset'] + va - s['address'] for s in self.sections
                    if s['type'] != 8 and s['address'] <= va
                    and va + size <= s['address'] + s['size']]
