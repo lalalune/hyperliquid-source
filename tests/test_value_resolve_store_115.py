@@ -324,6 +324,31 @@ def test_pinned_widths_and_exact_hash_slices():
         assert calls == []
 
 
+def test_out_shrunk_by_hash_fn_refused_before_store():
+    # The hash callee can shrink out through its closure after
+    # the pre-resolve check; the store must refuse instead of
+    # regrowing the destroyed slot under slice assignment.
+    for width, shrink_to in ((8, 0), (1, 4)):
+        out = fresh_out()
+
+        def shrink(data, seed, out=out, shrink_to=shrink_to):
+            del out[shrink_to:]
+            return 0x1122334455667788
+
+        try:
+            resolve_and_store(width, out, hash_fn=shrink)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "out shrunk to %d not refused" % shrink_to)
+        assert len(out) == shrink_to
+    # Control: an intact slot still stores on the hash path.
+    out = fresh_out()
+    stored, _ = resolve_and_store(8, out, hash_fn=lambda d, s: 1)
+    assert stored and out[8:] == b"\xaa" * 8
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
