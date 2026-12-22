@@ -1,0 +1,11 @@
+== 2026-12-22 offline rebuild from vendored crates
+The lockfile wanted registry indexmap 2.5.0, hashbrown 0.14.5 and equivalent 1.0.3 (not vendored), so --offline failed with: error: failed to download `hashbrown v0.14.5`.
+Vendored them under src/node115-assets/vendor (crates.io archives; sha256 equal to the lockfile checksums):
+indexmap-2.5.0.crate 68b900aa2f7301e21c36462b170ee99994de34dff39a4a6a528e80e7376d07e5
+hashbrown-0.14.5.crate e5274423e17b7c9fc20b6e7e208532f9b19825d82dfd615708b70edd83df41f1
+equivalent-1.0.3.crate 00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826
+The other registry crates are patched to the vendored copies b18 uses (cc 1.14.0 and find-msvc-tools 0.1.18 are build-script only).
+$ python3 research/work-items/RE-004-node115-wave20-fp-l1-census/census.py --verify --rebuild
+   Compiling hl_w20_fpl1_bin v0.0.0 (research/work-items/RE-004-node115-wave20-fp-l1-census/harness/bin)
+    Finished `release` profile [optimized] target(s) in 30.64s
+PASS: 16/16 complete-FDE windows relocation-qualified, 3991 B (3582/3991 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True

@@ -160,3 +160,7 @@ wave19 precedents, plus one per-package setting:
 Can the `0x294c250`-family perp notional `try_fold` (3 x 455 B, plus the
 `0x2c36770`/`0x2c43ef0`/`0x2c69b70`/`0x2c31910` siblings) be matched once
 `wire_asset_id` (`0x46aae30`) is reconstructed so its perp arm inlines as in the target?
+
+## Offline rebuild (2026-12-22)
+
+The harness lockfile wanted registry indexmap 2.5.0, hashbrown 0.14.5 and equivalent 1.0.3, which no checkout vendored, so `census.py --verify --rebuild` failed offline. Those three crates are now vendored under `src/node115-assets/vendor` (crates.io archives whose sha256 equals the lockfile checksums), and the harness patches every registry crate to a vendored copy. The offline rebuild passes with the same 3582/3991 raw-equal bytes (offline.log). Known open item: the operand-content audit (tools/operand_audit_115.py) finds invented panic files in 10 of the 11 windows (for example l1/src/qtys.rs where node 115 has l1/src/qtys/impl_ntl.rs:682:1, and l1/src/dex.rs where it has l1/src/books.rs:14:16).
