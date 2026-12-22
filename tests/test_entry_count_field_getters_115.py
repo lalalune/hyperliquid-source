@@ -236,6 +236,33 @@ def test_exact_documented_key_sets():
     assert guarded_field_getter({"ptr": 1, "sentinel": 1}) == (1, 0)
 
 
+def test_rejected_field_repr_never_runs():
+    # The exact-int rejection must not format the rejected value:
+    # a subclass __repr__ that raises would escape as RuntimeError
+    # instead of ValueError, and one returning a lone surrogate
+    # would make the error message unencodable.
+    class RaisingReprInt(int):
+        def __repr__(self):
+            raise RuntimeError("repr boom")
+
+    class SurrogateReprFloat(float):
+        def __repr__(self):
+            return "\ud800"
+
+    for bad in (RaisingReprInt(1), SurrogateReprFloat(1.5)):
+        for make in (lambda: signed_field_getter({"f1438": bad}),
+                     lambda: field_770_getter({"f770": bad}),
+                     lambda: count_getter(
+                         {"sub30": {"begin": 0, "end": bad}})):
+            try:
+                make()
+            except ValueError as error:
+                str(error).encode("utf-8")
+            else:
+                raise AssertionError("malformed field did not raise")
+    assert field_770_getter({"f770": 42}) == (1, 42)
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
