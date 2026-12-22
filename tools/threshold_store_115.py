@@ -115,6 +115,16 @@ def _exact_array(value, name):
         raise ThresholdStoreError("%s must be an exact list" % name)
     return value
 
+def _exact_record(record):
+    # A scan record is the documented 16-byte pair, spelled as an
+    # exact 2-tuple: a list/dict spelling or a tuple subclass reads
+    # its fields through its own __getitem__, and a longer tuple
+    # carries a third field the native record does not have.
+    if type(record) is not tuple or len(record) != 2:
+        raise ThresholdStoreError(
+            "scan record must be an exact pair: %r" % (record,))
+    return record
+
 
 def make_obj(f28=0, f30=0, coll_size=0, coll_inline=None,
              coll_heap=None, coll_heap_capacity=0,
@@ -201,10 +211,7 @@ def recompute(obj):
                 raise ThresholdStoreError(
                     "scan index %d past scan heap array" % i)
             record = obj["scan_heap"][j]
-        try:
-            element = record[1]
-        except (TypeError, IndexError):
-            raise ThresholdStoreError("scan record is not a pair: %r" % (record,))
+        element = _exact_record(record)[1]
         if element is None:
             raise ThresholdStoreError("scan record element is null")
         if type(element) is not dict:
@@ -247,10 +254,7 @@ def recompute(obj):
                 raise ThresholdStoreError(
                     "scan index %d past scan heap array" % i)
             record = obj["scan_heap"][j]
-        try:
-            element = record[1]
-        except (TypeError, IndexError):
-            raise ThresholdStoreError("scan record is not a pair: %r" % (record,))
+        element = _exact_record(record)[1]
         if element is None:
             raise ThresholdStoreError("scan record element is null")
         if type(element) is not dict:
