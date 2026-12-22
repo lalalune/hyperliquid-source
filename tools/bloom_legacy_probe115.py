@@ -222,7 +222,8 @@ def sext8(b):
 
 def hash32(data, seed=SEED, mut=()):
     """Model of 0x61c34a0 (hash(data, len, seed))."""
-    if type(data) not in (bytes, bytearray, memoryview) or (
+    if (type(data) is not bytes and type(data) is not bytearray
+            and type(data) is not memoryview) or (
             type(data) is memoryview and (data.ndim != 1
                                           or not data.c_contiguous
                                           or data.itemsize != 1)):
