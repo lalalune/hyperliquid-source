@@ -1,0 +1,61 @@
+"""Recheck the node #115 L1Map result drop-glue windows with a by-value io::Error drop against the captured bytes."""
+import hashlib
+import importlib.util
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+HERE = ROOT / "research/work-items/RE-001-node115-p06-dropglue-byval"
+spec = importlib.util.spec_from_file_location("dropglue_match", HERE / "match.py")
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+
+class DropGlue(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.t, cls.doc, cls.blob = mod.recheck()
+
+    def test_manifest(self):
+        for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
+            digest, name = line.split()
+            self.assertEqual(hashlib.sha256((HERE / name).read_bytes()).hexdigest(), digest, name)
+
+    def test_registered(self):
+        for i, r in enumerate(self.doc["records"]):
+            w = self.t.win[r["start"]]
+            self.assertEqual((w["end"], w["target_body_sha256"], w["dependency"]), (r["end"], r["target_body_sha256"], "rust-core"))
+            self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
+
+    def test_corrupted_code_byte_is_rejected(self):
+        for r in self.doc["records"]:
+            n = r["end"] - r["start"]
+            body = self.blob[r["source_offset"]:r["source_offset"] + n]
+            masks = {x["offset"] + k for x in r["relocations"] for k in range(-2, 4)}
+            bad = bytearray(self.t.at(r["start"], n))
+            bad[next(i for i in range(n) if i not in masks)] ^= 0xFF
+            self.assertFalse(mod.equal(body, bytes(bad), r["relocations"])["relocation_qualified"])
+
+    def test_wrong_callee_table_or_node_size_is_rejected(self):
+        seen = set()
+        for r in self.doc["records"]:
+            for i, x in enumerate(r["relocations"]):
+                if "table" in x:
+                    change = {"table": [v + 1 for v in x["table"]]}
+                elif "node_sizes" in x:
+                    change = {"node_sizes": [v + 8 for v in x["node_sizes"]]}
+                elif x["symbol"].startswith("_rjem_"):
+                    change = {"symbol": "_rjem_je_malloc"}
+                else:
+                    continue
+                if tuple(change) in seen:
+                    continue
+                rels = [dict(y) for y in r["relocations"]]
+                rels[i].update(change)
+                seen.add(tuple(change))
+                self.assertIsNone(mod.check(self.t, r["start"], rels))
+        self.assertEqual(len(seen), 3)
+
+
+if __name__ == "__main__":
+    unittest.main()
