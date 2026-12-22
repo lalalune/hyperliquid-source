@@ -222,6 +222,33 @@ def test_deleted_modelled_fields_refuse():
     assert idle.call(object(), None) == 0
 
 
+def test_shadowed_call_refuses():
+    # An instance attribute named call shadows the modelled
+    # method, so pair_total would run caller code and feed
+    # its unchecked return into the total: a float shadow
+    # made pair_total return 20.5. Refuse on a live slot in
+    # either position; a sentinel slot never calls, so its
+    # shadow stays unread like its contribution.
+    live, idle = Subobject(OTHER, 20), Subobject(None)
+    for make in (lambda: pair_total(shadowed(), idle, 1, 2),
+                 lambda: pair_total(live, shadowed(), 1, 2),
+                 lambda: scaled_total(shadowed(), idle, 100, 30, 1, 2)):
+        try:
+            make()
+            raise AssertionError("shadowed call did not raise")
+        except ValueError:
+            pass
+    idle_shadow = Subobject(None)
+    idle_shadow.call = lambda arg1, arg2: 20.5
+    assert pair_total(live, idle_shadow, 1, 2) == 20
+
+
+def shadowed():
+    sub = Subobject(OTHER, 20)
+    sub.call = lambda arg1, arg2: 20.5
+    return sub
+
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
