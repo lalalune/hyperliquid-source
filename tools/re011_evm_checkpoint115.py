@@ -510,6 +510,8 @@ def valid_json_tail(data, maximum, mask):
 
 def decimal_byte(value, table):
     """Model the selected byte-to-decimal branches with the target's digit table."""
+    if type(table) not in (bytes, bytearray):
+        raise ValueError('decimal_byte requires exact bytes/bytearray table')
     if type(value) is not int or not 0 <= value <= 255 or len(table) != 200:
         raise ValueError('invalid decimal-byte input')
     if value > 99:
