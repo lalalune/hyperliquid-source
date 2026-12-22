@@ -1,0 +1,61 @@
+# RE-002-i3912-rayon-collect offline log
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+$ bash research/work-items/RE-002-i3912-rayon-collect/build.sh work/rc-a
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+116 - struct Filled<T>(*mut T, usize, usize);
+116 + struct Filled<T>(*mut T, (), usize);
+13 - pub struct Named<const N: usize>(pub String, pub [u64; N]);
+13 + pub struct Named<const N: usize>((), pub [u64; N]);
+27 - pub enum Failed { Done([u64; 13]), Text(String), Pair(String, String), Code(u64) }
+27 + pub enum Failed { Done([u64; 13]), Text(()), Pair(String, String), Code(u64) }
+30 - pub enum Res { Done(u128, String, [u64; 8]), Text(String), Pair(String, String), Code(u64) }
+30 + pub enum Res { Done(u128, String, [u64; 8]), Text(()), Pair(String, String), Code(u64) }
+    Finished `release` profile [optimized] target(s) in 1m 03s
+[exit 0]
+$ bash research/work-items/RE-002-i3912-rayon-collect/build.sh work/rc-b
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+116 - struct Filled<T>(*mut T, usize, usize);
+116 + struct Filled<T>(*mut T, (), usize);
+13 - pub struct Named<const N: usize>(pub String, pub [u64; N]);
+13 + pub struct Named<const N: usize>((), pub [u64; N]);
+27 - pub enum Failed { Done([u64; 13]), Text(String), Pair(String, String), Code(u64) }
+27 + pub enum Failed { Done([u64; 13]), Text(()), Pair(String, String), Code(u64) }
+30 - pub enum Res { Done(u128, String, [u64; 8]), Text(String), Pair(String, String), Code(u64) }
+30 + pub enum Res { Done(u128, String, [u64; 8]), Text(()), Pair(String, String), Code(u64) }
+    Finished `release` profile [optimized] target(s) in 1m 01s
+[exit 0]
+$ python3 -B research/work-items/RE-002-i3912-rayon-collect/census.py --write work/rc-a work/rc-b
+2 identical builds; excluded {'probe or glue symbol': 59}
+verified {"checked_data_fields": 15, "locations": 9, "calls": 34, "callees_matching_this_build": 11, "functions": 3, "bytes": 1302, "raw_equal_bytes": 1109, "shapes": 3, "named_callees": 8}
+[exit 0]
+$ python3 -B research/work-items/RE-002-i3912-rayon-collect/census.py
+verified {"checked_data_fields": 15, "locations": 9, "calls": 34, "callees_matching_this_build": 11, "functions": 3, "bytes": 1302, "raw_equal_bytes": 1109, "shapes": 3, "named_callees": 8}
+[exit 0]
+$ python3 tools/run_tests.py --only tests/test_rayon_collect_115.py
+[1/1] test_rayon_collect_115.py
+test_changed_extent_mask_or_count (test_rayon_collect_115.CollectTests.test_changed_extent_mask_or_count) ... ok
+test_changed_instruction (test_rayon_collect_115.CollectTests.test_changed_instruction) ... ok
+test_one_callee_name_leads_to_one_function (test_rayon_collect_115.CollectTests.test_one_callee_name_leads_to_one_function) ... ok
+test_only_library_functions_are_credited (test_rayon_collect_115.CollectTests.test_only_library_functions_are_credited) ... ok
+test_panic_location_is_checked (test_rayon_collect_115.CollectTests.test_panic_location_is_checked) ... ok
+test_registered_rows (test_rayon_collect_115.CollectTests.test_registered_rows) ... ok
+test_stored_records (test_rayon_collect_115.CollectTests.test_stored_records) ... ok
+----------------------------------------------------------------------
+Ran 7 tests in 0.274s
+OK
+Isolated unittest discovery: 1 files attempted; 0 failed.
+[exit 0]
