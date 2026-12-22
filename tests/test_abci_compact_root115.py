@@ -767,3 +767,30 @@ class LsdaOrderWitnessRangeTest(unittest.TestCase):
             with self.subTest(site=site), self.assertRaises(ValueError):
                 subject.callsite_witness(rows, site, length)
         self.assertEqual(subject.callsite_witness([row], 0x100, 5), row)
+
+
+class FdeExactStoredFieldsTest(unittest.TestCase):
+    def test_respelled_fde_fields_refuse(self):
+        # A str-subclass key hash-equal to an FDE field name supplied
+        # that field through dict lookup; a missing 'lsda' raised
+        # KeyError instead of the module's ValueError. Exact stored
+        # keys behave the same.
+        class Resp(str):
+            pass
+
+        def respell(record, field):
+            record = dict(record)
+            record[Resp(field)] = record.pop(field)
+            return record
+
+        good = {'start': 0x2000, 'end': 0x2010, 'lsda': None}
+        other = [{'start': 0x3000, 'end': 0x3010}]
+        subject.ensure_no_fde_overlap(good, other)
+        self.assertEqual(subject.parse_lsda(b'', [], good), [])
+        for field in ('start', 'end'):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                subject.ensure_no_fde_overlap(respell(good, field), other)
+        with self.assertRaises(ValueError):
+            subject.parse_lsda(b'', [], respell(good, 'lsda'))
+        with self.assertRaises(ValueError):
+            subject.parse_lsda(b'', [], {'start': 0x2000, 'end': 0x2010})
