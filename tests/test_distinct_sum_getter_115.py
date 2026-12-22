@@ -286,6 +286,32 @@ def test_respelled_field_keys_refuse_and_skipped_groups_unread():
                       node(1, [[(3, 4)]])]}
     assert distinct_sum(head) == 4
 
+def test_foreign_record_keys_refuse():
+    # Records carry only their documented fields: a foreign
+    # (or non-str) key at head/active-node/member/outer level
+    # was silently walked as the documented record.
+    out = [None]
+    for bad in (
+        lambda: distinct_sum({"chain": [], "bogus": 1}),
+        lambda: distinct_sum({"chain": [], 1: 2}),
+        lambda: distinct_sum({"chain": [
+            dict(node(1, [[(7, 10)]]), bogus=1)]}),
+        lambda: forwarding_stub({"field28": {"chain": []},
+                                "bogus": 1}),
+        lambda: distinct_sum_getter(
+            {"field788": {"field28": {"chain": []}}, "bogus": 1},
+            out),
+    ):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("foreign record key accepted")
+    assert out == [None]
+    # Exact documented records still sum unchanged.
+    assert distinct_sum({"chain": [node(1, [[(7, 10)]])]}) == 10
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
