@@ -23,10 +23,10 @@ class AdjacentKeyLastTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.handle = bind.TARGET.open('rb')
-        # One private mmap, changed/restored in place by controls; no full copies.
+        # Controls mutate and restore the private mapping between snapshots.
         cls.data = mmap.mmap(cls.handle.fileno(), 0, access=mmap.ACCESS_COPY)
         cls.record = bind.analyze(cls.data)
-        cls.secs = bind.sections(cls.data)
+        cls.secs = bind.sections(cls.data[:])
         cls.body = bytes.fromhex(cls.record['function']['body_hex'])
 
     @classmethod

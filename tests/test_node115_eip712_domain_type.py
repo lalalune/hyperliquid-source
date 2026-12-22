@@ -33,17 +33,17 @@ class DomainTypeEvidenceTests(unittest.TestCase):
 
     def test_code_anchor_corruption_is_refused(self):
         data = bytearray(self.data)
-        offset = COLLECTOR.file_offset(data, 0x169EA54, 1, required_flags=4)
+        offset = COLLECTOR.file_offset(bytes(data), 0x169EA54, 1, required_flags=4)
         data[offset] ^= 1
         with self.assertRaisesRegex(ValueError, "code-byte mismatch at 0x169ea54"):
-            COLLECTOR.observed_bytes(data)
+            COLLECTOR.observed_bytes(bytes(data))
 
     def test_verifying_contract_literal_corruption_is_refused(self):
         data = bytearray(self.data)
-        offset = COLLECTOR.file_offset(data, 0x47B7F9, 1)
+        offset = COLLECTOR.file_offset(bytes(data), 0x47B7F9, 1)
         data[offset] ^= 1
         with self.assertRaisesRegex(ValueError, "verifyingContract data literal mismatch"):
-            COLLECTOR.observed_bytes(data)
+            COLLECTOR.observed_bytes(bytes(data))
 
 
 if __name__ == "__main__":

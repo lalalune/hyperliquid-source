@@ -11,10 +11,10 @@ class BijectiveHash2x64Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = bytearray(m.TARGET.read_bytes())
-        cls.checked = m.verify(cls.data)
+        cls.checked = m.verify(bytes(cls.data))
 
     def alter(self, va, size, fn):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         pos = m.file_offset(secs, va, size)
         original = bytes(self.data[pos:pos + size])
         try:
@@ -108,9 +108,9 @@ class BijectiveHash2x64Tests(unittest.TestCase):
             seen.add(out)
 
     def test_immediates_and_transfers(self):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         for label, site, off, value in m.IMMEDIATES:
-            self.assertEqual(m._imm64(self.data, secs, site, off),
+            self.assertEqual(m._imm64(bytes(self.data), secs, site, off),
                              value, f'{label} at {site:#x}')
         for label, site, target in m.TRANSFERS:
             self.assertEqual(m._transfer_target(self.data, secs, site),

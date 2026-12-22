@@ -23,7 +23,7 @@ class NativeEvidenceTests(unittest.TestCase):
             with self.subTest(address=address):
                 mutated[offset]^=1
                 with self.assertRaisesRegex(ValueError,'changed native anchor'):
-                    collector.anchors(mutated)
+                    collector.anchors(bytes(mutated))
                 mutated[offset]^=1
     def test_actual_operand_and_branch_tail_mutations(self):
         mutated=bytearray(self.data)
@@ -32,7 +32,7 @@ class NativeEvidenceTests(unittest.TestCase):
             with self.subTest(address=hex(address+delta)):
                 mutated[offset]^=1
                 with self.assertRaisesRegex(ValueError,'changed native anchor'):
-                    collector.anchors(mutated)
+                    collector.anchors(bytes(mutated))
                 mutated[offset]^=1
     def test_wrong_target_rejected_before_output(self):
         mutated=bytearray(self.data);mutated[-1]^=1

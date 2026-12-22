@@ -13,10 +13,10 @@ class Xxh3LastByteTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = bytearray(m.TARGET.read_bytes())
-        cls.checked = m.verify(cls.data)
+        cls.checked = m.verify(bytes(cls.data))
 
     def alter(self, va, size, fn):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         pos = m.file_offset(secs, va, size)
         original = bytes(self.data[pos:pos + size])
         try:
@@ -48,13 +48,13 @@ class Xxh3LastByteTests(unittest.TestCase):
     def test_empty_hash_is_the_folded_empty_branch(self):
         # XXH3_64_empty = avalanche_XXH64(secret[56..64) ^ secret[64..72)).
         words = m.secret_words(bytes(self.data),
-                               m.unique_sections(self.data))
+                               m.unique_sections(bytes(self.data)))
         self.assertEqual(
             m._avalanche64_full(words[7] ^ words[8]), m.EMPTY_HASH)
 
     def test_secret_words_match_rodata(self):
         words = m.secret_words(bytes(self.data),
-                               m.unique_sections(self.data))
+                               m.unique_sections(bytes(self.data)))
         self.assertEqual(tuple(words), m.SECRET_WORDS)
         self.assertEqual(words[3] ^ words[4], m.C1_9TO16)
         self.assertEqual(words[5] ^ words[6], m.C2_9TO16)

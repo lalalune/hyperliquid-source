@@ -11,10 +11,10 @@ class XXH32StreamingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = bytearray(m.TARGET.read_bytes())
-        cls.checked = m.verify(cls.data)
+        cls.checked = m.verify(bytes(cls.data))
 
     def alter(self, va, size, fn):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         pos = m.file_offset(secs, va, size)
         original = bytes(self.data[pos:pos + size])
         try:
@@ -177,9 +177,9 @@ class XXH32StreamingTests(unittest.TestCase):
             '5e2858a46f0efa7cf256f3008beac389af4e057a5820fea43d0277ae1cd1a010')
 
     def test_prime_immediates_and_rodata_vectors(self):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         for label, va, words in m.RODATA_VECTORS:
-            self.assertEqual(m._rodata_words(self.data, secs, va), words,
+            self.assertEqual(m._rodata_words(bytes(self.data), secs, va), words,
                              f'{label} at {va:#x}')
         for name, site, off, value in m.PRIME_SITES:
             self.assertEqual(m._imm32(self.data, secs, site, off),
@@ -190,9 +190,9 @@ class XXH32StreamingTests(unittest.TestCase):
                          (-m.P1) & m.MASK32)
 
     def test_arm_call_sites(self):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         for name, site, target in m.ARM_CALLS:
-            self.assertEqual(m._call_target(self.data, secs, site), target,
+            self.assertEqual(m._call_target(bytes(self.data), secs, site), target,
                              f'{name} at {site:#x}')
 
     def test_fde_extents_and_body_hashes(self):

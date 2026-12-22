@@ -33,7 +33,7 @@ class EvmJsonBytesWriterTests(unittest.TestCase):
 
     def test_hex_digit_table_corruption_rejects(self):
         changed = bytearray(self.original)
-        rodata = next(s for s in sections(changed) if s['name'] == '.rodata')
+        rodata = next(s for s in sections(bytes(changed)) if s['name'] == '.rodata')
         offset = rodata['offset'] + 0x455d40 - rodata['address']
         changed[offset + 10] ^= 1
         with self.assertRaisesRegex(ValueError, 'rodata witness mismatch at 0x455d40'):
@@ -41,7 +41,7 @@ class EvmJsonBytesWriterTests(unittest.TestCase):
 
     def test_configuration_relocation_corruption_rejects(self):
         changed = bytearray(self.original)
-        rela = next(s for s in sections(changed) if s['name'] == '.rela.dyn')
+        rela = next(s for s in sections(bytes(changed)) if s['name'] == '.rela.dyn')
         for pos in range(rela['offset'], rela['offset'] + rela['size'], 24):
             slot = struct.unpack_from('<Q', changed, pos)[0]
             if slot == 0x64dfa60:

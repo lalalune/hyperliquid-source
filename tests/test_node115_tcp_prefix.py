@@ -22,7 +22,7 @@ class PrefixEvidenceTests(unittest.TestCase):
 
     def mutate(self, address, value):
         changed = bytearray(self.data)
-        offset = subject.read(changed, address, 1)[0]
+        offset = subject.read(bytes(changed), address, 1)[0]
         changed[offset] = value
         return changed
 
@@ -41,13 +41,13 @@ class PrefixEvidenceTests(unittest.TestCase):
             (0x2b7a6bb, 31, 'sender_length_bits', 31),
             (0x2b791c9, 2, 'marker_equal_to', 2),
         ]:
-            changed = subject.projection(self.mutate(address, value))
+            changed = subject.projection(bytes(self.mutate(address, value)))
             self.assertEqual(changed[field], observed)
             with self.assertRaisesRegex(ValueError, 'relation changed'):
                 subject.validate_projection(changed)
         # The changed marker comparison accepts raw 2 instead of raw 1.
         self.assertFalse(2 == subject.projection(self.data)['marker_equal_to'])
-        self.assertTrue(2 == subject.projection(self.mutate(0x2b791c9, 2))['marker_equal_to'])
+        self.assertTrue(2 == subject.projection(bytes(self.mutate(0x2b791c9, 2)))['marker_equal_to'])
         # SHR 31 would refuse an otherwise representable unsigned32 length.
         self.assertEqual(0xffffffff >> 32, 0)
         self.assertNotEqual(0xffffffff >> 31, 0)
@@ -62,7 +62,7 @@ class PrefixEvidenceTests(unittest.TestCase):
             old = subject.read(self.data, address, 1)[1][0]
             with self.subTest(address=hex(address)):
                 with self.assertRaisesRegex(ValueError, 'instruction changed'):
-                    subject.projection(self.mutate(address, old ^ 1))
+                    subject.projection(bytes(self.mutate(address, old ^ 1)))
 
     def test_wrong_or_truncated_target_refuses_before_output(self):
         for value in [self.data[:-1], self.mutate(0x2b78228, 0x90)]:

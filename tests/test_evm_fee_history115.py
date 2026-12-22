@@ -129,7 +129,9 @@ class TargetEvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = bytearray(evidence.BINARY.read_bytes())
-        cls.image = evidence.Image(cls.data)
+        cls.image = evidence.Image(bytes(cls.data))
+        # Keep subsequent mutations visible after validating the original ELF.
+        cls.image.data = cls.data
 
     @contextmanager
     def patch_offset(self, offset, replacement):

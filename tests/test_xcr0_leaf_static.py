@@ -73,7 +73,7 @@ class Xcr0LeafTests(unittest.TestCase):
         for va in [0x5cae3e0,0x5cae3e4,0x5cae3e8,0x5cae3ec]:
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'xcr0'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_consumer_pin_counterfactuals(self):
         # Mutations inside the consumer body are stopped by its pinned body
@@ -82,12 +82,12 @@ class Xcr0LeafTests(unittest.TestCase):
         for va in [0x5cae04c,0x5cae060,0x5cae065,0x5cae06d,0x5cae0c8]:
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'body changed'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_fde_record_control(self):
         fde=int(self.report['owners'][0]['frames']['fde']['va'],16)
         with self.assertRaisesRegex(ValueError,'FDE'):
-            subject.analyze(self.mutate(fde+8))
+            subject.analyze(bytes(self.mutate(fde+8)))
 
     def test_public_identity_rejection_precedes_output(self):
         with tempfile.TemporaryDirectory() as directory:

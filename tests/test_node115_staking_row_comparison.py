@@ -74,7 +74,7 @@ class StakingComparisonEvidenceTests(unittest.TestCase):
                         mutated[offset] ^= 1
                         try:
                             with self.assertRaisesRegex(ValueError, 'changed native anchor'):
-                                collector.anchors(mutated)
+                                collector.anchors(bytes(mutated))
                         finally:
                             mutated[offset] ^= 1
 

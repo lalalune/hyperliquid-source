@@ -163,48 +163,48 @@ class Field15CallerArgsStaticTest(unittest.TestCase):
         data = self.mutated(0x26e57e3, 3, 0x02)
         with self.assertRaisesRegex(ValueError,
                                     'inline charge mode == 1 test'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_twin_charge_increment_counterfactual(self):
         data = self.mutated(0x26e5802, 3, 0x02)
         with self.assertRaisesRegex(ValueError,
                                     'inline charge increment 1'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_twin_field1_5_target_counterfactual(self):
         data = self.mutated(0x26e583f, 1, 0x6d)
         with self.assertRaisesRegex(ValueError,
                                     'field1-5 call target changed'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_twin_b_u32_target_counterfactual(self):
         data = self.mutated(0x5aaa475, 1, 0xd7)
         with self.assertRaisesRegex(ValueError, 'u32 call target changed'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_named_string_counterfactual(self):
         data = self.mutated(0x5f430e, 0, 0x58)
         with self.assertRaisesRegex(ValueError,
                                     'named string bytes changed'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_bulk_a_charge_increment_counterfactual(self):
         data = self.mutated(0x2cd9771, 4, 0x04)
         with self.assertRaisesRegex(ValueError,
                                     'inline charge increment 0x800'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_bulk_b_helper_target_counterfactual(self):
         data = self.mutated(0x59688a2, 1, 0x0a)
         with self.assertRaisesRegex(ValueError,
                                     'helper call target changed'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_helper_mode_counterfactual(self):
         data = self.mutated(0x58214b3, 2, 0x02)
         with self.assertRaisesRegex(ValueError,
                                     'helper charge mode == 1 test'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_memcpy_relocation_counterfactual(self):
         data = bytearray(self.data)
@@ -224,7 +224,7 @@ class Field15CallerArgsStaticTest(unittest.TestCase):
     def test_frame_record_counterfactual(self):
         data = self.mutated(0xd45d3c, 24, 0x42)
         with self.assertRaisesRegex(ValueError, 'frame records changed'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_public_identity_rejection(self):
         output = Path(tempfile.mkdtemp()) / 'packet'

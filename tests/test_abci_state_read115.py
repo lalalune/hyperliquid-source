@@ -31,8 +31,8 @@ class StateReadEvidence(unittest.TestCase):
     def setUpClass(cls):
         cls.data = bytearray(m.TARGET.read_bytes())
         m.authenticate(cls.data)
-        cls.rows = m.sections(cls.data)
-        _, fdes = m.eh_frame_records(cls.data, cls.rows)
+        cls.rows = m.sections(bytes(cls.data))
+        _, fdes = m.eh_frame_records(bytes(cls.data), cls.rows)
         cls.fdes = {row['start']: row for row in fdes}
 
     def mutate_check(self, va, check, *, executable=False):
@@ -75,7 +75,7 @@ class StateReadEvidence(unittest.TestCase):
             m.read_va(bytes(32), [dict(sec, flags=2)], 0x1000, 1, True)
 
     def test_selected_fde_reconciliation(self):
-        rows, _ = m.selected_fdes(self.data, self.rows)
+        rows, _ = m.selected_fdes(bytes(self.data), self.rows)
         self.assertEqual(len(rows), 25)
         self.assertEqual(next(r for r in rows if r['role'] == 'json_outer_state')['length'], 2242)
         self.assertEqual(next(r for r in rows if r['role'] == 'binary_outer_state')['length'], 5239)
@@ -88,7 +88,7 @@ class StateReadEvidence(unittest.TestCase):
         self.data[off + 12] ^= 1
         try:
             with self.assertRaises(ValueError):
-                m.selected_fdes(self.data, self.rows)
+                m.selected_fdes(bytes(self.data), self.rows)
         finally:
             self.data[off + 12] = original
 

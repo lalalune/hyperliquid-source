@@ -115,30 +115,30 @@ class FlagGroupFormatTests(unittest.TestCase):
             with self.subTest(slot=hex(slot)):
                 changed=bytearray(self.data);changed[offsets[slot]+16]^=1
                 with self.assertRaisesRegex(ValueError,'slot binding'):
-                    subject.analyze(changed)
+                    subject.analyze(bytes(changed))
         changed=bytearray(self.data);changed[offsets[0x64df6e8]+16]^=1
         with self.assertRaisesRegex(ValueError,'relocation reference|slot binding'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_vtable_and_message_counterfactuals(self):
         with self.assertRaisesRegex(ValueError,'vtable'):
-            subject.analyze(self.mutate(subject.VTABLE+8))
+            subject.analyze(bytes(self.mutate(subject.VTABLE+8)))
         with self.assertRaisesRegex(ValueError,'panic message'):
-            subject.analyze(self.mutate(subject.PANIC_MSG))
+            subject.analyze(bytes(self.mutate(subject.PANIC_MSG)))
 
     def test_template_counterfactuals(self):
         # A longer literal run in chain template 2 changes its decode.
         with self.assertRaisesRegex(ValueError,'template decode'):
-            subject.analyze(self.mutate(0x440e47+1))
+            subject.analyze(bytes(self.mutate(0x440e47+1)))
         # Removing chain template 1's terminator extends its walk.
         with self.assertRaisesRegex(ValueError,'template decode'):
-            subject.analyze(self.mutate(0x43b857+1))
+            subject.analyze(bytes(self.mutate(0x43b857+1)))
 
     def test_body_counterfactuals(self):
         for va in (0x141e3b8,0x141e45b,0x141e4bb):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'body changed'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_extra_slot_caller_counterfactual(self):
         text=next(s for s in self.secs if s['name']=='.text')
@@ -155,7 +155,7 @@ class FlagGroupFormatTests(unittest.TestCase):
             index=body.find(b'\xff\x15',index+1)
         self.assertTrue(made)
         with self.assertRaisesRegex(ValueError,'census'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_public_identity_rejection_precedes_output(self):
         with tempfile.TemporaryDirectory() as directory:
