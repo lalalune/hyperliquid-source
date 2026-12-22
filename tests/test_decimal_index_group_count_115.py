@@ -179,6 +179,43 @@ def test_text_buffer_must_be_exact_bytes_like():
     assert parse_decimal_u64(memoryview(b"42")) == (True, 42, b"")
 
 
+def test_lying_metaclass_spellings_refused():
+    # Membership (`type(x) in (bytes, ...)`) consults the
+    # metaclass __eq__, so a lying metaclass lets a bytes/list
+    # subclass substitute digits / pair contents. Identity
+    # checks refuse both.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+        def __hash__(cls):
+            return type.__hash__(cls)
+
+    class EvilBytes(bytes, metaclass=LyingMeta):
+        def __bytes__(self):
+            return b"999"
+
+    class EvilPair(list, metaclass=LyingMeta):
+        def __iter__(self):
+            return iter((1000, 1024))
+
+    try:
+        parse_decimal_u64(EvilBytes(b"1"))
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("lying-metaclass bytes subclass accepted")
+    try:
+        decimal_index_group_count(10, [EvilPair([0, 0])], b"0")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lying-metaclass pair subclass accepted")
+    assert parse_decimal_u64(b"42") == (True, 42, b"")
+    assert decimal_index_group_count(10, [(1000, 1024)], b"0") == (
+        True, "3")
+
+
 TESTS = [
     test_parse_plain_index,
     test_parse_leading_zeros,
@@ -199,6 +236,7 @@ TESTS = [
     test_native_width_exactness,
     test_groups_and_pair_shapes_refused,
     test_text_buffer_must_be_exact_bytes_like,
+    test_lying_metaclass_spellings_refused,
 ]
 
 
