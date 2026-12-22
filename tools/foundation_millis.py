@@ -41,6 +41,10 @@ def require(condition, message):
     # non-str message rode into the ValueError unchecked.
     if type(condition) is not bool or type(message) is not str:
         raise ValueError('require requires exact bool condition and str message')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('require requires UTF-8 text message') from None
     if not condition:
         raise ValueError(message)
 
