@@ -122,6 +122,40 @@ def main():
     raises(lambda: mutating_flag("evil-flag").run())
     raises(lambda: mutating_flag(EvilAnd(1)).run())
     eq(mutating_flag((1 << 32) + 7).run(), 7)
+    # Find-arm oracle mutation: the find oracle runs before the
+    # index >= count bound check, so a count it mutates must
+    # refuse at that re-read, not crash raw or spell the bound;
+    # a genuine smaller qword ends the arm with 0.
+    def find_mutating_count(value):
+        d = dispatch(flag=1, count=1, smallest=(b"a", 1),
+                     largest=None)
+        def find(built):
+            d.count = value
+            return 0
+        d.find = find
+        return d
+    raises(lambda: find_mutating_count("evil").run())
+    raises(lambda: find_mutating_count(None).run())
+    raises(lambda: find_mutating_count(EvilAnd(1)).run())
+    eq(find_mutating_count(0).run(), 0)
+    eq(find_mutating_count((1 << 64) + 1).run(), 1)
+    # Non-None-largest find arm: the compare oracle runs before
+    # the return, so a flag it mutates must refuse at the
+    # re-read; a genuine wide flag wraps and the overlap answer
+    # is unchanged.
+    def compare_mutating_flag(value, result=1):
+        d = dispatch(flag=1, count=1, smallest=(b"a", 1),
+                     largest=(b"a", 1))
+        def compare(a, b):
+            d.flag = value
+            return result
+        d.compare = compare
+        return d
+    raises(lambda: compare_mutating_flag("evil-flag").run())
+    raises(lambda: compare_mutating_flag(None).run())
+    raises(lambda: compare_mutating_flag(EvilAnd(1)).run())
+    eq(compare_mutating_flag((1 << 32) + 7).run(), 1)
+    eq(compare_mutating_flag((1 << 32) + 7, result=-1).run(), 0)
     print("%d checks pass" % CHECKS)
 
 
