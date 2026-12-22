@@ -147,5 +147,17 @@ class ExactPositionMEncoderControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'render requires'):
                 packet.render(bad)
 
+class LoneSurrogateRenderControls(unittest.TestCase):
+    def test_lone_surrogate_evidence_refuses(self):
+        # Exact str keys/values carrying lone surrogates rendered
+        # as \ud800-style JSON escapes instead of refusing.
+        self.assertEqual(packet.render({'a': 'ok'}),
+                         b'{\n  "a": "ok"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\udfff': 1},
+                    {'a': ['\udc00']}, {'a': {'b': '\ud800'}}):
+            with self.assertRaisesRegex(ValueError, 'UTF-8-encodable'):
+                packet.render(bad)
+
+
 if __name__ == '__main__':
     unittest.main()
