@@ -42,6 +42,10 @@ class Image:
                      'symbol': info >> 32, 'addend': hex(addend)})
 
     def offset(self, va, size):
+        require(type(va) is int and type(size) is int
+                and 0 <= va < 1 << 64 and 0 <= size < 1 << 64
+                and va + size <= 1 << 64,
+                'exact qword va/size')
         matches = [section['offset'] + va - section['address']
                    for section in self.sections if section['type'] != 8
                    and section['address'] <= va
