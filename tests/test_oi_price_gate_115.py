@@ -188,6 +188,21 @@ class ExactHelperInputs(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call()
 
+    def test_signed_refuses_out_of_qword_words(self):
+        # signed() reinterprets one native qword as i64, but a
+        # negative or wider-than-qword int slipped past the exact
+        # type check: signed(-1) returned -(2**64) - 1 and
+        # signed(2**64) returned 2**64, both outside i64. wrapped()
+        # keeps its documented masking; signed() must refuse words
+        # that are not a qword at all.
+        for value in (-1, -(1 << 63), 1 << 64, (1 << 64) + 5,
+                      (1 << 65) | (1 << 63)):
+            with self.assertRaises(ValueError):
+                gate.signed(value)
+        self.assertEqual(gate.signed(0), 0)
+        self.assertEqual(gate.signed((1 << 64) - 1), -1)
+        self.assertEqual(gate.wrapped((1 << 64) + 1), 1)
+
     def test_exact_helper_inputs_unchanged(self):
         self.assertEqual(gate.signed(1), 1)
         self.assertEqual(gate.signed(1 << 63), -(1 << 63))
