@@ -722,9 +722,41 @@ def count_for(op):
     return COUNTS["other"]
 
 
+def _check_boundary(value, label):
+    if value is None:
+        return value
+    if type(value) is not tuple or len(value) != 2 or type(value[0]) is not str or value[0] != "panic":
+        raise ValueError(f"{label} must be None or an exact ('panic', va) tuple")
+    _check_int(value[1], f"{label} va")
+    return value
+
+
+def _check_ret(value, label):
+    if value is not None:
+        _check_int(value, label, 0, 255)
+    return value
+
+
 def digest(res):
     if type(res) is not dict:
         raise ValueError('digest requires exact dict res')
+    fields = ("ret", "len", "pc", "borrow", "words", "events", "boundary", "mlen", "stack", "mem")
+    missing = [f for f in fields if f not in res]
+    if missing:
+        raise ValueError(f"digest res is missing fields: {', '.join(missing)}")
+    _check_ret(res["ret"], "digest ret")
+    for field in ("len", "pc", "borrow", "words", "mlen"):
+        _check_int(res[field], f"digest {field}")
+    if type(res["events"]) is not list:
+        raise ValueError("digest events must be an exact list")
+    for event in res["events"]:
+        if type(event) is not tuple or len(event) != 2 or type(event[0]) is not str or event[0] != "expand":
+            raise ValueError("digest events must be exact ('expand', words) tuples")
+        _check_int(event[1], "digest event words")
+    _check_boundary(res["boundary"], "digest boundary")
+    for field in ("stack", "mem"):
+        if type(res[field]) is not bytes:
+            raise ValueError(f"digest {field} must be exact bytes")
     h = hashlib.sha256()
     h.update(repr((res["ret"], res["len"], res["pc"], res["borrow"], res["words"], res["events"],
                    res["boundary"], res["mlen"])).encode())
@@ -736,6 +768,11 @@ def digest(res):
 def result_text(res):
     if type(res) is not dict:
         raise ValueError('result_text requires exact dict res')
+    if "boundary" not in res or (res["boundary"] is None and "ret" not in res):
+        raise ValueError("result_text res is missing fields: boundary, ret")
+    _check_boundary(res["boundary"], "result_text boundary")
+    if "ret" in res:
+        _check_ret(res["ret"], "result_text ret")
     if res["boundary"] is not None:
         return f"panic:{res['boundary'][1]:#x}"
     return f"{res['ret']:#04x}"
