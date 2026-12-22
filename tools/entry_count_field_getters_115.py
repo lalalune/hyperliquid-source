@@ -33,7 +33,11 @@ SIGN64 = 1 << 63
 
 def _exact(value, name="field"):
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        # Do not format the rejected value: an int/float subclass
+        # __repr__ can raise instead of the documented ValueError,
+        # run arbitrary code, or return a lone-surrogate string
+        # that makes the error itself unencodable.
+        raise ValueError("%s is not an exact integer" % name)
     return value
 
 
