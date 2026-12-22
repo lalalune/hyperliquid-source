@@ -254,6 +254,21 @@ def verify(rustc,output):
         raise ValueError('Captured artifact cannot be a compiler')
     version=subprocess.run([str(rustc),'-Vv'],capture_output=True,text=True,check=True).stdout
     if not version.startswith('rustc 1.94.1 '):raise ValueError('Direct pinned Rust1.94.1 required')
+    # Validate every mutation binding before creating the output
+    # directory: mkdir is exist_ok=False and the count check ran inside
+    # the mutant loop after the first builds and fixture sweep, so a
+    # drifted binding stranded a partial output and every retry failed
+    # with FileExistsError even after the source was fixed.
+    source=(CRATE/'src/lib.rs').read_text(encoding='utf8')
+    mutation_controls=(
+        ('null','if input.is_null() { return finish(seed.wrapping_add(P5)); }','if input.is_null() { return 0; }',None,0),
+        ('word_prime','0xc2b2ae3d','0xc2b2ae3c',b'abcd',1),
+        ('stripe_boundary','if len >= 16','if len >= 17',bytes(range(16)),0),
+        ('lane_rotate','rotate_left(13)','rotate_left(12)',bytes(range(16)),0),
+        ('byte_rotate','rotate_left(11)','rotate_left(12)',b'a',0),
+        ('length','value = value.wrapping_add(len as u32);','value = value;',b'abc',0))
+    for _name,old,_new,_payload,_seed in mutation_controls:
+        if source.count(old)!=1:raise ValueError('Review changed Rust corruption controls')
     output.mkdir(parents=True,exist_ok=False)
     data=(ROOT/BINARY).read_bytes()
     native,original=native_record(data,output/'original.capstone.txt')
@@ -261,7 +276,6 @@ def verify(rustc,output):
            '--target=x86_64-unknown-linux-gnu','-C','opt-level=2','-C','panic=abort',
            '-C','codegen-units=1','-C','debuginfo=0','-C','lto=off',
            '-C','no-vectorize-loops','-C','no-vectorize-slp']
-    source=(CRATE/'src/lib.rs').read_text(encoding='utf8')
     def build(name,text):
         folder=output/name;folder.mkdir();path=folder/'lib.rs';path.write_text(text,encoding='utf8',newline='\n')
         obj=folder/'checksum.o'
@@ -277,15 +291,8 @@ def verify(rustc,output):
         if expected!=actual:raise ValueError('Own Rust differs from original integer lowering')
         counts[group]+=1;max_steps=max(max_steps,model.steps)
     controls=[]
-    for name,old,new,payload,seed in (
-        ('null','if input.is_null() { return finish(seed.wrapping_add(P5)); }','if input.is_null() { return 0; }',None,0),
-        ('word_prime','0xc2b2ae3d','0xc2b2ae3c',b'abcd',1),
-        ('stripe_boundary','if len >= 16','if len >= 17',bytes(range(16)),0),
-        ('lane_rotate','rotate_left(13)','rotate_left(12)',bytes(range(16)),0),
-        ('byte_rotate','rotate_left(11)','rotate_left(12)',b'a',0),
-        ('length','value = value.wrapping_add(len as u32);','value = value;',b'abc',0)):
-        if source.count(old)!=1:raise ValueError('Review changed Rust corruption controls')
-        changed=source.replace(old,new);obj=build(name,changed);mutant,_,_=own_machine(obj)
+    for name,old,new,payload,seed in mutation_controls:
+        changed=source.replace(old,new,1);obj=build(name,changed);mutant,_,_=own_machine(obj)
         expected=native.hash(payload,seed);actual=evaluate(mutant,payload,seed)
         if actual==expected:raise ValueError('Compiled source mutation was not detected')
         controls.append(dict(control=name,source_sha256=hashlib.sha256(changed.encode()).hexdigest(),
