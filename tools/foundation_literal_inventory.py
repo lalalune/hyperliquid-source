@@ -326,7 +326,7 @@ def _exact_equal(recorded, derived):
 
 def compare(recorded, derived):
     '''Return the list of fields whose saved value differs from the bytes.'''
-    if not isinstance(recorded, dict):
+    if type(recorded) is not dict:
         return ['evidence record']
     require(type(derived) is dict, 'derived record is not an object')
     problems = []
