@@ -121,6 +121,8 @@ BOUNDARY_U64 = (0, 1, 2, 3, 0x9E3779B1, 0x85EBCA77, 0xFFFFFFFF,
 
 def authenticate(data):
     """Reject anything that is not the pinned node #115 binary."""
+    if type(data) is not bytes:
+        raise ValueError('authenticate requires exact bytes data')
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('target digest mismatch: not node #115')
     return True
@@ -273,6 +275,8 @@ def seed0_adapter(a, b):
 
 
 def window_hashes(data, secs):
+    if type(data) is not bytes or type(secs) is not dict:
+        raise ValueError('window hashes requires exact bytes data and dict secs')
     out = {}
     for label, start, end in WINDOWS:
         off = file_offset(secs, start, end - start)
@@ -400,6 +404,9 @@ def run_cases(cases):
 def case_aggregate(rows):
     if type(rows) is not list:
         raise ValueError('case aggregate requires exact list rows')
+    for row in rows:
+        if type(row) is not tuple or len(row) != 5 or any(type(value) is not int or not 0 <= value <= MASK64 for value in row):
+            raise ValueError('case aggregate requires exact list of u64 5-tuples')
     hasher = hashlib.sha256()
     for a, b, c, out1, out2 in rows:
         for value in (a, b, c, out1, out2):
