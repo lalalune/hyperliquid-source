@@ -94,7 +94,11 @@ def _snapshot(node):
             type(key) is not str for key in slots):
         raise ValueError("node slots are not the exact plain slots")
     name, hook = slots["name"], slots["hook"]
-    if type(name) is not str:
+    if type(name) is not str or any(
+            0xD800 <= ord(char) <= 0xDFFF for char in name):
+        # The name is rendered into the event list / node order;
+        # a lone surrogate is not encodable text and would only
+        # fail later, when the events are written out.
         raise ValueError("node name must be an exact string")
     if not _is_null_pointer(hook, "hook") and not callable(hook):
         raise ValueError("hook must be null or callable")
