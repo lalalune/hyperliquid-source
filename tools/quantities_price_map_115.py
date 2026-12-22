@@ -1245,6 +1245,8 @@ def tree_capacity(height):
 
 
 def tree_minimum(height):
+    if type(height) is not int:
+        raise ValueError('tree_minimum requires exact int height')
     smallest = 0
     for _ in range(height):
         smallest = 1 + 2 * smallest
@@ -1262,6 +1264,8 @@ def tree_children(count, height):
 
 
 def tree_fits(count, height):
+    if type(count) is not int or type(height) is not int:
+        raise ValueError('tree_fits requires exact int count/height')
     return count <= LEAF_KEYS if height == 0 else tree_children(count, height) is not None
 
 
