@@ -54,7 +54,7 @@ def _group_name(kind, name):
              and all(ord(char) >= 32 and ord(char) != 127
                      and not 0xD800 <= ord(char) <= 0xDFFF
                      for char in name)),
-             f'byte registry {kind} is not a shard-safe name: {name!r}')
+             f'byte registry {kind} is not a shard-safe name')
     return name
 
 
