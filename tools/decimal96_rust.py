@@ -25,6 +25,8 @@ fn main() {
 '''
 
 def controls(data):
+    if type(data) is not bytes:
+        raise TypeError('data must be exact bytes')
     results = []
     # These are lower-layer operand counterfactuals; production always requires the full identity.
     for name, va, value, witness in [
