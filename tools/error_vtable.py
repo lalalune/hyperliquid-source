@@ -280,6 +280,8 @@ def read(data, va, n):
 
 
 def raw_section_headers(data):
+    if type(data) is not bytes:
+        raise ValueError('raw_section_headers requires exact bytes data')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize, count = struct.unpack_from('<HH', data, 58)
     rows = []
