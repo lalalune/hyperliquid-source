@@ -224,6 +224,31 @@ def test_flag_native_byte_width():
         raise AssertionError("bool flag not rejected")
 
 
+def test_flag_refusal_is_static_for_exploding_repr():
+    class Exploding:
+        def __repr__(self):
+            raise RuntimeError("repr exploded")
+
+    # Lazy flag arm.
+    arg = {"inner": {"first": 1, "field20": 0}, "cb_arg": 0,
+           "flag": Exploding()}
+    try:
+        lazy_init(arg, lambda i, a: None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("exploding-repr lazy flag not refused")
+    # Outer flag arm (read after refresh in drive()).
+    outer, coll, calls, prepare, refresh, dispatch, cb, wrap = \
+        make_world(flag=Exploding())
+    try:
+        drive(outer, coll, 0, prepare, wrap, dispatch, refresh, cb)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("exploding-repr outer flag not refused")
+
+
 def test_packet_records():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task_id"] == "RE-001"
