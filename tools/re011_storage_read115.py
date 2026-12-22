@@ -366,6 +366,10 @@ def require(condition, message):
         raise EvidenceError('requirement condition must be exact bool')
     if type(message) is not str:
         raise EvidenceError('requirement message must be exact str')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise EvidenceError('requirement message must be UTF-8 text') from None
     if not condition:
         raise EvidenceError(message)
 
