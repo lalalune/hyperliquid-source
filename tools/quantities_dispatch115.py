@@ -1976,9 +1976,14 @@ CANONICAL = [
 
 
 def render(item):
-    if isinstance(item, bytes):
+    # Call-log leaves are exact ints or exact bytes (see Harness/model log entries);
+    # reject bool/int-/bytes-subclasses and other types instead of rendering them
+    # via isinstance/str(), which would also invoke a foreign __str__.
+    if type(item) is bytes:
         return item[:12].hex() + ("..(%d)" % len(item) if len(item) > 12 else "")
-    return "%#x" % item if isinstance(item, int) and item > 9 else str(item)
+    if type(item) is int:
+        return "%#x" % item if item > 9 else str(item)
+    raise EvidenceError("call-log leaf is not an exact int or exact bytes")
 
 
 def flow_report(harness, targets):
