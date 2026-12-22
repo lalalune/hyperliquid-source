@@ -118,6 +118,10 @@ MEM = re.compile(r'(-?0x[0-9a-f]+)?\((%[a-z0-9]+)\)')
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('requirement message must be exact str')
     if not condition:
         raise ValueError(message)
 
