@@ -74,10 +74,18 @@ def _qword(name, value):
 def _identity(name, value):
     """Read an opaque pointer identity: None (null) or an
     exact non-empty str. Anything else (42, True, "", a str
-    subclass with lying equality) cannot be a slot value."""
+    subclass with lying equality) cannot be a slot value.
+    A lone surrogate is refused too: it is not UTF-8
+    encodable evidence text, so it cannot name a slot in
+    the emitted event list."""
     if value is None:
         return None
     if type(value) is not str or not value:
+        raise ValueError("%s is not a pointer identity: %r"
+                         % (name, value))
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
         raise ValueError("%s is not a pointer identity: %r"
                          % (name, value))
     return value
