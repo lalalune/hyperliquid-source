@@ -191,14 +191,26 @@ def _exact_field(record, name):
     raise ValueError('fde record is missing field %r' % name)
 
 
+def _qword(name, value):
+    # FDE bounds and the address tested against them are native
+    # qwords: a float/bool/int-subclass spelling, a negative, or a
+    # value wider than 64 bits is not an ELF virtual address, even
+    # when it compares equal to one. Refuse it where it is read,
+    # so a bound an arm never reaches stays unread.
+    if type(value) is not int or not 0 <= value <= 0xffffffffffffffff:
+        raise ValueError('%s is not an exact qword' % name)
+    return value
+
+
 def frame(fdes, va):
-    if type(fdes) is not list or type(va) is not int:
+    if type(fdes) is not list:
         raise ValueError('frame requires exact list fdes and int va')
+    va = _qword('va', va)
     hits = []
     for f in fdes:
-        start = _exact_field(f, 'start')
+        start = _qword('fde start', _exact_field(f, 'start'))
         if start <= va:
-            end = _exact_field(f, 'end')
+            end = _qword('fde end', _exact_field(f, 'end'))
             if va < end:
                 hits.append((start, end))
     if len(hits) != 1:
