@@ -118,6 +118,23 @@ class ExactEvidenceRenderTests(unittest.TestCase):
         self.assertEqual(packet.render({'a': [1, True, None, 'x']}),
                          b'{\n  "a": [\n    1,\n    true,\n    null,\n'
                          b'    "x"\n  ]\n}\n')
+    def test_render_refuses_lying_metaclass_leaves(self):
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+            __hash__ = type.__hash__
+        class Evil(metaclass=LyingMeta):
+            pass
+        class EvilInt(int, metaclass=LyingMeta):
+            pass
+        for bad in ({'a': Evil()}, {'a': [Evil()]},
+                    {'a': EvilInt(5)}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        self.assertEqual(packet.render({'a': [1, True, None]}),
+                         b'{\n  "a": [\n    1,\n    true,\n'
+                         b'    null\n  ]\n}\n')
+
     def test_arm_rule_must_be_exact_str(self):
         class Rule(str):
             pass
