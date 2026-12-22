@@ -178,6 +178,18 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(measure["negative_controls"], measure["negative_detected"])
         self.assertGreaterEqual(measure["cases"], 10000)
 
+class RngGuard(unittest.TestCase):
+    def test_seed_and_below_guards(self):
+        rng = walk.Rng(5)
+        self.assertTrue(0 <= rng.below(10) < 10)
+        self.assertIsInstance(walk.Rng(walk.M64).u64(), int)
+        for seed in (-1, walk.M64 + 1, True, 1.5, "5"):
+            with self.assertRaises(ValueError):
+                walk.Rng(seed)
+        for count in (0, -1, 2.5, True, "10"):
+            with self.assertRaises(ValueError):
+                rng.below(count)
+
 
 if __name__ == "__main__":
     unittest.main()
