@@ -474,6 +474,48 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(kinds["dispatch-registry-miss-propagate"], 25)
 
 
+
+class StatusExactByteFieldsTests(unittest.TestCase):
+    """Status header fields are single unsigned-char/bool bytes
+    (@0..@5): bool/int-subclass aliases, over-width values, truthy
+    non-bool flags, and non-bytes state must be refused at
+    construction, not alias a native field or fail later in encode().
+    """
+
+    def test_exact_byte_fields_refused(self):
+        class _Int(int):
+            pass
+
+        bad = [
+            lambda: m.Status(False),               # aliased OK
+            lambda: m.Status(True),
+            lambda: m.Status(_Int(3)),
+            lambda: m.Status(256),
+            lambda: m.Status(-1),
+            lambda: m.Status(3, subcode=256),
+            lambda: m.Status(3, severity=-1),
+            lambda: m.Status(3, scope=True),
+            lambda: m.Status(3, retryable="yes"),
+            lambda: m.Status(3, data_loss=2),
+            lambda: m.Status(3, state="msg"),
+            lambda: m.Status(3, state=bytearray(b"msg")),
+            lambda: m.Status.not_supported("msg"),
+            lambda: m.Status.not_supported(bytearray(b"msg")),
+            lambda: m.Status.invalid_argument(b"msg", "tail"),
+        ]
+        for make in bad:
+            with self.assertRaises(ValueError):
+                make()
+
+    def test_valid_status_unchanged(self):
+        s = m.Status(3, 1, 2, retryable=True, data_loss=False,
+                     scope=255, state=b"msg")
+        self.assertEqual(s.encode()[:8],
+                         bytes([3, 1, 2, 1, 0, 255, 0, 0]))
+        self.assertTrue(m.Status.ok().is_ok())
+        self.assertEqual(m.Status.not_supported(m.ERROR_MSG).state,
+                         b"Cannot reset object ")
+
 class LedgerTests(unittest.TestCase):
     def test_cases_tsv_matches_regeneration(self):
         rows = m.cases_tsv_rows()
