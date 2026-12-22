@@ -176,6 +176,8 @@ class MachView(MemView):
 
     def ld(self, at, n):
         _require_fields(self, "m")
+        if type(at) is not int or type(n) is not int or n < 0:
+            raise ValueError('MachView.ld requires exact int at and exact int n >= 0')
         for lo, hi, buf in self.m.regions:
             if lo <= at and at + n <= hi:
                 return bytes(buf[at - lo:at - lo + n])
@@ -196,6 +198,8 @@ class ModelView(MemView):
 
     def ld(self, at, n):
         _require_fields(self, "regions", "image")
+        if type(at) is not int or type(n) is not int or n < 0:
+            raise ValueError('ModelView.ld requires exact int at and exact int n >= 0')
         for lo, buf in self.regions:
             if lo <= at and at + n <= lo + len(buf):
                 return bytes(buf[at - lo:at - lo + n])
