@@ -165,6 +165,14 @@ TABLE_SLOTS = [
 
 
 def require_digest(data, expected=TARGET):
+    if type(data) is not bytes:
+        raise ValueError('require_digest requires exact bytes data')
+    if type(expected) is not str:
+        raise ValueError('require_digest requires exact str expected')
+    try:
+        expected.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('require_digest expected must be UTF-8 text') from None
     if hashlib.sha256(data).hexdigest() != expected:
         raise ValueError('artifact SHA-256 mismatch')
 
