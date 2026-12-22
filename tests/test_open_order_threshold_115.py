@@ -279,5 +279,25 @@ class DeletedFieldControls(unittest.TestCase):
                          0x1122334455667788)
         self.assertEqual(T.Rng(7).next(), T.Rng(7).next())
 
+class SignedWidthControls(unittest.TestCase):
+    def test_signed_refuses_out_of_width_values(self):
+        # signed() only checked exact int types: signed(0x100, 8)
+        # returned 256 and signed(-1, 8) returned -257 instead of
+        # refusing a value that is not an unsigned native-width
+        # operand. Exact in-width controls are unchanged.
+        self.assertEqual(T.signed(0x00, 8), 0)
+        self.assertEqual(T.signed(0x7f, 8), 127)
+        self.assertEqual(T.signed(0x80, 8), -128)
+        self.assertEqual(T.signed(0xff, 8), -1)
+        self.assertEqual(T.signed(0xffff, 16), -1)
+        self.assertEqual(T.signed(0xffffffff, 32), -1)
+        self.assertEqual(T.signed(T.U64, 64), -1)
+        for val, bits in ((0x100, 8), (-1, 8), (0x10000, 16),
+                          (1 << 32, 32), (1 << 64, 64),
+                          (0, 0), (0, 7), (0, 24), (0, -8)):
+            with self.assertRaisesRegex(ValueError, 'native-width'):
+                T.signed(val, bits)
+
+
 if __name__ == '__main__':
     unittest.main()
