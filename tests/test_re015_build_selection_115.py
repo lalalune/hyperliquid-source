@@ -78,5 +78,22 @@ class RequireExactTests(_ut.TestCase):
         self.assertEqual(ns['require'](b'ab', [], 0x1000, b'a'), b'a')
 
 
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        for field, call in (
+                ('FUNCTIONS', lambda: mod.collect(b'')),
+                ('TRANSFERS', lambda: mod.collect(b'')),
+                ('WINDOWS', lambda: mod.collect(b'')),
+                ('SHA94', lambda: mod.historical_compare(b'', b'')),
+                ('SHA115', lambda: mod.historical_compare(b'', b''))):
+            saved = getattr(mod, field)
+            delattr(mod, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(mod, field, saved)
+
+
 if __name__ == "__main__":
     unittest.main()
