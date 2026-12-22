@@ -95,7 +95,8 @@ def _callable(value, name):
     return value
 
 
-def _transfer_arm_reads(subtract_target, collection, payload, aggregate):
+def _transfer_arm_reads(subtract_target, collection, payload, aggregate,
+                        refcount):
     """Read and validate the transfer arm; return its operands.
 
     Transfer arm only: count, the subtraction target, the
@@ -113,7 +114,28 @@ def _transfer_arm_reads(subtract_target, collection, payload, aggregate):
     dest_name = "vector" if count > INLINE_CAPACITY else "inline"
     dest = _exact_list(_require(collection, dest_name), dest_name)
     _callable(aggregate, "aggregate")
+    dest_len = len(dest)
+    target_len = len(subtract_target)
     amount = _exact_int(aggregate(payload), "aggregate return")
+    # The aggregate is a callback: only respelled store keys were
+    # rechecked after it ran, so an aggregate that cleared the
+    # subtraction target crashed raw (IndexError) after the
+    # refcount/count/append stores had already landed, one that
+    # rebound the destination buffer left the payload appended
+    # to a list the collection no longer holds, and one that
+    # rewrote the target/count/refcount was silently overwritten
+    # from the stale reads. Refuse any such mutation before a
+    # store/append (or, in drain, the pop) lands.
+    if (_exact_int(_require(collection, "count"), "count") & MASK64
+            != count
+            or _require(collection, dest_name) is not dest
+            or len(dest) != dest_len
+            or len(subtract_target) != target_len
+            or _exact_int(subtract_target[0], "subtract target")
+            != target
+            or (_exact_int(_require(payload, "refcount"), "refcount")
+                - 1) & MASK32 != refcount):
+        raise ValueError("aggregate mutated the transfer operands")
     return count, target, dest, amount
 
 
@@ -145,7 +167,7 @@ def transfer(subtract_target, collection, payload, aggregate):
         payload["refcount"] = refcount
         return False
     count, target, dest, amount = _transfer_arm_reads(
-        subtract_target, collection, payload, aggregate)
+        subtract_target, collection, payload, aggregate, refcount)
     _apply_transfer(subtract_target, collection, payload, refcount,
                     count, target, dest, amount)
     return True
@@ -194,7 +216,18 @@ def drain(obj, collection, subtract_target, predicate_arg, predicate,
         # cannot leave the payload popped and the size
         # decremented behind it.
         count, target, dest, amount = _transfer_arm_reads(
-            subtract_target, collection, payload, aggregate)
+            subtract_target, collection, payload, aggregate, refcount)
+        # The aggregate may also have rewritten the object it
+        # was not handed (through a closure): emptying list2
+        # crashed the pop raw with IndexError, and swapping the
+        # last payload popped a node nobody transferred. The
+        # list/size/payload the pop acts on must be the ones
+        # validated above, exactly as after the predicate.
+        if (_exact_list(_require(obj, "list2"), "list2") is not list2
+                or _exact_int(_require(obj, "size"), "size") != size
+                or len(list2) != size
+                or not list2 or list2[-1] is not payload):
+            raise ValueError("aggregate mutated the drained object")
         # The aggregate may have respelled a store key while it
         # ran; refuse before the pop so nothing is half-drained.
         _check_store_key(obj, "size")
