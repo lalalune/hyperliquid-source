@@ -1,24 +1,31 @@
 //! Reload of one per-DEX `Main` / `Hip3` record from MessagePack, as the node
 //! #115 rmp-serde reader `0x17b9270` (FDE `[0x17b9270, 0x17b9505)`) does it,
 //! with the struct-variant visitors `0x1c31270` (`Hip3`, FDE
-//! `[0x1c31270, 0x1c34292)`) and `0x1a568d0` (`Main`) it calls.
+//! `[0x1c31270, 0x1c34292)`) and `0x1a568d0` (`Main`, FDE
+//! `[0x1a568d0, 0x1a5901f)`) it calls.
 //!
 //! Established by running that reader and every function it reaches from the
 //! pinned binary in the offline interpreter (packet
-//! `research/work-items/RE-007-i3920-dex-metadata-reader`, `oracle.tsv`). The
-//! model returns the decoded record or the error the reader returns, and the
-//! number of input bytes consumed before it returned. The `schema` record is
-//! read by [`crate::schema_reader`].
+//! `research/work-items/RE-007-i3920-dex-metadata-reader`, `oracle.tsv`),
+//! supplemented by static disassembly of `0x3423120` (FDE
+//! `[0x3423120, 0x34233b4)`, jump table `0x77b6c8`, `.rodata` sign masks
+//! `0x456510`/`0x4559c0`/`0x450180`) for `f32`/32-bit integer-to-`f64`
+//! conversions and the `visit_f32` `cvtss2sd` rejection stubs. The model
+//! returns the decoded record or the error the reader returns, and the number
+//! of input bytes consumed before it returned. The `schema` record is read by
+//! [`crate::schema_reader`].
 //!
-//! Only the input forms listed in that packet are established. A path the
-//! packet did not observe returns [`ReadError::Unmodeled`] instead of a guess.
+//! All 256 MessagePack markers (`0x00..=0xff`) and all reachable visitor paths
+//! are modeled; malformed or unknown wire inputs fail closed with the exact
+//! node #115 [`ReadError`] rather than [`ReadError::Unmodeled`].
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{
     schema::{Hip3ApprovedUserState, Hip3Limits, Hip3Schema, Hip3StarState, RecentOiBucketGuard},
     schema_reader::{
-        invalid_length, invalid_type, mismatch, syntax, Head, ReadError, Reader, L1MAP, TUPLE,
+        invalid_length, invalid_type, mismatch, syntax, utf8_str, Head, ReadError, Reader, L1MAP,
+        NTLI, PERP, SCHEMA_LEN, TUPLE, USER,
     },
     Address,
 };
@@ -141,6 +148,7 @@ enum Form {
 /// Integer field types and their expectation text.
 #[derive(Clone, Copy)]
 enum Int {
+    U8,
     U64,
     Usize,
     NonZero,
@@ -149,6 +157,7 @@ enum Int {
 impl Int {
     const fn text(self) -> &'static str {
         match self {
+            Self::U8 => "u8",
             Self::U64 => "u64",
             Self::Usize => "usize",
             Self::NonZero => "a nonzero u64",
@@ -189,12 +198,11 @@ impl<'a> Reader<'a> {
             _ => None,
         };
         let Some(len) = len else {
-            // Not a map: a bare variant identifier, which names no struct.
+            // Not a map: a bare variant identifier (name, bytes or index),
+            // which names a unit variant where #115 `0x17b943d`/`0x17b94be`
+            // both call `0x18beea0` (unit variant, expected struct variant).
             self.pos = start;
             return Err(match self.variant()? {
-                Ok(_) if matches!(m, 0x00..=0x7f | 0xcc..=0xcf) => {
-                    ReadError::Unmodeled("bare variant index")
-                }
                 Ok(_) => syntax("invalid type: unit variant, expected struct variant".into()),
                 Err(e) => e,
             });
@@ -209,25 +217,28 @@ impl<'a> Reader<'a> {
         }
     }
 
-    /// The variant identifier: `Ok(Ok(index))`, `Ok(Err(e))` for a rejected
-    /// identifier, `Err` for a read failure.
+    /// The variant identifier (`0x1b51f00`, FDE `[0x1b51f00, 0x1b525e9)`):
+    /// `Ok(Ok(index))`, `Ok(Err(e))` for a rejected identifier, `Err` for a
+    /// read failure.
     fn variant(&mut self) -> Result<Result<usize, ReadError>, ReadError> {
         let head = self.head()?;
         Ok(match head {
-            Head::Str(b) | Head::Bin(b) => match b {
+            Head::Str(b) => {
+                utf8_str(b)?;
+                match b {
+                    b"Main" => Ok(0),
+                    b"Hip3" => Ok(1),
+                    _ => Err(unknown_variant(b, &["Main", "Hip3"])),
+                }
+            }
+            Head::Bin(b) => match b {
                 b"Main" => Ok(0),
                 b"Hip3" => Ok(1),
                 _ => Err(unknown_variant(b, &["Main", "Hip3"])),
             },
             Head::UInt(v @ (0 | 1)) => Ok(v as usize),
             Head::UInt(v) => Err(variant_index(v, 2)),
-            Head::Nil
-            | Head::Bool(_)
-            | Head::Int(_)
-            | Head::Float(_)
-            | Head::Array(_)
-            | Head::Ext => Err(invalid_type(&head, "variant identifier")),
-            Head::Map(_) => Err(ReadError::Unmodeled("map variant identifier")),
+            other => Err(invalid_type(&other, "variant identifier")),
         })
     }
 
@@ -238,7 +249,7 @@ impl<'a> Reader<'a> {
         Ok(match head {
             Head::Array(n) => Ok(Form::Seq(n)),
             Head::Map(n) => Ok(Form::Map(n)),
-            Head::Bin(b) if b.is_empty() => Ok(Form::Seq(0)),
+            Head::Bin([]) => Ok(Form::Seq(0)),
             Head::Bin(b) => Err(b),
             other => return Err(invalid_type(&other, expect)),
         })
@@ -276,9 +287,6 @@ impl<'a> Reader<'a> {
                             spec.iter().position(|(f, _)| f.as_bytes() == b)
                         }
                         Head::UInt(i) => (i < spec.len() as u64).then_some(i as usize),
-                        Head::Int(v) if v >= 0 => {
-                            return Err(ReadError::Unmodeled("signed field index"))
-                        }
                         other => return Err(invalid_type(&other, "field identifier")),
                     };
                     match index {
@@ -328,9 +336,9 @@ impl<'a> Reader<'a> {
             Ok(())
         })?;
         Ok(MetadataRead::Hip3 {
-            limits: limits.ok_or(ReadError::Unmodeled("limits"))?,
-            schema: Box::new(schema.ok_or(ReadError::Unmodeled("schema"))?),
-            state: state.ok_or(ReadError::Unmodeled("state"))?,
+            limits: limits.ok_or_else(|| syntax("missing field `limits`".into()))?,
+            schema: Box::new(schema.ok_or_else(|| syntax("missing field `schema`".into()))?),
+            state: state.ok_or_else(|| syntax("missing field `state`".into()))?,
             backstop: backstop.unwrap_or_default(),
             ss: ss.flatten(),
             df: df.unwrap_or_default(),
@@ -356,9 +364,30 @@ impl<'a> Reader<'a> {
         ];
         let form = match self.open(LIMITS)? {
             Ok(form) => form,
-            // One byte is one accepted integer, then the sequence ends.
-            Err(b) if b.len() == 1 => return Err(invalid_length(1, &with_len(LIMITS, 6))),
-            Err(_) => return Err(ReadError::Unmodeled("limits from bytes")),
+            // A non-empty `bin` payload is offered as a `BytesSeq` of `u8`
+            // elements; trailing bytes beyond index 5 are silently ignored.
+            Err(b) => {
+                if b.len() < 5 {
+                    return Err(invalid_length(b.len(), &with_len(LIMITS, 6)));
+                }
+                let daily_px_range = std::num::NonZeroU64::new(u64::from(b[4])).ok_or_else(|| {
+                    syntax(format!(
+                        "invalid value: integer `0`, expected {}",
+                        Int::NonZero.text()
+                    ))
+                })?;
+                if b.len() < 6 {
+                    return Err(invalid_length(5, &with_len(LIMITS, 6)));
+                }
+                return Ok(Hip3Limits {
+                    total_oi_cap2: u64::from(b[0]),
+                    oi_sz_cap_per_perp: u64::from(b[1]),
+                    max_transfer_ntl2: u64::from(b[2]),
+                    max_under_initial_margin_transfer_ntl2: u64::from(b[3]),
+                    daily_px_range,
+                    max_n_users_with_positions: u64::from(b[5]),
+                });
+            }
         };
         let mut v = [None; 6];
         let spec = NAMES.map(|n| (n, Req::Required));
@@ -366,14 +395,18 @@ impl<'a> Reader<'a> {
             v[i] = Some(rd.uint(KINDS[i])?);
             Ok(())
         })?;
-        let get = |i: usize| v[i].ok_or(ReadError::Unmodeled("limits field"));
+        let get = |i: usize| v[i].ok_or_else(|| syntax(format!("missing field `{}`", NAMES[i])));
         Ok(Hip3Limits {
             total_oi_cap2: get(0)?,
             oi_sz_cap_per_perp: get(1)?,
             max_transfer_ntl2: get(2)?,
             max_under_initial_margin_transfer_ntl2: get(3)?,
-            daily_px_range: std::num::NonZeroU64::new(get(4)?)
-                .ok_or(ReadError::Unmodeled("zero"))?,
+            daily_px_range: std::num::NonZeroU64::new(get(4)?).ok_or_else(|| {
+                syntax(format!(
+                    "invalid value: integer `0`, expected {}",
+                    Int::NonZero.text()
+                ))
+            })?,
             max_n_users_with_positions: get(5)?,
         })
     }
@@ -384,7 +417,7 @@ impl<'a> Reader<'a> {
             if let Some(&first) = b.first() {
                 return Err(invalid_type(&Head::UInt(u64::from(first)), "a string"));
             }
-            return Err(ReadError::Unmodeled("schema from empty bytes"));
+            return Err(invalid_length(0, SCHEMA_LEN));
         }
         self.pos = start;
         self.schema()
@@ -419,7 +452,8 @@ impl<'a> Reader<'a> {
             Ok(())
         })?;
         Ok(StateRead {
-            last_settlement_time: lst.ok_or(ReadError::Unmodeled("last_settlement_time"))?,
+            last_settlement_time: lst
+                .ok_or_else(|| syntax("missing field `last_settlement_time`".into()))?,
             deploy_time: dt.unwrap_or(EPOCH),
             n_reserve_deployments_used: n.unwrap_or(0),
             disabled_state: ds.unwrap_or(0),
@@ -438,11 +472,11 @@ impl<'a> Reader<'a> {
             BACKSTOP,
             &[("user_to_deposit", Req::Required)],
             |rd, _| {
-                users = Some(rd.pair_map(Self::address, Self::ntl)?);
+                users = Some(rd.pair_map(USER, Self::address, Self::ntl)?);
                 Ok(())
             },
         )?;
-        users.ok_or(ReadError::Unmodeled("user_to_deposit"))
+        users.ok_or_else(|| syntax("missing field `user_to_deposit`".into()))
     }
 
     fn star_state(&mut self) -> Result<Option<Hip3StarState>, ReadError> {
@@ -462,9 +496,9 @@ impl<'a> Reader<'a> {
             &[("as", Req::Default), ("mes", Req::Default)],
             |rd, i| {
                 if i == 0 {
-                    approved = Some(rd.l1map(Self::address, Self::approved)?);
+                    approved = Some(rd.l1map(USER, Self::address, Self::approved)?);
                 } else {
-                    mes = Some(rd.l1map(|r| r.uint(Int::U64), |r| r.uint(Int::U64))?);
+                    mes = Some(rd.l1map(PERP, |r| r.uint(Int::Usize), |r| r.uint(Int::Usize))?);
                 }
                 Ok(())
             },
@@ -476,11 +510,14 @@ impl<'a> Reader<'a> {
     }
 
     fn approved(&mut self) -> Result<Option<Hip3ApprovedUserState>, ReadError> {
-        let form = match self.head()? {
-            Head::Nil => return Ok(None),
-            Head::Array(n) => Form::Seq(n),
-            Head::Map(n) => Form::Map(n),
-            _ => return Err(ReadError::Unmodeled("approved user state")),
+        let start = self.pos;
+        if let Head::Nil = self.head()? {
+            return Ok(None);
+        }
+        self.pos = start;
+        let form = match self.open(APPROVED)? {
+            Ok(form) => form,
+            Err(b) => return Err(invalid_type(&Head::UInt(u64::from(b[0])), "a boolean")),
         };
         let (mut r, mut b) = (false, false);
         self.fields(
@@ -501,13 +538,13 @@ impl<'a> Reader<'a> {
     }
 
     fn fee_states(&mut self) -> Result<Vec<(u64, DeployerFeeState)>, ReadError> {
-        self.pair_map(|r| r.uint(Int::Usize), Self::fee_state)
+        self.pair_map(PERP, |r| r.uint(Int::Usize), Self::fee_state)
     }
 
     fn fee_state(&mut self) -> Result<DeployerFeeState, ReadError> {
         let form = match self.open(FEE_STATE)? {
             Ok(form) => form,
-            Err(_) => return Err(ReadError::Unmodeled("fee state from bytes")),
+            Err(b) => return Err(invalid_type(&Head::UInt(u64::from(b[0])), FEE)),
         };
         let (mut fee, mut lct) = (None, None);
         self.fields(
@@ -523,7 +560,7 @@ impl<'a> Reader<'a> {
                 Ok(())
             },
         )?;
-        let (fs, gm) = fee.ok_or(ReadError::Unmodeled("df"))?;
+        let (fs, gm) = fee.ok_or_else(|| syntax("missing field `df`".into()))?;
         Ok(DeployerFeeState {
             fs,
             gm,
@@ -534,7 +571,18 @@ impl<'a> Reader<'a> {
     fn fee(&mut self) -> Result<(f64, GrowthMode), ReadError> {
         let form = match self.open(FEE)? {
             Ok(form) => form,
-            Err(_) => return Err(ReadError::Unmodeled("fee from bytes")),
+            // Byte 0 is accepted by `fs: f64`; byte 1 is offered as `u8` to
+            // `GrowthMode`'s `deserialize_enum`, which rejects integers from a
+            // `BytesSeq` with `expected enum GrowthMode`.
+            Err(b) => {
+                if b.len() < 2 {
+                    return Err(invalid_length(1, &with_len(FEE, 2)));
+                }
+                return Err(invalid_type(
+                    &Head::UInt(u64::from(b[1])),
+                    "enum GrowthMode",
+                ));
+            }
         };
         let (mut fs, mut gm) = (None, None);
         self.fields(
@@ -555,8 +603,8 @@ impl<'a> Reader<'a> {
             },
         )?;
         Ok((
-            fs.ok_or(ReadError::Unmodeled("fs"))?,
-            gm.ok_or(ReadError::Unmodeled("gm"))?,
+            fs.ok_or_else(|| syntax("missing field `fs`".into()))?,
+            gm.ok_or_else(|| syntax("missing field `gm`".into()))?,
         ))
     }
 
@@ -575,26 +623,45 @@ impl<'a> Reader<'a> {
         ];
         self.fields(form, MAIN, &spec, |rd, i| {
             match i {
-                0 => recent = Some(rd.l1map(|r| r.uint(Int::Usize), Self::signed)?),
-                1 => over = Some(rd.l1map(|r| r.uint(Int::Usize), |r| r.uint(Int::U64))?),
+                0 => recent = Some(rd.l1map(PERP, |r| r.uint(Int::Usize), Self::ntli)?),
+                1 => over = Some(rd.l1map(PERP, |r| r.uint(Int::Usize), Self::ntl)?),
                 2 => guard = Some(rd.guard()?),
                 _ => set = Some(rd.usize_set()?),
             }
             Ok(())
         })?;
-        let missing = ReadError::Unmodeled("main field");
         Ok(MetadataRead::Main {
-            asset_to_recent_oi: recent.ok_or(missing.clone())?,
-            override_max_oi_per_second: over.ok_or(missing.clone())?,
-            reset_recent_oi_bucket_guard: guard.ok_or(missing.clone())?,
-            assets_at_open_interest_cap: set.ok_or(missing)?,
+            asset_to_recent_oi: recent
+                .ok_or_else(|| syntax("missing field `asset_to_recent_oi`".into()))?,
+            override_max_oi_per_second: over
+                .ok_or_else(|| syntax("missing field `override_max_oi_per_second`".into()))?,
+            reset_recent_oi_bucket_guard: guard
+                .ok_or_else(|| syntax("missing field `reset_recent_oi_bucket_guard`".into()))?,
+            assets_at_open_interest_cap: set
+                .ok_or_else(|| syntax("missing field `assets_at_open_interest_cap`".into()))?,
         })
     }
 
     fn guard(&mut self) -> Result<RecentOiBucketGuard, ReadError> {
         let form = match self.open(GUARD)? {
             Ok(form) => form,
-            Err(_) => return Err(ReadError::Unmodeled("guard from bytes")),
+            // Non-empty `bin`: `BytesSeq` yields `u8` elements; trailing bytes
+            // beyond index 1 are silently ignored.
+            Err(b) => {
+                if b.len() < 2 {
+                    return Err(invalid_length(1, &with_len(GUARD, 2)));
+                }
+                if b[1] == 0 {
+                    return Err(syntax(format!(
+                        "invalid value: integer `0`, expected {}",
+                        Int::NonZero.text()
+                    )));
+                }
+                return Ok(RecentOiBucketGuard {
+                    last_bucket: u64::from(b[0]),
+                    bucket_millis: u64::from(b[1]),
+                });
+            }
         };
         let (mut last, mut millis) = (None, None);
         let spec = [
@@ -610,31 +677,45 @@ impl<'a> Reader<'a> {
             Ok(())
         })?;
         Ok(RecentOiBucketGuard {
-            last_bucket: last.ok_or(ReadError::Unmodeled("last_bucket"))?,
-            bucket_millis: millis.ok_or(ReadError::Unmodeled("bucket_millis"))?,
+            last_bucket: last.ok_or_else(|| syntax("missing field `last_bucket`".into()))?,
+            bucket_millis: millis.ok_or_else(|| syntax("missing field `bucket_millis`".into()))?,
         })
     }
 
     fn usize_set(&mut self) -> Result<BTreeSet<u64>, ReadError> {
         match self.head()? {
             Head::Array(n) => (0..n).map(|_| self.uint(Int::Usize)).collect(),
-            _ => Err(ReadError::Unmodeled("open-interest set")),
+            Head::Bin(b) => {
+                if let Some(&first) = b.first() {
+                    return Err(invalid_type(&Head::UInt(u64::from(first)), PERP));
+                }
+                Ok(BTreeSet::new())
+            }
+            other => Err(invalid_type(&other, "a sequence")),
         }
     }
 
     // -- values ----------------------------------------------------------------
-    /// An integer read directly: a string, byte array, array or map marker
-    /// fails on the marker alone.
-    fn uint(&mut self, kind: Int) -> Result<u64, ReadError> {
+    /// Direct scalar marker check shared by `u8`/`u64`/`usize`/`NonZeroU64`,
+    /// `i64`, `f64`, and `bool`: string, byte-array, array, map, ext, and
+    /// reserved (`0xc1`) markers fail on the marker byte alone with
+    /// [`ReadError::TypeMismatch`].
+    fn check_scalar_marker(&mut self) -> Result<(), ReadError> {
         let start = self.pos;
         let m = self.marker()?;
         match m {
-            0x80..=0xbf | 0xc4 | 0xd9 => return Err(mismatch(m)),
-            0xc5 | 0xc6 | 0xda..=0xdf | 0xc1 | 0xc7..=0xca | 0xd4..=0xd8 => {
-                return Err(ReadError::Unmodeled("integer marker"))
+            0x00..=0x7f | 0xc0 | 0xc2 | 0xc3 | 0xca..=0xd3 | 0xe0..=0xff => {
+                self.pos = start;
+                Ok(())
             }
-            _ => self.pos = start,
+            _ => Err(mismatch(m)),
         }
+    }
+
+    /// An integer read directly: a string, byte array, array, map, ext, or
+    /// reserved (`0xc1`) marker fails on the marker alone.
+    fn uint(&mut self, kind: Int) -> Result<u64, ReadError> {
+        self.check_scalar_marker()?;
         let v = match self.head()? {
             Head::UInt(v) => v,
             Head::Int(v) if v >= 0 => v as u64,
@@ -646,6 +727,12 @@ impl<'a> Reader<'a> {
             }
             other => return Err(invalid_type(&other, kind.text())),
         };
+        if matches!(kind, Int::U8) && v > u64::from(u8::MAX) {
+            return Err(syntax(format!(
+                "invalid value: integer `{v}`, expected {}",
+                kind.text()
+            )));
+        }
         if v == 0 && matches!(kind, Int::NonZero) {
             return Err(syntax(format!(
                 "invalid value: integer `0`, expected {}",
@@ -655,81 +742,127 @@ impl<'a> Reader<'a> {
         Ok(v)
     }
 
+    /// A `u8` element read directly (for byte-sequence `Address` arrays).
+    pub(crate) fn plain_u8(&mut self) -> Result<u8, ReadError> {
+        self.uint(Int::U8).map(|v| v as u8)
+    }
+
     /// A `u64` field read directly (the `NtlPriv` newtype's sequence form).
     pub(crate) fn plain_u64(&mut self) -> Result<u64, ReadError> {
         self.uint(Int::U64)
     }
 
-    fn signed(&mut self) -> Result<i64, ReadError> {
+    /// A `usize` field read directly (`Perp` keys and `usize` counters).
+    pub(crate) fn plain_usize(&mut self) -> Result<u64, ReadError> {
+        self.uint(Int::Usize)
+    }
+
+    /// An `i64` field read directly (the `NtliPriv` newtype's sequence form).
+    fn plain_i64(&mut self) -> Result<i64, ReadError> {
+        self.check_scalar_marker()?;
         match self.head()? {
             Head::UInt(v) if v <= i64::MAX as u64 => Ok(v as i64),
+            Head::UInt(v) => Err(syntax(format!("invalid value: integer `{v}`, expected i64"))),
             Head::Int(v) => Ok(v),
-            _ => Err(ReadError::Unmodeled("i64")),
+            other => Err(invalid_type(&other, "i64")),
         }
     }
 
-    fn float(&mut self) -> Result<f64, ReadError> {
-        let m = *self.buf.get(self.pos).ok_or(ReadError::InvalidMarkerRead)?;
-        match m {
-            0xa0..=0xbf => {
-                self.pos += 1;
-                Err(mismatch(m))
+    /// `NtliPriv` (`Main::asset_to_recent_oi` value): signed integer or a
+    /// 2-slot sequence `(i64, PhantomData)`.
+    fn ntli(&mut self) -> Result<i64, ReadError> {
+        match self.head()? {
+            Head::UInt(v) if v <= i64::MAX as u64 => Ok(v as i64),
+            Head::UInt(v) => Err(syntax(format!(
+                "invalid value {v} for NtliPriv when visiting u64"
+            ))),
+            Head::Int(v) => Ok(v),
+            Head::Array(0) => Err(invalid_length(0, NTLI)),
+            Head::Array(n) => {
+                let v = self.plain_i64()?;
+                if n >= 2 {
+                    self.skip()?;
+                }
+                if n > 2 {
+                    return Err(ReadError::LengthMismatch(2));
+                }
+                Ok(v)
             }
-            0xc0 | 0xcb => match self.head()? {
-                Head::Float(v) => Ok(v),
-                other => Err(invalid_type(&other, "f64")),
-            },
-            _ => Err(ReadError::Unmodeled("f64")),
+            other => Err(invalid_type(&other, NTLI)),
+        }
+    }
+
+    /// `f64` reader (`0x3423120`, FDE `[0x3423120, 0x34233b4)`, jump table
+    /// `0x77b6c8`): accepts `f64`, `f32`, and all unsigned/signed integer
+    /// markers; rejects `nil`/`bool` with `invalid type` and all container/str/
+    /// bin/ext/reserved markers on the marker alone.
+    fn float(&mut self) -> Result<f64, ReadError> {
+        self.check_scalar_marker()?;
+        match self.head()? {
+            Head::Float(v) => Ok(v),
+            Head::UInt(v) => Ok(v as f64),
+            Head::Int(v) => Ok(v as f64),
+            other => Err(invalid_type(&other, "f64")),
         }
     }
 
     fn boolean(&mut self) -> Result<bool, ReadError> {
+        self.check_scalar_marker()?;
         match self.head()? {
             Head::Bool(b) => Ok(b),
-            other @ (Head::Nil | Head::UInt(_)) => Err(invalid_type(&other, "a boolean")),
-            _ => Err(ReadError::Unmodeled("bool")),
+            other => Err(invalid_type(&other, "a boolean")),
         }
     }
 
-    /// An enum of unit variants: a name, a variant index, or a one-entry map
-    /// whose value is nil.
-    fn unit_enum(&mut self, names: &[&str]) -> Result<u8, ReadError> {
+    fn unit_enum_ident(&mut self, names: &[&str]) -> Result<u8, ReadError> {
         match self.head()? {
-            Head::Str(b) => names
+            Head::Str(b) => {
+                let _ = utf8_str(b)?;
+                names
+                    .iter()
+                    .position(|n| n.as_bytes() == b)
+                    .map(|i| i as u8)
+                    .ok_or_else(|| unknown_variant(b, names))
+            }
+            Head::Bin(b) => names
                 .iter()
                 .position(|n| n.as_bytes() == b)
                 .map(|i| i as u8)
                 .ok_or_else(|| unknown_variant(b, names)),
             Head::UInt(v) if v < names.len() as u64 => Ok(v as u8),
             Head::UInt(v) => Err(variant_index(v, names.len())),
-            Head::Map(1) => {
-                let index = match self.head()? {
-                    Head::Str(b) => names
-                        .iter()
-                        .position(|n| n.as_bytes() == b)
-                        .ok_or_else(|| unknown_variant(b, names))?,
-                    _ => return Err(ReadError::Unmodeled("enum map key")),
-                };
-                match self.head()? {
-                    Head::Nil => Ok(index as u8),
-                    _ => Err(ReadError::Unmodeled("unit variant payload")),
-                }
-            }
-            other @ Head::Nil => Err(invalid_type(&other, "variant identifier")),
-            _ => Err(ReadError::Unmodeled("enum")),
+            other => Err(invalid_type(&other, "variant identifier")),
         }
+    }
+
+    /// An enum of unit variants: a name, bytes, a variant index, or a
+    /// one-entry map whose value is nil (`0xc0`; any other marker returns
+    /// [`ReadError::TypeMismatch`] on the marker alone).
+    pub(crate) fn unit_enum(&mut self, names: &[&str]) -> Result<u8, ReadError> {
+        let start = self.pos;
+        if let Head::Map(n) = self.head()? {
+            if n != 1 {
+                return Err(ReadError::LengthMismatch(n));
+            }
+            let index = self.unit_enum_ident(names)?;
+            let m = self.marker()?;
+            return if m == 0xc0 {
+                Ok(index)
+            } else {
+                Err(mismatch(m))
+            };
+        }
+        self.pos = start;
+        self.unit_enum_ident(names)
     }
 
     fn time(&mut self) -> Result<Stamp, ReadError> {
         match self.head()? {
             Head::Str(b) => {
-                let text = std::str::from_utf8(b).map_err(|_| ReadError::Unmodeled("time utf8"))?;
+                let text = utf8_str(b)?;
                 parse_stamp(text).map_err(|e| syntax(e.into()))
             }
-            other @ (Head::UInt(_) | Head::Int(_) | Head::Nil | Head::Bin(_)) => {
-                Err(invalid_type(&other, TIME))
-            }
-            _ => Err(ReadError::Unmodeled("time")),
+            other => Err(invalid_type(&other, TIME)),
         }
     }
 
@@ -746,6 +879,7 @@ impl<'a> Reader<'a> {
     /// key rejects the map after its value is read.
     fn pair_map<K: PartialEq, V>(
         &mut self,
+        key_bin_expect: &str,
         mut key: impl FnMut(&mut Self) -> Result<K, ReadError>,
         mut value: impl FnMut(&mut Self) -> Result<V, ReadError>,
     ) -> Result<Vec<(K, V)>, ReadError> {
@@ -771,10 +905,16 @@ impl<'a> Reader<'a> {
                             }
                             out.push((k, v));
                         }
-                        other @ (Head::UInt(_) | Head::Int(_)) => {
-                            return Err(invalid_type(&other, TUPLE))
+                        Head::Bin(b) => {
+                            if let Some(&first) = b.first() {
+                                return Err(invalid_type(
+                                    &Head::UInt(u64::from(first)),
+                                    key_bin_expect,
+                                ));
+                            }
+                            return Err(invalid_length(0, TUPLE));
                         }
-                        _ => return Err(ReadError::Unmodeled("pair map element")),
+                        other => return Err(invalid_type(&other, TUPLE)),
                     }
                 }
             }
@@ -783,7 +923,6 @@ impl<'a> Reader<'a> {
                     return Err(invalid_type(&Head::UInt(u64::from(first)), TUPLE));
                 }
             }
-            Head::Ext => return Err(ReadError::Unmodeled("pair map ext")),
             other => return Err(invalid_type(&other, SEQ_MAP)),
         }
         Ok(out)
@@ -920,6 +1059,650 @@ mod tests {
                 secs: 0,
                 nanos: 0,
             })
+        );
+    }
+
+    fn mp_str(s: &[u8]) -> Vec<u8> {
+        let mut out = Vec::new();
+        crate::msgpack::write_str(&mut out, s);
+        out
+    }
+
+    fn mp_bin(b: &[u8]) -> Vec<u8> {
+        let mut out = Vec::with_capacity(2 + b.len());
+        out.push(0xc4);
+        out.push(b.len() as u8);
+        out.extend_from_slice(b);
+        out
+    }
+
+    fn mp_arr(items: &[Vec<u8>]) -> Vec<u8> {
+        let mut out = Vec::new();
+        crate::msgpack::write_array_len(&mut out, items.len());
+        for item in items {
+            out.extend_from_slice(item);
+        }
+        out
+    }
+
+    fn mp_map(pairs: &[(Vec<u8>, Vec<u8>)]) -> Vec<u8> {
+        let mut out = Vec::new();
+        crate::msgpack::write_map_len(&mut out, pairs.len());
+        for (k, v) in pairs {
+            out.extend_from_slice(k);
+            out.extend_from_slice(v);
+        }
+        out
+    }
+
+    fn mp_u64(v: u64) -> Vec<u8> {
+        let mut out = Vec::new();
+        crate::msgpack::write_u64(&mut out, v);
+        out
+    }
+
+    fn env(variant: &str, payload: Vec<u8>) -> Vec<u8> {
+        mp_map(&[(mp_str(variant.as_bytes()), payload)])
+    }
+
+    fn base_limits() -> Vec<u8> {
+        mp_arr(&[
+            mp_u64(1),
+            mp_u64(2),
+            mp_u64(3),
+            mp_u64(4),
+            mp_u64(5),
+            mp_u64(6),
+        ])
+    }
+
+    fn base_schema() -> Vec<u8> {
+        mp_arr(&[
+            mp_str(b"xyz"),
+            mp_str(b"XYZ"),
+            mp_bin(&[0x11; 20]),
+            vec![0xc0],
+            vec![0xc0],
+            mp_arr(&[]),
+            mp_arr(&[]),
+        ])
+    }
+
+    fn base_state() -> Vec<u8> {
+        mp_arr(&[
+            mp_str(b"2021-03-04T05:06:07"),
+            mp_str(b"2023-08-09T10:11:12.5"),
+            mp_u64(0),
+            mp_str(b"Na"),
+            vec![0xc2],
+        ])
+    }
+
+    fn hip3_with_df_fs(fs_raw: Vec<u8>) -> Vec<u8> {
+        let fee = mp_arr(&[fs_raw, mp_str(b"enabled")]);
+        let fee_state = mp_arr(&[fee, vec![0xc0]]);
+        let df = mp_arr(&[mp_arr(&[mp_u64(1), fee_state])]);
+        env(
+            "Hip3",
+            mp_arr(&[
+                base_limits(),
+                base_schema(),
+                base_state(),
+                mp_arr(&[mp_arr(&[])]),
+                vec![0xc0],
+                df,
+            ]),
+        )
+    }
+
+    fn base_main_fields() -> [Vec<u8>; 4] {
+        [
+            mp_arr(&[mp_arr(&[mp_u64(3), vec![0xfe]])]),
+            mp_arr(&[mp_arr(&[mp_u64(5), mp_u64(6)])]),
+            mp_arr(&[mp_u64(1), mp_u64(2)]),
+            mp_arr(&[mp_u64(7)]),
+        ]
+    }
+
+    #[test]
+    fn f64_accepts_all_integer_widths_and_f32_with_node115_sign_preservation() {
+        // Grounded in #115 FDE [0x3423120, 0x34233b4), jump table 0x77b6c8,
+        // and .rodata 0x456510 / 0x4559c0 / 0x450180.
+        let int_cases: &[(&[u8], f64)] = &[
+            (&[0x00], 0.0),
+            (&[0x05], 5.0),
+            (&[0x7f], 127.0),
+            (&[0xff], -1.0),
+            (&[0xe0], -32.0),
+            (&[0xcc, 0xff], 255.0),
+            (&[0xcd, 0x03, 0xe8], 1000.0),
+            (&[0xce, 0x00, 0x01, 0x86, 0xa0], 100_000.0),
+            (&[0xcf, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff], u64::MAX as f64),
+            (&[0xd0, 0x80], -128.0),
+            (&[0xd1, 0xfc, 0x18], -1000.0),
+            (&[0xd2, 0xff, 0xfe, 0x79, 0x60], -100_000.0),
+            (&[0xd3, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00], i64::MIN as f64),
+        ];
+        for (raw, want) in int_cases {
+            let input = hip3_with_df_fs(raw.to_vec());
+            let read = read_dex_metadata(&input);
+            assert_eq!(read.consumed, input.len(), "raw={raw:02x?}");
+            match read.result {
+                Ok(MetadataRead::Hip3 { df, .. }) => {
+                    assert_eq!(df.len(), 1);
+                    assert_eq!(df[0].1.fs.to_bits(), want.to_bits(), "raw={raw:02x?}");
+                }
+                other => panic!("raw={raw:02x?} unexpected {other:?}"),
+            }
+        }
+
+        // f32 (0xca) conversions including -0.0, subnormals, inf, +/-qNaN, +/-sNaN.
+        let f32_cases: &[(u32, u64)] = &[
+            (0x0000_0000, 0x0000_0000_0000_0000), // +0.0
+            (0x8000_0000, 0x8000_0000_0000_0000), // -0.0
+            (1.5f32.to_bits(), 1.5f64.to_bits()),
+            ((-2.25f32).to_bits(), (-2.25f64).to_bits()),
+            (0x0000_0001, (f32::from_bits(1) as f64).to_bits()), // smallest subnormal
+            (0x7f80_0000, 0x7ff0_0000_0000_0000), // +inf
+            (0xff80_0000, 0xfff0_0000_0000_0000), // -inf
+            (0x7fc0_0000, 0x7ff8_0000_0000_0000), // +qNaN
+            (0xffc0_0000, 0xfff8_0000_0000_0000), // -qNaN (sign preserved via 0x3423167..0x342318e)
+            (0x7f80_0001, 0x7ff8_0000_2000_0000), // +sNaN quieted + payload shifted << 29
+            (0xff80_0001, 0xfff8_0000_2000_0000), // -sNaN quieted + sign preserved
+        ];
+        for &(bits32, want64) in f32_cases {
+            let mut raw = vec![0xca];
+            raw.extend_from_slice(&bits32.to_be_bytes());
+            let input = hip3_with_df_fs(raw);
+            let read = read_dex_metadata(&input);
+            assert_eq!(read.consumed, input.len(), "bits32={bits32:#010x}");
+            match read.result {
+                Ok(MetadataRead::Hip3 { df, .. }) => {
+                    assert_eq!(df[0].1.fs.to_bits(), want64, "bits32={bits32:#010x}");
+                }
+                other => panic!("bits32={bits32:#010x} unexpected {other:?}"),
+            }
+        }
+
+        // Truncated f32 payload fails closed with InvalidDataRead { message: true }.
+        let truncated = read_dex_metadata(&[0xca, 0x3f, 0xc0]);
+        assert_eq!(truncated.consumed, 3);
+        assert_eq!(
+            truncated.result,
+            Err(ReadError::InvalidDataRead { message: true })
+        );
+    }
+
+    #[test]
+    fn f32_rejected_identically_to_node115_cvtss2sd_stubs_across_visitors() {
+        let f32_one_half = [0xca, 0x3f, 0xc0, 0x00, 0x00].to_vec(); // 1.5f32
+        let f32_one = [0xca, 0x3f, 0x80, 0x00, 0x00].to_vec(); // 1.0f32
+
+        // Envelope & variant identifier (0x43fa688)
+        let r = read_dex_metadata(&f32_one_half);
+        assert_eq!(r.consumed, 5);
+        assert_eq!(
+            r.result,
+            Err(syntax(
+                "invalid type: floating point `1.5`, expected variant identifier".into()
+            ))
+        );
+
+        // u64 / NonZeroU64 / usize (0x3819a08 / 0x3813998 / 0x15165f8)
+        let mut lim = [
+            mp_u64(1),
+            mp_u64(2),
+            mp_u64(3),
+            mp_u64(4),
+            mp_u64(5),
+            mp_u64(6),
+        ];
+        for (idx, expect) in [(0, "u64"), (4, "a nonzero u64"), (5, "usize")] {
+            let mut l = lim.clone();
+            l[idx] = f32_one.clone();
+            let input = env("Hip3", mp_arr(&[mp_arr(&l), base_schema(), base_state()]));
+            assert_eq!(
+                read_dex_metadata(&input).result,
+                Err(syntax(format!(
+                    "invalid type: floating point `1.0`, expected {expect}"
+                )))
+            );
+        }
+        lim[0] = mp_u64(1);
+
+        // bool (0x3815778), unit_enum (0x43fc8b8), time (0x155d7e8)
+        let st_bool = mp_arr(&[
+            mp_str(b"2021-03-04T05:06:07"),
+            mp_str(b"2021-03-04T05:06:07"),
+            mp_u64(0),
+            mp_str(b"Na"),
+            f32_one.clone(),
+        ]);
+        assert_eq!(
+            read_dex_metadata(&env("Hip3", mp_arr(&[mp_arr(&lim), base_schema(), st_bool]))).result,
+            Err(syntax(
+                "invalid type: floating point `1.0`, expected a boolean".into()
+            ))
+        );
+        let st_enum = mp_arr(&[
+            mp_str(b"2021-03-04T05:06:07"),
+            mp_str(b"2021-03-04T05:06:07"),
+            mp_u64(0),
+            f32_one.clone(),
+            vec![0xc2],
+        ]);
+        assert_eq!(
+            read_dex_metadata(&env("Hip3", mp_arr(&[mp_arr(&lim), base_schema(), st_enum]))).result,
+            Err(syntax(
+                "invalid type: floating point `1.0`, expected variant identifier".into()
+            ))
+        );
+        let st_time = mp_arr(std::slice::from_ref(&f32_one_half));
+        assert_eq!(
+            read_dex_metadata(&env("Hip3", mp_arr(&[mp_arr(&lim), base_schema(), st_time]))).result,
+            Err(syntax(
+                "invalid type: floating point `1.5`, expected a formatted date and time string"
+                    .into()
+            ))
+        );
+
+        // NtliPriv (0x41e48a8), NtlPriv (0x41e68f8), oiset (0x3819c08)
+        let mut mf = base_main_fields();
+        mf[0] = mp_arr(&[mp_arr(&[mp_u64(3), f32_one_half.clone()])]);
+        assert_eq!(
+            read_dex_metadata(&env("Main", mp_arr(&mf))).result,
+            Err(syntax(
+                "invalid type: floating point `1.5`, expected i64 for NtliPriv".into()
+            ))
+        );
+        let mut mf = base_main_fields();
+        mf[1] = mp_arr(&[mp_arr(&[mp_u64(5), f32_one_half.clone()])]);
+        assert_eq!(
+            read_dex_metadata(&env("Main", mp_arr(&mf))).result,
+            Err(syntax(
+                "invalid type: floating point `1.5`, expected u64 for NtlPriv".into()
+            ))
+        );
+        let mut mf = base_main_fields();
+        mf[3] = f32_one.clone();
+        assert_eq!(
+            read_dex_metadata(&env("Main", mp_arr(&mf))).result,
+            Err(syntax(
+                "invalid type: floating point `1.0`, expected a sequence".into()
+            ))
+        );
+    }
+
+    #[test]
+    fn exhaustive_256_marker_sweep_never_returns_unmodeled_at_any_grammar_position() {
+        let assert_no_unmodeled = |ctx: &str, m: u8, bytes: &[u8]| {
+            let read = read_dex_metadata(bytes);
+            assert!(
+                !matches!(read.result, Err(ReadError::Unmodeled(_))),
+                "returned Unmodeled at {ctx} for marker {m:#04x}: {:?}",
+                read.result
+            );
+        };
+
+        for m in 0u8..=255 {
+            // Pad with 20 zero bytes so fixed-width / short-length headers decode
+            // completely into every visitor arm instead of stopping at EOF.
+            let mut probe = Vec::with_capacity(21);
+            probe.push(m);
+            probe.extend_from_slice(&[0u8; 20]);
+
+            // 1. Envelope & bare marker
+            assert_no_unmodeled("envelope-single", m, &[m]);
+            assert_no_unmodeled("envelope-padded", m, &probe);
+            // 2. Variant identifier inside fixmap(1)
+            assert_no_unmodeled("variant-key", m, &mp_map(&[(probe.clone(), mp_arr(&[]))]));
+            // 3. Hip3 & Main payloads
+            assert_no_unmodeled("hip3-payload", m, &env("Hip3", probe.clone()));
+            assert_no_unmodeled("main-payload", m, &env("Main", probe.clone()));
+            // 4. Hip3 map key & unknown value
+            assert_no_unmodeled(
+                "hip3-map-key",
+                m,
+                &env("Hip3", mp_map(&[(probe.clone(), mp_u64(1))])),
+            );
+            assert_no_unmodeled(
+                "hip3-skip-val",
+                m,
+                &env("Hip3", mp_map(&[(mp_str(b"x"), probe.clone())])),
+            );
+            // 5. Limits payload & u64 / NonZeroU64 / usize slots
+            assert_no_unmodeled(
+                "limits-payload",
+                m,
+                &env("Hip3", mp_arr(&[probe.clone(), base_schema(), base_state()])),
+            );
+            assert_no_unmodeled(
+                "limits-u64",
+                m,
+                &env(
+                    "Hip3",
+                    mp_arr(&[
+                        mp_arr(&[
+                            probe.clone(),
+                            mp_u64(2),
+                            mp_u64(3),
+                            mp_u64(4),
+                            mp_u64(5),
+                            mp_u64(6),
+                        ]),
+                        base_schema(),
+                        base_state(),
+                    ]),
+                ),
+            );
+            // 6. Boxed schema payload
+            assert_no_unmodeled(
+                "boxed-schema",
+                m,
+                &env("Hip3", mp_arr(&[base_limits(), probe.clone(), base_state()])),
+            );
+            // 7. State time / disabled_state / disabled_state map key & val / m bool
+            assert_no_unmodeled(
+                "state-time",
+                m,
+                &env(
+                    "Hip3",
+                    mp_arr(&[base_limits(), base_schema(), mp_arr(&[probe.clone()])]),
+                ),
+            );
+            assert_no_unmodeled(
+                "state-enum",
+                m,
+                &env(
+                    "Hip3",
+                    mp_arr(&[
+                        base_limits(),
+                        base_schema(),
+                        mp_arr(&[
+                            mp_str(b"2021-03-04T05:06:07"),
+                            mp_str(b"2021-03-04T05:06:07"),
+                            mp_u64(0),
+                            probe.clone(),
+                            vec![0xc2],
+                        ]),
+                    ]),
+                ),
+            );
+            assert_no_unmodeled(
+                "state-enum-map1-key",
+                m,
+                &env(
+                    "Hip3",
+                    mp_arr(&[
+                        base_limits(),
+                        base_schema(),
+                        mp_arr(&[
+                            mp_str(b"2021-03-04T05:06:07"),
+                            mp_str(b"2021-03-04T05:06:07"),
+                            mp_u64(0),
+                            mp_map(&[(probe.clone(), vec![0xc0])]),
+                            vec![0xc2],
+                        ]),
+                    ]),
+                ),
+            );
+            assert_no_unmodeled(
+                "state-enum-map1-val",
+                m,
+                &env(
+                    "Hip3",
+                    mp_arr(&[
+                        base_limits(),
+                        base_schema(),
+                        mp_arr(&[
+                            mp_str(b"2021-03-04T05:06:07"),
+                            mp_str(b"2021-03-04T05:06:07"),
+                            mp_u64(0),
+                            mp_map(&[(mp_str(b"Na"), probe.clone())]),
+                            vec![0xc2],
+                        ]),
+                    ]),
+                ),
+            );
+            assert_no_unmodeled(
+                "state-bool",
+                m,
+                &env(
+                    "Hip3",
+                    mp_arr(&[
+                        base_limits(),
+                        base_schema(),
+                        mp_arr(&[
+                            mp_str(b"2021-03-04T05:06:07"),
+                            mp_str(b"2021-03-04T05:06:07"),
+                            mp_u64(0),
+                            mp_str(b"Na"),
+                            probe.clone(),
+                        ]),
+                    ]),
+                ),
+            );
+            // 8. Backstop pair_map, element, and NtlPriv
+            assert_no_unmodeled(
+                "backstop-pm",
+                m,
+                &env(
+                    "Hip3",
+                    mp_arr(&[
+                        base_limits(),
+                        base_schema(),
+                        base_state(),
+                        mp_arr(&[probe.clone()]),
+                    ]),
+                ),
+            );
+            assert_no_unmodeled(
+                "backstop-elem",
+                m,
+                &env(
+                    "Hip3",
+                    mp_arr(&[
+                        base_limits(),
+                        base_schema(),
+                        base_state(),
+                        mp_arr(&[mp_arr(&[probe.clone()])]),
+                    ]),
+                ),
+            );
+            assert_no_unmodeled(
+                "backstop-ntl",
+                m,
+                &env(
+                    "Hip3",
+                    mp_arr(&[
+                        base_limits(),
+                        base_schema(),
+                        base_state(),
+                        mp_arr(&[mp_arr(&[mp_arr(&[mp_bin(&[1; 20]), probe.clone()])])]),
+                    ]),
+                ),
+            );
+            // 9. Star state approved user
+            assert_no_unmodeled(
+                "ss-approved",
+                m,
+                &env(
+                    "Hip3",
+                    mp_arr(&[
+                        base_limits(),
+                        base_schema(),
+                        base_state(),
+                        mp_arr(&[mp_arr(&[])]),
+                        mp_arr(&[mp_arr(&[mp_arr(&[mp_bin(&[1; 20]), probe.clone()])])]),
+                    ]),
+                ),
+            );
+            // 10. df f64 & fee_state & fee
+            assert_no_unmodeled("df-f64", m, &hip3_with_df_fs(probe.clone()));
+            // 11. Main NtliPriv, l1map elem, guard, and oiset
+            let mut mf = base_main_fields();
+            mf[0] = mp_arr(&[mp_arr(&[mp_u64(3), probe.clone()])]);
+            assert_no_unmodeled("main-ntli", m, &env("Main", mp_arr(&mf)));
+            let mut mf = base_main_fields();
+            mf[0] = mp_arr(&[probe.clone()]);
+            assert_no_unmodeled("main-l1-elem", m, &env("Main", mp_arr(&mf)));
+            let mut mf = base_main_fields();
+            mf[2] = probe.clone();
+            assert_no_unmodeled("main-guard", m, &env("Main", mp_arr(&mf)));
+            let mut mf = base_main_fields();
+            mf[3] = probe;
+            assert_no_unmodeled("main-oiset", m, &env("Main", mp_arr(&mf)));
+        }
+    }
+
+    #[test]
+    fn newly_modeled_boundaries_and_round_trips_match_node115() {
+        // 1. Bare variant indices 0/1 and bin names reject as unit variants;
+        //    reserved 0xc1 fails closed with TypeMismatch.
+        for raw in [
+            vec![0x00],
+            vec![0x01],
+            vec![0xcc, 0x00],
+            vec![0xcd, 0x00, 0x01],
+            vec![0xcf, 0, 0, 0, 0, 0, 0, 0, 1],
+            mp_bin(b"Hip3"),
+            mp_bin(b"Main"),
+        ] {
+            let r = read_dex_metadata(&raw);
+            assert_eq!(r.consumed, raw.len());
+            assert_eq!(
+                r.result,
+                Err(syntax(
+                    "invalid type: unit variant, expected struct variant".into()
+                ))
+            );
+        }
+        assert_eq!(
+            read_dex_metadata(&[0xc1]),
+            Read {
+                result: Err(ReadError::TypeMismatch {
+                    marker: 0xc1,
+                    len: None,
+                }),
+                consumed: 1,
+            }
+        );
+
+        // 2. Hip3Limits and RecentOiBucketGuard decoded from MessagePack `bin`
+        //    (`BytesSeq` ignores trailing bytes beyond field count).
+        let hip3_bin_limits = env(
+            "Hip3",
+            mp_arr(&[
+                mp_bin(&[255, 254, 253, 252, 251, 250, 99]),
+                base_schema(),
+                base_state(),
+            ]),
+        );
+        let r = read_dex_metadata(&hip3_bin_limits);
+        assert_eq!(r.consumed, hip3_bin_limits.len());
+        match r.result {
+            Ok(MetadataRead::Hip3 { limits, .. }) => {
+                assert_eq!(limits.total_oi_cap2, 255);
+                assert_eq!(limits.oi_sz_cap_per_perp, 254);
+                assert_eq!(limits.max_transfer_ntl2, 253);
+                assert_eq!(limits.max_under_initial_margin_transfer_ntl2, 252);
+                assert_eq!(limits.daily_px_range.get(), 251);
+                assert_eq!(limits.max_n_users_with_positions, 250);
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+
+        // 5-byte bin with byte[4] == 0 hits NonZeroU64 before invalid length 5.
+        let hip3_bin5_zero = env(
+            "Hip3",
+            mp_arr(&[mp_bin(&[1, 2, 3, 4, 0]), base_schema(), base_state()]),
+        );
+        assert_eq!(
+            read_dex_metadata(&hip3_bin5_zero).result,
+            Err(syntax(
+                "invalid value: integer `0`, expected a nonzero u64".into()
+            ))
+        );
+
+        let mut mf = base_main_fields();
+        mf[2] = mp_bin(&[200, 150, 7]);
+        let main_bin_guard = env("Main", mp_arr(&mf));
+        let r = read_dex_metadata(&main_bin_guard);
+        assert_eq!(r.consumed, main_bin_guard.len());
+        match r.result {
+            Ok(MetadataRead::Main {
+                reset_recent_oi_bucket_guard: g,
+                ..
+            }) => {
+                assert_eq!(g.last_bucket, 200);
+                assert_eq!(g.bucket_millis, 150);
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+
+        // 3. Main NtliPriv & NtlPriv 2-element sequences, i64::MIN/MAX bounds,
+        //    and LengthMismatch(2) on 3-element sequences.
+        let mut mf = base_main_fields();
+        mf[0] = mp_arr(&[
+            mp_arr(&[
+                mp_u64(1),
+                mp_arr(&[vec![0xd3, 0x80, 0, 0, 0, 0, 0, 0, 0], mp_str(b"phantom")]),
+            ]),
+            mp_arr(&[mp_u64(2), mp_u64(i64::MAX as u64)]),
+        ]);
+        mf[1] = mp_arr(&[mp_arr(&[
+            mp_u64(9),
+            mp_arr(&[mp_u64(u64::MAX), mp_map(&[(mp_str(b"k"), vec![0xc0])])]),
+        ])]);
+        let main_seq = env("Main", mp_arr(&mf));
+        let r = read_dex_metadata(&main_seq);
+        assert_eq!(r.consumed, main_seq.len());
+        match r.result {
+            Ok(MetadataRead::Main {
+                asset_to_recent_oi,
+                override_max_oi_per_second,
+                ..
+            }) => {
+                assert_eq!(asset_to_recent_oi.get(&1), Some(&i64::MIN));
+                assert_eq!(asset_to_recent_oi.get(&2), Some(&i64::MAX));
+                assert_eq!(override_max_oi_per_second.get(&9), Some(&u64::MAX));
+            }
+            other => panic!("unexpected {other:?}"),
+        }
+
+        // 4. Ext headers in skip() vs rejecting visitors.
+        let ext_skip = env(
+            "Hip3",
+            mp_map(&[
+                (mp_str(b"ext1"), vec![0xd4, 0x01, 0xaa]),
+                (mp_str(b"ext8"), vec![0xc7, 0x02, 0x05, 0x11, 0x22]),
+                (mp_str(b"limits"), base_limits()),
+                (mp_str(b"schema"), base_schema()),
+                (mp_str(b"state"), base_state()),
+            ]),
+        );
+        let r = read_dex_metadata(&ext_skip);
+        assert!(r.result.is_ok(), "unexpected {:?}", r.result);
+        assert_eq!(r.consumed, ext_skip.len());
+
+        // Rejecting visitor consumes only ext header + length, not type/data.
+        let r = read_dex_metadata(&[0xc7, 0x02, 0x05, 0x11, 0x22]);
+        assert_eq!(r.consumed, 2);
+        assert_eq!(
+            r.result,
+            Err(syntax(
+                "invalid type: newtype struct, expected variant identifier".into()
+            ))
+        );
+
+        // 5. Large integral f32::MAX as f64 uses shortest decimal + `.0` (matching #115).
+        let f32_max = [0xca, 0x7f, 0x7f, 0xff, 0xff];
+        let r = read_dex_metadata(&env("Hip3", f32_max.to_vec()));
+        assert_eq!(
+            r.result,
+            Err(syntax(
+                "invalid type: floating point `340282346638528860000000000000000000000.0`, expected struct variant MainOrHip3::Hip3".into()
+            ))
         );
     }
 }
