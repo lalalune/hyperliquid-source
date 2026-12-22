@@ -233,6 +233,12 @@ class Insn:
 def signed(val, bits):
     if type(val) is not int or type(bits) is not int:
         raise ValueError('signed requires exact int val and bits')
+    # val is one native-width word: a negative or wider-than-bits
+    # value is not that word, and reinterpreting it returned a
+    # result outside the signed range of the width (e.g. -257
+    # and 255 for 8 bits).  Callers pass 8/16/32/64-bit words.
+    if bits not in (8, 16, 32, 64) or not 0 <= val < (1 << bits):
+        raise ValueError('signed requires an exact native-width word')
     return val - (1 << bits) if val >> (bits - 1) & 1 else val
 
 
