@@ -42,16 +42,21 @@ def _require(mapping, key):
     return mapping[key]
 
 
-def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
+def destroy_list(head, nodes):
     """Destroy the +0x10 list headed by ``head``.
 
     ``nodes`` maps a node address to ``{"next": ..., "child": ...}``.
     Returns the ordered list of ``(node_address, 0x30)`` deletes.
+    The traversal state is internal only: it used to be accepted
+    as ``_active``/``_deleted``/``_deletes`` parameters, so a
+    caller could forge deletes the routine never made (a null
+    head returned a prefilled ``_deletes`` list verbatim), mark
+    the head already deleted, or crash the model with a bare
+    ``TypeError`` by passing ``_active`` without the rest.
     """
-    if _active is None:
-        _active = set()
-        _deleted = set()
-        _deletes = []
+    _active = set()
+    _deleted = set()
+    _deletes = []
     # Explicit stack instead of recursion: the binary inlines eight
     # child levels and then recurses, so nesting depth is bounded by
     # the native stack, not by a small constant -- but a recursive
