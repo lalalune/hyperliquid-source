@@ -81,20 +81,31 @@ class OutOfRange_(ValueError):
 
 
 def _checked_bytes(value):
-    # bytes() compacts a strided memoryview, flattens a
-    # multi-dimensional one and reverses a reversed one, storing a
-    # message nobody supplied flat; only a contiguous 1-D view
-    # spells the buffer.
-    if isinstance(value, memoryview) and (
-            value.ndim != 1 or not value.c_contiguous):
-        raise ValueError("message must be a contiguous byte buffer")
-    return bytes(value)
+    # Exact byte buffers only, as in the sibling models. bytes()
+    # alone would store spellings that are not a caller's byte
+    # span at all: an int becomes zero-filled bytes, a list of
+    # ints becomes its elements, and a bytes subclass can spell
+    # contents it never held through __bytes__. A strided view
+    # would compact, a multi-dimensional one flatten and a
+    # reversed one reverse, storing bytes that are not adjacent
+    # in the buffer.
+    if type(value) in (bytes, bytearray):
+        return bytes(value)
+    if type(value) is memoryview and value.ndim == 1 \
+            and value.c_contiguous:
+        return value.tobytes()
+    raise ValueError("message must be a contiguous byte buffer")
 
 
 class Status:
     """A rocksdb::Status value: code + message (empty when OK)."""
 
     def __init__(self, code=K_OK, message=b""):
+        # Exact int code only: a bool or int subclass would be
+        # stored as-is, so ok()/eq/repr would spell a code the
+        # caller never supplied as a plain int.
+        if type(code) is not int:
+            raise ValueError("code must be an exact int")
         self.code = code
         self.message = _checked_bytes(message)
 
