@@ -90,5 +90,15 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaises(SystemExit):
             TOOL_MOD.fail("checked fact")
 
+    def test_fail_lone_surrogate_message(self):
+        # Exact str, but unencodable as UTF-8: must refuse with
+        # ValueError, not die in print() with UnicodeEncodeError
+        # before the failure is recorded.
+        for message in ("bad \ud800 slot", "\udfff", "x\ud800y"):
+            with self.assertRaisesRegex(ValueError, "exact str message"):
+                TOOL_MOD.fail(message)
+        with self.assertRaises(SystemExit):
+            TOOL_MOD.fail("checked fact")
+
 if __name__ == "__main__":
     unittest.main()
