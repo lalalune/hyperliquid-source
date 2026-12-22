@@ -21,17 +21,17 @@ class L1ChainKeysNext(unittest.TestCase):
     def test_records_zero_non_relocation_diffs(self):
         recs = json.loads((PACKET / "records.json").read_text())["records"]
         self.assertEqual([(r["start"], r["end"]) for r in recs],
-                         [(0x3D3AF50, 0x3D3B01E)])
+                         [(0x3D3AF50, 0x3D3B01E), (0x3D3B230, 0x3D3B37B)])
         for r in recs:
             self.assertEqual(r["comparison"]["non_relocation_difference_offsets"], [])
             self.assertTrue(r["comparison"]["relocation_qualified"])
 
     def test_registry_rows(self):
         rows = {w["start"]: w for w in byte_progress.load_registry(ROOT)["windows"]
-                if w["id"].startswith("node115-i3928-l1-chain-keys-next-")}
+                if w["id"].startswith(("node115-i3928-l1-chain-keys-next-", "node115-i3928-l1-chain-keys-size-hint-"))}
         recs = json.loads((PACKET / "records.json").read_text())["records"]
         self.assertEqual(sorted(rows), sorted(r["start"] for r in recs))
-        owners = {0x3D3AF50: "risk"}
+        owners = {0x3D3AF50: "risk", 0x3D3B230: "risk"}
         for r in recs:
             w = rows[r["start"]]
             self.assertEqual((w["end"], w["component"]), (r["end"], owners[r["start"]]))

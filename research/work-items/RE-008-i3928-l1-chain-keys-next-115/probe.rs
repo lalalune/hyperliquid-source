@@ -16,6 +16,12 @@ impl<'a, K, V> Iterator for Iter<'a, K, V> {
             Iter::Small(it) => it.next().map(|(k, v)| (k, v)),
         }
     }
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        match self {
+            Iter::Large(it) => it.size_hint(),
+            Iter::Small(it) => it.size_hint(),
+        }
+    }
 }
 impl<K, V> L1Map<K, V> {
     pub fn iter(&self) -> Iter<'_, K, V> {
@@ -29,6 +35,7 @@ impl<K, V> L1Map<K, V> {
 pub struct Row(pub [u64; 8]);
 fn keep<I: Iterator>(_: &I) {
     black_box(<I as Iterator>::next as fn(&mut I) -> Option<I::Item>);
+    black_box(<I as Iterator>::size_hint as fn(&I) -> (usize, Option<usize>));
 }
 pub fn make(a: &L1Map<u64, Row>, b: &L1Map<u64, Row>) {
     let it = a.iter().map(|(k, _)| k).chain(b.iter().map(|(k, _)| k)).copied();

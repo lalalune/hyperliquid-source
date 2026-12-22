@@ -1,4 +1,5 @@
-"""Rebuild probe.rs and compare the #115 Copied<Chain<Map<L1 Iter, key>, ..>>::next at 0x3d3af50.
+"""Rebuild probe.rs and compare the #115 Copied<Chain<Map<L1 Iter, key>, ..>>::next at 0x3d3af50
+and its size_hint at 0x3d3b230.
 
 Reuses the RE-008 staking batch-1 rlib verifier (double build, relocation
 binding, byte, destination and source negative controls).
@@ -30,6 +31,7 @@ FLAGS = [
     '-Crelocation-model=pic',
 ]
 NAME = 'l1_chain_keys_copied_next'
+HINT = 'l1_chain_keys_copied_size_hint'
 SYMBOL = 'core..iter..adapters..copied..Copied'
 
 base.HERE = HERE
@@ -39,12 +41,16 @@ base.FUNCTIONS = {
         (0x16, PLT32, 'btree..map..Iter', 0x37C5BA0, 'btree_map::Iter::next (first half)'),
         (0xC1, PLT32, 'btree..map..Iter', 0x37C5BA0, 'btree_map::Iter::next (second half)'),
     ]),
+    HINT: (0x3D3B230, 0x3D3B37B, []),
 }
 base.SOURCE_CONTROLS = [
     (NAME, 'pub struct Row(pub [u64; 8]);', 'pub struct Row(pub [u64; 9]);'),
     (NAME, '    Small(vec_deque::Iter<\'a, (K, V)>),\n    Large(btree_map::Iter<\'a, K, V>),',
      '    Large(btree_map::Iter<\'a, K, V>),\n    Small(vec_deque::Iter<\'a, (K, V)>),'),
     (NAME, '.map(|(k, _)| k).chain(b.iter().map(|(k, _)| k))', '.map(|(k, _)| k).chain(b.iter().map(|(k, _)| k).take(3))'),
+    (HINT, 'pub struct Row(pub [u64; 8]);', 'pub struct Row(pub [u64; 9]);'),
+    (HINT, '            Iter::Large(it) => it.size_hint(),', '            Iter::Large(it) => (it.len(), None),'),
+    (HINT, '            Iter::Small(it) => it.size_hint(),', '            Iter::Small(it) => (0, it.size_hint().1),'),
 ]
 
 
@@ -55,15 +61,18 @@ def build(source):
         subprocess.run(['rustc', '+1.95.0', *FLAGS, 'probe.rs', '-o', 'libp.rlib'],
                        cwd=folder, check=True, capture_output=True, text=True)
         objects = [base.Object(m) for m in base.members((folder / 'libp.rlib').read_bytes())]
-    hits = []
-    for obj in objects:
-        for sym in obj.symbols:
-            if SYMBOL in sym[0] and sym[0].endswith('E') and '4next17h' in sym[0]:
-                res = obj.function(sym[0])
-                if res is not None:
-                    hits.append(res)
-    require(len(hits) == 1, f'one Copied::next definition, got {len(hits)}')
-    return {NAME: hits[0]}
+    found = {}
+    for name, tag in ((NAME, '4next17h'), (HINT, '9size_hint17h')):
+        hits = []
+        for obj in objects:
+            for sym in obj.symbols:
+                if SYMBOL in sym[0] and sym[0].endswith('E') and tag in sym[0]:
+                    res = obj.function(sym[0])
+                    if res is not None:
+                        hits.append(res)
+        require(len(hits) == 1, f'one Copied definition for {name}, got {len(hits)}')
+        found[name] = hits[0]
+    return found
 
 
 base.build = build

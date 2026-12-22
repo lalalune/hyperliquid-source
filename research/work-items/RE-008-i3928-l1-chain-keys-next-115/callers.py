@@ -11,7 +11,7 @@ assert hashlib.sha256(path.read_bytes()).hexdigest() == "a6e2897cd051213d004802d
 with path.open("rb") as f:
     text = ELFFile(f).get_section_by_name(".text")
     data, base = text.data(), text["sh_addr"]
-for a in (0x3D3AF50, 0x3DC77C0, 0x451E590):
+for a in (0x3D3AF50, 0x3D3B230, 0x3DC77C0, 0x451E590):
     hits = [hex(base + m.start()) for m in re.finditer(rb"[\xe8\xe9]", data)
             if m.start() + 5 <= len(data) and base + m.start() + 5 + struct.unpack_from("<i", data, m.start() + 1)[0] == a]
     print(hex(a), "direct callers", hits)
