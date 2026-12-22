@@ -20,7 +20,7 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -72,10 +72,10 @@ def _read_string(name, string):
     read by the routine, so they stay unread here too.
     """
     if type(string) is not String:
-        raise ValueError("%s is not a String: %r" % (name, string))
+        raise ValueError("%s is not a String" % name)
     is_heap = _field(string, "is_heap")
     if type(is_heap) is not bool:
-        raise ValueError("%s.is_heap is not a bool: %r" % (name, is_heap))
+        raise ValueError("%s.is_heap is not a bool" % name)
     if not is_heap:
         return None
     pointer = _qword(name + ".pointer", _field(string, "pointer"))
@@ -94,9 +94,9 @@ def _read_chain(name, node, seen, ops):
     """
     while node is not None:
         if type(node) is not Node:
-            raise ValueError("%s node is not a Node: %r" % (name, node))
+            raise ValueError("%s node is not a Node" % name)
         if id(node) in seen:
-            raise ValueError("%s chain revisits a node: %r" % (name, node))
+            raise ValueError("%s chain revisits a node" % name)
         seen.add(id(node))
         pointer = _qword(name + " node pointer",
                          _field(node, "pointer"))
@@ -131,11 +131,11 @@ def object_teardown(obj):
     op list escapes.
     """
     if type(obj) is not dict:
-        raise ValueError("obj is not a plain dict: %r" % (obj,))
+        raise ValueError("obj is not a plain dict")
     required = _CHAIN_KEYS + _STRING_KEYS
     for key in obj:
         if key in required and type(key) is not str:
-            raise ValueError("obj key is not a plain str: %r" % (key,))
+            raise ValueError("obj key is not a plain str")
     members = {}
     for key in required:
         if key not in obj:
