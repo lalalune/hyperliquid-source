@@ -30,6 +30,12 @@ from x86_115 import (  # noqa: E402
     HEAP_BASE, MARK_BASE, POISON, R8, RAX, RCX, RDI, RDX, RSI, SHA256, EvidenceError, Halt, Machine, Panicked, decode_range, load_image,
 )
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 ENTRY = 0x38E5D00
 BODY_END = 0x38E63DD  # first landing pad; the normal body ends with the ud2 at 0x38e63db, [BODY_END, FDE end) is unwind cleanup
 TABLE_SLOT = 0x646E738
@@ -92,6 +98,7 @@ class Case:
     """One call. Defaults: token 7 found in a one-leaf token tree, key ADDR found in a one-leaf key tree, its map holds token 7."""
 
     def __init__(self, name, **fields):
+        _require_fields('ADDR', 'E14', 'REPLY_SIZE')
         self.name = name
         self.input_len, self.gas = 32, 1 << 40
         self.parse = ("ok", 7)  # ("ok", token) / ("err", tag byte)
@@ -124,6 +131,7 @@ class Case:
 
 def parse_block(case):
     """The 0x58 byte parse result the parser stub writes: tag at +0; on success the 20 byte key at +8 and the token at +0x20."""
+    _require_fields('TOP', 'struct')
     block = bytearray((0x40 + 3 * index) & 0xFF for index in range(0x58))
     if case.parse[0] == "ok":
         block[0] = 0x0C
@@ -135,6 +143,7 @@ def parse_block(case):
 
 
 def other_value(seed):
+    _require_fields('E14', 'TOP')
     return ((seed * 0x9E3779B97F4A7C15 + 1) & TOP, (seed * 7 + 3) * E14 % (1 << 63), (seed * 0xC2B2AE3D27D4EB4F + 5) & TOP, (seed * 13 + 1) * E14 % (1 << 62))
 
 
@@ -143,6 +152,7 @@ def other_rec(key):
 
 
 def record_bytes(fields):
+    _require_fields('TOP', 'T_REC', 'struct')
     data = bytearray((0x31 + 7 * index) & 0xFF for index in range(T_REC))
     struct.pack_into("<Q", data, 0x58, fields[0] & TOP)
     struct.pack_into("<Q", data, 0x78, fields[1] & TOP)
@@ -151,6 +161,7 @@ def record_bytes(fields):
 
 def tree_shape(keys, height, separators):
     """A search tree as nested (keys, children) nodes; children is () for a leaf. Empty nodes are allowed."""
+    _require_fields('tree_shape')
     keys = sorted(keys)
     if height == 0:
         if len(keys) > 11:
@@ -195,6 +206,7 @@ class Layout:
     """Writes one case into heap bytes and remembers where each value went."""
 
     def __init__(self, case):
+        _require_fields('BACKGROUND', 'CTX', 'HOLD_A', 'MARK_DROP', 'POOL', 'STORE_S', 'VTABLE')
         self.case = case
         self.data = bytearray(BACKGROUND)
         self.next = POOL
@@ -211,18 +223,23 @@ class Layout:
         self.build_users()
 
     def put(self, addr, value, size=8):
+        _require_fields('HEAP_BASE')
         self.data[addr - HEAP_BASE:addr - HEAP_BASE + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
     def blob(self, addr, data):
+        _require_fields('HEAP_BASE')
         self.data[addr - HEAP_BASE:addr - HEAP_BASE + len(data)] = data
 
     def word(self, addr):
+        _require_fields('HEAP_BASE', 'struct')
         return struct.unpack_from("<Q", self.data, addr - HEAP_BASE)[0]
 
     def inside(self, addr, size):
+        _require_fields('HEAP_BASE', 'USED')
         return HEAP_BASE <= addr and addr + size <= HEAP_BASE + USED
 
     def take(self, size):
+        _require_fields('HEAP_BASE', 'USED')
         at = self.next
         self.next += (size + 15) & ~15
         if self.next > HEAP_BASE + USED:
@@ -230,6 +247,7 @@ class Layout:
         return at
 
     def tree_nodes(self, shape, node_size, keys_at, len_at, edges_at, write_key, write_value, key_size=8):
+        _require_fields('HEAP_BASE', 'struct')
         own, children = shape
         at = self.take(node_size)
         for index, key in enumerate(own):
@@ -244,6 +262,7 @@ class Layout:
         return at
 
     def header(self, at, form, root_or_buf, third, length):
+        _require_fields('BTREE_TAG')
         if form[0] == "ring":
             self.put(at, form[1])
         else:
@@ -253,6 +272,7 @@ class Layout:
         self.put(at + 0x18, length)
 
     def build_tokens(self):
+        _require_fields('STORE_S', 'T_EDGES', 'T_ENTRY', 'T_KEYS', 'T_LEN', 'T_NODE', 'T_REC', 'other_rec', 'record_bytes', 'tree_shape')
         case = self.case
         form = case.store
         keys = sorted(case.keys)
@@ -290,6 +310,7 @@ class Layout:
 
     def build_map(self, at, form, entries):
         """A token map at header address `at`: entries is {token: (four u64)}."""
+        _require_fields('M_EDGES', 'M_ENTRY', 'M_KEYS', 'M_LEN', 'M_NODE', 'M_VAL', 'TOP', 'other_value', 'struct', 'tree_shape')
         keys = sorted(entries)
         where = {}
 
@@ -324,6 +345,7 @@ class Layout:
 
     def user_value(self, at, key):
         """Fill the 0x38 byte value of one key: the map header (+0..+0x20) then filler."""
+        _require_fields('other_value')
         case = self.case
         self.user_at[key] = at
         if key == case.addr:
@@ -334,6 +356,7 @@ class Layout:
             self.build_map(at, ("ring", 2, seed % 2), {case.token() if case.parse[0] == "ok" else 7: other_value(seed)})
 
     def build_users(self):
+        _require_fields('STORE_S', 'U_EDGES', 'U_ENTRY', 'U_ENTRY_VAL', 'U_KEY', 'U_KEYS', 'U_LEN', 'U_NODE', 'U_VAL', 'tree_shape')
         case = self.case
         form = case.users
         keys = sorted(case.user_keys)
@@ -373,6 +396,7 @@ class Layout:
 
 def lazy_statics(initialised):
     """The lazy static as the interpreter's static memory: before init the first word holds the init function, after it the default."""
+    _require_fields('DEFAULT_WRITES', 'LAZY', 'LAZY_INIT')
     words = {LAZY + offset: 0 for offset in range(0, 0x38, 8)}
     if initialised:
         for offset, size, value in DEFAULT_WRITES:
@@ -388,6 +412,7 @@ def lazy_statics(initialised):
 
 def tree_find(node, key, height, m, compares=None):
     """First key not below the searched key; equal ends, else go down at that index (at the length when every key is below)."""
+    _require_fields('tree_find')
     own, children = node
     index = 0
     while index < len(own):
@@ -407,6 +432,7 @@ def tree_find(node, key, height, m, compares=None):
 
 
 def word32(value, m):
+    _require_fields('TOP', 'struct')
     if "little_endian" in m:
         return struct.pack("<Q", value & TOP) + bytes(24)
     return bytes(24) + struct.pack(">Q", value & TOP)
@@ -414,6 +440,7 @@ def word32(value, m):
 
 def spec(case, layout, m=frozenset()):
     """Returns (out words or None per word, heap writes, ordered events, statics after, panicked)."""
+    _require_fields('ALLOCS', 'BASE_GAS', 'BOX_SIZE', 'BTREE_TAG', 'CODE_COUNT', 'CODE_MISS', 'DATA_WORD', 'E14', 'EvidenceError', 'GAS_PER_BYTE', 'HEAP_BASE', 'LAZY', 'MAX_INPUT', 'M_ENTRY', 'OUT_OF_GAS', 'REPLY_SIZE', 'TEXT', 'TOP', 'T_ENTRY', 'U_ENTRY', 'U_ENTRY_VAL', 'VTABLE', 'fmt_words', 'lazy_statics', 'parse_block', 'ring_search', 'struct', 'tree_find', 'word32')
     events, writes = [], {}
     out = [None] * 5
     statics = lazy_statics(case.once == 0)
@@ -612,6 +639,7 @@ def spec(case, layout, m=frozenset()):
 
 class Harness:
     def __init__(self, image, patches=None):
+        _require_fields('DROP_CODE', 'DROP_PARSE', 'FMT_A', 'MARK_BASE', 'MARK_DROP', 'Machine', 'PARSE', 'REAL', 'SLOT_ALLOC', 'SLOT_ALLOC_ERR', 'SLOT_BYTES', 'SLOT_DIV', 'SLOT_FMT_B', 'SLOT_FREE', 'SLOT_MEMCMP', 'SLOT_ONCE', 'TOKEN_SEARCH', 'UMAP_SEARCH', 'USER_SEARCH')
         self.image = image
         machine = Machine(image, patches)
         self.machine = machine
@@ -627,6 +655,7 @@ class Harness:
         self.events = []
 
     def statics(self, case):
+        _require_fields('LAZY_STATE', 'MARK_BASE', 'SLOT_ALLOC', 'SLOT_ALLOC_ERR', 'SLOT_BYTES', 'SLOT_DIV', 'SLOT_FMT_B', 'SLOT_FREE', 'SLOT_MEMCMP', 'SLOT_ONCE', 'SLOT_USERS', 'USERS', 'lazy_statics')
         statics = self.machine.memory.statics
         statics.clear()
         for slot in (SLOT_ALLOC, SLOT_FREE, SLOT_ALLOC_ERR, SLOT_BYTES, SLOT_DIV, SLOT_FMT_B, SLOT_ONCE, SLOT_MEMCMP):
@@ -638,6 +667,7 @@ class Harness:
     def expect(self, condition, text):
         # A non-bool condition (1, 'false') passed as a checked fact,
         # and a non-str text crashed the Halt concatenation unclearly.
+        _require_fields('Halt')
         if type(condition) is not bool or type(text) is not str:
             raise ValueError('expect requires exact bool condition and str text')
         if not condition:
@@ -647,6 +677,7 @@ class Harness:
         return self.machine.memory.read(addr, 8)
 
     def on_div(self, machine):
+        _require_fields('RAX', 'RCX', 'RDI', 'RDX', 'RSI', 'TOP')
         regs = machine.regs
         num, den = regs[RDI] | regs[RSI] << 64, regs[RDX] | regs[RCX] << 64
         index = sum(1 for event in self.events if event[0] == "div")
@@ -660,6 +691,7 @@ class Harness:
         machine.keep_rdx = True
 
     def on_parse(self, machine):
+        _require_fields('INPUT', 'RDI', 'RDX', 'RSI', 'parse_block')
         regs = machine.regs
         self.expect(regs[RSI] == INPUT and regs[RDX] == self.case.input_len, "parser arguments")
         self.events.append(("parse", regs[RDX]))
@@ -667,10 +699,12 @@ class Harness:
         machine.memory.put_bytes(regs[RDI], self.parsed)
 
     def on_drop_parse(self, machine):
+        _require_fields('RDI')
         self.expect(machine.memory.bytes_at(machine.regs[RDI], 0x58) == self.parsed, "the refused parse result is passed on whole")
         self.events.append(("drop_parse",))
 
     def on_alloc(self, machine):
+        _require_fields('ALLOCS', 'RAX', 'RDI')
         size = machine.regs[RDI]
         index = self.allocs
         self.allocs += 1
@@ -679,20 +713,24 @@ class Harness:
         machine.regs[RAX] = 0 if self.case.fail_alloc == index else ALLOCS + 0x200 * index
 
     def on_alloc_error(self, machine):
+        _require_fields('Panicked', 'RDI', 'RSI')
         self.events.append(("alloc_error", machine.regs[RDI], machine.regs[RSI]))
         raise Panicked("allocation failure")
 
     def on_free(self, machine):
+        _require_fields('ALLOCS', 'RDI', 'RDX', 'RSI')
         regs = machine.regs
         self.expect(regs[RDI] >= ALLOCS and (regs[RDI] - ALLOCS) % 0x200 == 0, "free of an allocation")
         self.events.append(("free", (regs[RDI] - ALLOCS) // 0x200, regs[RSI], regs[RDX]))
 
     def code_at(self, addr):
+        _require_fields('CODE_COUNT')
         memory = self.machine.memory
         code = memory.read(addr, 2)
         return code, (memory.read(addr + 8, 8) if code == CODE_COUNT else memory.read(addr + 2, 1))
 
     def on_fmt_a(self, machine):
+        _require_fields('RDI', 'RDX', 'RSI', 'fmt_words')
         regs = machine.regs
         code, extra = self.code_at(regs[RSI])
         self.events.append(("fmt_a", code, extra, regs[RDX] & 0xFFFFFFFF))
@@ -701,10 +739,12 @@ class Harness:
             machine.memory.write(regs[RDI] + 8 * index, 8, word)
 
     def on_drop_code(self, machine):
+        _require_fields('RDI')
         self.expect(machine.regs[RDI] == self.code_addr, "the code that was formatted is dropped")
         self.events.append(("drop_code",))
 
     def on_fmt_b(self, machine):
+        _require_fields('RDI', 'RSI', 'fmt_words')
         regs = machine.regs
         code, extra = self.code_at(regs[RSI])
         self.events.append(("fmt_b", code, extra))
@@ -712,11 +752,13 @@ class Harness:
             machine.memory.write(regs[RDI] + 8 * index, 8, word)
 
     def answer(self, machine, injected, number, computed):
+        _require_fields('RAX', 'RDX', 'TOP')
         flag, where = injected[number] if injected else computed
         machine.regs[RAX], machine.regs[RDX] = flag & TOP, where & TOP
         machine.keep_rdx = True
 
     def on_token_search(self, machine):
+        _require_fields('RDI', 'RSI', 'STORE_S', 'ring_search')
         regs = machine.regs
         self.expect(regs[RDI] == STORE_S + 0x58, "token search receives the token store")
         key = self.read(regs[RSI])
@@ -725,6 +767,7 @@ class Harness:
         self.answer(machine, self.case.tok_answers, number, ring_search(sorted(self.case.keys), key))
 
     def on_user_search(self, machine):
+        _require_fields('RDI', 'RSI', 'STORE_S', 'ring_search')
         regs = machine.regs
         self.expect(regs[RDI] == STORE_S + 0x88, "key search receives the key store")
         key = machine.memory.bytes_at(regs[RSI], 20)
@@ -732,6 +775,7 @@ class Harness:
         self.answer(machine, self.case.user_answers, 0, ring_search(sorted(self.case.user_keys), key))
 
     def on_umap_search(self, machine):
+        _require_fields('LAZY', 'RDI', 'RSI', 'ring_search')
         regs = machine.regs
         at = regs[RDI]
         key = self.read(regs[RSI])
@@ -741,6 +785,7 @@ class Harness:
         self.answer(machine, self.case.umap_answers, 0, ring_search(keys, key))
 
     def on_memcmp(self, machine):
+        _require_fields('RAX', 'RDI', 'RDX', 'RSI', 'TOP')
         regs = machine.regs
         self.expect(regs[RDX] == 20, "memcmp length")
         left, right = machine.memory.bytes_at(regs[RDI], 20), machine.memory.bytes_at(regs[RSI], 20)
@@ -758,6 +803,7 @@ class Harness:
         regs[RAX] = (value & 0xFFFFFFFF) | (0xDEADBEEF << 32 if self.case.cmp == "wide" else (TOP ^ 0xFFFFFFFF if value < 0 else 0))
 
     def on_once(self, machine):
+        _require_fields('LAZY', 'LAZY_STATE', 'ONCE_LOCATION', 'ONCE_VTABLE', 'R8', 'RCX', 'RDI', 'RDX', 'RSI', 'lazy_statics')
         regs = machine.regs
         memory = machine.memory
         self.expect(regs[RDI] == LAZY_STATE and regs[RSI] & 0xFFFFFFFF == 1 and regs[RCX] == ONCE_VTABLE and regs[R8] == ONCE_LOCATION,
@@ -768,6 +814,7 @@ class Harness:
         memory.statics[LAZY_STATE] = 0
 
     def on_bytes(self, machine):
+        _require_fields('ALLOCS', 'DATA_WORD', 'RDI', 'RSI', 'VTABLE')
         regs = machine.regs
         cap, ptr, size = (self.read(regs[RSI] + 8 * index) for index in range(3))
         self.expect(ptr == ALLOCS, "reply buffer")
@@ -776,11 +823,13 @@ class Harness:
             machine.memory.write(regs[RDI] + 8 * index, 8, word)
 
     def on_bytes_drop(self, machine):
+        _require_fields('ALLOCS', 'DATA_WORD', 'RDI', 'RDX', 'RSI')
         regs = machine.regs
         self.expect(self.read(regs[RDI]) == DATA_WORD and regs[RSI] == ALLOCS, "reply drop arguments")
         self.events.append(("bytes_drop", regs[RDX]))
 
     def run(self, case):
+        _require_fields('CTX', 'ENTRY', 'HEAP_BASE', 'Halt', 'INPUT', 'LAZY_STATE', 'Layout', 'OUT', 'POISON', 'Panicked', 'R8', 'RCX', 'RDI', 'RDX', 'RSI', 'USED', 'lazy_statics')
         layout = Layout(case)
         machine = self.machine
         memory = machine.memory
@@ -805,6 +854,7 @@ class Harness:
 
 
 def expected_heap(before, out, writes):
+    _require_fields('HEAP_BASE', 'OUT', 'struct')
     data = bytearray(before)
     for index, word in enumerate(out):
         if word is not None:
@@ -817,6 +867,7 @@ def expected_heap(before, out, writes):
 def judge(run, case, m=frozenset(), tamper=None):
     """None when a run of the bytes and the rule list agree on every heap byte, every event, the lazy static and the panic; else the
     difference. `tamper` edits the expected side; it is used only by the comparator self-tests."""
+    _require_fields('expected_heap', 'spec')
     layout, before, after, events, (statics, state), panicked = run
     out, writes, want_events, want_statics, want_panic = spec(case, layout, m)
     want_state = 0 if any(event[0] == "once" for event in want_events) else case.once
@@ -835,10 +886,12 @@ def judge(run, case, m=frozenset(), tamper=None):
 
 
 def compare(harness, case, m=frozenset()):
+    _require_fields('judge')
     return judge(harness.run(case), case, m)
 
 
 def classify(after, events, panicked):
+    _require_fields('ALLOCS', 'HEAP_BASE', 'OUT', 'OUT_OF_GAS', 'TEXT', 'struct')
     words = struct.unpack_from("<5Q", after, OUT - HEAP_BASE)
     if panicked:
         return "panic", words
@@ -853,6 +906,7 @@ def classify(after, events, panicked):
 
 
 def digest_row(harness, case):
+    _require_fields('ALLOCS', 'HEAP_BASE', 'REPLY_SIZE', 'classify', 'hashlib')
     layout, before, after, events, _, panicked = harness.run(case)
     form, words = classify(after, events, panicked)
     reply = after[ALLOCS - HEAP_BASE:ALLOCS - HEAP_BASE + REPLY_SIZE] if form == "reply" else b""
@@ -866,6 +920,7 @@ def injected_kinds(case):
     """What a case injects that consistent stores and working callees would not give: search answers that disagree with the store, divide
     quotients, a reply length other than 0x80, an allocation failure, or a once state other than completed (0) or the file's value (3)
     (the once stub always completes the init, which a running or poisoned once would not)."""
+    _require_fields('LAZY_FILE_STATE', 'REPLY_SIZE')
     kinds = []
     if case.tok_answers or case.user_answers or case.umap_answers:
         kinds.append("search answers")
@@ -881,10 +936,12 @@ def injected_kinds(case):
 
 
 def injected(case):
+    _require_fields('injected_kinds')
     return bool(injected_kinds(case))
 
 
 def named_cases():
+    _require_fields('ADDR', 'BASE_GAS', 'Case', 'E14', 'GAS_PER_BYTE', 'REPLY_SIZE', 'TOP', 'tree_capacity')
     rows = []
 
     def add(name, **fields):
@@ -1057,6 +1114,7 @@ def named_cases():
 
 
 def lcg(seed):
+    _require_fields('TOP')
     state = seed & TOP
     while True:
         state = (state * 6364136223846793005 + 1442695040888963407) & TOP
@@ -1064,6 +1122,7 @@ def lcg(seed):
 
 
 def draw(stream):
+    _require_fields('E14', 'TOP')
     kind = next(stream) % 11
     value = next(stream) | next(stream) << 53
     if kind == 9:
@@ -1091,6 +1150,7 @@ def draw(stream):
 
 def pick_form(stream, keys):
     """A store form that can hold the keys: ring, or a tree of height 0..2 cut to what fits."""
+    _require_fields('tree_capacity')
     if next(stream) % 2:
         capacity = len(keys) + next(stream) % 5
         return ("ring", max(capacity, 1), next(stream) % max(capacity, 1)), keys
@@ -1104,6 +1164,7 @@ def pick_form(stream, keys):
 
 def vector_cases(count, seed=0x5EED0811):
     """Cases drawn from one stream."""
+    _require_fields('BASE_GAS', 'Case', 'E14', 'GAS_PER_BYTE', 'REPLY_SIZE', 'TOP', 'draw', 'lcg', 'pick_form')
     stream = lcg(seed)
     prefixes = [bytes((next(stream) >> (8 * k)) & 0xFF for k in range(5)) * 4 for _ in range(3)]
     for number in range(count):
@@ -1159,6 +1220,7 @@ def vector_cases(count, seed=0x5EED0811):
 def first_failure(harness, cases):
     """For edited bytes: the first case whose run fails (the interpreter halts) or disagrees with the unchanged rule list, or None. The rule
     list itself is never allowed to raise here."""
+    _require_fields('EvidenceError', 'Halt', 'judge', 'struct')
     for case in cases:
         try:
             run = harness.run(case)
@@ -1172,6 +1234,7 @@ def first_failure(harness, cases):
 def variant_counts(harnesses, cases):
     """For every wrong reading: how many cases give a real disagreement, and the first one. The bytes run once per case; an exception in the
     rule list is an error of the tool, never a detection."""
+    _require_fields('EvidenceError', 'VARIANTS', 'injected', 'judge', 'spec')
     counts = {name: [0, None, 0] for name in VARIANTS}
     for case in cases:
         run = harnesses[injected(case)].run(case)
@@ -1255,6 +1318,7 @@ STUB_DEPENDENT = {
 
 def edits_for(image, rows, seen):
     """One single-byte edit per reached instruction and form: branch/cmov/set condition, first immediate byte, displacement byte."""
+    _require_fields('displacement_at')
     edits = []
     for row in rows:
         if row.va not in seen:
@@ -1277,6 +1341,7 @@ def edits_for(image, rows, seen):
 
 
 def displacement_at(row, data):
+    _require_fields('struct')
     operand = row.a if row.a and row.a[0] == "m" else row.b if row.b and row.b[0] == "m" else None
     if operand is None or operand[5] or operand[1] is None or operand[4] == 0:
         return None
@@ -1290,6 +1355,7 @@ def displacement_at(row, data):
 
 
 def run_mutants(image, rows_by_function, seen, cases):
+    _require_fields('EQUIVALENT', 'EvidenceError', 'Harness', 'STUB_DEPENDENT', 'edits_for', 'first_failure', 'injected')
     results = []
     plain = [case for case in cases if not injected(case)]
     forced = [case for case in cases if injected(case)]
@@ -1316,6 +1382,7 @@ def run_mutants(image, rows_by_function, seen, cases):
 
 def default_from_bytes(image):
     """Run the lazy init function 0x3714110 from its bytes into a marked buffer and return what it wrote, by offset."""
+    _require_fields('HEAP_BASE', 'LAZY_INIT', 'Machine', 'RDI')
     machine = Machine(image)
     machine.memory.reset(0x1000)
     target = HEAP_BASE + 0x400
@@ -1326,6 +1393,7 @@ def default_from_bytes(image):
 
 def lazy_default_check(image):
     """Run 0x3714110 from its bytes and require that it writes exactly DEFAULT_WRITES; returns the written bytes as hex by offset order."""
+    _require_fields('DEFAULT_WRITES', 'EvidenceError', 'default_from_bytes')
     wrote = default_from_bytes(image)
     want = {}
     for offset, size, value in DEFAULT_WRITES:
@@ -1340,6 +1408,7 @@ def lazy_default_check(image):
 def structural_controls(image, harness, cases):
     """(kind, control, outcome) rows. Identification and target-byte controls feed wrong inputs to the tool's checks; comparator self-tests
     corrupt the expected side of one real comparison and require the comparator to report it."""
+    _require_fields('ALLOCS', 'BODY_END', 'Case', 'ENTRY', 'EvidenceError', 'HEAP_BASE', 'Layout', 'POOL', 'TABLE_SLOT', 'expected_heap', 'judge', 'load_image', 'pathlib', 'spec', 'tempfile')
     rows = []
     blob = bytearray(image.blob)
     blob[1000] ^= 1
@@ -1401,6 +1470,7 @@ def structural_controls(image, harness, cases):
 
 
 def table_rows(image):
+    _require_fields('ENTRY', 'EvidenceError', 'TABLE_SLOT')
     relative = image.relative()
     if relative.get(TABLE_SLOT) != ENTRY:
         raise EvidenceError("table slot does not hold the body")
@@ -1414,6 +1484,7 @@ def table_rows(image):
 
 
 def dynamic_symbol(image, index):
+    _require_fields('struct')
     table, names = image.named[".dynsym"], image.named[".dynstr"]
     name = struct.unpack_from("<I", image.blob, table["offset"] + 24 * index)[0]
     start = names["offset"] + name
@@ -1421,6 +1492,7 @@ def dynamic_symbol(image, index):
 
 
 def slot_rows(image):
+    _require_fields('EvidenceError', 'LAZY', 'LAZY_FILE_STATE', 'LAZY_INIT', 'LAZY_STATE', 'SLOT_MEMCMP', 'SLOT_TARGETS', 'dynamic_symbol', 'struct')
     relative = image.relative()
     rows = []
     for slot, target in sorted(SLOT_TARGETS.items()):
@@ -1461,6 +1533,7 @@ CONSTANTS = {SLOT_MEMCMP: "memcmp slot loaded into a register", LAZY_STATE: "laz
 
 
 def constant_rows(image, rows_by_function):
+    _require_fields('BTREE_TAG', 'CONSTANTS', 'E14', 'EvidenceError', 'OUT_OF_GAS', 'struct')
     out, seen = [], set()
     for name, rows in rows_by_function.items():
         for row in rows:
@@ -1485,6 +1558,7 @@ def constant_rows(image, rows_by_function):
 
 
 def sample_rows(harness):
+    _require_fields('ALLOCS', 'Case', 'E14', 'HEAP_BASE', 'REPLY_SIZE', 'TOP')
     rows = []
     for label, value, rec in (("index 1.0 both", (5, 7 * E14, 9, 11 * E14), (E14, E14)), ("index 1.25 and 2", (5, 8 * E14, 9, 3 * E14), (125 * 10 ** 12, 2 * E14)),
                               ("rounds down", (1, 3, 2, 999), (E14 // 3, E14 - 1)), ("first guard trips", (1, TOP, 2, 5), (TOP, E14)),
@@ -1523,6 +1597,7 @@ RUST_COLUMNS = ("kind", "input_len", "gas_limit", "reply_len", "parse_ok", "toke
 
 
 def rust_vectors(harness, vectors=250):
+    _require_fields('ALLOCS', 'HEAP_BASE', 'REPLY_SIZE', 'TOP', 'classify', 'injected_kinds', 'named_cases', 'vector_cases')
     rows = []
     groups = ("input length", "gas ", "first charge", "whole charge", "parse refused with", "first half", "second half", "both halves",
               "plain words", "reported reply length", "empty map", "lazy state", "token whose")
@@ -1552,6 +1627,7 @@ def rust_vectors(harness, vectors=250):
 
 
 def analyse(image, vectors=12000, mutate=True):
+    _require_fields('ENTRY', 'EvidenceError', 'FUNCTIONS', 'Harness', 'VARIANTS', 'compare', 'constant_rows', 'decode_range', 'digest_row', 'injected', 'lazy_default_check', 'named_cases', 'run_mutants', 'rust_vectors', 'sample_rows', 'site_rows', 'slot_rows', 'structural_controls', 'table_rows', 'variant_counts', 'vector_cases')
     harnesses = {False: Harness(image), True: Harness(image)}  # split only so coverage can tell injected-only rows apart
     harness = harnesses[False]
     cases = named_cases()
@@ -1612,6 +1688,7 @@ UNREACHED_REASON.update({0x35BF4B4: TREE_MISS, 0x35BF4EB: TREE_MISS, 0x35BF4F0: 
 
 
 def render(result):
+    _require_fields('BODY_END', 'EvidenceError', 'FUNCTIONS', 'RUST_COLUMNS', 'RUST_HEADER', 'SHA256', 'TABLE_SLOT', 'UNREACHED_REASON', 'json')
     files = {}
 
     def tsv(name, header, rows, preamble=""):
