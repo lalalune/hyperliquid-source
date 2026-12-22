@@ -109,5 +109,16 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class Surrogate2345Test(unittest.TestCase):
+    def test_refuses_surrogate_text_2345(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the text itself.
+        import re011_storage_key_suffix115 as _mod2345
+        for value in ('00', 'zz'):
+            with self.assertRaises(ValueError):
+                _mod2345._hex_bytes('\ud800', value)
+        self.assertEqual(_mod2345._hex_bytes('checked field', '00'), b'\x00')
 if __name__ == "__main__":
     unittest.main()
