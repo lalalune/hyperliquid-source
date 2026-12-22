@@ -301,6 +301,8 @@ def file_range(secs, va, size):
 
 
 def read(data, secs, va, size):
+    if type(data) is not bytes:
+        raise ValueError('read requires exact bytes data')
     off = file_range(secs, va, size)
     if off + size > len(data):
         raise ValueError('file-backed range is truncated')
