@@ -105,6 +105,8 @@ REFERENCES = (
     (0x5a887e6, b'\xff\x15', 6, 0x64e87f0),
     (0x5a88864, b'\xe8', 5, 0x4e3eaa0),
 )
+
+
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read requires exact bytes data and int va/size')
@@ -179,12 +181,19 @@ def frame_starts(fdes):
                 or not 0 <= fde['start'] <= fde['end'] <= 1 << 64):
             raise ValueError('frame starts require exact dict FDEs with '
                              'qword start <= end')
+    if type(fdes) is not list:
+        raise ValueError('frame starts require an exact list of FDEs')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame requires exact dict FDE entries')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
     def frame(va):
         if type(va) is not int or not 0 <= va < 1 << 64:
             raise ValueError('frame lookup requires an exact qword va')
+        if type(va) is not int:
+            raise ValueError('frame lookup requires an exact int va')
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
             raise ValueError(f'{va:#x} has no FDE')
