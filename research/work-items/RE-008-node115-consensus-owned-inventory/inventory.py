@@ -191,7 +191,15 @@ def controls(g, registered, frontier, leads, rows):
     other = copy(g)
     other.callers_of = {**g.callers_of, inner: g.callers_of[inner] | {outside}}
     yield "caller outside consensus", classify(other, registered, frontier, leads).get(inner) != rows[inner]
-    yield "generic helper withheld", classify(g, registered, frontier, leads, generics=set()) != rows
+    if "generic-instance" in rows.values():
+        yield "generic helper withheld", classify(g, registered, frontier, leads, generics=set()) != rows
+    else:
+        helper = min(column("generics.tsv"))
+        hooked = copy(g)
+        hooked.calls = {**g.calls, inner: g.calls.get(inner, set()) | {helper}}
+        moved = classify(hooked, registered, frontier, leads)
+        yield "generic helper withheld", (moved.get(inner) == "generic-instance"
+                                          and classify(hooked, registered, frontier, leads, generics=set()) == rows)
     yield "variant names withheld", classify(g, registered, frontier, leads, {"none": ["\0"]}) != rows
     mixed = next(s for s in sorted(rows) if rows[s] == "inlined-into-other")
     called = copy(g)
