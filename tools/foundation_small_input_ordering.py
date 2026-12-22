@@ -119,6 +119,11 @@ def _exact_int(value, name, low=0, high=None):
     return value
 
 
+def _exact_va(value, name):
+    """An exact unsigned 64-bit (qword) virtual address."""
+    return _exact_int(value, name, 0, _U64 - 1)
+
+
 def _exact_bytes(value, name):
     require(type(value) is bytes, "%s is not exact bytes" % name)
     return value
@@ -131,11 +136,10 @@ def digest(data):
 def as_int(value):
     """Read a recorded address: an exact int or canonical lowercase 0x hex."""
     if type(value) is int:
-        require(value >= 0, "recorded address is negative")
-        return value
+        return _exact_va(value, "recorded address")
     require(type(value) is str and bool(_HEX_INT.match(value)),
             "recorded address %r is not canonical 0x hex" % (value,))
-    return int(value, 16)
+    return _exact_va(int(value, 16), "recorded address")
 
 
 def hex_bytes(value, name="recorded bytes"):
@@ -158,9 +162,10 @@ def _exact_str(value, name):
 
 def hexdump(label, base, buf, width=16):
     _exact_str(label, "hexdump label")
-    _exact_int(base, "hexdump base")
+    _exact_va(base, "hexdump base")
     _exact_bytes(buf, "hexdump buffer")
     _exact_int(width, "hexdump width", 1, 64)
+    require(base + len(buf) <= _U64, "hexdump extent wraps the qword address space")
     lines = []
     for offset in range(0, len(buf), width):
         chunk = buf[offset:offset + width]
@@ -231,16 +236,19 @@ def load_segments(data):
 
 def read_va(data, segments, va, length):
     _exact_bytes(data, "target image")
-    _exact_int(va, "read VA")
+    _exact_va(va, "read VA")
     _exact_int(length, "read length", 1)
+    require(va + length <= _U64, "read extent wraps the qword address space")
     matches = []
     for segment in segments:
         require(type(segment) is tuple and len(segment) == 3,
                 "segment record is not an (offset, vaddr, filesz) triple")
         p_offset, p_vaddr, p_filesz = segment
-        _exact_int(p_offset, "segment offset")
-        _exact_int(p_vaddr, "segment vaddr")
-        _exact_int(p_filesz, "segment file size")
+        _exact_va(p_offset, "segment offset")
+        _exact_va(p_vaddr, "segment vaddr")
+        _exact_va(p_filesz, "segment file size")
+        require(p_vaddr + p_filesz <= _U64,
+                "segment virtual extent wraps the qword address space")
         require(p_offset + p_filesz <= len(data), "segment overruns the file")
         if p_vaddr <= va and va + length <= p_vaddr + p_filesz:
             matches.append(data[p_offset + (va - p_vaddr):
@@ -254,8 +262,9 @@ def read_va(data, segments, va, length):
 
 def _read_exec_va(data, records, va, length):
     """Read a VA that must sit in one readable, executable, non-writable load."""
-    _exact_int(va, "read VA")
+    _exact_va(va, "read VA")
     _exact_int(length, "read length", 1)
+    require(va + length <= _U64, "read extent wraps the qword address space")
     matches = [seg for seg in records
                if seg["vaddr"] <= va and va + length <= seg["vaddr"] + seg["filesz"]]
     require(len(matches) == 1,
@@ -343,9 +352,9 @@ def _compare_site(window, base_va, va, opcode, name):
 def inspect_comparison(window, base_va, cmp_va, sbb_va, jae_va):
     """Derive the cmp/sbb/jae comparison pattern from the window bytes."""
     _exact_bytes(window, "window")
-    _exact_int(base_va, "window base")
+    _exact_va(base_va, "window base")
     for name, va in (("cmp", cmp_va), ("sbb", sbb_va), ("jae", jae_va)):
-        _exact_int(va, "%s VA" % name)
+        _exact_va(va, "%s VA" % name)
     require(cmp_va < sbb_va < jae_va,
             "cmp/sbb/jae sites are not in window order")
     rex_cmp, cmp_index, cmp_end = _compare_site(window, base_va, cmp_va, 0x3B, "cmp")
@@ -385,8 +394,8 @@ def inspect_comparison(window, base_va, cmp_va, sbb_va, jae_va):
 
 def inspect_back_edge(window, base_va, va):
     _exact_bytes(window, "window")
-    _exact_int(base_va, "window base")
-    _exact_int(va, "back edge VA")
+    _exact_va(base_va, "window base")
+    _exact_va(va, "back edge VA")
     offset = va - base_va
     require(0 <= offset < len(window), "back edge is outside the window")
     rex, index = skip_prefixes(window, offset)
@@ -419,7 +428,7 @@ def decode_stride_shift(raw):
 
 def _site_list(window, base_va, sites, keys, name):
     _exact_bytes(window, "window")
-    _exact_int(base_va, "window base")
+    _exact_va(base_va, "window base")
     require(type(sites) is list and bool(sites), "no %s site is recorded" % name)
     parsed = []
     for site in sites:
