@@ -37,17 +37,21 @@ Locations of other crates and would otherwise not be counted at all.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 740 | 1,027,635 | 733 (333 raw-equal), 943,621 B |
+| A registered | 745 | 1,029,713 | 741 (334 raw-equal), 960,830 B |
 | B own-location | 1 | 3,409 | 0 |
 | M mapped-closure | 7 | 21,698 | 0 |
 | T derive-twin | 2 | 45,148 | 0 |
 | C private callee | 11 | 13,515 | 0 |
 | P api | 1 | 3,480 | 0 |
-| **Counted** | **762** | **1,114,885** | **733** |
-| library, only staking callers | 4 | 4,231 | not counted |
+| **Counted** | **767** | **1,116,963** | **741** |
+| library, only staking callers | 5 | 7,194 | not counted |
 | open | 2 | 2,483 | not counted |
 
-`total_function_windows` for staking is 762. Second rerun of 2026-12-19: `0x3d1ea50` (29 B, registered as staking
+`total_function_windows` for staking is 767. Rerun of 2026-12-22 on main 30cf03250a: five windows registered as staking by
+staking-p01 joined A (`0x3be64e0`, `0x3be66e0` epoch_values MessagePack writers; `0x5aeafe0`, `0x5aeb300` epoch_values
+pretty JSON serializers, the first previously a library row; `0x5363c20` user_to_staking_link2 pretty JSON field). Two
+library map writers they call (`0x4159450` rmp-serde, `0x50830b0` serde_json) joined the uncounted library rows. Owner
+review: 103 rows, all keep, none open. Earlier, 762. Second rerun of 2026-12-19: `0x3d1ea50` (29 B, registered as staking
 by others as `node115-i3923-staking-user-state-default-3d1ea50`) joined A, and the new set P admits one function,
 `0x4224b30` (3,480 B). The decoder caller graph misses it because every caller reaches it through a GOT slot
 (`call [rip+disp32]`, slot filled by an R_X86_64_RELATIVE relocation). Its GOT callers are the jailing body

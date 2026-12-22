@@ -263,3 +263,30 @@ $ python3 verify.py
   "drop_P_callees_breaks_P": true
  }
 }
+
+== 2026-12-22: rerun on main 30cf03250a plus local make catalogue (5 new staking-p01 windows join A, 2 library rows join) ==
+$ python3 inventory.py --write
+{'functions': 767, 'bytes': 1116963, 'compared': 741, 'raw_equal': 334, 'normalized_only': 407, 'compared_bytes': 960830}
+$ python3 verify.py
+{
+ "rows": 774,
+ "counted": {
+  "functions": 767,
+  "bytes": 1116963
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_B_seed_breaks_C": true,
+  "shift_C_start_rejected": true,
+  "wrong_T_twin_rejected": true,
+  "drop_P_callees_breaks_P": true
+ }
+}
+$ python3 research/work-items/RE-008-i3928-staking-function-inventory-115/owner_review.py
+rows 103 bytes 180908
+11 keep caller graph closes at staking own-type roots
+8 keep copy rule: registered under the owner of its own callers
+50 keep derive-generated serde impl/visitor of a first-party type
+7 keep drop glue of a first-party type
+27 keep first-party function rebuild per label
