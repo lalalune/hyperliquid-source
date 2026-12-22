@@ -595,5 +595,17 @@ class RequireExactTests(unittest.TestCase):
             mod.require(False, 'checked fact')
 
 
+
+class AbciFreezeSnapshotSurrogateJsonTest(unittest.TestCase):
+    def test_json_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.json_text({'a': 'x'}), '{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                packet.json_text(bad)
+
+
 if __name__ == '__main__':
     unittest.main()
