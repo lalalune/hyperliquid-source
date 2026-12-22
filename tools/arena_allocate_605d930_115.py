@@ -45,7 +45,10 @@ VTABLE_SLOT = 0x64D1FC8
 
 def _exact_qword(value, name):
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        # Static refusal: never render the rejected value, whose
+        # __repr__ could raise its own exception or return a lone
+        # surrogate instead of letting this ValueError surface.
+        raise ValueError("%s is not an exact integer" % name)
     return value & MASK64
 
 
