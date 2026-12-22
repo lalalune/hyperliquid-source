@@ -173,5 +173,31 @@ class RequireExactTests(unittest.TestCase):
             mod.require(False, 'checked fact')
 
 
+class OffsetExactTests(unittest.TestCase):
+    def image(self, address=0x1000):
+        img = Image.__new__(Image)
+        img.sections = [{'type': 1, 'address': address, 'size': 0x100, 'offset': 0x200}]
+        img.data = b'\xaa' * 0x300
+        return img
+
+    def test_offset_exact_qword_va_and_size(self):
+        class Sub(int):
+            pass
+        img = self.image()
+        self.assertEqual(img.offset(0x1010, 4), 0x210)
+        self.assertEqual(img.read(0x1010, 2), b'\xaa\xaa')
+        # bool va aliases address 1 in a zero-based section.
+        self.assertEqual(self.image(address=0).offset(1, 1), 0x201)
+        bad = [(True, 1), (0x1000, True), (4096.0, 1), (0x1000, 1.0),
+               (Sub(0x1000), 1), (0x1000, Sub(1)), ('4096', 1),
+               (0x1000, None), (-1, 1), (1 << 64, 1), (0x1000, -1),
+               (0x1000, 1 << 64)]
+        for va, size in bad:
+            with self.subTest(va=va, size=size):
+                target = self.image(address=0) if va is True else img
+                with self.assertRaisesRegex(ValueError, 'unique file-backed VA'):
+                    target.offset(va, size)
+
+
 if __name__ == '__main__':
     unittest.main()
