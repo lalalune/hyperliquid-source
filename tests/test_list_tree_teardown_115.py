@@ -156,6 +156,33 @@ def main():
                                 True: {"next": 0, "child": 0}}),
           [(0x1000, 0x30)])
     check("null head reads no map", destroy_list(0, "junk"), [])
+    # Traversal state is internal: forged _deletes/_deleted/
+    # _active arguments must refuse instead of reporting deletes
+    # the routine never made or crashing with a bare TypeError
+    # from half-supplied state.
+    for name, fn in (
+            ("forged deletes refused",
+             lambda: destroy_list(0, {}, _active=set(),
+                                  _deleted=set(),
+                                  _deletes=[(0xDEAD, 0x30)])),
+            ("pre-deleted head refused",
+             lambda: destroy_list(0x1000,
+                                  {0x1000: {"next": 0, "child": 0}},
+                                  _active=set(), _deleted={0x1000},
+                                  _deletes=[])),
+            ("partial state refused",
+             lambda: destroy_list(0x1000,
+                                  {0x1000: {"next": 0, "child": 0}},
+                                  _active=set()))):
+        try:
+            fn()
+        except TypeError:
+            CHECKS.append(name)
+        else:
+            raise AssertionError("%s: expected TypeError" % name)
+    check("canonical destroy unchanged",
+          destroy_list(0x1000, {0x1000: {"next": 0, "child": 0}}),
+          [(0x1000, 0x30)])
     print("%d checks passed" % len(CHECKS))
 
 
