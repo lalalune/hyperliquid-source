@@ -48,7 +48,7 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a count/pointer/capacity field at native qword width."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -56,8 +56,7 @@ def _exact_dict(name, value, allowed):
     if type(value) is not dict or any(type(key) is not str
                                       for key in value) or not (
             set(value) <= allowed):
-        raise ValueError("%s is not an exact plain dict: %r"
-                         % (name, value))
+        raise ValueError("%s is not an exact plain dict" % name)
     return value
 
 
@@ -67,8 +66,7 @@ def _snapshot(name, value):
     # Identity, not membership: a subclass metaclass can lie in
     # __eq__ and pass a `type(value) in (list, tuple)` check.
     if type(value) is not list and type(value) is not tuple:
-        raise ValueError("%s is not a plain list/tuple: %r"
-                         % (name, value))
+        raise ValueError("%s is not a plain list/tuple" % name)
     return list(value)
 
 
