@@ -1,0 +1,85 @@
+# Offline log for RE-002-node115-deps-wave-annotation
+# Commands ran on the shared Linux box from the repository root; TMPDIR is a private scratch directory.
+
+$ cd research/work-items/RE-002-node115-deps-wave-deployments && UNITS="16 8 2" bash build.sh $TMPDIR/dwd
+rustc 1.95.0 (59807616e 2026-04-14)
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.19s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 54.10s
+    Finished `release` profile [optimized] target(s) in 48.77s
+    Finished `release` profile [optimized] target(s) in 46.90s
+
+$ cd research/work-items/RE-002-node115-deps-wave-deployments && UNITS="16 8 2" bash build.sh $TMPDIR/dwd2
+rustc 1.95.0 (59807616e 2026-04-14)
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.48s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 1m 09s
+    Finished `release` profile [optimized] target(s) in 1m 14s
+    Finished `release` profile [optimized] target(s) in 1m 12s
+
+$ python3 scan.py RE-002-node115-deps-wave-deployments $TMPDIR/dwd <all 2,230 uncompared FDEs of the vendored-crates part lists>
+Best same-length compiled body per target: (relocation_qualified, raw_equal_bytes), symbol, builds.
+Rows for part list p15 that have a same-length body:
+0x35c3710 289 ((False, 18), '_ZN4core6result19Result$LT$T$C$E$GT$3map17hb0163a22c222145dE', ['u16', 'u2', 'u8'])
+0x35c5890 398 ((False, 12), '_ZN4core5slice4sort6stable5merge5merge17h3ad4f80582cd14dbE', ['u16', 'u8'])
+0x35c5dd0 385 ((False, 31), '_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core', ['u2'])
+0x35c63f0 302 ((False, 13), '_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable14driftsort_mainNtNtCs4X4t9plMPHF_9addr2li', ['u16', 'u2', 'u8'])
+0x35c6a20 398 ((False, 12), '_ZN4core5slice4sort6stable5merge5merge17h3ad4f80582cd14dbE', ['u16', 'u8'])
+0x35cce20 983 ((False, 68), '_ZN3syn2ty7parsing42_$LT$impl$u20$syn..ty..TypeTraitObject$GT$12parse_bounds17h54ab9ffc23b', ['u16', 'u2', 'u8'])
+0x3671020 484 ((False, 46), '_ZN13deps_requests5types18L1Map$LT$K$C$V$GT$16from_unique_rows17he4f418e577268663E', ['u16', 'u8'])
+0x3695f00 730 ((False, 40), '_ZN182_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$all', ['u2'])
+0x369a3d0 175 ((False, 12), '_ZN4core3ptr247drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$', ['u16', 'u8'])
+0x369b360 744 ((False, 48), '_ZN12serde_derive3ser14build_generics17h5f7c4660ce8e0374E', ['u16', 'u2', 'u8'])
+0x369b650 284 ((False, 14), '_ZN212_$LT$deps_requests..payloads.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u2', ['u16', 'u8'])
+0x369b770 1785 ((False, 112), '_ZN3syn2op7parsing62_$LT$impl$u20$syn..parse..Parse$u20$for$u20$syn..op..BinOp$GT$5parse17', ['u16', 'u2', 'u8'])
+0x36c5fa0 179 ((False, 17), '_ZN79_$LT$core..result..Result$LT$T$C$E$GT$$u20$as$u20$core..ops..try_trait..Try$GT$6branc', ['u16', 'u2', 'u8'])
+0x36c6100 398 ((False, 12), '_ZN4core5slice4sort6stable5merge5merge17h3ad4f80582cd14dbE', ['u16', 'u8'])
+0x36c6290 692 ((False, 26), '_RNvNtNtCsgEmfK2I1SDS_4core7unicode9printable12is_printable', ['u16', 'u2', 'u8'])
+0x36c6ba0 533 ((False, 17), '_ZN86_$LT$core..marker..PhantomData$LT$T$GT$$u20$as$u20$serde_core..de..DeserializeSeed$GT', ['u16', 'u2', 'u8'])
+0x36c74d0 630 ((False, 22), '_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core', ['u16', 'u2', 'u8'])
+0x36da950 808 ((False, 32), '_ZN12serde_derive9internals4attr20parse_lit_into_where17hc1e35f0ea1f69fbdE', ['u16', 'u2', 'u8'])
+0x3718110 781 ((False, 30), '_ZN101_$LT$serde..private..de..content..EnumDeserializer$LT$E$GT$$u20$as$u20$serde_core..d', ['u16', 'u8'])
+0x3718f70 747 ((False, 24), '_ZN4core3ptr58drop_in_place$LT$deps_requests..vote..VoteGlobalAction$GT$17heb829e5bdc73a3c', ['u2'])
+0x371ba30 750 ((False, 31), '_ZN99_$LT$serde..private..de..content..MapDeserializer$LT$E$GT$$u20$as$u20$serde_core..de.', ['u16', 'u2', 'u8'])
+0x37217c0 747 ((False, 25), '_ZN4core3ptr58drop_in_place$LT$deps_requests..vote..VoteGlobalAction$GT$17heb829e5bdc73a3c', ['u2'])
+0x37ba570 193 ((False, 17), '_ZN10serde_core2de7Visitor14visit_byte_buf17h76126362a7a23877E', ['u16', 'u8'])
+0x37bbf20 886 ((False, 50), '_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4e9d1f0', ['u16', 'u8'])
+0x38cac80 895 ((False, 53), '_RNCNvMs4_NtCsgY6Mt91CT9J_14rustc_demangle2v0NtB7_7Printer10print_type0B9_', ['u16', 'u2', 'u8'])
+0x38d26a0 232 ((False, 24), '_ZN52_$LT$syn..token..At$u20$as$u20$syn..parse..Parse$GT$5parse17h52726b595464e670E', ['u16', 'u2', 'u8'])
+0x38d2790 232 ((False, 24), '_ZN52_$LT$syn..token..At$u20$as$u20$syn..parse..Parse$GT$5parse17h52726b595464e670E', ['u16', 'u2', 'u8'])
+0x3914880 701 ((False, 36), '_ZN196_$LT$deps_requests..payloads.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u2', ['u16', 'u8'])
+0x3914b40 663 ((False, 24), '_ZN9rmp_serde6decode7any_num17h7af0828c754c35ccE', ['u16', 'u2', 'u8'])
+0x3914f90 714 ((False, 28), '_ZN99_$LT$serde..private..de..content..MapDeserializer$LT$E$GT$$u20$as$u20$serde_core..de.', ['u16', 'u2', 'u8'])
+0x3915260 498 ((False, 35), '_ZN12serde_derive9internals4ctxt4Ctxt16error_spanned_by17h9fea663d286c755bE', ['u16', 'u2', 'u8'])
+0x396d0a0 1035 ((False, 93), '_ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core', ['u16', 'u2', 'u8'])
+0x3aca080 7460 ((True, 6975), '_ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core', ['u16', 'u8'])
+0x3adbc20 4650 ((False, 420), '_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core', ['u2'])
+0x3aeef40 3811 ((False, 245), '_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core', ['u16', 'u2', 'u8'])
+0x3afb0b0 2946 ((False, 110), '_ZN191_$LT$deps_requests..perp.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$de', ['u16', 'u8'])
+0x3b68f50 445 ((False, 36), '_ZN182_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$all', ['u2'])
+0x3b6c150 176 ((False, 14), '_ZN79_$LT$core..result..Result$LT$T$C$E$GT$$u20$as$u20$core..ops..try_trait..Try$GT$6branc', ['u16', 'u2', 'u8'])
+0x54477a0 302 ((False, 14), '_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable14driftsort_mainTNtNtCsduwmD7cSIQq_5gimli6', ['u16', 'u2', 'u8'])
+0x544b8c0 983 ((False, 69), '_ZN3syn2ty7parsing42_$LT$impl$u20$syn..ty..TypeTraitObject$GT$12parse_bounds17h54ab9ffc23b', ['u16', 'u2', 'u8'])
+0x5762a60 7460 ((True, 7017), '_ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core', ['u16', 'u8'])
+All relocation-qualified rows longer than 3 bytes, over all 2,230:
+0x3aca080 7460 ((True, 6975), '_ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core', ['u16', 'u8'])
+0x574f810 6668 ((True, 6265), '_ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core', ['u16', 'u8'])
+0x5762a60 7460 ((True, 7017), '_ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core', ['u16', 'u8'])
+
+$ python3 census.py --write $TMPDIR/dwd $TMPDIR/dwd2
+2 identical builds; excluded {}
+verified {"fdes": 3, "bytes": 21588, "raw_equal_bytes": 20257, "shapes": 2}
