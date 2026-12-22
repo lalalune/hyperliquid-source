@@ -2,8 +2,8 @@
  "schema_version": 1,
  "issue": 3914,
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "anchors": 277,
- "functions": 182,
+ "anchors": 288,
+ "functions": 193,
  "verdicts": {
   "abci": {
    "functions": 1,
@@ -61,6 +61,14 @@
    "functions": 3,
    "bytes": 36217
   },
+  "fees": {
+   "functions": 1,
+   "bytes": 221
+  },
+  "fees/named-string": {
+   "functions": 1,
+   "bytes": 221
+  },
   "foundation": {
    "functions": 2,
    "bytes": 1411
@@ -70,8 +78,8 @@
    "bytes": 1411
   },
   "l1-shared": {
-   "functions": 83,
-   "bytes": 130174
+   "functions": 88,
+   "bytes": 131648
   },
   "l1-shared/field-names": {
    "functions": 1,
@@ -82,8 +90,8 @@
    "bytes": 18952
   },
   "l1-shared/named-string": {
-   "functions": 2,
-   "bytes": 12042
+   "functions": 7,
+   "bytes": 13516
   },
   "l1-shared/own-location": {
    "functions": 10,
@@ -114,12 +122,20 @@
    "bytes": 178
   },
   "node-runtime": {
-   "functions": 1,
-   "bytes": 1045
+   "functions": 5,
+   "bytes": 2223
   },
   "node-runtime/named-string": {
+   "functions": 5,
+   "bytes": 2223
+  },
+  "orderbook": {
    "functions": 1,
-   "bytes": 1045
+   "bytes": 253
+  },
+  "orderbook/named-string": {
+   "functions": 1,
+   "bytes": 253
   },
   "risk": {
    "functions": 1,

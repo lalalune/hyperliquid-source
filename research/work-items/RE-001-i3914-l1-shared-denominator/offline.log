@@ -377,3 +377,70 @@ $ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --writ
     "bytes": 82765
   }
 }
+
+$ git rev-parse HEAD   (plus the uncommitted fifth residual-ownership pass and six registry moves in this commit)
+cd91c83a24d1277aabfb786467f0ee2b1d964dc1
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 77,
+      "bytes": 54739
+    },
+    "lead-uncompared": {
+      "functions": 11,
+      "bytes": 8404
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 9,
+      "bytes": 16059
+    },
+    "packet-proved-compared": {
+      "functions": 215,
+      "bytes": 145461
+    },
+    "packet-proved-uncompared": {
+      "functions": 21,
+      "bytes": 12353
+    },
+    "proved-compared": {
+      "functions": 223,
+      "bytes": 524287
+    },
+    "proved-uncompared": {
+      "functions": 34,
+      "bytes": 194714
+    },
+    "registered-claim-moved-out": {
+      "functions": 25,
+      "bytes": 13467
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 20,
+      "bytes": 11119
+    },
+    "registered-with-dependency-tag": {
+      "functions": 68,
+      "bytes": 38477
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 16,
+      "bytes": 9472
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 493,
+    "bytes": 876815
+  },
+  "first_party_upper_bound": {
+    "functions": 590,
+    "bytes": 956017
+  },
+  "open_leads": {
+    "functions": 97,
+    "bytes": 79202
+  }
+}

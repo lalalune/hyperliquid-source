@@ -17,6 +17,8 @@ start_va	end_va	owner	grade	reason	anchors
 0x2226020	0x222623b	l1-shared	sole-caller-owned	only referrer is 0x289ced0 (node115-fp-consensus-b31-289ced0, RE-008 type family ValueState)	O:0x289ced0
 0x2226d40	0x2226f52	l1-shared	sole-caller-owned	only referrer is 0x289c690 (node115-fp-consensus-b31-289c690, RE-008 type family ValueState)	O:0x289c690
 0x225bc90	0x225bea2	l1-shared	sole-caller-owned	only referrer is 0x289e6e0 (node115-fp-consensus-b31-289e6e0, RE-008 type family ValueState)	O:0x289e6e0
+0x241ea90	0x241ebb8	node-runtime	named-string	compared Debug formatter (node115-fp-w5-l1-shared-241ea90); passes the type name PriorityRate (12 bytes) to the Formatter debug helper; type-owners.tsv gives PriorityRate to node-runtime (reviewed)	S:PriorityRate
+0x2453910	0x2453a35	node-runtime	named-string	compared Debug formatter (node115-fp-w5-l1-shared-2453910); passes the type name PriorityRate (12 bytes) to the Formatter debug helper; type-owners.tsv gives PriorityRate to node-runtime (reviewed)	S:PriorityRate
 0x274b760	0x274b889	l1-shared	prior-packet	decimal scaling wrapper around the core 0x421e9d0	T:0x421e9d0
 0x28aa370	0x28ab093	l1-shared	same-code-copy	same-code copy of a tracker-run body (equal after branch, call and rip-relative displacements are masked)	C:0x2760380 M:0x5373e40
 0x28ab0a0	0x28abdc3	l1-shared	same-code-copy	same-code copy of a tracker-run body (equal after branch, call and rip-relative displacements are masked)	C:0x2760230 M:0x5373e40
@@ -42,8 +44,11 @@ start_va	end_va	owner	grade	reason	anchors
 0x2c62820	0x2c64862	unresolved	inlined-location	user_state.rs:239 is one line inlined into eight differently sized bodies, so it does not name their owner	L:l1/src/bole/user_state.rs:239
 0x2c71eb0	0x2c74a69	exchange	own-location	end of block; exchange.rs and impl files, simulate_panic.rs only inlined	F:l1/src/exchange/exchange.rs L:l1/src/simulate_panic.rs:10
 0x2c75620	0x2c7637b	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
+0x2c7c7e0	0x2c7c908	l1-shared	named-string	compared Debug formatter (node115-fp-w5-l1-shared-2c7c7e0); passes the type name Decibps (7 bytes) to the Formatter debug helper; type-owners.tsv gives Decibps to l1-shared (reviewed)	S:Decibps
+0x2c7c910	0x2c7ca38	l1-shared	named-string	compared Debug formatter (node115-fp-w5-l1-shared-2c7c910); passes the type name Nonce (5 bytes) to the Formatter debug helper; type-owners.tsv gives Nonce to l1-shared (reviewed)	S:Nonce
 0x2d22840	0x2d22a09	unresolved	field-names	four-field record slab, order_ntl, max_px, ema; defining type not established	S:order_ntl S:max_px S:ema
 0x2d22a10	0x2d22d7d	unresolved	field-names	array form of a record ending in ema; same body shape in three code units	S:ema
+0x2e21fb0	0x2e220d5	l1-shared	named-string	compared Debug formatter (node115-fp-w5-l1-shared-2e21fb0); passes the type name Decibps (7 bytes) to the Formatter debug helper; type-owners.tsv gives Decibps to l1-shared (reviewed)	S:Decibps
 0x2f88180	0x2f8874d	assets	named-string	PerpMeta sequence visitor; its caller owns the PerpMeta field and expectation texts	SC:0x30e94a0:struct_PerpMeta_with_5_elements
 0x2f88750	0x2f88885	assets	named-string	two-element SpotInfo sequence visitor; its caller owns the SpotInfo texts	SC:0x3103d60:struct_SpotInfo_with_2_elements
 0x3003e70	0x3003fef	l1-shared	sole-caller-owned	only referrer is 0x3090750 (no window, owner table proved l1-shared)	O:0x3090750
@@ -132,7 +137,9 @@ start_va	end_va	owner	grade	reason	anchors
 0x4e37630	0x4e37a04	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x4e37a10	0x4e37e5c	dependency	library-location	indexmap over hashbrown 0.15.2 insert instance; only indexmap and hashbrown Locations; callers reference book/level.rs	L:/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core.rs:59 CL:0x58e1400:l1/src/book/level.rs
 0x4e55ff0	0x4e56693	dependency	library-location	Iterator::eq_by over an L1Map BTreeMap; only alloc Locations; already registered as rust-core	L:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161 C:0x4e079e0
+0x50d8a20	0x50d8b48	node-runtime	named-string	compared Debug formatter (node115-fp-w5-l1-shared-50d8a20); passes the type name PriorityRate (12 bytes) to the Formatter debug helper; type-owners.tsv gives PriorityRate to node-runtime (reviewed)	S:PriorityRate
 0x51f57d0	0x51f583e	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
+0x51f5840	0x51f5965	node-runtime	named-string	compared Debug formatter (node115-fp-w5-l1-shared-51f5840); passes the type name PriorityRate (12 bytes) to the Formatter debug helper; type-owners.tsv gives PriorityRate to node-runtime (reviewed)	S:PriorityRate
 0x51f5970	0x51f6cbe	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x527b340	0x527b5ce	l1-shared	sole-caller-owned	only referrer is 0x5369540 (node115-dcopy-5369540, copy of 0x367bcf0: RE-008 type family ValueState)	O:0x5369540
 0x52926d0	0x52928e2	l1-shared	sole-caller-owned	only referrer is 0x5366fc0 (node115-fp-consensus-b31-5366fc0, RE-008 type family ValueState)	O:0x5366fc0
@@ -149,6 +156,7 @@ start_va	end_va	owner	grade	reason	anchors
 0x5378220	0x537aa59	l1-shared	own-location	raw signature tracker add instance	L:l1/src/raw_signature_tracker.rs:231
 0x537aa60	0x537b867	l1-shared	own-location	raw signature tracker add instance	L:l1/src/raw_signature_tracker.rs:231
 0x537b870	0x537c677	l1-shared	own-location	raw signature tracker add instance	L:l1/src/raw_signature_tracker.rs:231
+0x53d4ce0	0x53d4e08	l1-shared	named-string	compared Debug formatter (node115-fp-w5-l1-shared-53d4ce0); passes the type name Decibps (7 bytes) to the Formatter debug helper; type-owners.tsv gives Decibps to l1-shared (reviewed)	S:Decibps
 0x5429c60	0x5429cc9	l1-shared	sole-caller-owned	only referrer is 0x5378220 (no window, residual-ownership own-location)	O:0x5378220
 0x5436860	0x54368b6	l1-shared	sole-caller-owned	only referrer is 0x5378220 (no window, residual-ownership own-location)	O:0x5378220
 0x5483f50	0x5484663	l1-shared	own-location	block start copy with simulate_panic.rs inlined; its two sibling copies 0x2bdf270 and 0x5483850 are registered here	L:l1/src/simulate_panic.rs:10 S:begin_block
@@ -169,8 +177,11 @@ start_va	end_va	owner	grade	reason	anchors
 0x57fa7e0	0x57fa991	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x58de5a0	0x58de769	unresolved	field-names	four-field record slab, order_ntl, max_px, ema; defining type not established	S:order_ntl S:max_px S:ema
 0x58de950	0x58decbd	unresolved	field-names	array form of a record ending in ema; same body shape in three code units	S:ema
+0x5940be0	0x5940cdd	orderbook	named-string	compared Debug formatter (node115-fp-w5-l1-shared-5940be0); passes the type name OrderBuilderInfo (16 bytes) to the Formatter debug helper; type-owners.tsv gives OrderBuilderInfo to orderbook (reviewed)	S:OrderBuilderInfo
+0x5941770	0x594184d	fees	named-string	compared Debug formatter (node115-fp-w5-l1-shared-5941770); passes the type name SubBuilder (10 bytes) to the Formatter debug helper; type-owners.tsv gives SubBuilder to fees (reviewed)	S:SubBuilder
 0x59608b0	0x5960987	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x5960990	0x5960b18	dependency	library-callees	date then time formatting of one chrono value, reached only through a vtable	T:0x1628bc0 T:0x162a760 P:0x64b6b58
+0x5960b20	0x5960c45	l1-shared	named-string	compared Debug formatter (node115-fp-w5-l1-shared-5960b20); passes the type name Decibps (7 bytes) to the Formatter debug helper; type-owners.tsv gives Decibps to l1-shared (reviewed)	S:Decibps
 0x5960c50	0x5960e1f	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x5960e20	0x5961132	assets	own-location	perp_meta.rs source line	L:l1/src/perp_meta.rs:163
 0x5961140	0x596130f	unresolved	none	no own Location, distinctive text or type evidence established in this packet	

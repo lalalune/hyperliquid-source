@@ -40,28 +40,36 @@ always wins. A lead that the residual-ownership verdicts give to another owner (
 state reviewed-owned-elsewhere and leaves the bounds. A registered-claim lead whose window a later review moved to another component (moved-windows.tsv) gets state
 registered-claim-moved-out and leaves the first-party bounds.
 
-## Result (2026-12-19)
+## Result (2026-12-22)
 
 | State | Functions | Bytes |
 | --- | ---: | ---: |
-| proved-compared: owner proved l1-shared, window registered | 222 | 521,261 |
-| proved-uncompared: owner proved l1-shared, no window | 35 | 197,740 |
-| packet-proved-compared: not proved by the owner table, an ownership packet ties it here, window registered | 210 | 143,987 |
-| packet-proved-uncompared: same, no window | 22 | 12,618 |
-| lead-compared: owner is a lead, window registered | 88 | 57,865 |
-| lead-uncompared: owner is a lead, no window | 12 | 8,841 |
+| proved-compared: owner proved l1-shared, window registered | 223 | 524,287 |
+| proved-uncompared: owner proved l1-shared, no window | 34 | 194,714 |
+| packet-proved-compared: not proved by the owner table, an ownership packet ties it here, window registered | 215 | 145,461 |
+| packet-proved-uncompared: same, no window | 21 | 12,353 |
+| lead-compared: owner is a lead, window registered | 77 | 54,739 |
+| lead-uncompared: owner is a lead, no window | 11 | 8,404 |
 | owned-here-registered-elsewhere | 9 | 16,059 |
 | registered-claim-moved-out (not counted) | 25 | 13,467 |
-| reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 10 | 7,820 |
+| reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 16 | 9,472 |
 | registered-here-owned-elsewhere (not counted) | 20 | 11,119 |
-| registered-with-dependency-tag (not first-party credit) | 64 | 36,951 |
+| registered-with-dependency-tag (not first-party credit) | 68 | 38,477 |
 
-First-party bounds: lower 489 functions (875,606 B: owner proved, or packet-proved);
-upper 598 functions (958,371 B: plus open leads); open leads 109 functions (82,765 B).
+First-party bounds: lower 493 functions (876,815 B: owner proved, or packet-proved);
+upper 590 functions (956,017 B: plus open leads); open leads 97 functions (79,202 B).
 
-Packet evidence used: RE-008 type family UniqueKeyState 62 (48,255 B), RE-008 type family ValueState 53 (36,592 B), RawSignatureTracker writer 58 (35,073 B), residual-ownership sole-caller-owned 29 (14,237 B), residual-ownership prior-packet 7 (6,460 B), copies of RE-008 type family UniqueKeyState 5 (5,278 B), copies of RE-008 type family ValueState 4 (2,855 B), RE-008 type family HardQuorumPolicy 3 (2,262 B), residual-ownership own-location 1 (1,811 B), RE-008 type family VoteTrackerItem 3 (1,719 B), RE-008 type family ConsensusTxHash 5 (1,471 B), residual-ownership named-string 1 (380 B), residual-ownership sole-caller-in-file 1 (212 B).
+Packet evidence used: RE-008 type family UniqueKeyState 62 (48,255 B), RE-008 type family ValueState 53 (36,592 B), RawSignatureTracker writer 58 (35,073 B), residual-ownership sole-caller-owned 28 (13,972 B), residual-ownership prior-packet 7 (6,460 B), copies of RE-008 type family UniqueKeyState 5 (5,278 B), copies of RE-008 type family ValueState 4 (2,855 B), RE-008 type family HardQuorumPolicy 3 (2,262 B), residual-ownership named-string 6 (1,854 B), residual-ownership own-location 1 (1,811 B), RE-008 type family VoteTrackerItem 3 (1,719 B), RE-008 type family ConsensusTxHash 5 (1,471 B), residual-ownership sole-caller-in-file 1 (212 B).
 
-Open leads: 109 functions (82,765 B).
+Open leads: 97 functions (79,202 B).
+
+On 2026-12-22 the residual-ownership fifth pass graded the 11 compared Debug formatters of
+RE-007-node115-stream-e2-debug-byte-matches by the type name each loads: 5 (Decibps, Nonce; 1,474 B) are now
+packet-proved-compared, and 6 (PriorityRate, OrderBuilderInfo, SubBuilder; 1,652 B) were moved in the registry to
+node-runtime, orderbook and fees and are reviewed-owned-elsewhere. Other sessions changed five rows on main since
+the last refresh: 0x47e7620 (3,026 B) is now registered (xcopy, proved-compared); 0x30051b0, 0x451de70, 0x5348cf0
+and 0x5349140 are registered with a dependency tag. The 2026-12-19 numbers (489 lower, 598 upper, 109 open leads)
+are in offline.log.
 
 Also on 2026-12-19: the three Hyperliquidity visit_seq readers 0x1826cd0, 0x2fab5b0 and 0x47fea80 (proved
 l1-shared own-type) had been put back under exchange by a family-b shard rewrite; they are registered l1-shared again

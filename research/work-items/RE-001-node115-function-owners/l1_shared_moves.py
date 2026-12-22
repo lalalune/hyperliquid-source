@@ -1,0 +1,62 @@
+"""l1-shared-lead owner moves (issue 3914, 2026-12-22): print and check the evidence for six Debug formatters moved out of l1-shared.
+
+Each body passes a type-name literal (rip-relative lea into rsi, length in edx) to the core Formatter debug helpers. The type
+owner comes from type-owners.tsv. Run from the repository root:
+python3 research/work-items/RE-001-node115-function-owners/l1_shared_moves.py
+"""
+import csv
+import re
+import sys
+from pathlib import Path
+
+import capstone
+from elftools.elf.elffile import ELFFile
+
+ROOT = Path(__file__).resolve().parents[3]
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / 'tools'))
+import byte_progress  # noqa: E402
+
+MOVES = {0x241ea90: 'PriorityRate', 0x2453910: 'PriorityRate', 0x50d8a20: 'PriorityRate', 0x51f5840: 'PriorityRate',
+         0x5940be0: 'OrderBuilderInfo', 0x5941770: 'SubBuilder'}
+
+
+def main():
+    with (ROOT / 'artifacts/node/115/hl-node').open('rb') as fh:
+        blob = fh.read()
+        fh.seek(0)
+        segs = [(s['p_vaddr'], s['p_offset'], s['p_filesz']) for s in ELFFile(fh).iter_segments() if s['p_type'] == 'PT_LOAD']
+
+    def rd(va, n):
+        for v, o, size in segs:
+            if v <= va < v + size:
+                return blob[o + va - v:o + va - v + n]
+        raise KeyError(hex(va))
+
+    with (HERE / 'type-owners.tsv').open() as fh:
+        owners = {r['type']: r for r in csv.DictReader(fh, delimiter='\t')}
+    with (HERE / 'moved-windows.tsv').open() as fh:
+        moved = {int(r['start_va'], 16): r for r in csv.DictReader(fh, delimiter='\t') if r['window_id'].startswith('node115-fp-w5-l1-shared-')}
+    live = {w['id']: w for w in byte_progress.load_registry(ROOT, 'research/byte-windows.json')['windows']}
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    for t in sorted(set(MOVES.values())):
+        print(f'type-owners {t}: {owners[t]["owner"]} ({owners[t]["basis"]})')
+    for start, t in sorted(MOVES.items()):
+        insns = list(md.disasm(rd(start, 96), start))
+        lea = next(i for i in insns if i.mnemonic == 'lea' and i.op_str.startswith('rsi, [rip'))
+        m = re.search(r'rip ([+-]) (0x[0-9a-f]+)', lea.op_str)
+        target = lea.address + lea.size + int(m.group(2), 16) * (1 if m.group(1) == '+' else -1)
+        mov = next(i for i in insns if i.address > lea.address and i.mnemonic == 'mov' and i.op_str.startswith('edx, '))
+        n = int(mov.op_str.split(', ')[1], 0)
+        name = rd(target, n).decode()
+        row = moved[start]
+        w = live[row['window_id']]
+        owner = owners[name]['owner'].split(':', 1)[1]
+        print(f'{start:#x} {row["window_id"]}: {lea.address:#x} lea rsi -> {target:#x}, {mov.address:#x} mov edx {n} -> {name!r};'
+              f' type owner {owner}; moved {row["old_component"]} -> {row["new_component"]}; registry now {w["component"]}')
+        assert name == t and owner == row['new_component'] == w['component'] and row['old_component'] == 'l1-shared'
+    print('all', len(MOVES), 'checked')
+
+
+if __name__ == '__main__':
+    main()
