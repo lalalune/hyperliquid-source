@@ -111,10 +111,17 @@ class ExactShapeTests(unittest.TestCase):
         class Table(dict):
             pass
 
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return other is str
+
+        class Sneaky(metaclass=LyingMeta):
+            pass
+
         cyclic = {}
         cyclic['self'] = cyclic
         for result in (Table(a=1), {Text('a'): 1}, {'a': Word(1)},
-                       {1: 'a'}, {'a': float('nan')}, cyclic):
+                       {1: 'a'}, {'a': float('nan')}, {'a': Sneaky()}, cyclic):
             with self.assertRaisesRegex(ValueError, 'exact|acyclic'):
                 packet.render(result)
         self.assertEqual(
