@@ -194,6 +194,25 @@ class ExactVaSizeTest(unittest.TestCase):
             with self.assertRaises(ValueError, msg=repr(size)):
                 gc.read(0x10, self.data, size)
 
+    def test_refusal_messages_do_not_repr_operands(self):
+        class Boom(int):
+            def __repr__(self):
+                raise RuntimeError('boom')
+
+        class BoomObj:
+            def __repr__(self):
+                raise RuntimeError('boom')
+
+        for va in (Boom(0x10), BoomObj()):
+            with self.assertRaises(ValueError):
+                gc.read(va, self.data, 4)
+            with self.assertRaises(ValueError):
+                gc.section_name(va, self.data)
+        with self.assertRaises(ValueError):
+            gc.read(0x10, self.data, Boom(4))
+        self.assertEqual(gc.read(0x10, self.data, 4),
+                         (0x50, self.data[0x50:0x54]))
+
 
 if __name__ == '__main__':
     unittest.main()
