@@ -40,6 +40,26 @@ class PackedWordStepTests(unittest.TestCase):
         self.assertEqual(subject.expected_step(self.params, 4, (6, 1)), [0, 1, [[4, 6, 2, False], [6, 1, 4, False]]])
         self.assertEqual(subject.expected_step(self.params, 4, (0,)), [1, 0, [[4, 0, 2, False]]])
 
+    def test_scheduled_words_and_argument_are_exact_qwords(self):
+        # A scheduled write is a native qword: 4.0 == 4 must not forge
+        # a successful CAS attempt, and bool/int-subclass/out-of-width
+        # spellings refuse upfront instead of entering the transcript.
+        class Word(int):
+            pass
+
+        for schedule in [(4.0,), (Word(4),), (True,), (-2,), ((1 << 64) + 6,), [6]]:
+            with self.assertRaises(ValueError):
+                subject.expected_step(self.params, 4, schedule)
+        # evaluate validates before touching the machine.
+        for argument, schedule in [(True, None), ((1 << 64) + 4, None),
+                                   (4, (4.0,)), (4, [6])]:
+            with self.assertRaises(ValueError):
+                subject.evaluate(object(), argument, schedule)
+        self.assertEqual(subject.expected_step(self.params, 4, (6,)),
+                         [2, 4, [[4, 6, 2, False], [6, 6, 4, True]]])
+        self.assertEqual(subject.expected_step(self.params, 4, (None, 0)),
+                         [2, 2, [[4, 4, 2, True]]])
+
     def test_captured_artifact_rejected_before_object_decode_or_compiler_dispatch(self):
         artifact = subject.ROOT / subject.BINARY
         with self.assertRaises(ValueError):
