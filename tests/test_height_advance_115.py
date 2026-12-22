@@ -169,5 +169,15 @@ class ExactTypeControls(unittest.TestCase):
             b'{\n  "a": [\n    true,\n    null,\n    "x",\n'
             b'    {\n      "c": false\n    }\n  ]\n}\n')
 
+    def test_render_rejects_lone_surrogate_text(self):
+        # Exact str leaves/keys carrying a lone surrogate rendered
+        # as \udXXX escapes no UTF-8 JSON reader can decode back.
+        for bad in ({'a': '\ud800'}, {'\ud800': 1},
+                    {'a': [{'b': 'x\udfff'}]}):
+            with self.assertRaisesRegex(ValueError, 'UTF-8'):
+                packet.render(bad)
+        self.assertEqual(packet.render({'a': 'ok'}),
+                         b'{\n  "a": "ok"\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
