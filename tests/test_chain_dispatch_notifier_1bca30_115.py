@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from tools import chain_dispatch_notifier_1bca30_115 as m
 from tools.chain_dispatch_notifier_1bca30_115 import (
     EXPECTED_SLOT, LengthError_, append_checked, build_frame,
     build_message, caller_once, dispatch, uleb128_encode,
@@ -388,3 +389,34 @@ def test_chain_refuses_list_tuple_subclass_spellings():
     assert walk_chain([EXPECTED_SLOT] * 5) == 4
     assert walk_chain(tuple([EXPECTED_SLOT] * 5)) == 4
     assert walk_expected([EXPECTED_SLOT] * 9) == 8
+
+
+def test_deleted_module_fields_refused():
+    cases = [
+        ("MASK64", lambda: m.append_checked(0, 1)),
+        ("MAX_STRING", lambda: m.append_checked(0, 1)),
+        ("LengthError_", lambda: m.append_checked(0, 1)),
+        ("_qword", lambda: m.append_checked(0, 1)),
+        ("_bytes_like", lambda: m.build_message(b"AB")),
+        ("uleb128_encode", lambda: m.build_message(b"AB")),
+        ("append_checked", lambda: m.build_frame(0, 1, b"msg")),
+        ("_select", lambda: m.walk_chain([EXPECTED_SLOT] * 5)),
+        ("build_message", lambda: m.dispatch(
+            [EXPECTED_SLOT] * 5, b"AB", 1, "owner", "target")),
+        ("build_frame", lambda: m.dispatch(
+            [EXPECTED_SLOT] * 5, b"AB", 1, "owner", "target")),
+        ("dispatch", lambda: m.caller_once(
+            False, [EXPECTED_SLOT] * 5, b"AB", 1, "owner", "target")),
+    ]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                assert "missing field" in str(exc), (field, exc)
+            else:
+                raise AssertionError("deleted field accepted: %s" % field)
+        finally:
+            setattr(m, field, saved)
