@@ -90,6 +90,15 @@ class ExactShapeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'dispatch table changed'):
                 subject.check_table(bad_va, bad_raw, bad_starts)
 
+    def test_check_table_rejects_truncated_or_oversized_entries(self):
+        # 4 entries x i32 = 16 bytes; non-multiple/truncated/oversized raw
+        # must raise ValueError, not leak struct.error from iter_unpack.
+        for raw in (b'\x00' * 15, b'\x00' * 17, b'\x00' * 18,
+                    bytearray(b'\x00' * 12), b'\x00' * 20):
+            with self.subTest(length=len(raw)):
+                with self.assertRaisesRegex(ValueError, 'dispatch table changed'):
+                    subject.check_table(0x603058, raw, set())
+
     def test_exact_bytes_gates(self):
         with self.assertRaisesRegex(ValueError, 'Incomplete native decode'):
             subject.check_body(bytearray(b'x'))
