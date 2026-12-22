@@ -262,6 +262,8 @@ def fixed(data, va, expect):
 
 
 def relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relocations require exact bytes data')
     rows = []
     for sec in sections(data):
         if sec['type'] != 4:
@@ -273,6 +275,11 @@ def relocations(data):
 
 
 def frame(fdes, va):
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame lookup requires exact list fdes and int va')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame lookup requires exact dict FDE entries')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -351,6 +358,8 @@ def range_tests():
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     if frame(fdes, OBSERVER) != (OBSERVER, OBSERVER_END):
         raise ValueError('observer FDE changed')
     if frame(fdes, CTOR) != (CTOR, CTOR_END):
@@ -476,6 +485,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

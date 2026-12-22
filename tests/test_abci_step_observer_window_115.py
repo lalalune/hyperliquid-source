@@ -147,5 +147,29 @@ class ExactTypeControls(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     fn(*args)
 
+
+class FrameBindRenderExactTypeControls(unittest.TestCase):
+    def test_relocations_frame_bind_render_exact(self):
+        from unittest import mock
+        class FdesList(list):
+            pass
+        class ResultDict(dict):
+            pass
+        data = bytes(64)
+        with mock.patch.object(packet, 'sections', lambda data: []):
+            self.assertEqual(packet.relocations(data), [])
+        self.assertEqual(packet.frame([{'start': 0, 'end': 16}], 5), (0, 16))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fn, args in ((packet.relocations, (bytearray(data),)),
+                         (packet.frame, (FdesList([{'start': 0, 'end': 16}]), 5)),
+                         (packet.frame, ([ResultDict(start=0, end=16)], 5)),
+                         (packet.frame, ([{'start': True, 'end': 16}], 5)),
+                         (packet.frame, ([{'start': 0, 'end': 16}], 5.0)),
+                         (packet.bind, (bytearray(data), [])),
+                         (packet.bind, (data, FdesList())),
+                         (packet.render, (ResultDict(a=1),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
 if __name__ == '__main__':
     unittest.main()
