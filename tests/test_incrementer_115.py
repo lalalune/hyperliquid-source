@@ -223,6 +223,29 @@ def test_increment_rejects_non_dict_obj():
     expect_equal(site_disposition([0x70], 5), None)
 
 
+def test_increment_rejects_non_exact_offset_keys():
+    class SubInt(int):
+        pass
+
+    # Every key is a byte offset: 24.0/SubInt(0x18) hash-equal offset
+    # 0x18 and would leave a ghost field readable as obj[0x18], while
+    # bool/str/negative keys are not byte offsets. All are refused
+    # untouched; exact offsets still increment and are left alone.
+    for bad_key in (24.0, SubInt(0x18), True, "x", -8):
+        obj = {0x70: 5, bad_key: 99}
+        try:
+            increment_field70(obj)
+        except ValueError:
+            expect_equal(obj[0x70], 5)
+        else:
+            raise AssertionError("accepted offset key %r" % (bad_key,))
+    obj = {0x70: 5, 0x18: 99}
+    expect_equal(increment_field70(obj), 6)
+    expect_equal(obj[0x18], 99)
+    # The taken arm still never reads obj, malformed keys or not.
+    expect_equal(site_disposition({0x70: 5, 24.0: 99}, 5), None)
+
+
 def main():
     tests = [
         ("increment_zero", test_increment_zero),
@@ -250,6 +273,8 @@ def main():
          test_site_taken_arm_leaves_obj_unread),
         ("increment_rejects_non_dict_obj",
          test_increment_rejects_non_dict_obj),
+        ("increment_rejects_non_exact_offset_keys",
+         test_increment_rejects_non_exact_offset_keys),
     ]
     passed = sum(check(name, fn) for name, fn in tests)
     print("%d/%d checks pass" % (passed, len(tests)))
