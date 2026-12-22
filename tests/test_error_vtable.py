@@ -216,5 +216,17 @@ class ReadExactTests(_ut.TestCase):
         ns["read"](b"\x01\x02\x03\x04", 0, 2)
 
 
+
+class RequireSurrogate2015Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2015(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        import error_vtable as _ev
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                _ev.require(ok, '\ud800')
+        _ev.require(True, 'checked fact')
+
 if __name__ == '__main__':
     unittest.main()
