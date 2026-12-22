@@ -374,6 +374,7 @@ class ExactTypeControls(unittest.TestCase):
         self.assertEqual(t.rotl(1, 63), 1 << 63)
         self.assertEqual(len(t.sip_round(0, 0, 0, 0)), 4)
         self.assertEqual(t.hex_key(b'\xab'), 'ab')
+        self.assertEqual(t.siphash(0, 0, b''), t.Hasher(0, 0).finish())
         for fn, args in ((t.check_digest, (bytearray(b'abc'), digest)),
                          (t.check_digest, (b'abc', Text(digest))),
                          (t.sections, (bytearray(elf),)),
@@ -386,7 +387,16 @@ class ExactTypeControls(unittest.TestCase):
                          (t.rotl, (1, Va(63))),
                          (t.sip_round, (True, 0, 0, 0)),
                          (t.sip_round, (0, 0, 0, Va(0))),
-                         (t.hex_key, (bytearray(b'\xab'),))):
+                         (t.hex_key, (bytearray(b'\xab'),)),
+                         (t.siphash, (True, 0, b'')),
+                         (t.siphash, (1 << 64, 0, b'')),
+                         (t.siphash, (0, -1, b'')),
+                         (t.siphash, (0, 0, bytearray(b''))),
+                         (t.siphash, (0, 0, b'', True)),
+                         (t.siphash, (0, 0, b'', 1, -1)),
+                         (t.siphash, (0, 0, b'', 1, 3, 1)),
+                         (t.siphash, (0, 0, b'', 1, 3, True, 0)),
+                         (t.siphash, (0, 0, b'', 1, 3, True, False, 0x100))):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
