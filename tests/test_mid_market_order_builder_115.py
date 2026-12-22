@@ -180,6 +180,24 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact'):
             next(tool.lcg(Va(0x1155)))
 
+    def test_spec_millis_date_fields_are_exact_dwords(self):
+        class Va(int):
+            pass
+        word = 1970 << 13 | 1 << 4
+        # Fields are installed as dwords, so high bits wrap: the same
+        # instant spelled with bit 32 set in word/seconds reads back
+        # as the plain control value.
+        self.assertEqual(tool.spec_millis((word, 0, 1000000)), 1)
+        self.assertEqual(
+            tool.spec_millis(((1 << 32) | word, 1 << 32, 1000000)), 1)
+        for date in ((True, 0, 0),
+                     (word, Va(0), 0),
+                     (word, 0, 1500000.0),
+                     (word, 0),
+                     (word, 0, 0, 0)):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                tool.spec_millis(date)
+
 
 class DeletedFieldControls(unittest.TestCase):
     def test_deleted_fields_refuse_before_mutating(self):
