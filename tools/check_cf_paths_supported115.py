@@ -300,12 +300,33 @@ THROW_SITES = {
 }
 
 
+def _validate_options(db_options, cf_options):
+    """Exact native-width gates for the modelled fields (#115):
+    compaction_style is the u8 enum byte at +0xe8, and the path
+    counts are vector<DbPath> element counts whose byte size
+    (count * 0x28) must fit a u64 pointer difference. bool,
+    int-subclass, float, negative, and over-width values have no
+    native representation and are refused before any check."""
+    style = cf_options["compaction_style"]
+    if type(style) is not int or not 0 <= style <= 0xFF:
+        raise ValueError(
+            "compaction_style is not an exact u8: %r" % (style,))
+    for options, key in ((cf_options, "cf_paths_count"),
+                         (db_options, "db_paths_count")):
+        count = options[key]
+        if type(count) is not int or \
+                not 0 <= count <= (2 ** 64 - 1) // 0x28:
+            raise ValueError(
+                "%s is not an exact DbPath count: %r" % (key, count))
+
+
 def _failing_check(db_options, cf_options):
     """The first failing check number (1-2), or 0 when all pass.
     Follows the binary's control flow exactly: the
     compaction_style gate first (style <= 1 passes regardless of
     paths), then the cf_paths size test, then the empty-cf_paths
     db_paths size test."""
+    _validate_options(db_options, cf_options)
     if cf_options["compaction_style"] <= 1:
         return 0
     if cf_options["cf_paths_count"] * 0x28 > 0x28:
@@ -333,6 +354,8 @@ def check_cf_paths_supported(db_options, cf_options, canary_ok=True,
     there is no pad canary check either, so BadAlloc + a bad
     canary still propagates as BadAlloc.
     Returns the resulting Status."""
+    _validate_options(db_options, cf_options)
+
     def _ctor(code_name, message, site):
         # The Status ctor at the single call site 0x5d8bc0e; on
         # BadAlloc the exception propagates with no cleanup.
