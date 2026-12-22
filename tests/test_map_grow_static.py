@@ -162,11 +162,29 @@ class ExactWidthControls(unittest.TestCase):
 
 import ast as _ast
 from pathlib import Path as _Path
+import struct as _struct
 import unittest as _ut
 
 
 class _B(bytes):
     pass
+
+
+def _load_slot_call():
+    # Extract require/_slot_call by AST: importing the verifier may
+    # run it against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "map_grow_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "_slot_call"]
+    assert len(nodes) == 1
+    def _require(cond, msg):
+        if not cond:
+            raise ValueError(msg)
+    ns = {"struct": _struct, "require": _require,
+          "read": lambda data, site, n: (0, b"\xff\x15\x00\x00\x00\x00")}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "map_grow_static.py", "exec"), ns)
+    return ns
 
 
 class _S(str):
@@ -195,6 +213,15 @@ class PinExactTests(_ut.TestCase):
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["_pin"](*args)
         ns['_pin'](b'ab', 0, b'a', 'checked pin')
+
+
+class SlotCallExactTests(_ut.TestCase):
+    def test_slot_call_exact(self):
+        ns = _load_slot_call()
+        for args in [(bytearray(b'ab'), 0x1000, 0x1006, 'x'), (_B(b'ab'), 0x1000, 0x1006, 'x'), (b'ab', True, 7, 'x'), (b'ab', -5, True, 'x'), (b'ab', 0x1000, 0x1006, 123)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["_slot_call"](*args)
+        ns["_slot_call"](b"ab", 0x1000, 0x1006, "checked slot call")
 
 
 if __name__ == '__main__':
