@@ -50,6 +50,8 @@ class Error(Exception):
 
 
 def lcg(seed):
+    if type(seed) is not int or seed < 0:
+        raise Error('lcg requires exact non-negative int seed')
     state = seed & cpu.U64
     while True:
         state = (state * 6364136223846793005 + 1442695040888963407) & cpu.U64
@@ -62,6 +64,8 @@ def put(m, addr, value, size=8):
 
 
 def zero(m, addr, size):
+    if type(addr) is not int or addr < 0 or type(size) is not int or size < 0:
+        raise Error('zero requires exact non-negative int addr/size')
     for j in range(size):
         m.mem[addr + j] = 0
 
@@ -404,7 +408,11 @@ MODEL_MUTANTS = ('mode_half_up', 'digits7', 'swap_pair', 'div_1000', 'digits_plu
 
 
 def text_offset(image, va):
-    return va - image.text_va + image.text_off
+    text_va = getattr(image, 'text_va', None)
+    text_off = getattr(image, 'text_off', None)
+    if type(va) is not int or type(text_va) is not int or type(text_off) is not int:
+        raise Error('text_offset requires exact int va and image text_va/text_off')
+    return va - text_va + text_off
 
 
 def byte_mutants(image):
