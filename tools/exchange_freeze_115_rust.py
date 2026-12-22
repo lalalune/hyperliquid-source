@@ -25,6 +25,10 @@ def sha(raw):
 
 
 def build(rustc, output):
+    # A str/bytes or Path subclass (with lying exists()/mkdir()) reached
+    # the filesystem unchecked; argparse type=Path yields type(Path()).
+    if type(rustc) is not type(Path()) or type(output) is not type(Path()):
+        raise TypeError('build requires exact Path rustc and output')
     need(not output.exists(), 'output must be new')
     output.mkdir(parents=True)
     replay = output / 'native-replay'
