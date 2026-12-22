@@ -1,0 +1,13 @@
+cwd research/work-items/RE-007-node115-dex-registry-name-to-pdi
+$ python3 verify.py
+0x446ad60..0x446aee2 386 B: 382 raw equal, 4 relocation, 382 single-byte changes rejected
+PASS 1 windows, 386 B, 382 raw equal, 4 relocation
+exit 0
+
+$ python3 verify.py --rebuild
+rebuild reproduces bodies.bin and the relocation lists
+control --cfg no_helper: 0x446ad60 lengths [268] against 386, not qualified
+control --cfg helper_q: 0x446ad60 lengths [383] against 386, not qualified
+0x446ad60..0x446aee2 386 B: 382 raw equal, 4 relocation, 382 single-byte changes rejected
+PASS 1 windows, 386 B, 382 raw equal, 4 relocation
+exit 0

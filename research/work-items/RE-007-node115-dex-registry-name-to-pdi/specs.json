@@ -1,0 +1,21 @@
+{
+ "windows": [
+  {
+   "id": "node115-fp-dexreg-perp-dex-of-name-446ad60",
+   "start": "0x446ad60",
+   "end": "0x446aee2",
+   "probe": "probe",
+   "symbol": "perp_dex_of_name"
+  }
+ ],
+ "negatives": [
+  [
+   "probe",
+   "--cfg no_helper"
+  ],
+  [
+   "probe",
+   "--cfg helper_q"
+  ]
+ ]
+}
