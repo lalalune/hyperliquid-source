@@ -76,6 +76,11 @@ def decode(body):
 
 
 def offset(va):
+    # A VA is an ELF qword: bool/int-subclass spellings can alias another
+    # address (a subclass __radd__ is tried before int.__add__), and
+    # negative or above-u64 values name no native address at all.
+    if type(va) is not int or not 0 <= va <= MASK:
+        raise ValueError('va must be a u64')
     return TEXT_OFFSET + va - TEXT_START
 
 
