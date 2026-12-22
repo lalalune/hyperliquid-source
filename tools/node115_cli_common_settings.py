@@ -42,6 +42,8 @@ class Image:
                      'symbol': info >> 32, 'addend': hex(addend)})
 
     def offset(self, va, size):
+        if type(va) is not int or type(size) is not int:
+            raise ValueError('Image.offset requires exact int va and size')
         matches = [section['offset'] + va - section['address']
                    for section in self.sections if section['type'] != 8
                    and section['address'] <= va
