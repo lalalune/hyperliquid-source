@@ -169,3 +169,30 @@ def test_aliased_record_and_heap_element_refused():
         ("free_outer_buffer", 0x600)]
     inline_el = {"inline": True, "capacity": 15}
     assert string_vector([inline_el, inline_el], None) == []
+
+
+def test_refusals_do_not_render_refused_values():
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("boom-repr")
+
+    boom = Boom()
+    rec = empty_record()
+    rec["plain"] = {"0xb0": boom}
+    for fn in (lambda: release(boom),
+               lambda: string_vector(
+                   [{"inline": False, "capacity": boom}], None),
+               lambda: string_vector([], boom),
+               lambda: shared_vector([], boom),
+               lambda: destroy_record(rec),
+               lambda: destroy_vector([], boom)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("exploding-repr qword accepted")
+    # Controls: valid qwords and the unread inline capacity.
+    assert release(2) == "decrement"
+    assert string_vector([{"inline": True, "capacity": boom}], None) == []
+    assert destroy_vector([], 0x300) == [("free_outer_buffer", 0x300)]
