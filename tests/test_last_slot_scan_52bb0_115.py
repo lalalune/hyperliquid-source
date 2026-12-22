@@ -274,3 +274,38 @@ def test_sparse_table_keys_are_exact_integer_indices():
     # too short for it refuses instead of crashing.
     with pytest.raises(ValueError):
         last_slot_scan(0x80000000, [(0, 0), (0, 8)], _never, _never_count)
+
+
+def test_entries_identity_gate_rejects_lying_metaclass():
+    import pytest
+
+    # Tuple membership compares with ==, so a foreign class whose
+    # metaclass __eq__ always answers True passed
+    # `type(entries) in (list, tuple, dict)` and its
+    # __len__/__getitem__ ran during the scan. The gate must
+    # compare identity, refusing before any read.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+        __hash__ = type.__hash__
+
+    class FakeTable(metaclass=LyingMeta):
+        def __init__(self):
+            self.reads = []
+
+        def __len__(self):
+            return 2
+
+        def __getitem__(self, idx):
+            self.reads.append(idx)
+            return (0, 16)
+
+    fake = FakeTable()
+    with pytest.raises(ValueError):
+        last_slot_scan(2, fake, _never, _never_count)
+    assert fake.reads == []
+    # Exact list/tuple/dict tables still scan as before.
+    for entries in ([(0, 0), (0, 16)], ((0, 0), (0, 16)), {1: (0, 16)}):
+        result, _events = last_slot_scan(2, entries, _never, _never_count)
+        assert result == 2
