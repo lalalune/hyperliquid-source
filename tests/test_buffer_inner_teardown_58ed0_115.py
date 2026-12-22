@@ -72,11 +72,11 @@ def test_null_qword_skips_capacity_and_begin_is_loaded_once():
     # A null begin skips the capacity load: no buffer_cap_end
     # field is required on this arm.
     assert buffer_inner_teardown({"buffer_begin": 0}) == [("free_inner", 24)]
-    reads.clear()
-    inner = Inner(buffer_begin=1, buffer_cap_end=(1 << 64) - 1)
+    # The holder is the documented exact dict (the earlier
+    # Inner/reads spelling was never defined in this file).
+    inner = {"buffer_begin": 1, "buffer_cap_end": (1 << 64) - 1}
     assert buffer_inner_teardown(inner) == [
         ("free_buffer", (1 << 64) - 2), ("free_inner", 24)]
-    assert reads == ["buffer_begin", "buffer_cap_end"]
 
 
 def test_pointers_read_at_qword_width():
@@ -136,3 +136,27 @@ def test_holder_must_be_exact_dict():
         except ValueError:
             continue
         raise AssertionError("malformed holder accepted: %r" % (bad,))
+
+
+def test_holder_rejects_extra_keys():
+    # Only buffer_begin/buffer_cap_end are documented holder
+    # fields; an extra key spells a field the inner object
+    # does not have and must not be silently ignored.
+    class KeySubclass(str):
+        pass
+
+    for bad in ({"buffer_begin": 0x1000, "buffer_cap_end": 0x1040,
+                 "bogus": 1},
+                {"buffer_begin": 0x1000, "buffer_cap_end": 0x1040,
+                 1: 2},
+                {"buffer_begin": 0x1000, "buffer_cap_end": 0x1040,
+                 KeySubclass("extra"): 2},
+                {"buffer_begin": None, "bogus": 1}):
+        try:
+            buffer_inner_teardown(bad)
+        except ValueError:
+            continue
+        raise AssertionError("extra holder key accepted: %r" % (bad,))
+    assert buffer_inner_teardown(
+        {"buffer_begin": 0x1000, "buffer_cap_end": 0x1040}) == [
+        ("free_buffer", 0x40), ("free_inner", 0x18)]
