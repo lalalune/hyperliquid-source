@@ -104,6 +104,11 @@ def _exact_text(raw, context):
 
 def dynamic_string(table, offset, context):
     """Read one DT_* string that must be NUL-terminated inside .dynstr."""
+    # Exact bytes/str only: a bytes subclass can lie through
+    # __len__/find/__getitem__ and spell a string the .dynstr table
+    # does not hold, and a str subclass spells the context label.
+    if type(table) is not bytes or type(context) is not str:
+        raise ValueError('dynamic_string requires exact bytes table and str context')
     # Exact int only: an int subclass spells a .dynstr offset
     # the caller never named as an int (bool was already refused).
     if type(offset) is not int or offset < 0 or offset >= len(table):
