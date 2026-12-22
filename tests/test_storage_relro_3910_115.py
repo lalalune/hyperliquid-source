@@ -19,19 +19,19 @@ class StorageRelro115(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_records_against_target(self):
-        self.assertEqual(relro.verify(), (39, 1048))
+        self.assertEqual(relro.verify(), (36, 976))
         doc = json.loads((PACKET / "records.json").read_text())
-        self.assertEqual(doc["metrics"]["slots"], 48)
+        self.assertEqual(doc["metrics"]["slots"], 45)
         self.assertEqual(doc["metrics"]["dependency_bytes"],
-                         {"rust-alloc": 648, "rust-core": 144, "rust-std": 152, "vendored-crates": 104})
+                         {"rust-alloc": 648, "rust-core": 144, "rust-std": 152, "vendored-crates": 32})
 
     def test_data_windows(self):
         components = json.loads((ROOT / "research/components.json").read_text())["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-storage-relro-")]
-        self.assertEqual(len(mine), 39)
-        self.assertEqual(sum(r["bytes"] for r in mine), 1048)
-        self.assertEqual(sum(r["relocation_bytes"] for r in mine), 48 * 8)
+        self.assertEqual(len(mine), 36)
+        self.assertEqual(sum(r["bytes"] for r in mine), 976)
+        self.assertEqual(sum(r["relocation_bytes"] for r in mine), 45 * 8)
         self.assertTrue(all(r["raw_equal"] and r["component"] == "storage" and r.get("dependency")
                             and r["section"] == ".data.rel.ro" for r in mine))
 

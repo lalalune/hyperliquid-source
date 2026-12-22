@@ -9,14 +9,14 @@
   "props"
  ],
  "metrics": {
-  "bytes": 1048,
-  "sections": 39,
-  "slots": 48,
+  "bytes": 976,
+  "sections": 36,
+  "slots": 45,
   "dependency_bytes": {
    "rust-alloc": 648,
    "rust-core": 144,
    "rust-std": 152,
-   "vendored-crates": 104
+   "vendored-crates": 32
   },
   "consumers": 16
  },
@@ -1206,96 +1206,6 @@
      "width": 8,
      "kind": 8,
      "addend": 94223392
-    }
-   ]
-  },
-  {
-   "va": "0x64c0f00",
-   "size": 24,
-   "build": "oor",
-   "consumer": "0x57c6530",
-   "consumer_dependency": null,
-   "dependency": "vendored-crates",
-   "section": ".data.rel.ro.anon.ddc3a9dd1d4479e948e12de8ecf130b1.11.llvm.14494874671434114293",
-   "instruction": "0x57c6b87",
-   "raw": "488d1572a3cf00",
-   "field": 1626,
-   "symbol_offset": 0,
-   "addend": -4,
-   "slots": [
-    {
-     "offset": 0,
-     "addend": 4454258,
-     "kind": "string",
-     "name": "/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs"
-    }
-   ],
-   "relocations": [
-    {
-     "offset": 0,
-     "width": 8,
-     "kind": 8,
-     "addend": 4454258
-    }
-   ]
-  },
-  {
-   "va": "0x64c0f30",
-   "size": 24,
-   "build": "oor",
-   "consumer": "0x57c6530",
-   "consumer_dependency": null,
-   "dependency": "vendored-crates",
-   "section": ".data.rel.ro.anon.ddc3a9dd1d4479e948e12de8ecf130b1.18.llvm.14494874671434114293",
-   "instruction": "0x57c6bc3",
-   "raw": "488d3d66a3cf00",
-   "field": 1686,
-   "symbol_offset": 0,
-   "addend": -4,
-   "slots": [
-    {
-     "offset": 0,
-     "addend": 4454258,
-     "kind": "string",
-     "name": "/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs"
-    }
-   ],
-   "relocations": [
-    {
-     "offset": 0,
-     "width": 8,
-     "kind": 8,
-     "addend": 4454258
-    }
-   ]
-  },
-  {
-   "va": "0x64c0f48",
-   "size": 24,
-   "build": "oor",
-   "consumer": "0x57c6530",
-   "consumer_dependency": null,
-   "dependency": "vendored-crates",
-   "section": ".data.rel.ro.anon.ddc3a9dd1d4479e948e12de8ecf130b1.22.llvm.14494874671434114293",
-   "instruction": "0x57c6b54",
-   "raw": "488d15eda3cf00",
-   "field": 1575,
-   "symbol_offset": 0,
-   "addend": -4,
-   "slots": [
-    {
-     "offset": 0,
-     "addend": 4454258,
-     "kind": "string",
-     "name": "/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs"
-    }
-   ],
-   "relocations": [
-    {
-     "offset": 0,
-     "width": 8,
-     "kind": 8,
-     "addend": 4454258
     }
    ]
   }
