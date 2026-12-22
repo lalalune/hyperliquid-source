@@ -2,9 +2,9 @@
 
 Issue #3929. Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** 25 key and value layouts, compiled with Rust 1.95.0, emit 22 functions that equal 29 complete `.eh_frame`
-FDEs (84,531 bytes). Every byte outside a relocation field and every exception table is equal. The bodies are
-relocation-qualified: the 1,156 operand fields are resolved, not placed. All 29 are code of Rust's `alloc` library.
+**Result.** 25 key and value layouts, compiled with Rust 1.95.0, emit 25 functions that equal 34 complete `.eh_frame`
+FDEs (87,246 bytes). Every byte outside a relocation field and every exception table is equal. The bodies are
+relocation-qualified: the 1,204 operand fields are resolved, not placed. All 34 are code of Rust's `alloc` library.
 
 | Family | Windows | Bytes |
 | --- | ---: | ---: |
@@ -13,6 +13,18 @@ relocation-qualified: the 1,156 operand fields are resolved, not placed. All 29 
 | `Handle::remove_leaf_kv` | 2 | 1,793 |
 | `VacantEntry::insert_entry` | 2 | 965 |
 | `BTreeMap::remove` (inlined into the probe wrapper `remove::tree_remove`) | 1 | 340 |
+| `DedupSortedIter::next` | 3 | 1,587 |
+| `from_iter` (`BTreeMap` from a `VecDeque` iterator; `Vec` from a `btree_map::IntoIter`) | 2 | 1,128 |
+
+Added 2026-12-19 (issue #11390): the scan now also reads `from_iter` and `next`. The probe source is unchanged; before,
+`FAMILY` in `rebuild.py` dropped these functions of the same build. Five more FDEs are equal, in both builds, with every
+operand resolved: `DedupSortedIter<(u32, u32, u32), Vec<Two<Option<u64>, OutOfLine<39>>>, vec::IntoIter<_>>::next` at
+`0x2673800`, `0x3656d90` and `0x4d58d20` (529 B each, one body); `BTreeMap<Bytes<32>, Four<u64, BTreeSet<u8>, [u64; 3],
+bool>>::from_iter::<vec_deque::IntoIter<_>>` at `0x23a3320` (416 B); and `Vec<(Bytes<20>, Five<..>)>::from_iter` over a
+`btree_map::IntoIter` at `0x5ba2870` (712 B). 2,715 B in total. The 29 earlier records are unchanged; only their
+registry pointers and source offsets moved, because records are kept in address order. `0x23a3320` is registered under
+`consensus`: the owner table (RE-001-node115-function-owners) gives its one caller to that component. The other four
+keep `foundation`, as the rest of this packet does. The types are layout stand-ins, as above.
 
 Added 2026-12-18: `removals()` compiles seven layouts with a 32-byte key and a value whose only owned field is a set of
 one-byte keys at offset 8. The node's unwind pads in `0x1d50600` and `0x1d4a390` drop exactly that field
