@@ -317,5 +317,21 @@ class VaultSerializerTest(unittest.TestCase):
                 self.assertEqual((WORK / name).read_text(encoding="ascii"), text, name)
 
 
+
+class VaultSerializersSurrogateRender1745Test(unittest.TestCase):
+    def test_render_refuses_surrogate_text_1745(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered into a TSV cell
+        # that cannot be written as UTF-8 (or as the invalid
+        # JSON escape for U+D800) instead of refusing.
+        exact = {'sites': [], 'canonical': [], 'influence': [], 'failures': [], 'reserves': [], 'samples': [], 'negatives': [], 'cases': 0, 'mismatches': 0, 'branches': 0, 'detected': 0}
+        self.assertEqual(tool.render(exact)['measure.json'],
+                         '{\n  "cases": 0,\n  "negative_controls": 0,\n  "negative_detected": 0\n}\n')
+        for bad in (dict(exact, sites=[('\ud800',)]),
+                    dict(exact, branches=['\udfff']),
+                    {**exact, '\ud800': 1}):
+            with self.assertRaises(ValueError):
+                tool.render(bad)
+
 if __name__ == "__main__":
     unittest.main()
