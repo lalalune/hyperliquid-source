@@ -91,6 +91,18 @@ class Halt(Exception):
     pass
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     """Section, relocation and FDE views of one ELF byte string, through the shared parsers."""
 
@@ -110,12 +122,14 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        _require_fields(self, "mapped")
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
         raise EvidenceError("address outside file-backed sections: %#x" % va)
 
     def fde(self, va):
+        _require_fields(self, "starts", "fde_ends")
         index = bisect.bisect_right(self.starts, va) - 1
         if index < 0 or va >= self.fde_ends[self.starts[index]]:
             raise EvidenceError("address outside every FDE: %#x" % va)
@@ -128,23 +142,27 @@ class Image:
         return start, end
 
     def text_bytes(self):
+        _require_fields(self, "blob", "named")
         text = self.named[".text"]
         return text["address"], bytes(self.blob[text["offset"]:text["offset"] + text["size"]])
 
     def relocations(self):
         """Yield (slot, type, addend, symbol index) for .rela.dyn."""
+        _require_fields(self, "blob", "named")
         rela = self.named[".rela.dyn"]
         for at in range(rela["offset"], rela["offset"] + rela["size"], 24):
             slot, info, addend = struct.unpack_from("<QQq", self.blob, at)
             yield slot, info & 0xFFFFFFFF, addend, info >> 32
 
     def relative(self):
+        _require_fields(self, "relative_map")
         if self.relative_map is None:
             self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
         return self.relative_map
 
     def location(self, slot, relative):
         """Decode one Location record; the path is kept only below the crate or std root."""
+        _require_fields(self, "blob", "mapped")
         size, line, column = struct.unpack_from("<QII", self.blob, self.offset(slot) + 8)
         start = self.offset(relative[slot])
         path = bytes(self.blob[start:start + size]).decode()
