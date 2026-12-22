@@ -149,9 +149,9 @@ def verify(rustc,output):
     data=(ROOT/BINARY).read_bytes();p,table,original=native_record(data);cases=corpus()
     stream=('\n'.join(json.dumps(dict(input_hex=b.hex(),expected=native.numeric_projection(b,p,table)),sort_keys=True) for b in cases)+'\n').encode()
     require(hashlib.sha256(stream).hexdigest()==FROZEN_EXPECTED_SHA256,'Frozen expectations changed')
+    source=(CRATE/'src/lib.rs').read_text(encoding='utf8')
     output.mkdir(parents=True,exist_ok=False)
     flags=['--crate-name','node115_numeric_selector','--edition=2024','--crate-type=lib','--emit=obj','--target=x86_64-unknown-linux-gnu','-C','opt-level=3','-C','panic=abort','-C','codegen-units=1','-C','debuginfo=0','-C','lto=off','-C','no-vectorize-loops','-C','no-vectorize-slp']
-    source=(CRATE/'src/lib.rs').read_text(encoding='utf8')
     def build(name,text):
         d=output/name;d.mkdir();s=d/'lib.rs';s.write_text(text,encoding='utf8',newline='\n');obj=d/'own.o'
         subprocess.run([str(rustc),*flags,str(s),'-o',str(obj)],check=True,capture_output=True);return obj
