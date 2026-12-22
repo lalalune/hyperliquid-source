@@ -426,6 +426,12 @@ def named_cases():
 
 
 def stream_cases(count, seed=0x5EED0115):
+    if type(count) is not int or count < 0 or type(seed) is not int or seed < 0:
+        raise ValueError('stream cases requires exact non-negative int count/seed')
+    return _stream_cases(count, seed)
+
+
+def _stream_cases(count, seed):
     stream = lcg(seed)
     for index in range(count):
         kind = TARGETS[index % len(TARGETS)]
