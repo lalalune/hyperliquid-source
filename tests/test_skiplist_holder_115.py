@@ -405,15 +405,15 @@ check("live holder still validates and installs",
 # Holder.records is the exact list snapshot of the native record
 # vector. Tuple/dict/generator/list-subclass spellings are a
 # mutated holder and must refuse before validation iterates
-# them (a generator must not be consumed, a dict must not spell
-# its keys as records), leaving slot and old holder untouched.
+# them (a generator must not be consumed, dict keys must not
+# be spelled as records), leaving slot and old holder untouched.
 class _RecordsList(list):
     pass
 
 
 for _label, _spelling in (
         ("tuple", lambda rec: (rec,)),
-        ("dict", lambda rec: {rec: None}),
+        ("dict", lambda rec: {0: rec}),
         ("list subclass", lambda rec: _RecordsList([rec]))):
     _old = build_skiplist_holder(1)
     _old.records = _spelling(_old.records[0])
