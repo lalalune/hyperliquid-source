@@ -106,8 +106,14 @@ REFERENCES = (
     (0x5a88864, b'\xe8', 5, 0x4e3eaa0),
 )
 def read_va(data, va, size):
-    if type(data) is not bytes or type(va) is not int or type(size) is not int:
-        raise ValueError('read requires exact bytes data and int va/size')
+    # va/size are a qword ELF address and a byte count: a negative size
+    # passes the section bound below and then aliases through Python
+    # slicing (size=-1 returns all but the last byte), fabricating a
+    # read no #115 mapping can make.
+    if (type(data) is not bytes or type(va) is not int
+            or type(size) is not int or not 0 <= va
+            or not 0 <= size or va + size > 1 << 64):
+        raise ValueError('read requires exact bytes data and qword int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
