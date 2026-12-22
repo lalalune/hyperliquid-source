@@ -279,6 +279,10 @@ DISPATCHER_SITES = [
 
 
 def check(condition, message):
+    # A truthy spelling (1, "false") passed as the checked fact,
+    # and a non-str message rode into the error unchecked.
+    if type(condition) is not bool or type(message) is not str:
+        raise ValueError('check requires exact bool condition and str message')
     if not condition:
         raise ValueError(message)
 
@@ -619,7 +623,7 @@ def verify_callers(data):
         by_va = {va: i for i, (va, _t) in enumerate(rows)}
         cell_leas = [va for va, txt in rows
                      if '-0x418(%rax)' in ' '.join(txt.split())]
-        check(cell_leas, f'no cell lea in body {start:#x}')
+        check(bool(cell_leas), f'no cell lea in body {start:#x}')
         for site in sites:
             check(site in by_va,
                   f'call site {site:#x} not an instruction')
@@ -631,12 +635,12 @@ def verify_callers(data):
             window = rows[max(0, idx - 6):idx]
             xor_rows = [va for va, txt in window
                         if 'xor %esi,%esi' in ' '.join(txt.split())]
-            check(xor_rows,
+            check(bool(xor_rows),
                   f'no rsi zeroing before {site:#x}')
             rdi_rows = [va for va, txt in window
                         if txt.split('#')[0].strip()
                         .endswith(',%rdi')]
-            check(rdi_rows,
+            check(bool(rdi_rows),
                   f'no rdi setup before {site:#x}')
             records.append({
                 'site': hex(site), 'body': hex(start),
@@ -709,7 +713,7 @@ def dispatcher_sites(data):
               f'test drift at {call:#x}')
         m = re.search(r'([0-9a-f]+)\s*<',
                       br_txt.split('#')[0])
-        check(br_va == spec['branch'] and m
+        check(br_va == spec['branch'] and m is not None
               and int(m.group(1), 16) == spec['branch_target'],
               f'branch drift at {call:#x}')
         out.append({
