@@ -90,5 +90,39 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+    def test_render_refuses_respelled_json(self):
+        class KeyStr(str):
+            pass
+
+        class ValueInt(int):
+            pass
+
+        class NestedDict(dict):
+            pass
+
+        class NestedList(list):
+            pass
+
+        # Each of these used to render, aliasing the exact-JSON
+        # spelling beside it or emitting invalid JSON tokens.
+        for result in ({1: 'a'}, {True: 'a'}, {None: 'a'},
+                       {KeyStr('a'): 1}, {'a': {1: 2}},
+                       {'a': (1, 2)}, {'a': KeyStr('x')},
+                       {'a': ValueInt(1)}, {'a': float('nan')},
+                       {'a': float('inf')}, {'\ud800': 1},
+                       {'a': '\udfff'}, {'a': NestedDict(b=1)},
+                       {'a': NestedList([1])}, {'a': b'x'},
+                       {'a': {1, 2}}):
+            with self.subTest(result=repr(result)):
+                with self.assertRaises(ValueError):
+                    packet.render(result)
+        # Exact JSON data renders unchanged.
+        self.assertEqual(
+            packet.render({'a': 1, 'b': [True, None, 1.5, 'x',
+                                          {'c': []}]}),
+            b'{\n  "a": 1,\n  "b": [\n    true,\n    null,\n'
+            b'    1.5,\n    "x",\n    {\n      "c": []\n    }\n'
+            b'  ]\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
