@@ -40,8 +40,11 @@ def _exact(value, name, mask=0xFFFFFFFF):
 
 def _index(value, length):
     # A slot index: exact, and never a from-the-end spelling.
+    # The refusal is static: formatting the refused value with
+    # %r would let a raising __repr__ leak its own exception in
+    # place of this IndexError.
     if type(value) is not int or value < 0 or value >= length:
-        raise IndexError("slot index out of range: %r" % (value,))
+        raise IndexError("slot index out of range")
     return value
 
 
@@ -67,7 +70,7 @@ class SsoList:
 
     def address_kind(self, i):
         if type(i) is not int or i < 0:
-            raise IndexError("slot index out of range: %r" % (i,))
+            raise IndexError("slot index out of range")
         return "inline" if i <= INLINE_CAPACITY - 1 else "heap"
 
     def slot(self, i):
