@@ -124,5 +124,21 @@ class ExactTypeControls(unittest.TestCase):
             b'    1.5,\n    "x",\n    {\n      "c": []\n    }\n'
             b'  ]\n}\n')
 
+    def test_render_refuses_cyclic_containers(self):
+        cyclic_dict = {'a': 1}
+        cyclic_dict['self'] = cyclic_dict
+        cyclic_list = []
+        cyclic_list.append(cyclic_list)
+        for result in (cyclic_dict, {'a': cyclic_list}):
+            with self.subTest(result=repr(result)):
+                with self.assertRaises(ValueError):
+                    packet.render(result)
+        # A shared acyclic sub-record is not a cycle.
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n'
+            b'  "b": {\n    "x": 1\n  }\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
