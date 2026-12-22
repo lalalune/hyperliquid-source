@@ -185,15 +185,24 @@ def bind(data, fdes):
     }
 
 
-def _exact_json(value):
+def _exact_json(value, active=()):
     """The evidence tree bind builds: exact dicts with exact str
     keys, exact lists, and exact str/int/bool/None leaves. json
     would otherwise silently respell int keys as strings, tuples
-    as arrays, and subclass leaves as their base values."""
+    as arrays, and subclass leaves as their base values.
+    Containers on the current path are tracked, so a cyclic exact
+    dict/list is refused (render raises ValueError) instead of
+    recursing until RecursionError; a shared acyclic sub-record
+    still renders in each place it appears."""
     if type(value) is dict:
-        return all(type(k) is str and _exact_json(v) for k, v in value.items())
+        if id(value) in active:
+            return False
+        return all(type(k) is str and _exact_json(v, active + (id(value),))
+                   for k, v in value.items())
     if type(value) is list:
-        return all(_exact_json(v) for v in value)
+        if id(value) in active:
+            return False
+        return all(_exact_json(v, active + (id(value),)) for v in value)
     return value is None or type(value) in (str, int, bool)
 
 
