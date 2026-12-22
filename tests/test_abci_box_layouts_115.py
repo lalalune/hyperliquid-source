@@ -226,5 +226,27 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+
+class RenderCycleTest(unittest.TestCase):
+    def test_cyclic_evidence_refuses_shared_renders(self):
+        # The recursive render check had no cycle guard: a cyclic
+        # exact dict/list recursed until RecursionError instead of
+        # refusing with ValueError. A shared acyclic sub-record
+        # still renders in each place it appears.
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        self.assertIn(b'"0x1"', packet.render({'p': [('0x1', '0x2')]}))
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render({'a': loop})
+
 if __name__ == '__main__':
     unittest.main()
