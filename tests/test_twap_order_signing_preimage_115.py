@@ -51,6 +51,20 @@ class TwapSigningPreimageRowTests(unittest.TestCase):
             with self.assertRaises(subject.VerificationError, msg=repr(overrides)):
                 subject.expected_suffix(row(**overrides))
 
+    def test_respelled_field_keys_refuse(self):
+        class Resp(str):
+            pass
+        def respell(record, name):
+            record[Resp(name)] = record.pop(name)
+            return record
+        for name in ("quantity", "m", "asset", "b", "r", "t",
+                     "expiry", "nonce", "vaultAddress"):
+            with self.assertRaises(KeyError, msg=name):
+                subject.encode_input(respell(row(), name))
+        for name in ("nonce", "expiry", "vaultAddress"):
+            with self.assertRaises(KeyError, msg=name):
+                subject.expected_suffix(respell(row(), name))
+
     def test_vault_and_absent_expiry_encode(self):
         vault = "000102030405060708090a0b0c0d0e0f10111213"
         self.assertEqual(
