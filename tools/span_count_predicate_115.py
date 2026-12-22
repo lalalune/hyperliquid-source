@@ -51,7 +51,9 @@ def span_count_predicate(obj):
     # __getitem__, and float keys 0.0/8.0/16.0 hash-equal the
     # offsets without being them.
     if type(obj) is not dict:
-        raise ValueError("obj must be an exact dict: %r" % (obj,))
+        # Static message: rendering the refused obj would let a
+        # raising __repr__ mask this ValueError with its own error.
+        raise ValueError("obj must be an exact dict")
     for offset in (0x00, 0x08, 0x10):
         if not any(type(key) is int and key == offset for key in obj):
             raise ValueError("obj is missing field %#x" % offset)
