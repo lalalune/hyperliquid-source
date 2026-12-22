@@ -237,8 +237,15 @@ def _exact_fde_rows(fdes):
     if type(fdes) not in (list, tuple):
         raise ValueError('invalid FDE rows')
     for fde in fdes:
-        if type(fde) is not dict or type(fde.get('start')) is not int \
-                or type(fde.get('end')) is not int or not 0 <= fde['start'] < fde['end']:
+        # Same exact stored-key rule as section records: a
+        # str-subclass key hash-equal to 'start'/'end' supplied
+        # the range through dict lookup. Exact keys behave the same.
+        try:
+            start = _exact_field(fde, 'start')
+            end = _exact_field(fde, 'end')
+        except ValueError:
+            raise ValueError('invalid FDE rows') from None
+        if type(start) is not int or type(end) is not int or not 0 <= start < end:
             raise ValueError('invalid FDE rows')
     return fdes
 
@@ -420,17 +427,21 @@ def parse_lsda(data, secs, fde):
         raise ValueError('LSDA data must be exact bytes')
     _exact_section_rows(secs)
     _exact_fde_rows([fde])
-    if fde.get('lsda') is not None and (type(fde['lsda']) is not int or fde['lsda'] < 0):
+    try:
+        lsda = _exact_field(fde, 'lsda')
+    except ValueError:
+        raise ValueError('LSDA pointer must be an exact address') from None
+    if lsda is not None and (type(lsda) is not int or lsda < 0):
         raise ValueError('LSDA pointer must be an exact address')
-    if fde['lsda'] is None:
+    if lsda is None:
         return []
     matches = [s for s in secs if s['name'] == '.gcc_except_table' and s['type'] != 8]
     if len(matches) != 1:
         raise ValueError('missing exception section')
     sec = matches[0]
-    if not sec['address'] <= fde['lsda'] < sec['address'] + sec['size']:
+    if not sec['address'] <= lsda < sec['address'] + sec['size']:
         raise ValueError('LSDA outside exception section')
-    _, pos = mapping(secs, fde['lsda'], 1)
+    _, pos = mapping(secs, lsda, 1)
     limit = sec['offset'] + sec['size']
     if limit > len(data) or pos + 2 > limit or data[pos] != 0xff or data[pos + 1] not in (0xff, 0x9b):
         raise ValueError('unsupported exception header')
