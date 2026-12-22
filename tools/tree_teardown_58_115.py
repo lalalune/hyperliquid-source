@@ -31,6 +31,8 @@ validated before any event is appended, so a malformed node
 after a valid prefix is refused with nothing emitted.
 """
 
+import numbers
+
 _NODE_SIZE = 0x58
 _MASK64 = (1 << 64) - 1
 
@@ -51,6 +53,13 @@ def _is_null_pointer(value, name):
             raise ValueError(
                 "%s pointer must be an exact integer" % name)
         return value & _MASK64 == 0
+    if isinstance(value, numbers.Number):
+        # Float/Decimal/Fraction/complex spellings compare or
+        # hash equal to a qword (0.0/Decimal(0)/Fraction(0)/0j
+        # equal the null pointer) yet read as a live nested
+        # tree here, unlike a refused bool spelling.
+        raise ValueError(
+            "%s pointer must be an exact integer" % name)
     return False
 
 
