@@ -93,6 +93,18 @@ def sx(value, bits):
     return value - (1 << bits) if value >> (bits - 1) else value
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         if type(data) is not bytes:
@@ -106,6 +118,7 @@ class Image:
         self.cache = {}
 
     def section_of(self, va):
+        _require_fields(self, "secs")
         if type(va) is not int or not 0 <= va <= MASK:
             raise Reject('VA outside the modelled address space')
         hits = [s for s in self.secs if s['address'] <= va < s['address'] + s['size']]
@@ -114,6 +127,7 @@ class Image:
         return hits[0]
 
     def read(self, va, n):
+        _require_fields(self, "data", "secs")
         if type(n) is not int or n < 0:
             raise Reject('read length outside the modelled domain')
         s = self.section_of(va)
@@ -125,6 +139,7 @@ class Image:
         return self.data[off:off + n]
 
     def relative_addends(self, wanted):
+        _require_fields(self, "rela", "data")
         if type(wanted) not in (set, frozenset) or any(type(w) is not int or not 0 <= w <= MASK for w in wanted):
             raise Reject('wanted relocations outside the modelled domain')
         out = {}
