@@ -22,6 +22,8 @@ SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
 
 def _va_to_offset(data, secs, va):
+    if type(va) is not int:
+        raise TypeError('_va_to_offset requires exact int va')
     for sec in secs:
         if sec['type'] != 8 and sec['address'] <= va < sec['address'] + sec['size']:
             return sec['offset'] + va - sec['address']
