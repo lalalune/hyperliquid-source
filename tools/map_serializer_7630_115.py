@@ -113,7 +113,9 @@ def serialize_map(entries, prefix="", delimiter="; ",
     # entry could also lie through __getitem__/get about the
     # fields dispatch reads. Refuse those shapes with ValueError
     # instead of crashing mid-serialization with TypeError.
-    if type(entries) not in (list, tuple):
+    # Identity, not tuple membership: `in` compares with `==`, so a
+    # list/tuple subclass with a lying metaclass `__eq__` would pass.
+    if type(entries) is not list and type(entries) is not tuple:
         raise ValueError("entries must be an exact list/tuple")
     out = ""
     for entry in entries:
