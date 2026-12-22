@@ -267,3 +267,25 @@ class ReadPinExactTests(_ut.TestCase):
             with self.assertRaises(ValueError):
                 ns["_pin"](*args)
         self.assertIsNone(ns["_pin"](body, 0x1000, 0x1001, "0102", "site"))
+
+    def test_lying_metaclass_subclass_refused(self):
+        # Tuple membership compares via ==: a bytes/bytearray
+        # subclass with a lying metaclass __eq__ passed the
+        # exact-type gate and its slicing spelled foreign bytes.
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+            __hash__ = type.__hash__
+        class LyingBytes(bytes, metaclass=LyingMeta):
+            pass
+        class LyingBytearray(bytearray, metaclass=LyingMeta):
+            pass
+        ns = self._load()
+        data = bytes(range(16))
+        for bad in (LyingBytes(data), LyingBytearray(data)):
+            with self.assertRaises(ValueError):
+                ns["read"](bad, 0x1000, 4)
+            with self.assertRaises(ValueError):
+                ns["_pin"](bad, 0x1000, 0x1000, "00", "site")
+        self.assertEqual(ns["read"](data, 0x1000, 4), (0, bytes(range(4))))
+        self.assertIsNone(ns["_pin"](data, 0x1000, 0x1001, "0102", "site"))
