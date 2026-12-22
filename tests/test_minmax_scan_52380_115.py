@@ -276,3 +276,35 @@ def test_colliding_qword_spellings_refuse_in_either_order():
     refuses(lambda: scan_list({1 + (1 << 64): root, 1: None}, 1))
     refuses(lambda: scan_list({1: None}, 1))
     assert scan_list({1: root}, 1) is None
+
+
+def test_refusal_messages_never_repr_the_rejected_id():
+    # _token/_node refusals interpolated the rejected id with
+    # %r: an int subclass or opaque token whose __repr__ raises
+    # escaped as that raw error instead of ValueError, and a
+    # huge str token produced an unbounded message. Messages
+    # are static now; the refusal itself is unchanged.
+    class EvilReprInt(int):
+        def __repr__(self):
+            raise RuntimeError("repr must not run")
+
+    class EvilRepr:
+        def __repr__(self):
+            raise RuntimeError("repr must not run")
+
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError as exc:
+            assert len(str(exc)) < 100
+            return
+        raise AssertionError("expected ValueError refusal")
+
+    refuses(lambda: scan_list({}, EvilReprInt(1)))
+    refuses(lambda: scan_list({}, EvilRepr()))
+    refuses(lambda: scan_list({}, "x" * 100000))
+    refuses(lambda: walk_chain({}, EvilRepr(), "sentinel"))
+    # Honest ids still resolve exactly as before.
+    honest = {"root": {"next": "n1", "a": 0, "b": 0, "flag": 0},
+              "n1": {"next": "root", "a": 5, "b": 5, "flag": 0}}
+    assert scan_list(honest, "root") == (5, 5)
