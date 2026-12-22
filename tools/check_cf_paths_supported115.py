@@ -310,14 +310,14 @@ def _validate_options(db_options, cf_options):
     style = cf_options["compaction_style"]
     if type(style) is not int or not 0 <= style <= 0xFF:
         raise ValueError(
-            "compaction_style is not an exact u8: %r" % (style,))
+            "compaction_style is not an exact u8")
     for options, key in ((cf_options, "cf_paths_count"),
                          (db_options, "db_paths_count")):
         count = options[key]
         if type(count) is not int or \
                 not 0 <= count <= (2 ** 64 - 1) // 0x28:
             raise ValueError(
-                "%s is not an exact DbPath count: %r" % (key, count))
+                "%s is not an exact DbPath count" % (key,))
 
 
 def _failing_check(db_options, cf_options):
