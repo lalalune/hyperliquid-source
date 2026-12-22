@@ -141,8 +141,12 @@ def relocations(data):
 
 def call_sites(data, wanted):
     """One pass over .text: every E8 rel32 call whose target is in `wanted`."""
-    if type(data) is not bytes or type(wanted) is not set or any(type(t) is not int for t in wanted):
-        raise ValueError('call_sites requires exact bytes data and a set of exact int targets')
+    # Targets are ELF virtual addresses (qwords): an empty set crashed
+    # raw in min(), and a negative or above-qword target silently
+    # censused to no call sites, masking a mistyped target as absent.
+    if type(data) is not bytes or type(wanted) is not set or not wanted or any(
+            type(t) is not int or not 0 <= t <= (1 << 64) - 1 for t in wanted):
+        raise ValueError('call_sites requires exact bytes data and a non-empty set of exact qword targets')
     base, code = text(data)
     out = {t: [] for t in wanted}
     lo, hi = min(wanted), max(wanted)
