@@ -113,6 +113,14 @@ def _truncate_boundary(value):
     pre-division value exceeds 1099, then multiplied back by the
     accumulated factor -- i.e. truncated to the top 2-3 digits.
     """
+    # The pushed boundary is a u64 qword: read it exactly like
+    # every other qword in this module. Without the gate True
+    # aliases boundary 1, 115.0 rounds to the float 110.0, an
+    # int subclass can lie through __le__ to skip rounding, a
+    # negative value passes through unrounded, and a value at
+    # or above 2**64 rounds outside the qword width instead of
+    # wrapping mod 2**64.
+    value = _qword(value, "boundary")
     if value <= ROUND_KEEP_BELOW:
         return value
     factor = 1
