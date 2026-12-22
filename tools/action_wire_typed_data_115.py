@@ -612,14 +612,14 @@ def solidity_type(tag, payload):
     # read only on the uintN/bytesN arms, so it stays unchecked
     # on the arms that never consult it.
     if type(tag) is not int:
-        raise Reject('type word is not an exact integer: %r' % (tag,))
+        raise Reject('type word is not an exact integer')
     if tag == TAG_BASE + 0:
         return 'address'
     if tag == TAG_BASE + 1:
         return 'bytes'
     if tag == TAG_BASE + 3:
         if type(payload) is not int:
-            raise Reject('type payload is not an exact integer: %r' % (payload,))
+            raise Reject('type payload is not an exact integer')
         return 'uint%d' % payload
     if tag == TAG_BASE + 4:
         return 'bool'
@@ -627,7 +627,7 @@ def solidity_type(tag, payload):
         return 'string'
     if tag == TAG_BASE + 7:
         if type(payload) is not int:
-            raise Reject('type payload is not an exact integer: %r' % (payload,))
+            raise Reject('type payload is not an exact integer')
         return 'bytes%d' % payload
     raise Reject('unmapped type word %#x' % tag)
 
@@ -639,17 +639,16 @@ def encode_type(tname, fields):
     # the encoding (and returned a bytearray), and a dict
     # `fields` was walked by its keys.
     if type(tname) is not bytes:
-        raise Reject('type name is not exact bytes: %r' % (tname,))
+        raise Reject('type name is not exact bytes')
     if type(fields) not in (list, tuple):
-        raise Reject('fields is not an exact list/tuple: %r' % (fields,))
+        raise Reject('fields is not an exact list/tuple')
     parts = []
     for field in fields:
         if type(field) is not tuple or len(field) != 3:
-            raise Reject('field is not an exact (name, tag, payload) '
-                         'record: %r' % (field,))
+            raise Reject('field is not an exact (name, tag, payload) record')
         n, tag, payload = field
         if type(n) is not bytes:
-            raise Reject('field name is not exact bytes: %r' % (n,))
+            raise Reject('field name is not exact bytes')
         parts.append(solidity_type(tag, payload).encode() + b' ' + n)
     return tname + b'(' + b','.join(parts) + b')'
 
