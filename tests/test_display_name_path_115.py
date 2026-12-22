@@ -275,5 +275,29 @@ class ExactTypeControls(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'exact'):
                     fn(*args)
 
+
+class ExactOffsetControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Blob(bytes):
+            pass
+        class Text(str):
+            pass
+        image = object.__new__(evidence.Image)
+        image.data = bytes([0x48, 0x8B, 0x05, 1, 0, 0, 0] + [0] * 9)
+        image.sections = [{'name': '.text', 'type': 1, 'flags': 4,
+                           'address': 0, 'size': 16, 'offset': 0}]
+        self.assertEqual(image.offset(2, 3), 2)
+        self.assertEqual(image.offset(0, 1, executable=True), 0)
+        self.assertEqual(image.section('.text')['address'], 0)
+        self.assertEqual(evidence.rip_target(image, 0, b'\x48\x8b\x05'), 8)
+        for fn, args, kwargs in (
+                (image.offset, (True, 2), {}), (image.offset, (0, True), {}),
+                (image.offset, (0, 1), {'executable': 1}),
+                (image.section, (Text('.text'),), {}),
+                (evidence.rip_target, (image, 0, bytearray(b'\x48\x8b\x05')), {}),
+                (evidence.rip_target, (image, 0, Blob(b'\x48\x8b\x05')), {})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args, **kwargs)
+
 if __name__ == '__main__':
     unittest.main()
