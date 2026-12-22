@@ -395,6 +395,51 @@ def test_respelled_stored_field_keys_refused():
           teardown_composite(build())[0] == ("delete", "a", 2))
 
 
+def test_lone_surrogate_identities_refused():
+    def refused(build, name):
+        obj = build()
+        keys = ("first_count", "second_end_reset",
+                "head_count", "ptr_end")
+        before = tuple(obj.__dict__.get(key) for key in keys)
+        try:
+            teardown_composite(obj)
+        except ValueError:
+            check(name, True)
+        else:
+            check(name, False)
+        check(name + " side-effect free",
+              tuple(obj.__dict__.get(key) for key in keys) == before)
+
+    # A lone surrogate is exact str but not UTF-8 encodable
+    # evidence text: every read pointer identity refuses it
+    # before any event or mutation.
+    refused(lambda: CompositeObject(member="\ud800",
+                                    head_count=5),
+            "surrogate member refused")
+    refused(lambda: CompositeObject(
+                first=[StringField("\udfff", 1)], head_count=5),
+            "surrogate first pointer refused")
+    refused(lambda: CompositeObject(
+                second=[StringField("x\ud800y", 1)], head_count=5),
+            "surrogate second pointer refused")
+    refused(lambda: CompositeObject(ptr_begin="\ud800",
+                                    ptr_end="q", ptr_cap_size=0x10,
+                                    head_count=5),
+            "surrogate ptr_begin refused")
+    refused(lambda: CompositeObject(ptr_end="\udfff",
+                                    head_count=5),
+            "surrogate ptr_end refused")
+    # An inline element's pointer slot is never read, so a
+    # surrogate there stays unread, as in the binary.
+    obj = CompositeObject(
+        first=[StringField("\ud800", 1, inline=True)])
+    check("surrogate inline pointer stays unread",
+          teardown_composite(obj) == [("rewalk_vacuous",)])
+    check("exact identity still tears down",
+          teardown_composite(CompositeObject(member="m"))[0]
+          == ("destroy", "m"))
+
+
 def main():
     test_constants()
     test_empty_object()
@@ -412,6 +457,7 @@ def main():
     test_count_width_and_array_identity()
     test_deleted_fields_refused_before_mutation()
     test_respelled_stored_field_keys_refused()
+    test_lone_surrogate_identities_refused()
     print("%d checks pass" % len(CHECKS))
 
 
