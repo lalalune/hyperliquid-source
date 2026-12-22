@@ -47,6 +47,19 @@ class RequireExactTests(unittest.TestCase):
         with self.assertRaisesRegex(subject.EvidenceError, 'checked fact'):
             subject.require(False, 'checked fact')
 
+    def test_require_message_must_render_as_utf8(self):
+        # A lone surrogate is exact str, but a refusal carrying it
+        # cannot be printed as UTF-8 evidence; it must refuse with
+        # a renderable message on both paths, not mask the fact
+        # behind a codec crash when the error is rendered.
+        for condition in (True, False):
+            with self.subTest(condition=condition):
+                with self.assertRaisesRegex(
+                        subject.EvidenceError, 'UTF-8 encodable') as ctx:
+                    subject.require(condition, 'bad \ud800 fact')
+                str(ctx.exception).encode('utf-8')
+        subject.require(True, 'checked \u00e9 fact')
+
 
 if __name__ == "__main__":
     unittest.main()
