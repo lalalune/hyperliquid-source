@@ -72,6 +72,14 @@ class ClearinghouseUserStatesTests(unittest.TestCase):
         # 'u' -> 'v'
         self._rejects(self._patch(0x7ba759, b'v'))
 
+    def test_fixed_expect_canonical_hex_only(self):
+        # Canonical pinned spelling passes; whitespace/uppercase
+        # spellings bytes.fromhex would accept are refused.
+        packet.fixed(self.data, packet.CALLER[0], packet.CALLER[1])
+        for bad in ('48 8d7b60', '488D7B60', '488d7b6', ''):
+            with self.assertRaisesRegex(ValueError, 'canonical lowercase hex'):
+                packet.fixed(self.data, packet.CALLER[0], bad)
+
     def test_value_field_offset_rejected(self):
         # lea rbx,[r13+0x68] -> +0x70
         self._rejects(self._patch(0x3beaf29, b'\x70'))
