@@ -347,6 +347,8 @@ class Image:
         return self.data[offset:offset + size]
 
     def containing_fde(self, va):
+        if type(va) is not int or not 0 <= va < 1 << 64:
+            raise ValueError('containing FDE address must be exact u64')
         i = bisect.bisect_right(self.starts, va) - 1
         if i < 0:
             return None
@@ -375,6 +377,8 @@ def parse_relocations(image):
 
 
 def relative_relocation(image, slot):
+    if type(slot) is not int or not 0 <= slot < 1 << 64:
+        raise ValueError('relocation slot must be exact u64')
     entries = image.relocations.get(slot, [])
     if len(entries) != 1 or entries[0][0] != 8:
         raise ValueError('missing, duplicate or non-relative relocation')
