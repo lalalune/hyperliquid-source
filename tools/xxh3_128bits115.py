@@ -183,10 +183,25 @@ def _mix16b(data, data_off, secret, sec_off, seed):
     return _mul128_fold64(lo, hi)
 
 
+def _exact_inputs(data, seed, secret):
+    # The native entry points take a byte buffer and a qword seed:
+    # a bool/int-subclass seed, a seed outside the qword (silently
+    # masked before, so -1 and 2**64 aliased other seeds), or a
+    # bytearray/memoryview/bytes-subclass/list "buffer" (a list
+    # element past 255 even entered the len<=3 combined word) is
+    # not that input. The secret is the exact 192-byte table.
+    if type(data) is not bytes:
+        raise TypeError("data must be exact bytes")
+    if type(seed) is not int or not 0 <= seed <= M64:
+        raise TypeError("seed must be an exact unsigned 64-bit int")
+    if type(secret) is not bytes or len(secret) != len(KSECRET):
+        raise TypeError("secret must be the exact 192-byte table")
+
+
 def _xxh3_128(data, seed, secret=KSECRET):
     """ROCKSDB_XXH3_128bits / _withSeed for len <= 128 (seed 0 / seed)."""
+    _exact_inputs(data, seed, secret)
     n = len(data)
-    seed &= M64
     if n > 128:
         raise ValueError("len > 128 out of scope (delegates to len_129to240 / hashLong)")
     if n == 0:
@@ -309,8 +324,8 @@ def _ref_len_17to128_128b(data, secret, seed):
 
 
 def _ref_len_0to128(data, secret, seed):
+    _exact_inputs(data, seed, secret)
     n = len(data)
-    seed &= M64
     if n == 0:
         return (_rrmxmx(seed ^ (_u64(secret, 64) ^ _u64(secret, 72))),
                 _rrmxmx(seed ^ (_u64(secret, 80) ^ _u64(secret, 88))))
