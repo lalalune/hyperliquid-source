@@ -206,6 +206,19 @@ def object_teardown(obj):
     add(_read_buffer("buf_80", members["buf_80"]))
     add(_read_string("str_28", members["str_28"]))
     add(_read_string("str_08", members["str_08"]))
+    # Every sized delete frees a distinct allocation: two members
+    # (or chain nodes, or a member and a buffer) spelling the same
+    # qword pointer -- including a wide spelling that wraps to it
+    # -- would emit a double delete of one allocation, which no
+    # valid object can contain. Refuse instead of modelling it.
+    seen = set()
+    for op in ops:
+        if op[0] != "delete":
+            continue
+        if op[1] in seen:
+            raise ValueError(
+                "duplicate delete of pointer %#x" % op[1])
+        seen.add(op[1])
     return ops
 
 
