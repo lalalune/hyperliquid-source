@@ -70,7 +70,16 @@ def _exact_int(value, what):
     return value
 
 
+def _exact_span(buf, off, end, what):
+    _exact_int(off, what + ' offset')
+    _exact_int(end, what + ' end')
+    if not 0 <= off <= end <= len(buf):
+        raise CheckError('%s span [%r, %r) is outside the %d-byte input'
+                         % (what, off, end, len(buf)))
+
+
 def _leb(buf, off, end, signed, what):
+    _exact_span(buf, off, end, what)
     result = 0
     shift = 0
     start = off
@@ -136,8 +145,12 @@ def read_encoded(buf, off, enc, field_va, end=None):
     _exact_int(field_va, 'encoded pointer field address')
     if not 0 <= enc <= 0xff:
         raise CheckError('DW_EH_PE encoding 0x%x is not a byte' % enc)
+    if not 0 <= field_va <= MASK64:
+        raise CheckError('encoded pointer field address 0x%x is not a qword'
+                         % field_va)
     if end is None:
         end = len(buf)
+    _exact_span(buf, off, end, 'encoded pointer')
     fmt = enc & 0x0f
     app = enc & 0x70
     if fmt == 0x01:
