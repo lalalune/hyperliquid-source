@@ -118,10 +118,20 @@ def checked_rows(data, found, text, frames=None):
 
 def record_bytes(data, section, address):
     offset = section['offset'] + address - section['address']
-    if offset < section['offset'] or offset + 4 > section['offset'] + section['size']:
+    # Bounds were checked only against the section's declared
+    # size, never against the bytes actually present: a file
+    # truncated inside the section either died with a raw
+    # struct.error on the length header or, worse, returned a
+    # silently short record slice whose hash then entered the
+    # census as if it were the whole FDE/CIE record.
+    if (offset < section['offset']
+            or offset + 4 > section['offset'] + section['size']
+            or offset + 4 > len(data)):
         raise AssertionError('DWARF record header outside section: %x' % address)
     length = struct.unpack_from('<I', data, offset)[0]
-    if length < 4 or length == 0xFFFFFFFF or offset + 4 + length > section['offset'] + section['size']:
+    if (length < 4 or length == 0xFFFFFFFF
+            or offset + 4 + length > section['offset'] + section['size']
+            or offset + 4 + length > len(data)):
         raise AssertionError('unsupported or truncated DWARF record: %x' % address)
     return data[offset:offset + 4 + length]
 
