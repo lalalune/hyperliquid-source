@@ -100,7 +100,7 @@ class TestWaitHelper(unittest.TestCase):
 
     def test_manifest_hashes(self):
         man = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
-        self.assertEqual(len([l for l in man if l.strip()]), 15)
+        self.assertEqual(len([l for l in man if l.strip()]),16)
         for line in man:
             if not line.strip():
                 continue
