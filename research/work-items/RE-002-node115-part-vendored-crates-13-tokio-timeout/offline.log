@@ -1,0 +1,30 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+(tm-4 and tm-5 were built with: python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-tokio-timeout/census.py --build OUT; each printed:)
+built codegen-units 16 objects 276
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-tokio-timeout/census.py --write ../../tmp/vendored-crates-p13/b/tm-4 ../../tmp/vendored-crates-p13/b/tm-5
+2 identical builds; excluded {}
+verified {"fdes": 4, "bytes": 1582, "raw_equal_bytes": 1430, "shapes": 4, "by_crate": {"tokio": [4, 1582]}}
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-tokio-timeout/census.py
+verified {"fdes": 4, "bytes": 1582, "raw_equal_bytes": 1430, "shapes": 4, "by_crate": {"tokio": [4, 1582]}}
+$ objdump -d -M intel --start-address=0x2b14667 --stop-address=0x2b14696 artifacts/node/115/hl-node   (0x4e0 instance: both landing pads end in drop_in_place::<F>(ptr) 0x2ac0500, one shared tail, two terminate calls)
+0000000002b14667:
+mov    r14,rax
+jmp    2b14679
+mov    r14,rax
+lea    rdi,[rsp+0x8]
+call   5cf1ce0
+mov    rdi,QWORD PTR [rsp]
+call   2ac0500
+mov    rdi,r14
+call   63f0a50
+call   QWORD PTR [rip+0x39cae30]        # 64df4c0
+call   QWORD PTR [rip+0x39cae2a]        # 64df4c0
+$ objdump -d -M intel --start-address=0x2b14500 --stop-address=0x2b1451b artifacts/node/115/hl-node   (0x48 instance: one landing pad, drops only the scheduler handle; F is never dropped)
+0000000002b14500:
+mov    rbx,rax
+lea    rdi,[rsp+0x8]
+call   5cf1ce0
+mov    rdi,rbx
+call   63f0a50
+call   QWORD PTR [rip+0x39cafa5]        # 64df4c0
