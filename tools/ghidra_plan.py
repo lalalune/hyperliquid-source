@@ -10,6 +10,24 @@ import shlex
 from artifacts import ROOT, check, manifest_item
 from doctor import locate_ghidra
 
+# Path() itself is PosixPath/WindowsPath depending on the host, so
+# the exact concrete type is captured once instead of naming Path.
+_PATH_TYPE = type(Path())
+
+
+def _exact_path(value, label):
+    # The plan is a shell command naming these paths: a non-path
+    # spelling (None, 123, b'/bin/x') rendered literally as the
+    # import target/project/log, and a str/Path subclass can spell
+    # a different path through __str__ than the one it holds, the
+    # same lying-spelling gap the exact-str name gate below closes.
+    # Identity, not isinstance: only an exact host Path or a
+    # non-empty exact str names the path the plan claims to use.
+    if type(value) is _PATH_TYPE or (type(value) is str and value):
+        return value
+    raise ValueError(f'{label} must be an exact Path/str path: {value!r}')
+
+
 def render_import_plan(ghidra, project_dir, name, binary, log, *, windows):
     """Print for the native host shell; the plan itself launches nothing."""
     # The project name is one analyzeHeadless argument identifying the
@@ -23,6 +41,10 @@ def render_import_plan(ghidra, project_dir, name, binary, log, *, windows):
     # PowerShell/.bat plan for a POSIX host (or vice versa).
     if type(windows) is not bool:
         raise ValueError(f'windows must be an exact bool: {windows!r}')
+    ghidra = Path(_exact_path(ghidra, 'ghidra'))
+    project_dir = _exact_path(project_dir, 'project_dir')
+    binary = _exact_path(binary, 'binary')
+    log = _exact_path(log, 'log')
     launcher = ghidra / 'support' / ('analyzeHeadless.bat' if windows else 'analyzeHeadless')
     if not launcher.is_file():
         raise ValueError(f'Selected Ghidra has no native headless launcher: {launcher}')
