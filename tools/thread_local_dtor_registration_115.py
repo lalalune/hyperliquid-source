@@ -289,10 +289,32 @@ class GuardObject:
         callback at +0x20 if non-null, lock decq guard+0x08."""
         second = _exact(self.second, "second count")
         _byte = _exact(self.string_first_byte, "string first byte", 0xFF)
+        # The callback validates before any mutation: a
+        # non-callable callback (or a deleted callback /
+        # non-list callback_calls) used to clear the string
+        # byte and record the call, then crash with a raw
+        # TypeError/AttributeError with second never
+        # decremented. callback_calls is only read on the arm
+        # that records a call.
+        try:
+            callback = self.callback
+        except AttributeError:
+            raise ValueError("guard callback is missing")
+        if callback is not None:
+            if not callable(callback):
+                raise ValueError(
+                    "guard callback must be callable or None")
+            try:
+                calls = self.callback_calls
+            except AttributeError:
+                raise ValueError("callback calls are missing")
+            if type(calls) is not list:
+                raise ValueError(
+                    "callback calls must be the exact call list")
         self.string_first_byte = 0
-        if self.callback is not None:
-            self.callback_calls.append(self.callback)
-            self.callback()
+        if callback is not None:
+            self.callback_calls.append(callback)
+            callback()
         self.second = (second - 1) & ((1 << 64) - 1)
 
 
