@@ -413,6 +413,17 @@ class SectionExactStoredFieldsTest(unittest.TestCase):
                 re115.mapping([respell(good, field)], 0x1010, 8)
 
 
+
+class AbciPostRootSurrogateJsonTest(unittest.TestCase):
+    def test_json_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(re115.encode_json({'a': 'x'}), b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                re115.encode_json(bad)
+
 if __name__ == '__main__':
     unittest.main()
 
