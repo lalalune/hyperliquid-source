@@ -83,10 +83,26 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _renderable(value, label):
+    """Refuse a token that cannot be rendered as UTF-8 text.
+
+    Names and pointer/object tokens are embedded verbatim in the
+    returned event list; a lone surrogate is an exact non-empty
+    str, so it passed every shape gate, yet no UTF-8 rendering of
+    the events (log, JSON, report) can carry it.
+    """
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise DestructorError(
+            "%s must be renderable UTF-8 text" % label) from None
+    return value
+
+
 def _exact_name(name, label):
     if type(name) is not str or not name:
         raise DestructorError("%s name must be a non-empty string" % label)
-    return name
+    return _renderable(name, "%s name" % label)
 
 
 def _snapshot_chunk(value, label):
@@ -137,6 +153,7 @@ def _check_string(string, label):
     if type(pointer) is not str or not pointer:
         raise DestructorError("%s pointer token must be a non-empty string"
                               % label)
+    _renderable(pointer, "%s pointer token" % label)
     if kind == "heap":
         if type(capacity) is not int:
             raise DestructorError(
@@ -157,6 +174,7 @@ def _check_entries(entries, label):
         obj, slot = entry
         if type(obj) is not str or not obj:
             raise DestructorError("%s object token must be a string" % label)
+        _renderable(obj, "%s object token" % label)
         if type(slot) is not int:
             raise DestructorError("%s slot must be an exact integer" % label)
         snapshot.append((obj, slot))
@@ -210,6 +228,8 @@ class CompositeObject:
                                       or not token):
                 raise DestructorError(
                     "pointer token must be a string or None")
+            if token is not None:
+                _renderable(token, "pointer token")
         for element in self.elem_first + self.elem_second:
             if type(element) is not Element:
                 raise DestructorError("element vector holds Elements")
@@ -312,6 +332,8 @@ def destroy_composite(obj):
                                     or not pointer):
             raise DestructorError(
                 "pointer token must be a string or None")
+        if pointer is not None:
+            _renderable(pointer, "pointer token")
         if pointer is not None:
             phase4.append(("destroy", pointer))
             phase4.append(("delete_pointer", pointer,
