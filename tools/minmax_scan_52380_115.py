@@ -83,7 +83,13 @@ def _node(nodes, node_id):
 
 
 def _field(node, name):
-    if name not in node:
+    # A str-subclass key hash/eq-matches the documented field
+    # name, so membership plus subscript would read next/flag/
+    # a/b/kind/nxt/down from a key that is not the field name.
+    # Only an exact str key spells the field; a missing or
+    # respelled one keeps the missing-field ValueError, and
+    # fields on unread arms stay unread.
+    if not any(type(key) is str and key == name for key in node):
         raise ValueError("node is missing field %r" % name)
     return node[name]
 
