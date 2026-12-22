@@ -129,5 +129,24 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaises(SystemExit):
             TOOL_MOD.fail("checked fact")
 
+class VaToOffBoundsTests(_ut.TestCase):
+    def test_exact_int_only(self):
+        class IntSubclass(int):
+            pass
+        for va in (True, float(0x63AC0D0), IntSubclass(0x63AC0D0), "0x63ac0d0"):
+            with self.assertRaisesRegex(TypeError, "exact int va"):
+                TOOL_MOD.va_to_off(va)
+
+    def test_image_bounds(self):
+        for va in (-1, 0, 0xFFF, 0x1000 + EXPECT_SIZE + 1,
+                   2**64 + 0x63AC0D0):
+            with self.assertRaisesRegex(ValueError, "outside #115 image"):
+                TOOL_MOD.va_to_off(va)
+
+    def test_valid_unchanged(self):
+        self.assertEqual(TOOL_MOD.va_to_off(0x1000), 0)
+        self.assertEqual(TOOL_MOD.va_to_off(0x63AC0D0), 0x63AB0D0)
+        self.assertEqual(TOOL_MOD.va_to_off(0x1000 + EXPECT_SIZE), EXPECT_SIZE)
+
 if __name__ == "__main__":
     unittest.main()
