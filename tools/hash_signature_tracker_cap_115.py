@@ -25,6 +25,7 @@ Addresses are ELF virtual addresses.
 """
 import argparse
 import json
+import math
 import re
 import struct
 from pathlib import Path
@@ -210,9 +211,45 @@ def bind(data, fdes):
     }
 
 
+def _exact_render_value(value, path_ids):
+    # Identity, not equality: json.dumps silently respells an int
+    # key as a string, a tuple as a list, and str/int/dict/list
+    # subclasses as their face values, and emits the invalid JSON
+    # tokens NaN/Infinity for non-finite floats. The evidence
+    # packet bind() builds holds only exact dict/list/str/int/
+    # bool leaves, so refuse every other spelling before dumps
+    # instead of writing evidence bind() never produced.
+    kind = type(value)
+    if kind is dict or kind is list:
+        if id(value) in path_ids:
+            raise ValueError('render requires acyclic exact evidence')
+        path_ids.add(id(value))
+        try:
+            if kind is dict:
+                for key, item in value.items():
+                    if type(key) is not str:
+                        raise ValueError(
+                            'render requires exact str evidence keys')
+                    _exact_render_value(item, path_ids)
+            else:
+                for item in value:
+                    _exact_render_value(item, path_ids)
+        finally:
+            # Path ids only: a shared (non-cyclic) sub-dict/list
+            # stays legal, as json.dumps renders it twice.
+            path_ids.discard(id(value))
+    elif kind is float:
+        if not math.isfinite(value):
+            raise ValueError('render requires finite exact evidence')
+    elif kind is not str and kind is not int and kind is not bool \
+            and value is not None:
+        raise ValueError('render requires exact evidence leaves')
+
+
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+    _exact_render_value(result, set())
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
