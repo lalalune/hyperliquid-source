@@ -54,6 +54,26 @@ def _exact_int(value, name):
     return value
 
 
+def _exact_dict(value, name, allowed):
+    # The outer/member/obj records are the plain dicts of the
+    # documented state shapes. A dict subclass can lie through
+    # __getitem__ about the member/obj/slot loaded here, and a
+    # foreign key is no documented field either:
+    # {"field788": member, "bogus": 1} was walked as the outer
+    # record it is not, and likewise at member/obj level. A
+    # respelled documented name is left to _field, which keeps
+    # its KeyError (or stays unread on the default arm).
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    for key in value:
+        if type(key) is str and key in allowed:
+            continue
+        if isinstance(key, str) and str(key) in allowed:
+            continue
+        raise ValueError("%s has a foreign key: %r" % (name, key))
+    return value
+
+
 def _check_out(out):
     # ``out`` is the documented one-element list mirroring the rsi
     # pointer: a dict would silently take the store at key 0, an
@@ -87,17 +107,11 @@ def predicate_getter(outer, out):
     Override arm: *out = movzbl(override(obj, [member + 0x30] + 0x40)).
     Always returns 1.
     """
-    # The state shapes are plain dicts: a dict subclass can lie
-    # through __getitem__ about the member/obj/slot loaded here.
-    for value, name in ((outer, "outer"),):
-        if type(value) is not dict:
-            raise ValueError("%s must be an exact dict" % name)
+    _exact_dict(outer, "outer", {"field788"})
     member = _field(outer, "field788")
-    if type(member) is not dict:
-        raise ValueError("member must be an exact dict")
+    _exact_dict(member, "member", {"field950", "field30"})
     obj = _field(member, "field950")
-    if type(obj) is not dict:
-        raise ValueError("obj must be an exact dict")
+    _exact_dict(obj, "obj", {"slot"})
     slot = _field(obj, "slot")
     # The binary compares the slot against the default
     # implementation's address by value. The model carries that
