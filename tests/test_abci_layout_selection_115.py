@@ -192,5 +192,16 @@ class TruncatedInputRegressionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render([1])
 
+    def test_render_refuses_lone_surrogate_text(self):
+        # Exact str leaves/keys holding a lone surrogate are not
+        # UTF-8 evidence text; render must refuse instead of
+        # escaping them into the packet bytes.
+        self.assertEqual(packet.render({'a': 'ok'}), b'{\n  "a": "ok"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\udfff': 'a'},
+                    {'a': [{'b': 'x\udc00y'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+
 if __name__ == '__main__':
     unittest.main()
