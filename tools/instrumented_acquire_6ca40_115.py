@@ -141,9 +141,19 @@ def acquire(obj, hooks):
     # exact qword, before begin/lock, instead of letting a float,
     # bool or lying list spell the reported total.
     counter = _get(hooks, "counter")
-    if type(counter) is not list or len(counter) != 1:
-        raise ValueError("counter must be an exact one-element list")
-    counter_value = _exact(counter[0], MASK64, "counter")
+
+    def validate_counter():
+        # The cell is shared with the hooks: begin/now/lock/observe
+        # run after this first read, so a hook that clears, grows
+        # or respells the cell must refuse with ValueError instead
+        # of crashing the counter write with IndexError or being
+        # silently accepted beside the reported total.
+        if type(counter) is not list or len(counter) != 1:
+            raise ValueError(
+                "counter must be an exact one-element list")
+        return _exact(counter[0], MASK64, "counter")
+
+    counter_value = validate_counter()
     record = {
         "flag": tls_flag,
         "zero_byte": 0,
@@ -163,6 +173,7 @@ def acquire(obj, hooks):
             second = _exact(emit("now"), MASK64, "timer result")
             elapsed = (second - first) & MASK64
             if tls_flag:
+                validate_counter()
                 counter_value = (counter_value + elapsed) & MASK64
                 counter[0] = counter_value
             if observe_allowed:
@@ -173,6 +184,7 @@ def acquire(obj, hooks):
         # slot zero, so the cleanup guard would not dispose it.
     else:
         emit("lock")
+    validate_counter()
     return {
         "events": events,
         "record_flag": tls_flag,
