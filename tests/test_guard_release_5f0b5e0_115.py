@@ -250,6 +250,45 @@ def test_throw_code_is_exact_signed_dword():
     assert SystemErrorThrow(-(1 << 31) - 1).code == (1 << 31) - 1
 
 
+def test_exploding_repr_refusals_raise_valueerror():
+    # The slot/mem/throw-code refusals formatted the refused
+    # value with %r, so an object (or bytearray subclass) whose
+    # __repr__ raises escaped as RuntimeError instead of the
+    # model's ValueError, before any write.
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    class BoomBytearray(bytearray):
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    mem = _mem(fill=0x77)
+    for bad_slot in (Boom(), BoomBytearray(_slot(device=0x40, owns=1))):
+        try:
+            guard_release(bad_slot, mem)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("exploding-repr slot accepted")
+    assert bytes(mem) == bytes(_mem(fill=0x77))
+    slot = _slot(device=0x40, owns=1)
+    for bad_mem in (Boom(), BoomBytearray(_mem(fill=0x77))):
+        try:
+            guard_release(slot, bad_mem)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("exploding-repr mem accepted")
+        assert slot[OWNS_OFFSET] == 1
+    try:
+        SystemErrorThrow(Boom())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("exploding-repr throw code accepted")
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
