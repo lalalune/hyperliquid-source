@@ -166,6 +166,7 @@ class Image:
 
     def slots(self):
         """GOT contents after load: RELATIVE addends, plus the two libc symbols the helpers use."""
+        _require_fields(self, "data", "sec")
         _, off, size = self.section('.rela.dyn')
         if off + size > len(self.data) or size % 24:
             raise EvidenceError('.rela.dyn truncated')
@@ -199,6 +200,7 @@ class Image:
         return out
 
     def relative_relocs(self):
+        _require_fields(self, "data", "sec")
         _, off, size = self.section('.rela.dyn')
         if off + size > len(self.data) or size % 24:
             raise EvidenceError('.rela.dyn truncated')
