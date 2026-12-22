@@ -308,5 +308,19 @@ class DeletedFieldControls(unittest.TestCase):
                          0x1122334455667788)
 
 
+
+class Surrogate0345Test(unittest.TestCase):
+    def test_refuses_malformed_input_0345(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact float"):
+            fp.clamp_value('\ud800', -1.0, 1.0, False)
+        with self.assertRaisesRegex(ValueError, "exact float"):
+            fp.clamp_value(0.5, '\ud800', 1.0, False)
+        with self.assertRaisesRegex(ValueError, "exact float"):
+            fp.clamp_value(5.0, -1.0, 1.0, '\ud800')
+        self.assertEqual(fp.clamp_value(5.0, -1.0, 1.0, False), 1.0)
+        self.assertEqual(fp.clamp_value(5.0, -1.0, 1.0, True), 5.0)
 if __name__ == "__main__":
     unittest.main()

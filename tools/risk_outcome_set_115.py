@@ -380,6 +380,8 @@ class Machine:
         return self.load(self.ea(rm, form, va), size // 8)
 
     def put(self, rm, size, value, form, va):
+        if type(size) is not int or type(value) is not int:
+            fail('put requires exact int size and value')
         if rm[0] == "r":
             self.set_reg(rm[1], size, value, form)
         else:
