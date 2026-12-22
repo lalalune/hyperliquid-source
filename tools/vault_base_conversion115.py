@@ -1415,6 +1415,8 @@ def signed_view(outcome):
 
 
 def signed(word):
+    if type(word) is not int or not 0 <= word <= MASK[8]:
+        raise ValueError('signed requires exact int qword word')
     return word - (1 << 64) if word >> 63 else word
 
 
