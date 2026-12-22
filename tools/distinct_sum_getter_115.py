@@ -59,16 +59,27 @@ def _exact_int(value, what):
     return value
 
 
-def _exact_dict(value, what):
+def _exact_dict(value, what, allowed=None):
     # The head, node, member and outer records are the plain
     # dicts of the documented state shapes. A list record
     # crashes raw on its first field read, an object spelling
     # the fields with __getitem__ is walked as a record it is
     # not, and a dict subclass spells its reads; a missing
     # field keeps its KeyError, mirroring a fault on a record
-    # the model was not handed.
+    # the model was not handed. A foreign key is no documented
+    # field either: {"chain": [], "bogus": 1} summed as the
+    # empty chain it is not, and likewise at node/member/outer.
+    # A respelled documented name is left to _field, which
+    # keeps its KeyError (or stays unread on a skipped arm).
     if type(value) is not dict:
         raise ValueError("%s must be an exact dict" % what)
+    if allowed is not None:
+        for key in value:
+            if type(key) is str and key in allowed:
+                continue
+            if isinstance(key, str) and str(key) in allowed:
+                continue
+            raise ValueError("%s has a foreign key: %r" % (what, key))
     return value
 
 
@@ -108,7 +119,7 @@ def distinct_sum(head):
     """
     seen = set()
     total = 0
-    for node in _exact_list(_field(_exact_dict(head, "head"), "chain"), "chain"):
+    for node in _exact_list(_field(_exact_dict(head, "head", {"chain"}), "chain"), "chain"):
         _exact_dict(node, "node")
         # The count is the signed 32-bit field at node + 0x50
         # (mov 0x50(%r14),%edx; test %edx,%edx; jle at
@@ -118,6 +129,10 @@ def distinct_sum(head):
         count = _s32(_exact_int(_field(node, "count"), "group count"))
         if count <= 0:
             continue
+        # Only an active node's record shape is read: a skipped
+        # node's groups (respelled or foreign-spelled) stay
+        # unread, as before.
+        _exact_dict(node, "node", {"count", "groups"})
         # The group table is read only on the count > 0 arm: a
         # skipped node's groups stay unread, as do the groups
         # past the count slice below.
@@ -158,7 +173,7 @@ def forwarding_stub(member):
     Loads the distinct-sum head object at [member + 0x28] and
     returns the distinct sum's result unchanged.
     """
-    return distinct_sum(_field(_exact_dict(member, "member"), "field28"))
+    return distinct_sum(_field(_exact_dict(member, "member", {"field28"}), "field28"))
 
 
 def distinct_sum_getter(outer, out):
@@ -182,6 +197,6 @@ def distinct_sum_getter(outer, out):
         raise ValueError("out must be an exact list")
     if len(out) != 1:
         raise ValueError("out must be a one-element list")
-    member = _field(_exact_dict(outer, "outer"), "field788")
+    member = _field(_exact_dict(outer, "outer", {"field788"}), "field788")
     out[0] = forwarding_stub(member)
     return 1
