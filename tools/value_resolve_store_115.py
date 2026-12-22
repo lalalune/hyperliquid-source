@@ -93,19 +93,26 @@ def resolve_and_store(host_width, out, value=None, first=b"",
         return False, None
     nbytes = WIDTH_BYTES.get(width)
 
+    pinned_len = None
+
     def check_out():
         # The store writes into an existing 8-byte slot; a short
         # bytearray would silently grow under slice assignment
         # (and a list would take the bytes as ints), inventing
-        # slot bytes the caller never supplied.
-        if type(out) is not bytearray or len(out) < 8:
+        # slot bytes the caller never supplied. After resolving,
+        # any length change (shrink, grow, or insert shifting the
+        # slot) means the caller no longer holds that slot form.
+        if type(out) is not bytearray or len(out) < 8 or (
+                pinned_len is not None and len(out) != pinned_len):
             raise ValueError(
-                "out must be a bytearray of at least 8 bytes")
+                "out must be a bytearray of at least 8 bytes "
+                "with unchanged length")
 
     if nbytes is not None:
         # Refuse before resolving, so no hash call runs for a
         # refused store. Widths that store nothing never read out.
         check_out()
+        pinned_len = len(out)
     if value is not None:
         # Direct path: the loaded qword only; hash inputs unread.
         resolved = _exact(value, "value", MASK64)
@@ -135,7 +142,7 @@ def resolve_and_store(host_width, out, value=None, first=b"",
     if nbytes is None:
         return False, resolved
     # The injected hash callee runs between the first check and
-    # the store and can shrink out through its closure; without
+    # the store and can shrink/grow/shift out through its closure; without
     # a recheck the slice assignment regrows the destroyed slot
     # to the store width and reports a store into bytes the
     # caller no longer holds.
