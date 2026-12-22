@@ -1,0 +1,28 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 pyelftools 0.33 capstone 5.0.7
+equal objects {'p.p.d6599cd41deeca59-cgu.0.rcgu.o': '9b0f6017ca34b6633cfa770f964250fd1aa7ab3a05029e8e9bfa7208e68c6f19', 'p.p.d6599cd41deeca59-cgu.1.rcgu.o': 'e400c313458282c534961836a154910c7ce5b62deaa0a2d5bc77c3faf57039b2', 'p.p.d6599cd41deeca59-cgu.2.rcgu.o': '4b7ee8f0f185c848c33bc4fb9e93e0e8c7c593c65410a313b710a5e9df82e746', 'p.p.d6599cd41deeca59-cgu.3.rcgu.o': 'a7af8493ab1b24e37a0630bb47bbdeb144763bf1ffb9c7c776ecea13f683e209'}
+unwind import 0x64ee178
+0x23afcc0 408 E104 raw 370 calls [{'site': 48006491, 'caller': 48006128, 'opcode': 'call', 'call_hex': 'e860775eff'}]
+unwind {'object_cfi': '420e10420e18420e20410e28470e800283058c048e038f02032f010e28410e20420e18420e10420e08410e80020000', 'target_cfi': '420e10420e18420e20410e28470e800283058c048e038f02032f010e28410e20420e18420e10420e08410e80020000', 'object_lsda': 'ffff011600df020000df0210830300f1020b810300fc021c00000000', 'target_lsda': 'ffff011600df020000df0210830300f1020b810300fc021c00000000'}
+0x2d 4 0x23650a0 0x23650a0 SpecFromIter [(2, 1167, 1227, False)]
+0x6e 9 0x64df480 0x6355830 malloc []
+0xe8 4 0x1ceaf20 0x1ceaf20 bulk_push [(0, 3032, 3323, False)]
+0x114 4 0x2327d60 0x2327d60 4Drop4drop [(2, 273, 273, True)]
+0x12f 9 0x64df4a0 0x635de30 sdallocx []
+0x156 4 0x26d0080 0x26d0080 insertion_sort_shift_left [(2, 344, 344, True)]
+0x16b 9 0x64df490 0x141e251 handle_alloc_error []
+0x178 9 0x64e56a8 0x4f37a10 driftsort_main []
+0x18c 4 0x242d220 0x242d220 drop_in_placeINtNt [(3, 36, 36, True)]
+0x194 4 0x63f0a50 0x63f0a50 _Unwind_Resume []
+rejected shifts and length +/-1, bit mutations 3264 redirects 10
+control 472 first difference 0x54
+default 398 first difference 0x54
+census.json 6f4555138dc5ea8dcd56a88ddf33889dae7ac609b634b45d5967b601f1f98d06
+bodies.bin 5343b296fdc77e69c6d5f24ea6b64ed2b0b5ad6e9da129260a331ae2ddf06cdf

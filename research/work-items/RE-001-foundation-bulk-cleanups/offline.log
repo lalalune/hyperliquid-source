@@ -1,0 +1,103 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 pyelftools 0.33 capstone 5.0.7
+equal objects {'set': {'p.p.d6599cd41deeca59-cgu.0.rcgu.o': 'a55482e9edcab3af6e0d90a70a77a3b80630a23f3a552e8340d93351e6bf9d90', 'p.p.d6599cd41deeca59-cgu.1.rcgu.o': '979e2bc7cc4391649fc747fc579c3bd46f21c5d2140b8e85b08f62ebb3cb83da', 'p.p.d6599cd41deeca59-cgu.2.rcgu.o': '6f12892e7d44c357f712d7198b77da307d7a61ff25c2299941de220c62f6836d', 'p.p.d6599cd41deeca59-cgu.3.rcgu.o': '0e1003e3ff4aeecfe681cefd60bcefd45a7220edeb133d859553f693d649f87a', 'p.p.d6599cd41deeca59-cgu.4.rcgu.o': '894a70a40b21bff1da08e727613f401ce49092127ac2edeada224f32dc1ea482'}, 'record': {'p.p.d6599cd41deeca59-cgu.0.rcgu.o': '5ce14be1234497f9de646b49995448b6c7049ae2a7b891c66976f08e5df287fb', 'p.p.d6599cd41deeca59-cgu.1.rcgu.o': '26b1f2b82fe9a931f918bcb60170fe61ea271e2c55842700872ff8292bafcc97', 'p.p.d6599cd41deeca59-cgu.2.rcgu.o': '1dbf25d5668dbcbdb5089bac73106a39f32357ee505880a40dfe0ddba5f64d95'}}
+plain miss 0x1d34940 3355 unchanged iterator cleanup 80
+single miss 0x1d34940 3407 unchanged iterator cleanup 80
+record/control miss 0x1c5cef0 179 unchanged iterator cleanup 94
+set drop via wrapper {'bytes': 730, 'raw_equal_bytes': 692, 'relocation_bytes': 24, 'non_relocation_bytes': 706, 'equal_non_relocation_bytes': 692, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [51, 52, 53, 54, 67, 68, 69, 70, 72, 73, 74, 428, 429, 430, 431, 433, 434, 435, 586, 587, 588, 589, 669, 670, 671, 672, 709, 710, 711, 712, 716, 717, 718, 719, 722, 723, 724, 725], 'non_relocation_difference_offsets': [67, 68, 69, 70, 72, 73, 74, 428, 429, 430, 431, 433, 434, 435]}
+unwind import 0x64ee178
+0x1d34940 2616 alloc NodeRef::bulk_push, 96-byte set row raw 2514 calls [{'site': 37368828, 'caller': 37368608, 'opcode': 'call', 'call_hex': 'e83f1599ff'}]
+unwind {'object_cfi': '410e10420e18420e20420e28420e30410e38470e800483078c068d058e048f0386020314090e38410e30420e28420e20420e18420e10410e08410e80040000', 'target_cfi': '410e10420e18420e20420e28420e30410e38470e800483078c068d058e048f0386020314090e38410e30420e28420e20420e18420e10410e08410e80040000', 'object_lsda': 'ff9b4d01478b070add1300bf100dbb1300cc108f020000db1210b61400ed12108b1400ff1219f613009a1310f41300ac130de21300d01305d71301fe1305851401961412b01401a8141000007f00000000000000', 'target_lsda': 'ff9b4d01478b070add1300bf100dbb1300cc108f020000db1210b61400ed12108b1400ff1219f613009a1310f41300ac130de21300d01305d71301fe1305851401961412b01401a8141000007f00000000000000'}
+0x391 4 0x24716c0 0x24716c0 5Owner [(3, 5, 730, False)] None
+0x58f 9 0x64df480 0x6355830 malloc [] None
+0x5e9 9 0x64df480 0x6355830 malloc [] None
+0x627 9 0x64df480 0x6355830 malloc [] None
+0x848 4 0x28286e0 0x28286e0 8IntoIter [(3, 192, 192, True)] None
+0x864 4 0x24716c0 0x24716c0 5Owner [(3, 5, 730, False)] None
+0x915 4 0x1cbef10 0x1cbef10 15bulk_steal_left [(0, 1083, 1083, True)] None
+0x945 2 0x5cd6a8 0x5cd6a8 None [] assertion failed: len > 0
+0x94c 2 0x641fa70 0x641fa70 None [] {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (367, 9)}
+0x957 9 0x64df730 0x1680e60 5panic [] None
+0x967 9 0x64df490 0x141e251 handle_alloc_error [] None
+0x979 9 0x64df490 0x141e251 handle_alloc_error [] None
+0x982 2 0x4585c0 0x4585c0 None [] assertion failed: idx < CAPACITY
+0x989 2 0x641fae8 0x641fae8 None [] {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (698, 9)}
+0x994 9 0x64df730 0x1680e60 5panic [] None
+0x9a6 9 0x64df490 0x141e251 handle_alloc_error [] None
+0x9af 2 0x641fb00 0x641fb00 None [] {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (240, 77)}
+0x9b5 9 0x64df830 0x1680c10 unwrap_failed [] None
+0x9d1 4 0x24716c0 0x24716c0 5Owner [(3, 5, 730, False)] None
+0x9d9 9 0x64df4c0 0x1680cab panic_in_cleanup [] None
+0x9ee 9 0x64df4a0 0x635de30 sdallocx [] None
+0x9ff 4 0x24716c0 0x24716c0 5Owner [(3, 5, 730, False)] None
+0xa07 9 0x64df4c0 0x1680cab panic_in_cleanup [] None
+0xa17 4 0x24716c0 0x24716c0 5Owner [(3, 5, 730, False)] None
+0xa24 4 0x1c59de0 0x1c59de0 15DedupSortedIter [(0, 80, 80, True)] None
+0xa2c 4 0x63f0a50 0x63f0a50 _Unwind_Resume [] None
+0xa32 9 0x64df4c0 0x1680cab panic_in_cleanup [] None
+rejected shifts and length +/-1, bit mutations 20928 redirects 27
+0x1c59de0 80 core drop_in_place DedupSortedIter, set row raw 63 calls [{'site': 30626659, 'caller': 30624064, 'opcode': 'call', 'call_hex': 'e8784af2ff'}]
+unwind {'object_cfi': '420e10410e18410e2083038e02590e18410e10420e08450e20440e18410e10420e08410e200000', 'target_cfi': '420e10410e18410e2083038e02590e18410e10420e08450e20440e18410e10420e08410e200000', 'object_lsda': 'ff9b15011007052d000c2e00003a084a01420e00007f000000000000', 'target_lsda': 'ff9b15011007052d000c2e00003a084a01420e00007f000000000000'}
+0x8 4 0x28286e0 0x28286e0 8IntoIter [(3, 192, 192, True)] None
+0x21 4 0x24716c0 0x24716c0 5Owner [(3, 5, 730, False)] None
+0x3e 4 0x24716c0 0x24716c0 5Owner [(3, 5, 730, False)] None
+0x46 4 0x63f0a50 0x63f0a50 _Unwind_Resume [] None
+0x4c 9 0x64df4c0 0x1680cab panic_in_cleanup [] None
+rejected shifts and length +/-1, bit mutations 640 redirects 5
+0x1c577e0 94 core drop_in_place DedupSortedIter, counted sender row raw 79 calls [{'site': 30448169, 'caller': 30445792, 'opcode': 'call', 'call_hex': 'e8b2ddf4ff'}]
+unwind {'object_cfi': '420e10420e18410e2083048e038f02600e18420e10420e08410e20480e18420e10420e08450e20', 'target_cfi': '420e10420e18410e2083048e038f02600e18420e10420e08410e20480e18420e10420e08450e20', 'object_lsda': 'ff9b15011019053b001e260000440c5801500e00007f000000000000', 'target_lsda': 'ff9b15011019053b001e260000440c5801500e00007f000000000000'}
+0x1a 4 0x2825260 0x2825260 8IntoIter [(1, 194, 194, True)] None
+0x37 4 0x1c5cef0 0x1c5cef0 drop_in_placeNt [(2, 185, 185, True)] None
+0x4c 4 0x1c5cef0 0x1c5cef0 drop_in_placeNt [(2, 185, 185, True)] None
+0x54 4 0x63f0a50 0x63f0a50 _Unwind_Resume [] None
+0x5a 9 0x64df4c0 0x1680cab panic_in_cleanup [] None
+rejected shifts and length +/-1, bit mutations 752 redirects 5
+0x1c5cef0 185 core drop_in_place unkeyed 168-byte record raw 133 calls [{'site': 29718550, 'caller': 29718496, 'opcode': 'jmp', 'call_hex': 'e9d5560000'}, {'site': 29718571, 'caller': 29718496, 'opcode': 'call', 'call_hex': 'e8c0560000'}, {'site': 29828292, 'caller': 29824768, 'opcode': 'call', 'call_hex': 'e827aafeff'}, {'site': 29828324, 'caller': 29824768, 'opcode': 'call', 'call_hex': 'e807aafeff'}, {'site': 29828351, 'caller': 29824768, 'opcode': 'call', 'call_hex': 'e8eca9feff'}, {'site': 29828380, 'caller': 29824768, 'opcode': 'call', 'call_hex': 'e8cfa9feff'}, {'site': 29828412, 'caller': 29824768, 'opcode': 'call', 'call_hex': 'e8afa9feff'}, {'site': 29828441, 'caller': 29824768, 'opcode': 'call', 'call_hex': 'e892a9feff'}, {'site': 29828470, 'caller': 29824768, 'opcode': 'call', 'call_hex': 'e875a9feff'}, {'site': 30447208, 'caller': 30445792, 'opcode': 'call', 'call_hex': 'e88338f5ff'}, {'site': 30448086, 'caller': 30445792, 'opcode': 'call', 'call_hex': 'e81535f5ff'}, {'site': 30448135, 'caller': 30445792, 'opcode': 'call', 'call_hex': 'e8e434f5ff'}, {'site': 30448159, 'caller': 30445792, 'opcode': 'call', 'call_hex': 'e8cc34f5ff'}, {'site': 40759424, 'caller': 40759072, 'opcode': 'call', 'call_hex': 'e86bde57ff'}]
+unwind {'object_cfi': '420e10420e18410e2083048e038f0202420e18420e10420e08450e20000000', 'target_cfi': '420e10420e18410e2083048e038f0202420e18420e10420e08450e20000000', 'object_lsda': 'ff9b3501300c085f001d095500340650003e055a00432800006b09a10101820106a701018c0105ad0101910108b3010199012000007f000000000000', 'target_lsda': 'ff9b3501300c085f001d095500340650003e055a00432800006b09a10101820106a701018c0105ad0101910108b3010199012000007f000000000000'}
+0x10 4 0x2cdb600 0x2cdb600 2Tx [(2, 6, 581, False)] None
+0x22 9 0x64e4cb0 0x5a8b950 5Queue [] None
+0x36 9 0x64e4ca8 0x5a8c0f0 9AtomicU64 [] None
+0x3f 4 0x1c54130 0x1c54130 4Tail [(2, 6, 270, False)] None
+0x4c 4 0x1c5ffc0 0x1c5ffc0 4Head [(2, 6, 203, False)] None
+0x70 9 0x64e4cb0 0x5a8b950 5Queue [] None
+0x84 9 0x64e4ca8 0x5a8c0f0 9AtomicU64 [] None
+0x8d 4 0x1c54130 0x1c54130 4Tail [(2, 6, 270, False)] None
+0x95 4 0x1c5ffc0 0x1c5ffc0 4Head [(2, 6, 203, False)] None
+0x9d 4 0x63f0a50 0x63f0a50 _Unwind_Resume [] None
+0xa3 9 0x64df4c0 0x1680cab panic_in_cleanup [] None
+0xa9 9 0x64df4c0 0x1680cab panic_in_cleanup [] None
+0xaf 9 0x64df4c0 0x1680cab panic_in_cleanup [] None
+0xb5 9 0x64df4c0 0x1680cab panic_in_cleanup [] None
+nested 0x1c54159 0x2ccf910
+nested 0x1c60076 0x244be40
+rejected shifts and length +/-1, bit mutations 1480 redirects 14
+rejected peer 0x26b08f0 [63, 76, 141, 149]
+0x26b08f0 185 core drop_in_place unkeyed 168-byte record, second copy raw 135 calls [{'site': 30446352, 'caller': 30445792, 'opcode': 'call', 'call_hex': 'e8db759a00'}, {'site': 40759443, 'caller': 40759072, 'opcode': 'call', 'call_hex': 'e85818fdff'}]
+unwind {'object_cfi': '420e10420e18410e2083048e038f0202420e18420e10420e08450e20000000', 'target_cfi': '420e10420e18410e2083048e038f0202420e18420e10420e08450e20000000', 'object_lsda': 'ff9b3501300c085f001d095500340650003e055a00432800006b09a10101820106a701018c0105ad0101910108b3010199012000007f000000000000', 'target_lsda': 'ff9b3501300c085f001d095500340650003e055a00432800006b09a10101820106a701018c0105ad0101910108b3010199012000007f000000000000'}
+0x10 4 0x2cdb600 0x2cdb600 2Tx [(2, 6, 581, False)] None
+0x22 9 0x64e4cb0 0x5a8b950 5Queue [] None
+0x36 9 0x64e4ca8 0x5a8c0f0 9AtomicU64 [] None
+0x3f 4 0x26a8640 0x26a8640 4Tail [(2, 6, 270, False)] None
+0x4c 4 0x26b76b0 0x26b76b0 4Head [(2, 6, 203, False)] None
+0x70 9 0x64e4cb0 0x5a8b950 5Queue [] None
+0x84 9 0x64e4ca8 0x5a8c0f0 9AtomicU64 [] None
+0x8d 4 0x26a8640 0x26a8640 4Tail [(2, 6, 270, False)] None
+0x95 4 0x26b76b0 0x26b76b0 4Head [(2, 6, 203, False)] None
+0x9d 4 0x63f0a50 0x63f0a50 _Unwind_Resume [] None
+0xa3 9 0x64df4c0 0x1680cab panic_in_cleanup [] None
+0xa9 9 0x64df4c0 0x1680cab panic_in_cleanup [] None
+0xaf 9 0x64df4c0 0x1680cab panic_in_cleanup [] None
+0xb5 9 0x64df4c0 0x1680cab panic_in_cleanup [] None
+nested 0x26a8669 0x2ccf910
+nested 0x26b7766 0x244be40
+rejected shifts and length +/-1, bit mutations 1480 redirects 14
+rejected peer 0x1c5cef0 [63, 76, 141, 149]
+census.json 9aab32e29300ee72f48502a16a01eb633f2352a92736f75bb132bc558db9d3f9
+bodies.bin 773d53581d2eae045e92f012ec0b252fe3a3ad4dc7f6b1cc79d190e55f2ad7d8
