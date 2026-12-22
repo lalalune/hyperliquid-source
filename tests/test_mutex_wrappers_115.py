@@ -179,6 +179,30 @@ def main():
           lock("m", 0) == ("ok", [])
           and lock(0x1000, 0) == ("ok", []))
 
+    # A refused op must refuse with ValueError even when its
+    # __repr__ raises: formatting the refusal must not let a
+    # foreign object (or str subclass) escape as RuntimeError.
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    class BoomStr(str):
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    for bad_op in (Boom(), BoomStr("lock")):
+        try:
+            run_wrapper(bad_op, "m", 1, "oops")
+            check("exploding-repr op refused", False)
+        except ValueError:
+            check("exploding-repr op refused", True)
+    try:
+        run_wrapper("spin", "m", 1, "oops")
+        check("unknown exact op refused", False)
+    except ValueError as exc:
+        check("unknown exact op refused",
+              str(exc) == "unknown op: 'spin'")
+
     print("ALL MODEL TESTS PASSED (%d checks)" % len(CHECKS))
 
 
