@@ -329,6 +329,37 @@ def bind(data):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+
+    def check(value, active=()):
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            # A cyclic list/dict is made of exact evidence types but
+            # is not evidence render can emit. Track only the
+            # containers on the current path, so a shared (acyclic)
+            # sub-record still renders in each place it appears.
+            if id(value) in active:
+                raise ValueError('render requires acyclic exact evidence values')
+            for item in value:
+                check(item, active + (id(value),))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires acyclic exact evidence values')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact text keys')
+                check(item, active + (id(value),))
+            return
+        raise ValueError('render requires exact evidence values')
+
+    # json.dumps alone coerces spellings no bind() result holds:
+    # an int/bool key renders as its text name, a tuple as a list,
+    # a float as a number, and str/int/dict/list subclasses as
+    # their exact bases, while bytes dies raw with TypeError.
+    # The evidence this renders is exact str/int/bool/None/list/
+    # dict with exact text keys, like bind() builds.
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
