@@ -101,6 +101,26 @@ class ExactShapeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'rel32'):
             packet.rip_target(b'', 0x1000, b'\xe8', 4.0)
 
+    def test_render_exact_evidence_values(self):
+        class Text(str):
+            pass
+
+        class Word(int):
+            pass
+
+        class Table(dict):
+            pass
+
+        cyclic = {}
+        cyclic['self'] = cyclic
+        for result in (Table(a=1), {Text('a'): 1}, {'a': Word(1)},
+                       {1: 'a'}, {'a': float('nan')}, cyclic):
+            with self.assertRaisesRegex(ValueError, 'exact|acyclic'):
+                packet.render(result)
+        self.assertEqual(
+            packet.render({'a': [1, True, None, 'x']}),
+            b'{\n  "a": [\n    1,\n    true,\n    null,\n    "x"\n  ]\n}\n')
+
     def test_direct_calls_and_frames_exact(self):
         with self.assertRaisesRegex(ValueError, 'exact qword'):
             packet.direct_calls(b'', True)
