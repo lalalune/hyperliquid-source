@@ -109,5 +109,25 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        self.assertEqual(subject._hex_bytes('x', 'abcd', 2), b'\xab\xcd')
+        for field, call in (
+                ('HEX_FIELD', lambda: subject._hex_bytes('x', 'abcd', 2)),
+                ('WINDOWS', lambda: subject.verify_windows(b'')),
+                ('TARGET_SIZE', lambda: subject.verify_binary(b'')),
+                ('PREFIX_HEX', lambda: subject.verify_vectors('x')),
+                ('EXPECTED_VECTOR_COUNT', lambda: subject.verify_vectors('x')),
+                ('TARGET', lambda: subject.verify(vectors='x')),
+                ('VECTORS', lambda: subject.verify(data=b''))):
+            saved = getattr(subject, field)
+            delattr(subject, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(subject, field, saved)
+
+
 if __name__ == "__main__":
     unittest.main()

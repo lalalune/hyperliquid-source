@@ -50,6 +50,12 @@ WINDOWS = (
 HEX_FIELD = re.compile(r"^[0-9a-f]+$")
 
 
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
+
 def _sha256(data: bytes) -> str:
     if type(data) is not bytes:
         raise ValueError('_sha256 requires exact bytes data')
@@ -57,6 +63,7 @@ def _sha256(data: bytes) -> str:
 
 
 def _hex_bytes(name: str, value: str, expected_length: int | None = None) -> bytes:
+    _require_fields('HEX_FIELD')
     if type(name) is not str or type(value) is not str or type(expected_length) not in (int, type(None)):
         raise ValueError('_hex_bytes requires exact str name/value and exact int/None expected_length')
     if not value or len(value) % 2 or not HEX_FIELD.fullmatch(value):
@@ -68,6 +75,7 @@ def _hex_bytes(name: str, value: str, expected_length: int | None = None) -> byt
 
 
 def verify_binary(data: bytes, expected_sha256: str = TARGET_SHA256) -> dict[str, int]:
+    _require_fields('TARGET_SIZE', 'BODY_FILE_OFFSET', 'BODY_SIZE', 'BODY_SHA256', 'WINDOWS')
     if type(data) is not bytes or type(expected_sha256) is not str:
         raise ValueError('verify_binary requires exact bytes data and exact str expected_sha256')
     if len(data) != TARGET_SIZE:
@@ -90,6 +98,7 @@ def verify_binary(data: bytes, expected_sha256: str = TARGET_SHA256) -> dict[str
 
 
 def verify_windows(data: bytes) -> None:
+    _require_fields('WINDOWS')
     if type(data) is not bytes:
         raise ValueError('verify_windows requires exact bytes data')
     for label, offset, expected_hex in WINDOWS:
@@ -100,6 +109,7 @@ def verify_windows(data: bytes) -> None:
 
 
 def verify_vectors(text: str) -> int:
+    _require_fields('HEX_FIELD', 'PREFIX_HEX', 'EXPECTED_VECTOR_COUNT')
     if type(text) is not str:
         raise ValueError('verify_vectors requires exact str text')
     reader = csv.DictReader(io.StringIO(text), delimiter="\t")
@@ -167,6 +177,10 @@ def verify_vectors(text: str) -> int:
 def verify(data: bytes | None = None, vectors: str | None = None) -> dict[str, int]:
     if type(data) not in (bytes, type(None)) or type(vectors) not in (str, type(None)):
         raise ValueError('verify requires exact bytes/None data and exact str/None vectors')
+    if data is None:
+        _require_fields('TARGET')
+    if vectors is None:
+        _require_fields('VECTORS')
     binary = TARGET.read_bytes() if data is None else data
     vector_text = VECTORS.read_text(encoding="utf-8") if vectors is None else vectors
     metrics = verify_binary(binary)
