@@ -88,6 +88,12 @@ class FlagGroupWriteTests(unittest.TestCase):
         self.assertEqual(subject.tagged_path(1),('inline_length',0))
         self.assertEqual(subject.tagged_path(0x101),('inline_length',0x80))
         self.assertEqual(subject.tagged_path(2**64-1),('inline_length',2**63-1))
+        self.assertEqual(subject.tagged_path(-1),('inline_length',2**63-1))
+        self.assertEqual(subject.tagged_path(2**64+1),('inline_length',0))
+        self.assertEqual(subject.tagged_path(2**64),('scan',None))
+        for bad in (True,False,1.0,'3',None):
+            with self.assertRaises(ValueError):
+                subject.tagged_path(bad)
         seen=[]
         def writer(data):
             seen.append(bytes(data));return False
