@@ -116,5 +116,15 @@ class RemainingEdgesPacketTests(unittest.TestCase):
             packet.analyze(_flip(self.data, offset))
 
 
+
+class Surrogate0145Test(unittest.TestCase):
+    def test_refuses_surrogate_text_0145(self):
+        # Malformed text/input passed unchecked, so the outcome
+        # carried text that cannot be written as UTF-8 (or died
+        # raw) instead of refusing the input itself.
+        from tools import re006_remaining_edges_static as _mod0145
+        with self.assertRaisesRegex(ValueError, "UTF-8"):
+            _mod0145._norm('\ud800')
+        self.assertEqual(_mod0145._norm('  a  b '), 'a b')
 if __name__ == '__main__':
     unittest.main()
