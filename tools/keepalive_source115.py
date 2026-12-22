@@ -72,6 +72,16 @@ def _exact_size(value):
     return value
 
 
+def _exact_bool(value, name):
+    # The inspect() gates select whether whole-target identity and
+    # body digests are checked at all: a truthiness spelling such
+    # as 0, '' or None silently skipped authentication, and
+    # 'false' read as True. Only exact bools select an arm.
+    if type(value) is not bool:
+        raise EvidenceError(f'{name} is not an exact bool: {value!r}')
+    return value
+
+
 class Image:
     def __init__(self, data):
         self.data = data
@@ -217,6 +227,8 @@ CALLER_ANCHORS = {48676661: '418b5620418b4e24418b4630498b7e38418b76403d00ca9a3b7
 
 
 def inspect(data, authenticate=True, check_body_hashes=True):
+    authenticate = _exact_bool(authenticate, 'authenticate')
+    check_body_hashes = _exact_bool(check_body_hashes, 'check_body_hashes')
     if authenticate:
         need(len(data) == 105896032 and sha(data) == TARGET_SHA, 'whole target identity')
     im = Image(data); cies, frames = eh_frame_records(data, im.secs)
