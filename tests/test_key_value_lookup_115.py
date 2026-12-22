@@ -464,6 +464,26 @@ def main():
                         "id": 7, "hash": 0}),
                     b"ZZ", 0), 7)
 
+    # A wider element format is not the key memcmp reads either:
+    # one 0x4241 'H' element tobytes()es to b"AB", fabricating a
+    # hit on node key AB from a key never supplied as bytes.
+    check_raises("wide-format key view refused",
+                 lambda: lookup_id(
+                     _ab_map, memoryview(array("H", [0x4241])), 0))
+    check_raises("wide-format node key view refused",
+                 lambda: lookup_id(
+                     base_map(small_head={
+                         "next": None,
+                         "key": memoryview(array("H", [0x4241])),
+                         "id": 7, "hash": 0}), b"AB", 0))
+    check_raises("bool-format key view refused",
+                 lambda: lookup_id(
+                     _ab_map, memoryview(b"AB").cast("?"), 0))
+    check("byte-format view key still hits",
+          lookup_id(_ab_map, memoryview(array("b", [65, 66])), 0), 7)
+    check("char-format view key still hits",
+          lookup_id(_ab_map, memoryview(b"AB").cast("c"), 0), 7)
+
     print("%d checks pass" % len(CHECKS))
 
 
