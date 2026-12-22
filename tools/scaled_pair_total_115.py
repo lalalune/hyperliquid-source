@@ -98,6 +98,18 @@ def pair_total(first, second, arg1, arg2):
         # contribution stays unread, deleted or not.
         if not sub.is_default:
             _field(sub, "contribution", "subobject")
+            # An instance attribute named call shadows the
+            # modelled method (a plain function is a non-data
+            # descriptor), so first.call/second.call below
+            # would run caller code and feed its unchecked
+            # return -- a float or bool -- into the total,
+            # bypassing the exact contribution read. Refuse
+            # the shadow on a live slot; on a sentinel slot
+            # no call fires and it stays unread, like the
+            # contribution.
+            if "call" in sub.__dict__:
+                raise ValueError(
+                    "subobject call is shadowed by an instance attribute")
     # Refuse malformed pass-through arguments before the
     # first gated call runs, not after its contribution has
     # already started the total; when both slots are the
