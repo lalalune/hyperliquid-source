@@ -227,5 +227,22 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 tool.fmt_arg(bad)
 
+
+class Hip3SubrecordHelpersSurrogateRenderTest(unittest.TestCase):
+    def test_render_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        exact = {'summary': {'a': 'x'}, 'functions': [], 'instructions': [],
+                  'literals': [], 'roles': [], 'texts': [], 'slots': [],
+                  'cases': [], 'paths': [], 'negatives': []}
+        self.assertEqual(tool.render(exact)['summary.json'],
+                         '{\n  "a": "x"\n}\n')
+        for bad in ({'summary': {'a': '\ud800'}},
+                    {'summary': {'\ud800': 1}},
+                    {'summary': {'a': ['\udfff']}}):
+            with self.assertRaises(ValueError):
+                tool.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
