@@ -52,9 +52,17 @@ def _exact_section_rows(rows):
     for row in rows:
         if type(row) is not dict:
             raise ValueError('invalid section rows')
-        for key in ('type', 'address', 'offset', 'size'):
+        # ELF64 section-header widths: sh_type is a dword, while
+        # sh_addr/sh_offset/sh_size are qwords.  A wider value
+        # cannot come from the node #115 section table, yet e.g.
+        # size=2**64+0x100 or address=va=2**64 still satisfied
+        # every range check below and returned file bytes.
+        for key, limit in (('type', 0xFFFFFFFF),
+                           ('address', 0xFFFFFFFFFFFFFFFF),
+                           ('offset', 0xFFFFFFFFFFFFFFFF),
+                           ('size', 0xFFFFFFFFFFFFFFFF)):
             value = _exact_field(row, key)
-            if type(value) is not int or value < 0:
+            if type(value) is not int or not 0 <= value <= limit:
                 raise ValueError('invalid section rows')
         for key in row:
             if key in ('name', 'flags') and type(key) is not str:
@@ -63,7 +71,8 @@ def _exact_section_rows(rows):
             raise ValueError('invalid section rows')
         if 'flags' in row:
             flags = _exact_field(row, 'flags')
-            if type(flags) is not int or flags < 0:
+            # sh_flags is likewise a qword.
+            if type(flags) is not int or not 0 <= flags <= 0xFFFFFFFFFFFFFFFF:
                 raise ValueError('invalid section rows')
     return rows
 
