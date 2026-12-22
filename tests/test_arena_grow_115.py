@@ -545,6 +545,77 @@ def test_exact_stored_slots_required():
     assert arena.grow(0x2000) == REGION
     assert arena.used == 100 + 0x2000
 
+def test_chunk_contents_must_spell_descriptor_slots():
+    # A chunk holds 16-byte descriptor slots: contents spelled
+    # any other way are no descriptor the node holds. A bool or
+    # float key hash-aliases a slot, a between-slot or past-node
+    # key names a descriptor elements() never walks, two keys
+    # masking to one slot name two descriptors for one slot,
+    # and a value that is no (address, length) qword pair was
+    # returned as an element verbatim while grow still landed.
+    chunk = 0x100000
+    good = {0: (0xA0, 0x10), 16: (0xA1, 0x10), 32: (0xA2, 0x10)}
+    refusals = [
+        {False: (0xA0, 0x10), 16: (0xA1, 0x10), 32: (0xA2, 0x10)},
+        {0: (0xA0, 0x10), 16.0: (0xA1, 0x10), 32: (0xA2, 0x10)},
+        {0: (0xA0, 0x10), 8: (0xA1, 0x10), 32: (0xA2, 0x10)},
+        {0: (0xA0, 0x10), 16: (0xA1, 0x10), 512: (0xA2, 0x10)},
+        {0: (0xA0, 0x10), 16: (0xA1, 0x10),
+         (1 << 64) + 16: (0xB1, 0x10), 32: (0xA2, 0x10)},
+        {0: "junk", 16: (0xA1, 0x10), 32: (0xA2, 0x10)},
+        {0: (True, 0x10), 16: (0xA1, 0x10), 32: (0xA2, 0x10)},
+        {0: (0xA0,), 16: (0xA1, 0x10), 32: (0xA2, 0x10)},
+        {0: [0xA0, 0x10], 16: (0xA1, 0x10), 32: (0xA2, 0x10)},
+        [0],
+    ]
+    for inner in refusals:
+        hooks, calls = make_hooks()
+        arena = make_arena(hooks, [3], used=100)
+        arena.chunks[chunk] = inner
+        before = (arena.finish_cur, arena.used, arena.chunks)
+        try:
+            arena.elements()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "unspellable contents walked: %r" % (inner,))
+        try:
+            arena.grow(0x800)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "unspellable contents grew: %r" % (inner,))
+        assert (arena.finish_cur, arena.used, arena.chunks) == before
+        # The cleanup pad unmaps the produced region.
+        assert ("munmap", REGION, 0x800) in calls
+    # Wide spellings of a slot and a qword read at native width:
+    # the descriptor is found, and grow respells it in place.
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [3], used=100)
+    arena.chunks[chunk] = {0: ((1 << 64) + 9, 0x10),
+                           (1 << 64) + 16: (0xA1, 0x10),
+                           32: (0xA2, 0x10)}
+    assert arena.elements() == [(9, 0x10), (0xA1, 0x10), (0xA2, 0x10)]
+    assert arena.grow(0x800) == REGION
+    assert arena.chunks[chunk][0] == (9, 0x10)
+    assert arena.chunks[chunk][16] == (0xA1, 0x10)
+    assert all(type(k) is int for k in arena.chunks[chunk])
+    assert arena.elements()[-1] == (REGION, 0x800)
+    # Spellable contents outside the walked range still grow:
+    # consumed start-node slots and a stale slot past finish.
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [3], used=100, start_skip=1)
+    arena.chunks[chunk][48] = (0xDEAD, 0x10)
+    assert arena.elements() == [(0xABC001, 0x1000), (0xABC002, 0x1000)]
+    assert arena.grow(0x800) == REGION
+    assert arena.elements()[-1] == (REGION, 0x800)
+    assert arena.chunks[chunk] == {
+        16: (0xABC001, 0x1000), 32: (0xABC002, 0x1000),
+        48: (REGION, 0x800)}
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
