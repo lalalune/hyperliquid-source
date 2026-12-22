@@ -113,5 +113,20 @@ class ExactShapeTests(unittest.TestCase):
             packet.render({'a': [1, True, None, 'x']}),
             b'{\n  "a": [\n    1,\n    true,\n    null,\n    "x"\n  ]\n}\n')
 
+        cyclic = {}
+        cyclic['a'] = cyclic
+        cyclic_list = []
+        cyclic_list.append(cyclic_list)
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+            __hash__ = type.__hash__
+        class LyingInt(int, metaclass=LyingMeta):
+            pass
+        for bad in ({'a': cyclic}, {'a': cyclic_list},
+                    {'a': LyingInt(1)}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
 if __name__ == '__main__':
     unittest.main()
