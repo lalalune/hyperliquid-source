@@ -13,7 +13,7 @@ import byte_progress  # noqa: E402
 
 EXTENTS = [(0x3D98E30, 0x3D98FF5), (0x3D9B280, 0x3D9B3E5), (0x3D99FF0, 0x3D9A112), (0x3D992B0, 0x3D995B6)]
 # 0x3d99ff0 was registered first by node115-i3912-l1map-par-dedup-3d99ff0 (rust-alloc lane); compared here, not credited.
-ALREADY_REGISTERED = {0x3D99FF0}
+ALREADY_REGISTERED = {0x3D99FF0, 0x3D9B280}
 OWNERS = dict([(0x3D98E30, "risk"), (0x3D9B280, "exchange"), (0x3D99FF0, "risk"), (0x3D992B0, "assets")])
 
 

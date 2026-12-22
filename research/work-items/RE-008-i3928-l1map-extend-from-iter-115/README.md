@@ -46,3 +46,10 @@ codegen-units 16, PIC (see verify.py FLAGS).
 
 offline.log has the outputs: 1,406 byte changes, 42 call or GOT destinations and 5
 source edits are all rejected.
+
+## Registry update (2026-12-22)
+
+The 0x3c6d480..0x3c6d61c row is no longer registered from this packet: while it waited to be pushed,
+node115-map-builder22-3c6d480 (RE-001, issue 3906, foundation-map-builder22.json) registered the same
+extent from its own rebuild. The byte comparison above stays as evidence; registry credit for that
+extent belongs to the other window and is not counted here.

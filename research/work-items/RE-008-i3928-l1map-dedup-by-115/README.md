@@ -47,3 +47,11 @@ Reproduce
   committed bytes only); `callers.py`; `negatives.py`.
 - Flags: rustc +1.95.0 `--edition=2024 --crate-type=rlib -Copt-level=3 -Coverflow-checks=yes
   -Ccodegen-units=16 -Crelocation-model=pic`; jemalloc global allocator as in probe.rs.
+
+## Registry update (2026-12-22)
+
+The 0x3d9b280..0x3d9b3e5 row is no longer registered from this packet: while it waited to be pushed,
+node115-keep-last-rows-3d9b280 (RE-001, foundation-keep-last-rows.json) registered the same extent
+from its own rebuild. The comparison above stays as evidence; that extent is not credited here, so
+this packet registers 2 windows (0x3d98e30 and 0x3d992b0), 1,227 bytes. The 0x3d99ff0 row was
+dropped earlier because node115-i3912-l1map-par-dedup-3d99ff0 already registered it.
