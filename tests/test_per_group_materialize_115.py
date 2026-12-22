@@ -365,5 +365,66 @@ class ExactContainersAndCaptureTests(unittest.TestCase):
             {}, {"byte_span": 8, "elements": [elt()]}, alloc)
         self.assertEqual(result["concats"], [b"ABC"])
 
+    def test_exact_out_store_keys_required(self):
+        # A pre-existing str-subclass key in out keeps the
+        # count/buffer store under that spelling (the exact-key
+        # store lands in the same slot), and the allocator can
+        # respell a key while it runs, bulk or concat call.
+        class SubStr(str):
+            pass
+
+        def elt():
+            return {"f00": 1, "f08": 2, "f10": 3, "f18": 4,
+                    "f20": 5, "seg1": b"AB", "seg2": b"C"}
+
+        group = {"byte_span": 8, "elements": [elt()]}
+        calls = []
+
+        def alloc(size, rdx, rcx):
+            calls.append(size)
+            return ("buf", size)
+
+        for field in ("count", "buffer"):
+            out = {SubStr(field): 999}
+            with self.assertRaises(ValueError):
+                subject.materialize(out, group, alloc)
+            # Refusal lands before any store or allocator call.
+            self.assertEqual(list(out.values()), [999])
+        self.assertEqual(calls, [])
+
+        # On the overlong-span throw arm "buffer" is never
+        # stored, so a respelled buffer key stays unread there.
+        out = {SubStr("buffer"): 999}
+        with self.assertRaises(subject.BadArrayNewLength):
+            subject.materialize(
+                out, {"byte_span": -8, "elements": []}, alloc)
+
+        # An allocator respelling a store key mid-run refuses
+        # instead of handing back the respelled record, on
+        # both the bulk call and a later concat call.
+        for plant_on in (1, 2):
+            out = {}
+            seen = []
+
+            def respelling(size, rdx, rcx, plant_on=plant_on,
+                           out=out, seen=seen):
+                seen.append(size)
+                if len(seen) == plant_on:
+                    # On the concat call the exact key already
+                    # exists, so respelling deletes it first.
+                    out.pop("buffer", None)
+                    out[SubStr("buffer")] = "planted"
+                return ("buf", size)
+
+            with self.assertRaises(ValueError):
+                subject.materialize(out, group, respelling)
+
+        # Exact keys still materialize as before.
+        out = {}
+        result = subject.materialize(out, group, alloc)
+        self.assertEqual(out, {"count": 1, "buffer": ("buf", 80)})
+        self.assertEqual(result["concats"], [b"ABC"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
