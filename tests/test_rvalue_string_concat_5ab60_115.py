@@ -271,3 +271,38 @@ def test_strided_memoryview_string_refused():
         pass
     else:
         raise AssertionError("multi-dimensional string view accepted")
+
+
+def test_lying_metaclass_buffer_subclass_refused():
+    # Tuple membership compared the subclass itself with ==, so a
+    # metaclass answering True for every class let a bytes/bytearray
+    # subclass through the exact-buffer gate.
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+        __hash__ = type.__hash__
+
+    class LyingBytes(bytes, metaclass=LyingMeta):
+        pass
+
+    class LyingBytearray(bytearray, metaclass=LyingMeta):
+        pass
+
+    for fn in (lambda: make_string(LyingBytes(b"ab")),
+               lambda: make_string(LyingBytearray(b"ab")),
+               lambda: concat({"bytes": LyingBytes(b"ab"),
+                               "capacity": 0, "sso": True},
+                              empty_sso()),
+               lambda: concat(empty_sso(),
+                              {"bytes": LyingBytearray(b"cd"),
+                               "capacity": 0, "sso": True})):
+        try:
+            fn()
+        except ValueError:
+            continue
+        raise AssertionError("lying-metaclass buffer subclass accepted")
+    # Exact spellings still concatenate identically.
+    result, path, _la, _ra = concat(make_string(bytearray(b"ab")),
+                                    make_string(memoryview(b"cd")))
+    assert (result["bytes"], path) == (b"abcd", "append")
