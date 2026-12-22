@@ -214,12 +214,23 @@ class LengthError(ValueError):
     ("basic_string::append")."""
 
 
+def _status_byte(name, value):
+    # code/subcode occupy bytes 0/1 of the 16-byte IOStatus: only an
+    # exact int in byte range is a stored native value. bool (False
+    # compared equal to CODE_OK), int subclasses, floats/strings and
+    # wider/negative ints have no byte spelling and must refuse
+    # rather than summarise or gate as a status nobody stored.
+    if type(value) is not int or not 0 <= value <= 0xFF:
+        raise ValueError("%s must be an exact byte integer" % name)
+    return value
+
+
 class IOStatus:
     """A 16-byte IOStatus: code (byte 0), subcode (byte 1), state_ ptr."""
 
     def __init__(self, code=CODE_OK, subcode=0, message=None):
-        self.code = code
-        self.subcode = subcode
+        self.code = _status_byte("code", code)
+        self.subcode = _status_byte("subcode", subcode)
         self.message = message
 
     @classmethod
@@ -231,13 +242,16 @@ class IOStatus:
         return cls(CODE_IO_ERROR, 0, message)
 
     def is_ok(self):
-        return _field(self, "code") == CODE_OK
+        # Re-validate at use: the fields are mutable after construction.
+        return _status_byte("code", _field(self, "code")) == CODE_OK
 
     def summary(self):
-        return {"code": _field(self, "code"),
-                "subcode": _field(self, "subcode"),
-                "state": 1 if _field(self, "message") is not None else 0,
-                "message": self.message}
+        message = _field(self, "message")
+        return {"code": _status_byte("code", _field(self, "code")),
+                "subcode": _status_byte("subcode",
+                                         _field(self, "subcode")),
+                "state": 1 if message is not None else 0,
+                "message": message}
 
     def __eq__(self, other):
         return isinstance(other, IOStatus) and \
@@ -392,14 +406,18 @@ class LineFileReader:
             self.trace.append({"op": "tls_helper",
                                "addr": "0x606d9f0", "which": 1})
             status, chunk = self.seq_file.read(BUF_SIZE)
+            # The returned code is byte 0 of the sret IOStatus;
+            # refuse a non-byte spelling before it is traced or
+            # moved into io_status_ (iostats must not move either).
+            status_code = _status_byte("code", _field(status, "code"))
             self.trace.append({"op": "read", "n": BUF_SIZE,
                                "priority": priority,
                                "result_size": len(chunk),
-                               "status_code": status.code})
+                               "status_code": status_code})
             # 7. Status move into io_status_ (old state_ freed).
             self.io_status = status
             self.trace.append({"op": "status_move",
-                               "code": status.code})
+                               "code": status_code})
             # 8. IOSTATS_ADD(bytes_read, result.size()) -- the TLS
             # helper calls bracket the guarded counter add; the
             # guard byte is cleared by the helper on first use, so
