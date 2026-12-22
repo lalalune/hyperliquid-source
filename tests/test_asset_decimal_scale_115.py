@@ -254,5 +254,32 @@ class ExactStoredFieldControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             tool.rule_run(respell(dict(idx=0, x=7, m=3, target=tool.MULFLOOR), "x"))
 
+
+class Surrogate0615Test(unittest.TestCase):
+    def test_refuses_malformed_input_0615(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Fake:
+            def run(self, case):
+                return None, ('ret', 100)
+        _case = dict(lo=0, hi=2, target=tool.POW, name='v0')
+        with self.assertRaisesRegex(ValueError, "outcome"):
+            tool.agree(('\ud800', 1), ('\ud800', 1))
+        with self.assertRaisesRegex(ValueError, "outcome"):
+            tool.agree(('ret', True), ('ret', 1))
+        with self.assertRaisesRegex(ValueError, "check stream"):
+            tool.check_stream(_Fake(), [_case], rows=[], every=-1)
+        with self.assertRaisesRegex(ValueError, "check stream"):
+            tool.check_stream(_Fake(), [_case], every='\ud800')
+        with self.assertRaisesRegex(ValueError, "check stream"):
+            tool.check_stream(_Fake(), '\ud800')
+        with self.assertRaisesRegex(ValueError, "first failure"):
+            tool.first_failure(_Fake(), '\ud800')
+        self.assertTrue(tool.agree(('ret', 100), ('ret', 100)))
+        self.assertFalse(tool.agree(('ret', 100), ('ret', 101)))
+        self.assertTrue(tool.agree(('panic', 'ladder'), ('panic', 'ladder')))
+        self.assertEqual(tool.check_stream(_Fake(), [_case], rows=[]), 1)
+        self.assertIsNone(tool.first_failure(_Fake(), [_case]))
 if __name__ == "__main__":
     unittest.main()
