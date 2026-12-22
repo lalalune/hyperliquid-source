@@ -138,6 +138,19 @@ class ExactTypeControls(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             packet.render({'a': NestedDict(b=1)})
+
+        # A lying metaclass claiming equality with str must not
+        # pass the leaf gate via tuple membership __eq__.
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+            __hash__ = type.__hash__
+
+        class Sneaky(metaclass=LyingMeta):
+            pass
+
+        with self.assertRaises(ValueError):
+            packet.render({'a': Sneaky()})
         self.assertEqual(
             packet.render({'a': [1, True, None, 'x']}),
             b'{\n  "a": [\n    1,\n    true,\n    null,\n    "x"\n  ]\n}\n')
