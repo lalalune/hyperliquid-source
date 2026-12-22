@@ -51,13 +51,20 @@ def _qword(name, value):
 
 
 def _field(obj, name):
-    # A modelled field deleted after construction is a malformed
-    # spelling like any other: refuse with ValueError instead of
-    # crashing raw with AttributeError on the buffer/flag/size
-    # reads below.
-    if name not in obj.__dict__:
-        raise ValueError("string object is missing field %r" % name)
-    return obj.__dict__[name]
+    # Only an exact str key in the instance dict is the stored
+    # field: a str-subclass key hash-equals buffer/size/inline/
+    # abandoned_heap_buffer, so a bare `in`/index read spelled
+    # the field from a key nobody stored under that name. A
+    # deleted or respelled field is a malformed spelling like
+    # any other: refuse with ValueError instead of crashing raw
+    # with AttributeError on the buffer/flag/size reads below.
+    state = object.__getattribute__(obj, "__dict__") \
+        if hasattr(obj, "__dict__") else None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("string object is missing field %r" % name)
 
 
 class StringObject:
