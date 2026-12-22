@@ -576,7 +576,7 @@ def appended_cap(cap, length, mark):
     """Capacity after a stubbed inner serializer appended `mark`."""
     _check_vec(cap, length)
     if type(mark) is not bytes:
-        raise ValueError(f"mark out of domain: {mark!r}")
+        raise ValueError("mark out of domain")
     return max(cap, length + len(mark))
 
 
@@ -632,6 +632,10 @@ def unknown_fill_stub(machine, args):
 
 
 # ---------------------------------------------------------------- model-domain refusals
+# Refusal messages never format the rejected value and the string-domain
+# gates check exact type before membership: formatting/membership would
+# invoke untrusted __repr__/__eq__ on the refusal path, escaping as that
+# exception (or an unencodable lone-surrogate message) instead of ValueError.
 # The reconstructions below mirror fixed machine slots: a u64 tx-type tag indexing the
 # name table unchecked (only tags 0..len(names)-1 are defined), one struct-as-map flag
 # byte at serializer +0x1b, a Vec (cap, len) pair of u64 words with len <= cap, and
@@ -641,16 +645,16 @@ def unknown_fill_stub(machine, args):
 # no failure, kind/form typos took the bytes/tagged paths).
 def _check_int(name, v, lo, hi):
     if type(v) is not int or not lo <= v <= hi:
-        raise ValueError(f"{name} out of domain: {v!r}")
+        raise ValueError(f"{name} out of domain")
     return v
 
 
 def _check_names(names):
     if type(names) is not tuple or not names:
-        raise ValueError(f"names out of domain: {names!r}")
+        raise ValueError("names out of domain")
     for n in names:
         if type(n) is not bytes or not 1 <= len(n) <= 31:
-            raise ValueError(f"name out of domain: {n!r}")
+            raise ValueError("name out of domain")
     if len(set(names)) != len(names):
         raise ValueError("names out of domain: duplicates")
     return names
@@ -658,7 +662,7 @@ def _check_names(names):
 
 def _check_text(text):
     if type(text) is not bytes:
-        raise ValueError(f"text out of domain: {text!r}")
+        raise ValueError("text out of domain")
     return text
 
 
@@ -666,12 +670,12 @@ def _check_vec(cap, length):
     _check_int("cap", cap, 0, MASK)
     _check_int("length", length, 0, MASK)
     if length > cap:
-        raise ValueError(f"length out of domain: {length!r} > cap {cap!r}")
+        raise ValueError("length out of domain: length > cap")
 
 
 def _check_bool(name, v):
     if type(v) is not bool:
-        raise ValueError(f"{name} out of domain: {v!r}")
+        raise ValueError(f"{name} out of domain")
     return v
 
 # ---------------------------------------------------------------- reconstruction
@@ -689,10 +693,11 @@ def recon_envelope(tag, flag, cap, length, fail, names=NAMES, header=None,
     _check_int("tag", tag, 0, len(names) - 1)
     _check_int("flag", flag, 0, 255)  # struct-as-map flag is one byte at serializer +0x1b
     _check_vec(cap, length)
-    if fail not in (None, 'signature', 'payload'):
-        raise ValueError(f"fail out of domain: {fail!r}")
+    if fail is not None and not (type(fail) is str
+                                  and fail in ('signature', 'payload')):
+        raise ValueError("fail out of domain")
     if header is not None and not callable(header):
-        raise ValueError(f"header out of domain: {header!r}")
+        raise ValueError("header out of domain")
     for _name, _v in (("sig_key_always", sig_key_always), ("wrap_variant", wrap_variant),
                       ("keep_going", keep_going), ("strict", strict), ("tx_first", tx_first)):
         _check_bool(_name, _v)
@@ -772,14 +777,14 @@ def lossy(text):
 
 def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
-    if kind not in ('str', 'bytes'):
-        raise ValueError(f"kind out of domain: {kind!r}")
-    if form not in ('result', 'tagged'):
-        raise ValueError(f"form out of domain: {form!r}")
+    if type(kind) is not str or kind not in ('str', 'bytes'):
+        raise ValueError("kind out of domain")
+    if type(form) is not str or form not in ('result', 'tagged'):
+        raise ValueError("form out of domain")
     _check_names(names)
     _check_text(text)
     if not callable(classify):
-        raise ValueError(f"classify out of domain: {classify!r}")
+        raise ValueError("classify out of domain")
     tag = classify(text, names)
     if tag is not None:
         return ('ok', tag if form == 'result' else 0x09 | (tag << 8), None, False)
