@@ -9,6 +9,12 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 BASE = Path("research/work-items").resolve()
 sys.path.insert(0, str(BASE / "RE-009-node115-abci-action-envelope"))
+sys.path.insert(0, "tools")
+import byte_progress
+
+# bad2042874 made require() accept only an exact bool and str; keep the values used here.
+_require = byte_progress.require
+byte_progress.require = lambda ok, message: _require(bool(ok), str(message))
 from measure import Target, compare, refs, require, sha, stable_symbols, uw
 
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"

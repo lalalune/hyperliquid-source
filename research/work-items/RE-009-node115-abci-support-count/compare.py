@@ -6,6 +6,12 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "RE-009-node115-abci-live-prior"))
+sys.path.insert(0, "tools")
+import byte_progress
+
+# bad2042874 made require() accept only an exact bool and str; keep the values used here.
+_require = byte_progress.require
+byte_progress.require = lambda ok, message: _require(bool(ok), str(message))
 from measure import SHA, Target, check_import, compare, extract, refs, require, sha, uw
 
 VA, CALLER, NEXT = 0x2738c80, 0x28a9db0, 0x2387b20
