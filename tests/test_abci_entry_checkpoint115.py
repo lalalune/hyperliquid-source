@@ -404,6 +404,17 @@ class ExactCopyProjectionBucketTest(unittest.TestCase):
                          20000)
         self.assertEqual(packet.bucket_formula(10001, 0, 11, 10000), 0)
 
+
+class AbciEntryCheckpointSurrogateJsonTest(unittest.TestCase):
+    def test_json_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.as_json({'a': 'x'}), '{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': {'b': '\udfff'}}):
+            with self.assertRaises(ValueError):
+                packet.as_json(bad)
+
 if __name__ == '__main__':
     unittest.main()
 
