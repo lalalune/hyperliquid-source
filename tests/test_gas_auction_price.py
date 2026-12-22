@@ -42,6 +42,21 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+    def test_reset_used_exact_heap_count(self):
+        memory = packet.Memory(None)
+        memory.heap[0] = 0
+        memory.reset(4)
+        self.assertEqual(memory.heap[:4], bytes([packet.STACK_MARK]) * 4)
+        memory.reset()
+        self.assertEqual(len(memory.heap), packet.HEAP_SIZE)
+
+        class SneakyUsed(int):
+            pass
+
+        for used in (True, SneakyUsed(4), 1.0, -1, packet.HEAP_SIZE + 1):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.Memory(None).reset(used)
+
 
 if __name__ == '__main__':
     unittest.main()
