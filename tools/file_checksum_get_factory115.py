@@ -170,8 +170,56 @@ def file_offset(secs, va, size):
 
 # --- Singleton getter: model (transliteration) vs reference ---
 
+_MASK32 = (1 << 32) - 1
+_STATE_KEYS = frozenset(('guard', 'static_ptr', 'static_pi', 'use_count',
+                         'weak_count', 'live_copies', 'init_runs',
+                         'threaded'))
+
+
+def _validate_state(state):
+    """Refuse state spellings no native storage can hold.
+
+    The guard and the thread flag are single bytes, the counts are
+    dwords, and ``threaded`` is the model's exact-bool spelling of
+    that flag byte. Without this, guard=256 (a byte value of 0,
+    which must initialise) skipped init, threaded=256 selected the
+    plain increment a zero flag byte never selects, a float/int-
+    subclass guard aliased the byte test, and counts grew past
+    dword width. Validation runs before any mutation.
+    """
+    if type(state) is not dict or set(state) != _STATE_KEYS or any(
+            type(key) is not str for key in state):
+        raise ValueError('state must be an exact state dict')
+    if type(state['guard']) is not int or not 0 <= state['guard'] <= 0xFF:
+        raise ValueError('guard must be an exact byte')
+    if type(state['threaded']) is not bool:
+        raise ValueError('threaded must be an exact bool')
+    ptr, pi = state['static_ptr'], state['static_pi']
+    if not ((ptr is None and pi is None) or (
+            type(ptr) is str and ptr == 'A'
+            and type(pi) is str and pi == 'B')):
+        raise ValueError('static pair must be (None, None) or (A, B)')
+    for name in ('use_count', 'weak_count'):
+        if type(state[name]) is not int or not 0 <= state[name] <= _MASK32:
+            raise ValueError(name + ' must be an exact dword')
+    for name in ('live_copies', 'init_runs'):
+        if type(state[name]) is not int or state[name] < 0:
+            raise ValueError(name + ' must be an exact non-negative int')
+    return state
+
+
+def _validate_ops(ops):
+    # Only 'G' (get) and 'R' (release) exist; anything else used to
+    # fall into the release arm, so 'GX' silently released a copy.
+    if type(ops) is not str or any(op not in 'GR' for op in ops):
+        raise ValueError("ops must be an exact str over 'G' and 'R'")
+    return ops
+
+
 def fresh_state(threaded=False):
     """The static storage at load: guard 0, both shared_ptr words 0."""
+    if type(threaded) is not bool:
+        raise ValueError('threaded must be an exact bool')
     return {'guard': 0, 'static_ptr': None, 'static_pi': None,
             'use_count': 0, 'weak_count': 0, 'live_copies': 0,
             'init_runs': 0, 'threaded': threaded}
@@ -179,6 +227,8 @@ def fresh_state(threaded=False):
 
 def initialised_state(live=0, threaded=False):
     """A state as if init already ran, with ``live`` copies outstanding."""
+    if type(live) is not int or not 0 <= live < _MASK32:
+        raise ValueError('live must be an exact int below dword width')
     state = fresh_state(threaded)
     state['guard'] = 1
     state['static_ptr'] = 'A'
@@ -204,6 +254,7 @@ def defensive_empty_state(threaded=False):
 
 def run_init(state):
     """The init path at 0x61cd670: allocate and wire A and B."""
+    _validate_state(state)
     state['static_ptr'] = 'A'
     state['static_pi'] = 'B'
     state['use_count'] = 1
@@ -220,6 +271,7 @@ def call_getter_model(state):
     (the lock addl at 0x61cd660), 'plain' when it is nonzero (the
     addl at 0x61cd64c), and None when no increment runs.
     """
+    _validate_state(state)
     init_ran = False
     if state['guard'] == 0:
         # __cxa_guard_acquire returns nonzero exactly when this call
@@ -233,7 +285,8 @@ def call_getter_model(state):
     form = None
     if pi is not None:
         form = 'plain' if state['threaded'] else 'lock'
-        state['use_count'] += 1
+        # addl on the low dword of the counts word wraps at 32 bits.
+        state['use_count'] = (state['use_count'] + 1) & _MASK32
         state['live_copies'] += 1
     return (ptr, pi, state['use_count'], init_ran, form)
 
@@ -245,26 +298,30 @@ def release_copy_model(state):
     can never be the last use while the static lives; use_count
     bottoms out at 1.
     """
+    _validate_state(state)
     if state['live_copies'] <= 0:
         raise ValueError('release with no live copy')
-    state['use_count'] -= 1
+    state['use_count'] = (state['use_count'] - 1) & _MASK32
     state['live_copies'] -= 1
     return state['use_count']
 
 
 def call_getter_reference(state):
     """Independent reference: closed form over (initialised, live)."""
+    _validate_state(state)
     if state['static_pi'] is None:
         if state['guard'] == 0:
             return ('A', 'B', 2, True,
                     'plain' if state['threaded'] else 'lock')
         return (None, None, 0, False, None)
-    return ('A', 'B', state['use_count'] + 1, False,
+    return ('A', 'B', (state['use_count'] + 1) & _MASK32, False,
             'plain' if state['threaded'] else 'lock')
 
 
 def run_sequence_model(initial, ops):
     """Run an op sequence ('G' = get, 'R' = release) with the model."""
+    _validate_state(initial)
+    _validate_ops(ops)
     state = dict(initial)
     trace = []
     for op in ops:
@@ -280,6 +337,8 @@ def run_sequence_model(initial, ops):
 
 def run_sequence_reference(initial, ops):
     """Run the same sequence with the closed-form reference."""
+    _validate_state(initial)
+    _validate_ops(ops)
     state = dict(initial)
     trace = []
     for op in ops:
@@ -295,13 +354,13 @@ def run_sequence_reference(initial, ops):
                 state['guard'] = 1
                 use = 2
             if pi is not None:
-                state['use_count'] += 1
+                state['use_count'] = (state['use_count'] + 1) & _MASK32
                 state['live_copies'] += 1
             trace.append(('G', ptr, pi, use, init_ran, form))
         else:
             if state['live_copies'] <= 0:
                 raise ValueError('release with no live copy')
-            state['use_count'] -= 1
+            state['use_count'] = (state['use_count'] - 1) & _MASK32
             state['live_copies'] -= 1
             trace.append(('R', state['use_count'], state['live_copies']))
     return {'trace': trace, 'final_use': state['use_count'],
