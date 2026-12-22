@@ -154,12 +154,23 @@ class Image:
 
 
 def modrm_length(data, p):
+    # The ModRM byte is read from the exact target image at an exact
+    # offset: a list/bytearray or a bool/int-subclass/negative offset
+    # must refuse instead of aliasing a byte the image never carried
+    # at that position, and a truncated SIB byte is a refusal, not
+    # an IndexError escaping the validator's ToolError channel.
+    if type(data) is not bytes:
+        fail("modrm data is not exact bytes: %r" % (type(data),))
+    if type(p) is not int or not 0 <= p < len(data):
+        fail("modrm offset is not an in-range exact integer: %r" % (p,))
     modrm = data[p]
     mod, rm = modrm >> 6, modrm & 7
     length = 1
     if mod == 3:
         return length
     if rm == 4:
+        if p + 1 >= len(data):
+            fail("truncated SIB byte after ModRM at %d" % p)
         length += 1
         if mod == 0 and data[p + 1] & 7 == 5:
             length += 4
