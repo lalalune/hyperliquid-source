@@ -151,6 +151,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 ARTIFACT_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 MAIN_START, MAIN_END = 0x5E5A000, 0x5E5A151
 COLD_START, COLD_END = 0x5E59FD4, 0x5E59FFF
@@ -221,6 +227,7 @@ class ValidateOptionsThrow(Exception):
 
 def _state_id(message):
     """Deterministic heap id for a Status state_ buffer."""
+    _require_fields('hashlib')
     return "state:" + hashlib.sha256(message.encode()).hexdigest()[:16]
 
 
@@ -244,15 +251,18 @@ class Status:
 
     @classmethod
     def error(cls, code_name, message, subcode=0):
+        _require_fields('CODE')
         return cls(CODE[code_name], subcode, message)
 
     def is_ok(self):
         return self.code == 0
 
     def state_id(self):
+        _require_fields('_state_id')
         return None if self.state is None else _state_id(self.state)
 
     def image(self):
+        _require_fields('struct')
         buf = bytearray(16)
         struct.pack_into("<I", buf, 0, self.code)
         struct.pack_into("<H", buf, 4, self.subcode)
@@ -261,16 +271,19 @@ class Status:
         return bytes(buf)
 
     def as_dict(self):
+        _require_fields('CODE_NAME')
         return {"code": self.code,
                 "code_name": CODE_NAME.get(self.code, "?"),
                 "subcode": self.subcode, "state": self.state}
 
     def __eq__(self, other):
+        _require_fields('Status')
         return isinstance(other, Status) and \
             (self.code, self.subcode, self.state) == \
             (other.code, other.subcode, other.state)
 
     def __repr__(self):
+        _require_fields('CODE_NAME')
         return "Status(%s, sub=%d, state=%r)" % (
             CODE_NAME.get(self.code, self.code), self.subcode, self.state)
 
@@ -280,6 +293,7 @@ def move_status(dst, src, freed):
     0x5e5a0f3..0x5e5a139): copy code u32 + subcode u16 + state_ ptr
     from src into dst, zero src, then delete[] dst's OLD state_ if
     it was non-null (recorded in `freed`)."""
+    _require_fields('_state_id')
     old_state = dst.state
     dst.code, dst.subcode, dst.state = src.code, src.subcode, src.state
     src.code, src.subcode, src.state = 0, 0, None
@@ -340,6 +354,7 @@ def validate_db_options_reference(db_options):
     db/db_impl/db_impl_open.cc:392-484 (meta/rocksdb v8.1.1, read
     live this cycle), in order, with the upstream messages quoted
     verbatim. Returns a Status; never raises."""
+    _require_fields('Status')
     if len(db_options["db_paths"]) > 4:
         return Status.error(
             "kNotSupported",
@@ -394,6 +409,7 @@ def _check_compression_supported(cf_options, supported,
     `supported` is the set of linked compression types -- an
     explicit model input, not a binary claim. Messages quoted
     verbatim from the upstream read."""
+    _require_fields('Status')
     if cf_options["compression_per_level"]:
         for level in cf_options["compression_per_level"]:
             if level not in supported:
@@ -438,6 +454,7 @@ def _check_concurrent_writes_supported(cf_options):
     The inplace-update message is quoted verbatim; the memtable
     message is model wording (the upstream read's rendering drops
     a word there)."""
+    _require_fields('Status')
     if cf_options["inplace_update_support"]:
         return Status.error(
             "kInvalidArgument",
@@ -455,6 +472,7 @@ def _check_concurrent_writes_supported(cf_options):
 def _check_cf_paths_supported(db_options, cf_options):
     """Upstream CheckCFPathsSupported (db/column_family.cc); messages
     quoted verbatim."""
+    _require_fields('Status')
     style = cf_options["compaction_style"]
     if style not in ("kCompactionStyleUniversal", "kCompactionStyleLevel"):
         if len(cf_options["cf_paths"]) > 1:
@@ -483,6 +501,7 @@ def validate_cf_options_reference(db_options, cf_options, supported=None,
     quoted verbatim; the unordered_write and periodic-compaction
     messages are model wording (the upstream read cut them off).
     Returns a Status; never raises."""
+    _require_fields('COMPRESSION_TYPES', 'K_DEFAULT_TTL', 'K_MAX_UINT64', 'Status', '_check_cf_paths_supported', '_check_compression_supported', '_check_concurrent_writes_supported')
     if supported is None:
         supported = set(COMPRESSION_TYPES)
     s = _check_compression_supported(
@@ -554,6 +573,7 @@ def validate_options(db_options, descriptors,
     mismatch at the return path (__stack_chk_fail). `trace`, when
     given, records the freed state_ ids in order.
     Returns the resulting Status."""
+    _require_fields('BadAlloc', 'StackCheckFailed', 'Status', 'ValidateOptionsThrow', '_state_id', 'move_status', 'validate_cf_options_reference', 'validate_db_options_reference')
     if cf_validate is None:
         cf_validate = validate_cf_options_reference
     if db_validate is None:
@@ -596,6 +616,7 @@ def validate_options(db_options, descriptors,
 # ---------------------------------------------------------------- cases
 
 def _jsonable(value):
+    _require_fields('_jsonable')
     if isinstance(value, bytes):
         return {"bytes_hex": value.hex()}
     if isinstance(value, dict):
@@ -606,6 +627,7 @@ def _jsonable(value):
 
 
 def _unjsonable(value):
+    _require_fields('_unjsonable')
     if isinstance(value, dict) and set(value) == {"bytes_hex"}:
         return bytes.fromhex(value["bytes_hex"])
     if isinstance(value, dict):
@@ -668,18 +690,21 @@ _DB_FAIL_VARIANTS = [
 
 
 def _db_options_with(overrides):
+    _require_fields('default_db_options')
     opts = default_db_options()
     opts.update(overrides)
     return opts
 
 
 def _cf_options_with(overrides):
+    _require_fields('default_cf_options')
     opts = default_cf_options()
     opts.update(overrides)
     return opts
 
 
 def _status_dict(status):
+    _require_fields('CODE_NAME')
     return {"code": status.code, "code_name": CODE_NAME[status.code],
             "subcode": status.subcode, "state": status.state,
             "image_hex": status.image().hex()}
@@ -687,6 +712,7 @@ def _status_dict(status):
 
 def run_case(inputs):
     """Run one case and return the expected outputs."""
+    _require_fields('BadAlloc', 'COLD_BODY_SHA256', 'COLD_LSDA_HEX', 'COMPRESSION_TYPES', 'ColumnFamilyDescriptor', 'MAIN_BODY_SHA256', 'MAIN_LSDA_HEX', 'MAIN_SOURCE_SHA256', 'StackCheckFailed', 'Status', 'ValidateOptionsThrow', '_cf_options_with', '_db_options_with', '_status_dict', 'hashlib', 'move_status', 'validate_cf_options_reference', 'validate_db_options_reference', 'validate_options')
     group = inputs["group"]
     if group == "loop":
         db_opts = _db_options_with(inputs.get("db_overrides", {}))
@@ -805,6 +831,7 @@ _NAME_POOL = ["default", "cf-a", "cf-b", "user-cf-01", "x" * 32, ""]
 
 
 def _gen_group(rng, group, n):
+    _require_fields('CALLER_SITE', 'COMPRESSION_TYPES', '_CF_FAIL_VARIANTS', '_DB_FAIL_VARIANTS', '_NAME_POOL', 'run_case')
     rows = []
     for i in range(n):
         case_id = "%s-%03d" % (group, i)
@@ -902,6 +929,7 @@ def _gen_group(rng, group, n):
 
 
 def write_cases():
+    _require_fields('CASES', '_gen_group', 'json', 'random')
     all_rows = []
     for gi, group in enumerate(["loop", "move", "throw", "bindings"]):
         rng = random.Random(115000 + gi)
@@ -917,6 +945,7 @@ def write_cases():
 
 
 def verify_cases():
+    _require_fields('CASES', 'json', 'run_case')
     rows = []
     with open(CASES) as fh:
         header = fh.readline().rstrip("\n").split("\t")
@@ -941,6 +970,7 @@ def verify_cases():
 # ---------------------------------------------------------------- live
 
 def _bin_path():
+    _require_fields('ARTIFACT_SHA256', 'Path', 'hashlib')
     for path in (Path(__file__).resolve().parents[1] / 'artifacts' / 'node' / '115' / 'hl-node',):
         data = open(path, "rb").read()
         if hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256:
@@ -949,6 +979,7 @@ def _bin_path():
 
 
 def _sections(data):
+    _require_fields('_bin_path', 'subprocess')
     out = subprocess.check_output(
         ["readelf", "-lW", str(_bin_path())]).decode()
     secs = {}
@@ -967,10 +998,12 @@ def _va2off(secs, va):
 
 
 def _read_va(data, secs, va, size):
+    _require_fields('_va2off')
     return data[_va2off(secs, va):_va2off(secs, va) + size]
 
 
 def _fde_hashes(data, secs):
+    _require_fields('COLD_BODY_SHA256', 'COLD_END', 'COLD_LSDA_HEX', 'COLD_LSDA_VA', 'COLD_START', 'MAIN_BODY_SHA256', 'MAIN_END', 'MAIN_LSDA_HEX', 'MAIN_LSDA_VA', 'MAIN_SOURCE_SHA256', 'MAIN_START', 'Path', '_read_va', 'hashlib')
     legs = []
     main = _read_va(data, secs, MAIN_START, MAIN_END - MAIN_START)
     legs.append(("main body hash",
@@ -1005,6 +1038,7 @@ def _fde_hashes(data, secs):
 
 
 def _disasm(data, secs, start, end):
+    _require_fields('_bin_path', 'subprocess')
     out = subprocess.check_output(
         ["objdump", "-d", "--start-address=0x%x" % start,
          "--stop-address=0x%x" % end, str(_bin_path())]).decode()
@@ -1012,6 +1046,7 @@ def _disasm(data, secs, start, end):
 
 
 def _engine_calls():
+    _require_fields('COLD_END', 'COLD_START', 'MAIN_END', 'MAIN_START', '_bin_path', '_disasm', '_sections')
     data = open(_bin_path(), "rb").read()
     secs = _sections(data)
     legs = []
@@ -1056,6 +1091,7 @@ def _engine_calls():
 
 
 def _caller_scan():
+    _require_fields('MAIN_START', 'PACKET', '_bin_path', 'sys')
     sys.path.insert(0, str(PACKET))
     import census as census_mod
     data = open(_bin_path(), "rb").read()
@@ -1074,6 +1110,7 @@ def _caller_scan():
 
 
 def live_engine_check():
+    _require_fields('CALLER_SITE', 'CODE', 'ColumnFamilyDescriptor', '_bin_path', '_caller_scan', '_cf_options_with', '_engine_calls', '_fde_hashes', '_sections', 'default_db_options', 'validate_options')
     data = open(_bin_path(), "rb").read()
     secs = _sections(data)
     legs = []

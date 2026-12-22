@@ -335,5 +335,18 @@ class BindingsTest(unittest.TestCase):
         self.assertTrue(m.verify_cases())
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('hashlib', lambda: m._state_id('x')), ('CODE', lambda: m.Status.error('kInvalidArgument', 'x')), ('struct', lambda: m.Status.ok().image()), ('CODE_NAME', lambda: m.Status.ok().as_dict()), ('json', lambda: m.verify_cases()), ('CASES', lambda: m.verify_cases()), ('Path', lambda: m._bin_path())]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
 if __name__ == "__main__":
     unittest.main()
