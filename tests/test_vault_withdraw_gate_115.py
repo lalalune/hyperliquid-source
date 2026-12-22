@@ -303,5 +303,37 @@ class Surrogate0315Test(unittest.TestCase):
             T.memcmp_result(b'a', '\ud800')
         self.assertEqual(T.memcmp_result(b'\x02', b'\x01'), 1)
         self.assertEqual(T.memcmp_result(bytearray(b'a'), b'a'), 0)
+
+
+
+class ExactStoredFieldControls(unittest.TestCase):
+    def test_shadowed_or_dict_stored_slots_refuse(self):
+        # A class attribute shadowing the tag slot, or a tag
+        # parked in a subclass __dict__ beside the unset slot,
+        # supplied the field to spec_gate through attribute
+        # lookup; a plain object crashed raw on the fee read.
+        # Exact stored slots behave the same.
+        class Shadow(T.Case):
+            tag = 1
+
+        class DictCase(T.Case):
+            pass
+
+        case = T.fresh_case(default_fee=5)
+        self.assertEqual(T.spec_gate(case, {}),
+                         (("err", 0xB), [("fee", bytes(range(1, 21)).hex())]))
+        case = T.fresh_case(default_fee=5)
+        case.__class__ = Shadow
+        del case.tag
+        with self.assertRaises(ValueError):
+            T.spec_gate(case, {})
+        case = T.fresh_case(default_fee=5)
+        case.__class__ = DictCase
+        del case.tag
+        case.__dict__["tag"] = 1
+        with self.assertRaises(ValueError):
+            T.spec_gate(case, {})
+        with self.assertRaises(ValueError):
+            T.spec_gate(object(), {})
 if __name__ == "__main__":
     unittest.main()
