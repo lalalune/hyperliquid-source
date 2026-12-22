@@ -356,6 +356,38 @@ class TestNullPairFlagUnread(unittest.TestCase):
         holder = Holder([el(0, 0x8000)], flag=0)
         self.assertEqual(check(holder), ([el(0, 0x8000)], 0, True))
 
+    def test_lying_metaclass_range_refused(self):
+        # Tuple membership compared type(value) with ==, so a
+        # list/tuple subclass whose metaclass __eq__ always
+        # returns True passed the exact list/tuple gate.
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+
+            __hash__ = type.__hash__
+
+        class EvilList(list, metaclass=LyingMeta):
+            pass
+
+        class EvilTuple(tuple, metaclass=LyingMeta):
+            pass
+
+        for bad in (EvilList([el(0, 0x8000)]),
+                    EvilTuple([el(0, 0x8000)])):
+            with self.assertRaises(ValueError):
+                evaluate_range(bad)
+            with self.assertRaises(ValueError):
+                sum_second_fields(bad)
+            with self.assertRaises(ValueError):
+                reverse_in_place(bad)
+            with self.assertRaises(ValueError):
+                Holder(bad, flag=1)
+            with self.assertRaises(ValueError):
+                check(Holder(None, flag=0), global_pair=bad)
+        # Exact list/tuple ranges still evaluate as before.
+        self.assertTrue(evaluate_range([el(0, 0x8000)]))
+        self.assertTrue(evaluate_range((el(0, 0x8000),)))
+
 
 if __name__ == "__main__":
     unittest.main()
