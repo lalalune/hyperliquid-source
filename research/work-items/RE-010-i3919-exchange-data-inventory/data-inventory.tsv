@@ -1,9 +1,9 @@
 address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared	exchange_users_uncompared	other_users	other_owners	all_users_compared
-0x4325c4	20	.rodata	binary data, referenced	20	equal	RE-002 build	shared	125	24	2354	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,evm-rpc,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,staking/vendored-crates,storage,transport,vaults	no
-0x43351a	22	.rodata	binary data, referenced	22	equal	RE-002 build	shared	142	24	2651	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,constants/vendored-crates,dex-registry,evm,evm-rpc,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,staking/vendored-crates,storage,storage/vendored-crates,transport,vaults	no
+0x4325c4	20	.rodata	binary data, referenced	20	equal	RE-002 build	shared	126	28	2349	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,evm-rpc,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,staking/vendored-crates,storage,transport,vaults	no
+0x43351a	22	.rodata	binary data, referenced	22	equal	RE-002 build	shared	143	28	2646	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,constants/vendored-crates,dex-registry,evm,evm-rpc,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,staking/vendored-crates,storage,storage/vendored-crates,transport,vaults	no
 0x43d137	4	.rodata	binary data, referenced	0	open		shared	1	0	2	(uncompared)	no
 0x4481b6	32	.rodata	binary data, referenced	0	open		exclusive	0	3	0		no
-0x44f07a	30	.rodata	binary data, referenced	30	equal	RE-002 build	shared	16	1	30562	(uncompared),action-wire,action-wire/vendored-crates,assets,consensus,dex-registry,dex-registry/vendored-crates,evm,evm/vendored-crates,fees,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,vaults	no
+0x44f07a	30	.rodata	binary data, referenced	30	equal	RE-002 build	shared	18	1	30560	(uncompared),action-wire,action-wire/vendored-crates,assets,consensus,dex-registry,dex-registry/vendored-crates,evm,evm/vendored-crates,fees,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,vaults	no
 0x450170	16	.rodata	constant loaded by code	16	equal	RE-002 build	shared	3	11	546	(uncompared),abci,action-dispatch,assets,bridge,constants/vendored-crates,dex-registry,evm-rpc,fees,foundation,foundation/rust-std,foundation/vendored-crates,info-api,l1-shared,node-runtime,orderbook,risk,staking,transport,transport/rust-alloc,transport/rust-core	no
 0x450220	16	.rodata	constant loaded by code	16	equal	RE-002 build	shared	3	0	2	foundation/vendored-crates	yes
 0x450260	16	.rodata	constant loaded by code	0	open		exclusive	5	0	0		yes
@@ -72,7 +72,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x453870	16	.rodata	constant loaded by code	0	open		exclusive	5	0	0		yes
 0x453880	16	.rodata	constant loaded by code	0	open		exclusive	5	0	0		yes
 0x453890	16	.rodata	constant loaded by code	0	open		exclusive	0	3	0		no
-0x453ae0	16	.rodata	constant loaded by code	0	open		shared	0	7	5	(uncompared)	no
+0x453ae0	16	.rodata	constant loaded by code	0	open		exclusive	0	12	0		no
 0x453ba0	16	.rodata	constant loaded by code	16	equal	RE-002 build	shared	3	0	2	foundation/vendored-crates	yes
 0x453c60	16	.rodata	constant loaded by code	16	equal	RE-002 build	shared	3	0	2	foundation/vendored-crates	yes
 0x453cb0	16	.rodata	constant loaded by code	0	open		shared	5	0	1	node-runtime	yes
@@ -120,7 +120,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x456810	16	.rodata	constant loaded by code	0	open		exclusive	5	0	0		yes
 0x456ab0	16	.rodata	text, length from a slice	16	equal	RE-002 build	shared	15	0	11	action-wire,foundation/vendored-crates	yes
 0x457960	32	.rodata	text, referenced	0	open		exclusive	2	0	0		yes
-0x457ee0	32	.rodata	text, referenced	32	equal	RE-002 build	shared	2	0	36	(uncompared),bridge,consensus,consensus/rust-alloc,foundation,foundation/rust-alloc,l1-shared,node-runtime,orderbook,staking,transport/rust-alloc	no
+0x457ee0	32	.rodata	text, referenced	32	equal	RE-002 build	shared	2	0	36	(uncompared),assets,bridge,consensus,consensus/rust-alloc,foundation,foundation/rust-alloc,l1-shared,node-runtime,orderbook,staking,transport/rust-alloc	no
 0x457f80	8	.rodata	zero bytes, referenced	8	equal	RE-002 build	shared	0	2	18	(uncompared),foundation/rust-core,foundation/vendored-crates	no
 0x458500	32	.rodata	text, referenced	0	open		exclusive	1	0	0		yes
 0x458cd8	8	.rodata	constant loaded by code	0	open		shared	0	2	13	(uncompared),consensus/rust-alloc,transport	no
@@ -152,7 +152,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x4596a8	8	.rodata	text, length from a slice	8	equal	RE-002 build	shared	3	0	13	(uncompared),action-wire,foundation/vendored-crates	no
 0x459730	8	.rodata	text, referenced	8	equal	RE-002 build	shared	1	0	11	abci,l1-shared	yes
 0x459808	8	.rodata	constant loaded by code	8	equal	RE-002 build	shared	0	9	55	(uncompared),assets,fees,foundation/compiler-builtins,risk,vaults	no
-0x459810	8	.rodata	text, referenced	0	open		shared	0	3	8	(uncompared),abci	no
+0x459810	8	.rodata	text, referenced	0	open		shared	0	6	5	(uncompared),abci,info-api	no
 0x459918	8	.rodata	text, length from a slice	8	equal	RE-002 build	shared	15	0	3	action-wire	yes
 0x4599a0	8	.rodata	constant loaded by code	0	open		shared	0	7	70	(uncompared),action-dispatch,assets,dex-registry,foundation,foundation/native-libraries,info-api,transport	no
 0x459a20	8	.rodata	constant loaded by code	0	open		shared	0	2	1	(uncompared)	no
@@ -163,8 +163,10 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x459bf8	8	.rodata	text, length from a slice	8	equal	RE-002 build	shared	5	0	30	(uncompared),abci,action-wire/vendored-crates,consensus/vendored-crates,dex-registry,foundation/vendored-crates,risk	no
 0x459c78	8	.rodata	text, referenced	8	equal	RE-002 build	shared	1	0	25	(uncompared),abci,action-dispatch/vendored-crates,foundation,l1-shared	no
 0x459ca0	8	.rodata	text, referenced	0	open		shared	1	0	2	(uncompared),abci	no
+0x459e28	4	.rodata	text, referenced	0	open		shared	0	5	6	abci,foundation/vendored-crates	no
 0x459e64	4	.rodata	text, referenced	0	open		shared	3	5	3	(uncompared),abci	no
 0x459e8c	4	.rodata	text, length from a slice	4	equal	RE-002 build	shared	5	0	99	(uncompared),abci,action-wire,consensus,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk	no
+0x459e98	4	.rodata	text, referenced	0	open		shared	0	5	6	abci,foundation/vendored-crates	no
 0x459eb8	4	.rodata	text, referenced	0	open		shared	5	5	1	(uncompared)	no
 0x459ebc	4	.rodata	text, referenced	0	open		shared	2	5	4	abci,foundation/vendored-crates	no
 0x459ef4	4	.rodata	text, length from a slice	4	equal	RE-002 build	shared	2	0	22	(uncompared),abci,foundation/vendored-crates,info-api,risk,risk/vendored-crates	no
@@ -172,8 +174,8 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x459f00	4	.rodata	text, referenced	4	equal	RE-002 build	shared	2	3	6	abci,assets	no
 0x459f34	4	.rodata	text, referenced	0	open		shared	5	5	1	(uncompared)	no
 0x459f58	4	.rodata	text, referenced	4	equal	RE-002 build	shared	2	3	6	abci,assets	no
-0x459f78	4	.rodata	text, referenced	4	equal	RE-002 build	shared	10	0	303	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,fees,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,staking,vaults	no
-0x459fa4	4	.rodata	text, length from a slice	4	equal	RE-002 build	shared	3	0	284	(uncompared),action-dispatch,action-wire,action-wire/vendored-crates,bridge,dex-registry,evm,fees,foundation,foundation/vendored-crates,info-api,node-runtime,orderbook,risk,staking	no
+0x459f78	4	.rodata	text, referenced	4	equal	RE-002 build	shared	10	3	300	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,fees,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,staking,vaults	no
+0x459fa4	4	.rodata	text, length from a slice	4	equal	RE-002 build	shared	5	0	282	(uncompared),action-dispatch,action-wire,action-wire/vendored-crates,bridge,dex-registry,evm,fees,foundation,foundation/vendored-crates,info-api,node-runtime,orderbook,risk,staking	no
 0x45a004	4	.rodata	text, length from a slice	4	equal	RE-002 build	shared	5	3	33	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,consensus,foundation/vendored-crates	no
 0x45a090	4	.rodata	text, length from a slice	4	equal	RE-002 build	shared	7	1	24	(uncompared),action-wire,foundation/vendored-crates,l1-shared	no
 0x45a0ac	4	.rodata	text, length from a slice	4	equal	RE-002 build	shared	5	3	33	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,consensus,foundation/vendored-crates	no
@@ -184,7 +186,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x45a184	4	.rodata	text, length from a slice	4	equal	RE-002 build	shared	5	5	22	(uncompared),action-wire,foundation/vendored-crates	no
 0x45a1c0	4	.rodata	text, referenced	0	open		shared	5	5	1	(uncompared)	no
 0x45a1c4	4	.rodata	text, referenced	4	equal	link packets build	shared	7	0	4	(uncompared),abci,foundation	no
-0x464984	12	.rodata	binary data, referenced	0	open		shared	6	20	13	(uncompared),evm	no
+0x464984	12	.rodata	binary data, referenced	0	open		shared	3	25	11	(uncompared),evm,l1-shared	no
 0x465a95	34	.rodata	text, referenced	0	open		shared	0	3	14	(uncompared),abci,fees	no
 0x4679d0	4	.rodata	binary data, referenced	0	open		shared	10	12	110	(uncompared),action-dispatch,assets,bridge,consensus,consensus/rust-alloc,dex-registry,evm,fees,foundation,info-api,l1-shared,staking,transport,vaults	no
 0x4679d4	4	.rodata	binary data, referenced	0	open		shared	10	12	71	(uncompared),assets,bridge,consensus/rust-alloc,dex-registry,evm,fees,info-api,staking,transport	no
@@ -195,6 +197,9 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x4ab67c	88	.rodata	jump table	88	equal	link packets build	exclusive	1	0	0		yes
 0x4abd20	84	.rodata	jump table	84	equal	link packets build	exclusive	1	0	0		yes
 0x4ac108	28	.rodata	jump table	28	equal	RE-002 build	exclusive	1	0	0		yes
+0x4ac3ac	900	.rodata	jump table	0	open		exclusive	0	1	0		no
+0x4ac730	72	.rodata	jump table	0	open		exclusive	0	1	0		no
+0x4ac778	240	.rodata	jump table	0	open		exclusive	0	1	0		no
 0x4be02c	900	.rodata	jump table	0	open		exclusive	0	1	0		no
 0x4be3b0	72	.rodata	jump table	0	open		exclusive	0	1	0		no
 0x4be3f8	900	.rodata	jump table	0	open		exclusive	0	1	0		no
@@ -335,7 +340,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x5c87d4	1	.rodata	text, referenced	1	equal	RE-002 build	shared	3	0	38	(uncompared),action-wire,action-wire/vendored-crates,assets,bridge,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,orderbook,risk,vaults	no
 0x5c8839	1	.rodata	text, referenced	1	equal	RE-002 build	shared	1	0	21	(uncompared),action-wire,action-wire/vendored-crates,assets,dex-registry,evm,fees/vendored-crates,foundation,foundation/vendored-crates,staking,vaults	no
 0x5c8840	12	.rodata	binary data, referenced	12	equal	link packets build	exclusive	2	0	0		yes
-0x5c898f	1	.rodata	text, referenced	1	equal	RE-002 build	shared	2	0	6	(uncompared),foundation/vendored-crates,orderbook,risk,vaults	no
+0x5c898f	1	.rodata	text, referenced	1	equal	RE-002 build	shared	2	0	6	foundation,foundation/vendored-crates,orderbook,risk,vaults	yes
 0x5c8990	1	.rodata	text, referenced	1	equal	RE-002 build	shared	1	1	25	(uncompared),action-wire,action-wire/vendored-crates,assets,fees,fees/vendored-crates,foundation,foundation/vendored-crates,node-runtime,orderbook,vaults	no
 0x5c8991	1	.rodata	text, referenced	1	equal	RE-002 build	shared	4	1	12	(uncompared),action-wire,foundation,foundation/vendored-crates,node-runtime,orderbook	no
 0x5c8992	1	.rodata	text, referenced	1	equal	RE-002 build	shared	3	1	30	(uncompared),action-wire,action-wire/vendored-crates,assets,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,orderbook,transport,vaults	no
@@ -424,8 +429,64 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x5ca587	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x5ca58a	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x5ca58d	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
-0x5ca590	3	.rodata	text, referenced	0	open		shared	0	1	1	(uncompared)	no
+0x5ca590	3	.rodata	text, referenced	0	open		exclusive	0	2	0		no
 0x5cae97	1	.rodata	text, referenced	1	equal	link packets build	exclusive	1	0	0		yes
+0x5cb18b	5	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb190	9	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb199	10	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb1a3	13	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb1b0	24	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb1c8	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb1dc	19	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb1ef	19	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb202	7	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb209	7	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb210	9	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb219	21	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb22e	30	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb24c	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb263	51	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb296	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb2aa	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb2be	22	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb2d4	17	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb2e5	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb2f9	36	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb31d	24	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb335	14	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb343	13	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb350	15	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb35f	33	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb380	30	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb39e	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb3a1	26	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb3bb	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb3d2	28	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb3ee	9	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb3f7	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb3fa	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb411	17	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb422	17	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb433	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb447	28	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb463	11	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb46e	25	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb487	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb49b	14	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb4a9	19	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb4bc	24	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb4d4	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb4e8	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb4eb	13	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb4f8	31	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb517	27	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb532	31	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb551	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb568	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb56b	2	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb56d	2	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb56f	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5cb572	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x5cb853	3	.rodata	text, referenced	3	equal	RE-002 build	shared	0	1	1	foundation	no
 0x5cb87f	1	.rodata	text, referenced	1	equal	RE-002 build	exclusive	2	0	0		yes
 0x5cb8a3	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
@@ -446,6 +507,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x5cb940	3	.rodata	text, referenced	3	equal	RE-002 build	exclusive	1	0	0		yes
 0x5cca51	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x5ccf8c	10	.rodata	text, referenced	10	equal	RE-002 build	exclusive	1	0	0		yes
+0x5cf2cc	240	.rodata	jump table	0	open		exclusive	0	1	0		no
 0x5d00dc	192	.rodata	jump table	192	equal	RE-002 build	exclusive	1	0	0		yes
 0x5d019c	192	.rodata	jump table	192	equal	RE-002 build	exclusive	1	0	0		yes
 0x5d025c	52	.rodata	jump table	0	open		exclusive	0	1	0		no
@@ -536,9 +598,65 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x5d3c07	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x5d3c0a	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x5d3c0d	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
-0x5d3c10	3	.rodata	text, referenced	0	open		shared	0	1	1	(uncompared)	no
+0x5d3c10	3	.rodata	text, referenced	0	open		exclusive	0	2	0		no
 0x5d3ea2	9	.rodata	text, referenced	9	equal	RE-002 build	shared	1	0	2	action-wire/vendored-crates	yes
 0x5d44af	14	.rodata	text, referenced	14	equal	RE-002 build	exclusive	2	0	0		yes
+0x5d4807	5	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d480c	9	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4815	10	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d481f	13	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d482c	24	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4844	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4858	19	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d486b	19	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d487e	7	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4885	7	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d488c	9	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4895	21	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d48aa	30	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d48c8	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d48df	51	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4912	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4926	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d493a	22	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4950	17	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4961	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4975	36	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4999	24	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d49b1	14	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d49bf	13	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d49cc	15	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d49db	33	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d49fc	30	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4a1a	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4a1d	26	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4a37	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4a4e	28	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4a6a	9	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4a73	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4a76	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4a8d	17	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4a9e	17	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4aaf	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4ac3	28	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4adf	11	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4aea	25	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4b03	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4b17	14	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4b25	19	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4b38	24	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4b50	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4b64	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4b67	13	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4b74	31	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4b93	27	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4bae	31	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4bcd	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4be4	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4be7	2	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4be9	2	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4beb	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x5d4bee	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x5d4e9d	3	.rodata	text, referenced	0	open		shared	0	1	1	assets	no
 0x5d4ec9	1	.rodata	text, referenced	1	equal	link packets build	exclusive	2	0	0		yes
 0x5d4eed	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
@@ -622,13 +740,14 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x5f0b98	32	.rodata	jump table	0	open		exclusive	1	0	0		yes
 0x5f0bb8	32	.rodata	jump table	0	open		exclusive	1	0	0		yes
 0x5f17af	10	.rodata	text, referenced	10	equal	RE-002 build	shared	1	0	6	(uncompared),action-wire,action-wire/vendored-crates,foundation,foundation/vendored-crates	no
-0x5f1876	3	.rodata	text, referenced	3	equal	RE-002 build	shared	2	0	15	(uncompared),foundation,foundation/vendored-crates,risk,vaults	no
+0x5f1876	3	.rodata	text, referenced	3	equal	RE-002 build	shared	2	1	14	(uncompared),foundation,foundation/vendored-crates,risk,vaults	no
 0x5f209b	7	.rodata	text, referenced	7	equal	RE-002 build	shared	1	1	9	(uncompared),bridge,dex-registry,evm,fees,fees/vendored-crates,foundation/vendored-crates,vaults	no
-0x5f2167	40	.rodata	text, referenced	40	equal	RE-002 build	shared	22	0	907	(uncompared),abci,abci/vendored-crates,action-wire,action-wire/vendored-crates,assets,bridge,dex-registry,dex-registry/vendored-crates,evm,evm-rpc/vendored-crates,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,info-api,l1-shared,node-runtime/vendored-crates,orderbook,risk,staking,transport,vaults	no
+0x5f2167	40	.rodata	text, referenced	40	equal	RE-002 build	shared	23	0	906	(uncompared),abci,abci/vendored-crates,action-wire,action-wire/vendored-crates,assets,bridge,dex-registry,dex-registry/vendored-crates,evm,evm-rpc/vendored-crates,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,info-api,l1-shared,node-runtime/vendored-crates,orderbook,risk,staking,transport,vaults	no
 0x5f21ca	43	.rodata	text, referenced	0	open		shared	0	2	8	(uncompared)	no
 0x5f29f4	20	.rodata	jump table	20	equal	RE-002 build	exclusive	1	0	0		yes
-0x5f3edb	3	.rodata	text, referenced	3	equal	RE-002 build	shared	2	0	29	(uncompared),assets,evm,foundation,foundation/vendored-crates,staking	no
-0x5f4216	5	.rodata	text, referenced	5	equal	RE-002 build	shared	0	1	5	(uncompared),abci,dex-registry	no
+0x5f3edb	3	.rodata	text, referenced	3	equal	RE-002 build	shared	2	1	28	(uncompared),assets,evm,foundation,foundation/vendored-crates,staking	no
+0x5f419e	11	.rodata	text, referenced	11	equal	RE-002 build	shared	0	1	5	bridge,foundation/vendored-crates,staking	no
+0x5f4216	5	.rodata	text, referenced	5	equal	RE-002 build	shared	0	2	4	(uncompared),abci,dex-registry	no
 0x5f4868	52	.rodata	jump table	52	equal	link packets build	exclusive	1	0	0		yes
 0x5f489c	60	.rodata	jump table	60	equal	link packets build	exclusive	1	0	0		yes
 0x5f48d8	80	.rodata	jump table	80	equal	link packets build	exclusive	1	0	0		yes
@@ -681,7 +800,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x5fea5d	3	.rodata	text, referenced	0	open		shared	1	0	1	abci	yes
 0x5feb06	7	.rodata	text, length from a slice	7	equal	RE-002 build	shared	1	0	3	dex-registry,foundation/vendored-crates	yes
 0x5feb0d	7	.rodata	text, length from a slice	7	equal	RE-002 build	shared	1	0	3	dex-registry,foundation/vendored-crates	yes
-0x5feb29	11	.rodata	text, referenced	11	equal	RE-002 build	shared	0	3	11	(uncompared),assets,dex-registry,evm,foundation,foundation/vendored-crates,staking	no
+0x5feb29	11	.rodata	text, referenced	11	equal	RE-002 build	shared	0	4	10	(uncompared),assets,dex-registry,evm,foundation,foundation/vendored-crates,staking	no
 0x5ff624	5	.rodata	text, length from a slice	0	open		shared	1	0	1	(uncompared)	no
 0x5ff629	15	.rodata	text, length from a slice	0	open		shared	1	0	1	(uncompared)	no
 0x5ff638	12	.rodata	text, length from a slice	0	open		shared	1	0	1	(uncompared)	no
@@ -692,7 +811,6 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x5ff69d	20	.rodata	text, referenced	0	open		shared	1	0	1	l1-shared	yes
 0x5ff6b1	30	.rodata	text, referenced	0	open		exclusive	2	0	0		yes
 0x5ff741	25	.rodata	text, referenced	0	open		shared	1	0	1	(uncompared)	no
-0x5ffaf3	25	.rodata	text, referenced	25	equal	RE-002 build	exclusive	2	0	0		yes
 0x602d1c	20	.rodata	binary data, referenced	0	open		exclusive	1	0	0		yes
 0x604fb8	3	.rodata	text, referenced	0	open		shared	1	0	1	abci	yes
 0x604fbb	3	.rodata	text, referenced	0	open		shared	1	0	1	abci	yes
@@ -718,7 +836,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x60aefc	52	.rodata	jump table	0	open		exclusive	0	1	0		no
 0x60af30	16	.rodata	jump table	0	open		exclusive	0	1	0		no
 0x60b74c	440	.rodata	jump table	440	equal	RE-002 build	exclusive	1	0	0		yes
-0x60c480	1	.rodata	text, referenced	0	open		shared	2	0	12	(uncompared),abci,risk,staking	no
+0x60c480	1	.rodata	text, referenced	0	open		shared	2	0	12	(uncompared),abci,assets,risk,staking	no
 0x60c487	1	.rodata	text, referenced	1	equal	RE-002 build	shared	3	0	9	foundation/vendored-crates,orderbook,risk	yes
 0x60c981	1	.rodata	text, length from a slice	1	equal	RE-002 build	shared	1	0	6	abci,foundation/vendored-crates,staking,vaults	yes
 0x60c983	1	.rodata	text, length from a slice	1	equal	RE-002 build	shared	1	0	8	(uncompared),abci,foundation/vendored-crates,risk,vaults	no
@@ -782,7 +900,9 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x616afe	6	.rodata	text, referenced	0	open		shared	1	0	1	l1-shared	yes
 0x616b04	3	.rodata	text, referenced	0	open		shared	2	0	1	l1-shared	yes
 0x616c4b	6	.rodata	text, referenced	6	equal	RE-002 build	shared	1	0	6	foundation,foundation/vendored-crates,orderbook	yes
-0x617e87	1	.rodata	text, referenced	1	equal	RE-002 build	shared	1	0	14	(uncompared),action-wire,foundation,orderbook,risk	no
+0x616c51	15	.rodata	text, referenced	0	open		shared	1	0	1	orderbook	yes
+0x616c60	7	.rodata	text, referenced	0	open		shared	1	0	1	orderbook	yes
+0x617e87	1	.rodata	text, referenced	1	equal	RE-002 build	shared	2	0	13	(uncompared),action-wire,foundation,orderbook,risk	no
 0x641ae0	1	.rodata	text, referenced	1	equal	link packets build	shared	1	0	11	consensus,fees,info-api,orderbook,staking,vaults	yes
 0x641ae1	6	.rodata	text, referenced	0	open		exclusive	1	0	0		yes
 0x641ae7	13	.rodata	text, referenced	0	open		exclusive	1	0	0		yes
@@ -805,6 +925,9 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x654758	88	.rodata	jump table	88	equal	link packets build	exclusive	1	0	0		yes
 0x654dfc	84	.rodata	jump table	84	equal	link packets build	exclusive	1	0	0		yes
 0x655208	28	.rodata	jump table	28	equal	RE-002 build	exclusive	1	0	0		yes
+0x655454	900	.rodata	jump table	0	open		exclusive	0	1	0		no
+0x6557d8	72	.rodata	jump table	0	open		exclusive	0	1	0		no
+0x655820	240	.rodata	jump table	0	open		exclusive	0	1	0		no
 0x675568	900	.rodata	jump table	900	equal	RE-002 build	exclusive	1	0	0		yes
 0x6758ec	72	.rodata	jump table	72	equal	RE-002 build	exclusive	1	0	0		yes
 0x675934	900	.rodata	jump table	900	equal	RE-002 build	exclusive	1	0	0		yes
@@ -819,11 +942,11 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x67c5b0	900	.rodata	jump table	900	equal	link packets build	exclusive	1	0	0		yes
 0x67c934	72	.rodata	jump table	72	equal	link packets build	exclusive	1	0	0		yes
 0x67c97c	16	.rodata	jump table	16	equal	link packets build	exclusive	1	0	0		yes
-0x6815c4	900	.rodata	jump table	0	open		exclusive	0	1	0		no
-0x681948	72	.rodata	jump table	0	open		exclusive	0	1	0		no
-0x681990	900	.rodata	jump table	0	open		exclusive	0	1	0		no
-0x681d14	72	.rodata	jump table	0	open		exclusive	0	1	0		no
-0x681d5c	24	.rodata	jump table	0	open		exclusive	0	1	0		no
+0x6815c4	900	.rodata	jump table	0	open		exclusive	1	0	0		yes
+0x681948	72	.rodata	jump table	0	open		exclusive	1	0	0		yes
+0x681990	900	.rodata	jump table	0	open		exclusive	1	0	0		yes
+0x681d14	72	.rodata	jump table	0	open		exclusive	1	0	0		yes
+0x681d5c	24	.rodata	jump table	0	open		exclusive	1	0	0		yes
 0x684354	900	.rodata	jump table	900	equal	RE-002 build	exclusive	1	0	0		yes
 0x6846d8	72	.rodata	jump table	72	equal	RE-002 build	exclusive	1	0	0		yes
 0x684720	900	.rodata	jump table	900	equal	RE-002 build	exclusive	1	0	0		yes
@@ -947,9 +1070,9 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x793170	1	.rodata	text, referenced	1	equal	RE-002 build	shared	3	0	38	(uncompared),action-wire,action-wire/vendored-crates,assets,bridge,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,orderbook,risk,vaults	no
 0x7931d5	1	.rodata	text, referenced	1	equal	RE-002 build	shared	1	0	21	(uncompared),action-wire,action-wire/vendored-crates,assets,dex-registry,evm,fees/vendored-crates,foundation,foundation/vendored-crates,staking,vaults	no
 0x7931d8	12	.rodata	binary data, referenced	12	equal	link packets build	exclusive	2	0	0		yes
-0x7932e4	1	.rodata	text, referenced	1	equal	RE-002 build	shared	2	0	6	(uncompared),foundation/vendored-crates,orderbook,risk,vaults	no
+0x7932e4	1	.rodata	text, referenced	1	equal	RE-002 build	shared	2	0	6	foundation,foundation/vendored-crates,orderbook,risk,vaults	yes
 0x7932e5	1	.rodata	text, referenced	1	equal	RE-002 build	shared	1	1	26	(uncompared),action-wire,assets,fees,fees/vendored-crates,foundation,foundation/vendored-crates,node-runtime,orderbook,storage/vendored-crates,vaults	no
-0x7932e6	1	.rodata	text, referenced	1	equal	RE-002 build	shared	3	2	12	(uncompared),action-wire,foundation,foundation/vendored-crates,node-runtime,orderbook	no
+0x7932e6	1	.rodata	text, referenced	1	equal	RE-002 build	shared	4	1	12	(uncompared),action-wire,foundation,foundation/vendored-crates,node-runtime,orderbook	no
 0x7932e7	1	.rodata	text, referenced	1	equal	RE-002 build	shared	3	1	31	(uncompared),action-wire,action-wire/vendored-crates,assets,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,orderbook,risk,storage/vendored-crates,transport,vaults	no
 0x7932e9	1	.rodata	text, referenced	1	equal	RE-002 build	shared	2	0	21	(uncompared),action-wire,action-wire/vendored-crates,assets,dex-registry,fees/vendored-crates,foundation,foundation/vendored-crates,orderbook,risk	no
 0x7932f9	2	.rodata	text, referenced	2	equal	link packets build	shared	1	0	5	evm	yes
@@ -959,7 +1082,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x793679	1	.rodata	text, referenced	1	equal	RE-002 build	shared	3	0	41	(uncompared),action-wire,assets,bridge,fees/vendored-crates,foundation,foundation/vendored-crates,node-runtime,orderbook	no
 0x79367a	1	.rodata	text, referenced	1	equal	RE-002 build	shared	0	1	17	(uncompared),action-wire,assets,fees/vendored-crates,foundation/vendored-crates,orderbook,risk,staking	no
 0x79367b	1	.rodata	text, referenced	1	equal	RE-002 build	shared	3	1	20	(uncompared),action-wire,assets,foundation,foundation/vendored-crates,l1-shared,orderbook	no
-0x7936ed	1	.rodata	text, referenced	1	equal	RE-002 build	shared	3	2	20	(uncompared),action-wire,assets,bridge,evm,foundation,l1-shared,orderbook,risk	no
+0x7936ed	1	.rodata	text, referenced	1	equal	RE-002 build	shared	4	1	20	(uncompared),action-wire,assets,bridge,evm,foundation,l1-shared,orderbook,risk	no
 0x7939d0	2	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x7939d2	2	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x7939d4	2	.rodata	text, referenced	0	open		exclusive	0	1	0		no
@@ -1014,10 +1137,10 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x794af1	2	.rodata	text, referenced	2	equal	link packets build	exclusive	1	0	0		yes
 0x794af3	2	.rodata	text, referenced	2	equal	link packets build	exclusive	1	0	0		yes
 0x794af5	2	.rodata	text, referenced	2	equal	link packets build	exclusive	1	0	0		yes
-0x794af7	2	.rodata	text, referenced	2	equal	link packets build	exclusive	1	1	0		no
+0x794af7	2	.rodata	text, referenced	2	equal	link packets build	exclusive	2	0	0		yes
 0x794af9	2	.rodata	text, referenced	2	equal	link packets build	exclusive	1	0	0		yes
 0x794afb	2	.rodata	text, referenced	2	equal	link packets build	exclusive	1	0	0		yes
-0x794ccb	1	.rodata	text, referenced	1	equal	RE-002 build	shared	2	1	4	(uncompared),action-wire,foundation/vendored-crates,node-runtime	no
+0x794ccb	1	.rodata	text, referenced	1	equal	RE-002 build	shared	3	0	4	(uncompared),action-wire,foundation/vendored-crates,node-runtime	no
 0x794e14	9	.rodata	text, referenced	9	equal	RE-002 build	exclusive	1	0	0		yes
 0x794e1d	6	.rodata	text, referenced	6	equal	RE-002 build	exclusive	1	0	0		yes
 0x794e23	3	.rodata	text, referenced	3	equal	RE-002 build	exclusive	1	0	0		yes
@@ -1036,11 +1159,67 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x794eae	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x794eb1	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x794eb4	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
-0x794eb7	3	.rodata	text, referenced	0	open		shared	0	1	1	(uncompared)	no
+0x794eb7	3	.rodata	text, referenced	0	open		exclusive	0	2	0		no
 0x795763	1	.rodata	text, referenced	1	equal	link packets build	exclusive	1	0	0		yes
+0x795a57	5	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795a5c	9	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795a65	10	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795a6f	13	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795a7c	24	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795a94	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795aa8	19	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795abb	19	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795ace	7	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795ad5	7	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795adc	9	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795ae5	21	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795afa	30	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795b18	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795b2f	51	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795b62	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795b76	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795b8a	22	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795ba0	17	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795bb1	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795bc5	36	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795be9	24	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795c01	14	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795c0f	13	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795c1c	15	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795c2b	33	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795c4c	30	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795c6a	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795c6d	26	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795c87	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795c9e	28	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795cba	9	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795cc3	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795cc6	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795cdd	17	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795cee	17	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795cff	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795d13	28	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795d2f	11	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795d3a	25	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795d53	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795d67	14	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795d75	19	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795d88	24	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795da0	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795db4	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795db7	13	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795dc4	31	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795de3	27	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795dfe	31	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795e1d	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795e34	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795e37	2	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795e39	2	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795e3b	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x795e3e	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x795f11	14	.rodata	text, referenced	14	equal	RE-002 build	exclusive	1	0	0		yes
 0x79611f	3	.rodata	text, referenced	3	equal	RE-002 build	shared	1	0	1	foundation	yes
-0x79614b	1	.rodata	text, referenced	1	equal	RE-002 build	exclusive	1	1	0		no
+0x79614b	1	.rodata	text, referenced	1	equal	RE-002 build	exclusive	2	0	0		yes
 0x79616f	3	.rodata	text, referenced	3	equal	link packets build	exclusive	1	0	0		yes
 0x796172	3	.rodata	text, referenced	3	equal	link packets build	exclusive	1	0	0		yes
 0x796175	3	.rodata	text, referenced	3	equal	link packets build	exclusive	1	0	0		yes
@@ -1083,11 +1262,11 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x79c5da	3	.rodata	text, referenced	0	open		exclusive	2	0	0		yes
 0x79c5dd	3	.rodata	text, referenced	0	open		exclusive	2	0	0		yes
 0x79c5e0	3	.rodata	text, referenced	0	open		exclusive	2	0	0		yes
-0x79c5e3	1	.rodata	text, referenced	1	equal	RE-002 build	shared	1	0	7	(uncompared),abci,evm,foundation/vendored-crates	no
+0x79c5e3	1	.rodata	text, referenced	1	equal	RE-002 build	shared	1	0	7	(uncompared),abci,assets,evm,foundation/vendored-crates	no
 0x79c5e4	14	.rodata	text, referenced	14	equal	RE-002 build	exclusive	3	0	0		yes
 0x79c61a	15	.rodata	text, referenced	15	equal	RE-002 build	exclusive	3	0	0		yes
-0x79c6dc	1	.rodata	text, referenced	0	open		shared	2	0	10	(uncompared),staking	no
-0x79c6e1	1	.rodata	text, length from a slice	1	equal	RE-002 build	shared	1	0	10	(uncompared),risk,vaults	no
+0x79c6dc	1	.rodata	text, referenced	0	open		shared	2	0	10	(uncompared),assets,staking	no
+0x79c6e1	1	.rodata	text, length from a slice	1	equal	RE-002 build	shared	1	0	10	(uncompared),assets,risk,vaults	no
 0x79c6e4	1	.rodata	text, referenced	1	equal	RE-002 build	shared	1	0	9	(uncompared),foundation/vendored-crates,risk,staking	no
 0x79c6e5	25	.rodata	text, referenced	25	equal	RE-002 build	exclusive	3	0	0		yes
 0x79cc5e	22	.rodata	text, referenced	22	equal	RE-002 build	exclusive	3	0	0		yes
@@ -1255,6 +1434,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x7bc44d	43	.rodata	text, referenced	0	open		shared	0	3	16	(uncompared),abci,assets,fees,risk	no
 0x7bd310	18	.rodata	text, referenced	18	equal	RE-002 build	exclusive	3	0	0		yes
 0x7bd538	8	.rodata	constant loaded by code	0	open		shared	0	3	1	risk	no
+0x7becd4	240	.rodata	jump table	0	open		exclusive	0	1	0		no
 0x7bfd78	20	.rodata	jump table	0	open		exclusive	1	0	0		yes
 0x7bfef4	52	.rodata	jump table	0	open		exclusive	0	1	0		no
 0x7c071c	44	.rodata	jump table	0	open		exclusive	1	0	0		yes
@@ -1338,9 +1518,65 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x7c3771	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x7c3774	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x7c3777	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
-0x7c377a	3	.rodata	text, referenced	0	open		shared	0	1	1	(uncompared)	no
+0x7c377a	3	.rodata	text, referenced	0	open		exclusive	0	2	0		no
 0x7c39e9	9	.rodata	text, referenced	0	open		shared	1	0	2	(uncompared),foundation/vendored-crates	no
 0x7c4008	14	.rodata	text, referenced	0	open		shared	0	1	1	(uncompared)	no
+0x7c4360	5	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4365	9	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c436e	10	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4378	13	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4385	24	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c439d	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c43b1	19	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c43c4	19	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c43d7	7	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c43de	7	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c43e5	9	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c43ee	21	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4403	30	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4421	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4438	51	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c446b	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c447f	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4493	22	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c44a9	17	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c44ba	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c44ce	36	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c44f2	24	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c450a	14	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4518	13	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4525	15	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4534	33	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4555	30	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4573	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4576	26	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4590	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c45a7	28	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c45c3	9	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c45cc	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c45cf	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c45e6	17	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c45f7	17	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4608	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c461c	28	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4638	11	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4643	25	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c465c	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4670	14	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c467e	19	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4691	24	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c46a9	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c46bd	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c46c0	13	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c46cd	31	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c46ec	27	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4707	31	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4726	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c473d	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4740	2	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4742	2	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4744	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x7c4747	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x7c49fb	3	.rodata	text, referenced	0	open		shared	0	1	1	(uncompared)	no
 0x7c4a27	1	.rodata	text, referenced	1	equal	link packets build	shared	1	0	1	foundation/vendored-crates	yes
 0x7c4a4b	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
@@ -1361,9 +1597,10 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x7c4ae8	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x7c5b8b	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x7c60de	10	.rodata	text, referenced	0	open		exclusive	1	0	0		yes
+0x7c6185	11	.rodata	text, referenced	11	equal	RE-002 build	shared	0	1	5	(uncompared),foundation/vendored-crates,staking	no
 0x7c6190	16	.rodata	constant loaded by code	0	open		shared	0	2	1	(uncompared)	no
 0x7c61a0	4	.rodata	constant loaded by code	0	open		shared	0	2	1	(uncompared)	no
-0x7c61ad	5	.rodata	text, referenced	5	equal	RE-002 build	shared	0	1	5	(uncompared),dex-registry	no
+0x7c61ad	5	.rodata	text, referenced	5	equal	RE-002 build	shared	0	2	4	(uncompared),dex-registry	no
 0x7c72f0	200	.rodata	jump table	0	open		exclusive	1	0	0		yes
 0x7c8177	15	.rodata	text, referenced	0	open		shared	1	0	1	abci	yes
 0x7c8186	6	.rodata	text, referenced	0	open		shared	1	0	1	abci	yes
@@ -1390,7 +1627,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x7c949e	2	.rodata	constant loaded by code	0	open		exclusive	3	0	0		yes
 0x7c94a0	1	.rodata	constant loaded by code	0	open		exclusive	3	0	0		yes
 0x7c95fa	43	.rodata	text, referenced	0	open		shared	3	12	84	(uncompared),action-wire,assets,dex-registry,evm,info-api,orderbook,risk	no
-0x7cab5e	3	.rodata	text, referenced	3	equal	RE-002 build	shared	2	0	31	(uncompared),assets,evm,foundation,foundation/vendored-crates,staking	no
+0x7cab5e	3	.rodata	text, referenced	3	equal	RE-002 build	shared	2	1	30	(uncompared),assets,evm,foundation,foundation/vendored-crates,staking	no
 0x7cab68	200	.rodata	powers of ten, f64	0	open		shared	0	3	67	(uncompared),assets	no
 0x7ccc48	68	.rodata	jump table	68	equal	RE-002 build	exclusive	1	0	0		yes
 0x7cf574	16	.rodata	jump table	16	equal	RE-002 build	exclusive	1	0	0		yes
@@ -1427,15 +1664,18 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x7d4404	148	.rodata	jump table	148	equal	RE-002 build	exclusive	1	0	0		yes
 0x7d67a4	96	.rodata	jump table	96	equal	RE-002 build	exclusive	1	0	0		yes
 0x7d9e5e	1	.rodata	text, referenced	0	open		exclusive	0	1	0		no
-0x7d9eb4	11	.rodata	text, referenced	11	equal	RE-002 build	shared	0	3	11	(uncompared),assets,dex-registry,evm,foundation,foundation/vendored-crates,staking	no
+0x7d9eb4	11	.rodata	text, referenced	11	equal	RE-002 build	shared	0	4	10	(uncompared),assets,dex-registry,evm,foundation,foundation/vendored-crates,staking	no
 0x7da464	14	.rodata	text, referenced	0	open		exclusive	3	0	0		yes
-0x7db4bb	3	.rodata	text, referenced	3	equal	RE-002 build	shared	2	0	16	(uncompared),foundation,foundation/vendored-crates,risk,vaults	no
+0x7db4bb	3	.rodata	text, referenced	3	equal	RE-002 build	shared	2	1	15	(uncompared),foundation,foundation/vendored-crates,risk,vaults	no
 0x7db4cd	7	.rodata	text, referenced	7	equal	RE-002 build	shared	1	1	9	(uncompared),dex-registry,evm,fees,foundation/vendored-crates,vaults	no
 0x7db8e6	40	.rodata	text, referenced	40	equal	RE-002 build	shared	15	0	730	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,dex-registry,dex-registry/vendored-crates,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,orderbook,risk,risk/vendored-crates,staking,storage/vendored-crates,transport,vaults	no
 0x7db945	7	.rodata	text, referenced	7	equal	RE-002 build	shared	2	0	35	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,dex-registry,foundation,orderbook,risk	no
 0x7f153c	88	.rodata	jump table	88	equal	link packets build	exclusive	1	0	0		yes
 0x7f1be0	84	.rodata	jump table	84	equal	link packets build	exclusive	1	0	0		yes
 0x7f1fc8	28	.rodata	jump table	28	equal	RE-002 build	exclusive	1	0	0		yes
+0x7f2204	900	.rodata	jump table	0	open		exclusive	0	1	0		no
+0x7f2588	72	.rodata	jump table	0	open		exclusive	0	1	0		no
+0x7f25d0	240	.rodata	jump table	0	open		exclusive	0	1	0		no
 0x80105c	900	.rodata	jump table	900	equal	RE-002 build	exclusive	1	0	0		yes
 0x8013e0	72	.rodata	jump table	72	equal	RE-002 build	exclusive	1	0	0		yes
 0x801428	900	.rodata	jump table	900	equal	RE-002 build	exclusive	1	0	0		yes
@@ -1576,7 +1816,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x90e428	1	.rodata	text, referenced	1	equal	RE-002 build	shared	3	0	38	(uncompared),action-wire,action-wire/vendored-crates,assets,bridge,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,orderbook,risk,vaults	no
 0x90e48d	1	.rodata	text, referenced	1	equal	RE-002 build	shared	1	0	21	(uncompared),action-wire,action-wire/vendored-crates,assets,dex-registry,evm,fees/vendored-crates,foundation,foundation/vendored-crates,staking,vaults	no
 0x90e490	12	.rodata	binary data, referenced	12	equal	link packets build	exclusive	2	0	0		yes
-0x90e59c	1	.rodata	text, referenced	1	equal	RE-002 build	shared	2	0	6	(uncompared),foundation/vendored-crates,orderbook,risk,vaults	no
+0x90e59c	1	.rodata	text, referenced	1	equal	RE-002 build	shared	2	0	6	foundation,foundation/vendored-crates,orderbook,risk,vaults	yes
 0x90e59d	1	.rodata	text, referenced	1	equal	RE-002 build	shared	1	1	27	(uncompared),abci,action-wire,assets,fees,fees/vendored-crates,foundation,foundation/vendored-crates,node-runtime,orderbook,vaults	no
 0x90e59e	1	.rodata	text, referenced	1	equal	RE-002 build	shared	4	1	12	(uncompared),action-wire,foundation,foundation/vendored-crates,node-runtime,orderbook	no
 0x90e59f	1	.rodata	text, referenced	1	equal	RE-002 build	shared	3	1	30	(uncompared),action-wire,action-wire/vendored-crates,assets,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,orderbook,transport,vaults	no
@@ -1638,6 +1878,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x90f928	3	.rodata	text, referenced	3	equal	link packets build	exclusive	1	0	0		yes
 0x90f92b	3	.rodata	text, referenced	3	equal	link packets build	exclusive	1	0	0		yes
 0x90f92e	3	.rodata	text, referenced	3	equal	link packets build	exclusive	1	0	0		yes
+0x90fc65	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x90fc7c	13	.rodata	text, referenced	13	equal	RE-002 build	exclusive	1	0	0		yes
 0x90fe1f	2	.rodata	text, referenced	2	equal	link packets build	exclusive	1	0	0		yes
 0x90fe21	2	.rodata	text, referenced	2	equal	link packets build	exclusive	1	0	0		yes
@@ -1665,8 +1906,63 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x9101e7	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x9101ea	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x9101ed	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
-0x9101f0	3	.rodata	text, referenced	0	open		shared	0	1	1	(uncompared)	no
+0x9101f0	3	.rodata	text, referenced	0	open		exclusive	0	2	0		no
 0x910ac0	1	.rodata	text, referenced	1	equal	link packets build	exclusive	1	0	0		yes
+0x910db4	5	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910db9	9	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910dc2	10	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910dcc	13	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910dd9	24	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910df1	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910e05	19	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910e18	19	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910e2b	7	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910e32	7	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910e39	9	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910e42	21	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910e57	30	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910e75	51	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910ea8	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910ebc	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910ed0	22	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910ee6	17	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910ef7	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910f0b	36	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910f2f	24	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910f47	14	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910f55	13	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910f62	15	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910f71	33	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910f92	30	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910fb0	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910fb3	26	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910fcd	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x910fe4	28	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x911000	9	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x911009	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x91100c	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x911023	17	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x911034	17	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x911045	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x911059	28	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x911075	11	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x911080	25	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x911099	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x9110ad	14	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x9110bb	19	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x9110ce	24	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x9110e6	20	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x9110fa	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x9110fd	13	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x91110a	31	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x911129	27	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x911144	31	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x911163	23	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x91117a	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x91117d	2	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x91117f	2	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x911181	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
+0x911184	3	.rodata	text, referenced	0	open		exclusive	0	1	0		no
 0x911486	3	.rodata	text, referenced	3	equal	RE-002 build	shared	1	0	1	foundation	yes
 0x9114b2	1	.rodata	text, referenced	1	equal	RE-002 build	exclusive	2	0	0		yes
 0x9114d6	3	.rodata	text, referenced	3	equal	link packets build	exclusive	1	0	0		yes
@@ -1725,13 +2021,12 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x916b50	1	.rodata	text, referenced	0	open		shared	2	0	5	risk,vaults	yes
 0x9171a2	20	.rodata	text, referenced	0	open		shared	0	2	120	(uncompared),foundation,node-runtime,orderbook,risk	no
 0x9173a7	1	.rodata	text, referenced	1	equal	link packets build	shared	1	0	8	action-wire,foundation,risk,vaults	yes
-0x9185c9	3	.rodata	text, referenced	3	equal	RE-002 build	shared	2	0	29	(uncompared),assets,evm,foundation,foundation/vendored-crates,staking	no
+0x9185c9	3	.rodata	text, referenced	3	equal	RE-002 build	shared	2	1	28	(uncompared),assets,evm,foundation,foundation/vendored-crates,staking	no
 0x91b3d1	7	.rodata	text, referenced	7	equal	RE-002 build	shared	2	0	32	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,foundation/vendored-crates,orderbook,risk	no
-0x91b7bd	3	.rodata	text, referenced	3	equal	RE-002 build	shared	2	0	15	(uncompared),foundation,foundation/vendored-crates,risk,vaults	no
+0x91b7bd	3	.rodata	text, referenced	3	equal	RE-002 build	shared	2	1	14	(uncompared),foundation,foundation/vendored-crates,risk,vaults	no
 0x91b7c0	200	.rodata	powers of ten, f64	0	open		shared	0	1	43	(uncompared),assets,info-api,orderbook,risk	no
 0x91bfdb	7	.rodata	text, referenced	7	equal	RE-002 build	shared	1	1	9	(uncompared),bridge,dex-registry,evm,fees,fees/vendored-crates,foundation/vendored-crates,vaults	no
-0x91c10e	25	.rodata	text, referenced	25	equal	RE-002 build	exclusive	1	0	0		yes
-0x91c251	40	.rodata	text, referenced	40	equal	RE-002 build	shared	26	0	948	(uncompared),abci,abci/vendored-crates,action-wire,action-wire/vendored-crates,assets,bridge,dex-registry,dex-registry/vendored-crates,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,node-runtime/vendored-crates,orderbook,risk,staking,transport,vaults	no
+0x91c251	40	.rodata	text, referenced	40	equal	RE-002 build	shared	27	0	947	(uncompared),abci,abci/vendored-crates,action-wire,action-wire/vendored-crates,assets,bridge,dex-registry,dex-registry/vendored-crates,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,node-runtime/vendored-crates,orderbook,orderbook/vendored-crates,risk,staking,transport,vaults	no
 0x91c311	43	.rodata	text, referenced	0	open		shared	0	4	16	(uncompared),foundation/vendored-crates	no
 0x91d214	20	.rodata	jump table	0	open		exclusive	1	0	0		yes
 0x91d228	20	.rodata	jump table	0	open		exclusive	1	0	0		yes
@@ -1906,24 +2201,27 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x9329d2	14	.rodata	text, referenced	0	open		exclusive	2	0	0		yes
 0x934cd0	6	.rodata	text, referenced	6	equal	RE-002 build	exclusive	1	0	0		yes
 0x93506c	44	.rodata	text, referenced	44	equal	RE-002 build	shared	6	0	197	(uncompared),action-wire,action-wire/vendored-crates,foundation,foundation/vendored-crates,orderbook,staking/vendored-crates,vaults	no
+0x936188	11	.rodata	text, referenced	11	equal	RE-002 build	shared	0	1	5	bridge,foundation/vendored-crates,staking	no
 0x937d06	15	.rodata	text, referenced	0	open		exclusive	2	0	0		yes
 0x937d18	18	.rodata	text, referenced	0	open		exclusive	2	0	0		yes
 0x937fc2	9	.rodata	text, referenced	0	open		shared	1	0	1	l1-shared	yes
 0x937fcb	6	.rodata	text, referenced	0	open		shared	1	0	1	l1-shared	yes
 0x937fd1	3	.rodata	text, referenced	0	open		shared	2	0	1	l1-shared	yes
-0x938045	5	.rodata	text, referenced	5	equal	RE-002 build	shared	0	1	6	(uncompared),abci,dex-registry	no
+0x938045	5	.rodata	text, referenced	5	equal	RE-002 build	shared	0	2	5	(uncompared),abci,dex-registry	no
 0x938530	9	.rodata	text, referenced	0	open		exclusive	2	0	0		yes
 0x938af8	88	.rodata	jump table	88	equal	RE-002 build	exclusive	1	0	0		yes
 0x938b50	180	.rodata	jump table	180	equal	RE-002 build	exclusive	1	0	0		yes
 0x93a2e5	3	.rodata	text, referenced	0	open		shared	1	0	1	abci	yes
 0x93a36b	7	.rodata	text, length from a slice	7	equal	RE-002 build	shared	1	0	1	dex-registry	yes
 0x93a372	7	.rodata	text, length from a slice	7	equal	RE-002 build	shared	1	0	1	dex-registry	yes
-0x93a3c8	11	.rodata	text, referenced	11	equal	RE-002 build	shared	0	3	10	(uncompared),assets,dex-registry,evm,foundation/vendored-crates,staking	no
-0x93a3ec	1	.rodata	text, referenced	0	open		shared	1	0	14	(uncompared),abci,orderbook,risk	no
+0x93a3c8	11	.rodata	text, referenced	11	equal	RE-002 build	shared	0	4	9	(uncompared),assets,dex-registry,evm,foundation/vendored-crates,staking	no
+0x93a3ec	1	.rodata	text, referenced	0	open		shared	1	0	14	(uncompared),abci,assets,orderbook,risk	no
 0x93a3f0	1	.rodata	text, referenced	1	equal	RE-002 build	shared	1	0	10	(uncompared),abci,foundation,foundation/vendored-crates,risk,staking	no
 0x93a3f8	19	.rodata	text, referenced	19	equal	RE-002 build	exclusive	1	0	0		yes
 0x93a5dc	1	.rodata	text, referenced	0	open		shared	1	0	7	(uncompared),abci,orderbook,risk	no
-0x93c427	1	.rodata	text, referenced	1	equal	RE-002 build	shared	1	0	7	(uncompared),assets,orderbook,risk	no
+0x93a775	15	.rodata	text, referenced	0	open		shared	1	0	1	orderbook	yes
+0x93a784	7	.rodata	text, referenced	0	open		shared	1	0	1	orderbook	yes
+0x93c427	1	.rodata	text, referenced	1	equal	RE-002 build	shared	2	0	6	assets,orderbook,risk	yes
 0x93cc98	68	.rodata	jump table	68	equal	RE-002 build	exclusive	1	0	0		yes
 0x93e7c1	11	.rodata	text, referenced	0	open		shared	1	0	3	(uncompared),abci	no
 0x93e83f	34	.rodata	text, referenced	34	equal	RE-002 build	shared	1	0	6	abci,foundation/vendored-crates,risk	yes
@@ -1936,15 +2234,14 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x63fe278	24	.data.rel.ro	panic location	0	open		shared	3	17	448	(uncompared),abci,assets,bridge,dex-registry,evm,evm-rpc,fees,foundation,l1-shared,node-runtime,node-runtime/vendored-crates,orderbook,staking,storage,storage/rust-alloc,transport,vaults	no
 0x6411220	40	.data.rel.ro	Rust vtable	0	open		shared	0	3	141	(uncompared),action-wire,evm-rpc,foundation,node-runtime,storage	no
 0x6411248	24	.data.rel.ro	panic location	0	open		shared	0	3	141	(uncompared),action-wire,evm-rpc,foundation,node-runtime,storage	no
-0x641ccb0	16	.data.rel.ro	string slices	16	equal	RE-002 build	shared	27	6	1240	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,dex-registry/vendored-crates,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage,transport,vaults	no
+0x641ccb0	16	.data.rel.ro	string slices	16	equal	RE-002 build	shared	27	7	1239	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,dex-registry/vendored-crates,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage,transport,vaults	no
 0x641ce88	8	.data.rel.ro	function pointer table	0	differs	link packets build: differs	shared	2	1	12	(uncompared),dex-registry,foundation/vendored-crates,l1-shared	no
-0x641ce90	32	.data.rel.ro	Rust vtable	32	equal	RE-002 build	shared	46	8	652	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage,transport,vaults	no
+0x641ce90	32	.data.rel.ro	Rust vtable	32	equal	RE-002 build	shared	45	8	653	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage,transport,vaults	no
 0x641d100	16	.data.rel.ro	string slices	0	open		exclusive	1	1	0		no
 0x641d120	16	.data.rel.ro	string slices	16	equal	RE-002 build	shared	1	0	1	(uncompared)	no
 0x641d220	16	.data.rel.ro	string slices	16	equal	link packets build	shared	1	0	1	(uncompared)	no
 0x641d280	16	.data.rel.ro	string slices	16	equal	link packets build	exclusive	2	0	0		yes
 0x641d380	16	.data.rel.ro	string slices	0	open		exclusive	0	2	0		no
-0x641ec60	16	.data.rel.ro	string slices	16	equal	link packets build	shared	1	0	1	(uncompared)	no
 0x641ec80	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
 0x641eca0	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
 0x641ed10	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
@@ -1970,12 +2267,12 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x641f820	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
 0x641f890	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
 0x641f8a0	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
-0x641f960	8	.data.rel.ro	string pointer table	8	equal	RE-002 build	shared	4	3	15	(uncompared),dex-registry,foundation/vendored-crates,l1-shared	no
-0x641f970	16	.data.rel.ro	zero words, referenced	16	equal	RE-002 build	shared	4	3	15	(uncompared),dex-registry,foundation/vendored-crates,l1-shared	no
-0x641f9b0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	25	6	933	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage,transport,vaults	no
-0x641f9c8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	25	6	933	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage,transport,vaults	no
+0x641f960	8	.data.rel.ro	string pointer table	8	equal	RE-002 build	shared	4	4	14	(uncompared),dex-registry,foundation/vendored-crates,l1-shared	no
+0x641f970	16	.data.rel.ro	zero words, referenced	16	equal	RE-002 build	shared	4	4	14	(uncompared),dex-registry,foundation/vendored-crates,l1-shared	no
+0x641f9b0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	25	7	932	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage,transport,vaults	no
+0x641f9c8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	25	7	932	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage,transport,vaults	no
 0x641f9e0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	8	5	428	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage,vaults	no
-0x641f9f8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	25	6	933	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage,transport,vaults	no
+0x641f9f8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	25	7	932	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage,transport,vaults	no
 0x641fa10	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	2	1	280	(uncompared),abci,action-wire/vendored-crates,assets,consensus,dex-registry,evm,fees,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,staking,vaults	no
 0x6420040	8	.data.rel.ro	function pointer table	0	open		shared	0	1	7	(uncompared)	no
 0x6420058	32	.data.rel.ro	Rust vtable	32	equal	RE-002 build	shared	22	6	347	(uncompared),action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,evm-rpc,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,staking/vendored-crates,vaults	no
@@ -2005,9 +2302,9 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x64228b8	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	1	0	0		yes
 0x6422928	16	.data.rel.ro	string slices	0	open		exclusive	1	0	0		yes
 0x6422938	16	.data.rel.ro	string slices	0	open		exclusive	1	0	0		yes
-0x64229e8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	21	6	992	(uncompared),action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,evm-rpc,fees,fees/vendored-crates,foundation,foundation/rust-core,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,staking/vendored-crates,vaults	no
-0x6422a30	8	.data.rel.ro	string pointer table	8	equal	RE-002 build	shared	1	2	10	(uncompared),foundation	no
-0x6422a40	16	.data.rel.ro	zero words, referenced	16	equal	RE-002 build	shared	1	2	10	(uncompared),foundation	no
+0x64229e8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	21	7	991	(uncompared),action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,evm-rpc,fees,fees/vendored-crates,foundation,foundation/rust-core,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,staking/vendored-crates,vaults	no
+0x6422a30	8	.data.rel.ro	string pointer table	8	equal	RE-002 build	shared	1	3	9	(uncompared),foundation	no
+0x6422a40	16	.data.rel.ro	zero words, referenced	16	equal	RE-002 build	shared	1	3	9	(uncompared),foundation	no
 0x6422a60	16	.data.rel.ro	string slices	16	equal	RE-002 build	shared	1	0	15	(uncompared),action-wire,dex-registry,evm,foundation,foundation/vendored-crates	no
 0x6422a70	16	.data.rel.ro	string slices	16	equal	RE-002 build	shared	1	0	30	(uncompared),action-wire,evm,foundation,foundation/vendored-crates,orderbook,staking/vendored-crates	no
 0x6422b68	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	1	0	325	(uncompared),action-wire/vendored-crates,fees/vendored-crates,foundation/vendored-crates,risk/vendored-crates,staking/vendored-crates	no
@@ -2066,7 +2363,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x642c1e0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	2	0	500	(uncompared),abci,action-wire/vendored-crates,dex-registry/vendored-crates,foundation/rust-alloc,foundation/rust-core,foundation/vendored-crates,risk/rust-core,risk/vendored-crates	no
 0x642c518	32	.data.rel.ro	Rust vtable	32	equal	RE-002 build	shared	1	0	3	foundation/vendored-crates	yes
 0x642cb78	32	.data.rel.ro	Rust vtable	0	open		exclusive	1	0	0		yes
-0x642e2b8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	29	2	967	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,evm/vendored-crates,fees,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,orderbook/vendored-crates,risk,risk/vendored-crates,staking,storage,storage/vendored-crates,transport,vaults	no
+0x642e2b8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	28	2	968	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,evm/vendored-crates,fees,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,orderbook/vendored-crates,risk,risk/vendored-crates,staking,storage,storage/vendored-crates,transport,vaults	no
 0x642f2b0	176	.data.rel.ro	string slices	176	equal	link packets build	shared	1	0	3	action-wire	yes
 0x642f400	112	.data.rel.ro	string slices	0	open		exclusive	3	0	0		yes
 0x642f700	16	.data.rel.ro	string slices	16	equal	RE-002 build	shared	2	0	7	action-wire,foundation/vendored-crates	yes
@@ -2093,7 +2390,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x6433610	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	1	0	17	(uncompared),action-wire,assets,foundation,foundation/vendored-crates	no
 0x64338d0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	1	0	276	(uncompared),action-wire/vendored-crates,assets/vendored-crates,dex-registry/vendored-crates,foundation/vendored-crates	no
 0x6433900	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	1	0	262	(uncompared),action-wire/vendored-crates,assets/vendored-crates,dex-registry/vendored-crates,foundation/vendored-crates	no
-0x6433bb0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	22	0	668	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,dex-registry,dex-registry/vendored-crates,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,info-api,l1-shared,node-runtime/vendored-crates,orderbook,risk,staking,transport,vaults	no
+0x6433bb0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	23	0	667	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,dex-registry,dex-registry/vendored-crates,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,info-api,l1-shared,node-runtime/vendored-crates,orderbook,risk,staking,transport,vaults	no
 0x6433c88	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	1	0	6	(uncompared),action-wire,foundation,foundation/vendored-crates	no
 0x6437378	64	.data.rel.ro	string slices	64	equal	RE-002 build	exclusive	4	0	0		yes
 0x6437528	24	.data.rel.ro	panic location	0	open		shared	0	1	17	(uncompared),dex-registry,orderbook,orderbook/rust-core,risk	no
@@ -2109,8 +2406,8 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x643e4a8	288	.data.rel.ro	string slices	288	equal	RE-002 build	shared	1	0	4	action-wire,risk	yes
 0x643f188	32	.data.rel.ro	string slices	32	equal	RE-002 build	shared	2	0	9	action-wire,foundation/vendored-crates	yes
 0x6440c20	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	1	0	130	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,dex-registry,evm,fees,foundation,foundation/vendored-crates,l1-shared,orderbook,risk,transport,vaults	no
-0x6445938	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	3	5	451	(uncompared),dex-registry,evm-rpc/vendored-crates,fees,fees/rust-core,foundation,foundation/rust-alloc,foundation/rust-core,foundation/vendored-crates,l1-shared,orderbook/rust-core,risk,risk/rust-core,vaults	no
-0x64459b0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	3	5	451	(uncompared),dex-registry,evm-rpc/vendored-crates,fees,fees/rust-core,foundation,foundation/rust-alloc,foundation/rust-core,foundation/vendored-crates,l1-shared,orderbook/rust-core,risk,risk/rust-core,vaults	no
+0x6445938	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	3	5	451	(uncompared),dex-registry,evm-rpc/vendored-crates,fees,fees/rust-core,foundation,foundation/rust-alloc,foundation/rust-core,foundation/vendored-crates,l1-shared,orderbook,orderbook/rust-core,risk,risk/rust-core,vaults	no
+0x64459b0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	3	5	451	(uncompared),dex-registry,evm-rpc/vendored-crates,fees,fees/rust-core,foundation,foundation/rust-alloc,foundation/rust-core,foundation/vendored-crates,l1-shared,orderbook,orderbook/rust-core,risk,risk/rust-core,vaults	no
 0x6446f10	24	.data.rel.ro	panic location	0	open		exclusive	0	1	0		no
 0x6446f28	40	.data.rel.ro	Rust vtable	0	open		shared	0	1	2	fees	no
 0x6446f50	24	.data.rel.ro	panic location	0	open		shared	0	1	3	(uncompared),fees	no
@@ -2160,17 +2457,16 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x644e6d0	24	.data.rel.ro	panic location	0	open		exclusive	1	0	0		yes
 0x644f1e8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	4	0	24	(uncompared),action-wire,assets,dex-registry,evm,foundation,foundation/vendored-crates,orderbook,risk,staking	no
 0x644f200	24	.data.rel.ro	panic location	0	open		shared	6	0	38	(uncompared),assets,dex-registry,dex-registry/vendored-crates,evm,foundation,orderbook,risk,staking,vaults	no
-0x6452d60	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	1	0	32	(uncompared),action-wire,assets,foundation,foundation/vendored-crates,l1-shared,orderbook,risk,staking	no
-0x6452d78	24	.data.rel.ro	panic location	0	open		shared	1	0	39	(uncompared),action-wire,assets,foundation,l1-shared,orderbook,risk,staking	no
-0x64622f0	16	.data.rel.ro	string slices	16	equal	RE-002 build	shared	28	5	2432	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,dex-registry/vendored-crates,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage/vendored-crates,transport,vaults	no
+0x6452d60	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	2	0	31	(uncompared),action-wire,assets,foundation,foundation/vendored-crates,l1-shared,orderbook,risk,staking	no
+0x6452d78	24	.data.rel.ro	panic location	0	open		shared	2	0	38	(uncompared),action-wire,assets,foundation,l1-shared,orderbook,risk,staking	no
+0x64622f0	16	.data.rel.ro	string slices	16	equal	RE-002 build	shared	29	5	2431	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,dex-registry/vendored-crates,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage/vendored-crates,transport,vaults	no
 0x64624c8	8	.data.rel.ro	function pointer table	0	differs	link packets build: differs	shared	3	0	12	(uncompared),assets,dex-registry,foundation/vendored-crates,l1-shared,orderbook,risk	no
-0x64624d0	32	.data.rel.ro	Rust vtable	32	equal	RE-002 build	shared	47	8	638	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,transport,vaults	no
+0x64624d0	32	.data.rel.ro	Rust vtable	32	equal	RE-002 build	shared	47	7	639	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,transport,vaults	no
 0x64627a0	16	.data.rel.ro	string slices	0	open		exclusive	1	1	0		no
 0x64627c0	16	.data.rel.ro	string slices	16	equal	RE-002 build	shared	1	0	1	(uncompared)	no
 0x64628d0	16	.data.rel.ro	string slices	16	equal	link packets build	shared	1	0	1	(uncompared)	no
 0x6462930	16	.data.rel.ro	string slices	16	equal	link packets build	exclusive	2	0	0		yes
 0x6462a20	16	.data.rel.ro	string slices	0	open		exclusive	0	2	0		no
-0x6464270	16	.data.rel.ro	string slices	16	equal	link packets build	shared	1	0	1	(uncompared)	no
 0x6464290	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
 0x64642b0	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
 0x6464320	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
@@ -2185,7 +2481,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x6464870	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
 0x6464880	16	.data.rel.ro	string slices	16	equal	RE-002 build	shared	1	0	1	action-wire/vendored-crates	yes
 0x6464890	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
-0x64648d0	16	.data.rel.ro	string slices	0	open		exclusive	1	1	0		no
+0x64648d0	16	.data.rel.ro	string slices	0	open		exclusive	2	0	0		yes
 0x64648e0	16	.data.rel.ro	string slices	16	equal	link packets build	exclusive	2	0	0		yes
 0x6464900	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
 0x6464910	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
@@ -2196,12 +2492,12 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x6464dd0	16	.data.rel.ro	string slices	16	equal	RE-002 build	shared	1	0	1	action-wire	yes
 0x6464e40	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
 0x6464e50	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
-0x6464f10	8	.data.rel.ro	string pointer table	8	equal	RE-002 build	shared	5	2	17	(uncompared),assets,dex-registry,foundation/vendored-crates,l1-shared,orderbook,risk	no
-0x6464f20	16	.data.rel.ro	zero words, referenced	16	equal	RE-002 build	shared	5	2	17	(uncompared),assets,dex-registry,foundation/vendored-crates,l1-shared,orderbook,risk	no
-0x6464f60	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	26	5	915	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage/vendored-crates,transport,vaults	no
-0x6464f78	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	26	5	915	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage/vendored-crates,transport,vaults	no
-0x6464f90	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	8	5	420	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage/vendored-crates,vaults	no
-0x6464fa8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	26	5	915	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage/vendored-crates,transport,vaults	no
+0x6464f10	8	.data.rel.ro	string pointer table	8	equal	RE-002 build	shared	5	3	16	(uncompared),assets,dex-registry,foundation/vendored-crates,l1-shared,orderbook,risk	no
+0x6464f20	16	.data.rel.ro	zero words, referenced	16	equal	RE-002 build	shared	5	3	16	(uncompared),assets,dex-registry,foundation/vendored-crates,l1-shared,orderbook,risk	no
+0x6464f60	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	27	5	914	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage/vendored-crates,transport,vaults	no
+0x6464f78	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	27	5	914	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage/vendored-crates,transport,vaults	no
+0x6464f90	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	9	4	420	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage/vendored-crates,vaults	no
+0x6464fa8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	27	5	914	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,storage/vendored-crates,transport,vaults	no
 0x6464fc0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	2	1	274	(uncompared),abci,action-wire,assets,consensus,dex-registry,evm,fees,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,staking,vaults	no
 0x646a160	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	3	0	64	(uncompared),action-wire,assets,bridge,consensus,evm,fees,foundation/vendored-crates,l1-shared,risk,staking,vaults	no
 0x646a190	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	4	0	68	(uncompared),abci,action-wire,assets,bridge,consensus,evm,fees,foundation/vendored-crates,l1-shared,risk,staking,vaults	no
@@ -2227,7 +2523,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x6473a68	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
 0x6473a98	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
 0x6473b80	32	.data.rel.ro	Rust vtable	32	equal	RE-002 build	shared	14	0	545	(uncompared),action-wire,action-wire/vendored-crates,foundation,foundation/vendored-crates,orderbook,staking/vendored-crates,vaults	no
-0x6473f88	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	29	3	962	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,evm/vendored-crates,fees,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,orderbook/vendored-crates,risk,staking,storage,transport,vaults	no
+0x6473f88	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	28	3	963	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,evm/vendored-crates,fees,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,orderbook/vendored-crates,risk,staking,storage,transport,vaults	no
 0x6473fa0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	12	0	366	(uncompared),action-wire,action-wire/vendored-crates,foundation,foundation/vendored-crates,orderbook,staking/vendored-crates,vaults	no
 0x6475d80	48	.data.rel.ro	string slices	48	equal	RE-002 build	shared	2	0	2	foundation/vendored-crates	yes
 0x6476060	176	.data.rel.ro	string slices	176	equal	link packets build	shared	1	0	3	action-wire	yes
@@ -2276,9 +2572,9 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x647db58	16	.data.rel.ro	string slices	0	open		exclusive	1	0	0		yes
 0x647dbc8	16	.data.rel.ro	string slices	0	open		exclusive	1	0	0		yes
 0x647dbd8	16	.data.rel.ro	string slices	0	open		exclusive	1	0	0		yes
-0x647dd08	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	18	8	946	(uncompared),action-wire,assets,bridge,consensus,dex-registry,dex-registry/vendored-crates,evm,fees,fees/vendored-crates,foundation,foundation/rust-core,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,staking,staking/vendored-crates,vaults	no
-0x647dd38	8	.data.rel.ro	string pointer table	0	open		shared	0	2	11	(uncompared),dex-registry	no
-0x647dd48	16	.data.rel.ro	zero words, referenced	0	open		shared	0	2	11	(uncompared),dex-registry	no
+0x647dd08	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	18	9	945	(uncompared),action-wire,assets,bridge,consensus,dex-registry,dex-registry/vendored-crates,evm,fees,fees/vendored-crates,foundation,foundation/rust-core,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,staking,staking/vendored-crates,vaults	no
+0x647dd38	8	.data.rel.ro	string pointer table	0	open		shared	0	3	10	(uncompared),dex-registry	no
+0x647dd48	16	.data.rel.ro	zero words, referenced	0	open		shared	0	3	10	(uncompared),dex-registry	no
 0x647dd68	16	.data.rel.ro	string slices	16	equal	RE-002 build	shared	1	0	15	(uncompared),action-wire,bridge,dex-registry,foundation/vendored-crates	no
 0x647dd78	16	.data.rel.ro	string slices	16	equal	RE-002 build	shared	1	0	29	(uncompared),action-wire,evm,foundation,foundation/vendored-crates,orderbook,staking/vendored-crates	no
 0x647de00	24	.data.rel.ro	panic location	0	open		shared	2	0	319	(uncompared),dex-registry/vendored-crates,fees/vendored-crates,foundation/vendored-crates,staking/vendored-crates	no
@@ -2349,15 +2645,14 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x6493ad0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	15	0	699	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,dex-registry,dex-registry/vendored-crates,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,orderbook,risk,risk/vendored-crates,staking,storage/vendored-crates,transport,vaults	no
 0x6493b30	24	.data.rel.ro	panic location	0	open		shared	1	1	416	(uncompared),action-dispatch,assets,fees,foundation/vendored-crates,orderbook,risk,vaults	no
 0x6494308	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	1	0	14	(uncompared),action-wire,dex-registry,foundation,foundation/vendored-crates	no
-0x6497718	16	.data.rel.ro	string slices	16	equal	RE-002 build	shared	29	4	1284	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,dex-registry/vendored-crates,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,transport,vaults	no
+0x6497718	16	.data.rel.ro	string slices	16	equal	RE-002 build	shared	29	5	1283	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,dex-registry/vendored-crates,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,transport,vaults	no
 0x64978f0	8	.data.rel.ro	function pointer table	0	differs	link packets build: differs	shared	2	1	12	(uncompared),dex-registry,foundation/vendored-crates,l1-shared,orderbook	no
-0x64978f8	32	.data.rel.ro	Rust vtable	32	equal	RE-002 build	shared	49	6	645	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,transport,vaults	no
+0x64978f8	32	.data.rel.ro	Rust vtable	32	equal	RE-002 build	shared	48	6	646	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,transport,vaults	no
 0x6497b58	16	.data.rel.ro	string slices	0	open		exclusive	1	1	0		no
 0x6497b78	16	.data.rel.ro	string slices	16	equal	RE-002 build	shared	1	0	1	(uncompared)	no
 0x6497c78	16	.data.rel.ro	string slices	16	equal	link packets build	shared	1	0	1	(uncompared)	no
 0x6497cd8	16	.data.rel.ro	string slices	16	equal	link packets build	exclusive	2	0	0		yes
 0x6497dc8	16	.data.rel.ro	string slices	0	open		exclusive	0	2	0		no
-0x6499658	16	.data.rel.ro	string slices	16	equal	link packets build	shared	1	0	1	(uncompared)	no
 0x6499678	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
 0x64996a8	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
 0x6499718	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
@@ -2383,16 +2678,18 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x649a218	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
 0x649a288	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
 0x649a298	16	.data.rel.ro	string slices	16	equal	RE-002 build	exclusive	2	0	0		yes
-0x649a358	8	.data.rel.ro	string pointer table	8	equal	RE-002 build	shared	4	2	17	(uncompared),dex-registry,foundation/vendored-crates,l1-shared,orderbook	no
-0x649a368	16	.data.rel.ro	zero words, referenced	16	equal	RE-002 build	shared	4	2	17	(uncompared),dex-registry,foundation/vendored-crates,l1-shared,orderbook	no
-0x649a3a8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	27	4	928	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,transport,vaults	no
-0x649a3c0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	27	4	928	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,transport,vaults	no
+0x649a358	8	.data.rel.ro	string pointer table	8	equal	RE-002 build	shared	4	3	16	(uncompared),dex-registry,foundation/vendored-crates,l1-shared,orderbook	no
+0x649a368	16	.data.rel.ro	zero words, referenced	16	equal	RE-002 build	shared	4	3	16	(uncompared),dex-registry,foundation/vendored-crates,l1-shared,orderbook	no
+0x649a3a8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	27	5	927	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,transport,vaults	no
+0x649a3c0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	27	5	927	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,transport,vaults	no
 0x649a3d8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	9	4	425	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,vaults	no
-0x649a3f0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	27	4	928	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,transport,vaults	no
+0x649a3f0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	27	5	927	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,risk/vendored-crates,staking,transport,vaults	no
 0x649a408	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	2	1	279	(uncompared),abci,action-wire,assets,consensus,dex-registry,evm,fees,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,staking,transport,vaults	no
 0x649a8d8	32	.data.rel.ro	Rust vtable	32	equal	RE-002 build	shared	1	0	3	foundation/vendored-crates	yes
 0x649aa78	32	.data.rel.ro	Rust vtable	32	equal	RE-002 build	shared	1	0	3	foundation/vendored-crates	yes
+0x649ab58	32	.data.rel.ro	Rust vtable	32	equal	RE-002 build	shared	1	0	3	foundation/vendored-crates	yes
 0x649abb8	32	.data.rel.ro	Rust vtable	32	equal	RE-002 build	shared	1	0	4	(uncompared),foundation/vendored-crates	no
+0x649ac18	32	.data.rel.ro	Rust vtable	32	equal	RE-002 build	shared	1	0	3	foundation/vendored-crates	yes
 0x649ac38	32	.data.rel.ro	Rust vtable	32	equal	RE-002 build	shared	1	0	4	foundation/vendored-crates	yes
 0x649ac58	32	.data.rel.ro	Rust vtable	32	equal	RE-002 build	shared	1	0	4	foundation/vendored-crates	yes
 0x649ae78	32	.data.rel.ro	Rust vtable	32	equal	RE-002 build	shared	1	0	23	(uncompared),evm,foundation/vendored-crates,risk	no
@@ -2404,7 +2701,7 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x649cc08	24	.data.rel.ro	panic location	0	open		shared	0	2	117	(uncompared),foundation,node-runtime,orderbook,risk	no
 0x649ceb0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	1	0	30	(uncompared),abci,action-wire,assets,consensus,dex-registry,fees,foundation,foundation/vendored-crates,l1-shared,orderbook,risk,staking,vaults	no
 0x649cec8	24	.data.rel.ro	panic location	0	open		shared	4	0	45	(uncompared),abci,action-wire,assets,consensus,dex-registry,fees,foundation,l1-shared,orderbook,risk,staking,vaults	no
-0x649cef8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	29	2	923	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,orderbook/vendored-crates,risk,staking,transport,vaults	no
+0x649cef8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	30	2	922	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,consensus,dex-registry,evm,fees,foundation,foundation/vendored-crates,l1-shared,node-runtime,orderbook,orderbook/vendored-crates,risk,staking,transport,vaults	no
 0x649dd40	24	.data.rel.ro	panic location	0	open		shared	0	2	11	(uncompared),foundation	no
 0x649dd58	24	.data.rel.ro	panic location	0	open		shared	0	2	11	(uncompared),foundation	no
 0x649e8b8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	3	2	254	(uncompared),abci/rust-core,dex-registry,evm-rpc/vendored-crates,fees,fees/rust-core,foundation/rust-alloc,foundation/rust-core,foundation/vendored-crates,orderbook,orderbook/rust-core,risk,risk/rust-core,vaults	no
@@ -2430,10 +2727,10 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x64a19d0	32	.data.rel.ro	Rust vtable	0	open		shared	0	4	14	(uncompared)	no
 0x64a1e58	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	2	0	278	(uncompared),action-wire/vendored-crates,assets/vendored-crates,dex-registry/vendored-crates,foundation,foundation/vendored-crates	no
 0x64a1e88	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	2	0	266	(uncompared),action-wire/vendored-crates,assets/vendored-crates,dex-registry/vendored-crates,foundation,foundation/vendored-crates	no
-0x64a1eb8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	26	0	674	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,dex-registry,dex-registry/vendored-crates,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,node-runtime/vendored-crates,orderbook,risk,staking,transport,vaults	no
+0x64a1eb8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	27	0	673	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,bridge,dex-registry,dex-registry/vendored-crates,evm,evm/vendored-crates,fees,fees/vendored-crates,foundation,foundation/vendored-crates,l1-shared,node-runtime,node-runtime/vendored-crates,orderbook,risk,staking,transport,vaults	no
 0x64a3b78	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	3	0	45	(uncompared),action-wire,assets,evm,fees,foundation/vendored-crates,l1-shared,orderbook,risk,staking	no
 0x64a3b90	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	3	0	50	(uncompared),abci,action-wire,action-wire/vendored-crates,assets,evm,fees,l1-shared,node-runtime,orderbook,risk,staking	no
-0x64a3eb8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	2	3	335	(uncompared),action-dispatch,action-wire,assets,assets/rust-alloc,consensus,fees,foundation/rust-alloc,foundation/rust-core,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,storage	no
+0x64a3eb8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	2	3	335	(uncompared),action-dispatch,action-wire,assets,assets/rust-alloc,consensus,evm,fees,foundation/rust-alloc,foundation/rust-core,foundation/vendored-crates,l1-shared,node-runtime,orderbook,risk,storage	no
 0x64a3ed0	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	1	0	9	(uncompared),action-wire,foundation/vendored-crates	no
 0x64a3ee8	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	2	0	6	(uncompared),action-wire,foundation/vendored-crates	no
 0x64a7018	32	.data.rel.ro	string slices	32	equal	RE-002 build	shared	2	0	3	action-wire,foundation/vendored-crates	yes
@@ -2520,8 +2817,8 @@ address	size	section	kind	equal_bytes	status	basis	scope	exchange_users_compared
 0x64b6c20	32	.data.rel.ro	Rust vtable	0	open		exclusive	1	0	0		yes
 0x64b7cf8	48	.data.rel.ro	string slices	48	equal	RE-002 build	exclusive	2	0	0		yes
 0x64b7ff8	24	.data.rel.ro	panic location	0	open		exclusive	1	0	0		yes
-0x64bab10	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	1	0	21	(uncompared),assets,evm,foundation/vendored-crates,node-runtime,orderbook,risk,staking	no
-0x64bab28	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	1	0	36	(uncompared),assets,dex-registry,evm,node-runtime,orderbook,risk,staking	no
+0x64bab10	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	2	0	20	(uncompared),assets,evm,foundation/vendored-crates,node-runtime,orderbook,risk,staking	no
+0x64bab28	24	.data.rel.ro	panic location	24	equal	RE-002 build	shared	2	0	35	(uncompared),assets,dex-registry,evm,node-runtime,orderbook,risk,staking	no
 0x64bcae8	24	.data.rel.ro	panic location	0	open		shared	2	0	8	(uncompared),abci/vendored-crates,foundation/rust-alloc,foundation/vendored-crates	no
 0x64bcba8	24	.data.rel.ro	panic location	0	open		shared	1	0	40	(uncompared),evm,evm/vendored-crates,staking	no
 0x64f01c0	8	.data	function pointer table	0	open		shared	3	17	401	(uncompared),abci,assets,bridge,dex-registry,evm,evm-rpc,fees,foundation,l1-shared,node-runtime,node-runtime/vendored-crates,orderbook,staking,storage,storage/rust-alloc,transport,vaults	no

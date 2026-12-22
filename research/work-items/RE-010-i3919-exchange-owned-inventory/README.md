@@ -2,7 +2,7 @@
 
 Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
-Partial: 26 functions and 283 candidates are undecided, so `total_function_windows` stays null and
+Partial: 26 functions and 217 candidates are undecided, so `total_function_windows` stays null and
 the identity gate stays false.
 
 ## Result
@@ -10,22 +10,29 @@ the identity gate stays false.
 | State | Functions | Bytes | Already compared |
 | --- | ---: | ---: | ---: |
 | owned, own source Location | 35 | 390,091 | 0 |
-| owned, reviewed first-party window | 860 | 1,245,083 | 860 |
-| owned, type proved by the owner table (rule 6) | 44 | 527,296 | 5 (29,783 B) |
-| **owned, total** | **939** | **2,162,470** | **865 (1,274,866 B)** |
+| owned, reviewed first-party window | 903 | 1,297,519 | 903 |
+| owned, type proved by the owner table (rule 6) | 40 | 515,366 | 5 (29,783 B) |
+| owned, derived map visitor of `Exchange` (rule 8) | 5 | 338,954 | 0 |
+| **owned, total** | **983** | **2,541,930** | **908 (1,327,302 B)** |
 | open, only a source line that is inlined in many functions | 26 | 67,904 | 0 |
 | not exchange: only shared exchange lines, plus specific Locations of one other component (rule 5) | 13 | 127,334 | 0 |
 
-[inventory.tsv](inventory.tsv) lists all 978 rows. 939 functions is a lower bound for the component.
+[inventory.tsv](inventory.tsv) lists all 1,022 rows. 983 functions is a lower bound for the component.
 "Reviewed window" counts every registry window with component exchange and no dependency tag, including
 exact and differing-callee copies (xcopy, dcopy), so it is larger than the catalogue's component row. It grew from 747
 because 79 derived decoders of exchange types moved to exchange (75ffd283bf, RE-001-node115-function-owners
-exchange_moves.py) and because new windows landed. Of the 74 uncompared owned functions (887,604 B), 39 (497,513 B) are
+exchange_moves.py) and because new windows landed. Of the 75 uncompared owned functions (1,214,628 B), 35 (485,583 B) are
 type-proved, mostly the exchange state decoders.
-[candidates.tsv](candidates.tsv) lists 283 more uncompared functions (834,865 B) whose every direct caller is owned.
+Rerun on 2026-12-22: 14 exact-copy windows (xcopy, 5,572 B, for example 0x1885bd0 and 0x18a2200) now carry
+component node-runtime with dependency rust-core, the owner of the bodies they copy, so they left the reviewed-window
+row; four new exchange windows (3,419 B) joined it, net 10 functions and 2,153 B fewer. 35 earlier candidates got compared windows and left candidates.tsv.
+[candidates.tsv](candidates.tsv) lists 235 more uncompared functions (507,835 B) whose every direct caller is owned.
 They are leads, not members. Nine of them (67,566 B) have Locations seen in at most three functions, and those
 name one other component each (risk 2, vaults 2, bridge 2, evm, l1-shared, node-runtime): by rule 5 they are that
 component's own functions, not exchange leads. Column specific_location_owners lists them.
+Rule 7 takes out 17 candidates (163,207 B) that the owner table proves for another owner: risk 6, l1-shared 4,
+bridge 2, fees 2, vaults 2, node-runtime 1 (column proved_owner; 8 of them are also among the nine above). 217
+candidates (331,629 B) are left undecided.
 
 Five type-proved functions have a window under another owner: 0x1864ff0 (dex-registry), and 0x19d6150, 0x30865f0,
 0x3feea40 and 0x493b470 (vendored-crates tag). They are not among the rows of proposed-moves.tsv that the owner
@@ -55,6 +62,17 @@ packet applied, so their windows are left as registered.
    not decide, is owned. Column type_owner_evidence gives that packet's rule and evidence. Most are decoders of
    exchange types, which hold no panic Location of their own. The owner packet's hold-out for own-type agrees with
    first-party labels in 1,278 / 1,278; this packet does not retest it.
+7. A candidate (below) that owners.tsv.gz puts in class proved with an owner other than exchange is that owner's
+   code and is not an exchange lead. Calls from exchange alone do not make a function exchange code.
+8. A function is the derived map visitor of `Exchange`, and owned, when every caller is a rule-6 function that loads
+   `struct Exchange with 59 elements` (directly or through a RELATIVE slot) and it loads at least 50 distinct field
+   names out of one copy of the `Exchange` field-name block (`locus`, `perp_dexs`, `spot_books`, ... back to back in
+   .rodata). Five functions qualify, one per `Exchange` deserializer (two serde_json, three rmp_serde): 0x1d7f620 and
+   0x3efb050 (56 names each), 0x1850600 and 0x2fd7260 (56), 0x4827e70 (55). Each has exactly one caller. The owner
+   table lists them as library-location leads of serde_json or rmp_serde, because the inlined MapAccess code carries
+   those crates' Locations. The field matching is derive output for `Exchange`, and derived code of a first-party type
+   is that type's owner's code (as in the 79 moves of 75ffd283bf). Whether rustc named the symbol after the derive
+   visitor or after the library function it was inlined into cannot be read from the stripped binary (inference).
 
 Callers are taken from direct calls, jumps, address loads and GOT slots. Functions that a data pointer reaches are
 left out of the candidates, because their callers are not all visible. Address order is not used.
@@ -118,4 +136,4 @@ Callers come from the same graph as the candidates; owners of callers are from
 ## Next
 
 Decide the 26 shared-line functions from what their bodies do: match one of each family (handlers, trading,
-outcome) and read the type it works on. Then decide the 283 candidates the same way.
+outcome) and read the type it works on. Then decide the 217 remaining candidates the same way.
