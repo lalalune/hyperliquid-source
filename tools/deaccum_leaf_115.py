@@ -14,13 +14,13 @@ def _u64(value, name="value"):
     # Counter/element fields are qwords read exactly: bool and
     # non-integer spellings refuse instead of aliasing a qword.
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        raise ValueError("%s is not an exact integer" % name)
     return value & MASK64
 
 
 def _flag(value):
     if type(value) is not int:
-        raise ValueError("b5 is not an exact integer: %r" % (value,))
+        raise ValueError("b5 is not an exact integer")
     return value & 0xFF
 
 
