@@ -640,8 +640,20 @@ def parse_lsda(data, sec, fde):
 
 
 def select_route(key: bytes, enabled: bool, scaled: list[dict], iterator: list[dict]) -> str:
-    if not isinstance(key, bytes) or len(key) != 20 or type(enabled) is not bool:
+    # Exact key/record spellings only: a bytes subclass can lie
+    # through __eq__ and match a scaled key it is not, and a
+    # truthy non-bool private flag would open the private route
+    # the record never accepted.
+    if type(key) is not bytes or len(key) != 20 or type(enabled) is not bool:
         raise ValueError('key must contain exactly 20 bytes')
+    if type(scaled) is not list or type(iterator) is not list:
+        raise ValueError('route records must be exact lists')
+    for record in scaled + iterator:
+        if type(record) is not dict or type(record.get('key_hex')) is not str:
+            raise ValueError('route record key_hex must be exact text')
+    for record in iterator:
+        if type(record.get('private_index_accepted')) is not bool:
+            raise ValueError('private_index_accepted must be an exact bool')
     if enabled and any(bytes.fromhex(r['key_hex']) == key for r in scaled):
         return 'scaled'
     if any(r['private_index_accepted'] and bytes.fromhex(r['key_hex']) == key for r in iterator):
@@ -653,6 +665,8 @@ def model_scaled_09(gas: int, payload: bytes, divisor: int):
     """Synthetic arithmetic model; it never executes a captured instruction."""
     if type(gas) is not int or not 0 <= gas <= U64_MAX or type(divisor) is not int or not 1 <= divisor <= U64_MAX:
         raise ValueError('invalid synthetic gas or divisor')
+    if type(payload) is not bytes:
+        raise ValueError('payload must be exact bytes')
     if len(payload) != 213:
         return 'length', None
     rounds = int.from_bytes(payload[:4], 'big')
