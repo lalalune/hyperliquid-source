@@ -360,5 +360,18 @@ class LiveCheckTests(unittest.TestCase):
                          (True, True, True, True, True, True))
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('K_MASK_DELTA', lambda: m.crc32c_mask(0)), ('_CRC32C_TABLE', lambda: m.crc32c_extend(0, b'x')), ('crc32c_extend', lambda: m.crc32c_value(b'x')), ('struct', lambda: m._setcomp_fragment(1)), ('K_EOF', lambda: m.make_try_read_fragment([])), ('generate_cases', lambda: m.cases_tsv_rows())]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
 if __name__ == "__main__":
     unittest.main()
