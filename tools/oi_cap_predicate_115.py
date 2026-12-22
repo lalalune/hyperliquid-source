@@ -1022,6 +1022,8 @@ class Lcg:
     """Fixed generator so that the case list never depends on the Python build."""
 
     def __init__(self, start):
+        if type(start) is not int or start < 0:
+            raise ValueError("Lcg requires an exact non-negative int start")
         self.state = start & MASK[8] or 1
 
     def next(self):
@@ -1029,9 +1031,13 @@ class Lcg:
         return self.state >> 33
 
     def below(self, bound):
+        if type(bound) is not int or bound <= 0:
+            raise ValueError("below requires an exact positive int bound")
         return self.next() % bound
 
     def pick(self, items):
+        if type(items) not in (tuple, list) or not items:
+            raise ValueError("pick requires exact non-empty tuple/list items")
         return items[self.below(len(items))]
 
 
@@ -1527,6 +1533,14 @@ def case_stream():
 
 
 def describe(w, outcome):
+    if type(w) is not dict or type(outcome) is not tuple or not outcome or type(outcome[0]) is not str:
+        raise ValueError("describe requires exact world dict and outcome tuple")
+    for text in (w.get("kind"), outcome[0]):
+        if type(text) is str:
+            try:
+                text.encode("utf-8")
+            except UnicodeEncodeError:
+                raise ValueError("describe requires exact world dict and outcome tuple")
     if outcome[0] == "panic":
         return "%s panic %s" % (w["kind"], outcome[1][0])
     if outcome[0] == "ret":
@@ -1562,6 +1576,12 @@ def group_rows(image, start):
 
 
 def detects_bug(bug, worlds_outcomes):
+    if type(bug) is not str:
+        raise ValueError("detects_bug requires an exact bug name")
+    try:
+        bug.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("detects_bug requires an exact bug name")
     for w, outcome in worlds_outcomes():
         try:
             if spec_for(w, bug) != outcome:
