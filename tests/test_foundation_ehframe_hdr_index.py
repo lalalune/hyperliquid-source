@@ -185,5 +185,21 @@ class ExactEncodedAddressTest(unittest.TestCase):
             subject.encoded(struct.pack('<i', -16), 0, 0x0B, 0, 0)
 
 
+
+class ExplodingReprExactVaTest(unittest.TestCase):
+    def test_exploding_repr_base_refused_with_derivation_error(self):
+        import struct
+
+        class Boom(int):
+            def __repr__(self):
+                raise RuntimeError("boom")
+
+        buf = struct.pack('<i', 16)
+        for field_va, section_va in ((Boom(0x1000), 0x1000),
+                                     (0x1000, Boom(0x1000))):
+            with self.assertRaises(subject.DerivationError):
+                subject.encoded(buf, 0, 0x1B, field_va, section_va)
+
+
 if __name__ == '__main__':
     unittest.main()
