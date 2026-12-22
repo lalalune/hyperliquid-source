@@ -322,6 +322,23 @@ class Status:
 
     def __init__(self, code, subcode=0, severity=0, retryable=False,
                  data_loss=False, scope=0, state=b""):
+        # code/subcode/severity/scope are single unsigned-char fields
+        # (@0/@1/@2/@5) and retryable/data_loss single bool bytes
+        # (@3/@4): refuse bool/int-subclass aliases (Status(False)
+        # read as OK), over-width values that only failed later in
+        # encode(), truthy non-bool flags, and a non-bytes state_
+        # message buffer.
+        for name, value in (("code", code), ("subcode", subcode),
+                            ("severity", severity), ("scope", scope)):
+            if type(value) is not int or not 0 <= value <= 0xFF:
+                raise ValueError(
+                    "Status %s must be an exact unsigned byte" % name)
+        for name, value in (("retryable", retryable),
+                            ("data_loss", data_loss)):
+            if type(value) is not bool:
+                raise ValueError("Status %s must be an exact bool" % name)
+        if type(state) is not bytes:
+            raise ValueError("Status state must be exact bytes")
         self.code = code
         self.subcode = subcode
         self.severity = severity
@@ -338,11 +355,15 @@ class Status:
     @classmethod
     def not_supported(cls, msg, msg2=b""):
         """Status::NotSupported(msg, msg2): the two-part ctor (code 3)."""
+        if type(msg) is not bytes or type(msg2) is not bytes:
+            raise ValueError("Status message must be exact bytes")
         return cls(STATUS_NOT_SUPPORTED, 0, 0, state=msg + msg2)
 
     @classmethod
     def invalid_argument(cls, msg, msg2=b""):
         """Status::InvalidArgument(msg, msg2): the two-part ctor (code 4)."""
+        if type(msg) is not bytes or type(msg2) is not bytes:
+            raise ValueError("Status message must be exact bytes")
         return cls(STATUS_INVALID_ARGUMENT, 0, 0, state=msg + msg2)
 
     def is_ok(self):
