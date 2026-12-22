@@ -313,3 +313,36 @@ def test_respelled_modelled_fields_refused():
     obj = empty_obj()
     obj["str_160"] = heap(0x1000, 15)
     assert object_teardown(obj) == [("delete", 0x1000, 16)]
+
+
+def test_duplicate_delete_pointers_refused():
+    # Two members spelling one allocation (including a wide
+    # spelling wrapping to it, a member aliasing a buffer, and
+    # distinct chain nodes sharing a pointer token) would emit
+    # a double sized-delete; distinct pointers still pass.
+    cases = []
+    obj = empty_obj()
+    obj["str_160"] = heap(0x1000, 15)
+    obj["str_138"] = heap(0x1000 + (1 << 64), 15)
+    cases.append(obj)
+    obj = empty_obj()
+    obj["str_160"] = heap(0x1000, 15)
+    obj["buf_110"] = (0x1000, 0x1010)
+    cases.append(obj)
+    obj = empty_obj()
+    obj["list_a8"] = Node(0x2000, "a", Node(0x2000, "b"))
+    cases.append(obj)
+    for obj in cases:
+        try:
+            object_teardown(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("duplicate delete accepted")
+    obj = empty_obj()
+    obj["str_160"] = heap(0x1000, 15)
+    obj["buf_110"] = (0x2000, 0x2010)
+    obj["list_a8"] = Node(0x3000, "a")
+    assert object_teardown(obj) == [
+        ("delete", 0x1000, 16), ("delete", 0x2000, 16),
+        ("teardown_call", "a"), ("delete", 0x3000, 0x30)]
