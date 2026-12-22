@@ -74,5 +74,17 @@ class ExactTypeControls(unittest.TestCase):
                 fn(*args)
 
 
+
+class Surrogate0045Test(unittest.TestCase):
+    def test_refuses_surrogate_text_0045(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the text itself.
+        import re004_pdi_range115 as _mod0045
+        header = "start\tend\tbase\tindex\tresult\tvalue\n"
+        with self.assertRaisesRegex(ValueError, "UTF-8"):
+            _mod0045.verify_cases(header + "0\t0\t0\t0\t\ud800\tx\n")
+        with self.assertRaisesRegex(ValueError, "wrong case count"):
+            _mod0045.verify_cases(header)
 if __name__ == "__main__":
     unittest.main()
