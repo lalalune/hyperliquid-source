@@ -975,11 +975,15 @@ def round_half_away(value):
 
 
 def fused(left, right, extra):
+    if type(left) is not float or type(right) is not float or type(extra) is not float:
+        raise ValueError('fused requires exact float operands')
     exact = fractions.Fraction(left) * fractions.Fraction(right) + fractions.Fraction(extra)
     return float(exact) if exact else 0.0
 
 
 def five_figures(size):
+    if type(size) is not int or not 0 <= size <= MASK[8]:
+        raise ValueError('five_figures requires exact int u64 size')
     unit = 1
     while size >= unit * 10 ** SIG_FIGS:
         unit *= 10
@@ -996,6 +1000,8 @@ def duration_steps(duration):
 
 
 def ceil_div(left, right):
+    if type(left) is not int or type(right) is not int or not 0 <= left <= MASK[8] or not 1 <= right <= MASK[8]:
+        raise ValueError('ceil_div requires exact int u64 operands with a positive divisor')
     return (left + right - 1) // right
 
 
