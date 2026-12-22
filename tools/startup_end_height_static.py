@@ -21,8 +21,19 @@ PACKET = ROOT / 'research/work-items/RE-012-node115-startup-end-height'
 BOUNDS = [(0x595b1a0, 0x595b512), (0x2b41b70, 0x2b43283)]
 
 
+def _exact_bytes(data):
+    # The artifact image is exact bytes (the Path.read_bytes() path
+    # in generate()): a bytearray/memoryview/bytes-subclass spelling
+    # is mutable or re-spellable under the section/relocation reads,
+    # so refuse it before any header field is read instead of
+    # analysing it as if it were the pinned artifact.
+    if type(data) is not bytes:
+        raise ValueError('artifact data must be exact bytes')
+    return data
+
+
 def reader(data):
-    secs = sections(data)
+    secs = sections(_exact_bytes(data))
     def read(address, size):
         rows = [s for s in secs if s['type'] != 8 and s['address'] <= address and
                 address + size <= s['address'] + s['size']]
@@ -79,6 +90,7 @@ def reduce_values(p, values):
 
 
 def analyze(data):
+    _exact_bytes(data)
     if capstone.__version__ != '5.0.7':
         raise ValueError('Capstone 5.0.7 required')
     secs, read = reader(data)
