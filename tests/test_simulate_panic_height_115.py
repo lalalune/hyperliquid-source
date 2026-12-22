@@ -100,5 +100,16 @@ class ExactDispDataRenderControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'render requires'):
                 packet.render(bad)
 
+    def test_render_refuses_lone_surrogate_text(self):
+        # A lone surrogate is exact str but not UTF-8 text; dumps
+        # would respell it as a \udXXX escape in the evidence.
+        for bad in ({'a': '\ud800'}, {'\udfff': 'a'},
+                    {'a': ['ok', {'b': 'x\udc00y'}]}):
+            with self.assertRaisesRegex(ValueError, 'render requires UTF-8'):
+                packet.render(bad)
+        self.assertEqual(packet.render({'a': ['ok', 1, True, None]}),
+                         b'{\n  "a": [\n    "ok",\n    1,\n    true,\n'
+                         b'    null\n  ]\n}\n')
+
 if __name__ == '__main__':
     unittest.main()
