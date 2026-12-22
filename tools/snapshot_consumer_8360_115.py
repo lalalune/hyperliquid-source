@@ -26,7 +26,7 @@ def _qword(name, value):
     # __and__ and make the mask below return an unrelated value,
     # so isinstance() would let it alias a native qword field.
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 # The 14 role names, in slot order (research/work-items/.../records.json
