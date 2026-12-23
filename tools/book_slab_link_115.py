@@ -1199,6 +1199,18 @@ OFF_S, OFF_J, OFF_O, OFF_T, OFF_L, OFF_OUT = 0x1000, 0x1100, 0x1200, 0x1400, 0x1
 SLAB_AT, JOURNAL_AT, ARENA_AT = 0x10000, 0x30000, 0x40000
 ENT = 0x110
 
+def _pinned(name, expected):
+    # M64 is the qword width of the saturating slab
+    # counters and stored words, ENT the slab entry
+    # stride, H the heap base and OFF_S the slab
+    # descriptor offset: rebound, counters saturated
+    # at a byte, words truncated, or entry 1 spelled
+    # entry 0 / another heap offset.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 REPORT_SLOT = 0x64E4EA8
 MEMCPY_SLOT = 0x64DF508
 PANIC_LOC_SLOT = 0x64DF830
@@ -1251,6 +1263,7 @@ def d(buf, at):
 
 
 def setq(buf, at, value):
+    _pinned('M64', 18446744073709551615)
     buf[at:at + 8] = (value & M64).to_bytes(8, "little")
 
 
@@ -1259,6 +1272,7 @@ class SpecPanic(Exception):
 
 
 def _require_u64(v):
+    _pinned('M64', 18446744073709551615)
     if type(v) is not int or not 0 <= v <= M64:
         raise ValueError("saturating counter requires exact u64 int")
     return v
@@ -1275,6 +1289,9 @@ def sat_dec0(v):
 
 
 def entry_at(buf, i):
+    _pinned('ENT', 0x110)
+    _pinned('H', 0x600000000)
+    _pinned('OFF_S', 0x1000)
     return q(buf, OFF_S + 8) - H + i * ENT
 
 
