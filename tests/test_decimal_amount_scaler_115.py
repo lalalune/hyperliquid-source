@@ -253,3 +253,64 @@ class ExactShapes(unittest.TestCase):
         self.assertEqual(tool.spec_scaler(0, 0, 15, 0, 2, 1), (("ok", 150), 0))
         self.assertEqual(tool.spec_scaler(0, 0, 15, 0, 2, 20), (("err",), 0))
         tool.check_args(0, 0, 15, 0, 2, 0)
+
+
+class PinnedConstants0615Test(unittest.TestCase):
+    def test_pinned_constants_refused_0615(self):
+        # LIMIT rebound admitted a value at/above the
+        # 0x7fffffffffffffff bound, M96 rebound sized
+        # the 96-bit magnitude another way, SHA/SCALER/
+        # helper addresses rebound spelled another
+        # image/body, OK_TAG/ERR_TAG rebound misread
+        # the result, TOUCH_SITE rebound miscounted
+        # the lazy-global touch, and SITES mutated in
+        # place mislabelled a helper tap; PLAN/
+        # MUTANTS/PATCHES/DIRECTED rebound made the
+        # battery/controls cover other cases. The dict
+        # could be mutated in place and the names
+        # rebound or deleted unchecked.
+        names = ('SHA', 'SCALER', 'MUL', 'ROUND', 'FRACT', 'SUB', 'CMP', 'TOUCH_SITE', 'OK_TAG', 'ERR_TAG', 'SITES', 'KINDS', 'PLAN', 'MUTANTS', 'PATCHES', 'FUNCTIONS', 'LIMIT', 'M96', 'DIRECTED')
+        saved = {name: getattr(tool, name) for name in names}
+        try:
+            for field in names:
+                setattr(tool, field, object())
+                try:
+                    tool.spec_scaler(0, 0, 15, 0, 2, 1)
+                except ValueError as exc:
+                    self.assertIn("not the pinned value",
+                                  str(exc), field)
+                else:
+                    self.fail("tampered %s accepted" % field)
+                finally:
+                    setattr(tool, field, saved[field])
+            tool.SITES[0x421ea8d] = "cmp"
+            try:
+                tool.spec_scaler(0, 0, 15, 0, 2, 1)
+            except ValueError as exc:
+                self.assertIn("not the pinned value", str(exc))
+            else:
+                self.fail("mutated SITES accepted")
+            finally:
+                tool.SITES[0x421ea8d] = "mul"
+            del tool.LIMIT
+            try:
+                tool.pack(0, 0, 5)
+            except ValueError as exc:
+                self.assertIn("not the pinned value", str(exc))
+            else:
+                self.fail("deleted LIMIT accepted")
+        finally:
+            for name, value in saved.items():
+                setattr(tool, name, value)
+        self.assertEqual(tool.spec_scaler(0, 0, 15, 0, 2, 1),
+                         (("ok", 150), 0))
+        # The exact bound is admitted, one above refused.
+        self.assertEqual(
+            tool.spec_scaler(0, 0, 0xfffffffe, 0x7fffffff, 0, 0),
+            (("ok", 0x7ffffffffffffffe), 0))
+        self.assertEqual(
+            tool.spec_scaler(0, 0, 0xffffffff, 0x7fffffff, 0, 0),
+            (("err",), 0))
+        self.assertEqual(
+            tool.canon(tool.model_round(tool.pack(0, 1, 25))),
+            (0, 0, 2))
