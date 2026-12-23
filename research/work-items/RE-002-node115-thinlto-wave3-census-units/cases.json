@@ -1,0 +1,53 @@
+{
+ "auto_readme": {
+  "title": "RE-002 #11389 #3929: functions of node #115 from the thinlto-wave3-census harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "thinlto_w3_alloy25-u6": {
+   "manifest": "../RE-002-node115-thinlto-wave3-census/w3_alloy25/Cargo.toml",
+   "package": "thinlto_w3_alloy25",
+   "target": "thinlto_w3_alloy25",
+   "cargo": [
+    "--bin",
+    "thinlto_w3_alloy25"
+   ],
+   "units": 6
+  }
+ },
+ "bindings": {
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_anyNtNvXNtNtB8_5value2deNtB2q_5ValueNtB1j_11Deserialize11deserialize12ValueVisitorECs[0-9A-Za-z]+_18thinlto_w3_alloy25(\\.llvm\\.\\d+)?$": "0x26fc990",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_10serde_json5value5ValueECs[0-9A-Za-z]+_18thinlto_w3_alloy25(\\.llvm\\.\\d+)?$": "0x26ae950",
+  "^_RINvYNtNtCs[0-9A-Za-z]+_10serde_json5value5ValueNtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer24___deserialize_content_v1NtNtNtNtCs[0-9A-Za-z]+_5serde7private2de7content14ContentVisitorECs[0-9A-Za-z]+_18thinlto_w3_alloy25(\\.llvm\\.\\d+)?$": "0x2631d50",
+  "^_RINvXsD_NtNtNtCs[0-9A-Za-z]+_5serde7private2de7contentINtB6_22ContentRefDeserializerNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_anyINtNvXs_NtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5serdeINtNtB3c_5fixed10FixedBytesKpENtB22_11Deserialize11deserialize12FixedVisitorKj14_EECs[0-9A-Za-z]+_18thinlto_w3_alloy25(\\.llvm\\.\\d+)?$": "0x21cf630",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultINtNvXsw_NtCs[0-9A-Za-z]+_19alloy_rpc_types_eth6filterINtB1b_12ValueOrArraypENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserialize8VariadicINtNtB4_6option6OptionNtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits7address7AddressEENtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorEECs[0-9A-Za-z]+_18thinlto_w3_alloy25(\\.llvm\\.\\d+)?$": "0x26add30",
+  "^_RINvXsD_NtNtNtCs[0-9A-Za-z]+_5serde7private2de7contentINtB6_22ContentRefDeserializerNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_seqINtNvXsh_NtB22_5implsINtNtCs[0-9A-Za-z]+_5alloc3vec3VecpENtB22_11Deserialize11deserialize10VecVisitorINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits7address7AddressEEECs[0-9A-Za-z]+_18thinlto_w3_alloy25(\\.llvm\\.\\d+)?$": "0x21d00d0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtCs[0-9A-Za-z]+_10serde_core7private7content7ContentECs[0-9A-Za-z]+_18thinlto_w3_alloy25(\\.llvm\\.\\d+)?$": "0x26b1b00",
+  "^_RNCINvXsw_NtCs[0-9A-Za-z]+_19alloy_rpc_types_eth6filterINtB8_12ValueOrArrayINtNtCs[0-9A-Za-z]+_4core6option6OptionINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EEENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB3X_4read7StrReadEE0Cs[0-9A-Za-z]+_18thinlto_w3_alloy25(\\.llvm\\.\\d+)?$": "0x26fe390",
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json5errorNtB6_5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error6customReECs[0-9A-Za-z]+_18thinlto_w3_alloy25(\\.llvm\\.\\d+)?$": "0x2e322d0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvXsD_NtNtNtCs[0-9A-Za-z]+_5serde7private2de7contentINtB6_22ContentRefDeserializerNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_anyINtNvXs_NtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5serdeINtNtB3c_5fixed10FixedBytesKpENtB22_11Deserialize11deserialize12FixedVisitorKj20_EECs[0-9A-Za-z]+_18thinlto_w3_alloy25(\\.llvm\\.\\d+)?$": "0x21cf920",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultINtNvXsw_NtCs[0-9A-Za-z]+_19alloy_rpc_types_eth6filterINtB1b_12ValueOrArraypENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserialize8VariadicINtNtB4_6option6OptionINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EEENtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorEECs[0-9A-Za-z]+_18thinlto_w3_alloy25(\\.llvm\\.\\d+)?$": "0x26addd0",
+  "^_RINvXsD_NtNtNtCs[0-9A-Za-z]+_5serde7private2de7contentINtB6_22ContentRefDeserializerNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_seqINtNvXsh_NtB22_5implsINtNtCs[0-9A-Za-z]+_5alloc3vec3VecpENtB22_11Deserialize11deserialize10VecVisitorINtNtCs[0-9A-Za-z]+_4core6option6OptionINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EEEECs[0-9A-Za-z]+_18thinlto_w3_alloy25(\\.llvm\\.\\d+)?$": "0x21d01e0"
+ },
+ "cases": [
+  {
+   "address": "0x26fdcd0",
+   "build": "thinlto_w3_alloy25-u6",
+   "symbol": "^_RINvXsw_NtCs[0-9A-Za-z]+_19alloy_rpc_types_eth6filterINtB6_12ValueOrArrayINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits7address7AddressEENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB3M_4read7StrReadEECs[0-9A-Za-z]+_18thinlto_w3_alloy25(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloy_rpc_types_eth::filter::ValueOrArray<core::option::Option<alloy_primitives::bits::address::Address>",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x26fe030",
+   "build": "thinlto_w3_alloy25-u6",
+   "symbol": "^_RINvXsw_NtCs[0-9A-Za-z]+_19alloy_rpc_types_eth6filterINtB6_12ValueOrArrayINtNtCs[0-9A-Za-z]+_4core6option6OptionINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EEENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB3V_4read7StrReadEECs[0-9A-Za-z]+_18thinlto_w3_alloy25(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloy_rpc_types_eth::filter::ValueOrArray<core::option::Option<alloy_primitives::bits::fixed::FixedBytes",
+   "dependency": "vendored-crates"
+  }
+ ]
+}
