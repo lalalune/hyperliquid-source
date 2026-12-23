@@ -1,0 +1,75 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum ../../../artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  ../../../artifacts/node/115/hl-node
+
+$ bash harness/build-units.sh 1 /home/user/tmp/evm-rpc-p01/sgp/t
+[profile.release.package.evm_rpc_probe]
+codegen-units = 1
+    Finished `release` profile [optimized] target(s) in 3m 09s
+
+$ cp -al /home/user/tmp/evm-rpc-p01/sgp/t/release/deps /home/user/tmp/evm-rpc-p01/sgp/cg1
+
+$ bash harness/build-units.sh 2 /home/user/tmp/evm-rpc-p01/sgp/t
+[profile.release.package.evm_rpc_probe]
+codegen-units = 2
+    Finished `release` profile [optimized] target(s) in 1m 47s
+
+$ cp -al /home/user/tmp/evm-rpc-p01/sgp/t/release/deps /home/user/tmp/evm-rpc-p01/sgp/cg2
+
+$ bash harness/build-units.sh 16 /home/user/tmp/evm-rpc-p01/sgp/t
+[profile.release.package.evm_rpc_probe]
+codegen-units = 16
+    Finished `release` profile [optimized] target(s) in 1m 24s
+
+$ cp -al /home/user/tmp/evm-rpc-p01/sgp/t/release/deps /home/user/tmp/evm-rpc-p01/sgp/cg16
+
+$ bash harness/build-units.sh 18 /home/user/tmp/evm-rpc-p01/sgp/t
+[profile.release.package.evm_rpc_probe]
+codegen-units = 18
+    Finished `release` profile [optimized] target(s) in 1m 16s
+
+$ cp -al /home/user/tmp/evm-rpc-p01/sgp/t/release/deps /home/user/tmp/evm-rpc-p01/sgp/cg18
+
+$ bash harness/build-units.sh 32 /home/user/tmp/evm-rpc-p01/sgp/t
+[profile.release.package.evm_rpc_probe]
+codegen-units = 32
+    Finished `release` profile [optimized] target(s) in 1m 11s
+
+$ cp -al /home/user/tmp/evm-rpc-p01/sgp/t/release/deps /home/user/tmp/evm-rpc-p01/sgp/cg32
+
+$ python3 match.py --generate $T/cg1 $T/cg2 $T/cg16 $T/cg18 $T/cg32 --packet . | cut -c1-330
+0x173e530 323 270 serde_core 1.0 _ZN10serde_core3ser12SerializeMap15serialize_entry17h351bd0b89b8ba3b1E {"callee-equal": 10, "data-equal": 4, "location-equal-below-crate": 1}
+0x22f9780 152 131 core (rustc-1.95.0-sysroot) _ZN4core3ptr100drop_in_place$LT$jsonrpsee_types..response..Response$LT$alloy_rpc_types_eth..fee..FeeHistory$GT {"callee-equal": 2, "callee-not-in-build": 3, "data-not-in-build": 1}
+0x22fa120 126 118 core (rustc-1.95.0-sysroot) _ZN4core3ptr102drop_in_place$LT$jsonrpsee_types..response..ResponsePayload$LT$alloy_primitives..bytes_..Bytes$ {"callee-not-in-build": 2}
+0x2312740 218 191 core (rustc-1.95.0-sysroot) _ZN4core3ptr85drop_in_place$LT$jsonrpsee_types..response..Response$LT$alloc..string..String$GT$$GT$17h498cd0db {"callee-equal": 1, "callee-not-in-build": 5, "data-not-in-build": 1}
+0x2314960 110 102 core (rustc-1.95.0-sysroot) _ZN4core3ptr92drop_in_place$LT$jsonrpsee_types..response..ResponsePayload$LT$alloc..string..String$GT$$GT$17he {"callee-not-in-build": 2}
+0x267de70 520 482 serde_core 1.0 _ZN182_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..vec..Vec$LT$T$GT {"callee-equal": 5, "callee-not-in-build": 3, "data-not-in-build": 2}
+0x29fe120 641 589 ruint _ZN5ruint6string81_$LT$impl$u20$core..str..traits..FromStr$u20$for$u20$ruint..Uint$LT$_$C$_$GT$$GT$8from_str17 {"callee-equal": 7, "location-equal-below-crate": 6}
+0x2a32520 638 603 hashbrown _ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6insert17h2f32149f6f1552c7E {"callee-differs": 1, "callee-equal": 2, "data-equal": 1, "data-not-in-build": 1, "import-equal": 3, "zero-data": 1}
+0x2a32b00 407 395 hashbrown _ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6insert17h8c68c6f521bfeac6E {"callee-differs": 1, "callee-equal": 1, "data-equal": 1}
+0x2a330e0 599 587 hashbrown _ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6insert17h0073b23efb883896E {"callee-differs": 1, "data-equal": 1, "zero-data": 1}
+0x2f1f3c0 347 311 core (rustc-1.95.0-sysroot) _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h934ba78332a2e9faE {"callee-equal": 2, "data-equal": 7}
+11 windows, 4081 bytes, 3779 raw-equal bytes, 0 raw-equal windows, 11 distinct bodies, references {"callee-differs": 3, "callee-equal": 30, "callee-not-in-build": 15, "data-equal": 14, "data-not-in-build": 5, "import-equal": 3, "location-equal-below-crate": 7, "zero-data": 2}
+
+$ python3 match.py --packet . | cut -c1-330
+0x173e530 323 270 serde_core 1.0 _ZN10serde_core3ser12SerializeMap15serialize_entry17h351bd0b89b8ba3b1E {"callee-equal": 10, "data-equal": 4, "location-equal-below-crate": 1}
+0x22f9780 152 131 core (rustc-1.95.0-sysroot) _ZN4core3ptr100drop_in_place$LT$jsonrpsee_types..response..Response$LT$alloy_rpc_types_eth..fee..FeeHistory$GT {"callee-equal": 2, "callee-not-in-build": 3, "data-not-in-build": 1}
+0x22fa120 126 118 core (rustc-1.95.0-sysroot) _ZN4core3ptr102drop_in_place$LT$jsonrpsee_types..response..ResponsePayload$LT$alloy_primitives..bytes_..Bytes$ {"callee-not-in-build": 2}
+0x2312740 218 191 core (rustc-1.95.0-sysroot) _ZN4core3ptr85drop_in_place$LT$jsonrpsee_types..response..Response$LT$alloc..string..String$GT$$GT$17h498cd0db {"callee-equal": 1, "callee-not-in-build": 5, "data-not-in-build": 1}
+0x2314960 110 102 core (rustc-1.95.0-sysroot) _ZN4core3ptr92drop_in_place$LT$jsonrpsee_types..response..ResponsePayload$LT$alloc..string..String$GT$$GT$17he {"callee-not-in-build": 2}
+0x267de70 520 482 serde_core 1.0 _ZN182_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..vec..Vec$LT$T$GT {"callee-equal": 5, "callee-not-in-build": 3, "data-not-in-build": 2}
+0x29fe120 641 589 ruint _ZN5ruint6string81_$LT$impl$u20$core..str..traits..FromStr$u20$for$u20$ruint..Uint$LT$_$C$_$GT$$GT$8from_str17 {"callee-equal": 7, "location-equal-below-crate": 6}
+0x2a32520 638 603 hashbrown _ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6insert17h2f32149f6f1552c7E {"callee-differs": 1, "callee-equal": 2, "data-equal": 1, "data-not-in-build": 1, "import-equal": 3, "zero-data": 1}
+0x2a32b00 407 395 hashbrown _ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6insert17h8c68c6f521bfeac6E {"callee-differs": 1, "callee-equal": 1, "data-equal": 1}
+0x2a330e0 599 587 hashbrown _ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6insert17h0073b23efb883896E {"callee-differs": 1, "data-equal": 1, "zero-data": 1}
+0x2f1f3c0 347 311 core (rustc-1.95.0-sysroot) _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h934ba78332a2e9faE {"callee-equal": 2, "data-equal": 7}
+11 windows, 4081 bytes, 3779 raw-equal bytes, 0 raw-equal windows, 11 distinct bodies, references {"callee-differs": 3, "callee-equal": 30, "callee-not-in-build": 15, "data-equal": 14, "data-not-in-build": 5, "import-equal": 3, "location-equal-below-crate": 7, "zero-data": 2}
+
+
+$ python3 tools/register_census_delta.py research/work-items/RE-011-i3922-server-glue-unit-sweep
+registered 11 windows from research/work-items/RE-011-i3922-server-glue-unit-sweep
+
+$ overlaps.py
+148594 windows 0 overlaps
