@@ -397,6 +397,13 @@ class Emu:
 def tag_index(tag):
     if type(tag) is not int:
         raise ValueError('tag_index requires exact int tag')
+    if not 0 <= tag < TAG_BASE + TAG_COUNT:
+        # The discriminant is an unsigned first word indexing a
+        # 92-entry table: a negative tag is not a low/default tag,
+        # and a tag at or past TAG_BASE + TAG_COUNT has no entry.
+        # Both models already refuse the latter; refuse here too
+        # instead of returning the default or an out-of-table index.
+        raise ValueError('tag_index tag outside the 92-entry table domain')
     """Index used by both functions for a first-word discriminant."""
     return tag - TAG_BASE if tag >= TAG_BASE else DEFAULT_INDEX
 
