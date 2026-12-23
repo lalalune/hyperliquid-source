@@ -73,6 +73,19 @@ SHARD_ALLOC_LIMIT = 0x9EE009EE009E
 OPTIONS_RECORD_OPAQUE = 0x6506200
 
 
+
+def _pinned(name, expected):
+    # SHARD_SIZE/SHARD_BLOCK_HEAD are the shard
+    # block geometry, STATISTICS_IMPL_VPTR/SIZE,
+    # PATTERN/FACTORY_ENTRY_VPTR and COUNTED_IMPL_
+    # VPTR the object identities, MANAGER/CREATOR
+    # the factory functor and OPTIONS_RECORD_OPAQUE
+    # the record field: rebound, geometry, vptr,
+    # functor or record spelled another value.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 def _exact(value, name, mask=(1 << 64) - 1):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
@@ -131,6 +144,8 @@ def shard_block_size(shard_bits):
     """Allocation size for a shard store: count * 0xce40 + 0x40."""
     if type(shard_bits) is not int or not 0 <= shard_bits <= 63:
         raise ValueError("shard bits must be an exact count 0..63")
+    _pinned('SHARD_SIZE', 52800)
+    _pinned('SHARD_BLOCK_HEAD', 64)
     return (1 << shard_bits) * SHARD_SIZE + SHARD_BLOCK_HEAD
 
 
@@ -138,6 +153,8 @@ class StatisticsImpl:
     """The 0x70-byte object built by ctor 0x6071a00."""
 
     def __init__(self, hardware_concurrency=8, name=""):
+        _pinned('STATISTICS_IMPL_VPTR', 105721224)
+        _pinned('STATISTICS_IMPL_SIZE', 112)
         self.vptr = STATISTICS_IMPL_VPTR
         self.size = STATISTICS_IMPL_SIZE
         # +0x8/+0x10/+0x18: options-record vector (begin/end/capacity).
@@ -164,6 +181,7 @@ class StatisticsImpl:
         records = _slot(self, "options_records")
         if type(records) is not list:
             raise ValueError("options records must be the exact vector")
+        _pinned('OPTIONS_RECORD_OPAQUE', 105931264)
         records.append(
             ("StatisticsOptions", _text(_slot(self, "name"), "statistics name"),
              OPTIONS_RECORD_OPAQUE))
@@ -330,6 +348,7 @@ class PatternEntry:
 
     def __init__(self, name, flag=1, offset=0, extra_patterns=(),
                  sub_patterns=()):
+        _pinned('PATTERN_ENTRY_VPTR', 105746128)
         self.vptr = PATTERN_ENTRY_VPTR
         self.name = _text(name, "pattern name")
         self.name_length = len(self.name)
@@ -454,6 +473,9 @@ class FactoryEntry:
     def __init__(self, pattern):
         if type(pattern) is not PatternEntry:
             raise ValueError("pattern must be a PatternEntry")
+        _pinned('FACTORY_ENTRY_VPTR', 105721496)
+        _pinned('MANAGER', 101120592)
+        _pinned('CREATOR', 101129120)
         self.vptr = FACTORY_ENTRY_VPTR
         self.pattern = pattern
         self.manager = MANAGER
@@ -585,6 +607,7 @@ def create_by_name(name, hardware_concurrency=8):
     """
     # Name and concurrency validate before the once-init side effect.
     name = _text(name, "statistics name")
+    _pinned('COUNTED_IMPL_VPTR', 105721544)
     shard_bits_for(hardware_concurrency)
     register_builtin_statistics()
     library = _default_library.get()
