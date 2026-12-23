@@ -1,0 +1,28 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-004-p15-validator-state-writer/check.py --out $TMPDIR/vsw
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ 342 B  12 relocations _ZN22trading_state_encoders7staking1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..staking..ValidatorState$GT$9serialize17h1b71ca021e2c38e1E
+       census []
+ 960 B  12 relocations _ZN22trading_state_encoders7staking1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..staking..ValidatorState$GT$9serialize17haa4196f7c13441abE
+       census ['0x36c7110']
+       0x36c7110 staking ValidatorState::serialize for a rmp_serde Serializer (derived Serialize; calls rmp write_str 0x41c6610; fields delegations: L1Map<User, Wei>, hot_user, cold_user in the harness model), only caller 0x41c36f8: 912 of 912 bytes outside relocation fields equal, 922 raw-equal of 960
+ 306 B  13 relocations _ZN22trading_state_encoders7staking1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..staking..ValidatorState$GT$9serialize17hbc536fd0582fb7e4E
+       census []
+ 630 B  13 relocations _ZN22trading_state_encoders7staking1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..staking..ValidatorState$GT$9serialize17hc3d22690d5131117E
+       census ['0x36c74d0']
+ 326 B   9 relocations _ZN22trading_state_encoders7staking1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..staking..ValidatorState$GT$9serialize17he79836e618af8279E
+       census []
+   3 B   0 relocations _ZN22trading_state_encoders7staking1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..staking..ValidatorState$GT$9serialize17he9db11a7170b4e7cE
+       census ['0x146ad60', '0x162c680', '0x163b670', '0x164c230', '0x1655140', '0x166a370', '0x2999600', '0x2ce1c50', '0x2e4bf30', '0x3b5a620', '0x4335a00', '0x4f06540', '0x5ca7750', '0x5ca8920', '0x5d006c0']
+ 960 B  12 relocations _ZN22trading_state_encoders7staking1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..staking..ValidatorState$GT$9serialize17hfa802edfebc0defdE
+       census ['0x36c7110']
+ 630 B  13 relocations _ZN22trading_state_encoders7staking1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..staking..ValidatorState$GT$9serialize17hfae2d896ec3e978dE
+       census ['0x36c74d0']
+ 836 B  24 relocations _ZN22trading_state_encoders7staking1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..staking..ValidatorState$GT$9serialize17hfd12c232dc67cf96E
+       census ['0x276c680', '0x36c7750', '0x51a88f0']
+bodies.bin 5c090d9ef42c0397fbba8e25c6636c60e615eda88fbdfe14429d8ba3c455d8d0
+records.json 749c7bff3490905e9173a99e2a880e9b58a0eaed2f6a0c4fdc99dd9fd96fade5
+exit 0
+$ overlaps.py
+148446 windows 0 overlaps
