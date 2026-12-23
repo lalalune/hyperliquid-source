@@ -57,7 +57,7 @@ def compare(out, discover):
     for k in BUILDS:
         folder = out / k / "x86_64-unknown-linux-gnu/release/deps"
         paths = sorted(folder.glob("*.rcgu.o.rcgu.o"))
-        require(paths, k)
+        require(bool(paths), k)
         for obj in objects.load(paths):
             for _, (symbol, _, _, sec, value, length) in obj.funcs:
                 if value or length != obj.secs[sec][4]:
@@ -134,14 +134,14 @@ def compare(out, discover):
     return results
 
 
-def register(results, write):
+def register(results, write, *, family="decoder-literal"):
     require(all(any(r["build"] == k for r, _ in results.values()) for k in BUILDS), "missing build")
     rows, records, data = [], [], bytearray()
     for a, (r, body) in sorted(results.items()):
         records.append(r)
         n = len(body)
         h = digest(body)
-        rows.append(dict(id=f"node115-decoder-literal-{a:x}", target="node115", component=r["component"],
+        rows.append(dict(id=f"node115-{family}-{a:x}", target="node115", component=r["component"],
                          label="Rust literal for " + r["consumer"],
                          section=".rodata", address=a, size=n, target_body_sha256=h,
                          source=dict(path=SOURCE, encoding="binary", offset=len(data), length=n,
@@ -167,7 +167,7 @@ def register(results, write):
         owner = "fp-" + row["component"]
         if "dependency" in row:
             owner = "dep-" + row["dependency"] + "-" + row["component"]
-        path = f"research/data-windows/{owner}-decoder-literal.json"
+        path = f"research/data-windows/{owner}-{family}.json"
         shard = shards.setdefault(path, dict(schema_version=1, windows=[], data_windows=[]))
         shard["data_windows"].append(row)
     if write:
