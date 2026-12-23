@@ -130,7 +130,14 @@ the binary offsets, pinned by the two binary anchors.
   `source_sha256`, `fde_record`, `caller_census`) — each row records the invariant's
   expected value and replay compares it.
 
-0 mismatches on replay (`--verify-cases`). 16 tests pass (`tests/test_sync115.py`).
+[The #18080 path audit](i18080-canary-paths/) distinguishes a requested
+`SyncInternal` throw from a call that the writer actually makes. None of the
+40 bad-canary rows enters that call. The corrected model preserves the call
+prefix and writer stores in 20 of those rows that previously lost effects.
+The audit also covers nine reached calls outside the TSV. A failed outer
+check records a diagnostic snapshot without a returned `IOStatus`.
+
+0 mismatches on replay (`--verify-cases`). 18 tests pass (`tests/test_sync115.py`).
 Live check (`--live`, 33 legs) passes: artifact digest, both body hashes, both source
 hashes (11 + 6 census relocations), both FDE records (lengths `0x34`/`0x1c`, ranges
 `0x1ee`/`0x57`, `aug_len` 4, LSDA pointers `0x41ea39`/`0x41ea4d`), both LSDA call-site
