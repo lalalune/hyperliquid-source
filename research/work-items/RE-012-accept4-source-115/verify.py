@@ -17,6 +17,7 @@ PACKET = Path(__file__).absolute().parent
 ROOT = PACKET.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 import accept4_source115 as static
+import byte_progress
 spec = importlib.util.spec_from_file_location('accept4_compare', PACKET / 'compare_source.py')
 comparison = importlib.util.module_from_spec(spec); spec.loader.exec_module(comparison)
 need, sha = static.need, static.sha
@@ -86,22 +87,20 @@ def object_controls(raw):
 
 
 def registry_checks(expected):
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
-    rows = [r for r in registry['windows'] if r['id'] == 'node115-mio-accept4']
+    """The unequal-extent candidate registered by this packet (node115-mio-accept4) was replaced by an
+    exact rebuild of the same interval, so check the window that owns the interval now."""
+    registry = byte_progress.load_registry(ROOT)
+    rows = [r for r in registry['windows'] if r['target'] == 'node115'
+            and r['start'] < 0x475b154 and r['end'] > 0x475b050]
     need(len(rows) == 1, 'one selected accept interval')
-    row = rows[0]
-    need(row['target'] == 'node115' and row['component'] == 'transport' and row['dependency'] == 'mio',
-         'dependency-owned transport allocation')
+    row, source = rows[0], rows[0]['source']
     need((row['start'], row['end']) == (0x475b050, 0x475b154) and
          row['target_body_sha256'] == expected['target_body_sha256'], 'registry full target')
-    prefix = 'research/work-items/RE-012-accept4-source-115/comparison/'
-    need(row['comparison_mode'] == 'extent-mismatch' and row['source'] == {
-        'path': prefix + 'candidate-body.bin', 'encoding': 'binary', 'offset': 0,
-        'length': expected['source']['bytes'], 'body_sha256': expected['source']['sha256']}, 'registry full source')
-    need(row['evidence'] == prefix + 'comparison.json', 'registry comparison evidence')
-    for path in [row['source']['path'], row['evidence']]:
+    body = (ROOT / source['path']).read_bytes()[source['offset']:source['offset'] + source['length']]
+    need(sha(body) == source['body_sha256'] == row['target_body_sha256'], 'registry exact source')
+    for path in [source['path'], row['evidence']]:
         need(sha((ROOT / path).read_bytes()) == registry['evidence_sha256'][path], 'registry evidence hash')
-    return {'target_intervals': 1, 'source_candidates': 1, 'mode': 'extent-mismatch', 'aligned_byte_credit': 0}
+    return {'target_intervals': 1, 'owner': row['id'], 'raw_equal_bytes': len(body)}
 
 
 def licensed_build_inputs(provenance, packet=PACKET):

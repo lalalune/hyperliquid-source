@@ -535,6 +535,9 @@ class IdentityTests(unittest.TestCase):
             listed = {"exhibits": [{"range": [0x2000, 0x2010]}]}
             self.assertEqual(ins._neighbour_ranges(listed, "x"),
                              [(0x2000, 0x2010)])
+            spelled = {"exhibits": [{"range": "0x3000..0x3010"}]}
+            self.assertEqual(ins._neighbour_ranges(spelled, "x"),
+                             [(0x3000, 0x3010)])
             self.assertEqual(ins._neighbour_ranges({}, "x"), [])
             self.assertEqual(ins._neighbour_ranges([], "x"), [])
             for bad in ({"exhibits": {"a": {"range": ["0x1010",
@@ -543,7 +546,11 @@ class IdentityTests(unittest.TestCase):
                                                        "0x1010"]}}},
                         {"exhibits": {"a": {"range": [True, "0x1010"]}}},
                         {"exhibits": {"a": {"range": ["0x1000"]}}},
-                        {"exhibits": {"a": {"range": "0x1000-0x1010"}}}):
+                        {"exhibits": {"a": {"range": "0x1000-0x1010"}}},
+                        {"exhibits": {"a": {"range": "0x1010..0x1000"}}},
+                        {"exhibits": {"a": {"range": "0x1000..1010"}}},
+                        {"exhibits": {"a": {
+                            "range": "0x1000..0x1010..0x1020"}}}):
                 with self.assertRaises(ValueError):
                     ins._neighbour_ranges(bad, "x")
             with tempfile.TemporaryDirectory() as tmp:
@@ -560,6 +567,23 @@ class IdentityTests(unittest.TestCase):
                         "a": {"range": [hex(SR), hex(SR + 0x10)]}}}))
                 with self.assertRaises(SystemExit):
                     ins.check_neighbours(root)
+                # Another packet's recorded bytes and wide integers do not
+                # stop the scan; its string-spelled ranges are compared.
+                recorded = {"fragment": "\rtimer error: ",
+                            "slot": (1 << 256) - 1}
+                (items / "RE-001-other" / "records.json").write_text(
+                    json.dumps(dict(recorded, exhibits=[
+                        {"range": "0x1000..0x1010"}])))
+                self.assertEqual(ins.check_neighbours(root), 1)
+                (items / "RE-001-other" / "records.json").write_text(
+                    json.dumps(dict(recorded, exhibits=[
+                        {"range": "%#x..%#x" % (SR + 4, SR + 5)}])))
+                with self.assertRaises(SystemExit):
+                    ins.check_neighbours(root)
+                for own in recorded.values():
+                    with self.assertRaises(ValueError):
+                        ins._json_value(own, "records.json", True,
+                                        frozenset(), 0)
                 (items / "RE-001-other" / "records.json").write_text(
                     '{"exhibits": {"a": {"range": ["0x1000",'
                     ' "0x1010"]}, "a": {}}}')
