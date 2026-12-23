@@ -1,0 +1,1941 @@
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 84513728,
+      "end": 84514275,
+      "source_offset": 0,
+      "source_body_sha256": "ebc82bbe96e4b4fb20fa804f9a685231350c24346fffd08636079db65f4fe9f8",
+      "target_body_sha256": "ad271ce99c22b0f3b81d12292708d43321400707d61e54138458efdd7321cabb",
+      "comparison": {
+        "bytes": 547,
+        "raw_equal_bytes": 513,
+        "relocation_bytes": 44,
+        "non_relocation_bytes": 503,
+        "equal_non_relocation_bytes": 503,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          103,
+          104,
+          209,
+          210,
+          261,
+          262,
+          263,
+          264,
+          268,
+          269,
+          270,
+          271,
+          279,
+          280,
+          281,
+          282,
+          312,
+          313,
+          314,
+          351,
+          352,
+          353,
+          393,
+          394,
+          395,
+          441,
+          442,
+          443,
+          480,
+          481,
+          482,
+          525,
+          526,
+          527
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "format_escaped_str_contents",
+          "destination": 84555024
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "format_escaped_str_contents",
+          "destination": 84555024
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "role": "internal error: entered unreachable code",
+          "destination": 9552465
+        },
+        {
+          "offset": 268,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "role": "src/ser.rs 641:42",
+          "destination": 105520800
+        },
+        {
+          "offset": 279,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "role": "panicking5panic",
+          "destination": 105772848
+        },
+        {
+          "offset": 312,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "do_reserve_and_handle",
+          "destination": 93731344
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "do_reserve_and_handle",
+          "destination": 93731344
+        },
+        {
+          "offset": 393,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "do_reserve_and_handle",
+          "destination": 93731344
+        },
+        {
+          "offset": 441,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "do_reserve_and_handle",
+          "destination": 93731344
+        },
+        {
+          "offset": 480,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "do_reserve_and_handle",
+          "destination": 93731344
+        },
+        {
+          "offset": 525,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "role": "do_reserve_and_handle",
+          "destination": 93731344
+        }
+      ],
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "cfa": "00410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202ec0e38410e30420e28420e20420e18420e10410e08410e4000",
+      "personality": null,
+      "sites": [],
+      "table": ""
+    }
+  ],
+  "unequal": {
+    "start": 84806000,
+    "source_length": 3606,
+    "target_length": 3500,
+    "source_sha256": "ddeea122e4da0ed854a1c536e0167545d0bd02cf83ef2adc532ef8a6f6d32992",
+    "target_sha256": "2bde9034f4c2bca7e6f5e51f7548439601716200bee4efe52de23695195acf0c",
+    "fields": [
+      {
+        "offset": 35,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_malloc",
+        "destination": 105772160
+      },
+      {
+        "offset": 116,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "11collect_str",
+        "destination": 83679328
+      },
+      {
+        "offset": 147,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx",
+        "destination": 105772192
+      },
+      {
+        "offset": 197,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx",
+        "destination": 105772192
+      },
+      {
+        "offset": 396,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "Snapshot",
+        "destination": 4560840
+      },
+      {
+        "offset": 409,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "format_escaped_str_contents",
+        "destination": 84555024
+      },
+      {
+        "offset": 592,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "io..error..Error",
+        "destination": 84870528
+      },
+      {
+        "offset": 608,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx",
+        "destination": 105772192
+      },
+      {
+        "offset": 670,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "Diff",
+        "destination": 4563468
+      },
+      {
+        "offset": 683,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "format_escaped_str_contents",
+        "destination": 84555024
+      },
+      {
+        "offset": 835,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "serialize10to_hex_raw",
+        "destination": 105794824
+      },
+      {
+        "offset": 892,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "format_escaped_str_contents",
+        "destination": 84555024
+      },
+      {
+        "offset": 974,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "diag..State",
+        "destination": 81084496
+      },
+      {
+        "offset": 1174,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "11collect_seq",
+        "destination": 83944288
+      },
+      {
+        "offset": 1423,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "5Liner4line",
+        "destination": 21772272
+      },
+      {
+        "offset": 1616,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "Snapshot",
+        "destination": 4560840
+      },
+      {
+        "offset": 1621,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "format_escaped_str_contents",
+        "destination": 84555024
+      },
+      {
+        "offset": 1856,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "Diff",
+        "destination": 4563468
+      },
+      {
+        "offset": 1861,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "format_escaped_str_contents",
+        "destination": 84555024
+      },
+      {
+        "offset": 2013,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "serialize10to_hex_raw",
+        "destination": 105794824
+      },
+      {
+        "offset": 2070,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "format_escaped_str_contents",
+        "destination": 84555024
+      },
+      {
+        "offset": 2152,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "diag..State",
+        "destination": 81084496
+      },
+      {
+        "offset": 2353,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "11collect_seq",
+        "destination": 83944288
+      },
+      {
+        "offset": 2447,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 2481,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 2515,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 2549,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 2583,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 2617,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 2651,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 2685,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 2719,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 2753,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 2787,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 2821,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 2855,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 2889,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 2923,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 2957,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 2991,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 3025,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 3059,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 3092,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 3126,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 3160,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 3194,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 3228,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 3262,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 3296,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 3330,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 3364,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 3398,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 3434,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 21802064
+      },
+      {
+        "offset": 3473,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 3507,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "do_reserve_and_handle",
+        "destination": 93731344
+      },
+      {
+        "offset": 3533,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "handle_error",
+        "destination": 105772184
+      },
+      {
+        "offset": 3594,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx",
+        "destination": 105772192
+      },
+      {
+        "offset": 3602,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "_Unwind_Resume",
+        "destination": 104794704
+      }
+    ],
+    "application": {
+      "instructions": 799,
+      "branches": [
+        [
+          42,
+          "je",
+          3521
+        ],
+        [
+          126,
+          "je",
+          206
+        ],
+        [
+          136,
+          "je",
+          151
+        ],
+        [
+          159,
+          "je",
+          586
+        ],
+        [
+          168,
+          "jne",
+          596
+        ],
+        [
+          182,
+          "je",
+          596
+        ],
+        [
+          201,
+          "jmp",
+          596
+        ],
+        [
+          228,
+          "je",
+          2903
+        ],
+        [
+          265,
+          "je",
+          2937
+        ],
+        [
+          291,
+          "je",
+          1261
+        ],
+        [
+          314,
+          "je",
+          2971
+        ],
+        [
+          350,
+          "jne",
+          630
+        ],
+        [
+          370,
+          "je",
+          3072
+        ],
+        [
+          422,
+          "je",
+          3140
+        ],
+        [
+          459,
+          "je",
+          3208
+        ],
+        [
+          502,
+          "jne",
+          1032
+        ],
+        [
+          527,
+          "je",
+          533
+        ],
+        [
+          581,
+          "jmp",
+          1158
+        ],
+        [
+          644,
+          "je",
+          3106
+        ],
+        [
+          696,
+          "je",
+          3174
+        ],
+        [
+          733,
+          "je",
+          3242
+        ],
+        [
+          770,
+          "je",
+          3276
+        ],
+        [
+          859,
+          "je",
+          3310
+        ],
+        [
+          905,
+          "je",
+          3344
+        ],
+        [
+          942,
+          "je",
+          3378
+        ],
+        [
+          984,
+          "jne",
+          128
+        ],
+        [
+          1004,
+          "je",
+          3487
+        ],
+        [
+          1027,
+          "jmp",
+          1190
+        ],
+        [
+          1039,
+          "je",
+          1081
+        ],
+        [
+          1069,
+          "ja",
+          1087
+        ],
+        [
+          1079,
+          "jmp",
+          1087
+        ],
+        [
+          1184,
+          "jne",
+          128
+        ],
+        [
+          1204,
+          "je",
+          3453
+        ],
+        [
+          1245,
+          "jne",
+          1446
+        ],
+        [
+          1265,
+          "je",
+          3005
+        ],
+        [
+          1300,
+          "je",
+          3039
+        ],
+        [
+          1344,
+          "je",
+          151
+        ],
+        [
+          1392,
+          "je",
+          3412
+        ],
+        [
+          1435,
+          "jne",
+          601
+        ],
+        [
+          1441,
+          "jmp",
+          612
+        ],
+        [
+          1486,
+          "je",
+          2427
+        ],
+        [
+          1526,
+          "je",
+          2461
+        ],
+        [
+          1562,
+          "jne",
+          1808
+        ],
+        [
+          1582,
+          "je",
+          2529
+        ],
+        [
+          1634,
+          "je",
+          2597
+        ],
+        [
+          1671,
+          "je",
+          2665
+        ],
+        [
+          1714,
+          "jne",
+          2210
+        ],
+        [
+          1736,
+          "je",
+          1742
+        ],
+        [
+          1797,
+          "jmp",
+          2337
+        ],
+        [
+          1822,
+          "je",
+          2563
+        ],
+        [
+          1874,
+          "je",
+          2631
+        ],
+        [
+          1911,
+          "je",
+          2699
+        ],
+        [
+          1948,
+          "je",
+          2733
+        ],
+        [
+          2037,
+          "je",
+          2767
+        ],
+        [
+          2083,
+          "je",
+          2801
+        ],
+        [
+          2120,
+          "je",
+          2835
+        ],
+        [
+          2162,
+          "jne",
+          128
+        ],
+        [
+          2182,
+          "je",
+          2869
+        ],
+        [
+          2205,
+          "jmp",
+          2369
+        ],
+        [
+          2217,
+          "je",
+          2260
+        ],
+        [
+          2250,
+          "ja",
+          2266
+        ],
+        [
+          2258,
+          "jmp",
+          2264
+        ],
+        [
+          2363,
+          "jne",
+          128
+        ],
+        [
+          2383,
+          "je",
+          2495
+        ],
+        [
+          2416,
+          "jne",
+          1472
+        ],
+        [
+          2422,
+          "jmp",
+          1251
+        ],
+        [
+          2456,
+          "jmp",
+          1492
+        ],
+        [
+          2490,
+          "jmp",
+          1532
+        ],
+        [
+          2524,
+          "jmp",
+          2385
+        ],
+        [
+          2558,
+          "jmp",
+          1588
+        ],
+        [
+          2592,
+          "jmp",
+          1828
+        ],
+        [
+          2626,
+          "jmp",
+          1640
+        ],
+        [
+          2660,
+          "jmp",
+          1880
+        ],
+        [
+          2694,
+          "jmp",
+          1677
+        ],
+        [
+          2728,
+          "jmp",
+          1917
+        ],
+        [
+          2762,
+          "jmp",
+          1954
+        ],
+        [
+          2796,
+          "jmp",
+          2043
+        ],
+        [
+          2830,
+          "jmp",
+          2089
+        ],
+        [
+          2864,
+          "jmp",
+          2126
+        ],
+        [
+          2898,
+          "jmp",
+          2188
+        ],
+        [
+          2932,
+          "jmp",
+          234
+        ],
+        [
+          2966,
+          "jmp",
+          271
+        ],
+        [
+          3000,
+          "jmp",
+          320
+        ],
+        [
+          3034,
+          "jmp",
+          1271
+        ],
+        [
+          3067,
+          "jmp",
+          1306
+        ],
+        [
+          3101,
+          "jmp",
+          376
+        ],
+        [
+          3135,
+          "jmp",
+          650
+        ],
+        [
+          3169,
+          "jmp",
+          428
+        ],
+        [
+          3203,
+          "jmp",
+          702
+        ],
+        [
+          3237,
+          "jmp",
+          465
+        ],
+        [
+          3271,
+          "jmp",
+          739
+        ],
+        [
+          3305,
+          "jmp",
+          776
+        ],
+        [
+          3339,
+          "jmp",
+          865
+        ],
+        [
+          3373,
+          "jmp",
+          911
+        ],
+        [
+          3407,
+          "jmp",
+          948
+        ],
+        [
+          3448,
+          "jmp",
+          1398
+        ],
+        [
+          3482,
+          "jmp",
+          1210
+        ],
+        [
+          3516,
+          "jmp",
+          1010
+        ],
+        [
+          3548,
+          "je",
+          3598
+        ],
+        [
+          3555,
+          "jmp",
+          3590
+        ],
+        [
+          3568,
+          "jmp",
+          3590
+        ],
+        [
+          3570,
+          "jmp",
+          3572
+        ],
+        [
+          3583,
+          "je",
+          3598
+        ]
+      ],
+      "sites": [
+        [
+          105,
+          308,
+          3570,
+          0
+        ],
+        [
+          591,
+          5,
+          3557,
+          0
+        ],
+        [
+          667,
+          511,
+          3570,
+          0
+        ],
+        [
+          1406,
+          21,
+          3537,
+          0
+        ],
+        [
+          1605,
+          1288,
+          3572,
+          0
+        ],
+        [
+          2903,
+          499,
+          3570,
+          0
+        ],
+        [
+          3412,
+          26,
+          3537,
+          0
+        ],
+        [
+          3453,
+          58,
+          3570,
+          0
+        ],
+        [
+          3511,
+          95,
+          0,
+          0
+        ]
+      ],
+      "tokens": [
+        [
+          "\n",
+          1
+        ],
+        [
+          "\"",
+          12
+        ],
+        [
+          ",",
+          4
+        ],
+        [
+          ":",
+          4
+        ],
+        [
+          "Diff",
+          2
+        ],
+        [
+          "K",
+          2
+        ],
+        [
+          "M",
+          2
+        ],
+        [
+          "Snapshot",
+          2
+        ],
+        [
+          "T",
+          1
+        ],
+        [
+          "V",
+          2
+        ],
+        [
+          "[",
+          4
+        ],
+        [
+          "]",
+          4
+        ],
+        [
+          "{",
+          2
+        ],
+        [
+          "}",
+          2
+        ]
+      ],
+      "paths": 31
+    },
+    "node": {
+      "instructions": 789,
+      "branches": [
+        [
+          39,
+          "je",
+          3415
+        ],
+        [
+          114,
+          "je",
+          194
+        ],
+        [
+          124,
+          "je",
+          139
+        ],
+        [
+          147,
+          "je",
+          501
+        ],
+        [
+          156,
+          "jne",
+          511
+        ],
+        [
+          170,
+          "je",
+          511
+        ],
+        [
+          189,
+          "jmp",
+          511
+        ],
+        [
+          215,
+          "je",
+          2797
+        ],
+        [
+          251,
+          "je",
+          2831
+        ],
+        [
+          287,
+          "je",
+          1157
+        ],
+        [
+          296,
+          "jne",
+          542
+        ],
+        [
+          310,
+          "je",
+          2932
+        ],
+        [
+          337,
+          "je",
+          3000
+        ],
+        [
+          389,
+          "je",
+          3068
+        ],
+        [
+          416,
+          "je",
+          3136
+        ],
+        [
+          456,
+          "jne",
+          921
+        ],
+        [
+          478,
+          "je",
+          484
+        ],
+        [
+          496,
+          "jmp",
+          1028
+        ],
+        [
+          546,
+          "je",
+          2966
+        ],
+        [
+          573,
+          "je",
+          3034
+        ],
+        [
+          625,
+          "je",
+          3102
+        ],
+        [
+          652,
+          "je",
+          3170
+        ],
+        [
+          679,
+          "je",
+          3204
+        ],
+        [
+          767,
+          "je",
+          3238
+        ],
+        [
+          813,
+          "je",
+          3272
+        ],
+        [
+          849,
+          "je",
+          3306
+        ],
+        [
+          889,
+          "jne",
+          116
+        ],
+        [
+          916,
+          "jmp",
+          1102
+        ],
+        [
+          928,
+          "je",
+          970
+        ],
+        [
+          958,
+          "ja",
+          976
+        ],
+        [
+          968,
+          "jmp",
+          976
+        ],
+        [
+          1096,
+          "jne",
+          116
+        ],
+        [
+          1115,
+          "je",
+          3381
+        ],
+        [
+          1142,
+          "jne",
+          1341
+        ],
+        [
+          1161,
+          "je",
+          2865
+        ],
+        [
+          1195,
+          "je",
+          2899
+        ],
+        [
+          1239,
+          "je",
+          139
+        ],
+        [
+          1287,
+          "je",
+          3340
+        ],
+        [
+          1330,
+          "jne",
+          516
+        ],
+        [
+          1336,
+          "jmp",
+          527
+        ],
+        [
+          1389,
+          "je",
+          2290
+        ],
+        [
+          1425,
+          "jne",
+          1648
+        ],
+        [
+          1448,
+          "je",
+          2355
+        ],
+        [
+          1475,
+          "je",
+          2423
+        ],
+        [
+          1527,
+          "je",
+          2491
+        ],
+        [
+          1554,
+          "je",
+          2559
+        ],
+        [
+          1594,
+          "jne",
+          2051
+        ],
+        [
+          1616,
+          "je",
+          1622
+        ],
+        [
+          1634,
+          "jmp",
+          2159
+        ],
+        [
+          1661,
+          "je",
+          2389
+        ],
+        [
+          1688,
+          "je",
+          2457
+        ],
+        [
+          1740,
+          "je",
+          2525
+        ],
+        [
+          1767,
+          "je",
+          2593
+        ],
+        [
+          1794,
+          "je",
+          2627
+        ],
+        [
+          1882,
+          "je",
+          2661
+        ],
+        [
+          1928,
+          "je",
+          2695
+        ],
+        [
+          1964,
+          "je",
+          2729
+        ],
+        [
+          2004,
+          "jne",
+          116
+        ],
+        [
+          2023,
+          "je",
+          2763
+        ],
+        [
+          2046,
+          "jmp",
+          2233
+        ],
+        [
+          2058,
+          "je",
+          2101
+        ],
+        [
+          2091,
+          "ja",
+          2107
+        ],
+        [
+          2099,
+          "jmp",
+          2105
+        ],
+        [
+          2227,
+          "jne",
+          116
+        ],
+        [
+          2246,
+          "je",
+          2324
+        ],
+        [
+          2279,
+          "jne",
+          1376
+        ],
+        [
+          2285,
+          "jmp",
+          1148
+        ],
+        [
+          2319,
+          "jmp",
+          1395
+        ],
+        [
+          2353,
+          "jmp",
+          2248
+        ],
+        [
+          2384,
+          "jmp",
+          1454
+        ],
+        [
+          2418,
+          "jmp",
+          1667
+        ],
+        [
+          2452,
+          "jmp",
+          1481
+        ],
+        [
+          2486,
+          "jmp",
+          1694
+        ],
+        [
+          2520,
+          "jmp",
+          1533
+        ],
+        [
+          2554,
+          "jmp",
+          1746
+        ],
+        [
+          2588,
+          "jmp",
+          1560
+        ],
+        [
+          2622,
+          "jmp",
+          1773
+        ],
+        [
+          2656,
+          "jmp",
+          1800
+        ],
+        [
+          2690,
+          "jmp",
+          1888
+        ],
+        [
+          2724,
+          "jmp",
+          1934
+        ],
+        [
+          2758,
+          "jmp",
+          1970
+        ],
+        [
+          2792,
+          "jmp",
+          2029
+        ],
+        [
+          2826,
+          "jmp",
+          221
+        ],
+        [
+          2860,
+          "jmp",
+          257
+        ],
+        [
+          2894,
+          "jmp",
+          1167
+        ],
+        [
+          2927,
+          "jmp",
+          1201
+        ],
+        [
+          2961,
+          "jmp",
+          316
+        ],
+        [
+          2995,
+          "jmp",
+          552
+        ],
+        [
+          3029,
+          "jmp",
+          343
+        ],
+        [
+          3063,
+          "jmp",
+          579
+        ],
+        [
+          3097,
+          "jmp",
+          395
+        ],
+        [
+          3131,
+          "jmp",
+          631
+        ],
+        [
+          3165,
+          "jmp",
+          422
+        ],
+        [
+          3199,
+          "jmp",
+          658
+        ],
+        [
+          3233,
+          "jmp",
+          685
+        ],
+        [
+          3267,
+          "jmp",
+          773
+        ],
+        [
+          3301,
+          "jmp",
+          819
+        ],
+        [
+          3335,
+          "jmp",
+          855
+        ],
+        [
+          3376,
+          "jmp",
+          1293
+        ],
+        [
+          3410,
+          "jmp",
+          1121
+        ],
+        [
+          3442,
+          "je",
+          3492
+        ],
+        [
+          3449,
+          "jmp",
+          3484
+        ],
+        [
+          3462,
+          "jmp",
+          3484
+        ],
+        [
+          3464,
+          "jmp",
+          3466
+        ],
+        [
+          3477,
+          "je",
+          3492
+        ]
+      ],
+      "sites": [
+        [
+          95,
+          285,
+          3464,
+          0
+        ],
+        [
+          506,
+          5,
+          3451,
+          0
+        ],
+        [
+          596,
+          494,
+          3464,
+          0
+        ],
+        [
+          1301,
+          21,
+          3431,
+          0
+        ],
+        [
+          1498,
+          1289,
+          3466,
+          0
+        ],
+        [
+          2797,
+          533,
+          3464,
+          0
+        ],
+        [
+          3340,
+          26,
+          3431,
+          0
+        ],
+        [
+          3381,
+          24,
+          3464,
+          0
+        ],
+        [
+          3405,
+          95,
+          0,
+          0
+        ]
+      ],
+      "tokens": [
+        [
+          "\n",
+          1
+        ],
+        [
+          "\"",
+          12
+        ],
+        [
+          ",",
+          4
+        ],
+        [
+          ":",
+          4
+        ],
+        [
+          "Diff",
+          2
+        ],
+        [
+          "K",
+          2
+        ],
+        [
+          "M",
+          2
+        ],
+        [
+          "Snapshot",
+          2
+        ],
+        [
+          "T",
+          1
+        ],
+        [
+          "V",
+          2
+        ],
+        [
+          "[",
+          4
+        ],
+        [
+          "]",
+          4
+        ],
+        [
+          "{",
+          4
+        ],
+        [
+          "}",
+          2
+        ]
+      ],
+      "paths": 31
+    }
+  },
+  "verified": {
+    "0x14c37f0": "bb5c73a60e9eaa7a0b86ed4f3de88748886d198e3e2de49d9a6d2be588072fc3",
+    "0x4d537e0": "7cdb1f48545fda38713968c23bfc0947d0179833b7c3e74be66d2b0a5e2d98b2",
+    "0x4d53900": "47ed003e23ae583749291338fbc3e289d2b397d92d15884f153e541becc5c9e5",
+    "0x4d54050": "61bff809705ff8d7e4c27faef8cc372548e06ca713d60c1567c6b00fb3cd22d1",
+    "0x4e0b1c0": "02277bf01f942b39d895e0426ee6addcdb092e1e9022f5b734d57bb4fd144c4e",
+    "0x4e1c250": "2fd161a61e80981098445c5eaa9ca66c0ce9e4facb02c3eb859a4948d0074aca",
+    "0x4e3ba60": "4f1d22218fc2f536cf2904aa6a519f79679f6fee014cc35fa3aef91e289c9ff0",
+    "0x500e360": "047bef50b8a9d0d1426010f7822c0806fdaba5cdcd25d7144c8371e903d31043",
+    "0x506b1f0": "893cdc93c6fbc0ed024c06d932bff95b6c4199ee8018274bd7c6a2175150273f",
+    "0x506b840": "856ec41ba2dcfe68672dcab1d0d3dba9c9b3f3bf07582eb9db7294a0e9901173",
+    "0x506bee0": "0b85d9ce878ed8f6734d6106205746e13f43a2682d8fa652856cee508a176251",
+    "0x5073fb0": "856ec41ba2dcfe68672dcab1d0d3dba9c9b3f3bf07582eb9db7294a0e9901173",
+    "0x50749d0": "9f4c14840e24715f60e53107a88e8a98263d308d45dac72da33bf9c2c74a45eb",
+    "0x5076700": "71b18e4278d046a9058714a04f7e41d8454d54846aefc4335bd79f1fdea345b3",
+    "0x5077210": "c7db926192a22f9182e28e598fbc2cd7dec3af982c936eb1a8648640c4987eba",
+    "0x5078250": "856ec41ba2dcfe68672dcab1d0d3dba9c9b3f3bf07582eb9db7294a0e9901173",
+    "0x507efc0": "856ec41ba2dcfe68672dcab1d0d3dba9c9b3f3bf07582eb9db7294a0e9901173",
+    "0x508c300": "a20baabf28d0c1959fa169366ae26fe847804f331627008d6bdbf7ab052cb854",
+    "0x50990d0": "856ec41ba2dcfe68672dcab1d0d3dba9c9b3f3bf07582eb9db7294a0e9901173",
+    "0x50993c0": "ebc82bbe96e4b4fb20fa804f9a685231350c24346fffd08636079db65f4fe9f8",
+    "0x509a2b0": "caecc83260d5c90be535c221458b167622a00adfa7e04ac8eb6900053c91ccae",
+    "0x50a3510": "a57ecbc865d022fe6c959b7695a3eb58a9b089c2c179d2eba9e5fecde2cc562b",
+    "0x50f0580": "6c14f86eba60f472ef9f3b164da6b18562d845810ef9028d9f42dff7d95bc52f",
+    "0x50fbec0": "72bd973d973a250861581b63e7c718fae46c55ba122ce77a6541be42f4d01ecc",
+    "0x50fc010": "85ae055a696f313cf79bf7dacba7f7dd1a9620dc37733b51e1ef2a4f740ed553",
+    "0x513c510": "8d0e399983442d2cdeb0a2ab2ec8453e31f941271e7d472e0f13c3a57c000bed",
+    "0x514ce10": "f92ac783f7a57ea4ebb2f849cf81834621fd386c53ee93256a7c95bc5a2d13c6",
+    "0x52098f0": "fe3b9dd6f244bd8bd1341f373f52287a01d4c0c681ffbaef044cd91baa175ee3",
+    "0x520a120": "d6543e864fb1822099ce2ba08513766c598bd3ef72170ebbae7c717fd90ff68e",
+    "0x5345270": "58c185af374b014aeab85fe35a6504061beb970c410791fd676e4dc26ae2da24",
+    "0x53453c0": "227f5072e480679fdb3971e40856bf625a36d8bfc646eeede0ec49a0081126bc",
+    "0x57cdcf0": "3742dc275791e661de478f9dc789858c2a9aae42812bcc8069617a47c144634f",
+    "0x5b2c010": "43fd866edbec7270a6413eccabf0246bddf287114a7eb60ad2587a4ee850520a"
+  }
+}

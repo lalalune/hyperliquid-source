@@ -116,7 +116,7 @@ def register(s, name, key, expected, context):
                         key=key, comparison=result, edges=expected, context=context, branches=branches(dst),
                         source_body_sha256=sha(body), target_body_sha256=sha(dst)))
     selected.append(dict(id=ident, target="node115", component="foundation", dependency="rust-core",
-                         label=f"Cleanup: {key}",
+                         label=f"unmatched same-extent candidate: Cleanup: {key}",
                          source_kind="rustc 1.95.0 ThinLTO unplaced compiler section",
                          start=s, end=ends[s], target_body_sha256=sha(dst), evidence=str(evidence),
                          boundary_basis="Complete FDE and compiler function, checked caller and nested release",
