@@ -58,6 +58,29 @@ SENTINEL_ADDRESS = 0x64ED1B8
 MAX_NODES = 5
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # The gate/setup/head/link/vtable-slot offsets,
+    # the sentinel address, the five-node bound and
+    # the qword width are the 0x5d51ea0 layout:
+    # rebound, the gate read another width, the
+    # walk stopped early or never called, and the
+    # trace still spelled the recorded offsets.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('GATE_OFFSETS', (0x418, 0x420))
+    _pinned('SETUP_FIELD_OFFSET', 0x330)
+    _pinned('HEAD_OFFSET', 0x318)
+    _pinned('NODE_NEXT_OFFSET', 0x48)
+    _pinned('VTABLE_SLOT_OFFSET', 0x118)
+    _pinned('SENTINEL_ADDRESS', 0x64ED1B8)
+    _pinned('MAX_NODES', 5)
+    _pinned('MASK64', (1 << 64) - 1)
+
+
+
 def _exact(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -70,6 +93,7 @@ class TempString:
 
     def __init__(self, pointer, capacity, inline):
         _require_fields('MASK64', '_exact')
+        _pinned('MASK64', (1 << 64) - 1)
         self.pointer = pointer
         self.capacity = _exact(capacity, "capacity") & MASK64
         # The SSO disposal arm is a native pointer comparison
@@ -112,6 +136,7 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
     the destination bytes are what distinguish the paths.
     """
     _require_fields('MASK64', 'MAX_NODES', 'TempString', '_exact')
+    _pinned_constants()
     if source is None:
         raise ValueError("null source pointer")
     if dest is None:
