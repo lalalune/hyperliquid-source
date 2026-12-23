@@ -21,6 +21,8 @@ dispatches to the registry factory 0x5ff9fe0. The factory has no direct
 E8 caller and no lea site: it is reached only through vtable slot 21.
 """
 
+import numbers
+
 FACTORY = 0x5FFABD0
 DISPATCHER = 0x5FFA710
 WRAPPER = 0x5FFAE10
@@ -136,20 +138,30 @@ class ControlBlock:
             raise ValueError("control refcounts must be exact integers")
         use = raw_use & 0xFFFFFFFF
         weak = raw_weak & 0xFFFFFFFF
+        dispose = getattr(self, "dispose", None)
         if use == 1 and weak == 1:
             # 0x5d350c0 (1,1) fast path: movq $0x0, 0x8(%rdi) zeroes both
             # counts before _M_dispose and _M_destroy.
             self.use_count = 0
             self.weak_count = 0
+            if callable(dispose):
+                dispose()
             self.destroyed = True
             return True
         self.use_count = (use - 1) & 0xFFFFFFFF
         self.weak_count = weak
         if use == 1:
-            # 0x5d350c0 -> 0x5d35070 slow last-use path: _M_dispose runs,
-            # then weak_count (+0x0c) decrements; _M_destroy runs iff old weak == 1.
-            self.weak_count = (weak - 1) & 0xFFFFFFFF
-            if weak == 1:
+            # 0x5d350c0 -> 0x5d35070 slow last-use path: _M_dispose (*0x10)
+            # runs first, then 0x5d3508a reloads and decrements weak_count (+0x0c);
+            # _M_destroy runs iff post-dispose old weak_count == 1.
+            if callable(dispose):
+                dispose()
+            raw_post = _field(self, "weak_count")
+            if type(raw_post) is not int:
+                raise ValueError("control refcounts must be exact integers")
+            post_weak = raw_post & 0xFFFFFFFF
+            self.weak_count = (post_weak - 1) & 0xFFFFFFFF
+            if post_weak == 1:
                 self.destroyed = True
             return True
         return False
@@ -159,7 +171,9 @@ def _is_null_pointer(value):
     """True when a shared_ptr qword (ptr at +0x20, control at
     +0x28) reads as null: None, or a plain integer 0 (or a wide
     spelling wrapping to it), exactly as the binary tests it.
-    Opaque cipher/control objects stay live."""
+    Non-int numeric spellings (bool, float, int subclasses) are refused."""
+    if isinstance(value, numbers.Number) and type(value) is not int:
+        raise ValueError("pointer slot must not be a non-int number: %r" % (value,))
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
