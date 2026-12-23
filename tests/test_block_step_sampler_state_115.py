@@ -166,5 +166,42 @@ class ExactShapeTests_pr13196(unittest.TestCase):
             packet.render(ResultDict(a=1))
 
 
+
+class PinnedConstants0115Tests(unittest.TestCase):
+    def test_pinned_constants_refused_0115(self):
+        # A rebound RELATIVE/SHA256 recorded another target
+        # identity; SAMPLER_*/GATE*/CLOCK*/OBSERVER*/
+        # LOCATION/SOURCE=0 spelled that census, slot or
+        # Location at address 0; NONE/STATE_SIZE=0 spelled
+        # the clear state/size as 0; FIXED={} skipped every
+        # pinned instruction check and REFERENCES=()
+        # skipped every rip-relative reference check.
+        saved = {name: getattr(packet, name) for name in (
+            'RELATIVE', 'SHA256', 'SAMPLER_A', 'SAMPLER_B',
+            'GATE_SLOT', 'GATE', 'CLOCK_SLOT', 'CLOCK',
+            'OBSERVER_SLOT', 'OBSERVER', 'LOCATION', 'SOURCE',
+            'NONE', 'STATE_SIZE', 'FIXED', 'REFERENCES')}
+        try:
+            for field in saved:
+                bad = ('' if field in ('RELATIVE', 'SHA256') else
+                       {} if field == 'FIXED' else
+                       () if field in ('SOURCE', 'REFERENCES')
+                       else 0)
+                setattr(packet, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        packet.bind(b'', [])
+                finally:
+                    setattr(packet, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(packet, name, value)
+        self.assertEqual(
+            packet.SHA256,
+            'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+        self.assertEqual(packet.STATE_SIZE, 0x38)
+        self.assertEqual(packet.FIXED[0x51d0856], '807c241300')
+
 if __name__ == '__main__':
     unittest.main()
