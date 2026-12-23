@@ -32,7 +32,9 @@ def check_owner(case, packet, row, owner_id, source_packet, offset, record_index
 
     src = window["source"]
     path = WORK / source_packet / "bodies.bin"
-    case.assertEqual((ROOT / src["path"], src["offset"], src["encoding"]), (path, offset, "binary"))
+    case.assertEqual((ROOT / src["path"], src["offset"], src["encoding"],
+                      src.get("length", end - start)),
+                     (path, offset, "binary", end - start))
     body = path.read_bytes()[offset:offset + end - start]
     begin = row["source_offset"]
     case.assertEqual(body, (packet / "bodies.bin").read_bytes()[begin:begin + end - start])
