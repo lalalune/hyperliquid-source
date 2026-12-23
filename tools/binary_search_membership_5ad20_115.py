@@ -91,6 +91,17 @@ def key_less_candidate(key, cand):
     sign = _byte_sign(a, b)
     if sign != 0:
         return sign < 0
+    # The tail clamp is the routine's int32 range: a rebound or
+    # deleted module constant is not that range -- INT_MAX=-2
+    # made a shorter key compare not-less than its candidate,
+    # reporting a false exact match, and a deleted constant
+    # crashed raw. Checked only on the equal-prefix arm that
+    # reads the clamp; a differing prefix stays unread.
+    if type(globals().get("INT_MAX")) is not int or \
+            globals().get("INT_MAX") != 0x7FFFFFFF or \
+            type(globals().get("INT_MIN")) is not int or \
+            globals().get("INT_MIN") != -0x80000000:
+        raise ValueError("length-clamp constants are not the int32 range")
     diff = len(a) - len(b)
     if diff > INT_MAX:
         return False
