@@ -22,6 +22,8 @@ WANTED = {
     0x4fcfc60: ("core (rustc 1.95.0) <core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::Iter<(User, Vec<u64>)>> as Iterator>::fold, the enumerate/for_each half of VecDeque::write_iter_wrapping (User = 20-byte Address stand-in, u64 = layout stand-in for an 8-byte Copy element; owning map not identified); called by VecDeque::clone 0x5851d00", "foundation", "rust-core"),
     0x4fd2870: ("core (rustc 1.95.0) <core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::Iter<(User, String)>> as Iterator>::fold, the enumerate/for_each half of VecDeque::write_iter_wrapping, for the small store of an L1Map<User, String> (User = 20-byte Address; inferred owner Exchange::user_to_display_name); called by VecDeque<(User, String)>::clone 0x5831c90", "foundation", "rust-core"),
     0x4fd8460: ("core (rustc 1.95.0) <core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::Iter<(K, Vec<E>)>> as Iterator>::try_fold, the Take half of VecDeque::write_iter_wrapping (K = 12-byte Copy key, E = 32-byte element with a non-Copy Clone; layout stand-ins K12 and N4, owning map not identified); called by the VecDeque clone 0x5836d20", "foundation", "rust-core"),
+    0x4fd6d30: ("core (rustc 1.95.0) <core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::Iter<(u64, V)>> as Iterator>::try_fold, the Take half of VecDeque::write_iter_wrapping, for the small store of an L1Map<u64, V> (V = 72-byte value: an L1Map with 96-byte entries, then a Result<[u8; 32], ()>-like enum; layout stand-in V72 of RE-001-node115-alloc-l1map-set-clone-subtree, owning map not identified); calls clone_subtree 0x522afe0 and VecDeque clone 0x584e2e0; called by the VecDeque clone 0x583abf0", "foundation", "rust-core"),
+    0x4fd8ae0: ("core (rustc 1.95.0) <core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::Iter<(u64, V)>> as Iterator>::try_fold, the Take half of VecDeque::write_iter_wrapping, for the small store of a second L1Map<u64, V> instance with the same 72-byte value layout (layout stand-in V72 of RE-001-node115-alloc-l1map-set-clone-subtree, owning map not identified); same code as 0x4fd6d30, calls clone_subtree 0x522afe0 and VecDeque clone 0x5856880; called by the VecDeque clone 0x5855b80", "foundation", "rust-core"),
     0x4fde0d0: ("core (rustc 1.95.0) <core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::Iter<(User, String)>> as Iterator>::try_fold, the Take half of VecDeque::write_iter_wrapping, for the small store of an L1Map<User, String> (User = 20-byte Address; inferred owner Exchange::user_to_display_name); called by VecDeque<(User, String)>::clone 0x5831c90", "foundation", "rust-core"),
     0x4fe05c0: ("core (rustc 1.95.0) <core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::Iter<(User, Vec<u64>)>> as Iterator>::try_fold, the Take half of VecDeque::write_iter_wrapping (User = 20-byte Address stand-in, u64 = layout stand-in for an 8-byte Copy element; owning map not identified); called by VecDeque::clone 0x5851d00", "foundation", "rust-core"),
 }
@@ -41,17 +43,22 @@ def matches(dirs, every):
     from relmatch import run
     return run(dirs, minb=20, every=every, own=PREFIX)
 
-def clean(hit): return not hit["unverified"] and not hit["differs"]
+CALLEE_STANDINS = {0x4fd6d30, 0x4fd8ae0}  # bodies equal outside relocation fields; callees are other stand-in monomorphizations
+
+def clean(hit, va=None):
+    if hit["unverified"]: return False
+    if not hit["differs"]: return True
+    return va in CALLEE_STANDINS and all(r["outcome"] != "differs" or r["detail"].startswith("callee ") for r in hit["resolution"])
 
 def record(dirs):
     best = matches(dirs, False); rows = []; blob = b""; img = Image()
     for va, hits in sorted(best.items()):
         h = hits[0]
         if va not in WANTED: continue
-        if not clean(h):
+        if not clean(h, va):
             print("left out", hex(va), h["end"] - va, "differs", h["differs"], "unverified", h["unverified"]); continue
         body = bytes.fromhex(h["body"])
-        rows.append({"id": f"{PREFIX}-{va:x}", "start": va, "end": h["end"], "symbol": h["symbol"], "demangled": sorted({x["demangled"] for x in hits if clean(x)}),
+        rows.append({"id": f"{PREFIX}-{va:x}", "start": va, "end": h["end"], "symbol": h["symbol"], "demangled": sorted({x["demangled"] for x in hits if clean(x, va)}),
             "source_offset": len(blob), "source_body_sha256": sha(body),
             "target_body_sha256": sha(img.at(va, h["end"])), "relocations": h["relocations"],
             "callee_differences": sorted(r["detail"] for r in h["resolution"] if r["outcome"] == "differs"), "resolution": [{k: r[k] for k in ("offset", "detail", "field_target")} for r in h["resolution"]]})
@@ -102,11 +109,11 @@ def rebuild(dirs):
     doc, blob = load(); best = matches(dirs, True); bad = 0
     for r in doc["records"]:
         body = blob[r["source_offset"]:r["source_offset"] + r["end"] - r["start"]].hex()
-        if not any(h["symbol"] == r["symbol"] and h["body"] == body and h["relocations"] == r["relocations"] and clean(h)
+        if not any(h["symbol"] == r["symbol"] and h["body"] == body and h["relocations"] == r["relocations"] and clean(h, r["start"])
                    for h in best.get(r["start"], [])):
             bad += 1; print("not rebuilt", hex(r["start"]))
     assert not bad
-    print("rebuilt", len(doc["records"]), "of", len(doc["records"]), "recorded bodies with the same relocations; every reference equal")
+    print("rebuilt", len(doc["records"]), "of", len(doc["records"]), "recorded bodies with the same relocations; every reference equal except the callee differences listed in census.json")
 
 def self_test(doc=None, blob=None):
     if doc is None: doc, blob = load()
