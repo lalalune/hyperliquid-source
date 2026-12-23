@@ -80,7 +80,12 @@ def relation(source,limited,charged,limit,p):
  # through __getitem__, and bool charges alias 1.
  need(type(p) is dict and set(p)=={'readCharge','readThreshold','markerFloor','someMarker','flagCharge','flagLimitCondition'},'parameters are not the exact record')
  for k in ('readCharge','readThreshold','markerFloor','someMarker','flagCharge'):_exact_int(p[k],255,k)
- need(p['flagLimitCondition'] in ('jae','ja'),'flagLimitCondition differs')
+ # Exact str only: parameters() spells the condition as a plain
+ # 'jae'/'ja', but a str subclass can lie through __eq__ -- passing
+ # the membership check as 'jae' yet comparing unequal at the
+ # branch below, silently taking the 'ja' arm (previous>limit)
+ # where 'jae' (previous>=limit) must return e2.
+ need(type(p['flagLimitCondition']) is str and p['flagLimitCondition'] in ('jae','ja'),'flagLimitCondition differs')
  position=0
  def integer():
   nonlocal position,charged
