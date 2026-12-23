@@ -174,3 +174,49 @@ class NeedExactTests(_ut.TestCase):
                 ns["need"](*args)
         ns["need"](True, "checked fact")
 
+
+
+class ImageExactTests(_ut.TestCase):
+    # Synthetic sections/data via AST-extracted Image: no target binary.
+    def setUp(self):
+        import struct as _struct
+        src = (_Path(__file__).resolve().parents[1] / "tools" / "node115_cli_output_config.py").read_text()
+        tree = _ast.parse(src)
+        nodes = [n for n in tree.body
+                 if isinstance(n, (_ast.FunctionDef, _ast.ClassDef))
+                 and n.name in ("need", "Image")]
+        ns = {"struct": _struct, "sections": lambda d: [],
+              "eh_frame_records": lambda d, s: ([], []), "sha": lambda v: ""}
+        exec(compile(_ast.Module(body=nodes, type_ignores=[]),
+                     "node115_cli_output_config.py", "exec"), ns)
+        self.img = ns["Image"].__new__(ns["Image"])
+        data = bytearray(300)
+        data[0:4] = b"abcd"
+        data[100:104] = b"foo\0"
+        _struct.pack_into("<I", data, 200 + 24, 0)
+        self.img.data = bytes(data)
+        self.img.sections = [
+            {"name": ".text", "type": 1, "address": 0, "offset": 0, "size": 50},
+            {"name": ".dynstr", "type": 3, "address": 36864, "offset": 100, "size": 4},
+            {"name": ".dynsym", "type": 11, "address": 40960, "offset": 200, "size": 48},
+        ]
+
+    def test_exact_read_and_symbol_unchanged(self):
+        self.assertEqual(self.img.read(0, 4), b"abcd")
+        self.assertEqual(self.img.symbol(1), "foo")
+
+    def test_bool_subclass_float_va_length_refused(self):
+        class Sub(int):
+            pass
+        for va, length in [(0, True), (Sub(0), 4), (0, Sub(4)), (0, 4.0),
+                           (True, 4), (-1, 1), (0, -1)]:
+            with self.assertRaises(ValueError):
+                self.img.read(va, length)
+
+    def test_negative_bool_subclass_symbol_refused(self):
+        # index=-1 used to read before .dynsym and still return "foo".
+        class Sub(int):
+            pass
+        for index in (-1, True, Sub(1), 1.0, None):
+            with self.assertRaises(ValueError):
+                self.img.symbol(index)
