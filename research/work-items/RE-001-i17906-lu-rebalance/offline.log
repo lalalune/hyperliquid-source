@@ -1,0 +1,71 @@
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+fde4790 0x4d24790 0x4d24f68 397 397
+same bytes and addresses True diffs 0
+merge 0x4ca2500 0x4ca2915 223 223
+same bytes and addresses True diffs 0
+redistL 0x4c93c20 0x4c93f18 160 160
+same bytes and addresses True diffs 0
+redistR 0x4c9b3b0 0x4c9b6ff 174 174
+same bytes and addresses True diffs 0
+python3 -B -m unittest discover -s tests -p test_node115_lu_leaf_rebalance*.py -v
+test_fail_exact_str_message (test_node115_lu_leaf_rebalance.FailExactTests.test_fail_exact_str_message) ... ok
+test_corrupt_flag_store_rejected (test_node115_lu_leaf_rebalance.LeafRebalanceTests.test_corrupt_flag_store_rejected) ... ok
+test_corrupt_root_count_test_rejected (test_node115_lu_leaf_rebalance.LeafRebalanceTests.test_corrupt_root_count_test_rejected) ... ok
+test_corrupt_underflow_gate_rejected (test_node115_lu_leaf_rebalance.LeafRebalanceTests.test_corrupt_underflow_gate_rejected) ... ok
+test_digest_mismatch_rejected (test_node115_lu_leaf_rebalance.LeafRebalanceTests.test_digest_mismatch_rejected) ... ok
+test_objdump_counts_match_records (test_node115_lu_leaf_rebalance.LeafRebalanceTests.test_objdump_counts_match_records) ... [ResourceWarning from existing unclosed test file, path omitted]
+test_packet_tamper_rejected (test_node115_lu_leaf_rebalance.LeafRebalanceTests.test_packet_tamper_rejected) ... [ResourceWarning from existing unclosed test file, path omitted]
+test_verify_passes (test_node115_lu_leaf_rebalance.LeafRebalanceTests.test_verify_passes) ... ok
+test_exact_address_and_size (test_node115_lu_leaf_rebalance_exact.MappedOffsetTests.test_exact_address_and_size) ... ok
+test_section_boundaries_and_delta (test_node115_lu_leaf_rebalance_exact.MappedOffsetTests.test_section_boundaries_and_delta) ... ok
+test_census_records_positive_controls (test_node115_lu_leaf_rebalance_identity.IdentityTests.test_census_records_positive_controls) ... ok
+test_census_scan_synthetic_bounds_safe (test_node115_lu_leaf_rebalance_identity.IdentityTests.test_census_scan_synthetic_bounds_safe) ... ok
+test_eh_frame_synthetic (test_node115_lu_leaf_rebalance_identity.IdentityTests.test_eh_frame_synthetic) ... ok
+test_elf_sections_exact_bytes (test_node115_lu_leaf_rebalance_identity.IdentityTests.test_elf_sections_exact_bytes) ... ok
+test_fail_guard_preserved (test_node115_lu_leaf_rebalance_identity.IdentityTests.test_fail_guard_preserved) ... ok
+test_hex_exhibit_identity (test_node115_lu_leaf_rebalance_identity.IdentityTests.test_hex_exhibit_identity) ... ok
+test_import_reads_nothing (test_node115_lu_leaf_rebalance_identity.IdentityTests.test_import_reads_nothing) ... ok
+test_main_fails_closed_without_binary (test_node115_lu_leaf_rebalance_identity.IdentityTests.test_main_fails_closed_without_binary) ... ok
+test_manifest_positive_control (test_node115_lu_leaf_rebalance_identity.IdentityTests.test_manifest_positive_control) ... ok
+test_manifest_tamper_refusals (test_node115_lu_leaf_rebalance_identity.IdentityTests.test_manifest_tamper_refusals) ... ok
+test_non_tiling_objdump_refused (test_node115_lu_leaf_rebalance_identity.IdentityTests.test_non_tiling_objdump_refused) ... ok
+test_packet_positive_controls (test_node115_lu_leaf_rebalance_identity.IdentityTests.test_packet_positive_controls) ... ok
+test_records_tamper_refusals (test_node115_lu_leaf_rebalance_identity.IdentityTests.test_records_tamper_refusals) ... ok
+test_symlinked_packet_refused (test_node115_lu_leaf_rebalance_identity.IdentityTests.test_symlinked_packet_refused) ... ok
+test_tables_tamper_refused (test_node115_lu_leaf_rebalance_identity.IdentityTests.test_tables_tamper_refused) ... ok
+test_tampered_packet_refused (test_node115_lu_leaf_rebalance_identity.IdentityTests.test_tampered_packet_refused) ... ok
+test_verneed_map_synthetic (test_node115_lu_leaf_rebalance_identity.IdentityTests.test_verneed_map_synthetic) ... ok
+Ran 27 tests in 5.327s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_lu_merge_redistribute*.py -v
+test_fail_exact_str_message (test_node115_lu_merge_redistribute.FailExactTests.test_fail_exact_str_message) ... ok
+test_corrupt_panic_message_rejected (test_node115_lu_merge_redistribute.MergeRedistributeTests.test_corrupt_panic_message_rejected) ... [ResourceWarning from existing unclosed test file, path omitted]
+test_corrupt_ret_rejected (test_node115_lu_merge_redistribute.MergeRedistributeTests.test_corrupt_ret_rejected) ... [ResourceWarning from existing unclosed test file, path omitted]
+test_digest_mismatch_rejected (test_node115_lu_merge_redistribute.MergeRedistributeTests.test_digest_mismatch_rejected) ... [ResourceWarning from existing unclosed test file, path omitted]
+test_objdump_counts_match_records (test_node115_lu_merge_redistribute.MergeRedistributeTests.test_objdump_counts_match_records) ... [ResourceWarning from existing unclosed test file, path omitted]
+test_objdump_range_spans_fde (test_node115_lu_merge_redistribute.MergeRedistributeTests.test_objdump_range_spans_fde) ... [ResourceWarning from existing unclosed test file, path omitted]
+test_packet_tamper_rejected (test_node115_lu_merge_redistribute.MergeRedistributeTests.test_packet_tamper_rejected) ... [ResourceWarning from existing unclosed test file, path omitted]
+test_verify_passes (test_node115_lu_merge_redistribute.MergeRedistributeTests.test_verify_passes) ... ok
+test_va_bytes_exact_int_va_and_n (test_node115_lu_merge_redistribute_exact.VaBytesExactTests.test_va_bytes_exact_int_va_and_n) ... ok
+test_census_records_positive_controls (test_node115_lu_merge_redistribute_identity.IdentityTests.test_census_records_positive_controls) ... ok
+test_census_scan_synthetic_bounds_safe (test_node115_lu_merge_redistribute_identity.IdentityTests.test_census_scan_synthetic_bounds_safe) ... ok
+test_eh_frame_synthetic (test_node115_lu_merge_redistribute_identity.IdentityTests.test_eh_frame_synthetic) ... ok
+test_elf_sections_exact_bytes (test_node115_lu_merge_redistribute_identity.IdentityTests.test_elf_sections_exact_bytes) ... ok
+test_fail_guard_preserved (test_node115_lu_merge_redistribute_identity.IdentityTests.test_fail_guard_preserved) ... ok
+test_hex_exhibit_identity (test_node115_lu_merge_redistribute_identity.IdentityTests.test_hex_exhibit_identity) ... ok
+test_import_reads_nothing (test_node115_lu_merge_redistribute_identity.IdentityTests.test_import_reads_nothing) ... ok
+test_main_fails_closed_without_binary (test_node115_lu_merge_redistribute_identity.IdentityTests.test_main_fails_closed_without_binary) ... ok
+test_manifest_positive_control (test_node115_lu_merge_redistribute_identity.IdentityTests.test_manifest_positive_control) ... ok
+test_manifest_tamper_refusals (test_node115_lu_merge_redistribute_identity.IdentityTests.test_manifest_tamper_refusals) ... ok
+test_non_tiling_objdump_refused (test_node115_lu_merge_redistribute_identity.IdentityTests.test_non_tiling_objdump_refused) ... ok
+test_packet_positive_controls (test_node115_lu_merge_redistribute_identity.IdentityTests.test_packet_positive_controls) ... ok
+test_records_tamper_refusals (test_node115_lu_merge_redistribute_identity.IdentityTests.test_records_tamper_refusals) ... ok
+test_symlinked_packet_refused (test_node115_lu_merge_redistribute_identity.IdentityTests.test_symlinked_packet_refused) ... ok
+test_tables_tamper_refused (test_node115_lu_merge_redistribute_identity.IdentityTests.test_tables_tamper_refused) ... ok
+test_tampered_packet_refused (test_node115_lu_merge_redistribute_identity.IdentityTests.test_tampered_packet_refused) ... ok
+test_verneed_map_synthetic (test_node115_lu_merge_redistribute_identity.IdentityTests.test_verneed_map_synthetic) ... ok
+Ran 26 tests in 6.472s
+OK
+Verified 16494 evidence-packet manifests and 128528 entries (16 grandfathered rows reference no committed file).
