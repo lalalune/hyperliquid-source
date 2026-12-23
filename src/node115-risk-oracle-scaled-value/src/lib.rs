@@ -1,4 +1,4 @@
-//! Node #115 risk projection after asset resolution, before cap insertion.
+//! Node #115 risk projection after asset resolution through cap staging.
 //! See RE-007-node115-risk-oracle-scaled-value/tree-cap-callers.
 #![forbid(unsafe_code)]
 
@@ -46,5 +46,42 @@ mod tests {
         };
         assert_eq!(validate_cap(&book, 1, 999_999), Err(CapError::TooLow));
         assert_eq!(validate_cap(&book, 1, u64::MAX), Err(CapError::OutOfRange));
+    }
+}
+
+/// Stage a resolved cap in the sorted result map. A clear is an explicit
+/// entry. The outer option distinguishes a missing key from a prior clear.
+/// Like the target, assumes unique keys in ascending order in the ring.
+pub fn stage_cap(
+    book: &ValueBook,
+    changes: &mut SmallMap<u64, Option<u64>>,
+    asset: u64,
+    cap: Option<u64>,
+) -> Result<Option<Option<u64>>, CapError> {
+    if let Some(value) = cap {
+        validate_cap(book, asset, value)?;
+    }
+    if let SmallMap::Large(tree) = changes {
+        if tree.len() >= 32 {
+            return Ok(tree.insert(asset, cap));
+        }
+        *changes = SmallMap::Small(std::mem::take(tree).into_iter().collect());
+    }
+    let SmallMap::Small(ring) = changes else {
+        unreachable!()
+    };
+    match ring.binary_search_by_key(&asset, |row| row.0) {
+        Ok(i) => Ok(Some(std::mem::replace(&mut ring[i].1, cap))),
+        Err(i) if ring.len() < 64 => {
+            ring.insert(i, (asset, cap));
+            Ok(None)
+        }
+        Err(_) => {
+            let mut tree: std::collections::BTreeMap<_, _> =
+                std::mem::take(ring).into_iter().collect();
+            tree.insert(asset, cap);
+            *changes = SmallMap::Large(tree);
+            Ok(None)
+        }
     }
 }
