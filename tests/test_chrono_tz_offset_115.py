@@ -318,5 +318,53 @@ class DeletedModuleFieldTests(unittest.TestCase):
             finally:
                 setattr(tool, field, saved)
 
+
+class PinnedConstants2245Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2245(self):
+        # ZONE_NAMES={} spelled EST invalid; MINUS_SIGN=0x2b
+        # spelled the unicode minus invalid; WHITESPACE empty
+        # trimmed nothing; INVALID/OUT_OF_RANGE/TOO_SHORT
+        # rebound spelled each error with another tag.
+        minus = '\u221205:30'.encode('utf-8')
+        saved = {name: getattr(tool, name) for name in (
+            'ZONE_NAMES', 'MINUS_SIGN', 'WHITESPACE', 'INVALID',
+            'OUT_OF_RANGE', 'TOO_SHORT')}
+        try:
+            for field, bad, call in (
+                    ('ZONE_NAMES', {}, lambda: tool.Spec().zone(
+                        tool.Case(tool.ZONE, b'EST'))),
+                    ('MINUS_SIGN', 0x2b, lambda: tool.Spec().tz(
+                        tool.Case(tool.TZ, minus, 0, 0, 1))),
+                    ('WHITESPACE', frozenset(),
+                     lambda: tool.Spec.trim_count(b' x')),
+                    ('INVALID', 0, lambda: tool.Spec().tz(
+                        tool.Case(tool.TZ, b'x'))),
+                    ('OUT_OF_RANGE', 3, lambda: tool.Spec().tz(
+                        tool.Case(tool.TZ, b'+05:60'))),
+                    ('TOO_SHORT', 3, lambda: tool.Spec().tz(
+                        tool.Case(tool.TZ, b'')))):
+                setattr(tool, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(tool, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(tool, name, value)
+        spec = tool.Spec()
+        self.assertEqual(
+            struct.unpack_from('<QQi', spec.zone(
+                tool.Case(tool.ZONE, b'EST')), 0),
+            (tool.STR + 3, 0, -18000))
+        self.assertEqual(
+            struct.unpack_from('<QQi', spec.tz(
+                tool.Case(tool.TZ, minus, 0, 0, 1)), 0)[2], -19800)
+        self.assertEqual(tool.Spec.trim_count(b' x'), 1)
+        self.assertEqual(spec.tz(tool.Case(tool.TZ, b'x'))[8], 3)
+        self.assertEqual(spec.tz(tool.Case(tool.TZ, b'+05:60'))[8], 0)
+        self.assertEqual(spec.tz(tool.Case(tool.TZ, b''))[8], 4)
+
 if __name__ == "__main__":
     unittest.main()
