@@ -109,6 +109,7 @@ use crate::perp_ledger::PerpLedger;
 
 #[cfg(test)]
 mod user_role_tests;
+pub(crate) mod read_precompiles;
 
 /// Roles a fresh node #115 lookup can establish from the local ledgers.
 pub(crate) enum UserRole {
@@ -1841,16 +1842,21 @@ impl NodeEngine {
             .map_or_else(Vec::new, |unit| crate::delegation::rows(&self.ledgers.delegations, user, unit))
     }
 
-    fn summary_in_native_units(&self, user: &StakingAddress, unit: f64) -> DelegatorSummary {
+    /// `0x3c3ae00`: delegated, undelegated and pending wei, and the count of pending withdrawals.
+    fn delegator_wei(&self, user: &StakingAddress) -> [u64; 4] {
         let delegated = crate::delegation::delegated(&self.ledgers.delegations, user);
         let pending = self.ledgers.withdrawals.pending_by_user.get(user).copied().unwrap_or_default();
-        // 0x3c3b241 takes pending wei out before converting the available amount.
         let available = self.staking_user_balance(user).saturating_sub(pending.pending_wei);
+        [delegated, available, pending.pending_wei, pending.pending_count]
+    }
+
+    fn summary_in_native_units(&self, user: &StakingAddress, unit: f64) -> DelegatorSummary {
+        let [delegated, available, pending, n_pending_withdrawals] = self.delegator_wei(user);
         DelegatorSummary {
             delegated: delegated as f64 / unit,
             undelegated: available as f64 / unit,
-            total_pending_withdrawal: pending.pending_wei as f64 / unit,
-            n_pending_withdrawals: pending.pending_count,
+            total_pending_withdrawal: pending as f64 / unit,
+            n_pending_withdrawals,
         }
     }
 

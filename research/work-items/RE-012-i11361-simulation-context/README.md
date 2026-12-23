@@ -77,7 +77,7 @@ faults. `offline.log` holds the results.
   are the real ones.
 - The builder's blob fee without an override was not compared; `hl-node` keeps 1.
 - `hl-node` answers -32000 for a block number override above 64 bits, because its interpreter holds
-  the number in 64 bits, and for state overrides that are not empty.
+  the number in 64 bits. State overrides: [their own packet](../RE-012-i11361-state-overrides/README.md).
 - `difficulty` has no visible effect in `hl-node`: opcode 0x44 gives `random` after the merge. That
   #115 always runs after the merge is an inference from the present `prevrandao`.
 - `hl-node` always runs the Prague rules. #115 selects the hardfork from the timestamp and number.
