@@ -98,6 +98,23 @@ def _bytes(value, name):
     raise ValueError("%s must be a bytes-like buffer" % name)
 
 
+def _slot(obj, name):
+    # Only an exact str key in the instance dict is the stored
+    # slot: getattr also spelled a deleted slot through a class
+    # attribute, and found a str-subclass dict key through hash
+    # equality, so an exact-typed model object acted on a field
+    # nobody stored.
+    try:
+        state = object.__getattribute__(obj, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("model object is missing slot %r" % (name,))
+
+
 class Status:
     """The 16-byte Status: code, subcode, message (or None)."""
 
@@ -109,11 +126,22 @@ class Status:
                         else _bytes(message, "status message"))
 
     def is_ok(self):
-        return _exact(self.code, "status code", 0xFF) == OK
+        if type(self) is not Status:
+            raise ValueError("is_ok needs an exact Status")
+        return _exact(_slot(self, "code"), "status code",
+                      0xFF) == OK
 
     def __repr__(self):
-        return "Status(%d, %d, %r)" % (self.code, self.subcode,
-                                       self.message)
+        if type(self) is not Status:
+            raise ValueError("repr needs an exact Status")
+        # Validate before formatting: a mutated message must not
+        # spell the repr through its own __repr__.
+        message = _slot(self, "message")
+        return "Status(%d, %d, %r)" % (
+            _exact(_slot(self, "code"), "status code", 0xFF),
+            _exact(_slot(self, "subcode"), "status subcode", 0xFF),
+            None if message is None
+            else _bytes(message, "status message"))
 
 
 def build_status_message(view1, view2):
@@ -247,12 +275,12 @@ def apply_produce_result(result):
     # Only the arm taken is read: a nonzero flag leaves
     # value/aux/replacement unread, and the aux arm leaves the
     # plain value unread (and vice versa).
-    if _exact(result.flag, "produce flag", 0xFF) != 0:
+    if _exact(_slot(result, "flag"), "produce flag", 0xFF) != 0:
         return Status(NOT_FOUND, 0, None), None
-    if _exact(result.aux_flag, "aux flag", 0xFF) != 0:
-        value = _bytes(result.replacement, "replacement")
+    if _exact(_slot(result, "aux_flag"), "aux flag", 0xFF) != 0:
+        value = _bytes(_slot(result, "replacement"), "replacement")
     else:
-        value = _bytes(result.value, "produce value")
+        value = _bytes(_slot(result, "value"), "produce value")
     if len(value) == 0:
         return Status(NOT_FOUND, 0, None), None
     return Status(OK, 0, None), parse_u64(value)
@@ -262,7 +290,7 @@ def apply_produce_result_with_message(result, key):
     """apply_produce_result with the NotFound message composed
     for the fetched key."""
     status, out = apply_produce_result(result)
-    if status.code == NOT_FOUND:
+    if _slot(status, "code") == NOT_FOUND:
         status = Status(NOT_FOUND, 0, not_found_message(key))
     return status, out
 
@@ -295,7 +323,7 @@ def chain_destroy(head):
     freeing each node."""
     if type(head) is not ChainNode:
         raise ValueError("chain head must be a ChainNode")
-    if head.callback is None:
+    if _slot(head, "callback") is None:
         return
     # Walk and validate the whole chain before any callback
     # runs: a cycle or malformed node refuses atomically.
@@ -305,13 +333,15 @@ def chain_destroy(head):
     while node is not None:
         if type(node) is not ChainNode or id(node) in seen:
             raise ValueError("cyclic or malformed cleanup chain")
-        if node.callback is not None and not callable(node.callback):
+        callback = _slot(node, "callback")
+        if callback is not None and not callable(callback):
             raise ValueError("chain callback must be callable or None")
         seen.add(id(node))
         # Snapshot the validated callback/args: an early callback
         # mutating a later node cannot change what runs.
-        nodes.append((node.callback, node.arg1, node.arg2))
-        node = node.next
+        nodes.append((callback, _slot(node, "arg1"),
+                      _slot(node, "arg2")))
+        node = _slot(node, "next")
     for callback, arg1, arg2 in nodes:
         if callback is not None:
             callback(arg1, arg2)
@@ -382,8 +412,10 @@ def caller_gate(status1, status2):
     zero proceeds."""
     if type(status1) is not Status or type(status2) is not Status:
         raise ValueError("caller gate needs exact Status objects")
-    return (_exact(status1.code, "status code", 0xFF) == OK
-            and _exact(status2.code, "status code", 0xFF) == OK)
+    return (_exact(_slot(status1, "code"), "status code",
+                   0xFF) == OK
+            and _exact(_slot(status2, "code"), "status code",
+                       0xFF) == OK)
 
 
 def status_to_string(status):
@@ -396,13 +428,14 @@ def status_to_string(status):
         raise ValueError("status_to_string needs an exact Status")
     names = {OK: b"OK", NOT_FOUND: b"NotFound",
              INVALID_ARGUMENT: b"InvalidArgument"}
-    code = _exact(status.code, "status code", 0xFF)
+    code = _exact(_slot(status, "code"), "status code", 0xFF)
     if code not in names:
         raise ValueError("unmapped status code %d" % code)
     if code == OK:
         return names[code]
-    message = (b"" if status.message is None
-               else _bytes(status.message, "status message"))
+    stored = _slot(status, "message")
+    message = (b"" if stored is None
+               else _bytes(stored, "status message"))
     return names[code] + b": " + message
 
 
