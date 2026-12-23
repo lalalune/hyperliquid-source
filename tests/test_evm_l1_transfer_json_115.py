@@ -517,5 +517,36 @@ class DeletedImageFieldTests(unittest.TestCase):
                 call(img)
 
 
+
+class Surrogate1315Test(unittest.TestCase):
+    def test_refuses_malformed_input_1315(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(t.ToolError, "generate"):
+            t.generate(t.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(t.ToolError, "generate"):
+            t.generate('')
+        with self.assertRaisesRegex(t.ToolError, "generate"):
+            t.generate('\ud800')
+        with self.assertRaisesRegex(t.ToolError, "generate"):
+            t.generate('out', scale=-1)
+        with self.assertRaisesRegex(t.ToolError, "generate"):
+            t.generate('out', scale=True)
+        with self.assertRaisesRegex(t.ToolError, "generate"):
+            t.generate('out', scale='\ud800')
+        with self.assertRaisesRegex(t.ToolError, "generate"):
+            t.generate('out', scale=float('nan'))
+        with self.assertRaisesRegex(t.ToolError, "main"):
+            t.main(['\ud800'])
+        with self.assertRaisesRegex(t.ToolError, "main"):
+            t.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(t.ToolError, "main"):
+            t.main(['--out', ''])
+        with self.assertRaisesRegex(t.ToolError, "main"):
+            t.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            t.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()
