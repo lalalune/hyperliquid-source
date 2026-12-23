@@ -153,12 +153,15 @@ def rows_for_registry(document):
     here, out = HERE.relative_to(ROOT).as_posix(), []
     for i, r in enumerate(document["records"]):
         out.append(dict(
-            id=f"node115-i3917-error-row-slice-drop-{r['start']:x}", component=r["component"],
+            id=f"node115-i3917-{'order-status-reply' if r['name'] == 'reply' else 'error-row-slice-drop'}-{r['start']:x}",
+            component=r["component"],
             **({"dependency": r["dependency"]} if "dependency" in r else {}), target="node115",
             start=r["start"], end=r["end"], label=f"{r['label']} ({r['start']:#x})",
             source_kind="first-party clean-room rebuild", target_body_sha256=r["target_body_sha256"],
-            boundary_basis="Complete #115 .eh_frame FDE; core drop glue compiled for the 112-byte error row layout read from #115, "
-                           "relocation-qualified",
+            boundary_basis=("Complete #115 .eh_frame FDE; first-party status conversion compiled with the 112-byte error "
+                            "layout read from #115, relocation-qualified") if r["name"] == "reply" else
+                           ("Complete #115 .eh_frame FDE; core drop glue compiled for the 112-byte error row layout read from #115, "
+                            "relocation-qualified"),
             evidence=f"{here}/records.json",
             source=dict(path=f"{here}/bodies.bin", encoding="binary", offset=r["source_offset"], length=r["bytes"],
                         body_sha256=r["source_body_sha256"]),
