@@ -853,3 +853,67 @@ fn delayed_record_columns_require_a_valid_arm_and_backing_storage() {
         );
     }
 }
+
+const BOXED_ACTIONS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-boxed-action/oracle.json");
+
+fn boxed_chain(depth: u64) -> Value {
+    let mut header = vec![0u8; 240];
+    put(&mut header, 0, 0x86 + 52);
+    put(&mut header, 32, 3);
+    let mut buffers = Vec::new();
+    for i in 0..depth {
+        let mut next = header.clone();
+        if i + 1 == depth {
+            put(&mut next, 0, 0x86);
+        } else {
+            put(&mut next, 32, i + 4);
+        }
+        buffers.push(serde_json::json!([i + 3, hex_bytes(&next)]));
+    }
+    serde_json::json!([hex_bytes(&header), buffers])
+}
+
+#[test]
+fn delayed_indirect_actions_match_the_collector_and_accept_bounded_chains() {
+    assert_eq!(compare_action(BOXED_ACTIONS, false), 15);
+    let capture = action_report(&[boxed_chain(32)]);
+    let Some(CaptureSlot::Value(node)) = capture.slots().nth(41).unwrap().capture else {
+        panic!("missing slot 41")
+    };
+    encode_reduction_node(node).unwrap();
+}
+
+#[test]
+fn delayed_indirect_actions_reject_missing_short_and_repeated_allocations() {
+    let doc: Value = serde_json::from_str(BOXED_ACTIONS).unwrap();
+    let reject = |rows: &[Value]| {
+        assert!(
+            action_report(rows)
+                .slots()
+                .nth(41)
+                .unwrap()
+                .capture
+                .is_none()
+        )
+    };
+    let mut count = 0;
+    for sample in doc["samples"].as_array().unwrap() {
+        for i in 0..sample[1].as_array().unwrap().len() {
+            let mut short = sample.clone();
+            let data = short[1][i][1].as_str().unwrap();
+            short[1][i][1] = Value::String(data[..data.len() - 2].to_owned());
+            reject(&[short]);
+            count += 1;
+        }
+    }
+    assert_eq!(count, 50);
+    let mut cycle = boxed_chain(1);
+    cycle[1][0][1] = cycle[0].clone();
+    reject(&[cycle]);
+    let mut other = boxed_chain(1);
+    other[1] = serde_json::json!([]);
+    reject(&[other.clone()]);
+    reject(&[boxed_chain(1), other]);
+    reject(&[boxed_chain(33)]);
+}
