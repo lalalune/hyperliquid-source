@@ -1,0 +1,370 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "start": 48262720,
+   "end": 48263602,
+   "source_offset": 0,
+   "target_body_sha256": "1bd75cc2f44ef0548b63096eb647499400c22b49a9e8dd1df011aec5a6e53663",
+   "source_body_sha256": "42ffedd7d90a3fd6d8af2dd217956058724154fc518c8216c25f922a6593bf6c",
+   "bytes": 882,
+   "relocation_bytes": 80,
+   "non_relocation_bytes": 802,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 52,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 147,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 249,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 261,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 280,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 452,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 486,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 493,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 508,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 535,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 744,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 780,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 809,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 822,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 830,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 848,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 858,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 866,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 872,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 878,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x2cef4d0",
+    "0x2cef6e0",
+    "0x24a7c50",
+    "0x434b16",
+    "0x64df6e8",
+    "0x64df480",
+    "0x64df508",
+    "0x6451ad8",
+    "0x64e1758",
+    "0x64df4a0",
+    "0x64df490",
+    "0x2ddfd00",
+    "0x64df4a0",
+    "0x2dd7a90",
+    "0x2dd7b20",
+    "0x2dddbb0",
+    "0x2dddc40",
+    "0x63f0a50",
+    "0x64df4c0",
+    "0x64df4c0"
+   ],
+   "component": "node-runtime",
+   "owner_evidence": "node/src/channel.rs: the worker each builder boxes is registered at 0x2e071c0 / 0x2e075f0 (\"Delayed channel worker\", node/src/channel.rs:16, RE-012-node115-channel-forwarder-workers); name template at 0x434b16 is \"{}_forwarder\"; direct callers 0x2af0b57 and 0x2cbc15c pass the label \"client block or tx\" and named=1 (RE-008-lu-unfold-channel-115 Evidence 3)",
+   "role": "delayed channel builder, two-pointer item (enum of two Arcs or one): two 5000-limit metered channels, optional task name \"{label}_forwarder\", worker future (0x118 B) boxed with a clone of the output sender and spawned; returns ((input sender, output sender), output receiver)",
+   "rust_type": "node::channel::delayed::<Pair> (model stand-in item type; Rust 1.95.0, tokio 1.53.1, chrono 0.4.38, edition 2024)",
+   "codegen_units": 4,
+   "operand_pairs": {
+    "0x2cef4d0": "_ZN9net_utils7channel7channel",
+    "0x2cef6e0": "_ZN9net_utils7channel7channel (instance 2)",
+    "0x24a7c50": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt",
+    "0x434b16": "unnamed",
+    "0x64df6e8": "slot _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+    "0x64df480": "slot _rjem_malloc",
+    "0x64df508": "slot memcpy",
+    "0x6451ad8": "slot _ZN4core3ptr97drop_in_place$LT$node..channel..delayed$LT$node..users..Pair$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+    "0x64e1758": "slot _ZN4base11spawn_named",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x64df490": "slot _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+    "0x2ddfd00": "_ZN4core3ptr97drop_in_place$LT$node..channel..delayed$LT$node..users..Pair$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+    "0x2dd7a90": "_ZN4core3ptr74drop_in_place$LT$net_utils..channel..Receiver$LT$node..users..Pair$GT$$GT$",
+    "0x2dd7b20": "_ZN4core3ptr72drop_in_place$LT$net_utils..channel..Sender$LT$node..users..Pair$GT$$GT$",
+    "0x2dddbb0": "_ZN4core3ptr123drop_in_place$LT$net_utils..channel..Receiver$LT$$LP$chrono..naive..datetime..NaiveDateTime$C$node..users..Pair$RP$$GT$$GT$",
+    "0x2dddc40": "_ZN4core3ptr121drop_in_place$LT$net_utils..channel..Sender$LT$$LP$chrono..naive..datetime..NaiveDateTime$C$node..users..Pair$RP$$GT$$GT$",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 9,
+   "lsda_equal": true
+  },
+  {
+   "start": 48261824,
+   "end": 48262706,
+   "source_offset": 882,
+   "target_body_sha256": "9e75ce33cb03787b266cdcc45d0ac6b65f0f36b57dd4be54a2e47d381cc5f752",
+   "source_body_sha256": "c1935ea1af6057a1cf6c289c0d80c96b9d54e99e4be570df60c69475eaf10044",
+   "bytes": 882,
+   "relocation_bytes": 80,
+   "non_relocation_bytes": 802,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 52,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 147,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 249,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 261,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 280,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 452,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 486,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 493,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 508,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 535,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 744,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 780,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 809,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 822,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 830,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 848,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 858,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 866,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 872,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 878,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x2cef2c0",
+    "0x2cef0b0",
+    "0x24a7c50",
+    "0x434b16",
+    "0x64df6e8",
+    "0x64df480",
+    "0x64df508",
+    "0x6451ab8",
+    "0x64e1758",
+    "0x64df4a0",
+    "0x64df490",
+    "0x2de04b0",
+    "0x64df4a0",
+    "0x2dd8990",
+    "0x2dd8a20",
+    "0x2dde4b0",
+    "0x2dde540",
+    "0x63f0a50",
+    "0x64df4c0",
+    "0x64df4c0"
+   ],
+   "component": "node-runtime",
+   "owner_evidence": "node/src/channel.rs: the worker each builder boxes is registered at 0x2e071c0 / 0x2e075f0 (\"Delayed channel worker\", node/src/channel.rs:16, RE-012-node115-channel-forwarder-workers); name template at 0x434b16 is \"{}_forwarder\"; direct callers 0x2ace102 and 0x2ad211e pass the label \"node_stream_connection\" and named=0 (RE-008-lu-unfold-channel-115 Evidence 3)",
+   "role": "delayed channel builder, one-pointer item (Arc): same source, worker future 0x108 B",
+   "rust_type": "node::channel::delayed::<Arc<X>> (model stand-in item type; Rust 1.95.0, tokio 1.53.1, chrono 0.4.38, edition 2024)",
+   "codegen_units": 4,
+   "operand_pairs": {
+    "0x2cef2c0": "_ZN9net_utils7channel7channel",
+    "0x2cef0b0": "_ZN9net_utils7channel7channel (instance 2)",
+    "0x24a7c50": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt",
+    "0x434b16": "unnamed",
+    "0x64df6e8": "slot _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+    "0x64df480": "slot _rjem_malloc",
+    "0x64df508": "slot memcpy",
+    "0x6451ab8": "slot _ZN4core3ptr118drop_in_place$LT$node..channel..delayed$LT$alloc..sync..Arc$LT$node..users..X$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+    "0x64e1758": "slot _ZN4base11spawn_named",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x64df490": "slot _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+    "0x2de04b0": "_ZN4core3ptr118drop_in_place$LT$node..channel..delayed$LT$alloc..sync..Arc$LT$node..users..X$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+    "0x2dd8990": "_ZN4core3ptr95drop_in_place$LT$net_utils..channel..Receiver$LT$alloc..sync..Arc$LT$node..users..X$GT$$GT$$GT$",
+    "0x2dd8a20": "_ZN4core3ptr93drop_in_place$LT$net_utils..channel..Sender$LT$alloc..sync..Arc$LT$node..users..X$GT$$GT$$GT$",
+    "0x2dde4b0": "_ZN4core3ptr144drop_in_place$LT$net_utils..channel..Receiver$LT$$LP$chrono..naive..datetime..NaiveDateTime$C$alloc..sync..Arc$LT$node..users..X$GT$$RP$$GT$$GT$",
+    "0x2dde540": "_ZN4core3ptr142drop_in_place$LT$net_utils..channel..Sender$LT$$LP$chrono..naive..datetime..NaiveDateTime$C$alloc..sync..Arc$LT$node..users..X$GT$$RP$$GT$$GT$",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 9,
+   "lsda_equal": true
+  }
+ ]
+}

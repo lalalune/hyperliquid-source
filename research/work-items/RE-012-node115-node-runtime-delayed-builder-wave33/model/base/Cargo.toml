@@ -1,0 +1,10 @@
+[package]
+name = "base"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+tokio = { version = "=1.53.1", features = ["net", "rt-multi-thread", "sync", "time"] }
+chrono = { version = "=0.4.38", default-features = false, features = ["now"] }

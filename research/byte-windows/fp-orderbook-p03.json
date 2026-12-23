@@ -1346,6 +1346,86 @@
     "body_sha256": "3b2287cea1b02ae2972f8df4751e74b98c7ed304b5d2b52d881cd711a2e65249"
    },
    "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-fp-orderbook-p03-adopt-58edb20",
+   "target": "node115",
+   "component": "orderbook",
+   "label": "Book (spot): add child order ids to a parent order (skipping ids already listed) and set the parent link of every child; unequal-extent candidate, partial: build 2055 B vs 2033 B, 398 of 465 instructions equal with registers masked (0x58edb20)",
+   "start": 93248288,
+   "end": 93250321,
+   "target_body_sha256": "3260d3a5409c3be743fde84ab4598085dd4e0709f5dbb256a887645e7fb78e26",
+   "comparison_mode": "extent-mismatch",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole rustc 1.95.0 STT_FUNC from an rlib (1 codegen unit) linked with ThinLTO, unequal lengths",
+   "source_kind": "first-party clean-room rebuild",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-link-adopt-58edb20/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-link-adopt-58edb20/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2055,
+    "body_sha256": "b818c9765a0507349d06a043fb24b75d84ab4327ff19abb9e2e72dc9f5dd6b59"
+   }
+  },
+  {
+   "id": "node115-fp-orderbook-p03-adopt-58ee320",
+   "target": "node115",
+   "component": "orderbook",
+   "label": "Book (perp): add child order ids to a parent order (skipping ids already listed) and set the parent link of every child; unequal-extent candidate, partial: build 2055 B vs 2033 B, 398 of 465 instructions equal with registers masked (0x58ee320)",
+   "start": 93250336,
+   "end": 93252369,
+   "target_body_sha256": "63a1f14a8c979275bbb784d75380c5c6fe7a19aa0284d125ced9ce8f125229df",
+   "comparison_mode": "extent-mismatch",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole rustc 1.95.0 STT_FUNC from an rlib (1 codegen unit) linked with ThinLTO, unequal lengths",
+   "source_kind": "first-party clean-room rebuild",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-link-adopt-58edb20/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-link-adopt-58edb20/bodies.bin",
+    "encoding": "binary",
+    "offset": 2055,
+    "length": 2055,
+    "body_sha256": "b818c9765a0507349d06a043fb24b75d84ab4327ff19abb9e2e72dc9f5dd6b59"
+   }
+  },
+  {
+   "id": "node115-fp-orderbook-p03-link-58f87f0",
+   "target": "node115",
+   "component": "orderbook",
+   "label": "Book (spot): restore the links of an order from its terms: keep children that still exist, rejoin the parent, re-pair a live peer, adopt the children; unequal-extent candidate, partial: build 1329 B vs 1342 B, 234 of 313 instructions equal with registers masked (0x58f87f0)",
+   "start": 93292528,
+   "end": 93293870,
+   "target_body_sha256": "61a485d4d3de3b948991741a66399410df8ec7540eaf71f6bd041f7590ae9089",
+   "comparison_mode": "extent-mismatch",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole rustc 1.95.0 STT_FUNC from an rlib (1 codegen unit) linked with ThinLTO, unequal lengths",
+   "source_kind": "first-party clean-room rebuild",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-link-adopt-58edb20/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-link-adopt-58edb20/bodies.bin",
+    "encoding": "binary",
+    "offset": 4110,
+    "length": 1329,
+    "body_sha256": "8ee72d76553b20609e28550e82b31800aa2d5047caedcd752c1a3337001be191"
+   }
+  },
+  {
+   "id": "node115-fp-orderbook-p03-link-58f8d30",
+   "target": "node115",
+   "component": "orderbook",
+   "label": "Book (perp): restore the links of an order from its terms: keep children that still exist, rejoin the parent, re-pair a live peer, adopt the children; unequal-extent candidate, partial: build 1329 B vs 1342 B, 234 of 313 instructions equal with registers masked (0x58f8d30)",
+   "start": 93293872,
+   "end": 93295214,
+   "target_body_sha256": "ffdc71440fd9b780048ad5e8c544d43fd7cacea7431f348f6d0ea9497552d40b",
+   "comparison_mode": "extent-mismatch",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole rustc 1.95.0 STT_FUNC from an rlib (1 codegen unit) linked with ThinLTO, unequal lengths",
+   "source_kind": "first-party clean-room rebuild",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-link-adopt-58edb20/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-link-adopt-58edb20/bodies.bin",
+    "encoding": "binary",
+    "offset": 5439,
+    "length": 1329,
+    "body_sha256": "8ee72d76553b20609e28550e82b31800aa2d5047caedcd752c1a3337001be191"
+   }
   }
  ]
 }
