@@ -1,0 +1,44 @@
+python3 -B research/work-items/RE-011-node115-i3918-step2-a/verify.py --rebuild
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+capstone 5.0.7 pyelftools 0.33
+GNU ld (GNU Binutils) 2.47
+cc (GCC) 16.2.1 20260810
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+PASS rustfmt +1.95.0 --edition 2021 --check main.rs probe.rs
+RE-011-node115-i3918-step2-a base 724f3d16415d4a506ae8443035b59711a1751aa5 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+     Removed 404 files, 51.6MiB total
+cargo +1.95.0 rustc --manifest-path work/i3918-step2-a/build/harness/Cargo.toml --release --locked --offline -j1 --message-format=json -- -Csave-temps -Ccodegen-units=3
+   Compiling evm_identity_batch_6 v0.0.0 (work/i3918-step2-a/build/harness)
+    Finished `release` profile [optimized] target(s) in 20.90s
+CGUs 3 pass 1 sizes {'wide': 1534, 'narrow': 1667, 'drop': 213} Rust cases 1604
+     Removed 422 files, 51.9MiB total
+cargo +1.95.0 rustc --manifest-path work/i3918-step2-a/build/harness/Cargo.toml --release --locked --offline -j1 --message-format=json -- -Csave-temps -Ccodegen-units=3
+   Compiling evm_identity_batch_6 v0.0.0 (work/i3918-step2-a/build/harness)
+    Finished `release` profile [optimized] target(s) in 9.05s
+CGUs 3 pass 2 sizes {'wide': 1534, 'narrow': 1667, 'drop': 213} Rust cases 1604
+     Removed 422 files, 51.9MiB total
+cargo +1.95.0 rustc --manifest-path work/i3918-step2-a/build/harness/Cargo.toml --release --locked --offline -j1 --message-format=json -- -Csave-temps -Ccodegen-units=1
+   Compiling evm_identity_batch_6 v0.0.0 (work/i3918-step2-a/build/harness)
+    Finished `release` profile [optimized] target(s) in 7.10s
+CGUs 1 pass 1 sizes {'wide': 1708, 'narrow': 1806, 'drop': 191} Rust cases 1604
+     Removed 404 files, 51.6MiB total
+cargo +1.95.0 rustc --manifest-path work/i3918-step2-a/build/harness/Cargo.toml --release --locked --offline -j1 --message-format=json -- -Csave-temps -Ccodegen-units=1
+   Compiling evm_identity_batch_6 v0.0.0 (work/i3918-step2-a/build/harness)
+    Finished `release` profile [optimized] target(s) in 12.06s
+CGUs 1 pass 2 sizes {'wide': 1708, 'narrow': 1806, 'drop': 191} Rust cases 1604
+PASS both widths x both profiles x five local drop calls
+PARTIAL 0x38e41f0 1708 vs 1676, 29 ordered external fields agree
+PARTIAL 0x38e1060 1806 vs 1782, 29 ordered external fields agree
+PASS 0x38f9750 drop, raw 193/213, placed 213/213, 5 fields, existing dependency
+PASS complete records and corruption controls
+cmp -n 213 -i 0x38f8750:3514 artifacts/node/115/hl-node research/work-items/RE-011-node115-i3918-step2-a/placed.bin
+PASS independent cmp
+416M	work/i3918-step2-a
