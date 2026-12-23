@@ -22,18 +22,24 @@ Static only: the captured binary is read, never executed. Raw log of every numbe
   clone_subtree 0x522afe0 (96-byte entries) and different registered VecDeque clones (0x5856880, 0x584e2e0).
   Option<[u8; 32]> and custom enums with derived Clone give 1,698 bytes; std Result<[u8; 32], ()> gives the
   node shape (scratch builds, not in offline.log).
+- 0x5227db0 is a 1,674-byte FDE of the same kind for [u8; 20] keys (from +0x1c0) and 40-byte values (from +8; leaf
+  0x2a0, internal 0x300, parent at +0). The value is a 32-byte L1Map at +0 whose tree form calls the registered inner
+  clone_subtree 0x523b5b0 and whose ring form calls the registered VecDeque<([u8; 20], [u64; 3])> clone 0x58328b0, and
+  a u64 at +0x20 that the node loads before the map clone. Stand-in VB { n: u64, m: L1Map<[u8; 20], [u64; 3]> }
+  (the u64 declared first, laid out after) gives the node body; declaring the map first gives 1,690 bytes (scratch
+  build, not in offline.log).
 - owners.tsv.gz: all six are lead sysroot:alloc (library-location); their callers are sysroot generics as well.
 - probe/ (src/main.rs) declares stand-ins with these layouts: `L1Map<K, V>` as in RE-010-i3919-exchange-l1map-row-clones
   (ring or tree, tag in the ring capacity), `P2 { a: L1Map<u64, u64>, b: L1Map<u64, [u64; 3]> }` and
   `V40 { b: bool, a: L1Map<P2, ()> }`, `V72 { o: Result<[u8; 32], ()>, a: L1Map<P2, [u64; 4]> }`, and clones
-  `BTreeMap<P2, ()>`, `BTreeSet<P2>`, `BTreeMap<u64, V40>` and `BTreeMap<u64, V72>` in
+  `BTreeMap<P2, ()>`, `BTreeSet<P2>`, `BTreeMap<u64, V40>` `BTreeMap<u64, V72>` and `BTreeMap<[u8; 20], VB>` in
   never-inlined functions of a bin crate with jemalloc (vendored tikv-jemallocator 0.6.0 from src/).
 - build.py --build (cargo build --release --locked --offline, thin LTO, overflow checks, codegen-units 8,
   v0 symbols) gives a 1,125-byte clone_subtree for `<P2, ()>`, a 1,522-byte one for `<u64, V40>` and a 1,771-byte
   one for `<u64, V72>`.
   build.py --register: each compares relocation-qualified (every byte outside relocation fields equal) with
-  exactly the copies above and no other FDE of that length: 8 windows, 11,086 bytes, 9,952 raw-equal (6 of them,
-  7,544 bytes, were registered by this packet before V72 was added).
+  exactly the copies above and no other FDE of that length: 9 windows, 12,760 bytes, 11,477 raw-equal (8 of them,
+  11,086 bytes, were registered by this packet before VB was added).
 - Relocation destinations (windows.json) resolve to FDE starts. Inside every copy each compiled symbol reaches one
   address and each copy reaches its own clone / drop copies; the outer copies reach their inner clone_subtree
   (test_inner_clone_subtree_binding).

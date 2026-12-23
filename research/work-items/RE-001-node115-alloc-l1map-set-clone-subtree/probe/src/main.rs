@@ -27,7 +27,11 @@ pub struct V40 { b: bool, a: L1Map<P2, ()> }
 #[derive(Clone)]
 pub struct V72 { o: Result<[u8; 32], ()>, a: L1Map<P2, [u64; 4]> }
 #[inline(never)] pub fn oc72(m: &BTreeMap<u64, V72>) -> BTreeMap<u64, V72> { m.clone() }
+#[derive(Clone)]
+pub struct VB { n: u64, m: L1Map<[u8; 20], [u64; 3]> }
+#[inline(never)] pub fn ocb(m: &BTreeMap<[u8; 20], VB>) -> BTreeMap<[u8; 20], VB> { m.clone() }
 fn main() {
+    black_box(ocb(black_box(&BTreeMap::new())));
     black_box(oc72(black_box(&BTreeMap::new())));
     black_box(oc(black_box(&BTreeMap::new())));
     black_box(mc(black_box(&BTreeMap::new())));

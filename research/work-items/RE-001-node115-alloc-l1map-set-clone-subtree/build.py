@@ -42,6 +42,11 @@ PROBES = [
                "{o: Result<[u8; 32], ()>, a: L1Map<P2, [u64; 4]>}; the inner VecDeque clone, BTreeMap clone_subtree and drops are calls]",
          anchor_note="copies 0x5210640 and 0x5230e20; both call the inner clone_subtree 0x522afe0 (registered), their VecDeque clones differ "
                      "(0x5856880, 0x584e2e0)"),
+    dict(key="clone_subtree_vb", tokens=("13clone_subtree", "2VBNtNt"), anchor=0x5227DB0,
+         label="alloc (rustc 1.95.0) BTreeMap<[u8; 20], V>::clone::clone_subtree, V = 40 bytes {L1Map<[u8; 20], [u64; 3]> at +0, u64 at "
+               "+0x20, the u64 declared first} [layout-equivalent stand-in V = VB {n: u64, m: L1Map<[u8; 20], [u64; 3]>}; the inner VecDeque "
+               "clone, BTreeMap clone_subtree and drops are calls]",
+         anchor_note="inner clone_subtree 0x523b5b0 and VecDeque clone 0x58328b0 (both registered); declaring the map first gives 1690 B"),
 ]
 
 
