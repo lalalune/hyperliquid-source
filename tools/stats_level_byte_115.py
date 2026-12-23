@@ -145,8 +145,9 @@ class Statistics:
         self.level = level
 
     def get_stats_level(self):
-        # Non-virtual inline: relaxed atomic load == plain byte load.
-        return self.level
+        # Non-virtual inline: relaxed atomic load == plain byte load
+        # (movzbl 0x20(%rdi), matching recordTick/recordHistogram).
+        return _level_byte(self.level)
 
     def record_tick(self, ticker_id, count=1):
         ticker_id = _dword(ticker_id)

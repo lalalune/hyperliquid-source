@@ -408,5 +408,16 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertTrue(m.timed_lock_allowed(True, True, 5, 52))
 
 
+    def test_get_stats_level_reads_low_byte(self):
+        s = m.build_statistics()
+        s.level = 0x100 | m.K_ALL
+        self.assertEqual(s.get_stats_level(), m.K_ALL)
+        s.level = -1
+        self.assertEqual(s.get_stats_level(), 0xFF)
+        s.level = True
+        with self.assertRaises(ValueError):
+            s.get_stats_level()
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
