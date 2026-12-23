@@ -2,8 +2,8 @@
 
 - Component: node-runtime. Target: Linux x86-64 `artifacts/node/115/hl-node` #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The captured node is read, never run.
-- Status: **partial**. 22 data objects (6,096 B of `.rodata` jump tables) that only node-runtime code uses now
-  compare equal to a build: 11 (5,704 B) of three RE-008 decoders and 11 (392 B) of five windows of three other
+- Status: **partial**. 28 data objects (6,328 B of `.rodata` jump tables) that only node-runtime code uses now
+  compare equal to a build: 11 (5,704 B) of three RE-008 decoders and 17 (624 B) of eleven windows of four other
   packets (window mode, 2026-12-22). No window is registered and no gate is changed.
 
 ## Method
@@ -39,7 +39,7 @@ All 11 objects are exclusive to node-runtime and were open (0 B equal) in the da
   the union, not a sum.
 - Unknown: why the unset build partitions like 2 codegen units on this host (cargo's release default is 16).
 
-## Window mode: five windows of three other packets (tables-windows.json)
+## Window mode: eleven windows of four other packets (tables-windows.json)
 
 Their compiled body hash is not in one census, so `--window=START:OBJECT_DIR` takes every function of every `*.o`
 below the build directory whose length equals the registered window and whose bytes equal the node bytes outside its
@@ -53,7 +53,15 @@ may relax). Exactly one distinct body must qualify; the table check above then r
 | 0x2e071c0 | RE-012-node115-channel-forwarder-workers | 3 | 0x616080, 0x616094, 0x6160a4 | 52 |
 | 0x2e075f0 | RE-012-node115-channel-forwarder-workers | 3 | 0x6160b4, 0x6160c8, 0x6160d8 | 52 |
 | 0x5a71040 | RE-012-node115-channel-forwarder-inlined | 3 | 0x93970c, 0x939720, 0x939730 | 52 |
+| 0x2ab0680 | RE-012-i3927-node-runtime-first-party-logic-wave12 | 1 | 0x60381c | 52 |
+| 0x2c96b90 | RE-012-i3927-node-runtime-first-party-logic-wave12 | 1 | 0x60b3f0 | 52 |
+| 0x2c864a0 | RE-012-i3927-node-runtime-first-party-logic-wave12 | 1 | 0x60b010 | 32 |
+| 0x2c89e20 | RE-012-i3927-node-runtime-first-party-logic-wave12 | 1 | 0x60b030 | 32 |
+| 0x5623270 | RE-012-i3927-node-runtime-first-party-logic-wave12 | 1 | 0x927eac | 32 |
+| 0x5625de0 | RE-012-i3927-node-runtime-first-party-logic-wave12 | 1 | 0x927ecc | 32 |
 
+The wave12 harness is built as its verify.py builds it, plus `RUSTFLAGS="-C save-temps"` to keep the objects. With
+`--json`, window mode merges into tables-windows.json (tables of windows not named in the run are kept).
 No cell differs. Running the RE-008 mode again after the refactor gives a byte-identical tables.json (offline.log).
 
 Negative results (offline.log):
@@ -78,6 +86,11 @@ Negative results (offline.log):
     bash $W/RE-012-node115-channel-forwarder-inlined/build.sh work/b/cfi
     python3 $W/RE-012-node115-node-runtime-jump-tables/jumptables.py --json --window=0x40fb430:work/b/ejsr \
       --window=0x526b810:work/b/ejsr --window=0x2e071c0:work/b/cfw --window=0x2e075f0:work/b/cfw --window=0x5a71040:work/b/cfi
+    RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked --target-dir work/b/w12 \
+      --manifest-path $W/RE-012-i3927-node-runtime-first-party-logic-wave12/harness/Cargo.toml
+    python3 $W/RE-012-node115-node-runtime-jump-tables/jumptables.py --json --window=0x2ab0680:work/b/w12 \
+      --window=0x2c96b90:work/b/w12 --window=0x2c864a0:work/b/w12 --window=0x2c89e20:work/b/w12 \
+      --window=0x5623270:work/b/w12 --window=0x5625de0:work/b/w12
 
 Test: `tests/test_node_runtime_jump_tables_115.py` checks tables.json and tables-windows.json against the node bytes
 without a build.

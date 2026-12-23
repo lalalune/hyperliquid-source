@@ -107,3 +107,45 @@ data-inventory jump-table objects wholly covered 2 bytes 32 of which open before
 $ git diff --stat 3e2f23bec8 HEAD -- src/net-utils src/bincode-fork
  96 files changed, 12823 insertions(+), 276 deletions(-)
 
+
+== 2026-12-22 window mode, wave12 harness (node-runtime-lead). Build kept objects with save-temps (codegen output unchanged by it; the matched body must equal the node outside relocation fields):
+$ RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave12/harness/Cargo.toml --target-dir work/b/w12
+    Finished `release` profile [optimized] target(s) in 32.46s
+$ python3 research/work-items/RE-012-node115-node-runtime-jump-tables/jumptables.py --json --window=0x2ab0680:work/b/w12 --window=0x2c96b90:work/b/w12 --window=0x2c864a0:work/b/w12 --window=0x2c89e20:work/b/w12 --window=0x5623270:work/b/w12 --window=0x5625de0:work/b/w12
+kept from tables-windows.json 11 tables of 5 windows
+0x40fb430 0x7c1550 0x7c1618 cells 50 fields 1 equal differing []
+0x526b810 0x9200f4 0x920118 cells 9 fields 1 equal differing []
+0x2e071c0 0x616080 0x6160b4 cells 13 fields 1 equal differing []
+0x2e071c0 0x616094 0x6160b4 cells 8 fields 1 equal differing []
+0x2e071c0 0x6160a4 0x6160b4 cells 4 fields 1 equal differing []
+0x2e075f0 0x6160b4 0x6160e8 cells 13 fields 1 equal differing []
+0x2e075f0 0x6160c8 0x6160e8 cells 8 fields 1 equal differing []
+0x2e075f0 0x6160d8 0x6160e8 cells 4 fields 1 equal differing []
+0x5a71040 0x93970c 0x939740 cells 13 fields 1 equal differing []
+0x5a71040 0x939720 0x939740 cells 8 fields 1 equal differing []
+0x5a71040 0x939730 0x939740 cells 4 fields 1 equal differing []
+0x2ab0680 0x60381c 0x603850 cells 13 fields 1 equal differing []
+0x2c96b90 0x60b3f0 0x60b424 cells 13 fields 1 equal differing []
+0x2c864a0 0x60b010 0x60b030 cells 8 fields 1 equal differing []
+0x2c89e20 0x60b030 0x60b050 cells 8 fields 1 equal differing []
+0x5623270 0x927eac 0x927ecc cells 8 fields 1 equal differing []
+0x5625de0 0x927ecc 0x927eec cells 8 fields 1 equal differing []
+tables 17 equal 17 distinct bytes in equal tables 624
+object 0x60381c 52 exclusive equal before 0 covered whole
+object 0x60b010 32 exclusive equal before 0 covered whole
+object 0x60b030 32 exclusive equal before 0 covered whole
+object 0x60b3f0 52 exclusive equal before 0 covered whole
+object 0x616080 20 exclusive equal before 0 covered whole
+object 0x616094 16 exclusive equal before 0 covered whole
+object 0x6160a4 16 exclusive equal before 0 covered whole
+object 0x6160b4 20 exclusive equal before 0 covered whole
+object 0x6160c8 16 exclusive equal before 0 covered whole
+object 0x6160d8 16 exclusive equal before 0 covered whole
+object 0x7c1550 200 exclusive equal before 0 covered whole
+object 0x9200f4 36 exclusive equal before 0 covered whole
+object 0x927eac 32 exclusive equal before 0 covered whole
+object 0x927ecc 32 exclusive equal before 0 covered whole
+object 0x93970c 20 exclusive equal before 0 covered whole
+object 0x939720 16 exclusive equal before 0 covered whole
+object 0x939730 16 exclusive equal before 0 covered whole
+data-inventory jump-table objects wholly covered 17 bytes 624 of which open before 624

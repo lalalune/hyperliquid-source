@@ -1,6 +1,6 @@
-$ git rev-parse origin/main
-e9d823c5cba58ecfcce97dae2c3fd9411441d547
-(working tree: jump-table window mode tables-windows.json added in the same commit)
+$ git rev-parse HEAD
+b191415e3be77793b0e0b3ec34061b4e09212e41
+(working tree: jump-table window mode adds the wave12 tables in the same commit)
 $ ls -l work/RE-002-node115-data-objects/refs.pickle (rebuilt by RE-002 scan.py 4 on 2026-12-22)
 40230938
 $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_inventory.py
@@ -9,15 +9,15 @@ $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_in
   "bytes": 79157,
   "differs_by_link_packets_bytes": 0,
   "equal_by_link_packets_bytes": 0,
-  "equal_bytes": 37525,
-  "equal_objects": 127,
+  "equal_bytes": 37757,
+  "equal_objects": 133,
   "objects": 1757,
   "open_by_kind": {
    "Rust vtable": 3536,
    "binary data, referenced": 5565,
    "constant loaded by code": 976,
    "function pointer table": 16,
-   "jump table": 6948,
+   "jump table": 6716,
    "panic location": 10776,
    "plain words, type undecided": 8,
    "relative string table": 44,
@@ -28,8 +28,8 @@ $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_in
    "zero bytes, referenced": 24,
    "zero words, referenced": 32
   },
-  "open_bytes": 41632,
-  "open_bytes_all_users_compared": 11518,
+  "open_bytes": 41400,
+  "open_bytes_all_users_compared": 11286,
   "open_bytes_some_user_uncompared": 30114,
   "open_text_in_source": {
    "bytes": 6071,
@@ -41,14 +41,14 @@ $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_in
   }
  },
  "shared": {
-  "bytes": 11809,
+  "bytes": 11761,
   "differs_by_link_packets_bytes": 0,
   "equal_by_link_packets_bytes": 55,
   "equal_bytes": 4916,
   "equal_objects": 232,
-  "objects": 525,
+  "objects": 524,
   "open_by_kind": {
-   "Rust vtable": 1576,
+   "Rust vtable": 1528,
    "binary data, referenced": 612,
    "bytes smaller than a word": 1,
    "constant loaded by code": 308,
@@ -62,9 +62,9 @@ $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_in
    "zero bytes, referenced": 16,
    "zero words, referenced": 24
   },
-  "open_bytes": 6893,
+  "open_bytes": 6845,
   "open_bytes_all_users_compared": 896,
-  "open_bytes_some_user_uncompared": 5997,
+  "open_bytes_some_user_uncompared": 5949,
   "open_text_in_source": {
    "bytes": 1248,
    "objects": 75

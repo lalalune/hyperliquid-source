@@ -25,20 +25,20 @@ places it is possible, not that one was done.
 
 | Scope | Objects | Bytes | Equal to a build | Open | Open, every user compared | Open, some user uncompared |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| exclusive | 1,757 | 79,157 | 37,525 | 41,632 | 11,518 | 30,114 |
-| shared | 525 | 11,809 | 4,916 | 6,893 | 896 | 5,997 |
+| exclusive | 1,757 | 79,157 | 37,757 | 41,400 | 11,286 | 30,114 |
+| shared | 524 | 11,761 | 4,916 | 6,845 | 896 | 5,949 |
 
-Open exclusive bytes by kind (largest first): text, referenced 12,600; panic location 10,776; jump table 6,948; binary data, referenced 5,565; Rust vtable 3,536; constant loaded by code 976.
+Open exclusive bytes by kind (largest first): text, referenced 12,600; panic location 10,776; jump table 6,716; binary data, referenced 5,565; Rust vtable 3,536; constant loaded by code 976.
 
 Open exclusive text objects: 345 (6,071 B) occur verbatim in `src/`; 201 (6,596 B) do not.
 
 ## Observations, inferences, unknowns
 
-- Observation: jump tables (43,576 B exclusive, 36,628 B equal) and panic locations (10,776 B exclusive, none equal)
+- Observation: jump tables (43,576 B exclusive, 36,860 B equal) and panic locations (10,776 B exclusive, none equal)
   are the largest open kinds besides text.
 - Inference: a jump table whose user is a raw-equal window is fixed by that window's layout and the compiled table
   relocations; RE-012-node115-node-runtime-jump-tables does this for the RE-008 decoders and, in
-  its window mode, for five windows of three other packets. Other node-runtime harnesses need the same object-side read.
+  its window mode, for eleven windows of four other packets. Other node-runtime harnesses need the same object-side read.
 - Inference: panic locations need the file &str and line/column from the build; no node-runtime packet records
   `Location` contents yet.
 - Unknown: whether the exclusive strings absent from `src/` belong to code not yet written or to wording that
