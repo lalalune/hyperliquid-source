@@ -1,0 +1,11 @@
+$ cd harness; CARGO_INCREMENTAL=0 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256 cargo +1.95.0 rustc --release --offline --locked --lib -q -- -Csave-temps -Csymbol-mangling-version=v0
+0x2360050 305 B  ed6CopiedINtNtNtB1M_5slice4iter4IterB13_EEE9from_iterCsjfSJK6EqhF6_2us@3  non-relocation diffs 0  raw-equal 293/305  relocations 3
+0x2360050: 0 distinct targets are FDE starts
+0x2360050 relocations: 3 fields, 2 distinct symbols, each reaching one node address: 0x64df480, 0x64df498
+0x2360050 called from 0x2ad7140 at 0x2ad71ca
+0x2360050 called from 0x2cc1120 at 0x2cc2103
+0x5ba1c90 305 B  ed6CopiedINtNtNtB1M_5slice4iter4IterB13_EEE9from_iterCsjfSJK6EqhF6_2us@3  non-relocation diffs 0  raw-equal 296/305  relocations 3
+0x5ba1c90: 0 distinct targets are FDE starts
+0x5ba1c90 relocations: 3 fields, 2 distinct symbols, each reaching one node address: 0x64df480, 0x64df498
+0x5ba1c90 called from 0x5a82670 at 0x5a84f40
+functions 2, bytes 610, raw-equal 589, non-relocation diffs 0

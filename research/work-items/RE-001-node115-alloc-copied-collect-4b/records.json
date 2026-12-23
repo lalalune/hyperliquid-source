@@ -1,0 +1,84 @@
+{
+ "records": [
+  {
+   "id": "node115-alloc-copied-collect-4b-2360050",
+   "label": "alloc (rustc 1.95.0) Vec<T>::from_iter(slice::Iter<T>.copied()) via SpecFromIterNested, T a 4-byte align-1 Copy type (built with [u8; 4]; the element type is a layout stand-in, std::net::Ipv4Addr has the same layout) called from node-runtime code (one caller in node/src/gossip_config.rs) (0x2360050)",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
+   "start": 37093456,
+   "end": 37093761,
+   "target_body_sha256": "255c027182cb93212e6b4b8450a1c19d47e6f333b4bed06c4764332cf4f8a7d5",
+   "source_body_sha256": "feec6789b76bb23fbc082bac4b3a1d6b9ace9f49d7bc692ef6bf51e26f7761f6",
+   "source_offset": 0,
+   "source_length": 305,
+   "raw_equal_bytes": 293,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecAhj4_EINtB4_18SpecFromIterNestedB13_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB1M_5slice4iter4IterB13_EEE9from_iterCsjfSJK6EqhF6_2us@3",
+   "codegen_units": 256,
+   "relocations": [
+    {
+     "offset": 17,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "addend": -4,
+     "node_target": 105772184
+    },
+    {
+     "offset": 37,
+     "kind": 9,
+     "symbol": "_rjem_malloc",
+     "addend": -4,
+     "node_target": 105772160
+    },
+    {
+     "offset": 301,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "addend": -4,
+     "node_target": 105772184
+    }
+   ]
+  },
+  {
+   "id": "node115-alloc-copied-collect-4b-5ba1c90",
+   "label": "alloc (rustc 1.95.0) Vec<T>::from_iter(slice::Iter<T>.copied()) via SpecFromIterNested, T a 4-byte align-1 Copy type (built with [u8; 4]; the element type is a layout stand-in, std::net::Ipv4Addr has the same layout) called from node-runtime code (one caller in node/src/gossip_config.rs); same compiled body as 0x2360050 (0x5ba1c90)",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
+   "start": 96083088,
+   "end": 96083393,
+   "target_body_sha256": "72d984489ea02f5bade3b39843a828dacb58e7d2c403f6804cb44aa5ffaf68a4",
+   "source_body_sha256": "feec6789b76bb23fbc082bac4b3a1d6b9ace9f49d7bc692ef6bf51e26f7761f6",
+   "source_offset": 305,
+   "source_length": 305,
+   "raw_equal_bytes": 296,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecAhj4_EINtB4_18SpecFromIterNestedB13_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB1M_5slice4iter4IterB13_EEE9from_iterCsjfSJK6EqhF6_2us@3",
+   "codegen_units": 256,
+   "relocations": [
+    {
+     "offset": 17,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "addend": -4,
+     "node_target": 105772184
+    },
+    {
+     "offset": 37,
+     "kind": 9,
+     "symbol": "_rjem_malloc",
+     "addend": -4,
+     "node_target": 105772160
+    },
+    {
+     "offset": 301,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "addend": -4,
+     "node_target": 105772184
+    }
+   ]
+  }
+ ]
+}
