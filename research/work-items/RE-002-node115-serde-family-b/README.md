@@ -91,6 +91,11 @@ same, not which node type it is.
 
 Owner correction (2026-12-18, risk lead, #3916): `functions.tsv` first gave the types `Reserve`, `Reserves` and `Hip3BackstopLiquidatorParams` to `risk`. The owners table has lead owner `exchange` for the Reserve and Reserves readers and `dex-registry` for the Hip3BackstopLiquidatorParams readers, and the registry already files these types visitors and `expecting` functions under those components. Their 19 windows now carry those components; bytes, bodies and relocations are unchanged. The check is at the end of [offline.log](offline.log). The same table proves owner `risk` (rule own-type, file) for all 16 `Oracle` and `ReferenceOracle` functions, which `functions.tsv` had given to `dex-registry`; none of them has a window yet, so only the list changes.
 
+Owner correction (2026-12-23, #3925): the vaults function inventory (d139df4b57) moved the two
+`VaultRelationship` seed readers 0x2867660 and 0x4447ba0 (199 bytes each) from `bridge` and from `foundation`
+with dependency `vendored-crates` to `vaults` in the shard. The type is a vaults type, so this packet now follows
+that: `extra.tsv` and `census.json` give both windows `vaults`. Bytes, bodies and relocations are unchanged.
+
 ## Not matched
 
 Every address of `functions.tsv` without a window is listed with its length in

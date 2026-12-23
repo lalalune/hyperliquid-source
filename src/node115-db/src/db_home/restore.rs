@@ -44,6 +44,35 @@ impl RestoreCopyOutcome {
     }
 }
 
+/// A fatal restore edge represented as data so offline callers can inspect it.
+#[derive(Debug)]
+pub enum RestoreFailure {
+    PrepareLive(io::Error),
+    LiveCopy(io::Error),
+    Backup(io::Error),
+    Sidecar(io::Error),
+}
+
+impl RestoreFailure {
+    /// Line and column of the caller's unwrap in db/src/db_home.rs.
+    /// Live preparation combines home creation (286:44) and copy preflight
+    /// (291:88), so its IO result alone cannot identify one location.
+    pub fn unwrap_location(&self) -> Option<(u32, u32)> {
+        match self {
+            Self::PrepareLive(_) => None,
+            Self::LiveCopy(_) => Some((291, 88)),
+            Self::Backup(_) => Some((302, 106)),
+            Self::Sidecar(_) => Some((310, 34)),
+        }
+    }
+
+    pub fn into_io_error(self) -> io::Error {
+        match self {
+            Self::PrepareLive(e) | Self::LiveCopy(e) | Self::Backup(e) | Self::Sidecar(e) => e,
+        }
+    }
+}
+
 /// The caller discards returned marker and height errors at 0x446852f and
 /// 0x446879f. Retain them for offline inspection without changing the branch.
 #[derive(Debug)]
@@ -99,9 +128,25 @@ impl DbHome {
         mode: CheckpointMode,
         staging: &mut Staging<N>,
         copy_tree: impl FnMut(Command) -> io::Result<()>,
-        mut publish: impl FnMut(Command) -> io::Result<()>,
+        publish: impl FnMut(Command) -> io::Result<()>,
         sleep: impl FnMut(Duration),
     ) -> io::Result<RestoreWrites> {
+        self.replay_evm_checkpoint(selected, mode, staging, copy_tree, publish, sleep)
+            .map_err(RestoreFailure::into_io_error)
+    }
+
+    /// Replay the same staged restore, retaining the fatal caller edge.
+    /// Marker and height failures stay in RestoreWrites. The supplied callbacks
+    /// control all command execution, including publication.
+    pub fn replay_evm_checkpoint<N: FnMut() -> String>(
+        &self,
+        selected: &CheckpointCandidate,
+        mode: CheckpointMode,
+        staging: &mut Staging<N>,
+        copy_tree: impl FnMut(Command) -> io::Result<()>,
+        mut publish: impl FnMut(Command) -> io::Result<()>,
+        sleep: impl FnMut(Duration),
+    ) -> Result<RestoreWrites, RestoreFailure> {
         self.restore_using(selected, mode, copy_tree, sleep, |_, path, data| {
             staging.write_bytes_to_file(data, path, &mut publish)
         })
@@ -153,6 +198,7 @@ impl DbHome {
                 .stderr(std::process::Stdio::null());
             run(command)
         })
+        .map_err(RestoreFailure::into_io_error)
     }
 
     fn restore_using<R: FnMut(Command) -> io::Result<()>>(
@@ -162,9 +208,11 @@ impl DbHome {
         mut run: R,
         sleep: impl FnMut(Duration),
         mut publish: impl FnMut(&mut R, &Path, &[u8]) -> io::Result<()>,
-    ) -> io::Result<RestoreWrites> {
-        let live = self.prepare_evm_restore_command(&selected.path)?;
-        run(live)?;
+    ) -> Result<RestoreWrites, RestoreFailure> {
+        let live = self
+            .prepare_evm_restore_command(&selected.path)
+            .map_err(RestoreFailure::PrepareLive)?;
+        run(live).map_err(RestoreFailure::LiveCopy)?;
         let mut marker = None;
         if mode == CheckpointMode::Checkpoint {
             let dir = self.checkpoint_dir_for_height(selected.height);
@@ -174,7 +222,9 @@ impl DbHome {
                     &selected.path,
                     &dir,
                     OwnedDbDir::initialize_build_mode,
-                )?)?;
+                )
+                .map_err(RestoreFailure::Backup)?)
+                .map_err(RestoreFailure::Backup)?;
                 // 0x1505a50 probes again after the copy and preserves existing files.
                 if !is_file(&complete) {
                     marker = Some(publish(&mut run, &complete, &[]));
@@ -182,7 +232,7 @@ impl DbHome {
                 OwnedDbDir::initialize_build_mode(); // 0x4468546, including touch failure.
                 let hashes = selected.path.join(LT_HASHES_FILENAME);
                 if is_file(&hashes) {
-                    copy_sidecar(&hashes, &dir, sleep)?;
+                    copy_sidecar(&hashes, &dir, sleep).map_err(RestoreFailure::Sidecar)?;
                 }
             }
         }

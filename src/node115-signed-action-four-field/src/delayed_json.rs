@@ -582,7 +582,7 @@ fn number_prefix(input: &[u8], stage: Stage) -> Result<UnexpectedNumber, Syntax>
     for (index, &byte) in token.iter().enumerate().skip(start + 1) {
         match byte {
             b'.' if matches!(stage, Stage::Integer) => return Ok(Fraction(index)),
-            b'.' => return fraction(token, index, magnitude, stage),
+            b'.' => return fraction(token, index, magnitude, 0, stage),
             b'e' | b'E' if matches!(stage, Stage::Exponent) => {
                 return exponent(token, index, magnitude, 0)
             }
@@ -595,6 +595,9 @@ fn number_prefix(input: &[u8], stage: Stage) -> Result<UnexpectedNumber, Syntax>
                     .checked_mul(10)
                     .and_then(|n| n.checked_add(u64::from(byte - b'0')))
                 else {
+                    if matches!(stage, Stage::Exponent) {
+                        return long_integer(token, index, magnitude);
+                    }
                     return Ok(LongInteger(index));
                 };
                 magnitude = next;
@@ -636,23 +639,39 @@ pub fn read_decimal_payload(input: &[u8]) -> Result<UnexpectedNumber, Syntax> {
     number_prefix(input, Stage::Decimal)
 }
 
-/// Resolve NumberReader through exponent scaling. LongInteger indicates
-/// overflow before a decimal point or exponent and remains a handoff.
+/// Resolve NumberReader through integer overflow and exponent scaling.
+/// Returns the wrong-type payload or syntax error, without formatting it.
 pub fn read_number_payload(input: &[u8]) -> Result<UnexpectedNumber, Syntax> {
     number_prefix(input, Stage::Exponent)
+}
+
+fn long_integer(token: &[u8], index: usize, magnitude: u64) -> Result<UnexpectedNumber, Syntax> {
+    // 0x5c51b90 counts the first digit that would overflow too. Defer
+    // range checks until any explicit exponent has adjusted the scale.
+    let skipped = token[index..]
+        .iter()
+        .take_while(|b| b.is_ascii_digit())
+        .count();
+    let scale = i32::try_from(skipped).expect("integer scale overflow");
+    let end = index + skipped;
+    match token.get(end) {
+        Some(b'.') => fraction(token, end, magnitude, scale, Stage::Exponent),
+        Some(b'e' | b'E') => exponent(token, end, magnitude, scale),
+        _ => scaled_decimal(magnitude, scale, token[0] == b'-'),
+    }
 }
 
 fn fraction(
     token: &[u8],
     dot: usize,
     mut magnitude: u64,
+    mut scale: i32,
     stage: Stage,
 ) -> Result<UnexpectedNumber, Syntax> {
     let mut end = dot + 1;
     if !token.get(end).ok_or(Syntax::EofInValue)?.is_ascii_digit() {
         return Err(Syntax::InvalidNumber);
     }
-    let mut scale = 0i32;
     while let Some(&digit) = token.get(end).filter(|b| b.is_ascii_digit()) {
         let Some(next) = magnitude
             .checked_mul(10)
@@ -770,4 +789,32 @@ fn exponent_errors_and_signed_underflow() {
     assert_eq!(parse(b"-0e2147483648"), Ok(FloatBits(1 << 63)));
     assert_eq!(parse(b"-1.23e-2147483647"), Ok(FloatBits(1 << 63)));
     assert_eq!(parse(b"-1e-2147483648"), Ok(FloatBits(1 << 63)));
+}
+
+#[test]
+fn long_integer_suffix_precedes_range_check() {
+    use UnexpectedNumber::FloatBits;
+    let parse = read_number_payload;
+    assert_eq!(
+        parse(b"18446744073709551616"),
+        Ok(FloatBits(0x43f0000000000000))
+    );
+    assert_eq!(
+        parse(b"-100000000000000000000.9E-20]"),
+        Ok(FloatBits((-1.0f64).to_bits()))
+    );
+    let huge = format!("1{}", "0".repeat(400));
+    assert_eq!(parse(huge.as_bytes()), Err(Syntax::NumberOutOfRange));
+    assert_eq!(
+        parse(format!("{huge}.").as_bytes()),
+        Err(Syntax::EofInValue)
+    );
+    assert_eq!(
+        parse(format!("{huge}.e1").as_bytes()),
+        Err(Syntax::InvalidNumber)
+    );
+    assert_eq!(
+        parse(format!("{huge}e-400").as_bytes()),
+        Ok(FloatBits(1f64.to_bits()))
+    );
 }

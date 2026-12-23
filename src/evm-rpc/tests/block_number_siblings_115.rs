@@ -230,3 +230,26 @@ fn hash_array_rejections() {
         }
     }
 }
+
+#[test]
+fn hash_array_probe_cursor() {
+    let state = backend(&[HEAD]);
+    for method in HASH_METHODS {
+        let byte = if method == HASH_METHODS[0] || method == HASH_METHODS[1] { 133 } else { 16 };
+        let prefix = vec![byte.to_string(); 32].join(",");
+        let expected = call(&state, method, &format!("[[{prefix}]]"));
+        assert!(expected.contains(r#""result":"#));
+        for tail in ["256", "-1", "-0", "1.0", "2e2", "null", "true", "false", r#""7""#, r#""a\"b""#,
+                     "0", "255", "[]", "{}", "null,0", "256,false"] {
+            let array = format!("[{prefix}, \n{tail}\t ]");
+            for params in [format!("[{array}]"), format!(r#"{{"hash":{array}}}"#)] {
+                let actual = call(&state, method, &params);
+                if matches!(tail, "0" | "255" | "[]" | "{}" | "null,0" | "256,false") {
+                    assert!(actual.contains(r#""code":-32602"#), "{method} {params} {actual}");
+                } else {
+                    assert_eq!(actual, expected, "{method} {params}");
+                }
+            }
+        }
+    }
+}
