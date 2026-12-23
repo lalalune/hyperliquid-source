@@ -11,6 +11,7 @@ re-derived picker/seed routines. Run:
 
 import os
 import sys
+from unittest import mock
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "tools")))
 
@@ -456,15 +457,19 @@ def main():
 
     reads = []
 
-    class TracedNode(TreeNode):
-        def __getattribute__(self, field):
-            if field in ("child", "sibling"):
-                reads.append((self.name, field))
-            return super().__getattribute__(field)
+    # The model reads stored fields through _field, not getattr.
+    read_field = release_tree.__globals__["_field"]
 
-    parent = TracedNode("parent", TracedNode("leaf"), TracedNode("right"))
+    def traced_field(node, field, *args):
+        if field in ("child", "sibling"):
+            reads.append((node.name, field))
+        return read_field(node, field, *args)
+
+    parent = TreeNode("parent", TreeNode("leaf"), TreeNode("right"))
+    with mock.patch.dict(release_tree.__globals__, {"_field": traced_field}):
+        released = release_tree(parent)
     n += check("release_tree reads sibling once after child release",
-               release_tree(parent) == ["leaf", "parent", "right"]
+               released == ["leaf", "parent", "right"]
                and reads == [("parent", "child"), ("leaf", "child"),
                              ("leaf", "sibling"), ("parent", "sibling"),
                              ("right", "child"), ("right", "sibling")])

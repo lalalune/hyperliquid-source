@@ -184,7 +184,7 @@ def verify_records(data, rows):
 
 
 def load_rows(path=TABLE):
-    if type(path) is not Path:
+    if not isinstance(path, Path):
         raise ValueError('row load requires an exact Path')
     with path.open(newline='') as handle:
         rows = list(csv.DictReader(handle, delimiter='\t'))

@@ -358,7 +358,7 @@ def _exact_ascii(raw):
 
 
 def authenticate(data, expected=SHA256):
-    if type(data) is not bytes or type(expected) is not str:
+    if type(data) not in (bytes, bytearray) or type(expected) is not str:
         raise ValueError('target SHA-256 mismatch')
     digest = hashlib.sha256(data).hexdigest()
     if digest != expected:
@@ -394,7 +394,7 @@ def file_mapping(sec_rows, address, size, executable=False):
 
 
 def read_va(data, sec_rows, address, size, executable=False):
-    if type(data) is not bytes:
+    if type(data) not in (bytes, bytearray):
         raise ValueError('read requires exact bytes data')
     off, _ = file_mapping(sec_rows, address, size, executable)
     if off < 0 or off + size > len(data):
@@ -403,7 +403,7 @@ def read_va(data, sec_rows, address, size, executable=False):
 
 
 def read_relocations(data, sec_rows, expected):
-    if type(data) is not bytes:
+    if type(data) not in (bytes, bytearray):
         raise ValueError('relocation data must be exact bytes')
     if type(expected) is not dict or any(
             type(slot) is not int or not 0 <= slot <= (1 << 64) - 1
@@ -430,7 +430,7 @@ def read_relocations(data, sec_rows, expected):
 
 
 def symbol_name(data, sec_rows, index):
-    if type(data) is not bytes or type(index) is not int:
+    if type(data) not in (bytes, bytearray) or type(index) is not int:
         raise ValueError('symbol lookup requires exact bytes data and int index')
     sym = unique_section(sec_rows, '.dynsym', 11)
     strings = unique_section(sec_rows, '.dynstr', 3)
@@ -620,7 +620,7 @@ def checked_fdes(data, sec_rows):
 
 
 def parse_lsda(data, sec_rows, start, end, lsda):
-    if type(data) is not bytes or type(start) is not int or type(end) is not int \
+    if type(data) not in (bytes, bytearray) or type(start) is not int or type(end) is not int \
             or type(lsda) is not int or not 0 <= start < end <= (1 << 64) or lsda < 0:
         raise ValueError('LSDA range must be an exact non-empty FDE range')
     section = unique_section(sec_rows, '.gcc_except_table')

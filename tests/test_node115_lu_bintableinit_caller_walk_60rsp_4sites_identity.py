@@ -62,7 +62,8 @@ def cie_fde(init=0x5000, rng=0x40, enc=0x1B, cie_id_delta=None,
     if aug == b"zR":
         aug_data = bytes([enc])
     elif aug == b"zPLR":
-        aug_data = (bytes([0x0A]) + struct.pack("<i", 0x1234)
+        # DW_EH_PE_sdata4 personality pointer
+        aug_data = (bytes([0x0B]) + struct.pack("<i", 0x1234)
                     + bytes([0x9B, enc]))
     else:
         raise ValueError("unsupported synthetic augmentation: %r" % aug)

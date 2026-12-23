@@ -1785,9 +1785,14 @@ def check_fde(data):
     sections_map = _sections(data)
     eh_addr, eh_off, eh_size, _entsize = sections_map[".eh_frame"]
     fdes = parse_eh_frame(data[eh_off:eh_off + eh_size], eh_addr)
-    _require((FDE_START, FDE_END) in fdes,
+    # The .eh_frame range ends at 0x63ead4c; FDE_END also counts the four
+    # int3 bytes up to the next function (EVIDENCE.md).
+    code_end = FDE_END - 4
+    _require((FDE_START, code_end) in fdes,
              "FDE bounds %#x..%#x not in .eh_frame"
-             % (FDE_START, FDE_END))
+             % (FDE_START, code_end))
+    _require(_read_va_from(data, code_end, 4) == b"\xcc" * 4,
+             "FDE padding %#x..%#x is not int3" % (code_end, FDE_END))
     for name, start, stop, _strict in EXCERPTS:
         _require(FDE_START <= start and stop <= FDE_END,
                  "exhibit %s outside the FDE" % name)

@@ -206,7 +206,7 @@ def main():
             lambda: model.ticker_sum([{1: 3, 1 + (1 << 64): 4}], 0, 1),
             lambda: model.ticker_sum([{-1: 3, (1 << 64) - 1: 4}],
                                      0, (1 << 64) - 1),
-            lambda: model.ticker_sum(([{1: 3}]), 0, 1),
+            lambda: model.ticker_sum(({1: 3},), 0, 1),
             lambda: model.ticker_sum([LyingDict({1: 3})], 0, 1),
             lambda: model.fill_ticker_map(LyingDict(), [], shards, 2),
             lambda: model.fill_ticker_map(out, ((1, "x"),), shards, 2),

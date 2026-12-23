@@ -86,6 +86,7 @@ records.json.
 import argparse
 import hashlib
 import json
+import mmap
 from pathlib import Path
 import struct
 import subprocess
@@ -320,8 +321,8 @@ def read(data, va, n):
     # A bytearray/bytes-subclass data, va=True (bool address reads
     # at 1) or n=True (bool length reads one byte) passed
     # unchecked, so a malformed operand could pin the wrong bytes.
-    if type(data) is not bytes or type(va) is not int or type(n) is not int:
-        raise ValueError('read requires exact bytes data and int va/n')
+    if type(data) not in (bytes, mmap.mmap) or type(va) is not int or type(n) is not int:
+        raise ValueError('read requires exact bytes/mmap data and int va/n')
     matches = [s for s in sections(data) if s['type'] != 8
                and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:

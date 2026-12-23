@@ -152,7 +152,7 @@ def build_rows(binary: bytes) -> tuple[list[dict[str, str]], dict[str, object]]:
 
 def write_outputs(binary: bytes, out_dir: Path = TASK) -> dict[str, object]:
     _require_fields('FIELDS', 'Path', 'build_rows', 'csv', 'json')
-    if type(binary) is not bytes or type(out_dir) is not Path:
+    if type(binary) is not bytes or not isinstance(out_dir, Path):
         raise ValueError('output write requires exact bytes binary and Path out_dir')
     rows, summary = build_rows(binary)
     out_dir.mkdir(parents=True, exist_ok=True)

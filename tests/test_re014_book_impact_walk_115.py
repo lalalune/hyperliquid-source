@@ -70,7 +70,7 @@ class SpecTests(unittest.TestCase):
         del aliased[0x00]
         with self.assertRaises(KeyError):
             walk.spec_scale(aliased)
-        negative = dict(record, **{0x60: -1})
+        negative = {**record, 0x60: -1}
         self.assertEqual(walk.spec_scale(negative),
                          {"panic": ("panic", walk.LOCATIONS["scale_mul"])})
 

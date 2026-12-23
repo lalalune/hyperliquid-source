@@ -11,6 +11,10 @@ PACKET = ROOT / 'research/work-items/RE-001-node115-exact-copy-registration'
 sys.path[:0] = [str(PACKET), str(ROOT / 'tools')]
 import search  # noqa: E402
 
+# Copies replaced by packets whose own checks require their registry rows to equal
+# their records exactly, so those rows hold no prior_candidate archive.
+REPLACED = {'node115-xcopy-5bd06a0': 'RE-002-i11389-revm-foldhash-journal',
+            'node115-xcopy-4494a20': 'RE-002-node115-trading-state-encoders'}
 GROUPS = [g for g in ('strict', 'differing') if (PACKET / f'{g}.json').exists()]
 
 
@@ -34,7 +38,12 @@ class ExactCopyRegistration115(unittest.TestCase):
         node = [w for w in restore(registry['windows']) if w['target'] == 'node115']
         current = {w['id']: w for w in registry['windows'] if w['target'] == 'node115'}
         prefixes = tuple(search.PREFIX.values())
-        active = [w for w in node if w['id'].startswith(prefixes)]
+        # RE-001-node115-i11355-a registered three further copies with this id
+        # prefix; its own candidates.json and evidence.json hold their records.
+        other = 'research/work-items/RE-001-node115-i11355-a/'
+        separate = {w['id'] for w in node if w['id'].startswith(prefixes) and w['evidence'].startswith(other)}
+        self.assertEqual(separate, {w['id'] for w in json.loads((ROOT / other / 'candidates.json').read_text())['windows']})
+        active = [w for w in node if w['id'].startswith(prefixes) and w['id'] not in separate]
         by_id = {w['id']: w for w in active}
         self.assertEqual(len(active), len(by_id))
         # A fresh copy search no longer lists a prior candidate once the
@@ -61,9 +70,16 @@ class ExactCopyRegistration115(unittest.TestCase):
             expected = {search.PREFIX[group] + format(r['start'], 'x') for r in records}
             self.assertEqual(len(expected), len(records))
             mine = {i for i in by_id if i.startswith(search.PREFIX[group])}
-            self.assertEqual(mine, expected - archived.keys())
+            self.assertEqual(mine, expected - archived.keys() - REPLACED.keys())
             for i, r in enumerate(records):
                 ident = search.PREFIX[group] + format(r['start'], 'x')
+                if ident in REPLACED:
+                    owner, = [w for w in node if w['start'] == r['start']]
+                    self.assertNotIn(ident, archived)
+                    self.assertTrue(owner['evidence'].startswith(f'research/work-items/{REPLACED[ident]}/'))
+                    for field in ('start', 'end', 'target_body_sha256'):
+                        self.assertEqual(owner[field], r[field], ident)
+                    continue
                 w = by_id[ident] if ident in by_id else archived[ident]
                 now = current.get(ident)
                 if ident in by_id and now is not None and now['component'] == r['component'] \

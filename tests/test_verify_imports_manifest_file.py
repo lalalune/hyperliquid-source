@@ -1,4 +1,5 @@
 import contextlib
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -32,7 +33,10 @@ class VerifyImportsManifestFileTests(unittest.TestCase):
 
     def write_manifests(self, with_imports=True, with_sources=True):
         if with_imports:
-            (self.root / 'provenance/imports.json').write_text(json.dumps({'files': []}))
+            (self.root / 'kept.txt').write_bytes(b'kept')
+            (self.root / 'provenance/imports.json').write_text(json.dumps(
+                {'files': [{'path': 'kept.txt', 'size': 4,
+                            'sha256': hashlib.sha256(b'kept').hexdigest()}]}))
         if with_sources:
             (self.root / 'provenance/sources.json').write_text(
                 json.dumps({'repositories': [{'path': 'refs/sub', 'commit': self.commit}]}))

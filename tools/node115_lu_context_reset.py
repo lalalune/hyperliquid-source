@@ -149,7 +149,9 @@ _RANGE_RE = re.compile(
     r"(?:\s*\((\d+) bytes\))?\s*\Z")
 _INSN_RE = re.compile(
     r" *([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\t"
-    r"(\.byte|[a-z][a-z0-9]*(?:\.[a-z0-9]+)*)(?: +(\S(?:.*\S)?))?\Z")
+    # A bare REX prefix at the end of a range prints as "rex.W".
+    r"(\.byte|rex\.[WRXB]+|[a-z][a-z0-9]*(?:\.[a-z0-9]+)*)"
+    r"(?: +(\S(?:.*\S)?))?\Z")
 _CONT_RE = re.compile(r" *([0-9a-f]+):\t[0-9a-f]{2}(?: [0-9a-f]{2})* \Z")
 _LABEL_RE = re.compile(r"[0-9a-f]+ <.+>:\Z")
 _DIGEST_RE = re.compile(r"[0-9a-f]{64}\Z")

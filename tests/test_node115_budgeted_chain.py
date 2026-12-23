@@ -122,7 +122,7 @@ class BudgetedChainTests(unittest.TestCase):
 class SectionsExactGuardTests(unittest.TestCase):
     def test_sections_rejects_non_exact_bytes(self):
         import struct
-        import node115_budgeted_chain as mod
+        mod = m
         class SubBytes(bytes):
             pass
         shstr = b'\0.shstrtab\0'

@@ -297,14 +297,15 @@ class ExactBucketFormulaTest(unittest.TestCase):
         class FakeMultiplier(int):
             def __rmul__(self, other):
                 return 1 << 200
+        multiplier = 0x346dc5d63886594b
         with self.assertRaises(ValueError):
-            packet.bucket_formula(True, 1 << 64, 0, 10000)
+            packet.bucket_formula(True, multiplier, 11, 10000)
         with self.assertRaises(ValueError):
-            packet.bucket_formula(20001, 1 << 64, 0, 10000.0)
+            packet.bucket_formula(20001, multiplier, 11, 10000.0)
         with self.assertRaises(ValueError):
-            packet.bucket_formula(20001, FakeMultiplier(1), 0, 10000)
-        self.assertEqual(packet.bucket_formula(20001, 1 << 64, 0, 10000), 200000000)
-        self.assertEqual(packet.bucket_formula(0, 1 << 64, 0, 10000), 0)
+            packet.bucket_formula(20001, FakeMultiplier(1), 11, 10000)
+        self.assertEqual(packet.bucket_formula(20001, multiplier, 11, 10000), 20000)
+        self.assertEqual(packet.bucket_formula(0, multiplier, 11, 10000), 0)
 
 
 class ExactProjectionFieldsTest(unittest.TestCase):

@@ -155,9 +155,10 @@ _U64 = (1 << 64) - 1
 _RANGE_RE = re.compile(
     r"\s*(0x[0-9a-fA-F]+)\s*\.\.\s*(0x[0-9a-fA-F]+)"
     r"(?:\s*\((\d+) bytes\))?\s*\Z")
+# rex.R is a REX prefix cut off by the --stop-address of a census window.
 _INSN_RE = re.compile(
     r" *([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\t"
-    r"(\.byte|[a-z][a-z0-9]*(?:\.[a-z0-9]+)*)(?: +(\S(?:.*\S)?))?\Z")
+    r"(\.byte|rex\.[WRXB]+|[a-z][a-z0-9]*(?:\.[a-z0-9]+)*)(?: +(\S(?:.*\S)?))?\Z")
 _CONT_RE = re.compile(r" *([0-9a-f]+):\t[0-9a-f]{2}(?: [0-9a-f]{2})* \Z")
 _LABEL_RE = re.compile(r"[0-9a-f]+ <.+>:\Z")
 _DIGEST_RE = re.compile(r"[0-9a-f]{64}\Z")
@@ -277,9 +278,12 @@ def _json_value(value, what, exact, seen, depth):
         for item in value:
             _json_value(item, what, exact, seen, depth + 1)
     elif type(value) is str:
-        _text(value, what + " string")
+        # Neighbour packets (exact=False) record binary literals with
+        # control bytes and integers wider than 64 bits.
+        if exact:
+            _text(value, what + " string")
     elif type(value) is int:
-        if not -(1 << 63) <= value <= _U64:
+        if exact and not -(1 << 63) <= value <= _U64:
             raise ValueError("%s int out of range: %r" % (what, value))
     elif exact:
         # This packet records no null/bool/float fact; those
@@ -415,7 +419,7 @@ def parse_line(l):
 
 STRICT = re.compile(
     r"^ *([1-9a-f][0-9a-f]*):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\t"
-    r"(\.byte|[a-z][a-z0-9]*(?:\.[a-z0-9]+)*)(?: +(.*))?$")
+    r"(\.byte|rex\.[WRXB]+|[a-z][a-z0-9]*(?:\.[a-z0-9]+)*)(?: +(.*))?$")
 
 
 def _strict_tuples(lines):

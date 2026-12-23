@@ -332,7 +332,7 @@ def check_image(data):
     secs, index = unwind_index(data)
     text = selected_section(secs, '.text')
     demand((text['address'], text['address'] + text['size']) == (TEXT_START, TEXT_END)
-           and text['flags'] & 4, 'text geometry changed')
+           and bool(text['flags'] & 4), 'text geometry changed')
     cies, fdes = eh_frame_records(data, secs)
     function = frame_record(data, secs, cies, fdes, index, START, END, 0xda2e70, 0xca6ed8)
     demand(function['lsda'] is None and function['cie_decoded']['augmentation'] == 'zR', 'leaf unwind closure changed')

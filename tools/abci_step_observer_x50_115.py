@@ -20,6 +20,7 @@ Addresses are ELF virtual addresses; ends are exclusive.
 import argparse
 import hashlib
 import json
+import math
 import struct
 from pathlib import Path
 
@@ -476,6 +477,8 @@ def render(result):
         # throughout; a shared acyclic sub-record still renders in
         # each place it appears.
         if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is float and math.isfinite(value):
             return
         if type(value) is list:
             if id(value) in active:

@@ -1,6 +1,9 @@
 import contextlib
 
 
+import hashlib
+
+
 import io
 
 
@@ -50,7 +53,10 @@ class VerifyImportsTests(unittest.TestCase):
         self.git('commit', '-q', '-m', 'one')
         self.commit = self.git('rev-parse', 'HEAD')
         (self.root / 'provenance').mkdir()
-        (self.root / 'provenance/imports.json').write_text(json.dumps({'files': []}))
+        (self.root / 'kept.txt').write_bytes(b'kept')
+        (self.root / 'provenance/imports.json').write_text(json.dumps(
+            {'files': [{'path': 'kept.txt', 'size': 4,
+                        'sha256': hashlib.sha256(b'kept').hexdigest()}]}))
         self.sources = self.root / 'provenance/sources.json'
         self.write_source(self.commit)
 
@@ -164,9 +170,10 @@ class VerifyImportsTests(unittest.TestCase):
                     verify_imports.verify(self.root)
                 self.assertEqual(str(caught.exception), 'Invalid sources manifest')
 
-    def test_empty_repository_list_passes(self):
+    def test_empty_repository_list_refused(self):
+        # An empty registry must not verify vacuously.
         self.sources.write_text(json.dumps({'repositories': []}))
-        with contextlib.redirect_stdout(io.StringIO()):
+        with self.assertRaisesRegex(ValueError, 'no pinned repositories recorded'):
             verify_imports.verify(self.root)
 
 

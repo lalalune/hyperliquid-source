@@ -285,7 +285,7 @@ def test_decimal_fraction_complex_pointer_spellings_refuse():
 
     for bad in (Decimal(0), Fraction(0), complex(0),
                 Decimal(1), Fraction(1), 1 + 0j):
-        for head, chain in ((bad, {bad: bad}), (1, {1: bad, bad: 1})):
+        for head, chain in ((bad, {bad: bad}), (1, {1: bad})):
             try:
                 chain_length(head, chain)
             except ValueError:

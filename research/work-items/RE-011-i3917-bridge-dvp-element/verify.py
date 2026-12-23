@@ -205,9 +205,17 @@ def main():
         body, seen = build(Path(tmp) / "first", want, rows, sizes)
         again, _ = build(Path(tmp) / "second", want, rows, sizes)
         require(body == again, "build drift")
-    result = compare(body, want, relocs)
-    require(result["relocation_qualified"], "bytes differ")
     masked = set(r["offset"] + i for r in relocs for i in range(4))
+    require(compare(body, want, relocs)["relocation_qualified"], "bytes differ")
+    if not args.write:
+        # Linked field values follow the checkout path and the linker, so only they may
+        # differ from the committed body.
+        kept = (HERE / "body.bin").read_bytes()
+        require(len(body) == len(kept) and all(body[o] == kept[o] for o in range(len(kept)) if o not in masked),
+                "drift in body.bin")
+        body = kept
+    result = compare(body, want, relocs)
+    require(result["relocation_qualified"], "committed bytes differ")
     rejected = 0
     for off in [o for o in range(len(want)) if o not in masked][::17]:
         bad = bytearray(want)

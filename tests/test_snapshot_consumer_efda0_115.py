@@ -183,7 +183,7 @@ class RenderTests(unittest.TestCase):
         missing = _snapshot()
         del missing["usage"]
         for bad in (_snapshot(extra=1), LyingDict(_snapshot()),
-                    dict(_snapshot(), **{1: 2}), missing):
+                    {**_snapshot(), 1: 2}, missing):
             with self.assertRaises(ValueError):
                 subject.render_snapshot(bad, chain)
         self.assertIn("Block cache ",

@@ -685,7 +685,7 @@ class ExactSectionAndTableRowsTest(unittest.TestCase):
         stores = b''.join(b'\x4c\x89\xa0' + struct.pack('<i', 24 * i) for i in range(59))
         self.assertEqual(len(subject.parse_descriptor_stores(stores)), 59)
         with self.assertRaises(ValueError):
-            subject.parse_descriptor_stores(bytearray(stores))
+            subject.parse_descriptor_stores(memoryview(stores))
 
     def test_fde_and_callsite_rows(self):
         with self.assertRaises(ValueError):

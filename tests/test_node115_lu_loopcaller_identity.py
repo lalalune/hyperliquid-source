@@ -142,7 +142,7 @@ class IdentityTests(unittest.TestCase):
             self.assertEqual(ins.RET_SITES, [0x63B84D4])
             self.assertEqual(ins.FDE_END - ins.FDE_START, 871)
             self.assertEqual(len(ins.CALLS), 11)
-            self.assertEqual(len(ins.BODY_CALLS), 17)
+            self.assertEqual(len(ins.BODY_CALLS), 18)
             self.assertIn((0x63B827F, 0x63D9340), ins.CALLS)
             self.assertIn((0x63B83AC, 0x63D9070), ins.CALLS)
             for va, hx in ins.KEY_BYTES:

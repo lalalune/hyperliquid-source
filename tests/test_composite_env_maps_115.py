@@ -5,6 +5,7 @@ maps.tsv, whole-function excerpts of the static initializer 0x5fe0760 and
 the insert helper 0x5d405b0). Resolves merged PR #3950's open unknown about
 the three maps' contents.
 """
+import operator
 import sys
 from pathlib import Path
 
@@ -174,12 +175,15 @@ def test_lookup_returns_a_copy_not_the_pinned_entry():
 
 
 def test_pinned_tables_are_read_only():
-    for mutate in (lambda: MAPS.__setitem__(0x6504C00, {}),
-                   lambda: MAPS[0x6504C60].__setitem__("pack", 0),
-                   lambda: REGISTRATIONS_3950.__setitem__(0, {}),
-                   lambda: REGISTRATIONS_3950[0].__setitem__("map", 0),
-                   lambda: CALLBACK_PAIRS[0].__setitem__(
-                       "resolved", ())):
+    for mutate in (lambda: operator.setitem(MAPS, 0x6504C00, {}),
+                   lambda: operator.setitem(
+                       MAPS[0x6504C60], "pack", 0),
+                   lambda: operator.setitem(
+                       REGISTRATIONS_3950, 0, {}),
+                   lambda: operator.setitem(
+                       REGISTRATIONS_3950[0], "map", 0),
+                   lambda: operator.setitem(
+                       CALLBACK_PAIRS[0], "resolved", ())):
         try:
             mutate()
         except TypeError:

@@ -148,7 +148,12 @@ class DexRegistryI3920RelocationsWave2Test(unittest.TestCase):
             tf.flush()
             cov = bp.load_coverage(ROOT, str(Path(tf.name).relative_to(ROOT)), comps)
             c = cov["components"]["dex-registry"]
-            self.assertEqual(c["relocation_qualified_windows"], c["windows"])
+            # Other packets register explicitly partial windows (residual differences in
+            # their own evidence); every window of this packet must be qualified.
+            unqualified = [w for w in cov["windows"]
+                           if w["component"] == "dex-registry" and not w["relocation_qualified"]]
+            self.assertFalse({w["id"] for w in unqualified} & set(rec_by_id))
+            self.assertEqual(c["relocation_qualified_windows"], c["windows"] - len(unqualified))
             self.assertGreaterEqual(c["raw_equal_windows"], 7)
 
 

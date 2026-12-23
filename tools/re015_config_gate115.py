@@ -555,8 +555,8 @@ def field_patterns(im, rows):
 
 
 def field_match(value, patterns):
-    if type(value) is not bytes or type(patterns) not in (list, tuple):
-        raise ValueError('field_match requires exact bytes value and exact list/tuple patterns')
+    if type(value) not in (bytes, bytearray) or type(patterns) not in (list, tuple):
+        raise ValueError('field_match requires exact bytes/bytearray value and exact list/tuple patterns')
     if len(value) != 26:
         return None  # Outside the selected length arm.
     for expected, tag in patterns:
@@ -598,8 +598,8 @@ def chain_key_patterns(im, rows):
 
 
 def chain_key_match(value, patterns):
-    if type(value) is not bytes or type(patterns) not in (list, tuple):
-        raise ValueError('chain_key_match requires exact bytes value and exact list/tuple patterns')
+    if type(value) not in (bytes, bytearray) or type(patterns) not in (list, tuple):
+        raise ValueError('chain_key_match requires exact bytes/bytearray value and exact list/tuple patterns')
     for name, tag in patterns:
         if len(value) == len(name) and value == name:
             return tag

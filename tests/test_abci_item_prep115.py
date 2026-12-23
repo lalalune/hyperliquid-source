@@ -584,11 +584,11 @@ class ExactOperandControls(unittest.TestCase):
         item.check_pattern(raw, raw.hex())
         self.assertEqual(item.read_field(raw, raw.hex(), 1, 1), 2)
         for call in (
-                lambda: item.check_body(bytearray(raw), digest),
+                lambda: item.check_body(memoryview(raw), digest),
                 lambda: item.check_body(raw, digest.encode()),
-                lambda: item.check_pattern(bytearray(raw), raw.hex()),
+                lambda: item.check_pattern(memoryview(raw), raw.hex()),
                 lambda: item.check_pattern(raw, raw.hex().encode()),
-                lambda: item.read_field(bytearray(raw), raw.hex(), 0, 1),
+                lambda: item.read_field(memoryview(raw), raw.hex(), 0, 1),
                 lambda: item.read_field(raw, raw.hex(), True, 1),
                 lambda: item.read_field(raw, raw.hex(), 0, 1.0),
                 lambda: item.read_field(raw, raw.hex(), 0, 1, signed=1)):

@@ -528,7 +528,7 @@ class AbciBlockRootSurrogateJsonTest(unittest.TestCase):
             study.write_json(path, {'a': 'x'})
             self.assertEqual(path.read_bytes(), b'{\n  "a": "x"\n}\n')
             for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
-                path.unlink()
+                path.unlink(missing_ok=True)
                 with self.assertRaises(ValueError):
                     study.write_json(path, bad)
                 self.assertFalse(path.exists())

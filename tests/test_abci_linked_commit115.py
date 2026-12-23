@@ -471,7 +471,7 @@ class ExactSectionAndEncodingRowsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.unique_section([self._sec()], '.text', True)
         with self.assertRaises(ValueError):
-            packet.authenticate(bytearray(b'abc'), hashlib.sha256(b'abc').hexdigest())
+            packet.authenticate(memoryview(b'abc'), hashlib.sha256(b'abc').hexdigest())
 
     def test_relocations_symbols_and_targets(self):
         secs = [self._sec('.rela.dyn', 4, 2, 0x2000, 0, 24)]

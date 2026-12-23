@@ -44,7 +44,13 @@ class ActionWireRemainingRelocationsTests(unittest.TestCase):
         cov = mod.stage_check(ROOT, self.delta)
         aw = cov["components"]["action-wire"]
         self.assertGreaterEqual(aw["raw_equal_windows"], 261)
-        self.assertEqual(aw["relocation_qualified_windows"], aw["windows"])
+        # Other packets register explicitly partial windows (residual differences in
+        # their own evidence); every window of this packet must be qualified.
+        unqualified = [w for w in cov["windows"]
+                       if w["component"] == "action-wire" and not w["relocation_qualified"]]
+        own = {(w["start"], w["end"]) for w in self.delta["windows"]}
+        self.assertFalse({(w["start"], w["end"]) for w in unqualified} & own)
+        self.assertEqual(aw["relocation_qualified_windows"], aw["windows"] - len(unqualified))
 
     def test_negative_controls_shift_bitflip_and_wrong_digest(self):
         # 1. Reversibility and shift/bitflip counters

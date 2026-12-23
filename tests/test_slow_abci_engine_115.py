@@ -105,7 +105,7 @@ class SlowAbciEngineRenderExactTest(unittest.TestCase):
         self.assertEqual(
             packet.render({'a': shared, 'b': shared}),
             b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
-        for bad in ({'a': 1.5}, {'a': (1,)}, {1: 'a'},
+        for bad in ({'a': float('inf')}, {'a': (1,)}, {1: 'a'},
                     {'a': b'x'}, {'a': float('nan')}):
             with self.assertRaises(ValueError):
                 packet.render(bad)

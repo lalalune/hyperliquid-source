@@ -518,8 +518,11 @@ class IdentityTests(unittest.TestCase):
                 with self.assertRaises((TypeError, ValueError)):
                     ins.read_at(*bad)
             # main() takes no argv, exactly as the original
-            # (its runpy prior-corpus harness passes its own).
-            self.assertEqual(ins.main(), 1)
+            # (its runpy prior-corpus harness passes its own). It
+            # passes on node #115 and fails closed without it.
+            present = (ROOT / "artifacts" / "node" / "115"
+                       / "hl-node").exists()
+            self.assertEqual(ins.main(), 0 if present else 1)
 
     def test_tables_identity(self):
         ins._validate_tables()

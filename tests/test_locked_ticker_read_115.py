@@ -450,7 +450,14 @@ _stats = Statistics()
 check("exact statistics still reads locked ticker",
       _stats.locked_ticker_read(7), 0)
 
-print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
-for failure in FAILURES:
-    print("FAIL: " + failure)
-sys.exit(1 if FAILURES else 0)
+
+class ModuleChecks(unittest.TestCase):
+    def test_module_checks_pass(self):
+        self.assertEqual(FAILURES, [])
+
+
+if __name__ == "__main__":
+    print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
+    for failure in FAILURES:
+        print("FAIL: " + failure)
+    sys.exit(1 if FAILURES else 0)

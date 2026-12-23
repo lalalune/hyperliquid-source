@@ -66,7 +66,7 @@ type, at the section-table offset/size (required to match
 bytes, 114 strict) lie inside the 871-byte FDE, pairwise
 disjoint; the exhibited calls/jumps/ret are read from
 tiled exhibit rows, the whole-FDE objdump check counts
-every call mnemonic (16 direct E8 sites plus the virtual
+every call mnemonic (17 direct E8 sites plus the virtual
 call), the single ret and requires every jump target
 internal, now with every line parsed exactly against the
 binary bytes, the eleven recorded direct calls are
@@ -109,7 +109,8 @@ BODY_START, BODY_END = FDE_LO, FDE_HI
 TARGET = 0x63B81B0
 RET_SITES = [0x63B84D4]
 CALLS = [(0x63B825A, 0x63B5840), (0x63B827F, 0x63D9340), (0x63B8296, 0x63D8E70), (0x63B82BE, 0x63BA680), (0x63B8330, 0x63AE2B0), (0x63B83AC, 0x63D9070), (0x63B8467, 0x63B59E0), (0x63B8480, 0x63B7900), (0x63B8488, 0x63D94A0), (0x63B84F3, 0x63BF680), (0x63B850B, 0x63B76B0)]
-BODY_CALLS = (0x63B8205, 0x63B825A, 0x63B827F, 0x63B8296, 0x63B82BE, 0x63B8330, 0x63B8383, 0x63B83AC, 0x63B844A, 0x63B8455, 0x63B8467, 0x63B8480, 0x63B8488, 0x63B84AE, 0x63B84E5, 0x63B84F3, 0x63B850B)
+# The last site is the __stack_chk_fail@plt call after the ret path.
+BODY_CALLS = (0x63B8205, 0x63B825A, 0x63B827F, 0x63B8296, 0x63B82BE, 0x63B8330, 0x63B8383, 0x63B83AC, 0x63B844A, 0x63B8455, 0x63B8467, 0x63B8480, 0x63B8488, 0x63B84AE, 0x63B84E5, 0x63B84F3, 0x63B850B, 0x63B8512)
 INTERNAL_CALLS = BODY_CALLS
 CALL_TARGETS = dict(CALLS)
 CALLERS = (0x63B8BAF, 0x63B8C59, 0x63B8E1A, 0x63B8E95, 0x63B8F4D)
@@ -751,7 +752,7 @@ def _validate_tables():
             raise ValueError("ret site is outside the FDE")
     if CALLS != [(0x63B825A, 0x63B5840), (0x63B827F, 0x63D9340), (0x63B8296, 0x63D8E70), (0x63B82BE, 0x63BA680), (0x63B8330, 0x63AE2B0), (0x63B83AC, 0x63D9070), (0x63B8467, 0x63B59E0), (0x63B8480, 0x63B7900), (0x63B8488, 0x63D94A0), (0x63B84F3, 0x63BF680), (0x63B850B, 0x63B76B0)]:
         raise ValueError("internal call table is not exact")
-    if BODY_CALLS != (0x63B8205, 0x63B825A, 0x63B827F, 0x63B8296, 0x63B82BE, 0x63B8330, 0x63B8383, 0x63B83AC, 0x63B844A, 0x63B8455, 0x63B8467, 0x63B8480, 0x63B8488, 0x63B84AE, 0x63B84E5, 0x63B84F3, 0x63B850B) \
+    if BODY_CALLS != (0x63B8205, 0x63B825A, 0x63B827F, 0x63B8296, 0x63B82BE, 0x63B8330, 0x63B8383, 0x63B83AC, 0x63B844A, 0x63B8455, 0x63B8467, 0x63B8480, 0x63B8488, 0x63B84AE, 0x63B84E5, 0x63B84F3, 0x63B850B, 0x63B8512) \
             or INTERNAL_CALLS != BODY_CALLS \
             or CALL_TARGETS != dict(CALLS) \
             or EXPECTED_E8 != ['0x63b8baf', '0x63b8c59', '0x63b8e1a', '0x63b8e95', '0x63b8f4d']:
@@ -1511,7 +1512,7 @@ def _parse_body(lines, claimed=None):
 
 
 def check_body_objdump(data):
-    """Every call mnemonic (16 direct E8 sites plus the
+    """Every call mnemonic (17 direct E8 sites plus the
     virtual call), the single ret site and every jump
     target internal, from objdump of the whole FDE exactly
     as the original (immediates cannot fake a call), with

@@ -31,11 +31,22 @@ class WriterIteratorCleanup(unittest.TestCase):
             s, end = r["start"], r["end"]
             row = rows[s]
             self.assertEqual(row["end"], end)
-            self.assertEqual(row["relocations"]["pointer"], ["records", i, "relocations"])
-            off = row["source"]["offset"]
-            src = archive[off:off+end-s]
             dst = node[s+shift:end+shift]
-            self.assertEqual(hashlib.sha256(src).hexdigest(), row["source"]["body_sha256"])
+            off = r["source_offset"]
+            src = archive[off:off+end-s]
+            self.assertEqual(hashlib.sha256(src).hexdigest(), r["source_body_sha256"])
+            if s == 0x4c2b990:
+                # RE-002-node115-i11390-a registered a relocation-qualified body for this window.
+                better = ROOT / row["evidence"]
+                self.assertEqual(better.parent.name, "RE-002-node115-i11390-a")
+                body = (ROOT / row["source"]["path"]).read_bytes()
+                fields = json.loads(better.read_bytes())["relocations"]
+                self.assertTrue(compare(body, dst, fields)["relocation_qualified"])
+            else:
+                self.assertEqual(row["evidence"], (PACKET / "records.json").relative_to(ROOT).as_posix())
+                self.assertEqual(row["relocations"]["pointer"], ["records", i, "relocations"])
+                self.assertEqual((row["source"]["offset"], row["source"]["body_sha256"]),
+                                 (off, r["source_body_sha256"]))
             self.assertEqual(hashlib.sha256(dst).hexdigest(), row["target_body_sha256"])
             result = compare(src, dst, r["relocations"])
             self.assertEqual(result, r["comparison"])

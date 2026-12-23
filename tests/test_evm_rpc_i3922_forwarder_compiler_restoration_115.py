@@ -16,14 +16,15 @@ class ForwarderCompilerRestoration(unittest.TestCase):
     def test_pinned_compiler_bytes_and_destination_negatives(self):
         m.run()
 
-    def test_registry_cannot_reintroduce_placed_operands(self):
+    def test_registry_retains_compiler_candidate(self):
         registry = json.loads((ROOT / 'research/byte-windows/fp-evm-rpc.json').read_text())
         original = m.base.load_records()
         for start in m.STARTS:
             hits = [w for w in registry['windows'] if w['start'] == start]
             self.assertEqual(len(hits), 1)
             row = next(r for r in original['records'] if r['start'] == start)
-            window = hits[0]
+            # Wave 1 keeps the compiler row as prior_candidate when its placed body is active.
+            window = hits[0].get('prior_candidate', hits[0])
             self.assertEqual(window['source']['path'], m.ORIGINAL.relative_to(ROOT).as_posix() + '/bodies.bin')
             self.assertEqual(window['source']['offset'], row['source_offset'])
             self.assertEqual(window['source']['body_sha256'], row['source_body_sha256'])

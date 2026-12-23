@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import json
 import subprocess
@@ -41,8 +42,10 @@ class VerifyImportsRepoRecordTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         (self.root / 'provenance').mkdir()
-        (self.root / 'provenance' / 'imports.json').write_text(
-            json.dumps({'files': []}))
+        (self.root / 'kept.txt').write_bytes(b'kept')
+        (self.root / 'provenance' / 'imports.json').write_text(json.dumps(
+            {'files': [{'path': 'kept.txt', 'size': 4,
+                        'sha256': hashlib.sha256(b'kept').hexdigest()}]}))
 
     def _write_sources(self, repositories):
         (self.root / 'provenance' / 'sources.json').write_text(

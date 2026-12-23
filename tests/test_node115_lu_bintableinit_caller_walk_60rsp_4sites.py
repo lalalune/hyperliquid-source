@@ -55,7 +55,10 @@ def build_temp_copy(root, tmp):
     pkt_src = os.path.join(root, "research", "work-items", SLUG)
     pkt_dst = os.path.join(tmp, "research", "work-items", SLUG)
     shutil.copytree(pkt_src, pkt_dst)
-    for sub, name in (("tools", VERIFIER), ("tests", TEST)):
+    # The MANIFEST also pins the identity test.
+    identity = TEST.replace(".py", "_identity.py")
+    for sub, name in (("tools", VERIFIER), ("tests", TEST),
+                      ("tests", identity)):
         os.makedirs(os.path.join(tmp, sub), exist_ok=True)
         shutil.copy(os.path.join(root, sub, name), os.path.join(tmp, sub, name))
     # binary link (large file; symlink keeps the temp tree light)

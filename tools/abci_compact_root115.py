@@ -393,7 +393,7 @@ def parse_captures(raw, start=0x4e34d06):
 
 def parse_descriptor_stores(raw, start=0x4e35173):
     """Decode the bounded unrolled stores of the same descriptor tag."""
-    if type(raw) is not bytes or type(start) is not int:
+    if type(raw) not in (bytes, bytearray) or type(start) is not int:
         raise ValueError('descriptor stores must be exact bytes and int start')
     rows, pos = [], 0
     while pos < len(raw):

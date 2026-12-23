@@ -127,7 +127,7 @@ class TestBuildMap(unittest.TestCase):
         missing = snapshot()
         del missing["capacity"]
         for bad in (snapshot(extra=1), LyingDict(snapshot()),
-                    dict(snapshot(), **{1: 2}), missing):
+                    {**snapshot(), 1: 2}, missing):
             with self.assertRaises(ValueError):
                 subject.build_map(bad, 2000000000)
         self.assertEqual(

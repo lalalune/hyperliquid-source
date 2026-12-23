@@ -264,9 +264,12 @@ def _json_value(value, what, exact, seen, depth):
         for item in value:
             _json_value(item, what, exact, seen, depth + 1)
     elif type(value) is str:
-        _text(value, what + " string")
+        # Prior packets (exact=False) record strings with control bytes
+        # and integers wider than 64 bits.
+        if exact:
+            _text(value, what + " string")
     elif type(value) is int:
-        if not -(1 << 63) <= value <= _U64:
+        if exact and not -(1 << 63) <= value <= _U64:
             raise ValueError("%s int out of range: %r" % (what, value))
     elif exact:
         # This packet records no null/bool/float fact; those
@@ -1524,7 +1527,8 @@ def _neighbour_ranges(rec, what):
     The old glob scan silently skipped every record it could not
     parse, so a malformed claimed range hid an overlap instead of
     refusing.  Entries claiming no range are not exhibit ranges;
-    a claimed range must be exactly two hex spellings (or ints).
+    a claimed range must be exactly two hex spellings (or ints),
+    or one "0x..0x" string as the caller packets record it.
     """
     if type(rec) is not dict:
         return []
@@ -1540,6 +1544,10 @@ def _neighbour_ranges(rec, what):
         if type(entry) is not dict or "range" not in entry:
             continue
         claimed = entry["range"]
+        if type(claimed) is str:
+            match = re.fullmatch(r"(0x[0-9a-f]+)\.\.(0x[0-9a-f]+)", claimed)
+            if match:
+                claimed = list(match.groups())
         if type(claimed) is not list or len(claimed) != 2:
             raise ValueError("%s claimed range is not exact: %r"
                              % (what, claimed))

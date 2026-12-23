@@ -1,4 +1,5 @@
 import contextlib
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -48,7 +49,9 @@ class VerifyImportsFilesTypeTests(unittest.TestCase):
         self.assertIn('Invalid import manifest', str(caught.exception))
 
     def test_list_files_passes(self):
-        self.verify_with_files([])
+        (self.root / 'kept.txt').write_bytes(b'kept')
+        self.verify_with_files([{'path': 'kept.txt', 'size': 4,
+                                 'sha256': hashlib.sha256(b'kept').hexdigest()}])
 
 
 if __name__ == '__main__':

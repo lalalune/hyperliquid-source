@@ -114,8 +114,19 @@ class DexRegistryI3920ClearinghousesWave1Test(unittest.TestCase):
             base_cov = bp.load_coverage(ROOT, str(Path(tf_base.name).relative_to(ROOT)), comps)
         base_dex = base_cov["components"]["dex-registry"]
 
+        # Other packets register explicitly partial windows (residual differences in
+        # their own evidence); every window of this packet must be qualified.
+        own = {(w["start"], w["end"]) for w in delta["windows"]}
+
+        def _check_qualified(cov):
+            dex = cov["components"]["dex-registry"]
+            unqualified = [w for w in cov["windows"]
+                           if w["component"] == "dex-registry" and not w["relocation_qualified"]]
+            self.assertFalse({(w["start"], w["end"]) for w in unqualified} & own)
+            self.assertEqual(dex["relocation_qualified_windows"], dex["windows"] - len(unqualified))
+
         if not net_new:
-            self.assertEqual(base_dex["relocation_qualified_windows"], base_dex["windows"])
+            _check_qualified(base_cov)
             return
 
         staged = json.loads(json.dumps(base_scoped))
@@ -134,7 +145,7 @@ class DexRegistryI3920ClearinghousesWave1Test(unittest.TestCase):
             dex_cov = cov["components"]["dex-registry"]
             self.assertEqual(dex_cov["windows"], base_dex["windows"] + len(net_new))
             self.assertEqual(dex_cov["bytes"], base_dex["bytes"] + net_new_bytes)
-            self.assertEqual(dex_cov["relocation_qualified_windows"], dex_cov["windows"])
+            _check_qualified(cov)
 
 
 if __name__ == "__main__":

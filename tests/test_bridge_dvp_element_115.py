@@ -14,7 +14,7 @@ PACKET = ROOT / "research/work-items/RE-011-i3917-bridge-dvp-element"
 class BridgeDvpElement115Tests(unittest.TestCase):
     def test_packet_replays(self):
         out = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT,
-                             check=True, capture_output=True, text=True).stdout
+                             check=True, stdout=subprocess.PIPE, text=True).stdout
         self.assertEqual(json.loads(out.strip().splitlines()[-1]), [1, 1314, 1234, 1234])
 
     def test_registry_rows(self):

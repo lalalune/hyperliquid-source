@@ -478,38 +478,41 @@ def test_deleted_modelled_fields_refuse_cleanly():
     rec = Record(b"k")
     del rec.key
     refuses(lambda: rec.encoded)
-    refuses(lambda: HashLinkListRep(4).insert(rec))
+    refuses(lambda: HashLinkListRep(4, terminal=identity_transform).insert(rec))
     for name in ("transform_nodes", "bucket_count", "buckets"):
-        rep = HashLinkListRep(4)
+        rep = HashLinkListRep(4, terminal=identity_transform)
         delattr(rep, name)
         refuses(lambda r=rep: r.insert(Record(b"k")))
     # Chain-head fields, read on the second insert into a bucket.
     for name in ("count", "convert_threshold", "log_threshold"):
-        rep = HashLinkListRep(1)
+        rep = HashLinkListRep(1, terminal=identity_transform)
         rep.insert(Record(b"a"))
         if name == "count":
+            # A bare record heads the bucket until the second insert.
+            rep.insert(Record(b"b"))
             del rep.buckets[0].count
         else:
             delattr(rep, name)
         refuses(lambda r=rep: r.insert(Record(b"b")))
-    rep = HashLinkListRep(1, log_threshold=1, log_sink=lambda *a: None)
+    rep = HashLinkListRep(1, log_threshold=1, terminal=identity_transform,
+                          log_sink=lambda *a: None)
     rep.insert(Record(b"a"))
     del rep.log_sink
     refuses(lambda: rep.insert(Record(b"b")))
     # A converted bucket's index/count and a chained record's key.
-    rep = HashLinkListRep(1)
+    rep = HashLinkListRep(1, terminal=identity_transform)
     for k in (b"a", b"b", b"c", b"d"):
         rep.insert(Record(k))
     head = rep.buckets[0]
     del head.index
     refuses(lambda: rep.insert(Record(b"e")))
-    rep = HashLinkListRep(1)
+    rep = HashLinkListRep(1, terminal=identity_transform)
     for k in (b"a", b"b", b"c", b"d"):
         rep.insert(Record(k))
     del rep.buckets[0].count
     refuses(lambda: rep.insert(Record(b"e")))
     # Intact control still inserts.
-    rep = HashLinkListRep(1)
+    rep = HashLinkListRep(1, terminal=identity_transform)
     assert rep.insert(Record(b"a"))[0] == "empty-bucket"
 
 
@@ -533,45 +536,47 @@ def test_respelled_stored_field_keys_refuse_cleanly():
     rec = Record(b"k")
     respell(rec, "key")
     refuses(lambda: rec.encoded)
-    refuses(lambda: HashLinkListRep(4).insert(rec))
+    refuses(lambda: HashLinkListRep(4, terminal=identity_transform).insert(rec))
     for name in ("transform_nodes", "bucket_count", "buckets"):
-        rep = HashLinkListRep(4)
+        rep = HashLinkListRep(4, terminal=identity_transform)
         respell(rep, name)
         refuses(lambda r=rep: r.insert(Record(b"k")))
     # Chain-head fields, read on the second insert into a bucket.
     for name in ("convert_threshold", "log_threshold"):
-        rep = HashLinkListRep(1)
+        rep = HashLinkListRep(1, terminal=identity_transform)
         rep.insert(Record(b"a"))
         respell(rep, name)
         refuses(lambda r=rep: r.insert(Record(b"b")))
-    rep = HashLinkListRep(1, log_threshold=1, log_sink=lambda *a: None)
+    rep = HashLinkListRep(1, log_threshold=1, terminal=identity_transform,
+                          log_sink=lambda *a: None)
     rep.insert(Record(b"a"))
     respell(rep, "log_sink")
     refuses(lambda: rep.insert(Record(b"b")))
     # A chain head's count and a chained record's key.
-    rep = HashLinkListRep(1)
+    rep = HashLinkListRep(1, terminal=identity_transform)
     rep.insert(Record(b"a"))
     rep.insert(Record(b"b"))
     respell(rep.buckets[0], "count")
     refuses(lambda: rep.insert(Record(b"c")))
-    rep = HashLinkListRep(1)
+    rep = HashLinkListRep(1, terminal=identity_transform)
     rep.insert(Record(b"a"))
     rep.insert(Record(b"b"))
     respell(rep.buckets[0].next, "key")
     refuses(lambda: rep.insert(Record(b"c")))
     # A converted bucket's index/count.
     for name in ("index", "count"):
-        rep = HashLinkListRep(1)
+        rep = HashLinkListRep(1, terminal=identity_transform)
         for k in (b"a", b"b", b"c", b"d"):
             rep.insert(Record(k))
         respell(rep.buckets[0], name)
         refuses(lambda r=rep: r.insert(Record(b"e")))
     # log_sink under a nonpositive threshold and a fresh
     # record's next on the empty-bucket arm stay unread.
-    rep = HashLinkListRep(1)
+    rep = HashLinkListRep(1, terminal=identity_transform)
     rep.insert(Record(b"a"))
     respell(rep, "log_sink")
     assert rep.insert(Record(b"b"))[0] == "linked"
     rec = Record(b"a")
     respell(rec, "next")
-    assert HashLinkListRep(1).insert(rec)[0] == "empty-bucket"
+    rep = HashLinkListRep(1, terminal=identity_transform)
+    assert rep.insert(rec)[0] == "empty-bucket"

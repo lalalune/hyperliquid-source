@@ -31,7 +31,8 @@ _SHF_WRITE = 0x1
 _SHF_ALLOC = 0x2
 _SHF_EXECINSTR = 0x4
 _ROW = re.compile(r'^( *)([0-9a-f]+):(\t| )((?:[0-9a-f]{2} )*[0-9a-f]{2})'
-                  r'(?:(?: {2,}[ \t]*|\t[ \t]*)(\S.*))?[ \t]*$')
+                  # GNU objdump ends a full seven-byte row with one space, then the tab.
+                  r'(?:(?: {2,}[ \t]*| ?\t[ \t]*)(\S.*))?[ \t]*$')
 _MNEMONIC = re.compile(r'^\.?[a-z][a-z0-9]*(?:\.[a-z0-9]+)*$')
 _PREFIXES = frozenset(('lock', 'rep', 'repz', 'repne', 'repnz', 'data16',
                        'rex', 'rex.W', 'rex.R', 'rex.X', 'rex.B'))

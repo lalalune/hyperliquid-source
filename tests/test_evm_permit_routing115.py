@@ -200,7 +200,9 @@ class PermitPathEvidenceTests(unittest.TestCase):
         })
         selected = evidence.select_fdes(self.data, self.sections)
         modified = dict(self.relocations)
-        modified[0x6452f90] = dict(modified[0x6452f90], addend=0x2a04070)
+        row = modified[0x6452f90]
+        modified[0x6452f90] = dict(row, addend=0x2a04070, bytes=struct.pack(
+            '<QQq', 0x6452f90, row['info'], 0x2a04070))
         with self.assertRaisesRegex(ValueError, 'anchored FDE'):
             evidence.transport_record(self.data, self.sections, modified, selected)
 

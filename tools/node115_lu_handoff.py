@@ -73,12 +73,12 @@ BIN = REPO / "artifacts" / "node" / "115" / "hl-node"
 BINARY = BIN
 PACKET = REPO / "research" / "work-items" / "RE-001-node115-lu-handoff"
 
+EXPECT_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 EXPECT_SIZE = 105896032
 NODE = BIN
 
 TARGET_SHA = EXPECT_SHA
 TARGET_SIZE = EXPECT_SIZE
-EXPECT_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 FDE_START = 0x63D8790
 FDE_END = 0x63D88C4
 TARGET = FDE_START
@@ -90,7 +90,22 @@ INTERNAL_CALLS = {0x63D8810: 0x63E8BF0, 0x63D8874: 0x63B9680}
 TAIL_JUMP = {0x63D88A3: 0x63B99D0}
 CALLERS = (0x63D9232, 0x63D966A)
 EXPECTED_E8 = list(CALLERS)
+CENSUS_E8 = EXPECTED_E8
+# The original claimed no explicit neighbour table: disjointness
+# was exhibits inside the FDE plus a scan of every other
+# packet's recorded exhibit ranges against these exhibits.  That
+# identity is preserved exactly (NEIGHBOURS empty, the records
+# scan kept in check_neighbours); an explicit neighbours dict is
+# still validated exact.
+NEIGHBOURS = {}
 
+# name, start VA, end VA, strict mnemonic lines (original order)
+EXCERPTS = [
+    ("hd_entry", 0x63d8790, 0x63d87f8, 33),
+    ("hd_size", 0x63d8800, 0x63d8879, 30),
+    ("hd_tail", 0x63d8879, 0x63d88a8, 15),
+    ("hd_over", 0x63d88b0, 0x63d88c4, 4),
+]
 EXHIBITS = {name: (start, stop, stop - start, strict)
             for name, start, stop, strict in EXCERPTS}
 
@@ -867,22 +882,6 @@ def _require(cond, msg):
     if not cond:
         fail(msg)
 
-CENSUS_E8 = EXPECTED_E8
-# The original claimed no explicit neighbour table: disjointness
-# was exhibits inside the FDE plus a scan of every other
-# packet's recorded exhibit ranges against these exhibits.  That
-# identity is preserved exactly (NEIGHBOURS empty, the records
-# scan kept in check_neighbours); an explicit neighbours dict is
-# still validated exact.
-NEIGHBOURS = {}
-
-# name, start VA, end VA, strict mnemonic lines (original order)
-EXCERPTS = [
-    ("hd_entry", 0x63d8790, 0x63d87f8, 33),
-    ("hd_size", 0x63d8800, 0x63d8879, 30),
-    ("hd_tail", 0x63d8879, 0x63d88a8, 15),
-    ("hd_over", 0x63d88b0, 0x63d88c4, 4),
-]
 
 failures = []
 
@@ -892,12 +891,6 @@ def check(cond, msg):
     # and a non-str message rode into the failure record unchecked.
     if type(cond) is not bool or type(msg) is not str:
         raise TypeError('check requires exact bool condition and str message')
-    # A truthy non-bool (1, "false") recorded a pass and a
-    # non-str message was printed/recorded unchecked, so the
-    # verdict record itself was malformed.
-    if type(cond) is not bool or type(msg) is not str:
-        raise ValueError(
-            "check requires exact bool condition and str message")
     if cond:
         print("ok:", msg)
     else:
@@ -1002,14 +995,10 @@ def parse_rela_relative(data):
 def off(va):
     if type(va) is not int:
         raise TypeError('off requires exact int va')
-    if va < 0x1000:
-        raise ValueError('off va below .text base 0x1000')
     # va below 0x1000 gave a negative offset (tail slice) and
     # bool va aliased 1: wrong bytes, no error.
-    if type(va) is not int:
-        raise TypeError('off requires exact int va')
     if va < 0x1000:
-        raise ValueError('off va below 0x1000')
+        raise ValueError('off va below .text base: below 0x1000')
     return va - 0x1000
 
 

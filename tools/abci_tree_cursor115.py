@@ -508,7 +508,7 @@ def selected_lsda(data, secs, fde):
                      'end_va_exclusive': hex(fde['start'] + start + size),
                      'landing_va': hex(fde['start'] + landing) if landing else '-',
                      'action': action})
-    require(pos == end and rows, 'empty or malformed LSDA call-site table')
+    require(pos == end and bool(rows), 'empty or malformed LSDA call-site table')
     return rows
 
 

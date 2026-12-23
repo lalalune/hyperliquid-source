@@ -439,14 +439,14 @@ def section_named(secs, name):
 
 
 def check_body(raw, expected_hash):
-    if type(raw) is not bytes or type(expected_hash) is not str:
+    if type(raw) not in (bytes, bytearray) or type(expected_hash) is not str:
         raise ValueError('check_body requires exact bytes raw and exact str expected_hash')
     if hashlib.sha256(raw).hexdigest() != expected_hash:
         raise ValueError('selected FDE body changed')
 
 
 def read_field(raw, expected, offset, width, signed=False):
-    if (type(raw) is not bytes or type(expected) is not str
+    if (type(raw) not in (bytes, bytearray) or type(expected) is not str
             or type(offset) is not int or type(width) is not int
             or type(signed) is not bool):
         raise ValueError('read_field requires exact bytes/str/int/int/bool operands')
@@ -456,7 +456,7 @@ def read_field(raw, expected, offset, width, signed=False):
 
 
 def check_pattern(raw, expected):
-    if type(raw) is not bytes or type(expected) is not str:
+    if type(raw) not in (bytes, bytearray) or type(expected) is not str:
         raise ValueError('check_pattern requires exact bytes raw and exact str expected')
     if raw != bytes.fromhex(expected):
         raise ValueError('selected register/data-flow pattern changed')

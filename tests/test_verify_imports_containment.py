@@ -61,6 +61,10 @@ class VerifyImportsContainmentTests(unittest.TestCase):
         self.ext_commit = _init_repo(self.ext_repo)
 
     def _write_manifests(self, files=(), repositories=()):
+        # The verifier refuses an empty registry, so the side a test leaves
+        # out holds one valid record.
+        files = files or [_file_record('good.txt', self.good_bytes)]
+        repositories = repositories or [{'path': 'refs/sub', 'commit': self.in_commit}]
         (self.root / 'provenance/imports.json').write_text(
             json.dumps({'files': list(files)}), encoding='utf-8')
         (self.root / 'provenance/sources.json').write_text(
