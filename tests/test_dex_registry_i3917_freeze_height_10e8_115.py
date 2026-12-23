@@ -37,7 +37,7 @@ class FreezeHeight10e8Tests(unittest.TestCase):
         for rec in records:
             win = by_start[rec["start"]]
             self.assertEqual(win["end"], rec["end"])
-            self.assertEqual(win["component"], "dex-registry")
+            self.assertEqual(win["component"], "bridge")
             self.assertEqual(win["source"]["body_sha256"], rec["source_body_sha256"])
             self.assertEqual(win["target_body_sha256"], rec["target_sha256"])
 
