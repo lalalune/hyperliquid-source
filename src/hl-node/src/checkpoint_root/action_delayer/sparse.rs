@@ -7,7 +7,7 @@ use super::{
 
 const HIGH: u64 = 1 << 63;
 
-fn sparse(
+pub(super) fn sparse(
     rows: &[&[u8]],
     starts: &[usize],
     classify: impl Fn(&[u8]) -> Option<usize>,
@@ -44,7 +44,7 @@ fn sparse(
     Some(ReductionNode::Nested(children))
 }
 
-fn vector(
+pub(super) fn vector(
     reader: &mut Reader<'_>,
     rows: &[&[u8]],
     at: usize,
@@ -66,7 +66,7 @@ fn vector(
     Some(group([elements, lengths.finish()]))
 }
 
-fn optional(
+pub(super) fn optional(
     reader: &mut Reader<'_>,
     rows: &[&[u8]],
     at: usize,
