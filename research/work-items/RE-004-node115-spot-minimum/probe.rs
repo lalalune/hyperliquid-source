@@ -107,19 +107,16 @@ pub unsafe fn check(state: &State, r: Request) -> Result<(), Error> {
             return Ok(());
         }
     }
-    let token = state.meta.pairs[pair].quote;
+    let token = state.meta.pair(pair).quote;
     Err(Error::Minimum(
-        state
-            .meta
-            .tokens
-            .get(token)
-            .unwrap()
-            .name
-            .as_str()
-            .to_owned(),
+        state.meta.token(token).name.as_str().to_owned(),
         min as i64 as f64 / 100_000_000.0,
     ))
 }
+
+#[rustfmt::skip]
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
 
 // Synthetic inputs for the two unresolved calls.
 #[cfg(test)]
