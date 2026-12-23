@@ -179,6 +179,15 @@ def create_cipher(spec: str, out_slot):
     # while the caller is told the new one replaced it.
     if type(out_slot) is not list or not out_slot:
         raise ValueError("out_slot must be a non-empty exact list")
+    # fn-5ff7120.objdump.txt 0x5ff7296..0x5ff72c5:
+    # load old (*out_slot), store new cipher into *out_slot, invoke old's
+    # vtable slot-1 destructor (*0x8(%rax)) when non-null, then reload
+    # *out_slot (0x5ff72a9: mov 0x0(%rbp),%rbx) as the return value.
     old = out_slot[0]
     out_slot[0] = cipher
+    if old is not None:
+        destroy = getattr(old, "destroy", None)
+        if callable(destroy):
+            destroy()
+            return out_slot[0], old
     return cipher, old
