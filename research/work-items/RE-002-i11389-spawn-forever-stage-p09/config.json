@@ -1,0 +1,65 @@
+{
+ "target_dir": "work/i11389-sfs-target",
+ "pattern": ".",
+ "min_len": 48,
+ "replace_registered": false,
+ "roles": {
+  "stage_drop": "drop_in_place\\$LT\\$tokio\\.\\.runtime\\.\\.task\\.\\.core\\.\\.CoreStage\\$LT\\$node115_base\\.\\.worker\\.\\.Measured\\$LT\\$tracing",
+  "other": "."
+ },
+ "prefix": "node115-i11389-sfs-p09-",
+ "shard": "research/byte-windows/vendored-crates-i11389-spawn-forever-stage-p09.json",
+ "standin_callees": "release_wake_state_probe",
+ "labels": {
+  "stage_drop": {
+   "dependency": "vendored-crates",
+   "label": "tokio (1.53.1) core::ptr::drop_in_place::<tokio::runtime::task::core::CoreStage<Measured<tracing::Instrumented<Pin<Box<dyn Future<Output = ()> + Send>>>>>> for the traced tokio_spawn_forever worker task (task cell dealloc 0x15e4f80 / 0x15e5c60, vtables 0x6402d20 / 0x6402690): Measured drop (dropped counter +1) inlined, drop_in_place::<Instrumented<_>> called, state Arc released through the GOT, Finished(Err(JoinError::Panic)) box freed [Measured, WakeState: src/node115-base/src/worker.rs]"
+  },
+  "other": {
+   "dependency": "vendored-crates",
+   "label": "compiled body"
+  }
+ },
+ "bins": [
+  [
+   "hl_fsup",
+   4
+  ]
+ ],
+ "register_roles": [
+  "stage_drop"
+ ],
+ "control_window": "0x15dcfd0",
+ "controls": [
+  [
+   false,
+   4
+  ],
+  [
+   true,
+   3
+  ],
+  [
+   true,
+   4
+  ],
+  [
+   true,
+   6
+  ],
+  [
+   true,
+   8
+  ],
+  [
+   true,
+   16
+  ]
+ ],
+ "callers": {
+  "0x15dcfd0": [
+   "0x15e4f80",
+   "0x15e5c60"
+  ]
+ }
+}
