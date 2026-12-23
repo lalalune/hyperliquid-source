@@ -29,3 +29,14 @@ Observations (offline.log)
 
 Limits
 - Relocation fields are recorded from #115, not linked.
+
+Rebuild after upstream harness change (2026-12-23)
+- 891efa0788 changed the shared encoder harness (SeqMap through indexmap serde_seq; two LevelSummary roots removed), so
+  the plan edit for SeqMap no longer applied. plan.json now carries two edits that restore the earlier harness text.
+  The rebuild with them gives the stored bodies again (last entry of offline.log).
+
+Registry status (2026-12-23)
+- The window of this packet was dropped as a duplicate in merge 855a03e3e8: the same extent was registered
+  concurrently from source as node115-health-entry-2ebed90 (research/work-items/RE-007-i3916-health-entry,
+  component risk). This packet stays as an independent rebuild of 0x2ebed90 and adds no registry credit; its shard
+  is empty.
