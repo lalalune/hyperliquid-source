@@ -207,7 +207,11 @@ def test_level_skip():
 def test_ratio_for_level():
     level = {**zero_level(), "f10": 2**30, "f20": 2**30,
              "f28": 2**30, "f30": 2**30}
-    assert ratio_for_level(level, 0) == 0.0  # level 0 is always 0.0
+    # Level 0 keeps rax = owner+0x90 + owner+0x98 (filler.txt 0x5ef22c4..0x5ef2329):
+    # 0.0 only when owner90 + owner98 == 0, else (f30 + f28) / (owner90 + owner98).
+    assert ratio_for_level(level, 0) == 0.0  # default owner90=owner98=0
+    assert ratio_for_level(level, 0, 2**30, 2**30) == 1.0
+    assert ratio_for_level(level, 0, 400, 100) == 2**31 / 500.0
     assert ratio_for_level(level, 1) == 1.0
     assert ratio_for_level(zero_level(), 1) == 0.0  # zero denominator
     assert ratio_for_level({**zero_level(), "f28": 2**30}, 2) == 0.0
@@ -308,7 +312,13 @@ def test_fill_outer():
     assert outer[0][3] == 100.0
     assert outer[0][4] == 5.0
     assert outer[0][5] == 1.0
-    assert outer[0][11] == 0.0  # level 0 ratio is always 0.0
+    assert outer[0][11] == 0.0  # l0 has f28=0, f30=0 -> 0 / 300 == 0.0
+    # Nonzero L0 write bytes use owner90 + owner98 as denominator (0x5ef22e2..0x5ef2329).
+    l0_nz = {**levels[0], "f28": 30, "f30": 70}
+    outer_nz = fill_outer([l0_nz], [per_level[0]], 400, 100)
+    assert outer_nz[0][11] == 100.0 / 500.0
+    assert outer_nz[0][11] == outer_nz[-1][11]
+    assert fill_outer([l0_nz], [per_level[0]], 0, 0)[0][11] == 0.0
     assert outer[0][14] == 2.0
     assert outer[0][16] == 2.0
     assert outer[0][17] == 1.0

@@ -268,13 +268,16 @@ def level_skip(level, elem_count):
     return level["f00"] == 0 and level["f08"] == 0 and elem_count <= 0
 
 
-def ratio_for_level(level, level_index):
-    """The filler's per-level ratio (filler.txt 0x5ef22e2..0x5ef2329):
-    0.0 for level 0 or when (L+0x20 + L+0x10) is 0, else
-    (double)(L+0x30 + L+0x28) / (double)(L+0x20 + L+0x10)."""
+def ratio_for_level(level, level_index, owner90=0, owner98=0):
+    """The filler's per-level ratio (filler.txt 0x5ef20c0..0x5ef20d0,
+    0x5ef22c4..0x5ef2329): for level 0, rax keeps (owner+0x90 +
+    owner+0x98) instead of reloading (L+0x20 + L+0x10); returns 0.0
+    when the denominator is 0, else (double)(L+0x30 + L+0x28) /
+    (double)den."""
     if level_index == 0:
-        return 0.0
-    den = (level["f20"] + level["f10"]) & MASK64
+        den = (owner90 + owner98) & MASK64
+    else:
+        den = (level["f20"] + level["f10"]) & MASK64
     if den == 0:
         return 0.0
     num = (level["f30"] + level["f28"]) & MASK64
@@ -378,7 +381,7 @@ def fill_outer(levels, per_level, owner90, owner98):
         s_total += s_value
         outer[index] = metric_values(
             level, elem, flagged, s_value, dense,
-            ratio_for_level(level, index))
+            ratio_for_level(level, index, owner90, owner98))
     # The Sum node: totals, snapshot, dense 0.0 (filler.txt 0x5ef251a..).
     outer[-1] = metric_values(
         snapshot, s32(elem_total), s32(flagged_total), s_total, 0.0,
