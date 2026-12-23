@@ -312,3 +312,14 @@ $ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/pad
 padding rows: 22; compiled side padded with all other fields equal: 22; #115 FDE not last in its object: 22 (FDEs after it in the object: min 3, max 13970)
 control: the #115 program of 0x232bc10 with four DW_CFA_nop bytes appended is judged padded
 padding.tsv: agrees
+
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/lastfde.py
+rustc 1.95.0 (59807616e 2026-04-14)
+flags: --crate-type=lib -O -C codegen-units=1 --emit=obj
+alone: 1 FDEs, ends 0x38; non-last 4-aligned and last 8-aligned: True
+followed: 2 FDEs, ends 0x34 0x50; non-last 4-aligned and last 8-aligned: True
+keep code bytes equal: True (16 B)
+keep unwind fields that differ: cfa
+keep program: last-FDE build 16 B, followed build 12 B, difference 4 B, trimmed equal: True
+last-FDE program tail: 00000000
+control: the four extra DW_CFA_nop bytes follow from being last in the object
