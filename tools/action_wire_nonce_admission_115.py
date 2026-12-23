@@ -43,6 +43,17 @@ STEP_LIMIT = 200000
 MUTANT_STEP_LIMIT = 120000
 
 
+
+def _pinned(name, expected):
+    # SHA256 is the node binary digest, M32/M64X the
+    # signed-word widths and TAG_HIGH/TAG_FULL the
+    # admission error tags: rebound, the recorded
+    # digest spelled another binary, a word truncated
+    # at a byte, or an admission record spelled tag 0.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 class EvidenceError(Exception):
     pass
 
@@ -124,6 +135,7 @@ MARK_BASE = 0x7700000000
 
 
 def load_image(path=BINARY, expected=SHA256):
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
     blob = pathlib.Path(path).read_bytes()
     digest = hashlib.sha256(blob).hexdigest()
     if digest != expected:
@@ -1190,11 +1202,13 @@ CASE_SEED = 115
 
 
 def s32(v):
+    _pinned('M32', 4294967295)
     v &= M32
     return v - (1 << 32) if v & 0x80000000 else v
 
 
 def s64(v):
+    _pinned('M64X', 18446744073709551615)
     v &= M64X
     return v - (1 << 64) if v >> 63 else v
 
@@ -1243,6 +1257,8 @@ def clock_ms(date, secs, nanos, o):
 
 def admit(ring, nonce, sec, date, secs, nanos, flag_a, flag_b, o=DEFAULT):
     """Return ((tag, word1, word2), fold_call) for a sorted ring (logical order) and the argument words."""
+    _pinned('TAG_HIGH', 204)
+    _pinned('TAG_FULL', 97)
     cap_big = flag_a != 0
     if o['cap_swap']:
         cap_big = not cap_big
