@@ -223,6 +223,33 @@ def main():
                                     ("node", "u", 0x48)],
           "deleted unread inline capacity stays unread")
 
+    # Refusals must not render the refused value: a caller-supplied
+    # object whose __repr__ raises would otherwise replace the
+    # ValueError with its own exception (node, string, and the
+    # unvalidated node name on the cyclic-tree refusal).
+    class Boom:
+        calls = 0
+
+        def __repr__(self):
+            Boom.calls += 1
+            raise RuntimeError("boom")
+
+    def expect_static_refusal(fn, label):
+        Boom.calls = 0
+        expect_raises(fn, label)
+        check(Boom.calls == 0, label + " (repr not called)")
+
+    expect_static_refusal(lambda: destroy_chain(Boom()),
+                          "exploding-repr node refused")
+    boom_string = Node("bs")
+    boom_string.string = Boom()
+    expect_static_refusal(lambda: destroy_chain(boom_string),
+                          "exploding-repr string refused")
+    cyclic = Node(Boom())
+    cyclic.child = cyclic
+    expect_static_refusal(lambda: destroy_chain(cyclic),
+                          "exploding-repr cyclic name refused")
+
     print("%d checks pass" % CHECKS[0])
 
 

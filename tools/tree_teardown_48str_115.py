@@ -154,11 +154,10 @@ def destroy_chain(head):
         # readable, as the pinned successor-load trace reads
         # through one.
         if type(node) is not Node:
-            raise ValueError("node must be an exact Node: %r" % (node,))
+            raise ValueError("node must be an exact Node")
         string = _field(node, "string", "node")
         if not isinstance(string, StringField):
-            raise ValueError("string must be a StringField: %r"
-                             % (string,))
+            raise ValueError("string must be a StringField")
         # Refuse deleted modelled slots before any event for
         # this subtree is emitted; the values themselves are
         # re-read at emit time, preserving the successor-load
@@ -166,8 +165,7 @@ def destroy_chain(head):
         for slot in ("name", "child", "next"):
             _field(node, slot, "node")
         if id(node) in seen:
-            raise ValueError("cyclic tree: node %r revisited"
-                             % _field(node, "name", "node"))
+            raise ValueError("cyclic tree: node revisited")
         seen.add(id(node))
         stack.append(("emit", node))
         stack.append(("chain", _field(node, "child", "node")))
