@@ -123,3 +123,51 @@ impl UnknownVariant {
         )))
     }
 }
+
+/// Failures while reading the key of a disabled-state JSON enum object.
+/// The string decoder and the enclosing parser retain their own error types.
+#[derive(Debug, PartialEq, Eq)]
+pub enum KeyError<E> {
+    Eof,
+    ClosingBrace,
+    ExpectedQuote,
+    ExpectedColon,
+    String(E),
+    Unknown(alloc::boxed::Box<UnknownVariant>),
+}
+
+impl DisabledState {
+    /// Read the key after the opening brace, through the colon only.
+    /// The decoder starts just after the opening quote. It consumes the
+    /// closing quote and returns decoded text, possibly from scratch storage.
+    /// On failure the cursor retains all progress made by the decoder.
+    pub fn read_json_key<'a, S: AsRef<str>, E>(
+        rest: &mut &'a [u8],
+        decode: impl FnOnce(&mut &'a [u8]) -> Result<S, E>,
+    ) -> Result<Self, KeyError<E>> {
+        fn skip_space(rest: &mut &[u8]) {
+            while matches!(rest.first(), Some(b' ' | b'\t' | b'\r' | b'\n')) {
+                *rest = &rest[1..];
+            }
+        }
+
+        skip_space(rest);
+        match rest.first() {
+            None => return Err(KeyError::Eof),
+            Some(b'}') => return Err(KeyError::ClosingBrace),
+            Some(b'"') => *rest = &rest[1..],
+            _ => return Err(KeyError::ExpectedQuote),
+        }
+        let text = decode(rest).map_err(KeyError::String)?;
+        let state = Self::visit_str(text.as_ref()).map_err(KeyError::Unknown)?;
+        skip_space(rest);
+        match rest.first() {
+            None => Err(KeyError::Eof),
+            Some(b':') => {
+                *rest = &rest[1..];
+                Ok(state)
+            }
+            _ => Err(KeyError::ExpectedColon),
+        }
+    }
+}
