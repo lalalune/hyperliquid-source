@@ -16,6 +16,11 @@ class SmallDepsInventory(unittest.TestCase):
         self.assertEqual(inv["socket2"]["bytes"], 454)
         self.assertEqual(inv["zstd"]["count"], 487)
         self.assertEqual(inv["zstd"]["bytes"], 877557)
+        n = inv["native_block"]
+        self.assertEqual((n["fde_starts"], n["windows"], n["bytes"]), (12328, 12341, 7134497))
+        self.assertEqual(n["fde_starts_without_window_start"], [])
+        self.assertEqual(len(n["fde_less_windows"]), 13)
+        self.assertEqual([r["start"] for r in n["non_padding_gaps"]], ["0x633a4d2"])
 
 
 if __name__ == "__main__":
