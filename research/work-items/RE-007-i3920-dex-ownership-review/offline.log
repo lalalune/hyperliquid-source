@@ -1,0 +1,30 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+historical catalogue verified 169fe6461880b987f819be2689449e18a18e86fd15e0d73d1245510f461ec697
+pair-a 0x38cca40 437/477 raw, 434 outside fields
+pair-a 0x23e6390 438/477 raw, 434 outside fields
+historical shared {'count': 143, 'bytes': 838111}
+historical dex-only {'count': 134, 'bytes': 291760}
+historical compared {'count': 116, 'bytes': 62162}
+batch9 17 visitors / 34 direct call targets verified
+replayed 1062 rows using 451 authenticated evidence files
+original first-party 476 allocated {'dex-registry': 391, 'exchange': 34, 'action-wire': 44, 'info-api': 6, 'risk': 1}
+reviewed additional open ['0x4469de0', '0x448cad0', '0x45294a0', '0x469e2e0']
+live first-party {'count': 579, 'bytes': 689749, 'raw_equal_bytes': 649384, 'matches': {'raw': 144, 'relocated': 434, 'different': 1}} dependencies {'count': 133, 'bytes': 72619, 'raw_equal_bytes': 69207, 'matches': {'relocated': 127, 'raw': 6}}
+unregistered ['0x1c31270', '0x1e14ba0', '0x23e6390', '0x3c48b40', '0x4ae7bd0'] unqualified ['0x38cca40']
+outbound 1499 distinct FDE starts, 42 open, 903 unclassified call/jump sites
+bracketed 31 outside union and unregistered 10
+source 133 outside union and unregistered 10
+open-callees 42 outside union and unregistered 9
+controls rejected 4 missing DEX operation callsites
+controls rejected 34 in-mask call redirects, 34 removed masks, 17 non-field flips,
+  overlap, extent, target digest, source digest and visitor owner mutations
+ef2290b1471ba48b95c9937ef74c3cc9826df159f31b4f38b80166856f6288ca anchors.tsv
+cebbeff3f1e442c1f09e26ae177aebe8b86a8c2930ae27cd6c0b5ec344250a8a batch9.tsv
+3cbd34ecf64370cce283c67387006198f3952fd2230e320d339cd7260bfa261e inbound.tsv
+20963bc97db2cfd116a3ec90d8f397cff4a8c2f7734a7b1de8d3c193aeba4558 inventory.tsv
+84533eb6c4f828f720886b4183b242de9652db5d4273af44fd435f4c16919dd9 locations.tsv
+02833ffeb3b6f03bed9d276eb8e2f4452ec3a32b2339ea541e9f035fcc667644 replay.tsv
+7a869cfaea7d5622c1de0348a618cfdfe26f8b0879813b3e5e94a2ca5c8ba9f0 screen.tsv
+699d8aa571edac746eef0948a5878f8d153e4c70020707242624e875d3ed8a20 shared.tsv
+7ece0b7f0ae22fef7a8c5d5755bc94d9e56bcb7756128c3cc8b4338fa5e30461 summary.json
+PASS
