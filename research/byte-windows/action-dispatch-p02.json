@@ -2419,6 +2419,87 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-i3924-spot-submit-2c00460",
+   "label": "l1 spot submit core (spot_meta.rs; rustc 1.95.0): halted -> Err 0x108, token index by name (None -> Err 0x107 with the name copied), amount parse, spot info .get(index).unwrap(), wei conversion with the info decimals, request {from, to, token, wei, via: None, mode, extra: None, kind 3} to the apply step, whose Ok payload is dropped, central exchange copy (halted flag +0x42ac) [callees are stand-ins; the error enum, request and state are layout models] (0x2c00460)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 46138464,
+   "end": 46139357,
+   "target_body_sha256": "f48ae708cfd57bdf840399de79fc8b59598b7ee8e895db8beebfaf3bdb5bcd15",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-spot-submit/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 893,
+    "body_sha256": "0b6b4ab40a2f364bed8f155b00aaa4115d0c316aeaa693d014756eaf51fb0b38"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-spot-submit/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-spot-submit/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-spot-submit-54ec710",
+   "label": "l1 spot submit core (spot_meta.rs; rustc 1.95.0): halted -> Err 0x108, token index by name (None -> Err 0x107 with the name copied), amount parse, spot info .get(index).unwrap(), wei conversion with the info decimals, request {from, to, token, wei, via: None, mode, extra: None, kind 3} to the apply step, whose Ok payload is dropped, timed-router copy (halted flag +0x42ac) [callees are stand-ins; the error enum, request and state are layout models] (0x54ec710)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 89048848,
+   "end": 89049741,
+   "target_body_sha256": "ceb7dcb91cf0573e5c8abf9a80ef7e67e13f2fcaa5654fe056a75f32b1dac817",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-spot-submit/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 893,
+    "length": 893,
+    "body_sha256": "0b6b4ab40a2f364bed8f155b00aaa4115d0c316aeaa693d014756eaf51fb0b38"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-spot-submit/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-spot-submit/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-spot-submit-54eca90",
+   "label": "l1 spot submit core (spot_meta.rs; rustc 1.95.0): halted -> Err 0x108, token index by name (None -> Err 0x107 with the name copied), amount parse, spot info .get(index).unwrap(), wei conversion with the info decimals, request {from, to, token, wei, via: None, mode, extra: None, kind 3} to the apply step, whose Ok payload is dropped, recording-router copy (halted flag +0x4e1c) [callees are stand-ins; the error enum, request and state are layout models] (0x54eca90)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 89049744,
+   "end": 89050637,
+   "target_body_sha256": "72ea0ba76a8b32949af7b1d958dc83cf794b6c6020ed03bbe6ae866bcb39c1e7",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-spot-submit/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 1786,
+    "length": 893,
+    "body_sha256": "656110e9425292674d18d5aed9c153301a641e29f9bf9d8616be4b9b5c233124"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-spot-submit/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-spot-submit/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   }
   }
  ]
 }
