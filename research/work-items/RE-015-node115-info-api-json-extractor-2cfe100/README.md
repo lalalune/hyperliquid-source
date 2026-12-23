@@ -3,7 +3,7 @@
 - Component: `info-api` call target; the code is axum-extra `WithRejection` (dependency `axum-extra`), monomorphised for the
   /info request type. Not first-party credit.
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Function: one complete FDE, `0x2cfe100..0x2cfe3e2` (738 B). This packet registers no window and changes no gate.
+- Functions: complete FDEs `0x2cfe100..0x2cfe3e2` (738 B) and `0x2e45a40..0x2e4600d` (1,485 B, axum `Json`). This packet registers no window and changes no gate.
 
 ## Observed (offline.log)
 
@@ -21,7 +21,7 @@
 ## Build (`compare.py`, `harness/`)
 
 rustc 1.95.0, release, thin LTO, overflow checks, jemalloc; locked axum 0.6.20, axum-core 0.3.4, axum-extra 0.8.0,
-async-trait 0.1.83, hyper 0.14.29, http 0.2.12, bytes 1.11.1, serde_json 1.0.151 (versions from
+async-trait 0.1.83, hyper 0.14.29, http 0.2.12, bytes 1.11.1, serde_json 1.0.151 with `unbounded_depth` (versions from
 `RE-002-node115-data-objects/versions.tsv`). The harness builds `WithRejection<Json<InfoRequest>, Rej>::from_request`;
 `InfoRequest` is a layout stand-in (55 variants, 64 B, the first holds a `String`) and `Rej` wraps `JsonRejection`.
 Six `dp*` functions only add users of the `Parts` and `Body` drops.
@@ -33,14 +33,24 @@ Six `dp*` functions only add users of the `Parts` and `Body` drops.
 | `InfoRequest` 64 B, no `dp*` | 674 | 150 |
 | `InfoRequest` 64 B, with `dp*` (committed harness) | 709 | 157 |
 
-With the committed harness the normalised diff (addresses and displacements removed) has 22 node and 13 built lines:
+With the committed harness (`compare.py`, then `classify.py` on its output):
 
-- register choice: `r12`/`r13`/`rbp` are permuted in the poll-result and vtable code;
-- one landing pad (the inner box vtable drop unwinds): the node inlines `<Box<dyn Future> as Drop>::drop` (dealloc
-  with size and align from the vtable, 10 instructions); the build calls it out of line (`mov rsi,r12; call`).
+| Function | Node | Built | Diff lines node/built | Left after register canonicalisation node/built |
+| --- | ---: | ---: | ---: | ---: |
+| `WithRejection<E,R>::from_request` poll `0x2cfe100` | 738 B, 166 insns | 709 B, 157 insns | 22 / 13 | 12 / 3 |
+| `Json<T>::from_request` poll `0x2e45a40` | 1,485 B, 315 insns | 1,450 B, 306 insns | 33 / 24 | 11 / 2 |
+
+- Register choice: `r12`/`r13`/`r15`/`rbp` are permuted; one left-over pair in `0x2cfe100` is the same load
+  encoded through `rbp` (`[rbp+0x0]`) versus `r12`.
+- Everything else, in both functions: one landing pad (the vtable drop of a boxed inner future unwinds). The node inlines
+  `<Box<dyn Future> as Drop>::drop` there (dealloc with size and align from the vtable: 10 instructions and a GOT call);
+  the build calls it out of line (`mov rsi,reg; call`).
+- `0x2e45a40` needs serde_json feature `unbounded_depth`: without it the `Deserializer` set-up stores
+  `BYTE 0x80` (`remaining_depth`) where the node stores `WORD 0x8000` (`remaining_depth = 128`,
+  `disable_recursion_limit = false`); with it that line is equal (offline.log).
 
 Negative results (offline.log): codegen-units 1, 2, 3, 4, 5, 6, 8, 12, 16 and 32 for the harness crate, and four extra users
-of the inner box drop glue, all leave the build at 709 B.
+of the inner box drop glue, all leave `0x2cfe100`'s build at 709 B.
 
 ## Inferred
 
@@ -48,8 +58,8 @@ of the inner box drop glue, all leave the build at 709 B.
   (24 B, copied unchanged), and `B = hyper::Body` (Request 0x110 B; its drop is split into the `Parts` drop `0x2df6b30`
   and the `Body` drop `0x2df7370`).
 - `InfoRequest` is 64 B with a capacity niche at offset 0 and 54 niche variants, which fits the 55-entry request tables.
-- The remaining difference is an inlining decision in a cleanup path, not source: the node build has users or a
-  codegen-unit placement of the `Box<dyn Future<Output = Result<Json<InfoRequest>, _>>>` drop that this harness lacks.
+- The remaining difference is the same inlining decision in a cleanup path in both functions, not source: the node build has users or a
+  codegen-unit placement of the `Box<dyn Future<Output = Result<Json<InfoRequest>, _>>>` drop (and the `Bytes` extractor box) that this harness lacks.
 
 ## Unknown
 
