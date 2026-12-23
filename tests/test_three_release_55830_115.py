@@ -342,3 +342,47 @@ def test_aliased_over_release_refused_before_any_release():
     assert run_teardown(holder) == [
         ("destructor", "c"), ("deleter", "c")]
     assert (covered.low, covered.high) == (0, 0)
+
+
+def test_refused_dword_values_are_not_rendered_in_refusal_messages():
+    # _dword rendered the refused caller-supplied count half with
+    # %r, so a value whose __repr__ raises replaced the intended
+    # ValueError with its own exception (and any repr side effect
+    # ran on the refusal path). The refusal must be static: an
+    # exploding-repr low or high half refuses with ValueError and
+    # zero repr calls, through both release and teardown, with no
+    # events emitted and no count written back.
+    class Exploding:
+        calls = 0
+
+        def __repr__(self):
+            Exploding.calls += 1
+            raise RuntimeError("repr must not run on refusal")
+
+    bad = Exploding()
+    for ref in (RefCounted("a", bad, 1), RefCounted("a", 1, bad)):
+        events = []
+        try:
+            release(ref, events)
+            raise AssertionError("exploding count half did not raise")
+        except ValueError:
+            pass
+        assert events == []
+    holder = empty_holder()
+    holder["+0x28"] = RefCounted("a", bad, 1)
+    try:
+        run_teardown(holder)
+        raise AssertionError("exploding count half did not raise")
+    except ValueError:
+        pass
+    assert Exploding.calls == 0
+    # Ordinary refused values still refuse, and a valid release is
+    # unchanged.
+    try:
+        release(RefCounted("a", "1", 1), [])
+        raise AssertionError("string count half did not raise")
+    except ValueError:
+        pass
+    events = []
+    release(RefCounted("a", 1, 1), events)
+    assert events == [("destructor", "a"), ("deleter", "a")]

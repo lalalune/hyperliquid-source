@@ -49,7 +49,7 @@ def _dword(name, value):
     its stored integer value; bool and non-integers remain invalid.
     """
     if not isinstance(value, int) or isinstance(value, bool):
-        raise ValueError("%s is not a dword: %r" % (name, value))
+        raise ValueError("%s is not a dword" % name)
     return int.__and__(value, MASK32)
 
 def _field(obj, name):
