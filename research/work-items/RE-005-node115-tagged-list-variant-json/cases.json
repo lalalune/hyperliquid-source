@@ -1,0 +1,33 @@
+{
+ "builds": {
+  "second": {
+   "manifest": "../RE-005-node115-vote-msgpack-serializers/second/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "Pretty JSON writer of an internally tagged variant with a list payload",
+  "issues": "#3912",
+  "notes": "Observed: 0x472c910 writes an internally tagged newtype variant as pretty JSON: `{`, the tag entry, a second entry whose key is the variant name, then `collect_seq` over the value, then the closing bracket. It is called once, from 0x46bd4e0 at 0x46be5a2.\nInferred: the payload type, a list of integers (`Vec<Index>` in the harness). RE-005-node115-vote-msgpack-serializers already found this body with its crate `second` and left it unregistered; this packet compiles that crate unchanged and registers the function.\n"
+ },
+ "bindings": {
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap13serialize_keyeECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x4713ba0",
+  "^_RINvNtCs[0-9A-Za-z]+_10serde_json3ser27format_escaped_str_contentsQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB2_15PrettyFormatterECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x46708b0",
+  "^_RINvYQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB7_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqRIBR_NtNtCs[0-9A-Za-z]+_7actions4unit5IndexEECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x4605470",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40"
+ },
+ "cases": [
+  {
+   "address": "0x472c910",
+   "build": "second",
+   "symbol": "^_RINvXs3_NtNtCs[0-9A-Za-z]+_5serde7private3serINtB6_16TaggedSerializerQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB18_15PrettyFormatterEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer25serialize_newtype_variantIB1S_NtNtCs[0-9A-Za-z]+_7actions4unit5IndexEECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "<serde::private::ser::TaggedSerializer<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> as serde_core::ser::Seriali [probe names]",
+   "bindings": {}
+  }
+ ]
+}
