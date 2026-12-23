@@ -73,7 +73,7 @@ def _qword(name, value):
     # __and__, so a counter spelling 5 can read as the null qword
     # (skipping the atomic sub) and a depth n of 8 as empty.
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -90,7 +90,7 @@ def _field(obj, name, label):
     try:
         state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("%s is missing field %r" % (label, name))
+        raise ValueError("%s is missing field %s" % (label, name))
     # Only an exact str key is the documented field: a
     # str-subclass key hash-equal to the field name was found by
     # ``name in state`` / ``state[name]``, so the model read a
@@ -98,13 +98,13 @@ def _field(obj, name, label):
     # never read them, and unrelated extra keys, stay unread.
     if type(state) is not dict or not any(
             type(key) is str and key == name for key in state):
-        raise ValueError("%s is missing field %r" % (label, name))
+        raise ValueError("%s is missing field %s" % (label, name))
     return state[name]
 
 
 def _dword(name, value):
     if type(value) is not int:
-        raise ValueError("%s is not a dword: %r" % (name, value))
+        raise ValueError("%s is not a dword" % name)
     return value & 0xFFFFFFFF
 
 
@@ -116,7 +116,7 @@ def _byte_flag(name, value):
     if type(value) is bool:
         return value
     if type(value) is not int:
-        raise ValueError("%s is not a flag byte: %r" % (name, value))
+        raise ValueError("%s is not a flag byte" % name)
     return bool(value & 0xFF)
 
 
@@ -345,8 +345,7 @@ def rb_erase(nodes, node_size):
     # either helper frees. Refuse before the walk, so a refused
     # size erases nothing (an empty tree included).
     if type(node_size) is not int or node_size not in (0x30, 0x60):
-        raise ValueError("node_size is not a modelled node size: %r"
-                         % (node_size,))
+        raise ValueError("node_size is not a modelled node size")
     # Validate the whole tree before freeing anything: a dict
     # subclass can spell children/id through its own get() that
     # it never held, a missing id crashed raw after the right
@@ -362,8 +361,7 @@ def rb_erase(nodes, node_size):
             continue
         if type(node) is not dict or "id" not in node \
                 or not set(node) <= {"id", "left", "right"}:
-            raise ValueError("node is not a modelled RB node: %r"
-                             % (node,))
+            raise ValueError("node is not a modelled RB node")
         if id(node) in seen:
             raise ValueError("RB tree node seen twice (cycle/shared)")
         seen.add(id(node))
@@ -399,8 +397,8 @@ def destroy_flush_job_info(info):
     for field in ("strings", "maps", "vector_len"):
         if any(key == field and type(key) is not str for key in info):
             raise ValueError(
-                "flush job info field %r must use an exact str key"
-                % (field,))
+                "flush job info field %s must use an exact str key"
+                % field)
     strings = info.get("strings", [])
     maps = info.get("maps", [])
     if type(strings) is not list or type(maps) is not list or any(
