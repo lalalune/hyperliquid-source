@@ -34,20 +34,20 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 726 | 436,999 | 724 (196 raw-equal) |
+| A registered | 739 | 459,107 | 737 (195 raw-equal) |
 | B own-location | 41 | 203,751 | 0 |
 | B own-location-majority | 15 | 228,510 | 0 |
 | B own-location-upward | 10 | 48,360 | 0 |
-| C private callee | 64 | 47,775 | 0 |
+| C private callee | 63 | 46,642 | 0 |
 | C own-type-serde | 1 | 913 | 0 |
-| **Counted** | **857** | **966,308** | **724** |
-| library, only node-runtime callers | 8 | 7,788 | not counted |
+| **Counted** | **869** | **987,283** | **737** |
+| library, only node-runtime callers | 7 | 6,213 | not counted |
 | open | 22 | 63,494 | not counted |
 
-`total_function_windows` for node-runtime is 857. 724 are compared (431,550 B): 196 raw-equal and 528 equal
-outside relocation fields. 133 functions (534,758 B) are not compared; 66 of them (480,621 B) hold node/src
+`total_function_windows` for node-runtime is 869. 737 are compared (453,658 B): 195 raw-equal and 542 equal
+outside relocation fields. 132 functions (533,625 B) are not compared; 66 of them (480,621 B) hold node/src
 Locations. Two A windows have no comparison credit: the listener bind polls `0x2a64130` and `0x2b905a0` have a
-registered rebuild of the wrong size. Since the 851 refresh (abb2fd0d56), A grew by 31 rows (new registrations of former B, C, library and open rows), and two
+registered rebuild of the wrong size. Since the 857 refresh (b4116fd18e), A grew by 13 rows: 16 new registrations (former C, library and open rows, among them the IpOverrides rmp_serde readers 0x1bb2790/0x49eea80, the profiled read 0x4fc1160 moved here by the info-api caller walk, and the gossip connect drops 0x2c83740/0x5a3c2b0) less 3 rows that left (the copy job re-owned node115-xcopy-5953470; 0x2360050 and 0x5ba1c90 are no longer reached). Comparison counts read research/catalogue/byte-coverage.json, which was regenerated locally with make catalogue before the run (the committed copy predated these registrations; it is not committed here). Since the 851 refresh (abb2fd0d56), A grew by 31 rows (new registrations of former B, C, library and open rows), and two
 exact-copy windows left it: the hourly copy job now takes a copy's owner from its own callers, so
 `node115-xcopy-2437740` is info-api and `node115-xcopy-51b4620` is bridge.
 
