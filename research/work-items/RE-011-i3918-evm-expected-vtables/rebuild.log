@@ -1,0 +1,7 @@
+$ cp -r crate $TMPDIR/vb && cd $TMPDIR/vb && CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked && readelf -p .comment target/release/evm_expected_vtables | grep rustc && sha256sum target/release/evm_expected_vtables
+  [     0]  rustc version 1.95.0 (59807616e 2026-04-14)
+21801e0f0f748e92ec1a60027bd7241d2b7b7547f77e46bb35f1272f6eeee886  target/release/evm_expected_vtables
+
+$ cp -r crate $TMPDIR/vb2 && cd $TMPDIR/vb2 && CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked && sha256sum target/release/evm_expected_vtables; (cd $P && sha256sum ours.elf)
+21801e0f0f748e92ec1a60027bd7241d2b7b7547f77e46bb35f1272f6eeee886  target/release/evm_expected_vtables
+21801e0f0f748e92ec1a60027bd7241d2b7b7547f77e46bb35f1272f6eeee886  ours.elf

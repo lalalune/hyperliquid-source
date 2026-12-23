@@ -1,0 +1,127 @@
+$ python3 research/work-items/RE-011-i3918-evm-expected-vtables/discover.py
+single-method expecting vtables with an evm slot window 114 slots 75
+equal to nodes.tsv True
+vtables with a data window from another packet 66
+nodes.tsv column 3 equal to the registry True
+$ python3 research/work-items/RE-011-i3918-evm-expected-vtables/vtables.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ours.elf 21801e0f0f748e92ec1a60027bd7241d2b7b7547f77e46bb35f1272f6eeee886 rebuilt vtables 28 texts 28
+0x6424530 0x22f59a0 struct TxEip1559Wire               words [0, 0, 1] dyn {'24': '0x22f59a0'} fmt 25 masked [14, 15, 16, 17] evm
+0x64249b0 0x22f5a00 struct L1ToEvmErc20Transfer        words [0, 0, 1] dyn {'24': '0x22f5a00'} fmt 25 masked [14, 15, 16, 17] evm
+0x6424c70 0x22f57c0 struct TxEip7702Wire               words [0, 0, 1] dyn {'24': '0x22f57c0'} fmt 25 masked [14, 15, 16, 17] evm
+0x6424d10 0x22f58e0 struct SealedBlockWire             words [0, 0, 1] dyn {'24': '0x22f58e0'} fmt 25 masked [14, 15, 16, 17] evm
+0x6424db0 0x22f5940 struct BlockBodyWire               words [0, 0, 1] dyn {'24': '0x22f5940'} fmt 25 masked [14, 15, 16, 17] evm
+0x6424e90 0x29b0470 struct HyperEvm                    words [0, 0, 1] dyn {'24': '0x29b0470'} fmt 25 masked [14, 15, 16, 17] evm
+0x6424f50 0x22f5700 struct SealedHeaderWire            words [0, 0, 1] dyn {'24': '0x22f5700'} fmt 25 masked [14, 15, 16, 17] evm
+0x6425210 0x25eb5b0 struct variant EvmDbSerde::NoEvmDb words [0, 0, 1] dyn {'24': '0x25eb5b0'} fmt 25 masked [14, 15, 16, 17] evm
+0x6425770 0x22f58a0 struct TxEip2930Wire               words [0, 0, 1] dyn {'24': '0x22f58a0'} fmt 25 masked [14, 15, 16, 17] evm
+0x64257b0 0x22f5c00 struct TxEip4844Wire               words [0, 0, 1] dyn {'24': '0x22f5c00'} fmt 25 masked [14, 15, 16, 17] evm
+0x6425af0 0x292c7f0 struct EvmEscrowLimits             words [0, 0, 1] dyn {'24': '0x292c7f0'} fmt 25 masked [14, 15, 16, 17] evm
+0x6425b90 0x22f5aa0 struct SignedAuthorizationWire     words [0, 0, 1] dyn {'24': '0x22f5aa0'} fmt 25 masked [14, 15, 16, 17] evm
+0x6425e50 0x2c7d310 struct EvmUserState                words [0, 0, 1] dyn {'24': '0x2c7d310'} fmt 25 masked [14, 15, 16, 17] evm
+0x6426230 0x22f5ac0 struct SendToEvmData               words [0, 0, 1] dyn {'24': '0x22f5ac0'} fmt 25 masked [14, 15, 16, 17] evm
+0x64267f0 0x22f5960 struct TxLegacyWire                words [0, 0, 1] dyn {'24': '0x22f5960'} fmt 25 masked [14, 15, 16, 17] evm
+0x64268d0 0x22f5be0 struct TransactionSignedWire       words [0, 0, 1] dyn {'24': '0x22f5be0'} fmt 25 masked [14, 15, 16, 17] evm
+0x6426990 0x22f5740 struct L1ToEvmNativeTokenTransfer  words [0, 0, 1] dyn {'24': '0x22f5740'} fmt 25 masked [14, 15, 16, 17] evm
+0x6426e50 0x2773790 struct EvmState                    words [0, 0, 1] dyn {'24': '0x2773790'} fmt 25 masked [14, 15, 16, 17] evm
+0x6428328 0x292c7f0 struct EvmEscrowLimits             words [0, 0, 1] dyn {'24': '0x292c7f0'} fmt 25 masked [14, 15, 16, 17] evm
+0x642c478 0x22f5740 struct L1ToEvmNativeTokenTransfer  words [0, 0, 1] dyn {'24': '0x22f5740'} fmt 25 masked [14, 15, 16, 17] evm
+0x642c4b8 0x22f5c00 struct TxEip4844Wire               words [0, 0, 1] dyn {'24': '0x22f5c00'} fmt 25 masked [14, 15, 16, 17] evm
+0x642c4d8 0x22f5ac0 struct SendToEvmData               words [0, 0, 1] dyn {'24': '0x22f5ac0'} fmt 25 masked [14, 15, 16, 17] evm
+0x642c4f8 0x22f5c40 struct EvmTxLookup                 words [0, 0, 1] dyn {'24': '0x22f5c40'} fmt 25 masked [14, 15, 16, 17] evm
+0x642c538 0x22f5700 struct SealedHeaderWire            words [0, 0, 1] dyn {'24': '0x22f5700'} fmt 25 masked [14, 15, 16, 17] evm
+0x642c558 0x22f5aa0 struct SignedAuthorizationWire     words [0, 0, 1] dyn {'24': '0x22f5aa0'} fmt 25 masked [14, 15, 16, 17] evm
+0x642c578 0x22f58e0 struct SealedBlockWire             words [0, 0, 1] dyn {'24': '0x22f58e0'} fmt 25 masked [14, 15, 16, 17] evm
+0x642c5b8 0x22f58a0 struct TxEip2930Wire               words [0, 0, 1] dyn {'24': '0x22f58a0'} fmt 25 masked [14, 15, 16, 17] evm
+0x642c618 0x22f59a0 struct TxEip1559Wire               words [0, 0, 1] dyn {'24': '0x22f59a0'} fmt 25 masked [14, 15, 16, 17] evm
+0x642c658 0x22f56e0 struct ReceiptWire                 words [0, 0, 1] dyn {'24': '0x22f56e0'} fmt 25 masked [14, 15, 16, 17] evm
+0x642c698 0x22f5be0 struct TransactionSignedWire       words [0, 0, 1] dyn {'24': '0x22f5be0'} fmt 25 masked [14, 15, 16, 17] evm
+0x642c6b8 0x22f5a00 struct L1ToEvmErc20Transfer        words [0, 0, 1] dyn {'24': '0x22f5a00'} fmt 25 masked [14, 15, 16, 17] evm
+0x642c6f8 0x22f57c0 struct TxEip7702Wire               words [0, 0, 1] dyn {'24': '0x22f57c0'} fmt 25 masked [14, 15, 16, 17] evm
+0x642c718 0x22f5960 struct TxLegacyWire                words [0, 0, 1] dyn {'24': '0x22f5960'} fmt 25 masked [14, 15, 16, 17] evm
+0x642c738 0x22f5940 struct BlockBodyWire               words [0, 0, 1] dyn {'24': '0x22f5940'} fmt 25 masked [14, 15, 16, 17] evm
+0x642cc38 0x22f5b00 enum TxTypeWire                    words [0, 0, 1] dyn {'24': '0x22f5b00'} fmt 25 masked [14, 15, 16, 17] evm
+0x642cc58 0x22f5c20 enum TransactionWire               words [0, 0, 1] dyn {'24': '0x22f5c20'} fmt 25 masked [14, 15, 16, 17] evm
+0x642cc98 0x22f5840 enum EvmBlockWire                  words [0, 0, 1] dyn {'24': '0x22f5840'} fmt 25 masked [14, 15, 16, 17] evm
+0x6431fd0 0x25eb5b0 struct variant EvmDbSerde::NoEvmDb words [0, 0, 1] dyn {'24': '0x25eb5b0'} fmt 25 masked [14, 15, 16, 17] evm
+0x64326b0 0x25eb7c0 enum EvmDbSerde                    words [0, 0, 1] dyn {'24': '0x25eb7c0'} fmt 25 masked [14, 15, 16, 17] evm
+0x6434490 0x26a1950 struct variant ReadPrecompileResult::Ok words [0, 0, 1] dyn {'24': '0x26a1950'} fmt 25 masked [14, 15, 16, 17] evm
+0x6435b70 0x26a17c0 struct ReadPrecompileInput         words [0, 0, 1] dyn {'24': '0x26a17c0'} fmt 25 masked [14, 15, 16, 17] evm
+0x6436a10 0x26a1c20 enum ReadPrecompileResult          words [0, 0, 1] dyn {'24': '0x26a1c20'} fmt 25 masked [14, 15, 16, 17] evm
+0x6439598 0x2773790 struct EvmState                    words [0, 0, 1] dyn {'24': '0x2773790'} fmt 25 masked [14, 15, 16, 17] evm
+0x643c798 0x292c7f0 struct EvmEscrowLimits             words [0, 0, 1] dyn {'24': '0x292c7f0'} fmt 25 masked [14, 15, 16, 17] evm
+0x6440fa8 0x29b0470 struct HyperEvm                    words [0, 0, 1] dyn {'24': '0x29b0470'} fmt 25 masked [14, 15, 16, 17] evm
+0x644bc98 0x2c7d310 struct EvmUserState                words [0, 0, 1] dyn {'24': '0x2c7d310'} fmt 25 masked [14, 15, 16, 17] evm
+0x644faf8 0x2d4a6f0 struct SystemTxWire                words [0, 0, 1] dyn {'24': '0x2d4a6f0'} fmt 25 masked [14, 15, 16, 17] evm
+0x646ae70 0x38db8c0 struct L1ToEvmErc20Transfer        words [0, 0, 1] dyn {'24': '0x38db8c0'} fmt 25 masked [14, 15, 16, 17] evm
+0x646b970 0x38dbb60 struct variant EvmDbSerde::NoEvmDb words [0, 0, 1] dyn {'24': '0x38dbb60'} fmt 25 masked [14, 15, 16, 17] evm
+0x646cdf0 0x38dbd60 struct L1ToEvmNativeTokenTransfer  words [0, 0, 1] dyn {'24': '0x38dbd60'} fmt 25 masked [14, 15, 16, 17] evm
+0x646dd10 0x38db780 enum EvmDbSerde                    words [0, 0, 1] dyn {'24': '0x38db780'} fmt 25 masked [14, 15, 16, 17] evm
+0x646fe18 0x46dda50 struct EvmEscrowLimits             words [0, 0, 1] dyn {'24': '0x46dda50'} fmt 25 masked [14, 15, 16, 17] evm
+0x6475038 0x3c4d210 struct EvmUserState                words [0, 0, 1] dyn {'24': '0x3c4d210'} fmt 25 masked [14, 15, 16, 17] evm
+0x647f6c0 0x44dc410 struct TxEip2930Wire               words [0, 0, 1] dyn {'24': '0x44dc410'} fmt 25 masked [14, 15, 16, 17] evm
+0x647f6e0 0x3c4d210 struct EvmUserState                words [0, 0, 1] dyn {'24': '0x3c4d210'} fmt 25 masked [14, 15, 16, 17] evm
+0x647fa60 0x44dc370 struct TxLegacyWire                words [0, 0, 1] dyn {'24': '0x44dc370'} fmt 25 masked [14, 15, 16, 17] evm
+0x647ff00 0x38dbb60 struct variant EvmDbSerde::NoEvmDb words [0, 0, 1] dyn {'24': '0x38dbb60'} fmt 25 masked [14, 15, 16, 17] evm
+0x647ffa0 0x44dc670 struct SealedHeaderWire            words [0, 0, 1] dyn {'24': '0x44dc670'} fmt 25 masked [14, 15, 16, 17] evm
+0x6480040 0x44dc590 struct SignedAuthorizationWire     words [0, 0, 1] dyn {'24': '0x44dc590'} fmt 25 masked [14, 15, 16, 17] evm
+0x6480520 0x44dccb0 struct SendToEvmData               words [0, 0, 1] dyn {'24': '0x44dccb0'} fmt 25 masked [14, 15, 16, 17] evm
+0x64805e0 0x4351180 struct HyperEvm                    words [0, 0, 1] dyn {'24': '0x4351180'} fmt 25 masked [14, 15, 16, 17] evm
+0x6480a00 0x44dc510 struct TransactionSignedWire       words [0, 0, 1] dyn {'24': '0x44dc510'} fmt 25 masked [14, 15, 16, 17] evm
+0x6480a80 0x46dda50 struct EvmEscrowLimits             words [0, 0, 1] dyn {'24': '0x46dda50'} fmt 25 masked [14, 15, 16, 17] evm
+0x6480b00 0x44dc770 struct SealedBlockWire             words [0, 0, 1] dyn {'24': '0x44dc770'} fmt 25 masked [14, 15, 16, 17] evm
+0x6480d20 0x44dc5d0 struct TxEip7702Wire               words [0, 0, 1] dyn {'24': '0x44dc5d0'} fmt 25 masked [14, 15, 16, 17] evm
+0x6481580 0x38dbd60 struct L1ToEvmNativeTokenTransfer  words [0, 0, 1] dyn {'24': '0x38dbd60'} fmt 25 masked [14, 15, 16, 17] evm
+0x64815e0 0x38db8c0 struct L1ToEvmErc20Transfer        words [0, 0, 1] dyn {'24': '0x38db8c0'} fmt 25 masked [14, 15, 16, 17] evm
+0x6481620 0x44dc9d0 struct TxEip1559Wire               words [0, 0, 1] dyn {'24': '0x44dc9d0'} fmt 25 masked [14, 15, 16, 17] evm
+0x6481800 0x44dc6b0 struct BlockBodyWire               words [0, 0, 1] dyn {'24': '0x44dc6b0'} fmt 25 masked [14, 15, 16, 17] evm
+0x64818a0 0x4351420 struct EvmState                    words [0, 0, 1] dyn {'24': '0x4351420'} fmt 25 masked [14, 15, 16, 17] evm
+0x6481fa0 0x44dc4b0 struct TxEip4844Wire               words [0, 0, 1] dyn {'24': '0x44dc4b0'} fmt 25 masked [14, 15, 16, 17] evm
+0x6485a08 0x4351180 struct HyperEvm                    words [0, 0, 1] dyn {'24': '0x4351180'} fmt 25 masked [14, 15, 16, 17] evm
+0x6485ac8 0x4351420 struct EvmState                    words [0, 0, 1] dyn {'24': '0x4351420'} fmt 25 masked [14, 15, 16, 17] evm
+0x6488a20 0x44dc370 struct TxLegacyWire                words [0, 0, 1] dyn {'24': '0x44dc370'} fmt 25 masked [14, 15, 16, 17] evm
+0x6488a80 0x44dc6b0 struct BlockBodyWire               words [0, 0, 1] dyn {'24': '0x44dc6b0'} fmt 25 masked [14, 15, 16, 17] evm
+0x6488d80 0x44dc5d0 struct TxEip7702Wire               words [0, 0, 1] dyn {'24': '0x44dc5d0'} fmt 25 masked [14, 15, 16, 17] evm
+0x6488ea0 0x44dc590 struct SignedAuthorizationWire     words [0, 0, 1] dyn {'24': '0x44dc590'} fmt 25 masked [14, 15, 16, 17] evm
+0x6489060 0x44dc9d0 struct TxEip1559Wire               words [0, 0, 1] dyn {'24': '0x44dc9d0'} fmt 25 masked [14, 15, 16, 17] evm
+0x6489140 0x44dc670 struct SealedHeaderWire            words [0, 0, 1] dyn {'24': '0x44dc670'} fmt 25 masked [14, 15, 16, 17] evm
+0x64893c0 0x44dc770 struct SealedBlockWire             words [0, 0, 1] dyn {'24': '0x44dc770'} fmt 25 masked [14, 15, 16, 17] evm
+0x64893e0 0x44dc4b0 struct TxEip4844Wire               words [0, 0, 1] dyn {'24': '0x44dc4b0'} fmt 25 masked [14, 15, 16, 17] evm
+0x64897c0 0x44dc510 struct TransactionSignedWire       words [0, 0, 1] dyn {'24': '0x44dc510'} fmt 25 masked [14, 15, 16, 17] evm
+0x6489880 0x44dc410 struct TxEip2930Wire               words [0, 0, 1] dyn {'24': '0x44dc410'} fmt 25 masked [14, 15, 16, 17] evm
+0x6489980 0x44dccb0 struct SendToEvmData               words [0, 0, 1] dyn {'24': '0x44dccb0'} fmt 25 masked [14, 15, 16, 17] evm
+0x648a180 0x44dc990 enum EvmBlockWire                  words [0, 0, 1] dyn {'24': '0x44dc990'} fmt 25 masked [14, 15, 16, 17] evm
+0x648a200 0x44dc0f0 enum TransactionWire               words [0, 0, 1] dyn {'24': '0x44dc0f0'} fmt 25 masked [14, 15, 16, 17] evm
+0x64904b0 0x46dda50 struct EvmEscrowLimits             words [0, 0, 1] dyn {'24': '0x46dda50'} fmt 25 masked [14, 15, 16, 17] evm
+0x64a0380 0x50d95e0 struct variant EvmDbSerde::NoEvmDb words [0, 0, 1] dyn {'24': '0x50d95e0'} fmt 25 masked [14, 15, 16, 17] evm
+0x64a0c60 0x50d93e0 enum EvmDbSerde                    words [0, 0, 1] dyn {'24': '0x50d93e0'} fmt 25 masked [14, 15, 16, 17] evm
+0x64a2280 0x51ad940 struct EvmState                    words [0, 0, 1] dyn {'24': '0x51ad940'} fmt 25 masked [14, 15, 16, 17] evm
+0x64a4a20 0x53d5ed0 struct EvmEscrowLimits             words [0, 0, 1] dyn {'24': '0x53d5ed0'} fmt 25 masked [14, 15, 16, 17] evm
+0x64a8ab8 0x56166f0 struct EvmUserState                words [0, 0, 1] dyn {'24': '0x56166f0'} fmt 25 masked [14, 15, 16, 17] evm
+0x64a8c98 0x5616690 struct HyperEvm                    words [0, 0, 1] dyn {'24': '0x5616690'} fmt 25 masked [14, 15, 16, 17] evm
+0x64ace50 0x53d5ed0 struct EvmEscrowLimits             words [0, 0, 1] dyn {'24': '0x53d5ed0'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bb3c8 0x5b08f10 struct EvmTxLookup                 words [0, 0, 1] dyn {'24': '0x5b08f10'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bb548 0x5b08ed0 struct ReadPrecompileInput         words [0, 0, 1] dyn {'24': '0x5b08ed0'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bb5a8 0x5b09190 struct variant ReadPrecompileResult::Ok words [0, 0, 1] dyn {'24': '0x5b09190'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bb5e8 0x5b09610 struct ReceiptWire                 words [0, 0, 1] dyn {'24': '0x5b09610'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bb608 0x5b096f0 struct SystemTxWire                words [0, 0, 1] dyn {'24': '0x5b096f0'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bb688 0x5b09770 struct SealedHeaderWire            words [0, 0, 1] dyn {'24': '0x5b09770'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bb6a8 0x5b09550 struct TxEip7702Wire               words [0, 0, 1] dyn {'24': '0x5b09550'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bb768 0x5b09670 struct TransactionSignedWire       words [0, 0, 1] dyn {'24': '0x5b09670'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bb788 0x5b09870 struct TxEip2930Wire               words [0, 0, 1] dyn {'24': '0x5b09870'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bb868 0x5b097f0 struct BlockBodyWire               words [0, 0, 1] dyn {'24': '0x5b097f0'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bb888 0x5b09790 struct TxLegacyWire                words [0, 0, 1] dyn {'24': '0x5b09790'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bb908 0x5b09410 struct TxEip4844Wire               words [0, 0, 1] dyn {'24': '0x5b09410'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bb948 0x5b092f0 struct L1ToEvmErc20Transfer        words [0, 0, 1] dyn {'24': '0x5b092f0'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bb9c8 0x5b09690 struct SendToEvmData               words [0, 0, 1] dyn {'24': '0x5b09690'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bba48 0x5b09430 struct TxEip1559Wire               words [0, 0, 1] dyn {'24': '0x5b09430'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bbb08 0x5b09470 struct SealedBlockWire             words [0, 0, 1] dyn {'24': '0x5b09470'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bbb48 0x5b09510 struct L1ToEvmNativeTokenTransfer  words [0, 0, 1] dyn {'24': '0x5b09510'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bbba8 0x5b09010 struct SignedAuthorizationWire     words [0, 0, 1] dyn {'24': '0x5b09010'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bc308 0x5b08f50 enum EvmBlockWire                  words [0, 0, 1] dyn {'24': '0x5b08f50'} fmt 25 masked [14, 15, 16, 17] evm
+0x64bc328 0x5b09810 enum TransactionWire               words [0, 0, 1] dyn {'24': '0x5b09810'} fmt 25 masked [14, 15, 16, 17] evm
+negative controls (pairs found) {'flipped_slot_byte': 0, 'shorter_text': 0, 'size_word_8': 0, 'extra_drop_relocation': 0, 'unchanged': 1}
+vtables 114 paired 114 bytes 3648 by component {'evm': 114}
+registered here 48 bytes 1536 ; already registered elsewhere 66 ['node115-dobjw', 'node115-evm-wire-diagnostic', 'node115-fdc-expected-vtable', 'node115-i11363-dobj-w1', 'node115-vaults-relro']
+$ overlaps.py | tail -1
+175885 windows 0 overlaps
