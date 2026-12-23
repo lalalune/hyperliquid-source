@@ -1,0 +1,168 @@
+{
+ "work_item": "RE-001-node115-p08-l1map-vec-try-folds",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0",
+ "totals": {
+  "functions": 1,
+  "windows": 2,
+  "bytes": 918,
+  "relocation_fields": 8
+ },
+ "kinds": {
+  "try_fold": {
+   "windows": 2,
+   "bytes": 918
+  }
+ },
+ "functions": [
+  {
+   "symbol": "_RINvXs_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCslNYArtu3iFV_5alloc11collections9vec_deque4iter4IterTINtNt26l1map_copies_vec_try_folds7layouts5BytesKjc_EINtNtB1b_3vec3VecNtB28_1EEEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB4s_4TakepEB3A_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B5h_B5e_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB6F_9EnumeratepEB3A_4fold9enumerateB22_uNCINvNvB3A_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB4D_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB5j_12control_flow11ControlFlowB5e_EEB28_",
+   "kind": "try_fold",
+   "length": 459,
+   "source_offset": 0,
+   "exception_table": "",
+   "relocations": [
+    {
+     "offset": 125,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsa_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecNt26l1map_copies_vec_try_folds1EENtNtCsgEmfK2I1SDS_4core5clone5Clone5cloneBH_"
+    },
+    {
+     "offset": 329,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsa_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecNt26l1map_copies_vec_try_folds1EENtNtCsgEmfK2I1SDS_4core5clone5Clone5cloneBH_"
+    },
+    {
+     "offset": 449,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "constant",
+     "constant": {
+      "path": "library/core/src/iter/adapters/enumerate.rs",
+      "line": 141,
+      "column": 17
+     }
+    },
+    {
+     "offset": 455,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    }
+   ]
+  }
+ ],
+ "records": [
+  {
+   "start": 83751024,
+   "end": 83751483,
+   "function": 0,
+   "source_offset": 0,
+   "target_body_sha256": "329d67ffeb1757397b506ed43836c113be36e66aca867fa395472cea2a10cf74",
+   "source_body_sha256": "0a98149f7c4debdaeaecf74bdd4bd5e39c741653b5fc2e92bbe8c202042afa79",
+   "relocations": [
+    {
+     "offset": 125,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 329,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 449,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 455,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "operands": [
+    {
+     "offset": 125,
+     "destination": "0x5b45200"
+    },
+    {
+     "offset": 329,
+     "destination": "0x5b45200"
+    },
+    {
+     "offset": 449,
+     "destination": "0x64a0dc8",
+     "location": "core/src/iter/adapters/enumerate.rs:141:17"
+    },
+    {
+     "offset": 455,
+     "slot": "0x64df520",
+     "destination": "0x1681da0"
+    }
+   ]
+  },
+  {
+   "start": 83757312,
+   "end": 83757771,
+   "function": 0,
+   "source_offset": 0,
+   "target_body_sha256": "b76440500968cfa5f575082b482e2b5014b018afdada2cb3cf11c1386017bba8",
+   "source_body_sha256": "0a98149f7c4debdaeaecf74bdd4bd5e39c741653b5fc2e92bbe8c202042afa79",
+   "relocations": [
+    {
+     "offset": 125,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 329,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 449,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 455,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "operands": [
+    {
+     "offset": 125,
+     "destination": "0x5b43ab0"
+    },
+    {
+     "offset": 329,
+     "destination": "0x5b43ab0"
+    },
+    {
+     "offset": 449,
+     "destination": "0x64a0dc8",
+     "location": "core/src/iter/adapters/enumerate.rs:141:17"
+    },
+    {
+     "offset": 455,
+     "slot": "0x64df520",
+     "destination": "0x1681da0"
+    }
+   ]
+  }
+ ]
+}
