@@ -291,6 +291,45 @@ def test_field_offset_keys_are_exact_integers():
     assert obj == {0x00: 0, 0x190: 0x2000, 0x198: 0x2000}
 
 
+def test_refused_qword_values_are_not_rendered_in_refusal_messages():
+    # _qword rendered the refused caller-supplied field value with
+    # %r, so a value whose __repr__ raises replaced the intended
+    # ValueError with its own exception (and any repr side effect
+    # ran on the refusal path). The refusal must be static: every
+    # qword field of both leaves refuses an exploding-repr value
+    # with ValueError and zero repr calls.
+    class Exploding:
+        calls = 0
+
+        def __repr__(self):
+            Exploding.calls += 1
+            raise RuntimeError("repr must not run on refusal")
+
+    bad = Exploding()
+    cases = (
+        (release_storage, {0x00: bad, 0x10: 0x1400}),
+        (release_storage, {0x00: 0x1000, 0x10: bad}),
+        (clear_container, {0x00: bad, 0x190: 0x2000, 0x198: 0x2800}),
+        (clear_container, {0x00: 0x5000, 0x190: bad, 0x198: 0x2800}),
+        (clear_container, {0x00: 0x5000, 0x190: 0x2000, 0x198: bad}),
+    )
+    for fn, obj in cases:
+        try:
+            fn(obj)
+            raise AssertionError("exploding qword value did not raise")
+        except ValueError:
+            pass
+    assert Exploding.calls == 0
+    # Ordinary refused values still refuse, and valid objects are
+    # unchanged.
+    try:
+        release_storage({0x00: "0x1000", 0x10: 0x1400})
+        raise AssertionError("string qword value did not raise")
+    except ValueError:
+        pass
+    assert release_storage({0x00: 0x1000, 0x10: 0x1400}) == (0x1000, 0x400)
+
+
 if __name__ == "__main__":
     main()
     test_fields_read_at_qword_width()
@@ -298,3 +337,4 @@ if __name__ == "__main__":
     test_qword_fields_are_exact_integers_not_int_subclasses()
     test_exact_obj_dicts_and_deletes()
     test_field_offset_keys_are_exact_integers()
+    test_refused_qword_values_are_not_rendered_in_refusal_messages()
