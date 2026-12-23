@@ -309,6 +309,12 @@ begin with the new one.
   from l1-shared to assets on 2026-12-19: 0x3ce8df0 is called only from 0x2c509b0, 0x55bef10 and 0x55c0010, whose own
   Locations are spot_meta.rs and asset/pdi.rs; the other two are called only from 0x3ce8df0.
 
+- l1-shared-lead review (issue 3914, 2026-12-22) applied the same rule to five decoders registered that day under foundation with the
+  vendored-crates tag: rmp-serde 0x17f5f80, 0x2f7b110, 0x47cbfd0 (7,385 B each) and serde_json 0x3fe4f20 (4,210 B), 0x40f88e0 (4,195 B),
+  30,560 B in all. Each loads the derive string "struct RawSignatureTracker with 3 elements" through a relocated &str (3 or 5 sites);
+  type-owners.tsv gives RawSignatureTracker to l1-shared (l1/src/raw_signature_tracker.rs). They go to l1-shared without a tag. The serde_json
+  labels name the harness record (VoteTrackerInner<...>) that reproduced the layout; the short field-name loads ("h", "s", "c" slices of a
+  string pool) are not a VoteTracker type name. l1_shared_moves.py (check_derived) re-reads the string loads; output in l1-shared-lead-moves.log.
 - node-runtime-lead review (issue 3927, 2026-12-18) applied the drop-glue convention to node-runtime: 123 windows (49,294 B) that
   this table proves to be drop glue (31 `drop-slot`, 92 `copy` of a drop slot or a `rust-core` drop window) keep component
   node-runtime and gain `dependency: rust-core`. Rows of `moved-windows.tsv`; see
