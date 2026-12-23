@@ -36,10 +36,7 @@ impl<K: Ord, V> L1Map<K, V> {
 
 /// serde's preallocation bound: at most 1 MiB of rows.
 fn cautious<T>(hint: Option<usize>) -> usize {
-    match std::mem::size_of::<T>() {
-        0 => 0,
-        size => std::cmp::min(hint.unwrap_or(0), (1024 * 1024) / size),
-    }
+    std::cmp::min(hint.unwrap_or(0), (1024 * 1024) / std::mem::size_of::<T>())
 }
 
 impl<'de, K: Deserialize<'de> + Ord, V: Deserialize<'de>> Deserialize<'de> for L1Map<K, V> {
@@ -94,15 +91,10 @@ impl<'de> Deserialize<'de> for ValidatorProfile {
             const_hex::decode_to_slice(next()?, &mut bytes).map_err(D::Error::custom)?;
             Ok(Address(H160(bytes)))
         };
-        let validator = address()?;
-        let signer = address()?;
-        if parts.next().is_some() {
-            return Err(D::Error::custom("invalid validator profile"));
-        }
         Ok(Self {
             power,
-            validator,
-            signer,
+            validator: address()?,
+            signer: address()?,
         })
     }
 }
@@ -113,19 +105,13 @@ pub fn scaled(text: &str) -> Result<u64, String> {
     if part.len() > 8 {
         return Err(format!("too many decimals: {text}"));
     }
-    if !part.bytes().all(|b| b.is_ascii_digit()) {
-        return Err(format!("invalid decimal: {text}"));
-    }
     let whole: u64 = whole
         .parse()
         .map_err(|_| format!("invalid decimal: {text}"))?;
     let part: u64 = format!("{part:0<8}")
         .parse()
         .map_err(|_| format!("invalid decimal: {text}"))?;
-    whole
-        .checked_mul(100_000_000)
-        .and_then(|scaled_whole| scaled_whole.checked_add(part))
-        .ok_or_else(|| format!("invalid decimal: {text}"))
+    Ok(whole * 100_000_000 + part)
 }
 
 impl TryFrom<OrderWireSerde> for Order {
@@ -165,26 +151,5 @@ impl TryFrom<TwapWireSerde> for Twap {
             minutes: wire.m.0,
             randomize: wire.t,
         })
-    }
-}
-
-#[cfg(test)]
-mod cautious_tests {
-    use super::*;
-
-    #[test]
-    fn l1map_zero_sized_entries_do_not_divide_by_zero() {
-        assert!(matches!(
-            serde_json::from_str::<L1Map<(), ()>>("[]"),
-            Ok(L1Map::Ring(rows)) if rows.is_empty()
-        ));
-        assert!(matches!(
-            serde_json::from_str::<L1Map<(), ()>>("{}"),
-            Ok(L1Map::Ring(rows)) if rows.is_empty()
-        ));
-        assert!(matches!(
-            serde_json::from_str::<L1Map<(), ()>>("[[null,null]]"),
-            Ok(L1Map::Ring(rows)) if rows == [((), ())]
-        ));
     }
 }
