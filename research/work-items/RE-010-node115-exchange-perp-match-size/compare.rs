@@ -30,8 +30,8 @@ fn registry() -> Exchange {
             DexMetadata::Main {
                 asset_to_recent_oi: vec![],
                 override_max_oi_per_second: vec![],
-                reset_recent_oi_bucket_guard: vec![],
-                assets_at_open_interest_cap: vec![],
+                reset_recent_oi_bucket_guard: Default::default(),
+                assets_at_open_interest_cap: Default::default(),
             },
             Default::default(),
         )
@@ -60,7 +60,7 @@ fn registry() -> Exchange {
                     oi_sz_cap_per_perp: 0,
                     max_transfer_ntl2: 0,
                     max_under_initial_margin_transfer_ntl2: 0,
-                    daily_px_range: 0,
+                    daily_px_range: std::num::NonZeroU64::MIN,
                     max_n_users_with_positions: 0,
                 },
                 backstop_liquidator_state: None,
@@ -142,11 +142,13 @@ fn main() {
             bid: 0,
         };
         let entry = PerpMatchEntry {
-            pending: PerpBookOrder { oid: 13, order },
+            pending: PerpBookOrder { oid: 13, order, builder: None },
             price,
             requested_lots: remaining as u64,
         };
         let maker = OrderRecord {
+            tif: None,
+            builder: None,
             oid: 12,
             user: maker,
             side: side.opposite(),
