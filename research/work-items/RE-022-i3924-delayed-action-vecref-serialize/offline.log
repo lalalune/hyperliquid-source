@@ -1,0 +1,22 @@
+$ python3 research/work-items/RE-022-i3924-delayed-action-vecref-serialize/verify.py --write
+rebuilt: 1 functions equal the committed bodies
+0x3beeb30..0x3beee7a   842 B,  27 relocation fields, 7 unproven: equal outside relocations
+    unproven +0x108 call -> 0x36b1600 (rebuilt: _ZN57_$LT$dt..Action$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hf3907cadc960787fE)
+    unproven +0x1c5 call -> 0x3d517e0 (rebuilt: _ZN3rmp6encode4uint10write_uint17he46f582ce0178f80E)
+    unproven +0x208 call -> 0x3d517e0 (rebuilt: _ZN3rmp6encode4uint10write_uint17he46f582ce0178f80E)
+    unproven +0x24e call -> 0x4199640 (rebuilt: _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_bool17h75a3ce71d5cacb9eE)
+    unproven +0x28c call -> 0x3d517e0 (rebuilt: _ZN3rmp6encode4uint10write_uint17he46f582ce0178f80E)
+    unproven +0x2f6 call -> 0x4199820 (rebuilt: _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none17he00f607507fe4002E)
+    unproven +0x329 call -> 0x3d31750 (rebuilt: _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h6bb1a1cebcdcbac3E)
+OK: 1 functions, 842 bytes, 27 relocation fields, 7 destinations with unproven content
+$ python3 research/work-items/RE-022-i3924-delayed-action-vecref-serialize/verify.py --build
+rebuilt: 1 functions equal the committed bodies
+0x3beeb30..0x3beee7a   842 B,  27 relocation fields, 7 unproven: equal outside relocations
+    unproven +0x108 call -> 0x36b1600 (rebuilt: _ZN57_$LT$dt..Action$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hf3907cadc960787fE)
+    unproven +0x1c5 call -> 0x3d517e0 (rebuilt: _ZN3rmp6encode4uint10write_uint17he46f582ce0178f80E)
+    unproven +0x208 call -> 0x3d517e0 (rebuilt: _ZN3rmp6encode4uint10write_uint17he46f582ce0178f80E)
+    unproven +0x24e call -> 0x4199640 (rebuilt: _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_bool17h75a3ce71d5cacb9eE)
+    unproven +0x28c call -> 0x3d517e0 (rebuilt: _ZN3rmp6encode4uint10write_uint17he46f582ce0178f80E)
+    unproven +0x2f6 call -> 0x4199820 (rebuilt: _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none17he00f607507fe4002E)
+    unproven +0x329 call -> 0x3d31750 (rebuilt: _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h6bb1a1cebcdcbac3E)
+OK: 1 functions, 842 bytes, 27 relocation fields, 7 destinations with unproven content

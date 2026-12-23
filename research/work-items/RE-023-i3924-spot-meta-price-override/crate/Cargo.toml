@@ -1,0 +1,27 @@
+[package]
+name = "spot-meta-price"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace]
+members = ["mt"]
+
+[[bin]]
+name = "pm"
+path = "src/main.rs"
+
+[dependencies]
+mt = { path = "mt" }
+node115-base = { path = "../../../../src/node115-base" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[patch.crates-io]
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
