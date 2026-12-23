@@ -1,7 +1,12 @@
 PYTHON ?= python3
 .PHONY: setup pull fetch verify test reproduce doctor index fde-index visor-index catalogue catalogue-check provenance rea-install rea-doctor rea-mcp rea-smoke rea-mcp-check rea-native-smoke question-ownership-refresh
+# CI pins these Python test dependencies (.github/workflows/verify.yml);
+# tools/run_tests.py routes function/plain-class test files to pytest and
+# other tests import capstone/numpy, so `make test` fails on a fresh
+# clone unless setup installs them too.
 setup:
 	./scripts/setup.sh
+	$(PYTHON) -m pip install --user --break-system-packages capstone==5.0.7 pytest==8.4.1 numpy==2.3.5
 pull:
 	git lfs install --local
 	git submodule update --init --recursive
