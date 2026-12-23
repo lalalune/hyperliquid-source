@@ -72,5 +72,21 @@
 "<alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop",
 "drop_in_place<drops::t452c1b0::k_bt::Map>"
 ]
+},
+"0x4df7d90": {
+"body": "drop_in_place<drops::t4df7d90::S>",
+"label": "core (rustc 1.95.0) drop_in_place::<S>, S a layout-equivalent stand-in: an L1Map-shaped enum { VecDeque<24-byte rows>, BTreeMap } at 0x0, two BTreeSets of 20-byte keys at 0x20 and 0x38 (inline IntoIter loops), a BTreeMap at 0x50 dropped out of line; dying_next and BTreeMap drop callees are stand-in bodies, checked only to start complete FDEs; called from consensus and node-runtime functions",
+"stand_in_callees": [
+"alloc::collections::btree::map::IntoIter<K,V,A>::dying_next",
+"<alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop"
+]
+},
+"0x4f33ea0": {
+"body": "drop_in_place<drops::t4df7d90::S>",
+"label": "core (rustc 1.95.0) drop_in_place::<S>, S a layout-equivalent stand-in: an L1Map-shaped enum { VecDeque<24-byte rows>, BTreeMap } at 0x0, two BTreeSets of 20-byte keys at 0x20 and 0x38 (inline IntoIter loops), a BTreeMap at 0x50 dropped out of line; dying_next and BTreeMap drop callees are stand-in bodies, checked only to start complete FDEs; called from a foundation lock scope and profiled_rw_lock::compute_write closures",
+"stand_in_callees": [
+"alloc::collections::btree::map::IntoIter<K,V,A>::dying_next",
+"<alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop"
+]
 }
 }

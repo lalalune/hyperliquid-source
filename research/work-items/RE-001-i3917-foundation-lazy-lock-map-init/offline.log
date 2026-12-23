@@ -1,0 +1,32 @@
+$ python3 verify.py --write
+two clean builds agree, 101 compiled bytes
+0x154d2a0 101 bytes, 75 equal outside 5 operands, raw differences at [8, 9, 10, 11, 12, 13, 31, 32, 33, 34, 50, 51, 52, 53, 80, 81, 82, 83, 84, 85, 92, 93, 94]: LazyLock initialiser closure returning RwLock::new(HashMap::new()) with std RandomState; static 0x64f00b0, read by 0x1546aa0 with the parking_lot 0.12 RwLock fast path
+{'byte_flips_rejected': 101, 'omitted_operands_rejected': 5}
+
+$ python3 verify.py
+0x154d2a0 101 bytes, 75 equal outside 5 operands, raw differences at [8, 9, 10, 11, 12, 13, 31, 32, 33, 34, 50, 51, 52, 53, 80, 81, 82, 83, 84, 85, 92, 93, 94]: LazyLock initialiser closure returning RwLock::new(HashMap::new()) with std RandomState; static 0x64f00b0, read by 0x1546aa0 with the parking_lot 0.12 RwLock fast path
+{'byte_flips_rejected': 101, 'omitted_operands_rejected': 5}
+
+$ readelf -rW artifacts/node/115/hl-node | grep -E " (154d2a0|450150)$" | grep -E "^0*(64f00b0|63fdc98) "
+00000000063fdc98  0000000000000008 R_X86_64_RELATIVE                         450150
+00000000064f00b0  0000000000000008 R_X86_64_RELATIVE                         154d2a0
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x1546abf --stop-address=0x1546af6 artifacts/node/115/hl-node
+ 1546abf:	cmp    esi,0x10
+ 1546ac2:	jbe    1546b02 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x480192e>
+ 1546ac4:	mov    eax,DWORD PTR [rip+0x4fa961e]        # 64f00e8 <__register_atfork@plt+0xfe558>
+ 1546aca:	test   eax,eax
+ 1546acc:	jne    15470c6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x480136a>
+ 1546ad2:	mov    rax,QWORD PTR [rip+0x4fa95d7]        # 64f00b0 <__register_atfork@plt+0xfe520>
+ 1546ad9:	mov    ecx,eax
+ 1546adb:	and    ecx,0x8
+ 1546ade:	shr    ecx,0x3
+ 1546ae1:	cmp    rax,0xfffffffffffffff0
+ 1546ae5:	setae  dl
+ 1546ae8:	or     dl,cl
+ 1546aea:	je     1546b1b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x4801915>
+ 1546aec:	lea    rdi,[rip+0x4fa95bd]        # 64f00b0 <__register_atfork@plt+0xfe520>
+ 1546af3:	xor    esi,esi
+ 1546af5:	.byte 0xb9
+
+$ python3 $TMPDIR/py/lab.py 154d2a0   (registry before this packet: no window covers it)

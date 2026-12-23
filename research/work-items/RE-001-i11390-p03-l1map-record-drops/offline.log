@@ -1,0 +1,32 @@
+$ sh research/work-items/RE-001-i11390-p03-l1map-record-drops/rebuild.sh $TMPDIR/rd2
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 40.01s
+verified 4 windows 1448 bytes 1348 raw-equal; 1336 one-bit changes rejected
+rebuild gives the same 4 bodies
+$ python3 -B research/work-items/RE-001-i11390-p03-l1map-record-drops/packet.py --verify
+verified 4 windows 1448 bytes 1348 raw-equal; 1336 one-bit changes rejected
+$ python3 -B research/work-items/RE-001-i11390-p03-l1map-record-drops/packet.py --write $TMPDIR/rd2/release/deps
+0x2301c00 362 raw 336 split 1 {'got function not in build': 2, 'function differs': 2, 'function equal': 1, 'plt': 1, 'got function equal': 1}
+    0x29 _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x244be40 function differs (922 bytes here, 938 in target)
+    0xce _rjem_sdallocx 0x635de30 got function not in build
+    0x137 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x2447f90 function differs (922 bytes here, 938 in target)
+0x594bc90 362 raw 338 split 1 {'got function not in build': 2, 'function differs': 2, 'function equal': 1, 'plt': 1, 'got function equal': 1}
+    0x29 _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x51e48d0 function differs (922 bytes here, 938 in target)
+    0xce _rjem_sdallocx 0x635de30 got function not in build
+    0x137 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x51dc470 function differs (922 bytes here, 938 in target)
+0x23119a0 362 raw 336 split 1 {'got function not in build': 2, 'function differs': 2, 'function equal': 1, 'plt': 1, 'got function equal': 1}
+    0x2a _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x2450bb0 function differs (922 bytes here, 938 in target)
+    0xce _rjem_sdallocx 0x635de30 got function not in build
+    0x137 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x244c5a0 function differs (922 bytes here, 938 in target)
+0x5957790 362 raw 338 split 1 {'got function not in build': 2, 'function differs': 2, 'function equal': 1, 'plt': 1, 'got function equal': 1}
+    0x2a _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x51e0e30 function differs (922 bytes here, 938 in target)
+    0xce _rjem_sdallocx 0x635de30 got function not in build
+    0x137 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x51e3a10 function differs (922 bytes here, 938 in target)
+windows 4 bytes 1448 raw-equal 1348
+$ python3 -B research/work-items/RE-001-i11390-p03-l1map-record-drops/packet.py --sizes $TMPDIR/rd2/release/deps 'drop_in_place.*record_drops..R1'
+213 _ZN4core3ptr54drop_in_place$LT$hl_node115_l1map_record_drops..R1$GT$

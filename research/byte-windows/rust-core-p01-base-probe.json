@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-p01probe-1589080",
+   "label": "core::ptr::drop_in_place::<Result<Vec<T>, serde_json::Error>> (0x1589080), T a 40-byte element with a Vec<String> at +0 and 16 bytes without drop glue [layout-equivalent stand-in Row40; real T not identified; reproduced as an inline(never) generic wrapper whose body is the inlined drop]",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "start": 22581376,
+   "end": 22581716,
+   "target_body_sha256": "bbbff4d2dc0fc850d7ac424da987694aafc53dd23fb5548853d6fecbe03ce0ac",
+   "source": {
+    "path": "research/work-items/RE-001-i11390-p01-base-probe/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 340,
+    "body_sha256": "57a0655a2a136cdba680361301e185a7b7a69814616e017fde90cd0a231f4128"
+   },
+   "source_kind": "rustc 1.95.0 compiler object (cargo ThinLTO build of the RE-009 base::fu workspace plus p01.rs and main.rs)",
+   "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body; every relocation field resolves equal",
+   "evidence": "research/work-items/RE-001-i11390-p01-base-probe/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i11390-p01-base-probe/windows.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

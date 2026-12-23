@@ -1,0 +1,17 @@
+$ rustc +1.95.0 -vV | head -1
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B verify.py --build BUILD_DIR --check   (cargo lines go to stderr, dropped)
+0x5a44190 59 bytes, 4 in relocation fields, 0 other differences, 1 destinations paired, LSDA equal | argument-promoted drop glue of the blocking task output Poll<Result<Vec<[u8; 20]>, anyhow::Error>>: Err calls the anyhow vtable drop, Pending does nothing, Ok frees cap*20 bytes | consensus rust-core
+PASS 1 FDEs, 59 bytes, 55 outside relocation fields, 55 changed-byte controls rejected, build: fresh, units [1]
+$ python3 -B verify.py --check
+0x5a44190 59 bytes, 4 in relocation fields, 0 other differences, 1 destinations paired, LSDA equal | argument-promoted drop glue of the blocking task output Poll<Result<Vec<[u8; 20]>, anyhow::Error>>: Err calls the anyhow vtable drop, Pending does nothing, Ok frees cap*20 bytes | consensus rust-core
+PASS 1 FDEs, 59 bytes, 55 outside relocation fields, 55 changed-byte controls rejected, build: not run
+$ python3 -B verify.py --build BUILD_DIR --survey   (cargo lines go to stderr, dropped)
+units  1 equal  argument-promoted drop glue of the blocking task output Poll<Result<Vec<[u8; 20]>, anyhow::Error>>: Err calls the anyhow vtable drop, Pending does nothing, Ok frees cap*20 bytes | target 59 | model sizes [59]
+units  2 DIFFERS argument-promoted drop glue of the blocking task output Poll<Result<Vec<[u8; 20]>, anyhow::Error>>: Err calls the anyhow vtable drop, Pending does nothing, Ok frees cap*20 bytes | target 59 | model sizes [58]
+units  3 DIFFERS argument-promoted drop glue of the blocking task output Poll<Result<Vec<[u8; 20]>, anyhow::Error>>: Err calls the anyhow vtable drop, Pending does nothing, Ok frees cap*20 bytes | target 59 | model sizes [58]
+units  4 DIFFERS argument-promoted drop glue of the blocking task output Poll<Result<Vec<[u8; 20]>, anyhow::Error>>: Err calls the anyhow vtable drop, Pending does nothing, Ok frees cap*20 bytes | target 59 | model sizes [61]
+units  5 DIFFERS argument-promoted drop glue of the blocking task output Poll<Result<Vec<[u8; 20]>, anyhow::Error>>: Err calls the anyhow vtable drop, Pending does nothing, Ok frees cap*20 bytes | target 59 | model sizes [61]
+units  6 DIFFERS argument-promoted drop glue of the blocking task output Poll<Result<Vec<[u8; 20]>, anyhow::Error>>: Err calls the anyhow vtable drop, Pending does nothing, Ok frees cap*20 bytes | target 59 | model sizes [61]
+units  8 DIFFERS argument-promoted drop glue of the blocking task output Poll<Result<Vec<[u8; 20]>, anyhow::Error>>: Err calls the anyhow vtable drop, Pending does nothing, Ok frees cap*20 bytes | target 59 | model sizes [61]
+units 16 DIFFERS argument-promoted drop glue of the blocking task output Poll<Result<Vec<[u8; 20]>, anyhow::Error>>: Err calls the anyhow vtable drop, Pending does nothing, Ok frees cap*20 bytes | target 59 | model sizes [61]

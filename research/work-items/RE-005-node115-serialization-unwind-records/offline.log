@@ -346,3 +346,57 @@ padding rows: 22; compiled FDE last in its object: 22; objects with exactly one 
 $ python3 -B position.py --check
 padding rows: 22; compiled FDE last in its object: 22; objects with exactly one padded FDE: 22; distinct objects: 17
 positions.tsv against results.tsv: agrees
+
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/variant.py OUTDIR   (rerun after variant.py --write OUTDIR set 5 rows equal; same object hash ee8fbfd29fa4389d as the --write run)
+encode-to-vec-val 0x232bc10 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x232bc10 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x232bc10: equal (was equal)
+encode-to-vec-val 0x5822f70 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x5822f70 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x5822f70: equal (was equal)
+encode-to-vec-val 0x58230c0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x58230c0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x58230c0: equal (was equal)
+encode-to-vec-val 0x5823480 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x5823480 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x5823480: equal (was equal)
+encode-to-vec-val 0x58241f0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x58241f0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x58241f0: equal (was equal)
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check
+check: 192 codecs, 192 records, 0 disagreements; call-site-ranges=11 equal=164 padding=17
+control: one-bit change to the #115 call frame program of 0x16087a0 is detected
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/padding.py
+0x232bd60	295	64	60	1	1	0x232d750	13970
+0x26e5710	456	48	44	1	1	0x26e5b70	8082
+0x2702610	278	48	44	1	1	0x2702730	8013
+0x27073e0	638	72	68	1	1	0x2707850	2840
+0x282daa0	1000	72	68	1	1	0x2830710	1370
+0x2a01300	597	64	60	1	1	0x2a01560	3060
+0x2cd9710	308	48	44	1	1	0x2cda9a0	1281
+0x2cdc130	1697	72	68	1	1	0x2cdc7e0	1467
+0x2ceaf00	920	72	68	1	1	0x2ceb2a0	1451
+0x2e3c2e0	985	72	68	1	1	0x2e3c6c0	29
+0x4e05f10	199	60	56	1	1	0x4e09ab0	3
+0x4fb65f0	317	52	48	1	1	0x4fb6730	13584
+0x4fbad90	632	64	60	1	1	0x4fbb010	51
+0x5821940	342	36	32	1	1	0x5821aa0	286
+0x582b520	1992	72	68	1	1	0x582c300	255
+0x5aaa460	456	48	44	1	1	0x5aaa630	1519
+0x5b56660	748	72	68	1	1	0x5b57860	360
+padding rows: 17; compiled side padded with all other fields equal: 17; #115 FDE not last in its object: 17 (FDEs after it in the object: min 3, max 13970)
+control: the #115 program of 0x232bd60 with four DW_CFA_nop bytes appended is judged padded
+padding.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/position.py --check
+padding rows: 17; compiled FDE last in its object: 17; objects with exactly one padded FDE: 17; distinct objects: 16
+positions.tsv against results.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/bulk.py
+codecs with a bulk RE-002 result: 44, same result: 41
+  differs 0x2cd7ca0 bulk padding here equal
+  differs 0x5821430 bulk padding here equal
+  differs 0x5821940 bulk equal here padding
+codecs without a bulk result: 148: call-site-ranges=8 equal=127 padding=13
+equal: 164 codecs, 82672 B of code
+padding: 0x232bd60 0x26e5710 0x2702610 0x27073e0 0x282daa0 0x2a01300 0x2cd9710 0x2cdc130 0x2ceaf00 0x2e3c2e0 0x4e05f10 0x4fb65f0 0x4fbad90 0x5821940 0x582b520 0x5aaa460 0x5b56660
+call-site-ranges: 0x232be90 0x232c140 0x232c3c0 0x232c5f0 0x232c8a0 0x232cb60 0x232cd90 0x232cfe0 0x232d270 0x232d520 0x58253f0
+no-candidate: 

@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "packet": "RE-010-node115-action-dispatch-hash32-parse-44daf80",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "operand_targets": {
+    ".rodata..Lanon.1#1": "0x7d310d",
+    ".rodata..Lanon.2#1": "0x7d3118",
+    ".text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmtE#1": "0x46dd7f0",
+    ".text._ZN4core3ptr55drop_in_place$LT$hash32_parse_44daf80..err..L1Error$GT$E#1": "0x44e0810",
+    "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner#1": "0x64df6e8",
+    "_Unwind_Resume#1": "0x63f0a50",
+    "_ZN60_$LT$$RF$mut$u20$T$u20$as$u20$bs58..decode..DecodeTarget$GT$11decode_withE#1": "0x3d9e6a0",
+    "_ZN9const_hex21decode_to_slice_innerE#1": "0x64e1e48",
+    "_rjem_sdallocx#1": "0x64df4a0"
+  },
+  "callee_facts": {
+    "operands_checked": 9,
+    "format_template_va": "0x7d310d",
+    "bs58_alphabet_va": "0x7d3118"
+  },
+  "records": [
+    {
+      "id": "node115-action-dispatch-hash32-parse-44daf80",
+      "label": "Parse a 32-byte value from a string: base58 via bs58 into_vec when the flag is set, else 0x hex of at most 64 digits left-padded to 64; any failure is one unit L1Error variant (0x44daf80)",
+      "component": "action-dispatch",
+      "start": 72200064,
+      "end": 72200644,
+      "source_offset": 0,
+      "target_body_sha256": "05e35f6c8e7ffbfb0c7dcab5fe5b2dfa4cd0c01747b933d3d65e9d6a5b8ecf32",
+      "source_body_sha256": "3fd45b6825ce52f69cf6de530f6ea0be24b49bbb038b940c2531030608d14225",
+      "relocations": [
+        {
+          "offset": 42,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.2#1"
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN60_$LT$$RF$mut$u20$T$u20$as$u20$bs58..decode..DecodeTarget$GT$11decode_withE#1"
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr55drop_in_place$LT$hash32_parse_44daf80..err..L1Error$GT$E#1"
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmtE#1"
+        },
+        {
+          "offset": 306,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.1#1"
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner#1"
+        },
+        {
+          "offset": 363,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN9const_hex21decode_to_slice_innerE#1"
+        },
+        {
+          "offset": 417,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 464,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 523,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 568,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 576,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 580,
+        "raw_equal_bytes": 541,
+        "relocation_bytes": 48,
+        "non_relocation_bytes": 532,
+        "equal_non_relocation_bytes": 532,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          42,
+          43,
+          44,
+          45,
+          115,
+          116,
+          117,
+          118,
+          251,
+          252,
+          291,
+          292,
+          293,
+          306,
+          307,
+          308,
+          309,
+          325,
+          326,
+          328,
+          363,
+          364,
+          366,
+          417,
+          418,
+          420,
+          464,
+          465,
+          467,
+          523,
+          524,
+          526,
+          568,
+          569,
+          571,
+          576,
+          577,
+          578,
+          579
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

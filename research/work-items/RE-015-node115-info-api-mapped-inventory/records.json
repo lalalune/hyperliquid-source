@@ -9,7 +9,7 @@
   },
   "total_function_windows_for_identity": null,
   "source_counts": {
-    "closure_location_fdes": 131,
+    "closure_location_fdes": 129,
     "registered_info_api_windows": 594,
     "registered_info_api_bytes": 291647,
     "registered_extent_mismatches": 0,
@@ -18,11 +18,12 @@
     "state_reader_fdes": 21,
     "response_wrapper_fdes": 53,
     "response_serializer_fdes": 53,
-    "src_cited_fdes": 132,
-    "src_cited_unreached_fdes": 5,
+    "src_cited_fdes": 129,
+    "src_cited_unreached_fdes": 6,
     "src_cited_unreached": [
       "0x22b45c0",
       "0x22b5990",
+      "0x2504af0",
       "0x2a88650",
       "0x2ebafd0",
       "0x2f01c60"
@@ -41,9 +42,15 @@
       "0x2a59160",
       "0x2a5ac50"
     ],
-    "unified_owned_fdes": 684,
-    "unified_owned_bytes": 514660,
-    "owned_nonpanic_fdes": 553,
+    "owner_moved_fdes": 3,
+    "owner_moved": {
+      "0x29837a0": "evm",
+      "0x2aeaef0": "node-runtime",
+      "0x2cb6500": "node-runtime"
+    },
+    "unified_owned_fdes": 681,
+    "unified_owned_bytes": 468703,
+    "owned_nonpanic_fdes": 552,
     "registered_elsewhere_fdes": 89,
     "registered_elsewhere_bytes": 124565,
     "registered_elsewhere_by_component": {
@@ -55,7 +62,7 @@
       "risk": 3,
       "staking": 1
     },
-    "total_inventory_rows": 773
+    "total_inventory_rows": 770
   },
   "implementation_paths_checked": [
     "src/info-api",
@@ -190,27 +197,26 @@
   },
   "info_response_dispatch_entries": 55,
   "call_graph": {
-    "internal_e8_edges": 291,
+    "internal_e8_edges": 286,
     "outbound_to_registered_components": {
-      "abci": 14,
+      "abci": 12,
       "action-dispatch": 4,
       "action-wire": 9,
       "assets": 7,
-      "consensus": 7,
       "dex-registry": 15,
       "evm": 17,
       "evm-rpc": 2,
       "exchange": 10,
       "fees": 7,
-      "foundation": 1280,
-      "node-runtime": 36,
+      "foundation": 1229,
+      "node-runtime": 5,
       "orderbook": 10,
       "risk": 11,
       "staking": 1,
-      "storage": 22,
-      "transport": 12,
+      "storage": 18,
+      "transport": 4,
       "vaults": 1
     },
-    "distinct_uncompared_outbound_callees": 98
+    "distinct_uncompared_outbound_callees": 60
   }
 }
