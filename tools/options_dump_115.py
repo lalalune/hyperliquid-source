@@ -289,13 +289,57 @@ def bool_str(value):
     return "true" if _byte(value, "bool") != 0 else "false"
 
 
+def _signed_byte(value, name):
+    # 0x60b6870 (`movsbl 0xe9(%rbx),%edx`) and 0x60b6b20
+    # (`movsbl 0xe8(%rbx),%edx`) sign-extend the byte in the cold
+    # unknown_<n> blocks (and 0x60b58c8/0x60b59a0 compare with `jg`).
+    v = _byte(value, name)
+    return v - 0x100 if v >= 0x80 else v
+
+
+def _u32(value, name):
+    return _exact_int(value, name) & 0xFFFFFFFF
+
+
+def _s32(value, name):
+    v = _exact_int(value, name) & 0xFFFFFFFF
+    return v - 0x100000000 if v >= 0x80000000 else v
+
+
+def _u64(value, name):
+    return _exact_int(value, name) & 0xFFFFFFFFFFFFFFFF
+
+
+# The 9 bool-typed %d fields loaded via `movzbl ...(%rbx),%ecx` in 0x60b50c0
+# (see fields.tsv: lines 42, 51, 61, 63, 66, 70, 71, 72, 73).
+BYTE_SCALAR_KEYS = frozenset({
+    "level_compaction_dynamic_level_bytes",
+    "disable_auto_compactions",
+    "compaction_options_fifo.allow_compaction",
+    "inplace_update_support",
+    "memtable_whole_key_filtering",
+    "optimize_filters_for_hits",
+    "paranoid_file_checks",
+    "force_consistency_checks",
+    "report_bg_io_stats",
+})
+
+
 def registry_name(table, value):
-    """A registry byte, or the unknown_<n> fallback the cold blocks build."""
-    value = _byte(value, "registry value")
-    name = table.get(value)
+    """A registry lookup, or the unknown_<n> fallback the cold blocks build.
+
+    CompactionStopStyle (+0x100) is a 32-bit signed int (0x60b5aea `mov`,
+    0x60b6500 cold block); CompactionStyle (+0xe8) and CompactionPri (+0xe9)
+    are signed bytes (`movsbl` at 0x60b6b20 / 0x60b6870).
+    """
+    if table is COMPACTION_STOP_STYLE_NAMES:
+        v = _s32(value, "registry value")
+    else:
+        v = _signed_byte(value, "registry value")
+    name = table.get(v)
     if name is not None:
         return name
-    return f"unknown_{value}"
+    return f"unknown_{v}"
 
 
 def _exact_int(value, name):
@@ -356,7 +400,7 @@ def dump_lines(opts):
             continue
         if line == 44:
             for i, value in enumerate(opts.get(key, [])):
-                out.append(_py_fmt(fmt) % (i, _exact_int(value, key)))
+                out.append(_py_fmt(fmt) % (i, _s32(value, key)))
             continue
         if line == 62:
             out.append(_py_fmt(fmt) % ", ".join(opts.get(key, [])))
@@ -407,11 +451,21 @@ def dump_lines(opts):
                 out.append(fmt % (value or ""))
         else:  # scalar
             if key == "blob_cache_prepopulated":
+                # 0x60b62ae: `cmpb $0x1,0x1e0(%rbx)` tests the low byte.
+                b = _byte(0 if value is None else value, key)
                 out.append(_py_fmt(fmt) % (
-                    "flush only" if _exact_int(value, key) == 1
-                    else "disabled"))
+                    "flush only" if b == 1 else "disabled"))
             elif fmt.endswith("%f"):
                 out.append(_py_fmt(fmt) % _exact_number(value, key))
+            elif key in BYTE_SCALAR_KEYS:
+                b = _byte(0 if value is None else value, key)
+                out.append(_py_fmt(fmt) % b)
+            elif fmt.endswith("%u"):
+                out.append(_py_fmt(fmt) % _u32(value, key))
+            elif fmt.endswith("%lu") or fmt.endswith("%zu"):
+                out.append(_py_fmt(fmt) % _u64(value, key))
+            elif fmt.endswith("%d"):
+                out.append(_py_fmt(fmt) % _s32(value, key))
             else:
                 out.append(_py_fmt(fmt) % _exact_int(value, key))
     return out

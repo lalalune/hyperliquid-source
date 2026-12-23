@@ -83,8 +83,13 @@ class TestByteWidthReads(unittest.TestCase):
             "kCompactionStyleUniversal")
         self.assertEqual(model.registry_name(
             model.COMPACTION_STYLE_NAMES, 300), "unknown_44")
+        # 0x60b6b20 / 0x60b6870 use movsbl: high-bit bytes format as signed int8.
         self.assertEqual(model.registry_name(
-            model.COMPACTION_STYLE_NAMES, -1), "unknown_255")
+            model.COMPACTION_STYLE_NAMES, -1), "unknown_-1")
+        self.assertEqual(model.registry_name(
+            model.COMPACTION_STYLE_NAMES, 0xFF), "unknown_-1")
+        self.assertEqual(model.registry_name(
+            model.COMPACTION_PRI_NAMES, 0x80), "unknown_-128")
 
     def test_bool_reads_byte_width(self):
         self.assertEqual(model.bool_str(256), "false")
@@ -129,11 +134,12 @@ class TestByteWidthReads(unittest.TestCase):
             self.assertEqual(
                 model.bool_str(value),
                 "true" if value else "false")
+            signed_v = value - 0x100 if value >= 0x80 else value
             self.assertEqual(
                 model.registry_name(
                     model.COMPACTION_STYLE_NAMES, value),
                 model.COMPACTION_STYLE_NAMES.get(
-                    value, "unknown_%d" % value))
+                    signed_v, "unknown_%d" % signed_v))
 
 
 class TestHelperGate(unittest.TestCase):
@@ -267,6 +273,45 @@ class TestDumpLines(unittest.TestCase):
             {"blob_cache": "C", "compression_per_level": [7, 0, 1],
              "max_bytes_for_level_multiplier_additional": [1, 2]})
         self.assertEqual(len(full), 94)
+
+
+    def test_stop_style_is_signed_i32_and_scalar_c_widths(self):
+        # 0x60b5aea (`mov 0x100(%rbx),%edi`) + 0x60b6500 cold block:
+        # stop_style is a 32-bit signed int, not a byte.
+        self.assertEqual(
+            model.registry_name(model.COMPACTION_STOP_STYLE_NAMES, 0x100),
+            "unknown_256")
+        self.assertEqual(
+            model.registry_name(model.COMPACTION_STOP_STYLE_NAMES, -1),
+            "unknown_-1")
+        lines = model.dump_lines({
+            "compaction_options_universal.stop_style": 0x100,
+            "compaction_style": 0xFF,
+            "disable_auto_compactions": -1,
+            "max_write_buffer_number": 0x1_0000_0007,
+            "compression_opts.max_dict_bytes": -1,
+            "write_buffer_size": -1,
+            "max_bytes_for_level_multiplier_additional": [0xFFFFFFFF],
+            "blob_cache": "C",
+            "blob_cache_prepopulated": 0x101,
+        })
+        self.assertIn(
+            "Options.compaction_options_universal.stop_style: unknown_256",
+            lines)
+        self.assertIn("Options.compaction_style: unknown_-1", lines)
+        # movzbl 0x2b0(%rbx),%ecx -> 255
+        self.assertIn("Options.disable_auto_compactions: 255", lines)
+        # signed 32-bit %d
+        self.assertIn("Options.max_write_buffer_number: 7", lines)
+        self.assertIn(
+            "Options.max_bytes_for_level_multiplier_addtl[0]: -1", lines)
+        # unsigned 32-bit %u and unsigned 64-bit %zu
+        self.assertIn(
+            "Options.compression_opts.max_dict_bytes: 4294967295", lines)
+        self.assertIn(
+            "Options.write_buffer_size: 18446744073709551615", lines)
+        # cmpb $0x1, 0x1e0(%rbx) -> low byte 1 => flush only
+        self.assertIn("blob_cache prepopulated: flush only", lines)
 
 
 class TestFieldTableSync(unittest.TestCase):
