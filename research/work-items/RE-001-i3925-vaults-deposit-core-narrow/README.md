@@ -71,6 +71,17 @@ reconstructions.
 
 ## Next
 
-The last tail: find why node 115 keeps the U2b and U45 tails apart (both are `mov QWORD PTR [rdi],rbx; jmp` to the
-epilogue, a two-instruction common tail, below the default tail-merge length; probably they were not both return
-blocks when the tails were compared). `-print-after=branch-folder` on the final harness is the next diagnostic.
+The last tail (scratch diagnostics on the final harness, not replayed; inference where marked):
+
+- Before branch folding (`-print-before=branch-folder`), the U2b and U45 exits are separate blocks that both end in
+  `MOV64mr [rdi], rbx; JMP return`: a common tail of one instruction plus the branch, below the default merge length.
+- In the IR block order the return block follows a noreturn `core::option::unwrap_failed` block (the follower-row
+  `unwrap()` after `add_deposit`). Because nothing can fall through into the return block, `OptimizeBlock` moves the
+  U45 block in front of it; U45 is then the fall-through predecessor and its tail is merged with U2b at any length.
+- Inference: in node 115 the block before the return block could fall through (or U45 was not moved), so the two tails
+  stayed apart. The fix is a source form that changes where the unwrap panic block sits in the IR order. A base-crate
+  helper for the row lookup is not inlined (2,524 B), so it is not that.
+- The Location records the node 115 calls pass (decoded from .rela.dyn by locations.py, output in offline.log): the row unwrap is
+  `l1/src/vault/mod.rs:401:58`, the leader-share `ratio_pair` call `l1/src/vault/mod.rs:382:34`, the amount conversion
+  `l1/src/qtys/mod.rs:847`, the saturating balance updates `l1/src/qtys/mod.rs:833/834` and
+  `l1/src/qtys/impl_ntl.rs:26/70`. So the transfer arithmetic sits in quantity-type methods, not in vault/mod.rs.
