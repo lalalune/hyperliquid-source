@@ -30,6 +30,7 @@ use exchange::trading::OrderError;
 use action_dispatch::accounts::builder_fee;
 use action_dispatch::builder_approval::{self, Status};
 use action_dispatch::display_name_state::{self, Status as NameStatus};
+use action_dispatch::referral_code;
 use action_dispatch::selection::DispatchError;
 use bridge::{Bridge2State, canonical_bridge2_address};
 use chrono::{DateTime, Datelike, Timelike};
@@ -139,6 +140,7 @@ enum Step {
     SubAccountSpotSend(spot_send::SubAccountSend),
     BigBlocks(bool),
     DisplayName(String),
+    RegisterReferrer(String),
     DustingOptOut(bool),
     ApproveAgent { agent: Address, name: Option<String> },
     Leverage(leverage::Request),
@@ -426,6 +428,10 @@ pub(crate) fn plan(
                 Some(L1Action::EvmUserModify { using_big_blocks }) => Step::BigBlocks(using_big_blocks),
                 _ => return Err(refuse("malformed")),
             },
+            ("registerReferrer", _) => match body.l1_action() {
+                Some(L1Action::RegisterReferrer { code }) => Step::RegisterReferrer(code.to_owned()),
+                _ => return Err(refuse("malformed")),
+            },
             ("setDisplayName", _) => match body.l1_action() {
                 Some(L1Action::SetDisplayName { display_name }) => Step::DisplayName(display_name.to_owned()),
                 _ => return Err(refuse("malformed")),
@@ -643,7 +649,7 @@ impl Plan {
             })
             .collect::<Result<Vec<_>, String>>()?;
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -653,6 +659,8 @@ impl Plan {
             if new_bucket {
                 schedule_cancel::expire(scheduled_cancels, venue, books, previous_ms, time_ms)?;
             }
+            // A registration sees fee credits from earlier fills in this very block.
+            std::mem::swap(venue.live.referrals(), referrals);
             let mut state = State {
                 time_ms,
                 replay,
@@ -686,7 +694,9 @@ impl Plan {
             let run = |(index, (who, action)): (usize, (Result<Who, u16>, Planned))| {
                 action.run(who, clock, &mut state).map_err(|reason| format!("action {index}: {reason}"))
             };
-            let results = actions.into_iter().enumerate().map(run).collect::<Result<_, _>>()?;
+            let results = actions.into_iter().enumerate().map(run).collect::<Result<_, _>>();
+            std::mem::swap(state.venue.live.referrals(), referrals);
+            let results = results?;
             // #115 cancels those of the market. Stored ones do not name it.
             if triggers.iter().any(|order| state.venue.live.closed.contains(&order.user)) {
                 return Err("trigger orders of a closed position are not implemented".into());
@@ -959,6 +969,7 @@ impl Planned {
             | Step::SubAccountSpotSend(_)
             | Step::BigBlocks(_)
             | Step::DisplayName(_)
+            | Step::RegisterReferrer(_)
             | Step::DustingOptOut(_)
             | Step::ApproveAgent { .. }
             | Step::Leverage(_)
@@ -1126,6 +1137,11 @@ impl Planned {
                 if on { users.insert(signer) } else { users.remove(&signer) };
                 ActionResult::Applied
             }
+            Step::RegisterReferrer(code) => {
+                // 0x285c730 tests the string length before 0x3c193d0 can read the fee row.
+                let reply = referral_code::register(state.venue.live.referrals(), signer, &code);
+                reply.error.map_or(ActionResult::Applied, ActionResult::Rejected)
+            }
             Step::DisplayName(name) if name.len() > MAX_TEXT => ActionResult::Rejected(TAG_TOO_LONG),
             Step::DisplayName(name) => {
                 match display_name_state::set_name(&mut state.settings.names, signer, name) {
@@ -1291,6 +1307,8 @@ impl ReplayLedger {
 
 #[cfg(test)]
 mod tests {
+    mod register_referrer;
+
     use super::*;
     use crate::fee_tiers::FeeTiers;
     use crate::funding::Funding;
@@ -1381,7 +1399,7 @@ mod tests {
         ledgers
     }
 
-    /// One block. The steps that only a known user may sign are `BigBlocks` here.
+    /// One block with the known-user checks used by the fixtures below.
     fn at(ledgers: &mut Ledgers, time_ms: u64, rows: Vec<(Address, u64, Step)>) -> Vec<ActionResult> {
         try_at(ledgers, time_ms, rows).unwrap()
     }
@@ -1399,7 +1417,7 @@ mod tests {
                 expires_after: None,
             },
             signer: Ok(signer),
-            known_user: matches!(step, Step::BigBlocks(_)),
+            known_user: matches!(step, Step::BigBlocks(_) | Step::RegisterReferrer(_)),
             named: None,
             step,
         };

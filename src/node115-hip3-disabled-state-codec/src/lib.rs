@@ -171,3 +171,138 @@ impl DisabledState {
         }
     }
 }
+
+/// JSON positions use a one-based line and a byte offset since the last LF.
+/// A decoder may supply line zero to request position repair.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Located<E> {
+    pub error: KeyError<E>,
+    pub line: usize,
+    pub column: usize,
+}
+
+impl<E> Located<E> {
+    fn at(error: KeyError<E>, prefix: &[u8]) -> alloc::boxed::Box<Self> {
+        let mut line = 1;
+        let mut column = 0;
+        for &byte in prefix {
+            if byte == b'\n' {
+                line += 1;
+                column = 0;
+            } else {
+                column += 1;
+            }
+        }
+        alloc::boxed::Box::new(Self {
+            error,
+            line,
+            column,
+        })
+    }
+
+    fn repair(self: alloc::boxed::Box<Self>, prefix: &[u8]) -> alloc::boxed::Box<Self> {
+        if self.line != 0 {
+            return self;
+        }
+        Self::at(self.error, prefix)
+    }
+}
+
+impl DisabledState {
+    /// Read a key using an absolute byte cursor in the original document.
+    /// Start just after the opening brace. The decoder must leave a suffix
+    /// of its input and can return an already positioned string error.
+    pub fn read_json_key_at<'a, S: AsRef<str>, E>(
+        input: &'a [u8],
+        cursor: &mut usize,
+        decode: impl FnOnce(&mut &'a [u8]) -> Result<S, alloc::boxed::Box<Located<E>>>,
+    ) -> Result<Self, alloc::boxed::Box<Located<E>>> {
+        let mut rest = &input[*cursor..];
+        let result = Self::read_json_key(&mut rest, decode);
+        *cursor = input.len() - rest.len();
+        let consumed = &input[..*cursor];
+        result.map_err(|error| {
+            let syntax = match error {
+                KeyError::String(e) => return e.repair(consumed),
+                KeyError::Unknown(e) => return Located::at(KeyError::Unknown(e), consumed),
+                KeyError::Eof => KeyError::Eof,
+                KeyError::ClosingBrace => KeyError::ClosingBrace,
+                KeyError::ExpectedQuote => KeyError::ExpectedQuote,
+                KeyError::ExpectedColon => KeyError::ExpectedColon,
+            };
+            Located::at(syntax, &input[..(*cursor + 1).min(input.len())])
+        })
+    }
+}
+
+/// Failures in the string portion of a disabled-state JSON key.
+#[derive(Debug, PartialEq, Eq)]
+pub enum StringError<E> {
+    Eof,
+    Control,
+    InvalidEscape,
+    Unicode(E),
+}
+
+impl DisabledState {
+    /// Read a key in a UTF-8 document. The Unicode callback receives the
+    /// suffix after each backslash-u and must leave the unconsumed suffix.
+    /// The byte cursor must begin just after the opening brace.
+    pub fn read_json_key_str<'a, E>(
+        input: &'a str,
+        cursor: &mut usize,
+        mut unicode: impl FnMut(&mut &'a str) -> Result<char, E>,
+    ) -> Result<Self, alloc::boxed::Box<Located<StringError<E>>>> {
+        use alloc::{borrow::Cow, string::String};
+        Self::read_json_key_at(input.as_bytes(), cursor, |rest| {
+            let mut scratch = String::new();
+            let failure = |kind, left: usize| {
+                Located::at(
+                    KeyError::String(kind),
+                    &input.as_bytes()[..input.len() - left],
+                )
+            };
+            loop {
+                let text = &input[input.len() - rest.len()..];
+                let Some(n) = rest
+                    .iter()
+                    .position(|&b| matches!(b, 0..=31 | b'"' | b'\\'))
+                else {
+                    *rest = &[];
+                    return Err(failure(StringError::Eof, rest.len()));
+                };
+                let chunk = &text[..n];
+                let stop = rest[n];
+                *rest = &rest[n + 1..];
+                match stop {
+                    b'"' if scratch.is_empty() => return Ok(Cow::Borrowed(chunk)),
+                    b'"' => {
+                        scratch.push_str(chunk);
+                        return Ok(Cow::Owned(scratch));
+                    }
+                    b'\\' => scratch.push_str(chunk),
+                    _ => return Err(failure(StringError::Control, rest.len())),
+                }
+                let Some((&escape, tail)) = rest.split_first() else {
+                    return Err(failure(StringError::Eof, rest.len()));
+                };
+                *rest = tail;
+                scratch.push(match escape {
+                    b'"' | b'/' | b'\\' => escape as char,
+                    b'b' => '\x08',
+                    b'f' => '\x0c',
+                    b'n' => '\n',
+                    b'r' => '\r',
+                    b't' => '\t',
+                    b'u' => {
+                        let mut after = &input[input.len() - tail.len()..];
+                        let result = unicode(&mut after);
+                        *rest = after.as_bytes();
+                        result.map_err(|e| failure(StringError::Unicode(e), rest.len()))?
+                    }
+                    _ => return Err(failure(StringError::InvalidEscape, rest.len())),
+                });
+            }
+        })
+    }
+}

@@ -1,0 +1,242 @@
+RE-002-node115-i11387-pair-b | #11387 | offline from repository root
+c4db87ea0eec8e557ab3191dcd55b63777366089
+Linux x86_64
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU c++filt (GNU Binutils) 2.47
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+d8797e0695280d36bf6db3f649aeeccc9e0f7ef8b9b2408f51242b2dd57cd2b6  research/work-items/RE-002-node115-i11387-pair-b/build.sh
+195ebc69973ba223a4bff043026f7e4ca0896289549e47960c0d10ce0f5c20df  research/work-items/RE-002-node115-i11387-pair-b/probe.rs
+c1520fbe6b7f87cfafa23ff911357df970a085966001894a1bcdb20aa8a6bafa  research/work-items/RE-002-node115-i11387-pair-b/verify.py
+64196606712ce2c74ca3a9e9dd073b50741a85a9348b1bd6eb3832b1b4205952  research/work-items/RE-002-node115-i11387-pair-b/records.json
+7180922b58065b40af18735596b9aa4266b81d8093c5768bce8115d62fe081a7  src/node115-risk-outcome-rmp/Cargo.lock
+a5fc09d2d10d4347301764f07ea21dd0f535a5dca2f388a54fa2a6431d643120  src/node115-risk-outcome-rmp/Cargo.toml
+d799a8e5c67587ad49031b4c6e15e3d1fe0d24c40ad43ff8e8c8e36df930d883  src/hl-node/Cargo.lock
+7699435b629a8b80003582b8da537ab1e8cfa843af4e6f0a547c3570cbcaeb74  research/work-items/RE-002-i11389-log-noplogger/extract.py
+2b341baa22066abc51c3bcd32a8e84e20dfec6b06a8915e228087106357eadd3  src/node115-risk-outcome-rmp/vendor/impl-serde-0.4.0/CHANGELOG.md
+de1d17540681f5f7c5ea6e3360e33279d0b2aa5569612a40c176d5ae486719f5  src/node115-risk-outcome-rmp/vendor/primitive-types-0.12.2/CHANGELOG.md
+a3ba8139eebaa5bec5ff2185d2688a8552e8014a397ef130af523be09b239909  /usr/lib/libjemalloc.so
+p=research/work-items/RE-002-node115-i11387-pair-b
+w=work/i11387-pair-b
+Two sequential fresh cargo builds. Selected build output and replay of each object set below.
+$ bash "$p/build.sh" > "$w/a.dir" 2> "$w/a.log"
+      1    Compiling serde v1.0.229
+      1 warning: struct `MarkerWriteError` is never constructed
+      1 warning: `rmp` (lib) generated 1 warning
+      1    Compiling impl-serde v0.4.0
+      1    Compiling primitive-types v0.12.2
+      6 warning: unexpected `cfg` condition value: `dev`
+      1 warning: `primitive-types` (lib) generated 6 warnings
+      1    Compiling tikv-jemallocator v0.6.0
+      1 warning: unexpected `cfg` condition value: `mipsel`
+      1 warning: unexpected `cfg` condition value: `powerpc64le`
+      1 warning: `tikv-jemallocator` (lib) generated 2 warnings
+      1    Compiling rmp-serde v1.3.0
+      1     Finished `release` profile [optimized] target(s) in 25.21s
+$ python3 -B "$p/verify.py" "$(cat "$w/a.dir")" > "$w/a.json"
+64196606712ce2c74ca3a9e9dd073b50741a85a9348b1bd6eb3832b1b4205952  work/i11387-pair-b/a.json
+$ cmp "$p/records.json" "$w/a.json"
+PASS full object extraction, sparse indices, archives and byte-identical record
+$ bash "$p/build.sh" > "$w/b.dir" 2> "$w/b.log"
+      1    Compiling serde v1.0.229
+      1 warning: struct `MarkerWriteError` is never constructed
+      1 warning: `rmp` (lib) generated 1 warning
+      1    Compiling impl-serde v0.4.0
+      1    Compiling primitive-types v0.12.2
+      6 warning: unexpected `cfg` condition value: `dev`
+      1 warning: `primitive-types` (lib) generated 6 warnings
+      1    Compiling tikv-jemallocator v0.6.0
+      1 warning: unexpected `cfg` condition value: `mipsel`
+      1 warning: unexpected `cfg` condition value: `powerpc64le`
+      1 warning: `tikv-jemallocator` (lib) generated 2 warnings
+      1    Compiling rmp-serde v1.3.0
+      1     Finished `release` profile [optimized] target(s) in 18.49s
+$ python3 -B "$p/verify.py" "$(cat "$w/b.dir")" > "$w/b.json"
+64196606712ce2c74ca3a9e9dd073b50741a85a9348b1bd6eb3832b1b4205952  work/i11387-pair-b/b.json
+$ cmp "$p/records.json" "$w/b.json"
+PASS full object extraction, sparse indices, archives and byte-identical record
+$ python3 -B "$p/verify.py"
+RE-002 #11387 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1feed00 extent 503 raw 436 fixed 431 fields 18
+0x26fa180 extent 288 raw 248 fixed 248 fields 10
+0x285fb20 extent 251 raw 235 fixed 235 fields 4
+0x2eabce0 extent 496 raw 472 fixed 472 fields 6
+PASS four full FDEs, seven Locations, four switch slots, rejected mutations 46
+Public pairs conditional on the observed edge [['0.12.1', '0.4.0'], ['0.12.2', '0.4.0']] hl-node lock {'primitive-types': [], 'impl-serde': ['0.4.0']}
+$ readelf -wf artifacts/node/115/hl-node | grep -E "pc=0+(285fb20|1feed00|26fa180|2eabce0|20c5820)\."
+0009fe20 0000000000000034 0009fe24 FDE cie=00000000 pc=00000000026fa180..00000000026fa2a0
+000bbafc 000000000000002c 000bbb00 FDE cie=00000000 pc=000000000285fb20..000000000285fc1b
+000f7f78 0000000000000048 000f7f7c FDE cie=00000000 pc=0000000002eabce0..0000000002eabed0
+00425f54 000000000000003c 0008f82c FDE cie=0039672c pc=0000000001feed00..0000000001feeef7
+0042c118 0000000000000050 000959f0 FDE cie=0039672c pc=00000000020c5820..00000000020c68d4
+$ objdump -d -Mintel --start-address=0x20c612b --stop-address=0x20c6130 artifacts/node/115/hl-node | sed -E 's/ <.*$//'
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000020c612b
+ 20c612b:	e8 f0 99 79 00       	call   285fb20
+$ objdump -d -Mintel --start-address=0x285fb20 --stop-address=0x285fb7a artifacts/node/115/hl-node | sed -E 's/ <.*$//'
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000285fb20
+ 285fb20:	41 56                	push   r14
+ 285fb22:	53                   	push   rbx
+ 285fb23:	48 83 ec 68          	sub    rsp,0x68
+ 285fb27:	48 89 fb             	mov    rbx,rdi
+ 285fb2a:	0f 57 c0             	xorps  xmm0,xmm0
+ 285fb2d:	0f 29 44 24 50       	movaps XMMWORD PTR [rsp+0x50],xmm0
+ 285fb32:	0f 29 44 24 40       	movaps XMMWORD PTR [rsp+0x40],xmm0
+ 285fb37:	48 8d 44 24 40       	lea    rax,[rsp+0x40]
+ 285fb3c:	48 89 44 24 28       	mov    QWORD PTR [rsp+0x28],rax
+ 285fb41:	48 c7 44 24 30 20 00 	mov    QWORD PTR [rsp+0x30],0x20
+ 285fb48:	00 00 
+ 285fb4a:	48 c7 44 24 38 00 00 	mov    QWORD PTR [rsp+0x38],0x0
+ 285fb51:	00 00 
+ 285fb53:	49 89 e6             	mov    r14,rsp
+ 285fb56:	48 8d 54 24 28       	lea    rdx,[rsp+0x28]
+ 285fb5b:	4c 89 f7             	mov    rdi,r14
+ 285fb5e:	e8 9d f1 78 ff       	call   1feed00
+ 285fb63:	0f b6 04 24          	movzx  eax,BYTE PTR [rsp]
+ 285fb67:	3c 09                	cmp    al,0x9
+ 285fb69:	75 63                	jne    285fbce
+ 285fb6b:	48 8b 54 24 08       	mov    rdx,QWORD PTR [rsp+0x8]
+ 285fb70:	48 83 fa 21          	cmp    rdx,0x21
+ 285fb74:	0f 83 8a 00 00 00    	jae    285fc04
+$ objdump -d -Mintel --start-address=0x1feed00 --stop-address=0x1feee59 artifacts/node/115/hl-node | sed -E 's/ <.*$//'
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000001feed00
+ 1feed00:	41 57                	push   r15
+ 1feed02:	41 56                	push   r14
+ 1feed04:	41 54                	push   r12
+ 1feed06:	53                   	push   rbx
+ 1feed07:	48 83 ec 18          	sub    rsp,0x18
+ 1feed0b:	49 89 f6             	mov    r14,rsi
+ 1feed0e:	48 89 fb             	mov    rbx,rdi
+ 1feed11:	0f b6 06             	movzx  eax,BYTE PTR [rsi]
+ 1feed14:	83 c0 f4             	add    eax,0xfffffff4
+ 1feed17:	83 f8 03             	cmp    eax,0x3
+ 1feed1a:	0f 87 8a 01 00 00    	ja     1feeeaa
+ 1feed20:	48 8d 0d 45 cb 5e fe 	lea    rcx,[rip+0xfffffffffe5ecb45]        # 5db86c
+ 1feed27:	48 63 04 81          	movsxd rax,DWORD PTR [rcx+rax*4]
+ 1feed2b:	48 01 c8             	add    rax,rcx
+ 1feed2e:	ff e0                	jmp    rax
+ 1feed30:	4d 8b 7e 08          	mov    r15,QWORD PTR [r14+0x8]
+ 1feed34:	4d 8b 66 10          	mov    r12,QWORD PTR [r14+0x10]
+ 1feed38:	49 8b 4e 18          	mov    rcx,QWORD PTR [r14+0x18]
+ 1feed3c:	48 8b 42 10          	mov    rax,QWORD PTR [rdx+0x10]
+ 1feed40:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 1feed45:	0f 10 02             	movups xmm0,XMMWORD PTR [rdx]
+ 1feed48:	0f 29 04 24          	movaps XMMWORD PTR [rsp],xmm0
+ 1feed4c:	48 89 e6             	mov    rsi,rsp
+ 1feed4f:	48 89 df             	mov    rdi,rbx
+ 1feed52:	4c 89 e2             	mov    rdx,r12
+ 1feed55:	e8 26 b4 70 00       	call   26fa180
+ 1feed5a:	e9 c9 00 00 00       	jmp    1feee28
+ 1feed5f:	4d 8b 7e 08          	mov    r15,QWORD PTR [r14+0x8]
+ 1feed63:	4d 8b 66 10          	mov    r12,QWORD PTR [r14+0x10]
+ 1feed67:	4d 8b 76 18          	mov    r14,QWORD PTR [r14+0x18]
+ 1feed6b:	0f 10 02             	movups xmm0,XMMWORD PTR [rdx]
+ 1feed6e:	0f 29 04 24          	movaps XMMWORD PTR [rsp],xmm0
+ 1feed72:	48 8b 42 10          	mov    rax,QWORD PTR [rdx+0x10]
+ 1feed76:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 1feed7b:	48 8b 3c 24          	mov    rdi,QWORD PTR [rsp]
+ 1feed7f:	48 85 ff             	test   rdi,rdi
+ 1feed82:	0f 84 81 00 00 00    	je     1feee09
+ 1feed88:	4c 3b 74 24 10       	cmp    r14,QWORD PTR [rsp+0x10]
+ 1feed8d:	0f 97 c0             	seta   al
+ 1feed90:	4c 3b 74 24 08       	cmp    r14,QWORD PTR [rsp+0x8]
+ 1feed95:	0f 87 d5 00 00 00    	ja     1feee70
+ 1feed9b:	84 c0                	test   al,al
+ 1feed9d:	75 76                	jne    1feee15
+ 1feed9f:	e9 d2 00 00 00       	jmp    1feee76
+ 1feeda4:	49 8b 76 08          	mov    rsi,QWORD PTR [r14+0x8]
+ 1feeda8:	4d 8b 7e 10          	mov    r15,QWORD PTR [r14+0x10]
+ 1feedac:	0f 10 02             	movups xmm0,XMMWORD PTR [rdx]
+ 1feedaf:	0f 29 04 24          	movaps XMMWORD PTR [rsp],xmm0
+ 1feedb3:	48 8b 42 10          	mov    rax,QWORD PTR [rdx+0x10]
+ 1feedb7:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 1feedbc:	48 8b 3c 24          	mov    rdi,QWORD PTR [rsp]
+ 1feedc0:	48 85 ff             	test   rdi,rdi
+ 1feedc3:	74 78                	je     1feee3d
+ 1feedc5:	4c 3b 7c 24 10       	cmp    r15,QWORD PTR [rsp+0x10]
+ 1feedca:	0f 97 c0             	seta   al
+ 1feedcd:	4c 3b 7c 24 08       	cmp    r15,QWORD PTR [rsp+0x8]
+ 1feedd2:	0f 87 b5 00 00 00    	ja     1feee8d
+ 1feedd8:	84 c0                	test   al,al
+ 1feedda:	75 6d                	jne    1feee49
+ 1feeddc:	e9 b2 00 00 00       	jmp    1feee93
+ 1feede1:	49 8b 46 08          	mov    rax,QWORD PTR [r14+0x8]
+ 1feede5:	49 8b 4e 10          	mov    rcx,QWORD PTR [r14+0x10]
+ 1feede9:	48 8b 72 10          	mov    rsi,QWORD PTR [rdx+0x10]
+ 1feeded:	48 89 74 24 10       	mov    QWORD PTR [rsp+0x10],rsi
+ 1feedf2:	0f 10 02             	movups xmm0,XMMWORD PTR [rdx]
+ 1feedf5:	0f 29 04 24          	movaps XMMWORD PTR [rsp],xmm0
+ 1feedf9:	48 89 e6             	mov    rsi,rsp
+ 1feedfc:	48 89 df             	mov    rdi,rbx
+ 1feedff:	48 89 c2             	mov    rdx,rax
+ 1feee02:	e8 79 b3 70 00       	call   26fa180
+ 1feee07:	eb 50                	jmp    1feee59
+ 1feee09:	4c 3b 74 24 10       	cmp    r14,QWORD PTR [rsp+0x10]
+ 1feee0e:	75 66                	jne    1feee76
+ 1feee10:	48 8b 7c 24 08       	mov    rdi,QWORD PTR [rsp+0x8]
+ 1feee15:	4c 89 e6             	mov    rsi,r12
+ 1feee18:	4c 89 f2             	mov    rdx,r14
+ 1feee1b:	ff 15 e7 06 4f 04    	call   QWORD PTR [rip+0x44f06e7]        # 64df508
+ 1feee21:	4c 89 73 08          	mov    QWORD PTR [rbx+0x8],r14
+ 1feee25:	c6 03 09             	mov    BYTE PTR [rbx],0x9
+ 1feee28:	4d 85 ff             	test   r15,r15
+ 1feee2b:	74 34                	je     1feee61
+ 1feee2d:	4c 89 e7             	mov    rdi,r12
+ 1feee30:	4c 89 fe             	mov    rsi,r15
+ 1feee33:	31 d2                	xor    edx,edx
+ 1feee35:	ff 15 65 06 4f 04    	call   QWORD PTR [rip+0x44f0665]        # 64df4a0
+ 1feee3b:	eb 24                	jmp    1feee61
+ 1feee3d:	4c 3b 7c 24 10       	cmp    r15,QWORD PTR [rsp+0x10]
+ 1feee42:	75 4f                	jne    1feee93
+ 1feee44:	48 8b 7c 24 08       	mov    rdi,QWORD PTR [rsp+0x8]
+ 1feee49:	4c 89 fa             	mov    rdx,r15
+ 1feee4c:	ff 15 b6 06 4f 04    	call   QWORD PTR [rip+0x44f06b6]        # 64df508
+ 1feee52:	4c 89 7b 08          	mov    QWORD PTR [rbx+0x8],r15
+ 1feee56:	c6 03 09             	mov    BYTE PTR [rbx],0x9
+$ objdump -d -Mintel --start-address=0x26fa218 --stop-address=0x26fa21e artifacts/node/115/hl-node | sed -E 's/ <.*$//'
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000026fa218
+ 26fa218:	ff 15 b2 69 de 03    	call   QWORD PTR [rip+0x3de69b2]        # 64e0bd0
+Pilot extent controls (unlinked post-ThinLTO symbols only).
+$ nm -S -C "$w/."/probe.probe.*rcgu.o | grep -E '^0.*(deserialize_str|visit_str::|U256 as serde_core::de::Deserialize>)'
+0000000000000000 00000000000001e6 T <serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_str::<impl_serde::serialize::deserialize_check_len::Visitor>
+0000000000000000 0000000000000120 T <impl_serde::serialize::deserialize_check_len::Visitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error>
+0000000000000000 00000000000000fb T <primitive_types::U256 as serde_core::de::Deserialize>::deserialize::<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error>>
+$ nm -S -C "$w/one"/probe.probe.*rcgu.o | grep -E '^0.*(deserialize_str|visit_str::|U256 as serde_core::de::Deserialize>)'
+0000000000000000 00000000000000ee t <impl_serde::serialize::deserialize_check_len::Visitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error>
+0000000000000000 00000000000000fb t <primitive_types::U256 as serde_core::de::Deserialize>::deserialize::<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error>>
+0000000000000000 00000000000001d6 t <serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_str::<impl_serde::serialize::deserialize_check_len::Visitor>
+$ nm -S -C "$w/jem"/probe.probe.*rcgu.o | grep -E '^0.*(deserialize_str|visit_str::|U256 as serde_core::de::Deserialize>)'
+0000000000000000 00000000000001f0 T <serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_str::<impl_serde::serialize::deserialize_check_len::Visitor>
+0000000000000000 0000000000000120 T <impl_serde::serialize::deserialize_check_len::Visitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error>
+0000000000000000 00000000000000fb T <primitive_types::U256 as serde_core::de::Deserialize>::deserialize::<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error>>

@@ -133,7 +133,20 @@ fn classify(error: &anyhow::Error) -> Vec<String> {
 
 #[test]
 fn frame_readers_match_the_115_poll_replay() {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(VECTORS);
+    compare_polls(VECTORS, 62, 41_150);
+}
+
+#[test]
+fn terminal_read_beats_elapsed_timer_after_suspension() {
+    compare_polls(
+        "../../research/work-items/RE-012-i3911-frame-reader-replay/terminal-race/vectors.tsv",
+        18,
+        41_151,
+    );
+}
+
+fn compare_polls(vectors: &str, count: usize, port: u16) {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(vectors);
     let tsv = std::fs::read_to_string(path).expect("vectors.tsv");
     let mut lines = tsv.lines();
     assert_eq!(
@@ -147,7 +160,10 @@ fn frame_readers_match_the_115_poll_replay() {
         .unwrap();
     let mut checked = 0;
     for (index, line) in lines.enumerate() {
-        let row: Vec<&str> = line.split('\t').collect();
+        let mut row: Vec<&str> = line.split('\t').collect();
+        // The race packet omits empty trailing alert and observer fields.
+        assert!((8..=10).contains(&row.len()));
+        row.resize(10, "");
         assert!(row[0] == "rpc" || row[0] == "listener");
         let col = &row[1..];
         let (case, time_header, desc, limit) = (
@@ -159,7 +175,6 @@ fn frame_readers_match_the_115_poll_replay() {
         let script = Arc::new(Mutex::new(Script::default()));
         // A distinct endpoint per case keeps the shared registry counters apart.
         let ip = Ipv4Addr::new(198, 18, 115, index as u8);
-        let port = 41_150;
         let mut stream = Stream::new(Socket(script.clone()), ip, port);
         let observer = Stream::new((), ip, port);
         let mut alerts = Vec::new();
@@ -245,5 +260,5 @@ fn frame_readers_match_the_115_poll_replay() {
         assert_eq!(lz4, col[8], "{case}: LZ4 counters");
         checked += 1;
     }
-    assert_eq!(checked, 62);
+    assert_eq!(checked, count);
 }

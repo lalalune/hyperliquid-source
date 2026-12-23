@@ -144,3 +144,34 @@ fn parse_and_apply_posix_offset() {
         assert!(PosixOffset::parse(bad.as_bytes(), true).is_none());
     }
 }
+
+#[test]
+fn tzif_footer_boundaries_and_rule_mode() {
+    use node115_base::posix_recurrence::{FooterError::*, PosixOffset};
+    let read = |bytes: &[u8]| PosixOffset::from_tzif_footer(bytes, false);
+    for bytes in [b"\n".as_slice(), b"\n\r\x0c \t\n"] {
+        assert!(read(bytes).unwrap().is_none());
+    }
+    for bytes in [
+        b"".as_slice(),
+        b"\nUTC0",
+        b"UTC0\n",
+        b"\n :UTC0\n",
+        b"\nUTC0\0\n",
+    ] {
+        assert_eq!(read(bytes).unwrap_err(), Framing);
+    }
+    assert_eq!(read(b"\xff").unwrap_err(), Encoding);
+    assert_eq!(read(b"\n\x0b\n").unwrap_err(), Rule);
+    assert!(matches!(
+        read(b"\n EST5\r\n"),
+        Ok(Some(PosixOffset::Fixed(-18000)))
+    ));
+    let extended = b"\nEST5EDT,M3.2.0/-1,M11.1.0/26\n";
+    assert_eq!(read(extended).unwrap_err(), Rule);
+    assert!(
+        PosixOffset::from_tzif_footer(extended, true)
+            .unwrap()
+            .is_some()
+    );
+}

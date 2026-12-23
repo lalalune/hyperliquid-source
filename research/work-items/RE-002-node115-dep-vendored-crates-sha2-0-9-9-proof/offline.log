@@ -1,0 +1,64 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+sha2-0.9.9 4d58a1e1bf39749807d89cf2d98ac2dfa0ff1cb3faa38fbb64dd88ac8013d800 ['src/sha512.rs', 'src/sha512/x86.rs']
+H512 0x946f40 3b721fb05904288533a0c3f44162aa4631530bcfebd22c3e57dbc4994e38f83d GOT 0x64e2148
+Location 0x64c28d8 0x43c1a3 block-buffer-0.9.0/src/lib.rs 132 9
+Location 0x64c2950 0x434f6d sha2-0.9.9/src/sha512.rs 30 9
+Location 0x64c28f0 0x43c1a3 block-buffer-0.9.0/src/lib.rs 214 9
+Location 0x64c2908 0x43c1a3 block-buffer-0.9.0/src/lib.rs 139 38
+Location 0x64c2920 0x43c1a3 block-buffer-0.9.0/src/lib.rs 59 13
+Location 0x64c2938 0x43c1a3 block-buffer-0.9.0/src/lib.rs 58 24
+registry node115-i11389-p20-sha512-engine-5c5f540 catalogue False
+registry node115-i11389-p20-sha512-engine-5c5f670 catalogue False
+registry node115-p01-ed25519-consensus-169bd50 catalogue True
+peer node115-std-16817e0 0x16817e0 raw_equal True
+peer node115-std-1680cbf 0x1680cbf raw_equal True
+peer node115-std-1681da0 0x1681da0 raw_equal True
+peer node115-crypto-overflow-1681e40 0x1681e40 raw_equal True
+peer node115-sha2-dispatch-5c63e10 0x5c63e10 raw_equal True
+peer node115-vendor-168f400 0x168f400 raw_equal True
+peer node115-ovf-vendor-168fc40 0x168fc40 raw_equal True
+peer node115-p01-ed25519-consensus-169bb20 0x169bb20 raw_equal False
+Engine5126finish 0x5c5f540 298
+  +03a R4 -> 0x5c63e10 call
+  +070 R9 -> 0x64df750 call
+  +099 R4 -> 0x5c63e10 call
+  +0b4 R9 -> 0x64df750 call
+  +0d8 R4 -> 0x5c63e10 call
+  +0f4 R2 -> 0x64c2908 lea
+  +104 R9 -> 0x64df570 call
+  +10b R2 -> 0x64c28f0 lea
+  +111 R9 -> 0x64df848 call
+  +118 R2 -> 0x64c28d8 lea
+  +126 R9 -> 0x64df620 call
+  raw unequal 30 offsets 58 59 112 113 114 153 154 180 181 182 216 217 244 245 246 260 261 262 267 268 269 273 274 275 280 281 282 294 295 296 unexplained 0
+  FDE 0xfe02b4 object/target 64 64 equal from +12 52
+Engine5126update 0x5c5f670 308
+  +070 R9 -> 0x64df508 call
+  +080 R2 -> 0x64c2920 lea
+  +086 R9 -> 0x64df520 call
+  +098 R9 -> 0x64df508 call
+  +0b3 R4 -> 0x5c63e10 call
+  +0cd R4 -> 0x5c63e10 call
+  +0f0 R9 -> 0x64df508 call
+  +108 R2 -> 0x64c2938 lea
+  +116 R9 -> 0x64df570 call
+  +11d R2 -> 0x64c2950 lea
+  +123 R9 -> 0x64df520 call
+  +12a R2 -> 0x64c28f0 lea
+  +130 R9 -> 0x64df848 call
+  raw unequal 36 offsets 112 113 114 128 129 130 134 135 136 152 153 154 179 180 205 206 240 241 242 264 265 266 278 279 280 285 286 287 291 292 293 298 299 300 304 306 unexplained 0
+  FDE 0xfe02f4 object/target 64 64 equal from +12 52
+VerificationKey6verify17 0x169bd50 467
+  +069 R9 -> 0x64e2148 mov
+  +0a4 R9 -> 0x64e2150 mov
+  +0c2 R9 -> 0x64df508 mov
+  +11b R4 -> 0x5c5f540 call
+  +198 R4 -> 0x168fc40 call
+  +1ab R4 -> 0x168f400 call
+  +1bd R4 -> 0x169bb20 call
+  raw unequal 28 offsets 105 106 107 108 164 165 166 167 194 195 196 197 283 284 285 286 408 409 410 411 427 428 429 430 445 446 447 448 unexplained 0
+  FDE 0xcc5330 object/target 80 76 equal from +12 64
+update via callee-saved rbx 0x169be05 0x169be2f 0x169be52 finish 0x169be6a
+rejected wrong update GOT field
+rejected corrupt H512
+total raw unequal 94 all 31 equations satisfied

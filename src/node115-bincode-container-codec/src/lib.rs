@@ -743,3 +743,89 @@ pub fn decode_ordered_parent_rows(
     normalize_certificate_rows(&mut rows);
     Ok((prefix, rows))
 }
+
+/// Storage selected by the number of distinct addresses, after compaction.
+/// The variant is inferred from the two collection constructors at 0x2e3c4f4
+/// and 0x2e3c5a8. This enum models their contents, not a stable wire tag.
+#[derive(Debug, PartialEq, Eq)]
+pub enum CertificateMap<T> {
+    Small(std::collections::VecDeque<([u8; 20], T)>),
+    Large(std::collections::BTreeMap<[u8; 20], T>),
+}
+
+impl<T> CertificateMap<T> {
+    fn from_ordered(rows: Vec<([u8; 20], T)>) -> Self {
+        if rows.len() <= 64 {
+            let mut queue = std::collections::VecDeque::from(rows);
+            queue.shrink_to_fit();
+            Self::Small(queue)
+        } else {
+            Self::Large(rows.into_iter().collect())
+        }
+    }
+}
+
+/// Complete the shared certificate. Timeout-specific rows remain unread.
+pub fn decode_parent_certificate(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<(ParentPrefix, CertificateMap<CertificateTail>), DecodeError> {
+    let (prefix, rows) = decode_ordered_parent_rows(decoder)?;
+    let entries = rows.into_iter().map(|row| (row.address, row.tail)).collect();
+    Ok((prefix, CertificateMap::from_ordered(entries)))
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct TimedTail {
+    pub word: u64,
+    pub tail: CertificateTail,
+}
+
+type TimedRow = ([u8; 20], TimedTail);
+const _: () = assert!(core::mem::size_of::<TimedRow>() == 104);
+
+/// 0x2935960 inserts a compact u64 between the address and the shared tail.
+#[inline(never)]
+fn decode_timed_row(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<TimedRow, DecodeError> {
+    let address = decode_row_address(decoder)?;
+    let word = u64::decode(decoder)?;
+    let tail = decode_row_tail(decoder)?;
+    Ok((address, TimedTail { word, tail }))
+}
+
+#[inline(never)]
+fn compact_timed_rows(rows: &mut Vec<TimedRow>) {
+    rows.dedup_by(|later, earlier| {
+        if later.0 == earlier.0 {
+            core::mem::swap(later, earlier);
+            true
+        } else {
+            false
+        }
+    });
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct DecodedParent {
+    pub prefix: ParentPrefix,
+    pub certificate: CertificateMap<CertificateTail>,
+    /// Absent for direct parents. An empty timeout vector is still present.
+    pub timed: Option<CertificateMap<TimedTail>>,
+}
+
+/// Consume through the parent body without touching the next header field.
+pub fn decode_through_parent(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<DecodedParent, DecodeError> {
+    let (prefix, certificate) = decode_parent_certificate(decoder)?;
+    let timed = if prefix.timeout_word.is_some() {
+        let mut rows = decode_vec_with(decoder, decode_timed_row)?;
+        rows.sort_by(|a, b| a.0.cmp(&b.0));
+        compact_timed_rows(&mut rows);
+        Some(CertificateMap::from_ordered(rows))
+    } else {
+        None
+    };
+    Ok(DecodedParent { prefix, certificate, timed })
+}

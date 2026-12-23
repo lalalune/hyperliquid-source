@@ -61,3 +61,40 @@ Calls use supplied outcomes and assume no extra writer mutations. This
 does not resolve virtual targets, arbitrary aliasing, allocator behavior,
 callee internals, relocations, compiled Rust equivalence or whole ELF
 coverage. No gate requested.
+
+## Reaching the missing call
+
+Follow-up on `5fc50301424accfaafd4b80afd001eeec4d3c4c0`, same target and
+toolchain. Run from root with the variables above.
+
+```bash
+python3 -B "$p/branches.py" > work/i18080/branches
+cmp "$p/branches.log" work/i18080/branches
+```
+
+The log compares the digest-checked main model with the static walk, using
+three tracer states (absent, disabled, enabled) and six paths each. The
+enabled route keeps the wrapper. The others take the load at 0x6052990.
+Flush succeeds with null state. The control paths leave SyncInternal
+configured to throw so that an unintended call changes the endpoint.
+Each row also runs with the canary intact and checks the model's two
+writer flags, both call flags and the ordinary or exceptional outcome.
+Receiver labels on intact throws are outside this comparison.
+
+| Route per tracer | SyncInternal entered | Final +0x88 | Final +0x89 | Check VA |
+|---|---|---|---|---|
+| Successful sync | yes | 0 | 0 | 0x6052883 |
+| Sync returns code 5 | yes | 1 | 1 | 0x6052883 |
+| Sync throws | yes | 1 | 0 | 0x60527e9 |
+| Direct I/O | no | 0 | 0 | 0x6052883 |
+| Already clear | no | 0 | 0 | 0x6052883 |
+| Virtual query throws | no | 1 | 0 | 0x60527e9 |
+
+All 18 paired intact controls agree on the fields tested. The baseline
+loses Flush and receiver history in 18/18 bad-canary snapshots and
+SyncInternal history in 9/9 reached calls. In particular the cold
+endpoint alone cannot distinguish which call threw. Preserve the call
+prefix separately from the two writer fields. These are synthetic
+callee outcomes, with no PR implementation execution or live fixture
+changes. The controller can use these paths to check an integrated
+model after repairing the PR manifest. No additional progress gate.
