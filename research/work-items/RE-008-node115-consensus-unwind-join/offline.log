@@ -135,3 +135,21 @@ $ python3 research/work-items/RE-008-node115-consensus-unwind-join/supplement.py
 ('padding', 'equal') 2 windows 398 bytes
 ('not-built', 'padding') 2 windows 779 bytes
 ('not-in-bulk', 'equal') 7 windows 17318 bytes
+
+$ for the five packets: build.sh <out>, then compare.py --objects <packet> <out>
+25 objs
+{"name": "research/work-items/RE-008-i3926-quorum-count-595bc40", "functions": 88, "bound": 56, "new_windows": 1, "new_equal": 1, "seconds": 0, "note": ""}
+410 objs
+{"name": "research/work-items/RE-008-i3926-heartbeat-init-5a71aa0", "functions": 6218, "bound": 4897, "new_windows": 25, "new_equal": 23, "seconds": 0, "note": ""}
+287 objs
+{"name": "research/work-items/RE-008-i3926-heartbeat-pair-5a71d90", "functions": 4507, "bound": 3339, "new_windows": 93, "new_equal": 91, "seconds": 0, "note": ""}
+268 objs
+{"name": "research/work-items/RE-008-i3926-heartbeat-setup-5a71ee0", "functions": 4498, "bound": 3195, "new_windows": 33, "new_equal": 34, "seconds": 0, "note": ""}
+467 objs
+{"name": "research/work-items/RE-008-i3926-heartbeat-joint-5a327a0", "functions": 6618, "bound": 4965, "new_windows": 75, "new_equal": 75, "seconds": 0, "note": ""}
+$ python3 research/work-items/RE-008-node115-consensus-unwind-join/supplement.py  (summary)
+('not-built', 'equal') 35 windows 7126 bytes
+('build-failed', 'equal') 3 windows 215 bytes
+('padding', 'equal') 2 windows 398 bytes
+('not-built', 'padding') 2 windows 779 bytes
+('not-in-bulk', 'equal') 11 windows 20823 bytes
