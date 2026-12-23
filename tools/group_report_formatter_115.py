@@ -27,16 +27,17 @@ packet's records):
   "] max score %.2f" (0x4446c7)
   " (%zu files need compaction)" (0x443873)
 
-The function writes into a 1000-byte caller buffer and returns the
-buffer pointer. This model returns the buffer text. It covers the
-non-truncating regime only: every test keeps the total output well
-under 1000 bytes, so the native snprintf truncation arms (a group
-line whose return is negative or reaches the remaining space, which
-breaks the group loop) are not pinned here; they are recorded as an
-unknown in the packet.
+The function writes into a 1000-byte (0x3e8) caller buffer and returns
+the buffer pointer. This model returns the NUL-terminated buffer text
+(at most 999 bytes), modelling the snprintf truncation at 0x5f6c3d1..
+0x5f6c3d8 (where a group "%d " return >= remaining breaks out with ebp
+unchanged) and the remaining-size cap on the max-score and compaction
+appends; cases where an untruncated snprintf return would make a
+subsequent 1000 - offset size_t underflow raise ValueError.
 """
 
 MASK = (1 << 64) - 1
+BUFFER_SIZE = 1000  # 0x3e8 at 0x5f6c363, 0x5f6c38a, 0x5f6c3f4, 0x5f6c490
 
 
 def _exact(value, name):
@@ -107,6 +108,18 @@ def _fmt_double_2(value):
     return format(_double(value, "double"), ".2f")
 
 
+def _snprintf(buf, offset, text):
+    """Simulate snprintf(buf + offset, 1000 - offset, "%s", text).
+
+    Returns (updated_buf_text, full_untruncated_length). Raises ValueError
+    when offset >= BUFFER_SIZE (native `1000 - offset` size_t underflow).
+    """
+    rem = BUFFER_SIZE - offset
+    if rem <= 0:
+        raise ValueError("snprintf remaining size underflow at offset %d" % offset)
+    return buf[:offset] + text[:rem - 1], len(text)
+
+
 def format_group_report(obj, groups):
     """Render the formatter's output string.
 
@@ -134,6 +147,7 @@ def format_group_report(obj, groups):
     af8 = _double(_field(obj, "af8"), "af8")
     special = flag == 0 and count > 1 and af8 != 0.0
     out = ""
+    ebp = 0
     if special:
         level = _s32(_field(obj, "af0"))
         # The native index is the sign-extended i32 into the qword
@@ -148,14 +162,12 @@ def format_group_report(obj, groups):
         if level < 0 or level >= len(arr18):
             raise IndexError("base level %d outside arr18" % level)
         base = arr18[level]
-        out += ("base level %d level multiplier %s max bytes base %d "
-                % (level, _fmt_double_2(af8), _u64(base)))
-    out += "files["
-    # Tracked offset ebp: special length + 6, then one "%d " line per
-    # group. In the non-truncating regime ebp == len(out) throughout,
-    # so the strip below (ebp -= 1 when ebp > 0) drops the last
-    # character of the text built so far.
-    ebp = len(out)
+        prefix = ("base level %d level multiplier %s max bytes base %d "
+                  % (level, _fmt_double_2(af8), _u64(base)))
+        out, ebp = _snprintf(out, 0, prefix)
+    out, _ = _snprintf(out, ebp, "files[")
+    # 0x5f6c378: add $0x6,%ebp unconditionally after "files[".
+    ebp += 6
     if count > 0:
         # Exact list/tuple of exact (begin, end) pairs only:
         # unpacking alone accepts a dict group as its two keys
@@ -176,15 +188,25 @@ def format_group_report(obj, groups):
                     "group must be an exact (begin, end) pair")
             begin, end = pair
             cnt64 = _group_element_count(begin, end)
-            out += "%d " % _c_percent_d(cnt64)
-            ebp += len("%d " % _c_percent_d(cnt64))
+            chunk = "%d " % _c_percent_d(cnt64)
+            rem = BUFFER_SIZE - ebp
+            out, written = _snprintf(out, ebp, chunk)
+            # 0x5f6c3d5..0x5f6c3d8: cmp %r15d,%eax; jge 5f6c3e6 —
+            # truncation breaks out with ebp unchanged.
+            if written >= rem:
+                break
+            ebp += written
     if ebp > 0:
-        out = out[:-1]
         ebp -= 1
-    out += "] max score %s" % _fmt_double_2(_field(obj, "max_score"))
+        out = out[:ebp]
+    score_line = "] max score %s" % _fmt_double_2(_field(obj, "max_score"))
+    out, score_len = _snprintf(out, ebp, score_line)
     need = _compaction_count(_field(obj, "bd0"), _field(obj, "bc8"), _field(obj, "b38"))
     if need != 0:
+        # 0x5f6c458..0x5f6c47d: edi = ebp + eax (untruncated score_len),
+        # rsi = 1000 - edi, then __snprintf_chk for the compaction suffix.
         # C %zu prints the unsigned 64-bit value; Python %d of the
         # already-unsigned value renders the same decimal text.
-        out += " (%d files need compaction)" % need
+        suffix = " (%d files need compaction)" % need
+        out, _ = _snprintf(out, ebp + score_len, suffix)
     return out
