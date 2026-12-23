@@ -43,3 +43,15 @@ rc=0
 $ python3 -B research/work-items/RE-001-i3925-vaults-deposit-core-narrow/compare.py --saved
 target 2769 B 606 instructions; rebuild 2766 B 605 instructions; equal in sequence 605; with registers masked 605
 rebuild sha256 bbfe387e71e95fa650fb951128a43ee9eabea178c49a59e58579830b81371b78
+
+$ python3 -B research/work-items/RE-001-i3925-vaults-deposit-core-narrow/locations.py
+646ebd8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47
+646aa60 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161:36
+648c1a0 l1/src/vault/mod.rs:401:58
+648c188 l1/src/vault/mod.rs:382:34
+648ba38 l1/src/qtys/mod.rs:847:1
+648ba50 l1/src/qtys/impl_ntl.rs:70:1
+648b9c0 l1/src/qtys/mod.rs:834:1
+64935b0 l1/src/qtys/mod.rs:833:1
+64935e0 l1/src/qtys/mod.rs:834:1
+6493598 l1/src/qtys/impl_ntl.rs:26:1
