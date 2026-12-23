@@ -108,3 +108,22 @@ fields!(VaultLockups {
 pub fn decode_vault_lockups(bytes: &[u8]) -> Result<(VaultLockups, usize), GuardError> {
     decode(bytes)
 }
+
+/// Project every vault's lockup inputs from a framed #115 checkpoint.
+///
+/// The Locus reader at 0x1ac918e dispatches field 12 (`vlt`) to 0x1972980.
+/// Map and pair-array forms share the same duplicate check after reading
+/// all values. Keep the outer key distinct from [`VaultLockups::vault_user`].
+/// As with [`decode_vault_lockups`], unrelated values remain unvalidated.
+/// See RE-010-node115-vault-withdrawal/locus-vlt.
+pub fn read_vault_lockups(
+    state: &super::state_file::StateFile<'_>,
+) -> Result<UserMap<VaultLockups>, GuardError> {
+    let bytes = state.locus.fields[12].ok_or(GuardError::MissingField("vlt"))?;
+    let mut cursor = Cursor { bytes, at: 0 };
+    let vaults = UserMap::read(&mut cursor, None)?;
+    if cursor.at != bytes.len() {
+        return Err(GuardError::Desync(bytes.len() - cursor.at));
+    }
+    Ok(vaults)
+}
