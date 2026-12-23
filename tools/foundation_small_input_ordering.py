@@ -134,20 +134,20 @@ def as_int(value):
         require(value >= 0, "recorded address is negative")
         return value
     require(type(value) is str and bool(_HEX_INT.match(value)),
-            "recorded address %r is not canonical 0x hex" % (value,))
+            "recorded address is not canonical 0x hex")
     return int(value, 16)
 
 
 def hex_bytes(value, name="recorded bytes"):
     require(type(value) is str and bool(_HEX_BYTES.match(value)),
-            "%s %r is not canonical lowercase hex" % (name, value))
+            "%s is not canonical lowercase hex" % name)
     return bytes.fromhex(value)
 
 
 def _exact_keys(record, keys, name):
     require(type(record) is dict, "%s is not a JSON object" % name)
     require(set(record) == set(keys),
-            "%s keys %r are not exactly %r" % (name, sorted(record), sorted(keys)))
+            "%s keys are not exactly the recorded set" % name)
     return record
 
 
