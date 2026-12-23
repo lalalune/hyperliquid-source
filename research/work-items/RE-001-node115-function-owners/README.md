@@ -525,6 +525,11 @@ begin with the new one.
   `0x4692c80`, `0x5942670`, 25 B each, label unchanged) move from bridge to action-wire. Each loads the text
   `struct VoteEthDepositAction`, and `type-owners.tsv` gives that type to action-wire (payload part), as for every other
   `VoteEthDepositAction` window. `bridge_moves.py` checks text and type owner (`TYPE_MOVES`).
+- bridge-lead review (issue 3917, 2026-12-23): `0x3f0e380` (224 B, constructor) and `0x3f0e460` (520 B, accept wrapper), both from
+  bridge-p01, move from bridge to l1-shared. Their only direct caller `0x3691520` (unregistered) loads `l1_vote_tracker` and calls
+  both; `0x3f0e460` calls the l1-shared raw signature tracker add `0x368eeb0` (`raw_signature_tracker.rs:231`) with the object
+  `0x3f0e380` built (String at +0, L1Map at +0x18, the RawSignatureTracker serializer layout). No bridge function calls either.
+  `bridge_moves.py` checks caller, text and callee (`TRACKER_MOVES`); the packets' own README sections give the details.
 
 Three label-only `Chain` candidates were checked through their specialized `variant_seed` callees and relocated variant-name tables (issue #11362). Only `0x268fe60` is `Chain` and moves to constants. `0x23c1930` is `GovCategory` and stays in action-wire; `0x2690710` is `BoleOperation` and moves to exchange. The two mislabels are corrected. The shared 643-byte outer body is only a shape match and is not used as type evidence. See [RE-001-node115-chain-decoder-owners](../RE-001-node115-chain-decoder-owners/README.md).
 
