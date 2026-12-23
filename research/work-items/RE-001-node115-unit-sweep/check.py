@@ -17,6 +17,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(HERE.parent / "RE-009-node115-abci-conf
 import harness
 
 REL = HERE.relative_to(ROOT).as_posix()
+UNITS = HERE / "units.sh"
 
 
 def recipes():
@@ -35,11 +36,15 @@ def objects(out, manifest, units):
     stamp = target / "built"
     if not stamp.exists():
         env = {**os.environ, "CARGO_INCREMENTAL": "0", "SWEEP_UNITS": units,
-               "RUSTC_WRAPPER": str(HERE / "units.sh"), "CARGO_TARGET_DIR": str(target)}
+               "RUSTC_WRAPPER": str(UNITS), "CARGO_TARGET_DIR": str(target)}
         run = subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--manifest-path",
                               str(ROOT / manifest / "Cargo.toml")], cwd=ROOT, env=env, capture_output=True, text=True)
         # Some harnesses only declare the allocator, so their last step, the link, fails after code generation.
         harness.require(run.returncode == 0 or "linking with" in run.stderr, run.stderr[-2000:])
+        # Only the objects are needed; the whole set of builds would otherwise take more than 20 GB.
+        for path in target.rglob("*"):
+            if path.is_file() and not path.name.endswith(".rcgu.o"):
+                path.unlink()
         stamp.write_text("")
     return [p for p in sorted((target / "release/deps").glob("*.rcgu.o")) if p.read_bytes()[:4] == b"\x7fELF"]
 
@@ -113,16 +118,24 @@ def compare(node, out, rows):
         paths = objects(out, row["harness"], row["units"])
         found = [fn for p in paths for fn in harness.functions([p], row["token"])]
         want = sorted(row["starts"] + row["also"])
-        found = {fn.body: fn for fn in found if [m["start"] for m in harness.census(node, fn)] == want}
+        found = {fn.body: fn for fn in found if harness.match(node, row["starts"][0], fn)
+                 and [m["start"] for m in harness.census(node, fn)] == want}
         harness.require(len(found) == 1, "%s: %d matching bodies" % (row["token"], len(found)))
-        fn, = found.values()
-        for m in harness.census(node, fn):
-            if m["start"] in row["also"]:
+        body, = found
+        # Instances for several types can have the same bytes and differ only in what they call.
+        same = sorted((fn for p in paths for fn in harness.functions([p], row["token"], strict=False)
+                       if fn.body == body), key=lambda fn: fn.name)
+        for start in want:
+            if start in row["also"]:
                 continue
-            if not m["consistent"]:
-                m["merged"] = twins(paths, m["bindings"])
-                m["consistent"] = harness.consistent(by_object(fn, m["bindings"]), m["merged"])
-            harness.require(m["consistent"], "binding %x" % m["start"])
+            for fn in same:
+                m = harness.match(node, start, fn)
+                if m and not m["consistent"]:
+                    m["merged"] = twins(paths, m["bindings"])
+                    m["consistent"] = harness.consistent(by_object(fn, m["bindings"]), m["merged"])
+                if m and m["consistent"]:
+                    break
+            harness.require(m and m["consistent"], "binding %x" % start)
             m.update(source_offset=len(blob), recipe=i, constants=constants(node, m["start"], fn, m["bindings"]))
             records.append(m)
             c = m["comparison"]
