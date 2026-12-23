@@ -39,6 +39,12 @@ from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-line-writer-consumer-115'
@@ -181,6 +187,7 @@ REFERENCES = (
 
 
 def read_va(data, va, size):
+    _require_fields('sections')
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read_va requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
@@ -192,6 +199,7 @@ def read_va(data, va, size):
 
 
 def rip_target(data, va, prefix, length):
+    _require_fields('read_va', 'struct')
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
         raise ValueError('rip_target requires exact bytes data/prefix and int va/length')
     raw = read_va(data, va, length)
@@ -201,6 +209,7 @@ def rip_target(data, va, prefix, length):
 
 
 def relative_relocations(data):
+    _require_fields('sections', 'struct')
     if type(data) is not bytes:
         raise ValueError('relative_relocations requires exact bytes data')
     rel = {}
@@ -216,6 +225,7 @@ def relative_relocations(data):
 
 
 def text(data):
+    _require_fields('sections')
     if type(data) is not bytes:
         raise ValueError('text requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
@@ -223,6 +233,7 @@ def text(data):
 
 
 def callers(data, target, slot=None):
+    _require_fields('re', 'struct', 'text')
     if type(data) is not bytes or type(target) is not int or (slot is not None and type(slot) is not int):
         raise ValueError('callers requires exact bytes data and int target/slot')
     """Direct `call rel32` sites, plus `call [rip+slot]` sites when a slot is given."""
@@ -256,6 +267,7 @@ def _exact_field(record, name):
 
 
 def frame_of(fdes):
+    _require_fields('_exact_field', 'bisect')
     if type(fdes) is not list:
         raise ValueError('frame_of requires exact list fdes')
     ordered = sorted(fdes, key=lambda f: _exact_field(f, 'start'))
@@ -270,6 +282,7 @@ def frame_of(fdes):
 
 
 def pattern_sites(data, lo, hi, pattern):
+    _require_fields('re', 'text')
     if type(data) is not bytes or type(lo) is not int or type(hi) is not int or type(pattern) is not bytes:
         raise ValueError('pattern_sites requires exact bytes data/pattern and int lo/hi')
     base, code = text(data)
@@ -278,6 +291,7 @@ def pattern_sites(data, lo, hi, pattern):
 
 
 def bind(data, fdes):
+    _require_fields('FIXED', 'LINE', 'LINER_WRITE', 'LOCATION', 'POLL_A', 'POLL_B', 'RECORD', 'REFERENCES', 'RELATIVE', 'RELOCS', 'SHA256', 'SPAWNER', 'SPAWNER_SLOT', 'STRINGS', 'VTABLE_SIZES', 'WRAPPER', 'WRITE', 'callers', 'frame_of', 'pattern_sites', 'read_va', 'relative_relocations', 'rip_target', 'struct')
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
@@ -369,6 +383,7 @@ def bind(data, fdes):
 
 
 def render(result):
+    _require_fields('json')
     if type(result) is not dict:
         raise ValueError('render requires exact dict result')
 
@@ -404,6 +419,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    _require_fields('RELATIVE', 'ROOT', 'SHA256', 'bind', 'check', 'fde_extents', 'manifest_item', 'render')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:

@@ -175,5 +175,18 @@ class LineWriterConsumerRenderExactTest(unittest.TestCase):
             packet.render({'a': loop})
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('sections', lambda: packet.text(b'')), ('struct', lambda: packet.rip_target(b'', 0, b'', 0)), ('json', lambda: packet.render({})), ('bisect', lambda: packet.frame_of([]))]
+        for field, call in cases:
+            saved = getattr(packet, field)
+            delattr(packet, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(packet, field, saved)
+
 if __name__ == '__main__':
     unittest.main()
