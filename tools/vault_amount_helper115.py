@@ -1972,6 +1972,8 @@ EQUIVALENT = {
 
 
 def analyse(count=11000, mutate=True, mutant_cases=1000):
+    if type(count) is not int or count < 0 or type(mutant_cases) is not int or mutant_cases < 0 or type(mutate) is not bool or (mutate and mutant_cases == 0):
+        raise EvidenceError("analyse requires exact count, mutate and mutant_cases operands")
     image = load_image()
     harness = Harness(image)
     named = named_cases()
@@ -2029,6 +2031,14 @@ def render(result):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise EvidenceError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise EvidenceError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
