@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Re-derive the #115 validatorL1Votes replies with `O` actions; compare info-api.
+
+1. Re-runs replay.py (reply selector 0x2f00c30 -> action writer 0x2ee2f60 -> outcome operation
+   writer 0x2f10d70 and everything below it, and the payload drop 0x2ee8d20, run from the pinned
+   #115 ELF by tools/x86_115.py) and requires its output to equal observations.txt and the
+   regenerated vectors.tsv to equal the SHA-256 pinned in MANIFEST.sha256.
+2. Runs src/info-api/tests/validator_l1_vote_outcome_115.rs, which writes the same rows with
+   info-api's validator_l1_votes_json and compares the body bytes.
+"""
+import hashlib
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    assert sha(ROOT / "artifacts/node/115/hl-node") == TARGET, "pinned #115 ELF digest"
+    print(f"#115 ELF sha256 {TARGET}")
+    pinned = {}
+    for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
+        digest, name = line.split(maxsplit=1)
+        pinned[name.strip()] = digest
+    run = subprocess.run([sys.executable, "-B", str(HERE / "replay.py")], cwd=ROOT,
+                         capture_output=True, text=True)
+    assert run.returncode == 0, run.stdout[-2000:] + run.stderr[-2000:]
+    assert run.stdout == (HERE / "observations.txt").read_text(), "observations differ"
+    got = sha(HERE / "vectors.tsv")
+    assert got == pinned["vectors.tsv"], f"vectors.tsv {got} != pinned {pinned['vectors.tsv']}"
+    print(f"vectors.tsv re-derived from #115, sha256 {got}")
+    print(run.stdout.splitlines()[-1])
+    env = dict(os.environ, CARGO_TARGET_DIR=str(ROOT / "work/target"))
+    test = subprocess.run(
+        ["cargo", "+1.95.0", "test", "--offline", "--locked", "--manifest-path",
+         "src/info-api/Cargo.toml", "--test", "validator_l1_vote_outcome_115"],
+        cwd=ROOT, env=env, capture_output=True, text=True)
+    lines = [ln for ln in test.stdout.splitlines() if ln.startswith(("test ", "test result"))]
+    print("\n".join(lines))
+    assert test.returncode == 0 and "test result: ok. 2 passed" in test.stdout, test.stderr[-2000:]
+    print("verify: ok")
+
+
+if __name__ == "__main__":
+    main()

@@ -19,9 +19,14 @@ name = "libc"
 version = "0.2.191"
 
 [[package]]
-name = "median-recon"
+name = "median"
+version = "0.1.0"
+
+[[package]]
+name = "node115-risk-median"
 version = "0.1.0"
 dependencies = [
+ "median",
  "tikv-jemallocator",
 ]
 

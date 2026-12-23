@@ -1,0 +1,1180 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "relative_rela": [
+    "98f44d0600000000080000000000000064e2410100000000",
+    "a0f44d0600000000080000000000000030de350600000000",
+    "c0f44d06000000000800000000000000ab0c680100000000",
+    "30f84d06000000000800000000000000100c680100000000",
+    "28fa4e06000000000800000000000000b0d7ca0500000000"
+  ],
+  "totals": {
+    "functions": 4,
+    "shared_cie_bytes": 32,
+    "exact_fdes_after_placement": 1,
+    "code_bytes": 2157,
+    "code_raw_equal": 1957,
+    "code_fixed_equal": 1933,
+    "target_fde_bytes": 336,
+    "lsda_bytes": 192,
+    "payload_bytes": 180,
+    "calls": 53
+  },
+  "records": {
+    "0x3d1e300": {
+      "symbol": "_ZN78_$LT$payload_clones..action..SetGlobalAction$u20$as$u20$core..clone..Clone$GT$5clone17h1550bec31d80f4b2E",
+      "caller": {
+        "owner": "0x3d17fc0",
+        "fde": "0xe58308",
+        "selector": "488b06482d86000000b914000000480f43c84889fb488d05ff11aafc48630c884801c1ffe1",
+        "table": "0x7b91e8",
+        "slot": 25,
+        "cell": "e5f55503",
+        "arm": "0x3d187cd",
+        "call": "0x3d187d4",
+        "raw": "4883c6084889e7e8275b0000"
+      },
+      "code": {
+        "id": "node115-i3912-payload-clones-3d1e300",
+        "bytes": 534,
+        "raw_equal": 472,
+        "differences": [
+          36,
+          37,
+          38,
+          76,
+          77,
+          78,
+          79,
+          90,
+          91,
+          92,
+          228,
+          229,
+          230,
+          231,
+          255,
+          256,
+          257,
+          258,
+          300,
+          301,
+          302,
+          303,
+          327,
+          328,
+          329,
+          330,
+          418,
+          419,
+          420,
+          421,
+          424,
+          425,
+          426,
+          427,
+          440,
+          441,
+          442,
+          443,
+          456,
+          457,
+          458,
+          459,
+          488,
+          489,
+          490,
+          491,
+          501,
+          502,
+          503,
+          504,
+          509,
+          510,
+          511,
+          512,
+          522,
+          523,
+          524,
+          525,
+          530,
+          531,
+          532,
+          533
+        ],
+        "fixed_equal": 470,
+        "source_sha256": "50f84b38435f750886b04a147cd4a216a3e4969b5343d9cbb2a91a9b62c6b3ef",
+        "target_sha256": "afb7af96a5ebc18b21b74d62144a9eb81719f6f05f1dc97c239ef2273b9dcdaa",
+        "edges": [
+          [
+            36,
+            4,
+            "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h8303f8e088400ddfE",
+            "0x3da03c0"
+          ],
+          [
+            76,
+            4,
+            "_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17h090a588803960ef3E.llvm.8197246923231185743",
+            "0x391c040"
+          ],
+          [
+            90,
+            4,
+            "_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h8620566f1951e6d5E",
+            "0x4583360"
+          ],
+          [
+            228,
+            9,
+            "_rjem_malloc",
+            "0x64df480"
+          ],
+          [
+            255,
+            9,
+            "memcpy",
+            "0x64df508"
+          ],
+          [
+            300,
+            9,
+            "_rjem_malloc",
+            "0x64df480"
+          ],
+          [
+            327,
+            9,
+            "memcpy",
+            "0x64df508"
+          ],
+          [
+            418,
+            2,
+            "anon.94ff7783ce22714dd49c5013e82211ea.11.llvm.8197246923231185743",
+            "0x646f278"
+          ],
+          [
+            424,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+            "0x64df830"
+          ],
+          [
+            440,
+            9,
+            "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+            "0x64df498"
+          ],
+          [
+            456,
+            9,
+            "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+            "0x64df498"
+          ],
+          [
+            488,
+            9,
+            "_rjem_sdallocx",
+            "0x64df4a0"
+          ],
+          [
+            501,
+            4,
+            "_ZN4core3ptr112drop_in_place$LT$payload_clones..action..UnvalidatedMap$LT$alloc..string..String$C$alloc..string..String$GT$$GT$17h46992c5129a2e8c5E",
+            "0x3d02cf0"
+          ],
+          [
+            509,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            "0x64df4c0"
+          ],
+          [
+            522,
+            4,
+            "_ZN4core3ptr143drop_in_place$LT$payload_clones..action..UnvalidatedCollection$LT$alloc..vec..Vec$LT$payload_clones..action..SetGlobalOracleKindMap$GT$$GT$$GT$17h1cbb1024d36f7742E",
+            "0x3d05400"
+          ],
+          [
+            530,
+            4,
+            "_Unwind_Resume",
+            "0x63f0a50"
+          ]
+        ]
+      },
+      "unwind": {
+        "object_eh_frame_offsets": [
+          808,
+          1880
+        ],
+        "object_rela": [
+          [
+            827,
+            2,
+            145,
+            0,
+            "DW.ref.rust_eh_personality"
+          ],
+          [
+            1888,
+            2,
+            95,
+            0,
+            "_ZN78_$LT$payload_clones..action..SetGlobalAction$u20$as$u20$core..clone..Clone$GT$5clone17h1550bec31d80f4b2E"
+          ],
+          [
+            1897,
+            2,
+            96,
+            0,
+            "GCC_except_table38"
+          ]
+        ],
+        "header_va": "0xc24484",
+        "header": "c0f81703e4b16b00",
+        "fde_va": "0x1259c24",
+        "object_fde": "540000003404000000000000160200000400000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020386010e38410e30420e28420e20420e18420e10410e08410e9001000000000000",
+        "placed_fde": "5400000024c62100d446ac02160200000487a60aff410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020386010e38410e30420e28420e20420e18420e10410e08410e9001000000000000",
+        "target_fde": "5000000024c62100d446ac02160200000487a60aff410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020386010e38410e30420e28420e20420e18420e10410e08410e90010000",
+        "verdict": "padding",
+        "cie_va": "0x103d604",
+        "object_cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "target_cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda_va": "0x3042bc",
+        "section": ".gcc_except_table._ZN78_$LT$payload_clones..action..SetGlobalAction$u20$as$u20$core..clone..Clone$GT$5clone17h1550bec31d80f4b2E",
+        "lsda": "ff9b31012b0048000048168104005ec10200009f030d810400ae030eee0300be030ece0300f10308fb0301f9031d00007f00000000000000",
+        "target_lsda": "ff9b31012b0048000048168104005ec10200009f030d810400ae030eee0300be030ece0300f10308fb0301f9031d00007f00000000000000",
+        "rows": [
+          [
+            0,
+            72,
+            0,
+            0,
+            [
+              35
+            ]
+          ],
+          [
+            72,
+            22,
+            513,
+            0,
+            [
+              75,
+              89
+            ]
+          ],
+          [
+            94,
+            321,
+            0,
+            0,
+            [
+              226,
+              253,
+              298,
+              325
+            ]
+          ],
+          [
+            415,
+            13,
+            513,
+            0,
+            [
+              422
+            ]
+          ],
+          [
+            430,
+            14,
+            494,
+            0,
+            [
+              438
+            ]
+          ],
+          [
+            446,
+            14,
+            462,
+            0,
+            [
+              454
+            ]
+          ],
+          [
+            497,
+            8,
+            507,
+            1,
+            [
+              500
+            ]
+          ],
+          [
+            505,
+            29,
+            0,
+            0,
+            [
+              507,
+              521,
+              529
+            ]
+          ]
+        ],
+        "omitted": [
+          486
+        ],
+        "filters": {
+          "1": [
+            -1
+          ]
+        },
+        "payload_bytes": 53,
+        "calls": 15,
+        "landing_pads": {
+          "0x3d1e501": "4889c3488d7c2440e8f26efe",
+          "0x3d1e4ee": "4889c34889e7e8f747feffeb",
+          "0x3d1e4ce": "4889c34a8d04650000000048",
+          "0x3d1e4fb": "ff15bf0f7c024889c3488d7c"
+        }
+      }
+    },
+    "0x51fece0": {
+      "symbol": "_ZN78_$LT$payload_clones..action..SetGlobalAction$u20$as$u20$core..clone..Clone$GT$5clone17h1550bec31d80f4b2E",
+      "caller": {
+        "owner": "0x51f5970",
+        "fde": "0xf61d2c",
+        "selector": "488b06482d86000000b914000000480f43c84889fb488d05f78372fb48630c884801c1ffe1",
+        "table": "0x91dd90",
+        "slot": 25,
+        "cell": "ed838d04",
+        "arm": "0x51f617d",
+        "call": "0x51f6184",
+        "raw": "4883c6084889e7e8578b0000"
+      },
+      "code": {
+        "id": "node115-i3912-payload-clones-51fece0",
+        "bytes": 534,
+        "raw_equal": 473,
+        "differences": [
+          36,
+          37,
+          38,
+          76,
+          77,
+          78,
+          90,
+          91,
+          92,
+          228,
+          229,
+          230,
+          231,
+          255,
+          256,
+          257,
+          258,
+          300,
+          301,
+          302,
+          303,
+          327,
+          328,
+          329,
+          330,
+          418,
+          419,
+          420,
+          421,
+          424,
+          425,
+          426,
+          427,
+          440,
+          441,
+          442,
+          443,
+          456,
+          457,
+          458,
+          459,
+          488,
+          489,
+          490,
+          491,
+          501,
+          502,
+          503,
+          504,
+          509,
+          510,
+          511,
+          512,
+          522,
+          523,
+          524,
+          525,
+          530,
+          531,
+          532,
+          533
+        ],
+        "fixed_equal": 470,
+        "source_sha256": "50f84b38435f750886b04a147cd4a216a3e4969b5343d9cbb2a91a9b62c6b3ef",
+        "target_sha256": "ae6e722304f28c95947ebac7389df9b9bf4849884a6e316f761ca5251b0e4cde",
+        "edges": [
+          [
+            36,
+            4,
+            "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h8303f8e088400ddfE",
+            "0x5b49490"
+          ],
+          [
+            76,
+            4,
+            "_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17h090a588803960ef3E.llvm.8197246923231185743",
+            "0x5237560"
+          ],
+          [
+            90,
+            4,
+            "_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h8620566f1951e6d5E",
+            "0x5842570"
+          ],
+          [
+            228,
+            9,
+            "_rjem_malloc",
+            "0x64df480"
+          ],
+          [
+            255,
+            9,
+            "memcpy",
+            "0x64df508"
+          ],
+          [
+            300,
+            9,
+            "_rjem_malloc",
+            "0x64df480"
+          ],
+          [
+            327,
+            9,
+            "memcpy",
+            "0x64df508"
+          ],
+          [
+            418,
+            2,
+            "anon.94ff7783ce22714dd49c5013e82211ea.11.llvm.8197246923231185743",
+            "0x64a3eb8"
+          ],
+          [
+            424,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+            "0x64df830"
+          ],
+          [
+            440,
+            9,
+            "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+            "0x64df498"
+          ],
+          [
+            456,
+            9,
+            "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+            "0x64df498"
+          ],
+          [
+            488,
+            9,
+            "_rjem_sdallocx",
+            "0x64df4a0"
+          ],
+          [
+            501,
+            4,
+            "_ZN4core3ptr112drop_in_place$LT$payload_clones..action..UnvalidatedMap$LT$alloc..string..String$C$alloc..string..String$GT$$GT$17h46992c5129a2e8c5E",
+            "0x51bcba0"
+          ],
+          [
+            509,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            "0x64df4c0"
+          ],
+          [
+            522,
+            4,
+            "_ZN4core3ptr143drop_in_place$LT$payload_clones..action..UnvalidatedCollection$LT$alloc..vec..Vec$LT$payload_clones..action..SetGlobalOracleKindMap$GT$$GT$$GT$17h1cbb1024d36f7742E",
+            "0x51bf190"
+          ],
+          [
+            530,
+            4,
+            "_Unwind_Resume",
+            "0x63f0a50"
+          ]
+        ]
+      },
+      "unwind": {
+        "object_eh_frame_offsets": [
+          808,
+          1880
+        ],
+        "object_rela": [
+          [
+            827,
+            2,
+            145,
+            0,
+            "DW.ref.rust_eh_personality"
+          ],
+          [
+            1888,
+            2,
+            95,
+            0,
+            "_ZN78_$LT$payload_clones..action..SetGlobalAction$u20$as$u20$core..clone..Clone$GT$5clone17h1550bec31d80f4b2E"
+          ],
+          [
+            1897,
+            2,
+            96,
+            0,
+            "GCC_except_table38"
+          ]
+        ],
+        "header_va": "0xc666b4",
+        "header": "a0026604682b7900",
+        "fde_va": "0x13315a8",
+        "object_fde": "540000003404000000000000160200000400000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020386010e38410e30420e28420e20420e18420e10410e08410e9001000000000000",
+        "placed_fde": "54000000a83f2f0030d7ec0316020000043f5b06ff410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020386010e38410e30420e28420e20420e18420e10410e08410e9001000000000000",
+        "target_fde": "50000000a83f2f0030d7ec0316020000043f5b06ff410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020386010e38410e30420e28420e20420e18420e10410e08410e90010000",
+        "verdict": "padding",
+        "cie_va": "0x103d604",
+        "object_cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "target_cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda_va": "0x3970f8",
+        "section": ".gcc_except_table._ZN78_$LT$payload_clones..action..SetGlobalAction$u20$as$u20$core..clone..Clone$GT$5clone17h1550bec31d80f4b2E",
+        "lsda": "ff9b31012b0048000048168104005ec10200009f030d810400ae030eee0300be030ece0300f10308fb0301f9031d00007f00000000000000",
+        "target_lsda": "ff9b31012b0048000048168104005ec10200009f030d810400ae030eee0300be030ece0300f10308fb0301f9031d00007f00000000000000",
+        "rows": [
+          [
+            0,
+            72,
+            0,
+            0,
+            [
+              35
+            ]
+          ],
+          [
+            72,
+            22,
+            513,
+            0,
+            [
+              75,
+              89
+            ]
+          ],
+          [
+            94,
+            321,
+            0,
+            0,
+            [
+              226,
+              253,
+              298,
+              325
+            ]
+          ],
+          [
+            415,
+            13,
+            513,
+            0,
+            [
+              422
+            ]
+          ],
+          [
+            430,
+            14,
+            494,
+            0,
+            [
+              438
+            ]
+          ],
+          [
+            446,
+            14,
+            462,
+            0,
+            [
+              454
+            ]
+          ],
+          [
+            497,
+            8,
+            507,
+            1,
+            [
+              500
+            ]
+          ],
+          [
+            505,
+            29,
+            0,
+            0,
+            [
+              507,
+              521,
+              529
+            ]
+          ]
+        ],
+        "omitted": [
+          486
+        ],
+        "filters": {
+          "1": [
+            -1
+          ]
+        },
+        "payload_bytes": 53,
+        "calls": 15,
+        "landing_pads": {
+          "0x51feee1": "4889c3488d7c2440e8a202fc",
+          "0x51feece": "4889c34889e7e8c7dcfbffeb",
+          "0x51feeae": "4889c34a8d04650000000048",
+          "0x51feedb": "ff15df052e014889c3488d7c"
+        }
+      }
+    },
+    "0x5b4aa60": {
+      "symbol": "_ZN74_$LT$payload_clones..action..OrderAction$u20$as$u20$core..clone..Clone$GT$5clone17hda85427c811c1314E.llvm.4528245663076024391",
+      "caller": {
+        "owner": "0x5b3ea20",
+        "fde": "0xfd27c4",
+        "selector": "488b06482d86000000b914000000480f43c84889fb488d0593f2dffa48630c884801c1ffe1",
+        "table": "0x93dcdc",
+        "slot": 14,
+        "cell": "1c122005",
+        "arm": "0x5b3eef8",
+        "call": "0x5b3eeff",
+        "raw": "4883c6084889e7e85cbb0000"
+      },
+      "code": {
+        "id": "node115-i3912-payload-clones-5b4aa60",
+        "bytes": 555,
+        "raw_equal": 531,
+        "differences": [
+          44,
+          45,
+          46,
+          79,
+          80,
+          81,
+          275,
+          276,
+          277,
+          329,
+          330,
+          331,
+          377,
+          378,
+          379,
+          504,
+          505,
+          506,
+          543,
+          544,
+          545,
+          551,
+          552,
+          553
+        ],
+        "fixed_equal": 523,
+        "source_sha256": "a2127aaf591a9a2dbe371ae89070b5194d9c94b4344d3e2985a132cf6c833e3f",
+        "target_sha256": "e539178630a4e86b1b9f675bcb9885f0af896911d3d8d2ebbdfa1e035fe9db9e",
+        "edges": [
+          [
+            44,
+            9,
+            "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+            "0x64df498"
+          ],
+          [
+            79,
+            9,
+            "_rjem_malloc",
+            "0x64df480"
+          ],
+          [
+            275,
+            9,
+            "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+            "0x64df498"
+          ],
+          [
+            329,
+            9,
+            "_rjem_malloc",
+            "0x64df480"
+          ],
+          [
+            377,
+            9,
+            "memcpy",
+            "0x64df508"
+          ],
+          [
+            504,
+            9,
+            "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+            "0x64df498"
+          ],
+          [
+            543,
+            9,
+            "_rjem_sdallocx",
+            "0x64df4a0"
+          ],
+          [
+            551,
+            4,
+            "_Unwind_Resume",
+            "0x63f0a50"
+          ]
+        ]
+      },
+      "unwind": {
+        "object_eh_frame_offsets": [
+          540,
+          1292
+        ],
+        "object_rela": [
+          [
+            559,
+            2,
+            74,
+            0,
+            "DW.ref.rust_eh_personality"
+          ],
+          [
+            1300,
+            2,
+            36,
+            0,
+            "_ZN74_$LT$payload_clones..action..OrderAction$u20$as$u20$core..clone..Clone$GT$5clone17hda85427c811c1314E.llvm.4528245663076024391"
+          ],
+          [
+            1309,
+            2,
+            37,
+            0,
+            "GCC_except_table17"
+          ]
+        ],
+        "header_va": "0xc8819c",
+        "header": "20c0fa04fcd98100",
+        "fde_va": "0x13bc43c",
+        "object_fde": "50000000f4020000000000002b0200000400000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860203c2010e38410e30420e28420e20420e18420e10410e08410ea0010000",
+        "placed_fde": "500000003cee37001ce678042b02000004039603ff410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860203c2010e38410e30420e28420e20420e18420e10410e08410ea0010000",
+        "target_fde": "500000003cee37001ce678042b02000004039603ff410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860203c2010e38410e30420e28420e20420e18420e10410e08410ea0010000",
+        "verdict": "equal",
+        "cie_va": "0x103d604",
+        "object_cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "target_cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda_va": "0x3f5a50",
+        "section": ".gcc_except_table._ZN74_$LT$payload_clones..action..OrderAction$u20$as$u20$core..clone..Clone$GT$5clone17hda85427c811c1314E.llvm.4528245663076024391",
+        "lsda": "ffff0111008e0200008e02098b0400970294020000000000",
+        "target_lsda": "ffff0111008e0200008e02098b0400970294020000000000",
+        "rows": [
+          [
+            0,
+            270,
+            0,
+            0,
+            [
+              42,
+              77
+            ]
+          ],
+          [
+            270,
+            9,
+            523,
+            0,
+            [
+              273
+            ]
+          ],
+          [
+            279,
+            276,
+            0,
+            0,
+            [
+              327,
+              375,
+              502,
+              541,
+              550
+            ]
+          ]
+        ],
+        "omitted": [],
+        "filters": {},
+        "payload_bytes": 21,
+        "calls": 8,
+        "landing_pads": {
+          "0x5b4ac6b": "4989c6807c240c00750e4889"
+        }
+      }
+    },
+    "0x5b55cf0": {
+      "symbol": "_ZN78_$LT$payload_clones..action..SetGlobalAction$u20$as$u20$core..clone..Clone$GT$5clone17h1550bec31d80f4b2E",
+      "caller": {
+        "owner": "0x5b3ea20",
+        "fde": "0xfd27c4",
+        "selector": "488b06482d86000000b914000000480f43c84889fb488d0593f2dffa48630c884801c1ffe1",
+        "table": "0x93dcdc",
+        "slot": 25,
+        "cell": "22152005",
+        "arm": "0x5b3f1fe",
+        "call": "0x5b3f205",
+        "raw": "4883c6084889e7e8e66a0100"
+      },
+      "code": {
+        "id": "node115-i3912-payload-clones-5b55cf0",
+        "bytes": 534,
+        "raw_equal": 481,
+        "differences": [
+          36,
+          37,
+          38,
+          39,
+          76,
+          77,
+          78,
+          79,
+          90,
+          91,
+          92,
+          93,
+          228,
+          229,
+          230,
+          255,
+          256,
+          257,
+          300,
+          301,
+          302,
+          327,
+          328,
+          329,
+          418,
+          419,
+          420,
+          424,
+          425,
+          426,
+          440,
+          441,
+          442,
+          456,
+          457,
+          458,
+          488,
+          489,
+          490,
+          501,
+          502,
+          503,
+          504,
+          509,
+          510,
+          511,
+          522,
+          523,
+          524,
+          525,
+          530,
+          531,
+          532
+        ],
+        "fixed_equal": 470,
+        "source_sha256": "50f84b38435f750886b04a147cd4a216a3e4969b5343d9cbb2a91a9b62c6b3ef",
+        "target_sha256": "0ac2043ec482c14d1dba59cda3b535241084897528ca8c78c210f79f8d7e3b84",
+        "edges": [
+          [
+            36,
+            4,
+            "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h8303f8e088400ddfE",
+            "0x5b49490"
+          ],
+          [
+            76,
+            4,
+            "_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17h090a588803960ef3E.llvm.8197246923231185743",
+            "0x5237560"
+          ],
+          [
+            90,
+            4,
+            "_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h8620566f1951e6d5E",
+            "0x5842570"
+          ],
+          [
+            228,
+            9,
+            "_rjem_malloc",
+            "0x64df480"
+          ],
+          [
+            255,
+            9,
+            "memcpy",
+            "0x64df508"
+          ],
+          [
+            300,
+            9,
+            "_rjem_malloc",
+            "0x64df480"
+          ],
+          [
+            327,
+            9,
+            "memcpy",
+            "0x64df508"
+          ],
+          [
+            418,
+            2,
+            "anon.94ff7783ce22714dd49c5013e82211ea.11.llvm.8197246923231185743",
+            "0x64a3eb8"
+          ],
+          [
+            424,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+            "0x64df830"
+          ],
+          [
+            440,
+            9,
+            "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+            "0x64df498"
+          ],
+          [
+            456,
+            9,
+            "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+            "0x64df498"
+          ],
+          [
+            488,
+            9,
+            "_rjem_sdallocx",
+            "0x64df4a0"
+          ],
+          [
+            501,
+            4,
+            "_ZN4core3ptr112drop_in_place$LT$payload_clones..action..UnvalidatedMap$LT$alloc..string..String$C$alloc..string..String$GT$$GT$17h46992c5129a2e8c5E",
+            "0x5b18db0"
+          ],
+          [
+            509,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            "0x64df4c0"
+          ],
+          [
+            522,
+            4,
+            "_ZN4core3ptr143drop_in_place$LT$payload_clones..action..UnvalidatedCollection$LT$alloc..vec..Vec$LT$payload_clones..action..SetGlobalOracleKindMap$GT$$GT$$GT$17h1cbb1024d36f7742E",
+            "0x5b18ad0"
+          ],
+          [
+            530,
+            4,
+            "_Unwind_Resume",
+            "0x63f0a50"
+          ]
+        ]
+      },
+      "unwind": {
+        "object_eh_frame_offsets": [
+          808,
+          1880
+        ],
+        "object_rela": [
+          [
+            827,
+            2,
+            145,
+            0,
+            "DW.ref.rust_eh_personality"
+          ],
+          [
+            1888,
+            2,
+            95,
+            0,
+            "_ZN78_$LT$payload_clones..action..SetGlobalAction$u20$as$u20$core..clone..Clone$GT$5clone17h1550bec31d80f4b2E"
+          ],
+          [
+            1897,
+            2,
+            96,
+            0,
+            "GCC_except_table38"
+          ]
+        ],
+        "header_va": "0xc8868c",
+        "header": "b072fb04f4fa8100",
+        "fde_va": "0x13be534",
+        "object_fde": "540000003404000000000000160200000400000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020386010e38410e30420e28420e20420e18420e10410e08410e9001000000000000",
+        "placed_fde": "54000000340f3800b47779041602000004ff8a03ff410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020386010e38410e30420e28420e20420e18420e10410e08410e9001000000000000",
+        "target_fde": "50000000340f3800b47779041602000004ff8a03ff410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020386010e38410e30420e28420e20420e18420e10410e08410e90010000",
+        "verdict": "padding",
+        "cie_va": "0x103d604",
+        "object_cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "target_cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+        "personality": "rust_eh_personality",
+        "lsda_va": "0x3f7044",
+        "section": ".gcc_except_table._ZN78_$LT$payload_clones..action..SetGlobalAction$u20$as$u20$core..clone..Clone$GT$5clone17h1550bec31d80f4b2E",
+        "lsda": "ff9b31012b0048000048168104005ec10200009f030d810400ae030eee0300be030ece0300f10308fb0301f9031d00007f00000000000000",
+        "target_lsda": "ff9b31012b0048000048168104005ec10200009f030d810400ae030eee0300be030ece0300f10308fb0301f9031d00007f00000000000000",
+        "rows": [
+          [
+            0,
+            72,
+            0,
+            0,
+            [
+              35
+            ]
+          ],
+          [
+            72,
+            22,
+            513,
+            0,
+            [
+              75,
+              89
+            ]
+          ],
+          [
+            94,
+            321,
+            0,
+            0,
+            [
+              226,
+              253,
+              298,
+              325
+            ]
+          ],
+          [
+            415,
+            13,
+            513,
+            0,
+            [
+              422
+            ]
+          ],
+          [
+            430,
+            14,
+            494,
+            0,
+            [
+              438
+            ]
+          ],
+          [
+            446,
+            14,
+            462,
+            0,
+            [
+              454
+            ]
+          ],
+          [
+            497,
+            8,
+            507,
+            1,
+            [
+              500
+            ]
+          ],
+          [
+            505,
+            29,
+            0,
+            0,
+            [
+              507,
+              521,
+              529
+            ]
+          ]
+        ],
+        "omitted": [
+          486
+        ],
+        "filters": {
+          "1": [
+            -1
+          ]
+        },
+        "payload_bytes": 53,
+        "calls": 15,
+        "landing_pads": {
+          "0x5b55ef1": "4889c3488d7c2440e8d22bfc",
+          "0x5b55ede": "4889c34889e7e8c72efcffeb",
+          "0x5b55ebe": "4889c34a8d04650000000048",
+          "0x5b55eeb": "ff15cf9598004889c3488d7c"
+        }
+      }
+    }
+  },
+  "trailing_stop": {
+    "start": "0x46d4190",
+    "fde": "0xef5cd4",
+    "bytes": 2667,
+    "raw_equal": 1534,
+    "fields": 61,
+    "field_bytes": 244,
+    "unequal_outside": 900,
+    "first_outside": 60,
+    "first_va": "0x46d41cc"
+  }
+}

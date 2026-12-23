@@ -3,8 +3,8 @@
  "rustc": "1.95.0 (59807616e 2026-04-14)",
  "totals": {
   "improved.equal": {
-   "windows": 14,
-   "fde_bytes": 992,
+   "windows": 17,
+   "fde_bytes": 1220,
    "lsda_bytes": 497,
    "under_8_literal_bytes": 0
   },
@@ -15,9 +15,9 @@
    "under_8_literal_bytes": 0
   },
   "open.equal": {
-   "windows": 4840,
-   "fde_bytes": 319992,
-   "lsda_bytes": 158180,
+   "windows": 4904,
+   "fde_bytes": 325612,
+   "lsda_bytes": 161920,
    "under_8_literal_bytes": 98
   },
   "open.padding": {
@@ -286,11 +286,23 @@
    "with_result": 15,
    "equal": 15
   },
+  "RE-002-node115-vendored-p20-rmp-containers": {
+   "reason": "not-built",
+   "windows": 48,
+   "with_result": 7,
+   "equal": 7
+  },
   "RE-008-alt-spot-evm-outcome": {
    "reason": "other-build",
    "windows": 47,
    "with_result": 47,
    "equal": 47
+  },
+  "RE-002-node115-deps-wave-serde": {
+   "reason": "not-built",
+   "windows": 45,
+   "with_result": 12,
+   "equal": 12
   },
   "RE-001-i3906-foundation-relocations-wave2": {
    "reason": "not-built",
@@ -382,6 +394,12 @@
    "with_result": 23,
    "equal": 23
   },
+  "RE-005-node115-wave20-rmp-serde-c-census": {
+   "reason": "other-build",
+   "windows": 24,
+   "with_result": 24,
+   "equal": 24
+  },
   "RE-002-node115-btree-owned-values": {
    "reason": "not-built",
    "windows": 23,
@@ -411,6 +429,12 @@
    "windows": 21,
    "with_result": 7,
    "equal": 7
+  },
+  "RE-012-i3927-node-runtime-first-party-logic-wave10": {
+   "reason": "other-build",
+   "windows": 21,
+   "with_result": 21,
+   "equal": 21
   },
   "RE-002-node115-vendored-p16-json-readers": {
    "reason": "not-built",
@@ -1377,6 +1401,20 @@
    "bound": 2290,
    "new_windows": 265,
    "new_equal": 266
+  },
+  {
+   "name": "RE-012-i3927-node-runtime-first-party-logic-wave10@release16",
+   "functions": 8229,
+   "bound": 3186,
+   "new_windows": 266,
+   "new_equal": 251
+  },
+  {
+   "name": "RE-005-node115-wave20-rmp-serde-c-census@readme",
+   "functions": 10038,
+   "bound": 4251,
+   "new_windows": 304,
+   "new_equal": 306
   }
  ]
 }

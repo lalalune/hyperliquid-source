@@ -41,17 +41,17 @@ class VerifyImportsFilesTypeTests(unittest.TestCase):
     def test_dict_files_rejected(self):
         with self.assertRaises(ValueError) as caught:
             self.verify_with_files({'a': 1})
-        self.assertIn('Invalid import manifest', str(caught.exception))
+        self.assertEqual('Invalid import manifest', str(caught.exception))
 
     def test_int_files_rejected(self):
         with self.assertRaises(ValueError) as caught:
             self.verify_with_files(123)
-        self.assertIn('Invalid import manifest', str(caught.exception))
+        self.assertEqual('Invalid import manifest', str(caught.exception))
 
     def test_list_files_passes(self):
-        (self.root / 'kept.txt').write_bytes(b'kept')
-        self.verify_with_files([{'path': 'kept.txt', 'size': 4,
-                                 'sha256': hashlib.sha256(b'kept').hexdigest()}])
+        (self.root / 'pinned.txt').write_bytes(b'pinned')
+        self.verify_with_files([{'path': 'pinned.txt', 'size': 6,
+                                 'sha256': hashlib.sha256(b'pinned').hexdigest()}])
 
 
 if __name__ == '__main__':

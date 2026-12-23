@@ -245,6 +245,142 @@ impl QuoteTokenState {
     }
 }
 
+// After the enable (`0x2c5315d`..`0x2c53543`, research/work-items/RE-004-i3908-quote-token-post-enable).
+// The arm takes the token word at exchange `+0x88` (`native`; its Option tag at `+0x80` is the
+// `TAG_ARM_FLAG_UNSET` test) and makes sure `native` has a pair quoted in the new quote token
+// ([`native_pair`]); then it seeds that pair's reserve accumulator from native's USDC pair
+// ([`copy_reserve`]) and answers `TAG_OK`.
+
+/// `0x458eb0`: the price `0x2cac7d0` gives when native has no USDC pair.
+pub const NO_USDC_PAIR_PX: f64 = 2.0;
+/// `0x4593e8`: the least value `0x420e760` keeps at value `+0x10`.
+pub const RESERVE_VALUE_FLOOR: f64 = 10.0;
+/// `0x4303f20`: the f64 price is not a decimal (not finite, or too large).
+pub const TAG_PX_NOT_DECIMAL: u16 = 0xb0;
+
+/// A value of the reserve accumulators (exchange `+0x4038`, 72 bytes; checkpoint slot 36).
+/// The meaning of the fields is not established; they are named by offset.
+#[derive(Clone, Copy, Debug)]
+pub struct ReserveAccumulator {
+    pub word_00: u64,
+    pub word_08: u64,
+    pub value_10: f64,
+    pub word_18: u64,
+    /// `+0x20`: 12 bytes, absent when the first dword is 0
+    pub time_20: Option<[u8; 12]>,
+    /// `+0x30`: the pair; `0x420e760` writes the pair the value is stored under
+    pub spot_30: u64,
+    pub quantity_38: u64,
+    pub value_40: f64,
+}
+
+/// `0x3c47ae0` (slot `0x64e7cd0`), and `0x3c49df0` (slot `0x64e7ce0`) with `quote` 0: the first
+/// pair listed for `token` (row `+0x58`/`+0x60`) whose quote (pair `+8`) is `quote`. Only the
+/// quote is compared. `Err` is a #115 panic.
+pub fn listed_pair(rows: &[QuoteRow<'_>], spot_quotes: &[usize], token: usize, quote: usize) -> Result<Option<usize>, String> {
+    let row = rows.get(token).ok_or_else(|| format!("token {token} past the token rows (l1/src/spot_meta.rs:119:33)"))?;
+    for &spot in row.linked_spots {
+        let q = spot_quotes.get(spot).ok_or_else(|| format!("spot {spot} past the pairs (l1/src/spot_meta.rs:590:25)"))?;
+        if *q == quote {
+            return Ok(Some(spot));
+        }
+    }
+    Ok(None)
+}
+
+/// The request `0x2c52d30` passes to the pair registration `0x2c53850` (`0x2c533d7`), with a
+/// 20-byte zero argument not modelled here.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PairRegistration {
+    pub native: usize,
+    pub quote: usize,
+    /// `0x4303f20`: the f64 price as a decimal (`0x5c43c60`); `None` is [`TAG_PX_NOT_DECIMAL`].
+    pub px: Option<node115_assets::f64_decimal::Decimal96>,
+}
+
+/// `0x2c5315d`..`0x2c533d7`: `None` when native already lists a pair quoted in `quote`
+/// (`0x3c47ae0`); else the registration of the pair (native, quote) at the price of native's USDC
+/// pair (`0x3c49df0`, then `0x2cac7d0`: the spot price as f64 over 10^(the pair's quote token's
+/// wei decimals - native's sz decimals)), or [`NO_USDC_PAIR_PX`]. `spot_bases`/`spot_quotes`
+/// are pair `+0`/`+8`. `Err` is a #115 panic.
+pub fn native_pair(
+    native: usize,
+    quote: usize,
+    rows: &[QuoteRow<'_>],
+    spot_bases: &[usize],
+    spot_quotes: &[usize],
+    mut price: impl FnMut(usize) -> u64,
+) -> Result<Option<PairRegistration>, String> {
+    if listed_pair(rows, spot_quotes, native, quote)?.is_some() {
+        return Ok(None);
+    }
+    let px = match listed_pair(rows, spot_quotes, native, 0)? {
+        None => NO_USDC_PAIR_PX,
+        Some(spot) => {
+            // 0x2cac7f2: the price first, then the pair and both token rows
+            let value = price(spot);
+            let (Some(&base), Some(&quote_token)) = (spot_bases.get(spot), spot_quotes.get(spot)) else {
+                return Err(format!("spot {spot} past the pairs (l1/src/spot_meta.rs:590:25)"));
+            };
+            let (Some(quote_row), Some(base_row)) = (rows.get(quote_token), rows.get(base)) else {
+                return Err("token past the token rows (l1/src/spot_meta.rs:119:33)".to_string());
+            };
+            let digits = quote_row
+                .wei_decimals
+                .checked_sub(base_row.sz_decimals)
+                .ok_or("sz decimals above the quote's wei decimals (l1/src/spot_meta.rs:1055:9)")?;
+            // the f64 table at 0x5ed748 holds 10^0, 10^1, ... (checked through 10^24)
+            let scale: f64 = format!("1e{digits}").parse().map_err(|e| format!("{e}"))?;
+            value as f64 / scale
+        }
+    };
+    Ok(Some(PairRegistration { native, quote, px: node115_assets::f64_decimal::from_f64_bits(px.to_bits()) }))
+}
+
+/// `0x2c53178`..: `0x420e860` (slot `0x64e7cd8`) finds native's USDC pair (its first listed
+/// pair quoted in token 0) and its pair quoted in `quote`, both scanned from the start of the
+/// list, and the reserve accumulator of the USDC pair; `0x420e760` (slot `0x64e6b48`) makes a
+/// new value from it, which `0x3ce39d0` inserts under the quote pair, replacing any value there.
+/// Returns that pair, or `None` when a step finds nothing. `Err` is a #115 panic.
+pub fn copy_reserve(
+    native: usize,
+    quote: usize,
+    rows: &[QuoteRow<'_>],
+    spot_quotes: &[usize],
+    reserves: &mut BTreeMap<u64, ReserveAccumulator>,
+) -> Result<Option<usize>, String> {
+    let Some(usdc) = listed_pair(rows, spot_quotes, native, 0)? else {
+        return Ok(None);
+    };
+    let Some(pair) = listed_pair(rows, spot_quotes, native, quote)? else {
+        return Ok(None);
+    };
+    let Some(from) = reserves.get(&(usdc as u64)) else {
+        return Ok(None);
+    };
+    // 0x420ea10: quantity / 100; 0x420e769: * 100 unless above u64::MAX / 10_000, then / 100 * 100
+    let x = from.quantity_38 / 100;
+    let widened = if x > u64::MAX / 10_000 { x } else { x * 100 };
+    let quantity = widened / 100 * 100;
+    if quantity > u64::MAX / 100 - 1 {
+        return Ok(None);
+    }
+    // maxsd: the floor unless value +0x10 is larger or NaN
+    let value_10 = if RESERVE_VALUE_FLOOR > from.value_10 { RESERVE_VALUE_FLOOR } else { from.value_10 };
+    let value = ReserveAccumulator {
+        word_00: 0,
+        word_08: 0,
+        value_10,
+        word_18: 0,
+        time_20: None,
+        spot_30: pair as u64,
+        quantity_38: quantity,
+        value_40: from.value_40,
+    };
+    reserves.insert(pair as u64, value);
+    Ok(Some(pair))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -468,6 +604,145 @@ mod tests {
         }
         assert_eq!(counts.values().sum::<usize>(), 2040, "{counts:?}");
         assert_eq!(counts["enabled"], 106, "{counts:?}");
+    }
+
+    const POST_CASES: &str = include_str!("../../../research/work-items/RE-004-i3908-quote-token-post-enable/cases.tsv");
+    const POST_RESERVES: &str = include_str!("../../../research/work-items/RE-004-i3908-quote-token-post-enable/reserves.tsv");
+
+    fn parse_value(text: &str) -> ReserveAccumulator {
+        let f: Vec<&str> = text.split('/').collect();
+        let hex = |s: &str| u64::from_str_radix(s, 16).unwrap();
+        ReserveAccumulator {
+            word_00: hex(f[0]),
+            word_08: hex(f[1]),
+            value_10: f64::from_bits(hex(f[2])),
+            word_18: hex(f[3]),
+            time_20: (f[4] != "none").then(|| hex12(f[4])),
+            spot_30: f[5].parse().unwrap(),
+            quantity_38: f[6].parse().unwrap(),
+            value_40: f64::from_bits(hex(f[7])),
+        }
+    }
+
+    fn show_value(v: &ReserveAccumulator) -> String {
+        let time = v.time_20.map_or("none".to_string(), |t| t.iter().map(|b| format!("{b:02x}")).collect());
+        format!(
+            "{:x}/{:x}/{:016x}/{:x}/{time}/{}/{}/{:016x}",
+            v.word_00,
+            v.word_08,
+            v.value_10.to_bits(),
+            v.word_18,
+            v.spot_30,
+            v.quantity_38,
+            v.value_40.to_bits()
+        )
+    }
+
+    /// 1,088 runs of #115's `0x2c52d30` through its return (RE-004-i3908-quote-token-post-enable):
+    /// for each native token, quote token, registration answer and reserve accumulators, hl-node
+    /// must register the same pair at the same decimal price (or not at all), ask the same price,
+    /// answer the same tag or panic, and leave the same reserve accumulators.
+    #[test]
+    fn post_enable_runs_as_0x2c5315d() {
+        let sections: Vec<&str> = ARM_STATES.split("\n\n").collect();
+        let body = |i: usize| sections[i].lines().skip(1).map(|l| l.split('\t').collect::<Vec<_>>()).collect::<Vec<_>>();
+        let tokens = body(0);
+        let base_pairs: Vec<(usize, usize)> = body(1).iter().map(|f| (f[1].parse().unwrap(), f[2].parse().unwrap())).collect();
+        let mut reserve_kinds = BTreeMap::<&str, BTreeMap<u64, ReserveAccumulator>>::new();
+        for line in POST_RESERVES.lines().skip(1) {
+            let f: Vec<&str> = line.split('\t').collect();
+            let map = reserve_kinds.entry(f[0]).or_default();
+            if f[2] != "-" {
+                map.insert(f[2].parse().unwrap(), parse_value(f[3]));
+            }
+        }
+        let mut counts = BTreeMap::<String, usize>::new();
+        for line in POST_CASES.lines().skip(1) {
+            let f: Vec<&str> = line.split('\t').collect();
+            let context = format!("case {}: native {} quote {} {} {} {}", f[0], f[1], f[2], f[3], f[4], f[5]);
+            let (native, quote): (usize, usize) = (f[1].parse().unwrap(), f[2].parse().unwrap());
+            let base_price: u64 = f[6].parse().unwrap();
+            let mut linked: Vec<Vec<usize>> = tokens.iter().map(|t| list(t[4])).collect();
+            let mut pairs = base_pairs.clone();
+            let make_rows = |linked: &[Vec<usize>]| -> Vec<(u8, u8, Vec<usize>, u64)> {
+                tokens.iter().zip(linked).map(|(t, l)| (t[2].parse().unwrap(), t[3].parse().unwrap(), l.clone(), t[5].parse().unwrap())).collect()
+            };
+            let owned = make_rows(&linked);
+            let rows: Vec<QuoteRow> = owned
+                .iter()
+                .map(|(sz, wei, l, fee)| QuoteRow { sz_decimals: *sz, wei_decimals: *wei, linked_spots: l, deployer_trading_fee_share: *fee })
+                .collect();
+            // the arm's own checks pass (RE-004-i3908-quote-token-enable-arm): the quote's USDC pair
+            // answers the quote's scale, every other pair the case's price
+            let quote_usdc = pairs.iter().position(|&p| p == (quote, 0)).unwrap();
+            let scale = price_scale(&rows, quote).unwrap();
+            let mut asked = Vec::new();
+            let mut price = |spot: usize| {
+                asked.push(spot.to_string());
+                if spot == quote_usdc { scale } else { base_price }
+            };
+            let bases: Vec<usize> = pairs.iter().map(|p| p.0).collect();
+            let quotes: Vec<usize> = pairs.iter().map(|p| p.1).collect();
+            let mut reserves = reserve_kinds[f[4]].clone();
+            let mut register_call = "-".to_string();
+            let outcome: Result<u16, String> = (|| {
+                if let Some(request) = native_pair(native, quote, &rows, &bases, &quotes, &mut price)? {
+                    let Some(px) = request.px else { return Ok(TAG_PX_NOT_DECIMAL) };
+                    let words: String = px.words().iter().flat_map(|w| w.to_le_bytes()).map(|b| format!("{b:02x}")).collect();
+                    register_call = format!("{}/{}/{words}/{}", request.native, request.quote, "00".repeat(20));
+                    match f[3] {
+                        "ok" => {}
+                        "add" => {
+                            // the stub's stand-in for a registration: a new pair listed for native
+                            pairs.push((native, quote));
+                            if native < linked.len() {
+                                linked[native].push(pairs.len() - 1);
+                            }
+                        }
+                        tag => return Ok(u16::from_str_radix(tag.trim_start_matches("0x"), 16).unwrap()),
+                    }
+                }
+                let owned = make_rows(&linked);
+                let rows: Vec<QuoteRow> = owned
+                    .iter()
+                    .map(|(sz, wei, l, fee)| QuoteRow { sz_decimals: *sz, wei_decimals: *wei, linked_spots: l, deployer_trading_fee_share: *fee })
+                    .collect();
+                let quotes: Vec<usize> = pairs.iter().map(|p| p.1).collect();
+                copy_reserve(native, quote, &rows, &quotes, &mut reserves)?;
+                Ok(TAG_OK)
+            })();
+            assert_eq!(f[7], "1", "{context}");
+            assert_eq!(register_call, f[9], "{context}");
+            let asked = if asked.is_empty() { "-".to_string() } else { asked.join(",") };
+            assert_eq!(asked, f[10], "{context}");
+            let outcome = match outcome {
+                Err(_) => {
+                    assert!(f[8].starts_with("panic:"), "{context}");
+                    "panic".to_string()
+                }
+                Ok(tag) => {
+                    assert_eq!(format!("{tag:#x}"), f[8], "{context}");
+                    let before = &reserve_kinds[f[4]];
+                    let mut changed: Vec<String> = reserves
+                        .iter()
+                        .filter(|(k, v)| before.get(k).map(show_value) != Some(show_value(v)))
+                        .map(|(k, v)| format!("{k}={}", show_value(v)))
+                        .collect();
+                    changed.extend(before.keys().filter(|k| !reserves.contains_key(k)).map(|k| format!("{k}=removed")));
+                    let changed = if changed.is_empty() { "-".to_string() } else { changed.join(";") };
+                    let (_form, rest) = f[11].split_once(':').unwrap();
+                    assert_eq!(format!("{}:{changed}", reserves.len()), rest, "{context}");
+                    if changed != "-" {
+                        *counts.entry("written".to_string()).or_default() += 1;
+                    }
+                    f[8].to_string()
+                }
+            };
+            *counts.entry(outcome).or_default() += 1;
+        }
+        assert_eq!(counts.values().sum::<usize>() - counts.get("written").copied().unwrap_or(0), 1088, "{counts:?}");
+        assert_eq!(counts["0x1a2"], 392, "{counts:?}");
+        assert_eq!(counts["written"], 129, "{counts:?}");
     }
 
     fn list_names(text: &str) -> Vec<&str> {

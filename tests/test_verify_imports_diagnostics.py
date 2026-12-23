@@ -10,18 +10,6 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parents[1] / 'tools'
 
 
-def make_git_repo(path):
-    path.mkdir(parents=True)
-    git = ['git', '-C', str(path)]
-    subprocess.run([*git, 'init', '-q'], check=True)
-    subprocess.run([*git, 'config', 'user.email', 't@example.invalid'], check=True)
-    subprocess.run([*git, 'config', 'user.name', 't'], check=True)
-    (path / 'file').write_text('x')
-    subprocess.run([*git, 'add', 'file'], check=True)
-    subprocess.run([*git, 'commit', '-q', '-m', 'one'], check=True)
-    return subprocess.check_output([*git, 'rev-parse', 'HEAD'], text=True).strip()
-
-
 def stage_root(missing_imports=True, missing_provenance=False):
     """Stage a minimal tree whose verify_imports.py computes ROOT from __file__."""
     tmp = tempfile.TemporaryDirectory()
@@ -38,11 +26,19 @@ def stage_root(missing_imports=True, missing_provenance=False):
                 {'files': [{'path': 'research/imported/gone.txt',
                             'size': 1, 'sha256': '0' * 64}]}))
         else:
-            (root / 'kept.txt').write_bytes(b'kept')
+            (root / 'pinned.txt').write_bytes(b'pinned')
             (prov / 'imports.json').write_text(json.dumps(
-                {'files': [{'path': 'kept.txt', 'size': 4,
-                            'sha256': hashlib.sha256(b'kept').hexdigest()}]}))
-        commit = make_git_repo(root / 'refs/sub')
+                {'files': [{'path': 'pinned.txt', 'size': 6,
+                            'sha256': hashlib.sha256(b'pinned').hexdigest()}]}))
+        repo = root / 'refs/sub'
+        repo.mkdir(parents=True)
+        (repo / 'file').write_text('x')
+        for args in (['init', '-q'], ['config', 'user.email', 't@example.invalid'],
+                     ['config', 'user.name', 't'], ['add', 'file'],
+                     ['commit', '-q', '-m', 'one']):
+            subprocess.run(['git', '-C', str(repo), *args], check=True)
+        commit = subprocess.check_output(
+            ['git', '-C', str(repo), 'rev-parse', 'HEAD'], text=True).strip()
         (prov / 'sources.json').write_text(json.dumps(
             {'repositories': [{'path': 'refs/sub', 'commit': commit}]}))
     return tmp, root

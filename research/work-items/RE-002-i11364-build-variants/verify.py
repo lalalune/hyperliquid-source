@@ -106,7 +106,7 @@ def build(ledger, packet, plan):
     run = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
     (WORK / f'{packet}.log').write_text(run.stdout + run.stderr)
     print(packet, 'exit', run.returncode, f'{time.time() - began:.0f}s', flush=True)
-    unwind.require(run.returncode == 0 or bool(plan.get('check_may_fail')), f'{packet}: build failed')
+    unwind.require(run.returncode == 0 or bool(plan.get("check_may_fail")), f'{packet}: build failed')
     ingest(ledger, packet, out)
     shutil.rmtree(out)
 

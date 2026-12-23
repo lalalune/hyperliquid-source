@@ -452,7 +452,9 @@ check("exact statistics still reads locked ticker",
 
 
 class ModuleChecks(unittest.TestCase):
-    def test_module_checks_pass(self):
+    # ExactTypeControls makes tools/run_tests.py import this file through
+    # unittest discovery, where an exit status cannot report the checks above.
+    def test_module_level_checks(self):
         self.assertEqual(FAILURES, [])
 
 

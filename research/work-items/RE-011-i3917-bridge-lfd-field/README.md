@@ -52,3 +52,19 @@ python3 research/work-items/RE-011-i3917-bridge-lfd-field/verify.py
 ```
 
 `--write` regenerates `records.json` and `body.bin`; without it the run fails on drift. `offline.log` holds the run.
+
+### Replay with different link addresses (#17906)
+
+The original verifier failed at the raw record comparison on Linux x86-64
+with rustc 1.95.0. Both new builds agreed with one another. Their function
+differed from the archived probe at ten bytes within the five rel32
+operands. The archive has 320 raw bytes in common with #115, the fresh
+build 321. Both have all 318 bytes outside those operands in common with
+the node. See [the raw offsets and controls](relocation-replay.log).
+
+On a regular replay both archive digests must match the registry. The
+verifier reproduces the full recorded comparison from the archived bytes
+and reports the fresh comparison separately. Each build must independently
+resolve the literal and all four callees in its own ELF. Comparing the two
+builds still requires exact equality, including all displacements. The
+original evidence, five fields, and limits on callee identity are unchanged.

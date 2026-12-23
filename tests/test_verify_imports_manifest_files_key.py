@@ -24,28 +24,23 @@ def load_verify_imports():
 vi = load_verify_imports()
 
 
-def make_git_repo(path):
-    path.mkdir(parents=True)
-    git = ['git', '-C', str(path)]
-    subprocess.run([*git, 'init', '-q'], check=True)
-    subprocess.run([*git, 'config', 'user.email', 't@example.invalid'], check=True)
-    subprocess.run([*git, 'config', 'user.name', 't'], check=True)
-    (path / 'file').write_text('x')
-    subprocess.run([*git, 'add', 'file'], check=True)
-    subprocess.run([*git, 'commit', '-q', '-m', 'one'], check=True)
-    return subprocess.check_output([*git, 'rev-parse', 'HEAD'], text=True).strip()
-
-
 class VerifyImportsFilesKeyTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         (self.root / 'provenance').mkdir()
+        self.repo = self.root / 'refs/sub'
+        self.repo.mkdir(parents=True)
+        (self.repo / 'file').write_text('x')
+        for args in (['init', '-q'], ['config', 'user.email', 't@example.invalid'],
+                     ['config', 'user.name', 't'], ['add', 'file'],
+                     ['commit', '-q', '-m', 'one']):
+            subprocess.run(['git', '-C', str(self.repo), *args], check=True)
+        commit = subprocess.check_output(
+            ['git', '-C', str(self.repo), 'rev-parse', 'HEAD'], text=True).strip()
         (self.root / 'provenance' / 'sources.json').write_text(
-            json.dumps({'repositories': [
-                {'path': 'refs/sub',
-                 'commit': make_git_repo(self.root / 'refs/sub')}]}))
+            json.dumps({'repositories': [{'path': 'refs/sub', 'commit': commit}]}))
 
     def _write_imports(self, manifest):
         (self.root / 'provenance' / 'imports.json').write_text(
@@ -53,12 +48,12 @@ class VerifyImportsFilesKeyTests(unittest.TestCase):
 
     def test_manifest_missing_files_rejected(self):
         self._write_imports({'source_root': '/tmp'})
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, 'Invalid import manifest$'):
             vi.verify(self.root)
 
     def test_non_dict_manifest_rejected(self):
         self._write_imports(['bin/node'])
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, 'Invalid import manifest$'):
             vi.verify(self.root)
 
     def test_manifest_with_files_still_verifies(self):

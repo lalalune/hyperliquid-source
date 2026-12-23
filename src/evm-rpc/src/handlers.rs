@@ -453,6 +453,19 @@ impl InMemoryEvmRpcBackend {
         self.blocks_by_number.get(&height).map(Some).ok_or_else(|| invalid_block_height(height))
     }
 
+    /// The #115 by-hash handlers `eth_getBlockByHash` (`0x2a23350`),
+    /// `eth_getSystemTxsByBlockHash` (`0x2a28300`), `eth_getBlockTransactionCountByHash`
+    /// (`0x2a28c80`) and `eth_getTransactionByBlockHashAndIndex` (`0x2a29760`) look the hash up
+    /// through `0x2698b20`; anything but Some is their pending/None result, so an unknown hash is
+    /// `null`. A known hash becomes `Number(n)` and the same awaits as the by-number methods read
+    /// it through `0x2a0bf50`, so a block missing at `n` is -32603 (RE-011-i3922-block-hash-missing).
+    pub fn block_by_hash_115(&self, hash: &[u8; 32]) -> Result<Option<&RpcBlock>, RpcError> {
+        match self.hash_to_number.get(hash) {
+            Some(&number) => self.read_block_115(crate::block_read::BlockSelector::Number(number)),
+            None => Ok(None),
+        }
+    }
+
     // Positional number visitors pass decoded text directly to 0x143e0e0,
     // including 66-byte strings. Only BlockId visitors divert those to hashes.
     // eth_getBlockTransactionCountByNumber (0x2a29310 -> 0x2a0c2d0), eth_getSystemTxsByBlockNumber
@@ -836,12 +849,7 @@ impl EvmRpcServer {
                         .as_bool()
                         .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
                 };
-                let blk = self
-                    .backend
-                    .hash_to_number
-                    .get(&hash)
-                    .and_then(|n| self.backend.blocks_by_number.get(n));
-                Ok(match blk {
+                Ok(match self.backend.block_by_hash_115(&hash)? {
                     Some(b) => self.format_block_json(b, full_txs),
                     None => "null".to_string(),
                 })
@@ -857,12 +865,7 @@ impl EvmRpcServer {
             }
             "eth_getBlockTransactionCountByHash" => {
                 let hash = parse_hash32_param(params.first())?;
-                let blk = self
-                    .backend
-                    .hash_to_number
-                    .get(&hash)
-                    .and_then(|n| self.backend.blocks_by_number.get(n));
-                Ok(match blk {
+                Ok(match self.backend.block_by_hash_115(&hash)? {
                     Some(b) => format!(r#""{:#x}""#, b.tx_hashes.len()),
                     None => "null".to_string(),
                 })
@@ -902,9 +905,7 @@ impl EvmRpcServer {
                     as usize;
                 let tx = self
                     .backend
-                    .hash_to_number
-                    .get(&hash)
-                    .and_then(|n| self.backend.blocks_by_number.get(n))
+                    .block_by_hash_115(&hash)?
                     .and_then(|b| b.tx_hashes.get(idx))
                     .and_then(|h| self.backend.transactions.get(h));
                 Ok(match tx {
@@ -979,12 +980,7 @@ impl EvmRpcServer {
             }
             "eth_getSystemTxsByBlockHash" => {
                 let hash = parse_hash32_param(params.first())?;
-                let Some(blk) = self
-                    .backend
-                    .hash_to_number
-                    .get(&hash)
-                    .and_then(|n| self.backend.blocks_by_number.get(n))
-                else {
+                let Some(blk) = self.backend.block_by_hash_115(&hash)? else {
                     return Ok("null".to_string());
                 };
                 Ok(self.backend.format_block_system_txs(blk))

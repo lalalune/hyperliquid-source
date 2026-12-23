@@ -1,0 +1,17 @@
+Target #115  a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 -B research/work-items/RE-011-i3917-bridge-lfd-field/verify.py
+{"fresh_sha256": "34a030c10facbaad771e8781f9a6e67b1993501b7844d6454f5871b12273a2a7", "fresh_target": {"bytes": 338, "raw_equal_bytes": 321, "relocation_bytes": 20, "non_relocation_bytes": 318, "equal_non_relocation_bytes": 318, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [23, 24, 25, 26, 45, 46, 47, 87, 88, 89, 228, 229, 230, 322, 323, 324, 325], "non_relocation_difference_offsets": []}, "fresh_archive": {"bytes": 338, "raw_equal_bytes": 328, "relocation_bytes": 20, "non_relocation_bytes": 318, "equal_non_relocation_bytes": 318, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [23, 24, 45, 46, 87, 88, 227, 228, 322, 323], "non_relocation_difference_offsets": []}}
+[1, 338, 318, 318]
+python3 -B tools/run_tests.py --only test_bridge_lfd_field_115.py
+
+[1/1] test_bridge_lfd_field_115.py
+test_archive_and_fresh_link_controls (test_bridge_lfd_field_115.BridgeLfdField115Tests.test_archive_and_fresh_link_controls) ... ok
+test_packet_replays (test_bridge_lfd_field_115.BridgeLfdField115Tests.test_packet_replays) ... ok
+test_registry_rows (test_bridge_lfd_field_115.BridgeLfdField115Tests.test_registry_rows) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 128.479s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

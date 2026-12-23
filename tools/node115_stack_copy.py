@@ -42,7 +42,7 @@ FORMS = [
 def sections(data):
     # A bytearray/bytes-subclass image passed unchecked, so a
     # mutable or subclassed buffer could be parsed as evidence.
-    # The target itself is mapped, not read.
+    # generate() and the corruption controls map the image with mmap.
     if type(data) not in (bytes, mmap.mmap):
         raise ValueError('sections requires exact bytes data')
     if data[:16] != b'\x7fELF\x02\x01\x01' + b'\0' * 9:
