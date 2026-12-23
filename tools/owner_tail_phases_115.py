@@ -125,6 +125,7 @@ class LengthError(Exception):
 
 # --- Constants pinned from the binary -------------------------------------
 
+import math
 import struct
 
 NODE115_DIGEST = (
@@ -456,7 +457,11 @@ def prologue_helper(mem, dest, options, arg4):
     writes.append((0x00, arg4[0x10]))
     factor = struct.unpack("<d", struct.pack("<Q", arg4[0x18]))[0]
     product = _double_from_i64(arg4[0x00]) * factor
-    scaled = int(product)  # cvttsd2si truncates toward zero
+    # 0x5f0728a: cvttsd2si %xmm0,%rsi yields 0x8000000000000000 on NaN/Inf/out-of-range.
+    if not math.isfinite(product) or product < -(1 << 63) or product >= (1 << 63):
+        scaled = 1 << 63
+    else:
+        scaled = int(product)  # cvttsd2si truncates toward zero
     value20 = (scaled << 3) & 0xFFFFFFFF
     mem.write_u32(dest + 0x08, value20)
     writes.append((0x08, value20))
@@ -642,7 +647,7 @@ def once_predicate(mem, owner, slot15_returns=(0, 0)):
     two slot-15 call results (both 0 in the binary: slot 15 is
     `endbr64; xor %eax,%eax; ret`). Stores +0xcd0 and returns
     the boolean."""
-    total = slot15_returns[0] + slot15_returns[1] + mem.read_qword(owner + 0xA00)
+    total = (slot15_returns[0] + slot15_returns[1] + mem.read_qword(owner + 0xA00)) & 0xFFFFFFFFFFFFFFFF
     mem.write_qword(owner + 0xCD0, total)
     h = mem.read_qword(owner + OWNER_ALIGNED_OFF)
     a = mem.read_qword(owner + 0xA80)
@@ -655,9 +660,10 @@ def once_predicate(mem, owner, slot15_returns=(0, 0)):
     base = mem.read_qword(owner + 0xE8)
     shift = mem.read_u32(owner + 0xF0) & 63  # shl uses cl & 63
     count = 1 << shift
-    total_sum = mem.read_qword(owner + 0x9F8)
+    # 0x5f073e2 (add %rdx,%rdi) and 0x5f073ee (add %rdi,%r9) wrap modulo 2**64.
+    total_sum = mem.read_qword(owner + 0x9F8) & 0xFFFFFFFFFFFFFFFF
     for i in range(count):
-        total_sum += mem.read_qword(base + i * 64 + 0x38)
+        total_sum = (total_sum + mem.read_qword(base + i * 64 + 0x38)) & 0xFFFFFFFFFFFFFFFF
     return total_sum < (h >> 2)
 
 
