@@ -10,7 +10,7 @@ from replay import PLACES, SHA, digest, require
 from vaults_registry_i3925 import load, upsert_windows
 
 # Compared here, claimed by another lane.
-OTHERS = {0x50cee10, 0x50d0cc0}
+OTHERS = {0x472c910, 0x472f400, 0x50cee10, 0x50d0cc0}
 proof, code = json.loads((HERE / "records.json").read_bytes()), HERE / "bodies.bin"
 require(proof["target_sha256"] == SHA, "target")
 path = lambda p: str(p.relative_to(ROOT))
@@ -29,6 +29,10 @@ for r in proof["records"]:
         label = "rmp-serde serialize_entry of " + roles[start].split("<str, ")[1][:-1]
     elif "newtype_variant" in roles[start]:
         label = "serde tagged newtype variant of a title, compact JSON"
+    elif "::serialize_field::" in roles[start]:
+        label = "serde_json pretty " + roles[start].split(" as ")[1].replace(">::", " ", 1).replace("::", " ")
+    elif start in range(0x46a0000, 0x46c8000) and "TaggedSerializer" not in roles[start]:
+        label = f"{roles[start][1:].split()[0]} pretty JSON Serialize"
     elif "json" == proof["models"][r["model"]]["kind"]:
         label = f"{roles[start][1:].split()[0]} compact JSON Serialize, tagged"
     else:
