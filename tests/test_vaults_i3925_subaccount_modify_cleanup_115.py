@@ -52,7 +52,8 @@ class VaultsSubAccountModifyCleanupTests(unittest.TestCase):
         self.assertIn("two fresh candidate builds: byte-identical body and relocation records", log)
         self.assertIn("candidate insns 145 target 157 normalized equal 134", log)
         self.assertIn("control insns 139 target 157 normalized equal 96", log)
-        self.assertIn("registry windows overlapping 0x366b0d0..0x366b350: []", log)
+        self.assertIn("registry windows overlapping 0x366b0d0..0x366b350: "
+                      "['node115-i3925-vaults-rename-366b0d0']", log)
         self.assertNotIn("/home/", log)
 
     @unittest.skipUnless(NODE.exists(), "node binary not present")
@@ -61,7 +62,8 @@ class VaultsSubAccountModifyCleanupTests(unittest.TestCase):
                                 capture_output=True, text=True, check=True)
         self.assertIn("target 0x366b0d0 640 B, 157 insns", result.stdout)
         self.assertIn("target distinct landing pads: 2 ['0x366b324', '0x366b329']", result.stdout)
-        self.assertIn("registry windows overlapping 0x366b0d0..0x366b350: []", result.stdout)
+        self.assertIn("registry windows overlapping 0x366b0d0..0x366b350: "
+                      "['node115-i3925-vaults-rename-366b0d0']", result.stdout)
 
 
 if __name__ == "__main__":

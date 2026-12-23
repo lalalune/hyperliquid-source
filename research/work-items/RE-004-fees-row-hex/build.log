@@ -1,0 +1,31 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a
+0000000000000000 000000000000008f T <user::record::FeeRow as serde_core::ser::Serialize>::serialize::<rmp_serde::bytes::OnlyBytes>
+0000000000000000 0000000000000750 T <user::record::FeeRow as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>
+0000000000000000 0000000000000565 T <user::record::FeeRow as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>>>
+0000000000000000 00000000000004a9 T <user::record::FeeRow as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>
+b
+0000000000000000 000000000000008f T <user::record::FeeRow as serde_core::ser::Serialize>::serialize::<rmp_serde::bytes::OnlyBytes>
+0000000000000000 0000000000000750 T <user::record::FeeRow as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>
+0000000000000000 0000000000000565 T <user::record::FeeRow as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>>>
+0000000000000000 00000000000004a9 T <user::record::FeeRow as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>
+trim
+0000000000000000 000000000000008f T <user::record::FeeRow as serde_core::ser::Serialize>::serialize::<rmp_serde::bytes::OnlyBytes>
+0000000000000000 0000000000000753 T <user::record::FeeRow as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>
+0000000000000000 0000000000000568 T <user::record::FeeRow as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>>>
+0000000000000000 00000000000004a9 T <user::record::FeeRow as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>
+running 7 tests
+test daily::tests::packed_nonzero ... ok
+test daily::tests::parent_key_and_lane_order ... ok
+test daily::tests::zero_and_optional ... ok
+test maps::tests::l1map_and_entry_strides_match_node115_layouts ... ok
+test maps::tests::small_and_large_representations_compare_identically ... ok
+test tests::all_subsets ... ok
+test tests::layout ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
