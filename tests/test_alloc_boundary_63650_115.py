@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from alloc_boundary_63650_115 import (ALIGNED_ALLOC, ALIGNED_REALLOC,
                                       PLAIN_ALLOC, PLAIN_REALLOC,
                                       alloc_boundary)
+import alloc_boundary_63650_115 as tool
 
 CHECKS = []
 POISON = bytes([0xAA] * 24)
@@ -205,6 +206,53 @@ def main():
                                    None, initial=POISON)
     check("allocator unread on zero arm",
           calls == [] and words(result) == (0, 8, 0))
+
+    # Pinned constants 0015: M64=255 truncated every word
+    # at a byte; GUARD_BASE=0 raised the size-guard limit
+    # past 2^63 so an over-limit request dispatched;
+    # a rebound callee kind spelled that dispatch another
+    # kind than the GOT slot it stands for.
+    def pinned_alloc(kind, args):
+        return NEW_PTR
+
+    saved = {name: getattr(tool, name) for name in (
+        'M64', 'GUARD_BASE', 'PLAIN_ALLOC', 'ALIGNED_ALLOC',
+        'PLAIN_REALLOC', 'ALIGNED_REALLOC')}
+    try:
+        for field, bad, call in (
+                ('M64', 255, lambda: alloc_boundary(
+                    0, OLD_PTR, 3, 8, 0x40, pinned_alloc)),
+                ('GUARD_BASE', 0, lambda: alloc_boundary(
+                    0, OLD_PTR, 1 << 63, 8, 1, pinned_alloc)),
+                ('PLAIN_ALLOC', 'x', lambda: alloc_boundary(
+                    0, OLD_PTR, 3, 8, 0x40, pinned_alloc)),
+                ('ALIGNED_ALLOC', 'x', lambda: alloc_boundary(
+                    0, OLD_PTR, 3, 32, 0x40, pinned_alloc)),
+                ('PLAIN_REALLOC', 'x', lambda: alloc_boundary(
+                    1, OLD_PTR, 3, 8, 0x40, pinned_alloc)),
+                ('ALIGNED_REALLOC', 'x', lambda: alloc_boundary(
+                    1, OLD_PTR, 3, 32, 0x40, pinned_alloc))):
+            setattr(tool, field, bad)
+            try:
+                call()
+                check("tampered %s refused 0015" % field, False)
+            except ValueError as exc:
+                check("tampered %s refused 0015" % field,
+                      "not the pinned value" in str(exc))
+            finally:
+                setattr(tool, field, saved[field])
+    finally:
+        for name, value in saved.items():
+            setattr(tool, name, value)
+    result, calls = alloc_boundary(0, OLD_PTR, 1 << 63, 8, 1,
+                                   pinned_alloc, initial=POISON)
+    check("intact guard still refuses over-limit 0015",
+          calls == [] and words(result) == (1, 0, 0xAAAAAAAAAAAAAAAA))
+    result, calls = alloc_boundary(0, OLD_PTR, 3, 8, 0x40,
+                                   pinned_alloc)
+    check("intact plain alloc still dispatches 0015",
+          calls == [(PLAIN_ALLOC, (0xC0,))]
+          and words(result) == (0, NEW_PTR, 0xC0))
 
     print("%d checks pass" % len(CHECKS))
 
