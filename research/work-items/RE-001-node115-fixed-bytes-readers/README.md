@@ -38,9 +38,9 @@ neighbours. The two copies also call different copies of the serde_json function
 The two groups look like two crates that read the same types. In the harness the first
 form needs 2 codegen units, 0x298cb50 needs 3 and the visitors with the loaded value
 need another set of readers at 5; these are probe choices, not unit counts of the node.
-The other types read in `others.rs` only keep serde_json functions separate. `StrRead`
-is read from the offset 0x48 of the recursion counter in the four functions and visitors
-the harness builds for text. Operand addresses are read from #115. No link was
+The other types read in `others.rs` only keep serde_json functions separate. The input
+type `StrRead` follows from the option byte at 0x48 of the deserializer, which is at 0x38
+with `SliceRead`; the two visitors do not show it themselves, only through a caller. Operand addresses are read from #115. No link was
 attempted. No gate change.
 
 Not matched: 0x298da80 (1,732 bytes), the 256-byte reader next to 0x298cb50. Four bytes

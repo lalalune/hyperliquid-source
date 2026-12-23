@@ -7,7 +7,7 @@
 ## Method
 
 [ledger.py](ledger.py) takes every window of component action-dispatch in the registry (research/byte-windows.json and
-its shards, dependency-tagged ones included) and looks its start up in five kinds of source, each a compiled unwind record
+its shards, dependency-tagged ones included) and looks its start up in the following sources, each a compiled unwind record
 (CIE, call frame program, LSDA) compared with the node's:
 
 - [RE-002-node115-unwind-comparison](../RE-002-node115-unwind-comparison/README.md) results.tsv: the bulk survey
@@ -17,10 +17,12 @@ its shards, dependency-tagged ones included) and looks its start up in five kind
 - [RE-010-node115-wrapper-unwind](../RE-010-node115-wrapper-unwind/README.md) frames.json: 180 wrapper frames,
   equal or padding.
 - Frame pairs kept by a packet's own verifier (FRAMES in ledger.py: residual-spot-product, cancel-oid-conversion,
-  evm-action-product, liquidation-drop, recording-endpoints, link-admission-pair): records with compiled_frame and
-  target_frame, which these verifiers read from the linked harness and require equal. Equal when the fields of
+  evm-action-product, liquidation-drop, recording-endpoints, link-admission-pair, router-cleanup-ranges and dispatch-handler-frames): records with compiled_frame and
+  target_frame, read from the independent linked harness or relocatable object and the node. Equal when the fields of
   tools/unwind_compare_115.py (range, CFA program, CIE, personality, LSDA, types) are equal; padding as below.
-- [objects.tsv](objects.tsv), written by [collect.py](collect.py): for the 91 packets in [packets.txt](packets.txt)
+- [Joint range predicates](../RE-010-i3924-range-endpoints/joint.json) provide the frame of
+  0x4200d90. Its joint.py checks the four linked records including all padding against the target.
+- [objects.tsv](objects.tsv), written by [collect.py](collect.py): for the 96 packets in [packets.txt](packets.txt)
   (open action-dispatch packets whose verify.py, or the script the line names, such as census.py, compiles in a
   temporary directory), collect.py runs that script with
   its rebuild flag (never --write; packets that call another packet's main() take that one's --rebuild), keeps the directory, copies every ELF relocatable object out of it and passes them
@@ -41,21 +43,26 @@ it reports registry windows added or removed since, without failing.
 
 | Status | Windows | Text bytes |
 | --- | ---: | ---: |
-| Unwind record equal | 687 | 663,139 |
-| Equal except end-of-object padding | 33 | 22,611 |
-| Compared, differs (call-site-ranges 1, cfa-and-table 2) | 3 | 9,625 |
-| No compared unwind record | 21 | 10,611 |
-| **All action-dispatch windows** | **744** | **705,986** |
+| Unwind record equal | 713 | 685,517 |
+| Equal except end-of-object padding | 37 | 24,659 |
+| Other differences | 0 | 0 |
+| No compared unwind record | 0 | 0 |
+| **All registered action-dispatch windows including dependencies** | **750** | **710,176** |
 
-Equal or padding by source: bulk survey 45 windows (37,652 B), dispatch-unwind 83 (113,559 B), wrapper-unwind 180
-(371,988 B, 5 padding), packet frame pairs 11 (8,270 B, 2 padding), collect.py 401 (154,281 B, 26 padding, from 76
-of the 96 packets).
+At `f43d954ab3a8ef2b46ae7274ebef8d4aa866a83e` all 750 windows have a comparison.
+The [router cleanup experiment](../RE-010-node115-router-cleanup-ranges/) reproduces the
+three differing baseline records for 0x54a2f90, 0x54a3a00 and 0x55faa80. Checked
+subtraction restores the protected ranges. A different object layout also reproduces
+the outer padding. The original differing candidates remain in objects.tsv.
 
-The 3 differing windows are router copies: timed-second 0x55faa80 (call-site-ranges) and the outer routers 0x54a2f90 /
-0x54a3a00 (cfa-and-table). Their only compiled candidate is the roots::dispatch probe of
-[RE-010-node115-dispatch-switches](../RE-010-node115-dispatch-switches/README.md), a model of the routers whose text
-matches outside relocations but whose cleanup differs from the node. The sibling routers 0x2bda7c0 / 0x2bdbaa0 /
-0x55f99b0 get the same differing candidate from that probe and an equal record from dispatch-unwind or the survey.
+The [handler replay](../RE-010-node115-dispatch-handler-frames/) measures the earlier
+21 open windows, four L1 map collectors and the journal writer. Of those 26, 22 are
+equal and four have only trailing CFA nops. At 0x4200d90 the standalone range
+predicate has four extra nops. In the four-function link its frame matches.
+That link has two remaining operand differences in this predicate, so its frame
+result is independent of the raw text result in the standalone link.
+
+## Earlier measurements
 
 2026-12-22 extension (last sections of offline.log): 13 packets added to packets.txt (token-selectors, cancel-wrappers,
 fee-trial-sub-account and text-amount-handler with --rebuild; dispatch-low-asset-scopes, -spot-keys, -evm-keys,
@@ -74,7 +81,7 @@ build directory inside the kept directory. Added for windows registered later th
 give equal records for 0x44daf80, 0x44b6f90, 0x4e0c590, 0x23810d0 and 0x5b97c30. RE-001-i3917-action-dispatch-error-vec
 (verify.py --build) binds 900 functions but not 0x420cba0, so it is not listed.
 
-Open: 21 windows (10,611 B). 16 not-built (5,962 B): relocations-wave1 and peer-relocations placements whose body was
+The previous 744-window snapshot left 21 windows open (10,611 B). 16 not-built (5,962 B): relocations-wave1 and peer-relocations placements whose body was
 compiled elsewhere (0x1506710, 0x5349d90, 0x5349ec0, 0x55e8d30), linked-dispatch referrer inners (0x23853b0,
 0x285c730, 0x532ec80, 0x5342cd0), five dispatch-low-asset-scopes bodies and the group router 0x2bdb920 (their builds
 bind other functions, not these), multisig-layout 0x41d5cb0 and system-spot-send 0x5869130. 5 no-record (4,649 B):
@@ -91,13 +98,16 @@ body equality only, so a failed packet check cannot make a record equal.
 
 ## Inference and next step
 
-The only differing records come from a model probe, so no real action-dispatch function is known to differ. The 21
-open windows were never compared; they are not evidence of a difference. Next: compile the bodies behind the
-relocation placements and the linked-dispatch referrer inners as objects, and find out why the dispatch-low-asset-scopes
-and group-router builds do not give objects whose bodies equal those windows.
+The registered-window set is smaller in scope than the complete handler and dependency graph.
+The remaining 37 padding differences still matter for byte identity. A next check is to
+compare object grouping for these copies while preserving the instruction and relocation
+checks. No behavior, identity or overall progress gate is advanced.
 
 ## Reproduce
 
+    python3 -B research/work-items/RE-010-node115-router-cleanup-ranges/replay.py
+    python3 -B research/work-items/RE-010-node115-dispatch-handler-frames/replay.py
+    python3 -B research/work-items/RE-010-i3924-range-endpoints/joint.py
     python3 research/work-items/RE-010-node115-action-dispatch-unwind-ledger/ledger.py            # check ledger.tsv
     python3 research/work-items/RE-010-node115-action-dispatch-unwind-ledger/ledger.py --refresh  # rewrite from registry
     python3 research/work-items/RE-010-node115-action-dispatch-unwind-ledger/collect.py           # compile, compare, objects.tsv (then --refresh)

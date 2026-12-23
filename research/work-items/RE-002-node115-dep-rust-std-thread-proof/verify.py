@@ -177,7 +177,9 @@ for r in relocs.iter_relocations():
     print(f'+{off:03x}', {2:'PC32', 4:'PLT32', 9:'GOTPCREL'}[kind], hex(dest), label)
 assert not fields
 diff = [i for i, (x, y) in enumerate(zip(original, body)) if x != y]
-assert diff == windows[BASE]['raw_difference_offsets'] and len(diff) == 102
+assert len(diff) == windows[BASE]['bytes'] - windows[BASE]['raw_equal_bytes'] == 102
+masked = {o + k for r in relocs.iter_relocations() for o in [r['r_offset']] for k in range(4)}
+assert [i for i in diff if i not in masked] == windows[BASE]['non_relocation_difference_offsets']
 
 
 def compare(candidate):

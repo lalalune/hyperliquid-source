@@ -19,7 +19,7 @@ class L1MapRingFolds(unittest.TestCase):
 
     def test_stored_bodies_still_equal_the_node(self):
         totals = json.loads(self.run_script('rebuild.py').strip().splitlines()[-1])
-        self.assertEqual((totals['windows'], totals['bytes'], totals['relocation_fields']), (2, 887, 4))
+        self.assertEqual((totals['windows'], totals['bytes'], totals['relocation_fields']), (4, 1803, 12))
 
     def test_shard_matches_records(self):
         self.run_script('register.py')
@@ -27,7 +27,7 @@ class L1MapRingFolds(unittest.TestCase):
     def test_disjoint_from_ops_packet(self):
         mine = {r['start'] for r in json.loads((ITEM/'records.json').read_text())['records']}
         ops = {r['start'] for r in json.loads((OPS/'records.json').read_text())['records']}
-        self.assertEqual(mine, {0x4fd1610, 0x4fd4370})
+        self.assertEqual(mine, {0x4fd08d0, 0x4fd1610, 0x4fd3220, 0x4fd4370})
         self.assertFalse(mine & ops)
 
     def test_manifest(self):

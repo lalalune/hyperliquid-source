@@ -2,6 +2,8 @@
 
 Risk (clearinghouse) code from the risk 3916 part list. Linux x86-64 node 115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+
+Registry: The registered window for this extent is node115-risk-user-states-pretty-446b620 (packet RE-007-i3916-clearinghouse-pretty, landed first). This packet is an independent reproduction and adds no window or credit.
 Addresses are ELF virtual addresses in hex, ends exclusive. Static analysis only. No gate change.
 
 | Function | Bytes | Raw equal | Equal outside relocation fields | Relocations |

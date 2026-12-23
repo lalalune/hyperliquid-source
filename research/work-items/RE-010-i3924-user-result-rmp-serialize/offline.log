@@ -1,0 +1,12 @@
+$ cd harness; RUSTFLAGS='-Csave-temps -Csymbol-mangling-version=v0' cargo +1.95.0 build --release --offline --locked -q
+0x5483230 664 B  rmp_serde::Serializer<Vec<u8>>  non-relocation diffs 0  raw-equal 632/664  relocations 10
+0x54835f0 601 B  rmp_serde::Serializer<&mut FallibleWriter> (rmp_serde::to_vec / to_vec_named)  non-relocation diffs 0  raw-equal 564/601  relocations 11
+functions 2, bytes 1265, raw-equal 1196, non-relocation diffs 0
+
+$ python3 verify.py --build
+rebuild equals rebuilt.hex (2 functions)
+0x5483230 ok raw-equal 632/664
+0x54835f0 ok raw-equal 564/601
+$ python3 verify.py
+0x5483230 ok raw-equal 632/664
+0x54835f0 ok raw-equal 564/601

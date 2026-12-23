@@ -1,0 +1,42 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-user-states-pretty",
+ "locked": {
+  "serde": "1.0.229",
+  "serde_core": "1.0.229",
+  "serde_json": "1.0.154",
+  "indexmap": "2.10.0",
+  "itoa": "1.0.11",
+  "tikv-jemallocator": "0.6.0"
+ },
+ "windows": [
+  {
+   "id": "node115-risk-clearinghouse-pretty-4482170",
+   "function": "<Clearinghouse as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book13clearinghouse1__NtB5_13ClearinghouseNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1X_15PrettyFormatterEEB7_",
+   "start": "0x4482170",
+   "component": "risk",
+   "role": "Clearinghouse pretty JSON writer (19 fields: meta, user_states, oracle, total_net_deposit, ... isolated_oracle, moh, znfn)",
+   "attribution": "Writes the Clearinghouse keys meta, user_states, oracle, total_net_deposit, total_non_bridge_deposit, perform_auto_deleveraging, adl_shortfall_remaining, bridge2_withdraw_fee, daily_exchange_scaled_and_raw_vlms, halted_assets, override_max_signed_distances_from_oracle, max_withdraw_leverage, last_set_global_time, lnsgt, usdc_ntl_scale, isolated_external, isolated_oracle, moh, znfn (the field set of the RE-001 state readers Clearinghouse model); calls the UserStates writer 0x446b620 for user_states."
+  },
+  {
+   "id": "node115-risk-user-states-pretty-446b620",
+   "function": "<UserStates as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book8trackerss0_1__NtB5_10UserStatesNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1R_15PrettyFormatterEEB7_",
+   "start": "0x446b620",
+   "component": "risk",
+   "role": "Clearinghouse UserStates pretty JSON writer (user_to_state, users_with_positions, check_all_users_for_liquidatables, asset_to_oi_szi, open_order_tracker, ar)",
+   "attribution": "Writes the UserStates keys user_to_state, users_with_positions, check_all_users_for_liquidatables, asset_to_oi_szi, open_order_tracker, ar; only caller 0x4482279 in the Clearinghouse writer 0x4482170 (key user_states)."
+  },
+  {
+   "id": "node115-risk-cum-funding-pretty-448b410",
+   "function": "<CumFunding as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book7funding1__NtB5_10CumFundingNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1N_15PrettyFormatterEEB7_",
+   "start": "0x448b410",
+   "component": "risk",
+   "role": "Position CumFunding pretty JSON writer (a, o, c; each skipped when zero)",
+   "attribution": "Writes the CumFunding keys a, o, c (all_time, since_open, since_change of the RE-001 Position model), each an i64 through serialize_i64 0x41d5380; only caller 0x448b0c3 in the Position writer 0x448ae20 (key f)."
+  }
+ ]
+}

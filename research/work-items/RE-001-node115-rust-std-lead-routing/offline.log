@@ -1,4 +1,4 @@
-leads.tsv frozen at 5a4100a126 (2026-12-22); routes recomputed at repository HEAD f955d4c68d, 2026-12-23
+leads.tsv frozen at 5a4100a126 (2026-12-22); routes recomputed at repository HEAD e080d23702 (+ vtable referents), 2026-12-23
 $ python3 research/work-items/RE-001-node115-rust-std-lead-routing/route.py | cut -f6 | sort | uniq -c | sort -rn
      40 component:foundation
      21 mixed
@@ -12,30 +12,30 @@ $ python3 research/work-items/RE-001-node115-rust-std-lead-routing/route.py | cu
       3 crate:rayon_core
       3 component:consensus
       2 window:abci
-      2 unresolved
       2 component:risk
       2 component:fees
       2 component:evm
       2 component:dex-registry
       2 component:assets
       1 window:evm
+      1 unresolved
       1 route
       1 crate:tokio
+      1 crate:anyhow
       1 component:transport
       1 component:storage
       1 component:exchange
       1 component:bridge
-$ category totals: component:* and window:<first-party> = comp; crate:* and window:*/vendored-crates = vend
+$ python3 research/work-items/RE-001-node115-rust-std-lead-routing/totals.py
 comp 90 147163
 mixed 21 36609
 sysroot 5 5718
 total 127 196809
-unresolved 2 202
-vend 9 7117
+unresolved 1 32
+vend 10 7287
 $ unresolved rows
-0x474a790	170	library-location	0	1	unresolved	no direct caller; 1 data slots
 0x54a4470	32	callers-dependency	0	0	unresolved	no direct caller
-$ python3 research/work-items/RE-001-node115-rust-std-lead-routing/route.py --callers 0x2bee670 0x54c9a90 0x1717300 0x2343d20 0x172e280 0x15064f0
+$ python3 research/work-items/RE-001-node115-rust-std-lead-routing/route.py --callers 0x2bee670 0x54c9a90 0x1717300 0x2343d20 0x172e280 0x15064f0 0x474a790 0x5a34440 0x5a579d0 0x5a6cbc0
 0x2bee670 0x28cf299 in 0x28cd7a0 45860 component:dex-registry inlined-location
 0x2bee670 data slots 0
 0x54c9a90 0x538e830 in 0x538cd30 44573 component:dex-registry inlined-location
@@ -61,5 +61,26 @@ $ python3 research/work-items/RE-001-node115-rust-std-lead-routing/route.py --ca
 0x15064f0 0x5a70cd8 in 0x5a70cc0 149 - none
 0x15064f0 0x5a70d83 in 0x5a70d60 188 - none
 0x15064f0 data slots 1
+0x474a790 data slots 1
+0x474a790 vtable 0x6495008 lea at 0x47472b5 in 0x47472b0 146 crate:anyhow masked-twin
+0x5a34440 data slots 1
+0x5a34440 vtable 0x64b8a00 lea at 0x5a6ce58 in 0x5a6cbc0 999 - none
+0x5a579d0 0x5a35120 in 0x5a34440 3935 component:node-runtime inlined-location
+0x5a579d0 0x5a35373 in 0x5a34440 3935 component:node-runtime inlined-location
+0x5a579d0 0x5a6cefc in 0x5a6cbc0 999 - none
+0x5a579d0 data slots 1
+0x5a579d0 vtable 0x64b8a00 lea at 0x5a6ce58 in 0x5a6cbc0 999 - none
+0x5a6cbc0 0x2aed2f5 in 0x2aeaef0 22372 component:node-runtime inlined-location
+0x5a6cbc0 0x2cb8915 in 0x2cb6500 22239 component:node-runtime inlined-location
+0x5a6cbc0 data slots 1
 $ python3 research/work-items/RE-001-node115-rust-std-lead-routing/route.py --check
 routes.tsv ok: 127 leads, binary-derived columns equal, 0 routes changed since commit
+$ python3 research/work-items/RE-001-node115-rust-std-lead-routing/vtable.py 0x64b8a00 0x64b8a40
+0x64b8a00 relative 0x5a579d0 
+0x64b8a08 raw 0xb8 
+0x64b8a10 raw 0x8 
+0x64b8a18 relative 0x5a34440 
+0x64b8a20 relative 0x44aca3 node/src/node.rs
+0x64b8a28 raw 0x10 
+0x64b8a30 raw 0x2a0000028c 
+0x64b8a38 relative 0x44aca3 node/src/node.rs

@@ -1,0 +1,68 @@
+//! `/info` replies about #115 state that only actions this engine refuses can write, and
+//! the requests that #115 itself refuses. Evidence:
+//! `research/work-items/RE-012-i11361-refused-writer-replies`.
+//!
+//! | #115 state | written by |
+//! | --- | --- |
+//! | account class (usage row +0x3c) | `0x2c767d0`, from the five abstraction actions |
+//! | exchange +0x7b8, +0x7b9 | `0x28cd7a0`, from a global vote |
+//! | `validator_l1_vote_tracker` (+0x4bc8) | `0x3691520`, from `validatorL1Vote` |
+//! | perp annotations (+0x4638) | `0x2c47660`, from `perpDeploy` |
+//! | token annotations (token row +0x80) | `0x2c543a0`, from `spotDeploy` |
+//!
+//! A block with one of these actions is refused, so each store stays as it was created.
+
+use global_constants::ChainName;
+use info_api::handler::{InfoStateSnapshot, dex_name_refused, perp_coin_refused};
+use info_api::response::extended::{
+    FIRST_CUSTOM_MARGIN_TABLE_ID, annotation_opt_json, perp_categories_json, perp_concise_annotations_json,
+    token_concise_annotations_json, validator_l1_votes_json,
+};
+
+use crate::info_request::InfoRequest;
+use crate::perp_ledger::PerpLedger;
+use crate::sub_accounts::{ABSTRACTIONS, abstraction};
+
+/// Whether #115 answers `request` with status 500 and the body `null`: a DEX name that
+/// `0x446af70` does not find (Main is the only DEX here, and its name is empty), a custom
+/// margin table that Main does not have, or a coin that `0x297bfa0` does not resolve.
+pub(super) fn refused(request: &InfoRequest, chain: ChainName, perps: &PerpLedger) -> bool {
+    match request {
+        InfoRequest::Meta { dex }
+        | InfoRequest::ClearinghouseState { dex, .. }
+        | InfoRequest::SubAccounts { dex, .. } => dex_name_refused(&[], dex),
+        InfoRequest::MarginTable { dex, id } => {
+            dex_name_refused(&[], dex)
+                || (*id >= FIRST_CUSTOM_MARGIN_TABLE_ID && !perps.margin_tables.contains_key(id))
+        }
+        InfoRequest::PerpAnnotation { coin } => {
+            let mut snapshot = InfoStateSnapshot::new(chain, 0, 0);
+            snapshot.perp_dexs = vec![String::new()];
+            snapshot.perp_universe = super::main_perp_meta_snapshot(perps).universe;
+            perp_coin_refused(&snapshot, coin)
+        }
+        _ => false,
+    }
+}
+
+/// The reply of a request that `refused` accepts, from the stores as they were created.
+pub(super) fn json(request: &InfoRequest) -> Option<String> {
+    Some(match request {
+        // `0x2a50320` -> `0x2ede720`. Every account has class 0 and both flags are clear.
+        InfoRequest::UserAbstraction { .. } => {
+            format!("\"{}\"", ABSTRACTIONS[usize::from(abstraction(0, 0, 0))])
+        }
+        // `0x2a430d0` -> `0x2ef7ac0`. Class 0 is an absent Option<bool>.
+        InfoRequest::UserDexAbstraction { .. } => "null".to_owned(),
+        // `0x2666fe0` -> `0x2ef9dd0`.
+        InfoRequest::ValidatorL1Votes => validator_l1_votes_json(&[]),
+        // `0x297bfa0`, `0x2cf9fd0` and `0x2cfa1e0` over one annotation store.
+        InfoRequest::PerpAnnotation { .. } => annotation_opt_json(None),
+        InfoRequest::PerpCategories => perp_categories_json([]),
+        InfoRequest::PerpConciseAnnotations => perp_concise_annotations_json([]),
+        // `0x2a40320` (never an error, whatever the token) and `0x2cfa3f0`.
+        InfoRequest::TokenAnnotation { .. } => annotation_opt_json(None),
+        InfoRequest::TokenConciseAnnotations => token_concise_annotations_json([]),
+        _ => return None,
+    })
+}

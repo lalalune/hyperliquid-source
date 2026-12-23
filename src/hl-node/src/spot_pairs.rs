@@ -315,4 +315,4 @@ impl SpotPairs {
 
 #[cfg(test)]
 #[path = "spot_pairs/tests.rs"]
-mod tests;
+pub(crate) mod tests;

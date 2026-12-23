@@ -1,0 +1,16 @@
+$ cd harness; CARGO_INCREMENTAL=0 cargo +1.95.0 rustc --release --offline --locked --lib -q -- -Csave-temps -Csymbol-mangling-version=v0
+0x5b7ece0 1643 B  tNtB2w_7convert4FromINtBX_14UserStateSerdeB1G_EE4from00EE9from_iterBX_@6  non-relocation diffs 0  raw-equal 1520/1643  relocations 36
+0x5b7ece0: 6 distinct targets are FDE starts
+0x5b7ece0 relocations: 36 fields, 12 distinct symbols, each reaching one node address: 0x51da750, 0x58599f0, 0x5963a10, 0x5b0dc80, 0x5b123b0, 0x5b1c180, 0x63f0a50, 0x64df480, 0x64df498, 0x64df4a0, 0x64df4c0, 0x64df508
+0x5b7ece0 called from 0x4d55220 at 0x4d5525e
+0x5b931c0 1643 B  tNtB2w_7convert4FromINtBX_14UserStateSerdeB1G_EE4from00EE9from_iterBX_@6  non-relocation diffs 0  raw-equal 1519/1643  relocations 36
+0x5b931c0: 6 distinct targets are FDE starts
+0x5b931c0 relocations: 36 fields, 12 distinct symbols, each reaching one node address: 0x51da750, 0x58599f0, 0x5963a10, 0x5b0dc80, 0x5b123b0, 0x5b1c290, 0x63f0a50, 0x64df480, 0x64df498, 0x64df4a0, 0x64df4c0, 0x64df508
+0x5b931c0 called from 0x4d54d50 at 0x4d54d8e
+$ cd harness; CARGO_INCREMENTAL=0 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=3 cargo +1.95.0 rustc --release --offline --locked --lib -q -- -Csave-temps -Csymbol-mangling-version=v0
+0x2319400 1164 B  1r_EINtNtB2O_7convert4FromINtBI_14UserStateSerdeB1r_EE4from00EEs_0EBI_@0  non-relocation diffs 0  raw-equal 1144/1164  relocations 5
+0x2319400: 0 distinct targets are FDE starts
+0x2319400 relocations: 5 fields, 2 distinct symbols, each reaching one node address: 0x64df4a0, 0x64df508
+0x2319400 called from 0x2cfcad0 at 0x2cfcb36
+0x2319400 called from 0x2cfd920 at 0x2cfd986
+functions 3, bytes 4450, raw-equal 4183, non-relocation diffs 0

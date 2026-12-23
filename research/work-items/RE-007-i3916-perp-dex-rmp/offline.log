@@ -1,0 +1,73 @@
+$ python3 research/work-items/RE-007-i3916-perp-dex-rmp/verify.py 
+RE-007-i3916-perp-dex-rmp: 3/3 complete FDEs relocation-qualified (0 raw-equal), 1338 target bytes, 1170 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 15 data fields equal, 9 negative controls rejected
+
+$ python3 research/work-items/RE-007-i3916-perp-dex-rmp/verify.py --rebuild
+RE-007-i3916-perp-dex-rmp: 3/3 complete FDEs relocation-qualified (0 raw-equal), 1338 target bytes, 1170 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 15 data fields equal, 9 negative controls rejected, rebuild identical
+
+$ python3 research/work-items/RE-007-i3916-perp-dex-rmp/verify.py --report
+node115-exchange-perp-dex-rmp-4200e90 0x4200e90..0x420104e status=relocation-qualified built=446 target=446
+  reloc +0x0042 kind=4  addend=-4  built=00000000 target=fae7b4ff -> 0x3d4f6d0 _RINvNtCsakEHJsMdYjw_3rmp6encode13write_map_lenQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x006c kind=4  addend=-4  built=00000000 target=70f3b4ff -> 0x3d50270 _RINvNtCsakEHJsMdYjw_3rmp6encode15write_array_lenQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x0084 kind=2  addend=-4  built=00000000 target=aa7a5cfc -> 0x7c89c2 .rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.22 = 'books'
+  reloc +0x0091 kind=4  addend=-4  built=00000000 target=eb51fcff -> 0x41c6110 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x00a2 kind=2  addend=-4  built=00000000 target=77525cfc -> 0x7c61ad .rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.14 = 'Books'
+  reloc +0x00b5 kind=4  addend=-4  built=00000000 target=a7e7f9ff -> 0x419f6f0 _RINvXsi_NtCseznN829SG2G_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCsXcyjzRgc5D_10serde_core3ser10Serializer24serialize_newtype_s
+  reloc +0x00d2 kind=2  addend=-4  built=00000000 target=617a5cfc -> 0x7c89c7 .rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.23 = 'funding_tracker'
+  reloc +0x00df kind=4  addend=-4  built=00000000 target=9d51fcff -> 0x41c6110 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x00f8 kind=4  addend=-4  built=00000000 target=f4902d00 -> 0x44da080 _RINvXNvCs8jKLUTGgyqS_5recons1_1__NtB5_14FundingTrackerNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10Ser
+  reloc +0x0110 kind=2  addend=-4  built=00000000 target=327a5cfc -> 0x7c89d6 .rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.24 = 'twap_tracker'
+  reloc +0x011d kind=4  addend=-4  built=00000000 target=5f51fcff -> 0x41c6110 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x0135 kind=4  addend=-4  built=00000000 target=77756cff -> 0x38c8540 _RINvXNvNtCs8jKLUTGgyqS_5recon4book1__NtB5_11TwapTrackerNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10Se
+  reloc +0x014e kind=2  addend=-4  built=00000000 target=007a5cfc -> 0x7c89e2 .rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.25 = 'perp_to_annotation'
+  reloc +0x015b kind=4  addend=-4  built=00000000 target=2151fcff -> 0x41c6110 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x0176 kind=4  addend=-4  built=00000000 target=e6dda6ff -> 0x3c6edf0 _RINvXs1_NtCs8jKLUTGgyqS_5recon2l1INtB6_5L1MapNtB8_4PerpNtB8_10AnnotationENtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rm
+  bytes=446 raw_equal=388 relocation_field=60 non_relocation_differences=[]
+node115-exchange-perp-dex-rmp-2895f10 0x2895f10..0x28960ce status=relocation-qualified built=446 target=446
+  reloc +0x0042 kind=4  addend=-4  built=00000000 target=1a17d5ff -> 0x25e7670 _RINvNtCsakEHJsMdYjw_3rmp6encode13write_map_lenQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x006c kind=4  addend=-4  built=00000000 target=c019d5ff -> 0x25e7940 _RINvNtCsakEHJsMdYjw_3rmp6encode15write_array_lenQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x0084 kind=2  addend=-4  built=00000000 target=8c96d6fd -> 0x5ff624 .rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.22 = 'books'
+  reloc +0x0091 kind=4  addend=-4  built=00000000 target=ab27d5ff -> 0x25e8750 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x00a2 kind=2  addend=-4  built=00000000 target=60e2d5fd -> 0x5f4216 .rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.14 = 'Books'
+  reloc +0x00b5 kind=4  addend=-4  built=00000000 target=a7d39dff -> 0x2273370 _RINvXsi_NtCseznN829SG2G_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCsXcyjzRgc5D_10serde_core3ser10Serializer24serialize_newtype_s
+  reloc +0x00d2 kind=2  addend=-4  built=00000000 target=4396d6fd -> 0x5ff629 .rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.23 = 'funding_tracker'
+  reloc +0x00df kind=4  addend=-4  built=00000000 target=5d27d5ff -> 0x25e8750 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x00f8 kind=4  addend=-4  built=00000000 target=2454edff -> 0x276b430 _RINvXNvCs8jKLUTGgyqS_5recons1_1__NtB5_14FundingTrackerNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10Ser
+  reloc +0x0110 kind=2  addend=-4  built=00000000 target=1496d6fd -> 0x5ff638 .rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.24 = 'twap_tracker'
+  reloc +0x011d kind=4  addend=-4  built=00000000 target=1f27d5ff -> 0x25e8750 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x0135 kind=4  addend=-4  built=00000000 target=272e4900 -> 0x2d28e70 _RINvXNvNtCs8jKLUTGgyqS_5recon4book1__NtB5_11TwapTrackerNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10Se
+  reloc +0x014e kind=2  addend=-4  built=00000000 target=e295d6fd -> 0x5ff644 .rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.25 = 'perp_to_annotation'
+  reloc +0x015b kind=4  addend=-4  built=00000000 target=e126d5ff -> 0x25e8750 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x0176 kind=4  addend=-4  built=00000000 target=26124c00 -> 0x2d572b0 _RINvXs1_NtCs8jKLUTGgyqS_5recon2l1INtB6_5L1MapNtB8_4PerpNtB8_10AnnotationENtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rm
+  bytes=446 raw_equal=388 relocation_field=60 non_relocation_differences=[]
+node115-exchange-perp-dex-rmp-535ef10 0x535ef10..0x535f0ce status=relocation-qualified built=446 target=446
+  reloc +0x0042 kind=4  addend=-4  built=00000000 target=aaf14600 -> 0x57ce100 _RINvNtCsakEHJsMdYjw_3rmp6encode13write_map_lenQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x006c kind=4  addend=-4  built=00000000 target=20fc4600 -> 0x57ceba0 _RINvNtCsakEHJsMdYjw_3rmp6encode15write_array_lenQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x0084 kind=2  addend=-4  built=00000000 target=275e5cfb -> 0x924dbf .rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.22 = 'books'
+  reloc +0x0091 kind=4  addend=-4  built=00000000 target=bb084700 -> 0x57cf860 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x00a2 kind=2  addend=-4  built=00000000 target=8f905dfb -> 0x938045 .rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.14 = 'Books'
+  reloc +0x00b5 kind=4  addend=-4  built=00000000 target=777bf9ff -> 0x52f6b40 _RINvXsi_NtCseznN829SG2G_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCsXcyjzRgc5D_10serde_core3ser10Serializer24serialize_newtype_s
+  reloc +0x00d2 kind=2  addend=-4  built=00000000 target=de5d5cfb -> 0x924dc4 .rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.23 = 'funding_tracker'
+  reloc +0x00df kind=4  addend=-4  built=00000000 target=6d084700 -> 0x57cf860 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x00f8 kind=4  addend=-4  built=00000000 target=f4167a00 -> 0x5b00700 _RINvXNvCs8jKLUTGgyqS_5recons1_1__NtB5_14FundingTrackerNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10Ser
+  reloc +0x0110 kind=2  addend=-4  built=00000000 target=af5d5cfb -> 0x924dd3 .rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.24 = 'twap_tracker'
+  reloc +0x011d kind=4  addend=-4  built=00000000 target=2f084700 -> 0x57cf860 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x0135 kind=4  addend=-4  built=00000000 target=f7e16a00 -> 0x5a0d240 _RINvXNvNtCs8jKLUTGgyqS_5recon4book1__NtB5_11TwapTrackerNtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rmp_serde6encode10Se
+  reloc +0x014e kind=2  addend=-4  built=00000000 target=7d5d5cfb -> 0x924ddf .rodata..Lanon.8f60c2ecb90f0222f913c2f572413f0c.25 = 'perp_to_annotation'
+  reloc +0x015b kind=4  addend=-4  built=00000000 target=f1074700 -> 0x57cf860 _RINvNtNtCsakEHJsMdYjw_3rmp6encode3str9write_strQNtNtCseznN829SG2G_9rmp_serde6encode14FallibleWriterECs8jKLUTGgyqS_5recon
+  reloc +0x0176 kind=4  addend=-4  built=00000000 target=b6b1a4ff -> 0x4daa240 _RINvXs1_NtCs8jKLUTGgyqS_5recon2l1INtB6_5L1MapNtB8_4PerpNtB8_10AnnotationENtNtCsXcyjzRgc5D_10serde_core3ser9Serialize9serializeQINtNtCseznN829SG2G_9rm
+  bytes=446 raw_equal=394 relocation_field=60 non_relocation_differences=[]
+RE-007-i3916-perp-dex-rmp: 3/3 complete FDEs relocation-qualified (0 raw-equal), 1338 target bytes, 1170 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 15 data fields equal, 9 negative controls rejected
+
+$ python3 research/work-items/RE-007-i3916-perp-dex-rmp/register.py
+registered 3 windows, 1338 bytes, from research/work-items/RE-007-i3916-perp-dex-rmp
+
+$ overlaps.py
+149360 windows 0 overlaps
+
+$ negative trial: the crate without the line keep(rmp_serde::to_vec_named::<FundingTracker> ...), same cargo command and flags as verify.py; nm -S of the PerpDex writer
+0000000000000000 00000000000004d2 T _RINvXNvCs_5recons5_1__NtB5_7PerpDexNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_9rmp_serde6encode10SerializerQNtB1D_14FallibleWriterEEB5_
+(target FDE at 0x4200e90 is 446 bytes = 0x1be)
+
+$ negative trial: TwapTracker moved from mod book into the crate root (same command); nm -S of the PerpDex writer
+0000000000000000 00000000000002ce T _RINvXNvCs_5recons6_1__NtB5_7PerpDexNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_9rmp_serde6encode10SerializerQNtB1D_14FallibleWriterEEB5_
+

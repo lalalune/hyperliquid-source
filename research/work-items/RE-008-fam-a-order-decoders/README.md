@@ -290,6 +290,45 @@ partly built value through out-of-line drops (`drop_in_place::<trackers::PerpDex
 `<HashSignatureTracker<AbciDigest>>`, ...), which is what a build would have
 to reproduce.
 
+## Lane A near misses (not registered)
+
+Closest rebuilt bodies of three lane-A shapes, with the first differences. None
+of them is a window. Raw output is kept in `lane-a/`.
+
+- `SettledOutcomeHistory`, JSON reader 0x1e8c2c0 (10,509 B). The state build's
+  `deserialize_struct` is 10,648 B ([`lane-a/near.py`](lane-a/near.py), log
+  [`near.log`](lane-a/near.log)). The two agree up to instruction 1739. They differ
+  only in cleanup blocks that free the entries vector of `sots`:
+  - #115 calls 0x1da6080, a 40-byte `drop_in_place` of the vector of 192-byte
+    buckets that calls 0x23248a0 and frees the buffer, with no landing pad;
+  - the rebuilt reader inlines the freeing of that buffer in three cleanup
+    blocks. Its own `drop_in_place::<Vec<Bucket<SettledOutcome, SettledOutcomeSpec>>>`
+    is 0x5e bytes and keeps a landing pad around the call to `Vec::drop`.
+
+  The element drop (0x23248a0, five byte buffers per bucket) is the same in
+  both. So the difference is where the vector drop is compiled and whether
+  `Vec::drop` is known not to unwind there, not the field types.
+- `SettledOutcomeHistory`, MessagePack `any_inner` 0x18d5760 (11,458 B). It
+  is rebuilt as 11,666 B. The first difference is the frame size, 0x7b8
+  against 0x7c8. In the array path the same blocks are laid out in a different
+  order.
+- `TrailingStopOrder` writer 0x2d38310 (1,231 B, shape with 6 copies:
+  0x2d38310, 0x2d38fb0, 0x38cc0a0, 0x38cc570, 0x5a1f670, 0x5a20360). The writer
+  harness of RE-004-node115-order-record-writers rebuilds it at 1,231 B, with
+  two differing instructions ([`tsw-v0.log`](lane-a/tsw-v0.log), from
+  `writers.py --near`). In both, before the keys `a` and `b` of the two skipped
+  options, #115 tests the struct-map flag with `cmp byte ptr [r14 + 0x1b], 0; je`
+  and the build tests it with `cmp ..., 1; jne`. The same flip shows in
+  `Relationships` 0x260dfe0 for its skipped options `p` and `s`. The key of the
+  non-skipped field `c` uses `cmp 1; jne` in both. Negative control
+  ([`tsw.sh`](lane-a/tsw.sh) with [`v1.edit`](lane-a/v1.edit), tail of the log
+  in [`tsw-v1-tail.log`](lane-a/tsw-v1-tail.log)): skipping with
+  `Option::is_none` instead of `is_default` makes `Relationships` worse. #115
+  keeps the skip decision in a byte (`test bpl, bpl`, `cmp byte ptr [rsp + 0x20], 0`),
+  which the `is_default` build reproduces and the `is_none` build does not. The
+  callees are the rmp 0.8.14 functions in both builds. The cause of the flip is
+  not known.
+
 ## Replay
 
 ```sh
@@ -299,6 +338,11 @@ python3 "$p/census.py" --verify --rebuild "$s" "$t" "$e" "$w"
 python3 "$p/state-fields/fields.py" | diff - "$p/state-fields/fields.tsv"
 (cd "$p/state" && cargo +1.95.0 check --offline --target x86_64-unknown-linux-gnu --features sizes)
 python3 -m unittest tests/test_fam_a_order_decoders_115.py -v
+python3 "$p/state-fields/runtime.py" | diff - "$p/state-fields/runtime.txt"
+# lane-A near misses (deps folder of `build.sh state`; RE-004-node115-order-record-writers must be checked out for tsw.sh)
+python3 "$p/lane-a/near.py" "$s"
+"$p/lane-a/tsw.sh" v0 pass
+"$p/lane-a/tsw.sh" v1 "$(cat "$p/lane-a/v1.edit")"
 ```
 
 Builds are offline and use crates vendored in this repository. On a host without
