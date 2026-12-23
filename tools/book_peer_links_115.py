@@ -85,6 +85,20 @@ NODE_CAPACITY = 11
 PARENT_TAG, PARENT_ID, PEER_TAG, PEER_ID, KIDS_PTR, KIDS_LEN = 0x10, 0x18, 0x20, 0x28, 0x38, 0x40
 BODY_BYTES = 0x58
 
+def _pinned(name, expected):
+    # KEY_BYTES is the 20-byte user key, NODE_CAPACITY
+    # the B-tree node width, VACANT the vacant-entry
+    # tag, BODY_BYTES the order body size and
+    # UNIVERSAL_NICHE the cap niche word: rebound,
+    # keys spelled another width, nodes another
+    # capacity, a vacant slab entry read as a live
+    # order, or bodies/caps written at another
+    # size or niche.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 class EvidenceError(Exception):
     pass
 
@@ -954,6 +968,7 @@ class Rng:
         return data[:count]
 
     def key20(self):
+        _pinned('KEY_BYTES', 20)
         return self.blob(KEY_BYTES)
 
 
@@ -1015,6 +1030,7 @@ def compare_value(left, right):
 
 
 def shape(rng, height):
+    _pinned('NODE_CAPACITY', 11)
     if height == 0:
         return rng.between(1, NODE_CAPACITY)
     return [shape(rng, height - 1) for _ in range(rng.between(2, 4))]
@@ -1121,6 +1137,11 @@ def order_ids(rng, count):
 
 def build_world(machine, rng, plan):
     """Create one world from a plan dict (a few choices) and write it into the evaluator heap."""
+    _pinned('KEY_BYTES', 20)
+    _pinned('NODE_CAPACITY', 11)
+    _pinned('VACANT', 2)
+    _pinned('BODY_BYTES', 0x58)
+    _pinned('UNIVERSAL_NICHE', 0x8000000000000000)
     builder = Builder(machine)
     world = World()
     world.builder = builder
@@ -1331,6 +1352,7 @@ class Spec:
 
     def locate(self, key, oid):
         """Address of the order body, or None."""
+        _pinned('VACANT', 2)
         world = self.world
         self.log.append(("oid", oid))
         if oid in world.oid_map:
