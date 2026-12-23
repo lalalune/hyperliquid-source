@@ -369,6 +369,48 @@ def test_convert_threshold_clamped_to_three():
     assert rep.convert_threshold == 3
 
 
+def test_thresholds_and_counts_are_32bit_dwords():
+    # ctor 0x605eb76..0x605ebaf: convert_threshold (+0x20) is clamped
+    # unsigned in 32 bits (cmp %edx,%eax; cmovb %edx,%eax; mov %eax,0x20(%rbx)).
+    rep = _rep(convert_threshold=(1 << 32) + 1)
+    assert rep.convert_threshold == 3
+    rep_hi = _rep(convert_threshold=(1 << 32) + 5)
+    assert rep_hi.convert_threshold == 5
+
+    # host 0x605fa52..0x605fa57: log_threshold (+0x40) is tested as signed
+    # int32 (mov 0x40(%rbx),%eax; test %eax,%eax; jle), so 0x80000000 is
+    # negative (-2**31) and disables logging; (1<<32)+2 wraps to +2.
+    rep_neg = _rep(log_threshold=0x80000000)
+    assert rep_neg.log_threshold == -(1 << 31)
+    seen = []
+    rep_wrap = _rep(convert_threshold=4, log_threshold=(1 << 32) + 2,
+                    log_sink=lambda *a: seen.append(a))
+    assert rep_wrap.log_threshold == 2
+    rep_wrap.insert(Record(b"a"))
+    rep_wrap.insert(Record(b"b"))
+    rep_wrap.insert(Record(b"c"))
+    assert len(seen) == 1 and seen[0][1] == 2
+
+    # host 0x605fa7e..0x605fa89, 0x605fb30..0x605fb43, 0x605fb8d..0x605fba8:
+    # CountNode.count and IndexNode.count increment as 32-bit dwords.
+    rep_cnt = _rep(convert_threshold=5)
+    rep_cnt.insert(Record(b"a"))
+    rep_cnt.insert(Record(b"b"))
+    rep_cnt.buckets[0].count = 0xFFFFFFFF
+    rep_cnt.insert(Record(b"c"))
+    assert rep_cnt.buckets[0].count == 0
+
+    rep_idx = _rep(convert_threshold=0xFFFFFFFF)
+    rep_idx.insert(Record(b"a"))
+    rep_idx.insert(Record(b"b"))
+    rep_idx.buckets[0].count = 0xFFFFFFFF
+    assert rep_idx.insert(Record(b"c")) == ("converted", 0)
+    assert rep_idx.buckets[0].count == 0
+    rep_idx.buckets[0].count = 0xFFFFFFFF
+    assert rep_idx.insert(Record(b"d")) == ("sub-index-insert", 0)
+    assert rep_idx.buckets[0].count == 0
+
+
 def test_native_width_exactness():
     for make in (lambda: hash64("abc"),
                  lambda: hash64([1, 2]),

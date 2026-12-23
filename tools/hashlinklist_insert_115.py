@@ -342,23 +342,24 @@ class Record(object):
 
 class CountNode(object):
     """A bucket's 0x10-byte head: next = first key record,
-    count = keys in the chain (incremented per insert)."""
+    count = keys in the chain (32-bit dword at +0x08)."""
 
     def __init__(self, first, count=1):
-        _require_fields('_exact')
+        _require_fields('M32', '_exact')
         self.next = first
-        self.count = _exact(count, "chain count")
+        self.count = _exact(count, "chain count", M32)
 
 
 class IndexNode(object):
     """A converted bucket: 0x48-byte block; next is itself
-    (the binary's *(node) == node marker), count tracks entries,
-    index holds the key records in comparator order."""
+    (the binary's *(node) == node marker), count (32-bit dword at
+    +0x08) tracks entries, index holds the key records in
+    comparator order."""
 
     def __init__(self, count):
-        _require_fields('_exact')
+        _require_fields('M32', '_exact')
         self.next = self
-        self.count = _exact(count, "index count")
+        self.count = _exact(count, "index count", M32)
         self.index = []
 
     def insert(self, record):
@@ -389,18 +390,20 @@ class HashLinkListRep(object):
 
     def __init__(self, bucket_count, convert_threshold=3, log_threshold=0,
                  transform_nodes=(), terminal=None, log_sink=None):
-        # Counts/thresholds are qword fields at +0x10/+0x20/+0x40;
-        # log_threshold keeps its signed reading (<= 0 disables).
-        _require_fields('_exact')
+        # bucket_count (+0x10) is a 64-bit qword; convert_threshold (+0x20,
+        # uint32_t clamped >= 3 at 0x605eb7c..0x605ebaf) and log_threshold
+        # (+0x40, int32_t at 0x605eb76..0x605eb91, <= 0 disables) are 32-bit
+        # dwords.
+        _require_fields('M32', '_exact')
         self.bucket_count = _exact(bucket_count, "bucket count")
         if self.bucket_count == 0:
             raise ValueError("bucket count must be nonzero")
         self.convert_threshold = max(
-            _exact(convert_threshold, "convert threshold"), 3)
-        # Signed qword: wide spellings wrap at 64 bits.
-        wrapped = _exact(log_threshold, "log threshold")
-        self.log_threshold = (wrapped - (1 << 64)
-                              if wrapped >= (1 << 63) else wrapped)
+            _exact(convert_threshold, "convert threshold", M32), 3)
+        # Signed 32-bit dword: wide spellings wrap at 32 bits.
+        wrapped = _exact(log_threshold, "log threshold", M32)
+        self.log_threshold = (wrapped - (1 << 32)
+                              if wrapped >= (1 << 31) else wrapped)
         self.transform_nodes = list(transform_nodes)
         if terminal is not None:
             # The chain ends in its terminal transform; appending it
@@ -442,7 +445,7 @@ class HashLinkListRep(object):
         The record's .next is set exactly as the binary sets
         *(arg2): the following chain node, or None for a fresh head.
         """
-        _require_fields('CountNode', 'IndexNode', 'MASK', 'Record', '_exact', '_field', 'compare_records', 'hex_encode')
+        _require_fields('CountNode', 'IndexNode', 'M32', 'Record', '_exact', '_field', 'compare_records', 'hex_encode')
         key = _field(record, "key")
         bucket, _tkey = self._bucket_index(key)
         buckets = _field(self, "buckets")
@@ -457,27 +460,29 @@ class HashLinkListRep(object):
             head = CountNode(head, 1)
             buckets[bucket] = head
         if isinstance(head, IndexNode):
+            # 0x605fb30..0x605fb43: 32-bit dword increment.
             head.count = (_exact(_field(head, "count"),
-                                 "index count") + 1) & MASK
+                                 "index count", M32) + 1) & M32
             head.insert(record)
             return ("sub-index-insert", bucket)
         # Plain chain head: a CountNode. Threshold checks run on the
-        # pre-insert count, then the count increments. Stored
-        # count/thresholds are re-read exactly before comparing.
-        head_count = _exact(_field(head, "count"), "chain count")
+        # pre-insert 32-bit count (0x605fa52..0x605fa89), then the count
+        # increments as a 32-bit dword.
+        head_count = _exact(_field(head, "count"), "chain count", M32)
         convert_threshold = _exact(_field(self, "convert_threshold"),
-                                   "convert threshold")
+                                   "convert threshold", M32)
         log_wrapped = _exact(_field(self, "log_threshold"),
-                             "log threshold")
-        log_threshold = (log_wrapped - (1 << 64)
-                         if log_wrapped >= (1 << 63) else log_wrapped)
+                             "log threshold", M32)
+        log_threshold = (log_wrapped - (1 << 32)
+                         if log_wrapped >= (1 << 31) else log_wrapped)
         if log_threshold > 0 and head_count == log_threshold:
             log_sink = _field(self, "log_sink")
             if log_sink is not None:
-                log_sink(bucket, _field(head, "count"),
+                log_sink(bucket, head_count,
                               hex_encode(key, uppercase=True))
         if head_count == convert_threshold:
-            index = IndexNode(_field(head, "count") + 1)
+            # 0x605fb8d..0x605fba8: 32-bit dword increment into IndexNode+0x08.
+            index = IndexNode((head_count + 1) & M32)
             node = _field(head, "next")
             while node is not None:
                 index.insert(node)
@@ -485,8 +490,7 @@ class HashLinkListRep(object):
             index.insert(record)
             buckets[bucket] = index
             return ("converted", bucket)
-        head.count = (_exact(_field(head, "count"),
-                             "chain count") + 1) & MASK
+        head.count = (head_count + 1) & M32
         # Ordered splice: walk from head.next comparing each node's
         # key against the DECODED key via slot 0x10; splice the
         # record before the first node that compares >= 0, or at
