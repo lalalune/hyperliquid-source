@@ -38,21 +38,18 @@ verdict, and [summary.json](summary.json) holds the totals.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 321 | 328,238 | 321 (128 raw-equal) |
+| A registered | 324 | 349,323 | 324 (128 raw-equal) |
 | B own-location | 2 | 5,018 | 0 |
-| M owner-inventory | 1 | 16,812 | 0 |
 | E dispatch-entry | 3 | 4,332 | 0 |
 | C private callee | 2 | 3,672 | 0 |
-| **Counted** | **329** | **358,072** | **321** |
+| **Counted** | **331** | **362,345** | **324** |
 | library, only bridge callers | 15 | 17,338 | not counted |
 | open | 3 | 2,601 | not counted |
 
-`total_function_windows` for bridge is 329 in `research/progress.json`; `raw_equal_bodies` 128 and
-`normalized_only_bodies` 193 are the compared A rows. 8 functions (29,834 B) are not compared:
+`total_function_windows` for bridge is 331 in `research/progress.json`; `raw_equal_bodies` 128 and
+`normalized_only_bodies` 196 are the compared A rows. 7 functions (13,022 B) are not compared:
 
 - B: the statistics pair `0x5afedf0`, `0x5aff7c0` (2,509 B each).
-- M: the second JSON Bridge2 reader `0x40b5b20` (16,812 B). The rmp Bridge2 `any_inner` reader `0x30f5f90` and the
-  Bridge2 `visit_seq` copy `0x2f84690`, M rows before, are now registered bridge windows (ids `node115-bridge2-third-*`).
 - E: `0x44d6400` (636 B), `0x44d69f0` (2,080 B), `0x44d7210` (1,616 B).
 - C: `0x368a570` (1,884 B, called by `0x44d7f10`) and `0x53758a0` (1,788 B, called by the statistics pair).
 
@@ -101,6 +98,12 @@ struct and field visitors of the bridge action payloads (`ValidatorSignWithdrawa
 and their copies, 492/478/233/210 B shapes at `0x288ddf0..0x288eb39`, `0x4465b00..0x4466882`, `0x535d140..0x535d402`,
 `0x58dc000..0x58dc2c2`). Action payload formats belong to #3912, so this inventory accepts the move: A drops from 341 to
 321 (all 20 were raw-equal), the count from 351 to 331.
+
+Rerun on main after `dd3abecebb`: three windows registered by other sessions join A, all relocation-qualified
+(not raw-equal) and owned by bridge: the second JSON Bridge2 reader `0x40b5b20` (16,812 B, M row before,
+RE-010-i3917-bridge2-json-reader), the `bridge_events::Event` JSON writer `0x51cbc40` (3,870 B, new row,
+RE-010-i3917-bridge-event-writer) and the `FinishedDeposit` MessagePack writer `0x5afdf40` (403 B, new row, f8b026d776;
+serde_derive code for a bridge type). Count 329 -> 331, compared 321 -> 324; no M rows remain.
 
 ## Limits
 
