@@ -342,6 +342,42 @@ def main():
     except ValueError:
         check("source dict subclass refused", True)
 
+    # Tampered layout/bound/width constants refused
+    # (0245): MAX_NODES=0 returned with no virtual call
+    # and MAX_NODES=1 called the first node
+    # unconditionally; MASK64=255 masked gate field
+    # 0x100 to zero and took the zero path; the offset /
+    # sentinel constants still spelled the recorded
+    # layout in the trace.
+    _names0245 = ('GATE_OFFSETS', 'SETUP_FIELD_OFFSET',
+                  'HEAD_OFFSET', 'NODE_NEXT_OFFSET',
+                  'VTABLE_SLOT_OFFSET', 'SENTINEL_ADDRESS',
+                  'MAX_NODES', 'MASK64')
+    _saved0245 = {name: getattr(m, name) for name in _names0245}
+    try:
+        for _field0245 in _names0245:
+            setattr(m, _field0245, 0)
+            try:
+                run(bytearray(b"\xaa" * 16),
+                    source_with(chain([0x9999])))
+            except ValueError as _exc0245:
+                check("tampered %s refused 0245" % _field0245,
+                      "not the pinned value" in str(_exc0245))
+            else:
+                check("tampered %s refused 0245" % _field0245, False)
+            finally:
+                setattr(m, _field0245, _saved0245[_field0245])
+    finally:
+        for _name0245, _value0245 in _saved0245.items():
+            setattr(m, _name0245, _value0245)
+    _dest0245 = bytearray(b"\xaa" * 16)
+    _result0245, _events0245, _calls0245 = run(
+        _dest0245, source_with(chain([0x9999])))
+    check("intact walk virtual call 0245",
+          _result0245 == "returned"
+          and any("virtual called on node n0" in e
+                  for e in _events0245))
+
     print("%d checks pass" % len(CHECKS))
 
 
