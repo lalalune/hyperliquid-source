@@ -5,18 +5,19 @@ Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 allocation, dependency rust-core. Static comparison only.
 
 [probe/](probe/) is an independent source for one `sort_by_key` over 40-byte order
-rows. Its standard-library bodies equal eight FDEs of #115, which are the two copies of
-one stable sort and the four helpers they share.
+rows. Its standard-library bodies equal nine FDEs of #115: the two copies of one stable
+sort, the four helpers they share, and the insertion sort of another crate that calls it.
 
 ## Observations
 
 <!-- table -->
-8 whole FDEs, 29,842 bytes. All 28,666 bytes outside 294 four-byte
-relocation fields are equal and 28,673 are raw equal. 8 unwind records are
+9 whole FDEs, 32,027 bytes. All 30,739 bytes outside 322 four-byte
+relocation fields are equal and 30,748 are raw equal. 9 unwind records are
 equal.
 
 | FDE | Bytes | Compiled function | Build | Unwind |
 | --- | ---: | --- | --- | --- |
+| 0x26c9440 | 2,185 | `core::slice::sort::shared::smallsort::insertion_sort_shift_left (orders, closing ones last)` | u2 | equal |
 | 0x4e68920 | 1,022 | `core::slice::sort::shared::pivot::median3_rec (orders, closing ones last)` | u2 | equal |
 | 0x4e86260 | 6,129 | `core::slice::sort::stable::quicksort::quicksort (orders, closing ones last)` | u2 | equal |
 | 0x4e98260 | 6,129 | `core::slice::sort::stable::quicksort::quicksort (orders, closing ones last)` | u2 | equal |
@@ -59,6 +60,15 @@ Names, and the reading of the fields as price, size and side, are inferred from 
 arithmetic. The product is computed after the position lookup and the fields are read
 in the order asset, price, side, size: other orders gave other register use. #115 has
 two copies of the sort, so the probe has two functions with the same body.
+
+0x26c9440 is the insertion sort that 0x2c3f5e0 uses for up to 20 rows. For more rows
+that function calls 0x4f3a500, the `driftsort_main` that 0x55988f0 also uses. rustc
+gives this result for a sort in an `#[inline]` function that a second crate calls: the
+second crate makes its own small functions, but `#[inline(never)]` ones such as
+`driftsort_main` are taken from the first crate. The crates `shared` and `uses` of the
+probe do that, and nothing simpler gave a separate insertion sort with its helper
+inlined. So the 0x2c3f5e0 code is probably in another crate than 0x55988f0, and the sort
+is probably in an inlined or generic function.
 
 The unit counts are probe choices. At 2 units of the `sorts` crate `drift::sort` keeps
 the merge as a call, and at 3 `median3_rec` differs, so [build.sh](build.sh) builds
