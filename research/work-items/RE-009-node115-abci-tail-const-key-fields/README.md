@@ -14,6 +14,9 @@ relocation fields is equal (`check.py`, `offline.log`). Relocation fields are ma
 | 186 B | `0x282f5d0`, `0x5b6b930` | value written as a two-element array (`f64`, constant `0`) under `usdc_ntl_scale`, `&mut` writer |
 | 179 B | `0x282fca0`, `0x5b6bcf0` | value serializer tail-called after the key `moh`, owned `Vec<u8>` writer |
 
+Registration: this packet registers the two 186 B windows (372 B). The two 179 B extents are already registered by
+`RE-004-i3908-p02g-order-core-pretty` (an independent rebuild), so the records here are a second, unregistered match.
+
 Probe: `probe/` is the probe of `RE-009-node115-abci-const-key-l1map-fields` plus `ScaleT(f64)` (custom Serialize:
 `serialize_tuple_struct` with `self.0` and `0u64`) under `usdc_ntl_scale` and `DexMeta` (a six-field struct with
 an out-of-line serialize) under `moh`, each in a struct with eight fields under the same key (`mk_multi_const!`).
