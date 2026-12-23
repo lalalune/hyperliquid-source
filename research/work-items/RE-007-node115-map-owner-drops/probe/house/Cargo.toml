@@ -1,0 +1,17 @@
+[package]
+name = "statedrop"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+indexmap = "=2.7.1"
+hashbrown = "=0.15.2"
+tikv-jemallocator = "=0.6.0"
+[features]
+# five more consumers of owned vectors; they only change where the raw vector drop is compiled
+vectors = []
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+[workspace]
