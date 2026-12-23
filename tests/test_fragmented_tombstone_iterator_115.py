@@ -89,7 +89,7 @@ def ref_seek_for_prev(fl, cmp, read_seq, arg6, key):
     if len(fl.fragments) == 0:
         return (None, len(fl.seqnums))
     if j == 0:
-        return (None, 0)
+        return (None, len(fl.seqnums))
     f = j - 1
     frag = fl.fragments[f]
     s = ref_first_seq_le(fl.seqnums, read_seq, frag.seq_begin, frag.seq_end)
@@ -268,7 +268,15 @@ def main():
     it6.seek_for_prev_to_covering_tombstone(b"e")
     check((it6.frag, it6.seq_idx) == (1, 2), "seekforprev lands on the last frag starting <= key")
     it6.seek_for_prev_to_covering_tombstone(b"a")
-    check(it6.frag is None and it6.seq_idx == 0, "seekforprev with no covering frag is (end, seq_base)")
+    check(it6.frag is None and it6.seq_idx == 3, "seekforprev with no covering frag is (end, seq_end)")
+    check((it6.shadow_frag, it6.shadow_seq_idx) == (None, 3),
+          "seekforprev with no covering frag also updates shadow (+0x98/+0xa0)")
+    # After seek_for_prev_to_covering_tombstone hits the end position,
+    # prev() steps from seq_end to the last seqnum (it would stay invalid
+    # if seq_idx were erroneously 0).
+    it6.prev()
+    check((it6.frag, it6.seq_idx) == (1, 2),
+          "prev() after seekforprev miss steps to last fragment's last seqnum")
     it6b = m.FragmentedRangeTombstoneIterator(make_list([], []), bw, 25)
     it6b.seek_for_prev_to_covering_tombstone(b"a")
     check(it6b.frag is None and it6b.seq_idx == 0, "seekforprev on empty list is (end, seq_end=0)")
@@ -336,7 +344,35 @@ def main():
     it8b.top_prev()
     check((it8b.frag, it8b.seq_idx) == (0, 0), "top_prev steps back one fragment")
     it8b.top_prev()
-    check(it8b.frag is None and it8b.seq_idx == 0, "top_prev at the first frag is (end, seq_base)")
+    check(it8b.frag is None and it8b.seq_idx == 4, "top_prev at the first frag is (end, seq_end)")
+    check((it8b.shadow_frag, it8b.shadow_seq_idx) == (None, 4),
+          "top_prev at the first frag updates shadow (+0x98/+0xa0)")
+    it8b.prev()
+    check((it8b.frag, it8b.seq_idx) == (1, 3),
+          "prev() after top_prev past first frag steps to last seqnum")
+    # End-position shadow sync on scan_forward / scan_backward / seek_to_top_first / seek_to_top_last / seek / seek_for_prev.
+    it8s = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, arg6=100)
+    it8s.seek_to_first()
+    it8s.key()  # populates shadow = (0, 0)
+    it8s.scan_forward_to_visible_tombstone()
+    check((it8s.frag, it8s.seq_idx) == (None, 4)
+          and (it8s.shadow_frag, it8s.shadow_seq_idx) == (None, 4),
+          "scan_forward past end syncs shadow (+0x98/+0xa0)")
+    it8sb = m.FragmentedRangeTombstoneIterator(fl6, bw, 100, arg6=100)
+    it8sb.seek_to_last()
+    it8sb.key()  # populates shadow = (1, 3)
+    it8sb.scan_backward_to_visible_tombstone()
+    check((it8sb.frag, it8sb.seq_idx) == (None, 4)
+          and (it8sb.shadow_frag, it8sb.shadow_seq_idx) == (None, 4),
+          "scan_backward past start syncs shadow (+0x98/+0xa0)")
+    # seek_to_covering_tombstone past end does NOT update shadow (0x5f31858).
+    it8c_cov = m.FragmentedRangeTombstoneIterator(fl6, bw, 100)
+    it8c_cov.seek_to_first()
+    it8c_cov.key()
+    it8c_cov.seek_to_covering_tombstone(b"z")
+    check((it8c_cov.frag, it8c_cov.seq_idx) == (None, 4)
+          and (it8c_cov.shadow_frag, it8c_cov.shadow_seq_idx) == (0, 0),
+          "seek_to_covering_tombstone past end leaves shadow untouched")
     it8c = m.FragmentedRangeTombstoneIterator(make_list([], []), bw, 100)
     it8c.seek_to_top_first()
     check(it8c.frag is None, "seek_to_top_first on empty list is the end")
@@ -468,8 +504,8 @@ def main():
                 fl6, bw, 100, upper_bound=bound, from_cache=cache)
             expected = None if cache and bound != b"m" else bound
             check(itb.upper_bound == expected, "only cache normalizes empty bounds")
-            pos = (None, len(fl6.seqnums) if cache else 0)
-            check((itb.frag, itb.seq_idx) == pos, "constructor loads the expected end")
+            pos = (None, len(fl6.seqnums))
+            check((itb.frag, itb.seq_idx) == pos, "both constructors load (frag_end, seq_end)")
             check((itb.shadow_frag, itb.shadow_seq_idx) == pos, "initial shadow agrees")
     for null in (None, 0, 1 << 64):
         itv = m.FragmentedRangeTombstoneIterator(fl6, bw, 100)
