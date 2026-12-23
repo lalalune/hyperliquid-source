@@ -10,7 +10,7 @@ variants/, and rebuilds it. Mode 'templates' copies the packet under work/unwind
 compile_templates(). Mode 'hook' builds a mirror of the repository under work/unwind-variants/<name>/ (symbolic
 links to every top-level entry and every other packet, a real copy of this packet) and runs the packet's own
 script under hook.py there, as collect.py does, saving every object it reads; the packet's own pass or fail does
-not matter. The 'hook' variants add one function, tail_probe, before fn main and keep it alive from main, so the
+not matter. The 'hook' variants add one function, tail_probe (taking Box<u64> or u64), before fn main and keep it alive from main, so the
 object gets one more FDE. Every compiled function of the same size whose code equals the #115 body outside
 relocation fields is a candidate, as in unwind.py; a row becomes 'equal' only when a candidate's whole record
 (range, program, CIE, personality, LSDA, call sites) is equal.
@@ -51,6 +51,12 @@ VARIANTS = [
     dict(name='greeting-hash', mode='hook', packet='RE-005-node115-serialization-greeting-hash',
          script='rebuild.py', replace='greeting.rs', source='variants/greeting-hash-greeting.rs',
          starts=['0x582b520']),
+    dict(name='client-specialization', mode='hook', packet='RE-005-node115-serialization-client-specialization',
+         script='rebuild.py', replace='client.rs', source='variants/client-specialization-client.rs',
+         starts=['0x27073e0']),
+    dict(name='client-owners', mode='hook', packet='RE-005-node115-serialization-client-owners',
+         script='rebuild.py', replace='client.rs', source='variants/client-owners-client.rs',
+         starts=['0x4fbad90']),
 ]
 
 

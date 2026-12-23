@@ -460,3 +460,65 @@ equal: 169 codecs, 87046 B of code
 padding: 0x232bd60 0x26e5710 0x27073e0 0x282daa0 0x2a01300 0x2cd9710 0x2cdc130 0x4fb65f0 0x4fbad90 0x5821940 0x5aaa460 0x5b56660
 call-site-ranges: 0x232be90 0x232c140 0x232c3c0 0x232c5f0 0x232c8a0 0x232cb60 0x232cd90 0x232cfe0 0x232d270 0x232d520 0x58253f0
 no-candidate: 
+
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/variant.py --write OUTDIR   (eight variants)
+encode-to-vec-val 0x232bc10 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x232bc10 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x232bc10: equal (was equal)
+encode-to-vec-val 0x5822f70 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x5822f70 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x5822f70: equal (was equal)
+encode-to-vec-val 0x58230c0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x58230c0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x58230c0: equal (was equal)
+encode-to-vec-val 0x5823480 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x5823480 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x5823480: equal (was equal)
+encode-to-vec-val 0x58241f0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x58241f0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x58241f0: equal (was equal)
+block-record-writers 0x2702610 1984d4fb7e3bed4b _RNvNtCs1Vq4MNMdEbO_7records5entry9rows_pair fde 18 of 19: equal
+block-record-writers 0x2702610: equal (was equal)
+codec-wave5 0x2ceaf00 5dbce78e18efcf89 _RINvXs_CsfyK77O4Mm3x_2l1NtB5_18AbciStreamGreetingNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBN_11DecoderImplNtBN_11SliceReaderNtBN_13ConfigurationEEB5_ fde 8 of 10: equal
+codec-wave5 0x2ceaf00: equal (was equal)
+qc-inline-votes 0x2e3c2e0 26b085f149223b7d _RINvXs_Cs6qLrfgYOrCK_4nodeNtB5_8RecordQcNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBE_11SliceReaderEB5_ fde 8 of 10: equal
+qc-inline-votes 0x2e3c2e0: equal (was equal)
+shared-blob 0x4e05f10 ce4cb6789f9bced3 _RNvCs6qLrfgYOrCK_4node6shared fde 13 of 14: equal
+shared-blob 0x4e05f10: equal (was equal)
+greeting-hash 0x582b520 faafb59f5842b32d _RINvXs0_Cs6qLrfgYOrCK_4nodeNtB6_12GreetingHashNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBK_11DecoderImplNtBK_11SliceReaderNtBK_13ConfigurationEEB6_ fde 13 of 15: equal
+greeting-hash 0x582b520: equal (was equal)
+client-specialization 0x27073e0 64e735bec66ae907 _RNvCs6qLrfgYOrCK_4node6client fde 14 of 15: equal
+client-specialization 0x27073e0: equal (was padding)
+client-owners 0x4fbad90 b226d14f80f2f284 _RNvCs6qLrfgYOrCK_4node6client fde 14 of 15: equal
+client-owners 0x4fbad90: equal (was padding)
+rows set equal: 12
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check
+check: 192 codecs, 192 records, 0 disagreements; call-site-ranges=11 equal=171 padding=10
+control: one-bit change to the #115 call frame program of 0x16087a0 is detected
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/padding.py
+0x232bd60	295	64	60	1	1	0x232d750	13970
+0x26e5710	456	48	44	1	1	0x26e5b70	8082
+0x282daa0	1000	72	68	1	1	0x2830710	1370
+0x2a01300	597	64	60	1	1	0x2a01560	3060
+0x2cd9710	308	48	44	1	1	0x2cda9a0	1281
+0x2cdc130	1697	72	68	1	1	0x2cdc7e0	1467
+0x4fb65f0	317	52	48	1	1	0x4fb6730	13584
+0x5821940	342	36	32	1	1	0x5821aa0	286
+0x5aaa460	456	48	44	1	1	0x5aaa630	1519
+0x5b56660	748	72	68	1	1	0x5b57860	360
+padding rows: 10; compiled side padded with all other fields equal: 10; #115 FDE not last in its object: 10 (FDEs after it in the object: min 286, max 13970)
+control: the #115 program of 0x232bd60 with four DW_CFA_nop bytes appended is judged padded
+padding.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/position.py --check
+padding rows: 10; compiled FDE last in its object: 10; objects with exactly one padded FDE: 10; distinct objects: 9
+positions.tsv against results.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/bulk.py
+codecs with a bulk RE-002 result: 44, same result: 41
+  differs 0x2cd7ca0 bulk padding here equal
+  differs 0x5821430 bulk padding here equal
+  differs 0x5821940 bulk equal here padding
+codecs without a bulk result: 148: call-site-ranges=8 equal=134 padding=6
+equal: 171 codecs, 88316 B of code
+padding: 0x232bd60 0x26e5710 0x282daa0 0x2a01300 0x2cd9710 0x2cdc130 0x4fb65f0 0x5821940 0x5aaa460 0x5b56660
+call-site-ranges: 0x232be90 0x232c140 0x232c3c0 0x232c5f0 0x232c8a0 0x232cb60 0x232cd90 0x232cfe0 0x232d270 0x232d520 0x58253f0
+no-candidate: 
