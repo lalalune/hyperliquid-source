@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import chain_walk_getters_115 as tool0315  # noqa: E402
 from chain_walk_getters_115 import SENTINELS, head_value, run_getter
 
 SENT = 0x5D2EFC0  # the slot-0x70 sentinel value; other slots use their own
@@ -306,6 +307,44 @@ def test_handler_decimal_fraction_results_refused():
                 "Decimal/Fraction handler result accepted: %r" % (bad,))
         assert out == ["untouched"]
     assert run(node(1, 7)) == (1, 7)
+
+
+def test_pinned_constants_refused_0315():
+    # MAX_NODES=1 called the head unconditionally even
+    # when its slot equalled the sentinel (and =0 fell
+    # through to the raw unreachable AssertionError);
+    # MASK64=255 masked the sentinel slot to 0xc0 and
+    # invoked the head instead of walking on; a rebound
+    # SENTINELS table made slot 0x1111 the default.
+    names = ('SENTINELS', 'MASK64', 'MAX_NODES')
+    saved = {name: getattr(tool0315, name) for name in names}
+    bad = {'SENTINELS': {0x70: 0x1111, 0x78: 0x5D2EF10,
+                         0x98: 0x5D2F070},
+           'MASK64': 255, 'MAX_NODES': 1}
+    try:
+        for field in names:
+            setattr(tool0315, field, bad[field])
+            try:
+                run(chain([SENT, 0x2222], ["default", "second"]))
+            except ValueError as exc:
+                assert 'not the pinned value' in str(exc), field
+            else:
+                raise AssertionError('tampered %s accepted' % field)
+            finally:
+                setattr(tool0315, field, saved[field])
+        del tool0315.MAX_NODES
+        try:
+            run(node(1, "first"))
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc)
+        else:
+            raise AssertionError('deleted MAX_NODES accepted')
+    finally:
+        for name, value in saved.items():
+            setattr(tool0315, name, value)
+    assert run(chain([SENT, 0x2222],
+                     ["default", "second"])) == (1, "second")
+    assert run(node(0x1111, "first")) == (1, "first")
 
 
 def main():
