@@ -46,7 +46,11 @@ class LogDataWriters(unittest.TestCase):
 
     def test_registered_rows_equal_the_packet(self):
         rows = dict((w['start'], w) for w in self.census.byte_progress.load_registry(ROOT)['windows'])
+        gone = set(int(x['start'], 16) for x in json.loads((PACKET / 'withdrawn.json').read_text()))
         for w in self.doc['windows']:
+            if w['start'] in gone:
+                self.assertFalse(rows[w['start']]['id'].startswith(self.plan['prefix']))
+                continue
             row = rows[w['start']]
             self.assertTrue(row['id'].startswith(self.plan['prefix']))
             self.assertEqual((row['end'], row['source']['body_sha256'], row.get('dependency'), row['component']),

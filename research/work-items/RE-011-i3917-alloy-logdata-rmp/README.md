@@ -3,7 +3,7 @@
 Linux x86-64 `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-Three functions, 1,047 bytes, newly registered. Each is a generic instance of a published crate, so it is
+Three functions, 1,047 bytes, compared; two (633 bytes, 0x5ae4880 and 0x5ae49a0) are newly registered. 0x530c830 was already registered on main by RE-001-node115-log-data-entry when this packet landed, so it is listed in `withdrawn.json` and not credited here. Each is a generic instance of a published crate, so it is
 credited as `foundation` with dependency `vendored-crates`, not as first-party bridge code.
 
 | start | bytes | raw-equal | instance |
