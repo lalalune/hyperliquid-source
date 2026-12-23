@@ -337,5 +337,52 @@ class ExactStoredFieldControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             tool.Spec().run(object())
 
+
+class ChronoRfc2822PinnedConstants0345Test(unittest.TestCase):
+    def test_pinned_constants_refused_0345(self):
+        # WEEKDAYS mon=6 predicted Sunday for Mon, MONTHS
+        # jan=11 predicted December for Jan, ZONE_NAMES
+        # est=0 predicted a zero offset for EST, and
+        # WHITESPACE={0x41} trimmed 'A' instead of space.
+        spec = tool.Spec()
+        names = ('WEEKDAYS', 'MONTHS', 'ZONE_NAMES', 'WHITESPACE')
+        saved = {name: getattr(tool, name) for name in names}
+        bad = {'WEEKDAYS': dict(saved['WEEKDAYS'], mon=6),
+               'MONTHS': dict(saved['MONTHS'], jan=11),
+               'ZONE_NAMES': dict(saved['ZONE_NAMES'], est=0),
+               'WHITESPACE': frozenset({0x41})}
+        calls = {'WEEKDAYS': lambda: spec.weekday(b"Mon", 0),
+                 'MONTHS': lambda: spec.month(b"Jan", 0),
+                 'ZONE_NAMES': lambda: spec.zone(b"EST", 0),
+                 'WHITESPACE': lambda: spec.trim_count(b" x")}
+        try:
+            for field in names:
+                setattr(tool, field, bad[field])
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        calls[field]()
+                finally:
+                    setattr(tool, field, saved[field])
+            tool.WEEKDAYS[b"mon"] = 6
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    spec.weekday(b"Mon", 0)
+            finally:
+                tool.WEEKDAYS[b"mon"] = 0
+            del tool.MONTHS
+            with self.assertRaisesRegex(
+                    ValueError, 'not the pinned value'):
+                spec.month(b"Jan", 0)
+        finally:
+            for name, value in saved.items():
+                setattr(tool, name, value)
+        self.assertEqual(spec.weekday(b"Mon", 0), ("ok", 3, 0))
+        self.assertEqual(spec.month(b"Jan", 0), ("ok", 3, 0))
+        self.assertEqual(spec.zone(b"EST", 0), ("ok", 3, -5 * 3600))
+        self.assertEqual(spec.trim_count(b" x"), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
