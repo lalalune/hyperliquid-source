@@ -124,10 +124,15 @@ def value_of(key_record):
 def match_linear(node, query):
     """Linear mode (query + 0x18 == 0): True iff some chain entry's
     + 0x08 field equals the node's key record."""
+    _need(node, KeyRecord, "node")
     _need(query, LinearQuery, "linear query")
     entry = _attr(query, "head", "linear query")
+    seen = set()
     while entry is not None:
         _need(entry, ChainEntry, "chain entry")
+        if id(entry) in seen:
+            raise ValueError("cycle detected in linear query chain")
+        seen.add(id(entry))
         if _attr(entry, "key", "chain entry") is node:
             return True
         entry = _attr(entry, "nxt", "chain entry")
@@ -148,6 +153,7 @@ def match_hash(node, query):
     """
     # Re-read the divisor, key, and bucket array at their native
     # shapes so post-construction mutation cannot alias them.
+    _need(node, KeyRecord, "node")
     _need(query, HashQuery, "hash query")
     divisor = _qword(_attr(query, "divisor", "hash query"), "divisor")
     if divisor == 0:
@@ -168,11 +174,15 @@ def match_hash(node, query):
     _need(cur, ChainEntry, "chain entry")
     if _attr(cur, "key", "chain entry") is node:
         return _attr(slot, "head", "bucket") is not None
+    seen = {id(cur)}
     while True:
         nxt = _attr(cur, "nxt", "chain entry")
         if nxt is None:
             return False
         _need(nxt, ChainEntry, "chain entry")
+        if id(nxt) in seen:
+            raise ValueError("cycle detected in hash bucket chain")
+        seen.add(id(nxt))
         nxt_key = _need(_attr(nxt, "key", "chain entry"), KeyRecord, "chain entry key")
         if _qword(_attr(nxt_key, "key_id", "chain entry key"), "key_id") % divisor != bucket:
             return False

@@ -336,6 +336,41 @@ def test_deleted_slots_refuse():
     assert scan([KeyRecord(9, 1), KeyRecord(4, 2)], None) == 4
 
 
+def test_match_direct_requires_exact_key_record_and_rejects_cycles():
+    import min_scan_115 as _m
+
+    class SubKey(KeyRecord):
+        pass
+
+    sub = SubKey(10, key_id=1)
+    rec = KeyRecord(10, key_id=1)
+    lin = LinearQuery(ChainEntry(rec))
+    hq = HashQuery(4, [None, HashBucket(ChainEntry(rec)), None, None])
+    for fn, q in ((_m.match_linear, lin), (_m.match_hash, hq)):
+        for bad in (sub, object()):
+            try:
+                fn(bad, q)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("expected ValueError for %r" % (bad,))
+
+    # Cycles in linear and hash chains must refuse instead of looping forever.
+    e1 = ChainEntry(KeyRecord(1, key_id=1))
+    e2 = ChainEntry(KeyRecord(2, key_id=5), e1)
+    e1.nxt = e2
+    for fn, q in (
+        (_m.match_linear, LinearQuery(e1)),
+        (_m.match_hash, HashQuery(4, [None, HashBucket(e1), None, None])),
+    ):
+        try:
+            fn(rec, q)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError on cyclic chain")
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
