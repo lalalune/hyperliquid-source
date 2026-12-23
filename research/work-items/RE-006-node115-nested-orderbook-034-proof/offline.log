@@ -1,0 +1,54 @@
+RE-006 #3915 node115 3.12.3 5.0.7 0.32
+sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x138a8ec [0x5911890,0x5911b27) 08e8b4239e731ee50d74c945e5fe6ae3f8e18d12a5ee8c6ab8725363260558b6
+FDE 0x138a980 [0x5911b30,0x5911dc7) cecc9282e700d4433aa077e63b65b50eaa287b16d6de32964b7bbb743f5b3223
+FDE 0x13895bc [0x58df360,0x58df78b) 9885b0a31f873965b33690748e029b2539e0398c6e9d48f1eca3a5dc61f96e29
+FDE 0x1389610 [0x58df790,0x58dfbbb) 1c933868b0d8b192a97c7454766e2b0b3dfd17879d851ed5a0d58ab9c6a2d077
+FDE 0xea47c8 [0x43bbd40,0x43bbda4) 91857a75109b7d9412f8d3409de97056992c443b038b707279ba282d499bdc1c
+FDE 0xea513c [0x43bd550,0x43bd639) 0742b62dc51be48f2bfc7f3a3287af8edc2db69a134aaaf8e55333f9a74414fd
+RELATIVE 0x64e5a30 -> 0x43bbd40
+RELATIVE 0x64e5a38 -> 0x43bbd40
+0x5911890 calls 0x58df360 at 0x59119d1 0x5911a3f
+0x5911b30 calls 0x58df790 at 0x5911c71 0x5911cdf
+43bbd40 push r14
+43bbd42 push rbx
+43bbd43 sub rsp, 0x18
+43bbd47 mov rbx, rdi
+43bbd4a mov rsi, qword ptr [rdi]
+43bbd4d lea rax, [rsi + rsi]
+43bbd51 cmp rax, 5
+43bbd55 mov r14d, 4
+43bbd5b cmovae r14, rax
+43bbd5f mov rdx, qword ptr [rdi + 8]
+43bbd63 mov rdi, rsp
+43bbd66 mov r8d, 8
+43bbd6c mov r9d, 0x110
+43bbd72 mov rcx, r14
+43bbd75 call 0x43bd550
+43bbd7a cmp dword ptr [rsp], 1
+43bbd7e je 0x43bbd94
+43bbd80 mov rax, qword ptr [rsp + 8]
+43bbd85 mov qword ptr [rbx + 8], rax
+43bbd89 mov qword ptr [rbx], r14
+43bbd8c add rsp, 0x18
+43bbd90 pop rbx
+43bbd91 pop r14
+43bbd93 ret
+43bbd94 mov rdi, qword ptr [rsp + 8]
+43bbd99 mov rsi, qword ptr [rsp + 0x10]
+43bbd9e call [0x64df498]
+rejected bit flip 0x58df9c7 0x58df9c4 got add rdi, qword ptr [r14 + 9] expected add rdi, qword ptr [r14 + 8]
+rejected bit flip 0x43bbd6e 0x43bbd6c got mov r9d, 0x111 expected mov r9d, 0x110
+rejected bit flip 0x43bbd7e 0x43bbd7e got jne 0x43bbd94 expected je 0x43bbd94
+rejected bit flip 0x43bd57e 0x43bd57d got setbe cl expected seta cl
+PASS 2 append paths, shared growth, allocation exits, 4 controls
+rustc 1.95.0 (59807616e 2026-04-14)
+ea0046ca9bcea23a368fead2a84590901c84c438d046f04787874b509037daa5  src/node115-priority-three/insert-return/Cargo.toml
+a504002d776d75b4b03bca4891aed0a791f982ec8b1ac497f4cb1b146af62d68  src/node115-priority-three/insert-return/src/lib.rs
+
+running 3 tests
+test tests::allocation_and_relocation ... ok
+test tests::layout_and_null_exits ... ok
+test tests::reuse_even_at_capacity ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

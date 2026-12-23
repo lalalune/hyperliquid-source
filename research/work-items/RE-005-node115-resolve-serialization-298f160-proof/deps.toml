@@ -1,0 +1,13 @@
+[workspace]
+[package]
+name="trial"
+version="0.1.0"
+edition="2021"
+[dependencies]
+alloy-rlp="=0.3.16"
+bytes="=1.11.1"
+alloy-primitives={version="=1.5.7",default-features=false,features=["rlp"]}
+ruint={version="=1.21.1",default-features=false,features=["alloy-rlp"]}
+[profile.release]
+overflow-checks=true
+lto="thin"
