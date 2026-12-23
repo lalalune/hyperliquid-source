@@ -46,8 +46,12 @@ MASK64 = (1 << 64) - 1
 def _exact_int(value, name):
     # A native-width field/result is an exact integer: bool must not
     # alias 1/0, and float/str/None are refused, not masked.
+    # Static refusal: formatting the rejected value with %r invoked
+    # its __repr__, so an exploding/lying repr replaced this
+    # ValueError (or ran caller code) on the refusal path itself --
+    # for the slot/target results and the +0x1440 field alike.
     if type(value) is not int:
-        raise ValueError("%s must be an exact integer, got %r" % (name, value))
+        raise ValueError("%s must be an exact integer" % name)
     return value
 
 
