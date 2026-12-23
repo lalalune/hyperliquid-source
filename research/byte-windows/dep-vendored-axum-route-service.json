@@ -1,0 +1,59 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-axum-route-service-2e33360",
+   "label": "Tower CloneService::clone_box for 40-byte Axum service (0x2e33360)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 48444256,
+   "end": 48444428,
+   "target_body_sha256": "b57049f205223ca5114e15aa2f29eb6bc7e439f42364de34b63e8be4aa104605",
+   "source": {
+    "path": "research/work-items/RE-002-axum-route-service/bodies.bin",
+    "encoding": "binary",
+    "offset": 127,
+    "body_sha256": "5f486dbd7080be86b4c80909b0e7feb5015120b72b6601c74fdcae04b07193dc"
+   },
+   "source_kind": "Tower 0.4.13 and Axum 0.6.20 with independent Rust layout probe",
+   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+   "evidence": "research/work-items/RE-002-axum-route-service/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-axum-route-service/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-axum-route-service-2e4c860",
+   "label": "Tower MapFuture call with mapped Axum response and modeled handler future (0x2e4c860)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 48547936,
+   "end": 48548283,
+   "target_body_sha256": "dbd93c49110ef67b9159a73262b6e99071af8e6d7974c266d56e99e7de5c4e80",
+   "source": {
+    "path": "research/work-items/RE-002-axum-route-service/bodies.bin",
+    "encoding": "binary",
+    "offset": 886,
+    "body_sha256": "f323d66d17222c4dd375d26ecc7c2d8f0fed8bfaa3c80b4ce06aaa4ea2ba50ce"
+   },
+   "source_kind": "Tower 0.4.13 and Axum 0.6.20 with independent Rust layout probe",
+   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+   "evidence": "research/work-items/RE-002-axum-route-service/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-axum-route-service/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
