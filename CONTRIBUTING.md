@@ -55,6 +55,26 @@ and untouched. Generated analysis and disassembler databases belong in work/.
 Commit durable, compact evidence under research/work-items/<task-id>/.
 The [packet template](research/templates/EVIDENCE.md) specifies required fields.
 
+## Open PR limit and automated submissions
+
+Each author may have **at most 50 open PRs in this repository**. Count
+drafts, manual submissions and work from all agents together. Maintainers,
+team members and regular contributors are exempt. A regular contributor
+has authored at least 10 merged PRs in this repository. At the limit,
+update existing PRs or wait.
+
+Search open PRs for the task ID and overlapping work before starting and
+again before submitting. Prefer adding related changes and evidence to
+one PR for the same #115 question, even for 100 small edits. Follow up on
+review or withdraw work you cannot finish.
+
+Follow this guide. For Slop work, use the project skill and name the exact
+provider, model and client. Custom submission prompts and automated
+submission floods are prohibited.
+Maintainers may close excess, duplicate, artificially split or abandoned
+PRs and submissions that ignore these rules. A PR needs a concrete #115
+result and the evidence below.
+
 ## Contribution types
 
 - Static research: exact target, validated addresses/ranges, xrefs, instructions,
@@ -131,8 +151,12 @@ the signature supplied by the Slop.cash workflow on its submissions.
 
 We close PRs that lack evidence of a useful change, including added complexity
 for a highly unlikely path without evidence that it occurs in supported use
-or threatens an existing requirement. For Slop.cash contributions, this also
-costs the contributor points under the applicable points policy.
+or threatens an existing requirement.
+
+Slopbot may debit eligible, verified Slop submissions only under an active
+closure policy. Confirmed spam costs 30 Points and a clear violation of a
+quoted project rule costs 10. Closure, volume or delay alone carries no
+debit. The author can comment `/slopbot appeal` on the PR to contest a finding.
 
 ## Validation and progress updates
 
