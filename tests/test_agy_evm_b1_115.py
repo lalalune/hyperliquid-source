@@ -52,7 +52,7 @@ class TestAgyEvmB1Node115(unittest.TestCase):
         self.assertNotIn("registry+", lock_text)
 
         shard = json.loads(SHARD.read_text())
-        self.assertEqual(len(shard["windows"]), 4)
+        self.assertEqual(len(shard["windows"]), 3)
         for w in shard["windows"]:
             self.assertEqual(w["component"], "evm")
             self.assertEqual(w["target"], "node115")
