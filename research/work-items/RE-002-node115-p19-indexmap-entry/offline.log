@@ -22,3 +22,28 @@ $ python3 research/work-items/RE-010-node115-address-row-entry/callers.py 4ef486
 $ zcat research/work-items/RE-001-node115-function-owners/owners.tsv.gz | grep -E "^0x4ef4(860|6d0)" | cut -f1-7
 0x4ef46d0	0x4ef485a	394	0	unknown		none
 0x4ef4860	0x4ef49da	378	0	lead	component:assets	callers-first-party
+
+2026-12-23 third build (feature mid) adds IndexMap::get_index_of 0x4ef4150; verify.py now also resolves section-symbol callees and Locations
+$ python3 -B research/work-items/RE-002-node115-p19-indexmap-entry/verify.py
+Location 649eb20: hashbrown-0.15.2/src/raw/mod.rs:89:9
+Location 649eb38: hashbrown-0.15.2/src/raw/mod.rs:1886:29
+Location 649e948: indexmap/src/map/core.rs:59:35
+Location 649eb08: hashbrown-0.15.2/src/raw/mod.rs:88:9
+Location 649eb20: hashbrown-0.15.2/src/raw/mod.rs:89:9
+Location 649eb38: hashbrown-0.15.2/src/raw/mod.rs:1886:29
+Location 649e948: indexmap/src/map/core.rs:59:35
+Location 649eb08: hashbrown-0.15.2/src/raw/mod.rs:88:9
+Location 649eb20: hashbrown-0.15.2/src/raw/mod.rs:89:9
+Location 649eb38: hashbrown-0.15.2/src/raw/mod.rs:1886:29
+Location 649e948: indexmap/src/map/core.rs:59:35
+Location 649eb08: hashbrown-0.15.2/src/raw/mod.rs:88:9
+entry64  4ef4860..4ef49da  378 bytes, raw equal 342, relocation bytes 36, equal outside them 342
+entry232 4ef46d0..4ef485a  394 bytes, raw equal 358, relocation bytes 36, equal outside them 358
+index56  4ef4150..4ef42ed  413 bytes, raw equal 379, relocation bytes 36, equal outside them 377
+OK: 3 windows, 1185 bytes
+
+$ python3 research/work-items/RE-010-node115-address-row-entry/callers.py 4ef4150
+4ef4150 ['0x560bf5b', '0x560ccdb']
+
+$ zcat research/work-items/RE-001-node115-function-owners/owners.tsv.gz | grep -E ^0x4ef4150 | cut -f1-7
+0x4ef4150	0x4ef42ed	413	0	lead	component:exchange	callers-first-party

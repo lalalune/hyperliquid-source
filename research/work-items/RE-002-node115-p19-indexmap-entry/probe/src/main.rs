@@ -33,6 +33,52 @@ pub struct Large {
     pub z: u64,
 }
 
+#[derive(Default)]
+pub struct Mid {
+    pub a: Vec<u64>,
+}
+
+/// Users of IndexMap::get_index_of (0x4ef4150, 56-byte buckets): lookups through it keep it out of line.
+#[allow(unused_macros)]
+macro_rules! lookups {
+    ($m:ident, $v:ty) => {
+        #[inline(never)]
+        pub fn m_has(m: &IndexMap<Address, $v>, k: &Address) -> bool {
+            m.contains_key(k)
+        }
+        #[inline(never)]
+        pub fn m_index(m: &IndexMap<Address, $v>, k: &Address) -> Option<usize> {
+            m.get_index_of(k)
+        }
+        #[inline(never)]
+        pub fn m_get(m: &IndexMap<Address, $v>, k: &Address) -> usize {
+            m.get(k).map_or(0, |v| v.a.len())
+        }
+        #[inline(never)]
+        pub fn m_get_mut(m: &mut IndexMap<Address, $v>, k: &Address) {
+            if let Some(v) = m.get_mut(k) {
+                v.a.push(1);
+            }
+        }
+        #[inline(never)]
+        pub fn m_ins(m: &mut IndexMap<Address, $v>, k: Address) {
+            m.insert(k, <$v>::default());
+        }
+        pub fn $m() {
+            let mut m: IndexMap<Address, $v> = IndexMap::new();
+            black_box(m_ins as fn(&mut IndexMap<Address, $v>, Address))(&mut m, Address([1; 20]));
+            black_box(m_get_mut as fn(&mut IndexMap<Address, $v>, &Address))(&mut m, &Address([1; 20]));
+            black_box(black_box(m_has as fn(&IndexMap<Address, $v>, &Address) -> bool)(&m, &Address([2; 20])));
+            black_box(black_box(m_index as fn(&IndexMap<Address, $v>, &Address) -> Option<usize>)(&m, &Address([2; 20])));
+            black_box(black_box(m_get as fn(&IndexMap<Address, $v>, &Address) -> usize)(&m, &Address([1; 20])));
+        }
+    };
+}
+
+#[cfg(feature = "mid")]
+lookups!(mid, Mid);
+
+#[allow(unused_macros)]
 macro_rules! company {
     ($m:ident, $v:ty, $row:ident, $other:ident, $ins:ident, $e2:ident, $e3:ident, $e4:ident) => {
         #[inline(never)]
@@ -74,14 +120,16 @@ macro_rules! company {
     };
 }
 
-#[cfg(not(feature = "large"))]
+#[cfg(not(any(feature = "large", feature = "mid")))]
 company!(small, Small, s_row, s_other, s_ins, s_ent2, s_ent3, s_ent4);
 #[cfg(feature = "large")]
 company!(large, Large, l_row, l_other, l_ins, l_ent2, l_ent3, l_ent4);
 
 fn main() {
-    #[cfg(not(feature = "large"))]
+    #[cfg(not(any(feature = "large", feature = "mid")))]
     small();
+    #[cfg(feature = "mid")]
+    mid();
     #[cfg(feature = "large")]
     large();
 }
