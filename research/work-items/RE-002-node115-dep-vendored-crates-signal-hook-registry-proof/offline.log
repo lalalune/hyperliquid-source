@@ -1,0 +1,58 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5c67560 text 1343 relocs 20 raw_delta 61
+FDE 0x13cb88c 80 peer 0x13cb8dc CIE 0x103d604 raw_delta 11 placed_delta 0
+rejected frame reference 0x11
+LSDA 0x3fe658 48 raw_delta 0 sites 6
+rejected valid-pad redirect 0x5c67a7a
+  5c67831..5c67837 -> 5c67a78 action=0
+  5c67a28..5c67a35 -> 5c67a99 action=1
+  5c67a37..5c67a44 -> 5c67a97 action=0
+  5c67a46..5c67a53 -> 5c67a7a action=0
+callback 0x5c67834 qword ptr [rax + 0x28] cleanup 0x5c67a78
+  callback release 0x5c67a81 lock dec qword ptr [rax + r12*8 + 8]
+  callback release 0x5c67a8b lock dec qword ptr [rax + rcx*8 + 0x30]
+  pad 5c67a78 reachable calls/slots 0x64e0588
+  pad 5c67a7a reachable calls/slots 0x64e0588
+  trap 5c67a97
+  pad 5c67a97 reachable calls/slots
+  pad 5c67a99 reachable calls/slots 0x64e0588
+0x5cdbf20 text 3700 relocs 110 raw_delta 324
+FDE 0x13d1cf4 84 peer 0x13d1d48 CIE 0x103d604 raw_delta 11 placed_delta 0
+rejected frame reference 0x11
+LSDA 0x4026c8 140 raw_delta 0 sites 21
+rejected valid-pad redirect 0x5cdcce9
+  5cdbfda..5cdbfea -> 5cdcce2 action=0
+  5cdc07e..5cdc150 -> 5cdcce9 action=0
+  5cdc294..5cdc299 -> 5cdccfa action=0
+  5cdc797..5cdc79c -> 5cdccf3 action=0
+  5cdc91a..5cdc955 -> 5cdcccd action=0
+  5cdca8a..5cdca90 -> 5cdccc5 action=0
+  5cdca9c..5cdcaac -> 5cdcd44 action=0
+  5cdcad4..5cdcb1a -> 5cdcce9 action=0
+  5cdcb71..5cdcb77 -> 5cdccc5 action=0
+  5cdcb8b..5cdcb9b -> 5cdcd16 action=0
+  5cdcbc3..5cdcbed -> 5cdcce9 action=0
+  5cdcc77..5cdccc3 -> 5cdcce9 action=0
+  5cdccd0..5cdcd39 -> 5cdcd88 action=1
+  5cdcd47..5cdcd54 -> 5cdcd8e action=1
+  5cdcd56..5cdcd80 -> 5cdcd88 action=1
+  pad 5cdccc5 reachable calls/slots 0x63f0a50 0x64ecb78
+  pad 5cdcccd reachable calls/slots 0x5cdd0d0 0x5cdf0d0 0x5cf01a0 0x63f0a50 0x64ecb78
+  pad 5cdcce2 reachable calls/slots 0x5cdd0d0 0x63f0a50 0x64ecb78
+  pad 5cdcce9 reachable calls/slots 0x5cdd0d0 0x5cf01a0 0x63f0a50 0x64ecb78
+  pad 5cdccf3 reachable calls/slots 0x5cdd0d0 0x63f0a50 0x64ecb78
+  pad 5cdccfa reachable calls/slots 0x5cdd0d0 0x63f0a50 0x64df4a0 0x64ecb78
+  two guard drops 0x5cdcd16
+  guard 0x64fffa8
+  guard 0x64fff80
+  pad 5cdcd16 reachable calls/slots 0x5cdd0d0 0x5cf01a0 0x63f0a50 0x64ecb78
+  pad 5cdcd44 reachable calls/slots 0x5cdd0d0 0x5cf01a0 0x63f0a50 0x64ecb78
+  pad 5cdcd88 reachable calls/slots 0x64df4c0
+  pad 5cdcd8e reachable calls/slots 0x64df4c0
+0x5cdf460 text 130 relocs 4 raw_delta 12
+FDE 0xfe58b0 52 peer 0xfe58e4 CIE 0xca6ed8 raw_delta 7 placed_delta 0
+rejected frame reference 0x8
+0x5cdf630 text 130 relocs 4 raw_delta 11
+FDE 0xfe5984 52 peer 0xfe59b8 CIE 0xca6ed8 raw_delta 7 placed_delta 0
+rejected frame reference 0x8
+unregistered unwind bytes 456 raw_delta 36 placed_delta 0

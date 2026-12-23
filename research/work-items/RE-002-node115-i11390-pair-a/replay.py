@@ -181,12 +181,6 @@ for part in [None,*registry["shards"]]:
             assert a not in rows
             rows[a] = row
 assert rows.keys() == wanted
-# Replay the original failure even if the proposed rows have since landed.
-for va, *_ in CASES:
-    if rows[va]["source"]["path"] == str(P/"body.bin"):
-        rows[va].update(rows[va]["prior_candidate"])
-
-
 def registered(va):
     row = rows[va]
     _, _, target = frame(va)
@@ -202,6 +196,29 @@ def registered(va):
         for key in spec["pointer"]:
             fields = fields[key]
     return data, fields, compare(data,target,fields)
+
+
+# Preserve the two original fixed-byte failures after the independent
+# connector build replaced the three census rows. Check its object first.
+connector = Path("research/work-items/RE-008-node115-hyper-fork-connector-call-drop")
+for i, (va, *_) in enumerate(CASES):
+    current = rows[va]
+    path = current["source"]["path"]
+    if path == str(P/"body.bin"):
+        current.update(current["prior_candidate"])
+    elif path == str(connector/"bodies.bin"):
+        assert current["target"] == "node115" and current["dependency"] == "vendored-crates"
+        assert current["evidence"] == str(connector/"records.json")
+        assert current["relocations"] == dict(path=current["evidence"], pointer=["records", i, "relocations"])
+        fresh, fields, current_result = registered(va)
+        assert fresh == body and current_result["relocation_qualified"]
+        assert [(f["offset"], f["type"], f["width"], f["meaning"]["addend"]) for f in fields] == [
+            (r["offset"], r["kind"], 4, r["addend"]) for r in refs]
+        prior = current["prior_candidate"]
+        for key in ("target", "start", "end", "target_body_sha256"):
+            assert prior[key] == current[key]
+        rows[va] = prior
+        print(hex(va), "connector object and all 12 relocation sites independently reproduced")
 
 
 helpers = {}

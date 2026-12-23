@@ -1,0 +1,28 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Linux x86_64 3.12.3 5.0.7 0.32
+f8dbd463334b1e83b06b7a197cd5e38eab302aa5d61dfd29692b5112b0125f84  work/r2ce/main.rs
+9188dca5a74f54d7387438f823b8a1498496bcd4849b1a74a668dccaffedaec7  work/r2ce/lib.rs
+d959ce9892cb5c7d34d0af25aac2e4441881711f97a440c1c2ee5d8c123be025  work/r2ce/Cargo.lock
+
+running 2 tests
+test cases::corruption ... bad selector, invalid limb charge 76, precharge 116 > 115, invalid fixed usize rejected
+ok
+test cases::wire_and_truncation ... kind=0 rejected cuts=89
+kind=1 rejected cuts=129
+kind=2 rejected cuts=6155
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0x2cd7ca0 size=115 raw=115 nonrel=115 relas=0 CFI ok
+0x2c9cbb0 size=64 raw=56 nonrel=56 relas=2 CFI ok
+0x2e3c0f0 FDE matches ['0x2e3c0f0', '0x542efe0']
+0x2e3c0f0 size=482 raw=474 nonrel=474 relas=2 CFI ok
+0x542efe0 size=482 raw=476 nonrel=474 relas=2 CFI ok
+0x2ce1dc0 FDE matches ['0x2ce1dc0']
+0x2ce1dc0 size=3186 raw=3089 nonrel=3086 relas=25 CFI ok
+0x2ceaf00 size=920 raw=864 nonrel=864 relas=14 CFI ok
+0x2cd9710 size=308 raw=296 nonrel=296 relas=3 CFI ok
+0x2941350 size=115 raw=112 nonrel=111 relas=1 CFI ok
+seven previous fork comparisons checked
+corrupt opcodes and rel32 rejected in both lower candidates

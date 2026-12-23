@@ -141,6 +141,7 @@ impl PerpDexClearinghouse {
             requirement,
             tables,
             account.cross_balance,
+            || {},
         )
     }
 
@@ -152,6 +153,7 @@ impl PerpDexClearinghouse {
         requirement: Requirement,
         tables: &MarginTableStore,
         mut value: i64,
+        mut on_value_overflow: impl FnMut(),
     ) -> Result<(i64, i64), OrderError> {
         let mut required = 0_u64;
         for (&key, p) in &account.positions {
@@ -185,7 +187,11 @@ impl PerpDexClearinghouse {
             else {
                 return Err(InvalidLayout);
             };
-            value = value.saturating_add(ntli);
+            // 0x3bebc68 reports each overflowing row before the next fold.
+            value = value.checked_add(ntli).unwrap_or_else(|| {
+                on_value_overflow();
+                value.saturating_add(ntli)
+            });
             required = required.saturating_add(margin_required);
         }
         Ok((value, required.try_into().map_err(|_| InvalidLayout)?))

@@ -743,3 +743,33 @@ pub fn decode_ordered_parent_rows(
     normalize_certificate_rows(&mut rows);
     Ok((prefix, rows))
 }
+
+/// Storage selected by the number of distinct addresses, after compaction.
+/// The variant is inferred from the two collection constructors at 0x2e3c4f4
+/// and 0x2e3c5a8. This enum models their contents, not a stable wire tag.
+#[derive(Debug, PartialEq, Eq)]
+pub enum CertificateMap<T> {
+    Small(std::collections::VecDeque<([u8; 20], T)>),
+    Large(std::collections::BTreeMap<[u8; 20], T>),
+}
+
+impl<T> CertificateMap<T> {
+    fn from_ordered(rows: Vec<([u8; 20], T)>) -> Self {
+        if rows.len() <= 64 {
+            let mut queue = std::collections::VecDeque::from(rows);
+            queue.shrink_to_fit();
+            Self::Small(queue)
+        } else {
+            Self::Large(rows.into_iter().collect())
+        }
+    }
+}
+
+/// Complete the shared certificate. Timeout-specific rows remain unread.
+pub fn decode_parent_certificate(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<(ParentPrefix, CertificateMap<CertificateTail>), DecodeError> {
+    let (prefix, rows) = decode_ordered_parent_rows(decoder)?;
+    let entries = rows.into_iter().map(|row| (row.address, row.tail)).collect();
+    Ok((prefix, CertificateMap::from_ordered(entries)))
+}

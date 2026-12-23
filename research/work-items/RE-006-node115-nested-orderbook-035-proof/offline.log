@@ -1,0 +1,176 @@
+RE-006 #3915 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python 3.12.3 capstone 5.0.7 pyelftools 0.32
+23ec5cc table 5ec788[0] -> 23ec5ec
+23ed126 table 5ec79c[0] -> 23ed6e7
+23ed6e5 table 5ec79c[0] -> 23ed6e7
+FDE 11082bc 23ebea0..23f0a75 19413 bytes
+23f0f76 table 5ec7ac[0] -> 23f0f92
+23f1fd6 table 5ec7c0[0] -> 23f25ea
+23f25e8 table 5ec7c0[0] -> 23f25ea
+FDE 1108310 23f0a80..23f5453 18899 bytes
+FDE d0f9e8 243d260..243d309 169 bytes
+FDE d443c4 26d4b60..26d4c4c 236 bytes
+FDE 10a8a24 1c9a1d0..1c9a977 1959 bytes
+23eeb7a lea rdi, [rsp + 0x410]
+23eeb82 call 0x2422cd0
+23eeb87 add rax, 0x40
+23eeb8b xor r12d, r12d
+23eeb8e mov rdi, rax
+23eeb91 mov rsi, r13
+23eeb94 call 0x243d260
+23eeb99 mov eax, dword ptr [rsp + 0x240]
+23f3c0b lea rdi, [rsp + 0x2b0]
+23f3c13 call 0x2423360
+23f3c18 add rax, 0x40
+23f3c1c xor r12d, r12d
+23f3c1f mov rdi, rax
+23f3c22 mov rsi, r14
+23f3c25 call 0x243d260
+23f3c2a mov eax, dword ptr [rsp + 0x590]
+243d260 sub rsp, 0x48
+243d264 mov rax, qword ptr [rdi]
+243d267 test rax, rax
+243d26a je 0x243d2d7
+243d26c mov rcx, qword ptr [rdi + 8]
+243d270 movzx r8d, word ptr [rax + 0x62]
+243d275 mov r9d, r8d
+243d278 shl r9d, 3
+243d27c mov rdx, 0xffffffffffffffff
+243d283 nop word ptr cs:[rax + rax]
+243d290 test r9, r9
+243d293 je 0x243d2c0
+243d295 cmp rsi, qword ptr [rax + rdx*8 + 0x10]
+243d29a seta r10b
+243d29e sbb r10b, 0
+243d2a2 inc rdx
+243d2a5 add r9, -8
+243d2a9 cmp r10b, 1
+243d2ad je 0x243d290
+243d2af movzx r8d, r10b
+243d2b3 test r8d, r8d
+243d2b6 je 0x243d2d0
+243d2b8 jmp 0x243d2c3
+243d2c0 mov rdx, r8
+243d2c3 sub rcx, 1
+243d2c7 jb 0x243d2d9
+243d2c9 mov rax, qword ptr [rax + rdx*8 + 0x68]
+243d2ce jmp 0x243d270
+243d2d0 mov al, 1
+243d2d2 add rsp, 0x48
+243d2d6 ret
+243d2d7 xor eax, eax
+243d2d9 mov qword ptr [rsp], rdi
+243d2dd mov qword ptr [rsp + 8], rsi
+243d2e2 mov qword ptr [rsp + 0x10], rax
+243d2e7 mov qword ptr [rsp + 0x18], 0
+243d2f0 mov qword ptr [rsp + 0x20], rdx
+243d2f5 lea rdi, [rsp + 0x28]
+243d2fa mov rsi, rsp
+243d2fd call 0x26d4b60
+243d302 xor eax, eax
+243d304 add rsp, 0x48
+243d308 ret
+26d4b60 push r15
+26d4b62 push r14
+26d4b64 push rbx
+26d4b65 sub rsp, 0x40
+26d4b69 mov r14, rsi
+26d4b6c mov rbx, rdi
+26d4b6f cmp qword ptr [rsi + 0x10], 0
+26d4b74 je 0x26d4bb9
+26d4b76 lea rax, [r14 + 0x10]
+26d4b7a mov rcx, qword ptr [rax + 0x10]
+26d4b7e mov qword ptr [rsp + 0x30], rcx
+26d4b83 movups xmm0, xmmword ptr [rax]
+26d4b86 movaps xmmword ptr [rsp + 0x20], xmm0
+26d4b8b mov rdx, qword ptr [r14 + 8]
+26d4b8f lea r8, [r14 + 0x28]
+26d4b93 lea rdi, [rsp + 8]
+26d4b98 lea rsi, [rsp + 0x20]
+26d4b9d mov rcx, r14
+26d4ba0 call 0x1c9a1d0
+26d4ba5 mov r15, qword ptr [r14]
+26d4ba8 mov rax, qword ptr [rsp + 8]
+26d4bad mov rdx, qword ptr [rsp + 0x10]
+26d4bb2 mov rcx, qword ptr [rsp + 0x18]
+26d4bb7 jmp 0x26d4c00
+26d4bb9 mov r15, qword ptr [r14]
+26d4bbc mov edi, 0x68
+26d4bc1 call qword ptr [rip + 0x3e0a8b9]
+26d4bc7 test rax, rax
+26d4bca je 0x26d4c23
+26d4bcc mov qword ptr [rax], 0
+26d4bd3 mov word ptr [rax + 0x62], 0
+26d4bd9 mov qword ptr [r15], rax
+26d4bdc mov qword ptr [r15 + 8], 0
+26d4be4 movzx ecx, word ptr [rax + 0x62]
+26d4be8 cmp rcx, 0xb
+26d4bec jae 0x26d4c33
+26d4bee mov rdx, qword ptr [r14 + 8]
+26d4bf2 lea esi, [rcx + 1]
+26d4bf5 mov word ptr [rax + 0x62], si
+26d4bf9 mov qword ptr [rax + rcx*8 + 8], rdx
+26d4bfe xor edx, edx
+26d4c00 inc qword ptr [r15 + 0x10]
+26d4c04 mov rsi, qword ptr [r14]
+26d4c07 mov qword ptr [rbx], rax
+26d4c0a mov qword ptr [rbx + 8], rdx
+26d4c0e mov qword ptr [rbx + 0x10], rcx
+26d4c12 mov qword ptr [rbx + 0x18], rsi
+26d4c16 mov rax, rbx
+26d4c19 add rsp, 0x40
+26d4c1d pop rbx
+26d4c1e pop r14
+26d4c20 pop r15
+26d4c22 ret
+1c9a1d0 push rbp
+1c9a1d1 push r15
+1c9a1d3 push r14
+1c9a1d5 push r13
+1c9a1d7 push r12
+1c9a1d9 push rbx
+1c9a1da sub rsp, 0x58
+1c9a1de mov r12, rdx
+1c9a1e1 mov rbp, qword ptr [rsi]
+1c9a1e4 movzx ebx, word ptr [rbp + 0x62]
+1c9a1e8 cmp rbx, 0xb
+1c9a1ec jae 0x1c9a240
+1c9a1ee mov rax, qword ptr [rsi + 0x10]
+1c9a1f2 lea rcx, [rax + 1]
+1c9a1f6 cmp rcx, rbx
+1c9a1f9 ja 0x1c9a22c
+1c9a1fb lea rdx, [rbp + 8]
+1c9a1ff mov r13, rax
+1c9a202 lea rax, [rdx + rax*8]
+1c9a206 mov r15, rdi
+1c9a209 lea rdi, [rdx + rcx*8]
+1c9a20d mov rdx, rbx
+1c9a210 sub rdx, r13
+1c9a213 shl rdx, 3
+1c9a217 mov r14, rsi
+1c9a21a mov rsi, rax
+1c9a21d call qword ptr [rip + 0x4845345]
+1c9a223 mov rax, r13
+1c9a226 mov rdi, r15
+1c9a229 mov rsi, r14
+1c9a22c inc ebx
+1c9a22e mov qword ptr [rbp + rax*8 + 8], r12
+1c9a233 mov word ptr [rbp + 0x62], bx
+1c9a237 mov rcx, qword ptr [rsi + 8]
+1c9a23b jmp 0x1c9a81a
+1c9a81a mov qword ptr [rdi], rbp
+1c9a81d mov qword ptr [rdi + 8], rcx
+1c9a821 mov qword ptr [rdi + 0x10], rax
+1c9a825 mov rax, rdi
+1c9a828 add rsp, 0x58
+1c9a82c pop rbx
+1c9a82d pop r12
+1c9a82f pop r13
+1c9a831 pop r14
+1c9a833 pop r15
+1c9a835 pop rbp
+1c9a836 ret
+0x64df568 GLOB_DAT memmove
+REJECT 243d2fd+1 5e->5f call 0x26d4b61
+REJECT 26d4c00+3 10->18 inc qword ptr [r15 + 0x18]
+REJECT 1c9a22e+4 08->10 mov qword ptr [rbp + rax*8 + 0x10], r12

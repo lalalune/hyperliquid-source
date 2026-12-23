@@ -1,0 +1,58 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0xe54074 0x3c47ae0 121 instructions 34
+0x3c47b3f 488d3d92ed8202 lea rdi, [rip + 0x282ed92]
+0x3c47b46 ff15e47c8902 call qword ptr [rip + 0x2897ce4]
+0x3c47b4c 488d1525eb8202 lea rdx, [rip + 0x282eb25]
+0x3c47b53 ff15c77a8902 call qword ptr [rip + 0x2897ac7]
+FDE 0xcc3008 0x1680c10 25 instructions 6
+0x1680c17 488d3d74dddefe lea rdi, [rip - 0x121228c]
+RELATIVE 0x64768d8 0x432b6f (119, 33) 0x64df830 0x1680c10 b'called `Option::unwrap()` on a `None` value'
+FDE 0xcc3078 0x1680cbf 61 instructions 15
+0x1680cef 488d3df9f3dbfe lea rdi, [rip - 0x1240c07]
+RELATIVE 0x6476678 0x432b6f (590, 25) 0x64df620 0x1680cbf b' index out of bounds: the len is \xc0\x12 but the index is \xc0\x00'
+rustc 1.95.0 (59807616e 2026-04-14)
+object .text._ZN11e1_s18_main25e1_spot_meta_sz_from_wire17h4087eeeb9b9a1a75E 50488b41104839c20f83ce000000488b410848c1e205488b0410483b41280f83ab000000488b49204869c0580100000fb654014889d066b96a0083e808772141b80100000075214889f04c09c048c1e82074454889f031d249f7f04885d2744466890f4889f859c3f7d8a801740b41b80a00000083fa0774cea80274114d6bc0644189c14183e10e4183f90274b9a804752285d275caeb2b89f031d241f7f04885d275bc4889470866b9a20166890f4889f859c34d69c01027000083e00c83f80474844d69c000e1f505e978ffffff488d3d00000000ff1500000000488d0d000000004889d74889c64889caff1500000000
+RELA 0xd2 2 ('.data.rel.ro..Lanon.85557b9368d9e4dddbb8f2ca55a499e2.7', (246, 9), (119, 33)) -4 binding 0x64768d8
+RELA 0xd8 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed -4 binding 0x64df830
+RELA 0xdf 2 ('.data.rel.ro..Lanon.85557b9368d9e4dddbb8f2ca55a499e2.6', (255, 31), (590, 25)) -4 binding 0x6476678
+RELA 0xee 9 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check -4 binding 0x64df620
+CIE 1400000000000000017a5200017810011b0c070890010000 object FDE 20000000ac00000000000000f200000000410e1002660e08410e10024b0e08410e100000 RELA PC32 0xb0 .text._ZN11e1_s18_main25e1_spot_meta_sz_from_wire17h4087eeeb9b9a1a75E 0
+FDE 0xcfa2dc 0x22e5090 749 instructions 166
+0x22e50f2 e809996c00 call 0x29aea00
+0x22e50f7 0fb7442410 movzx eax, word ptr [rsp + 0x10]
+0x22e50fc 3da2010000 cmp eax, 0x1a2
+0x22e5101 757a jne 0x22e517d
+raw differences [210, 211, 212, 213, 216, 217, 218, 219, 223, 224, 225, 226, 238, 239, 240, 241] predicted disp32 {210: 61636098, 216: 62066004, 223: 61635477, 238: 62065454} checked 242
+target FDE 2000000008e40c001c97c301f200000000410e1002660e08410e10024b0e08410e100000 predicted {4: 844808, 8: 29595420} checked 36
+FDE 0xd752dc 0x29aea00 242 instructions 73
+0x29aea08 0f83ce000000 jae 0x29aeadc
+0x29aea1e 0f83ab000000 jae 0x29aeacf
+0x29aea58 49f7f0 div r8
+0x29aea67 c3 ret
+0x29aea9c 41f7f0 div r8d
+0x29aeab3 c3 ret
+0x29aeacf 488d3d027eac03 lea rdi, [rip + 0x3ac7e02]
+0x29aead6 ff15540db303 call qword ptr [rip + 0x3b30d54]
+0x29aeadc 488d0d957bac03 lea rcx, [rip + 0x3ac7b95]
+0x29aeaec ff152e0bb303 call qword ptr [rip + 0x3b30b2e]
+rejected one-bit corruptions: text 242 (including 16 relocation bytes per body), FDE 36
+FDE 0xf58b04 0x517af50 2061 instructions 453
+0x517b04f e8dc297c00 call 0x593da30
+0x517b054 0fb7442430 movzx eax, word ptr [rsp + 0x30]
+0x517b059 3da2010000 cmp eax, 0x1a2
+0x517b05e 0f85cc010000 jne 0x517b230
+raw differences [210, 211, 212, 216, 217, 218, 223, 224, 225, 238, 239, 240] predicted disp32 {210: 11767250, 216: 12197156, 223: 11766629, 238: 12196606} checked 242
+target FDE 200000006c0a3100e8609804f200000000410e1002660e08410e10024b0e08410e100000 predicted {4: 3213932, 8: 77095144} checked 36
+FDE 0xfb7940 0x593da30 242 instructions 73
+0x593da38 0f83ce000000 jae 0x593db0c
+0x593da4e 0f83ab000000 jae 0x593daff
+0x593da88 49f7f0 div r8
+0x593da97 c3 ret
+0x593dacc 41f7f0 div r8d
+0x593dae3 c3 ret
+0x593daff 488d3dd28db300 lea rdi, [rip + 0xb38dd2]
+0x593db06 ff15241dba00 call qword ptr [rip + 0xba1d24]
+0x593db0c 488d0d658bb300 lea rcx, [rip + 0xb38b65]
+0x593db1c ff15fe1aba00 call qword ptr [rip + 0xba1afe]
+rejected one-bit corruptions: text 242 (including 16 relocation bytes per body), FDE 36
+logical driver matched frozen rows 73 A 2 B 2 returned 69

@@ -209,3 +209,18 @@ impl ValidatorLifecycleState {
             .collect()
     }
 }
+
+impl ValidatorLifecycleState {
+    /// Successful restore (0x3c374e0). The +0xd0 projection uses profile
+    /// signers even for owners outside the selected validator prefix.
+    /// The +0x1e8 lookup tests membership only, without an epoch cutoff.
+    pub fn restore_jailed_signers(&mut self) {
+        let active: BTreeSet<_> = self
+            .validators
+            .values()
+            .map(|validator| validator.profile.signer)
+            .collect();
+        self.jailed_signers
+            .retain(|key| active.contains(key) || self.retired_signers.contains(key));
+    }
+}

@@ -171,3 +171,66 @@ impl DisabledState {
         }
     }
 }
+
+/// JSON positions use a one-based line and a byte offset since the last LF.
+/// A decoder may supply line zero to request position repair.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Located<E> {
+    pub error: KeyError<E>,
+    pub line: usize,
+    pub column: usize,
+}
+
+impl<E> Located<E> {
+    fn at(error: KeyError<E>, prefix: &[u8]) -> alloc::boxed::Box<Self> {
+        let mut line = 1;
+        let mut column = 0;
+        for &byte in prefix {
+            if byte == b'\n' {
+                line += 1;
+                column = 0;
+            } else {
+                column += 1;
+            }
+        }
+        alloc::boxed::Box::new(Self {
+            error,
+            line,
+            column,
+        })
+    }
+
+    fn repair(self: alloc::boxed::Box<Self>, prefix: &[u8]) -> alloc::boxed::Box<Self> {
+        if self.line != 0 {
+            return self;
+        }
+        Self::at(self.error, prefix)
+    }
+}
+
+impl DisabledState {
+    /// Read a key using an absolute byte cursor in the original document.
+    /// Start just after the opening brace. The decoder must leave a suffix
+    /// of its input and can return an already positioned string error.
+    pub fn read_json_key_at<'a, S: AsRef<str>, E>(
+        input: &'a [u8],
+        cursor: &mut usize,
+        decode: impl FnOnce(&mut &'a [u8]) -> Result<S, alloc::boxed::Box<Located<E>>>,
+    ) -> Result<Self, alloc::boxed::Box<Located<E>>> {
+        let mut rest = &input[*cursor..];
+        let result = Self::read_json_key(&mut rest, decode);
+        *cursor = input.len() - rest.len();
+        let consumed = &input[..*cursor];
+        result.map_err(|error| {
+            let syntax = match error {
+                KeyError::String(e) => return e.repair(consumed),
+                KeyError::Unknown(e) => return Located::at(KeyError::Unknown(e), consumed),
+                KeyError::Eof => KeyError::Eof,
+                KeyError::ClosingBrace => KeyError::ClosingBrace,
+                KeyError::ExpectedQuote => KeyError::ExpectedQuote,
+                KeyError::ExpectedColon => KeyError::ExpectedColon,
+            };
+            Located::at(syntax, &input[..(*cursor + 1).min(input.len())])
+        })
+    }
+}

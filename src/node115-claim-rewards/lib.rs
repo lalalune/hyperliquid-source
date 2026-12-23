@@ -131,3 +131,6 @@ pub fn event_quantity((key, amount): (u64, u64), metadata: &[Metadata]) -> Resul
 
 mod label;
 pub use label::{LabelContext, TokenLabel, event_label};
+
+mod event;
+pub use event::{ClaimEvent, EventState};

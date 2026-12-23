@@ -134,7 +134,7 @@ def callers():
 BASE = 'b885d84fed97f282dbb34a0af3e8f3044067e074'
 
 
-def check_registry(src):
+def check_registry(src, rel):
     """Recheck absence at the measured commit, then permit only this exact evidence."""
     def scan(read, historical):
         idx = read('research/byte-windows.json')
@@ -153,13 +153,27 @@ def check_registry(src):
                     assert w['component'] == 'foundation' and w.get('dependency') == 'rust-alloc'
                     assert w['target_body_sha256'] == digest(body(a))
                     source = w['source']
-                    assert source['path'] == str((HERE/'bulk.hex').relative_to(ROOT))
-                    assert source['encoding'] == 'hex' and source['offset'] == 0
-                    assert source.get('length', len(src)) == len(src)
+                    assert source['offset'] == 0 and source.get('length', len(src)) == len(src)
                     assert source['body_sha256'] == digest(src)
-                    assert w['evidence'] == evidence
-                    assert w['relocations'] == dict(path=evidence,
-                        pointer=['records', list(CASES).index(a), 'relocations'])
+                    linked = 'research/work-items/RE-002-node115-btree-bulk-far-copies/'
+                    index = list(CASES).index(a)
+                    if source['path'] == linked + 'bodies.bin':
+                        # The second probe registered these complete FDEs independently.
+                        assert source['encoding'] == 'binary' and w['evidence'] == linked + 'census.json'
+                        assert (ROOT/source['path']).read_bytes()[:len(src)] == src
+                        record = read(w['evidence'])['records'][index]
+                        assert (record['start'], record['end'], record['source_offset']) == (a, b, 0)
+                        assert record['source_body_sha256'] == digest(src)
+                        assert record['target_body_sha256'] == digest(body(a))
+                        assert [(r['offset'], r['kind'], r['addend'], r['width'])
+                                for r in record['relocations']] == [
+                            (r['offset'], r['kind'], r['addend'], 4) for r in rel]
+                        print(hex(a), 'second probe reproduced all 3539 bytes and 36 relocation sites')
+                    else:
+                        assert source['path'] == str((HERE/'bulk.hex').relative_to(ROOT))
+                        assert source['encoding'] == 'hex' and w['evidence'] == evidence
+                    assert w['relocations'] == dict(path=w['evidence'],
+                        pointer=['records', index, 'relocations'])
                     registered.add(a)
                 if a in wanted:
                     assert b == frames[a]['end'] and digest(body(a)) == w['target_body_sha256']
@@ -260,7 +274,7 @@ def validate(builds):
     assert src == (PROBE/'bodies.bin').read_bytes()
     result = dict(target_sha256=SHA, compiler=RUST, objects=hashes(builds['a']),
                   inputs={str(f.relative_to(ROOT)):digest(f.read_bytes()) for f in INPUTS+[PROBE/"census.json", PROBE/"bodies.bin"]},
-                  registered_callers=check_registry(src), records=[], helpers={}, controls={})
+                  registered_callers=check_registry(src, rel), records=[], helpers={}, controls={})
     sites = callers()
     print('Two clean builds agree on all four probe objects.')
     for va, (cleanup, _) in CASES.items():

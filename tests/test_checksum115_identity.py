@@ -128,7 +128,46 @@ class DispatchIdentityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 m.compute_checksum(2, bad)
         with self.assertRaises(ValueError):
-            m.compute_checksum(4, b'x' * 18)
+            m.compute_checksum(4, memoryview(b'x' * 18))
+
+    def test_type4_dispatch_exceeds_the_short_sample(self):
+        with self.assertRaises(ValueError):
+            m.xxh3_64_short(b'x' * 17)
+        self.assertEqual(m.compute_checksum(4, b'x' * 18), 0x169297a9)
+
+    def test_type4_payload_cutovers(self):
+        # Independent libxxhash 0.8.4 values. The lengths include the trailer byte.
+        expected = {
+            17: 0xbb0255a9,
+            18: 0x3dfe20fe,
+            33: 0x258c45e6,
+            34: 0xb8b0f4f9,
+            65: 0xa8a77913,
+            66: 0xebc7224e,
+            97: 0xe9433051,
+            98: 0x7942dc4c,
+            129: 0xcb53513d,
+            130: 0xb67b907d,
+            241: 0xb8980d6b,
+            242: 0x2769d289,
+            1025: 0x81ab23bb,
+            1026: 0xb059c6f1,
+            2049: 0x1b15e426,
+            2050: 0xb0999c3e,
+            65537: 0x1fd8bffb,
+        }
+        table = m.build_table()
+        for length, want in expected.items():
+            with self.subTest(length=length):
+                raw = bytes((7 * i + length) & 255 for i in range(length))
+                self.assertEqual(m.compute_checksum(4, raw), want)
+                self.assertEqual(m.compute_checksum_reference(4, raw, table), want)
+
+    def test_type4_reference_does_not_call_dispatch_helper(self):
+        from unittest.mock import patch
+        with patch.object(m, '_type4_payload', side_effect=AssertionError):
+            self.assertEqual(m.compute_checksum_reference(4, b'x' * 18, m.build_table()),
+                             0x169297a9)
 
     def test_word_and_seed_spellings_rejected(self):
         for fn in (m.mask, m.mask_via_sub, m.bswap64, m.step):

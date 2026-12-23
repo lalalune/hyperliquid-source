@@ -1,0 +1,40 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 secp256k1-sys-0.10.0 1433bd67156263443f14d603720b082dd3121779323fce20cba2aa07b874bc1b
+peer 0x5c4e240 CIE 0x103d604 LSDA 0x3fdc04 ffff0110
+shared CIE 1c00000000000000017a504c5200017810079b000000001b1b0c070890010000 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000 diff [19, 20, 21, 22]
++19 PC32 A=0 DW.ref 0x64efa28 +0 R_X86_64_64 A=0 rust_eh_personality 0x5cad7b0
+rustsecp256k1_v0_10_0_context_create 0x3fdc18 ff9b0901054f449501017f0000000000 ff9b0901054f449501017f0000000000 diff []
+rustsecp256k1_v0_10_0_context_destroy 0x3fdc28 ff9b090104302557017f000000000000 ff9b0901043f2566017f000000000000 diff [5, 7]
+rustsecp256k1_v0_10_0_default_error_callback_fn 0x3fdc38 ff9b090104442c72017f000000000000 ff9b090104442c72017f000000000000 diff []
+context 0x64da2c0 -> 0x5c4e3c0 object 4883ec28803f00745631c00f1f4400004883f8ff744d488d4801807c0701004889c875ec48897c240848894c2410488d4424084889442418488d05000000004889442420488d3d00000000488d1500000000488d742418ff1500000000eb1131c9ebc1488d3d00000000ff15000000000f0bff1500000000 raw_diff 23
+ +0x3b type=2 A=-4 Display::fmt 0x5c4e3a0
+ +0x47 type=2 A=-4 format 0x43b271
+ +0x4e type=2 A=-4 lib.rs:990:5 0x64c1ea8
+ +0x59 type=9 A=-4 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt 0x64df6b8
+ +0x66 type=2 A=-4 lib.rs:1002:9 0x64c1ec0
+ +0x6c type=9 A=-4 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow 0x64df520
+ +0x74 type=9 A=-4 _RNvNtCsgEmfK2I1SDS_4core9panicking19panic_cannot_unwind 0x64e0588
+FDE 0x13ca6d0 obj+0xb8 PC32 A=0 +8 .text.rustsecp256k1_v0_10_0_default_error_callback_fn +17 .gcc_except_table.rustsecp256k1_v0_10_0_default_error_callback_fn
+140000007c00000000000000780000000400000000440e30 14000000d0d03800e83c88047800000004573503ff440e30 diff [4, 5, 6, 8, 9, 10, 11, 17, 18, 19, 20]
+protected +0x44..+0x70 pad +0x72
+ +0x57->0x64df6b8->0x1680e80 9panic_fmt
+ +0x6a->0x64df520->0x1681da0 24panic_const_add_overflow
+ +0x72->0x64e0588->0x1680e23 19panic_cannot_unwind
+rejected landing pad
+rejected PC32 at +17
+rustsecp256k1_v0_10_0_default_illegal_callback_fn 0x3fdc48 ff9b090104442c72017f000000000000 ff9b090104442c72017f000000000000 diff []
+context 0x64da2c0 -> 0x5c4e440 object 4883ec28803f00745631c00f1f4400004883f8ff744d488d4801807c0701004889c875ec48897c240848894c2410488d4424084889442418488d05000000004889442420488d3d00000000488d1500000000488d742418ff1500000000eb1131c9ebc1488d3d00000000ff15000000000f0bff1500000000 raw_diff 23
+ +0x3b type=2 A=-4 Display::fmt 0x5c4e3a0
+ +0x47 type=2 A=-4 format 0x44b160
+ +0x4e type=2 A=-4 lib.rs:962:5 0x64c1ed8
+ +0x59 type=9 A=-4 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt 0x64df6b8
+ +0x66 type=2 A=-4 lib.rs:1002:9 0x64c1ec0
+ +0x6c type=9 A=-4 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow 0x64df520
+ +0x74 type=9 A=-4 _RNvNtCsgEmfK2I1SDS_4core9panicking19panic_cannot_unwind 0x64e0588
+FDE 0x13ca6e8 obj+0xd0 PC32 A=0 +8 .text.rustsecp256k1_v0_10_0_default_illegal_callback_fn +17 .gcc_except_table.rustsecp256k1_v0_10_0_default_illegal_callback_fn
+140000009400000000000000780000000400000000440e30 14000000e8d03800503d880478000000044f3503ff440e30 diff [4, 5, 6, 8, 9, 10, 11, 17, 18, 19, 20]
+protected +0x44..+0x70 pad +0x72
+ +0x57->0x64df6b8->0x1680e80 9panic_fmt
+ +0x6a->0x64df520->0x1681da0 24panic_const_add_overflow
+ +0x72->0x64e0588->0x1680e23 19panic_cannot_unwind
+rejected landing pad
+rejected PC32 at +17
