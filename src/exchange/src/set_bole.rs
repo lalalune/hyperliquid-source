@@ -407,6 +407,11 @@ pub fn write_off(
     } else {
         (held, owed.map_err(|_| Rejected)?)
     };
+    if shares == 0 {
+        // Below one borrow share there is nothing to write off; charging the
+        // suppliers anyway would cut the supply index with the debt intact.
+        return Ok(false);
+    }
 
     let mut after = *reserve;
     let total = &mut after.borrow_state.total_shares;
