@@ -98,7 +98,7 @@ class TestGiveback(unittest.TestCase):
     def test_manifest_entries(self):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as fh:
             lines = [ln.strip() for ln in fh if ln.strip()]
-        self.assertEqual(len(lines), 17)
+        self.assertEqual(len(lines), 18)
         self.assertFalse(any("MANIFEST.sha256" in ln for ln in lines))
 
     def test_hex_parse(self):
