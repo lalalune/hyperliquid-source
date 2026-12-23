@@ -1,0 +1,349 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-p06-rayon-jobresult-drop-36d6d40",
+   "start": 57503040,
+   "end": 57503273,
+   "instance": "core::ptr::drop_in_place::<rayon_core JobResult<(A, A)>>: JobResult tag niche-packed into the first tag word (3 = None, 4 = Panic with Box<dyn Any + Send> at +8/+0x10, else Ok); each A is a 32-byte three-state value (tag word, byte buffer at +8 in two states, empty at tag 2) at +0 and +0x20 (layout stand-in JR<(Option<Result<String, String>>, Option<Result<String, String>>)>)",
+   "probe_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCscAEuU5ehQ2G_3app2JRTINtNtB4_6option6OptionINtNtB4_6result6ResultNtNtCslNYArtu3iFV_5alloc6string6StringB1N_EEB15_EEEBJ_",
+   "same_code": [
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCscAEuU5ehQ2G_3app2JRTINtNtB4_6option6OptionINtNtB4_6result6ResultNtNtCslNYArtu3iFV_5alloc6string6StringB1N_EEB15_EEEBJ_"
+   ],
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCscAEuU5ehQ2G_3app2JRTINtNtB4_6option6OptionINtNtB4_6result6ResultNtNtCslNYArtu3iFV_5alloc6string6StringB1N_EEB15_EEEBJ_",
+   "source_offset": 0,
+   "source_body_sha256": "e8a41f382d8581f0c181c1650876f3f38dd8543ac0683e4be2a17fd5bfe95f40",
+   "relocations": [
+    {
+     "offset": 67,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 102,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 170,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 221,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 229,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 67,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 102,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 170,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 221,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 229,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ]
+  },
+  {
+   "id": "node115-p06-rayon-jobresult-drop-3cef670",
+   "start": 63895152,
+   "end": 63895404,
+   "instance": "core::ptr::drop_in_place::<rayon_core StackJob>: 0x40 bytes of latch and closure without drop glue, then a JobResult at +0x40 (0 None, 1 Ok, else Panic with Box<dyn Any + Send> at +0x48/+0x50) whose Ok value is a rayon CollectResult (start +0x48, initialized length +0x58) of 0x28-byte items, each owning a BTreeSet at +0x10 of 32-byte keys (layout stand-in SJ([u64; 8], JR<CR<It([u64; 2], BTreeSet<[u8; 32]>)>>))",
+   "probe_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCscAEuU5ehQ2G_3app2SJEBI_",
+   "same_code": [
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCscAEuU5ehQ2G_3app2SJEBI_"
+   ],
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCscAEuU5ehQ2G_3app2SJEBI_",
+   "source_offset": 233,
+   "source_body_sha256": "264346d1b1e60f4793567afebf1eb8b5dc55338dbb2d4aceca76f6635bad4fa2",
+   "relocations": [
+    {
+     "offset": 62,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 141,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 198,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 206,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 248,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 62,
+     "outcome": "registered",
+     "detail": "callee _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapAhj20_NtNtB4_7set_val; destination 0x392ffe0 is registered window node115-rsc-392ffe0; the probe's own callee compiles to a different body: callee _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapAhj20_NtNtB4_7set_val: 14 bytes differ",
+     "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapAhj20_NtNtB4_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCscAEuU5ehQ2G_3app",
+     "field_target": 59965408,
+     "window": "node115-rsc-392ffe0"
+    },
+    {
+     "offset": 141,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 198,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 206,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 237,
+     "outcome": "registered",
+     "detail": "callee _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapAhj20_NtNtB4_7set_val; destination 0x392ffe0 is registered window node115-rsc-392ffe0; the probe's own callee compiles to a different body: callee _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapAhj20_NtNtB4_7set_val: 14 bytes differ",
+     "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapAhj20_NtNtB4_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCscAEuU5ehQ2G_3app",
+     "field_target": 59965408,
+     "window": "node115-rsc-392ffe0"
+    },
+    {
+     "offset": 248,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-p06-rayon-jobresult-drop-3d03a40",
+   "start": 63978048,
+   "end": 63978281,
+   "instance": "core::ptr::drop_in_place::<rayon_core JobResult<(A, A)>>: JobResult tag niche-packed into the first tag word (3 = None, 4 = Panic with Box<dyn Any + Send> at +8/+0x10, else Ok); each A is a 32-byte three-state value (tag word, byte buffer at +8 in two states, empty at tag 2) at +0 and +0x20 (layout stand-in JR<(Option<Result<String, String>>, Option<Result<String, String>>)>)",
+   "probe_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCscAEuU5ehQ2G_3app2JRTINtNtB4_6option6OptionINtNtB4_6result6ResultNtNtCslNYArtu3iFV_5alloc6string6StringB1N_EEB15_EEEBJ_",
+   "same_code": [
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCscAEuU5ehQ2G_3app2JRTINtNtB4_6option6OptionINtNtB4_6result6ResultNtNtCslNYArtu3iFV_5alloc6string6StringB1N_EEB15_EEEBJ_"
+   ],
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCscAEuU5ehQ2G_3app2JRTINtNtB4_6option6OptionINtNtB4_6result6ResultNtNtCslNYArtu3iFV_5alloc6string6StringB1N_EEB15_EEEBJ_",
+   "source_offset": 0,
+   "source_body_sha256": "e8a41f382d8581f0c181c1650876f3f38dd8543ac0683e4be2a17fd5bfe95f40",
+   "relocations": [
+    {
+     "offset": 67,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 102,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 170,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 221,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 229,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 67,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 102,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 170,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 221,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 229,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ]
+  },
+  {
+   "id": "node115-p06-rayon-jobresult-drop-3f349c0",
+   "start": 66275776,
+   "end": 66276009,
+   "instance": "core::ptr::drop_in_place::<rayon_core JobResult<(A, A)>>: JobResult tag niche-packed into the first tag word (3 = None, 4 = Panic with Box<dyn Any + Send> at +8/+0x10, else Ok); each A is a 32-byte three-state value (tag word, byte buffer at +8 in two states, empty at tag 2) at +0 and +0x20 (layout stand-in JR<(Option<Result<String, String>>, Option<Result<String, String>>)>)",
+   "probe_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCscAEuU5ehQ2G_3app2JRTINtNtB4_6option6OptionINtNtB4_6result6ResultNtNtCslNYArtu3iFV_5alloc6string6StringB1N_EEB15_EEEBJ_",
+   "same_code": [
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCscAEuU5ehQ2G_3app2JRTINtNtB4_6option6OptionINtNtB4_6result6ResultNtNtCslNYArtu3iFV_5alloc6string6StringB1N_EEB15_EEEBJ_"
+   ],
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCscAEuU5ehQ2G_3app2JRTINtNtB4_6option6OptionINtNtB4_6result6ResultNtNtCslNYArtu3iFV_5alloc6string6StringB1N_EEB15_EEEBJ_",
+   "source_offset": 0,
+   "source_body_sha256": "e8a41f382d8581f0c181c1650876f3f38dd8543ac0683e4be2a17fd5bfe95f40",
+   "relocations": [
+    {
+     "offset": 67,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 102,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 170,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 221,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 229,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 67,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 102,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 170,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 221,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 229,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ]
+  }
+ ]
+}
