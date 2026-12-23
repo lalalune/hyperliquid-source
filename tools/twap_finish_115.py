@@ -1588,6 +1588,8 @@ def outcome_of(expected):
 
 
 def analyse(image, per_copy, rows_every):
+    if type(per_copy) is not int or per_copy < 0 or type(rows_every) is not int or rows_every < 1:
+        raise EvidenceError("analyse requires exact per_copy and rows_every operands")
     harness = FinishHarness(image)
     counts, outcomes, mismatches, rows = {}, {}, [], []
     for index in range(len(FINISH)):
@@ -1757,6 +1759,8 @@ STUB_ROLES = (
 
 
 def build(image, per_copy, rows_every, mutant_limit):
+    if type(mutant_limit) is not int or mutant_limit < 1:
+        raise EvidenceError("build requires an exact mutant_limit operand")
     harness, counts, outcomes, mismatches, rows = analyse(image, per_copy, rows_every)
     seen = harness.machine.seen
     coverage = []
@@ -1830,6 +1834,14 @@ def write_outputs(folder, files):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise EvidenceError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise EvidenceError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True)
     parser.add_argument("--cases", type=int, default=3000, help="random cases per finish copy")
