@@ -7,8 +7,8 @@
 
 ## Result
 
-198 windows (121,837 bytes) registered under `consensus` move to the component that owns the type. Their bytes,
-sources and relocation records are unchanged. 183 go to `l1-shared`, 4 to `abci`, 8 to `action-wire` (5 `BlsRSBytes`, moved on 2026-12-23, and 3 clone helpers, see below), 3 (`RetiredSigner` visit_seq) to `staking`. The last three (`0x28a01e0`, `0x3682aa0`, `0x536b400`,
+200 windows (122,983 bytes) registered under `consensus` move to the component that owns the type. Their bytes,
+sources and relocation records are unchanged. 183 go to `l1-shared`, 4 to `abci`, 8 to `action-wire` (5 `BlsRSBytes`, moved on 2026-12-23, and 3 clone helpers, see below), 5 to `staking` (3 `RetiredSigner` visit_seq, 2 `EpochValues` serialize). The last three (`0x28a01e0`, `0x3682aa0`, `0x536b400`,
 `UniqueKeyState<VoteGlobalAction, ...>::serialize`, registered later by the vote-tracker packet) were added on
 2026-12-17; their only callers are l1-shared windows.
 
@@ -27,6 +27,7 @@ sources and relocation records are unchanged. 183 go to `l1-shared`, 4 to `abci`
 | `BlsRSBytes` {R_bytes, s_bytes} serialize | 5 | action-wire | both keys in every body; 3 are called only by `Serialize for RegisterValidatorAction` (action-wire), 2 by vendored `serialize_entry`; see below |
 | `RetiredSigner` visit_seq, 3 copies | 3 | staking | no key strings; the only caller of each is a `RetiredSigner` `any_inner` reader registered to staking (checked like `HardQuorumPolicy`) |
 | clone helpers of l1 actions | 3 | action-wire | no key strings; only caller `<Action as Clone>::clone` `0x5b3ea20` or `<VoteGlobalAction as Clone>::clone` `0x5b5a120` (action-wire) |
+| `EpochValues` {initial_round, round_to_val} serialize | 2 | staking | both keys in every body; labelled `RoundMap`, a name not in #115 (`EpochValues` is in `.rodata`) |
 | `HashSignatureTracker` | 4 | abci | keys `tracker`, `qrs`, `highest_quorum_height`; source path `l1/src/abci/hash_signature_tracker.rs` |
 
 `research/components.json` gives `node/consensus/*` to consensus, `l1/abci/*` to abci and the rest of `l1/*` to
@@ -63,6 +64,11 @@ every old label.
 - Clone helpers (added 2026-12-23): `0x5b5b5f0`, `0x5b5c100` (commit 2d8930701c) and `0x5b5b7e0` (73da49a8f1) were moved to
   action-wire without rows here, so `RE-008-i3926-consensus-relocations-wave3-115` (which rebuilds its rows through
   [corrections.py](corrections.py)) lost `0x5b5c100` and failed. Their rows now restore the earlier view for it.
+- `EpochValues` (added 2026-12-23): `0x274c9c0` and `0x274cc00` (573 B each) were labelled `RoundMap`; #115 has no such
+  string but has `EpochValues` five times. Both bodies reference `initial_round` and `round_to_val`. `0x274c9c0` is called only
+  by `EpochTracker<CValidatorStakes>` writer `0x2753f90` (staking); its two differing-callee copies `0x420af50`, `0x4d74af0` call
+  `0x3be68f0` (staking `EpochValues` serialize) and `0x5aeafe0` at the same site. `0x274cc00` is called only by foundation
+  `0x2754910`. Inference: the type is staking state (`EpochTracker`), so both move to staking with the label corrected.
 - Checked and left: `Hardfork` `any_inner` readers `0x1a32fa0`, `0x32b03e0`, `0x4b74ab0` (5,194 B each). The body loads
   `struct Hardfork with 2 elements` and the keys `version`, `round`; the only callers are `agents::Context` readers (l1-shared). But
   `Hardfork` windows sit in several lanes (consensus Serialize `0x4d522c0` and mismatch Display, exchange, node-runtime), and no type
