@@ -132,3 +132,12 @@ from `provenance/artifacts.json`).
   caller.
 - The base names the registrar `0x6137fe0` builds before the `":false"`
   / `":true"` suffixes.
+
+## Evidence (`fn-6136b40.objdump.txt`)
+
+- `6136c70: 48 8b 15 a9 2e 32 fa mov -0x5cdd157(%rip),%rdx # 459b20` (packed `(use, weak) == (1, 1)` qword `0x100000001` stored at `+0x08`)
+- `6136cab: e8 10 e4 bf ff       call 5d350c0` (`_Sp_counted_base::_M_release`: checks packed `(1, 1)` fast path zeroing `+0x08` before `_M_dispose()`, wraps `use_count`/`weak_count` at 32-bit dword width, and reloads `weak_count` at `+0x0c` after `_M_dispose()` before decrementing)
+
+## Model update
+
+- `_release_control()` and `_check_control_counts()` in `tools/filter_policy_dispatch_115.py` now implement the `0x5d350c0` `(1, 1)` (`0x100000001`) fast-path zeroing prior to dispose, 32-bit dword wrapping of `use_count`/`weak_count`, and post-dispose `weak_count` reload.

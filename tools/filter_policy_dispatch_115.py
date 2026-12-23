@@ -177,25 +177,41 @@ def _check_control_counts(control):
         if type(value) is not int or value < 0:
             raise ValueError("control %s is not a live count: %r"
                              % (name, value))
-    if control.use_count == 0:
+    use = control.use_count & 0xFFFFFFFF
+    weak = control.weak_count & 0xFFFFFFFF
+    if use == 0:
         raise ValueError("control block has no use reference to release")
-    if control.use_count == 1 and control.weak_count == 0:
+    if use == 1 and weak == 0:
         raise ValueError("control block has no weak reference to release")
 
 
 def _release_control(control):
-    """One _M_release step: drop the use count, disposing at zero.
-
-    When the last use goes, the weak count drops too (the implicit
-    weak reference held while the object is alive); the control
-    block itself is destroyed when the weak count reaches zero.
-    """
+    """One _M_release step (0x5d350c0): (1, 1) fast path, else 32-bit
+    dword decrement, dispose, and post-dispose weak_count reload."""
     _check_control_counts(control)
-    control.use_count -= 1
-    if control.use_count == 0:
+    use = control.use_count & 0xFFFFFFFF
+    weak = control.weak_count & 0xFFFFFFFF
+    # Fast path (0x5d350c0 / COUNTS_QWORD == 0x100000001): packed (1, 1)
+    # zeroes both 32-bit counts in one 64-bit store before _M_dispose.
+    if ((weak << 32) | use) == COUNTS_QWORD:
+        control.use_count = 0
+        control.weak_count = 0
         control.disposed = True
-        control.weak_count -= 1
-        if control.weak_count == 0:
+        on_dispose = getattr(control, "on_dispose", None)
+        if on_dispose is not None:
+            on_dispose(control)
+        control.destroyed = True
+        return
+    control.use_count = (use - 1) & 0xFFFFFFFF
+    if use == 1:
+        control.disposed = True
+        on_dispose = getattr(control, "on_dispose", None)
+        if on_dispose is not None:
+            on_dispose(control)
+        # Reload 32-bit weak_count (+0x0c) after _M_dispose before decrement.
+        post_weak = control.weak_count & 0xFFFFFFFF
+        control.weak_count = (post_weak - 1) & 0xFFFFFFFF
+        if post_weak == 1:
             control.destroyed = True
 
 
