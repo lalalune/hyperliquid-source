@@ -1,0 +1,58 @@
+{
+ "windows": [
+  {
+   "id": "node115-exchange-user-state-snapshot-55a22c0",
+   "start": "0x55a22c0",
+   "end": "0x55a254f",
+   "probe": "probe",
+   "symbol": "8snapshot",
+   "differing": [
+    12,
+    300,
+    301,
+    422,
+    430,
+    438,
+    439,
+    446,
+    564,
+    591,
+    601
+   ]
+  },
+  {
+   "id": "node115-exchange-user-state-snapshot-55a2550",
+   "start": "0x55a2550",
+   "end": "0x55a27df",
+   "probe": "probe",
+   "symbol": "8snapshot",
+   "differing": [
+    12,
+    300,
+    301,
+    422,
+    430,
+    438,
+    439,
+    446,
+    564,
+    591,
+    601
+   ]
+  }
+ ],
+ "negatives": [
+  [
+   "probe",
+   "--cfg derive_clone"
+  ],
+  [
+   "probe",
+   "--cfg nounwind"
+  ],
+  [
+   "probe",
+   "--cfg no_sinks"
+  ]
+ ]
+}
