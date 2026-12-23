@@ -38,16 +38,16 @@ verdict, and [summary.json](summary.json) holds the totals.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 341 | 311,108 | 341 (151 raw-equal) |
+| A registered | 321 | 304,052 | 321 (131 raw-equal) |
 | B own-location | 2 | 5,018 | 0 |
 | M owner-inventory | 3 | 40,298 | 0 |
 | E dispatch-entry | 3 | 4,332 | 0 |
 | C private callee | 2 | 3,672 | 0 |
-| **Counted** | **351** | **364,428** | **341** |
+| **Counted** | **331** | **357,372** | **321** |
 | library, only bridge callers | 17 | 23,109 | not counted |
 | open | 3 | 2,601 | not counted |
 
-`total_function_windows` for bridge is 351 in `research/progress.json`; `raw_equal_bodies` 151 and
+`total_function_windows` for bridge is 331 in `research/progress.json`; `raw_equal_bodies` 131 and
 `normalized_only_bodies` 190 are the compared A rows. 10 functions (53,320 B) are not compared:
 
 - B: the statistics pair `0x5afedf0`, `0x5aff7c0` (2,509 B each).
@@ -92,12 +92,18 @@ weight comparison. It has no Location of its own, so the evidence is the caller 
 and the staking packets. It is moved to staking with this packet (row in `moved-windows.tsv`); its private callee
 `0x4351520` (418 B) then leaves this inventory too.
 
+Rerun on main after `b7c336cb98` (action-wire lead): that commit moved 20 registered bridge windows to action-wire, the
+struct and field visitors of the bridge action payloads (`ValidatorSignWithdrawalAction`, `VoteEthFinalizedWithdrawalAction`
+and their copies, 492/478/233/210 B shapes at `0x288ddf0..0x288eb39`, `0x4465b00..0x4466882`, `0x535d140..0x535d402`,
+`0x58dc000..0x58dc2c2`). Action payload formats belong to #3912, so this inventory accepts the move: A drops from 341 to
+321 (all 20 were raw-equal), the count from 351 to 331.
+
 ## Limits
 
 - A lower bound. Functions without a Location, own type or caller path to a seed are not found. The 13 old-inventory
   leads above and the 17 library rows called only by bridge are not counted.
 - E rests on the registry owner of the callers (action-dispatch) and on calling a bridge row; it is an inference that a
-  handler called only by the dispatcher and calling bridge code is bridge code. Without E the count is 348.
+  handler called only by the dispatcher and calling bridge code is bridge code. Without E the count is 328.
 - The owners of A windows are the registry's; owners.tsv is the 2026-12-17 snapshot.
 - GOT callers are counted only in this packet; the shared RE-001 decoder is unchanged.
 

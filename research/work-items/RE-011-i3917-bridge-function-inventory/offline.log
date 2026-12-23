@@ -1,15 +1,15 @@
 $ git rev-parse HEAD
-72ea49b4f3439a9aab0c8f76dd0297dec7868e1d
-$ make catalogue   (local regeneration so that the compared counts include 0x1e75780 and the 0x1f33910 move; catalogue not committed)
+d3741b879898a8bacbe06d6a5beddff2c99f436c
+[rc 0]
 $ python3 research/work-items/RE-011-i3917-bridge-function-inventory/inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 341,
-   "bytes": 311108,
-   "compared": 341,
-   "raw_equal": 151,
-   "compared_bytes": 311108
+   "functions": 321,
+   "bytes": 304052,
+   "compared": 321,
+   "raw_equal": 131,
+   "compared_bytes": 304052
   },
   "B own-location": {
    "functions": 2,
@@ -55,20 +55,21 @@ $ python3 research/work-items/RE-011-i3917-bridge-function-inventory/inventory.p
   }
  },
  "total_function_windows": {
-  "functions": 351,
-  "bytes": 364428,
-  "compared": 341,
-  "raw_equal": 151,
+  "functions": 331,
+  "bytes": 357372,
+  "compared": 321,
+  "raw_equal": 131,
   "normalized_only": 190,
-  "compared_bytes": 311108
+  "compared_bytes": 304052
  }
 }
+[rc 0]
 $ python3 research/work-items/RE-011-i3917-bridge-function-inventory/verify.py
 {
- "rows": 371,
+ "rows": 351,
  "counted": {
-  "functions": 351,
-  "bytes": 364428
+  "functions": 331,
+  "bytes": 357372
  },
  "failures": [],
  "failure_count": 0,
@@ -77,17 +78,18 @@ $ python3 research/work-items/RE-011-i3917-bridge-function-inventory/verify.py
   "shift_C_start_rejected": true
  }
 }
+[rc 0]
 $ python3 research/work-items/RE-011-i3917-bridge-function-inventory/checks.py
 E rows and their callers
   0x44d6400 636 callers 0x283cc50 0x285eb90 0x5869820 0x5869b50 0x58c2f60 0x58c32f0 all action-dispatch
   0x44d69f0 2080 callers 0x296e160 0x2c1edc0 0x551d430 0x552e1c0 0x58c2cc0 0x58c2e10 all action-dispatch
   0x44d7210 1616 callers 0x2bdbaa0 0x2c103b0 0x54fe9b0 0x553d9f0 0x55f99b0 0x55faa80 all action-dispatch
 earlier mapped inventory rows by place now (functions, bytes)
-  232 154334 inventory A registered 0x154d390 0x155c8d0 0x155cd10 0x1603620
+  212 147278 inventory A registered 0x154d390 0x155c8d0 0x155cd10 0x1603620
+  33 8198 registered action-wire 0x288ddf0 0x288dfe0 0x288e1c0 0x288e2b0
   31 37912 registered bridge:rust-alloc 0x1533700 0x1533a00 0x34c8cd0 0x34e97b0
   25 8506 registered bridge:vendored-crates 0x293d430 0x293e600 0x293e660 0x293ece0
   13 21500 not counted, owners.tsv component:bridge lead inventory 0x14ceb60 0x155ca60 0x29a0440 0x29a0530
-  13 1142 registered action-wire 0x292cb90 0x292d9b0 0x292d9f0 0x29b06f0
   12 14813 registered l1-shared 0x3683980 0x3683bd0 0x36842c0 0x3685970
   5 1627 registered bridge:rust-core 0x36dc810 0x42328a0 0x44e1830 0x4544f20
   5 6782 registered vaults 0x2862730 0x2863220 0x2863d20 0x2863eb0
@@ -143,3 +145,4 @@ A windows whose owners.tsv owner is not bridge 33 13333
   2 34 ('lead', 'component:serialization')
   2 854 ('lead', 'crate:rmp_serde')
 failures 0
+[rc 0]
