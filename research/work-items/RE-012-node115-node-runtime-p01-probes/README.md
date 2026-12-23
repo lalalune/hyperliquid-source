@@ -17,6 +17,7 @@ Relocation fields of `placed.bin` hold destinations decoded from #115 operands (
 | `e338` | `0x2aa3e30`, `0x2c8f290` | 338 | node-runtime | `drop_in_place` of an async fn future awaiting the d113 future, holding a Vec-or-BTreeMap enum (layout stand-in) |
 | `g438` | `0x2abfa20` | 438 | node-runtime | `drop_in_place` of an async fn future awaiting a join-handle async block and two inner futures (layout stand-in) |
 | `i419`, `i419b` | `0x29ede50`, `0x5637fd0` | 419 | evm, node-runtime | `drop_in_place` of a struct holding a Vec-or-BTreeMap enum and two Vecs (layout stand-in) |
+| `m788` | `0x2a9f4a0` | 788 | foundation / rust-core | `drop_in_place` of an async fn future with one suspend point (layout stand-in) |
 
 ## g94: array clone unwind guard
 - Observation: `0x2c8eb50` is called once, from the landing pad of `0x2ceb900`, which clones three `Vec`s of 16-byte
@@ -157,3 +158,23 @@ Relocation fields of `placed.bin` hold destinations decoded from #115 operands (
   makes the map drop inline, as in #115. Rustc places the fields as #115 does without any `repr`.
 - Inference: stand-in types only (element types, map key and value, `T`). Callees are stand-ins, so `verify.py` does
   not compare them (`STANDIN_CALLEES`).
+
+## m788: async fn future with one suspend point
+- Observation: `0x2a9f4a0` (788 bytes, one FDE) switches on the state byte at `+0x1aca` (the future is 0x1ad0 bytes;
+  callers `0x2a9118d` in the base/lu.rs boxed spawn `0x2a910c0`, whose label gives a 0x1ad0-byte future, and
+  `0x2af3d15`). State 0 drops the captured parameters in order: `+0` (glue `0x2a95520`), then six 32-byte values at
+  `+0xbd8` to `+0xc78` (glues `0x2ac1e10`, `0x2a93d90`, `0x2ac6260`, `0x2a96b10`, `0x2ab9630`, tail call `0x2ac23e0`).
+  State 3 frees two boxes at `+0x19a0` and `+0x1998` (inlined: variant 1 of the 0xe8-byte box contents calls
+  `0x2a95c40`, then the 0xe8-byte free), drains an `Option<BTreeMap>` at `+0x1940` with the `IntoIter::dying_next` loop
+  `0x2447f90` (nothing dropped per entry), then drops the parameter copies at `+0x1918` to `+0x1878` and `+0xca0` in
+  reverse order. The landing pads call `0x2aad8a0` (the Box glue) with the box pointer itself. owners.tsv gives
+  `sysroot:core` (drop slot of a vtable), so the window is registered as foundation / rust-core.
+- Compiled: `probes::m788::f`, `async fn f(p0, q1, ..., q6, r: u64)` with an `Unw` stand-in of 0xbd8 bytes and six of
+  32 bytes, keeping across one await an `Option<BTreeMap<u64, u64>>`, `[u64; 7]`, two `Box<X>` (`X` a `repr(u32)` enum
+  of 0xe8 bytes whose variant 1 has out-of-line glue) and a `u16`, and awaiting a 0x120-byte future without drop glue.
+  The `u64` parameter and its copy give the 8-byte gaps before `+0xca0` and `+0x1940`; the `u16` puts the state byte
+  at `+0x1aca`. Two build devices: the glue of variant 1 is pinned (otherwise it inlines into the Box glue), and the Box
+  glue is not address-taken (otherwise LLVM keeps its by-reference argument; #115 passes the box by value).
+- Result (offline.log): 788 bytes, equal to `0x2a9f4a0` outside the relocation fields; double build identical.
+- Inference: stand-in types only (parameter types, map key and value, box contents, the awaited future). Callees are
+  stand-ins, so `verify.py` does not compare them (`STANDIN_CALLEES`).
