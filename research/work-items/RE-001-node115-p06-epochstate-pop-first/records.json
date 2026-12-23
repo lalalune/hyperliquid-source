@@ -1,0 +1,105 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-p06-epochstate-pop-first-3ceb2f0",
+   "start": 63877872,
+   "end": 63878553,
+   "instance": "foundation base/src/l1_map L1Map<BridgeEpoch, EpochState>::pop_first, staking epoch map: pop the first row (deque or btree pop_first), demote a tree below 32 rows through Vec<(u64, EpochState)>::from_iter [u64 key and EpochState layout stand-ins]",
+   "probe_symbol": "_RNvMs0_NtCs32gj3y4fnmh_4main6l1_mapINtB5_5L1MapyNtB7_10EpochStateE9pop_firstB7_",
+   "same_code": [
+    "_RNvMs0_NtCs32gj3y4fnmh_4main6l1_mapINtB5_5L1MapyNtB7_10EpochStateE9pop_firstB7_"
+   ],
+   "symbol": "_RNvMs0_NtCs32gj3y4fnmh_4main6l1_mapINtB5_5L1MapyNtB7_10EpochStateE9pop_firstB7_",
+   "source_offset": 0,
+   "source_body_sha256": "7520cbbb3eee6d7eb3c763b060eb114adf3fa61356cfe91900b219ea78b0543f",
+   "relocations": [
+    {
+     "offset": 231,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 495,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 527,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 663,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 671,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 677,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 231,
+     "outcome": "registered",
+     "detail": "callee _RNvMs7_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB5_13OccupiedEntryyNtC; destination 0x3711fc0 is registered window node115-rsc-3711fc0; the probe's own callee compiles to a different body: callee _RNvMs7_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB5_13OccupiedEntryyNtC: length 267 vs 270",
+     "symbol": "_RNvMs7_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB5_13OccupiedEntryyNtCs32gj3y4fnmh_4main10EpochStateE9remove_kvB1o_",
+     "field_target": 57745344,
+     "window": "node115-rsc-3711fc0"
+    },
+    {
+     "offset": 495,
+     "outcome": "registered",
+     "detail": "callee _RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTyNtCs32gj3y4fnmh_4main10EpochS; destination 0x3ddb0e0 is registered window p06-epochstate-collect-3ddb0e0; the probe's own callee compiles to a different body: callee _RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTyNtCs32gj3y4fnmh_4main10EpochS: length 690 vs 695",
+     "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTyNtCs32gj3y4fnmh_4main10EpochStateEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIteryBW_EE9from_iterBY_",
+     "field_target": 64860384,
+     "window": "p06-epochstate-collect-3ddb0e0"
+    },
+    {
+     "offset": 527,
+     "outcome": "registered",
+     "detail": "callee _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapyNtCs32gj3y4fnmh_4mai; destination 0x3932f00 is registered window node115-alt-decode3-3932f00; the probe's own callee compiles to a different body: callee _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapyNtCs32gj3y4fnmh_4mai: length 205 vs 194",
+     "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapyNtCs32gj3y4fnmh_4main10EpochStateENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB17_",
+     "field_target": 59977472,
+     "window": "node115-alt-decode3-3932f00"
+    },
+    {
+     "offset": 663,
+     "outcome": "registered",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6option6OptionTyNtCs32gj3y4fnmh_4main; destination 0x3cef770 is registered window node115-p06-stptr-3cef770; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6option6OptionTyNtCs32gj3y4fnmh_4main: length 244 vs 250",
+     "symbol": "",
+     "field_target": 63895408,
+     "window": "node115-p06-stptr-3cef770"
+    },
+    {
+     "offset": 671,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 677,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  }
+ ]
+}

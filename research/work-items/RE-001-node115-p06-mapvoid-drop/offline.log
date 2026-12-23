@@ -1,0 +1,21 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-001-node115-p06-mapvoid-drop/build.sh $TMPDIR/mvd3
+rc 0
+$ python3 -B research/work-items/RE-001-node115-p06-mapvoid-drop/tools/packet.py research/work-items/RE-001-node115-p06-mapvoid-drop --rebuild --objects $TMPDIR/mvd3/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-001-node115-p06-mapvoid-drop/tools/packet.py research/work-items/RE-001-node115-p06-mapvoid-drop --check
+    1 functions    262 bytes  drop_in_place::<Result<SmallMap<Void, ()>, serde_json::Error>> of the map-void JSON reader 0x3cb0dd0 (uninhabited key stand-in), BTreeMap drop inlined as a dying_next loop
+check: 1 functions, 262 bytes, 239 raw-equal, 0 differences outside 6 relocation fields
+operands: {'equal': 4, 'registered': 2} ; controls: 16 one-bit changes and 1 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+$ nm -S sizes of the Result<SmallMap<Void, _>> drops in this build (target 0x3cf6c50 is 262 = 0x106 B)
+0000000000000000 00000000000000f6 t core::ptr::drop_in_place::<core::result::Result<small_map::SmallMap<pairs::Void, [u64; 9]>, serde_json::error::Error>>
+0000000000000000 00000000000000d6 t core::ptr::drop_in_place::<core::result::Result<small_map::SmallMap<pairs::Void, ()>, serde_json::error::Error>>
+0000000000000000 0000000000000126 t core::ptr::drop_in_place::<core::result::Result<small_map::SmallMap<pairs::Void, [u64; 9]>, serde_json::error::Error>>
+0000000000000000 0000000000000106 t core::ptr::drop_in_place::<core::result::Result<small_map::SmallMap<pairs::Void, ()>, serde_json::error::Error>>
+$ negative: the same sizes from RE-001-map-void-3c98000/build.sh unchanged (no B-tree consumers): BTreeMap::drop stays out of line
+0000000000000000 0000000000000087 t core::ptr::drop_in_place::<core::result::Result<small_map::SmallMap<pairs::Void, [u64; 9]>, serde_json::error::Error>>
+0000000000000000 0000000000000071 t core::ptr::drop_in_place::<core::result::Result<small_map::SmallMap<pairs::Void, ()>, serde_json::error::Error>>
+0000000000000000 00000000000000ad t core::ptr::drop_in_place::<core::result::Result<small_map::SmallMap<pairs::Void, [u64; 9]>, serde_json::error::Error>>
+0000000000000000 0000000000000097 t core::ptr::drop_in_place::<core::result::Result<small_map::SmallMap<pairs::Void, ()>, serde_json::error::Error>>

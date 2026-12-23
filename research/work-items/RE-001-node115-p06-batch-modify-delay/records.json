@@ -1,0 +1,75 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-p06-batch-modify-delay-3bf0630",
+   "start": 62850608,
+   "end": 62851507,
+   "instance": "BatchModifyAction::delay_secs inner check tail-called from 0x37b9bbc: scans the 56-byte modifies (kind 2 continues, 3 stops, side 0/1 flags, asset ids >= 100_000_000 with (id-1e8)%10<2 rejected), then Result<f64, Error> interpolated between config +0x20 and +0x28 by 1 - min(n/1e8, cap)/cap; errors are Error tags 0xb6/0xb7/0xb9/0xba, Ok niche tag 0x1a2",
+   "probe_symbol": "node115_p06_batch_modify_delay::batch_modify_delay",
+   "same_code": [
+    "node115_p06_batch_modify_delay::batch_modify_delay"
+   ],
+   "symbol": "_ZN30node115_p06_batch_modify_delay18batch_modify_delay17h2b39700b6eb20113E",
+   "source_offset": 0,
+   "source_body_sha256": "d1822cbc1dcb22b590d963e7474af53dc2a80759b029664883cde552dff52a8e",
+   "relocations": [
+    {
+     "offset": 252,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 295,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 427,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 869,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 252,
+     "outcome": "equal",
+     "detail": "data b'\\x00\\x00\\x00\\x00\\x84\\xd7\\x97A'",
+     "symbol": ".LCPI0_0",
+     "field_target": 4558032
+    },
+    {
+     "offset": 295,
+     "outcome": "equal",
+     "detail": "data b'\\x00\\x00\\x00\\x00\\x00\\x00\\xf0?'",
+     "symbol": ".LCPI0_1",
+     "field_target": 4559536
+    },
+    {
+     "offset": 427,
+     "outcome": "equal",
+     "detail": "data b'\\x00\\x00\\x00\\x00\\x00\\x00\\xf0?'",
+     "symbol": ".LCPI0_1",
+     "field_target": 4559536
+    },
+    {
+     "offset": 869,
+     "outcome": "equal",
+     "detail": "data b'\\x00\\x00\\x00\\x00\\x00\\x00\\xf0C'",
+     "symbol": ".LCPI0_2",
+     "field_target": 4558992
+    }
+   ]
+  }
+ ]
+}

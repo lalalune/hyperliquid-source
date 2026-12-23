@@ -1,0 +1,15 @@
+{
+ "id_prefix": "node115-p06-address-map-remove-",
+ "shard": "research/byte-windows/p06-address-map-remove.json",
+ "source_kind": "Rust 1.95.0 ThinLTO build of L1Map::remove (alt-l1map-insert model, remove inlined) behind the RE-005 Error model",
+ "min_bytes": 10,
+ "symbol": "address_map_remove",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x3bf12b0": {
+   "instance": "exchange: remove a state::Address from an L1Map<Address, (BTreeMap<Address, ()>, u64)>, Err(Error tag 0x127) when absent, else drop the removed value and return the Ok niche 0x1a2; called through GOT slot 0x64e7930 from exchange handlers",
+   "component": "exchange"
+  }
+ }
+}
