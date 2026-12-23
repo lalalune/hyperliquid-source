@@ -1450,8 +1450,10 @@ pub fn perp_dex_limits_json(opt: Option<&PerpDexLimitsSnapshot>) -> String {
 
 /// The voted action, as written by `0x2ee2f60` (one-letter keys at `0x6423e1`).
 /// Variant names follow `node115-alt-trading-action-deserialize`'s
-/// `ValidatorL1VoteAction`; the outcome-deploy variant `O` is not modelled, as
-/// its payload has not been established for this reply.
+/// `ValidatorL1VoteAction`. The outcome-deploy variant `O` (entry 5, writer
+/// `0x2f10d70`) is modelled for the eight operation kinds that
+/// RE-015-i3921-validator-l1-vote-outcome-115 ran on #115 bytes; the template
+/// kinds 7..11 are not modelled.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ValidatorL1VoteAction {
     /// `{"D":"<text>"}`: a String at +0x08.
@@ -1473,6 +1475,215 @@ pub enum ValidatorL1VoteAction {
         treasury_evm_address: [u8; 20],
         evm_rebalance_contract: [u8; 20],
     },
+    /// `{"O":{"<operation>":..}}`: an outcome deploy operation, written by `0x2f10d70`.
+    OutcomeDeploy(OutcomeDeployVote),
+}
+
+/// `OutcomeArgs` (0x68 B, writer `0x2f12880`): `quoteToken` u64 +0x60,
+/// `nameAndDescription` Strings +0x00/+0x18, `sideNames` Strings +0x30/+0x48.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OutcomeArgsVote {
+    pub quote_token: u64,
+    pub name_and_description: (String, String),
+    pub side_names: (String, String),
+}
+
+/// `OutcomeSettlement` (0x98 B, writer `0x2f10ab0`): `outcome` u64 +0x90,
+/// `settleFraction` String +0x00 (written as stored text), `details` +0x18,
+/// `nameAndDescription` +0x30/+0x48, `sideNames` +0x60/+0x78.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OutcomeSettlementVote {
+    pub outcome: u64,
+    pub settle_fraction: String,
+    pub details: String,
+    pub name_and_description: (String, String),
+    pub side_names: (String, String),
+}
+
+/// One 0x16-byte sub-deployer input: `allowed` +0, variant +1, user +2; written
+/// as `{"variant","user","allowed"}`. The variant byte takes the same five names, in
+/// the same order, as `OutcomeSubDeployerVariant` above.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SubDeployerVote {
+    pub variant: OutcomeSubDeployerVariant,
+    pub user: [u8; 20],
+    pub allowed: bool,
+}
+
+/// The operation inside `O`: its first word is `i64::MIN ^ kind` (table
+/// `0x643d60`). Only the kinds run on #115 bytes are listed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OutcomeDeployVote {
+    /// Kind 0, args at +8.
+    RegisterTokensAndStandaloneOutcome(OutcomeArgsVote),
+    /// Kind 1: Strings +8/+0x20 and +0x38/+0x50, outcomes Vec +0x68 (0x30-byte
+    /// rows), quoteToken +0x80.
+    RegisterTokensAndQuestion {
+        quote_token: u64,
+        question_name_and_description: (String, String),
+        fallback_name_and_description: (String, String),
+        named_outcomes: Vec<(String, String)>,
+    },
+    /// Kind 2, settlement at +8.
+    SettleOutcome(OutcomeSettlementVote),
+    /// Kind 3: Strings +8/+0x20, question +0x38, settlements B-tree set +0x40.
+    /// The set is written in its iteration order, which is the order kept here;
+    /// the node's settlement compare (`0x38ff720`) is not interpreted.
+    SettleQuestion2 {
+        question: u64,
+        outcome_settlements: Vec<OutcomeSettlementVote>,
+        name_and_description: (String, String),
+    },
+    /// Kind 4: description String +8, outcome +0x20.
+    ChangeOutcomeDescription { outcome: u64, description: String },
+    /// Kind 5: args at +8, question +0x70.
+    RegisterAndAssociateNamedOutcome {
+        question: u64,
+        args: OutcomeArgsVote,
+    },
+    /// Kind 6: description String +8, question +0x20.
+    ChangeQuestionDescription { question: u64, description: String },
+    /// Kind 12: Vec of inputs at +8.
+    SetSubDeployers(Vec<SubDeployerVote>),
+}
+
+fn write_str_pair(out: &mut String, pair: &(String, String)) {
+    out.push('[');
+    write_json_str(out, &pair.0);
+    out.push(',');
+    write_json_str(out, &pair.1);
+    out.push(']');
+}
+
+impl OutcomeArgsVote {
+    fn write_json(&self, out: &mut String) {
+        let _ = write!(
+            out,
+            r#"{{"quoteToken":{},"nameAndDescription":"#,
+            self.quote_token
+        );
+        write_str_pair(out, &self.name_and_description);
+        out.push_str(r#","sideNames":"#);
+        write_str_pair(out, &self.side_names);
+        out.push('}');
+    }
+}
+
+impl OutcomeSettlementVote {
+    fn write_json(&self, out: &mut String) {
+        let _ = write!(out, r#"{{"outcome":{},"settleFraction":"#, self.outcome);
+        write_json_str(out, &self.settle_fraction);
+        out.push_str(r#","details":"#);
+        write_json_str(out, &self.details);
+        out.push_str(r#","nameAndDescription":"#);
+        write_str_pair(out, &self.name_and_description);
+        out.push_str(r#","sideNames":"#);
+        write_str_pair(out, &self.side_names);
+        out.push('}');
+    }
+}
+
+impl OutcomeDeployVote {
+    fn write_json(&self, out: &mut String) {
+        let number_and_text = |out: &mut String, tag: &str, key: &str, n: u64, text: &str| {
+            let _ = write!(out, r#"{{"{tag}":{{"{key}":{n},"description":"#);
+            write_json_str(out, text);
+            out.push_str("}}");
+        };
+        match self {
+            Self::RegisterTokensAndStandaloneOutcome(args) => {
+                out.push_str(r#"{"registerTokensAndStandaloneOutcome":"#);
+                args.write_json(out);
+                out.push('}');
+            }
+            Self::RegisterTokensAndQuestion {
+                quote_token,
+                question_name_and_description,
+                fallback_name_and_description,
+                named_outcomes,
+            } => {
+                let _ = write!(
+                    out,
+                    r#"{{"registerTokensAndQuestion":{{"quoteToken":{quote_token},"questionNameAndDescription":"#
+                );
+                write_str_pair(out, question_name_and_description);
+                out.push_str(r#","fallbackNameAndDescription":"#);
+                write_str_pair(out, fallback_name_and_description);
+                out.push_str(r#","namedOutcomes":["#);
+                for (i, pair) in named_outcomes.iter().enumerate() {
+                    if i != 0 {
+                        out.push(',');
+                    }
+                    write_str_pair(out, pair);
+                }
+                out.push_str("]}}");
+            }
+            Self::SettleOutcome(s) => {
+                out.push_str(r#"{"settleOutcome":"#);
+                s.write_json(out);
+                out.push('}');
+            }
+            Self::SettleQuestion2 {
+                question,
+                outcome_settlements,
+                name_and_description,
+            } => {
+                let _ = write!(
+                    out,
+                    r#"{{"settleQuestion2":{{"question":{question},"outcomeSettlements":["#
+                );
+                for (i, s) in outcome_settlements.iter().enumerate() {
+                    if i != 0 {
+                        out.push(',');
+                    }
+                    s.write_json(out);
+                }
+                out.push_str(r#"],"nameAndDescription":"#);
+                write_str_pair(out, name_and_description);
+                out.push_str("}}");
+            }
+            Self::ChangeOutcomeDescription {
+                outcome,
+                description,
+            } => number_and_text(
+                out,
+                "changeOutcomeDescription",
+                "outcome",
+                *outcome,
+                description,
+            ),
+            Self::RegisterAndAssociateNamedOutcome { question, args } => {
+                let _ = write!(
+                    out,
+                    r#"{{"registerAndAssociateNamedOutcome":{{"question":{question},"args":"#
+                );
+                args.write_json(out);
+                out.push_str("}}");
+            }
+            Self::ChangeQuestionDescription {
+                question,
+                description,
+            } => number_and_text(
+                out,
+                "changeQuestionDescription",
+                "question",
+                *question,
+                description,
+            ),
+            Self::SetSubDeployers(rows) => {
+                out.push_str(r#"{"setSubDeployers":["#);
+                for (i, r) in rows.iter().enumerate() {
+                    if i != 0 {
+                        out.push(',');
+                    }
+                    let _ = write!(out, r#"{{"variant":"{}","user":"#, r.variant.as_wire_str());
+                    write_0x_addr(out, &r.user);
+                    let _ = write!(out, r#","allowed":{}}}"#, r.allowed);
+                }
+                out.push_str("]}");
+            }
+        }
+    }
 }
 
 impl ValidatorL1VoteAction {
@@ -1518,6 +1729,11 @@ impl ValidatorL1VoteAction {
                 out.push_str(r#","evmRebalanceContract":"#);
                 write_0x_addr(out, evm_rebalance_contract);
                 out.push_str("}}");
+            }
+            Self::OutcomeDeploy(op) => {
+                out.push_str(r#"{"O":"#);
+                op.write_json(out);
+                out.push('}');
             }
         }
     }
