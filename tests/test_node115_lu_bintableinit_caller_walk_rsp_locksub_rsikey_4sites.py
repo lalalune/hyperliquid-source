@@ -80,20 +80,23 @@ def main():
         raw[100] ^= 0xFF
         open(hp, "wb").write(bytes(raw))
         r = run_verifier(tmp)
-        check("tamper hex flip fails", r.returncode != 0)
+        check("tamper hex flip fails", r.returncode == 1 and
+              "FAIL: hex exhibit bytes" in r.stdout)
         shutil.rmtree(tmp)
         tmp, pkt = make_temp_copy()
         # 2. Strict-count change via parsed JSON.
         mutate_records(pkt, lambda rec: rec["window"].__setitem__("strict", 379))
         r = run_verifier(tmp)
-        check("tamper strict-count change fails", r.returncode != 0)
+        check("tamper strict-count change fails", r.returncode == 1 and
+              "FAIL: records census" in r.stdout)
         shutil.rmtree(tmp)
         tmp, pkt = make_temp_copy()
         # 3. Call-site change via parsed JSON.
         mutate_records(pkt, lambda rec: rec["bin_table_init_sites"][0].__setitem__(
             "site", "0x63d5a97"))
         r = run_verifier(tmp)
-        check("tamper call-site change fails", r.returncode != 0)
+        check("tamper call-site change fails", r.returncode == 1 and
+              "FAIL: records sites" in r.stdout)
         shutil.rmtree(tmp)
         tmp, pkt = make_temp_copy()
         # 4. Injected overlap via parsed JSON.
@@ -102,7 +105,22 @@ def main():
                                     "range": "0x63d5940..0x63d6000"})
         mutate_records(pkt, inject)
         r = run_verifier(tmp)
-        check("tamper injected overlap fails", r.returncode != 0)
+        check("tamper injected overlap fails", r.returncode == 1 and
+              "FAIL: disjointness NONE" in r.stdout and "0x63d6000" in r.stdout)
+        shutil.rmtree(tmp)
+        # 5. A separate packet cannot claim our exact span. Escaped
+        # literals and wide arithmetic metadata must not hide the claim.
+        tmp, pkt = make_temp_copy()
+        other = os.path.join(os.path.dirname(pkt), "RE-001-competing")
+        os.mkdir(other)
+        with open(os.path.join(other, "records.json"), "w") as stream:
+            json.dump({"literal": "\x00", "bound": 1 << 64,
+                       "window": {"range": "0x63d5940..0x63d605c"}}, stream)
+        r = run_verifier(tmp)
+        check("competing exact window fails", r.returncode == 1 and
+              "FAIL: disjointness NONE" in r.stdout and
+              "RE-001-competing" in r.stdout and
+              "PASS: MANIFEST digests" in r.stdout)
         shutil.rmtree(tmp)
         # Clean temp copy passes.
         tmp, pkt = make_temp_copy()

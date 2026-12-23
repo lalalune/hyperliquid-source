@@ -183,9 +183,10 @@ worktree records and gathers string range fields, [start, end] lists,
 and start/end pairs inside exhibits/windows lists or dicts or a dict
 literally named "window". It never collects enclosing-fde annotation
 fields, census/cited-only metadata subtrees, next-caller pointers, scan
-descriptors, or control-flow edges. Self-exclusion is by exact window
-equality, never by slug, so an injected overlapping range still fails
-the verifier. Disjointness: NONE over prior ranges, 0 overlaps,
+descriptors, or control-flow edges. Self-exclusion requires the exact
+window, this packet directory name and identical records bytes. A separate
+packet claiming even the exact same window fails the comparison. The
+original review found no overlapping prior ranges,
 including packet #275's caller FDE `0x63cba10..0x63ccd22`, packet
 #276's caller FDE `0x63c9c80..0x63cb146`, packet #277's caller FDE
 `0x63ce8c0..0x63cf8bc`, packet #278's caller FDE `0x63d4bbe..0x63d5428`,
