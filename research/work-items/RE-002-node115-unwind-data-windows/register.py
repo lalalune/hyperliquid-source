@@ -24,6 +24,13 @@ field with its referent and compiled value. Adjacent records of one section with
 
   register.py              build the packet files and the two shards from the extracted records
   register.py --check      recompute the shards and every filled field from the committed files
+  register.py --refresh-owners
+                           take the owners again from the registered .text windows
+
+Owners are a copy taken at registration. Other packets move .text windows between owners, so a
+copy can lag: --check reports stale owners and passes. It fails on any change to a window's bytes,
+extent, filled fields or link-byte accounting, and when a function's .text window is gone or has
+another extent.
 """
 import argparse
 from collections import Counter, defaultdict
@@ -260,10 +267,14 @@ def outputs(layout, rows, skipped):
     return files, shards
 
 
-def committed(layout, windows):
-    """Read records.tsv and the sources back; recompute every filled field from the addresses."""
+def committed(layout, windows, refresh=False):
+    """Read records.tsv and the sources back; recompute every filled field from the addresses.
+
+    Returns the records and how many of them have an owner that the registry no longer gives their
+    function. With refresh, those records take the registry's owner.
+    """
     sources = {s: (HERE / n).read_bytes() for s, n in SOURCES.items()}
-    rows, cursor = [], {s: 0 for s in SHARDS}
+    rows, cursor, stale = [], {s: 0 for s in SHARDS}, 0
     for line in (HERE / 'records.tsv').read_text().splitlines()[1:]:
         section, va, size, start, component, dependency, fields = line.split('\t')
         va, size, start = int(va, 16), int(size), int(start, 16)
@@ -272,8 +283,12 @@ def committed(layout, windows):
         cursor[section] = at + size
         owner = (component, None if dependency == '-' else dependency)
         text = windows.get(start)
-        unwind.require(text is not None and text[0] == layout.target.fdes[start]['end'] and text[1:] == owner,
-                       f'{start:#x}: function window changed')
+        unwind.require(text is not None and text[0] == layout.target.fdes[start]['end'],
+                       f'{start:#x}: function window is gone or has another extent')
+        if text[1:] != owner:
+            stale += 1
+            if refresh:
+                owner = text[1:]
         parsed = [f.split(':') for f in fields.split(' ') if f]
         node = layout.target.fdes[start]
         compiled = bytearray(blob)
@@ -292,7 +307,15 @@ def committed(layout, windows):
             again = fill_lsda(compiled, va, entries)
         unwind.require(again == blob == layout.bytes(section, va, size), f'{va:#x}: filled bytes')
         rows.append((section, va, blob, start, owner, [':'.join(p) for p in parsed]))
-    return rows
+    return rows, stale
+
+
+def write(files, shards):
+    for name, blob in files.items():
+        (HERE / name).write_bytes(blob)
+    for path, doc in shards.items():
+        (ROOT / path).write_text(compact(doc))
+    (ROOT / 'research/data-windows.json').write_text(json.dumps(index(), indent=2) + '\n')
 
 
 def compact(doc):
@@ -316,10 +339,16 @@ def index():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--check', action='store_true')
+    ap.add_argument('--refresh-owners', action='store_true')
     args = ap.parse_args()
     layout, windows = Layout(unwind.load_target()), text_windows()
-    if args.check:
-        rows = committed(layout, windows)
+    if args.refresh_owners:
+        rows, stale = committed(layout, windows, refresh=True)
+        skipped = json.loads((HERE / 'summary.json').read_text())['left_out']
+        write(*outputs(layout, rows, Counter(skipped)))
+        print(f'{stale} records took a new owner')
+    elif args.check:
+        rows, stale = committed(layout, windows)
         skipped = json.loads((HERE / 'summary.json').read_text())['left_out']
         files, shards = outputs(layout, rows, Counter(skipped))
         for name, blob in files.items():
@@ -331,14 +360,12 @@ def main():
         for name in ('records.tsv', *(SOURCES[s] for s in REGISTERED)):
             unwind.require(doc['evidence_sha256'].get(f'{PACKET}/{name}') == sha((HERE / name).read_bytes()), f'{name} pin')
         print(f'{len(rows)} records recomputed from the committed files; shards and pins reproduce')
+        if stale:
+            print(f'{stale} records have an owner that the registry no longer gives their function (a copy taken at '
+                  f'registration); refresh with: python3 {PACKET}/register.py --refresh-owners')
     else:
         rows, skipped = collect(layout, windows)
-        files, shards = outputs(layout, rows, skipped)
-        for name, blob in files.items():
-            (HERE / name).write_bytes(blob)
-        for path, doc in shards.items():
-            (ROOT / path).write_text(compact(doc))
-        (ROOT / 'research/data-windows.json').write_text(json.dumps(index(), indent=2) + '\n')
+        write(*outputs(layout, rows, skipped))
     print((HERE / 'summary.json').read_text())
 
 

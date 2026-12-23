@@ -85,6 +85,8 @@ Adjacent FDEs form one window when their functions have the same owner, that is 
 the `.text` window. The registered bytes are in [fde.bin](fde.bin), in window order. Each window is attributed to that
 owner.
 
+**Owners may lag.** A window's owner is a copy of the `.text` owner taken at registration. Other packets move `.text` windows between owners, so the copy can go stale. `register.py --check` and the test report how many records have a stale owner and pass. Each new batch refreshes the owners with `register.py --refresh-owners`. The check fails on any change to a window's bytes, extent, filled fields or link-byte accounting. It also fails when a function's `.text` window is gone or has another extent, because the unwind claim no longer holds then.
+
 `.eh_frame_hdr` is not registered. It holds only addresses: the start of each function and of its FDE, sorted. The
 comparison derives all 1,082,516 bytes from the node's own FDEs. Most of those addresses belong to functions that
 nobody has rebuilt, so the section says nothing about rebuilt content.
@@ -98,6 +100,8 @@ registry, then checks the following:
 - A function bound one byte off, another CIE or another table address no longer gives the node's FDE.
 - The compiled record without filled fields is not the node's.
 - A type entry with another slot, or a table at another address, no longer gives the node's table.
+- Another owner for a function is reported as stale and passes, and `--refresh-owners` takes it.
+- A function window that is gone or one byte longer fails, and so does one flipped byte in `fde.bin`.
 
 `register.py --check` does the same without the test runner.
 
@@ -135,7 +139,8 @@ p=research/work-items/RE-002-node115-unwind-data-windows
 python3 $p/extract.py --plan                  # harnesses by record bytes
 python3 $p/extract.py --run                   # Linux x86-64, rustc 1.95.0, GCC 13.3; JOBS=3
 python3 $p/register.py                        # packet files, shard, data-windows.json
-python3 $p/register.py --check                # no compiler needed
+python3 $p/register.py --check                # no compiler needed; reports stale owners
+python3 $p/register.py --refresh-owners       # owners again from the registry
 python3 -m unittest tests.test_unwind_data_windows_115 -v
 (cd $p && shasum -a 256 -c MANIFEST.sha256)
 ```

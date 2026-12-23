@@ -2,6 +2,8 @@
 import importlib.util
 import json
 from pathlib import Path
+import shutil
+import tempfile
 import sys
 import unittest
 
@@ -21,7 +23,7 @@ class UnwindDataWindows(unittest.TestCase):
     def setUpClass(cls):
         cls.layout = register.Layout(unwind.load_target())
         cls.windows = register.text_windows()
-        cls.rows = register.committed(cls.layout, cls.windows)
+        cls.rows, cls.stale = register.committed(cls.layout, cls.windows)
 
     def test_committed_files_reproduce(self):
         skipped = json.loads((PACKET / 'summary.json').read_text())['left_out']
@@ -78,6 +80,44 @@ class UnwindDataWindows(unittest.TestCase):
         self.assertNotIn(register.SHARDS['.gcc_except_table'], doc['shards'])
         shard = json.loads((ROOT / register.SHARDS['.eh_frame']).read_text())['data_windows']
         self.assertTrue(shard and all(w['section'] == '.eh_frame' and w['relocations'] is None for w in shard))
+
+    def test_owner_change_alone_passes(self):
+        # Owners are a copy taken at registration: another owner for one function is reported, not refused.
+        start = self.rows[0][3]
+        windows = dict(self.windows)
+        end, component, dependency = windows[start]
+        windows[start] = (end, 'some-other-component', dependency)
+        rows, stale = register.committed(self.layout, windows)
+        self.assertEqual(stale, self.stale + sum(r[3] == start for r in self.rows))
+        self.assertEqual([r[2] for r in rows], [r[2] for r in self.rows])
+        rows, _ = register.committed(self.layout, windows, refresh=True)
+        self.assertTrue(all(r[4][0] == 'some-other-component' for r in rows if r[3] == start))
+
+    def test_function_window_change_fails(self):
+        start = self.rows[0][3]
+        for change in ('moved', 'gone'):
+            windows = dict(self.windows)
+            if change == 'gone':
+                del windows[start]
+            else:
+                end, *owner = windows[start]
+                windows[start] = (end + 1, *owner)
+            with self.assertRaises(ValueError, msg=change):
+                register.committed(self.layout, windows)
+
+    def test_byte_edit_fails(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ('records.tsv', 'fde.bin', 'lsda.bin'):
+                shutil.copy(PACKET / name, Path(folder) / name)
+            blob = bytearray((Path(folder) / 'fde.bin').read_bytes())
+            blob[20] ^= 1  # inside the first FDE's call-frame program
+            (Path(folder) / 'fde.bin').write_bytes(blob)
+            here, register.HERE = register.HERE, Path(folder)
+            try:
+                with self.assertRaises(ValueError):
+                    register.committed(self.layout, self.windows)
+            finally:
+                register.HERE = here
 
     def test_summary_counts_filled_bytes(self):
         summary = json.loads((PACKET / 'summary.json').read_text())['sections']
