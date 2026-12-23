@@ -193,3 +193,10 @@ rows changed against the 429 version (git diff inventory.tsv):
 -0x226b810 C private-callee (384 B): now registered by 92c225cb9e (RE-004-node115-fee-rate-map-newtype-rmp), dependency vendored-crates, so not first-party
 $ python3 research/work-items/RE-004-node115-fees-function-inventory/verify.py
 {"counted": {"functions": 428, "bytes": 485720}, "failure_count": 0, "negative_controls": {"drop_one_seed_breaks_C": true, "shift_C_start_rejected": true}}
+
+## 2026-12-23 refresh on main 483727e0c8
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/inventory.py --write
+{"functions": 416, "bytes": 439769, "compared": 407, "raw_equal": 77, "normalized_only": 330, "compared_bytes": 405674}
+rows changed against the 428 version: see README (Result); 20 rows removed, 2 added, 6 moved into A
+$ python3 research/work-items/RE-004-node115-fees-function-inventory/verify.py
+{"counted": {"functions": 416, "bytes": 439769}, "failure_count": 0, "negative_controls": {"shift_seed_start_rejected": true, "non_seed_as_M_rejected": true}}
