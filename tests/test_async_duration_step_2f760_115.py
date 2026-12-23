@@ -122,4 +122,49 @@ _obj = _respell(m.StepObject(3, 0, 1), "value_flag")
 raises(lambda: m.step(_obj, False, True, on_call=_calls.append),
        ValueError, "respelled value_flag refused")
 ok(_calls == [], "no effect before value_flag refusal")
+# Pinned constants 0015: _MASK64=255 truncated the f64
+# bits to a byte; _NANOS_PER_SEC=0 zeroed the nanos of a
+# 1.5s conversion; a rebound callee spelled that effect
+# address 0; empty message tables refused modelled panic
+# kinds/tags as unmodelled instead of carrying their text.
+_saved_0015 = {name: getattr(m, name) for name in (
+    '_MASK64', '_NANOS_PER_SEC', 'CONSTRUCTOR', 'PREDICATE',
+    'DESTRUCTOR_FOR_FLAG_ZERO', 'DESTRUCTOR_FOR_FLAG_NONZERO',
+    'RELEASE', 'CONVERSION_MESSAGES', 'GUARD_MESSAGES')}
+try:
+    for _field, _bad, _call in (
+            ('_MASK64', 255,
+             lambda: m.convert_f64_seconds(bits_1_5)),
+            ('_NANOS_PER_SEC', 0,
+             lambda: m.convert_f64_seconds(bits_1_5)),
+            ('CONSTRUCTOR', 0,
+             lambda: m.step(m.StepObject(0), True)),
+            ('PREDICATE', 0,
+             lambda: m.step(m.StepObject(3), True)),
+            ('DESTRUCTOR_FOR_FLAG_ZERO', 0,
+             lambda: m.step(m.StepObject(3, 0, 0), False)),
+            ('DESTRUCTOR_FOR_FLAG_NONZERO', 0,
+             lambda: m.step(m.StepObject(3, 0, 1), False)),
+            ('RELEASE', 0,
+             lambda: m.step(m.StepObject(3), False, False)),
+            ('CONVERSION_MESSAGES', {},
+             lambda: m.ConversionPanic(0)),
+            ('GUARD_MESSAGES', {}, lambda: m.GuardPanic(1))):
+        setattr(m, _field, _bad)
+        try:
+            raises(_call, ValueError,
+                   "tampered %s refused 0015" % _field)
+        finally:
+            setattr(m, _field, _saved_0015[_field])
+finally:
+    for _name, _value in _saved_0015.items():
+        setattr(m, _name, _value)
+ok(m.convert_f64_seconds(bits_1_5) == (1, 500_000_000),
+   "intact conversion still 1.5s 0015")
+ok(m.step(m.StepObject(3), True)
+   == (True, [("predicate", m.PREDICATE)]),
+   "intact predicate step 0015")
+ok(m.step(m.StepObject(3, 0, 1), False)[1][-2]
+   == ("destroy", m.DESTRUCTOR_FOR_FLAG_NONZERO),
+   "intact destructor step 0015")
 print(f"PASS {checks} checks")
