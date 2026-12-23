@@ -71,6 +71,26 @@ TAG_GLOBAL = 0x6508800
 EXPECTED_GLOBAL = 0x64ECF80
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # MAX_STRING is the append length cap,
+    # EXPECTED_SLOT the relocated global value at
+    # EXPECTED_GLOBAL, TAG_GLOBAL the tag string
+    # and MASK64 the qword width: rebound, the
+    # length guard, slot comparison and framing
+    # still spelled the recorded limits/layout.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('MAX_STRING', 0x3FFFFFFFFFFFFFFF)
+    _pinned('EXPECTED_SLOT', 0x5D4D490)
+    _pinned('TAG_GLOBAL', 0x6508800)
+    _pinned('EXPECTED_GLOBAL', 0x64ECF80)
+    _pinned('MASK64', (1 << 64) - 1)
+
+
+
 
 class LengthError_(ValueError):
     """__throw_length_error (PLT 0x63f0de0)."""
@@ -90,6 +110,7 @@ def append_checked(size, add):
     # spelling wraps huge and trips the guard instead of returning a
     # negative size; bool/float/subclass spellings refuse outright.
     _require_fields('LengthError_', 'MAX_STRING', '_qword')
+    _pinned_constants()
     size = _qword(size, "append size")
     add = _qword(add, "append length")
     if add > MAX_STRING - size:
@@ -142,6 +163,7 @@ def build_message(tag):
     """0x61bca30 message phase: varint(len(tag)) || tag ||
     LE32(8) || LE32(1), with a length guard before each append."""
     _require_fields('_bytes_like', 'append_checked', 'uleb128_encode')
+    _pinned_constants()
     tag = _bytes_like(tag, "tag")
     size = 0
     parts = []
@@ -164,6 +186,7 @@ def build_frame(value, flag, message):
     LE32(len(message)) || message, with a length guard before
     each append."""
     _require_fields('_bytes_like', '_qword', 'append_checked')
+    _pinned_constants()
     message = _bytes_like(message, "message")
     value = _qword(value, "frame value")
     if type(flag) is not int:
@@ -216,12 +239,14 @@ def _select(slots, expected, comparisons):
 def walk_chain(slots, expected=EXPECTED_SLOT):
     """0x61bca30 compares up to four slots starting at the head."""
     _require_fields('_select')
+    _pinned_constants()
     return _select(slots, expected, 4)[0]
 
 
 def walk_expected(slots, expected=EXPECTED_SLOT):
     """0x5d4d490 compares up to eight slots starting after the head."""
     _require_fields('_select')
+    _pinned_constants()
     return _select(slots, expected, 8)[0]
 
 
@@ -232,6 +257,7 @@ def dispatch(chain_slots, tag, value, owner, target, flag=1,
     record the delivery.  The slot-0x98 handler itself is virtual,
     so its return value is supplied as `value`."""
     _require_fields('_select', 'build_frame', 'build_message')
+    _pinned_constants()
     trace = []
     selected, slot = _select(chain_slots, expected, 4)
     trace.append(("select", selected, slot))
@@ -253,6 +279,7 @@ def caller_once(slot_present, chain_slots, tag, value, owner, target):
     notify; with the slot null it builds the subobject and then
     runs the dispatch above."""
     _require_fields('dispatch')
+    _pinned_constants()
     if type(slot_present) is not bool:
         raise ValueError("slot_present must be an exact bool")
     if slot_present:
