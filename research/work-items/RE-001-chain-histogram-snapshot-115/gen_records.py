@@ -393,10 +393,10 @@ def main():
             "signature": "log_gate(logger, format, ...varargs)",
             "steps": [
                 "spill the varargs (rdx/rcx/r8/r9 and xmm0..xmm7 when al != 0) into a stack args array",
-                "call the logger's vtable slot 0x40; if the returned level is > 1, return without logging",
+                "call the logger's vtable slot 0x40; if the unsigned low byte (%al) is > 1, return without logging",
                 "otherwise call the logger's vtable slot 0x28 with (level=1, format, args_ptr)",
             ],
-            "gate": "slot 0x40 result <= 1 logs; > 1 drops",
+            "gate": "unsigned low byte (slot 0x40 result & 0xff) <= 1 logs; > 1 drops",
             "callers": ["0x605fd44", "0x6060094 (host)"],
         },
         "size_normalizer_behavior": {
@@ -404,7 +404,8 @@ def main():
             "signature": "normalize_block_size(size_t n) -> size_t",
             "rule": (
                 "n <= 0x1000 returns 0x1000; n >= 0x80000000 returns "
-                "0x1000; otherwise n rounded up to a multiple of 16"),
+                "0x80000000 (0x605cfb8 adds 0x7ffff000 to %rax before ret); "
+                "otherwise n rounded up to a multiple of 16"),
             "callers": ["0x5f10471", "0x605ddb8 (arena ctor)"],
         },
         "counter_add_behavior": {
