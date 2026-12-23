@@ -96,10 +96,10 @@ pub use crate::client_block_sync::{
     ClientBlockSyncError, QcConsensusHook, VerifiedBatchSummary, VerifiedClientBatch,
 };
 use crate::client_block_sync::{
-    client_block_hash_key, client_block_round, client_parent_cert_round, client_parent_hash,
-    client_parent_round, client_to_node_block, decode_client_blocks_reply_exact,
-    decode_single_client_wire, encode_client_blocks_reply, normalize_clients,
-    verify_client_blocks_wire, verify_client_stream,
+    client_block_digest, client_block_hash_key, client_block_round, client_parent_cert_round,
+    client_parent_hash, client_parent_round, client_to_node_block,
+    decode_client_blocks_reply_exact, decode_single_client_wire, encode_client_blocks_reply,
+    normalize_clients, verify_client_blocks_wire, verify_client_stream,
 };
 use crate::epochs::EpochTracker;
 use crate::evm_blocks::{EvmBlockStore, StoredEvmBlock, StoredEvmReceipt, StoredEvmTx};
@@ -126,6 +126,11 @@ const LEDGERS_FILE: &str = "ledgers.bin";
 /// Executed HyperEVM blocks/txs/receipts/logs stored beside `checkpoint.bin`.
 /// Older checkpoints lack it; empty when no HyperEVM blocks were executed.
 const EVM_BLOCKS_FILE: &str = "evm_blocks.bin";
+
+/// Verified `#115` `Client` blocks encoded in native `ClientBlocks` wire format
+/// (`node115-replay-wire-encoder` `0x5aaa810 -> 0x4fb65f0`) so a restarted node
+/// can resume serving verified `#115` blocks to peers. Older checkpoints lack it.
+const VERIFIED_CLIENTS_FILE: &str = "verified_clients.bin";
 
 /// Column family shared by live EVM state and gossip snapshots.
 const EVM_KV_FAMILY: &str = "default";
@@ -787,6 +792,105 @@ impl NodeEngine {
         let last_verified_block_digest = evm_kvs
             .get(&client_block_hash_key(rec.round))
             .and_then(|bytes| <[u8; 32]>::try_from(bytes.as_slice()).ok());
+
+        let verified_clients_path = cp_dir.join(VERIFIED_CLIENTS_FILE);
+        let verified_clients = match fs::read(&verified_clients_path) {
+            Ok(bytes) if bytes.is_empty() => BTreeMap::new(),
+            Ok(bytes) => {
+                let decoded = decode_client_blocks_reply_exact(&bytes, MAX_CHECKPOINT_BYTES)
+                    .map_err(|e| {
+                        EngineError::CheckpointLoad(format!(
+                            "{}: {e}",
+                            verified_clients_path.display()
+                        ))
+                    })?
+                    .map_err(|peer_err| {
+                        EngineError::CheckpointLoad(format!(
+                            "{}: unexpected ClientBlocksError {peer_err}",
+                            verified_clients_path.display()
+                        ))
+                    })?;
+                if decoded.len() > CLIENT_BLOCK_CACHE_LIMIT {
+                    return Err(EngineError::CheckpointLoad(format!(
+                        "{}: client count {} exceeds cache limit {CLIENT_BLOCK_CACHE_LIMIT}",
+                        verified_clients_path.display(),
+                        decoded.len()
+                    )));
+                }
+                let mut map = BTreeMap::new();
+                let mut prev_round: Option<u64> = None;
+                let mut last_restored_round: Option<u64> = None;
+                let mut last_restored_digest: Option<[u8; 32]> = None;
+                for client in decoded {
+                    let round = client_block_round(&client.block.header.parent);
+                    if round > rec.round {
+                        return Err(EngineError::CheckpointLoad(format!(
+                            "{}: client round {round} exceeds checkpoint round {}",
+                            verified_clients_path.display(),
+                            rec.round
+                        )));
+                    }
+                    if let Some(prev) = prev_round
+                        && round <= prev
+                    {
+                        return Err(EngineError::CheckpointLoad(format!(
+                            "{}: non-increasing client round {round} after {prev}",
+                            verified_clients_path.display()
+                        )));
+                    }
+                    let digest = client_block_digest(&client.block.header);
+                    let recorded = evm_kvs.get(&client_block_hash_key(round)).and_then(|raw| {
+                        <[u8; 32]>::try_from(raw.as_slice()).ok()
+                    });
+                    if recorded != Some(digest) {
+                        return Err(EngineError::CheckpointLoad(format!(
+                            "{}: client digest mismatch at round {round}",
+                            verified_clients_path.display()
+                        )));
+                    }
+                    if client.attachments.len() != client.block.header.hashes.len() {
+                        return Err(EngineError::CheckpointLoad(format!(
+                            "{}: attachment count mismatch at round {round}",
+                            verified_clients_path.display()
+                        )));
+                    }
+                    for (expected_hash, att) in client
+                        .block
+                        .header
+                        .hashes
+                        .iter()
+                        .zip(&client.attachments)
+                    {
+                        let computed =
+                            node115_consensus::nested_certificate::keccak::keccak256(&att.bytes);
+                        if att.hash != *expected_hash || computed != *expected_hash {
+                            return Err(EngineError::CheckpointLoad(format!(
+                                "{}: attachment hash mismatch at round {round}",
+                                verified_clients_path.display()
+                            )));
+                        }
+                    }
+                    prev_round = Some(round);
+                    last_restored_round = Some(round);
+                    last_restored_digest = Some(digest);
+                    map.insert(round, client);
+                }
+                if let (Some(tip), Some(r_round), Some(r_digest)) =
+                    (last_verified_block_digest, last_restored_round, last_restored_digest)
+                    && (r_round != rec.round || r_digest != tip)
+                {
+                    return Err(EngineError::CheckpointLoad(format!(
+                        "{}: tip mismatch (round {r_round} vs {})",
+                        verified_clients_path.display(),
+                        rec.round
+                    )));
+                }
+                map
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => BTreeMap::new(),
+            Err(err) => return Err(err.into()),
+        };
+
         let mut commit_store =
             TwoChainCommitStore::new(committed_round.unwrap_or(rec.round), rec.round);
         if rec.height == 0 && rec.round > 0 {
@@ -812,7 +916,7 @@ impl NodeEngine {
             evm_kvs,
             lt_hashes,
             applied_blocks: rec.applied_blocks,
-            verified_clients: BTreeMap::new(),
+            verified_clients,
             last_verified_block_digest,
             commit_store,
             bucket_guard: BucketGuard::new(60_000),
@@ -2684,6 +2788,21 @@ impl NodeEngine {
         );
         let ledgers = self.ledgers.encode();
         let evm_blocks = self.evm_blocks.encode();
+        let verified_clients_bytes = if self.verified_clients.is_empty() {
+            Vec::new()
+        } else {
+            let refs: Vec<&Client> = self.verified_clients.values().collect();
+            let encoded = encode_client_blocks_reply(&refs).map_err(|e| {
+                EngineError::Codec(format!("verified_clients encode failed: {e}"))
+            })?;
+            if encoded.len() as u64 > MAX_CHECKPOINT_BYTES {
+                return Err(EngineError::Codec(format!(
+                    "verified_clients payload exceeds restore limit: {} > {MAX_CHECKPOINT_BYTES} bytes",
+                    encoded.len(),
+                )));
+            }
+            encoded
+        };
         let cp_dir = self.db_home.checkpoint_dir_for_height(self.latest_height());
         checkpoint_dir::publish(
             &cp_dir,
@@ -2692,6 +2811,7 @@ impl NodeEngine {
                 // Written even when empty, so that it always replaces an older one.
                 (LEDGERS_FILE, &ledgers),
                 (EVM_BLOCKS_FILE, &evm_blocks),
+                (VERIFIED_CLIENTS_FILE, &verified_clients_bytes),
                 ("lt_hashes.json", lt_json.as_bytes()),
                 ("abci_state_meta.json", meta_json.as_bytes()),
                 ("CHECKPOINT_COMPLETE", b""),
