@@ -24,7 +24,10 @@ class RiskHealth(unittest.TestCase):
         plan = json.loads((PACKET / "plan.json").read_text())
         records = json.loads((PACKET / "records.json").read_text())["records"]
         windows = json.loads((ROOT / plan["shard"]).read_text())["windows"]
-        self.assertEqual([(w["start"], w["end"]) for w in windows], [(r["start"], r["end"]) for r in records])
+        # The window was dropped from the registry as a duplicate (merge 855a03e3e8): the same extent is
+        # registered from source as node115-health-entry-2ebed90 (RE-007-i3916-health-entry).
+        self.assertEqual(windows, [])
+        self.assertEqual([r["start"] for r in records], [0x2ebed90])
 
 
 if __name__ == "__main__":

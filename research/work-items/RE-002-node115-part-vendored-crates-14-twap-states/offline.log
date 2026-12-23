@@ -20,3 +20,11 @@ operands: 1 constants and jump tables equal, 8 recorded only
 callee sizes: 5 equal, 1 different
 negative controls rejected: 4/4
 done
+
+$ python3 packet.py --rebuild DIR   (2026-12-23, after plan.json edits that undo harness change 891efa0788; see README)
+40935 functions compiled, 1 of 1 targets matched, missing: []
+rebuilt bodies equal the stored ones
+1 functions, 567 bytes, 537 raw-equal, from 1 compiled bodies
+operands: 1 constants and jump tables equal, 8 recorded only
+callee sizes: 5 equal, 1 different
+negative controls rejected: 4/4

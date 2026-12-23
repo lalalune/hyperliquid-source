@@ -36,3 +36,8 @@ The component is exchange, from RE-002-node115-trading-state-encoders/components
 Method and limits
 - Edits 3 and 4 are established for `Reserve` only, from the #115 code above.
 - Relocation fields are recorded from #115, not linked.
+
+Rebuild after upstream harness change (2026-12-23)
+- 891efa0788 changed the shared encoder harness (SeqMap through indexmap serde_seq; two LevelSummary roots removed), so
+  the plan edit for SeqMap no longer applied. plan.json now carries two edits that restore the earlier harness text.
+  The rebuild with them gives the stored bodies again (last entry of offline.log).
