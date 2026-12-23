@@ -256,6 +256,18 @@ class UintWidthTests(unittest.TestCase):
             self.assertEqual(bytes(vec.buf), b'', repr(v))
             self.assertEqual(log, [], repr(v))
 
+    def test_raising_repr_refused_statically_without_writing(self):
+        class Hostile:
+            def __repr__(self):
+                raise RuntimeError('repr must not run during refusal')
+
+        vec = tool.Vec(64, b'')
+        log = []
+        with self.assertRaisesRegex(tool.Reject, '^uint value is not an exact u64$'):
+            tool.m_uint(vec, Hostile(), log)
+        self.assertEqual(bytes(vec.buf), b'')
+        self.assertEqual(log, [])
+
     def test_u64_boundaries_still_write(self):
         for v, wire in ((0, b'\x00'), (0x7f, b'\x7f'), (0x80, b'\xcc\x80'),
                         ((1 << 64) - 1, b'\xcf\xff\xff\xff\xff\xff\xff\xff\xff')):
