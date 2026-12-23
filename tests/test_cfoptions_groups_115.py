@@ -302,3 +302,46 @@ def test_deleted_module_fields_refused():
                 raise AssertionError('deleted %s did not raise' % field)
         finally:
             setattr(m, field, saved)
+
+
+def test_pinned_constants_refused_0215():
+    # SSO_LIMIT=100 spelled the 16-char MutableCFOptions
+    # name SSO-resident; ELEMENT_SIZE=1 spelled a 1-byte
+    # record / 2-byte vector; MAX_SIZE=1 grew capacity
+    # 1 -> 1 while size reached 2; MUTABLE_ENTRIES=0 /
+    # IMMUTABLE_MAP=0 registered groups with 0 entries /
+    # a null map.
+    names = ('SSO_LIMIT', 'ELEMENT_SIZE', 'MAX_SIZE',
+             'MUTABLE_MAP', 'MUTABLE_ENTRIES',
+             'IMMUTABLE_MAP', 'IMMUTABLE_ENTRIES')
+    saved = {name: getattr(m, name) for name in names}
+    group = m.OptionGroup('MutableCFOptions', 0x20,
+                          saved['MUTABLE_MAP'], 62)
+    cases = (
+        ('SSO_LIMIT', 100, lambda: group.heap_backed),
+        ('ELEMENT_SIZE', 1, lambda: group.element_bytes),
+        ('MAX_SIZE', 1, m.build_cfoptions_configurable),
+        ('MUTABLE_MAP', 0, m.build_cfoptions_configurable),
+        ('MUTABLE_ENTRIES', 0, m.build_cfoptions_configurable),
+        ('IMMUTABLE_MAP', 0, m.build_cfoptions_configurable),
+        ('IMMUTABLE_ENTRIES', 0, m.build_cfoptions_configurable),
+    )
+    try:
+        for field, bad, call in cases:
+            setattr(m, field, bad)
+            try:
+                call()
+            except ValueError as exc:
+                assert 'not the pinned value' in str(exc), field
+            else:
+                raise AssertionError('tampered %s accepted' % field)
+            finally:
+                setattr(m, field, saved[field])
+    finally:
+        for name, value in saved.items():
+            setattr(m, name, value)
+    vec = m.build_cfoptions_configurable()
+    assert [g.heap_backed for g in vec.groups] == [True, True]
+    assert vec.byte_size == 0x60
+    assert [(g.map_addr, g.map_entries) for g in vec.groups] == [
+        (0x6506B20, 62), (0x6506AE0, 31)]
