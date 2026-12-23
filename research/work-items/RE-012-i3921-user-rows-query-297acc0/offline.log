@@ -1,0 +1,87 @@
+$ python3 -B research/work-items/RE-012-i3921-user-rows-query-297acc0/verify.py --generate
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling proc-macro2 v1.0.107 (/home/user/w/info-api-p01/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (/home/user/w/info-api-p01/src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (/home/user/w/info-api-p01/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling shlex v2.0.1 (/home/user/w/info-api-p01/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (/home/user/w/info-api-p01/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling serde_core v1.0.229 (/home/user/w/info-api-p01/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling cc v1.14.0 (/home/user/w/info-api-p01/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling libc v0.2.191 (/home/user/w/info-api-p01/src/net-utils/vendor/libc-0.2.191)
+   Compiling serde v1.0.229 (/home/user/w/info-api-p01/src/node-runtime/vendor/serde-1.0.229)
+   Compiling allocator-api2 v0.2.18 (/home/user/w/info-api-p01/research/work-items/RE-008-node115-serde-json-newtype-variant/harness/vendor/allocator-api2-0.2.18)
+   Compiling zmij v1.0.23 (/home/user/w/info-api-p01/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling hashbrown v0.15.2 (/home/user/w/info-api-p01/src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling syn v3.0.10 (/home/user/w/info-api-p01/src/node-runtime/vendor/syn-3.0.10)
+   Compiling serde_json v1.0.154 (/home/user/w/info-api-p01/src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling equivalent v1.0.3 (/home/user/w/info-api-p01/src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling indexmap v2.10.0 (/home/user/w/info-api-p01/src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/home/user/w/info-api-p01/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling memchr v2.8.3 (/home/user/w/info-api-p01/src/node-runtime/vendor/memchr-2.8.3)
+   Compiling foldhash v0.2.0 (/home/user/w/info-api-p01/research/work-items/RE-008-node115-serde-json-newtype-variant/harness/vendor/foldhash-0.2.0)
+   --> /home/user/w/info-api-p01/research/work-items/RE-008-node115-serde-json-newtype-variant/harness/vendor/foldhash-0.2.0/src/seed.rs:152:35
+help: first cast to a pointer `as *const ()`
+   Compiling itoa v1.0.19 (/home/user/w/info-api-p01/src/node-runtime/vendor/itoa-1.0.19)
+   Compiling serde_derive v1.0.229 (/home/user/w/info-api-p01/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling impl-serde v0.4.0 (/home/user/w/info-api-p01/research/work-items/RE-008-node115-serde-json-newtype-variant/harness/vendor/impl-serde-0.4.0)
+   Compiling tikv-jemallocator v0.6.0 (/home/user/w/info-api-p01/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+  --> /home/user/w/info-api-p01/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+  --> /home/user/w/info-api-p01/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   Compiling json-struct-variant-fields v0.1.0 (/home/user/w/info-api-p01/research/work-items/RE-010-i3924-json-struct-variant-fields/harness)
+    Finished `release` profile [optimized] target(s) in 16.80s
+ --> research/work-items/RE-012-i3921-user-rows-query-297acc0/harness/top.rs:8:38
+help: first cast to a pointer `as *const ()`
+0x297acc0..0x297ae87 455 B, 427 raw-equal, 24 relocation bytes, _ZN5state4rows17h7d4f4033c03ac9c8E
+symbol 0x234e4a0 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h20bd2965d68727b5E
+symbol 0x297acc0 _ZN5state4rows17h7d4f4033c03ac9c8E
+symbol 0x4716880 .text._ZN5state3get17ha040b2471949edd3E
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x64df4a0 _rjem_sdallocx
+symbol 0x64e6a68 lookup
+constants compared: 0
+0x297acc0 unmatched same-extent candidate: 4 bytes differ outside relocations at offsets [32, 34, 40, 42]
+PASS: 1 FDEs, 455 B compared, 427 raw-equal, 24 relocation bytes, 4 other differences
+
+$ python3 -B research/work-items/RE-012-i3921-user-rows-query-297acc0/verify.py --rebuild --self-test
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+help: first cast to a pointer `as *const ()`
+help: first cast to a pointer `as *const ()`
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (recorded differences)
+rejected: dropped relocation (recorded differences)
+rejected: moved relocation (recorded differences)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+8 negative controls rejected
+0x297acc0..0x297ae87 455 B, 427 raw-equal, 24 relocation bytes, _ZN5state4rows17h7d4f4033c03ac9c8E
+symbol 0x234e4a0 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h20bd2965d68727b5E
+symbol 0x297acc0 _ZN5state4rows17h7d4f4033c03ac9c8E
+symbol 0x4716880 .text._ZN5state3get17ha040b2471949edd3E
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x64df4a0 _rjem_sdallocx
+symbol 0x64e6a68 lookup
+constants compared: 0
+0x297acc0 unmatched same-extent candidate: 4 bytes differ outside relocations at offsets [32, 34, 40, 42]
+PASS: 1 FDEs, 455 B compared, 427 raw-equal, 24 relocation bytes, 4 other differences
+
+# Scratch variants (not part of verify.py): staticlib thin-LTO model (variants/build.sh, DEPS = cargo target dir of the
+# RE-010-i3924-json-struct-variant-fields harness), compared with variants/cmpo.py (normalized instruction text ratio).
+$ build variants/valid-fn.rs ; cmpo.py <obj> state4rows 0x297acc0 0x297ae87
+0.562 mine 102 insns, target 108
+$ build variants/valid-fn.rs (diagnostic -Zinline-mir=no); cmpo.py <obj> state4rows 0x297acc0 0x297ae87
+0.654 mine 109 insns, target 108
+$ build variants/user-by-value.rs ; cmpo.py <obj> state4rows 0x297acc0 0x297ae87
+0.981 mine 108 insns, target 108
+$ build variants/extra-u32-field.rs ; cmpo.py <obj> state4rows 0x297acc0 0x297ae87
+0.991 mine 108 insns, target 108
+$ build harness/state.rs ; cmpo.py <obj> state4rows 0x297acc0 0x297ae87
+0.991 mine 108 insns, target 108
