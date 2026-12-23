@@ -1,0 +1,33 @@
+$ git rev-parse HEAD
+a5ff7794a609e52b266193f446625d1417e44016
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-001-i3914-l1-shared-fmt-vtables/fmtvt.py --build $TMPDIR/fvb
+$ sha256sum $TMPDIR/fvb/probe.o research/work-items/RE-001-i3914-l1-shared-fmt-vtables/probe.o
+222963ce26758f5dbf98acab6a6aefc7c32f692086dd2c1b9f10c29479d502ee  /home/user/tmp/l1-shared-lead/fvb/probe.o
+222963ce26758f5dbf98acab6a6aefc7c32f692086dd2c1b9f10c29479d502ee  research/work-items/RE-001-i3914-l1-shared-fmt-vtables/probe.o
+$ python3 research/work-items/RE-001-i3914-l1-shared-fmt-vtables/fmtvt.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+probe.o 222963ce26758f5dbf98acab6a6aefc7c32f692086dd2c1b9f10c29479d502ee probe vtables 6
+0x6433180 &Round    words [0, 8, 8] slot 0x2d487c0 node115-fp-w4-2d487c0 raw_equal True
+0x643b500 Round     words [0, 8, 8] slot 0x27876b0 node115-fp-w4-27876b0 raw_equal True
+0x643b608 &Round    words [0, 8, 8] slot 0x2d487c0 node115-fp-w4-2d487c0 raw_equal True
+0x644f100 &Round    words [0, 8, 8] slot 0x2d487c0 node115-fp-w4-2d487c0 raw_equal True
+0x6451c88 &Round    words [0, 8, 8] slot 0x2d487c0 node115-fp-w4-2d487c0 raw_equal True
+0x6451ca8 &ConsensusTxHash words [0, 8, 8] slot 0x2d498f0 node115-fp-w4-2d498f0 raw_equal True
+0x64525e8 Round     words [0, 8, 8] slot 0x2e2ff10 node115-fp-w4-2e2ff10 raw_equal True
+0x64526c0 &Decibps  words [0, 8, 8] slot 0x2c7c7e0 node115-fp-w5-l1-shared-2c7c7e0 raw_equal True
+0x64527a0 ConsensusTxHash words [0, 32, 1] slot 0x2e39420 node115-fp-w4-2e39420 raw_equal True
+0x6452ba8 Decibps   words [0, 8, 8] slot 0x2e21fb0 node115-fp-w5-l1-shared-2e21fb0 raw_equal True
+0x649ce18 &Round    words [0, 8, 8] slot 0x53d4fc0 node115-fp-w4-53d4fc0 raw_equal True
+0x64a18b0 &ConsensusTxHash words [0, 8, 8] slot 0x4d99280 node115-fp-w4-4d99280 raw_equal True
+0x64ab0b0 &Round    words [0, 8, 8] slot 0x53d4fc0 node115-fp-w4-53d4fc0 raw_equal True
+0x64ab0d0 Round     words [0, 8, 8] slot 0x564d0d0 node115-fp-w4-564d0d0 raw_equal True
+0x64b6a20 Round     words [0, 8, 8] slot 0x5966390 node115-fp-w4-5966390 raw_equal True
+0x64b6b80 &Round    words [0, 8, 8] slot 0x53d4fc0 node115-fp-w4-53d4fc0 raw_equal True
+0x64b8438 &Round    words [0, 8, 8] slot 0x53d4fc0 node115-fp-w4-53d4fc0 raw_equal True
+0x64b9368 Round     words [0, 8, 8] slot 0x5aa78c0 node115-fp-w4-5aa78c0 raw_equal True
+0x64ba6d0 &ConsensusTxHash words [0, 8, 8] slot 0x4d99280 node115-fp-w4-4d99280 raw_equal True
+0x64ba730 ConsensusTxHash words [0, 32, 1] slot 0x5aaaf60 node115-fp-w4-5aaaf60 raw_equal True
+skipped 0x64a1990 slot 0x5b08b00 l1-shared <&Unverified as Debug>::fmt (0x5b08b00)
+vtables 20 raw-equal 20 bytes 640 skipped 1

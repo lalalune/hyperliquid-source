@@ -24,6 +24,8 @@ def main():
     e = ELFFile(open(B, 'rb'))
     segs = [(s['p_vaddr'], s['p_offset'], s['p_filesz']) for s in e.iter_segments() if s['p_type'] == 'PT_LOAD']
     own = {r['type']: r['owner'] for r in csv.DictReader(open(OWN + 'type-owners.tsv'), delimiter='\t')}
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    fsum, fhits = foreign(data, e, md, own)
     types = sorted(t for t, o in own.items() if o == 'component:l1-shared')
     strs = {}
     for t in types:
@@ -87,12 +89,52 @@ def main():
     text = '\t'.join(head) + '\n' + ''.join('\t'.join(x) + '\n' for x in out)
     summary = {'l1_shared_types': len(types), 'derive_strings': len(strs), 'targets': len(targets), 'raw_hits': int(len(hits)), 'functions': len(out), 'dropped_not_an_operand': dropped,
                'outside_l1_shared': sum(1 for x in out if x[5] and x[6] != 'l1-shared'), 'unregistered': sum(1 for x in out if not x[5])}
+    summary['foreign_check'] = fsum
     print(json.dumps(summary, indent=1))
+    for h in fhits:
+        print('foreign', h[0], ','.join(h[1]))
     for x in out:
         if x[6] != 'l1-shared':
             print('\t'.join(x))
     if '--write' in sys.argv:
         open(os.path.join(HERE, 'derive_refs.tsv'), 'w').write(text)
+
+
+def foreign(data, e, md, own):
+    """Registered l1-shared windows (no dependency tag) that load a derive string of a type owned elsewhere."""
+    segs = [(s['p_vaddr'], s['p_offset'], s['p_filesz']) for s in e.iter_segments() if s['p_type'] == 'PT_LOAD']
+    strs = {}
+    for m in re.finditer(rb'(?:struct|tuple struct|enum|struct variant|unit struct) ([A-Za-z0-9_]+) with', data):
+        t = m.group(1).decode()
+        if t in own:
+            for v, o, sz in segs:
+                if o <= m.start() < o + sz:
+                    strs[v + m.start() - o] = t
+    targets = dict(strs)
+    rd = e.get_section_by_name('.rela.dyn')
+    raw = np.frombuffer(data[rd['sh_offset']:rd['sh_offset'] + rd['sh_size']], dtype=np.int64).reshape(-1, 3)
+    for ro, _ri, ra in raw[np.isin(raw[:, 2], np.array(sorted(strs), dtype=np.int64))]:
+        targets[int(ro)] = strs[int(ra)]
+    tx = e.get_section_by_name('.text')
+    tva, to = tx['sh_addr'], tx['sh_offset']
+    windows, hits = 0, []
+    for p in sorted(glob.glob('research/byte-windows/*.json')):
+        for w in json.load(open(p)).get('windows', []):
+            if w.get('component') != 'l1-shared' or w.get('dependency') or w.get('target') != 'node115':
+                continue
+            s0, en = int(str(w['start']), 0), int(str(w['end']), 0)
+            windows += 1
+            found = set()
+            for ins in md.disasm(data[to + s0 - tva:to + en - tva], s0):
+                m = re.search(r'rip ([+-]) (0x[0-9a-f]+)', ins.op_str)
+                if m:
+                    t = ins.address + ins.size + int(m.group(2), 16) * (1 if m.group(1) == '+' else -1)
+                    if t in targets:
+                        found.add(targets[t])
+            bad = sorted(t for t in found if own[t] != 'component:l1-shared')
+            if bad:
+                hits.append((w['id'], bad))
+    return dict(typed_derive_strings=len(strs), l1_shared_windows_checked=windows, windows_loading_foreign_type=len(hits)), hits
 
 
 if __name__ == '__main__':
