@@ -1,0 +1,38 @@
+$ python3 -B verify.py --self-test
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rows=32 identical=28 closed=4 controls=3
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test client_records_processes --test client_blocks_qc_sync --test loopback_processes
+running 14 tests
+running 5 tests
+running 5 tests
+test a_record_changed_on_the_way_is_refused ... ok
+test a_signed_cancel_reaches_a_follower_and_survives_its_kill ... ok
+test direct_gossip_decode_stream_apply_tc_sink_sync_and_direct_voter_canonicalization ... ok
+test each_limit_gives_the_answer_of_node_115 ... ok
+test gossip_permits_are_held_during_decode_and_unknown_sources_cannot_read_blocks ... ok
+test hostile_replies_leave_the_state_unchanged ... ok
+test loopback_qc_follower_refuses_hostile_peers_and_syncs_from_honest_peer ... ok
+test loopback_tcp_sync_server_follower_peer_loopback_and_consensus_hook ... ok
+test more_blocks_than_one_request_holds_pass_between_processes ... ok
+test negative_controls_0x5a81650_commit_proof_round_and_stake_history_bounds ... ok
+test negative_controls_corrupt_payload_and_no_fallback_to_unsigned_local_blocks ... ok
+test negative_controls_duplicate_voter_stuffing_and_last_row_overwrite ... ok
+test negative_controls_missing_voter_sub_quorum_exact_two_thirds_fraction_and_unknown_voter ... ok
+test negative_controls_signed_action_bundle_and_verified_clients_persistence ... ok
+test negative_controls_skipped_height_wrong_round_hash_hardfork_and_tampered_tx ... ok
+test negative_controls_wrong_signature_domain_and_wrong_proposer_rejected_before_execution ... ok
+test nodes_relay_blocks_and_recover_from_kills ... ok
+test peers_with_another_state_are_refused_and_do_not_block_a_good_one ... ok
+test positive_multi_validator_quorum_acceptance_execution_chaining_and_timeout_skip ... ok
+test post_checkpoint_restart_commit_progression_hardfork_restore_and_fork_rejection ... ok
+test real_signed_action_bundle_sync_execution_restart_and_relay ... ok
+test records_pass_between_processes_and_reach_a_live_stream ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test the_state_gives_the_stakes_that_blocks_are_checked_against ... ok
+test wire_roundtrip_multi_validator_qc_batch_and_node115_fixture_byte_for_byte ... ok
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node-runtime/Cargo.toml
+297 passed, 0 failed
+$ cargo +1.95.0 test --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml
+746 passed, 1 failed

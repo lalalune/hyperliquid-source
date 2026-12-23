@@ -40,6 +40,10 @@ def main():
     check(model.ticker_sum(shards, 0, 1) == 10, "shard_bits 0 reads shard 0")
     check(model.ticker_sum([{1: 0xFFFFFFFFFFFFFFFF}, {1: 1}], 1, 1) == 0,
           "u64 wrap on shard sum")
+    # 0x6076131 `mov (%rbx),%esi` and 0x6070434 `mov %esi,%esi` read
+    # ticker ids as uint32_t.
+    check(model.ticker_sum(shards, 2, (1 << 32) + 1) == 13,
+          "ticker id masked to u32")
 
     # --- fill_ticker_map (0x6076030) ---
     # use numeric ids via a remapped list: the model takes
@@ -82,6 +86,19 @@ def main():
     check(model.fill_ticker_map(out, dupes, shards, 2) is True,
           "duplicate fill returns True")
     check(out == {"same.name": 13}, "last duplicate wins")
+
+    # 0x607615f calls strlen@plt on the ticker name pointer, so embedded
+    # NUL truncates keys and collides matching prefixes (last wins).
+    out = {}
+    check(model.fill_ticker_map(
+        out,
+        [((1 << 32) + 1, "rocksdb.a\x00first"),
+         (2, "rocksdb.a\x00second"),
+         (1, "\x00hidden")],
+        [{1: 10, 2: 25}], 0) is True,
+        "NUL-truncated names fill")
+    check(out == {"rocksdb.a": 25, "": 10},
+          "strlen NUL truncation and u32 ticker id in fill")
 
     # Null name: logic_error with the binary's message, and
     # the mutex is unlocked on the exception path.
@@ -203,10 +220,12 @@ def main():
         pass
     out = {"keep": 1}
     for make in (
+            lambda: model.ticker_sum([{1: 3, 1 + (1 << 32): 4}], 0, 1),
             lambda: model.ticker_sum([{1: 3, 1 + (1 << 64): 4}], 0, 1),
+            lambda: model.ticker_sum([{-1: 3, 0xFFFFFFFF: 4}], 0, 0xFFFFFFFF),
             lambda: model.ticker_sum([{-1: 3, (1 << 64) - 1: 4}],
                                      0, (1 << 64) - 1),
-            lambda: model.ticker_sum(({1: 3},), 0, 1),
+            lambda: model.ticker_sum(([{1: 3}],), 0, 1),
             lambda: model.ticker_sum([LyingDict({1: 3})], 0, 1),
             lambda: model.fill_ticker_map(LyingDict(), [], shards, 2),
             lambda: model.fill_ticker_map(out, ((1, "x"),), shards, 2),

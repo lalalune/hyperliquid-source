@@ -17,7 +17,8 @@
 changed (the extent rule, probe build, object reader, verifier and shard writer are the same):
 
 - The orderbook rule kept an array only when every referencing function is a registered untagged orderbook window. Here an array is kept when every referencing function is either a registered
-  code window or a row of [RE-009-node115-abci-function-inventory](../RE-009-node115-abci-function-inventory/README.md),
+  code window or a row of [RE-009-node115-abci-function-inventory](../RE-009-node115-abci-function-inventory/README.md)
+  whose owners column is `component:abci`,
   and the referencing functions without a `dependency` tag are all abci. The tagged referrers of 0x643fd68 and
   0x64689d8 are serde_json `VariantAccess::variant_seed` instances (foundation windows with tag vendored-crates):
   generic dependency code monomorphised for the abci enum, which takes the enum's own variant array.

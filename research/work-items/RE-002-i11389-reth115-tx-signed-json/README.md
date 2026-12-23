@@ -54,11 +54,11 @@ Two fresh builds give identical selections. Control: `ctl3` gives no qualifying 
   `TransactionSigned` and `Transaction` definitions as far as the keys and offsets in #115 show; `rethp`
   is a model crate written for this packet, not reth source. The window proves the compiled writer,
   not the crate the type lives in.
-- Two build facts mattered, found by trial builds that are not part of this log: with the types in the
-  harness crate instead of a separate crate the writer differs by one instruction
-  (`inc qword [r14+0x10]` against `inc rax; mov [r14+0x10], rax`); with the Alloy transaction types
-  still serialized elsewhere (`ctl3`, in the log) the transaction bodies stay out of line and the
-  writer is 399 bytes.
+- Settings tried by trial builds that are not part of this log: with the types in the harness crate
+  (3 codegen units without `notx`, 5 codegen units with `notx`) the writer differed by one instruction
+  (`inc qword [r14+0x10]` against `inc rax; mov [r14+0x10], rax`). The control `ctl3` (in the log:
+  types in `rethp`, no `notx`) also gives a 399-byte writer. The recipe needs both the separate crate
+  and `notx`; which of the two removes that instruction difference is not isolated.
 - Not reproduced (negative results in offline.log, no window claimed):
   0x2334200 `Transaction` writer: ours 6543 bytes, one call site differs. #115 keeps
   `serialize_field("authorizationList")` 0x2338bf0 as a tail call into `serialize_entry` 0x25b9220;

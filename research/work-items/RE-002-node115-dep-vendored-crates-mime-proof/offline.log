@@ -1,0 +1,30 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+0x146560f -> 0x63f7b58 -> 0x447a9a lib.rs:141:42
+0x14656af -> 0x63f7bb8 -> 0x447a9a lib.rs:161:42
+0x146577e -> 0x63f7b88 -> 0x447a9a lib.rs:182:42
+0x146582a -> 0x63f7ba0 -> 0x447a9a lib.rs:161:43
+0x1465839 -> 0x63f7b70 -> 0x447a9a lib.rs:182:43
+FDE 0x103fe04 [0x1465500,0x1465857) 221 instructions
+0x47584b5 -> 0x6495c08 -> 0x43be2f parse.rs:172:14
+FDE 0x12c5e98 [0x47580a0,0x475856b) 292 instructions
+0x47572dd -> 0x6495b60 -> 0x43be2f parse.rs:294:60
+0x47579f4 -> 0x6495b78 -> 0x43be2f parse.rs:295:35
+0x4757a2b -> 0x6495b48 -> 0x43be2f parse.rs:284:51
+0x4757a34 -> 0x6495b30 -> 0x43be2f parse.rs:284:36
+0x4757a3d -> 0x6495b18 -> 0x43be2f parse.rs:283:42
+0x4757a46 -> 0x6495b00 -> 0x43be2f parse.rs:282:25
+FDE 0x12c5ddc [0x4757250,0x4757a81) 470 instructions
+0x4757b02 -> 0x6495ba8 -> 0x43be2f parse.rs:309:10
+0x4757c5f -> 0x6495bc0 -> 0x43be2f parse.rs:312:14
+0x4758052 -> 0x6495bf0 -> 0x43be2f parse.rs:317:18
+0x475806a -> 0x6495bd8 -> 0x43be2f parse.rs:316:18
+FDE 0x12c5e48 [0x4757a90,0x47580a0) 381 instructions
+call 0x1465577 -> 0x47580a0
+call 0x475839a -> 0x4757250
+call 0x4758414 -> 0x4757a90
+0.3.17 6877bb514081ee2a7ff5ef9de3281f14a4dd4bceac4c09388074a6b5df8a139a overflow-checks yes hits 16 /16
+0.3.18 d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1 overflow-checks yes hits 0 /16
+0.3.17 6877bb514081ee2a7ff5ef9de3281f14a4dd4bceac4c09388074a6b5df8a139a overflow-checks no hits 10 /16
+rejected bit flip 0x1465578: call destination
+rejected bit flip 0x6495b88: compiler coordinates

@@ -1,13 +1,13 @@
 $ verify.py --build A --write
-built 8204 functions; 35 target functions agree
-replay {"bytes": 77991, "direct_calls": 551, "direct_calls_same_callee_size": 312, "distinct_bodies": 32, "functions": 35, "raw_equal": 74709}
-controls rejected {"dropped_relocation": 35, "flipped_byte": 105, "shifted_start": 35}
+built 9222 functions; 38 target functions agree
+replay {"bytes": 85350, "direct_calls": 605, "direct_calls_same_callee_size": 340, "distinct_bodies": 35, "functions": 38, "raw_equal": 81723}
+controls rejected {"dropped_relocation": 38, "flipped_byte": 114, "shifted_start": 38}
 $ verify.py --build B
-built 8204 functions; 35 target functions agree
-stored records reproduced by this build: 35 of 35
-replay {"bytes": 77991, "direct_calls": 551, "direct_calls_same_callee_size": 312, "distinct_bodies": 32, "functions": 35, "raw_equal": 74709}
-controls rejected {"dropped_relocation": 35, "flipped_byte": 105, "shifted_start": 35}
+built 9222 functions; 38 target functions agree
+stored records reproduced by this build: 38 of 38
+replay {"bytes": 85350, "direct_calls": 605, "direct_calls_same_callee_size": 340, "distinct_bodies": 35, "functions": 38, "raw_equal": 81723}
+controls rejected {"dropped_relocation": 38, "flipped_byte": 114, "shifted_start": 38}
 $ verify.py --build C --control one-unit
-built 2040 functions; 0 target functions agree
-control one-unit reproduces 0 of 35 stored records
-registered: 35 windows, 77991 bytes; 0 records already registered by other packets
+built 2243 functions; 0 target functions agree
+control one-unit reproduces 0 of 38 stored records
+registered: 38 windows, 85350 bytes; 0 records already registered by other packets

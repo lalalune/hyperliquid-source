@@ -69,7 +69,10 @@ INVALID_ARGUMENT = 4
 
 # The suffix shifts are pinned parser behaviour: read-only, so
 # a caller cannot rewrite what a K/M/G/T suffix multiplies by.
-_SUFFIX_SHIFT = MappingProxyType({b"K": 10, b"M": 20, b"G": 30, b"T": 40})
+_SUFFIX_SHIFT = MappingProxyType({
+    b"K": 10, b"M": 20, b"G": 30, b"T": 40,
+    b"k": 10, b"m": 20, b"g": 30, b"t": 40,
+})
 
 
 def _exact(value, name, mask=MAX_U64):
@@ -166,12 +169,14 @@ def produce_path(slot_e8):
 
 
 def parse_u64(text):
-    """The decimal parser 0x61d1540: strtoull base 10 over the
-    string (leading whitespace skipped, optional sign), then one
-    trailing K/M/G/T suffix shifting left 10/20/30/40. Raises
-    ValueError on no digits (invalid_argument) and OverflowError
-    on overflow (out_of_range); a leading '-' wraps mod 2**64
-    the way strtoull negates."""
+    """The decimal parser 0x61d1540: copies c_str() via strlen
+    (0x61d1588, truncating at the first NUL byte), runs strtoull
+    base 10 (leading whitespace skipped, optional sign, ERANGE
+    throws OverflowError, no digits throws ValueError), then if
+    the byte immediately after the digits is K/k/M/m/G/g/T/t
+    shifts left by 10/20/30/40 wrapping mod 2**64
+    (0x61d1630..0x61d1714); any non-suffix byte and any bytes
+    after the suffix are ignored."""
     if type(text) is str:
         try:
             text = text.encode("ascii")
@@ -179,17 +184,19 @@ def parse_u64(text):
             raise ValueError("invalid_argument")
     else:
         text = _bytes(text, "decimal text")
+    nul = text.find(b"\x00")
+    cstr = text if nul == -1 else text[:nul]
     i = 0
-    while i < len(text) and text[i:i + 1] in b" \t\n\v\f\r":
+    while i < len(cstr) and cstr[i:i + 1] in b" \t\n\v\f\r":
         i += 1
     negative = False
-    if i < len(text) and text[i:i + 1] in (b"+", b"-"):
-        negative = text[i:i + 1] == b"-"
+    if i < len(cstr) and cstr[i:i + 1] in (b"+", b"-"):
+        negative = cstr[i:i + 1] == b"-"
         i += 1
     start = i
     value = 0
-    while i < len(text) and 0x30 <= text[i] <= 0x39:
-        value = value * 10 + (text[i] - 0x30)
+    while i < len(cstr) and 0x30 <= cstr[i] <= 0x39:
+        value = value * 10 + (cstr[i] - 0x30)
         if value > MAX_U64:
             raise OverflowError("out_of_range")
         i += 1
@@ -198,15 +205,9 @@ def parse_u64(text):
     if negative:
         value = (-value) & MAX_U64
     if i < len(text):
-        suffix = text[i:i + 1]
-        if suffix not in _SUFFIX_SHIFT:
-            raise ValueError("invalid_argument")
-        value = value << _SUFFIX_SHIFT[suffix]
-        if value > MAX_U64:
-            raise OverflowError("out_of_range")
-        i += 1
-    if i != len(text):
-        raise ValueError("invalid_argument")
+        shift = _SUFFIX_SHIFT.get(text[i:i + 1])
+        if shift is not None:
+            value = (value << shift) & MAX_U64
     return value
 
 

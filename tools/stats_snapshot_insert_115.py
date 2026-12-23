@@ -424,7 +424,12 @@ def insert(node, bound, upper, source_bound, entries):
     node.fields["flag"] = 1
     local = {}
     for key_view, value_view in entries:
-        _seq, suffix = parse_delimited_key(key_view, bound)
+        seq, suffix = parse_delimited_key(key_view, bound)
+        # 0x606f276..0x606f283: cmp 0x8(%r12), 0xb0(%rsp); jne 0x606f615
+        # breaks out of the iterator loop to the map merge as soon as
+        # the parsed sequence differs from the snapshot's first_seq.
+        if seq != first_seq:
+            break
         if suffix == FORMAT_VERSION_KEY and len(suffix) == 35:
             continue
         sequence = parse_decimal(value_view)

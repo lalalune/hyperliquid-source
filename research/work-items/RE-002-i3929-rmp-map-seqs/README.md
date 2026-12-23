@@ -12,8 +12,8 @@ or an insertion-ordered map as a sequence of `(&K, &V)`. Which layouts and build
 
 ## Result (`offline.log`)
 
-35 node 115 functions, 77,991 bytes, agree with 32 compiled rmp-serde bodies: whole FDE extent, every byte outside relocation
-fields, and every relocation consistent with one address per compiled symbol (74,709 bytes raw-equal, the rest in relocation
+38 node 115 functions, 85,350 bytes, agree with 35 compiled rmp-serde bodies: whole FDE extent, every byte outside relocation
+fields, and every relocation consistent with one address per compiled symbol (81,723 bytes raw-equal, the rest in relocation
 fields). A second build gives the same set. The same harness with one codegen unit gives none of them.
 
 | start | bytes | harness crate |
@@ -35,6 +35,7 @@ fields). A second build gives the same set. The same harness with one codegen un
 | 0x4144720 | 2575 | s34x20 |
 | 0x4146330 | 2599 | s31x19 |
 | 0x4150830 | 1424 | s46x6 |
+| 0x4183630 | 3962 | s187x1 |
 | 0x4187e90 | 2575 | s112x11 |
 | 0x4188cf0 | 1976 | s29x17 |
 | 0x418d3e0 | 1957 | s22x2, s44x23 |
@@ -50,8 +51,10 @@ fields). A second build gives the same set. The same harness with one codegen un
 | 0x529ffb0 | 2823 | s37x0 |
 | 0x52a53b0 | 2038 | s37x0 |
 | 0x52b5fc0 | 1438 | s28x19, s32x22, s37x10, s47x7 |
+| 0x52c1b90 | 1438 | s198x22 |
 | 0x52c9980 | 2125 | s33x17 |
 | 0x52d4c90 | 2057 | s47x7 |
+| 0x52e1d40 | 1959 | s191x22 |
 | 0x52ee940 | 1461 | s37x10 |
 
 ## Harness

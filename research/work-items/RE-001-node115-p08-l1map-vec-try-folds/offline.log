@@ -52,3 +52,13 @@ $ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.
 {"functions": 6, "windows": 8, "bytes": 3900, "relocation_fields": 32, "fold": {"windows": 2, "bytes": 737}, "try_fold": {"windows": 6, "bytes": 3163}}
 $ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/register.py --write
 windows 8 shard ok
+
+=== 2026-12-23: probe l1map_copies_nested_row_b12.rs added; 0x52346e0 (clone_subtree) left to rust-alloc-p05 via LEFT_TO_OTHERS in rebuild.py
+$ git rev-parse HEAD
+f75cce378d6903fc77e07bcc7d3a0f8dfd268b09
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py --build $TMPDIR/vtf --write --discover
+{"functions": 7, "windows": 9, "bytes": 4687, "relocation_fields": 40, "fold": {"windows": 2, "bytes": 737}, "try_fold": {"windows": 7, "bytes": 3950}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py   (stored bodies compared with the node again)
+{"functions": 7, "windows": 9, "bytes": 4687, "relocation_fields": 40, "fold": {"windows": 2, "bytes": 737}, "try_fold": {"windows": 7, "bytes": 3950}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/register.py --write
+windows 9 shard ok

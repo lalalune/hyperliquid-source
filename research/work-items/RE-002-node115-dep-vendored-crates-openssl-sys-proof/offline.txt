@@ -1,0 +1,19 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+0x64ec0e8 OPENSSL_init_ssl 6 libssl.so.3 OPENSSL_3.0.0
+0x64eb0d8 X509_STORE_new 7 libcrypto.so.3 OPENSSL_3.0.0
+0x64eb0e0 SSL_CTX_set_cert_store 6 libssl.so.3 OPENSSL_3.0.0
+0x43b1a4 +29 vendor path; 0x64bd1b8 lib.rs 145:14; state 0x64fdfb4 initial=3
+openssl-sys 0.9.109 init object mov qword ptr [rsp], 0x280000
+0x5baec70 layout-resolved match 43 0ce818cca8477cf1d692d6837d1d81d73672d16943fe2b66f4908d6ff4420174
+0x5baeca0 layout-resolved match 43 d5cfe2e5f29667a22885103f8f2e3fa3006f1395afef7b061aa7671f91786af3
+0x5c87d50 dispatch 0x5c87e44 +32 -> 0x5baec70
+fde/store/slow/table/call/rejoin 0x475c2e0 0x475c3d4 0x475c77c 0x475c796 0x475c7a9 0x475c3eb
+fde/store/slow/table/call/rejoin 0x5bab600 0x5bab608 0x5bab676 0x5bab691 0x5bab6a6 0x5bab61b
+fde/store/slow/table/call/rejoin 0x5babc30 0x5babc82 0x5babd50 0x5babd6b 0x5babd80 0x5babc99
+fde/store/slow/table/call/rejoin 0x5babdc0 0x5babdca 0x5babe28 0x5babe43 0x5babe5e 0x5babddd
+fde/store/slow/table/call/rejoin 0x5babea0 0x5babeaf 0x5babfce 0x5babfe9 0x5babffe 0x5babec6
+fde/store/slow/table/call/rejoin 0x5bad490 0x5bad4a1 0x5bad6be 0x5bad6d9 0x5bad6ee 0x5bad4b8
+rejected in-memory corruption 0x475c3db xor 0x8
+rejected in-memory corruption 0x475c799 xor 0x8
+rejected in-memory corruption 0x475c7b0 xor 0x1

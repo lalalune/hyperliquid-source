@@ -96,6 +96,58 @@ pub fn write_text_header(
     Some(true)
 }
 
+/// Logical result of the :method value parser at 0x2e4fe40.
+/// Extension slices borrow the original spelling. The target copies them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MethodValue<'a> {
+    Standard(u8),
+    Inline(&'a [u8]),
+    Allocated(&'a [u8]),
+    Invalid,
+}
+
+impl MethodValue<'_> {
+    /// Inner discriminant. The caller maps 11 to header error (7, 8)
+    /// and accepts the other cases with outer tag 3.
+    pub fn tag(self) -> u8 {
+        match self {
+            Self::Standard(code) => code,
+            Self::Inline(_) => 9,
+            Self::Allocated(_) => 10,
+            Self::Invalid => 11,
+        }
+    }
+}
+
+/// Classify a :method value assuming allocation succeeds on the long path.
+pub fn method_value(value: &[u8]) -> MethodValue<'_> {
+    use MethodValue::*;
+    match value {
+        b"OPTIONS" => Standard(0),
+        b"GET" => Standard(1),
+        b"POST" => Standard(2),
+        b"PUT" => Standard(3),
+        b"DELETE" => Standard(4),
+        b"HEAD" => Standard(5),
+        b"TRACE" => Standard(6),
+        b"CONNECT" => Standard(7),
+        b"PATCH" => Standard(8),
+        [] => Invalid,
+        other => {
+            if !other
+                .iter()
+                .all(|b| b.is_ascii_alphanumeric() || b"!*+-.^_`|~".contains(b))
+            {
+                Invalid
+            } else if other.len() < 15 {
+                Inline(other)
+            } else {
+                Allocated(other)
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::parse_three_digit_ascii;

@@ -2,6 +2,10 @@
 static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
 fn main() {
+    let u = std::hint::black_box(0usize) as *const book::VlmCompanionA;
+    if !u.is_null() {
+        println!("{}", book::write_vca_compact(unsafe { &*u }));
+    }
     let r = std::hint::black_box(0usize) as *const Vec<book::Position>;
     if !r.is_null() {
         println!("{}", book::write_positions(unsafe { &*r }));

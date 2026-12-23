@@ -20,12 +20,12 @@ class ConsensusRecentInsert115Test(unittest.TestCase):
         run = subprocess.run([sys.executable, '-B', str(PKT / 'verify.py')], cwd=ROOT,
                              capture_output=True, text=True, check=True)
         self.assertIn(run.stdout, (PKT / 'offline.log').read_text())
-        self.assertIn('functions 2 of 2 bytes 1257', run.stdout)
+        self.assertIn('functions 3 of 3 bytes 2023', run.stdout)
         self.assertNotIn('wrong', run.stdout)
 
     def test_windows_are_the_records(self):
         shard = json.loads(SHARD.read_text())
-        self.assertEqual(len(shard['windows']), 2)
+        self.assertEqual(len(shard['windows']), 3)
         for w in shard['windows']:
             records = json.loads((ROOT / w['relocations']['path']).read_text())['records']
             r = records[w['relocations']['pointer'][1]]
@@ -38,9 +38,12 @@ class ConsensusRecentInsert115Test(unittest.TestCase):
 
     def test_controls_logged(self):
         log = (PKT / 'offline.log').read_text()
-        self.assertEqual(log.count('lands: False'), 6)
-        self.assertNotIn('lands: True', log)
+        lines = [l for l in log.splitlines() if l.startswith('control ')]
+        self.assertEqual(len(lines), 12)
+        self.assertEqual(sum('lands: False' in l for l in lines), 8)
+        for name in ('put-helper', 'remove-without-block', 'inline-hint-on-insert_entry', 'no-upstream-push'):
+            self.assertTrue(any(l.startswith('control %s:' % name) and 'lands: False' in l for l in lines), name)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

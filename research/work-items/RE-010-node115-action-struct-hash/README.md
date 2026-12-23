@@ -111,3 +111,62 @@ uncompared callees and data, the Agent unwind layout, the inner serializer,
 the batch collector and complete linked identity remain open. No gate is
 requested. Can the inner serializer's 702-byte target be explained by the
 boundary between tuple serialization and the nested action writer?
+
+## Restore the unlinked SendMultiSig hash after the Wave 1 withdrawal
+
+RE-005 and RE-010 #3912 on `01ed5da7e4110d9f4eb5c7e2345b5bf3909acde6`.
+The [signer tests](../../../tests/test_action_wire_signer_entries_115.py)
+now follow the chain below in Linux x86-64 #115. Offsets locate signed
+four-byte operands within their calling functions. Each indirect call uses
+the slot resolved from the instruction and the ELF relative relocation.
+
+| Caller | Offset (decimal) | Slot | Destination |
+|---|---:|---|---|
+| Outer signer 0x3d38530 | 91 | direct | 0x46e2460 |
+| Typed digest 0x46e2460 | 23 | direct | 0x3bcae80 |
+| EIP-712 adapter 0x3bcae80 | 315 | 0x64e95b0 | 0x3bc9b20 |
+| Structure hash 0x3bc9b20 | 55 | 0x64e95b8 | 0x3bca050 |
+| Structure hash 0x3bc9b20 | 403, 499, 564 | 0x64e0138 | 0x169f9c0 |
+
+This distinguishes adjacent slots for the structure hash and type hash.
+The test follows the two table references at +313 and +324 independently,
+resolves all four string addresses, reads each length and checks the bytes.
+
+The [registry](../../byte-windows/fp-action-wire.json) uses the complete
+unlinked 1,326-byte standard-profile STT_FUNC at offset zero of
+[rebuilt.hex](rebuilt.hex). Two links agree on all 1,190 fixed bytes and
+112 exception-table bytes. All 34 RELA fields are zero. The raw agreement
+is 1,196 bytes. The [earlier experiment](../RE-010-i3912-action-wire-remaining-relocations/comparison.json)
+filled 14 fields and obtained 1,252. [Wave 1](../RE-005-node115-wire-low-wave1-withdrawal/README.md)
+filled ten more and obtained 1,290. Two high bytes at decimal offsets
+1,061 and 1,248 were already zero. The test accounts for every changed
+position. Both placement results remain diagnostic.
+
+The [offline log](registry-check.log) includes four new links, 98 public
+fixture triples per link, all four chain selectors, the unequal extents
+and the 53 unresolved Agent differences. The negative results above are
+unchanged. This restores one comparison and changes no gate. Run the
+commands above and the two unittest modules named in the log.
+
+### Integration on b4bf70bf4e53c22a53ee33a913fbf645fca795d9
+
+The earlier 1,096 overlap reports were gone on this revision. With the
+SendMultiSig row restored, the overlap scan was empty and `make catalogue`
+succeeded. The [log](registry-check.log) also records the independent
+packet check failure and three regression failures before their reruns.
+
+* The [remaining relocations test](../../../tests/test_action_wire_i3912_remaining_relocations_115.py)
+  checks each proposed body. The separate raw-only trailingStop comparison
+  at 0x46d4190 retains all 1,133 differences. The test requires its original
+  extent, source, target digest and exact positions if it is unqualified.
+* The [ownership test](../../../tests/test_action_wire_owned_inventory_115.py)
+  sums the A, B, C and M rows of the later [function inventory](../RE-010-node115-action-wire-function-inventory/README.md)
+  independently. Its 4,471 functions already include 0x41c5490 in C through
+  0x3bca050. The older caller-only list cannot establish a function count.
+  Restoring a comparison adds no function to that inventory.
+* The [first-party census](../../../tests/test_first_party_byte_census_115.py)
+  checks the signer collector alongside every first-party comparison. Six
+  previously unlisted partials had caused the combined check to fail.
+  The test now pins the residual positions of the four orderbook sweeps
+  (51 each), 0x5aed4a0 (two) and 0x4487fa0 (seven). It still rejects any
+  unlisted failure. All six remain unqualified.

@@ -129,10 +129,18 @@ def _exact(value, name):
     return value & 0xFFFFFFFFFFFFFFFF
 
 
+def _exact_u32(value, name):
+    # Ticker id is uint32_t: 0x6076131 loads `mov (%rbx),%esi` and
+    # 0x6070434 zero-extends with `mov %esi,%esi`.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFFFFFFFF
+
+
 def ticker_sum(shards, shard_bits, ticker):
     """0x6070430: sum over 2**shard_bits shards of the u64 at
-    shard_base + shard*0xce40 + ticker*8. `shards` is a list of
-    dicts {ticker: count}; missing entries count as 0."""
+    shard_base + shard*0xce40 + (ticker & 0xffffffff)*8. `shards`
+    is a list of dicts {ticker: count}; missing entries count as 0."""
     if type(shards) is not list:
         raise ValueError("shards must be an exact list")
     if type(shard_bits) is not int or shard_bits < 0:
@@ -145,16 +153,16 @@ def ticker_sum(shards, shard_bits, ticker):
     if shard_bits > len(shards).bit_length() or \
             (1 << shard_bits) > len(shards):
         raise ValueError("shard_bits exceeds the shard list")
-    ticker = _exact(ticker, "ticker")
+    ticker = _exact_u32(ticker, "ticker")
     total = 0
     for shard in range(1 << shard_bits):
-        # Shard keys are ticker ids (u64 slot indices): a bool/float
-        # key hashes and compares equal to the exact ticker, so
-        # scan keys exactly instead of using dict membership.
-        # Two keys that mask to one slot (1 and 1 + 2**64, or -1
-        # and U64) are one native slot spelled twice: summing
-        # both double-counts it, so refuse the duplicate record.
-        # Counts of other tickers stay unread.
+        # Shard keys are uint32_t ticker ids (`mov %esi,%esi` at
+        # 0x6070434): a bool/float key hashes and compares equal to
+        # the exact ticker, so scan keys exactly instead of using
+        # dict membership. Two keys that mask to one u32 slot (e.g.
+        # 1 and 1 + 2**32, or -1 and 0xffffffff) are one native slot
+        # spelled twice: refuse the duplicate record. Counts of
+        # other tickers stay unread.
         record = shards[shard]
         if type(record) is not dict:
             raise ValueError("shard record must be an exact dict")
@@ -162,7 +170,7 @@ def ticker_sum(shards, shard_bits, ticker):
         for key, count in record.items():
             if type(key) is not int:
                 raise ValueError("ticker key must be an exact integer")
-            slot = key & 0xFFFFFFFFFFFFFFFF
+            slot = key & 0xFFFFFFFF
             if slot in seen:
                 raise ValueError("duplicate ticker slot in shard")
             seen.add(slot)
@@ -216,7 +224,11 @@ def fill_ticker_map(out, tickers, shards, shard_bits, trace=None):
         for (_ticker_id, name), total in zip(tickers, sums):
             if name is None:
                 raise LogicError(LOGIC_ERROR_MESSAGE)
-            out[name] = total
+            # 0x607615c..0x607615f constructs the std::string key via
+            # strlen@plt, truncating at the first NUL byte.
+            nul = name.find("\x00")
+            key = name if nul == -1 else name[:nul]
+            out[key] = total
     except LogicError:
         trace.append("unlock:+0x38 (exception path)")
         raise

@@ -20,7 +20,7 @@ class L1MapVecTryFolds(unittest.TestCase):
 
     def test_stored_bodies_still_equal_the_node(self):
         totals = json.loads(self.run_script('rebuild.py').strip().splitlines()[-1])
-        self.assertEqual((totals['windows'], totals['bytes']), (8, 3900))
+        self.assertEqual((totals['windows'], totals['bytes']), (9, 4687))
 
     def test_shard_matches_records(self):
         self.run_script('register.py')
@@ -29,7 +29,7 @@ class L1MapVecTryFolds(unittest.TestCase):
         mine = {r['start'] for r in json.loads((ITEM/'records.json').read_text())['records']}
         ops = {r['start'] for r in json.loads((OPS/'records.json').read_text())['records']}
         rings = {r['start'] for r in json.loads((RINGS/'records.json').read_text())['records']}
-        self.assertEqual(mine, {0x4fdf070, 0x4fe0900, 0x4fde630, 0x4fcf190, 0x4fdfc90, 0x4fd5f00, 0x4fe18f0, 0x4fdce00})
+        self.assertEqual(mine, {0x4fdf070, 0x4fe0900, 0x4fde630, 0x4fcf190, 0x4fdfc90, 0x4fd5f00, 0x4fe18f0, 0x4fdce00, 0x4fe0e50})
         self.assertFalse(mine & (ops | rings))
 
     def test_manifest(self):

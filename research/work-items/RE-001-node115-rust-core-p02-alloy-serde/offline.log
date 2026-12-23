@@ -1,0 +1,90 @@
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+[exit 0]
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
++ diff research/work-items/RE-011-i3922-evm-rpc-server-macro/Cargo.toml research/work-items/RE-001-node115-rust-core-p02-alloy-serde/crate/Cargo.toml
+14c14
+< alloy-serde = "=2.6.1"
+---
+> alloy-serde = "=2.1.1"
+[exit 1]
++ diff -r research/work-items/RE-011-i3922-evm-rpc-server-macro/src research/work-items/RE-001-node115-rust-core-p02-alloy-serde/crate/src
+[exit 0]
++ bash research/work-items/RE-001-node115-rust-core-p02-alloy-serde/build.sh work/p02-al-a
+warning: field `0` is never read
+  --> src/lib.rs:65:19
+   |
+65 | pub struct Server(u64);
+   |            ------ ^^^
+   |            |
+   |            field in this struct
+   |
+   = help: consider removing this field
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `evm_rpc_api` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 3m 41s
+[exit 0]
++ bash research/work-items/RE-001-node115-rust-core-p02-alloy-serde/build.sh work/p02-al-b
+warning: field `0` is never read
+  --> src/lib.rs:65:19
+   |
+65 | pub struct Server(u64);
+   |            ------ ^^^
+   |            |
+   |            field in this struct
+   |
+   = help: consider removing this field
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `evm_rpc_api` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 46s
+[exit 0]
++ python3 research/work-items/RE-001-node115-rust-core-p02-alloy-serde/census.py --packet research/work-items/RE-001-node115-rust-core-p02-alloy-serde --write work/p02-al-a/release/deps
+('foundation', 'rust-alloc') 1 473
+('foundation', 'vendored-crates') 1 3412
+windows 2 bytes 3885 {'operand or attribution check': 1}
+[exit 0]
++ python3 research/work-items/RE-001-node115-rust-core-p02-alloy-serde/census.py --packet research/work-items/RE-001-node115-rust-core-p02-alloy-serde --verify --rebuild work/p02-al-b/release/deps
+verified 2 windows 3885 bytes 3563 raw-equal
+[exit 0]
++ sha256sum research/work-items/RE-001-node115-rust-core-p02-alloy-serde/bodies.bin research/work-items/RE-001-node115-rust-core-p02-alloy-serde/census.json
+757e612e0d1d8225e41a04da0c248943edc99dd69e5c2c15145b58d38818c52b  research/work-items/RE-001-node115-rust-core-p02-alloy-serde/bodies.bin
+394f36241ea0dbd00bb0786a6b644aaffe7c7bfee10ae09ca4e457f510044ab9  research/work-items/RE-001-node115-rust-core-p02-alloy-serde/census.json
+[exit 0]
++ census windows (start, bytes, raw-equal, operand classes, symbol)
+0x1e24f80 3412 3122 {'constant': 7, 'function': 36, 'got-external': 1, 'got-function': 16, 'jump-table': 1, 'plt-or-data': 8, 'relocated-data': 7} <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_map::<<<alloy_eip7702::auth_list::SignedAuthorization as serde_core::de::Deserialize>::deser
+0x23523d0 473 441 {'function': 1, 'got-function': 6, 'plt-or-data': 1} <alloc::vec::Vec<alloc::vec::Vec<ruint::Uint<128: usize, 2: usize>>> as alloc::vec::spec_from_iter::SpecFromIter<alloc::vec::Vec<ruint::Uint<128: usize, 2: usize>>, core::iter::adapters::map::Map<core
++ control: the same sources with the RE-011 lockfile (alloy-serde 2.6.1, alloy-tx-macros 2.6.1)
++ bash work/p02-al-ctl/build.sh work/p02-al-ctl/t
+warning: field `0` is never read
+  --> src/lib.rs:65:19
+   |
+65 | pub struct Server(u64);
+   |            ------ ^^^
+   |            |
+   |            field in this struct
+   |
+   = help: consider removing this field
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `evm_rpc_api` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 2m 48s
+[exit 0]
++ python3 research/work-items/RE-001-node115-rust-core-p02-alloy-serde/control.py work/p02-al-a/release/deps 3412 0x1e24f80 SignedAuthorization
+evm_rpc_api-796543094e546259 length 3412 relocation fields 76 differing bytes outside them 0 first []
+[exit 0]
++ python3 research/work-items/RE-001-node115-rust-core-p02-alloy-serde/control.py work/p02-al-ctl/t/release/deps 3412 0x1e24f80 SignedAuthorization
+evm_rpc_api-b29867084a434a64 length 3412 relocation fields 76 differing bytes outside them 32 first ['0x49d', '0x4ae', '0x4c6', '0x4c7', '0x4e5', '0x4f9']
+[exit 0]
++ the 11373-byte TransactionRequest map reader 0x1e26230 is not reproduced: longest TransactionRequest deserialize_map in this build
+0
+11359

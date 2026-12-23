@@ -1,0 +1,46 @@
+RE-012-node115-i11361-pair-b | sh research/work-items/RE-012-node115-i11361-pair-b/replay.sh
+Linux x86_64
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777  tools/elf_index.py
+26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73  tools/fde_extents.py
+python3 -B research/work-items/RE-012-node115-i11361-pair-b/source.py
+Rust source base 898dd468d26a28d03d3d8bd0a01dc2da3c948a75
+e02a8a679cbd9bf98b18ae2dbc7ad3da7d861df220b1378a76a4350020a11222 src/hl-node/tests/evm_rpc_synchronized_ops_w2.rs
+W2 {"jsonrpc":"2.0","id":14,"method":"eth_getBlockByNumber","params":["0x19",true]}
+5c085c46e92ff96db810063cd6a5c3fc1430ef02d8ebf8bf2e6528c8245256bc src/bincode-fork/Cargo.lock
+7092865758776c2d652f1b0856a95b0e84c63a9654708e53dd3847aa53cad21b src/node115-block-number-text/src/lib.rs
+e3471e97797c7adfa40103427054e496742295e09dba01f1f222b31d79dd0dd0 src/evm-rpc/src/handlers.rs
+03c7971f5822926f91fcce0748ac76ab76bee536273bd69746320fc705898834 src/hl-node/src/engine.rs
+7e2550c251be0d03493f3828ae744e1f9f82d143b0ea3ec50c7e090ee1bde21d src/hl-node/src/http_server.rs
+ad7a62f412f98826fc5e1fd903a312eb1d010d7ecfbd6790b4b6b874a09b2e1b src/hl-node/src/evm_blocks.rs
+f67244d62943286270ae09a4f926320684e4b25e36d384ef6fb22779e7b84bf2 src/hl-node/src/ledgers.rs
+63ecb6910b26bf743d8dfb866267532a7e11baf30cf4597b0eff039519a06e96 src/hl-node/src/http_server/evm_rpc_views.rs
+selected.rs 84a6a8db5e3e9d1489d957c1b9432054bed978034de82af23ad66163056b6ed8
+evm_blocks.bin 303 0250f014459d335bed51164e4f48489ac89264486dac24910ea7b16a6ab756b2
+canonical decode == input, truncation and trailing byte rejected, missing height 22 absent
+6 populated cases match evm-rpc mirror in each process
+write/read processes identical d483f8a2566bf7b8e4a8884add091b711dfd83d629676a7e2e9a88dbe00b51d2
+python3 -B research/work-items/RE-012-node115-i11361-pair-b/verify.py
+RE-012-node115-i11361-pair-b a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+FDEs 15 registry extent+hash 14 projector checked separately
+empty vector "uncles":[]
+fee present hash parentHash sha3Uncles miner stateRoot transactionsRoot receiptsRoot logsBloom difficulty number gasLimit gasUsed timestamp extraData mixHash nonce baseFeePerGas size uncles transactions
+MISMATCH 0x19 false missing 12 of 20
+MISMATCH 0x19 true missing 12 of 20
+MISMATCH latest false missing 12 of 20
+MISMATCH latest true missing 12 of 20
+MISMATCH 0x0 false missing 12 of 20
+MISMATCH 0x0 true missing 12 of 20
+missing sha3Uncles miner stateRoot transactionsRoot receiptsRoot logsBloom difficulty extraData mixHash nonce size uncles
+source order number hash parentHash timestamp gasLimit gasUsed baseFeePerGas transactions
+REJECT uncles -> unclez at 601e4d
+REJECT 0x25383bf 4c8b6610 -> 4c8b6608 mov r12, qword ptr [rsi + 8]
+REJECT 0x25383e0 7462 -> 7562 jne 0x2538444
+REJECT 0x1720f28 48c784242805000001000000 -> 48c784242805000000000000 mov qword ptr [rsp + 0x528], 0
+source controls: null fills the name only, [] matches the fragment, 11 other keys still missing
+{"populated_cases": 6, "populated_key_mismatches": 6, "present_fee_keys": 20, "shared_keys": 8, "absent_keys": ["sha3Uncles", "miner", "stateRoot", "transactionsRoot", "receiptsRoot", "logsBloom", "difficulty", "extraData", "mixHash", "nonce", "size", "uncles"], "pending_null": 2, "identity_claim": false}
+691a5b525d0a6af17d82179b7abfcf20648bcaa0f9cebf325bbd59f3142daa28  work/i11361-pair-b/target.txt
+d483f8a2566bf7b8e4a8884add091b711dfd83d629676a7e2e9a88dbe00b51d2  work/i11361-pair-b/payloads.tsv
