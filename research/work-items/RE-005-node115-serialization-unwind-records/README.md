@@ -47,7 +47,11 @@
    (shared-blob, shared.rs, 13 of 14), `0x582b520` (greeting-hash, greeting.rs, 13 of 15), and with the u64 probe
    `0x27073e0` (client-specialization, client.rs, 14 of 15) and `0x4fbad90` (client-owners, client.rs, 14 of 15). Where
    the codec stays last (0x2702610, 0x27073e0, 0x4fbad90) the extra FDE moves its end to an 8-aligned offset, so
-   no nop is added. Probes that did not help (other files, an appended pub fn, other probe shapes) are not kept.
+   no nop is added. Mode `inplace` (for packets whose script checks registry evidence paths, which fail in the
+   mirror) gives three more: `0x2a01300` (vec-writer-twins, the u64 probe inside `mod entry` of chunks.rs, FDE 5 of
+   6), `0x2cd9710` (u8x2048-inline-usize-pair-decode, the u64 probe inside `mod msg` of main.rs: the codec was
+   alone in its codegen unit and is now FDE 0 of 2) and `0x5821940` (evmkvs-decode-from-slice, a second instance
+   `decode_from_slice::<u64, Configuration>` in main, FDE 7 of 8). Probes that did not help (other files, an appended pub fn, other probe shapes) are not kept.
 
 All output is in [offline.log](offline.log).
 
@@ -55,17 +59,17 @@ All output is in [offline.log](offline.log).
 
 | Result | Codecs | Code bytes |
 | --- | ---: | ---: |
-| **equal** | **171** | **88,316** |
-| equal except end-of-object padding | 10 | 6,216 |
+| **equal** | **174** | **89,563** |
+| equal except end-of-object padding | 7 | 4,969 |
 | call-site ranges differ (same landing pads) | 11 | 6,897 |
 | total | 192 | 101,429 |
 
 Every codec has at least one compiled candidate with its code.
 
-- 148 of the 192 had no RE-002 result; here 134 of them are equal, 6 differ only by padding and 8 in
+- 148 of the 192 had no RE-002 result; here 135 of them are equal, 5 differ only by padding and 8 in
   call-site ranges.
 - Of the 44 with an RE-002 result, 41 agree. The other three differ only between `equal` and `padding`
-  (`0x2cd7ca0` and `0x5821430` equal here, `0x5821940` equal in RE-002): which FDE is last in its object
+  (`0x2cd7ca0`, `0x2cd9710` and `0x5821430` equal here, padding in RE-002): which FDE is last in its object
   depends on the harness, not on the record.
 - No codec differs in the call frame program, CIE or personality beyond padding.
 - `call-site-ranges`: `0x232be90 0x232c140 0x232c3c0 0x232c5f0 0x232c8a0 0x232cb60 0x232cd90 0x232cfe0
@@ -79,19 +83,19 @@ Every codec has at least one compiled candidate with its code.
 
 ## Open for the gate
 
-- 10 padding rows (22 before the variants): equal records in the wrong position in their
-  object. [padding.py](padding.py) (table in [padding.tsv](padding.tsv)) shows the direction for all 10: the compiled program is the #115 program plus four
+- 7 padding rows (22 before the variants): equal records in the wrong position in their
+  object. [padding.py](padding.py) (table in [padding.tsv](padding.tsv)) shows the direction for all 7: the compiled program is the #115 program plus four
   `DW_CFA_nop` bytes and every other field is equal, so each codec was the last FDE of its harness object. In
-  node #115 none of the 10 is last in its object: between 286 and 13,970 FDEs of the same object follow it (counted
+  node #115 none of the 7 is last in its object: between 360 and 13,970 FDEs of the same object follow it (counted
   up to the next #115 FDE that has the end-of-object padding). Observation: the padding is a property of where
   the harness object ends, not of the record. [lastfde.py](lastfde.py) is a toolchain control for that mechanism:
   with the installed rustc 1.95.0 one function compiled alone and compiled followed by a second function has equal
   code and equal unwind fields except the program, which is exactly four `DW_CFA_nop` bytes longer when its FDE is
   last; in both objects every FDE but the last ends 4-aligned in `.eh_frame` and the last ends 8-aligned. The
-  control shows the rule. [position.py](position.py) shows it holds in the 10 harness rows: in the 9 objects that
+  control shows the rule. [position.py](position.py) shows it holds in the 7 harness rows: in the 6 objects that
   collect.py rebuilt (same SHA-256 prefixes as results.tsv), the FDE of each padding codec is the last FDE of its
-  object and the only padded one ([positions.tsv](positions.tsv)). For these 10, a variant harness with a later
-  function in the same object, which would show the records equal directly (as variant.py does for twelve), was
+  object and the only padded one ([positions.tsv](positions.tsv)). For these 7, a variant harness with a later
+  function in the same object, which would show the records equal directly (as variant.py does for fifteen), was
   not built yet. Whether such rows count as equal stays a gate decision.
 - 11 call-site-range rows.
 
