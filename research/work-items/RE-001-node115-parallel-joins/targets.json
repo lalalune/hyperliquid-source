@@ -1,0 +1,45 @@
+{
+ "shard": "research/byte-windows/parallel-joins.json",
+ "targets": [
+  {
+   "start": "0x2a03d80",
+   "label": "rayon vec::IntoIter::drive_unindexed over 8-byte ids",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "u4/ids-ab47c4f026e0d681.ids.1db966c1c3c3ff6b-cgu.0.rcgu.o",
+   "symbol": "_ZN79_$LT$rayon..vec..IntoIter$LT$T$GT$$u20$as$u20$rayon..iter..ParallelIterator$GT$15drive_unindexed17h06ff98099601eacdE"
+  },
+  {
+   "start": "0x544d9f0",
+   "label": "rayon_core join_context closure on a worker, 48-byte rows with vectors of 152-byte elements",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "u3/wide-e2f3da8a3f4fcccb.wide.743c639adb429eb5-cgu.2.rcgu.o",
+   "symbol": "_ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$17h8bf402f45881b41cE"
+  },
+  {
+   "start": "0x544e4b0",
+   "label": "rayon_core join_context closure on a worker, 48-byte rows with vectors of 16-byte elements",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "u3/pairs-94b29a170bf6a13c.pairs.42337e85941da778-cgu.2.rcgu.o",
+   "symbol": "_ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$17hfb0bf8adbe0f0256E"
+  },
+  {
+   "start": "0x544ea00",
+   "label": "rayon_core join_context closure on a worker, 48-byte rows with vectors of 152-byte elements",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "u3/wide-e2f3da8a3f4fcccb.wide.743c639adb429eb5-cgu.2.rcgu.o",
+   "symbol": "_ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$17h8bf402f45881b41cE"
+  },
+  {
+   "start": "0x5450760",
+   "label": "rayon_core join_context closure on a worker, 48-byte rows with vectors of 16-byte elements",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "u3/pairs-94b29a170bf6a13c.pairs.42337e85941da778-cgu.2.rcgu.o",
+   "symbol": "_ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$17hfb0bf8adbe0f0256E"
+  }
+ ]
+}

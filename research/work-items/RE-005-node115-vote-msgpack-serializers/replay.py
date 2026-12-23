@@ -1,4 +1,4 @@
-"""RE-005 #3912. Match the MessagePack serializers of the two vote actions of #115."""
+"""RE-005 #3912. Match the MessagePack and JSON serializers of the two vote actions of #115."""
 import argparse
 import importlib.util
 import json
@@ -14,10 +14,12 @@ require, digest, SHA = readers.require, readers.digest, readers.SHA
 
 NAMED, OWNED = "<&mut FallibleWriter>", "<Vec<u8>, StructMapConfig<DefaultConfig>>"
 ACTION = "<%s as Serialize>::serialize::<TaggedSerializer<&mut Serializer%s>>"
+COMPACT, PRETTY = "<&mut Vec<u8>>", "<&mut Vec<u8>, PrettyFormatter>"
 GLOBAL, VALIDATOR = "VoteGlobalAction", "ValidatorL1VoteAction"
 ENTRY = "<MaybeUnknownLengthCompound<&mut FallibleWriter, DefaultConfig> as SerializeMap>::serialize_entry::<str, %s>"
 # Address, build, function.
-PLACES = [(0x41b3f80, "third", ENTRY % "Hip3CrossMarginTradingMode"),
+PLACES = [(0x262a280, "json", "<TaggedSerializer<&mut Serializer%s> as Serializer>::serialize_newtype_variant::<Title>" % COMPACT),
+          (0x41b3f80, "third", ENTRY % "Hip3CrossMarginTradingMode"),
           (0x41b4950, "third", ENTRY % "Option<Text>"),
           (0x41b7fb0, "third", ENTRY % "Option<Window>"),
           (0x41b8e90, "third", ENTRY % "Option<ValidatorL1VoteAction>"),
@@ -26,7 +28,9 @@ PLACES = [(0x41b3f80, "third", ENTRY % "Hip3CrossMarginTradingMode"),
           (0x46cde00, "second", ACTION % (VALIDATOR, OWNED)),
           (0x46d0470, "second", ACTION % (VALIDATOR, NAMED)),
           (0x50cd9b0, "third", ACTION % (VALIDATOR, NAMED)),
-          (0x50d0cc0, "third", ACTION % (VALIDATOR, OWNED))]
+          (0x50d0cc0, "third", ACTION % (VALIDATOR, OWNED)),
+          (0x50cee10, "json", ACTION % (VALIDATOR, PRETTY)),
+          (0x50d20a0, "json", ACTION % (VALIDATOR, COMPACT))]
 
 
 def tables(objects, role):
@@ -49,19 +53,42 @@ def tables(objects, role):
     return dict(lsda=objects.data(f, lsda).hex(), frame=data[start+21:end].hex())
 
 
+def copies(objects, role):
+    """Which copy each call goes to, for callees that the build compiled more than once."""
+    names, calls = {}, {}
+    for f in objects.files:
+        for s in f["symbols"]:
+            if s["st_info"]["type"] == "STT_FUNC" and s["st_info"]["bind"] == "STB_GLOBAL" and s["st_shndx"] != "SHN_UNDEF":
+                names.setdefault(objects.role(f, s), set()).add(s.name)
+    (f, s), = [(f, s) for f in objects.files for s in f["symbols"]
+               if s["st_info"]["type"] == "STT_FUNC" and s["st_shndx"] != "SHN_UNDEF" and objects.role(f, s) == role]
+    for offset, r in f["relocs"][s["st_shndx"]].items():
+        callee = f["symbols"][r["r_info_sym"]]
+        if callee.name and callee["st_info"]["type"] in ("STT_FUNC", "STT_NOTYPE"):
+            known = names.get(objects.role(f, callee), ())
+            if len(known) > 1 and callee.name in known:
+                calls[str(offset - s["st_value"])] = [objects.role(f, callee), sorted(known).index(callee.name)]
+    return calls
+
+
 def extract(directory):
     out = []
-    for kind in ("second", "third"):
+    for kind in ("second", "third", "json"):
         objects = readers.Objects(directory / kind / "objects")
         rows = list(objects.functions())
         sizes = {}
         for m in rows:
             sizes.setdefault(m["role"], set()).add(len(m["body"])//2)
+        first = len(out)
         for _, _, role in filter(lambda p: p[1] == kind, PLACES):
             m, = [m for m in rows if m["role"] == role]
             called = {f["role"] for f in m["fields"] if "role" in f}
-            out.append(dict(m, kind=kind, **tables(objects, role),
+            out.append(dict(m, kind=kind, copies=copies(objects, role), **tables(objects, role),
                             callee_sizes={r: sorted(sizes[r]) for r in sorted(called) if r in sizes}))
+        # Of interest only where these functions use more than one copy.
+        used = {(name, n) for m in out[first:] for name, n in m["copies"].values()}
+        for m in out[first:]:
+            m["copies"] = {at: [name, n] for at, (name, n) in m["copies"].items() if sum(u[0] == name for u in used) > 1}
     require(not any("unread" in f for m in out for f in m["fields"]), "every constant is read")
     return out
 
@@ -89,7 +116,7 @@ def target_tables(image, start):
 def replay(models, image=None):
     image, by_role = image or readers.Image(), {(m["kind"], m["role"]): m for m in models}
     require(len(by_role) == len(models), "one model for each function")
-    records, callee = [], {}
+    records, callee, apart = [], {}, {}
     for start, kind, role in PLACES:
         m = by_role[kind, role]
         size = len(m["body"])//2
@@ -97,6 +124,12 @@ def replay(models, image=None):
         code = image.read(start, size, ".text")
         edges = readers.match(m, code, start, image)
         require(edges is not None, f"match of {start:#x}")
+        several = {name for name, _ in m["copies"].values()}
+        edges = [(name, dest) for name, dest in edges if name not in several]
+        for at, (name, n) in m["copies"].items():
+            dest = start + int(at) + 4 + struct.unpack_from("<i", code, int(at))[0]
+            edges.append((f"{name} (copy {n} of build {kind})", dest))
+            apart.setdefault((readers.crate(start), kind, name), {}).setdefault(n, set()).add(dest)
         for name, dest in edges:
             callee.setdefault((readers.crate(start), name), set()).add(dest)
         lsda, frame = target_tables(image, start)
@@ -109,11 +142,12 @@ def replay(models, image=None):
                             raw_equal=sum(a == b for a, b in zip(code, bytes.fromhex(m["body"]))),
                             outside=size-len(fixed)))
     require(all(len(v) == 1 for v in callee.values()), "one place for each callee")
+    require(all(len(set().union(*v.values())) == len(v) for v in apart.values()), "another place for each copy")
     for start, _, role in PLACES:
         require(callee.get((readers.crate(start), role), {start}) == {start}, "calls between the functions")
     calls = []
     for (crate, role), (dest,) in sorted((k, tuple(v)) for k, v in callee.items()):
-        size = {n for m in models for n in m["callee_sizes"].get(role, ())}
+        size = {n for m in models for n in m["callee_sizes"].get(role.split(" (copy ")[0], ())}
         # A PLT entry has no frame record of its own.
         calls.append(dict(crate=crate, role=role, target=dest, compiled_sizes=sorted(size),
                           size=image.fdes[dest]-dest if dest in image.fdes else None))
