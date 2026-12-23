@@ -1,0 +1,30 @@
+--- a/l/src/book.rs
++++ b/l/src/book.rs
+@@ -49,2 +49,4 @@
+ #[inline(never)] fn queue_is_empty(queue: &std::collections::VecDeque<PriorityDequeEntry>) -> bool { queue.is_empty() }
++/// The test is also used by address, so it keeps its own signature.
++#[used] static QUEUE_TEST: fn(&std::collections::VecDeque<PriorityDequeEntry>) -> bool = queue_is_empty;
+ #[derive(Ser, PartialEq)] #[serde(bound = "")] pub struct Level<M: Market> {
+@@ -97,3 +100,3 @@
+ }
+-#[derive(Ser, PartialEq)] pub struct PerpData { #[serde(rename = "n")] pub ntls: SideMap<Ntl>, #[serde(rename = "s")] pub szs: SideMap<Sz>, #[serde(rename = "P", skip_serializing_if = "is_default")] pub position: Szi, #[serde(rename = "p")] pub px: Px, #[serde(rename = "l")] pub leverage: exch::RawLeverage }
++#[derive(Ser, PartialEq)] pub struct PerpData { #[serde(rename = "n", skip_serializing_if = "is_default")] pub ntls: SideMap<Ntl>, #[serde(rename = "s", skip_serializing_if = "is_default")] pub szs: SideMap<Sz>, #[serde(rename = "P", skip_serializing_if = "is_default")] pub position: Szi, #[serde(rename = "p")] pub px: Px, #[serde(rename = "l")] pub leverage: exch::RawLeverage }
+ #[derive(Ser, PartialEq)] pub struct UserData { #[serde(skip_serializing_if = "is_default")] pub a: SeqMap<Perp, PerpData>, #[serde(skip_serializing_if = "is_default")] pub e: Ntl }
+@@ -104,3 +107,3 @@
+     all::<SpotUserState>();
+-    all::<OrderCore<PerpMarket>>();
++    all::<OrderCore<PerpMarket>>(); all::<Again<OrderCore<PerpMarket>>>();
+     all::<UserData>();
+--- a/l/src/spot.rs
++++ b/l/src/spot.rs
+@@ -84,2 +84,2 @@
+ #[derive(Ser)] pub enum UserAssets { Set(L1Map<CValidator, small::LatestValue<UnvalidatedCollection<BTreeSet<u32>>>>), Other(UnvalidatedCollection<BTreeSet<u32>>), Users(UnvalidatedCollection<Vec<H160>>) }
+-pub fn run() { all::<Schedules>(); all::<GlobalVotes>(); all::<Range>(); all::<UnvalidatedCollection<BTreeSet<u32>>>(); all::<L1Map<ProposalId, Proposal>>(); all::<Again<Proposal>>(); all::<Again<Range>>(); all::<Again<UnvalidatedCollection<BTreeSet<u32>>>>(); all::<Again<L1Map<User, f64>>>(); all::<UserAssets>(); all::<exch::Hip3BackstopLiquidatorState>(); all::<Exchange>(); all::<IpOverrides>(); all::<Option<FeeRateMap>>(); }
++pub fn run() { all::<Schedules>(); all::<GlobalVotes>(); all::<Range>(); all::<UnvalidatedCollection<BTreeSet<u32>>>(); all::<L1Map<ProposalId, Proposal>>(); all::<Again<Proposal>>(); all::<Again<UserUsd>>(); all::<Again<Withdrawal>>(); all::<Again<RetiredSigner>>(); all::<Again<ScheduledCancel>>(); all::<Again<UnvalidatedCollection<Vec<H160>>>>(); all::<Again<Range>>(); all::<Again<UnvalidatedCollection<BTreeSet<u32>>>>(); all::<Again<L1Map<User, f64>>>(); all::<UserAssets>(); all::<exch::Hip3BackstopLiquidatorState>(); all::<Exchange>(); all::<IpOverrides>(); all::<Option<FeeRateMap>>(); }
+--- a/l/src/votes.rs
++++ b/l/src/votes.rs
+@@ -71,3 +71,3 @@
+ /// One value for each of the two sides.
+-#[derive(Ser, PartialEq, Eq, PartialOrd, Ord)] pub struct SideMap<T>(pub [T; 2]);
++#[derive(Ser, PartialEq, Eq, PartialOrd, Ord, Default)] pub struct SideMap<T>(pub [T; 2]);
+ type SideNames = SideMap<UnvalidatedString>;
