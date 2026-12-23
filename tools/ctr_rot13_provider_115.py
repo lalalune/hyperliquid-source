@@ -66,6 +66,58 @@ REGISTRY = {
     "ROT13": {"factory": 0x5FF7120, "paired": 0x5FEFAB0},
 }
 
+def _pinned(name, expected):
+    # DEFAULT_BLOCK_SIZE is the ROT13 block size 32,
+    # TEST_SUFFIX the ://test gate the CTR factory
+    # 0x5ff6d60 builds the ROT13 provider on,
+    # ROT13_GROUP_NAME/MAP and CIPHER_GROUP_NAME/
+    # MAP the registered option groups and their
+    # static maps, WRAPPER_SIZE/PROVIDER_SIZE the
+    # 0x38 in-place wrapper and 0x30 provider,
+    # VTABLE_* the in-place/CTR/Configurable/
+    # ROT13 vptrs, DTOR_CTR the base deleting
+    # destructor the inline destroy compares
+    # against, MAP_ENTRIES the option entries and
+    # REGISTRY the factory registry spellings:
+    # rebound or mutated in place, the gate built
+    # the ROT13 provider for a plain spec (or the
+    # empty holder for a test spec), another
+    # vptr/size/destructor was spelled, or a
+    # derived destructor ran as the base one.
+    # (MAP_ENTRIES/REGISTRY are plain mutable
+    # dicts; the names were not checked either.)
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('DEFAULT_BLOCK_SIZE', 32)
+    _pinned('TEST_SUFFIX', '://test')
+    _pinned('ROT13_GROUP_NAME', 'ROT13BlockCipherOptions')
+    _pinned('ROT13_GROUP_MAP', 0x65052C0)
+    _pinned('CIPHER_GROUP_NAME', 'Cipher')
+    _pinned('CIPHER_GROUP_MAP', 0x6505280)
+    _pinned('WRAPPER_SIZE', 0x38)
+    _pinned('PROVIDER_SIZE', 0x30)
+    _pinned('VTABLE_INPLACE', 0x64D0160)
+    _pinned('VTABLE_CTR', 0x64CFFB0)
+    _pinned('VTABLE_CONFIG', 0x64D3430)
+    _pinned('VTABLE_ROT13', 0x64CFEA0)
+    _pinned('DTOR_CTR', 0x5FF30B0)
+    _pinned('MAP_ENTRIES', {105927360: {'block_size': {'type': 22,
+                            'verification': 1,
+                            'flags': 1024,
+                            'offset': 0}},
+ 105927296: {'cipher': {'type': 22,
+                        'verification': 1,
+                        'flags': 1024,
+                        'offset': 0}}})
+    _pinned('REGISTRY', {'1://test': {'factory': 100624896, 'paired': 100596352},
+ 'CTR': {'factory': 100625760, 'paired': 100596304},
+ 'ROT13': {'factory': 100626720, 'paired': 100596400}})
+
+
+
 def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
     # A native field read exactly: bool/float spellings never alias,
     # wide values wrap to the field width.
@@ -177,6 +229,7 @@ class CTREncryptionProvider:
 
 def build_rot13_wrapper(block_size=DEFAULT_BLOCK_SIZE):
     """Mirror the wrapper construction shared by both factories."""
+    _pinned_constants()
     wrapper = InplaceRot13Control(block_size)
     # The factory registers ROT13BlockCipherOptions on the in-place cipher.
     group = {
@@ -190,6 +243,7 @@ def build_rot13_wrapper(block_size=DEFAULT_BLOCK_SIZE):
 
 def init_provider(cipher_ptr):
     """Mirror 0x5ff6880: build the 0x30-byte provider around a shared_ptr."""
+    _pinned_constants()
     return CTREncryptionProvider(cipher_ptr)
 
 
@@ -200,6 +254,7 @@ def destroy_provider(provider):
     destructor (anything other than 0x5ff30b0) is called instead of the
     inline steps.
     """
+    _pinned_constants()
     trace = []
     if provider is None:
         return trace
@@ -271,6 +326,7 @@ def create_provider_1_test(out_slot):
     handoff to 0x5ff6880, and the out-slot swap. The factory's own
     wrapper reference is released after the handoff.
     """
+    _pinned_constants()
     wrapper, group = build_rot13_wrapper()
     mine = SharedPtr(wrapper.cipher, wrapper)
     provider = init_provider(mine.copy())
@@ -292,6 +348,7 @@ def ends_with_test(spec):
     # (True for "CTR", False for "x://test"), building the ROT13
     # provider for a spec that never carried the suffix, or the
     # empty holder for one that did.
+    _pinned_constants()
     if type(spec) is not str:
         raise ValueError("spec must be exact text")
     return spec.endswith(TEST_SUFFIX)
