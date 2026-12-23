@@ -1,5 +1,5 @@
 //! DelayedAction JSON framing at node #115 VA 0x1f5ab90.
-//! The caller supplies key and child readers and handles recursion limits.
+//! The caller supplies key and child readers.
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Field {
@@ -20,7 +20,7 @@ const ORDER: [Field; 6] = [
     Field::Broadcaster,
 ];
 
-/// Error discriminants passed to 0x1d75420 by the two delimiter helpers.
+/// Error discriminants passed to the JSON syntax error constructors.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u8)]
 pub enum Syntax {
@@ -30,9 +30,12 @@ pub enum Syntax {
     ExpectedColon = 6,
     ExpectedComma = 7,
     ExpectedObjectComma = 8,
+    ExpectedIdent = 9,
+    ExpectedValue = 10,
     KeyMustBeString = 0x11,
     TrailingComma = 0x15,
     TrailingCharacters = 0x16,
+    RecursionLimit = 0x18,
 }
 
 #[derive(Debug, Eq, PartialEq)]
@@ -377,4 +380,163 @@ mod object_tests {
             );
         }
     }
+}
+
+/// None disables depth checks. A zero counter at entry is outside the
+/// normal reader contract (checked subtraction failure in the target).
+pub type Depth = Option<std::num::NonZeroU8>;
+
+#[derive(Debug, Eq, PartialEq)]
+pub enum EnvelopeError<E, U = u8> {
+    Syntax(Syntax),
+    /// Native invalid-type handling is delegated at 0x1f5be96.
+    UnexpectedInput(U),
+    Sequence(Error<E>),
+    Object(ObjectError<E>),
+}
+
+/// Read one DelayedAction container. Pass the reduced budget by value so
+/// siblings share the same allowance. Values in arrays start at the first
+/// non-space byte, while map values start immediately after the colon.
+/// The caller decodes quoted keys and consumes or skips one value per call.
+pub fn read_envelope<'a, E>(
+    input: &'a [u8],
+    depth: Depth,
+    key: impl FnMut(&'a [u8]) -> Result<(std::borrow::Cow<'a, [u8]>, usize), E>,
+    mut value: impl FnMut(Option<Field>, &'a [u8], Depth) -> Result<usize, E>,
+) -> Result<&'a [u8], EnvelopeError<E>> {
+    use EnvelopeError::{Syntax as Bad, UnexpectedInput};
+    let (opener, rest) = skip_space(input)
+        .split_first()
+        .ok_or(Bad(Syntax::EofInValue))?;
+    if !matches!(opener, b'[' | b'{') {
+        return Err(UnexpectedInput(*opener));
+    }
+    let nested = match depth {
+        None => None,
+        Some(n) => Some(std::num::NonZeroU8::new(n.get() - 1).ok_or(Bad(Syntax::RecursionLimit))?),
+    };
+    if *opener == b'[' {
+        read_sequence(rest, |field, s| value(Some(field), s, nested))
+            .map_err(EnvelopeError::Sequence)
+    } else {
+        read_map(rest, key, |field, s| value(field, s, nested)).map_err(EnvelopeError::Object)
+    }
+}
+
+#[cfg(test)]
+mod envelope_tests {
+    use super::*;
+    use std::{borrow::Cow, num::NonZeroU8};
+
+    #[test]
+    fn siblings_keep_the_same_budget_and_return_suffix() {
+        for s in [
+            &b" \t[0,0,0,0,0,0]!"[..],
+            &br#"{"user":0,"action":0,"id":0,"is_frontend":0,"expires_after":0,"broadcaster":0}!"#
+                [..],
+        ] {
+            let mut seen = Vec::new();
+            let tail = read_envelope(
+                s,
+                NonZeroU8::new(2),
+                |s| {
+                    let end = 1 + s[1..].iter().position(|b| *b == b'"').unwrap();
+                    Ok::<_, ()>((Cow::Borrowed(&s[1..end]), end + 1))
+                },
+                |field, rest, depth| {
+                    assert_eq!(depth, NonZeroU8::new(1));
+                    assert_eq!(rest[0], b'0');
+                    seen.push(field.unwrap());
+                    Ok(1)
+                },
+            );
+            assert_eq!(tail, Ok(&b"!"[..]));
+            assert_eq!(seen, ORDER);
+        }
+    }
+
+    #[test]
+    fn nested_limit_reaches_parent_as_child_error() {
+        let result = read_envelope(
+            b"[[]]",
+            NonZeroU8::new(2),
+            |_| panic!(),
+            |_, s, depth| {
+                read_envelope::<()>(s, depth, |_| panic!(), |_, _, _| panic!())
+                    .map(|tail| s.len() - tail.len())
+            },
+        );
+        assert_eq!(
+            result,
+            Err(EnvelopeError::Sequence(Error::Child(
+                Field::User,
+                EnvelopeError::Syntax(Syntax::RecursionLimit)
+            )))
+        );
+    }
+}
+
+/// Complete wrong-type literals or a handoff to a deeper scalar reader.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Unexpected {
+    Bool(bool),
+    Null,
+    StringReader,
+    NumberReader,
+}
+
+/// Like read_envelope, with the literal and fallback branches of 0x1d76fd0.
+/// A complete literal fails immediately, without checking a following separator.
+pub fn read_detailed<'a, E>(
+    input: &'a [u8],
+    depth: Depth,
+    key: impl FnMut(&'a [u8]) -> Result<(std::borrow::Cow<'a, [u8]>, usize), E>,
+    value: impl FnMut(Option<Field>, &'a [u8], Depth) -> Result<usize, E>,
+) -> Result<&'a [u8], EnvelopeError<E, Unexpected>> {
+    use EnvelopeError::{Object, Sequence, Syntax as Bad, UnexpectedInput as Wrong};
+    use Unexpected::*;
+    read_envelope(input, depth, key, value).map_err(|err| {
+        let first = match err {
+            Object(e) => return Object(e),
+            Sequence(e) => return Sequence(e),
+            Bad(e) => return Bad(e),
+            Wrong(b) => b,
+        };
+        let (word, kind): (&[u8], _) = match first {
+            b'f' => (b"false", Bool(false)),
+            b't' => (b"true", Bool(true)),
+            b'n' => (b"null", Null),
+            b'"' => return Wrong(StringReader),
+            b'-' | b'0'..=b'9' => return Wrong(NumberReader),
+            _ => return Bad(Syntax::ExpectedValue),
+        };
+        let token = skip_space(input);
+        if token.starts_with(word) {
+            Wrong(kind)
+        } else if word.starts_with(token) {
+            Bad(Syntax::EofInValue)
+        } else {
+            Bad(Syntax::ExpectedIdent)
+        }
+    })
+}
+
+#[test]
+fn literal_error_precedes_depth_or_suffix() {
+    use EnvelopeError::{Syntax as Bad, UnexpectedInput as Wrong};
+    let parse = |s: &'static [u8]| {
+        read_detailed::<()>(
+            s,
+            std::num::NonZeroU8::new(1),
+            |_| panic!(),
+            |_, _, _| panic!(),
+        )
+    };
+    assert_eq!(parse(b" \tfalseX"), Err(Wrong(Unexpected::Bool(false))));
+    assert_eq!(parse(b"null]"), Err(Wrong(Unexpected::Null)));
+    assert_eq!(parse(b"tru"), Err(Bad(Syntax::EofInValue)));
+    assert_eq!(parse(b"trX"), Err(Bad(Syntax::ExpectedIdent)));
+    assert_eq!(parse(b"True"), Err(Bad(Syntax::ExpectedValue)));
+    assert_eq!(parse(b"["), Err(Bad(Syntax::RecursionLimit)));
 }

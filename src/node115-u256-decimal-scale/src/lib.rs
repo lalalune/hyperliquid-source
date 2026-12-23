@@ -94,3 +94,42 @@ impl ScaledRow {
         true
     }
 }
+
+/// The last date could not be shifted back by the queue span.
+/// Native callers enter the NaiveDate overflow path before taking pending.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DateOverflow;
+
+/// Deque path after a flagged credit. Dates are opaque native u32 words.
+/// The date hook models the nonzero return test at 0x2c73b00. A successful
+/// result contains the optional pair passed to the next asset loop.
+pub fn drain_credits(
+    asset: u64,
+    mode: u8,
+    pending: &mut u64,
+    entries: &mut std::collections::VecDeque<(u32, u64)>,
+    date_check: impl FnOnce(u32, i32) -> bool,
+    mut on_overflow: impl FnMut(),
+) -> Result<Option<(u64, u64)>, DateOverflow> {
+    if let Some(&(last, _)) = entries.back() {
+        let span = u32::try_from(entries.len() - 1).unwrap_or(0);
+        if span > 1 << 31 || !date_check(last, span.wrapping_neg() as i32) {
+            return Err(DateOverflow);
+        }
+    }
+
+    let mut total = std::mem::take(pending);
+    let (threshold, count) = if mode == 2 { (3, 2) } else { (38, 30) };
+    if entries.len() >= threshold {
+        for _ in 0..count {
+            let (date, value) = entries.pop_front().unwrap();
+            if date != 0 {
+                total = total.checked_add(value).unwrap_or_else(|| {
+                    on_overflow();
+                    u64::MAX
+                });
+            }
+        }
+    }
+    Ok((total != 0).then_some((asset, total)))
+}

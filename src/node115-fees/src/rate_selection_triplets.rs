@@ -185,14 +185,15 @@ fn ce_from_days(days: i64) -> Option<(i32, u32)> {
     Some((year, cum + (d as u32)))
 }
 
-/// Compute `#115` `chrono::YearFlags` (`bit 3 = common`, bits `0..3` = prev Dec 31 weekday Mon=0..Sun=6).
+/// Compute `#115` `chrono::YearFlags` (`bit 3 = common`, bits `0..3` = prev Dec 31 weekday Tue=1..Sun=6, Mon=7).
 fn year_flags(year: i32) -> u32 {
     // 1970-01-01 is day 719_528 from 0000-01-01 and is Thursday (Mon=0 -> 3).
     // Therefore weekday(day) = (day - 719_528 + 3).rem_euclid(7) = (day + 5).rem_euclid(7).
     // Check: 2024-01-01 -> prev Dec 31 is 2023-12-31 (Sunday = 6); 2025-01-01 -> prev Dec 31 is Tue = 1.
     let jan1 = days_from_ce(year, 1).expect("year already range-checked");
     let prev_dec31 = jan1 - 1;
-    let wd = (prev_dec31 + 5).rem_euclid(7) as u32;
+    // The table at 0x46be3b has no zero weekday, including for Monday.
+    let wd = 1 + (prev_dec31 + 4).rem_euclid(7) as u32;
     let common_bit = if is_leap_year(year) { 0 } else { 0x8 };
     common_bit | wd
 }

@@ -206,6 +206,17 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
     let mut i = 0;
     while i < args.len() {
         let tok = args[i].as_ref();
+        // A pending value cannot absorb a separate short option. This
+        // command-only API has no help/version action, so those tokens
+        // follow the existing top-level flag error path.
+        if matches!(tok, "--chain" | "--key")
+            && let Some(next) = args.get(i + 1).map(AsRef::as_ref)
+            && starts_option_token(next)
+            && !next.starts_with("--")
+        {
+            i += 1;
+            continue;
+        }
         if tok == "--chain" {
             let val = args
                 .get(i + 1)
@@ -236,6 +247,11 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
             subcmd_idx = Some(i);
             break;
         } else {
+            if let Some(first) = tok.strip_prefix('-').and_then(|s| s.chars().next())
+                && !matches!(first, '-' | 'h' | 'V')
+            {
+                return Err(NodeError::Cli(unknown_short_reason(first)));
+            }
             return Err(NodeError::Cli(format!("unexpected top-level flag: {tok}")));
         }
     }

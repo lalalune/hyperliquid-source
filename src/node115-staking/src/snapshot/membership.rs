@@ -163,6 +163,7 @@ impl StakingView<'_> {
 
 /// History configuration at staking +0x70 and +0x78, independent of
 /// reward scheduling and of the per-row validator limit.
+#[derive(Clone, Copy)]
 pub struct HistoryPolicy {
     pub interval: u64,
     pub capacity: usize,

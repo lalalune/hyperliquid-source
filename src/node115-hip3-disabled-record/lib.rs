@@ -39,7 +39,7 @@ pub struct Record {
     pub m: bool,
 }
 
-/// The supported record is at most 174 bytes, including keys and framing.
+/// The state needs at most 174 bytes and the limits need at most 188.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Encoded {
     bytes: [u8; 192],
@@ -137,3 +137,9 @@ mod native;
 
 mod metadata;
 pub use metadata::Metadata;
+
+mod limits;
+pub use limits::encode_limits_from_metadata;
+
+mod schema;
+pub use schema::encode_schema_addresses;

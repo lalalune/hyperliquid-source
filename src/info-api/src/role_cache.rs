@@ -12,7 +12,7 @@ pub const BUSY_COUNT: u64 = 60;
 /// Calendar time in the node's field order, which is also its comparison order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct CalendarTime {
-    /// Packed calendar date; only its order and equality matter here.
+    /// Packed year, ordinal and year flags, in descending bit order.
     pub date: i32,
     pub second_of_day: u32,
     pub nanosecond: u32,
@@ -59,6 +59,23 @@ impl CalendarTime {
         Some((year << 13) | 16 | i32::from(flags))
     }
 
+    /// Expiry of a valid cached clock reading before the MAX fallback.
+    pub fn checked_expiry(self) -> Option<Self> {
+        // Positive whole seconds consume the leap-second marker (0x162aa0c).
+        let nanosecond = self.nanosecond % 1_000_000_000;
+        let total = self.second_of_day + FRESH_SECONDS;
+        let date = if total >= 86_400 {
+            self.next_date()?
+        } else {
+            self.date
+        };
+        Some(Self {
+            date,
+            second_of_day: total % 86_400,
+            nanosecond,
+        })
+    }
+
     fn same_hour(self, other: Self) -> bool {
         self.date == other.date && self.second_of_day / 3_600 == other.second_of_day / 3_600
     }
@@ -80,6 +97,11 @@ pub enum Admission<R> {
     Refresh {
         count: u64,
     },
+}
+
+/// Apply the node's two-minute reuse rule to valid packed calendar readings.
+pub fn admit_at<R>(cached: Option<CachedRole<R>>, now: CalendarTime) -> Admission<R> {
+    admit(cached, now, |time, _| time.checked_expiry())
 }
 
 /// Decides between the cached role and a refresh.
@@ -114,6 +136,59 @@ pub fn refreshed<R>(role: R, now: CalendarTime, count: u64) -> CachedRole<R> {
     }
 }
 
+/// Defined prefix of a cache value. The remaining seven bytes of the
+/// 48-byte native copy have no established meaning.
+pub type RoleRecord = [u8; 41];
+
+fn peeked(record: RoleRecord) -> Option<CachedRole<[u8; 21]>> {
+    // The miss branch at 0x2969f1a precedes all clock and count reads.
+    if record[20] == 5 {
+        return None;
+    }
+    Some(CachedRole {
+        count: u64::from_le_bytes(record[..8].try_into().unwrap()),
+        time: CalendarTime {
+            date: i32::from_le_bytes(record[8..12].try_into().unwrap()),
+            second_of_day: u32::from_le_bytes(record[12..16].try_into().unwrap()),
+            nanosecond: u32::from_le_bytes(record[16..20].try_into().unwrap()),
+        },
+        role: record[20..].try_into().unwrap(),
+    })
+}
+
+impl CachedRole<[u8; 21]> {
+    /// Fields assembled at 0x2a5d2d1..0x2a5d328 for the cache insert.
+    pub fn record(&self) -> RoleRecord {
+        let mut bytes = [0; 41];
+        bytes[..8].copy_from_slice(&self.count.to_le_bytes());
+        bytes[8..12].copy_from_slice(&self.time.date.to_le_bytes());
+        bytes[12..16].copy_from_slice(&self.time.second_of_day.to_le_bytes());
+        bytes[16..20].copy_from_slice(&self.time.nanosecond.to_le_bytes());
+        bytes[20..].copy_from_slice(&self.role);
+        bytes
+    }
+}
+
+/// User-role request on valid clocks and opaque 21-byte role values.
+/// The lookup represents tag 5 as Poll::Pending, never as a ready role.
+/// The caller supplies the request clock and the cache and state operations.
+pub async fn user_role<F: std::future::Future<Output = [u8; 21]>>(
+    key: [u8; 20],
+    now: CalendarTime,
+    peek: impl FnOnce([u8; 20]) -> RoleRecord,
+    lookup: impl FnOnce([u8; 20]) -> F,
+    update: impl FnOnce([u8; 20], RoleRecord),
+) -> [u8; 21] {
+    match admit_at(peeked(peek(key)), now) {
+        Admission::Reuse(role) => role,
+        Admission::Refresh { count } => {
+            let role = lookup(key).await;
+            update(key, refreshed(role, now, count).record());
+            role
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -124,16 +199,6 @@ mod tests {
             second_of_day,
             nanosecond,
         }
-    }
-
-    // Enough calendar for these tests: the packed date of the next day is one higher.
-    fn add(time: CalendarTime, seconds: u32) -> Option<CalendarTime> {
-        let total = time.second_of_day + seconds;
-        Some(at(
-            time.date + (total / 86_400) as i32,
-            total % 86_400,
-            time.nanosecond,
-        ))
     }
 
     fn entry(count: u64, time: CalendarTime) -> Option<CachedRole<&'static str>> {
@@ -154,55 +219,52 @@ mod tests {
 
     #[test]
     fn reuse_needs_more_than_sixty_requests() {
-        let time = at(1, 3_600, 5);
+        let time = at(0x14, 3_600, 5);
         for (count, expected) in [
             (60, Admission::Refresh { count: 60 }),
             (61, Admission::Reuse("agent")),
         ] {
-            assert_eq!(admit(entry(count, time), time, add), expected);
+            assert_eq!(admit_at(entry(count, time), time), expected);
         }
     }
 
     #[test]
     fn entry_expires_exactly_two_minutes_after_it_was_written() {
-        let cached = entry(61, at(1, 3_600, 5));
+        let cached = entry(61, at(0x14, 3_600, 5));
         assert_eq!(
-            admit(cached, at(1, 3_720, 4), add),
+            admit_at(cached, at(0x14, 3_720, 4)),
             Admission::Reuse("agent")
         );
-        for now in [at(1, 3_720, 5), at(1, 3_721, 0)] {
-            assert_eq!(admit(cached, now, add), Admission::Refresh { count: 61 });
+        for now in [at(0x14, 3_720, 5), at(0x14, 3_721, 0)] {
+            assert_eq!(admit_at(cached, now), Admission::Refresh { count: 61 });
         }
     }
 
     #[test]
     fn busy_entry_is_reused_across_midnight() {
-        let cached = entry(61, at(1, 86_390, 0));
+        let cached = entry(61, at(0x14, 86_390, 0));
         assert_eq!(
-            admit(cached, at(2, 109, 999_999_999), add),
+            admit_at(cached, at(0x24, 109, 999_999_999)),
             Admission::Reuse("agent")
         );
         assert_eq!(
-            admit(cached, at(2, 110, 0), add),
+            admit_at(cached, at(0x24, 110, 0)),
             Admission::Refresh { count: 0 }
         );
     }
 
     #[test]
     fn rollback_still_uses_expiry_and_count() {
-        let now = at(1, 3_600, 5);
+        let now = at(0x14, 3_600, 5);
         for (written, retained) in [
-            (at(1, 3_600, 6), 60),
-            (at(1, 3_700, 5), 60),
-            (at(1, 7_200, 5), 0),
-            (at(2, 0, 0), 0),
+            (at(0x14, 3_600, 6), 60),
+            (at(0x14, 3_700, 5), 60),
+            (at(0x14, 7_200, 5), 0),
+            (at(0x24, 0, 0), 0),
         ] {
+            assert_eq!(admit_at(entry(61, written), now), Admission::Reuse("agent"));
             assert_eq!(
-                admit(entry(61, written), now, add),
-                Admission::Reuse("agent")
-            );
-            assert_eq!(
-                admit(entry(60, written), now, add),
+                admit_at(entry(60, written), now),
                 Admission::Refresh { count: retained }
             );
         }
@@ -210,28 +272,40 @@ mod tests {
 
     #[test]
     fn count_is_kept_only_within_the_same_date_and_hour() {
-        let cached = entry(7, at(1, 7_199, 0));
+        let cached = entry(7, at(0x14, 7_199, 0));
         for (now, count) in [
-            (at(1, 3_600, 0), 7),
-            (at(1, 7_199, 9), 7),
-            (at(1, 7_200, 0), 0),
-            (at(2, 7_199, 0), 0),
+            (at(0x14, 3_600, 0), 7),
+            (at(0x14, 7_199, 9), 7),
+            (at(0x14, 7_200, 0), 0),
+            (at(0x24, 7_199, 0), 0),
         ] {
-            assert_eq!(admit(cached, now, add), Admission::Refresh { count });
+            assert_eq!(admit_at(cached, now), Admission::Refresh { count });
         }
     }
 
     #[test]
     fn unrepresentable_expiry_counts_as_the_last_time() {
         let time = at(CalendarTime::MAX.date, 86_399, 0);
+        assert_eq!(admit_at(entry(61, time), time), Admission::Reuse("agent"));
         assert_eq!(
-            admit(entry(61, time), time, |_, _| None),
-            Admission::Reuse("agent")
-        );
-        assert_eq!(
-            admit(entry(61, time), CalendarTime::MAX, |_, _| None),
+            admit_at(entry(61, time), CalendarTime::MAX),
             Admission::Refresh { count: 61 }
         );
+    }
+
+    #[test]
+    fn leap_second_at_year_end_normalizes_before_comparison() {
+        let written = at((366 << 4) | 4, 86_399, 1_000_000_007);
+        let expiry = at((1 << 13) | 0x1e, 119, 7);
+        assert_eq!(written.checked_expiry(), Some(expiry));
+        let hit = entry(61, written);
+        assert_eq!(admit_at(hit, expiry), Admission::Refresh { count: 0 });
+        let just_before = CalendarTime {
+            nanosecond: 6,
+            ..expiry
+        };
+        assert_eq!(admit_at(hit, just_before), Admission::Reuse("agent"));
+        assert_eq!(CalendarTime::MAX.checked_expiry(), None);
     }
 
     #[test]
@@ -240,5 +314,57 @@ mod tests {
         assert_eq!(refreshed("user", now, 0).count, 1);
         assert_eq!(refreshed("user", now, u64::MAX).count, u64::MAX);
         assert_eq!(refreshed("user", now, 0).time, now);
+    }
+    #[test]
+    fn suspended_refresh_writes_once_then_next_request_reuses() {
+        use std::cell::Cell;
+        use std::future::{poll_fn, Future};
+        use std::task::{Context, Poll, Waker};
+
+        let now = at(0x14, 3601, 9);
+        let key = [0x55; 20];
+        let old = CachedRole {
+            time: now,
+            role: [1; 21],
+            count: 60,
+        };
+        let cache = Cell::new(old.record());
+        let first = Cell::new(true);
+        let writes = Cell::new(0);
+        let mut cx = Context::from_waker(Waker::noop());
+        let mut request = std::pin::pin!(user_role(
+            key,
+            now,
+            |_| cache.get(),
+            |k| {
+                assert_eq!(k, key);
+                poll_fn(|_| {
+                    if first.replace(false) {
+                        Poll::Pending
+                    } else {
+                        Poll::Ready([3; 21])
+                    }
+                })
+            },
+            |k, value| {
+                assert_eq!(k, key);
+                writes.set(writes.get() + 1);
+                cache.set(value);
+            },
+        ));
+        assert_eq!(request.as_mut().poll(&mut cx), Poll::Pending);
+        assert_eq!(cache.get(), old.record());
+        assert_eq!(writes.get(), 0);
+        assert_eq!(request.as_mut().poll(&mut cx), Poll::Ready([3; 21]));
+        assert_eq!(writes.get(), 1);
+        assert_eq!(&cache.get()[..8], &61u64.to_le_bytes());
+        let mut hit = std::pin::pin!(user_role(
+            key,
+            now,
+            |_| cache.get(),
+            |_| async { panic!("unexpected query") },
+            |_, _| panic!("unexpected update"),
+        ));
+        assert_eq!(hit.as_mut().poll(&mut cx), Poll::Ready([3; 21]));
     }
 }

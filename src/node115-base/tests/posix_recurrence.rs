@@ -90,3 +90,33 @@ fn same_month_rules_follow_native_local_order_and_distinct_utc_order() {
     assert_eq!(short.offset_at_utc(january_first), Some(-18_000));
     assert_eq!(wrapping.offset_at_utc(january_first), Some(-14_400));
 }
+
+#[test]
+fn transition_fields_and_extension_limits() {
+    assert_eq!(
+        Transition::parse(b"J060", false),
+        Some(Transition {
+            day: RuleDay::JulianSkippingLeap(60),
+            seconds: 7200
+        })
+    );
+    assert_eq!(
+        Transition::parse(b"365/24:59:59", false).unwrap().seconds,
+        89999
+    );
+    assert_eq!(
+        Transition::parse(b"M12.5.6/-167:59:59", true)
+            .unwrap()
+            .seconds,
+        -604799
+    );
+    for text in [
+        "J0", "366", "M13.1.1", "M3.0.0", "0/1:60", "1/168", "J1/1:", "65537", "1,2",
+    ] {
+        assert_eq!(Transition::parse(text.as_bytes(), true), None);
+    }
+    for text in ["0/+1", "0/-0", "0/25"] {
+        assert_eq!(Transition::parse(text.as_bytes(), false), None);
+        assert!(Transition::parse(text.as_bytes(), true).is_some());
+    }
+}

@@ -1,0 +1,19 @@
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 45.83s
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 35.26s
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 1m 00s
+running 6 tests
+test tests::deficits_list_the_account_and_isolated_positions ... ok
+test tests::available_is_value_above_the_requirement ... ok
+test tests::a_position_needs_an_oracle_row - should panic ... ok
+test tests::totals_saturate ... ok
+test tests::totals_take_cross_positions_or_all ... ok
+test tests::available_of_one_asset_needs_an_isolated_position - should panic ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+45775599dae762e1821c6724a6e35c20c1006fda23c36f8587abffc543b6048b  research/work-items/RE-007-node115-margin-folds/deficit-placement/result.json
+fresh replay cmp passed
+verify_packets: Packet file digest mismatch: src/node115-agent-erase-state/nonce.rs
+make: *** [Makefile:14: verify] Error 1
