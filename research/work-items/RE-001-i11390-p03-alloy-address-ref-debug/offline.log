@@ -1,0 +1,27 @@
+$ sh research/work-items/RE-001-i11390-p03-alloy-address-ref-debug/rebuild.sh NEW_DIRECTORY
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 44.44s
+verified 3 windows 39 bytes 27 raw-equal; 27 one-bit changes rejected
+rebuild gives the same 3 bodies
+$ python3 -B research/work-items/RE-001-i11390-p03-alloy-address-ref-debug/packet.py --packet research/work-items/RE-001-i11390-p03-alloy-address-ref-debug --write NEW_DIRECTORY/target/release/deps
+0x26a0fd0 13 raw 9 split 0 {'function equal': 1}
+0x4529c60 13 raw 9 split 0 {'function equal': 1}
+0x5bd97f0 13 raw 9 split 0 {'function equal': 1}
+windows 3 bytes 39 raw-equal 27
+$ python3 -B research/work-items/RE-001-i11390-p03-alloy-address-ref-debug/packet.py --packet research/work-items/RE-001-i11390-p03-alloy-address-ref-debug --verify
+verified 3 windows 39 bytes 27 raw-equal; 27 one-bit changes rejected
+$ objdump of the rebuilt <&Address as Debug>::fmt (ard cgu.5)
+0000000000000000 <_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h1c2c9f2787df5520E>:
+   0:	mov    (%rdi),%rdi
+   3:	mov    $0x1,%edx
+   8:	jmp    d <_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h1c2c9f2787df5520E+0xd>
+			9: R_X86_64_PLT32	_ZN16alloy_primitives4bits5fixed19FixedBytes$LT$_$GT$7fmt_hex17hb1ef8071d979d5deE-0x4
+$ overlaps.py (after registering)
+148473 windows 0 overlaps
+$ python3 -B research/work-items/RE-001-i11390-p03-alloy-address-ref-debug/observe.py  (data slots and rel32 call/jmp sites in #115)
+data slot 644f1c8 -> 26a0fd0
+data slot 6478720 -> 4529c60
+rel32 call/jmp to 26a0fd0 from []
+rel32 call/jmp to 4529c60 from []
+rel32 call/jmp to 5bd97f0 from []
+rel32 call/jmp to 144fb50 from ['0x1450875', '0x26a0fd8', '0x4529c68', '0x5bd97f8']
