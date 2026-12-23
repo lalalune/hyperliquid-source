@@ -95,6 +95,35 @@ Not compared: the contents of the settlement (`0x44770f0` and
 `0x51fc8f0` are not run), the B-tree form of the sample map (only the
 ring form is built), more than one dex, and the timing table.
 
+## Two and three dexes, unequal row counts (`two.py`)
+
+`two.py` builds one to three clearinghouses (stride 0x510 at exchange
+`+0x1338`, count `+0x1340`; slot 0 is the guard world's clearinghouse,
+the others zeroed apart from item count `+0x10`, dex `+0x50` and the
+excluded tree `+0x4c8`) and one to four funding rows (stride 0x200 at
+`+0x4638`, count `+0x4640`), and runs to `0x54aa9df` with the settlement
+cut as above. 20 cases (4 named, 16 from seed `0x54aa16d`); 9 have a row
+count different from the dex count (`two.log`).
+
+Observed: the rate map is filled for the paired rows only, in row order;
+keys from 10000 up are never reported missing; each paired dex is
+settled once, in index order, and `0x51fc8f0` is called once after each
+(34 settlements in all); every sample vector of a paired row ends at
+length 0, while an unpaired row keeps its lengths; with unequal counts
+the diagnostic `0x4524e40` is called twice (stubbed, counted; one call is
+the check at `0x54aa16d..0x54aa189` before the settlement loop, the other
+presumably the same check before the rate loop) and the smaller count
+is used. `distribute_funding_two_dexes_match_the_target` checks the rate
+map, the missing keys, the settlement order, the call count and the
+lengths against `begin_block_with_funding` with a main dex and HIP-3
+dexes for all 20. The two diagnostics have no Rust counterpart (its
+comment assumes they return normally); the test checks their count from
+the vectors only. `edited_two_dex_vectors_are_detected` swaps the
+settlement order, sets a paired row's length to 1 and an unpaired row's
+to 0, and each edit makes one case fail. Inverting `0x54aa17b` (counts
+equal), `0x54aa1ac` (no paired rows) or `0x54aa203` (end of the paired
+rows) changes all 4 named cases.
+
 ## Limits
 
 * Inferred, not proved: where the samples live. The target reads them from
@@ -102,8 +131,7 @@ ring form is built), more than one dex, and the timing table.
   With one dex and one row the two are the same input.
 * Not run: the settlement `0x44770f0` and `0x51fc8f0`, which are cut in
   the `--through` run, and the phase timer record. Only one dex and one
-  row; the length mismatch diagnostics and the key overflow paths are not
-  reached. Maps with two or more entries (hashed lookup) are not used.
+  row outside `two.py`; the key overflow paths are not reached. Maps with two or more entries (hashed lookup) are not used.
 
 ## Static reading of the rest of the phase (written before the `--through` run)
 
@@ -140,6 +168,7 @@ the instructions, not of a run:
 
 ```sh
 python3 -B research/work-items/RE-008-node115-begin-block-distribute-funding/distribute.py --check --through --controls
+python3 -B research/work-items/RE-008-node115-begin-block-distribute-funding/two.py --check --controls
 python3 -m unittest tests.test_distribute_funding_115
 cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --test distribute_funding_115
 ```
