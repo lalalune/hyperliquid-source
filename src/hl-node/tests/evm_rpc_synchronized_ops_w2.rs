@@ -684,7 +684,9 @@ fn full_disk_rlimit_fsize_preserves_prior_checkpoint_and_cleans_staging() {
 
         let exe = std::env::current_exe().expect("current test exe");
         // Ignore SIGXFSZ so Linux write(2) returns EFBIG directly instead of terminating process.
-        let status = Command::new("sh")
+        // The child gets pipes for stdout and stderr: under `ulimit -f 16` it could
+        // not write to an inherited log file that is already larger than 8 KiB.
+        let child = Command::new("sh")
             .args([
                 "-c",
                 r#"trap "" XFSZ; ulimit -f 16; exec "$1" --exact full_disk_rlimit_fsize_preserves_prior_checkpoint_and_cleans_staging"#,
@@ -692,9 +694,15 @@ fn full_disk_rlimit_fsize_preserves_prior_checkpoint_and_cleans_staging() {
                 exe.to_str().expect("utf8 exe path"),
             ])
             .env("HL_W2_FULL_DISK_CHILD_DIR", dir.path())
-            .status()
+            .output()
             .expect("spawn child under ulimit -f");
-        assert!(status.success(), "RLIMIT_FSIZE child failed: {status}");
+        assert!(
+            child.status.success(),
+            "RLIMIT_FSIZE child failed: {}\n{}{}",
+            child.status,
+            String::from_utf8_lossy(&child.stdout),
+            String::from_utf8_lossy(&child.stderr)
+        );
 
         // Staging dir MUST have been cleaned up immediately and height 1 MUST be intact!
         let cp_root = dir.path().join("checkpoint");
