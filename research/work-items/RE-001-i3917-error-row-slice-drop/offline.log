@@ -1,11 +1,13 @@
 $ rustc +1.95.0 --version
 rustc 1.95.0 (59807616e 2026-04-14)
 $ python3 verify.py --build
-two clean builds agree, 320 compiled bytes
+two clean builds agree, 807 compiled bytes
 0x36d3e10 320 bytes, 288 equal outside 8 operands: drop_in_place::<[Vec<Option<Error>>]>, 112-byte error rows (u16 tag, empty row = niche 0x1a2) [stand-in names]
-1 functions, 320 bytes; {'byte_flips_rejected': 320, 'omitted_operands_rejected': 8}
+0x36d5b50 487 bytes, 447 equal outside 10 operands: drop_in_place::<JobResult<CollectResult<Vec<Option<Error>>>>>, rayon job result of 112-byte error-row vectors [stand-in names]
+2 functions, 807 bytes; {'byte_flips_rejected': 807, 'omitted_operands_rejected': 18}
 exit 0
 $ python3 verify.py
 0x36d3e10 320 bytes, 288 equal outside 8 operands: drop_in_place::<[Vec<Option<Error>>]>, 112-byte error rows (u16 tag, empty row = niche 0x1a2) [stand-in names]
-1 functions, 320 bytes; {'byte_flips_rejected': 320, 'omitted_operands_rejected': 8}
+0x36d5b50 487 bytes, 447 equal outside 10 operands: drop_in_place::<JobResult<CollectResult<Vec<Option<Error>>>>>, rayon job result of 112-byte error-row vectors [stand-in names]
+2 functions, 807 bytes; {'byte_flips_rejected': 807, 'omitted_operands_rejected': 18}
 exit 0

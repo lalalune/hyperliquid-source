@@ -11,5 +11,12 @@ FUNCTIONS = [
      {"drop_in_place$LT$node115_error_drop..Error$GT$": (0x3D8D370,),
       "drop_in_place$LT$alloc..vec..Vec$LT$core..option..Option$LT$node115_error_drop..Error": (0x36CF2F0,),
       "_Unwind_Resume": (0x63F0A50,)}),
+    ("drop_job", "node115_error_drop", "action-wire",
+     "drop_in_place::<JobResult<CollectResult<Vec<Option<Error>>>>>, rayon job result of 112-byte error-row vectors [stand-in names]",
+     (0x36D5B50,),
+     {"_rjem_sdallocx": 0x635DE30, "panic_in_cleanup": 0x1680CAB},
+     {"drop_in_place$LT$node115_error_drop..Error$GT$": (0x3D8D370,),
+      "drop_in_place$LT$alloc..vec..Vec$LT$core..option..Option$LT$node115_error_drop..Error": (0x36CF2F0,),
+      "_Unwind_Resume": (0x63F0A50,)}),
 ]
-DEPENDENCIES = dict()
+DEPENDENCIES = dict(drop_job="rust-core")
