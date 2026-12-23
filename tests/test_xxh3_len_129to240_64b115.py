@@ -155,6 +155,32 @@ class NativeWidthExactnessTests(unittest.TestCase):
                      lambda: m.ref_len_129to240(data, seed="1")):
             with self.assertRaises(ValueError):
                 make()
+        # The mix helpers read the seed as a native qword too: a
+        # bool aliases seed 1 and an int subclass substitutes its
+        # reflected add/sub results for the secret arithmetic.
+        class LyingSeed(int):
+            def __radd__(self, other):
+                return 999999
+
+            def __rsub__(self, other):
+                return 888888
+
+        for mix in (m._mix16b, m._ref_mix16b):
+            for bad_seed in (True, 1.0, "1", LyingSeed(1)):
+                with self.assertRaisesRegex(ValueError, "exact integer"):
+                    mix(data, 0, m.KSECRET, 0, bad_seed)
+            self.assertEqual(mix(data, 0, m.KSECRET, 0, (1 << 64) + 1),
+                             mix(data, 0, m.KSECRET, 0, 1))
+        # verify_binary snapshots an exact buffer: a bytes
+        # subclass spelling slices via __getitem__, and other
+        # non-buffer spellings, refuse instead of hashing/crashing.
+        class LyingBlob(bytes):
+            def __getitem__(self, key):
+                return bytes(10)
+
+        for bad_blob in (LyingBlob(b""), "x" * 200, 123, None):
+            with self.assertRaisesRegex(ValueError, "bytes-like buffer"):
+                m.verify_binary(bad_blob)
         # Wide seed wraps at qword width; bytearray snapshots.
         self.assertEqual(m.xxh3_len_129to240(bytearray(data),
                                              seed=(1 << 64) + 5),
