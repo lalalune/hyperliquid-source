@@ -99,4 +99,47 @@ ck("varint intact", m.encode_varint32(300) == bytes([0xAC, 0x02]))
 ck("key intact trailer",
    m.build_internal_key(b"ab", 5)["bytes"][-8:]
    == ((5 << 8) | 0x16).to_bytes(8, "little"))
+
+
+# Slices the main window hands out. The key build stores the
+# pointer after the varint prefix at +0x8 (0x5eab118), so the
+# -0x150 slice is the bare user key for the product-2 check and the
+# bucket projection; arm 1 then overwrites -0x150 with {value
+# pointer, reported length} (0x5f0fd08 / 0x5f0fd16), which is what
+# the fold's fourth hash and the resolve's second slice read.
+def arm1_slices(direct, reported, value=b"xyz"):
+    seen = {"hash": []}
+    def hash64(data, seed):
+        seen["hash"].append((bytes(data), seed))
+        return 0
+    def check_a10(payload, key_slice):
+        seen["check"] = key_slice
+        return True
+    def bucket_for(key_slice):
+        seen["bucket"] = key_slice
+        return {"rc": 0, "locked": False}
+    m.record_write(
+        bytearray(16), {"width": 8, "a10_capacity": 2}, b"ab", 5, b"opt",
+        direct,
+        {"find_a50": lambda b: found_rec(value=value),
+         "check_a10": check_a10, "bucket_for": bucket_for,
+         "dispatch": lambda *a: (1, reported, b""),
+         "insert": lambda a: bytes(16), "once": lambda: None},
+        hash64=hash64)
+    return seen
+_s = arm1_slices(9, 2)
+ck("product-2 check reads the bare user key", _s["check"] == b"ab")
+ck("bucket projection reads the bare user key", _s["bucket"] == b"ab")
+ck("arm-1 fold hashes the stored value",
+   _s["hash"][:4] == [((5).to_bytes(8, "little"), m.SEED_SHIFTED_TRAILER),
+                      ((7).to_bytes(8, "little"), m.SEED_SHIFTED_TRAILER),
+                      (b"opt", m.SEED_VALUE), (b"xy", m.SEED_VALUE)])
+_s = arm1_slices(None, 2)
+ck("arm-1 null-direct resolve hashes the stored value",
+   _s["hash"][:2] == [(b"ab", m.SEED_KEY), (b"xy", m.SEED_VALUE)])
+# A shorter length varint moves the value (0x5f1005e memcpy); the
+# slice follows the moved bytes (0x5f10063).
+_s = arm1_slices(None, 3, value=b"q" * 200)
+ck("arm-1 resolve follows the moved value",
+   _s["hash"][1] == (b"qqq", m.SEED_VALUE))
 assert ok == n, f"{ok}/{n} checks pass"
