@@ -141,6 +141,8 @@ fn call_job(
     name: &'static str,
     permit: (OwnedSemaphorePermit, f64),
 ) -> Result<Bytes, Api> {
+    #[cfg(feature = "consume_overrides")]
+    let args = { apply_overrides(args.2); (args.0, args.1, args.3) };
     black_box((&state, &args, name, &permit));
     Err(Api::V2)
 }
@@ -152,8 +154,19 @@ fn estimate_job(
     name: &'static str,
     permit: (OwnedSemaphorePermit, f64),
 ) -> Result<U256, Api> {
+    #[cfg(feature = "consume_overrides")]
+    let args = { apply_overrides(args.1); (args.0,) };
     black_box((&state, &args, name, &permit));
     Err(Api::V2)
+}
+
+#[cfg(feature = "consume_overrides")]
+fn apply_overrides(o: Option<StateOverride>) {
+    if let Some(o) = o {
+        for (address, account) in o {
+            black_box((address, account));
+        }
+    }
 }
 
 pub type Boxed<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;

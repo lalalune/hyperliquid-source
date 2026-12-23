@@ -34,20 +34,27 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 746 | 467,630 | 744 (195 raw-equal) |
+| A registered | 764 | 504,072 | 760 (195 raw-equal) |
 | B own-location | 40 | 199,612 | 0 |
 | B own-location-majority | 15 | 228,510 | 0 |
 | B own-location-upward | 10 | 48,360 | 0 |
-| C private callee | 61 | 46,238 | 0 |
+| C private callee | 61 | 46,178 | 0 |
 | C own-type-serde | 1 | 913 | 0 |
-| **Counted** | **873** | **991,263** | **744** |
-| library, only node-runtime callers | 5 | 3,912 | not counted |
-| open | 21 | 63,050 | not counted |
+| **Counted** | **891** | **1,027,645** | **760** |
+| library, only node-runtime callers | 4 | 3,379 | not counted |
+| open | 20 | 61,904 | not counted |
 
-`total_function_windows` for node-runtime is 873. 744 are compared (462,181 B): 195 raw-equal and 549 equal
-outside relocation fields. 129 functions (529,082 B) are not compared; 65 of them (476,482 B) hold node/src
-Locations. Two A windows have no comparison credit: the listener bind polls `0x2a64130` and `0x2b905a0` have a
-registered rebuild of the wrong size. Since the 741 refresh (754f6a933d), A grew by 3 new rows: the coroutine drop 0x5a3a360 (node115-nr-coroutine-drop-313-5a3a360, caller 0x5a5e290) and the differing-callee copies node115-dcopy-2dd8990/node115-dcopy-2dde540 (137 B each, owner node-runtime from their own callers; owners.tsv names consensus for all three, recorded in inventory.tsv). Since the 870 refresh (fb284c47da), one B own-location row moved to A: the gossip config loader 0x5644fd0 (4,139 B, node/src/gossip_config.rs:60), registered by 8bbea9d4e7. Since the 869 refresh (6f961674e5), A grew by 3 rows: the binary download 0x15a12e0 (registered under node-runtime, new to the table) and the coroutine drops 0x2ac25f0/0x2ca6190 (former C); the rmp_serde and tokio library rows 0x2244970/0x2e4b110 and the alloc open row 0x51d6870 left after their dependency registrations. Since the 857 refresh (b4116fd18e), A grew by 13 rows: 16 new registrations (former C, library and open rows, among them the IpOverrides rmp_serde readers 0x1bb2790/0x49eea80, the profiled read 0x4fc1160 moved here by the info-api caller walk, and the gossip connect drops 0x2c83740/0x5a3c2b0) less 3 rows that left (the copy job re-owned node115-xcopy-5953470; 0x2360050 and 0x5ba1c90 are no longer reached). Comparison counts read research/catalogue/byte-coverage.json, which was regenerated locally with make catalogue before the run (the committed copy predated these registrations; it is not committed here). Since the 851 refresh (abb2fd0d56), A grew by 31 rows (new registrations of former B, C, library and open rows), and two
+`total_function_windows` for node-runtime is 891. 760 are compared (495,355 B): 195 raw-equal and 565 equal
+outside relocation fields. 131 functions (532,290 B) are not compared; 65 of them (476,482 B) hold node/src
+Locations. Four A windows have no comparison credit: the listener bind polls `0x2a64130` and `0x2b905a0` are
+registered (fp-node-runtime.json) but have no comparison in research/catalogue/byte-coverage.json, and `0x4fc6ad0` and
+`0x4fcac10` are unmatched same-extent candidates. Fix in this refresh: summarize() counted any same-extent window as
+compared; it now requires relocation_qualified or raw_equal (the old rule would have said 762). Since the 744 refresh
+(e11f7bf5e5), A grew by 18 rows: the eleven serde_json Map deserialize_any readers of the artifact types
+(b4d96b0914, 0x1578650-0x157bf20 and 0x4e26290-0x4e296b0), the GasPaid JSON writers 0x3bef8c0/0x547a3f0 (f1160baa1a),
+the profiled-lock windows 0x4fc4e60/0x4fc62e0/0x4fc6ad0/0x4fcac10 (wave34), the exact copy node115-xcopy-2437740
+(its owner moved back to node-runtime), and the drop 0x2abfeb0 (former C); node115-xcopy-51b5f10 left A, the tokio
+library row 0x581a2d0, the alloc open row 0x5ba2240 and the C row 0x50ee2b0 left the table, and 0x54403d0/0x5acc1a0 are new C rows. Since the 741 refresh (754f6a933d), A grew by 3 new rows: the coroutine drop 0x5a3a360 (node115-nr-coroutine-drop-313-5a3a360, caller 0x5a5e290) and the differing-callee copies node115-dcopy-2dd8990/node115-dcopy-2dde540 (137 B each, owner node-runtime from their own callers; owners.tsv names consensus for all three, recorded in inventory.tsv). Since the 870 refresh (fb284c47da), one B own-location row moved to A: the gossip config loader 0x5644fd0 (4,139 B, node/src/gossip_config.rs:60), registered by 8bbea9d4e7. Since the 869 refresh (6f961674e5), A grew by 3 rows: the binary download 0x15a12e0 (registered under node-runtime, new to the table) and the coroutine drops 0x2ac25f0/0x2ca6190 (former C); the rmp_serde and tokio library rows 0x2244970/0x2e4b110 and the alloc open row 0x51d6870 left after their dependency registrations. Since the 857 refresh (b4116fd18e), A grew by 13 rows: 16 new registrations (former C, library and open rows, among them the IpOverrides rmp_serde readers 0x1bb2790/0x49eea80, the profiled read 0x4fc1160 moved here by the info-api caller walk, and the gossip connect drops 0x2c83740/0x5a3c2b0) less 3 rows that left (the copy job re-owned node115-xcopy-5953470; 0x2360050 and 0x5ba1c90 are no longer reached). Comparison counts read research/catalogue/byte-coverage.json, which was regenerated locally with make catalogue before the run (the committed copy predated these registrations; it is not committed here). Since the 851 refresh (abb2fd0d56), A grew by 31 rows (new registrations of former B, C, library and open rows), and two
 exact-copy windows left it: the hourly copy job now takes a copy's owner from its own callers, so
 `node115-xcopy-2437740` is info-api and `node115-xcopy-51b4620` is bridge.
 
@@ -61,8 +68,8 @@ caller rule of some C row, and moving one C start by 4 bytes is rejected. [check
 - 98 of the 99 functions of the Location closure
   ([RE-012 closure](../RE-012-node115-node-runtime-closure/README.md)) are in A or B. The other one,
   `0x564a680` (101 B, `hl_node.rs`), is registered under abci and stays there.
-- 13 A windows (572 B) are proved by the owners table to be copies of foundation windows; see the owner review
-  below. They are counted here because they are registered under node-runtime.
+- 15 A windows (842 B) are proved by the owners table to be copies of other owners' windows (13 / 572 B foundation,
+  2 / 270 B sysroot:core); see the owner review below. They are counted here because they are registered under node-runtime.
 
 ## Drop glue tagged rust-core (2026-12-18)
 

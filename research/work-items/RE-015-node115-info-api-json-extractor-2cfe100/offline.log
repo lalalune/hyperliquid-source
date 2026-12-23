@@ -173,3 +173,30 @@ InfoRequest V0(String, u64 x5) = 64 B, no dp*: 0x2a2 (674 B), 150 insns; diff: o
 with dp0..dp5: 0x2c5 (709 B)
 for n in 1 2 3 4 5 6 8 12 16 32: [profile.release.package.wrx] codegen-units = n -> 0x2c5 for every n
 plus db0..db3 (drop Pin<Box<dyn Future<Output = Result<Json<InfoRequest>, JsonRejection>>>>), codegen-units 16 and 1 -> 0x2c5, 0x2c5
+
+== Diagnostics (scratch copy of harness/, never in the recipe)
+$ RUSTFLAGS="-Cllvm-args=-pass-remarks-missed=inline" cargo +1.95.0 build --locked --release -v   (Box::drop remarks naming the two polls or their drop glue)
+'_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9dcac61120a52ff2E' not inlined into '_ZN4core3ptr266drop_in_place$LT$$LT$axum_extra..extract..with_rejection..WithRejection$LT$axum..json..Json$LT$wrx..InfoRequest$GT$$C$wrx..Rej$GT$$u20$as$u20$axum_core..extract..FromRequest$LT$$LP$$RP$$C$hyper..body..body..Body$GT$$GT$..from_request..$u7b$$u7b$closure$u7d$$u7d$$GT$17h6c568670e2cfe3c8E' because too costly to inline (cost=50, threshold=45)
+'_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h46c52523b31fb154E' not inlined into '_ZN4core3ptr301drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$core..result..Result$LT$axum_extra..extract..with_rejection..WithRejection$LT$axum..json..Json$LT$wrx..InfoRequest$GT$$C$wrx..Rej$GT$$C$wrx..Rej$GT$$u2b$core..marker..Send$GT$$GT$$GT$17ha7b8f540ce83928eE' because too costly to inline (cost=50, threshold=45)
+'_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h530836ac34f5428dE' not inlined into '_ZN4core3ptr197drop_in_place$LT$$LT$axum..json..Json$LT$wrx..InfoRequest$GT$$u20$as$u20$axum_core..extract..FromRequest$LT$$LP$$RP$$C$hyper..body..body..Body$GT$$GT$..from_request..$u7b$$u7b$closure$u7d$$u7d$$GT$17h575e99c7b20dc1abE' because too costly to inline (cost=50, threshold=45)
+'_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9dcac61120a52ff2E' not inlined into '_ZN4core3ptr263drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$core..result..Result$LT$axum..json..Json$LT$wrx..InfoRequest$GT$$C$axum..extract..rejection..JsonRejection$GT$$u2b$core..marker..Send$GT$$GT$$GT$17hf62ab612bbf4d875E' because too costly to inline (cost=50, threshold=45)
+'_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h530836ac34f5428dE' not inlined into '_ZN90_$LT$axum..json..Json$LT$T$GT$$u20$as$u20$axum_core..extract..FromRequest$LT$S$C$B$GT$$GT$12from_request28_$u7b$$u7b$closure$u7d$$u7d$17hcd40f17e8e2aecebE' because too costly to inline (cost=50, threshold=45)
+'_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9dcac61120a52ff2E' not inlined into '_ZN128_$LT$axum_extra..extract..with_rejection..WithRejection$LT$E$C$R$GT$$u20$as$u20$axum_core..extract..FromRequest$LT$S$C$B$GT$$GT$12from_request28_$u7b$$u7b$closure$u7d$$u7d$17h5a312d51a6624d56E' because too costly to inline (cost=50, threshold=45)
+
+$ RUSTC_BOOTSTRAP=1 cargo +1.95.0 rustc --locked --release --bin wrx -- -Zprint-mono-items=yes   (unit of the polls, their drop glue and the Box<dyn Future> drops)
+cgu.3[Internal] fn <axum::Json<InfoRequest> as axum::extract::FromRequest<(), hyper::Body>>::from_request::<'_, '_>::{closure#0}
+cgu.3[Internal] fn <axum_extra::extract::WithRejection<axum::Json<InfoRequest>, Rej> as axum::extract::FromRequest<(), hyper::Body>>::from_request::<'_, '_>::{closure
+cgu.2[Internal] fn <std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum::Json<InfoRequest>, axum::extract::rejection::JsonRejection>> + std::mar
+cgu.3[Internal] fn <std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum::Json<InfoRequest>, axum::extract::rejection::JsonRejection>> + std::mar
+cgu.3[Internal] fn <std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum_extra::extract::WithRejection<axum::Json<InfoRequest>, Rej>, Rej>> + std
+cgu.2[External] fn <std::pin::Pin<std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum::Json<InfoRequest>, axum::extract::rejection::JsonRejectio
+cgu.3[Internal] fn <std::pin::Pin<std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum::Json<InfoRequest>, axum::extract::rejection::JsonRejectio
+cgu.3[Internal] fn std::boxed::Box::<{async block@<axum::Json<InfoRequest> as axum::extract::FromRequest<(), hyper::Body>>::from_request<'_, '_>::{closure#0}}>::new
+cgu.3[Internal] fn std::boxed::Box::<{async block@<axum_extra::extract::WithRejection<axum::Json<InfoRequest>, Rej> as axum::extract::FromRequest<(), hyper::Body>>::f
+cgu.3[Internal] fn std::pin::Pin::<&mut std::pin::Pin<std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum::Json<InfoRequest>, axum::extract::rej
+cgu.3[Internal] fn std::ptr::drop_in_place::<std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum::Json<InfoRequest>, axum::extract::rejection::J
+cgu.3[Internal] fn std::ptr::drop_in_place::<std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum_extra::extract::WithRejection<axum::Json<InfoRe
+cgu.3[Internal] fn std::ptr::drop_in_place::<std::pin::Pin<std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum::Json<InfoRequest>, axum::extract
+cgu.3[Internal] fn std::ptr::drop_in_place::<std::pin::Pin<std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum_extra::extract::WithRejection<axu
+cgu.3[Internal] fn std::ptr::drop_in_place::<{async block@<axum::Json<InfoRequest> as axum::extract::FromRequest<(), hyper::Body>>::from_request<'_, '_>::{closure#0}}
+cgu.3[Internal] fn std::ptr::drop_in_place::<{async block@<axum_extra::extract::WithRejection<axum::Json<InfoRequest>, Rej> as axum::extract::FromRequest<(), hyper::B

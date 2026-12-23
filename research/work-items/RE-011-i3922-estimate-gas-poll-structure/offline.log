@@ -7,6 +7,7 @@ target 0x2a225c0 size 3471 insns 644 frame sub    rsp,0x8f8
 model             size 3168 insns 575 frame sub    rsp,0x8f8 leading equal insns   7 normalized diff lines  601 RawTable::drop sizes [54, 344, 448]
 no_early_exit     size 2873 insns 524 frame sub    rsp,0x6a8 leading equal insns   6 normalized diff lines  734 RawTable::drop sizes [54, 344, 448]
 one_acquire_user  size 4464 insns 771 frame sub    rsp,0x9c8 leading equal insns   6 normalized diff lines 1137 RawTable::drop sizes [54, 344, 448]
+consume_overrides size 3927 insns 729 frame sub    rsp,0x908 leading equal insns   6 normalized diff lines  873 RawTable::drop sizes [54, 224, 344]
 model cgu 1       size 3695 insns 666 frame push   rbx       leading equal insns   1 normalized diff lines 1042 RawTable::drop sizes []
 model cgu 4       size 4104 insns 694 frame push   rbx       leading equal insns   1 normalized diff lines 1012 RawTable::drop sizes [54, 344, 448]
 model cgu 8       size 3927 insns 729 frame sub    rsp,0x908 leading equal insns   6 normalized diff lines  865 RawTable::drop sizes [54, 224, 344]
@@ -14,3 +15,5 @@ model cgu 12      size 3168 insns 575 frame sub    rsp,0x8f8 leading equal insns
 model cgu 24      size 3168 insns 575 frame sub    rsp,0x8f8 leading equal insns   7 normalized diff lines  601 RawTable::drop sizes [54, 344, 448]
 
 $ (cgu 8) normalized diff: model RawTable::drop 0x517f0 size 224 vs node115 0x29e9670 size 224: 35 diff lines
+
+$ (consume_overrides) normalized diff: model RawTable::drop 0x58a40 size 224 vs node115 0x29e9670 size 224: 37 diff lines

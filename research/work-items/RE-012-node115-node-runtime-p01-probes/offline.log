@@ -67,7 +67,7 @@ warning: value assigned to `a` is never read
     = help: maybe it is overwritten before being read?
 
 warning: `node-runtime-p01-probes` (lib) generated 4 warnings (run `cargo fix --lib -p node-runtime-p01-probes` to apply 2 suggestions)
-    Finished `release` profile [optimized] target(s) in 32.35s
+    Finished `release` profile [optimized] target(s) in 28.25s
    Compiling shlex v2.0.1 (./src/node115-consensus/vendor/shlex-2.0.1)
    Compiling find-msvc-tools v0.1.18 (./src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
    Compiling libc v0.2.191 (./src/net-utils/vendor/libc-0.2.191)
@@ -136,7 +136,7 @@ warning: value assigned to `a` is never read
     = help: maybe it is overwritten before being read?
 
 warning: `node-runtime-p01-probes` (lib) generated 4 warnings (run `cargo fix --lib -p node-runtime-p01-probes` to apply 2 suggestions)
-    Finished `release` profile [optimized] target(s) in 31.33s
+    Finished `release` profile [optimized] target(s) in 27.29s
 double build: identical bodies
 callee: 2ca1b80: direct callees are opaque stand-ins, not compared
 callee: 2ac6e40: direct callees are opaque stand-ins, not compared
@@ -154,6 +154,7 @@ callee: 5637fd0: direct callees are opaque stand-ins, not compared
 callee: 2a9f4a0: direct callees are opaque stand-ins, not compared
 callee: 2ac67f0: direct callees are opaque stand-ins, not compared
 callee: 2ca8ff0: direct callees are opaque stand-ins, not compared
+callee: 2a973a0: direct callees are opaque stand-ins, not compared
 2c8eb50   94 foundation   rust-core  1/1 destinations are registered windows  core drop_in_place::<core::array::Guard<Vec<T>>> (array clone unwind guard; T a 16-byte Copy stand-in) (0x2c8eb50)
 562a3a0   94 foundation   rust-core  1/1 destinations are registered windows  core drop_in_place::<core::array::Guard<Vec<T>>> (array clone unwind guard; T a 16-byte Copy stand-in) (0x562a3a0)
 2ca1b80  280 node-runtime -          5/8 destinations are registered windows  drop_in_place of an async fn state machine (nested async fn inlined; layout stand-in) (0x2ca1b80)
@@ -172,24 +173,25 @@ callee: 2ca8ff0: direct callees are opaque stand-ins, not compared
 2a9f4a0  788 foundation   rust-core  34/38 destinations are registered windows  core drop_in_place of an async fn future with one suspend point (eight params, their copies, two Box<X>, an Option<BTreeMap>; layout stand-in) (0x2a9f4a0)
 2ac67f0 1058 node-runtime -          27/38 destinations are registered windows  drop_in_place of an async fn future with two suspend points (a boxed future, then an inner async fn; 13 saved locals promoted to the prefix, 17 drop flags; layout stand-in) (0x2ac67f0)
 2ca8ff0 1058 node-runtime -          27/38 destinations are registered windows  drop_in_place of an async fn future with two suspend points (a boxed future, then an inner async fn; 13 saved locals promoted to the prefix, 17 drop flags; layout stand-in) (0x2ca8ff0)
-{"window_count": 18, "total_bytes": 6834, "bytes_by_owner": {"foundation/rust-core": 976, "node-runtime": 5439, "evm": 419}, "relocation_bytes": 952, "non_relocation_diffs": 0} {"accepts_true_window": true, "rejects_bitflip": true, "rejects_moved_relocation": true, "rejects_shifted_start": true, "rejects_bad_kind": true, "rejects_truncation": true}
+2a973a0  913 node-runtime -          25/33 destinations are registered windows  drop_in_place of an async fn future with three suspend points (two nested spawn-and-join futures, a future owning both Arc copies; layout stand-in) (0x2a973a0)
+{"window_count": 19, "total_bytes": 7747, "bytes_by_owner": {"foundation/rust-core": 976, "node-runtime": 6352, "evm": 419}, "relocation_bytes": 1084, "non_relocation_diffs": 0} {"accepts_true_window": true, "rejects_bitflip": true, "rejects_moved_relocation": true, "rejects_shifted_start": true, "rejects_bad_kind": true, "rejects_truncation": true}
 $ python3 verify.py --self-test
 {
  "work_item": "RE-012-node115-node-runtime-p01-probes",
  "issue": 3927,
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "bodies_sha256": "0b2f7878bfeb26cc320062d2da389b1952d1f791df48fca76512b0a1df6252a7",
- "placed_sha256": "02c47a51f1b2c7ff424b5ba599433ef3c39051bdc79d2079029f73fdfc17185b",
+ "bodies_sha256": "431aa2bc4d02bee3b733973ab9ad9a190072c8f6c20c159b6dc1f4c0d6553537",
+ "placed_sha256": "41ea039a1c4123b5e68f44ae3a7f1dd846d2b3a523f886c4887f4459bd7b10d8",
  "destination_source": "read from node #115 operands",
  "summary": {
-  "window_count": 18,
-  "total_bytes": 6834,
+  "window_count": 19,
+  "total_bytes": 7747,
   "bytes_by_owner": {
    "foundation/rust-core": 976,
-   "node-runtime": 5439,
+   "node-runtime": 6352,
    "evm": 419
   },
-  "relocation_bytes": 952,
+  "relocation_bytes": 1084,
   "non_relocation_diffs": 0
  },
  "negative_controls": {
