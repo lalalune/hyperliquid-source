@@ -91,6 +91,8 @@ class ControlBlock:
     def release_use(self, owner):
         """_M_release on the use count. Returns True when this
         release is the last use, so _M_dispose + _M_destroy run."""
+        if type(self.use) is not int or type(self.weak) is not int:
+            raise ValueError('ControlBlock requires exact int use/weak')
         use = self.use & MASK32
         weak = self.weak & MASK32
         if ((weak << 32) | use) == FRESH_COUNTS:
@@ -109,6 +111,10 @@ class ControlBlock:
         return False
 
     def release_weak(self):
+        if type(self.weak) is not int:
+            raise ValueError('ControlBlock requires exact int weak')
+        # 0x61f87dc / 0x5d35085: cmpb $0x0,(%rax) tests low byte of selector 0x64ed290.
+        self.events.append("lock xadd" if (selector & 0xFF) == 0 else "plain addl")
         old_weak = self.weak & MASK32
         self.weak = (old_weak - 1) & MASK32
         if old_weak == 1:
