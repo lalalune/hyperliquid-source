@@ -9,6 +9,7 @@ start_va	end_va	bytes	state	window_id	basis
 0x25ec850	0x25ecc03	947	registered-elsewhere	node115-re012-paired-report-25ec850	foundation
 0x26a8070	0x26a8139	201	registered-elsewhere	node115-page-result-drop-26a8070	transport/rust-core
 0x26a9c30	0x26a9c68	56	registered-elsewhere	node115-i3911-response-decode-26a9c30	node-runtime
+0x26b0c40	0x26b0fcb	907	reassigned-reviewed		dependency:rust-core: drop_in_place of the enum decoded by net_utils limited_decode 0x27005e0 (its only caller, 3 sites): niche discriminant jump table at 0x26b0c85, Arc decrement, tail calls into core/alloc drops only (review_shape.py, review_refs.py); compiler drop glue, owner of the type not established
 0x28b4700	0x28b49a0	672	registered-elsewhere	node115-fp-ser3-transport-28b4700	orderbook
 0x28b49a0	0x28b4d80	992	registered-elsewhere	node115-transport-p01-enc-28b49a0	orderbook
 0x28b4d80	0x28b509b	795	registered-elsewhere	node115-transport-p01-enc-28b4d80	orderbook
@@ -42,6 +43,7 @@ start_va	end_va	bytes	state	window_id	basis
 0x4776000	0x4776229	553	registered-elsewhere	node115-report-json-4776000	transport/vendored-crates
 0x4776de0	0x47775b6	2006	registered-elsewhere	node115-lz4-rows-4776de0	transport/vendored-crates
 0x47775c0	0x4777acf	1295	registered-elsewhere	node115-report-endpoints-47775c0	transport/vendored-crates
+0x477cb30	0x477d22c	1788	reassigned-reviewed		dependency:rust-alloc: std collect/extend over a hashbrown iterator (pmovmskb group scan at 0x477cb7e, 48-byte buckets, RawVec reserve 0x4787e90), single caller writer delay table 0x476be20 (review_shape.py, review_refs.py); generic alloc code instantiated for the delay table
 0x480c6f0	0x480c76c	124	registered-elsewhere	node115-w20-serde-core-480c6f0	foundation/vendored-crates
 0x4837f70	0x48381a4	564	registered-elsewhere	node115-harness-rematch-03-4837f70	consensus
 0x48491c0	0x48492cf	271	registered-elsewhere	node115-foundation-gas-auction-change-visit-seq-48491c0	action-wire

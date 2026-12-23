@@ -34,7 +34,6 @@ start_va	end_va	bytes	state	window_id	basis
 0x26a97a0	0x26a97e2	66	compared-relocation	node115-i3911-consensus-decode-26a97a0	registered window
 0x26ae7c0	0x26ae84c	140	compared-relocation	node115-i3911-evm-decode-26ae7c0	registered window
 0x26b00b0	0x26b00f3	67	compared-relocation	node115-xcopy-26b00b0	registered window
-0x26b0c40	0x26b0fcb	907	uncompared-lead		callers-first-party: all 2 callers
 0x26fe940	0x26ff205	2245	compared-raw	node115-i3911-limited-decode-26fe940	registered window
 0x26ff210	0x26ff830	1568	compared-raw	node115-i3911-limited-decode-26ff210	registered window
 0x26ff830	0x270000c	2012	compared-raw	node115-i3911-evm-decode-26ff830	registered window
@@ -130,7 +129,6 @@ start_va	end_va	bytes	state	window_id	basis
 0x4774c50	0x4774eab	603	compared-relocation	node115-fp-ip-4774c50	registered window
 0x4775560	0x47755f0	144	compared-relocation	node115-fp-transport-channel-error-4775560	registered window
 0x477ad40	0x477bbcb	3723	compared-relocation	node115-fp-transport-alert-decoder-477ad40	registered window
-0x477cb30	0x477d22c	1788	uncompared-lead		callers-first-party: all 1 callers
 0x477f8c0	0x4780322	2658	compared-relocation	node115-fp-transport-lz4-477f8c0	registered window
 0x47812c0	0x4781446	390	compared-raw	node115-fp-tcp-47812c0	registered window
 0x4781450	0x4781872	1058	compared-raw	node115-fp-tcp-4781450	registered window
@@ -194,8 +192,8 @@ start_va	end_va	bytes	state	window_id	basis
 0x5829c20	0x5829c98	120	compared-relocation	node115-i3911-frame-diag-5829c20	registered window
 0x582a1a0	0x582a218	120	compared-raw	node115-fp-frame-read-582a1a0	registered window
 0x582a2a0	0x582a318	120	compared-relocation	node115-i3911-frame-diag-582a2a0	registered window
-0x58606f0	0x586082d	317	registered-not-in-catalogue	node115-transport-p01-timed-58606f0	registered after the committed catalogue was generated
-0x5860830	0x586096d	317	registered-not-in-catalogue	node115-transport-p01-timed-5860830	registered after the committed catalogue was generated
+0x58606f0	0x586082d	317	compared-relocation	node115-transport-p01-timed-58606f0	registered window
+0x5860830	0x586096d	317	compared-relocation	node115-transport-p01-timed-5860830	registered window
 0x5860970	0x5860a8a	282	compared-relocation	node115-transport-p01-timed-5860970	registered window
 0x5860a90	0x5860baa	282	compared-relocation	node115-transport-p01-timed-5860a90	registered window
 0x5860bb0	0x5860cca	282	compared-relocation	node115-transport-p01-timed-5860bb0	registered window
