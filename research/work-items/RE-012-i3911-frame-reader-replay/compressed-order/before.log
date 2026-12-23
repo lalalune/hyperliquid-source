@@ -1,0 +1,28 @@
+   Compiling node115-frame-stream v0.1.0 (src/node115-frame-stream)
+error[E0432]: unresolved import `node115_frame_stream::ReadEvent`
+ --> tests/compressed_order.rs:1:67
+  |
+1 | use node115_frame_stream::{DecodeCounts, FrameError, FrameReader, ReadEvent::*, Status};
+  |                                                                   ^^^^^^^^^ could not find `ReadEvent` in `node115_frame_stream`
+
+error[E0599]: no method named `feed_with_events` found for struct `FrameReader` in the current scope
+  --> tests/compressed_order.rs:28:28
+   |
+28 |         let first = reader.feed_with_events(&input[..split], |e| events.push(e));
+   |                            ^^^^^^^^^^^^^^^^ method not found in `FrameReader`
+
+error[E0599]: no method named `feed_with_events` found for struct `FrameReader` in the current scope
+  --> tests/compressed_order.rs:34:27
+   |
+34 |         let last = reader.feed_with_events(&input[split..], |e| events.push(e));
+   |                           ^^^^^^^^^^^^^^^^ method not found in `FrameReader`
+
+error[E0599]: no method named `feed_with_events` found for struct `FrameReader` in the current scope
+  --> tests/compressed_order.rs:48:16
+   |
+48 |         reader.feed_with_events(&[], |_| panic!("duplicate terminal event"));
+   |                ^^^^^^^^^^^^^^^^ method not found in `FrameReader`
+
+Some errors have detailed explanations: E0432, E0599.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `node115-frame-stream` (test "compressed_order") due to 4 previous errors

@@ -32,6 +32,25 @@ impl DisabledState {
         Self::from_bytes(name.as_bytes())
     }
 
+    /// Visit a decoded JSON identifier. The boxed diagnostic precedes any
+    /// location information added by the enclosing JSON parser.
+    #[inline(never)]
+    pub fn visit_str(input: &str) -> Result<Self, alloc::boxed::Box<UnknownVariant>> {
+        const NAMES: &[&str] = &[
+            DisabledState::Na.name(),
+            DisabledState::UserDisabled.name(),
+            DisabledState::ValidatorDisabled.name(),
+            DisabledState::M.name(),
+        ];
+        match input {
+            "Na" => Ok(Self::Na),
+            "UserDisabled" => Ok(Self::UserDisabled),
+            "ValidatorDisabled" => Ok(Self::ValidatorDisabled),
+            "m" => Ok(Self::M),
+            _ => Err(UnknownVariant::expected_one_of(input, NAMES)),
+        }
+    }
+
     fn from_bytes(name: &[u8]) -> Option<Self> {
         match name {
             b"Na" => Some(Self::Na),
@@ -88,3 +107,19 @@ impl DisabledState {
 }
 
 extern crate alloc;
+
+/// An unknown JSON enum identifier, before parser position adjustment.
+#[derive(Debug, PartialEq, Eq)]
+pub struct UnknownVariant(pub alloc::string::String);
+
+impl UnknownVariant {
+    #[cold]
+    #[inline(never)]
+    /// Format the multi-choice diagnostic used by the four-name visitor.
+    pub fn expected_one_of(input: &str, names: &[&str]) -> alloc::boxed::Box<Self> {
+        alloc::boxed::Box::new(Self(alloc::format!(
+            "unknown variant `{input}`, expected one of `{}`",
+            names.join("`, `"),
+        )))
+    }
+}

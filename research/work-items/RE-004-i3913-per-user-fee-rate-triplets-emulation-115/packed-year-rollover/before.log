@@ -1,0 +1,36 @@
+   Compiling node115-u256-decimal-scale v0.1.0 (repo/src/node115-u256-decimal-scale)
+   Compiling node115-spot-price-band v0.1.0 (repo/src/node115-spot-price-band)
+   Compiling node115-assets v0.1.0 (repo/src/node115-assets)
+   Compiling node115-fees v0.1.0 (repo/src/node115-fees)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.45s
+     Running tests/packed_year_rollover.rs (work/fee/build/debug/deps/packed_year_rollover-eeecd50408c80219)
+
+running 2 tests
+test december_keys_agree_with_node_year_table ... FAILED
+test january_window_reads_december_and_ignores_zero_weekday_decoy ... FAILED
+
+failures:
+
+---- december_keys_agree_with_node_year_table stdout ----
+
+thread 'december_keys_agree_with_node_year_table' (110153) panicked at tests/packed_year_rollover.rs:15:9:
+assertion `left == right` failed: 2002
+  left: 8
+ right: 15
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- january_window_reads_december_and_ignores_zero_weekday_decoy stdout ----
+
+thread 'january_window_reads_december_and_ignores_zero_weekday_decoy' (110154) panicked at tests/packed_year_rollover.rs:24:5:
+assertion `left == right` failed
+  left: (91, 92)
+ right: (11, 23)
+
+
+failures:
+    december_keys_agree_with_node_year_table
+    january_window_reads_december_and_ignores_zero_weekday_decoy
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test packed_year_rollover`

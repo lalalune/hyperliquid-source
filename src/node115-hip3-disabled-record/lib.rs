@@ -140,3 +140,6 @@ pub use metadata::Metadata;
 
 mod limits;
 pub use limits::encode_limits_from_metadata;
+
+mod schema;
+pub use schema::encode_schema_addresses;

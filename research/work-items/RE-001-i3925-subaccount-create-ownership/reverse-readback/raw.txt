@@ -1,0 +1,202 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000366af60:
+ 366af60:	41 57                	push   r15
+ 366af62:	41 56                	push   r14
+ 366af64:	41 55                	push   r13
+ 366af66:	41 54                	push   r12
+ 366af68:	53                   	push   rbx
+ 366af69:	48 8b 5e 58          	mov    rbx,QWORD PTR [rsi+0x58]
+ 366af6d:	48 85 db             	test   rbx,rbx
+ 366af70:	74 39                	je     366afab
+ 366af72:	48 83 fb 01          	cmp    rbx,0x1
+ 366af76:	75 37                	jne    366afaf
+ 366af78:	48 8b 46 50          	mov    rax,QWORD PTR [rsi+0x50]
+ 366af7c:	f3 0f 6f 02          	movdqu xmm0,XMMWORD PTR [rdx]
+ 366af80:	f3 0f 6f 48 08       	movdqu xmm1,XMMWORD PTR [rax+0x8]
+ 366af85:	66 0f 74 c8          	pcmpeqb xmm1,xmm0
+ 366af89:	66 0f 6e 42 10       	movd   xmm0,DWORD PTR [rdx+0x10]
+ 366af8e:	66 0f 6e 50 18       	movd   xmm2,DWORD PTR [rax+0x18]
+ 366af93:	66 0f 74 d0          	pcmpeqb xmm2,xmm0
+ 366af97:	66 0f db d1          	pand   xmm2,xmm1
+ 366af9b:	66 0f d7 ca          	pmovmskb ecx,xmm2
+ 366af9f:	31 d2                	xor    edx,edx
+ 366afa1:	81 f9 ff ff 00 00    	cmp    ecx,0xffff
+ 366afa7:	75 67                	jne    366b010
+ 366afa9:	eb 42                	jmp    366afed
+ 366afab:	31 d2                	xor    edx,edx
+ 366afad:	eb 61                	jmp    366b010
+ 366afaf:	49 89 fc             	mov    r12,rdi
+ 366afb2:	4c 8d 76 48          	lea    r14,[rsi+0x48]
+ 366afb6:	48 8b be 80 00 00 00 	mov    rdi,QWORD PTR [rsi+0x80]
+ 366afbd:	49 89 f5             	mov    r13,rsi
+ 366afc0:	48 8b b6 88 00 00 00 	mov    rsi,QWORD PTR [rsi+0x88]
+ 366afc7:	49 89 d7             	mov    r15,rdx
+ 366afca:	e8 71 c4 0a 01       	call   4717440
+ 366afcf:	4c 89 f7             	mov    rdi,r14
+ 366afd2:	48 89 c6             	mov    rsi,rax
+ 366afd5:	4c 89 fa             	mov    rdx,r15
+ 366afd8:	e8 d3 75 86 00       	call   3ed25b0
+ 366afdd:	a8 01                	test   al,0x1
+ 366afdf:	74 2a                	je     366b00b
+ 366afe1:	48 39 da             	cmp    rdx,rbx
+ 366afe4:	73 39                	jae    366b01f
+ 366afe6:	4c 89 e7             	mov    rdi,r12
+ 366afe9:	49 8b 45 50          	mov    rax,QWORD PTR [r13+0x50]
+ 366afed:	48 8d 0c 52          	lea    rcx,[rdx+rdx*2]
+ 366aff1:	48 c1 e1 04          	shl    rcx,0x4
+ 366aff5:	8b 54 08 2c          	mov    edx,DWORD PTR [rax+rcx*1+0x2c]
+ 366aff9:	89 57 11             	mov    DWORD PTR [rdi+0x11],edx
+ 366affc:	f3 0f 6f 44 08 1c    	movdqu xmm0,XMMWORD PTR [rax+rcx*1+0x1c]
+ 366b002:	f3 0f 7f 47 01       	movdqu XMMWORD PTR [rdi+0x1],xmm0
+ 366b007:	b2 01                	mov    dl,0x1
+ 366b009:	eb 05                	jmp    366b010
+ 366b00b:	31 d2                	xor    edx,edx
+ 366b00d:	4c 89 e7             	mov    rdi,r12
+ 366b010:	88 17                	mov    BYTE PTR [rdi],dl
+ 366b012:	48 89 f8             	mov    rax,rdi
+ 366b015:	5b                   	pop    rbx
+ 366b016:	41 5c                	pop    r12
+ 366b018:	41 5d                	pop    r13
+ 366b01a:	41 5e                	pop    r14
+ 366b01c:	41 5f                	pop    r15
+ 366b01e:	c3                   	ret
+ 366b01f:	48 8d 05 0a 8b e2 02 	lea    rax,[rip+0x2e28b0a]        # 6493b30
+ 366b026:	48 89 d7             	mov    rdi,rdx
+ 366b029:	48 89 de             	mov    rsi,rbx
+ 366b02c:	48 89 c2             	mov    rdx,rax
+ 366b02f:	ff 15 eb 45 e7 02    	call   QWORD PTR [rip+0x2e745eb]        # 64df620
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000366b040:
+ 366b040:	48 8b 47 58          	mov    rax,QWORD PTR [rdi+0x58]
+ 366b044:	48 85 c0             	test   rax,rax
+ 366b047:	74 36                	je     366b07f
+ 366b049:	48 83 f8 01          	cmp    rax,0x1
+ 366b04d:	75 33                	jne    366b082
+ 366b04f:	48 8b 47 50          	mov    rax,QWORD PTR [rdi+0x50]
+ 366b053:	f3 0f 6f 06          	movdqu xmm0,XMMWORD PTR [rsi]
+ 366b057:	f3 0f 6f 48 08       	movdqu xmm1,XMMWORD PTR [rax+0x8]
+ 366b05c:	66 0f 74 c8          	pcmpeqb xmm1,xmm0
+ 366b060:	66 0f 6e 46 10       	movd   xmm0,DWORD PTR [rsi+0x10]
+ 366b065:	66 0f 6e 50 18       	movd   xmm2,DWORD PTR [rax+0x18]
+ 366b06a:	66 0f 74 d0          	pcmpeqb xmm2,xmm0
+ 366b06e:	66 0f db d1          	pand   xmm2,xmm1
+ 366b072:	66 0f d7 c2          	pmovmskb eax,xmm2
+ 366b076:	3d ff ff 00 00       	cmp    eax,0xffff
+ 366b07b:	0f 94 c0             	sete   al
+ 366b07e:	c3                   	ret
+ 366b07f:	31 c0                	xor    eax,eax
+ 366b081:	c3                   	ret
+ 366b082:	41 56                	push   r14
+ 366b084:	53                   	push   rbx
+ 366b085:	50                   	push   rax
+ 366b086:	48 8d 5f 48          	lea    rbx,[rdi+0x48]
+ 366b08a:	48 8b 87 80 00 00 00 	mov    rax,QWORD PTR [rdi+0x80]
+ 366b091:	48 8b 8f 88 00 00 00 	mov    rcx,QWORD PTR [rdi+0x88]
+ 366b098:	48 89 c7             	mov    rdi,rax
+ 366b09b:	49 89 f6             	mov    r14,rsi
+ 366b09e:	48 89 ce             	mov    rsi,rcx
+ 366b0a1:	4c 89 f2             	mov    rdx,r14
+ 366b0a4:	e8 97 c3 0a 01       	call   4717440
+ 366b0a9:	48 89 df             	mov    rdi,rbx
+ 366b0ac:	48 89 c6             	mov    rsi,rax
+ 366b0af:	4c 89 f2             	mov    rdx,r14
+ 366b0b2:	e8 f9 74 86 00       	call   3ed25b0
+ 366b0b7:	48 83 f8 01          	cmp    rax,0x1
+ 366b0bb:	0f 94 c0             	sete   al
+ 366b0be:	48 83 c4 08          	add    rsp,0x8
+ 366b0c2:	5b                   	pop    rbx
+ 366b0c3:	41 5e                	pop    r14
+ 366b0c5:	c3                   	ret
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000003ed25b0:
+ 3ed25b0:	55                   	push   rbp
+ 3ed25b1:	41 56                	push   r14
+ 3ed25b3:	53                   	push   rbx
+ 3ed25b4:	48 89 f1             	mov    rcx,rsi
+ 3ed25b7:	4c 8b 47 08          	mov    r8,QWORD PTR [rdi+0x8]
+ 3ed25bb:	48 8b 77 10          	mov    rsi,QWORD PTR [rdi+0x10]
+ 3ed25bf:	48 89 c8             	mov    rax,rcx
+ 3ed25c2:	48 c1 e8 39          	shr    rax,0x39
+ 3ed25c6:	4c 8b 4f 20          	mov    r9,QWORD PTR [rdi+0x20]
+ 3ed25ca:	4c 8b 57 18          	mov    r10,QWORD PTR [rdi+0x18]
+ 3ed25ce:	66 0f 6e c0          	movd   xmm0,eax
+ 3ed25d2:	66 0f 60 c0          	punpcklbw xmm0,xmm0
+ 3ed25d6:	f2 0f 70 c0 00       	pshuflw xmm0,xmm0,0x0
+ 3ed25db:	66 0f 70 c0 44       	pshufd xmm0,xmm0,0x44
+ 3ed25e0:	31 c0                	xor    eax,eax
+ 3ed25e2:	66 0f 76 c9          	pcmpeqd xmm1,xmm1
+ 3ed25e6:	45 31 db             	xor    r11d,r11d
+ 3ed25e9:	4c 21 c9             	and    rcx,r9
+ 3ed25ec:	f3 41 0f 6f 14 0a    	movdqu xmm2,XMMWORD PTR [r10+rcx*1]
+ 3ed25f2:	66 0f 6f da          	movdqa xmm3,xmm2
+ 3ed25f6:	66 0f 74 d8          	pcmpeqb xmm3,xmm0
+ 3ed25fa:	66 0f d7 db          	pmovmskb ebx,xmm3
+ 3ed25fe:	66 90                	xchg   ax,ax
+ 3ed2600:	66 85 db             	test   bx,bx
+ 3ed2603:	74 6b                	je     3ed2670
+ 3ed2605:	f3 0f bc fb          	tzcnt  edi,ebx
+ 3ed2609:	48 01 cf             	add    rdi,rcx
+ 3ed260c:	0f 82 99 00 00 00    	jb     3ed26ab
+ 3ed2612:	4c 21 cf             	and    rdi,r9
+ 3ed2615:	48 c1 e7 03          	shl    rdi,0x3
+ 3ed2619:	4d 89 d6             	mov    r14,r10
+ 3ed261c:	49 29 fe             	sub    r14,rdi
+ 3ed261f:	49 8b 7e f8          	mov    rdi,QWORD PTR [r14-0x8]
+ 3ed2623:	48 39 f7             	cmp    rdi,rsi
+ 3ed2626:	0f 83 8c 00 00 00    	jae    3ed26b8
+ 3ed262c:	8d 6b ff             	lea    ebp,[rbx-0x1]
+ 3ed262f:	21 dd                	and    ebp,ebx
+ 3ed2631:	48 8d 1c 7f          	lea    rbx,[rdi+rdi*2]
+ 3ed2635:	48 c1 e3 04          	shl    rbx,0x4
+ 3ed2639:	f3 0f 6f 1a          	movdqu xmm3,XMMWORD PTR [rdx]
+ 3ed263d:	f3 41 0f 6f 64 18 08 	movdqu xmm4,XMMWORD PTR [r8+rbx*1+0x8]
+ 3ed2644:	66 0f 74 e3          	pcmpeqb xmm4,xmm3
+ 3ed2648:	66 0f 6e 5a 10       	movd   xmm3,DWORD PTR [rdx+0x10]
+ 3ed264d:	66 41 0f 6e 6c 18 18 	movd   xmm5,DWORD PTR [r8+rbx*1+0x18]
+ 3ed2654:	66 0f 74 eb          	pcmpeqb xmm5,xmm3
+ 3ed2658:	66 0f db ec          	pand   xmm5,xmm4
+ 3ed265c:	66 44 0f d7 f5       	pmovmskb r14d,xmm5
+ 3ed2661:	89 eb                	mov    ebx,ebp
+ 3ed2663:	41 81 fe ff ff 00 00 	cmp    r14d,0xffff
+ 3ed266a:	75 94                	jne    3ed2600
+ 3ed266c:	eb 2e                	jmp    3ed269c
+ 3ed266e:	66 90                	xchg   ax,ax
+ 3ed2670:	66 0f 74 d1          	pcmpeqb xmm2,xmm1
+ 3ed2674:	66 0f d7 fa          	pmovmskb edi,xmm2
+ 3ed2678:	85 ff                	test   edi,edi
+ 3ed267a:	75 2d                	jne    3ed26a9
+ 3ed267c:	49 83 fb f0          	cmp    r11,0xfffffffffffffff0
+ 3ed2680:	74 43                	je     3ed26c5
+ 3ed2682:	49 83 c3 10          	add    r11,0x10
+ 3ed2686:	4c 01 d9             	add    rcx,r11
+ 3ed2689:	0f 83 5a ff ff ff    	jae    3ed25e9
+ 3ed268f:	48 8d 3d c2 82 5a 02 	lea    rdi,[rip+0x25a82c2]        # 647a958
+ 3ed2696:	ff 15 84 ce 60 02    	call   QWORD PTR [rip+0x260ce84]        # 64df520
+ 3ed269c:	b8 01 00 00 00       	mov    eax,0x1
+ 3ed26a1:	48 89 fa             	mov    rdx,rdi
+ 3ed26a4:	5b                   	pop    rbx
+ 3ed26a5:	41 5e                	pop    r14
+ 3ed26a7:	5d                   	pop    rbp
+ 3ed26a8:	c3                   	ret
+ 3ed26a9:	eb f6                	jmp    3ed26a1
+ 3ed26ab:	48 8d 3d be 82 5a 02 	lea    rdi,[rip+0x25a82be]        # 647a970
+ 3ed26b2:	ff 15 68 ce 60 02    	call   QWORD PTR [rip+0x260ce68]        # 64df520
+ 3ed26b8:	48 8d 15 91 81 5a 02 	lea    rdx,[rip+0x25a8191]        # 647a850
+ 3ed26bf:	ff 15 5b cf 60 02    	call   QWORD PTR [rip+0x260cf5b]        # 64df620
+ 3ed26c5:	48 8d 3d 74 82 5a 02 	lea    rdi,[rip+0x25a8274]        # 647a940
+ 3ed26cc:	ff 15 4e ce 60 02    	call   QWORD PTR [rip+0x260ce4e]        # 64df520
