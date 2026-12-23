@@ -210,3 +210,25 @@ Relocation fields of `placed.bin` hold destinations decoded from #115 operands (
   bodies of the earlier probes are unchanged.
 - Inference: stand-in types and control flow only. The real future, its parameter types and why its source moves the
   locals this way are unknown. Callees are stand-ins, so `verify.py` does not compare them (`STANDIN_CALLEES`).
+
+## y913: async fn future with three suspend points
+- Observation: `0x2a973a0` (913 bytes, one FDE) is the glue of the 0x1158-byte box that k1058 frees in its state 3
+  (callers `0x2aa29c7`, `0x2ac683d` in k1058, `0x2af0ac5`, `0x2af44ef`; owners.tsv: unknown, mixed callers; registered
+  under node-runtime with k1058). State byte `+0x21`, drop flags `+0x22`/`+0x23`. State 0 drops two captured `Arc`s
+  (`+0x10`, `+0x18`). State 3 drops a nested future at `+0x90` (outer state `+0xe8`; inner state `+0xe0`: 0 frees a
+  string at `+0xa0`, 3 drops a tokio-style join handle at `+0xd8` with the `0xcc -> 0x84` compare-exchange fast path),
+  three byte buffers at `+0x78`, `+0x60`, `+0x48` and a box passed by value at `+0x40` (`0x2ac3a80`, the box glue k1058
+  calls too). State 4 drops a future at `+0x28` (`0x2a98740`). State 5 is state 3's shape shifted (nested future at
+  `+0x88`, buffers `+0x70`, `+0x58`, an `Option` at `+0x30` whose payload is k1058's `S`, box at `+0x28`). All three join
+  a tail that drops the `Arc`s at `+0x30` and `+0x28` under the flags. The landing pad of state 5 calls the `S` glue
+  `0x2abaac0` after an inline niche test. `0x2c85400` (the glue k1058's second copy calls) is a different shape.
+- Compiled: `probes::y913::y(x: Duration, p: Arc<P0>, q: Arc<P1>, b: bool)`: a block keeping a `u64`, a `Box<Big>` and three
+  `String`s across `w(..).await`; then `f1(p, q).await` (`f1` owns both parameter copies, glue pinned); then a block
+  keeping a `Box<Big>`, an `Option<S>` and two `String`s across `w(..).await`. `w(k, j)` uses its parameters before
+  awaiting `inner(String)`; `inner` passes its string to `black_box` first (otherwise rustc adds a drop flag), keeps a
+  `[u64; 4]` and awaits a join-handle stand-in. The parameter copies are moved into `f1`, so rustc gives them flags
+  and tests them in the shared tail, as #115 does. Pinning `drop_in_place::<S>` in this unit makes the landing pad
+  call the `S` glue as #115 does.
+- Result (offline.log): 913 bytes, equal to `0x2a973a0` outside the relocation fields; double build identical; the
+  bodies of the earlier probes are unchanged.
+- Inference: stand-in types only. Callees are stand-ins, so `verify.py` does not compare them (`STANDIN_CALLEES`).
