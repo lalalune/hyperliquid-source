@@ -860,27 +860,55 @@
    "target": "node115",
    "start": 93102720,
    "end": 93103546,
-   "label": "serde_core (1.0.229) VecVisitor<(u64, HashHardQuorum<H>)>::visit_seq over rmp_serde SeqAccess<ReadRefReader>, one of two instances (RE-008 vote-tracker stand-in types; which H is not established); unmatched same-extent candidate, partial: 9 non-relocation bytes differ in the element drop loop (0x58ca280)",
-   "source_kind": "Independent Rust 1.95.0 rebuild of published-crate code",
+   "label": "serde_core 1.0.229 VecVisitor<(u64, HashHardQuorum<H>)> over rmp-serde SeqAccess<ReadRefReader>. Hash type unestablished (0x58ca280)",
+   "source_kind": "Rust 1.95.0 ThinLTO, module-specific inline replay with RE-008 stand-in vote-tracker types",
    "target_body_sha256": "3dacdbe5bd0786d418c4b11016d88cce224880ea11c5c3e40454ed1c9b17c837",
-   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a cargo ThinLTO build (same extent, not byte-identical)",
-   "evidence": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/compiled.json",
+   "boundary_basis": "Whole #115 FDE and STT_FUNC. CFI program, LSDA and all bytes outside 15 call displacements agree. Unplaced code only.",
+   "evidence": "research/work-items/RE-002-node115-serde-quorum-vec/records.json",
    "source": {
-    "path": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/bodies.bin",
+    "path": "research/work-items/RE-002-node115-serde-quorum-vec/bodies.bin",
     "encoding": "binary",
     "offset": 0,
     "length": 826,
-    "body_sha256": "772f4a51159778a25c6e4cad354420d0a71882f498a1a33f492fd218a4de6320"
+    "body_sha256": "2b7994dbe9362af73f66d4a93fae5b67cb4bacea85ccbebb9971197f89d2e3aa"
    },
    "relocations": {
-    "path": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/compiled.json",
+    "path": "research/work-items/RE-002-node115-serde-quorum-vec/records.json",
     "pointer": [
      "records",
      0,
      "relocations"
     ]
    },
-   "dependency": "vendored-crates"
+   "dependency": "vendored-crates",
+   "prior_candidate": {
+    "id": "node115-dep-alt-hhq-vec-visitor-58ca280",
+    "component": "foundation",
+    "target": "node115",
+    "start": 93102720,
+    "end": 93103546,
+    "label": "serde_core (1.0.229) VecVisitor<(u64, HashHardQuorum<H>)>::visit_seq over rmp_serde SeqAccess<ReadRefReader>, one of two instances (RE-008 vote-tracker stand-in types; which H is not established); unmatched same-extent candidate, partial: 9 non-relocation bytes differ in the element drop loop (0x58ca280)",
+    "source_kind": "Independent Rust 1.95.0 rebuild of published-crate code",
+    "target_body_sha256": "3dacdbe5bd0786d418c4b11016d88cce224880ea11c5c3e40454ed1c9b17c837",
+    "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a cargo ThinLTO build (same extent, not byte-identical)",
+    "evidence": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/compiled.json",
+    "source": {
+     "path": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 826,
+     "body_sha256": "772f4a51159778a25c6e4cad354420d0a71882f498a1a33f492fd218a4de6320"
+    },
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/compiled.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    },
+    "dependency": "vendored-crates"
+   }
   },
   {
    "id": "node115-dep-alt-hhq-vec-visitor-58cd140",
@@ -888,27 +916,55 @@
    "target": "node115",
    "start": 93114688,
    "end": 93115514,
-   "label": "serde_core (1.0.229) VecVisitor<(u64, HashHardQuorum<H>)>::visit_seq over rmp_serde SeqAccess<ReadRefReader>, one of two instances (RE-008 vote-tracker stand-in types; which H is not established); unmatched same-extent candidate, partial: 9 non-relocation bytes differ in the element drop loop (0x58cd140)",
-   "source_kind": "Independent Rust 1.95.0 rebuild of published-crate code",
+   "label": "serde_core 1.0.229 VecVisitor<(u64, HashHardQuorum<H>)> over rmp-serde SeqAccess<ReadRefReader>. Hash type unestablished (0x58cd140)",
+   "source_kind": "Rust 1.95.0 ThinLTO, module-specific inline replay with RE-008 stand-in vote-tracker types",
    "target_body_sha256": "6ea4431021bde9b1ea83ae0186de45c34d6968e2b9549f36b5a4f9499ba8d6ea",
-   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a cargo ThinLTO build (same extent, not byte-identical)",
-   "evidence": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/compiled.json",
+   "boundary_basis": "Whole #115 FDE and STT_FUNC. CFI program, LSDA and all bytes outside 15 call displacements agree. Unplaced code only.",
+   "evidence": "research/work-items/RE-002-node115-serde-quorum-vec/records.json",
    "source": {
-    "path": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/bodies.bin",
+    "path": "research/work-items/RE-002-node115-serde-quorum-vec/bodies.bin",
     "encoding": "binary",
     "offset": 826,
     "length": 826,
-    "body_sha256": "772f4a51159778a25c6e4cad354420d0a71882f498a1a33f492fd218a4de6320"
+    "body_sha256": "2b7994dbe9362af73f66d4a93fae5b67cb4bacea85ccbebb9971197f89d2e3aa"
    },
    "relocations": {
-    "path": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/compiled.json",
+    "path": "research/work-items/RE-002-node115-serde-quorum-vec/records.json",
     "pointer": [
      "records",
      1,
      "relocations"
     ]
    },
-   "dependency": "vendored-crates"
+   "dependency": "vendored-crates",
+   "prior_candidate": {
+    "id": "node115-dep-alt-hhq-vec-visitor-58cd140",
+    "component": "foundation",
+    "target": "node115",
+    "start": 93114688,
+    "end": 93115514,
+    "label": "serde_core (1.0.229) VecVisitor<(u64, HashHardQuorum<H>)>::visit_seq over rmp_serde SeqAccess<ReadRefReader>, one of two instances (RE-008 vote-tracker stand-in types; which H is not established); unmatched same-extent candidate, partial: 9 non-relocation bytes differ in the element drop loop (0x58cd140)",
+    "source_kind": "Independent Rust 1.95.0 rebuild of published-crate code",
+    "target_body_sha256": "6ea4431021bde9b1ea83ae0186de45c34d6968e2b9549f36b5a4f9499ba8d6ea",
+    "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a cargo ThinLTO build (same extent, not byte-identical)",
+    "evidence": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/compiled.json",
+    "source": {
+     "path": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/bodies.bin",
+     "encoding": "binary",
+     "offset": 826,
+     "length": 826,
+     "body_sha256": "772f4a51159778a25c6e4cad354420d0a71882f498a1a33f492fd218a4de6320"
+    },
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/compiled.json",
+     "pointer": [
+      "records",
+      1,
+      "relocations"
+     ]
+    },
+    "dependency": "vendored-crates"
+   }
   },
   {
    "id": "node115-fp-orderbook-p03-user-sweep-58f9f90",

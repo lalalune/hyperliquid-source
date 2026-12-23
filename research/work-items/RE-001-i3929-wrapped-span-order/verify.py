@@ -170,6 +170,17 @@ for file in (archive, evidence):
 if str(shard) not in db["shards"]:
     db["shards"].append(str(shard))
 files[index] = encode(db)
+# The placed reconstruction keeps this original compiler candidate in its evidence chain.
+if shard.exists() and shard.read_bytes() != files[shard]:
+    check(not emit, "refusing to overwrite a newer registration")
+    current, = json.loads(shard.read_bytes())["windows"]
+    expected, = selected
+    while current != expected:
+        check(all(current[k] == expected[k] for k in ("id", "target", "start", "end", "target_body_sha256")),
+              "different comparison interval")
+        check("prior_candidate" in current, "missing historical comparison")
+        current = current["prior_candidate"]
+    del files[shard]
 for file, data in files.items():
     if emit:
         file.write_bytes(data)
