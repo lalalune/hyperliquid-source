@@ -61,6 +61,15 @@ pub fn validate_node_ip(input: &[u8]) -> Result<(), &'static str> {
     Err("NodeIpParseError")
 }
 
+/// Validate the chain spelling at #115 callback 0x564df90.
+/// The parsed variant is discarded. The diagnostic is borrowed here.
+pub fn validate_chain(input: &[u8]) -> Result<(), &'static str> {
+    match input {
+        b"Local" | b"Sandbox" | b"Testnet" | b"Mainnet" => Ok(()),
+        _ => Err("Matching variant not found"),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{accepts_lowercase_bool, accepts_u64_decimal};

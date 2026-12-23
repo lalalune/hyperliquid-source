@@ -1,0 +1,87 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+RE-012 #3927 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x13677d8 [0x564d700,0x564df8c) 2188 bytes
+chain@0x92a7be table=0x64aac08 R_X86_64_RELATIVE 0x64aac28 0x64aac30
+FDE 0x136782c [0x564df90,0x564e0e9) 345 bytes
+564d9a0 lea rbp, [rip - 0x4d231e9]
+564d9a7 mov qword ptr [rsp + 0x1e0], rbp
+564d9af mov qword ptr [rsp + 0x1e8], 5
+564da2c lea rax, [rip + 0xe5d1d5]
+564da33 mov qword ptr [rsp + 0x118], rax
+564def1 lea rax, [rip + 0xe5cd10]
+564def8 mov qword ptr [rsp + 0x118], rax
+564df9f mov rbx, qword ptr [rdx + 8]
+564dfa3 mov rax, qword ptr [rdx + 0x10]
+564dfa7 cmp rax, 7
+564dfab je 0x564dfca
+564dfad cmp rax, 5
+564dfb1 jne 0x564e00f
+564dfb3 mov eax, 0x61636f4c
+564dfb8 xor eax, dword ptr [rbx]
+564dfba movzx ecx, byte ptr [rbx + 4]
+564dfbe xor ecx, 0x6c
+564dfc1 or ecx, eax
+564dfc3 jne 0x564e00f
+564dfc5 jmp 0x564e09d
+564dfca mov eax, 0x646e6153
+564dfcf xor eax, dword ptr [rbx]
+564dfd1 mov ecx, 0x786f6264
+564dfd6 xor ecx, dword ptr [rbx + 3]
+564dfd9 or ecx, eax
+564dfdb je 0x564e09d
+564dfe1 mov eax, 0x74736554
+564dfe6 xor eax, dword ptr [rbx]
+564dfe8 mov ecx, 0x74656e74
+564dfed xor ecx, dword ptr [rbx + 3]
+564dff0 or ecx, eax
+564dff2 je 0x564e09d
+564dff8 mov eax, 0x6e69614d
+564dffd xor eax, dword ptr [rbx]
+564dfff mov ecx, 0x74656e6e
+564e004 xor ecx, dword ptr [rbx + 3]
+564e007 or ecx, eax
+564e009 je 0x564e09d
+564e050 movups xmm0, xmmword ptr [rip - 0x4d03771]
+564e057 movups xmmword ptr [rax + rcx + 0xa], xmm0
+564e05c movups xmm0, xmmword ptr [rip - 0x4d03787]
+564e063 movups xmmword ptr [rax + rcx], xmm0
+564e067 add rcx, 0x1a
+564e06b mov qword ptr [rsp + 0x18], rcx
+564e070 mov qword ptr [r15 + 0x10], rcx
+564e09d movabs rax, 0x8000000000000000
+564e0a7 mov qword ptr [r15], rax
+[b'Local', b'Sandbox', b'Testnet', b'Mainnet'] 0x94a8dc 0x94a8e6 b'Matching variant not found'
+0x564dfd2 xor 1 rejected: inconsistent overlap
+Rust 6651 cases, 4 accepted, 0 mismatches
+   Compiling node115-host-ip-gates v0.1.0 (/var/tmp/hl115/part-node-runtime-05/tree/src/node115-host-ip-gates)
+   Compiling node115-cli-validators v0.1.0 (/var/tmp/hl115/part-node-runtime-05/tree/src/node115-cli-validators)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.64s
+     Running unittests src/lib.rs (work/r5cargo/debug/deps/node115_cli_validators-4d0af02f69f9181b)
+
+running 2 tests
+test tests::boolean_acceptance_is_exact_and_case_sensitive ... ok
+test tests::checked_decimal_u64_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/chain.rs (work/r5cargo/debug/deps/chain-d568fb3c6d36b31d)
+
+running 1 test
+test chain_requires_the_entire_case_sensitive_name ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/node_ip.rs (work/r5cargo/debug/deps/node_ip-2e5c6777bef3a20c)
+
+running 2 tests
+test callback_matches_frozen_ipv4_results ... ok
+test cli_requires_the_whole_option ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_cli_validators
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

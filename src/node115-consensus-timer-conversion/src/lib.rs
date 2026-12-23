@@ -1,7 +1,7 @@
 #![no_std]
 //! The established seconds/nanoseconds conversion slice from node #115's
 //! consensus timer constructor. This does not build the constructor's opaque
-//! 0x70-byte payload or reproduce the native panic payload.
+//! 0x70-byte payload or invoke the native panic runtime.
 
 const NANOS_PER_SECOND: u128 = 1_000_000_000;
 const FRACTION_MASK: u64 = (1 << 52) - 1;
@@ -18,12 +18,27 @@ pub enum Rejection {
     MagnitudeOutOfRange,
 }
 
+// The timer passes one error argument to panic_fmt. Keep formatting available
+// without requiring allocation or a panic from the fallible conversion.
+impl core::fmt::Display for Rejection {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            Self::NegativeInput => {
+                f.pad("cannot convert float seconds to Duration: value is negative")
+            }
+            Self::MagnitudeOutOfRange => {
+                f.pad("cannot convert float seconds to Duration: value is either too big or NaN")
+            }
+        }
+    }
+}
+
 /// Convert a binary64 seconds value to integer seconds and nanoseconds.
 ///
 /// Fractions round to nearest, ties to even. A rounded billion nanoseconds
 /// carries into seconds. Negative values and values with exponent >= 0x43f
 /// are rejected. The error variants identify the observed panic branch; they
-/// do not reproduce its opaque native panic payload.
+/// do not trigger a panic. Display renders the observed error argument.
 pub fn convert_seconds(value: f64) -> Result<TimeParts, Rejection> {
     let bits = value.to_bits();
     let negative = bits >> 63 != 0;

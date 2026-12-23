@@ -1,0 +1,26 @@
+   Compiling node115-ipv6-groups v0.1.0 (/var/tmp/hl115/part-transport-02/tree/src/node115-ipv6-groups)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.47s
+     Running unittests prefix.rs (work/t02-target/debug/deps/node115_ipv6_groups-2193aab25e53bb68)
+
+running 1 test
+test groups::tests::native_group_and_memory_effect_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (work/t02-target/debug/deps/adversarial-c58cbaecb1d85d61)
+
+running 6 tests
+test hex_case_width_and_five_digit_refusal_preserve_cursor_and_sentinels ... ok
+test compressed_prefix_reserves_a_word_and_leaves_excess_input ... ok
+test ipv4_tail_requires_two_slots_and_rejects_leading_zeros_or_overflow ... ok
+test failed_separator_or_early_ipv4_restores_entire_prefix ... ok
+test zero_capacity_and_trailing_or_double_colon_rollback ... ok
+test capacity_above_eight_panics - should panic ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_ipv6_groups
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,96 @@
+RE-012 #3911 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 elftools 0.32
+FDE cbd018 16087a0..16090ed 533 instructions
+FDE cbd204 1609a70..1609aaa 13 instructions
+FDE cbd1dc 1609930..160995f 12 instructions
+FDE cbcf18 1607e10..1607fb5 106 instructions
+FDE cbcf44 1607fc0..1608165 107 instructions
+FDE cc2ba4 167d950..167dad6 109 instructions
+rejected 46a87c=4ee21901 dispatch 4
+rejected 16089c2=4983c408 0x16089c2
+rejected 46ea12=3039 digits
+16087b0 4c8b27 mov r12, qword ptr [rdi]
+16087b3 410fb60424 movzx eax, byte ptr [r12]
+16087b8 488d0dad20e6fe lea rcx, [rip - 0x119df53]
+16087bf 48630481 movsxd rax, dword ptr [rcx + rax*4]
+16087c3 4801c8 add rax, rcx
+16087c6 ffe0 jmp rax
+1608873 4983c408 add r12, 8
+1608877 4c89642420 mov qword ptr [rsp + 0x20], r12
+160887c 488b3b mov rdi, qword ptr [rbx]
+160887f 488b4308 mov rax, qword ptr [rbx + 8]
+1608883 488d355021e6fe lea rsi, [rip - 0x119deb0]
+160888a ba0f000000 mov edx, 0xf
+160888f ff5018 call qword ptr [rax + 0x18]
+1608892 48895c2408 mov qword ptr [rsp + 8], rbx
+1608897 88442410 mov byte ptr [rsp + 0x10], al
+160889b c644241100 mov byte ptr [rsp + 0x11], 0
+16088a0 488d35c90fe5fe lea rsi, [rip - 0x11af037]
+16088a7 4c8d051aa9df04 lea r8, [rip + 0x4dfa91a]
+16088ae e94f040000 jmp 0x1608d02
+1608902 49ffc4 inc r12
+1608905 4c89642420 mov qword ptr [rsp + 0x20], r12
+160890a 488b3b mov rdi, qword ptr [rbx]
+160890d 488b4308 mov rax, qword ptr [rbx + 8]
+1608911 488d350620e6fe lea rsi, [rip - 0x119dffa]
+1608918 ba11000000 mov edx, 0x11
+160891d ff5018 call qword ptr [rax + 0x18]
+1608920 48895c2408 mov qword ptr [rsp + 8], rbx
+1608925 88442410 mov byte ptr [rsp + 0x10], al
+1608929 c644241100 mov byte ptr [rsp + 0x11], 0
+160892e 488d35fa1fe6fe lea rsi, [rip - 0x119e006]
+1608935 4c8d05cca8df04 lea r8, [rip + 0x4dfa8cc]
+160893c 488d7c2408 lea rdi, [rsp + 8]
+1608941 488d4c2420 lea rcx, [rsp + 0x20]
+1608946 ba0d000000 mov edx, 0xd
+160894b e90d040000 jmp 0x1608d5d
+16089bd 4d8d742408 lea r14, [r12 + 8]
+16089c2 4983c410 add r12, 0x10
+16089c6 4c89642420 mov qword ptr [rsp + 0x20], r12
+16089cb 488b3b mov rdi, qword ptr [rbx]
+16089ce 488b4308 mov rax, qword ptr [rbx + 8]
+16089d2 488d35af1fe6fe lea rsi, [rip - 0x119e051]
+16089d9 ba13000000 mov edx, 0x13
+16089de ff5018 call qword ptr [rax + 0x18]
+16089e1 48895c2408 mov qword ptr [rsp + 8], rbx
+16089e6 88442410 mov byte ptr [rsp + 0x10], al
+16089ea c644241100 mov byte ptr [rsp + 0x11], 0
+16089ef 488d35b208e5fe lea rsi, [rip - 0x11af74e]
+16089f6 4c8d054ba7df04 lea r8, [rip + 0x4dfa74b]
+16089fd 4c8b3dcc70ed04 mov r15, qword ptr [rip + 0x4ed70cc]
+1608a04 488d5c2408 lea rbx, [rsp + 8]
+1608a09 ba08000000 mov edx, 8
+1608a0e 4889df mov rdi, rbx
+1608a11 4c89f1 mov rcx, r14
+1608a14 41ffd7 call r15
+1608a17 488d35fb1ee6fe lea rsi, [rip - 0x119e105]
+1608a1e 4c8d05a3a7df04 lea r8, [rip + 0x4dfa7a3]
+1608a25 e9f8000000 jmp 0x1608b22
+1608b22 488d4c2420 lea rcx, [rsp + 0x20]
+1608b27 ba05000000 mov edx, 5
+1608b2c 4889df mov rdi, rbx
+1608b2f 41ffd7 call r15
+1608b32 e92c020000 jmp 0x1608d63
+1608d02 488d7c2408 lea rdi, [rsp + 8]
+1608d07 488d4c2420 lea rcx, [rsp + 0x20]
+1608d0c ba08000000 mov edx, 8
+1608d11 eb4a jmp 0x1608d5d
+1608d5d ff156d6ded04 call qword ptr [rip + 0x4ed6d6d]
+1609930 488b07 mov rax, qword ptr [rdi]
+1609933 0fb600 movzx eax, byte ptr [rax]
+1609936 c1e003 shl eax, 3
+1609939 488d0df010e6fe lea rcx, [rip - 0x119ef10]
+1609940 488b1408 mov rdx, qword ptr [rax + rcx]
+1609944 488d0dbd99df04 lea rcx, [rip + 0x4df99bd]
+160994b 488b0408 mov rax, qword ptr [rax + rcx]
+160994f 488b3e mov rdi, qword ptr [rsi]
+1609952 488b4e08 mov rcx, qword ptr [rsi + 8]
+1609956 488b4918 mov rcx, qword ptr [rcx + 0x18]
+160995a 4889c6 mov rsi, rax
+160995d ffe1 jmp rcx
+{4: 'NonZeroTypeIsZero', 9: 'ArrayLengthMismatch', 14: 'CStringNulError'} {4: 'non_zero_type', 9: 'required', 14: 'position'} found ['U8', 'U16', 'U32', 'U64', 'U128', 'Usize', 'I8', 'I16', 'I32', 'I64', 'I128', 'Isize']
+0400ffffffffffffffffffffffffffffffffffffffffffff TcpRead::bincode err: NonZeroTypeIsZero { non_zero_type: U8 }
+040bffffffffffffffffffffffffffffffffffffffffffff TcpRead::bincode err: NonZeroTypeIsZero { non_zero_type: Isize }
+040cffffffffffffffffffffffffffffffffffffffffffff unsupported integer 12
+09a5a5a5a5a5a5a5ffffffffffffffffffffffffffffffff TcpRead::bincode err: ArrayLengthMismatch { required: 18446744073709551615, found: 18446744073709551615 }
+0ea5a5a5a5a5a5a5ffffffffffffffffffffffffffffffff TcpRead::bincode err: CStringNulError { position: 18446744073709551615 }
+PASS 594 Rust outcomes: 350 messages and 244 source rejections

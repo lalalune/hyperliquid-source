@@ -1,0 +1,7 @@
+error[E0277]: `Rejection` doesn't implement `std::fmt::Display`
+  --> research/work-items/RE-008-node115-part-consensus-11-proof/probe.rs:16:57
+   |
+16 |             Err(e) => println!("{bits:016x} {e}|{e:>80}|{e:.55}"),
+   |                                                         ^^^^^^^ `Rejection` cannot be formatted with the default formatter
+   |
+   = help: the trait `std::fmt::Display` is not implemented for `Rejection`

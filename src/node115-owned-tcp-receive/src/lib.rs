@@ -219,3 +219,42 @@ impl Receiver {
         )
     }
 }
+
+impl Receiver {
+    /// Poll one raw payload chunk. Use this from the first poll with the same
+    /// attempted-byte counter throughout. Mixing in step events bypasses accounting.
+    /// The reader receives the remaining request length and supplies a borrowed
+    /// fragment. Poll the host deadline only when the reader suspends.
+    /// Progress here means the whole chunk finished and another is needed.
+    pub fn poll_chunk<'a, E>(
+        &mut self,
+        attempted: &std::sync::atomic::AtomicU64,
+        mut read: impl FnMut(usize) -> std::task::Poll<Result<&'a [u8], E>>,
+        deadline: impl FnOnce() -> std::task::Poll<()>,
+    ) -> Outcome<E> {
+        use std::task::Poll;
+
+        if !self.is_live() || self.chunk_remaining() == 0 {
+            return self.step(Event::Bytes(&[]));
+        }
+        if !self.waiting && self.chunk_filled == 0 {
+            attempted.fetch_add(self.chunk_remaining(), std::sync::atomic::Ordering::Relaxed);
+        }
+        loop {
+            match read(self.chunk_remaining() as usize) {
+                Poll::Ready(Ok(bytes)) => match self.step(Event::Bytes(bytes)) {
+                    Outcome::Progress if self.chunk_filled != 0 => continue,
+                    outcome => return outcome,
+                },
+                Poll::Ready(Err(error)) => return self.step(Event::Error(error)),
+                Poll::Pending => {
+                    let pending = self.step(Event::Pending);
+                    return match deadline() {
+                        Poll::Pending => pending,
+                        Poll::Ready(()) => self.step(Event::Timeout),
+                    };
+                }
+            }
+        }
+    }
+}
