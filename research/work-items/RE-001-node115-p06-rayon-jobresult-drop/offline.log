@@ -1,0 +1,15 @@
+$ bash build.sh SCRATCH
+11
+$ python3 -B tools/packet.py PACKET --write --objects SCRATCH/objects --lib SCRATCH/lib
+objects 11 functions 31; free FDEs 4; hits 4 / 951 B ; no contradicted reference 3 / 699 B ; every reference equal 3 / 699 B
+wrote 4 windows; superseded 0 ; matched but not taken: []
+$ python3 -B tools/packet.py PACKET --rebuild --objects SCRATCH/objects
+rebuild: all 2 distinct compiled bodies reproduced
+$ python3 -B tools/packet.py PACKET --check
+    3 functions    699 bytes  core::ptr::drop_in_place::<rayon_core JobResult<(A, A)>>: JobResult tag niche-packed into the first tag word (3 = None, 4 = Panic with Box<dyn Any + Send> at +8/+0x10, else Ok); each A is a 32-byte three-state value (tag word, byte buffer at +8 in two states, empty at tag 2) at +0 and +0x20 (layout stand-in JR<(Option<Result<String, String>>, Option<Result<String, String>>)>)
+    1 functions    252 bytes  core::ptr::drop_in_place::<rayon_core StackJob>: 0x40 bytes of latch and closure without drop glue, then a JobResult at +0x40 (0 None, 1 Ok, else Panic with Box<dyn Any + Send> at +0x48/+0x50) whose Ok value is a rayon CollectResult (start +0x48, initialized length +0x58) of 0x28-byte items, each owning a BTreeSet at +0x10 of 32-byte keys (layout stand-in SJ([u64; 8], JR<CR<It([u64; 2], BTreeSet<[u8; 32]>)>>))
+check: 4 functions, 951 bytes, 867 raw-equal, 0 differences outside 21 relocation fields
+operands: {'equal': 19, 'registered': 2} ; controls: 44 one-bit changes and 4 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+$ overlaps.py (node115 overlapping windows, empty = none)
+148394 windows 0 overlaps
