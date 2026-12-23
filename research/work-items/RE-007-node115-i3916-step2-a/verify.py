@@ -469,6 +469,14 @@ def inspect(e, va, product, source_offset, before):
                 **results)
 
 
+def stable(value):
+    if isinstance(value, dict):
+        return {k: stable(v) for k, v in value.items() if not (k.startswith('linked') or k == 'symbol')}
+    if isinstance(value, list):
+        return [stable(v) for v in value]
+    return value
+
+
 def inputs():
     files = [HERE/'prune.rs', SRC/'Cargo.toml', SRC/'Cargo.lock', TAIL/'src/main.rs',
              TAIL/'px/src/lib.rs', TAIL/'px/Cargo.toml', DEQUE/'src/deque.rs',
@@ -537,7 +545,12 @@ def verify(top, write=False):
             data = (json.dumps(data,sort_keys=True,indent=2 if path=='candidates.json' else None)+'\n').encode()
         if write:
             (HERE/path).write_bytes(data)
-        assert (HERE/path).read_bytes()==data, path
+        if path == 'records.json':
+            # Linked addresses and hashed symbol names depend on the checkout path
+            # (Cargo path-dependency metadata), so only the rest must reproduce.
+            assert stable(json.loads((HERE/path).read_bytes()))==stable(json.loads(data)), path
+        else:
+            assert (HERE/path).read_bytes()==data, path
         print(path,sha(data))
 
 
