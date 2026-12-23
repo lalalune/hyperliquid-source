@@ -1,38 +1,33 @@
-main: 0cebd0b595
+main: da792a156e
+$ python3 research/work-items/RE-010-node115-action-wire-function-inventory/drop_glue_moves.py --apply (inventory.tsv of main before the move; the twin table it printed)
+windows 0 bytes 0 failed 0
 $ python3 research/work-items/RE-010-node115-action-wire-function-inventory/inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 4559,
-   "bytes": 4442798,
-   "compared": 4557,
-   "raw_equal": 1008,
-   "compared_bytes": 4441642
-  },
-  "B own-location": {
-   "functions": 2,
-   "bytes": 2130,
-   "compared": 0,
-   "raw_equal": 0,
-   "compared_bytes": 0
+   "functions": 4546,
+   "bytes": 4483152,
+   "compared": 4546,
+   "raw_equal": 1000,
+   "compared_bytes": 4483152
   },
   "C private-callee": {
-   "functions": 18,
-   "bytes": 25483,
+   "functions": 17,
+   "bytes": 24582,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "M owner-inventory": {
-   "functions": 19,
-   "bytes": 190453,
+   "functions": 13,
+   "bytes": 148225,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "library only-action-wire-callers": {
-   "functions": 25,
-   "bytes": 32875,
+   "functions": 23,
+   "bytes": 31650,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -53,26 +48,27 @@ $ python3 research/work-items/RE-010-node115-action-wire-function-inventory/inve
   }
  },
  "total_function_windows": {
-  "functions": 4598,
-  "bytes": 4660864,
-  "compared": 4557,
-  "raw_equal": 1008,
-  "normalized_only": 3548,
+  "functions": 4576,
+  "bytes": 4655959,
+  "compared": 4546,
+  "raw_equal": 1000,
+  "normalized_only": 3545,
   "differs_outside_relocations": 1,
-  "compared_bytes": 4441642
+  "compared_bytes": 4483152
  }
 }
 exit 0
 $ python3 research/work-items/RE-010-node115-action-wire-function-inventory/verify.py
 {
- "rows": 4628,
+ "rows": 4604,
  "counted": {
-  "functions": 4598,
-  "bytes": 4660864
+  "functions": 4576,
+  "bytes": 4655959
  },
  "failures": [],
  "failure_count": 0,
  "negative_controls": {
+  "seed_set": "A",
   "drop_one_seed_breaks_C": true,
   "shift_C_start_rejected": true
  }
@@ -83,7 +79,7 @@ issue 3912 items
   0x3b58cc0 A registered | registered action-wire
   0x3b57270 A registered | registered action-wire
   0x50cd9b0 A registered | registered action-wire
-  0x50cee10 M owner-inventory | unregistered
+  0x50cee10 A registered | registered action-wire
   0x50d0cc0 A registered | registered action-wire
   0x50d20a0 A registered | registered action-wire
   0x46d0470 A registered | registered action-wire
@@ -126,14 +122,13 @@ issue 3912 items
   0x184b270 not in inventory | registered risk
   0x2fd1aa0 not in inventory | registered risk
   0x4822800 not in inventory | registered risk
-A windows whose owners.tsv owner is not action-wire 603 679357
+A windows whose owners.tsv owner is not action-wire 582 679109
+  82 124302 ('unknown', '')
   82 36678 ('lead', 'component:staking')
-  80 123081 ('unknown', '')
   62 59809 ('lead', 'component:dex-registry')
   57 31165 ('lead', 'component:vaults')
-  37 16639 ('proved', 'sysroot:core')
+  36 76389 ('lead', 'crate:serde_json')
   29 68884 ('lead', 'component:exchange')
-  29 64173 ('lead', 'crate:serde_json')
   26 14412 ('lead', 'crate:rmp_serde')
   24 28528 ('lead', 'crate:serde')
   21 28979 ('lead', 'component:risk')
@@ -142,14 +137,18 @@ A windows whose owners.tsv owner is not action-wire 603 679357
   15 93906 ('lead', 'component:node-runtime')
   14 11571 ('lead', 'component:l1-shared')
   14 26403 ('lead', 'sysroot:alloc')
+  13 8773 ('lead', 'component:consensus')
   12 18905 ('lead', 'sysroot:core')
   10 3139 ('lead', 'component:foundation')
   9 15165 ('proved', 'component:transport')
   8 4777 ('lead', 'component:orderbook')
   6 3559 ('lead', 'component:abci')
-  6 5819 ('lead', 'component:consensus')
   5 1715 ('lead', 'crate:serde_core')
   5 1299 ('proved', 'component:orderbook')
   5 2145 ('proved', 'component:foundation')
   3 816 ('lead', 'component:assets')
+  2 94 ('lead', 'component:serialization')
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-function-inventory/drop_glue_moves.py --self-test
+self-test windows 37 twin checks reproduced True tagged rust-core 37
 exit 0

@@ -58,7 +58,9 @@ def main():
         bad.append(('summary differs', recount))
     controls = {}
     c_callers = set().union(*(callers[int(r['start_va'], 16)] for r in rows if r['set'] == 'C'))
-    seed = next(r for r in rows if r['set'] in ('B', 'M') and int(r['start_va'], 16) in c_callers)
+    seed = next((r for sets in (('B', 'M'), ('A',)) for r in rows
+                 if r['set'] in sets and int(r['start_va'], 16) in c_callers), None)
+    controls['seed_set'] = seed['set'] if seed else None
     dropped = [r for r in rows if r is not seed]
     controls['drop_one_seed_breaks_C'] = any(k[0].startswith('C') for k in check(dropped, F, callers))
     c = next(r for r in rows if r['set'] == 'C')
