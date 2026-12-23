@@ -3,9 +3,11 @@
 - Component: `foundation` (allocation only), dependency `rust-core` (issue #11390); 0x2ac4d80, 0x2ac4e20 and 0x2ca8240
   are registered under `node-runtime` without a dependency tag (owner table: node-runtime leads, first-party callers); 0x2a97d80 and 0x2c86020
   likewise (owner table: unknown; the caller chain 0x2ca902c in 0x2ca8ff0 is node-runtime, all-first-party callers); 0x2abfeb0
-  likewise (owner table: unknown; four of its six calls are in 0x2ae27c0, which the owner table proves is node/src/evm_kvs.rs)
+  likewise (owner table: unknown; four of its six calls are in 0x2ae27c0, which the owner table proves is node/src/evm_kvs.rs); 0x2aa2510, 0x2c8e280, 0x2aa5eb0 and 0x2c90c60
+  likewise (each has one caller, in the node startup futures 0x2af0660 and 0x2cbbbe0, whose strings include
+  node_startup_validator_config and consensus_rpc)
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Claim status: 7 complete compiler functions equal outside their relocation fields. In 0x2c9d810 and 0x29e5e80 one callee is not reproduced, in 0x2ac4d80 and in each of 0x2ac4e20 / 0x2ca8240 three, in each of 0x2a97d80 / 0x2c86020 eight, in 0x2abfeb0 one.
+- Claim status: 15 complete compiled functions equal outside their relocation fields; the callees named in the Result table are not reproduced.
   Not linked. Addresses are ELF VAs. The captured binary is read, never executed.
 
 ## Result
@@ -23,7 +25,11 @@
 | 0x29df330 | 273 | 250 | the same call to 0x24668a0 is not reproduced |
 | 0x561f860 | 259 | 240 | the same with clone_subtree 0x52133e0 |
 | 0x2abfeb0 | 375 | 345 | the call to 0x2ac5520 (glue of the innermost 0x2e8-byte future, a stand-in here) is not reproduced |
-| **11** | **3,772** | **3,306** | |
+| 0x2aa2510 | 373 | 311 | Arc::drop_slow (GOT 0x64e5be0, 0x5a8b8e0), the lock-registration Drop (GOT 0x64e1088, 0x15516f0), the two 0x2a8-byte value glues 0x2a931a0 and the record field glue 0x2ab4880 are stand-ins; sdallocx and panic_in_cleanup are equal |
+| 0x2c8e280 | 373 | 312 | the same with the copies 0x2c820f0 and 0x2c9a120 of the two field glues |
+| 0x2aa5eb0 | 345 | 288 | the lock-registration Drop (GOT 0x64e1088), 0x2a931a0 and 0x2ab4880 are stand-ins |
+| 0x2c90c60 | 345 | 288 | the same with 0x2c820f0 and 0x2c9a120 |
+| **15** | **5,208** | **4,505** | |
 
 0x29dff80 (134 bytes) is no longer registered here: RE-001-i3929-row-budget-counter registered the same extent from its own
 compiled source first, so `--trim` dropped it (raw log in offline.log). `harness/src/bin/deq.rs` still builds it.
@@ -118,6 +124,22 @@ compiled source first, so `--trim` dropped it (raw log in offline.log). `harness
   relocation against node memory and accepts an unresolved callee only for addresses in `allocation.txt` (the
   rust-core-p04 part list).
 
+- 0x2aa2510 / 0x2aa5eb0 (harness/src/bin/eng.rs) and a third shape 0x2a9e9b0 / 0x2c8b790 (679 bytes, not matched)
+  drop one generic struct S<P>. Read from the target: every instance drops its P part first, then Vec<u8> @0x20,
+  a value whose Drop is the node115-base lock registration @0x140 (GOT 0x64e1088 -> 0x15516f0, the call
+  RE-001-node115-foundation-lock-shared-drop identifies), two values of one type @0x168 and @0x410 (glue 0x2a931a0),
+  and an optional 0x108-byte record @0x38 that is None when the u32 @0x138 is 1,000,000,000 (a nanosecond niche); the
+  record frees a hash table of 48-byte buckets (ctrl @+0xb8) and tail-calls the glue of a field @+8 (0x2ab4880); the
+  landing pad calls the out-of-line record glue 0x2ac80c0 on @0x38. P lies at @0x6c0, after an 8-byte gap @0x6b8.
+  P = Option<(Arc, Vec<u8>)> (None when the Vec capacity word holds 0x8000000000000000) in 0x2aa2510, and
+  (Vec<u8>, Vec<u32>, 56 bytes, Option of a thin pointer whose first word is a vtable whose first slot is called) in
+  0x2aa5eb0. The callers are the node startup futures 0x2af0660 (0x2af3fb7, 0x2af40c0, 0x2aef53f) and 0x2cbbbe0.
+- Layout reasoning (rustc 1.95, -Zprint-type-sizes): P dropped first but placed last means P is declared first and
+  sorts last. A field with no niche does that: P is wrapped in a cell such as std::sync::Mutex<P> (8 bytes of lock
+  state, then UnsafeCell<P>, which hides the niche of P); that also explains the gap @0x6b8. A nested base struct does
+  not work: its own glue stays out of line in every profile. The record needs its
+  nanosecond niche to be the largest one (end-biased layout) and its +8 field to have no niche.
+
 ## Inference and limits
 
 - Type names are stand-ins; the source types are not identified. Layout facts that the build reproduces: the variant
@@ -130,6 +152,9 @@ compiled source first, so `--trim` dropped it (raw log in offline.log). `harness
   registered window 0x2ab04c0 only.
 - 0x2ac4d80: the real future types and the async fns are not identified; only state numbering, offsets, flags and
   the call structure are reproduced. The window counts for node-runtime with its callees open.
+- 0x2aa2510 / 0x2aa5eb0 and copies: Mutex is an inference from the layout (std RefCell has the same 8-byte header and
+  drop); the 32-byte head (a repr(u64) tag carries its niche), the lock registration (up::Lk), the field glues and
+  the Arc payload are stand-ins. Counted for node-runtime with the stand-in callees open.
 - Compiler-generated drop glue tagged `rust-core`; no first-party credit and no gate change. Unwind is not compared here.
 
 ## Reproduce
