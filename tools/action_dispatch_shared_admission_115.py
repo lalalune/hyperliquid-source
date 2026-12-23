@@ -25,6 +25,16 @@ class EvidenceError(ValueError):
     pass
 
 
+
+def _pinned(name, expected):
+    # DIGEST is the node binary digest and FIRST_CALLS/
+    # GATES the shared admission call sequence every
+    # handler must spell: rebound, another binary or
+    # another admission sequence verified.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 def parse_site_values(value, fields):
     if type(value) is not str or type(fields) is not int:
         raise ValueError('site values require exact str value and int fields')
@@ -107,6 +117,7 @@ def verify_marker(data, text, site, expected, marker):
 def verify_records(data, rows):
     if type(data) is not bytes or type(rows) is not list:
         raise ValueError('record verify requires exact bytes data and list rows')
+    _pinned('DIGEST', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
     digest = hashlib.sha256(data).hexdigest()
     if digest != DIGEST:
         raise EvidenceError(f'node #115 digest mismatch: {digest}')
@@ -120,6 +131,8 @@ def verify_records(data, rows):
     if not set(MODELLED_CLONES).issubset(set(HANDLERS)):
         raise EvidenceError('the ten modeled clone entries no longer map to router arms')
 
+    _pinned('FIRST_CALLS', (44608368, 74544192, 65873328))
+    _pinned('GATES', (46269104, 46270128))
     code_count = tag_count = 0
     call_count = 0
     code_exceptions = []
