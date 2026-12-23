@@ -71,3 +71,13 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests/test_assets_i3908_perp_an
 ```
 
 Captured replay output is recorded in [offline.log](offline.log).
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/perp_meta.rs:163:38` (asset lookup unwrap) in 0x420adb0; the harness had that
+unwrap in `assets_wave2.rs`. It is now `perp_meta::info` in `l1/src/perp_meta.rs` (a `[path]` module, placed on that line
+and column by padding) and `census.py` passes `--remap-path-prefix PACKET/l1=l1` so rustc writes the file name as node 115
+does (checked by listing the Location records of the built object). `PYTHONDONTWRITEBYTECODE=1 python3 census.py --check`
+passes with bodies.bin and windows.json unchanged (offline.log), and `tools/panic_locations_115.py` reports 0 first-party
+Locations without harness code for this packet.
