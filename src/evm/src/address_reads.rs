@@ -91,6 +91,34 @@ fn address_read<const N: usize>(
     fixed_read(input, gas_limit, decode_address, |user| Ok(read(user)))
 }
 
+/// 0x0802 (0x38e06a0). Look up the second address, then pass the first
+/// to both row helpers. The timestamp helper returns packed date, seconds
+/// and nanoseconds. State layout and the nonempty context are caller-owned.
+/// On a miss the formatter normally returns an error. Its special native
+/// tag 0x8000000000000024 instead forwards two words to the common encoder.
+/// Reachability of that formatter result for tag 7 is unknown.
+pub fn execute_vault_precompile<R>(
+    input: &[u8],
+    gas_limit: u64,
+    lookup: impl FnOnce(&[u8; 20]) -> Option<R>,
+    value: impl FnOnce(&R, &[u8; 20]) -> u64,
+    time: impl FnOnce(&R, &[u8; 20]) -> (i32, u32, u32),
+    missing: impl FnOnce(u16, &[u8; 20]) -> Result<[u64; 2], String>,
+) -> ReadPrecompileOutput {
+    fixed_read(input, gas_limit, decode_vault_input, |(user, vault)| {
+        let Some(row) = lookup(&vault) else {
+            return missing(7, &vault);
+        };
+        let amount = value(&row, &user);
+        let (date, seconds, nanos) = time(&row, &user);
+        Ok([amount, vault_time::vault_millis(date, seconds, nanos)])
+    })
+}
+
+pub(crate) fn decode_vault_input(input: &[u8]) -> Option<([u8; 20], [u8; 20])> {
+    Some((decode_address(input)?, decode_address(input.get(32..)?)?))
+}
+
 /// 0x080f (0x38e2e10). A missing account uses the shared fallback
 /// before calling the summary helper. The two outer words are signed.
 /// The caller supplies state lookup, the calculation at 0x3beb980 and

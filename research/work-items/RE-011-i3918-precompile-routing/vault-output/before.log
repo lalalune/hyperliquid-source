@@ -1,0 +1,14 @@
+error[E0432]: unresolved import `evm::address_reads::execute_vault_precompile`
+ --> tests/vault_output.rs:1:5
+  |
+1 | use evm::address_reads::execute_vault_precompile as execute;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `execute_vault_precompile` in `address_reads`
+  |
+help: a similar name exists in the module
+  |
+1 - use evm::address_reads::execute_vault_precompile as execute;
+1 + use evm::address_reads::execute_bbo_precompile as execute;
+  |
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `evm` (test "vault_output") due to 1 previous error

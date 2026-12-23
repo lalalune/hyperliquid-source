@@ -9,3 +9,9 @@ license = "MIT"
 path = "lib.rs"
 
 [workspace]
+
+[features]
+seeded = ["dep:node115-u64-key-hash"]
+
+[dependencies]
+node115-u64-key-hash = { path = "../node115-u64-key-hash", optional = true }

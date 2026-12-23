@@ -46,12 +46,12 @@ class StoredChecksumTests(unittest.TestCase):
             n = int(row['payload_length'])
             with self.subTest(payload_length=n):
                 block = bytes((7 * i + n + 1) & 255 for i in range(n + 1))
-                self.assertEqual(m.xxh3_64bits(block[:-1]), int(row['XXH3_64bits'], 16))
+                self.assertEqual(m._type4_payload(block[:-1]), int(row['XXH3_64bits'], 16))
                 self.assertEqual(m.run_cases([(4, block)], table),
                                  [(4, block, int(row['type4'], 16))])
 
     def test_independent_reference_detects_wrong_long_helper(self):
-        with patch.object(m, 'xxh3_64bits', return_value=0):
+        with patch.object(m, '_type4_payload', return_value=0):
             for length in (17, 129, 241, 1025):
                 with self.assertRaisesRegex(ValueError, 'model disagrees'):
                     m.run_cases([(4, bytes(length) + b'\x01')], m.build_table())

@@ -20,7 +20,7 @@ const ORDER: [Field; 6] = [
     Field::Broadcaster,
 ];
 
-/// Error discriminants passed to 0x1d75420 by the two delimiter helpers.
+/// Error discriminants passed to the JSON syntax error constructors.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u8)]
 pub enum Syntax {
@@ -30,6 +30,9 @@ pub enum Syntax {
     ExpectedColon = 6,
     ExpectedComma = 7,
     ExpectedObjectComma = 8,
+    ExpectedIdent = 9,
+    ExpectedValue = 10,
+    InvalidNumber = 13,
     KeyMustBeString = 0x11,
     TrailingComma = 0x15,
     TrailingCharacters = 0x16,
@@ -385,10 +388,10 @@ mod object_tests {
 pub type Depth = Option<std::num::NonZeroU8>;
 
 #[derive(Debug, Eq, PartialEq)]
-pub enum EnvelopeError<E> {
+pub enum EnvelopeError<E, U = u8> {
     Syntax(Syntax),
     /// Native invalid-type handling is delegated at 0x1f5be96.
-    UnexpectedInput(u8),
+    UnexpectedInput(U),
     Sequence(Error<E>),
     Object(ObjectError<E>),
 }
@@ -473,4 +476,140 @@ mod envelope_tests {
             )))
         );
     }
+}
+
+/// Complete wrong-type literals or a handoff to a deeper scalar reader.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Unexpected {
+    Bool(bool),
+    Null,
+    StringReader,
+    NumberReader,
+}
+
+/// Like read_envelope, with the literal and fallback branches of 0x1d76fd0.
+/// A complete literal fails immediately, without checking a following separator.
+pub fn read_detailed<'a, E>(
+    input: &'a [u8],
+    depth: Depth,
+    key: impl FnMut(&'a [u8]) -> Result<(std::borrow::Cow<'a, [u8]>, usize), E>,
+    value: impl FnMut(Option<Field>, &'a [u8], Depth) -> Result<usize, E>,
+) -> Result<&'a [u8], EnvelopeError<E, Unexpected>> {
+    use EnvelopeError::{Object, Sequence, Syntax as Bad, UnexpectedInput as Wrong};
+    use Unexpected::*;
+    read_envelope(input, depth, key, value).map_err(|err| {
+        let first = match err {
+            Object(e) => return Object(e),
+            Sequence(e) => return Sequence(e),
+            Bad(e) => return Bad(e),
+            Wrong(b) => b,
+        };
+        let (word, kind): (&[u8], _) = match first {
+            b'f' => (b"false", Bool(false)),
+            b't' => (b"true", Bool(true)),
+            b'n' => (b"null", Null),
+            b'"' => return Wrong(StringReader),
+            b'-' | b'0'..=b'9' => return Wrong(NumberReader),
+            _ => return Bad(Syntax::ExpectedValue),
+        };
+        let token = skip_space(input);
+        if token.starts_with(word) {
+            Wrong(kind)
+        } else if word.starts_with(token) {
+            Bad(Syntax::EofInValue)
+        } else {
+            Bad(Syntax::ExpectedIdent)
+        }
+    })
+}
+
+#[test]
+fn literal_error_precedes_depth_or_suffix() {
+    use EnvelopeError::{Syntax as Bad, UnexpectedInput as Wrong};
+    let parse = |s: &'static [u8]| {
+        read_detailed::<()>(
+            s,
+            std::num::NonZeroU8::new(1),
+            |_| panic!(),
+            |_, _, _| panic!(),
+        )
+    };
+    assert_eq!(parse(b" \tfalseX"), Err(Wrong(Unexpected::Bool(false))));
+    assert_eq!(parse(b"null]"), Err(Wrong(Unexpected::Null)));
+    assert_eq!(parse(b"tru"), Err(Bad(Syntax::EofInValue)));
+    assert_eq!(parse(b"trX"), Err(Bad(Syntax::ExpectedIdent)));
+    assert_eq!(parse(b"True"), Err(Bad(Syntax::ExpectedValue)));
+    assert_eq!(parse(b"["), Err(Bad(Syntax::RecursionLimit)));
+}
+
+/// Numeric wrong-type payloads and unresolved continuations at 0x1d76380.
+/// FloatBits retains negative zero. Continuation offsets are relative to
+/// the token and point at the first byte the next stage must process.
+#[derive(Debug, Eq, PartialEq)]
+pub enum UnexpectedNumber {
+    Unsigned(u64),
+    Signed(i64),
+    FloatBits(u64),
+    Fraction(usize),
+    Exponent(usize),
+    LongInteger(usize),
+}
+
+/// Continue Unexpected::NumberReader on the same input, including whitespace.
+/// Like the native wrong-type path this stops before unrelated trailing bytes.
+pub fn read_unexpected_number(input: &[u8]) -> Result<UnexpectedNumber, Syntax> {
+    use UnexpectedNumber::*;
+    let token = skip_space(input);
+    let negative = token.starts_with(b"-");
+    let start = usize::from(negative);
+    let first = *token.get(start).ok_or(Syntax::EofInValue)?;
+    if !first.is_ascii_digit() {
+        return Err(Syntax::InvalidNumber);
+    }
+    let mut magnitude = u64::from(first - b'0');
+    for (index, &byte) in token.iter().enumerate().skip(start + 1) {
+        match byte {
+            b'.' => return Ok(Fraction(index)),
+            b'e' | b'E' => return Ok(Exponent(index)),
+            b'0'..=b'9' => {
+                if first == b'0' {
+                    return Err(Syntax::InvalidNumber);
+                }
+                let Some(next) = magnitude
+                    .checked_mul(10)
+                    .and_then(|n| n.checked_add(u64::from(byte - b'0')))
+                else {
+                    return Ok(LongInteger(index));
+                };
+                magnitude = next;
+            }
+            _ => break,
+        }
+    }
+    Ok(if !negative {
+        Unsigned(magnitude)
+    } else if (1..=1 << 63).contains(&magnitude) {
+        Signed(magnitude.wrapping_neg() as i64)
+    } else {
+        FloatBits((-(magnitude as f64)).to_bits())
+    })
+}
+
+#[test]
+fn unexpected_number_boundaries() {
+    use UnexpectedNumber::*;
+    let parse = read_unexpected_number;
+    assert_eq!(parse(b"-"), Err(Syntax::EofInValue));
+    assert_eq!(parse(b"- 1"), Err(Syntax::InvalidNumber));
+    assert_eq!(parse(b"00"), Err(Syntax::InvalidNumber));
+    assert_eq!(parse(b" -0]"), Ok(FloatBits(1 << 63)));
+    assert_eq!(parse(b"-9223372036854775808"), Ok(Signed(i64::MIN)));
+    assert_eq!(
+        parse(b"-9223372036854775809"),
+        Ok(FloatBits(0xc3e0000000000000))
+    );
+    assert_eq!(parse(b"18446744073709551615"), Ok(Unsigned(u64::MAX)));
+    assert_eq!(parse(b"18446744073709551616"), Ok(LongInteger(19)));
+    assert_eq!(parse(b" -20."), Ok(Fraction(3)));
+    assert_eq!(parse(b"0E"), Ok(Exponent(1)));
 }

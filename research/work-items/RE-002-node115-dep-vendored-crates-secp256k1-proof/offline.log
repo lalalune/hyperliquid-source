@@ -1,0 +1,25 @@
+RE-002 #3929 Linux AMD64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+caller 0x143b4a0..0x143c17a fast=0x143bb2d slow=0x143bfe3 join=0x143bb4b null=0x143c030 GOT=0x64df9f0 Once=0x64fe3f0 table=0x64c1d28 context=0x64fff48 loc=0x64c1da0 secp256k1/src/context.rs:48:18
+caller 0x5c1e640..0x5c1ead8 fast=0x5c1e72a slow=0x5c1ea56 join=0x5c1e748 null=0x5c1ea9d GOT=0x64df9f0 Once=0x64fe3f0 table=0x64c1d28 context=0x64fff48 loc=0x64c1da0 secp256k1/src/context.rs:48:18
+caller 0x14353b0..0x14357f1 fast=0x14354a0 slow=0x14357a3 join=0x14354be null=0x14357e4 GOT=0x64df9f0 Once=0x64fe3f4 table=0x64c1de8 context=0x64fff50 loc=0x64c1e60 secp256k1-0.30.0/src/context.rs:48:18
+0x5c87d61 mov qword ptr [rbp - 0x50], rcx
+0x5c87e40 mov rax, qword ptr [rbp - 0x50]
+0x5c87e44 call qword ptr [rax + 0x20]
+0.31.1 rustsecp256k1_v0_11_context_preallocated_size GOT 0x64ec4b8->0x63399c0
+shim _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h12bb41a87948e227E 50488b07488904244889e7e80000000058c3
++0xc R_X86_64_PLT32 _ZN3std4sync4once4Once9call_once28_$u7b$$u7b$closure$u7d$$u7d$17h5801a59fb5dad6b9E -4
+target 0x5c4e200 50488b07488904244889e7e8b0feffff58c3 diff [12, 13, 14, 15] call->0x5c4e0c0
+table 0x64c1d28 00000000000000000800000000000000080000000000000000000000000000000000000000000000 R_X86_64_64 +24 shim +32 closure -> RELATIVE
+ONCE 0x64fe3f0 03000000 _ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref4ONCE17hb461264c67d34102E
+probe main ONCE/table/location/Once::call/CONTEXT (offset,type,addend) [(177, 2, -4), (184, 2, -4), (191, 2, -4), (204, 9, -4), (211, 2, -5)] closure CONTEXT [(113, -4), (134, -4), (152, -4), (180, -4), (300, -4)]
+FDE 0xfdef24 +8 R_X86_64_PC32 shim+0 CIE 0xca6ed8 1400000030000000000000001200000000410e10500e0800 1400000050803300d4f2c6041200000000410e10500e0800 diff [4, 5, 6, 8, 9, 10, 11]
+rejected 18 single-byte mutations, peer closure slot, changed CFA offset
+0.30.0 rustsecp256k1_v0_10_0_context_preallocated_size GOT 0x64ec4a8->0x632b2f0
+shim _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hd9a1c909421abccbE 50488b07488904244889e7e80000000058c3
++0xc R_X86_64_PLT32 _ZN3std4sync4once4Once9call_once28_$u7b$$u7b$closure$u7d$$u7d$17h5a187fe007490fd6E -4
+target 0x5c4e380 50488b07488904244889e7e8b0feffff58c3 diff [12, 13, 14, 15] call->0x5c4e240
+table 0x64c1de8 00000000000000000800000000000000080000000000000000000000000000000000000000000000 R_X86_64_64 +24 shim +32 closure -> RELATIVE
+ONCE 0x64fe3f4 03000000 _ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref4ONCE17h3a1812b2021cf542E
+probe main ONCE/table/location/Once::call/CONTEXT (offset,type,addend) [(105, 2, -4), (112, 2, -4), (119, 2, -4), (132, 9, -4), (139, 2, -5)] closure CONTEXT [(113, -4), (134, -4), (152, -4), (180, -4), (300, -4)]
+FDE 0xfdef50 +8 R_X86_64_PC32 shim+0 CIE 0xca6ed8 1400000030000000000000001200000000410e10500e0800 140000007c80330028f4c6041200000000410e10500e0800 diff [4, 5, 6, 8, 9, 10, 11]
+rejected 18 single-byte mutations, peer closure slot, changed CFA offset

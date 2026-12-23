@@ -1,0 +1,15 @@
+running 6 tests
+test same_month_rules_follow_native_local_order_and_distinct_utc_order ... ok
+test local_gap_and_fold_retain_exact_native_endpoints ... ok
+test a_signed_and_extended_julian_rule_spills_across_utc_years ... ok
+test transition_fields_and_extension_limits ... ok
+test parse_and_apply_posix_offset ... ok
+test utc_switches_at_the_absolutized_transition ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+make verify catalogue-check
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/node115-frame-stream/src/lib.rs
+make: *** [Makefile:14: verify] Error 1
+result=2

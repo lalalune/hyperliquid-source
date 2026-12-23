@@ -1425,3 +1425,36 @@ fn shallow_history_split() {
         }
     }
 }
+
+#[test]
+fn height_two_partitions() {
+    for n in [144, 200, 300, 400] {
+        for cut in 0..=n {
+            let mut prefix = history_tree(0, n, 2);
+            let unresolved = |len| (71..=143).contains(&len);
+            let split = prefix.split_known_shape(cut);
+            if unresolved(cut) || unresolved(n - cut) {
+                assert!(split.is_none());
+                assert_eq!(prefix, history_tree(0, n, 2));
+                continue;
+            }
+            let split = split.unwrap();
+            assert_eq!(split.btree_drain_steps, if cut >= 32 { cut } else { 0 });
+            for (map, start, end) in [(prefix, 0, cut), (split.kept, cut, n)] {
+                let len = end - start;
+                if len < 32 {
+                    assert_eq!(
+                        map,
+                        HistoryMapRepr::VecDeque {
+                            cap: len,
+                            head: 0,
+                            entries: (start..end).map(|k| (k, [k as u8; 32])).collect(),
+                        }
+                    );
+                } else {
+                    assert_eq!(map, history_tree(start, end, if len < 71 { 1 } else { 2 }));
+                }
+            }
+        }
+    }
+}

@@ -231,3 +231,147 @@ impl RecurringOffset {
         })
     }
 }
+
+/// Consume one unsigned decimal field. Leading zeroes do not impose a width limit.
+fn decimal(input: &mut &[u8]) -> Option<u16> {
+    let mut value = 0u16;
+    let mut digits = 0;
+    for &byte in *input {
+        if !byte.is_ascii_digit() {
+            break;
+        }
+        value = value.checked_mul(10)?.checked_add(u16::from(byte - b'0'))?;
+        digits += 1;
+    }
+    *input = &input[digits..];
+    (digits != 0).then_some(value)
+}
+
+fn clock_field(input: &mut &[u8], signed: bool, max_hour: u16) -> Option<i32> {
+    let mut sign = 1;
+    if signed {
+        if let Some(rest) = input.strip_prefix(b"-") {
+            sign = -1;
+            *input = rest;
+        } else if let Some(rest) = input.strip_prefix(b"+") {
+            *input = rest;
+        }
+    }
+    let hours = decimal(input)?;
+    if hours > max_hour {
+        return None;
+    }
+    let mut seconds = i32::from(hours) * 3600;
+    for scale in [60, 1] {
+        let Some(rest) = input.strip_prefix(b":") else {
+            break;
+        };
+        *input = rest;
+        let part = decimal(input)?;
+        if part >= 60 {
+            return None;
+        }
+        seconds += i32::from(part) * scale;
+    }
+    Some(sign * seconds)
+}
+
+impl Transition {
+    /// Parse one complete POSIX transition. Extensions allow signed hours through 167.
+    pub fn parse(mut text: &[u8], extended: bool) -> Option<Self> {
+        let day = match text {
+            [b'J', rest @ ..] => {
+                text = rest;
+                RuleDay::JulianSkippingLeap(decimal(&mut text)?)
+            }
+            [b'M', rest @ ..] => {
+                text = rest;
+                let month = decimal(&mut text)?.try_into().ok()?;
+                text = text.strip_prefix(b".")?;
+                let week = decimal(&mut text)?.try_into().ok()?;
+                text = text.strip_prefix(b".")?;
+                let weekday = decimal(&mut text)?.try_into().ok()?;
+                RuleDay::MonthWeekday {
+                    month,
+                    week,
+                    weekday,
+                }
+            }
+            _ => RuleDay::JulianZeroBased(decimal(&mut text)?),
+        };
+        let seconds = if text.is_empty() {
+            7200
+        } else {
+            text = text.strip_prefix(b"/")?;
+            clock_field(&mut text, extended, if extended { 167 } else { 24 })?
+        };
+        (day.valid() && text.is_empty()).then_some(Self { day, seconds })
+    }
+}
+
+/// Raw timezone rule offsets in seconds east of UTC, before fixed-offset conversion.
+/// Abbreviations are validated but not retained.
+#[derive(Clone, Copy, Debug)]
+pub enum PosixOffset {
+    Fixed(i32),
+    Recurring(RecurringOffset),
+}
+
+fn skip_abbreviation(input: &mut &[u8]) -> Option<()> {
+    let name = if let Some(rest) = input.strip_prefix(b"<") {
+        let end = rest.iter().position(|&b| b == b'>')?;
+        *input = &rest[end + 1..];
+        &rest[..end]
+    } else {
+        let count = input.iter().take_while(|b| b.is_ascii_alphabetic()).count();
+        let (name, rest) = input.split_at(count);
+        *input = rest;
+        name
+    };
+    ((3..=7).contains(&name.len())
+        && name
+            .iter()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-')))
+    .then_some(())
+}
+
+impl PosixOffset {
+    /// Parse a complete rule without looking up zone files or reading process state.
+    pub fn parse(mut text: &[u8], extended: bool) -> Option<Self> {
+        skip_abbreviation(&mut text)?;
+        // POSIX spells the correction to UTC, opposite to our offset.
+        let standard = -clock_field(&mut text, true, 24)?;
+        if text.is_empty() {
+            return Some(Self::Fixed(standard));
+        }
+        skip_abbreviation(&mut text)?;
+        let daylight = if text.starts_with(b",") {
+            standard + 3600
+        } else {
+            -clock_field(&mut text, true, 24)?
+        };
+        let mut rules = text.strip_prefix(b",")?.splitn(2, |&b| b == b',');
+        // Raw local time types admit hour 24 even though the fixed-offset
+        // constructor in RecurringOffset::new requires less than a day.
+        Some(Self::Recurring(RecurringOffset {
+            standard,
+            daylight,
+            start: Transition::parse(rules.next()?, extended)?,
+            end: Transition::parse(rules.next()?, extended)?,
+        }))
+    }
+
+    pub fn offset_at_utc(self, seconds: i64) -> Option<i32> {
+        match self {
+            Self::Fixed(offset) => Some(offset),
+            Self::Recurring(rule) => rule.offset_at_utc(seconds),
+        }
+    }
+
+    pub fn offset_at_local(self, civil_seconds: i64) -> Option<LocalOffset> {
+        match self {
+            Self::Fixed(offset) => Some(LocalOffset::Unique(offset)),
+            Self::Recurring(rule) => rule.offset_at_local(civil_seconds),
+        }
+    }
+}

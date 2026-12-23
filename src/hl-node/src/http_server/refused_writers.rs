@@ -43,7 +43,14 @@ pub(super) fn refused(request: &InfoRequest, chain: ChainName, perps: &PerpLedge
         }
         InfoRequest::Meta { dex }
         | InfoRequest::ClearinghouseState { dex, .. }
+        | InfoRequest::PerpDexLimits { dex }
+        | InfoRequest::PerpDexStatus { dex }
         | InfoRequest::SubAccounts { dex, .. } => dex_name_refused(&[], dex),
+        // Only the order collector bypasses lookup for ALL_DEXS (0x2b7c502).
+        // See research/work-items/RE-012-i11361-dex-refusals.
+        InfoRequest::OpenOrders { dex, .. } | InfoRequest::FrontendOpenOrders { dex, .. } => {
+            dex != "ALL_DEXS" && dex_name_refused(&[], dex)
+        }
         InfoRequest::MarginTable { dex, id } => {
             dex_name_refused(&[], dex)
                 || (*id >= FIRST_CUSTOM_MARGIN_TABLE_ID && !perps.margin_tables.contains_key(id))
@@ -84,4 +91,56 @@ pub(super) fn json(request: &InfoRequest) -> Option<String> {
         }
         _ => return None,
     })
+}
+
+#[test]
+fn dex_replies_match_the_node_115_handler() {
+    use crate::{engine::NodeEngine, info_request, perp_ledger::PerpMarket, trades::Trading};
+    use std::net::Ipv4Addr;
+    use std::sync::{Arc, RwLock};
+
+    const VECTORS: &str =
+        include_str!("../../../../research/work-items/RE-012-i11361-dex-refusals/vectors.tsv");
+    let dir = std::env::temp_dir().join(format!("hl-dex-replies-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let engine = Arc::new(RwLock::new(NodeEngine::inspect(ChainName::Local, &dir).unwrap()));
+    std::fs::remove_dir(dir).unwrap();
+    let summaries = super::VaultSummaries::default();
+    let ask = |json: &str| {
+        let request = info_request::read(Some("application/json"), json.as_bytes()).unwrap();
+        let (status, _, body) =
+            super::handle_info_request(&request, Ipv4Addr::LOCALHOST.into(), &engine, &summaries);
+        (status, body)
+    };
+
+    // Missing local state is distinct from #115 refusing a name.
+    for kind in ["perpDexStatus", "perpDexLimits"] {
+        let main = ask(&format!(r#"{{"type":"{kind}","dex":""}}"#));
+        assert_eq!(main.0, 500);
+        assert_ne!(main.1, "null");
+        let unknown = ask(&format!(r#"{{"type":"{kind}","dex":"ABC"}}"#));
+        assert_eq!(unknown, (500, "null".to_owned()));
+    }
+    {
+        let mut engine = engine.write().unwrap();
+        let mut perps = engine.perps_mut();
+        // A market called ABC does not register a DEX of that name.
+        perps.markets.push(PerpMarket {
+            name: "ABC".into(),
+            sz_decimals: 2,
+            margin_table: 5,
+            oracle_px: 10_000,
+            mark_px: 10_000,
+        });
+        perps.trading = Some(Trading::sample()); // Main aggregate -122
+    }
+    let root = engine.read().unwrap().compute_state_root().unwrap();
+    let mut replies = 0;
+    for row in VECTORS.lines().skip(1) {
+        let cells: Vec<_> = row.split('\t').collect();
+        assert_eq!(ask(cells[0]), (cells[6].parse().unwrap(), cells[7].to_owned()), "{row}");
+        replies += 1;
+    }
+    assert_eq!(replies, 40);
+    assert_eq!(engine.read().unwrap().compute_state_root().unwrap(), root);
 }

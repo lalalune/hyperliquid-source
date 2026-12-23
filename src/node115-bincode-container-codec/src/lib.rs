@@ -714,3 +714,32 @@ pub fn decode_parent_rows(
     let rows = decode_vec_with(decoder, decode_certificate_row)?;
     Ok((prefix, rows))
 }
+
+/// Compact adjacent equal addresses in place, retaining the last complete row.
+/// The caller at 0x2e3c4b0 has already ordered the input by address.
+#[inline(never)]
+pub fn compact_certificate_rows(rows: &mut Vec<CertificateRow>) {
+    rows.dedup_by(|later, earlier| {
+        if later.address == earlier.address {
+            core::mem::swap(later, earlier);
+            true
+        } else {
+            false
+        }
+    });
+}
+
+#[inline(never)]
+pub fn normalize_certificate_rows(rows: &mut Vec<CertificateRow>) {
+    rows.sort_by(|a, b| a.address.cmp(&b.address));
+    compact_certificate_rows(rows);
+}
+
+/// Return the ordered, unique rows before the representation choice at 0x2e3c4c4.
+pub fn decode_ordered_parent_rows(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<(ParentPrefix, Vec<CertificateRow>), DecodeError> {
+    let (prefix, mut rows) = decode_parent_rows(decoder)?;
+    normalize_certificate_rows(&mut rows);
+    Ok((prefix, rows))
+}

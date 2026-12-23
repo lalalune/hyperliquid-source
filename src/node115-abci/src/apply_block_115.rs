@@ -119,22 +119,35 @@ impl HistoryMapRepr {
     pub fn split_known_shape(&mut self, cutoff: u64) -> Option<SplitOffHookOutput> {
         let Self::BTree {
             has_root: true,
-            height: 1,
+            height: height @ (1 | 2),
             entries,
         } = self
         else {
             return self.split_to_deques(cutoff);
         };
 
-        // 0x4ca3ca0 only collapses empty roots. A leaf holds at most
-        // eleven rows, so neither retained tree can collapse to a leaf.
+        // At height two a minimal valid tree has 1 + 2*(5 + 6*5)
+        // rows. Height one can hold 11 + 12*11. In the overlap we
+        // need the original child occupancy, absent from this descriptor.
+        if *height == 2 {
+            let left = entries.range(..cutoff).count();
+            if [left, entries.len() - left]
+                .into_iter()
+                .any(|len| (71..=143).contains(&len))
+            {
+                return None;
+            }
+        }
+
+        // 0x4ca3ca0 never adds levels. Above 143 rows a survivor
+        // still needs two levels over its leaves.
         fn side(entries: BTreeMap<u64, Digest>) -> HistoryMapRepr {
             if entries.len() < 32 {
                 HistoryMapRepr::packed(entries.into_iter().collect())
             } else {
                 HistoryMapRepr::BTree {
                     has_root: true,
-                    height: 1,
+                    height: if entries.len() > 143 { 2 } else { 1 },
                     entries,
                 }
             }

@@ -14,7 +14,7 @@ use std::{
 
 #[path = "../../../node115-base/src/limited_display.rs"]
 mod limited_display;
-use limited_display::LimitedDisplay;
+pub(super) use limited_display::LimitedDisplay;
 
 pub const COPY_HEIGHT_FILE: &str = "cp_checkpoint_height";
 

@@ -557,7 +557,7 @@ fn open_orders_are_answered_in_the_json_of_node_115() {
         }
     };
     for name in ["openOrders", "frontendOpenOrders"] {
-        assert_eq!(ask(name, user, r#","dex":"other""#), (500, "null".into()));
+        assert_eq!(ask(name, user, r#","dex":"other""#), (500, "null".to_owned()));
     }
 
     // State that the rows need and that is not stored.

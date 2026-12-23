@@ -151,3 +151,43 @@ fn named_number_rejections() {
         }
     }
 }
+
+const HASH_METHODS: [&str; 4] = [
+    "eth_getBlockTransactionCountByHash",
+    "eth_getSystemTxsByBlockHash",
+    "eth_getTransactionByHash",
+    "eth_getTransactionReceipt",
+];
+
+#[test]
+fn named_hash_visitors() {
+    let state = backend(&[HEAD]);
+    for method in HASH_METHODS {
+        for octet in ["85", "10", "ff"] {
+            let hash = format!("0x{}", octet.repeat(32));
+            let positional = call(&state, method, &format!(r#"["{hash}"]"#));
+            assert!(positional.contains(r#""result":"#), "{positional}");
+            let named = format!(r#"{{"extra":[{{"hash":false}}],"ha\u0073h":"{hash}","tail":0}}"#);
+            assert_eq!(call(&state, method, &named), positional, "{method} {hash}");
+        }
+    }
+}
+
+#[test]
+fn named_hash_rejections() {
+    let state = backend(&[HEAD]);
+    let hash = "85".repeat(32);
+    for method in HASH_METHODS {
+        for params in [
+            format!(r#"{{"Hash":"{hash}"}}"#),
+            format!(r#"{{"blockHash":"{hash}"}}"#),
+            format!(r#"{{"hash":"{hash}","ha\u0073h":"{hash}"}}"#),
+            format!(r#"{{"hash":"{hash}00"}}"#),
+            r#"{"hash":null}"#.into(),
+            r#"{"hash":"0x01"}"#.into(),
+            "{}".into(),
+        ] {
+            assert!(call(&state, method, &params).contains(r#""code":-32602"#), "{method} {params}");
+        }
+    }
+}

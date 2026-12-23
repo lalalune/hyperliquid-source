@@ -636,10 +636,13 @@ impl EvmRpcServer {
                 None | Some(JsonVal::Null) => &[],
                 Some(JsonVal::Array(arr)) => arr.as_slice(),
                 Some(JsonVal::Object(fields)) => {
-                    // #115 map visitors 0x1f92200 and 0x1e94260 retain one decoded
-                    // number and skip unrelated values. Reuse the typed positional read.
+                    // #115 single-field map visitors retain one decoded
+                    // value and skip unrelated values. Reuse the typed positional read.
                     let key = match canonical_method {
                         "eth_getBlockTransactionCountByNumber" | "eth_getSystemTxsByBlockNumber" => "number",
+                        // 0x1ec4460, 0x1e6e3c0, 0x1e74760 and 0x1f16510
+                        "eth_getBlockTransactionCountByHash" | "eth_getSystemTxsByBlockHash"
+                        | "eth_getTransactionByHash" | "eth_getTransactionReceipt" => "hash",
                         _ => return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS),
                     };
                     let mut values = fields.iter().filter(|(name, _)| name == key);

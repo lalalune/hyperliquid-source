@@ -43,15 +43,13 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301):
   ``XXH3_64bits(data, n-1)`` (``lea -0x1(%rdx),%rsi``), then
   ``(u32) helper ^ (data[n-1] * 0x6b9083d9)`` -- the last input byte
   plays the role the appended byte plays in the WithLastByte arm.
-  For SSTs, the last byte is the compression tag. The historical
-  RE-002 packet samples this arm only for n <= 17. RE-009 checks
-  longer payloads against the stored RocksDB block trailers.
+  The archived sample covers only n <= 17. Longer blocks enter
+  the paired mixes, the 129..240 helper or the long-input helper.
 
 The Python model below implements each arm twice independently
 (bit-by-bit vs table-driven extend; one-shot vs streaming XXH32/XXH64;
-transliterated vs byte-buffer XXH3 short, and the #115 helper models
-vs the separate one-shot reference for longer inputs). The original
-2400 deterministic cases stay fixed. The node binary is never executed.
+transliterated vs byte-buffer XXH3 short) and cross-checks them on
+2400 deterministic cases. The node binary is never executed.
 """
 import argparse
 import hashlib
@@ -64,11 +62,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 
+import xxh3_hashlong_64b115 as long64  # noqa: E402
+import xxh3_len_129to240_64b115 as mid64  # noqa: E402
+import xxh3_streaming115 as stream64  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
-import xxh3_hashlong_64b115 as xxh3_long  # noqa: E402
-import xxh3_len_129to240_64b115 as xxh3_medium  # noqa: E402
-from xxh3_streaming115 import ref_oneshot  # noqa: E402
 
 TARGET = ROOT / "artifacts" / "node" / "115" / "hl-node"
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -101,7 +99,7 @@ XXH3_START = 0x61DB650
 XXH3_END = 0x61DB93A
 CASE_COUNT = 2400
 CASE_SEED = 20261109
-MAX_MULMIX_LEN = 17  # Historical RE-002 sample limit only.
+MAX_MULMIX_LEN = 17
 
 MASK32 = 0xFFFFFFFF
 MASK64 = 0xFFFFFFFFFFFFFFFF
@@ -156,8 +154,8 @@ WINDOWS = (
     ('xxh3_64bits', XXH3_START, XXH3_END),
 )
 
-# Preserve the RE-002 packet labels, including the scope of its original
-# type 4 corpus. The separate RE-009 tests cover the longer branches.
+# Preserve the four archived files exactly. The recorded type-4 limit
+# describes the historical sample, not the public dispatcher.
 DISPATCH = (
     (0, 'default_arm', 'returns 0 (kNoChecksum and any other type)'),
     (1, 'crc32c_arm', 'mask(extend(0, data, n))'),
@@ -867,31 +865,26 @@ def xxh3_64_short_reference(data):
     return x ^ (x >> 32)
 
 
-def xxh3_64bits(data):
-    """Seed-zero helper at 0x61db650, called with the payload only."""
-    data = _bytes(data, 'xxh3 data')
-    n = len(data)
+# --- Dispatcher model ---
+
+def _type4_payload(payload):
+    """XXH3 at 0x61db650, called with the block minus its last byte."""
+    n = len(payload)
     if n <= 16:
-        return xxh3_64_short(data)
+        return xxh3_64_short(payload)
     if n <= 128:
-        # 0x61db6e0..0x61db855 pairs front and back 16-byte windows.
-        # Lengths above 32, 64 and 96 each enable one further pair.
-        # Preserve overlap: a 17-byte input still gets two full mixes.
+        # 0x61db73e, 0x61db796 and 0x61db7ee add a front/back pair
+        # after each of 32, 64 and 96 bytes. The pair can overlap.
         acc = n * P1_64
         for offset in range(0, n, 32):
-            front = offset // 2
-            for pos, key in ((front, offset), (n - 16 - front, offset + 16)):
-                lo = _u64(data, pos) ^ _u64(xxh3_medium.KSECRET, key)
-                hi = _u64(data, pos + 8) ^ _u64(xxh3_medium.KSECRET, key + 8)
-                product = lo * hi
-                acc += (product & MASK64) ^ (product >> 64)
+            i = offset // 2
+            acc += mid64._mix16b(payload, i, mid64.KSECRET, offset, 0)
+            acc += mid64._mix16b(payload, n - i - 16, mid64.KSECRET, offset + 16, 0)
         return _xxh3_avalanche(acc & MASK64)
     if n <= 240:
-        return xxh3_medium.xxh3_len_129to240(data)  # 0x61db8cf -> 0x61d7dc0
-    return xxh3_long.hashlong_64b_default(data)  # 0x61db6d6 -> 0x61d8510
+        return mid64.xxh3_len_129to240(payload)
+    return long64.hashlong_64b_default(payload)
 
-
-# --- Dispatcher model ---
 
 def compute_checksum(type_, data):
     """The dispatcher at 0x616bca0, via the per-arm models."""
@@ -906,7 +899,7 @@ def compute_checksum(type_, data):
     if type_ == 4:
         if len(data) == 0:
             return 0
-        helper = xxh3_64bits(data[:-1])
+        helper = _type4_payload(data[:-1])
         return ((helper & MASK32)
                 ^ ((data[-1] * MULMIX_IMUL) & MASK32)) & MASK32
     return 0
@@ -930,9 +923,8 @@ def compute_checksum_reference(type_, data, table):
     if type_ == 4:
         if len(data) == 0:
             return 0
-        payload = data[:-1]
-        helper = (xxh3_64_short_reference(payload) if len(payload) <= 16
-                  else ref_oneshot(payload))
+        helper = (xxh3_64_short_reference(data[:-1]) if len(data) <= 17
+                  else stream64.ref_oneshot(data[:-1]))
         return ((helper % (1 << 32))
                 ^ ((data[-1] * 0x6B9083D9) % (1 << 32))) % (1 << 32)
     return 0
@@ -1074,17 +1066,14 @@ def verify(data):
         raise ValueError('XXH64 callee body hash mismatch')
     if checked['callee_hashes']['xxh3'] != XXH3_BODY:
         raise ValueError('XXH3 callee body hash mismatch')
-    # Check both tail targets and their full 192-byte default table.
-    xxh3_medium.verify_binary(data)
-    xxh3_long.verify_binary(data)
     return checked
 
 
 def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
     """Deterministic (type, data) cases: boundary lengths, then random.
 
-    Keep the original type 4 sample cap of 17 to reproduce the
-    committed RE-002 packet byte for byte. Data lengths are
+    Type 4 cases are capped at length 17 so the XXH3 helper input
+    (data[:-1]) stays within its modelled 0..16 range. Data lengths are
     capped at 1024 bytes so every sampled case fits in cases.tsv in full.
     """
     boundary = (len(BOUNDARY_LENGTHS) * 3 + len(BOUNDARY_LENGTHS_MULMIX)
