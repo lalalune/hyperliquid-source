@@ -2,3 +2,7 @@ $ python3 verify.py
 [1241, 1141, 1141]
 $ cargo +1.95.0 run --release --offline --locked
 behavior ok 9 18 1970-01-01T00:00:00
+
+$ python3 -B research/work-items/RE-010-node115-agent-erase-identity/verify.py   (2026-12-22: require() shim passes bool(ok), byte_progress.require takes an exact bool since bad2042874)
+{"archive_sha256": "de3a9b33fcae79dae8d0f8d6f6999fb1081789bfdb439e38c28986f6f3e51413", "bad_displacements_rejected": 50, "changed_offsets": [1058, 1059], "live_sha256": "020a73127e93bc1d8e5814d25986ab68a99a18cf060630f58a77e0bd6c22ebc2", "raw_equal_bytes": 1148, "relocation_sites": 25, "sibling_redirection_rejected": 1058, "variant": "identity", "witness_changes": [615, 616, 617, 899, 900, 901], "witness_sha256": "3f7508b9ec8969225e58ad042a966e213d059ea5ae2945eac2b83158b0a2a4b9"}
+[1241, 1141, 1141]
