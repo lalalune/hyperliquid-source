@@ -138,6 +138,17 @@ def verify(rustc,output,*,live_195=False):
     if not version.startswith(f'rustc {release} '):raise ValueError(f'Direct Rust {release} required')
     inputs, scalar = measured_inputs()
     source = scalar.decode('utf8')
+    # Validate every mutation binding before creating the output
+    # directory: mkdir is exist_ok=False and the count check ran inside
+    # the mutant loop after the first builds, so a drifted binding
+    # stranded a partial output and every retry failed with
+    # FileExistsError even after the source was fixed.
+    controls_spec=(
+        ('equal','previous >= current','previous > current',[1,1],0,2),
+        ('wrap','previous >= current','index != 0 && previous >= current',[0,1],1,2),
+        ('first_pair','count - 1','count - 2',[2,1],0,2))
+    for _name,_old,_new,_values,_head,_count in controls_spec:
+        if source.count(_old)!=1:raise ValueError('Review changed source and controls')
     output.mkdir(parents=True,exist_ok=False)
     flags=['--crate-name','node115_nonce_ring','--edition=2024','--crate-type=lib','--emit=obj',
            '--target=x86_64-unknown-linux-gnu','-C','opt-level=2','-C','panic=abort',
@@ -180,10 +191,7 @@ def verify(rustc,output,*,live_195=False):
                         max_steps=max(max_steps,machine.steps);unaligned+=1
     counts['unaligned']=unaligned
     controls=[]
-    for name,old,new,values,head,count in (
-        ('equal','previous >= current','previous > current',[1,1],0,2),
-        ('wrap','previous >= current','index != 0 && previous >= current',[0,1],1,2),
-        ('first_pair','count - 1','count - 2',[2,1],0,2)):
+    for name,old,new,values,head,count in controls_spec:
         if source.count(old)!=1:raise ValueError('Review changed source and controls')
         changed=source.replace(old,new);obj=build(name,changed);mutant,mutant_body,_=own_machine(obj)
         full_mutant=build(name+'-live',changed,full=True).read_bytes()
