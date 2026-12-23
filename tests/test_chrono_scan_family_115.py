@@ -178,5 +178,43 @@ class DeletedModuleFieldTests(unittest.TestCase):
             finally:
                 setattr(tool, field, saved)
 
+class CaseGateTests(unittest.TestCase):
+    def test_wrong_type_or_width_case_refused(self):
+        class SubInt(int):
+            pass
+
+        class SubBytes(bytes):
+            pass
+
+        bad = [
+            lambda: tool.Case(True, b"x"),
+            lambda: tool.Case(SubInt(tool.MONTH), b"Sep"),
+            lambda: tool.Case(0x1234, b"x"),
+            lambda: tool.Case(tool.MONTH, 3),
+            lambda: tool.Case(tool.MONTH, [83, 101, 112]),
+            lambda: tool.Case(tool.MONTH, bytearray(b"Sep")),
+            lambda: tool.Case(tool.MONTH, SubBytes(b"Sep")),
+            lambda: tool.Case(tool.NANO, b"123", True),
+            lambda: tool.Case(tool.NANO, b"123", -1),
+            lambda: tool.Case(tool.NANO, b"123", 1 << 64),
+            lambda: tool.Case(tool.NUMBER, b"12", 0, -1),
+            lambda: tool.Case(tool.NUMBER, b"12", 0, 1 << 70),
+            lambda: tool.Case(tool.MONTH, b"Sep", crit=1),
+        ]
+        for make in bad:
+            with self.assertRaises(ValueError):
+                make()
+
+    def test_valid_cases_unchanged(self):
+        spec = tool.Spec()
+        for case in (tool.Case(tool.NUMBER, b"12x", 2, 2), tool.Case(tool.NUMBER, b"123", 0, 0),
+                     tool.Case(tool.NANO, b"123", 3), tool.Case(tool.MONTH, b"Sep"),
+                     tool.Case(tool.NUMBER, b"1", 0, (1 << 64) - 1)):
+            self.assertEqual(spec.run(case)[0], "out", case.label())
+        # the bounded-max-zero mutant now uses the widest native usize and is still contradicted
+        case = tool.Case(tool.NUMBER, b"123", 0, 0)
+        self.assertNotEqual(tool.Wrong(frozenset(("number-bounded-max-zero",))).run(case), spec.run(case))
+
+
 if __name__ == "__main__":
     unittest.main()
