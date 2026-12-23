@@ -606,5 +606,22 @@ class Surrogate0215Test(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exact bytes"):
             _mod0215.prefix_key('\ud800' * 16)
         self.assertEqual(_mod0215.prefix_key(b'\x66\x90\x90\x90'), '909090')
+
+
+
+class Surrogate0245Test(unittest.TestCase):
+    def test_refuses_malformed_input_0245(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        import re003_x86_115_check as _mod0245
+        with self.assertRaisesRegex(ValueError, "exact nonnegative"):
+            _mod0245.pick(list(range(100)), '\ud800')
+        with self.assertRaisesRegex(ValueError, "exact nonnegative"):
+            _mod0245.pick(list(range(100)), -1)
+        with self.assertRaisesRegex(ValueError, "exact nonnegative"):
+            _mod0245.pick(list(range(100)), True)
+        self.assertEqual(_mod0245.pick(list(range(5)), 10), [0, 1, 2, 3, 4])
+        self.assertEqual(len(_mod0245.pick(list(range(1000)), 10)), 10)
 if __name__ == "__main__":
     unittest.main()
