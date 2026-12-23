@@ -220,7 +220,10 @@ def test_parse_errors():
 
 def test_shared_ptr_release_paths():
     # Combined use=1, weak=1: inline dispose + destroy.
-    assert SharedPtr(1, 1).release_after_copy(False) == ["dispose", "destroy"]
+    sp_one = SharedPtr(1, 1)
+    assert sp_one.release_after_copy(False) == ["dispose", "destroy"]
+    # 0x609ef4f: movq $0x0, 0x8(%rbp) zeroes both counts on the (1,1) fast path.
+    assert (sp_one.use_count, sp_one.weak_count) == (0, 0)
     # Plain decrement to zero: the release helper runs.
     assert SharedPtr(1, 2).release_after_copy(False) == ["release-helper"]
     # Plain decrement staying above zero: nothing happens.

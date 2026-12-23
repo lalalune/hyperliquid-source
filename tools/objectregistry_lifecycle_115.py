@@ -90,7 +90,10 @@ class ControlBlock:
         """_M_release on the use count. Returns True when this
         release is the last use, so _M_dispose + _M_destroy run."""
         if self.use == 1 and self.weak == 1:
-            # Fast path (1, 1): dispose + destroy inline.
+            # Fast path (1, 1): 0x61f8a97 movq $0x0, 0x8(%rbp) zeroes both
+            # use and weak counts before calling _M_dispose and _M_destroy.
+            self.use = 0
+            self.weak = 0
             self._dispose(owner)
             self._destroy()
             return True

@@ -126,3 +126,7 @@ reconstruction was verified against the node #115 binary only, with
 `objdump`/`readelf` and the Python model; the repo's `make verify` /
 `make test` / catalogue-check gates need a tooled machine and were not
 run here.
+
+## Model update
+
+- `SharedPtrChain.inner_dispose()` in `tools/tombstone_cache_destruction_115.py` now models the slow last-use tail jump at `dispose-inner-5f0a290.objdump.txt` `0x5f0a2ca..0x5f0a314` (`cmp $0x1,%eax; je 0x5f0a310 -> jmp 0x5d35070`): when `use_count == 1` and `weak_count != 1`, the cache is disposed, `weak_count` is reloaded and decremented post-dispose, and the control block is destroyed iff post-dispose old `weak_count == 1`.
