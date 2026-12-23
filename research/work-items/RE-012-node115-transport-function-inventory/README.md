@@ -31,9 +31,10 @@ counted; they are listed in [excluded.tsv](excluded.tsv) with the registered own
 | Compared, raw-equal | 85 | 48,741 |
 | Compared, equal outside relocation fields | 147 | 71,346 |
 | Extent mismatch | 5 | 17,796 |
+| Registered after the committed catalogue | 3 | 921 |
 | Uncompared, owner proved | 1 | 2,760 |
 | Uncompared, owner lead | 3 | 1,371 |
-| **Total** | **241** | **142,014** |
+| **Total** | **244** | **142,935** |
 
 61 owner-table rows (80,640 B) are registered under another component or as dependency code and are excluded.
 They include the 24 `GossipPriorityGasAuction`
@@ -86,14 +87,14 @@ Observations and the inference drawn from them:
 ## Limits
 
 - The owner table assigns only functions with some evidence. A transport function whose owner is `unknown` there is
-  missing from this list, so 241 is not proven to be closed. Generic `net_utils` code instantiated with another
+  missing from this list, so 244 is not proven to be closed. Generic `net_utils` code instantiated with another
   crate's types is counted only when the registry or the owner table puts it here.
 - Direct-call check of that gap ([unknown_callers.py](unknown_callers.py), output in [offline.log](offline.log)): of the
-  owner-table functions with owner `unknown` and no window, 6 (4,854 B) have any direct caller owned by transport, and
-  all 6 also have callers elsewhere or are drop glue: `0x2aaece0` (other caller `0x2a9d0a0`; its transport caller is
-  `0x2b69d20`, reassigned above), `0x5628d20`, `0x5642360`, `0x5a41000` and `0x5b2d070` (node-runtime callers too) and
-  `0x57e44e0` (148 B drop glue called by `maybe_block_in_place` `0x4e49490` and by the dependency-tagged decode cleanup
-  `0x57d8f30`). None is added. Functions reached only through vtables or function pointers are not covered by this check.
+  owner-table functions with owner `unknown` and no window, 2 (3,739 B) now have any direct caller owned by transport, and
+  both also have callers elsewhere: `0x2aaece0` (other caller `0x2a9d0a0`; its transport caller is
+  `0x2b69d20`, reassigned above) and `0x5642360` (node-runtime callers too). None is added. Earlier runs listed four more
+  (`0x5628d20`, `0x5b2d070`, `0x57e44e0`, `0x5a41000`); windows now cover them. `0x5a41000`, the gossip RPC exchange
+  future drop, is registered under node-runtime ([RE-012-node115-exchange-drop-owner](../RE-012-node115-exchange-drop-owner/README.md)). Functions reached only through vtables or function pointers are not covered by this check.
 - Before review, 11 of the 19 leads rested on the rule "all first-party callers are transport". A
   [hold-out test](../RE-001-node115-fde-component-ownership/README.md) found that rule weak; the review above moved 9 of them. Counting the remaining leads keeps the denominator on the
   larger side.
