@@ -393,14 +393,15 @@ def dispatch(registry, name, out_slot, invokers,
                        status_message("Could not load " + type_name, name)),
                 out_slot)
     raw_slot = [None]
-    message_slot = [None]
+    message_slot = [""]
     raw = invokers[record.invoker](record, name, raw_slot, message_slot)
     if raw is None:
-        # 0x6136e50: the factory's string arg decides the message. Empty
-        # (0x88(%rsp) == 0) -> "Could not load FilterPolicy: <name>";
-        # filled -> "<factory message>: <name>". Both are built into the
-        # 0x30(%rsp) temp and copied into *out by the shared tail.
-        if message_slot[0] is None:
+        # 0x6136e50..0x6136e7b: the factory's string arg size (0x88(%rsp))
+        # decides the message. Empty (None or "") -> "Could not load
+        # FilterPolicy: <name>"; non-empty -> "<factory message>: <name>".
+        # Both are built into the 0x30(%rsp) temp and copied into *out by
+        # the shared tail.
+        if message_slot[0] is None or message_slot[0] == "":
             message = status_message("Could not load " + type_name, name)
         else:
             message = status_message(message_slot[0], name)

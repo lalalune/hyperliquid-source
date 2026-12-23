@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-foundation-ranked-3b92090",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "label": "Ranked Rayon in_worker (0x3b92090)",
+      "start": 62464144,
+      "end": 62464333,
+      "target_body_sha256": "45cd477ddd2e9b13fba4e40fa7cfceb3c48bd078a3ec35a333fd98b8fa507784",
+      "source_kind": "Rust 1.95.0 ThinLTO rayon-core 1.12.1",
+      "boundary_basis": "Complete readelf FDE and rustc ELF STT_FUNC",
+      "evidence": "research/work-items/RE-001-i3906-btree-key-collector/ranked-worker/records.json",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-btree-key-collector/ranked-worker/3b92090.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 189,
+        "body_sha256": "4b1576e8bc62b204c315da21f07a9edf291d567be83cbcae809cf19bfce372e3"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-btree-key-collector/ranked-worker/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-foundation-ranked-3b90b30",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "label": "Ranked Rayon in_worker_cross (0x3b90b30)",
+      "start": 62458672,
+      "end": 62459190,
+      "target_body_sha256": "f9da17329f23a52e80a98e06202e0a557cbb6d02ccf138e14f3d148c12b1da54",
+      "source_kind": "Rust 1.95.0 ThinLTO rayon-core 1.12.1",
+      "boundary_basis": "Complete readelf FDE and rustc ELF STT_FUNC",
+      "evidence": "research/work-items/RE-001-i3906-btree-key-collector/ranked-worker/records.json",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-btree-key-collector/ranked-worker/3b90b30.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 518,
+        "body_sha256": "144c88e205417a929d0e3e9b037ec180b11333de39f682102477ecc3febd50a2"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-btree-key-collector/ranked-worker/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-foundation-ranked-3f13fd0",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "label": "Ranked Rayon cold LocalKey::with (0x3f13fd0)",
+      "start": 66142160,
+      "end": 66142646,
+      "target_body_sha256": "b50a2075a35969211c6ce484aabb8881264031ec7ad25c96bc93d16778c9c7cd",
+      "source_kind": "Rust 1.95.0 ThinLTO rayon-core 1.12.1",
+      "boundary_basis": "Complete readelf FDE and rustc ELF STT_FUNC",
+      "evidence": "research/work-items/RE-001-i3906-btree-key-collector/ranked-worker/records.json",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-btree-key-collector/ranked-worker/3f13fd0.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 486,
+        "body_sha256": "a285740f91abf74244e54fed48fe6d554e7fe7be97ed6eaae5548fb0012fc942"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-btree-key-collector/ranked-worker/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

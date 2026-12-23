@@ -40,3 +40,55 @@ impl fmt::Display for LedgerTime {
         }
     }
 }
+
+impl LedgerTime {
+    /// Add a signed duration represented by floor seconds and a nonnegative
+    /// fraction below 1e9. The second result is the offset in whole-day seconds.
+    /// Inputs must be valid time words and the arithmetic must fit i64.
+    pub fn shift(&self, seconds: i64, nanos: i32) -> (Self, i64) {
+        const SECOND: i32 = 1_000_000_000;
+        let mut sec = i64::from(self.seconds);
+        let mut ns = self.nanos as i32;
+        let negative_fraction = (seconds < 0) & (nanos > 0);
+        let whole = seconds.wrapping_add(i64::from(negative_fraction));
+        let fraction = if negative_fraction {
+            nanos.wrapping_sub(SECOND)
+        } else {
+            nanos
+        };
+        if ns >= SECOND {
+            if whole > 0 || (fraction > 0 && ns >= 2 * SECOND - fraction) {
+                ns -= SECOND;
+            } else if whole < 0 {
+                ns -= SECOND;
+                sec += 1;
+            } else {
+                return (
+                    Self {
+                        seconds: self.seconds,
+                        nanos: (ns + fraction) as u32,
+                    },
+                    0,
+                );
+            }
+        }
+        sec += whole;
+        ns += fraction;
+        if ns < 0 {
+            sec -= 1;
+            ns += SECOND;
+        } else if ns >= SECOND {
+            sec += 1;
+            ns -= SECOND;
+        }
+        let remainder = sec % 86400;
+        let day_second = remainder + if remainder < 0 { 86400 } else { 0 };
+        (
+            Self {
+                seconds: day_second as u32,
+                nanos: ns as u32,
+            },
+            sec - day_second,
+        )
+    }
+}

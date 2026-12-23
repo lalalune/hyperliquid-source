@@ -26,11 +26,12 @@ pub enum Additional {
     Deque(VecDeque<(u64, Payload)>),
 }
 
-#[repr(C)]
+/// Declaration order follows destruction at 0x243a250 and 0x243a2c0.
 pub struct Orders {
-    pub opaque: [u64; 4],
-    pub additional: Additional,
     pub indices: BTreeSet<usize>,
+    /// Layout model of the allocation at +0. Its element meaning is unknown.
+    pub first: VecDeque<u64>,
+    pub additional: Additional,
 }
 
 /// Selected fields from a 0x110-byte market slot.

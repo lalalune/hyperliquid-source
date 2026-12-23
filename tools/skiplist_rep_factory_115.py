@@ -113,7 +113,7 @@ ARENA_SUBINIT = 0x605DD90
 ARENA_SHARD_SIZE = 0x40
 ARENA_BLOCK_CAP = 0x20000          # +0x40 when rsi >= 0x100000
 ARENA_BLOCK_CAP_INPUT = 0x100000
-ARENA_STAT_PRIMARY = (0x918, 0x930, 0x940)
+ARENA_STAT_PRIMARY = (0x930, 0x940, 0x918)
 ARENA_STAT_SHADOW = (0x958, 0x960, 0x968)
 ARENA_LOCK_OFF = 0x950
 ARENA_SLOT2 = 0x5F11C40            # merged PR #2170
@@ -312,12 +312,19 @@ def huge_align(value):
 
 
 def shard_bits(hardware_concurrency):
-    """0x605e010: 3 when hw <= 8, else the smallest ecx >= 4 with
-    2**ecx >= hw."""
-    if hardware_concurrency <= 8:
+    """0x605e05e..0x605e081: 32-bit signed comparison on eax (hw):
+    3 when s32(hw) <= 8, else the smallest ecx >= 4 with
+    s32(1 << (ecx & 31)) >= s32(hw). For s32(hw) > (1 << 30), the
+    32-bit shift loop wraps to -2**31 at ecx=31 and diverges."""
+    hw = hardware_concurrency & 0xFFFFFFFF
+    if hw >= 0x80000000:
+        hw -= 0x100000000
+    if hw <= 8:
         return 3
+    if hw > (1 << 30):
+        raise ValueError("hardware_concurrency > 2**30 diverges in 32-bit shift loop")
     bits = 4
-    while (1 << bits) < hardware_concurrency:
+    while (1 << bits) < hw:
         bits += 1
     return bits
 
@@ -380,12 +387,14 @@ def arena_subinit(mem, sub, rsi, rdx, rcx):
     mem.write_qword(sub + 0x820, 8)
     mem.write_qword(sub + 0x828, block_b)
     mem.write_qword(sub + 0x830, block_b)
-    mem.write_qword(sub + 0x838, block_a + 24)
-    mem.write_qword(sub + 0x840, block_b + 0x200)
+    # 0x605de59..0x605de76: punpcklqdq %xmm2,%xmm0 packs
+    # [lo=block_b+0x200 (_M_last), hi=block_a+24 (_M_node)].
+    mem.write_qword(sub + 0x838, block_b + 0x200)
+    mem.write_qword(sub + 0x840, block_a + 24)
     mem.write_qword(sub + 0x848, block_b)
     mem.write_qword(sub + 0x850, block_b)
-    mem.write_qword(sub + 0x858, block_a + 24)
-    mem.write_qword(sub + 0x860, block_b + 0x200)
+    mem.write_qword(sub + 0x858, block_b + 0x200)
+    mem.write_qword(sub + 0x860, block_a + 24)
     # Block pair B: same shape, second pair.
     block_c = mem.alloc(EMBEDDED_BLOCK_SMALL)
     block_d = mem.alloc(EMBEDDED_BLOCK_BIG)
@@ -394,12 +403,12 @@ def arena_subinit(mem, sub, rsi, rdx, rcx):
     mem.write_qword(sub + 0x870, 8)
     mem.write_qword(sub + 0x878, block_d)
     mem.write_qword(sub + 0x880, block_d)
-    mem.write_qword(sub + 0x888, block_c + 24)
-    mem.write_qword(sub + 0x890, block_d + 0x200)
+    mem.write_qword(sub + 0x888, block_d + 0x200)
+    mem.write_qword(sub + 0x890, block_c + 24)
     mem.write_qword(sub + 0x898, block_d)
     mem.write_qword(sub + 0x8A0, block_d)
-    mem.write_qword(sub + 0x8A8, block_c + 24)
-    mem.write_qword(sub + 0x8B0, block_d + 0x200)
+    mem.write_qword(sub + 0x8A8, block_d + 0x200)
+    mem.write_qword(sub + 0x8B0, block_c + 24)
     mem.write_qword(sub + 0x8B8, 0)
     mem.write_qword(sub + 0x8C0, sub + EMBEDDED_ALIGNED_OFF)
     mem.write_qword(sub + 0x8C8, sub + 0x10)

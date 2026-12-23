@@ -402,4 +402,41 @@ for bad_call, label in (
 check(neg.shards[0].tickers[-1] == 77, "tickers[-1] untouched after negative id")
 check(neg.shards[0].histograms[-1].count == 1, "histograms[-1] untouched after negative id")
 
+
+# Lone-surrogate / non-exact write operands refuse with ValueError
+# before any counter, record or delegate chain is touched; a bool
+# spelling no longer aliases id/value 1.
+_s1745 = fresh(delegate=fresh())
+for _make in (lambda: _s1745.record_tick("\ud800", 1, cpu=cpu(0)),
+              lambda: _s1745.record_tick(1, "\ud800", cpu=cpu(0)),
+              lambda: _s1745.record_tick(True, 1, cpu=cpu(0)),
+              lambda: _s1745.set_ticker("\ud800", 1),
+              lambda: _s1745.set_ticker(1, 1.0),
+              lambda: _s1745.get_and_reset_ticker("\ud800"),
+              lambda: _s1745.record_histogram("\ud800", 1, cpu=cpu(0)),
+              lambda: _s1745.record_histogram(1, "\ud800", cpu=cpu(0)),
+              lambda: m.StatisticsImpl.hist_id_valid("\ud800"),
+              lambda: m.StatisticsImpl(shard_bits="\ud800"),
+              lambda: m.StatisticsImpl(shard_bits=True),
+              lambda: m.StatisticsImpl(enabled="\ud800"),
+              lambda: m.StatisticsImpl(delegate="\ud800"),
+              lambda: m.HistogramRecord().record("\ud800"),
+              lambda: m.ThreadSeed("\ud800"),
+              lambda: m.ThreadSeed.from_thread_id("\ud800"),
+              lambda: m.Status("\ud800"),
+              lambda: _s1745.record_tick(1, 1, cpu="\ud800"),
+              lambda: _s1745.record_tick(1, 1, cpu=(0, 0), seed="\ud800")):
+    try:
+        _make()
+        check(False, "surrogate write operand refused 1745")
+    except ValueError:
+        check(True, "surrogate write operand refused 1745")
+check(total_ticker(_s1745, 1) == 0
+      and total_ticker(_s1745.delegate, 1) == 0,
+      "refused writes leave counters untouched")
+_s1745.record_tick(1, 5, cpu=cpu(0))
+check(total_ticker(_s1745, 1) == 5
+      and total_ticker(_s1745.delegate, 1) == 5,
+      "exact write still records and forwards")
+
 print("%d checks passed" % CHECKS)
