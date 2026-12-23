@@ -153,10 +153,9 @@ impl PeerTable {
             root_peers: cfg.root_ips().collect(),
             reserved_peers: cfg.reserved_peer_ips.iter().copied().collect(),
             discovered_peers,
-            // Loopback-table policy, not a #115 site: an absent count uses 8.
-            max_gossip_peers: cfg
-                .n_gossip_peers
-                .unwrap_or(GossipConfigInner::DEFAULT_GOSSIP_PEERS),
+            // Use the same clipped admission limit as ConnectionRegistry:
+            // absent -> 8, present values are clipped to 8..=100.
+            max_gossip_peers: cfg.effective_peer_limit(),
             try_new_peers: cfg.try_new_peers,
         }
     }
