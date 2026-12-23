@@ -332,6 +332,36 @@ def test_exact_stored_slots_and_fields_required():
     # Exact stored slots and fields still sum as before.
     assert sum_a70(make_list([(7, 11)])) == 7
 
+
+def test_composite_reloads_after_g():
+    # 0x5eeb5bb..0x5eeb5d7 reloads outer->inner, inner->record,
+    # record->a78, and inner->list_header after G (0x5f6ad70)
+    # returns, then calls window B (0x5f13100).
+    # 1. G mutates record["a78"] and node payload["a78"] in place.
+    node = Node({"a70": 10, "a78": 1})
+    header = Header()
+    link(header, [node])
+    record = {"a70": 100, "a78": 2}
+    outer = Outer(Inner(header, record, 0x1000))
+
+    def g_mutate_inplace(arg):
+        record["a78"] = 10
+        node.payload["a78"] = 15
+        return 40  # base = 100 + 10 + 40 = 150; doubled = 2*(15+10) = 50
+
+    assert composite(outer, g_mutate_inplace) == (100, 1)
+
+    # 2. G replaces outer.inner with a new Inner holding a new
+    #    record and list header.
+    outer2 = make_outer([(10, 1)], record_a70=100, record_a78=2)
+    replacement = Inner(make_list([(999, 20)]), {"a70": 999, "a78": 5}, 0)
+
+    def g_swap_inner(arg):
+        outer2.inner = replacement
+        return 40  # base = 100 + 10 + 40 = 150; doubled = 2*(20+5) = 50
+
+    assert composite(outer2, g_swap_inner) == (100, 1)
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
