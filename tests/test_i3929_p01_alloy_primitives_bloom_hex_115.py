@@ -21,13 +21,13 @@ class P01AlloyPrimitivesBloomHex115Test(unittest.TestCase):
         run = subprocess.run([sys.executable, "-B", str(PKT / "verify.py")], cwd=ROOT,
                              capture_output=True, text=True, check=True)
         self.assertIn(run.stdout, (PKT / "offline.log").read_text())
-        self.assertIn("functions 5 of 5 bytes 1876", run.stdout)
+        self.assertIn("functions 6 of 6 bytes 2314", run.stdout)
         self.assertNotIn("wrong", run.stdout)
 
     def test_windows_are_the_records(self):
         records = json.loads((PKT / "records.json").read_text())["records"]
         shard = json.loads((ROOT / "research/byte-windows/vendored-crates-p01-alloy-primitives-bloom-hex.json").read_text())
-        self.assertEqual(len(shard["windows"]), 5)
+        self.assertEqual(len(shard["windows"]), 6)
         for w in shard["windows"]:
             r = records[w["relocations"]["pointer"][1]]
             self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
