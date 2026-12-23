@@ -62,6 +62,15 @@ pub fn short_decimal(text: &str) -> Option<f64> {
     if text.is_empty() || text.len() > 17 {
         return None;
     }
+    rate_decimal(text)
+}
+
+/// Exact decimal subset admitted by the fee converter. A missing value
+/// leaves the native floating fallback or an untraced form unresolved.
+pub fn rate_decimal(text: &str) -> Option<f64> {
+    if text.is_empty() || text.len() > 100 {
+        return None;
+    }
     let bytes = text.as_bytes();
     let (negative, start) = match bytes[0] {
         b'-' => (true, 1),
@@ -71,7 +80,7 @@ pub fn short_decimal(text: &str) -> Option<f64> {
     if start == bytes.len() {
         return None;
     }
-    let mut n = 0u64;
+    let mut n = 0u128;
     let mut scale = 0u32;
     let mut dot = false;
     let mut digits = 0;
@@ -86,18 +95,24 @@ pub fn short_decimal(text: &str) -> Option<f64> {
         if !c.is_ascii_digit() {
             return None;
         }
-        n = n * 10 + u64::from(c - b'0');
+        // The native wide fold rejects a nonzero fourth 32-bit limb.
+        // The prior coefficient is at most 96 bits, so this fits u128.
+        n = n * 10 + u128::from(c - b'0');
+        if n >> 96 != 0 {
+            return None;
+        }
         digits += 1;
         if dot {
             scale += 1;
         }
     }
-    if digits == 0 {
+    if digits == 0 || (dot && text.len() >= 18) {
         return None;
     }
     let magnitude = if scale == 0 {
-        n as f64
+        (n as i128) as f64
     } else {
+        let n = n as u64;
         let denominator = 10u64.pow(scale);
         let fraction = (n % denominator) as f64 / denominator as f64;
         let integer = (n / denominator) as f64;
@@ -112,7 +127,7 @@ pub fn short_decimal(text: &str) -> Option<f64> {
             rounded as f64 / power
         }
     };
-    // Short native parsing normalizes all zero coefficients to positive zero.
+    // Native parsing normalizes all zero coefficients to positive zero.
     Some(if negative && n != 0 {
         -magnitude
     } else {
@@ -154,7 +169,7 @@ pub fn start(
         if text.len() > 100 {
             return Outcome::Status(0x158);
         }
-        let Some(value) = short_decimal(text) else {
+        let Some(value) = rate_decimal(text) else {
             return Outcome::UnsupportedString { field };
         };
         requested[field] = value;

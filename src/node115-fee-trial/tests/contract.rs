@@ -324,3 +324,63 @@ fn separated_rates_reach_later_failure_and_discount() {
         assert_eq!(trial.active, [0.25, -0.25, 0.0, 0.0625]);
     }
 }
+
+#[test]
+fn wide_integer_rates() {
+    // At 2^64 the binary64 step is 4096. A tie rounds to even.
+    for (text, bits) in [
+        ("999999999999999999", 0x43abc16d674ec800),
+        ("18446744073709549050", 0x43efffffffffffff),
+        ("18446744073709551615", 0x43f0000000000000),
+        ("18446744073709553664", 0x43f0000000000000),
+        ("18446744073709553665", 0x43f0000000000001),
+        ("39614081257132173194818486273", 0x45e0000000000001),
+        ("79228162514264337593543950335", 0x45f0000000000000),
+    ] {
+        for sign in ["", "+", "-"] {
+            let input = format!("{sign}{text}");
+            let expected = bits | if sign == "-" { 1 << 63 } else { 0 };
+            assert_eq!(
+                rate_decimal(&input).map(f64::to_bits),
+                Some(expected),
+                "{input}"
+            );
+        }
+    }
+    for text in [
+        "79228162514264337593543950336",
+        "-79228162514264337593543950336",
+        &"9".repeat(100),
+    ] {
+        assert_eq!(rate_decimal(text), None);
+    }
+    assert_eq!(rate_decimal("-00000000000000000__").unwrap().to_bits(), 0);
+}
+
+#[test]
+fn wide_integer_admission_order() {
+    let mut s = state();
+    let now = Date::from_ce_days(719163).unwrap();
+    let padded = format!("{}1", "0".repeat(99));
+    let long = "9".repeat(101);
+    let wide = "-18_446_744_073_709_551_616_";
+    let fees = [&padded[..], wide, "0", "1"];
+    assert_eq!(
+        start(&mut s, key(1), now, [&padded, wide, "0", &long], &[]),
+        Outcome::Status(0x158)
+    );
+    assert_eq!(
+        start(&mut s, key(1), now, fees, &[]),
+        Outcome::Status(0x14a)
+    );
+    assert!(s.users.is_empty());
+    s.templates = vec![[1., -18446744073709551616., 0., 1.]];
+    assert_eq!(
+        start(&mut s, key(1), now, fees, &[]),
+        Outcome::Status(0x1a2)
+    );
+    assert_eq!(
+        s.users[&key(1)].custom.as_ref().unwrap().requested,
+        s.templates[0]
+    );
+}
