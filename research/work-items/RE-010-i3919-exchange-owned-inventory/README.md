@@ -2,56 +2,46 @@
 
 Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
-Partial: 26 functions and 178 candidates are undecided, so `total_function_windows` stays null and
-the identity gate stays false.
+Partial: 21 functions are undecided, and exchange functions whose callers are all outside exchange (for example the
+order batch 0x5561980 / 0x55650b0 / 0x2c28f20, which the owner table leads to action-dispatch by its one caller) are not
+reached. So `total_function_windows` stays null and the identity gate stays false.
 
 ## Result
 
-Rerun on 2026-12-22 (after rule 11):
+Rerun on 2026-12-23 (after rules 12 and 13), main 338034bd7c:
 
 | State | Functions | Bytes | Already compared |
 | --- | ---: | ---: | ---: |
 | owned, own source Location | 35 | 390,091 | 0 |
-| owned, reviewed first-party window | 952 | 1,331,336 | 952 |
-| owned, type proved by the owner table (rule 6) | 41 | 516,797 | 9 (48,222 B) |
+| owned, reviewed first-party window | 989 | 1,355,401 | 989 |
+| owned, type proved by the owner table (rule 6) | 40 | 516,577 | 8 (48,002 B) |
 | owned, derived map visitor of `Exchange` (rule 8) | 5 | 338,954 | 0 |
 | owned, loads an exchange message no other code loads (rule 10) | 9 | 20,251 | 0 |
 | owned, loads its own question, outcome or template message (rule 11) | 11 | 18,712 | 0 |
-| **owned, total** | **1,053** | **2,616,141** | **961 (1,379,558 B)** |
-| open, only a source line that is inlined in many functions | 26 | 67,904 | 0 |
+| owned, every caller owned and the body shows first-party code (rule 12) | 133 | 257,971 | 0 |
+| owned, shared exchange line and every caller owned or an exchange generic (rule 13) | 5 | 21,621 | 0 |
+| **owned, total** | **1,227** | **2,919,578** | **997 (1,403,403 B)** |
+| open, only a source line that is inlined in many functions | 21 | 46,283 | 0 |
 | not exchange: only shared exchange lines, plus specific Locations of one other component (rule 5) | 13 | 127,334 | 0 |
 
-[inventory.tsv](inventory.tsv) lists all 1,092 rows. 1,053 functions is a lower bound for the component.
+[inventory.tsv](inventory.tsv) lists all 1,261 rows. 1,227 functions is a lower bound for the component.
 "Reviewed window" counts every registry window with component exchange and no dependency tag, including
-exact and differing-callee copies (xcopy, dcopy), so it is larger than the catalogue component row. It grew from 747
-because 79 derived decoders of exchange types moved to exchange (75ffd283bf, RE-001-node115-function-owners
-exchange_moves.py) and because new windows landed. Of the 92 uncompared owned functions (1,236,583 B), 32 (468,575 B) are
-type-proved, mostly the exchange state decoders.
-Earlier on 2026-12-22: 14 exact-copy windows (xcopy, 5,572 B, for example 0x1885bd0 and 0x18a2200) moved to
-component node-runtime with dependency rust-core, the owner of the bodies they copy, so they left the reviewed-window
-row. Windows registered since then moved functions from the candidates and the uncompared rows into the compared ones.
-[candidates.tsv](candidates.tsv) lists 199 more uncompared functions (458,606 B) whose every direct caller is owned.
-They are leads, not members. Nine of them (67,566 B) have Locations seen in at most three functions, and those
-name one other component each (risk 2, vaults 2, bridge 2, evm, l1-shared, node-runtime): by rule 5 they are that
-components own functions, not exchange leads. Column specific_location_owners lists them.
-Rule 7 takes out 17 candidates (163,207 B) that the owner table proves for another owner: risk 6, l1-shared 4,
-bridge 2, fees 2, vaults 2, node-runtime 1 (column proved_owner; 8 of them are also among the nine above).
-Rule 9 takes out 3 candidates (405 B; it took out 24, 4,110 B, before most of them got windows) whose body is
-the rmp_serde function `SeqAccess::next_element` (column dependency_specialization): within the first 14 instructions the
-function loads the u32 count of elements left from [rsi+8], returns None at zero, stores count-1 back and passes the
-Deserializer pointer [rsi] on. That is generic rmp_serde code instantiated for an exchange element type, a dependency
-(vendored-crates), not first-party exchange code. Control: all 289 registered windows with this body carry dependency
-vendored-crates (exchange 30, foundation 253, risk 6), after 16e9db683b tagged the last three untagged ones
-(0x18bb8b0, 0x3041e40, 0x488f670, which this packet counted as owned before). Rules 10 and 11 own twenty functions
-before the candidate list is built; 178 candidates (281,995 B) are left undecided.
+exact and differing-callee copies (xcopy, dcopy), so it is larger than the catalogue component row.
+Of the 230 uncompared owned functions (1,516,175 B), 32 (468,575 B) are type-proved, mostly the exchange state decoders.
+[candidates.tsv](candidates.tsv) lists the 118 functions (274,245 B) whose every direct caller is owned and that no rule
+owns. Column decision says what each one is: other-component (19; rule 5 names another component in 10 of them and
+rule 7 proves another owner for 18, 169,429 B, so some rows have both), dependency (3, rule 9, 405 B) or
+dependency-generic (96, 91,412 B, rule 12). None of them is counted for exchange.
 
-Nine type-proved functions have a window under another owner: 0x1864ff0 (dex-registry), and 0x19d6150, 0x1f28d90,
-0x2090cc0, 0x30865f0, 0x3a1b0b0, 0x3feea40, 0x40fa5e0 and 0x493b470 (vendored-crates tag). 0x1f28d90
-(UnvalidatedNamedOutcomeTemplateInstance) and 0x2090cc0 / 0x3a1b0b0 (RawRateCurve) were among the 79 decoders moved to
-exchange in 75ffd283bf; 6fb624844a (RE-010 #3912 action decoders) registered them again as action-wire with the
-vendored-crates tag. The two packets disagree on who owns derived decoders of exchange types inside action payloads;
-this packet does not move them back. The rest are not among the rows of proposed-moves.tsv that the owner
-packet applied, so their windows are left as registered.
+Before rules 12 and 13 (run of 2026-12-22, after rule 11) the packet had 1,053 owned (961 compared), 26 open and 178
+undecided candidates (281,995 B). Rule 12 decides every candidate; rule 13 moves five open rows to owned.
+
+Eight type-proved functions have a window under another owner with the vendored-crates tag: 0x19d6150, 0x1f28d90,
+0x2090cc0, 0x30865f0, 0x3a1b0b0, 0x3feea40, 0x40fa5e0 and 0x493b470. (0x1864ff0, a ninth, has since been moved to
+exchange by the dex-registry lead.) 0x1f28d90 (UnvalidatedNamedOutcomeTemplateInstance) and 0x2090cc0 / 0x3a1b0b0
+(RawRateCurve) were among the 79 decoders moved to exchange in 75ffd283bf; 6fb624844a (RE-010 #3912 action decoders)
+registered them again as action-wire with the vendored-crates tag. The two packets disagree on who owns derived
+decoders of exchange types inside action payloads; this packet does not move them back.
 
 ## Rule
 
@@ -127,6 +117,35 @@ packet applied, so their windows are left as registered.
    candidate. A plain copy rule (candidate with the shape of an owned function, no non-owned function of that shape)
    owns nothing: no candidate shares a shape with an owned function.
 
+12. A candidate (every direct caller owned; not decided by rules 5, 7 or 9) is owned when its body shows first-party
+   code: it calls an owned function or a registered window without a dependency tag, or it holds a Location of a
+   first-party component (foundation and assets lines count: they are helpers inlined into first-party code), or it
+   loads a .rodata name that only owned functions and candidates load (16 printable bytes without a space, such as a
+   derived field-name block). A candidate with none of these is decided dependency-generic: a std, serde, rayon or
+   indexmap instantiation with no first-party trace. The rule repeats to a fixpoint together with rule 13, since owning
+   a function makes its callees candidates. It follows the caller rule of the dex-registry inventory
+   (RE-007-node115-dex-registry-function-inventory, rule 7), with one difference: a body that calls first-party code
+   is owned even without a first-party Location, because Locations alone miss code such as 0x28b02b0 (6,137 B), the
+   global-vote step that calls VoteGlobalAction eq and cmp, Votes::quorum and the vote deque search but holds only std
+   Locations. Column type_owner_evidence gives the reason (calls, Location, literal).
+   Known limits of the convention: (a) the registry tags generic glue inconsistently (exchange drop_in_place windows: 39
+   untagged, 19 tagged), and a candidate that calls an untagged glue window is owned through it. (b) Some
+   dependency-generic rows call only serde, rmp or serde_json functions and may be derived serializers of exchange types
+   (for example 0x52a7fc0, 4,248 B). This repository counts those as first-party once a window proves the type; they
+   would move to owned with that proof. (c) 0x369a480 (3,805 B) is owned here: it calls the owned 0x36a0200 and
+   foundation and action-wire windows, and its Locations are shared assets and risk lines. Rule 11 does not own it.
+   Negative results of drafts: with a literal of 4 printable bytes the rule owned 0x2cac4d0 on the std panic literal
+   `assertion failed: iter.size_hint().0`; with 8 bytes it still did (the space is at byte 9). With 16 bytes it is
+   dependency-generic. Before the fixpoint, one pass split the 179 undecided candidates 110 owned / 69 without evidence.
+
+13. An open row (rule 3: its exchange Locations are all shared lines) whose every caller is owned, or is a registered
+   exchange window with a dependency tag (a generic adapter that exchange code instantiated, such as 0x2706850,
+   0x58683b0 and 0x5867d20), is owned. Five rows qualify: the outcome settlement bodies 0x2c5d4b0, 0x55d7010 and
+   0x55d8810 (6,134 B each), 0x2c21ec0 and 0x2c5bac0. The 21 left open have a caller in an action-dispatch, risk or
+   action-wire window (the 12 impl_abstraction handlers 0x2c2cf50 to 0x2c3c800, which orderbook part lists hold) or an
+   unregistered caller that is not owned (the order batch 0x5561980 / 0x55650b0 / 0x2c28f20 and the JSON writers
+   0x5af2180 / 0x5af3990).
+
 Callers are taken from direct calls, jumps, address loads and GOT slots. Functions that a data pointer reaches are
 left out of the candidates, because their callers are not all visible. Address order is not used.
 
@@ -168,7 +187,7 @@ Needs Capstone 5.0.7. Without `--check` the script rewrites both tables from the
 
 ## Open shared-line functions (observations)
 
-The 26 open functions carry only shared exchange lines and lower modules (`dex_registry`, `books`, `spot_meta`).
+The 26 open functions of the 2026-12-22 run (21 after rule 13) carry only shared exchange lines and lower modules (`dex_registry`, `books`, `spot_meta`).
 None has a specific Location, so Locations cannot decide them.
 
 - 12 cite `impl_abstraction.rs:279` and `dex_registry/clearinghouses.rs:11`. At `0x2c3c422` the Location is passed
@@ -188,5 +207,9 @@ Callers come from the same graph as the candidates; owners of callers are from
 
 ## Next
 
-Decide the 26 shared-line functions from what their bodies do: match one of each family (handlers, trading,
-outcome) and read the type it works on. Then decide the 178 remaining candidates the same way.
+1. Exchange functions called only from other components: the order batch 0x5561980 / 0x55650b0 / 0x2c28f20
+   (14,115 / 14,115 / 13,643 B) is called once each from action-dispatch code, and the owner table leads it there.
+   A rule that reads the type of the receiver (field offsets of `Exchange` used through the first argument) would
+   decide such methods; until then the inventory cannot reach them, so `total_function_windows` stays null.
+2. Decide the 21 open shared-line rows from what their bodies do (handlers, trading, writers).
+3. Recheck the 96 dependency-generic rows that call only serde functions (limit (b) of rule 12).

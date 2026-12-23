@@ -229,6 +229,27 @@ def build():
             owned.add(start)
             rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-domain-message", "uncompared",
                          "", "", "", evidence])
+    # Rule 13: an open row (it holds an exchange Location) whose every caller is owned, or is a registered exchange
+    # window with a dependency tag (a generic adapter that exchange code instantiated), is owned.
+    exchange_generic = {s for s, w in windows.items() if w["component"] == "exchange" and w.get("dependency")}
+    shared_open = {int(r[0], 16): r for r in rows if r[3] == "open-location-shared-line"}
+    while True:
+        pool = [s for s in sorted(code) if s not in windows and s not in pointed and s not in owned
+                and s not in specialized and s not in elsewhere and s not in seen and incoming[s] and incoming[s] <= owned
+                and not specific_owner(s, data, where, patterns, copies)]
+        found = first_party_evidence(pool, code, data, where, patterns, windows, owned)
+        callers_owned = [s for s, r in shared_open.items() if r[3] == "open-location-shared-line"
+                         and incoming[s] and incoming[s] <= owned | exchange_generic]
+        if not found and not callers_owned:
+            break
+        for start, evidence in sorted(found.items()):
+            owned.add(start)
+            rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-caller-evidence", "uncompared",
+                         "", "", "", evidence])
+        for start in callers_owned:
+            owned.add(start)
+            shared_open[start][3] = "owned-open-callers"
+            shared_open[start][8] = "callers " + " ".join(hex(c) for c in sorted(incoming[start]))
     for start in sorted(code):
         if start in windows or start in pointed or start in owned:
             continue
@@ -239,7 +260,9 @@ def build():
             candidates.append([hex(start), hex(ENDS[start]), ENDS[start] - start,
                                " ".join(hex(c) for c in sorted(incoming[start])[:4]), " ".join(kinds),
                                " ".join(sorted(specific)), elsewhere.get(start, ""),
-                               "vendored-crates rmp_serde SeqAccess::next_element" if start in specialized else ""])
+                               "vendored-crates rmp_serde SeqAccess::next_element" if start in specialized else "",
+                               "other-component" if specific or start in elsewhere else
+                               "dependency" if start in specialized else "dependency-generic"])
     rows.sort(key=lambda r: int(r[0], 16))
     shared = sorted((x[0].split("/src/")[-1], x[1], n) for x, n in copies.items()
                     if n > CODE_COPIES and component_of(x[0], patterns) == "exchange")
@@ -366,6 +389,7 @@ def shared_messages(candidates, data, where, owned):
 
 
 DOMAIN_WORDS = ("question", "outcome", "template")  # reviewed: concepts whose types are proved exchange (rule 6)
+NAME_MIN = 16  # rule 12: a field or type name block, not a message (no space in the first 16 bytes)
 DOMAIN_HEAD = 24  # the word must start this close to the target, before the text can run into the next literal
 
 
@@ -433,6 +457,50 @@ def domain_messages(candidates, data, owned, shape):
     return out
 
 
+def specific_owner(start, data, where, patterns, copies):
+    """Rule 5 for candidates: a Location seen in at most CODE_COPIES functions that names another component."""
+    return {component_of(x[0], patterns) for x in {where[y] for y in data[start] if y in where}
+            if copies[x] <= CODE_COPIES} - {None, "exchange"}
+
+
+def first_party_evidence(candidates, code, data, where, patterns, windows, owned):
+    """Rule 12: a candidate (every direct caller owned, not decided by rules 5, 7 or 9) is owned when its body
+    shows first-party code: it calls an owned function or a registered window without a dependency tag, it holds a
+    Location of a first-party component, or it loads a .rodata name (NAME_MIN printable bytes without a space, such as
+    a derived field-name block; a std panic message has spaces) that only owned functions and candidates load. A candidate with none of these is a generic instantiation (decision
+    dependency-generic in candidates.tsv): it is not counted for exchange. build() repeats the rule to a fixpoint."""
+    low, high, at = section(".rodata")
+    rodata = BLOB[at:at + high - low]
+    users = collections.defaultdict(set)
+    for start, targets in data.items():
+        for t in targets:
+            if low <= t < high:
+                users[t].add(start)
+    pool = set(candidates)
+    out = {}
+    for start in candidates:
+        found = []
+        calls = sorted(t for t in code[start] if t != start and (t in owned or (
+            t in windows and not windows[t].get("dependency"))))
+        if calls:
+            found.append("calls " + " ".join("0x%x:%s" % (t, "owned" if t in owned else windows[t]["component"])
+                                              for t in calls[:4]))
+        located = sorted({component_of(where[x][0], patterns) for x in data[start] if x in where} - {None})
+        if located:
+            found.append("Location " + " ".join(located))
+        for t in sorted(data[start]):
+            if low <= t < high and users[t] <= owned | pool:
+                e = t - low
+                while e < len(rodata) and 32 <= rodata[e] < 127 and e - (t - low) < 40:
+                    e += 1
+                if e - (t - low) >= NAME_MIN and b" " not in rodata[t - low:t - low + NAME_MIN]:
+                    found.append("literal 0x%x %r" % (t, rodata[t - low:e].decode()[:30]))
+                    break
+        if found:
+            out[start] = "caller-evidence: " + "; ".join(found)
+    return out
+
+
 def render(header, rows):
     out = io.StringIO()
     writer = csv.writer(out, delimiter="\t", lineterminator="\n")
@@ -482,7 +550,8 @@ def main():
     tables = {"inventory.tsv": render(["start", "end", "bytes", "state", "registry", "exchange_locations",
                                          "other_components", "other_specific_locations", "type_owner_evidence"], rows),
               "candidates.tsv": render(["start", "end", "bytes", "callers", "location_owners",
-                                          "specific_location_owners", "proved_owner", "dependency_specialization"],
+                                          "specific_location_owners", "proved_owner", "dependency_specialization",
+                                          "decision"],
                                          candidates)}
     if args.check:
         old = {r["start"]: r for r in csv.DictReader((HERE / "inventory.tsv").open(), delimiter="\t")}
