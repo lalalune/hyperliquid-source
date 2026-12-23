@@ -1,0 +1,11 @@
+[package]
+name = "revm_revert_cdylib"
+version = "0.0.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+hl_node115_revm_w18_lib = { path = "../lib_revm" }
+tikv-jemallocator = "=0.6.0"
