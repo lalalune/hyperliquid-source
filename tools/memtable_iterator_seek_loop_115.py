@@ -110,6 +110,17 @@ MASK32 = (1 << 32) - 1
 HASH_SEED = 0xBC9F1D34
 MASK_CONST = 0x9E3779B97F4A7C13
 
+def _pinned(name, expected):
+    # MASK32/MASK64 are the native dword/qword widths and
+    # MASK_CONST the probe multiplier: rebound, rotations, base
+    # indices and probe positions compute at the wrong
+    # width/multiplier; deleted, they crashed raw. Checked only
+    # where each is read.
+    if type(globals().get(name)) is not int or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 KNOWN_PREDICATE = 0x5F04DE0
 KNOWN_STATUS_IMPL = 0x5F05680
 STATUS_IMPL_GOT = 0x64ED790
@@ -143,7 +154,9 @@ def _exact_int(value, name):
 
 def ror12(value):
     """Rotate a 64-bit value right by 12."""
-    value = _exact_int(value, "value") & MASK64
+    value = _exact_int(value, "value")
+    _pinned("MASK64", (1 << 64) - 1)
+    value &= MASK64
     return ((value >> 12) | ((value << 52) & MASK64)) & MASK64
 
 
@@ -154,13 +167,16 @@ def probe_base(count, hash32):
     and hash32 is zero-extended (mov %eax,%eax at 0x5f09189) before
     the imul/shr at 0x5f091a0/0x5f091a8, so both read at dword width.
     """
+    _pinned("MASK32", (1 << 32) - 1)
     return ((_exact_int(count, "count") & MASK32)
             * (_exact_int(hash32, "hash32") & MASK32)) >> 32
 
 
 def mask_bits(h64):
     """Two-bit mask positions of a (possibly rotated) hash value."""
-    h64 = _exact_int(h64, "h64") & MASK64
+    h64 = _exact_int(h64, "h64")
+    _pinned("MASK64", (1 << 64) - 1)
+    h64 &= MASK64
     return (h64 & 63, (h64 >> 6) & 63)
 
 
@@ -180,6 +196,8 @@ def probe_passes(words, count, rounds, hash32):
         raise ValueError("words must be an exact list/tuple")
     _exact_int(rounds, "rounds")
     base = probe_base(count, hash32)
+    _pinned("MASK_CONST", 0x9E3779B97F4A7C13)
+    _pinned("MASK64", (1 << 64) - 1)
     # rounds is the table +0x4 dword, compared unsigned against the
     # dword round counter (cmp 0x4(%rbp),%r10d / jb at 0x5f091f2).
     h = ((hash32 & MASK32) * MASK_CONST) & MASK64
@@ -218,6 +236,7 @@ def parse_length_prefix(buf):
         shift += 7
         if byte < 0x80:
             # Only the low nibble of a terminating fifth byte survives.
+            _pinned("MASK32", (1 << 32) - 1)
             return value & MASK32, i + 1
     raise ValueError("varint exceeds the 5-byte bound or runs past the buffer")
 
