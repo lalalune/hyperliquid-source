@@ -37,14 +37,21 @@ class OwnedInventory(unittest.TestCase):
         self.assertEqual(sum(int(r["size"]) for r in counted.values()), summary["bytes"])
         self.assertFalse(progress["gates"]["identity"])
 
-        # The field-name helper advanced from a caller-only lead to C.
-        # Neither the old class nor a matching start alone proves its extent.
+        # The SendMultiSig type builder and its former caller-only helper
+        # now have registered bodies. Check both extents against the signer packet.
         old, = [r for r in rows if r["start"] == "0x41c5490"]
         self.assertEqual(old["class"], "caller-only")
         helper = counted[old["start"]]
         self.assertEqual((helper["end_va"], helper["size"]), (old["end"], old["size"]))
-        self.assertEqual((helper["set"], helper["rule"]), ("C", "private-callee;call"))
-        self.assertIn("3bca050", helper["note"].split())
+        packet = PACKET.with_name("RE-010-node115-action-signer-entry")
+        records = json.loads((packet / "records.json").read_bytes())["records"]
+        for start in (0x3bca050, 0x41c5490):
+            record, = [r for r in records if r["start"] == start]
+            entry = counted[hex(start)]
+            self.assertEqual((entry["set"], entry["rule"]), ("A", "registered"))
+            self.assertEqual(entry["note"], f"node115-fp-action-wire-entry-{start:x}")
+            self.assertEqual(int(entry["end_va"], 16), record["end"])
+            self.assertEqual(int(entry["size"]), record["end"] - start)
 
     def test_payload_field_visitors_moved(self):
         run = subprocess.run([sys.executable, "-B", str(PACKET / "payload_moves.py"), "--self-test"],

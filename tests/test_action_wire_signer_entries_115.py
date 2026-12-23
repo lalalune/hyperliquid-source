@@ -169,7 +169,11 @@ class SignerEntries(unittest.TestCase):
         encode = callee(digest_fn, 23)
         self.assertEqual(encode, 0x3bcae80)
         self.assertEqual(callee(encode, 315, 0x64e95b0), SEND)
-        self.assertEqual(callee(SEND, 55, 0x64e95b8), 0x3bca050)
+        type_hash = callee(SEND, 55, 0x64e95b8)
+        self.assertEqual(type_hash, 0x3bca050)
+        # Both multi_sig_action_hash and nonce go through the same field-name converter.
+        for pos in (166, 234):
+            self.assertEqual(callee(type_hash, pos), 0x41c5490)
         for pos in (403, 499, 564):
             self.assertEqual(callee(SEND, pos, 0x64e0138), 0x169f9c0)
         for pos, base in ((313, 0x6479890), (324, 0x458700)):
