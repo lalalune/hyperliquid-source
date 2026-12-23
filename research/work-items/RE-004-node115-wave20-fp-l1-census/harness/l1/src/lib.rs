@@ -2,16 +2,17 @@
 #![forbid(unsafe_code)]
 #![allow(dead_code)]
 use std::hint::black_box;
+pub mod asset;
 pub mod dex;
-pub mod qtys;
-pub mod spot_meta;
-pub mod spot;
-pub mod outcome;
+pub mod dexh;
 pub mod notional;
-pub mod xfer;
+pub mod outcome;
 pub mod pdi;
 pub mod perp;
-pub mod dexh;
+pub mod qtys;
+pub mod spot;
+pub mod spot_meta;
+pub mod xfer;
 mod err;
 
 // ---------------------------------------------------------------------------

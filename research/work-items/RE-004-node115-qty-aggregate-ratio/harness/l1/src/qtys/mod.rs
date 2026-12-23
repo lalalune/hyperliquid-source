@@ -1,8 +1,8 @@
 //! Checked quantities (node 115 file l1/src/qtys/mod.rs).
 //!
-//! Node 115 reports the overflowing addition of the first quantity at l1/src/qtys/mod.rs:831:1
-//! (column 1, a macro invocation). The audit does not reach the second quantity's location;
-//! its line here (832) is a placeholder. The other lines of that file are not recovered.
+//! Node 115 reports the overflowing additions at l1/src/qtys/mod.rs:831:1 (first quantity) and
+//! :833:1 (second quantity), column 1 (macro invocations; read from the Location constants that
+//! 0x22f0280 loads). The invocations sit on those lines; the other lines of that file are not recovered.
 
 use hl_qa_qtys::quantity_alert;
 use std::ops::Add;
@@ -829,4 +829,5 @@ macro_rules! checked_add {
 
 
 checked_add!(Sa);
+
 checked_add!(Sb);

@@ -1,9 +1,10 @@
 #![forbid(unsafe_code)]
 //! Checked quantities (node 115 file l1/src/qtys/mod.rs) whose overflow alerts, then saturates.
 //!
-//! Node 115 reports the signed-size arithmetic alerts at l1/src/qtys/mod.rs:832:1 and the
-//! checked u64 -> i64 conversion at :848:1, both column 1 (macro invocations). The
-//! invocations below sit on those lines; the other lines of that file are not recovered.
+//! Node 115 reports the signed-size add-assign alert at l1/src/qtys/mod.rs:832:1, the signed-size
+//! Add and Sub alerts at l1/src/qtys/impl_sz.rs:39:1 and the checked u64 -> i64 conversion at
+//! mod.rs:848:1, all column 1 (macro invocations). The invocations sit on those lines; the other
+//! lines of both files are not recovered.
 
 use std::hint::black_box;
 use std::ops::{Add, AddAssign, Sub, SubAssign};
@@ -46,7 +47,11 @@ macro_rules! checked_signed_ops {
                 }
             }
         }
+    };
+}
 
+macro_rules! checked_add_sub {
+    ($t:ident) => {
         impl Add for $t {
             type Output = Self;
             fn add(self, rhs: Self) -> Self {
@@ -75,6 +80,8 @@ macro_rules! checked_signed_ops {
     };
 }
 
+mod impl_sz;
+
 impl SignedSz {
     pub fn abs(self) -> Sz {
         Sz(self.0.unsigned_abs())
@@ -93,13 +100,6 @@ impl SubAssign for SignedSz {
         *self = *self - rhs;
     }
 }
-
-
-
-
-
-
-
 
 
 
