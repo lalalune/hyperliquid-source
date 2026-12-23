@@ -366,10 +366,10 @@ def _validate_state(state, bucket_count):
                          "slot per bucket")
     _exact_count(state["buckets_ptr"], "buckets_ptr")
     alloc_next = _exact_count(state["alloc_next"], "alloc_next")
-    if alloc_next in nodes:
-        raise ValueError("alloc_next names a live node")
+    if alloc_next == BB or alloc_next in nodes:
+        raise ValueError("alloc_next names a live node or before-begin")
     for addr, node in nodes.items():
-        if type(addr) is not int or type(node) is not dict \
+        if type(addr) is not int or addr == BB or type(node) is not dict \
                 or set(node) != {"next", "key"} or any(
                     type(key) is not str for key in node):
             raise ValueError("node must be an exact "
@@ -395,9 +395,12 @@ def _validate_state(state, bucket_count):
                              or head not in nodes):
         raise ValueError("head link is dangling")
     for slot in buckets:
-        if slot is not None and (type(slot) is not int or (
-                slot != BB and slot not in nodes)):
-            raise ValueError("bucket slot link is dangling")
+        if slot is not None:
+            if type(slot) is not int or (slot != BB and slot not in nodes):
+                raise ValueError("bucket slot link is dangling")
+            first = head if slot == BB else nodes[slot]["next"]
+            if first is None:
+                raise ValueError("non-empty bucket slot points to null node")
     return nodes
 
 

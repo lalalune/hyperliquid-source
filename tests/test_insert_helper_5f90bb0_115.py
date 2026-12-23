@@ -430,7 +430,43 @@ def test_rehash_arithmetic_overflow_refused_before_allocating():
     assert inserted is True and state["bucket_count"] == 13
 
 
+def test_bb_collision_and_null_bucket_target_refused_atomically():
+    # alloc_next == BB (0x10) would allocate a node aliasing the
+    # before-begin sentinel; a live node at BB would also alias it;
+    # and a non-None bucket slot whose successor is None used to
+    # crash with raw KeyError(None) in insert() after overwriting
+    # element_count/bucket_count.
+    cases = []
+    st = new_table()
+    st["alloc_next"] = BB
+    cases.append(st)
+    st = new_table()
+    st["nodes"] = {BB: {"next": None, "key": 1}}
+    st["head"] = BB
+    cases.append(st)
+    st = new_table()
+    st["element_count"] = 1
+    st["buckets"][0] = BB  # head is None -> _slot_next(BB) is None
+    cases.append(st)
+    st = new_table()
+    node, _ = insert(st, 5)
+    # Tail node has next == None, so a bucket slot pointing to it
+    # has a null first node.
+    st["buckets"][0] = node
+    cases.append(st)
+    for state in cases:
+        before = copy.deepcopy(state)
+        try:
+            insert(state, 13)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid BB/slot state accepted: %r" % (before,))
+        assert state == before
+
+
 TESTS = [
+    test_bb_collision_and_null_bucket_target_refused_atomically,
     test_respelled_field_keys_refuse_before_mutating,
     test_stored_qword_and_next_node_preserve_duplicate,
     test_stored_key_during_bucket_start_and_rehash,
