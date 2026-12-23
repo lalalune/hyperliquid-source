@@ -1,0 +1,39 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 17b0ce0+549 insns=157
+FDE 18e9330+1769 insns=454
+FDE 19abd80+5429 insns=1210
+FDE 2692070+490 insns=143
+FDE 2692850+452 insns=126
+FDE 2692a20+161 insns=44
+FDE 27b4150+1142 insns=218
+27b42ad e82ecafffe call 17b0ce0
+17b0d4a e82113ee00 call 2692070
+2692087 e8a47225ff call 18e9330
+18e9751 e8fa90da00 call 2692850
+18e97db e87090da00 call 2692850
+18e9806 e81592da00 call 2692a20
+26920b8 e8c39c31ff call 19abd80
+table 5f2a08 a8f60902c1f70902f4f6090266f70902 0x26920b0 0x26921c9 0x26920fc 0x269216e
+2692096 80f909 cmp cl, 9
+26920ae ffe0 jmp rax
+2692110 0fb631 movzx esi, byte ptr [rcx]
+269211a 49894618 mov qword ptr [r14 + 0x18], rax
+2692150 4080fec0 cmp sil, 0xc0
+2692162 48c70302000000 mov qword ptr [rbx], 2
+26921c0 48c70303000000 mov qword ptr [rbx], 3
+26921f4 31c0 xor eax, eax
+26921f6 884308 mov byte ptr [rbx + 8], al
+26921f9 884b09 mov byte ptr [rbx + 9], cl
+26921fc 88530a mov byte ptr [rbx + 0xa], dl
+26921ff 488d051a8fdb03 lea rax, [rip + 0x3db8f1a]
+269220a 48c70304000000 mov qword ptr [rbx], 4
+2692251 48c70301000000 mov qword ptr [rbx], 1
+Rust read_mapped_value relocations=0 calls=0 b0034084ff742e488b56084885d2742a4c8b0648ffca410fb60849ffc04c89064889560880f9c07417b00184c9782631d289cfeb0b40b704eb06b00231d231ff0fb6cac1e110400fb6d7c1e20809ca0fb6c009d0c380f9a0730c89ca80e2f080e10f89cfebda80f9c0730980e11fb2a089cfebcc80f9e00f93c00fb6f1bae00000000f42d689cfebb7
+control 265 128 1 4/2/128/0
+control 265 191 1 4/2/160/31
+control 265 192 1 1
+control 265 193 1 4/2/193
+control 265 255 1 4/2/224/255
+control 265 256 0 4/0
+matched 1028 visited instructions 119 rows sha256 ee1963c3049b27d1534c8818f0a9986cdce0e69b580aefcd16dbf7e658b97289
+nil -> reserved mutation and truncation rejected for all 3 unit keys

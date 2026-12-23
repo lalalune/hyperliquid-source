@@ -1,0 +1,45 @@
+RE-010 #3919 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0xec2560 [0x44d9060,0x44d9504)
+FDE 0xef3950 [0x46a6370,0x46a685c)
+FDE 0x111a3e4 [0x24e5d00,0x24e5f87)
+FDE 0x13bb014 [0x5b34d90,0x5b35336)
+FDE 0x13bb35c [0x5b39440,0x5b399e6)
+RELATIVE 0x64e5f70 -> 0x44d9060
+24e5e57 call qword ptr [rip + 0x4000113] | xor ebp, ebp | cmp qword ptr [rsp + 0x18], 0 | sete byte ptr [rsp + 7] | je 0x24e5e80 | movsd xmm0, qword ptr [rsp + 0x10] | movsd qword ptr [rsp + 8], xmm0 | jmp 0x24e5e85 | nop word ptr [rax + rax] | mov qword ptr [rsp + 8], r13
+5b34f8c call qword ptr [rip + 0x9b0fde] | xor r14d, r14d | cmp qword ptr [rsp + 0x38], 0 | sete byte ptr [rsp + 7] | je 0x5b34fb0 | movsd xmm0, qword ptr [rsp + 0x30] | movsd qword ptr [rsp + 0x18], xmm0 | jmp 0x5b34fb5 | mov qword ptr [rsp + 0x18], rbp
+5b3963c call qword ptr [rip + 0x9ac92e] | xor r14d, r14d | cmp qword ptr [rsp + 0x38], 0 | sete byte ptr [rsp + 7] | je 0x5b39660 | movsd xmm0, qword ptr [rsp + 0x30] | movsd qword ptr [rsp + 0x18], xmm0 | jmp 0x5b39665 | mov qword ptr [rsp + 0x18], rbp
+44d9119 41bc08000000 mov r12d, 8
+44d911f 85c0 test eax, eax
+44d9121 0f8572030000 jne 0x44d9499
+44d9127 31c9 xor ecx, ecx
+44d9129 e93e030000 jmp 0x44d946c
+44d91ec e87fd11c00 call 0x46a6370
+44d91f1 4989c7 mov r15, rax
+44d91f4 498d95c8000000 lea rdx, [r13 + 0xc8]
+44d91fb 4c89ef mov rdi, r13
+44d91fe 4c89e6 mov rsi, r12
+44d9201 e86ad11c00 call 0x46a6370
+44d9206 31c9 xor ecx, ecx
+44d9208 41bc08000000 mov r12d, 8
+44d920e 4d85ff test r15, r15
+44d9211 0f84d6000000 je 0x44d92ed
+44d9217 4885c0 test rax, rax
+44d921a 488b7c2418 mov rdi, qword ptr [rsp + 0x18]
+44d921f 0f8447020000 je 0x44d946c
+44d92ed 488b7c2418 mov rdi, qword ptr [rsp + 0x18]
+44d92f2 e975010000 jmp 0x44d946c
+44d945b f20f1107 movsd qword ptr [rdi], xmm0
+44d945f 4c897f08 mov qword ptr [rdi + 8], r15
+44d9463 41bc10000000 mov r12d, 0x10
+44d9469 4889c1 mov rcx, rax
+44d946c 4a890c27 mov qword ptr [rdi + r12], rcx
+44d9470 4889f8 mov rax, rdi
+cargo +1.95.0 test -j2 --offline --locked --release --manifest-path src/node115-funding-premium/Cargo.toml --test output -- --nocapture
+record oracle 9221120237041090626 0 99
+record present 13821547256400052224 10 14
+record first 13821547256400052224 0 14
+record flat 0 10 14
+record second 0 0 14
+REJECT 0x44d9119 displacement immediate 8 -> 16: ['oracle']
+REJECT 0x44d9208 displacement immediate 8 -> 16: ['first', 'second']
+PASS 5 records, 3 caller checks, 2 corruptions

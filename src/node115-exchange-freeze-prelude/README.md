@@ -1,9 +1,14 @@
 # Node115 exchange freeze preparation prelude
 
-Standalone no_std branch/active-flag projection. `basic` and `secondary` model
-two logical classes across three physical115owners. Secondary requires positive
-NonZeroU64 cadence. Selection is an own enum: Prepare stops before a helper;
-SentinelHandoff is the selected word-write path before cleanup, not a full return.
-No original ABI, helpers, zero-divisor traps, whole exchange or snapshot claim.
-Direct rustc1.94.1,edition2021,no dependencies or invented Cargo graph/lockfile.
-See research/work-items/RE-014-exchange-freeze-prelude-115 for evidence.
+This dependency-free no_std crate projects scalar branches and active flags.
+For the inline-history owner at 0x2d25620 use `inline_step` (driver lane 3).
+Its unrequested branch continues through a cadence check at 0x2d257bc.
+The legacy `basic` API and lane 0 preserve the shorter RE-014 prefix corpus.
+Their SkipContinuation stops **before** that check.
+For the two other owners, lanes 1 and 2 use `secondary` with positive cadence.
+
+Prepare stops at a helper call. SentinelHandoff stops after the sentinel store.
+ZeroDivisor identifies the DIV instruction reached with zero, without assuming
+configuration reachability. No original ABI, helper effects or whole return claim.
+See research/work-items/RE-014-exchange-freeze-prelude-115 and
+research/work-items/RE-010-node115-part-exchange-05-proof.

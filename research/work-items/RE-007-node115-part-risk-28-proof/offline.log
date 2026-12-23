@@ -1,0 +1,124 @@
+RE-007 #3916 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0xe4f744 0x3bf4b00+293
+FDE 0x124d514 0x3ccabb0+985
+FDE 0xe73224 0x3f16820+252
+FDE 0xef9fc0 0x4717440+363
+FDE 0xe6ef5c 0x3ee69c0+300
+FDE 0x125764c 0x3d08df0+842
+FDE 0xed0984 0x45584b0+289
+FDE 0x1216330 0x38837a0+406
+FDE 0xe05ebc 0x370b970+280
+FDE 0xeceae0 0x4546040+254
+3bf4b10 cmp rdx, qword ptr [rdi + 0x38]
+3bf4b14 jae 0x3bf4be7
+3bf4b1a mov al, 1
+3bf4b1c test rcx, rcx
+3bf4b1f je 0x3bf4bfa
+3bf4ba4 imul rax, rdi, 0x70
+3bf4ba8 add r14, rax
+3bf4bab lea r15, [rsp + 0x20]
+3bf4bb0 mov rdi, r15
+3bf4bb3 mov rsi, r14
+3bf4bb6 mov rdx, rbx
+3bf4bb9 call 0x3ccabb0
+3bf4bbe mov rdi, r15
+3bf4bc1 call 0x3f16820
+3bf4bc6 mov rcx, rax
+3bf4bc9 mov rdx, qword ptr [rax + 8]
+3bf4bcd add r13, rdx
+3bf4bd0 cmp r13, qword ptr [rax]
+3bf4bd3 setbe al
+3bf4bd6 cmp r13, rdx
+3bf4bd9 jb 0x3bf4c0b
+3bf4bdb test al, al
+3bf4bdd mov al, 1
+3bf4bdf je 0x3bf4bf8
+3bf4be1 mov qword ptr [rcx + 8], r13
+3bf4be5 jmp 0x3bf4bfa
+3bf4bf8 xor eax, eax
+3bf4c0b xor eax, eax
+3bf4c0d test al, al
+3bf4c0f mov al, 1
+3bf4c11 jne 0x3bf4be1
+3bf4c13 jmp 0x3bf4bf8
+3ccabcf mov rbp, qword ptr [rsi]
+3ccabd2 mov rax, qword ptr [rsi + 0x18]
+3ccabd6 mov rcx, rbp
+3ccabd9 neg rcx
+3ccabdc seto cl
+3ccabdf cmp rax, 0x20
+3ccabe3 setb dl
+3ccabe6 and dl, cl
+3ccabe8 cmp dl, 1
+3ccabeb jne 0x3ccacef
+3ccabf1 mov rcx, qword ptr [r15 + 8]
+3ccad0d call 0x45584b0
+3ccad12 test rax, rax
+3ccad15 je 0x3ccadb1
+3ccad1b cmp qword ptr [r15 + 0x18], 0x3f
+3ccad20 jbe 0x3ccadb1
+3ccad5e call 0x38837a0
+3ccadba mov qword ptr [rbx + 8], 0
+3ccadc2 mov qword ptr [rbx + 0x10], r15
+3ccadc6 mov qword ptr [rbx + 0x18], rdx
+3ccadca mov r8d, 1
+3ccadd0 cmp rax, 1
+3ccadd4 jne 0x3ccaf30
+3ccadda mov edi, 0x20
+3ccaddf xor r8d, r8d
+3ccade2 jmp 0x3ccaf2c
+3ccaf2c mov qword ptr [rbx + rdi], r14
+3ccaf30 mov qword ptr [rbx], r8
+3f16827 mov rax, qword ptr [rdi + 8]
+3f1682b mov r14, qword ptr [rdi + 0x10]
+3f1682f mov rbx, qword ptr [rdi + 0x18]
+3f16833 cmp dword ptr [rdi], 1
+3f16836 jne 0x3f16842
+3f16838 test rax, rax
+3f1683b jne 0x3f16894
+3f1683d jmp 0x3f168c8
+3f16842 movups xmm0, xmmword ptr [rdi + 0x20]
+3f16846 mov rcx, qword ptr [rdi + 0x20]
+3f1684a xorps xmm1, xmm1
+3f1684d movaps xmmword ptr [rsp + 0x20], xmm1
+3f16852 mov qword ptr [rsp + 0x30], 0
+3f1685b test rax, rax
+3f1685e je 0x3f168a8
+3f16881 call 0x370b970
+3f168a8 mov qword ptr [rsp], rcx
+3f168ac movups xmmword ptr [rsp + 8], xmm1
+3f168b1 mov qword ptr [rsp + 0x18], 0
+3f168ba mov rdx, rsp
+3f168bd mov rdi, r14
+3f168c0 mov rsi, rbx
+3f168c3 call 0x4546040
+3f168e5 shl rbx, 5
+3f168e9 add rax, rbx
+3f168ec add rax, 8
+3f168f0 add rsp, 0x68
+3f168f4 pop rbx
+3f168f5 pop r14
+3f168f7 ret
+9f7926e5691f9d0cb63f65e94e6665297efc94ef318cd32e9648cec004dbe2fa src/node115-risk-spot-hold-reserve/connected.rs
+ae87ff09cee5854af8bdbe805fb4fc1e97270220f8af8cbf2a72d73474f4c5b9 src/node115-risk-spot-hold-reserve/main.rs
+92e1b4a9fc789ac6f75a1f50d034b079959c85fdbf2395e54ac895dcf24ac1e2 src/node115-base/src/l1_map.rs
+560f2851736a6f53e0fe60aa25e3599c895cc89f4a2b511d53683454186e29b4 src/node115-risk-spot-hold-reserve/Cargo.lock
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test reserve_tests::early_returns_leave_the_map_alone ... ok
+test reserve_tests::occupied_exact_fit_excess_and_wrap ... ok
+test reserve_tests::original_comparison_panics_on_occupied_user - should panic ... ok
+test reserve_tests::rejected_miss_inserts_zero_and_can_change_representation ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+ET_REL 4157415641554154534881ec90000000483b57380f83cd000000b0014885c90f84d50000004889d34989cd488b87a8030000488b8fb00300004989fc4889c74989f64889ce4c89f2e800000000418b4e10894c2410410f10060f2904244d8bb424780300004d8bbc24800300004889e148894c24204c897424284c897c24304981c488030000488d5424204c89e74889c6e8000000004885c0745d488b78f84c39ff7371486bc7704901c64c8d7c24204c89ff4c89f64889dae8000000004c89ffe8000000004889c1488b50084901d54c3b280f96c04939d5723084c0b00174174c896908eb1366c7442420fa00488d7c2420e80000000031c04881c4900000005b415c415d415e415fc331c084c0b00175ceebe3488d15000000004c89feff1500000000
++49 type=4 A=-4 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h<hash>E -> 0x4717440 helper sizes 403/363
++92 type=4 A=-4 .text._ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h<hash>E -> 0x3ee69c0 helper sizes 300/300
++ba type=4 A=-4 .text._ZN9connected6l1_map18L1Map$LT$K$C$V$GT$5entry17h<hash>E -> 0x3ccabb0 helper sizes 5009/985
++c2 type=4 A=-4 .text._ZN9connected6l1_map18Entry$LT$K$C$V$GT$10or_default17h<hash>E -> 0x3f16820 helper sizes 3232/252
++f4 type=4 A=-4 .text._ZN9connected7discard17h<hash>E -> 0x3d08df0 helper sizes 68/842
++118 type=2 A=-4 .data.rel.ro..Lanon.<hash>.41 -> 0x6476660
++121 type=9 A=-4 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check -> 0x64df620
+270/293 equal, 0 outside fields, raw differences 49 4a 4b 92 93 94 ba bb bc c2 c3 c4 f4 f5 f6 118 119 11a 11b 121 122 123 124
+PASS rejected corrupt entry RELA addend -3
