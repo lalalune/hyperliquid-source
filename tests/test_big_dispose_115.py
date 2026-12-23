@@ -906,6 +906,49 @@ def test_big_dispose_reloads_cleanable_next_and_pair_bounds():
           "big_dispose reloads +0xc0/+0xd0 after virtual phase before free")
 
 
+
+def test_pinned_constants_refused_0045():
+    # A rebound STATE_* offset read that field at another
+    # offset; a rebound block size freed that block at
+    # another size; PAIR_SIZE=8 spelled the pair stride
+    # half a pair and INSERTION_THRESHOLD_BYTES=0 split
+    # the final sort at zero bytes.
+    saved = {name: getattr(m, name) for name in ('STATE_PTR_OFF', 'STATE_STRING_LIST', 'STATE_NODE_LIST', 'STATE_VEC1_BEGIN', 'STATE_VEC1_CAP', 'STATE_VEC2_BEGIN', 'STATE_VEC2_CAP', 'STATE_VEC3_BEGIN', 'STATE_VEC3_CAP', 'STRING_NODE_SIZE', 'NODE_SIZE', 'STATE_SIZE', 'STATE_FLAG', 'STATE_PAIRS_BEGIN', 'STATE_PAIRS_END', 'STATE_PAIRS_CAP', 'STATE_CLEANABLE', 'STATE_CLEANABLE_ARG1', 'STATE_CLEANABLE_ARG2', 'STATE_CLEANABLE_NEXT', 'CLEANABLE_NODE_SIZE', 'PAIR_SIZE',
+        'INSERTION_THRESHOLD_BYTES')}
+    try:
+        for field in saved:
+            bad = 8 if field in ('STATE_VEC1_BEGIN', 'PAIR_SIZE') else 0
+            if field == 'PAIR_SIZE':
+                call = lambda: m.final_insertion_sort([(2, 0), (1, 0)])
+            elif field == 'INSERTION_THRESHOLD_BYTES':
+                call = lambda: m.final_insertion_sort([(2, 0), (1, 0)])
+            elif field == 'CLEANABLE_NODE_SIZE':
+                call = lambda: m.cleanable_drain(None, 0, {}, {})
+            elif field == 'NODE_SIZE':
+                call = lambda: m.tree_destroy(None, 0, {})
+            else:
+                call = lambda: m.big_dispose(None, 0, {})
+            setattr(m, field, bad)
+            try:
+                try:
+                    call()
+                except ValueError as exc:
+                    check("not the pinned value" in str(exc),
+                          "tampered %s refused 0045" % field)
+                else:
+                    check(False, "tampered %s refused 0045" % field)
+            finally:
+                setattr(m, field, saved[field])
+    finally:
+        for name, value in saved.items():
+            setattr(m, name, value)
+    check(m.final_insertion_sort([(2, 0), (1, 0)]) == [(1, 0), (2, 0)],
+          "intact final insertion sort 0045")
+    mem = m.Memory()
+    control = mem.alloc(0x48)
+    trace = m.big_dispose(mem, control, {})
+    check(trace["state_null"] is True, "intact null-state dispose 0045")
+
 def main():
     test_pair_less_and_depth()
     test_sort_helper_range_spellings()
@@ -930,6 +973,7 @@ def main():
     test_respelled_memory_fields_refused()
     test_memory_refusals_never_render_refused_value()
     test_deleted_memory_fields_refused_directly()
+    test_pinned_constants_refused_0045()
     print("all %d checks passed" % CHECKS)
     return 0
 
