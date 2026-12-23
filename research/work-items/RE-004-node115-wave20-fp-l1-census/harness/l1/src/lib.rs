@@ -2,15 +2,17 @@
 #![forbid(unsafe_code)]
 #![allow(dead_code)]
 use std::hint::black_box;
+pub mod asset;
 pub mod dex;
-pub mod qtys;
-pub mod spot;
-pub mod outcome;
+pub mod dexh;
 pub mod notional;
-pub mod xfer;
+pub mod outcome;
 pub mod pdi;
 pub mod perp;
-pub mod dexh;
+pub mod qtys;
+pub mod spot;
+pub mod spot_meta;
+pub mod xfer;
 mod err;
 
 // ---------------------------------------------------------------------------
@@ -179,12 +181,6 @@ pub struct SpotMeta {
     pub token_infos: Vec<TokenInfo>,
 }
 
-impl SpotMeta {
-    #[inline(always)]
-    fn token_info(&self, token: usize) -> &TokenInfo {
-        self.token_infos.get(token).unwrap()
-    }
-}
 
 #[inline(never)]
 pub fn spot_token_name_t3c49700(meta: &SpotMeta, token: usize) -> String {

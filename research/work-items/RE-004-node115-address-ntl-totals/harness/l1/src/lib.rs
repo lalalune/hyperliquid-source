@@ -32,6 +32,9 @@ use std::hint::black_box;
 use std::hash::{Hash, Hasher};
 use std::panic::Location;
 
+pub mod qtys;
+pub use qtys::{Ntl, Ntli};
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Address(pub [u8; 20]);
 impl Hash for Address {
@@ -43,19 +46,6 @@ pub fn quantity_alert(kind: u32, location: &'static Location<'static>) {
     black_box((kind, location));
 }
 
-#[derive(Clone, Copy, Default)]
-pub struct Ntli(pub i64);
-impl std::ops::AddAssign for Ntli {
-    fn add_assign(&mut self, rhs: Self) {
-        match self.0.checked_add(rhs.0) {
-            Some(v) => self.0 = v,
-            None => {
-                quantity_alert(0, Location::caller());
-                self.0 = self.0.saturating_add(rhs.0);
-            }
-        }
-    }
-}
 
 #[derive(Default)]
 #[repr(C)]
@@ -119,14 +109,6 @@ pub struct Sub { pub last: IndexMap<Address, (u64, bool, u64, u64)>, pub pad: [u
 pub(crate) fn sub_note(s: &mut Sub, user: Address, a: u64, f: bool, b: u64, c: u64) {
     s.last.insert(user, (a, f, b, c));
 }
-
-#[derive(Clone, Copy)]
-pub struct Ntl(pub u64);
-impl From<Ntl> for Ntli {
-    fn from(x: Ntl) -> Self { Ntli(i64::try_from(x.0).unwrap()) }
-}
-impl std::ops::Neg for Ntli { type Output = Self; fn neg(self) -> Self { Ntli(-self.0) } }
-impl std::ops::Div<i64> for Ntli { type Output = Self; fn div(self, d: i64) -> Self { Ntli(self.0 / d) } }
 
 impl St {
     #[inline(never)]

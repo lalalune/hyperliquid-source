@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 #![allow(dead_code)]
 
+pub mod asset;
 pub mod assets;
 pub mod closing;
 pub mod err;
