@@ -3,10 +3,13 @@ PYTHON ?= python3
 # CI pins these Python test dependencies (.github/workflows/verify.yml);
 # tools/run_tests.py routes function/plain-class test files to pytest and
 # other tests import capstone/numpy, so `make test` fails on a fresh
-# clone unless setup installs them too.
+# clone unless setup installs them too. Install into a repo-local venv
+# only -- never --user/--break-system-packages, which would mutate the
+# contributor's shared user site / bypass the externally-managed guard.
 setup:
 	./scripts/setup.sh
-	$(PYTHON) -m pip install --user --break-system-packages capstone==5.0.7 pyelftools==0.33 pytest==8.4.1 numpy==2.3.5
+	$(PYTHON) -m venv .venv
+	.venv/bin/python -m pip install capstone==5.0.7 pyelftools==0.33 pytest==8.4.1 numpy==2.3.5
 pull:
 	git lfs install --local
 	git submodule update --init --recursive
@@ -18,7 +21,7 @@ verify:
 	$(PYTHON) tools/verify_imports.py
 	$(PYTHON) tools/verify_packets.py
 test:
-	$(PYTHON) tools/run_tests.py
+	@if [ -x .venv/bin/python ]; then .venv/bin/python tools/run_tests.py; else $(PYTHON) tools/run_tests.py; fi
 provenance:
 	$(PYTHON) tools/build_provenance.py
 reproduce:
