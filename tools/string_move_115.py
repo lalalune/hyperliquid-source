@@ -154,7 +154,12 @@ class HeapBuffer:
         self.data[len(data)] = 0
 
     def content(self):
-        return bytes(self.data)
+        # Read the stored allocation exactly, as buffer() does:
+        # a data slot mutated to a lone surrogate string died
+        # raw in bytes(), a list spelled contents nobody
+        # stored, and a deleted slot crashed with AttributeError.
+        _check_heap_buffer(self)
+        return bytes(_slot(self, "data"))
 
 
 class StringObj:
@@ -188,8 +193,12 @@ class StringObj:
 
     @property
     def is_inline(self):
-        ptr = getattr(self, "ptr", None)
-        return type(ptr) is str and ptr == "inline"
+        # The pointer-equality outcome reads the exact stored
+        # pointer, as move_assign/buffer() do: a deleted slot
+        # silently answered False (non-inline) and a lone
+        # surrogate or nonzero-address spelling did the same,
+        # claiming a heap/null arm for a pointer never modelled.
+        return _ptr_kind(_slot(self, "ptr")) == "inline"
 
     def buffer(self):
         """The bytearray the pointer currently names."""
