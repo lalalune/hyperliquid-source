@@ -405,5 +405,18 @@ class TestControlBlockRelease5d350c0(unittest.TestCase):
         self.assertFalse(cb2.destroyed)
 
 
+    def test_release_reloads_weak_count_after_dispose_0x5d35070(self):
+        cb = ControlBlock(use_count=1, weak_count=2)
+        seen = []
+        def _dispose():
+            seen.append((cb.use_count, cb.weak_count))
+            cb.weak_count = 1
+        cb.dispose = _dispose
+        self.assertTrue(cb.release())
+        self.assertEqual(seen, [(0, 2)])
+        self.assertEqual(cb.weak_count, 0)
+        self.assertTrue(cb.destroyed)
+
+
 if __name__ == "__main__":
     unittest.main()
