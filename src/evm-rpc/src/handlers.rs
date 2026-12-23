@@ -2020,13 +2020,29 @@ fn parse_hash32_param(val: Option<&JsonVal>) -> Result<[u8; 32], RpcError> {
 // named visitor and 0x2d0fc60 -> 0x1d6b6b0 for positional requests.
 fn parse_single_hash_param(val: Option<&JsonVal>) -> Result<[u8; 32], RpcError> {
     match val {
-        Some(JsonVal::Array(items)) => parse_fixed_bytes(items),
+        Some(JsonVal::Array(items)) => {
+            // At 0x2694568 a successful 33rd byte is a length error. A
+            // failed probe is dropped, but 0x1d77cf0 must still see ']'.
+            // Scalar errors consume the token. Containers leave the opener.
+            let bytes = match items.as_slice() {
+                [prefix @ .., last] if prefix.len() == 32
+                    && !matches!(last, JsonVal::Array(_) | JsonVal::Object(_))
+                    && hash_byte(last).is_none() => prefix,
+                _ => items,
+            };
+            parse_fixed_bytes(bytes)
+        }
         _ => parse_hash32_param(val),
     }
 }
 
 // 0x26944d0 reads 32 ordered bytes. The scalar reader at 0x1df1480
 // accepts integer payloads below 256, excluding floating values like -0.
+fn hash_byte(item: &JsonVal) -> Option<u8> {
+    let JsonVal::Number(text) = item else { return None; };
+    u8::try_from(json_unsigned_integer(text)?).ok()
+}
+
 fn parse_fixed_bytes(items: &[JsonVal]) -> Result<[u8; 32], RpcError> {
     let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
     let mut bytes = [0; 32];
@@ -2034,10 +2050,7 @@ fn parse_fixed_bytes(items: &[JsonVal]) -> Result<[u8; 32], RpcError> {
         return Err(invalid());
     }
     for (byte, item) in bytes.iter_mut().zip(items) {
-        let JsonVal::Number(text) = item else { return Err(invalid()); };
-        *byte = json_unsigned_integer(text)
-            .and_then(|value| u8::try_from(value).ok())
-            .ok_or_else(invalid)?;
+        *byte = hash_byte(item).ok_or_else(invalid)?;
     }
     Ok(bytes)
 }
