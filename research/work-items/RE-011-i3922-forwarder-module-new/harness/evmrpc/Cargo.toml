@@ -1,0 +1,7 @@
+[package]
+name = "evmrpc"
+version = "0.0.0"
+edition = "2024"
+[dependencies]
+base = { path = "../base" }
+jsonrpsee = { version = "=0.26.1", features = ["server", "macros"] }
