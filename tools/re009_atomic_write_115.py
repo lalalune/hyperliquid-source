@@ -264,6 +264,19 @@ def run_body(image, start, case, seen=None):
 
 # ---------------------------------------------------------------- the reconstructions
 
+_CASE_WIDTHS = {"tag": 8, "disc": 32, "b": 64, "dir_ptr": 64, "dir_len": 64,
+                "exists": 64, "mk": 64, "fret": 64, "s1cap": 64, "s2cap": 64,
+                "s2len": 64, "tcap": 64, "tlen": 64, "s4": 64, "wret": 64,
+                "s5": 64, "clen": 64}
+
+
+def _validate_case(case, *names):
+    for name in names:
+        value, bits = case[name], _CASE_WIDTHS[name]
+        if type(value) is not int or not 0 <= value <= (1 << bits) - 1:
+            raise ValueError(f'case field {name} requires exact u{bits} int')
+
+
 def _abs(path, variant):
     if type(path) is not bytes or type(variant) not in (str, type(None)):
         raise ValueError('_abs requires exact bytes path and str/None variant')
@@ -275,6 +288,7 @@ def _abs(path, variant):
 def normalise(case, path, log, variant):
     if type(case) is not dict or type(path) is not bytes or type(log) is not list or type(variant) not in (str, type(None)):
         raise ValueError('normalise requires exact dict case, bytes path, list log and str/None variant')
+    _validate_case(case, "tag", "b", "disc", "dir_ptr", "dir_len")
     """The shared front half: returns the directory the body will test (ptr, len)."""
     absolute = _abs(path, variant)
     if variant == "abs_always_zero":
@@ -299,6 +313,9 @@ def normalise(case, path, log, variant):
 def make_dir(case, cur, log, variant):
     if type(case) is not dict or type(cur) is not tuple or type(log) is not list or type(variant) not in (str, type(None)):
         raise ValueError('make_dir requires exact dict case, tuple cur, list log and str/None variant')
+    _validate_case(case, "exists", "mk", "fret")
+    if len(cur) != 2 or any(type(v) is not int or not 0 <= v <= U64 for v in cur):
+        raise ValueError('make_dir requires exact u64 (ptr, len) cur')
     """exists check, then mkdir mode 0x1ff recursive. Returns (done_ok, error word)."""
     log.append(("D", cur[0], cur[1]))
     if case["exists"] and variant != "no_exists_check":
@@ -314,6 +331,7 @@ def make_dir(case, cur, log, variant):
 def ensure_model(case, variant=None):
     if type(case) is not dict or type(variant) not in (str, type(None)):
         raise ValueError('ensure_model requires exact dict case and str/None variant')
+    _validate_case(case, "tag", "b", "disc", "dir_ptr", "dir_len", "exists", "mk", "fret")
     log = []
     path = case["path"]
     cur = normalise(case, path, log, variant)
@@ -326,6 +344,7 @@ def ensure_model(case, variant=None):
 def write_model(case, variant=None):
     if type(case) is not dict or type(variant) not in (str, type(None)):
         raise ValueError('write_model requires exact dict case and str/None variant')
+    _validate_case(case, *_CASE_WIDTHS)
     log = []
     path = case["path"]
     log.append(("S1",))
