@@ -269,3 +269,44 @@ impl super::history::StakingHistories {
         })
     }
 }
+
+/// Complete logical payload after the round word in the 80-byte history row.
+/// The member set at +0x30 is independent of the ranked owners at +0x10.
+#[derive(Default)]
+pub struct ExecutionStakeRow {
+    pub stake: StakeRow,
+    pub members: BTreeSet<Address>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct ExecutionSigners {
+    pub weights: BTreeMap<Address, u64>,
+    pub members: BTreeSet<Address>,
+}
+
+impl ExecutionStakeRow {
+    /// Project one payload (0x4dff980), before any downstream jail filtering.
+    /// Supply the live profiles, chain-specific protected set and delegation
+    /// context at publication time. The outer walker handles empty stake rows.
+    pub fn project(
+        &self,
+        state: &ValidatorLifecycleState,
+        delegations: &DelegationState,
+    ) -> ExecutionSigners {
+        let selected = state.select_epoch_owners(&self.stake.active, self.stake.limit, delegations);
+        let weights = state.signer_weights(&selected);
+        // 0x37bf896..0x37bf8a2 resolves exactly once. Deduplicate after
+        // remapping, including collisions with an unresolved raw key.
+        let members = self
+            .members
+            .iter()
+            .map(|owner| {
+                state
+                    .validators
+                    .get(owner)
+                    .map_or(*owner, |v| v.profile.signer)
+            })
+            .collect();
+        ExecutionSigners { weights, members }
+    }
+}
