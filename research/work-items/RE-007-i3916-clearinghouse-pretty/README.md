@@ -1,4 +1,4 @@
-# RE-007 / 3916 · Clearinghouse and UserStates pretty JSON writers (0x4482170, 0x446b620)
+# RE-007 / 3916 · Clearinghouse, UserStates and CumFunding pretty JSON writers (0x4482170, 0x446b620, 0x448b410)
 
 Linux x86-64 node 115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Addresses are ELF virtual addresses in hex, ends exclusive. Static analysis only. No gate change.
@@ -7,15 +7,17 @@ Addresses are ELF virtual addresses in hex, ends exclusive. Static analysis only
 | --- | ---: | ---: | ---: | --- |
 | 4482170..44826af Clearinghouse writer | 1343 | 1165 | 1143/1143 equal | relocation-qualified |
 | 446b620..446b831 UserStates writer | 529 | 458 | 449/449 equal | relocation-qualified |
+| 448b410..448b7f8 CumFunding writer | 1000 | 906 | 900/900 equal | relocation-qualified |
 
 [verify.py](verify.py) builds [src/node115-risk-user-states-pretty](../../../src/node115-risk-user-states-pretty)
-offline (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units, v0 symbols,
+offline (rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 16 codegen units and 256 for the
+book crate, v0 symbols,
 -C save-temps; serde 1.0.229, serde_json 1.0.154 with raw_value and unbounded_depth, indexmap
-2.10.0, itoa 1.0.11, tikv-jemallocator 0.6.0, all from repository paths), takes both functions
+2.10.0, itoa 1.0.11, tikv-jemallocator 0.6.0, all from repository paths), takes the three functions
 from the post-ThinLTO objects and compares them with the complete .eh_frame FDE extents of node 115
-using tools/byte_progress.compare. Relocation fields are masked and then checked one by one: 19 key
-literals and 2 serde_json ser.rs 2022:9 Locations hold the same bytes in node 115 (21 data fields),
-each symbol selects a single target address, and 6 corrupted inputs are rejected. The raw
+using tools/byte_progress.compare. Relocation fields are masked and then checked one by one: 22 key
+literals and 4 serde_json ser.rs Locations hold the same bytes in node 115 (26 data fields),
+each symbol selects a single target address, and 9 corrupted inputs are rejected. The raw
 output is [offline.log](offline.log); verify.py --rebuild rebuilt the packet identically.
 tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies without building.
 
@@ -43,6 +45,11 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   (+0, through 4663f30), users_with_positions (+0xb0, in place, set writer 4614d00),
   check_all_users_for_liquidatables (+0xe0, 4649840), asset_to_oi_szi (+0x90, 4664840),
   open_order_tracker (+0x48, 44f4610) and ar (+0xc8, 44f4ad0), then ends through 44f4f10.
+* 0x448b410 has one caller, 448b0c3 in the Position writer 448ae20 (key f). It counts the
+  non-zero words at +0, +8 and +0x10 first (empty struct written as {}), then writes a, o, c
+  in place: serialize_key 4713ba0, ': ', serialize_i64 41d5380, each skipped when zero.
+* 448ae20 (Position, 1384 bytes) skips every field when default: s (+0x10, zero), l (+0, the
+  Leverage Cross(20)), M (+0x38, 20), f (+0x18, all three words zero), e (+0x30, zero).
 
 ## Inferences
 
@@ -61,10 +68,20 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   BTreeSet and i64 serialize_field calls inline; MainOrHip3 must be an enum of 0x130 bytes (a
   derived enum Serialize pulls serialize_key inline everywhere, so the harness enum writes its
   variants by hand); UserStates must sit in its own module so that it stays out of line.
+  CumFunding needs skip_serializing_if with the generic is_default (as risk-p02 found for
+  UserData) and its caller Position in another module; Leverage is a second hand-written enum
+  stand-in for the same serialize_key reason. With 16 codegen units for the book crate the
+  units merge and all three bodies change, so the book crate uses 256.
+* Position 448ae20 itself is NOT matched: with the same crate it builds to 1427 bytes (337
+  target instructions, 344 built). Its M and e entries stay calls in node 115 (4648d30 shared
+  with the Leverage writer, 4649110 which inlines serialize_u64 and calls the out-of-line u64
+  formatter 4301950); in the build both entries are inlined. Not registered.
 
 ## Unknowns
 
 * The real types behind PerpMeta, Oracle, MainOrHip3, DailyScaledVlms, PerpUserState, Time and
   MaxLeverage. They are layout stand-ins with the observed sizes and only shape callees.
 * The callees themselves are not claimed by this packet; most are registered by other packets.
+* The real Leverage writer shape (420a0d0) and why node 115 keeps serialize_key out of line
+  although it has derived enum writers.
 * Copies of either body elsewhere in the binary were not searched beyond the part lists.

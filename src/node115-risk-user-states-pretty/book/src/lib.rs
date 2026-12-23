@@ -1,5 +1,6 @@
 //! RE-007 / 3916 probe (project-authored, MIT): pretty JSON writers of the clearinghouse
-//! state, node 115 0x4482170 (Clearinghouse) and 0x446b620 (UserStates).
+//! state, node 115 0x4482170 (Clearinghouse), 0x446b620 (UserStates) and 0x448b410
+//! (CumFunding of a perp Position).
 //!
 //! Observed in node 115: the key strings, the field order each writer emits, every field
 //! offset (Clearinghouse is 0x510 bytes, UserStates 0xe8), which fields go through a shared
@@ -9,6 +10,9 @@
 //! Inferred: type names and the types of fields whose writers are out-of-line calls.
 //! PerpMeta, Oracle, MainOrHip3, DailyScaledVlms, PerpUserState and PerpData are layout
 //! stand-ins with the observed sizes; they shape callees only, not the compared bodies.
+//! Leverage is a stand-in enum with a hand-written Serialize (as MainOrHip3): a derived enum
+//! writer makes serialize_key inline everywhere. Position is the caller of the CumFunding
+//! writer; its own body is not compared (it differs, see the packet README).
 //! ChCompany is a harness companion: in node 115 the Clearinghouse writer shares its unit
 //! with other bool, BTreeSet and i64 fields, which keeps those serialize_field calls inline.
 use serde::Serialize;
@@ -18,11 +22,11 @@ pub use seqmap::{L1Map, SeqMap};
 pub type User = [u8; 20];
 #[derive(Serialize, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Perp(pub u64);
-#[derive(Serialize, Clone, Copy)]
+#[derive(Serialize, Clone, Copy, Default, PartialEq)]
 pub struct Szi(pub i64);
-#[derive(Serialize, Clone, Copy)]
+#[derive(Serialize, Clone, Copy, Default, PartialEq)]
 pub struct Ntl(pub u64);
-#[derive(Serialize, Clone, Copy)]
+#[derive(Serialize, Clone, Copy, Default, PartialEq)]
 #[serde(transparent)]
 pub struct Ntli(pub i64);
 pub type UsdcNtl = Ntl;
@@ -185,3 +189,77 @@ pub fn write(v: &Clearinghouse) -> String {
 pub fn write_company(v: &ChCompany) -> String {
     serde_json::to_string_pretty(v).unwrap()
 }
+
+#[derive(Serialize, Clone, Copy, PartialEq)]
+pub struct RawLeverage(pub std::num::NonZeroU32);
+#[derive(Serialize, Clone, Copy, PartialEq)]
+pub struct MarginTableId(pub std::num::NonZeroU32);
+impl Default for MarginTableId {
+    fn default() -> Self {
+        MarginTableId(std::num::NonZeroU32::new(20).unwrap())
+    }
+}
+
+pub mod funding {
+    use super::*;
+    /// Compared with node 115 0x448b410.
+    #[derive(Serialize, Default, PartialEq)]
+    pub struct CumFunding {
+        #[serde(rename = "a", skip_serializing_if = "seqmap::is_default")]
+        pub all_time: Ntli,
+        #[serde(rename = "o", skip_serializing_if = "seqmap::is_default")]
+        pub since_open: Ntli,
+        #[serde(rename = "c", skip_serializing_if = "seqmap::is_default")]
+        pub since_change: Ntli,
+    }
+}
+pub mod leverage {
+    use super::*;
+    #[derive(PartialEq)]
+    pub enum Leverage {
+        Cross(RawLeverage),
+        Isolated { leverage: RawLeverage, raw_usd: Ntli },
+    }
+    #[derive(Serialize)]
+    struct IsolatedSer<'a> {
+        l: &'a RawLeverage,
+        u: &'a Ntli,
+    }
+    impl Default for Leverage {
+        fn default() -> Self {
+            Leverage::Cross(RawLeverage(std::num::NonZeroU32::new(20).unwrap()))
+        }
+    }
+    impl Serialize for Leverage {
+        fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+            match self {
+                Leverage::Cross(l) => l.serialize(s),
+                Leverage::Isolated { leverage, raw_usd } => IsolatedSer { l: leverage, u: raw_usd }.serialize(s),
+            }
+        }
+    }
+}
+pub mod position {
+    use super::*;
+    #[derive(Serialize)]
+    #[allow(non_snake_case)]
+    pub struct Position {
+        #[serde(rename = "s", skip_serializing_if = "seqmap::is_default")]
+        pub szi: Szi,
+        #[serde(rename = "l", skip_serializing_if = "seqmap::is_default")]
+        pub leverage: leverage::Leverage,
+        #[serde(skip_serializing_if = "seqmap::is_default")]
+        pub M: MarginTableId,
+        #[serde(rename = "f", skip_serializing_if = "seqmap::is_default")]
+        pub cum_funding: funding::CumFunding,
+        #[serde(rename = "e", skip_serializing_if = "seqmap::is_default")]
+        pub entry_ntl: Ntl,
+    }
+}
+pub use position::Position;
+
+#[inline(never)]
+pub fn write_positions(v: &Vec<Position>) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
+

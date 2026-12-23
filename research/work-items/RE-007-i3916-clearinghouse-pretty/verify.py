@@ -44,7 +44,7 @@ RUSTC = ["rustc", "+1.95.0"]
 RUSTC_VERSION = "rustc 1.95.0 (59807616e 2026-04-14)"
 CARGO = ["cargo", "+1.95.0", "build", "-q", "--release", "--locked", "--offline", "--bin", "recon"]
 MAIN_FLAGS = ["-C", "save-temps", "-C", "symbol-mangling-version=v0", "-A", "warnings"]
-PROFILE = dict(opt_level=3, overflow_checks=True, lto="thin", codegen_units=16)
+PROFILE = dict(opt_level=3, overflow_checks=True, lto="thin", codegen_units=16, book_codegen_units=256)
 LOCKED = dict(json.loads((PACKET / "packet.json").read_text())["locked"])
 EXPECTED_TARGETS = {}
 

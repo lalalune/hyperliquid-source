@@ -49,7 +49,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 55 of 102 | **54%** |
-| Node code matched | 21.1 of 25.6 MB | **83%** |
+| Node code matched | 21.2 of 25.6 MB | **83%** |
 | All code matched, including libraries | 71.3 of 83.7 MB | 85% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
@@ -79,11 +79,11 @@ masking linked addresses. Another 7.9 MB is not yet assigned to a module or a ma
 | [Network transport](docs/COMPONENTS.md#transport) | **77%** | 236 of 253 | 158 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **74%** | 1,424 of 1,556 | 2,261 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **74%** | 2,334 of 2,442 | 1,207 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **72%** | 859 of 955 | 750 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **72%** | 860 of 955 | 750 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **71%** | 565 of 672 | 923 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **65%** | 158 of 175 | 279 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **59%** | 578 of 684 | 465 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **52%** | 1,003 of 1,287 | 2,719 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **52%** | 1,006 of 1,290 | 2,720 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **49%** | 714 of 790 | 627 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **31%** | 694 of 928 | 1,276 KB |
 

@@ -54,7 +54,7 @@ class RiskClearinghousePretty115Test(unittest.TestCase):
     def test_field_names_are_loaded_by_the_body(self):
         texts = " ".join(x.get("content") or "" for r in self.doc["records"] for x in r["relocations"])
         for key in ("meta", "user_states", "total_net_deposit", "halted_assets", "isolated_oracle", "znfn",
-                    "user_to_state", "users_with_positions", "check_all_users_for_liquidatables", "asset_to_oi_szi"):
+                    "user_to_state", "users_with_positions", "check_all_users_for_liquidatables", "asset_to_oi_szi", "a", "o", "c"):
             self.assertIn(repr(key), texts)
 
 

@@ -54,6 +54,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-risk-cum-funding-pretty-448b410",
+   "component": "risk",
+   "target": "node115",
+   "start": 71873552,
+   "end": 71874552,
+   "label": "Position CumFunding pretty JSON writer (a, o, c; each skipped when zero) (0x448b410)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "2d37db1512e83fcf31f0ddba9fce511ee970afa3c173c60c93cf80c544f323fd",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <CumFunding as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+    "encoding": "binary",
+    "offset": 1872,
+    "length": 1000,
+    "body_sha256": "324dcc27e4180600e6f5125cf72c80994745a31226334104e894a3514d23aaf8"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   }
   }
  ]
 }

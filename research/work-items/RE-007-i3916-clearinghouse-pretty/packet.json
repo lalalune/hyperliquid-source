@@ -28,6 +28,15 @@
    "component": "risk",
    "role": "Clearinghouse UserStates pretty JSON writer (user_to_state, users_with_positions, check_all_users_for_liquidatables, asset_to_oi_szi, open_order_tracker, ar)",
    "attribution": "Writes the UserStates keys user_to_state, users_with_positions, check_all_users_for_liquidatables, asset_to_oi_szi, open_order_tracker, ar; only caller 0x4482279 in the Clearinghouse writer 0x4482170 (key user_states)."
+  },
+  {
+   "id": "node115-risk-cum-funding-pretty-448b410",
+   "function": "<CumFunding as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book7funding1__NtB5_10CumFundingNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1N_15PrettyFormatterEEB7_",
+   "start": "0x448b410",
+   "component": "risk",
+   "role": "Position CumFunding pretty JSON writer (a, o, c; each skipped when zero)",
+   "attribution": "Writes the CumFunding keys a, o, c (all_time, since_open, since_change of the RE-001 Position model), each an i64 through serialize_i64 0x41d5380; only caller 0x448b0c3 in the Position writer 0x448ae20 (key f)."
   }
  ]
 }
