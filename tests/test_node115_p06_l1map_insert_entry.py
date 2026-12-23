@@ -15,7 +15,7 @@ class TestP06L1MapInsertEntry(unittest.TestCase):
     def test_census_verify_and_corruption_controls(self):
         proc = subprocess.run([sys.executable, str(PKT / "census.py"), "--verify"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertIn("verified 6 windows 1067 bytes", proc.stdout)
+        self.assertIn("verified 8 windows 1395 bytes", proc.stdout)
 
     def test_manifest_lockfile_and_shard(self):
         for line in (PKT / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
