@@ -745,9 +745,14 @@ def parse_memory(operand):
         raise ValueError("memory index cannot be rsp")
     if disp is None:
         disp = 0
-    # x86-64 memory displacements are disp8/disp32, sign-extended;
-    # anything outside i32 cannot be encoded in the instruction.
-    _int(disp, "memory displacement", -(1 << 31), (1 << 31) - 1)
+    if base is None and index is None:
+        # Absolute form objdump prints as [0x<va>]: the printed value is
+        # the full VA (sign-extended disp32 / moffs), not a raw disp.
+        _int(disp, "memory displacement", _I64_LO, _U64)
+    else:
+        # x86-64 base/index displacements are disp8/disp32, sign-extended;
+        # anything outside i32 cannot be encoded in the instruction.
+        _int(disp, "memory displacement", -(1 << 31), (1 << 31) - 1)
     return {"size": size, "base": base, "index": index, "disp": disp}
 
 
