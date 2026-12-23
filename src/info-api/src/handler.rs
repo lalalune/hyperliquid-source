@@ -641,8 +641,8 @@ impl InfoApiServer {
                 // `meta` declares an optional `dex`: a mistyped
                 // value is a deserialize failure, not the empty dex
                 // answered with a 200.
-                let dex = match extract_optional_string_field(body, "dex") {
-                    Ok(dex) => dex.unwrap_or_default(),
+                let dex = match extract_defaulted_dex(body) {
+                    Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
                 if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
@@ -773,8 +773,8 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                let dex = match extract_optional_string_field(body, "dex") {
-                    Ok(dex) => dex.unwrap_or_default(),
+                let dex = match extract_defaulted_dex(body) {
+                    Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
                 if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
@@ -830,8 +830,8 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                let dex = match extract_optional_string_field(body, "dex") {
-                    Ok(dex) => dex.unwrap_or_default(),
+                let dex = match extract_defaulted_dex(body) {
+                    Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
                 if open_orders_dex_refused(&self.snapshot.perp_dexs, &dex) {
@@ -858,8 +858,8 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                let dex = match extract_optional_string_field(body, "dex") {
-                    Ok(dex) => dex.unwrap_or_default(),
+                let dex = match extract_defaulted_dex(body) {
+                    Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
                 if open_orders_dex_refused(&self.snapshot.perp_dexs, &dex) {
@@ -951,27 +951,15 @@ impl InfoApiServer {
                 body: perp_dexs_json(&self.snapshot.perp_dex_entries),
             },
             InfoRequestKind::PerpsAtOpenInterestCap => {
-                let dex = match extract_optional_string_field(body, "dex") {
-                    Ok(dex) => dex.unwrap_or_default(),
+                let dex = match extract_defaulted_dex(body) {
+                    Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
-                // `dex` selects that DEX's capped perps, as in `meta`:
-                // the empty name is the main DEX (unprefixed coins) and a
-                // named DEX keeps only its `dex:COIN` rows. The arm used
-                // to read `dex` only to type-check it and then list every
-                // capped perp, so a main-DEX request also listed HIP-3
-                // coins and a named-DEX request listed the main DEX's.
-                // Unlike `meta`, an unknown name is not refused here
-                // (`hl-node` `http_server/refused_writers.rs` has no
-                // `perpsAtOpenInterestCap` refusal): it matches no coin
-                // prefix and answers an empty list.
-                let coins: std::collections::BTreeSet<String> = self
-                    .snapshot
-                    .perps_at_oi_cap
-                    .iter()
-                    .filter(|coin| {
-                        coin.split_once(':').map_or("", |(prefix, _)| prefix) == dex
-                    })
+                // #115 builds this set from one DEX row (0x2eed380, 0x2eec960). The snapshot keeps
+                // the coins of all DEXs, so select the `dex:COIN` names of the requested one, or the
+                // unprefixed names of the main DEX. The reply to an unknown DEX is not recovered.
+                let coins = (self.snapshot.perps_at_oi_cap.iter())
+                    .filter(|coin| coin.split_once(':').map_or("", |(name, _)| name) == dex)
                     .cloned()
                     .collect();
                 InfoHttpResponse {
@@ -1046,8 +1034,8 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                let dex = match extract_optional_string_field(body, "dex") {
-                    Ok(dex) => dex.unwrap_or_default(),
+                let dex = match extract_defaulted_dex(body) {
+                    Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
                 if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
@@ -1187,8 +1175,8 @@ impl InfoApiServer {
                 body: validator_l1_votes_json(&self.snapshot.validator_l1_votes),
             },
             InfoRequestKind::MarginTable => {
-                let dex = match extract_optional_string_field(body, "dex") {
-                    Ok(dex) => dex.unwrap_or_default(),
+                let dex = match extract_defaulted_dex(body) {
+                    Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
                 let Some(id) = extract_top_level_u64_field(body, "id")
@@ -1582,7 +1570,7 @@ pub(crate) fn validate_request_fields(
         | BorrowLendUserState
         | UserStarState => extract_required_user_address(body).map(|_| ()),
         Meta | PerpsAtOpenInterestCap => {
-            extract_optional_string_field(body, "dex").map(|_| ())
+            extract_defaulted_dex(body).map(|_| ())
         }
         PerpDexLimits | PerpDexStatus => {
             extract_required_string_field(body, "dex").map(|_| ())
@@ -1590,7 +1578,7 @@ pub(crate) fn validate_request_fields(
         SpotMeta => extract_optional_bool_field(body, "includeDebugDetails").map(|_| ()),
         ClearinghouseState | OpenOrders | FrontendOpenOrders | SubAccounts => {
             extract_required_user_address(body)?;
-            extract_optional_string_field(body, "dex").map(|_| ())
+            extract_defaulted_dex(body).map(|_| ())
         }
         SpotClearinghouseState => {
             extract_required_user_address(body)?;
@@ -1606,7 +1594,7 @@ pub(crate) fn validate_request_fields(
             extract_required_string_field(body, "coin").map(|_| ())
         }
         MarginTable => {
-            extract_optional_string_field(body, "dex")?;
+            extract_defaulted_dex(body)?;
             match extract_top_level_u64_field(body, "id")
                 .and_then(|value| u32::try_from(value).ok())
             {
@@ -1767,8 +1755,7 @@ fn extract_optional_address_field(
 /// These variants declare the field as a plain string, so a missing or
 /// non-string value is a deserialize failure like a missing `user` or
 /// `token`; defaulting to `""` would silently answer a query for the
-/// empty coin/venue with a 200 instead. Optional fields (`dex`, the
-/// boolean flags) go through the `extract_optional_*` helpers below.
+/// empty coin/venue with a 200 instead.
 fn extract_required_string_field(body: &[u8], field: &str) -> Result<String, InfoHttpResponse> {
     extract_top_level_string_field(body, field).ok_or_else(invalid_deserialize_request)
 }
@@ -1783,13 +1770,17 @@ fn is_exact_json_token(value: &[u8], token: &[u8]) -> bool {
         )
 }
 
-/// Extract an optional top-level JSON string field (`dex`). Absent and
-/// `null` both mean the default, exactly as an `Option<String>` field
-/// deserializes; any other non-string value (`123`, `true`, `{...}`) is
-/// a deserialize failure. Defaulting those to `""` as well would
-/// silently answer a query for the empty dex with a 200 for a body the
-/// node refuses, the same defect the required `coin`/`venue` fields
-/// were fixed for.
+/// The seven defaulted DEX fields are plain strings in #115. Omission
+/// yields the empty name. A present value goes through 0x211ef80,
+/// including JSON null, which fails at 0x200df20.
+fn extract_defaulted_dex(body: &[u8]) -> Result<String, InfoHttpResponse> {
+    if top_level_value(body, "dex").is_none() {
+        return Ok(String::new());
+    }
+    extract_required_string_field(body, "dex")
+}
+
+/// Nullable string representations, including optional address fields.
 fn extract_optional_string_field(
     body: &[u8],
     field: &str,
@@ -2095,43 +2086,34 @@ mod optional_field_tests {
     use super::*;
 
     #[test]
-    fn mistyped_optional_dex_is_a_deserialize_error_not_the_empty_dex() {
+    fn mistyped_dex_is_a_deserialize_error() {
         for body in [
             &br#"{"type":"perpDexLimits","dex":123}"#[..],
             &br#"{"type":"perpDexStatus","dex":true}"#[..],
             &br#"{"type":"marginTable","dex":{},"id":1}"#[..],
             &br#"{"type":"perpDexLimits","dex":["perp"]}"#[..],
         ] {
-            let err = extract_optional_string_field(body, "dex").unwrap_err();
+            let kind = parse_info_request_kind(body).unwrap();
+            let err = validate_request_fields(kind, body).unwrap_err();
             assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
             assert_eq!(
                 err.body,
                 "Failed to deserialize the JSON body into the target type"
             );
         }
-        // Absent and null keep the default; a string is read as before.
+        assert_eq!(extract_defaulted_dex(br#"{"type":"meta"}"#).unwrap(), "");
         assert_eq!(
-            extract_optional_string_field(br#"{"type":"meta"}"#, "dex").unwrap(),
-            None
+            extract_defaulted_dex(br#"{"type":"meta","dex":null}"#).unwrap_err().status,
+            422
         );
         assert_eq!(
-            extract_optional_string_field(br#"{"type":"meta","dex":null}"#, "dex").unwrap(),
-            None
-        );
-        assert_eq!(
-            extract_optional_string_field(br#"{"type":"meta","dex":"perp"}"#, "dex").unwrap(),
-            Some("perp".to_string())
+            extract_defaulted_dex(br#"{"type":"meta","dex":"perp"}"#).unwrap(),
+            "perp"
         );
     }
 
     #[test]
     fn mistyped_dex_on_the_remaining_dex_kinds_is_a_deserialize_error() {
-        // `meta`, `clearinghouseState`, `openOrders`,
-        // `frontendOpenOrders`, `subAccounts`, and
-        // `perpsAtOpenInterestCap` declare an optional `dex`,
-        // but their dispatch arms never read it,
-        // so a mistyped value was answered for the empty dex with a
-        // 200 instead of failing deserialization.
         for body in [
             &br#"{"type":"meta","dex":123}"#[..],
             br#"{"type":"clearinghouseState","user":"0x0000000000000000000000000000000000000001","dex":true}"#,
@@ -2140,20 +2122,20 @@ mod optional_field_tests {
             br#"{"type":"subAccounts","user":"0x0000000000000000000000000000000000000001","dex":1.5}"#,
             br#"{"type":"perpsAtOpenInterestCap","dex":123}"#,
         ] {
-            let err = extract_optional_string_field(body, "dex").unwrap_err();
+            let kind = parse_info_request_kind(body).unwrap();
+            let err = validate_request_fields(kind, body).unwrap_err();
             assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
             assert_eq!(
                 err.body,
                 "Failed to deserialize the JSON body into the target type"
             );
         }
-        // Absent, null, and string dex keep parsing as before.
         for body in [
             &br#"{"type":"meta"}"#[..],
-            br#"{"type":"meta","dex":null}"#,
+            br#"{"type":"meta","dex":""}"#,
             br#"{"type":"meta","dex":"perp"}"#,
         ] {
-            assert!(extract_optional_string_field(body, "dex").is_ok());
+            assert!(extract_defaulted_dex(body).is_ok());
         }
     }
 
