@@ -2,6 +2,7 @@
 //! uses logical variant indices. Low words select a shared VTG payload.
 mod collections;
 mod optional;
+mod records;
 use super::{
     Stream, group,
     signature_trackers::{Collection, Reader},
@@ -412,6 +413,7 @@ fn payload(reader: &mut Reader<'_>, variant: u64, rows: &[&[u8]]) -> Option<Redu
         }
         3 | 4 | 9 | 10 | 13 => return collections::payload(reader, rows, variant),
         24 | 25 | 36 | 79 | 89 => return optional::payload(reader, rows, variant),
+        2 | 12 | 14 => return records::payload(reader, rows, variant),
         _ => return buffers(reader, rows, variant),
     };
     Some(value)
