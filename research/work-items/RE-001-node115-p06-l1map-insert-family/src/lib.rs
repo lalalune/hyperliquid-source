@@ -5,7 +5,7 @@
 // Two kinds of callers, chosen by what #115 shows at the end of each insert:
 //  - #115 does not return the Option sret pointer in rax (0x3cdd700): the insert is internal to its callers;
 //    put_a / put_b in l1_map/mod.rs call it twice each and drop the result.
-//  - #115 returns the sret pointer (0x3cde740, 0x3cdbf10, 0x3cdad90): the insert stays a non-internal function;
+//  - #115 returns the sret pointer (0x3cde740, 0x3cdbf10, 0x3cdad90, 0x3ce1720): the insert stays a non-internal function;
 //    here its address is taken in keep() and a caller in this file uses the result.
 mod galloc {
     #[global_allocator]
@@ -44,9 +44,16 @@ pub fn put_k(m: &mut L1Map<BridgeEpoch, EpochState>, k: BridgeEpoch, j: BridgeEp
     m.insert(k, v).is_some() | m.insert(j, w).is_some()
 }
 
+/// 0x3ce1720: L1Map<u64, BTreeSet<state::Address>> (32-byte rows; value drop 0x392ea10 walks 232-byte leaves).
+#[inline(never)]
+pub fn put_l(m: &mut L1Map<u64, std::collections::BTreeSet<Address>>, k: u64, j: u64, v: std::collections::BTreeSet<Address>, w: std::collections::BTreeSet<Address>) -> bool {
+    m.insert(k, v).is_some() | m.insert(j, w).is_some()
+}
+
 #[unsafe(no_mangle)]
-pub fn keep() -> [*const (); 8] {
+pub fn keep() -> [*const (); 10] {
     [put_a as *const (), put_b as *const (), put_c as *const (), L1Map::<String, String>::insert as *const (),
      put_e as *const (), L1Map::<Address, V80>::insert as *const (), put_k as *const (),
-     L1Map::<BridgeEpoch, EpochState>::insert as *const ()]
+     L1Map::<BridgeEpoch, EpochState>::insert as *const (), put_l as *const (),
+     L1Map::<u64, std::collections::BTreeSet<Address>>::insert as *const ()]
 }
