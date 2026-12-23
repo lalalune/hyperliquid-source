@@ -192,7 +192,7 @@ pub struct Receipt {
     pub exit: ExitKind,
     pub gas_used: u64,
     pub cumulative_gas_used: u64,
-    /// Gas refund applied (after the EIP-3529 cap).
+    /// Gas refund applied (after the EIP-3529 cap and the EIP-7623 floor).
     pub gas_refunded: u64,
     pub logs: Vec<Log>,
     pub output: Vec<u8>,
@@ -708,6 +708,9 @@ impl<'s> BlockExecutor<'s> {
             };
             // Admission (`admit_mode13_gas`) keeps the floor within the gas limit.
             let gas_used = result_gas.used();
+            // The EIP-7623 floor can absorb part or all of the capped refund;
+            // only the part that actually lowers the charge was applied.
+            let applied_refund = gas_before_refund.saturating_sub(gas_used);
             debug_assert!(gas_used <= tx.gas_limit);
             let reimburse = U256::from_u64(tx.gas_limit - gas_used).wrapping_mul(effective_price);
             let _ = machine.journal.add_balance(&tx.caller, reimburse);
@@ -718,7 +721,7 @@ impl<'s> BlockExecutor<'s> {
                 machine.journal.touch(&self.cfg.coinbase);
             }
             let (changes, logs) = machine.journal.finish();
-            (changes, (outcome, gas_used, refund, logs))
+            (changes, (outcome, gas_used, applied_refund, logs))
         };
 
         let (outcome, gas_used, refund, logs) = receipt_parts;
