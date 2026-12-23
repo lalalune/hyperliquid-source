@@ -482,6 +482,38 @@ def test_exact_shapes_0845():
         else:
             check(False, "subclass spelling refused 0845")
 
+
+def test_refused_values_are_not_rendered_in_refusal_messages():
+    # A refused op/nibble value is caller-supplied: rendering it
+    # with %r would let an exploding __repr__ replace the model's
+    # ValueError. Refusals must stay static, with no side effects.
+    class Boom:
+        calls = 0
+
+        def __repr__(self):
+            Boom.calls += 1
+            raise RuntimeError("repr exploded")
+
+    batch = WriteBatch()
+    for make in (
+            lambda: nibble(Boom()),
+            lambda: batch.append_record(
+                Boom(), 0, [Slice(b"k")], [Slice(b"v")]),
+            lambda: run_operation(
+                Boom(), Factory(Resolved(8), name="cf"), CfObj(8),
+                Slice(b"12345678"), Slice(b"k"), Slice(b"v"))):
+        try:
+            make()
+        except ValueError:
+            check(True, "exploding-repr refused value refused")
+        else:
+            check(False, "exploding-repr refused value refused")
+    check(Boom.calls == 0,
+          "refusal messages never render the refused value")
+    check(batch.count() == 0,
+          "refused op appends no record")
+
+
 def main():
     test_status_layout()
     test_nibble_and_hex()
@@ -500,6 +532,7 @@ def main():
     test_timestamp_size_uses_qword()
     test_destroyed_batch_refuses_reuse()
     test_exact_shapes_0845()
+    test_refused_values_are_not_rendered_in_refusal_messages()
     # A multi-dimensional (or 0-d) C-contiguous memoryview must
     # refuse: cast("B") would flatten it into a byte string
     # nobody supplied flat.

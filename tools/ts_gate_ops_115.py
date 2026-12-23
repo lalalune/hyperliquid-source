@@ -189,7 +189,7 @@ def _exact_op(op):
     # unhashable spelling raises TypeError instead of the model's
     # ValueError.
     if type(op) is not str or op not in RECORD_TYPES:
-        raise ValueError("unknown operation %r" % (op,))
+        raise ValueError("unknown operation")
     return op
 
 
@@ -247,7 +247,7 @@ class Slice:
 def nibble(value):
     """The 0x61c7da0 helper: 0-9 -> '0'+n, else 'A'+n-10."""
     if type(value) is not int or not 0 <= value <= 15:
-        raise ValueError("nibble out of range: %r" % (value,))
+        raise ValueError("nibble out of range")
     if value <= 9:
         return chr(ord("0") + value)
     return chr(ord("A") + value - 10)
