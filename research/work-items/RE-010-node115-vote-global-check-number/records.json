@@ -1,0 +1,43 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 69032288,
+   "end": 69032789,
+   "function": "check_number",
+   "source_offset": 0,
+   "source_length": 501,
+   "source_body_sha256": "86c1c2d9a384368fba6f83970fabd3ffc3c3edc83d250e0088540c07e89f27a5",
+   "relocations": [
+    {
+     "offset": 40,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "parse_decimal"
+    },
+    {
+     "offset": 90,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "to_f64"
+    },
+    {
+     "offset": 123,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "drop_in_place<Error>"
+    },
+    {
+     "offset": 298,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "drop_in_place<Error>"
+    }
+   ]
+  }
+ ]
+}
