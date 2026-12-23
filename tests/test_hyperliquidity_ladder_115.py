@@ -243,5 +243,20 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(recorder.mem[0x1007], 0x11)
 
 
+
+class Surrogate0315Test(unittest.TestCase):
+    def test_refuses_malformed_input_0315(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact nonnegative"):
+            T.spec_cost({"take": '\ud800', "size": 2, "levels": [(0, 0, 3)]})
+        with self.assertRaisesRegex(ValueError, "exact nonnegative"):
+            T.spec_cost({"take": True, "size": 2, "levels": [(0, 0, 3)]})
+        with self.assertRaisesRegex(ValueError, "exact int level"):
+            T.spec_cost({"take": 1, "size": 2, "levels": [(0, 0, '\ud800')]})
+        self.assertEqual(
+            T.spec_cost({"take": 1, "size": 2, "levels": [(0, 0, 3)]}),
+            ("ok", 1, 6))
 if __name__ == "__main__":
     unittest.main()
