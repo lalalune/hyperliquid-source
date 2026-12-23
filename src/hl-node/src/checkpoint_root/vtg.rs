@@ -1,5 +1,5 @@
 //! Slot 32. Only variants with a complete descriptor projection in
-//! RE-009-node115-vtg-p-variants are accepted. A failed map, field or
+//! the VTG evidence packets are accepted. A failed map, field or
 //! candidate invalidates the entire capture.
 use super::signature_trackers::{Collection, Reader};
 use node115_abci::abci_hash::{
@@ -38,16 +38,35 @@ fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> 
             let start = if kind == OptionRaw4 { 4 } else { 8 };
             PField::Optional((b[..4] == 1u32.to_le_bytes()).then(|| b[start..].to_vec()))
         }
-        MapBytes | MapBytesOptionBytes => {
+        _ if kind.entry_kinds().is_some() => {
+            let (key_kind, value_kind) = kind.entry_kinds()?;
+            let layout = match kind {
+                MapBytes | MapBytesOptionBytes => Collection::Names,
+                MapBytesU64 => Collection::NameWords,
+                MapBytesRaw4 => Collection::NameDwords,
+                MapBytesU8 => Collection::Tags,
+                MapRaw32U8 => Collection::HashTags,
+                MapAddressU8 => Collection::AddressTags,
+                MapU64U8 => Collection::WordTags,
+                _ => return None,
+            };
             let mut values = Vec::new();
             let mut seen = BTreeSet::new();
-            for (name, item) in Collection::Names.rows(reader, b)? {
-                let key = reader.vector(name, 1)?;
+            for (stored, item) in layout.rows(reader, b)? {
+                // String keys compare by content. Every other key is
+                // an inline field with no trailing ring padding.
+                let key = if key_kind == Bytes {
+                    reader.vector(stored, 1)?
+                } else {
+                    stored
+                };
                 if !seen.insert(key) {
                     return None;
                 }
-                let value = text_value(reader, item, kind == MapBytesOptionBytes)?;
-                values.push((PField::Value(key.to_vec()), value));
+                values.push((
+                    PField::Value(key.to_vec()),
+                    field(reader, value_kind, item)?,
+                ));
             }
             PField::Map(values)
         }

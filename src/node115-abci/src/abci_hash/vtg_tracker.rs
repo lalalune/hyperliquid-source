@@ -87,6 +87,20 @@ pub enum PFieldKind {
     WordChoice,
     /// 0x45145f0. A nonzero first word selects both words in reverse order.
     OptionalReversePair,
+    /// 0x44eade0 forwards 32 bytes to 0x141bb50.
+    Raw32,
+    /// 0x3c55910. Bytes keys and U64 values.
+    MapBytesU64,
+    /// 0x3c5fa70. Bytes keys and Raw4 values.
+    MapBytesRaw4,
+    /// 0x3c63a30, 0x3c66eb0. Bytes keys and U8 values.
+    MapBytesU8,
+    /// 0x3c67630. Raw32 keys and U8 values.
+    MapRaw32U8,
+    /// 0x3c51580. Address keys and U8 values.
+    MapAddressU8,
+    /// 0x3c5fe30. U64 keys and U8 values.
+    MapU64U8,
     /// A descriptor whose visitor is not mapped.
     Unmapped,
 }
@@ -103,6 +117,7 @@ impl PFieldKind {
             Self::U64 | Self::Raw8 => Some(8),
             Self::Raw4 | Self::Tagged4 => Some(4),
             Self::Address => Some(20),
+            Self::Raw32 => Some(32),
             Self::Bytes
             | Self::OptionU8
             | Self::OptionTag3
@@ -112,6 +127,12 @@ impl PFieldKind {
             | Self::OptionBytes
             | Self::MapBytes
             | Self::MapBytesOptionBytes
+            | Self::MapBytesU64
+            | Self::MapBytesRaw4
+            | Self::MapBytesU8
+            | Self::MapRaw32U8
+            | Self::MapAddressU8
+            | Self::MapU64U8
             | Self::Unmapped => None,
         }
     }
@@ -125,9 +146,17 @@ impl PFieldKind {
             Self::U64 | Self::Raw8 | Self::OptionRaw8 | Self::OptionRaw4 => Some(8),
             Self::Raw4 | Self::Tagged4 => Some(4),
             Self::Address => Some(20),
+            Self::Raw32 => Some(32),
             Self::OptionU64 => Some(0x10),
             Self::Bytes | Self::OptionBytes => Some(0x18),
-            Self::MapBytes | Self::MapBytesOptionBytes => Some(0x20),
+            Self::MapBytes
+            | Self::MapBytesOptionBytes
+            | Self::MapBytesU64
+            | Self::MapBytesRaw4
+            | Self::MapBytesU8
+            | Self::MapRaw32U8
+            | Self::MapAddressU8
+            | Self::MapU64U8 => Some(0x20),
             Self::Unmapped => None,
         }
     }
@@ -163,6 +192,12 @@ impl PFieldKind {
     /// Kinds of the keys and values of a map kind; `None` for the other kinds.
     pub const fn entry_kinds(self) -> Option<(PFieldKind, PFieldKind)> {
         match self {
+            Self::MapBytesU64 => Some((Self::Bytes, Self::U64)),
+            Self::MapBytesRaw4 => Some((Self::Bytes, Self::Raw4)),
+            Self::MapBytesU8 => Some((Self::Bytes, Self::U8)),
+            Self::MapRaw32U8 => Some((Self::Raw32, Self::U8)),
+            Self::MapAddressU8 => Some((Self::Address, Self::U8)),
+            Self::MapU64U8 => Some((Self::U64, Self::U8)),
             Self::MapBytes => Some((Self::Bytes, Self::Bytes)),
             Self::MapBytesOptionBytes => Some((Self::Bytes, Self::OptionBytes)),
             _ => None,
@@ -171,10 +206,11 @@ impl PFieldKind {
 }
 
 use PFieldKind::{
-    Address as A, Bytes as S, MapBytes as M, MapBytesOptionBytes as MO, OptionBytes as OS,
-    OptionRaw4 as OR4, OptionRaw8 as OR8, OptionTag3, OptionU8 as OU8, OptionU64 as OU64,
-    OptionalReversePair, Raw4 as R4, Raw8 as R8, Tag3, Tag4, Tagged4 as T4, TaggedPair, U8, U64,
-    Unmapped as X, WordChoice,
+    Address as A, Bytes as S, MapAddressU8, MapBytes as M, MapBytesOptionBytes as MO, MapBytesRaw4,
+    MapBytesU8, MapBytesU64, MapRaw32U8, MapU64U8, OptionBytes as OS, OptionRaw4 as OR4,
+    OptionRaw8 as OR8, OptionTag3, OptionU8 as OU8, OptionU64 as OU64, OptionalReversePair,
+    Raw4 as R4, Raw8 as R8, Tag3, Tag4, Tagged4 as T4, TaggedPair, U8, U64, Unmapped as X,
+    WordChoice,
 };
 
 /// First child and field kinds of each variant, in the order the variant's
@@ -183,22 +219,22 @@ use PFieldKind::{
 pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x00, &[S]),
     (0x01, &[U64]),
-    (0x02, &[X]),
+    (0x02, &[MapBytesU64]),
     (0x03, &[S]),
     (0x04, &[U64]),
     (0x05, &[S]),
     (0x06, &[X]),
-    (0x07, &[X]),
-    (0x08, &[X]),
+    (0x07, &[MapBytesRaw4]),
+    (0x08, &[MapBytesU8]),
     (0x09, &[U8]),
     (0x0a, &[X]),
     (0x0b, &[U64]),
-    (0x0c, &[X]),
+    (0x0c, &[MapBytesU8]),
     (0x0d, &[R8]),
-    (0x0e, &[X]),
+    (0x0e, &[MapBytesU8]),
     (0x0f, &[U64]),
-    (0x10, &[X]),
-    (0x11, &[X]),
+    (0x10, &[MapRaw32U8]),
+    (0x11, &[MapAddressU8]),
     (0x12, &[]),
     (0x12, &[M]),
     (0x13, &[M]),
@@ -251,8 +287,8 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x5a, &[OS, R8]),
     (0x5c, &[OS, U64]),
     (0x5e, &[U8]),
-    (0x5f, &[X]),
-    (0x60, &[X]),
+    (0x5f, &[MapU64U8]),
+    (0x60, &[MapU64U8]),
     (0x61, &[U8, U64, U8]),
     (0x64, &[U8]),
     (0x65, &[U8]),
@@ -273,7 +309,7 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x76, &[X, X, X]),
     (0x79, &[OU64, OU64, OU64, OU64, OU64, OU64, OU64, OU8]),
     (0x81, &[U8]),
-    (0x82, &[X]),
+    (0x82, &[MapAddressU8]),
     (0x83, &[Tag4, S, S]),
     (0x86, &[X]),
     (0x87, &[S]),
