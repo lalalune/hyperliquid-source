@@ -11,7 +11,7 @@ cargo +1.95.0 build --offline --locked --release -j 4 --manifest-path "$base/Car
 d=work/ann12/release/deps
 lib=("$d"/libindexmap-*.rlib)
 test "${#lib[@]}" = 1
-flags=(--edition 2024 -Copt-level=3 -Ccodegen-units=1 -Coverflow-checks=yes -L "dependency=$d" --extern "indexmap=${lib[0]}")
+flags=(--remap-path-prefix "$p/l1=l1" --edition 2024 -Copt-level=3 -Ccodegen-units=1 -Coverflow-checks=yes -L "dependency=$d" --extern "indexmap=${lib[0]}")
 rustc +1.95.0 "${flags[@]}" --crate-type lib --emit=obj "$p/update.rs" -o "$o/default.o"
 nm -S "$o/default.o" | grep ' update$'
 flags+=(-Cllvm-args=-jump-is-expensive)
