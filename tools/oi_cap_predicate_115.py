@@ -1541,6 +1541,8 @@ def make_edge(rng):
 
 def make_far(rng, kind):
     """Assets whose index inside the dex is 1000 or more, so that `asset % 10000` differs from smaller moduli."""
+    if kind not in ("pred", "fold") or not all(callable(getattr(rng, name, None)) for name in ("below", "pick", "next")):
+        raise ValueError("make_far requires an exact world kind and rng")
     w = make_world(rng, kind)
     dex = rng.below(2)
     local = 1000 + rng.below(500)
@@ -1637,6 +1639,8 @@ def detects_bug(bug, worlds_outcomes):
 
 def input_controls(image):
     """Each entry must raise the named error; returns (name, detected) rows."""
+    if not all(callable(getattr(image, name, None)) for name in ("offset", "exact_fde", "fde")):
+        raise ValueError("input_controls requires an exact image")
     rows = []
 
     def raises(name, error, action):
@@ -1661,6 +1665,8 @@ def input_controls(image):
 
 
 def mutation_targets_for(image, rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError("mutation_targets_for requires an exact rows list")
     return list(mutation_targets(image, rows))
 
 
