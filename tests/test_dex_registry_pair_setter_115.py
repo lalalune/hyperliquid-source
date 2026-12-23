@@ -30,9 +30,19 @@ class PairSetter(unittest.TestCase):
         plan = json.loads((PACKET / "plan.json").read_text())
         rows = json.loads((ROOT / "research/byte-windows" / plan["shard"]).read_text())["windows"]
         stored = json.loads((PACKET / "census.json").read_text())["windows"]
-        self.assertEqual([(w["start"], w["end"]) for w in rows], [(w["start"], w["end"]) for w in stored])
+        # The two setter copies differ here; RE-007-node115-dex-registry-set-price-pair registers
+        # relocation-qualified rebuilds of the same extents, so only the collect copies stay in this shard.
+        superseded = {0x2bf2a60, 0x54cf1b0}
+        self.assertEqual([(w["start"], w["end"]) for w in rows],
+                         [(w["start"], w["end"]) for w in stored if w["start"] not in superseded])
         self.assertEqual({w["start"]: w.get("dependency") for w in rows},
-                         {0x234d370: "rust-alloc", 0x5b97860: "rust-alloc", 0x2bf2a60: None, 0x54cf1b0: None})
+                         {0x234d370: "rust-alloc", 0x5b97860: "rust-alloc"})
+        reg = [w for f in (ROOT / "research/byte-windows").glob("*.json")
+               for w in json.loads(f.read_text())["windows"] if w.get("target") == "node115"]
+        for start in superseded:
+            hits = [w for w in reg if w["start"] == start]
+            self.assertEqual(len(hits), 1, hex(start))
+            self.assertIn("RE-007-node115-dex-registry-set-price-pair", hits[0]["evidence"])
 
 
 if __name__ == "__main__":

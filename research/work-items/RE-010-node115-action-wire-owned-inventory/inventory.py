@@ -56,13 +56,16 @@ def type_names():
 
 
 def coverage(g, types):
-    """(function, type) -> how many of the type's variant (or field) names its .rodata operands start with."""
+    """(function, type) -> how many of the type's variant (or field) names its .rodata operands start with.
+
+    Names shorter than 3 characters never count: a .rodata operand starts with "a" too often to tie code to a type.
+    """
     ro, off, size = g.sec[".rodata"]
     hits = {}
     for s, targets in g.ro_users.items():
         text = [g.raw[off + t - ro:off + t - ro + 48] for t in targets]
         for name, names in types.items():
-            hit = sum(any(x.startswith(n.encode()) for x in text) for n in names)
+            hit = sum(len(n) >= 3 and any(x.startswith(n.encode()) for x in text) for n in names)
             if hit:
                 hits[s, name] = hit
     return hits
@@ -87,7 +90,8 @@ def name_table(g, start, cache={}):
 
 
 def table_users(g, types):
-    """Functions that load a name slice holding at least COVER of one type's variant names."""
+    """Functions that load a name slice that matches one type: COVER of the type's names are in the slice and COVER
+    of the slice's names are the type's. A larger type that holds all of a smaller type's names is not that type."""
     out = {}
     for t, users in g.data_users.items():
         if t not in g.rel:
@@ -95,10 +99,11 @@ def table_users(g, types):
         table = set(name_table(g, t))
         if len(table) < 4:
             continue
-        for name, names in types.items():
-            if len(table & set(names)) >= COVER * len(names):
-                for s in users:
-                    out[s] = name
+        best = max(types, key=lambda name: len(table & set(types[name])) / len(table | set(types[name])))
+        both = len(table & set(types[best]))
+        if both >= COVER * len(set(types[best])) and both >= COVER * len(table):
+            for s in users:
+                out[s] = best
     return out
 
 
@@ -135,9 +140,9 @@ def classify(g, registered, frontier, leads, types=None):
         other = [p for p in first if not p.startswith(OWN + SHARED)]
         rows[s] = "other-source" if other else "lead-library" if library else "lead"
     for s in set(type_users(g, types or type_names())) - frontier:
-        first, _ = paths(g, s)
+        first, library = paths(g, s)
         if rows.get(s, "caller-only") in UNDECIDED and all(p.startswith(OWN + SHARED) for p in first):
-            rows[s] = "type-strings"
+            rows[s] = "type-library" if library else "type-strings"
     return rows
 
 
@@ -237,7 +242,7 @@ def main():
     if args.self_test:
         types = type_names()
         for (s, name), hit in sorted(coverage(g, types).items()):
-            if hit >= 5:
+            if hit >= max(5, len(types[name]) // 2):
                 print("variant names", name, hex(s), f"{hit}/{len(types[name])}", rows.get(s, "-"),
                       "callers", ",".join(sorted(hex(c) for c in g.callers_of.get(s, ()))))
         import byte_progress

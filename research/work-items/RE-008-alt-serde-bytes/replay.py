@@ -18,6 +18,14 @@ FORMATS = {"b7cf6fe35a714b5f": "RMP fields", "408fd65de97b9dc1": "JSON fields",
            "fce1b3d210c0a350": "RMP variants", "db7b253fd44f018f": "JSON variants"}
 
 
+
+def _restored(windows):
+    """The registry windows with owners moved since this packet was built put back (RE-001 moved.py)."""
+    import sys as _sys
+    _sys.path.insert(0, str(ROOT / "research/work-items/RE-001-node115-function-owners"))
+    from moved import restore
+    return restore(windows)
+
 def inputs():
     rows = {}
     for wave in ("thinlto", "wave2", "wave3"):
@@ -194,7 +202,7 @@ def replay(write=False, deps=None):
     slots = runtime(target, census)
     plans = plan(target, rows, meta, slots, peers)
     registry = json.loads(M["REGISTRY"].read_bytes()) if write else V["byte_progress"].load_registry(ROOT)
-    windows = registry["windows"]
+    windows = registry["windows"] if write else _restored(registry["windows"])
     indices = {r["start"]: i for i, r in enumerate(windows)}
     linked, results = bytearray(), []
     counts, fields = Counter(), Counter()

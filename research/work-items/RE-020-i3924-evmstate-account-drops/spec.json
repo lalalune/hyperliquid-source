@@ -1,0 +1,22 @@
+{
+ "id": "i3924-evmstate-account-drops",
+ "component": "foundation",
+ "dependency": "rust-core",
+ "shard": "dep-rust-core-drop-partials",
+ "source_kind": "upstream crate build",
+ "windows": [
+  {
+   "start": "0x23bb360",
+   "end": "0x23bb456",
+   "symbol": "FromIterator",
+   "label": "std HashMap<alloy Address, revm_state 41.0.0 Account, alloy FbBuildHasher<20>> (revm EvmState) FromIterator::from_iter for [(Address, Account); 1]",
+   "dependency": "rust-std"
+  },
+  {
+   "start": "0x243aa10",
+   "end": "0x243aaf2",
+   "symbol": "drop_in_place.LT..LP.alloy_primitives",
+   "label": "core drop_glue (alloy Address, revm_state 41.0.0 Account)"
+  }
+ ]
+}
