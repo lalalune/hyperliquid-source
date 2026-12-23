@@ -58,6 +58,35 @@ DISPATCH_COUNT = 2
 MASK64 = 0xFFFFFFFFFFFFFFFF
 MASK32 = 0xFFFFFFFF
 
+def _pinned(name, expected):
+    # The acquire stub/offset, head/counter/link/
+    # handler offsets, the relocated global and its
+    # value, the rsi target, the dispatch count and
+    # the qword/dword widths are the 0x5d52d70
+    # layout: rebound, the trace and dispatch tuple
+    # still spelled that layout from rewritten
+    # constants (or the handler/counter was read
+    # at another width).
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('ACQUIRE_CALLEE', 0x60D5390)
+    _pinned('ACQUIRE_OFFSET', 0x700)
+    _pinned('HEAD_OFFSET', 0x318)
+    _pinned('COUNTER_OFFSET', 0x1444)
+    _pinned('LINK_OFFSET', 0x48)
+    _pinned('HANDLER_OFFSET', 0x170)
+    _pinned('GLOBAL_ADDRESS', 0x64ED590)
+    _pinned('GLOBAL_VALUE', 0x5D4B320)
+    _pinned('RSI_TARGET', 0x5DD6060)
+    _pinned('DISPATCH_COUNT', 2)
+    _pinned('MASK64', 0xFFFFFFFFFFFFFFFF)
+    _pinned('MASK32', 0xFFFFFFFF)
+
+
+
 
 def _is_null_pointer(value):
     # A pointer slot is a qword: None or an exact integer wrapping
@@ -102,6 +131,7 @@ class Node:
     comparisons are exactly the binary's."""
 
     def __init__(self, head, link=None):
+        _pinned_constants()
         self.head = _exact(head, "handler") & MASK64
         self.link = link
 
@@ -114,6 +144,7 @@ class Owner:
     previous handler value the global holds at entry."""
 
     def __init__(self, head_node, counter=0, previous=GLOBAL_VALUE):
+        _pinned_constants()
         self.head_node = head_node
         self.counter = _exact(counter, "counter") & MASK32
         self.previous = _exact(previous, "previous handler") & MASK64
@@ -126,6 +157,7 @@ def chain_dispatch(owner, events):
     steps to, in order. Returns ("dispatched", handler, node,
     (node, RSI_TARGET, owner, 2, 0, 0)) on every normal path.
     """
+    _pinned_constants()
     if _is_null_pointer(owner):
         raise ValueError("null owner pointer")
     # Exact shapes only, validated before the counter store and
