@@ -255,3 +255,48 @@ The three asset links, two exchange snapshots and DEX book constructor
 retain their respective five, eleven and 29 fixed-byte differences.
 Unlisted failures still fail the check. See [joint-check.log](joint-check.log)
 for the failed controls and the subsequent runs.
+
+### Agent cleanup paths at 0x14ceb60
+
+RE-010 #3912. [agent_cleanup.py](agent_cleanup.py) checks whether the
+different layouts change the handlers reached at calls. The
+[offline replay](agent-cleanup.log) uses both standard ThinLTO objects,
+the unchanged [negative comparison](negative.json) and the #115 ELF.
+Each object reproduces the 1,068 bytes, 26 RELA entries and 96-byte
+exception table. The target FDE owns the 104-byte table at 0x1732d8.
+
+The rebuilt function decodes to 223 instructions and the target to 224.
+At +0x3c9 the rebuild jumps to +0x3f7 to put the exception pointer in
+RDI and call the unwinder. In the target the same register move follows
+the vector drop directly. The calls at +0x3cc and +0x400 both reach the
+verified PLT entry for `_Unwind_Resume`. The next block starts six bytes
+later in the target. A two-byte NOP at +0x40e takes the place of an
+eight-byte NOP at +0x408, so the cleanup loop starts at +0x410 in both.
+The branch displacements at +0x3a6 and +0x414 account for two of the
+53 fixed differences. All other fixed differences lie from +0x3c9
+through +0x40f.
+
+The check pairs the remaining 16 branches by destination and checks
+every call against a source relocation, including the second use of
+the shared resume. The log records 13 local callee ranges and hashes.
+The other two destinations are dynamic imports. For each call the
+lookup uses the return address minus one and preserves the distinction
+between no entry and an entry with no landing pad.
+
+The single source range covering the vector drop and two temporary
+drops splits around the extra resume. The three target calls at
++0x3c4, +0x3d9 and +0x3e3 all select +0x405 with action 1. The extra
+resume selects a null landing pad with action 0. All 15 source and
+17 target ranges contain checked calls. Changing each call operand,
+landing pad or action independently failed the comparison, as did
+four cleanup instruction changes. This establishes the static call
+and handler mapping only. No panic was injected into the captured
+node. The original 913/1,068 raw comparison stays unqualified.
+
+Run after the builds above, or omit `--links` to use the saved object
+records and the pinned ELF alone.
+
+```sh
+python3 -B research/work-items/RE-010-node115-action-struct-hash/agent_cleanup.py --links
+python3 -B -m unittest -v tests/test_action_wire_signer_entries_115.py
+```
