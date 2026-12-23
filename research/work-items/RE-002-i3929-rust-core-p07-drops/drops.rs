@@ -76,9 +76,39 @@ pub mod t4df7d90 {
     }
 }
 
+/// 0x46dc8b0 0x46dcc40 0x46dcd10 (199 B each): <&T as Debug>::fmt with T::fmt inlined, for the typed perp numbers
+/// UsdcNtli(i64), Ntli(i64) and Ntl(u64). Same source as Ntli::fmt of RE-004-i3908-p02a-small-readers (registered
+/// there at 0x46a69d0, 196 B, called directly): NAME(value, Perp).
+pub mod t46dc8b0 {
+    use std::fmt;
+    static KIND: &str = "Perp";
+    macro_rules! perp_debug { ($ty:ident, $w:ty, $name:expr) => {
+        pub struct $ty(pub $w);
+        impl fmt::Debug for $ty {
+            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                let name = $name;
+                write!(f, "{}({}", name, { self.0 })?;
+                write!(f, ", {}", KIND)?;
+                write!(f, ")")
+            }
+        }
+    } }
+    perp_debug!(UsdcNtli, i64, "UsdcNtli");
+    perp_debug!(Ntli, i64, "Ntli");
+    perp_debug!(Ntl, u64, "Ntl");
+    pub fn run() {
+        let (a, b, c) = (UsdcNtli(std::hint::black_box(1)), Ntli(std::hint::black_box(2)), Ntl(std::hint::black_box(3)));
+        let (ra, rb, rc) = (&a, &b, &c);
+        std::hint::black_box(&ra as &dyn fmt::Debug);
+        std::hint::black_box(&rb as &dyn fmt::Debug);
+        std::hint::black_box(&rc as &dyn fmt::Debug);
+    }
+}
+
 fn main() {
     t4f31440::run();
     t4f2e3b0::run();
     t4f2fa10::run();
     t4df7d90::run();
+    t46dc8b0::run();
 }
