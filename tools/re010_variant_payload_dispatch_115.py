@@ -72,6 +72,11 @@ MISS = (0xf5, 1)              # a stub head value no compare in the four functio
 def pattern(seed, ordinal, callee, n):
     if type(seed) is not str or type(ordinal) is not int or type(callee) is not str or type(n) is not int:
         raise ValueError('pattern requires exact str seed/callee and exact int ordinal/n')
+    try:
+        seed.encode('utf-8')
+        callee.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('pattern seed/callee must be UTF-8 text') from None
     """Deterministic bytes a stub writes: sha256 stream keyed by seed, call ordinal and callee."""
     h, k = b'', 0
     while len(h) < n:
