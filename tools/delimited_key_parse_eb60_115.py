@@ -39,6 +39,32 @@ _SUFFIX_SHIFTS = MappingProxyType({
 
 _WHITESPACE = " \t\n\v\f\r"
 
+def _pinned(name, expected):
+    # MASK64 is the qword mask the bound, the
+    # negated prefix and the K/M/G/T suffix shift
+    # wrap at in 0x606eb60 / helper 0x61d1540,
+    # SENTINEL the 0xffffffffffffffff reject value
+    # both the no-separator and below-bound arms
+    # return, _SUFFIX_SHIFTS the pinned read-only
+    # suffix multiplier table, and _WHITESPACE the
+    # ASCII set strtoull skips before the sign:
+    # rebound or deleted, a reject spelled a real
+    # sequence, the bound/negation/shift wrapped
+    # at another width, a suffix multiplied by
+    # another power, or leading whitespace the
+    # binary skips refused as no digits.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', 0xFFFFFFFFFFFFFFFF)
+    _pinned('SENTINEL', 0xFFFFFFFFFFFFFFFF)
+    _pinned('_SUFFIX_SHIFTS', MappingProxyType({"K": 10, "k": 10, "M": 20, "m": 20, "G": 30, "g": 30, "T": 40, "t": 40}))
+    _pinned('_WHITESPACE', ' \t\n\x0b\x0c\r')
+
+
+
 
 def _require_utf8(name, text):
     # The native input is a std::string byte sequence: a lone
@@ -60,6 +86,7 @@ def _parse_prefix_number(prefix):
     (out_of_range). The input is treated as a C string for the
     strtoull step: parsing stops at the first NUL byte.
     """
+    _pinned_constants()
     # Exact str only: a subclass can override find/slicing/len and
     # make the scan read different bytes than the value holds.
     if type(prefix) is not str:
@@ -104,6 +131,7 @@ def _parse_prefix_number(prefix):
 
 def _extract_suffix(text, pos):
     """Return text[pos:], mirroring the substr bounds check."""
+    _pinned_constants()
     # pos is a size_t: bool/float spellings never alias an index,
     # and a negative spelling is out of range, not from-the-end.
     if type(text) is not str:
@@ -126,6 +154,7 @@ def parse_delimited_key(input_string, bound):
     sequence is a u64; 0xffffffffffffffff is the reject sentinel used
     for both the no-separator path and the below-bound path.
     """
+    _pinned_constants()
     if input_string is None:
         raise TypeError("input_string must be a string, got None")
     # Exact types only: a str subclass can lie in find() about the
