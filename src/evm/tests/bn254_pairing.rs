@@ -209,12 +209,12 @@ fn empty_input_and_node115_gas_precedes_length_check() {
     for bad_len in [1usize, 64, 191] {
         let buf = vec![0u8; bad_len];
         assert_eq!(run_bn254_pairing(&buf, 44_999), PrecompileResult::OutOfGas);
-        assert_eq!(run_bn254_pairing(&buf, 45_000), PrecompileResult::Failed);
+        assert!(matches!(run_bn254_pairing(&buf, 45_000), PrecompileResult::Failed(Some(_))));
     }
     for bad_len in [193usize, 383] {
         let buf = vec![0u8; bad_len];
         assert_eq!(run_bn254_pairing(&buf, 78_999), PrecompileResult::OutOfGas);
-        assert_eq!(run_bn254_pairing(&buf, 79_000), PrecompileResult::Failed);
+        assert!(matches!(run_bn254_pairing(&buf, 79_000), PrecompileResult::Failed(Some(_))));
     }
 
     // Two all-zero (infinity) pairs: 384 bytes -> 113,000 gas.
@@ -342,8 +342,8 @@ fn invalid_g1_g2_and_off_subgroup_points_fail_even_with_infinity_partner() {
     for coord_offset in [0usize, 32] {
         let mut input = encode_pairs(&[(G1_1, G2_INF)]);
         input[coord_offset..coord_offset + 32].copy_from_slice(&p_bytes);
-        assert_eq!(bn254_pairing_check(&input), None);
-        assert_eq!(run_bn254_pairing(&input, 79_000), PrecompileResult::Failed);
+        assert!(bn254_pairing_check(&input).is_err());
+        assert!(matches!(run_bn254_pairing(&input, 79_000), PrecompileResult::Failed(Some(_))));
     }
 
     // G1 off-curve (1, 3) paired with G2 == O.
@@ -351,26 +351,20 @@ fn invalid_g1_g2_and_off_subgroup_points_fail_even_with_infinity_partner() {
         "0000000000000000000000000000000000000000000000000000000000000001",
         "0000000000000000000000000000000000000000000000000000000000000003",
     );
-    assert_eq!(
-        run_bn254_pairing(&encode_pairs(&[(g1_off_curve, G2_INF)]), 79_000),
-        PrecompileResult::Failed
-    );
+    assert!(matches!(run_bn254_pairing(&encode_pairs(&[(g1_off_curve, G2_INF)]), 79_000), PrecompileResult::Failed(Some(_))));
 
     // G1 partial zero (0, 1).
     let g1_partial_zero = concat!(
         "0000000000000000000000000000000000000000000000000000000000000000",
         "0000000000000000000000000000000000000000000000000000000000000001",
     );
-    assert_eq!(
-        run_bn254_pairing(&encode_pairs(&[(g1_partial_zero, G2_1)]), 79_000),
-        PrecompileResult::Failed
-    );
+    assert!(matches!(run_bn254_pairing(&encode_pairs(&[(g1_partial_zero, G2_1)]), 79_000), PrecompileResult::Failed(Some(_))));
 
     // G2 coordinate >= p in each of x_im, x_re, y_im, y_re (even when paired with G1 == O).
     for g2_coord in [64usize, 96, 128, 160] {
         let mut input = encode_pairs(&[(G1_INF, G2_1)]);
         input[g2_coord..g2_coord + 32].copy_from_slice(&p_bytes);
-        assert_eq!(run_bn254_pairing(&input, 79_000), PrecompileResult::Failed);
+        assert!(matches!(run_bn254_pairing(&input, 79_000), PrecompileResult::Failed(Some(_))));
     }
 
     // G2 swapped EIP-197 limbs (x_re || x_im || y_re || y_im) is off-curve and MUST fail.
@@ -380,21 +374,12 @@ fn invalid_g1_g2_and_off_subgroup_points_fail_even_with_infinity_partner() {
         "12c85ea5db8c6deb4aab71808dcb408fe3d1e7690c43d37b4ce6cc0166fa7daa",
         "090689d0585ff075ec9e99ad690c3395bc4b313370b38ef355acdadcd122975b",
     );
-    assert_eq!(
-        run_bn254_pairing(&encode_pairs(&[(G1_1, g2_swapped_order)]), 79_000),
-        PrecompileResult::Failed
-    );
+    assert!(matches!(run_bn254_pairing(&encode_pairs(&[(G1_1, g2_swapped_order)]), 79_000), PrecompileResult::Failed(Some(_))));
 
     // On-curve OFF-SUBGROUP G2 point MUST fail both when paired with G1 AND with G1 == O!
     // (#115 `0x5bed21a`: full G2 curve + subgroup validation precedes the infinity skip.)
-    assert_eq!(
-        run_bn254_pairing(&encode_pairs(&[(G1_1, G2_ON_CURVE_OFF_SUBGROUP)]), 79_000),
-        PrecompileResult::Failed
-    );
-    assert_eq!(
-        run_bn254_pairing(&encode_pairs(&[(G1_INF, G2_ON_CURVE_OFF_SUBGROUP)]), 79_000),
-        PrecompileResult::Failed
-    );
+    assert!(matches!(run_bn254_pairing(&encode_pairs(&[(G1_1, G2_ON_CURVE_OFF_SUBGROUP)]), 79_000), PrecompileResult::Failed(Some(_))));
+    assert!(matches!(run_bn254_pairing(&encode_pairs(&[(G1_INF, G2_ON_CURVE_OFF_SUBGROUP)]), 79_000), PrecompileResult::Failed(Some(_))));
 
     // Off-subgroup G2 in a trailing pair after a valid pair also fails the whole call.
     let trailing_bad = encode_pairs(&[
@@ -402,7 +387,7 @@ fn invalid_g1_g2_and_off_subgroup_points_fail_even_with_infinity_partner() {
         (NEG_G1_1, G2_1),
         (G1_INF, G2_ON_CURVE_OFF_SUBGROUP),
     ]);
-    assert_eq!(run_bn254_pairing(&trailing_bad, 147_000), PrecompileResult::Failed);
+    assert!(matches!(run_bn254_pairing(&trailing_bad, 147_000), PrecompileResult::Failed(Some(_))));
 }
 
 #[test]
@@ -422,7 +407,7 @@ fn scaled_precompile_0x08_dispatch_scales_by_10x_per_node115() {
 
     // Scaled gas-before-length precedence on len = 1: 449_999 / 10 = 44_999 -> OOG; 450_000 / 10 = 45_000 -> Failed.
     assert_eq!(scaled.run(&addr08, &[1], 449_999), Ok(PrecompileResult::OutOfGas));
-    assert_eq!(scaled.run(&addr08, &[1], 450_000), Ok(PrecompileResult::Failed));
+    assert!(matches!(scaled.run(&addr08, &[1], 450_000), Ok(PrecompileResult::Failed(None))));
 
     // k = 2 valid pair: 113,000 unscaled vs 1,130,000 scaled.
     let two_pair = encode_pairs(&[(G1_7, G2_13), (NEG_G1_91, G2_1)]);
@@ -488,7 +473,9 @@ fn scaled_precompile_0x08_dispatch_scales_by_10x_per_node115() {
             2_000_000,
         )
         .expect("invalid G2 point must halt frame, not abort block");
-        assert_eq!(out_fail.receipts[0].1.exit, ExitKind::Halt(Halt::PrecompileFailure));
+        // The scaled route of #115 keeps no reason.
+        let reason = (!is_scaled).then_some(evm::PrecompileError::Bn254AffineGFailedToCreate);
+        assert_eq!(out_fail.receipts[0].1.exit, ExitKind::Halt(Halt::PrecompileFailure(reason)));
     }
 }
 

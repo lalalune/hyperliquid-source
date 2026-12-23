@@ -209,8 +209,9 @@ fn all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower() {
     assert_eq!(sync_report.follower_height, 20);
     assert_eq!(sync_report.follower_abci_root, leader.abci_state_root());
 
-    // 2. Execute HyperEVM blocks on the synchronized follower across heights 21..=25
-    //    (skipping EVM execution at height 22 to test missing-header range boundaries!).
+    // 2. Execute HyperEVM blocks 1 to 4 on the synchronized follower, at L1 heights 21, 23, 24 and
+    //    25. As in #115 the EVM has its own numbers (RE-012-i11361-evm-head); block 0 is not stored.
+    assert_eq!(follower.evm_head(), 0);
     let ctx_code = block_context_reader_runtime();
     let ro_code = context_and_emitter_runtime();
     let emit_code = log_emitter_runtime(topic0, topic1);
@@ -274,7 +275,7 @@ fn all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower() {
         .unwrap();
     follower
         .record_evm_system_transactions(
-            21,
+            1,
             vec![StoredEvmTx {
                 hash: [0x91; 32],
                 from: [0x22; 20],
@@ -290,7 +291,7 @@ fn all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower() {
         )
         .unwrap();
 
-    // Height 22: ABCI block ONLY (no executed EVM block -> tests missing-height gap!).
+    // L1 height 22 has no EVM block and takes no EVM number.
     follower
         .apply_block(NodeBlock {
             height: 22,
@@ -301,7 +302,7 @@ fn all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower() {
         })
         .unwrap();
 
-    // Heights 23 (Small), 24 (Big), 25 (Small): contiguous executed EVM range with logs & EIP-1559.
+    // EVM blocks 2 (small), 3 (big) and 4 (small) with logs and EIP-1559 fees.
     for (h, is_big, base_fee, tip_fee) in [
         (23u64, false, 120_000_000u64, 30_000_000u64),
         (24u64, true, 240_000_000u64, 50_000_000u64),
@@ -363,19 +364,20 @@ fn all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower() {
     // 3. Persist checkpoint and RESTART the synchronized follower from disk.
     follower.persist_checkpoint().expect("persist follower checkpoint");
     let root_before = follower.abci_state_root();
-    let b21_hash = format_hex_32(&follower.evm_block_at(21).unwrap().hash);
-    let b24_hash_raw = follower.evm_block_at(24).unwrap().hash;
-    let b24_hash = format_hex_32(&b24_hash_raw);
-    let b25_hash = format_hex_32(&follower.evm_block_at(25).unwrap().hash);
+    let b1_hash = format_hex_32(&follower.evm_block_at(1).unwrap().hash);
+    let b3_hash_raw = follower.evm_block_at(3).unwrap().hash;
+    let b3_hash = format_hex_32(&b3_hash_raw);
+    let b4_hash = format_hex_32(&follower.evm_block_at(4).unwrap().hash);
     let unknown_hash = format_hex_32(&[0xff; 32]);
     drop(follower);
 
     let restarted =
         NodeEngine::open_or_restore(ChainName::Testnet, follower_dir.path()).expect("restart");
     assert_eq!(restarted.latest_height(), 25);
+    assert_eq!(restarted.evm_head(), 4);
     assert_eq!(restarted.abci_state_root(), root_before);
-    assert_eq!(restarted.evm_block_at(21).unwrap().system_transactions.len(), 1);
-    assert_eq!(restarted.evm_block_at(25).unwrap().base_fee_per_gas, 360_000_000);
+    assert_eq!(restarted.evm_block_at(1).unwrap().system_transactions.len(), 1);
+    assert_eq!(restarted.evm_block_at(4).unwrap().base_fee_per_gas, 360_000_000);
 
     let mut reference = mirror_evm_rpc_server(&restarted);
     let shared = Arc::new(RwLock::new(restarted));
@@ -399,31 +401,31 @@ fn all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower() {
         ("eth_getTransactionCount", format!(r#"{{"jsonrpc":"2.0","id":11,"method":"eth_getTransactionCount","params":["{}","latest"]}}"#, format_hex_20(&alice))),
         ("eth_getCode", format!(r#"{{"jsonrpc":"2.0","id":12,"method":"eth_getCode","params":["{}","latest"]}}"#, format_hex_20(&emitter))),
         ("eth_getStorageAt", format!(r#"{{"jsonrpc":"2.0","id":13,"method":"eth_getStorageAt","params":["{}","0x0","latest"]}}"#, format_hex_20(&emitter))),
-        ("eth_getBlockByNumber", r#"{"jsonrpc":"2.0","id":14,"method":"eth_getBlockByNumber","params":["0x19",true]}"#.into()),
+        ("eth_getBlockByNumber", r#"{"jsonrpc":"2.0","id":14,"method":"eth_getBlockByNumber","params":["0x4",true]}"#.into()),
         ("eth_getBlockByNumber", r#"{"jsonrpc":"2.0","id":15,"method":"eth_getBlockByNumber","params":["pending",false]}"#.into()),
-        ("eth_getBlockByHash", format!(r#"{{"jsonrpc":"2.0","id":16,"method":"eth_getBlockByHash","params":["{b24_hash}",true]}}"#)),
+        ("eth_getBlockByHash", format!(r#"{{"jsonrpc":"2.0","id":16,"method":"eth_getBlockByHash","params":["{b3_hash}",true]}}"#)),
         ("eth_getBlockByHash", format!(r#"{{"jsonrpc":"2.0","id":17,"method":"eth_getBlockByHash","params":["{unknown_hash}",false]}}"#)),
-        ("eth_getBlockTransactionCountByNumber", r#"{"jsonrpc":"2.0","id":18,"method":"eth_getBlockTransactionCountByNumber","params":["0x18"]}"#.into()),
-        ("eth_getBlockTransactionCountByNumber", r#"{"jsonrpc":"2.0","id":19,"method":"eth_getBlockTransactionCountByNumber","params":["0x16"]}"#.into()),
-        ("eth_getBlockTransactionCountByHash", format!(r#"{{"jsonrpc":"2.0","id":20,"method":"eth_getBlockTransactionCountByHash","params":["{b25_hash}"]}}"#)),
+        ("eth_getBlockTransactionCountByNumber", r#"{"jsonrpc":"2.0","id":18,"method":"eth_getBlockTransactionCountByNumber","params":["0x3"]}"#.into()),
+        ("eth_getBlockTransactionCountByNumber", r#"{"jsonrpc":"2.0","id":19,"method":"eth_getBlockTransactionCountByNumber","params":["0x5"]}"#.into()),
+        ("eth_getBlockTransactionCountByHash", format!(r#"{{"jsonrpc":"2.0","id":20,"method":"eth_getBlockTransactionCountByHash","params":["{b4_hash}"]}}"#)),
         ("eth_getTransactionByHash", format!(r#"{{"jsonrpc":"2.0","id":21,"method":"eth_getTransactionByHash","params":["{}"]}}"#, format_hex_32(&[24u8; 32]))),
-        ("eth_getTransactionByBlockNumberAndIndex", r#"{"jsonrpc":"2.0","id":22,"method":"eth_getTransactionByBlockNumberAndIndex","params":["0x19","0x0"]}"#.into()),
-        ("eth_getTransactionByBlockHashAndIndex", format!(r#"{{"jsonrpc":"2.0","id":23,"method":"eth_getTransactionByBlockHashAndIndex","params":["{b21_hash}","0x0"]}}"#)),
+        ("eth_getTransactionByBlockNumberAndIndex", r#"{"jsonrpc":"2.0","id":22,"method":"eth_getTransactionByBlockNumberAndIndex","params":["0x4","0x0"]}"#.into()),
+        ("eth_getTransactionByBlockHashAndIndex", format!(r#"{{"jsonrpc":"2.0","id":23,"method":"eth_getTransactionByBlockHashAndIndex","params":["{b1_hash}","0x0"]}}"#)),
         ("eth_getTransactionReceipt", format!(r#"{{"jsonrpc":"2.0","id":24,"method":"eth_getTransactionReceipt","params":["{}"]}}"#, format_hex_32(&[25u8; 32]))),
-        ("eth_getBlockReceipts", r#"{"jsonrpc":"2.0","id":25,"method":"eth_getBlockReceipts","params":["0x19"]}"#.into()),
-        ("eth_getBlockReceipts", r#"{"jsonrpc":"2.0","id":26,"method":"eth_getBlockReceipts","params":["0x16"]}"#.into()),
-        // Logs across contiguous range 23..=25 (ordered across 3 blocks) AND gap refusal 21..=25 (-32602).
-        ("eth_getLogs", r#"{"jsonrpc":"2.0","id":27,"method":"eth_getLogs","params":[{"fromBlock":"0x17","toBlock":"0x19"}]}"#.into()),
-        ("eth_getLogs", r#"{"jsonrpc":"2.0","id":28,"method":"eth_getLogs","params":[{"fromBlock":"0x15","toBlock":"0x19"}]}"#.into()),
-        // Fee history across contiguous range 23..=25 AND gap refusal 22..=25 (-32602).
+        ("eth_getBlockReceipts", r#"{"jsonrpc":"2.0","id":25,"method":"eth_getBlockReceipts","params":["0x4"]}"#.into()),
+        ("eth_getBlockReceipts", r#"{"jsonrpc":"2.0","id":26,"method":"eth_getBlockReceipts","params":["0x5"]}"#.into()),
+        // Logs of blocks 2 to 4 in order; 0 to 4 holds the missing block 0 and is refused (-32602).
+        ("eth_getLogs", r#"{"jsonrpc":"2.0","id":27,"method":"eth_getLogs","params":[{"fromBlock":"0x2","toBlock":"0x4"}]}"#.into()),
+        ("eth_getLogs", r#"{"jsonrpc":"2.0","id":28,"method":"eth_getLogs","params":[{"fromBlock":"0x0","toBlock":"0x4"}]}"#.into()),
+        // Fee history of blocks 2 to 4; five blocks would need block 0 and are refused (-32602).
         ("eth_feeHistory", r#"{"jsonrpc":"2.0","id":29,"method":"eth_feeHistory","params":[3,"latest",[0,50,100]]}"#.into()),
-        ("eth_feeHistory", r#"{"jsonrpc":"2.0","id":30,"method":"eth_feeHistory","params":[4,"latest",[50]]}"#.into()),
-        // System transactions: block 21 has 1 system tx, block 25 has [], block 22 missing -> -32603, pending -> null.
-        ("eth_getSystemTxsByBlockNumber", r#"{"jsonrpc":"2.0","id":31,"method":"eth_getSystemTxsByBlockNumber","params":["0x15"]}"#.into()),
-        ("eth_getSystemTxsByBlockNumber", r#"{"jsonrpc":"2.0","id":32,"method":"eth_getSystemTxsByBlockNumber","params":["0x19"]}"#.into()),
-        ("eth_getSystemTxsByBlockNumber", r#"{"jsonrpc":"2.0","id":33,"method":"eth_getSystemTxsByBlockNumber","params":["0x16"]}"#.into()),
+        ("eth_feeHistory", r#"{"jsonrpc":"2.0","id":30,"method":"eth_feeHistory","params":[5,"latest",[50]]}"#.into()),
+        // System transactions: block 1 has one, block 4 none, block 5 is missing (-32603), pending is null.
+        ("eth_getSystemTxsByBlockNumber", r#"{"jsonrpc":"2.0","id":31,"method":"eth_getSystemTxsByBlockNumber","params":["0x1"]}"#.into()),
+        ("eth_getSystemTxsByBlockNumber", r#"{"jsonrpc":"2.0","id":32,"method":"eth_getSystemTxsByBlockNumber","params":["0x4"]}"#.into()),
+        ("eth_getSystemTxsByBlockNumber", r#"{"jsonrpc":"2.0","id":33,"method":"eth_getSystemTxsByBlockNumber","params":["0x5"]}"#.into()),
         ("eth_getSystemTxsByBlockNumber", r#"{"jsonrpc":"2.0","id":34,"method":"eth_getSystemTxsByBlockNumber","params":["pending"]}"#.into()),
-        ("eth_getSystemTxsByBlockHash", format!(r#"{{"jsonrpc":"2.0","id":35,"method":"eth_getSystemTxsByBlockHash","params":["{b21_hash}"]}}"#)),
+        ("eth_getSystemTxsByBlockHash", format!(r#"{{"jsonrpc":"2.0","id":35,"method":"eth_getSystemTxsByBlockHash","params":["{b1_hash}"]}}"#)),
         ("eth_getSystemTxsByBlockHash", format!(r#"{{"jsonrpc":"2.0","id":36,"method":"eth_getSystemTxsByBlockHash","params":["{unknown_hash}"]}}"#)),
         // Send raw tx offline refusal (Testnet -> Unable to send transaction.).
         ("eth_sendRawTransaction", r#"{"jsonrpc":"2.0","id":37,"method":"eth_sendRawTransaction","params":["0xdeadbeef"]}"#.into()),
@@ -437,26 +439,26 @@ fn all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower() {
         assert_eq!(hl_resp.body, ref_body, "JSON mismatch on {method}: {req}");
     }
 
-    // 5. Verify `eth_getLogs` strict ascending ordering across blocks 23, 24, 25.
+    // 5. Verify `eth_getLogs` strict ascending ordering across blocks 2, 3, 4.
     let logs_resp = http_post(
         addr,
         "/evm",
-        r#"{"jsonrpc":"2.0","id":40,"method":"eth_getLogs","params":[{"fromBlock":"0x17","toBlock":"0x19"}]}"#,
+        r#"{"jsonrpc":"2.0","id":40,"method":"eth_getLogs","params":[{"fromBlock":"0x2","toBlock":"0x4"}]}"#,
     )
     .unwrap();
     let logs_val: Value = serde_json::from_str(&logs_resp.body).unwrap();
     let arr = logs_val["result"].as_array().unwrap();
     assert_eq!(arr.len(), 3);
-    assert_eq!(arr[0]["blockNumber"], "0x17");
-    assert_eq!(arr[1]["blockNumber"], "0x18");
-    assert_eq!(arr[2]["blockNumber"], "0x19");
+    assert_eq!(arr[0]["blockNumber"], "0x2");
+    assert_eq!(arr[1]["blockNumber"], "0x3");
+    assert_eq!(arr[2]["blockNumber"], "0x4");
 
     // 6. Exercise `eth_call` & `eth_estimateGas` against synchronized accounts, code, storage,
     //    in the block #115 builds for them: the next big block (0x433dc40,
     //    RE-012-i11361-simulation-context).
-    let (time, b25_hash) = {
+    let (time, b4_hash) = {
         let eng = shared.read().unwrap();
-        (eng.exchange_time_ms() / 1_000, format_hex_32(&eng.evm_block_at(25).unwrap().hash))
+        (eng.exchange_time_ms() / 1_000, format_hex_32(&eng.evm_block_at(4).unwrap().hash))
     };
     let quote = http_post(
         addr,
@@ -487,9 +489,9 @@ fn all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower() {
         "BASEFEE"
     );
     assert_eq!(u64::from_str_radix(word(1), 16).unwrap(), time, "TIMESTAMP");
-    assert_eq!(u64::from_str_radix(word(2), 16).unwrap(), 26, "NUMBER");
+    assert_eq!(u64::from_str_radix(word(2), 16).unwrap(), 5, "NUMBER");
     assert_eq!(u64::from_str_radix(word(3), 16).unwrap(), 30_000_000, "GASLIMIT");
-    assert_eq!(format!("0x{}", word(4)), b25_hash, "BLOCKHASH(25)");
+    assert_eq!(format!("0x{}", word(4)), b4_hash, "BLOCKHASH(4)");
 
     // Read-only storage call (`ro_contract` does SSTORE(1, 0xaa) + returns SLOAD(0) = 0x5a).
     let call_ro = http_post(

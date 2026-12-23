@@ -19,6 +19,7 @@
 use std::sync::OnceLock;
 
 use crate::interpreter::PrecompileResult;
+use crate::precompile_error::PrecompileError;
 use crate::sha256::sha256;
 
 use super::curve::{decode_g1_compressed, decode_g2_compressed, g1_msm, g2_msm, G1Affine, G2Affine};
@@ -87,7 +88,7 @@ pub fn run_kzg_point_evaluation(input: &[u8], gas_limit: u64) -> PrecompileResul
         return PrecompileResult::OutOfGas;
     }
     if input.len() != KZG_POINT_EVALUATION_INPUT_LEN {
-        return PrecompileResult::Failed;
+        return PrecompileResult::Failed(Some(PrecompileError::BlobInvalidInputLength));
     }
 
     let versioned_hash = &input[0..32];
@@ -104,7 +105,7 @@ pub fn run_kzg_point_evaluation(input: &[u8], gas_limit: u64) -> PrecompileResul
     let mut expected_hash = sha256(&commitment_bytes);
     expected_hash[0] = KZG_VERSIONED_HASH_VERSION;
     if expected_hash != versioned_hash {
-        return PrecompileResult::Failed;
+        return PrecompileResult::Failed(Some(PrecompileError::BlobMismatchedVersion));
     }
 
     // `#115` `0x5bebb86..0x5bebc6b`: uncompress commitment & proof with on-curve + G1[r] checks.
@@ -112,12 +113,12 @@ pub fn run_kzg_point_evaluation(input: &[u8], gas_limit: u64) -> PrecompileResul
         decode_g1_compressed(&commitment_bytes, true),
         decode_g1_compressed(&proof_bytes, true),
     ) else {
-        return PrecompileResult::Failed;
+        return PrecompileResult::Failed(Some(PrecompileError::BlobVerifyKzgProofFailed));
     };
 
     // `#115` `0x5c1aec0`: strict canonical Fr checks `z < r` and `y < r`.
     if !scalar_lt_fr(&z) || !scalar_lt_fr(&y) {
-        return PrecompileResult::Failed;
+        return PrecompileResult::Failed(Some(PrecompileError::BlobVerifyKzgProofFailed));
     }
 
     let g1 = G1Affine::generator();
@@ -138,7 +139,7 @@ pub fn run_kzg_point_evaluation(input: &[u8], gas_limit: u64) -> PrecompileResul
             output: KZG_POINT_EVALUATION_OUTPUT.to_vec(),
         }
     } else {
-        PrecompileResult::Failed
+        PrecompileResult::Failed(Some(PrecompileError::BlobVerifyKzgProofFailed))
     }
 }
 

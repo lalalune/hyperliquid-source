@@ -145,6 +145,7 @@ enum Step {
     BigBlocks(bool),
     DisplayName(String),
     ClaimRewards,
+    LinkStakingUser { user: Address, is_finalize: bool },
     RegisterReferrer(String),
     SetReferrer(String),
     DustingOptOut(bool),
@@ -434,6 +435,10 @@ pub(crate) fn plan(
                 Some(L1Action::EvmUserModify { using_big_blocks }) => Step::BigBlocks(using_big_blocks),
                 _ => return Err(refuse("malformed")),
             },
+            ("linkStakingUser", _) => match body.user_signed().map(|signed| signed.action) {
+                Some(UserAction::LinkStakingUser { user, is_finalize, .. }) => Step::LinkStakingUser { user, is_finalize },
+                _ => return Err(refuse("malformed")),
+            },
             ("claimRewards", _) => match body.l1_action() {
                 Some(L1Action::ClaimRewards {}) => Step::ClaimRewards,
                 _ => return Err(refuse("malformed")),
@@ -674,7 +679,7 @@ impl Plan {
             })
             .collect::<Result<Vec<_>, String>>()?;
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, staking_links, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -695,6 +700,7 @@ impl Plan {
                 venue,
                 scheduled_cancels,
                 claims,
+                staking_links,
                 events,
                 approvals: builder_approvals,
                 usd_sends,
@@ -789,6 +795,7 @@ struct State<'a> {
     venue: &'a mut Venue,
     scheduled_cancels: &'a mut Tracker,
     claims: &'a mut Claims,
+    staking_links: &'a mut BTreeMap<Address, node115_staking::link_staking_state::Link>,
     events: &'a mut Vec<ClaimEvent>,
     approvals: &'a mut builder_approval::Users,
     /// Time of the last `usdSend` of each user.
@@ -842,7 +849,14 @@ fn select_fees(ledgers: &mut Ledgers, chain: StakingChain, previous_ms: u64) -> 
     }
     let supply = native_token(&ledgers.spot).and_then(|token| ledgers.spot.token_to_max_supply.get(&token)).copied();
     let level = |user: &Address| {
-        fee_tiers::stake_level(chain, delegation::delegated(&ledgers.delegations, user), supply)
+        // 0x54c3538..0x54c3769. A completed link counts the staking
+        // account's delegation once, on its trading peer.
+        let source = match ledgers.staking_links.get(user) {
+            Some(link) if link.tag == 1 => &link.peer,
+            Some(link) if link.tag == 2 => return 0.0,
+            _ => user,
+        };
+        fee_tiers::stake_level(chain, delegation::delegated(&ledgers.delegations, source), supply)
     };
     let users = ledgers.perps.balances.keys().chain(ledgers.spot.user_states.keys()).copied().collect();
     trading.select_fees(&users, &ledgers.sub_accounts, level, now_ms)
@@ -1001,6 +1015,7 @@ impl Planned {
             | Step::BigBlocks(_)
             | Step::DisplayName(_)
             | Step::ClaimRewards
+            | Step::LinkStakingUser { .. }
             | Step::RegisterReferrer(_)
             | Step::SetReferrer(_)
             | Step::DustingOptOut(_)
@@ -1049,6 +1064,19 @@ impl Planned {
             ),
             Step::ApproveBuilder { fee: Err(tag), .. } => ActionResult::Rejected(tag),
             Step::ApproveBuilder { builder, fee: Ok(fee) } => state.approve(signer, builder, fee)?,
+            Step::LinkStakingUser { user, is_finalize } => {
+                match action_dispatch::accounts::apply_staking_link(
+                    state.staking_links,
+                    &state.staking.withdrawals.user_balances,
+                    signer,
+                    user,
+                    u8::from(is_finalize),
+                ) {
+                    Ok(()) => ActionResult::Applied,
+                    // The wrapper copies the same error word for all five diagnostics.
+                    Err(_) => ActionResult::Rejected(0x16f),
+                }
+            }
             Step::Withdraw { wei } => {
                 state.staking.withdraw(signer, wei).map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
@@ -1350,6 +1378,7 @@ impl ReplayLedger {
 #[cfg(test)]
 mod tests {
     mod claim_rewards;
+    mod link_staking;
     mod register_referrer;
     mod set_referrer;
 
