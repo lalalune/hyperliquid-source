@@ -1,0 +1,167 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-007-i3912-l1map-book-collect/check.py --out <new directory> --write
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+    Finished `release` profile [optimized] target(s) in 31.48s
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ 581 B  16 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17he12acf7675cef650E
+       census []
+ 699 B  11 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17hbb02ad9b188a99f1E
+       census []
+ 646 B  16 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h43de648cbffe9d36E
+       census []
+ 767 B  11 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h1c306b0c93f5b2eaE
+       census []
+ 585 B  11 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h29f11250a12975dfE
+       census ['0x3ec1350']
+       0x3ec1350 rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<&K>, MapConsumer<CollectConsumer<(K, V)>, F>> for a parallel map of 8-byte items into 40-byte rows (stand-in K = (u64, bool), V = BTreeMap; only the item size, the row size and drop and the out-of-line fold reach this body): fold 0x37131a0, join through in_worker 0x3b91590, CollectReducer::reduce 0x3657e80, reached from collect_with_consumer 0x4301b30 <- par_extend 0x3d9c4b0 <- the L1Map collect 0x3c6d620 of the risk function 0x446c200: 541 of 541 bytes outside relocation fields equal, 543 raw-equal of 585
+ 570 B  14 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h551c75f44136c832E
+       census []
+ 582 B   9 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17ha67e3cb394ea3945E
+       census []
+ 809 B  11 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h7746bd177e82974bE
+       census []
+ 597 B  11 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h6e56ad71af67dc80E
+       census []
+ 618 B   9 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17hbe7a2112dc3cafbeE
+       census []
+ 632 B  16 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17hd2b39601e6b6a293E
+       census []
+ 698 B   9 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h9a36b1cf2ca969abE
+       census []
+ 117 B   3 relocations _ZN5rayon4iter8plumbing6Folder12consume_iter17h00047351f0232612E
+       census []
+ 344 B  10 relocations _ZN5rayon4iter8plumbing6Folder12consume_iter17h2cbfa8e93da4a197E
+       census ['0x37131a0']
+       0x37131a0 rayon 1.10.0 MapFolder<CollectResult<(K, V)>, F>::consume_iter over 8-byte items: calls the out-of-line closure shim 0x44dcd90 (not compared), writes 40-byte rows (one-byte niche at +8, BTreeMap at +0x10) and panics when the target is full (stand-in K, V and closure), for the helper 0x3ec1350: 304 of 304 bytes outside relocation fields equal, 306 raw-equal of 344
+ 206 B   3 relocations _ZN5rayon4iter8plumbing6Folder12consume_iter17h70192fd211f0da88E
+       census []
+ 190 B   3 relocations _ZN5rayon4iter8plumbing6Folder12consume_iter17h9be23f6913fd7406E
+       census []
+ 324 B   7 relocations _ZN5rayon4iter8plumbing6Folder12consume_iter17hd1c99215ef4b1e65E
+       census []
+ 242 B   4 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h0543274c13b7c74dE
+       census []
+ 242 B   4 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h0ddee176d6defa0cE
+       census []
+ 121 B   1 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h3701d5251b7fd755E
+       census []
+ 198 B   3 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h39733c0fa4d5c44aE
+       census []
+ 226 B   5 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17hce63ebf54e89f89dE
+       census []
+ 238 B   4 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17hd06076d7b7b9f360E
+       census []
+ 226 B   5 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17hd5c8b4b7fd8e34dbE
+       census []
+ 182 B   3 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17he005ed97fa5b5256E
+       census []
+ 121 B   1 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17he8713fc07301be41E
+       census []
+ 124 B   3 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17hf175a1b31f8eeabaE
+       census []
+ 307 B   5 relocations _ZN102_$LT$rayon..iter..extend..ListVecFolder$LT$T$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h0708f61f2368765fE
+       census []
+  66 B   3 relocations _ZN102_$LT$rayon..iter..extend..ListVecFolder$LT$T$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h2abd0629d9019d0aE
+       census []
+ 406 B   3 relocations _ZN102_$LT$rayon..iter..extend..ListVecFolder$LT$T$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h5e44f35211b800faE
+       census []
+ 392 B   3 relocations _ZN102_$LT$rayon..iter..extend..ListVecFolder$LT$T$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h8e314a81dd8a6aeeE
+       census []
+ 452 B   3 relocations _ZN102_$LT$rayon..iter..extend..ListVecFolder$LT$T$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17hd0181a84b12699d8E
+       census []
+bodies.bin 114bad8ca43659e43afae21664dfad50524498996bcb49f7df3cc167885cb02f
+records.json 1a99a197522115187a4c8ef67968befd7cec5412f61d23968bc9b49e7f536882
+registered 2 windows, 929 bytes
+
+== revision 2026-12-22: count_for added for 0x3ebdf70, probe codegen-units = 15
+$ python3 research/work-items/RE-007-i3912-l1map-book-collect/check.py --out <new directory> --write
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+    Finished `release` profile [optimized] target(s) in 38.37s
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ 582 B   9 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h1acc2c83b4311a25E
+       census []
+ 517 B   8 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h22b73c977a219941E
+       census ['0x3ebdf70']
+       0x3ebdf70 rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<Row>, MapConsumer<FilterConsumer<MapConsumer<SumConsumer<usize>, one>, P>, G>> for a parallel count of 0xa0-byte rows whose Option<[u8; 20]> at +0x78 equals a key the filter closure captures by reference (stand-in row type and map stage; only the row size, the field offset, the three-word consumer and the checked +1 reach this body): fold inlined, join through in_worker 0x3b91150, reached from the bridge callback 0x3ddbac0 called from 12 sites, 0x55dad50 proved exchange: 485 of 485 bytes outside relocation fields equal, 485 raw-equal of 517
+ 646 B  16 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17he2d4fc4bc99aac90E
+       census []
+ 581 B  16 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h644319749475300dE
+       census []
+ 585 B  11 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h37f40f57011a4435E
+       census ['0x3ec1350']
+       0x3ec1350 rayon 1.10.0 bridge_producer_consumer::helper<IterProducer<&K>, MapConsumer<CollectConsumer<(K, V)>, F>> for a parallel map of 8-byte items into 40-byte rows (stand-in K = (u64, bool), V = BTreeMap; only the item size, the row size and drop and the out-of-line fold reach this body): fold 0x37131a0, join through in_worker 0x3b91590, CollectReducer::reduce 0x3657e80, reached from collect_with_consumer 0x4301b30 <- par_extend 0x3d9c4b0 <- the L1Map collect 0x3c6d620 of the risk function 0x446c200: 541 of 541 bytes outside relocation fields equal, 543 raw-equal of 585
+ 632 B  16 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h0c8f0e08dbfe4581E
+       census []
+ 698 B   9 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17hd465bcbae8c292a6E
+       census []
+ 767 B  11 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h4f0c55617ccd4d53E
+       census []
+ 571 B  14 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17hc9cbc7c9d0220a73E
+       census []
+ 809 B  11 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h6b3520146bc70c52E
+       census []
+ 597 B  11 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h7d75b29d141782d3E
+       census []
+ 618 B   9 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h188cc0c574f857e4E
+       census []
+ 699 B  11 relocations _ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h04a26bc152a89072E
+       census []
+ 392 B   3 relocations _ZN102_$LT$rayon..iter..extend..ListVecFolder$LT$T$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h05a239a9768857c7E
+       census []
+  66 B   3 relocations _ZN102_$LT$rayon..iter..extend..ListVecFolder$LT$T$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h17abc83bc66bd700E
+       census []
+ 406 B   3 relocations _ZN102_$LT$rayon..iter..extend..ListVecFolder$LT$T$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h5f89489e7b74a723E
+       census []
+ 307 B   5 relocations _ZN102_$LT$rayon..iter..extend..ListVecFolder$LT$T$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h6c650433a90778d6E
+       census []
+ 452 B   3 relocations _ZN102_$LT$rayon..iter..extend..ListVecFolder$LT$T$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17hec6dfa8dad3bb3b1E
+       census []
+ 592 B   3 relocations _ZN5rayon4iter8plumbing6Folder12consume_iter17h757dab2e463d0816E
+       census []
+ 468 B   3 relocations _ZN5rayon4iter8plumbing6Folder12consume_iter17h368f0a1290254a66E
+       census []
+ 199 B   2 relocations _ZN5rayon4iter8plumbing6Folder12consume_iter17h718aef274500df79E
+       census []
+ 324 B   7 relocations _ZN5rayon4iter8plumbing6Folder12consume_iter17h1c9c76be04efcfdeE
+       census []
+ 344 B  10 relocations _ZN5rayon4iter8plumbing6Folder12consume_iter17h4b5aa7880a238a5dE
+       census ['0x37131a0']
+       0x37131a0 rayon 1.10.0 MapFolder<CollectResult<(K, V)>, F>::consume_iter over 8-byte items: calls the out-of-line closure shim 0x44dcd90 (not compared), writes 40-byte rows (one-byte niche at +8, BTreeMap at +0x10) and panics when the target is full (stand-in K, V and closure), for the helper 0x3ec1350: 304 of 304 bytes outside relocation fields equal, 306 raw-equal of 344
+ 117 B   3 relocations _ZN5rayon4iter8plumbing6Folder12consume_iter17h80fa62c74b15cd68E
+       census []
+ 206 B   3 relocations _ZN5rayon4iter8plumbing6Folder12consume_iter17hb0f602fa959f1487E
+       census []
+ 190 B   3 relocations _ZN5rayon4iter8plumbing6Folder12consume_iter17hcbe9a5cb7b6fa60fE
+       census []
+ 198 B   3 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h17f0143e5f65f4a6E
+       census []
+ 226 B   5 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h188faa0f4d646f64E
+       census []
+ 124 B   3 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h230122eb427c3fe0E
+       census []
+ 238 B   4 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h2ecd0b3248c54034E
+       census []
+ 242 B   4 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h31a54142132b5afaE
+       census []
+ 226 B   5 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h34291adbbd6f8bd1E
+       census []
+ 121 B   1 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h3c01e8be05d2ffcfE
+       census []
+ 180 B   2 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h787371a425516427E
+       census []
+ 121 B   1 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17h89dd88efa9f99df2E
+       census []
+ 182 B   3 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17he0e80b09d73ed8f8E
+       census []
+ 242 B   4 relocations _ZN99_$LT$rayon..iter..map..MapFolder$LT$C$C$F$GT$$u20$as$u20$rayon..iter..plumbing..Folder$LT$T$GT$$GT$12consume_iter17hf505bbb93e62137aE
+       census []
+bodies.bin f832a09cfefba207c981c334681b42d03207cba4491d4901b470def8f9f66324
+records.json b67c8a357194329916ed2aabe8db524e257a6fd220c40b119798577cdeaaab44
+registered 3 windows, 1446 bytes
