@@ -6415,6 +6415,33 @@
       },
       "dependency": "vendored-crates",
       "dependency_identity": "vendored-crates:tokio"
+    },
+    {
+      "id": "node115-fp-delay-collect-477cb30",
+      "label": "transport: Vec<(String, WriterDelay)>::from_iter over the drained ReadSite map, report key rendering inlined (delay_report collect, 0x477cb30)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74959664,
+      "end": 74961452,
+      "target_body_sha256": "a33f4221853262352038395991916bb10cda63e5c9557acb23477a710c91007c",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-delay-collect/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "f73c3a7517d283f319fab950ee32949cf1f2afff6635131bdf45e68bac17589d"
+      },
+      "source_kind": "Rust 1.95.0 alloc monomorphization",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-delay-collect/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-delay-collect/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc"
     }
   ]
 }
