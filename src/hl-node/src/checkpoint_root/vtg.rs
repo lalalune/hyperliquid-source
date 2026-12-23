@@ -32,6 +32,11 @@ fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> 
     Some(match kind {
         Bytes | OptionBytes => text_value(reader, b, kind == OptionBytes)?,
         OptionU8 | OptionTag2 => PField::Optional((b[0] != 2).then(|| b.to_vec())),
+        OptionTagged4 | OptionAddress => PField::Optional(match b[0] {
+            0 => None,
+            1 => Some(b[1..].to_vec()),
+            _ => return None,
+        }),
         OptionTag3 => PField::Optional((b[0] != 3).then(|| b.to_vec())),
         OptionRaw8 => PField::Optional((qword(b) != 0).then(|| b.to_vec())),
         OptionU64 | OptionRaw4 => {
@@ -89,12 +94,15 @@ fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> 
             let key = super::validator_votes::nested_key(reader, b)?;
             PField::Vote(VoteProjection::new(&key)?)
         }
-        BalanceChoice | OptionalVote | OuterVote => {
+        ThreeWay | BalanceChoice | OptionalVote | OuterVote => {
             const HIGH: u64 = 1 << 63;
             let word = qword(b);
             let tag = match kind {
                 // Tree tag and ordinary capacities share case 2.
                 BalanceChoice if word <= HIGH => 2,
+                ThreeWay if word < HIGH => 0,
+                ThreeWay if word == HIGH => 1,
+                ThreeWay if word == HIGH + 1 => 2,
                 BalanceChoice => u8::try_from(word - HIGH - 1).ok()?,
                 OptionalVote => u8::from(word != HIGH + 20),
                 // A nested key occupies the full 176 bytes. The
@@ -134,6 +142,7 @@ fn p_value(reader: &mut Reader<'_>, b: &[u8]) -> Option<VtgP> {
         0x21 => &[8, 12],
         0x24 => &[56, 8, 32],
         0x23 => &[24, 8, 48],
+        0x27 => &[8, 112],
         0x26 | 0x3d | 0x69 => &[8, 16],
         0x2a => &[56, 8, 32],
         0x34 => &[24, 8],
