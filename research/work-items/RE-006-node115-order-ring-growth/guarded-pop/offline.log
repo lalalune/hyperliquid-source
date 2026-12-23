@@ -1,0 +1,34 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+3.12.3 5.0.7
+f10159e69b176b757b078ccfb569b04959943c75f3aa3a9dece1fe5d7d68ad4d  src/node115-order-ring-growth/consume.rs
+d1109398d007a39743b78f54f838b6021b98d70763c4d7ba33724c5c12904da5  src/node115-order-ring-growth/Cargo.lock
+   Compiling node115-order-ring-growth v0.1.0 (<repo>/src/node115-order-ring-growth)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.72s
+     Running unittests lib.rs (work/guarded-pop/debug/deps/node115_order_ring_growth-c3dbcab8f656812e)
+
+running 8 tests
+test append::tests::reject_before_mutation ... ok
+test consume::tests::invalid_nonempty_descriptor_preserved ... ok
+test consume::tests::appended_key_survives_growth_and_wrap ... ok
+test tests::empty_and_contiguous ... ok
+test tests::target_allocation_bound ... ok
+test tests::appending_after_growth_preserves_saved_word_and_neighbors ... ok
+test tests::smaller_segment_and_tie_choose_native_side ... ok
+test tests::all_full_small_rings_preserve_whole_rows ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+   Doc-tests node115_order_ring_growth
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5911890 0x5911929 e862cd87ff 0x518e690
+0x5911b30 0x5911bc9 e8c2ca87ff 0x518e690
+0x518e870 4c8b7b484d85ff0f8471030000488b4340488b4b304c8b43384839c8ba00000000480f43d14989c14929d149c1e105438b7c0810438b540814438b7408184f8b2c08478b7408084c89ac24b00000004489b424b80000004189f941c1f90d458d41ff4585c97e094531c9eb2c0f1f400041ba010000004529ca4d69ca1f85eb5149c1e92741ffc14569d1900100004501d04569c94fc5fdffc1ef0481e7ff0100004401cf4569c8b505000041c1f9024d63c04d69c01f85eb514d89c249c1ea3f49c1f8254501d04429c741c1f8024401cf4401c781c7c506f5ff4863ff4869ff805101004801d789f24869d283de1b4348c1ea324869f7e80300004801d64885f6ba00000000480f4ef248037424084889f248c7c7ffffffff480f42d7480f43d648395424100f825202000048ffc04839c8ba00000000480f43d14829d04889434049ffcf4c897b484c8d7b504c89ff488db424b0000000e80319c5ff4883f8010f8599feffff
+year reductions checked 524288
+matched 12288 {'pop': 5378, 'hold': 6910, 'wrap': 1631, 'carry': 981, 'empty': 2766} c66c470db3fcc6c27fb431b3d77bfacf52d95ac7c2016b80a2e7c3b459b820b8
+rejected changed expected byte 59
+rejected changed expected byte 51
