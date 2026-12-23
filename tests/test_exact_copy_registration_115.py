@@ -53,6 +53,9 @@ class ExactCopyRegistration115(unittest.TestCase):
                 for field in ('start', 'end', 'target_body_sha256'):
                     self.assertEqual(prior[field], w[field], key)
                 archived[key] = prior
+        # Another packet may use the id prefix for copies it registered itself, with its own evidence.
+        for ident in by_id.keys() - search.own_ids():
+            self.assertFalse(by_id[ident]['evidence'].startswith(search.REL + '/'), ident)
         for group in GROUPS:
             path = PACKET / f'{group}.json'
             rel = path.relative_to(ROOT).as_posix()
@@ -60,7 +63,7 @@ class ExactCopyRegistration115(unittest.TestCase):
             records = json.loads(path.read_text())['records']
             expected = {search.PREFIX[group] + format(r['start'], 'x') for r in records}
             self.assertEqual(len(expected), len(records))
-            mine = {i for i in by_id if i.startswith(search.PREFIX[group])}
+            mine = {i for i in by_id if i.startswith(search.PREFIX[group]) and i in search.own_ids()}
             self.assertEqual(mine, expected - archived.keys())
             for i, r in enumerate(records):
                 ident = search.PREFIX[group] + format(r['start'], 'x')
