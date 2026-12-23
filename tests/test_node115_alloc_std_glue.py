@@ -30,7 +30,7 @@ class AllocStdGlue(unittest.TestCase):
         report, code = packet.run()
         self.assertEqual(report, self.report)
         self.assertEqual(code, self.code)
-        self.assertEqual(report['totals'], dict(functions=3, windows=3, bytes=983, relocation_fields=29))
+        self.assertEqual(report['totals'], dict(functions=4, windows=4, bytes=1552, relocation_fields=31))
 
     def test_one_changed_byte_or_table_is_rejected(self):
         for record in self.report['records']:
@@ -44,14 +44,27 @@ class AllocStdGlue(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exception table'):
                 packet.compare(self.target, record['start'], code, rows, table[:-1]+b'\x7e')
 
-    def test_every_function_comes_from_the_cgu32_build(self):
-        self.assertEqual({f['symbol'].split('/', 1)[0] for f in self.report['functions']}, {'cgu32'})
+    def test_a_changed_core_static_is_rejected(self):
+        record = next(r for r in self.report['records'] if r['start'] == 0x15325d0)
+        code, rows, table = self.source(record)
+        packet.compare(self.target, record['start'], code, rows, table)
+        name = next(iter(packet.CORE_STATICS))
+        saved = packet.CORE_STATICS[name]
+        packet.CORE_STATICS[name] = ('03'+''.join(saved)[2:],)
+        try:
+            with self.assertRaisesRegex(ValueError, 'other static bytes'):
+                packet.compare(self.target, record['start'], code, rows, table)
+        finally:
+            packet.CORE_STATICS[name] = saved
+
+    def test_every_function_comes_from_the_cgu32_or_cgu1_build(self):
+        self.assertEqual({f['symbol'].split('/', 1)[0] for f in self.report['functions']}, {'cgu32', 'cgu1'})
 
     def test_registry_rows_use_the_packet(self):
         rows = {w['start']: w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'}
         for i, record in enumerate(self.report['records']):
             row = rows[record['start']]
-            want = 'rust-core' if self.report['functions'][record['function']]['kind'] == 'driftsort_main' else 'rust-alloc'
+            want = 'rust-core' if self.report['functions'][record['function']]['kind'] in ('driftsort_main', 'filter_next') else 'rust-alloc'
             self.assertEqual((row['end'], row['dependency']), (record['end'], want))
             if row['source']['path'].startswith(str(PACKET.relative_to(ROOT))):
                 self.assertEqual(row['relocations']['pointer'], ['records', i, 'relocations'])

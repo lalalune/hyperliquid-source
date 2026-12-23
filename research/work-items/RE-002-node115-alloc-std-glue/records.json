@@ -4,10 +4,10 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "compiler": "rustc 1.95.0",
  "totals": {
-  "functions": 3,
-  "windows": 3,
-  "bytes": 983,
-  "relocation_fields": 29
+  "functions": 4,
+  "windows": 4,
+  "bytes": 1552,
+  "relocation_fields": 31
  },
  "kinds": {
   "btreemap_drop": {
@@ -18,6 +18,10 @@
    "windows": 1,
    "bytes": 331
   },
+  "filter_next": {
+   "windows": 1,
+   "bytes": 569
+  },
   "vec_from_iter": {
    "windows": 1,
    "bytes": 330
@@ -25,10 +29,31 @@
  },
  "functions": [
   {
+   "symbol": "cgu1/_RNvXs1_NtNtNt4core4iter8adapters6filterINtB5_6FilterNtNtNtBb_3str4iter15SplitWhitespaceNCNv20alloc_std_glue_probe17strip_backup_logs0ENtNtNtB9_6traits8iterator8Iterator4nextB1F_",
+   "kind": "filter_next",
+   "length": 569,
+   "source_offset": 0,
+   "exception_table": "",
+   "relocations": [
+    {
+     "offset": 165,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtNt4core7unicode12unicode_data11white_space14WHITESPACE_MAP"
+    },
+    {
+     "offset": 456,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtNt4core7unicode12unicode_data11white_space14WHITESPACE_MAP"
+    }
+   ]
+  },
+  {
    "symbol": "cgu32/_RNvXNtNt5alloc3vec14spec_from_iterINtB4_3VecNtNtB6_6string6StringEINtB2_12SpecFromIterBU_INtNtNtNt4core4iter8adapters3map3MapINtNtNtNtB6_11collections5btree3set8IntoIterBU_ENCNv20alloc_std_glue_probe10file_names0EE9from_iterB3h_",
    "kind": "vec_from_iter",
    "length": 330,
-   "source_offset": 0,
+   "source_offset": 569,
    "exception_table": "ff9b2d01272f06b10200bb010d9e0200e801158902008c020a98020196021e0000b40208c40201bc020e00007f00000000000000",
    "relocations": [
     {
@@ -103,7 +128,7 @@
    "symbol": "cgu32/_RNvXNtNtNt5alloc11collections5btree3mapINtB2_8BTreeMaphINtNtB8_5boxed3BoxDNtNt4core3any3AnyEL_EENtNtNtB1s_3ops4drop4Drop4drop20alloc_std_glue_probe",
    "kind": "btreemap_drop",
    "length": 322,
-   "source_offset": 330,
+   "source_offset": 899,
    "exception_table": "ff9b21011b00c0010000c00105fd0100c501650000aa020abc0201b4020e00007f00000000000000",
    "relocations": [
     {
@@ -154,7 +179,7 @@
    "symbol": "cgu32/_RINvNtNtNt4core5slice4sort6stable14driftsort_mainThINtNt5alloc5boxed3BoxDNtNtB8_3any3AnyEL_EENCINvMNtB16_5sliceSBZ_7sort_byNCINvXs1o_NtNtNtB16_11collections5btree3mapINtB2z_8BTreeMaphB11_EINtNtNtNtB8_4iter6traits7collect12FromIteratorBZ_E9from_iterINtNtNtB3z_8adapters3map3MapINtNtNtB8_3ops5range5RangehENCNv20alloc_std_glue_probe5boxes0EE0E0INtNtB16_3vec3VecBZ_EEB5o_",
    "kind": "driftsort_main",
    "length": 331,
-   "source_offset": 652,
+   "source_offset": 1221,
    "exception_table": "ff9b25012100bc010000bc010ba90200d001088b0200d8015d0000b50208c50201bd020e00007f0000000000",
    "relocations": [
     {
@@ -228,10 +253,48 @@
  ],
  "records": [
   {
-   "start": 22280112,
-   "end": 22280442,
+   "start": 22226384,
+   "end": 22226953,
    "function": 0,
    "source_offset": 0,
+   "target_body_sha256": "c958277a212baa4a93f9b7c21215a79b143a21eb7466244b52cd9abfbb8fcd0b",
+   "source_body_sha256": "6203aa4bc014c7014fba91d55afced8ceb5050bd7932f80618b6305642a836dc",
+   "relocations": [
+    {
+     "offset": 165,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 456,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "operands": [
+    {
+     "offset": 165,
+     "slot": "0x64dfc30",
+     "destination": "0x479266",
+     "static": "_RNvNtNtNt4core7unicode12unicode_data11white_space14WHITESPACE_MAP",
+     "bytes": 256
+    },
+    {
+     "offset": 456,
+     "slot": "0x64dfc30",
+     "destination": "0x479266",
+     "static": "_RNvNtNtNt4core7unicode12unicode_data11white_space14WHITESPACE_MAP",
+     "bytes": 256
+    }
+   ]
+  },
+  {
+   "start": 22280112,
+   "end": 22280442,
+   "function": 1,
+   "source_offset": 569,
    "target_body_sha256": "f7aaa24715f7a7a3ead142ff2311695cada27236c8e612050d2c9d80c570eb64",
    "source_body_sha256": "e156aabd9f7c79608aa92f3c01d526178cf96e06818cbecdf8e66f2ef26740e9",
    "relocations": [
@@ -358,8 +421,8 @@
   {
    "start": 22292592,
    "end": 22292914,
-   "function": 1,
-   "source_offset": 330,
+   "function": 2,
+   "source_offset": 899,
    "target_body_sha256": "1112794f86fd4eb9eb110927bb2f59d6da9dd87d7aa4ffa966cc725791abb218",
    "source_body_sha256": "6d0a05ac8e1f126794441f62cf96644c5becce8ebfedcfdf016b303d540b1f05",
    "relocations": [
@@ -444,8 +507,8 @@
   {
    "start": 83115632,
    "end": 83115963,
-   "function": 2,
-   "source_offset": 652,
+   "function": 3,
+   "source_offset": 1221,
    "target_body_sha256": "c897e168d08fcf68a6ee1d061075dbdad366a84b27446d8a67d09d27cf0f9550",
    "source_body_sha256": "9aeda1ac686f9752f44f1f446fc2bee77c9221e07b3edee4496e5fbbe167f017",
    "relocations": [
