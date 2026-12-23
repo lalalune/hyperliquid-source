@@ -22,6 +22,7 @@ RIP-relative address reference, or a function that references a `.data.rel.ro` v
 | B `own-location` | Not registered. Its only non-travelling first-party panic Locations are `evm_rpc/src/`. |
 | B `own-location-majority`, `own-location-upward` | As in RE-012. For upward, the other Locations must all belong to crates that `evm_rpc` may use and that cannot use it: base, bincode_fork, db, net_utils, global_constants and l1 (every component except node-runtime, consensus and info-api). No row needed these two rules. |
 | B `closure-body` | Not registered, and listed in [closure-bodies.tsv](closure-bodies.tsv) with a caller chain that the script checks: the body has only one caller, a std shim; the shim has only one caller, a lock helper; the helper has only one caller, a counted evm-rpc row (the origin). The closure type is defined at the origin, so its body is evm-rpc code. The helper and shim are generic code of other crates and are not counted. |
+| C `typed-callee` | Not registered, panic Locations only from `/rustc/`, and listed in [typed-callees.tsv](typed-callees.tsv): its only caller is a counted row, and it calls (directly or through a `.got` slot) a registered first-party function with no dependency tag. A generic std or crate instance cannot name that callee except through a type or closure supplied by its caller, so the body is that caller monomorphization. [verify.py](verify.py) checks every condition with GNU objdump and readelf. |
 | C | Not registered, no panic Location, and every caller is in A, B or C (repeated until nothing is added). A windows that owners.tsv proves belong to someone else do not admit callees. |
 | library (not counted) | As C, but with a Location of a vendored or forked crate. |
 | open (not counted) | As C, but with only `/rustc/` Locations, or a proved other owner in owners.tsv. |
@@ -37,12 +38,21 @@ owners-table verdict, and [summary.json](summary.json) holds the totals.
 | B own-location | 15 | 82,642 | 0 |
 | B closure-body | 2 | 15,472 | 0 |
 | C private callee | 12 | 12,223 | 0 |
-| **Counted** | **197** | **300,706** | **168** |
-| library, only evm-rpc callers | 12 | 43,112 | not counted |
-| open | 3 | 4,321 | not counted |
+| C typed callee | 3 | 4,321 | 0 |
+| **Counted** | **200** | **305,027** | **168** |
+| library, only evm-rpc callers | 11 | 40,611 | not counted |
+| open | 0 | 0 | not counted |
 
-`total_function_windows` for evm-rpc is 197. 168 are compared (190,369 B): 10 raw-equal and 158 equal
-outside relocation fields. 29 functions (110,337 B) are not compared; on the third rerun the 6 registered
+`total_function_windows` for evm-rpc is 200. 168 are compared (190,369 B): 10 raw-equal and 158 equal
+outside relocation fields. 32 functions (114,658 B) are not compared. The fifth rerun (main `a6231c7da0`) resolves the
+three `open` rows with the typed-callee rule: 0x16e5ba0 (640 B, FileModTimeTracker reload of EvmRpcConfig: string
+"Error updating FileModTimeTracker for", only caller expensive_call_limiter select 0x175d250, calls
+read_from_file::<EvmRpcConfig> 0x1740070), 0x2a39b80 (1,856 B, only caller eth_getStorageAt handler 0x2a1f3b0; net_utils
+RwLock read with the blocked-writer delay recorder 0x4771f70, then EVM storage_ref 0x43c89a0) and 0x2a3e430 (1,825 B,
+only caller eth_balance handler 0x2a2b890; same lock, then Table<Address, Account>::get 0x3d48970). The library row
+0x17019e0 left the list because main registered it (foundation, vendored-crates). Inference: the two lock bodies are
+closures of the evm_rpc.rs:454 handlers; FileModTimeTracker<T> instances of other types are registered as foundation,
+and this one is counted here like read_from_file::<EvmRpcConfig> 0x1740070 (component evm-rpc). Earlier reruns: on the third rerun the 6 registered
 windows 0x173fb60, 0x1740070, 0x17404d0, 0x1740580, 0x17433f0 and 0x2dd79c0 became compared after the
 catalogue byte-coverage.json listed them. The fourth rerun adds 0x16bff00 (158 B, registered by
 [RE-012 agy transport evmrpc b1](../RE-012-node115-agy-transport-evmrpc-b1/README.md) as an evm-rpc window). Registered windows with a
