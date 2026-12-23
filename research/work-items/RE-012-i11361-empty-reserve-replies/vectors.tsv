@@ -1,0 +1,15 @@
+request	reserve_map	input	result	status	body
+borrowLendReserveState	tree	token 0 of 2	Err 0xf1 subtype 0	500	null
+borrowLendReserveState	tree	token 1 of 2	Err 0xf1 subtype 0	500	null
+borrowLendReserveState	tree	token 2 of 2	Err 0xfa token=2	500	null
+borrowLendReserveState	tree	token 18446744073709551615 of 2	Err 0xfa token=18446744073709551615	500	null
+borrowLendReserveState	tree	token 0 of 0	Err 0xfa token=0	500	null
+allBorrowLendReserveStates	tree	-	Ok	200	[]
+borrowLendUserState	tree	no row	Ok	200	{"tokenToState":[],"health":"healthy","healthFactor":null}
+borrowLendReserveState	deque	token 0 of 2	Err 0xf1 subtype 0	500	null
+borrowLendReserveState	deque	token 1 of 2	Err 0xf1 subtype 0	500	null
+borrowLendReserveState	deque	token 2 of 2	Err 0xfa token=2	500	null
+borrowLendReserveState	deque	token 18446744073709551615 of 2	Err 0xfa token=18446744073709551615	500	null
+borrowLendReserveState	deque	token 0 of 0	Err 0xfa token=0	500	null
+allBorrowLendReserveStates	deque	-	Ok	200	[]
+borrowLendUserState	deque	no row	Ok	200	{"tokenToState":[],"health":"healthy","healthFactor":null}

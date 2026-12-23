@@ -22,14 +22,14 @@ class LibPanicLocations115(unittest.TestCase):
     def test_every_record_raw_equal(self):
         with contextlib.redirect_stdout(io.StringIO()):
             equal, total = P["verify"]()
-        self.assertEqual((equal, total), (1134, 1134))
+        self.assertEqual((equal, total), (757, 757))
 
     def test_counts(self):
         deps = {}
         for r in self.doc["records"]:
             deps[r["dependency"]] = deps.get(r["dependency"], 0) + 1
-        self.assertEqual(deps, {"rust-core": 372, "rust-alloc": 377, "rust-std": 385})
-        self.assertEqual(self.doc["probe_records"], 355)
+        self.assertEqual(deps, {"rust-core": 372, "rust-std": 385})
+        self.assertEqual(self.doc["probe_records"], 289)
 
     def test_shard_matches_records(self):
         ws = self.shard["data_windows"]

@@ -23,6 +23,11 @@ ALIASES = {
 }
 
 
+def WITHDRAWN(shard):
+    """vaults-relro shards: their owner (vaults-lead) is withdrawing every row that doubles a library window."""
+    return "vaults-relro" in shard
+
+
 def kind_of(size, key):
     """(Self, trait, dependency) of a probe vtable from its size and first method symbol."""
     if "convert" in key and size == 88:
@@ -106,7 +111,7 @@ def registry():
     dreg = json.loads((ROOT / "research/data-windows.json").read_bytes())
     ds = list(dreg.get("data_windows", []))
     for s in dreg["shards"]:
-        if s != SHARD:
+        if s != SHARD and not WITHDRAWN(s):
             x = json.loads((ROOT / s).read_bytes())
             ds += x.get("data_windows", x.get("windows", []))
     ds = sorted((d["address"], d["address"] + d["size"], d["id"]) for d in ds if d.get("target") == "node115")

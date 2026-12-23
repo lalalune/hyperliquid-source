@@ -12,7 +12,8 @@
 //! three gas auctions ([`read_gas_auctions`], `RE-012-i11358-state-file-gas-auctions`)
 //! and seven more records and address values ([`read_records`],
 //! `RE-012-i11358-state-file-small-records`) and five address-keyed maps
-//! ([`read_user_maps`], `RE-012-i11358-state-file-address-maps`);
+//! ([`read_user_maps`], `RE-012-i11358-state-file-address-maps`) and four
+//! trackers ([`read_trackers`], `RE-012-i11358-state-file-trackers`);
 //! a value #115 refuses is reported with its field. The other value codecs are not
 //! reconstructed, so a framed file is reported and then refused: no local
 //! state is built from it (`RE-012-i11358-state-file-framing`).
@@ -27,6 +28,7 @@ use node115_abci::state::state_maps::read_user_maps;
 use node115_abci::state::state_records::read_records;
 use node115_abci::state::state_scalars::read_scalars;
 use node115_abci::state::state_times::read_times;
+use node115_abci::state::state_trackers::read_trackers;
 
 /// What a #115 state file contains, as far as this node can read it.
 pub fn frame(path: &Path) -> Result<String, String> {
@@ -53,7 +55,7 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
     let present = |fields: &[Option<&[u8]>]| fields.iter().filter(|f| f.is_some()).count();
     let defaulted = state.defaulted();
     format!(
-        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={} scalars={} times={} guards={} auctions={} records={} maps={}",
+        "#115 state framed: bytes={size} exchange={} fields={}/58 locus={} fields={}/16 ignored_keys={} defaulted={} chain={} trailing={} scalars={} times={} guards={} auctions={} records={} maps={} trackers={}",
         layout(state.exchange.layout),
         present(&state.exchange.fields[1..]),
         layout(state.locus.layout),
@@ -88,6 +90,10 @@ fn summary(state: &StateFile<'_>, size: usize) -> String {
         },
         match read_user_maps(state) {
             Ok(maps) => format!("{}/5", maps.count()),
+            Err((field, error)) => format!("refused:{field}:{error}"),
+        },
+        match read_trackers(state) {
+            Ok(trackers) => format!("{}/4", trackers.count()),
             Err((field, error)) => format!("refused:{field}:{error}"),
         },
     )

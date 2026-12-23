@@ -29,35 +29,43 @@ use super::state_times::{decode_time, parse_time, time_code};
 /// A map keyed by account address.
 pub type UserMap<T> = BTreeMap<User, T>;
 
-/// One `[address, value]` pair, or (`byte`) an element of a bin.
-fn read_pair<T: Value>(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<(User, T), GuardError> {
-    refuse_byte::<T>(byte)?;
-    let (marker, token) = cursor.token()?;
-    match token {
-        Token::Array => {
-            let n = cursor.array_len(marker)?;
-            if n == 0 {
-                return Err(ScalarError::InvalidLength(0).into());
+/// A `[key, value]` pair, or (`byte`) an element of a bin.
+impl<K: Value, V: Value> Value for (K, V) {
+    fn read(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Self, GuardError> {
+        refuse_byte::<Self>(byte)?;
+        let (marker, token) = cursor.token()?;
+        match token {
+            Token::Array => {
+                let n = cursor.array_len(marker)?;
+                if n == 0 {
+                    return Err(ScalarError::InvalidLength(0).into());
+                }
+                let key = K::read(cursor, None)?;
+                if n == 1 {
+                    return Err(ScalarError::InvalidLength(1).into());
+                }
+                let value = V::read(cursor, None)?;
+                if n > 2 {
+                    return Err(ScalarError::LengthMismatch(2).into());
+                }
+                Ok((key, value))
             }
-            let user = User::read(cursor, None)?;
-            if n == 1 {
-                return Err(ScalarError::InvalidLength(1).into());
+            Token::Bin => {
+                let data = body(cursor, marker)?;
+                let byte = |i: usize| {
+                    data.get(i)
+                        .copied()
+                        .ok_or(GuardError::from(ScalarError::InvalidLength(i as u64)))
+                };
+                let key = K::read(cursor, Some(byte(0)?))?;
+                Ok((key, V::read(cursor, Some(byte(1)?))?))
             }
-            let value = T::read(cursor, None)?;
-            if n > 2 {
-                return Err(ScalarError::LengthMismatch(2).into());
-            }
-            Ok((user, value))
+            _ => refuse(cursor, marker, token),
         }
-        Token::Bin => match body(cursor, marker)?.first() {
-            None => Err(ScalarError::InvalidLength(0).into()),
-            Some(&b) => Err(ScalarError::InvalidType(Unexpected::Unsigned(u64::from(b))).into()),
-        },
-        _ => refuse(cursor, marker, token),
     }
 }
 
-impl<T: Value> Value for UserMap<T> {
+impl<K: Value + Ord, V: Value> Value for BTreeMap<K, V> {
     fn read(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Self, GuardError> {
         refuse_byte::<Self>(byte)?;
         let (marker, token) = cursor.token()?;
@@ -66,19 +74,19 @@ impl<T: Value> Value for UserMap<T> {
         match token {
             Token::Map => {
                 for _ in 0..cursor.map_len(marker)? {
-                    let user = User::read(cursor, None)?;
-                    duplicate |= out.insert(user, T::read(cursor, None)?).is_some();
+                    let key = K::read(cursor, None)?;
+                    duplicate |= out.insert(key, V::read(cursor, None)?).is_some();
                 }
             }
             Token::Array => {
                 for _ in 0..cursor.array_len(marker)? {
-                    let (user, value) = read_pair(cursor, None)?;
-                    duplicate |= out.insert(user, value).is_some();
+                    let (key, value) = Value::read(cursor, None)?;
+                    duplicate |= out.insert(key, value).is_some();
                 }
             }
             Token::Bin => {
                 for &b in body(cursor, marker)? {
-                    read_pair::<T>(cursor, Some(b))?;
+                    <(K, V)>::read(cursor, Some(b))?;
                 }
             }
             _ => return refuse(cursor, marker, token),
@@ -116,7 +124,7 @@ impl Value for Wei {
 }
 
 /// A struct read by the shared record rules, in place.
-fn record<G: Guard>(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<G, GuardError> {
+pub(super) fn record<G: Guard>(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<G, GuardError> {
     refuse_byte::<G>(byte)?;
     let (value, used) = decode(&cursor.bytes[cursor.at..])?;
     cursor.at += used;
@@ -189,7 +197,7 @@ pub struct EvmUserState {
 }
 
 /// The clock of an entry that leaves `T` out.
-fn epoch() -> DateTime {
+pub(super) fn epoch() -> DateTime {
     parse_time("1970-01-01T00:00:00").expect("a valid time")
 }
 
@@ -395,7 +403,7 @@ pub struct UserMaps {
 /// The `Exchange` indices of [`UserMaps`], in file order.
 pub const EXCHANGE_USER_MAPS: [usize; 5] = [19, 21, 34, 40, 49];
 
-fn hex(bytes: &[u8]) -> String {
+pub(super) fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
@@ -407,7 +415,7 @@ fn map_code<T>(map: &UserMap<T>, value: impl Fn(&T) -> String) -> String {
     format!("map:{}:{}", rows.len(), rows.join(","))
 }
 
-fn clock_code(t: &DateTime) -> String {
+pub(super) fn clock_code(t: &DateTime) -> String {
     time_code(t)["time:".len()..].to_owned()
 }
 
