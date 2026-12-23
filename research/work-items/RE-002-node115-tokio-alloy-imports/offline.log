@@ -1,0 +1,23 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.14.10 pyelftools 0.33 Capstone 5.0.7
+GNU readelf (GNU Binutils) 2.47
+Two clean builds C and D produced identical ThinLTO objects, combined objects and inputs.json
+bytes 1.11.1 limit200 direct 1389 shared helper 1386
+bytes 1.11.1 default direct 1253 shared helper 1250
+bytes 1.12.1 limit200 direct 1389 shared helper 1386
+bytes 1.12.1 default direct 1253 shared helper 1250
+bytes 1.12.2 limit200 direct 1286 shared helper 1283
+bytes 1.12.2 default direct 1213 shared helper 1210
+Confirmed 10 helper comparisons at 8 sites
+Verified four EIP-4844 OnceLock caller edges without credit
+0x172e280 AUTH_LEFT 1253 of 1389 raw, 36 unresolved fields
+0x29890a0 AUTH_SOLO 1249 of 1389 raw, 36 unresolved fields
+0x59fb2b0 AUTH_RIGHT 1276 of 1389 raw, 36 unresolved fields
+0x2987e90 BLOB_FIRST 1246 of 1386 raw, 36 unresolved fields
+0x59fad40 BLOB_SECOND 1272 of 1386 raw, 36 unresolved fields
+Raw agreement 6296 of 6939
+Same-size FDEs {1389: 8, 1386: 12} and 45 slots on each of three BufMut tables
+Rejected 6219 literal mutations, 180 field omissions, five shifts and five wrong transaction types
+bodies.bin 3618fa1d696482437aa74a75c045c4aa6357fd546f6cc7bfc05ff67525005f68
+records.json c62999c91df7f0b2b72947c14c766c8d6c8f5125bd5adc5d8fcfdc81acbf7fe3
+local.json 564579828f508317ce2248f152b91cc33bcacb31aae4a3c57e9ea79ed02bea66

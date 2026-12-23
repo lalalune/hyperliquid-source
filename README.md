@@ -75,7 +75,7 @@ masking linked addresses. Another 6.5 MB is not yet assigned to a module or a ma
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **83%** | 326 of 358 | 418 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **83%** | 597 of 643 | 1,264 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **83%** | 125 of 145 | 115 KB |
-| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **82%** | 676 of 727 | 820 KB |
+| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **83%** | 679 of 727 | 820 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **77%** | 235 of 252 | 158 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **76%** | 2,363 of 2,459 | 1,257 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **76%** | 1,453 of 1,585 | 2,382 KB |

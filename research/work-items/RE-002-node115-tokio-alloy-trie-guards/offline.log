@@ -1,0 +1,84 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU readelf (GNU Binutils) 2.47
+Python 3.14.10 pyelftools 0.33 Capstone 5.0.7
+Fresh offline Cargo target c1 and isolated Cargo home
+   Compiling bytes v1.11.1
+   Compiling hashbrown v0.17.2
+   Compiling alloy-primitives v1.6.1
+   Compiling nybbles v0.4.8
+   Compiling alloy-trie v0.9.5
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 5m 11s
+compare.py c1
+22 bytes, 60 same-size FDEs, hits 0x1453580
+21 bytes, 234 same-size FDEs, hits 0x1434b30 0x1447580
+0x1453580 22 / 22 raw, 0 open fields, parent 0x14536c0
+0x1434b30 17 / 21 raw, 1 open fields, parent 0x1434c70
+0x1447580 17 / 21 raw, 1 open fields, parent 0x14476c0
+Direct driver control, proof unchanged, Arc callback and parent 20 1795
+Rejected 56 literal flips, two field omissions, three shifts and five redirected operands
+51779cfde4dbf61449c4ef820f714d6c40f18c6e17ca7fc94992c9312f55972e records.json
+deb188aeba26d759c1086cc92aa42d03c24b913c2a7bc03c377de2153ed1fee4 bodies.bin
+Fresh offline Cargo target d1 and isolated Cargo home
+   Compiling bytes v1.11.1
+   Compiling hashbrown v0.17.2
+   Compiling alloy-primitives v1.6.1
+   Compiling nybbles v0.4.8
+   Compiling alloy-trie v0.9.5
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 4m 07s
+compare.py d1
+22 bytes, 60 same-size FDEs, hits 0x1453580
+21 bytes, 234 same-size FDEs, hits 0x1434b30 0x1447580
+0x1453580 22 / 22 raw, 0 open fields, parent 0x14536c0
+0x1434b30 17 / 21 raw, 1 open fields, parent 0x1434c70
+0x1447580 17 / 21 raw, 1 open fields, parent 0x14476c0
+Direct driver control, proof unchanged, Arc callback and parent 20 1795
+Rejected 56 literal flips, two field omissions, three shifts and five redirected operands
+51779cfde4dbf61449c4ef820f714d6c40f18c6e17ca7fc94992c9312f55972e records.json
+deb188aeba26d759c1086cc92aa42d03c24b913c2a7bc03c377de2153ed1fee4 bodies.bin
+Compiler symbol observations, object names shortened in this local log only
+trie_guards 13
+trie_guards-55a551a4947f080c.alloy_trie-d75e08cda0c0bc _ZN4core3ops8function6FnOnce9call_once17hfd607704f0e87e87E 22 b57a5ba47542325cabec21aa754b38ea1b246cc16600aaebc4fe4be01991c668 0
+hits 60 ['0x1453580']
+trie_guards-55a551a4947f080c.alloy_trie-d75e08cda0c0bc _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h647 1664 fedb1d10075b07f6a077ef375caee2102db703e961c44a941b19b10cbf90af60 19
+{'offset': 968, 'width': 4, 'kind': 2, 'addend': -4, 'symbol': '.text._ZN4core3ops8function6FnOnce9call_once17hfd607704f0e87e87E'}
+trie_guards-55a551a4947f080c.alloy_trie-d75e08cda0c0bc _ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6insert17h2ed67 771 60cc6c2861ab3dc1c65df63bacb9c7229210a08ebe92056547c32684de0c90c1 6
+{'offset': 695, 'width': 4, 'kind': 9, 'addend': -4, 'symbol': '_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h6474c7ade5aaf58eE'}
+trie_guards-55a551a4947f080c.trie_guards-1cb39c78b67f2 _ZN4core3ops8function6FnOnce9call_once17h84437cddbd712e4fE 21 f046f8215418a18d5c5af0869f32d993091eeafab7c272442889ff6f44c6845c 1
+{'offset': 16, 'width': 4, 'kind': 9, 'addend': -4, 'symbol': '_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hce6ef123069ed751E'}
+hits 234 ['0x1434b30', '0x1447580']
+trie_guards-55a551a4947f080c.trie_guards-1cb39c78b67f2 _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h0fb 1848 63b81e2badb953752e268750621eb24d5008a8762decf6e6c89aacf9dfd77f6c 18
+{'offset': 984, 'width': 4, 'kind': 2, 'addend': -4, 'symbol': '.text._ZN4core3ops8function6FnOnce9call_once17h84437cddbd712e4fE'}
+trie_guards-55a551a4947f080c.trie_guards-1cb39c78b67f2 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hce6ef123069ed751E 61 111d47cd2a1c000772b02ab3ba2a9edc258ed772e5ac5f0017f6e083b72ed401 2
+9 25 _rjem_sdallocx 0x64df4a0 0x635de30
+9 55 _rjem_sdallocx 0x64df4a0 0x635de30
+9 25 _rjem_sdallocx 0x64df4a0 0x635de30
+9 55 _rjem_sdallocx 0x64df4a0 0x635de30
+direct 13
+direct-d439cc5a6c9aeb8b.alloy_trie-d75e08cda0c0bc0f.al _ZN4core3ops8function6FnOnce9call_once17hfd607704f0e87e87E 22 b57a5ba47542325cabec21aa754b38ea1b246cc16600aaebc4fe4be01991c668 0
+hits 60 ['0x1453580']
+direct-d439cc5a6c9aeb8b.alloy_trie-d75e08cda0c0bc0f.al _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h647 1664 fedb1d10075b07f6a077ef375caee2102db703e961c44a941b19b10cbf90af60 19
+{'offset': 968, 'width': 4, 'kind': 2, 'addend': -4, 'symbol': '.text._ZN4core3ops8function6FnOnce9call_once17hfd607704f0e87e87E'}
+direct-d439cc5a6c9aeb8b.alloy_trie-d75e08cda0c0bc0f.al _ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6insert17h2ed67 771 60cc6c2861ab3dc1c65df63bacb9c7229210a08ebe92056547c32684de0c90c1 6
+{'offset': 695, 'width': 4, 'kind': 9, 'addend': -4, 'symbol': '_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h6474c7ade5aaf58eE'}
+direct-d439cc5a6c9aeb8b.direct.5ad21310811fe2af-cgu.01 _ZN4core3ops8function6FnOnce9call_once17hd6e657cc08600efeE 20 c610cd5cfb8a2f34e83a7011d49736518e3b062eff0239542db20303f09367b7 1
+{'offset': 15, 'width': 4, 'kind': 4, 'addend': -4, 'symbol': '_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h198dedeaab751977E'}
+direct-d439cc5a6c9aeb8b.direct.5ad21310811fe2af-cgu.01 _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17ha97 1795 4b78907b99a4fe8cd7424610875d4eaa346280d4706d75edbc5278a0fd81334a 18
+{'offset': 968, 'width': 4, 'kind': 2, 'addend': -4, 'symbol': '.text._ZN4core3ops8function6FnOnce9call_once17hd6e657cc08600efeE'}
+direct-d439cc5a6c9aeb8b.direct.5ad21310811fe2af-cgu.06 _ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6insert17h1985e 771 58ca60b88611dee35a4e1aac87ac43bef1c0f9363f3a1ba3e76d64149b308dcc 7
+{'offset': 705, 'width': 4, 'kind': 4, 'addend': -4, 'symbol': '_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17ha971af7ad6154fe2E.llvm.10782767893700076130'}
+{'offset': 753, 'width': 4, 'kind': 4, 'addend': -4, 'symbol': '_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h198dedeaab751977E'}
+direct-d439cc5a6c9aeb8b.direct.5ad21310811fe2af-cgu.15 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h198dedeaab751977E 61 111d47cd2a1c000772b02ab3ba2a9edc258ed772e5ac5f0017f6e083b72ed401 2
+9 25 _rjem_sdallocx 0x64df4a0 0x635de30
+9 55 _rjem_sdallocx 0x64df4a0 0x635de30
+9 25 _rjem_sdallocx 0x64df4a0 0x635de30
+9 55 _rjem_sdallocx 0x64df4a0 0x635de30
