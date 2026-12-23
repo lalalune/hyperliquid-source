@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3915-spotloop-594aac0",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 93629120,
+      "end": 93629315,
+      "label": "Spot maker result cleanup, optional 648-byte fill and rejection",
+      "source_kind": "Independent Rust 1.95.0, two clean ThinLTO builds",
+      "target_body_sha256": "cf2584c849617fddde1db14dc5f08e1bb0a5c031f197c1f8612a99c5ad23a064",
+      "evidence": "research/work-items/RE-006-i3915-spotloop/release.json",
+      "boundary_basis": "Complete FDE, checked engine callers and whole STT_FUNC",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-spotloop/release.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 195,
+        "body_sha256": "260a15387a0f28b8c38e91992ba4c1342e272dfb730370669922d4a7e947be1a"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-spotloop/release.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-core"
+    }
+  ]
+}
