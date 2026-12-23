@@ -30,21 +30,24 @@ entries at obj + 0xad8, each entry holding an 8-byte element-pointer
 array in its first two qwords (begin, end); the third qword is never
 read. Count <= 0 returns at once with no predicate call.
 
-Phase 1 (forward): groups in order, element pointers in order. A
-predicate-false element is skipped with no accumulator call and no
-virtual-chain call. A match is accumulated into the block at
-obj + 0x40 (the leaf's base), then the virtual chain runs. A result of
-0x400000 (the sentinel) continues the scan; any other result increments
-the special count, and the 20th such result breaks out of both loops
-into phase 2 at once. Exhausting all groups falls through into phase 2
-the same way.
+Phase 1 (forward): groups in order, element pointers in order. The
+predicate return value is tested at byte width (`test %al,%al` at
+0x5f773b3): a predicate-false element (low byte 0) is skipped with no
+accumulator call and no virtual-chain call. A match is accumulated into
+the block at obj + 0x40 (the leaf's base), then the virtual chain runs.
+A result of 0x400000 (the sentinel) continues the scan; any other result
+increments the special count, and the 20th such result breaks out of
+both loops into phase 2 at once. Exhausting all groups falls through
+into phase 2 the same way.
 
 Phase 2 (reverse): entered after phase 1 however it ended. It returns
 at once when the accumulated base + 0xf98 counter (obj + 0xfd8) is
 nonzero. Otherwise groups run from last to first, element pointers
-from last to first; a match is accumulated, and after every element
-step a nonzero base + 0xf98 counter ends phase 2 entirely. An empty
-group contributes nothing.
+from last to first; the predicate return is again tested on `%al`
+(0x5f774f2), a match reloads the element pointer from the group entry
+(0x5f774f6..0x5f77504) before calling the accumulator (0x5f77508), and
+after every element step a nonzero base + 0xf98 counter ends phase 2
+entirely. An empty group contributes nothing.
 
 The leaf (base, element), all wrapping 64-bit arithmetic, no calls,
 no return value: base + 0xf88 += element + 0x10; base + 0xf90 +=
