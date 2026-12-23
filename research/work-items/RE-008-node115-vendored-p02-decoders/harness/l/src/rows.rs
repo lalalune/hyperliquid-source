@@ -33,12 +33,35 @@ any_order!(votes::VoteGlobalAction, votes::ValidatorL1VoteAction);
     pub k: oracle_hip3::Clearinghouse, pub l: spot_evm::SpotClearinghouse, pub m: oracle_hip3::OutcomeTracker, pub n: PendingWithdrawals,
     pub o: VoteTrackerInner<NoopHardQuorumPolicy, H160, (), H160, NoVoter, Time>, pub p: RawTracker<ColdHardQuorumPolicy, (), votes::VoteGlobalAction, User, User, Signature>,
 }
+/// Per-validator tracker of L1 votes: the text "struct ValidatorL1VoteTracker with 4 elements" and the field names
+/// prune_bucket_guard, at2, active and hc are in #115. The two fields of the hard policy are not named in #115; ours.
+#[derive(De)] pub struct ValidatorHardPolicy { pub q: f64, pub i: f64 }
+#[derive(De)] pub struct ValidatorL1VoteTracker {
+    pub prune_bucket_guard: BucketGuard, #[serde(default)] pub at2: L1Map<votes::ValidatorL1VoteAction, ActionTracker>, pub active: bool, pub hc: ValidatorHardPolicy,
+}
+/// Delayed actions: the record and its six field names are those read by #115 (see RE-002-node115-serde-family-b).
+/// The element of delayed_actions is a stand-in here; the sequence reader of the parent only sees the record size.
+#[derive(De)] pub struct ActionDelayer {
+    pub delayed_actions: L1Map<Time, Vec<serde::de::IgnoredAny>>, pub user_to_n_delayed_actions: L1Map<User, usize>, #[serde(default)] pub ldb: L1Map<User, Time>,
+    pub n_total_delayed_actions: usize, pub max_n_delayed_actions: usize, #[serde(default = "unit_scale")] pub delay_scale: f64,
+}
+fn unit_scale() -> f64 { 1.0 }
+/// The same records in a longer parent, where the sequence reader keeps each field's reader out of line.
+#[derive(De)] pub struct ExchangeTail {
+    pub h: trackers::FeeTracker, pub i: trackers::AgentTracker, pub j: exch::CloidTracker, pub k: oracle_hip3::Clearinghouse, pub l: spot_evm::SpotClearinghouse,
+    pub m: oracle_hip3::OutcomeTracker, pub n: PendingWithdrawals, pub p: RawTracker<ColdHardQuorumPolicy, (), votes::VoteGlobalAction, User, User, Signature>,
+    pub a: HashSignatureTracker<L1Hash>, pub b: HashSignatureTracker<AbciDigest>, pub c: bridge::Bridge2, pub d: CStaking, pub e: staking::Staking,
+    pub f: exch::SubAccountTracker, pub q: records::Hip3Limits, pub r: book::TwapTracker<book::PerpMarket>, pub s: exch::BucketLimits, pub t: exch::ExchangeCounters,
+    pub u: ValidatorL1VoteTracker, pub v: Option<Duration>, pub w: oracle_hip3::ValidatorL1StreamTracker, pub x: ActionDelayer,
+}
 #[derive(De)] pub struct SmallParts { pub a: Szi, pub b: book::Side, pub c: exch::BackstopLiquidator, pub d: Px, pub e: Duration, pub f: Oid, pub g: oracle_hip3::MainOrHip3, pub h: book::FeeUserState }
 
 pub fn run(b: &[u8]) {
-    use_it::<ExchangeParts>(b); use_it::<Vec<ExchangeParts>>(b);
+    use_it::<ExchangeParts>(b); use_it::<Vec<ExchangeParts>>(b); use_it::<ExchangeTail>(b);
     use_it::<SmallParts>(b); use_it::<Vec<SmallParts>>(b);
     use_it::<RawTracker<ColdHardQuorumPolicy, (), votes::VoteGlobalAction, User, User, Signature>>(b);
+    // A second instance gives the field reader of RawSignatureTracker a second caller, as the trackers of #115 do.
+    use_it::<RawTracker<ColdHardQuorumPolicy, UserNonce, Hash32, Validator, NoVoter, ()>>(b);
     use_it::<L1Map<votes::ValidatorL1VoteAction, ActionTracker>>(b);
     use_it::<L1Map<L1TxHash, Proposal>>(b);
     use_it::<L1Map<CValidator, PublisherVisorVersionReport>>(b);
