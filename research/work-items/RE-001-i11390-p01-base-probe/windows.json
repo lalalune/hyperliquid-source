@@ -129,6 +129,113 @@
      "field_target": 104794704
     }
    ]
+  },
+  {
+   "id": "node115-p01probe-1537f70",
+   "start": 22249328,
+   "end": 22249553,
+   "symbol": "_ZN4core3ptr242drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$u8$C$alloc..boxed..Box$LT$dyn$u20$core..any..Any$u2b$core..marker..Send$GT$$C$alloc..alloc..Global$GT$$GT$17h114b09d26a087127E",
+   "demangled": "core::ptr::drop_in_place<<alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop::DropGuard<u8,alloc::boxed::Box<dyn core::any::Any+core::marker::Send>,alloc::alloc::Global>>",
+   "source_offset": 340,
+   "source_body_sha256": "b9ed99c3803a6f66f7bb29a97eed04cee53f4e57da2d4c224a52f504e59f350a",
+   "target_body_sha256": "d01645fe60547dee381ca0daa91af5bbea91728299ebf4f4d267cf7f33facfd7",
+   "comparison": {
+    "bytes": 225,
+    "raw_equal_bytes": 209,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 205,
+    "equal_non_relocation_bytes": 205,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     24,
+     25,
+     45,
+     46,
+     47,
+     48,
+     71,
+     72,
+     213,
+     214,
+     215,
+     216,
+     221,
+     222,
+     223,
+     224
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 45,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 71,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 213,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 221,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 24,
+     "outcome": "equal",
+     "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hef7adcd2f3266618E",
+     "field_target": 22267312
+    },
+    {
+     "offset": 45,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 71,
+     "outcome": "equal",
+     "detail": "callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hef7adcd2f3266618E",
+     "field_target": 22267312
+    },
+    {
+     "offset": 213,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 221,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ]
   }
  ],
  "negative_controls": [
