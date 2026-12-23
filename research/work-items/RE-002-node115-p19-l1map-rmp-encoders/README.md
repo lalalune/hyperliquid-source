@@ -14,12 +14,15 @@ value types? RE-005-node115-wave20-rmp-serde-c-census lists the 1,321 and 1,337 
 
 ## Result
 
-Counts from `census.py --verify` (see `offline.log`): 24 windows, 42,744 bytes, 40,765 raw-equal bytes, 2,260 bytes of relocation fields, 19 distinct compiled bodies, and no other differing byte. Callee roles against registered labels: 141 same, 1 unregistered.
+Counts from `census.py --verify` (see `offline.log`): 27 windows, 44,553 bytes, 42,459 raw-equal bytes, 2,392 bytes of relocation fields, 20 distinct compiled bodies, and no other differing byte. Callee roles against registered labels: 153 same, 1 unregistered.
 
 ## Method
 
 - `harness/` holds an independently written `L1Map` and key and value types. Each small crate (`e0` to `g5`, `g7`, `g8`) instantiates one group.
 - Build: rustc 1.95.0, opt-level 3, overflow checks, ThinLTO, jemalloc, 16 codegen units, `RUSTFLAGS="-C save-temps"`.
+- rmp 0.8.15 from `src/node-runtime/vendor` (a `[patch.crates-io]` entry). The build of commit 0716931ec9 used rmp 0.8.14
+  from the registry; both builds give all 19 earlier bodies, and only the 0.8.15 build gives the three 603-byte
+  `(T0, T1)::serialize` bodies at `0x2289b50`, `0x41bf8e0` and `0x531b8b0` (one shape, three copies).
 - `census.py` compares every compiled rmp-serde or serde_core function of at least 200 bytes with every complete, unregistered
   node 115 function of the same length. All bytes outside the compiler relocation fields must be equal.
 - Relocation fields stay as the compiler wrote them. No operand value is copied from the target.
@@ -79,6 +82,6 @@ Counts from `census.py --verify` (see `offline.log`): 24 windows, 42,744 bytes, 
 
 ## Next
 
-The four second copies named above: build the `g9` types with rmp 0.8.15 in a harness whose encoders are not
-compiled next to the allocator shim, and compare the config-load order. Slices of enums (`0x5298230`), nested maps (`0x52866d0`) and the 638-byte sequence writer `0x52af290`, which
+The four second copies named above: the `g9` shard with rmp 0.8.15 still gives the shorter bodies, so find what
+makes the target inline the value flush and keep the config loads after the allocation call. Slices of enums (`0x5298230`), nested maps (`0x52866d0`) and the 638-byte sequence writer `0x52af290`, which
 differs from the closest harness body only in register allocation around a packed config load.
