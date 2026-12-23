@@ -20,7 +20,7 @@ fn both_routes_snapshot_unique_unsigned_ids_then_trailing_call() {
         tail: [0; 3],
     });
     let orders = Orders {
-        opaque: [0; 4],
+        first: Default::default(),
         indices: (0..6).collect(),
         additional: Additional::Tree(
             [
@@ -78,7 +78,7 @@ fn misses_skip_even_the_trailing_call() {
     }
     for count in [0, 1, 20, 21, 65] {
         let orders = Orders {
-            opaque: [0; 4],
+            first: Default::default(),
             indices: Default::default(),
             additional: Additional::Deque(
                 (0..count)
