@@ -14,6 +14,7 @@
 //! and, for the recorder, `.../ledger-recorder-emulation/`.
 
 mod epoch;
+pub use epoch::withdrawal_signer_image;
 
 use std::fmt;
 
