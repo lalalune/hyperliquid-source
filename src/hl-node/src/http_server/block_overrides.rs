@@ -17,7 +17,7 @@ use serde::de::{self, Deserializer, SeqAccess, Visitor};
 use serde::Deserialize;
 
 /// Unsigned 256-bit quantity.
-struct Quantity(U256);
+pub(super) struct Quantity(pub(super) U256);
 
 impl<'de> Deserialize<'de> for Quantity {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
@@ -49,7 +49,7 @@ impl<'de> Deserialize<'de> for Quantity {
 }
 
 /// Quantity that must fit 64 bits.
-struct Quantity64(u64);
+pub(super) struct Quantity64(pub(super) u64);
 
 impl<'de> Deserialize<'de> for Quantity64 {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
@@ -59,7 +59,8 @@ impl<'de> Deserialize<'de> for Quantity64 {
 }
 
 /// `N` bytes as hex text of that exact length with an optional `0x`, or as a JSON array.
-struct Fixed<const N: usize>([u8; N]);
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) struct Fixed<const N: usize>(pub(super) [u8; N]);
 
 impl<'de, const N: usize> Deserialize<'de> for Fixed<N> {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {

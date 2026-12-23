@@ -12,6 +12,8 @@
 //! - The block argument is decoded and then ignored, and the block environment is that of the
 //!   next big block with the `eth_call` block overrides applied (`0x433dc40`, `0x2a098b0`,
 //!   `RE-012-i11361-simulation-context`).
+//! - The state overrides are applied to that state before anything reads it (`0x2a2ffe0`,
+//!   `RE-012-i11361-state-overrides`).
 //! - Mode-13 intrinsic gas and EIP-7623 calldata floor (`evm::gas::{compute_mode13_gas,
 //!   admit_mode13_gas}`).
 //! - Standard + HyperEVM read precompiles (`evm::HyperEvmPrecompiles`): supports
@@ -45,13 +47,13 @@ use evm_rpc::parse_block_id_text;
 use node115_base::address_text::parse_address20;
 use serde::de::{self, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde::Deserialize;
-use serde_json::Value;
 
 use crate::engine::{NodeEngine, format_hex_20, parse_hex_32};
 
 use super::block_overrides::BlockOverrides;
 use super::gas_search::{self, Trial};
 use super::rpc_params::{self, RpcError};
+use super::state_overrides::{OverrideError, StateOverlay, StateOverrides};
 
 /// `#115` `eth_call` / `eth_estimateGas` upper gas cap (`0x2a09b53` = `30_000_000`).
 const CALL_GAS_CAP: u64 = BIG_BLOCK_GAS_LIMIT;
@@ -70,11 +72,17 @@ struct EngineEvmDb<'a> {
     kv_codes: RefCell<BTreeMap<B256, Vec<u8>>>,
     /// Block hashes given by the block overrides; #115 puts them in the database cache.
     block_hashes: BTreeMap<u64, B256>,
+    overlay: StateOverlay,
 }
 
 impl<'a> EngineEvmDb<'a> {
     fn new(engine: &'a NodeEngine) -> Self {
-        Self { engine, kv_codes: RefCell::new(BTreeMap::new()), block_hashes: BTreeMap::new() }
+        Self {
+            engine,
+            kv_codes: RefCell::new(BTreeMap::new()),
+            block_hashes: BTreeMap::new(),
+            overlay: StateOverlay::default(),
+        }
     }
 
     fn kv_code(&self, address: &Address) -> Option<&'a [u8]> {
@@ -87,6 +95,9 @@ impl<'a> EngineEvmDb<'a> {
 
 impl EvmDatabase for EngineEvmDb<'_> {
     fn basic(&self, address: &Address) -> Option<AccountInfo> {
+        if let Some(account) = self.overlay.accounts.get(address) {
+            return Some(account.info.clone());
+        }
         let base = EvmDatabase::basic(self.engine.evm_state(), address);
         let Some(kv_bytes) = self.kv_code(address) else {
             return base;
@@ -115,6 +126,9 @@ impl EvmDatabase for EngineEvmDb<'_> {
         if *code_hash == KECCAK_EMPTY || *code_hash == [0u8; 32] {
             return Vec::new();
         }
+        if let Some(code) = self.overlay.codes.get(code_hash) {
+            return code.clone();
+        }
         if let Some(code) = self.kv_codes.borrow().get(code_hash) {
             return code.clone();
         }
@@ -122,6 +136,10 @@ impl EvmDatabase for EngineEvmDb<'_> {
     }
 
     fn storage(&self, address: &Address, slot: &U256) -> U256 {
+        let account = self.overlay.accounts.get(address);
+        if let Some(value) = account.and_then(|account| account.slot(slot)) {
+            return value;
+        }
         let bytes = self
             .engine
             .evm_storage_slot(*address, slot.to_be_bytes())
@@ -214,7 +232,7 @@ struct RawBlockObject {
 struct RawSimFields {
     request: RawCallRequest,
     block_id: Option<RawBlockParam>,
-    state_overrides: Option<Value>,
+    state_overrides: Option<StateOverrides>,
     block_overrides: Option<BlockOverrides>,
 }
 
@@ -244,7 +262,7 @@ impl<'de, const MAX_ARGS: usize> de::DeserializeSeed<'de> for SimParamsSeed<MAX_
                 };
                 let request = first.ok_or_else(|| de::Error::custom("null request"))?;
                 let block_id = seq.next_element::<Option<RawBlockParam>>()?.flatten();
-                let state_overrides = seq.next_element::<Option<Value>>()?.flatten();
+                let state_overrides = seq.next_element::<Option<StateOverrides>>()?.flatten();
                 let block_overrides = if MAX_ARGS >= 4 {
                     seq.next_element::<Option<BlockOverrides>>()?.flatten()
                 } else {
@@ -264,7 +282,7 @@ impl<'de, const MAX_ARGS: usize> de::DeserializeSeed<'de> for SimParamsSeed<MAX_
             fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
                 let mut request: Option<RawCallRequest> = None;
                 let mut block_id: Option<Option<RawBlockParam>> = None;
-                let mut state_overrides: Option<Option<Value>> = None;
+                let mut state_overrides: Option<Option<StateOverrides>> = None;
                 let mut block_overrides: Option<Option<BlockOverrides>> = None;
 
                 while let Some(key) = map.next_key::<String>()? {
@@ -332,7 +350,7 @@ pub(super) struct ParsedSimulation {
     chain_id: Option<u64>,
     access_list: Vec<AccessListItem>,
     block_overrides: BlockOverrides,
-    has_state_overrides: bool,
+    state_overrides: StateOverrides,
 }
 
 pub(super) fn parse_call_params(raw: Option<&[u8]>) -> Result<ParsedSimulation, RpcError> {
@@ -447,8 +465,6 @@ fn parse_sim_params<const MAX_ARGS: usize>(
         }
     }
 
-    let has_state_overrides = validate_override_object(state_overrides.as_ref())?;
-
     Ok(ParsedSimulation {
         method,
         caller,
@@ -462,16 +478,8 @@ fn parse_sim_params<const MAX_ARGS: usize>(
         chain_id,
         access_list,
         block_overrides: block_overrides.unwrap_or_default(),
-        has_state_overrides,
+        state_overrides: state_overrides.unwrap_or_default(),
     })
-}
-
-fn validate_override_object(value: Option<&Value>) -> Result<bool, RpcError> {
-    match value {
-        None | Some(Value::Null) => Ok(false),
-        Some(Value::Object(map)) => Ok(!map.is_empty()),
-        Some(_) => Err(RpcError::InvalidParams),
-    }
 }
 
 fn parse_hex_u64(text: &str) -> Result<u64, RpcError> {
@@ -546,9 +554,11 @@ impl ParsedSimulation {
         {
             return Err(RpcError::InvalidParams);
         }
-        if self.has_state_overrides {
-            return Err(RpcError::Unavailable(self.method));
-        }
+        let mut db = EngineEvmDb::new(engine);
+        db.overlay = self.state_overrides.apply(&db).map_err(|error| match error {
+            OverrideError::Invalid(text) => RpcError::InvalidOverride(text),
+            OverrideError::Delegation => RpcError::Unavailable(self.method),
+        })?;
 
         let is_create = self.kind == TxKind::Create;
         if is_create && self.data.len() > MAX_INITCODE_SIZE {
@@ -576,7 +586,6 @@ impl ParsedSimulation {
             blob_base_fee: U256::ONE,
             spec: HyperEvmSpecId::Prague,
         };
-        let mut db = EngineEvmDb::new(engine);
         db.block_hashes =
             self.block_overrides.apply(&mut block).ok_or(RpcError::Unavailable(self.method))?;
         let (base_fee, block_gas) = (block.base_fee, block.gas_limit);
@@ -891,6 +900,8 @@ fn halt_message(halt: Halt) -> String {
 
 #[cfg(test)]
 mod tests {
+    use serde_json::Value;
+
     use super::*;
 
     const HALTS: &str =

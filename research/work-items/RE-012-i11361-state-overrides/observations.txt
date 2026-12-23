@@ -1,0 +1,22 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# reader
+102 texts through 0x22a9ef0, 51 refused (reader-vectors.tsv)
+# apply
+150 cases through 0x2a2ffe0 with the cache functions 0x294e890 and 0x2950340 (apply-vectors.tsv), 36 refused, results ['both', 'invalid', 'ok', 'unsupported']
+movePrecompileToAddress: same cache as an override without fields
+# adapters
+eth_call 0x2a098b0: cache, environment, state overrides, transaction
+  "code":"0xef0100": -32602 Invalid bytecode: Eip7702 is not 23 bytes long
+  "code":"0xef01010102030405060708090a0b0c0d0e0f1011121314": -32602 Invalid bytecode: Unsupported Eip7702 version.
+  "state":{},"stateDiff":{}: -32602 account 0xabcdef09090909090909090909090909090909fe has both 'state' and 'stateDiff'
+eth_estimateGas 0x2a07040: environment, cache, state overrides, transaction
+  "code":"0xef0100": -32602 Invalid bytecode: Eip7702 is not 23 bytes long
+  "code":"0xef01010102030405060708090a0b0c0d0e0f1011121314": -32602 Invalid bytecode: Unsupported Eip7702 version.
+  "state":{},"stateDiff":{}: -32602 account 0xabcdef09090909090909090909090909090909fe has both 'state' and 'stateDiff'
+# controls
+control reader key nonc -> nonb: vectors differ
+control status touched -> none: vectors differ
+control empty account with new slots: created -> touched only: vectors differ
+control delegation version 0 -> 1: vectors differ
+control delegation length 23 -> 24: vectors differ
+control commit: storage cleared state 2 -> 1: vectors differ
