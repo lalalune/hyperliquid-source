@@ -46,6 +46,13 @@ class MakefileSetupPythonDepsTests(unittest.TestCase):
         self.assertIn('pip install', recipe)
         for pin in pins:
             self.assertIn(pin, recipe)
+        # Deps must stay scoped to the repo-local venv: installing with
+        # --user/--break-system-packages mutates the contributor's shared
+        # user site and bypasses the externally-managed guard.
+        self.assertIn('-m venv .venv', recipe)
+        self.assertIn('.venv/bin/python -m pip install', recipe)
+        self.assertNotIn('--break-system-packages', recipe)
+        self.assertNotIn('--user', recipe)
 
 
 if __name__ == '__main__':
