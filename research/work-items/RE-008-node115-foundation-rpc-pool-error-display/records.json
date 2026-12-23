@@ -1,0 +1,225 @@
+{
+ "records": [
+  {
+   "bindings": [
+    {
+     "arms": [
+      36,
+      361,
+      218,
+      247,
+      75,
+      390,
+      440,
+      276,
+      498,
+      133,
+      469,
+      65,
+      104,
+      419
+     ],
+     "offset": 23,
+     "role": "jump-table",
+     "target_table": 9703180
+    },
+    {
+     "offset": 50,
+     "role": "literal",
+     "text": "already known"
+    },
+    {
+     "offset": 71,
+     "role": "got-jmp",
+     "target_slot": 105824856
+    },
+    {
+     "offset": 89,
+     "role": "literal",
+     "text": "replacement transaction underpriced"
+    },
+    {
+     "offset": 118,
+     "role": "literal",
+     "text": "address already reserved"
+    },
+    {
+     "offset": 164,
+     "role": "fmt-fn",
+     "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h100b9f4e26ec9aadE",
+     "target": 96318880
+    },
+    {
+     "offset": 198,
+     "role": "template",
+     "text": "oversized data: transaction size {}, limit {}"
+    },
+    {
+     "offset": 209,
+     "role": "got-call",
+     "target_slot": 105772784
+    },
+    {
+     "offset": 232,
+     "role": "literal",
+     "text": "transaction underpriced"
+    },
+    {
+     "offset": 261,
+     "role": "literal",
+     "text": "txpool is full"
+    },
+    {
+     "offset": 307,
+     "role": "fmt-fn",
+     "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hd6fc367ed3fc93dfE",
+     "target": 96319184
+    },
+    {
+     "offset": 341,
+     "role": "template",
+     "text": "tx fee ({} wei) exceeds the configured cap ({} wei)"
+    },
+    {
+     "offset": 352,
+     "role": "got-call",
+     "target_slot": 105772784
+    },
+    {
+     "offset": 375,
+     "role": "literal",
+     "text": "invalid sender"
+    },
+    {
+     "offset": 404,
+     "role": "literal",
+     "text": "exceeds block gas limit"
+    },
+    {
+     "offset": 454,
+     "role": "literal",
+     "text": "exceeds max transaction gas limit"
+    },
+    {
+     "offset": 483,
+     "role": "literal",
+     "text": "max initcode size exceeded"
+    },
+    {
+     "offset": 512,
+     "role": "literal",
+     "text": "negative value"
+    }
+   ],
+   "callees": {
+    "0x5bdb5a0": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h100b9f4e26ec9aadE",
+    "0x5bdb6d0": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hd6fc367ed3fc93dfE"
+   },
+   "component": "foundation",
+   "end": 96307327,
+   "field_bytes": 72,
+   "raw_equal_bytes": 462,
+   "rejected_flips": 455,
+   "relocations": [
+    {
+     "addend": 10964,
+     "kind": 2,
+     "offset": 23
+    },
+    {
+     "addend": 11020,
+     "kind": 2,
+     "offset": 50
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 71
+    },
+    {
+     "addend": 11084,
+     "kind": 2,
+     "offset": 89
+    },
+    {
+     "addend": 11215,
+     "kind": 2,
+     "offset": 118
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 164
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 198
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 209
+    },
+    {
+     "addend": 11047,
+     "kind": 2,
+     "offset": 232
+    },
+    {
+     "addend": 11070,
+     "kind": 2,
+     "offset": 261
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 307
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 341
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 352
+    },
+    {
+     "addend": 11033,
+     "kind": 2,
+     "offset": 375
+    },
+    {
+     "addend": 11119,
+     "kind": 2,
+     "offset": 404
+    },
+    {
+     "addend": 11142,
+     "kind": 2,
+     "offset": 454
+    },
+    {
+     "addend": 11189,
+     "kind": 2,
+     "offset": 483
+    },
+    {
+     "addend": 11175,
+     "kind": 2,
+     "offset": 512
+    }
+   ],
+   "source_body_sha256": "6cce4fac8dec63f93dfc40902f746112d67e20449cd0c4c56520c8576db06dcd",
+   "source_offset": 0,
+   "source_va": 112432,
+   "start": 96306800,
+   "symbol": "_ZN58_$LT$probe..RpcPoolError$u20$as$u20$core..fmt..Display$GT$3fmt17he20d5492f1fe2bb7E",
+   "target_body_sha256": "33aae6a50243a526791f922c5e348544e6de12f2142020f5ecb96d925d5a9999",
+   "target_hex": "4883ec38488b074883e826b90b000000480f43c8488d058188d6fa48630c884801c1ffe1488b3e488b4608488b4018488d35e58cd6faba0d0000004883c438ffe04883c438ff259d3b9100488b3e488b4608488b4018488d35fe8cd6faba230000004883c438ffe0488b3e488b4608488b4018488d35648dd6faba180000004883c438ffe0488d47084883c710488944240848897c2410488d4424084889442418488d05882e00004889442420488d4c241048894c24284889442430488b3e488b7608488d1588c785fa488d4c2418ff15ab6f90004883c438c3488b3e488b4608488b4018488d354a8cd6faba170000004883c438ffe0488b3e488b4608488b4018488d35448cd6faba0e0000004883c438ffe0488d47104883c720488944240848897c2410488d4424084889442418488d05292f00004889442420488d4c241048894c24284889442430488b3e488b7608488d15ff0886fa488d4c2418ff151c6f90004883c438c3488b3e488b4608488b4018488d35ad8bd6faba0e0000004883c438ffe0488b3e488b4608488b4018488d35e68bd6faba170000004883c438ffe0488b4708488b4f10488b49204889c74883c438ffe1488b3e488b4608488b4018488d35cb8bd6faba210000004883c438ffe0488b3e488b4608488b4018488d35dd8bd6faba1a0000004883c438ffe0488b3e488b4608488b4018488d35b28bd6faba0e0000004883c438ffe0"
+  }
+ ],
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}
