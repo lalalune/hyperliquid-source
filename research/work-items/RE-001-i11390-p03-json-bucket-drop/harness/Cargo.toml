@@ -1,0 +1,30 @@
+[package]
+name = "hl_p03_bucket"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 2
+
+[profile.cgu1]
+inherits = "release"
+codegen-units = 1
+
+[profile.cgu8]
+inherits = "release"
+codegen-units = 8
+
+[profile.cgu64]
+inherits = "release"
+codegen-units = 64
+
+[dependencies]
+indexmap = { version = "=2.7.1", default-features = false, features = ["std"] }
+serde_json = { version = "=1.0.154", features = ["preserve_order"] }
+tikv-jemallocator = "=0.6.0"
