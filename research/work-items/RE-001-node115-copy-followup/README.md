@@ -10,7 +10,7 @@ None of these six frames establishes the concrete type or full call graph.
 | #115 copy | Compiled twin | Length | Equal raw | Placed | Differing reference offsets |
 | --- | --- | ---: | ---: | ---: | --- |
 | `0x59fa430` | `0x29875e0` | 1046 | 1030 | 8 | `+0x216` |
-| `0x2276490` | `0x52f6ef0` | 772 | 738 | 0 | `+0x13e` |
+| `0x2276490` | `0x52f6ef0` | 772 | 738 | 0 | `+0x13e` (withdrawn 2026-12-22, see below) |
 | `0x1c5f970` | `0x4f34f60` | 369 | 358 | 18 | `+0x59`, `+0x125` |
 | `0x26b5490` | `0x4f34f60` | 369 | 357 | 18 | `+0x59`, `+0x125` |
 | `0x34ae830` | `0x4f34f60` | 369 | 358 | 18 | `+0x59`, `+0x125` |
@@ -48,3 +48,12 @@ diff -u "$p/offline.log" work/copy-followup.log
 ```
 
 The global remaining-copy scan is a separate check on the live registry.
+
+## Update 2026-12-22 (fees, #3913)
+
+`0x2276490` is no longer a window of this packet. The fees packet
+[RE-004-node115-fee-rate-map-newtype-rmp](../RE-004-node115-fee-rate-map-newtype-rmp/README.md)
+compiles it from source: rmp-serde `serialize_newtype_struct::<[f64; 4]>` for `FeeRateMapSerde`, with every
+call bound. The row was removed from `twins.json` and `replay.py --emit` regenerated `candidates.json`,
+`records.json`, `linked.bin` and `offline.log`: five frames, 2,522 bytes, 2,461 equal raw, five relocation-qualified.
+The counts in the text above describe the original six frames.
