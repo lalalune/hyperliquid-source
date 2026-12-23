@@ -293,3 +293,48 @@ def test_exact_dict_shapes_and_callable_callees():
     assert virtual_getter(
         out, {"vptr": {"slot478": lambda obj: 0x107}}) == 1
     assert out == [7]
+
+
+def test_exact_int_refusal_does_not_repr_rejected_value():
+    # The refusal must be static: a rejected slot/target result or
+    # +0x1440 field whose __repr__ explodes used to replace the
+    # ValueError with that RuntimeError (and run caller code).
+    class Boom:
+        called = False
+
+        def __repr__(self):
+            Boom.called = True
+            raise RuntimeError("repr exploded")
+
+    class BoomInt(int):
+        def __repr__(self):
+            Boom.called = True
+            raise RuntimeError("repr exploded")
+
+    for bad in (Boom(), BoomInt(7), True):
+        for run in (
+                lambda b=bad: virtual_getter(
+                    [None], {"vptr": {"slot478": lambda o: b}}),
+                lambda b=bad: delegating_getter(
+                    {"field788": {"field28": 1}}, [None],
+                    lambda sub: b),
+                lambda b=bad: refresh_field_getter(
+                    [None], {"field700": None, "field1440": b},
+                    lambda arg: None)):
+            Boom.called = False
+            try:
+                run()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("non-exact integer accepted")
+            assert not Boom.called
+    out = [None]
+    assert virtual_getter(
+        out, {"vptr": {"slot478": lambda o: 0x107}}) == 1
+    assert out == [7]
+    out = [None]
+    assert refresh_field_getter(
+        out, {"field700": None, "field1440": 0xFFFFFFFF},
+        lambda arg: None) == 1
+    assert out == [-1]
