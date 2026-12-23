@@ -27,7 +27,7 @@ class VoteTrackerNew(unittest.TestCase):
 
     def test_record(self):
         r = self.doc["records"][0]
-        self.assertEqual((r["start"], r["end"], r["component"]), (0x3F0E380, 0x3F0E460, "bridge"))
+        self.assertEqual((r["start"], r["end"], r["component"]), (0x3F0E380, 0x3F0E460, "l1-shared"))
         self.assertEqual((r["bytes"], r["equal_outside_operands"], len(r["relocations"])), (224, 200, 6))
         self.assertEqual(self.doc["controls"], dict(byte_flips_rejected=224, omitted_operands_rejected=6))
 
