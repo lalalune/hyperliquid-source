@@ -61,3 +61,14 @@ moves.tsv rows in place 57
 $ python3 research/work-items/RE-006-i3915-orderbook-table-owners/owners.py
 mismatches with orderbook on one side 0
 moves.tsv rows in place 57
+$ python3 research/work-items/RE-006-i3915-orderbook-table-owners/owners.py --write
+mismatch node115-rust-dispatch-5e470c 0x21d2400 action-wire/None -> orderbook/None
+mismatch node115-rust-dispatch-7acd44 0x3b2ce60 action-wire/None -> orderbook/None
+mismatch node115-rust-dispatch-9312d8 0x579e240 action-wire/None -> orderbook/None
+mismatches with orderbook on one side 3
+moves.tsv rows in place 60
+consumer code window still has that owner 60
+$ python3 research/work-items/RE-006-i3915-orderbook-table-owners/owners.py
+mismatches with orderbook on one side 0
+moves.tsv rows in place 60
+consumer code window still has that owner 60
