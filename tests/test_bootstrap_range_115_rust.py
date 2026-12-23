@@ -20,6 +20,17 @@ class NeedExactTests(_exact_unittest.TestCase):
                 TOOL_MOD.need(True, message)
         TOOL_MOD.need(True, 'checked fact')
 
+    def test_need_rejects_lone_surrogate_message(self):
+        # Exact str, but unrenderable: silently passed when the fact
+        # held, and the ValueError crashed UTF-8 encoding when it did
+        # not. Both must refuse with a static, encodable TypeError.
+        for ok in (True, False):
+            with self.assertRaisesRegex(TypeError, 'lone surrogates'):
+                TOOL_MOD.need(ok, '\ud800bad')
+        TOOL_MOD.need(True, 'checked fact \u00e9')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            TOOL_MOD.need(False, 'checked fact \u00e9')
+
 
 class PinnedRustcOrderTests(_exact_unittest.TestCase):
     def test_wrong_rustc_refused_before_output_created(self):

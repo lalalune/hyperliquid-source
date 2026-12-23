@@ -292,7 +292,18 @@ def render(result):
         # here. Require exact acyclic evidence values throughout;
         # a shared acyclic sub-record still renders in each place
         # it appears.
-        if type(value) in (str, int, bool, type(None)):
+        if type(value) is str:
+            # An exact str can still hold a lone surrogate, which
+            # no UTF-8 evidence file can spell: json.dumps escapes
+            # it as a \udXXX sequence instead of refusing, so the
+            # rendered packet respelled text bind never produces.
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError(
+                    'render requires UTF-8 encodable text') from None
+            return
+        if type(value) in (int, bool, type(None)):
             return
         if type(value) is list:
             if id(value) in active:
@@ -306,6 +317,7 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact evidence values')
+                check(key, active)
                 check(item, active + (id(value),))
             return
         raise ValueError('render requires exact evidence values')

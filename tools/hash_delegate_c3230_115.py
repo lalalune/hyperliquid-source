@@ -44,6 +44,12 @@ claim the behaviour (the opening stripes read data[0..128)
 unconditionally).
 """
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 MASK = (1 << 64) - 1
 PRIME64_1 = 0x9E3779B185EBCA87
 PRIME_MIX = 0x165667B19E3779F9
@@ -69,11 +75,13 @@ def _rd64(buf, off):
 
 
 def _fold(x, y):
+    _require_fields('MASK')
     p = (x & MASK) * (y & MASK)
     return ((p & MASK) ^ (p >> 64)) & MASK
 
 
 def _mix16(data, data_off, secret_off, seed):
+    _require_fields('MASK', 'SECRET', '_fold', '_rd64')
     x = ((_rd64(SECRET, secret_off) + seed) & MASK) ^ _rd64(data, data_off)
     y = ((_rd64(SECRET, secret_off + 8) - seed) & MASK) ^ _rd64(
         data, data_off + 8)
@@ -81,6 +89,7 @@ def _mix16(data, data_off, secret_off, seed):
 
 
 def _avalanche(x):
+    _require_fields('MASK', 'PRIME_MIX')
     x &= MASK
     x ^= x >> 37
     x = (x * PRIME_MIX) & MASK
@@ -96,6 +105,7 @@ def hash_delegate(data, seed):
     # a different byte string (and length) than the buffer holds
     # -- 65 uint16 elements spell 130 bytes and slip into the
     # 129..240 contract range the native len in rsi never had.
+    _require_fields('MASK', 'PRIME64_1', '_avalanche', '_exact', '_mix16')
     if type(data) is memoryview:
         if data.ndim != 1 or data.format not in (None, "B", "b", "c"):
             raise TypeError("data must be a one-dimensional byte buffer")

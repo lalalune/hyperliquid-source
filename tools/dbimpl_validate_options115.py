@@ -231,6 +231,18 @@ def _state_id(message):
     return "state:" + hashlib.sha256(message.encode()).hexdigest()[:16]
 
 
+def _check_status_fields(code, subcode, state):
+    """Reject values the native Status layout cannot hold: code is
+    a u32, subcode a u16, and state_ is modelled as None or an exact
+    str message. Bool/int subclasses are not exact native ints."""
+    if type(code) is not int or not 0 <= code <= 0xFFFFFFFF:
+        raise ValueError("Status code must be an exact int in u32 range")
+    if type(subcode) is not int or not 0 <= subcode <= 0xFFFF:
+        raise ValueError("Status subcode must be an exact int in u16 range")
+    if state is not None and type(state) is not str:
+        raise ValueError("Status state must be None or an exact str")
+
+
 class Status:
     """A RocksDB Status as the binary lays it out (16 bytes):
 
@@ -241,6 +253,7 @@ class Status:
     __slots__ = ("code", "subcode", "state")
 
     def __init__(self, code=0, subcode=0, state=None):
+        _check_status_fields(code, subcode, state)
         self.code = code
         self.subcode = subcode
         self.state = state  # None, or a message string
@@ -294,6 +307,11 @@ def move_status(dst, src, freed):
     from src into dst, zero src, then delete[] dst's OLD state_ if
     it was non-null (recorded in `freed`)."""
     _require_fields('_state_id')
+    # Fields are public, so re-check both sides before mutating:
+    # a post-construction assignment must not smuggle a value the
+    # u32/u16/state_ layout cannot hold into dst.
+    _check_status_fields(dst.code, dst.subcode, dst.state)
+    _check_status_fields(src.code, src.subcode, src.state)
     old_state = dst.state
     dst.code, dst.subcode, dst.state = src.code, src.subcode, src.state
     src.code, src.subcode, src.state = 0, 0, None

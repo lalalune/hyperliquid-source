@@ -220,3 +220,16 @@ class ExactReadBoundsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render({'a': 1.5})
         self.assertIn(b'"a": 1', packet.render({'a': 1}))
+
+
+class BindExactTypeControls(unittest.TestCase):
+    def test_bind_exact(self):
+        class FdesList(list):
+            pass
+        self.assertEqual(packet.frame_starts([{'start': 0, 'end': 16}])(5), (0, 16))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fn, args in ((packet.bind, (bytearray(64), [])),
+                         (packet.bind, (bytes(64), FdesList())),
+                         (packet.bind, (bytes(64), ()))) :
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)

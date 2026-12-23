@@ -60,7 +60,10 @@ class LaterGroupPredicate:
         # list/tuple of pairs. list() alone would alias a dict to
         # its keys, bytes to its byte values and a str to its
         # characters, none of which is the entry array.
-        if type(entries) not in (list, tuple):
+        # Identity, not membership: `type(entries) in (list, tuple)`
+        # compares with ==, so a foreign class whose metaclass
+        # __eq__ answers True passes for a container it is not.
+        if type(entries) is not list and type(entries) is not tuple:
             raise ValueError("entries must be an exact list/tuple")
         self.entries = list(entries)
         self.group = group & MASK32
@@ -75,7 +78,7 @@ class LaterGroupPredicate:
         # predicate rewritten after construction (or by the
         # selector) must still hold the exact array shape.
         entries = _field(self, "entries")
-        if type(entries) not in (list, tuple):
+        if type(entries) is not list and type(entries) is not tuple:
             raise ValueError("entries must be an exact list/tuple")
         if index < 0 or index >= len(entries):
             raise ValueError("entry index out of range: %d" % index)

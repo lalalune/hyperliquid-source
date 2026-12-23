@@ -31,8 +31,11 @@ CALLEE = 0x5F09A50
 
 
 def _exact_qword(value, name):
+    # Do not render the refused value: a callee component whose
+    # __repr__ raises would escape as that exception instead of
+    # the ValueError every other malformed spelling refuses with.
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        raise ValueError("%s is not an exact integer" % name)
     return value & MASK
 
 

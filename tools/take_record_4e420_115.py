@@ -64,8 +64,7 @@ def _is_null_pointer(value):
     # yet slipped past the float/complex list as a live slot.
     if type(value) not in (int, str) \
             and isinstance(value, (str, numbers.Number)):
-        raise ModelError("pointer is not an exact qword or token: %r"
-                         % (value,))
+        raise ModelError("pointer is not an exact qword or token")
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
@@ -92,7 +91,7 @@ def _field(obj, name):
         for key in state:
             if type(key) is str and key == name:
                 return state[key]
-    raise ModelError("%s is missing field %r"
+    raise ModelError("%s is missing field %s"
                      % (type(obj).__name__, name))
 
 

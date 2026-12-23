@@ -1,0 +1,93 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-p02k-balance-event",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "5b4db1db7aae8fd66af8a62c2a7b317af6a3c6add5be46aeeb5b7361ad161dcc",
+ "windows": [
+  {
+   "id": "node115-fp-i3908-p02k-51fcab0",
+   "label": "log spot balances of users converted by token wei decimals, when the event log is open (0x51fcab0)",
+   "component": "assets",
+   "target": "node115",
+   "start": 85969584,
+   "end": 85970224,
+   "target_body_sha256": "51b746d3cb4347173b27b2376af727a85f521b9395fe3ea39c78f9efddc24b05",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-p02k-balance-event/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "5b4db1db7aae8fd66af8a62c2a7b317af6a3c6add5be46aeeb5b7361ad161dcc"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-004-i3908-p02k-balance-event/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-p02k-balance-event/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 228,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN6chrono6offset3utc3Utc3now17h52a1f2455ce1e989E"
+   },
+   {
+    "offset": 313,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 415,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN128_$LT$hl_i3908_p02k_bin..events..L1Map$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h34c8ecac02087fddE"
+   },
+   {
+    "offset": 526,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN17hl_i3908_p02k_bin6events4Sink4send17heb0a6d0693966d79E"
+   },
+   {
+    "offset": 583,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h31900ee28857465cE.llvm.2234103347825248090"
+   },
+   {
+    "offset": 622,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4core3ptr93drop_in_place$LT$hl_i3908_p02k_bin..events..balances_51fcab0..$u7b$$u7b$closure$u7d$$u7d$$GT$17h67f6afc2f1c872c0E"
+   },
+   {
+    "offset": 630,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   },
+   {
+    "offset": 636,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   }
+  ]
+ ]
+}

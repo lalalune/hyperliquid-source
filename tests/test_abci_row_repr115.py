@@ -507,6 +507,20 @@ class AbciRowReprJsonCycleTest(unittest.TestCase):
             evidence.encoded_json({'a': loop})
 
 
+class AbciRowReprJsonScalarTextTest(unittest.TestCase):
+    def test_render_refuses_lone_surrogates(self):
+        # Exact str was accepted unchecked, so a lone surrogate
+        # rendered as a \udXXX escape no strict JSON reader can
+        # decode. Scalar text renders unchanged.
+        self.assertEqual(evidence.encoded_json({'a': 'é'}),
+                         b'{\n  "a": "\\u00e9"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\udfff': 1}, ['\ud800'],
+                    {'a': ['ok', '\udc00']}):
+            with self.subTest(bad=repr(bad)), \
+                    self.assertRaises(ValueError):
+                evidence.encoded_json(bad)
+
+
 if __name__ == '__main__':
     unittest.main()
 

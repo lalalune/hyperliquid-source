@@ -832,6 +832,12 @@ def run_controls(image, m, rows):
 
 
 def generate(out):
+    if not (type(out) is str or isinstance(out, pathlib.Path)) or not str(out):
+        raise ToolError("generate requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ToolError("generate requires an exact out path")
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     image = base.Image(BINARY.read_bytes())
@@ -887,6 +893,14 @@ def generate(out):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise ToolError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ToolError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)

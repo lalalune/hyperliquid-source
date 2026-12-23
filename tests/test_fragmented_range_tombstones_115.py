@@ -354,7 +354,33 @@ def test_exact_entry_and_count():
             check(False, label)
 
 
+
+def test_deleted_module_fields():
+    cases = [
+        ("MASK64", lambda: m._qword(1, "x")),
+        ("MASK8", lambda: m._byte(1, "x")),
+        ("_byte", lambda: m._flag_byte(1, "x")),
+        ("READOPTS_INIT", lambda: m.default_readopts()),
+        ("compare_entry", lambda: m._less((1, 2), (1, 3))),
+        ("_less", lambda: m.insertion_sort([(1, 2)])),
+    ]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                check("missing field" in str(exc),
+                      "deleted %s refused with ValueError" % field)
+            else:
+                check(False, "deleted %s refused" % field)
+        finally:
+            setattr(m, field, saved)
+
+
 def main():
+    test_deleted_module_fields()
     test_readopts()
     test_compare()
     test_depth_limit()

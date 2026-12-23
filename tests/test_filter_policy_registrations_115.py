@@ -34,6 +34,7 @@ from filter_policy_registrations_115 import (
     parse_int,
     split_name,
 )
+import filter_policy_registrations_115 as m
 
 
 class TestRegistrationTable(unittest.TestCase):
@@ -244,6 +245,26 @@ class TestNativeWidthExactness(unittest.TestCase):
             create("bloomfilter:nan", slot=slot)
         self.assertEqual(slot, {"policy": "old"})
 
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [
+            ('REGISTRATIONS', lambda: m.find_factory('bloomfilter')),
+            ('_text', lambda: m.split_name('a:b')),
+            ('_exact', lambda: m.parse_int('3')),
+            ('MANAGER_OP_TYPEINFO', lambda: m.manager_op(m.REGISTRATIONS[0].manager, 0)),
+            ('Policy', lambda: m.create('bloomfilter')),
+            ('find_factory', lambda: m.create('bloomfilter')),
+        ]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
 
 if __name__ == "__main__":
     unittest.main()

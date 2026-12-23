@@ -112,6 +112,28 @@ class SubDeployerTests(unittest.TestCase):
         self.assertEqual(tool.bsl_reserve(8, 8, 1), 16)
         self.assertEqual(tool.bsl_reserve(8, 8, 40), 48)
 
+    def test_reserve_rejects_non_u64_arguments(self):
+        class IntSubclass(int):
+            pass
+
+        for args in ((True, 0, 1), (IntSubclass(8), 8, 1), (-1, 0, 1),
+                     (8, -5, 1), (0, 0, -1), (1 << 64, 0, 1),
+                     (0, 1 << 64, 0), (0, 0, 1 << 64),
+                     (1 << 63, 0, 1), (0, (1 << 64) - 1, 1)):
+            with self.assertRaises(tool.Reject, msg=args):
+                tool.bsl_reserve(*args)
+        class ExplodingRepr:
+            def __repr__(self):
+                raise RuntimeError('repr must not run on refusal path')
+
+        for args in ((ExplodingRepr(), 0, 1), (8, ExplodingRepr(), 1),
+                     (8, 8, ExplodingRepr())):
+            with self.assertRaises(tool.Reject):
+                tool.bsl_reserve(*args)
+        # boundary controls still pass
+        self.assertEqual(tool.bsl_reserve((1 << 63) - 1, 0, 1), (1 << 64) - 2)
+        self.assertEqual(tool.bsl_reserve(0, (1 << 64) - 1, 0), (1 << 64) - 1)
+
     def test_wrong_reconstructions_are_caught(self):
         subset = tool.control_cases()
         for name in ('name_swap', 'hex_upper', 'addr_reverse', 'reserve_nodouble', 'no_memcpy_log'):
@@ -167,6 +189,19 @@ class SubDeployerTests(unittest.TestCase):
         rows = (FOLDER / 'unexecuted.tsv').read_text().splitlines()[1:]
         self.assertEqual(len(rows), summary['unexecuted_new_instructions'])
 
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('MASK', lambda: tool.Rng()), ('HEAP_BASE', lambda: tool.Machine()), ('NICHE', lambda: tool.gen_cases()), ('COPIES', lambda: tool.range_controls(None, None)), ('hashlib', lambda: tool.check_input(b'')), ('gen_cases', lambda: tool.control_cases())]
+        for field, call in cases:
+            saved = getattr(tool, field)
+            delattr(tool, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(tool, field, saved)
 
 if __name__ == '__main__':
     unittest.main()

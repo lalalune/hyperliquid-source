@@ -300,7 +300,17 @@ def _validate_holder(holder):
         raise ValueError("holder must be a Holder")
     _exact(_field(holder, "vtable", "holder"), "vtable")
     _exact(_field(holder, "size", "holder"), "holder size")
-    for record in _field(holder, "records", "holder"):
+    records = _field(holder, "records", "holder")
+    # Holder snapshots the native record vector into an exact
+    # list. A tuple/dict/generator/list-subclass spelling is a
+    # mutated holder, not that vector: a dict iterates its keys,
+    # a generator is consumed by validation itself, and a list
+    # subclass can lie through __iter__ about the records held.
+    # Refuse before iterating, so a refused setter/install
+    # neither destroys the old holder nor consumes the spelling.
+    if type(records) is not list:
+        raise ValueError("holder records must be an exact list")
+    for record in records:
         if not isinstance(record, Record):
             raise ValueError("records must be Record values")
         _text(_field(record, "key", "record"), "record key")

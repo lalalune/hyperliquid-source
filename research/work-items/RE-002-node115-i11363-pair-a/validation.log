@@ -1,0 +1,69 @@
+RE-002-node115-i11363-pair-a   #11363   offline, Linux x86-64
+$ git rev-parse HEAD
+c6a201f3d929ab621c6d81e0a853e1f9382fce58
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -V
+Python 3.14.10
+$ bash research/work-items/RE-002-node115-i11363-pair-a/build.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/harness/jem_abi.rs: OK
+chrono-0.4.38.crate: OK
+num-traits-0.2.19.crate: OK
+iana-time-zone-0.1.65.crate: OK
+first
+9dffccc784dbc5da0a34d947c90fdc5f27d1ceb82b390ec5788d2df51d760b88  probe.chrono.chrono.9baa5e540256d4eb-cgu.08.rcgu.o.rcgu.o
+86a53bbb292bb19dcb665d8a2e08267f231fca53665246fac9f1267fc791f39f  probe.chrono.chrono.9baa5e540256d4eb-cgu.10.rcgu.o.rcgu.o
+9a812968c44c435f6957285c735d63b0ed0f75ae1c5c81bbe4160f891302366f  probe.chrono.chrono.9baa5e540256d4eb-cgu.12.rcgu.o.rcgu.o
+8cd4ed6ae8dbed7e0d8c173830f18d111d04ab18b34ae9d6581b92d23e15b9cb  probe.chrono.chrono.9baa5e540256d4eb-cgu.15.rcgu.o.rcgu.o
+second
+9dffccc784dbc5da0a34d947c90fdc5f27d1ceb82b390ec5788d2df51d760b88  probe.chrono.chrono.9baa5e540256d4eb-cgu.08.rcgu.o.rcgu.o
+86a53bbb292bb19dcb665d8a2e08267f231fca53665246fac9f1267fc791f39f  probe.chrono.chrono.9baa5e540256d4eb-cgu.10.rcgu.o.rcgu.o
+9a812968c44c435f6957285c735d63b0ed0f75ae1c5c81bbe4160f891302366f  probe.chrono.chrono.9baa5e540256d4eb-cgu.12.rcgu.o.rcgu.o
+8cd4ed6ae8dbed7e0d8c173830f18d111d04ab18b34ae9d6581b92d23e15b9cb  probe.chrono.chrono.9baa5e540256d4eb-cgu.15.rcgu.o.rcgu.o
+$ python3 -B research/work-items/RE-002-node115-i11363-pair-a/verify.py > work/i11363-pair-a/replay.json
+$ cmp work/i11363-pair-a/replay.json research/work-items/RE-002-node115-i11363-pair-a/records.json
+PASS identical replay
+4e217396b630b66f658a68c5e0f36b4e43d28774f471ed9ceefd5eeaca1b98d4  work/i11363-pair-a/replay.json
+registry small-deps-p01.json node115-std-env-process-162aed0 {'path': 'research/work-items/RE-002-node115-std-env-process-probe/census.json', 'pointer': ['records', 0, 'relocations']}
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+inferred TP offsets, old and Chrono [-1480, -1584, -1584] [-1584, -1584, -1584]
+{'bytes': 753, 'fdes': 5, 'linked_accessor_equal': 52, 'outside_fields': 633, 'raw_equal': 638, 'single_bit_controls_rejected': 753, 'tbss_extent': 168, 'tbss_file_bytes': 0}
+fit text differences [] RELA 98594006000000000800000000000000d0ae620100000000
+left text differences [4, 23, 43] RELA 98594006000000000800000000000000d0ae620100000000
+right text differences [4, 23, 43] RELA 98594006000000000800000000000000d0ae620100000000
+wrong_key text differences [] RELA a0594006000000000800000000000000d0ae620100000000
+wrong_slow text differences [48, 49] RELA 98594006000000000800000000000000d0ae620100000000
+$ readelf -Wl work/i11363-pair-a/fit.elf | grep TLS
+  TLS            0x001f10 0x00000000063f36c0 0x00000000063f36c0 0x000000 0x000660 R   0x10
+$ readelf -Wr work/i11363-pair-a/fit.elf
+
+Relocation section '.rela.dyn' at offset 0x1048 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000006405998  0000000000000008 R_X86_64_RELATIVE                         162aed0
+$ objdump -d -M intel work/i11363-pair-a/fit.elf
+
+work/i11363-pair-a/fit.elf:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000162aed0 <_ZN4core3ops8function6FnOnce9call_once17h3ef98e49d40f2a6aE.llvm.2117163794688819123>:
+ 162aed0:	64 80 3c 25 70 fa ff 	cmp    BYTE PTR fs:0xfffffffffffffa70,0x1
+ 162aed7:	ff 01 
+ 162aed9:	75 11                	jne    162aeec <_ZN4core3ops8function6FnOnce9call_once17h3ef98e49d40f2a6aE.llvm.2117163794688819123+0x1c>
+ 162aedb:	64 48 8b 04 25 00 00 	mov    rax,QWORD PTR fs:0x0
+ 162aee2:	00 00 
+ 162aee4:	48 8d 80 d0 f9 ff ff 	lea    rax,[rax-0x630]
+ 162aeeb:	c3                   	ret
+ 162aeec:	48 89 fe             	mov    rsi,rdi
+ 162aeef:	64 48 8b 04 25 00 00 	mov    rax,QWORD PTR fs:0x0
+ 162aef6:	00 00 
+ 162aef8:	48 8d b8 d0 f9 ff ff 	lea    rdi,[rax-0x630]
+ 162aeff:	e9 fc e3 ff ff       	jmp    1629300 <_ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow17he0919f08badabd87E>

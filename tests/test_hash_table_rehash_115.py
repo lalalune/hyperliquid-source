@@ -404,6 +404,36 @@ def test_old_array_layout_must_be_exact():
     assert rehash(table, 4)["freed_old_array"] is False
 
 
+
+def test_refusals_do_not_repr_rejected_inputs():
+    # Every refusal interpolated the rejected value with %r, so a
+    # value whose __repr__ raises escaped as that error instead of
+    # the model's ValueError, at all seven refusal sites.
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("boom-repr")
+
+    cases = [
+        lambda: rehash(Boom(), 4),
+        lambda: rehash(Table([None], 1, None, embedded=Boom()), 4),
+        lambda: rehash(Table(Boom(), 1, None), 4),
+        lambda: rehash(Table([None], Boom(), None), 4),
+        lambda: rehash(Table([None], 1, None), Boom()),
+        lambda: rehash(Table([None], 1, Boom()), 4),
+        lambda: rehash(Table([None], 1, Node(Boom())), 4),
+    ]
+    for fn in cases:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError refusal")
+    # Genuine path unchanged.
+    table, _ = table_of([5, 9, 2])
+    assert rehash(table, 4)["bucket_count"] == 4
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]

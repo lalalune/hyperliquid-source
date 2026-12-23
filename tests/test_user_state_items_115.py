@@ -134,5 +134,17 @@ class UserStateItemsRenderExactTest(unittest.TestCase):
             packet.render({'a': loop})
 
 
+class UserStateItemsRenderSurrogateTest(unittest.TestCase):
+    def test_render_refuses_lone_surrogate_text(self):
+        # Exact str, but not UTF-8: json.dumps emitted a \udXXX
+        # escape instead of refusing like other malformed evidence.
+        self.assertEqual(packet.render({'a': 'ok'}),
+                         b'{\n  "a": "ok"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1},
+                    {'a': ['x\udfff']}, {'a': {'\udc00': 1}}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+
 if __name__ == '__main__':
     unittest.main()

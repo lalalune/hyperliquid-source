@@ -1,5 +1,7 @@
 //! Layout model of node #115 0x50e9eb0 (perp twin of 0x50ea210). Field names are provisional.
 use std::cell::Cell;
+mod perp_meta;
+use perp_meta::Meta;
 type Buffer = Option<Vec<[u64; 4]>>;
 #[repr(u64)]
 pub enum Sub {
@@ -20,28 +22,6 @@ pub struct Rec {
 pub struct Fields {
     first: Buffer,
     extra: Option<Sub>,
-}
-#[repr(C)]
-pub struct Asset {
-    prefix: [u8; 29],
-    decimals: u8,
-    tail: [u8; 2],
-}
-#[repr(C)]
-pub struct Meta {
-    assets: Vec<Asset>,
-    pad: [u64; 7],
-    dex: u64,
-}
-impl Meta {
-    #[inline]
-    fn get(&self, asset: u64) -> Option<&Asset> {
-        if asset / 10_000 == self.dex {
-            self.assets.get((asset % 10_000) as usize)
-        } else {
-            None
-        }
-    }
 }
 #[repr(C)]
 pub struct Row {
@@ -67,7 +47,7 @@ fn to_f64(sz: i64, index: &Cell<u64>, meta: &Meta) -> f64 {
     if sz == 0 {
         return 0.0;
     }
-    let asset = meta.get(index.get()).unwrap();
+    let asset = meta.info(index.get());
     sz as f64 / POW[asset.decimals as usize]
 }
 #[inline(never)]

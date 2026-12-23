@@ -219,5 +219,21 @@ class BucketGuardNamesRenderExactTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render({'a': loop})
 
+class RspDispSignedWidthTests(unittest.TestCase):
+    def test_disp8_and_disp32_are_signed(self):
+        # mov rax, [rsp-8] / [rsp+8]; mov rax, [rsp-136] / [rsp+256]
+        self.assertEqual(packet.rsp_disp(b'\x48\x8b\x44\x24\xf8'), -8)
+        self.assertEqual(packet.rsp_disp(b'\x48\x8b\x44\x24\x08'), 8)
+        self.assertEqual(
+            packet.rsp_disp(b'\x48\x8b\x84\x24\x78\xff\xff\xff'), -136)
+        self.assertEqual(
+            packet.rsp_disp(b'\x48\x8b\x84\x24\x00\x01\x00\x00'), 256)
+
+    def test_truncated_displacement_refused(self):
+        for raw in (b'\x48\x44\x24', b'\x48\x84\x24\x01\x02'):
+            with self.assertRaisesRegex(ValueError, 'truncated'):
+                packet.rsp_disp(raw)
+
+
 if __name__ == '__main__':
     unittest.main()

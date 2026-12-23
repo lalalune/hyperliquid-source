@@ -34,7 +34,7 @@ def _qword(name, value):
     # Exact int only: an int subclass can override __and__ to
     # invent the capacity the move/copy/free sizes are read at.
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -59,10 +59,9 @@ def _check(value, name):
     # as-is, and a bytearray would alias the produced temp on the
     # copy path instead of being copied).
     if type(heap) is not bool:
-        raise ValueError("%s: heap must be a bool: %r" % (name, heap))
+        raise ValueError("%s: heap must be a bool" % name)
     if data is not None and type(data) is not bytes:
-        raise ValueError("%s: data must be bytes or None: %r"
-                         % (name, data))
+        raise ValueError("%s: data must be bytes or None" % name)
     if heap:
         # Capacity is meaningful for every heap value, null data
         # included: reading it only when data is present let a

@@ -27,7 +27,7 @@ MASK64 = (1 << 64) - 1
 
 def _exact(value, name):
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        raise ValueError("%s is not an exact integer" % name)
     return value
 
 
@@ -48,7 +48,7 @@ def _ptr(value, name):
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
-    raise ValueError("%s is not a pointer value: %r" % (name, value))
+    raise ValueError("%s is not a pointer value" % name)
 
 
 def teardown(ref_c0, cell_first, cond_code, arr38, arr28, arr18):

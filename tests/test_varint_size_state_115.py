@@ -94,6 +94,32 @@ class SizeStateTests(unittest.TestCase):
         subject.put(machine, subject.OUT, 0x55)
         self.assertEqual(machine.load(subject.OUT, 8), 0x55)
 
+    def test_put_and_counter_stay_in_qualified_fields(self):
+        # put seeded memory at any exact address (0x1234, just past
+        # VALUE, or crossing OUT's end), bypassing the qualified
+        # fields bounds() enforces; counter=True made address 1 a
+        # qualified field. Setup fields evaluate seeds still work.
+        machine = subject.Machine(self.image); machine.counter = subject.COUNTER
+        for call in (lambda: subject.put(machine, 0x1234, 0x55),
+                     lambda: subject.put(machine, subject.VALUE + 8, 0x55),
+                     lambda: subject.put(machine, subject.OUT + 1, 0x55),
+                     lambda: subject.put(machine, subject.OUT - 1, 0x55, 2)):
+            with self.assertRaisesRegex(ValueError, 'size-state put'):
+                call()
+        self.assertEqual(machine.mem, {})
+        machine.counter = True
+        with self.assertRaisesRegex(ValueError, 'outside qualified'):
+            machine.bounds(1, 8)
+        with self.assertRaisesRegex(ValueError, 'size-state put'):
+            subject.put(machine, 1, 0x55)
+        machine.counter = subject.RECORD + 0x10
+        subject.put(machine, machine.counter, 7)
+        subject.put(machine, subject.VALUE, 251)
+        subject.put(machine, subject.cpu.STACK + 128, subject.cpu.RETURN_MARK)
+        subject.put(machine, subject.OUT, 0x55)
+        self.assertEqual(machine.load(subject.OUT, 8), 0x55)
+        self.assertEqual(machine.load(subject.VALUE, 8), 251)
+
 
 if __name__ == '__main__':
     unittest.main()

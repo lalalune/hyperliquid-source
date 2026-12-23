@@ -73,6 +73,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 ARTIFACT_SHA256 = ("a6e2897cd051213d004802deca416e8eca62b7a8278fa39f"
                    "249e98c3867b5301")
 START = 0x604C780
@@ -165,6 +171,7 @@ def get_file_checksum_func_name(writer, gen_name=None,
     # TypeError/KeyError instead of being refused. The null arm
     # still reads neither gen_name nor gen_throws: no generator
     # means Name() is never called.
+    _require_fields('GeneratorThrew', 'UNKNOWN_LITERAL')
     if type(writer) is not dict or "checksum_generator" not in writer:
         raise ValueError(
             "writer must be an exact dict with a "
@@ -191,6 +198,7 @@ def run_case(inputs):
     """Run one case. Inputs: generator (None or name string),
     gen_name (str or None), gen_throws (bool), and optionally
     invariant."""
+    _require_fields('GeneratorThrew', 'get_file_checksum_func_name', 'invariant_value')
     writer = {"checksum_generator":
               None if inputs["generator"] is None
               else {"name": inputs["generator"]}}
@@ -215,6 +223,7 @@ def run_case(inputs):
 
 def invariant_value(name):
     """The recorded expected value of a binding invariant."""
+    _require_fields('BODY_SHA256', 'FDE_LENGTH', 'FDE_RANGE', 'FDE_SECTION_OFFSET', 'SOURCE_SHA256')
     if name == "body_sha256":
         return BODY_SHA256
     if name == "source_sha256":
@@ -263,6 +272,7 @@ EDGE_CONDITIONS = [
 
 
 def _edge_name(mode, value):
+    _require_fields('UNKNOWN_LITERAL')
     if mode == "value":
         return value
     if mode == "empty":
@@ -272,6 +282,7 @@ def _edge_name(mode, value):
 
 def gen_cases():
     """300 deterministic cases: 100 checks + 100 edge + 100 bindings."""
+    _require_fields('EDGE_CONDITIONS', 'GENERATORS', 'NAME_VALUES', '_edge_name', 'run_case')
     rows = []
     # checks: 50 name variants x 2 generator states.
     for gen in GENERATORS:
@@ -323,6 +334,7 @@ def gen_cases():
 
 
 def write_cases(path=CASES):
+    _require_fields('gen_cases', 'json')
     rows = gen_cases()
     with open(path, "w") as fh:
         fh.write("group\tcase_id\tinputs_json\texpected_json\n")
@@ -335,6 +347,7 @@ def write_cases(path=CASES):
 
 
 def verify_cases(path=CASES):
+    _require_fields('gen_cases', 'json', 'run_case', 'sys')
     rows = gen_cases()
     by_id = {r[1]: r for r in rows}
     mismatches = []
@@ -363,6 +376,7 @@ def verify_cases(path=CASES):
 
 
 def _bin_path():
+    _require_fields('ARTIFACT_SHA256', 'Path', 'hashlib')
     for candidate in (Path(__file__).resolve().parents[1] / 'artifacts' / 'node' / '115' / 'hl-node',):
         data = open(candidate, "rb").read()
         if hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256:
@@ -371,6 +385,7 @@ def _bin_path():
 
 
 def _load_text():
+    _require_fields('_bin_path', 're', 'subprocess')
     BIN = _bin_path()
     out = subprocess.check_output(["readelf", "-SW", str(BIN)]).decode()
     m = re.search(r"\.text\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)\s+"
@@ -383,6 +398,7 @@ def _load_text():
 def live_check():
     """Decisive legs only: hashes, FDE record, instruction facts,
     literal, caller census, model end-to-end. Returns exit code."""
+    _require_fields('ARTIFACT_SHA256', 'BODY_SHA256', 'CALLERS', 'END', 'FDE_LENGTH', 'FDE_RANGE', 'FDE_SECTION_OFFSET', 'GeneratorThrew', 'INSTRUCTIONS', 'SOURCE_SHA256', 'START', 'UNKNOWN_LITERAL', 'UNKNOWN_LITERAL_VA', '_bin_path', '_load_text', 'get_file_checksum_func_name', 'hashlib', 're', 'struct', 'subprocess')
     from capstone import Cs, CS_ARCH_X86, CS_MODE_64
     legs = []
 

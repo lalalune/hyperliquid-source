@@ -62,10 +62,10 @@ def _field(obj, name, label):
     try:
         state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("%s is missing field %r" % (label, name)) from None
+        raise ValueError("%s is missing field %s" % (label, name)) from None
     if type(state) is not dict or not any(
             type(key) is str and key == name for key in state):
-        raise ValueError("%s is missing field %r" % (label, name))
+        raise ValueError("%s is missing field %s" % (label, name))
     return state[name]
 
 
@@ -137,8 +137,7 @@ def dispose_record_strings(record):
         inline = _field(field, "inline", "StringField")
         if type(inline) is not bool:
             raise ValueError(
-                "inline flag at %#x must be an exact bool: %r"
-                % (offset, inline))
+                "inline flag at %#x must be an exact bool" % offset)
         if inline:
             snapshot.append(None)
             continue

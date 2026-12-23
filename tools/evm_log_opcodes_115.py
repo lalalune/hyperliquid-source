@@ -878,10 +878,30 @@ class Stream:
 
 
 def put(buf, off, size, value):
+    # Native-width field store: an overrunning slice assignment used
+    # to grow the buffer and shift every later field, a negative
+    # offset wrapped to the tail, and bool/float spellings rode in
+    # unchecked. Refuse anything but an exact bytearray, exact int
+    # offset/value and a 1/2/4/8-byte field fully inside the buffer.
+    # The value itself still wraps at the field width (qword spelling).
+    if type(buf) is not bytearray:
+        raise ValueError('put requires exact bytearray buffer')
+    if type(off) is not int or type(size) is not int or type(value) is not int:
+        raise ValueError('put requires exact int offset, size and value')
+    if size not in (1, 2, 4, 8) or off < 0 or off + size > len(buf):
+        raise ValueError('put field must lie inside the buffer at native width')
     buf[off:off + size] = (value & ((1 << (8 * size)) - 1)).to_bytes(size, "little")
 
 
 def u(buf, off, size):
+    # Matching field load: a short slice used to return a truncated
+    # word and a negative offset read the tail instead of refusing.
+    if type(buf) not in (bytes, bytearray):
+        raise ValueError('u requires exact bytes or bytearray buffer')
+    if type(off) is not int or type(size) is not int:
+        raise ValueError('u requires exact int offset and size')
+    if size not in (1, 2, 4, 8) or off < 0 or off + size > len(buf):
+        raise ValueError('u field must lie inside the buffer at native width')
     return int.from_bytes(buf[off:off + size], "little")
 
 
@@ -1777,6 +1797,12 @@ def controls(image, ext, sh, real_log, real_resize):
 
 
 def generate(out):
+    if not (type(out) is str or isinstance(out, pathlib.Path)) or not str(out):
+        raise ToolError("generate requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ToolError("generate requires an exact out path")
     image = Image(BINARY.read_bytes())
     out.mkdir(parents=True, exist_ok=True)
     ext = extents(image)
@@ -1821,6 +1847,14 @@ def generate(out):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise ToolError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ToolError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     ap.add_argument("--out", required=True, type=pathlib.Path)
     args = ap.parse_args(argv)

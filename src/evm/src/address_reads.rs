@@ -18,12 +18,22 @@ use crate::precompiles::{
 use crate::system::{decode_integer_read, IntegerReadInput};
 
 /// Decode the tuple `(address)`. Bytes after the first word are ignored.
-fn decode_address(input: &[u8]) -> Option<[u8; 20]> {
+pub(crate) fn decode_address(input: &[u8]) -> Option<[u8; 20]> {
     let word = input.first_chunk::<32>()?;
     if word[..12] != [0; 12] {
         return None;
     }
     word.last_chunk().copied()
+}
+
+/// 0x080f reads the DEX index before the address (0x38e3019).
+pub(crate) fn decode_margin_input(input: &[u8]) -> Option<(u32, [u8; 20])> {
+    let tuple = input.first_chunk::<64>()?;
+    if tuple[..28] != [0; 28] {
+        return None;
+    }
+    let dex = u32::from_be_bytes(*tuple[28..].first_chunk()?);
+    Some((dex, decode_address(&tuple[32..])?))
 }
 
 fn push_word(bytes: &mut Vec<u8>, value: u64) {
@@ -77,6 +87,37 @@ fn address_read<const N: usize>(
     read: impl FnOnce([u8; 20]) -> [u64; N],
 ) -> ReadPrecompileOutput {
     fixed_read(input, gas_limit, decode_address, |user| Ok(read(user)))
+}
+
+/// 0x080f (0x38e2e10). A missing account uses the shared fallback
+/// before calling the summary helper. The two outer words are signed.
+/// The caller supplies state lookup, the calculation at 0x3beb980 and
+/// the error text formatter at 0x46de430.
+pub fn execute_margin_summary_precompile<'a, D, A>(
+    input: &[u8],
+    gas_limit: u64,
+    dexes: &'a [D],
+    fallback: &'a A,
+    lookup: impl FnOnce(&'a D, &[u8; 20]) -> Option<&'a A>,
+    summary: impl FnOnce(&D, &A) -> (i64, u64, u64, i64),
+    describe: impl FnOnce(u16) -> String,
+) -> ReadPrecompileOutput {
+    fn push_signed(bytes: &mut Vec<u8>, value: i64) {
+        bytes.extend_from_slice(&[if value < 0 { 0xff } else { 0 }; 24]);
+        bytes.extend_from_slice(&value.to_be_bytes());
+    }
+
+    encoded_read(input, gas_limit, decode_margin_input, |(index, user)| {
+        let dex = dexes.get(index as usize).ok_or_else(|| describe(0x156))?;
+        let account = lookup(dex, &user).unwrap_or(fallback);
+        let (first, second, third, fourth) = summary(dex, account);
+        let mut bytes = Vec::with_capacity(128);
+        push_signed(&mut bytes, first);
+        push_word(&mut bytes, second);
+        push_word(&mut bytes, third);
+        push_signed(&mut bytes, fourth);
+        Ok(bytes)
+    })
 }
 
 /// Asset resolved by `0x46aac00`.

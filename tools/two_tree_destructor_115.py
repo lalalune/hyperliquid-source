@@ -43,7 +43,7 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -52,13 +52,13 @@ class StringField:
 
     def __init__(self, kind, capacity=0):
         if type(kind) is not str or kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (kind,))
+            raise ValueError("bad string kind")
         self.kind = kind
         self.capacity = capacity
 
     def delete_size(self):
         if type(self.kind) is not str or self.kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (self.kind,))
+            raise ValueError("bad string kind")
         if self.kind != "heap":
             return None
         return (_qword("capacity", self.capacity) + 1) & MASK64
@@ -77,7 +77,7 @@ class Node:
 
 def _check_string(field):
     if type(field) is not StringField:
-        raise ValueError("bad string field %r" % (field,))
+        raise ValueError("bad string field")
     field.delete_size()
 
 
@@ -101,7 +101,7 @@ def _check_list(head, seen):
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r" % (node.label,))
+            raise ValueError("cyclic tree at node")
         if type(node.label) is not str:
             raise ValueError("node label must be a string")
         seen.add(id(node))
@@ -132,7 +132,7 @@ def _destroy_list(head, deletes, seen):
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r" % (node.label,))
+            raise ValueError("cyclic tree at node")
         seen.add(id(node))
         stack.append(node.next)
         stack.append(("finish", node))

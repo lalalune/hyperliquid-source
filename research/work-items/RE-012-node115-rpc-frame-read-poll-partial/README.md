@@ -134,3 +134,20 @@ python3 research/work-items/RE-012-node115-rpc-frame-read-poll-partial/controls.
 ```
 
 [records.json](records.json) holds the result.
+
+## Timing observer and `tcp-reports` (2026-12-23)
+
+Issue 3911 asked whether `tcp-reports` restores the timing code of the four large TCP polls, and said the
+hypothesis is wrong if the rebuilt functions still make no call to the observer `0x47855c0`.
+[observer_calls.py](observer_calls.py) and [observer.log](observer.log) record:
+
+- In node 115, `0x47855c0` is reached only through the relative slot `0x64e7798` (no direct `call` or
+  `jmp`). Five indirect calls go through it: one each in `0x2b788e0`, `0x2b7a290`, `0x5ab4390` and
+  `0x5ab5be0`, and one at `0x2cb0078`, outside those four polls.
+- This packet builds with `tcp-reports`. Its 6,078-byte frame poll calls `Compression::record` once,
+  through a GOT slot, as `0x5ab4390` does at `0x5ab594e`. So the hypothesis holds for the frame poll.
+- The controls `no_tcp_reports` and `connect_no_tcp_reports` remove the feature. Neither builds
+  (`E0061`, the reporting argument disappears), so this packet gives no size without the feature.
+
+The chunk-write and greeting-write packets were not rebuilt here.
+

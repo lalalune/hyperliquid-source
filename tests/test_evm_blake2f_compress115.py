@@ -371,5 +371,25 @@ class ImageOffsetGuard(unittest.TestCase):
                 img.offset(va)
 
 
+class WordHelperExactTests(unittest.TestCase):
+    def test_rotr_words_pack_exact(self):
+        self.assertEqual(T.rotr(0x8000000000000000, 63), 1)
+        self.assertEqual(T.rotr(5, 0), 5)
+        for args in [(True, 1), ((1 << 64) | 2, 1), (-1, 1), (2, True), (2, 64), (2, -1), (2.0, 1)]:
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                T.rotr(*args)
+        self.assertEqual(T.words(b'\x01' + bytes(7)), [1])
+        self.assertEqual(T.words(b'\x01' + bytes(7), True), [1 << 56])
+        self.assertEqual(T.words(b'\x01\x02'), [0x0201])  # partial tail (t-short mutant path)
+        for args in [(bytearray(8),), ([1] + [0] * 7,), (bytes(8), 1), (bytes(8), 'yes')]:
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                T.words(*args)
+        self.assertEqual(T.pack([1]), b'\x01' + bytes(7))
+        self.assertEqual(T.pack([1], True), bytes(7) + b'\x01')
+        for args in [([True],), ((1,),), (iter([1]),), ([-1],), ([1 << 64],), ([1], 1)]:
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                T.pack(*args)
+
+
 if __name__ == '__main__':
     unittest.main()

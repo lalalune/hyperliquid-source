@@ -99,6 +99,11 @@ def main():
         n += check("step %#x" % seed,
                    mersenne_step(seed) == _ref_mersenne_step(seed))
     n += check("step 1", mersenne_step(1) == 0x41A7)
+    # 0x605e1de / 0x5f0ad79: mov (%rax),%edx zero-extends 32-bit seed.
+    n += check("step wide seed 2**32 reads low dword 0",
+               mersenne_step(1 << 32) == 0)
+    n += check("step wide seed 2**32+1 reads low dword 1",
+               mersenne_step((1 << 32) + 1) == 0x41A7)
     n += check("step stays in range",
                all(0 < mersenne_step(s) <= 0x7FFFFFFF
                    for s in (1, 7, 12345, 0x7FFFFFFF)))
@@ -125,7 +130,9 @@ def main():
     cb = CountedBase()
     n += check("counted fresh packed", cb.packed() == 0x100000001)
     n += check("counted release fast path disposes", cb.release() is True)
-    n += check("counted fast path zeroes use", cb.use == 0)
+    # 0x5d35117: movq $0x0,0x8(%rdi) zeroes both use and weak dwords.
+    n += check("counted fast path zeroes use and weak",
+               cb.use == 0 and cb.weak == 0 and cb.packed() == 0)
     cb2 = CountedBase()
     cb2.add_ref()
     n += check("counted add_ref", cb2.use == 2)
@@ -134,7 +141,13 @@ def main():
     n += check("counted second release disposes", cb2.release() is True)
     cb3 = CountedBase(use=1, weak=2)
     n += check("counted weak2 no fast path", cb3.release() is True)
-    n += check("counted weak2 use 0", cb3.use == 0)
+    # 0x5d35140 -> 0x5d35070: slow-path dispose decrements weak dword.
+    n += check("counted weak2 use 0 weak 1", cb3.use == 0 and cb3.weak == 1)
+    cb_wrap = CountedBase(use=0, weak=2)
+    n += check("counted use 0 wraps to u32 max",
+               cb_wrap.release() is False and cb_wrap.use == 0xFFFFFFFF)
+    cb_wrap.add_ref()
+    n += check("counted add_ref wraps u32 max to 0", cb_wrap.use == 0)
     cb4 = CountedBase(use=3, weak=1)
     n += check("counted use3 no dispose", cb4.release() is False)
     n += check("counted use3 to 2", cb4.use == 2)
@@ -249,7 +262,9 @@ def main():
                and old2.cleanable.next == "non-flag-next")
 
     # --- Ctor A 0x5f31380 field layout.
-    raw = {"plus8": "L+8", "plus18": "L+0x18"}
+    # 0x5f31444: movdqu 0x18(%r12),%xmm0 loads [list+0x18, list+0x20];
+    # 0x5f3144b: movlpd 0x8(%r12),%xmm0 overwrites low qword only -> [list+0x8, list+0x20].
+    raw = {"plus8": "L+8", "plus18": "L+0x18", "plus20": "L+0x20"}
     cmp = _cmp()
     it_a = iterator_from_list(raw, cmp, 42, "slice", 7)
     n += check("ctorA vtable", it_a["vtable"] == 0x64CCAE0 + 0x10)
@@ -263,9 +278,9 @@ def main():
     n += check("ctorA arg6", it_a["field_78"] == 7)
     n += check("ctorA slice", it_a["field_80"] == "slice")
     n += check("ctorA bounds", it_a["field_88"] == "L+8"
-               and it_a["field_90"] == "L+0x18"
+               and it_a["field_90"] == "L+0x20"
                and it_a["field_98"] == "L+8"
-               and it_a["field_a0"] == "L+0x18")
+               and it_a["field_a0"] == "L+0x20")
     n += check("ctorA tail", it_a["field_a8"] == "self+0xb8"
                and it_a["field_b0"] == 0 and it_a["field_b8"] == 0)
 
@@ -369,6 +384,17 @@ def main():
     n += check("shard40 seed fallback",
                slot_ptr3 == "slot%d" % want3
                and rec3 == (want3 | (1 << 3)))
+    # 0x605e180: test %eax,%eax; js 0x605e1d0 treats bit-31-set
+    # unsigned dword spellings (e.g. 0x80000000) as negative.
+    seed40b = ThreadSeed(b"\x02" * 8)
+    svb = seed40b.pointer()
+    slot_ptr4, rec4 = st.shard_pointer(0x80000000, seed40b, b"\x02" * 8)
+    want4 = mersenne_step(svb) & 0x7
+    n += check("shard40 signed dword 0x80000000 takes seed fallback",
+               slot_ptr4 == "slot%d" % want4
+               and rec4 == (want4 | (1 << 3)))
+    # 0x605e190: shl %cl,%ebx masks shift mod 32 -> shift 32 gives mask 0.
+    n += check("shard shift 32 masks mod 32", pick_shard(0x123, 32) == 0)
 
     # --- Null qword pointers: 0 / 2**64 spell the same null as None
     # for the tree child/sibling, Cleanable head/chain, shared_ptr

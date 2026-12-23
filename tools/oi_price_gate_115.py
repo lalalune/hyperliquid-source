@@ -2122,6 +2122,8 @@ def case_line(case, spec):
 
 
 def analyse(image, full=True, verbose=False):
+    if type(full) is not bool or type(verbose) is not bool or type(getattr(image, "blob", None)) is not bytes or type(getattr(image, "mapped", None)) is not list:
+        raise ValueError("analyse requires an exact image and bool full/verbose")
     harness = Harness(image)
     mismatches = []
     outcomes = {}
@@ -2244,7 +2246,31 @@ REASONS = {0x447AC15: FINITE, 0x447AC26: FINITE, 0x447AC41: RANGE, 0x447AC4B: RA
 REASON_RANGES = ((0x447ADB4, 0x447ADED, UNWIND), (0x366D14D, 0x366D1FE, UNWIND), (0x3D98AFE, 0x3D98B32, UNWIND), (0x366CDD9, 0x366CE1C, UNWIND))
 
 
+def _exact_evidence(evidence):
+    if type(evidence) is not dict or any(type(key) is not str for key in evidence) or any(key not in evidence for key in ("_sites", "_results", "_lines", "_controls", "_measure")):
+        raise ValueError("render requires an exact evidence dict")
+    sites, results, lines, controls, measure = (evidence[key] for key in ("_sites", "_results", "_lines", "_controls", "_measure"))
+    if type(sites) not in (list, tuple) or any(type(row) not in (list, tuple) or len(row) != 5 or any(type(row[i]) is not int for i in (0, 1, 3, 4)) or type(row[2]) is not str for row in sites):
+        raise ValueError("render requires exact site rows")
+    if type(results) not in (list, tuple) or any(type(row) is not dict or type(row.get("function")) is not int or type(row.get("va")) is not int or any(type(row.get(key)) is not str for key in ("kind", "result", "by")) for row in results):
+        raise ValueError("render requires exact result rows")
+    if type(lines) not in (list, tuple) or any(type(line) is not str for line in lines):
+        raise ValueError("render requires exact case lines")
+    if type(controls) not in (list, tuple) or any(type(row) is not dict or type(row.get("detected")) not in (bool, int) or any(type(row.get(key)) is not str for key in ("control", "kind", "by")) for row in controls):
+        raise ValueError("render requires exact control rows")
+    if type(measure) is not dict:
+        raise ValueError("render requires an exact measure dict")
+    try:
+        json.dumps({key: value for key, value in evidence.items() if not key.startswith("_")}, sort_keys=True).encode("ascii")
+        json.dumps(measure, sort_keys=True).encode("ascii")
+        for text in lines + [row[2] for row in sites] + [row[key] for row in results for key in ("kind", "result", "by")] + [row[key] for row in controls for key in ("control", "kind", "by")]:
+            text.encode("ascii")
+    except (TypeError, ValueError):
+        raise ValueError("render requires ASCII-encodable evidence text")
+
+
 def render(evidence):
+    _exact_evidence(evidence)
     evidence = dict(evidence)
     sites = evidence.pop("_sites")
     results = evidence.pop("_results")
@@ -2267,6 +2293,15 @@ def render(evidence):
 
 
 def write_outputs(folder, files):
+    if type(folder) not in (str, pathlib.Path) or not str(folder) or type(files) is not dict or any(type(name) is not str or not name or "/" in name or type(text) is not str for name, text in files.items()):
+        raise ValueError("write_outputs requires an exact folder and files map")
+    try:
+        str(folder).encode("utf-8")
+        for name, text in files.items():
+            name.encode("utf-8")
+            text.encode("ascii")
+    except UnicodeEncodeError:
+        raise ValueError("write_outputs requires an exact folder and files map")
     folder = pathlib.Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     for name, text in sorted(files.items()):
@@ -2274,6 +2309,14 @@ def write_outputs(folder, files):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True, help="output folder")
     options = parser.parse_args(argv)

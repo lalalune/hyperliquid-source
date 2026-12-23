@@ -71,13 +71,13 @@ def nested_array_teardown(holder):
     # buffer_bytes reload, spelling a holder the routine never
     # held (e.g. begin_nonnull flipping on the second read).
     if type(holder) is not dict:
-        raise ValueError("holder is not a map: %r" % (holder,))
+        raise ValueError("holder is not a map")
     try:
         elements = holder["elements"]
     except KeyError:
         raise ValueError("holder is missing 'elements'")
     if type(elements) is not list:
-        raise ValueError("elements is not a list: %r" % (elements,))
+        raise ValueError("elements is not a list")
     begin = _begin_nonnull(holder)
     ops = []
     walked = False
@@ -91,8 +91,7 @@ def nested_array_teardown(holder):
                 "string_alloc"} <= set(element) <= {
                 "string_alloc", "capacity"} or any(
                 type(key) is not str for key in element):
-            raise ValueError("element is not an exact map: %r"
-                             % (element,))
+            raise ValueError("element is not an exact map")
         if type(element["string_alloc"]) is not bool:
             raise ValueError("string_alloc must be a bool")
         if element["string_alloc"]:

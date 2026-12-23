@@ -61,6 +61,10 @@ class Stop(Exception):
 def check_digest(data, expected=SHA256):
     if type(data) is not bytes or type(expected) is not str:
         raise ValueError('check_digest requires exact bytes data and str expected')
+    try:
+        expected.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError('check_digest requires exact bytes data and str expected')
     got = hashlib.sha256(data).hexdigest()
     if got != expected:
         raise EvidenceError(f'sha256 mismatch: {got} != {expected}')
@@ -1618,7 +1622,28 @@ def copy_diff_rows(ctx):
     return rows
 
 
+def _exact_cell(cell):
+    if type(cell) is str:
+        cell.encode("utf-8")
+    elif type(cell) in (list, tuple):
+        for item in cell:
+            _exact_cell(item)
+    elif type(cell) not in (int, float, bool, type(None)):
+        raise ValueError('write_tsv requires exact row cells')
+
+
 def write_tsv(path, header, rows):
+    if not (type(path) is str or isinstance(path, Path)) or not str(path) or type(header) not in (list, tuple) or type(rows) not in (list, tuple) or any(type(row) not in (list, tuple) for row in rows):
+        raise ValueError('write_tsv requires an exact path, header and rows')
+    try:
+        str(path).encode("utf-8")
+        for cell in header:
+            _exact_cell(cell)
+        for row in rows:
+            for cell in row:
+                _exact_cell(cell)
+    except UnicodeEncodeError:
+        raise ValueError('write_tsv requires an exact path, header and rows')
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write('\t'.join(header) + '\n')
         for r in rows:
@@ -1626,6 +1651,12 @@ def write_tsv(path, header, rows):
 
 
 def generate(data, out_dir):
+    if type(data) is not bytes or not (type(out_dir) is str or isinstance(out_dir, Path)) or not str(out_dir):
+        raise ValueError('generate requires exact bytes data and an exact out_dir')
+    try:
+        str(out_dir).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError('generate requires exact bytes data and an exact out_dir')
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     sha = check_digest(data)
@@ -1714,10 +1745,18 @@ def generate(data, out_dir):
     return measure, evidence
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     data = (ROOT / BINARY).read_bytes()
     measure, evidence = generate(data, args.out)
     print(json.dumps(measure, sort_keys=True))

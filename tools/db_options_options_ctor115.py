@@ -507,22 +507,30 @@ def _put(buf, off, data):
 
 def _put_u8(buf, off, value):
     _require_fields('_put', 'struct')
-    _put(buf, off, struct.pack("<B", value & 0xFF))
+    if type(value) is not int or not 0 <= value <= 0xFF:
+        raise TypeError("u8 value must be an exact int in range")
+    _put(buf, off, struct.pack("<B", value))
 
 
 def _put_u32(buf, off, value):
     _require_fields('_put', 'struct')
-    _put(buf, off, struct.pack("<I", value & 0xFFFFFFFF))
+    if type(value) is not int or not 0 <= value <= 0xFFFFFFFF:
+        raise TypeError("u32 value must be an exact int in range")
+    _put(buf, off, struct.pack("<I", value))
 
 
 def _put_i32(buf, off, value):
     _require_fields('_put', 'struct')
+    if type(value) is not int or not -0x80000000 <= value <= 0x7FFFFFFF:
+        raise TypeError("i32 value must be an exact int in range")
     _put(buf, off, struct.pack("<i", value))
 
 
 def _put_u64(buf, off, value):
     _require_fields('_put', 'struct')
-    _put(buf, off, struct.pack("<Q", value & 0xFFFFFFFFFFFFFFFF))
+    if type(value) is not int or not 0 <= value <= 0xFFFFFFFFFFFFFFFF:
+        raise TypeError("u64 value must be an exact int in range")
+    _put(buf, off, struct.pack("<Q", value))
 
 
 def _put_string(buf, off, value, role):
@@ -564,15 +572,26 @@ def _put_vector(buf, off, name, elements, role):
 
 def _scalar_bytes(kind, value):
     _require_fields('struct')
-    if kind in ("bool", "u8"):
-        return struct.pack("<B", 1 if value is True else
-                           0 if value is False else value)
+    if kind == "bool":
+        if type(value) is not bool:
+            raise TypeError("bool field must be an exact bool")
+        return struct.pack("<B", 1 if value else 0)
+    if kind == "u8":
+        if type(value) is not int or not 0 <= value <= 0xFF:
+            raise TypeError("u8 field must be an exact int in range")
+        return struct.pack("<B", value)
     if kind == "i32":
+        if type(value) is not int or not -0x80000000 <= value <= 0x7FFFFFFF:
+            raise TypeError("i32 field must be an exact int in range")
         return struct.pack("<i", value)
     if kind == "u32":
-        return struct.pack("<I", value & 0xFFFFFFFF)
+        if type(value) is not int or not 0 <= value <= 0xFFFFFFFF:
+            raise TypeError("u32 field must be an exact int in range")
+        return struct.pack("<I", value)
     if kind == "u64":
-        return struct.pack("<Q", value & 0xFFFFFFFFFFFFFFFF)
+        if type(value) is not int or not 0 <= value <= 0xFFFFFFFFFFFFFFFF:
+            raise TypeError("u64 field must be an exact int in range")
+        return struct.pack("<Q", value)
     raise ValueError("not a scalar kind %r" % kind)
 
 
@@ -599,7 +618,7 @@ def build_image(fields, role):
         if kind in ("bool", "u8", "i32", "u32", "u64"):
             _put(image, off, _scalar_bytes(kind, value))
         elif kind == "ptr":
-            _put_u64(image, off, value or 0)
+            _put_u64(image, off, 0 if value is None else value)
         elif kind == "shared_ptr":
             _put_shared_ptr(image, off, value)
         elif kind == "string":

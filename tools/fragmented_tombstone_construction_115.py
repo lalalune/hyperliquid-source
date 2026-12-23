@@ -22,6 +22,12 @@ Field map of the 0xc8 iterator (from #3674/#3900, corrected here):
 +0x90/+0xa0 seq ptr; +0xa8 cached-key string (inline buffer at +0xb8).
 """
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 # --- layout constants -------------------------------------------------------
 ITERATOR_SIZE = 0xC8
 LIST_SIZE = 0xE8
@@ -58,6 +64,7 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(value, label):
+    _require_fields('MASK64')
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % label)
     return value & MASK64
@@ -85,6 +92,7 @@ class SharedPtr:
     """
 
     def __init__(self, ptr, ctrl, use_count=1, weak_count=1):
+        _require_fields('_count')
         self.ptr = ptr
         self.ctrl = ctrl
         self.use_count = _count(use_count, "use_count")
@@ -94,11 +102,13 @@ class SharedPtr:
         # Re-read both counts at dword width: a field mutated to a
         # wide/bool/float spelling after construction is read (or
         # refused) exactly as the native packed compare reads it.
+        _require_fields('_count')
         return (_count(self.use_count, "use_count")
                 | (_count(self.weak_count, "weak_count") << 32))
 
     def copy(self):
         """Copy-construct: bump the use count, return the new holder."""
+        _require_fields('SharedPtr', '_count')
         if self.ctrl is None:
             return SharedPtr(None, None, 0, 0)
         # The bump is an `addl`: it wraps at 32 bits.
@@ -110,6 +120,7 @@ class SharedPtr:
     def release(self):
         """Returns 'dispose' when this release destroys the object,
         else 'decrement'."""
+        _require_fields('PACKED_COUNTS', '_count')
         if self.ctrl is None:
             return "noop"
         if self.packed() == PACKED_COUNTS:
@@ -140,6 +151,7 @@ class FragmentList:
         """Once-initializer 0x5f2eb90: build the deduped sorted seqnum
         set (an _Rb_tree keyed by seqnum, nodes 0x28 bytes, key +0x20)
         from the seq array. Idempotent: pthread_once guards it."""
+        _require_fields('_qword')
         if self.index is None:
             if type(self.seqs) is not list:
                 raise ValueError("seqs must be an exact list")
@@ -174,18 +186,22 @@ class Iterator:
 
     @property
     def list_holder(self):
+        _require_fields('OFF_LIST_HOLDER_PTR')
         return self.fields[OFF_LIST_HOLDER_PTR]
 
     @property
     def cache_holder(self):
+        _require_fields('OFF_CACHE_HOLDER_PTR')
         return self.fields[OFF_CACHE_HOLDER_PTR]
 
     @property
     def arg6(self):
+        _require_fields('OFF_ARG6')
         return self.fields[OFF_ARG6]
 
     @property
     def read_seq(self):
+        _require_fields('OFF_READ_SEQ')
         return self.fields[OFF_READ_SEQ]
 
 
@@ -193,6 +209,7 @@ def _base_fields(icmp, seq, upper_bound, arg6, frag_end, seq_base):
     """Fields shared by all three ctors: vtable, comparator quad,
     read seq, arg6, upper bound, frag/seq pointers and their shadows,
     and the empty inline cached-key string."""
+    _require_fields('MASK64', 'OFF_ARG6', 'OFF_FRAG', 'OFF_READ_SEQ', 'OFF_SEQ', 'OFF_UPPER_BOUND', 'OFF_VTABLE', 'VTABLE', '_qword')
     icmp = _qword(icmp, "icmp")
     icmp_plus = (icmp + 0x8) & MASK64
     seq = _qword(seq, "seq")
@@ -224,6 +241,7 @@ def _exact_shared(shared, ptr_type, label):
     # (and use count) is copied, and a Cache ptr in the List
     # ctor (or a List ptr in the Cache ctor, which crashed raw
     # on list_ptr) is not the shared_ptr<T> the ctor copies.
+    _require_fields('SharedPtr')
     if type(shared) is not SharedPtr or type(shared.ptr) is not ptr_type:
         raise ValueError("%s must be an exact SharedPtr" % label)
     return shared
@@ -235,6 +253,7 @@ def ctor_a(frag_list, icmp, seq, upper_bound, arg6):
     # Exact List only, as in probe: a subclass/duck (or a Cache,
     # which shares the frag_end/seq_base spellings) is not the
     # 0xe8 list whose +0x08/+0x18 fields ctor A copies.
+    _require_fields('FragmentList', 'Iterator', 'OFF_CACHE_HOLDER_CTRL', 'OFF_CACHE_HOLDER_PTR', 'OFF_LIST_HOLDER_CTRL', 'OFF_LIST_HOLDER_PTR', 'OFF_LIST_PTR', '_base_fields')
     if type(frag_list) is not FragmentList:
         raise ValueError("frag_list must be an exact FragmentList")
     fields = _base_fields(icmp, seq, upper_bound, arg6,
@@ -251,6 +270,7 @@ def ctor_list(shared_list, icmp, seq, upper_bound, arg6):
     """Ctor List 0x5f31470 (shared_ptr<List>): the shared_ptr is copied
     into +0x48/+0x50 with the use-count bump; +0x68 = the list pointer;
     the Cache holder stays null; bounds from list+0x08/+0x18."""
+    _require_fields('FragmentList', 'Iterator', 'OFF_CACHE_HOLDER_CTRL', 'OFF_CACHE_HOLDER_PTR', 'OFF_LIST_HOLDER_CTRL', 'OFF_LIST_HOLDER_PTR', 'OFF_LIST_PTR', '_base_fields', '_exact_shared')
     _exact_shared(shared_list, FragmentList, "shared_list")
     fields = _base_fields(icmp, seq, upper_bound, arg6,
                           shared_list.ptr.frag_end, shared_list.ptr.seq_base)
@@ -269,6 +289,7 @@ def ctor_cache(shared_cache, icmp, seq, upper_bound, arg6):
     """Ctor Cache 0x5f315a0 (shared_ptr<Cache>): the shared_ptr is copied
     into +0x58/+0x60 with the use-count bump; +0x68 = cache+0x28; the
     List holder stays null; bounds from cache+0x08/+0x20."""
+    _require_fields('FragmentCache', 'Iterator', 'OFF_CACHE_HOLDER_CTRL', 'OFF_CACHE_HOLDER_PTR', 'OFF_LIST_HOLDER_CTRL', 'OFF_LIST_HOLDER_PTR', 'OFF_LIST_PTR', '_base_fields', '_exact_shared')
     _exact_shared(shared_cache, FragmentCache, "shared_cache")
     fields = _base_fields(icmp, seq, upper_bound, arg6,
                           shared_cache.ptr.frag_end, shared_cache.ptr.seq_base)
@@ -292,6 +313,7 @@ def probe(frag_list, lower, snapshot):
     # malformed lower/snapshot used to build (and cache) the
     # seqnum index first and only then refuse, so a refused
     # probe still performed the pthread_once side effect.
+    _require_fields('FragmentList', '_qword')
     lower = _qword(lower, "lower")
     snapshot = _qword(snapshot, "snapshot")
     if type(frag_list) is not FragmentList:
@@ -320,6 +342,7 @@ def split_by_snapshot(frag_list, icmp, snapshots, upper_bound):
     # only after the index was built and earlier iterators
     # constructed, and a str/dict snapshots value iterated its
     # characters/keys as snapshot spellings.
+    _require_fields('MASK64', '_qword', 'ctor_a', 'probe')
     if type(snapshots) not in (list, tuple):
         raise ValueError("snapshots must be an exact list/tuple")
     _qword(icmp, "icmp")
@@ -356,6 +379,7 @@ def block_table_new_iterator(shared_list, icmp, snapshot, upper_bound):
     -> null; else ctor List with seq = snapshot (or -1 when the
     ReadOptions snapshot is absent), slice = ReadOptions+0x58,
     arg6 = 0."""
+    _require_fields('MAX_SEQNUM', 'SharedPtr', 'ctor_list')
     if shared_list is None:
         return None
     # A duck with ptr None is not the null shared_ptr<List>:
@@ -373,5 +397,6 @@ def compaction_new_iterator(frag_list, icmp):
     make_shared<FragmentedRangeTombstoneList> via the List ctor
     0x5f37410 from a TruncatedRangeDelMergingIter source (by contract),
     then ctor List with seq = -1, slice = null, arg6 = 0."""
+    _require_fields('MAX_SEQNUM', 'SharedPtr', 'ctor_list')
     shared = SharedPtr(frag_list, ctrl=id(frag_list), use_count=1)
     return ctor_list(shared, icmp, MAX_SEQNUM, None, 0)

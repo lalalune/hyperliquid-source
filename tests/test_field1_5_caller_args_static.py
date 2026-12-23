@@ -277,5 +277,29 @@ class RequireExactTests(unittest.TestCase):
             mod.require(False, 'checked fact')
 
 
+class CallTargetExactTests(_ut.TestCase):
+    def test_call_target_exact(self):
+        import struct as _struct
+        src = (_Path(__file__).resolve().parents[1] / "tools" / "field1_5_caller_args_static.py").read_text()
+        tree = _ast.parse(src)
+        nodes = [n for n in tree.body
+                 if isinstance(n, _ast.FunctionDef) and n.name == 'call_target']
+        assert len(nodes) == 1
+        ns = {"struct": _struct}
+        exec(compile(_ast.Module(body=nodes, type_ignores=[]),
+                     "field1_5_caller_args_static.py", "exec"), ns)
+        body = b'\xe8' + _struct.pack('<i', 0x10)
+        self.assertEqual(ns["call_target"](body, 0, 0x1000), 0x1015)
+        for args in [(bytearray(body), 0, 0x1000),
+                     (memoryview(body), 0, 0x1000),
+                     (body, True, 0x1000), (body, 0, True),
+                     (body, 0, 4096.0), (body, -5, 0x1000),
+                     (body, 1, 0x1000), (body, 0, -1),
+                     (body, 0, 1 << 64),
+                     (b'\xe8' + _struct.pack('<i', -0x2000), 0, 0x1000)]:
+            with self.assertRaisesRegex(ValueError, "call_target"):
+                ns["call_target"](*args)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -25,6 +25,8 @@ NANOS_PER_SEC = 0x3b9aca00
 
 def check_body(body):
     """Check instruction-boundary facts used by the bounded conversion claim."""
+    if type(body) is not bytes:
+        raise ValueError('Conversion body must be exact bytes')
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, START))
     if sum(i.size for i in instructions) != END - START:
         raise ValueError('Incomplete native decode')
@@ -85,6 +87,8 @@ def check_body(body):
 
 def check_caller(body, read):
     """Check the two call sites and their f64 inputs inside the caller FDE."""
+    if type(body) is not bytes:
+        raise ValueError('Caller body must be exact bytes')
     instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, CALLER_START))
     if sum(i.size for i in instructions) != CALLER_END - CALLER_START:
         raise ValueError('Incomplete caller decode')
@@ -122,6 +126,8 @@ def check_caller(body, read):
 
 
 def produce(data=None):
+    if data is not None and type(data) is not bytes:
+        raise ValueError('Node115 capture must be exact bytes')
     data = TARGET.read_bytes() if data is None else data
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('Node115 digest mismatch')
@@ -219,6 +225,8 @@ def produce(data=None):
 
 
 def canonical_export(raw):
+    if type(raw) is not bytes:
+        raise ValueError('Export input must be exact bytes')
     # Text-only trailing whitespace; original instruction bytes remain unchanged.
     return b'\n'.join(line.rstrip() for line in raw.splitlines()) + b'\n'
 

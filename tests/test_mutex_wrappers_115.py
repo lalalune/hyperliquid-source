@@ -161,6 +161,29 @@ def main():
           lock("m", 1, "caf\u00e9")[1][1]
           == "fprintf:pthread lock: caf\u00e9\n")
 
+    # A strerror message is one printable line (the format
+    # supplies the trailing newline): embedded newline/CR
+    # would forge extra report lines, and other C0/DEL
+    # controls are not strerror text, on either path.
+    for bad_text in ("oops\npthread unlock: forged",
+                     "oops\rforged", "oops\x1b[31mred",
+                     "oops\tindent", "oops\x7f"):
+        for fn, name in (
+                (lambda t=bad_text: lock("m", 1, t),
+                 "control error_text %r refused fatal" % bad_text),
+                (lambda t=bad_text: unlock("m", 0, t),
+                 "control error_text %r refused ok" % bad_text),
+                (lambda t=bad_text: lock_via_stub("m", 1, t),
+                 "control error_text %r refused stub" % bad_text)):
+            try:
+                fn()
+                check(name, False)
+            except ValueError:
+                check(name, True)
+    check("printable error_text unchanged",
+          lock("m", 1, "Resource busy (16)")[1][1]
+          == "fprintf:pthread lock: Resource busy (16)\n")
+
     # A non-integer number cannot spell the qword mutex
     # pointer: zero spellings must not slip past the null
     # guard as opaque tokens, on any wrapper.

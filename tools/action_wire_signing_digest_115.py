@@ -126,6 +126,18 @@ MARK_BASE = 0x7700000000
 
 
 def load_image(path=BINARY, expected=SHA256):
+    if not (type(path) is str or isinstance(path, pathlib.Path)) or not str(path):
+        raise EvidenceError("load_image requires an exact path")
+    try:
+        str(path).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("load_image requires an exact path")
+    if type(expected) is not str:
+        raise EvidenceError("load_image requires an exact expected digest")
+    try:
+        expected.encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("load_image requires an exact expected digest")
     blob = pathlib.Path(path).read_bytes()
     digest = hashlib.sha256(blob).hexdigest()
     if digest != expected:
@@ -1600,17 +1612,31 @@ def domain_separator(chain_id, name=DOMAIN_NAME, version=DOMAIN_VERSION, prefix_
 
 
 def field_word(ftype, value):
+    if type(ftype) is not str:
+        raise ValueError("field_word requires an exact str ftype")
+    try:
+        ftype.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("field_word requires an exact str ftype")
     if ftype in ("string", "bytes"):
+        if type(value) is not bytes:
+            raise ValueError("field_word requires exact bytes value")
         return keccak256(value)
     if ftype == "address":
+        if type(value) is not bytes or len(value) != 20:
+            raise ValueError("field_word requires exact 20-byte address value")
         return bytes(12) + value
     if ftype in ("uint64", "uint32"):
         return be32(value)
     if ftype == "bool":
+        if type(value) not in (bool, int):
+            raise ValueError("field_word requires exact bool/int value")
         return be32(1 if value else 0)
     if ftype == "bytes32":
+        if type(value) is not bytes or len(value) != 32:
+            raise ValueError("field_word requires exact 32-byte bytes32 value")
         return value
-    raise ValueError(ftype)
+    raise ValueError("field_word requires a known ftype")
 
 
 MUTANTS = {}
@@ -1969,6 +1995,12 @@ def digest_check_detects():
 
 
 def generate(out):
+    if not isinstance(out, pathlib.Path) or not str(out):
+        raise EvidenceError("generate requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("generate requires an exact out path")
     image = load_image()
     rig, labels, specs = build(image)
     lines = {"layouts.tsv": [], "cases.tsv": []}
@@ -1984,10 +2016,18 @@ def generate(out):
     return image, labels, specs, stats, negatives, equivalent, lines, rig
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise EvidenceError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise EvidenceError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     image, labels, specs, stats, negatives, equivalent, lines, rig = generate(out)
@@ -1995,6 +2035,12 @@ def main():
 
 
 def emit(out, image, labels, specs, stats, negatives, equivalent, lines, rig):
+    if not isinstance(out, pathlib.Path) or not str(out):
+        raise EvidenceError("emit requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("emit requires an exact out path")
     (out / "labels.tsv").write_text("index\tlabel\n" + "".join("%d\t%s\n" % (i, v.decode()) for i, v in enumerate(labels)))
     rows = ["action\twrapper\thash_fn\tbuilder\tslot\tstatus\tfield_index\tfield\ttype_kind\trecord_offset\treads"]
     for s in specs:

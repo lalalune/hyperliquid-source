@@ -57,6 +57,8 @@ class Error(Exception):
 
 def lcg(seed):
     _require_fields('cpu')
+    if type(seed) is not int or seed < 0:
+        raise Error('lcg requires exact non-negative int seed')
     state = seed & cpu.U64
     while True:
         state = (state * 6364136223846793005 + 1442695040888963407) & cpu.U64
@@ -72,6 +74,8 @@ def put(m, addr, value, size=8):
 
 
 def zero(m, addr, size):
+    if type(addr) is not int or addr < 0 or type(size) is not int or size < 0:
+        raise Error('zero requires exact non-negative int addr/size')
     for j in range(size):
         m.mem[addr + j] = 0
 
@@ -287,6 +291,11 @@ def half_up(flags, lo, mid, hi, digits):
 
 def make_machine(image, kind, case):
     _require_fields('ARRAY_LEN', 'CTX', 'DEC', 'DEX_NUMBER', 'OUT', 'PAIRS', 'PANIC_SLOTS', 'REC', 'STRIDE', 'TABLE', 'TABLE_LEN', 'cpu', 'put', 'zero')
+    if kind not in ('const6', 'digits', 'pair', 'asset', 'assetrec') or type(case) is not dict:
+        raise Error('make_machine requires an exact wrapper kind and case dict')
+    _dec = case.get('dec')
+    if type(_dec) not in (tuple, list) or len(_dec) != 4 or any(type(v) is not int or not 0 <= v < 1 << 32 for v in _dec):
+        raise Error('make_machine requires four exact u32 decimal words')
     m = cpu.Machine(image)
     image.panic_targets = {image.slots[s] for s in PANIC_SLOTS}
     sp = cpu.STACK + 0x800
@@ -346,6 +355,8 @@ def make_machine(image, kind, case):
 
 def execute(image, entry, kind, case):
     _require_fields('Error', 'cpu', 'make_machine', 'read_result')
+    if type(entry) is not int or entry < 0 or kind not in ('const6', 'digits', 'pair', 'asset', 'assetrec') or type(case) is not dict:
+        raise Error('execute requires exact non-negative int entry, wrapper kind and case dict')
     m = make_machine(image, kind, case)
     try:
         m.run(entry)
@@ -360,6 +371,8 @@ def execute(image, entry, kind, case):
 
 def make_decimal(rng, digits):
     _require_fields('BOUND')
+    if type(digits) is not int or not 0 <= digits <= 19:
+        raise Error('make_decimal requires exact int digits in 0..19')
     pick = next(rng) % 12
     scale = next(rng) % 10 if pick < 9 else next(rng) % 29
     if pick == 0:
@@ -383,8 +396,17 @@ def make_decimal(rng, digits):
     return (sign | scale << 16, mant & 0xffffffff, mant >> 32 & 0xffffffff, mant >> 64 & 0xffffffff)
 
 
+def _exact_kind(kind):
+    if kind not in ('const6', 'digits', 'pair', 'asset', 'assetrec'):
+        raise Error('case kind must be a wrapper class name')
+    return kind
+
+
 def make_case(kind, seed):
     _require_fields('ARRAY_LEN', 'DEX_NUMBER', 'TABLE_LEN', 'lcg', 'make_decimal')
+    _exact_kind(kind)
+    if type(seed) is not int or seed < 0:
+        raise Error('make_case requires exact non-negative int seed')
     rng = lcg(seed)
     case = {}
     sizes = [next(rng) % 9 for _ in range(ARRAY_LEN)]
@@ -413,12 +435,17 @@ def make_case(kind, seed):
 
 def cases(kind, count, base):
     _require_fields('make_case')
-    for i in range(count):
-        yield make_case(kind, base + i * 7919)
+    _exact_kind(kind)
+    if type(count) is not int or count < 0 or type(base) is not int or base < 0:
+        raise Error('cases requires exact non-negative int count/base')
+    return (make_case(kind, base + i * 7919) for i in range(count))
 
 
 def battery(kind, count=24):
     _require_fields('make_case')
+    _exact_kind(kind)
+    if type(count) is not int or count < 0:
+        raise Error('battery requires exact non-negative int count')
     return [make_case(kind, 424242 + 31 * i) for i in range(count)]
 
 
@@ -429,12 +456,18 @@ MODEL_MUTANTS = ('mode_half_up', 'digits7', 'swap_pair', 'div_1000', 'digits_plu
 
 
 def text_offset(image, va):
-    return va - image.text_va + image.text_off
+    text_va = getattr(image, 'text_va', None)
+    text_off = getattr(image, 'text_off', None)
+    if type(va) is not int or type(text_va) is not int or type(text_off) is not int:
+        raise Error('text_offset requires exact int va and image text_va/text_off')
+    return va - text_va + text_off
 
 
 def byte_mutants(image):
     """(label, entry, kind, [(va, old, new)]) patch lists drawn from fixed byte patterns."""
     _require_fields('Error', 'WRAPPERS', 'text_offset')
+    if type(getattr(image, 'data', None)) not in (bytes, bytearray) or type(getattr(image, 'text_va', None)) is not int or image.text_va < 0 or type(getattr(image, 'text_off', None)) is not int or image.text_off < 0:
+        raise Error('byte_mutants requires exact bytes image data and non-negative int text va/offset')
     rows = []
     d = image.data
 
@@ -478,6 +511,12 @@ def byte_mutants(image):
 
 def run(out_dir):
     _require_fields('Error', 'MODEL_MUTANTS', 'OK', 'Path', 'SHA', 'SLOT', 'TARGET', 'WRAPPERS', 'battery', 'byte_mutants', 'cases', 'cpu', 'execute', 'execute_counted', 'hashlib', 'json', 'model', 'patch_bytes', 'range_controls', 'sample_row')
+    if type(out_dir) not in (str, Path) or not str(out_dir):
+        raise Error('run requires an exact non-empty out_dir path')
+    try:
+        str(out_dir).encode('utf-8')
+    except UnicodeEncodeError:
+        raise Error('run requires an exact non-empty out_dir path')
     data = TARGET.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA:
         raise Error('target digest differs')
@@ -571,6 +610,14 @@ def run(out_dir):
 
 def sample_row(name, n, kind, case, got, steps):
     _require_fields('ARRAY_LEN', 'TABLE_LEN')
+    if type(name) is not str or type(n) is not int or n < 0 or kind not in ('const6', 'digits', 'pair', 'asset', 'assetrec') or type(steps) is not int or steps < 0:
+        raise Error('sample_row requires exact text name, wrapper kind and non-negative int n/steps')
+    try:
+        name.encode('utf-8')
+    except UnicodeEncodeError:
+        raise Error('sample_row requires exact text name, wrapper kind and non-negative int n/steps')
+    if type(case) is not dict or type(case.get('dec')) is not tuple or len(case['dec']) != 4 or any(type(v) is not int or not 0 <= v <= 0xffffffff for v in case['dec']):
+        raise Error('sample_row requires an exact u32 decimal tuple in the case')
     flags, lo, mid, hi = case['dec']
     if kind == 'const6':
         inputs = '-'
@@ -593,6 +640,8 @@ def sample_row(name, n, kind, case, got, steps):
 
 def read_result(m, kind, case):
     _require_fields('Error', 'OK', 'OUT')
+    if kind not in ('const6', 'digits', 'pair', 'asset', 'assetrec') or type(case) is not dict or (kind == 'assetrec' and (type(case.get('asset')) is not int or case['asset'] < 0)):
+        raise Error('read_result requires an exact wrapper kind and case')
     tag = m.load(OUT, 2)
     if kind == 'assetrec':
         # ok keeps the asset id at +8 and the value at +16; on tag 0xad the +8 word is the
@@ -605,6 +654,8 @@ def read_result(m, kind, case):
 
 def execute_counted(image, entry, kind, case, box):
     _require_fields('Error', 'cpu', 'make_machine', 'read_result')
+    if type(entry) is not int or entry < 0 or kind not in ('const6', 'digits', 'pair', 'asset', 'assetrec') or type(case) is not dict or type(box) is not list or not box:
+        raise Error('execute_counted requires exact non-negative int entry, wrapper kind, case dict and step box list')
     m = make_machine(image, kind, case)
     try:
         m.run(entry)
@@ -618,9 +669,18 @@ def execute_counted(image, entry, kind, case, box):
 
 def patch_bytes(data, image, edits):
     _require_fields('Error', 'text_offset')
+    text_va = getattr(image, 'text_va', None)
+    text_off = getattr(image, 'text_off', None)
+    if type(data) is not bytes or type(edits) is not list or type(text_va) is not int or type(text_off) is not int:
+        raise Error('patch_bytes requires exact bytes data, list edits and int image text_va/text_off')
     buf = bytearray(data)
-    for va, old, new in edits:
-        off = text_offset(image, va)
+    for edit in edits:
+        if type(edit) is not tuple or len(edit) != 3 or any(type(v) is not int for v in edit) or not 0 <= edit[1] <= 255 or not 0 <= edit[2] <= 255:
+            raise Error('patch_bytes requires exact (va, old byte, new byte) edit tuples')
+        va, old, new = edit
+        off = va - text_va + text_off
+        if not 0 <= off < len(buf):
+            raise Error('patch offset outside image at %#x' % va)
         if buf[off] != old:
             raise Error('patch precondition failed at %#x' % va)
         buf[off] = new
@@ -642,10 +702,18 @@ def range_controls():
     return rows
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise Error('main requires an exact argv list of strings')
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode('utf-8')
+        except UnicodeEncodeError:
+            raise Error('main requires an exact argv list of strings')
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     print(run(args.out))
 
 

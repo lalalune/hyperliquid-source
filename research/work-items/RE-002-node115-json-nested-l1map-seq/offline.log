@@ -64,3 +64,42 @@ Ran 6 tests in N
 OK
 
 Isolated unittest discovery: 1 files attempted; 0 failed.
+
+2026-12-23: targets.json adds 0x50495f0 and 0x501b430
+$ python3 compare.py --match
+{
+ "targets": 18,
+ "windows": 17,
+ "bytes": 34220,
+ "raw_equal_bytes": 32513,
+ "non_relocation_bytes": 32332,
+ "distinct_bodies": 8,
+ "relocations": 472,
+ "bindings": {
+  "GLOB_DAT memcpy": 51,
+  "Location": 40,
+  "RELATIVE": 42,
+  "callee equals compiled callee": 297,
+  "payload writer": 12,
+  "registered": 24,
+  "unreachable!() message": 6
+ },
+ "rejected": 1
+}
+rejected 0x2524320 relocation binding
+$ python3 compare.py --register
+registered 17 research/byte-windows/dep-json-nested-l1map-seq.json
+$ python3 tools/run_tests.py --only tests/test_json_nested_l1map_seq_115.py
+[1/1] test_json_nested_l1map_seq_115.py
+test_controls (test_json_nested_l1map_seq_115.NestedSequences.test_controls) ... ok
+test_oracle_key_writers (test_json_nested_l1map_seq_115.NestedSequences.test_oracle_key_writers)
+ReferenceOracleKey maps: one shared out-of-line key element writer per band, bound only by FDE start. ... ok
+test_sources (test_json_nested_l1map_seq_115.NestedSequences.test_sources) ... ok
+test_summary_and_registry (test_json_nested_l1map_seq_115.NestedSequences.test_summary_and_registry) ... ok
+test_windows_and_bindings (test_json_nested_l1map_seq_115.NestedSequences.test_windows_and_bindings) ... ok
+test_zmij_slot (test_json_nested_l1map_seq_115.NestedSequences.test_zmij_slot)
+The f64 writers call zmij through the GOT slot of the registered write_to_zmij_buffer window. ... ok
+----------------------------------------------------------------------
+Ran 6 tests in N
+OK
+Isolated unittest discovery: 1 files attempted; 0 failed.

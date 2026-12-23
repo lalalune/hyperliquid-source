@@ -17,10 +17,13 @@ use action_wire::user::{ContainerMode, SignedAction};
 use bincode_fork::{ByteVec, encode_to_vec, standard};
 use global_constants::ChainName;
 use hl_node::block_actions::encode_payload;
+use action_wire::user::{L1Action, NamedAction};
+use hl_node::block_actions::ActionResult;
 use hl_node::client_block_sync::{
-    ClientBlockSyncError, QcConsensusHook, client_block_digest, consensus_sig_to_wire,
-    decode_client_blocks_reply_exact, encode_client_blocks_reply, encode_single_client_wire,
-    verify_client_batch_with_link, verify_wire_qc,
+    ClientBlockSyncError, MIN_SIGNED_ACTION_BUNDLE_BYTES, QcConsensusHook, client_block_digest,
+    consensus_sig_to_wire, decode_client_blocks_reply_exact, decode_signed_action_bundle,
+    encode_client_blocks_reply, encode_signed_action_bundle, encode_single_client_wire,
+    verify_client_batch_with_link, verify_wire_qc, wire_sig_to_consensus,
 };
 use hl_node::engine::{
     NodeBlock, NodeEngine, StrictConsensusHook, VerifiedClientBlockSink,
@@ -1719,7 +1722,7 @@ fn post_checkpoint_restart_commit_progression_hardfork_restore_and_fork_rejectio
         ),
         "post-restart fork must fail with ParentDigestMismatch, got {fork_err:?}"
     );
-    assert_engine_unchanged(&restored, 5, 5, 5, saved_root, 0);
+    assert_engine_unchanged(&restored, 5, 5, 5, saved_root, 5);
 
     let summary3 = restored
         .apply_verified_client_blocks(&encode_clients(&batch3), TEST_LIMIT, &consensus)
@@ -1957,4 +1960,381 @@ fn direct_gossip_decode_stream_apply_tc_sink_sync_and_direct_voter_canonicalizat
         3,
         "retained Client must have normalized deduplicated QC voter rows"
     );
+}
+
+fn sign_l1_action_for_bundle<'a>(
+    signer: &TestValidator,
+    chain: ChainSelector,
+    action: &'a [u8],
+    nonce: u64,
+    vault_address: Option<[u8; 20]>,
+    is_frontend: bool,
+    expires_after: Option<u64>,
+) -> SignedAction<'a> {
+    let mut sa = SignedAction {
+        signature: [0u8; 65],
+        vault_address,
+        action,
+        is_frontend,
+        nonce,
+        expires_after,
+    };
+    let parsed = NamedAction::parse(action).expect("valid NamedAction msgpack");
+    let digest = parsed
+        .signing_digest(&sa.context(chain), None)
+        .expect("signing digest");
+    let wire_sig = signer.sign_digest_wire(&digest);
+    sa.signature = wire_sig_to_consensus(&wire_sig);
+    sa
+}
+
+fn seed_resting_perp_order(engine: &mut NodeEngine, user: [u8; 20], oid: u64) {
+    engine.perps_mut().markets.push(PerpMarket {
+        name: "BTC".to_owned(),
+        sz_decimals: 2,
+        margin_table: 50,
+        oracle_px: 100,
+        mark_px: 100,
+    });
+    engine.credit_spot_user_balance(user, 0, 0).unwrap();
+    let mut risk = UnboundedRiskOracle::default();
+    engine
+        .books_mut()
+        .insert_order(
+            0,
+            InsertOrderRequest {
+                oid,
+                user,
+                side: Side::Bid,
+                limit_px: Px(100),
+                sz: Sz(5),
+                tif: Tif::Gtc,
+                reduce_only: false,
+                timestamp: 1,
+                cloid: None,
+                builder: None,
+            },
+            &mut risk,
+            &mut NoopOverflowSink,
+        )
+        .expect("seed resting order");
+}
+
+#[test]
+fn real_signed_action_bundle_sync_execution_restart_and_relay() {
+    let cluster = TestCluster::four_equal();
+    let consensus = cluster.execution();
+    let broadcaster = TestValidator::from_seed(0x55, 10);
+    let trader = TestValidator::from_seed(0x66, 10);
+    let curve = verification_primitives().curve;
+
+    // 1. Direct round-trip of `#115` `SignedActionBundle` (`0x36abb10`) including empty padded bundle.
+    let empty_bundle = encode_signed_action_bundle(&[], 99, |digest| {
+        wire_sig_to_consensus(&broadcaster.sign_digest_wire(digest))
+    })
+    .expect("encode empty #115 SignedActionBundle");
+    assert!(empty_bundle.len() >= MIN_SIGNED_ACTION_BUNDLE_BYTES);
+    let decoded_empty = decode_signed_action_bundle(&empty_bundle, &curve)
+        .expect("decode empty #115 SignedActionBundle");
+    assert_eq!(decoded_empty.broadcaster, broadcaster.address);
+    assert_eq!(decoded_empty.broadcaster_nonce, 99);
+    assert!(decoded_empty.actions.is_empty());
+
+    // Build real #115 MessagePack actions (NO local `HLNACT01` prefix!).
+    let cancel_bytes = OrderAction::Cancel {
+        cancels: vec![Cancel { asset: 0, oid: 77 }],
+        f: false,
+    }
+    .encode(ContainerMode::Map)
+    .expect("encode cancel");
+    let block1_time_ms = ((BASE_UNIX_SECS + 1) as u64) * 1_000;
+    let cancel_sa = sign_l1_action_for_bundle(
+        &trader,
+        ChainSelector::Testnet,
+        &cancel_bytes,
+        block1_time_ms,
+        None,
+        true,
+        Some(block1_time_ms + 60_000),
+    );
+    let bundle1 = encode_signed_action_bundle(&[cancel_sa], 1001, |digest| {
+        wire_sig_to_consensus(&broadcaster.sign_digest_wire(digest))
+    })
+    .expect("encode bundle1");
+    assert!(!bundle1.starts_with(b"HLNACT01"));
+    let decoded1 = decode_signed_action_bundle(&bundle1, &curve).expect("decode bundle1");
+    assert_eq!(decoded1.broadcaster, broadcaster.address);
+    assert_eq!(decoded1.broadcaster_nonce, 1001);
+    assert_eq!(decoded1.actions, vec![cancel_sa]);
+
+    let display_bytes = L1Action::SetDisplayName {
+        display_name: "alice115",
+    }
+    .encode(ContainerMode::Map)
+    .expect("encode setDisplayName");
+    let noop_bytes = b"\x81\xa4type\xa4noop".to_vec();
+    let block2_time_ms = ((BASE_UNIX_SECS + 2) as u64) * 1_000;
+    let display_sa = sign_l1_action_for_bundle(
+        &trader,
+        ChainSelector::Testnet,
+        &display_bytes,
+        block2_time_ms + 1,
+        None,
+        false,
+        None,
+    );
+    let noop_sa = sign_l1_action_for_bundle(
+        &trader,
+        ChainSelector::Testnet,
+        &noop_bytes,
+        block2_time_ms + 2,
+        None,
+        false,
+        None,
+    );
+    let bundle2 = encode_signed_action_bundle(&[display_sa, noop_sa], 1002, |digest| {
+        wire_sig_to_consensus(&broadcaster.sign_digest_wire(digest))
+    })
+    .expect("encode bundle2");
+
+    // 2. Build QC-certified 2-block chain carrying ONLY real #115 SignedActionBundle attachments.
+    let (batch, _) = cluster.build_qc_chain(
+        cluster.genesis_qc(),
+        vec![vec![bundle1], vec![bundle2]],
+        &[0, 1, 2],
+    );
+
+    // Prepare seed, follower 1, and follower 2 with the same initial resting order.
+    let seed_dir = TempDir::new("bundle-seed");
+    let mut seed = NodeEngine::open_or_restore(ChainName::Testnet, &seed_dir.0).unwrap();
+    seed_resting_perp_order(&mut seed, trader.address, 77);
+    seed.persist_checkpoint().unwrap();
+
+    let f1_dir = TempDir::new("bundle-f1");
+    let mut f1 = NodeEngine::open_or_restore(ChainName::Testnet, &f1_dir.0).unwrap();
+    seed_resting_perp_order(&mut f1, trader.address, 77);
+    f1.persist_checkpoint().unwrap();
+
+    let f2_dir = TempDir::new("bundle-f2");
+    let mut f2 = NodeEngine::open_or_restore(ChainName::Testnet, &f2_dir.0).unwrap();
+    seed_resting_perp_order(&mut f2, trader.address, 77);
+    f2.persist_checkpoint().unwrap();
+
+    // Seed verifies and executes the real #115 SignedActionBundle blocks.
+    let summary = seed
+        .apply_verified_client_blocks(&encode_clients(&batch), TEST_LIMIT, &consensus)
+        .expect("seed applies real SignedActionBundle blocks");
+    assert_eq!(summary.blocks_applied, 2);
+    assert_eq!(seed.open_orders_for_user(&trader.address).len(), 0, "cancel action must execute from #115 bundle");
+    assert_eq!(seed.display_name(&trader.address).as_deref(), Some("alice115"));
+    assert_eq!(
+        seed.last_action_results(),
+        &[ActionResult::Applied, ActionResult::Noop]
+    );
+    seed.persist_checkpoint().unwrap();
+    let expected_root = seed.abci_state_root();
+    let expected_digest = seed.last_verified_block_digest().unwrap();
+
+    // 3. Follower 1 syncs over loopback TCP via ClientBlocksServer + QcFollower.
+    let shared_seed = Arc::new(RwLock::new(seed));
+    let seed_server = ClientBlocksServer::bind(
+        SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0),
+        SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0),
+        &shared_seed,
+    )
+    .expect("bind seed server");
+    let shared_f1 = Arc::new(RwLock::new(f1));
+    let mut qc_f1 = QcFollower::new(
+        Arc::clone(&shared_f1),
+        Arc::new(Mutex::new(cluster.execution())),
+        vec![seed_server.peer()],
+    );
+    qc_f1.poll().expect("f1 poll");
+    assert_eq!(
+        qc_f1.reported_states().get(&seed_server.peer()).map(String::as_str),
+        Some("in sync")
+    );
+    {
+        let eng = shared_f1.read().unwrap();
+        assert_eq!(eng.abci_state_root(), expected_root);
+        assert_eq!(eng.open_orders_for_user(&trader.address).len(), 0);
+        assert_eq!(eng.display_name(&trader.address).as_deref(), Some("alice115"));
+        assert_eq!(eng.verified_clients().len(), 2);
+    }
+    drop(seed_server);
+    drop(qc_f1);
+    drop(shared_f1);
+    drop(shared_seed);
+
+    // 4. Restart Follower 1 from disk and verify `verified_clients.bin` restored,
+    //    then serve Follower 2 directly from the RESTARTED Follower 1!
+    let restored_f1 = NodeEngine::open_or_restore(ChainName::Testnet, &f1_dir.0).unwrap();
+    assert_eq!(restored_f1.restored_from_checkpoint(), Some(2));
+    assert_eq!(restored_f1.abci_state_root(), expected_root);
+    assert_eq!(restored_f1.last_verified_block_digest(), Some(expected_digest));
+    assert_eq!(restored_f1.open_orders_for_user(&trader.address).len(), 0);
+    assert_eq!(restored_f1.display_name(&trader.address).as_deref(), Some("alice115"));
+    assert_eq!(
+        restored_f1.verified_clients().len(),
+        2,
+        "restarted node must retain verified #115 Client blocks to serve peers"
+    );
+
+    let shared_restored_f1 = Arc::new(RwLock::new(restored_f1));
+    let f1_server = ClientBlocksServer::bind(
+        SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0),
+        SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0),
+        &shared_restored_f1,
+    )
+    .expect("bind restarted f1 server");
+    let shared_f2 = Arc::new(RwLock::new(f2));
+    let mut qc_f2 = QcFollower::new(
+        Arc::clone(&shared_f2),
+        Arc::new(Mutex::new(cluster.execution())),
+        vec![f1_server.peer()],
+    );
+    qc_f2.poll().expect("f2 poll from restarted f1");
+    assert_eq!(
+        qc_f2.reported_states().get(&f1_server.peer()).map(String::as_str),
+        Some("in sync")
+    );
+    {
+        let eng = shared_f2.read().unwrap();
+        assert_eq!(eng.latest_height(), 2);
+        assert_eq!(eng.latest_round(), 2);
+        assert_eq!(eng.committed_round(), 2);
+        assert_eq!(eng.abci_state_root(), expected_root);
+        assert_eq!(eng.open_orders_for_user(&trader.address).len(), 0);
+        assert_eq!(eng.display_name(&trader.address).as_deref(), Some("alice115"));
+        assert_eq!(eng.verified_clients().len(), 2);
+    }
+    drop(f1_server);
+}
+
+#[test]
+fn negative_controls_signed_action_bundle_and_verified_clients_persistence() {
+    let cluster = TestCluster::four_equal();
+    let consensus = cluster.execution();
+    let broadcaster = TestValidator::from_seed(0x55, 10);
+    let trader = TestValidator::from_seed(0x66, 10);
+
+    let cancel_bytes = OrderAction::Cancel {
+        cancels: vec![Cancel { asset: 0, oid: 88 }],
+        f: false,
+    }
+    .encode(ContainerMode::Map)
+    .expect("encode cancel");
+    let block1_time_ms = ((BASE_UNIX_SECS + 1) as u64) * 1_000;
+    let cancel_sa = sign_l1_action_for_bundle(
+        &trader,
+        ChainSelector::Testnet,
+        &cancel_bytes,
+        block1_time_ms,
+        None,
+        false,
+        None,
+    );
+
+    // 1. Corrupted broadcaster signature inside SignedActionBundle (matching header hash):
+    //    `0x36abb10` / `0x4fad390` drops the invalid bundle -> cancel does NOT execute.
+    {
+        let dir = TempDir::new("neg-broadcaster-sig");
+        let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap();
+        seed_resting_perp_order(&mut engine, trader.address, 88);
+        let mut bad_bundle = encode_signed_action_bundle(&[cancel_sa], 1, |digest| {
+            wire_sig_to_consensus(&broadcaster.sign_digest_wire(digest))
+        })
+        .unwrap();
+        // Flip recovery byte to invalid value 0x99 so `0x1536a90` rejects broadcaster recovery.
+        *bad_bundle.last_mut().unwrap() = 29;
+        let (batch, _) =
+            cluster.build_qc_chain(cluster.genesis_qc(), vec![vec![bad_bundle]], &[0, 1, 2]);
+        engine
+            .apply_verified_client_blocks(&encode_clients(&batch), TEST_LIMIT, &consensus)
+            .expect("valid QC block with skipped bad bundle commits without executing action");
+        assert_eq!(
+            engine.open_orders_for_user(&trader.address).len(),
+            1,
+            "resting order must remain untouched when broadcaster sig fails 0x36abb10"
+        );
+    }
+
+    // 2. Corrupted user signature inside a valid SignedActionBundle:
+    //    broadcaster recovers, user action fails signer recovery -> order untouched.
+    {
+        let dir = TempDir::new("neg-user-sig");
+        let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap();
+        seed_resting_perp_order(&mut engine, trader.address, 88);
+        let mut bad_user_sa = cancel_sa;
+        bad_user_sa.signature[64] = 29;
+        let bundle = encode_signed_action_bundle(&[bad_user_sa], 2, |digest| {
+            wire_sig_to_consensus(&broadcaster.sign_digest_wire(digest))
+        })
+        .unwrap();
+        let (batch, _) =
+            cluster.build_qc_chain(cluster.genesis_qc(), vec![vec![bundle]], &[0, 1, 2]);
+        engine
+            .apply_verified_client_blocks(&encode_clients(&batch), TEST_LIMIT, &consensus)
+            .unwrap();
+        assert_eq!(
+            engine.open_orders_for_user(&trader.address).len(),
+            1,
+            "resting order must remain untouched when inner user signature is invalid"
+        );
+        assert!(matches!(
+            engine.last_action_results(),
+            [ActionResult::Rejected(_)]
+        ));
+    }
+
+    // 3. Corrupted / truncated `verified_clients.bin` on disk MUST fail closed on restore!
+    let dir = TempDir::new("neg-verified-clients-disk");
+    let bundle = encode_signed_action_bundle(&[cancel_sa], 3, |digest| {
+        wire_sig_to_consensus(&broadcaster.sign_digest_wire(digest))
+    })
+    .unwrap();
+    let (batch, _) =
+        cluster.build_qc_chain(cluster.genesis_qc(), vec![vec![bundle]], &[0, 1, 2]);
+    {
+        let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap();
+        seed_resting_perp_order(&mut engine, trader.address, 88);
+        engine
+            .apply_verified_client_blocks(&encode_clients(&batch), TEST_LIMIT, &consensus)
+            .unwrap();
+        engine.persist_checkpoint().unwrap();
+    }
+    let vc_path = dir.0.join("checkpoint").join("1").join("verified_clients.bin");
+    let orig = fs::read(&vc_path).expect("verified_clients.bin must be written");
+    assert!(!orig.is_empty());
+
+    // 3a. Truncated `verified_clients.bin`.
+    fs::write(&vc_path, &orig[..orig.len() - 1]).unwrap();
+    assert!(
+        NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).is_err(),
+        "truncated verified_clients.bin must fail closed"
+    );
+
+    // 3b. Tampered attachment byte inside `verified_clients.bin` (valid wire decode, bad hash).
+    let mut tampered_batch = batch.clone();
+    tampered_batch[0].attachments[0].bytes[0] ^= 0x01;
+    fs::write(&vc_path, encode_clients(&tampered_batch)).unwrap();
+    assert!(
+        NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).is_err(),
+        "tampered attachment byte in verified_clients.bin must fail closed"
+    );
+
+    // 3c. Tampered header (mismatched digest vs evm_kvs) inside `verified_clients.bin`.
+    let mut wrong_header_batch = batch;
+    wrong_header_batch[0].block.header.address[0] ^= 0xff;
+    fs::write(&vc_path, encode_clients(&wrong_header_batch)).unwrap();
+    assert!(
+        NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).is_err(),
+        "tampered client header in verified_clients.bin must fail closed"
+    );
+
+    // Restoring original bytes succeeds again.
+    fs::write(&vc_path, &orig).unwrap();
+    let ok = NodeEngine::open_or_restore(ChainName::Testnet, &dir.0)
+        .expect("unmodified verified_clients.bin must restore cleanly");
+    assert_eq!(ok.verified_clients().len(), 1);
 }

@@ -257,5 +257,36 @@ class BridgeEventNameSurrogateRender1615Test(unittest.TestCase):
                 codec.render(bad)
 
 
+class ExactLengthClassifyGuardTests(unittest.TestCase):
+    def test_length_row_and_recon_classify_reject_non_exact(self):
+        class Word(int):
+            pass
+
+        class Raw(bytes):
+            pass
+
+        # Native length is a qword: 2**64 + 7 must not alias row 0,
+        # and bool/int-subclass/negative lengths are not lengths.
+        self.assertEqual(codec.length_row(7), 0)
+        self.assertEqual(codec.length_row(32), 25)
+        self.assertIsNone(codec.length_row(6))
+        self.assertIsNone(codec.length_row(33))
+        for bad in (True, Word(7), -1, (1 << 64) + 7, 7.0, '7'):
+            with self.assertRaises(ValueError):
+                codec.length_row(bad)
+        # Exact bytes only: bytearray/memoryview/bytes-subclass and
+        # non-tuple or non-bytes name tables must not classify.
+        self.assertEqual(codec.recon_classify(b'Deposit'), 0)
+        self.assertIsNone(codec.recon_classify(b'Depositx'))
+        for bad_text in (bytearray(b'Deposit'), memoryview(b'Deposit'),
+                         Raw(b'Deposit'), 'Deposit'):
+            with self.assertRaises(ValueError):
+                codec.recon_classify(bad_text)
+        for bad_names in (list(codec.NAMES), (bytearray(b'Deposit'),),
+                          ('Deposit',)):
+            with self.assertRaises(ValueError):
+                codec.recon_classify(b'Deposit', bad_names)
+
+
 if __name__ == '__main__':
     unittest.main()

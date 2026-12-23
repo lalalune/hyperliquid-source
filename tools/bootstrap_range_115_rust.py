@@ -16,6 +16,11 @@ def need(ok, message):
     # and a non-str message rode into the ValueError unchecked.
     if type(ok) is not bool or type(message) is not str:
         raise TypeError('need requires exact bool condition and str message')
+    # A lone-surrogate message is exact str yet unrenderable: it
+    # passed silently when ok, and when not ok the ValueError itself
+    # crashed any UTF-8 log/report encoding it. Refuse statically.
+    if any(0xD800 <= ord(ch) <= 0xDFFF for ch in message):
+        raise TypeError('need message must not contain lone surrogates')
     if not ok:
         raise ValueError(message)
 

@@ -5,6 +5,7 @@ The tamper control runs first: a corrupted exhibit must fail the
 verifier before any green run is trusted (packet #257 lesson).
 """
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -159,6 +160,34 @@ class TestLeafWriteNext(unittest.TestCase):
                     h, p = line.split(None, 1)
                     self.assertEqual(len(h), 64)
                     self.assertNotEqual(p, "MANIFEST.sha256")
+
+    def test_va_bounds_and_rel32_exact_types(self):
+        spec = importlib.util.spec_from_file_location("leaf_write_next", TOOL)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertEqual(mod.toff(0x1000), 0)
+        self.assertEqual(mod.toff(0x1000 + mod.BASE_SIZE), mod.BASE_SIZE)
+        for va in (0, 0xFFF, -1, mod.BASE_SIZE + 0x1001, 2 ** 64):
+            with self.subTest(va=va):
+                with self.assertRaises(ValueError):
+                    mod.toff(va)
+        for va in (True, 1.0, "4096"):
+            with self.subTest(va=va):
+                with self.assertRaises(TypeError):
+                    mod.toff(va)
+        data = b"\xe8" + struct.pack("<i", 16) + b"\x90" * 16
+        self.assertEqual(mod.rel32_target(data, 0x1000), 0x1000 + 5 + 16)
+        for bad in (bytearray(data), memoryview(data)):
+            with self.assertRaises(TypeError):
+                mod.rel32_target(bad, 0x1000)
+        with self.assertRaises(ValueError):
+            mod.rel32_target(data[:3], 0x1000)
+        with self.assertRaises(ValueError):
+            mod.rel32_target(data, 0)
+        with self.assertRaises(ValueError):
+            mod.rel32_target(data, 0x1000 + len(data) - 2)
+        with self.assertRaises(TypeError):
+            mod.rel32_target(data, True)
 
 
 if __name__ == "__main__":

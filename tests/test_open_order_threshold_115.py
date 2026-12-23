@@ -293,5 +293,37 @@ class ImageOffGuard(unittest.TestCase):
                 img.off(va, size)
 
 
+
+class Surrogate0915Test(unittest.TestCase):
+    def test_refuses_malformed_input_0915(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "write_tsv"):
+            T.write_tsv('\ud800', ('a',), [])
+        with self.assertRaisesRegex(ValueError, "write_tsv"):
+            T.write_tsv('', ('a',), [])
+        with self.assertRaisesRegex(ValueError, "write_tsv"):
+            T.write_tsv('rows.tsv', ('\ud800',), [])
+        with self.assertRaisesRegex(ValueError, "write_tsv"):
+            T.write_tsv('rows.tsv', ('a',), [('\ud800',)])
+        with self.assertRaisesRegex(ValueError, "generate"):
+            T.generate(b"", '\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            T.generate(b"", '')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            T.generate('\ud800', '.')
+        with self.assertRaisesRegex(ValueError, "check_digest"):
+            T.check_digest(b"", '\ud800')
+        with self.assertRaisesRegex(ValueError, "main"):
+            T.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            T.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            T.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            T.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        self.assertEqual(T.check_digest(DATA), T.SHA256)
 if __name__ == '__main__':
     unittest.main()

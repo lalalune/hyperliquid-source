@@ -168,6 +168,14 @@ def seek_gate(table, holder28, target_len, levels, words, count,
                      - (_exact(timer_start, "timer_start") & MASK64)) & MASK64
 
     def inner():
+        # inner_valid is the bool the inner seek's valid() leaves
+        # in the ready flag, like the chain predicate: a truthy
+        # "false" (or 1/None/[]) is not that bool and must not
+        # become the ready result. Checked here, on the inner
+        # arm only: the miss arm runs no inner seek, so its
+        # inner_valid stays unread.
+        if type(inner_valid) is not bool:
+            raise ValueError("inner_valid must be a bool")
         return ("inner", inner_valid, counters, timer_add)
 
     if table is None:

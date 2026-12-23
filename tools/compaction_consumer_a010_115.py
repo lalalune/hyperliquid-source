@@ -12,8 +12,9 @@ metric) pair, out["compaction." + label + "." + name] = "%f" % value,
 where label is "Sum" for marker -1 else "L" + decimal(marker) and name
 is the metric's internal name from the global pair map at 0x6503a00
 (keys 1..21, built by the static initializer 0x5efbd80).  It then calls
-the summary consumer 0x5ef5d40, which writes seven further entries
-(three tag-selected counters plus two ongoing-compaction counters and
+the summary consumer 0x5ef5d40, which writes ten further entries
+(six tag-selected counters from the nested i in 0..2, ebp in 0..1 loop
+at 0x5ef5d8b..0x5ef6038, plus two ongoing-compaction counters and
 the total-stops / total-delays aggregates) as decimal strings.
 
 The decimal conversion is emulated literally from the binary: the
@@ -462,29 +463,29 @@ def name_builder(i, ebp):
 
 
 def final_summary(owner):
-    """The summary consumer 0x5ef5d40: owner fields -> the seven
+    """The summary consumer 0x5ef5d40: owner fields -> the ten
     trailing out-map entries.
 
-    owner is a dict keyed by offset: 0xb8, 0xd0, 0xe0 (tag-selected
-    counters: owner+0xb8 + tag*8 for tags 0, 3, 5), 0xe8, 0xf0
-    (ongoing-compaction counters).  Returns the
-    out map (dict of str -> str), values as decimal strings."""
+    owner is a dict keyed by offset: 0xb8, 0xc0, 0xc8, 0xd0, 0xd8,
+    0xe0 (tag-selected counters: owner+0xb8 + tag*8 for tags 0..5
+    across the nested loop i in 0..2, ebp in 0..1 at
+    0x5ef5d8b..0x5ef6038), plus 0xe8, 0xf0 (ongoing-compaction
+    counters).  Returns the out map (dict of str -> str), values as
+    decimal strings."""
     out = {}
     delays_total = 0
     stops_total = 0
-    ebp = 0
     for i in range(3):
-        tag = tag_index(i, ebp)
-        if tag == 0xE:
-            ebp = 1
-            continue
-        value = owner[0xB8 + tag * 8]
-        insert_or_assign(out, name_builder(i, ebp), to_decimal(value))
-        if ebp == 0:
-            delays_total = (delays_total + value) & MASK64
-        else:
-            stops_total = (stops_total + value) & MASK64
-        ebp = 1
+        for ebp in (0, 1):
+            tag = tag_index(i, ebp)
+            if tag == 0xE:
+                continue
+            value = owner[0xB8 + tag * 8]
+            insert_or_assign(out, name_builder(i, ebp), to_decimal(value))
+            if ebp == 0:
+                delays_total = (delays_total + value) & MASK64
+            else:
+                stops_total = (stops_total + value) & MASK64
     insert_or_assign(
         out, "cf-l0-file-count-limit-delays-with-ongoing-compaction",
         to_decimal(owner[0xE8]))

@@ -1,0 +1,18 @@
+$ git rev-parse HEAD
+1930c0166097e4bbbfcc583987fb1fa346b132ee
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ research/work-items/RE-011-i3922-evm-rpc-batch4-objects/build.sh $TMPDIR/b4a   (tail)
+    Finished `release` profile [optimized] target(s) in 40.96s
+objects 1 nodes 125 code 58 bytes 15577
+$ cmp $TMPDIR/b4a/out/objects.bin research/work-items/RE-011-i3922-evm-rpc-batch4-objects/objects.bin; cmp $TMPDIR/b4a/out/objects.json research/work-items/RE-011-i3922-evm-rpc-batch4-objects/objects.json
+identical
+$ python3 research/work-items/RE-011-i3922-evm-rpc-batch4-objects/verify.py
+functions 32 of 32 bytes 7776
+relocations 344 {'differs': 32, 'equal': 83, 'open': 229} | functions without any 0
+functions with every reference equal 0 bytes 0
+functions with more than one equal instance 31
+control: one call reference moved by eight bytes -> functions lost 1
+control: one code byte changed -> functions lost 1
+control: two data references swapped -> functions lost 1
+ok

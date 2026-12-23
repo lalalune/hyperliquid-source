@@ -144,6 +144,11 @@ def direct_transfers(data, sec):
 
 
 def analyze(data, authenticate=True):
+    # Exact bool gate: a falsy non-bool (0, '', None, []) silently
+    # skipped the target SHA-256 check, and a truthy non-bool (1)
+    # spelled the opt-in; only True/False may select authentication.
+    if type(authenticate) is not bool:
+        raise ValueError('authenticate must be an exact bool')
     if authenticate and hashlib.sha256(data).hexdigest() != TARGET_HASH:
         raise ValueError('target SHA-256 mismatch')
     sec = sections(data)

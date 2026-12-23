@@ -471,6 +471,19 @@ pub fn dispatch_read_precompile(
     if gas_limit < preflight {
         return ReadPrecompileOutput::OutOfGas;
     }
+    // Inline tuple decoders run after input gas and before state access.
+    use crate::address_reads::{decode_address, decode_margin_input};
+    let valid = match suffix {
+        0x0802 => decode_address(input)
+            .and_then(|_| decode_address(&input[32..]))
+            .is_some(),
+        0x0803..=0x0805 | 0x0810 => decode_address(input).is_some(),
+        0x080f => decode_margin_input(input).is_some(),
+        _ => true,
+    };
+    if !valid {
+        return ReadPrecompileOutput::Error("Invalid input".into());
+    }
     let decoded_integer = match decode_integer_read(suffix, input) {
         Some(Ok(v)) => Some(v),
         // All fourteen integer callbacks collapse non-success decoder tags

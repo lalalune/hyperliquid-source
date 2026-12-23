@@ -51,8 +51,18 @@ def F_and_callers():
     return F, collections.defaultdict(set, {va: F.callers[va] | data_callers[va] for va in set(F.callers) | set(data_callers)})
 
 
+def closures():
+    rows = (PACKET / 'closure-bodies.tsv').read_text().splitlines()[1:]
+    return [tuple(int(x, 16) for x in r.split('\t')[:4]) for r in rows]
+
+
+def chain_ok(callers, body, shim, helper, origin):
+    """The body has one caller (the shim), the shim one (the helper), the helper one (the origin)."""
+    return callers[body] == {shim} and callers[shim] == {helper} and callers[helper] == {origin}
+
+
 def build():
-    F, _ = F_and_callers()
+    F, all_callers = F_and_callers()
     data_callers = F.data_callers
     reg, own = registry(), owners()
     comp = lambda va, travel=True: collections.Counter(
@@ -81,6 +91,10 @@ def build():
             rows[va] = ['B', 'own-location-upward', ' '.join('%s:%d' % kv for kv in sorted(n.items()))]
         else:
             rows[va] = ['open', 'location-minority', ' '.join('%s:%d' % kv for kv in sorted(n.items()))]
+    for body, shim, helper, origin in closures():
+        if (body not in reg and body not in rows and rows.get(origin, [''])[0] in ('A', 'B')
+                and chain_ok(all_callers, body, shim, helper, origin)):
+            rows[body] = ['B', 'closure-body', 'origin %x via helper %x and shim %x' % (origin, helper, shim)]
     spread = {va for va, r in rows.items() if r[0] in ('A', 'B') and not elsewhere(va)}
     changed = True
     while changed:

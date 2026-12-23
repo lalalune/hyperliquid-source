@@ -196,6 +196,13 @@ def scan(groups, predicate, virtual_chain, acc=None):
         raise ValueError("accumulator must be an exact dict")
     _exact_keys(acc, {"f88", "f90", "f98", "fa0",
                       "fa8", "fb0", "fb8", "fc0"}, "accumulator")
+    # Every counter is a qword, as accumulate() reads them: when
+    # nothing accumulated, validating only the f98 gate would
+    # return a block whose other counters are bool/int-subclass
+    # spellings (or missing entirely) as if it were well-formed.
+    for key in ("f88", "f90", "f98", "fa0",
+                "fa8", "fb0", "fb8", "fc0"):
+        u64(acc[key])
     if u64(acc["f98"]) != 0:
         return {"acc": acc, "special": special,
                 "phase2": "skipped-f98-nonzero", "log": log}

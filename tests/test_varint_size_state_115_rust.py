@@ -38,5 +38,19 @@ class PinnedRustcOrderTests(_exact_unittest.TestCase):
             self.assertFalse(output.exists())
 
 
+class ShaExactBytesTests(_exact_unittest.TestCase):
+    def test_sha_requires_exact_bytes(self):
+        class BytesSubclass(bytes):
+            pass
+
+        for raw in (bytearray(b'abc'), memoryview(b'abc'), BytesSubclass(b'abc')):
+            with self.assertRaisesRegex(TypeError, 'sha requires exact bytes'):
+                TOOL_MOD.sha(raw)
+        self.assertEqual(
+            TOOL_MOD.sha(b'abc'),
+            'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+        )
+
+
 if __name__ == '__main__':
     _exact_unittest.main()

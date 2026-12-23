@@ -168,5 +168,22 @@ class SectionsExactGuardTests(unittest.TestCase):
             self.assertNotIn('exact bytes', str(exc))
 
 
+class AnalyzeAuthenticateExactGuardTests(unittest.TestCase):
+    def test_analyze_rejects_non_exact_bool_authenticate(self):
+        # Falsy non-bools used to skip the target SHA-256 check
+        # (reaching the ELF check instead); truthy non-bools spelled
+        # the opt-in. Both must refuse before either check runs.
+        for bad in (0, 1, '', 'yes', None, []):
+            with self.subTest(authenticate=bad):
+                with self.assertRaisesRegex(ValueError, 'exact bool'):
+                    subject.analyze(b'', authenticate=bad)
+        # Exact controls unchanged: True authenticates first,
+        # False is the explicit bypass reaching the ELF check.
+        with self.assertRaisesRegex(ValueError, 'target SHA-256 mismatch'):
+            subject.analyze(b'', authenticate=True)
+        with self.assertRaisesRegex(ValueError, 'unsupported ELF identity'):
+            subject.analyze(b'', authenticate=False)
+
+
 if __name__ == '__main__':
     unittest.main()

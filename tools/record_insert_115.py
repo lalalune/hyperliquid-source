@@ -76,6 +76,8 @@ packets) and injected as `hash64` in the tests. The 32-bit
 hash 0x61c34a0 is implemented exactly.
 """
 
+import numbers
+
 MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 GOLDEN64 = 0x9E3779B97F4A7C13
@@ -92,7 +94,15 @@ TYPE_CLASS_BITS = 0x100081  # bits 0, 7, 20: those types bump
 def _is_null_pointer(value):
     # A pointer slot is a qword: None or an exact integer wrapping
     # to zero at 64 bits is the null pointer; opaque tokens and
-    # nonzero values stay live.
+    # nonzero values stay live. A bool/float/complex/Decimal/
+    # Fraction or int-subclass spelling hashes and compares equal
+    # to the qword it aliases, so it is refused rather than read
+    # as a live context pointer selecting the non-null dispatch
+    # arm (a Decimal(0) context took slot 0x38, not the null
+    # slot-0x40 arm its spelling denotes).
+    if isinstance(value, numbers.Number) and type(value) is not int:
+        raise ValueError(
+            "context pointer is not an exact qword spelling")
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 

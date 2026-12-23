@@ -46,7 +46,7 @@ def _qword(name, value):
     # Exact int only: an int subclass __and__ could spell a
     # different qword than its face value when masked below.
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -64,7 +64,7 @@ def _field(obj, name):
         for key in state:
             if type(key) is str and key == name:
                 return state[key]
-    raise ValueError("string object is missing field %r" % name)
+    raise ValueError("string object is missing field %s" % name)
 
 
 class StringObject:

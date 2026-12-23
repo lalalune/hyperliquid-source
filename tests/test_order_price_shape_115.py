@@ -481,6 +481,40 @@ class ExactFieldKeysTests(unittest.TestCase):
 
 
 
+class ExactCaseShapeTests(unittest.TestCase):
+    def test_subclass_and_duck_case_refused(self):
+        # The domain check validates the stored __dict__ fields,
+        # but spec() reads attributes: a subclass property spells
+        # blocked=1 to spec() while the stored field validated
+        # here is 0, and a duck-typed object with a copied valid
+        # __dict__ is not a Case at all. Both must refuse; the
+        # exact Case control still runs.
+        class Spelled(T.Case):
+            @property
+            def blocked(self):
+                return 1
+
+            @blocked.setter
+            def blocked(self, value):
+                self.__dict__["blocked"] = value
+
+        spelled = Spelled()
+        self.assertEqual(spelled.__dict__["blocked"], 0)
+        with self.assertRaises(ValueError):
+            T.spec(spelled)
+
+        class Duck:
+            pass
+
+        duck = Duck()
+        duck.__dict__.update(T.Case().__dict__)
+        with self.assertRaises(ValueError):
+            T.spec(duck)
+
+        out, _rax, _log = T.spec(T.Case())
+        self.assertEqual(len(out), 0x100)
+
+
 class DeletedFieldControls(unittest.TestCase):
     def test_deleted_fields_refuse_before_mutating(self):
         # del memory.heap crashed reset() with AttributeError only

@@ -276,8 +276,34 @@ def test_enum_maps_unread_and_exact():
           (True, "one"))
 
 
+
+def test_exploding_repr_refusal_is_static():
+    # A refused kind/value/double whose __repr__ explodes must
+    # still refuse with the model's ValueError, not leak the
+    # repr's RuntimeError from the refusal message.
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("boom")
+    for fn in (lambda: m.serialize(Boom(), 42),
+               lambda: m.serialize(1, Boom()),
+               lambda: m.serialize(10, Boom()),
+               lambda: m.format_double(Boom()),
+               lambda: m.escape_predicate(Boom()),
+               lambda: m.hexchar(Boom())):
+        try:
+            fn()
+        except ValueError:
+            check("exploding-repr refused statically", True, True)
+        except RuntimeError:
+            check("exploding-repr refused statically", False, True)
+        else:
+            check("exploding-repr refused statically", False, True)
+    check("controls unchanged", m.serialize(1, 42), (True, "42"))
+    check("double control unchanged", m.format_double(1.5), "1.500000")
+
 test_enum_maps_unread_and_exact()
 test_exact_operands()
+test_exploding_repr_refusal_is_static()
 
 if __name__ == "__main__":
     sys.exit(main())

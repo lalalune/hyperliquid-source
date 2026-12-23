@@ -446,5 +446,34 @@ class OffsetDrawLcgGuard(unittest.TestCase):
         self.assertIsInstance(next(T.lcg(0)), int)
 
 
+
+class Surrogate1345Test(unittest.TestCase):
+    def test_refuses_malformed_input_1345(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(T.EvidenceError, "analyse"):
+            T.analyse(count=-1)
+        with self.assertRaisesRegex(T.EvidenceError, "analyse"):
+            T.analyse(count=True)
+        with self.assertRaisesRegex(T.EvidenceError, "analyse"):
+            T.analyse(count='\ud800')
+        with self.assertRaisesRegex(T.EvidenceError, "analyse"):
+            T.analyse(mutant_cases=0)
+        with self.assertRaisesRegex(T.EvidenceError, "analyse"):
+            T.analyse(mutate='\ud800')
+        with self.assertRaisesRegex(T.EvidenceError, "main"):
+            T.main(['\ud800'])
+        with self.assertRaisesRegex(T.EvidenceError, "main"):
+            T.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(T.EvidenceError, "main"):
+            T.main(['--out', ''])
+        with self.assertRaisesRegex(T.EvidenceError, "main"):
+            T.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            T.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        with self.assertRaisesRegex(T.EvidenceError, "main"):
+            T.main(['--out', 'out', '--cases', '\ud800'])
 if __name__ == "__main__":
     unittest.main()

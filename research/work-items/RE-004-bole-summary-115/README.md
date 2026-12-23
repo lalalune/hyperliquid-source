@@ -100,3 +100,18 @@ the five location operands is not reproduced. Error 2 cannot be reached with
 these inputs. The caller 0x2bba100 and the specialised form
 0x369d2c0 without the optional key remain open. The meaning of the names is
 unproved. Only 0x2bbc750 is registered. The copy is left to the copy pass.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+`tools/panic_locations_115.py` found that 0x2bbc750 loads the panic Location
+`l1/src/qtys/mod.rs:833:1` (the node generates its amount operators with one
+macro per line) while the harness put the overflow call in `base/src/lib.rs`.
+The crate directory is now `harness/l1` (crate name unchanged) and `Usd`'s
+`AddAssign` and `add` come from a macro invoked at
+`harness/l1/src/qtys/mod.rs` line 833, column 1. The bodies are unchanged:
+`bodies.bin` is byte-identical and `verify.py` passed its bodies check before the
+rewrite. `records.json` changed only in symbol hashes (the crate path is part
+of cargo's metadata hash). `replay.log` is the new stdout of `replay.sh --write`;
+after the change `tools/panic_locations_115.py` reports 1 first-party Location,
+0 without harness code.

@@ -67,7 +67,7 @@ def _qword(name, value):
     every capacity and size to zero), so only the exact int
     shape the binary's qword slots can hold is read."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -78,8 +78,7 @@ def _identity(name, value):
     if value is None:
         return None
     if type(value) is not str or not value:
-        raise ValueError("%s is not a pointer identity: %r"
-                         % (name, value))
+        raise ValueError("%s is not a pointer identity" % name)
     return value
 
 
@@ -115,17 +114,14 @@ def _string_plan(name, value):
     capacity slots are never read by the binary and stay
     unread here."""
     if type(value) is not list and type(value) is not tuple:
-        raise ValueError("%s is not an element array: %r"
-                         % (name, value))
+        raise ValueError("%s is not an element array" % name)
     plan = []
     for field in tuple(value):
         if type(field) is not StringField:
-            raise ValueError("%s element is not a StringField: %r"
-                             % (name, field))
+            raise ValueError("%s element is not a StringField" % name)
         inline = _field(field, "inline", name + " element")
         if type(inline) is not bool:
-            raise ValueError("%s inline flag is not a bool: %r"
-                             % (name, inline))
+            raise ValueError("%s inline flag is not a bool" % name)
         if inline:
             plan.append(None)
         else:
@@ -165,8 +161,7 @@ class CompositeObject:
         for name, array in (("first", first), ("second", second)):
             if (array is not None and type(array) is not list
                     and type(array) is not tuple):
-                raise ValueError("%s is not an element array: %r"
-                                 % (name, array))
+                raise ValueError("%s is not an element array" % name)
         self.first = list(first) if first is not None else []
         self.first_count = len(self.first)
         self.second = list(second) if second is not None else []
@@ -196,7 +191,7 @@ def teardown_composite(obj):
     likewise raises instead of inventing a layout."""
     if type(obj) is not CompositeObject:
         raise ValueError("null object" if obj is None
-                         else "not a CompositeObject: %r" % (obj,))
+                         else "not a CompositeObject")
     # Read every slot exactly once and validate everything
     # that can refuse before the first event or mutation, so
     # a shape-blind post-construction assignment (or a lying

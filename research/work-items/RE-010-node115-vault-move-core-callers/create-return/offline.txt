@@ -1,0 +1,118 @@
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+0021cea0 000000000000004c 0021cea4 FDE cie=00000000 pc=00000000044e1250..00000000044e13bb
+005ff5f0 0000000000000050 00268ec8 FDE cie=0039672c pc=00000000044ae320..00000000044ae805
+005ff644 0000000000000050 00268f1c FDE cie=0039672c pc=00000000044ae810..00000000044af2e1
+00600d80 0000000000000038 0026a658 FDE cie=0039672c pc=00000000044e0b60..00000000044e0ccf
+00000000064e7bb0  0000000000000008 R_X86_64_RELATIVE                         44ae810
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+ 44ae334:	48 89 fb             	mov    rbx,rdi
+ 44ae3a7:	48 89 d8             	mov    rax,rbx
+ 44ae58e:	48 8d bc 24 80 01 00 00 	lea    rdi,[rsp+0x180]
+ 44ae596:	48 8d b4 24 c8 00 00 00 	lea    rsi,[rsp+0xc8]
+ 44ae59e:	48 89 ca             	mov    rdx,rcx
+ 44ae5a1:	48 89 c1             	mov    rcx,rax
+ 44ae5a4:	4d 89 c8             	mov    r8,r9
+ 44ae5a7:	41 b9 01 00 00 00    	mov    r9d,0x1
+ 44ae5ad:	ff 15 fd 95 03 02    	call   QWORD PTR [rip+0x20395fd]        # 64e7bb0
+ 44ae5b3:	48 8b 84 24 80 01 00 00 	mov    rax,QWORD PTR [rsp+0x180]
+ 44ae5bb:	48 b9 19 00 00 00 00 00 00 80 	movabs rcx,0x8000000000000019
+ 44ae5c5:	48 39 c8             	cmp    rax,rcx
+ 44ae5c8:	0f 85 ab 00 00 00    	jne    44ae679
+ 44ae5ce:	0f 28 84 24 f0 01 00 00 	movaps xmm0,XMMWORD PTR [rsp+0x1f0]
+ 44ae5d6:	0f 11 44 24 78       	movups XMMWORD PTR [rsp+0x78],xmm0
+ 44ae5db:	0f 28 8c 24 e0 01 00 00 	movaps xmm1,XMMWORD PTR [rsp+0x1e0]
+ 44ae5e3:	0f 11 4c 24 68       	movups XMMWORD PTR [rsp+0x68],xmm1
+ 44ae5e8:	0f 28 94 24 d0 01 00 00 	movaps xmm2,XMMWORD PTR [rsp+0x1d0]
+ 44ae5f0:	0f 11 54 24 58       	movups XMMWORD PTR [rsp+0x58],xmm2
+ 44ae5f5:	0f 28 9c 24 90 01 00 00 	movaps xmm3,XMMWORD PTR [rsp+0x190]
+ 44ae5fd:	0f 28 a4 24 a0 01 00 00 	movaps xmm4,XMMWORD PTR [rsp+0x1a0]
+ 44ae605:	0f 28 ac 24 b0 01 00 00 	movaps xmm5,XMMWORD PTR [rsp+0x1b0]
+ 44ae60d:	0f 28 b4 24 c0 01 00 00 	movaps xmm6,XMMWORD PTR [rsp+0x1c0]
+ 44ae615:	0f 11 74 24 48       	movups XMMWORD PTR [rsp+0x48],xmm6
+ 44ae61a:	0f 11 6c 24 38       	movups XMMWORD PTR [rsp+0x38],xmm5
+ 44ae61f:	0f 11 64 24 28       	movups XMMWORD PTR [rsp+0x28],xmm4
+ 44ae624:	0f 11 5c 24 18       	movups XMMWORD PTR [rsp+0x18],xmm3
+ 44ae629:	0f 11 43 70          	movups XMMWORD PTR [rbx+0x70],xmm0
+ 44ae62d:	0f 11 4b 60          	movups XMMWORD PTR [rbx+0x60],xmm1
+ 44ae631:	0f 11 53 50          	movups XMMWORD PTR [rbx+0x50],xmm2
+ 44ae635:	0f 11 73 40          	movups XMMWORD PTR [rbx+0x40],xmm6
+ 44ae639:	0f 11 6b 30          	movups XMMWORD PTR [rbx+0x30],xmm5
+ 44ae63d:	0f 11 63 20          	movups XMMWORD PTR [rbx+0x20],xmm4
+ 44ae641:	0f 11 5b 10          	movups XMMWORD PTR [rbx+0x10],xmm3
+ 44ae645:	48 c7 03 01 00 00 00 	mov    QWORD PTR [rbx],0x1
+ 44ae64c:	48 8d bc 24 c8 00 00 00 	lea    rdi,[rsp+0xc8]
+ 44ae654:	e8 07 25 03 00       	call   44e0b60
+ 44ae659:	e9 49 fd ff ff       	jmp    44ae3a7
+ 44ae679:	48 8b 8c 24 f8 01 00 00 	mov    rcx,QWORD PTR [rsp+0x1f8]
+ 44ae681:	48 89 8c 24 80 00 00 00 	mov    QWORD PTR [rsp+0x80],rcx
+ 44ae689:	0f 10 84 24 e8 01 00 00 	movups xmm0,XMMWORD PTR [rsp+0x1e8]
+ 44ae691:	0f 29 44 24 70       	movaps XMMWORD PTR [rsp+0x70],xmm0
+ 44ae696:	0f 10 84 24 d8 01 00 00 	movups xmm0,XMMWORD PTR [rsp+0x1d8]
+ 44ae69e:	0f 29 44 24 60       	movaps XMMWORD PTR [rsp+0x60],xmm0
+ 44ae6a3:	0f 10 84 24 c8 01 00 00 	movups xmm0,XMMWORD PTR [rsp+0x1c8]
+ 44ae6ab:	0f 29 44 24 50       	movaps XMMWORD PTR [rsp+0x50],xmm0
+ 44ae6b0:	0f 10 84 24 88 01 00 00 	movups xmm0,XMMWORD PTR [rsp+0x188]
+ 44ae6b8:	0f 10 8c 24 98 01 00 00 	movups xmm1,XMMWORD PTR [rsp+0x198]
+ 44ae6c0:	0f 10 94 24 a8 01 00 00 	movups xmm2,XMMWORD PTR [rsp+0x1a8]
+ 44ae6c8:	0f 10 9c 24 b8 01 00 00 	movups xmm3,XMMWORD PTR [rsp+0x1b8]
+ 44ae6d0:	0f 29 5c 24 40       	movaps XMMWORD PTR [rsp+0x40],xmm3
+ 44ae6d5:	0f 29 54 24 30       	movaps XMMWORD PTR [rsp+0x30],xmm2
+ 44ae6da:	0f 29 4c 24 20       	movaps XMMWORD PTR [rsp+0x20],xmm1
+ 44ae6df:	0f 29 44 24 10       	movaps XMMWORD PTR [rsp+0x10],xmm0
+ 44ae6e4:	0f 28 84 24 20 02 00 00 	movaps xmm0,XMMWORD PTR [rsp+0x220]
+ 44ae6ec:	0f 29 84 24 b0 00 00 00 	movaps XMMWORD PTR [rsp+0xb0],xmm0
+ 44ae6f4:	0f 28 84 24 10 02 00 00 	movaps xmm0,XMMWORD PTR [rsp+0x210]
+ 44ae6fc:	0f 29 84 24 a0 00 00 00 	movaps XMMWORD PTR [rsp+0xa0],xmm0
+ 44ae704:	0f 28 84 24 00 02 00 00 	movaps xmm0,XMMWORD PTR [rsp+0x200]
+ 44ae70c:	0f 29 84 24 90 00 00 00 	movaps XMMWORD PTR [rsp+0x90],xmm0
+ 44ae714:	48 8b 8c 24 80 00 00 00 	mov    rcx,QWORD PTR [rsp+0x80]
+ 44ae71c:	48 89 8c 24 b0 02 00 00 	mov    QWORD PTR [rsp+0x2b0],rcx
+ 44ae724:	0f 28 44 24 70       	movaps xmm0,XMMWORD PTR [rsp+0x70]
+ 44ae729:	0f 11 84 24 a0 02 00 00 	movups XMMWORD PTR [rsp+0x2a0],xmm0
+ 44ae731:	0f 28 44 24 60       	movaps xmm0,XMMWORD PTR [rsp+0x60]
+ 44ae736:	0f 11 84 24 90 02 00 00 	movups XMMWORD PTR [rsp+0x290],xmm0
+ 44ae73e:	0f 28 44 24 50       	movaps xmm0,XMMWORD PTR [rsp+0x50]
+ 44ae743:	0f 11 84 24 80 02 00 00 	movups XMMWORD PTR [rsp+0x280],xmm0
+ 44ae74b:	0f 28 44 24 10       	movaps xmm0,XMMWORD PTR [rsp+0x10]
+ 44ae750:	0f 28 4c 24 20       	movaps xmm1,XMMWORD PTR [rsp+0x20]
+ 44ae755:	0f 28 54 24 30       	movaps xmm2,XMMWORD PTR [rsp+0x30]
+ 44ae75a:	0f 28 5c 24 40       	movaps xmm3,XMMWORD PTR [rsp+0x40]
+ 44ae75f:	0f 11 9c 24 70 02 00 00 	movups XMMWORD PTR [rsp+0x270],xmm3
+ 44ae767:	0f 11 94 24 60 02 00 00 	movups XMMWORD PTR [rsp+0x260],xmm2
+ 44ae76f:	0f 11 8c 24 50 02 00 00 	movups XMMWORD PTR [rsp+0x250],xmm1
+ 44ae777:	0f 11 84 24 40 02 00 00 	movups XMMWORD PTR [rsp+0x240],xmm0
+ 44ae77f:	48 89 84 24 38 02 00 00 	mov    QWORD PTR [rsp+0x238],rax
+ 44ae787:	0f 28 84 24 90 00 00 00 	movaps xmm0,XMMWORD PTR [rsp+0x90]
+ 44ae78f:	0f 28 8c 24 a0 00 00 00 	movaps xmm1,XMMWORD PTR [rsp+0xa0]
+ 44ae797:	0f 28 94 24 b0 00 00 00 	movaps xmm2,XMMWORD PTR [rsp+0xb0]
+ 44ae79f:	0f 11 94 24 d8 02 00 00 	movups XMMWORD PTR [rsp+0x2d8],xmm2
+ 44ae7a7:	0f 11 8c 24 c8 02 00 00 	movups XMMWORD PTR [rsp+0x2c8],xmm1
+ 44ae7af:	0f 11 84 24 b8 02 00 00 	movups XMMWORD PTR [rsp+0x2b8],xmm0
+ 44ae7b7:	48 8d bc 24 38 02 00 00 	lea    rdi,[rsp+0x238]
+ 44ae7bf:	e8 8c 2a 03 00       	call   44e1250
+ 44ae7c4:	48 8d 7b 08          	lea    rdi,[rbx+0x8]
+ 44ae7c8:	48 8d b4 24 c8 00 00 00 	lea    rsi,[rsp+0xc8]
+ 44ae7d0:	ba b8 00 00 00       	mov    edx,0xb8
+ 44ae7d5:	ff 15 2d 0d 03 02    	call   QWORD PTR [rip+0x2030d2d]        # 64df508
+ 44ae7db:	48 c7 03 00 00 00 00 	mov    QWORD PTR [rbx],0x0
+ 44ae7e2:	e9 c0 fb ff ff       	jmp    44ae3a7
+c09d3eafd58ff34ac2a685bd555a195e1b36f1dd17334323b11fef75c3c9fd02  src/vaults/Cargo.lock
+120427c6ee5b7f160d0da115f890790c4791ba1b8b89674d2775d3581d09ce32  src/vaults/src/lifecycle.rs
+2f9a3fafffd5c5dccdc355e1883d3a162de6816e8143aa9a92529a9d968a9b34  src/vaults/src/deposit.rs
+2909e19d633b26e4767ba87c6bfa298cf3cf540df394725c23bc7809ebfa65ed  src/vaults/tests/create_return_115.rs
+5a379ffe0c45109a8d49ba5a40f27c91cb3d5500fe115a61c9976dbf10430660  src/vaults/tests/vault_new_115.tsv
+
+running 4 tests
+test every_single_bit_difference_stages_the_whole_move_before_commit ... ok
+test helper_boundary_sees_only_rejection_committed ... ok
+test post_validation_rows_check_both_cleanup_columns ... success=56 rejected=56
+ok
+test rejection_forwards_inactive_payload_and_preserves_output_gaps ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    rejection_forwards_inactive_payload_and_preserves_output_gaps
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

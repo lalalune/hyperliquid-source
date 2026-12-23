@@ -131,10 +131,14 @@ def load_image(path=BINARY, expected=SHA256):
 
 
 def to_float(bits):
-    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+    if type(bits) is not int or not 0 <= bits <= MASK[8]:
+        raise ValueError("to_float requires an exact int qword")
+    return struct.unpack("<d", struct.pack("<Q", bits))[0]
 
 
 def to_bits(value):
+    if type(value) is not float:
+        raise ValueError("to_bits requires an exact float")
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -1598,17 +1602,49 @@ def mutants(image):
 # ---- evidence ----
 
 
+def _exact_cell(cell):
+    if type(cell) is str:
+        cell.encode("utf-8")
+    elif type(cell) in (list, tuple):
+        for item in cell:
+            _exact_cell(item)
+    elif type(cell) not in (int, float, bool, type(None)):
+        raise ValueError("write_rows requires exact row cells")
+
+
 def counts_table(counter):
+    if not isinstance(counter, dict) or any(type(count) is not int or count < 0 for count in counter.values()):
+        raise ValueError("counts_table requires an exact counter map")
+    try:
+        for key in counter:
+            _exact_cell(key)
+    except (UnicodeEncodeError, ValueError):
+        raise ValueError("counts_table requires an exact counter map")
     return sorted(counter.items())
 
 
 def write_rows(path, rows):
+    if type(path) not in (str, pathlib.Path) or not str(path) or type(rows) not in (list, tuple) or any(type(row) not in (list, tuple) for row in rows):
+        raise ValueError("write_rows requires an exact path and rows list")
+    try:
+        str(path).encode("utf-8")
+        for row in rows:
+            for cell in row:
+                _exact_cell(cell)
+    except UnicodeEncodeError:
+        raise ValueError("write_rows requires an exact path and rows list")
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         for row in rows:
             handle.write("\t".join(str(cell) for cell in row) + "\n")
 
 
 def build(out, fold_count, owner_count, ring_count, scale_count, collect_count, sample):
+    if type(out) is not pathlib.Path or not str(out) or any(type(count) is not int or count < 0 for count in (fold_count, owner_count, ring_count, scale_count, collect_count)) or type(sample) is not int or sample < 1:
+        raise ValueError("build requires an exact out path, non-negative int counts and positive int sample")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("build requires an exact out path, non-negative int counts and positive int sample")
     image = load_image()
     constants = constants_of(image)
     out.mkdir(parents=True, exist_ok=True)
@@ -1780,6 +1816,14 @@ EQUIVALENT = {
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args(argv)

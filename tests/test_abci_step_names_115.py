@@ -222,5 +222,29 @@ class AbciStepNamesSurrogateRenderTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.render(bad)
 
+
+class Surrogate0915Test(unittest.TestCase):
+    def test_refuses_malformed_input_0915(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "generate"):
+            packet.generate(binary=Path('\ud800'))
+        with self.assertRaisesRegex(ValueError, "generate"):
+            packet.generate(output=Path('\ud800'))
+        with self.assertRaisesRegex(ValueError, "generate"):
+            packet.generate(binary='\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            packet.generate(output='')
+        with self.assertRaisesRegex(ValueError, "main"):
+            packet.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            packet.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            packet.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            packet.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        self.assertEqual(packet.render({"a": 1}), b'{\n  "a": 1\n}\n')
 if __name__ == '__main__':
     unittest.main()

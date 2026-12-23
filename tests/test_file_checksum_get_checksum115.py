@@ -98,5 +98,18 @@ class GetChecksumTests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('WINDOWS', lambda: m.window_hashes(b'\x00' * 100, {})), ('FUNCTION_START', lambda: m.verify(b'x')), ('STRUCTURED_CONTENTS', lambda: m.generate_cases(1, 1)), ('BOUNDARY_LENGTHS', lambda: m.generate_cases(1, 1)), ('hashlib', lambda: m.authenticate(b'x')), ('copy_string', lambda: m.run_cases([b'a']))]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
 if __name__ == '__main__':
     unittest.main()

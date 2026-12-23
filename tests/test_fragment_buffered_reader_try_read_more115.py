@@ -376,10 +376,54 @@ class BindingsTests(unittest.TestCase):
         self.assertEqual(sites, ["0x5f02bab", "0x5f02c57", "0x5f02cb6"])
 
 
+class ExactNativeFieldGuardTests(unittest.TestCase):
+    def test_constructor_rejects_coerced_and_out_of_width_fields(self):
+        class IntSubclass(int):
+            pass
+
+        class BytesSubclass(bytes):
+            pass
+
+        bad = (
+            {"buffer": 5}, {"buffer": bytearray(b"ab")},
+            {"buffer": BytesSubclass(b"ab")}, {"buffer": [97]},
+            {"eof_offset": True}, {"eof_offset": -1},
+            {"eof_offset": 2 ** 64}, {"eof_offset": IntSubclass(7)},
+            {"end_of_buffer_offset": 2 ** 64},
+            {"log_number": -1}, {"buffer_offset": True},
+            {"buffer_offset": 2 ** 64}, {"eof": 1},
+            {"read_error": "yes"}, {"recycled": 1},
+            {"reporter": 1}, {"vtable_unmark_eof": b"fragment"},
+        )
+        for kwargs in bad:
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    m.FragmentBufferedReader(**kwargs)
+        reader = m.FragmentBufferedReader(
+            buffer=b"ab", buffer_offset=0,
+            end_of_buffer_offset=5000, eof_offset=100, eof=True)
+        self.assertEqual(reader.buffer, b"ab")
+        self.assertEqual(reader.eof_offset, 100)
+        self.assertTrue(reader.eof)
+
+
 class LiveEngineTests(unittest.TestCase):
     def test_live_engine_check(self):
         self.assertEqual(m.live_engine_check(), (True, True, True))
 
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('K_BLOCK_SIZE', lambda: m.unmark_eof_internal(None, None, [])), ('Status', lambda: m.make_file_reader([])), ('unmark_eof_internal', lambda: m.fragment_unmark_eof(None, None, [])), ('K_EOF', lambda: m.try_read_more(None, [0], [None], None)), ('json', lambda: m.generate_cases()), ('generate_cases', lambda: m.cases_tsv_rows())]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
 
 if __name__ == "__main__":
     unittest.main()

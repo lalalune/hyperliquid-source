@@ -1,0 +1,103 @@
+diff -ru a1/b/src/main.rs b1/b/src/main.rs
+--- a1/b/src/main.rs
++++ b1/b/src/main.rs
+@@ -1,4 +1,3 @@
+-#![forbid(unsafe_code)]
+ #[global_allocator]
+ static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+ fn main() {
+diff -ru a1/l/src/bridge.rs b1/l/src/bridge.rs
+--- a1/l/src/bridge.rs
++++ b1/l/src/bridge.rs
+@@ -14,7 +14,7 @@
+ #[derive(De)] #[serde(bound(deserialize = "P: Deserialize<'de>, K: Deserialize<'de> + Ord, V: Deserialize<'de> + Ord, A: Deserialize<'de> + Ord, B: Deserialize<'de> + Ord, S: Deserialize<'de>"))]
+ #[serde(rename = "SignatureTracker")] pub struct SigTracker<P, K: Ord, V: Ord, A: Ord, B: Ord, S>(pub VoteTrackerInner<P, K, V, A, B, S>);
+ #[derive(De)] pub struct Bridge2 {
+-    pub eth_id_to_deposit_votes: VoteTracker<HardQuorum, EthEventId, UserUsd, Validator, CValidator, ()>, pub finished_deposits_data: L1Map<EthEventId, FinishedDeposit>,
++    pub eth_id_to_deposit_votes: VoteTracker<HardQuorum, EthEventId, UserAndUsd, Validator, CValidator, ()>, pub finished_deposits_data: L1Map<EthEventId, FinishedDeposit>,
+     #[serde(default)] pub dvp: std::collections::VecDeque<(Time, EthEventId)>, #[serde(default = "missing::ten_seconds")] pub dvpd: Duration, #[serde(default)] pub dvs: L1Map<CValidator, DepositStats>, #[serde(default)] pub lfd: Option<Time>,
+     pub withdrawal_signatures: SigTracker<ColdHardQuorumPolicy, UserNonce, Hash32, Validator, NoVoter, Signature>, pub withdrawal_finalized_votes: VoteTracker<ColdHardQuorumPolicy, UserNonce, Hash32, Validator, NoVoter, ()>,
+     pub finished_withdrawal_to_time: L1Map<UserNonce, Time>, pub validator_set_signatures: SigTracker<ColdHardQuorumPolicy, u64, (), Validator, NoVoter, Signature>, pub validator_set_finalized_votes: VoteTracker<ColdHardQuorumPolicy, u64, (), Validator, NoVoter, ()>,
+diff -ru a1/l/src/lib.rs b1/l/src/lib.rs
+--- a1/l/src/lib.rs
++++ b1/l/src/lib.rs
+@@ -284,7 +284,7 @@
+     #[derive(De)] pub struct EpochState { pub validator_states: L1Map<Validator, ValidatorState>, pub start_time: Time }
+     #[derive(De)] pub struct Staking {
+         pub epoch_states: L1Map<BridgeEpoch, EpochState>, pub active_epoch: BridgeEpoch, pub cur_epoch_state: EpochState, pub cur_epoch: BridgeEpoch,
+-        #[serde(default = "missing::one_hour")] pub epoch_duration_seconds: std::num::NonZeroU64, #[serde(default)] pub allowed_validators: std::collections::BTreeSet<Validator>,
++        #[serde(default = "missing::hundred_years")] pub epoch_duration_seconds: std::num::NonZeroU64, #[serde(default)] pub allowed_validators: std::collections::BTreeSet<Validator>,
+     }
+ }
+ /// A profile without a commission is read as the whole reward, 10,000 basis points.
+@@ -338,7 +338,8 @@
+ #[derive(De)] pub struct HardQuorum { pub q: f64, pub i: f64 }
+ #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct Nonce(pub u64);
+ #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct UserNonce { pub u: H160, pub n: Nonce }
+-#[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct UserUsd { pub user: H160, pub usd: u64 }
++#[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct UserAndUsd { pub user: H160, pub usd: u64 }
++#[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct DestinationAndUsd { pub destination: H160, pub usd: u64 }
+ #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct L1Hash(pub Hash32);
+ #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct Validator(pub Hash32);
+ 
+@@ -364,8 +365,9 @@
+     #[serde(default)] pub htm: L1Map<u64, HeightTime>, pub adu: Duration, #[serde(default)] pub h: HardforkHashTracker<H>,
+ }
+ 
+-#[derive(De)] pub struct Standing { pub vas: L1Map<CValidator, Wei>, pub qsf: f64 }
+-#[derive(De)] pub struct EpochVote { pub eti: Time, pub vtr: VoteTracker<HardQuorum, (), (), CValidator, CValidator, ()>, pub qre: bool, pub sta: Standing }
++#[derive(De)] pub struct ValidatorStakes(pub L1Map<CValidator, Wei>);
++#[derive(De)] pub struct L1VoteStakes { pub vas: ValidatorStakes, pub qsf: f64 }
++#[derive(De)] pub struct ActionTracker { pub eti: Time, pub vtr: VoteTrackerInner<HardQuorum, (), (), CValidator, CValidator, ()>, pub qre: bool, pub sta: L1VoteStakes }
+ 
+ /// Stake a user holds outside any delegation, and how long it stays locked.
+ #[derive(De)] pub struct StakingUserState { pub b: Wei, pub l: Time }
+@@ -376,7 +378,7 @@
+     #[inline(never)] pub fn jail_votes() -> AddressVotes { VoteTracker::new("jail vote tracker", NoopHardQuorumPolicy) }
+     /// 1970-01-01 in chrono's packed year, ordinal and flags.
+     pub fn unix_epoch() -> Time { Time(InnerTime(DateTime { date: std::num::NonZeroI32::new(0xf6401a).unwrap(), secs: 0, nanos: 0 })) }
+-    pub fn one_hour() -> std::num::NonZeroU64 { std::num::NonZeroU64::new(3_600).unwrap() }
++    pub fn hundred_years() -> std::num::NonZeroU64 { std::num::NonZeroU64::new(3_153_600_000).unwrap() }
+     pub fn one_day() -> Duration { Duration(86_400.0) }
+     pub fn ten_seconds() -> Duration { Duration(10.0) }
+     pub fn ten_days() -> Duration { Duration(864_000.0) }
+@@ -401,7 +403,7 @@
+     pub three: Option<VoteTracker<NoopHardQuorumPolicy, H160, (), H160, NoVoter, Time>>,
+ }
+ #[derive(De)] pub struct TrackersB {
+-    pub two: VoteTracker<HardQuorum, Hash32, UserUsd, Validator, CValidator, ()>,
++    pub two: VoteTracker<HardQuorum, Hash32, DestinationAndUsd, Validator, CValidator, ()>,
+ }
+ 
+ pub mod small;
+@@ -614,12 +616,14 @@
+     use_it::<Vec<NodeIp>>(b);
+     use_it::<HashSignatureTracker<L1Hash>>(b);
+     use_it::<HashSignatureTracker<AbciDigest>>(b);
+-    use_it::<EpochVote>(b);
++    use_it::<ActionTracker>(b);
+     use_it::<TrackersA>(b);
+     use_it::<VoteTrackerInner<NoopHardQuorumPolicy, H160, (), H160, NoVoter, Time>>(b);
+     use_it::<TrackersB>(b);
+     contexts::<HashSignatureTracker<AbciDigest>>(b);
+-    contexts::<UserUsd>(b);
++    contexts::<UserAndUsd>(b);
++    contexts::<DestinationAndUsd>(b);
++    walk::<CValidator, Wei>(std::hint::black_box(Default::default()));
+     contexts::<UserNonce>(b);
+     contexts::<Duration>(b);
+     walk::<User, Wei>(std::hint::black_box(Default::default()));
+diff -ru a1/l/src/votes.rs b1/l/src/votes.rs
+--- a1/l/src/votes.rs
++++ b1/l/src/votes.rs
+@@ -41,8 +41,8 @@
+ #[derive(De)] #[serde(deny_unknown_fields)] pub struct EvmEscrowLimits { pub n: Un<u64>, pub m: Un<std::num::NonZeroU64> }
+ 
+ #[derive(De)] #[serde(deny_unknown_fields)] pub enum SetUsdcEvmContract {
+-    #[serde(rename = "d")] Disable, #[serde(rename = "b")] Block, #[serde(rename = "l")] Link { a: Address }, #[serde(rename = "L")] Linked(bool),
+-    #[serde(rename = "i")] Initial(UnvalidatedMap<User, u64>), #[serde(rename = "o")] Open(bool),
++    #[serde(rename = "l")] Link { a: Address }, #[serde(rename = "L")] Linked(bool), #[serde(rename = "i")] Initial(UnvalidatedMap<User, u64>),
++    #[serde(rename = "d")] Disable, #[serde(rename = "b")] Block, #[serde(rename = "o")] Open(bool),
+ }
+ #[derive(De)] #[serde(deny_unknown_fields)] pub enum GossipPriorityGasAuctionChange { #[serde(rename = "D")] Disable, #[serde(rename = "E")] EnableAndRestart { n: Un<u64>, p: GasAuctionChangeParams } }
+ #[derive(De)] #[serde(deny_unknown_fields)] pub enum SetGossipPriority { G(GossipPriorityGasAuctionChange), #[serde(rename = "P")] Params { g: Un<u64> } }

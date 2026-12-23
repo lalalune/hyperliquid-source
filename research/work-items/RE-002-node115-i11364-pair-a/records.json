@@ -1,0 +1,489 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target": {
+    "0x5a4e770": {
+      "registry": "node115-fp-i3927-w6-drop-box376-or-arc-5a4e770",
+      "text": "415653504889f84883c7288038007416488b07f048ff0875484883c4085b415eff252265a900488b1f488b334885f67410488b7b0848c1e60531d2ff15ef0ca900488d7b18e896140000be780100004889df31d24883c4085b415eff25cf0ca9004883c4085b415ec34989c6be780100004889df31d2ff15b40ca9004c89f7e85c229a00",
+      "sites": [
+        [
+          69,
+          5,
+          105,
+          0
+        ],
+        [
+          74,
+          58,
+          0,
+          0
+        ]
+      ],
+      "types": [],
+      "lsda_va": 4090400,
+      "lsda": "ffff0108450569004a3a0000",
+      "personality": "rust_eh_personality",
+      "cie_va": "0x103d604",
+      "cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+      "fde_va": "0x13a6f08",
+      "fde": "440000000899360060786a04840000000407fb03ff420e10410e18410e2083038e02590e18410e10420e08460e20720e18410e10420e08460e20440e18410e10420e08410e200000",
+      "incoming": [
+        "0x5a444e0",
+        "0x5a44528",
+        "e843a20000"
+      ]
+    },
+    "0x2c9b1b0": {
+      "registry": "node115-fp-i3927-w6-drop-box376-or-arc-2c9b1b0",
+      "text": "415653504889f84883c7288038007416488b07f048ff0875484883c4085b415eff25e29a8403488b1f488b334885f67410488b7b0848c1e60531d2ff15af428403488d7b18e8f6190000be780100004889df31d24883c4085b415eff258f4284034883c4085b415ec34989c6be780100004889df31d2ff15744284034c89f7e81c587503",
+      "sites": [
+        [
+          0,
+          69,
+          0,
+          0
+        ],
+        [
+          69,
+          5,
+          105,
+          0
+        ],
+        [
+          74,
+          58,
+          0,
+          0
+        ]
+      ],
+      "types": [],
+      "lsda_va": 2568840,
+      "lsda": "ffff010c00450000450569004a3a0000",
+      "personality": "rust_eh_personality",
+      "cie_va": "0x103d604",
+      "cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+      "fde_va": "0x1193638",
+      "fde": "4400000038601500707bb00184000000043ffc0dff420e10410e18410e2083038e02590e18410e10420e08460e20720e18410e10420e08460e20440e18410e10420e08410e200000",
+      "incoming": [
+        "0x2cedf60",
+        "0x2cee0ce",
+        "e8ddd0faff"
+      ]
+    },
+    "0x5a8e7c0": {
+      "registry": "node115-w2-thinlto-5a8e7c0",
+      "text": "53488b1f488b73104885f6740c488b7b1831d2ff15c70ca5004883fbff7418f048ff4b087511be280000004889df31d25bff25a90ca5005bc3",
+      "sites": null,
+      "types": null,
+      "lsda_va": null,
+      "lsda": null,
+      "personality": null,
+      "cie_va": "0xca6ed8",
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "fde_va": "0xfc5154",
+      "fde": "1c00000080e231006496ac043900000000410e108302700e08460e10410e0800"
+    }
+  },
+  "rela_dyn": [
+    [
+      105772192,
+      8,
+      104193584
+    ],
+    [
+      105794744,
+      8,
+      94955456
+    ],
+    [
+      105839144,
+      8,
+      97179568
+    ]
+  ],
+  "objects": {
+    "0x5a8e7c0": {
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4ff0595e7a8503f6E",
+      "section": 28,
+      "text": "53488b1f488b73104885f6740c488b7b1831d2ff15000000004883fbff7418f048ff4b087511be280000004889df31d25bff25000000005bc3",
+      "links": [
+        [
+          21,
+          9,
+          "_rjem_sdallocx",
+          -4,
+          "0x64df4a0"
+        ],
+        [
+          51,
+          9,
+          "_rjem_sdallocx",
+          -4,
+          "0x64df4a0"
+        ]
+      ],
+      "cie_offset": 0,
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "fde_offset": 144,
+      "fde": "1c00000094000000000000003900000000410e108302700e08460e10410e0800",
+      "eh_links": [
+        [
+          152,
+          2,
+          "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4ff0595e7a8503f6E",
+          0
+        ]
+      ],
+      "lsda": null,
+      "sites": null,
+      "types": null,
+      "personality": null,
+      "literal": 49
+    },
+    "0x5a4e770": {
+      "symbol": "_ZN4core3ptr37drop_in_place$LT$dep..Box376OrArc$GT$17h2ff8a5dcaa48c33eE",
+      "section": 22,
+      "text": "415653504889f84883c7288038007416488b07f048ff0875484883c4085b415eff2500000000488b1f488b334885f67410488b7b0848c1e60531d2ff1500000000488d7b18e800000000be780100004889df31d24883c4085b415eff25000000004883c4085b415ec34989c6be780100004889df31d2ff15000000004c89f7e800000000",
+      "links": [
+        [
+          34,
+          9,
+          "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4ff0595e7a8503f6E",
+          -4,
+          "0x64e4cb8"
+        ],
+        [
+          61,
+          9,
+          "_rjem_sdallocx",
+          -4,
+          "0x64df4a0"
+        ],
+        [
+          70,
+          4,
+          "_ZN3dep11release_35217hda2c5b5766c076ccE",
+          -4,
+          "0x5a4fc50"
+        ],
+        [
+          93,
+          9,
+          "_rjem_sdallocx",
+          -4,
+          "0x64df4a0"
+        ],
+        [
+          120,
+          9,
+          "_rjem_sdallocx",
+          -4,
+          "0x64df4a0"
+        ],
+        [
+          128,
+          4,
+          "_Unwind_Resume",
+          -4,
+          "0x63f0a50"
+        ]
+      ],
+      "cie_offset": 176,
+      "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "fde_offset": 356,
+      "fde": "44000000b800000000000000840000000400000000420e10410e18410e2083038e02590e18410e10420e08460e20720e18410e10420e08460e20440e18410e10420e08410e200000",
+      "eh_links": [
+        [
+          195,
+          2,
+          "DW.ref.rust_eh_personality",
+          0
+        ],
+        [
+          364,
+          2,
+          "_ZN4core3ptr37drop_in_place$LT$dep..Box376OrArc$GT$17h2ff8a5dcaa48c33eE",
+          0
+        ],
+        [
+          373,
+          2,
+          "GCC_except_table8",
+          0
+        ]
+      ],
+      "lsda": "ffff0108450569004a3a0000",
+      "sites": [
+        [
+          69,
+          5,
+          105,
+          0
+        ],
+        [
+          74,
+          58,
+          0,
+          0
+        ]
+      ],
+      "types": [],
+      "personality": "rust_eh_personality",
+      "literal": 108,
+      "arc_ir": [
+        "define void @\"_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4ff0595e7a8503f6E\"(ptr noalias noundef readonly align 8 captures(none) dereferenceable(8) %0) unnamed_addr #2 personality ptr @rust_eh_personality {",
+        "attributes #2 = { noinline nounwind nonlazybind uwtable \"probe-stack\"=\"inline-asm\" \"target-cpu\"=\"x86-64\" }"
+      ]
+    },
+    "0x2c9b1b0": {
+      "symbol": "_ZN4core3ptr60drop_in_place$LT$node_runtime_wave6_harness..Box376OrArc$GT$17ha0d6176475d8829eE",
+      "section": 62,
+      "text": "415653504889f84883c7288038007416488b07f048ff0875484883c4085b415eff2500000000488b1f488b334885f67410488b7b0848c1e60531d2ff1500000000488d7b18e800000000be780100004889df31d24883c4085b415eff25000000004883c4085b415ec34989c6be780100004889df31d2ff15000000004c89f7e800000000",
+      "links": [
+        [
+          34,
+          9,
+          "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4ff0595e7a8503f6E",
+          -4,
+          "0x64e4cb8"
+        ],
+        [
+          61,
+          9,
+          "_rjem_sdallocx",
+          -4,
+          "0x64df4a0"
+        ],
+        [
+          70,
+          4,
+          "_ZN83_$LT$node_runtime_wave6_harness..UnwindDrop352$u20$as$u20$core..ops..drop..Drop$GT$4drop17hbb178b1b22f6c364E",
+          -4,
+          "0x2c9cbf0"
+        ],
+        [
+          93,
+          9,
+          "_rjem_sdallocx",
+          -4,
+          "0x64df4a0"
+        ],
+        [
+          120,
+          9,
+          "_rjem_sdallocx",
+          -4,
+          "0x64df4a0"
+        ],
+        [
+          128,
+          4,
+          "_Unwind_Resume",
+          -4,
+          "0x63f0a50"
+        ]
+      ],
+      "cie_offset": 616,
+      "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "fde_offset": 1032,
+      "fde": "44000000a401000000000000840000000400000000420e10410e18410e2083038e02590e18410e10420e08460e20720e18410e10420e08460e20440e18410e10420e08410e200000",
+      "eh_links": [
+        [
+          635,
+          2,
+          "DW.ref.rust_eh_personality",
+          0
+        ],
+        [
+          1040,
+          2,
+          "_ZN4core3ptr60drop_in_place$LT$node_runtime_wave6_harness..Box376OrArc$GT$17ha0d6176475d8829eE",
+          0
+        ],
+        [
+          1049,
+          2,
+          "GCC_except_table26",
+          0
+        ]
+      ],
+      "lsda": "ffff010c00450000450569004a3a0000",
+      "sites": [
+        [
+          0,
+          69,
+          0,
+          0
+        ],
+        [
+          69,
+          5,
+          105,
+          0
+        ],
+        [
+          74,
+          58,
+          0,
+          0
+        ]
+      ],
+      "types": [],
+      "personality": "rust_eh_personality",
+      "literal": 108,
+      "arc_ir": [
+        "declare void @\"_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4ff0595e7a8503f6E\"(ptr noalias noundef align 8 dereferenceable(8)) unnamed_addr #5",
+        "attributes #5 = { noinline nonlazybind uwtable \"probe-stack\"=\"inline-asm\" \"target-cpu\"=\"x86-64\" }"
+      ]
+    }
+  },
+  "split": {
+    "0x5a4e770": {
+      "symbol": "_ZN4core3ptr37drop_in_place$LT$dep..Box376OrArc$GT$17h1fd46093eb5054d8E",
+      "section": 22,
+      "text": "415653504889f84883c7288038007416488b07f048ff0875484883c4085b415eff2500000000488b1f488b334885f67410488b7b0848c1e60531d2ff1500000000488d7b18e800000000be780100004889df31d24883c4085b415eff25000000004883c4085b415ec34989c6be780100004889df31d2ff15000000004c89f7e800000000",
+      "links": [
+        [
+          34,
+          9,
+          "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hfda374219b0786a2E",
+          -4,
+          "0x64e4cb8"
+        ],
+        [
+          61,
+          9,
+          "_rjem_sdallocx",
+          -4,
+          "0x64df4a0"
+        ],
+        [
+          70,
+          4,
+          "_ZN3dep11release_35217h65f9406d5eb0a0dbE",
+          -4,
+          "0x5a4fc50"
+        ],
+        [
+          93,
+          9,
+          "_rjem_sdallocx",
+          -4,
+          "0x64df4a0"
+        ],
+        [
+          120,
+          9,
+          "_rjem_sdallocx",
+          -4,
+          "0x64df4a0"
+        ],
+        [
+          128,
+          4,
+          "_Unwind_Resume",
+          -4,
+          "0x63f0a50"
+        ]
+      ],
+      "cie_offset": 144,
+      "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "fde_offset": 324,
+      "fde": "44000000b800000000000000840000000400000000420e10410e18410e2083038e02590e18410e10420e08460e20720e18410e10420e08460e20440e18410e10420e08410e200000",
+      "eh_links": [
+        [
+          163,
+          2,
+          "DW.ref.rust_eh_personality",
+          0
+        ],
+        [
+          332,
+          2,
+          "_ZN4core3ptr37drop_in_place$LT$dep..Box376OrArc$GT$17h1fd46093eb5054d8E",
+          0
+        ],
+        [
+          341,
+          2,
+          "GCC_except_table8",
+          0
+        ]
+      ],
+      "lsda": "ffff010c00450000450569004a3a0000",
+      "sites": [
+        [
+          0,
+          69,
+          0,
+          0
+        ],
+        [
+          69,
+          5,
+          105,
+          0
+        ],
+        [
+          74,
+          58,
+          0,
+          0
+        ]
+      ],
+      "types": [],
+      "personality": "rust_eh_personality",
+      "literal": 108,
+      "arc_ir": [
+        "declare void @\"_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hfda374219b0786a2E\"(ptr noalias noundef align 8 dereferenceable(8)) unnamed_addr #1",
+        "attributes #1 = { noinline nonlazybind uwtable \"probe-stack\"=\"inline-asm\" \"target-cpu\"=\"x86-64\" }"
+      ]
+    },
+    "0x5a8e7c0": {
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hfda374219b0786a2E",
+      "section": 3,
+      "text": "53488b1f488b73104885f6740c488b7b1831d2ff15000000004883fbff7418f048ff4b087511be280000004889df31d25bff25000000005bc3",
+      "links": [
+        [
+          21,
+          9,
+          "_rjem_sdallocx",
+          -4,
+          "0x64df4a0"
+        ],
+        [
+          51,
+          9,
+          "_rjem_sdallocx",
+          -4,
+          "0x64df4a0"
+        ]
+      ],
+      "cie_offset": 0,
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "fde_offset": 24,
+      "fde": "1c0000001c000000000000003900000000410e108302700e08460e10410e0800",
+      "eh_links": [
+        [
+          32,
+          2,
+          "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hfda374219b0786a2E",
+          0
+        ]
+      ],
+      "lsda": null,
+      "sites": null,
+      "types": null,
+      "personality": null,
+      "literal": 49
+    }
+  },
+  "metrics": {
+    "compared": 3,
+    "raw_code": 0,
+    "relocation_only": 3,
+    "unmatched": 0,
+    "normalized_frames": 3,
+    "raw_lsda_equal": 2,
+    "lsda_absent": 1
+  }
+}

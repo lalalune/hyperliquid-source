@@ -1,0 +1,212 @@
+RE-002 #11388 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x11672dc 50000000dc9c12002ca98801e2000000046b630eff 0x29f1c10 226 8aaa465289a97d762f4b2eb0aeb9388aa760f0d67a891015273174427b63e105
+29f1c10 4157                 push r15
+29f1c12 4156                 push r14
+29f1c14 53                   push rbx
+29f1c15 488b07               mov rax, qword ptr [rdi]
+29f1c18 4883f824             cmp rax, 0x24
+29f1c1c 775b                 ja 0x29f1c79
+29f1c1e 48b9ffff3fff1f000000 movabs rcx, 0x1fff3fffff
+29f1c28 480fa3c1             bt rcx, rax
+29f1c2c 7306                 jae 0x29f1c34
+29f1c2e 5b                   pop rbx
+29f1c2f 415e                 pop r14
+29f1c31 415f                 pop r15
+29f1c33 c3                   ret
+29f1c34 4883f816             cmp rax, 0x16
+29f1c38 7523                 jne 0x29f1c5d
+29f1c3a 488b4708             mov rax, qword ptr [rdi + 8]
+29f1c3e 4885c0               test rax, rax
+29f1c41 74eb                 je 0x29f1c2e
+29f1c43 488b4820             mov rcx, qword ptr [rax + 0x20]
+29f1c47 488d4720             lea rax, [rdi + 0x20]
+29f1c4b 488b7710             mov rsi, qword ptr [rdi + 0x10]
+29f1c4f 488b5718             mov rdx, qword ptr [rdi + 0x18]
+29f1c53 4889c7               mov rdi, rax
+29f1c56 5b                   pop rbx
+29f1c57 415e                 pop r14
+29f1c59 415f                 pop r15
+29f1c5b ffe1                 jmp rcx
+29f1c5d 488b7708             mov rsi, qword ptr [rdi + 8]
+29f1c61 4885f6               test rsi, rsi
+29f1c64 78c8                 js 0x29f1c2e
+29f1c66 74c6                 je 0x29f1c2e
+29f1c68 488b7f10             mov rdi, qword ptr [rdi + 0x10]
+29f1c6c 31d2                 xor edx, edx
+29f1c6e 5b                   pop rbx
+29f1c6f 415e                 pop r14
+29f1c71 415f                 pop r15
+29f1c73 ff2527d8ae03         jmp qword ptr [rip + 0x3aed827]
+29f1c79 488b5f08             mov rbx, qword ptr [rdi + 8]
+29f1c7d 4c8b7f10             mov r15, qword ptr [rdi + 0x10]
+29f1c81 498b07               mov rax, qword ptr [r15]
+29f1c84 4885c0               test rax, rax
+29f1c87 7405                 je 0x29f1c8e
+29f1c89 4889df               mov rdi, rbx
+29f1c8c ffd0                 call rax
+29f1c8e 498b7708             mov rsi, qword ptr [r15 + 8]
+29f1c92 4885f6               test rsi, rsi
+29f1c95 7497                 je 0x29f1c2e
+29f1c97 498b4710             mov rax, qword ptr [r15 + 0x10]
+29f1c9b f3480fbcc8           tzcnt rcx, rax
+29f1ca0 31d2                 xor edx, edx
+29f1ca2 4839f0               cmp rax, rsi
+29f1ca5 0f47d1               cmova edx, ecx
+29f1ca8 4883f811             cmp rax, 0x11
+29f1cac 0f43d1               cmovae edx, ecx
+29f1caf 4889df               mov rdi, rbx
+29f1cb2 5b                   pop rbx
+29f1cb3 415e                 pop r14
+29f1cb5 415f                 pop r15
+29f1cb7 ff25e3d7ae03         jmp qword ptr [rip + 0x3aed7e3]
+29f1cbd 4989c6               mov r14, rax
+29f1cc0 498b7708             mov rsi, qword ptr [r15 + 8]
+29f1cc4 4885f6               test rsi, rsi
+29f1cc7 7421                 je 0x29f1cea
+29f1cc9 498b4710             mov rax, qword ptr [r15 + 0x10]
+29f1ccd f3480fbcc8           tzcnt rcx, rax
+29f1cd2 31d2                 xor edx, edx
+29f1cd4 4839f0               cmp rax, rsi
+29f1cd7 0f47d1               cmova edx, ecx
+29f1cda 4883f811             cmp rax, 0x11
+29f1cde 0f43d1               cmovae edx, ecx
+29f1ce1 4889df               mov rdi, rbx
+29f1ce4 ff15b6d7ae03         call qword ptr [rip + 0x3aed7b6]
+29f1cea 4c89f7               mov rdi, r14
+29f1ced e85eed9f03           call 0x63f0a50
+29ef372 4883c710             add rdi, 0x10
+29ef376 5b                   pop rbx
+29ef377 415e                 pop r14
+29ef379 415f                 pop r15
+29ef37b e990280000           jmp 0x29f1c10
+29ef380 488d4710             lea rax, [rdi + 0x10]
+29ef384 488b5710             mov rdx, qword ptr [rdi + 0x10]
+29ef388 4883ea26             sub rdx, 0x26
+29ef38c b90b000000           mov ecx, 0xb
+29ef391 480f43ca             cmovae rcx, rdx
+29ef395 4883f90b             cmp rcx, 0xb
+29ef399 72b7                 jb 0x29ef352
+29ef39b 0f84cf000000         je 0x29ef470
+29ef3a1 4883f90c             cmp rcx, 0xc
+29ef3a5 74ab                 je 0x29ef352
+29ef470 4889c7               mov rdi, rax
+29ef473 5b                   pop rbx
+29ef474 415e                 pop r14
+29ef476 415f                 pop r15
+29ef478 e993270000           jmp 0x29f1c10
+rustc 1.95.0 (59807616e 2026-04-14)
+two identical model builds
+3 0 return return return return return
+3 1 return return return return return
+3 2 return return return return return
+3 3 return return return return return
+3 4 return return return return return
+3 5 return return return return return
+3 6 return return return return return
+3 7 return return return return return
+3 8 return return return return return
+3 9 return return return return return
+3 10 return return return return return
+3 11 return return return return return
+3 12 return return return return return
+3 13 return return return return return
+3 14 return return return return return
+3 15 return return return return return
+3 16 return return return return return
+3 17 return return return return return
+3 18 return return return return return
+3 19 return return return return return
+3 20 return return return return return
+3 21 return return return return return
+3 22 return callback callback callback callback
+3 23 return release release return return
+3 24 return return return return return
+3 25 return return return return return
+3 26 return return return return return
+3 27 return return return return return
+3 28 return return return return return
+3 29 return return return return return
+3 30 return return return return return
+3 31 return return return return return
+3 32 return return return return return
+3 33 return return return return return
+3 34 return return return return return
+3 35 return return return return return
+3 36 return return return return return
+3 37 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+3 38 return return return return return
+3 39 return return return return return
+3 40 return return return return return
+3 41 return return return return return
+3 42 return return return return return
+3 43 return return return return return
+3 44 return return return return return
+3 45 return return return return return
+3 46 return return return return return
+3 47 return return return return return
+3 48 return return return return return
+3 49 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+3 50 return return return return return
+3 51 outer_dynamic outer_dynamic outer_dynamic outer_dynamic outer_dynamic
+3 52 outer_dynamic outer_dynamic outer_dynamic outer_dynamic outer_dynamic
+3 9223372036854775808 outer_dynamic outer_dynamic outer_dynamic outer_dynamic outer_dynamic
+3 18446744073709551615 outer_dynamic outer_dynamic outer_dynamic outer_dynamic outer_dynamic
+15 0 return return return return return
+15 1 return return return return return
+15 2 return return return return return
+15 3 return return return return return
+15 4 return return return return return
+15 5 return return return return return
+15 6 return return return return return
+15 7 return return return return return
+15 8 return return return return return
+15 9 return return return return return
+15 10 return return return return return
+15 11 return return return return return
+15 12 return return return return return
+15 13 return return return return return
+15 14 return return return return return
+15 15 return return return return return
+15 16 return return return return return
+15 17 return return return return return
+15 18 return return return return return
+15 19 return return return return return
+15 20 return return return return return
+15 21 return return return return return
+15 22 return callback callback callback callback
+15 23 return release release return return
+15 24 return return return return return
+15 25 return return return return return
+15 26 return return return return return
+15 27 return return return return return
+15 28 return return return return return
+15 29 return return return return return
+15 30 return return return return return
+15 31 return return return return return
+15 32 return return return return return
+15 33 return return return return return
+15 34 return return return return return
+15 35 return return return return return
+15 36 return return return return return
+15 37 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+15 38 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+15 39 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+15 40 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+15 41 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+15 42 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+15 43 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+15 44 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+15 45 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+15 46 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+15 47 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+15 48 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+15 49 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+15 50 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+15 51 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+15 52 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+15 9223372036854775808 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+15 18446744073709551615 inner_dynamic inner_dynamic inner_dynamic inner_dynamic inner_dynamic
+passed 550
+rejected 0x29ef388 4883ea27
+rejected 0x29f1c1e 48b9ffff7fff1f000000
+rejected 0x29f1c64 79c8

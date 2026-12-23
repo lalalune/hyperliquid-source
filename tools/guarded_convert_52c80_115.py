@@ -153,8 +153,11 @@ def guarded_convert(owner, memory, events=None):
     if not isinstance(owner, dict):
         raise ValueError("owner must be a dict")
     mutex = _owner_field(owner, "mutex_0x9c8")
-    if events is not None:
-        events.append(("acquire", mutex))
+    # Read and validate the slot qwords before reporting the
+    # acquire, in the pinned load order: a missing/non-exact
+    # slot (or an owner read that raises) is a malformed model
+    # input, and reporting acquire first left an acquire trace
+    # with no matching release for a routine that never ran.
     # The +0xb50/+0xb58/+0xb68 slots hold qwords, so compare
     # and do the address arithmetic at 64-bit width: slot
     # values that differ only above bit 63 are the same qword
@@ -162,6 +165,8 @@ def guarded_convert(owner, memory, events=None):
     first = _exact(_owner_field(owner, "slot_0xb50"), "slot 0xb50") & MASK64
     end = _exact(_owner_field(owner, "slot_0xb68"), "slot 0xb68") & MASK64
     second = _exact(_owner_field(owner, "slot_0xb58"), "slot 0xb58") & MASK64
+    if events is not None:
+        events.append(("acquire", mutex))
     if first == second:
         first = (_load(memory, (end - 8) & MASK64) + 0x200) & MASK64
     element_pointer = _load(memory, first - 24 & MASK64) & MASK64

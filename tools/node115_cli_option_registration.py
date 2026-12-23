@@ -48,6 +48,9 @@ class Image:
         _require_fields(self, "sections")
         if type(va) is not int or type(size) is not int:
             raise ValueError('Image.offset requires exact int va and size')
+        # Exact ints must also stay within qword width, no wrap.
+        require(0 <= va < 1 << 64 and 0 <= size < 1 << 64
+                and va + size <= 1 << 64, 'unique file-backed VA')
         matches = [s['offset'] + va - s['address'] for s in self.sections
                    if s['type'] != 8 and s['address'] <= va
                    and va + size <= s['address'] + s['size']]

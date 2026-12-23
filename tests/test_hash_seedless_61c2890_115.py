@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
 from hash_seedless_61c2890_115 import (  # noqa: E402
     INIT, SECRET, final_acc, hash_seedless)
+import hash_seedless_61c2890_115 as m  # noqa: E402
 
 
 def _payload(kind, n):
@@ -234,6 +235,23 @@ def test_strided_memoryview_refused():
     assert hash_seedless(memoryview(buf)) == hash_seedless(buf)
     return 3
 
+
+
+def test_deleted_module_fields_refused():
+    cases = [('MASK', lambda: m._avalanche(1)), ('PRIME_MIX', lambda: m._avalanche(1)), ('SECRET', lambda: m._scramble([0] * 8)), ('INIT', lambda: m.final_acc(bytes(241)))]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                assert "missing field" in str(exc), exc
+            else:
+                raise AssertionError("deleted %s was not refused" % field)
+        finally:
+            setattr(m, field, saved)
+    return 4
 
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())

@@ -203,6 +203,17 @@ def location(data, section_list, relas, record_va):
 def signed_key(value, side_byte):
     """The pinned key rule: +[order+0xb0] for a nonzero side byte at
     +0xd2, its two's-complement negation for a zero side byte."""
+    # The qword is read as a signed 64-bit key and the side is one
+    # byte.  Masking unchecked inputs aliases values no such field
+    # can hold (1 << 63 wraps to -(1 << 63), True reads as 1), and
+    # any truthy object (256, 'x', 1.0) passed as a nonzero side
+    # byte, so refuse anything outside the native widths first.
+    if type(value) is not int or not -(1 << 63) <= value < 1 << 63:
+        raise ValueError(
+            'signed_key value must be exact int in signed qword range')
+    if type(side_byte) is not int or not 0 <= side_byte <= 0xFF:
+        raise ValueError(
+            'signed_key side_byte must be exact int in byte range')
     value &= 0xFFFFFFFFFFFFFFFF
     if side_byte:
         return value - (1 << 64) if value >> 63 else value

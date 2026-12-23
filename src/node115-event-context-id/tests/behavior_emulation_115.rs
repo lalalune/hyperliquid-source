@@ -47,9 +47,11 @@ fn paired_call_selection() {
 
     // Compare selected calls with the existing #115 callee vectors.
     let mut count = 0;
-    for row in include_str!("../../../research/work-items/RE-010-node115-l1-shared-behavior-emulation/vectors.tsv")
-        .lines()
-        .filter(|row| row.starts_with("event_context_id\t"))
+    for row in include_str!(
+        "../../../research/work-items/RE-010-node115-l1-shared-behavior-emulation/vectors.tsv"
+    )
+    .lines()
+    .filter(|row| row.starts_with("event_context_id\t"))
     {
         let fields: Vec<_> = row.split('\t').collect();
         let args: Vec<u64> = fields[1].split(':').map(|s| s.parse().unwrap()).collect();
@@ -74,4 +76,67 @@ fn paired_call_selection() {
         count += 1;
     }
     assert_eq!(count, 20);
+}
+
+#[test]
+fn record_to_join_115() {
+    use paired::{record_context, PairedState};
+    let high = 1u64 << 63;
+    let mut count = 0;
+    for row in include_str!(
+        "../../../research/work-items/RE-010-node115-l1-shared-behavior-emulation/vectors.tsv"
+    )
+    .lines()
+    .filter(|row| row.starts_with("event_context_id\t"))
+    {
+        let fields: Vec<_> = row.split('\t').collect();
+        let args: Vec<u64> = fields[1].split(':').map(|s| s.parse().unwrap()).collect();
+        let id = decode_hex_32(fields[3]);
+        let mut record = [0xab; 0x60];
+        let mut state = [0xcd; 0x170b];
+        state[8..16].copy_from_slice(&args[2].to_le_bytes());
+        state[0x28..0x30].copy_from_slice(&args[1].to_le_bytes());
+        for mode in [0xb9a, 0x170a] {
+            state[0xb9a] = 0xcd;
+            state[mode] = args[0] as u8;
+            for tag in [1u32, 0, 257, u32::MAX] {
+                state[..4].copy_from_slice(&tag.to_le_bytes());
+                let view = if mode == 0xb9a {
+                    PairedState::ModeB9a(state[..=mode].try_into().unwrap())
+                } else {
+                    PairedState::Mode170a(&state)
+                };
+                for kind in [0, 1, high - 1, high, high + 1, u64::MAX] {
+                    record[..8].copy_from_slice(&kind.to_le_bytes());
+                    record[0x58..].copy_from_slice(&args[3].to_le_bytes());
+                    let expected = if kind > high {
+                        (true, None)
+                    } else if tag != 1 {
+                        (kind == high, Some([0; 32]))
+                    } else if kind == high {
+                        record[0x58..].fill(0xff);
+                        // Use the prior local selector model for nonzero-c rows.
+                        let zero = paired::paired_event_context(
+                            high,
+                            high,
+                            tag,
+                            args[0] as u8,
+                            args[1],
+                            args[2],
+                            u64::MAX,
+                        );
+                        if args[3] == 0 {
+                            assert_eq!(zero, Some(id));
+                        }
+                        (true, zero)
+                    } else {
+                        (false, Some(id))
+                    };
+                    assert_eq!(record_context(&record, view), expected);
+                    count += 1;
+                }
+            }
+        }
+    }
+    assert_eq!(count, 960);
 }
