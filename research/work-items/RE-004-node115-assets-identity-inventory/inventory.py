@@ -6,8 +6,9 @@ component:assets, class proved or lead. For each lead row, direct callers are fo
 whose target is the row start; each candidate is confirmed by disassembling the containing function (from owners.tsv
 extents) and finding a decoded call at that address. The callers' owners come from the same table.
 
-Lead classes: lead-assets-callers (every confirmed caller is owned by assets), lead-mixed-callers, lead-other-callers
-(no caller owned by assets), lead-no-direct-caller (reached only indirectly or inlined away).
+Lead classes: lead-proved-assets-callers (every confirmed caller is a proved assets function), lead-assets-lead-callers
+(every caller is owned by assets, at least one only as a lead), lead-mixed-callers, lead-other-callers (no caller owned
+by assets), lead-no-direct-caller (no direct call; reached indirectly, by tail call, or inlined away).
 Writes inventory.tsv next to this script and prints a summary. Registry state is read from the current checkout.
 """
 import bisect, collections, csv, gzip, importlib.util, os, re, sys
@@ -53,7 +54,8 @@ for s, e, own, cl in mine:
             else: fake += 1
         owners = {c[2] for c in callers}
         if not callers: k = 'lead-no-direct-caller'
-        elif owners == {'component:assets'}: k = 'lead-assets-callers'
+        elif owners == {'component:assets'}:
+            k = 'lead-proved-assets-callers' if {c[3] for c in callers} == {'proved'} else 'lead-assets-lead-callers'
         elif 'component:assets' in owners: k = 'lead-mixed-callers'
         else: k = 'lead-other-callers'
     else:
