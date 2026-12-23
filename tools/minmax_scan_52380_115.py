@@ -127,11 +127,12 @@ def scan_list(nodes, root):
         seen.add(canon)
         node = _node(nodes, cur)
         # Flag is the single byte at +0x3d; the pair at
-        # +0x658/+0x660 are qwords (unsigned minimum).
+        # +0x658/+0x660 are qwords (unsigned maximum:
+        # 0x5d523f7 cmp %rcx,%rdx; 0x5d523fa cmovb %rcx,%rdx).
         if _exact(_field(node, "flag"), "flag") & 0xFF == 0:
             a = _exact(_field(node, "a"), "a") & MASK64
             b = _exact(_field(node, "b"), "b") & MASK64
-            v = a if a < b else b
+            v = a if a > b else b
             if v != 0:
                 mn = v if mn is None or v < mn else mn
                 mx = v if mx is None or v > mx else mx
