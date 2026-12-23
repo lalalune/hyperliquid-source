@@ -31,9 +31,10 @@ counted; they are listed in [excluded.tsv](excluded.tsv) with the registered own
 | Compared, raw-equal | 85 | 48,741 |
 | Compared, equal outside relocation fields | 150 | 72,267 |
 | Extent mismatch | 5 | 17,796 |
+| Registered after the committed catalogue (0x4761d30, AlertConfig decoder) | 1 | 4,428 |
 | Uncompared, owner proved | 1 | 2,760 |
 | Uncompared, owner lead | 3 | 1,371 |
-| **Total** | **244** | **142,935** |
+| **Total** | **245** | **147,363** |
 
 61 owner-table rows (80,640 B) are registered under another component or as dependency code and are excluded.
 They include the 24 `GossipPriorityGasAuction`
@@ -86,7 +87,7 @@ Observations and the inference drawn from them:
 ## Limits
 
 - The owner table assigns only functions with some evidence. A transport function whose owner is `unknown` there is
-  missing from this list, so 244 is not proven to be closed. Generic `net_utils` code instantiated with another
+  missing from this list, so 245 is not proven to be closed. Generic `net_utils` code instantiated with another
   crate's types is counted only when the registry or the owner table puts it here.
 - Direct-call check of that gap ([unknown_callers.py](unknown_callers.py), output in [offline.log](offline.log)): of the
   owner-table functions with owner `unknown` and no window, 2 (3,739 B) now have any direct caller owned by transport, and
