@@ -147,6 +147,15 @@ class TestHelperGate(unittest.TestCase):
         self.assertFalse(model.should_log(2, 1))
         self.assertFalse(model.should_log(5, 1))
 
+
+    def test_should_log_compares_unsigned_low_bytes(self):
+        # 0x5fcee42..0x5fcee48: call *0x40(%rax); cmp %bpl,%al; ja 5fcee63
+        self.assertFalse(model.should_log(-1, 5))   # 0xff > 0x05 -> ja skips
+        self.assertFalse(model.should_log(6, 5))    # 0x06 > 0x05 -> ja skips even HEADER
+        self.assertTrue(model.should_log(5, -1))    # 0x05 <= 0xff -> emits
+        self.assertTrue(model.should_log(256, 5))   # 0x00 <= 0x05 -> emits
+        self.assertFalse(model.should_log(258, 1))  # 0x02 > 0x01 -> skips
+
     def test_malformed_levels_refused(self):
         for bad in (True, 1.0, "1", None):
             with self.assertRaises(ValueError):
