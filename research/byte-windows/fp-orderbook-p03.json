@@ -1185,6 +1185,26 @@
     "length": 1799,
     "body_sha256": "e6cc37517f32f8b44a552c02f3006327d94f0f1f87690f1b9b1379cd05d290a1"
    }
+  },
+  {
+   "id": "node115-fp-orderbook-p03-timed-perp-place-55f7e00",
+   "target": "node115",
+   "component": "exchange",
+   "label": "Exchange: timed perp order placement (ExL; one_in(50) sampled timing, dex index asset/10000 with NoDex unwrap, place_perp 0x5591630, observer placed/rejected slots); unequal-extent candidate, partial: build 1736 B vs 1834 B, 195 of 342 instructions equal with registers masked (0x55f7e00)",
+   "start": 90144256,
+   "end": 90146090,
+   "target_body_sha256": "2dae64a0691cf1534a1d65b502f75804ff3de3534b8ea3c4132c424fcca1848a",
+   "comparison_mode": "extent-mismatch",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole rustc 1.95.0 STT_FUNC from an rlib (256 codegen units) linked with ThinLTO, unequal lengths",
+   "source_kind": "first-party clean-room rebuild",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-timed-perp-place-55f7e00/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-timed-perp-place-55f7e00/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1736,
+    "body_sha256": "8bb957882ec08654410154bb69765efa54d554cac49127f5dca23d580a39be45"
+   }
   }
  ]
 }
