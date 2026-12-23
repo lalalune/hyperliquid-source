@@ -5,7 +5,7 @@ Adapted from RE-004-node115-fees-function-inventory (same rules, ME = action-wir
 The captured binary is read as data and never run. Rules are in README.md.
 Usage: python3 inventory.py [--write]   (prints the summary; --write also rewrites inventory.tsv and summary.json)
 """
-import collections, gzip, json, sys
+import collections, gzip, json, re, sys
 from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
@@ -21,9 +21,32 @@ LOWER = {'foundation', 'transport'}
 
 
 SEED_CLASSES = ("type-strings", "source-path")
+TYPE_FIELDS = (
+    ("ValidatorL1VoteAction", "E", "src/node115-alt-trading-action-serialize/src/vote_global.rs",
+     ("technical_staker", "treasury_staker", "treasury_evm_address", "evm_rebalance_contract")),
+)
+FIELD_MIN = 2
 
 
-def mapped_seeds():
+def field_seeds(F):
+    """type-fields: functions that load at least FIELD_MIN of the serde names (rename_all camelCase) of one
+    struct variant of an action-wire enum. The owned-inventory type-strings rule misses these types because
+    their variant names are one letter (D, Q, C, P, G, O, E); the struct-variant field names are long and
+    the source definition is checked here before it is used."""
+    for ty, variant, path, fields in TYPE_FIELDS:
+        text = (ROOT / path).read_text()
+        block = text[text.index("pub enum %s {" % ty):]
+        block = block[:block.index("\n}\n")]
+        missing = [f for f in fields if f + ":" not in block]
+        if missing:
+            raise SystemExit("type-fields: %s fields not in %s: %s" % (ty, path, missing))
+        names = {re.sub(r"_([a-z])", lambda m: m.group(1).upper(), f) for f in fields}
+        for va, strings in F.texts.items():
+            if len(names & strings) >= FIELD_MIN:
+                yield va, "type-fields-%s::%s" % (ty, variant)
+
+
+def mapped_seeds(F=None):
     """Functions that RE-010-node115-action-wire-owned-inventory ties to action-wire by the binary itself: a load of the
     serde FIELDS/VARIANTS name slice or the inline names of an action-wire type (type-strings), or an
     l1/src/action/ source path as the only name (source-path); or a row that the RE-001 owner table
@@ -39,6 +62,8 @@ def mapped_seeds():
         if (o.get("class") == "proved" and o.get("owner") == "component:" + ME
                 and o.get("rule") != "registered-component"):
             yield va, "owners-proved-" + o.get("rule", "")
+    if F is not None:
+        yield from field_seeds(F)
 
 
 def registry():
@@ -102,7 +127,7 @@ def build():
             rows[va] = ['B', 'own-location-upward', ' '.join('%s:%d' % kv for kv in sorted(n.items()))]
         else:
             rows[va] = ['open', 'location-minority', ' '.join('%s:%d' % kv for kv in sorted(n.items()))]
-    for va, label in mapped_seeds():
+    for va, label in mapped_seeds(F):
         if va in F.by and va not in rows and va not in reg and not elsewhere(va):
             rows[va] = ["M", "owner-inventory", label]
     spread = {va for va, r in rows.items() if r[0] in ('A', 'B', 'M') and not elsewhere(va)}
