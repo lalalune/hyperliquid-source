@@ -182,3 +182,4 @@ ALL CHECKS PASSED
 ## Model update
 
 - `ControlBlock.release_use()` in `tools/objectregistry_lifecycle_115.py` now zeroes both `use` and `weak` counts before calling `_dispose(owner)` and `_destroy()` on the `(1, 1)` fast path, matching `vec-sp-destroy-61f89e0.objdump.txt` `0x61f8a97: movq $0x0, 0x8(%rbp)`.
+- `ControlBlock`, `SharedPtrVector.append()`, and `ObjectRegistry.add_library()` now also match 32-bit dword wrapping on `use`/`weak` counts (`0x61f8a10..0x61f8a55`, `0x61f8f44`), byte-width `selector` gating (`cmpb $0x0,(%rax)` at `0x61f8a44`, `0x61f8f37`, `0x61f8f93`), `MAX_VECTOR_CAPACITY` (`0x7ffffffffffffff` at `0x5ff7964`/`0x5ff7b1c`), and propagation of the creator's 32-bit `%eax` return value across `temp.release()` (`0x61f8f68`, `0x61f9083..0x61f909e`, `0x61f90b3..0x61f90bc`).
