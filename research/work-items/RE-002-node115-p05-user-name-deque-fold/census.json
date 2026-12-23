@@ -1,6 +1,6 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "bodies_sha256": "e090c9f703d44ad854c6967ecc21b3bfd81ffec6317e0b40d81257d35e79067e",
+ "bodies_sha256": "d258663835581b007fafb9baef34de44986f991576fa2517bcfb5a2068affdb2",
  "records": [
   {
    "id": "node115-p05-unamefold-4fcfc60",
@@ -213,6 +213,89 @@
    ]
   },
   {
+   "id": "node115-p05-unamefold-4fd8460",
+   "start": 83723360,
+   "end": 83724152,
+   "symbol": "_RINvXs_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCslNYArtu3iFV_5alloc11collections9vec_deque4iter4IterTNtNtCs8t2xg5f1mbW_10hl_fca_lib3s483K12INtNtB1b_3vec3VecNtB25_2N4EEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB41_4TakepEB39_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B4Q_B4N_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB6e_9EnumeratepEB39_4fold9enumerateB22_uNCINvNvB39_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB4c_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB4S_12control_flow11ControlFlowB4N_EEB27_",
+   "demangled": [
+    "_RINvXs_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCslNYArtu3iFV_5alloc11collections9vec_deque4iter4IterTNtNtCs8t2xg5f1mbW_10hl_fca_lib3s483K12INtNtB1b_3vec3VecNtB25_2N4EEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB41_4TakepEB39_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B4Q_B4N_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB6e_9EnumeratepEB39_4fold9enumerateB22_uNCINvNvB39_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB4c_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB4S_12control_flow11ControlFlowB4N_EEB27_"
+   ],
+   "source_offset": 1467,
+   "source_body_sha256": "7fbfd567e17b237ae77272bb6661841f290dc4ee862c3be0373b1df5846fb65a",
+   "target_body_sha256": "764534fe84001866bc942d2acab2dc27bf5f35cf2f71e6240b04a3ccc5746f46",
+   "relocations": [
+    {
+     "offset": 180,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 548,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 761,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 768,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 774,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 788,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "callee_differences": [],
+   "resolution": [
+    {
+     "offset": 180,
+     "detail": "allocator _rjem_malloc",
+     "field_target": 105772160
+    },
+    {
+     "offset": 548,
+     "detail": "allocator _rjem_malloc",
+     "field_target": 105772160
+    },
+    {
+     "offset": 761,
+     "detail": "callee _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "field_target": 105772184
+    },
+    {
+     "offset": 768,
+     "detail": "data 24 bytes with 1 pointers",
+     "field_target": 105516488
+    },
+    {
+     "offset": 774,
+     "detail": "callee _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "field_target": 105772320
+    },
+    {
+     "offset": 788,
+     "detail": "callee _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "field_target": 105772184
+    }
+   ]
+  },
+  {
    "id": "node115-p05-unamefold-4fde0d0",
    "start": 83747024,
    "end": 83747622,
@@ -220,7 +303,7 @@
    "demangled": [
     "_RINvXs_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCslNYArtu3iFV_5alloc11collections9vec_deque4iter4IterTNtNtCs8t2xg5f1mbW_10hl_fca_lib3s484UserNtNtB1b_6string6StringEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB3X_4TakepEB35_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B4M_B4J_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB6a_9EnumeratepEB35_4fold9enumerateB22_uNCINvNvB35_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB48_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB4O_12control_flow11ControlFlowB4J_EEB27_"
    ],
-   "source_offset": 1467,
+   "source_offset": 2259,
    "source_body_sha256": "e81bc5b6d148d652316457f4f8463fee4864b9ae55e3e4c055688d245ca30a75",
    "target_body_sha256": "846e9cab2a74715e068f15801d2b6ce415f228e7a9a379acc6189c72018dccb1",
    "relocations": [
@@ -314,7 +397,7 @@
    "demangled": [
     "_RINvXs_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCslNYArtu3iFV_5alloc11collections9vec_deque4iter4IterTNtNtCs8t2xg5f1mbW_10hl_fca_lib3s484UserINtNtB1b_3vec3VecyEEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB3U_4TakepEB32_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B4J_B4G_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB67_9EnumeratepEB32_4fold9enumerateB22_uNCINvNvB32_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB45_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB4L_12control_flow11ControlFlowB4G_EEB27_"
    ],
-   "source_offset": 2065,
+   "source_offset": 2857,
    "source_body_sha256": "97233dfd6f9abbc6b659817237b95256114b2598b7e39ec89dcd7375d5e3fbe3",
    "target_body_sha256": "6c8df88fd766b1b2fe575767320c0054fd1be8dcce86f67e268a709bc03b4935",
    "relocations": [
@@ -402,9 +485,9 @@
   }
  ],
  "totals": {
-  "windows": 4,
-  "bytes": 2893,
-  "equal_bytes_before_relocation": 2773,
-  "relocations": 30
+  "windows": 5,
+  "bytes": 3685,
+  "equal_bytes_before_relocation": 3541,
+  "relocations": 36
  }
 }
