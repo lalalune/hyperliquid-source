@@ -213,7 +213,7 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
         .expect("code");
         assert_eq!(code_resp.body, r#"{"jsonrpc":"2.0","id":5,"result":"0x6080604052"}"#);
 
-        // Negative control: only the current state is held, not the one at block 1
+        // #115 ignores the block argument (RE-012-i11361-simulation-context)
         let old = http_post(
             addr,
             "/evm",
@@ -223,7 +223,7 @@ fn domain_state_persists_across_restart_and_serves_info_and_evm_rpc() {
             ),
         )
         .expect("old state");
-        assert!(old.body.contains("-32000"), "{}", old.body);
+        assert_eq!(old.body, r#"{"jsonrpc":"2.0","id":7,"result":"0x6080604052"}"#);
 
         // Negative control: invalid address returns JSON-RPC -32602
         let bad_addr = http_post(

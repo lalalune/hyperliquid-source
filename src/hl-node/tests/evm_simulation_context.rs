@@ -1,0 +1,248 @@
+//! Which state and block context the EVM RPC gives account reads and simulations, over loopback
+//! HTTP. Expected values come from #115: `research/work-items/RE-012-i11361-simulation-context`.
+
+use std::fs;
+use std::net::{Ipv4Addr, SocketAddr};
+use std::sync::{Arc, RwLock};
+
+use evm_rpc::gas_price::{ParentGas, gas_price_quote};
+use global_constants::ChainName;
+use hl_node::block_actions::encode_payload;
+use hl_node::engine::{NodeBlock, NodeEngine, format_hex_20};
+use hl_node::evm::{EvmAccountRecord, ExecutorConfig, HyperEvmSpecId, L1Effect, keccak256};
+use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
+use serde_json::Value;
+
+const ENV: &str =
+    include_str!("../../../research/work-items/RE-012-i11361-simulation-context/env-vectors.tsv");
+const OVERRIDES: &str =
+    include_str!("../../../research/work-items/RE-012-i11361-simulation-context/override-vectors.tsv");
+
+const TIME_MS: u64 = 1_735_689_600_999;
+const PROBE: [u8; 20] = [0x42; 20];
+const USER: [u8; 20] = [0x43; 20];
+/// NUMBER, TIMESTAMP, PREVRANDAO, GASLIMIT, BASEFEE, COINBASE, BLOBBASEFEE.
+const OPCODES: [u8; 7] = [0x43, 0x42, 0x44, 0x45, 0x48, 0x41, 0x4a];
+/// The vector column of each opcode word.
+const COLUMNS: [usize; 7] = [2, 3, 8, 5, 6, 7, 9];
+
+/// Returns the words of `OPCODES`, then `BLOCKHASH(calldata[0..32])`.
+fn probe_code() -> Vec<u8> {
+    let mut code = Vec::new();
+    for (n, op) in OPCODES.iter().enumerate() {
+        code.extend([*op, 0x60, 32 * n as u8, 0x52]);
+    }
+    code.extend([0x60, 0, 0x35, 0x40, 0x60, 0xe0, 0x52, 0x61, 1, 0, 0x60, 0, 0xf3]);
+    code
+}
+
+struct Node {
+    dir: std::path::PathBuf,
+    server: Option<LocalHttpServer>,
+}
+
+impl Node {
+    fn start(label: &str, big_block: Option<u64>) -> Self {
+        let dir = std::env::temp_dir().join(format!("hl-sim-context-{label}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let mut eng = NodeEngine::open_or_restore(ChainName::Testnet, &dir).unwrap();
+        for height in 1..=3 {
+            eng.apply_block(NodeBlock {
+                height,
+                round: height,
+                proposer_id: 0,
+                tx_payload: encode_payload(TIME_MS, &[]).unwrap(),
+                evm_kvs_writes: vec![],
+            })
+            .unwrap();
+        }
+        if let Some(fee) = big_block {
+            let mut sink: Vec<L1Effect> = Vec::new();
+            eng.build_big_evm_block_and_apply_l1_effects(
+                1_700_000_000,
+                fee,
+                HyperEvmSpecId::Prague,
+                ExecutorConfig::default(),
+                &[],
+                None,
+                &|_, _| false,
+                &mut sink,
+            )
+            .unwrap();
+        }
+        let code = probe_code();
+        let mut state = eng.evm_state_mut();
+        state.set_contract(PROBE, keccak256(&code), code);
+        state.sstore(PROBE, [0; 32], [7; 32]);
+        state.set_account(USER, EvmAccountRecord { nonce: 5, balance: 99, code_hash: [0; 32] });
+        drop(state);
+        let server = LocalHttpServer::start(
+            Arc::new(RwLock::new(eng)),
+            HttpServerConfig {
+                bind_addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+                serve_info: false,
+                serve_evm_rpc: true,
+            },
+        )
+        .unwrap();
+        Self { dir, server: Some(server) }
+    }
+
+    fn rpc(&self, method: &str, params: &str) -> Value {
+        let body = format!(r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":{params}}}"#);
+        let addr = self.server.as_ref().unwrap().local_addr();
+        let reply = http_post(addr, "/evm", &body).unwrap();
+        assert_eq!(reply.status_code, 200, "{body}");
+        serde_json::from_str(&reply.body).unwrap()
+    }
+
+    /// The probe's words as `0x` hex text of 32 bytes.
+    fn probe(&self, block: &str, overrides: &str, hash_of: u64) -> Result<Vec<String>, i64> {
+        let to = format_hex_20(&PROBE);
+        let reply = self.rpc(
+            "eth_call",
+            &format!(r#"[{{"to":"{to}","data":"0x{hash_of:064x}"}},{block},null,{overrides}]"#),
+        );
+        match reply["result"].as_str() {
+            Some(text) => Ok((0..8).map(|n| text[2 + 64 * n..66 + 64 * n].to_string()).collect()),
+            None => Err(reply["error"]["code"].as_i64().unwrap()),
+        }
+    }
+}
+
+impl Drop for Node {
+    fn drop(&mut self) {
+        drop(self.server.take());
+        let _ = fs::remove_dir_all(&self.dir);
+    }
+}
+
+fn rows(text: &'static str) -> impl Iterator<Item = Vec<&'static str>> {
+    text.lines().skip(1).map(|line| line.split('\t').collect())
+}
+
+fn word(value: u64) -> String {
+    format!("{value:064x}")
+}
+
+#[test]
+fn next_big_block_rules_of_115() {
+    let mut big = 0;
+    for row in rows(ENV) {
+        let head: u64 = row[1].parse().unwrap();
+        let time: i64 = row[2].parse().unwrap();
+        assert_eq!(row[4], (head + 1).to_string());
+        assert_eq!(row[5], time.max(0).to_string());
+        let parent = (row[3] != "-").then(|| {
+            let v: Vec<u64> = row[3].split(' ').map(|n| n.parse().unwrap()).collect();
+            ParentGas { base_fee_per_gas: v[0], gas_limit: v[1], gas_used: v[2] }
+        });
+        assert_eq!(row[7], gas_price_quote(parent).unwrap().to_string(), "{row:?}");
+        if row[0] == "1" {
+            assert_eq!(row[6], "30000000");
+            big += 1;
+        }
+    }
+    assert_eq!(big, 10);
+}
+
+#[test]
+fn simulations_run_in_the_next_big_block() {
+    for (label, parent, fee) in [("none", None, 100_000_000), ("big", Some(400_000_000), 350_000_000)] {
+        let node = Node::start(label, parent);
+        let got = node.probe("null", "null", 3).unwrap();
+        assert_eq!(got[0], word(4), "number: head 3 + 1");
+        assert_eq!(got[1], word(TIME_MS / 1000), "timestamp: the state's block time");
+        assert_eq!(got[2], word(0));
+        assert_eq!(got[3], word(30_000_000));
+        assert_eq!(got[4], word(fee));
+        assert_eq!(got[5], word(0));
+        assert_ne!(got[7], word(0), "the head's hash is in reach");
+        let quote = node.rpc("eth_bigBlockGasPrice", "[]");
+        assert_eq!(quote["result"], format!("0x{fee:x}"));
+    }
+}
+
+#[test]
+fn every_block_argument_reads_the_current_state() {
+    let node = Node::start("argument", Some(100_000_000));
+    let (user, probe) = (format_hex_20(&USER), format_hex_20(&PROBE));
+    let call = format!(r#"{{"to":"{probe}"}}"#);
+    let requests = [
+        ("eth_getBalance", format!(r#""{user}""#), Some("0x63".to_string())),
+        ("eth_getTransactionCount", format!(r#""{user}""#), Some("0x5".to_string())),
+        ("eth_getCode", format!(r#""{probe}""#), None),
+        ("eth_getStorageAt", format!(r#""{probe}","0x0""#), Some(format!("0x{}", "07".repeat(32)))),
+        ("eth_call", call.clone(), None),
+        ("eth_estimateGas", call, None),
+    ];
+    let hash = format!("0x{}", "ab".repeat(32));
+    for (method, first, want) in &requests {
+        let base = node.rpc(method, &format!("[{first}]"));
+        assert!(base["result"].is_string(), "{method}: {base}");
+        if let Some(want) = want {
+            assert_eq!(base["result"], *want, "{method}");
+        }
+        for block in [
+            "null".to_string(),
+            r#""latest""#.into(),
+            r#""earliest""#.into(),
+            r#""pending""#.into(),
+            r#""safe""#.into(),
+            r#""0x0""#.into(),
+            r#""0x3""#.into(),
+            r#""0xffffffffffffffff""#.into(),
+            format!(r#""{hash}""#),
+            format!(r#"{{"blockHash":"{hash}","requireCanonical":true}}"#),
+            r#"{"blockNumber":"0x1"}"#.into(),
+        ] {
+            assert_eq!(node.rpc(method, &format!("[{first},{block}]")), base, "{method} {block}");
+        }
+        // The argument is still decoded.
+        for block in [r#""0xzz""#, "5", r#"{"blockNumber":"0x1","blockHash":"0x1"}"#] {
+            let reply = node.rpc(method, &format!("[{first},{block}]"));
+            assert_eq!(reply["error"]["code"], -32602, "{method} {block}: {reply}");
+        }
+    }
+}
+
+#[test]
+fn block_overrides_match_115() {
+    let node = Node::start("overrides", None);
+    let base = node.probe("null", "null", 0).unwrap();
+    let (mut accepted, mut refused, mut hashes) = (0, 0, 0);
+    for row in rows(OVERRIDES) {
+        let text = row[0];
+        let got = node.probe(r#""latest""#, text, 0);
+        if row[1] == "error" {
+            assert_eq!(got, Err(-32602), "{text}");
+            refused += 1;
+            continue;
+        }
+        if row[2].len() > 18 {
+            // Limit of this implementation: the interpreter's block number has 64 bits.
+            assert_eq!(got, Err(-32000), "{text}");
+            continue;
+        }
+        let got = got.unwrap_or_else(|code| panic!("{text}: {code}"));
+        for (n, column) in COLUMNS.iter().enumerate() {
+            let want = match row[*column] {
+                "-" => base[n].clone(),
+                hex => format!("{:0>64}", hex.strip_prefix("0x").unwrap()),
+            };
+            assert_eq!(got[n], want, "{text} opcode {:#x}", OPCODES[n]);
+        }
+        accepted += 1;
+        for entry in row[10].split(' ').filter(|entry| *entry != "-") {
+            let (number, hash) = entry.split_once("=0x").unwrap();
+            // BLOCKHASH answers only below NUMBER, so the last u64 has no block that sees it.
+            let Some(next) = number.parse::<u64>().unwrap().checked_add(1) else { continue };
+            let with_number = text.replacen('{', &format!(r#"{{"number":{next},"#), 1);
+            let got = node.probe("null", &with_number, next - 1).unwrap();
+            assert_eq!(got[7], hash, "{with_number}");
+            hashes += 1;
+        }
+    }
+    assert_eq!((accepted, refused, hashes), (48, 21, 3));
+}
