@@ -1,0 +1,7 @@
+$ cd crate && CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked --target-dir WORK/vtt2 && sha256sum WORK/vtt2/release/bridge_expected_vtables ../ours.elf
+   Compiling serde_core v1.0.229
+   Compiling bridge_expected_vtables v0.1.0 (research/work-items/RE-011-i3917-bridge-expected-vtables/crate)
+    Finished `release` profile [optimized] target(s) in 3.54s
+66bc2f0f65a7fb47063d70393430f69f0de966705c7b6b370ea207bab30b0878  WORK/vtt2/release/bridge_expected_vtables
+66bc2f0f65a7fb47063d70393430f69f0de966705c7b6b370ea207bab30b0878  ../ours.elf
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
