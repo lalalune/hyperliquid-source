@@ -1,0 +1,30 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 5.0.7 0.33
+6adb035b83b319eaabbc785c9c74dc1633b86479fbfacea7ec45fef4ca6fc0c5  research/work-items/RE-002-i3914-chainspec-blob-params-4309bf0/harness/Cargo.lock
+$ python3 research/work-items/RE-002-i3914-chainspec-blob-params-4309bf0/verify.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+4309bf0..4309f83 _ZN5probe5model4spec48_$LT$impl$u20$probe..model..types..ChainSpec$GT$24blob_params_at_timestamp17hb61d54eef5498c94E cgu=4
+bytes 915 raw-equal 891 relocation fields 6 qualified True source a24f590c80a71f01ab51d8855f258d6bb2ee504a18b5ba1a17ee45c042b4b6a3 target f01c422b03d824ea6889c84cbfd2111e6d70684677fed71069e26d6402495cfb
+  +262 kind 2 0x45a5c0 hardfork name Osaka
+  +268 kind 9 0x64dfb50 memcmp
+  +470 kind 2 0x45a5ba hardfork name Prague
+  +476 kind 9 0x64dfb50 memcmp
+  +662 kind 2 0x45a5b4 hardfork name Cancun
+  +668 kind 9 0x64dfb50 memcmp
+rebuild cgu=16 identical True
+rebuild cgu=1 identical True
+mutation bit flip at +256: qualified False
+mutation target shifted one byte: qualified False
+mutation first relocation field unmasked: qualified False
+exit 0
+$ python3 research/work-items/RE-002-i3914-chainspec-blob-params-4309bf0/register.py
+Verified chain-spec blob-parameter window 0x4309bf0
+exit 0
