@@ -213,6 +213,9 @@ impl SubAccounts {
             if rows.is_empty() {
                 return Err("an owner without sub-accounts".into());
             }
+            if out.0.contains_key(&owner) {
+                return Err("a repeated owner".into());
+            }
             let row = |(address, (name, created_ms))| {
                 moment(created_ms).ok_or("the time of a sub-account is out of range")?;
                 seen.insert(address).then_some(SubAccount { address, name, created_ms }).ok_or("a repeated sub-account")
@@ -515,6 +518,18 @@ mod tests {
         empty.0.insert([1; 20], vec![]);
         assert!(decode(&empty).is_err());
         assert_eq!(SubAccounts::default().encode(), [0]);
+    }
+
+    #[test]
+    fn a_repeated_owner_is_not_silently_overwritten() {
+        let owner = [1; 20];
+        let rows: Vec<(Address, Vec<Row>)> = vec![
+            (owner, vec![([2; 20], ("a".into(), 0))]),
+            (owner, vec![([3; 20], ("b".into(), 0))]),
+        ];
+        let mut bytes = Vec::new();
+        put(&mut bytes, rows);
+        assert!(SubAccounts::decode(&mut &bytes[..]).is_err());
     }
 
     #[test]
