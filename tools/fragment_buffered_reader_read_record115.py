@@ -326,6 +326,39 @@ class FragmentBufferedReader:
                  first_record_read=False, compression_type_record_read=False,
                  compression_type=0, fragments=b"", in_fragmented_record=False,
                  eof=False, read_error=False, eof_offset=0):
+        # Native widths (#115 layout): buffer_/fragments_ are byte
+        # strings (Slice / std::string), the offsets, log_number_ and
+        # pointer tokens are qwords, compression_type_ is one byte,
+        # and the flags are C++ bools. Reject coerced, subclassed, or
+        # out-of-width values instead of silently aliasing them
+        # (e.g. buffer=5 becoming five NUL bytes).
+        for name, value in (("buffer", buffer),
+                            ("fragments", fragments)):
+            if type(value) is not bytes:
+                raise ValueError(f"{name} must be exact bytes")
+        for name, value in (
+                ("end_of_buffer_offset", end_of_buffer_offset),
+                ("log_number", log_number),
+                ("uncompress", uncompress),
+                ("uncompressed_buffer", uncompressed_buffer),
+                ("last_record_offset", last_record_offset),
+                ("eof_offset", eof_offset)):
+            if type(value) is not int or not 0 <= value < 2 ** 64:
+                raise ValueError(
+                    f"{name} must be an exact int qword")
+        if type(compression_type) is not int \
+                or not 0 <= compression_type <= 0xFF:
+            raise ValueError(
+                "compression_type must be an exact int byte")
+        for name, value in (
+                ("recycled", recycled), ("checksum", checksum),
+                ("first_record_read", first_record_read),
+                ("compression_type_record_read",
+                 compression_type_record_read),
+                ("in_fragmented_record", in_fragmented_record),
+                ("eof", eof), ("read_error", read_error)):
+            if type(value) is not bool:
+                raise ValueError(f"{name} must be an exact bool")
         self.buffer = bytes(buffer)
         self.end_of_buffer_offset = end_of_buffer_offset
         self.log_number = log_number
