@@ -4,9 +4,9 @@
  "target": "node115",
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "summary": {
-  "windows": 26,
-  "bytes": 11569,
-  "raw_equal_bytes": 10884
+  "windows": 27,
+  "bytes": 11858,
+  "raw_equal_bytes": 11159
  },
  "records": [
   {
@@ -3698,6 +3698,125 @@
      "relmatch": "unverified",
      "detail": "undefined _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
      "got_target": "0x1680cab"
+    }
+   ]
+  },
+  {
+   "component": "foundation",
+   "dependency": "rust-core",
+   "stand_in_callees": [],
+   "id": "node115-p07drop-561f440",
+   "start": 90305600,
+   "end": 90305889,
+   "body": "_ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mut17hf1730839c70d0fc9E",
+   "demangled": "core::ops::function::impls::<impl core::ops::function::FnMut<A> for &mut F>::call_mut",
+   "label": "core (rustc 1.95.0) <&mut F as FnMut>::call_mut, the for_each closure of VecDeque::clone (write_iter over Cloned<vec_deque::Iter>) for 40-byte rows (u64, Option<S>), S { u64, Vec<24-byte Clone element> } (layout-equivalent stand-in types); called from the fold 0x4fd0ee0",
+   "source_offset": 8970,
+   "source_body_sha256": "262e8f932db970d04112b660ffbe00970bf99889c1c6cf4b280f78ec466e0a92",
+   "target_body_sha256": "aa56e38e4d68c14b6c17d6cbc00c2fdb486bfa258c4df60a3f2cd8801af5f4cf",
+   "comparison": {
+    "bytes": 289,
+    "raw_equal_bytes": 275,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 269,
+    "equal_non_relocation_bytes": 269,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     78,
+     80,
+     100,
+     101,
+     102,
+     265,
+     266,
+     267,
+     271,
+     272,
+     273,
+     285,
+     286,
+     287
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 78,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 100,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 265,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 271,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 285,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 78,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "field_target": "0x64df498",
+     "fde_start": false,
+     "relmatch": "unverified",
+     "detail": "undefined _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "got_target": "0x141e264"
+    },
+    {
+     "offset": 100,
+     "symbol": "_rjem_malloc",
+     "field_target": "0x64df480",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "allocator _rjem_malloc",
+     "got_target": "0x6355830"
+    },
+    {
+     "offset": 265,
+     "symbol": "anon.c6059df67f2a7901a78ce17688d48590.1",
+     "field_target": "0x64a9878",
+     "fde_start": false,
+     "relmatch": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "got_target": "0x4354fc"
+    },
+    {
+     "offset": 271,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "field_target": "0x64df520",
+     "fde_start": false,
+     "relmatch": "unverified",
+     "detail": "undefined _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "got_target": "0x1681da0"
+    },
+    {
+     "offset": 285,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "field_target": "0x64df498",
+     "fde_start": false,
+     "relmatch": "unverified",
+     "detail": "undefined _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "got_target": "0x141e264"
     }
    ]
   },
