@@ -1,0 +1,23 @@
+$ git rev-parse HEAD
+0cebd0b5952445ade55e59647ad5acdc26dc445e
+[exit 0]
+$ bash research/work-items/RE-002-node115-p05-user-name-deque-fold/build.sh $TMPDIR/ud/b2
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 39.94s
+[exit 0]
+$ python3 research/work-items/RE-002-node115-p05-user-name-deque-fold/census.py rebuild $TMPDIR/ud/b2/objects
+objects 25 functions 546; free FDEs 131587; hits 997 / 227171 B ; no contradicted reference 767 / 217528 B ; every reference equal 742 / 206889 B
+rebuilt 1 of 1 recorded bodies with the same relocations; every reference equal
+[exit 0]
+$ python3 research/work-items/RE-002-node115-p05-user-name-deque-fold/census.py verify
+verified {'windows': 1, 'bytes': 598, 'equal_bytes_before_relocation': 570, 'relocations': 7}
+[exit 0]
+$ python3 research/work-items/RE-002-node115-p05-user-name-deque-fold/census.py self-test
+self-test passed: 5 corrupted records rejected
+[exit 0]
