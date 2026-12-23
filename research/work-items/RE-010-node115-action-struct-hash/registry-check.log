@@ -1,0 +1,228 @@
+RE-005 RE-010 #3912 node #115 Linux x86-64 base 01ed5da7e4110d9f4eb5c7e2345b5bf3909acde6
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash research/work-items/RE-010-node115-action-struct-hash/build.sh
+Fresh output paths and public recovery rlibs from the two signer links. Same source paths and options.
+rustc 1.95.0 (59807616e 2026-04-14)
+a5cba1214fb8a050008bc8980c5ff1637596b129b54818ae2ac27c56368ec995  1/signing
+2b38ce9ddee65cdf705748da75afd79f2887e61e4cd437bb7de0974867f72c96  1/field/signing
+a5cba1214fb8a050008bc8980c5ff1637596b129b54818ae2ac27c56368ec995  2/signing
+2b38ce9ddee65cdf705748da75afd79f2887e61e4cd437bb7de0974867f72c96  2/field/signing
+python3 -B research/work-items/RE-010-node115-action-struct-hash/compare_hashes.py and research/work-items/RE-010-node115-action-struct-hash/replay.py with BUILD set to those output paths
+RE-010-node115-action-struct-hash a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+standard 0x3bc9b20 1196 / 1326 raw, 1190 / 1190 unmasked, 34 fields, 112 LSDA bytes
+standard 0x14c5020 355 / 401 raw, 349 / 349 unmasked, 13 fields, 52 LSDA bytes
+standard 0x1538a50 349 / 401 raw, 349 / 349 unmasked, 13 fields, 52 LSDA bytes
+standard 0x3d0c170 355 / 401 raw, 349 / 349 unmasked, 13 fields, 52 LSDA bytes
+standard 0x3d8fae0 349 / 401 raw, 349 / 349 unmasked, 13 fields, 52 LSDA bytes
+standard 0x14c5390 170 / 192 raw, 168 / 168 unmasked, 6 fields, 28 LSDA bytes
+standard 0x3d09a70 17 / 21 raw, 17 / 17 unmasked, 1 fields, 0 LSDA bytes
+standard 0x3b82cb0 267 / 270 raw, 266 / 266 unmasked, 1 fields, 0 LSDA bytes
+standard 0x3b82ae0 21 / 25 raw, 21 / 21 unmasked, 1 fields, 0 LSDA bytes
+field 0x169f9c0 2295 / 2467 raw, 2271 / 2271 unmasked, 49 fields, 184 LSDA bytes
+field 0x16a2020 407 / 445 raw, 401 / 401 unmasked, 11 fields, 52 LSDA bytes
+field 0x16a1df0 349 / 401 raw, 349 / 349 unmasked, 13 fields, 52 LSDA bytes
+field 0x16a21e0 168 / 192 raw, 168 / 168 unmasked, 6 fields, 28 LSDA bytes
+field 0x16a1d40 154 / 172 raw, 148 / 148 unmasked, 6 fields, 28 LSDA bytes
+rebuilt.hex 87ee943c0f21262319bfb281ac8113a5ba9dea524eba96281dda616f44cc68be
+records.json b4e0ff413044c1bb6e24d7faa423d2368d5060dd9122c5632919d35891791464
+negative.json 5d45c9e8095395ba4b63568c2fd928c8fddcd795ed67c29153cbae47fccbf49a
+Rejected 14 opcode changes, 180 binding shifts and 54 jump entry changes per pair of profiles
+Agent retains 53 non-relocation differences and 15 vs 17 LSDA call-site rows
+Standard field encoder 2505 vs 2467, alternate inner signer 1288 vs 1300
+RE-010-node115-action-signer-entry a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x36aadf0 0x36aaf0e
+FDE 0x421bb70 0x421c084
+FDE 0x3d38530 0x3d38675
+FDE 0x1536a90 0x1536f6f
+FDE 0x14ceb60 0x14cef8c
+FDE 0x3bc9b20 0x3bca04e
+FDE 0x4303490 0x43034ee
+FDE 0x3c267e0 0x3c26bec
+FDE 0x44e5db0 0x44e5f3d
+98 triples, 294 recoveries, 153 addresses, 141 failures, 18 additional instruction-mode digests
+Three injected struct failures, three chain/nonce guard probes
+entries.tsv 3e89d2cd08eb0f3fbd636a815b8d0295d31a05b1a80a93f90ed93fe7fe2233b6
+1 standard 294 digests and recoveries, 100 field names a136f4f887bdcfa9dfdfc56a04fa0507873578a046589b24a64115c258bdc67b
+1 field 294 digests and recoveries, 100 field names a136f4f887bdcfa9dfdfc56a04fa0507873578a046589b24a64115c258bdc67b
+2 standard 294 digests and recoveries, 100 field names a136f4f887bdcfa9dfdfc56a04fa0507873578a046589b24a64115c258bdc67b
+2 field 294 digests and recoveries, 100 field names a136f4f887bdcfa9dfdfc56a04fa0507873578a046589b24a64115c258bdc67b
+python3 -B -m unittest -v tests/test_action_wire_signer_entries_115.py tests/test_action_wire_low_wave1_withdrawal_115.py
+test_outer_signer_and_distinct_send_hash_slots (tests.test_action_wire_signer_entries_115.SignerEntries.test_outer_signer_and_distinct_send_hash_slots) ... ok
+test_placed_operands_are_diagnostics_only (tests.test_action_wire_signer_entries_115.SignerEntries.test_placed_operands_are_diagnostics_only) ... ok
+test_relocation_destinations_and_complete_callees (tests.test_action_wire_signer_entries_115.SignerEntries.test_relocation_destinations_and_complete_callees) ... ok
+test_unlinked_signer_registry (tests.test_action_wire_signer_entries_115.SignerEntries.test_unlinked_signer_registry) ... ok
+test_empty_placement_claim (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_empty_placement_claim) ... ok
+test_extent (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_extent) ... ok
+test_mutated_operand_even_with_rehashed_source (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_mutated_operand_even_with_rehashed_source) ... ok
+test_partition (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_partition) ... ok
+test_replay (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 4.519s
+
+OK
+PASS #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: 74 withdrawn windows / 100206 bytes / 879 placed fields
+python3 tools/byte_window_overlaps.py before and after registration
+  1096 before
+  1096 after
+  2192 total
+cf02d4ffb1be26df83a5b0f8baff33f2dce30df989c4333686e2abe07e66ed12  before
+cf02d4ffb1be26df83a5b0f8baff33f2dce30df989c4333686e2abe07e66ed12  after
+make catalogue (existing conflict, excerpt)
+  File "tools/byte_progress.py", line 498, in load_coverage
+    require(prev_end <= next_start, 'Overlapping target windows would double count bytes')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/byte_progress.py", line 19, in require
+    raise ValueError(message)
+ValueError: Overlapping target windows would double count bytes
+make: *** [Makefile:30: catalogue] Error 1
+
+Integration on b4bf70bf4e53c22a53ee33a913fbf645fca795d9 with unlinked SendMultiSig
+python3 tools/byte_window_overlaps.py
+0
+make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+make verify reproduce (excerpt)
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+verify_packets: Packet file digest mismatch: ../../../tools/node115_lu_reregister.py
+make: *** [Makefile:14: verify] Error 1
+Initial unittest failures
+FAIL: test_staged_byte_progress_load_coverage_passes (tests.test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_staged_byte_progress_load_coverage_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_action_wire_i3912_remaining_relocations_115.py", line 47, in test_staged_byte_progress_load_coverage_passes
+    self.assertEqual(aw["relocation_qualified_windows"], aw["windows"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4523 != 4524
+
+----------------------------------------------------------------------
+Ran 3 tests in 141.246s
+
+FAILED (failures=1)
+FAIL: test_total_is_not_claimed_while_rows_are_undecided (tests.test_action_wire_owned_inventory_115.OwnedInventory.test_total_is_not_claimed_while_rows_are_undecided)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_action_wire_owned_inventory_115.py", line 28, in test_total_is_not_claimed_while_rows_are_undecided
+    self.assertIsNone(progress["total_function_windows"])
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4471 is not None
+
+----------------------------------------------------------------------
+Ran 3 tests in 176.528s
+
+FAILED (failures=1)
+FAIL: test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_first_party_byte_census_115.py", line 274, in test_registry_registers_first_party_windows_separately_from_dependencies
+    self.assertTrue(all(r['relocation_qualified'] for r in fp_rows
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        if r is not greeting and r['start'] not in ip_failures
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        and r['start'] not in near_misses and r['start'] not in risk_candidates
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        and r['start'] not in later_partials and r['start'] not in other_partials))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 13 tests in 213.985s
+
+FAILED (failures=1)
+python3 -B -m unittest -v tests/test_action_wire_i3912_remaining_relocations_115.py tests/test_action_wire_signer_entries_115.py
+test_committed_artifacts_match_fresh_blind_derivation (tests.test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_committed_artifacts_match_fresh_blind_derivation) ... ok
+test_negative_controls_shift_bitflip_and_wrong_digest (tests.test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_negative_controls_shift_bitflip_and_wrong_digest) ... ok
+test_staged_byte_progress_load_coverage_passes (tests.test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_staged_byte_progress_load_coverage_passes) ... ok
+test_outer_signer_and_distinct_send_hash_slots (tests.test_action_wire_signer_entries_115.SignerEntries.test_outer_signer_and_distinct_send_hash_slots) ... ok
+test_placed_operands_are_diagnostics_only (tests.test_action_wire_signer_entries_115.SignerEntries.test_placed_operands_are_diagnostics_only) ... ok
+test_relocation_destinations_and_complete_callees (tests.test_action_wire_signer_entries_115.SignerEntries.test_relocation_destinations_and_complete_callees) ... ok
+test_unlinked_signer_registry (tests.test_action_wire_signer_entries_115.SignerEntries.test_unlinked_signer_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 128.310s
+
+OK
+python3 -B -m unittest -v tests/test_action_wire_owned_inventory_115.py tests/test_action_wire_function_inventory_115.py
+test_count_only_independently_classified_functions (tests.test_action_wire_owned_inventory_115.OwnedInventory.test_count_only_independently_classified_functions) ... ok
+test_payload_field_visitors_moved (tests.test_action_wire_owned_inventory_115.OwnedInventory.test_payload_field_visitors_moved) ... ok
+test_rebuild_and_controls (tests.test_action_wire_owned_inventory_115.OwnedInventory.test_rebuild_and_controls) ... ok
+test_manifest (tests.test_action_wire_function_inventory_115.ActionWireFunctionInventory115Test.test_manifest) ... ok
+test_progress_denominator_matches_inventory (tests.test_action_wire_function_inventory_115.ActionWireFunctionInventory115Test.test_progress_denominator_matches_inventory) ... ok
+test_verify_against_binary (tests.test_action_wire_function_inventory_115.ActionWireFunctionInventory115Test.test_verify_against_binary) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 202.867s
+
+OK
+python3 -B -m unittest -v tests/test_first_party_byte_census_115.py
+test_btree_ancestor_repair_and_cleanup_calls (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_ancestor_repair_and_cleanup_calls) ... ok
+test_btree_removal_layouts_and_disjoint_references (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_removal_layouts_and_disjoint_references) ... ok
+test_btree_strides_and_separate_drop_witness (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_strides_and_separate_drop_witness) ... ok
+test_btree_tracking_layouts_and_caller_collisions (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_tracking_layouts_and_caller_collisions) ... ok
+test_committed_packet_verifies_against_authenticated_node115 (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_map_entry_pairs_and_collection_helpers (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_map_entry_pairs_and_collection_helpers) ... ok
+test_map_recursive_insert_placements_and_search_exclusions (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_map_recursive_insert_placements_and_search_exclusions) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_nested_map_drops_and_rejected_iterator_predictions (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_nested_map_drops_and_rejected_iterator_predictions) ... ok
+test_occupied_replacement_cleanup_and_bindings (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_occupied_replacement_cleanup_and_bindings) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+test_rejected_map_drops_with_alternate_iterator_layouts (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_rejected_map_drops_with_alternate_iterator_layouts) ... ok
+test_visitor_literal_addresses_and_negative_controls (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_visitor_literal_addresses_and_negative_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 310.603s
+
+OK
+uv run --offline --with pytest python -m pytest -p no:cacheprovider -q tests/test_action_wire_typed_data_115_static_refusal.py
+...                                                                      [100%]
+3 passed in 2.21s
+cargo +1.95.0 test --offline --locked --manifest-path src/action-wire/Cargo.toml
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.06s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.31s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.40s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-alt-trading-action-serialize/Cargo.toml
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 clippy --offline --locked --manifest-path src/action-wire/Cargo.toml --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.75s
