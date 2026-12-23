@@ -1,0 +1,98 @@
+coord/bookclean27.tar.gz: OK
+f9acce651a526994269940ad5eeb84b62a4adb0d
+artifacts/node/115/hl-node: OK
+Tue Dec 22 11:49:10 PM UTC 2026
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+caller {'caller': [1134], 'writer': [194]}
+caller {'raw_equal_bytes': 979, 'masked_bytes': 180, 'differing_offsets': []}
+writer {'caller': [1081], 'writer': [193]}
+writer {'raw_equal_bytes': 164, 'masked_bytes': 32, 'differing_offsets': []}
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+caller {'caller': [1134], 'writer': [194]}
+caller {'raw_equal_bytes': 979, 'masked_bytes': 180, 'differing_offsets': []}
+writer {'caller': [1081], 'writer': [193]}
+writer {'raw_equal_bytes': 164, 'masked_bytes': 32, 'differing_offsets': []}
+Both variants reproduced twice from empty Cargo homes.
+0x3699620 caller size 1134 raw 979 unplaced bytes 180 constant matches 18
+0x37ba570 writer size 193 raw 164 unplaced bytes 32 constant matches 2
+Matched 1,115 fixed bytes, 53 unplaced fields. Separate builds. No linked equivalence.
+
+coord/bfreg29.tar.gz: OK
+8cb935325845a5efef6365733d413ee70bf3497c
+artifacts/node/115/hl-node: OK
+Wed Dec 23 12:01:10 AM UTC 2026
+0x3699620 caller size 1134 raw 979 unplaced bytes 180 constant matches 18
+0x37ba570 writer size 193 raw 164 unplaced bytes 32 constant matches 2
+Matched 1,115 fixed bytes, 53 unplaced fields. Separate builds. No linked equivalence.
+PASS-bf29
+bfreg29-t1.log 0
+Isolated unittest discovery: 1 files attempted; 0 failed.
+bfreg29-t2.log 0
+Isolated unittest discovery: 1 files attempted; 0 failed.
+bfreg29-t3.log 0
+Isolated unittest discovery: 1 files attempted; 0 failed.
+Wed Dec 23 12:01:56 AM UTC 2026
+
+[1/1] test_node115_bookflags_signed_entry.py
+test_complete_extents (test_node115_bookflags_signed_entry.SignedEntryTests.test_complete_extents) ... ok
+test_existing_foundation_writer_has_identical_bytes_and_field_layout (test_node115_bookflags_signed_entry.SignedEntryTests.test_existing_foundation_writer_has_identical_bytes_and_field_layout) ... ok
+test_rejects_changed_records (test_node115_bookflags_signed_entry.SignedEntryTests.test_rejects_changed_records) ... ok
+test_rejects_source_changes_with_recomputed_hashes (test_node115_bookflags_signed_entry.SignedEntryTests.test_rejects_source_changes_with_recomputed_hashes) ... ok
+test_rejects_wrong_callee_and_redirected_call (test_node115_bookflags_signed_entry.SignedEntryTests.test_rejects_wrong_callee_and_redirected_call) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.588s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+[1/1] test_bookflags_abci_copy_115.py
+test_body_does_not_fit_the_other_copy (test_bookflags_abci_copy_115.BookFlagsAbciCopyTests.test_body_does_not_fit_the_other_copy) ... ok
+test_changed_source_byte (test_bookflags_abci_copy_115.BookFlagsAbciCopyTests.test_changed_source_byte) ... ok
+test_edits_are_rejected (test_bookflags_abci_copy_115.BookFlagsAbciCopyTests.test_edits_are_rejected) ... ok
+test_harness_differs_only_in_two_exercised_records (test_bookflags_abci_copy_115.BookFlagsAbciCopyTests.test_harness_differs_only_in_two_exercised_records) ... ok
+test_json_copy_differs_in_one_operand (test_bookflags_abci_copy_115.BookFlagsAbciCopyTests.test_json_copy_differs_in_one_operand) ... ok
+test_registered_windows (test_bookflags_abci_copy_115.BookFlagsAbciCopyTests.test_registered_windows) ... ok
+test_stored_result (test_bookflags_abci_copy_115.BookFlagsAbciCopyTests.test_stored_result) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.295s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+[1/1] test_first_party_byte_census_115.py
+test_btree_ancestor_repair_and_cleanup_calls (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_ancestor_repair_and_cleanup_calls) ... ok
+test_btree_removal_layouts_and_disjoint_references (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_removal_layouts_and_disjoint_references) ... ok
+test_btree_strides_and_separate_drop_witness (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_strides_and_separate_drop_witness) ... ok
+test_btree_tracking_layouts_and_caller_collisions (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_tracking_layouts_and_caller_collisions) ... ok
+test_committed_packet_verifies_against_authenticated_node115 (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_map_entry_pairs_and_collection_helpers (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_map_entry_pairs_and_collection_helpers) ... ok
+test_map_recursive_insert_placements_and_search_exclusions (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_map_recursive_insert_placements_and_search_exclusions) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_nested_map_drops_and_rejected_iterator_predictions (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_nested_map_drops_and_rejected_iterator_predictions) ... ok
+test_occupied_replacement_cleanup_and_bindings (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_occupied_replacement_cleanup_and_bindings) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+test_rejected_map_drops_with_alternate_iterator_layouts (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_rejected_map_drops_with_alternate_iterator_layouts) ... ok
+test_visitor_literal_addresses_and_negative_controls (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_visitor_literal_addresses_and_negative_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 43.563s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
