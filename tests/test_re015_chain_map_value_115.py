@@ -46,5 +46,33 @@ class TestChainMapValue(unittest.TestCase):
             module.extract(bytes(changed), authenticate=False)
 
 
+class TamperedPinnedConstantsTests(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2045(self):
+        # KEY=b'h' reported map key 'h' under the fixstr(16)
+        # marker; TEXT={} crashed raw with KeyError;
+        # CAPACITY_PATHS={} silently dropped the fallback
+        # evidence; a rebound digest spelled another target.
+        saved = (module.KEY, module.TEXT, module.CAPACITY_PATHS,
+                 module.TARGET_SHA256)
+        fields = ('KEY', 'TEXT', 'CAPACITY_PATHS', 'TARGET_SHA256')
+        try:
+            for field, bad in (('KEY', b'h'), ('TEXT', {}),
+                               ('CAPACITY_PATHS', {}),
+                               ('TARGET_SHA256', '0' * 64)):
+                setattr(module, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        module.extract(b'not the target')
+                finally:
+                    setattr(module, field, saved[fields.index(field)])
+        finally:
+            module.KEY, module.TEXT, module.CAPACITY_PATHS, \
+                module.TARGET_SHA256 = saved
+        # Intact constants keep the original outcome.
+        with self.assertRaisesRegex(ValueError, 'target digest mismatch'):
+            module.extract(b'not the target')
+
+
 if __name__ == '__main__':
     unittest.main()
