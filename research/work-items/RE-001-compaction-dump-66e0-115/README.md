@@ -171,3 +171,5 @@ This VM has no cargo/rustc, no git-lfs and no Ghidra/Java, so `make
 verify` / `make test` / `make catalogue-check` cannot be run here.
 The packet's own `verify.py` and the model tests are the verification
 run, and they pass. Hosted CI results are not claimed.
+
+- `parse_u64` (`0x61d1540`): throws `invalid_argument` (`0x61d15f4..0x61d15f7 -> 0x61d1756`) when no digits are converted, throws `out_of_range` (`0x61d15fd..0x61d1602 -> 0x61d1719`) on `ERANGE` (`0x22`), stops `strtoull` at embedded NUL (`0x61d1588: strlen`), and applies optional `K/k` (`<<10`), `M/m` (`<<20`), `G/g` (`<<30`), `T/t` (`<<40`) suffix shifts (`0x61d1630..0x61d1714`).
