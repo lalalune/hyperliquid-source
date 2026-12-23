@@ -1,0 +1,35 @@
+{
+ "windows": [
+  {
+   "id": "node115-risk-ref-oracle-config-change-rmp-4d74060",
+   "start": "0x4d74060",
+   "end": "0x4d744fe",
+   "probe": "probe",
+   "symbol": "..ReferenceOracleConfigChange"
+  },
+  {
+   "id": "node115-risk-ref-oracle-config-change-rmp-4d73bb0",
+   "start": "0x4d73bb0",
+   "end": "0x4d74057",
+   "probe": "probe",
+   "symbol": "..ReferenceOracleConfigChange"
+  },
+  {
+   "id": "node115-risk-ref-oracle-configs-rmp-4d737d0",
+   "start": "0x4d737d0",
+   "end": "0x4d73ba9",
+   "probe": "probe",
+   "symbol": "..ConfigsWithChanges"
+  }
+ ],
+ "negatives": [
+  [
+   "probe",
+   "--cfg no_twin",
+   [
+    "node115-risk-ref-oracle-config-change-rmp-4d74060",
+    "node115-risk-ref-oracle-config-change-rmp-4d73bb0"
+   ]
+  ]
+ ]
+}
