@@ -513,6 +513,27 @@ def test_respelled_field_keys_refuse():
           "refused slot 7 leaves owner untouched")
 
 
+
+def test_surrogate_text_operands_1745():
+    # Lone-surrogate text operands refuse with ValueError naming
+    # the operand: parse_decimal silently swallowed one after the
+    # digits, parse_delimited_key died raw in encode("latin-1"),
+    # and a surrogate Status message was stored unencodably.
+    for make in (lambda: parse_decimal("42\ud800"),
+                 lambda: parse_decimal("\ud800"),
+                 lambda: parse_delimited_key("12#x\ud800", 0),
+                 lambda: parse_delimited_key("\ud800#x", 0),
+                 lambda: Status(INVALID_ARGUMENT, 0, "\ud800")):
+        expect_error(ValueError, make, "surrogate text refused 1745")
+    forged = Status(INVALID_ARGUMENT, 0, "ok")
+    forged.message = "\ud800"
+    expect_error(ValueError, forged.copy, "mutated surrogate refused")
+    check(parse_decimal("42") == 42, "exact decimal still parses")
+    check(parse_delimited_key(b"12#x", 0) == (12, b"x"),
+          "exact delimited key still parses")
+    check(Status(INVALID_ARGUMENT, 0, "ok").copy().message == "ok",
+          "exact status message still copies")
+
 def main():
     test_constants()
     test_state_init_bytes()
@@ -535,6 +556,7 @@ def main():
     test_null_qword_pointers()
     test_exact_spellings_0745()
     test_respelled_field_keys_refuse()
+    test_surrogate_text_operands_1745()
     print("%d checks passed" % CHECKS[0])
 
 
