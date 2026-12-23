@@ -62,9 +62,14 @@ Every codec has at least one compiled candidate with its code.
 
 ## Open for the gate
 
-- 22 padding rows: equal records in the wrong position in their object. A harness that puts each of them last
-  or not last as #115 does would close them; whether "padding" counts as equal is a gate decision.
+- 22 padding rows: equal records in the wrong position in their object. [padding.py](padding.py) (table in
+  [padding.tsv](padding.tsv)) shows the direction for all 22: the compiled program is the #115 program plus four
+  `DW_CFA_nop` bytes and every other field is equal, so each codec was the last FDE of its harness object. In
+  node #115 none of the 22 is last in its object: between 3 and 13,970 FDEs of the same object follow it (counted
+  up to the next #115 FDE that has the end-of-object padding). Observation: the padding is a property of where
+  the harness object ends, not of the record. Inference, not shown: a harness with a later function in the same
+  object would make each row equal. Whether such rows count as equal stays a gate decision.
 - 11 call-site-range rows.
 
 Reproduce: `python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check`
-(seconds). Full rebuild: `collect.py OUTDIR` (about 25 min), then `unwind.py --write OUTDIR/*`.
+(seconds), and `padding.py` for the padding direction (seconds). Full rebuild: `collect.py OUTDIR` (about 25 min), then `unwind.py --write OUTDIR/*`.
