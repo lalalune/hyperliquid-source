@@ -34,6 +34,17 @@ pub const TARGET_SHA256: &str =
 /// 20-byte account / vault address.
 pub type Address = [u8; 20];
 
+/// Shared by the withdrawal and follower gates at 0x44ab8e9 and 0x44acf18.
+/// 0x15ed960 rounds to even nanoseconds. On conversion failure, retry in
+/// rounded microseconds, clearing nonfinite results before the unsigned cast.
+fn lockup_duration(seconds: f64) -> std::time::Duration {
+    use std::time::Duration;
+    Duration::try_from_secs_f64(seconds).unwrap_or_else(|_| {
+        let micros = (seconds * 1e6).round();
+        Duration::from_micros(if micros.is_finite() { micros as u64 } else { 0 })
+    })
+}
+
 /// USDC fixed-point scale observed across node #115 vault routines (`0x450e80` / `0x4599a0`).
 pub const USD_SCALE: f64 = 1_000_000.0;
 
