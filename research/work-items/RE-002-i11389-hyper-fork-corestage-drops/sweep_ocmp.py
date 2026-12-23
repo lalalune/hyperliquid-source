@@ -23,4 +23,4 @@ for o in glob.glob(sys.argv[1]):
             if a<=r['r_offset']<a+n: rel.update(range(r['r_offset']-a,r['r_offset']-a+4))
       for t in tg:
         tb=rd(t,n); diff=[i for i in range(n) if b[i]!=tb[i] and i not in rel]
-        print(hex(t),n,len(diff),diff[:8],o.split('/')[-1][-30:],sym.name[:120])
+        print(hex(t),n,len(diff),diff[:8],o.split('/')[-1][-30:],sym.name)
