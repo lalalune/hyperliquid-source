@@ -143,3 +143,6 @@ pub use limits::encode_limits_from_metadata;
 
 mod schema;
 pub use schema::encode_schema_addresses;
+
+mod associations;
+pub use associations::{asset_caps, sub_deployers, write_asset_caps};
