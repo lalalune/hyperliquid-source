@@ -193,6 +193,33 @@ fn borrow_values(values: &Option<BTreeMap<u64, String>>) -> Option<TokenValues<'
 }
 
 impl SpotStateReply {
+    /// The same reply with every portfolio-margin field removed, for a
+    /// `spotClearinghouseState` request carrying `ignorePortfolioMargin: true`:
+    /// no `portfolioMarginEnabled`/`portfolioMarginRatio`, no
+    /// `tokenToPortfolio*`/`tokenToAvailableAfterMaintenance` maps, and no
+    /// per-balance `ltv`/`borrowed`/`supplied`. Plain balances, holds,
+    /// entry notionals, and EVM escrows are unchanged.
+    pub fn without_portfolio_margin(&self) -> Self {
+        Self {
+            portfolio_margin_enabled: false,
+            balances: self
+                .balances
+                .iter()
+                .map(|b| BalanceReply {
+                    ltv: None,
+                    borrowed: None,
+                    supplied: None,
+                    ..b.clone()
+                })
+                .collect(),
+            evm_escrows: self.evm_escrows.clone(),
+            portfolio_margin_ratio: None,
+            token_to_portfolio_borrow_ratio: None,
+            token_to_portfolio_supply_ratio: None,
+            token_to_available_after_maintenance: None,
+        }
+    }
+
     /// The reply bytes, through [`write_spot_state`].
     pub fn to_json(&self) -> String {
         let balances: Vec<Balance<'_>> = self
