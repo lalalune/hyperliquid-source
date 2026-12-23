@@ -27,7 +27,7 @@ while IFS=$'\t' read -r key harness units; do
     cargo +1.95.0 build -q --manifest-path "$m" --locked --offline --release -j4 \
         --config "profile.release.package.\"$package\".codegen-units=$units"
     for c in $crates; do
-        find "$deps" \( -name "$c-*.rcgu.o" -o -name "*-*.$c-*.rcgu.o" \) -exec mv -t "$out/$key" {} +
+        find "$deps" \( -name "$c-*.rcgu.o" -o -name "*-*.$c-*.rcgu.o" -o -name "$c.$c.*.rcgu.o" \) -exec mv -t "$out/$key" {} +
     done
     find "$deps" -name '*.bc' -delete
 done < "$here/plan.tsv"
