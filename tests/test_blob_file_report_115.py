@@ -17,6 +17,7 @@ from blob_file_report_115 import (
     run_reporter,
     sums,
 )
+import blob_file_report_115 as tool0115  # noqa: E402
 
 M64 = (1 << 64) - 1
 
@@ -295,6 +296,36 @@ def test_run_reporter_appends_to_out_and_enforces_max_size():
         else:
             raise AssertionError(f"bad out accepted: {bad_out!r}")
 
+
+
+def test_pinned_constants_refused_0115():
+    # MASK=255 truncated the leaf input 256 to 0 (leaf 62
+    # instead of 318); MAX_STRING_SIZE=2**62 let an append
+    # past the native max_size() pass the guard.
+    saved = {name: getattr(tool0115, name)
+             for name in ('MASK', 'MAX_STRING_SIZE')}
+    try:
+        for field, bad, call in (
+                ('MASK', 255, lambda: leaf_value(256)),
+                ('MAX_STRING_SIZE', 1 << 62,
+                 lambda: tool0115.check_append_room(
+                     0x3FFFFFFFFFFFFFFF, 1))):
+            setattr(tool0115, field, bad)
+            try:
+                call()
+            except ValueError as exc:
+                assert 'not the pinned value' in str(exc), field
+            else:
+                raise AssertionError(
+                    "tampered %s accepted 0115" % field)
+            finally:
+                setattr(tool0115, field, saved[field])
+    finally:
+        for name, value in saved.items():
+            setattr(tool0115, name, value)
+    assert leaf_value(256) == 318
+    assert sums([{"f10": 38, "e50": 25}]) == (100, 25)
+    tool0115.check_append_room(0x3FFFFFFFFFFFFFFF - 1, 1)
 
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
