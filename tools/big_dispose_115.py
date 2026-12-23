@@ -309,7 +309,9 @@ def _check_memory(mem):
     memory, with exact dict/list/int fields.
     """
     if type(mem) is not Memory:
-        raise ValueError("mem is not an exact Memory: %r" % (mem,))
+        # Static refusal: never render the refused mem, whose
+        # __repr__ may itself raise instead of this ValueError.
+        raise ValueError("mem is not an exact Memory")
     for name, kind in (("_bytes", dict), ("_next", int),
                        ("freed", list), ("live", dict)):
         # Only an exact str key in the instance dict is the
@@ -326,8 +328,10 @@ def _check_memory(mem):
             raise ValueError(
                 "Memory is missing field %r" % (name,)) from None
         if type(value) is not kind:
-            raise ValueError("Memory field %r is not exact %s: %r"
-                             % (name, kind.__name__, value))
+            # name/kind are internal literals; never render the
+            # refused stored value, whose __repr__ may raise.
+            raise ValueError("Memory field %r is not exact %s"
+                             % (name, kind.__name__))
     return mem
 
 
