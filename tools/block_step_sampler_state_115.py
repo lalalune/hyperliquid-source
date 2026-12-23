@@ -106,6 +106,19 @@ REFERENCES = (
 )
 
 
+def _pinned(name, expected):
+    # RELATIVE/SHA256 are the target identity,
+    # SAMPLER_*/GATE*/CLOCK*/OBSERVER*/LOCATION/
+    # SOURCE the sampler, slot and Location
+    # addresses, NONE/STATE_SIZE the optional-state
+    # spelling and FIXED/REFERENCES the pinned
+    # instruction/reference tables: rebound, the
+    # packet certified another binary, address,
+    # state or unchecked instruction set.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 def _exact_va(value, name='address'):
     if type(value) is not int or not 0 <= value < (1 << 64):
         raise ValueError(f'{name} must be an exact qword integer')
@@ -224,6 +237,22 @@ def direct_calls(data, target):
 def bind(data, fdes):
     if type(data) is not bytes or type(fdes) not in (list, tuple):
         raise ValueError('bind requires exact bytes data and list/tuple fdes')
+    _pinned('RELATIVE', 'artifacts/node/115/hl-node')
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('SAMPLER_A', 0x5b298d0)
+    _pinned('SAMPLER_B', 0x5b2a130)
+    _pinned('GATE_SLOT', 0x64e0008)
+    _pinned('GATE', 0x154ce40)
+    _pinned('CLOCK_SLOT', 0x64e0990)
+    _pinned('CLOCK', 0x1629690)
+    _pinned('OBSERVER_SLOT', 0x64e1010)
+    _pinned('OBSERVER', 0x1547530)
+    _pinned('LOCATION', 0x64bca88)
+    _pinned('SOURCE', (0x431e32, b'node/src/group_and_seq_sampler.rs'))
+    _pinned('NONE', 0x8000000000000001)
+    _pinned('STATE_SIZE', 0x38)
+    _pinned('FIXED', MappingProxyType({85788758: '807c241300', 85788763: '745f', 85788765: '48c784242002000008000000', 85788780: '0f11842428020000', 85788788: '48b80000000000002e40', 85788798: '4889842438020000', 85788806: 'c784244002000000000000', 85788817: '48c784245802000008000000', 85788829: '0f11842460020000', 85788837: '4889842470020000', 85788845: 'c784247802000000000000', 85788856: '31c0', 85788860: '488d4501', 85788869: '4889842418020000', 85788877: '4889842450020000', 95590878: 'be01000000', 95590915: '488d7b20', 95590919: '4c89f6', 95590928: '84c0', 95593022: 'be01000000', 95593059: '488d7b20', 95593063: '4c89f6', 95593072: '84c0', 95593074: '0f846a070000', 95593106: '488b03', 95593399: '488d8868020000', 88781879: '488d83d8120000', 88781891: '48b80000000000000080', 88781901: '48ffc0', 88781909: '483983d8120000', 88781916: '7414', 88781931: '31f6', 88781979: '483983d8120000', 88781986: '7417', 88781996: 'be01000000', 88782001: '488b7c2450'}))
+    _pinned('REFERENCES', ((95590871, b'H\x8d\x15', 7, 105630344), (95590892, b'\xff\x15', 6, 105779216), (95590909, b'\xff\x15', 6, 105777552), (95590922, b'\xff\x15', 6, 105775112), (95593015, b'H\x8d\x15', 7, 105630344), (95593036, b'\xff\x15', 6, 105779216), (95593053, b'\xff\x15', 6, 105777552), (95593066, b'\xff\x15', 6, 105775112), (88781933, b'\xe8', 5, 95590608), (88782006, b'\xe8', 5, 95590608)))
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -290,6 +319,8 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    _pinned('RELATIVE', 'artifacts/node/115/hl-node')
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
