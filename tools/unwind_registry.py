@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import unwind_compare_115 as uc  # noqa: E402
 
-VALID_RESULTS = ("equal", "padding", "call-site-ranges")
+VALID_RESULTS = ("equal", "padding", "call-site-ranges", "cfa-and-table")
 RANK = {name: i for i, name in enumerate(VALID_RESULTS)}
 HEX16 = re.compile(r"^[0-9a-f]{16}$")
 

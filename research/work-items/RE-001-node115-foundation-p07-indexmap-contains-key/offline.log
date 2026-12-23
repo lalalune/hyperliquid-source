@@ -1,0 +1,77 @@
+offline log: commands and outputs for research/work-items/RE-001-node115-foundation-p07-indexmap-contains-key (node 115 a6e2897c...5301). No captured code was run. $TMPDIR is a private scratch directory.
+== bash research/work-items/RE-001-node115-foundation-p07-indexmap-contains-key/build.sh $TMPDIR/ckA ; bash research/work-items/RE-001-node115-foundation-p07-indexmap-contains-key/build.sh $TMPDIR/ckV v0   (rustc 1.95.0)
+    Finished `release` profile [optimized] target(s) in 3.15s
+    Finished `release` profile [optimized] target(s) in 3.04s
+== python3 -B research/work-items/RE-001-node115-foundation-p07-indexmap-contains-key/census.py --write $TMPDIR/ckA/release/deps
+('foundation', 'vendored-crates') 1 127
+windows 1 bytes 127 {'already registered': 14}
+== --names $TMPDIR/ckV/release/deps
+named 1 of 1
+== --register
+registered research/byte-windows/foundation-p07-indexmap-contains-key.json 1 windows
+== --verify --rebuild $TMPDIR/ckA/release/deps
+verified 1 windows 127 bytes 120 raw-equal
+== readelf -rW <ck_probe object> (wrapper relocations)
+Relocation section '.rela.text._ZN8ck_probe4useb2ck17h2e77461ccd8af1b7E' at offset 0x1c8 contains 2 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000000005e  0000000400000004 R_X86_64_PLT32         0000000000000000 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h1b21870a646eeed0E - 4
+000000000000006c  0000000500000004 R_X86_64_PLT32         0000000000000000 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17hce75b0c543731e62E - 4
+== python3 tools/unwind_compare_115.py <ck_probe object> h2e77461ccd8af1b7 0x46dc450
+symbol _ZN8ck_probe4useb2ck17h2e77461ccd8af1b7E
+code outside relocation fields True
+range equal
+cfa differs
+  compiled 0002440e10410e18410e2083038e02750e18410e10420e08c3ce000000000000
+  target   0002440e10410e18410e2083038e02750e18410e10420e08c3ce0000
+cie equal
+personality equal
+lsda equal
+types equal
+result padding
+== objdump -d -Mintel --start-address=0x46dc450 --stop-address=0x46dc4cf artifacts/node/115/hl-node
+ 46dc450:	mov    rax,QWORD PTR [rdi+0x10]
+ 46dc454:	test   rax,rax
+ 46dc457:	je     46dc48f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x166bfa1>
+ 46dc459:	cmp    rax,0x1
+ 46dc45d:	jne    46dc492 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x166bf9e>
+ 46dc45f:	mov    rax,QWORD PTR [rdi+0x8]
+ 46dc463:	movdqu xmm0,XMMWORD PTR [rsi]
+ 46dc467:	movdqu xmm1,XMMWORD PTR [rax+0x48]
+ 46dc46c:	pcmpeqb xmm1,xmm0
+ 46dc470:	movd   xmm0,DWORD PTR [rsi+0x10]
+ 46dc475:	movd   xmm2,DWORD PTR [rax+0x58]
+ 46dc47a:	pcmpeqb xmm2,xmm0
+ 46dc47e:	pand   xmm2,xmm1
+ 46dc482:	pmovmskb eax,xmm2
+ 46dc486:	cmp    eax,0xffff
+ 46dc48b:	sete   al
+ 46dc48e:	ret
+ 46dc48f:	xor    eax,eax
+ 46dc491:	ret
+ 46dc492:	push   r14
+ 46dc494:	push   rbx
+ 46dc495:	push   rax
+ 46dc496:	mov    rax,QWORD PTR [rdi+0x38]
+ 46dc49a:	mov    rcx,QWORD PTR [rdi+0x40]
+ 46dc49e:	mov    rbx,rdi
+ 46dc4a1:	mov    rdi,rax
+ 46dc4a4:	mov    r14,rsi
+ 46dc4a7:	mov    rsi,rcx
+ 46dc4aa:	mov    rdx,r14
+ 46dc4ad:	call   4717440 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1630ff0>
+ 46dc4b2:	mov    rdi,rbx
+ 46dc4b5:	mov    rsi,rax
+ 46dc4b8:	mov    rdx,r14
+ 46dc4bb:	call   3ed26e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e75d50>
+ 46dc4c0:	cmp    rax,0x1
+ 46dc4c4:	sete   al
+ 46dc4c7:	add    rsp,0x8
+ 46dc4cb:	pop    rbx
+ 46dc4cc:	pop    r14
+ 46dc4ce:	ret
+== negative: codegen-units sweep of the same harness (profile override), size of useb::ck in the linked probe
+codegen-units=default: ck_probe::useb::ck 000000000000000f indexmap::map::IndexMap<K,V,S>::get_index_of 00000000000001ad 
+codegen-units=1: ck_probe::useb::ck 000000000000000f indexmap::map::IndexMap<K,V,S>::get_index_of 00000000000001ad 
+codegen-units=2: ck_probe::useb::ck 000000000000000f indexmap::map::IndexMap<K,V,S>::get_index_of 00000000000001ad 
+codegen-units=3: ck_probe::useb::ck 000000000000000f indexmap::map::IndexMap<K,V,S>::get_index_of 00000000000001ad 
+codegen-units=4: ck_probe::useb::ck 000000000000007f indexmap::map::core::IndexMapCore<K,V>::get_index_of 0000000000000122 

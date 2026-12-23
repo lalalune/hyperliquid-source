@@ -25,6 +25,16 @@ class TestUnwindRegistry115(unittest.TestCase):
                    0x3bfa110, 0x3f0e920, 0x3f0eb10, 0x564a410, 0x232be90, 0x232c5f0, 0x232d270):
             self.assertEqual(merged[va]["result"], "equal", f"{va:#x} must be equal")
 
+    def test_sweep_cfa_and_table_verdict_is_imported(self):
+        # RE-002-i11364-unwind-sweep-w1 has one window whose program and table both differ.
+        merged = ur.import_ledgers(self.target, ROOT)
+        rec = merged[0x447F950]
+        self.assertEqual(rec["result"], "cfa-and-table")
+        node = ur.frame_digest(self.target.frame(0x447F950))
+        self.assertNotEqual(rec["record"], node)
+        with self.assertRaises(ValueError):
+            ur.validate_unwind_record({**rec, "record": node}, 0x447F950, self.target)
+
     def test_negative_controls(self):
         va = 0x1419300
         fr = self.target.frame(va)

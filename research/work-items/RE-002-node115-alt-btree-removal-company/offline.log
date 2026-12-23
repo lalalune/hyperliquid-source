@@ -1,0 +1,15 @@
+RE-002-node115-alt-btree-removal-company offline log, 2026-12-23, rustc 1.95.0, target sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+OBJDIR = post-ThinLTO objects of this packet harness; OBJDIR0 = same build of RE-008-alt-global-votes/harness (control)
+$ (cd research/work-items/RE-002-node115-alt-btree-removal-company/harness && CARGO_TARGET_DIR=T RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked)
+$ (cd research/work-items/RE-008-alt-global-votes/harness && CARGO_TARGET_DIR=T0 RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked)
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-002-node115-alt-btree-removal-company --write OBJDIR
+('foundation', 'rust-alloc') 3 5060
+windows 3 bytes 5060 {'already registered': 40600}
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-002-node115-alt-btree-removal-company --verify --rebuild OBJDIR
+verified 3 windows 5060 bytes 4784 raw-equal
+$ python3 research/work-items/RE-002-node115-alt-btree-removal-company/control.py OBJDIR
+User/MultiSigSigners (0x35479c0: 1714 B) | probe bulk_push 1714 B | calls bulk_steal_left: True
+EthEventId/UniqueKeyState (0x1d3e0d0, 0x4cc6a70: 1673 B) | probe bulk_push 1673 B | calls bulk_steal_left: True
+$ python3 research/work-items/RE-002-node115-alt-btree-removal-company/control.py OBJDIR0
+User/MultiSigSigners (0x35479c0: 1714 B) | probe bulk_push 2439 B | calls bulk_steal_left: False
+EthEventId/UniqueKeyState (0x1d3e0d0, 0x4cc6a70: 1673 B) | probe bulk_push 2667 B | calls bulk_steal_left: False

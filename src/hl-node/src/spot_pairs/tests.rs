@@ -7,27 +7,27 @@ const STATES: &str = include_str!("../../../../research/work-items/RE-004-i3908-
 const ARM_STATES: &str = include_str!("../../../../research/work-items/RE-004-i3908-quote-token-enable-arm/states.tsv");
 const RESERVES: &str = include_str!("../../../../research/work-items/RE-004-i3908-quote-token-post-enable/reserves.tsv");
 
-fn sections(text: &str) -> Vec<Vec<Vec<&str>>> {
+pub(crate) fn sections(text: &str) -> Vec<Vec<Vec<&str>>> {
     text.split("\n\n").map(|s| s.lines().skip(1).map(|l| l.split('\t').collect()).collect()).collect()
 }
 
-fn num<T: std::str::FromStr<Err: std::fmt::Debug>>(text: &str) -> T {
+pub(crate) fn num<T: std::str::FromStr<Err: std::fmt::Debug>>(text: &str) -> T {
     text.parse().unwrap()
 }
 
-fn items(text: &str, by: char) -> impl Iterator<Item = &str> {
+pub(crate) fn items(text: &str, by: char) -> impl Iterator<Item = &str> {
     text.split(by).filter(move |_| text != "-")
 }
 
-fn or_dash(parts: Vec<String>, by: &str) -> String {
+pub(crate) fn or_dash(parts: Vec<String>, by: &str) -> String {
     if parts.is_empty() { "-".into() } else { parts.join(by) }
 }
 
-fn address(hex: &str) -> Address {
+pub(crate) fn address(hex: &str) -> Address {
     std::array::from_fn(|i| u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).unwrap())
 }
 
-fn moment(ms: u64) -> Moment {
+pub(crate) fn moment(ms: u64) -> Moment {
     let day = i32::try_from(719_163 + ms / 86_400_000).unwrap();
     Moment::new(day, (ms / 1000 % 86_400) as u32, (ms % 1000 * 1_000_000) as u32).unwrap()
 }
@@ -51,6 +51,71 @@ fn show_value(v: &ReserveAccumulator) -> String {
     let time = v.time_20.map_or("none".to_string(), |t| t.iter().map(|b| format!("{b:02x}")).collect());
     let (c, d) = (v.value_10.to_bits(), v.value_40.to_bits());
     format!("{:x}/{:x}/{c:016x}/{:x}/{time}/{}/{}/{d:016x}", v.word_00, v.word_08, v.word_18, v.spot_30, v.quantity_38)
+}
+
+/// What a run left, as the packets write it: new pairs, listings and books, the auction, the
+/// balances and the fees.
+pub(crate) fn shown_after<'a>(
+    before: &SpotPairs,
+    pairs: &SpotPairs,
+    spot: &SpotClearinghouse,
+    now: Moment,
+    last_price: &str,
+    name_of: impl Fn(&Address) -> &'a str,
+) -> [String; 6] {
+    let new_pairs = &pairs.pairs[before.pairs.len()..];
+    assert!(new_pairs.iter().all(|p| p.registered == now) && pairs.pairs.starts_with(&before.pairs));
+    let shown = new_pairs.iter().map(|p| format!("{}/{}", p.base, p.quote)).collect();
+    let listed = before.tokens.iter().zip(&pairs.tokens).enumerate().filter(|(_, (old, new))| old != new);
+    let listed = listed.map(|(i, (old, new))| {
+        let added: Vec<String> = new.listed[old.listed.len()..].iter().map(usize::to_string).collect();
+        format!("{i}+{}", added.join("+"))
+    });
+    let books = pairs.books[before.books.len()..].iter().map(|b| format!("{}@{}", b.spot, b.px)).collect();
+    // an open auction keeps the price word of the last sale, which hl-node does not store
+    let auction = match &pairs.deploy_auction {
+        None => "2/0".to_string(),
+        Some(slot) => slot.paid.map_or(format!("0/{last_price}"), |paid| format!("1/{paid}")),
+    };
+    let users = spot.user_states.iter().map(|(who, rows)| {
+        let rows: Vec<String> = rows.iter().map(|(t, b)| format!("{t}/{}/{}/{}", b.total, b.hold, b.entry_ntl)).collect();
+        format!("{}:{}", name_of(who), rows.join(","))
+    });
+    let mut users: Vec<String> = users.collect();
+    users.sort();
+    let fees = spot.token_fees_collected.iter().map(|(t, v)| format!("{t}={v}")).collect();
+    [or_dash(shown, ","), or_dash(listed.collect(), ","), or_dash(books, ","), auction, or_dash(users, ";"), or_dash(fees, ",")]
+}
+
+pub(crate) fn shown_event<'a>(fee: Option<&RegistrationFeeEvent>, name_of: impl Fn(&Address) -> &'a str) -> String {
+    fee.map_or("-".into(), |e| {
+        assert_eq!(e.users.len(), 1);
+        format!("{}/{}/{:016x}", name_of(&e.users[0]), e.token_name, e.amount.to_bits())
+    })
+}
+
+/// The deploy auction, a line of the packet's states.
+pub(crate) fn auction(a: &[&str]) -> Option<Slot> {
+    (a[1] != "2").then(|| Slot {
+        paid: (a[1] == "1").then(|| num(a[2])),
+        bucket_millis: num(a[3]),
+        bucket_id: num(a[4]),
+        start_price: num(a[5]),
+        token: num(a[6]),
+        floor: num(a[7]),
+        ip: None,
+    })
+}
+
+/// The balances of a wallet, `U:0/1/2/3;V:..`: per user token, total, hold and entry notional.
+pub(crate) fn balances(text: &str, address_of: impl Fn(&str) -> Address) -> BTreeMap<Address, BTreeMap<usize, SpotBalance>> {
+    let users = items(text, ';').map(|user| {
+        let (who, rows) = user.split_once(':').unwrap();
+        let rows = rows.split(',').map(|r| r.split('/').map(num).collect::<Vec<u64>>());
+        let rows = rows.map(|w| (w[0] as usize, SpotBalance { total: w[1], hold: w[2], entry_ntl: w[3] })).collect();
+        (address_of(who), rows)
+    });
+    users.collect()
 }
 
 /// Every run of #115's registration (RE-004-i3908-spot-pair-registration), through the
@@ -103,21 +168,8 @@ fn pairs_register_as_0x2c53850() {
             pairs.pairs.resize(count, SpotPair { base: 90_000, quote: 90_001, registered: old_time });
         }
         let a = &auctions[f("auction")];
-        pairs.deploy_auction = (a[1] != "2").then(|| Slot {
-            paid: (a[1] == "1").then(|| num(a[2])),
-            bucket_millis: num(a[3]),
-            bucket_id: num(a[4]),
-            start_price: num(a[5]),
-            token: num(a[6]),
-            floor: num(a[7]),
-            ip: None,
-        });
-        for user in items(wallets[f("wallet")][1], ';') {
-            let (who, rows) = user.split_once(':').unwrap();
-            let rows = rows.split(',').map(|r| r.split('/').map(num).collect::<Vec<u64>>());
-            let rows = rows.map(|w| (w[0] as usize, SpotBalance { total: w[1], hold: w[2], entry_ntl: w[3] })).collect();
-            spot.user_states.insert(address(senders[who][1]), rows);
-        }
+        pairs.deploy_auction = auction(a);
+        spot.user_states = balances(wallets[f("wallet")][1], |who| address(senders[who][1]));
         if !is_arm {
             let entries = items(fee_maps[f("fees")][1], ',').map(|e| e.split_once('=').unwrap());
             spot.token_fees_collected = entries.map(|(t, v)| (num(t), num(v))).collect();
@@ -174,44 +226,12 @@ fn pairs_register_as_0x2c53850() {
         if !is_arm {
             assert_eq!(done.as_ref().map_or("-".into(), |d| d.spot.to_string()), f("pair"), "{context}");
         }
-        let new_pairs = &pairs.pairs[before.pairs.len()..];
-        assert!(new_pairs.iter().all(|p| p.registered == now) && pairs.pairs.starts_with(&before.pairs), "{context}");
-        let shown = new_pairs.iter().map(|p| format!("{}/{}", p.base, p.quote)).collect();
-        assert_eq!(or_dash(shown, ","), f("new_pairs"), "{context}");
-        let listed = before.tokens.iter().zip(&pairs.tokens).enumerate().filter(|(_, (old, new))| old != new);
-        let listed = listed.map(|(i, (old, new))| {
-            let added: Vec<String> = new.listed[old.listed.len()..].iter().map(usize::to_string).collect();
-            format!("{i}+{}", added.join("+"))
-        });
-        assert_eq!(or_dash(listed.collect(), ","), f("listed"), "{context}");
-        let books = pairs.books[before.books.len()..].iter().map(|b| format!("{}@{}", b.spot, b.px)).collect();
-        assert_eq!(or_dash(books, ","), f("new_books"), "{context}");
-        // an open auction keeps the price word of the last sale, which hl-node does not store
-        let auction = match &pairs.deploy_auction {
-            None => "2/0".to_string(),
-            Some(slot) => slot.paid.map_or(format!("0/{}", a[2]), |paid| format!("1/{paid}")),
-        };
-        assert_eq!(auction, f("auction_after"), "{context}");
-        let mut users: Vec<String> = spot
-            .user_states
-            .iter()
-            .map(|(who, rows)| {
-                let rows: Vec<String> =
-                    rows.iter().map(|(t, b)| format!("{t}/{}/{}/{}", b.total, b.hold, b.entry_ntl)).collect();
-                format!("{}:{}", name_of(who), rows.join(","))
-            })
-            .collect();
-        users.sort();
-        assert_eq!(or_dash(users, ";"), f("wallets_after"), "{context}");
-        let fees = spot.token_fees_collected.iter().map(|(t, v)| format!("{t}={v}")).collect();
-        assert_eq!(or_dash(fees, ","), f("fees_after"), "{context}");
+        let after = shown_after(&before, &pairs, &spot, now, a[2], name_of);
+        let columns = ["new_pairs", "listed", "new_books", "auction_after", "wallets_after", "fees_after"];
+        assert_eq!(after, columns.map(f), "{context}");
         let fee = done.and_then(|d| d.fee);
         assert_eq!(fee.as_ref().is_some_and(|e| e.fees_saturated), f("alerts") != "-", "{context}");
-        let event = fee.map_or("-".into(), |e| {
-            assert_eq!(e.users.len(), 1);
-            format!("{}/{}/{:016x}", name_of(&e.users[0]), e.token_name, e.amount.to_bits())
-        });
-        assert_eq!(event, f("event"), "{context}");
+        assert_eq!(shown_event(fee.as_ref(), name_of), f("event"), "{context}");
         if is_arm {
             let changed = reserves.iter().filter(|(k, v)| old_reserves.get(k).map(show_value) != Some(show_value(v)));
             let changed = changed.map(|(k, v)| format!("{k}={}", show_value(v))).collect();

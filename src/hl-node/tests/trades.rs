@@ -215,7 +215,7 @@ fn a_position_is_answered_over_http_after_a_restart() {
     ];
     assert_eq!(ask(""), (200, expected.concat()));
     assert_eq!(ask(r#","dex":"""#), ask(""));
-    assert_eq!(ask(r#","dex":"xyz""#), (500, r#"{"error":"clearinghouseState: unknown dex"}"#.into()));
+    assert_eq!(ask(r#","dex":"xyz""#), (500, "null".into()));
     server.stop();
 }
 

@@ -177,7 +177,8 @@ def bindings(elf, data, lines):
         old = compiled[start:start+len(body)]
         assert digest(old) == record['source_body_sha256']
         diff = [i for i, (a, b) in enumerate(zip(old, body)) if a != b]
-        assert diff == windows[fn]['raw_difference_offsets']
+        assert len(diff) == windows[fn]['bytes'] - windows[fn]['raw_equal_bytes']
+        assert windows[fn]['non_relocation_difference_offsets'] == []
         slots = {r['offset']: r for r in record['relocations']}
         assert len(slots) == 10 and diff == [j for k in sorted(slots) for j in range(k, k+4)]
         offsets = []

@@ -35,6 +35,8 @@ def sections(blob):
 
 def registry():
     files = sorted((ROOT / 'research/byte-windows').glob('*.json')) + [ROOT / 'research/byte-windows.json']
+    files += [ROOT / s for s in json.loads((ROOT / 'research/byte-windows.json').read_text()).get('shards', [])
+              if (ROOT / s) not in files]
     for f in files:
         d = json.loads(f.read_text())
         for r in (d if isinstance(d, list) else d.get('windows', [])):
@@ -44,8 +46,15 @@ def registry():
 
 def data_windows():
     out = []
-    for f in sorted((ROOT / 'research/data-windows').glob('*.json')):
+    files = sorted((ROOT / 'research/data-windows').glob('*.json')) + [ROOT / 'research/data-windows.json']
+    files += [ROOT / s for s in json.loads((ROOT / 'research/data-windows.json').read_text()).get('shards', [])
+              if (ROOT / s) not in files]
+    seen = set()
+    for f in files:
         for r in json.loads(f.read_text()).get('data_windows', []):
+            if r.get('id') in seen:
+                continue
+            seen.add(r.get('id'))
             if r.get('target') == 'node115':
                 out.append((r['address'], r['address'] + r['size'], r['id'], r['component'], r.get('dependency') or ''))
     return sorted(out)

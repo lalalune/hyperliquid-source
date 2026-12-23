@@ -1,0 +1,37 @@
+$ python3 research/work-items/RE-004-i3908-spot-deploy-admission/emulate.py --verify
+verify: ok
+$ python3 research/work-items/RE-004-i3908-spot-deploy-admission/emulate.py --self-test
+cases.tsv: 2390 rows re-derived
+patch 0x2948735=0x84 (switch test inverted (jne -> je at 0x2948734)): changes 2390 rows
+patch 0x2948759=0xef, 0x294875a=0x00 (owner answer compared with 0xef (0x2948758)): changes 1827 rows
+patch 0x2948778=0x03 (class 4 test against 3 (0x2948777)): changes 48 rows
+patch 0x2948786=0x00 (flag +0x7b8 must be 0 (0x294877f)): changes 44 rows
+patch 0x294878f=0x04 (classes below 4 pass (0x294878e)): changes 124 rows
+patch 0x2c589c8=0x72 (token bound inverted (jae -> jb at 0x2c589c8)): changes 811 rows
+patch 0x2c589e0=0x74 (validator answer inverted (jne -> je at 0x2c589e0)): changes 525 rows
+patch 0x2c58a72=0x00 (deployer flag tested against 0 (0x2c58a6b)): changes 605 rows
+patch 0x2c58b97=0x10 (pair bound 9999 -> 10000 (0x2c58b94)): changes 4 rows
+patch 0x2c58b4c=0x00 (label: deployer flag tested against 0 (0x2c58b49)): changes 74 rows
+patch 0x2c57c14=0xeb (outcome class ignored (je -> jmp at 0x2c57c14)): changes 100 rows
+patch 0x2c57c99=0x10 (only the pair's base is checked (0x2c57c96: +0x18 -> +0x10)): changes 96 rows
+$ bash research/work-items/RE-004-i3908-spot-deploy-admission/mutations.sh
+mutation: the switch is ignored: detected (test fails)
+mutation: class 3 is always open: detected (test fails)
+mutation: class 4 reads the other flag: detected (test fails)
+mutation: registerHyperliquidity checks the base only: detected (test fails)
+mutation: a new pair checks the base only: detected (test fails)
+mutation: the quote's index is named first: detected (test fails)
+mutation: fixed outcome tokens are ignored: detected (test fails)
+mutation: a validator deploys as its own address: detected (test fails)
+mutation: the zero address is a deployer of its own: detected (test fails)
+mutation: one more pair index: detected (test fails)
+mutation: the range tag starts one later: detected (test fails)
+mutation: a label needs no token: detected (test fails)
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 229 filtered out; finished in 0.13s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib
+test quote_tokens::tests::enable_arm_checks_as_0x2c52d30 ... ok
+test quote_tokens::tests::quote_token_status_is_written_as_0x3c497c0_and_0x2c53550 ... ok
+test quote_tokens::tests::post_enable_runs_as_0x2c5315d ... ok
+test spot_pairs::tests::pairs_register_as_0x2c53850 ... ok
+test spot_deploy::tests::handler_checks_and_registers_as_0x2948700 ... ok
+test result: ok. 249 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.90s
