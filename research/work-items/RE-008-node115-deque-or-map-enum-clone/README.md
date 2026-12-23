@@ -10,6 +10,9 @@ captured binary is read, never run, and the harness binary is built but never ru
   The FDE residual ledger attributes it to consensus by neighbour inference; it sits in the
   0x5b5b..0x5b5c Clone cluster next to the registered consensus window 0x5b5c100
   (RE-008-node115-string-pair-clone).
+- Owner correction (2026-12-23): the caller site 0x5b5a705 lies in FDE 0x5b5a120..0x5b5b358, now registered as
+  <vote_global::VoteGlobalAction as core::clone::Clone>::clone (action-wire, RE-005-i3912-action-clone). This window is
+  therefore registered to action-wire, like its neighbours 0x5b5b5f0 and 0x5b5c100 (8c3fd975a9).
 - The body switches on a niche tag in word 0 through a six-entry jump table at 0x93e174.
   Tags 0x8000000000000001, ..2 and ..6 copy all 32 bytes, ..4 and ..5 write only the tag, and
   any other first word takes the payload arm. In that arm, first word 0x8000000000000000 clones
@@ -34,7 +37,7 @@ captured binary is read, never run, and the harness binary is built but never ru
 
 ## Result
 
-1 new consensus window, 258 bytes, relocation-qualified (238/238 non-relocation bytes equal).
+1 new window (now action-wire, see Observations), 258 bytes, relocation-qualified (238/238 non-relocation bytes equal).
 No target bytes are written into the archived body: bodies.bin is the harness body with the
 five relocation fields zeroed, and section-relative addends (host layout) are recorded as 0.
 The overlap scan (tools/byte_window_overlaps.py) printed nothing after registration.
