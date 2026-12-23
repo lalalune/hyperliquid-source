@@ -48,5 +48,29 @@ class RequireExactTests(unittest.TestCase):
             subject.require(False, 'checked fact')
 
 
+
+class Surrogate1515Test(unittest.TestCase):
+    def test_refuses_malformed_input_1515(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(subject.EvidenceError, "exact str"):
+            subject.require(True, '\ud800')
+        with self.assertRaisesRegex(subject.EvidenceError, "exact str"):
+            subject.require(False, '\ud800')
+        with self.assertRaisesRegex(subject.EvidenceError, "exact str"):
+            subject.require(False, '')
+        subject.require(True, 'checked fact')
+        with self.assertRaisesRegex(subject.EvidenceError, "main"):
+            subject.main(['\ud800'])
+        with self.assertRaisesRegex(subject.EvidenceError, "main"):
+            subject.main(['--target', '\ud800'])
+        with self.assertRaisesRegex(subject.EvidenceError, "main"):
+            subject.main(['--target', ''])
+        with self.assertRaisesRegex(subject.EvidenceError, "main"):
+            subject.main('--target')
+        with self.assertRaises(SystemExit) as _help:
+            subject.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()
