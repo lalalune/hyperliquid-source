@@ -1,0 +1,141 @@
+--- a/l/src/exch.rs
++++ b/l/src/exch.rs
+@@ -14,7 +14,7 @@
+ #[derive(De, Clone, Copy, PartialEq, Eq, Hash)] pub struct Cloid(pub H128);
+ /// An insertion-ordered map stored as a sequence of pairs; a repeated key is an error.
+ pub struct SeqMap<K, V, S = std::hash::RandomState>(pub IndexMap<K, V, S>);
+-impl<K, V, S: Default> Default for SeqMap<K, V, S> { fn default() -> Self { SeqMap(IndexMap::with_hasher(S::default())) } }
++impl<K, V, S: Default> Default for SeqMap<K, V, S> { fn default() -> Self { SeqMap(IndexMap::default()) } }
+ /// The variant for small integer keys.
+ pub type FastSeqMap<K, V> = SeqMap<K, V, rustc_hash::FxBuildHasher>;
+ impl<'de, K: Deserialize<'de> + Eq + Hash, V: Deserialize<'de>, S: Default + BuildHasher> Deserialize<'de> for SeqMap<K, V, S> {
+--- a/l/src/extra.rs
++++ b/l/src/extra.rs
+@@ -0,0 +1,40 @@
++//! Records read only by a second set of callers: deployment requests, linked accounts and vault rows.
++use super::*;
++
++#[derive(De, PartialEq, Eq, PartialOrd, Ord)] pub struct UnvalidatedString(pub String);
++#[derive(De)] pub struct DecimalString(pub String);
++#[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct MarginTableId(pub u32);
++#[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct NonZeroMarginTableId(pub std::num::NonZeroU32);
++#[derive(De)] #[serde(rename_all = "camelCase")] pub enum MarginMode { Normal, NoCross, StrictIsolated }
++#[derive(De)] #[serde(rename_all = "camelCase", deny_unknown_fields)]
++pub struct RegisterAssetRequest2<T> { pub coin: UnvalidatedString, pub sz_decimals: u8, pub oracle_px: DecimalString, pub margin_table_id: T, pub margin_mode: MarginMode }
++#[derive(De)] #[serde(rename_all = "camelCase", deny_unknown_fields)]
++pub struct RegisterAssetRequest<T> { pub coin: UnvalidatedString, pub sz_decimals: u8, pub oracle_px: DecimalString, pub margin_table_id: T, pub only_isolated: bool }
++/// How a trading account and a staking account are linked.
++#[derive(De)] pub enum StakingLink { Requested { staking_user: User }, TradingUser { staking_user: User }, StakingUser { trading_user: User } }
++#[derive(De)] pub struct StakingLinks { #[serde(default)] pub user_to_staking_link2: L1Map<User, StakingLink> }
++#[derive(De)] pub struct VaultRows { pub user_to_vault: L1Map<User, trackers::Vault> }
++#[derive(De, Clone, Copy)] pub enum StarRestriction { #[serde(rename = "s")] S, #[serde(rename = "v")] V }
++#[derive(De, Clone, Copy, Default)] #[serde(rename_all = "camelCase")] pub enum SubDeployerVariant { #[default] A, B, C, D, E }
++#[derive(De, Clone, Copy, Default)] pub struct UsdcRoughNtli(pub i64);
++/// The record with wire fields `ln` to `s` (RE-008-alt-user-state-rows).
++#[derive(De, Default)] #[serde(default, rename = "UserState")] pub struct LocusUserState {
++    pub ln: LastNonce, pub R: u64, pub C: UsdcRoughNtli, pub P: UsdcRoughNtli, pub t: Time, pub no: u64, pub f: bool, pub r: u64, pub a: SubDeployerVariant, pub s: Option<StarRestriction>,
++}
++#[derive(De, Clone, Copy, Default)] #[serde(rename = "Nonce")] pub struct LastNonce(pub u64);
++#[derive(De, Clone, Copy)] #[serde(rename_all = "lowercase")] pub enum GrowthMode { Enabled, Disabled, Blocked }
++#[derive(De)] pub struct Hip3DeployerFee { pub fs: f64, pub gm: GrowthMode }
++#[derive(De)] pub struct Hip3DeployerFeeState { pub df: Hip3DeployerFee, pub lct: Option<Time> }
++#[derive(De)] pub struct NonceSetVDe(std::collections::VecDeque<u64>);
++/// A nonce set kept in order in a ring.
++#[derive(De)] #[serde(from = "NonceSetVDe")] pub struct NonceSetV(pub std::collections::VecDeque<u64>);
++impl From<NonceSetVDe> for NonceSetV { fn from(n: NonceSetVDe) -> Self { assert!(n.0.iter().is_sorted_by(|a, b| a < b), "nonce invariant"); Self(n.0) } }
++#[derive(De)] pub struct MoreMaps { pub ust: exch::SeqMap<User, LocusUserState>, pub uac: exch::SeqMap<User, exch::AbstractionCounters>, pub fees: exch::SeqMap<usize, Hip3DeployerFeeState>, pub nonces: exch::SeqMap<Address, NonceSetV> }
++pub fn run(b: &[u8]) {
++    let _ = std::hint::black_box(rmp_serde::from_slice::<MoreMaps>(b));
++    use_it::<RegisterAssetRequest2<MarginTableId>>(b); use_it::<RegisterAssetRequest2<NonZeroMarginTableId>>(b); use_it::<Option<RegisterAssetRequest2<MarginTableId>>>(b); use_it::<Option<RegisterAssetRequest2<NonZeroMarginTableId>>>(b);
++    use_it::<RegisterAssetRequest<MarginTableId>>(b); use_it::<RegisterAssetRequest<NonZeroMarginTableId>>(b); use_it::<Option<RegisterAssetRequest<MarginTableId>>>(b);
++    use_it::<StakingLinks>(b); use_it::<Option<StakingLinks>>(b); use_it::<VaultRows>(b); use_it::<Option<VaultRows>>(b);
++    use_it::<QuorumStatus<records::DestinationAndUsd>>(b);
++    use_it::<VoteTracker<HardQuorum, Hash32, records::DestinationAndUsd, Validator, CValidator, ()>>(b);
++}
+--- a/l/src/lib.rs
++++ b/l/src/lib.rs
+@@ -135,7 +135,7 @@
+ 
+ /// serde's preallocation bound: at most 1 MiB of rows.
+ fn cautious<T>(hint: Option<usize>) -> usize {
+-    std::cmp::min(hint.unwrap_or(0), (1024 * 1024) / std::mem::size_of::<T>())
++    if std::mem::size_of::<T>() == 0 { 0 } else { std::cmp::min(hint.unwrap_or(0), (1024 * 1024) / std::mem::size_of::<T>()) }
+ }
+ 
+ impl<'de, K: Deserialize<'de> + Ord, V: Deserialize<'de>> Deserialize<'de> for L1Map<K, V> {
+@@ -244,10 +244,13 @@
+ 
+ /// `chrono::NaiveDateTime` as the decoder callers see it: 12 bytes with a nonzero date word.
+ #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+-pub struct DateTime { date: std::num::NonZeroI32, secs: u32, nanos: u32 }
++pub struct DateTime { date: Day, time: DayTime }
++#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct Day { yof: std::num::NonZeroI32 }
++#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct DayTime { secs: u32, frac: u32 }
++impl DateTime { const UNIX_EPOCH: DateTime = DateTime { date: Day { yof: match std::num::NonZeroI32::new(1970 << 13 | 1 << 4 | 0xa) { Some(x) => x, None => panic!() } }, time: DayTime { secs: 0, frac: 0 } }; }
+ /// 1970-01-01T00:00:00.
+ impl Default for DateTime {
+-    fn default() -> Self { DateTime { date: std::num::NonZeroI32::new(1970 << 13 | 1 << 4 | 0xa).unwrap(), nanos: 0, secs: 0 } }
++    fn default() -> Self { Self::UNIX_EPOCH }
+ }
+ impl<'de> Deserialize<'de> for DateTime {
+     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+@@ -264,7 +267,7 @@
+ fn parse_date_time(v: &str) -> Result<DateTime, &'static str> {
+     let mut w = v.split('-').map(|x| x.parse::<i32>().unwrap_or(0));
+     let date = w.next().and_then(std::num::NonZeroI32::new).ok_or("input contains invalid characters")?;
+-    Ok(DateTime { date, secs: w.next().unwrap_or(0) as u32, nanos: w.next().unwrap_or(0) as u32 })
++    Ok(DateTime { date: Day { yof: date }, time: DayTime { secs: w.next().unwrap_or(0) as u32, frac: w.next().unwrap_or(0) as u32 } })
+ }
+ #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default)]
+ #[serde(rename = "Time")]
+@@ -377,7 +380,7 @@
+     use super::*;
+     #[inline(never)] pub fn jail_votes() -> AddressVotes { VoteTracker::new("jail vote tracker", NoopHardQuorumPolicy) }
+     /// 1970-01-01 in chrono's packed year, ordinal and flags.
+-    pub fn unix_epoch() -> Time { Time(InnerTime(DateTime { date: std::num::NonZeroI32::new(0xf6401a).unwrap(), secs: 0, nanos: 0 })) }
++    pub fn unix_epoch() -> Time { Time(InnerTime(DateTime { date: Day { yof: std::num::NonZeroI32::new(0xf6401a).unwrap() }, time: DayTime { secs: 0, frac: 0 } })) }
+     pub fn one_hour() -> std::num::NonZeroU64 { std::num::NonZeroU64::new(3_600).unwrap() }
+     pub fn one_day() -> Duration { Duration(86_400.0) }
+     pub fn ten_seconds() -> Duration { Duration(10.0) }
+@@ -418,6 +421,7 @@
+ mod spot_evm;
+ #[allow(non_snake_case)] pub mod family;
+ #[allow(non_snake_case)] pub mod locus;
++pub mod extra;
+ #[cfg(any(feature = "sizes", feature = "exchange"))] pub mod misc;
+ #[cfg(any(feature = "sizes", feature = "exchange"))] pub mod exchange;
+ #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)] pub struct Token(pub u64);
+@@ -507,4 +511,5 @@
+     #[cfg(feature = "book")] family::run(b);
+     #[cfg(feature = "book")] locus::run(b);
+     #[cfg(feature = "exchange")] exchange::run(b);
++    extra::run(b);
+ }
+--- a/l/src/misc.rs
++++ b/l/src/misc.rs
+@@ -7,12 +7,12 @@
+ use std::num::NonZeroU64;
+ 
+ /// Midnight of 1971-01-01, the start value of every bucket guard.
+-static FIRST_YEAR: Time = Time(InnerTime(DateTime { date: std::num::NonZeroI32::new(0xf6601b).unwrap(), secs: 0, nanos: 0 }));
++static FIRST_YEAR: Time = Time(InnerTime(DateTime { date: Day { yof: std::num::NonZeroI32::new(0xf6601b).unwrap() }, time: DayTime { secs: 0, frac: 0 } }));
+ impl Time {
+     /// Milliseconds since 1970; earlier times count as zero.
+     #[inline(never)]
+     pub fn unix_millis(&self) -> u64 {
+-        let DateTime { date, secs, nanos } = self.0 .0;
++        let DateTime { date: Day { yof: date }, time: DayTime { secs, frac: nanos } } = self.0 .0;
+         let year = (date.get() >> 13) as i64;
+         let days = year * 1461 / 4 - year / 100 + year / 400 + ((date.get() >> 4) & 0x1ff) as i64;
+         std::hint::black_box(((days * 86_400 + secs as i64) * 1_000 + (nanos / 1_000_000) as i64).max(0) as u64)
+--- a/l/src/records.rs
++++ b/l/src/records.rs
+@@ -5,7 +5,7 @@
+ /// Open-interest and transfer limits of one deployed perpetual dex.
+ #[derive(De)] pub struct Hip3Limits { pub total_oi_cap2: u64, pub oi_sz_cap_per_perp: u64, pub max_transfer_ntl2: u64, pub max_under_initial_margin_transfer_ntl2: u64, pub daily_px_range: std::num::NonZeroU64, pub max_n_users_with_positions: u64 }
+ #[derive(De)] #[serde(rename_all = "camelCase")] pub struct TokenSpec { pub name: String, pub sz_decimals: u8, pub wei_decimals: u8 }
+-#[derive(De)] pub struct DestinationAndUsd { pub destination: Address, pub usd: u64 }
++#[derive(De, PartialEq, Eq, PartialOrd, Ord)] pub struct DestinationAndUsd { pub destination: Address, pub usd: u64 }
+ #[derive(De)] pub struct ReserveAccumulator { pub spot: u64, pub order_ntl: Ntl, pub max_px: f64, pub ema: small::DeterministicEma }
+ #[derive(De)] pub struct SubAccount { #[serde(rename = "n", alias = "name")] pub n: String, #[serde(rename = "s", alias = "sub_account_user")] pub s: User, #[serde(rename = "m", alias = "master")] pub m: User }
+ /// Fee share of one additional builder.
