@@ -1,0 +1,13 @@
+{
+ "prefix": "node115-i11390-p03-",
+ "shard": "research/byte-windows/dep-rust-core-p03.json",
+ "windows": [
+  {
+   "start": "0x2314c40",
+   "symbol": "drop_in_place.LT.indexmap..Bucket.LT.alloc..string..String.C.serde_json..value..Value",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "core::ptr::drop_in_place::<indexmap::Bucket<String, serde_json::Value>> (serde_json 1.0.154 with preserve_order, indexmap 2.7.1): key String, then the Value match inlined (array element loop calling Value drop 0x2309610, object tail call 0x22fb7c0); caller is the Vec<Bucket<String, Value>> drop 0x22fd3d0"
+  }
+ ]
+}

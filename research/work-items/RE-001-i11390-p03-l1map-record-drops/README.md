@@ -1,4 +1,6 @@
 RE-001-i11390-p03-l1map-record-drops
+
+> **Registration, 2026-12-23.** These extents are now registered by RE-001-i3929-adjacent-map-unwind and RE-001-i3929-pair104-second72 (compiled by another session); the merge `855a03e3e8` on main dropped the windows of this packet from `dep-rust-core-p03.json` as duplicates. This packet registers nothing; it stays as independent build evidence for the same extents (`packet.py --verify` still passes).
 ====================================
 
 Issue #11390, part list rust-core-p03. Six #115 functions of three shapes match rebuilt functions outside their
