@@ -60,6 +60,12 @@ class Panic(Exception):
 # --------------------------------------------------------------------------- ELF access
 def load_binary(path=BINARY):
     _require_fields('Fail', 'Path', 'SHA256', 'elf_index', 'hashlib')
+    if not (type(path) is str or isinstance(path, Path)) or not str(path):
+        raise ValueError("load_binary requires an exact path")
+    try:
+        str(path).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("load_binary requires an exact path")
     data = Path(path).read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
         raise Fail('input binary digest differs from node #115')
@@ -826,6 +832,16 @@ def rebase_report(code, fields):
 
 def generate(data, text, cases_per_clone=CASES_PER_COPY):
     _require_fields('CONTROL_CASES', 'COPIES', 'Code', 'digest', 'evaluate_with_marks', 'kind_of', 'make_state', 'random', 'semantic_ok', 'sink_of')
+    if type(data) is not bytes or type(text) is not dict:
+        raise ValueError('generate requires exact bytes data and dict text section')
+    try:
+        for key, value in text.items():
+            if type(key) is str:
+                key.encode("utf-8")
+            if type(value) is str:
+                value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError('generate requires exact bytes data and dict text section')
     code = Code(data, text)
     stats = dict(cases=0, mismatches=0, semantic=0, semantic_bad=0, kinds={}, steps_max=0)
     fields, jcc = set(), set()
@@ -951,6 +967,12 @@ def check_digest(data):
 
 def write_outputs(out_dir, data, text):
     _require_fields('CASES_PER_COPY', 'COPIES', 'Path', 'SHA256', 'SIZE', 'controls', 'generate', 'json', 'rebase_report')
+    if not (type(out_dir) is str or isinstance(out_dir, Path)) or not str(out_dir):
+        raise ValueError("write_outputs requires an exact out_dir")
+    try:
+        str(out_dir).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("write_outputs requires an exact out_dir")
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     code, stats, fields, jcc, sample, reference, sinks = generate(data, text)
@@ -991,11 +1013,19 @@ def write_outputs(out_dir, data, text):
     return stats, ctl
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True)
     ap.add_argument('--binary', default=str(BINARY))
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     data, text = load_binary(args.binary)
     stats, ctl = write_outputs(args.out, data, text)
     print('cases=%d mismatches=%d controls=%d detected=%d' % (
