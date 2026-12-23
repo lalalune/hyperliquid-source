@@ -5,7 +5,7 @@ Found in the staking part list (address proximity); the code belongs to `exchang
 
 ## Result
 
-Two complete #115 FDEs of 423 B each are reproduced from source: 407 of 423 bytes raw-equal in each window.
+Three complete #115 FDEs of 423 B each are reproduced from source: 407 of 423 bytes raw-equal in each window.
 The other 16 bytes are four call fields. In both windows each field names the same #115 callee
 (`offline.log`, `records.json` `calls`):
 
@@ -13,8 +13,10 @@ The other 16 bytes are four call fields. In both windows each field names the sa
 | --- | --- | ---: | --- |
 | `0x2c6eb00..0x2c6eca7` | `Exchange<A>` with the clearinghouse `Vec` at +0x7c0 | 407 / 423 | hash 0x4717440 (x2), find 0x3ee6740, find 0x3ee69c0 |
 | `0x55ff610..0x55ff7b7` | `Exchange<A>` with the clearinghouse `Vec` at +0x1330 (0xb70 later) | 407 / 423 | same four callees |
+| `0x55ff7c0..0x55ff967` | second copy of the +0x7c0 layout body | 407 / 423 | same four callees |
 
-`0x55ff7c0` is a third copy of the 0x2c6eb00 body (same bytes, same callees). It is left to the automatic copy registration.
+`0x55ff7c0` is a second instance of the 0x2c6eb00 body (same bytes, same four callees); the same compiled body
+matches it, and it was added on 2026-12-22 (callers: 0x2d44d5e -> 0x2c6eb00, 0x5935373 -> 0x55ff610, 0x5935603 -> 0x55ff7c0).
 
 ## Observations (from #115 bytes)
 
@@ -44,7 +46,7 @@ indexmap 2.7.1, hashbrown 0.15.2 and primitive-types 0.12.2 from the repository 
 
 ## Controls (offline.log)
 
-* Every unmasked one-bit flip of both bodies is rejected; the target digest and FDE bounds are checked.
+* Every unmasked one-bit flip of all three bodies is rejected; the target digest and FDE bounds are checked.
 * `codegen-units = 16` gives 456-byte bodies (the hasher sits in another unit, so the key copy is not forwarded to it).
 * Passing the borrowed key straight to `contains_key` gives 383-byte bodies (no per-map copy).
 * Neither variant reproduces a #115 window.
