@@ -1,13 +1,14 @@
-# RE-002 #11389: revm-interpreter 41.0.0 host, control and CALL-family handlers and ruint `from_str` of node #115, rebuilt with ruint 1.20.0
+# RE-002 #11389: revm-interpreter 41.0.0 host, control and CALL-family handlers of node #115, rebuilt with ruint 1.20.0
 
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Attribution: dependency-tagged (component `evm` as in the wave-18 revm packet, dependency `vendored-crates:revm-interpreter`,
-  and `vendored-crates:ruint` for `from_str`), not first-party credit. Unmodified crates.io sources.
-- Result: 14 node115 windows, each a complete `.eh_frame` FDE and relocation-qualified: 11,784 bytes, 11,177 raw-equal,
-  9 compiled bodies. The first version of this packet (commit 67a854f6ae) registered the three marked rows; the
+- Attribution: dependency-tagged (component `evm` as in the wave-18 revm packet, dependency `vendored-crates:revm-interpreter`),
+  not first-party credit. Unmodified crates.io sources.
+- Result: 13 node115 windows, each a complete `.eh_frame` FDE and relocation-qualified: 11,143 bytes, 10,588 raw-equal,
+  8 compiled bodies. The first version of this packet (commit 67a854f6ae) registered the three marked rows; the
   second version (commit 9d5a861167) added the revm features below and nine rows (8,407 bytes); the third version
-  changes the database type of one harness context (below) and adds TSTORE and ruint `from_str` (791 bytes, 735
-  raw-equal). The 12 earlier bodies are unchanged byte for byte.
+  changes the database type of one harness context (below) and adds TSTORE (150 bytes, 146 raw-equal). The same
+  build also matches ruint `from_str` (0x29fe120), but main already registers it from a compiled build
+  (`node115-i3922-sgsweep-29fe120`), so it is not a target here. The 12 earlier bodies are unchanged byte for byte.
 
 | FDE start | bytes | raw-equal | handler |
 | --- | ---: | ---: | --- |
@@ -20,7 +21,6 @@
 | `0x43379d0`, `0x4338860` | 938 each | 892 each | `call::<CALLCODE>` |
 | `0x43380e0`, `0x43384a0` | 946 each | 900 each | `call::<CALL>` |
 | `0x4331640` | 150 | 146 | `instructions::host::tstore` (third version) |
-| `0x29fe120` | 641 | 589 | ruint 1.20.0 `impl FromStr for Uint`, `from_str` (third version; owner table: proved `crate:ruint`) |
 
   The opcode of each call body follows from its checks: STATICCALL tests spec > 3 (BYZANTIUM), DELEGATECALL spec > 0
   (HOMESTEAD), CALL reads the static flag at +0x1a8 twice (static-call guard and `is_static`), CALLCODE once.
@@ -51,15 +51,14 @@ these changes:
   value. TSTORE adds the offset of `JournalInner` inside the host to `rsi`; node #115 adds 0x270. The `&mut` context
   gives 0x270, the database by value 0x2e8 and the zero-size `EmptyDBTyped` context 0x290 (`census.py --journal`, output
   in `offline.log`). So the node host database is most likely pointer-sized (a reference, box or similar); its real type
-  is not known. With this change the same TSTORE body becomes relocation-qualified, and the build also gives ruint
-  `from_str`.
+  is not known. With this change the same TSTORE body becomes relocation-qualified.
 
 Controls in `offline.log`: the unchanged wave-18 lock at 2 units gives none of the target lengths for the first
 three windows; the same harness without the three features (build of the first version) leaves SSTORE and all eight
 call handlers unqualified (one immediate, the gas-parameter offset); this harness at 16 units matches none of the 12.
 
 Control 3 in `offline.log`: the version-2 build (database by value) leaves TSTORE unqualified (145 raw-equal) and
-matches the other 13.
+matches the other 12.
 
 ## Reproduce
 

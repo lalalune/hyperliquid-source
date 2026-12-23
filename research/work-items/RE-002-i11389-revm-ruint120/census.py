@@ -46,7 +46,6 @@ TARGETS = {
     0x43384A0: '8contract4call',
     0x4338860: '8contract4call',
     0x4331640: '4host6tstore',
-    0x29FE120: 'FromStr$u20$for$u20$ruint..Uint$LT$_$C$_$GT$$GT$8from_str',
 }
 OPCODE = {0x4336FD0: 'STATICCALL', 0x4337680: 'STATICCALL', 0x4337320: 'DELEGATECALL', 0x4337D80: 'DELEGATECALL',
           0x43379D0: 'CALLCODE', 0x4338860: 'CALLCODE', 0x43380E0: 'CALL', 0x43384A0: 'CALL'}
