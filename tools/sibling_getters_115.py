@@ -36,12 +36,15 @@ def _ptr(value, name="pointer"):
     raise ValueError("%s is not a pointer value" % name)
 
 
-def _exact_dict(value, name):
+def _exact_dict(value, name, allowed=None):
     # Header/nodes/entry/record are documented plain dicts: a dict
     # subclass can answer first/payload/next/field differently from
     # what it holds, fabricating a walk the binary never linked.
     if type(value) is not dict:
         raise ValueError("%s must be an exact dict" % name)
+    if allowed is not None and any(
+            type(key) is not str or key not in allowed for key in value):
+        raise ValueError("%s carries undocumented keys" % name)
     return value
 
 
@@ -77,7 +80,7 @@ def _exact_qword(value, name):
 
 def field_load(record):
     """The 0x5f13420 window: the qword at argument + 0x18."""
-    _exact_dict(record, "record")
+    _exact_dict(record, "record", {"field_0x18"})
     return _exact_qword(_field(record, "field_0x18", "record"),
                         "field_0x18")
 
@@ -89,7 +92,7 @@ def list_sum(header, nodes, per_element):
     with the node's payload pointer; its return is added into the sum.
     """
     nodes = _masked_map(nodes, "node address")
-    _exact_dict(header, "header")
+    _exact_dict(header, "header", {"first"})
     total = 0
     node = _ptr(_field(header, "first", "header"), "first")
     steps = 0
@@ -101,7 +104,8 @@ def list_sum(header, nodes, per_element):
         # overlong walks instead of crashing raw with KeyError.
         if node not in nodes:
             raise ValueError("list walk never reaches its header")
-        entry = _exact_dict(nodes[node], "node entry")
+        entry = _exact_dict(nodes[node], "node entry",
+                            {"payload", "next"})
         # Read both documented fields before invoking the
         # per-element callee: an entry missing "next" must
         # refuse without the callee observing a node the walk

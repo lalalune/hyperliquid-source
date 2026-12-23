@@ -235,6 +235,23 @@ def test_exact_dicts_and_callable_per_element():
     assert list_sum(header, nodes, lambda p: p) == 7
 
 
+def test_exact_documented_key_sets():
+    header, nodes = make_list([1])
+    assert list_sum(header, nodes, lambda p: p) == 1
+    assert field_load({"field_0x18": 3}) == 3
+    bad_header = dict(header, extra=1)
+    bad_nodes = {k: dict(v, extra=1) for k, v in nodes.items()}
+    for fn, args in ((field_load, ({"field_0x18": 3, "extra": 1},)),
+                     (list_sum, (bad_header, nodes, lambda p: p)),
+                     (list_sum, (header, bad_nodes, lambda p: p))):
+        try:
+            fn(*args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("undocumented key accepted")
+
+
 def test_missing_fields_refuse_instead_of_key_error():
     # A missing documented field is a modelling gap: it
     # refuses with ValueError like a link naming no stored
@@ -286,6 +303,7 @@ TESTS = [
     test_header_token_cannot_be_spoofed,
     test_exact_dicts_and_callable_per_element,
     test_missing_fields_refuse_instead_of_key_error,
+    test_exact_documented_key_sets,
 ]
 
 
