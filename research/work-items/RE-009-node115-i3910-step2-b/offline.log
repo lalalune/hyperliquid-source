@@ -1,0 +1,121 @@
+inputs.json ae286c582da919c8138507d08688fd4ca6b809632cbacb184cff523da80a2723
+RE-009-node115-i3910-step2-b #3910 base 636f5ad4768ce4760ec783a4c3c56e9799c9eb8f
+Linux x86-64 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 -B research/work-items/RE-009-node115-i3910-step2-b/replay.py
+Linux x86_64 Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+serial build 1 bash build.sh, bash test.sh, compare.run
+
+running 5 tests
+test inclusive_count_and_join_error ... ok
+test observed::held_queue_detach_or_resume ... ok
+test observed::label_survives_worker_failure ... ok
+test observed::mismatch_and_unwind_suffix ... ok
+test rejects_before_spawn ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+len	capacity	fault	result	rows
+0	2	-	gap
+1	3	-	gap	0N
+1	3	0	unwind	0N
+2	4	-	gap	0N,1N
+2	4	0	unwind	0N,1U
+2	4	1	unwind	0N,1N
+5	7	-	gap	0N,1N,2N,3N,4N
+5	7	0	unwind	0N,1U,2U,3U,4U
+5	7	1	unwind	0N,1N,2U,3U,4U
+5	7	2	unwind	0N,1N,2N,3U,4U
+5	7	3	unwind	0N,1N,2N,3N,4U
+5	7	4	unwind	0N,1N,2N,3N,4N
+6	8	-	transfer	0N,1N,2N,3N,4N,5N
+7	9	-	gap	0N,1N,2N,3N,4N,5N,6N
+7	9	0	unwind	0N,1U,2U,3U,4U,5U,6U
+7	9	1	unwind	0N,1N,2U,3U,4U,5U,6U
+7	9	2	unwind	0N,1N,2N,3U,4U,5U,6U
+7	9	3	unwind	0N,1N,2N,3N,4U,5U,6U
+7	9	4	unwind	0N,1N,2N,3N,4N,5U,6U
+7	9	5	unwind	0N,1N,2N,3N,4N,5N,6U
+7	9	6	unwind	0N,1N,2N,3N,4N,5N,6N
+PASS identical placements with all 14 spans withheld under both fills
+table 0x601254 unplaced 0, placed 48/48
+0x2a0acc0 unplaced 1466, prior 1466, placed 1639/1639, fields 44
+0x29e7380 unplaced 207, prior 227, placed 235/235, fields 7
+0x29ec150 unplaced 87, prior 91, placed 95/95, fields 2
+0x29b0880 unplaced 190, prior 209, placed 227/227, fields 10
+0x2a02770 unplaced 46, prior 46, placed 58/58, fields 3
+fde 0xd76f04 unplaced 34, placed 40/40
+LSDA 0x24c42c unplaced 24, placed 24/24
+fde 0x1164a34 unplaced 61, placed 72/72
+LSDA 0x24eafc unplaced 124, placed 124/124
+fde 0x11694c8 unplaced 73, placed 84/84
+fde 0xd78c84 unplaced 29, placed 36/36
+LSDA 0x248b70 unplaced 36, placed 36/36
+fde 0x1161288 unplaced 45, placed 56/56
+PASS 21 traces including 15 destructor panics, two LSDA edges
+PASS 2774 input and 2774 target byte flips, 91 omissions and +1 shifts, 59 alternate destinations, 28 extent controls
+serial control single
+REJECT single diagnostic caller 220 vs 227, missing format reference
+serial control last
+REJECT terminal poll FDE 88 vs 84, four more trailing nop bytes
+serial build 2 bash build.sh, bash test.sh, compare.run
+
+running 5 tests
+test inclusive_count_and_join_error ... ok
+test observed::held_queue_detach_or_resume ... ok
+test observed::label_survives_worker_failure ... ok
+test observed::mismatch_and_unwind_suffix ... ok
+test rejects_before_spawn ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+len	capacity	fault	result	rows
+0	2	-	gap
+1	3	-	gap	0N
+1	3	0	unwind	0N
+2	4	-	gap	0N,1N
+2	4	0	unwind	0N,1U
+2	4	1	unwind	0N,1N
+5	7	-	gap	0N,1N,2N,3N,4N
+5	7	0	unwind	0N,1U,2U,3U,4U
+5	7	1	unwind	0N,1N,2U,3U,4U
+5	7	2	unwind	0N,1N,2N,3U,4U
+5	7	3	unwind	0N,1N,2N,3N,4U
+5	7	4	unwind	0N,1N,2N,3N,4N
+6	8	-	transfer	0N,1N,2N,3N,4N,5N
+7	9	-	gap	0N,1N,2N,3N,4N,5N,6N
+7	9	0	unwind	0N,1U,2U,3U,4U,5U,6U
+7	9	1	unwind	0N,1N,2U,3U,4U,5U,6U
+7	9	2	unwind	0N,1N,2N,3U,4U,5U,6U
+7	9	3	unwind	0N,1N,2N,3N,4U,5U,6U
+7	9	4	unwind	0N,1N,2N,3N,4N,5U,6U
+7	9	5	unwind	0N,1N,2N,3N,4N,5N,6U
+7	9	6	unwind	0N,1N,2N,3N,4N,5N,6N
+PASS identical placements with all 14 spans withheld under both fills
+table 0x601254 unplaced 0, placed 48/48
+0x2a0acc0 unplaced 1466, prior 1466, placed 1639/1639, fields 44
+0x29e7380 unplaced 207, prior 227, placed 235/235, fields 7
+0x29ec150 unplaced 87, prior 91, placed 95/95, fields 2
+0x29b0880 unplaced 190, prior 209, placed 227/227, fields 10
+0x2a02770 unplaced 46, prior 46, placed 58/58, fields 3
+fde 0xd76f04 unplaced 34, placed 40/40
+LSDA 0x24c42c unplaced 24, placed 24/24
+fde 0x1164a34 unplaced 61, placed 72/72
+LSDA 0x24eafc unplaced 124, placed 124/124
+fde 0x11694c8 unplaced 73, placed 84/84
+fde 0xd78c84 unplaced 29, placed 36/36
+LSDA 0x248b70 unplaced 36, placed 36/36
+fde 0x1161288 unplaced 45, placed 56/56
+PASS 21 traces including 15 destructor panics, two LSDA edges
+PASS 2774 input and 2774 target byte flips, 91 omissions and +1 shifts, 59 alternate destinations, 28 extent controls
+PASS identical 16/16 post-LTO consumer objects and all comparison records
+records.json d0e6f50ad6514dda3e8730dc8305a5b719fb88daaecf07372523e6a5f9f35534
+placed.bin c61b48f803607aaeb91e7a3ed7fa7cf1b486108a5ca1dbc666eeb0968a29718e
+candidates.json b75050726eae5eb9e2b174740b5bc6689329a60632dc221d9e7c14e34869a6dd
+PASS 5 code replacements, zero new code windows, 9 data proposals. No registry edits.
