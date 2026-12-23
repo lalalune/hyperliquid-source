@@ -22,6 +22,33 @@ MUTABLE_ENTRIES = 19
 IMMUTABLE_MAP = 0x6506D80
 IMMUTABLE_ENTRIES = 81
 
+def _pinned(name, expected):
+    # SSO_LIMIT is the 15-char libstdc++ SSO bound,
+    # ELEMENT_SIZE the 0x30 RegisterOptions record,
+    # MAX_SIZE the (2**63-1)//48 vector capacity
+    # cap, and MUTABLE_MAP/ENTRIES and
+    # IMMUTABLE_MAP/ENTRIES the two groups the
+    # DBOptionsConfigurable ctor 0x60a47f0
+    # registers (maps 0x6506dc0/0x6506d80, 19/81
+    # entries): rebound, a name took the other
+    # string path, elements/capacity were sized
+    # another way, or other maps/counts were
+    # registered as the two ctor groups.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('SSO_LIMIT', 15)
+    _pinned('ELEMENT_SIZE', 0x30)
+    _pinned('MAX_SIZE', (2 ** 63 - 1) // 48)
+    _pinned('MUTABLE_MAP', 0x6506DC0)
+    _pinned('MUTABLE_ENTRIES', 19)
+    _pinned('IMMUTABLE_MAP', 0x6506D80)
+    _pinned('IMMUTABLE_ENTRIES', 81)
+
+
+
 def _exact(value, bits, name):
     """Read a native field at exact width: bool/float spellings refuse,
     wide values wrap to the field width."""
@@ -88,10 +115,12 @@ class OptionGroup:
     @property
     def heap_backed(self) -> bool:
         """libstdc++ SSO: names longer than 15 chars live on the heap."""
+        _pinned_constants()
         return len(_name(_field(self, "name")).encode()) > SSO_LIMIT
 
     @property
     def element_bytes(self) -> int:
+        _pinned_constants()
         return ELEMENT_SIZE
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid
@@ -127,6 +156,7 @@ class GroupVector:
 
     @property
     def byte_size(self) -> int:
+        _pinned_constants()
         return self.size * ELEMENT_SIZE
 
     def register(self, name: str, base_offset: int, map_addr: int,
@@ -137,6 +167,7 @@ class GroupVector:
         the record is written into the slot at end. Either way end
         advances by exactly one 0x30-byte element.
         """
+        _pinned_constants()
         # Validate the record and the capacity qword before any
         # mutation: a refused spelling grows nothing and appends
         # nothing.
@@ -163,6 +194,7 @@ def build_dboptions_configurable() -> GroupVector:
     The vector starts empty (begin=end=capacity-end=0), so both calls
     take the growth path.
     """
+    _pinned_constants()
     vec = GroupVector()
     vec.register("MutableDBOptions", 0x20, MUTABLE_MAP, MUTABLE_ENTRIES)
     vec.register("ImmutableDBOptions", 0x98, IMMUTABLE_MAP, IMMUTABLE_ENTRIES)
