@@ -1,0 +1,27 @@
+$ python3 research/work-items/RE-001-node115-foundation-seqmap-debug-direct/verify.py
+rebuilt twice with identical bodies: 1 distinct functions
+packet: RE-001-node115-foundation-seqmap-debug-direct
+functions: 2
+bytes: 264
+relocation_fields: 14
+compared_bytes: 208
+fields_reaching_a_function: 12
+destinations_inside_packet: 0
+rebuilt_callee_equals_destination: 2
+rebuilt_callee_differs: 6
+rejected_byte_flips: 208
+rejected_shifts: 2
+PASS
+$ python3 research/work-items/RE-001-node115-foundation-seqmap-debug-direct/verify.py --static
+packet: RE-001-node115-foundation-seqmap-debug-direct
+functions: 2
+bytes: 264
+relocation_fields: 14
+compared_bytes: 208
+fields_reaching_a_function: 12
+destinations_inside_packet: 0
+rebuilt_callee_equals_destination: 2
+rebuilt_callee_differs: 6
+rejected_byte_flips: 208
+rejected_shifts: 2
+PASS
