@@ -1,0 +1,77 @@
+repository HEAD 5a4100a126 (origin/main at analysis time), 2026-12-22
+$ python3 research/work-items/RE-001-node115-rust-std-lead-routing/route.py | cut -f6 | sort | uniq -c | sort -rn
+     39 component:foundation
+     14 mixed
+     13 unresolved
+      9 component:action-dispatch
+      8 sysroot
+      5 window:foundation/vendored-crates
+      5 component:node-runtime
+      4 component:l1-shared
+      4 component:abci
+      3 crate:rayon_core
+      3 component:consensus
+      2 window:abci
+      2 component:risk
+      2 component:fees
+      2 component:evm-rpc
+      2 component:evm
+      2 component:dex-registry
+      2 component:assets
+      1 window:evm
+      1 route
+      1 crate:tokio
+      1 component:transport
+      1 component:storage
+      1 component:exchange
+      1 component:bridge
+$ awk bytes per route (routes.tsv)
+196809 total
+62921 component:foundation
+25456 mixed
+19350 unresolved
+18741 component:action-dispatch
+14564 component:abci
+8604 component:assets
+7740 sysroot
+6251 component:l1-shared
+5622 window:foundation/vendored-crates
+4904 component:risk
+4118 window:abci
+3750 component:node-runtime
+2600 component:evm
+2465 component:evm-rpc
+2194 window:evm
+2059 component:bridge
+1473 component:consensus
+1271 crate:rayon_core
+1260 component:fees
+470 component:dex-registry
+317 component:transport
+231 component:storage
+224 crate:tokio
+224 component:exchange
+$ python3 research/work-items/RE-001-node115-rust-std-lead-routing/route.py --check
+routes.tsv ok: 127 leads, binary-derived columns equal, 0 routes changed since commit
+$ category totals: component:* and window:<first-party> = comp; crate:* and window:*/vendored-crates = vend
+comp 83 137146
+mixed 14 25456
+sysroot 8 7740
+unresolved 13 19350
+vend 9 7117
+$ unresolved leads with a data slot
+12
+$ hand checks (callers.py-equivalent rel32 scan)
+0x1717300	1232	callers-dependency	2	0	window:foundation/vendored-crates	all 2 owned callers within depth 4
+0x2bee670	235	library-location	1	0	component:dex-registry	all 1 owned callers within depth 4
+0x54c9a90	235	library-location	1	0	component:dex-registry	all 1 owned callers within depth 4
+$ python3 research/work-items/RE-001-node115-rust-std-lead-routing/route.py --callers 0x2bee670 0x54c9a90 0x1717300 0x2343d20
+0x2bee670 0x28cf299 in 0x28cd7a0 45860 component:dex-registry inlined-location
+0x2bee670 data slots 0
+0x54c9a90 0x538e830 in 0x538cd30 44573 component:dex-registry inlined-location
+0x54c9a90 data slots 0
+0x1717300 0x17575c5 in 0x17575a0 77 sysroot:std registered-symbol
+0x1717300 0x17578c5 in 0x17578a0 77 sysroot:std registered-symbol
+0x1717300 data slots 0
+0x2343d20 0x2cfd289 in 0x2cfd240 368 component:foundation registered-component
+0x2343d20 data slots 0
