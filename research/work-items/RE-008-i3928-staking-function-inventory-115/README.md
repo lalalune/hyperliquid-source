@@ -37,17 +37,28 @@ Locations of other crates and would otherwise not be counted at all.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 745 | 1,029,713 | 741 (334 raw-equal), 960,830 B |
+| A registered | 679 | 1,005,446 | 674 (252 raw-equal), 935,979 B |
 | B own-location | 1 | 3,409 | 0 |
-| M mapped-closure | 7 | 21,698 | 0 |
+| M mapped-closure | 5 | 19,794 | 0 |
 | T derive-twin | 2 | 45,148 | 0 |
-| C private callee | 11 | 13,515 | 0 |
+| C private callee | 9 | 11,105 | 0 |
 | P api | 1 | 3,480 | 0 |
-| **Counted** | **767** | **1,116,963** | **741** |
-| library, only staking callers | 5 | 7,194 | not counted |
+| **Counted** | **697** | **1,088,382** | **674** |
+| library, only staking callers | 5 | 9,429 | not counted |
 | open | 2 | 2,483 | not counted |
 
-`total_function_windows` for staking is 767. Rerun of 2026-12-22 on main 30cf03250a: five windows registered as staking by
+`total_function_windows` for staking is 697. Rerun of 2026-12-23 on main df9ae0852a plus a local `make catalogue`:
+82 A rows left the inventory because b7c336cb98 (action-wire lead, #3912) moved 172 action payload field visitors,
+among them the staking action payload visitors (`GovVoteAction`, `CDeposit` and others in `fp-staking.json`), to
+action-wire. That owner fix is accepted here: they are serde impls of action types, not staking state. All 82 were
+raw-equal, so raw-equal falls from 334 to 252. Eleven windows newly registered as staking by others joined A
+(`0x2754580`, `0x36908d0`, `0x36c6ba0`, `0x36c7110`, `0x36c74d0`, `0x3be6b90`, `0x422e0f0`, `0x4d97d30`,
+`0x4d98410`, `0x5612de0`, plus `0x3be68f0`, formerly a library row), and five counted rows moved into A when they were
+registered (`0x3c374e0` and `0x3c3ae00` from M; `0x3d5dfb0`, `0x3d6e9d0` and `0x3daca10` from C). New rows outside A:
+`0x4351520` (C, counted; its note names caller `0x422e0f0`) and `0x2236e50` (rmp-serde, library, not counted). Owner review: 115 rows, 114 keep,
+one open: `0x422e0f0` `has_bridge_quorum` is registered as staking but the owners table names bridge (registered claim);
+it stays where it is until the bridge lead settles it. None of the 16 new A rows is raw-equal in the
+catalogue (15 compared). Earlier, 767. Rerun of 2026-12-22 on main 30cf03250a: five windows registered as staking by
 staking-p01 joined A (`0x3be64e0`, `0x3be66e0` epoch_values MessagePack writers; `0x5aeafe0`, `0x5aeb300` epoch_values
 pretty JSON serializers, the first previously a library row; `0x5363c20` user_to_staking_link2 pretty JSON field). Two
 library map writers they call (`0x4159450` rmp-serde, `0x50830b0` serde_json) joined the uncounted library rows. Owner

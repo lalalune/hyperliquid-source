@@ -11,13 +11,13 @@
 
 ## Question
 
-The function inventory (RE-008-i3928-staking-function-inventory-115, 767 counted rows) fixes the staking
-denominator. Identity needs the unwind data of those functions too. How many of the 767 have an .eh_frame
+The function inventory (RE-008-i3928-staking-function-inventory-115, 697 counted rows since its 2026-12-23 rerun) fixes the staking
+denominator. Identity needs the unwind data of those functions too. How many of the 697 have an .eh_frame
 record (FDE, CIE, personality) and exception table equal to a compiled function, and what is open?
 
 ## Method
 
-1. Join the 767 counted rows (sets A, B, C, M, P, T) with the bulk ledger
+1. Join the 697 counted rows (sets A, B, C, M, P, T) with the bulk ledger
    RE-002-node115-unwind-comparison/results.tsv and its open.tsv, and with the supplement
    RE-002-i11364-build-variants/results.tsv.
 2. For rows those files lack or leave open, collect the packets that registered them
@@ -42,40 +42,49 @@ record (FDE, CIE, personality) and exception table equal to a compiled function,
    record has the same compared fields as its source and the source record is equal. No row needed this rule
    in this run: every open copy's source is open too.
 
-## Result (767 counted rows)
+## Result (697 counted rows)
 
 | Source | Result | Rows |
 | --- | --- | ---: |
-| bulk ledger | equal | 454 |
+| bulk ledger | equal | 373 |
 | bulk ledger | padding (end-of-object DW_CFA_nop only) | 4 |
 | build-variants supplement | equal | 31 |
-| **this packet (new)** | **equal** | **200** |
+| **this packet (new)** | **equal** | **204** |
 | this packet (new) | padding | 20 |
 | bulk open.tsv, no new binding | not-built | 33 |
-| no compiled binding | - | 3 |
-| not a compared window over one complete FDE | - | 22 |
+| no compiled binding | - | 8 |
+| not a compared window over one complete FDE | - | 24 |
 
-685 of 767 rows (912,713 of 1,116,963 code bytes) have an equal unwind record; 24 more differ only by
-end-of-object padding; no row differs otherwise. New in this packet: 200 equal and 20 padding. One row needed a build variant: 0x3c35fe0 (expire,
+608 of 697 rows (879,197 of 1,088,382 code bytes) have an equal unwind record; 24 more differ only by
+end-of-object padding; no row differs otherwise. New in this packet: 204 equal and 20 padding. One row needed a build variant: 0x3c35fe0 (expire,
 RE-008-node115-staking-identity-batch-21) has equal code but its first call-site range starts at +434 in #115
 and at +466 in the probe build, because the probe stub for its callee 0x3689390 (Tracker::take, called at +453)
 only calls black_box and LLVM marks it nounwind. capture/variant_b21.py gives the stub a panic path that never
 runs; the code still compares 2893/2893 and the record is then equal (inference: 0x3689390 may unwind in #115). 115 of the new equal rows come from crate and probe builds (largest:
 RE-008-i3928-stake-writers-115 36, RE-002-node115-trading-state-encoders harness 33,
-RE-008-node115-staking-record-writers harness 20) and 85 from the captured packet builds. Each new equal row
+RE-008-node115-staking-record-writers harness 20) and 89 from the captured packet builds. Each new equal row
 stores the compiled record digest, which equals the node record digest (results.tsv columns node_record,
 compiled_record, harness, symbol).
 
-Open (observation; 36 rows besides the 22 below):
+Open (observation; 41 rows besides the 24 below):
 
 - 24 rows of RE-009-i3928-staking-relocations-wave2-115 and 3 exact copies of
-  RE-001-node115-exact-copy-registration: placed bodies, no compiled harness in their packets.
-- 0x4225b80, registered by no packet.
+  RE-001-node115-exact-copy-registration (2 not-built, 1 no binding): placed bodies, no compiled harness in
+  their packets.
 - 5 of RE-008-alt-serializer-abi/-reserve and 1 of RE-002-node115-vendored-p16-json-readers (replay.py
   compiles nothing or refuses: 'every function is built'), 1 each of RE-008-staking-byte-sequences and
-  RE-008-staking-json-state.
-- 22 rows have no compared window over one complete FDE: 18 uncompared inventory functions and 4 registered
-  windows that do not span their FDE.
+  RE-008-staking-json-state; 1 not-built row registered by no packet.
+- 5 rows that joined the inventory on 2026-12-23 and have no compiled binding in the ledger yet: 0x36908d0
+  (RE-009-i3923-staking-epoch-vote-fallible-rmp-115), 0x36c7110 (RE-004-p15-validator-state-writer), 0x36c74d0
+  (RE-004-i3908-p02g-order-core-pretty), 0x4d97d30 and 0x4d98410 (RE-008-i3928-staking-proposal-writers-115).
+- 24 rows have no compared window over one complete FDE: uncompared inventory functions and registered windows
+  that do not span their FDE (new on 2026-12-23: 0x3d5dfb0, 0x4351520, 0x5612de0).
+
+Eighth pass (2026-12-23): the inventory lost 82 rows to action-wire (b7c336cb98 moved the action payload field
+visitors); all 82 were bulk-equal. Twelve rows are new to the inventory: 4 equal from this packet's ledger, 1
+bulk-equal, 5 without a compiled binding and 2 not compared over one FDE. The five rows that moved from M or C
+into A keep their earlier results. The headline goes from 685 of 767 to 608 of 697 (685 - 82 + 5). Same
+ledger, no new builds (offline.log, eighth pass).
 
 ## Reproduce
 
