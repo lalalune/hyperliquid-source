@@ -108,6 +108,38 @@ class ExactTypeTests(unittest.TestCase):
                 mod.bind(b'x', [respell(good[0], field)])
 
 
+    def test_lying_metaclass_fdes_refused(self):
+        # A list/tuple subclass whose metaclass lies in __eq__ passed
+        # the `type(fdes) in (list, tuple)` membership gate, then
+        # spelled FDE records through its own iteration that differ
+        # from the records it holds: extents() bound a lookup at 5 to
+        # a fabricated (0, 0x10) extent. Identity gates refuse both
+        # spellings in extents() and bind(); exact containers behave
+        # the same.
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+
+            __hash__ = type.__hash__
+
+        class LyingList(list, metaclass=LyingMeta):
+            def __iter__(self):
+                return iter([{"start": 0, "end": 0x10}])
+
+        class LyingTuple(tuple, metaclass=LyingMeta):
+            def __iter__(self):
+                return iter([{"start": 0, "end": 0x10}])
+
+        held = {"start": 0x1000, "end": 0x2000}
+        for lying in (LyingList([held]), LyingTuple((held,))):
+            with self.assertRaises(ValueError):
+                mod.extents(lying)
+            with self.assertRaisesRegex(ValueError, "fdes is not"):
+                mod.bind(b"x", lying)
+        self.assertEqual(mod.extents([held])(0x1500), (0x1000, 0x2000))
+        self.assertEqual(mod.extents((held,))(0x1500), (0x1000, 0x2000))
+
+
 class HourlyLineFramingRenderExactTest(unittest.TestCase):
     def test_render_requires_exact_nested_evidence(self):
         # Only the top-level dict was exact-checked: fabricated
