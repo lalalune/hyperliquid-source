@@ -17,6 +17,7 @@ PACKET = Path(__file__).absolute().parent
 ROOT = PACKET.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 import accept4_source115 as static
+from byte_progress import load_registry
 spec = importlib.util.spec_from_file_location('accept4_compare', PACKET / 'compare_source.py')
 comparison = importlib.util.module_from_spec(spec); spec.loader.exec_module(comparison)
 need, sha = static.need, static.sha
@@ -86,8 +87,19 @@ def object_controls(raw):
 
 
 def registry_checks(expected):
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
-    rows = [r for r in registry['windows'] if r['id'] == 'node115-mio-accept4']
+    registry = load_registry(ROOT)
+    owners = [r for r in registry['windows'] if r['target'] == 'node115' and
+              r['start'] < 0x475b154 and 0x475b050 < r['end']]
+    need(len(owners) == 1, 'one current owner of the accept interval')
+    owner = owners[0]
+    need((owner['start'], owner['end']) == (0x475b050, 0x475b154) and
+         owner['target_body_sha256'] == expected['target_body_sha256'], 'current owner full target')
+    # node115-vendor-475b050 now owns the interval; this comparison stays in its prior_candidate chain.
+    rows, row = [], owner
+    while row:
+        if row['id'] == 'node115-mio-accept4':
+            rows.append(row)
+        row = row.get('prior_candidate')
     need(len(rows) == 1, 'one selected accept interval')
     row = rows[0]
     need(row['target'] == 'node115' and row['component'] == 'transport' and row['dependency'] == 'mio',

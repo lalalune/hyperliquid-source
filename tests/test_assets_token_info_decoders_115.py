@@ -41,12 +41,22 @@ class TokenInfoDecoders115(unittest.TestCase):
         self.assertEqual(defaulted, ['annotation'])
 
     def test_credited_once(self):
+        # Other packets match these same five extents and hold the credit in the
+        # shards named here, so this packet's own shard stays out of the registry.
         sys.path.insert(0, str(ROOT / 'tools'))
         import byte_progress
+        owners = {0x18039c0: 'node115-bytes-visit-seq-perpmeta-18039c0',
+                  0x1805380: 'node115-re004-token-info-rmp-1805380',
+                  0x2f89c10: 'node115-re004-token-info-rmp-2f89c10',
+                  0x30e94a0: 'node115-bytes-visit-seq-perpmeta-30e94a0',
+                  0x4be2cc0: 'node115-re004-perp-meta-rmp-4be2cc0'}
         rows = byte_progress.load_registry(ROOT, 'research/byte-windows.json')['windows']
-        for w in json.loads((PKT / 'census.json').read_text())['windows']:
-            found = [r['id'] for r in rows if r.get('target') == 'node115' and r['start'] < w['end'] and w['start'] < r['end']]
-            self.assertEqual(found, [f"node115-re004-tokdec-{w['start']:x}"])
+        windows = json.loads((PKT / 'census.json').read_text())['windows']
+        self.assertEqual({w['start'] for w in windows}, set(owners))
+        for w in windows:
+            found = [(r['id'], r['start'], r['end'], r['component'], r['target_body_sha256']) for r in rows
+                     if r.get('target') == 'node115' and r['start'] < w['end'] and w['start'] < r['end']]
+            self.assertEqual(found, [(owners[w['start']], w['start'], w['end'], 'assets', w['target_body_sha256'])])
 
 
 if __name__ == '__main__':

@@ -16,11 +16,14 @@ def registered():
     return {w["id"]: w for w in load_registry(ROOT)["windows"] if w["id"] in ids}
 
 if sys.argv[1] == "--apply":
+    fix = {r["id"]: r for r in rows}
     files = [ROOT / "research/byte-windows.json", *sorted((ROOT / "research/byte-windows").glob("*.json"))]
     for f in files:
-        text = old = f.read_text()
-        for r in rows: text = text.replace(json.dumps(r["old_label"]), json.dumps(r["label"]))
-        if text != old: f.write_text(text)
+        text = f.read_text(); data = json.loads(text); changed = False
+        for w in data.get("windows", []):  # by id: two windows may share one old label
+            r = fix.get(w["id"])
+            if r and w["label"] == r["old_label"]: w["label"] = r["label"]; changed = True
+        if changed: f.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
     print("applied", len(rows))
 elif sys.argv[1] == "--check":
     cur = registered(); wrong = [r["id"] for r in rows if r["id"] in cur and cur[r["id"]]["label"] == r["old_label"]]
