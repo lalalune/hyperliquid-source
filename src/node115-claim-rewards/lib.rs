@@ -128,3 +128,6 @@ pub fn event_quantity((key, amount): (u64, u64), metadata: &[Metadata]) -> Resul
     let token = metadata.get(key as usize).ok_or(Fault::MissingMetadata)?;
     Ok(amount as f64 / EVENT_SCALES[token.width as usize])
 }
+
+mod label;
+pub use label::{LabelContext, TokenLabel, event_label};
