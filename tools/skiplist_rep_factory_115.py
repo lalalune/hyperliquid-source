@@ -60,9 +60,9 @@ The pinned behaviour, end to end:
     pair 0x5f10180/0x5f10d00 with the member dtor 0x605cc30 is
     merged ground (PR #2133).
   * The +0x80 header (init 0x605e810) is {ptr, 0, u16 0}; the
-    huge-page align helper 0x605cfa0 returns 0x1000 outside
-    (0x1000, 0x1000 + 0x7ffff000) and otherwise rounds its argument
-    up to a 16-byte boundary.
+    huge-page align helper 0x605cfa0 clamps its argument to
+    0x1000..0x80000000 and otherwise rounds it up to a 16-byte
+    boundary.
 """
 
 # --- Constants pinned from the binary -------------------------------------
@@ -301,11 +301,14 @@ class ArenaAllocator:
 # --- Pinned functions -------------------------------------------------------
 
 def huge_align(value):
-    """0x605cfa0: 0x1000 when value <= 0x1000 or value >=
-    0x1000 + 0x7ffff000, else value rounded up to a 16-byte
-    boundary (unchanged when already 16-aligned)."""
-    if value <= 0x1000 or value >= 0x1000 + 0x7FFFF000:
+    """0x605cfa0: value clamped to 0x1000..0x80000000 and
+    rounded up to a 16-byte boundary. The upper bound is
+    0x1000 + 0x7ffff000, added to rax at 0x605cfb8 before
+    the compare and return."""
+    if value <= 0x1000:
         return 0x1000
+    if value >= 0x1000 + 0x7FFFF000:
+        return 0x80000000
     if value % 16 == 0:
         return value
     return (value & ~0xF) + 0x10

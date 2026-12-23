@@ -133,7 +133,7 @@ for the destination and once for the subobject).
 - What the singleton records A and B represent, and what `B+0x10`
   (unwritten on the init path) holds after later use.
 - Why the destination keeps both a `+0x20` view and a `+0x28` owner for the
-  same object (aliasing inference above, not proven).
+  same object.
 - The callers' argument values at the 7 call sites (not traced here).
 
 ## Evidence

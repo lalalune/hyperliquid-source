@@ -33,9 +33,9 @@ def test_huge_align():
     check(m.huge_align(0x1001) == 0x1010, "align 0x1001 -> 0x1010")
     check(m.huge_align(0x1010) == 0x1010, "align 0x1010 stays")
     check(m.huge_align(0x101F) == 0x1020, "align 0x101f -> 0x1020")
-    check(m.huge_align(0x7FFFF000 + 0x1000) == 0x1000,
-          "align huge -> 0x1000")
-    check(m.huge_align(0x80000000) == 0x1000, "align 2GiB -> 0x1000")
+    check(m.huge_align(0x7FFFFFFF) == 0x80000000,
+          "align below 2GiB rounds up")
+    check(m.huge_align(0x80000001) == 0x80000000, "align above 2GiB -> 2GiB")
 
 
 def test_shard_bits_and_block_size():
