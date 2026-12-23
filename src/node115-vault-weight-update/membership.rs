@@ -401,6 +401,25 @@ impl Movement {
         spare: &[u64],
         overflow: impl FnOnce(i64, u64),
     ) -> Option<bool> {
+        self.apply_indexed_growing(ledger, rows, table, nodes, spare, |_| None, overflow)
+    }
+
+    /// As apply_indexed, with modeled row allocation at 0x3ec85fc.
+    /// The callback maps a requested byte size to a synthetic base address
+    /// or None on failure. Supply detached rows with the old prefix intact
+    /// and room for the granted capacity. No index reallocation is modeled.
+    /// Rejection leaves buffers unchanged, but may consume callback results.
+    #[allow(clippy::too_many_arguments)]
+    pub fn apply_indexed_growing(
+        self,
+        ledger: &mut [u8],
+        rows: &mut [u8],
+        table: &mut [u8],
+        nodes: &mut BTreeMap<u64, Vec<u8>>,
+        spare: &[u64],
+        mut allocate: impl FnMut(usize) -> Option<u64>,
+        overflow: impl FnOnce(i64, u64),
+    ) -> Option<bool> {
         let (Self::Credit(key, units) | Self::Debit(key, units)) = self;
         let amount = i64::try_from(units).ok()?;
         ledger.get(..0x140)?;
@@ -410,9 +429,10 @@ impl Movement {
             return self.apply_occupied(ledger, rows, index, nodes, spare, overflow);
         }
         let n = pointer(ledger, 0x70);
-        if n != pointer(ledger, 0x90) || n >= pointer(ledger, 0x60) {
+        if n != pointer(ledger, 0x90) || n > pointer(ledger, 0x60) {
             return None;
         }
+        let storage = rows.len();
         let row = rows
             .get_mut((n as usize).checked_mul(152)?..)?
             .get_mut(..152)?;
@@ -420,8 +440,35 @@ impl Movement {
         let (indices, ctrl) = table.split_at_mut((mask + 1) * 8);
         let slot = insertion_slot(ctrl, mask, hash)?;
         let growth = pointer(ledger, 0x88).checked_sub(u64::from(ctrl[slot] & 1))?;
+        let growth_result = if n == pointer(ledger, 0x60) {
+            let len = n as usize;
+            let limit = (isize::MAX as usize) / 152;
+            if len >= limit {
+                return None;
+            }
+            let preferred = (2 * len).min(limit);
+            let mut request = |count: usize| {
+                allocate(count * 152)
+                    .filter(|&addr| addr != 0)
+                    .map(|addr| (count, addr))
+            };
+            let result = (preferred > len + 1)
+                .then(|| request(preferred))
+                .flatten()
+                .or_else(|| request(len + 1))?;
+            if result.0 * 152 > storage {
+                return None;
+            }
+            Some(result)
+        } else {
+            None
+        };
         let inserted = self.insert_membership(ledger, nodes, spare)?;
 
+        if let Some((capacity, base)) = growth_result {
+            ledger[0x60..0x68].copy_from_slice(&capacity.to_le_bytes());
+            ledger[0x68..0x70].copy_from_slice(&base.to_le_bytes());
+        }
         let offset = (mask - slot) * 8;
         indices[offset..offset + 8].copy_from_slice(&n.to_le_bytes());
         let tag = (hash >> 57) as u8;

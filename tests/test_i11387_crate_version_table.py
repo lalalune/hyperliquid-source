@@ -21,14 +21,16 @@ class I11387CrateVersionTableTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
         self.assertIn("PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", proc.stdout)
         self.assertIn("REJECTED hyper 0x2e2f00c flipped from ChunkedState::Size(1) to Start(0)", proc.stdout)
+        self.assertIn("REJECTED want 0x5d0df80 flipped byte in Giver::poll_want", proc.stdout)
+        self.assertIn("REJECTED k256 0x64f3cd8 flipped byte in GEN_LOOKUP_TABLE", proc.stdout)
         self.assertIn("131/131 directories", proc.stdout)
 
     def test_table_invariants_and_manifest(self):
         table = json.loads((WORK / "table.json").read_text())
         self.assertEqual(table["directories"], 131)
         self.assertEqual(table["summary"]["unknown"], 0)
-        self.assertEqual(table["summary"]["exact"], 78)
-        self.assertEqual(table["summary"]["range"], 53)
+        self.assertEqual(table["summary"]["exact"], 79)
+        self.assertEqual(table["summary"]["range"], 52)
         self.assertGreaterEqual(table["summary"]["total_published_releases_scored"], 7269)
 
         by_dir = {r["directory"]: r for r in table["rows"]}
@@ -48,6 +50,13 @@ class I11387CrateVersionTableTest(unittest.TestCase):
         ):
             self.assertEqual(by_dir[revm_crate]["versions"], ["41.0.0"], revm_crate)
         self.assertNotIn("1.0.149", by_dir["serde_json"]["versions"])
+        self.assertEqual(by_dir["sec1"]["versions"], ["0.7.3"])
+        self.assertEqual(by_dir["primitive-types"]["versions"], ["0.12.1", "0.12.2"])
+        self.assertEqual(by_dir["want"]["versions"], ["0.3.1", "0.3.2"])
+        self.assertEqual(by_dir["want"]["range_resolution"]["classification"], "proven_indistinguishable_on_linux_x86_64")
+        self.assertIn("precomputed-tables", by_dir["k256"]["features"]["evidenced"])
+        self.assertEqual(table["summary"]["range_proven_indistinguishable"], 18)
+        self.assertEqual(table["summary"]["range_open_code_diff"], 34)
         self.assertIn("net", by_dir["tokio"]["features"]["evidenced"])
         self.assertEqual(by_dir["tokio"]["features"]["closure"], "unrecovered")
         self.assertEqual(

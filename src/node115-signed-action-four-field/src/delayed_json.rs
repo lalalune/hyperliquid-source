@@ -1166,3 +1166,61 @@ fn skipped_string_resumes_at_map_separator() {
         Err(EnvelopeError::Object(ObjectError::Duplicate(Field::Id)))
     );
 }
+
+/// Scalar paths of the ignored-value reader at 0x1d75560. Return None
+/// only for an array or object, which needs the separate container stack.
+/// A successful width includes leading whitespace but excludes separators.
+pub fn skip_ignored_scalar(input: &[u8]) -> Option<Result<usize, Syntax>> {
+    let token = skip_space(input);
+    let word: &[u8] = match token.first() {
+        Some(b'[' | b'{') => return None,
+        Some(b'"') => return skip_ignored_string(input),
+        Some(b'-' | b'0'..=b'9') => return skip_ignored_number(input),
+        Some(b'n') => b"null",
+        Some(b't') => b"true",
+        Some(b'f') => b"false",
+        None => return Some(Err(Syntax::EofInValue)),
+        _ => return Some(Err(Syntax::ExpectedValue)),
+    };
+    Some(if token.starts_with(word) {
+        Ok(input.len() - token.len() + word.len())
+    } else if word.starts_with(token) {
+        Err(Syntax::EofInValue)
+    } else {
+        Err(Syntax::ExpectedIdent)
+    })
+}
+
+#[test]
+fn ignored_scalar_boundaries() {
+    assert_eq!(skip_ignored_scalar(b" trueX"), Some(Ok(5)));
+    assert_eq!(skip_ignored_scalar(b" \n"), Some(Err(Syntax::EofInValue)));
+    assert_eq!(skip_ignored_scalar(b"fals"), Some(Err(Syntax::EofInValue)));
+    assert_eq!(
+        skip_ignored_scalar(b"nu,"),
+        Some(Err(Syntax::ExpectedIdent))
+    );
+    assert_eq!(
+        skip_ignored_scalar(b"NaN"),
+        Some(Err(Syntax::ExpectedValue))
+    );
+    assert_eq!(skip_ignored_scalar(b" ["), None);
+    assert_eq!(skip_ignored_scalar(b"{"), None);
+}
+
+#[test]
+fn repeated_unknown_scalars_resume_at_known_key() {
+    let result = read_delayed(
+        br#"{"id":1,"x":null,"x": false,"x":"\udc00","x":1e999,"x":true,"id"}"#,
+        None,
+        |field, s, _| match field {
+            Some(Field::Id) => Ok(1),
+            None => skip_ignored_scalar(s).unwrap(),
+            _ => unreachable!(),
+        },
+    );
+    assert_eq!(
+        result,
+        Err(EnvelopeError::Object(ObjectError::Duplicate(Field::Id)))
+    );
+}

@@ -63,3 +63,43 @@ across this caller boundary. PR #18084 addresses callback order only.
 No claim of real malformed input, general caller acceptance, Rust equivalence,
 new byte registration or full gate. Next compare the child false edge
 after a reader rejection with the successful null result.
+
+## Reader rejection at 37c0823d84a5cc8d271657781633af036a6c99c7
+
+RE-001 #18083. Same target and tools. Keep the same singleton, clear
+M+0xc0 and use the three reader failures from ../re001-18083-reader
+with width 1, 2, 4 or 8 and a normal report return preserving status.
+Run from root. reject.py replays consume.py and its reader dependencies.
+The log adds two complete FDE bounds and the selected route after the call.
+
+```sh
+p=research/work-items/RE-014-memtable-iterator-step-fill-115/re001-18083-merge-consumer
+python3 -B "$p/reject.py" | diff -u "$p/reject.log" -
+python3 -B "$p/../re001-18083-buffer-dispatch/events.py"
+python3 -B tests/test_memtable_iterator_step_fill_115.py
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+The child returns zero at 0x5f088b7 without the provider getter.
+0x617d884 falls through. The +0x68 slot at 0x64cc6b0 selects
+0x5f05680 with stack output and child in RSI. It copies six bytes
+from child+0x68 as 4+2. With low byte 2 and clear merge status the
+caller copies them as 2+4 to M+0xb8. The nonnull detail takes two
+calls to 0x61cf610, first to create the temporary, then to populate
+M+0xc0. Each requests strlen+1 and passes this as both bounds to
+__strncpy_chk. Assume successful allocations and ordinary PLT semantics.
+The temporary is deleted once at 0x617d8b9.
+
+The computed count one skips replacement. Equal endpoints select
+0x617da60 and decrement M+0xd0 to zero. The empty path through
+0x617d140 skips the +0xb8 child probe. M+0xb0 receives zero and
+0x617d98a selects the false return without copying output.
+
+All three input details yield the logged allocation sizes under the
+same selected branches. Five instruction changes are rejected. The
+synchronized model now records default_buffer, with zero mismatches
+across nine event cases and 27 focused tests passing. The earlier
+exception difference for the width-zero overlong prefix remains.
+No gate or registration. Multiple children, existing error ownership
+and exceptional cleanup are outside scope. A remaining question is
+whether the same receiver combination is established at construction.

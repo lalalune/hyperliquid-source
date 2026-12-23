@@ -1,7 +1,7 @@
 {
  "directories": 131,
  "inputs": {
-  "research/work-items/RE-002-i11387-crate-version-table/published.json": "1ff104a3a3532d87821d0edc7715086f6bdb67b221fd0e9ee16d082e07ca31d8",
+  "research/work-items/RE-002-i11387-crate-version-table/published.json": "50675ae7dedc10b7c468ebb012dcba68127f888fb645ca89207b7342a05633e0",
   "research/work-items/RE-002-i11387-serde-release-bound/records.json": "b2106c42cde70df12d159a3df84e66d4b0c4cb9afca331c46b813bdc7f59b3f9",
   "research/work-items/RE-002-node115-data-objects/crate-releases.json": "3c6413ba1e84e8955e99dddd603d107cf488df00cfb47dbffe73fc3ac7ae90e5"
  },
@@ -5980,7 +5980,15 @@
    "crate": "k256",
    "directory": "k256",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "body_sha256": "0609d7118389f2086afa1ea564d1baaebdf2d68f58e9502036b14721d157e772",
+     "evidenced_feature": "precomputed-tables",
+     "gen_lookup_table_va": "0x64f3cd8..0x64fb8b0",
+     "init_fn_va": "0x2f265e0",
+     "init_reloc_va": "0x64fb8a8",
+     "meaning": "31,704-byte k256::arithmetic::mul::GEN_LOOKUP_TABLE in .data with Lazy initializer 0x2f265e0 proves precomputed-tables feature",
+     "size": 31704
+    },
     "descriptors": 70,
     "example": {
      "column": 13,
@@ -5996,12 +6004,16 @@
     "closure": "unrecovered",
     "declared_count": 19,
     "evidenced": [
-     "arithmetic"
+     "arithmetic",
+     "precomputed-tables"
     ],
     "witnesses": {
      "arithmetic": [
       "src/arithmetic/field/field_5x52.rs:128:18 (mod src/arithmetic)",
       "src/arithmetic/field/field_5x52.rs:131:18 (mod src/arithmetic)"
+     ],
+     "precomputed-tables": [
+      ".data 0x64f3cd8 (31,704 B k256::arithmetic::mul::GEN_LOOKUP_TABLE, R_X86_64_RELATIVE 0x64fb8a8 -> 0x2f265e0 precompute_gen_lookup_table)"
      ]
     }
    },
@@ -6998,6 +7010,7 @@
   },
   {
    "basis": [
+    "replayed_location_fit",
     "published_location_fit"
    ],
    "binary_excluded": {},
@@ -7043,9 +7056,18 @@
    "refinement_excluded": [],
    "refused_by": {},
    "replayed": {
-    "fits": [],
+    "fits": [
+     "0.2.12"
+    ],
     "sources_disagree": [],
-    "tested": {}
+    "tested": {
+     "0.2.12": {
+      "agreeing": 1,
+      "sources": [
+       "src/hl-node/vendor/native-tls-0.2.12"
+      ]
+     }
+    }
    },
    "status": "exact",
    "strength": "weak",
@@ -7310,6 +7332,7 @@
   },
   {
    "basis": [
+    "replayed_location_fit",
     "imported_location_fit",
     "published_location_fit"
    ],
@@ -7363,9 +7386,18 @@
    "refinement_excluded": [],
    "refused_by": {},
    "replayed": {
-    "fits": [],
+    "fits": [
+     "0.10.73"
+    ],
     "sources_disagree": [],
-    "tested": {}
+    "tested": {
+     "0.10.73": {
+      "agreeing": 9,
+      "sources": [
+       "src/hl-node/vendor/openssl-0.10.73"
+      ]
+     }
+    }
    },
    "status": "range",
    "strength": "positions",
@@ -7396,6 +7428,7 @@
   },
   {
    "basis": [
+    "replayed_location_fit",
     "published_location_fit",
     "dependency_requirement"
    ],
@@ -7488,9 +7521,18 @@
     ]
    },
    "replayed": {
-    "fits": [],
+    "fits": [
+     "0.9.109"
+    ],
     "sources_disagree": [],
-    "tested": {}
+    "tested": {
+     "0.9.109": {
+      "agreeing": 1,
+      "sources": [
+       "src/hl-node/vendor/openssl-sys-0.9.109"
+      ]
+     }
+    }
    },
    "status": "range",
    "strength": "weak",
@@ -7800,7 +7842,8 @@
    "basis": [
     "replayed_location_fit",
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "dependency_requirement"
    ],
    "binary_excluded": {},
    "crate": "primitive-types",
@@ -7844,10 +7887,16 @@
    },
    "range_resolution": {
     "classification": "open_code_diff",
-    "reason": "0.7.3, 0.12.1, 0.12.2 fit both Locations"
+    "reason": "0.7.3 excluded by ethabi 18.0.0 -> ethereum-types ^0.14 -> primitive-types ^0.12 and impl-serde 0.4.0; 0.12.1 vs 0.12.2 differ in U256::to_f64_lossy"
    },
-   "refinement_excluded": [],
-   "refused_by": {},
+   "refinement_excluded": [
+    "0.7.3"
+   ],
+   "refused_by": {
+    "0.7.3": [
+     "ethabi"
+    ]
+   },
    "replayed": {
     "fits": [
      "0.12.2"
@@ -7872,14 +7921,9 @@
     "0.12.2": {
      "archive_sha256": "0b34d9fd68ae0b74a41b21c03c2f62847aa0ffea044eee893b4c140b37e244e2",
      "vcs_sha1": "5bfb87dc1dccdf392f32c589b1d734a1cf814261"
-    },
-    "0.7.3": {
-     "archive_sha256": "7dd39dcacf71411ba488570da7bbc89b717225e46478b30ba99b92db6b149809",
-     "vcs_sha1": "b25b3bbc4171eb17081d9b38d1ed624a6a1df84a"
     }
    },
    "versions": [
-    "0.7.3",
     "0.12.1",
     "0.12.2"
    ]
@@ -9321,7 +9365,8 @@
   {
    "basis": [
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "dependency_requirement"
    ],
    "binary_excluded": {},
    "crate": "sec1",
@@ -9371,36 +9416,33 @@
     "index_sha256": "d967de2d63e00ba90efc5b881489911daf18cdb0b40b6b5487734c253d2dfcb1",
     "tested": 30
    },
-   "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "0.3.0-pre.4, 0.3.0, 0.7.3 fit the single Location"
+   "range_resolution": null,
+   "refinement_excluded": [
+    "0.3.0-pre.4",
+    "0.3.0"
+   ],
+   "refused_by": {
+    "0.3.0": [
+     "k256"
+    ],
+    "0.3.0-pre.4": [
+     "k256"
+    ]
    },
-   "refinement_excluded": [],
-   "refused_by": {},
    "replayed": {
     "fits": [],
     "sources_disagree": [],
     "tested": {}
    },
-   "status": "range",
+   "status": "exact",
    "strength": "weak",
    "version_provenance": {
-    "0.3.0": {
-     "archive_sha256": "3be24c1842290c45df0a7bf069e0c268a747ad05a192f2fd7dcfdbc1cba40928",
-     "vcs_sha1": "2e3a6ab6d9b3d541604711aadb9bc1d5f53abc02"
-    },
-    "0.3.0-pre.4": {
-     "archive_sha256": "0d00c76f7d9f461f9a12a1b67775709f4e1b214272923167195aeb6fc76e8a7a",
-     "vcs_sha1": "8ef2de161c478bf9a6ba7e9fd668c46c09214193"
-    },
     "0.7.3": {
      "archive_sha256": "d3e97a565f76233a6003f9f5c54be1d9c5bdfa3eccfb189469f11ec4901c47dc",
      "vcs_sha1": "c07eecfb9565ae5268ae484f9d6f5e913959c301"
     }
    },
    "versions": [
-    "0.3.0-pre.4",
-    "0.3.0",
     "0.7.3"
    ]
   },
@@ -11695,6 +11737,7 @@
   },
   {
    "basis": [
+    "replayed_location_fit",
     "imported_location_fit",
     "published_location_fit"
    ],
@@ -11740,9 +11783,18 @@
    "refinement_excluded": [],
    "refused_by": {},
    "replayed": {
-    "fits": [],
+    "fits": [
+     "0.3.1"
+    ],
     "sources_disagree": [],
-    "tested": {}
+    "tested": {
+     "0.3.1": {
+      "agreeing": 6,
+      "sources": [
+       "src/hl-node/vendor/tokio-native-tls-0.3.1"
+      ]
+     }
+    }
    },
    "status": "exact",
    "strength": "positions",
@@ -12118,13 +12170,21 @@
   {
    "basis": [
     "imported_location_fit",
-    "published_location_fit"
+    "published_location_fit",
+    "binary_code_or_data_witness"
    ],
-   "binary_excluded": {},
+   "binary_excluded": {
+    "0.3.0": "binary_witness:0x5d0df80:want_0.3.1+_Giver_poll_want_no_log_trace"
+   },
    "crate": "want",
    "directory": "want",
    "evidence": {
-    "binary_witness": null,
+    "binary_witness": {
+     "body_sha256": "e2681c5abdda1fb20b16bf62a96608660391bd71cd59a2ff7dd5d0884cbaec1c",
+     "linked_packet": "research/work-items/RE-002-node115-utf8-want-link/linked-comparison.json",
+     "meaning": "274-byte raw-equal want::Giver::poll_want (no log::trace!) and absence of want 0.3.0 trace literals exclude 0.3.0",
+     "poll_want_va": "0x5d0df80..0x5d0e092"
+    },
     "descriptors": 1,
     "example": {
      "column": 18,
@@ -12162,10 +12222,12 @@
     "tested": 12
    },
    "range_resolution": {
-    "classification": "open_code_diff",
-    "reason": "0.3.0..0.3.2 fit the single Location"
+    "classification": "proven_indistinguishable_on_linux_x86_64",
+    "reason": "0.3.0 excluded by raw-equal 274 B want::Giver::poll_want at 0x5d0df80 (no log::trace! calls/strings); 0.3.1 vs 0.3.2 differ only by adding #[inline] pub fn unwant(&mut self), uncalled by hyper 0.14.29"
    },
-   "refinement_excluded": [],
+   "refinement_excluded": [
+    "0.3.0"
+   ],
    "refused_by": {},
    "replayed": {
     "fits": [],
@@ -12175,10 +12237,6 @@
    "status": "range",
    "strength": "weak",
    "version_provenance": {
-    "0.3.0": {
-     "archive_sha256": "1ce8a968cb1cd110d136ff8b819a556d6fb6d919363c61534f6860c7eb172ba0",
-     "vcs_sha1": "13093a962ac4ea1a623c08f4ac726842cd422980"
-    },
     "0.3.1": {
      "archive_sha256": "bfa7760aed19e106de2c7c0b581b509f2f25d3dacaf737cb82ac61bc6d760b0e",
      "vcs_sha1": "6e65401c71fa55c75b6fb52f595a692ef3643939"
@@ -12189,7 +12247,6 @@
     }
    },
    "versions": [
-    "0.3.0",
     "0.3.1",
     "0.3.2"
    ]
@@ -12280,10 +12337,10 @@
  "rule": "a release fits when a token starts at every (file, line, column) of the directory's Location descriptors (RE-002-node115-data-objects/versions.py token_starts), counting a tab as one column or as four (published.py fits_line); scored exhaustively across all crates.io releases (7,269 total) and narrowed by offline-verified binary code/data witnesses and sparse-index dependency requirements",
  "schema_version": 2,
  "summary": {
-  "exact": 78,
-  "range": 53,
-  "range_open_code_diff": 36,
-  "range_proven_indistinguishable": 17,
+  "exact": 79,
+  "range": 52,
+  "range_open_code_diff": 34,
+  "range_proven_indistinguishable": 18,
   "total_published_releases_scored": 7269,
   "unknown": 0,
   "with_evidenced_features": 20

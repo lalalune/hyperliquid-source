@@ -49,5 +49,47 @@ The replay supplies pointer arithmetic from the indicated instructions and
 tracks only key moves. It assumes valid allocations, capacity for three keys,
 and normal helper returns preserving the snapshots. It checks branch targets,
 not helper internals, the long sort slot, allocator, relocation closure or a
-compiled Rust byte match. No new registration or acceptance gate. The next
-question is which absolute round residues expose the retained key.
+compiled Rust byte match. No new registration or acceptance gate. The following
+comparison locates the retained key in the full schedule.
+
+## Round selection across the two provider interfaces
+
+Comparison base 7bb7bb78073c74ed21684c4f9fab2effbd40270c. Run from root
+with GNU objdump 2.42, Rust 1.95.0 and the locked offline debug library.
+
+```sh
+bash "$d/rounds.sh" | diff -u "$d/rounds.log" -
+```
+
+The original case has keys [1;20], [2;20], [3;20] in that order, no jailed
+keys and extras 1 and 3. At threshold 1011 the adjusted weights are 0,
+6000, 10. From the event arithmetic in RE-008-proposer-selection-115/PROOF.md,
+direct event k has ideal coordinate (3k+1)/18000. Replacement event j has
+(3j+2)/30. Exactly 600j+400 direct events precede it. With three slots per
+earlier replacement its output starts at 603j+400, j=0..9. Reversing the
+member stakes gives j/10 and start 603j. At stakes [1011,990,1021] the
+direct denominator becomes 8910, giving start 300j+198. These rankings
+survive binary64 rounding. The denominators in each pair divide the larger,
+and the numerators on that grid differ by at least one (different residues
+modulo 3). All integer conversions are exact, and the reciprocal, product,
+division and fused addition on nonnegative values below 3 each contribute
+at most 2^-51 absolute error locally. Even scaling reciprocal error by
+6000 and allowing 1e-10 per coordinate leaves the minimum 1/18000 gap open.
+
+In every mixed case the first triple spends two positive counts. After
+pruning the zero row the remaining 27 picks use the sole positive row,
+leaving one count unused. Filtering early would change only the middle of
+the first triple. Both members exactly at threshold generate no replacement.
+The negative comparison models early filtering without building PR code.
+
+The selected round moves from RDX via R13 to stack+1d0. At 595dc35 the
+high-half test chooses DIV EBP or DIV RBP. Both reach 595e02e with the
+remainder in RDX. The scaled index at 595e045 selects 20 bytes copied to
+output+1 with tag 2e. Symbol offsets printed by objdump are incidental.
+rounds.log compares 18,060/18,060 positions over four schedules and 18
+rounds per provider, including the last representable occurrence of each
+mixed-case residue. Block queries use snapshot round zero. Round queries
+use the selection round against the same single snapshot. The harness
+checks reconstructed values only. Native FMA dispatch and complete callers
+remain conditional. A further question is whether each incoming consensus
+call site selects the current or next round for this same fixture.

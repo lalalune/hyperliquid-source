@@ -10095,12 +10095,16 @@
   "k256": {
    "declared_count": 19,
    "evidenced": [
-    "arithmetic"
+    "arithmetic",
+    "precomputed-tables"
    ],
    "witnesses": {
     "arithmetic": [
      "src/arithmetic/field/field_5x52.rs:128:18 (mod src/arithmetic)",
      "src/arithmetic/field/field_5x52.rs:131:18 (mod src/arithmetic)"
+    ],
+    "precomputed-tables": [
+     ".data 0x64f3cd8 (31,704 B k256::arithmetic::mul::GEN_LOOKUP_TABLE, R_X86_64_RELATIVE 0x64fb8a8 -> 0x2f265e0 precompute_gen_lookup_table)"
     ]
    }
   },
@@ -14740,6 +14744,35 @@
    "releases": {
     "0.12.1": "^0.4.0",
     "0.12.2": "^0.4.0"
+   }
+  },
+  {
+   "crate": "sec1",
+   "kind": "optional_present_in_graph",
+   "parent": "k256",
+   "releases": {
+    "0.13.3": "^0.7.1",
+    "0.13.4": "^0.7.1"
+   },
+   "via": "elliptic-curve ^0.13.8 (sole >=0.13.8 release 0.13.8 requires sec1 ^0.7.1)"
+  },
+  {
+   "crate": "primitive-types",
+   "kind": "required_by_parent",
+   "parent": "ethabi",
+   "releases": {
+    "18.0.0": "^0.12"
+   },
+   "via": "ethereum-types ^0.14.0 (0.14.0/0.14.1 both require primitive-types ^0.12)"
+  },
+  {
+   "crate": "impl-serde",
+   "kind": "parent_filtered_by_child",
+   "parent": "primitive-types",
+   "releases": {
+    "0.12.1": "^0.4.0",
+    "0.12.2": "^0.4.0",
+    "0.7.3": "^0.3.1"
    }
   }
  ],

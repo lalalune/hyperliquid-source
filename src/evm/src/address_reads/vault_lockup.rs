@@ -25,7 +25,7 @@ fn word(data: &[u8], at: usize) -> u64 {
 }
 
 impl<'a> Users<'a> {
-    fn find(
+    pub(super) fn find(
         &self,
         payload: &VaultPayload,
         key: &[u8; 20],

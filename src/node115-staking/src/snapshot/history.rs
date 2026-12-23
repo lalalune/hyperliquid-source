@@ -241,3 +241,42 @@ impl StakeHistory<super::membership::ExecutionStakeRow> {
         updates
     }
 }
+
+/// The first two vectors returned by 0x2af6580, both newest first.
+pub struct ExecutionBatch {
+    pub jailed: Vec<(u64, std::collections::BTreeSet<crate::Address>)>,
+    pub stakes: Vec<(u64, super::membership::ExecutionSigners)>,
+}
+
+impl StakeHistory<super::membership::ExecutionStakeRow> {
+    /// A single option selects full or incremental publication for both
+    /// histories. The two exclusive bounds are (jail round, stake round).
+    pub fn execution_batch(
+        &self,
+        jailed: &HistoryRows<std::collections::BTreeSet<crate::Address>>,
+        after: Option<(u64, u64)>,
+        state: &crate::ValidatorLifecycleState,
+        live: &crate::DelegationState,
+    ) -> ExecutionBatch {
+        // An empty jail set clears a previous snapshot and must be emitted.
+        let include = |round| after.is_none_or(|(bound, _)| round > bound);
+        let jailed = match jailed {
+            HistoryRows::Ring(rows) => rows
+                .iter()
+                .rev()
+                .take_while(|(key, _)| include(*key))
+                .cloned()
+                .collect(),
+            HistoryRows::Tree(rows) => rows
+                .iter()
+                .rev()
+                .take_while(|(key, _)| include(**key))
+                .map(|(&key, set)| (key, set.clone()))
+                .collect(),
+        };
+        ExecutionBatch {
+            jailed,
+            stakes: self.execution_updates(after.map(|(_, round)| round), state, live),
+        }
+    }
+}
