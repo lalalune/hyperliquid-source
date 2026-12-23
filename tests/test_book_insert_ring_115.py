@@ -219,7 +219,10 @@ class ExactTypeControls(unittest.TestCase):
         self.assertEqual(tool.tsv_cell("a\tb"), "a b")
         self.assertIsInstance(next(tool.lcg(1)), int)
         for fn, args in ((tool.to_float, (True,)), (tool.to_float, (Bits(1),)),
-                         (tool.to_float, (1.0,)), (tool.to_bits, (1,)),
+                         (tool.to_float, (1.0,)), (tool.to_float, (-1,)),
+                         (tool.to_float, (1 << 64,)),
+                         (tool.to_float, ((1 << 64) | 0x3FF0000000000000,)),
+                         (tool.to_bits, (1,)),
                          (tool.to_bits, (True,)), (tool.to_bits, (Value(1.0),)),
                          (tool.order_bytes, (True,)), (tool.order_bytes, (3.0,)),
                          (tool.ring_slot, (Bits(3),)), (tool.table, ((["a"],),)),
