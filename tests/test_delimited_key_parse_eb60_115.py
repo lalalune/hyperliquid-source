@@ -19,6 +19,7 @@ from delimited_key_parse_eb60_115 import (
     _parse_prefix_number,
     parse_delimited_key,
 )
+import delimited_key_parse_eb60_115 as _mod0645
 
 
 class DelimitedKeyParseTests(unittest.TestCase):
@@ -173,6 +174,62 @@ class DelimitedKeyParseTests(unittest.TestCase):
         self.assertEqual(parse_delimited_key("1K#k", 0), (1024, "k"))
         self.assertEqual(parse_delimited_key("1T#k", 0),
                          (1 << 40, "k"))
+
+
+class PinnedConstants0645Test(unittest.TestCase):
+    def test_pinned_constants_refused_0645(self):
+        # SENTINEL rebound spelled a reject as a real
+        # sequence, a narrowed MASK64 masked the bound
+        # and wrapped negation/suffix shifts at another
+        # width, _SUFFIX_SHIFTS rebound multiplied a
+        # suffix by another power, and _WHITESPACE
+        # rebound refused leading whitespace strtoull
+        # skips. The names could be rebound or deleted
+        # unchecked (the table itself is read-only, but
+        # the name was not).
+        names = ('MASK64', 'SENTINEL', '_SUFFIX_SHIFTS',
+                 '_WHITESPACE')
+        saved = {name: getattr(_mod0645, name) for name in names}
+        try:
+            for field in names:
+                setattr(_mod0645, field, object())
+                try:
+                    parse_delimited_key("12#key", 0)
+                except ValueError as exc:
+                    self.assertIn("not the pinned value",
+                                  str(exc), field)
+                else:
+                    self.fail("tampered %s accepted" % field)
+                finally:
+                    setattr(_mod0645, field, saved[field])
+            _mod0645._SUFFIX_SHIFTS = {"K": 0}
+            try:
+                parse_delimited_key("1K#k", 0)
+            except ValueError as exc:
+                self.assertIn("not the pinned value", str(exc))
+            else:
+                self.fail("rebound suffix table accepted")
+            finally:
+                _mod0645._SUFFIX_SHIFTS = saved['_SUFFIX_SHIFTS']
+            del _mod0645.SENTINEL
+            try:
+                parse_delimited_key("123", 0)
+            except ValueError as exc:
+                self.assertIn("not the pinned value", str(exc))
+            else:
+                self.fail("deleted SENTINEL accepted")
+        finally:
+            for name, value in saved.items():
+                setattr(_mod0645, name, value)
+        self.assertEqual(parse_delimited_key("123", 0),
+                         (SENTINEL, ""))
+        self.assertEqual(parse_delimited_key("5#k", 256),
+                         (SENTINEL, ""))
+        self.assertEqual(parse_delimited_key("-1#k", 0),
+                         (SENTINEL, "k"))
+        self.assertEqual(parse_delimited_key("1K#k", 0), (1024, "k"))
+        self.assertEqual(parse_delimited_key(" 12#key", 0),
+                         (12, "key"))
 
 
 if __name__ == "__main__":
