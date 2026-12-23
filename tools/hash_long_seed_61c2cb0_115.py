@@ -112,6 +112,17 @@ def _require_fields(*names):
         if name not in globals():
             raise ValueError("state is missing field %r" % name)
 
+
+def _pinned(name, expected):
+    # MASK64 is the qword width and PRIME32_1/PRIME64_1 the
+    # routine's multipliers: _require_fields refused deleted
+    # constants, but a rebound value still computed the secret,
+    # scramble and merge start at the wrong width/multiplier.
+    # Checked only where each is read.
+    if type(globals().get(name)) is not int or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 MASK64 = 0xFFFFFFFFFFFFFFFF
 PRIME32_1 = 0x9E3779B1
 PRIME64_1 = 0x9E3779B185EBCA87
@@ -247,6 +258,7 @@ def custom_secret(seed):
     plus the seed, odd qwords are the default secret minus
     the seed (all mod 2^64)."""
     _require_fields('DEFAULT_SECRET', 'MASK64', '_exact')
+    _pinned('MASK64', (1 << 64) - 1)
     seed = _exact(seed, "seed")
     out = []
     for i, word in enumerate(DEFAULT_SECRET):
@@ -288,6 +300,7 @@ def accumulate_512(acc, mem, data_addr, secret, secret_byte_offset):
     # mutating acc in place: the secret window (offset + 64 of
     # the 192-byte secret) and the 64-byte data stripe in mem.
     _require_fields('MASK64', '_acc_words', '_bytes_like', '_exact', '_rd64', '_secret64', '_secret_words')
+    _pinned('MASK64', (1 << 64) - 1)
     if type(acc) is not list:
         raise ValueError("accumulator must be a mutable list")
     words = _acc_words(acc)
@@ -318,6 +331,8 @@ def scramble_acc(acc, secret):
     value shifted right by 47, then multiply by
     PRIME32_1 (mod 2^64)."""
     _require_fields('MASK64', 'PRIME32_1', 'SCRAMBLE_SECRET_OFFSET', '_acc_words', '_secret64', '_secret_words')
+    _pinned('MASK64', (1 << 64) - 1)
+    _pinned('PRIME32_1', 0x9E3779B1)
     if type(acc) is not list:
         raise ValueError("accumulator must be a mutable list")
     words = _acc_words(acc)
@@ -332,6 +347,7 @@ def scramble_acc(acc, secret):
 
 def _fold64(a, b):
     _require_fields('MASK64', '_exact')
+    _pinned('MASK64', (1 << 64) - 1)
     product = _exact(a, "fold operand") * _exact(b, "fold operand")
     return ((product & MASK64) ^ (product >> 64)) & MASK64
 
@@ -344,6 +360,7 @@ def merge_accs(acc, secret_window, start):
     the contract function shared with the differential; the
     callee's own body is not claimed by the packet."""
     _require_fields('MASK64', '_acc_words', '_bytes_like', '_exact', '_fold64')
+    _pinned('MASK64', (1 << 64) - 1)
     acc = _acc_words(acc)
     secret_window = _bytes_like(secret_window, "secret window")
     if len(secret_window) != 64:
@@ -386,6 +403,8 @@ def hash_long_seed(mem, data, length, seed, env):
     length = _exact(length, "length")
     if seed == 0:
         return env.delegate(data, length)
+    _pinned('PRIME64_1', 0x9E3779B185EBCA87)
+    _pinned('MASK64', (1 << 64) - 1)
     # The accumulate arm reads [data, data+length); refuse a
     # stripe range outside mem before any block runs (a wrapped
     # negative length refuses here instead of looping).
