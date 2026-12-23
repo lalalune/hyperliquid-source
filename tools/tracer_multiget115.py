@@ -371,6 +371,13 @@ def build_multiget_payload(cf_ids, keys):
     cfids_payload = b""
     keys_payload = b""
     for cf_id, key in zip(cf_ids, keys):
+        # Exact int cf_id only, as with the key buffers below:
+        # put_fixed32 masks with &, so a bool spells cf 1 and an
+        # int subclass can mask its own value away through
+        # __and__, serializing a column family nobody named;
+        # a str crashes raw inside the mask.
+        if type(cf_id) is not int:
+            raise ValueError("cf_id must be an exact int")
         cfids_payload = put_fixed32(cfids_payload, cf_id)
         keys_payload = put_length_prefixed_slice(keys_payload, key)
     payload_map, _c1 = set_payload_map(0, K_MULTIGET_SIZE)
