@@ -177,6 +177,19 @@ fn variant_table_matches_the_derived_arms() {
                 "variant {variant:#x}"
             );
             let kind = kinds.iter().find(|(name, _)| *name == parts[2]).unwrap().1;
+            // The original table fixes all child indices and widths. The
+            // later small-field replay binds these nine previously unknown
+            // descriptors to their visit and create methods.
+            let kind = match (parts[1], kind) {
+                ("0x648f798" | "0x6493f38", PFieldKind::Unmapped) => PFieldKind::U8,
+                ("0x6493fb0", PFieldKind::Unmapped) => PFieldKind::OptionTag3,
+                ("0x6493fd8", PFieldKind::Unmapped) => PFieldKind::Tag3,
+                ("0x64940c8", PFieldKind::Unmapped) => PFieldKind::Tag4,
+                ("0x6494140", PFieldKind::Unmapped) => PFieldKind::TaggedPair,
+                ("0x64941b8" | "0x64941e0", PFieldKind::Unmapped) => PFieldKind::WordChoice,
+                ("0x6494208", PFieldKind::Unmapped) => PFieldKind::OptionalReversePair,
+                _ => kind,
+            };
             assert_eq!(
                 table_kinds[index], kind,
                 "variant {variant:#x} field {index}"
