@@ -1,0 +1,22 @@
+packet: research/work-items/RE-008-node115-p02-anyhow-http-error
+target: artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+toolchain: rustc 1.95.0 (59807616e 2026-04-14)
+harness: research/work-items/RE-008-node115-p02-anyhow-http-error/harness (profile codegen-units = 16, thin LTO, overflow checks; anyhow 1.0.86, http 0.2.12, tikv-jemallocator 0.6.0)
+$ CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=TMP RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --locked --manifest-path research/work-items/RE-008-node115-p02-anyhow-http-error/harness/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 49.02s
+$ nm -S -C TMP/release/ahttp_bin | grep anyhow (sizes of the instantiated ErrorImpl<http::Error> helpers)
+000000000002fb40 00000000000000a0 t <anyhow::Error>::construct::<http::error::Error>
+000000000002fc50 000000000000002d t <anyhow::Error as core::convert::From<http::error::Error>>::from
+$ python3 research/work-items/RE-008-node115-p02-anyhow-http-error/fncmp.py TMP/release/deps anyhow 0x16d4860:160 0x16d4ae0:45 0x14cbfc0:160
+  160 _RINvMNtCs3zWr03aOIE_6anyhow5errorNtB5_5Error9constructNtNtCs4MhrVc67bpG_4http5error5ErrorECs17ahFnVGvYE_9ahttp_bin.llvm.8146787087024433356  16d4860:EQUAL  14cbfc0:diff122@4
+   45 _RNvXs_NtCs3zWr03aOIE_6anyhow5errorNtB6_5ErrorINtNtCsgEmfK2I1SDS_4core7convert4FromNtNtCs4MhrVc67bpG_4http5error5ErrorE4fromCs17ahFnVGvYE_9ahttp_bin  16d4ae0:EQUAL
+  160 _RNvXs_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters9enumerateINtB4_9EnumerateNtCs3zWr03aOIE_6anyhow5ChainENtNtNtB8_6traits8iterator8Iterator4nextB19_  16d4860:diff150@0  14cbfc0:diff149@0
+$ python3 research/work-items/RE-008-node115-p02-anyhow-http-error/census.py --write TMP/release/deps
+('evm-rpc', 'vendored-crates') 1 160
+windows 1 bytes 160 {}
+$ python3 research/work-items/RE-008-node115-p02-anyhow-http-error/census.py --verify --rebuild TMP/release/deps
+verified 1 windows 160 bytes 137 raw-equal
+vtable check (census.json windows[0].vtable_check):
+{'errorimpl_vtable': '0x640a530', 'object_ref': '0x16d44d0', 'dyn_error_vtable': '0x640a100', 'debug_display': ['0x2e50480', '0x2e505e0']}
+negative control: the same vtable check on 0x14cbfc0 (160 B construct of another error type):
+rejected: ['0x15e7ae0', '0x15e7b20']
