@@ -1901,6 +1901,14 @@ def call_text(rec):
 
 
 def generate(out, per_body=PER_BODY, head_cases=HEAD_CASES):
+    if not (type(out) is str or isinstance(out, pathlib.Path)) or not str(out):
+        raise ToolError("generate requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ToolError("generate requires an exact out path")
+    if type(per_body) is not int or per_body < 0 or type(head_cases) is not int or head_cases < 0:
+        raise ToolError("generate requires exact non-negative case counts")
     data = BINARY.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
         fail("node #115 digest mismatch")
@@ -2003,6 +2011,14 @@ def generate(out, per_body=PER_BODY, head_cases=HEAD_CASES):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise ToolError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ToolError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True, type=pathlib.Path)
     ap.add_argument("--per-body", type=int, default=PER_BODY)
