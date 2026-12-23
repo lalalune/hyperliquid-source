@@ -183,12 +183,8 @@ unsafe fn convert(
 ) -> [Result<Rec, u8>; 2] {
     unsafe { adjust(std::mem::ManuallyDrop::take(input), c) }
 }
-impl Meta {
-    #[inline]
-    fn spot(&self, index: usize) -> &[usize; 4] {
-        &self.spots[index]
-    }
-}
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
 // Additional map uses for codegen partitioning. They are never called by route.
 pub mod use_maps {
     use super::*;
