@@ -142,3 +142,7 @@ the shard mask, the ticker and histogram gates (including the
 boundary ids 0xb1/0xb2 and 0x33/0x34), the delegate forwards, the
 wrapper's canonical check and override bypass, and the seed-fallback
 path (including the double advance when a delegate is present).
+
+## Shard-index shift width (`0x606fbd2..0x606fbde`)
+
+All three record slots compute the shard index with 32-bit instructions (`mov 0x68(this),%ecx; mov $1,%edx; shl %cl,%edx; lea -1(%rdx),%eax; and %esi,%eax; cltq`), masking the shift count modulo 32 and reading the low 32 bits of the source.
