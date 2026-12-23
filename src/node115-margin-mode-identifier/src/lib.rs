@@ -14,6 +14,15 @@ pub enum Family {
 }
 
 impl Family {
+    // Expected formatter for invalid_type ("variant identifier").
+    fn identifier_expected(self) -> u64 {
+        match self {
+            Self::First => 0x6429d28,
+            Self::Second => 0x6470fb8,
+            Self::Third => 0x64af090,
+        }
+    }
+
     fn variant_pool(self) -> u64 {
         match self {
             Self::First => 0x643e188,
@@ -63,6 +72,7 @@ pub enum DecodeError {
     },
     InvalidType {
         tag: u8,
+        /// Expected formatter vtable VA for "variant identifier".
         pool: u64,
     },
 }
@@ -83,6 +93,7 @@ pub enum Event {
     },
     InvalidType {
         tag: u8,
+        /// Expected formatter vtable VA for "variant identifier".
         pool: u64,
     },
     FreeConvertedText {
@@ -214,6 +225,7 @@ pub fn decode_identifier(
             result
         }
         Identifier::Other(other_tag) => {
+            let pool = family.identifier_expected();
             events.push(Event::InvalidType {
                 tag: other_tag,
                 pool,
@@ -393,7 +405,7 @@ mod tests {
             other.result,
             Err(DecodeError::InvalidType {
                 tag: 2,
-                pool: 0x64b7d28
+                pool: 0x64af090
             })
         );
         assert_eq!(
@@ -401,10 +413,42 @@ mod tests {
             [
                 Event::InvalidType {
                     tag: 2,
-                    pool: 0x64b7d28
+                    pool: 0x64af090
                 },
                 Event::DropValue { tag: 15 }
             ]
         );
+    }
+
+    #[test]
+    fn invalid_type_expects_an_identifier_instead_of_a_variant_list() {
+        for (family, expected, names) in [
+            (Family::First, 0x6429d28, 0x643e188),
+            (Family::Second, 0x6470fb8, 0x6475de0),
+            (Family::Third, 0x64af090, 0x64b7d28),
+        ] {
+            for tag in [0, 2, 3, 5, 6, 7, 8, 9, 10, 11, 16, 17, 18, 19, 20, 21] {
+                let out = decode_identifier(Identifier::Other(tag), 0x16, VALUE, family);
+                assert_eq!(
+                    out.result,
+                    Err(DecodeError::InvalidType {
+                        tag,
+                        pool: expected
+                    })
+                );
+                assert_eq!(
+                    out.events,
+                    [Event::InvalidType {
+                        tag,
+                        pool: expected
+                    }]
+                );
+                assert_eq!(out.value, None);
+            }
+            let out = decode_identifier(Identifier::Str(b"Normal"), 0x16, VALUE, family);
+            assert!(
+                matches!(out.result, Err(DecodeError::UnknownVariant { pool, count: 3, .. }) if pool == names)
+            );
+        }
     }
 }

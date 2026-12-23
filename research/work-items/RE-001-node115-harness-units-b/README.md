@@ -2,17 +2,18 @@
 
 Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Foundation
-allocation, dependencies vendored-crates and rust-core. Static comparison only.
+allocation, dependencies vendored-crates, rust-core
+and rust-alloc. Static comparison only.
 
 This continues [RE-001-node115-harness-units](../RE-001-node115-harness-units/), which
 explains the method: harnesses of earlier packets, unchanged, with another
-codegen-unit count for their own package. [plan.tsv](plan.tsv) lists the eight settings.
+codegen-unit count for their own package. [plan.tsv](plan.tsv) lists the nine settings.
 
 ## Observations
 
 <!-- table -->
-20 whole FDEs, 14,713 bytes. All 13,287 bytes outside 355 four-byte
-relocation fields are equal and 13,309 are raw equal. 20 unwind records are
+21 whole FDEs, 16,371 bytes. All 14,813 bytes outside 388 four-byte
+relocation fields are equal and 14,836 are raw equal. 21 unwind records are
 equal.
 
 | FDE | Bytes | Compiled function | Build | Unwind |
@@ -21,6 +22,7 @@ equal.
 | 0x2611ac0 | 811 | `<serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_tuple_variant` | pair4 | equal |
 | 0x2612010 | 806 | `<serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_struct_variant` | pair2 | equal |
 | 0x3d17070 | 1,364 | `tokio::runtime::task::raw::poll` | transport2 | equal |
+| 0x3da2be0 | 1,658 | `<alloc::vec::Vec<T,A> as core::clone::Clone>::clone, 152-byte rows` | clone16 | equal |
 | 0x3ddbda0 | 151 | `<<rayon::iter::zip::Zip<A,B> as rayon::iter::IndexedParallelIterator>::with_producer::CallbackB<CB,A> as rayon::iter::plumbing::ProducerCallback<ITEM>>::callback` | root4 | equal |
 | 0x45a5850 | 508 | `<serde::private::ser::content::SerializeStruct<E> as serde_core::ser::SerializeStruct>::serialize_field` | pair4 | equal |
 | 0x466fe10 | 1,012 | `serde_core::ser::impls::<impl serde_core::ser::Serialize for core::option::Option<T>>::serialize` | pair2 | equal |
@@ -45,7 +47,7 @@ tables and jump tables agree, and a symbol has one address within a function. Fo
 `TaggedSerializer` functions that includes the variant name, so 0x47200c0, 0x4721110,
 0x4722230 and the other copies of one body are told apart by their name. A called
 function is marked "equal compiled body" when the same build's body of that symbol
-equals the FDE at the called address outside its fields. The 37 marked "other function"
+equals the FDE at the called address outside its fields. The 57 operands marked "other function"
 are listed with symbol, address and size only. 0x3d17070, a tokio task poll, reads the
 panic counter of its thread directly; the four fields give one block, at -0x460
 from the thread pointer.

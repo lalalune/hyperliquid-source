@@ -322,7 +322,7 @@
   },
   {
    "id": "node115-revm-rand-4357cf0",
-   "label": "alloy-trie (0.9.5) _ZN4core3ptr91drop_in_place$LT$core..option..Option$LT$alloy_trie..proof..retainer..ProofRetainer$GT$$GT$",
+   "label": "497-byte Option of ProofRetainer cleanup from revm-rand model 7 (0x4357cf0)",
    "component": "evm",
    "dependency": "vendored-crates",
    "dependency_identity": "vendored-crates:alloy-trie",
@@ -331,22 +331,44 @@
    "end": 70614753,
    "target_body_sha256": "f09fb6e47aa75e4af9b4e771a98b5e4d68cc3796e9073bb4b02cee917ee00bfa",
    "source": {
-    "path": "research/work-items/RE-002-i11389-revm-rand/bodies.bin",
-    "encoding": "binary",
-    "offset": 6253,
+    "path": "research/work-items/RE-002-node115-tokio-alloy-trie-helpers/linked.bin",
+    "offset": 2518,
     "length": 497,
-    "body_sha256": "e950791d108d483298781ae19e9312a54caef48fff7e2bc2c0730bdad27a0134"
+    "encoding": "binary",
+    "body_sha256": "f09fb6e47aa75e4af9b4e771a98b5e4d68cc3796e9073bb4b02cee917ee00bfa"
    },
-   "source_kind": "published-crate rebuild",
-   "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build (codegen-units = 3) of unmodified revm 41.0.0 with ruint 1.20.0 (the only cached release that fits all 32 z_vendor/ruint panic locations of node 115) and revm features optional_block_gas_limit, optional_eip3607, optional_no_base_fee, alloy-primitives feature rand",
-   "evidence": "research/work-items/RE-002-i11389-revm-rand/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-i11389-revm-rand/records.json",
-    "pointer": [
-     "models",
-     7,
-     "relocations"
-    ]
+   "source_kind": "rustc 1.95.0 ThinLTO, rust-lld 22.1.2 target-layout link",
+   "boundary_basis": "Complete Linux node 115 .eh_frame FDE. All linked bytes agree without exclusions. Compiler fields withheld for candidate selection. Placement depends on the observed ELF layout and nearest matching helper in each trie cluster. Original source identity unresolved.",
+   "evidence": "research/work-items/RE-002-node115-tokio-alloy-trie-helpers/links.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "node115-revm-rand-4357cf0",
+    "label": "alloy-trie (0.9.5) _ZN4core3ptr91drop_in_place$LT$core..option..Option$LT$alloy_trie..proof..retainer..ProofRetainer$GT$$GT$",
+    "component": "evm",
+    "dependency": "vendored-crates",
+    "dependency_identity": "vendored-crates:alloy-trie",
+    "target": "node115",
+    "start": 70614256,
+    "end": 70614753,
+    "target_body_sha256": "f09fb6e47aa75e4af9b4e771a98b5e4d68cc3796e9073bb4b02cee917ee00bfa",
+    "source": {
+     "path": "research/work-items/RE-002-i11389-revm-rand/bodies.bin",
+     "encoding": "binary",
+     "offset": 6253,
+     "length": 497,
+     "body_sha256": "e950791d108d483298781ae19e9312a54caef48fff7e2bc2c0730bdad27a0134"
+    },
+    "source_kind": "published-crate rebuild",
+    "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build (codegen-units = 3) of unmodified revm 41.0.0 with ruint 1.20.0 (the only cached release that fits all 32 z_vendor/ruint panic locations of node 115) and revm features optional_block_gas_limit, optional_eip3607, optional_no_base_fee, alloy-primitives feature rand",
+    "evidence": "research/work-items/RE-002-i11389-revm-rand/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-002-i11389-revm-rand/records.json",
+     "pointer": [
+      "models",
+      7,
+      "relocations"
+     ]
+    }
    }
   },
   {

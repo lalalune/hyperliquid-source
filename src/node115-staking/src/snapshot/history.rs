@@ -51,11 +51,17 @@ impl<V> HistoryRows<V> {
 
     // 0x3cdba10 checks the size before insertion. A hit never promotes.
     fn upsert(&mut self, round: u64, value: V) {
+        self.insert_round(round, value, true);
+    }
+
+    fn insert_round(&mut self, round: u64, value: V, replace: bool) {
         self.compact();
         if let Self::Ring(rows) = self {
             match rows.binary_search_by_key(&round, |entry| entry.0) {
                 Ok(i) => {
-                    rows[i].1 = value;
+                    if replace {
+                        rows[i].1 = value;
+                    }
                     return;
                 }
                 Err(i) if rows.len() < 64 => {
@@ -66,7 +72,11 @@ impl<V> HistoryRows<V> {
             }
         }
         if let Self::Tree(tree) = self {
-            tree.insert(round, value);
+            if replace {
+                tree.insert(round, value);
+            } else {
+                tree.entry(round).or_insert(value);
+            }
         }
     }
 
@@ -186,5 +196,122 @@ impl StakingHistories {
         *jail_anchor = round;
         self.jailed.upsert(round, state.jailed_signers.clone());
         self.jailed.retain_latest(self.jail_policy.capacity);
+    }
+}
+
+impl StakeHistory<super::membership::ExecutionStakeRow> {
+    /// 0x420b9c0 captures the member set at +0x30 together with the active
+    /// stakes. The caller supplies that set separately from live profiles.
+    pub fn capture_execution(
+        &mut self,
+        round: u64,
+        limit: Option<usize>,
+        live: &crate::DelegationState,
+        members: &std::collections::BTreeSet<crate::Address>,
+        capacity: usize,
+    ) {
+        let row = super::membership::ExecutionStakeRow {
+            stake: super::membership::StakeRow {
+                limit,
+                active: live.active_stakes.clone(),
+            },
+            members: members.clone(),
+        };
+        self.rows.upsert(round, row);
+        self.rows.retain_latest(capacity);
+    }
+
+    /// Second history at 0x2af69d8. The optional bound is exclusive and
+    /// unrelated to the lagged lookup clock. Preserve newest-first order.
+    pub fn execution_updates(
+        &self,
+        after: Option<u64>,
+        state: &crate::ValidatorLifecycleState,
+        live: &crate::DelegationState,
+    ) -> Vec<(u64, super::membership::ExecutionSigners)> {
+        let mut updates = Vec::new();
+        let mut visit = |round, row: &super::membership::ExecutionStakeRow| {
+            if after.is_some_and(|bound| round <= bound) {
+                return false;
+            }
+            // Test the source count before ranking, capping or adding bonuses.
+            if !row.stake.active.is_empty() {
+                updates.push((round, row.project(state, live)));
+            }
+            true
+        };
+        match &self.rows {
+            HistoryRows::Ring(rows) => {
+                rows.iter().rev().all(|(key, row)| visit(*key, row));
+            }
+            HistoryRows::Tree(rows) => {
+                rows.iter().rev().all(|(key, row)| visit(*key, row));
+            }
+        }
+        updates
+    }
+}
+
+/// The first two vectors returned by 0x2af6580, both newest first.
+pub struct ExecutionBatch {
+    pub jailed: Vec<(u64, std::collections::BTreeSet<crate::Address>)>,
+    pub stakes: Vec<(u64, super::membership::ExecutionSigners)>,
+}
+
+impl StakeHistory<super::membership::ExecutionStakeRow> {
+    /// A single option selects full or incremental publication for both
+    /// histories. The two exclusive bounds are (jail round, stake round).
+    pub fn execution_batch(
+        &self,
+        jailed: &HistoryRows<std::collections::BTreeSet<crate::Address>>,
+        after: Option<(u64, u64)>,
+        state: &crate::ValidatorLifecycleState,
+        live: &crate::DelegationState,
+    ) -> ExecutionBatch {
+        // An empty jail set clears a previous snapshot and must be emitted.
+        let include = |round| after.is_none_or(|(bound, _)| round > bound);
+        let jailed = match jailed {
+            HistoryRows::Ring(rows) => rows
+                .iter()
+                .rev()
+                .take_while(|(key, _)| include(*key))
+                .cloned()
+                .collect(),
+            HistoryRows::Tree(rows) => rows
+                .iter()
+                .rev()
+                .take_while(|(key, _)| include(**key))
+                .map(|(&key, set)| (key, set.clone()))
+                .collect(),
+        };
+        ExecutionBatch {
+            jailed,
+            stakes: self.execution_updates(after.map(|(_, round)| round), state, live),
+        }
+    }
+}
+
+/// History fields at validator-set offsets 0 and 0x28. Anchors are
+/// supplied by the caller and stay independent of received rounds.
+pub struct ValidatorHistories {
+    pub stakes: StakeHistory<super::membership::ExecutionSigners>,
+    pub jailed: StakeHistory<std::collections::BTreeSet<crate::Address>>,
+}
+
+impl ValidatorHistories {
+    /// 0x2cbff8b and 0x2cbffa5. Occupied rounds retain the original
+    /// payload. Trim each history once after processing its entire vector.
+    pub fn receive(&mut self, batch: ExecutionBatch) {
+        self.jailed.rows.receive(batch.jailed);
+        self.stakes.rows.receive(batch.stakes);
+    }
+}
+
+impl<V> HistoryRows<V> {
+    fn receive(&mut self, updates: Vec<(u64, V)>) {
+        for (round, value) in updates {
+            self.insert_round(round, value, false);
+        }
+        self.retain_latest(30);
     }
 }

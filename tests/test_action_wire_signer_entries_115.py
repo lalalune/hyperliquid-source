@@ -3,6 +3,7 @@ from collections import Counter
 import json
 from pathlib import Path
 import struct
+import subprocess
 import sys
 import unittest
 
@@ -64,6 +65,15 @@ class SignerEntries(unittest.TestCase):
         self.assertEqual(digest(raw), record['source_body_sha256'])
         self.assertEqual(digest(target), record['target_body_sha256'])
         return raw, target
+
+    def test_agent_cleanup_call_paths(self):
+        output = subprocess.check_output(
+            [sys.executable, '-B', str(STRUCT/'agent_cleanup.py')], cwd=ROOT, text=True)
+        log = (STRUCT/'agent-cleanup.log').read_text().splitlines()
+        self.assertEqual(output.splitlines(), [line for line in log if not line.startswith("Standard link ")])
+        self.assertIn("913 raw matches, 53 fixed differences, unqualified", output)
+        self.assertEqual(output.count("RELA +0x3fb ->"), 2)
+        self.assertEqual(output.count("RELA +"), 27)
 
     def test_unlinked_signer_registry(self):
         registry = json.loads((ROOT/'research/byte-windows/fp-action-wire.json').read_bytes())

@@ -93,3 +93,42 @@ pub fn normalize_qc(rows: &[QcRow]) -> Normalized<76> {
 pub fn normalize_tc(rows: &[TcRow]) -> Normalized<84> {
     normalize(rows)
 }
+
+/// Scratch request of the x86-64 certificate sort before duplicate removal.
+/// This describes the native wrapper independently of the owned merge sort.
+/// Counts are arithmetic inputs only, including those outside valid slices.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ScratchPlan {
+    /// The constructor bypasses the long sort.
+    NoRequest,
+    /// The wrapper selects the capacity error before calling the allocator.
+    CapacityOverflow,
+    /// A null result at this size selects allocation failure with alignment 8.
+    Allocate { rows: u64, bytes: u64, eager: bool },
+}
+
+fn scratch_plan(input: u64, stride: u64) -> ScratchPlan {
+    if input <= 20 {
+        return ScratchPlan::NoRequest;
+    }
+    // Above twice the soft cap, scratch must grow again for the larger half.
+    let rows = input.div_ceil(2).max(input.min(8_000_000 / stride)).max(48);
+    if rows > i64::MAX as u64 / stride {
+        return ScratchPlan::CapacityOverflow;
+    }
+    ScratchPlan::Allocate {
+        rows,
+        bytes: rows * stride,
+        eager: input <= 64,
+    }
+}
+
+/// Native long-sort scratch for decoded QC rows, including duplicates.
+pub fn qc_scratch_plan(input: u64) -> ScratchPlan {
+    scratch_plan(input, 96)
+}
+
+/// Native long-sort scratch for decoded TC rows, including duplicates.
+pub fn tc_scratch_plan(input: u64) -> ScratchPlan {
+    scratch_plan(input, 104)
+}

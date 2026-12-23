@@ -1,0 +1,56 @@
+"""MIT. RE-008-node115-begin-block-distribute-funding: node #115 begin_block
+0x54a9c70 run from its entry to the settlement 0x44770f0 with one funding
+row at exchange +0x4638; the committed vectors are consumed by
+src/exchange/tests/distribute_funding_115.rs."""
+import hashlib
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PKT = ROOT / "research/work-items/RE-008-node115-begin-block-distribute-funding"
+BINARY = ROOT / "artifacts/node/115/hl-node"
+VECTORS = ROOT / "src/exchange/tests/data/distribute_funding_115.tsv"
+
+
+class DistributePacket(unittest.TestCase):
+    def test_manifest_and_log(self):
+        rows = [r.split(None, 1) for r in (PKT / "MANIFEST.sha256").read_text().splitlines() if r.strip()]
+        for digest, rel in rows:
+            self.assertEqual(hashlib.sha256((PKT / rel).resolve().read_bytes()).hexdigest(), digest, rel)
+        log = (PKT / "distribute.log").read_text()
+        self.assertIn("cases 49 with inserts 49 missing keys 31", log)
+        self.assertIn("vectors sha256 " + hashlib.sha256(VECTORS.read_bytes()).hexdigest(), log)
+        self.assertIn("control 0x54aa0d5 je key found in the excluded set: 2/9", log)
+
+
+@unittest.skipUnless(BINARY.is_file() and BINARY.stat().st_size > 1 << 20, "node #115 binary absent")
+class DistributeReplay(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(PKT))
+        import distribute
+
+        cls.d = distribute
+        cls.image = distribute.x.load_image()
+
+    def test_rows_rerun(self):
+        lines = VECTORS.read_text().splitlines()
+        cases = list(self.d.cases())
+        self.assertEqual(len(cases), len(lines))
+        for case, want in list(zip(cases, lines))[::7]:
+            self.assertEqual(self.d.line(case, *self.d.run(self.image, case)), want)
+
+    def test_inverted_exclusion_jump(self):
+        # Case 3: keys 0..2, samples for key 1 only, key 2 excluded. With
+        # 0x54aa0d5 inverted the excluded key 2 is reported and key 0 is not.
+        sys.path.insert(0, str(ROOT / "research/work-items/RE-006-node115-whole-match-call"))
+        from verify import inverted
+
+        case = list(self.d.cases())[3]
+        self.assertEqual(self.d.run(self.image, case)[1], [0])
+        self.assertEqual(self.d.run(self.image, case, inverted(self.image, 0x54AA0D5))[1], [2])
+
+
+if __name__ == "__main__":
+    unittest.main()

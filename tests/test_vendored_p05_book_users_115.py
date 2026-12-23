@@ -51,7 +51,16 @@ class BookUserRowTests(unittest.TestCase):
 
     def test_shard_label(self):
         reg = load("p05_book_users_register", PACKET / "register.py")
-        self.assertEqual(reg.SHARD.read_text(), json.dumps(reg.windows(), indent=1) + "\n")
+        saved = reg.registered()
+        self.assertEqual(reg.SHARD.read_text(), json.dumps(saved, indent=1) + "\n")
+        self.assertEqual([w["prior_candidate"] for w in saved["windows"]], reg.windows()["windows"])
+        for w in saved["windows"]:
+            self.assertEqual(w["component"], "orderbook")
+            self.assertEqual(w["source"]["length"], 1285)
+            start = w["source"]["offset"]
+            body = (reg.ROOT / w["source"]["path"]).read_bytes()[start:start + 1285]
+            self.assertEqual(body[0x423], 0x30)
+            self.assertNotEqual(w["source"]["body_sha256"], w["prior_candidate"]["source"]["body_sha256"])
         for w in reg.windows()["windows"]:
             self.assertIn("unmatched same-extent candidate", w["label"])
 

@@ -59,7 +59,10 @@ def lcg(seed):
     _require_fields('cpu')
     if type(seed) is not int or seed < 0:
         raise Error('lcg requires exact non-negative int seed')
-    state = seed & cpu.U64
+    return _lcg_values(seed & cpu.U64)
+
+
+def _lcg_values(state):
     while True:
         state = (state * 6364136223846793005 + 1442695040888963407) & cpu.U64
         yield state >> 17
@@ -673,14 +676,17 @@ def patch_bytes(data, image, edits):
     text_off = getattr(image, 'text_off', None)
     if type(data) is not bytes or type(edits) is not list or type(text_va) is not int or type(text_off) is not int:
         raise Error('patch_bytes requires exact bytes data, list edits and int image text_va/text_off')
+    text_size = getattr(image, 'text_size', len(data) - text_off)
+    if text_va < 0 or text_off < 0 or type(text_size) is not int or not 0 <= text_size <= len(data) - text_off:
+        raise Error('invalid .text extent')
     buf = bytearray(data)
     for edit in edits:
         if type(edit) is not tuple or len(edit) != 3 or any(type(v) is not int for v in edit) or not 0 <= edit[1] <= 255 or not 0 <= edit[2] <= 255:
             raise Error('patch_bytes requires exact (va, old byte, new byte) edit tuples')
         va, old, new = edit
-        off = va - text_va + text_off
-        if not 0 <= off < len(buf):
-            raise Error('patch offset outside image at %#x' % va)
+        if not text_va <= va < text_va + text_size:
+            raise Error('patch outside .text at %#x' % va)
+        off = text_offset(image, va)
         if buf[off] != old:
             raise Error('patch precondition failed at %#x' % va)
         buf[off] = new

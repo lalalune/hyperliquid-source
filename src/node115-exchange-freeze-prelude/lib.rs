@@ -13,6 +13,43 @@ pub enum Selection {
     SkipContinuation,
 }
 
+/// Width of the DIV reached with a zero divisor. This models the
+/// instruction boundary only, without raising a hardware exception.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ZeroDivisor {
+    Div32,
+    Div64,
+}
+
+/// Complete the inline-history owner's prelude (0x2d25620) through the
+/// preparation call or the continuation at 0x2d27112. The cadence word
+/// at context + 0x39c8 matters only on the unrequested path.
+pub fn inline_step(
+    outer_tag: u32,
+    freeze_tag: u32,
+    height: u64,
+    target: u64,
+    cadence: u64,
+) -> Result<Selection, ZeroDivisor> {
+    let route = classify(
+        outer_tag,
+        freeze_tag,
+        height,
+        target,
+        NonZeroU64::new(cadence),
+    );
+    if cadence == 0 && route == Selection::SkipContinuation {
+        return Err(if height <= u64::from(u32::MAX) {
+            ZeroDivisor::Div32
+        } else {
+            ZeroDivisor::Div64
+        });
+    }
+    Ok(route)
+}
+
+/// Historical prefix only. SkipContinuation here means entry to the
+/// cadence block at 0x2d257bc. Use inline_step to resolve that block.
 pub fn basic(outer_tag: u32, freeze_tag: u32, height: u64, target: u64) -> Selection {
     classify(outer_tag, freeze_tag, height, target, None)
 }

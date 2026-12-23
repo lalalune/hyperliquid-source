@@ -205,6 +205,7 @@ pub struct TokenChange {
     pub A: Option<Text>,
 }
 
+#[cfg(not(feature = "text-in-unit"))]
 #[derive(Serialize)]
 pub struct L1VoteText(pub String);
 #[derive(Serialize)]

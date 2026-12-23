@@ -452,8 +452,18 @@ fn all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower() {
     assert_eq!(arr[2]["blockNumber"], "0x19");
 
     // 6. Exercise `eth_call` & `eth_estimateGas` against synchronized accounts, code, storage,
-    //    and real synchronized block context (`BASEFEE=360_000_000`, `TIMESTAMP=1_700_000_025`,
-    //    `NUMBER=25`, `GASLIMIT=3_000_000`, `BLOCKHASH(24)=b24_hash_raw`)!
+    //    in the block #115 builds for them: the next big block (0x433dc40,
+    //    RE-012-i11361-simulation-context).
+    let (time, b25_hash) = {
+        let eng = shared.read().unwrap();
+        (eng.exchange_time_ms() / 1_000, format_hex_32(&eng.evm_block_at(25).unwrap().hash))
+    };
+    let quote = http_post(
+        addr,
+        "/evm",
+        r#"{"jsonrpc":"2.0","id":44,"method":"eth_bigBlockGasPrice","params":[]}"#,
+    )
+    .unwrap();
     covered_methods.insert("eth_call");
     covered_methods.insert("eth_estimateGas");
 
@@ -470,11 +480,16 @@ fn all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower() {
     let ctx_hex = ctx_val["result"].as_str().unwrap().strip_prefix("0x").unwrap();
     assert_eq!(ctx_hex.len(), 160 * 2, "expected 5 x 32-byte words: {call_ctx:?}");
     let word = |i: usize| &ctx_hex[i * 64..(i + 1) * 64];
-    assert_eq!(u64::from_str_radix(word(0), 16).unwrap(), 360_000_000, "BASEFEE");
-    assert_eq!(u64::from_str_radix(word(1), 16).unwrap(), 1_700_000_025, "TIMESTAMP");
-    assert_eq!(u64::from_str_radix(word(2), 16).unwrap(), 25, "NUMBER");
-    assert_eq!(u64::from_str_radix(word(3), 16).unwrap(), 3_000_000, "GASLIMIT");
-    assert_eq!(format!("0x{}", word(4)), b24_hash, "BLOCKHASH(24)");
+    let base_fee = u64::from_str_radix(word(0), 16).unwrap();
+    assert_eq!(
+        quote.body,
+        format!(r#"{{"jsonrpc":"2.0","id":44,"result":"{base_fee:#x}"}}"#),
+        "BASEFEE"
+    );
+    assert_eq!(u64::from_str_radix(word(1), 16).unwrap(), time, "TIMESTAMP");
+    assert_eq!(u64::from_str_radix(word(2), 16).unwrap(), 26, "NUMBER");
+    assert_eq!(u64::from_str_radix(word(3), 16).unwrap(), 30_000_000, "GASLIMIT");
+    assert_eq!(format!("0x{}", word(4)), b25_hash, "BLOCKHASH(25)");
 
     // Read-only storage call (`ro_contract` does SSTORE(1, 0xaa) + returns SLOAD(0) = 0x5a).
     let call_ro = http_post(

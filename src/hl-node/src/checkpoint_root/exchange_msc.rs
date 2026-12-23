@@ -1,8 +1,11 @@
 //! The Exchange msc at +0x3908, distinct from the field of the same
 //! name in Locus. The 0x3d25f00 visitor constructs twelve children.
 use super::{
-    Stream, address_sets::append_members, group, optional, signature_trackers::Reader, with_unit,
-    word_leaf,
+    Stream,
+    address_sets::append_members,
+    group, optional,
+    signature_trackers::{Collection, Reader},
+    with_unit, word_leaf,
 };
 use node115_abci::abci_hash::{ReductionNode, ReductionRow, blake3_hash};
 use std::collections::{BTreeMap, BTreeSet};
@@ -25,13 +28,13 @@ fn first_map(reader: &mut Reader<'_>, field: &[u8]) -> Option<ReductionNode> {
     let mut keys = Stream::new();
     let mut words = Stream::new();
     let mut tags = Stream::new();
-    for b in reader.records(field, 40)? {
-        if !seen.insert(&b[..20]) {
+    for (key, value) in Collection::MscTags.rows(reader, field)? {
+        if !seen.insert(key) {
             return None;
         }
-        keys.append(&b[..20]);
-        words.append(&b[24..32]);
-        tags.word(tag(b[32])?);
+        keys.append(key);
+        words.append(&value[..8]);
+        tags.word(tag(value[8])?);
     }
     let values = words
         .finish()
@@ -71,15 +74,15 @@ fn second_map(reader: &mut Reader<'_>, field: &[u8]) -> Option<ReductionNode> {
     let mut addresses = Stream::new();
     let mut tags = Stream::new();
     let mut times = Stream::new();
-    for b in reader.records(field, 56)? {
-        if !seen.insert(&b[..20]) {
+    for (key, value) in Collection::MscOwners.rows(reader, field)? {
+        if !seen.insert(key) {
             return None;
         }
-        keys.append(&b[..20]);
-        times.time(&b[20..32]);
-        let marker = tag(b[32])?;
+        keys.append(key);
+        times.time(&value[..12]);
+        let marker = tag(value[12])?;
         if marker == 1 {
-            addresses.append(&b[33..53]);
+            addresses.append(&value[13..33]);
         }
         tags.word(marker);
     }

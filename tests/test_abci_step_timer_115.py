@@ -274,6 +274,18 @@ class TruncatedInputRegressionTests_pr13076(unittest.TestCase):
             packet.render([1])
 
 
+class TimerDivisorTest(unittest.TestCase):
+    def test_render_only_accepts_measured_divisor_at_its_site(self):
+        site = {'nanos_divisor': 1_000_000_000.0}
+        record = {'recorder': {'difference': site}}
+        self.assertIn(b'"nanos_divisor": 1000000000.0', packet.render(record))
+        with self.assertRaises(ValueError):
+            packet.render(site)
+        site['nanos_divisor'] = 1.0
+        with self.assertRaises(ValueError):
+            packet.render(record)
+
+
 class RenderCycleTest(unittest.TestCase):
     def test_cyclic_evidence_refuses_shared_renders(self):
         # The recursive render check had no cycle guard: a cyclic

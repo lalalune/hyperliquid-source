@@ -1,0 +1,106 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+['[12]', '.rodata', 'PROGBITS', '0000000000430400', '430400', '76e640', '00', 'AMS', '0', '0', '128']
+['[23]', '.data.rel.ro', 'PROGBITS', '00000000063f3c20', '63f1c20', '0eb628', '00', 'WA', '0', '0', '32']
+layout 8f58d6f64c0f544fcd155eb3e4993b4b3439bf0101b3b602f2a028b7116d752f
+0x51dfbe2 833e01 cmp dword ptr [rsi], 1
+0x51dfbe5 0f8570030000 jne 0x51dff5b
+0x51dfdc0 4c8bbf60010000 mov r15, qword ptr [rdi + 0x160]
+0x51dfdc7 4d85ff test r15, r15
+0x51dfdca 0f8463010000 je 0x51dff33
+0x51dff46 ff1554f52f01 call qword ptr [rip + 0x12ff554]
+0x51dff4c 488d3d95372c01 lea rdi, [rip + 0x12c3795]
+0x51dff53 ff15d7f82f01 call qword ptr [rip + 0x12ff8d7]
+0x51dfbc0 0x64a36e8 ['R_X86_64_PC32', '0000000000000000', '.data.rel.ro..Lanon.898a5b118653da02679670871204748a.1', '-', '4'] ['R_X86_64_GOTPCREL', '0000000000000000', '_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed', '-', '4']
+0x51dff5b 488d3d46382c01 lea rdi, [rip + 0x12c3846]
+0x51dff62 ff15c8f82f01 call qword ptr [rip + 0x12ff8c8]
+0x51dfbc0 0x64a37a8 ['R_X86_64_PC32', '0000000000000000', '.data.rel.ro..Lanon.898a5b118653da02679670871204748a.2', '-', '4'] ['R_X86_64_GOTPCREL', '0000000000000000', '_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed', '-', '4']
+0x51ddab2 833e01 cmp dword ptr [rsi], 1
+0x51ddab5 0f8570030000 jne 0x51dde2b
+0x51ddc90 4c8b3f mov r15, qword ptr [rdi]
+0x51ddc93 4d85ff test r15, r15
+0x51ddc96 0f8467010000 je 0x51dde03
+0x51dde16 ff1584163001 call qword ptr [rip + 0x1301684]
+0x51dde1c 488d3dc5582c01 lea rdi, [rip + 0x12c58c5]
+0x51dde23 ff15071a3001 call qword ptr [rip + 0x1301a07]
+0x51dda90 0x64a36e8 ['R_X86_64_PC32', '0000000000000000', '.data.rel.ro..Lanon.898a5b118653da02679670871204748a.1', '-', '4'] ['R_X86_64_GOTPCREL', '0000000000000000', '_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed', '-', '4']
+0x51dde2b 488d3d76592c01 lea rdi, [rip + 0x12c5976]
+0x51dde32 ff15f8193001 call qword ptr [rip + 0x13019f8]
+0x51dda90 0x64a37a8 ['R_X86_64_PC32', '0000000000000000', '.data.rel.ro..Lanon.898a5b118653da02679670871204748a.2', '-', '4'] ['R_X86_64_GOTPCREL', '0000000000000000', '_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed', '-', '4']
+0x64a36e8 .data.rel.ro..Lanon.898a5b118653da02679670871204748a.1 (0, ['R_X86_64_64', '0000000000000000', '.rodata.str1.1', '+', '0'])
+equal 24 one-bit negatives 24 00000000000000005f000000000000005802000030000000
+RELATIVE 0x64a36e8 0x43a956 rejected shifted slot and changed addend
+(0, 95, 600, 48)
+0x64a37a8 .data.rel.ro..Lanon.898a5b118653da02679670871204748a.2 (0, ['R_X86_64_64', '0000000000000000', '.rodata.str1.1', '+', '0'])
+equal 24 one-bit negatives 24 00000000000000005f00000000000000c600000027000000
+RELATIVE 0x64a37a8 0x43a956 rejected shifted slot and changed addend
+(0, 95, 198, 39)
+equal 96 one-bit negatives 96 2f72757374632f353938303736313665316661323534303732346266626163313464373937366437653461333836302f6c6962726172792f616c6c6f632f7372632f636f6c6c656374696f6e732f62747265652f6e617669676174652e727300
+b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs\x00'
+core-120cbae4e86ec454.core.c1f1a4ba060b9bfa-cgu.0.rcgu.o d9de26ab4919f58f58b75e9030a0d3fe3e5e9a249cdb79aa9cfd1ab639b29cba
+RELATIVE 0x64df830 0x1680c10 rejected shifted slot and changed addend
+FDE 0x1680c10 0x1680c29 6c62896561a5c8454ceb1945a882a798dcaefe52e78852cbbfee08835a16a81e
+0x1680c10 55 push rbp
+0x1680c11 4889e5 mov rbp, rsp
+0x1680c14 4889fa mov rdx, rdi
+0x1680c17 488d3d74dddefe lea rdi, [rip - 0x121228c]
+0x1680c1e be2b000000 mov esi, 0x2b
+0x1680c23 ff1507ebe504 call qword ptr [rip + 0x4e5eb07]
+.text.unlikely._RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 554889e54889fa488d3d00000000be2b000000ff1500000000 {10: ['R_X86_64_PC32', '0000000000000000', '.rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.130', '-', '4'], 21: ['R_X86_64_GOTPCREL', '0000000000000000', '_RNvNtCsgEmfK2I1SDS_4core9panicking5panic', '-', '4']}
+0x1680c23 ff1507ebe504 call qword ptr [rip + 0x4e5eb07]
+RELATIVE 0x64df730 0x1680e60 rejected shifted slot and changed addend
+0x1680c17 488d3d74dddefe lea rdi, [rip - 0x121228c]
+equal 43 one-bit negatives 43 63616c6c656420604f7074696f6e3a3a756e77726170282960206f6e206120604e6f6e65602076616c7565
+b'called `Option::unwrap()` on a `None` value'
+raw equal 17 25
+equal 25 one-bit negatives 25 554889e54889fa488d3d00000000be2b000000ff1500000000
+FDE 0x1680e60 0x1680e72 2c4e17b271b60cd074de9b63a359b89c8f04f3c59e8c076b156618dc7fba2aee
+0x1680e60 55 push rbp
+0x1680e61 4889e5 mov rbp, rsp
+0x1680e64 488d347501000000 lea rsi, [rsi*2 + 1]
+0x1680e6c ff1546e8e504 call qword ptr [rip + 0x4e5e846]
+.text.unlikely._RNvNtCsgEmfK2I1SDS_4core9panicking5panic 554889e5488d347501000000ff1500000000 {14: ['R_X86_64_GOTPCREL', '0000000000000000', '_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt', '-', '4']}
+0x1680e6c ff1546e8e504 call qword ptr [rip + 0x4e5e846]
+RELATIVE 0x64df6b8 0x1680e80 rejected shifted slot and changed addend
+raw equal 14 18
+equal 18 one-bit negatives 18 554889e5488d347501000000ff1500000000
+FDE 0x1680e80 0x1680eac 28fc3434a04bb9e49d5a0164306a5c31abf6bce26425d99d27031ac1c9beb2e3
+0x1680e80 55 push rbp
+0x1680e81 4889e5 mov rbp, rsp
+0x1680e84 4883ec30 sub rsp, 0x30
+0x1680e88 48897df0 mov qword ptr [rbp - 0x10], rdi
+0x1680e8c 488975f8 mov qword ptr [rbp - 8], rsi
+0x1680e90 488d45f0 lea rax, [rbp - 0x10]
+0x1680e94 488945d8 mov qword ptr [rbp - 0x28], rax
+0x1680e98 488955e0 mov qword ptr [rbp - 0x20], rdx
+0x1680e9c 66c745e80100 mov word ptr [rbp - 0x18], 1
+0x1680ea2 488d7dd8 lea rdi, [rbp - 0x28]
+0x1680ea6 ff158410e604 call qword ptr [rip + 0x4e61084]
+.text.unlikely._RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt 554889e54883ec3048897df0488975f8488d45f0488945d8488955e066c745e80100488d7dd8ff1500000000 {40: ['R_X86_64_GOTPCREL', '0000000000000000', '_RNvCsfLfy6EI15iL_7___rustc17rust_begin_unwind', '-', '4']}
+0x1680ea6 ff158410e604 call qword ptr [rip + 0x4e61084]
+RELATIVE 0x64e1f30 0x5c826c0 rejected shifted slot and changed addend
+raw equal 40 44
+equal 44 one-bit negatives 44 554889e54883ec3048897df0488975f8488d45f0488945d8488955e066c745e80100488d7dd8ff1500000000
+0x51dff4c 488d3d94372c01 lea rdi, [rip + 0x12c3794]
+0x51dff4c 488d3d95372c01 lea rdi, [rip + 0x12c3795]
+changed reference rejected 0x51dff4f
+0x51dde2b 488d3d77592c01 lea rdi, [rip + 0x12c5977]
+0x51dde2b 488d3d76592c01 lea rdi, [rip + 0x12c5976]
+changed reference rejected 0x51dde2e
+0x1680c17 488d3d75dddefe lea rdi, [rip - 0x121228b]
+0x1680c17 488d3d74dddefe lea rdi, [rip - 0x121228c]
+changed reference rejected 0x1680c1a
+0x1680c23 ff1506ebe504 call qword ptr [rip + 0x4e5eb06]
+0x1680c23 ff1507ebe504 call qword ptr [rip + 0x4e5eb07]
+changed reference rejected 0x1680c25
+0x1680e6c ff1547e8e504 call qword ptr [rip + 0x4e5e847]
+0x1680e6c ff1546e8e504 call qword ptr [rip + 0x4e5e846]
+changed reference rejected 0x1680e6e
+0x1680ea6 ff158510e604 call qword ptr [rip + 0x4e61085]
+0x1680ea6 ff158410e604 call qword ptr [rip + 0x4e61084]
+changed reference rejected 0x1680ea8

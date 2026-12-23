@@ -1,0 +1,25 @@
+reason	detail	code	message
+0	0	-32003	out of gas: gas required exceeds: {gas}
+0	1	-32003	out of memory: memory limit exceeded during memory expansion
+0	2	-32003	out of gas: gas exhausted during memory expansion: {gas}
+0	3	-32003	out of gas: gas exhausted during precompiled contract execution: {gas}
+0	4	-32003	out of gas: invalid operand to an opcode: {gas}
+0	5	-32003	out of gas: gas required exceeds: {gas}
+1	0	-32003	EVM error: OpcodeNotFound
+2	0	-32003	EVM error: InvalidFEOpcode
+3	0	-32003	EVM error: InvalidJump
+4	0	-32003	EVM error: NotActivated
+5	0	-32003	EVM error: StackUnderflow
+6	0	-32003	EVM error: StackOverflow
+7	0	-32003	EVM error: OutOfOffset
+8	0	-32003	EVM error: CreateCollision
+9	0	-32003	EVM error: PrecompileError
+11	0	-32003	nonce has max value
+12	0	-32003	EVM error: CreateContractSizeLimit
+13	0	-32003	EVM error: CreateContractStartingWithEF
+14	0	-32003	EVM error: CreateInitCodeSizeLimit
+15	0	-32003	EVM error: OverflowPayment
+16	0	-32003	EVM error: StateChangeDuringStaticCall
+17	0	-32003	EVM error: CallNotAllowedInsideStatic
+18	0	-32003	EVM error: OutOfFunds
+19	0	-32003	EVM error: CallTooDeep

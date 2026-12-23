@@ -1,0 +1,53 @@
+RE-002 #3929 #3919. Offline visitor and child comparison for Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+Capstone 5.0.7
+GNU c++filt (GNU Binutils) 2.47
+Inputs and evidence under ROOT, build outputs under WORK. The capture was never run.
+p=research/work-items/RE-002-node115-serde-exchange-sequence-children
+
+bash "$p/build.sh" "$WORK/final3" "$ROOT"
+warning: unused variable: `b`
+warning: unused variable: `b`
+warning: `fam_a_decode` (lib) generated 2 warnings (run `cargo fix --lib -p fam_a_decode` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 56.13s
+warning: unused variable: `b`
+warning: unused variable: `b`
+warning: unused variable: `b`
+warning: unused variable: `b`
+python3 -B "$p/rebuild.py" --root "$ROOT" "$WORK/final3"
+prior visitor 15350 / 15510 first fixed miss [10, 10] {'sites': 118, 'qualified_sites': 112, 'unique_qualified': 84, 'bytes': 13374, 'equal': 12310, 'direct': 0, 'literal_flips': 12246, 'omitted_fields': 282} misses [(26, 161, 150), (31, 207, 177), (54, 143, 153)]
+layout visitor 15430 / 15510 first fixed miss [108, 108] {'sites': 118, 'qualified_sites': 118, 'unique_qualified': 90, 'bytes': 14334, 'equal': 13195, 'direct': 0, 'literal_flips': 13126, 'omitted_fields': 302} misses []
+decoder visitor 15430 / 15510 first fixed miss [108, 108] {'sites': 118, 'qualified_sites': 118, 'unique_qualified': 90, 'bytes': 14334, 'equal': 13195, 'direct': 0, 'literal_flips': 13126, 'omitted_fields': 302} misses []
+direct visitor 15430 / 15510 first fixed miss [546, 546] {'sites': 118, 'qualified_sites': 118, 'unique_qualified': 90, 'bytes': 14334, 'equal': 13195, 'direct': 0, 'literal_flips': 13126, 'omitted_fields': 302} misses []
+unsigned visitor 15430 / 15510 first fixed miss [108, 108] {'sites': 118, 'qualified_sites': 118, 'unique_qualified': 90, 'bytes': 14334, 'equal': 13195, 'direct': 0, 'literal_flips': 13126, 'omitted_fields': 302} misses []
+The four current layouts/call paths agree at every child. Parent extents still differ from #115.
+c81a5962388173316182d37bd0f9872a78f57c8e9c5e0d8f507d337b3f9908c0 bodies.bin
+4c2392bf0c9a3efd3c906638ad0b595b14a6db0a1a882254ac6a682b86590dfe records.json
+
+bash "$p/build.sh" "$WORK/final4" "$ROOT"
+warning: unused variable: `b`
+warning: unused variable: `b`
+warning: `fam_a_decode` (lib) generated 2 warnings (run `cargo fix --lib -p fam_a_decode` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 36.86s
+warning: unused variable: `b`
+warning: unused variable: `b`
+warning: unused variable: `b`
+warning: unused variable: `b`
+python3 -B "$p/rebuild.py" --root "$ROOT" "$WORK/final4"
+prior visitor 15350 / 15510 first fixed miss [10, 10] {'sites': 118, 'qualified_sites': 112, 'unique_qualified': 84, 'bytes': 13374, 'equal': 12310, 'direct': 0, 'literal_flips': 12246, 'omitted_fields': 282} misses [(26, 161, 150), (31, 207, 177), (54, 143, 153)]
+layout visitor 15430 / 15510 first fixed miss [108, 108] {'sites': 118, 'qualified_sites': 118, 'unique_qualified': 90, 'bytes': 14334, 'equal': 13195, 'direct': 0, 'literal_flips': 13126, 'omitted_fields': 302} misses []
+decoder visitor 15430 / 15510 first fixed miss [108, 108] {'sites': 118, 'qualified_sites': 118, 'unique_qualified': 90, 'bytes': 14334, 'equal': 13195, 'direct': 0, 'literal_flips': 13126, 'omitted_fields': 302} misses []
+direct visitor 15430 / 15510 first fixed miss [546, 546] {'sites': 118, 'qualified_sites': 118, 'unique_qualified': 90, 'bytes': 14334, 'equal': 13195, 'direct': 0, 'literal_flips': 13126, 'omitted_fields': 302} misses []
+unsigned visitor 15430 / 15510 first fixed miss [108, 108] {'sites': 118, 'qualified_sites': 118, 'unique_qualified': 90, 'bytes': 14334, 'equal': 13195, 'direct': 0, 'literal_flips': 13126, 'omitted_fields': 302} misses []
+The four current layouts/call paths agree at every child. Parent extents still differ from #115.
+c81a5962388173316182d37bd0f9872a78f57c8e9c5e0d8f507d337b3f9908c0 bodies.bin
+4c2392bf0c9a3efd3c906638ad0b595b14a6db0a1a882254ac6a682b86590dfe records.json

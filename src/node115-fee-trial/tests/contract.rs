@@ -156,7 +156,7 @@ fn parsing_scope_and_error_order() {
     );
     assert_eq!(
         start(&mut s, key(1), now, ["1e-3", &long, "0", "0"], &[]),
-        Outcome::UnsupportedString { field: 0 }
+        Outcome::Status(0x158)
     );
     s.disabled = 1;
     assert_eq!(
@@ -572,5 +572,69 @@ fn integral_fallback_truncation() {
     assert_eq!(
         s.users[&key(1)].custom.as_ref().unwrap().requested,
         s.templates[0]
+    );
+}
+
+#[test]
+fn fractional_fallback_bits() {
+    let now = Date::from_ce_days(719163).unwrap();
+    for (text, bits) in [
+        ("1e-3", 0x3f50624dd2f1a9fc),
+        ("-1e-3", 0xbf50624dd2f1a9fc),
+        ("1e-28", 0x3a1fb0f6be50601a),
+        ("9e-29", 0),
+        ("9.9e-29", 0x3a1fb0f6be50601a),
+        ("1.01e-28", 0x3a1fb0f6be50601a),
+        ("5e-324", 0),
+        ("-2.2250738585072014e-308", 0),
+        ("1.2345678901234567e-1", 0x3fbf9add3746f661),
+        ("3.141592653589793e0", 0x400921fb54442d18),
+        ("4.5035996273704955e15", 0x4330000000000000),
+        ("-1.25e-1", 0xbfc0000000000000),
+        ("1.2345678901234567e-13", 0x3d415fffe541dec5),
+        ("1.5555555555555555e-15", 0x3cdc05bbdabd3175),
+        ("0.12345678901234567890123456789", 0x3fbf9add3746f661),
+        ("1.0000000000000002e0", 0x3ff0000000000000),
+    ] {
+        for field in 0..4 {
+            let mut s = state();
+            let mut fees = ["0"; 4];
+            fees[field] = text;
+            s.templates[0][field] = f64::from_bits(bits);
+            assert_eq!(
+                start(&mut s, key(1), now, fees, &[]),
+                Outcome::Status(0x1a2),
+                "{text} {field}"
+            );
+            assert_eq!(
+                s.users[&key(1)].custom.as_ref().unwrap().requested[field].to_bits(),
+                bits,
+                "{text} {field}"
+            );
+        }
+    }
+}
+
+#[test]
+fn fractional_fallback_selection() {
+    let now = Date::from_ce_days(719163).unwrap();
+    let mut s = state();
+    let text = "1.2345678901234567e-1";
+    s.templates[0][0] = text.parse().unwrap();
+    let fees = [text, "0", "0", "0"];
+    assert_eq!(
+        start(&mut s, key(1), now, fees, &[]),
+        Outcome::Status(0x14a)
+    );
+    assert!(s.users.is_empty());
+    s.templates[0][0] = f64::from_bits(0x3fbf9add3746f661);
+    s.discounts.push([0., 0.5]);
+    assert_eq!(
+        start(&mut s, key(1), now, fees, &[]),
+        Outcome::Status(0x1a2)
+    );
+    assert_eq!(
+        s.users[&key(1)].custom.as_ref().unwrap().active[0].to_bits(),
+        0x3faf9add3746f661
     );
 }

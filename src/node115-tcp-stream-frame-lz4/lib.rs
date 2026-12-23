@@ -19,6 +19,17 @@ pub struct Limits {
     pub decoded_capacity: u64,
 }
 
+impl Limits {
+    /// Use the selected #115 reader's single ceiling for both the wire
+    /// length and the LZ4 capacity prefix (owner +0x28 at both gates).
+    pub const fn shared(maximum: u64) -> Self {
+        Self {
+            frame_payload: maximum,
+            decoded_capacity: maximum,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ReadStage {
     Header,
@@ -279,6 +290,29 @@ mod tests {
             frame_payload,
             decoded_capacity,
         }
+    }
+
+    #[test]
+    fn shared_limit_checks_capacity_even_when_actual_output_is_small() {
+        // Six wire bytes, one literal. Only the capacity prefix changes.
+        let mut input = Cursor::new(header(&[7, 0, 0, 0, 0x10, b'x'], 1));
+        let error = read_frame(&mut input, Limits::shared(6)).unwrap_err();
+        assert_eq!(error.kind, FrameErrorKind::Lz4(DecodeError::Limit));
+        assert_eq!(input.position(), 11);
+
+        for (capacity, limit) in [(6, 6), (7, 7), (7, 1 << 32)] {
+            input.get_mut()[5] = capacity;
+            input.set_position(0);
+            let frame = read_frame(&mut input, Limits::shared(limit))
+                .unwrap()
+                .unwrap();
+            assert_eq!(frame.payload, b"x");
+        }
+
+        input.set_position(0);
+        let error = read_frame(&mut input, Limits::shared(5)).unwrap_err();
+        assert_eq!(error.kind, FrameErrorKind::OverLimit(OverLimit));
+        assert_eq!(input.position(), 5);
     }
 
     #[test]

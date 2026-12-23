@@ -1,0 +1,186 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+6df77b17e051f2294a9f42529b6661eaafb577db259eefa92d850ad7b1c647ea  src/node-runtime/Cargo.lock
+6c792c44aebd09010bc639555ba65fa31b0752a6ef470028bbc0c235d74a1626  src/node-runtime/src/cli.rs
+489d00d1fff10f776eb7530607214921e19e356328c772101866e40d391e7b26  src/node-runtime/tests/end_options.rs
+running 2 tests
+test root_terminator_routes_the_next_token_to_the_empty_positional_table ... ["--", "run-validator", "--help"] => failed to parse hl-node args: Found argument 'run-validator' which wasn't expected, or isn't valid in this context
+["--", "help", "--help"] => failed to parse hl-node args: Found argument 'help' which wasn't expected, or isn't valid in this context
+["--", "--help", "--help"] => failed to parse hl-node args: Found argument '--help' which wasn't expected, or isn't valid in this context
+["--", "-V", "--help"] => failed to parse hl-node args: Found argument '-V' which wasn't expected, or isn't valid in this context
+["--", "--chain=Local", "--help"] => failed to parse hl-node args: Found argument '--chain=Local' which wasn't expected, or isn't valid in this context
+["--", "--", "--help"] => failed to parse hl-node args: Found argument '--' which wasn't expected, or isn't valid in this context
+["--", "-", "--help"] => failed to parse hl-node args: Found argument '-' which wasn't expected, or isn't valid in this context
+["--", "", "--help"] => failed to parse hl-node args: Found argument '' which wasn't expected, or isn't valid in this context
+["--chain=Local", "--", "run-validator", "--help"] => failed to parse hl-node args: Found argument 'run-validator' which wasn't expected, or isn't valid in this context
+["--chain=Local", "--", "help", "--help"] => failed to parse hl-node args: Found argument 'help' which wasn't expected, or isn't valid in this context
+["--chain=Local", "--", "--help", "--help"] => failed to parse hl-node args: Found argument '--help' which wasn't expected, or isn't valid in this context
+["--chain=Local", "--", "-V", "--help"] => failed to parse hl-node args: Found argument '-V' which wasn't expected, or isn't valid in this context
+["--chain=Local", "--", "--chain=Local", "--help"] => failed to parse hl-node args: Found argument '--chain=Local' which wasn't expected, or isn't valid in this context
+["--chain=Local", "--", "--", "--help"] => failed to parse hl-node args: Found argument '--' which wasn't expected, or isn't valid in this context
+["--chain=Local", "--", "-", "--help"] => failed to parse hl-node args: Found argument '-' which wasn't expected, or isn't valid in this context
+["--chain=Local", "--", "", "--help"] => failed to parse hl-node args: Found argument '' which wasn't expected, or isn't valid in this context
+["--chain=bad", "--", "run-validator", "--help"] => failed to parse hl-node args: Found argument 'run-validator' which wasn't expected, or isn't valid in this context
+["--chain=bad", "--", "help", "--help"] => failed to parse hl-node args: Found argument 'help' which wasn't expected, or isn't valid in this context
+["--chain=bad", "--", "--help", "--help"] => failed to parse hl-node args: Found argument '--help' which wasn't expected, or isn't valid in this context
+["--chain=bad", "--", "-V", "--help"] => failed to parse hl-node args: Found argument '-V' which wasn't expected, or isn't valid in this context
+["--chain=bad", "--", "--chain=Local", "--help"] => failed to parse hl-node args: Found argument '--chain=Local' which wasn't expected, or isn't valid in this context
+["--chain=bad", "--", "--", "--help"] => failed to parse hl-node args: Found argument '--' which wasn't expected, or isn't valid in this context
+["--chain=bad", "--", "-", "--help"] => failed to parse hl-node args: Found argument '-' which wasn't expected, or isn't valid in this context
+["--chain=bad", "--", "", "--help"] => failed to parse hl-node args: Found argument '' which wasn't expected, or isn't valid in this context
+["--chain", "Testnet", "--key=label", "--", "run-validator", "--help"] => failed to parse hl-node args: Found argument 'run-validator' which wasn't expected, or isn't valid in this context
+["--chain", "Testnet", "--key=label", "--", "help", "--help"] => failed to parse hl-node args: Found argument 'help' which wasn't expected, or isn't valid in this context
+["--chain", "Testnet", "--key=label", "--", "--help", "--help"] => failed to parse hl-node args: Found argument '--help' which wasn't expected, or isn't valid in this context
+["--chain", "Testnet", "--key=label", "--", "-V", "--help"] => failed to parse hl-node args: Found argument '-V' which wasn't expected, or isn't valid in this context
+["--chain", "Testnet", "--key=label", "--", "--chain=Local", "--help"] => failed to parse hl-node args: Found argument '--chain=Local' which wasn't expected, or isn't valid in this context
+["--chain", "Testnet", "--key=label", "--", "--", "--help"] => failed to parse hl-node args: Found argument '--' which wasn't expected, or isn't valid in this context
+["--chain", "Testnet", "--key=label", "--", "-", "--help"] => failed to parse hl-node args: Found argument '-' which wasn't expected, or isn't valid in this context
+["--chain", "Testnet", "--key=label", "--", "", "--help"] => failed to parse hl-node args: Found argument '' which wasn't expected, or isn't valid in this context
+["--chain", "--", "run-validator", "--help"] => failed to parse hl-node args: Found argument 'run-validator' which wasn't expected, or isn't valid in this context
+["--chain", "--", "help", "--help"] => failed to parse hl-node args: Found argument 'help' which wasn't expected, or isn't valid in this context
+["--chain", "--", "--help", "--help"] => failed to parse hl-node args: Found argument '--help' which wasn't expected, or isn't valid in this context
+["--chain", "--", "-V", "--help"] => failed to parse hl-node args: Found argument '-V' which wasn't expected, or isn't valid in this context
+["--chain", "--", "--chain=Local", "--help"] => failed to parse hl-node args: Found argument '--chain=Local' which wasn't expected, or isn't valid in this context
+["--chain", "--", "--", "--help"] => failed to parse hl-node args: Found argument '--' which wasn't expected, or isn't valid in this context
+["--chain", "--", "-", "--help"] => failed to parse hl-node args: Found argument '-' which wasn't expected, or isn't valid in this context
+["--chain", "--", "", "--help"] => failed to parse hl-node args: Found argument '' which wasn't expected, or isn't valid in this context
+["--key", "--", "run-validator", "--help"] => failed to parse hl-node args: Found argument 'run-validator' which wasn't expected, or isn't valid in this context
+["--key", "--", "help", "--help"] => failed to parse hl-node args: Found argument 'help' which wasn't expected, or isn't valid in this context
+["--key", "--", "--help", "--help"] => failed to parse hl-node args: Found argument '--help' which wasn't expected, or isn't valid in this context
+["--key", "--", "-V", "--help"] => failed to parse hl-node args: Found argument '-V' which wasn't expected, or isn't valid in this context
+["--key", "--", "--chain=Local", "--help"] => failed to parse hl-node args: Found argument '--chain=Local' which wasn't expected, or isn't valid in this context
+["--key", "--", "--", "--help"] => failed to parse hl-node args: Found argument '--' which wasn't expected, or isn't valid in this context
+["--key", "--", "-", "--help"] => failed to parse hl-node args: Found argument '-' which wasn't expected, or isn't valid in this context
+["--key", "--", "", "--help"] => failed to parse hl-node args: Found argument '' which wasn't expected, or isn't valid in this context
+ok
+test terminator_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/interrupted_child.rs (work/runtime/debug/deps/interrupted_child-81cfa5a68151a55c)
+
+running 1 test
+test interrupted_child_occurrences_share_values_and_count ... ["--chain=Local", "change-validator-profile", "state", "--commission-bps", "--commission-bps=42"] expected more than once got failed to parse hl-node args: The argument '--commission-bps' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--commission-bps", "--commission-bps", "42"] expected more than once got failed to parse hl-node args: The argument '--commission-bps' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--commission-bps=42", "--commission-bps"] expected more than once got failed to parse hl-node args: The argument '--commission-bps' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--commission-bps", "--commission-bps", "--commission-bps=42"] expected more than once got failed to parse hl-node args: The argument '--commission-bps' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--commission-bps", "--commission-bps=x"] expected invalid u64 got failed to parse hl-node args: invalid u64 for --commission-bps: x
+["--chain=Local", "change-validator-profile", "state", "--commission-bps", "--commission-bps", "x"] expected invalid u64 got failed to parse hl-node args: invalid u64 for --commission-bps: x
+["--chain=Local", "change-validator-profile", "state", "--commission-bps=x", "--commission-bps"] expected invalid u64 got failed to parse hl-node args: invalid u64 for --commission-bps: x
+["--chain=Local", "change-validator-profile", "state", "--commission-bps", "--commission-bps", "--commission-bps=x"] expected invalid u64 got failed to parse hl-node args: invalid u64 for --commission-bps: x
+["--chain=Local", "change-validator-profile", "state", "--node-ip", "--node-ip=127.0.0.1"] expected more than once got failed to parse hl-node args: The argument '--node-ip' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--node-ip", "--node-ip", "127.0.0.1"] expected more than once got failed to parse hl-node args: The argument '--node-ip' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--node-ip=127.0.0.1", "--node-ip"] expected more than once got failed to parse hl-node args: The argument '--node-ip' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--node-ip", "--node-ip", "--node-ip=127.0.0.1"] expected more than once got failed to parse hl-node args: The argument '--node-ip' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--node-ip", "--node-ip=bad"] expected NodeIpParseError got failed to parse hl-node args: NodeIpParseError
+["--chain=Local", "change-validator-profile", "state", "--node-ip", "--node-ip", "bad"] expected NodeIpParseError got failed to parse hl-node args: NodeIpParseError
+["--chain=Local", "change-validator-profile", "state", "--node-ip=bad", "--node-ip"] expected NodeIpParseError got failed to parse hl-node args: NodeIpParseError
+["--chain=Local", "change-validator-profile", "state", "--node-ip", "--node-ip", "--node-ip=bad"] expected NodeIpParseError got failed to parse hl-node args: NodeIpParseError
+["--chain=Local", "change-validator-profile", "state", "--disable-delegations", "--disable-delegations=true"] expected more than once got failed to parse hl-node args: The argument '--disable-delegations' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--disable-delegations", "--disable-delegations", "true"] expected more than once got failed to parse hl-node args: The argument '--disable-delegations' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--disable-delegations=true", "--disable-delegations"] expected more than once got failed to parse hl-node args: The argument '--disable-delegations' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--disable-delegations", "--disable-delegations", "--disable-delegations=true"] expected more than once got failed to parse hl-node args: The argument '--disable-delegations' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--disable-delegations", "--disable-delegations=True"] expected invalid bool got failed to parse hl-node args: invalid bool for --disable-delegations: True
+["--chain=Local", "change-validator-profile", "state", "--disable-delegations", "--disable-delegations", "True"] expected invalid bool got failed to parse hl-node args: invalid bool for --disable-delegations: True
+["--chain=Local", "change-validator-profile", "state", "--disable-delegations=True", "--disable-delegations"] expected invalid bool got failed to parse hl-node args: invalid bool for --disable-delegations: True
+["--chain=Local", "change-validator-profile", "state", "--disable-delegations", "--disable-delegations", "--disable-delegations=True"] expected invalid bool got failed to parse hl-node args: invalid bool for --disable-delegations: True
+["--chain=Local", "change-validator-profile", "state", "--signer", "--signer=0202020202020202020202020202020202020202"] expected more than once got failed to parse hl-node args: The argument '--signer' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--signer", "--signer", "0202020202020202020202020202020202020202"] expected more than once got failed to parse hl-node args: The argument '--signer' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--signer=0202020202020202020202020202020202020202", "--signer"] expected more than once got failed to parse hl-node args: The argument '--signer' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--signer", "--signer", "--signer=0202020202020202020202020202020202020202"] expected more than once got failed to parse hl-node args: The argument '--signer' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--signer", "--signer=x"] expected invalid address got failed to parse hl-node args: invalid address for --signer
+["--chain=Local", "change-validator-profile", "state", "--signer", "--signer", "x"] expected invalid address got failed to parse hl-node args: invalid address for --signer
+["--chain=Local", "change-validator-profile", "state", "--signer=x", "--signer"] expected invalid address got failed to parse hl-node args: invalid address for --signer
+["--chain=Local", "change-validator-profile", "state", "--signer", "--signer", "--signer=x"] expected invalid address got failed to parse hl-node args: invalid address for --signer
+["--chain=Local", "change-validator-profile", "state", "--name", "--name=a"] expected more than once got failed to parse hl-node args: The argument '--name' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--name", "--name", "a"] expected more than once got failed to parse hl-node args: The argument '--name' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--name=a", "--name"] expected more than once got failed to parse hl-node args: The argument '--name' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--name", "--name", "--name=a"] expected more than once got failed to parse hl-node args: The argument '--name' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--name", "--name="] expected more than once got failed to parse hl-node args: The argument '--name' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--name", "--name", ""] expected more than once got failed to parse hl-node args: The argument '--name' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--name=", "--name"] expected more than once got failed to parse hl-node args: The argument '--name' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--name", "--name", "--name="] expected more than once got failed to parse hl-node args: The argument '--name' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--description", "--description=a"] expected more than once got failed to parse hl-node args: The argument '--description' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--description", "--description", "a"] expected more than once got failed to parse hl-node args: The argument '--description' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--description=a", "--description"] expected more than once got failed to parse hl-node args: The argument '--description' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--description", "--description", "--description=a"] expected more than once got failed to parse hl-node args: The argument '--description' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--description", "--description="] expected more than once got failed to parse hl-node args: The argument '--description' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--description", "--description", ""] expected more than once got failed to parse hl-node args: The argument '--description' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--description=", "--description"] expected more than once got failed to parse hl-node args: The argument '--description' was provided more than once, but cannot be used multiple times
+["--chain=Local", "change-validator-profile", "state", "--description", "--description", "--description="] expected more than once got failed to parse hl-node args: The argument '--description' was provided more than once, but cannot be used multiple times
+["--chain=Local", "run-validator", "--replica-cmds-style", "--replica-cmds-style=actions"] expected more than once got failed to parse hl-node args: The argument '--replica-cmds-style' was provided more than once, but cannot be used multiple times
+["--chain=Local", "run-validator", "--replica-cmds-style", "--replica-cmds-style", "actions"] expected more than once got failed to parse hl-node args: The argument '--replica-cmds-style' was provided more than once, but cannot be used multiple times
+["--chain=Local", "run-validator", "--replica-cmds-style=actions", "--replica-cmds-style"] expected more than once got failed to parse hl-node args: The argument '--replica-cmds-style' was provided more than once, but cannot be used multiple times
+["--chain=Local", "run-validator", "--replica-cmds-style", "--replica-cmds-style", "--replica-cmds-style=actions"] expected more than once got failed to parse hl-node args: The argument '--replica-cmds-style' was provided more than once, but cannot be used multiple times
+["--chain=Local", "run-validator", "--replica-cmds-style", "--replica-cmds-style=bad"] expected Matching variant got failed to parse hl-node args: Matching variant not found for --replica-cmds-style: "bad"
+["--chain=Local", "run-validator", "--replica-cmds-style", "--replica-cmds-style", "bad"] expected Matching variant got failed to parse hl-node args: Matching variant not found for --replica-cmds-style: "bad"
+["--chain=Local", "run-validator", "--replica-cmds-style=bad", "--replica-cmds-style"] expected Matching variant got failed to parse hl-node args: Matching variant not found for --replica-cmds-style: "bad"
+["--chain=Local", "run-validator", "--replica-cmds-style", "--replica-cmds-style", "--replica-cmds-style=bad"] expected Matching variant got failed to parse hl-node args: Matching variant not found for --replica-cmds-style: "bad"
+["--chain=Local", "run-validator", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states=a"] expected more than once got failed to parse hl-node args: The argument '--write-user-clearinghouse-states' was provided more than once, but cannot be used multiple times
+["--chain=Local", "run-validator", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states", "a"] expected more than once got failed to parse hl-node args: The argument '--write-user-clearinghouse-states' was provided more than once, but cannot be used multiple times
+["--chain=Local", "run-validator", "--write-user-clearinghouse-states=a", "--write-user-clearinghouse-states"] expected more than once got failed to parse hl-node args: The argument '--write-user-clearinghouse-states' was provided more than once, but cannot be used multiple times
+["--chain=Local", "run-validator", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states=a"] expected more than once got failed to parse hl-node args: The argument '--write-user-clearinghouse-states' was provided more than once, but cannot be used multiple times
+["--chain=Local", "run-validator", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states="] expected more than once got failed to parse hl-node args: The argument '--write-user-clearinghouse-states' was provided more than once, but cannot be used multiple times
+["--chain=Local", "run-validator", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states", ""] expected more than once got failed to parse hl-node args: The argument '--write-user-clearinghouse-states' was provided more than once, but cannot be used multiple times
+["--chain=Local", "run-validator", "--write-user-clearinghouse-states=", "--write-user-clearinghouse-states"] expected more than once got failed to parse hl-node args: The argument '--write-user-clearinghouse-states' was provided more than once, but cannot be used multiple times
+["--chain=Local", "run-validator", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states="] expected more than once got failed to parse hl-node args: The argument '--write-user-clearinghouse-states' was provided more than once, but cannot be used multiple times
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/missing_root_chain.rs (work/runtime/debug/deps/missing_root_chain-18dcfa292625fda4)
+
+running 2 tests
+test child_failures_escape_before_the_required_root_check ... ["run-validator", "--unknown"] expected=Found argument actual=failed to parse hl-node args: Found argument '--unknown' which wasn't expected, or isn't valid in this context
+["--chain=bad", "run-validator", "--unknown"] expected=Found argument actual=failed to parse hl-node args: Found argument '--unknown' which wasn't expected, or isn't valid in this context
+["--chain=Local", "run-validator", "--unknown"] expected=Found argument actual=failed to parse hl-node args: Found argument '--unknown' which wasn't expected, or isn't valid in this context
+["run-non-validator", "--write-trades", "--write-trades"] expected=more than once actual=failed to parse hl-node args: The argument '--write-trades' was provided more than once, but cannot be used multiple times
+["--chain=bad", "run-non-validator", "--write-trades", "--write-trades"] expected=more than once actual=failed to parse hl-node args: The argument '--write-trades' was provided more than once, but cannot be used multiple times
+["--chain=Local", "run-non-validator", "--write-trades", "--write-trades"] expected=more than once actual=failed to parse hl-node args: The argument '--write-trades' was provided more than once, but cannot be used multiple times
+["run-validator", "--replica-cmds-style=BAD"] expected=Matching variant actual=failed to parse hl-node args: Matching variant not found for --replica-cmds-style: "BAD"
+["--chain=bad", "run-validator", "--replica-cmds-style=BAD"] expected=Matching variant actual=failed to parse hl-node args: Matching variant not found for --replica-cmds-style: "BAD"
+["--chain=Local", "run-validator", "--replica-cmds-style=BAD"] expected=Matching variant actual=failed to parse hl-node args: Matching variant not found for --replica-cmds-style: "BAD"
+["run-non-validator", "--replica-cmds-style"] expected=missing value actual=failed to parse hl-node args: missing value for --replica-cmds-style
+["--chain=bad", "run-non-validator", "--replica-cmds-style"] expected=missing value actual=failed to parse hl-node args: missing value for --replica-cmds-style
+["--chain=Local", "run-non-validator", "--replica-cmds-style"] expected=missing value actual=failed to parse hl-node args: missing value for --replica-cmds-style
+["translate-abci-state", "input"] expected=missing required argument actual=failed to parse hl-node args: missing required argument <out-fln>
+["--chain=bad", "translate-abci-state", "input"] expected=missing required argument actual=failed to parse hl-node args: missing required argument <out-fln>
+["--chain=Local", "translate-abci-state", "input"] expected=missing required argument actual=failed to parse hl-node args: missing required argument <out-fln>
+["staking-deposit", "18446744073709551616"] expected=invalid u64 actual=failed to parse hl-node args: invalid u64 for --wei: 18446744073709551616
+["--chain=bad", "staking-deposit", "18446744073709551616"] expected=invalid u64 actual=failed to parse hl-node args: invalid u64 for --wei: 18446744073709551616
+["--chain=Local", "staking-deposit", "18446744073709551616"] expected=invalid u64 actual=failed to parse hl-node args: invalid u64 for --wei: 18446744073709551616
+["change-validator-profile", "state", "--node-ip=bad"] expected=NodeIpParseError actual=failed to parse hl-node args: NodeIpParseError
+["--chain=bad", "change-validator-profile", "state", "--node-ip=bad"] expected=NodeIpParseError actual=failed to parse hl-node args: NodeIpParseError
+["--chain=Local", "change-validator-profile", "state", "--node-ip=bad"] expected=NodeIpParseError actual=failed to parse hl-node args: NodeIpParseError
+["change-validator-profile", "state", "--commission-bps=x", "--commission-bps=2"] expected=invalid u64 actual=failed to parse hl-node args: invalid u64 for --commission-bps: x
+["--chain=bad", "change-validator-profile", "state", "--commission-bps=x", "--commission-bps=2"] expected=invalid u64 actual=failed to parse hl-node args: invalid u64 for --commission-bps: x
+["--chain=Local", "change-validator-profile", "state", "--commission-bps=x", "--commission-bps=2"] expected=invalid u64 actual=failed to parse hl-node args: invalid u64 for --commission-bps: x
+ok
+test successful_children_still_require_the_chain ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_long_miss.rs (work/runtime/debug/deps/root_long_miss-a0a3ac04489c190f)
+
+running 1 test
+test interrupted_chain_returns_to_the_root_option_table ... ["--chain", "--serve-info", "run-validator"] => failed to parse hl-node args: unexpected top-level flag: --serve-info
+["--chain=bad", "--chain", "--serve-info", "run-validator"] => failed to parse hl-node args: unexpected top-level flag: --serve-info
+["--chain", "--serve-info", "run-non-validator", "--bad-child"] => failed to parse hl-node args: unexpected top-level flag: --serve-info
+["--chain=bad", "--chain", "--serve-info", "run-non-validator", "--bad-child"] => failed to parse hl-node args: unexpected top-level flag: --serve-info
+["--chain", "--write-trades", "run-validator"] => failed to parse hl-node args: unexpected top-level flag: --write-trades
+["--chain=bad", "--chain", "--write-trades", "run-validator"] => failed to parse hl-node args: unexpected top-level flag: --write-trades
+["--chain", "--write-trades", "run-non-validator", "--bad-child"] => failed to parse hl-node args: unexpected top-level flag: --write-trades
+["--chain=bad", "--chain", "--write-trades", "run-non-validator", "--bad-child"] => failed to parse hl-node args: unexpected top-level flag: --write-trades
+["--chain", "--unknown", "run-validator"] => failed to parse hl-node args: unexpected top-level flag: --unknown
+["--chain=bad", "--chain", "--unknown", "run-validator"] => failed to parse hl-node args: unexpected top-level flag: --unknown
+["--chain", "--unknown", "run-non-validator", "--bad-child"] => failed to parse hl-node args: unexpected top-level flag: --unknown
+["--chain=bad", "--chain", "--unknown", "run-non-validator", "--bad-child"] => failed to parse hl-node args: unexpected top-level flag: --unknown
+["--chain", "--unknown=Local", "run-validator"] => failed to parse hl-node args: unexpected top-level flag: --unknown=Local
+["--chain=bad", "--chain", "--unknown=Local", "run-validator"] => failed to parse hl-node args: unexpected top-level flag: --unknown=Local
+["--chain", "--unknown=Local", "run-non-validator", "--bad-child"] => failed to parse hl-node args: unexpected top-level flag: --unknown=Local
+["--chain=bad", "--chain", "--unknown=Local", "run-non-validator", "--bad-child"] => failed to parse hl-node args: unexpected top-level flag: --unknown=Local
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0

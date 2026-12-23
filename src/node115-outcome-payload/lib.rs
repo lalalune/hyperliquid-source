@@ -1,5 +1,5 @@
 //! Outcome payload readers from node #115, on the recognized-field domain.
-//! Unknown values and type-error visitors are explicit analysis boundaries.
+//! Unknown fields and numeric type errors are explicit analysis boundaries.
 //! Byte strings deliberately do not invent raw UTF-8 validation.
 #[path = "../node115-json-string-scanner/lib.rs"]
 mod scanner;
@@ -15,6 +15,14 @@ pub enum Payload {
     QuestionOutcome { parent: Vec<u8> },
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Unexpected {
+    Bool(bool),
+    Null,
+    String(Vec<u8>),
+    Sequence,
+    Map,
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Failure {
     /// Native parser error discriminant, without allocation or formatting.
     Code(u64),
@@ -28,7 +36,12 @@ pub enum Failure {
     UnknownValue {
         key: Vec<u8>,
     },
-    /// Stops before 0x1d76fd0, whose cursor effects are not reconstructed here.
+    /// Completed mismatch. Enclosing readers still run their end checks.
+    InvalidType {
+        expected: &'static str,
+        actual: Unexpected,
+    },
+    /// Suspended before numeric lookahead at 0x1d76fd0.
     TypeVisitor {
         expected: &'static str,
     },
@@ -148,11 +161,43 @@ impl<'a> Reader<'a> {
             _ => Err(Failure::Code(6)),
         }
     }
+    // Called at the first non-whitespace byte after normal dispatch failed.
+    fn invalid_type(&mut self, expected: &'static str) -> Failure {
+        let actual = match self.input[self.cursor] {
+            b'[' => Unexpected::Sequence,
+            b'{' => Unexpected::Map,
+            b'"' => match self.string() {
+                Ok(bytes) => Unexpected::String(bytes),
+                Err(error) => return error,
+            },
+            b'-' | b'0'..=b'9' => return Failure::TypeVisitor { expected },
+            lead => {
+                let (literal, value) = match lead {
+                    b'f' => (b"false".as_slice(), Unexpected::Bool(false)),
+                    b't' => (b"true".as_slice(), Unexpected::Bool(true)),
+                    b'n' => (b"null".as_slice(), Unexpected::Null),
+                    _ => return Failure::Code(10),
+                };
+                for byte in literal {
+                    let Some(next) = self.input.get(self.cursor) else {
+                        return Failure::Code(5);
+                    };
+                    // The mismatching byte is consumed even if it is a delimiter.
+                    self.cursor += 1;
+                    if next != byte {
+                        return Failure::Code(9);
+                    }
+                }
+                value
+            }
+        };
+        Failure::InvalidType { expected, actual }
+    }
     fn string(&mut self) -> Result<Vec<u8>, Failure> {
         match self.peek() {
             Some(b'"') => self.cursor += 1,
             None => return Err(Failure::Code(5)),
-            _ => return Err(Failure::TypeVisitor { expected: "string" }),
+            _ => return Err(self.invalid_type("string")),
         }
         let mut scratch = Vec::new();
         let bytes = scanner::scan(self.input, &mut self.cursor, &mut scratch)
@@ -165,11 +210,7 @@ impl<'a> Reader<'a> {
         match self.peek() {
             Some(b'[') => (),
             None => return Err(Failure::Code(5)),
-            _ => {
-                return Err(Failure::TypeVisitor {
-                    expected: "two-string array",
-                })
-            }
+            _ => return Err(self.invalid_type("two-string array")),
         }
         self.enter()?;
         let result = (|| {
@@ -209,11 +250,7 @@ impl<'a> Reader<'a> {
             Some(b'{') => true,
             Some(b'[') => false,
             None => return Err(Failure::Code(5)),
-            _ => {
-                return Err(Failure::TypeVisitor {
-                    expected: "outcome payload",
-                })
-            }
+            _ => return Err(self.invalid_type("outcome payload")),
         };
         self.enter()?;
         let field = match variant {
@@ -379,5 +416,90 @@ mod tests {
         r.depth = Some(0);
         assert_eq!(r.payload(Variant::QuestionOutcome), Err(Failure::ZeroDepth));
         assert_eq!(r.cursor, 0);
+    }
+}
+
+#[cfg(test)]
+mod wrong_type_tests {
+    use super::*;
+    use Variant::*;
+    #[test]
+    fn completed_errors_unwind_both_arrays() {
+        for (input, error, rest) in [
+            (
+                r#"[["a",false ] ]!"#,
+                Failure::InvalidType {
+                    expected: "string",
+                    actual: Unexpected::Bool(false),
+                },
+                "!",
+            ),
+            ("[[trXe]]", Failure::Code(9), "e]]"),
+            ("[[tru]]!", Failure::Code(9), "!"),
+            ("[[nul", Failure::Code(5), ""),
+            ("[[?]]", Failure::Code(10), "?]]"),
+            (
+                "[[{}]]",
+                Failure::InvalidType {
+                    expected: "string",
+                    actual: Unexpected::Map,
+                },
+                "{}]]",
+            ),
+        ] {
+            let mut r = Reader::new(input.as_bytes());
+            assert_eq!(r.payload(StandaloneOutcome), Err(error));
+            assert_eq!(
+                (&r.input[r.cursor..], r.depth),
+                (rest.as_bytes(), Some(128))
+            );
+        }
+    }
+    #[test]
+    fn object_and_pair_type_errors() {
+        for (input, variant, expected, actual, rest) in [
+            (
+                r#"{"parent":null }!"#,
+                QuestionOutcome,
+                "string",
+                Unexpected::Null,
+                "!",
+            ),
+            (
+                r#"{"parent":[]}"#,
+                QuestionOutcome,
+                "string",
+                Unexpected::Sequence,
+                "[]}",
+            ),
+            (
+                r#"["a\nb"]!"#,
+                StandaloneOutcome,
+                "two-string array",
+                Unexpected::String(b"a\nb".to_vec()),
+                "!",
+            ),
+            (
+                " true!",
+                StandaloneOutcome,
+                "outcome payload",
+                Unexpected::Bool(true),
+                "!",
+            ),
+        ] {
+            let mut r = Reader::new(input.as_bytes());
+            assert_eq!(
+                r.payload(variant),
+                Err(Failure::InvalidType { expected, actual })
+            );
+            assert_eq!(
+                (&r.input[r.cursor..], r.depth),
+                (rest.as_bytes(), Some(128))
+            );
+        }
+        let mut r = Reader::new(br#"["\q"]"#);
+        assert_eq!(r.payload(StandaloneOutcome), Err(Failure::Code(12)));
+        assert_eq!(r.cursor, 4);
+        assert_eq!(r.depth, Some(128));
     }
 }

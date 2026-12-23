@@ -171,7 +171,7 @@
   },
   {
    "id": "node115-revm-foldhash-5bd06a0",
-   "label": "alloy-trie (0.9.5) _ZN4core3ptr91drop_in_place$LT$core..option..Option$LT$alloy_trie..proof..retainer..ProofRetainer$GT$$GT$",
+   "label": "Option of ProofRetainer cleanup from alloy-trie 0.9.5 (0x5bd06a0)",
    "component": "evm",
    "dependency": "vendored-crates",
    "target": "node115",
@@ -179,49 +179,70 @@
    "end": 96274593,
    "target_body_sha256": "bb1df28ed54bcb9e32b0b937fdb017960de59a9091a99cf131e91950341554ba",
    "source": {
-    "path": "research/work-items/RE-002-i11389-revm-foldhash-journal/bodies.bin",
-    "encoding": "binary",
-    "offset": 2911,
+    "path": "research/work-items/RE-002-node115-tokio-alloy-trie-helpers/linked.bin",
+    "offset": 4029,
     "length": 513,
-    "body_sha256": "41a60c66ef4c4d93cbfb0897e979dca19cdbfd4301c8ef3902848901cc2dac7b"
+    "encoding": "binary",
+    "body_sha256": "bb1df28ed54bcb9e32b0b937fdb017960de59a9091a99cf131e91950341554ba"
    },
-   "source_kind": "published-crate rebuild",
-   "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build of unmodified revm 41.0.0 (3 optional_* features) with alloy-primitives 1.6.1 + rand (foldhash address maps)",
-   "evidence": "research/work-items/RE-002-i11389-revm-foldhash-journal/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-i11389-revm-foldhash-journal/records.json",
-    "pointer": [
-     "models",
-     5,
-     "relocations"
-    ]
-   },
+   "source_kind": "rustc 1.95.0 ThinLTO, rust-lld 22.1.2 target-layout link",
+   "boundary_basis": "Complete Linux node 115 .eh_frame FDE. All linked bytes agree without exclusions. Compiler fields withheld for candidate selection. Placement depends on the observed ELF layout and nearest matching helper in each trie cluster. Original source identity unresolved.",
+   "evidence": "research/work-items/RE-002-node115-tokio-alloy-trie-helpers/links.json",
+   "relocations": null,
    "prior_candidate": {
-    "id": "node115-xcopy-5bd06a0",
-    "label": "exact copy of node115-i3929-hse2-144bf30 (0x144bf30); every callee and data referent is equivalent. Source window: Option<alloy_trie::proof::ProofRetainer> cleanup (0x144bf30)",
-    "component": "foundation",
+    "id": "node115-revm-foldhash-5bd06a0",
+    "label": "alloy-trie (0.9.5) _ZN4core3ptr91drop_in_place$LT$core..option..Option$LT$alloy_trie..proof..retainer..ProofRetainer$GT$$GT$",
+    "component": "evm",
     "dependency": "vendored-crates",
     "target": "node115",
     "start": 96274080,
     "end": 96274593,
     "target_body_sha256": "bb1df28ed54bcb9e32b0b937fdb017960de59a9091a99cf131e91950341554ba",
     "source": {
-     "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+     "path": "research/work-items/RE-002-i11389-revm-foldhash-journal/bodies.bin",
      "encoding": "binary",
-     "offset": 438771,
+     "offset": 2911,
      "length": 513,
-     "body_sha256": "10fc9429d487667e8b77cbab3f0ed60253da5557667aea4c3c29568caccaebd0"
+     "body_sha256": "41a60c66ef4c4d93cbfb0897e979dca19cdbfd4301c8ef3902848901cc2dac7b"
     },
-    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
-    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "source_kind": "published-crate rebuild",
+    "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build of unmodified revm 41.0.0 (3 optional_* features) with alloy-primitives 1.6.1 + rand (foldhash address maps)",
+    "evidence": "research/work-items/RE-002-i11389-revm-foldhash-journal/records.json",
     "relocations": {
-     "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "path": "research/work-items/RE-002-i11389-revm-foldhash-journal/records.json",
      "pointer": [
-      "records",
-      422,
+      "models",
+      5,
       "relocations"
      ]
+    },
+    "prior_candidate": {
+     "id": "node115-xcopy-5bd06a0",
+     "label": "exact copy of node115-i3929-hse2-144bf30 (0x144bf30); every callee and data referent is equivalent. Source window: Option<alloy_trie::proof::ProofRetainer> cleanup (0x144bf30)",
+     "component": "foundation",
+     "dependency": "vendored-crates",
+     "target": "node115",
+     "start": 96274080,
+     "end": 96274593,
+     "target_body_sha256": "bb1df28ed54bcb9e32b0b937fdb017960de59a9091a99cf131e91950341554ba",
+     "source": {
+      "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+      "encoding": "binary",
+      "offset": 438771,
+      "length": 513,
+      "body_sha256": "10fc9429d487667e8b77cbab3f0ed60253da5557667aea4c3c29568caccaebd0"
+     },
+     "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+     "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+     "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "relocations": {
+      "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+      "pointer": [
+       "records",
+       422,
+       "relocations"
+      ]
+     }
     }
    }
   }

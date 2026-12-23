@@ -1,0 +1,72 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+GNU assembler (GNU Binutils) 2.47
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+Independent check A
+guard_1434b30 17 -> 21 exact 1 fields
+wrapper_1435bd0 311 -> 339 exact 7 fields
+arc_1437150 53 -> 61 exact 2 fields
+builder_143a860 455 -> 501 exact 13 fields
+tracking_143aa60 40 -> 48 exact 2 fields
+proof_143aa90 477 -> 513 exact 9 fields
+guard_1447580 17 -> 21 exact 1 fields
+wrapper_144aca0 311 -> 339 exact 7 fields
+keys_4354650 118 -> 126 exact 2 fields
+builder_4356260 453 -> 501 exact 13 fields
+tracking_43574d0 40 -> 48 exact 2 fields
+alternate_4357cf0 461 -> 497 exact 9 fields
+wrapper_467eee0 311 -> 339 exact 7 fields
+keys_5bd0390 120 -> 126 exact 2 fields
+builder_5bd0470 466 -> 501 exact 13 fields
+tracking_5bd0670 42 -> 48 exact 2 fields
+proof_5bd06a0 484 -> 513 exact 9 fields
+wrapper_5bd6a30 318 -> 339 exact 7 fields
+Original 4494 linked 4881 / 4881 no exclusions
+RELA types [(2, 4), (4, 18), (9, 86)] same candidates under 00 and ff
+Rejected 4881 byte flips, 36 shifted starts, 108 shifted fields, 5 swapped Arc references
+1b1a9f733d19bb65ad091a3bcaa802d16826aff7e140ec77925969f330b927c0 input.bin
+570b0dab808a93b47208cc3b72b3874eb0c5b6eb4fb3b5320c6e737059a95efa linked.bin
+91ae0425bfecb672c9c1acaa4cc883ffc865c108d3dedde46ecee89cb805ad04 links.json
+3e2544c3d95b3e97f6c02e6c304acbfc050cc75cb318eaec6f224fc1c81c4f8d  normal/normal
+a6df20f3857104aeebebddcaec80f49402b8f6c6fef91aa49e1c6e3c20f440a5  normal/shift
+ec932cee6b05a6bd5ce3d8c362f7361f17ec04e363cb0c927ed847a1c3a3d29a  swap/normal
+Independent check B
+guard_1434b30 17 -> 21 exact 1 fields
+wrapper_1435bd0 311 -> 339 exact 7 fields
+arc_1437150 53 -> 61 exact 2 fields
+builder_143a860 455 -> 501 exact 13 fields
+tracking_143aa60 40 -> 48 exact 2 fields
+proof_143aa90 477 -> 513 exact 9 fields
+guard_1447580 17 -> 21 exact 1 fields
+wrapper_144aca0 311 -> 339 exact 7 fields
+keys_4354650 118 -> 126 exact 2 fields
+builder_4356260 453 -> 501 exact 13 fields
+tracking_43574d0 40 -> 48 exact 2 fields
+alternate_4357cf0 461 -> 497 exact 9 fields
+wrapper_467eee0 311 -> 339 exact 7 fields
+keys_5bd0390 120 -> 126 exact 2 fields
+builder_5bd0470 466 -> 501 exact 13 fields
+tracking_5bd0670 42 -> 48 exact 2 fields
+proof_5bd06a0 484 -> 513 exact 9 fields
+wrapper_5bd6a30 318 -> 339 exact 7 fields
+Original 4494 linked 4881 / 4881 no exclusions
+RELA types [(2, 4), (4, 18), (9, 86)] same candidates under 00 and ff
+Rejected 4881 byte flips, 36 shifted starts, 108 shifted fields, 5 swapped Arc references
+1b1a9f733d19bb65ad091a3bcaa802d16826aff7e140ec77925969f330b927c0 input.bin
+570b0dab808a93b47208cc3b72b3874eb0c5b6eb4fb3b5320c6e737059a95efa linked.bin
+91ae0425bfecb672c9c1acaa4cc883ffc865c108d3dedde46ecee89cb805ad04 links.json
+3e2544c3d95b3e97f6c02e6c304acbfc050cc75cb318eaec6f224fc1c81c4f8d  normal/normal
+a6df20f3857104aeebebddcaec80f49402b8f6c6fef91aa49e1c6e3c20f440a5  normal/shift
+ec932cee6b05a6bd5ce3d8c362f7361f17ec04e363cb0c927ed847a1c3a3d29a  swap/normal
+Isolated byte_progress.load_coverage and census_evidence._placement_sources for these rows and both link packets
+helpers {'bytes': 4881, 'raw_equal_bytes': 4881, 'relocation_bytes': 0, 'non_relocation_bytes': 4881, 'equal_non_relocation_bytes': 4881, 'windows': 18, 'raw_equal_windows': 18, 'relocation_qualified_windows': 18}
+Archive chains [2, 3, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2, 3, 2, 2, 2, 3, 3]
+both {'bytes': 13166, 'raw_equal_bytes': 13166, 'relocation_bytes': 0, 'non_relocation_bytes': 13166, 'equal_non_relocation_bytes': 13166, 'windows': 28, 'raw_equal_windows': 28, 'relocation_qualified_windows': 28}
+Archive chains [2, 3, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2, 3, 2, 2, 2, 3, 3, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2]

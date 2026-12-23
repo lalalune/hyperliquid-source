@@ -170,6 +170,21 @@ class ExactTypeControls(unittest.TestCase):
 
 
 class RenderExactEvidenceTest(unittest.TestCase):
+    def test_xmm0_literal_sites(self):
+        # Only the fourth setter takes [rsp+0x58] instead of the constant.
+        for index in range(5):
+            for value in (1.0, 2.0):
+                sites = [{} for _ in range(index)] + [{'xmm0': value}]
+                record = {'flag_setters': {'sites': sites}}
+                with self.subTest(site=index, value=value):
+                    if index != 3 and value == 1.0:
+                        self.assertIn(b'"xmm0": 1.0', packet.render(record))
+                    else:
+                        with self.assertRaises(ValueError):
+                            packet.render(record)
+        with self.assertRaises(ValueError):
+            packet.render({'xmm0': 1.0})
+
     def test_nested_fabricated_and_cyclic_evidence_refuses(self):
         # Only the top-level dict was exact-checked: nested floats,
         # tuples, bytes and non-text keys were emitted as evidence,

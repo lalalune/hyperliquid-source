@@ -2,7 +2,7 @@
 
 Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-The input tree is `de67d536c754ec8749d5505c0f23941589a69173` plus the
+The input tree is `b0f91c7249676d9fdd2e12c415c200125069ba4c` plus the
 accompanying Rust change. Addresses are linked ELF virtual addresses.
 Only [0x1546000, 0x1546373) receives new comparison credit.
 
@@ -117,6 +117,17 @@ recorded landing pads on simulated faults. They do not execute an
 unwinder, a captured program or the compiler probe. Other callers,
 long-path internals, the complete shared call graph, linked placement
 and the component denominator remain open.
+
+## Build inputs
+
+The same two builds on the preceding base `de67d536c754ec8749d5505c0f23941589a69173`
+produced identical bytes, field locations, targets and trace results.
+After posix_recurrence.rs changed, ten symbol strings in the removal
+evidence acquired different ThinLTO suffixes or anonymous names.
+The [recorded exports](records.json) are the raw result on the input
+revision at the top of this packet. No name normalization is applied.
+Use the accompanying changes on that base to compare complete exports.
+The static replay runs without recompilation.
 
 ## Offline replay
 

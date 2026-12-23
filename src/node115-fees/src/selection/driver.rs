@@ -131,3 +131,79 @@ impl RefreshInputs {
         Ok(groups)
     }
 }
+
+impl RefreshGroup {
+    /// Reduce the flattened worker output on the small-sort path at 0x4dbfd70.
+    /// Larger inputs take a separate sort and are returned untouched.
+    pub fn reduce_small(groups: Vec<Self>) -> Result<Vec<Self>, Vec<Self>> {
+        if groups.len() > 20 {
+            return Err(groups);
+        }
+        Ok(Self::reduce(groups))
+    }
+
+    /// Both insertion sort and the driftsort call at 0x4dbfe50 preserve
+    /// equal-owner order before the shared replacement pass at 0x4dbfd9c.
+    pub fn reduce(mut groups: Vec<Self>) -> Vec<Self> {
+        groups.sort_by_key(|group| group.owner);
+        // At 0x5b2e1d1 and 0x5b2e2be the newer vector replaces the
+        // previous one, even when their first record addresses differ.
+        groups.dedup_by(|later, earlier| {
+            if later.owner != earlier.owner {
+                return false;
+            }
+            std::mem::swap(later, earlier);
+            true
+        });
+        groups
+    }
+}
+
+use crate::token_settlement::{ReassessRecord, UserEntry, apply_batch, credit_collected};
+use std::collections::BTreeMap;
+
+impl From<DailyRecord> for ReassessRecord {
+    fn from(record: DailyRecord) -> Self {
+        // Logical projection of +8..+0x80. Zero the inactive trial payload
+        // and the padding above its date instead of modeling stale bytes.
+        let state = record.state;
+        let mut words = [0; 15];
+        words[..4].copy_from_slice(&state.rates.map(f64::to_bits));
+        words[4] = state.level.to_bits();
+        if let Some((date, rates)) = state.trial {
+            words[5..13].copy_from_slice(&rates.map(f64::to_bits));
+            words[13] = date.get().into();
+        }
+        words[14] = state.factor.to_bits();
+        Self {
+            tag: record.tag,
+            l: record.day,
+            fee_state: words,
+            user: record.user,
+        }
+    }
+}
+
+impl RefreshGroup {
+    /// From flattened worker output through the final credit at 0x54c85ab.
+    /// Owners determine order and duplicate removal. Each record selects
+    /// its own ledger. Unsupported group counts leave both maps untouched.
+    pub fn settle_small(
+        groups: Vec<Self>,
+        users: &mut Vec<(UserAddress, UserEntry)>,
+        collected: &mut BTreeMap<u64, u64>,
+        sink: &mut impl OverflowSink,
+    ) -> Result<(), Vec<Self>> {
+        let mut total = 0;
+        for group in Self::reduce_small(groups)? {
+            let records: Vec<_> = group
+                .records
+                .into_iter()
+                .map(ReassessRecord::from)
+                .collect();
+            total = apply_batch(users, &records, total, sink);
+        }
+        credit_collected(collected, total, sink);
+        Ok(())
+    }
+}

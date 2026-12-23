@@ -97,3 +97,29 @@ pub fn anchor() {
     let it = Item { a: 0, b: 0, sz: black_box(4) };
     black_box(share(black_box(&mut r), black_box(5), &it));
 }
+
+/// One 0x48-byte entry in the two contiguous ranges of the #115 iterator
+/// variant tested against 2 at 0x3db84b0. Only the low 32 bits of a and all of sz
+/// are inspected in the value. The trailing bytes have no inferred type.
+#[repr(C)]
+pub struct ShareEntry {
+    pub asset: u64,
+    pub item: Item,
+    pub tail: [u8; 40],
+}
+
+/// Collect over the current range and then the pending range (0x3db8470).
+/// The target calls share for the first result and inlines it thereafter.
+/// Both paths filter before looking up an oracle row.
+pub fn collect_ranges(
+    mut ctx: &mut Ctx<'_>,
+    current: &[ShareEntry],
+    pending: &[ShareEntry],
+) -> Vec<(u64, i64, Ntl, Ntl)> {
+    current
+        .iter()
+        .chain(pending)
+        .filter(|e| e.item.sz != 0 && e.item.a as u32 == 0)
+        .filter_map(|e| share(&mut ctx, e.asset, &e.item))
+        .collect()
+}

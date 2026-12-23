@@ -1,0 +1,201 @@
+{
+ "alt-action-deserializers-harness": {
+  "manifest": "research/work-items/RE-010-alt-action-deserializers/harness/Cargo.toml",
+  "edits": {
+   "research/work-items/RE-010-alt-action-deserializers/harness/Cargo.toml": [
+    [
+     "serde_json = { version = \"=1.0.154\"",
+     "serde_json = { version = \"=1.0.152\""
+    ],
+    [
+     "serde_json = { path = \"../../../../src/node-runtime/vendor/serde_json-1.0.154\" }\n",
+     ""
+    ]
+   ],
+   "research/work-items/RE-010-alt-action-deserializers/harness/readers/Cargo.toml": [
+    [
+     "serde_json = { version = \"=1.0.154\"",
+     "serde_json = { version = \"=1.0.152\""
+    ]
+   ]
+  },
+  "precise": {
+   "serde_json": "1.0.152"
+  }
+ },
+ "alt-trading-state-json-decoders-harness": {
+  "manifest": "research/work-items/RE-010-alt-trading-state-json-decoders/harness/Cargo.toml",
+  "edits": {
+   "research/work-items/RE-010-alt-trading-state-json-decoders/harness/Cargo.toml": [
+    [
+     "serde_json = { path = \"../../../../src/node-runtime/vendor/serde_json-1.0.154\" }\n",
+     ""
+    ]
+   ],
+   "research/work-items/RE-010-alt-trading-state-json-decoders/harness/b/Cargo.toml": [
+    [
+     "serde_json = { version = \"=1.0.154\"",
+     "serde_json = { version = \"=1.0.152\""
+    ]
+   ],
+   "research/work-items/RE-010-alt-trading-state-json-decoders/harness/l/Cargo.toml": [
+    [
+     "serde_json = { version = \"=1.0.154\"",
+     "serde_json = { version = \"=1.0.152\""
+    ]
+   ]
+  },
+  "precise": {
+   "serde_json": "1.0.152"
+  }
+ },
+ "node115-deps-wave-operations": {
+  "manifest": "research/work-items/RE-002-node115-deps-wave-operations/Cargo.toml",
+  "edits": {
+   "research/work-items/RE-002-node115-deps-wave-operations/Cargo.toml": [
+    [
+     "serde_json = { version = \"=1.0.157\"",
+     "serde_json = { version = \"=1.0.152\""
+    ],
+    [
+     "serde_json = { path = \"../../../src/node115-db/vendor/serde_json-1.0.157\" }\n",
+     ""
+    ]
+   ]
+  },
+  "precise": {
+   "serde_json": "1.0.152"
+  }
+ },
+ "node115-deps-wave-requests": {
+  "manifest": "research/work-items/RE-002-node115-deps-wave-requests/Cargo.toml",
+  "edits": {
+   "research/work-items/RE-002-node115-deps-wave-requests/Cargo.toml": [
+    [
+     "serde_json = { version = \"=1.0.157\"",
+     "serde_json = { version = \"=1.0.152\""
+    ],
+    [
+     "serde_json = { path = \"../../../src/node115-db/vendor/serde_json-1.0.157\" }\n",
+     ""
+    ]
+   ]
+  },
+  "precise": {
+   "serde_json": "1.0.152"
+  }
+ },
+ "node115-elf-json-small-map": {
+  "manifest": "research/work-items/RE-002-node115-elf-json-small-map/Cargo.toml",
+  "edits": {
+   "research/work-items/RE-002-node115-elf-json-small-map/Cargo.toml": [
+    [
+     "serde_json = { version = \"1.0.154\"",
+     "serde_json = { version = \"=1.0.152\""
+    ],
+    [
+     "serde_json = { path = \"../../../src/node-runtime/vendor/serde_json-1.0.154\" }\n",
+     ""
+    ]
+   ],
+   "research/work-items/RE-002-node115-elf-json-small-map/small_map/Cargo.toml": [
+    [
+     "serde_json = \"1.0.154\"",
+     "serde_json = \"=1.0.152\""
+    ]
+   ]
+  },
+  "precise": {
+   "serde_json": "1.0.152"
+  }
+ },
+ "node115-thinlto-std-vendor-census-sv2": {
+  "manifest": "research/work-items/RE-002-node115-thinlto-std-vendor-census/sv2/Cargo.toml",
+  "precise": {
+   "tokio": "1.53.1",
+   "chrono": "0.4.38",
+   "h2@0.3.27": "0.3.26",
+   "futures-channel": "0.3.31",
+   "bitvec": "1.0.1",
+   "matchit": "0.7.3",
+   "percent-encoding": "2.3.1",
+   "rand@0.8.8": "0.8.5",
+   "secp256k1-sys@0.10.1": "0.10.0",
+   "tokio-util": "0.7.11",
+   "ruint": "1.20.0"
+  },
+  "forks": {
+   "revm-precompile-36.0.3": "revm-precompile",
+   "hyper-0.14.16": "hyper-fork"
+  },
+  "edits": {
+   "research/work-items/RE-002-node115-thinlto-std-vendor-census/sv2/Cargo.toml": [
+    [
+     "tokio = { version = \"=1.45.1\"",
+     "tokio = { version = \"=1.53.1\""
+    ],
+    [
+     "chrono = { version = \"=0.4.41\"",
+     "chrono = { version = \"=0.4.38\""
+    ],
+    [
+     "tokio-util = { version = \"=0.7.15\"",
+     "tokio-util = { version = \"=0.7.11\""
+    ]
+   ]
+  }
+ },
+ "i3929-h2-tracing-log-census-harness": {
+  "manifest": "research/work-items/RE-002-i3929-h2-tracing-log-census/harness/Cargo.toml",
+  "precise": {
+   "slab": "0.4.9",
+   "futures-channel": "0.3.31",
+   "httparse": "1.9.4",
+   "tokio-util": "0.7.11",
+   "socket2@0.5.10": "0.5.7"
+  },
+  "forks": {
+   "hyper-0.14.29": "hyper-fork"
+  }
+ },
+ "node115-vendor-census-build1": {
+  "manifest": "research/work-items/RE-002-node115-vendor-census/build1/Cargo.toml",
+  "precise": {
+   "once_cell": "1.21.4"
+  },
+  "edits": {
+   "research/work-items/RE-002-node115-vendor-census/build1/Cargo.toml": [
+    [
+     "once_cell = \"=1.20.2\"",
+     "once_cell = \"=1.21.4\""
+    ]
+   ]
+  }
+ },
+ "node115-vendor-census-build2": {
+  "manifest": "research/work-items/RE-002-node115-vendor-census/build2/Cargo.toml",
+  "precise": {
+   "smallvec": "1.13.2"
+  }
+ },
+ "alt-top-state-trackers-harness": {
+  "manifest": "research/work-items/RE-008-alt-top-state-trackers/harness/Cargo.toml",
+  "edits": {
+   "research/work-items/RE-008-alt-top-state-trackers/harness/Cargo.toml": [
+    [
+     "indexmap = { path = \"../../../../src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1\" }\n",
+     ""
+    ]
+   ],
+   "research/work-items/RE-008-alt-top-state-trackers/harness/l/Cargo.toml": [
+    [
+     "indexmap = { version = \"=2.7.1\"",
+     "indexmap = { version = \"=2.10.0\""
+    ]
+   ]
+  },
+  "precise": {
+   "indexmap": "2.10.0"
+  }
+ }
+}

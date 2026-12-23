@@ -516,6 +516,38 @@ def test_exact_shapes_0845():
     check(select_key(1)[0] == FORMAT_VERSION_KEY,
           "exact mode still selects format key")
 
+
+def test_malformed_source_operands_1745():
+    # A malformed produce source refuses with ValueError naming
+    # the missing field instead of dying raw with AttributeError.
+    class Bare:
+        pass
+
+    class NoNext:
+        slot_f0 = CANONICAL_PRODUCE_F0
+
+    for make in (lambda: fetch(1, None),
+                 lambda: fetch(1, "\ud800"),
+                 lambda: fetch(2, Bare()),
+                 lambda: call_slot_f0(None),
+                 lambda: call_slot_f0("\ud800"),
+                 lambda: call_slot_f0(NoNext()),
+                 lambda: default_produce(None),
+                 lambda: default_produce(Bare()),
+                 lambda: caller_fetch_both("\ud800")):
+        try:
+            make()
+            check(False, "malformed source refused 1745")
+        except ValueError:
+            check(True, "malformed source refused 1745")
+    # An invalid mode still returns its Status without reading
+    # the source, and an exact source still fetches.
+    _key, _error = select_key(99)
+    check(_error.code == INVALID_ARGUMENT, "invalid mode unchanged")
+    _status, _out = fetch(
+        1, FakeSource(slot_e8=lambda: result(b"42")))
+    check(_status.is_ok() and _out == 42, "exact source still fetches")
+
 def main():
     test_addresses_and_constants()
     test_mode_table()
@@ -531,6 +563,7 @@ def main():
     test_caller()
     test_exactness_hardening()
     test_exact_shapes_0845()
+    test_malformed_source_operands_1745()
     # A multi-dimensional (or 0-d) C-contiguous memoryview must
     # refuse: cast("B") would flatten it into a byte string
     # nobody supplied flat.

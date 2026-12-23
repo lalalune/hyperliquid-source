@@ -1,0 +1,25 @@
+   Compiling node115-replica-end-height v0.1.0 (src/node115-replica-end-height)
+   Compiling node115-indexed-artifact-variant v0.1.0 (src/node115-indexed-artifact-variant)
+   Compiling node115-owned-db-open v0.1.0 (src/node115-owned-db-open)
+   Compiling node115-db v0.1.0 (src/node115-db)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.12s
+     Running tests/restore.rs (src/node115-db/target/debug/deps/restore-01486ebc8a53c391)
+
+running 1 test
+mode Zero preflight None
+
+thread 'live_preflight_orders_home_before_source_in_both_modes' (168847) panicked at tests/restore.rs:537:13:
+assertion `left == right` failed
+  left: None
+ right: Some((286, 44))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test live_preflight_orders_home_before_source_in_both_modes ... FAILED
+
+failures:
+
+failures:
+    live_preflight_orders_home_before_source_in_both_modes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test restore`

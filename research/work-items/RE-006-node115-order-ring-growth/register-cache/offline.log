@@ -1,0 +1,128 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a7d0ff5f8311fb22b0e2d085be8ba405112ecfb53dd50af869ca23dfab595e54  src/node115-order-ring-growth/cache.rs
+9475eaca302220aea4cfb0e7f96a5d7da3af19bba52af5101afa02d4c25c7bd8  src/node115-order-ring-growth/flat.rs
+d1109398d007a39743b78f54f838b6021b98d70763c4d7ba33724c5c12904da5  src/node115-order-ring-growth/Cargo.lock
+decaa44a7a89b214a06aff367c89a48436d1104a97f81b83d8cc02a97c62b649  tools/book_insert_ring_115.py
+   Compiling node115-order-ring-growth v0.1.0 (./src/node115-order-ring-growth)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.90s
+     Running unittests lib.rs (work/mob-register/debug/deps/node115_order_ring_growth-c3dbcab8f656812e)
+
+running 18 tests
+test append::tests::reject_before_mutation ... ok
+test cache::cycle_is_local_failure ... ok
+test append::repeated_key_still_appends_and_expires ... ok
+test cache::registration_reads_the_post_insert_byte ... ok
+test consume::context_pop_at_half_step ... ok
+test consume::tests::appended_key_survives_growth_and_wrap ... ok
+test consume::tests::invalid_nonempty_descriptor_preserved ... ok
+test flat::skip_exact_and_keep_zero ... ok
+test flat::split_search ... ok
+test prune::crossing_then_flat_hit_on_wrapped_ring ... ok
+test prune::miss_then_hit_then_stop ... ok
+test prune::promotion_requires_a_new_key ... ok
+test tests::appending_after_growth_preserves_saved_word_and_neighbors ... ok
+test tests::empty_and_contiguous ... ok
+test tests::smaller_segment_and_tie_choose_native_side ... ok
+test tree::remove_across_levels ... ok
+test tests::target_allocation_bound ... ok
+test tests::all_full_small_rings_preserve_whole_rows ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+   Doc-tests node115_order_ring_growth
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+e61fec9432be628176ed13027c68c4aac3ad207c637774ce23fd2d28c2fcc9c5  work/mob-register/1/libring.rlib
+e61fec9432be628176ed13027c68c4aac3ad207c637774ce23fd2d28c2fcc9c5  work/mob-register/2/libring.rlib
+RE-006 #3915 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+FDE 0x5911890 0x5911b27 0x5910890 08e8b4239e731ee50d74c945e5fe6ae3f8e18d12a5ee8c6ab8725363260558b6
+0x591192e 4183bc24d800000001 cmp dword ptr [r12 + 0xd8], 1
+0x5911937 755f jne 0x5911998
+0x5911998 488d5c2468 lea rbx, [rsp + 0x68]
+0x591199d ba10010000 mov edx, 0x110
+0x59119a2 4889df mov rdi, rbx
+0x59119a5 4c89e6 mov rsi, r12
+0x59119a8 ff155adbbc00 call qword ptr [rip + 0xbcdb5a]
+0x59119ae 4881c518010000 add rbp, 0x118
+0x59119b5 4883ec08 sub rsp, 8
+0x59119b9 4c89ef mov rdi, r13
+0x59119bc 4889de mov rsi, rbx
+0x59119bf 488b542420 mov rdx, qword ptr [rsp + 0x20]
+0x59119c4 488b4c2428 mov rcx, qword ptr [rsp + 0x28]
+0x59119c9 4989e8 mov r8, rbp
+0x59119cc 4d89f1 mov r9, r14
+0x59119cf 6a00 push 0
+0x59119d1 e88ad9fcff call 0x58df360
+0x59119d6 4883c410 add rsp, 0x10
+0x59119da 41807e2000 cmp byte ptr [r14 + 0x20], 0
+0x59119df 0f85f2000000 jne 0x5911ad7
+0x59119e5 49c7462001000000 mov qword ptr [r14 + 0x20], 1
+0x59119ed 49894628 mov qword ptr [r14 + 0x28], rax
+0x59119f1 e9e1000000 jmp 0x5911ad7
+0x59119f6 498b4620 mov rax, qword ptr [r14 + 0x20]
+0x59119fa 4889442410 mov qword ptr [rsp + 0x10], rax
+0x59119ff 498d5628 lea rdx, [r14 + 0x28]
+0x5911a03 4c8b3a mov r15, qword ptr [rdx]
+0x5911ad7 4881c478010000 add rsp, 0x178
+0x5911ade 5b pop rbx
+0x5911adf 415c pop r12
+0x5911ae1 415d pop r13
+0x5911ae3 415e pop r14
+0x5911ae5 415f pop r15
+0x5911ae7 5d pop rbp
+0x5911ae8 c3 ret -
+FDE 0x5911b30 0x5911dc7 0x5910b30 cecc9282e700d4433aa077e63b65b50eaa287b16d6de32964b7bbb743f5b3223
+0x5911bce 4183bc24d800000001 cmp dword ptr [r12 + 0xd8], 1
+0x5911bd7 755f jne 0x5911c38
+0x5911c38 488d5c2468 lea rbx, [rsp + 0x68]
+0x5911c3d ba10010000 mov edx, 0x110
+0x5911c42 4889df mov rdi, rbx
+0x5911c45 4c89e6 mov rsi, r12
+0x5911c48 ff15bad8bc00 call qword ptr [rip + 0xbcd8ba]
+0x5911c4e 4881c518010000 add rbp, 0x118
+0x5911c55 4883ec08 sub rsp, 8
+0x5911c59 4c89ef mov rdi, r13
+0x5911c5c 4889de mov rsi, rbx
+0x5911c5f 488b542420 mov rdx, qword ptr [rsp + 0x20]
+0x5911c64 488b4c2428 mov rcx, qword ptr [rsp + 0x28]
+0x5911c69 4989e8 mov r8, rbp
+0x5911c6c 4d89f1 mov r9, r14
+0x5911c6f 6a00 push 0
+0x5911c71 e81adbfcff call 0x58df790
+0x5911c76 4883c410 add rsp, 0x10
+0x5911c7a 41807e2000 cmp byte ptr [r14 + 0x20], 0
+0x5911c7f 0f85f2000000 jne 0x5911d77
+0x5911c85 49c7462001000000 mov qword ptr [r14 + 0x20], 1
+0x5911c8d 49894628 mov qword ptr [r14 + 0x28], rax
+0x5911c91 e9e1000000 jmp 0x5911d77
+0x5911c96 498b4620 mov rax, qword ptr [r14 + 0x20]
+0x5911c9a 4889442410 mov qword ptr [rsp + 0x10], rax
+0x5911c9f 498d5628 lea rdx, [r14 + 0x28]
+0x5911ca3 4c8b3a mov r15, qword ptr [rdx]
+0x5911d77 4881c478010000 add rsp, 0x178
+0x5911d7e 5b pop rbx
+0x5911d7f 415c pop r12
+0x5911d81 415d pop r13
+0x5911d83 415e pop r14
+0x5911d85 415f pop r15
+0x5911d87 5d pop rbp
+0x5911d88 c3 ret -
+paired cases 1920 SHA256 85fad522bb4645ad5f4be21259a468b87f186c5ccd1d6c2a1830ce3bdd34598b
+rejected corruption at order end + 48
+rejected corruption at order end + 80
+rejected corruption at order end + 88
+rejected corruption at order end + 89
+rejected corruption at order end + 96
+rejected corruption at order end + 136
+rejected corruption at order end + 144
+PASS
+rejected byte-only store for post tag 0x100

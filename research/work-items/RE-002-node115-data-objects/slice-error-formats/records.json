@@ -1,0 +1,396 @@
+{
+  "node115": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "builds": 2,
+  "core": "16c05b682640f46ac302dd4de48f8fc148279407189e2d12508157ea0536cfbc",
+  "allocator": "4ce099a84a17a572d82a80b6ff2c1ee1edc424faec31610e9f70f4a1006af36d",
+  "symbols": {
+    "121": [
+      158,
+      81,
+      ".Lanon.58baeeae7d5fe476157d296c9f08f803.121"
+    ],
+    "122": [
+      239,
+      79,
+      ".Lanon.58baeeae7d5fe476157d296c9f08f803.122"
+    ],
+    "123": [
+      318,
+      45,
+      ".Lanon.58baeeae7d5fe476157d296c9f08f803.123"
+    ],
+    "124": [
+      363,
+      42,
+      ".Lanon.58baeeae7d5fe476157d296c9f08f803.124"
+    ],
+    "125": [
+      405,
+      47,
+      ".Lanon.58baeeae7d5fe476157d296c9f08f803.125"
+    ]
+  },
+  "functions": [
+    ".text.unlikely._RNvNtCsgEmfK2I1SDS_4core3str16slice_error_fail:\n\n0000000000000000 <_RNvNtCsgEmfK2I1SDS_4core3str16slice_error_fail>:\n   0:\t55                   \tpush   %rbp\n   1:\t48 89 e5             \tmov    %rsp,%rbp\n   4:\tff 15 00 00 00 00    \tcall   *0x0(%rip)        # a <_RNvNtCsgEmfK2I1SDS_4core3str16slice_error_fail+0xa>\n\t\t\t6: R_X86_64_GOTPCREL\t_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt-0x4\n\n",
+    ".text._RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt:\n\n0000000000000000 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt>:\n   0:\t55                   \tpush   %rbp\n   1:\t48 89 e5             \tmov    %rsp,%rbp\n   4:\t48 81 ec a0 00 00 00 \tsub    $0xa0,%rsp\n   b:\t48 89 55 88          \tmov    %rdx,-0x78(%rbp)\n   f:\t48 89 4d a0          \tmov    %rcx,-0x60(%rbp)\n  13:\t48 81 fe 01 01 00 00 \tcmp    $0x101,%rsi\n  1a:\t73 12                \tjae    2e <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x2e>\n  1c:\t48 89 7d 90          \tmov    %rdi,-0x70(%rbp)\n  20:\t48 89 75 98          \tmov    %rsi,-0x68(%rbp)\n  24:\tb8 01 00 00 00       \tmov    $0x1,%eax\n  29:\t45 31 c9             \txor    %r9d,%r9d\n  2c:\teb 6c                \tjmp    9a <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x9a>\n  2e:\tb8 00 01 00 00       \tmov    $0x100,%eax\n  33:\t66 66 66 66 2e 0f 1f \tdata16 data16 data16 cs nopw 0x0(%rax,%rax,1)\n  3a:\t84 00 00 00 00 00 \n  40:\t80 3c 07 bf          \tcmpb   $0xbf,(%rdi,%rax,1)\n  44:\t7f 2e                \tjg     74 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x74>\n  46:\t80 7c 07 ff bf       \tcmpb   $0xbf,-0x1(%rdi,%rax,1)\n  4b:\t7f 18                \tjg     65 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x65>\n  4d:\t80 7c 07 fe bf       \tcmpb   $0xbf,-0x2(%rdi,%rax,1)\n  52:\t7f 16                \tjg     6a <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x6a>\n  54:\t80 7c 07 fd bf       \tcmpb   $0xbf,-0x3(%rdi,%rax,1)\n  59:\t7f 15                \tjg     70 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x70>\n  5b:\t48 83 c0 fc          \tadd    $0xfffffffffffffffc,%rax\n  5f:\t75 df                \tjne    40 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x40>\n  61:\t31 c0                \txor    %eax,%eax\n  63:\teb 0f                \tjmp    74 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x74>\n  65:\t48 ff c8             \tdec    %rax\n  68:\teb 0a                \tjmp    74 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x74>\n  6a:\t48 83 c0 fe          \tadd    $0xfffffffffffffffe,%rax\n  6e:\teb 04                \tjmp    74 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x74>\n  70:\t48 83 c0 fd          \tadd    $0xfffffffffffffffd,%rax\n  74:\t48 89 7d 90          \tmov    %rdi,-0x70(%rbp)\n  78:\t48 89 45 98          \tmov    %rax,-0x68(%rbp)\n  7c:\t45 31 c9             \txor    %r9d,%r9d\n  7f:\t48 39 f0             \tcmp    %rsi,%rax\n  82:\t41 0f 92 c1          \tsetb   %r9b\n  86:\t4c 8d 15 00 00 00 00 \tlea    0x0(%rip),%r10        # 8d <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x8d>\n\t\t\t89: R_X86_64_PC32\t.rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.120-0x4\n  8d:\tb8 01 00 00 00       \tmov    $0x1,%eax\n  92:\t49 0f 42 c2          \tcmovb  %r10,%rax\n  96:\t4f 8d 0c 89          \tlea    (%r9,%r9,4),%r9\n  9a:\t48 89 85 78 ff ff ff \tmov    %rax,-0x88(%rbp)\n  a1:\t4c 89 4d 80          \tmov    %r9,-0x80(%rbp)\n  a5:\t48 39 f2             \tcmp    %rsi,%rdx\n  a8:\t0f 87 54 03 00 00    \tja     402 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x402>\n  ae:\t48 39 f1             \tcmp    %rsi,%rcx\n  b1:\t77 35                \tja     e8 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0xe8>\n  b3:\t48 39 ca             \tcmp    %rcx,%rdx\n  b6:\t0f 87 8f 03 00 00    \tja     44b <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x44b>\n  bc:\t48 85 d2             \ttest   %rdx,%rdx\n  bf:\t0f 95 c0             \tsetne  %al\n  c2:\t48 39 f2             \tcmp    %rsi,%rdx\n  c5:\t41 0f 92 c1          \tsetb   %r9b\n  c9:\t44 84 c8             \ttest   %r9b,%al\n  cc:\t74 0a                \tje     d8 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0xd8>\n  ce:\t80 3c 17 bf          \tcmpb   $0xbf,(%rdi,%rdx,1)\n  d2:\t0f 8e a2 00 00 00    \tjle    17a <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x17a>\n  d8:\t48 85 c9             \ttest   %rcx,%rcx\n  db:\t0f 95 c0             \tsetne  %al\n  de:\t48 39 f1             \tcmp    %rsi,%rcx\n  e1:\t0f 92 c2             \tsetb   %dl\n  e4:\t84 d0                \ttest   %dl,%al\n  e6:\t75 49                \tjne    131 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x131>\n  e8:\t48 8d 45 a0          \tlea    -0x60(%rbp),%rax\n  ec:\t48 89 45 a8          \tmov    %rax,-0x58(%rbp)\n  f0:\t48 8b 05 00 00 00 00 \tmov    0x0(%rip),%rax        # f7 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0xf7>\n\t\t\tf3: R_X86_64_GOTPCREL\t_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt-0x4\n  f7:\t48 89 45 b0          \tmov    %rax,-0x50(%rbp)\n  fb:\t48 8d 45 90          \tlea    -0x70(%rbp),%rax\n  ff:\t48 89 45 b8          \tmov    %rax,-0x48(%rbp)\n 103:\t48 8d 05 00 00 00 00 \tlea    0x0(%rip),%rax        # 10a <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x10a>\n\t\t\t106: R_X86_64_PC32\t.text._RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtB8_-0x4\n 10a:\t48 89 45 c0          \tmov    %rax,-0x40(%rbp)\n 10e:\t48 8d 8d 78 ff ff ff \tlea    -0x88(%rbp),%rcx\n 115:\t48 89 4d c8          \tmov    %rcx,-0x38(%rbp)\n 119:\t48 89 45 d0          \tmov    %rax,-0x30(%rbp)\n 11d:\t48 8d 3d 00 00 00 00 \tlea    0x0(%rip),%rdi        # 124 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x124>\n\t\t\t120: R_X86_64_PC32\t.Lanon.58baeeae7d5fe476157d296c9f08f803.123-0x4\n 124:\t48 8d 75 a8          \tlea    -0x58(%rbp),%rsi\n 128:\t4c 89 c2             \tmov    %r8,%rdx\n 12b:\tff 15 00 00 00 00    \tcall   *0x0(%rip)        # 131 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x131>\n\t\t\t12d: R_X86_64_GOTPCREL\t_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt-0x4\n 131:\t80 3c 0f bf          \tcmpb   $0xbf,(%rdi,%rcx,1)\n 135:\t7f b1                \tjg     e8 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0xe8>\n 137:\t48 89 ca             \tmov    %rcx,%rdx\n 13a:\t66 0f 1f 44 00 00    \tnopw   0x0(%rax,%rax,1)\n 140:\t80 3c 17 bf          \tcmpb   $0xbf,(%rdi,%rdx,1)\n 144:\t7f 0a                \tjg     150 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x150>\n 146:\t48 ff ca             \tdec    %rdx\n 149:\t75 f5                \tjne    140 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x140>\n 14b:\t31 d2                \txor    %edx,%edx\n 14d:\t0f 1f 00             \tnopl   (%rax)\n 150:\t80 3c 0f bf          \tcmpb   $0xbf,(%rdi,%rcx,1)\n 154:\t7f 0b                \tjg     161 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x161>\n 156:\t48 ff c1             \tinc    %rcx\n 159:\t48 39 ce             \tcmp    %rcx,%rsi\n 15c:\t75 f2                \tjne    150 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x150>\n 15e:\t48 89 f1             \tmov    %rsi,%rcx\n 161:\t48 89 95 68 ff ff ff \tmov    %rdx,-0x98(%rbp)\n 168:\t48 89 8d 70 ff ff ff \tmov    %rcx,-0x90(%rbp)\n 16f:\t48 39 ca             \tcmp    %rcx,%rdx\n 172:\t76 4c                \tjbe    1c0 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x1c0>\n 174:\tff 15 00 00 00 00    \tcall   *0x0(%rip)        # 17a <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x17a>\n\t\t\t176: R_X86_64_GOTPCREL\t_RNvNtCsgEmfK2I1SDS_4core3str16slice_error_fail-0x4\n 17a:\t48 89 d0             \tmov    %rdx,%rax\n 17d:\t0f 1f 00             \tnopl   (%rax)\n 180:\t80 3c 07 bf          \tcmpb   $0xbf,(%rdi,%rax,1)\n 184:\t7f 0a                \tjg     190 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x190>\n 186:\t48 ff c8             \tdec    %rax\n 189:\t75 f5                \tjne    180 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x180>\n 18b:\t31 c0                \txor    %eax,%eax\n 18d:\t0f 1f 00             \tnopl   (%rax)\n 190:\t80 3c 17 bf          \tcmpb   $0xbf,(%rdi,%rdx,1)\n 194:\t7f 0b                \tjg     1a1 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x1a1>\n 196:\t48 ff c2             \tinc    %rdx\n 199:\t48 39 d6             \tcmp    %rdx,%rsi\n 19c:\t75 f2                \tjne    190 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x190>\n 19e:\t48 89 f2             \tmov    %rsi,%rdx\n 1a1:\t48 89 85 68 ff ff ff \tmov    %rax,-0x98(%rbp)\n 1a8:\t48 89 95 70 ff ff ff \tmov    %rdx,-0x90(%rbp)\n 1af:\t48 39 d0             \tcmp    %rdx,%rax\n 1b2:\t76 1e                \tjbe    1d2 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x1d2>\n 1b4:\t48 89 d1             \tmov    %rdx,%rcx\n 1b7:\t48 89 c2             \tmov    %rax,%rdx\n 1ba:\tff 15 00 00 00 00    \tcall   *0x0(%rip)        # 1c0 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x1c0>\n\t\t\t1bc: R_X86_64_GOTPCREL\t_RNvNtCsgEmfK2I1SDS_4core3str16slice_error_fail-0x4\n 1c0:\t48 85 d2             \ttest   %rdx,%rdx\n 1c3:\t75 2a                \tjne    1ef <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x1ef>\n 1c5:\t48 39 f1             \tcmp    %rsi,%rcx\n 1c8:\t73 3a                \tjae    204 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x204>\n 1ca:\t80 3c 0f bf          \tcmpb   $0xbf,(%rdi,%rcx,1)\n 1ce:\t7e a4                \tjle    174 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x174>\n 1d0:\teb 38                \tjmp    20a <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x20a>\n 1d2:\t48 85 c0             \ttest   %rax,%rax\n 1d5:\t0f 85 88 00 00 00    \tjne    263 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x263>\n 1db:\t48 39 f2             \tcmp    %rsi,%rdx\n 1de:\t0f 83 93 00 00 00    \tjae    277 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x277>\n 1e4:\t80 3c 17 bf          \tcmpb   $0xbf,(%rdi,%rdx,1)\n 1e8:\t7e ca                \tjle    1b4 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x1b4>\n 1ea:\te9 8e 00 00 00       \tjmp    27d <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x27d>\n 1ef:\t48 39 f2             \tcmp    %rsi,%rdx\n 1f2:\t0f 83 93 00 00 00    \tjae    28b <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x28b>\n 1f8:\t80 3c 17 c0          \tcmpb   $0xc0,(%rdi,%rdx,1)\n 1fc:\t0f 8c 72 ff ff ff    \tjl     174 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x174>\n 202:\teb c1                \tjmp    1c5 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x1c5>\n 204:\t0f 85 6a ff ff ff    \tjne    174 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x174>\n 20a:\t48 39 ca             \tcmp    %rcx,%rdx\n 20d:\t74 73                \tje     282 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x282>\n 20f:\t0f b6 04 17          \tmovzbl (%rdi,%rdx,1),%eax\n 213:\t84 c0                \ttest   %al,%al\n 215:\t0f 89 f6 00 00 00    \tjns    311 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x311>\n 21b:\t89 c1                \tmov    %eax,%ecx\n 21d:\t83 e1 1f             \tand    $0x1f,%ecx\n 220:\t44 0f b6 4c 17 01    \tmovzbl 0x1(%rdi,%rdx,1),%r9d\n 226:\t41 83 e1 3f          \tand    $0x3f,%r9d\n 22a:\t3c df                \tcmp    $0xdf,%al\n 22c:\t0f 86 c1 00 00 00    \tjbe    2f3 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x2f3>\n 232:\t0f b6 74 17 02       \tmovzbl 0x2(%rdi,%rdx,1),%esi\n 237:\t41 c1 e1 06          \tshl    $0x6,%r9d\n 23b:\t83 e6 3f             \tand    $0x3f,%esi\n 23e:\t44 09 ce             \tor     %r9d,%esi\n 241:\t3c f0                \tcmp    $0xf0,%al\n 243:\t0f 82 c1 00 00 00    \tjb     30a <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x30a>\n 249:\t0f b6 44 17 03       \tmovzbl 0x3(%rdi,%rdx,1),%eax\n 24e:\t83 e1 07             \tand    $0x7,%ecx\n 251:\tc1 e1 12             \tshl    $0x12,%ecx\n 254:\tc1 e6 06             \tshl    $0x6,%esi\n 257:\t83 e0 3f             \tand    $0x3f,%eax\n 25a:\t09 f0                \tor     %esi,%eax\n 25c:\t09 c8                \tor     %ecx,%eax\n 25e:\te9 ae 00 00 00       \tjmp    311 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x311>\n 263:\t48 39 f0             \tcmp    %rsi,%rax\n 266:\t73 2e                \tjae    296 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x296>\n 268:\t80 3c 07 c0          \tcmpb   $0xc0,(%rdi,%rax,1)\n 26c:\t0f 8c 42 ff ff ff    \tjl     1b4 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x1b4>\n 272:\te9 64 ff ff ff       \tjmp    1db <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x1db>\n 277:\t0f 85 37 ff ff ff    \tjne    1b4 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x1b4>\n 27d:\t48 39 d0             \tcmp    %rdx,%rax\n 280:\t75 1f                \tjne    2a1 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x2a1>\n 282:\t4c 89 c7             \tmov    %r8,%rdi\n 285:\tff 15 00 00 00 00    \tcall   *0x0(%rip)        # 28b <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x28b>\n\t\t\t287: R_X86_64_GOTPCREL\t_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed-0x4\n 28b:\t0f 85 e3 fe ff ff    \tjne    174 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x174>\n 291:\te9 2f ff ff ff       \tjmp    1c5 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x1c5>\n 296:\t0f 85 18 ff ff ff    \tjne    1b4 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x1b4>\n 29c:\te9 3a ff ff ff       \tjmp    1db <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x1db>\n 2a1:\t0f b6 0c 07          \tmovzbl (%rdi,%rax,1),%ecx\n 2a5:\t84 c9                \ttest   %cl,%cl\n 2a7:\t0f 89 e0 00 00 00    \tjns    38d <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x38d>\n 2ad:\t89 ca                \tmov    %ecx,%edx\n 2af:\t83 e2 1f             \tand    $0x1f,%edx\n 2b2:\t44 0f b6 4c 07 01    \tmovzbl 0x1(%rdi,%rax,1),%r9d\n 2b8:\t41 83 e1 3f          \tand    $0x3f,%r9d\n 2bc:\t80 f9 df             \tcmp    $0xdf,%cl\n 2bf:\t76 3c                \tjbe    2fd <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x2fd>\n 2c1:\t0f b6 74 07 02       \tmovzbl 0x2(%rdi,%rax,1),%esi\n 2c6:\t41 c1 e1 06          \tshl    $0x6,%r9d\n 2ca:\t83 e6 3f             \tand    $0x3f,%esi\n 2cd:\t44 09 ce             \tor     %r9d,%esi\n 2d0:\t80 f9 f0             \tcmp    $0xf0,%cl\n 2d3:\t0f 82 ad 00 00 00    \tjb     386 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x386>\n 2d9:\t0f b6 4c 07 03       \tmovzbl 0x3(%rdi,%rax,1),%ecx\n 2de:\t83 e2 07             \tand    $0x7,%edx\n 2e1:\tc1 e2 12             \tshl    $0x12,%edx\n 2e4:\tc1 e6 06             \tshl    $0x6,%esi\n 2e7:\t83 e1 3f             \tand    $0x3f,%ecx\n 2ea:\t09 f1                \tor     %esi,%ecx\n 2ec:\t09 d1                \tor     %edx,%ecx\n 2ee:\te9 9a 00 00 00       \tjmp    38d <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x38d>\n 2f3:\tc1 e1 06             \tshl    $0x6,%ecx\n 2f6:\t44 09 c9             \tor     %r9d,%ecx\n 2f9:\t89 c8                \tmov    %ecx,%eax\n 2fb:\teb 14                \tjmp    311 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x311>\n 2fd:\tc1 e2 06             \tshl    $0x6,%edx\n 300:\t44 09 ca             \tor     %r9d,%edx\n 303:\t89 d1                \tmov    %edx,%ecx\n 305:\te9 83 00 00 00       \tjmp    38d <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x38d>\n 30a:\tc1 e1 0c             \tshl    $0xc,%ecx\n 30d:\t09 ce                \tor     %ecx,%esi\n 30f:\t89 f0                \tmov    %esi,%eax\n 311:\t89 45 fc             \tmov    %eax,-0x4(%rbp)\n 314:\t48 8d 45 a0          \tlea    -0x60(%rbp),%rax\n 318:\t48 89 45 a8          \tmov    %rax,-0x58(%rbp)\n 31c:\t48 8b 05 00 00 00 00 \tmov    0x0(%rip),%rax        # 323 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x323>\n\t\t\t31f: R_X86_64_GOTPCREL\t_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt-0x4\n 323:\t48 89 45 b0          \tmov    %rax,-0x50(%rbp)\n 327:\t48 8d 45 fc          \tlea    -0x4(%rbp),%rax\n 32b:\t48 89 45 b8          \tmov    %rax,-0x48(%rbp)\n 32f:\t48 8b 05 00 00 00 00 \tmov    0x0(%rip),%rax        # 336 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x336>\n\t\t\t332: R_X86_64_GOTPCREL\t_RNvXsj_NtCsgEmfK2I1SDS_4core3fmtcNtB5_5Debug3fmt-0x4\n 336:\t48 89 45 c0          \tmov    %rax,-0x40(%rbp)\n 33a:\t48 8d 85 68 ff ff ff \tlea    -0x98(%rbp),%rax\n 341:\t48 89 45 c8          \tmov    %rax,-0x38(%rbp)\n 345:\t48 8d 05 00 00 00 00 \tlea    0x0(%rip),%rax        # 34c <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x34c>\n\t\t\t348: R_X86_64_PC32\t.text._RNvXs_NtNtCsgEmfK2I1SDS_4core3ops5rangeINtB4_5RangejENtNtB8_3fmt5Debug3fmtB8_-0x4\n 34c:\t48 89 45 d0          \tmov    %rax,-0x30(%rbp)\n 350:\t48 8d 45 90          \tlea    -0x70(%rbp),%rax\n 354:\t48 89 45 d8          \tmov    %rax,-0x28(%rbp)\n 358:\t48 8d 05 00 00 00 00 \tlea    0x0(%rip),%rax        # 35f <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x35f>\n\t\t\t35b: R_X86_64_PC32\t.text._RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtB8_-0x4\n 35f:\t48 89 45 e0          \tmov    %rax,-0x20(%rbp)\n 363:\t48 8d 8d 78 ff ff ff \tlea    -0x88(%rbp),%rcx\n 36a:\t48 89 4d e8          \tmov    %rcx,-0x18(%rbp)\n 36e:\t48 89 45 f0          \tmov    %rax,-0x10(%rbp)\n 372:\t48 8d 3d 00 00 00 00 \tlea    0x0(%rip),%rdi        # 379 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x379>\n\t\t\t375: R_X86_64_PC32\t.Lanon.58baeeae7d5fe476157d296c9f08f803.122-0x4\n 379:\t48 8d 75 a8          \tlea    -0x58(%rbp),%rsi\n 37d:\t4c 89 c2             \tmov    %r8,%rdx\n 380:\tff 15 00 00 00 00    \tcall   *0x0(%rip)        # 386 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x386>\n\t\t\t382: R_X86_64_GOTPCREL\t_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt-0x4\n 386:\tc1 e2 0c             \tshl    $0xc,%edx\n 389:\t09 d6                \tor     %edx,%esi\n 38b:\t89 f1                \tmov    %esi,%ecx\n 38d:\t89 4d fc             \tmov    %ecx,-0x4(%rbp)\n 390:\t48 8d 45 88          \tlea    -0x78(%rbp),%rax\n 394:\t48 89 45 a8          \tmov    %rax,-0x58(%rbp)\n 398:\t48 8b 05 00 00 00 00 \tmov    0x0(%rip),%rax        # 39f <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x39f>\n\t\t\t39b: R_X86_64_GOTPCREL\t_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt-0x4\n 39f:\t48 89 45 b0          \tmov    %rax,-0x50(%rbp)\n 3a3:\t48 8d 45 fc          \tlea    -0x4(%rbp),%rax\n 3a7:\t48 89 45 b8          \tmov    %rax,-0x48(%rbp)\n 3ab:\t48 8b 05 00 00 00 00 \tmov    0x0(%rip),%rax        # 3b2 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x3b2>\n\t\t\t3ae: R_X86_64_GOTPCREL\t_RNvXsj_NtCsgEmfK2I1SDS_4core3fmtcNtB5_5Debug3fmt-0x4\n 3b2:\t48 89 45 c0          \tmov    %rax,-0x40(%rbp)\n 3b6:\t48 8d 85 68 ff ff ff \tlea    -0x98(%rbp),%rax\n 3bd:\t48 89 45 c8          \tmov    %rax,-0x38(%rbp)\n 3c1:\t48 8d 05 00 00 00 00 \tlea    0x0(%rip),%rax        # 3c8 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x3c8>\n\t\t\t3c4: R_X86_64_PC32\t.text._RNvXs_NtNtCsgEmfK2I1SDS_4core3ops5rangeINtB4_5RangejENtNtB8_3fmt5Debug3fmtB8_-0x4\n 3c8:\t48 89 45 d0          \tmov    %rax,-0x30(%rbp)\n 3cc:\t48 8d 45 90          \tlea    -0x70(%rbp),%rax\n 3d0:\t48 89 45 d8          \tmov    %rax,-0x28(%rbp)\n 3d4:\t48 8d 05 00 00 00 00 \tlea    0x0(%rip),%rax        # 3db <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x3db>\n\t\t\t3d7: R_X86_64_PC32\t.text._RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtB8_-0x4\n 3db:\t48 89 45 e0          \tmov    %rax,-0x20(%rbp)\n 3df:\t48 8d 8d 78 ff ff ff \tlea    -0x88(%rbp),%rcx\n 3e6:\t48 89 4d e8          \tmov    %rcx,-0x18(%rbp)\n 3ea:\t48 89 45 f0          \tmov    %rax,-0x10(%rbp)\n 3ee:\t48 8d 3d 00 00 00 00 \tlea    0x0(%rip),%rdi        # 3f5 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x3f5>\n\t\t\t3f1: R_X86_64_PC32\t.Lanon.58baeeae7d5fe476157d296c9f08f803.121-0x4\n 3f5:\t48 8d 75 a8          \tlea    -0x58(%rbp),%rsi\n 3f9:\t4c 89 c2             \tmov    %r8,%rdx\n 3fc:\tff 15 00 00 00 00    \tcall   *0x0(%rip)        # 402 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x402>\n\t\t\t3fe: R_X86_64_GOTPCREL\t_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt-0x4\n 402:\t48 8d 45 88          \tlea    -0x78(%rbp),%rax\n 406:\t48 89 45 a8          \tmov    %rax,-0x58(%rbp)\n 40a:\t48 8b 05 00 00 00 00 \tmov    0x0(%rip),%rax        # 411 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x411>\n\t\t\t40d: R_X86_64_GOTPCREL\t_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt-0x4\n 411:\t48 89 45 b0          \tmov    %rax,-0x50(%rbp)\n 415:\t48 8d 45 90          \tlea    -0x70(%rbp),%rax\n 419:\t48 89 45 b8          \tmov    %rax,-0x48(%rbp)\n 41d:\t48 8d 05 00 00 00 00 \tlea    0x0(%rip),%rax        # 424 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x424>\n\t\t\t420: R_X86_64_PC32\t.text._RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtB8_-0x4\n 424:\t48 89 45 c0          \tmov    %rax,-0x40(%rbp)\n 428:\t48 8d 8d 78 ff ff ff \tlea    -0x88(%rbp),%rcx\n 42f:\t48 89 4d c8          \tmov    %rcx,-0x38(%rbp)\n 433:\t48 89 45 d0          \tmov    %rax,-0x30(%rbp)\n 437:\t48 8d 3d 00 00 00 00 \tlea    0x0(%rip),%rdi        # 43e <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x43e>\n\t\t\t43a: R_X86_64_PC32\t.Lanon.58baeeae7d5fe476157d296c9f08f803.125-0x4\n 43e:\t48 8d 75 a8          \tlea    -0x58(%rbp),%rsi\n 442:\t4c 89 c2             \tmov    %r8,%rdx\n 445:\tff 15 00 00 00 00    \tcall   *0x0(%rip)        # 44b <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x44b>\n\t\t\t447: R_X86_64_GOTPCREL\t_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt-0x4\n 44b:\t48 8d 45 88          \tlea    -0x78(%rbp),%rax\n 44f:\t48 89 45 a8          \tmov    %rax,-0x58(%rbp)\n 453:\t48 8b 05 00 00 00 00 \tmov    0x0(%rip),%rax        # 45a <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x45a>\n\t\t\t456: R_X86_64_GOTPCREL\t_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt-0x4\n 45a:\t48 89 45 b0          \tmov    %rax,-0x50(%rbp)\n 45e:\t48 8d 4d a0          \tlea    -0x60(%rbp),%rcx\n 462:\t48 89 4d b8          \tmov    %rcx,-0x48(%rbp)\n 466:\t48 89 45 c0          \tmov    %rax,-0x40(%rbp)\n 46a:\t48 8d 45 90          \tlea    -0x70(%rbp),%rax\n 46e:\t48 89 45 c8          \tmov    %rax,-0x38(%rbp)\n 472:\t48 8d 05 00 00 00 00 \tlea    0x0(%rip),%rax        # 479 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x479>\n\t\t\t475: R_X86_64_PC32\t.text._RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtB8_-0x4\n 479:\t48 89 45 d0          \tmov    %rax,-0x30(%rbp)\n 47d:\t48 8d 8d 78 ff ff ff \tlea    -0x88(%rbp),%rcx\n 484:\t48 89 4d d8          \tmov    %rcx,-0x28(%rbp)\n 488:\t48 89 45 e0          \tmov    %rax,-0x20(%rbp)\n 48c:\t48 8d 3d 00 00 00 00 \tlea    0x0(%rip),%rdi        # 493 <_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt+0x493>\n\t\t\t48f: R_X86_64_PC32\t.Lanon.58baeeae7d5fe476157d296c9f08f803.124-0x4\n 493:\t48 8d 75 a8          \tlea    -0x58(%rbp),%rsi\n 497:\t4c 89 c2             \tmov    %r8,%rdx\n 49a:\tff 15 00 00 00 00    \tcall   *0x0(%rip)        # 4a0 <.Lanon.58baeeae7d5fe476157d296c9f08f803.266+0x91>\n\t\t\t49c: R_X86_64_GOTPCREL\t_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt-0x4\n\n"
+  ],
+  "fields": [
+    [
+      "0x16806c6",
+      "_RNvNtCsgEmfK2I1SDS_4core3str19slice_error_fail_rt",
+      "3618e604",
+      "0x64e1f00"
+    ],
+    [
+      "0x1680759",
+      ".rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.120",
+      "30e2defe",
+      "0x46e98d"
+    ],
+    [
+      "0x16807c3",
+      "_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt",
+      "d102e604",
+      "0x64e0a98"
+    ],
+    [
+      "0x16807d6",
+      ".text._RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtB8_",
+      "b66d0000",
+      "0x1687590"
+    ],
+    [
+      "0x16807f0",
+      ".Lanon.58baeeae7d5fe476157d296c9f08f803.123",
+      "48a3dcfe",
+      "0x44ab3c"
+    ],
+    [
+      "0x16807fd",
+      "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+      "b7eee504",
+      "0x64df6b8"
+    ],
+    [
+      "0x1680846",
+      "_RNvNtCsgEmfK2I1SDS_4core3str16slice_error_fail",
+      "26eee504",
+      "0x64df670"
+    ],
+    [
+      "0x168088c",
+      "_RNvNtCsgEmfK2I1SDS_4core3str16slice_error_fail",
+      "e0ede504",
+      "0x64df670"
+    ],
+    [
+      "0x1680957",
+      "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+      "d5eee504",
+      "0x64df830"
+    ],
+    [
+      "0x16809ef",
+      "_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt",
+      "a500e604",
+      "0x64e0a98"
+    ],
+    [
+      "0x1680a02",
+      "_RNvXsj_NtCsgEmfK2I1SDS_4core3fmtcNtB5_5Debug3fmt",
+      "3a0ee604",
+      "0x64e1840"
+    ],
+    [
+      "0x1680a18",
+      ".text._RNvXs_NtNtCsgEmfK2I1SDS_4core3ops5rangeINtB4_5RangejENtNtB8_3fmt5Debug3fmtB8_",
+      "b4870000",
+      "0x16891d0"
+    ],
+    [
+      "0x1680a2b",
+      ".text._RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtB8_",
+      "616b0000",
+      "0x1687590"
+    ],
+    [
+      "0x1680a45",
+      ".Lanon.58baeeae7d5fe476157d296c9f08f803.122",
+      "e1aedcfe",
+      "0x44b92a"
+    ],
+    [
+      "0x1680a52",
+      "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+      "62ece504",
+      "0x64df6b8"
+    ],
+    [
+      "0x1680a6b",
+      "_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt",
+      "2900e604",
+      "0x64e0a98"
+    ],
+    [
+      "0x1680a7e",
+      "_RNvXsj_NtCsgEmfK2I1SDS_4core3fmtcNtB5_5Debug3fmt",
+      "be0de604",
+      "0x64e1840"
+    ],
+    [
+      "0x1680a94",
+      ".text._RNvXs_NtNtCsgEmfK2I1SDS_4core3ops5rangeINtB4_5RangejENtNtB8_3fmt5Debug3fmtB8_",
+      "38870000",
+      "0x16891d0"
+    ],
+    [
+      "0x1680aa7",
+      ".text._RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtB8_",
+      "e56a0000",
+      "0x1687590"
+    ],
+    [
+      "0x1680ac1",
+      ".Lanon.58baeeae7d5fe476157d296c9f08f803.121",
+      "d9f5dbfe",
+      "0x44009e"
+    ],
+    [
+      "0x1680ace",
+      "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+      "e6ebe504",
+      "0x64df6b8"
+    ],
+    [
+      "0x1680add",
+      "_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt",
+      "b7ffe504",
+      "0x64e0a98"
+    ],
+    [
+      "0x1680af0",
+      ".text._RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtB8_",
+      "9c6a0000",
+      "0x1687590"
+    ],
+    [
+      "0x1680b0a",
+      ".Lanon.58baeeae7d5fe476157d296c9f08f803.125",
+      "7a05dcfe",
+      "0x441088"
+    ],
+    [
+      "0x1680b17",
+      "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+      "9debe504",
+      "0x64df6b8"
+    ],
+    [
+      "0x1680b26",
+      "_RNvXsd_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impyNtB9_7Display3fmt",
+      "6effe504",
+      "0x64e0a98"
+    ],
+    [
+      "0x1680b45",
+      ".text._RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtB8_",
+      "476a0000",
+      "0x1687590"
+    ],
+    [
+      "0x1680b5f",
+      ".Lanon.58baeeae7d5fe476157d296c9f08f803.124",
+      "3ce8dcfe",
+      "0x44f39f"
+    ],
+    [
+      "0x1680b6c",
+      "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+      "48ebe504",
+      "0x64df6b8"
+    ]
+  ],
+  "links": {
+    "16slice_error_fail": {
+      "base": 105772560,
+      "got": "0000000000000000",
+      "record": "70f64d06000000000800000000000000c006680100000000",
+      "trial": "60005006000000000800000000000000c006680100000000"
+    },
+    "19slice_error_fail_rt": {
+      "base": 105782936,
+      "got": "0000000000000000",
+      "record": "001f4e06000000000800000000000000d006680100000000",
+      "trial": "68005006000000000800000000000000d006680100000000"
+    },
+    "6option13unwrap_failed": {
+      "base": 105772976,
+      "got": "0000000000000000",
+      "record": "30f84d06000000000800000000000000100c680100000000",
+      "trial": "80005006000000000800000000000000100c680100000000"
+    },
+    "9panic_fmt": {
+      "base": 105772608,
+      "got": "0000000000000000",
+      "record": "b8f64d06000000000800000000000000800e680100000000",
+      "trial": "78005006000000000800000000000000800e680100000000"
+    },
+    "impyNtB9_7Display3fmt": {
+      "base": 105777704,
+      "got": "0000000000000000",
+      "record": "980a4e060000000008000000000000002094680100000000",
+      "trial": "700050060000000008000000000000002094680100000000"
+    },
+    "fmtcNtB5_5Debug3fmt": {
+      "base": 105781176,
+      "got": "0000000000000000",
+      "record": "40184e06000000000800000000000000709b680100000000",
+      "trial": "88005006000000000800000000000000709b680100000000"
+    }
+  },
+  "strings": {
+    "120": "5b2e2e2e5d",
+    "121": "117374617274206279746520696e64657820c026206973206e6f742061206368617220626f756e646172793b20697420697320696e7369646520c0082028627974657320c00629206f662060c00160c000",
+    "122": "0f656e64206279746520696e64657820c026206973206e6f742061206368617220626f756e646172793b20697420697320696e7369646520c0082028627974657320c00629206f662060c00160c000",
+    "123": "0f656e64206279746520696e64657820c016206973206f7574206f6620626f756e6473206f662060c00160c000",
+    "124": "0d626567696e203e20656e642028c003203e20c01029207768656e20736c6963696e672060c00160c000",
+    "125": "117374617274206279746520696e64657820c016206973206f7574206f6620626f756e6473206f662060c00160c000"
+  },
+  "trial_16806c0": "554889e5ff159ef9e704",
+  "placed_16806c0": "554889e5ff153618e604",
+  "trial_16806d0": "554889e54881eca00000004889558848894da04881fe01010000731248897d9048897598b8010000004531c9eb6cb800010000666666662e0f1f840000000000803c07bf7f2e807c07ffbf7f18807c07febf7f16807c07fdbf7f154883c0fc75df31c0eb0f48ffc8eb0a4883c0feeb044883c0fd48897d90488945984531c94839f0410f92c14c8d1530e2defeb801000000490f42c24f8d0c8948898578ffffff4c894d804839f20f87540300004839f177354839ca0f878f0300004885d20f95c04839f2410f92c14484c8740a803c17bf0f8ea20000004885c90f95c04839f10f92c284d07549488d45a0488945a8488b05a9f8e704488945b0488d4590488945b8488d05b66d0000488945c0488d8d78ffffff48894dc8488945d0488d3d4af9dafe488d75a84c89c2ff1577f8e704803c0fbf7fb14889ca660f1f440000803c17bf7f0a48ffca75f531d20f1f00803c0fbf7f0b48ffc14839ce75f24889f148899568ffffff48898d70ffffff4839ca764cff1516f8e7044889d00f1f00803c07bf7f0a48ffc875f531c00f1f00803c17bf7f0b48ffc24839d675f24889f248898568ffffff48899570ffffff4839d0761e4889d14889c2ff15d0f7e7044885d2752a4839f1733a803c0fbf7ea4eb384885c00f85880000004839f20f8393000000803c17bf7ecae98e0000004839f20f8393000000803c17c00f8c72ffffffebc10f856affffff4839ca74730fb6041784c00f89f600000089c183e11f440fb64c17014183e13f3cdf0f86c10000000fb674170241c1e10683e63f4409ce3cf00f82c10000000fb644170383e107c1e112c1e60683e03f09f009c8e9ae0000004839f0732e803c07c00f8c42ffffffe964ffffff0f8537ffffff4839d0751f4c89c7ff1525f7e7040f85e3feffffe92fffffff0f8518ffffffe93affffff0fb60c0784c90f89e000000089ca83e21f440fb64c07014183e13f80f9df763c0fb674070241c1e10683e63f4409ce80f9f00f82ad0000000fb64c070383e207c1e212c1e60683e13f09f109d1e99a000000c1e1064409c989c8eb14c1e2064409ca89d1e983000000c1e10c09ce89f08945fc488d45a0488945a8488b057df6e704488945b0488d45fc488945b8488b0582f6e704488945c0488d8568ffffff488945c8488d05b4870000488945d0488d4590488945d8488d05616b0000488945e0488d8d78ffffff48894de8488945f0488d3da6f6dafe488d75a84c89c2ff1522f6e704c1e20c09d689f1894dfc488d4588488945a8488b0501f6e704488945b0488d45fc488945b8488b0506f6e704488945c0488d8568ffffff488945c8488d0538870000488945d0488d4590488945d8488d05e56a0000488945e0488d8d78ffffff48894de8488945f0488d3dd9f5dafe488d75a84c89c2ff15a6f5e704488d4588488945a8488b058ff5e704488945b0488d4590488945b8488d059c6a0000488945c0488d8d78ffffff48894dc8488945d0488d3d87f6dafe488d75a84c89c2ff155df5e704488d4588488945a8488b0546f5e704488945b0488d4da048894db8488945c0488d4590488945c8488d05476a0000488945d0488d8d78ffffff48894dd8488945e0488d3d08f6dafe488d75a84c89c2ff1508f5e704",
+  "placed_16806d0": "554889e54881eca00000004889558848894da04881fe01010000731248897d9048897598b8010000004531c9eb6cb800010000666666662e0f1f840000000000803c07bf7f2e807c07ffbf7f18807c07febf7f16807c07fdbf7f154883c0fc75df31c0eb0f48ffc8eb0a4883c0feeb044883c0fd48897d90488945984531c94839f0410f92c14c8d1530e2defeb801000000490f42c24f8d0c8948898578ffffff4c894d804839f20f87540300004839f177354839ca0f878f0300004885d20f95c04839f2410f92c14484c8740a803c17bf0f8ea20000004885c90f95c04839f10f92c284d07549488d45a0488945a8488b05d102e604488945b0488d4590488945b8488d05b66d0000488945c0488d8d78ffffff48894dc8488945d0488d3d48a3dcfe488d75a84c89c2ff15b7eee504803c0fbf7fb14889ca660f1f440000803c17bf7f0a48ffca75f531d20f1f00803c0fbf7f0b48ffc14839ce75f24889f148899568ffffff48898d70ffffff4839ca764cff1526eee5044889d00f1f00803c07bf7f0a48ffc875f531c00f1f00803c17bf7f0b48ffc24839d675f24889f248898568ffffff48899570ffffff4839d0761e4889d14889c2ff15e0ede5044885d2752a4839f1733a803c0fbf7ea4eb384885c00f85880000004839f20f8393000000803c17bf7ecae98e0000004839f20f8393000000803c17c00f8c72ffffffebc10f856affffff4839ca74730fb6041784c00f89f600000089c183e11f440fb64c17014183e13f3cdf0f86c10000000fb674170241c1e10683e63f4409ce3cf00f82c10000000fb644170383e107c1e112c1e60683e03f09f009c8e9ae0000004839f0732e803c07c00f8c42ffffffe964ffffff0f8537ffffff4839d0751f4c89c7ff15d5eee5040f85e3feffffe92fffffff0f8518ffffffe93affffff0fb60c0784c90f89e000000089ca83e21f440fb64c07014183e13f80f9df763c0fb674070241c1e10683e63f4409ce80f9f00f82ad0000000fb64c070383e207c1e212c1e60683e13f09f109d1e99a000000c1e1064409c989c8eb14c1e2064409ca89d1e983000000c1e10c09ce89f08945fc488d45a0488945a8488b05a500e604488945b0488d45fc488945b8488b053a0ee604488945c0488d8568ffffff488945c8488d05b4870000488945d0488d4590488945d8488d05616b0000488945e0488d8d78ffffff48894de8488945f0488d3de1aedcfe488d75a84c89c2ff1562ece504c1e20c09d689f1894dfc488d4588488945a8488b052900e604488945b0488d45fc488945b8488b05be0de604488945c0488d8568ffffff488945c8488d0538870000488945d0488d4590488945d8488d05e56a0000488945e0488d8d78ffffff48894de8488945f0488d3dd9f5dbfe488d75a84c89c2ff15e6ebe504488d4588488945a8488b05b7ffe504488945b0488d4590488945b8488d059c6a0000488945c0488d8d78ffffff48894dc8488945d0488d3d7a05dcfe488d75a84c89c2ff159debe504488d4588488945a8488b056effe504488945b0488d4da048894db8488945c0488d4590488945c8488d05476a0000488945d0488d8d78ffffff48894dd8488945e0488d3d3ce8dcfe488d75a84c89c2ff1548ebe504",
+  "traces": [
+    [
+      "0x16806c0",
+      "0x16806ca",
+      "10",
+      ".text",
+      "0xcc2f7c"
+    ],
+    [
+      "0x16806d0",
+      "0x1680b70",
+      "1184",
+      ".text",
+      "0xcc2f98"
+    ]
+  ],
+  "windows": [
+    {
+      "address": 4647309,
+      "section": ".rodata",
+      "size": 5,
+      "offset": 0,
+      "target_body_sha256": "56385bf93a6017104c0264e81fc31128d9b426479e1cc60608dd61e1606575e9"
+    },
+    {
+      "address": 4456606,
+      "section": ".rodata",
+      "size": 81,
+      "offset": 5,
+      "target_body_sha256": "557e8310264f37f93ec8cf725156d41ccdc1a06c164cac326c6aca3063f7f44f"
+    },
+    {
+      "address": 4503850,
+      "section": ".rodata",
+      "size": 79,
+      "offset": 86,
+      "target_body_sha256": "e7cb43a51ac6d9887e8c4e72d1f6b3578a492f9bf6079236d570429a1a34f83e"
+    },
+    {
+      "address": 4500284,
+      "section": ".rodata",
+      "size": 45,
+      "offset": 165,
+      "target_body_sha256": "aca142f9d1398a18b7b83462d2dd3eebbf33b0045bbdfe527cd1251488e66e0c"
+    },
+    {
+      "address": 4518815,
+      "section": ".rodata",
+      "size": 42,
+      "offset": 210,
+      "target_body_sha256": "b6859f5b7083aa133de77282329b74953b09fc2612c4e9fa44a9718df3211b64"
+    },
+    {
+      "address": 4460680,
+      "section": ".rodata",
+      "size": 47,
+      "offset": 252,
+      "target_body_sha256": "991334ddc50b164bea5a78b819ac3184ce498c6f0b0e40d6807f9908ab739ab3"
+    },
+    {
+      "address": 105772656,
+      "section": ".got",
+      "size": 8,
+      "offset": 299,
+      "target_body_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "address": 1265400,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 307,
+      "target_body_sha256": "02945a824b8b42de7f48074a9209a1496d2e705d2dab068305c2b6ec306c5804"
+    },
+    {
+      "address": 105783040,
+      "section": ".got",
+      "size": 8,
+      "offset": 331,
+      "target_body_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "address": 1295352,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 339,
+      "target_body_sha256": "34629ffb48b8185bf3f91944a7b9ad6233a35f110af5baaa567b47c239ccebde"
+    },
+    {
+      "address": 105773104,
+      "section": ".got",
+      "size": 8,
+      "offset": 363,
+      "target_body_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "address": 1266696,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 371,
+      "target_body_sha256": "6e43004fa2387dc4bfc9c6643f9f6d18684944c85df5d57813e5a8ab6dbabca7"
+    },
+    {
+      "address": 105777816,
+      "section": ".got",
+      "size": 8,
+      "offset": 395,
+      "target_body_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "address": 1280016,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 403,
+      "target_body_sha256": "dffee453b8fc0414165cdffe8f40b750bf20bfc38121a97c2ebeef85e6582834"
+    },
+    {
+      "address": 105781312,
+      "section": ".got",
+      "size": 8,
+      "offset": 427,
+      "target_body_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "address": 1290192,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 435,
+      "target_body_sha256": "89ab175fbdd9c82a5f69827c34624661164a53546b2f2b4fbc292e4b35d56ac5"
+    }
+  ],
+  "unique_bytes": 459,
+  "rejected_flips": 32,
+  "wrong_rela": "60005006000000000800000000000000c006680100000000"
+}

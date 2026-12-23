@@ -1,0 +1,74 @@
+capstone 5.0.7 pyelftools 0.32
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 10f66b8 [231b6f0,231b81f) 78 insns
+231b71c call 0x2705af0
+FDE 11331d0 [2705af0,27062fc) 438 insns
+2705b41 lea r15, [rax + 0x208]
+2705b48 mov r12, qword ptr [rip + 0x3ddf169]
+2705b4f mov qword ptr [rsp + 0x28], r15
+2705baf lea rax, [rsp + 0x688]
+2705bb7 movups xmm0, xmmword ptr [rax]
+2705bba movups xmm1, xmmword ptr [rax + 0x10]
+2705bbe movaps xmmword ptr [rsp + 0x80], xmm1
+2705bc6 movaps xmmword ptr [rsp + 0x70], xmm0
+2705c59 mov edx, 0x20
+2705c5e lea rdi, [rsp + 0x70]
+2705c63 call qword ptr [rip + 0x3dd9ee7]
+2705c87 test eax, eax
+2705c89 mov r12, qword ptr [rip + 0x3ddf028]
+2705c90 movabs r13, 0x8000000000000000
+2705c9a je 0x2705dc0
+2705ce3 mov rdi, r15
+2705ce6 lea rsi, [rsp + 0x70]
+2705ceb call 0x24c5ba0
+2705cf0 test rax, rax
+2705cf3 je 0x2705dc0
+2705d1c inc rax
+2705d1f mov rcx, 0xffffffffffffffff
+2705d26 cmove rax, rcx
+2705d2a lea rcx, [rsp + 0x688]
+2705d32 movups xmm0, xmmword ptr [rcx]
+2705d35 movups xmm1, xmmword ptr [rcx + 0x10]
+2705d39 movaps xmmword ptr [rsp + 0xa0], xmm1
+2705d41 movaps xmmword ptr [rsp + 0x90], xmm0
+2705d49 mov rcx, qword ptr [rsp + 0x18]
+2705d4e cmp rax, qword ptr [rcx + 0x2c8]
+2705d55 jae 0x2705f00
+2705d5b mov rax, qword ptr [rsp + 0x50]
+2705e1d mov rbx, r13
+2705e20 mov r15, qword ptr [rsp + 0x28]
+2705e25 mov rbp, qword ptr [rsp + 0x30]
+2705e2a mov rax, qword ptr [rsp + 8]
+2705e2f cmp rax, r13
+2705e32 je 0x2705b72
+2705e38 mov r14, qword ptr [rsp + 0x20]
+2705e3d mov qword ptr [r14], rax
+2705f00 mov rdi, qword ptr [rsp + 0x28]
+2705f05 cmp qword ptr [rdi], r13
+2705f08 jne 0x2705fd7
+2705f59 mov edx, 0x20
+2705f5e lea rdi, [rsp + 0x90]
+2705f66 call qword ptr [rip + 0x3dd9be4]
+2705f8a test eax, eax
+2705f8c mov r12, qword ptr [rip + 0x3dded25]
+2705f93 movabs r13, 0x8000000000000000
+2705f9d je 0x2705d5b
+2705fda lea rsi, [rsp + 0x90]
+2705fe2 call 0x24c5ba0
+2705fe7 test rax, rax
+2705fea je 0x2705d5b
+2705ff0 mov edx, 0x178
+2706020 call 0x2786870
+2705c9a taken=['next', 'write'] fallthrough=['gate', 'next', 'write']
+2705cf3 taken=['next', 'write'] fallthrough=['gate']
+2705d55 taken=['recheck'] fallthrough=['next']
+2705f9d taken=['next'] fallthrough=['next', 'verify']
+2705fea taken=['next'] fallthrough=['verify']
+2705c9a taken=['next', 'write'] fallthrough=['gate', 'next', 'write']
+2705cf3 taken=['next', 'write'] fallthrough=['gate']
+2705d55 taken=['recheck'] fallthrough=['next']
+2705f9d taken=['next'] fallthrough=['next', 'verify']
+rejected second-hit elision edges 2705fea: (['next', 'write'], ['verify'])
+src/lib.rs d7769fdd7652732e0c6ea7350896f910ef171bba093da85930e9d3bd0866024e
+tests/batch_oracle.rs 52e792b84b08f7efc22e41a2ec84a2fdf4b166fa7863792c3cbde41298993b52
+test second_hit_discards_certificates_and_skips_verification ... ok

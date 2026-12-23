@@ -116,7 +116,7 @@ pub fn render_template(bytes: &[u8], args: &[&str]) -> Result<String, TemplateDe
 mod messages;
 mod nested;
 mod record;
-pub use record::{render_record_with, render_record_with_display};
+pub use record::{render_record_with, render_record_with_display, revert_message};
 
 /// Exact static or template text with one {} for each formatter invocation.
 pub const fn known_wire_error_text(tag: u16) -> Option<&'static str> {

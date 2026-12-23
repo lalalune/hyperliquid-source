@@ -99,7 +99,7 @@ RANGE_EXPLANATIONS = {
     'openssl-sys': ('proven_indistinguishable_on_linux_x86_64', '0.9.105..0.9.109 (or subset allowed by openssl) differ only in build/ discovery scripts, zero src/ diff'),
     'parking_lot': ('proven_indistinguishable_on_linux_x86_64', '0.12.2 vs 0.12.3 differ only by #[cfg(feature = "arc_lock")] pub use re-export in src/lib.rs'),
     'parking_lot_core': ('open_code_diff', '0.9.4..0.9.12 fit all 14 Locations'),
-    'primitive-types': ('open_code_diff', '0.7.3, 0.12.1, 0.12.2 fit both Locations'),
+    'primitive-types': ('open_code_diff', '0.7.3 excluded by ethabi 18.0.0 -> ethereum-types ^0.14 -> primitive-types ^0.12 and impl-serde 0.4.0; 0.12.1 vs 0.12.2 differ in U256::to_f64_lossy'),
     'ripemd': ('proven_indistinguishable_on_linux_x86_64', '0.1.2 vs 0.1.3 differ only by #[cfg(feature = "oid")] impl AssociatedOid'),
     'sec1': ('open_code_diff', '0.3.0-pre.4, 0.3.0, 0.7.3 fit the single Location'),
     'secp256k1': ('open_code_diff', '0.31.0 vs 0.31.1 differ only in #[deprecated] notes, unit tests, and 2 serde visitor closures'),
@@ -111,7 +111,7 @@ RANGE_EXPLANATIONS = {
     'smallvec': ('open_code_diff', '1.13.1 vs 1.13.2 differ only by adding panic!("index exceeds length") in Drain/insert (absent in #115 .rodata)'),
     'socket2': ('open_code_diff', 'constrained to 0.6.3..0.6.7 by tokio 1.53.x evidenced net feature (^0.6.3) and sibling exclusion of 0.4.10/0.5.7'),
     'tokio': ('proven_indistinguishable_on_linux_x86_64', '1.53.0 vs 1.53.1 differ only in cfg(tokio_unstable) src/runtime/time_alt/* (absent in #115) and Windows src/signal/windows/sys.rs'),
-    'want': ('open_code_diff', '0.3.0..0.3.2 fit the single Location'),
+    'want': ('proven_indistinguishable_on_linux_x86_64', '0.3.0 excluded by raw-equal 274 B want::Giver::poll_want at 0x5d0df80 (no log::trace! calls/strings); 0.3.1 vs 0.3.2 differ only by adding #[inline] pub fn unwant(&mut self), uncalled by hyper 0.14.29'),
     'zmij': ('proven_indistinguishable_on_linux_x86_64', '1.0.22 vs 1.0.23 differ only in #![doc(html_root_url)] and not(miri) cfg'),
 }
 
@@ -380,6 +380,43 @@ def verify_binary_refinements(node, found_positions):
     witnesses['idna_adapter'] = {
         'icu_normalizer_positions': len(found_positions['icu_normalizer']),
         'meaning': 'idna_adapter 1.1.0 uses unicode-normalization; only 1.2.0 depends on icu_normalizer (6 Locations in #115)',
+    }
+
+    # 8. want 0.3.0 excluded by node #115 274-byte raw-equal want::Giver::poll_want at 0x5d0df80..0x5d0e092
+    #    (want 0.3.0 depended on log and emitted trace! literals; 0.3.1 removed log completely).
+    want_sha = 'e2681c5abdda1fb20b16bf62a96608660391bd71cd59a2ff7dd5d0884cbaec1c'
+    want_bytes = node.read(0x5D0DF80, 274)
+    need(sha(want_bytes) == want_sha, 'want::Giver::poll_want digest mismatch at 0x5d0df80')
+    want_linked = ROOT / 'research/work-items/RE-002-node115-utf8-want-link/linked-code.bin'
+    need(want_linked.is_file() and sha(want_linked.read_bytes()[304:578]) == want_sha,
+         'want::Giver::poll_want linked-code.bin mismatch')
+    for log_lit in (b'poll_want: taker wants!', b'poll_want: closed', b'signal found waiting giver'):
+        need(log_lit not in node.data, f'unexpected want 0.3.0 log literal in #115: {log_lit!r}')
+    exclusions['want'] = {
+        '0.3.0': 'binary_witness:0x5d0df80:want_0.3.1+_Giver_poll_want_no_log_trace'
+    }
+    witnesses['want'] = {
+        'linked_packet': 'research/work-items/RE-002-node115-utf8-want-link/linked-comparison.json',
+        'poll_want_va': '0x5d0df80..0x5d0e092',
+        'body_sha256': want_sha,
+        'meaning': '274-byte raw-equal want::Giver::poll_want (no log::trace!) and absence of want 0.3.0 trace literals exclude 0.3.0',
+    }
+
+    # 9. k256 feature precomputed-tables evidenced by #115 .data GEN_LOOKUP_TABLE at 0x64f3cd8 (31,704 B)
+    #    with R_X86_64_RELATIVE relocation at 0x64fb8a8 -> 0x2f265e0 (precompute_gen_lookup_table).
+    k256_sha = '0609d7118389f2086afa1ea564d1baaebdf2d68f58e9502036b14721d157e772'
+    k256_bytes = node.read(0x64F3CD8, 31704)
+    need(sha(k256_bytes) == k256_sha, 'k256 GEN_LOOKUP_TABLE digest mismatch at 0x64f3cd8')
+    k256_rel = node.relocations().get(0x64FB8A8)
+    need(k256_rel == (8, '', 0x2F265E0), f'k256 GEN_LOOKUP_TABLE reloc mismatch at 0x64fb8a8: {k256_rel}')
+    witnesses['k256'] = {
+        'gen_lookup_table_va': '0x64f3cd8..0x64fb8b0',
+        'size': 31704,
+        'body_sha256': k256_sha,
+        'init_reloc_va': '0x64fb8a8',
+        'init_fn_va': '0x2f265e0',
+        'evidenced_feature': 'precomputed-tables',
+        'meaning': '31,704-byte k256::arithmetic::mul::GEN_LOOKUP_TABLE in .data with Lazy initializer 0x2f265e0 proves precomputed-tables feature',
     }
 
     return exclusions, witnesses
@@ -720,6 +757,8 @@ def controls(t):
         ('ark-bn254 0.5.0-alpha.0 kept despite binary witness', lambda d: row(d, 'ark-bn254').update(versions=['0.5.0-alpha.0', '0.5.0'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('itoa 1.0.17 kept despite binary witness', lambda d: row(d, 'itoa').update(versions=['1.0.11', '1.0.17'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('range row missing resolution reason', lambda d: row(d, 'tokio').update(range_resolution=None)),
+        ('want 0.3.0 kept despite binary witness', lambda d: row(d, 'want').update(versions=['0.3.0', '0.3.1', '0.3.2'], status='range')),
+        ('sec1 0.3.0 kept despite k256/elliptic-curve requirement', lambda d: row(d, 'sec1').update(versions=['0.3.0', '0.7.3'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
     ]
     for label, mutate in mutations:
         d = copy.deepcopy(t)
@@ -760,13 +799,20 @@ def controls(t):
             if va <= self._flip_va < va + n:
                 b[self._flip_va - va] = self._new_byte
             return bytes(b)
+        def relocations(self):
+            return self._real.relocations()
 
-    try:
-        verify_binary_refinements(FakeNode(node, 0x2E2F00C, 0x00), versions.positions(node))
-    except ValueError:
-        print('REJECTED hyper 0x2e2f00c flipped from ChunkedState::Size(1) to Start(0)')
-    else:
-        raise ValueError('control accepted: flipped hyper 0x2e2f00c')
+    for desc, flip_va, new_byte in (
+        ('hyper 0x2e2f00c flipped from ChunkedState::Size(1) to Start(0)', 0x2E2F00C, 0x00),
+        ('want 0x5d0df80 flipped byte in Giver::poll_want', 0x5D0DF80, node.read(0x5D0DF80, 1)[0] ^ 0xFF),
+        ('k256 0x64f3cd8 flipped byte in GEN_LOOKUP_TABLE', 0x64F3CD8, node.read(0x64F3CD8, 1)[0] ^ 0xFF),
+    ):
+        try:
+            verify_binary_refinements(FakeNode(node, flip_va, new_byte), versions.positions(node))
+        except ValueError:
+            print('REJECTED ' + desc)
+        else:
+            raise ValueError('control accepted: ' + desc)
 
 
 def main():

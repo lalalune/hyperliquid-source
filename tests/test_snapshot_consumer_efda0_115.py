@@ -77,8 +77,8 @@ class FormatHumanSizeTests(unittest.TestCase):
 class ElapsedTests(unittest.TestCase):
     def test_rules(self):
         self.assertEqual(subject.elapsed_ns(100, 30), 70)
-        self.assertEqual(subject.elapsed_ns(30, 100), 30)
-        self.assertEqual(subject.elapsed_ns(50, 50), 50)
+        self.assertEqual(subject.elapsed_ns(30, 100), 0)
+        self.assertEqual(subject.elapsed_ns(50, 50), 0)
         self.assertEqual(subject.elapsed_ns(0, 0), 0)
         self.assertEqual(subject.elapsed_ns(2**64 - 1, 0), 2**64 - 1)
 

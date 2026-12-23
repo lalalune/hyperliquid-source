@@ -20,7 +20,6 @@ Addresses are ELF virtual addresses; ends are exclusive.
 import argparse
 import hashlib
 import json
-import math
 import struct
 from pathlib import Path
 
@@ -152,6 +151,8 @@ R15_LIVE = (0x15486ee, 0x1548873)
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read requires exact bytes data and int va/size')
+    if not (0 <= va < 1 << 64 and 0 <= size < 1 << 64 and va + size <= 1 << 64):
+        raise ValueError('read span outside u64 address space')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -459,7 +460,12 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
-    def check(value, active=()):
+    # Four sites load f64 1.0 from #115 address 0x4592b0. The fifth
+    # site takes xmm0 from the stack, so its value is not a literal.
+    constants = {('flag_setters', 'sites', i, 'xmm0')
+                 for i, site in enumerate(SETTERS) if site[3] is not None}
+
+    def check(value, active=(), path=()):
         # Only the top-level dict was exact-checked, so fabricated
         # nested values (floats, tuples, bytes, non-text keys,
         # subclass values) were emitted as if they were evidence,
@@ -469,13 +475,13 @@ def render(result):
         # each place it appears.
         if type(value) in (str, int, bool, type(None)):
             return
-        if type(value) is float and math.isfinite(value):
+        if type(value) is float and value == 1.0 and path in constants:
             return
         if type(value) is list:
             if id(value) in active:
                 raise ValueError('render requires an exact dict result')
-            for item in value:
-                check(item, active + (id(value),))
+            for index, item in enumerate(value):
+                check(item, active + (id(value),), path + (index,))
             return
         if type(value) is dict:
             if id(value) in active:
@@ -483,7 +489,7 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires an exact dict result')
-                check(item, active + (id(value),))
+                check(item, active + (id(value),), path + (key,))
             return
         raise ValueError('render requires an exact dict result')
 

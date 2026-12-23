@@ -303,28 +303,35 @@ where
     let mut subcommand: Option<Subcommand> = None;
     let mut flags = BTreeSet::new();
     let mut values = BTreeMap::new();
-    let mut missing_value = None;
+    let mut interrupted = Vec::new();
     let mut repeated_flag = None;
     let mut earlier_values = Vec::new();
     let mut trailing = false;
 
     while idx < items.len() {
         let tok = &items[idx];
+        // The root has no positionals. After 0x1631235 sets bit 34,
+        // 0x1631252 skips command, help and option dispatch entirely.
+        if subcommand.is_none() && tok == "--" {
+            if let Some(value) = items.get(idx + 1) {
+                return Err(CliError::UnexpectedArgument(value.clone()));
+            }
+            break;
+        }
         if let Some(action) = display_action(tok, subcommand).filter(|_| !trailing) {
             return Ok(action);
         }
         // The recursive command parser owns a separate option table (0x1633e56).
         if subcommand.is_none() && tok == "--chain" {
             idx += 1;
-            let Some(raw) = items.get(idx) else {
+            // A final marker leaves the pending value check intact.
+            let Some(raw) = items.get(idx).filter(|s| *s != "--" || idx + 1 < items.len()) else {
                 if repeated_pending_chain {
                     break;
                 }
                 return Err(CliError::MissingOptionValue("chain".to_string()));
             };
-            // The scanner owns separate short and long options. Preserve
-            // the special handling of a standalone terminator here.
-            if raw != "--" && node_runtime::cli::starts_option_token(raw) {
+            if node_runtime::cli::starts_option_token(raw) {
                 repeated_pending_chain |= raw == "--chain" || raw.starts_with("--chain=");
                 continue;
             }
@@ -343,6 +350,9 @@ where
                     // The root owns display actions while this value is pending.
                     if let Some(action) = display_action(next, None) {
                         return Ok(action);
+                    }
+                    if next == "--" && idx + 1 < items.len() {
+                        continue;
                     }
                     if next.starts_with("--") {
                         return Err(CliError::MissingOptionValue("key".into()));
@@ -437,8 +447,10 @@ where
                     idx += 1;
                     // The classifier returns short and long options to the scanner
                     // (0x162ce1d..0x162ce55). Scan errors precede finalization.
-                    let next = items.get(idx)
-                        .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?;
+                    let Some(next) = items.get(idx) else {
+                        interrupted.push(name);
+                        break;
+                    };
                     // Local run values (--data-dir/--http-bind/--loopback-*)
                     // follow the same pending-value rule as the captured
                     // options: a following switch is not their value, so
@@ -450,7 +462,7 @@ where
                         return Ok(action);
                     }
                     if node_runtime::cli::starts_option_token(next) {
-                        missing_value.get_or_insert(name);
+                        interrupted.push(name);
                         continue;
                     }
                     next.clone()
@@ -470,8 +482,13 @@ where
 
     let sub = subcommand.ok_or(CliError::MissingSubcommand)?;
 
-    if let Some(name) = missing_value {
-        return Err(CliError::MissingOptionValue(name.to_string()));
+    // The pending EOF check at 0x164eefb reads this key's entire
+    // value vector. Bare occurrences still count at 0x1651a06.
+    for &name in &interrupted {
+        let local = matches!(name, "data-dir" | "http-bind" | "loopback-listen" | "loopback-peers");
+        if local || !values.contains_key(name) {
+            return Err(CliError::MissingOptionValue(name.to_string()));
+        }
     }
 
     for req in required_options_for(sub) {
@@ -526,14 +543,19 @@ where
 
     // The style callback runs for each value before the occurrence limit.
     // A single style is checked by OutputSettings::read below.
-    if earlier_values.iter().any(|(key, _)| *key == "replica-cmds-style") {
+    if interrupted.contains(&"replica-cmds-style")
+        || earlier_values.iter().any(|(key, _)| *key == "replica-cmds-style")
+    {
         for value in occurrences("replica-cmds-style") {
             ReplicaStyle::parse_bytes(value.as_bytes())
                 .map_err(|_| CliError::InvalidReplicaStyle(value.clone()))?;
         }
     }
 
-    if let Some(name) = repeated_flag.or_else(|| earlier_values.first().map(|&(name, _)| name)) {
+    if let Some(name) = repeated_flag
+        .or_else(|| earlier_values.first().map(|&(name, _)| name))
+        .or_else(|| interrupted.first().copied())
+    {
         return Err(CliError::RepeatedOption(name.to_string()));
     }
 

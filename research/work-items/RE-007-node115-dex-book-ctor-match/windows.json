@@ -1,0 +1,372 @@
+{
+ "schema_version": 1,
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "windows": [
+  {
+   "id": "node115-dex-book-ctor-match-38cca40",
+   "component": "dex-registry",
+   "target": "node115",
+   "label": "Book::new constructor (PerpDex push_book entry, repr(Rust) 8-field layout with NonZeroU64 last_trade_px, 0x38cca40)",
+   "start": 59558464,
+   "end": 59558941,
+   "target_body_sha256": "2f82c0d99b0832ab35984b74939c077c415f0155246d76e062e92f7006adc794",
+   "source": {
+    "path": "research/work-items/RE-007-node115-dex-book-ctor-match/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 477,
+    "body_sha256": "fd24981a8cb482901f72f1352b33c77852ba3bf1215a1c18c744d657221f8306"
+   },
+   "boundary_basis": "Complete #115 .eh_frame FDE (0x38cca40..0x38ccc1d, 477 B) and Rust STT_FUNC of equal length with 28/28 identical LSDA bytes",
+   "source_kind": "Rust 1.95.0 cargo release, codegen-units 16, ThinLTO, overflow-checks, indexmap 2.7.1, hashbrown 0.15.2, rustc-hash 2.1.0; Book::new in real repr(Rust) 8-field order with stand-in inner element types",
+   "evidence": "research/work-items/RE-007-node115-dex-book-ctor-match/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-dex-book-ctor-match/windows.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "prior_candidate": {
+    "id": "node115-dex-book-ctor-38cca40",
+    "component": "dex-registry",
+    "target": "node115",
+    "label": "unmatched same-extent candidate: PerpDex push_book entry constructor, FxIndexMap index and RandomState map, two argument registers and one store pair differ (0x38cca40)",
+    "start": 59558464,
+    "end": 59558941,
+    "target_body_sha256": "2f82c0d99b0832ab35984b74939c077c415f0155246d76e062e92f7006adc794",
+    "source": {
+     "path": "research/work-items/RE-007-node115-dex-book-ctor-same-extent/body.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 477,
+     "body_sha256": "39829a9292111ded0d842e0f5e2944d6e082cfeecdb32a26197436dac6444277"
+    },
+    "boundary_basis": "Complete #115 FDE and Rust STT_FUNC of equal length (477 B)",
+    "source_kind": "Rust 1.95.0 cargo release, codegen-units 16, ThinLTO, overflow-checks, indexmap 2.7.1, hashbrown 0.15.2, rustc-hash 2.1.0; constructor projection with stand-in element types",
+    "evidence": "research/work-items/RE-007-node115-dex-book-ctor-same-extent/windows.json",
+    "relocations": {
+     "path": "research/work-items/RE-007-node115-dex-book-ctor-same-extent/windows.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "id": "node115-dex-book-ctor-match-23e6390",
+   "component": "dex-registry",
+   "target": "node115",
+   "label": "Book::new constructor (second monomorph/CGU copy, repr(Rust) 8-field layout with NonZeroU64 last_trade_px, 0x23e6390)",
+   "start": 37643152,
+   "end": 37643629,
+   "target_body_sha256": "2d776bb30d3fb751e976a709d4dc62db5f1a71a5db15ad363ea63e5bf2ab883d",
+   "source": {
+    "path": "research/work-items/RE-007-node115-dex-book-ctor-match/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 477,
+    "body_sha256": "fd24981a8cb482901f72f1352b33c77852ba3bf1215a1c18c744d657221f8306"
+   },
+   "boundary_basis": "Complete #115 .eh_frame FDE (0x23e6390..0x23e656d, 477 B) and Rust STT_FUNC of equal length with 28/28 identical LSDA bytes",
+   "source_kind": "Rust 1.95.0 cargo release, codegen-units 16, ThinLTO, overflow-checks, indexmap 2.7.1, hashbrown 0.15.2, rustc-hash 2.1.0; Book::new in real repr(Rust) 8-field order with stand-in inner element types",
+   "evidence": "research/work-items/RE-007-node115-dex-book-ctor-match/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-dex-book-ctor-match/windows.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ],
+ "records": [
+  {
+   "start": 59558464,
+   "end": 59558941,
+   "source_offset": 0,
+   "source_body_sha256": "fd24981a8cb482901f72f1352b33c77852ba3bf1215a1c18c744d657221f8306",
+   "target_body_sha256": "2f82c0d99b0832ab35984b74939c077c415f0155246d76e062e92f7006adc794",
+   "lsda_va": "0x2d04f8",
+   "lsda_len": 28,
+   "relocations": [
+    {
+     "offset": 98,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.<harness>.1 (empty hashbrown group, 32 B)"
+    },
+    {
+     "offset": 110,
+     "type": 2,
+     "width": 4,
+     "addend": 12,
+     "symbol": "anon.<harness>.1 (empty hashbrown group, 32 B)"
+    },
+    {
+     "offset": 122,
+     "type": 22,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNCNKNvNvMNtNtCsjrHSEGnQ3l9_3std4hash6randomNtBa_11RandomState3new4KEYS0s_023___RUST_STD_INTERNAL_VAL",
+     "relaxation": "gottpoff-ie-le"
+    },
+    {
+     "offset": 272,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.<harness>.1 (empty hashbrown group, 32 B)"
+    },
+    {
+     "offset": 283,
+     "type": 2,
+     "width": 4,
+     "addend": 12,
+     "symbol": "anon.<harness>.1 (empty hashbrown group, 32 B)"
+    },
+    {
+     "offset": 433,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow17heedf539c02a6ff15E"
+    },
+    {
+     "offset": 451,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr55drop_in_place$LT$bkc..FastSeqMap$LT$u64$C$usize$GT$$GT$17h6a77c23ff62e5676E.llvm.11713042148340108935"
+    },
+    {
+     "offset": 459,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr50drop_in_place$LT$bkc..SideMap$LT$bkc..Half$GT$$GT$17hcdb4b6fc6b41a881E.llvm.11713042148340108935"
+    },
+    {
+     "offset": 467,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 473,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ],
+   "target_destinations": [
+    {
+     "offset": 98,
+     "dest": "0x646f048",
+     "rela_dyn_addend": "0x450150",
+     "role": "empty hashbrown group (low 16 B)"
+    },
+    {
+     "offset": 110,
+     "dest": "0x646f058",
+     "role": "empty hashbrown group (high 16 B)"
+    },
+    {
+     "offset": 122,
+     "tpoff": -1104,
+     "role": "std::hash::RandomState::new::KEYS TLS slot (IE->LE relaxed)"
+    },
+    {
+     "offset": 272,
+     "dest": "0x646f048",
+     "rela_dyn_addend": "0x450150",
+     "role": "empty hashbrown group (low 16 B)"
+    },
+    {
+     "offset": 283,
+     "dest": "0x646f058",
+     "role": "empty hashbrown group (high 16 B)"
+    },
+    {
+     "offset": 433,
+     "dest": "0x3f11000",
+     "window_id": "node115-w13-mono-3f11000",
+     "role": "lazy TLS get_or_init_slow"
+    },
+    {
+     "offset": 451,
+     "dest": "0x38eea60",
+     "window_id": "node115-w20-vendored-deps-38eea60",
+     "role": "drop_in_place<FastSeqMap>"
+    },
+    {
+     "offset": 459,
+     "dest": "0x38ed080",
+     "window_id": "node115-core-foundation-adapters-38ed080",
+     "role": "drop_in_place<SideMap<Half>>"
+    },
+    {
+     "offset": 467,
+     "dest": "0x63f0a50",
+     "role": "_Unwind_Resume@plt"
+    },
+    {
+     "offset": 473,
+     "dest": "0x64df4c0",
+     "rela_dyn_addend": "0x1680cab",
+     "role": "core::panicking::panic_in_cleanup GOT"
+    }
+   ]
+  },
+  {
+   "start": 37643152,
+   "end": 37643629,
+   "source_offset": 0,
+   "source_body_sha256": "fd24981a8cb482901f72f1352b33c77852ba3bf1215a1c18c744d657221f8306",
+   "target_body_sha256": "2d776bb30d3fb751e976a709d4dc62db5f1a71a5db15ad363ea63e5bf2ab883d",
+   "lsda_va": "0x218ca8",
+   "lsda_len": 28,
+   "relocations": [
+    {
+     "offset": 98,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.<harness>.1 (empty hashbrown group, 32 B)"
+    },
+    {
+     "offset": 110,
+     "type": 2,
+     "width": 4,
+     "addend": 12,
+     "symbol": "anon.<harness>.1 (empty hashbrown group, 32 B)"
+    },
+    {
+     "offset": 122,
+     "type": 22,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNCNKNvNvMNtNtCsjrHSEGnQ3l9_3std4hash6randomNtBa_11RandomState3new4KEYS0s_023___RUST_STD_INTERNAL_VAL",
+     "relaxation": "gottpoff-ie-le"
+    },
+    {
+     "offset": 272,
+     "type": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.<harness>.1 (empty hashbrown group, 32 B)"
+    },
+    {
+     "offset": 283,
+     "type": 2,
+     "width": 4,
+     "addend": 12,
+     "symbol": "anon.<harness>.1 (empty hashbrown group, 32 B)"
+    },
+    {
+     "offset": 433,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow17heedf539c02a6ff15E"
+    },
+    {
+     "offset": 451,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr55drop_in_place$LT$bkc..FastSeqMap$LT$u64$C$usize$GT$$GT$17h6a77c23ff62e5676E.llvm.11713042148340108935"
+    },
+    {
+     "offset": 459,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr50drop_in_place$LT$bkc..SideMap$LT$bkc..Half$GT$$GT$17hcdb4b6fc6b41a881E.llvm.11713042148340108935"
+    },
+    {
+     "offset": 467,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 473,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ],
+   "target_destinations": [
+    {
+     "offset": 98,
+     "dest": "0x642edb0",
+     "rela_dyn_addend": "0x450150",
+     "role": "empty hashbrown group (low 16 B)"
+    },
+    {
+     "offset": 110,
+     "dest": "0x642edc0",
+     "role": "empty hashbrown group (high 16 B)"
+    },
+    {
+     "offset": 122,
+     "tpoff": -1104,
+     "role": "std::hash::RandomState::new::KEYS TLS slot (IE->LE relaxed)"
+    },
+    {
+     "offset": 272,
+     "dest": "0x642edb0",
+     "rela_dyn_addend": "0x450150",
+     "role": "empty hashbrown group (low 16 B)"
+    },
+    {
+     "offset": 283,
+     "dest": "0x642edc0",
+     "role": "empty hashbrown group (high 16 B)"
+    },
+    {
+     "offset": 433,
+     "dest": "0x26a0430",
+     "window_id": "node115-w13-mono-26a0430",
+     "role": "lazy TLS get_or_init_slow"
+    },
+    {
+     "offset": 451,
+     "dest": "0x242cc40",
+     "window_id": "node115-w20-vendored-deps-242cc40",
+     "role": "drop_in_place<FastSeqMap>"
+    },
+    {
+     "offset": 459,
+     "dest": "0x242d670",
+     "window_id": "node115-xcopy-242d670",
+     "role": "drop_in_place<SideMap<Half>>"
+    },
+    {
+     "offset": 467,
+     "dest": "0x63f0a50",
+     "role": "_Unwind_Resume@plt"
+    },
+    {
+     "offset": 473,
+     "dest": "0x64df4c0",
+     "rela_dyn_addend": "0x1680cab",
+     "role": "core::panicking::panic_in_cleanup GOT"
+    }
+   ]
+  }
+ ]
+}

@@ -291,58 +291,81 @@ impl DisabledState {
         object: bool,
         mut unicode: impl FnMut(&mut &'a [u8]) -> Result<char, StringError<E>>,
     ) -> Result<Self, alloc::boxed::Box<Located<StringError<E>>>> {
-        use alloc::{borrow::Cow, string::String};
         Self::read_identifier_at(
             input.as_bytes(),
             cursor,
-            |rest| {
-                let mut scratch = String::new();
-                let failure = |kind, left: usize| {
-                    Located::at(
-                        KeyError::String(kind),
-                        &input.as_bytes()[..input.len() - left],
-                    )
-                };
-                loop {
-                    let text = &input[input.len() - rest.len()..];
-                    let Some(n) = rest
-                        .iter()
-                        .position(|&b| matches!(b, 0..=31 | b'"' | b'\\'))
-                    else {
-                        *rest = &[];
-                        return Err(failure(StringError::Eof, rest.len()));
-                    };
-                    let chunk = &text[..n];
-                    let stop = rest[n];
-                    *rest = &rest[n + 1..];
-                    match stop {
-                        b'"' if scratch.is_empty() => return Ok(Cow::Borrowed(chunk)),
-                        b'"' => {
-                            scratch.push_str(chunk);
-                            return Ok(Cow::Owned(scratch));
-                        }
-                        b'\\' => scratch.push_str(chunk),
-                        _ => return Err(failure(StringError::Control, rest.len())),
-                    }
-                    let Some((&escape, tail)) = rest.split_first() else {
-                        return Err(failure(StringError::Eof, rest.len()));
-                    };
-                    *rest = tail;
-                    scratch.push(match escape {
-                        b'"' | b'/' | b'\\' => escape as char,
-                        b'b' => '\x08',
-                        b'f' => '\x0c',
-                        b'n' => '\n',
-                        b'r' => '\r',
-                        b't' => '\t',
-                        b'u' => unicode(rest).map_err(|e| failure(e, rest.len()))?,
-                        _ => return Err(failure(StringError::InvalidEscape, rest.len())),
-                    });
-                }
-            },
+            |rest| decode_string(input, rest, &mut unicode),
             object,
         )
     }
+}
+
+type DecodedString<'a, E> =
+    Result<alloc::borrow::Cow<'a, str>, alloc::boxed::Box<Located<StringError<E>>>>;
+
+fn decode_string<'a, E>(
+    input: &'a str,
+    rest: &mut &'a [u8],
+    mut unicode: impl FnMut(&mut &'a [u8]) -> Result<char, StringError<E>>,
+) -> DecodedString<'a, E> {
+    use alloc::{borrow::Cow, string::String};
+    let mut scratch = String::new();
+    let failure = |kind, left: usize| {
+        Located::at(
+            KeyError::String(kind),
+            &input.as_bytes()[..input.len() - left],
+        )
+    };
+    loop {
+        let text = &input[input.len() - rest.len()..];
+        let Some(n) = rest
+            .iter()
+            .position(|&b| matches!(b, 0..=31 | b'"' | b'\\'))
+        else {
+            *rest = &[];
+            return Err(failure(StringError::Eof, rest.len()));
+        };
+        let chunk = &text[..n];
+        let stop = rest[n];
+        *rest = &rest[n + 1..];
+        match stop {
+            b'"' if scratch.is_empty() => return Ok(Cow::Borrowed(chunk)),
+            b'"' => {
+                scratch.push_str(chunk);
+                return Ok(Cow::Owned(scratch));
+            }
+            b'\\' => scratch.push_str(chunk),
+            _ => return Err(failure(StringError::Control, rest.len())),
+        }
+        let Some((&escape, tail)) = rest.split_first() else {
+            return Err(failure(StringError::Eof, rest.len()));
+        };
+        *rest = tail;
+        scratch.push(match escape {
+            b'"' | b'/' | b'\\' => escape as char,
+            b'b' => '\x08',
+            b'f' => '\x0c',
+            b'n' => '\n',
+            b'r' => '\r',
+            b't' => '\t',
+            b'u' => unicode(rest).map_err(|e| failure(e, rest.len()))?,
+            _ => return Err(failure(StringError::InvalidEscape, rest.len())),
+        });
+    }
+}
+
+/// Continue from UnitDiagnostic::StringStart, immediately after the quote.
+/// A valid string is still an unexpected unit payload. Return its text for
+/// the diagnostic, borrowing unescaped spans and owning decoded scratch.
+/// Malformed input returns a positioned string failure in the original document.
+pub fn read_json_unit_string<'a>(
+    input: &'a str,
+    cursor: &mut usize,
+) -> DecodedString<'a, SurrogateError> {
+    let mut rest = &input.as_bytes()[*cursor..];
+    let result = decode_string(input, &mut rest, read_scalar);
+    *cursor = input.len() - rest.len();
+    result
 }
 
 /// Failure reading a four-byte JSON Unicode escape payload.
@@ -505,5 +528,72 @@ impl DisabledState {
             None => Err(JsonError::EofObject),
             _ => Err(JsonError::ExpectedEnd),
         }
+    }
+}
+
+/// Result of continuing past the unit reader's OtherType handoff.
+/// Container delimiters stay unread. Numbers stop at the magnitude parser.
+#[derive(Debug, PartialEq, Eq)]
+pub enum UnitDiagnostic {
+    Boolean(bool),
+    Sequence,
+    Map,
+    ExpectedValue,
+    NumberStart { negative: bool },
+    StringStart,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum DiagnosticError {
+    Reader(JsonError),
+    Payload(UnitDiagnostic),
+}
+
+impl DisabledState {
+    /// As read_json, continuing into the unexpected-value diagnostic.
+    /// The depth budget is already restored on return, including on errors.
+    pub fn read_json_diagnostic(
+        input: &str,
+        cursor: &mut usize,
+        depth: &mut Option<u8>,
+    ) -> Result<Self, DiagnosticError> {
+        use UnitDiagnostic::*;
+        match Self::read_json(input, cursor, depth) {
+            Err(JsonError::Unit(UnitError::OtherType)) => {}
+            result => return result.map_err(DiagnosticError::Reader),
+        }
+        let bytes = input.as_bytes();
+        let diagnostic = match bytes[*cursor] {
+            b'[' => Sequence,
+            b'{' => Map,
+            b'"' => {
+                *cursor += 1;
+                StringStart
+            }
+            b'-' => {
+                *cursor += 1;
+                NumberStart { negative: true }
+            }
+            b'0'..=b'9' => NumberStart { negative: false },
+            first @ (b't' | b'f') => {
+                let value = first == b't';
+                *cursor += 1;
+                let suffix: &[u8] = if value { b"rue" } else { b"alse" };
+                for expected in suffix {
+                    let Some(actual) = bytes.get(*cursor) else {
+                        return Err(DiagnosticError::Reader(JsonError::Unit(UnitError::Eof)));
+                    };
+                    *cursor += 1;
+                    if actual != expected {
+                        return Err(DiagnosticError::Reader(JsonError::Unit(
+                            UnitError::InvalidLiteral,
+                        )));
+                    }
+                }
+                Boolean(value)
+            }
+            _ => ExpectedValue,
+        };
+        Err(DiagnosticError::Payload(diagnostic))
     }
 }

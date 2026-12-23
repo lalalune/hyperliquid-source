@@ -87,3 +87,47 @@ fn cycle_is_local_failure() {
     assert_eq!(advance(&mut level, &[slot], t, |_| panic!()), Err(Cycle));
     assert_eq!(level, before);
 }
+
+/// Registration branch after maintenance in the two insert owners.
+/// Kind one needs the tracked path instead. The shared insert receives
+/// a private copy and a zero carry. It can update the level before the
+/// owner tests the low byte of the cache tag.
+pub fn register(
+    level: &mut [u8; 0x70],
+    order: &[u8; 0x110],
+    insert: impl FnOnce(&mut [u8; 0x70], &mut [u8; 0x110], u64) -> u64,
+) -> Option<u64> {
+    if order[0xd8..0xdc] == 1u32.to_le_bytes() {
+        return None;
+    }
+    let mut copy = *order;
+    let result = insert(level, &mut copy, 0);
+    if level[0x20] == 0 {
+        level[0x20..0x28].copy_from_slice(&1u64.to_le_bytes());
+        level[0x28..0x30].copy_from_slice(&result.to_le_bytes());
+    }
+    Some(result)
+}
+
+#[test]
+fn registration_reads_the_post_insert_byte() {
+    let mut level = [0; 0x70];
+    let mut order = [0; 0x110];
+    order[0xd8] = 1;
+    assert_eq!(register(&mut level, &order, |_, _, _| panic!()), None);
+    order[0xd9] = 1;
+    level[0x20] = 1;
+    let result = register(&mut level, &order, |level, copy, carry| {
+        assert_eq!(carry, 0);
+        copy[0] = 10;
+        level[0x20] = 0;
+        level[0x21] = 2;
+        42
+    });
+    assert_eq!(order[0], 0);
+    assert_eq!(result, Some(42));
+    assert_eq!(word(&level, 0x20), 1);
+    assert_eq!(word(&level, 0x28), 42);
+    assert_eq!(register(&mut level, &order, |_, _, _| 0), Some(0));
+    assert_eq!(word(&level, 0x28), 42);
+}

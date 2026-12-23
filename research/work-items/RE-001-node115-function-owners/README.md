@@ -30,8 +30,8 @@ python3 blind.py --check           # blind.tsv, blind-promoted.tsv
 ```
 
 The first run decodes all functions (about two minutes) into the ignored `work/` folder. `owners.py --commit <commit>` rebuilds the tables for a newer registry.
-`owners.tsv.gz` is in Git LFS and still holds the rows from before the *Sysroot impls* correction; `owners-patch.tsv` holds the 2,576 rows that
-differ. `owners.stored('owners.tsv')` joins them, and `--check` and the other scripts read that. A script that opens the `.gz` alone sees the old rows.
+`owners.tsv.gz` is in Git LFS and still holds the rows from before the *Sysroot impls* correction; `owners-patch.tsv` holds the 2,610 rows that
+differ (2,576 from the *Sysroot impls* correction and 34 out-of-scope rows removed from `serialization` by honoring the inventory `scope` column). `owners.stored('owners.tsv')` joins them, and `--check` and the other scripts read that. A script that opens the `.gz` alone sees the old rows.
 
 | File | Content |
 | --- | --- |

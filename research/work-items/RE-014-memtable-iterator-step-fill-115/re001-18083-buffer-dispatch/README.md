@@ -110,3 +110,71 @@ available, the original test script passed 21/21 on both copies and
 the PR test script passed 2/2 on the patched copy. Integration belongs
 to the coordinator. No new registered window. A remaining question is
 which concrete inner receiver can supply the virtual +0x18 method.
+
+## #18083 integration and provider reachability
+
+At base `886a18e522072e8485bf16217158338939291ca1`, the model could
+select the wrong provider path even when every supplied callback
+returned normally. The [static comparison](gates.log) uses the
+same #115 ELF, FDEs, Python, Capstone and GNU readelf options above.
+
+- The +0x38 override at 0x5f08940 rejoins 0x5f08812. It bypasses the
+  width load at 0x5f08802 and the reader entirely.
+- For nonzero width the known predicate checks both validity and
+  the initial status byte. The branch at 0x5f08954 exits on error.
+  The virtual predicate can instead jump directly from 0x5f08a21 to
+  0x5f0895a. Its False edge goes to the shared check.
+- The caller installs a dword and a word at offsets +0x68 and +0x6c.
+  Only the low byte of the dword controls the report. After a report
+  the shared check reloads the predicate. The known predicate tests
+  validity and the low status byte. A virtual True at 0x5f0890b can
+  reach the provider directly.
+- The reader callback includes its own buffer fetch at 0x5f08961.
+  Only the separate virtual call at 0x5f08851 enters `default_buffer`.
+  The [current trace](current.log) checks the event inside the
+  callback and shows the exact missing, non-callable and empty-buffer
+  refusal points. The original two-revision transcript is preserved.
+
+[gates.py](gates.py) follows decoded branch targets with supplied
+conditions. It varies inline step, zero or nonzero width, validity,
+predicate identity, two virtual returns, provider identity, old
+detail, initial and installed status. Both status inputs range over
+0, 2, 0x100 and 0x102. The 4,096 combinations cover 33 distinct call
+sequences. Return, event and report mismatch counts were 656, 1,656
+and 512 respectively. All three counts are now zero. Two changed
+jump destinations and one inverted branch are rejected in memory.
+
+These are conditional paths with stable slots, supplied virtual and
+reader results, no perf helper, a short prefix and normal returns.
+In particular this does not establish that a concrete invalid iterator
+can supply a readable buffer or that all status combinations occur.
+No captured execution, source byte registration or gate change.
+
+Reproduce from the repository root. The two-input comparison needs
+the base commit. With a shallow clone, omit both paths to check just
+the current model.
+
+~~~sh
+d=research/work-items/RE-014-memtable-iterator-step-fill-115
+p="$d/re001-18083-buffer-dispatch"
+f=tools/memtable_iterator_step_fill_115.py
+mkdir -p work/i18083
+git show 886a18e522072e8485bf16217158338939291ca1:"$f" >work/i18083/base.py
+python3 -B "$p/gates.py" work/i18083/base.py "$f" | diff -u "$p/gates.log" -
+python3 -B "$p/events.py" | diff -u "$p/current.log" -
+python3 -B tests/test_memtable_iterator_step_fill_115.py
+python3 -B "$d/verify.py"
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+~~~
+
+The parent verifier uses a copy of the #115 ELF at `work/hl-node-115.bin`.
+The reader packet's short and long replays differ from their previous
+logs only at the model digest. Both still exclude the provider on the
+checked known-predicate failures.
+
+At `992a4ccec4c8f806c708d31725880af3162f3bfd`, the sibling reader
+[inline comparison](../re001-18083-reader/README.md) added a malformed
+five-byte continuation case. The live model records the callback before
+all three parses, including the refusal. Its existing ValueError for
+that malformed prefix still differs from the native null empty slice.
+Run `python3 -B "$d/re001-18083-reader/inline.py"` to see the difference.

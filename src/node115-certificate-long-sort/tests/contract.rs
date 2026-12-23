@@ -187,3 +187,37 @@ fn normalization_is_idempotent_but_reordering_conflicts_changes_winner() {
     assert_eq!(normalize_qc(&forward.rows), forward);
     assert_eq!(normalize_qc(&[last, first.clone()]).rows, vec![first]);
 }
+
+#[test]
+fn scratch_plateau_ends_at_twice_the_cap() {
+    use ScratchPlan::*;
+    for (plan, stride, cap) in [
+        (qc_scratch_plan as fn(u64) -> ScratchPlan, 96, 83_333),
+        (tc_scratch_plan, 104, 76_923),
+    ] {
+        assert_eq!(plan(20), NoRequest);
+        for (input, rows, eager) in [
+            (21, 48, true),
+            (48, 48, true),
+            (49, 49, true),
+            (64, 64, true),
+            (65, 65, false),
+            (cap + 1, cap, false),
+            (2 * cap, cap, false),
+            (2 * cap + 1, cap + 1, false),
+        ] {
+            assert_eq!(
+                plan(input),
+                Allocate {
+                    rows,
+                    bytes: rows * stride,
+                    eager,
+                }
+            );
+        }
+        let limit = i64::MAX as u64 / stride;
+        assert!(matches!(plan(2 * limit), Allocate { rows, .. } if rows == limit));
+        assert_eq!(plan(2 * limit + 1), CapacityOverflow);
+        assert_eq!(plan(u64::MAX), CapacityOverflow);
+    }
+}

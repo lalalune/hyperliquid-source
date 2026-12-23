@@ -78,3 +78,45 @@ impl EventSink {
         }
     }
 }
+
+/// Only 0 or 1 day can be carried by the recorder's positive 100 ms.
+fn delayed(sample: [u8; 12]) -> Option<[u8; 12]> {
+    let word = |offset: usize| u32::from_le_bytes(sample[offset..offset + 4].try_into().unwrap());
+    let mut date = word(0) as i32;
+    let clock = super::LedgerTime {
+        seconds: word(4),
+        nanos: word(8),
+    };
+    let (clock, carry) = clock.shift(0, 100_000_000);
+    if carry != 0 {
+        let ordinal = (date >> 4) & 511;
+        if ordinal < 366 - ((date >> 3) & 1) {
+            date += 16;
+        } else {
+            let year = (date >> 13) + 1;
+            if year > 262142 {
+                return None;
+            }
+            // The low three bits cycle from 1 through 7. A leap year
+            // advances them twice. Year zero starts at 4.
+            let y = year.rem_euclid(400);
+            let leap = y % 4 == 0 && (y % 100 != 0 || y == 0);
+            let preceding_leaps = (y + 3) / 4 - (y + 99) / 100 + (y + 399) / 400;
+            let weekday = 1 + (3 + y + preceding_leaps) % 7;
+            date = year << 13 | 16 | i32::from(!leap) << 3 | weekday;
+        }
+    }
+    let mut out = [0; 12];
+    out[..4].copy_from_slice(&date.to_le_bytes());
+    out[4..8].copy_from_slice(&clock.seconds.to_le_bytes());
+    out[8..].copy_from_slice(&clock.nanos.to_le_bytes());
+    Some(out)
+}
+
+impl EventSink {
+    /// Send using the recorder's fixed delay policy. The clock supplies
+    /// valid packed UTC samples, including a fresh one for grouped events.
+    pub fn send_timed(&mut self, event: ClaimEvent, clock: impl FnMut() -> [u8; 12]) -> Delivery {
+        self.send(event, clock, delayed)
+    }
+}

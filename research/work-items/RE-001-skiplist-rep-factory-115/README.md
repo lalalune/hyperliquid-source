@@ -78,13 +78,14 @@ re-shipped byte-identical from #3272.
    immediately before the two product pointers). Its init
    `0x605e010` (called exactly once, from the owner at
    `0x5f104c8`) sets +0x40 = `rsi/8`, capped at `0x20000` when
-   `rsi >= 0x100000`; +0x50 = shard bits (3 when
-   `hardware_concurrency <= 8`, else the smallest ecx >= 4 with
-   `2**ecx >= hw`); allocates a 0x40-byte-per-shard array at
+   `rsi >= 0x100000`; +0x50 = shard bits (32-bit signed `eax`:
+   3 when `s32(hardware_concurrency) <= 8`, else the smallest
+   ecx >= 4 with `s32(1 << ecx) >= s32(hw)`, diverging for
+   `s32(hw) > 2**30`); allocates a 0x40-byte-per-shard array at
    +0x48 with each shard's +0x28 byte and +0x30/+0x38 qwords
    zeroed; then calls the +0x60 sub-init and copies the
-   +0x918/+0x930/+0x940 stat triple into the +0x958/+0x960/+0x968
-   shadow, clearing the +0x950 lock byte. The +0x60 sub-init
+   +0x930/+0x940/+0x918 stat triple into the +0x958/+0x960/+0x968
+   shadow (`0x605e0f9..0x605e123`), clearing the +0x950 lock byte. The +0x60 sub-init
    `0x605dd90` installs the embedded `rocksdb::Arena` vtable
    `0x64d1fb8` and builds two block pairs: a 0x40-byte block
    whose +24 slot holds a 0x200-byte block, and a second

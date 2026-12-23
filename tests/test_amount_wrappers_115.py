@@ -299,6 +299,15 @@ def test_refuses_malformed_input_0545():
             raise AssertionError('patch_bytes accepted %r' % (args,))
     assert tool.patch_bytes(_data, _img, [(0x1000, 0, 7)])[0x40] == 7
     assert tool.patch_bytes(_data, _img, []) == _data
+    # A file-backed byte immediately after .text is outside the wrapper.
+    _img.text_size = 8
+    assert tool.patch_bytes(_data, _img, [(0x1007, 0, 7)])[0x47] == 7
+    try:
+        tool.patch_bytes(_data, _img, [(0x1008, 0, 7)])
+    except tool.Error:
+        pass
+    else:
+        raise AssertionError('patch_bytes accepted the exclusive end of .text')
 
 
 

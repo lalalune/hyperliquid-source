@@ -914,17 +914,18 @@ pub fn read_string_payload(input: &[u8]) -> Result<(std::borrow::Cow<'_, [u8]>, 
     }
 }
 
+fn hex_unit(token: &[u8], cursor: &mut usize) -> Result<u16, Syntax> {
+    // The four-byte availability test precedes even a bad first digit.
+    let digits = token.get(*cursor..*cursor + 4).ok_or(Syntax::EofInString)?;
+    *cursor += 4;
+    digits.iter().try_fold(0u16, |acc, &b| {
+        let digit = char::from(b).to_digit(16).ok_or(Syntax::InvalidEscape)?;
+        Ok((acc << 4) | digit as u16)
+    })
+}
+
 fn unicode_escape(token: &[u8], cursor: &mut usize) -> Result<char, Syntax> {
-    fn unit(token: &[u8], cursor: &mut usize) -> Result<u16, Syntax> {
-        // The four-byte availability test precedes even a bad first digit.
-        let digits = token.get(*cursor..*cursor + 4).ok_or(Syntax::EofInString)?;
-        *cursor += 4;
-        digits.iter().try_fold(0u16, |acc, &b| {
-            let digit = char::from(b).to_digit(16).ok_or(Syntax::InvalidEscape)?;
-            Ok((acc << 4) | digit as u16)
-        })
-    }
-    let first = unit(token, cursor)?;
+    let first = hex_unit(token, cursor)?;
     if !(0xd800..=0xdbff).contains(&first) {
         return char::from_u32(first.into()).ok_or(Syntax::UnpairedSurrogate);
     }
@@ -934,7 +935,7 @@ fn unicode_escape(token: &[u8], cursor: &mut usize) -> Result<char, Syntax> {
         }
         *cursor += 1;
     }
-    let second = unit(token, cursor)?;
+    let second = hex_unit(token, cursor)?;
     char::decode_utf16([first, second])
         .next()
         .unwrap()
@@ -1019,4 +1020,294 @@ fn decoded_width_and_unknown_keys() {
             Some(Field::Broadcaster)
         ]
     );
+}
+
+/// Numeric branch of the ignored-value reader at 0x1d75819. Return None
+/// for other token kinds. Width includes leading whitespace, leaving the
+/// delimiter to the enclosing object or list. No numeric conversion occurs.
+pub fn skip_ignored_number(input: &[u8]) -> Option<Result<usize, Syntax>> {
+    let token = skip_space(input);
+    let mut i = match token.first()? {
+        b'-' => 1,
+        b'0'..=b'9' => 0,
+        _ => return None,
+    };
+    let digit = |i: usize| token.get(i).is_some_and(u8::is_ascii_digit);
+    let invalid = Some(Err(Syntax::InvalidNumber));
+    if token.get(i) == Some(&b'0') {
+        i += 1;
+        if digit(i) {
+            return invalid;
+        }
+    } else if digit(i) {
+        while digit(i) {
+            i += 1;
+        }
+    } else {
+        return invalid;
+    }
+    if token.get(i) == Some(&b'.') {
+        i += 1;
+        if !digit(i) {
+            return invalid;
+        }
+        while digit(i) {
+            i += 1;
+        }
+    }
+    if matches!(token.get(i), Some(b'e' | b'E')) {
+        i += 1;
+        if matches!(token.get(i), Some(b'+' | b'-')) {
+            i += 1;
+        }
+        if !digit(i) {
+            return invalid;
+        }
+        while digit(i) {
+            i += 1;
+        }
+    }
+    Some(Ok(input.len() - token.len() + i))
+}
+
+#[test]
+fn ignored_number_boundaries() {
+    for s in ["-", "-01", "1.", "1.e3", "1e", "0.0E+", "1e-!"] {
+        assert_eq!(
+            skip_ignored_number(s.as_bytes()),
+            Some(Err(Syntax::InvalidNumber))
+        );
+    }
+    assert_eq!(skip_ignored_number(b" +1"), None);
+    assert_eq!(skip_ignored_number(b" \t-0.4E+51]"), Some(Ok(10)));
+    assert_eq!(
+        read_number_payload(b"1e9999"),
+        Err(Syntax::NumberOutOfRange)
+    );
+    assert_eq!(skip_ignored_number(b"1e9999,"), Some(Ok(6)));
+}
+
+#[test]
+fn ignored_number_returns_to_key_dispatch() {
+    let result = read_delayed(
+        br#"{"id":0,"x": -1.25e9999,"i\u0064"}"#,
+        None,
+        |field, s, _| match field {
+            Some(Field::Id) => Ok(1),
+            None => skip_ignored_number(s).unwrap(),
+            _ => unreachable!(),
+        },
+    );
+    assert_eq!(
+        result,
+        Err(EnvelopeError::Object(ObjectError::Duplicate(Field::Id)))
+    );
+}
+
+/// Unknown string value at 0x1d75802. Include leading whitespace in the
+/// consumed width. The skip path checks hex units without combining them.
+pub fn skip_ignored_string(input: &[u8]) -> Option<Result<usize, Syntax>> {
+    let token = skip_space(input);
+    if token.first() != Some(&b'"') {
+        return None;
+    }
+    let mut cursor = 1;
+    while let Some(&byte) = token.get(cursor) {
+        cursor += 1;
+        match byte {
+            b'"' => return Some(Ok(input.len() - token.len() + cursor)),
+            0..=31 => return Some(Err(Syntax::ControlInString)),
+            b'\\' => match token.get(cursor) {
+                Some(b'u') => {
+                    cursor += 1;
+                    if let Err(error) = hex_unit(token, &mut cursor) {
+                        return Some(Err(error));
+                    }
+                }
+                Some(b'"' | b'\\' | b'/' | b'b' | b'f' | b'n' | b'r' | b't') => cursor += 1,
+                Some(_) => return Some(Err(Syntax::InvalidEscape)),
+                None => break,
+            },
+            _ => {}
+        }
+    }
+    Some(Err(Syntax::EofInString))
+}
+
+#[test]
+fn skipped_strings_validate_units_independently() {
+    for s in [br#""\ud800""#, br#""\udfff""#] {
+        assert!(read_string_payload(s).is_err());
+        assert_eq!(skip_ignored_string(s), Some(Ok(8)));
+    }
+    assert_eq!(
+        skip_ignored_string(br#""\ug""#),
+        Some(Err(Syntax::EofInString))
+    );
+    assert_eq!(
+        skip_ignored_string(br#""\ud800\ug000""#),
+        Some(Err(Syntax::InvalidEscape))
+    );
+}
+
+#[test]
+fn skipped_string_resumes_at_map_separator() {
+    let result = read_delayed(
+        br#"{"id":0,"extra": "\ud800\",","id"}"#,
+        None,
+        |field, s, _| match field {
+            Some(Field::Id) => Ok(1),
+            None => skip_ignored_string(s).unwrap(),
+            _ => unreachable!(),
+        },
+    );
+    assert_eq!(
+        result,
+        Err(EnvelopeError::Object(ObjectError::Duplicate(Field::Id)))
+    );
+}
+
+/// Scalar paths of the ignored-value reader at 0x1d75560. Return None
+/// only for an array or object, which needs the separate container stack.
+/// A successful width includes leading whitespace but excludes separators.
+pub fn skip_ignored_scalar(input: &[u8]) -> Option<Result<usize, Syntax>> {
+    let token = skip_space(input);
+    let word: &[u8] = match token.first() {
+        Some(b'[' | b'{') => return None,
+        Some(b'"') => return skip_ignored_string(input),
+        Some(b'-' | b'0'..=b'9') => return skip_ignored_number(input),
+        Some(b'n') => b"null",
+        Some(b't') => b"true",
+        Some(b'f') => b"false",
+        None => return Some(Err(Syntax::EofInValue)),
+        _ => return Some(Err(Syntax::ExpectedValue)),
+    };
+    Some(if token.starts_with(word) {
+        Ok(input.len() - token.len() + word.len())
+    } else if word.starts_with(token) {
+        Err(Syntax::EofInValue)
+    } else {
+        Err(Syntax::ExpectedIdent)
+    })
+}
+
+#[test]
+fn ignored_scalar_boundaries() {
+    assert_eq!(skip_ignored_scalar(b" trueX"), Some(Ok(5)));
+    assert_eq!(skip_ignored_scalar(b" \n"), Some(Err(Syntax::EofInValue)));
+    assert_eq!(skip_ignored_scalar(b"fals"), Some(Err(Syntax::EofInValue)));
+    assert_eq!(
+        skip_ignored_scalar(b"nu,"),
+        Some(Err(Syntax::ExpectedIdent))
+    );
+    assert_eq!(
+        skip_ignored_scalar(b"NaN"),
+        Some(Err(Syntax::ExpectedValue))
+    );
+    assert_eq!(skip_ignored_scalar(b" ["), None);
+    assert_eq!(skip_ignored_scalar(b"{"), None);
+}
+
+#[test]
+fn repeated_unknown_scalars_resume_at_known_key() {
+    let result = read_delayed(
+        br#"{"id":1,"x":null,"x": false,"x":"\udc00","x":1e999,"x":true,"id"}"#,
+        None,
+        |field, s, _| match field {
+            Some(Field::Id) => Ok(1),
+            None => skip_ignored_scalar(s).unwrap(),
+            _ => unreachable!(),
+        },
+    );
+    assert_eq!(
+        result,
+        Err(EnvelopeError::Object(ObjectError::Duplicate(Field::Id)))
+    );
+}
+
+/// Consume one unknown field value, including leading whitespace. Ignored
+/// containers use their own delimiter stack, independent of envelope depth.
+pub fn skip_ignored_value(input: &[u8]) -> Result<usize, Syntax> {
+    let mut parents = Vec::new();
+    let mut rest = input;
+    loop {
+        rest = skip_space(rest);
+        let mut after_value = match skip_ignored_scalar(rest) {
+            Some(width) => {
+                rest = &rest[width?..];
+                true
+            }
+            None => {
+                parents.push(rest[0]);
+                rest = &rest[1..];
+                false
+            }
+        };
+        while let Some(&opener) = parents.last() {
+            rest = skip_space(rest);
+            let object = opener == b'{';
+            match (opener, rest.first()) {
+                (b'[', Some(b']')) | (b'{', Some(b'}')) => {
+                    parents.pop();
+                    rest = &rest[1..];
+                    after_value = true;
+                    continue;
+                }
+                (_, None) if object => return Err(Syntax::EofInObject),
+                (_, None) => return Err(Syntax::EofInList),
+                (_, Some(b',')) if after_value => rest = skip_space(&rest[1..]),
+                _ if after_value && object => return Err(Syntax::ExpectedObjectComma),
+                _ if after_value => return Err(Syntax::ExpectedComma),
+                _ => {}
+            }
+            if object {
+                if rest.is_empty() {
+                    return Err(Syntax::EofInObject);
+                }
+                let width = skip_ignored_string(rest).ok_or(Syntax::KeyMustBeString)??;
+                rest = match skip_space(&rest[width..]) {
+                    [b':', tail @ ..] => tail,
+                    [] => return Err(Syntax::EofInObject),
+                    _ => return Err(Syntax::ExpectedColon),
+                };
+            }
+            break;
+        }
+        if parents.is_empty() {
+            return Ok(input.len() - rest.len());
+        }
+    }
+}
+
+#[test]
+fn ignored_container_error_order() {
+    use Syntax::*;
+    for (s, error) in [
+        ("[ ", EofInList),
+        ("[1,", EofInValue),
+        ("[1,]", ExpectedValue),
+        ("[{}", EofInList),
+        ("[{} }", ExpectedComma),
+        ("{\"x\":[], ", EofInObject),
+        ("{\"x\":[],}", KeyMustBeString),
+        ("{\"x\":[]]", ExpectedObjectComma),
+        ("{\"x\" 0}", ExpectedColon),
+        ("{\"x\":", EofInValue),
+        (r#"{"\uD800": [false,truX]}"#, ExpectedIdent),
+    ] {
+        assert_eq!(skip_ignored_value(s.as_bytes()), Err(error), "{s}");
+    }
+}
+
+#[test]
+fn ignored_containers_restore_parent_and_stop_at_suffix() {
+    let value = format!(
+        "{}{}{} ,",
+        "[{\"x\":".repeat(4096),
+        "null",
+        "}]".repeat(4096)
+    );
+    assert_eq!(skip_ignored_value(value.as_bytes()), Ok(value.len() - 2));
+    let mixed = br#" [{"\ud800":true,"x":{}}, [], -1.2e5]extra"#;
+    assert_eq!(skip_ignored_value(mixed), Ok(mixed.len() - 5));
 }

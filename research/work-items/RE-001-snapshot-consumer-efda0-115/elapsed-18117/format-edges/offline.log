@@ -1,0 +1,132 @@
+RE-001 #18117 artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3 Capstone 5.0.7 GNU readelf (GNU Binutils for Ubuntu) 2.42
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+003574d4 0000000000000028 003574d8 FDE cie=00000000 pc=0000000005eec680..0000000005eec7e5
+body 0x5eec680 357 a3b02ae7a4040daa396b5f241373590e15328be01014559a93f5bf7f020ee391
+003578fc 0000000000000010 00357900 FDE cie=00000000 pc=0000000005eee580..0000000005eee5a5
+body 0x5eee580 37 45bc824776dfc32ec7f96c7cf6747b407a8c7ebdc603bc87f7aa8f8c62894194
+00743d4c 0000000000000050 00013b20 FDE cie=00730230 pc=0000000005eefda0..0000000005ef0360
+body 0x5eefda0 1472 0fe2343953663718416893d85a4e292b571fa6438aa4cad0e60efc31df0807b8
+00744724 0000000000000050 000144f8 FDE cie=00730230 pc=0000000005ef8360..0000000005ef94ee
+body 0x5ef8360 4494 9450b77f7e7817ebd50990ddf93e19da0f27e91db7cc6fe86d487288cf2b2d84
+node115-vendor-5eee580 research/work-items/RE-002-node115-vendor-census/bodies.bin 1563926 37 raw equal
+node115-vendor-5eefda0 research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-code.bin 1543055 1472 raw equal
+node115-vendor-5ef8360 research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-code.bin 1576736 4494 raw equal
+node115-native-w2-0462 research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-code.bin 1529662 357 raw equal
+0x5eeff20 e8cb115000 call 0x63f10f0
+0x63f10f0 ff25d2d30f00 jmp qword ptr [rip + 0xfd3d2]
+00000000064ee4c8  0000012600000007 R_X86_64_JUMP_SLOT     0000000000000000 _ZSt16__ostream_insertIcSt11char_traitsIcEERSt13basic_ostreamIT_T0_ES6_PKS3_l@GLIBCXX_3.4.9 + 0
+0x5eeff4a e871135000 call 0x63f12c0
+0x63f12c0 ff25ead20f00 jmp qword ptr [rip + 0xfd2ea]
+00000000064ee5b0  0000015000000007 R_X86_64_JUMP_SLOT     0000000000000000 _ZNSo9_M_insertIdEERSoT_@GLIBCXX_3.4.9 + 0
+0x5eec75e e8dd4b5000 call 0x63f1340
+0x63f1340 ff25aad20f00 jmp qword ptr [rip + 0xfd2aa]
+00000000064ee5f0  0000015a00000007 R_X86_64_JUMP_SLOT     0000000000000000 __vsnprintf_chk@GLIBC_2.3.4 + 0
+0x5eec7a9 e8b2425000 call 0x63f0a60
+0x63f0a60 ff251ad70f00 jmp qword ptr [rip + 0xfd71a]
+00000000064ee180  0000000700000007 R_X86_64_JUMP_SLOT     0000000000000000 memcpy@GLIBC_2.14 + 0
+00000000064ed730  0000015b00000006 R_X86_64_GLOB_DAT      0000000000000000 vsnprintf@GLIBC_2.2.5 + 0 format 0x432165 256600
+0x5eec680 55 push rbp
+0x5eec681 4889e5 mov rbp, rsp
+0x5eec684 4155 push r13
+0x5eec686 4154 push r12
+0x5eec688 53 push rbx
+0x5eec689 4889fb mov rbx, rdi
+0x5eec68c 4881ece8000000 sub rsp, 0xe8
+0x5eec693 4c898550ffffff mov qword ptr [rbp - 0xb0], r8
+0x5eec69a 4c898d58ffffff mov qword ptr [rbp - 0xa8], r9
+0x5eec6a1 84c0 test al, al
+0x5eec6a3 7426 je 0x5eec6cb
+0x5eec6a5 0f298560ffffff movaps xmmword ptr [rbp - 0xa0], xmm0
+0x5eec6ac 0f298d70ffffff movaps xmmword ptr [rbp - 0x90], xmm1
+0x5eec6b3 0f295580 movaps xmmword ptr [rbp - 0x80], xmm2
+0x5eec6b7 0f295d90 movaps xmmword ptr [rbp - 0x70], xmm3
+0x5eec6bb 0f2965a0 movaps xmmword ptr [rbp - 0x60], xmm4
+0x5eec6bf 0f296db0 movaps xmmword ptr [rbp - 0x50], xmm5
+0x5eec6c3 0f2975c0 movaps xmmword ptr [rbp - 0x40], xmm6
+0x5eec6c7 0f297dd0 movaps xmmword ptr [rbp - 0x30], xmm7
+0x5eec6cb 64488b042528000000 mov rax, qword ptr fs:[0x28]
+0x5eec6d4 48898528ffffff mov qword ptr [rbp - 0xd8], rax
+0x5eec6db 4889e0 mov rax, rsp
+0x5eec6de 4839c4 cmp rsp, rax
+0x5eec6e1 7415 je 0x5eec6f8
+0x5eec6e3 4881ec00100000 sub rsp, 0x1000
+0x5eec6ea 48838c24f80f000000 or qword ptr [rsp + 0xff8], 0
+0x5eec6f3 4839c4 cmp rsp, rax
+0x5eec6f6 75eb jne 0x5eec6e3
+0x5eec6f8 4881ec50010000 sub rsp, 0x150
+0x5eec6ff 48838c244801000000 or qword ptr [rsp + 0x148], 0
+0x5eec708 b948010000 mov ecx, 0x148
+0x5eec70d ba02000000 mov edx, 2
+0x5eec712 be48010000 mov esi, 0x148
+0x5eec717 4c8d05475a54fa lea r8, [rip - 0x5aba5b9]
+0x5eec71e 4c8d64240f lea r12, [rsp + 0xf]
+0x5eec723 488d4510 lea rax, [rbp + 0x10]
+0x5eec727 c78510ffffff20000000 mov dword ptr [rbp - 0xf0], 0x20
+0x5eec731 4983e4f0 and r12, 0xfffffffffffffff0
+0x5eec735 48898518ffffff mov qword ptr [rbp - 0xe8], rax
+0x5eec73c 4c8d8d10ffffff lea r9, [rbp - 0xf0]
+0x5eec743 488d8530ffffff lea rax, [rbp - 0xd0]
+0x5eec74a 4c89e7 mov rdi, r12
+0x5eec74d 48898520ffffff mov qword ptr [rbp - 0xe0], rax
+0x5eec754 c78514ffffff30000000 mov dword ptr [rbp - 0xec], 0x30
+0x5eec75e e8dd4b5000 call 0x63f1340
+0x5eec763 488d7b10 lea rdi, [rbx + 0x10]
+0x5eec767 48c7430800000000 mov qword ptr [rbx + 8], 0
+0x5eec76f 4c63e8 movsxd r13, eax
+0x5eec772 48893b mov qword ptr [rbx], rdi
+0x5eec775 4c89ad08ffffff mov qword ptr [rbp - 0xf8], r13
+0x5eec77c 83f80f cmp eax, 0xf
+0x5eec77f 7e22 jle 0x5eec7a3
+0x5eec781 4889df mov rdi, rbx
+0x5eec784 488db508ffffff lea rsi, [rbp - 0xf8]
+0x5eec78b 31d2 xor edx, edx
+0x5eec78d e87e465000 call 0x63f0e10
+0x5eec792 488903 mov qword ptr [rbx], rax
+0x5eec795 4889c7 mov rdi, rax
+0x5eec798 488b8508ffffff mov rax, qword ptr [rbp - 0xf8]
+0x5eec79f 48894310 mov qword ptr [rbx + 0x10], rax
+0x5eec7a3 4c89ea mov rdx, r13
+0x5eec7a6 4c89e6 mov rsi, r12
+0x5eec7a9 e8b2425000 call 0x63f0a60
+0x5eec7ae 488b8508ffffff mov rax, qword ptr [rbp - 0xf8]
+0x5eec7b5 488b13 mov rdx, qword ptr [rbx]
+0x5eec7b8 48894308 mov qword ptr [rbx + 8], rax
+0x5eec7bc c6040200 mov byte ptr [rdx + rax], 0
+0x5eec7c0 488b8528ffffff mov rax, qword ptr [rbp - 0xd8]
+0x5eec7c7 64482b042528000000 sub rax, qword ptr fs:[0x28]
+0x5eec7d0 750e jne 0x5eec7e0
+0x5eec7d2 488d65e8 lea rsp, [rbp - 0x18]
+0x5eec7d6 4889d8 mov rax, rbx
+0x5eec7d9 5b pop rbx
+0x5eec7da 415c pop r12
+0x5eec7dc 415d pop r13
+0x5eec7de 5d pop rbp
+0x5eec7df c3 ret
+0x5eec7e0 e88b455000 call 0x63f0d70
+0x5eeff1a 4889c7 mov rdi, rax
+0x5eeff1d 4989c4 mov r12, rax
+0x5eeff20 e8cb115000 call 0x63f10f0
+0x5eeff25 4c89ef mov rdi, r13
+0x5eeff28 e853e6ffff call 0x5eee580
+0x5eeff2d 4885c0 test rax, rax
+0x5eeff30 0f889a030000 js 0x5ef02d0
+0x5eeff36 660fefc0 pxor xmm0, xmm0
+0x5eeff3a f2480f2ac0 cvtsi2sd xmm0, rax
+0x5eeff3f 4c89e7 mov rdi, r12
+0x5eeff42 f20f5e05569a56fa divsd xmm0, qword ptr [rip - 0x5a965aa]
+0x5eeff4a e871135000 call 0x63f12c0
+0x5ef8436 4c8b742438 mov r14, qword ptr [rsp + 0x38]
+0x5ef843b ba48010000 mov edx, 0x148
+0x5ef8440 b801000000 mov eax, 1
+0x5ef8445 488b35e4525f00 mov rsi, qword ptr [rip + 0x5f52e4]
+0x5ef844c 488d0d129d53fa lea rcx, [rip - 0x5ac62ee]
+0x5ef8453 f20f5e05451556fa divsd xmm0, qword ptr [rip - 0x5a9eabb]
+0x5ef845b 4c89f7 mov rdi, r14
+0x5ef845e e81d42ffff call 0x5eec680
+rejected skip vector saves 0x5ef8440
+rejected wrong FP slot 0x5eec754
+rejected short limit below eight 0x5eec77c
+rejected specifier format
+rejected adjacent slot import _ZNSo9_M_insertIdEERSoT_@GLIBCXX_3.4.9
+rejected adjacent slot import __vsnprintf_chk@GLIBC_2.3.4
