@@ -1,0 +1,38 @@
+test_reject_metadata (tests.test_dispatch_low_group_router_115.GroupRouter.test_reject_metadata) ... ok
+test_reject_swapped_vault_destinations_on_either_side (tests.test_dispatch_low_group_router_115.GroupRouter.test_reject_swapped_vault_destinations_on_either_side) ... ok
+test_reject_table_change (tests.test_dispatch_low_group_router_115.GroupRouter.test_reject_table_change) ... ok
+test_reject_wrong_action_niche_and_oversize_tag (tests.test_dispatch_low_group_router_115.GroupRouter.test_reject_wrong_action_niche_and_oversize_tag) ... ok
+test_static_replay (tests.test_dispatch_low_group_router_115.GroupRouter.test_static_replay) ... RE-010-node115-dispatch-low-group-router a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+order 0x2fc60 548 -> 0x25e4260 548
+liquidate 0x300d0 2408 -> 0x262bc00 1659
+cancel_by_cloid 0x2f220 580 -> 0x250f3d0 580
+batch 0x2fa30 548 -> 0x25e4030 548
+vault_distribute 0x31180 129 -> 0x283c800 129
+create_vault 0x31050 129 -> 0x283b520 129
+cancel 0x2fe90 564 -> 0x2608f40 564
+vault_modify 0x310f0 129 -> 0x283c0b0 129
+vault_transfer 0x30fc0 129 -> 0x283c800 129
+asset 0x2f8e0 323 -> 0x25e3b00 323
+net 0x2f470 947 -> 0x25e3c50 981
+92/92 table destinations, 11/11 calls, rejected 24 redirects and 2 limit changes
+0x2bdb920 raw 335 / 374 outside fields 326 / 326
+ok
+test_reject_relocation_substitutions (tests.test_dispatch_low_asset_scopes_115.AssetScopes.test_reject_relocation_substitutions) ... ok
+test_reject_wrong_cancel_bound (tests.test_dispatch_low_asset_scopes_115.AssetScopes.test_reject_wrong_cancel_bound) ... ok
+test_replay_and_bounds (tests.test_dispatch_low_asset_scopes_115.AssetScopes.test_replay_and_bounds) ... RE-010-node115-dispatch-low-asset-scopes a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+asset_scope 0x25e3b00 323 raw 300 outside fields 299 rejected 13
+order 0x25e4260 548 raw 526 outside fields 524 rejected 13
+batch 0x25e4030 548 raw 525 outside fields 524 rejected 13
+cancel 0x2608f40 564 raw 541 outside fields 540 rejected 13
+cloid 0x250f3d0 580 raw 561 outside fields 556 rejected 13
+ok
+test_manifest_sha256_and_no_pycache (tests.test_action_dispatch_closure_115.TestActionDispatchClosure115.test_manifest_sha256_and_no_pycache) ... ok
+test_verify_self_test_and_summary_counts (tests.test_action_dispatch_closure_115.TestActionDispatchClosure115.test_verify_self_test_and_summary_counts) ... ok
+test_changed_records_are_rejected (tests.test_action_entry_inventory_115.ActionEntryInventory.test_changed_records_are_rejected) ... ok
+test_handler_pairs_of_the_second_router_packet (tests.test_action_entry_inventory_115.ActionEntryInventory.test_handler_pairs_of_the_second_router_packet) ... ok
+test_records_match_the_target (tests.test_action_entry_inventory_115.ActionEntryInventory.test_records_match_the_target) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 16.410s
+
+OK
