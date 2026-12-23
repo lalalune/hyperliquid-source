@@ -31,6 +31,9 @@ FDE_FILE_OFFSET = 57334784
 FDE_BODY_SHA256 = "774a96fabe511fc9c1abca5ae3fa893e1e96d6628f5be8116c37c610d32d55a1"
 FDE_INSTRUCTIONS = 199
 JUMP_TABLE = 0x799DB0
+NEXT_TABLE = 0x799DEC
+NEXT_TABLE_LEA = 0x36AEF86  # in the following function 0x36aef70..0x36b1562
+WORD_15_VA = 0x36AEF5A
 CALL_SLOT = 0x64E6420  # filled by the R_X86_64_RELATIVE entry at file offset 0x1492b0
 CALL_SLOT_RELA_OFFSET = 0x1492B0
 CALLER_COUNT = 12
@@ -227,6 +230,12 @@ def verify_target_bytes(data: bytes) -> dict:
     words = struct.unpack_from("<15i", data, file_offset(JUMP_TABLE))
     for (tag, arm, _), word in zip(SUCCESS_ARMS, words, strict=True):
         require(JUMP_TABLE + word == int(arm, 16), f"table word {tag} does not reach {arm}")
+    lea = data[file_offset(NEXT_TABLE_LEA):file_offset(NEXT_TABLE_LEA) + 7]
+    require(NEXT_TABLE == JUMP_TABLE + 4 * len(words) and lea[:2] == b"\x48\x8d" and lea[2] & 0xC7 == 5
+            and NEXT_TABLE_LEA + 7 + struct.unpack_from("<i", lea, 3)[0] == NEXT_TABLE,
+            "0x799dec is not the next function's table")
+    require(JUMP_TABLE + struct.unpack_from("<i", data, file_offset(NEXT_TABLE))[0] == WORD_15_VA
+            and body[WORD_15_VA - FDE_START - 4] == 0xE8, "word 15 is not the last byte of the call at 0x36aef56")
     require(data[CALL_SLOT_RELA_OFFSET:CALL_SLOT_RELA_OFFSET + 24]
             == struct.pack("<QQq", CALL_SLOT, 8, FDE_START), "slot 0x64e6420 does not hold 0x36aec00")
     starts = [start for start, _ in fdes]
@@ -361,7 +370,7 @@ def verify_evidence_rows(repo_root: Path) -> None:
         f"{tag}\t{arm}\t{shape}\n" for tag, arm, shape in SUCCESS_ARMS)
     require(arms.read_text(encoding="utf-8") == expected, "success-arms.tsv differs from pinned arm map")
     readme = (repo_root / "research/work-items/RE-010-node115-action-error-replies/README.md").read_text(encoding="utf-8")
-    for token in ("0x799db0", "0x36aef5b", "tag 15 has no arm", "0x31f", "0x3d57b80", "movzx edx, dl"):
+    for token in ("0x799db0", "0x799dec", "0x36aef5a", "tag 15 has no arm", "0x31f", "0x3d57b80", "movzx edx, dl"):
         require(token in readme, f"action-error README lacks anchor {token}")
     end_block = (repo_root / "research/work-items/RE-010-node115-end-block-caller/README.md").read_text(encoding="utf-8")
     stream = (repo_root / "research/work-items/RE-010-node115-stream-action-caller/README.md").read_text(encoding="utf-8")
@@ -442,7 +451,8 @@ def verify_packet(packet_dir: Path, repo_root: Path | None = None) -> dict:
     require(boundary.get("file_offset") == str(FDE_FILE_OFFSET) and boundary.get("instruction_count") == FDE_INSTRUCTIONS,
             "plan FDE offset/instruction count mismatch")
     require(boundary.get("jump_table") == "0x799db0" and boundary.get("jump_table_words") == 15
-            and boundary.get("word_15_landing_va") == "0x36aef5b" and boundary.get("tag_store_va") == "0x36aef1f",
+            and boundary.get("next_table") == hex(NEXT_TABLE)
+            and boundary.get("word_15_landing_va") == hex(WORD_15_VA) and boundary.get("tag_store_va") == "0x36aef1f",
             "plan switch boundary mismatch")
     require(boundary.get("direct_caller_count") == 12
             and tuple(boundary.get("first_level_caller_samples", [])) == ("0x27048a0", "0x2705280", "0x2c70fe0")
@@ -490,7 +500,8 @@ def verify_packet(packet_dir: Path, repo_root: Path | None = None) -> dict:
             and fde.get("body_sha256") == FDE_BODY_SHA256 and fde.get("instructions") == FDE_INSTRUCTIONS,
             "records static FDE observation mismatch")
     require(fde.get("jump_table") == "0x799db0" and fde.get("jump_table_words") == 15
-            and fde.get("word_15_landing") == "0x36aef5b" and fde.get("tag_store_va") == "0x36aef1f"
+            and fde.get("next_table") == hex(NEXT_TABLE)
+            and fde.get("word_15_landing") == hex(WORD_15_VA) and fde.get("tag_store_va") == "0x36aef1f"
             and fde.get("tag_store_offset") == "0x31f" and fde.get("direct_caller_count") == 12,
             "records static dispatch/caller observation mismatch")
     arms = tuple((item.get("tag"), item.get("arm_va"), item.get("shape")) for item in obs.get("success_arms", []))

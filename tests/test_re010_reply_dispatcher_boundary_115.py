@@ -104,6 +104,8 @@ class Re010ReplyDispatcherPacketTest(unittest.TestCase):
             0x5601E50, 0x5605EE0, 0x5863AB0, 0x5865D80, 0x5866CB0, 0x5867480])
         for offset, message in ((verify.FDE_FILE_OFFSET + 0x100, "body bytes changed"),
                                 (verify.JUMP_TABLE + 4 * 14, "table word 14"),
+                                (verify.NEXT_TABLE_LEA - 0x1000 + 3, "next function's table"),
+                                (verify.NEXT_TABLE, "last byte of the call"),
                                 (verify.CALL_SLOT_RELA_OFFSET + 16, "slot 0x64e6420"),
                                 (0x2704C7E - 0x1000 + 2, "11 call sites")):
             data[offset] ^= 1

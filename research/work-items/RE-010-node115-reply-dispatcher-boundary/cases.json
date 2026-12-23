@@ -19,8 +19,8 @@
     {
       "id": "reply-dispatch-02-word15-out-of-range-tag",
       "status": "not_run",
-      "question": "With a reply tag byte of 15 (whose table word 15 lands inside the call at 0x36aef5b rather than an arm start) or tags above 15, where does 0x36aec00 transfer control and what output/return state follows?",
-      "inputs_to_construct": ["Reply tags 15, 16, 127 and 255", "Output buffer prefilled with marker bytes", "Guarded instruction/exception trace around 0x36aef5b and the indirect jump"],
+      "question": "With a reply tag byte of 15 (whose word is the first one of the next function's table at 0x799dec and gives 0x36aef5a, the last byte of the call at 0x36aef56, rather than an arm start) or tags above 15, where does 0x36aec00 transfer control and what output/return state follows?",
+      "inputs_to_construct": ["Reply tags 15, 16, 127 and 255", "Output buffer prefilled with marker bytes", "Guarded instruction/exception trace around 0x36aef5a and the indirect jump"],
       "observation_fields": ["computed jump destination for each tag", "instruction-boundary fault or unexpected code path", "output buffer and return-register state"]
     },
     {
