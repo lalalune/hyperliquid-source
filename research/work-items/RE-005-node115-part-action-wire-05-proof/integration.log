@@ -1,0 +1,158 @@
+RE-005 #3912 action-wire numeric dispatch on ff4c2be6165a1fe20b0302e4d527e6c555825c46
+python3 -B research/work-items/RE-005-node115-part-action-wire-05-proof/verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.14.10 capstone 5.0.7 pyelftools 0.33
+PERP
+FDE 0x11876e0 [0x2ba4e30,0x2ba5930) 631 insns
+FDE 0xd82528 [0x2ba5c90,0x2ba5fd4) 181 insns
+FDE 0x1097220 [0x195c140,0x195c829) 454 insns
+FDE 0xdc089c [0x3408270,0x34084fd) 197 insns
+FDE 0xebae84 [0x444fd10,0x444fdfc) 64 insns
+ 195c561 e8ca882401       call 0x2ba4e30
+ 195c5eb e840882401       call 0x2ba4e30
+ 195c616 e875962401       call 0x2ba5c90
+ 195c1e2 ff15086db804     call qword ptr [rip + 0x4b86d08]
+ R_X86_64_RELATIVE 0x64e2ef0 -> 0x3408270
+ 34083de e82d790401       call 0x444fd10
+ 340849a e871780401       call 0x444fd10
+ 444fd10 4889f8           mov rax, rdi
+ 444fd13 4883fe0f         cmp rsi, 0xf
+ 444fd17 7770             ja 0x444fd89
+ 444fd19 488d0d78d437fc   lea rcx, [rip - 0x3c82b88]
+ 444fd20 486314b1         movsxd rdx, dword ptr [rcx + rsi*4]
+ 444fd24 4801ca           add rdx, rcx
+ 444fd27 ffe2             jmp rdx
+ 444fdee e84d69bffe       call 0x3046740
+setDeployerFees
+ 2ba5840 66c7000909       mov word ptr [rax], 0x909
+setDeployerFees
+ 2ba5d6e 66c7070909       mov word ptr [rdi], 0x909
+setFeeScale
+ 2ba5840 66c7000909       mov word ptr [rax], 0x909
+setFeeScale
+ 2ba5e56 66c7070909       mov word ptr [rdi], 0x909
+ table=0x7cd198 n=16 names=17 stores=34
+ caught numeric/name mismatch at setDeployerFees
+ control @0x7cd1bc af2bc803->e52bc803 index 9 rejected 0x0a09 != 0x0909
+SHORT114
+FDE 0x11516ec [0x287dcb0,0x287e441) 679 insns
+FDE 0xd63da4 [0x287ec80,0x287f361) 460 insns
+FDE 0x10a33e0 [0x1bfca70,0x1bfd159) 454 insns
+FDE 0xdc09dc [0x3408ab0,0x3408d3d) 197 insns
+FDE 0xef271c [0x4690720,0x4690a6f) 264 insns
+ 1bfce91 e81a0ec800       call 0x287dcb0
+ 1bfcf1b e8900dc800       call 0x287dcb0
+ 1bfcf46 e8351dc800       call 0x287ec80
+ 1bfcb12 ff15807e8e04     call qword ptr [rip + 0x48e7e80]
+ R_X86_64_RELATIVE 0x64e4998 -> 0x3408ab0
+ 3408c1e e8fd7a2801       call 0x4690720
+ 3408cda e8417a2801       call 0x4690720
+ 4690720 4889f8           mov rax, rdi
+ 4690723 4883fe71         cmp rsi, 0x71
+ 4690727 0f87bc020000     ja 0x46909e9
+ 469072d 488d0d284f14fc   lea rcx, [rip - 0x3ebb0d8]
+ 4690734 486314b1         movsxd rdx, dword ptr [rcx + rsi*4]
+ 4690738 4801ca           add rdx, rcx
+ 469073b ffe2             jmp rdx
+ 4690a50 e8eb5c9bfe       call 0x3046740
+ table=0x7d565c n=114 names=114 stores=228
+ caught numeric/name mismatch at k
+ control @0x7d5680 07b2eb03->9db2eb03 index 9 rejected 0x0a09 != 0x0909
+TAG18
+FDE 0x115089c [0x286cc60,0x286cef0) 194 insns
+FDE 0xd631a8 [0x286cef0,0x286d0b4) 124 insns
+FDE 0x10a3f2c [0x1c2d2c0,0x1c2d9a9) 454 insns
+FDE 0xdd4ce8 [0x3486dd0,0x348705d) 197 insns
+FDE 0xef1c50 [0x4683380,0x4683478) 68 insns
+ 1c2d6e1 e87af5c300       call 0x286cc60
+ 1c2d76b e8f0f4c300       call 0x286cc60
+ 1c2d796 e855f7c300       call 0x286cef0
+ 1c2d362 ff15b8778b04     call qword ptr [rip + 0x48b77b8]
+ R_X86_64_RELATIVE 0x64e4b20 -> 0x3486dd0
+ 3486f3e e83dc41f01       call 0x4683380
+ 3486ffa e881c31f01       call 0x4683380
+ 4683380 4889f8           mov rax, rdi
+ 4683383 4883fe11         cmp rsi, 0x11
+ 4683387 777c             ja 0x4683405
+ 4683389 488d0d9c1115fc   lea rcx, [rip - 0x3eaee64]
+ 4683390 486314b1         movsxd rdx, dword ptr [rcx + rsi*4]
+ 4683394 4801ca           add rdx, rcx
+ 4683397 ffe2             jmp rdx
+ 468346a e8d1329cfe       call 0x3046740
+ table=0x7d452c n=18 names=18 stores=36
+ caught numeric/name mismatch at dp
+ control @0x7d4550 91eeea03->cdeeea03 index 9 rejected 0x0a09 != 0x0909
+Compared to offline.log excluding the first line with tool versions. No differences.
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cargo +1.95.0 test --offline --locked --manifest-path src/action-wire/Cargo.toml --no-run
+    Blocking waiting for file lock on package cache
+error: cannot update the lock file src/action-wire/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+cargo +1.95.0 metadata --offline --manifest-path src/action-wire/Cargo.toml --format-version 1 (stderr)
+    Blocking waiting for file lock on package cache
+     Locking 1 package to latest compatible version
+      Adding node115-msgpack-number-identifier v0.1.0 (src/node115-msgpack-number-identifier)
+cargo +1.95.0 test --offline --locked --manifest-path src/action-wire/Cargo.toml
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.36s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.19s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.80s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.08s
+test order_aliases_asset_stays_in_nested_order ... ok
+test nested_order_tail_aliases_are_exact_and_local ... ok
+test order_aliases_is_buy ... ok
+test order_aliases_require_exact_keys_and_values ... ok
+test order_aliases_asset ... ok
+test order_aliases_sz ... ok
+test order_aliases_together ... ok
+test nested_order_tail_aliases ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.14s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-action-enum-variant-matchers/Cargo.toml
+test tests::numeric_bound_is_variant_count_and_preserves_wide_errors ... ok
+test tests::numeric_identifiers_agree_with_both_name_visitors ... ok
+test tests::pools_aliases_and_tagged_words_are_preserved ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test perp_alias_pair_and_strict_byte_boundaries ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-msgpack-number-identifier/Cargo.toml
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 clippy --offline --locked --manifest-path src/action-wire/Cargo.toml --all-targets -- -D warnings
+    Checking node115-signed-action-four-field v0.1.0 (src/node115-signed-action-four-field)
+    Checking action-wire v0.1.0 (src/action-wire)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.99s

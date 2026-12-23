@@ -78,3 +78,19 @@ Initial compilation needed test imports, now fixed. cargo +1.95.0 fmt
 --manifest-path src/node115-action-enum-variant-matchers/Cargo.toml -- --check
 flags existing wrapping in tests/adversarial_115.rs. The edited unit passes.
 Full suite and sync deferred to integration.
+
+### Integration through the action-wire crate
+
+RE-005 #3912, base `ff4c2be6165a1fe20b0302e4d527e6c555825c46`.
+The matcher dependency introduced by `1cce530c75f` was absent from
+`src/action-wire/Cargo.lock`. Cargo refused the locked signer tests
+before compilation. Resolving the existing path dependencies offline
+added one local package and its edge from the enum matcher. No dependency
+versions or manifests changed.
+
+The [integration log](integration.log) records the failure, resolution,
+locked tests and Clippy. A new run of `verify.py` checked all 15 FDEs,
+148 numeric entries and 298 name references against the same node #115.
+The output matches `offline.log` after the version header, including
+all three rejected table mutations. These checks do not determine which
+Perp alias is serialized.
