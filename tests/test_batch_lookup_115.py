@@ -28,6 +28,7 @@ from batch_lookup_115 import (
     skip_word,
     sweep_aftermath,
 )
+import batch_lookup_115 as tool
 
 MASK64 = (1 << 64) - 1
 MASK_CONST = 0x9E3779B97F4A7C13
@@ -411,6 +412,38 @@ def main():
     test_run_batch_shapes()
     test_presence_and_fill_read_exactly()
     test_packet()
+    # Pinned constants 0045: MASK32=255 truncated the probe
+    # base product to bytes; MASK64=255 truncated the
+    # rotate/mask product to a byte; MASK_CONST=0 spelled
+    # the probe mask as the zero product's single bit 0,
+    # so a word holding only bit 0 probed as passing.
+    _saved_0045 = {name: getattr(tool, name) for name in (
+        'MASK32', 'MASK64', 'MASK_CONST')}
+    try:
+        for _field, _bad, _call in (
+                ('MASK32', 255, lambda: probe_base(
+                    0xFFFFFFFF, 0xFFFFFFFF)),
+                ('MASK64', 255, lambda: ror12(0x1000)),
+                ('MASK_CONST', 0, lambda: probe_passes(
+                    1, 1, [1], 1))):
+            setattr(tool, _field, _bad)
+            try:
+                _call()
+                check("tampered %s refused 0045" % _field, False)
+            except ValueError as _exc:
+                check("tampered %s refused 0045" % _field,
+                      "not the pinned value" in str(_exc))
+            finally:
+                setattr(tool, _field, _saved_0045[_field])
+    finally:
+        for _name, _value in _saved_0045.items():
+            setattr(tool, _name, _value)
+    check("intact probe base 0045",
+          probe_base(0xFFFFFFFF, 0xFFFFFFFF) == 0xFFFFFFFE)
+    check("intact rotate/mask 0045",
+          ror12(0x1000) == 1 and probe_mask(0x100) == 17)
+    check("intact probe mask rejects bit0-only word 0045",
+          probe_passes(1, 1, [1], 1) is False)
     if FAILURES:
         print("FAILURES:", len(FAILURES))
         return 1
