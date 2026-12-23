@@ -127,5 +127,32 @@ class Surrogate1345Test(unittest.TestCase):
         with self.assertRaises(SystemExit) as _help:
             packet.main(['--help'])
         self.assertEqual(_help.exception.code, 0)
+class LyingMetaclassArgvTest(unittest.TestCase):
+    def test_lying_metaclass_argv_refused(self):
+        # Tuple membership compared the argv type with ==, so a
+        # class whose metaclass __eq__ answers True for list
+        # passed the exact-argv gate and its __iter__ spelled
+        # the arguments argparse consumed.
+        from tools import link_staking_action_decode_115 as packet
+
+        class Meta(type):
+            def __eq__(cls, other):
+                return True
+
+            __hash__ = type.__hash__
+
+        class Fake(metaclass=Meta):
+            def __iter__(self):
+                return iter(['--help'])
+
+        with self.assertRaisesRegex(ValueError, 'main'):
+            packet.main(Fake())
+        with self.assertRaisesRegex(ValueError, 'main'):
+            packet.main('--out')
+        with self.assertRaises(SystemExit) as help_exit:
+            packet.main(['--help'])
+        self.assertEqual(help_exit.exception.code, 0)
+
+
 if __name__ == '__main__':
     unittest.main()
