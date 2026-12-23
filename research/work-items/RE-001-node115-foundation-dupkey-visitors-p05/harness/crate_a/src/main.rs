@@ -1,0 +1,7 @@
+#[global_allocator]
+static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let s = args.get(1).map(|x| x.as_str()).unwrap_or("[]");
+    hl_node115_p05_dupkey::run_all(s, s.as_bytes());
+}
