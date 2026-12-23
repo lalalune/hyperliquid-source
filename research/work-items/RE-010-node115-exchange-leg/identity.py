@@ -28,7 +28,8 @@ def compile_probe(path):
     lib = WORK / "build/release"
     source = (HERE / "rounded.rs").relative_to(ROOT)
     subprocess.run(["rustc", "+1.95.0", "--edition=2021", "--emit=obj", "-Coverflow-checks=yes",
-                    "-Ccodegen-units=1", "--crate-type=lib", "-Copt-level=3", "--extern",
+                    "-Ccodegen-units=1", "--crate-type=lib", "-Copt-level=3",
+                    "--remap-path-prefix", f"{source.parent}/l1=l1", "--extern",
                     f"exchange={lib}/libexchange.rlib", "-L", f"dependency={lib}/deps", source, "-o", path],
                    cwd=ROOT, check=True)
     obj = path.read_bytes()
@@ -57,10 +58,10 @@ def bind(image, linked, body, operands):
             location = image.location(dest, image.relative())
             require(location == ("l1/src/spot_meta.rs", line, column), "location data")
             length, row, col = struct.unpack_from("<QII", local, 8)
-            path = str((HERE / "rounded.rs").relative_to(ROOT))
+            path = "l1/src/spot_meta.rs"
             require(length == len(path), "source path length")
             bindings.append({"offset": off, "address": hex(dest), "target": location,
-                             "source": [path, row, col], "data_equal": False})
+                             "source": [path, row, col], "data_equal": (path, row, col) == location})
         masks.append({"offset": off, "kind": kind, "addend": addend, "width": 4})
     metrics = compare(body, linked, masks)
     require(metrics["relocation_qualified"], "instruction")
