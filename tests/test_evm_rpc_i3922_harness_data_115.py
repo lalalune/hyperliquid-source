@@ -23,7 +23,7 @@ class EvmRpcHarnessData115Test(unittest.TestCase):
         run = subprocess.run([sys.executable, "-B", str(PKT / "data.py"), "--check"], cwd=ROOT,
                              capture_output=True, text=True, check=True)
         self.assertIn(run.stdout, (PKT / "offline.log").read_text())
-        self.assertIn("rechecked objects, bytes 101 2145", run.stdout)
+        self.assertIn("rechecked objects, bytes 127 2677", run.stdout)
         self.assertIn("every object one byte later is rejected", run.stdout)
 
     def test_windows_are_the_records(self):

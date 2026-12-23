@@ -7,12 +7,13 @@ read-only data that registered code reads.
 
 ## Result
 
-101 data objects (2,145 bytes) are raw equal to node #115 and are
-registered as data windows: 61 relocation-free `.rodata` objects and
+127 data objects (2,677 bytes) are raw equal to node #115 and are
+registered as data windows: 87 relocation-free `.rodata` objects and
 40 `.data.rel.ro` objects (vtables, panic Locations, switch tables)
 whose 63 eight-byte pointer slots are zero-filled `R_X86_64_RELATIVE`
-slots of `.rela.dyn`. 46 belong to evm-rpc (25 first-party, 550 bytes;
-21 tagged `vendored-crates`), 55 to foundation (53 `vendored-crates`,
+slots of `.rela.dyn`. 72 belong to evm-rpc (51 first-party, 1,082 bytes,
+among them the 26 registered method names read by the builder
+0x2a05f60; 21 tagged `vendored-crates`), 55 to foundation (53 `vendored-crates`,
 2 `rust-core`). The owner of each object is the owner of the first
 registered code window that reads it.
 
@@ -26,8 +27,9 @@ their harness rebuilt to give the data objects.
 ## Method
 
 [data.py](data.py) reads only committed files: `objects.json`,
-`objects.bin` and `records.json` of the nine harness packets listed in
-`PACKETS`, the byte-window and data-window registries, and the pinned
+`objects.bin` and `records.json` of the ten packets listed in
+`PACKETS` (nine harness packets and the
+[batch-4 object capture](../RE-011-i3922-evm-rpc-batch4-objects/README.md)), the byte-window and data-window registries, and the pinned
 binary. For each compiled function that a record places on a registered
 node115 code window, every relocation to a data object whose record
 result is `equal` gives a node #115 address. The object is taken there
@@ -51,14 +53,14 @@ referenced objects, not compiled independently.
 
 Skipped (counted per reference, see [offline.log](offline.log)): 160
 references to objects already registered by other packets, 6 objects
-made only of pointer slots (the registry needs comparable bytes) and
-1 relocation to an import.
+made only of pointer slots (the registry needs comparable bytes),
+31 relocations to imports and 1 referent not proved.
 
 ## Controls
 
 `data.py --check` proves every committed record again without the
 registry state and requires each object moved one byte later to be
-rejected: 61 by differing bytes, 40 because a slot is no longer a
+rejected: 87 by differing bytes, 40 because a slot is no longer a
 RELATIVE slot.
 
 ## Reproduce

@@ -1,24 +1,26 @@
 $ git rev-parse HEAD
-fd04eb04e8604aaed251b78bb76cfc8f5422ee52
+1930c0166097e4bbbfcc583987fb1fa346b132ee
 $ python3 data.py --write
-data objects 101 bytes 2145
+data objects 127 bytes 2677
    .data.rel.ro relative-relocated 40
-   .rodata relocation-free 61
-first-party 25 dependency 76
-components [('evm-rpc', 46), ('foundation', 55)]
+   .rodata relocation-free 87
+first-party 51 dependency 76
+components [('evm-rpc', 72), ('foundation', 55)]
 skipped already registered 160
 skipped only relocation fields (registry needs comparable bytes) 6
-skipped relocation to an import 1
+skipped relocation referent not proved 1
+skipped relocation to an import 31
 $ python3 data.py
-data objects 101 bytes 2145
+data objects 127 bytes 2677
    .data.rel.ro relative-relocated 40
-   .rodata relocation-free 61
-first-party 25 dependency 76
-components [('evm-rpc', 46), ('foundation', 55)]
+   .rodata relocation-free 87
+first-party 51 dependency 76
+components [('evm-rpc', 72), ('foundation', 55)]
 skipped already registered 160
 skipped only relocation fields (registry needs comparable bytes) 6
-skipped relocation to an import 1
+skipped relocation referent not proved 1
+skipped relocation to an import 31
 records.json reproduced
 $ python3 data.py --check
-control: every object one byte later is rejected [('bytes differ', 61), ('relocation not a RELATIVE slot', 40)]
-rechecked objects, bytes 101 2145
+control: every object one byte later is rejected [('bytes differ', 87), ('relocation not a RELATIVE slot', 40)]
+rechecked objects, bytes 127 2677

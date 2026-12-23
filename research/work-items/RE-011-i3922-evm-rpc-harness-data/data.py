@@ -27,7 +27,7 @@ PACKETS = ["RE-011-i3922-evm-rpc-server-macro", "RE-011-i3922-evm-rpc-register-e
            "RE-011-i3922-evm-rpc-log-bloom-filters", "RE-011-i3922-evm-rpc-json-from-str",
            "RE-011-i3922-evm-rpc-method-map-insert", "RE-011-i3922-evm-rpc-tokio-timeouts",
            "RE-011-i3922-evm-rpc-url-query-drop", "RE-011-i3922-evm-rpc-tcp-connect-drop",
-           "RE-011-i3922-evm-rpc-fxhash-str"]
+           "RE-011-i3922-evm-rpc-fxhash-str", "RE-011-i3922-evm-rpc-batch4-objects"]
 NODE = "artifacts/node/115/hl-node"
 REL = "research/work-items/" + HERE.name
 SHARDS = dict(fp="research/data-windows/fp-evm-rpc-harness-data.json",
