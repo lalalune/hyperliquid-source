@@ -71,6 +71,28 @@ The last command requires both clean builds to select identical records.
 It excludes rows registered by other packets, so later registrations can
 shrink its output. Build results are in [offline.log](offline.log).
 
+## Result drops at 0x3f1b650, 0x3f219a0 and 0x3f25bd0 (#11364)
+
+The three bodies are `drop_in_place::<Result<T, serde_json::Error>>` for an
+Ok type that starts with a string capacity. The Ok path tail-calls
+0x3f3b450 at +0x3b. That 189-byte drop frees two strings, a vector of
+strings and an optional string and has no exception table; it is registered
+as the drop of `(String, String, Option<String>, Vec<String>, u64, u64)`.
+`decode.rs` therefore also decodes that tuple (`Peer`). Its drop compiles
+to the bytes and unwind record of 0x3f3b450 with 16 codegen units, and the
+drop of its `Result` matches all three windows outside relocation fields,
+with their unwind record, in both builds.
+census.py now names the three records after that instance. Their source
+bodies, offsets and comparisons are unchanged. The committed
+`VecDeque<String>` instance of the single-unit build also has the target
+unwind record, so the open rows of the unwind comparison came from another
+harness: its run of this packet had timed out.
+
+A rebuild (offline.log, 2026-12-23) selects every other record unchanged.
+It no longer selects 19 records whose windows are now also registered by
+fp-evm-rpc, fp-abci and dep-vendored-crates-06, so `census.py --write`
+would shrink the census; the committed records stay as registered.
+
 Open: relocation destinations; 0x2613620 (529 bytes, 43 copies), which tests
 the result of `finish_grow` as a dword where the probe tests a byte; and
 0x211e860 (666 bytes, 69 copies), which calls `deserialize_string` out of
