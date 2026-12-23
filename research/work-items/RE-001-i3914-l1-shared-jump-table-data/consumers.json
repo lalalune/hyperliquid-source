@@ -88,5 +88,50 @@
   "packet": "RE-001-agent-vote-57d5580",
   "objdir": "vote",
   "build": "(RE-001-agent-vote-57d5580/build.sh, side first only, with -C save-temps added to the final rustc) tmp=$(bash build.sh); mkdir -p OBJDIR/vote; cp $tmp/first/search.round.*-cgu.1.rcgu.o OBJDIR/vote/"
+ },
+ {
+  "start": "0x17f5f80",
+  "size": 7385,
+  "symbol": "16VoteGlobalAction",
+  "window": "node115-p02-decode-17f5f80",
+  "packet": "RE-008-node115-vendored-p02-decoders",
+  "objdir": "p02",
+  "build": "CARGO_TARGET_DIR=W RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --release --offline --locked (in research/work-items/RE-008-node115-vendored-p02-decoders/harness); mkdir -p OBJDIR/p02; cp W/release/deps/alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.00.rcgu.o.rcgu.o OBJDIR/p02/"
+ },
+ {
+  "start": "0x2f7b110",
+  "size": 7385,
+  "symbol": "16VoteGlobalAction",
+  "window": "node115-p02-decode-2f7b110",
+  "packet": "RE-008-node115-vendored-p02-decoders",
+  "objdir": "p02",
+  "build": "CARGO_TARGET_DIR=W RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --release --offline --locked (in research/work-items/RE-008-node115-vendored-p02-decoders/harness); mkdir -p OBJDIR/p02; cp W/release/deps/alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.00.rcgu.o.rcgu.o OBJDIR/p02/"
+ },
+ {
+  "start": "0x47cbfd0",
+  "size": 7385,
+  "symbol": "16VoteGlobalAction",
+  "window": "node115-p02-decode-47cbfd0",
+  "packet": "RE-008-node115-vendored-p02-decoders",
+  "objdir": "p02",
+  "build": "CARGO_TARGET_DIR=W RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --release --offline --locked (in research/work-items/RE-008-node115-vendored-p02-decoders/harness); mkdir -p OBJDIR/p02; cp W/release/deps/alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.00.rcgu.o.rcgu.o OBJDIR/p02/"
+ },
+ {
+  "start": "0x3fe4f20",
+  "size": 4210,
+  "symbol": "20ColdHardQuorumPolicyyuNtB2t_9ValidatorNtB2t_7NoVoterNtB2t_9Signature",
+  "window": "node115-p07-json2b-3fe4f20",
+  "packet": "RE-001-node115-foundation-p07-json-second-band-b",
+  "objdir": "p07",
+  "build": "RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --release --offline --locked --features second --manifest-path research/work-items/RE-001-node115-vendored-p05-json-access/harness/Cargo.toml --target-dir W (the build.sh of RE-001-node115-foundation-p07-json-second-band with v0 mangling added, so the instance is named); mkdir -p OBJDIR/p07; cp the W/release/deps/p05_json_bin-*p05_json*.rcgu.o objects that define a ColdHardQuorumPolicy visitor to OBJDIR/p07/"
+ },
+ {
+  "start": "0x40f88e0",
+  "size": 4195,
+  "symbol": "6Hash32NtB2t_9ValidatorNtB2t_7NoVoterNtB2t_9Signature",
+  "window": "node115-p07-json2-40f88e0",
+  "packet": "RE-001-node115-foundation-p07-json-second-band",
+  "objdir": "p07",
+  "build": "RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --release --offline --locked --features second --manifest-path research/work-items/RE-001-node115-vendored-p05-json-access/harness/Cargo.toml --target-dir W (the build.sh of RE-001-node115-foundation-p07-json-second-band with v0 mangling added, so the instance is named); mkdir -p OBJDIR/p07; cp the W/release/deps/p05_json_bin-*p05_json*.rcgu.o objects that define a ColdHardQuorumPolicy visitor to OBJDIR/p07/"
  }
 ]
