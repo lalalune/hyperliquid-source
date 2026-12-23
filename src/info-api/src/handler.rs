@@ -988,6 +988,11 @@ impl InfoApiServer {
                 self.snapshot
                     .max_builder_fees
                     .range((user, [0; 20])..=(user, [u8::MAX; 20]))
+                    // A stored max fee of 0 is how an approval is
+                    // revoked (`maxBuilderFee` answers 0 for no
+                    // approval), so that builder is no longer
+                    // approved and must not be listed.
+                    .filter(|(_, &fee)| fee > 0)
                     .map(|(&(_, builder), _)| builder)
             }),
             // 32 remaining InfoRequestKind variants grounded in node #115 0x2f00c30 (jt 0x642598).
