@@ -1,0 +1,8 @@
+$ python3 verify.py   (rustc 1.95.0, from this directory)
+0x4d705e0 1386 bytes, 1254 / 1254 outside 33 operands, {'instruction mismatch': 1254, 'linked operand': 132, 'source symbol': 33}
+  call sites ['0x52bce75'] in ['unregistered FDE 0x52bcb10']
+two builds agree; 1 records, 1386 bytes
+exit 0
+$ cargo +1.95.0 test --release --offline   (in probe/)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

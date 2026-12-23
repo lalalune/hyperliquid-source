@@ -1,0 +1,8 @@
+$ python3 verify.py   (rustc 1.95.0, from this directory)
+0x2f1ddc0 522 bytes, 482 / 482 outside 10 operands, {'instruction mismatch': 482, 'linked operand': 40, 'source symbol': 10}
+  call sites ['0x2f1c1e4'] in ['node115-w4-thinlto-vendored-crates-2f1c160']
+two builds agree; 1 records, 522 bytes
+exit 0
+$ cargo +1.95.0 test --release --offline --locked   (in probe/)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
