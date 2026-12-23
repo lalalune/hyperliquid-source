@@ -153,9 +153,18 @@ def location(data, rel, va):
 
 def gap_seconds(secs, nanos):
     """Model of 0x5a34d3d..0x5a34d97: seconds from the duration, clamped."""
-    x = max(float(secs) + float(nanos) / 1e9, 0.0)
-    x = 0.0 if x == float('inf') else x
-    return min(60.0, x)
+    # The duration fields are exact integers; bool, float, str and
+    # int-subclass spellings (whose __float__ can alias another
+    # value) never spell them. Clamp in integer nanoseconds so a
+    # huge exact value saturates instead of overflowing float().
+    if type(secs) is not int or type(nanos) is not int:
+        raise ValueError('gap_seconds requires exact int secs and nanos')
+    total = secs * 1000000000 + nanos
+    if total <= 0:
+        return 0.0
+    if total >= 60000000000:
+        return 60.0
+    return total / 1e9
 
 
 def driver_scan(data):
