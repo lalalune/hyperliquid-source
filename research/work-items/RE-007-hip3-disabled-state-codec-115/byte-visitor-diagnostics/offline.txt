@@ -1,0 +1,110 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+Linux x86_64
+error[E0599]: no variant or associated item named `visit_bytes` found for enum `DisabledState` in the current scope
+9ecdb6b4ff46d9b762157999d6a107f063de73765cd02d2ac1c0c7b7a1f708fc  src/node115-hip3-disabled-state-codec/Cargo.lock
+1db2f57cbd8675af35b50a7879a6f3cb387600b38ce48b778fc85eb307ee49c6  src/node115-hip3-disabled-state-codec/src/lib.rs
+26eb6ad70f1e0ceca57261e810b8591ecfb939bb18b6152c9831d4424c6dc569  src/node115-hip3-disabled-state-codec/tests/byte_visitor.rs
+Diff in src/node115-hip3-disabled-state-codec/tests/adversarial.rs:10:
+     for tag in 0_u8..=u8::MAX {
+         match tag {
+             0 => assert_eq!(DisabledState::from_tag(tag), Some(DisabledState::Na)),
+[31m-            1 => assert_eq!(DisabledState::from_tag(tag), Some(DisabledState::UserDisabled)),
+[m[31m-            2 => assert_eq!(DisabledState::from_tag(tag), Some(DisabledState::ValidatorDisabled)),
+[m[32m+            1 => assert_eq!(
+[m[32m+                DisabledState::from_tag(tag),
+[m[32m+                Some(DisabledState::UserDisabled)
+[m[32m+            ),
+[m[32m+            2 => assert_eq!(
+[m[32m+                DisabledState::from_tag(tag),
+[m[32m+                Some(DisabledState::ValidatorDisabled)
+[m[32m+            ),
+[m             3 => assert_eq!(DisabledState::from_tag(tag), Some(DisabledState::M)),
+             _ => assert_eq!(DisabledState::from_tag(tag), None),
+         }
+Diff in src/node115-hip3-disabled-state-codec/tests/adversarial.rs:18:
+     }
+     assert_eq!(DisabledState::Na.tagged_result_word(), 0x0009);
+     assert_eq!(DisabledState::UserDisabled.tagged_result_word(), 0x0109);
+[31m-    assert_eq!(DisabledState::ValidatorDisabled.tagged_result_word(), 0x0209);
+[m[32m+    assert_eq!(
+[m[32m+        DisabledState::ValidatorDisabled.tagged_result_word(),
+[m[32m+        0x0209
+[m[32m+    );
+[m     assert_eq!(DisabledState::M.tagged_result_word(), 0x0309);
+ }
+
+   Compiling node115-hip3-disabled-state-codec v0.1.0 (src/node115-hip3-disabled-state-codec)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.08s
+     Running unittests src/lib.rs (src/node115-hip3-disabled-state-codec/target/debug/deps/node115_hip3_disabled_state_codec-06e1c4a65bbf58af)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (src/node115-hip3-disabled-state-codec/target/debug/deps/adversarial-2b608906ea57a449)
+
+running 3 tests
+test exhaustive_u8_tag_decoding_and_tagged_result_words ... ok
+test append_json_preserves_existing_prefix_bytes ... ok
+test from_name_rejects_case_whitespace_and_nul_variants ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/byte_visitor.rs (src/node115-hip3-disabled-state-codec/target/debug/deps/byte_visitor-246e7427a91bb585)
+
+running 1 test
+test byte_visitor_preserves_names_and_reports_lossy_input ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/target_vectors.rs (src/node115-hip3-disabled-state-codec/target/debug/deps/target_vectors-6dc0d8f098524cbe)
+
+running 2 tests
+test tags_names_and_tagged_visitor_words_match_packet ... ok
+test json_writer_appends_exact_unit_variant_text ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_hip3_disabled_state_codec
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking node115-hip3-disabled-state-codec v0.1.0 (src/node115-hip3-disabled-state-codec)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+RE-010 #3920 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RELATIVE 0x644cbe8 0x60c45f e8cb44060000000008000000000000005fc4600000000000
+RELATIVE 0x644cbf8 0x60c461 f8cb440600000000080000000000000061c4600000000000
+RELATIVE 0x644cc08 0x60c46d 08cc44060000000008000000000000006dc4600000000000
+RELATIVE 0x644cc18 0x60c47e 18cc44060000000008000000000000007ec4600000000000
+RELATIVE 0x64df4a0 0x635de30 a0f44d0600000000080000000000000030de350600000000
+RELATIVE 0x64df640 0x141ca00 40f64d0600000000080000000000000000ca410100000000
+RELATIVE 0x64dfee0 0x5c4f1a0 e0fe4d06000000000800000000000000a0f1c40500000000
+FDE 0x2b95310 0x2b954e8 bd71aa3ae488943f45adc2a04eef34abe0d909d639d24b561353d60cadde09ec
+4156534883ec384889f8488d4aff4883f9100f8738010000488d3d3522a7fd48630c8f4801f9ffe1803e4e0f851f010000807e01610f851501000066c70009004883c4385b415ec3803e550f85ff000000807e01730f85f5000000807e02650f85eb000000807e03720f85e1000000807e04440f85d7000000807e05690f85cd000000807e06730f85c3000000807e07610f85b9000000807e08620f85af000000807e096c0f85a5000000807e0a650f859b000000807e0b640f859100000066c70009014883c4385b415ec3803e56757f807e01617579807e026c7573807e0369756d807e04647567807e05617561807e0674755b807e076f7555807e0872754f807e09447549807e0a697543807e0b73753d807e0c617537807e0d627531807e0e6c752b807e0f657525807e1064751f66c70009024883c4385b415ec3803e6d750d66c70009034883c4385b415ec34989c64889e7ff15d4a19403488b5c2408488b542410488d0d6b778b03488d7c241841b8040000004889dee81067c6fe0f104424180f104c24284c89f0410f114e10410f1106488b34244885f60f8e9dfeffff4889df31d2ff15e29f94034c89f04883c4385b415ec34989c6488b34244885f67e0b4889df31d2ff15c09f94034c89f7e868b58503
+FDE 0x17fbba0 0x17fbc24 0d16c3b60410c0af3f11449f5432cd1e6a0fdd8708857c5a2f02df760f2168a1
+534883ec404889fb4889342448895424084d85c0751d4889e04889442410488d058bc0ca004889442418488d352e42c4feeb3b48894c24304c894424384889e04889442410488d0564c0ca004889442418488d4424304889442420488b05de42ce044889442428488d35b0a9c3fe488d5424104889dfe805250c004889d84883c4405bc3
+FDE 0x5c4f1a0 0x5c4f329 46b5205a3e453ec8cc0bfd4f85046f05110527c51fecfec55d1272b91c76f441
+554157415641554154534883ec28488b2f4c8b67084983fc010f849f0000004983fc02746a4d85e40f8442010000488b1e4c8b76084d8b7e18488d35f55fcffaba070000004889df41ffd789c1b00184c90f859100000048892c244889e04889442408488d0516ffffff4889442410488d15676f7ffa488d4c24084889df4c89f6ff15c904890084c0746cb001eb5948896c24084883c510488d0501ffffff488944241048896c24184889442420488b3e488b7608488d1539cf7efaeb1f48896c2408488d05d6feffff4889442410488b3e488b7608488d15006f7ffa488d4c2408ff15680489004883c4285b415c415d415e415f5dc349c1e4044883c5104983c4f04c8b2d46048900660f1f44000048892c24ba020000004889df488d35195fcffa41ffd784c00f855dffffff4889e04889442408488d0543feffff48894424104889df4c89f6488d158e6e7ffa488d4c240841ffd584c00f852cffffff4883c51031c04983c4f075a5e978ffffff488d3db05ecffa488d15322c8700be0e000000ff1507048900
+FDE 0x141ca00 0x141cc35 78d424ddd336f24cf3baac2c2f00199b8109d70ce638e25f8bc528f0dc2a4c85
+FDE 0x18be120 0x18be1ba 1843d78f492ce208e9a206c7f17e56e5a81e9d88fe9a463346655d81943e8a00
+names [b'Na', b'UserDisabled', b'ValidatorDisabled', b'm'] format b'\x11unknown variant `\xc0\x0c`, expected \xc0\x00' b'\x01`\xc0\x01`\x00' b'one of ' b', '
+opt 0 matched 1906 ok 4 owned 148 borrowed errors 1754 18e6766be2daa1e8f182d01d005491af9cb5e057298b39c493f7cbc869d00378
+ err:756e6b6e6f776e2076617269616e742060602c206578706563746564206f6e65206f6620604e61602c20605573657244697361626c6564602c206056616c696461746f7244697361626c6564602c20606d60
+4e61 ok:0x9
+6de282 err:756e6b6e6f776e2076617269616e7420606defbfbd602c206578706563746564206f6e65206f6620604e61602c20605573657244697361626c6564602c206056616c696461746f7244697361626c6564602c20606d60
+eda080 err:756e6b6e6f776e2076617269616e742060efbfbdefbfbdefbfbd602c206578706563746564206f6e65206f6620604e61602c20605573657244697361626c6564602c206056616c696461746f7244697361626c6564602c20606d60
+60c3a9 err:756e6b6e6f776e2076617269616e74206060c3a9602c206578706563746564206f6e65206f6620604e61602c20605573657244697361626c6564602c206056616c696461746f7244697361626c6564602c20606d60
+mutation b'ValidatorDisabled' b'ValidatorDisableD' mismatches 1902
+mutation b'\xef\xbf\xbd' b'?' mismatches 148
+opt 3 matched 1906 ok 4 owned 148 borrowed errors 1754 18e6766be2daa1e8f182d01d005491af9cb5e057298b39c493f7cbc869d00378
+ err:756e6b6e6f776e2076617269616e742060602c206578706563746564206f6e65206f6620604e61602c20605573657244697361626c6564602c206056616c696461746f7244697361626c6564602c20606d60
+4e61 ok:0x9
+6de282 err:756e6b6e6f776e2076617269616e7420606defbfbd602c206578706563746564206f6e65206f6620604e61602c20605573657244697361626c6564602c206056616c696461746f7244697361626c6564602c20606d60
+eda080 err:756e6b6e6f776e2076617269616e742060efbfbdefbfbdefbfbd602c206578706563746564206f6e65206f6620604e61602c20605573657244697361626c6564602c206056616c696461746f7244697361626c6564602c20606d60
+60c3a9 err:756e6b6e6f776e2076617269616e74206060c3a9602c206578706563746564206f6e65206f6620604e61602c20605573657244697361626c6564602c206056616c696461746f7244697361626c6564602c20606d60
+mutation b'ValidatorDisabled' b'ValidatorDisableD' mismatches 1902
+mutation b'\xef\xbf\xbd' b'?' mismatches 148
