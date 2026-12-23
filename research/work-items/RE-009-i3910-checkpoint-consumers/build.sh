@@ -7,7 +7,7 @@ cp "$src/batch.rs" "$out/"
 sed '/^use std::io/,$d' research/work-items/RE-009-node115-abci-root-node-drop/probe.rs >"$out/allocator.rs"
 cp research/work-items/RE-009-i3923-abci-lthash-entry-link/Cargo.{toml,lock} "$out/"
 echo "0cea0cd8013d2188b8fb8943e3341d096e80edf787261c4cb9400df901e6a71d  $out/Cargo.lock" | sha256sum -c -
-echo "444bb4a91f872d291322e0f8aa3a14d1fa2a407abd1dabf6eea183d0ea196fc8  src/node115-db/checkpoint-hash/Cargo.lock" | sha256sum -c -
+echo "266993296cf556d10ac6f4516786e25c915538c3d0eab2bc2d6395c0d706cd28  src/node115-db/checkpoint-hash/Cargo.lock" | sha256sum -c -
 cargo +1.95.0 build --release --offline --locked -j4 -p blake3 --manifest-path "$out/Cargo.toml" --target-dir "$out/b3"
 RUSTFLAGS="-Cembed-bitcode=yes -Coverflow-checks=yes --remap-path-prefix=$PWD/=./" \
     cargo +1.95.0 build --offline --locked --release -j4 --manifest-path src/node115-db/checkpoint-hash/Cargo.toml \
