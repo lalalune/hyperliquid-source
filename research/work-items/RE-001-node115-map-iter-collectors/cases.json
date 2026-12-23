@@ -1,0 +1,194 @@
+{
+ "builds": {
+  "it-own_a20_u64-u4": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "target": "it",
+   "cargo": [
+    "--bin",
+    "it"
+   ],
+   "flags": [
+    "--cfg",
+    "row=\"own_a20_u64\""
+   ]
+  },
+  "it-own_a20_u64_wrap-u4": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "target": "it",
+   "cargo": [
+    "--bin",
+    "it"
+   ],
+   "flags": [
+    "--cfg",
+    "row=\"own_a20_u64_wrap\""
+   ]
+  },
+  "it-own_quote-u4": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "target": "it",
+   "cargo": [
+    "--bin",
+    "it"
+   ],
+   "flags": [
+    "--cfg",
+    "row=\"own_quote\""
+   ]
+  },
+  "it-pair_a20_v56-u4": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "target": "it",
+   "cargo": [
+    "--bin",
+    "it"
+   ],
+   "flags": [
+    "--cfg",
+    "row=\"pair_a20_v56\""
+   ]
+  },
+  "it-ref_quote_u8-u5": {
+   "manifest": "harness/Cargo.toml",
+   "units": 5,
+   "target": "it",
+   "cargo": [
+    "--bin",
+    "it"
+   ],
+   "flags": [
+    "--cfg",
+    "row=\"ref_quote_u8\""
+   ]
+  },
+  "it-ref_a20_b4-u5": {
+   "manifest": "harness/Cargo.toml",
+   "units": 5,
+   "target": "it",
+   "cargo": [
+    "--bin",
+    "it"
+   ],
+   "flags": [
+    "--cfg",
+    "row=\"ref_a20_b4\""
+   ]
+  },
+  "it-fmset-u4": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "target": "it",
+   "cargo": [
+    "--bin",
+    "it"
+   ],
+   "flags": [
+    "--cfg",
+    "row=\"fmset\""
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "node #115: vectors collected from the iterators of a ring-or-tree map",
+  "issues": "#11390 #3929",
+  "notes": "These seven functions are `Vec::from_iter` bodies (`SpecFromIterNested::from_iter`) of the Rust library. Five of them were\ngenerated for the iterators of the first-party map that keeps its rows in a ring (`VecDeque`) or in a `BTreeMap`; the last two in the\nlist below walk a tree alone.\n\nWhat the node code shows:\n\n- The iterator begins with a word that is 2 for the ring and the tree's own front-handle tag otherwise. The ring part holds two\n  slice halves (borrowing) or a ring with head, length, capacity and buffer (owning).\n- `0x3d6e270` and `0x5b8bda0` move 32-byte rows (20-byte key, one word) out of the owning iterator into 32-byte rows. They differ in\n  the reserve helper they call and in the drop glue of the iterator, so the second one goes through a mapping adapter here.\n- `0x3d70fd0` takes 40-byte rows (word key, 32-byte value) and keeps the key, the word at +0x10 of the value and the byte at +0x18.\n  It stops when that byte is zero: the output row has a niche there, so the byte is a `NonZeroU8` in the harness.\n- `0x3d6e6b0` borrows the same 40-byte rows and keeps the key and the byte (16-byte output rows).\n- `0x5accc80` borrows 24-byte rows with alignment 1 (20-byte key, 4 bytes) and copies them.\n- `0x3dabed0` collects the pairs of references of a `BTreeMap` with 20-byte keys and 56-byte values (`with_capacity` of the exact length).\n- `0x5ba2240` walks a `BTreeSet` of 20-byte keys through the filter closure `0x5a321c0` (registered elsewhere) and collects 40-byte\n  rows. The closure is a stand-in of the same signature here and is not compared.\n\nWhat decided the match of `0x3d6e6b0`: the order of the two enum variants. With the tree first the block that returns the empty vector\nmoves to the end and the null test of the loop is duplicated; with the ring first the body is equal. The others were compared with the\nring first as well.\n\nBuild devices: one row type per build (`--cfg row=\"...\"`), the unit count, two `#[inline(never)]` callers per collector, a closure\nbody that is too large to be inlined, and three other users of `Vec` so that the shared reserve helper keeps its arguments. Key, value\nand closure types are layout stand-ins; the names are descriptive."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_2it3OwnAhj14_yEEBJ_(\\.llvm\\.\\d+)?$": "0x3d821f0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IteryTAyj3_hEENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextCs[0-9A-Za-z]+_2it(\\.llvm\\.\\d+)?$": "0x37c9030",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIteryNtCs[0-9A-Za-z]+_2it5QuoteE10dying_nextB1a_(\\.llvm\\.\\d+)?$": "0x39077c0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtB4_4iter8adapters3map3MapINtCs[0-9A-Za-z]+_2it3OwnyNtB1h_5QuoteENCNvNtB1h_5scene5first0EEB1h_(\\.llvm\\.\\d+)?$": "0x3d8d6c0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterAhj14_Ahj4_ENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextCs[0-9A-Za-z]+_2it(\\.llvm\\.\\d+)?$": "0x5135060",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtB4_4iter8adapters3map3MapINtCs[0-9A-Za-z]+_2it3OwnAhj14_yENCNvNtB1h_5scene5first0EEB1h_(\\.llvm\\.\\d+)?$": "0x5b19e30",
+  "^_RNvXsu_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3setINtB5_4IterAhj14_ENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextCs[0-9A-Za-z]+_2it(\\.llvm\\.\\d+)?$": "0x5138730",
+  "^_RNvXs1_NtNtNtCs[0-9A-Za-z]+_4core3ops8function5implsQNCNvNtCs[0-9A-Za-z]+_2it5scene5first0INtB7_5FnMutTRAhj14_EE8call_mutBU_(\\.llvm\\.\\d+)?$": "0x5a321c0"
+ },
+ "cases": [
+  {
+   "address": "0x3d6e270",
+   "build": "it-own_a20_u64-u4",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecTAhj14_yEEINtB2_18SpecFromIterNestedB11_INtCs[0-9A-Za-z]+_2it3OwnB12_yEE9from_iterB1I_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<([u8; 20], u64)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<([u8; 20], u64), it::Own<[u8; 20], u64>>>::from_iter [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_yE10dying_nextCs[0-9A-Za-z]+_2it(\\.llvm\\.\\d+)?$": "0x3905690",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_2it(\\.llvm\\.\\d+)?$": "0x43bd910"
+   }
+  },
+  {
+   "address": "0x3d6e6b0",
+   "build": "it-ref_quote_u8-u5",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecTyhEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtCs[0-9A-Za-z]+_2it3RefyTAyj3_hEENCNvNtB2r_5scene5first0EE9from_iterB2r_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(u64, u8)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<(u64, u8), core::iter::adapters::map::Map<it::Ref<u64, ([u64; 3], u8)>, it::scene::fi [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_2it(\\.llvm\\.\\d+)?$": "0x43bd910"
+   }
+  },
+  {
+   "address": "0x3d70fd0",
+   "build": "it-own_quote-u4",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecTyyINtNtNtCs[0-9A-Za-z]+_4core3num7nonzero7NonZerohEEEINtB2_18SpecFromIterNestedB11_INtNtNtNtB1b_4iter8adapters3map3MapINtCs[0-9A-Za-z]+_2it3OwnyNtB2Y_5QuoteENCNvNtB2Y_5scene5first0EE9from_iterB2Y_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(u64, u64, core::num::nonzero::NonZero<u8>)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<(u64, u64, core::num::nonzero::NonZero<u8>), core:: [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_2it(\\.llvm\\.\\d+)?$": "0x43bd910"
+   }
+  },
+  {
+   "address": "0x3dabed0",
+   "build": "it-pair_a20_v56-u4",
+   "symbol": "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecTRAhj14_RAyj7_EEINtB4_18SpecFromIterNestedB13_INtNtNtNtB8_11collections5btree3map4IterB15_B1c_EE9from_iterCs[0-9A-Za-z]+_2it(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(&[u8; 20], &[u64; 7])> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<(&[u8; 20], &[u64; 7]), alloc::collections::btree::map::Iter<[u8; 20], [ [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x5accc80",
+   "build": "it-ref_a20_b4-u5",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecTAhj14_Ahj4_EEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtCs[0-9A-Za-z]+_2it3RefB12_B18_ENCNvNtB2A_5scene5first0EE9from_iterB2A_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<([u8; 20], [u8; 4])> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<([u8; 20], [u8; 4]), core::iter::adapters::map::Map<it::Ref<[u8; 20], [u8;  [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_2it(\\.llvm\\.\\d+)?$": "0x5963a10"
+   }
+  },
+  {
+   "address": "0x5b8bda0",
+   "build": "it-own_a20_u64_wrap-u4",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecTNtCs[0-9A-Za-z]+_2it4WrapyEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtB14_3OwnAhj14_yENCNvNtB14_5scene5first0EE9from_iterB14_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(it::Wrap, u64)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<(it::Wrap, u64), core::iter::adapters::map::Map<it::Own<[u8; 20], u64>, it::sce [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_yE10dying_nextCs[0-9A-Za-z]+_2it(\\.llvm\\.\\d+)?$": "0x51dcbd0",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_2it(\\.llvm\\.\\d+)?$": "0x5963a10"
+   }
+  },
+  {
+   "address": "0x5ba2240",
+   "build": "it-fmset-u4",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecTAhj14_B12_EEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters10filter_map9FilterMapINtNtNtNtB6_11collections5btree3set4IterB12_ENCNvNtCs[0-9A-Za-z]+_2it5scene5first0EE9from_iterB3z_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<([u8; 20], [u8; 20])> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<([u8; 20], [u8; 20]), core::iter::adapters::filter_map::FilterMap<alloc::c [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_2it(\\.llvm\\.\\d+)?$": "0x5963a10"
+   }
+  }
+ ]
+}
