@@ -219,7 +219,12 @@ def _exact_render_value(value, path_ids):
     elif kind is float:
         if not math.isfinite(value):
             raise ValueError('render requires finite exact evidence')
-    elif kind not in (str, int, bool) and value is not None:
+    elif (kind is not str and kind is not int and kind is not bool
+          and value is not None):
+        # Identity, not membership: tuple membership compares
+        # with ==, so a foreign class whose metaclass __eq__
+        # lies True passed as an exact leaf and crashed raw
+        # TypeError in json.dumps instead of refusing.
         raise ValueError('render requires exact evidence leaves')
 
 
@@ -232,7 +237,11 @@ def _refuse_surrogate_text(value, active=()):
             value.encode('utf-8')
         except UnicodeEncodeError:
             raise ValueError('JSON requires UTF-8 text') from None
-    elif type(value) in (dict, list, tuple):
+    elif (type(value) is dict or type(value) is list
+          or type(value) is tuple):
+        # Identity, not membership, for the same lying-metaclass
+        # reason: membership admitted a foreign object as a
+        # container and enumerate() crashed raw TypeError.
         if id(value) in active:
             raise ValueError('JSON requires acyclic values')
         active = active + (id(value),)
