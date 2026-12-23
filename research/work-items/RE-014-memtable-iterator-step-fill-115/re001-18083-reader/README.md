@@ -52,3 +52,42 @@ The raw trace is the comparison record. No Rust implementation, byte match,
 registry entry or gate requested. No inference for longer inputs, different
 providers, old detail destruction or abnormal returns. Next trace whether
 a short first length can reach the second getter after error construction.
+
+## Short-key exclusion at a655f39fccb03c548aebeee34725e4043f0b2e26
+
+Previously the reader error event test injected status 1 without a concrete
+reader input. short.py now checks the first unsigned threshold for all 128
+single-byte prefixes, with the same entry and ABI assumptions above except
+for length and comparison outcome. The error path precedes any width-specific
+comparison. Run at the stated revision using the same tools plus GNU objdump
+2.42 for the two PLT labels. The logged model digest identifies this revision.
+
+```sh
+d=research/work-items/RE-014-memtable-iterator-step-fill-115/re001-18083-reader
+python3 -B "$d/short.py" | diff -u "$d/short.log" -
+(cd "$d" && sha256sum -c MANIFEST.sha256)
+```
+
+short.log records all three decoded FDE bounds and selected VA paths.
+At 0x5f07858 the unsigned comparison against 7 sends 8..127 to 0x5f076de.
+For 0..7 the fallthrough constructs slices of lengths 45 and zero, passes
+ESI=2, EDX=0, R9D=0 and calls 0x61cf670. Its store at 0x61cf695 puts SIL
+at output byte zero. The other five status bytes are cleared. With empty
+second slice, 0x61cf6a4 selects 45. The allocation requests 46 bytes,
+the checked copy takes 45 from VA 0x95fa40 (same file offset in .rodata),
+and 0x61cf6e8 writes the terminator. Assume ordinary allocation and copy
+semantics. The caller receives this pointer at output+8 and installs it
+at outer+0x70. Status 2 skips the zero-code branch at 0x5f089ca and calls
+0x5fceda0 with level 3. Assuming a normal report return preserving status,
+0x5f08837 jumps to the false return. Only the reader getter ran.
+
+Four model runs using the recovered triple returned (False, None), reported
+the detail and never entered default_buffer. Three altered premises
+(threshold, code and guard sense) failed the checks. This corroborates
+the exclusion only. Report internals, long prefixes and mismatching trailing
+checks remain unresolved. Next determine which long-prefix failures join
+the same report gate. No new window or acceptance claim.
+
+Base make doctor passed. make verify failed on an unrelated packet digest
+for src/exchange/src/perp_trade_limits.rs and make catalogue-check failed
+at tools/byte_progress.py:390 ("Comparison evidence must be hash-pinned").

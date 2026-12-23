@@ -253,6 +253,29 @@ impl DisabledState {
         cursor: &mut usize,
         mut unicode: impl FnMut(&mut &'a str) -> Result<char, E>,
     ) -> Result<Self, alloc::boxed::Box<Located<StringError<E>>>> {
+        Self::read_key_bytes(input, cursor, |rest| {
+            let mut after = &input[input.len() - rest.len()..];
+            let result = unicode(&mut after);
+            *rest = after.as_bytes();
+            result.map_err(StringError::Unicode)
+        })
+    }
+
+    /// Decode a UTF-8 object key including strict JSON Unicode escapes.
+    /// Start after the opening brace. On failure the byte cursor may
+    /// point inside a UTF-8 character.
+    pub fn read_json_key_utf8(
+        input: &str,
+        cursor: &mut usize,
+    ) -> Result<Self, alloc::boxed::Box<Located<StringError<SurrogateError>>>> {
+        Self::read_key_bytes(input, cursor, read_scalar)
+    }
+
+    fn read_key_bytes<'a, E>(
+        input: &'a str,
+        cursor: &mut usize,
+        mut unicode: impl FnMut(&mut &'a [u8]) -> Result<char, StringError<E>>,
+    ) -> Result<Self, alloc::boxed::Box<Located<StringError<E>>>> {
         use alloc::{borrow::Cow, string::String};
         Self::read_json_key_at(input.as_bytes(), cursor, |rest| {
             let mut scratch = String::new();
@@ -294,12 +317,7 @@ impl DisabledState {
                     b'n' => '\n',
                     b'r' => '\r',
                     b't' => '\t',
-                    b'u' => {
-                        let mut after = &input[input.len() - tail.len()..];
-                        let result = unicode(&mut after);
-                        *rest = after.as_bytes();
-                        result.map_err(|e| failure(StringError::Unicode(e), rest.len()))?
-                    }
+                    b'u' => unicode(rest).map_err(|e| failure(e, rest.len()))?,
                     _ => return Err(failure(StringError::InvalidEscape, rest.len())),
                 });
             }
@@ -331,4 +349,38 @@ pub fn read_json_hex_unit(rest: &mut &[u8]) -> Result<u16, HexError> {
         };
         Ok((value << 4) | u16::from(nibble))
     })
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum SurrogateError {
+    UnpairedLowOrInvalidPair,
+    MissingSecondEscape,
+}
+
+fn read_scalar(rest: &mut &[u8]) -> Result<char, StringError<SurrogateError>> {
+    use StringError::{Eof, InvalidEscape, Unicode};
+    use SurrogateError::{MissingSecondEscape, UnpairedLowOrInvalidPair};
+
+    let unit = |bytes: &mut &[u8]| {
+        read_json_hex_unit(bytes).map_err(|error| match error {
+            HexError::Eof => Eof,
+            HexError::InvalidEscape => InvalidEscape,
+        })
+    };
+    let first = unit(rest)?;
+    if !(0xd800..=0xdbff).contains(&first) {
+        return char::from_u32(first.into()).ok_or(Unicode(UnpairedLowOrInvalidPair));
+    }
+    for expected in br"\u" {
+        let (byte, tail) = rest.split_first().ok_or(Eof)?;
+        *rest = tail;
+        if byte != expected {
+            return Err(Unicode(MissingSecondEscape));
+        }
+    }
+    let second = unit(rest)?;
+    char::decode_utf16([first, second])
+        .next()
+        .unwrap()
+        .map_err(|_| Unicode(UnpairedLowOrInvalidPair))
 }
