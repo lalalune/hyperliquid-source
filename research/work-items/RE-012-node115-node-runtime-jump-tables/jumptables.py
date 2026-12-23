@@ -8,6 +8,12 @@ The node table address is read from the node operand (P + 4 + rel32). A table is
 int32[T + offset] + T equals window start + compiled arm offset.
 
   jumptables.py BUILD=DEPS_DIR ...      e.g. misc-alerts=work/b/misc-alerts/x86_64-unknown-linux-gnu/release/deps
+
+Second mode, for windows outside RE-008 (their compiled body hash is not recorded in one census):
+  jumptables.py --window=START:OBJECT_DIR ...   e.g. --window=0x40fb430:work/b/ejsr
+Every function of every *.o below OBJECT_DIR whose length equals the registered window and whose bytes equal the node
+bytes outside its relocation fields (4 bytes each, plus the 3 bytes before a GOT or TLS field the linker may relax)
+is the compiled body. Exactly one distinct body must qualify.
 """
 import glob
 import hashlib
@@ -67,12 +73,75 @@ def tables_of(path, name):
     return out
 
 
+RELAXED = {9, 19, 20, 22, 41, 42}  # GOTPCREL(X), TLSGD, TLSLD, GOTTPOFF: the linker may rewrite the 3 bytes before
+
+
+def registered(start):
+    for path in sorted(glob.glob(str(ROOT / 'research/byte-windows/*.json'))):
+        for w in json.loads(Path(path).read_text()).get('windows', []):
+            if w.get('target') == 'node115' and w['start'] == start:
+                return w
+    raise SystemExit('no registered window at ' + hex(start))
+
+
+def window_mode(node, specs):
+    result = []
+    for spec in specs:
+        start, folder = spec.split('=', 1)[1].split(':', 1)
+        start = int(start, 16)
+        w = registered(start)
+        size = w['end'] - w['start']
+        want = bytes(node.data[node_offset(node, start):node_offset(node, start) + size])
+        found = {}
+        for path in sorted(glob.glob(folder + '/**/*.o', recursive=True)):
+            if 'no-opt' in path:
+                continue
+            for name, (_, _, body, rows) in extract.functions(path).items():
+                if len(body) != size:
+                    continue
+                mask = set()
+                for a, kind, _, _ in rows:
+                    mask.update(range(a - 3 if kind in RELAXED else a, a + 4))
+                if all(body[i] == want[i] for i in range(size) if i not in mask):
+                    found.setdefault(hashlib.sha256(body).hexdigest(), (path, name))
+        if len(found) != 1:
+            result.append({'window': hex(start), 'error': 'compiled bodies found: %d' % len(found)})
+            continue
+        path, name = next(iter(found.values()))
+        result.extend(compare(node, start, 'window-mode', path, name))
+    return result
+
+
+def node_offset(node, va):
+    for base, off, size in node.loads:
+        if base <= va < base + size:
+            return off + va - base
+    raise ValueError(hex(va))
+
+
+def compare(node, start, build, path, name):
+    seen = {}
+    for t in tables_of(path, name):
+        p = start + t['field']
+        table = p + 4 + node.i32(p)
+        if table in seen:
+            seen[table]['fields'].append(t['field'])
+            continue
+        bad = [o for o, arm in t['cells'] if node.i32(table + o) + table != start + arm]
+        seen[table] = {'window': hex(start), 'build': build, 'symbol': name, 'fields': [t['field']],
+                       'table': hex(table), 'cells': len(t['cells']),
+                       'end': hex(table + 4 + max(o for o, _ in t['cells'])),
+                       'differing_cells': [o for o in bad], 'verdict': 'equal' if not bad else 'differs'}
+    return [seen[k] for k in sorted(seen)]
+
+
 def main(argv):
-    flags = [x for x in argv if x.startswith('--')]
+    flags = [x for x in argv if x.startswith('--') and not x.startswith('--window=')]
+    specs = [x for x in argv if x.startswith('--window=')]
     builds = dict(x.split('=', 1) for x in argv if not x.startswith('--'))
     node = Image(NODE.read_bytes())
     census = json.loads(CENSUS.read_text())
-    result = []
+    result = window_mode(node, specs)
     for w in census['windows']:
         if w['component'] != ME or w.get('dependency') or w['build'] not in builds:
             continue
@@ -87,19 +156,7 @@ def main(argv):
             result.append({'window': hex(w['start']), 'error': 'body not found'})
             continue
         path, name = found[0]
-        seen = {}
-        for t in tables_of(path, name):
-            p = w['start'] + t['field']
-            table = p + 4 + node.i32(p)
-            if table in seen:
-                seen[table]['fields'].append(t['field'])
-                continue
-            bad = [o for o, arm in t['cells'] if node.i32(table + o) + table != w['start'] + arm]
-            seen[table] = {'window': hex(w['start']), 'build': w['build'], 'symbol': name, 'fields': [t['field']],
-                           'table': hex(table), 'cells': len(t['cells']),
-                           'end': hex(table + 4 + max(o for o, _ in t['cells'])),
-                           'differing_cells': [o for o in bad], 'verdict': 'equal' if not bad else 'differs'}
-        result.extend(seen[k] for k in sorted(seen))
+        result.extend(compare(node, w['start'], w['build'], path, name))
     covered = set()
     for r in result:
         if r.get('verdict') == 'equal':
@@ -126,7 +183,7 @@ def main(argv):
           'bytes', sum(o['size'] for o in objects if o['covered'] == 'whole'),
           'of which open before', sum(o['size'] - o['build_equal_before'] for o in objects if o['covered'] == 'whole'))
     if '--json' in flags:
-        (HERE / 'tables.json').write_text(json.dumps({'tables': result, 'equal_bytes': len(covered), 'objects': objects}, indent=1) + chr(10))
+        (HERE / ('tables-windows.json' if specs else 'tables.json')).write_text(json.dumps({'tables': result, 'equal_bytes': len(covered), 'objects': objects}, indent=1) + chr(10))
     return 0
 
 
