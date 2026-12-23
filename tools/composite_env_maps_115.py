@@ -69,6 +69,47 @@ INSERT_HELPER = 0x5D405B0
 MAP_DESTRUCTOR = 0x5D3F820
 INITIALIZER = 0x5FE0760
 
+def _pinned(name, expected):
+    # DIGEST pins the captured node #115 image, MAPS
+    # the three .bss option maps (key, key literal,
+    # record pack, flags, insert/atexit sites) and
+    # INSERT_HELPER/MAP_DESTRUCTOR/INITIALIZER the
+    # 0x5d405b0/0x5d3f820/0x5fe0760 routines:
+    # rebound, lookup spelled another key/pack/
+    # flags for a map, or another image/routine as
+    # this binding. (The tables are read-only in
+    # place; the names themselves were not.)
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('DIGEST', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('MAPS', MappingProxyType({0x6504c60: MappingProxyType({'group_base': 'object+0x48 (Env*)',
+ 'key': 'target',
+ 'key_literal': 4498320,
+ 'pack': 4294967322,
+ 'flags': 8192,
+ 'insert_site': 100535114,
+ 'atexit_site': 100535278}), 0x6504c20: MappingProxyType({'group_base': 'object+0x28 (FileSystem shared_ptr)',
+ 'key': 'file_system',
+ 'key_literal': 4502345,
+ 'pack': 4294967318,
+ 'flags': 1024,
+ 'insert_site': 100535627,
+ 'atexit_site': 100535679}), 0x6504be0: MappingProxyType({'group_base': 'object+0x38 (SystemClock shared_ptr)',
+ 'key': 'clock',
+ 'key_literal': 4495065,
+ 'pack': 4294967318,
+ 'flags': 1024,
+ 'insert_site': 100536017,
+ 'atexit_site': 100536090})}))
+    _pinned('INSERT_HELPER', 0x5D405B0)
+    _pinned('MAP_DESTRUCTOR', 0x5D3F820)
+    _pinned('INITIALIZER', 0x5FE0760)
+
+
+
 
 def decode_pack(pack: int) -> tuple[int, int]:
     """Split a record pack into (OptionType, OptionVerification).
@@ -91,15 +132,18 @@ def _map_addr(map_addr):
 
 
 def option_type(map_addr: int) -> int:
+    _pinned_constants()
     return decode_pack(MAPS[_map_addr(map_addr)]["pack"])[0]
 
 
 def verification(map_addr: int) -> int:
+    _pinned_constants()
     return decode_pack(MAPS[_map_addr(map_addr)]["pack"])[1]
 
 
 def lookup(map_addr: int, key: str):
     """Return the entry dict for key in map, or None (one entry per map)."""
+    _pinned_constants()
     if type(key) is not str:
         raise ValueError("key must be an exact string")
     entry = MAPS.get(_map_addr(map_addr))
@@ -112,4 +156,5 @@ def lookup(map_addr: int, key: str):
 
 
 def all_keys() -> list[str]:
+    _pinned_constants()
     return [m["key"] for m in MAPS.values()]
