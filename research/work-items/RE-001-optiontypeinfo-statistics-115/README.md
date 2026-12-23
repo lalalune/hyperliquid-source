@@ -113,6 +113,14 @@ caller's terms.
   `6071604: mov %ebp,0xc0(%rsp)` / `6071686: mov %ebp,0xb0(%rbx)` store it.
   The installer's raw flags `1` therefore produce a stored `0x401`.
 - `build_record()` in `tools/optiontypeinfo_statistics_115.py` now applies the
-  OR. Not updated here: `records.json` names the source register only
-  (`ecx`), and the `+0xb0` check at `verify.py` line 299 is updated to expect `0x401` instead of the raw
-  value `1`; it must become `0x401` before that script passes again.
+  OR. The model check at +0xb0 expects 0x401.
+
+## Counted release replay for #17906
+
+At 0x6078121 the invoker compares the packed counts to 0x100000001.
+The fast path uses no atomicity selector. The other path loads the
+selector through 0x64ed290 at 0x6078130 and compares a byte at
+0x6078137. The model takes that input as an integer byte. Passing a
+Python boolean prevented verification from reaching the fast path.
+The replay now passes 1, checks both counters after release, and keeps
+the exact-integer guard intact. [Offline log](release.log).

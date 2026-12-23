@@ -307,8 +307,10 @@ def main():
     if model.manager(2) != (None, 0) or model.manager(3) != (None, 0):
         fail("model manager op2/3 mismatch")
     cb = model.CountedBase()
-    if cb.packed() != 0x100000001 or cb.release(True, lambda c: None) is not True:
+    if cb.packed() != 0x100000001 or cb.release(1, lambda c: None) is not True:
         fail("model CountedBase fast path mismatch")
+    if cb.packed() != 0 or not cb.disposed or not cb.destroyed:
+        fail("model CountedBase packed release did not clear both counts")
     host_calls = []
 
     def fake_host(out, cfg, name, slot):

@@ -1,0 +1,14 @@
+600522cd493bd1b35d7c913666485ead15cc1cd7
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Prior verifier:
+ValueError: selector byte must be an exact integer
+ 6078121:	48 b8 01 00 00 00 01 00 00 00 	movabs $0x100000001,%rax
+ 607812b:	48 39 c2             	cmp    %rax,%rdx
+ 607812e:	74 58                	je     6078188 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x32fd58>
+ 6078130:	48 8b 05 59 51 47 00 	mov    0x475159(%rip),%rax        # 64ed290 <__register_atfork@plt+0xfb700>
+ 6078137:	80 38 00             	cmpb   $0x0,(%rax)
+With integer selector byte:
+89 tests passed, 0 failed
+gate spots checked: 0x607816b, 0x60715a5, 0x607158f
+ALL CHECKS PASSED
