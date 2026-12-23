@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-json-trigger-2762a10",
+   "label": "Order action wire Trigger {isMarket, triggerPx, tpsl}: serde into=TriggerWireSerde, derived Serialize for serde_json 1.0.154 compact Serializer over Vec<u8>; decimal-string callee 0x41c57f0 is not rebuilt here (0x2762a10)",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 41298448,
+   "end": 41298810,
+   "target_body_sha256": "0cbfcf9382606940d8ff2b92b76da89ce41fdc92de9f76f58a25ebe2b4fd93db",
+   "source": {
+    "path": "research/work-items/RE-010-i3912-json-trigger/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 362,
+    "body_sha256": "4a5907fe4d02ca609b871caade0464582fe6195571ae616bc3a4cfc8f5e1a038"
+   },
+   "source_kind": "first-party source reconstruction",
+   "boundary_basis": "Complete #115 .eh_frame FDE and whole rustc 1.95.0 STT_FUNC of the linked rebuild (serde 1.0.229, serde_json 1.0.154, tikv-jemallocator 0.6.0, 16 codegen units)",
+   "evidence": "research/work-items/RE-010-i3912-json-trigger/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3912-json-trigger/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
