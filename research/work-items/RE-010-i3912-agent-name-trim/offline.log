@@ -1,0 +1,16 @@
+$ sh research/work-items/RE-010-i3912-agent-name-trim/rebuild.sh $TMPDIR/ant2
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 32.98s
+verified 1 windows 130 bytes 111 raw-equal; 110 one-bit changes rejected
+rebuild gives the same 1 bodies
+$ python3 -B research/work-items/RE-010-i3912-agent-name-trim/packet.py --packet research/work-items/RE-010-i3912-agent-name-trim --verify
+verified 1 windows 130 bytes 111 raw-equal; 110 one-bit changes rejected
+$ python3 -B research/work-items/RE-010-i3912-agent-name-trim/packet.py --packet research/work-items/RE-010-i3912-agent-name-trim --sizes $TMPDIR/ant2/release/deps trim
+57 _ZN15agent_name_trim5other
+118 _RINvMNtCsgEmfK2I1SDS_4core3stre18trim_start_matchesReECsgY6Mt91CT9J_14rustc_demangle
+130 _ZN15agent_name_trim7trimmed
+304 _ZN4core3str21_$LT$impl$u20$str$GT$16trim_end_matches
+412 _ZN15agent_name_trim4main
+663 _ZN4core3str21_$LT$impl$u20$str$GT$12trim_matches
+1323 _ZN15agent_name_trim5parse

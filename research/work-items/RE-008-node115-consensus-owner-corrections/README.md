@@ -7,8 +7,8 @@
 
 ## Result
 
-183 windows (117,450 bytes) registered under `consensus` move to the component that owns the type. Their bytes,
-sources and relocation records are unchanged. 179 go to `l1-shared`, 4 to `abci`. The last three (`0x28a01e0`, `0x3682aa0`, `0x536b400`,
+187 windows (117,542 bytes) registered under `consensus` move to the component that owns the type. Their bytes,
+sources and relocation records are unchanged. 183 go to `l1-shared`, 4 to `abci`. The last three (`0x28a01e0`, `0x3682aa0`, `0x536b400`,
 `UniqueKeyState<VoteGlobalAction, ...>::serialize`, registered later by the vote-tracker packet) were added on
 2026-12-17; their only callers are l1-shared windows.
 
@@ -23,6 +23,7 @@ sources and relocation records are unchanged. 179 go to `l1-shared`, 4 to `abci`
 | `RawSignatureTracker` visitor | 3 | l1-shared | type name; source path `l1/src/raw_signature_tracker.rs` |
 | `Round` Debug and visitor | 10 | l1-shared | type path `l1::node_types::round::Round` |
 | `ConsensusTxHash` Debug | 5 | l1-shared | type path `l1::node_types::abci_block::ConsensusTxHash` |
+| `NRounds` visitor `expecting` and one deserialize copy | 4 | l1-shared | string `tuple struct NRounds` (3) or `NRounds` (the copy `0x535eac0`) in `.rodata`; see below |
 | `HashSignatureTracker` | 4 | abci | keys `tracker`, `qrs`, `highest_quorum_height`; source path `l1/src/abci/hash_signature_tracker.rs` |
 
 `research/components.json` gives `node/consensus/*` to consensus, `l1/abci/*` to abci and the rest of `l1/*` to
@@ -39,7 +40,13 @@ every old label.
 - `.rodata` has one type path each for `Round` and `ConsensusTxHash`. Another type of the same name would not show.
 - The file that defines `ValueState`, `UniqueKeyState` and `VoteTrackerInner` is unknown. `l1-shared` is the
   default owner for l1 files without a narrower pattern.
-- Not decided here: `ColdHardVoter`, `NRounds`, `MakeQuorumState`, `BlsRSBytes`, `VoteChoice`, `ProposalCategory` and
+- `NRounds` (added 2026-12-22): the three `Visitor::expecting` bodies `0x2d4a750`, `0x452a1c0`, `0x53d64d0` write
+  `tuple struct NRounds`, and `0x535eac0` (an hourly differing-callee copy of the `Decibps` newtype forwarder) loads the
+  name `NRounds`. Observations: the copy's only callers, `0x4a844c0` and `0x4bf13e0`, are staking windows that decode
+  `EpochTracker` for l1 state, and two foundation readers are labelled `L1Map<User, NRounds>` (`0x59a5700`, `0x59aa200`). The
+  `expecting` bodies are called only from vendored serde windows; no consensus window calls any of the four ([nrounds.py](nrounds.py)). Inference: `NRounds` is a field type of l1 state, so it cannot be defined in `node::consensus`.
+  Its file is unknown, so it takes the `l1-shared` default; `staking` (`l1/c_staking/*`) is the other possible owner.
+- Not decided here: `ColdHardVoter`, `MakeQuorumState`, `BlsRSBytes`, `VoteChoice`, `ProposalCategory` and
   the action visitors. Their callers point away from consensus, but no type path or source path was found.
 - Six older packets select or rebuild their registry rows by component. They now read the earlier component and
   label through [corrections.py](corrections.py). Two of them (`RE-008-i3926-consensus-relocations-wave2` and
@@ -50,6 +57,7 @@ every old label.
 
 ```sh
 python3 -B research/work-items/RE-008-node115-consensus-owner-corrections/verify.py --self-test
+python3 -B research/work-items/RE-008-node115-consensus-owner-corrections/nrounds.py   # live registry
 python3 -B tools/run_tests.py --only test_consensus_owner_corrections_115.py
 ```
 

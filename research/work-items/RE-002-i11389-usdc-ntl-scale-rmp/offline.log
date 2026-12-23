@@ -1,0 +1,46 @@
+RE-002-i11389-usdc-ntl-scale-rmp offline log (static analysis only; nothing from node 115 was run)
+$ cargo +1.95.0 --version; rustc +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-007-risk-settled-rmp/prepare.py  (work/sr8-vendor already present: diff -r against fresh copies with the same two hints)
+$ grep -B1 write_f64 / serialize_newtype_struct in work/sr8-vendor
+27-#[inline(always)]
+28:pub fn write_f64<W: RmpWrite>(wr: &mut W, val: f64) -> Result<(), ValueWriteError<W::Error>> {
+680-    #[inline(never)]
+681:    fn serialize_newtype_struct<T: ?Sized + serde::Serialize>(self, name: &'static str, value: &T) -> Result<(), Self::Error> {
+$ CARGO_INCREMENTAL=0 RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR=<us> cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu (in harness/)
+    Finished `release` profile [optimized] target(s) in 0.03s
+$ nm -S <built>: serialize_field / serialize_f64 sizes (decimal)
+96 serialize_field @2f050+60
+133 serialize_field @2f220+85
+140 serialize_field @2f0b0+8c
+215 serialize_field @2f140+d7
+329 serialize_field @2ef00+149
+486 serialize_f64 @2d8b0+1e6
+$ python3 -B census.py --generate <us>/x86_64-unknown-linux-gnu/release/deps
+{'window_count': 1, 'total_bytes': 215, 'raw_equal_bytes': 195, 'unique_bodies': 1, 'callee_rows': {'different length': 1, 'equal outside relocations': 3}}
+$ insn_diff.py 0x44f8610 0x44f86e7 <built> @2f140+d7
+instructions: target 59, built 59, equal in place 59
+$ insn_diff.py 0x4199450 0x4199636 <built> @2d8b0+1e6 (callee, registered by RE-007-risk-borrowed-f64)
+instructions: target 118, built 118, equal in place 118
+--- negative control 1 <c1>: unmodified crates.io rmp 0.8.14 / rmp-serde 1.3.0 (no [patch]; lock re-resolved offline) ---
+    Finished `release` profile [optimized] target(s) in 37.49s
+96 serialize_field
+133 serialize_field
+140 serialize_field
+186 serialize_field
+329 serialize_field
+417 write_f64
+--- negative control 2 <c2>: usdc value as UsdcNtlScaleSerde(f64, Token(u64)) with Token a derive newtype ---
+    Finished `release` profile [optimized] target(s) in 31.77s
+96 serialize_field
+133 serialize_field
+140 serialize_field
+241 serialize_field
+329 serialize_field
+486 serialize_f64
+--- negative control 3 <c3>: six Option<u64> fields before usdc_ntl_scale removed (field near the top of the struct) ---
+    Finished `release` profile [optimized] target(s) in 31.76s
+96 serialize_field
+145 serialize_field
+486 serialize_f64

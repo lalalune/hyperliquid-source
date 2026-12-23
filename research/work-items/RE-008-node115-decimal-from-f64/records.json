@@ -1,0 +1,95 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "build",
+  "--release",
+  "--offline",
+  "--locked",
+  "-q"
+ ],
+ "records": [
+  {
+   "name": "Decimal::from_f64(value).ok_or(shared error 176) as its own function, called through a GOT slot from 9 assets sites (0x4303f20)",
+   "component": "assets",
+   "dependency": null,
+   "start": 70270752,
+   "end": 70271061,
+   "source_symbol": "_ZN3err16decimal_from_f64",
+   "codegen_units": 16,
+   "source_offset": 0,
+   "source_body_sha256": "e6f72683d5dbccfc8ab491866d760cfed771e59faa8595ad97aad61fe996c57b",
+   "target_body_sha256": "804d3f705f8c935e0eb6e635a7982c6e8b59064c807ffa5d746dcabf6edbe49b",
+   "comparison": {
+    "bytes": 309,
+    "raw_equal_bytes": 293,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 293,
+    "equal_non_relocation_bytes": 293,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     171,
+     172,
+     173,
+     174,
+     211,
+     212,
+     213,
+     214,
+     222,
+     223,
+     224,
+     225,
+     269,
+     270,
+     271,
+     272
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "destinations": [
+    "+171 0x5c43c60 body equal to _ZN12rust_decimal7decimal16base2_to_decimal",
+    "+211 constant 8 B equal",
+    "+222 constant 4 B equal",
+    "+269 0x42320d0 identified callee _ZN4core3ptr32drop_in_place$LT$err..Status$GT$ [body differs; drop glue of the shared error; #115 body registered as node115-i3925-error-drop-42320d0 (RE-001-i3925-vaults-error-drop); the harness Status is a layout stand-in, so its drop body differs]"
+   ],
+   "relocations": [
+    {
+     "offset": 171,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 211,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 222,
+     "type": 2,
+     "width": 4,
+     "addend": 8
+    },
+    {
+     "offset": 269,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ]
+  }
+ ],
+ "harness_sha256": {
+  "harness/Cargo.lock": "65c6ddceebc2f3608ee438edadcd2822d21c6109ebf82ce3c1d0f0bf0725d4fb",
+  "harness/Cargo.toml": "44932dca99c53cf494823e6a7a10a82912f5cfb404149c4948a706fa3eff17f6",
+  "harness/app/Cargo.toml": "dbd7934a0e8cbec500e0f7d81c1c614b0a40dbd375a32f5e4d85372fd9fde302",
+  "harness/app/build.rs": "1d99eb793ef7b8d779f22c15349d613393a1dd913e4906b5c85b85c5e5ba32ec",
+  "harness/app/src/main.rs": "a8f6ffdd0a2493dec73c479d3675e13e6f617095a38ec29a7828b8329523e842",
+  "harness/err/Cargo.toml": "4a59c8b4935e364de465c6be6b2899e8386d3a5e6ea44c704e8ab0f0e1b2c959",
+  "harness/err/src/lib.rs": "f7c72d53b317f2503ced134040f2e79a484a17bc1b4dca481627cbd705203550"
+ }
+}

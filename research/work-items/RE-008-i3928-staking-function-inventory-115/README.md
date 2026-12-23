@@ -25,7 +25,8 @@ RIP-relative address reference, or a function that references a `.data.rel.ro` v
 | B `own-location` | Not registered. Its only non-travelling first-party panic Locations are staking files. |
 | B `own-location-majority` / `-upward` | As in the node-runtime packet (no rows here). |
 | M `mapped-closure` | Not registered and not proved to belong elsewhere by `owners.tsv.gz`: a closure or code-region row (`in_closure` or `in_cgu_region`) of [RE-008 staking mapped inventory](../RE-008-node115-staking-mapped-inventory/README.md), unless its cited source is under `l1/src/action/` (the vote_global bodies) or `l1/src/exchange/`. |
-| C | Not registered, no panic Location, and every caller is in A, B, M or C (repeated until nothing is added). |
+| C | Not registered, no panic Location, and every caller (direct, address-taken, vtable or GOT slot) is in A, B, M or C (repeated until nothing is added). GOT-slot callers were added on 2026-12-19; no C or T row has one outside the counted sets, so no row changed. |
+| P `api` | Not registered, not proved elsewhere, no first-party Location of another component, at least one caller (direct, address-taken, vtable or GOT slot) in a counted set, and at least 2 direct callees in counted sets. Checked once after the C closure; P rows do not seed C. |
 | library, open (not counted) | As C, but with a vendored-crate Location (library), or with only `/rustc/` Locations or a proved other owner (open). |
 
 M exists because only 5 functions carry a direct staking Location. The unmatched bodies that the issue lists
@@ -36,15 +37,37 @@ Locations of other crates and would otherwise not be counted at all.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 732 | 1,009,409 | 728 (330 raw-equal), 940,526 B |
+| A registered | 745 | 1,029,713 | 741 (334 raw-equal), 960,830 B |
 | B own-location | 1 | 3,409 | 0 |
-| M mapped-closure | 8 | 22,418 | 0 |
-| C private callee | 16 | 18,385 | 0 |
-| **Counted** | **757** | **1,053,621** | **728** |
-| library, only staking callers | 6 | 49,379 | not counted |
+| M mapped-closure | 7 | 21,698 | 0 |
+| T derive-twin | 2 | 45,148 | 0 |
+| C private callee | 11 | 13,515 | 0 |
+| P api | 1 | 3,480 | 0 |
+| **Counted** | **767** | **1,116,963** | **741** |
+| library, only staking callers | 5 | 7,194 | not counted |
 | open | 2 | 2,483 | not counted |
 
-`total_function_windows` for staking is 757. The B row is the jailing body `0x3c3c260` (`jailing.rs`). The
+`total_function_windows` for staking is 767. Rerun of 2026-12-22 on main 30cf03250a: five windows registered as staking by
+staking-p01 joined A (`0x3be64e0`, `0x3be66e0` epoch_values MessagePack writers; `0x5aeafe0`, `0x5aeb300` epoch_values
+pretty JSON serializers, the first previously a library row; `0x5363c20` user_to_staking_link2 pretty JSON field). Two
+library map writers they call (`0x4159450` rmp-serde, `0x50830b0` serde_json) joined the uncounted library rows. Owner
+review: 103 rows, all keep, none open. Earlier, 762. Second rerun of 2026-12-19: `0x3d1ea50` (29 B, registered as staking
+by others as `node115-i3923-staking-user-state-default-3d1ea50`) joined A, and the new set P admits one function,
+`0x4224b30` (3,480 B). The decoder caller graph misses it because every caller reaches it through a GOT slot
+(`call [rip+disp32]`, slot filled by an R_X86_64_RELATIVE relocation). Its GOT callers are the jailing body
+`0x3c3c260` (B), `0x3c3b2b0` (M), `0x4224130` and `0x422c320` (A), plus `0x3691520`, `0x4dff980` and `0x5b2aa70`
+(not staking). Its counted direct callees are `0x3d70a50` (active owner minimum stake projection), `0x3bcc5b0` and
+`0x3bcb9a0` (staking L1Map builders); the rest are foundation L1Map/B-tree helpers, a sort helper and `Once`. Its
+only Locations are `library/alloc/src/collections/btree/navigate.rs` and `library/std/src/sync/once.rs`. It lies in
+the staking run between `0x4224130` and `0x422abf0`. Inference, not proof: a staking query used by node-runtime as well.
+The rule admits no other function. Earlier rerun of 2026-12-19 (760): the PendingWithdrawals readers `0x1b9b820` and `0x4936050`
+moved from foundation to staking (RE-008-i3928-staking-type-owner-chains-115) and joined A; the third CStaking
+visitors `0x48045b0` (MessagePack, twin of `0x182ac30`, 31 of 31 tokens) and `0x3ef45b0` (JSON, twin of `0x1d793e0`,
+27 of 27 tokens) left "library" for the new set T; `0x276cc30` and `0x51a82f0` (ValidatorState serializers, registered
+as staking by others) joined A; `TokenDelegate` `0x2c68bb0` was registered as staking and moved from M to A; the C rows `0x3009d40` and `0x3d904b0` were registered as staking with a `rust-core`
+dependency tag and `0x3ccfa20` under foundation, so they left C; the `Vec::dedup_by` bodies `0x3d9a220` and `0x5b2c380`
+were registered as staking with a `rust-alloc` dependency tag (e513b96f88) and left C too. The compared column reads the committed catalogue, which
+still shows the two moved readers under foundation until the central job regenerates it. Earlier: 759 (757 at first registration; the two pretty JSON serializers `0x5b07530` and `0x5b07650`, registered as staking in 645fefd82b, joined set A on the rerun of 2026-12-18). The B row is the jailing body `0x3c3c260` (`jailing.rs`). The
 M rows are `0x2c68bb0`, `0x3c36ba0`, `0x3c374e0`, `0x3c37ae0`, `0x3c3ae00`, `0x3c3b2b0`, `0x3c3d480` and
 `0x422abf0`. 4 A windows (68,883 B) are registered extents without a compared body: the CStaking map visitors
 `0x182ac30`, `0x2fb0a00` and `0x1d793e0`, and the vote-lock extension `0x4221ca0`.
@@ -68,6 +91,28 @@ seed breaks the caller rule of some C row, and moving one C start by 4 bytes is 
   2 alloc, 2 foundation). If all 90 moved out, the count would be 667.
 
 All commands and outputs are in [offline.log](offline.log).
+
+## Owner review of set A rows with a non-staking owners-table owner
+
+`owner_review.py` writes `owner-review.tsv`. It covers the 96 set A rows (178,081 B) of the 2026-12-19 rerun (92 rows, 161,149 B before)
+whose RE-001 owners-table owner is not `component:staking`. For each row it follows copy
+and twin links to the window whose compiled body is reused, and reads the compiled symbol
+from the evidence record of that window. Output (see `offline.log`):
+
+| decision | rows | basis |
+|---|---:|---|
+| keep | 45 | the compiled symbol is a derive-generated `impl Serialize` or a `Deserialize` visitor of a first-party type (CStaking, EpochState, ValidatorState, UserDelegation, Proposal, NodeIp, RetiredSigner, Delegations, EpochVote replies, StakingLink) |
+| keep | 25 | first-party function rebuild per its label; the owners-table owner is a lead from inlined library Locations or from callers |
+| keep | 8 | copy registered under the owner of its own callers (the copy rule) |
+| keep | 7 | drop glue of a first-party type (CStaking, L1Map into-iter, L1Set) |
+| keep | 11 | caller graph closes at staking own-type roots (CStaking, ValidatorL1VoteTracker, CValidatorProfile readers), checked in RE-008-i3928-staking-type-owner-chains-115: 6 PendingWithdrawals readers (owners table: bridge), 4 ActionTracker readers (action-wire), the 17 B Decibps forwarder copy (serialization). These were the 9 open rows of the first review plus the two moved readers. |
+
+Observation: on these rows the `crate:serde_json`, `crate:rmp_serde`, `crate:serde_core`
+and `sysroot:*` owners-table leads come from library Locations inlined into first-party
+derive code, or from caller rules. None of the compiled symbols is an upstream crate
+function. Inference: under the dependency-tag rule none of these rows needs a `dependency`
+tag, so this review changes no registry entry. No row is open after the caller graphs of
+RE-008-i3928-staking-type-owner-chains-115.
 
 ## Limits
 
