@@ -25,10 +25,12 @@ def main():
     registry = json.loads(registry_path.read_text())
     for name in ("records.json", "bodies.bin"):
         registry["evidence_sha256"][f"{REL}/{name}"] = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
-    ours = {r["id"] for r in doc["records"]}
-    windows = [w for w in registry["windows"] if w["id"] not in ours]
+    # An aligned fold and join now retain these original extents as prior candidates.
+    # Leave existing IDs and their dependency attributions in place on replay.
+    windows = list(registry["windows"])
+    present = {w["id"] for w in windows}
     for index, record in enumerate(doc["records"]):
-        if record["id"] in SUPERSEDED:
+        if record["id"] in SUPERSEDED or record["id"] in present:
             continue
         aligned = record["relocations"] is not None
         for other in windows:
@@ -54,6 +56,7 @@ def main():
         else:
             window["comparison_mode"] = "extent-mismatch"
         windows.append(window)
+    added = len(windows) - len(registry["windows"])
     registry["windows"] = windows
     registry_path.write_text(json.dumps(registry, separators=(",", ":")) + "\n")
 
@@ -64,7 +67,7 @@ def main():
     if doc["crate"] not in row["implementation_paths"]:
         row["implementation_paths"].append(doc["crate"])
         components_path.write_text(json.dumps(components, indent=2) + "\n")
-    print(f"registered {len(ours - SUPERSEDED)} windows from {REL}")
+    print(f"registered {added} new windows from {REL}")
 
 
 if __name__ == "__main__":
