@@ -199,9 +199,28 @@ def test_deleted_modelled_fields_refused():
           "deleted inline capacity/pointer stay unread")
     print("deleted modelled field checks pass")
 
+def test_surrogate_heap_pointer_refused_1815():
+    # A lone-surrogate heap pointer token refuses with ValueError
+    # instead of being recorded as a freed buffer in unencodable
+    # text; an inline pointer stays unread, exact pointers free.
+    record = make_record([False] * 4, [7] * 4)
+    record.fields[FIELD_OFFSETS[-1]].pointer = "\ud800"
+    expect_raises(ValueError, lambda: dispose_record_strings(record),
+                  "surrogate heap pointer refused 1815")
+    unread = make_record([True] * 4, [7] * 4)
+    unread.fields[FIELD_OFFSETS[0]].pointer = "\ud800"
+    check(dispose_record_strings(unread) == [],
+          "surrogate inline pointer stays unread")
+    check(len(dispose_record_strings(
+        make_record([False] * 4, [7] * 4))) == 4,
+        "exact pointers still dispose")
+    print("surrogate heap pointer checks pass")
+
+
 
 if __name__ == "__main__":
     main()
     test_exact_record_and_fields()
     test_exact_inline_flag()
     test_deleted_modelled_fields_refused()
+    test_surrogate_heap_pointer_refused_1815()
