@@ -36,6 +36,7 @@ MOVES = {   # window start: (new component, the only caller window)
     **{s: ('bridge', BRIDGE_B) for s in (0x5b68680, 0x5b6aa70)},
     **{s: ('fees', FEES) for s in (0x2d55e70, 0x2d56750)},
     **{s: ('action-wire', c) for s, c in zip((0x2756230, 0x3bef260, 0x4d76070), DELAYED)},   # HeightTxIndex (DelayedAction.id)
+    0x4daa060: ('fees', 0x56795d0),   # FeeTracker.code_to_referrer L1Map value writer (RE-009-abci-map-value-writers)
 }
 
 
