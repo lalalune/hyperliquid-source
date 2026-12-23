@@ -18,7 +18,7 @@ def load():
     return [r for r in csv.DictReader(open(PACKET / 'inventory.tsv'), delimiter='\t')]
 
 
-SEEDS = {va for va, _ in mapped_seeds()}
+SEEDS = set()
 
 
 def check(rows, F, callers):
@@ -48,6 +48,7 @@ def check(rows, F, callers):
 
 def main():
     F, callers = F_and_callers()
+    SEEDS.update(va for va, _ in mapped_seeds(F))
     rows = load()
     bad = check(rows, F, callers)
     counted = [r for r in rows if r['set'] in ('A', 'B', 'M', 'C')]
