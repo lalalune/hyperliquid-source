@@ -63,6 +63,7 @@ def main():
     print('all', len(MOVES), 'checked')
     check_derived(blob, segs, rd, owners, md, live)
     check_callers(blob, live)
+    check_locations(blob, rd, live)
 
 
 def check_derived(blob, segs, rd, owners, md, live):
@@ -147,6 +148,50 @@ def check_callers(blob, live):
         assert any(c['component'] == 'action-wire' and not c.get('dependency') for _, c in callers) or start in (0x23bda20, 0x534c020)
         assert row['old_component'] == 'l1-shared' and row['new_component'] == w['component'] == 'action-wire'
     print('caller moves', len(CALLER_MOVES), 'checked')
+
+
+LOCATION_MOVES = {0x5afa7f0: 'node115-signature-tracker-5afa7f0', 0x5afadd0: 'node115-signature-tracker-5afadd0'}
+LOCATION_FILE = 'l1/src/abci/hash_signature_tracker.rs'
+
+
+def check_locations(blob, rd, live):
+    """2026-12-23: two hash-signature-tracker add twins l1-shared -> abci. Every panic Location the body addresses names
+    l1/src/abci/hash_signature_tracker.rs, and every other function the owner table ties to that file is an abci window."""
+    import gzip
+    with (ROOT / 'artifacts/node/115/hl-node').open('rb') as fh:
+        rel = {r['r_offset']: r['r_addend'] for r in ELFFile(fh).get_section_by_name('.rela.dyn').iter_relocations()
+               if r['r_info_type'] == 8}
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    with (HERE / 'moved-windows.tsv').open() as fh:
+        moved = {r['window_id']: r for r in csv.DictReader(fh, delimiter='	')}
+    for start, wid in sorted(LOCATION_MOVES.items()):
+        w = live[wid]
+        files = []
+        for ins in md.disasm(rd(start, w['end'] - start), start):
+            m = re.search(r'\[rip ([+-]) (0x[0-9a-f]+)\]', ins.op_str)
+            if ins.mnemonic != 'lea' or not m:
+                continue
+            t = ins.address + ins.size + (1 if m[1] == '+' else -1) * int(m[2], 16)
+            if t in rel and t + 8 not in rel:
+                n, line, col = struct.unpack('<QII', rd(t + 8, 16))
+                text = rd(rel[t], n) if 0 < n < 200 else b''
+                if text.endswith(b'.rs'):
+                    files.append((t, text.decode(), line, col))
+        row = moved[wid]
+        print(f'{start:#x} {wid}: Locations ' + ', '.join(f'{t:#x} {f}:{l}:{c}' for t, f, l, c in files)
+              + f'; moved {row["old_component"]} -> {row["new_component"]}; registry now {w["component"]}')
+        own = [f for _, f, _, _ in files if not f.startswith('/rustc/')]
+        assert own and all(f == LOCATION_FILE for f in own)
+        assert row['old_component'] == 'l1-shared' and row['new_component'] == w['component'] == 'abci'
+    with gzip.open(HERE / 'owners.tsv.gz', 'rt') as fh:
+        same = [r for r in fh.read().splitlines() if LOCATION_FILE in r]
+    starts = {int(r.split('	')[0], 16) for r in same}
+    by_start = {int(str(w['start']), 0): w for w in live.values() if w.get('target') == 'node115'}
+    others = sorted(s for s in starts if s not in LOCATION_MOVES)
+    print('other functions naming ' + LOCATION_FILE + ': ' + ', '.join(
+        f'{s:#x} {by_start[s]["component"] if s in by_start else "unregistered"}' for s in others))
+    assert others and all(s not in by_start or by_start[s]['component'] == 'abci' for s in others)
+    print('location moves', len(LOCATION_MOVES), 'checked')
 
 
 if __name__ == '__main__':
