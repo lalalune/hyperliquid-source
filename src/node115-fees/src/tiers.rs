@@ -130,6 +130,16 @@ impl FeeSchedule {
     /// the existing API and cannot override either slot. The subsequent
     /// traversal at 0x457cbf0 is outside this projection.
     pub fn validate_with_solvency(&self, _trial_discount: f64) -> compose::Outcome {
+        self.validate_with_traversal(|_, _| 2)
+    }
+
+    /// Include the result of each reached 0x457cbf0 traversal in schedule order.
+    /// The callback supplies its normal-return tag, with diagnostic ownership
+    /// and native scheduling outside this numerical interface.
+    pub fn validate_with_traversal(
+        &self,
+        mut traverse: impl FnMut(compose::FloorSide, crate::solvency::SolvencyTraversal) -> u64,
+    ) -> compose::Outcome {
         let tiers: Vec<compose::Tier> = self
             .vip_tiers
             .iter()
@@ -185,7 +195,7 @@ impl FeeSchedule {
                     self.rates.spot_cross,
                 ),
             };
-            crate::solvency::check_net_fee_solvency_0x36a58d0(
+            crate::solvency::check_with_traversal(
                 crate::solvency::SolvencyCheckInputs {
                     vip_adds,
                     mm_adds: &mm_adds,
@@ -197,6 +207,7 @@ impl FeeSchedule {
                     trial_discount: self.referrer_keep,
                     referrer_keep: self.referrer_keep,
                 },
+                |capture| traverse(side, capture),
             )
         })
     }

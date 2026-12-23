@@ -86,8 +86,26 @@ pub struct SolvencyCheckInputs<'a> {
 /// verifies that both the referral path (`(1 - referral) * (1 - stake) * (1 - keep)`) and the
 /// trial path (`(1 - referral) * (1 - trial)`) keep `net_cross * scale + min_add * scale >= 5e-6`
 /// for every `scale` in `[1.0, 0.2, 6.0, 0.1, 2.0, 40.0]`.
-#[allow(clippy::neg_cmp_op_on_partial_ord)]
 pub fn check_net_fee_solvency_0x36a58d0(inputs: SolvencyCheckInputs<'_>) -> bool {
+    check_with_traversal(inputs, |_| 2)
+}
+
+/// Numerical captures used by the point kernel. The original record pointer
+/// at capture +0x18 is used for diagnostics and is omitted here.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SolvencyTraversal {
+    pub last_cross: f64,
+    pub discount: f64,
+    pub keep: f64,
+    pub min_add: f64,
+    pub first_cross: f64,
+}
+
+#[allow(clippy::neg_cmp_op_on_partial_ord)]
+pub(crate) fn check_with_traversal(
+    inputs: SolvencyCheckInputs<'_>,
+    traverse: impl FnOnce(SolvencyTraversal) -> u64,
+) -> bool {
     let last_vip_add = inputs.vip_adds.last().copied().unwrap_or(inputs.base_add);
     let last_mm_add = inputs.mm_adds.last().copied().unwrap_or(inputs.base_add);
     let min_add = last_vip_add.min(last_mm_add);
@@ -122,7 +140,14 @@ pub fn check_net_fee_solvency_0x36a58d0(inputs: SolvencyCheckInputs<'_>) -> bool
             return false;
         }
     }
-    true
+    // 0x36a5cb2..0x36a5cc5 tests the whole returned tag before cleanup.
+    traverse(SolvencyTraversal {
+        last_cross: min_cross,
+        discount: inputs.referral_discount,
+        keep: inputs.trial_discount,
+        min_add,
+        first_cross: inputs.vip_crosses.first().copied().unwrap_or(inputs.base_cross),
+    }) == 2
 }
 
 /// Volume gate check matching `#115` `0x2c2cb7e..0x2c2cba0` (`ScheduleCancel`):
