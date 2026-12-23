@@ -37,7 +37,7 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -55,7 +55,7 @@ def _field(obj, name, what):
         for key in state:
             if type(key) is str and key == name:
                 return state[key]
-    raise ValueError("%s is missing field %r" % (what, name))
+    raise ValueError("%s is missing field %s" % (what, name))
 
 
 STRING_OFFSETS = (0x290, 0x270, 0x250, 0x230, 0x210, 0x1F0, 0x1D0,
@@ -68,14 +68,14 @@ class StringField:
 
     def __init__(self, kind, capacity=0):
         if type(kind) is not str or kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (kind,))
+            raise ValueError("bad string kind")
         self.kind = kind
         self.capacity = capacity
 
     def delete_size(self):
         kind = _field(self, "kind", "string field")
         if type(kind) is not str or kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (kind,))
+            raise ValueError("bad string kind")
         if kind != "heap":
             return None
         capacity = _field(self, "capacity", "string field")
@@ -95,7 +95,7 @@ class Node:
 
 def _check_string(field, heap_ids=None):
     if type(field) is not StringField:
-        raise ValueError("bad string field %r" % (field,))
+        raise ValueError("bad string field")
     size = field.delete_size()
     # One heap StringField spelled in two slots (two of the
     # fifteen fields, or a node's str_a/str_b, or a node field
@@ -134,7 +134,7 @@ def _check_list(head, seen, heap_ids=None):
             raise ValueError("dangling node reference")
         label = _field(node, "label", "node")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r" % (label,))
+            raise ValueError("cyclic tree at node")
         if type(label) is not str:
             raise ValueError("node label must be a string")
         seen.add(id(node))
@@ -165,8 +165,7 @@ def _destroy_list(head, deletes, seen):
         if not isinstance(node, Node):
             raise ValueError("dangling node reference")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r"
-                             % (_field(node, "label", "node"),))
+            raise ValueError("cyclic tree at node")
         seen.add(id(node))
         stack.append(("after", node))
         stack.append(("list", _field(node, "child", "node")))
