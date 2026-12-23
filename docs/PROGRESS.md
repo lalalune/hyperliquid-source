@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**390 active Rust implementation areas · 389 top-level Cargo manifests · 13841 #115 research work items.**
+**390 active Rust implementation areas · 389 top-level Cargo manifests · 13842 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 71,365,075/83,719,936 | 85.24263% |
-| Target .text bytes raw-equal | 68,367,448/83,719,936 | 81.66209% |
-| Target .text bytes relocation-qualified | 71,289,071/83,719,936 | 85.15185% |
+| Target .text bytes compared | 71,367,944/83,719,936 | 85.24606% |
+| Target .text bytes raw-equal | 68,369,950/83,719,936 | 81.66508% |
+| Target .text bytes relocation-qualified | 71,291,940/83,719,936 | 85.15527% |
 | Non-.text file-backed bytes compared | 6,805,477/22,176,096 | 30.68835% |
 | Non-.text file-backed bytes raw-equal | 6,805,477/22,176,096 | 30.68835% |
-| Whole-ELF bytes compared | 78,170,552/105,896,032 | 73.81821% |
-| Whole-ELF bytes raw-equal | 75,172,925/105,896,032 | 70.98748% |
+| Whole-ELF bytes compared | 78,173,421/105,896,032 | 73.82092% |
+| Whole-ELF bytes raw-equal | 75,175,427/105,896,032 | 70.98984% |
 | First-party .text bytes compared | 21,166,112/83,719,936 | 25.28205% |
-| Indexed unwind starts with a comparison window at the same address | 129,793/135,313 | 95.92057% |
+| Indexed unwind starts with a comparison window at the same address | 129,796/135,313 | 95.92279% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 390/390 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 13,713/13,841 | 99.08% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 13,714/13,842 | 99.08% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,302,435/7,520,033 (97.11%) | 9,965/20,483 (48.65%) | 20,479/20,483 (99.98%) |
 | node115 | rust-std | 503,068/523,040 (96.18%) | 567/1,247 (45.47%) | 1,245/1,247 (99.84%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 26,543,281/27,945,591 (94.98%) | 36,600/60,772 (60.23%) | 60,692/60,772 (99.87%) |
+| node115 | vendored-crates | 26,545,783/27,948,460 (94.98%) | 36,600/60,775 (60.22%) | 60,695/60,775 (99.87%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -154,11 +154,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 71,365,075/83,719,936 bytes (85.24263%). Raw-equal positions: 68,367,448/83,719,936 (81.66209%). Whole ELF reproduced: no.
+Compared .text: 71,367,944/83,719,936 bytes (85.24606%). Raw-equal positions: 68,369,950/83,719,936 (81.66508%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,805,477/22,176,096 bytes (30.68835%). Raw-equal positions: 6,805,477/22,176,096 (30.68835%).
 
-Of 135,313 node #115 unwind-index entries, 129,793 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 129,796 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -129979,6 +129979,9 @@ Of 135,313 node #115 unwind-index entries, 129,793 start at the address of a com
 | [futures-task 0.3.34 _ZN12futures_task10noop_waker10noop_clone17h8def52cc6fc504e8E [futures_task::noop_waker::noop_clone; its vtable is loaded only by futures_util FutureExt::now_or_never (0x16b3b60)]](../research/work-items/RE-002-i3929-p01-futures-noop-waker/census.json) | `0x16b3b40..0x16b3b4a` | published-crate rebuild | 6/10 (60.00%) |
 | [futures-task 0.3.34 _ZN12futures_task10noop_waker10noop_clone17h8def52cc6fc504e8E [futures_task::noop_waker::noop_clone; its vtable is loaded only by futures_util FutureExt::now_or_never (0x2ccd350)]](../research/work-items/RE-002-i3929-p01-futures-noop-waker/census.json) | `0x2b92bf0..0x2b92bfa` | published-crate rebuild | 6/10 (60.00%) |
 | [http (0.2.12) _ZN4http6header3map14Entry$LT$T$GT$14or_insert_with17hc58643c30c18136dE; in the node its relocations resolve to Locations in z_forks/hyper-fork (h2 client types of the hyper fork)](../research/work-items/RE-002-node115-hyper-h1-single-io/census.json) | `0x156bca0..0x156c2bf` | published-crate rebuild | 1,412/1,567 (90.11%) |
+| [hyper (0.14.16) _ZN115_$LT$h2..share..SendStream$LT$hyper..proto..h2..SendBuf$LT$B$GT$$GT$$u20$as$u20$hyper..pro; #115 references z_forks/hyper-fork Locations (rebuilt from upstream hyper 0.14.16, the fork's base; the TypeId::of::<h2::Error> constant it compares differs by build identity, see typeid.json)](../research/work-items/RE-002-node115-hyper-fork-sweep/census.json) | `0x1708e70..0x17090ea` | published-crate rebuild | 548/634 (86.44%) |
+| [hyper (0.14.16) _ZN115_$LT$h2..share..SendStream$LT$hyper..proto..h2..SendBuf$LT$B$GT$$GT$$u20$as$u20$hyper..pro; #115 references z_forks/hyper-fork Locations (rebuilt from upstream hyper 0.14.16, the fork's base; the TypeId::of::<h2::Error> constant it compares differs by build identity, see typeid.json)](../research/work-items/RE-002-node115-hyper-fork-sweep/census.json) | `0x2b913d0..0x2b9164a` | published-crate rebuild | 545/634 (85.96%) |
+| [hyper (0.14.16) _ZN5hyper6client4pool13Pool$LT$T$GT$10connecting17hd3a8508fbbe45921E; #115 references z_forks/hyper-fork Locations (rebuilt from upstream hyper 0.14.16, the fork's base; the TypeId::of::<h2::Error> constant it compares differs by build identity, see typeid.json)](../research/work-items/RE-002-node115-hyper-pool-connecting/census.json) | `0x2b0a820..0x2b0ae61` | published-crate rebuild | 1,409/1,601 (88.01%) |
 
 ## Registered data windows
 
