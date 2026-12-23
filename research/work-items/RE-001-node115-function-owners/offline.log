@@ -935,3 +935,8 @@ gaps.tsv 10 rows
 # blind.py --check
 blind.tsv 14 rows
 blind-promoted.tsv 160 rows
+
+== 2026-12-23: NRounds reviewed owner l1-shared (DECODERS entry; newtype over l1::node_types::round::Round). expecting column still shows the pinned commit votes ==
+command: python3 type_table.py e78dd1f76b
+Counter({reviewed: 315, payload: 79, split: 47, file: 46, dependency: 11, layer: 11, payload-part: 7, pattern: 6, ambiguous: 5, none: 3, path: 3})
+diff vs previous type-owners.tsv: -NRounds component:consensus / +NRounds component:l1-shared (only row changed)
