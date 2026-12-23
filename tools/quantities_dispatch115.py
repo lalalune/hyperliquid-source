@@ -2004,6 +2004,12 @@ def flow_report(harness, targets):
 
 
 def write_out(out, image):
+    if not isinstance(out, pathlib.Path) or not str(out):
+        raise EvidenceError("write_out requires an exact out operand")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("write_out requires an exact out operand")
     result = run_all(image, out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -2062,6 +2068,14 @@ def write_out(out, image):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise EvidenceError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise EvidenceError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
