@@ -329,6 +329,36 @@ class PatternEntry:
         self.pointer = 0
         self.elements = []
 
+    def _elem_match(self, pos, query, mode, element):
+        """Per-element matcher 0x61f8280. Returns the new position,
+        or -1 on failure. Mode 2: the element must occur AT pos.
+        Modes 0/1: string::find from pos+1. Mode 3: like 0/1 but
+        the gap (after an optional '-') must be all digits.
+        Mode 4: like 3 but the gap may contain at most one '.'
+        and must hold at least one digit."""
+        if mode == 2:
+            if query[pos:pos + len(element)] == element:
+                return pos + len(element)
+            return -1
+        found = query.find(element, pos + 1)
+        if found < 0:
+            return -1
+        gap = query[pos:found]
+        if mode in (3, 4):
+            body = gap[1:] if gap.startswith("-") else gap
+            if mode == 3:
+                if not body or not body.isascii() or not body.isdigit():
+                    return -1
+            else:  # mode 4
+                if not body or body.count(".") > 1:
+                    return -1
+                if not body.replace(".", "").isascii() \
+                        or not body.replace(".", "").isdigit():
+                    return -1
+                if not any("0" <= c <= "9" for c in body):
+                    return -1
+        return found + len(element)
+
     def matches(self, name):
         """Matcher per PR #3983 (str-match 0x61f8430 +
         elem-match 0x61f8280): an empty +0x58 vector means
@@ -342,24 +372,19 @@ class PatternEntry:
             return name == self.pattern
         if not name.startswith(self.pattern):
             return False
+        # Element 0 is governed by the initial mode 2; the mode
+        # stored in element i governs element i+1 (elem-match
+        # 0x61f8280, as in register_encryption_builtins_115):
+        # mode 2 requires the element at pos, modes 0/1 find it
+        # later (search from pos+1), and modes 3/4 additionally
+        # require the gap to be digits / dotted digits.
         pos = len(self.pattern)
-        for i, (text, mode) in enumerate(self.elements):
-            if i == 0:
-                prev_mode = 2
-            else:
-                prev_mode = self.elements[i - 1][1]
-            if prev_mode == 2:
-                if not name.startswith(text, pos):
-                    return False
-                pos += len(text)
-            elif prev_mode == 3:
-                if not name.startswith(text, pos):
-                    return False
-                pos += len(text)
-            else:
-                if not name.startswith(text, pos):
-                    return False
-                pos += len(text)
+        mode = 2
+        for text, elem_mode in self.elements:
+            pos = self._elem_match(pos, name, mode, text)
+            if pos < 0:
+                return False
+            mode = elem_mode
         tail = name[pos:]
         last_mode = self.elements[-1][1]
         if last_mode == 2:
