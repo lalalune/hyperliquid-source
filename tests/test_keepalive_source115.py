@@ -240,5 +240,18 @@ class NeedExactTests(_ut.TestCase):
         self.assertNotIn("need(rows and rows[0].address", src)
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('EvidenceError', lambda: k.need(True, 'x')), ('hashlib', lambda: k.sha(b'')), ('struct', lambda: k.frame_bytes(None, 0)), ('TARGET_SHA', lambda: k.inspect(b''))]
+        for field, call in cases:
+            saved = getattr(k, field)
+            delattr(k, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(k, field, saved)
+
 if __name__ == '__main__':
     unittest.main()

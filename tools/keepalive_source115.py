@@ -17,6 +17,12 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 from fde_extents import eh_frame_records
 from elf_index import sections
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 BODIES = {
@@ -47,6 +53,7 @@ class EvidenceError(ValueError):
 def need(ok, message):
     # A non-bool condition (1, 'false') passed unchecked, and a
     # non-str message was accepted as the failure text.
+    _require_fields('EvidenceError')
     if type(ok) is not bool or type(message) is not str:
         raise ValueError('need requires exact bool condition and str message')
     if not ok:
@@ -54,6 +61,7 @@ def need(ok, message):
 
 
 def sha(raw):
+    _require_fields('hashlib')
     return hashlib.sha256(raw).hexdigest()
 
 
@@ -62,6 +70,7 @@ def _exact_address(value, name='va'):
     # alias one (True reading as address 1, a float crashing raw in
     # slicing), and a value outside the unsigned 64-bit range is not
     # an address in this image at all.
+    _require_fields('EvidenceError')
     if type(value) is not int or not 0 <= value < (1 << 64):
         raise EvidenceError(f'{name} is not an exact qword address: {value!r}')
     return value
@@ -71,6 +80,7 @@ def _exact_size(value):
     # A read length is a byte count: bool must not alias 1, a float
     # must not crash raw in slicing, and a negative length silently
     # sliced to b'' instead of refusing.
+    _require_fields('EvidenceError')
     if type(value) is not int or value < 0:
         raise EvidenceError(f'size is not an exact byte count: {value!r}')
     return value
@@ -78,6 +88,7 @@ def _exact_size(value):
 
 class Image:
     def __init__(self, data):
+        _require_fields('EvidenceError', 'eh_frame_records', 'need', 'sections', 'struct')
         self.data = data
         self.secs = sections(data)
         by = {s['name']: s for s in self.secs if s['type'] != 8}
@@ -107,6 +118,7 @@ class Image:
         self.fdes = sorted((f['start'], f['end']) for f in fdes)
 
     def offset(self, va, size=1):
+        _require_fields('_exact_address', '_exact_size', 'need')
         va = _exact_address(va)
         size = _exact_size(size)
         hits = [s for s in self.secs if s['type'] != 8 and s['address'] and
@@ -119,6 +131,7 @@ class Image:
         return self.data[off:off + size]
 
     def fde_of(self, va):
+        _require_fields('_exact_address', 'need')
         va = _exact_address(va)
         hits = [f for f in self.fdes if f[0] <= va < f[1]]
         need(len(hits) == 1, f'{va:#x} is not inside exactly one FDE')
@@ -129,10 +142,12 @@ class Image:
         return t['address'], self.data[t['offset']:t['offset'] + t['size']]
 
     def rel32_slot(self, call):
+        _require_fields('struct')
         return call + 6 + struct.unpack('<i', self.read(call + 2, 4))[0]
 
 
 def decoded(im, start, end):
+    _require_fields('CS_ARCH_X86', 'CS_GRP_JUMP', 'CS_MODE_64', 'Cs', 'X86_OP_IMM', 'need')
     md = Cs(CS_ARCH_X86, CS_MODE_64); md.detail = True
     rows = list(md.disasm(im.read(start, end - start), start))
     need(bool(rows) and rows[0].address == start and rows[-1].address + rows[-1].size == end
@@ -147,6 +162,7 @@ def decoded(im, start, end):
 
 def frame_bytes(im, va):
     # eh_frame_records reports ELF virtual addresses, independent of file offsets.
+    _require_fields('need', 'struct')
     sec = next(s for s in im.secs if s['name'] == '.eh_frame')
     at = im.offset(va, 4)
     n = struct.unpack_from('<I', im.data, at)[0]
@@ -155,6 +171,7 @@ def frame_bytes(im, va):
 
 
 def direct_calls(im, targets):
+    _require_fields('decoded', 'need', 're', 'struct')
     base, text = im.text_bytes(); hits = {t: [] for t in targets}
     cache = {}
     for m in re.finditer(b'\xe8', text):
@@ -190,6 +207,7 @@ def bound_semantics(im, all_rows):
     # The normalized helper skeleton is only a structural check; it is not a
     # compiled-code comparison or reconstructed-byte credit. Four named import
     # displacements are separately bound above. All other bytes remain exact.
+    _require_fields('CALLERS', 'CALLER_ANCHORS', 'DROP_PREFIX', 'HELPER_TEMPLATE', 'IMPORTS', 'STAGES', 'need', 'struct')
     helper_template = bytes.fromhex(HELPER_TEMPLATE)
     helper_calls = (0x43, 0x86, 0xb6, 0xcb)
     for start in CALLERS:
@@ -221,6 +239,7 @@ CALLER_ANCHORS = {48676661: '418b5620418b4e24418b4630498b7e38418b76403d00ca9a3b7
 
 
 def inspect(data, authenticate=True, check_body_hashes=True):
+    _require_fields('BODIES', 'CALLERS', 'IMPORTS', 'Image', 'LOCATIONS', 'METADATA', 'TARGET_SHA', 'X86_OP_IMM', 'X86_OP_MEM', 'X86_REG_RIP', 'bound_semantics', 'decoded', 'direct_calls', 'eh_frame_records', 'frame_bytes', 'need', 'sha', 'struct')
     if authenticate:
         need(len(data) == 105896032 and sha(data) == TARGET_SHA, 'whole target identity')
     im = Image(data); cies, frames = eh_frame_records(data, im.secs)
@@ -318,6 +337,7 @@ def inspect(data, authenticate=True, check_body_hashes=True):
 
 
 def export(args):
+    _require_fields('BODIES', 'IMPORTS', 'inspect', 'json', 'need', 'sha', 'subprocess')
     data = args.target.read_bytes(); result = inspect(data)
     args.out.mkdir(parents=True, exist_ok=False)
     (args.out / 'records.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
