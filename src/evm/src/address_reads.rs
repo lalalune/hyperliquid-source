@@ -26,6 +26,16 @@ pub(crate) fn decode_address(input: &[u8]) -> Option<[u8; 20]> {
     word.last_chunk().copied()
 }
 
+/// 0x080f reads the DEX index before the address (0x38e3019).
+pub(crate) fn decode_margin_input(input: &[u8]) -> Option<(u32, [u8; 20])> {
+    let tuple = input.first_chunk::<64>()?;
+    if tuple[..28] != [0; 28] {
+        return None;
+    }
+    let dex = u32::from_be_bytes(*tuple[28..].first_chunk()?);
+    Some((dex, decode_address(&tuple[32..])?))
+}
+
 fn push_word(bytes: &mut Vec<u8>, value: u64) {
     bytes.extend_from_slice(&[0; 24]);
     bytes.extend_from_slice(&value.to_be_bytes());

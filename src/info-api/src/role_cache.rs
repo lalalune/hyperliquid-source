@@ -18,6 +18,23 @@ pub struct CalendarTime {
     pub nanosecond: u32,
 }
 
+// The low nibble encodes the weekday cycle (1..=7) and a common-year bit.
+// Generate the cycle at compile time, starting with year zero.
+const fn year_flags() -> [u8; 400] {
+    let mut flags = [0; 400];
+    let mut weekday = 4;
+    let mut year = 0;
+    while year < flags.len() {
+        let leap = year % 4 == 0 && (year % 100 != 0 || year == 0);
+        flags[year] = weekday | if leap { 0 } else { 8 };
+        weekday = (weekday + leap as u8) % 7 + 1;
+        year += 1;
+    }
+    flags
+}
+
+const YEAR_FLAGS: [u8; 400] = year_flags();
+
 impl CalendarTime {
     /// The fallback when a sum leaves the calendar (`.rodata` `0x4679d0`).
     pub const MAX: Self = Self {
@@ -25,6 +42,22 @@ impl CalendarTime {
         second_of_day: 86_399,
         nanosecond: 999_999_999,
     };
+
+    /// Packed date one day after a valid cached timestamp, or None beyond MAX.
+    /// This is the one-day carry case of the date call at 0x296a1c8.
+    pub fn next_date(self) -> Option<i32> {
+        let ordinal = (self.date >> 4) & 0x1ff;
+        let days = 366 - ((self.date >> 3) & 1);
+        if ordinal < days {
+            return Some(self.date + 16);
+        }
+        let year = (self.date >> 13) + 1;
+        if year > Self::MAX.date >> 13 {
+            return None;
+        }
+        let flags = YEAR_FLAGS[year.rem_euclid(400) as usize];
+        Some((year << 13) | 16 | i32::from(flags))
+    }
 
     fn same_hour(self, other: Self) -> bool {
         self.date == other.date && self.second_of_day / 3_600 == other.second_of_day / 3_600

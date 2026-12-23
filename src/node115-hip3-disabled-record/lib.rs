@@ -134,3 +134,6 @@ pub fn encode(record: Record, mode: Mode) -> Encoded {
 }
 
 mod native;
+
+mod metadata;
+pub use metadata::Metadata;

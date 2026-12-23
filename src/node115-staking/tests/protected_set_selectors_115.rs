@@ -288,3 +288,67 @@ fn peer_quorum_drains_before_selector_b_can_veto_the_jail() {
         );
     }
 }
+
+/// RE-008 #3928 snapshot-vote-chain observes the builder result at 0x3c3c58b
+/// and the pending, jailed and deadline maps after each return from 0x3c3c260.
+#[test]
+fn snapshot_votes_keep_jailed_peer_weight_until_the_dated_guard() {
+    use node115_staking::{ActiveValidatorStake, DelegationState};
+
+    let target = byte("91");
+    let peer = byte("a1");
+    let old = JailingTime::new(738_000, 100, 0);
+    let records = [
+        (byte("31"), target),
+        (byte("41"), peer),
+        (byte("51"), byte("b1")),
+        (byte("61"), byte("c1")),
+    ];
+    let active = records[1..]
+        .iter()
+        .map(|&(owner, signer)| {
+            (
+                owner,
+                ActiveValidatorStake {
+                    epoch_min_stake: 1,
+                    current_stake: if signer == peer { 100 } else { 1 },
+                },
+            )
+        })
+        .collect();
+    let voters = [peer, byte("b1"), byte("c1")];
+    let expected = BTreeMap::from(voters.map(|v| (v, 333)));
+    for (jail_peer, protected) in [(false, true), (true, true), (true, false)] {
+        let keys = BTreeSet::from([byte("41"), if protected { byte("31") } else { byte("51") }]);
+        let mut s = state(&BTreeSet::new(), &keys, &records);
+        s.jailed_until.insert(target, old);
+        let mut jailed = BTreeSet::new();
+        let mut pending = BTreeMap::new();
+        let mut deadline = old;
+        for (i, voter) in voters.into_iter().enumerate() {
+            if jail_peer && i == 1 {
+                s.jailed_signers.insert(peer);
+                jailed.insert(peer);
+            }
+            let selected = s.select_epoch_owners(&active, None, &DelegationState::default());
+            assert_eq!(s.signer_weights(&selected), expected);
+            let until = JailingTime::new(739_000, 100 + i as u32, 0);
+            s.vote_to_jail_from_snapshot(voter, target, until, Some(&selected));
+            if i < 2 {
+                pending
+                    .entry(target)
+                    .or_insert_with(BTreeMap::new)
+                    .insert(voter, until);
+            } else {
+                pending.clear();
+                if !(jail_peer && protected) {
+                    jailed.insert(target);
+                    deadline = JailingTime::new(739_000, 101, 0);
+                }
+            }
+            assert_eq!(s.jail_votes, pending);
+            assert_eq!(s.jailed_signers, jailed);
+            assert_eq!(s.jailed_until, BTreeMap::from([(target, deadline)]));
+        }
+    }
+}

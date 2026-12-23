@@ -23,9 +23,21 @@ impl ReadPrecompileProvider for Probe<'_> {
 
 #[test]
 fn inline_address_admission() {
+    exercise(&[0x0803, 0x0804, 0x0805, 0x0810], 32, |_, bit| bit >= 96);
+}
+
+#[test]
+fn inline_tuple_admission() {
+    exercise(&[0x0802, 0x080f], 64, |id, bit| {
+        let first_payload = if id == 0x0802 { 96 } else { 224 };
+        (first_payload..256).contains(&bit) || bit >= 352
+    });
+}
+
+fn exercise(ids: &[u16], size: usize, payload: impl Fn(u16, usize) -> bool) {
     let mut failures = 0;
     let mut cases = 0;
-    for id in [0x0803, 0x0804, 0x0805, 0x0810] {
+    for &id in ids {
         let mut check = |bytes: &[u8], valid: bool| {
             let cost = 1000 + 33 * bytes.len() as u64;
             for gas in [cost - 1, cost, u64::MAX] {
@@ -47,16 +59,16 @@ fn inline_address_admission() {
                 }
             }
         };
-        for len in 0..32 {
-            check(&[0; 32][..len], false);
+        for len in 0..size {
+            check(&[0; 64][..len], false);
         }
-        for len in [32, 33, 63, 64, 2000, 2001] {
+        for len in [size, size + 1, 2 * size - 1, 2 * size, 2000, 2001] {
             let mut input = vec![0xff; len];
-            input[..32].fill(0);
+            input[..size].fill(0);
             check(&input, true);
-            for bit in 0..256 {
+            for bit in 0..size * 8 {
                 input[bit / 8] ^= 1 << (bit % 8);
-                check(&input, bit >= 96);
+                check(&input, payload(id, bit));
                 input[bit / 8] ^= 1 << (bit % 8);
             }
         }

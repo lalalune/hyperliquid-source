@@ -602,3 +602,30 @@ pub fn decode_header_start(
     }
     Ok(HeaderStart { prefix, seconds, nanoseconds, parent_tag })
 }
+
+/// Both parent paths converge on the same certificate reader at 0x2e3c2e0.
+/// The timeout path first reads one additional word at 0x2e3c6e5.
+#[derive(Debug, PartialEq, Eq)]
+pub struct ParentPrefix {
+    pub header: HeaderStart,
+    pub timeout_word: Option<u64>,
+    pub certificate_words: [u64; 5],
+    pub certificate_bytes: [u8; 32],
+}
+
+/// Stop just before the vector call at 0x2e3c45e, retaining its length marker.
+pub fn decode_parent_prefix(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<ParentPrefix, DecodeError> {
+    let header = decode_header_start(decoder)?;
+    let timeout_word = match header.parent_tag {
+        1 => Some(u64::decode(decoder)?),
+        _ => None,
+    };
+    let mut certificate_words = [0; 5];
+    for word in &mut certificate_words {
+        *word = u64::decode(decoder)?;
+    }
+    let certificate_bytes = decode_u8_array(decoder)?;
+    Ok(ParentPrefix { header, timeout_word, certificate_words, certificate_bytes })
+}
