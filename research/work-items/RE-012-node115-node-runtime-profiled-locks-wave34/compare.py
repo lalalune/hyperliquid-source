@@ -16,19 +16,22 @@ spec = importlib.util.spec_from_file_location('pl02', ROOT / 'research/work-item
 pl02 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pl02)
 CASES = json.loads((HERE / 'cases.json').read_text())
-CASE = CASES['case']
 
 
 def build():
+    """Model functions of every case, in case order."""
     t = Path(os.environ.get('PROFILED_TARGET', tempfile.mkdtemp(prefix='pl34-')))
     pl02.HERE = HERE
     os.environ['PROFILED_TARGET'] = str(t)
     out = pl02.rebuild()
-    hits = [(n, f) for n, l in out.items() for f in l if re.search(CASE['symbol'], n)]
-    pl02.need(len(hits) == 1, 'model symbol', CASE['symbol'], [n for n, _ in hits])
-    n, f = hits[0]
-    return dict(symbol=n, body=f['body'].hex(), rel=f['rel'], cfi=f['cfi'].hex(), lsda=f['lsda'].hex(),
-                augmentation=f['augmentation'])
+    models = []
+    for case in CASES['cases']:
+        hits = [(n, f) for n, l in out.items() for f in l if re.search(case['symbol'], n)]
+        pl02.need(len(hits) == 1, 'model symbol', case['symbol'], [n for n, _ in hits])
+        n, f = hits[0]
+        models.append(dict(symbol=n, body=f['body'].hex(), rel=f['rel'], cfi=f['cfi'].hex(), lsda=f['lsda'].hex(),
+                           augmentation=f['augmentation']))
+    return models
 
 
 def insns(b):
@@ -69,7 +72,7 @@ def shift(m, off):
     return None
 
 
-def compare(m):
+def compare(m, CASE):
     node = pl02.Node()
     va = int(CASE['address'], 16)
     mb, lsda = bytes.fromhex(m['body']), bytes.fromhex(m['lsda'])
@@ -84,7 +87,7 @@ def compare(m):
         v, = struct.unpack_from('<i', body, o)
         d = va + o + v - r['addend']
         t = node.rel.get(d, d) if r['kind'] in (9, 41, 42) else d
-        want = [a for p, a in CASES['bindings'].items() if re.search(p, r['symbol'])]
+        want = [a for p, a in {**CASES['bindings'], **CASE.get('bindings', {})}.items() if re.search(p, r['symbol'])]
         if 'data' in r:
             k = bytes.fromhex(r['data'])
             want = ['data equal' if node.read(d, len(k)) == k else 'data differs']
@@ -110,45 +113,53 @@ def compare(m):
     return res
 
 
-def records(m, res):
-    body = bytes.fromhex(m['body'])
+def records(models, results):
+    blob, recs = b'', []
+    for m, res, CASE in zip(models, results, CASES['cases']):
+        blob, rec = blob + bytes.fromhex(m['body']), record(m, res, CASE, len(blob))
+        recs.append(rec)
+    return blob, dict(work_item=HERE.name, target='node115', rustc='1.95.0',
+                      build='cargo +1.95.0 rustc --release --offline --locked (harness/, thin LTO, cg16, jemalloc)',
+                      bodies_sha256=hashlib.sha256(blob).hexdigest(),
+                      sources=['harness/src/counted.rs', 'harness/src/l1reads.rs', 'harness/src/l1map.rs',
+                               'harness/src/lock.rs', 'harness/sampler/src/lib.rs'],
+                      records=recs)
+
+
+def record(m, res, CASE, at):
     rel = [dict(offset=r['offset'], kind=r['kind'], addend=r['addend'], width=4, symbol=r['symbol'])
            for r in m['rel']]
-    rec = dict(start=int(CASE['address'], 16), end=int(CASE['end'], 16), symbol=m['symbol'], source_offset=0,
+    return dict(start=int(CASE['address'], 16), end=int(CASE['end'], 16), symbol=m['symbol'], source_offset=at,
                target_sha256=res['target_body_sha256'], source_body_sha256=res['model_body_sha256'],
                relocations=rel, comparison=dict(raw_equal_bytes=res['raw_equal'],
                                                 masked_differing_bytes=res['masked_differing_bytes'],
                                                 equal_insns=res['equal_insns'], insns=res['target_insns'],
                                                 cfi_equal=res['cfi_equal'], lsda_equal=res['lsda_equal']))
-    return body, dict(work_item=HERE.name, target='node115', rustc='1.95.0',
-                      build='cargo +1.95.0 rustc --release --offline --locked (harness/, thin LTO, cg16, jemalloc)',
-                      bodies_sha256=hashlib.sha256(body).hexdigest(), sources=['harness/src/counted.rs', 'harness/src/lock.rs',
-                                                                               'harness/sampler/src/lib.rs'],
-                      records=[rec])
 
 
 def main():
     if '--rebuild' in sys.argv or '--write' in sys.argv:
         m = build()
         if '--write' in sys.argv:
-            (HERE / 'model.json').write_text(json.dumps(m, indent=1) + '\n')
+            (HERE / 'model.json').write_text(json.dumps(dict(models=m), indent=1) + '\n')
         else:
-            pl02.need(m == json.loads((HERE / 'model.json').read_text()), 'rebuilt model differs from model.json')
-    m = json.loads((HERE / 'model.json').read_text())
-    res = compare(m)
+            pl02.need(m == json.loads((HERE / 'model.json').read_text())['models'], 'rebuilt model differs from model.json')
+    m = json.loads((HERE / 'model.json').read_text())['models']
+    res = [compare(x, c) for x, c in zip(m, CASES['cases'])]
     body, rec = records(m, res)
     if '--write' in sys.argv:
-        (HERE / 'result.json').write_text(json.dumps(res, indent=1) + '\n')
+        (HERE / 'result.json').write_text(json.dumps(dict(results=res), indent=1) + '\n')
         (HERE / 'bodies.bin').write_bytes(body)
         (HERE / 'records.json').write_text(json.dumps(rec, indent=1) + '\n')
     else:
-        want = json.loads((HERE / 'result.json').read_text())
+        want = json.loads((HERE / 'result.json').read_text())['results']
         pl02.need(res == want, 'result differs from result.json')
         pl02.need((HERE / 'bodies.bin').read_bytes() == body, 'bodies.bin differs')
         pl02.need(json.loads((HERE / 'records.json').read_text()) == rec, 'records.json differs')
-    print(json.dumps({k: v for k, v in res.items() if k != 'insn_blocks'}, indent=1))
-    for b in res.get('insn_blocks', []):
-        print('DIFF', b[0], 'model', b[1], b[2], 'target', b[3], b[4], '| M:', b[5][:120], '| T:', b[6][:120])
+    for r in res:
+        print(json.dumps({k: v for k, v in r.items() if k != 'insn_blocks'}, indent=1))
+        for b in r['insn_blocks']:
+            print('DIFF', r['address'], b[0], 'model', b[1], b[2], 'target', b[3], b[4], '| M:', b[5][:120], '| T:', b[6][:120])
     print('OK partial comparison reproduced')
 
 
