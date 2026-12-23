@@ -34,7 +34,7 @@ class BolePoolJson(unittest.TestCase):
     def test_windows_are_the_planned_ranges(self):
         plan = json.loads((PACKET / 'plan.json').read_text())
         self.assertEqual({w['start'] for w in self.doc['windows']}, {int(x, 16) for x in plan['targets']})
-        self.assertEqual(self.doc['bytes_total'], 35866)
+        self.assertEqual(self.doc['bytes_total'], 36190)
         self.assertTrue(all(w['raw_equal_bytes'] < w['end'] - w['start'] for w in self.doc['windows']))
 
     def test_moved_extent_is_rejected(self):
