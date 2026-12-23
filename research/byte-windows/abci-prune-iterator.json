@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-abci-owned-iterator-drop-2931280",
+      "prior_candidate": {
+        "id": "node115-abci-owned-iterator-drop-2931280",
+        "component": "abci",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 43192960,
+        "end": 43193202,
+        "target_body_sha256": "783b6e7f74f7787b68a46892bf5c4b7bb55e48742561a1ff6d7129cd0c148c2c",
+        "label": "rust-core drop of owning tree/deque iterator with 80-byte rows (0x2931280)",
+        "boundary_basis": "Complete #115 FDE, rustc STT_FUNC, CFI and LSDA",
+        "source_kind": "Rust 1.95.0 drop_in_place of owning iterator enum layout witness",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-owned-iterator-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 242,
+          "body_sha256": "bedf1de53c823eae824531dad1b5dbd43e38e0f605f3ec347a69d8358ed23fcc"
+        },
+        "evidence": "research/work-items/RE-009-node115-abci-owned-iterator-drop/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-owned-iterator-drop/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      },
+      "component": "abci",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 43192960,
+      "end": 43193202,
+      "target_body_sha256": "783b6e7f74f7787b68a46892bf5c4b7bb55e48742561a1ff6d7129cd0c148c2c",
+      "label": "drop_in_place for the pruned height iterator with 80-byte rows (0x2931280)",
+      "boundary_basis": "Complete FDE, caller, compiler STT_FUNC and matching CIE/CFA/LSDA",
+      "source_kind": "Rust 1.95.0 ThinLTO, RELA resolved from sibling cleanup, GOT and PLT",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-prune-iterator/placed.bin",
+        "offset": 0,
+        "length": 242,
+        "encoding": "binary",
+        "body_sha256": "783b6e7f74f7787b68a46892bf5c4b7bb55e48742561a1ff6d7129cd0c148c2c"
+      },
+      "evidence": "research/work-items/RE-009-node115-abci-prune-iterator/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-prune-iterator/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-abci-owned-iterator-drop-2931790",
+      "prior_candidate": {
+        "id": "node115-abci-owned-iterator-drop-2931790",
+        "component": "abci",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 43194256,
+        "end": 43194498,
+        "target_body_sha256": "606ab34941215d4836640b4077d7a5e894fd4062fd321736377ada0ed429c644",
+        "label": "rust-core drop of owning tree/deque iterator with 80-byte rows (0x2931790)",
+        "boundary_basis": "Complete #115 FDE, rustc STT_FUNC, CFI and LSDA",
+        "source_kind": "Rust 1.95.0 drop_in_place of owning iterator enum layout witness",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-owned-iterator-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 242,
+          "body_sha256": "bedf1de53c823eae824531dad1b5dbd43e38e0f605f3ec347a69d8358ed23fcc"
+        },
+        "evidence": "research/work-items/RE-009-node115-abci-owned-iterator-drop/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-owned-iterator-drop/census.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      },
+      "component": "abci",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 43194256,
+      "end": 43194498,
+      "target_body_sha256": "606ab34941215d4836640b4077d7a5e894fd4062fd321736377ada0ed429c644",
+      "label": "drop_in_place for the pruned height iterator with 80-byte rows (0x2931790)",
+      "boundary_basis": "Complete FDE, caller, compiler STT_FUNC and matching CIE/CFA/LSDA",
+      "source_kind": "Rust 1.95.0 ThinLTO, RELA resolved from sibling cleanup, GOT and PLT",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-prune-iterator/placed.bin",
+        "offset": 242,
+        "length": 242,
+        "encoding": "binary",
+        "body_sha256": "606ab34941215d4836640b4077d7a5e894fd4062fd321736377ada0ed429c644"
+      },
+      "evidence": "research/work-items/RE-009-node115-abci-prune-iterator/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-prune-iterator/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-abci-owned-iterator-drop-53dab20",
+      "prior_candidate": {
+        "id": "node115-abci-owned-iterator-drop-53dab20",
+        "component": "abci",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 87927584,
+        "end": 87927826,
+        "target_body_sha256": "8bb62a1417c323708a1bf1ed4e4e30a4cb6cbff34cae87519873169eb601e827",
+        "label": "rust-core drop of owning tree/deque iterator with 80-byte rows (0x53dab20)",
+        "boundary_basis": "Complete #115 FDE, rustc STT_FUNC, CFI and LSDA",
+        "source_kind": "Rust 1.95.0 drop_in_place of owning iterator enum layout witness",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-owned-iterator-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 242,
+          "body_sha256": "bedf1de53c823eae824531dad1b5dbd43e38e0f605f3ec347a69d8358ed23fcc"
+        },
+        "evidence": "research/work-items/RE-009-node115-abci-owned-iterator-drop/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-owned-iterator-drop/census.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
+      },
+      "component": "abci",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 87927584,
+      "end": 87927826,
+      "target_body_sha256": "8bb62a1417c323708a1bf1ed4e4e30a4cb6cbff34cae87519873169eb601e827",
+      "label": "drop_in_place for the pruned height iterator with 80-byte rows (0x53dab20)",
+      "boundary_basis": "Complete FDE, caller, compiler STT_FUNC and matching CIE/CFA/LSDA",
+      "source_kind": "Rust 1.95.0 ThinLTO, RELA resolved from sibling cleanup, GOT and PLT",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-prune-iterator/placed.bin",
+        "offset": 484,
+        "length": 242,
+        "encoding": "binary",
+        "body_sha256": "8bb62a1417c323708a1bf1ed4e4e30a4cb6cbff34cae87519873169eb601e827"
+      },
+      "evidence": "research/work-items/RE-009-node115-abci-prune-iterator/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-prune-iterator/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-abci-owned-iterator-drop-53db030",
+      "prior_candidate": {
+        "id": "node115-abci-owned-iterator-drop-53db030",
+        "component": "abci",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 87928880,
+        "end": 87929122,
+        "target_body_sha256": "3ea98614c63c9857dfc4b29c8da9fbb4c1b411ec473a05c38fe6b4485ef55162",
+        "label": "rust-core drop of owning tree/deque iterator with 80-byte rows (0x53db030)",
+        "boundary_basis": "Complete #115 FDE, rustc STT_FUNC, CFI and LSDA",
+        "source_kind": "Rust 1.95.0 drop_in_place of owning iterator enum layout witness",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-owned-iterator-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 242,
+          "body_sha256": "bedf1de53c823eae824531dad1b5dbd43e38e0f605f3ec347a69d8358ed23fcc"
+        },
+        "evidence": "research/work-items/RE-009-node115-abci-owned-iterator-drop/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-owned-iterator-drop/census.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
+      },
+      "component": "abci",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 87928880,
+      "end": 87929122,
+      "target_body_sha256": "3ea98614c63c9857dfc4b29c8da9fbb4c1b411ec473a05c38fe6b4485ef55162",
+      "label": "drop_in_place for the pruned height iterator with 80-byte rows (0x53db030)",
+      "boundary_basis": "Complete FDE, caller, compiler STT_FUNC and matching CIE/CFA/LSDA",
+      "source_kind": "Rust 1.95.0 ThinLTO, RELA resolved from sibling cleanup, GOT and PLT",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-prune-iterator/placed.bin",
+        "offset": 726,
+        "length": 242,
+        "encoding": "binary",
+        "body_sha256": "3ea98614c63c9857dfc4b29c8da9fbb4c1b411ec473a05c38fe6b4485ef55162"
+      },
+      "evidence": "research/work-items/RE-009-node115-abci-prune-iterator/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-prune-iterator/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

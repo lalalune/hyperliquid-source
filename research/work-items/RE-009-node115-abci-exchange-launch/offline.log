@@ -1,0 +1,132 @@
+RE-009 / #3923. Offline Linux x86-64. Reference and tool versions.
+7f21f18d2f99514a8d8d5c84635931ecb883bada
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+rustfmt +1.95.0 --edition 2021 --check launch.rs
+python3 -B check_launch.py --rebuild
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+warning: creating a shared reference to mutable static
+   --> ./src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> ./src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+warning: unexpected `cfg` condition value: `mipsel`
+  --> ./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> ./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+warning: variants `Children` and `Leaf` are never constructed
+ --> ../../../src/node115-db/checkpoint-hash/dispatch.rs:5:5
+  |
+4 | pub enum Branch<T> {
+  |          ------ variants in this enum
+5 |     Children(Vec<Option<Branch<T>>>),
+  |     ^^^^^^^^
+6 |     Leaf(Box<T>),
+  |     ^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Reserved0`, `NotChildren`, `Reserved2`, and `Count` are never constructed
+  --> ../../../src/node115-db/checkpoint-hash/dispatch.rs:11:5
+   |
+10 | pub enum Failure {
+   |          ------- variants in this enum
+11 |     Reserved0,
+   |     ^^^^^^^^^
+12 |     NotChildren,
+   |     ^^^^^^^^^^^
+13 |     Reserved2,
+   |     ^^^^^^^^^
+14 |     Count,
+   |     ^^^^^
+
+warning: `storage-parallel` (bin "storage-parallel") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.08s
+offline Rust tests, opt-level 0
+
+running 1 test
+test tests::layout_reuse_errors_and_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+offline Rust tests, opt-level 3
+
+running 1 test
+test tests::layout_reuse_errors_and_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+rustc flags rustc +1.95.0 --edition=2021 --crate-name=launch -Coverflow-checks=yes --crate-type=bin -O -Clto=thin -Cllvm-args=-threads=1 -Csave-temps -Clink-arg=-Wl,--emit-relocs -Ccodegen-units=16 -Cllvm-args=-import-instr-limit=1250
+0x2b7f5b0 4668 raw 4476 qualified 4476 peers 1 unique ['0x2b7f5b0'] callee lengths [(17, 17), (242, 242), (715, 1248)]
+0x2b7f5b0 4668 raw 4476 qualified 4476 peers 1 unique ['0x2b7f5b0'] callee lengths [(17, 17), (242, 242), (715, 1248)]
+checked all bytes and destinations, short FDE, swapped tags, reordered fields 4668 0d7eb226d9478ec9c2f5c22479044fbe08516b240fdb32a3c945b50ef37fc8eb
+rustc flags rustc +1.95.0 --edition=2021 --crate-name=launch -Coverflow-checks=yes --crate-type=bin -O -Clto=thin -Cllvm-args=-threads=1 -Csave-temps -Clink-arg=-Wl,--emit-relocs -Ccodegen-units=16 -Cllvm-args=-import-instr-limit=185
+uncredited bridge 0x5b37320 outside mismatches 130
+uncredited callback 0x57c3b30 outside 125 unwind equal helper extents [(17, 17), (242, 242), (715, 715)]
+0x54423c0 4612 raw 4430 qualified 4428 peers 1 unique ['0x54423c0'] callee lengths [(137, 137)]
+uncredited bridge 0x5b37320 outside mismatches 130
+uncredited callback 0x57c3b30 outside 125 unwind equal helper extents [(17, 17), (242, 242), (715, 715)]
+0x54423c0 4612 raw 4430 qualified 4428 peers 1 unique ['0x54423c0'] callee lengths [(137, 137)]
+checked all bytes and destinations, short FDE, swapped tags, reordered fields 4612 2f3f76fd8b859083d45ed10198eb28b511434357460c8d9406ad2133f3218deb
+bodies.bin 9280 18a626ff53e5f3f7d64e0909d6c7e7472b2d05384e3c3959f3677f498d7e6aa4
+records.json 173802 f63de0e4612cc6ed9b0c4e5144ac49f75444f83358c1385b7150e2c0d21b3591
+abci-exchange-launch.json 2264 019f42606d04a54c1d8db9284f28d83c966962ffad37ee4811febc64af376b3a
+0x2b7f5b0 4668 raw 4476 outside 4476 fields 48 tables 45 placed 4668 unwind equal
+0x54423c0 4612 raw 4430 outside 4428 fields 46 tables 45 placed 4612 unwind equal
+python3 -B check_launch.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2b7f5b0 4668 raw 4476 outside 4476 fields 48 tables 45 placed 4668 unwind equal
+0x54423c0 4612 raw 4430 outside 4428 fields 46 tables 45 placed 4612 unwind equal
+python3 -B -m unittest discover -s tests -p test_abci_exchange_launch_115.py -v
+test_every_link_and_wrong_destination (test_abci_exchange_launch_115.ExchangeLauncher.test_every_link_and_wrong_destination) ... ok
+test_table_ordinals_and_roles (test_abci_exchange_launch_115.ExchangeLauncher.test_table_ordinals_and_roles) ... ok
+test_whole_fdes (test_abci_exchange_launch_115.ExchangeLauncher.test_whole_fdes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.189s
+
+OK
