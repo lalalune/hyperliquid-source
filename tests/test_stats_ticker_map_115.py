@@ -263,6 +263,29 @@ def main():
         else:
             check(False, "pinned vtable table read-only")
 
+
+    # Lone-surrogate name operands refuse with ValueError before
+    # the caller's map is cleared or any key is returned; an
+    # unknown exact class name keeps its KeyError.
+    _out = {"keep": 1}
+    for _make in (lambda: model.fill_ticker_map(
+                      _out, [(1, "\ud800")], [{1: 5}], 0),
+                  lambda: model.ticker_map_items({"\ud800": 1}),
+                  lambda: model.override_slots("\ud800")):
+        try:
+            _make()
+            check(False, "surrogate name refused 1745")
+        except ValueError:
+            check(True, "surrogate name refused 1745")
+    check(_out == {"keep": 1}, "refused surrogate fill leaves map intact")
+    try:
+        model.override_slots("NoSuchClass")
+        check(False, "unknown exact class keeps KeyError")
+    except KeyError:
+        check(True, "unknown exact class keeps KeyError")
+    check(model.ticker_map_items({"a": 1}) == [("a", 1)],
+          "exact ticker name still lists")
+
     print("%d checks passed" % CHECKS[0])
 
 
