@@ -351,7 +351,8 @@ class Status:
         self.code = _exact_int(code, "status code", 0xFF)
 
     def ok(self):
-        return self.code == 0
+        # Status::code_ at +0x00 is a single byte.
+        return _exact_int(self.code, "status code", 0xFF) == 0
 
 
 class StatisticsImpl:
@@ -401,7 +402,11 @@ class StatisticsImpl:
             if not isinstance(seed, ThreadSeed):
                 raise ValueError("fallback shard pick needs a ThreadSeed")
             picked = seed.next_state()
-        return picked & ((1 << self.shard_bits) - 1)
+        # 0x606fbcf..0x606fbdc (and 0x606fc25..0x606fc55):
+        # mov 0x68(%rbx),%ecx; mov $0x1,%edx; shl %cl,%edx; lea -0x1(%rdx),%eax; and %esi,%eax
+        shift = _exact_int(self.shard_bits, "shard_bits", 0xFFFFFFFF) & 31
+        mask = (((1 << shift) & 0xFFFFFFFF) - 1) & 0xFFFFFFFF
+        return (picked & 0xFFFFFFFF) & mask
 
     def _lock(self):
         self.lock_depth += 1
@@ -442,8 +447,14 @@ class StatisticsImpl:
         tid = _exact_int(ticker_id, "ticker_id", 0xFFFFFFFF)
         value = _exact_int(value, "ticker value")
         self.shards[0].tickers[tid] = value
-        for shard in self.shards[1:]:
-            shard.tickers[tid] = 0
+        # 0x6070ad5..0x6070ada: mov 0x68(%rdi),%eax; test %eax,%eax; je 0x6070b1a
+        bits = _exact_int(self.shard_bits, "shard_bits", 0xFFFFFFFF)
+        if bits == 0:
+            return
+        # 0x6070b00..0x6070b18: loop rdx=1 while rdx < (1 << (shard_bits & 63))
+        limit = min(len(self.shards), 1 << (bits & 63))
+        for idx in range(1, limit):
+            self.shards[idx].tickers[tid] = 0
 
     # -- slot 0xb8: locked set ticker -------------------------------
     def set_ticker(self, ticker_id, value):
