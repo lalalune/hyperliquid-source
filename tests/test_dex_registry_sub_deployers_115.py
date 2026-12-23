@@ -122,6 +122,14 @@ class SubDeployerTests(unittest.TestCase):
                      (1 << 63, 0, 1), (0, (1 << 64) - 1, 1)):
             with self.assertRaises(tool.Reject, msg=args):
                 tool.bsl_reserve(*args)
+        class ExplodingRepr:
+            def __repr__(self):
+                raise RuntimeError('repr must not run on refusal path')
+
+        for args in ((ExplodingRepr(), 0, 1), (8, ExplodingRepr(), 1),
+                     (8, 8, ExplodingRepr())):
+            with self.assertRaises(tool.Reject):
+                tool.bsl_reserve(*args)
         # boundary controls still pass
         self.assertEqual(tool.bsl_reserve((1 << 63) - 1, 0, 1), (1 << 64) - 2)
         self.assertEqual(tool.bsl_reserve(0, (1 << 64) - 1, 0), (1 << 64) - 1)
