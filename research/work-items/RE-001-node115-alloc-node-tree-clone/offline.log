@@ -1,0 +1,21 @@
+$ python3 research/work-items/RE-001-node115-alloc-node-tree-clone/build.py --build
+bodies 2 bytes 1269 lengths {'node_clone': 971, 'vec_clone': 298}
+(bodies.bin rebuilt from probe/ is byte-identical to the committed copy: cmp exit 0)
+$ python3 research/work-items/RE-001-node115-alloc-node-tree-clone/build.py --match --register
+{
+ "windows": 1,
+ "bytes": 971,
+ "raw_equal_bytes": 908,
+ "by_probe": {
+  "node_clone": 1,
+  "vec_clone": 0
+ },
+ "already_registered_controls": 1
+}
+$ python3 research/work-items/RE-001-node115-alloc-node-tree-clone/build.py --units-control
+codegen-units 1 does not reproduce the pair: probe vec_clone: 0 symbols match ('alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone',) []
+$ python3 research/work-items/RE-001-node115-alloc-node-tree-clone/variants.py
+u8 flags, l: [u8; 17] declared before n: u8 -> length 971 (target 971) non-relocation differences 32
+u8 flags, n: u8, l: Option<[u8; 16]> -> length 971 (target 971) non-relocation differences 12
+bool flags, n: u8, l: [u8; 17] -> length 971 (target 971) non-relocation differences 6
+committed stand-in -> length 971 (target 971) non-relocation differences 0

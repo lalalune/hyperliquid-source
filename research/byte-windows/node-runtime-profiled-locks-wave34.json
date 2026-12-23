@@ -108,6 +108,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-node-runtime-profiled-locks-wave34-4fc3dc0",
+   "label": "profiled RwLock read in a scope closure: BTreeSet<[u8; 20]> collected (out-of-line from_iter 0x451d7f0) from the chain configuration map of ChainExt::chain_config 0x46f3fc0 for the record chain byte, filtered by a captured record member, then contains(key); result bool (0x4fc3dc0)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 83639744,
+   "end": 83642214,
+   "target_body_sha256": "79d765f43c518af6fb3ce1c7eca7afc238d0fc67da99dca9841a84db1a004939",
+   "source": {
+    "path": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/bodies.bin",
+    "encoding": "binary",
+    "offset": 7620,
+    "length": 2470,
+    "body_sha256": "40d1f39703cd266d548c5fa676b5bd77843156d9af3958f7cc6adc127adaadac"
+   },
+   "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+   "boundary_basis": "Complete #115 .eh_frame FDE and model STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/records.json",
+    "pointer": [
+     "records",
+     4,
+     "relocations"
+    ]
+   }
   }
  ]
 }
