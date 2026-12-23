@@ -1,0 +1,249 @@
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+pyelftools 0.33
+973bdecda8c6bb8457c2291815cee1841cc58dba21137cbabccb92009069d10a  src/node115-bincode-container-codec/Cargo.toml
+3dcb8fd9608fba67f9e68fe6d4fd55178ffade32757dbb532bcd943828b0f64e  src/node115-bincode-container-codec/Cargo.lock
+ca7210c9c1251754ed268cb767bb7ae03a63fcee81b6dca93e2bdf9dfdd3c520  src/node115-bincode-container-codec/src/lib.rs
+2f4331153bcd82d96f46ee41c9866b92a8503db2315cad4f928ea6a1c2fdbb5e  src/node115-bincode-container-codec/tests/parent_storage.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+node115-re005-qc-inline-votes-2e3c2e0 0x2e3c2e0 0x2e3c6b9 f04a7240d0575b5db4d4b85b97e67bf0aa64a51133e5f7d0da08074c09e12b22 bincode_fork QC Decode with inline vote map normalization (0x2e3c2e0)
+0x2e3c4b0 e86bc04dff call 0x2318520
+0x2e3c4b5 488b4c2460 mov rcx, qword ptr [rsp + 0x60]
+0x2e3c4ba 488b442468 mov rax, qword ptr [rsp + 0x68]
+0x2e3c4bf 488b542470 mov rdx, qword ptr [rsp + 0x70]
+0x2e3c4c4 4883fa40 cmp rdx, 0x40
+0x2e3c4c8 0f86be000000 jbe 0x2e3c58c
+0x2e3c4ce 488d1452 lea rdx, [rdx + rdx*2]
+0x2e3c4d2 48c1e205 shl rdx, 5
+0x2e3c4d6 4801c2 add rdx, rax
+0x2e3c4d9 48890424 mov qword ptr [rsp], rax
+0x2e3c4dd 48894c2410 mov qword ptr [rsp + 0x10], rcx
+0x2e3c4e2 4889442408 mov qword ptr [rsp + 8], rax
+0x2e3c4e7 4889542418 mov qword ptr [rsp + 0x18], rdx
+0x2e3c4ec 488d7c2438 lea rdi, [rsp + 0x38]
+0x2e3c4f1 4889e6 mov rsi, rsp
+0x2e3c4f4 e8973756ff call 0x239fc90
+0x2e3c4f9 48b80100000000000080 movabs rax, 0x8000000000000001
+0x2e3c503 48ffc8 dec rax
+0x2e3c506 4889442430 mov qword ptr [rsp + 0x30], rax
+0x2e3c50b 31c0 xor eax, eax
+0x2e3c50d e9b3000000 jmp 0x2e3c5c5
+0x2e3c58c 48c744241000000000 mov qword ptr [rsp + 0x10], 0
+0x2e3c595 4889542418 mov qword ptr [rsp + 0x18], rdx
+0x2e3c59a 48890c24 mov qword ptr [rsp], rcx
+0x2e3c59e 4889442408 mov qword ptr [rsp + 8], rax
+0x2e3c5a3 4889e7 mov rdi, rsp
+0x2e3c5a6 31f6 xor esi, esi
+0x2e3c5a8 e8b34369ff call 0x24d0960
+0x2e3c5ad 0f100424 movups xmm0, xmmword ptr [rsp]
+0x2e3c5b1 0f104c2410 movups xmm1, xmmword ptr [rsp + 0x10]
+0x2e3c5b6 0f294c2440 movaps xmmword ptr [rsp + 0x40], xmm1
+0x2e3c5bb 0f29442430 movaps xmmword ptr [rsp + 0x30], xmm0
+0x2e3c5c0 0fb6442430 movzx eax, byte ptr [rsp + 0x30]
+0x2e3c5c5 0f10442431 movups xmm0, xmmword ptr [rsp + 0x31]
+0x2e3c5ca 0f104c2440 movups xmm1, xmmword ptr [rsp + 0x40]
+0x2e3c5cf 0f118c24af000000 movups xmmword ptr [rsp + 0xaf], xmm1
+0x2e3c5d7 0f298424a0000000 movaps xmmword ptr [rsp + 0xa0], xmm0
+0x2e3c5df 0f108424af000000 movups xmm0, xmmword ptr [rsp + 0xaf]
+0x2e3c5e7 0f1184248f000000 movups xmmword ptr [rsp + 0x8f], xmm0
+0x2e3c5ef 0f288424a0000000 movaps xmm0, xmmword ptr [rsp + 0xa0]
+0x2e3c5f7 0f29842480000000 movaps xmmword ptr [rsp + 0x80], xmm0
+0x2e3c5ff 0f1084248f000000 movups xmm0, xmmword ptr [rsp + 0x8f]
+0x2e3c607 0f114310 movups xmmword ptr [rbx + 0x10], xmm0
+0x2e3c60b 0f28842480000000 movaps xmm0, xmmword ptr [rsp + 0x80]
+0x2e3c613 0f114301 movups xmmword ptr [rbx + 1], xmm0
+0x2e3c617 0f288424d0000000 movaps xmm0, xmmword ptr [rsp + 0xd0]
+0x2e3c61f 0f288c24e0000000 movaps xmm1, xmmword ptr [rsp + 0xe0]
+0x2e3c627 0f114b58 movups xmmword ptr [rbx + 0x58], xmm1
+0x2e3c62b 0f114348 movups xmmword ptr [rbx + 0x48], xmm0
+0x2e3c62f 8803 mov byte ptr [rbx], al
+0x2e3c631 4c897b20 mov qword ptr [rbx + 0x20], r15
+node115-btl-24d0960 0x24d0960 0x24d0ad8 9b5dfe1b6e1f5baf8e51859e8bfd9846d21f877c75573f7d8a96560f3bc8e899 alloc (rustc-1.95.0-sysroot, layout monomorphization) alloc::collections::vec_deque::VecDeque<..>::shrink_to _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17hfa82c6f5087d5bc2E
+node115-coll-w12-239fc90 0x239fc90 0x239fe22 51f5800bf2879f6ad39332fa3c7db6281f00df5f90ce18d9d55444c73b6b3594 alloc (rustc-1.95.0-sysroot) _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h9c04bd8b797e3c56E
+dispatch [(0, True), (1, True), (63, True), (64, True), (65, False), (130, False)] rejected strict branch and changed limit
+entry 96 address offset 0 tail offset 24 map 32
+   Compiling node115-bincode-container-codec v0.1.0 (src/node115-bincode-container-codec)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.44s
+     Running unittests src/lib.rs (src/node115-bincode-container-codec/target/debug/deps/bincode_fork-2bc46620e1a20d42)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/header_start.rs (src/node115-bincode-container-codec/target/debug/deps/header_start-3d090b943d721398)
+
+running 4 tests
+test parent_error_preserves_found_and_suffix ... ok
+test signed_error_width_and_cursor ... ok
+test calendar_and_fraction_precede_parent ... ok
+test nonminimal_widths_all_cuts_and_budgets ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/parent_order.rs (src/node115-bincode-container-codec/target/debug/deps/parent_order-5bfbd1c39127432a)
+
+running 2 tests
+test adjacent_only_and_all_twenty_key_bytes ... ok
+test stable_wire_order_across_sort_dispatch ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/parent_prefix.rs (src/node115-bincode-container-codec/target/debug/deps/parent_prefix-f7d87e8f657a3784)
+
+running 2 tests
+test rejected_marker_in_every_word ... ok
+test certificate_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/parent_rows.rs (src/node115-bincode-container-codec/target/debug/deps/parent_rows-c06f8449d5bad9fe)
+
+running 4 tests
+test length_multiply_add_and_limit_are_distinct ... ok
+test zero_and_nonminimal_rows_in_timeout ... ok
+test errors_preserve_group_reservation ... ok
+test two_rows_every_cut_and_reservation_boundary ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/parent_storage.rs (src/node115-bincode-container-codec/target/debug/deps/parent_storage-81fcecf20d98bce1)
+
+running 1 test
+test distinct_count_controls_storage_and_wire_count_controls_budget ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/prefix_2cdc130.rs (src/node115-bincode-container-codec/target/debug/deps/prefix_2cdc130-e1ff645b61e26423)
+
+running 3 tests
+test corrupt_count_changes_error_at_nine_remaining_bytes ... ok
+test first_charge_overflow_leaves_input_and_counter_intact ... ok
+test every_cut_and_limit_for_two_words ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vec_decode.rs (src/node115-bincode-container-codec/target/debug/deps/vec_decode-4e32a1a2f3566654)
+
+running 10 tests
+test charge_is_refunded_per_element_and_recharged_by_the_element ... ok
+test empty_vector_reads_only_the_prefix ... ok
+test first_element_error_is_returned_unchanged ... ok
+test decodes_prefixed_elements_in_order ... ok
+test over_limit_charge_is_stored_before_it_is_rejected ... ok
+test overflowing_products_and_sums_leave_the_counter_alone ... ok
+test prefix_errors_come_from_the_length_decoder ... ok
+test refund_below_zero_panics - should panic ... ok
+test without_a_limit_a_huge_prefix_fails_on_the_first_missing_element ... ok
+test reservation_is_bounded_by_one_mebibyte ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zst_vec_decode.rs (src/node115-bincode-container-codec/target/debug/deps/zst_vec_decode-40704abee3404f4f)
+
+running 1 test
+test decode_vec_with_zero_sized_element_does_not_divide_by_zero ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bincode_fork
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-bincode-container-codec v0.1.0 (src/node115-bincode-container-codec)
+    Finished `release` profile [optimized] target(s) in 1.49s
+     Running unittests src/lib.rs (src/node115-bincode-container-codec/target/release/deps/bincode_fork-606f80388bd99f50)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/header_start.rs (src/node115-bincode-container-codec/target/release/deps/header_start-d830dffc0fd30c60)
+
+running 4 tests
+test calendar_and_fraction_precede_parent ... ok
+test signed_error_width_and_cursor ... ok
+test nonminimal_widths_all_cuts_and_budgets ... ok
+test parent_error_preserves_found_and_suffix ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/parent_order.rs (src/node115-bincode-container-codec/target/release/deps/parent_order-c12dd5b42b9d34be)
+
+running 2 tests
+test adjacent_only_and_all_twenty_key_bytes ... ok
+test stable_wire_order_across_sort_dispatch ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/parent_prefix.rs (src/node115-bincode-container-codec/target/release/deps/parent_prefix-f0bd406925c9355b)
+
+running 2 tests
+test rejected_marker_in_every_word ... ok
+test certificate_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/parent_rows.rs (src/node115-bincode-container-codec/target/release/deps/parent_rows-2fffc7219e62705f)
+
+running 4 tests
+test errors_preserve_group_reservation ... ok
+test zero_and_nonminimal_rows_in_timeout ... ok
+test length_multiply_add_and_limit_are_distinct ... ok
+test two_rows_every_cut_and_reservation_boundary ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/parent_storage.rs (src/node115-bincode-container-codec/target/release/deps/parent_storage-cfb31d2ac1612ef8)
+
+running 1 test
+test distinct_count_controls_storage_and_wire_count_controls_budget ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/prefix_2cdc130.rs (src/node115-bincode-container-codec/target/release/deps/prefix_2cdc130-00727a80c0867bdb)
+
+running 3 tests
+test corrupt_count_changes_error_at_nine_remaining_bytes ... ok
+test first_charge_overflow_leaves_input_and_counter_intact ... ok
+test every_cut_and_limit_for_two_words ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vec_decode.rs (src/node115-bincode-container-codec/target/release/deps/vec_decode-6d16e7817b3ac08c)
+
+running 10 tests
+test charge_is_refunded_per_element_and_recharged_by_the_element ... ok
+test decodes_prefixed_elements_in_order ... ok
+test first_element_error_is_returned_unchanged ... ok
+test empty_vector_reads_only_the_prefix ... ok
+test over_limit_charge_is_stored_before_it_is_rejected ... ok
+test overflowing_products_and_sums_leave_the_counter_alone ... ok
+test prefix_errors_come_from_the_length_decoder ... ok
+test refund_below_zero_panics - should panic ... ok
+test without_a_limit_a_huge_prefix_fails_on_the_first_missing_element ... ok
+test reservation_is_bounded_by_one_mebibyte ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/zst_vec_decode.rs (src/node115-bincode-container-codec/target/release/deps/zst_vec_decode-9e65ca9d2eec3c52)
+
+running 1 test
+test decode_vec_with_zero_sized_element_does_not_divide_by_zero ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bincode_fork
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
