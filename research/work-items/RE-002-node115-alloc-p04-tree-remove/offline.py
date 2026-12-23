@@ -31,23 +31,24 @@ run("python3", "-B", rel+"/rebuild.py", "--build", DIR/"probe")
 run("python3", "-B", rel+"/rebuild.py")
 run("python3", "-B", "-m", "unittest", "tests.test_node115_alloc_p04_tree_remove")
 
-print("== codegen-unit sweep: length of BTreeMap::remove for this row (node 630 bytes at 0x51d5130 and 0x51d5d20)")
+print("== codegen-unit sweep: length of BTreeMap::remove per row (node: c104 630 bytes at 0x51d5130 and 0x51d5d20; c168 444 bytes at 0x51d6870)")
 for units in (1, 2, 3, 4, 5, 6, 7, 8, 16):
     copy = DIR/f"cgu{units}"
     shutil.rmtree(copy, ignore_errors=True)
     shutil.copytree(HERE, copy, ignore=shutil.ignore_patterns("*.bin", "*.json", "*.log", "__pycache__"))
     toml = (copy/"Cargo.toml").read_text().replace("codegen-units = 6", f"codegen-units = {units}")
     (copy/"Cargo.toml").write_text(toml)
-    source = (copy/"src/bin/l1map_operations_c104.rs").read_text().replace("../../../", str(HERE.parent)+"/")
-    (copy/"src/bin/l1map_operations_c104.rs").write_text(source)
+    for bin_file in sorted((copy/"src/bin").glob("*.rs")):
+        bin_file.write_text(bin_file.read_text().replace("../../../", str(HERE.parent)+"/"))
     env = {**os.environ, "CARGO_TARGET_DIR": str(copy/"t"), "RUSTFLAGS": "-Csymbol-mangling-version=v0 -Csave-temps"}
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--bins"], cwd=copy, env=env, check=True,
                    capture_output=True)
-    sizes = set()
-    for obj in sorted((copy/"t/release/deps").glob("l1map_operations_c104-*.o")):
-        for line in subprocess.run(["nm", "-S", "--defined-only", obj], capture_output=True, text=True).stdout.splitlines():
-            f = line.split()
-            if len(f) == 4 and "8BTreeMapy" in f[3] and "tbEEAyj8_EE6remove" in f[3]:
-                sizes.add(int(f[1], 16))
-    print("codegen-units", units, "BTreeMap::remove", *sorted(sizes) or ["inlined"])
+    for row in ("c104", "c168"):
+        sizes = set()
+        for obj in sorted((copy/"t/release/deps").glob(f"l1map_operations_{row}-*.o")):
+            for line in subprocess.run(["nm", "-S", "--defined-only", obj], capture_output=True, text=True).stdout.splitlines():
+                f = line.split()
+                if len(f) == 4 and "8BTreeMapy" in f[3] and "E6remove" in f[3] and "OccupiedEntry" not in f[3]:
+                    sizes.add(int(f[1], 16))
+        print("codegen-units", units, row, "BTreeMap::remove", *sorted(sizes) or ["inlined"])
     shutil.rmtree(copy)
