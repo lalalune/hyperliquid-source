@@ -1,0 +1,32 @@
+RE-012 #3911 transport-08 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 2b780d0..2b782d5 139 instructions
+FDE 2b788e0..2b79e2e 1001 instructions
+FDE 477f8c0..4780322 603 instructions
+admit reachable (stop at transform) 361
+can reach transform 311
+R_X86_64_RELATIVE 64e7790 -> 477f8c0
+2b7892b 488b4320 mov rax, qword ptr [rbx + 0x20]
+2b7892f 48894328 mov qword ptr [rbx + 0x28], rax
+2b78c42 e889f4ffff call 0x2b780d0
+2b78ec4 e807f2ffff call 0x2b780d0
+2b79038 4589f6 mov r14d, r14d
+2b7903f 4c397328 cmp qword ptr [rbx + 0x28], r14
+2b79043 0f837d010000 jae 0x2b791c6
+2b791c6 4080fd01 cmp bpl, 1
+2b791ca 0f944350 sete byte ptr [rbx + 0x50]
+2b799f0 0f86ad000000 jbe 0x2b79aa3
+2b79aa3 807b5000 cmp byte ptr [rbx + 0x50], 0
+2b79aa7 0f8485000000 je 0x2b79b32
+2b79abd 488b4b28 mov rcx, qword ptr [rbx + 0x28]
+2b79ac1 488b7368 mov rsi, qword ptr [rbx + 0x68]
+2b79ac5 488b5370 mov rdx, qword ptr [rbx + 0x70]
+2b79ac9 488d7c2450 lea rdi, [rsp + 0x50]
+2b79ace ff15bcdc9603 call qword ptr [rip + 0x396dcbc]
+477f8d9 4883fa03 cmp rdx, 3
+477f8dd 0f86d7060000 jbe 0x477ffba
+477f8ee 448b2e mov r13d, dword ptr [rsi]
+477f8f9 4c39e9 cmp rcx, r13
+477f8fc 0f8277080000 jb 0x4780179
+rejected mutated load rcx, qword ptr [rbx + 0x30]
+rustc 1.95.0 (59807616e 2026-04-14)
+Rust vs static gate model 10752 {'outer': 3072, 'raw': 7650, 'decoded': 24, 'Limit': 6} mismatches 0
