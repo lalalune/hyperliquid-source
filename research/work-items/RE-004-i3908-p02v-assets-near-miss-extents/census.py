@@ -28,6 +28,7 @@ BUILDS = [
     {'dir': 'owner', 'bin': 'hl_i3908_p02t_bin', 'symbol': '6deploy11check_owner17h'},
     {'dir': 'ptoken', 'bin': 'hl_i3908_p02q_bin', 'symbol': '10pair_check5check17h'},
     {'dir': 'summarize', 'bin': 'hl_qa_bin', 'symbol': '9perp_meta9summarize17h'},
+    {'dir': 'aname', 'bin': 'hl_i3908_p02w_bin', 'symbol': '16parse_asset_name17h'},
     {'dir': 'spot', 'bin': 'hl_qa_bin', 'symbol': '9spot_meta9summarize17h'},
 ]
 SPECS = json.loads((HERE / 'specs.json').read_text())

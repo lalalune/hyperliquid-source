@@ -1,4 +1,4 @@
-RE-004 (#3908) assets-p02: five near-miss rebuilds registered as extent-mismatch comparisons
+RE-004 (#3908) assets-p02: six near-miss rebuilds registered as extent-mismatch comparisons
 
 Status: partial. None of these windows is byte-equal; each is registered in `comparison_mode: extent-mismatch`, which
 records both complete extents and no aligned-byte credit (tools/byte_progress.py).
@@ -10,6 +10,7 @@ records both complete extents and no aligned-byte credit (tools/byte_progress.py
 | 0x5a22c10..0x5a22ef0 | 736 | 749 | 55 | summarize |
 | 0x5a22910..0x5a22c0b | 763 | 780 | 60 | spot |
 | 0x46dfe20..0x46dff23 | 259 | 207 | 45 | ptoken |
+| 0x46aa760..0x46aab78 | 1048 | 1029 | 14 | aname (component foundation) |
 
 Numbers come from `python3 census.py` (capstone; branch targets, rip displacements and large constants masked); the
 committed run is offline.log.
@@ -31,10 +32,18 @@ Observations (from #115 disassembly):
   removes from a BTreeSet (0x3902c90); result kinds 0x1b / 0x1c. owners.tsv has no owner for it; assets is an inference from
   the spot pair/token data it reads. Its caller 0x3c07980 is unregistered.
 
+- 0x46aa760 (owners.tsv: lead component:foundation, rule inventory; registered under foundation): "PURR/USDC" -> Ok(0);
+  '@' prefix = spot, '#' prefix = outcome, else Err(tag 0x68, name.to_string()); rest.parse::<u64>(); spot and n == 0 -> err;
+  n.to_string() != rest -> err; spot needs n < 1e8; outcome gives n saturating_add 1e8 and checks >= 1e8. Result layout: u16 tag
+  at +0 (Ok niche 0x1a2 = 418), payload at +8. The u16 tag store needs a variant with a byte-sized field right after the tag
+  (otherwise rustc widens the tag to 8 bytes) and a niche-free payload variant (otherwise the String capacity niche is used).
+
 Known residuals (inferences from the diffs, not proved):
 - owner: #115 calls exchange_malloc (0x543bf40) out of line in the pair arm; the rebuild inlines it, which renames r14/r15.
 - summarize, spot: #115 merges the tag store and the +0x18 store into one exit block, so its two u64->f64 conversions stay
   scalar; the rebuild SLP-vectorizes them.
+- aname: #115 keeps the outcome compare (>= 1e8) after an open-coded saturating add (sub/jb/add/cmovae); the rebuild folds
+  it away, and the spot bound compiles to ja 1e8-1 instead of jae 1e8.
 - ptoken: #115 calls IndexMap::hash out of line (promoted .llvm. symbol); the rebuild inlines it.
 
 Reproduce: `python3 census.py --rebuild` (cargo +1.95.0, offline; vendored jemalloc/libc/cc from src/*/vendor through
