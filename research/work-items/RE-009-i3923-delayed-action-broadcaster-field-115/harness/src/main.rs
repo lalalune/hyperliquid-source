@@ -35,4 +35,5 @@ fn main() {
     let x = black_box(HBc { v0: mk(0), v1: mk(1), v2: mk(2), v3: mk(3), v4: mk(4), v5: mk(5), v6: mk(6), v7: mk(7) });
     let _ = black_box(w1(&x));
     let _ = black_box(w2(&x));
+    black_box(HBc::serialize::<&mut rmp_serde::Serializer<Vec<u8>>> as *const ());
 }

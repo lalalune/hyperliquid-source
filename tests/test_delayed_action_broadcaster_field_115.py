@@ -20,7 +20,7 @@ class DelayedActionBroadcasterField(unittest.TestCase):
         )
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(run.stdout.count("control rejected"), 6)
-        self.assertIn("action-wire: 1 windows, 383 bytes, 348 raw-equal, 0 differences", run.stdout)
+        self.assertIn("action-wire: 2 windows, 1156 bytes, 1088 raw-equal, 0 differences", run.stdout)
 
 
 if __name__ == "__main__":
