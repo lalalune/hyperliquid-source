@@ -1,10 +1,14 @@
-"""A pull request that changes only a test helper must run its importers.
+"""A pull request must run the tests its changes can break.
 
 The pull-request test selection in .github/workflows/verify.yml ran the
 changed test files plus the tests that load a changed tool. A changed
 helper under tests/ (pinned_tree.py and friends, imported by test files)
 matched neither rule, so such a pull request selected no tests at all
-and the breakage only surfaced in the full suite on main.
+and the breakage only surfaced in the full suite on main. The same held
+for a test that loads the changed module through another tool or helper
+(test_foundation_millis loads elf_index through foundation_millis, and
+test_decimal96 loads elf_index and fde_extents through decimal96), and
+for a change to the workflow or the Makefile itself.
 """
 import unittest
 from pathlib import Path
@@ -18,7 +22,29 @@ class VerifyWorkflowSelection(unittest.TestCase):
         # The caller-selection loop covers test helpers as well as tools,
         # and skips the test files themselves (already selected above).
         self.assertIn("'tools/*.py' 'tests/*.py'", workflow)
-        self.assertIn("case \"$tool\" in tests/test*.py) continue ;; esac", workflow)
+        self.assertIn("grep -v '^tests/test'", workflow)
+
+    def test_transitive_importers_are_followed(self):
+        workflow = (ROOT / ".github/workflows/verify.yml").read_text()
+        # Importers among tools and helpers join the queue until no new
+        # module appears, so indirect callers are selected too; the seen
+        # set keeps import cycles from looping forever.
+        self.assertIn('while [ -n "$queue" ]; do', workflow)
+        self.assertIn("tools/*.py tests/*.py", workflow)
+        self.assertIn('seen="$seen $queue"', workflow)
+
+    def test_workflow_and_makefile_changes_select_their_tests(self):
+        workflow = (ROOT / ".github/workflows/verify.yml").read_text()
+        self.assertIn(
+            "git diff --name-only HEAD^1 HEAD -- "
+            ".github/workflows/verify.yml Makefile",
+            workflow,
+        )
+        self.assertIn(
+            "echo tests/test_verify_workflow_selection_115.py >> changed.txt",
+            workflow,
+        )
+        self.assertIn("echo tests/test_run_tests.py >> changed.txt", workflow)
 
     def test_helpers_exist_to_be_selected(self):
         helpers = [
