@@ -217,6 +217,7 @@ pub mod uses {
         used::<stand_ins::Transactions>();
         used::<usize>();
         used::<Vec<u8>>();
+        used::<Record<usize, usize>>();
     }
 }
 

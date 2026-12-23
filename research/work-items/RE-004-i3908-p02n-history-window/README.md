@@ -45,8 +45,13 @@ These are qualitative results of scratch builds; they are not part of the replay
 - The pruning loop is `while len > 100 && front().is_some_and(|h| h.time + 300.0 < now) { pop_front() }`.
   Spellings with `front().unwrap()`, `[0]`, `match` or a copied time keep an extra 12-byte stack copy
   (8 lines differ, 16 bytes more frame).
-- The history type and a non-generic `push_hist` live in the upstream `l1` rlib (ThinLTO imports it), so
-  `VecDeque::grow` is the upstream instance called through the GOT.
+- The history type and a non-generic `push_hist` live in the upstream rlib `harness/base` (crate
+  `hl_i3908_p02n_l1`, ThinLTO imports it), so `VecDeque::grow` is the upstream instance called through the GOT.
+- The recorders are compiled in the executable crate in `harness/l1` (crate `hl_i3908_p02n_bin`). The context
+  lookup `first(&self.ctxs)` lives in `harness/l1/src/dex_registry/clearinghouses.rs` with its `unwrap` at
+  line 11, column 29, so the compiled panic Location names `l1/src/dex_registry/clearinghouses.rs:11:29`, the one
+  node #115 loads in both windows (`python3 tools/panic_locations_115.py` on this packet reports no missing location).
+  Moving the lookup there left both compiled bodies unchanged (`census.py --rebuild` in [offline.log](offline.log)).
 
 ## Modelling assumptions
 

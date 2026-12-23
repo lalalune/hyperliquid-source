@@ -1,38 +1,40 @@
-command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --write   (new snapshot, live registry 2026-12-23, adds pool-literal class)
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --write   (new snapshot, live registry 2026-12-23 ~08:40 UTC, adds linked-elsewhere from linked.tsv)
 base-instance 10 9072
-caller-only 78 57128
-callers-elsewhere 26 14641
+caller-only 65 51348
+callers-elsewhere 19 12580
 emulated-entry 1 3397
 inlined-into-other 2 32736
-lead 80 49704
+lead 65 41822
 lead-library 24 33459
-library-instance 33 44899
+library-instance 32 44382
+linked-elsewhere 4 3171
 other-source 15 93327
-owner-table 4 1775
+owner-table 3 1690
 pool-literal 2 5726
-registered 713 315440
+registered 717 318384
 source-path 28 161255
 type-strings 1 10812
-functions 1017 inventory matches
+functions 988 inventory matches
 registered since the snapshot: consensus 0 elsewhere 0
 consensus windows no longer registered to consensus: 0
 
 command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --self-test
 base-instance 10 9072
-caller-only 78 57128
-callers-elsewhere 26 14641
+caller-only 65 51348
+callers-elsewhere 19 12580
 emulated-entry 1 3397
 inlined-into-other 2 32736
-lead 80 49704
+lead 65 41822
 lead-library 24 33459
-library-instance 33 44899
+library-instance 32 44382
+linked-elsewhere 4 3171
 other-source 15 93327
-owner-table 4 1775
+owner-table 3 1690
 pool-literal 2 5726
-registered 713 315440
+registered 717 318384
 source-path 28 161255
 type-strings 1 10812
-functions 1017 inventory matches
+functions 988 inventory matches
 registered since the snapshot: consensus 0 elsewhere 0
 consensus windows no longer registered to consensus: 0
 variant names ConsensusError 0x25fbb90 46/46 registered callers 0x25ed1c0,0x25eeb10,0x2e21840
@@ -56,15 +58,15 @@ control consensus caller of inlined row rejected
 control lead caller unregistered rejected
 control owner table withheld rejected
 control emulation list withheld rejected
+control linked table withheld rejected
 control pool literals withheld rejected
 
 command (live registry, 2026-12-23): python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/generic_owners.py
 helper 0x14c37f0 registered as foundation
-callers 96 {'transport': 4, 'foundation': 88, 'storage': 3, 'unregistered': 1}
+callers 96 {'transport': 4, 'foundation': 89, 'storage': 3}
 
 command (live registry, 2026-12-23): python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/report.py
 section: owner-table rows (class, owner and rule from RE-001 owners.tsv.gz)
-0x2dfcf00 85 proved sysroot:core drop-slot
 0x5a5c3f0 395 proved sysroot:core drop-slot
 0x5a5c580 144 proved sysroot:core drop-slot
 0x5a5c610 1151 proved sysroot:core drop-slot
@@ -72,32 +74,25 @@ section: distinct first-party panic Locations and callers of inlined-into-other 
 0x2af0660 consensus 6 other 10 files base/src/lu.rs,node/src/consensus/server.rs,node/src/startup.rs callers 0x2aeaef0
 0x2cbbbe0 consensus 6 other 11 files node/src/consensus/server.rs,node/src/startup.rs callers 0x2cb6500
 section: callers-elsewhere rows and the live registered owner of each caller (dependency windows as dep)
-0x18a49a0 696 callers 0x187f1b0=dep,0x1968f20=storage
 0x26d4570 233 callers 0x26a1f70=foundation
 0x29f5860 1222 callers 0x2515db0=dep,0x2516070=dep,0x2518400=dep,0x251a000=dep
 0x29f7dd0 814 callers 0x2c7bc70=dep
 0x2daff70 281 callers 0x273bb10=info-api,0x273bd20=info-api
-0x2e6f390 490 callers 0x2e71ee0=dep,0x2e71fd0=dep
 0x3d5c680 814 callers 0x3c4ca70=dep
 0x4214250 549 callers 0x3d376b0=dep
 0x4214480 549 callers 0x3d2f030=dep
 0x4d6d890 828 callers 0x4e09ab0=node-runtime
 0x4d99670 965 callers 0x5a2d790=dep
-0x4f34aa0 148 callers 0x4fba210=node-runtime
 0x4f35690 194 callers 0x4f44670=dep
 0x4fbb4c0 362 callers 0x4f1e2d0=foundation
 0x4fbba00 949 callers 0x4f13fd0=foundation
 0x4fbbf50 1121 callers 0x4f11940=foundation,0x4f21110=foundation
 0x5347de0 504 callers 0x55cd8a0=assets,0x55cdd30=assets
 0x57d1630 521 callers 0x5b3e880=dep
-0x57e44e0 148 callers 0x4e49490=transport,0x57d8f30=dep
-0x57e7720 206 callers 0x4fca1c0=node-runtime
 0x5828a30 1355 callers 0x5b57860=storage
-0x5a45d00 195 callers 0x5a4bb50=node-runtime,0x5a4bf80=dep,0x5a4daa0=dep,0x5a90520=dep,0x5a99860=dep
 0x5a59b10 455 callers 0x59eae00=dep
 0x5b1b440 521 callers 0x5b6d600=dep
 0x5b2d070 343 callers 0x4d54eb0=foundation,0x4d56560=foundation
-0x5b5c430 178 callers 0x5b3ea20=action-wire
 section: emulated-entry rows (emulated.tsv, checked against the packet's verify.py constants and the FDE)
 0x2e07a00 0x2e08745 3397 RE-008-node115-vote-time-emulation callers 0x2e098e0=source-path,0x2e157c0=source-path
 section: pool-literal rows: the exclusive .rodata literal, its nearest literals on both sides and their users
@@ -107,3 +102,15 @@ section: pool-literal rows: the exclusive .rodata literal, its nearest literals 
 0x5a7c7d0 2992 literal 0x93b71a b'external_tx_forwarderext' callers 0x2af0660=inlined-into-other,0x2cbbbe0=inlined-into-other
    before 0x93b707 b'send_to_destinationexter' 0x5a7c4d0=registered
    after 0x93b741 b'tx_hash_to_seq_num inser' 0x5a7d380=source-path
+section: linked-elsewhere rows (linked.tsv): call site, its caller and class, crate, stated owner, linked symbol
+0x5954270 linked-elsewhere site 0x5959286 e9e6afffff in 0x5958ef0 registered net_utils transport RE-008-i3926-rpc-request-5958ef0 _ZN4core3ptr51drop_in_place$LT$net_utils..tcp..client..Client$GT$17h12d275cfa690a15bE
+0x5958200 not in set site 0x595905a e8a2f1ffff in 0x5958ef0 registered net_utils transport RE-008-i3926-rpc-request-5958ef0 _ZN4core3ptr219drop_in_place$LT$net_utils..tcp..asynchronous..FrameRead$LT$tokio..net..tcp..stream..TcpStream$GT$..read_bytes$LT$main..read..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h8d498d0e52531525E
+0x59587d0 not in set site 0x59591cd e8fff5ffff in 0x5958ef0 registered net_utils transport RE-008-i3926-rpc-request-5958ef0 _ZN4core3ptr98drop_in_place$LT$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$$GT$17h20dc5ecca13c4c39E
+0x5959dd0 not in set site 0x5959035 e8970d0000 in 0x5958ef0 registered net_utils transport RE-008-i3926-rpc-request-5958ef0 _ZN4core3ptr136drop_in_place$LT$net_utils..tcp..client..$LT$impl$u20$net_utils..tcp..asynchronous..Stream$GT$..connect..$u7b$$u7b$closure$u7d$$u7d$$GT$17habca4012193331fcE
+0x5b20230 not in set site 0x5b27eb2 e87a83ffff in 0x5b279e0 registered net_utils transport RE-008-i3926-rpc-call-5b279e0 _ZN4core3ptr51drop_in_place$LT$net_utils..tcp..client..Client$GT$17h12d275cfa690a15bE
+0x5b26c40 linked-elsewhere site 0x5b27b59 e8e3f0ffff in 0x5b279e0 registered net_utils transport RE-008-i3926-rpc-call-5b279e0 _ZN4core3ptr219drop_in_place$LT$net_utils..tcp..asynchronous..FrameRead$LT$tokio..net..tcp..stream..TcpStream$GT$..read_bytes$LT$main..read..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h8d498d0e52531525E
+0x5b270c0 linked-elsewhere site 0x5b27cd1 e8ebf3ffff in 0x5b279e0 registered net_utils transport RE-008-i3926-rpc-call-5b279e0 _ZN4core3ptr98drop_in_place$LT$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$$GT$17h20dc5ecca13c4c39E
+0x5b28d00 not in set site 0x5b27b40 e8bc110000 in 0x5b279e0 registered net_utils transport RE-008-i3926-rpc-call-5b279e0 _ZN4core3ptr136drop_in_place$LT$net_utils..tcp..client..$LT$impl$u20$net_utils..tcp..asynchronous..Stream$GT$..connect..$u7b$$u7b$closure$u7d$$u7d$$GT$17habca4012193331fcE
+0x5b9fda0 linked-elsewhere site 0x4d5458a e812b8e400 in 0x4d54540 registered alloc dependency:rust-alloc RE-008-node115-state-row-order _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hc5ff451cde84cf86E
+section: linked-elsewhere negative case: a probe-only crate name with no <crate>/src/ path in the image
+0x57e22a0 messages rejected: linked.tsv row 0x57e22a0 does not hold

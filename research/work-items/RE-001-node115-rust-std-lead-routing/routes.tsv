@@ -75,7 +75,7 @@ start	bytes	lead_rule	direct_callers	slot_refs	route	route_basis
 0x3f3bca0	449	callers-dependency	3	0	crate:rayon_core	all 3 owned callers within depth 4
 0x420e760	252	library-location	6	1	mixed	component:assets=3;component:dex-registry=3
 0x42119d0	2194	library-location	1	0	window:evm	all 1 owned callers within depth 4
-0x474a790	170	library-location	0	1	unresolved	no direct caller; 1 data slots
+0x474a790	170	library-location	0	1	crate:anyhow	all 1 owned callers within depth 4 (via vtable 0x6495008 referenced from 0x47472b0)
 0x4752e40	297	symbol-order	1	0	sysroot	callers stay in std, core or alloc within depth 4
 0x4f31440	366	callers-dependency	3	0	mixed	component:consensus=1;crate:rayon_core=2
 0x4f352c0	218	callers-dependency	1	0	component:foundation	all 1 owned callers within depth 4

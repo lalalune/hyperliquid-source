@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""RE-002 #11389: revm-interpreter 41.0.0 Interpreter::halt (0x432cd90) and control::return_inner (0x43354c0, 0x546bd10)
-of node 115, rebuilt from the RE-002-node115-revm-alloy-wave18-census harness with ruint 1.20.0, bytes 1.11.1 and
-smallvec 1.13.2 pinned (the z_vendor releases of node 115) and codegen-units = 2.
+"""RE-002 #11389: revm-interpreter 41.0.0 Interpreter::halt, host::sstore, control::return_inner (2 copies)
+and contract::call for CALL, CALLCODE, DELEGATECALL and STATICCALL (2 copies each) of node 115, rebuilt from the RE-002-node115-revm-alloy-wave18-census harness with ruint 1.20.0, bytes 1.11.1 and
+smallvec 1.13.2 pinned (the z_vendor releases of node 115), codegen-units = 2 and the revm features
+optional_block_gas_limit, optional_eip3607 and optional_no_base_fee (RE-002-i11389-revm-optional-cfg).
 
 --generate DEPS [DEPS2]  compare harness builds with the #115 FDE in TARGETS,
                          require identical bodies from all builds, write bodies.bin, records.json and the shard
 (no option)              recompute every result from bodies.bin and the target
 --rebuild DEPS           also require every recorded body in a fresh build
 --survey DEPS            control: for every target, the best same-name body of another build (any length)
+--journal DEPS           diagnostic: the JournalInner offset immediate of every 150-byte TSTORE body
 """
 import argparse
 import bisect
@@ -32,10 +34,23 @@ PREFIX = "node115-revm-ruint120-"
 SHARD = "research/byte-windows/dep-revm-ruint120.json"
 TARGETS = {
     0x432CD90: 'Interpreter$LT$IW$GT$4halt',
+    0x4331150: '4host6sstore',
     0x43354C0: '7control12return_inner',
     0x546BD10: '7control12return_inner',
+    0x4336FD0: '8contract4call',
+    0x4337320: '8contract4call',
+    0x4337680: '8contract4call',
+    0x43379D0: '8contract4call',
+    0x4337D80: '8contract4call',
+    0x43380E0: '8contract4call',
+    0x43384A0: '8contract4call',
+    0x4338860: '8contract4call',
+    0x4331640: '4host6tstore',
 }
-CRATE = {'revm_interpreter': 'revm-interpreter (41.0.0)'}
+OPCODE = {0x4336FD0: 'STATICCALL', 0x4337680: 'STATICCALL', 0x4337320: 'DELEGATECALL', 0x4337D80: 'DELEGATECALL',
+          0x43379D0: 'CALLCODE', 0x4338860: 'CALLCODE', 0x43380E0: 'CALL', 0x43384A0: 'CALL'}
+CRATE = {'revm_interpreter': 'revm-interpreter (41.0.0)', '_ZN5ruint': 'ruint (1.20.0)'}
+IDENTITY = {'revm_interpreter': 'vendored-crates:revm-interpreter', '_ZN5ruint': 'vendored-crates:ruint'}
 WIDTH4 = (2, 4, 9, 41, 42)
 
 
@@ -150,13 +165,19 @@ def owner(symbol):
     return next(c for k, c in CRATE.items() if k in symbol)
 
 
+def conflicts(fields, chosen):
+    stem = lambda s: re.sub(r'17h[0-9a-f]{16}E$', '', s)
+    known = {stem(s) for s in chosen}
+    return sum(1 for f in fields if f[3] not in chosen and stem(f[3]) in known)
+
+
 def generate(image, builds):
     found = [compiled(d) for d in builds]
     for other in found[1:]:
         require(set(other) == set(found[0]), 'the builds emit different bodies')
     rows, taken = found[0], occupied()
     ordered = sorted(rows.items(), key=lambda kv: sorted(kv[1])[0])
-    models, index, records, controls = [], {}, [], 0
+    models, index, records, controls, chosen = [], {}, [], 0, set()
     for start, stem in sorted(TARGETS.items()):
         end = image.fdes[start]
         require(not taken(start, end), 'already registered: %x' % start)
@@ -169,8 +190,14 @@ def generate(image, builds):
                 fits.append((body, fields, symbol))
             else:
                 controls += 1
-        require(len(fits) == 1, 'expected one fitting body for %x, got %d' % (start, len(fits)))
-        body, fields, symbol = fits[0]
+        # The inspector and plain instruction tables instantiate the same handler twice; those bodies are byte-identical
+        # and differ only in the hash of a relocation symbol, so they count as one fit (the first symbol is kept).
+        shapes = {(b, tuple((o, t, a, re.sub(r'17h[0-9a-f]{16}E$', '', s)) for o, t, a, s in f)) for b, f, _ in fits}
+        require(len(shapes) == 1, 'expected one fitting body for %x, got %d' % (start, len(shapes)))
+        # Among such twins keep the one whose relocation symbols agree with the symbols already chosen, so that
+        # one #115 address never maps to two hashes of the same function.
+        body, fields, symbol = min(fits, key=lambda x: (conflicts(x[1], chosen), x[2]))
+        chosen.update(f[3] for f in fields)
         if (body, fields) not in index:
             index[body, fields] = len(models)
             models.append(dict(symbol=symbol, body=body, fields=fields))
@@ -191,15 +218,17 @@ def windows(doc):
         m = doc['models'][r['model']]
         name = re.sub(r'17h[0-9a-f]{16}E$', '', m['symbol'])
         out.append(dict(id='%s%x' % (PREFIX, r['start']),
-                        label='%s %s' % (owner(m['symbol']), name),
+                        label='%s %s%s' % (owner(m['symbol']), name,
+                                              ' (%s)' % OPCODE[r['start']] if r['start'] in OPCODE else ''),
                         component='evm', dependency='vendored-crates',
-                        dependency_identity='vendored-crates:revm-interpreter', target='node115', start=r['start'], end=r['end'],
+                        dependency_identity=next(v for k, v in IDENTITY.items() if k in m['symbol']), target='node115', start=r['start'], end=r['end'],
                         target_body_sha256=r['target_sha256'],
                         source=dict(path=REL + '/bodies.bin', encoding='binary', offset=m['offset'], length=m['length'],
                                     body_sha256=m['body_sha256']),
                         source_kind='published-crate rebuild',
                         boundary_basis='Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build (codegen-units = 2) of unmodified revm 41.0.0 '
-                                       'with ruint 1.20.0, the only cached release that fits all 32 z_vendor/ruint panic locations of node 115',
+                                       'with ruint 1.20.0 (the only cached release that fits all 32 z_vendor/ruint panic locations of node 115) '
+                                       'and revm features optional_block_gas_limit, optional_eip3607, optional_no_base_fee',
                         evidence=REL + '/records.json',
                         relocations=dict(path=REL + '/records.json', pointer=['models', r['model'], 'relocations'])))
     return dict(schema_version=1, windows=out)
@@ -244,13 +273,28 @@ def survey(image, directory):
         print('%x %d bytes: qualified %s, raw-equal %d, closest body length %d' % ((start, len(code)) + best))
 
 
+def journal(image, directory):
+    """Diagnostic: the add immediate at +113 (add rsi, imm32 = offset of JournalInner in the host) of every TSTORE body."""
+    code = image.read(0x4331640, image.fdes[0x4331640])
+    print('node 4331640: %s, add rsi imm32 %#x' % (code[113:116].hex(), struct.unpack_from('<I', code, 116)[0]))
+    for path in sorted(Path(directory).glob('hl_node115_revm_w18_bin-*.rcgu.o')):
+        for symbol, body, _ in functions(path.read_bytes()):
+            if '4host6tstore' in symbol and len(body) == 150:
+                print('%s: %s, add rsi imm32 %#x' % (re.sub(r'\.llvm\.\d+', '', symbol), body[113:116].hex(),
+                                                  struct.unpack_from('<I', body, 116)[0]))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--generate', nargs='+')
     ap.add_argument('--rebuild')
     ap.add_argument('--survey')
+    ap.add_argument('--journal')
     a = ap.parse_args()
     image = Image()
+    if a.journal:
+        journal(image, a.journal)
+        return
     if a.survey:
         survey(image, a.survey)
         return

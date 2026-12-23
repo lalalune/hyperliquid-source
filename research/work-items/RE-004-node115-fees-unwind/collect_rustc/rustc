@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+# MIT. Stand-in for rustc on PATH: runs the next rustc on PATH unchanged and, when COLLECT is set,
+# copies the objects it wrote (-o FILE, *.o under --out-dir, *.rcgu.o next to -o FILE) into COLLECT.
+# With SAVE_TEMPS=1 it adds -C save-temps (keeps the post-LTO objects; codegen is unchanged).
+import glob, os, shutil, subprocess, sys, time
+here = os.path.dirname(os.path.realpath(__file__))
+real = next(os.path.join(d, "rustc") for d in os.environ["PATH"].split(os.pathsep)
+            if d and os.path.realpath(d) != here and os.access(os.path.join(d, "rustc"), os.X_OK))
+args = sys.argv[1:]
+if os.environ.get("SAVE_TEMPS") and "save-temps" not in " ".join(args):
+    args += ["-C", "save-temps"]
+t0 = time.time()
+r = subprocess.run([real] + args)
+dest = os.environ.get("COLLECT")
+if dest and r.returncode == 0:
+    os.makedirs(dest, exist_ok=True)
+    outs = []
+    for i, a in enumerate(args):
+        if a == "-o" and i + 1 < len(args):
+            outs.append(args[i + 1])
+            outs += [g for g in glob.glob(os.path.join(os.path.dirname(args[i + 1]) or ".", "*.rcgu.o"))
+                     if os.path.getmtime(g) >= t0 - 1]
+        if a == "--out-dir" and i + 1 < len(args):
+            outs += glob.glob(os.path.join(args[i + 1], "*.o"))
+        if a.startswith("--out-dir="):
+            outs += glob.glob(os.path.join(a[10:], "*.o"))
+    for o in outs:
+        if os.path.isfile(o):
+            shutil.copy(o, os.path.join(dest, "%d_%s.o" % (time.time_ns(), os.path.basename(o))))
+sys.exit(r.returncode)

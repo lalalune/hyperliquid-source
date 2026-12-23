@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Offline proof for the RE-008 signing writer edges, node #115 ELF VAs."""
+import re
 import argparse
 import hashlib
 import json
@@ -24,6 +25,10 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 FLAGS = ["rustc", "+1.95.0", "--target=x86_64-unknown-linux-gnu", "--edition=2021",
          "--crate-name", "cs_bincode_enc", "-Copt-level=3", "-Coverflow-checks=yes",
          "-Ccodegen-units=1", "-Cllvm-args=-inline-cold-callsite-threshold=90"]
+_SYSROOT = subprocess.check_output(["rustc", "+1.95.0", "--print", "sysroot"], text=True).strip()
+_COMMIT = re.search(r"commit-hash: (\S+)", subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True))[1]
+# With rust-src installed rustc names inlined std code by its local path; map it back to the /rustc/<commit> name of #115.
+REMAP = f"--remap-path-prefix={_SYSROOT}/lib/rustlib/src/rust=/rustc/{_COMMIT}"
 SOURCE = "z_forks/bincode-fork/src/enc/write.rs"
 LIB = ["--crate-type=rlib", "-Crelocation-model=pie", "-Clto=off", "--emit=obj",
        "-o", "writers.o", SOURCE]
@@ -174,7 +179,7 @@ def build(path):
     shutil.copyfile(HERE / "roots.rs", path / "roots.rs")
     (path / "thin").mkdir()
     for args in (LIB, THIN):
-        subprocess.run(FLAGS+args, cwd=path, check=True)
+        subprocess.run(FLAGS+[REMAP]+args, cwd=path, check=True)
     file, = (path / "thin").glob("cs_bincode_enc.cs_bincode_enc.*.o")
     return (path / "writers.o").read_bytes(), file.read_bytes()
 
