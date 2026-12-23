@@ -2,15 +2,33 @@
 //!
 //! This is not the original async future or a socket implementation. The caller
 //! supplies byte fragments and signals EOF explicitly; native scheduling,
-//! timeout, error payloads and allocator ABI remain outside this interface.
+//! wall-clock timing, error payloads and allocator ABI remain outside this interface.
 
 use node115_lz4_decode::{decode, DecodeError};
 use node115_tcp_frame_plan::{admit, decode_header, next_chunk, Plan, CHUNK_BYTES};
+
+/// One exact read. The exclusive body offset identifies the same timer
+/// across partial reads and a fresh timer for each subsequent chunk.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Deadline {
+    Header,
+    Body { end: u64 },
+}
+
+impl Deadline {
+    pub fn seconds(self) -> u64 {
+        match self {
+            Self::Header => 40,
+            Self::Body { .. } => 20,
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FrameError {
     OverLimit,
     EarlyEof,
+    Timeout(Deadline),
     Decode(DecodeError),
     Allocation,
     AlreadyTerminal,
@@ -65,6 +83,7 @@ enum State {
 /// next frame. This explicit local policy does not claim native connection reuse.
 pub struct FrameReader {
     maximum: u64,
+    time_header: bool,
     state: State,
     requested: u64,
     counts: DecodeCounts,
@@ -74,6 +93,7 @@ impl FrameReader {
     pub fn new(maximum: u64) -> Self {
         Self {
             maximum,
+            time_header: false,
             requested: 0,
             counts: DecodeCounts::default(),
             state: State::Header {
@@ -81,6 +101,41 @@ impl FrameReader {
                 used: 0,
             },
         }
+    }
+
+    /// Enable the optional header deadline for timer-aware polls.
+    pub fn with_header_timer(maximum: u64) -> Self {
+        Self {
+            time_header: true,
+            ..Self::new(maximum)
+        }
+    }
+
+    /// Supply all currently readable bytes followed by socket Pending.
+    /// The callback returns true for an elapsed timer. A ready read wins
+    /// before the timer is checked, including when it starts a new chunk.
+    /// Plain feed calls assume that all timers remain pending.
+    pub fn feed_with_timer(
+        &mut self,
+        input: &[u8],
+        elapsed: impl FnOnce(Deadline) -> bool,
+    ) -> Outcome {
+        let mut outcome = self.feed(input);
+        if outcome.status != Status::Pending {
+            return outcome;
+        }
+        let deadline = match self.state {
+            State::Header { .. } if self.time_header => Deadline::Header,
+            State::Body { .. } => Deadline::Body {
+                end: self.requested - 5,
+            },
+            _ => return outcome,
+        };
+        if elapsed(deadline) {
+            self.state = State::Terminal;
+            outcome.status = Status::Failed(FrameError::Timeout(deadline));
+        }
+        outcome
     }
 
     /// Total wire bytes requested for this frame, including unfinished reads.
