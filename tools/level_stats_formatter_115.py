@@ -42,6 +42,12 @@ The domain meaning of the levels is not claimed; only the formatting
 rule and the group-sum walk are.
 """
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 HEADER = "Level Files Size(MB)\n--------------------\n"
 
 FORMAT = "%3d %8d %8.0f\n"
@@ -60,11 +66,13 @@ def _exact(value, bits, name):
 
 
 def _wrap_signed(value):
+    _require_fields('_exact')
     value = _exact(value, 64, "value")
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
 def _signed32(value):
+    _require_fields('_exact')
     value = _exact(value, 32, "value")
     return value - (1 << 32) if value >= (1 << 31) else value
 
@@ -85,6 +93,7 @@ def _elements(group):
     # dict `elements` would be walked by its keys and a dict
     # `groups` read by integer key, neither of which is the
     # level array / element range the binary walks.
+    _require_fields('_exact_field')
     if type(group) is not dict:
         raise ValueError("group must be an exact dict")
     elements = _exact_field(group, "elements")
@@ -102,6 +111,7 @@ def leaf_sum(group):
     non-null run and stops at the first null. The result wraps at 64
     bits, exactly like the native add loop.
     """
+    _require_fields('_elements', '_exact', '_exact_field', '_wrap_signed')
     total = 0
     for element in _elements(group):
         if element is None:
@@ -115,11 +125,13 @@ def leaf_sum(group):
 
 def group_sum(group):
     """The wrapper 0x5f6c300: select a level's entry, then the leaf."""
+    _require_fields('leaf_sum')
     return leaf_sum(group)
 
 
 def level_line(index, group):
     """One "%3d %8d %8.0f\\n" line for level `index`."""
+    _require_fields('_MASK64', '_elements', '_signed32', 'group_sum')
     count = len(_elements(group))
     total = group_sum(group)
     size_mb = float(total & _MASK64) * (2.0 ** -20)
@@ -137,6 +149,7 @@ def format_levels(count, groups):
     the header alone. A missing group raises IndexError, mirroring
     the native code's unchecked array access without inventing data.
     """
+    _require_fields('HEADER', '_signed32', 'level_line')
     out = HEADER
     # mov 0x778(%r14),%edi; test %edi,%edi; jle -- the bound is a
     # signed 32-bit read, and the loop compares %ebx against it.

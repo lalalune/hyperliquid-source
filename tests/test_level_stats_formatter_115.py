@@ -14,6 +14,8 @@ from level_stats_formatter_115 import (
     leaf_sum,
     level_line,
 )
+import unittest
+import level_stats_formatter_115 as subject
 
 HEADER_TEXT = "Level Files Size(MB)\n--------------------\n"
 
@@ -181,6 +183,19 @@ def test_packet_checks():
                  "leaf_0x5da4de0.objdump"):
         assert (packet / name).exists()
 
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('HEADER', lambda: subject.format_levels(0, [])), ('_MASK64', lambda: subject.level_line(0, {'elements': []})), ('_exact', lambda: subject.leaf_sum({'elements': []})), ('_signed32', lambda: subject.format_levels(0, []))]
+        for field, call in cases:
+            saved = getattr(subject, field)
+            delattr(subject, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(subject, field, saved)
 
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
