@@ -48,7 +48,8 @@ impl Write for Request {
 type Blocks = Result<Vec<Client>, ClientBlocksError>;
 
 fn exchange(
-    addr: SocketAddrV4,
+    connect: impl FnOnce(Duration) -> io::Result<TcpStream>,
+    port: u16,
     first: u64,
     last: u64,
     deadline: Instant,
@@ -58,11 +59,10 @@ fn exchange(
         end_height: last,
     };
     let limit = req.response_limit();
-    let socket = TcpStream::connect_timeout(&addr.into(), remaining(deadline).map_err(rpc_error)?)
-        .map_err(rpc_error)?;
+    let socket = connect(remaining(deadline).map_err(rpc_error)?).map_err(rpc_error)?;
     let _ = socket.set_nodelay(true);
     let mut client = Request { socket, deadline };
-    write_bincode_frame(&mut client, req, addr.port()).map_err(rpc_error)?;
+    write_bincode_frame(&mut client, req, port).map_err(rpc_error)?;
     let (body, _) = read_frame(&mut client, limit, limit).map_err(rpc_error)?;
     super::decode_block_reply(&body, limit)
 }
@@ -77,7 +77,8 @@ pub fn query_client_blocks(
     end_round: u64,
 ) -> Result<Blocks, NodeError> {
     let deadline = Instant::now() + RPC_TIMEOUT;
-    match exchange(addr, start_round, end_round, deadline) {
+    let connect = |limit| TcpStream::connect_timeout(&addr.into(), limit);
+    match exchange(connect, addr.port(), start_round, end_round, deadline) {
         Err(_) if Instant::now() >= deadline => Err(timeout()),
         result => result?.ok_or_else(|| rpc_error("expected client blocks response")),
     }
@@ -91,8 +92,21 @@ pub fn query_bootstrap_blocks(
     last: u64,
     budget: Duration,
 ) -> Result<BootstrapReply, NodeError> {
+    let connect = |limit| TcpStream::connect_timeout(&addr.into(), limit);
+    query_bootstrap_blocks_with(connect, addr.port(), first, last, budget)
+}
+
+/// The same request on a socket that the caller connects, for a node that has
+/// to be known by its address. The argument is the time left to connect.
+pub fn query_bootstrap_blocks_with(
+    connect: impl FnOnce(Duration) -> io::Result<TcpStream>,
+    port: u16,
+    first: u64,
+    last: u64,
+    budget: Duration,
+) -> Result<BootstrapReply, NodeError> {
     let deadline = Instant::now() + budget.min(RPC_TIMEOUT);
-    match exchange(addr, first, last, deadline) {
+    match exchange(connect, port, first, last, deadline) {
         Ok(Some(Ok(rows))) => Ok(BootstrapReply::Blocks(rows)),
         Ok(Some(Err(_)) | None) => Ok(BootstrapReply::Rejected),
         Err(_) if Instant::now() >= deadline => {

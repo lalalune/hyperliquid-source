@@ -137,6 +137,8 @@ node115-entropy-provider = { path = "../node115-entropy-provider" }
 node115-overflow-event = { path = "../node115-overflow-event" }
 node115-read-admission = { path = "../node115-l1-block-number-precompile/admission" }
 node115-vaults-field-visitors = { path = "../node115-vaults-field-visitors" }
+# Dial peers from the address that this node listens on.
+socket2 = "=0.6.5"
 ntl_share_l1 = { path = "../node115-risk-ntl-share/l1" }
 
 [target.'cfg(target_os = "linux")'.dependencies]
@@ -153,10 +155,6 @@ fault-injection = []
 [[test]]
 name = "supervised_follower_fault"
 required-features = ["fault-injection"]
-
-[target.'cfg(target_os = "linux")'.dev-dependencies]
-# Bind separate IPv4 source addresses to exercise per-address admission.
-socket2 = "=0.6.5"
 
 [profile.release]
 opt-level = 3

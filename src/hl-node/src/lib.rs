@@ -28,6 +28,7 @@ pub mod l4_snapshot;
 mod ledgers;
 mod isolated_margin;
 pub mod leverage;
+pub mod live_stream;
 pub mod loopback_sync;
 pub mod multi_sig_users;
 mod modify;

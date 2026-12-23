@@ -7,7 +7,9 @@
 //! A state with stakes ([`nv_state`]) exchanges #115 `Client` records, checks
 //! their certificates against those stakes, and serves live streams on 4001. A
 //! state without them can check no certificate. It exchanges this engine's own
-//! blocks, which no #115 node understands, and does not open 4001.
+//! blocks, which no #115 node understands, and does not open 4001. A node that
+//! listens itself also follows one of its peers on 4001 ([`live_stream`]), and
+//! asks all of them in turn only while it has no stream.
 //!
 //! A peer first states its height and state root. Its blocks are kept only if
 //! replaying them gives that root. The replay runs beside the engine in use,
@@ -16,12 +18,10 @@
 use std::collections::BTreeMap;
 use std::fmt;
 use std::io::ErrorKind;
-use std::future::poll_fn;
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4, TcpListener, TcpStream};
-use std::pin::pin;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::RecvTimeoutError;
 use std::sync::{Arc, Mutex, RwLock};
-use std::task::{Context, Poll, Waker};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
@@ -32,23 +32,24 @@ use net_utils::{
 };
 use node_runtime::connections::{
     ConnectionRegistry, GossipListener, GossipNext, GossipPeerPolicy, GossipSnapshot,
-    ReplayConnections, ReplaySchedule,
 };
-use node_runtime::gossip_rpc::wire::ReplayPayload;
+use node_runtime::gossip_config::GossipStartup;
 use node_runtime::gossip_rpc::{GossipLimits, GossipRpc, REQUEST_LIMIT, verify_peer};
 use node_runtime::node_port::NodePort;
 use node_runtime::peer_sync::{
-    BlockSink, ConsensusHook, NvExecution, NvExecutionPublisher, NvProposers,
+    BlockSink, ConsensusHook, NvExecution, NvExecutionPublisher, NvProposers, ReplayInput,
 };
-use node115_base::time::utc_now;
 use node115_client_block_success::Client;
 
 use crate::client_block_sync::{
     MAX_UNCONFIRMED_CLIENTS, client_block_digest, client_block_round, client_parent_hash,
     client_parent_round, decode_client_blocks_reply_exact, encode_client_blocks_reply,
-    verify_client_batch_with_link,
+    ClientBlockSyncError, VerifiedClientBatch, verify_client_batch_with_link,
 };
-use crate::engine::{MAX_CHECKPOINT_BYTES, NodeEngine, StrictConsensusHook, format_hex_32};
+use crate::engine::{
+    BINARY_HARDFORK_VERSION, MAX_CHECKPOINT_BYTES, NodeEngine, StrictConsensusHook, format_hex_32,
+};
+use crate::live_stream::{LiveStream, Relay, Subscription, block_on, sleep};
 use crate::nv_state;
 use crate::peer_loopback::block_ranges;
 
@@ -58,7 +59,7 @@ const READ_TIMEOUT: Duration = Duration::from_secs(5);
 const MAX_CONNECTIONS: usize = 16;
 /// Requests and greetings are fixed records far below this size.
 const SMALL_MESSAGE: u64 = 4096;
-/// How often a live stream looks for newly verified blocks.
+/// How often a live stream looks whether its peer is still there.
 const STREAM_POLL: Duration = Duration::from_millis(100);
 /// Maximum consecutive empty `ClientBlocks` chunks tolerated across a timeout skip
 /// before refusing a hostile peer advertising an inflated `target_round`.
@@ -165,25 +166,9 @@ fn answer_greeting(mut stream: FramedTcpStream, engine: &SharedEngine) -> Result
     stream.send_bincode(reply).map_err(|e| e.to_string())
 }
 
-/// Poll a future whose steps block or are timers. Its peers are on loopback.
-fn block_on<T>(future: impl Future<Output = T>) -> T {
-    let mut future = pin!(future);
-    let mut context = Context::from_waker(Waker::noop());
-    loop {
-        match future.as_mut().poll(&mut context) {
-            Poll::Ready(value) => return value,
-            Poll::Pending => thread::sleep(Duration::from_millis(10)),
-        }
-    }
-}
-
 /// Dial the peer back on 4002 and 4001, as the #115 listener does before it
 /// admits a stream (`0x2ae0920`).
 fn dial_back(ip: Ipv4Addr) -> bool {
-    let sleep = |duration| {
-        let end = Instant::now() + duration;
-        poll_fn(move |_| if Instant::now() < end { Poll::Pending } else { Poll::Ready(()) })
-    };
     let checked = block_on(verify_peer(
         ip,
         async |addr| dial_addr(addr, SMALL_MESSAGE),
@@ -200,13 +185,13 @@ fn dial_back(ip: Ipv4Addr) -> bool {
 }
 
 /// Serve one connection to 4001. The greeting replies and limits are those of
-/// #115. An admitted stream gets each block that this node verifies from then
-/// on, in the bytes of the #115 relay (`0x5a63100`).
+/// #115. An admitted stream gets everything that `relay` is given from then on.
 fn serve_gossip(
     stream: TcpStream,
     ip: Ipv4Addr,
     connections: &Mutex<ConnectionRegistry>,
     engine: &SharedEngine,
+    relay: &Arc<Relay>,
     handshake: IpSemaphorePermit,
 ) -> Result<(), String> {
     let error = |e: &dyn fmt::Display| e.to_string();
@@ -215,58 +200,41 @@ fn serve_gossip(
     let mut stream = framed(stream, REQUEST_LIMIT).map_err(|e| error(&e))?;
     let locked = || connections.lock().unwrap_or_else(|e| e.into_inner());
     // A local rule: the first verified block shows that there is a quorum.
-    // The stream starts here and not after the reply, or it would miss a block
-    // that arrives in between.
-    let (verified, mut sent) = {
-        let engine = engine.read().unwrap();
-        (!engine.verified_clients().is_empty(), engine.latest_round())
-    };
+    let verified = !engine.read().unwrap().verified_clients().is_empty();
     locked().set_quorum(verified);
+    let mut subscription: Option<Subscription> = None;
     let mut listener =
         GossipListener::WithSharedRegistry { connections, policy: GossipPeerPolicy::Any };
     let lifetime = listener.handle_timeout();
     let session = listener
-        .serve_gossip_greeting(
+        .serve_gossip_greeting_with(
             &mut stream,
             dial_back,
             // No state is offered to peers. #115 answers the same without one.
             || GossipSnapshot::from_client_block(None),
             || unreachable!("this listener has a registry"),
+            |request| {
+                if !request.send_abci {
+                    subscription = Some(relay.register(ip, request.broadcast_group));
+                }
+            },
             started,
         )
         .map_err(|e| error(&e))?;
     drop(handshake);
     let Ok(session) = session else { return Ok(()) };
-    if session.next != GossipNext::Stream {
+    let (GossipNext::Stream, Some(subscription)) = (session.next, subscription) else {
         return Ok(());
-    }
-    // One table per stream: this stream has only itself to take turns with.
-    let mut relay = ReplayConnections::default();
-    relay.register(0, ip, session.request.broadcast_group, 0);
+    };
     let mut result = Ok(());
     while result.is_ok() && started.elapsed() < lifetime && still_open(&watch) {
-        let clients: Vec<Client> = {
-            let engine = engine.read().unwrap();
-            engine.verified_client_range(sent.saturating_add(1), u64::MAX).into_iter().cloned().collect()
-        };
-        for Client { block, attachments } in clients {
-            sent = client_block_round(&block.header.parent);
-            let payload =
-                ReplayPayload::Block { block: Box::new(block), attachments: Some(attachments) };
-            let mut failed = None;
-            let relayed = relay.relay(&payload, utc_now, ReplaySchedule::default, || 0, |_, (_, bytes)| {
-                failed = stream.send_bytes(bytes.as_bytes(), None, None).err();
-                failed.is_none()
-            });
-            result = match failed {
-                Some(e) => Err(error(&e)),
-                None => relayed.map_err(|e| format!("{e:?}")),
-            };
-            if result.is_err() {
-                break;
+        match subscription.messages.recv_timeout(STREAM_POLL) {
+            Ok(message) => {
+                result = stream.send_bytes(message.as_bytes(), None, None).map_err(|e| error(&e));
             }
+            Err(RecvTimeoutError::Timeout) => {}
+            Err(RecvTimeoutError::Disconnected) => break,
         }
-        thread::sleep(STREAM_POLL);
     }
     locked().disconnect_stream(ip, started);
     result
@@ -285,12 +253,16 @@ fn still_open(stream: &TcpStream) -> bool {
         }
 }
 
-/// Serve this node's blocks and state root on the #115 ports of `ip`.
-pub fn serve(ip: Ipv4Addr, engine: &SharedEngine) -> Result<(), String> {
+/// Serve this node's blocks and state root on the #115 ports of `ip`. The
+/// streams of 4001 get what the result is given.
+pub fn serve(ip: Ipv4Addr, engine: &SharedEngine) -> Result<Arc<Relay>, String> {
     if !ip.is_loopback() {
         return Err(format!("{ip} is not an IPv4 loopback address"));
     }
-    let has_stakes = nv_state::has_stakes(&engine.read().unwrap());
+    let (has_stakes, relay) = {
+        let engine = engine.read().unwrap();
+        (nv_state::has_stakes(&engine), Relay::new(engine.latest_round()))
+    };
     let connections = ConnectionRegistry::for_gossip(false);
     // The peers of 4001 are the ones that 4002 lists and knows.
     let peers = Arc::new(connections.gossip_rpc());
@@ -306,6 +278,7 @@ pub fn serve(ip: Ipv4Addr, engine: &SharedEngine) -> Result<(), String> {
         let engine = Arc::clone(engine);
         let rpc = (port == NodePort::GossipRpc).then(|| Arc::new(GossipLimits::default()));
         let (peers, connections) = (Arc::clone(&peers), Arc::clone(&connections));
+        let relay = Arc::clone(&relay);
         let slots = IpSemaphore::new("loopback_sync", MAX_CONNECTIONS, MAX_CONNECTIONS);
         thread::spawn(move || {
             loop {
@@ -325,9 +298,10 @@ pub fn serve(ip: Ipv4Addr, engine: &SharedEngine) -> Result<(), String> {
                 let engine = Arc::clone(&engine);
                 let rpc = rpc.clone();
                 let (peers, connections) = (Arc::clone(&peers), Arc::clone(&connections));
+                let relay = Arc::clone(&relay);
                 let _ = thread::Builder::new().spawn(move || {
                     if port == NodePort::Gossip {
-                        return serve_gossip(stream, peer, &connections, &engine, permit);
+                        return serve_gossip(stream, peer, &connections, &engine, &relay, permit);
                     }
                     let _permit = permit;
                     if let Some(limits) = rpc {
@@ -347,7 +321,7 @@ pub fn serve(ip: Ipv4Addr, engine: &SharedEngine) -> Result<(), String> {
             }
         });
     }
-    Ok(())
+    Ok(relay)
 }
 
 fn dial(ip: Ipv4Addr, port: NodePort, limit: u64) -> Result<FramedTcpStream, String> {
@@ -433,6 +407,12 @@ pub struct Follower {
     refused: BTreeMap<Ipv4Addr, (Claim, String)>,
     /// Follows `Client` records instead, when the state has stakes.
     quorum: Option<QcFollower>,
+    relay: Option<Arc<Relay>>,
+    live: Option<LiveStream>,
+    /// Blocks from the live stream after the last commit proof.
+    pending: Vec<Client>,
+    /// The last live stream whose peer was also asked for its state.
+    asked: u64,
 }
 
 impl Follower {
@@ -440,20 +420,56 @@ impl Follower {
     pub fn new(engine: SharedEngine, peers: Vec<Ipv4Addr>) -> Self {
         let peer_ports = peers.iter().copied().map(ClientBlocksPeer::standard).collect();
         let quorum = QcFollower::from_state(&engine, peer_ports);
-        Self { engine, peers, reported: BTreeMap::new(), refused: BTreeMap::new(), quorum }
+        Self {
+            engine,
+            peers,
+            reported: BTreeMap::new(),
+            refused: BTreeMap::new(),
+            quorum,
+            relay: None,
+            live: None,
+            pending: Vec::new(),
+            asked: 0,
+        }
+    }
+
+    /// Pass new blocks on to `relay`, the one of [`serve`] on `ip`, and follow
+    /// one of the peers in `config` on 4001. A state without stakes has no 4001.
+    pub fn follow_live(&mut self, ip: Ipv4Addr, relay: Arc<Relay>, config: GossipStartup) {
+        let Some(quorum) = &self.quorum else { return };
+        let (pair, round) = {
+            let engine = self.engine.read().unwrap();
+            ([BINARY_HARDFORK_VERSION, engine.epochs().history.anchor], engine.latest_round())
+        };
+        let execution = Arc::clone(&quorum.consensus);
+        self.live = Some(LiveStream::start(ip, config, pair, round, execution));
+        self.relay = Some(relay);
     }
 
     /// Ask every peer once. Failures are reported and retried on the next call.
     /// An error means that the live store could not follow a stored checkpoint.
+    ///
+    /// A peer with a live stream is asked once for each stream, and the others
+    /// are not: a stream brings nothing until there is a new block, and its peer
+    /// may be ahead when it opens.
     pub fn poll(&mut self) -> Result<(), String> {
-        for ip in self.peers.clone() {
+        let (stream, live) = self.live.as_ref().map_or((0, None), LiveStream::current);
+        let peers = match live {
+            Some(_) if stream == self.asked => return Ok(()),
+            Some(ip) => vec![ip],
+            None => self.peers.clone(),
+        };
+        self.asked = if live.is_some() { stream } else { self.asked };
+        for ip in peers {
+            let opened = self.live.as_ref().is_some_and(|live| live.current().1.is_some());
+            if live.is_none() && opened {
+                break;
+            }
             let state = match &mut self.quorum {
                 None => self.sync_from(ip)?,
                 Some(quorum) => {
                     let state = quorum.sync_from(ClientBlocksPeer::standard(ip))?;
-                    if let Some((height, root)) = quorum.synced.take() {
-                        println!("synced to height={height} abci_root={} from {ip}", format_hex_32(&root));
-                    }
+                    self.after_blocks(ip)?;
                     state
                 }
             };
@@ -463,6 +479,76 @@ impl Follower {
             }
         }
         Ok(())
+    }
+
+    /// Report and relay the blocks that were just applied, if any.
+    fn after_blocks(&mut self, ip: Ipv4Addr) -> Result<(), String> {
+        let Some((height, root)) = self.quorum.as_mut().and_then(|quorum| quorum.synced.take())
+        else {
+            return Ok(());
+        };
+        println!("synced to height={height} abci_root={} from {ip}", format_hex_32(&root));
+        let Some(relay) = &self.relay else { return Ok(()) };
+        let engine = self.engine.read().unwrap();
+        engine.verified_clients().values().try_for_each(|client| relay.block(client))
+    }
+
+    /// Take what the live stream brings for `duration`.
+    pub fn wait(&mut self, duration: Duration) -> Result<(), String> {
+        let end = Instant::now() + duration;
+        while let Some(live) = &mut self.live {
+            let left = end.saturating_duration_since(Instant::now());
+            match live.inbox.recv_timeout(left) {
+                Ok(input) => self.receive(input)?,
+                Err(RecvTimeoutError::Timeout) => return Ok(()),
+                Err(RecvTimeoutError::Disconnected) => self.live = None,
+            }
+        }
+        thread::sleep(end.saturating_duration_since(Instant::now()));
+        Ok(())
+    }
+
+    /// Relay the input and all that has arrived since, and then apply the blocks
+    /// up to the last commit proof. #115 also relays a block before it applies
+    /// it (`0x5a6e1e0`), but applies each one before it reads the next.
+    fn receive(&mut self, first: ReplayInput) -> Result<(), String> {
+        let (Some(live), Some(relay), Some(quorum)) =
+            (&mut self.live, &self.relay, &mut self.quorum)
+        else {
+            return Ok(());
+        };
+        let ip = live.current().1;
+        let mut next = Some(first);
+        while let Some(input) = next.take() {
+            match input {
+                ReplayInput::Tx(bytes) => relay.transaction(bytes.as_bytes())?,
+                ReplayInput::Block(client) => {
+                    relay.block(&client)?;
+                    self.pending.push(*client);
+                }
+            }
+            if self.pending.len() < MAX_UNCONFIRMED_CLIENTS && live.inbox.pending() > 0 {
+                next = live.inbox.blocking_recv();
+            }
+        }
+        // The first blocks may be known from an answer to `poll`.
+        let own = self.engine.read().unwrap().latest_round();
+        self.pending.retain(|client| client_block_round(&client.block.header.parent) > own);
+        let proof = |client: &Client| client.block.commit_proof.is_some();
+        let Some(last) = self.pending.iter().rposition(proof) else {
+            return Ok(());
+        };
+        let clients = self.pending.drain(..=last).collect();
+        match quorum.execute(clients, None)? {
+            Ok(()) => self.after_blocks(ip.unwrap_or(Ipv4Addr::UNSPECIFIED)),
+            Err(Refusal::Blocks(error) | Refusal::Storage(error)) => {
+                // The next block of the stream could not follow. Peers are
+                // asked in turn again.
+                eprintln!("live stream stopped: cannot apply its blocks: {error}");
+                (self.live, self.pending) = (None, Vec::new());
+                Ok(())
+            }
+        }
     }
 
     fn sync_from(&mut self, ip: Ipv4Addr) -> Result<String, String> {
@@ -774,6 +860,20 @@ pub fn fetch_verified_client_blocks(
     expected_parent_hash: Option<[u8; 32]>,
     consensus: &NvExecution<NvProposers>,
 ) -> Result<Vec<Client>, FetchClientBlocksError> {
+    fetch_client_blocks(addr, own_round, target_round, expected_parent_hash, |batch, round, hash| {
+        verify_client_batch_with_link(batch, round, hash, consensus)
+    })
+}
+
+/// `verify` gets each batch that ends with a commit proof, with the round and
+/// digest of the block before it.
+fn fetch_client_blocks(
+    addr: SocketAddrV4,
+    own_round: u64,
+    target_round: u64,
+    expected_parent_hash: Option<[u8; 32]>,
+    verify: impl Fn(&[Client], u64, Option<[u8; 32]>) -> Result<VerifiedClientBatch, ClientBlockSyncError>,
+) -> Result<Vec<Client>, FetchClientBlocksError> {
     if target_round <= own_round {
         return Err(FetchClientBlocksError::Refused(format!(
             "target round {target_round} must exceed own round {own_round}"
@@ -870,11 +970,10 @@ pub fn fetch_verified_client_blocks(
                 }
                 continue;
             }
-            let verified = verify_client_batch_with_link(
+            let verified = verify(
                 &clients[batch_start_idx..],
                 batch_parent_round,
                 batch_parent_hash,
-                consensus,
             )
             .map_err(|e| FetchClientBlocksError::Refused(e.to_string()))?;
             batch_start_idx = clients.len();
@@ -1017,30 +1116,47 @@ impl QcFollower {
 
         // Pre-execution decode + full #115 QC & CommitProof verification runs
         // BEFORE constructing a detached engine or applying a single block.
-        let clients = {
-            let consensus = self
-                .consensus
-                .lock()
-                .unwrap_or_else(|poison| poison.into_inner());
-            match fetch_verified_client_blocks(
-                peer.gossip_rpc,
-                own_round,
-                target_round,
-                own_digest,
-                &consensus,
-            ) {
-                Ok(clients) => clients,
-                Err(FetchClientBlocksError::Transport(error)) => {
-                    return Ok(format!("unavailable: {error}"));
-                }
-                Err(FetchClientBlocksError::Refused(error)) => {
-                    let state = format!("refused: {error}");
-                    self.refused.insert(peer, (claim, state.clone()));
-                    return Ok(state);
-                }
+        // The lock is not held while the peer is read: a live stream needs it.
+        let consensus = &self.consensus;
+        let fetched = fetch_client_blocks(
+            peer.gossip_rpc,
+            own_round,
+            target_round,
+            own_digest,
+            |batch, round, hash| {
+                let consensus = consensus.lock().unwrap_or_else(|poison| poison.into_inner());
+                verify_client_batch_with_link(batch, round, hash, &consensus)
+            },
+        );
+        let clients = match fetched {
+            Ok(clients) => clients,
+            Err(FetchClientBlocksError::Transport(error)) => {
+                return Ok(format!("unavailable: {error}"));
+            }
+            Err(FetchClientBlocksError::Refused(error)) => {
+                let state = format!("refused: {error}");
+                self.refused.insert(peer, (claim, state.clone()));
+                return Ok(state);
             }
         };
+        match self.execute(clients, Some((target_height, target_root)))? {
+            Ok(()) => Ok("in sync".into()),
+            Err(Refusal::Blocks(error)) => {
+                let state = format!("refused: {error}");
+                self.refused.insert(peer, (claim, state.clone()));
+                Ok(state)
+            }
+            Err(Refusal::Storage(error)) => Ok(format!("checkpoint failed: {error}")),
+        }
+    }
 
+    /// Verify and replay `clients` beside the running engine, store the result
+    /// and switch to it. It must have the claimed height and state root, if any.
+    fn execute(
+        &mut self,
+        clients: Vec<Client>,
+        claim: Option<Claim>,
+    ) -> Result<Result<(), Refusal>, String> {
         let detached = self.engine.read().unwrap().detached();
         let replayed = detached
             .map_err(|e| Refusal::Storage(e.to_string()))
@@ -1051,42 +1167,38 @@ impl QcFollower {
                     .unwrap_or_else(|poison| poison.into_inner());
                 next.apply_verified_clients(clients, &consensus)
                     .map_err(|e| Refusal::Blocks(e.to_string()))?;
-                if next.latest_height() != target_height {
-                    return Err(Refusal::Blocks(format!(
-                        "blocks give height {}, not the stated {target_height}",
-                        next.latest_height()
-                    )));
-                }
-                if next.abci_state_root() != target_root {
-                    return Err(Refusal::Blocks(format!(
-                        "blocks give state root {}, not the stated {}",
-                        next.abci_state_root_hex(),
-                        format_hex_32(&target_root)
-                    )));
+                drop(consensus);
+                if let Some((height, root)) = claim {
+                    if next.latest_height() != height {
+                        return Err(Refusal::Blocks(format!(
+                            "blocks give height {}, not the stated {height}",
+                            next.latest_height()
+                        )));
+                    }
+                    if next.abci_state_root() != root {
+                        return Err(Refusal::Blocks(format!(
+                            "blocks give state root {}, not the stated {}",
+                            next.abci_state_root_hex(),
+                            format_hex_32(&root)
+                        )));
+                    }
                 }
                 next.persist_checkpoint()
                     .map_err(|e| Refusal::Storage(e.to_string()))?;
                 Ok(next)
             });
-
-        match replayed {
-            Ok(next) => {
-                let mut engine = self.engine.write().unwrap();
-                engine.adopt(next).map_err(|e| format!("cannot update the live store: {e}"))?;
-                if let Some(publisher) = &mut self.publisher {
-                    let mut execution =
-                        self.consensus.lock().unwrap_or_else(|poison| poison.into_inner());
-                    nv_state::publish(&engine, publisher, &mut execution);
-                }
-                self.synced = Some((target_height, target_root));
-                Ok("in sync".into())
-            }
-            Err(Refusal::Blocks(error)) => {
-                let state = format!("refused: {error}");
-                self.refused.insert(peer, (claim, state.clone()));
-                Ok(state)
-            }
-            Err(Refusal::Storage(error)) => Ok(format!("checkpoint failed: {error}")),
+        let next = match replayed {
+            Ok(next) => next,
+            Err(refusal) => return Ok(Err(refusal)),
+        };
+        let mut engine = self.engine.write().unwrap();
+        engine.adopt(next).map_err(|e| format!("cannot update the live store: {e}"))?;
+        if let Some(publisher) = &mut self.publisher {
+            let mut execution =
+                self.consensus.lock().unwrap_or_else(|poison| poison.into_inner());
+            nv_state::publish(&engine, publisher, &mut execution);
         }
+        self.synced = Some((engine.latest_height(), engine.abci_state_root()));
+        Ok(Ok(()))
     }
 }
