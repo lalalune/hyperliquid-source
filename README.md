@@ -49,7 +49,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 45 of 102 | **44%** |
-| Node code matched | 20.7 of 25.2 MB | **82%** |
+| Node code matched | 20.7 of 25.3 MB | **82%** |
 | All code matched, including libraries | 70.4 of 83.7 MB | 84% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
@@ -57,7 +57,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 
 The low end counts only milestones with evidence for their full scope. The high end is the share of
 known node code with a matching rebuild. Code counts as matched when it equals the original after
-masking linked addresses. Another 8.8 MB is not yet assigned to a module or a matched library.
+masking linked addresses. Another 8.7 MB is not yet assigned to a module or a matched library.
 
 ## Progress by module
 
@@ -65,26 +65,26 @@ masking linked addresses. Another 8.8 MB is not yet assigned to a module or a ma
 | --- | ---: | ---: | ---: |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **100%** | 192 of 192 | 101 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 45 of 45 | 37 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **89%** | 6,258 of 6,628 | 5,385 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **88%** | 4,382 of 4,593 | 4,733 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **88%** | 876 of 917 | 939 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **89%** | 6,258 of 6,627 | 5,384 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **88%** | 4,377 of 4,588 | 4,732 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **88%** | 877 of 918 | 940 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **84%** | 402 of 427 | 463 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 668 of 694 | 1,114 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **83%** | 129 of 149 | 118 KB |
-| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **82%** | 542 of 576 | 897 KB |
+| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **83%** | 552 of 586 | 930 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **82%** | 669 of 721 | 816 KB |
-| [HyperEVM execution](docs/COMPONENTS.md#evm) | **82%** | 583 of 633 | 1,161 KB |
+| [HyperEVM execution](docs/COMPONENTS.md#evm) | **82%** | 584 of 634 | 1,163 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **82%** | 241 of 267 | 364 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **79%** | 322 of 357 | 384 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **77%** | 232 of 249 | 157 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **74%** | 1,406 of 1,542 | 2,258 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **74%** | 1,413 of 1,548 | 2,260 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **73%** | 2,319 of 2,437 | 1,185 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **73%** | 669 of 776 | 988 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **71%** | 846 of 944 | 734 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **72%** | 849 of 947 | 738 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **65%** | 158 of 175 | 279 KB |
-| [Info API](docs/COMPONENTS.md#info-api) | **54%** | 556 of 647 | 470 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **50%** | 950 of 1,245 | 2,655 KB |
-| [Consensus](docs/COMPONENTS.md#consensus) | **49%** | 717 of 794 | 629 KB |
+| [Info API](docs/COMPONENTS.md#info-api) | **51%** | 556 of 656 | 494 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **50%** | 952 of 1,247 | 2,656 KB |
+| [Consensus](docs/COMPONENTS.md#consensus) | **49%** | 712 of 789 | 627 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **31%** | 694 of 930 | 1,279 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
