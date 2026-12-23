@@ -1,0 +1,338 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": {
+  "out": [
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Cembed-bitcode=yes",
+    "--out-dir=out",
+    "-Ccodegen-units=4",
+    "-Clto=thin",
+    "--crate-type=bin",
+    "--crate-name=main",
+    "-Csave-temps",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+    "main.rs"
+   ]
+  ]
+ },
+ "source_sha256": {
+  "main.rs": "9087ca50246fb89f7a97c6201286e60658049f284d36cc50dd46637abcfd65e5"
+ },
+ "got": {
+  "0x64dfdb8": "0x5ce86d0",
+  "0x64dfdc8": "0x5ce8da0",
+  "0x64e71e0": "0x5cfe3a0",
+  "0x64df4c0": "0x1680cab"
+ },
+ "control": {
+  "edit": [
+   "main.rs",
+   "*p.add(0x188) == 3",
+   "*p.add(0x190) == 3"
+  ],
+  "mutated_size": 313,
+  "target_size": 313
+ },
+ "records": [
+  {
+   "start": 44643344,
+   "end": 44643657,
+   "role": "drop_in_place of an async state machine (state +0xe8; 3: tokio Readiness drop at +0x160 and waker at +0x178; 4: two-variant Arc enum at +0x110, timer-entry drop at +0x120, handle call at +0xf0)",
+   "symbol": "drop_2a93410",
+   "source_body_sha256": "0475d08dc363b05cf71e2f0d40889cff12c68097eb10562679a15cac58c37eaa",
+   "target_body_sha256": "13d55a74c55405ac5cb4252621597ecb4e7b40b7cd26efb0d94b04afd1355f18",
+   "prediction_sha256": "13d55a74c55405ac5cb4252621597ecb4e7b40b7cd26efb0d94b04afd1355f18",
+   "comparison": {
+    "bytes": 313,
+    "raw_equal_bytes": 279,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 277,
+    "equal_non_relocation_bytes": 277,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     81,
+     82,
+     83,
+     84,
+     141,
+     142,
+     143,
+     144,
+     193,
+     194,
+     195,
+     196,
+     205,
+     206,
+     207,
+     257,
+     258,
+     259,
+     260,
+     272,
+     273,
+     274,
+     280,
+     281,
+     282,
+     283,
+     303,
+     304,
+     305,
+     306,
+     309,
+     310,
+     311,
+     312
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 81,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 141,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 193,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 205,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 257,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 272,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 280,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 303,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 309,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "arc_drop_slow_b",
+     "destination": 105774536
+    },
+    {
+     "role": "readiness_drop",
+     "destination": 105804256
+    },
+    {
+     "role": "arc_drop_slow_a",
+     "destination": 105774520
+    },
+    {
+     "role": "drop_2abc7e0",
+     "destination": 44812256
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "drop_2abc7e0",
+     "destination": 44812256
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "source_offset": 0,
+   "build": "out"
+  },
+  {
+   "start": 94610272,
+   "end": 94610585,
+   "role": "drop_in_place of an async state machine (state +0xe8; 3: tokio Readiness drop at +0x160 and waker at +0x178; 4: two-variant Arc enum at +0x110, timer-entry drop at +0x120, handle call at +0xf0)",
+   "symbol": "drop_5a3a360",
+   "source_body_sha256": "0475d08dc363b05cf71e2f0d40889cff12c68097eb10562679a15cac58c37eaa",
+   "target_body_sha256": "7fae6bee8fbeeaa43ae213766d395b39080dbdb59fd9973fb27b4b9826d906ed",
+   "prediction_sha256": "7fae6bee8fbeeaa43ae213766d395b39080dbdb59fd9973fb27b4b9826d906ed",
+   "comparison": {
+    "bytes": 313,
+    "raw_equal_bytes": 286,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 277,
+    "equal_non_relocation_bytes": 277,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     81,
+     82,
+     83,
+     141,
+     142,
+     143,
+     193,
+     194,
+     195,
+     205,
+     206,
+     207,
+     257,
+     258,
+     259,
+     272,
+     273,
+     274,
+     280,
+     281,
+     282,
+     303,
+     304,
+     305,
+     309,
+     310,
+     311
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 81,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 141,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 193,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 205,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 257,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 272,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 280,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 303,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 309,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "arc_drop_slow_b",
+     "destination": 105774536
+    },
+    {
+     "role": "readiness_drop",
+     "destination": 105804256
+    },
+    {
+     "role": "arc_drop_slow_a",
+     "destination": 105774520
+    },
+    {
+     "role": "drop_5a52490",
+     "destination": 94708880
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "drop_5a52490",
+     "destination": 94708880
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "source_offset": 313,
+   "build": "out"
+  }
+ ]
+}
