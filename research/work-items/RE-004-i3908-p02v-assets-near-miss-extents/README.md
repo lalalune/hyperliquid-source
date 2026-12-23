@@ -1,4 +1,4 @@
-RE-004 (#3908) assets-p02: six near-miss rebuilds registered as extent-mismatch comparisons
+RE-004 (#3908) assets-p02: seven near-miss rebuilds registered as extent-mismatch comparisons
 
 Status: partial. None of these windows is byte-equal; each is registered in `comparison_mode: extent-mismatch`, which
 records both complete extents and no aligned-byte credit (tools/byte_progress.py).
@@ -11,6 +11,7 @@ records both complete extents and no aligned-byte credit (tools/byte_progress.py
 | 0x5a22910..0x5a22c0b | 763 | 780 | 60 | spot |
 | 0x46dfe20..0x46dff23 | 259 | 207 | 45 | ptoken |
 | 0x46aa760..0x46aab78 | 1048 | 1029 | 14 | aname (component foundation) |
+| 0x46afc60..0x46b0339 | 1753 | 1751 | 44 | rareq (component action-wire) |
 
 Numbers come from `python3 census.py` (capstone; branch targets, rip displacements and large constants masked); the
 committed run is offline.log.
@@ -38,6 +39,16 @@ Observations (from #115 disassembly):
   at +0 (Ok niche 0x1a2 = 418), payload at +8. The u16 tag store needs a variant with a byte-sized field right after the tag
   (otherwise rustc widens the tag to 8 bytes) and a niche-free payload variant (otherwise the String capacity niche is used).
 
+- 0x46afc60 (owners.tsv: lead crate:serde, rule callers-dependency; its only caller is serialize_field::<RegisterAssetRequest2>
+  0x4678940, called from Serialize for Hip3DeployAction 0x36a77e0 and its copy 0x36a9460): serde-derive Serialize of the
+  first-party payload RegisterAssetRequest2 into serde ContentSerializer with the rmp_serde::encode::Error type (Ok niche
+  word 0x8000000000000004; a Vec of five 80-byte (&str, Content) entries, 400 bytes). Struct name RegisterAssetRequest2 (21 B);
+  fields coin (+0, NewtypeStruct UnvalidatedString around serialize_newtype_struct::<String> with name UnvalidatedCollection, 0x45a2dd0),
+  szDecimals (+0x35, U8), oraclePx (+0x18, NewtypeStruct Unvalidated around 0x45a2dd0 with name DecimalString), marginTableId (+0x30,
+  out of line serialize_field 0x45a8050 with the key folded and the u32 passed by value), marginMode (+0x34, UnitVariant from
+  the name tables at 0x6494428 / 0x7de710). Registered as action-wire like the RE-010 payload serializers. The rebuild of the
+  two callees 0x45a2dd0 (241 B) and 0x45a8050 (536 B) has 0 differing normalized lines (both already registered elsewhere).
+
 Known residuals (inferences from the diffs, not proved):
 - owner: #115 calls exchange_malloc (0x543bf40) out of line in the pair arm; the rebuild inlines it, which renames r14/r15.
 - summarize, spot: #115 merges the tag store and the +0x18 store into one exit block, so its two u64->f64 conversions stay
@@ -45,8 +56,15 @@ Known residuals (inferences from the diffs, not proved):
 - aname: #115 keeps the outcome compare (>= 1e8) after an open-coded saturating add (sub/jb/add/cmovae); the rebuild folds
   it away, and the spot bound compiles to ja 1e8-1 instead of jae 1e8.
 - ptoken: #115 calls IndexMap::hash out of line (promoted .llvm. symbol); the rebuild inlines it.
+- rareq: build devices, not source claims: the MessagePack writers are instantiated in the binary crate (1 codegen unit),
+  as the node driver crate does; coin is the only UnvalidatedString field in a struct serialized through Content, so its
+  serialize_field is inlined; Hip3Register gives RegisterAssetRequest2::serialize a second caller so it stays out of line
+  without taking its address (an address-taken copy returns the sret pointer in rax, #115 does not). Residual: register
+  choice in the marginMode push and in the error-path cleanup loop. #115 reloads the field Vec pointer there and calls a far
+  drop_in_place::<Content> copy (0x3d90d10; landing pads use 0x46ecd10), so the drop in that loop probably comes from another
+  codegen unit; the rebuild keeps the pointer in a register. Builds with 2 to 16 units in the binary crate give 1,091 B.
 
 Reproduce: `python3 census.py --rebuild` (cargo +1.95.0, offline; vendored jemalloc/libc/cc from src/*/vendor through
 relative [patch] paths). `python3 census.py` verifies the committed bodies only.
-Unknowns: the real source module and names of all four functions; the codegen-unit layout that keeps the callees above
+Unknowns: the real source module and names of these functions (RegisterAssetRequest2 and its field names are #115 strings); the codegen-unit layout that keeps the callees above
 out of line (see RE-012 cgusim). Names in the harnesses are invented.
