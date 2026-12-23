@@ -241,6 +241,41 @@ class StageWriterTests(unittest.TestCase):
         self.assertEqual(set(r.split('\t')[0] for r in rows), {'end stage', 'sequence element writer'})
 
 
+class UintWidthTests(unittest.TestCase):
+    """m_uint models a native u64 writer: refuse non-u64 values before writing."""
+
+    def test_non_u64_values_refused_without_writing(self):
+        class IntSubclass(int):
+            pass
+
+        for v in (True, IntSubclass(3), -1, 1 << 64, (1 << 64) + 5, 1.0, '3', None):
+            vec = tool.Vec(64, b'')
+            log = []
+            with self.assertRaises(tool.Reject, msg=repr(v)):
+                tool.m_uint(vec, v, log)
+            self.assertEqual(bytes(vec.buf), b'', repr(v))
+            self.assertEqual(log, [], repr(v))
+
+    def test_raising_repr_refused_statically_without_writing(self):
+        class Hostile:
+            def __repr__(self):
+                raise RuntimeError('repr must not run during refusal')
+
+        vec = tool.Vec(64, b'')
+        log = []
+        with self.assertRaisesRegex(tool.Reject, '^uint value is not an exact u64$'):
+            tool.m_uint(vec, Hostile(), log)
+        self.assertEqual(bytes(vec.buf), b'')
+        self.assertEqual(log, [])
+
+    def test_u64_boundaries_still_write(self):
+        for v, wire in ((0, b'\x00'), (0x7f, b'\x7f'), (0x80, b'\xcc\x80'),
+                        ((1 << 64) - 1, b'\xcf\xff\xff\xff\xff\xff\xff\xff\xff')):
+            vec = tool.Vec(64, b'')
+            tool.m_uint(vec, v, [])
+            self.assertEqual(bytes(vec.buf), wire)
+
+
 class HardcodedCopiesTests(unittest.TestCase):
     """The hardcoded COPIES table must agree with the committed stage-roles evidence.
 
