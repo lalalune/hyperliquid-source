@@ -1,0 +1,116 @@
+displaced replay passed a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 e86b5aa01b0412ef2c5ac98d3b3f16fceeb95643042dd70463a6410ff92b334f
+edge 0x5cf884f 0x5cf7eb0 e95cf6ffff
+edge 0x5cf8877 0x5cf7eb0 e834f6ffff
+0072e248 0000000000000044 00397b20 FDE cie=0039672c pc=0000000005cf7eb0..0000000005cf7f62
+node115-tokio-scheduler-5cf7eb0 bd97ee2f1e18d60754eabc0461d3df4ab701593b85c2afd5b4399225318ca0f1 rustc 1.95.0 _ZN4core3ptr51drop_in_place$LT$tokio..runtime..driver..Driver$GT$
+5cf7eb0 4156 push r14
+5cf7eb2 53 push rbx
+5cf7eb3 50 push rax
+5cf7eb4 4889fb mov rbx, rdi
+5cf7eb7 488b4708 mov rax, qword ptr [rdi + 8]
+5cf7ebb 4889c1 mov rcx, rax
+5cf7ebe 48f7d9 neg rcx
+5cf7ec1 711e jno 0x5cf7ee1
+5cf7ec3 488b4310 mov rax, qword ptr [rbx + 0x10]
+5cf7ec7 f048ff08 lock dec qword ptr [rax]
+5cf7ecb 7576 jne 0x5cf7f43
+5cf7ecd 4883c310 add rbx, 0x10
+5cf7ed1 4889df mov rdi, rbx
+5cf7ed4 4883c408 add rsp, 8
+5cf7ed8 5b pop rbx
+5cf7ed9 415e pop r14
+5cf7edb ff2517997e00 jmp qword ptr [rip + 0x7e9917]
+5cf7ee1 7314 jae 0x5cf7ef7
+5cf7ee3 488b7b10 mov rdi, qword ptr [rbx + 0x10]
+5cf7ee7 48c1e002 shl rax, 2
+5cf7eeb 488d3440 lea rsi, [rax + rax*2]
+5cf7eef 31d2 xor edx, edx
+5cf7ef1 ff15a9757e00 call qword ptr [rip + 0x7e75a9]
+5cf7ef7 8b7b20 mov edi, dword ptr [rbx + 0x20]
+5cf7efa 4c8b35777f7e00 mov r14, qword ptr [rip + 0x7e7f77]
+5cf7f01 41ffd6 call r14
+5cf7f04 8b7b30 mov edi, dword ptr [rbx + 0x30]
+5cf7f07 41ffd6 call r14
+5cf7f0a 488b4328 mov rax, qword ptr [rbx + 0x28]
+5cf7f0e f048ff08 lock dec qword ptr [rax]
+5cf7f12 750a jne 0x5cf7f1e
+5cf7f14 488d7b28 lea rdi, [rbx + 0x28]
+5cf7f18 ff15e2987e00 call qword ptr [rip + 0x7e98e2]
+5cf7f1e 488b7b38 mov rdi, qword ptr [rbx + 0x38]
+5cf7f22 4883ffff cmp rdi, -1
+5cf7f26 741b je 0x5cf7f43
+5cf7f28 f048ff4f08 lock dec qword ptr [rdi + 8]
+5cf7f2d 7514 jne 0x5cf7f43
+5cf7f2f be10000000 mov esi, 0x10
+5cf7f34 31d2 xor edx, edx
+5cf7f36 4883c408 add rsp, 8
+5cf7f3a 5b pop rbx
+5cf7f3b 415e pop r14
+5cf7f3d ff255d757e00 jmp qword ptr [rip + 0x7e755d]
+5cf7f43 4883c408 add rsp, 8
+5cf7f47 5b pop rbx
+5cf7f48 415e pop r14
+5cf7f4a c3 ret
+5cf7f4b 4989c6 mov r14, rax
+5cf7f4e 4883c338 add rbx, 0x38
+5cf7f52 4889df mov rdi, rbx
+5cf7f55 e80619ffff call 0x5ce9860
+5cf7f5a 4c89f7 mov rdi, r14
+5cf7f5d e8ee8a6f00 call 0x63f0a50
+edge 0x5cf7edb 0x64e17f8 ff2517997e00
+edge 0x5cf7ef1 0x64df4a0 ff15a9757e00
+edge 0x5cf7f18 0x64e1800 ff15e2987e00
+edge 0x5cf7f3d 0x64df4a0 ff255d757e00
+edge 0x5cf7f55 0x5ce9860 e80619ffff
+edge 0x5cf7f5d 0x63f0a50 e8ee8a6f00
+00000000064e17f8  0000000000000008 R_X86_64_RELATIVE                         5ce9190
+00000000064e1800  0000000000000008 R_X86_64_RELATIVE                         5ce8560
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064dfe78  0000001100000006 R_X86_64_GLOB_DAT      0000000000000000 close@GLIBC_2.2.5 + 0
+LSDA 0x13d5131 0x404a78 ffff010d0068000068069b01006e440000
+two builds a5baa6850b33ea9c2df07903a3bccf4a7e4f7791c8b8af056247c2659bff5ab8
+0033f758 0000000000000010 0033f75c FDE cie=00000000 pc=0000000005ce9190..0000000005ce91ae
+node115-tokio-driver-5ce9190 67ddc5751bdc61595db2fcfe90854482ec02741f02ad3bbb83748593ec6e5372 rustc 1.95.0 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow
+5ce9190 488b3f mov rdi, qword ptr [rdi]
+5ce9193 4883ffff cmp rdi, -1
+5ce9197 7414 je 0x5ce91ad
+5ce9199 f048ff4f08 lock dec qword ptr [rdi + 8]
+5ce919e 750d jne 0x5ce91ad
+5ce91a0 be28000000 mov esi, 0x28
+5ce91a5 31d2 xor edx, edx
+5ce91a7 ff25f3627f00 jmp qword ptr [rip + 0x7f62f3]
+5ce91ad c3 ret
+edge 0x5ce91a7 0x64df4a0 ff25f3627f00
+large 488b3f4883ffff7414f048ff4f08750dbe2800000031d2ff2500000000c3 GOTPCREL +25 free_block -4 488b3f4883ffff7414f048ff4f08750dbe2800000031d2ff25f3627f00c3
+raw equal 27 placed 30 masks 0
+rejected swapped size +17 and flips +6 +13 +25
+0033f694 0000000000000010 0033f698 FDE cie=00000000 pc=0000000005ce8560..0000000005ce857e
+node115-tokio-driver-5ce8560 50107812f52cf21878dc4e90ca412815b85d517042fc77f7b0f92e2ab22bdfdd rustc 1.95.0 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow
+5ce8560 488b3f mov rdi, qword ptr [rdi]
+5ce8563 4883ffff cmp rdi, -1
+5ce8567 7414 je 0x5ce857d
+5ce8569 f048ff4f08 lock dec qword ptr [rdi + 8]
+5ce856e 750d jne 0x5ce857d
+5ce8570 be10000000 mov esi, 0x10
+5ce8575 31d2 xor edx, edx
+5ce8577 ff25236f7f00 jmp qword ptr [rip + 0x7f6f23]
+5ce857d c3 ret
+edge 0x5ce8577 0x64df4a0 ff25236f7f00
+small 488b3f4883ffff7414f048ff4f08750dbe1000000031d2ff2500000000c3 GOTPCREL +25 free_block -4 488b3f4883ffff7414f048ff4f08750dbe1000000031d2ff25236f7f00c3
+raw equal 27 placed 30 masks 0
+rejected swapped size +17 and flips +6 +13 +25
+0033f798 0000000000000010 0033f79c FDE cie=00000000 pc=0000000005ce9860..0000000005ce987e
+node115-tokio-driver-5ce9860 c73125bbe488206f7bc6e875f87dabaa9c39168db5e45ec8b23588af74a0ff1e tokio 1.53.1 _ZN72_$LT$alloc..sync..Weak$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+5ce9860 488b3f mov rdi, qword ptr [rdi]
+5ce9863 4883ffff cmp rdi, -1
+5ce9867 7414 je 0x5ce987d
+5ce9869 f048ff4f08 lock dec qword ptr [rdi + 8]
+5ce986e 750d jne 0x5ce987d
+5ce9870 be10000000 mov esi, 0x10
+5ce9875 31d2 xor edx, edx
+5ce9877 ff25235c7f00 jmp qword ptr [rip + 0x7f5c23]
+5ce987d c3 ret
+edge 0x5ce9877 0x64df4a0 ff25235c7f00
+small 488b3f4883ffff7414f048ff4f08750dbe1000000031d2ff2500000000c3 GOTPCREL +25 free_block -4 488b3f4883ffff7414f048ff4f08750dbe1000000031d2ff25235c7f00c3
+raw equal 27 placed 30 masks 0
+rejected swapped size +17 and flips +6 +13 +25
