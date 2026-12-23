@@ -517,6 +517,17 @@ def main():
     check(_mod._bytes(memoryview(_flat), 'buffer') == _flat, 'plain 1-D memoryview still reads')
     check(_mod._bytes(memoryview(b'abcd').cast('H'), 'buffer') == b'abcd', 'wide-format 1-D memoryview still reads')
 
+    # Status.ok() checks only the low byte (cmpb $0x0 at 0x5e9484d/0x5e94720/0x5fbf812).
+    check(Status(code=0x0100).ok(), "Status.ok() checks low byte only")
+    check(not Status(code=0x0104).ok(), "Status.ok() false when low byte nonzero")
+    # run_operation propagates the Status returned by slot 0xe0 (0x5e94736).
+    err_db = DbStub(write_status=Status(INVALID_ARGUMENT, 0, "io error"))
+    w_out, w_batch, _ = run_operation(
+        "put", Factory(Resolved(8), name="cf"), CfObj(8),
+        Slice(b"\x00" * 8), Slice(b"k"), Slice(b"v"), db=err_db)
+    check(not w_out.ok() and w_out.message == "io error" and w_batch.destroyed,
+          "run_operation propagates db.write status and still destroys batch")
+
     print("all %d checks passed" % CHECKS[0])
     return 0
 

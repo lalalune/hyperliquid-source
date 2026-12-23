@@ -214,7 +214,8 @@ class Status:
                         else _text(message, "status message"))
 
     def ok(self):
-        return _exact(self.code, "status code", 0xFFFF) == OK
+        # 0x5e9484d / 0x5e94720 / 0x5fbf812: cmpb $0x0 checks only the low code byte.
+        return (_exact(self.code, "status code", 0xFFFF) & 0xFF) == OK
 
     def copy(self):
         # The wrappers deep-copy a failure message (strdup helper).
@@ -537,8 +538,11 @@ class DbStub:
     instead of performing a real DB write (the callee identity
     is not resolved from the file)."""
 
-    def __init__(self):
+    def __init__(self, write_status=None):
         self.dispatches = []
+        if write_status is not None and type(write_status) is not Status:
+            raise ValueError("write_status must be a Status or None")
+        self.write_status = write_status
 
     def write(self, out, batch, op):
         op = _exact_op(op)
@@ -550,6 +554,8 @@ class DbStub:
             raise ValueError("dispatches must be the exact list")
         self.dispatches.append(
             (op, bytes(batch._rep()), _ts_size(batch.ts_size)))
+        if self.write_status is not None:
+            return self.write_status.copy()
         return Status()
 
 
@@ -576,6 +582,7 @@ def run_operation(op, factory, cf_obj, ts_slice, key1, extra=None,
         out = status.copy()
         batch.destroy()
         return out, batch, db
-    db.write(out, batch, op)
+    # 0x5e94736 (call *0xe0(%rax)): slot 0xe0 writes directly into sret out (%rbp).
+    out = db.write(out, batch, op)
     batch.destroy()
-    return Status(), batch, db
+    return out, batch, db
