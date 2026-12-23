@@ -161,8 +161,10 @@ WRITEBACK = 0x5BBB8A9
 def hx(value):
     # A bool/int-subclass value formatted unchecked (True ->
     # '0x1'), recording a malformed address in the evidence.
-    if type(value) is not int:
-        raise ValueError('hx requires exact int value')
+    # Likewise a negative or wider-than-qword value renders as
+    # '0x-1' / a 17+-digit word no native address can hold.
+    if type(value) is not int or not 0 <= value <= 0xFFFFFFFFFFFFFFFF:
+        raise ValueError('hx requires exact int value in u64 range')
     return f"0x{value:x}"
 
 
