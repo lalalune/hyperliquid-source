@@ -7,18 +7,22 @@ All addresses are ELF virtual addresses; extents are complete .text FDEs.
 
 ## Result
 
-68 #115 functions, 28,273 bytes, agree with one of two builds in every byte outside compiler
+71 #115 functions, 30,773 bytes, agree with one of three builds in every byte outside compiler
 relocations, and every checkable referent agrees (`offline.log`, `records.json`).
 
 * **11 windows, 14,861 bytes, are newly covered**: the L1Map pair-sequence writers
   0x21fb050 (1,321 B), 0x21ffb50 (1,293 B), 0x22132c0 (1,260 B), 0x2220090 (1,124 B), 0x225ab50 (1,119 B),
   0x224d0d0 (1,320 B), 0x2252d90 and 0x225e910 (1,147 B each), and the serde_core
   `Serializer::collect_seq` default bodies 0x257d860, 0x461eea0 and 0x501bec0 (1,710 B each).
-* **57 windows, 13,412 bytes, were already covered** by automatic exact or differing-callee
+* **0x2224b00 (1,248 B) also agrees but is not registered here**: while this update waited to land,
+  RE-002-node115-harness-rematch-06 registered the same extent (its label: 13 of 18 references agree).
+  The record stays in records.json; --register skips it (offline.log, last register run).
+* **59 windows, 14,664 bytes, were already covered** by automatic exact or differing-callee
   copy entries. This compiled-from-source packet replaces them; each replaced entry is kept
   in full under `prior_candidate` and its component is kept. They are rmp-serde
   `serialize_newtype_variant` (143/153/322/339/345 B), `serialize_newtype_struct` (658 B x4),
-  `Compound::serialize_field` (277/280 B) instances, plus two 667-B collect_seq bodies.
+  `Compound::serialize_field` (277/280 B) instances, two 667-B collect_seq bodies and two 626-B
+  `SerializeMap::serialize_entry` bodies (0x22859f0, 0x2286580).
 
 ## How the owner was found
 
@@ -42,6 +46,12 @@ the key at 0 and a 48-byte value at 8. 0x2229530 (not matched, see below) wraps 
 0x28c5160 with `Hip3DeployAction` and variant `setMarginModes`: in #115 that variant holds an L1Map,
 not a vector of pairs.
 
+0x2224b00 (40-byte ring element: multiplier 0xcccccccccccccccd after shr 3) is reached through
+0x22859f0 (`serialize_entry`) and 0x2616720 from 0x28c5160 with `Hip3DeployAction` and variant 7
+`setOpenInterestCaps`. The key is written as a string ([r13+8], [r13+0x10]); the value at +0x18 is an
+`Option<u64>`: tag word 0 writes nil (0xc0) inline, otherwise `write_uint` (0x25e9c70) of the word at +8.
+In #115 the variant holds an L1Map<Coin, Option<u64>>, not a vector of (Coin, u64) pairs.
+
 ## Build
 
 `harness/` serializes `VoteGlobalAction` and the whole `Action` enum of
@@ -58,19 +68,20 @@ depend on DIR), and makes repository paths absolute. In that copy it
 2. applies the `LAYOUT` corrections: `liquidator_to_assets` values are
    `UnvalidatedCollection<BTreeSet<Asset>>`; VoteGlobalAction `TT.s` is keyed by
    `ScalarKind` (`scalar_kind.rs`: `UsdtUsdcPx`, `NativePx`, camelCase) instead of `Index`;
-   Hip3DeployAction `SetMarginModes` holds `UnvalidatedMap<Coin, MarginMode>`.
+   Hip3DeployAction `SetMarginModes` holds `UnvalidatedMap<Coin, MarginMode>`; `SetOpenInterestCaps`
+   holds `UnvalidatedMap<Coin, Option<u64>>`.
 
-Two builds are compiled (`VARIANTS`): build a applies the first two corrections, build b all three.
+Three builds are compiled (`VARIANTS`): build a applies the first two corrections, build b three, build c all four.
 The third change moves other functions between codegen units: alone it reproduces 58 of the 67
 records of build a plus 0x225ab50. Each build's relocations are resolved against its own objects.
 
 The shared crate itself is not changed; its owners may want to adopt these corrections.
 
 Inference: the #115 L1Map iterator has this matched-enum shape. Evidence: with the crate's
-unchanged `Either` iterator (`--control either`) 57 of the 68 records are reproduced; the 11
-not reproduced are exactly the 11 newly covered windows. Without the layout corrections
-(`--control no-layout`) 61 of 68 are reproduced; the 7 missing are 0x21ffb50, 0x22132c0, 0x225ab50
-and the four 658-B `serialize_newtype_struct` bodies. In the Either build the ring branch
+unchanged `Either` iterator (`--control either`) 59 of the 71 records are reproduced; the 12
+not reproduced are exactly the 12 newly covered windows. Without the layout corrections
+(`--control no-layout`) 61 of 71 are reproduced; the 10 missing are 0x21ffb50, 0x22132c0, 0x2224b00,
+0x225ab50, the two 626-B `serialize_entry` bodies and the four 658-B `serialize_newtype_struct` bodies. In the Either build the ring branch
 folds a null test that #115 keeps (`lea; test r13, r13; jne` after the element pointer).
 The same shape matched in RE-002-i3929-rmp-seq-layouts.
 
