@@ -144,10 +144,10 @@ class SharedPtr:
         weak_count = _dword(self.cb.weak_count, "weak count")
         if (use_count, weak_count) == (1, 1):
             trace.append("release: (1,1) fast path")
-            self.cb.dispose(trace)
-            self.cb.destroy(trace)
             self.cb.use_count = 0
             self.cb.weak_count = 0
+            self.cb.dispose(trace)
+            self.cb.destroy(trace)
             return
         old = use_count
         if selector_zero:
@@ -159,8 +159,9 @@ class SharedPtr:
             # __exchange_and_add_dispatch returned 1: last use.
             trace.append("release: last use, _M_release_last_use_cold")
             self.cb.dispose(trace)
-            self.cb.weak_count = (weak_count - 1) & 0xFFFFFFFF
-            if self.cb.weak_count == 0:
+            post_weak = _dword(self.cb.weak_count, "weak count")
+            self.cb.weak_count = (post_weak - 1) & 0xFFFFFFFF
+            if post_weak == 1:
                 self.cb.destroy(trace)
 
 
