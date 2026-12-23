@@ -256,3 +256,46 @@ def test_name_key_must_be_utf8_encodable():
         raise AssertionError("heap_backed accepted surrogate name")
     # Valid multi-byte names still measure by UTF-8 bytes.
     assert OptionGroup("é" * 8, 0, 0, None).heap_backed
+
+
+
+def test_pinned_constants_refused_0315():
+    # SSO_LIMIT=0 made the 10-char chroot_dir heap-backed;
+    # ELEMENT_SIZE=0 zeroed element/byte sizes; MAX_SIZE=1
+    # shrank a full 2-capacity vector's growth to 1;
+    # BASE_MAP/CHROOT_MAP/CHROOT_ENTRIES=0 registered
+    # groups spelling maps/entries no ctor registered;
+    # CHROOT_TYPE=0 still spelled pack type 9.
+    import chrootfs_group_115 as tool0315
+    names = ('SSO_LIMIT', 'ELEMENT_SIZE', 'MAX_SIZE',
+             'BASE_MAP', 'CHROOT_MAP', 'CHROOT_ENTRIES',
+             'CHROOT_TYPE')
+    saved = {name: getattr(tool0315, name) for name in names}
+    try:
+        for field in names:
+            setattr(tool0315, field, 0 if field != 'MAX_SIZE' else 1)
+            try:
+                for call in (build_chrootfs, chroot_dir_entry):
+                    try:
+                        call()
+                    except ValueError as exc:
+                        assert 'not the pinned value' in str(exc), field
+                    else:
+                        raise AssertionError(
+                            'tampered %s accepted' % field)
+            finally:
+                setattr(tool0315, field, saved[field])
+        del tool0315.SSO_LIMIT
+        try:
+            OptionGroup("chroot_dir", 0x30, CHROOT_MAP, 1).heap_backed
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc)
+        else:
+            raise AssertionError('deleted SSO_LIMIT accepted')
+    finally:
+        for name, value in saved.items():
+            setattr(tool0315, name, value)
+    vec = build_chrootfs()
+    assert (vec.size, vec.capacity, vec.byte_size) == (2, 2, 0x60)
+    assert not vec.groups[1].heap_backed
+    assert chroot_dir_entry().option_type == 9
