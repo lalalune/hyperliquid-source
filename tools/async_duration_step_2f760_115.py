@@ -72,6 +72,18 @@ GUARD_MESSAGES = {
 }
 
 
+
+def _pinned(name, expected):
+    # _MASK64/_NANOS_PER_SEC are the f64-bits width
+    # and Duration scale, CONSTRUCTOR/PREDICATE/
+    # DESTRUCTOR_*/RELEASE the callee addresses and
+    # CONVERSION/GUARD_MESSAGES the panic texts:
+    # rebound, bits truncated, nanos scaled wrong, an
+    # effect spelled callee 0, or a panic lost its text.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 class ConversionPanic(Exception):
     """The conversion arm's non-returning panic; kind is the
     error-kind byte (0 = negative, 1 = too large or NaN) whose
@@ -81,6 +93,7 @@ class ConversionPanic(Exception):
         # kind is the error-kind byte: True aliased kind 1 through
         # hash/equality and an out-of-range kind crashed raw with
         # KeyError instead of refusing the unmodelled panic.
+        _pinned('CONVERSION_MESSAGES', {0: 'cannot convert float seconds to Duration: value is negative', 1: 'cannot convert float seconds to Duration: value is either too big or NaN'})
         if type(kind) is not int or kind not in CONVERSION_MESSAGES:
             raise ValueError("conversion panic kind must be an exact modelled kind")
         super().__init__(CONVERSION_MESSAGES[kind])
@@ -92,6 +105,7 @@ class GuardPanic(Exception):
     """A resume guard's non-returning panic for tags 1 and 2."""
 
     def __init__(self, tag):
+        _pinned('GUARD_MESSAGES', {1: '`async fn` resumed after completion', 2: '`async fn` resumed after panicking'})
         if type(tag) is not int or tag not in GUARD_MESSAGES:
             raise ValueError("guard panic tag must be an exact modelled tag")
         super().__init__(GUARD_MESSAGES[tag])
@@ -100,6 +114,7 @@ class GuardPanic(Exception):
 
 
 def _check_bits(bits):
+    _pinned('_MASK64', 18446744073709551615)
     if type(bits) is not int:
         raise TypeError("bits must be an int")
     # The f64 at +0x00 is one qword: read its bit pattern at
@@ -113,6 +128,7 @@ def convert_f64_seconds(bits):
     (secs, nanos) pair, transcribing the binary's integer
     algorithm band by band. Raises ConversionPanic for the two
     panic arms."""
+    _pinned('_NANOS_PER_SEC', 1000000000)
     bits = _check_bits(bits)
     value = struct.unpack("<d", struct.pack("<Q", bits))[0]
     # UCOMISD sets CF and ZF on unordered input. JA requires both
@@ -295,8 +311,10 @@ def step(obj, predicate_result, counter_reaches_zero=True,
         # Refuse a malformed constructed flag before the
         # constructor effect is recorded, not after it.
         constructed = _byte(constructed_flag, "constructed flag")
+        _pinned('CONSTRUCTOR', 97460560)
         call(("construct", CONSTRUCTOR, secs, nanos))
         obj.value_flag = constructed
+    _pinned('PREDICATE', 97463600)
     call(("predicate", PREDICATE), ("drop", 0x5A423A0))
     if predicate_result:
         obj.tag = 3
@@ -304,8 +322,12 @@ def step(obj, predicate_result, counter_reaches_zero=True,
     selector = _byte(_field(obj, "value_flag"), "value flag")
     effects.append(("decq",))
     if counter_reaches_zero:
+        _pinned('DESTRUCTOR_FOR_FLAG_ZERO', 97421008)
+        _pinned('DESTRUCTOR_FOR_FLAG_NONZERO', 97422752)
+        _pinned('RELEASE', 94708880)
         destructor = DESTRUCTOR_FOR_FLAG_NONZERO if selector else DESTRUCTOR_FOR_FLAG_ZERO
         call(("destroy", destructor), ("release", RELEASE))
+    _pinned('RELEASE', 94708880)
     call(("release", RELEASE))
     obj.tag = 1
     return (False, effects)
