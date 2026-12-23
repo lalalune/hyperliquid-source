@@ -310,6 +310,31 @@ class OutSlot:
         return new
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _i32(value, name="ttl"):
+    # Signed 32-bit int parameter (ctor-cff 0x62057be mov %esi,0x20(%rdi);
+    # ctor-cf 0x6202a43 mov %esi,0x30(%rdi)).
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
+
+
+def _u32_mode(mode):
+    # PatternEntry element mode is uint32_t at +0x20 (elem-match 0x61f8280 /
+    # str-match 0x61f8430 compare 32-bit %eax/%ecx).
+    if type(mode) is not int:
+        raise ValueError("mode must be an exact integer")
+    return mode & 0xFFFFFFFF
+
+
+def _is_null_ptr(ptr):
+    # 64-bit pointer test (ctor-cf 0x6202a36 test %rcx,%rcx; cmove %rax,%rcx).
+    return ptr is None or (type(ptr) is int and (ptr & MASK64) == 0)
+
+
 # --- records ----------------------------------------------------------
 
 class PatternEntry:
@@ -339,6 +364,7 @@ class PatternEntry:
         the gap (after an optional '-') must be all digits.
         Mode 4: like 3 but the gap may contain at most one '.'
         and must hold at least one digit."""
+        mode = _u32_mode(mode)
         if mode == 2:
             if query[pos:pos + len(element)] == element:
                 return pos + len(element)
@@ -389,7 +415,7 @@ class PatternEntry:
                 return False
             mode = elem_mode
         tail = name[pos:]
-        last_mode = self.elements[-1][1]
+        last_mode = _u32_mode(self.elements[-1][1])
         if last_mode == 2:
             return tail == ""
         if last_mode in (3, 4):
@@ -397,9 +423,13 @@ class PatternEntry:
                 tail = tail[1:]
             if last_mode == 3:
                 return tail.isascii() and tail.isdigit() and len(tail) > 0
-            parts = tail.split(".")
-            return (len(parts) > 0
-                    and all(p.isascii() and p.isdigit() and p for p in parts))
+            # Mode 4 (str-match 0x61f8430): at most one '.', all remaining
+            # characters ASCII digits '0'..'9', and at least one digit.
+            if not tail or tail.count(".") > 1:
+                return False
+            stripped = tail.replace(".", "")
+            return (bool(stripped) and stripped.isascii()
+                    and stripped.isdigit())
         return True
 
 
@@ -568,7 +598,7 @@ class TtlCompactionFilterFactory(TtlObject):
                  wrapped_cb=None):
         super().__init__(FILTER_FACTORY_VTABLE,
                          FILTER_FACTORY_TYPEINFO, FILTER_FACTORY_SIZE)
-        self.ttl = ttl
+        self.ttl = _i32(ttl, "ttl")
         self.clock = clock
         self.wrapped = wrapped
         self.wrapped_cb = wrapped_cb
@@ -593,9 +623,9 @@ class TtlCompactionFilter(TtlObject):
                  owned=None):
         super().__init__(FILTER_VTABLE, FILTER_TYPEINFO,
                          FILTER_SIZE)
-        self.filter = filter_ if filter_ is not None else owned
+        self.filter = owned if _is_null_ptr(filter_) else filter_
         self.owned = owned
-        self.ttl = ttl
+        self.ttl = _i32(ttl, "ttl")
         self.clock = clock
         for name, option_global in FILTER_OPTIONS:
             field = "ttl" if name == "TTL" else "filter"
