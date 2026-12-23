@@ -297,6 +297,48 @@ def test_snprintf_buffer_and_sizes_are_exact():
         else:
             raise AssertionError("inexact snprintf spelling accepted")
 
+
+def test_pinned_constants_refused_0415():
+    # SECOND rebound spelling key 1 "FilesX" printed that
+    # name, COLUMN_KEYS with key 2 inserted resurrected
+    # the never-read CompactedFiles column (or broke the
+    # 21-column row), MAXLEN=10 truncated the block at
+    # another budget, and a rewritten ROW_FMT/HEADER_FMT
+    # spelled another spacing/title as the formatter's.
+    names = ('SECOND', 'COLUMN_KEYS', 'MAXLEN',
+             'HEADER_FMT', 'ROW_FMT', 'DASH_FMT')
+    saved = {name: getattr(m, name) for name in names}
+    bad = {'SECOND': type(saved['SECOND'])(
+               {**saved['SECOND'], 1: "FilesX"}),
+           'COLUMN_KEYS': (1, 2) + saved['COLUMN_KEYS'][1:],
+           'MAXLEN': 10, 'HEADER_FMT': "title %s\n",
+           'ROW_FMT': "%s\n", 'DASH_FMT': "--%s\n"}
+    try:
+        for field in names:
+            setattr(m, field, bad[field])
+            try:
+                m.format_header("db", "Level")
+            except ValueError as exc:
+                assert "not the pinned value" in str(exc), exc
+            else:
+                raise AssertionError(
+                    "tampered %s accepted" % field)
+            finally:
+                setattr(m, field, saved[field])
+        del m.COLUMN_KEYS
+        try:
+            m.header_row("Level")
+        except ValueError as exc:
+            assert "not the pinned value" in str(exc), exc
+        else:
+            raise AssertionError("deleted COLUMN_KEYS accepted")
+    finally:
+        for name, value in saved.items():
+            setattr(m, name, value)
+    assert m.header_row("Level") == EXPECTED_ROW_LEVEL
+    assert "CompactedFiles" not in m.header_row("Level")
+
+
 def main():
     tests = [test_header_row_level, test_header_row_priority,
              test_column_keys, test_format_header_level,
@@ -307,7 +349,8 @@ def main():
              test_row_format_literals_match_binary,
              test_c_strings_and_pair_map_are_exact,
              test_pinned_tables_and_missing_key_are_exact,
-             test_snprintf_buffer_and_sizes_are_exact]
+             test_snprintf_buffer_and_sizes_are_exact,
+             test_pinned_constants_refused_0415]
     for fn in tests:
         fn()
         print("PASS", fn.__name__)
