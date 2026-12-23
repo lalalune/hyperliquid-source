@@ -39,6 +39,10 @@ Observations:
   built with its own `controls.py ... landed` (it already enables `tcp-reports`), gives a 6,078-byte poll against 6,077
   with no out-of-line `timeout()` call and the #115 counts 1 / 8 / 3. So the clock-read gap of the frame-read packet goes
   with its call partition; which inlined callee holds the two extra reads is not separated here.
+- Likewise the [client write poll packet](../RE-012-node115-client-write-poll-partial/README.md) (its own `net-utils` copy
+  with `tcp-reports`, features `write,wframe,wconnect`) gives `Client::write` 3,021 bytes against 3,053 with the
+  `0x5ab2e60` counts 0 / 3 / 1 and no out-of-line `timeout()` call; its `write_body` is 4,295 bytes against 4,348 with
+  1 / 5 / 2.
 - Sizes in the three packets stay short of #115; `tcp-reports` closes 187 of the 1,005 missing bytes of the frame poll against
   `0x5ab4390` and 103 of 719 for the write body against `0x5ab5be0`.
 
@@ -49,3 +53,5 @@ changed. Byte comparison of these bodies is not done here.
     python3 research/work-items/RE-012-node115-tcp-reports-sizes/run.py WORKDIR
     python3 -B research/work-items/RE-012-node115-rpc-frame-read-poll-partial/controls.py WORKDIR2 landed
     python3 research/work-items/RE-012-node115-tcp-reports-sizes/run.py --count WORKDIR2/release/frames
+    (cd research/work-items/RE-012-node115-client-write-poll-partial && sh build.sh WORKDIR3 --features write,wframe,wconnect)
+    python3 research/work-items/RE-012-node115-tcp-reports-sizes/run.py --count WORKDIR3/release/frames
