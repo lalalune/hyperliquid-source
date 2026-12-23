@@ -1,0 +1,46 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "JSON readers of an enum with two unit variants and of the margin mode enum",
+  "issues": "#3906",
+  "notes": "Observed: 0x4220250 skips white space, takes a string or an object as an enum tag, and stores one byte (the variant) or an error. It is called once, from the reader of an optional value at 0x4515460. Its only difference from the registered copy 0x430a5e0 is that it returns the address of the result. 0x420aa40 is the same reader for an enum with a newtype variant around a number and a struct variant whose fields are read by 0x3fa6100 (\"struct variant Leverage::Isolated with 2 elements\"); it is called twice from 0x402e7c0. It differs from the registered copy 0x25d70f0 in the landing pad, which passes the address of the pending error and not its content. The panic locations (`serde_json/src/read.rs:570:9`, `de.rs:1882:17`) are those of serde_json 1.0.149 to 1.0.152.\nInferred: the enum `Leverage` and its variant names (they follow from 0x3fa6100). The variant names of `Pair` are examples: the names are used only in the called functions.\nBuild device: 2 codegen units, and users of the drop glue of failed reads (`retain`), as in RE-001-node115-foundation-json-enum-keys. They say nothing about the node's own calls.\n"
+ },
+ "bindings": {
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCs[0-9A-Za-z]+_21json_unit_enum_reader(\\.llvm\\.\\d+)?$": "0x3ef1a90",
+  "^_RINvXse_NtCs[0-9A-Za-z]+_10serde_json2deINtB6_17UnitVariantAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de10EnumAccess12variant_seedINtNtCs[0-9A-Za-z]+_4core6marker11PhantomDataNtNvXNvCs[0-9A-Za-z]+_21json_unit_enum_readers1_1__NtB37_8LeverageNtB1n_11Deserialize11deserialize7___FieldEEB37_(\\.llvm\\.\\d+)?$": "0x3fb7ab0",
+  "^_RINvXsb_NtCs[0-9A-Za-z]+_10serde_json2deINtB6_13VariantAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de10EnumAccess12variant_seedINtNtCs[0-9A-Za-z]+_4core6marker11PhantomDataNtNvXNvCs[0-9A-Za-z]+_21json_unit_enum_readers1_1__NtB33_8LeverageNtB1j_11Deserialize11deserialize7___FieldEEB33_(\\.llvm\\.\\d+)?$": "0x3f7a920",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_u32NtNvXs12_NtB1j_5implsINtNtNtCs[0-9A-Za-z]+_4core3num7nonzero7NonZeromENtB1j_11Deserialize11deserialize14NonZeroVisitorECs[0-9A-Za-z]+_21json_unit_enum_reader(\\.llvm\\.\\d+)?$": "0x3ef32a0",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.14(\\.llvm\\.\\d+)?$": "0x6483c28",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_10serde_json2deINtB6_13VariantAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de13VariantAccess14struct_variantNtNvXs0_NvXNvCs[0-9A-Za-z]+_21json_unit_enum_readers1_1__NtB2w_8LeverageNtB1j_11Deserialize11deserializeNtB2r_9___VisitorNtB1j_7Visitor10visit_enum9___VisitorEB2w_(\\.llvm\\.\\d+)?$": "0x3fa6100",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE5errorCs[0-9A-Za-z]+_21json_unit_enum_reader(\\.llvm\\.\\d+)?$": "0x3ef3450",
+  "^_ZN66_\\$LT\\$serde_json\\.\\.error\\.\\.Error\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Error\\$GT\\$12invalid_type17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c54bd0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorECs[0-9A-Za-z]+_21json_unit_enum_reader(\\.llvm\\.\\d+)?$": "0x42327b0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvXse_NtCs[0-9A-Za-z]+_10serde_json2deINtB6_17UnitVariantAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de10EnumAccess12variant_seedINtNtCs[0-9A-Za-z]+_4core6marker11PhantomDataNtNvXNvCs[0-9A-Za-z]+_21json_unit_enum_readers0_1__NtB37_4PairNtB1n_11Deserialize11deserialize7___FieldEEB37_(\\.llvm\\.\\d+)?$": "0x3fb9990",
+  "^_RINvXsb_NtCs[0-9A-Za-z]+_10serde_json2deINtB6_13VariantAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de10EnumAccess12variant_seedINtNtCs[0-9A-Za-z]+_4core6marker11PhantomDataNtNvXNvCs[0-9A-Za-z]+_21json_unit_enum_readers0_1__NtB33_4PairNtB1j_11Deserialize11deserialize7___FieldEEB33_(\\.llvm\\.\\d+)?$": "0x3f7dbe0",
+  "^_RNvXsc_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_13VariantAccessNtNtB7_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de13VariantAccess12unit_variantCs[0-9A-Za-z]+_21json_unit_enum_reader(\\.llvm\\.\\d+)?$": "0x3fd2750"
+ },
+ "cases": [
+  {
+   "address": "0x420aa40",
+   "build": "main",
+   "symbol": "^_RINvXNvCs[0-9A-Za-z]+_21json_unit_enum_readers1_1__NtB5_8LeverageNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB23_4read7StrReadEEB5_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<json_unit_enum_reader::Leverage as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> [probe names]"
+  },
+  {
+   "address": "0x4220250",
+   "build": "main",
+   "symbol": "^_RINvXNvCs[0-9A-Za-z]+_21json_unit_enum_readers0_1__NtB5_4PairNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB1Z_4read7StrReadEEB5_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<json_unit_enum_reader::Pair as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> [probe names]"
+  }
+ ]
+}
