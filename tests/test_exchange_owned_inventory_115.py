@@ -65,15 +65,15 @@ class ExchangeOwnedInventory(unittest.TestCase):
         with (PACKET / "candidates.tsv").open() as f:
             rows = list(csv.DictReader(f, delimiter="\t"))
         named = [r for r in rows if r["specific_location_owners"]]
-        self.assertEqual(len(named), 9)
+        self.assertEqual(len(named), 10)
         self.assertTrue(all("exchange" not in r["specific_location_owners"].split() for r in named))
 
     def test_candidates_proved_elsewhere(self):
         with (PACKET / "candidates.tsv").open() as f:
             rows = list(csv.DictReader(f, delimiter="\t"))
         proved = [r for r in rows if r["proved_owner"]]
-        self.assertEqual(len(proved), 17)
-        self.assertEqual(sum(int(r["bytes"]) for r in proved), 163207)
+        self.assertEqual(len(proved), 18)
+        self.assertEqual(sum(int(r["bytes"]) for r in proved), 169429)
         self.assertTrue(all(not r["proved_owner"].startswith("component:exchange ") for r in proved))
 
     def test_next_element_specializations(self):
@@ -116,7 +116,36 @@ class ExchangeOwnedInventory(unittest.TestCase):
         for row in rows:
             evidence = row["type_owner_evidence"].lower()
             self.assertTrue(any(w in evidence for w in ("question", "outcome", "template")), row["start"])
-        self.assertNotIn("0x369a480", set(r["start"] for r in self.rows))
+        state = {r["start"]: r["state"] for r in self.rows}
+        self.assertEqual(state["0x369a480"], "owned-caller-evidence")
+
+    def test_caller_evidence_rule(self):
+        rows = [r for r in self.rows if r["state"] == "owned-caller-evidence"]
+        self.assertEqual(len(rows), 133)
+        self.assertEqual(sum(int(r["bytes"]) for r in rows), 257971)
+        for row in rows:
+            self.assertEqual(row["registry"], "uncompared", row["start"])
+            self.assertTrue(row["type_owner_evidence"].startswith("caller-evidence: "), row["start"])
+            self.assertNotIn("assertion failed", row["type_owner_evidence"], row["start"])
+        state = {r["start"]: r["state"] for r in self.rows}
+        self.assertEqual(state["0x28b02b0"], "owned-caller-evidence")
+        self.assertNotIn("0x2cac4d0", state)
+        with (PACKET / "candidates.tsv").open() as f:
+            left = list(csv.DictReader(f, delimiter="	"))
+        decision = {r["start"]: r["decision"] for r in left}
+        self.assertEqual(decision["0x2cac4d0"], "dependency-generic")
+        self.assertEqual(decision["0x52a7fc0"], "dependency-generic")
+        self.assertEqual(set(decision.values()), {"dependency-generic", "dependency", "other-component"})
+        generic = [r for r in left if r["decision"] == "dependency-generic"]
+        self.assertEqual((len(generic), sum(int(r["bytes"]) for r in generic)), (96, 91412))
+
+    def test_open_rows_by_callers(self):
+        rows = [r for r in self.rows if r["state"] == "owned-open-callers"]
+        self.assertEqual(sorted(r["start"] for r in rows),
+                         ["0x2c21ec0", "0x2c5bac0", "0x2c5d4b0", "0x55d7010", "0x55d8810"])
+        for row in rows:
+            self.assertTrue(row["exchange_locations"], row["start"])
+        self.assertEqual(sum(1 for r in self.rows if r["state"] == "open-location-shared-line"), 21)
 
     def test_corrected_owners(self):
         windows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"}
