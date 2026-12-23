@@ -1,0 +1,42 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x2e3ed10..0x2e414d3
+FDE 0x29738e0..0x2977559
+FDE 0x446af70..0x446b06e
+FDE 0x2b92590..0x2b92721
+FDE 0x2e4a270..0x2e4a797
+FDE 0x2f00c30..0x2f018b9
+0x2e4021a ff5018 call qword ptr [rax + 0x18]
+0x2973988 488d0dd1c6c8fd lea rcx, [rip - 0x237392f]
+0x2b7c502 48b8414c4c5f44455853 movabs rax, 0x535845445f4c4c41
+0x446b011 66b95601 mov cx, 0x156
+0x29754f8 41bd39000000 mov r13d, 0x39
+0x2975c0c 4d892e mov qword ptr [r14], r13
+0x2e403ee 4183fc39 cmp r12d, 0x39
+0x2e4072b 48c78424c80e000004000000 mov qword ptr [rsp + 0xec8], 4
+0x2e4082b b8f4010000 mov eax, 0x1f4
+0x2e40835 0f44e8 cmove ebp, eax
+0x2e40b10 e87b1ad5ff call 0x2b92590
+0x2b925b3 e8b87c2b00 call 0x2e4a270
+[9] openOrders arm=0x2975f58 bound=0x297aeac ready=0x2974ce0
+  Main+ABC dex=ABC service=0xc reply=3 200 [] steps=3473
+  Main+ABC dex=abc service=0x39 reply=4 500 null steps=2206
+  zero rows dex=ABC error=0x156 500 null steps=2181
+  control 101 -> 102 reached lookup and returned 0x156 for 101 bytes
+[11] frontendOpenOrders arm=0x2975dcd bound=0x2a3dafb ready=0x297519d
+  Main+ABC dex=ABC service=0xe reply=3 200 [] steps=3432
+  Main+ABC dex=abc service=0x39 reply=4 500 null steps=2251
+  zero rows dex=ABC error=0x156 500 null steps=2226
+  control 101 -> 102 reached lookup and returned 0x156 for 101 bytes
+[32] perpDexLimits arm=0x2976623 bound=0x2968854 ready=0x29754a8
+  Main+ABC dex=ABC service=0x26 reply=3 200 {"totalOiCap":"0.0","oiSzCapPerPerp":"0.0","maxTransferNtl":"0.0","coinToOiCap":[]} steps=6695
+  Main+ABC dex=abc service=0x39 reply=4 500 null steps=2270
+  zero rows dex=ABC error=0x156 500 null steps=2245
+  control 101 -> 102 reached lookup and returned 0x156 for 101 bytes
+[38] perpDexStatus arm=0x297690d bound=0x2968b84 ready=0x29753af
+  Main+ABC dex=ABC service=0x28 reply=3 200 {"totalNetDeposit":"1.234567"} steps=4760
+  Main+ABC dex=abc service=0x39 reply=4 500 null steps=2262
+  zero rows dex=ABC error=0x156 500 null steps=2237
+  control 101 -> 102 reached lookup and returned 0x156 for 101 bytes
+[9] control 0x2b7c504 41 -> 40 rejected ALL_DEXS
+[11] control 0x2b7c504 41 -> 40 rejected ALL_DEXS
+control 0x2e4082c f4 -> f5 produced 501 null
