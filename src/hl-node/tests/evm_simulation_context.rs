@@ -19,6 +19,9 @@ const ENV: &str =
 const OVERRIDES: &str =
     include_str!("../../../research/work-items/RE-012-i11361-simulation-context/override-vectors.tsv");
 
+const OUT_OF_GAS: &str =
+    include_str!("../../../research/work-items/RE-012-i11361-out-of-gas-kinds/vectors.tsv");
+
 const TIME_MS: u64 = 1_735_689_600_999;
 const PROBE: [u8; 20] = [0x42; 20];
 const USER: [u8; 20] = [0x43; 20];
@@ -365,5 +368,84 @@ fn simulations_read_the_core_state() {
     for method in ["eth_call", "eth_estimateGas"] {
         let reply = node.rpc(method, &format!(r#"[{{"to":"{}","data":"0x{of_user}"}}]"#, read("0810")));
         assert_eq!(reply["error"]["code"], -32000, "{method} {reply}");
+    }
+}
+
+/// Which opcode fails for which reason, with the text of the reason.
+/// `research/work-items/RE-012-i11361-out-of-gas-kinds`.
+#[test]
+fn out_of_gas_kinds_match_115() {
+    let node = Node::start("gas", None);
+    let to = format_hex_20(&PROBE);
+    let mut compared = 0;
+    for row in rows(OUT_OF_GAS) {
+        let opcode = u8::from_str_radix(&row[0][2..], 16).unwrap();
+        let (offset, length) = (wide(row[2]), wide(row[3]));
+        let zero = "0".repeat(64);
+        // The operands in the order in which the opcode takes them, and its fixed price.
+        let (operands, price) = match (opcode, row[1]) {
+            (0x20, _) => (vec![offset, length], 30),
+            (0x37 | 0x39 | 0x3e, _) | (0x5e, "MCOPY to") => (vec![offset, zero, length], 3),
+            (0x5e, _) => (vec![zero, offset, length], 3),
+            (0xa1, _) => (vec![offset, length, word(1)], 375),
+            (0xf0, _) => (vec![zero, offset, length], 0),
+            (0xf1, "CALL input") => {
+                (vec![zero.clone(), zero.clone(), zero.clone(), offset, length, zero.clone(), zero], 0)
+            }
+            (0xf1, _) => {
+                (vec![zero.clone(), zero.clone(), zero.clone(), zero.clone(), zero, offset, length], 0)
+            }
+            (0xf3 | 0xfd, _) => (vec![offset, length], 0),
+            (0x51, _) => (vec![offset], 3),
+            _ => (vec![offset, zero], 3),
+        };
+        let gas = 21_000 + 3 * operands.len() as u64 + price + row[4].parse::<u64>().unwrap();
+        let pushes: String = operands.iter().rev().map(|word| format!("7f{word}")).collect();
+        let code = format!(r#"{{"{to}":{{"code":"0x{pushes}{opcode:02x}00"}}}}"#);
+        let reply = node.rpc("eth_call", &format!(r#"[{{"to":"{to}","gas":"{gas:#x}"}},"latest",{code}]"#));
+        let want = match row[5] {
+            // The vectors end where the operands are paid. CREATE and CALL have more to pay.
+            "paid" if matches!(opcode, 0xf0 | 0xf1) => continue,
+            "paid" if opcode == 0xfd => {
+                assert_eq!(reply["error"]["code"], 3, "{row:?} {reply}");
+                compared += 1;
+                continue;
+            }
+            "paid" => {
+                assert!(reply["error"].is_null(), "{row:?} {reply}");
+                compared += 1;
+                continue;
+            }
+            "0x20" => format!("out of gas: gas required exceeds: {gas}"),
+            "0x21" => format!("out of gas: gas exhausted during memory expansion: {gas}"),
+            "0x24" => format!("out of gas: invalid operand to an opcode: {gas}"),
+            "0x2e" => "EVM error: OutOfOffset".to_string(),
+            "0x35" => "EVM error: CreateInitCodeSizeLimit".to_string(),
+            other => panic!("status {other}"),
+        };
+        assert_eq!(reply["error"]["message"], want, "{row:?}");
+        compared += 1;
+    }
+    assert_eq!(compared, 3_108 - 47 - 53 - 53);
+
+    // SHA-256 of nothing costs 60, the block height 1000 and 33 for each byte of output.
+    for (precompile, price) in [("02", 60), ("0809", 2_056)] {
+        let call = |gas: u64| {
+            node.rpc("eth_call", &format!(r#"[{{"to":"0x{precompile:0>40}","gas":"{gas:#x}"}}]"#))
+        };
+        let gas = 21_000 + price;
+        assert!(call(gas)["error"].is_null());
+        assert_eq!(
+            call(gas - 1)["error"]["message"],
+            format!("out of gas: gas exhausted during precompiled contract execution: {}", gas - 1)
+        );
+    }
+}
+
+/// A decimal number below 2^256 as a word. The vectors use small numbers and powers of two.
+fn wide(text: &str) -> String {
+    match text.parse::<u128>() {
+        Ok(value) => format!("{value:064x}"),
+        Err(_) => format!("8{}", "0".repeat(63)),
     }
 }

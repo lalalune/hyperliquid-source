@@ -56,6 +56,12 @@ pub struct ExecContext {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Halt {
     OutOfGas,
+    /// Not enough gas for the memory (status `0x21` of #115, `RE-012-i11361-out-of-gas-kinds`).
+    MemoryOutOfGas,
+    /// Not enough gas for a precompile (`0x23`).
+    PrecompileOutOfGas,
+    /// A memory offset or length of more than 64 bits (`0x24`).
+    InvalidOperand,
     InvalidOpcode(u8),
     StackUnderflow,
     StackOverflow,
@@ -287,15 +293,12 @@ impl Frame {
         if len == 0 {
             return Ok(());
         }
-        let end = offset.checked_add(len).ok_or(Halt::OutOfGas)?;
-        if end > (1usize << 32) {
-            self.gas = 0;
-            return Err(Halt::OutOfGas);
-        }
+        let end = offset.checked_add(len).filter(|end| *end <= 1 << 32).ok_or(Halt::MemoryOutOfGas)?;
         let new_words = end.div_ceil(32) as u64;
         let cur_words = (self.memory.len() / 32) as u64;
         if new_words > cur_words {
-            self.charge(memory_cost(new_words) - memory_cost(cur_words))?;
+            let cost = memory_cost(new_words) - memory_cost(cur_words);
+            self.charge(cost).map_err(|_| Halt::MemoryOutOfGas)?;
             self.memory.resize(new_words as usize * 32, 0);
         }
         Ok(())
@@ -304,17 +307,31 @@ impl Frame {
     /// Pop-ready `(offset, len)` words to a checked, already-grown range. A zero length
     /// ignores the offset entirely.
     fn range(&mut self, offset: U256, len: U256) -> Result<(usize, usize), Halt> {
-        if len.is_zero() {
+        self.priced_range(offset, len, 0)
+    }
+
+    /// As `range`, with a price for each word of `len`. As in #115, it is paid after the check of
+    /// the length and before that of the offset: the first failure names the halt.
+    fn priced_range(&mut self, offset: U256, len: U256, per_word: u64) -> Result<(usize, usize), Halt> {
+        let len = self.priced_length(len, per_word)?;
+        if len == 0 {
             return Ok((0, 0));
         }
-        let (Some(o), Some(l)) = (offset.to_u64(), len.to_u64()) else {
-            self.gas = 0;
-            return Err(Halt::OutOfGas);
-        };
-        let (o, l) = (o as usize, l as usize);
-        self.grow(o, l)?;
-        Ok((o, l))
+        let offset = operand(offset)?;
+        self.grow(offset, len)?;
+        Ok((offset, len))
     }
+
+    fn priced_length(&mut self, len: U256, per_word: u64) -> Result<usize, Halt> {
+        let len = operand(len)?;
+        self.charge(per_word.saturating_mul(words(len)))?;
+        Ok(len)
+    }
+}
+
+/// A memory offset or length.
+fn operand(word: U256) -> Result<usize, Halt> {
+    word.to_u64().map(|word| word as usize).ok_or(Halt::InvalidOperand)
 }
 
 fn memory_cost(words: u64) -> u64 {
@@ -428,7 +445,7 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                 },
                 PrecompileResult::Ok { .. } | PrecompileResult::OutOfGas => {
                     self.journal.revert(cp);
-                    CallOutcome::halt(Halt::OutOfGas)
+                    CallOutcome::halt(Halt::PrecompileOutOfGas)
                 }
                 PrecompileResult::Failed => {
                     self.journal.revert(cp);
@@ -624,8 +641,8 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             // ---- keccak ----
             0x20 => {
                 let (off, len) = (f.pop()?, f.pop()?);
-                let (o, l) = f.range(off, len)?;
-                f.charge(30 + 6 * words(l))?;
+                f.charge(30)?;
+                let (o, l) = f.priced_range(off, len, 6)?;
                 let h = keccak256(&f.memory[o..o + l]);
                 f.push(U256::from_be_bytes(h))?;
             }
@@ -671,8 +688,8 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             }
             0x37 => {
                 let (dst, src, len) = (f.pop()?, f.pop()?, f.pop()?);
-                let (d, l) = f.range(dst, len)?;
-                f.charge(3 + 3 * words(l))?;
+                f.charge(3)?;
+                let (d, l) = f.priced_range(dst, len, 3)?;
                 let input = Rc::clone(&f.input);
                 copy_padded(&mut f.memory, d, l, &input, src);
             }
@@ -682,8 +699,8 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             }
             0x39 => {
                 let (dst, src, len) = (f.pop()?, f.pop()?, f.pop()?);
-                let (d, l) = f.range(dst, len)?;
-                f.charge(3 + 3 * words(l))?;
+                f.charge(3)?;
+                let (d, l) = f.priced_range(dst, len, 3)?;
                 copy_padded(&mut f.memory, d, l, &code, src);
             }
             0x3a => {
@@ -700,8 +717,7 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                 let (addr, dst, src, len) = (f.pop()?, f.pop()?, f.pop()?, f.pop()?);
                 let a = addr.to_address();
                 self.account_access(f, &a)?;
-                let (d, l) = f.range(dst, len)?;
-                f.charge(3 * words(l))?;
+                let (d, l) = f.priced_range(dst, len, 3)?;
                 let c = self.journal.code(&a);
                 copy_padded(&mut f.memory, d, l, &c, src);
             }
@@ -712,15 +728,12 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             0x3e => {
                 let (dst, src, len) = (f.pop()?, f.pop()?, f.pop()?);
                 f.charge(3)?;
-                let end = src
-                    .to_u64()
-                    .and_then(|s| len.to_u64().and_then(|l| s.checked_add(l)))
-                    .ok_or(Halt::OutOfOffset)?;
+                let l = operand(len)? as u64;
+                let end = src.to_u64().and_then(|s| s.checked_add(l)).ok_or(Halt::OutOfOffset)?;
                 if end > f.return_data.len() as u64 {
                     return Err(Halt::OutOfOffset.into());
                 }
-                let (d, l) = f.range(dst, len)?;
-                f.charge(3 * words(l))?;
+                let (d, l) = f.priced_range(dst, len, 3)?;
                 if l > 0 {
                     let s = src.to_u64().expect("checked above") as usize;
                     f.memory[d..d + l].copy_from_slice(&f.return_data[s..s + l]);
@@ -904,10 +917,11 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
             }
             0x5e if spec_cancun => {
                 let (dst, src, len) = (f.pop()?, f.pop()?, f.pop()?);
-                let (s, l) = f.range(src, len)?;
-                let (d, _) = f.range(dst, len)?;
-                f.charge(3 + 3 * words(l))?;
+                f.charge(3)?;
+                let l = f.priced_length(len, 3)?;
                 if l > 0 {
+                    let (s, d) = (operand(src)?, operand(dst)?);
+                    f.grow(s.max(d), l)?;
                     f.memory.copy_within(s..s + l, d);
                 }
             }
@@ -952,8 +966,10 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                 for _ in 0..n {
                     topics.push(f.pop()?.to_be_bytes());
                 }
+                f.charge(375)?;
+                let bytes = operand(len)? as u64;
+                f.charge((375 * n as u64).saturating_add(bytes.saturating_mul(8)))?;
                 let (o, l) = f.range(off, len)?;
-                f.charge(375 + 375 * n as u64 + 8 * l as u64)?;
                 self.journal.log(Log {
                     address: f.address,
                     topics,
@@ -967,13 +983,10 @@ impl<'a, D: EvmDatabase + ?Sized> Machine<'a, D> {
                 let value = f.pop()?;
                 let (off, len) = (f.pop()?, f.pop()?);
                 let salt = if op == 0xf5 { Some(f.pop()?) } else { None };
-                if spec_cancun && len > U256::from_u64(MAX_INITCODE_SIZE as u64) {
+                if spec_cancun && operand(len)? > MAX_INITCODE_SIZE {
                     return Err(Halt::CreateInitCodeSizeLimit.into());
                 }
-                let (o, l) = f.range(off, len)?;
-                if spec_cancun {
-                    f.charge(2 * words(l))?;
-                }
+                let (o, l) = f.priced_range(off, len, if spec_cancun { 2 } else { 0 })?;
                 f.charge(32_000)?;
                 if salt.is_some() {
                     f.charge(6 * words(l))?;
