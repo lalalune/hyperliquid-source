@@ -523,5 +523,39 @@
    "--target-dir",
    "work/su-p12-cg32"
   ]
+ ],
+ "RE-009-i3923-staking-epoch-vote-fallible-rmp-115": [
+  [
+   "bash",
+   "research/work-items/RE-009-i3923-staking-epoch-vote-fallible-rmp-115/build.sh",
+   "{out}/ev"
+  ]
+ ],
+ "RE-004-p15-validator-state-writer": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-004-p15-validator-state-writer/check.py",
+   "--out",
+   "{out}/vsw"
+  ]
+ ],
+ "RE-004-i3908-p02g-order-core-pretty": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-004-i3908-p02g-order-core-pretty/census.py",
+   "--verify",
+   "--rebuild"
+  ]
+ ],
+ "RE-008-i3928-staking-proposal-writers-115": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-008-i3928-staking-proposal-writers-115/rebuild.py",
+   "--build",
+   "{out}/pw"
+  ]
  ]
 }

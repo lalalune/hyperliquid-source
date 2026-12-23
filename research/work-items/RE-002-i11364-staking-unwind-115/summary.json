@@ -2,16 +2,16 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "inventory_rows": 697,
  "by_source_result": {
-  "-:no-compiled-binding": 8,
+  "-:no-compiled-binding": 3,
   "-:not-a-compared-complete-fde-window": 24,
   "bulk:equal": 373,
   "bulk:padding": 4,
   "bulk-open:not-built": 33,
-  "this-packet:equal": 204,
+  "this-packet:equal": 209,
   "this-packet:padding": 20,
   "variants:equal": 31
  },
- "unwind_equal": 608,
+ "unwind_equal": 613,
  "harnesses": [
   {
    "name": "research/work-items/RE-001-i3917-bridge-retain-predicates/probe",
@@ -1182,6 +1182,36 @@
    "bound": 0,
    "new_windows": 0,
    "note": "exit 1: ValueError: every function is built; 0 objects"
+  },
+  {
+   "name": "capture:RE-009-i3923-staking-epoch-vote-fallible-rmp-115",
+   "bound": 0,
+   "new_windows": 0,
+   "note": "exit 0; 0 objects"
+  },
+  {
+   "name": "capture:RE-004-p15-validator-state-writer",
+   "bound": 23427,
+   "new_windows": 39,
+   "note": "exit 1: ValueError: records.json differs; 908 objects"
+  },
+  {
+   "name": "capture:RE-004-i3908-p02g-order-core-pretty",
+   "bound": 13076,
+   "new_windows": 0,
+   "note": "exit 1: ValueError: literal check gives another function at 0x21f41c0: _ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$a; 569 objects"
+  },
+  {
+   "name": "capture:RE-008-i3928-staking-proposal-writers-115",
+   "bound": 24193,
+   "new_windows": 30,
+   "note": "exit 0; 2180 objects"
+  },
+  {
+   "name": "capture:RE-009-i3923-staking-epoch-vote-fallible-rmp-115 (retry)",
+   "bound": 3006,
+   "new_windows": 1,
+   "note": "exit 0; 264 objects"
   }
  ]
 }

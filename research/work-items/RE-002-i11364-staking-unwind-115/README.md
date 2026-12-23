@@ -49,24 +49,24 @@ record (FDE, CIE, personality) and exception table equal to a compiled function,
 | bulk ledger | equal | 373 |
 | bulk ledger | padding (end-of-object DW_CFA_nop only) | 4 |
 | build-variants supplement | equal | 31 |
-| **this packet (new)** | **equal** | **204** |
+| **this packet (new)** | **equal** | **209** |
 | this packet (new) | padding | 20 |
 | bulk open.tsv, no new binding | not-built | 33 |
-| no compiled binding | - | 8 |
+| no compiled binding | - | 3 |
 | not a compared window over one complete FDE | - | 24 |
 
-608 of 697 rows (879,197 of 1,088,382 code bytes) have an equal unwind record; 24 more differ only by
-end-of-object padding; no row differs otherwise. New in this packet: 204 equal and 20 padding. One row needed a build variant: 0x3c35fe0 (expire,
+613 of 697 rows (883,382 of 1,088,382 code bytes) have an equal unwind record; 24 more differ only by
+end-of-object padding; no row differs otherwise. New in this packet: 209 equal and 20 padding. One row needed a build variant: 0x3c35fe0 (expire,
 RE-008-node115-staking-identity-batch-21) has equal code but its first call-site range starts at +434 in #115
 and at +466 in the probe build, because the probe stub for its callee 0x3689390 (Tracker::take, called at +453)
 only calls black_box and LLVM marks it nounwind. capture/variant_b21.py gives the stub a panic path that never
 runs; the code still compares 2893/2893 and the record is then equal (inference: 0x3689390 may unwind in #115). 115 of the new equal rows come from crate and probe builds (largest:
 RE-008-i3928-stake-writers-115 36, RE-002-node115-trading-state-encoders harness 33,
-RE-008-node115-staking-record-writers harness 20) and 89 from the captured packet builds. Each new equal row
+RE-008-node115-staking-record-writers harness 20) and 94 from the captured packet builds. Each new equal row
 stores the compiled record digest, which equals the node record digest (results.tsv columns node_record,
 compiled_record, harness, symbol).
 
-Open (observation; 41 rows besides the 24 below):
+Open (observation; 36 rows besides the 24 below):
 
 - 24 rows of RE-009-i3928-staking-relocations-wave2-115 and 3 exact copies of
   RE-001-node115-exact-copy-registration (2 not-built, 1 no binding): placed bodies, no compiled harness in
@@ -74,9 +74,6 @@ Open (observation; 41 rows besides the 24 below):
 - 5 of RE-008-alt-serializer-abi/-reserve and 1 of RE-002-node115-vendored-p16-json-readers (replay.py
   compiles nothing or refuses: 'every function is built'), 1 each of RE-008-staking-byte-sequences and
   RE-008-staking-json-state; 1 not-built row registered by no packet.
-- 5 rows that joined the inventory on 2026-12-23 and have no compiled binding in the ledger yet: 0x36908d0
-  (RE-009-i3923-staking-epoch-vote-fallible-rmp-115), 0x36c7110 (RE-004-p15-validator-state-writer), 0x36c74d0
-  (RE-004-i3908-p02g-order-core-pretty), 0x4d97d30 and 0x4d98410 (RE-008-i3928-staking-proposal-writers-115).
 - 24 rows have no compared window over one complete FDE: uncompared inventory functions and registered windows
   that do not span their FDE (new on 2026-12-23: 0x3d5dfb0, 0x4351520, 0x5612de0).
 
@@ -85,6 +82,12 @@ visitors); all 82 were bulk-equal. Twelve rows are new to the inventory: 4 equal
 bulk-equal, 5 without a compiled binding and 2 not compared over one FDE. The five rows that moved from M or C
 into A keep their earlier results. The headline goes from 685 of 767 to 608 of 697 (685 - 82 + 5). Same
 ledger, no new builds (offline.log, eighth pass).
+
+Ninth pass (2026-12-23): capture/builds.json gains the four packets behind those five rows. 0x36c7110 and
+0x36c74d0 bind in the RE-004-p15-validator-state-writer build, 0x4d97d30 and 0x4d98410 in the
+RE-008-i3928-staking-proposal-writers-115 build, and 0x36908d0 in the epoch-vote build.sh, which builds.json
+calls directly because that packet verify.py --rebuild builds in a temporary folder it deletes. All five are
+equal: 613 of 697.
 
 ## Reproduce
 

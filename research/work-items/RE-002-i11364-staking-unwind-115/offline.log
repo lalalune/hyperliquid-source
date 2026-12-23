@@ -447,3 +447,27 @@ $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
 
 $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
 check ok 697 rows; 408 mutated-record controls rejected; {"-:no-compiled-binding": 8, "-:not-a-compared-complete-fde-window": 24, "bulk:equal": 373, "bulk:padding": 4, "bulk-open:not-built": 33, "this-packet:equal": 204, "this-packet:padding": 20, "variants:equal": 31}
+
+=== ninth pass 2026-12-23T06:34:57Z: captures for the rows that joined the inventory on 2026-12-23 without a compiled binding (builds.json: 4 packets added; the epoch-vote packet runs build.sh directly because verify.py --rebuild builds in a deleted temporary folder)
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/capture/capture.py $TMPDIR/wt RE-009-i3923-staking-epoch-vote-fallible-rmp-115 RE-004-p15-validator-state-writer RE-004-i3908-p02g-order-core-pretty RE-008-i3928-staking-proposal-writers-115
+{"name": "capture:RE-009-i3923-staking-epoch-vote-fallible-rmp-115", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 66, "note": "exit 0; 0 objects"}
+{"name": "capture:RE-004-p15-validator-state-writer", "functions": 66643, "bound": 23427, "new_windows": 39, "new_equal": 39, "seconds": 166, "note": "exit 1: ValueError: records.json differs; 908 objects"}
+{"name": "capture:RE-004-i3908-p02g-order-core-pretty", "functions": 39658, "bound": 13076, "new_windows": 0, "new_equal": 0, "seconds": 158, "note": "exit 1: ValueError: literal check gives another function at 0x21f41c0: _ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$a; 569 objects"}
+{"name": "capture:RE-008-i3928-staking-proposal-writers-115", "functions": 61479, "bound": 24193, "new_windows": 30, "new_equal": 30, "seconds": 156, "note": "exit 0; 2180 objects"}
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/capture/capture.py $TMPDIR/wt RE-009-i3923-staking-epoch-vote-fallible-rmp-115   (after builds.json points at build.sh)
+{"name": "capture:RE-009-i3923-staking-epoch-vote-fallible-rmp-115 (retry)", "functions": 4078, "bound": 3006, "new_windows": 1, "new_equal": 1, "seconds": 54, "note": "exit 0; 264 objects"}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
+{
+ "-:no-compiled-binding": 3,
+ "-:not-a-compared-complete-fde-window": 24,
+ "bulk:equal": 373,
+ "bulk:padding": 4,
+ "bulk-open:not-built": 33,
+ "this-packet:equal": 209,
+ "this-packet:padding": 20,
+ "variants:equal": 31
+}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
+check ok 697 rows; 418 mutated-record controls rejected; {"-:no-compiled-binding": 3, "-:not-a-compared-complete-fde-window": 24, "bulk:equal": 373, "bulk:padding": 4, "bulk-open:not-built": 33, "this-packet:equal": 209, "this-packet:padding": 20, "variants:equal": 31}
