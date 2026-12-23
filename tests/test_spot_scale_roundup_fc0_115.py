@@ -307,6 +307,20 @@ def check_exact_spellings_0745():
         raise AssertionError("malformed round-up spelling accepted")
 
 
+
+def check_wrapper_scale_1645():
+    # A malformed scale was only refused after the whole reference
+    # computation; it must refuse up front, before value/flag/n.
+    raises(lambda: M.wrapper(0.1, 100, 0, '\ud800'), TypeError, "wrapper surrogate scale")
+    raises(lambda: M.wrapper(0.1, 100, 0, True), TypeError, "wrapper bool scale")
+    raises(lambda: M.wrapper_closed(0.1, 100, 0, '\ud800'), TypeError, "wrapper_closed surrogate scale")
+    raises(lambda: M.wrapper(0.1, 100, 0, 2**64), ValueError, "wrapper scale masking to 0")
+    raises(lambda: M.wrapper_closed(0.1, 100, 0, 0), ValueError, "wrapper_closed scale 0")
+    # Scale refusal precedes the value operand: a bad value with a
+    # zero scale raises the scale ValueError, not the value TypeError.
+    raises(lambda: M.wrapper('\ud800', 100, 0, 0), ValueError, "wrapper scale before value")
+    eq(M.wrapper(0.1, 100, 0, 10), M.wrapper_closed(0.1, 100, 0, 10), "wrapper valid scale unchanged")
+
 def main():
     rng = random.Random(0xFC0)
     check_conversion(rng)
@@ -315,6 +329,7 @@ def main():
     check_final(rng)
     check_flag_width()
     check_exact_spellings_0745()
+    check_wrapper_scale_1645()
     print("spot-scale-roundup checks pass (%d checks)" % CHECKS)
 
 
