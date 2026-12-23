@@ -192,5 +192,18 @@ class BindingsTests(unittest.TestCase):
         self.assertEqual(reset_ret, 0)
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('READER_SIZE', lambda: m.Reader()), ('struct', lambda: m.Reader.__new__(m.Reader)._sync_mem()), ('json', lambda: m.generate_cases()), ('ctypes', lambda: m._load_lib())]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
 if __name__ == "__main__":
     unittest.main()

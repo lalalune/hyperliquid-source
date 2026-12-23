@@ -136,6 +136,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
           / "re-002-node115-rocksdb-log-reader-init-compression-115")
@@ -210,6 +216,7 @@ class Reader:
 
     def __init__(self, compression_type=0, record_read=False,
                  uncompress=0, buffer=0):
+        _require_fields('READER_SIZE')
         self.mem = bytearray(READER_SIZE)
         self.compression_type = compression_type & 0xFF
         self.record_read = bool(record_read)
@@ -222,6 +229,7 @@ class Reader:
         self._sync_mem()
 
     def _sync_mem(self):
+        _require_fields('OFF_COMPRESSION_TYPE', 'OFF_RECORD_READ', 'OFF_UNCOMPRESS', 'OFF_UNCOMPRESSED_BUFFER', 'struct')
         self.mem[OFF_COMPRESSION_TYPE] = self.compression_type
         self.mem[OFF_RECORD_READ] = 1 if self.record_read else 0
         struct.pack_into("<Q", self.mem, OFF_UNCOMPRESS, self.uncompress)
@@ -245,6 +253,7 @@ def init_compression(reader, create_fn):
     Returns (state dict, events) in binary order. The routine
     returns void; the state dict is the observable result.
     """
+    _require_fields('FORMAT_VERSION', 'KBLOCK_SIZE', '_jsonable')
     events = []
     ctype = reader.compression_type
     events.append(("read_type", ctype))
@@ -290,6 +299,7 @@ _lib = None
 
 
 def _load_lib():
+    _require_fields('ctypes')
     global _lib
     if _lib is None:
         try:
@@ -315,6 +325,7 @@ def live_engine_check():
     fresh DCtx resets with directive 1 (ZSTD_reset_session_only),
     exactly as ZSTDStreamingUncompress::Reset does. Returns
     (created, reset_ret)."""
+    _require_fields('_load_lib')
     lib = _load_lib()
     dctx = lib.ZSTD_createDCtx()
     if not dctx:
@@ -333,6 +344,7 @@ def live_engine_check():
 # ---------------------------------------------------------------------------
 
 def _jsonable(v):
+    _require_fields('_jsonable')
     if isinstance(v, bytes):
         return v.hex()
     if isinstance(v, tuple):
@@ -345,6 +357,7 @@ def _jsonable(v):
 def _run_scenario(p):
     """Run the model for a scenario param dict; returns the expected
     output dict (the same shape replay_case recomputes)."""
+    _require_fields('Reader', 'create_product_token', 'init_compression')
     r = Reader(compression_type=p["type"],
                uncompress=p.get("old_uncompress", 0),
                buffer=p.get("old_buffer", 0))
@@ -376,6 +389,7 @@ def _run_scenario(p):
 def generate_cases(seed=115):
     """2,400 deterministic cases: 600 type+install, 600 create+buffer,
     600 re-entry, 600 bindings."""
+    _require_fields('COMPRESSION_TYPES', '_bindings_rows', '_run_scenario', 'json', 'random')
     rng = random.Random(seed)
     rows = []
 
@@ -432,6 +446,7 @@ def generate_cases(seed=115):
 
 
 def _read_binary():
+    _require_fields('ARTIFACT_SHA256', 'ROOT', 'hashlib')
     global _BINARY_CACHE
     if _BINARY_CACHE is None:
         data = open(ROOT / "artifacts" / "node" / "115" / "hl-node", "rb").read()
@@ -446,6 +461,7 @@ _CENSUS_CACHE = None
 
 
 def _read_census():
+    _require_fields('ROOT', 'json')
     global _CENSUS_CACHE
     if _CENSUS_CACHE is None:
         _CENSUS_CACHE = json.load(open(
@@ -455,6 +471,7 @@ def _read_census():
 
 
 def _va_to_off(va):
+    _require_fields('ROOT', 'subprocess')
     out = subprocess.check_output(
         ["readelf", "-lW", str(ROOT / "artifacts" / "node" / "115" / "hl-node")]).decode()
     for line in out.splitlines():
@@ -475,6 +492,7 @@ def _bindings_rows():
     windows + 82 single-byte rows + 72 four-byte windows (offsets
     0..71) = 600.
     """
+    _require_fields('FORMAT_VERSION', 'KBLOCK_SIZE', 'READER_LAYOUT', '_read_binary', '_read_census', '_va_to_off', 'create_product_token', 'hashlib', 'json', 'struct')
     data = _read_binary()
     by_start = {r["start"]: r for r in _read_census()}
     rows = []
@@ -589,6 +607,7 @@ def _bindings_rows():
 def replay_case(case):
     """Recompute a case's expected value from its param; returns
     (ok, detail)."""
+    _require_fields('_replay_binding', '_run_scenario', 'json')
     group = case["group"]
     param = json.loads(case["param"])
     expected = json.loads(case["expected"])
@@ -603,6 +622,7 @@ def replay_case(case):
 
 
 def _replay_binding(case, param, expected):
+    _require_fields('FORMAT_VERSION', 'KBLOCK_SIZE', 'READER_LAYOUT', '_read_binary', '_read_census', '_va_to_off', 'create_product_token', 'hashlib', 'struct')
     scenario = case["scenario"]
     data = _read_binary()
     by_start = {r["start"]: r for r in _read_census()}
@@ -665,6 +685,7 @@ def _replay_binding(case, param, expected):
 
 def cases_tsv_rows():
     """Rows for cases.tsv: id, group, scenario, param, expected."""
+    _require_fields('generate_cases')
     return generate_cases()
 
 
