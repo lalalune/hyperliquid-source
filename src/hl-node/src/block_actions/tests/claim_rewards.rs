@@ -48,7 +48,7 @@ fn run(
         time_ms: TIME,
         actions: vec![action],
     }
-    .run_with_claims(ledgers, 1, events)
+    .run_with_claims(ledgers, (1, 1), events)
 }
 
 #[test]

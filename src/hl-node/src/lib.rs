@@ -20,6 +20,7 @@ pub mod funding;
 pub mod gossip;
 pub mod http_server;
 pub mod info_request;
+mod global_votes;
 pub mod l1_validators;
 mod withdraw3;
 mod withdrawal_votes;

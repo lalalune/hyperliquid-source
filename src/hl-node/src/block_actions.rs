@@ -60,6 +60,7 @@ use crate::epochs::EpochTracker;
 use crate::fee_tiers;
 use crate::force_epoch;
 use crate::engine::chain_to_staking_chain;
+use crate::global_votes::{self, Freeze};
 use crate::l1_validators::{self, L1Validators};
 use crate::ledgers::{AccountSettings, Ledgers, put, take};
 use crate::isolated_margin;
@@ -163,6 +164,8 @@ enum Step {
     WithdrawalVote(withdrawal_votes::Request),
     ValidatorSetVote(validator_set_votes::Request),
     ForceEpoch(force_epoch::Request),
+    /// The choice `G` of `VoteGlobalAction`.
+    VoteFreeze(u64),
     SubAccount(sub_accounts::Request),
     Vault(user_vaults::Request),
     /// The signers, or the tag of a text that does not give them.
@@ -368,6 +371,13 @@ pub(crate) fn plan(
             // Arm 9: any signer; the signatures inside are checked by `0x36c93c0`.
             ("ForceIncreaseEpochAction", _) if ledgers.l1_validators.store.is_some() => {
                 Step::ForceEpoch(force_epoch::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?)
+            }
+            // Arm 20.
+            ("VoteGlobalAction", _)
+                if ledgers.l1_validators.store.is_some()
+                    && let Some(height) = global_votes::freeze_height(record.action) =>
+            {
+                Step::VoteFreeze(height)
             }
             ("VoteEthFinalizedValidatorSetUpdateAction", _) if ledgers.l1_validators.store.is_some() => {
                 Step::ValidatorSetVote(
@@ -629,7 +639,7 @@ fn approval(action: &NamedAction<'_>) -> Option<Step> {
 impl Plan {
     #[cfg(test)]
     pub(crate) fn run(self, ledgers: &mut Ledgers, round: u64) -> Result<Vec<ActionResult>, String> {
-        self.run_with_claims(ledgers, round, &mut Vec::new())
+        self.run_with_claims(ledgers, (round, round), &mut Vec::new())
     }
 
     /// Publish the events only after committing the block. After an error
@@ -637,7 +647,7 @@ impl Plan {
     pub(crate) fn run_with_claims(
         self,
         ledgers: &mut Ledgers,
-        round: u64,
+        (height, round): (u64, u64),
         events: &mut Vec<ClaimEvent>,
     ) -> Result<Vec<ActionResult>, String> {
         // 0x5483850 moves the clock only for a later block time.
@@ -684,7 +694,7 @@ impl Plan {
             })
             .collect::<Result<Vec<_>, String>>()?;
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, staking_links, restricted, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, staking_links, restricted, freeze, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -698,6 +708,7 @@ impl Plan {
             std::mem::swap(venue.live.referrals(), referrals);
             referral_links.load(venue, chain_to_staking_chain(self.chain) as u8);
             let mut state = State {
+                height,
                 time_ms,
                 replay,
                 books,
@@ -719,6 +730,7 @@ impl Plan {
                 vaults,
                 multi_sig,
                 quote_tokens,
+                freeze,
                 chain: self.chain,
                 staking: Staking {
                     chain: chain_to_staking_chain(self.chain),
@@ -794,6 +806,8 @@ fn account(ledgers: &Ledgers, signer: Address, known_user: bool) -> Result<Who, 
 /// What actions change. `books` has the books of markets that `perps` does not
 /// list, and `venue` has the others.
 struct State<'a> {
+    /// Of this block. #115 counts it up before the actions (`0x5483850`).
+    height: u64,
     time_ms: u64,
     replay: &'a mut ReplayLedger,
     books: &'a mut Books<u32>,
@@ -817,6 +831,7 @@ struct State<'a> {
     multi_sig: &'a mut MultiSigUsers,
     /// `quote_token_to_status`, when hl-node knows it.
     quote_tokens: &'a Option<QuoteTokenState>,
+    freeze: &'a mut Freeze,
     chain: ChainName,
     staking: Staking<'a>,
 }
@@ -1053,7 +1068,8 @@ impl Planned {
             | Step::WithdrawalVote(_)
             | Step::ValidatorSetVote(_)
             // `0x36c5a80` weighs arm 9 as one.
-            | Step::ForceEpoch(_) => ActionWeight::ONE,
+            | Step::ForceEpoch(_)
+            | Step::VoteFreeze(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
             // 1 for a `modify`.
@@ -1148,6 +1164,10 @@ impl Planned {
                 force_epoch::run(state.l1_validators, state.bridge, state.chain, &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
+            Step::VoteFreeze(freeze) => state
+                .freeze
+                .vote(state.l1_validators, state.chain, state.height, signer, freeze)
+                .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied),
             Step::SubAccount(request) => {
                 match state.sub_accounts.run(state.venue, state.staking.spot, signer, state.time_ms, &request)? {
                     Err(tag) => ActionResult::Rejected(tag),

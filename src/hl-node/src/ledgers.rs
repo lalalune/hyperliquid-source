@@ -41,6 +41,7 @@ use crate::agents::Agents;
 use crate::bridge_ledger;
 use crate::delegation;
 use crate::epochs::EpochTracker;
+use crate::global_votes::Freeze;
 use crate::l1_validators::L1Validators;
 use crate::perp_ledger::PerpLedger;
 use crate::fee_tiers::FeeTiers;
@@ -139,6 +140,8 @@ pub(crate) struct Ledgers {
     /// `None` until a state gives them: hl-node does not know them otherwise, and a
     /// `spotSend` whose fee they decide refuses the block.
     pub quote_tokens: Option<QuoteTokenState>,
+    /// The last height of the chain, and the votes on it.
+    pub freeze: Freeze,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -458,6 +461,7 @@ impl Ledgers {
             vaults: Vaults::default(),
             multi_sig: MultiSigUsers::default(),
             quote_tokens: None,
+            freeze: Freeze::default(),
         }
     }
 
@@ -596,6 +600,7 @@ impl Ledgers {
                 put(&mut keys, self.restricted.iter().copied().collect::<Vec<_>>());
                 keys
             },
+            self.freeze.encode(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -795,6 +800,9 @@ impl Ledgers {
         if !input.is_empty() {
             out.restricted = take::<Vec<Address>>(input)?.into_iter().collect();
         }
+        if !input.is_empty() {
+            out.freeze = Freeze::decode(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -943,6 +951,7 @@ mod tests {
             status: [(0, 0), (2, 1), (3, 0)].into(),
             first_enabled: [(2, [0x40; 12]), (3, [0x41; 12])].into(),
         });
+        l.freeze = Freeze::sample();
         l
     }
 
@@ -1069,9 +1078,14 @@ mod tests {
         Ledgers { quote_tokens: None, ..without_bridge_statistics() }
     }
 
+    /// The state before votes on the freeze height were stored.
+    fn without_freeze() -> Ledgers {
+        Ledgers { freeze: Freeze::default(), ..full() }
+    }
+
     /// The state before the statistics of deposit votes were stored.
     fn without_bridge_statistics() -> Ledgers {
-        let mut ledgers = full();
+        let mut ledgers = without_freeze();
         let (bridge, empty) = (&mut ledgers.bridge, bridge_ledger::empty(CHAIN));
         (bridge.dvp, bridge.dvs, bridge.lfd) = (empty.dvp, empty.dvs, empty.lfd);
         (bridge.dvpd, bridge.eth_id_to_deposit_votes.hsc_i) = (0.0, 0.0);
@@ -1291,6 +1305,7 @@ mod tests {
             without_multi_sig(),
             without_quote_tokens(),
             without_bridge_statistics(),
+            without_freeze(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));
