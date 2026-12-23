@@ -2,9 +2,9 @@
 
 - Component: node-runtime. Target: Linux x86-64 `artifacts/node/115/hl-node` #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The captured node is read, never run.
-- Status: **partial**. 28 data objects (6,328 B of `.rodata` jump tables) that only node-runtime code uses now
-  compare equal to a build: 11 (5,704 B) of three RE-008 decoders and 17 (624 B) of eleven windows of four other
-  packets (window mode, 2026-12-22). No window is registered and no gate is changed.
+- Status: **partial**. 37 data objects (6,620 B of `.rodata` jump tables) that only node-runtime code uses now
+  compare equal to a build: 11 (5,704 B) of three RE-008 decoders and 26 (916 B) of twenty windows of nine other
+  packets (window mode, 2026-12-22 and 2026-12-23). No window is registered and no gate is changed.
 
 ## Method
 
@@ -39,7 +39,7 @@ All 11 objects are exclusive to node-runtime and were open (0 B equal) in the da
   the union, not a sum.
 - Unknown: why the unset build partitions like 2 codegen units on this host (cargo's release default is 16).
 
-## Window mode: eleven windows of four other packets (tables-windows.json)
+## Window mode: twenty windows of nine other packets (tables-windows.json)
 
 Their compiled body hash is not in one census, so `--window=START:OBJECT_DIR` takes every function of every `*.o`
 below the build directory whose length equals the registered window and whose bytes equal the node bytes outside its
@@ -59,8 +59,19 @@ may relax). Exactly one distinct body must qualify; the table check above then r
 | 0x2c89e20 | RE-012-i3927-node-runtime-first-party-logic-wave12 | 1 | 0x60b030 | 32 |
 | 0x5623270 | RE-012-i3927-node-runtime-first-party-logic-wave12 | 1 | 0x927eac | 32 |
 | 0x5625de0 | RE-012-i3927-node-runtime-first-party-logic-wave12 | 1 | 0x927ecc | 32 |
+| 0x1702c60 | RE-002-node115-serde-family-b (second+content:16) | 1 | 0x47e12c | 132 |
+| 0x157af30 | RE-008-node115-artifact-map-decoders (artifacts) | 1 | 0x467c0c | 32 |
+| 0x15001f0 | RE-009-node115-indexed-artifact-typed | 1 | 0x46567c | 20 |
+| 0x1543bc0 | RE-002-node115-harness-rematch-05 (RE-008 artifacts harness) | 1 | 0x466c98 | 16 |
+| 0x1549760 | RE-002-node115-harness-rematch-05 (RE-008 artifacts harness) | 1 | 0x466d00 | 16 |
+| 0x57c3800 | RE-002-node115-harness-rematch-05 (RE-008 artifacts harness) | 1 | 0x935148 | 16 |
+| 0x57c3d80 | RE-002-node115-harness-rematch-05 (RE-008 artifacts harness) | 1 | 0x9351b0 | 20 |
+| 0x57d1bd0 | RE-002-node115-harness-rematch-05 (RE-008 artifacts harness) | 1 | 0x935234 | 16 |
+| 0x2abfa20 | RE-012-node115-node-runtime-p01-probes | 1 | 0x603d64 | 24 |
 
-The wave12 harness is built as its verify.py builds it, plus `RUSTFLAGS="-C save-temps"` to keep the objects. With
+Builds of 2026-12-23: each packet's own `build.sh` (serde-family-b, artifact-map, indexed-artifact, RE-008 `artifacts`
+for the rematch-05 windows, whose census names that harness); p01-probes and wave12 are built as their verify.py
+builds them, plus `RUSTFLAGS="-C save-temps"` to keep the objects. With
 `--json`, window mode merges into tables-windows.json (tables of windows not named in the run are kept).
 No cell differs. Running the RE-008 mode again after the refactor gives a byte-identical tables.json (offline.log).
 
@@ -91,6 +102,22 @@ Negative results (offline.log):
     python3 $W/RE-012-node115-node-runtime-jump-tables/jumptables.py --json --window=0x2ab0680:work/b/w12 \
       --window=0x2c96b90:work/b/w12 --window=0x2c864a0:work/b/w12 --window=0x2c89e20:work/b/w12 \
       --window=0x5623270:work/b/w12 --window=0x5625de0:work/b/w12
+    bash $W/RE-002-node115-serde-family-b/build.sh work/b/sfb     # see the note below on its host linker
+    bash $W/RE-008-node115-artifact-map-decoders/build.sh artifacts work/b/am
+    bash $W/RE-009-node115-indexed-artifact-typed/build.sh work/b/iat
+    bash $W/RE-008-alt-state-type-decoders/build.sh artifacts work/b/ata
+    RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked --target-dir work/b/p01 \
+      --manifest-path $W/RE-012-node115-node-runtime-p01-probes/harness/Cargo.toml
+    R=x86_64-unknown-linux-gnu/release/deps
+    python3 $W/RE-012-node115-node-runtime-jump-tables/jumptables.py --json --window=0x1702c60:work/b/sfb/second+content-16/$R \
+      --window=0x157af30:work/b/am/$R --window=0x15001f0:work/b/iat/$R --window=0x1543bc0:work/b/ata/$R \
+      --window=0x1549760:work/b/ata/$R --window=0x57c3800:work/b/ata/$R --window=0x57c3d80:work/b/ata/$R \
+      --window=0x57d1bd0:work/b/ata/$R --window=0x2abfa20:work/b/p01
+
+Note (observation, 2026-12-23): `RE-002-node115-serde-family-b/build.sh` sets the x86_64 target linker to `true`; with
+host = target that linker is also used for build scripts and proc-macros, so the build stops at `quote`'s build script
+("never executed"). Here it was run with a `true` earlier in PATH that runs `cc` only for build scripts and
+`-shared` links and exits 0 otherwise. The compared objects are the same post-ThinLTO objects either way.
 
 Test: `tests/test_node_runtime_jump_tables_115.py` checks tables.json and tables-windows.json against the node bytes
 without a build.

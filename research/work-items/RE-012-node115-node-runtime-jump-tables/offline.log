@@ -149,3 +149,61 @@ object 0x93970c 20 exclusive equal before 0 covered whole
 object 0x939720 16 exclusive equal before 0 covered whole
 object 0x939730 16 exclusive equal before 0 covered whole
 data-inventory jump-table objects wholly covered 17 bytes 624 of which open before 624
+
+# 2026-12-23 window mode, five more packet builds (sfb: RE-002-node115-serde-family-b build.sh; am: RE-008-node115-artifact-map-decoders build.sh artifacts; iat: RE-009-node115-indexed-artifact-typed build.sh; ata: RE-008-alt-state-type-decoders build.sh artifacts; p01: RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-012-node115-node-runtime-p01-probes/harness/Cargo.toml --target-dir work/b/p01)
+$ python3 research/work-items/RE-012-node115-node-runtime-jump-tables/jumptables.py --json --window=0x1702c60:work/b/sfb/second+content-16/x86_64-unknown-linux-gnu/release/deps --window=0x157af30:work/b/am/x86_64-unknown-linux-gnu/release/deps --window=0x15001f0:work/b/iat/x86_64-unknown-linux-gnu/release/deps --window=0x1543bc0:work/b/ata/x86_64-unknown-linux-gnu/release/deps --window=0x1549760:work/b/ata/x86_64-unknown-linux-gnu/release/deps --window=0x57c3800:work/b/ata/x86_64-unknown-linux-gnu/release/deps --window=0x57c3d80:work/b/ata/x86_64-unknown-linux-gnu/release/deps --window=0x57d1bd0:work/b/ata/x86_64-unknown-linux-gnu/release/deps --window=0x2abfa20:work/b/p01
+kept from tables-windows.json 17 tables of 11 windows
+0x40fb430 0x7c1550 0x7c1618 cells 50 fields 1 equal differing []
+0x526b810 0x9200f4 0x920118 cells 9 fields 1 equal differing []
+0x2e071c0 0x616080 0x6160b4 cells 13 fields 1 equal differing []
+0x2e071c0 0x616094 0x6160b4 cells 8 fields 1 equal differing []
+0x2e071c0 0x6160a4 0x6160b4 cells 4 fields 1 equal differing []
+0x2e075f0 0x6160b4 0x6160e8 cells 13 fields 1 equal differing []
+0x2e075f0 0x6160c8 0x6160e8 cells 8 fields 1 equal differing []
+0x2e075f0 0x6160d8 0x6160e8 cells 4 fields 1 equal differing []
+0x5a71040 0x93970c 0x939740 cells 13 fields 1 equal differing []
+0x5a71040 0x939720 0x939740 cells 8 fields 1 equal differing []
+0x5a71040 0x939730 0x939740 cells 4 fields 1 equal differing []
+0x2ab0680 0x60381c 0x603850 cells 13 fields 1 equal differing []
+0x2c96b90 0x60b3f0 0x60b424 cells 13 fields 1 equal differing []
+0x2c864a0 0x60b010 0x60b030 cells 8 fields 1 equal differing []
+0x2c89e20 0x60b030 0x60b050 cells 8 fields 1 equal differing []
+0x5623270 0x927eac 0x927ecc cells 8 fields 1 equal differing []
+0x5625de0 0x927ecc 0x927eec cells 8 fields 1 equal differing []
+0x1702c60 0x47e12c 0x47e1b0 cells 33 fields 1 equal differing []
+0x157af30 0x467c0c 0x467c2c cells 8 fields 1 equal differing []
+0x15001f0 0x46567c 0x465690 cells 5 fields 1 equal differing []
+0x1543bc0 0x466c98 0x466ca8 cells 4 fields 1 equal differing []
+0x1549760 0x466d00 0x466d10 cells 4 fields 1 equal differing []
+0x57c3800 0x935148 0x935158 cells 4 fields 1 equal differing []
+0x57c3d80 0x9351b0 0x9351c4 cells 5 fields 1 equal differing []
+0x57d1bd0 0x935234 0x935244 cells 4 fields 1 equal differing []
+0x2abfa20 0x603d64 0x603d7c cells 6 fields 1 equal differing []
+tables 26 equal 26 distinct bytes in equal tables 916
+object 0x46567c 20 exclusive equal before 0 covered whole
+object 0x466c98 16 exclusive equal before 0 covered whole
+object 0x466d00 16 exclusive equal before 0 covered whole
+object 0x467c0c 32 exclusive equal before 0 covered whole
+object 0x47e12c 132 exclusive equal before 0 covered whole
+object 0x60381c 52 exclusive equal before 0 covered whole
+object 0x603d64 24 exclusive equal before 0 covered whole
+object 0x60b010 32 exclusive equal before 0 covered whole
+object 0x60b030 32 exclusive equal before 0 covered whole
+object 0x60b3f0 52 exclusive equal before 0 covered whole
+object 0x616080 20 exclusive equal before 0 covered whole
+object 0x616094 16 exclusive equal before 0 covered whole
+object 0x6160a4 16 exclusive equal before 0 covered whole
+object 0x6160b4 20 exclusive equal before 0 covered whole
+object 0x6160c8 16 exclusive equal before 0 covered whole
+object 0x6160d8 16 exclusive equal before 0 covered whole
+object 0x7c1550 200 exclusive equal before 0 covered whole
+object 0x9200f4 36 exclusive equal before 0 covered whole
+object 0x927eac 32 exclusive equal before 0 covered whole
+object 0x927ecc 32 exclusive equal before 0 covered whole
+object 0x935148 16 exclusive equal before 0 covered whole
+object 0x9351b0 20 exclusive equal before 0 covered whole
+object 0x935234 16 exclusive equal before 0 covered whole
+object 0x93970c 20 exclusive equal before 0 covered whole
+object 0x939720 16 exclusive equal before 0 covered whole
+object 0x939730 16 exclusive equal before 0 covered whole
+data-inventory jump-table objects wholly covered 26 bytes 916 of which open before 916
