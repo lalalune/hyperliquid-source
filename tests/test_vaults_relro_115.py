@@ -26,7 +26,7 @@ class VaultsRelro115(unittest.TestCase):
     @unittest.skipUnless(NODE.exists(), 'node #115 artifact not present')
     def test_sections_against_node(self):
         rows, size = load().verify()
-        self.assertEqual((rows, size), (2664, 87656))
+        self.assertEqual((rows, size), (6111, 192880))
 
     def test_registry_rows(self):
         index = json.loads((ROOT / 'research/data-windows.json').read_text())
@@ -40,7 +40,7 @@ class VaultsRelro115(unittest.TestCase):
             tail = '-vaults-relro.json'
             owner = ('dep-' + row['dependency'] + '-' + row['component']) if row.get('dependency') else 'fp-' + row['component']
             self.assertIn('research/data-windows/' + owner + tail, shards)
-        self.assertEqual(doc['metrics']['components']['vaults'], 3)
+        self.assertEqual(doc['metrics']['components']['vaults'], sum(1 for r in rows if r['component'] == 'vaults'))
         for section in doc['sections']:
             self.assertLess(8 * len(section['slots']), section['size'])
 

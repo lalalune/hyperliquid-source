@@ -1,7 +1,8 @@
 """Vaults lane (issue 3925): .data.rel.ro input sections at PC32 references of the vaults harness builds.
 
 Reuses the checks of RE-009-i3910-storage-relro (Build, check_slot, origin, describe, zero_fields) with the
-six vaults harness builds of RE-001-i3925-vaults-rodata-literals/build.sh. A consumer is a compiled function
+six vaults harness builds of RE-001-i3925-vaults-rodata-literals/build.sh and the EXTRA builds of
+build-extra.sh (both into the same output directory). A consumer is a compiled function
 equal outside its relocation fields to any registered node #115 window; the section takes the component and
 dependency tag of the first such consumer. Every R_X86_64_64 slot of the compiled section must sit where the
 node has an R_X86_64_RELATIVE word whose addend holds the compiled slot target (a function body equal outside
@@ -26,6 +27,36 @@ _spec.loader.exec_module(S)
 lit, bp, digest, require, scan, objects, literals = S.lit, S.bp, S.digest, S.require, S.scan, S.objects, S.literals
 INDEX = S.INDEX
 BUILDS = {k: k + '/x86_64-unknown-linux-gnu/release/deps' for k in ('b40', 'b41', 'b43', 'b44', 'b45', 'b46')}
+EXTRA = (
+    'RE-001-i3925-lower-subaccount-address-ser',
+    'RE-001-i3925-p01-agent-time-inline',
+    'RE-001-i3925-p01-delayed-owned-data',
+    'RE-001-i3925-p01-enum-drop-glue',
+    'RE-001-i3925-p01-perp-px-check',
+    'RE-001-i3925-p01-tls-write',
+    'RE-001-i3925-p01-unit-enum-json-2',
+    'RE-001-i3925-p01-unit-enum-json',
+    'RE-001-i3925-vaults-action-and-subaccount-serialize',
+    'RE-001-i3925-vaults-btreeset-collect-seq',
+    'RE-001-i3925-vaults-deposit-iterator',
+    'RE-001-i3925-vaults-deposit-output-drop',
+    'RE-001-i3925-vaults-deposit-shares-narrow',
+    'RE-001-i3925-vaults-holding-value',
+    'RE-001-i3925-vaults-mode-enum-json',
+    'RE-001-i3925-vaults-perp-dex-state-json',
+    'RE-001-i3925-vaults-subaccount-modify-cleanup',
+    'RE-001-i3925-vaults-subaccount-modify-narrow',
+    'RE-001-i3925-vaults-vault-drop-glue',
+    'RE-001-i3925-vaults-vault-rmp-serialize',
+    'RE-007-node115-vaults-identity-batch-2',
+    'RE-007-node115-vaults-identity-batch-3',
+    'RE-007-node115-vaults-identity-batch-4',
+    'RE-007-node115-vaults-identity-batch-5',
+    'RE-007-node115-vaults-identity-batch-6',
+    'RE-007-node115-vaults-identity-batch-7',
+    'RE-008-alt-vault-oracle-meta',
+)
+BUILDS.update({p: p + "/x86_64-unknown-linux-gnu/release/deps" for p in EXTRA})
 REPORT = (HERE / 'records.json').relative_to(ROOT).as_posix()
 SOURCE = (HERE / 'relro.bin').relative_to(ROOT).as_posix()
 PREFIX = 'node115-vaults-relro-'

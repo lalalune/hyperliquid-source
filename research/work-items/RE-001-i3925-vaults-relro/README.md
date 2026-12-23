@@ -18,7 +18,8 @@ Method
 [relro.py](relro.py) loads the checks of [RE-009-i3910-storage-relro](../RE-009-i3910-storage-relro/README.md)
 unchanged (`Build`, `check_slot`, `origin`, `describe`, `zero_fields`) and runs its `compare()` with two
 changes: the builds are the six harnesses of
-[RE-001-i3925-vaults-rodata-literals/build.sh](../RE-001-i3925-vaults-rodata-literals/build.sh), and a consumer
+[RE-001-i3925-vaults-rodata-literals/build.sh](../RE-001-i3925-vaults-rodata-literals/build.sh) plus the 27
+other vaults-lane harnesses of [build-extra.sh](build-extra.sh) that build offline, and a consumer
 may be a registered window of any component (storage accepted only storage consumers). The rules are:
 
 - the compiled consumer function must equal its registered node window outside zero-filled relocation fields;
@@ -37,34 +38,36 @@ consumer, not exclusive ownership. Labels of first-party vtables carry the harne
 Result (see [offline.log](offline.log))
 ---------------------------------------
 
-2,664 sections, 87,656 bytes, 3,333 pointer slots, from 2,295 consumer windows; all 2,664 are raw-equal in
+6,111 sections, 192,880 bytes, 7,195 pointer slots, from 5,512 consumer windows; all 6,111 are raw-equal in
 `tools/byte_progress.load_coverage` and no data window overlaps another.
 
 | Dependency tag | Sections |
 | --- | ---: |
-| vendored-crates | 2,102 |
-| rust-std | 171 |
-| rust-alloc | 120 |
-| rust-core | 118 |
-| none (first-party) | 153 |
+| vendored-crates | 4,839 |
+| rust-std | 275 |
+| rust-alloc | 166 |
+| rust-core | 282 |
+| none (first-party) | 549 |
 
-By consumer component: foundation 2,474, action-wire 90, exchange 27, dex-registry 15, evm 13, staking 11, node-runtime 8, assets 6, l1-shared 6, bridge 5, risk 3, vaults 3, constants 1, fees 1, orderbook 1. Most are
+By consumer component: foundation 5,536, action-wire 305, exchange 68, staking 36, dex-registry 22, risk 22, assets 21, evm 19, node-runtime 17, fees 16, vaults 12, abci 8, bridge 8, orderbook 7, consensus 6, l1-shared 6, constants 2. Most are
 upstream tables (serde `Expected` vtables, rmp-serde/serde_json Locations) and are dependency credit, not
-first-party credit. The three vaults rows are two `dyn Expected` vtables of vault visitors (0x643bb58,
-0x6488c60) and one str record (0x649ba58).
+first-party credit. The vaults rows: 0x6476b20 vtable [+24 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b; 0x6476b48 Location std/src/sync/once.rs:219:20; 0x648c498 vtable [+24 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b; 0x648c4c0 Location std/src/sync/once.rs:219:20; 0x641d200 str record "struct SubAccount with 3 elements"; 0x643bb58 vtable [+24 _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$; 0x64628b0 str record "struct SubAccount with 3 elements"; 0x64629e0 str record "struct SubAccountTracker with 2 elements"; 0x6488c60 vtable [+24 _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$; 0x6497c58 str record "struct SubAccount with 3 elements"; 0x6497d88 str record "struct SubAccountTracker with 2 elements"; 0x649ba58 str record "normal".
 
 [census.py](census.py) counts RIP-relative references from the functions that
 [the vaults inventory](../RE-001-i3925-vaults-function-inventory/README.md) assigns to vaults. References
-into `.data.rel.ro` without a data window: 106 without this packet, 92 with it. `.rodata` (262) and `.data`
+into `.data.rel.ro` without a data window: 106 without this packet, 79 with it. `.rodata` (262) and `.data`
 (6) are unchanged.
 
 Negative results
 ----------------
 
-2,423 sections reached by compiled consumers were rejected (offline.log lists each): 1,814 with a slot
-whose function target differs from the harness body, 416 with a string slot that differs (mostly
-Locations whose harness path or line is not the node's), 126 already registered by other packets, 58 made only
-of pointer slots, 7 whose slot points into another `.data.rel.ro.local` section, 2 with differing bytes.
+3,701 sections reached by compiled consumers were rejected (offline.log lists each): 1,389 with a slot
+whose function target differs from the harness body, 1,959 with a string slot that differs (mostly
+Locations whose harness path or line is not the node's), 244 already registered by other packets, 70 made only
+of pointer slots, 37 whose slot points into another `.data.rel.ro.local` section, 2 with differing bytes.
+
+Four lane harnesses do not build with `--offline --locked` and are left out: RE-001-i3925-vaults-json-i64-entry,
+RE-001-i3925-vaults-json-u64-entry, RE-001-i3925-vaults-subaccount-abi-encode, RE-010-i3925-vaults-address-abi.
 
 Reproduce
 ---------
@@ -72,6 +75,7 @@ Reproduce
 ```sh
 out=$(mktemp -d)
 bash research/work-items/RE-001-i3925-vaults-rodata-literals/build.sh "$out"
+bash research/work-items/RE-001-i3925-vaults-relro/build-extra.sh "$out"
 python3 -B research/work-items/RE-001-i3925-vaults-relro/relro.py "$out"      # dry run; --register rewrites
 python3 -B research/work-items/RE-001-i3925-vaults-relro/relro.py --verify       # no build needed
 python3 -B -m unittest tests.test_vaults_relro_115
