@@ -112,5 +112,34 @@ class ClearinghouseUserStatesRenderCycleTest(unittest.TestCase):
             packet.render({'a': loop})
 
 
+
+class ClearinghouseUserStatesPinnedConstants0345Test(unittest.TestCase):
+    def test_pinned_constants_refused_0345(self):
+        # ENTRY_FIXED={} skipped the 0x98 entry stride,
+        # +0x80 key and 20-byte key-length checks,
+        # VALUE_FIELDS=() skipped the six per-user value
+        # fields, HELPER_FIELDS=() skipped
+        # open_order_tracker/ar, and a rewritten
+        # serializer address was spelled as this binding.
+        names = ('RELATIVE', 'TARGET', 'PACKET', 'SHA256', 'US_SERIALIZER', 'ENTRY_SERIALIZER', 'VALUE_SERIALIZER', 'CALLER', 'USER_STATES', 'HELPER_FIELDS', 'ENTRY_FIXED', 'ENTRY_CALLS', 'VALUE_FIELDS', 'VALUE_FIXED')
+        saved = {name: getattr(packet, name) for name in names}
+        try:
+            for field in names:
+                setattr(packet, field, 0)
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    packet.bind(b'')
+                setattr(packet, field, saved[field])
+            del packet.RELATIVE
+            with self.assertRaisesRegex(
+                    ValueError, 'not the pinned value'):
+                packet.bind(b'')
+        finally:
+            for name, value in saved.items():
+                setattr(packet, name, value)
+        self.assertEqual(packet.render({'a': 'x'}),
+                         b'{\n  "a": "x"\n}\n')
+
+
 if __name__ == '__main__':
     unittest.main()
