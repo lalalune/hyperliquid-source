@@ -37,6 +37,7 @@ Parse and serialize mirror the binary's shared helpers:
 Usage: python3 -m tools.cfoptions_maps_115
 """
 
+import hashlib
 import math
 import re
 
@@ -337,6 +338,18 @@ def _pinned_tables():
     _pinned_keys('NAMED_ENUMS', {
         11, 12, 13, 14, 18, 24})
 
+    # The key checks above do not see a value rewritten
+    # in place: an entry offset/type/verification/flags
+    # or a named-enum value is an initializer fact too,
+    # so pin the two tables' exact contents by digest
+    # (114 entries are too large to spell twice).
+    if hashlib.sha256(repr((globals().get('ENTRIES'),
+                            globals().get('NAMED_ENUMS'))
+                           ).encode()).hexdigest() != \
+            '970105e2dd8ba1e2a53d76afd5899f8df6d69e4642def977a12de343828e20c4':
+        raise ValueError(
+            "ENTRIES/NAMED_ENUMS constant is not the pinned value")
+
 
 def map_entries(map_name):
     """All entries of one map, in offset order (name order
@@ -376,6 +389,7 @@ def aliases_for_offset(map_name, offset):
 
 def _coerce(entry, raw):
     """Parse one raw value string into its stored form."""
+    _pinned_tables()
     t = entry["type"]
     if t in option.INTEGER_PARSERS:
         return option.parse_integer(t, raw)
@@ -404,6 +418,7 @@ def _coerce(entry, raw):
 
 def _emit(entry, value):
     """Render one stored value back to its raw form."""
+    _pinned_tables()
     t = entry["type"]
     if t in option.INTEGER_PARSERS:
         return option.emit_integer(t, value)
@@ -466,6 +481,7 @@ def parse_section(map_name, text):
     nested values land under the entry name. Unknown keys raise
     KeyError (lookup miss rejects the key).
     """
+    _pinned_tables()
     values, ignored = {}, []
     lines = text.splitlines()
     end = _parse_lines(map_name, lines, 0, values, ignored)
@@ -484,6 +500,7 @@ def serialize_section(map_name, values):
     lexicographic key order: the maps are std::map<std::string,
     OptionTypeInfo> and the serializer (0x6099ce0) iterates the map.
     """
+    _pinned_tables()
     lines = []
     for entry in sorted(map_entries(map_name), key=lambda e: e["name"]):
         name = entry["name"]
