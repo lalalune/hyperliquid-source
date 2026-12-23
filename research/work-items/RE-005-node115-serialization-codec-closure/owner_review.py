@@ -28,7 +28,7 @@ NAMED = {  # start: (string the function loads, dependency, component)
     0x29b05d0: ("struct LogUnflattenDeserializer", "vendored-crates", "serialization"),
     0x50d93a0: ("struct LogUnflattenDeserializer", "vendored-crates", "serialization"),
     0x50d9500: ("struct LogFlattenDeserializer", "vendored-crates", "serialization"),
-    0x535ea20: ("Round", None, "consensus"), 0x535eb60: ("BridgeEpoch", None, "bridge"),
+    0x535ea20: ("Round", None, "l1-shared"), 0x535eb60: ("BridgeEpoch", None, "bridge"),
     0x537f6e0: ("FpDecimal", None, "l1-shared"), 0x53d4a10: ("Decibps", None, "l1-shared"),
     0x5913df0: ("Oid", None, "orderbook"), 0x5a0f570: ("TwapId", None, "orderbook")}
 ALLOY = ROOT / "src/node115-l1-block-number-precompile/vendor/alloy-primitives-1.7.3/src/log/serde.rs"
