@@ -37,5 +37,12 @@ class ActionWireFunctionInventory115Test(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout[-2000:] + proc.stderr[-2000:])
         self.assertIn("windows 3 failed 0", proc.stdout)
 
+    @unittest.skipUnless(TARGET.is_file() and TARGET.stat().st_size > 1 << 20, "node #115 binary not present")
+    def test_user_abstraction_owner_moves(self) -> None:
+        proc = subprocess.run([sys.executable, str(PKT / "user_abstraction_moves.py")], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stdout[-2000:] + proc.stderr[-2000:])
+        self.assertIn("windows 2 failed 0", proc.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
