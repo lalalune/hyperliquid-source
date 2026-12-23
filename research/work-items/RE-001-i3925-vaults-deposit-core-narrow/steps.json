@@ -1,0 +1,76 @@
+[
+ {
+  "name": "baseline",
+  "why": null,
+  "edits": []
+ },
+ {
+  "name": "transfer_helper",
+  "why": "transfer_out in the base crate (not MIR-inlined) takes &User, copies the depositor inside, drops the inner U52 error and returns Err(U45); deposit calls it with ?",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "    let source = *user;\n    let capacity = available(ctx.perps, source) as u64;\n    let units = u64::try_from(amount).unwrap();\n    if capacity < units {\n        discard(L1Err::U52);\n        return Err(L1Err::U45);\n    }\n    debit(ctx.perps, &source, units);\n",
+    "    transfer_out(ctx.perps, user, amount)?;\n    let units = amount as u64;\n"
+   ],
+   [
+    "base/src/lib.rs",
+    "/// 0x447db40; stub.",
+    "pub fn transfer_out(perps: &mut Perps, user: &User, amount: i64) -> Result<(), L1Err> {\n    let source = *user;\n    let capacity = available(perps, source) as u64;\n    let units = u64::try_from(amount).unwrap();\n    if capacity < units {\n        drop(L1Err::U52);\n        return Err(L1Err::U45);\n    }\n    debit(perps, &source, units);\n    Ok(())\n}\n\n/// 0x447db40; stub."
+   ]
+  ]
+ },
+ {
+  "name": "stubs_do_not_capture_vault",
+  "why": "vault_amount, negative_exempt and share_exempt read the User by value; add_deposit writes through the vault and captures only its own user copy",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "    black_box((context as *const _ as usize, vault));\n    black_box(0)",
+    "    black_box((context as *const _ as usize, *vault));\n    black_box(0)"
+   ],
+   [
+    "base/src/lib.rs",
+    "pub fn negative_exempt(user: &User) -> bool {\n    may_panic();\n    black_box(user);",
+    "pub fn negative_exempt(user: &User) -> bool {\n    may_panic();\n    black_box(*user);"
+   ],
+   [
+    "base/src/lib.rs",
+    "pub fn share_exempt(user: &User) -> bool {\n    may_panic();\n    black_box(user);",
+    "pub fn share_exempt(user: &User) -> bool {\n    may_panic();\n    black_box(*user);"
+   ],
+   [
+    "eq/src/lib.rs",
+    "    black_box((vault as *mut _ as usize, &user, deposit, equity, time, context as *const _ as usize));",
+    "    black_box((&user, deposit, equity, time, context as *const _ as usize));\n    vault.flag = black_box(vault.flag);"
+   ]
+  ]
+ },
+ {
+  "name": "context_before_call",
+  "why": "the AmountContext for add_deposit is a let binding before the call",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "    add_deposit(vault, *user, amount, equity, time, &AmountContext { perps: &*ctx.perps, a: ctx.a, b: ctx.b });",
+    "    let context = AmountContext { perps: &*ctx.perps, a: ctx.a, b: ctx.b };\n    add_deposit(vault, *user, amount, equity, time, &context);"
+   ]
+  ]
+ },
+ {
+  "name": "v4_user_first",
+  "why": "DepositOutput::V4(User, f64): the address field is declared first (same layout)",
+  "edits": [
+   [
+    "base/src/lib.rs",
+    "    V4(f64, User),",
+    "    V4(User, f64),"
+   ],
+   [
+    "eq/src/lib.rs",
+    "    Ok(DepositOutput::V4(amount as f64 / 1e6, vault.address))",
+    "    Ok(DepositOutput::V4(vault.address, amount as f64 / 1e6))"
+   ]
+  ]
+ }
+]
