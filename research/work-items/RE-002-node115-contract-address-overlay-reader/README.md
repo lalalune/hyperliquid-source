@@ -47,9 +47,8 @@ relocation field is resolved in the target.
 - The five containers of other.rs and the number of codegen units are fitted by a search over random small programs. They are not
   evidence for what the node reads or for its own setting.
 - Equal bytes do not name the node's types. 0x1546aa0 (2,058 bytes) has no window and gets no credit here.
-- The JSON twin 0x1593130 (1,605 bytes) is not matched. Its deserializer has the `raw_value` and `unbounded_depth` fields of
-  serde_json 1.0.154. This program gives 1,374 bytes; the best other program gives 1,507 and differs only in the drop loop of the
-  `BTreeMap`, which the node has inlined there.
+- The JSON twin 0x1593130 (1,605 bytes) is not matched by this program, which gives 1,374 bytes and uses serde_json 1.0.154. It is matched
+  in [RE-002-node115-contract-address-overlay-json](../RE-002-node115-contract-address-overlay-json/README.md) with 1.0.152.
 - Unwind tables, final placement and the callers are outside this packet. No gate change.
 
 ## Reproduce
