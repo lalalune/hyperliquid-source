@@ -34,3 +34,8 @@ Method and limits
 - Edits 5 and 6 are established for these writers only. This packet does not test other users of `UsdcPx`
   or `LegMap` in the library.
 - Relocation fields are recorded from #115, not linked.
+
+Rebuild after upstream harness change (2026-12-23)
+- 891efa0788 changed the shared encoder harness (SeqMap through indexmap serde_seq; two LevelSummary roots removed), so
+  the plan edit for SeqMap no longer applied. plan.json now carries two edits that restore the earlier harness text.
+  The rebuild with them gives the stored bodies again (last entry of offline.log).

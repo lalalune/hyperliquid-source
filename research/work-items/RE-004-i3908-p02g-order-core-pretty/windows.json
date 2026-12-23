@@ -28,7 +28,35 @@
      0
     ]
    },
-   "dependency": "vendored-crates"
+   "dependency": "vendored-crates",
+   "prior_candidate": {
+    "id": "node115-xcopy-21f41c0",
+    "label": "exact copy of node115-aw-bole-limit-526f480 (0x526f480); every callee and data referent is equivalent. Source window: rmp-serde SerializeStructVariant::serialize_field for SetBole limits (nonzero word model)",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 35602880,
+    "end": 35603077,
+    "target_body_sha256": "b5999865392075b126cc67c984891163b3fac345ca77147b9ecb9cf5797a9db7",
+    "source": {
+     "path": "research/work-items/RE-005-i3912-bole-limit-fields/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "body_sha256": "222700e217835f8331b42a4bc0c9f9bf522858fb9c9edad5849df55c641f4f4c",
+     "length": 197
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "pointer": [
+      "records",
+      943,
+      "relocations"
+     ]
+    }
+   }
   },
   {
    "id": "node115-fp-i3908-p02g-21f61d0",
@@ -80,7 +108,35 @@
      2
     ]
    },
-   "dependency": "vendored-crates"
+   "dependency": "vendored-crates",
+   "prior_candidate": {
+    "id": "node115-xcopy-2457f50",
+    "label": "exact copy of node115-volume-neighbours-4e0f570 (0x4e0f570); every callee and data referent is equivalent. Source window: serde SerializeStruct specialization, value type unresolved (0x4e0f570)",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 38109008,
+    "end": 38109215,
+    "target_body_sha256": "f0056b4a2d6d9d32ed566c5a7d0cf91bc215a562b32c67471cb9ef9217aeb25f",
+    "source": {
+     "path": "research/work-items/RE-001-node115-volume-neighbours/bodies.bin",
+     "encoding": "binary",
+     "offset": 4461,
+     "length": 207,
+     "body_sha256": "58aad33157151782840762193312a03e8903abf7f0b5075a3757d7a615a82e8a"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "pointer": [
+      "records",
+      900,
+      "relocations"
+     ]
+    }
+   }
   },
   {
    "id": "node115-fp-i3908-p02g-24f8930",
@@ -158,7 +214,35 @@
      5
     ]
    },
-   "dependency": "rust-core"
+   "dependency": "rust-core",
+   "prior_candidate": {
+    "id": "node115-xcopy-2518da0",
+    "label": "exact copy of node115-deque-rmp-folds-4ff1e80 (0x4ff1e80); every callee and data referent is equivalent. Source window: alloc VecDeque<u64>::Iter::try_fold, MessagePack owned writer (layout probe)",
+    "component": "foundation",
+    "dependency": "rust-alloc",
+    "target": "node115",
+    "start": 38899104,
+    "end": 38899701,
+    "target_body_sha256": "5990cccebdd8bee2365f7ca73c001de6398e468e991bc350987319ad123a1857",
+    "source": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+     "encoding": "binary",
+     "offset": 398024,
+     "length": 597,
+     "body_sha256": "417617ae633b6d65a4904bcb144de8bdeff93ce28c249f51e38dcbc758a8efae"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "pointer": [
+      "records",
+      346,
+      "relocations"
+     ]
+    }
+   }
   },
   {
    "id": "node115-fp-i3908-p02g-2519b70",
@@ -184,7 +268,35 @@
      6
     ]
    },
-   "dependency": "rust-core"
+   "dependency": "rust-core",
+   "prior_candidate": {
+    "id": "node115-xcopy-2519b70",
+    "label": "exact copy of node115-deque-rmp-folds-4ff2340 (0x4ff2340); every callee and data referent is equivalent. Source window: alloc VecDeque<PriorityDequeEntry>::Iter::try_fold, MessagePack owned writer (layout probe)",
+    "component": "foundation",
+    "dependency": "rust-alloc",
+    "target": "node115",
+    "start": 38902640,
+    "end": 38903246,
+    "target_body_sha256": "358777a7beb2ca387e72e179b8f8ec463e9610492383b5657ec63f5188330255",
+    "source": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+     "encoding": "binary",
+     "offset": 396209,
+     "length": 606,
+     "body_sha256": "0f7b42898c5586b3e4a250c03f95b6e65aac87fb3f95a456e1130c59d487749d"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "pointer": [
+      "records",
+      343,
+      "relocations"
+     ]
+    }
+   }
   },
   {
    "id": "node115-fp-i3908-p02g-251a5b0",
@@ -236,7 +348,35 @@
      8
     ]
    },
-   "dependency": "vendored-crates"
+   "dependency": "vendored-crates",
+   "prior_candidate": {
+    "id": "node115-xcopy-255a320",
+    "label": "exact copy of node115-volume-neighbours-5029b40 (0x5029b40); every callee and data referent is equivalent. Source window: serde collect_seq specialization, value type unresolved (0x5029b40)",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 39166752,
+    "end": 39167552,
+    "target_body_sha256": "f7e0cbc73b2955d12b0a6cee35fdf7ec93009bbb83d02a9c0ad3279ab4aba74d",
+    "source": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+     "encoding": "binary",
+     "offset": 323659,
+     "length": 800,
+     "body_sha256": "9592e96031e34fd6cfcc98fd4df2985c4ec3bd4c37de5d3165413b2278135266"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "pointer": [
+      "records",
+      229,
+      "relocations"
+     ]
+    }
+   }
   },
   {
    "id": "node115-fp-i3908-p02g-2579aa0",
@@ -339,6 +479,33 @@
      "relocations",
      12
     ]
+   },
+   "prior_candidate": {
+    "id": "node115-xcopy-274a6f0",
+    "label": "exact copy of node115-annotation-pretty-51778e0 (0x51778e0); every callee and data referent is equivalent. Source window: Annotation pretty JSON Serialize (0x51778e0)",
+    "component": "assets",
+    "target": "node115",
+    "start": 41199344,
+    "end": 41200570,
+    "target_body_sha256": "98076a2c07602febec4a05e4ae8d861deaf2848410b045dd1ce49446f80011d4",
+    "source": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+     "encoding": "binary",
+     "offset": 203244,
+     "length": 1226,
+     "body_sha256": "d85427d98e4cc5b9835e50bcafb36d2fd932f31253d0e86151e37aa37cdbcef5"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "pointer": [
+      "records",
+      90,
+      "relocations"
+     ]
+    }
    }
   },
   {
@@ -691,6 +858,33 @@
      "relocations",
      26
     ]
+   },
+   "prior_candidate": {
+    "id": "node115-xcopy-3c033f0",
+    "label": "exact copy of node115-volume-neighbours-4d79af0 (0x4d79af0); every callee and data referent is equivalent. Owner from this copy's own callers. Source window: SettledOutcomeSpec JSON writer (0x4d79af0)",
+    "component": "risk",
+    "target": "node115",
+    "start": 62927856,
+    "end": 62928534,
+    "target_body_sha256": "b64dbad033d61041dc0b58183a6b0a85f2eb4e2b7633f720879ea22e8908a43c",
+    "source": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+     "encoding": "binary",
+     "offset": 370232,
+     "length": 678,
+     "body_sha256": "5de2b29cb572d0f3a9b67a21c102d72352c05c6d8abe75460a5bc6ecc2e608ce"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "pointer": [
+      "records",
+      298,
+      "relocations"
+     ]
+    }
    }
   },
   {
@@ -793,6 +987,33 @@
      "relocations",
      30
     ]
+   },
+   "prior_candidate": {
+    "id": "node115-xcopy-4207750",
+    "label": "exact copy of node115-dex-key-decay-2751a50 (0x2751a50); every callee and data referent is equivalent. Owner from this copy's own callers. Source window: PerpDexKeyTracker nested JSON record d (0x2751a50)",
+    "component": "dex-registry",
+    "target": "node115",
+    "start": 69236560,
+    "end": 69237061,
+    "target_body_sha256": "85152f1e530476842997cd74359c22f3a3b64dbb9b180a8bd09be93d318cb89c",
+    "source": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+     "encoding": "binary",
+     "offset": 445849,
+     "length": 501,
+     "body_sha256": "093006d2064e0bf821e1717ec81100d12d338e87a3cf31dd514be34f9ac5f32b"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "pointer": [
+      "records",
+      436,
+      "relocations"
+     ]
+    }
    }
   },
   {
@@ -970,7 +1191,35 @@
      37
     ]
    },
-   "dependency": "vendored-crates"
+   "dependency": "vendored-crates",
+   "prior_candidate": {
+    "id": "node115-xcopy-4641200",
+    "label": "exact copy of node115-volume-neighbours-5083390 (0x5083390); every callee and data referent is equivalent. Source window: serde serialize_entry specialization, value type unresolved (0x5083390)",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 73667072,
+    "end": 73667305,
+    "target_body_sha256": "5df362a1907ec70317a55006c10e127fccddf0858b8dedd1207f612551cb7471",
+    "source": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+     "encoding": "binary",
+     "offset": 575900,
+     "length": 233,
+     "body_sha256": "5f55771cbd2816088f2609616e524ef72e951268861959c5dfcf456149072056"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "pointer": [
+      "records",
+      840,
+      "relocations"
+     ]
+    }
+   }
   },
   {
    "id": "node115-fp-i3908-p02g-4d72a90",
@@ -995,6 +1244,33 @@
      "relocations",
      38
     ]
+   },
+   "prior_candidate": {
+    "id": "node115-xcopy-4d72a90",
+    "label": "exact copy of node115-dex-key-decay-2751a50 (0x2751a50); every callee and data referent is equivalent. Owner from this copy's own callers. Source window: PerpDexKeyTracker nested JSON record d (0x2751a50)",
+    "component": "dex-registry",
+    "target": "node115",
+    "start": 81210000,
+    "end": 81210501,
+    "target_body_sha256": "35bd1da7514a0eac6bd0cf1a7ea8face65bb39c1d8e7db1e11caf74b2f8e00c2",
+    "source": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+     "encoding": "binary",
+     "offset": 446350,
+     "length": 501,
+     "body_sha256": "497805e4da9edffce62a2eb1e849a08ada52349e39b6126da2e6bd50c578ed38"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "pointer": [
+      "records",
+      437,
+      "relocations"
+     ]
+    }
    }
   },
   {
@@ -1198,7 +1474,35 @@
      46
     ]
    },
-   "dependency": "vendored-crates"
+   "dependency": "vendored-crates",
+   "prior_candidate": {
+    "id": "node115-xcopy-520b840",
+    "label": "exact copy of node115-volume-neighbours-44fcc00 (0x44fcc00); every callee and data referent is equivalent. Source window: serde SerializeStruct specialization, value type unresolved (0x44fcc00)",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 86030400,
+    "end": 86031249,
+    "target_body_sha256": "31b11bff2c864026733160b9d65960305c578d20d6fe59f18f82d4c50f97df4c",
+    "source": {
+     "path": "research/work-items/RE-001-node115-volume-neighbours/bodies.bin",
+     "encoding": "binary",
+     "offset": 1799,
+     "length": 849,
+     "body_sha256": "e8ad134c58a03e63c56e95f1bd68f6a5d1e5252a9e02c0b7bf2d9fa673788d17"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "pointer": [
+      "records",
+      186,
+      "relocations"
+     ]
+    }
+   }
   },
   {
    "id": "node115-fp-i3908-p02g-520c6d0",
@@ -1377,6 +1681,33 @@
      "relocations",
      53
     ]
+   },
+   "prior_candidate": {
+    "id": "node115-xcopy-547b120",
+    "label": "exact copy of node115-gossip-priority-gm-3bf0420 (0x3bf0420); every callee and data referent is equivalent. Owner from this copy's own callers. Source window: PriorityRateTracker gpc pretty JSON writer of gm [same compiled body as 0x2baef20, different bindings]",
+    "component": "orderbook",
+    "target": "node115",
+    "start": 88584480,
+    "end": 88584998,
+    "target_body_sha256": "174d56aa52666f27fc365dd7cbce47464f92471924319236d824b08b6c7be0a0",
+    "source": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+     "encoding": "binary",
+     "offset": 434643,
+     "length": 518,
+     "body_sha256": "8f59d6fdcac134a9b31a62ce75a9384ba4b22c6d07b9f83b9e39f7a2c51691f2"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "pointer": [
+      "records",
+      414,
+      "relocations"
+     ]
+    }
    }
   },
   {
@@ -1428,6 +1759,33 @@
      "relocations",
      55
     ]
+   },
+   "prior_candidate": {
+    "id": "node115-xcopy-5a0d540",
+    "label": "exact copy of node115-residual-twap-json-38c8840 (0x38c8840); every callee and data referent is equivalent. Source window: TwapInner<M> pretty JSON Serialize, optional a and required p (0x38c8840)",
+    "component": "orderbook",
+    "target": "node115",
+    "start": 94426432,
+    "end": 94427027,
+    "target_body_sha256": "574198850ef3e74aec8845de7c417eaeef3d0269834e000856db57b9895ce5ed",
+    "source": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+     "encoding": "binary",
+     "offset": 398621,
+     "length": 595,
+     "body_sha256": "04e3673fff1d57ecb299a1699719e27243bc26861db054e61407b442166d52a2"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "pointer": [
+      "records",
+      347,
+      "relocations"
+     ]
+    }
    }
   },
   {
@@ -1453,6 +1811,33 @@
      "relocations",
      56
     ]
+   },
+   "prior_candidate": {
+    "id": "node115-xcopy-5a0d7a0",
+    "label": "exact copy of node115-residual-twap-json-38c8aa0 (0x38c8aa0); every callee and data referent is equivalent. Source window: TwapInner<M> pretty JSON Serialize, optional a and required p (0x38c8aa0)",
+    "component": "orderbook",
+    "target": "node115",
+    "start": 94427040,
+    "end": 94427635,
+    "target_body_sha256": "cc0c808c747dd0197cffab497383823672e753d72e898b07f881fbe3e7553e74",
+    "source": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+     "encoding": "binary",
+     "offset": 399216,
+     "length": 595,
+     "body_sha256": "a3850a844e92dd1b8c20a5770adbbc7ffb33ff0046fdade99abbce49ec7f8cb2"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "pointer": [
+      "records",
+      348,
+      "relocations"
+     ]
+    }
    }
   },
   {
@@ -1478,6 +1863,33 @@
      "relocations",
      57
     ]
+   },
+   "prior_candidate": {
+    "id": "node115-xcopy-5a0da00",
+    "label": "exact copy of node115-residual-twap-json-2d2b240 (0x2d2b240); every callee and data referent is equivalent. Source window: TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x2d2b240)",
+    "component": "orderbook",
+    "target": "node115",
+    "start": 94427648,
+    "end": 94428304,
+    "target_body_sha256": "01683cd295422332b18b23dc86b96fc266cfb10bdd919cd0d01d0190271c3e01",
+    "source": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+     "encoding": "binary",
+     "offset": 374869,
+     "length": 656,
+     "body_sha256": "e96c357fe0d12eb6c82b338c1428e38b8883395e5e6bb719548ce42752a1214c"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "pointer": [
+      "records",
+      307,
+      "relocations"
+     ]
+    }
    }
   },
   {
@@ -1503,6 +1915,33 @@
      "relocations",
      58
     ]
+   },
+   "prior_candidate": {
+    "id": "node115-xcopy-5a0dc90",
+    "label": "exact copy of node115-residual-twap-json-2d2b240 (0x2d2b240); every callee and data referent is equivalent. Source window: TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x2d2b240)",
+    "component": "orderbook",
+    "target": "node115",
+    "start": 94428304,
+    "end": 94428960,
+    "target_body_sha256": "372e0523bc962e5c9c929cbcee764cd2c0428e065d027809db6b28a201fad47a",
+    "source": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+     "encoding": "binary",
+     "offset": 375525,
+     "length": 656,
+     "body_sha256": "646c3a2a96e0cb12436335f010361bb1b649fc7734c8ab44a11ce1b1b6b79ba3"
+    },
+    "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+     "pointer": [
+      "records",
+      308,
+      "relocations"
+     ]
+    }
    }
   },
   {

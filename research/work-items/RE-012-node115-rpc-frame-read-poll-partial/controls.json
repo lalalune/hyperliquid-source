@@ -96,5 +96,19 @@
    "        elapsed: since(start),",
    "        elapsed: start.elapsed(),"
   ]
+ ],
+ "no_tcp_reports": [
+  [
+   "Cargo.toml",
+   "features = [\"tcp-client\", \"channels\", \"tcp-reports\"]",
+   "features = [\"tcp-client\", \"channels\"]"
+  ]
+ ],
+ "connect_no_tcp_reports": [
+  [
+   "Cargo.toml",
+   "features = [\"tcp-client\", \"channels\", \"tcp-reports\"]",
+   "features = [\"tcp-client\", \"channels\"]"
+  ]
  ]
 }

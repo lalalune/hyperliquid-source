@@ -24,3 +24,13 @@ $ python3 census.py --rebuild  (cargo warnings about vendored tikv-jemallocator 
 clean rebuild gives all 1 bodies
 $ python3 -c (Location record at 0x64768a8: RELATIVE addend, then length, line, column)
 0x64768a8 -> 0x437df7 l1/src/perp_meta.rs 163 38
+
+== 2026-12-23 panic location (assets-lead review): Meta lookup moved to l1/src/perp_meta.rs, unwrap at 163:38
+$ python3 research/work-items/RE-004-i3908-p02i-perp-scale/census.py --verify --rebuild
+functions 1, bytes 854, raw-equal 806, differences outside relocation fields 0
+clean rebuild gives all 1 bodies
+$ python3 research/work-items/RE-004-i3908-p02i-perp-scale/census.py --operands | grep data.rel.ro | head -3
+  +0x30a .data.rel.ro..Lanon.43951fffd9dee41b8cc1d007c2efbd6e.1 | 0x64768a8 .data.rel.ro -> 0x437df7
+  +0x323 .data.rel.ro..Lanon.43951fffd9dee41b8cc1d007c2efbd6e.1 | 0x64768a8 .data.rel.ro -> 0x437df7
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-i3908-p02i-perp-scale
+RE-004-i3908-p02i-perp-scale first-party locations 1 without harness code 0

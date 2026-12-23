@@ -36,7 +36,7 @@ class InfoApiMappedInventory115Test(unittest.TestCase):
         self.assertIn("controls=7/7 rejected", proc.stdout)
         rec = json.loads((PKT / "records.json").read_text())
         sc0 = rec["source_counts"]
-        self.assertEqual(rec["total_function_windows_for_identity"], sc0["unified_owned_fdes"] + sc0["callee_only_fdes"])
+        self.assertEqual(rec["total_function_windows_for_identity"], sc0["unified_owned_fdes"] + sc0["callee_only_fdes"] + sc0["vtable_slot_fdes"])
         self.assertEqual(rec["total_function_windows_for_identity"], sc0["identity_scope_fdes"])
         self.assertIn("total_function_windows_for_identity=", proc.stdout)
         sc = rec["source_counts"]

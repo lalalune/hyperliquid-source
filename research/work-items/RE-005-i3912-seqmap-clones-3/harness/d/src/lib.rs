@@ -1,0 +1,23 @@
+//! Each SeqMap (IndexMap) clone instantiated once, in a crate of its own, behind a function pointer.
+use family_b::exch::SeqMap;
+fn one<T: Clone>(b: &[u8]) {
+    let f: fn(&T) -> T = T::clone;
+    let p = std::hint::black_box(b.as_ptr() as *const T);
+    std::hint::black_box(std::hint::black_box(f)(unsafe { &*p }));
+}
+pub fn run(b: &[u8]) {
+    one::<SeqMap<family_b::User, family_b::User>>(b);
+    one::<SeqMap<family_b::Address, family_b::User>>(b);
+    one::<SeqMap<family_b::User, family_b::exch::PriorityGasPaid>>(b);
+    one::<SeqMap<family_b::User, family_b::agents::MainAgent>>(b);
+    one::<SeqMap<family_b::User, (family_b::Address, family_b::Time)>>(b);
+    one::<SeqMap<family_b::Oid, family_b::book::BookOrderKey>>(b);
+    one::<SeqMap<family_b::exch::Perp, family_b::Ntl>>(b);
+    one::<SeqMap<family_b::exch::Perp, f64>>(b);
+    one::<SeqMap<family_b::Token, family_b::exch::Outcome>>(b);
+    one::<SeqMap<family_b::exch::Cloid, family_b::Oid>>(b);
+    one::<SeqMap<family_b::Oid, family_b::exch::Cloid>>(b);
+    one::<SeqMap<family_b::exch::Outcome, family_b::exch::Question>>(b);
+    one::<SeqMap<family_b::exch::SettledOutcome, family_b::exch::SettledQuestion>>(b);
+    one::<SeqMap<family_b::User, u64>>(b);
+}

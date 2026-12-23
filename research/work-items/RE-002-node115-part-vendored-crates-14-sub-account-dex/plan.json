@@ -1,0 +1,116 @@
+{
+ "id": "node115-p14-sub-account-dex",
+ "shard": "research/byte-windows/fp-p14-sub-account-dex.json",
+ "builds": [
+  {
+   "name": "encoders",
+   "harness": "research/work-items/RE-002-node115-trading-state-encoders/harness",
+   "units": 16,
+   "objects": [
+    ""
+   ],
+   "edit": [
+    [
+     "l/src/book.rs",
+     "#[serde(rename = \"u\")] pub user_to_data",
+     "pub user_to_data"
+    ],
+    [
+     "l/src/exch.rs",
+     "indexmap::map::serde_seq::serialize(&self.0, s)",
+     "s.collect_seq(&self.0)"
+    ],
+    [
+     "l/src/book.rs",
+     "    all::<BookOrders<SpotMarket>>();\n",
+     "    all::<BookOrders<SpotMarket>>();\n    all::<LevelSummary<PerpMarket>>();\n    all::<LevelSummary<SpotMarket>>();\n"
+    ],
+    [
+     "l/src/exch.rs",
+     "#[serde(rename = \"y\", skip_serializing_if = \"is_default\")] pub yearly_rate_curve",
+     "#[serde(rename = \"y\")] pub yearly_rate_curve"
+    ],
+    [
+     "l/src/exch.rs",
+     "#[serde(rename = \"v\", skip_serializing_if = \"is_default\")] pub ltv",
+     "#[serde(rename = \"v\")] pub ltv"
+    ],
+    [
+     "l/src/body.rs",
+     "nonzero_qty!(UsdcPxPriv, UsdcPx);",
+     "#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] #[serde(transparent)] pub struct UsdcPxPriv(std::num::NonZeroU64);\n#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct UsdcPx(pub UsdcPxPriv);"
+    ],
+    [
+     "l/src/exch.rs",
+     "#[derive(Ser, PartialEq)] pub struct LegMap<T>(pub [T; 2]);",
+     "#[derive(Ser, PartialEq)] #[serde(rename = \"SideMap\")] pub struct LegMap<T>(pub [T; 2]);"
+    ],
+    [
+     "l/src/exch.rs",
+     "pub fn run() {\n    all::<RateCurve>();",
+     "pub fn run() {\n    all::<SubAccountView>();\n    all::<RateCurve>();"
+    ],
+    [
+     "l/src/exch.rs",
+     "ids!(usize: BoleToken);",
+     "ids!(usize: BoleToken);\n#[derive(Ser, PartialEq)] #[serde(rename_all = \"camelCase\")] pub struct MarginSummaryView { pub account_value: f64, pub total_ntl_pos: f64, pub total_raw_usd: f64, pub total_margin_used: f64 }\n#[derive(Ser, PartialEq)] #[serde(rename_all = \"camelCase\")] pub struct AssetPositionView { pub coin: String, pub szi: f64 }\n#[derive(Ser, PartialEq)] #[serde(rename_all = \"camelCase\")] pub struct ClearinghouseStateView { pub margin_summary: MarginSummaryView, pub cross_margin_summary: MarginSummaryView, pub cross_maintenance_margin_used: f64, pub withdrawable: f64, pub asset_positions: Vec<AssetPositionView>, pub time: u64 }\n#[derive(Ser, PartialEq)] #[serde(rename_all = \"camelCase\")] pub struct SubAccountView { pub name: String, pub sub_account_user: H160, pub master: H160, pub dex_to_clearinghouse_state: L1Map<String, ClearinghouseStateView> }\n"
+    ]
+   ]
+  }
+ ],
+ "control_edit": [
+  [
+   "l/src/book.rs",
+   "#[serde(rename = \"u\")] pub user_to_data",
+   "pub user_to_data"
+  ],
+  [
+   "l/src/exch.rs",
+   "indexmap::map::serde_seq::serialize(&self.0, s)",
+   "s.collect_seq(&self.0)"
+  ],
+  [
+   "l/src/book.rs",
+   "    all::<BookOrders<SpotMarket>>();\n",
+   "    all::<BookOrders<SpotMarket>>();\n    all::<LevelSummary<PerpMarket>>();\n    all::<LevelSummary<SpotMarket>>();\n"
+  ],
+  [
+   "l/src/exch.rs",
+   "#[serde(rename = \"y\", skip_serializing_if = \"is_default\")] pub yearly_rate_curve",
+   "#[serde(rename = \"y\")] pub yearly_rate_curve"
+  ],
+  [
+   "l/src/exch.rs",
+   "#[serde(rename = \"v\", skip_serializing_if = \"is_default\")] pub ltv",
+   "#[serde(rename = \"v\")] pub ltv"
+  ],
+  [
+   "l/src/body.rs",
+   "nonzero_qty!(UsdcPxPriv, UsdcPx);",
+   "#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] #[serde(transparent)] pub struct UsdcPxPriv(std::num::NonZeroU64);\n#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct UsdcPx(pub UsdcPxPriv);"
+  ],
+  [
+   "l/src/exch.rs",
+   "#[derive(Ser, PartialEq)] pub struct LegMap<T>(pub [T; 2]);",
+   "#[derive(Ser, PartialEq)] #[serde(rename = \"SideMap\")] pub struct LegMap<T>(pub [T; 2]);"
+  ]
+ ],
+ "ownership": [
+  {
+   "symbol": ".",
+   "component": "info-api",
+   "dependency": "vendored-crates",
+   "label": "{name} (serde 1.0.229 / serde_json 1.0.154 generic over L1Map<String, ClearinghouseState> of the SubAccount field dexToClearinghouseState, reached from 0x2f13750)",
+   "source_kind": "published-crate generic instantiated over a packet model of the info-api sub-account view"
+  }
+ ],
+ "targets": [
+  "0x2eaefc0"
+ ],
+ "report": {
+  "collect_seq": "collect_seq"
+ },
+ "already_registered": [
+  "0x2ec1920"
+ ]
+}

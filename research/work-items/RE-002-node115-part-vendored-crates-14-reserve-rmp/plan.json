@@ -17,8 +17,13 @@
     ],
     [
      "l/src/exch.rs",
-     "s.collect_seq(self.0.iter())",
+     "indexmap::map::serde_seq::serialize(&self.0, s)",
      "s.collect_seq(&self.0)"
+    ],
+    [
+     "l/src/book.rs",
+     "    all::<BookOrders<SpotMarket>>();\n",
+     "    all::<BookOrders<SpotMarket>>();\n    all::<LevelSummary<PerpMarket>>();\n    all::<LevelSummary<SpotMarket>>();\n"
     ],
     [
      "l/src/exch.rs",
@@ -51,8 +56,13 @@
   ],
   [
    "l/src/exch.rs",
-   "s.collect_seq(self.0.iter())",
+   "indexmap::map::serde_seq::serialize(&self.0, s)",
    "s.collect_seq(&self.0)"
+  ],
+  [
+   "l/src/book.rs",
+   "    all::<BookOrders<SpotMarket>>();\n",
+   "    all::<BookOrders<SpotMarket>>();\n    all::<LevelSummary<PerpMarket>>();\n    all::<LevelSummary<SpotMarket>>();\n"
   ],
   [
    "l/src/exch.rs",

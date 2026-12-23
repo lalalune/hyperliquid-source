@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild the Relationships field writer of OrderCore and compare it with node #115.
 
-The source is the type library of RE-002-node115-trading-state-encoders (harness/, digest HARNESS_SHA),
+The source is a frozen copy of the RE-002-node115-trading-state-encoders type library (relationships-field/harness, digest HARNESS_SHA),
 copied unchanged except for one line: run() no longer serializes Relationships on its own (PATCH).
 Without arguments: replay bodies.bin and comparison.json against the target.
 --build DIR   copy and patch that harness, compile it with rustc 1.95.0 (offline, locked) into the new or empty DIR,
@@ -41,7 +41,9 @@ FIXED = Path('/tmp/node115-p11-relationships-field')
 FLAGS = '-C save-temps'
 UNITS = '16'
 HARNESS_SHA = '2ba5036a4074ce5f09e5ae2e143a52f8b5305b2448141884887327075a3520d8'
-HARNESS = ROOT / 'research/work-items/RE-002-node115-trading-state-encoders/harness'
+# Frozen copy of research/work-items/RE-002-node115-trading-state-encoders/harness as of commit 14735f5a6e
+# (that harness keeps changing); HARNESS_SHA pins it.
+HARNESS = ROOT / 'research/work-items/RE-002-node115-p11-relationships-field/harness'
 PATCH = ('l/src/book.rs', '    all::<Relationships>();\n', '')
 LINKS = ('src', 'research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors', 'research/work-items/RE-012-node115-tuple-line-writers')
 SELECT = [r"."] if os.environ.get("PROBE_ALL") else [r"^<rmp_serde::encode::Compound<W,C> as serde_core::ser::SerializeStruct>::serialize_field::h[0-9a-f]+$"]

@@ -62,6 +62,21 @@ def readable(s):
 SETTLED = set(int(r["start"], 16) for r in csv.DictReader(open(PKT.parent / "RE-008-i3928-staking-type-owner-chains-115/settled.tsv"), delimiter=chr(9)))
 
 
+_callers = None
+
+
+def staking_callers_only(start):
+    """Every caller (direct, address-taken, vtable) of start is a registered staking window; returns the callers."""
+    global _callers
+    if _callers is None:
+        sys.path.insert(0, str(PKT))
+        import inventory
+        _callers = inventory.F_and_callers()[1]
+    cs = sorted(_callers.get(start, ()))
+    ok = bool(cs) and all(any(x.get("component") == "staking" for x in W.get(c, [])) for c in cs)
+    return cs if ok else None
+
+
 def decide(sym, label, owner, rule, start=None):
     s = readable(sym)
     if start in SETTLED:
@@ -69,6 +84,9 @@ def decide(sym, label, owner, rule, start=None):
     if "Owner from this copy\x27s own callers" in label:
         return "keep", "copy rule: registered under the owner of its own callers; owners-table owner is the source window claim"
     if owner.startswith("component:") and rule in ("type-unsettled", "registered-claim"):
+        cs = staking_callers_only(start)
+        if cs:
+            return "keep", "every caller is a registered staking window (" + ", ".join(hex(c) for c in cs) + "); owners-table owner is a claim"
         return "open", "owners table names another component by type or claim (type owner unsettled; not moved here)"
     if re.search(r"impl serde_core::(ser::Serialize|de::Deserialize) for", s) or "as serde_core::de::Visitor>" in s:
         return "keep", "derive-generated serde impl/visitor of a first-party type (serde code only inlined)"

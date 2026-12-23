@@ -290,3 +290,52 @@ rows 103 bytes 180908
 50 keep derive-generated serde impl/visitor of a first-party type
 7 keep drop glue of a first-party type
 27 keep first-party function rebuild per label
+
+== 2026-12-23: rerun on main df9ae0852a plus local make catalogue (82 action payload visitors moved to action-wire by b7c336cb98 leave A; 16 rows join A) ==
+$ git rev-parse origin/main   (local HEAD adds two unpushed unwind-packet commits that do not touch this packet)
+df9ae0852a00c02befbe4e02b17fd7997a2f1a25
+$ python3 inventory.py --write
+{'functions': 697, 'bytes': 1088382, 'compared': 674, 'raw_equal': 252, 'normalized_only': 422, 'compared_bytes': 935979}
+$ python3 verify.py
+{
+ "rows": 704,
+ "counted": {
+  "functions": 697,
+  "bytes": 1088382
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_B_seed_breaks_C": true,
+  "shift_C_start_rejected": true,
+  "wrong_T_twin_rejected": true,
+  "drop_P_callees_breaks_P": true
+ }
+}
+$ python3 checks.py
+  2 624 ('proved', 'sysroot:alloc')
+  1 720 ('lead', 'component:action-dispatch')
+  1 358 ('lead', 'component:risk')
+  1 881 ('lead', 'component:l1-shared')
+  1 544 ('lead', 'sysroot:alloc')
+  1 17 ('lead', 'component:serialization')
+$ python3 research/work-items/RE-008-i3928-staking-function-inventory-115/owner_review.py
+rows 115 bytes 189293
+11 keep caller graph closes at staking own-type roots
+8 keep copy rule: registered under the owner of its own callers
+54 keep derive-generated serde impl/visitor of a first-party type
+7 keep drop glue of a first-party type
+34 keep first-party function rebuild per label
+1 open owners table names another component by type or claim
+
+== 2026-12-23: owner review gains a caller rule (a registered-claim or type-unsettled row is kept when every caller is a registered staking window) ==
+$ python3 research/work-items/RE-008-i3928-staking-function-inventory-115/owner_review.py
+rows 115 bytes 189293
+11 keep caller graph closes at staking own-type roots
+8 keep copy rule: registered under the owner of its own callers
+54 keep derive-generated serde impl/visitor of a first-party type
+7 keep drop glue of a first-party type
+1 keep every caller is a registered staking window
+34 keep first-party function rebuild per label
+$ grep 0x422e0f0 owner-review.tsv
+0x422e0f0	387	component:bridge	registered-claim	staking			has_bridge_quorum (strict 2/3 stake quorum over validator SmallMap) (0x422e0f0)	keep: every caller is a registered staking window (0x36c7f70); owners-table owner is a claim

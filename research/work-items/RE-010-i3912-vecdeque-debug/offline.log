@@ -1,0 +1,38 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-010-i3912-vecdeque-debug/build.py $TMPDIR/vb1 --write
+0x582bcf0 249 Oid raw_equal 235 non_reloc_diff 0 elem_fmt ['0x5941a80'] OK
+0x24e9ec0 249 Oid raw_equal 233 non_reloc_diff 0 elem_fmt ['0x241ed40'] OK
+0x24e9fc0 265 PriorityDequeEntry raw_equal 249 non_reloc_diff 0 elem_fmt ['0x241e8d0'] OK
+0x582bdf0 265 PriorityDequeEntry raw_equal 251 non_reloc_diff 0 elem_fmt ['0x51acd10'] OK
+$ python3 research/work-items/RE-010-i3912-vecdeque-debug/build.py $TMPDIR/vb2 --check   (second fresh build)
+0x582bcf0 249 Oid raw_equal 235 non_reloc_diff 0 elem_fmt ['0x5941a80'] OK
+0x24e9ec0 249 Oid raw_equal 233 non_reloc_diff 0 elem_fmt ['0x241ed40'] OK
+0x24e9fc0 265 PriorityDequeEntry raw_equal 249 non_reloc_diff 0 elem_fmt ['0x241e8d0'] OK
+0x582bdf0 265 PriorityDequeEntry raw_equal 251 non_reloc_diff 0 elem_fmt ['0x51acd10'] OK
+check: stored records.json and bodies.bin reproduce
+$ python3 -c (relocation targets from records.json)
+0x582bcf0 off 30 kind 2 anon (local constant) node 0x46eadc  
+0x582bcf0 off 137 kind 9 <core[c1f1a4ba060b9bfa]::fmt::builders::DebugList>::entry node 0x64dfa40 0x167e150 
+0x582bcf0 off 168 kind 2 anon (local constant) node 0x64a17b0  0x5941a80
+0x582bcf0 off 222 kind 2 anon (local constant) node 0x46e84e  
+0x24e9ec0 off 30 kind 2 anon (local constant) node 0x46eadc  
+0x24e9ec0 off 137 kind 9 <core[c1f1a4ba060b9bfa]::fmt::builders::DebugList>::entry node 0x64dfa40 0x167e150 
+0x24e9ec0 off 168 kind 2 anon (local constant) node 0x6433320  0x241ed40
+0x24e9ec0 off 222 kind 2 anon (local constant) node 0x46e84e  
+0x24e9fc0 off 30 kind 2 anon (local constant) node 0x46eadc  
+0x24e9fc0 off 149 kind 9 <core[c1f1a4ba060b9bfa]::fmt::builders::DebugList>::entry node 0x64dfa40 0x167e150 
+0x24e9fc0 off 184 kind 2 anon (local constant) node 0x6433400  0x241e8d0
+0x24e9fc0 off 238 kind 2 anon (local constant) node 0x46e84e  
+0x582bdf0 off 30 kind 2 anon (local constant) node 0x46eadc  
+0x582bdf0 off 149 kind 9 <core[c1f1a4ba060b9bfa]::fmt::builders::DebugList>::entry node 0x64dfa40 0x167e150 
+0x582bdf0 off 184 kind 2 anon (local constant) node 0x64a1890  0x51acd10
+0x582bdf0 off 238 kind 2 anon (local constant) node 0x46e84e  
+$ negative control: same main.rs without -C lto=thin (codegen-units=16)
+210 <alloc::collections::vec_deque::VecDeque<T,A> as core::fmt::Debug>::fmt
+210 <alloc::collections::vec_deque::VecDeque<T,A> as core::fmt::Debug>::fmt
+140 core::fmt::builders::DebugList::entries
+140 core::fmt::builders::DebugList::entries
+result: without ThinLTO the fmt bodies are 210 B (DebugList::entries out of line), not the 249/265 B #115 bodies; no window uses this build.
