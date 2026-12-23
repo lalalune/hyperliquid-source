@@ -154,14 +154,23 @@ impl TwapEngine {
             self.advance_or_finish(user, twap_id, now);
             return None;
         }
-        let px_raw = limit_price(PriceInputs {
+        let Some(px_raw) = limit_price(PriceInputs {
             family,
             side: active.side.as_u8(),
             top_bid: top_bid.map(Px::raw).unwrap_or(0),
             top_ask: top_ask.map(Px::raw).unwrap_or(0),
             spot_mid,
             tick: active.tick,
-        })?;
+        }) else {
+            // The reference is present (checked above), so this is the
+            // invalid-tick (tick == 0) no-slice decision. Like the
+            // missing-reference and plan-`None` paths, it must advance:
+            // the due entry was already popped, so bailing here strands
+            // the TWAP forever (counter never moves, queue stays empty,
+            // it never executes, finishes, or is removed).
+            self.advance_or_finish(user, twap_id, now);
+            return None;
+        };
         let nz_px = NonZeroU64::new(px_raw)?;
         let ts = TimestampMs::new(now_ms)?;
 
