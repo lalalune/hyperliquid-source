@@ -1,5 +1,5 @@
-$ python3 verify.py --write   (main a928db3458 + ReferenceOracleConfigs move to risk)
-callers (other components)           236    770895
+$ python3 verify.py --write   (main a0a2a5afc1 + registry repair ce09249109 + ReferenceOracleConfigs move to risk)
+callers (other components)           233    768093
 dependency                            14     19860
 registered:abci                        2       654
 registered:action-dispatch/dependency     2       260
@@ -7,7 +7,7 @@ registered:action-wire                64     60398
 registered:action-wire/dependency      3      6566
 registered:assets                     13      9921
 registered:consensus/dependency        1       721
-registered:dex-registry              581    704614
+registered:dex-registry              584    707416
 registered:dex-registry/dependency   142     75191
 registered:exchange                   36     31931
 registered:exchange/dependency        13      9602
@@ -22,17 +22,17 @@ registered:risk                        9      6788
 registered:risk/dependency             4      2253
 registered:vaults                      1      2468
 registry                               3     27325
-registered_first_party 581
+registered_first_party 584
 open_registry 3
 undecided 0
-total_function_windows [584, 584]
+total_function_windows [587, 587]
 0x1c31270  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
 0x4469de0   2681 registry   indirect-slot op (RE-007-i3920-dex-ownership-review): perp DEX creation: DEX limit, collat
 0x4ae7bd0  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
 wrote inventory.json
 
 $ python3 verify.py
-callers (other components)           236    770895
+callers (other components)           233    768093
 dependency                            14     19860
 registered:abci                        2       654
 registered:action-dispatch/dependency     2       260
@@ -40,7 +40,7 @@ registered:action-wire                64     60398
 registered:action-wire/dependency      3      6566
 registered:assets                     13      9921
 registered:consensus/dependency        1       721
-registered:dex-registry              581    704614
+registered:dex-registry              584    707416
 registered:dex-registry/dependency   142     75191
 registered:exchange                   36     31931
 registered:exchange/dependency        13      9602
@@ -55,10 +55,10 @@ registered:risk                        9      6788
 registered:risk/dependency             4      2253
 registered:vaults                      1      2468
 registry                               3     27325
-registered_first_party 581
+registered_first_party 584
 open_registry 3
 undecided 0
-total_function_windows [584, 584]
+total_function_windows [587, 587]
 0x1c31270  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
 0x4469de0   2681 registry   indirect-slot op (RE-007-i3920-dex-ownership-review): perp DEX creation: DEX limit, collat
 0x4ae7bd0  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
