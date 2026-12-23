@@ -156,6 +156,12 @@ def ours():
     return out
 
 
+# Vtables with an orderbook slot window that no inventoried orderbook function loads: (vtable, drop, method).
+# 0x64b6be0 is the reduce_only_oids field vtable of the exchange-owned UserState Debug bodies 0x5941020 and
+# 0x5941850 (lea at 0x594108e and 0x59418be, found by a rip-relative lea scan of .text; see the README).
+EXTRA = [(0x64b6be0, 0x5958370, 0x582bcf0)]
+
+
 def node_rows(img):
     """Vtables of data.tsv with one method (null or non-null drop word)."""
     def read(va, n):
@@ -167,6 +173,9 @@ def node_rows(img):
                 continue
             drop = None if row['drop'] in ('0', '-') else int(row['drop'], 16)
             out.append(dict(va=int(row['address'], 16), fn=int(row['methods'], 16), drop=drop, read=read))
+    for va, drop, fn in EXTRA:
+        assert va not in {r['va'] for r in out}, hex(va)
+        out.append(dict(va=va, fn=fn, drop=drop, read=read))
     return out
 
 
