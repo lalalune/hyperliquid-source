@@ -1,8 +1,9 @@
-# RE-002: drop glue on the rust-core-p04 list, rebuilt from layout-equivalent Rust types
+# RE-002: drop glue and an iterator closure on the rust-core-p04 list, rebuilt from layout-equivalent Rust types
 
-- Component: `foundation` (allocation only), dependency `rust-core` (issue #11390)
+- Component: `foundation` (allocation only), dependency `rust-core` (issue #11390); 0x2ac4d80, 0x2ac4e20 and 0x2ca8240
+  are registered under `node-runtime` without a dependency tag (owner table: node-runtime leads, first-party callers)
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Claim status: 2 complete compiler functions equal outside their relocation fields; in each, one callee is not reproduced.
+- Claim status: 5 complete compiler functions equal outside their relocation fields. In 0x2c9d810 and 0x29e5e80 one callee is not reproduced, in 0x2ac4d80 and in each of 0x2ac4e20 / 0x2ca8240 three.
   Not linked. Addresses are ELF VAs. The captured binary is read, never executed.
 
 ## Result
@@ -11,7 +12,13 @@
 |---|---:|---:|---|
 | 0x2c9d810 | 77 | 71 | the tail call to 0x2ca6e30 (drop of the boxed 0x42c8-byte state) is not reproduced |
 | 0x29e5e80 | 88 | 78 | the tail call to 0x29ec3c0 (drop of the error) is not reproduced |
-| **2** | **165** | **149** | |
+| 0x2ac4d80 | 145 | 123 | the calls to 0x2ac6e40, 0x2ac0500 (twice) and 0x2a991a0 (drops of stand-in futures and values) are not reproduced |
+| 0x2ac4e20 | 455 | 387 | the awaitee glue 0x2aab8c0, the RouterInner glue 0x2ab04c0 and Arc<store>::drop_slow 0x1697b60 (GOT 0x64e20f0) are not reproduced; db_router::Table glue 0x2ac5080, Arc<()>::drop_slow and sdallocx are equal |
+| 0x2ca8240 | 455 | 387 | the same with 0x2c939d0 and 0x2c96a50 in place of the first two |
+| **5** | **1,220** | **1,046** | |
+
+0x29dff80 (134 bytes) is no longer registered here: RE-001-i3929-row-budget-counter registered the same extent from its own
+compiled source first, so `--trim` dropped it (raw log in offline.log). `harness/src/bin/deq.rs` still builds it.
 
 `--verify` rejects a corrupted copy of each body.
 
@@ -30,6 +37,24 @@
   0x1a2 frees a byte vector (capacity +0x18, pointer +0x20) and a vector of 16-byte elements (+0x30, +0x38).
   Its four direct callers are unwind paths in 0x2a51d10 (stack locals at rsp+0x40 and rsp+0xd0).
 
+- 0x29dff80 is called twice from 0x24eca10, a `<VecDeque<T> as Clone>::clone` registered by
+  RE-001-node115-alt-l1map-ops (1,292 bytes). It reads its captures through one pointer: the Take counter (decremented;
+  the result is counter == 0), the deque buffer, the write offset, the written count (incremented) and the enumerate
+  index (incremented with an add-overflow panic at a core location). It copies one 0x38-byte row: 32 bytes, a u64 at
+  +0x20, an f64 at +0x28, a u16 at +0x30 and a byte at +0x32.
+
+- 0x2ac4d80 is the drop glue of a future three async fn levels deep. Outer: state byte +0x1d; state 4 drops the
+  future at +0x28 (0x2ac6e40) and clears the two drop flags +0x1b/+0x1c with one word store; state 3 tests the middle
+  state +0xf98. Middle: state 0 tail-calls 0x2ac0500 on +0x38, state 3 tests the inner state +0xf92. Inner: state 0
+  tail-calls 0x2ac0500 on +0x520, state 3 calls 0x2a991a0 on +0xa20 and clears the flag +0xf91 (also on its unwind
+  path). Outer state 0 drops nothing (Copy upvars). One direct caller: 0x2adcda1.
+
+- 0x2ac4e20 and its copy 0x2ca8240 drop an async fn future. State 0 (tag +0xfd2) owns an Option of three db_router::Table
+  values (+0x0, +0x28, +0x50; None = capacity i64::MIN in the first prefix vector, which skips everything); its unwind
+  pads drop the remaining tables through 0x2ac5080. State 3 drops, in order: the awaitee (+0x1b8), an Arc<()> (+0x1b0,
+  GOT call) and clears its flag (+0xfd4), a Vec of 16-byte elements (+0x198), a u32-tagged value at +0xf8 (tag 3 = no
+  drop, otherwise drop_in_place::<axum::routing::RouterInner<()>> 0x2ab04c0), then clears three flags (+0xfd5..+0xfd7).
+
 ## Method
 
 - `harness/src/bin/small.rs` declares `enum E { A(Box<Big>), B(Box<Big>), C(Vec<u32>), D }` and two
@@ -40,6 +65,31 @@
   `Error`: a `repr(u16)` enum of 418 variants (two carry vectors, one a `u128`, the rest none). The inner result
   uses the first free tag value 0x1a2 for its `Ok`. Because the error is 16-byte aligned, rustc widens the outer tag
   to 16 bytes (0 = `Ok`), which is the 16-byte zero test in #115. The same unwind-only holders keep the drop out of line.
+- `harness/src/bin/deq.rs` (edition 2024, set on its `[[bin]]` entry) reuses the L1Map probe sources of
+  RE-001-node115-alt-l1map-ops (`l1_map.rs` and `layouts.rs` by repo-relative path) with that packet's bytes20 company
+  rows, the `Option<(u64, u64, u64)>` row replaced by `((u64, u64, u64, u64), (bool, u64, f64, u16, ()))`. The zero-sized
+  last field puts the bool after the u16 (as RE-002-node115-sysroot-residual-census found for the sibling closure
+  0x29dff00). `VecDeque::clone` extends through `write_iter_wrapping`, whose wrapped half runs
+  `ByRefSized(&mut iter).take(head_room)`; with this company the clone is 1,292 bytes and both fold closures stay out of
+  line. The legacy symbol of the closure (`<&mut F as FnMut<A>>::call_mut`) carries no type arguments, so `packet.py`
+  admits it only at the address named in its `NAMES` table and writes the instance out in the label.
+- `harness/src/bin/fut.rs` builds that future from stand-ins: X = an opaque 0x4e8-byte value with out-of-line
+  glue, Y = an async fn future of 0x568 bytes, the second outer awaitee a small opaque future. Layout facts it needed:
+  outer upvars of 0x1b Copy bytes used before the first await; a 0x18-byte local scoped to the middle await and an
+  8-byte local scoped to the second await (so they stay out of the prefix); two let-bound values with drop flags before
+  the second await; the inner future owns X and `[u64; 3]`, drops X, then awaits Y let-bound before a call that may
+  unwind with 9 saved bytes (`[u8; 9]`). A 0x570-byte Y (16-aligned size) makes rustc put Y before X, so Y is 0x568.
+  Y's glue needs a second user (a kept `drop_in_place` pointer) to stay out of line, as at 0x2a991a0.
+- `harness/src/bin/tables.rs` builds the 0x2ac4e20 future (holder): `let Some(t) = t else { return }`, then
+  `let Tables3 { a, b, c } = t` and a call that takes the three tables with a may-unwind argument evaluated between
+  them (this gives the three per-binding drop flags), then the Option<RI> (repr(C) stand-in, u32 tag first, 0xa0 bytes),
+  the Vec, the Arc<()> (moved after the await, so it has a flag), a `[u8; 2]` and a `u8` saved across the await (the
+  2-byte value sorts before the tag, the byte after it) and a 0xe18-byte opaque awaitee. `harness/up` (from
+  RE-008-node115-three-table-drop, plus Arc<()>) instantiates both drop_slow functions upstream so the calls go through
+  the GOT as in #115. `-Zprint-type-sizes` (RUSTC_BOOTSTRAP=1) shows the coroutine layout and was used to fit it.
+- Since 2026-12-23 the shared 1.95.0 toolchain has rust-src installed, which makes rustc embed std panic paths as
+  local rust-src paths. `packet.py` passes `--remap-path-prefix=<sysroot>/lib/rustlib/src/rust=/rustc/<commit>` so
+  the std locations stay as shipped (0x29dff80 depends on one).
 - `packet.py` (from RE-002-node115-rust-core-p02-state-drops, renamed outputs) builds the harness with rustc 1.95.0
   (release, overflow checks, ThinLTO, jemalloc; 16, 1, 4 and 64 codegen units), compares every core/alloc function of
   the post-ThinLTO objects with every complete `.text` FDE that no other registered window covers, resolves every
@@ -51,6 +101,13 @@
 - Type names are stand-ins; the source types are not identified. Layout facts that the build reproduces: the variant
   tests, offsets, element sizes and the 418-value error tag with 16-byte alignment. The 0x2c9d810 callers are async-state
   cleanup code (owner table: unknown); 0x29e5e80 is an info-api lead in the owner table.
+- The row type is a stand-in; only its layout (offsets, the f64 field, the u16 before the byte) is reproduced. The
+  closure is core code (the Take, Cloned and Enumerate adapters) instantiated for a first-party row; tagged `rust-core`.
+- 0x2ac4e20 / 0x2ca8240: Table follows the db_router::Table stand-in of RE-008-node115-three-table-drop; the future,
+  its awaitee and the RouterInner holder are layout stand-ins. The RouterInner identification comes from the label of the
+  registered window 0x2ab04c0 only.
+- 0x2ac4d80: the real future types and the async fns are not identified; only state numbering, offsets, flags and
+  the call structure are reproduced. The window counts for node-runtime with its callees open.
 - Compiler-generated drop glue tagged `rust-core`; no first-party credit and no gate change. Unwind is not compared here.
 
 ## Reproduce

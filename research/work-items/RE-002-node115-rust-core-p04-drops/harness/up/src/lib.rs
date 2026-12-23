@@ -1,0 +1,29 @@
+//! Upstream crate for harness/src/bin/tables.rs (project-authored, MIT). It instantiates
+//! Arc::<PersistentShardKvStore>::drop_slow and Arc::<()>::drop_slow, which the probe then calls through the GOT, as
+//! node #115 does with 0x1697b60 and 0x5a8d2d0 (pattern of RE-008-node115-three-table-drop).
+/// Placeholder payload; its size and contents do not reach the probed function.
+pub struct PersistentShardKvStore {
+    pub handle: [u64; 9],
+}
+
+extern "C" {
+    fn store_close(p: *mut PersistentShardKvStore);
+}
+
+impl Drop for PersistentShardKvStore {
+    fn drop(&mut self) {
+        unsafe { store_close(self) }
+    }
+}
+
+pub fn release(a: std::sync::Arc<PersistentShardKvStore>) -> usize {
+    let n = a.handle[0] as usize;
+    drop(a);
+    n
+}
+
+pub fn release_unit(a: std::sync::Arc<()>) -> usize {
+    let n = std::sync::Arc::strong_count(&a);
+    drop(a);
+    n
+}
