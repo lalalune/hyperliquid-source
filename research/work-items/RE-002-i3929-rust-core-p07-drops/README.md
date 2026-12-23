@@ -22,6 +22,7 @@ Result
 | 0x4f38ef0 | 293 | 251 | `driftsort_main` for 0xf8-byte elements that need drop, stand-in element (built at codegen-units 8) | 11: 6 equal, 3 unverified, 2 to declared stand-in callees (`drift::sort`, `Vec` `Drop::drop`) |
 | 0x435a270, 0x43672a0, 0x438af30, 0x4363500 | 531 + 858 + 2,084 + 377 = 3,850 | 3,754 | stable `slice::sort` helpers `median3_rec`, `sort4_stable`, `small_sort_general_with_scratch`, `insert_tail` for 48-byte elements with a derived `Ord` (drops_sort48.rs; component assets, dependency rust-core) | 24: 23 equal (memcmp, memcpy, `_Unwind_Resume`, the sibling helpers), 1 unverified (`panic_on_ord_violation`) |
 | 0x474de20 | 277 | 253 | `drop_in_place::<log4rs::encode::pattern::FormattedChunk>`, the real log4rs 1.3.0 type (not a stand-in), compiled in cargo package l4/ | jump-table base, 4 calls to `drop_in_place::<[Chunk]>` (#115 0x474df40), 3 `_rjem_sdallocx` GOT slots, `_Unwind_Resume` |
+| 0x50f9f80, 0x50faf90 | 2 x 324 = 648 | 596 | `core::iter::try_process` for `collect::<Result<L1Map<K, V>, Error>>()` with 16-byte rows (collect324.rs; components action-wire, the callers) | 7 per window: 2 equal (`_rjem_sdallocx` GOT, `_Unwind_Resume`), 1 unverified (`panic_in_cleanup`), 4 to declared stand-in callees (Vec collect, Vec -> L1Map builder, tree drop, error drop) |
 
 Each window equals one rustc 1.95.0 body outside its 4-byte relocation fields. For the JobResult drops
 `tools/relmatch.py` resolves all 7 fields equal (GOT loads of `_rjem_sdallocx` and the `_Unwind_Resume` call).
@@ -29,6 +30,21 @@ For the Vec drops, the call to the 0xb0-byte field drop goes to a declared stand
 `stand_in_callees`): its compiled body is 14 B against 360 B at the #115 destination 0x5b1f1c0, so the callee is
 checked only to start a complete FDE. That destination is registered elsewhere as a copy of the node-runtime
 rolling record Writer drop (node115-fp-rejection-task-5b1f1c0).
+
+
+try_process of an L1Map collect (0x50f9f80, 0x50faf90)
+-------------------------------------------------------
+
+- Observed in #115: both copies build a GenericShunt of a 0x50-byte iterator and a residual pointer whose
+  "no error" value is the 16-bit tag 0x1a2; they call a Vec collect (0x5b9f8a0, 0x5b9e440), then pass the Vec to an
+  out-of-line builder 0x4dbfbb0 (439 B; small-sort, then deque or tree) that returns the 0x20-byte map. On an error the
+  partial map is dropped: niche value 0x8000000000000000 in the first word calls the tree drop 0x524d1a0, otherwise one
+  `_rjem_sdallocx` of cap * 16 with flags 0. The error drop on unwind is 0x50f0280 (registered as the shared Error drop).
+- Inference: the result type is `Result<L1Map<K, V>, Error>` with 16-byte (K, V) rows and the 112-byte, 16-aligned
+  Error of RE-010-node115-selection-collectors (stand-in reused unchanged), and `L1Map::from_iter` is
+  "collect a Vec, then call a non-inlined builder". The iterator and row types are stand-ins of the same sizes; the
+  callers 0x53c3901 / 0x53c3cd1 sit in action-wire code (callers.py).
+- Unknown: the real iterator, K and V, and the builder source. The callees are stand-in bodies (sizes in offline.log).
 
 Observations
 ------------
