@@ -77,6 +77,18 @@ The comparator reuses the ELF, relocation and object checks of the
 [transaction count packet](../RE-011-i3922-transaction-count-read/verify.py).
 [records.json](records.json) holds fields, bindings, LSDA and raw differences.
 
+## Owner correction
+
+The registry credits 0x2a38440 to `evm-rpc`, not `info-api`. Its only
+direct caller is 0x2a24be0 (evm-rpc), whose only caller is 0x2cff780
+(evm-rpc), and the value it reads is the `eth_usingBigBlocks` flag. The
+other five closures are called from foundation lock-scope wrappers
+(0x29c9160, 0x29bf8b0, 0x29d0400, 0x29b6020, 0x29b90c0), and each wrapper
+has a single caller in info-api (0x2978aa0, 0x29790d0, 0x297a730,
+0x297a1e0, 0x297a980). The packet-level `component` field in
+records.json still reads `info-api` for all six rows. `offline.log` records
+the caller walk.
+
 ## Remaining gaps
 
 Reader and cleanup bodies are matched or open in their own packets. Closures

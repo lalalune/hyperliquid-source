@@ -3,7 +3,7 @@
 - **Target binary:** `artifacts/node/115/hl-node`
 - **Target SHA-256:** `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - **Component:** `info-api` (`info_server/*`, Issue #3921)
-- **Claim status:** Direct static observation for all `.eh_frame` FDE extents, `.data.rel.ro` `Location` structs, `InfoRequest` wire variants, `.rodata` literals, instruction anchors, `.rodata` jump tables, and static `E8` call edges. Supports the `info-api` `mapped` gate and records `total_function_windows_for_identity` = **720** FDEs (owned set plus callee-only FDEs, see below). The denominator is a dated static count, not an identity claim.
+- **Claim status:** Direct static observation for all `.eh_frame` FDE extents, `.data.rel.ro` `Location` structs, `InfoRequest` wire variants, `.rodata` literals, instruction anchors, `.rodata` jump tables, and static `E8` call edges. Supports the `info-api` `mapped` gate and records `total_function_windows_for_identity` = **733** FDEs (owned set plus callee-only and reviewed vtable-slot FDEs, see below). The denominator is a dated static count, not an identity claim.
 
 ## Purpose (Closes Dec 11 `review.json` `mapped` Gap)
 
@@ -23,19 +23,20 @@ This packet unifies all binary-backed `info-api` inventories directly against ra
 | Metric | Count |
 | --- | ---: |
 | Legacy closure Location FDEs (`RE-015-node115-info-api-closure`), less 2 moved by owner decision | 129 |
-| Live registered `info-api` byte-windows (`0` extent mismatches) | 605 (`296,098 B`) |
+| Live registered `info-api` byte-windows (`0` extent mismatches) | 622 (`314,466 B`) |
 | Dispatcher-map FDEs (`0x29738e0`, `0x29ebca0`, 53 vtables) | 79 |
 | Query-chain FDEs (outer/inner polls, locked wrappers, timed closures) | 184 |
 | State-pointer reader FDEs | 21 |
 | `InfoResponse::serialize` wrapper / inner serializer FDEs (`0x2f00c30`, 55 jt entries) | 53 / 53 |
-| `src/`-cited FDEs across 7 crate paths, reached by a direct or GOT call from the info-api set | 137 (6 more cited but unreached, excluded) |
-| Strictly `info-api`-bracketed residual `.eh_frame` FDEs, reached by a direct call from the info-api set | 14 (10 more bracketed but unreached, excluded) |
-| **Unified `info-api`-owned `.eh_frame` FDEs** | **694 (`475,947 B`)** |
-| Owned non-panicking FDEs (outside the closure panic-Location FDEs) | 565 |
+| `src/`-cited FDEs across 7 crate paths, reached by a direct or GOT call from the info-api set | 136 (5 more cited but unreached, excluded) |
+| Strictly `info-api`-bracketed residual `.eh_frame` FDEs, reached by a direct call from the info-api set | 13 (10 more bracketed but unreached, excluded) |
+| **Unified `info-api`-owned `.eh_frame` FDEs** | **704 (`483,706 B`)** |
+| Owned non-panicking FDEs (outside the closure panic-Location FDEs) | 575 |
 | Sibling-owned FDEs cleanly excluded (`registered_elsewhere`) | 86 (`123,522 B`) |
-| Callee-only FDEs (unregistered, every direct/GOT caller in the owned set) | 26 (`20,668 B`) |
-| **Identity scope `total_function_windows_for_identity`** | **720 (`496,615 B`)** |
-| Total inventory rows (`inventory.tsv`) | 806 |
+| Callee-only FDEs (unregistered, every direct/GOT caller in the owned set) | 25 (`24,376 B`; one foundation pass-through hop allowed, see below) |
+| Vtable-slot FDEs (unregistered, reviewed `VTABLE_SLOTS` table, see Vtable check) | 4 (`2,296 B`) |
+| **Identity scope `total_function_windows_for_identity`** | **733 (`510,378 B`)** |
+| Total inventory rows (`inventory.tsv`) | 815 |
 | Verified `.data.rel.ro` Locations / `InfoRequest` variants | 43/43 / 55/55 |
 | Verified `.rodata` literals / `.text` instruction anchors | 14/14 / 4/4 |
 | Verified `.rodata` jump tables (`0x5f45d0`, `0x5fff80`, `0x600060`, `0x600a70`, `0x642598`) | 5/5 (277 entries) |
@@ -81,8 +82,43 @@ the hourly copy job sets its owner again from its callers. `0x2df1660` carries t
 
 Since 18 December the check no longer fails when info-api windows are registered after the snapshot. It prints
 `registered_after_snapshot=N` and still requires every such window to start an exact `.eh_frame` FDE. All other
-checks, including the seven corruption controls and the sibling-leak check, still fail closed. Rerun `--generate`
+checks, including the seven corruption controls, still fail closed. Rerun `--generate`
 to fold late windows in and review their owners.
+
+Since 23 December a snapshot row (owned or callee-only) that another component registers later is no longer fatal
+either. All 25 callee-only FDEs are on other components' part lists (rust-alloc, rust-core, exchange, assets, ...),
+so registering one there is expected. The check prints `moved_after_snapshot=N` and one line per FDE. Tampering
+inside the committed files is still rejected: a new count check requires the `registered_elsewhere` rows of
+`inventory.tsv` to equal `source_counts.registered_elsewhere_fdes`, and that check now rejects corruption control 6.
+`--generate` re-partitions moved rows and lowers `total_function_windows_for_identity` when a callee-only row leaves.
+
+## Vtable check (2026-12-23)
+
+`vtables.py` lists every Rust trait-object vtable in `.data.rel.ro` with at least one function slot in the identity
+scope. A vtable header is `[drop fn or 0, size, align]`, where size and align are plain words. Method slots are
+`R_X86_64_RELATIVE` pointers to FDE starts and end where the next header begins. Observed (offline.log): 161 vtables,
+280 function slots. Of these, 238 are in scope, 40 are registered under other components, and 2 are unregistered
+and outside the scope:
+
+- `0x2e04bc0` (1,039 B) is the drop slot of vtable `0x6452f58` (size 1,760, align 8). Its poll slot is the request
+  handler `0x2e3ed10`. It calls `0x2dfc630` (Drop info request) and `0x2de0fd0` (Drop logged request future).
+  Inference: this is the drop glue of the request-handler future, so its owner is info-api. Its only direct caller,
+  `0x2e4c860`, is outside the scope. That caller is slot 2 of vtable `0x64513f8` (size 40). The drop of that vtable
+  is `0x2df3380` (foundation, pin_project_lite), and its other slots `0x2e4c680` and `0x2e33360` are unregistered.
+- `0x2cfe100` (738 B; RE-001 owner lead `crate:axum_extra`) is the method slot of vtable `0x6450450` (size 304),
+  whose drop is the info-api window `0x2dee600` (Drop JSON body extractor future). It has no direct callers.
+
+Follow-up the same day: vtable `0x64513f8` has the shape of a tower `BoxCloneService` vtable
+(`[drop, 40, 8, poll_ready, call, clone_box]`). The registered axum `into_route` closure `0x2dd6b50`
+(`Route::new(Handler::with_state(..))`) loads it with `lea`. Slot `+0x20` (`0x2e4c860`) loads the handler-future
+vtable `0x6452f58` and calls `0x2e04bc0` on its unwind path. Slot `+0x28` (`0x2e33360`) allocates and loads
+`0x64513f8` itself, as `clone_box` would. Inference: this is the boxed route service of the info handler.
+`verify.py` now has a reviewed table `VTABLE_SLOTS` with four FDEs, class `info_api_vtable_slot`: `0x2e04bc0`,
+`0x2e4c860`, `0x2e33360` and `0x2cfe100` (2,296 B). The table fails closed unless each FDE has exactly one
+`R_X86_64_RELATIVE` pointer and that pointer is its named slot. `0x2e4c680` (poll_ready, 16 B) stays out
+because two vtables point at it. The registered evm-rpc window `0x2e4c690` corroborates the reading: it is the matching call slot of the evm-rpc route. It loads the future vtable `0x6452f78` and calls that vtable's drop slot `0x2dfcbc0` (evm-rpc), just as `0x2e4c860` calls `0x2e04bc0` (offline.log). The callee-only walk starts from the owned set plus these four FDEs. Their direct callees are all registered already (foundation drop glue, plus info-api `0x2dfc630` and `0x2de0fd0`), so the walk adds no row.
+Scope: 704 owned + 25 callee-only + 4 vtable-slot = **733 FDEs (510,378 B)**. After the table, `vtables.py` reports
+1 unregistered out-of-scope slot target: `0x2e4c680`.
 
 ## Reproduce & Verify
 
@@ -207,11 +243,38 @@ Inference: rows of the first kind are dependency code (`rust-alloc`, `rust-core`
 compiles in. When they are registered under info-api they must carry the dependency tag (not first-party
 credit). Counting them makes the denominator larger, not smaller.
 
-Not covered (unknowns): calls through vtables and other indirect calls without a GOT slot, and `E9` tail calls
-(the byte scan does not follow them). When a callee-only row is later registered under another component, the
+Not covered (unknowns): calls through vtables and other indirect calls without a GOT slot. `E9` tail calls are
+checked by `tailcalls.py` (capstone decode of every scope FDE): one unregistered target lies outside the scope,
+`0x25dd560` (from `0x22b89c0`). It is a JSON order-row serializer (keys `coin`, `side`, `limitPx`, `oid`,
+`triggerPx`, `tif`, `cloid`; the owners table names `component:node-runtime`, and the reviewed order-row renderers
+went to orderbook), so the rule leaves it out. When a callee-only row is later registered under another component, the
 self-test fails, and `--generate` moves it out of the scope.
 
 Registry drift folded in by this run: 11 windows registered under info-api since the last snapshot,
 all moved by the dex-registry lead by caller walk (`e2b59ce466`, `239d3fea81`, `e78dd4cbf4`): `0x2ed83c0`,
 `0x2ee2640`, `0x2f164a0`, `0x2f16880`, `0x2f16a00`, `0x2f16b80`, `0x2f16d90`, `0x2f16fa0`, `0x2f170f0`,
 `0x2f17210`, `0x2f173b0`. With them `0x2f175e0` and `0x2f17800` became bracketed residual rows (owned).
+
+## Refresh 2026-12-22 (owner moves, foundation hop in the callee-only rule)
+
+Two windows left info-api by caller evidence (RE-001-node115-function-owners `info_api_moves.py`):
+`0x2a38440` (eth_usingBigBlocks flag read, both call sites in evm-rpc `0x2a24be0`) to evm-rpc, and `0x3dd4ec0`
+(differing-callee copy whose one caller is the l1-shared vote helper `0x451db50`) to l1-shared. The second was an
+owned registered row and is gone from the owned set.
+
+With `0x2a38440` out, `0x2a389f0` was no longer bracketed by info-api FDEs and dropped out together with its
+four callee-only descendants (`0x29f09e0`, `0x2b91db0`, `0x236e390`, `0x2371da0`, `0x2c80a40` through it).
+Adjacency was never the evidence: its one caller is the foundation lock-scope wrapper `0x29d3de0`, whose one
+caller is info-api `0x29780e0`. The callee-only rule now allows the same single foundation pass-through hop as
+the reach rule: a foundation-registered window counts as in scope for the caller test when it has callers and all of
+them are in the scope (it is not added itself). This brings `0x2a389f0` back as callee-only and adds
+`0x2313e10` (reached only through four foundation `Vec<T>` drop instances, each called only by owned `0x2a48e80`)
+and `0x29ee570` (callers: owned `0x2a56420` and two foundation Box cleanups that only `0x2a56420` calls).
+offline.log has the caller walk.
+
+Registry drift folded in: L4 book windows and the profiled read closures registered under info-api by other
+sessions (now `registered` rows), the request field writers `0x26eb830` / `0x26ebe80` / `0x26ec100` (now
+registered info-api, owned), `0x29e5e80` and `0x2ebb830` (registered under foundation, now outside the scope).
+
+Result: 704 owned FDEs (483,706 B) + 25 callee-only (24,376 B) = **729 FDEs (508,082 B)**, 622 registered info-api
+windows, 815 rows. `tailcalls.py` still finds one unregistered out-of-scope jmp target, `0x25dd560`.

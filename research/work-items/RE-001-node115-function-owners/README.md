@@ -428,6 +428,11 @@ begin with the new one.
   unchanged. 0x422f320 (restore height) stays storage: its caller 0x44681e0 is storage. Only direct call/jmp rel32 sites
   were searched; address-taken uses were not. [storage_moves.py](storage_moves.py) checks each row; its output is
   storage-lead-moves.log.
+- info-api-lead review (issue #3921, 2026-12-22) moved 2 windows out of info-api. 0x2a38440 (the eth_usingBigBlocks
+  flag read closure under the profiled lock) has two direct call sites, both in evm-rpc 0x2a24be0 (evm_rpc.rs:454
+  handler), and moves to evm-rpc. 0x3dd4ec0 (a differing-callee copy of the info builder-keys body) has one direct
+  caller, the l1-shared vote helper 0x451db50, and moves to l1-shared. Labels are unchanged. Only direct call/jmp rel32
+  sites were searched. [info_api_moves.py](info_api_moves.py) checks each row; its output is info-api-lead-moves.log.
 - risk-lead review (issue 3916, 2026-12-22): the outcome name template expander `0x4491460` (885 B) and the name length check
   `0x4491be0` (363 B) of RE-007-i3916-outcome-name-templates move from risk to exchange (component only; ids, extents, sources and
   relocation evidence unchanged). Neither has a Location or type string of its own. `check_slot_chains()` in `risk_moves.py` walks
