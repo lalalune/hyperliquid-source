@@ -67,7 +67,21 @@ class Case:
     __slots__ = ("kind", "data", "a", "b", "crit")
 
     def __init__(self, kind, data, a=0, b=0, crit=False):
-        self.kind, self.data, self.a, self.b, self.crit = kind, bytes(data), a, b, crit
+        # kind is one of the eight body VAs, data the exact input bytes, and a/b the
+        # native usize arguments (number min/max, nanosecond digits): refuse
+        # bool/int-subclass/unknown kinds, bytes-like coercions (bytes(3) would
+        # invent NUL input), and negative or wider-than-u64 counts instead of
+        # letting them wrap in a register or alias a valid case.
+        if type(kind) is not int or kind not in TARGETS:
+            raise ValueError("case kind must be one of the scan body addresses")
+        if type(data) is not bytes:
+            raise ValueError("case data must be exact bytes")
+        for name, value in (("a", a), ("b", b)):
+            if type(value) is not int or not 0 <= value <= 0xFFFFFFFFFFFFFFFF:
+                raise ValueError("case %s must be an exact u64 count" % name)
+        if type(crit) is not bool:
+            raise ValueError("case crit must be an exact bool")
+        self.kind, self.data, self.a, self.b, self.crit = kind, data, a, b, crit
 
     def label(self):
         _require_fields('NAMES')
@@ -278,7 +292,7 @@ class Wrong(Spec):
         if "number-min-ignored" in m and not case.a > case.b:
             return Spec.number(self, Case(NUMBER, case.data, 0, case.b))
         if "number-bounded-max-zero" in m and case.b == 0 and case.a == 0:
-            return Spec.number(self, Case(NUMBER, case.data, 0, 1 << 70))
+            return Spec.number(self, Case(NUMBER, case.data, 0, (1 << 64) - 1))
         return Spec.number(self, case)
 
     def nano(self, case):
