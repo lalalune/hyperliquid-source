@@ -457,5 +457,40 @@ class ExactStoredFieldControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             T.ring_expected(ring)
 
+
+class Surrogate0815Test(unittest.TestCase):
+    def test_refuses_malformed_input_0815(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Img:
+            def __init__(self):
+                self.data = bytearray(8)
+                self.slots = {T.SLOT_DEFAULT: 0, T.SLOT_PANIC: 1, T.SLOT_ONCE: 2}
+                self.sections = {'.data': (0, 0, 0)}
+            def fde_of(self, start):
+                return start, start
+            def file_offset(self, va):
+                return 0
+            def fetch(self, va):
+                raise AssertionError('empty body must not fetch')
+        _img = _Img()
+        with self.assertRaisesRegex(ValueError, "function_rows"):
+            T.function_rows('\ud800')
+        with self.assertRaisesRegex(ValueError, "site_rows"):
+            T.site_rows([])
+        with self.assertRaisesRegex(ValueError, "slot_rows"):
+            T.slot_rows('\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            T.generate('\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            T.generate(T.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(ValueError, "generate"):
+            T.generate('')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            T.generate(None)
+        self.assertEqual(len(T.function_rows(_img)), len(T.BODIES))
+        self.assertEqual(T.site_rows(_img), [])
+        self.assertEqual(len(T.slot_rows(_img)), 8)
 if __name__ == "__main__":
     unittest.main()
