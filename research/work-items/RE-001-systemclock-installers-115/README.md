@@ -264,3 +264,8 @@ gates were not run: they need the Rust toolchain and
 the LFS-backed evidence this VM cannot fetch. The packet
 ships its own runnable verify.py and the model tests
 instead, both run here.
+
+## Model update
+
+- `SharedPtr.release()` in `tools/systemclock_installers_115.py` models the `(1, 1)` fast path in `0x6029110` / `0x6029230` (`vtable_install_2.txt` `0x6029144..0x60291ff` / `vtable_install_3.txt` `0x6029264..0x602931f`): when `(use, weak) == (1, 1)`, both counts are zeroed via `movq $0x0,0x8(%rbx)` before invoking `dispose()` and `destroy()` directly (without entering `0x5d35070`).
+- `OptionsVector.grow()` models `0x6099790` (`grow-6099790.objdump.txt` `0x60997e0` and `0x6099c00..0x6099c0d`): it raises overflow only when already at `MAX_CAPACITY`, and otherwise caps `2 * capacity` to `MAX_CAPACITY` via `cmovbe`.
