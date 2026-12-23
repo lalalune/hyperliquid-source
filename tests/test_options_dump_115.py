@@ -337,8 +337,7 @@ class TestFieldTableSync(unittest.TestCase):
 
 class ExplicitNoneDefaultsTests(unittest.TestCase):
     def test_explicit_none_defaults_for_vectors_and_compression(self):
-        from options_dump_115 import dump_lines as _dump_lines
-        lines = _dump_lines({
+        lines = model.dump_lines({
             "compression_per_level": None,
             "compression": None,
             "max_bytes_for_level_multiplier_additional": None,
