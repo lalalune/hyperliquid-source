@@ -61,6 +61,27 @@ fn payload(reader: &mut Reader<'_>, variant: u64, rows: &[&[u8]]) -> Option<Redu
             let [byte] = columns(rows, [(0, 1)]);
             group([byte, zeros.finish()])
         }
+        // The field-list runners append one value per occurrence in
+        // descriptor order. Offsets exclude the eight-byte action word.
+        11 | 73 | 76 => group(columns(
+            rows,
+            [(0, 32), (60, 1), (40, 20), (61, 1), (32, 8)],
+        )),
+        32 | 44 => group(columns(rows, [(8, 20), (28, 1), (0, 8)])),
+        34 => group(columns(
+            rows,
+            [(0, 32), (68, 1), (48, 20), (32, 8), (69, 1), (40, 8)],
+        )),
+        42 | 58 => group(columns(rows, [(8, 20), (0, 8)])),
+        47 => group(columns(
+            rows,
+            [(48, 20), (68, 20), (32, 8), (40, 8), (0, 32)],
+        )),
+        57 => group(columns(rows, [(16, 20), (0, 8), (8, 8)])),
+        61 | 62 => group(columns(rows, [(0, 32), (48, 1), (32, 8), (40, 8)])),
+        63 => group(columns(rows, [(0, 32), (40, 1), (41, 1), (32, 8)])),
+        70 => group(columns(rows, [(0, 8), (8, 20)])),
+        85 => group(columns(rows, [(0, 32), (60, 1), (40, 20), (32, 8)])),
         35 => group(columns(rows, [(8, 4), (0, 8)])),
         37 => group(columns(rows, [(8, 4), (12, 1), (0, 8)])),
         39 => group(columns(rows, [(4, 4), (8, 1), (0, 4)])),

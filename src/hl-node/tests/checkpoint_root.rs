@@ -3252,7 +3252,29 @@ fn delayed_actions_mix_supported_variants_without_renumbering_or_reordering_tags
     }
     for raw in (0x86..0x86 + 92)
         .filter(|n| !tags.contains(&(n - 0x86)))
-        .filter(|n| !matches!(n - 0x86, 0 | 5 | 64 | 72))
+        .filter(|n| {
+            !matches!(
+                n - 0x86,
+                0 | 5
+                    | 11
+                    | 32
+                    | 34
+                    | 42
+                    | 44
+                    | 47
+                    | 57
+                    | 58
+                    | 61
+                    | 62
+                    | 63
+                    | 64
+                    | 70
+                    | 72
+                    | 73
+                    | 76
+                    | 85
+            )
+        })
         .chain([0x61u64, 0x86 + 92, u64::MAX])
     {
         records[16..24].copy_from_slice(&raw.to_le_bytes());

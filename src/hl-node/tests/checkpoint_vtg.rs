@@ -582,3 +582,11 @@ fn delayed_shared_values_reproduce_the_vtg_collectors() {
         assert!(compare_action(oracle, true) > 0);
     }
 }
+
+#[test]
+fn fifteen_fixed_action_layouts_follow_the_native_column_order() {
+    let oracle = include_str!(
+        "../../../research/work-items/RE-009-node115-delayed-fixed-fields/oracle.json"
+    );
+    assert_eq!(compare_action(oracle, false), 52);
+}
