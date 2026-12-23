@@ -48,6 +48,9 @@ fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> 
                 MapRaw32U8 => Collection::HashTags,
                 MapAddressU8 => Collection::AddressTags,
                 MapU64U8 => Collection::WordTags,
+                MapAddressU64 => Collection::Balances,
+                MapBytesGroup => Collection::NameGroups,
+                MapTagGroup => Collection::TagGroups,
                 _ => return None,
             };
             let mut values = Vec::new();
@@ -82,6 +85,21 @@ fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> 
         Dwords => PField::Dwords(set(reader, b)?),
         Words => PField::Words(reader.vector(b, 8)?.as_chunks::<8>().0.to_vec()),
         Addresses => PField::Addresses(reader.vector(b, 20)?.as_chunks::<20>().0.to_vec()),
+        BalanceChoice => {
+            const HIGH: u64 = 1 << 63;
+            // 0x472e500 treats both ring capacities and the tree tag
+            // as the map arm. Larger words use the table at 0x7d98f4.
+            let tag = match qword(b) {
+                0..=HIGH => 2,
+                word => u8::try_from(word - HIGH - 1).ok()?,
+            };
+            let arm = kind.alternative(tag)?;
+            let mut fields = Vec::new();
+            for &(_, offset, sub) in arm.fields {
+                fields.push(field(reader, sub, b.get(offset..offset + sub.size()?)?)?);
+            }
+            PField::Alternative(tag, fields)
+        }
         _ if kind.group().is_some() => {
             let mut fields = Vec::new();
             for &(offset, sub) in kind.group()? {
@@ -114,6 +132,7 @@ fn p_value(reader: &mut Reader<'_>, b: &[u8]) -> Option<VtgP> {
         0x48 => &[16, 8, 17],
         0x50 => &[72, 24, 48, 8],
         0x5d => &[56, 8, 32],
+        0x59 => &[8, 56, 88],
         0x5a => &[8, 24, 40, 56, 72, 88, 104, 120],
         _ if kinds.is_empty() => &[],
         _ if kinds.len() == 1 => &[8],
