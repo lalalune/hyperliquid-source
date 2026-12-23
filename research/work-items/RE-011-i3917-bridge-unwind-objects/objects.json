@@ -28,5 +28,45 @@
   "objdir": "writer",
   "packet": "RE-010-i3917-bridge-event-writer",
   "build": "sh research/work-items/RE-010-i3917-bridge-event-writer/build.sh W; mkdir -p OBJDIR/writer; cp W/objects/*.o OBJDIR/writer/"
+ },
+ {
+  "objdir": "seq-exchange-3",
+  "packet": "RE-002-node115-state-sequence-writers",
+  "build": "bash research/work-items/RE-002-node115-state-sequence-writers/build.sh W exchange 3; mkdir -p OBJDIR/seq-exchange-3; cp W/objects/*.o OBJDIR/seq-exchange-3/"
+ },
+ {
+  "objdir": "seq-exchange-10",
+  "packet": "RE-002-node115-state-sequence-writers",
+  "build": "bash research/work-items/RE-002-node115-state-sequence-writers/build.sh W exchange 10; mkdir -p OBJDIR/seq-exchange-10; cp W/objects/*.o OBJDIR/seq-exchange-10/"
+ },
+ {
+  "objdir": "seq-state-6",
+  "packet": "RE-002-node115-state-sequence-writers",
+  "build": "bash research/work-items/RE-002-node115-state-sequence-writers/build.sh W state 6; mkdir -p OBJDIR/seq-state-6; cp W/objects/*.o OBJDIR/seq-state-6/"
+ },
+ {
+  "objdir": "cid",
+  "packet": "RE-009-node115-cid-registry-dedup-bulk-push",
+  "build": "d=$(bash research/work-items/RE-009-node115-cid-registry-dedup-bulk-push/build.sh W); mkdir -p OBJDIR/cid; cp $d/*.o OBJDIR/cid/ (ELF objects only)"
+ },
+ {
+  "objdir": "overlay-reader",
+  "packet": "RE-002-node115-contract-address-overlay-reader",
+  "build": "RUNS=first bash research/work-items/RE-002-node115-contract-address-overlay-reader/build.sh W; mkdir -p OBJDIR/overlay-reader; cp W/first/*.o OBJDIR/overlay-reader/"
+ },
+ {
+  "objdir": "overlay-json",
+  "packet": "RE-002-node115-contract-address-overlay-json",
+  "build": "RUNS=first bash research/work-items/RE-002-node115-contract-address-overlay-json/build.sh W; mkdir -p OBJDIR/overlay-json; cp W/first/*.o OBJDIR/overlay-json/"
+ },
+ {
+  "objdir": "json-structs-first",
+  "packet": "RE-002-node115-elf-json-struct-readers",
+  "build": "bash research/work-items/RE-002-node115-elf-json-struct-readers/build.sh W; mkdir -p OBJDIR/json-structs-first; cp W/first/objects/*.o OBJDIR/json-structs-first/"
+ },
+ {
+  "objdir": "json-structs-second",
+  "packet": "RE-002-node115-elf-json-struct-readers",
+  "build": "bash research/work-items/RE-002-node115-elf-json-struct-readers/build.sh W; mkdir -p OBJDIR/json-structs-second; cp W/second/objects/*.o OBJDIR/json-structs-second/"
  }
 ]

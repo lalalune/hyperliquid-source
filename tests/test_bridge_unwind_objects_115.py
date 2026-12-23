@@ -26,10 +26,10 @@ class BridgeUnwindObjects115(unittest.TestCase):
 
     def test_counts(self):
         rows = json.loads((PACKET / "records.json").read_text())["records"]
-        self.assertEqual(len(rows), 156)
-        self.assertEqual(len({r["window"] for r in rows}), 156)
+        self.assertEqual(len(rows), 216)
+        self.assertEqual(len({r["window"] for r in rows}), 216)
         new = [r for r in rows if r["re002_bulk"] is None]
-        self.assertEqual((len(new), sum(r["size"] for r in new)), (28, 130202))
+        self.assertEqual((len(new), sum(r["size"] for r in new)), (49, 155294))
         self.assertTrue(all(all(r["equal"].values()) and not r["object"] for r in rows))
         self.assertTrue(all(r["body_bytes_differing_outside_relocations"] == ue.KNOWN.get(r["start"], 0) for r in rows))
 
