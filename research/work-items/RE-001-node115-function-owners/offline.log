@@ -1,21 +1,4 @@
-$ python3 type_table.py e78dd1f76b
-Counter({'reviewed': 315, 'payload': 79, 'split': 47, 'file': 46, 'dependency': 11, 'layer': 11, 'payload-part': 7, 'pattern': 6, 'ambiguous': 5, 'none': 3, 'path': 3})
-
-$ python3 suspects.py --check
-suspects.tsv 12 rows
-tracker-serializers.tsv 60 rows
-largest.tsv 20 rows
-gaps.tsv 10 rows
-
-$ python3 label_review.py --check
-    6 name table of the type
-  268 nothing in the code names a type
-
-$ python3 blind.py --check
-blind.tsv 14 rows
-blind-promoted.tsv 160 rows
-
-$ python3 owners.py --check
+# owners.py --check
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "registry_commit": "e78dd1f76b794a41b3b77e5f25d9bcb765a0904c",
@@ -193,10 +176,10 @@ $ python3 owners.py --check
  },
  "hold_out": {
   "callers-dependency": {
-   "tested": 3798,
+   "tested": 3802,
    "same_owner": 1118,
    "same_side": 2093,
-   "first_party": 1705,
+   "first_party": 1709,
    "first_party_same_owner": 0,
    "most_common_misses": [
     [
@@ -226,11 +209,11 @@ $ python3 owners.py --check
    ]
   },
   "callers-first-party": {
-   "tested": 3618,
-   "same_owner": 1908,
-   "same_side": 3007,
-   "first_party": 3007,
-   "first_party_same_owner": 1908,
+   "tested": 3621,
+   "same_owner": 1911,
+   "same_side": 3010,
+   "first_party": 3010,
+   "first_party_same_owner": 1911,
    "most_common_misses": [
     [
      "component:action-wire | component:staking",
@@ -393,9 +376,9 @@ $ python3 owners.py --check
   "final lead": {
    "tested": 64900,
    "first_party": 12262,
-   "first_party_same_owner": 7487,
-   "same_owner": 57800,
-   "same_side": 61105,
+   "first_party_same_owner": 7491,
+   "same_owner": 57804,
+   "same_side": 61101,
    "most_common_misses": [
     [
      "crate:serde | component:action-wire",
@@ -492,9 +475,9 @@ $ python3 owners.py --check
   "first answer": {
    "tested": 92249,
    "first_party": 16814,
-   "first_party_same_owner": 11620,
-   "same_owner": 83562,
-   "same_side": 87000,
+   "first_party_same_owner": 11624,
+   "same_owner": 83566,
+   "same_side": 86996,
    "most_common_misses": [
     [
      "component:action-wire | crate:serde",
@@ -556,11 +539,11 @@ $ python3 owners.py --check
    ]
   },
   "inventory": {
-   "tested": 2663,
-   "first_party": 2421,
+   "tested": 2633,
+   "first_party": 2391,
    "first_party_same_owner": 1953,
    "same_owner": 1953,
-   "same_side": 2421,
+   "same_side": 2391,
    "most_common_misses": [
     [
      "component:foundation | crate:serde_json",
@@ -583,8 +566,8 @@ $ python3 owners.py --check
      19
     ],
     [
-     "component:serialization | component:consensus",
-     19
+     "component:foundation | component:action-wire",
+     17
     ]
    ]
   },
@@ -914,9 +897,9 @@ $ python3 owners.py --check
   "z_forks/revm-precompile/src/modexp.rs"
  ],
  "double_claims": {
-  "lead": 241,
+  "lead": 212,
   "open": 234,
-  "settled": 161,
+  "settled": 157,
   "settled, none of the claimants": 3
  },
  "moves": {
@@ -940,3 +923,15 @@ $ python3 owners.py --check
   "split": 47
  }
 }
+owners.py --check: OK
+# suspects.py --check
+suspects.tsv 12 rows
+tracker-serializers.tsv 60 rows
+largest.tsv 20 rows
+gaps.tsv 10 rows
+# label_review.py --check
+    6 name table of the type
+  268 nothing in the code names a type
+# blind.py --check
+blind.tsv 14 rows
+blind-promoted.tsv 160 rows

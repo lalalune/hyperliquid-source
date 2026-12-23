@@ -52,6 +52,7 @@ class Registry:
             m = re.search(r'-node115-(.+)-mapped-inventory$', name)
             if m:
                 rows = list(csv.DictReader(io.StringIO(show(name + '/inventory.tsv').decode()), delimiter='\t'))
+                rows = [r for r in rows if not r.get('scope') or r['scope'] == m[1]]
                 self.inventories[m[1]] = {int(r.get('start_va') or r['start'], 16): was_registered(r) for r in rows}
 
 

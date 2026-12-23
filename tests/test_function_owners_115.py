@@ -183,19 +183,38 @@ class FunctionOwners(unittest.TestCase):
             if r['verdict'] == 'moved':
                 self.assertEqual('component:' + moved[r['window_id']]['new_component'], r['owner'])
 
-    def test_patch_moves_sysroot_rows_only(self):
-        patch = table('owners-patch.tsv')
-        before = [self.stored[r['start_va']] for r in patch]
-        self.assertEqual((len(patch), sum(int(r['size']) for r in patch)), (2576, 1160699))
-        self.assertEqual(sum(a['owner'] != b['owner'] for a, b in zip(before, patch)), 2405)
-        pairs = collections.Counter((a['owner'], b['owner']) for a, b in zip(before, patch) if a['rule'] == b['rule'] == 'registered-symbol')
-        self.assertEqual(pairs, {('sysroot:core', 'sysroot:alloc'): 2221, ('sysroot:core', 'sysroot:std'): 59, ('sysroot:alloc', 'sysroot:core'): 49,
-                                 ('sysroot:std', 'sysroot:core'): 23, ('sysroot:rustc_demangle', 'sysroot:core'): 1, ('sysroot:alloc', 'sysroot:std'): 1})
-        for a, b in zip(before, patch):
+    def test_patch_moves_sysroot_rows_and_drops_out_of_scope_serialization(self):
+        patch = table("owners-patch.tsv")
+        sysroot_patch = [r for r in patch if self.stored[r["start_va"]]["inventories"] == r["inventories"]]
+        scope_patch = [r for r in patch if self.stored[r["start_va"]]["inventories"] != r["inventories"]]
+        before_sys = [self.stored[r["start_va"]] for r in sysroot_patch]
+        self.assertEqual((len(sysroot_patch), sum(int(r["size"]) for r in sysroot_patch)), (2576, 1160699))
+        self.assertEqual(sum(a["owner"] != b["owner"] for a, b in zip(before_sys, sysroot_patch)), 2405)
+        pairs = collections.Counter((a["owner"], b["owner"]) for a, b in zip(before_sys, sysroot_patch) if a["rule"] == b["rule"] == "registered-symbol")
+        self.assertEqual(pairs, {("sysroot:core", "sysroot:alloc"): 2221, ("sysroot:core", "sysroot:std"): 59, ("sysroot:alloc", "sysroot:core"): 49,
+                                 ("sysroot:std", "sysroot:core"): 23, ("sysroot:rustc_demangle", "sysroot:core"): 1, ("sysroot:alloc", "sysroot:std"): 1})
+        for a, b in zip(before_sys, sysroot_patch):
             self.assertNotEqual(a, b)
-            self.assertEqual([a[k] for k in ('end_va', 'size', 'compared', 'registered_as', 'inventories')], [b[k] for k in ('end_va', 'size', 'compared', 'registered_as', 'inventories')])
-            self.assertFalse(b['owner'].startswith('component:'))
-        self.assertEqual({r['start_va'] for r in patch} & {'0x4234520', '0x4e62420'}, set())  # symbols cut inside the self type
+            self.assertEqual([a[k] for k in ("end_va", "size", "compared", "registered_as", "inventories")], [b[k] for k in ("end_va", "size", "compared", "registered_as", "inventories")])
+            self.assertFalse(b["owner"].startswith("component:"))
+        self.assertEqual({r["start_va"] for r in sysroot_patch} & {"0x4234520", "0x4e62420"}, set())  # symbols cut inside the self type
+        self.assertEqual(len(scope_patch), 34)
+        for b in scope_patch:
+            a = self.stored[b["start_va"]]
+            old_invs = a["inventories"].split()
+            new_invs = b["inventories"].split()
+            self.assertIn("serialization", old_invs)
+            self.assertEqual([x for x in old_invs if x != "serialization"], new_invs)
+            self.assertEqual([a[k] for k in ("end_va", "size", "compared", "class", "owner", "rule")],
+                             [b[k] for k in ("end_va", "size", "compared", "class", "owner", "rule")])
+        ser_inv = ROOT / "research/work-items/RE-005-node115-serialization-mapped-inventory/inventory.tsv"
+        out_of_scope = {r["start_va"] for r in csv.DictReader(io.StringIO(ser_inv.read_text()), delimiter="\t")
+                        if r.get("scope") and r["scope"] != "serialization"}
+        self.assertEqual(len(out_of_scope), 34)
+        rows_by_va = {r["start_va"]: r for r in self.rows}
+        for va in out_of_scope:
+            self.assertNotIn("serialization", rows_by_va[va]["inventories"].split(), va)
+        self.assertEqual(len(table("double-claims.tsv")), 606)
 
     def test_promoted_functions_were_registered_as_btree_code(self):
         promoted = table('blind-promoted.tsv')
