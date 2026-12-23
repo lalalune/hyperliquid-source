@@ -3,11 +3,12 @@
 Without arguments: replay bodies.bin and records.json against the target (no compiler needed).
 --build DIR   compile harness/ into the new directory DIR and search every uncompared #115 function.
 --write       with --build: store bodies.bin and records.json.
---control     either, with --build: build the shared crate's unchanged Either iterator instead (negative control).
+--control     with --build: either = keep the shared crate's Either iterator; no-layout = skip the LAYOUT corrections.
 --register    add the windows nobody else has registered (idempotent).
 Compared: code of published crates (rmp-serde, serde_core) instantiated for the repository's Action types.
 The build copies src/node115-alt-trading-action-serialize into DIR/act and replaces its L1Map iterator
-(Either of a mapped VecDeque iterator and a BTreeMap iterator) by one enum matched inside next().
+(Either of a mapped VecDeque iterator and a BTreeMap iterator) by one enum matched inside next(),
+and applies the two LAYOUT corrections (an UnvalidatedCollection value, a ScalarKind key).
 """
 import argparse
 import bisect
@@ -44,24 +45,41 @@ def owner(symbol):
     return None
 
 
-CONTROLS = {"either": ("", None)}
+CONTROLS = {"either": ("", None), "no-layout": ("", None)}
 CRATE = ROOT / "src/node115-alt-trading-action-serialize"
 EITHER_START = "/// One of two iterators over the same items."
 EITHER_END = "impl<K: Serialize, V: Serialize> Serialize for L1Map"
 MATCHED_ITERATOR = (HERE / "iterator.rs").read_text()
+COPY = "harness/actc"  # inside the workspace: cargo then hashes its relative path, not DIR
+LAYOUT = [  # (file, text in the shared crate, text in the build copy), each text found exactly once
+    ("types.rs", "liquidator_to_assets: Option<L1Map<Address, BTreeSet<Asset>>>,",
+     "liquidator_to_assets: Option<L1Map<Address, crate::unvalidated::UnvalidatedCollection<BTreeSet<Asset>>>>,"),
+    ("vote_global.rs", "s: UnvalidatedMap<Index, UnvalidatedReferenceOracleConfigChange>,",
+     "s: UnvalidatedMap<ScalarKind, UnvalidatedReferenceOracleConfigChange>,"),
+]
+SCALAR_KIND = (HERE / "scalar_kind.rs").read_text()
 
 
 def prepare(directory, control):
     """Copy the harness and the action crate below DIR; repository-relative paths become absolute."""
     import shutil
     shutil.copytree(HERE / "harness", directory / "harness")
-    shutil.copytree(CRATE / "src", directory / "act/src")
+    shutil.copytree(CRATE / "src", directory / COPY / "src")
     toml = (CRATE / "Cargo.toml").read_text().replace('"../', '"' + str(ROOT / "src") + "/")
-    (directory / "act/Cargo.toml").write_text(toml)
+    toml = toml.split("[profile.release]")[0].replace(chr(10) + "[workspace]" + chr(10), chr(10))  # a member now
+    (directory / COPY / "Cargo.toml").write_text(toml)
     top = directory / "harness/Cargo.toml"
     top.write_text(top.read_text().replace('"../../../../src/', '"' + str(ROOT / "src") + "/"))
+    if control != "no-layout":
+        for name, old, new in LAYOUT:
+            path = directory / COPY / "src" / name
+            text = path.read_text()
+            require(text.count(old) == 1, "layout anchor moved: " + old)
+            path.write_text(text.replace(old, new))
+        path = directory / COPY / "src/vote_global.rs"
+        path.write_text(path.read_text() + chr(10) + SCALAR_KIND)
     if control != "either":
-        types = directory / "act/src/types.rs"
+        types = directory / COPY / "src/types.rs"
         text = types.read_text()
         require(text.count(EITHER_START) == 1 and text.count(EITHER_END) == 1, "L1Map iterator anchor moved")
         a, b = text.index(EITHER_START), text.index(EITHER_END)
