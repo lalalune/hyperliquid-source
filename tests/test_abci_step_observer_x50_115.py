@@ -222,5 +222,20 @@ class ReadVaQwordBoundsTest(unittest.TestCase):
                 with self.subTest(va=va, size=size), self.assertRaises(ValueError):
                     packet.read_va(data, va, size)
 
+
+class ExactTypeControls_pr13155(unittest.TestCase):
+    def test_exact_operand_types(self):
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        with self.assertRaises(ValueError):
+            packet.frame(FdesList([{'start': 0, 'end': 10}]), 5)
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(64), [])
+        with self.assertRaises(ValueError):
+            packet.bind(bytes(64), FdesList())
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
 if __name__ == '__main__':
     unittest.main()

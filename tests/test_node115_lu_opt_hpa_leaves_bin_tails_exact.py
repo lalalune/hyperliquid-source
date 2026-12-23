@@ -89,7 +89,8 @@ class RangeExactTests(unittest.TestCase):
                 ({'range': [0x1000, 0x2000]}, [(0x1000, 0x2000)] * 2),
                 ({'range': ['0x1000', '0x2000']}, [(0x1000, 0x2000)]),
                 ({'range': '0x1000..0x2000'}, [(0x1000, 0x2000)]),
-                ({'start': '0x1000', 'end': 0x2000}, [(0x1000, 0x2000)])]:
+                ({'start': '0x1000', 'end': 0x2000}, [(0x1000, 0x2000)]),
+                ({'start': 0x1000, 'end': 0x2000}, [(0x1000, 0x2000)])]:
             out = []
             collect_ranges({'exhibits': [entry]}, out)
             self.assertEqual(out, expected)

@@ -86,6 +86,18 @@ def _field(record, name):
     return record[name]
 
 
+def _exact_keys(value, name, allowed):
+    # Documented plain-dict shape only: an undocumented extra key
+    # (or a non-str key aliasing one) hides beside the shape the
+    # packet pins, so the record read is not the documented one.
+    # A str-subclass spelling of a documented field is refused by
+    # _field when that field is read; missing keys likewise.
+    if any(not isinstance(key, str) or key not in allowed
+           for key in value):
+        raise ValueError("%s carries undocumented keys" % name)
+    return value
+
+
 def group_sum(obj, callee):
     """Group sum 0x5f6abb0: sum of callee returns over all groups.
 
@@ -100,7 +112,9 @@ def group_sum(obj, callee):
     # (a float or bool null spelling included) crashes on the
     # reads below with a raw TypeError, and a dict subclass could
     # spell a different field than the one stored.
-    _exact_shape(obj, dict, "sum object")
+    _exact_keys(_exact_shape(obj, dict, "sum object"), "sum object",
+                {"addr", "field10", "vec_begin", "vec_end",
+                 "field70", "inline_descs", "vec_descs"})
     # The vec holds whole 16-byte descriptors (count at [desc],
     # item base at [desc + 0x08]), so its span is a multiple of
     # 16: an 8-byte span sar-floored to zero descriptors and a
@@ -152,8 +166,11 @@ def group_sum(obj, callee):
             if not callable(callee):
                 raise ValueError("callee is not callable")
         for j in range(count):
-            field10 = _exact_shape(_field(obj, "field10"), dict, "field10")
-            _exact_shape(items[j], dict, "group item")
+            field10 = _exact_keys(
+                _exact_shape(_field(obj, "field10"), dict, "field10"),
+                "field10", {"addr", "field8c0"})
+            _exact_keys(_exact_shape(items[j], dict, "group item"),
+                        "group item", {"field28"})
             # The address arguments are lea results in qword
             # registers, so they wrap modulo 2**64 like the total,
             # the descriptor count and the running sum already do.

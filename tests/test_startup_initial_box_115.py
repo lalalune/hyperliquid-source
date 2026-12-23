@@ -87,7 +87,9 @@ class ExactOperandControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'bind requires exact bytes'):
             packet.bind(bytearray())
         for bad in ({'a': (1,)}, {1: 'a'}, {'a': float('nan')},
-                    {'a': {1, 2}}, {'a': b'x'}, [('a', 1)]):
+                    {'a': {1, 2}}, {'a': b'x'}, [('a', 1)],
+                    {'a': '\ud800'}, {'\ud800': 1},
+                    {'a': ['\udfff']}, {'a': {'b': '\udc00'}}):
             with self.assertRaisesRegex(ValueError, 'render requires'):
                 packet.render(bad)
         self.assertEqual(packet.render({'a': [1, True, None]}),

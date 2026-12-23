@@ -149,6 +149,8 @@ def rip_target(data, va, prefix, length):
 
 
 def relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relocations require exact bytes data')
     rows = []
     for sec in sections(data):
         if sec['type'] != 4:
