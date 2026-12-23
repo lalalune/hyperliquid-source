@@ -134,7 +134,7 @@ pub fn project_position_values(
     let Some(size) = NonZeroI64::new(size) else {
         return Ok(None);
     };
-    let (product, pnl, division) = match project_position_integers(size, mark_word, entry_word) {
+    let (product, pnl, _division) = match project_position_integers(size, mark_word, entry_word) {
         PositionIntegerObservation::Normal {
             product_word,
             pnl_word,
@@ -160,6 +160,36 @@ pub fn project_position_values(
         signed_size: size.get() as f64 / size_scale,
         position_value: product.unsigned_abs() as f64 / quote_scale,
         unrealized_pnl: pnl as f64 / quote_scale,
-        entry_price: division.map(|d| d.quotient as f64 / SCALES[6 - decimals]),
+        entry_price: (entry_word != 0).then(|| {
+            entry_word as f64 / size.get().unsigned_abs() as f64 / SCALES[6 - decimals]
+        }),
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::project_position_values;
+
+    #[test]
+    fn entry_price_keeps_the_division_remainder() {
+        // 1.0 unit (6 size decimals) with a $0.50 entry total: the price is
+        // 0.5, not absent just because the entry total is below the raw size.
+        let values = project_position_values(1_000_000, 1, 500_000, 6)
+            .expect("normal projection")
+            .expect("nonzero size");
+        assert_eq!(values.entry_price, Some(0.5));
+
+        // Entry total $10 over 3 units: 10/3, not the truncated quotient.
+        let values = project_position_values(3, 4_000_000, 10_000_000, 0)
+            .expect("normal projection")
+            .expect("nonzero size");
+        let price = values.entry_price.expect("entry price present");
+        assert!((price - 10.0 / 3.0).abs() < 1e-12, "price was {price}");
+
+        // No entry total still means no entry price.
+        let values = project_position_values(2, 3_000_000, 0, 0)
+            .expect("normal projection")
+            .expect("nonzero size");
+        assert_eq!(values.entry_price, None);
+    }
 }
