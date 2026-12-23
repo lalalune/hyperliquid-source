@@ -11,6 +11,10 @@ CORE = re.compile(r"_RINvNtC\w+?_4core3ptr13drop_in_place|_R\w*?_4core5slice4sor
 OWN = re.compile(r"_R(?:INv|NvMs[0-9A-Za-z]*_Nt|INvMs[0-9A-Za-z]*_Nt)15alloc_p03_nexts")
 
 
+# Owners shown by the caller: 0x35be0b0 searches the Hip3 sub-deployer (action, address) set of dex-registry.
+COMPONENT = {0x35be0b0: "dex-registry"}
+
+
 PATHS = (("5btree17dedup_sorted_iter", "DedupSortedIter"), (r"5btree3mapINt\w{1,4}_8IntoIter", "btree_map::IntoIter"),
          ("9vec_deque9into_iter", "vec_deque::IntoIter"), ("9vec_deque", "VecDeque"), ("5btree", "BTreeMap"),
          ("3vec9into_iter", "vec::IntoIter"), ("3vec", "Vec"), ("6option6Option", "Option"), ("5L1Map", "L1Map"),
@@ -45,7 +49,7 @@ def windows(root=Path(".")):
         f = report["functions"][r["function"]]
         crate, label = attribution(f)
         row = {"id": "node115-alloc-p03-nexts-%x" % r["start"], "label": label + " (0x%x)" % r["start"],
-               "component": "info-api" if f["kind"] == "dedup_by" else "foundation", "target": "node115", "start": r["start"], "end": r["end"],
+               "component": COMPONENT.get(r["start"], "info-api" if f["kind"] == "dedup_by" else "foundation"), "target": "node115", "start": r["start"], "end": r["end"],
                "target_body_sha256": r["target_body_sha256"],
                "source": {"path": ITEM + "/bodies.bin", "encoding": "binary", "offset": f["source_offset"],
                           "length": f["length"], "body_sha256": r["source_body_sha256"]},

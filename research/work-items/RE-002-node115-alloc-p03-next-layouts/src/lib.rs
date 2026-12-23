@@ -77,8 +77,36 @@ pub fn dedup_tables(v: &mut Vec<(u32, (String, Vec<[u64; 2]>))>) {
     })
 }
 
+/// The Hip3 deploy action of dex-registry-sub-deployers-115 (15 plain actions at tags 8..=22, eight hip3Star actions
+/// at tags 0..=7 in the niche of the dataful variant) paired with a 20-byte address: the 21-byte, align-1 key of the set
+/// searched by node 0x35be0b0 (called twice from the sub-deployer membership code near 0x469e170). Names are stand-ins.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum StarKind { S0, S1, S2, S3, S4, S5, S6, S7 }
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Action { A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, Star(StarKind) }
+
+/// The 48-byte set key searched by node 0x35bf190 (called from insert 0x3900c50): an address compared first, then a
+/// two-variant word enum (variant order, then the word unsigned), then a signed word. rustc places the address last.
+/// With Option<u64> in place of Opt the search is 565 bytes (the tag is tested as a bool); the node tests a full word.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Opt { No, Yes(u64) }
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct AddrKey { addr: [u8; 20], x: Opt, y: i64 }
+
+#[cfg(feature = "search")]
+pub mod search {
+    use super::*;
+    use std::collections::BTreeSet;
+    /// Two lookups of one address under two actions, as in the node caller; keeps search_tree out of line.
+    #[inline(never)]
+    pub fn both(s: &BTreeSet<(Action, [u8; 20])>, a: Action, b: Action, who: &[u8; 20]) -> bool {
+        s.contains(&(a, *who)) && s.contains(&(b, *who))
+    }
+}
+
 pub mod call {
     use super::*;
+    pub fn tree_insert<K: Ord, V>(tree: &mut BTreeMap<K, V>, key: K, value: V) -> Option<V> { tree.insert(key, value) }
     pub fn tree_from_rows<K: Ord, V>(rows: Vec<(K, V)>) -> BTreeMap<K, V> { rows.into_iter().collect() }
     pub fn tree_from_rows_again<K: Ord, V>(rows: Vec<(K, V)>) -> BTreeMap<K, V> { black_box(1u8); rows.into_iter().collect() }
     pub fn tree_drop<K, V>(tree: BTreeMap<K, V>) { drop(tree) }
@@ -129,4 +157,9 @@ pub fn keep() {
     }
     #[cfg(feature = "tables")]
     black_box(dedup_tables as *const ());
+    #[cfg(feature = "search")]
+    {
+        black_box(search::both as *const ());
+        black_box(call::tree_insert::<AddrKey, ()> as *const ());
+    }
 }

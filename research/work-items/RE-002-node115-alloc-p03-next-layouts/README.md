@@ -3,10 +3,10 @@
 Issue #11390, part `rust-alloc-p03`. Node #115 only, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** One probe library, compiled with Rust 1.95.0 (ThinLTO, jemalloc) in nine builds (rebuild.py BUILDS): three that
+**Result.** One probe library, compiled with Rust 1.95.0 (ThinLTO, jemalloc) in ten builds (rebuild.py BUILDS): three that
 differ only in the codegen-unit count (16, 4 and 8), two with the cargo feature `kv` (16 and 4 units) and two with the
 cargo feature `rows` (4 and 16 units) one with the feature `rows2` (2 units) and one with the feature
-`tables` (16 units), emits functions that equal complete `.eh_frame` FDEs of the node
+`tables` (16 units) and one with the feature `search` (16 units), emits functions that equal complete `.eh_frame` FDEs of the node
 with no registered window at discovery. Every byte outside the relocation fields and every exception table is equal.
 [records.json](records.json) has each comparison; [offline.log](offline.log) has the commands and their output. Every
 function name in the records starts with the build that emitted it, for example `full-4:`.
@@ -17,9 +17,10 @@ function name in the records starts with the build that emitted it, for example 
 | rust-alloc | `DedupSortedIter::next` | 7 | 11 | 7,877 | 7,721 |
 | rust-alloc | `BTreeMap::bulk_push` | 1 | 1 | 2,446 | 2,314 |
 | rust-alloc | `vec::IntoIter::drop` | 3 | 4 | 1,781 | 1,649 |
+| rust-alloc | `BTreeMap::search_tree` | 2 | 2 | 1,120 | 1,104 |
 | rust-alloc | `Vec::dedup_by` | 1 | 1 | 554 | 542 |
 | rust-core | `drop_in_place of DedupSortedIter` | 1 | 3 | 684 | 612 |
-| Total | | 13 | 20 | 13,342 | 12,838 |
+| Total | | 15 | 22 | 14,462 | 13,942 |
 <!-- /table -->
 
 All windows are dependency code (`rust-alloc`, `rust-core`) and no first-party credit. The `dedup_by` window 0x2eea240
@@ -128,6 +129,24 @@ table builder of [RE-012-info-meta-by-name-115](../RE-012-info-meta-by-name-115/
 unregistered control (554 of 554 bytes after placing its three relocation fields). Here it is compiled from the same row
 type, `(u32, (String, Vec<[u64; 2]>))`, and the same closure (on equal keys, swap the rows and drop the earlier one), copied
 into `dedup_tables`. The `tables-16` build emits it out of line and equal outside its relocation fields.
+
+## Two set searches (feature `search`)
+
+Both are `NodeRef::search_tree` with the key comparison inlined; the `search-16` build emits them out of line and equal
+outside their relocation fields (one GOT field each, the memcmp slot).
+
+- 0x35be0b0 (568 bytes) searches a set of 21-byte, align-1 keys `(Action, [u8; 20])`. `Action` has 15 unit variants
+  and a last variant holding an 8-value byte enum, so tags 8..=22 are the unit variants and 0..=7 the dataful one: the
+  layout of the Hip3 deploy action of [dex-registry-sub-deployers-115](../dex-registry-sub-deployers-115/README.md)
+  (15 plain actions, eight hip3Star actions). Its only direct calls are two at 0x469e541 and 0x469e593 in one
+  unregistered function next to the dex-registry window 0x469e170 (sub-deployer selector and address membership); it
+  is registered under component dex-registry with dependency rust-alloc. The stand-in `search::both` makes two
+  lookups of one address, like that caller. The variant names are not known.
+- 0x35bf190 (552 bytes) searches a set of 48-byte keys whose order is: a 20-byte address (memcmp, stored last at +0x18),
+  then a two-variant enum with a word payload (the variant first, then the word unsigned), then a signed word. Its
+  only direct call is from the insert 0x3900c50, registered by RE-002-node115-alloc-p03-drop-layouts with a layout
+  stand-in key. Negative result: with `Option<u64>` in place of the two-variant enum the search is 565 bytes, because
+  the tag is then tested as a bool (`test al,1`) where the node tests the whole word. The owner is not shown.
 
 ## Unknowns
 
