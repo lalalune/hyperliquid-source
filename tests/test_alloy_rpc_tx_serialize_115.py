@@ -20,13 +20,13 @@ class AlloyRpcTxSerialize115Test(unittest.TestCase):
         run = subprocess.run([sys.executable, "-B", str(PKT / "verify.py")], cwd=ROOT,
                              capture_output=True, text=True, check=True)
         self.assertIn(run.stdout, (PKT / "offline.log").read_text())
-        self.assertIn("functions 1 of 1 bytes 700", run.stdout)
+        self.assertIn("functions 2 of 2 bytes 1429", run.stdout)
         self.assertNotIn("wrong", run.stdout)
 
     def test_window_is_the_record(self):
         records = json.loads((PKT / "records.json").read_text())["records"]
         shard = json.loads(SHARD.read_text())
-        self.assertEqual(len(shard["windows"]), 1)
+        self.assertEqual(len(shard["windows"]), 2)
         for w in shard["windows"]:
             r = records[w["relocations"]["pointer"][1]]
             self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
