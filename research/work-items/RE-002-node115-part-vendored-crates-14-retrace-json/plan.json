@@ -1,0 +1,73 @@
+{
+ "id": "node115-p14-retrace-json",
+ "shard": "research/byte-windows/fp-p14-retrace-json.json",
+ "builds": [
+  {
+   "name": "a",
+   "harness": "research/work-items/RE-008-fam-a-order-decoders/state",
+   "units": 16,
+   "objects": [
+    ""
+   ],
+   "edit": [
+    [
+     "l/src/book.rs",
+     "Pct(u64)",
+     "Pct(Decibps)"
+    ]
+   ],
+   "append": {
+    "l/src/book.rs": "decibps.rs"
+   },
+   "rustflags": [
+    "-C linker=true"
+   ],
+   "target": "x86_64-unknown-linux-gnu"
+  },
+  {
+   "name": "s",
+   "harness": "research/work-items/RE-008-fam-a-order-decoders/state",
+   "units": 16,
+   "objects": [
+    ""
+   ],
+   "edit": [
+    [
+     "l/src/book.rs",
+     "Pct(u64)",
+     "Pct(Decibps)"
+    ],
+    [
+     "b/Cargo.toml",
+     "default = [\"rmp\", \"json\", \"book\"]",
+     "default = [\"rmp\", \"json\", \"book\", \"second\"]"
+    ]
+   ],
+   "append": {
+    "l/src/book.rs": "decibps.rs"
+   },
+   "rustflags": [
+    "-C linker=true"
+   ],
+   "target": "x86_64-unknown-linux-gnu"
+  }
+ ],
+ "targets": [
+  "0x2d37a80",
+  "0x2d37d00",
+  "0x38cb5e0",
+  "0x38cb860"
+ ],
+ "control_edit": [],
+ "report": {
+  "RetraceLimit::deserialize": "RetraceLimit.*11deserialize"
+ },
+ "ownership": [
+  {
+   "symbol": "RetraceLimit",
+   "label": "{name} over serde_json StrRead, deserialize_enum inlined: RetraceLimit<M> Pct(Decibps) | Px, field r of TrailingStopOrder",
+   "component": "orderbook",
+   "source_kind": "serde_derive Deserialize of a packet model of the orderbook RetraceLimit enum (state harness of RE-008-fam-a-order-decoders, Pct(Decibps) as in RE-001-node115-residual-retrace)"
+  }
+ ]
+}

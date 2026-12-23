@@ -78,3 +78,12 @@ objdump -d -Mintel --start-address=0x234c8e0 --stop-address=0x234cada artifacts/
 objdump -d -Mintel --start-address=0x2bb33a0 --stop-address=0x2bb350f artifacts/node/115/hl-node
 make verify catalogue-check
 ```
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:590:25` in 0x234c8e0; the harness had that code in `books.rs`.
+It is now `spot_meta::pair` in `l1/src/spot_meta.rs` (a `[path]` module, placed on that line and column) and
+`replay.sh` passes `--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does.
+The Book collector closure reads both tokens through that lookup; bodies.bin is unchanged, census.json changed only in an anon symbol hash and source_sha256.
+After the change `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.

@@ -15,7 +15,7 @@ class P19IndexMapEntryTest(unittest.TestCase):
         out = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT, capture_output=True,
                              text=True, timeout=1800)
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn("OK: 2 windows, 772 bytes", out.stdout)
+        self.assertIn("OK: 3 windows, 1185 bytes", out.stdout)
 
 
 if __name__ == "__main__":

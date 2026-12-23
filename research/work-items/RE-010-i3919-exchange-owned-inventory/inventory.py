@@ -311,6 +311,44 @@ def build():
         boundary.append([hex(start), hex(ENDS[start]), ENDS[start] - start, " ".join(hex(t) for t in calls[:4]),
                          " ".join(sorted({component_of(where[x][0], patterns) for x in data[start] if x in where} - {None})),
                          found.split(":")[0].split()[-1] if found else "open", found])
+    # Rule 18: an open boundary function whose own specific Locations (seen in at most CODE_COPIES functions) name
+    # one component other than exchange and foundation is that component's code (rule 5 for the boundary), and so is
+    # one that RE-001-node115-function-owners proves for another component (rule 7 for the boundary). Then, to
+    # a fixpoint, an open boundary function whose callers are all decided boundary functions or registered windows
+    # of one component belongs to it too. An owned, exchange, foundation or unregistered caller keeps a row open.
+    for b in boundary:
+        proof = elsewhere.get(int(b[0], 16), "")
+        if b[5] == "open" and proof.startswith("component:"):
+            b[5] = proof.split()[0].split(":", 1)[1]
+            b[6] = "proved owner (rule 7) " + proof
+        if b[5] == "open":
+            specific = specific_owner(int(b[0], 16), data, where, patterns, copies) - {"foundation"}
+            if len(specific) == 1:
+                b[5] = next(iter(specific))
+                b[6] = "specific Locations " + b[5]
+    decided = {int(b[0], 16): b[5] for b in boundary if b[5] != "open"}
+    while True:
+        grown = 0
+        for b in boundary:
+            if b[5] != "open":
+                continue
+            names, deciders = set(), []
+            for c in sorted(incoming[int(b[0], 16)]):
+                w = windows.get(c)
+                if c in decided:
+                    names.add(decided[c])
+                elif c in owned or not w or w.get("dependency") or w["component"] == "foundation":
+                    names.add(None)
+                else:
+                    names.add(w["component"])
+                deciders.append("0x%x:%s" % (c, decided.get(c) or (w or {}).get("component")))
+            if len(names) == 1 and None not in names and "exchange" not in names:
+                b[5] = next(iter(names))
+                b[6] = "callers %s: %s" % (b[5], " ".join(deciders))
+                decided[int(b[0], 16)] = b[5]
+                grown += 1
+        if not grown:
+            break
     return rows, candidates, partial, len(code), len(where), shared, callers, control, boundary
 
 
