@@ -59,6 +59,23 @@ def combined_prior():
     return out
 
 
+def later_variant_rows():
+    """Windows whose build-variants verdict differs from the bulk ledger: start -> (bulk verdict, result, record).
+
+    Build-variants kept growing after this supplement was measured, so it may now hold a window that
+    this supplement also compared.
+    """
+    bulk = {}
+    for line in (BULK / "results.tsv").read_text().splitlines()[1:]:
+        p = line.split("\t")
+        bulk[int(p[0], 16)] = p[1]
+    out = {}
+    for line in (BV / "results.tsv").read_text().splitlines()[1:]:
+        p = line.split("\t")
+        out[int(p[0], 16)] = (bulk.get(int(p[0], 16), "-"), p[3], p[4])
+    return out
+
+
 def window_owners():
     """Window start -> owning packet name from research/byte-windows*.json."""
     sys.path.insert(0, str(ROOT / "tools"))
@@ -306,6 +323,7 @@ def report(ledger, target, prior, owners):
 def check(target, rows=None, records=None):
     windows = compare.registry_windows(target)
     prior = combined_prior()
+    later = later_variant_rows()
     if rows is None:
         rows = [line.split("\t") for line in (HERE / "results.tsv").read_text().splitlines()[1:]]
     if records is None:
@@ -322,7 +340,10 @@ def check(target, rows=None, records=None):
             dropped += 1
         frame = target.frame(va)
         unwind.require((compare.digest(frame) == ident) == (result == "equal"), f"{start}: verdict {result}")
-        unwind.require(prior.get(va, "-") == before, f"{start}: prior verdict changed")
+        # Build-variants may have matched the same window since: then it must hold this very record,
+        # and the prior named here must still be the bulk ledger's verdict.
+        unwind.require(prior.get(va, "-") == before or later.get(va) == (before, result, ident),
+                       f"{start}: prior verdict changed")
         if result == "padding":
             cfa = bytes.fromhex(kept[start]["cfa"])
             unwind.require(cfa != frame["cfa"] and unwind.trimmed(cfa) == unwind.trimmed(frame["cfa"]),
