@@ -1007,3 +1007,56 @@ fn delayed_sparse_records_require_valid_tags_and_complete_allocations() {
         );
     }
 }
+const DELAYED_VOTES: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-shared-table/oracle.json");
+
+#[test]
+fn delayed_actions_enter_the_same_nested_vote_table_at_distinct_offsets() {
+    assert_eq!(compare_action(DELAYED_VOTES, false), 164);
+}
+
+#[test]
+fn delayed_votes_reject_incomplete_storage_and_invalid_choices() {
+    let doc: Value = serde_json::from_str(DELAYED_VOTES).unwrap();
+    let mut count = 0;
+    for sample in doc["samples"].as_array().unwrap() {
+        for i in 0..sample[1].as_array().unwrap().len() {
+            let mut short = sample.clone();
+            let data = short[1][i][1].as_str().unwrap();
+            short[1][i][1] = Value::String(data[..data.len() - 2].to_owned());
+            assert!(
+                action_report(&[short])
+                    .slots()
+                    .nth(41)
+                    .unwrap()
+                    .capture
+                    .is_none()
+            );
+            count += 1;
+        }
+    }
+    assert_eq!(count, 670);
+    for (i, at, bad) in [
+        (0, 8, 18),
+        (0, 8, 20),
+        (76, 32, 13),
+        (76, 32, 8),
+        (28, 8 + 8 + 104, 2),
+    ] {
+        let mut changed = doc["samples"][i as usize].clone();
+        let mut data = changed[0].as_str().unwrap().to_owned();
+        data.replace_range(
+            2 * at..2 * at + 16,
+            &format!("{:016x}", ((1u64 << 63) + bad).swap_bytes()),
+        );
+        changed[0] = Value::String(data);
+        assert!(
+            action_report(&[changed])
+                .slots()
+                .nth(41)
+                .unwrap()
+                .capture
+                .is_none()
+        );
+    }
+}
