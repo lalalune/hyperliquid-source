@@ -145,6 +145,14 @@ impl DisabledState {
         rest: &mut &'a [u8],
         decode: impl FnOnce(&mut &'a [u8]) -> Result<S, E>,
     ) -> Result<Self, KeyError<E>> {
+        Self::read_identifier(rest, decode, true)
+    }
+
+    fn read_identifier<'a, S: AsRef<str>, E>(
+        rest: &mut &'a [u8],
+        decode: impl FnOnce(&mut &'a [u8]) -> Result<S, E>,
+        object: bool,
+    ) -> Result<Self, KeyError<E>> {
         skip_space(rest);
         match rest.first() {
             None => return Err(KeyError::Eof),
@@ -154,6 +162,9 @@ impl DisabledState {
         }
         let text = decode(rest).map_err(KeyError::String)?;
         let state = Self::visit_str(text.as_ref()).map_err(KeyError::Unknown)?;
+        if !object {
+            return Ok(state);
+        }
         skip_space(rest);
         match rest.first() {
             None => Err(KeyError::Eof),
@@ -211,8 +222,17 @@ impl DisabledState {
         cursor: &mut usize,
         decode: impl FnOnce(&mut &'a [u8]) -> Result<S, alloc::boxed::Box<Located<E>>>,
     ) -> Result<Self, alloc::boxed::Box<Located<E>>> {
+        Self::read_identifier_at(input, cursor, decode, true)
+    }
+
+    fn read_identifier_at<'a, S: AsRef<str>, E>(
+        input: &'a [u8],
+        cursor: &mut usize,
+        decode: impl FnOnce(&mut &'a [u8]) -> Result<S, alloc::boxed::Box<Located<E>>>,
+        object: bool,
+    ) -> Result<Self, alloc::boxed::Box<Located<E>>> {
         let mut rest = &input[*cursor..];
-        let result = Self::read_json_key(&mut rest, decode);
+        let result = Self::read_identifier(&mut rest, decode, object);
         *cursor = input.len() - rest.len();
         let consumed = &input[..*cursor];
         result.map_err(|error| {
@@ -247,7 +267,7 @@ impl DisabledState {
         cursor: &mut usize,
         mut unicode: impl FnMut(&mut &'a str) -> Result<char, E>,
     ) -> Result<Self, alloc::boxed::Box<Located<StringError<E>>>> {
-        Self::read_key_bytes(input, cursor, |rest| {
+        Self::read_key_bytes(input, cursor, true, |rest| {
             let mut after = &input[input.len() - rest.len()..];
             let result = unicode(&mut after);
             *rest = after.as_bytes();
@@ -262,60 +282,66 @@ impl DisabledState {
         input: &str,
         cursor: &mut usize,
     ) -> Result<Self, alloc::boxed::Box<Located<StringError<SurrogateError>>>> {
-        Self::read_key_bytes(input, cursor, read_scalar)
+        Self::read_key_bytes(input, cursor, true, read_scalar)
     }
 
     fn read_key_bytes<'a, E>(
         input: &'a str,
         cursor: &mut usize,
+        object: bool,
         mut unicode: impl FnMut(&mut &'a [u8]) -> Result<char, StringError<E>>,
     ) -> Result<Self, alloc::boxed::Box<Located<StringError<E>>>> {
         use alloc::{borrow::Cow, string::String};
-        Self::read_json_key_at(input.as_bytes(), cursor, |rest| {
-            let mut scratch = String::new();
-            let failure = |kind, left: usize| {
-                Located::at(
-                    KeyError::String(kind),
-                    &input.as_bytes()[..input.len() - left],
-                )
-            };
-            loop {
-                let text = &input[input.len() - rest.len()..];
-                let Some(n) = rest
-                    .iter()
-                    .position(|&b| matches!(b, 0..=31 | b'"' | b'\\'))
-                else {
-                    *rest = &[];
-                    return Err(failure(StringError::Eof, rest.len()));
+        Self::read_identifier_at(
+            input.as_bytes(),
+            cursor,
+            |rest| {
+                let mut scratch = String::new();
+                let failure = |kind, left: usize| {
+                    Located::at(
+                        KeyError::String(kind),
+                        &input.as_bytes()[..input.len() - left],
+                    )
                 };
-                let chunk = &text[..n];
-                let stop = rest[n];
-                *rest = &rest[n + 1..];
-                match stop {
-                    b'"' if scratch.is_empty() => return Ok(Cow::Borrowed(chunk)),
-                    b'"' => {
-                        scratch.push_str(chunk);
-                        return Ok(Cow::Owned(scratch));
+                loop {
+                    let text = &input[input.len() - rest.len()..];
+                    let Some(n) = rest
+                        .iter()
+                        .position(|&b| matches!(b, 0..=31 | b'"' | b'\\'))
+                    else {
+                        *rest = &[];
+                        return Err(failure(StringError::Eof, rest.len()));
+                    };
+                    let chunk = &text[..n];
+                    let stop = rest[n];
+                    *rest = &rest[n + 1..];
+                    match stop {
+                        b'"' if scratch.is_empty() => return Ok(Cow::Borrowed(chunk)),
+                        b'"' => {
+                            scratch.push_str(chunk);
+                            return Ok(Cow::Owned(scratch));
+                        }
+                        b'\\' => scratch.push_str(chunk),
+                        _ => return Err(failure(StringError::Control, rest.len())),
                     }
-                    b'\\' => scratch.push_str(chunk),
-                    _ => return Err(failure(StringError::Control, rest.len())),
+                    let Some((&escape, tail)) = rest.split_first() else {
+                        return Err(failure(StringError::Eof, rest.len()));
+                    };
+                    *rest = tail;
+                    scratch.push(match escape {
+                        b'"' | b'/' | b'\\' => escape as char,
+                        b'b' => '\x08',
+                        b'f' => '\x0c',
+                        b'n' => '\n',
+                        b'r' => '\r',
+                        b't' => '\t',
+                        b'u' => unicode(rest).map_err(|e| failure(e, rest.len()))?,
+                        _ => return Err(failure(StringError::InvalidEscape, rest.len())),
+                    });
                 }
-                let Some((&escape, tail)) = rest.split_first() else {
-                    return Err(failure(StringError::Eof, rest.len()));
-                };
-                *rest = tail;
-                scratch.push(match escape {
-                    b'"' | b'/' | b'\\' => escape as char,
-                    b'b' => '\x08',
-                    b'f' => '\x0c',
-                    b'n' => '\n',
-                    b'r' => '\r',
-                    b't' => '\t',
-                    b'u' => unicode(rest).map_err(|e| failure(e, rest.len()))?,
-                    _ => return Err(failure(StringError::InvalidEscape, rest.len())),
-                });
-            }
-        })
+            },
+            object,
+        )
     }
 }
 
@@ -410,5 +436,74 @@ pub fn read_json_unit(rest: &mut &[u8]) -> Result<(), UnitError> {
 fn skip_space(rest: &mut &[u8]) {
     while matches!(rest.first(), Some(b' ' | b'\t' | b'\r' | b'\n')) {
         *rest = &rest[1..];
+    }
+}
+
+/// Errors at the JSON enum boundary. OtherType stops before invoking
+/// the general JSON type diagnostic.
+#[derive(Debug, PartialEq, Eq)]
+pub enum JsonError {
+    EofValue,
+    ExpectedVariant,
+    DepthLimit,
+    Identifier(alloc::boxed::Box<Located<StringError<SurrogateError>>>),
+    Unit(UnitError),
+    EofObject,
+    ExpectedEnd,
+}
+
+impl DisabledState {
+    /// Decode one string or single-entry object at an absolute byte cursor.
+    /// None disables depth checking. A checked budget must start positive.
+    /// A limit error leaves zero and the opening brace unread. After any
+    /// error stop parsing, since the cursor can lie inside a UTF-8 sequence.
+    pub fn read_json(
+        input: &str,
+        cursor: &mut usize,
+        depth: &mut Option<u8>,
+    ) -> Result<Self, JsonError> {
+        let mut rest = &input.as_bytes()[*cursor..];
+        skip_space(&mut rest);
+        *cursor = input.len() - rest.len();
+        match rest.first() {
+            None => return Err(JsonError::EofValue),
+            Some(b'"') => {
+                return Self::read_key_bytes(input, cursor, false, read_scalar)
+                    .map_err(JsonError::Identifier)
+            }
+            Some(b'{') => {}
+            _ => return Err(JsonError::ExpectedVariant),
+        }
+        if let Some(left) = depth {
+            *left = left.checked_sub(1).expect("exhausted JSON depth on entry");
+            if *left == 0 {
+                return Err(JsonError::DepthLimit);
+            }
+        }
+        *cursor += 1;
+        let result = Self::read_json_key_utf8(input, cursor)
+            .map_err(JsonError::Identifier)
+            .and_then(|state| {
+                let mut value = &input.as_bytes()[*cursor..];
+                let unit = read_json_unit(&mut value);
+                *cursor = input.len() - value.len();
+                unit.map_err(JsonError::Unit)?;
+                Ok(state)
+            });
+        if let Some(left) = depth {
+            *left += 1;
+        }
+        let state = result?;
+        let mut tail = &input.as_bytes()[*cursor..];
+        skip_space(&mut tail);
+        *cursor = input.len() - tail.len();
+        match tail.first() {
+            Some(b'}') => {
+                *cursor += 1;
+                Ok(state)
+            }
+            None => Err(JsonError::EofObject),
+            _ => Err(JsonError::ExpectedEnd),
+        }
     }
 }
