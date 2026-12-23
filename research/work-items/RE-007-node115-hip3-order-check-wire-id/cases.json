@@ -1,0 +1,39 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "probe/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-007-node115-hip3-order-check-wire-id: the per-clearinghouse order admission check and its two copies",
+  "issues": "#3920, #3915, #3919, #3929",
+  "notes": "## What the function does\n\nRead from the node code (offsets are observed, names are inferred). Arguments: result pointer, clearinghouse, `&user` (20 bytes), internal asset index, size, reduce-only flag, and on the stack a pointer to the exchange state.\n\n- Size 0 without the flag: error tag 0x62. Asset in the `BTreeSet<u64>` at clearinghouse +0x4c8: error 0x75. The option at +0x378 is empty (`i64::MIN` in its first word): `Ok` (tag 0x1a2).\n- Otherwise the risk check `0x4488820` gets the clearinghouse, a stack copy of the user, the asset, the flag and one byte of the state. That byte is at +0xb99 in `0x2753840` and `0x5aed270` and at +0x1709 in `0x5aed4a0`; this is the only difference between the three functions. A result other than `0x800000000000001b` becomes error 0xc8 with the wire id of the asset at +4 and the 32-byte result at +8.\n- Then `Ok` if the length of the `BTreeSet<[u8; 20]>` at +0x110 is below the limit at +0x498 or the set contains the user, else error 0x177.\n\n## What was open and how it closed\n\n[RE-007-node115-hip3-order-check](../RE-007-node115-hip3-order-check/README.md) and [RE-007-i3920-order-admission-b99](../RE-007-i3920-order-admission-b99/README.md) had the same function at full length with two different bytes: `cmp r12, 0x2710; jae` instead of the node's `cmp r12, 0x270f; ja` in the inlined conversion of the asset index to its wire id. The harness here is the one of the first packet with one change: the conversion `wire` is in a crate of its own and calls a `#[cold]` function for the HIP-3 case.\n\n- rustc emits `ja 0x270f` when the block of the small ids directly follows the test in the block order that instruction selection sees, and `jae 0x2710` when block placement inverts the branch later.\n- With `wire` in the same crate the call is an `invoke` (the error value must be dropped if it unwinds), so the block that builds the error is not placed behind the inlined blocks. That form either has the wrong compare or swaps `eax` and `ecx`. When `wire` is a call until the ThinLTO link, it is known not to unwind, the call block continues with the error construction, and compare, registers and block order all agree.\n\nSo the node keeps this conversion in another codegen unit than the check. The crate boundary and the `#[cold]` function are build devices: they reproduce that, but the node may use a module boundary and a different hint. Other spellings of the small-id test (`asset < 10_000`, a match on `asset / 10_000`, `u16::try_from`) give the same bytes, so the spelling is not established.\n\nOther devices: `#[inline(never)]` on the stand-in for `0x4488820`, function pointers in `main` as users, and an error enum with 380 or more variant slots whose names and payloads are invented except for the five that this function builds.\n\nThe component of each copy is that of the earlier rows for the same extent (lead owner or the owner of its callers); the real owner of the check is not established."
+ },
+ "bindings": {
+  "^_ZN2l14risk11check_cross17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4488820",
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp"
+ },
+ "cases": [
+  {
+   "address": "0x2753840",
+   "build": "main",
+   "symbol": "^_RINvMs0_Cs[0-9A-Za-z]+_2l1NtB6_13Clearinghouse8validateNtB6_10SmallStateECs[0-9A-Za-z]+_16hip3_order_check(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "per-clearinghouse order admission check (zero size, halted asset, risk check, HIP-3 user cap), mode byte at state +0xb99, first copy [probe names]"
+  },
+  {
+   "address": "0x5aed270",
+   "build": "main",
+   "symbol": "^_RINvMs0_Cs[0-9A-Za-z]+_2l1NtB6_13Clearinghouse8validateNtB6_10SmallStateECs[0-9A-Za-z]+_16hip3_order_check(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "per-clearinghouse order admission check (zero size, halted asset, risk check, HIP-3 user cap), mode byte at state +0xb99, second copy [probe names]"
+  },
+  {
+   "address": "0x5aed4a0",
+   "build": "main",
+   "symbol": "^_RINvMs0_Cs[0-9A-Za-z]+_2l1NtB6_13Clearinghouse8validateNtB6_10LargeStateECs[0-9A-Za-z]+_16hip3_order_check(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "per-clearinghouse order admission check (zero size, halted asset, risk check, HIP-3 user cap), mode byte at state +0x1709 [probe names]"
+  }
+ ]
+}

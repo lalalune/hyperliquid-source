@@ -1,0 +1,116 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x2753840",
+   "end": "0x2753a6a",
+   "label": "per-clearinghouse order admission check (zero size, halted asset, risk check, HIP-3 user cap), mode byte at state +0xb99, first copy [probe names]",
+   "symbol": "^_RINvMs0_Cs[0-9A-Za-z]+_2l1NtB6_13Clearinghouse8validateNtB6_10SmallStateECs[0-9A-Za-z]+_16hip3_order_check(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "bytes": 554,
+   "raw_equal": 546,
+   "fields": [
+    {
+     "offset": 252,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l14risk11check_cross17h5bb6d72342fdb193E",
+     "target": "0x4488820",
+     "slot": "0x64e5a90"
+    },
+    {
+     "offset": 318,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcmp",
+     "target": "memcmp",
+     "slot": "0x64dfb50"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020303020e38410e30420e28420e20420e18420e10410e08410e9001",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "33ed5b3aede57373484cd7a45d9b02be1cf21948ff201a1c93e603b203a30c6b",
+   "body_sha256": "a389a729729a422c6500c0e128eb7a66255e4fdcb900a1882208d63a70618d7c",
+   "source_offset": 0
+  },
+  {
+   "address": "0x5aed270",
+   "end": "0x5aed49a",
+   "label": "per-clearinghouse order admission check (zero size, halted asset, risk check, HIP-3 user cap), mode byte at state +0xb99, second copy [probe names]",
+   "symbol": "^_RINvMs0_Cs[0-9A-Za-z]+_2l1NtB6_13Clearinghouse8validateNtB6_10SmallStateECs[0-9A-Za-z]+_16hip3_order_check(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "bytes": 554,
+   "raw_equal": 548,
+   "fields": [
+    {
+     "offset": 252,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l14risk11check_cross17h5bb6d72342fdb193E",
+     "target": "0x4488820",
+     "slot": "0x64e5a90"
+    },
+    {
+     "offset": 318,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcmp",
+     "target": "memcmp",
+     "slot": "0x64dfb50"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020303020e38410e30420e28420e20420e18420e10410e08410e9001",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "d38eef4018840b96c0194de7704311b0f660e5e9da167e68722e9a85c280f841",
+   "body_sha256": "a389a729729a422c6500c0e128eb7a66255e4fdcb900a1882208d63a70618d7c",
+   "source_offset": 554
+  },
+  {
+   "address": "0x5aed4a0",
+   "end": "0x5aed6ca",
+   "label": "per-clearinghouse order admission check (zero size, halted asset, risk check, HIP-3 user cap), mode byte at state +0x1709 [probe names]",
+   "symbol": "^_RINvMs0_Cs[0-9A-Za-z]+_2l1NtB6_13Clearinghouse8validateNtB6_10LargeStateECs[0-9A-Za-z]+_16hip3_order_check(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "bytes": 554,
+   "raw_equal": 548,
+   "fields": [
+    {
+     "offset": 252,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l14risk11check_cross17h5bb6d72342fdb193E",
+     "target": "0x4488820",
+     "slot": "0x64e5a90"
+    },
+    {
+     "offset": 318,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcmp",
+     "target": "memcmp",
+     "slot": "0x64dfb50"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020303020e38410e30420e28420e20420e18420e10410e08410e9001",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "2f55df595ad60d27b8b04ad4a8e6b20fd5ecb08fe52dfa6f1da09bc5251d878c",
+   "body_sha256": "3452666f08058f66c6a65fa620a5da9338bbb414fc09e9b27810dd442cf43534",
+   "source_offset": 1108
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_ZN2l14risk11check_cross17h5bb6d72342fdb193E",
+   "target": "0x4488820",
+   "basis": "different body: 98 bytes built, 452 in the node"
+  },
+  {
+   "symbol": "memcmp",
+   "target": "memcmp",
+   "basis": "import"
+  }
+ ]
+}

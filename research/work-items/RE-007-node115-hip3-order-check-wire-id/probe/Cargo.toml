@@ -1,0 +1,17 @@
+[package]
+name = "hip3_order_check"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+l1 = { path = "l1" }
+
+[workspace]
+members = ["l1", "l1/asset"]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
