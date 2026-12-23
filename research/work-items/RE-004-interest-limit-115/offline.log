@@ -6,9 +6,70 @@ host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
 3.12.3 5.0.7 0.33
-6a80ff952eb17e29baec2698ad393aa8b29a9b0f49b6f24a8e8dffe970a5cc68  gate.rs
+28e9632b411c27556b79d9984e8ddfb8ff508069973799d586fddf7db280f3c4  gate.rs
 ce244d819a20d67fd5d4a02ec93391ee8b46885c266eaf33bb54a42dbdd894c3  src/node115-risk-spot-keyed-refresh/Cargo.lock
 3313ea1dbf7f923644a6153f352d8e6174d3425d9bb01f364fc6945829020db4  research/work-items/RE-004-i3908-qtys-finite-clamp-scale/harness/hl_num.rs
+   Compiling crossbeam-utils v0.8.23 (/home/user/tmp/assets-lead/wt/src/net-utils/vendor/crossbeam-utils-0.8.23)
+   Compiling crossbeam-epoch v0.9.21 (/home/user/tmp/assets-lead/wt/src/net-utils/vendor/crossbeam-epoch-0.9.21)
+   Compiling crossbeam-deque v0.8.8 (/home/user/tmp/assets-lead/wt/src/net-utils/vendor/crossbeam-deque-0.8.8)
+   Compiling shlex v2.0.1 (/home/user/tmp/assets-lead/wt/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling rayon-core v1.12.1 (/home/user/tmp/assets-lead/wt/src/net-utils/vendor/rayon-core-1.12.1)
+   Compiling libc v0.2.191 (/home/user/tmp/assets-lead/wt/src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.14.0 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling either v1.19.0 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0)
+   Compiling equivalent v1.0.3 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling hashbrown v0.15.2 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+warning: creating a shared reference to mutable static
+   --> /home/user/tmp/assets-lead/wt/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> /home/user/tmp/assets-lead/wt/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling rayon v1.10.0 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0)
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling indexmap v2.7.1 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling tikv-jemallocator v0.6.0 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling node115-risk-spot-keyed-refresh v0.1.0 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-keyed-refresh)
+    Finished `release` profile [optimized] target(s) in 22.99s
 
 running 6 tests
 test tests::absent_total_skips_cap_conversion ... ok

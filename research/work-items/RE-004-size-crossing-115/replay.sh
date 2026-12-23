@@ -6,7 +6,7 @@ out=$(mktemp -d work/crossing.XXXXXXXX)
 rustc +1.95.0 -vV
 python3 -c 'import sys,capstone,elftools; print(sys.version.split()[0],capstone.__version__,elftools.__version__)'
 sha256sum "$p/sign.rs"
-flags=(--edition 2021 -C opt-level=3 -C codegen-units=4 -C overflow-checks=yes -C llvm-args=-threads=1)
+flags=(--remap-path-prefix "$p/l1=l1" --edition 2021 -C opt-level=3 -C codegen-units=4 -C overflow-checks=yes -C llvm-args=-threads=1)
 for build in first second; do
     dir="$out/$build"
     mkdir "$dir"

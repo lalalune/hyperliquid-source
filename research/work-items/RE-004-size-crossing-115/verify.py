@@ -77,8 +77,9 @@ def extract(directory, f):
                     assert (pos, kind) == (0, 1)
                     start = base + delta
                     src = obj.data[obj.sections[i]["name"]][start:start+length].decode()
-                    assert src == "research/work-items/RE-004-size-crossing-115/sign.rs"
-                    data[hex(addr)] = dict(source_location=[src, line, column], target_location_equal=False)
+                    want = ["l1/src/qtys/impl_sz.rs", 39, 1] if addr == LOC_A else ["l1/src/qtys/mod.rs", 848, 1]
+                    data[hex(addr)] = dict(source_location=[src, line, column],
+                                           target_location_equal=[src, line, column] == want)
                 else:
                     assert va == DEBUG and k == (4 if addr == 0x46dc890 else 2)
                 rels.append(dict(offset=p, width=4, kind=k, symbol=label, addend=add))

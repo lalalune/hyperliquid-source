@@ -30,7 +30,12 @@ class HttpAnyCloneCloneBoxTests(unittest.TestCase):
 
     def test_registry(self):
         rel = PACKET.relative_to(ROOT).as_posix()
-        self.assertEqual(json.loads((ROOT / register.SHARD).read_text())["windows"], list(register.rows(self.proof, rel)))
+        self.assertEqual(list(register.rows(self.proof, rel)), [])
+        self.assertFalse((ROOT / register.SHARD).exists())
+        index = json.loads((ROOT / "research/byte-windows.json").read_text())
+        self.assertNotIn(register.SHARD, index["shards"])
+        withdrawn = json.loads((PACKET / "withdrawn.json").read_text())["withdrawn"]
+        self.assertEqual([w["start"] for w in withdrawn], ["0x25ebd70"])
 
     def test_reject_changed_bytes(self):
         r = self.proof["records"][0]

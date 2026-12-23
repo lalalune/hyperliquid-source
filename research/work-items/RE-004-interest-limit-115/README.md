@@ -125,3 +125,13 @@ panic text and vtable header are checked. The target location and vtable
 function pointer are recorded without proving source identity. No
 whole-ELF, component identity or progress gate claim. Can a separately
 compiled sort reproduce the indirect call and close the map builder?
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the Location `l1/src/qtys/mod.rs:847:1` in 0x447ab80: the unwrap of the checked u64 -> i64 conversion
+of the cap is attributed to a macro invocation on line 847, column 1. The harness had `i64::try_from(cap).unwrap()`
+inline in `gate.rs`. It now comes from `signed_from_unsigned!(Cap)` invoked at `l1/src/qtys/mod.rs:847:1` (a `[path]`
+module; type and macro names are provisional), and `replay.sh` passes `--remap-path-prefix PACKET/l1=l1`.
+The built object lists `l1/src/qtys/mod.rs:847:1`; bodies.bin and records.json are unchanged, and
+`tools/panic_locations_115.py` reports 0 first-party Locations without harness code.
