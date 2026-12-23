@@ -1,14 +1,14 @@
 $ git rev-parse HEAD   (base: main; working tree refreshes inventory.tsv, summary.json, README counts and progress.json after registrations on main)
-8c17fff5f50a3033cd137896ea21eb9dbcc721e5
+d901485bf680c605e160a7f784897afa8590f051
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 678,
-   "bytes": 401926,
-   "compared": 672,
+   "functions": 690,
+   "bytes": 405807,
+   "compared": 678,
    "raw_equal": 186,
-   "compared_bytes": 394440
+   "compared_bytes": 397721
   },
   "B own-location": {
    "functions": 41,
@@ -39,8 +39,8 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 145,
-   "bytes": 80989,
+   "functions": 119,
+   "bytes": 65165,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -61,25 +61,26 @@ $ python3 inventory.py --write
   }
  },
  "total_function_windows": {
-  "functions": 891,
-  "bytes": 968035,
-  "compared": 672,
+  "functions": 877,
+  "bytes": 956092,
+  "compared": 678,
   "raw_equal": 186,
-  "normalized_only": 486,
-  "compared_bytes": 394440
+  "normalized_only": 492,
+  "compared_bytes": 397721
  }
 }
 $ python3 checks.py
 closure FDEs 99 {'A': 31, 'B': 67, 'absent': 1}
   closure FDE outside A/B 0x564a680 101 absent  ['node/src/hl_node.rs']
-A windows whose owners.tsv proved owner is not node-runtime 13 572
+A windows whose owners.tsv proved owner is not node-runtime 15 842
   13 572 ('component:foundation', 'copy')
+  2 270 ('sysroot:core', 'copy')
 $ python3 verify.py
 {
- "rows": 933,
+ "rows": 919,
  "counted": {
-  "functions": 891,
-  "bytes": 968035
+  "functions": 877,
+  "bytes": 956092
  },
  "failures": [],
  "failure_count": 0,
