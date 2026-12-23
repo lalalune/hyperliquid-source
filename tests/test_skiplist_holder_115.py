@@ -177,9 +177,18 @@ check("parse G suffix", parse_decimal("1G") == 1024 ** 3)
 check("parse T suffix", parse_decimal("1T") == 1024 ** 4)
 expect_raises("parse empty raises", parse_decimal, "")
 expect_raises("parse non-digit raises", parse_decimal, "abc")
-expect_raises("parse bad suffix raises", parse_decimal, "12X")
-expect_raises("parse trailing raises", parse_decimal, "12K3")
-expect_raises("parse overflow raises", parse_decimal, "99999999999999999999")
+# 0x61d1ef0 -> 0x61d1540: strtoull base 10 + optional K/k/M/m/G/g/T/t shift mod 2**64.
+check("parse non-suffix ignored", parse_decimal("12X") == 12)
+check("parse trailing after suffix ignored", parse_decimal("12K3") == 12 * 1024)
+check("parse lowercase k and whitespace/sign", parse_decimal("  +1k") == 1024)
+check("parse negative wraps u64", parse_decimal("-1") == (1 << 64) - 1)
+check("parse shift wraps u64", parse_decimal("18446744073709551615K") == (((1 << 64) - 1) << 10) & ((1 << 64) - 1))
+check("parse embedded NUL stops strtoull", parse_decimal("10\x00K") == 10)
+try:
+    parse_decimal("99999999999999999999")
+    check("parse overflow raises OverflowError", False)
+except OverflowError:
+    check("parse overflow raises OverflowError", True)
 
 # --- ":" split --------------------------------------------------------------
 check("split no colon", split_colon("skip_list") == (False, "skip_list", None))
