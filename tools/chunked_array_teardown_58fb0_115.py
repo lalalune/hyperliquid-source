@@ -22,6 +22,23 @@ well-formed, and chunk pointers point at 0x200-byte blocks.
 CHUNK_SIZE = 0x200
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # CHUNK_SIZE is the exact 0x200 sized-delete
+    # length of routine 0x5d58fb0 and MASK64 the
+    # holder/inner-count qword width: rebound, each
+    # chunk freed at another size, a non-null holder
+    # read as the null inner, or the tail size
+    # wrapped at another width.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('CHUNK_SIZE', 0x200)
+    _pinned('MASK64', (1 << 64) - 1)
+
+
+
 
 def _qword(name, value):
     """Read a native qword field: exact integers only (bool refused),
@@ -37,6 +54,7 @@ def chunked_array_teardown(holder):
     """holder: None (inner null), or {"inner_count": int, "slots": [...]}.
     slots lists the chunk pointers in the order the loop visits them.
     Returns the ordered op list."""
+    _pinned_constants()
     if holder is None or (type(holder) is int
                           and holder & MASK64 == 0):
         return []
