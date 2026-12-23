@@ -42,6 +42,13 @@
    "build": "aname",
    "component": "foundation",
    "label": "unmatched extent-mismatch candidate: asset name to asset index (PURR/USDC -> 0, @n spot index n < 1e8, #n outcome n saturating_add 1e8; else Err tag 0x68 UnknownAssetName(name.to_string()), Ok niche 0x1a2) (0x46aa760) [owners.tsv: lead component:foundation]"
+  },
+  {
+   "start": "0x46afc60",
+   "end": "0x46b0339",
+   "build": "rareq",
+   "component": "action-wire",
+   "label": "unmatched extent-mismatch candidate: <RegisterAssetRequest2 as Serialize>::serialize::<serde ContentSerializer<rmp_serde::encode::Error>> (coin UnvalidatedString, szDecimals u8, oraclePx Unvalidated<DecimalString>, marginTableId via serialize_field 0x45a8050, marginMode unit variant; called from serialize_field::<RegisterAssetRequest2> 0x4678940 under Serialize for Hip3DeployAction) (0x46afc60) [owners.tsv: lead crate:serde by callers-dependency; serde-derive output for a first-party payload type, filed as action-wire like RE-010]"
   }
  ]
 }
