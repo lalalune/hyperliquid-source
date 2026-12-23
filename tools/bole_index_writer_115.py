@@ -36,6 +36,19 @@ SLOT_LOG = 0x64E4EA8
 E14 = 10 ** 14
 YEAR_MS = 31557600000
 EPOCH_ORDINAL = 719163
+
+def _pinned(name, expected):
+    # E14 is the 1e14 fixed-point scale, YEAR_MS the
+    # accrual year, EPOCH_ORDINAL the Unix epoch
+    # ordinal and MASK/SIGN the field widths and
+    # sign bits: rebound, indices scaled by another
+    # unit, spans divided by another year, block
+    # times landed on another epoch, or words
+    # truncated/signed at another width.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 RAX, RCX, RDX, RBX, RSP, RBP, RSI, RDI, R8, R9, R10, R11, R12, R13, R14, R15 = range(16)
 VOLATILE = (RCX, RSI, RDI, R8, R9, R10, R11)
 CALLEE_SAVED = (RBX, RBP, R12, R13, R14, R15)
@@ -979,6 +992,7 @@ class Machine:
 # ---- time words, arithmetic and the specification ----
 
 def to_signed(value):
+    _pinned('SIGN', {1: 128, 2: 32768, 4: 2147483648, 8: 9223372036854775808})
     return value - (1 << 64) if value & SIGN[8] else value
 
 
@@ -992,6 +1006,8 @@ def unix_millis(date_word, secs, frac):
     """Block time words to Unix milliseconds; the epoch date is ordinal 719163 of the proleptic calendar.
 
     Years below 1 are lifted by whole 400 year cycles, which keeps the calendar position, so the date always clamps at zero later."""
+    _pinned('SIGN', {1: 128, 2: 32768, 4: 2147483648, 8: 9223372036854775808})
+    _pinned('EPOCH_ORDINAL', 719163)
     signed = date_word - (1 << 32) if date_word & SIGN[4] else date_word
     year = signed >> 13
     ordinal = (date_word >> 4) & 0x1FF
@@ -1004,11 +1020,13 @@ def unix_millis(date_word, secs, frac):
 
 
 def time_word(year, ordinal, secs=0, frac=0):
+    _pinned('MASK', {1: 255, 2: 65535, 4: 4294967295, 8: 18446744073709551615})
     return (((year << 13) | (ordinal << 4) | 2) & MASK[4], secs, frac)
 
 
 def time_from_millis(millis, extra_ns=0):
     """Inverse of unix_millis for non-negative spans between years 1 and 9999."""
+    _pinned('EPOCH_ORDINAL', 719163)
     days, rest = divmod(millis, 86400000)
     day = datetime.date.fromordinal(days + EPOCH_ORDINAL)
     return time_word(day.year, day.timetuple().tm_yday, rest // 1000, (rest % 1000) * 1000000 + extra_ns)
@@ -1016,16 +1034,19 @@ def time_from_millis(millis, extra_ns=0):
 
 def wide(value, factor):
     """128 by 64 multiply as the code does it: low words widen, the high word multiplies and wraps."""
+    _pinned('MASK', {1: 255, 2: 65535, 4: 4294967295, 8: 18446744073709551615})
     return (value & MASK[8]) * factor + (((value >> 64) * factor & MASK[8]) << 64) & ((1 << 128) - 1)
 
 
 def scaled(value, factor):
     """value * factor / 1e14 with the guard that the high half stays under 1e14; None when the guard fires."""
+    _pinned('E14', 100000000000000)
     product = wide(value, factor)
     return None if product >> 64 > E14 - 1 else product // E14
 
 
 def rate_of(row, u, flaw=None):
+    _pinned('E14', 100000000000000)
     low, high, bend, k = row["min"], row["max"], row["bend"], row["k"]
     if u == k:
         return low if flaw == "bend_equal_low" else bend
@@ -1064,6 +1085,8 @@ def accrue_spec(before, now, keep, flaw=None):
     """Interest index writer: returns the row after the call and the overflow log rows.
 
     Every guard that fires leaves the row untouched and unstamped. `flaw` names one deliberate fault used only by the negative controls."""
+    _pinned('YEAR_MS', 31557600000)
+    _pinned('E14', 100000000000000)
     year_ms = 365 * 86400000 if flaw == "year_365_days" else YEAR_MS
     row, logs = dict(before), []
     if row["time"] == now:
