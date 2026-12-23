@@ -4,7 +4,7 @@
 //! `research/work-items/RE-012-i3929-info-request-body`.
 
 use info_api::request::InfoRequestKind;
-use node115_base::address_text::parse_address20;
+use node115_nonce_key_decode::decode_key;
 use serde::{Deserialize, Deserializer, de::Error as _};
 
 /// An account address as JSON text.
@@ -14,28 +14,10 @@ pub struct User(pub [u8; 20]);
 impl<'de> Deserialize<'de> for User {
     fn deserialize<D: Deserializer<'de>>(input: D) -> Result<Self, D::Error> {
         let text = String::deserialize(input)?;
-        parse_address20(&text).map(Self).map_err(|_| D::Error::custom("invalid address"))
+        // All 28 InfoRequest address fields reach the same fixed-width
+        // decoder as the nonce key (0x26fa2a0 -> 0x2eabce0).
+        decode_key(text.as_bytes()).map(Self).map_err(|_| D::Error::custom("invalid address"))
     }
-}
-
-// Both WebData map visitors reach the same fixed-width decoder as the
-// nonce key (0x26fa2a0 -> 0x2eabce0). The general Address text parser
-// above has different width and whitespace rules.
-fn web_data_address<E: serde::de::Error>(text: &str) -> Result<User, E> {
-    node115_nonce_key_decode::decode_key(text.as_bytes())
-        .map(User)
-        .map_err(|_| E::custom("invalid address"))
-}
-
-fn read_web_user<'de, D: Deserializer<'de>>(input: D) -> Result<User, D::Error> {
-    web_data_address(&String::deserialize(input)?)
-}
-
-fn read_optional_web_user<'de, D: Deserializer<'de>>(input: D) -> Result<Option<User>, D::Error> {
-    Option::<String>::deserialize(input)?
-        .as_deref()
-        .map(web_data_address)
-        .transpose()
 }
 
 /// The nested request of `fileSnapshot`.
@@ -79,14 +61,8 @@ requests! {
         #[serde(rename = "includeHeightInOutput")]
         include_height_in_output: bool,
     },
-    WebData2 {
-        #[serde(default, deserialize_with = "read_optional_web_user")]
-        user: Option<User>,
-    },
-    WebData3 {
-        #[serde(deserialize_with = "read_web_user")]
-        user: User,
-    },
+    WebData2 { user: Option<User> },
+    WebData3 { user: User },
     Meta { #[serde(default)] dex: String },
     SpotMeta { #[serde(default, rename = "includeDebugDetails")] include_debug_details: bool },
     OutcomeMeta,
