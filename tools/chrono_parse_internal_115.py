@@ -157,6 +157,16 @@ def word(flag, value):
 
 # ---------------------------------------------------------------- the written rule list
 
+
+def _pinned(name, expected):
+    # WEEKDAYS/MONTHS are the name-to-number tables and
+    # LONG_MONTH_SUFFIX/LONG_WEEKDAY_SUFFIX the long-name
+    # tails: dropped, a real name spelled invalid or the
+    # long-name scan crashed raw on the missing tail.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 class Spec:
     """chrono's `parse_internal` over its item list. `mutants` names deliberate mistakes; the empty set is the claim under test."""
 
@@ -226,6 +236,7 @@ class Spec:
 
     def weekday(self, d, p):
         _require_fields('WEEKDAYS')
+        _pinned('WEEKDAYS', {b'mon': 0, b'tue': 1, b'wed': 2, b'thu': 3, b'fri': 4, b'sat': 5, b'sun': 6})
         table = WEEKDAYS
         if "week-sunday-first" in self.m:
             table = {k: (v + 1) % 7 for k, v in WEEKDAYS.items()}
@@ -233,6 +244,7 @@ class Spec:
 
     def month(self, d, p):
         _require_fields('MONTHS')
+        _pinned('MONTHS', {b'jan': 0, b'feb': 1, b'mar': 2, b'apr': 3, b'may': 4, b'jun': 5, b'jul': 6, b'aug': 7, b'sep': 8, b'oct': 9, b'nov': 10, b'dec': 11})
         table = MONTHS
         if "month-one-based" in self.m:
             table = {k: v + 1 for k, v in MONTHS.items()}
@@ -246,6 +258,7 @@ class Spec:
 
     def long_month(self, d, p):
         _require_fields('LONG_MONTH_SUFFIX')
+        _pinned('LONG_MONTH_SUFFIX', (b'uary', b'ruary', b'ch', b'il', b'', b'e', b'y', b'ust', b'tember', b'ober', b'ember', b'ember'))
         got = self.month(d, p)
         if got[0] == "err":
             return got
@@ -256,6 +269,7 @@ class Spec:
 
     def long_weekday(self, d, p):
         _require_fields('LONG_WEEKDAY_SUFFIX')
+        _pinned('LONG_WEEKDAY_SUFFIX', (b'day', b'sday', b'nesday', b'rsday', b'day', b'urday', b'day'))
         got = self.weekday(d, p)
         if got[0] == "err":
             return got
