@@ -22,6 +22,7 @@ from control_block_9520_115 import (BLOCK_SIZE, DELETING_ROUTINE,
                                     delete_control_block,
                                     make_control_block,
                                     reset_control_block)
+import control_block_9520_115 as _mod0445
 
 CHECKS = []
 
@@ -379,6 +380,57 @@ def test_respelled_field_keys_refuse():
           and target.use_count == 3)
 
 
+
+def test_pinned_constants_refused_0445():
+    # VTABLE_ADDRESS=0 installed vptr 0 in the block
+    # (and reset rewrote it), BLOCK_SIZE=0 spelled a
+    # zero-size delete, COUNT_MASK=0xffff wrapped the
+    # 32-bit use count at 16 bits, and a rewritten
+    # reset/deleting/new callee or typeinfo was
+    # spelled as this family's.
+    names = ('VTABLE_ADDRESS', 'VTABLE_TABLE_BASE',
+             'RESET_ROUTINE', 'DELETING_ROUTINE',
+             'TYPEINFO_SLOT', 'TYPEINFO_VALUE', 'BLOCK_SIZE',
+             'USE_COUNT_OFFSET', 'NEW_CALLEE', 'COUNT_MASK')
+    saved = {name: getattr(_mod0445, name) for name in names}
+    try:
+        for field in names:
+            target = Target(use_count=3)
+            setattr(_mod0445, field, 0)
+            try:
+                make_control_block([None], target)
+            except ValueError as exc:
+                check("not the pinned value" in str(exc),
+                      "tampered %s named" % field)
+            else:
+                raise AssertionError(
+                    "tampered %s accepted" % field)
+            finally:
+                setattr(_mod0445, field, saved[field])
+            check(target.use_count == 3,
+                  "refused construct left count untouched")
+        target = Target(use_count=3)
+        del _mod0445.VTABLE_ADDRESS
+        try:
+            make_control_block([None], target)
+        except ValueError as exc:
+            check("not the pinned value" in str(exc),
+                  "deleted VTABLE_ADDRESS named")
+        else:
+            raise AssertionError(
+                "deleted VTABLE_ADDRESS accepted")
+    finally:
+        for name, value in saved.items():
+            setattr(_mod0445, name, value)
+    target = Target(use_count=3)
+    out, _events = make_control_block([None], target)
+    check(out[0].vptr == VTABLE_ADDRESS,
+          "intact vptr still installed")
+    check(delete_control_block(out[0]) == BLOCK_SIZE
+          and target.use_count == 3,
+          "intact constants still delete")
+
+
 def main():
     test_construct_basic()
     test_construct_constants()
@@ -393,6 +445,7 @@ def main():
     test_exact_object_shapes()
     test_deleted_modelled_fields_refuse()
     test_respelled_field_keys_refuse()
+    test_pinned_constants_refused_0445()
     print("%d checks pass" % len(CHECKS))
 
 
