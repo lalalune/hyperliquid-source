@@ -1,0 +1,36 @@
+{
+ "auto_readme": {
+  "title": "RE-002 #11389 #3929: functions of node #115 from the thinlto-std-vendor-census harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "thinlto_sv2-u3": {
+   "manifest": "../RE-002-node115-thinlto-std-vendor-census/sv2/Cargo.toml",
+   "package": "thinlto_sv2",
+   "target": "thinlto_sv2",
+   "cargo": [
+    "--bin",
+    "thinlto_sv2"
+   ],
+   "units": 3
+  }
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_mul_overflow(\\.llvm\\.\\d+)?$": "0x1681dc0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x4f08150",
+   "build": "thinlto_sv2-u3",
+   "symbol": "^_RNvXNvNtCs[0-9A-Za-z]+_22revm_context_interface11transaction1__RNtNtCs[0-9A-Za-z]+_12revm_context2tx5TxEnvNtB4_11Transaction21ensure_enough_balanceCs[0-9A-Za-z]+_11thinlto_sv2(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<&revm_context::tx::TxEnv as revm_context_interface::transaction::Transaction>::ensure_enough_balance",
+   "dependency": "vendored-crates"
+  }
+ ]
+}
