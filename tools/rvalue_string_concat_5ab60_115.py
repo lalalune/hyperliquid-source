@@ -45,12 +45,15 @@ def _bytes_like(value, name):
     # the concatenation reads.
     if type(value) not in (bytes, bytearray, memoryview) or (
             type(value) is memoryview and (value.ndim != 1
-                                           or not value.c_contiguous)):
+                                           or not value.c_contiguous
+                                           or value.itemsize != 1)):
         # bytes() compacts a strided view into a string that
         # exists nowhere contiguously in the caller buffer, and
         # flattens a multi-dimensional view the same way: a
         # contiguous 2-D cast still passes c_contiguous while
-        # spelling bytes in an order nobody stored flat.
+        # spelling bytes in an order nobody stored flat. A
+        # wide-element cast (for example "I") likewise expands
+        # each unit into bytes nobody stored as characters.
         raise ValueError("%s must be a bytes-like buffer" % name)
     return bytes(value)
 
