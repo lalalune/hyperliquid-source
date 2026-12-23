@@ -174,3 +174,5 @@ VM).
   initializations (`0x60dbc84`, `0x60dbc46`) are present in
   the excerpts but not taken for a fresh construction, since
   the ctors zero those fields.
+
+- In `destroy_dispatch.txt` (`0x5d35070`), `_M_dispose()` (`0x5d3507b: call *0x10(%rax)`) runs before `0xc(%rbx)` is loaded/decremented (`0x5d3508a..0x5d35093` / `0x5d350b5 lock xadd`); `tools/table_factory_role9_115.py` reloads `control.weak` after `control._dispose()` so an `enable_shared_from_this` self-weak drop (`weak: 2 -> 1`) destroys the control block.
