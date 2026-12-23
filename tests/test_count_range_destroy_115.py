@@ -11,6 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from count_range_destroy_115 import (Node, StringField,
                                      destroy_counted_and_range)
+import count_range_destroy_115 as _mod0515
 
 CHECKS = [0]
 
@@ -41,6 +42,52 @@ def obj(counted=None, ranged=None, base=True, begin=True):
             "counted_elements": counted,
             "range_begin_present": begin,
             "range_elements": ranged}
+
+
+
+def test_pinned_constants_refused_0515():
+    # NODE_SIZE=0 spelled a zero-size tree-node delete,
+    # STRING_OFFSETS dropping +0x00 accepted an element
+    # missing its last string field, TREE_OFFSETS
+    # rebound destroyed the trees at other offsets,
+    # the string sequences rebound reordered the field
+    # deletes, and a narrowed MASK64 wrapped the count
+    # and heap capacities at another width.
+    names = ('STRINGS_BEFORE_TREES', 'TREE_OFFSETS',
+             'STRINGS_AFTER_TREES', 'STRING_OFFSETS',
+             'ELEMENT_STRIDE', 'NODE_SIZE', 'MASK64')
+    saved = {name: getattr(_mod0515, name) for name in names}
+    try:
+        for field in names:
+            setattr(_mod0515, field, 0)
+            try:
+                destroy_counted_and_range(obj(counted=[element()]))
+            except ValueError as exc:
+                check("not the pinned value" in str(exc),
+                      "tampered %s named" % field)
+            else:
+                check(False, "tampered %s accepted" % field)
+            finally:
+                setattr(_mod0515, field, saved[field])
+        del _mod0515.NODE_SIZE
+        try:
+            destroy_counted_and_range(obj())
+        except ValueError as exc:
+            check("not the pinned value" in str(exc),
+                  "deleted NODE_SIZE named")
+        else:
+            check(False, "deleted NODE_SIZE accepted")
+    finally:
+        for name, value in saved.items():
+            setattr(_mod0515, name, value)
+    check(destroy_counted_and_range(obj()) == [],
+          "intact constants still destroy nothing")
+    strings = inline_strings()
+    strings[0x3B8] = StringField("heap", 5)
+    check(destroy_counted_and_range(
+        obj(counted=[element(strings=strings)]))
+        == [("delete-string", "0x3b8", 6)],
+        "intact constants still delete heap string")
 
 
 def main():
@@ -360,6 +407,7 @@ def main():
             check(True, "respelled element %s refused" % name)
         else:
             check(False, "respelled element %s accepted" % name)
+    test_pinned_constants_refused_0515()
     print("%d checks pass" % CHECKS[0])
 
 
