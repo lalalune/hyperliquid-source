@@ -30,24 +30,26 @@ def make_list(seqs, frag_end=0x2000, seq_base=0x3000):
 
 
 def ref_probe(keys, lower, snapshot):
-    """Independent linear reference for the probe gate: True iff the
-    first key >= lower is >= snapshot (or no key >= lower means False
-    when no key exists at all -- the binary returns False then)."""
+    """Independent linear reference for the probe gate (0x5f31250):
+    True iff an indexed key exists in [lower, snapshot] (lower_bound(lower)
+    is <= snapshot, matching `cmp 0x20(%rsi), %r12; setae %al`)."""
     cands = [k for k in keys if k >= lower]
     if not cands:
         return False
-    return min(cands) >= snapshot
+    return min(cands) <= snapshot
 
 
 def ref_split(keys, snapshots):
-    """Independent linear reference for the split map keys."""
+    """Independent linear reference for the split map keys (0x5f33950):
+    iterates snapshots plus the trailing kMaxSequenceNumber (0x00ffffffffffffff)
+    stripe."""
     out = []
     lower = 0
-    for s in snapshots:
+    for s in list(snapshots) + [m.SPLIT_MAX_SEQNUM]:
         if ref_probe(keys, lower, s) and s not in out:
             out.append(s)
-        lower = s + 1
-    return out
+        lower = (s + 1) & m.MASK64
+    return sorted(out)
 
 
 
@@ -157,13 +159,14 @@ def main():
     fl_empty = make_list([])
     check(fl_empty.ensure_index() == [], "empty seq array gives an empty index")
 
-    # -- probe gate: fixed cases ----------------------------------------------
+    # -- probe gate: fixed cases (0x5f31250: ContainsRange(lower, snapshot)) --
     keys = [10, 20, 30]
     fl3 = make_list(keys)
-    check(m.probe(fl3, 0, 5) is True, "no key in [0,5): probe true")
-    check(m.probe(fl3, 0, 10) is True, "key == snapshot: probe true")
-    check(m.probe(fl3, 0, 11) is False, "key 10 in [0,11): probe false")
-    check(m.probe(fl3, 11, 25) is False, "key 20 in [11,25): probe false")
+    check(m.probe(fl3, 0, 5) is False, "no key in [0,5]: probe false")
+    check(m.probe(fl3, 0, 10) is True, "key 10 == snapshot: probe true")
+    check(m.probe(fl3, 0, 11) is True, "key 10 in [0,11]: probe true")
+    check(m.probe(fl3, 11, 25) is True, "key 20 in [11,25]: probe true")
+    check(m.probe(fl3, 11, 19) is False, "no key in [11,19]: probe false")
     check(m.probe(fl3, 21, 30) is True, "key 30 == snapshot: probe true")
     check(m.probe(fl3, 31, 100) is False, "no key >= lower: probe false")
     check(m.probe(fl_empty, 0, 5) is False, "empty index: probe false")
@@ -178,24 +181,37 @@ def main():
         check(m.probe(flr, lo, snap) == ref_probe(ks, lo, snap),
               "probe matches the linear reference (keys=%r lo=%d snap=%d)" % (ks, lo, snap))
 
-    # -- SplitBySnapshot --------------------------------------------------------
+    # -- SplitBySnapshot (0x5f33950) --------------------------------------------
     fl4 = make_list([10, 20, 30])
     sm = m.split_by_snapshot(fl4, ICMP, [5, 15, 25, 35], "ub")
-    # [0,5): no key -> create (arg6 0, seq 5); [6,15): key 10 -> skip;
-    # [16,25): key 20 -> skip; [26,35): key 30 -> skip
-    check(sorted(sm) == [5], "split map keys match the gate (case 1)")
-    check(sm[5].read_seq == 5 and sm[5].arg6 == 0, "split iterator for 5 has seq 5 arg6 0")
-    sm2 = m.split_by_snapshot(fl4, ICMP, [10, 20, 30], "ub")
-    # [0,10): no key -> create; [11,20): no key -> create (arg6 11); [21,30): no key -> create (arg6 21)
-    check(sorted(sm2) == [10, 20, 30], "split map keys match the gate (case 2)")
-    check(sm2[20].arg6 == 11 and sm2[30].arg6 == 21, "arg6 advances to prev+1")
-    check(sm2[10].arg6 == 0, "first split passes arg6 0")
-    check(all(sm2[s][m.OFF_UPPER_BOUND] == "ub" for s in sm2), "upper bound is carried through")
-    check(m.split_by_snapshot(fl4, ICMP, [], "ub") == {}, "no snapshots -> empty map")
-    check(m.split_by_snapshot(fl_empty, ICMP, [1, 2, 3], "ub") == {}, "no keys -> empty map")
+    # [0,5]: none; [6,15]: 10; [16,25]: 20; [26,35]: 30; [36,max]: none
+    check(sorted(sm) == [15, 25, 35], "split map keys match the gate (case 1)")
+    check(sm[15].read_seq == 15 and sm[15].arg6 == 6,
+          "split iterator for 15 has seq 15 arg6 6")
+    check(sm[25].read_seq == 25 and sm[25].arg6 == 16,
+          "split iterator for 25 has seq 25 arg6 16")
+    check(sm[35].read_seq == 35 and sm[35].arg6 == 26,
+          "split iterator for 35 has seq 35 arg6 26")
+    sm2 = m.split_by_snapshot(fl4, ICMP, [10, 20], "ub")
+    # [0,10]: 10; [11,20]: 20; [21,0x00ffffffffffffff]: 30 (trailing stripe!)
+    check(sorted(sm2) == [10, 20, m.SPLIT_MAX_SEQNUM],
+          "split map includes trailing kMaxSequenceNumber stripe")
+    check(sm2[10].arg6 == 0 and sm2[20].arg6 == 11
+          and sm2[m.SPLIT_MAX_SEQNUM].arg6 == 21,
+          "arg6 advances to prev+1 through trailing stripe")
+    check(all(sm2[s][m.OFF_UPPER_BOUND] == "ub" for s in sm2),
+          "upper bound is carried through")
+    # Empty snapshots still probes [0, 0x00ffffffffffffff] -> one stripe when non-empty.
+    sm_empty_snaps = m.split_by_snapshot(fl4, ICMP, [], "ub")
+    check(sorted(sm_empty_snaps) == [m.SPLIT_MAX_SEQNUM],
+          "no snapshots still emits trailing kMaxSequenceNumber stripe")
+    check(sm_empty_snaps[m.SPLIT_MAX_SEQNUM].arg6 == 0,
+          "trailing stripe with no snapshots has arg6 0")
+    check(m.split_by_snapshot(fl_empty, ICMP, [1, 2, 3], "ub") == {},
+          "no keys -> empty map")
     # duplicate snapshot: first wins
-    sm3 = m.split_by_snapshot(fl4, ICMP, [10, 10, 20], "ub")
-    check(sorted(sm3) == [10, 20], "duplicate snapshot keeps the first iterator")
+    sm3 = m.split_by_snapshot(fl4, ICMP, [10, 10, 20, 30], "ub")
+    check(sorted(sm3) == [10, 20, 30], "duplicate snapshot keeps the first iterator")
     # random cross-check of the split keys
     for _ in range(200):
         ks = sorted(rng.sample(range(0, 200), rng.randint(0, 15)))
@@ -235,8 +251,10 @@ def main():
 
     check(make_list([(1 << 64) + 10, 10, 20]).ensure_index() == [10, 20],
           "seqnum index reads seqnums as qwords")
-    check(m.probe(make_list([10, 20]), 0, (1 << 64) + 5) is True,
+    check(m.probe(make_list([10, 20]), 0, (1 << 64) + 15) is True,
           "probe snapshot above bit 63 wraps")
+    check(m.probe(make_list([10, 20]), 0, (1 << 64) + 5) is False,
+          "probe snapshot wrapping below keys is false")
     itw = m.ctor_a(make_list([10], frag_end=(1 << 64) + 0x2000,
                              seq_base=(1 << 64) + 0x3000),
                    (1 << 64) - 4, (1 << 64) + 100, "ub", (1 << 64) + 7)
@@ -246,8 +264,8 @@ def main():
           "icmp and icmp+8 read as qwords")
     check(itw[m.OFF_FRAG] == 0x2000 and itw[m.OFF_SEQ] == 0x3000,
           "frag and seq pointers read as qwords")
-    smw = m.split_by_snapshot(make_list([10]), ICMP, [(1 << 64) + 5], "ub")
-    check(sorted(smw) == [5] and smw[5].read_seq == 5,
+    smw = m.split_by_snapshot(make_list([10]), ICMP, [(1 << 64) + 15], "ub")
+    check(sorted(smw) == [15] and smw[15].read_seq == 15,
           "split snapshot above bit 63 wraps")
     check(m.block_table_new_iterator(None, True, True, "ub") is None,
           "null list never reads icmp or seq")
@@ -276,7 +294,7 @@ def main():
                   "refused split builds no index")
         else:
             check(False, "malformed snapshots refused")
-    check(m.probe(fl_refused, 0, 5) is True
+    check(m.probe(fl_refused, 0, 15) is True
           and fl_refused.index == [10, 20],
           "valid probe still builds the index once")
     # -- ctors take exact holder/object spellings ---------------------

@@ -61,21 +61,25 @@ corrects two labels from #3674 (see Corrections).
   `0x64ed820`; it reads the u64 seq array at list+0x18..+0x20 and
   inserts deduped 0x28-byte nodes, key at +0x20, into the tree at
   list+0x58, root *(list+0x60), count list+0x78); then
-  `lower_bound(lower)` over that index returns True iff a key exists
-  and it is >= snapshot — i.e. iff NO indexed seqnum lies in [lower,
-  snapshot). `SplitBySnapshot` creates the split iterator iff the
-  probe is true.
+  `lower_bound(lower)` over that index checks
+  `cmp 0x20(%rsi), %r12; setae %al` (`snapshot >= lo`, i.e.
+  `lo <= snapshot`) and returns True iff an indexed seqnum lies in
+  `[lower, snapshot]` (`ContainsRange(lower, snapshot)`).
+  `SplitBySnapshot` creates the split iterator iff the probe is true.
 - **SplitBySnapshot** (`0x5f33950`, catalogue:
   `FragmentedRangeTombstoneIterator::SplitBySnapshot(const
   std::vector<unsigned long>&)`, 456/486): iterates the snapshots
-  ascending; per snapshot, probe → if true, `operator new(0xc8)` +
-  ctor A (list = this+0x68, comparator = this+0x38, seq = snapshot,
-  slice = this+0x80, arg6 = lower) → `_Rb_tree::_M_emplace_hint_unique`
-  (`0x5f33670`, 632/650) inserts (snapshot, unique_ptr<iterator>)
-  into the return map (first wins: a duplicate key keeps the first
-  iterator and the new one is destroyed via vtable slot 1). The
-  return struct is 0x38 bytes: a std::map at +0x08, and a +0x00
-  qword no producer or consumer touches (see Unknowns).
+  ascending plus a final trailing stripe with
+  `snapshot = 0x00ffffffffffffff` (`kMaxSequenceNumber`, loaded at
+  `0x5f339e1` when `i == snapshots.size()`); per stripe, probe → if
+  true, `operator new(0xc8)` + ctor A (list = this+0x68, comparator =
+  this+0x38, seq = snapshot, slice = this+0x80, arg6 = lower) →
+  `_Rb_tree::_M_emplace_hint_unique` (`0x5f33670`, 632/650) inserts
+  (snapshot, unique_ptr<iterator>) into the return map (first wins: a
+  duplicate key keeps the first iterator and the new one is destroyed
+  via vtable slot 1). The return struct is 0x38 bytes: a std::map at
+  +0x08, and a +0x00 qword no producer or consumer touches (see
+  Unknowns).
 - **Truncated split** (`0x5f269e0`, catalogue:
   `TruncatedRangeDelIterator::SplitBySnapshot`, 1205/1269): calls
   the owned iterator's `SplitBySnapshot` (this = *(this+0x00)),
@@ -178,10 +182,6 @@ binary by `verify.py`.
 
 ## Unknowns
 
-- The source-level rationale for the probe gate: the interval
-  semantics is pinned (create the split iff no indexed seqnum lies
-  in [lower, snapshot)), but why a split is created exactly when
-  its snapshot range contains no fragment start is open.
 - The +0x00 qword of the SplitBySnapshot return struct: never
   written by either SplitBySnapshot nor read by
   `CompactionRangeDelAggregator::AddTombstones` (the caller's
