@@ -445,3 +445,66 @@ fn fractional_rates_order() {
         s.templates[0]
     );
 }
+
+#[test]
+fn fallback_status_by_lane() {
+    let mut s = state();
+    let now = Date::from_ce_days(719163).unwrap();
+    for invalid in [
+        "",
+        "+",
+        "-",
+        "NaN",
+        "-nAn",
+        "+inf",
+        "-INFINITY",
+        "1e309",
+        "1e",
+        "0..1",
+        " 0",
+        "_12",
+        "1_2e1",
+        "é",
+        "0.1234567890123456789012345678_",
+    ] {
+        for field in 0..4 {
+            let mut fees = ["1_"; 4];
+            fees[field] = invalid;
+            assert_eq!(
+                start(&mut s, key(1), now, fees, &[key(2)]),
+                Outcome::Status(0xb0),
+                "{field}: {invalid}"
+            );
+        }
+    }
+    assert!(s.users.is_empty());
+}
+
+#[test]
+fn fallback_status_precedence() {
+    let mut s = state();
+    let now = Date::from_ce_days(719163).unwrap();
+    let long = "x".repeat(101);
+    let cases = [
+        (["", &long[..], "1", "0"], Outcome::Status(0xb0)),
+        ([&long, "", "1", "0"], Outcome::Status(0x158)),
+        (
+            ["1", "1e2", "NaN", ""],
+            Outcome::UnsupportedString { field: 1 },
+        ),
+        (["1", "2", "-inf", "1e2"], Outcome::Status(0xb0)),
+        (
+            ["1", "2", "3", "1e-500"],
+            Outcome::UnsupportedString { field: 3 },
+        ),
+    ];
+    for (fees, expected) in cases {
+        assert_eq!(start(&mut s, key(1), now, fees, &[]), expected);
+    }
+    s.disabled = 1;
+    assert_eq!(
+        start(&mut s, key(1), now, [""; 4], &[]),
+        Outcome::Status(0x14d)
+    );
+    assert!(s.users.is_empty());
+}
