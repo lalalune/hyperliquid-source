@@ -158,5 +158,49 @@ class CtrFlagSetterRenderExactTest(unittest.TestCase):
             packet.render({'a': loop})
 
 
+
+class PinnedConstants0515Test(unittest.TestCase):
+    def test_pinned_constants_refused_0515(self):
+        # SETTER rebound bound another function as the
+        # ctr-flag setter, FIXED mutated in place pinned
+        # another flag-store byte, CALLS/REFERENCES
+        # rebound spelled another check/slot target,
+        # OK_TAG rewritten kept another result tag, and
+        # a rewritten SHA256 was spelled by bind as the
+        # target digest. The dicts could be mutated in
+        # place and the names rebound or deleted
+        # unchecked.
+        names = ('SHA256', 'SETTER', 'KEY_ACTION', 'CHECK',
+                 'MOVE_TOKEN', 'DROP', 'BLP_SLOT',
+                 'REGISTRY_SLOT', 'OK_TAG', 'FIXED', 'CALLS',
+                 'REFERENCES', 'STRINGS', 'LOCATIONS')
+        saved = {name: getattr(packet, name) for name in names}
+        try:
+            for field in names:
+                setattr(packet, field, 0)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, "not the pinned value"):
+                        packet.render({'a': 1})
+                finally:
+                    setattr(packet, field, saved[field])
+            packet.FIXED[0x5583120] = 'b000'
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, "not the pinned value"):
+                    packet.location(b'', {}, 0)
+            finally:
+                packet.FIXED[0x5583120] = saved['FIXED'][0x5583120]
+            del packet.SETTER
+            with self.assertRaisesRegex(
+                    ValueError, "not the pinned value"):
+                packet.bind(b'', [])
+        finally:
+            for name, value in saved.items():
+                setattr(packet, name, value)
+        self.assertEqual(packet.render({'a': 1}),
+                         b'{\n  "a": 1\n}\n')
+
+
 if __name__ == '__main__':
     unittest.main()
