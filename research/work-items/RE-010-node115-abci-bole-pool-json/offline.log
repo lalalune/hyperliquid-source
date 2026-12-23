@@ -10,16 +10,16 @@ built second features json bole second
 built derived features json bole second derived
 built wide features json bole second wide
 built inline-epoch features json bole second inline_epoch
-verified 4 windows 35866 bytes 33118 raw-equal
+verified 5 windows 36190 bytes 33414 raw-equal
 built first features json bole
 built second features json bole second
 built derived features json bole second derived
 built wide features json bole second wide
 built inline-epoch features json bole second inline_epoch
-verified 4 windows 35866 bytes 33118 raw-equal
-control derived matches ['0x4093ea0']
-control wide matches ['0x4093ea0']
-control inline-epoch matches ['0x407eed0']
+verified 5 windows 36190 bytes 33414 raw-equal
+control derived matches ['0x2a34bd0', '0x4093ea0']
+control wide matches ['0x2a34bd0', '0x4093ea0']
+control inline-epoch matches ['0x2a34bd0', '0x407eed0']
 0x1f4fd20 14338 <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<family_b::bole::BolePool as serd
    1 0x1d6e5e0 serde_core::de::SeqAccess::next_element::ha786ccbdf4e473a2 (0x1d6e5e0)
    1 0x1d6ed50 serde_core (1.0.229) _ZN10serde_core2de9SeqAccess12next_element17h20db2bea7db6182fE
@@ -83,6 +83,7 @@ control inline-epoch matches ['0x407eed0']
    2 0x2d6c780 JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x2d6c780)
    3 0x2e31fb0 serde_json (1.0.154) _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h8d2e9ae6a27e54bfE
    2 0x63f0a50 no window
+0x2a34bd0 324 <hashbrown::raw::RawTable<usize>>::with_capacity_in
 0x407eed0 14386 <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<family_b::bole::BolePool as serd
    1 0x3658a00 BolePool field visitor visit_str_json (0x3658a00)
    2 0x390e540 rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
