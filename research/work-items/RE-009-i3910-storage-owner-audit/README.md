@@ -11,8 +11,9 @@
 
 | Registered as storage | Functions | Bytes | Rule |
 | --- | ---: | ---: | --- |
-| `foundation` | 14 | 4,416 | `base-segment` |
-| `foundation` | 6 | 898 | `base-type` |
+| `foundation` | 11 | 4,073 | `base-segment` |
+| `foundation` | 3 | 555 | `base-type` |
+| `node-runtime` | 6 | 686 | `reviewed-move` |
 | `abci` | 3 | 7,473 | `abci-hash` |
 | `evm` | 2 | 1,022 | `location` |
 | `evm` | 23 | 13,349 | `wire-type` |
@@ -52,6 +53,14 @@ and `0x57c6530`. 18 (16,532 B) are proven to belong elsewhere: 16 `foundation`, 
   string tables, whose first entries both read `NodeMetadata`. `0x422f740`, `0x1740910` and `0x4773fc0`
   share the string at `0x44e417` with `0x15058c0`. For `0x422f740` the callees were compared too: they are
   its own copies of the io::Error drop, the MessagePack error drop and `format_err`.
+
+- Update 2026-12-22: 13d4fcee0a (foundation-lead, agreed with node-runtime-lead) moved the `node_artifacts`
+  windows to `node-runtime` by type-name loads and call edges, recorded in
+  `RE-001-node115-foundation-node-artifacts-owner/moved.tsv`. Six registered rows here (`0x1500470`, `0x1500a40`,
+  `0x15a0290` by segment, `0x5616b50`, `0x57c41a0`, `0x57d19b0` by base copy; 686 B) and six allocated rows
+  (`0x14ff880`..`0x15001f0`, 1,952 B) are on that list. `audit.py` now takes the reviewed move first (rule `reviewed-move`): the base-segment and base-copy
+  rules locate the crate that emitted generic code, while the move packet names the type the code serves. With it
+  the registry disagrees with no row; before it, `--check` reported 11 disagreements and failed.
 
 ## Limits
 
