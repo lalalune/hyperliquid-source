@@ -78,6 +78,12 @@ class Logger:
         self.entries = []
 
     def log_error(self, message):
+        if type(message) is not str or not message:
+            raise ValueError("log_error requires an exact message")
+        try:
+            message.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("log_error requires an exact message")
         self.entries.append((3, message, SOURCE_FILE))
 
 
@@ -87,11 +93,15 @@ def _err(line, text):
 
 def strip_timestamp(value):
     """Return the payload of a TTL value (everything but the last 4 bytes)."""
+    if type(value) is not bytes or len(value) < TS_LEN:
+        raise ValueError("strip_timestamp requires an exact TTL value")
     return value[:-TS_LEN]
 
 
 def read_timestamp(value):
     """Read the 4-byte little-endian timestamp suffix of a TTL value."""
+    if type(value) is not bytes or len(value) < TS_LEN:
+        raise ValueError("read_timestamp requires an exact TTL value")
     return struct.unpack("<I", value[-TS_LEN:])[0]
 
 
@@ -104,6 +114,8 @@ def append_timestamp(value, now_seconds):
     if type(now_seconds) is not int:
         raise ValueError("timestamp must be an exact integer: %r"
                          % (now_seconds,))
+    if type(value) is not bytes:
+        raise ValueError("append_timestamp requires an exact payload")
     if len(value) + TS_LEN > MAX_STRING_LEN:
         raise LengthError("basic_string::append")
     return value + struct.pack("<I", now_seconds & 0xFFFFFFFF)
@@ -116,9 +128,16 @@ def is_expired(value, ttl, clock):
     and the add is 64-bit (mov -0x4(%rdx,%rax,1),%eax; add %rbx,%rax),
     so the sum does NOT wrap at 32 bits.
     """
+    if type(ttl) is not int:
+        raise ValueError("is_expired requires an exact ttl operand")
+    if type(value) is not bytes or len(value) < TS_LEN:
+        raise ValueError("is_expired requires an exact TTL value")
     if ttl <= 0:
         return False
-    return (read_timestamp(value) + ttl) < clock.get_current_time()
+    now = clock.get_current_time()
+    if type(now) is not int:
+        raise ValueError("is_expired requires an exact clock reading")
+    return (read_timestamp(value) + ttl) < now
 
 
 class MergeResult:
