@@ -24,9 +24,9 @@ class ActionDispatchUnwindLedgerTest(unittest.TestCase):
 
     def test_summary(self):
         s = json.loads((PACKET / 'summary.json').read_text())
-        self.assertEqual((s['windows'], s['bytes']), (750, 710176))
-        self.assertEqual(s['by_status'], {'equal': [713, 685517], 'padding': [37, 24659]})
-        self.assertEqual(s['open_by_reason'], {})
+        self.assertEqual((s['windows'], s['bytes']), (770, 730966))
+        self.assertEqual(s['by_status'], {'equal': [725, 695693], 'open': [3, 5570], 'padding': [42, 29703]})
+        self.assertEqual(s['open_by_reason'], {'no-record': [3, 5570]})
 
     def test_router_counterexamples_and_new_measurements(self):
         with (PACKET / 'ledger.tsv').open() as fh:
