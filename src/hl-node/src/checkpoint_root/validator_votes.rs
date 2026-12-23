@@ -1,5 +1,6 @@
-//! Slot 39 (0x35c41c0). Six key alternatives at 0x459d000. The
-//! nested enum routed through key 5 is intentionally unsupported.
+//! Slot 39 (0x35c41c0). Outer keys at 0x459d000, nested keys at 0x43d10f0.
+mod nested;
+
 use super::{Stream, group, signature_trackers::Reader, with_unit, word_leaf};
 use node115_abci::abci_hash::{ReductionNode, ReductionRow, blake3_hash};
 use std::collections::{BTreeMap, BTreeSet};
@@ -23,8 +24,16 @@ fn text<'a>(reader: &mut Reader<'a>, b: &[u8], out: &mut Stream) -> Option<&'a [
 fn keys(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
     let mut columns: [Stream; 16] = std::array::from_fn(|_| Stream::new());
     let mut seen = BTreeSet::new();
+    let mut payloads = Vec::new();
     for b in rows {
-        let tag = word(b, 0).checked_sub((1u64 << 63) + 13)?;
+        // A leading word below the outer niche selects child 9. The
+        // 176-byte payload includes that word. The otherwise unused
+        // explicit tag 5 remains invalid.
+        let Some(tag) = word(b, 0).checked_sub((1u64 << 63) + 13) else {
+            payloads.push(nested::decode(reader, b)?);
+            columns[15].word(5);
+            continue;
+        };
         // Check uniqueness on the selected fields, ignoring both
         // the spare bytes and the caller's allocation identifiers.
         let parts = match tag {
@@ -56,7 +65,13 @@ fn keys(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
         }
         columns[15].word(tag);
     }
-    Some(group(columns.map(Stream::finish)))
+    let mut children = columns.map(Stream::finish);
+    if !payloads.is_empty() {
+        children[9] = Some(node115_abci::abci_hash::validator_vote_key::reduce(
+            &payloads,
+        )?);
+    }
+    Some(group(children))
 }
 
 // Both levels of the record collection have a zero-sized key. A
