@@ -108,21 +108,28 @@ first entry > 0 — the builtin short-circuit leaves consumed = 0).
   key + PackSequenceAndType(seq, 0x0f) = (seq<<8)|0x0f little-endian.
   At the end position key() returns the STALE cached key (empty on
   a fresh iterator). Stack canary checked.
-- **Shadow semantics**: the shadow is written ONLY by key() itself
-  (after rebuilding), the ctors, and the end-position movups pairs.
-  The seek/scan/top normal paths and Next/Prev do NOT update it
-  (plain qword stores to +0x88/+0x90), so key() rebuilds after any
-  of them moves the iterator.
-- **End position & shadow**: both constructors (`0x5f31444..0x5f31459`,
-  `0x5f3167e..0x5f31699`), `SeekForPrevToCoveringTombstone`, `TopPrev`,
-  `ScanForward`, `ScanBackward`, `SeekToTopFirst`, `SeekToTopLast`,
-  `Seek`, `SeekForPrev`, and `Prev` all store `(frag_end, seq_end)`
-  into both `+0x88/+0x90` and the `+0x98/+0xa0` shadow via paired
-  `movups` writes (`movdqu 0x18(list),%xmm0` loads `[seq_base, seq_end]`
-  and `movlpd 0x8(list),%xmm0` replaces only the low qword with
-  `frag_end`, keeping `seq_end` in the high qword). `SeekToCoveringTombstone`
-  (`0x5f31858`) writes `(frag_end, seq_end)` without updating the shadow;
-  `TopNext` at the last fragment leaves the seq pointer and shadow as-is.
+- **End position and shadow** (#18114). Ctor A at `0x5f31444`, the
+  reverse-covering miss at `0x5f31b20` and TopPrev at `0x5f327e8` load
+  `[seq_base, seq_end]` with MOVDQU. MOVLPD changes only the low lane
+  to `frag_end`. Both MOVUPS stores therefore carry `(frag_end, seq_end)`,
+  first to the position (+0x88/+0x90), then the shadow (+0x98/+0xa0).
+  This supersedes the sequence-base interpretation for these paths in
+  the historical `records.json`, its generator and the Ctor A discussion
+  in [list-preconditions](list-preconditions/).
+- **Ctor B** produces the same final state via different stores. In
+  [the constructor trace](list-preconditions/static.log), `0x5f3167e`
+  and `0x5f31683` load fragment and sequence ends. The stores at
+  `0x5f3168d`, `0x5f31699` and `0x5f316a8` write the sequence end
+  at +0xa0, the bound and fragment end at +0x80/+0x88, then the
+  sequence and fragment ends at +0x90/+0x98.
+- **Other end stores**. The empty paths of SeekForPrevToCoveringTombstone,
+  SeekToTopFirst, SeekToTopLast, Seek and SeekForPrev, the exhausted
+  ScanForward and ScanBackward paths and Prev at sequence base use
+  MOVHPS to load the high lane from +0x20 before updating both pairs.
+  SeekToCoveringTombstone at `0x5f31858` leaves the shadow untouched.
+  TopNext at the last fragment leaves both sequence pointer and shadow
+  unchanged. Ordinary Next and Prev moves preserve the shadow until
+  key() rebuilds the cached string.
 - **MaxCoveringTombstoneSeqnum** (`0x5f32900`, 266 B): call
   SeekToCoveringTombstone; Valid check (devirtualized: vtable slot
   0x10 == 0x5f2e8f0); return 0 if invalid, if seq_ptr == fragment
@@ -236,10 +243,16 @@ first entry > 0 — the builtin short-circuit leaves consumed = 0).
 - `tools/fragmented_tombstone_iterator_115.py`: the Python model
   (Bytewise / ReverseBytewise / Timestamped comparators, Fragment,
   FragmentList with the descending-seqnum assertion, SharedPtr,
-  the full iterator with all methods above, the two end variants,
-  the shadow updated only by key() rebuilds and the Prev array-base
-  path, `destroy(delete_self=False/True)` with trace).
-- `tests/test_fragmented_tombstone_iterator_115.py`: 219 checks, all
+  the full iterator with all methods above, the end stores and
+  shadow updates described above, `destroy(delete_self=False/True)` with trace).
+- Before the verifier repair, the #18114 model passed 277 checks but
+  `verify.py` still rejected its reverse-covering miss with
+  `model no-covering end variant mismatch`. The verifier now checks the
+  four instructions at `0x5f31b20..0x5f31b3c`, populates the first key's
+  shadow, then checks both pairs after the miss and after Prev. With
+  three sequence numbers, the miss sets both pairs to `(None, 3)`.
+  Prev reaches `(1, 2)` while the shadow remains at `(None, 3)`.
+- `tests/test_fragmented_tombstone_iterator_115.py`: 277 checks, all
   passing, including the binary searches cross-checked against
   independent linear-scan references on seeded random inputs, the
   clamp cross-checked against the brute-force first-<=0 index on

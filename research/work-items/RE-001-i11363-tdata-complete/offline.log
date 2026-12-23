@@ -1,0 +1,11 @@
+# Command: python3 research/work-items/RE-001-i11363-tdata-complete/verify.py
+VERIFIED .tdata: 7 symbols, 2834 symbol B + 14 align-pad B = 2848 B (100.00% of .tdata), 34/34 nonzero qwords
+  control-1 flipped lock_id byte: rejected (Byte mismatch in .tdata for node115-tdata-lock-id-63f2ba0)
+  control-2 shifted tokio placement: rejected (Byte mismatch in .tdata for node115-tdata-tokio-context-63f2bf0)
+  control-3 corrupted witness VA: rejected (TLS operand witness mismatch for node115-tdata-rocksdb-perf-level-63f2c70: got -2130706449, expected -4272)
+  control-4 mutated target byte: rejected (Target SHA-256 mismatch)
+# Two-build determinism: cmp /tmp/lock_tls_a.o /tmp/lock_tls_b.o -> exit 0 (byte-identical)
+# Toolchains:
+rustc 1.95.0 (59807616e 2026-04-14)
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python 3.12.3

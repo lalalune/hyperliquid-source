@@ -166,22 +166,52 @@ impl HistoryMapRepr {
         let (before, removed) = self.leaf_cut(cutoff, leaves)?;
         let split = self.split_at_separator(cutoff, before, leaves.len());
         if matches!(split.kept, Self::BTree { height: 2, .. }) {
-            leaves.drain(..before);
-            leaves[0] -= removed;
-            // 0x4ca412a: combine with the next leaf and its separator
-            // if they fit. Otherwise a short edge borrows up to six.
-            let combined = leaves[0] + 1 + leaves[1];
-            if combined < 12 {
-                leaves.remove(0);
-                leaves[0] = combined;
-            } else if leaves[0] < 6 {
-                leaves[1] -= 6 - leaves[0];
-                leaves[0] = 6;
-            }
+            Self::repair_suffix(leaves, before, removed);
         } else {
             leaves.clear();
         }
         Some(split)
+    }
+
+    fn repair_suffix(leaves: &mut Vec<u8>, before: usize, removed: u8) {
+        leaves.drain(..before);
+        leaves[0] -= removed;
+        // 0x4ca412a: combine with the next leaf and its separator
+        // if they fit. Otherwise a short edge borrows up to six.
+        let combined = leaves[0] + 1 + leaves[1];
+        if combined < 12 {
+            leaves.remove(0);
+            leaves[0] = combined;
+        } else if leaves[0] < 6 {
+            leaves[1] -= 6 - leaves[0];
+            leaves[0] = 6;
+        }
+    }
+
+    /// Apply the tree arms at 0x5a03fa0 and 0x5a046f0, including the
+    /// post-write retention check. Same shape requirements as write_tree_row.
+    /// Return the old digest and the cutoff key used, if any.
+    pub fn publish_tree_row(
+        &mut self,
+        key: u64,
+        digest: Digest,
+        leaves: &mut Vec<u8>,
+    ) -> Option<(Option<Digest>, Option<u64>)> {
+        let previous = self.write_tree_row(key, digest, leaves)?;
+        let Self::BTree { entries, .. } = self else {
+            unreachable!()
+        };
+        if entries.len() < 51 {
+            return Some((previous, None));
+        }
+        let cutoff = *entries.keys().rev().nth(49).unwrap();
+        // The write preserved the validated counts. Exactly fifty rows
+        // survive, too many for a ring conversion and too few for height two.
+        let (before, removed) = self.tree_position(cutoff, leaves).unwrap();
+        let split = self.split_at_separator(cutoff, before, leaves.len());
+        Self::repair_suffix(leaves, before, removed);
+        *self = split.kept;
+        Some((previous, Some(cutoff)))
     }
 
     /// Insert or replace one history row before retention. Supply ordered

@@ -54,3 +54,39 @@ GetLastDurationMicros and already compares 37/37 bytes. The Python name
 elapsed_ns does not establish units. No Rust build, normalization, new
 registration, whole-ELF claim or gate. Next check both consumers' actual
 call targets and scaling, including high-bit conversion paths.
+
+## Follow-up on synced main 2f7ae54311e75c8b8318480a693df4da778ccb6d
+
+The synced text model now includes the reviewed change. To reproduce the
+cross-consumer comparison on this revision, use the same environment and
+directory variable as above.
+
+```sh
+python3 -B "$d/callers.py" > work/elapsed-sites.txt
+diff -u "$d/sites.txt" work/elapsed-sites.txt
+python3 -B -m pytest -q tests/test_snapshot_consumer_efda0*.py tests/test_snapshot_consumer_8360_115.py
+```
+
+[sites.txt](sites.txt) records model hashes, complete FDE hashes, selected
+raw instructions, RIP-relative data and eight synthetic fixture results.
+Full linear decode finds one direct helper call per caller FDE.
+At 0x5eeff28 the text path passes R13 immediately after inserting the
+12 bytes at 0x4382fb. At 0x5ef841f the map path passes R15. Both test
+RAX and use a signed conversion for bit 63 clear. For bit 63 set each
+converts (x >> 1) | (x & 1) and doubles the result. The jumps return to
+0x5eeff3f and 0x5ef8436 respectively. Both DIVSDs reference the same
+little-endian double 1000000 at 0x4599a0. Equal and decreasing readings
+therefore reach the output calls with +0.0. A positive delta of 500000000
+reaches them with 500.0. The seconds labels and the existing RocksDB
+GetLastDurationMicros attribution support microsecond inputs.
+
+All 16 model outputs agreed with the traced values under the models'
+respective .6g and .6f formatting conventions. The odd 2^63+1025 fixture
+exercises the low bit that affects rounding. All six single-bit changes
+to helper calls, high-arm joins and divisor displacements were rejected.
+Focused pytest passed 45/45. This checks arithmetic through the output
+call sites. It assumes default nearest-even rounding and leaves formatter
+internals, locale, runtime reachability and indirect calls unresolved.
+No additional window credit for already registered RocksDB bodies.
+Next question for the controller is whether the historical parent record
+should reference this correction.

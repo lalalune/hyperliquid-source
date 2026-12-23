@@ -914,17 +914,18 @@ pub fn read_string_payload(input: &[u8]) -> Result<(std::borrow::Cow<'_, [u8]>, 
     }
 }
 
+fn hex_unit(token: &[u8], cursor: &mut usize) -> Result<u16, Syntax> {
+    // The four-byte availability test precedes even a bad first digit.
+    let digits = token.get(*cursor..*cursor + 4).ok_or(Syntax::EofInString)?;
+    *cursor += 4;
+    digits.iter().try_fold(0u16, |acc, &b| {
+        let digit = char::from(b).to_digit(16).ok_or(Syntax::InvalidEscape)?;
+        Ok((acc << 4) | digit as u16)
+    })
+}
+
 fn unicode_escape(token: &[u8], cursor: &mut usize) -> Result<char, Syntax> {
-    fn unit(token: &[u8], cursor: &mut usize) -> Result<u16, Syntax> {
-        // The four-byte availability test precedes even a bad first digit.
-        let digits = token.get(*cursor..*cursor + 4).ok_or(Syntax::EofInString)?;
-        *cursor += 4;
-        digits.iter().try_fold(0u16, |acc, &b| {
-            let digit = char::from(b).to_digit(16).ok_or(Syntax::InvalidEscape)?;
-            Ok((acc << 4) | digit as u16)
-        })
-    }
-    let first = unit(token, cursor)?;
+    let first = hex_unit(token, cursor)?;
     if !(0xd800..=0xdbff).contains(&first) {
         return char::from_u32(first.into()).ok_or(Syntax::UnpairedSurrogate);
     }
@@ -934,7 +935,7 @@ fn unicode_escape(token: &[u8], cursor: &mut usize) -> Result<char, Syntax> {
         }
         *cursor += 1;
     }
-    let second = unit(token, cursor)?;
+    let second = hex_unit(token, cursor)?;
     char::decode_utf16([first, second])
         .next()
         .unwrap()
@@ -1094,6 +1095,69 @@ fn ignored_number_returns_to_key_dispatch() {
         |field, s, _| match field {
             Some(Field::Id) => Ok(1),
             None => skip_ignored_number(s).unwrap(),
+            _ => unreachable!(),
+        },
+    );
+    assert_eq!(
+        result,
+        Err(EnvelopeError::Object(ObjectError::Duplicate(Field::Id)))
+    );
+}
+
+/// Unknown string value at 0x1d75802. Include leading whitespace in the
+/// consumed width. The skip path checks hex units without combining them.
+pub fn skip_ignored_string(input: &[u8]) -> Option<Result<usize, Syntax>> {
+    let token = skip_space(input);
+    if token.first() != Some(&b'"') {
+        return None;
+    }
+    let mut cursor = 1;
+    while let Some(&byte) = token.get(cursor) {
+        cursor += 1;
+        match byte {
+            b'"' => return Some(Ok(input.len() - token.len() + cursor)),
+            0..=31 => return Some(Err(Syntax::ControlInString)),
+            b'\\' => match token.get(cursor) {
+                Some(b'u') => {
+                    cursor += 1;
+                    if let Err(error) = hex_unit(token, &mut cursor) {
+                        return Some(Err(error));
+                    }
+                }
+                Some(b'"' | b'\\' | b'/' | b'b' | b'f' | b'n' | b'r' | b't') => cursor += 1,
+                Some(_) => return Some(Err(Syntax::InvalidEscape)),
+                None => break,
+            },
+            _ => {}
+        }
+    }
+    Some(Err(Syntax::EofInString))
+}
+
+#[test]
+fn skipped_strings_validate_units_independently() {
+    for s in [br#""\ud800""#, br#""\udfff""#] {
+        assert!(read_string_payload(s).is_err());
+        assert_eq!(skip_ignored_string(s), Some(Ok(8)));
+    }
+    assert_eq!(
+        skip_ignored_string(br#""\ug""#),
+        Some(Err(Syntax::EofInString))
+    );
+    assert_eq!(
+        skip_ignored_string(br#""\ud800\ug000""#),
+        Some(Err(Syntax::InvalidEscape))
+    );
+}
+
+#[test]
+fn skipped_string_resumes_at_map_separator() {
+    let result = read_delayed(
+        br#"{"id":0,"extra": "\ud800\",","id"}"#,
+        None,
+        |field, s, _| match field {
+            Some(Field::Id) => Ok(1),
+            None => skip_ignored_string(s).unwrap(),
             _ => unreachable!(),
         },
     );

@@ -152,3 +152,52 @@ impl RefreshGroup {
         Ok(groups)
     }
 }
+
+use crate::token_settlement::{ReassessRecord, UserEntry, apply_batch, credit_collected};
+use std::collections::BTreeMap;
+
+impl From<DailyRecord> for ReassessRecord {
+    fn from(record: DailyRecord) -> Self {
+        // Logical projection of +8..+0x80. Zero the inactive trial payload
+        // and the padding above its date instead of modeling stale bytes.
+        let state = record.state;
+        let mut words = [0; 15];
+        words[..4].copy_from_slice(&state.rates.map(f64::to_bits));
+        words[4] = state.level.to_bits();
+        if let Some((date, rates)) = state.trial {
+            words[5..13].copy_from_slice(&rates.map(f64::to_bits));
+            words[13] = date.get().into();
+        }
+        words[14] = state.factor.to_bits();
+        Self {
+            tag: record.tag,
+            l: record.day,
+            fee_state: words,
+            user: record.user,
+        }
+    }
+}
+
+impl RefreshGroup {
+    /// From flattened worker output through the final credit at 0x54c85ab.
+    /// Owners determine order and duplicate removal. Each record selects
+    /// its own ledger. Unsupported group counts leave both maps untouched.
+    pub fn settle_small(
+        groups: Vec<Self>,
+        users: &mut Vec<(UserAddress, UserEntry)>,
+        collected: &mut BTreeMap<u64, u64>,
+        sink: &mut impl OverflowSink,
+    ) -> Result<(), Vec<Self>> {
+        let mut total = 0;
+        for group in Self::reduce_small(groups)? {
+            let records: Vec<_> = group
+                .records
+                .into_iter()
+                .map(ReassessRecord::from)
+                .collect();
+            total = apply_batch(users, &records, total, sink);
+        }
+        credit_collected(collected, total, sink);
+        Ok(())
+    }
+}

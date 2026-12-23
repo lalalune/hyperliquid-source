@@ -1,6 +1,6 @@
 use action_dispatch::accounts::{
     cancellation_calls::MarketCall::*,
-    cancellation_inputs::{Additional, Orders, Slot},
+    cancellation_inputs::{Additional, Orders, Payload, Slot},
     market_users::{MarketUsers, MarketValue},
     markets::Visit,
     scheduled::{Cancellation, Destination},
@@ -22,7 +22,13 @@ fn both_routes_snapshot_unique_unsigned_ids_then_trailing_call() {
     let orders = Orders {
         opaque: [0; 4],
         indices: (0..6).collect(),
-        additional: Additional::Tree([(7, [0; 27]), (3, [0; 27])].into()),
+        additional: Additional::Tree(
+            [
+                (7, Payload::Inline(Default::default(), 0)),
+                (3, Payload::Inline(Default::default(), 0)),
+            ]
+            .into(),
+        ),
     };
     for book in [Destination::Spot, Destination::Perpetual(2)] {
         let mut got = vec![];
@@ -74,7 +80,11 @@ fn misses_skip_even_the_trailing_call() {
         let orders = Orders {
             opaque: [0; 4],
             indices: Default::default(),
-            additional: Additional::Deque((0..count).map(|id| (id, [0; 27])).collect()),
+            additional: Additional::Deque(
+                (0..count)
+                    .map(|id| (id, Payload::Inline(Default::default(), 0)))
+                    .collect(),
+            ),
         };
         let mut got = vec![];
         book.scheduled_market_calls(

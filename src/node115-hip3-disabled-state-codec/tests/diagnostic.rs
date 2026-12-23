@@ -34,3 +34,34 @@ fn payload_diagnostic() {
         Ok(D::Na)
     );
 }
+
+#[test]
+fn unexpected_string() {
+    use node115_hip3_disabled_state_codec::{read_json_unit_string, KeyError, StringError};
+    use std::borrow::Cow;
+    for (token, decoded, borrowed) in [
+        (r#""""#, "", true),
+        (r#""é🦀""#, "é🦀", true),
+        (r#""a\uD83D\uDE00\n""#, "a😀\n", false),
+    ] {
+        let input = format!("{{\"m\":{token}}}");
+        let mut n = 0;
+        assert_eq!(
+            D::read_json_diagnostic(&input, &mut n, &mut None),
+            Err(Payload(StringStart))
+        );
+        let text = read_json_unit_string(&input, &mut n).unwrap();
+        assert_eq!(matches!(text, Cow::Borrowed(_)), borrowed);
+        assert_eq!(text, decoded);
+        assert_eq!(&input[n..], "}");
+    }
+    let mut n = 0;
+    let input = "{\"m\":\n\"abc\\q\"}";
+    assert_eq!(
+        D::read_json_diagnostic(input, &mut n, &mut None),
+        Err(Payload(StringStart))
+    );
+    let err = read_json_unit_string(input, &mut n).unwrap_err();
+    assert_eq!(err.error, KeyError::String(StringError::InvalidEscape));
+    assert_eq!((err.line, err.column, &input[n..]), (2, 6, "\"}"));
+}

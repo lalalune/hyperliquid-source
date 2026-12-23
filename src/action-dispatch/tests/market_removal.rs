@@ -1,6 +1,6 @@
 use action_dispatch::accounts::{
     cancellation_calls::{MarketCall, OrderIndex},
-    cancellation_inputs::{Additional, Orders},
+    cancellation_inputs::{Additional, Orders, Payload},
     markets::Visit,
     scheduled::Destination,
 };
@@ -101,7 +101,11 @@ fn handlers_can_remove_or_replace_before_cleanup() {
     for dest in [Destination::Spot, Destination::Perpetual(4)] {
         for replace in [false, true] {
             let (user, mut orders) = row(1);
-            orders.additional = Additional::Tree([9, 2].map(|id| (id, [0; 27])).into());
+            orders.additional = Additional::Tree(
+                [9, 2]
+                    .map(|id| (id, Payload::Inline(Default::default(), 0)))
+                    .into(),
+            );
             let mut book = [
                 OrderIndex::Tree([row(1)].into()),
                 OrderIndex::Tree([(user, orders)].into()),

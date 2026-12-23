@@ -1625,3 +1625,26 @@ fn history_tree_write() {
         }
     }
 }
+
+#[test]
+fn history_tree_retention() {
+    let mut tree = history_tree(0, 49, 1);
+    let mut leaves = vec![6, 6, 6, 6, 6, 6, 7];
+    assert_eq!(tree.publish_tree_row(49, [49; 32], &mut leaves), Some((None, None)));
+    assert_eq!(tree.publish_tree_row(50, [50; 32], &mut leaves), Some((None, Some(1))));
+    assert_eq!(tree, history_tree(1, 51, 1));
+    assert_eq!(leaves, [6, 5, 6, 6, 6, 6, 9]);
+    // A new minimum is itself discarded. The suffix still undergoes repair.
+    assert_eq!(tree.publish_tree_row(0, [0; 32], &mut leaves), Some((None, Some(1))));
+    assert_eq!(tree, history_tree(1, 51, 1));
+    assert_eq!(leaves, [6, 5, 6, 6, 6, 6, 9]);
+    let mut tree = history_tree(0, 167, 2);
+    let mut leaves = vec![6; 24];
+    assert_eq!(
+        tree.publish_tree_row(166, [99; 32], &mut leaves),
+        Some((Some([166; 32]), Some(117)))
+    );
+    assert_eq!(leaves, [8, 6, 6, 6, 6, 6, 6]);
+    assert_eq!(tree.publish_tree_row(166, [166; 32], &mut leaves), Some((Some([99; 32]), None)));
+    assert_eq!(tree, history_tree(117, 167, 1));
+}

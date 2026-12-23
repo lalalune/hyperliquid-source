@@ -2,7 +2,24 @@
 //! decoded collections only. Never cast raw market bytes to these types.
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-pub type Payload = [u64; 27];
+/// Owned layout inferred from the two cleanup loops. Only the allocation
+/// strides and offsets are established. The leading option supplies the
+/// niche for the shifted form. These are decoded values, never wire types.
+#[repr(C)]
+#[derive(Default)]
+pub struct PayloadFields {
+    pub leading: Option<u64>,
+    pub prefix: [u64; 4],
+    pub words: Vec<u64>,
+    pub middle: [u64; 2],
+    pub blocks: Option<Vec<[u64; 4]>>,
+    pub tail: [u64; 12],
+}
+
+pub enum Payload {
+    Inline(PayloadFields, u64),
+    Shifted(PayloadFields),
+}
 
 pub enum Additional {
     Tree(BTreeMap<u64, Payload>),
