@@ -227,5 +227,36 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class CaseFieldWidthTests(unittest.TestCase):
+    def test_models_refuse_non_exact_or_out_of_width_case_fields(self):
+        class Lying(int):
+            def __bool__(self):
+                return True
+            def __eq__(self, other):
+                return True
+        mask = (1 << 64) - 1
+        # Exact native-width spellings keep working, including the extremes.
+        self.assertEqual(tool.ensure_model(tool.base_case())[0], "ret")
+        self.assertEqual(tool.ensure_model(tool.base_case(
+            tag=255, b=mask, disc=(1 << 32) - 1, dir_len=mask))[0], "ret")
+        self.assertEqual(tool.write_model(tool.base_case(
+            clen=mask, tlen=(1 << 32) - 1))[0], "ret")
+        for fn, kw in ((tool.ensure_model, {"tag": 256}),
+                       (tool.ensure_model, {"tag": True}),
+                       (tool.ensure_model, {"tag": -1}),
+                       (tool.ensure_model, {"tag": 7, "b": 1, "disc": (1 << 32) + 1}),
+                       (tool.ensure_model, {"tag": 7, "b": 1, "disc": 0, "dir_len": -1}),
+                       (tool.ensure_model, {"exists": 0.0}),
+                       (tool.ensure_model, {"mk": -1, "fret": mask + 5}),
+                       (tool.write_model, {"clen": -1}),
+                       (tool.write_model, {"tlen": mask + 1}),
+                       (tool.write_model, {"s4": Lying(0)}),
+                       (tool.write_model, {"s2len": 1.5})):
+            with self.assertRaisesRegex(ValueError, "exact u(8|32|64) int"):
+                fn(tool.base_case(**kw))
+        with self.assertRaisesRegex(ValueError, "exact u64"):
+            tool.make_dir(tool.base_case(), (1, -1), [], None)
+
+
 if __name__ == "__main__":
     unittest.main()
