@@ -33,13 +33,16 @@ def fde_of(va):
     i = bisect.bisect_right(fstarts, va) - 1
     return fdes[i] if i >= 0 and fdes[i][0] <= va < fdes[i][1] else None
 covered = []
+labels = {}
 for p in sorted(glob.glob(str(ROOT / 'research/byte-windows/*.json'))):
     for w in json.load(open(p))['windows']:
         if w.get('target') == 'node115':
             covered.append((w['start'], w['end'], w['component']))
+            labels.setdefault(w['start'], w.get('label', ''))
 for w in json.load(open(ROOT / 'research/byte-windows.json')).get('windows', []):
     if w.get('target') == 'node115':
         covered.append((w['start'], w['end'], w['component']))
+        labels.setdefault(w['start'], w.get('label', ''))
 covered.sort(); cstarts = [a for a, _, _ in covered]
 def window_at(start):
     i = bisect.bisect_left(cstarts, start)
@@ -109,6 +112,30 @@ if all(source_check[k] for k in ('lengths_equal', 'weights_equal', 'name_pointer
     for r in rows:
         if int(r['va'], 16) in (0x641928, 0x618238, 0x6460d58) and r['size'] == 8 * source_check['entries']:
             r['source_implied_in_packet'] = SOURCE_TABLES['packet']
+def vtable_slots():
+    """Each 8-byte word of an info-api Rust vtable: a .rela.dyn slot (pointer) or a plain word (size, align, ...)."""
+    rela = next(h for h in hdr if name(h) == '.rela.dyn')
+    addend = {slot: a for slot, _, a in struct.iter_unpack('<QQq', raw[rela[4]:rela[4] + rela[5]])}
+    out = dict(vtables=0, bytes=0, pointer_slots=0, pointer_slots_at_registered_window_start=0,
+               pointer_slots_at_unmatched_candidate=0, plain_words=0, unregistered_targets=[])
+    for r in rows:
+        if r['kind'] != 'Rust vtable':
+            continue
+        va, size = int(r['va'], 16), r['size']
+        out['vtables'] += 1; out['bytes'] += size
+        for at in range(va, va + size, 8):
+            if at not in addend:
+                out['plain_words'] += 1
+                continue
+            out['pointer_slots'] += 1
+            label = labels.get(addend[at])
+            if label is None:
+                out['unregistered_targets'].append([hex(addend[at]), hex(va)])
+            elif 'unmatched same-extent candidate' in label:
+                out['pointer_slots_at_unmatched_candidate'] += 1
+            else:
+                out['pointer_slots_at_registered_window_start'] += 1
+    return out
 by_kind = collections.defaultdict(lambda: [0, 0, 0, 0, 0])
 for r in rows:
     k = by_kind[r['kind']]; k[0] += 1; k[1] += r['size']; k[2] += r['equal']
@@ -133,6 +160,7 @@ report = dict(target=dict(path='artifacts/node/115/hl-node', sha256=SHA),
               summary=summary,
               jump_tables_checked_against_packets=packet_tables,
               tables_implied_by_harness_source=source_check,
+              vtable_slots=vtable_slots(),
               by_kind={k: dict(objects=v[0], bytes=v[1], equal=v[2], exclusive_bytes=v[3], unequal_bytes_all_code_users_registered=v[4]) for k, v in sorted(by_kind.items(), key=lambda kv: -kv[1][1])},
               unregistered_code_users=[dict(fde=a, size=s, unequal_object_bytes=b) for (a, s), b in uncmp.most_common()],
               objects=rows)

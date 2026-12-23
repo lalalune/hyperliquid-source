@@ -43,6 +43,11 @@ class InfoApiDataObjects115Test(unittest.TestCase):
         for key in ('lengths_equal', 'weights_equal', 'name_pointers_relocated', 'names_equal', 'pointer_words_zero'):
             self.assertTrue(src[key], key)
         self.assertEqual(got['summary']['unequal_bytes_source_implied'], 1320)
+        vt, vt0 = got['vtable_slots'], stored['vtable_slots']
+        self.assertEqual((vt['vtables'], vt['bytes'], vt['pointer_slots'], vt['plain_words']), (160, 5128, 278, 363))
+        self.assertGreaterEqual(vt['pointer_slots_at_registered_window_start'], vt0['pointer_slots_at_registered_window_start'])
+        self.assertEqual(vt['pointer_slots_at_registered_window_start'] + vt['pointer_slots_at_unmatched_candidate']
+                         + len(vt['unregistered_targets']), vt['pointer_slots'])
 
     def test_source_tables_control(self) -> None:
         import tempfile

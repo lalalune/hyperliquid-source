@@ -33,3 +33,12 @@ $ objects.py --source <request.rs with weight 20->21>   (control)
 {"lengths_equal": true, "weights_equal": false, "names_equal": true} source_implied=0
 $ objects.py --source <request.rs with name WebData2->WebDatb2>   (control)
 {"lengths_equal": true, "weights_equal": true, "names_equal": false} source_implied=0
+
+$ git rev-parse --short=10 HEAD   (2026-12-23, vtable slots)
+9961a5f68d
+$ python3 -B research/work-items/RE-015-node115-info-api-data-objects/objects.py > research/work-items/RE-015-node115-info-api-data-objects/observations.json
+exit=0
+$ python3 -c (print vtable_slots of observations.json)
+{"vtables": 160, "bytes": 5128, "pointer_slots": 278, "pointer_slots_at_registered_window_start": 276, "pointer_slots_at_unmatched_candidate": 1, "plain_words": 363, "unregistered_targets": [["0x2cfe100", "0x6450450"]]}
+plain words by offset in the vtable: +0x0 43 (null drop slot), +0x8 160 (size), +0x10 160 (align); 85 of the 363 are zero (43 null drops, 42 zero sizes)
+pointer slot at an unmatched same-extent candidate: 0x29624c0 (node115-i3929-hse2-29624c0) in vtable 0x64411d8
