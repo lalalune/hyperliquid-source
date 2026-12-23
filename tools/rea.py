@@ -157,6 +157,12 @@ def supported_node(version):
 def find_node():
     explicit = os.environ.get('REA_NODE')
     if explicit:
+        # A bare executable name is probed through PATH by subprocess, so
+        # resolve it through PATH too: Path('node').resolve() would name
+        # a nonexistent file in the current directory instead, and the
+        # launcher/npm shim would then look beside that wrong path.
+        if os.sep not in explicit and (os.altsep is None or os.altsep not in explicit):
+            explicit = shutil.which(explicit) or explicit
         candidates = [explicit]
     else:
         if 'preferred_node' not in CONFIG:
