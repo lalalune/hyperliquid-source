@@ -219,11 +219,27 @@ def verify():
         raise ValueError('an array differs')
 
 
+def taken():
+    reg = json.loads((ROOT / 'research/data-windows.json').read_text())
+    out = [(w['address'], w['address'] + w['size'], w['id']) for w in reg['data_windows']]
+    for shard in reg['shards']:
+        if shard != SHARD:
+            doc = json.loads((ROOT / shard).read_text())
+            out += [(w['address'], w['address'] + w['size'], w['id']) for w in doc.get('data_windows', [])]
+    return out
+
+
 def register():
     doc = json.loads((HERE / 'records.json').read_text())
     windows = []
+    held, skipped = taken(), []
     for i, r in enumerate(doc['records']):
-        va, n = int(r['address'], 16), r['count']
+        va, size = int(r['address'], 16), 16 * r['count']
+        hit = [w for lo, hi, w in held if lo < va + size and va < hi]
+        if hit:
+            skipped.append((r['address'], hit))
+            continue
+        n = r['count']
         windows.append(dict(
             id='node115-risk-serde-names-%x' % va, target='node115', component='risk',
             label='serde name array [%s] (%d names, %#x)' % (', '.join(r['names'][:4]) + (', ...' if n > 4 else ''), n, va),
@@ -242,6 +258,8 @@ def register():
     for name in ('probe.bin', 'records.json'):
         reg['evidence_sha256'][REL + '/' + name] = digest((HERE / name).read_bytes())
     path.write_text(json.dumps(reg, indent=2) + NL)
+    for a, hit in skipped:
+        print(a, 'skipped: already registered by', ','.join(hit))
     print('registered', len(windows), 'data windows', sum(w['size'] for w in windows), 'B')
 
 
