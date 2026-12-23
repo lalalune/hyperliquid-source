@@ -21,7 +21,10 @@ mod storage_named;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt::Write as _;
 
-use evm::{keccak256, EvmStateAdapter, BIG_BLOCK_GAS_LIMIT, SMALL_BLOCK_GAS_LIMIT};
+use evm::{
+    compute_mode13_gas, keccak256, EvmStateAdapter, Mode13GasInput, BIG_BLOCK_GAS_LIMIT,
+    SMALL_BLOCK_GAS_LIMIT,
+};
 use global_constants::ChainName;
 use node115_block_number_text::{parse_number_text, NumberSelector};
 use node115_raw_response_translation::{encode_selected, select::SelectionError, Data, Finished};
@@ -1148,10 +1151,54 @@ impl EvmRpcServer {
         let outcome = match &self.backend.estimate_gas_override {
             Some(Ok(gas)) => Ok(format!(r#""{gas:#x}""#)),
             Some(Err(msg)) => Err(RpcError::server(msg.clone())),
-            None => {
+            None => (|| {
                 let is_create = obj.get_field("to").is_none()
                     || matches!(obj.get_field("to"), Some(JsonVal::Null));
-                let base = if is_create { 53_000u64 } else { 21_000u64 };
+                // The estimate must cover intrinsic gas: calldata tokens,
+                // access-list entries, authorizations, and (for creates)
+                // initcode words, under the same mode-13 schedule admission
+                // uses, plus the EIP-7623 floor. A flat 21_000/53_000 is
+                // below intrinsic for any call carrying data, so a client
+                // using it as the gas limit gets an out-of-gas failure.
+                let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+                let data = match obj.get_field("data").or_else(|| obj.get_field("input")) {
+                    None | Some(JsonVal::Null) => Vec::new(),
+                    Some(JsonVal::Str(text)) => {
+                        decode_raw_tx_hex(text.as_bytes()).map_err(|_| invalid())?
+                    }
+                    Some(_) => return Err(invalid()),
+                };
+                let mut input = Mode13GasInput::from_calldata(&data, is_create);
+                if let Some(access_list) = obj
+                    .get_field("accessList")
+                    .filter(|value| !matches!(value, JsonVal::Null))
+                {
+                    let JsonVal::Array(entries) = access_list else {
+                        return Err(invalid());
+                    };
+                    input.access_addresses = entries.len() as u64;
+                    for entry in entries {
+                        if let Some(keys) = entry.get_field("storageKeys") {
+                            let JsonVal::Array(keys) = keys else {
+                                return Err(invalid());
+                            };
+                            input.access_slots += keys.len() as u64;
+                        }
+                    }
+                }
+                if let Some(authorizations) = obj
+                    .get_field("authorizationList")
+                    .filter(|value| !matches!(value, JsonVal::Null))
+                {
+                    let JsonVal::Array(items) = authorizations else {
+                        return Err(invalid());
+                    };
+                    input.auth_items = items.len() as u64;
+                }
+                let breakdown = compute_mode13_gas(input).ok_or_else(|| {
+                    RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR)
+                })?;
+                let base = breakdown.initial.max(breakdown.floor);
                 let cap = if obj
                     .get_field("from")
                     .and_then(JsonVal::as_str)
@@ -1163,7 +1210,7 @@ impl EvmRpcServer {
                     SMALL_BLOCK_GAS_LIMIT
                 };
                 Ok(format!(r#""{:#x}""#, base.min(cap)))
-            }
+            })()
         };
         self.limiter.release(LimiterSelector::CallOrEstimateGas);
         outcome
