@@ -4,6 +4,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x180bc90	0x180c1cc	1340	owned-reviewed-window	exchange				
 0x180ca20	0x180cbef	463	owned-reviewed-window	exchange				
 0x1811f10	0x1812931	2593	owned-type	uncompared				own-type: ExchangeMisc (reviewed)
+0x1813140	0x18138ab	1899	owned-reviewed-window	exchange				
 0x1813e00	0x1814067	615	owned-reviewed-window	exchange				
 0x1827620	0x18277dc	444	owned-reviewed-window	exchange				
 0x18279b0	0x1827dfc	1100	owned-reviewed-window	exchange				
@@ -36,7 +37,8 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x1874630	0x1874825	501	owned-reviewed-window	exchange				
 0x1876890	0x187696c	220	owned-reviewed-window	exchange				
 0x1876970	0x1876a44	212	owned-reviewed-window	exchange				
-0x18d5760	0x18d8422	11458	owned-type	uncompared				own-type: SettledOutcomeHistory (reviewed)
+0x18a9570	0x18a9ad3	1379	owned-reviewed-window	exchange				
+0x18d5760	0x18d8422	11458	owned-reviewed-window	exchange				
 0x190d4f0	0x190f0c2	7122	owned-reviewed-window	exchange				
 0x1910830	0x19119f0	4544	owned-reviewed-window	exchange				
 0x191d4a0	0x191f0bf	7199	owned-reviewed-window	exchange				
@@ -64,11 +66,12 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x1bf03f0	0x1bf1b44	5972	owned-reviewed-window	exchange				
 0x1bfd160	0x1bff652	9458	owned-reviewed-window	exchange				
 0x1c03260	0x1c04818	5560	owned-reviewed-window	exchange				
-0x1c1e610	0x1c23558	20296	owned-type	uncompared				own-type: OutcomeTracker (reviewed)
+0x1c1e610	0x1c23558	20296	owned-type	dependency vendored-crates				own-type: OutcomeTracker (reviewed)
 0x1c25cd0	0x1c272fc	5676	owned-reviewed-window	exchange				
 0x1c441c0	0x1c46817	9815	owned-reviewed-window	exchange				
 0x1d79180	0x1d793dc	604	owned-reviewed-window	exchange				
 0x1d7f620	0x1d9243f	77343	owned-derived-visitor	uncompared				derived-visitor: 56 Exchange field names from 0x5d4807; callers 0x1f2bd40 load struct Exchange with 59 elements
+0x1db6da0	0x1db7303	1379	owned-reviewed-window	exchange				
 0x1e07570	0x1e07e17	2215	owned-reviewed-window	exchange				
 0x1e0c420	0x1e0ce1e	2558	owned-reviewed-window	exchange				
 0x1e0da40	0x1e0e25d	2077	owned-reviewed-window	exchange				
@@ -79,6 +82,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x1e889a0	0x1e89eab	5387	owned-reviewed-window	exchange				
 0x1e8c2c0	0x1e8ebcd	10509	owned-type	uncompared				own-type: SettledOutcomeHistory (reviewed)
 0x1e9e210	0x1e9fa2f	6175	owned-reviewed-window	exchange				
+0x1eb5990	0x1eb6b58	4552	owned-reviewed-window	exchange				
 0x1ec4b80	0x1ec5faf	5167	owned-reviewed-window	exchange				
 0x1ecec00	0x1ed02d5	5845	owned-reviewed-window	exchange				
 0x1ee2080	0x1ee3776	5878	owned-reviewed-window	exchange				
@@ -90,9 +94,12 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x1f28d90	0x1f29bbe	3630	owned-type	dependency vendored-crates				own-type: UnvalidatedNamedOutcomeTemplateInstance (reviewed)
 0x1f2bd40	0x1f2f2ae	13678	owned-type	uncompared				own-type: Exchange (file)
 0x1f2f2b0	0x1f2fea3	3059	owned-reviewed-window	exchange				
-0x1f4fd20	0x1f53522	14338	owned-type	uncompared				own-type: BolePool (reviewed)
+0x1f42c60	0x1f451ac	9548	owned-reviewed-window	exchange				
+0x1f4fd20	0x1f53522	14338	owned-reviewed-window	exchange				
+0x1f77820	0x1f78e58	5688	owned-reviewed-window	exchange				
 0x1f79e50	0x1f7ae07	4023	owned-reviewed-window	exchange				
 0x1f7e100	0x1f82681	17793	owned-type	uncompared				own-type: Locus (reviewed)
+0x1f955b0	0x1f9636b	3515	owned-reviewed-window	exchange				
 0x1f98d40	0x1f99764	2596	owned-reviewed-window	exchange				
 0x2034a00	0x20365cd	7117	owned-reviewed-window	exchange				
 0x204eb20	0x2050217	5879	owned-reviewed-window	exchange				
@@ -109,16 +116,17 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x21b4e20	0x21b591e	2814	owned-reviewed-window	exchange				
 0x21cc460	0x21ccf02	2722	owned-reviewed-window	exchange				
 0x21f7ff0	0x21f87a3	1971	owned-reviewed-window	exchange				
-0x22304b0	0x2231317	3687	owned-caller-evidence	uncompared				caller-evidence: calls 0x2896be0:l1-shared 0x2896dc0:l1-shared
+0x2202890	0x22037b0	3872	owned-reviewed-window	exchange				
+0x22304b0	0x2231317	3687	owned-reviewed-window	exchange				
 0x2263f50	0x2264446	1270	owned-reviewed-window	exchange				
 0x2267500	0x2267ca3	1955	owned-reviewed-window	exchange				
 0x2269110	0x2269e24	3348	owned-caller-evidence	uncompared				caller-evidence: calls 0x29ac1e0:staking
+0x2286c80	0x2286e47	455	owned-reviewed-window	exchange				
 0x22c06b0	0x22c08e8	568	owned-reviewed-window	exchange				
 0x22e6180	0x22e638f	527	owned-caller-evidence	uncompared				caller-evidence: calls 0x23ff510:orderbook
 0x22e6ba0	0x22e6f06	870	owned-caller-evidence	uncompared				caller-evidence: calls 0x2925f90:assets
 0x22e8390	0x22ea24d	7869	owned-caller-evidence	uncompared				caller-evidence: calls 0x23ff510:orderbook 0x2c26590:owned 0x2c267b0:owned 0x3c06980:risk; Location assets orderbook
 0x22f5a80	0x22f5a99	25	owned-reviewed-window	exchange				
-0x22f6090	0x22f6366	726	owned-caller-evidence	uncompared				caller-evidence: calls 0x446bcd0:risk 0x4524e40:foundation; Location assets
 0x22f8ff0	0x22f9170	384	owned-reviewed-window	exchange				
 0x22fc050	0x22fc298	584	owned-reviewed-window	exchange				
 0x22fd6f0	0x22fd704	20	owned-reviewed-window	exchange				
@@ -132,6 +140,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x231d2e0	0x231d64e	878	owned-caller-evidence	uncompared				caller-evidence: calls 0x2c80670:owned
 0x2345780	0x23459b9	569	owned-caller-evidence	uncompared				caller-evidence: calls 0x294e1d0:risk
 0x235a050	0x235a26e	542	owned-reviewed-window	exchange	exchange/stake_requirement.rs:5			
+0x235f5f0	0x235f91c	812	owned-caller-evidence	uncompared				caller-evidence: calls 0x292dff0:consensus
 0x237b1c0	0x237b7e4	1572	owned-caller-evidence	uncompared				caller-evidence: calls 0x2307e70:foundation
 0x239afd0	0x239b31b	843	owned-reviewed-window	exchange				
 0x239e390	0x239e4a1	273	owned-reviewed-window	exchange				
@@ -168,6 +177,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x2420c90	0x2420e59	457	owned-reviewed-window	exchange				
 0x246b5e0	0x246bc8c	1708	owned-caller-evidence	uncompared				caller-evidence: calls 0x1c55660:foundation 0x242eab0:foundation
 0x24c2af0	0x24c3044	1364	owned-reviewed-window	exchange				
+0x252e4f0	0x252f269	3449	owned-reviewed-window	exchange				
 0x25d3240	0x25d333c	252	owned-reviewed-window	exchange				
 0x25d3340	0x25d3456	278	owned-reviewed-window	exchange				
 0x25d3a80	0x25d3c9c	540	owned-reviewed-window	exchange				
@@ -187,7 +197,6 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x2699750	0x2699937	487	owned-reviewed-window	exchange				
 0x26a1c90	0x26a1ca9	25	owned-reviewed-window	exchange				
 0x26a1db0	0x26a1e87	215	owned-reviewed-window	exchange				
-0x26c9440	0x26c9cc9	2185	owned-caller-evidence	uncompared				caller-evidence: calls 0x446bcd0:risk
 0x2740f40	0x2741332	1010	owned-reviewed-window	exchange				
 0x2741340	0x27415cf	655	owned-reviewed-window	exchange				
 0x27415d0	0x274185f	655	owned-reviewed-window	exchange				
@@ -213,6 +222,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x27610b0	0x27617db	1835	owned-reviewed-window	exchange				
 0x27617e0	0x2761c37	1111	owned-reviewed-window	exchange				
 0x2761c40	0x2761cce	142	owned-reviewed-window	exchange				
+0x276ac10	0x276b17a	1386	owned-reviewed-window	exchange				
 0x276e270	0x276e8b2	1602	owned-caller-evidence	uncompared				caller-evidence: calls 0x2775db0:node-runtime 0x2c3c2b0:owned 0x3d19870:assets 0x44e0810:action-wire; Location assets dex-registry risk
 0x276e8c0	0x276ee56	1430	owned-caller-evidence	uncompared				caller-evidence: calls 0x22e7620:risk 0x3d1a070:assets; Location assets
 0x27730d0	0x27730e9	25	owned-reviewed-window	exchange				
@@ -238,6 +248,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x287d4e0	0x287d520	64	owned-reviewed-window	exchange				
 0x288f7f0	0x288f8b5	197	owned-reviewed-window	exchange				
 0x2895920	0x2895ba9	649	owned-reviewed-window	exchange				
+0x2895f10	0x28960ce	446	owned-reviewed-window	exchange				
 0x2897160	0x2897359	505	owned-reviewed-window	exchange				
 0x28abef0	0x28ac489	1433	owned-caller-evidence	uncompared				caller-evidence: calls 0x1d68ec0:action-wire 0x2dccdf0:foundation
 0x28b02b0	0x28b1aa9	6137	owned-caller-evidence	uncompared				caller-evidence: calls 0x1d68ec0:action-wire 0x2421da0:foundation 0x2422a40:foundation 0x28a9b70:l1-shared
@@ -275,6 +286,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x2a8b400	0x2a8b85e	1118	owned-reviewed-window	exchange				
 0x2a8be00	0x2a8cbb3	3507	owned-location	uncompared	exchange/impl_bole.rs:547	assets		
 0x2a8e010	0x2a8e029	25	owned-reviewed-window	exchange				
+0x2ac4810	0x2ac4d73	1379	owned-reviewed-window	exchange				
 0x2adce40	0x2ae00f8	12984	other-location-specific	uncompared	exchange/exchange.rs:607	node-runtime transport	node-runtime gossip_rpc_client.rs:29; node-runtime local_abci_state.rs:123; node-runtime local_abci_state.rs:125; node-runtime local_abci_state.rs:21; node-runtime local_abci_state.rs:32	
 0x2b556c0	0x2b55a47	903	owned-reviewed-window	exchange				
 0x2b7c200	0x2b7c2ac	172	owned-reviewed-window	exchange				
@@ -412,6 +424,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x2ca2d10	0x2ca2d49	57	owned-reviewed-window	exchange				
 0x2ca2e20	0x2ca2e3f	31	owned-reviewed-window	exchange				
 0x2ca5dd0	0x2ca5e2f	95	owned-reviewed-window	exchange				
+0x2ca7bc0	0x2ca8123	1379	owned-reviewed-window	exchange				
 0x2cac8c0	0x2cac97b	187	owned-reviewed-window	exchange				
 0x2cc1120	0x2cc971b	34299	other-location-specific	uncompared	exchange/exchange.rs:607	foundation node-runtime transport	node-runtime gossip_config.rs:135; node-runtime gossip_config.rs:146; node-runtime gossip_config.rs:188; node-runtime gossip_config.rs:228; node-runtime gossip_config.rs:285; node-runtime gossip_config.rs:326; node-runtime gossip_rpc_client.rs:19; node-runtime gossip_rpc_client.rs:29; node-runtime local_abci_state.rs:123; node-runtime local_abci_state.rs:125; node-runtime local_abci_state.rs:21; node-runtime local_abci_state.rs:32; node-runtime nv_stream.rs:137; node-runtime nv_stream.rs:143; node-runtime nv_stream.rs:97	
 0x2cd8720	0x2cd915b	2619	owned-caller-evidence	uncompared				caller-evidence: calls 0x2c81fd0:foundation 0x2c8b3b0:foundation 0x2c8ccd0:foundation
@@ -435,12 +448,12 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x2d301b0	0x2d3082e	1662	owned-caller-evidence	uncompared				caller-evidence: calls 0x2423d30:foundation 0x25f77a0:action-wire 0x2a81550:assets 0x2d2d020:assets; Location assets
 0x2d331a0	0x2d33e4c	3244	owned-caller-evidence	uncompared				caller-evidence: calls 0x2422fe0:risk 0x2d2efa0:assets 0x2db7420:foundation 0x44e0810:action-wire; Location dex-registry
 0x2d33e50	0x2d34a56	3078	owned-caller-evidence	uncompared				caller-evidence: calls 0x2422930:foundation 0x2d2f510:assets 0x2db7040:foundation
-0x2d3ab40	0x2d3abb1	113	owned-caller-evidence	uncompared				caller-evidence: calls 0x46aae30:assets
 0x2d4a020	0x2d4a039	25	owned-reviewed-window	exchange				
 0x2d4a240	0x2d4a259	25	owned-reviewed-window	exchange				
 0x2d4a4f0	0x2d4a509	25	owned-reviewed-window	exchange				
 0x2dceaf0	0x2dcf026	1334	owned-reviewed-window	exchange				
 0x2dcf770	0x2dcfb59	1001	owned-reviewed-window	exchange				
+0x2e03b20	0x2e04083	1379	owned-reviewed-window	exchange				
 0x2e04380	0x2e043f4	116	owned-reviewed-window	exchange				
 0x2ed62e0	0x2ed642f	335	owned-reviewed-window	exchange				
 0x2ed7770	0x2ed78b3	323	owned-reviewed-window	exchange				
@@ -458,6 +471,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x2f90a40	0x2f90f7c	1340	owned-reviewed-window	exchange				
 0x2f917d0	0x2f9199f	463	owned-reviewed-window	exchange				
 0x2f970d0	0x2f97a4b	2427	owned-type	uncompared				own-type: ExchangeMisc (reviewed)
+0x2f98060	0x2f9880b	1963	owned-reviewed-window	exchange				
 0x2f98dc0	0x2f99027	615	owned-reviewed-window	exchange				
 0x2fabf00	0x2fac0bc	444	owned-reviewed-window	exchange				
 0x2fac290	0x2fac6dc	1100	owned-reviewed-window	exchange				
@@ -472,6 +486,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x2fc1d00	0x2fc1ef4	500	owned-reviewed-window	exchange				
 0x2fc21d0	0x2fc35b6	5094	owned-type	uncompared				own-type: Locus (reviewed)
 0x2fc67b0	0x2fc687d	205	owned-reviewed-window	exchange				
+0x2fc7210	0x2fc7bfb	2539	owned-reviewed-window	exchange				
 0x2fd3df0	0x2fd438e	1438	owned-reviewed-window	exchange				
 0x2fd7260	0x2fe66a2	62530	owned-derived-visitor	uncompared				derived-visitor: 56 Exchange field names from 0x795a57; callers 0x32caf70 load struct Exchange with 59 elements
 0x2fe66b0	0x2fea346	15510	owned-type	uncompared				own-type: Exchange (file)
@@ -484,6 +499,8 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x2fef2a0	0x2fef3e9	329	owned-reviewed-window	exchange				
 0x2fef600	0x2fef6ce	206	owned-reviewed-window	exchange				
 0x2fef900	0x2fefa00	256	owned-reviewed-window	exchange				
+0x2ff4420	0x2ff4779	857	owned-reviewed-window	exchange				
+0x2ff4780	0x2ff4a63	739	owned-reviewed-window	exchange				
 0x2ff9f10	0x2ffa250	832	owned-reviewed-window	exchange				
 0x2ffa250	0x2ffa5f4	932	owned-reviewed-window	exchange				
 0x2ffa6d0	0x2ffaffc	2348	owned-reviewed-window	exchange				
@@ -496,7 +513,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x309de10	0x309f9e2	7122	owned-reviewed-window	exchange				
 0x30b07c0	0x30b305c	10396	owned-reviewed-window	exchange				
 0x30bab90	0x30bbe2c	4764	owned-reviewed-window	exchange				
-0x31050e0	0x3107ed1	11761	owned-type	uncompared				own-type: ExchangeMisc (reviewed)
+0x31050e0	0x3107ed1	11761	owned-reviewed-window	exchange				
 0x3127230	0x3128e4f	7199	owned-reviewed-window	exchange				
 0x31300f0	0x31311ad	4285	owned-reviewed-window	exchange				
 0x3133250	0x31352f5	8357	owned-reviewed-window	exchange				
@@ -518,8 +535,6 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x330e790	0x3310de7	9815	owned-reviewed-window	exchange				
 0x332c430	0x333208d	23645	owned-type	uncompared				own-type: Locus (reviewed)
 0x333eef0	0x33412db	9195	owned-reviewed-window	exchange				
-0x334d170	0x334e53d	5069	owned-caller-evidence	uncompared				caller-evidence: calls 0x2f413a0:foundation
-0x3352840	0x3353cdf	5279	owned-caller-evidence	uncompared				caller-evidence: calls 0x2fc4660:foundation 0x2fc86d0:foundation; literal 0x79501f 'user_to_staking_link2struct Re'
 0x337c370	0x337dc23	6323	owned-reviewed-window	exchange				
 0x3387290	0x33888ec	5724	owned-reviewed-window	exchange				
 0x33a0080	0x33a15f6	5494	owned-reviewed-window	exchange				
@@ -610,6 +625,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x3be02f0	0x3be08e4	1524	owned-reviewed-window	exchange				
 0x3be08f0	0x3be0a07	279	owned-reviewed-window	exchange				
 0x3be0a10	0x3be0b26	278	owned-reviewed-window	exchange				
+0x3be5a00	0x3be5b6a	362	owned-reviewed-window	exchange				
 0x3be9d50	0x3be9ebd	365	owned-reviewed-window	exchange				
 0x3bf09c0	0x3bf0e78	1208	owned-reviewed-window	exchange				
 0x3bf0e80	0x3bf10a4	548	owned-reviewed-window	exchange				
@@ -704,6 +720,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x3d72dd0	0x3d7332d	1373	owned-caller-evidence	uncompared				caller-evidence: calls 0x422cff0:foundation 0x42306f0:assets; Location assets
 0x3d73430	0x3d73cf1	2241	owned-caller-evidence	uncompared				caller-evidence: calls 0x3d913d0:foundation
 0x3ed6810	0x3ed6a4a	570	owned-reviewed-window	exchange				
+0x3ef3660	0x3ef378f	303	owned-reviewed-window	exchange				
 0x3efb050	0x3f0dfaf	77663	owned-derived-visitor	uncompared				derived-visitor: 56 Exchange field names from 0x7c4360; callers 0x40908e0 load struct Exchange with 59 elements
 0x3f10c10	0x3f10ecf	703	owned-caller-evidence	uncompared				caller-evidence: calls 0x3cd0da0:foundation 0x3cde300:foundation 0x3f14f20:foundation 0x3f267c0:foundation; Location assets
 0x3f8fb30	0x3f903bf	2191	owned-reviewed-window	exchange				
@@ -714,16 +731,19 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x3fe5fa0	0x3fe6952	2482	owned-reviewed-window	exchange				
 0x3feea40	0x3ff0451	6673	owned-type	dependency vendored-crates				own-type: QuestionSpec (reviewed)
 0x3ff3490	0x3ff486b	5083	owned-reviewed-window	exchange				
-0x400cec0	0x4010049	12681	owned-type	uncompared				own-type: ExchangeMisc (reviewed)
+0x400cec0	0x4010049	12681	owned-reviewed-window	exchange				
 0x4020700	0x4021c5d	5469	owned-reviewed-window	exchange				
 0x4032e70	0x4035842	10706	owned-reviewed-window	exchange				
+0x4052350	0x4053538	4584	owned-reviewed-window	exchange				
 0x40630d0	0x406416a	4250	owned-reviewed-window	exchange				
 0x4064170	0x4064c00	2704	owned-reviewed-window	exchange				
-0x407eed0	0x4082702	14386	owned-type	uncompared				own-type: BolePool (reviewed)
+0x407eed0	0x4082702	14386	owned-reviewed-window	exchange				
 0x40908e0	0x4093e93	13747	owned-type	uncompared				own-type: Exchange (file)
+0x4093ea0	0x4094ccb	3627	owned-reviewed-window	exchange				
 0x4095610	0x4095ef0	2272	owned-reviewed-window	exchange				
 0x40993a0	0x409a81d	5245	owned-reviewed-window	exchange				
 0x409edc0	0x409f811	2641	owned-reviewed-window	exchange				
+0x40c92d0	0x40ca941	5745	owned-reviewed-window	exchange				
 0x40ca950	0x40cbd3e	5102	owned-reviewed-window	exchange				
 0x40de060	0x40e2458	17400	owned-reviewed-window	exchange				
 0x40e67b0	0x40e8148	6552	owned-reviewed-window	exchange				
@@ -733,11 +753,11 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x410e000	0x410ec40	3136	owned-reviewed-window	exchange				
 0x4112920	0x4116e5e	17726	owned-type	uncompared				own-type: Locus (reviewed)
 0x4125050	0x4125408	952	owned-reviewed-window	exchange				
-0x418d3e0	0x418db85	1957	owned-caller-evidence	uncompared				caller-evidence: calls 0x3694d30:owned 0x3695200:owned
 0x41fe460	0x41fe4fb	155	owned-reviewed-window	exchange				
 0x41ff030	0x41ff110	224	owned-reviewed-window	exchange				
 0x41ff110	0x41ff1d6	198	owned-reviewed-window	exchange				
 0x4200260	0x42004f5	661	owned-reviewed-window	exchange				
+0x4200e90	0x420104e	446	owned-reviewed-window	exchange				
 0x42013b0	0x4201639	649	owned-reviewed-window	exchange				
 0x4203d00	0x42040ea	1002	owned-caller-evidence	uncompared				caller-evidence: calls 0x3cd25c0:foundation 0x4206f70:assets 0x420adb0:assets 0x44831a0:risk; Location assets foundation
 0x4209b80	0x4209d58	472	owned-reviewed-window	exchange				
@@ -778,6 +798,8 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x44bef60	0x44bf188	552	owned-reviewed-window	exchange				
 0x44c1cf0	0x44c212a	1082	owned-caller-evidence	uncompared				caller-evidence: calls 0x4525a80:owned
 0x44c2130	0x44c2723	1523	owned-caller-evidence	uncompared				caller-evidence: calls 0x43099f0:l1-shared
+0x44d98d0	0x44d9e3a	1386	owned-reviewed-window	exchange				
+0x44da080	0x44da45d	989	owned-caller-evidence	uncompared				caller-evidence: calls 0x44fc820:abci
 0x44da740	0x44da780	64	owned-reviewed-window	exchange				
 0x44dbff0	0x44dc009	25	owned-reviewed-window	exchange				
 0x44dc0d0	0x44dc0e9	25	owned-reviewed-window	exchange				
@@ -827,6 +849,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x47e3440	0x47e397c	1340	owned-reviewed-window	exchange				
 0x47e41d0	0x47e439f	463	owned-reviewed-window	exchange				
 0x47e97f0	0x47ea211	2593	owned-type	uncompared				own-type: ExchangeMisc (reviewed)
+0x47ea830	0x47eaf9b	1899	owned-reviewed-window	exchange				
 0x47eb610	0x47eb877	615	owned-reviewed-window	exchange				
 0x47ff3d0	0x47ff58c	444	owned-reviewed-window	exchange				
 0x47ff9f0	0x47ffe3c	1100	owned-reviewed-window	exchange				
@@ -841,6 +864,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x48142e0	0x4814516	566	owned-reviewed-window	exchange				
 0x4814850	0x4814931	225	owned-reviewed-window	exchange				
 0x4817ab0	0x4817b7d	205	owned-reviewed-window	exchange				
+0x4824bc0	0x4825006	1094	owned-reviewed-window	exchange				
 0x4827e70	0x4836b95	60709	owned-derived-visitor	uncompared				derived-visitor: 55 Exchange field names from 0x910db4; callers 0x49da420 load struct Exchange with 59 elements
 0x4836ba0	0x4837142	1442	owned-reviewed-window	exchange				
 0x48381b0	0x483828c	220	owned-reviewed-window	exchange				
@@ -848,7 +872,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x4839020	0x4839208	488	owned-reviewed-window	exchange				
 0x4839300	0x48398ad	1453	owned-reviewed-window	exchange				
 0x483a970	0x483ae5a	1258	owned-reviewed-window	exchange				
-0x483ae60	0x483bdb9	3929	owned-type	uncompared				own-type: OutcomeTracker (reviewed)
+0x483ae60	0x483bdb9	3929	owned-reviewed-window	exchange				
 0x483c2f0	0x483c4a0	432	owned-reviewed-window	exchange				
 0x483c7d0	0x483c89e	206	owned-reviewed-window	exchange				
 0x483cad0	0x483cbd0	256	owned-reviewed-window	exchange				
@@ -858,6 +882,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x48492d0	0x48494c5	501	owned-reviewed-window	exchange				
 0x484b530	0x484b61b	235	owned-reviewed-window	exchange				
 0x484b620	0x484b6f4	212	owned-reviewed-window	exchange				
+0x487d520	0x487da83	1379	owned-reviewed-window	exchange				
 0x489fc10	0x48a1cb5	8357	owned-reviewed-window	exchange				
 0x48aa150	0x48ab20d	4285	owned-reviewed-window	exchange				
 0x48f2e00	0x48f4ef3	8435	owned-reviewed-window	exchange				
@@ -944,6 +969,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x4e44e10	0x4e44ee7	215	owned-reviewed-window	exchange				
 0x4fcb590	0x4fcbe58	2248	other-caller-chain	uncompared	exchange/exchange.rs:607			caller chain node-runtime: 0x5a6e1e0:node-runtime
 0x4fce190	0x4fce23c	172	owned-reviewed-window	exchange				
+0x5011ae0	0x5012859	3449	owned-reviewed-window	exchange				
 0x50d9020	0x50d9039	25	owned-reviewed-window	exchange				
 0x50d91f0	0x50d9209	25	owned-reviewed-window	exchange				
 0x50d9230	0x50d9249	25	owned-reviewed-window	exchange				
@@ -954,7 +980,6 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x50d95a0	0x50d95b9	25	owned-reviewed-window	exchange				
 0x50d9600	0x50d9619	25	owned-reviewed-window	exchange				
 0x50d9680	0x50d9699	25	owned-reviewed-window	exchange				
-0x50ea830	0x50eab06	726	owned-caller-evidence	uncompared				caller-evidence: calls 0x446bcd0:risk 0x4524e40:foundation; Location assets
 0x50ece90	0x50ed010	384	owned-reviewed-window	exchange				
 0x50f2240	0x50f229f	95	owned-reviewed-window	exchange				
 0x50f8f90	0x50f90a8	280	owned-reviewed-window	exchange				
@@ -1009,14 +1034,13 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x5209260	0x52095c3	867	owned-reviewed-window	exchange				
 0x52a7b90	0x52a7fbd	1069	owned-caller-evidence	uncompared				caller-evidence: calls 0x518a440:owned; literal 0x91f277 'errorsuccessstatushyperliquidi'
 0x52b8430	0x52b92db	3755	owned-caller-evidence	uncompared				caller-evidence: calls 0x50d4950:staking
-0x52c9980	0x52ca1cd	2125	owned-caller-evidence	uncompared				caller-evidence: calls 0x4d6eb40:l1-shared 0x4d6ecc0:l1-shared
-0x52d8d30	0x52d959d	2157	owned-caller-evidence	uncompared				caller-evidence: calls 0x52f8f80:abci 0x52fcf20:abci
 0x532ee90	0x532ef3c	172	owned-reviewed-window	exchange				
 0x5345270	0x53453b6	326	owned-reviewed-window	exchange				
 0x5357750	0x535780b	187	owned-reviewed-window	exchange				
 0x5357810	0x5357850	64	owned-reviewed-window	exchange				
 0x535c6c0	0x535c7a0	224	owned-reviewed-window	exchange				
 0x535ec80	0x535ef09	649	owned-reviewed-window	exchange				
+0x535ef10	0x535f0ce	446	owned-reviewed-window	exchange				
 0x537de20	0x537e1cb	939	owned-reviewed-window	exchange				
 0x537e6a0	0x537e7ee	334	owned-reviewed-window	exchange				
 0x537e7f0	0x537e93f	335	owned-reviewed-window	exchange				
@@ -1175,6 +1199,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x563d370	0x563d3dd	109	owned-reviewed-window	exchange				
 0x563d790	0x563d7af	31	owned-reviewed-window	exchange				
 0x5640730	0x564078f	95	owned-reviewed-window	exchange				
+0x56410d0	0x5641633	1379	owned-reviewed-window	exchange				
 0x5644b80	0x5644c3b	187	owned-reviewed-window	exchange				
 0x565b440	0x565be7b	2619	owned-caller-evidence	uncompared				caller-evidence: calls 0x5627370:foundation 0x5628c70:foundation
 0x566d9d0	0x566dae0	272	owned-reviewed-window	exchange				
@@ -1241,6 +1266,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x5a2f4f0	0x5a2f509	25	owned-reviewed-window	exchange				
 0x5a2f510	0x5a2f529	25	owned-reviewed-window	exchange				
 0x5a31270	0x5a3163d	973	owned-reviewed-window	exchange	exchange/impl_bole.rs:384	assets		
+0x5a58ba0	0x5a59103	1379	owned-reviewed-window	exchange				
 0x5a6c8f0	0x5a6cbbb	715	owned-reviewed-window	exchange	exchange/exchange.rs:607			
 0x5a6db30	0x5a6dd2f	511	owned-reviewed-window	exchange	exchange/exchange.rs:607			
 0x5ab06f0	0x5ab083e	334	owned-reviewed-window	exchange				
@@ -1252,6 +1278,7 @@ start	end	bytes	state	registry	exchange_locations	other_components	other_specifi
 0x5af02c0	0x5af0639	889	owned-reviewed-window	exchange				
 0x5af2180	0x5af3981	6145	other-caller-chain	uncompared	exchange/impl_outcome.rs:355	assets orderbook		caller chain risk: 0x5af0760:risk 0x5af1060:risk
 0x5af3990	0x5af5191	6145	other-caller-chain	uncompared	exchange/impl_outcome.rs:355	assets orderbook		caller chain risk: 0x5af0be0:risk 0x5af14e0:risk
+0x5b00190	0x5b006fa	1386	owned-reviewed-window	exchange				
 0x5b05740	0x5b05df1	1713	owned-caller-evidence	uncompared				caller-evidence: calls 0x3d08df0:action-wire 0x420e470:owned 0x55cf460:owned
 0x5b05e00	0x5b064b1	1713	owned-caller-evidence	uncompared				caller-evidence: calls 0x3d08df0:action-wire 0x420e470:owned 0x55cf460:owned
 0x5b09090	0x5b090a9	25	owned-reviewed-window	exchange				
