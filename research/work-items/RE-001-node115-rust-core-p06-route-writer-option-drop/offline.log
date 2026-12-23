@@ -1,0 +1,17 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ research/work-items/RE-001-node115-rust-core-p06-route-writer-option-drop/build.sh $TMPDIR/rwb
+    Finished `release` profile [optimized] target(s) in 53.51s
+$ python3 research/work-items/RE-001-node115-rust-core-p06-route-writer-option-drop/census.py --write $TMPDIR/rwb/release/deps
+('storage', 'rust-core') 1 370
+windows 1 bytes 370 {'already registered': 109}
+$ python3 research/work-items/RE-001-node115-rust-core-p06-route-writer-option-drop/census.py --verify --rebuild $TMPDIR/rwb/release/deps
+verified 1 windows 370 bytes 289 raw-equal
+$ sha256sum research/work-items/RE-001-node115-rust-core-p06-route-writer-option-drop/bodies.bin research/work-items/RE-001-node115-rust-core-p06-route-writer-option-drop/census.json
+f2090799ddc3db3e4867ff19e2818e1437e5a08d79ed84d885c51c9f3af0bb45  research/work-items/RE-001-node115-rust-core-p06-route-writer-option-drop/bodies.bin
+e6443cb2d963801010a819cdd7eeebc29f944b6a37ca494784aa4ba3dce63e00  research/work-items/RE-001-node115-rust-core-p06-route-writer-option-drop/census.json
