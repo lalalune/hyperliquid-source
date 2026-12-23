@@ -483,7 +483,18 @@ impl SelectorState {
         let kind = load(action.bytes, 8, 1)? as u8;
         let dex_by_name = |offset| Self::dex(state, action.string(offset)?);
         let index = match kind {
-            0 | 1 | 17 => dex_by_name(0x80)?,
+            // registerAsset/registerAsset2 (arm 0x2948061). A name with no
+            // row is accepted when the schema word at +0x10 is Some: the 0x156
+            // is dropped (0x294861a) and the payload byte +0x45 is the flag.
+            0 | 1 => match dex_by_name(0x80) {
+                Err(DispatchError::Rejected(0x156)) if load(action.bytes, 0x10, 8)? != 1 << 63 => {
+                    return Ok(Selection::from([Explicit(
+                        load(action.bytes, 0x45, 1)? != 0,
+                    )]));
+                }
+                found => found?,
+            },
+            17 => dex_by_name(0x80)?,
             2 => dex_by_name(0x50)?,
             4 | 11 | 14 | 16 => dex_by_name(0x10)?,
             5 => dex_by_name(0x20)?,
@@ -520,7 +531,8 @@ impl SelectorState {
             .dexes
             .get(index)
             .ok_or(DispatchError::InvalidDexIndex(index))?;
-        let mut keys = Selection::from([Explicit(dex.approvals.is_some())]);
+        // The Main row gives false whatever its +0x408 (0x29482ef, 0x294834b).
+        let mut keys = Selection::from([Explicit(dex.name.is_some() && dex.approvals.is_some())]);
         if kind == 16 {
             keys.insert(Explicit(load(action.bytes, 0x75, 1)? != 0));
         }
