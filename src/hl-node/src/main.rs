@@ -252,6 +252,37 @@ fn main() -> ExitCode {
                         }
                     }
                 }
+                Subcommand::ComputeReferrerStates => {
+                    let path = cmd.values.get("abci-state-fln").expect("required abci-state-fln");
+                    let out = cmd.values.get("out-fln").expect("required out-fln");
+                    if !Path::new(path).is_dir() {
+                        // As above: no genesis snapshot for a missing input.
+                        eprintln!(
+                            "error: compute-referrer-states failed: {path}: not a local data directory"
+                        );
+                        return ExitCode::from(4);
+                    }
+                    let made = NodeEngine::inspect(cmd.chain, Path::new(path))
+                        .map_err(|err| err.to_string())
+                        .and_then(|eng| {
+                            eng.save_referrer_states(out)?;
+                            Ok(eng.latest_height())
+                        });
+                    match made {
+                        Ok(height) => {
+                            println!(
+                                "hl-node {} compute-referrer-states ok: chain={} height={height} out={out}",
+                                hl_node::cli::VERSION,
+                                health.chain,
+                            );
+                            ExitCode::SUCCESS
+                        }
+                        Err(err) => {
+                            eprintln!("error: compute-referrer-states failed: {err}");
+                            ExitCode::from(4)
+                        }
+                    }
+                }
                 Subcommand::PrintAddress => {
                     hl_node::wallet::print_address(cmd.key.as_deref());
                     ExitCode::SUCCESS

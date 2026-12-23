@@ -67,7 +67,7 @@ enum Orders {
 }
 
 /// `0x44a61d0`: ten decimals, less the trailing zeros after the first one.
-fn decimal(value: f64) -> String {
+pub(crate) fn decimal(value: f64) -> String {
     let mut text = format!("{value:.10}");
     while text.ends_with('0') && !text.ends_with(".0") {
         text.pop();
@@ -76,7 +76,7 @@ fn decimal(value: f64) -> String {
 }
 
 /// `0x2eabb50`
-fn hex(bytes: &[u8]) -> String {
+pub(crate) fn hex(bytes: &[u8]) -> String {
     bytes.iter().fold("0x".into(), |text, byte| format!("{text}{byte:02x}"))
 }
 
@@ -204,12 +204,12 @@ fn build_rows(
 
 /// `0x26a6650`, or `0x26a5890` with the height in front: two-space indented
 /// JSON, or MessagePack with every struct as a map for `.rmp`.
-fn encode(rows: &Rows, height: Option<u64>, rmp: bool) -> Result<Vec<u8>, String> {
+pub(crate) fn encode<R: Serialize>(rows: &R, height: Option<u64>, rmp: bool) -> Result<Vec<u8>, String> {
     #[derive(Serialize)]
     #[serde(untagged)]
-    enum File<'a> {
-        AtHeight(u64, &'a Rows),
-        Rows(&'a Rows),
+    enum File<'a, R> {
+        AtHeight(u64, &'a R),
+        Rows(&'a R),
     }
     let file = height.map_or(File::Rows(rows), |height| File::AtHeight(height, rows));
     if rmp {
@@ -227,7 +227,11 @@ pub fn save(engine: &NodeEngine, options: &L4SnapshotOptions, path: &str) -> Res
     }
     // State that the file cannot show is an error.
     let rows = build_rows(engine, options, false, None)?;
-    let bytes = encode(&rows, None, format == FileFormat::Rmp)?;
+    write(path, &encode(&rows, None, format == FileFormat::Rmp)?)
+}
+
+/// The file of a command, which has no staging directory of its own.
+pub(crate) fn write(path: &str, bytes: &[u8]) -> Result<(), String> {
     ensure_dirs(Path::new(path))
         .and_then(|()| std::fs::write(path, bytes))
         .map_err(|e| format!("cannot write {path}: {e}"))
@@ -237,9 +241,8 @@ pub fn save(engine: &NodeEngine, options: &L4SnapshotOptions, path: &str) -> Res
 ///
 /// #115 drops three failures and still answers `null` (`0x22b6cd0`, `0x22b7d50`):
 /// a coin of more than 100 bytes, a coin that names no market, and a file that
-/// cannot be written. Missing directories are made (`0x15020f0`) and the file is
-/// staged and moved into place (`0x15024a0`). An error here is state that this
-/// engine cannot show, found before anything is written.
+/// cannot be written. An error here is state that this engine cannot show, found
+/// before anything is written.
 pub(crate) fn save_http(
     engine: &NodeEngine,
     options: &L4SnapshotOptions,
@@ -259,14 +262,20 @@ pub(crate) fn save_http(
     let rows = build_rows(engine, options, details, coin)?;
     let height = include_height.then(|| engine.latest_height());
     let bytes = encode(&rows, height, format == FileFormat::Rmp)?;
+    publish(engine, &bytes, path);
+    Ok(())
+}
+
+/// Missing directories are made (`0x15020f0`) and the file is staged and moved into
+/// place (`0x15024a0`). #115 drops the error of either; here it is printed.
+pub(crate) fn publish(engine: &NodeEngine, bytes: &[u8], path: &str) {
     let base = engine.db_home().root().to_string_lossy();
     let written = ensure_dirs(Path::new(path)).and_then(|()| {
-        Staging::new(base).write_bytes_to_file(&bytes, Path::new(path), &mut execute)
+        Staging::new(base).write_bytes_to_file(bytes, Path::new(path), &mut execute)
     });
     if let Err(error) = written {
         eprintln!("fileSnapshot: {path} was not written: {error}");
     }
-    Ok(())
 }
 
 #[cfg(test)]

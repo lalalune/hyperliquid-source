@@ -252,7 +252,7 @@ fn file_snapshot_l4_snapshots_writes_json_and_enforces_node115_guards() {
     assert_eq!(reply_101.status_code, 500, "{}", reply_101.body);
     assert!(!PathBuf::from(&over_101).exists());
 
-    // 6. referrerStates, an unlisted non-empty book and active trigger orders are refused.
+    // 6. An unlisted non-empty book and active trigger orders are refused.
     //    The failures that #115 drops are in tests/l4_snapshot_files.rs.
     let out_fail = dir.0.join("nope.json");
     // An unknown coin succeeds without a file, as in `collect_books` of `info-api`.
@@ -267,17 +267,16 @@ fn file_snapshot_l4_snapshots_writes_json_and_enforces_node115_guards() {
         assert_eq!((reply.status_code, reply.body.as_str()), (200, "null"), "{case}");
         assert!(!out_fail.exists());
     }
+    let out_referrers = dir.0.join("referrers.json");
     let referrer_reply = send(&serde_json::json!({
         "type": "fileSnapshot",
         "request": {"type": "referrerStates"},
-        "outPath": out_fail.to_str().unwrap(),
+        "outPath": out_referrers.to_str().unwrap(),
         "includeHeightInOutput": false,
     })
     .to_string());
-    assert_eq!(
-        (referrer_reply.status_code, referrer_reply.body.as_str()),
-        (500, r#"{"error":"fileSnapshot requires state that is not loaded"}"#)
-    );
+    assert_eq!((referrer_reply.status_code, referrer_reply.body.as_str()), (200, "null"));
+    assert_eq!(std::fs::read_to_string(&out_referrers).unwrap(), "[]");
     assert!(!out_fail.exists());
     // State root was not mutated by any read-only /info request so far.
     assert_eq!(engine.read().unwrap().abci_state_root(), root);

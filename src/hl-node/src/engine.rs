@@ -110,6 +110,7 @@ use crate::perp_ledger::PerpLedger;
 #[cfg(test)]
 mod user_role_tests;
 pub(crate) mod read_precompiles;
+mod referrer_states;
 
 /// Roles a fresh node #115 lookup can establish from the local ledgers.
 pub(crate) enum UserRole {
