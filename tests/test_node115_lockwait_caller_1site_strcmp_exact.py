@@ -4,6 +4,7 @@ Importing the verifier is avoided: the test extracts the range
 helpers via AST.
 """
 import ast
+import re
 import unittest
 from pathlib import Path
 
@@ -19,7 +20,7 @@ def load_helpers():
             or (isinstance(node, ast.Assign)
                 and getattr(node.targets[0], 'id', '')
                 in ('SKIP_KEYS', 'PAIR_KEYS'))]
-    namespace = {}
+    namespace = {'re': re}
     exec(compile(ast.Module(body=body, type_ignores=[]),
                  'node115_lockwait_caller_1site_strcmp.py', 'exec'), namespace)
     return namespace
@@ -32,8 +33,9 @@ class RangeExactTests(unittest.TestCase):
                       {'range': [None, 0x2000]}, {'range': [0x1000, False]}]:
             with self.subTest(entry=entry):
                 out, skipped = [], []
-                with self.assertRaisesRegex(ValueError, 'exact int'):
-                    collect_ranges({'exhibits': [entry]}, out, skipped)
+                collect_ranges({'exhibits': [entry]}, out, skipped)
+                self.assertEqual(out, [])
+                self.assertEqual(skipped, [('range', 'bad-range')])
         # start/end pairs keep the existing skipped-on-error path,
         # but a bool/float bound must not be collected as an int.
         for entry in [{'start': True, 'end': 0x2000},
