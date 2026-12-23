@@ -57,10 +57,10 @@ leaf!(V168a, n115_v168a, U<9>); leaf!(V168b, n115_v168b, U<9>);
 pub struct V168(V168a, V168b);
 leaf!(V96a, n115_v96a, U<4>); leaf!(V96b, n115_v96b, U<5>);
 pub struct V96(V96a, V96b);
-pub struct SpotMeta {
+pub struct SpotMeta<W = V168> {
     a: Vec<U<4>>, b: Vec<E158>, c: Mod<VecDeque<U<3>>, M246e040>, d: Vec<u64>, e: L1Map<u64, u64>, f: BTreeSet<u64>,
     g: L1Map<String, User>, h: Mod<VecDeque<U<3>>, M24726c0>, i: BTreeSet<u64>, j: Mod<VecDeque<U<2>>, M246f370>,
-    k: Oracle, l: L1Map<User, V168>, m: IndexMap<String, U<3>>, n: U<1>,
+    k: Oracle, l: L1Map<User, W>, m: IndexMap<String, U<3>>, n: U<1>,
 }
 pub struct Spot {
     head: (T64, U<1>), p: U<3>, meta: SpotMeta, users: IndexMap<User, SpotUser>, a: Mod<VecDeque<U<3>>, M2470e10>,
@@ -73,6 +73,10 @@ const _: () = {
     assert!(offset_of!(Spot, a) == 0x4d0 && offset_of!(Spot, h) == 0x590 && offset_of!(Spot, e) == 0x5c8);
     assert!(offset_of!(SpotMeta, m) == 0x220 && offset_of!(SpotMeta, c) == 0x268 && offset_of!(SpotMeta, f) == 0x328);
 };
+// The market table on its own, in the context where the tree of +0x308 is dropped as a by-value iterator.
+leaf!(V168c, n115_v168c, U<9>); leaf!(V168d, n115_v168d, U<9>);
+pub struct V168x(V168c, V168d);
+#[no_mangle] pub static K_META: unsafe fn(*mut SpotMeta<V168x>) = std::ptr::drop_in_place::<SpotMeta<V168x>>;
 #[no_mangle] pub static K_SPOT: unsafe fn(*mut Spot) = std::ptr::drop_in_place::<Spot>;
 
 /// Iterating consumers keep dying_next (and, for V48, the IntoIter drop) of each map out of line, as in the node.
@@ -80,7 +84,7 @@ macro_rules! users { ($($a:ident $b:ident $k:ty, $v:ty);* $(;)?) => { $(
     #[inline(never)] pub fn $a(m: BTreeMap<$k, $v>) { for (k, _v) in m { black_box(k); } }
     #[inline(never)] pub fn $b(m: BTreeMap<$k, $v>, n: &mut u64) { for (k, _v) in m { *n += 1; black_box(k); } }
 )* pub fn keep_users() { $( black_box($a as fn(_)); black_box($b as fn(_, _)); )* } }; }
-users!(a1 a2 User, V48; c1 c2 User, u64; f1 f2 u64, u64; e1 e2 String, User);
+users!(a1 a2 User, V48; c1 c2 User, u64; f1 f2 u64, u64; e1 e2 String, User; w1 w2 User, V168x);
 #[inline(never)] pub fn t1(m: BTreeSet<User>) { for k in m { black_box(k); } }
 #[inline(never)] pub fn t2(m: BTreeSet<User>, n: &mut u64) { for k in m { *n += 1; black_box(k); } }
 #[inline(never)] pub fn t3(m: BTreeSet<u64>) { for k in m { black_box(k); } }
@@ -89,5 +93,5 @@ users!(a1 a2 User, V48; c1 c2 User, u64; f1 f2 u64, u64; e1 e2 String, User);
 fn main() {
     keep_users();
     black_box(t1 as fn(_)); black_box(t2 as fn(_, _)); black_box(t3 as fn(_)); black_box(t4 as fn(_, _));
-    unsafe { black_box(std::ptr::read_volatile(&raw const K_SPOT)); }
+    unsafe { black_box(std::ptr::read_volatile(&raw const K_SPOT)); black_box(std::ptr::read_volatile(&raw const K_META)); }
 }

@@ -70,6 +70,10 @@ Working directory: the worktree at `~/workspace/hl-wt-calls233-115`
 
 - Single `ret` at `0x63b84d4`; 17 direct branch targets, all inside
   the FDE (verified by objdump scan, not by hand).
+- 18 calls: 17 direct `E8` and the virtual one at `0x63b8383`. The
+  last, `0x63b8512` (`e8 59 88 03 00`), ends the FDE; it targets the
+  PLT entry `0x63f0d70`, whose slot `0x64ee308` has the
+  `R_X86_64_JUMP_SLOT` relocation for `__stack_chk_fail`.
 - Census: direct `E8` call sites to `0x63b81b0`: 5 — `0x63b8baf`
   and `0x63b8c59` (single-shot caller FDE, #232), `0x63b8e1a`,
   `0x63b8e95`, `0x63b8f4d` (driver FDE `0x63b8d90..0x63b8fd1`,

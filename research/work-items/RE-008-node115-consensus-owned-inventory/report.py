@@ -1,5 +1,5 @@
-"""Print the per-row evidence behind the owner-table, inlined-into-other, callers-elsewhere and emulated-entry
-pool-literal classes (live registry for caller owners; output changes as windows land). See README.md."""
+"""Print the per-row evidence behind the owner-table, inlined-into-other, callers-elsewhere and emulated-entry,
+pool-literal and linked-elsewhere classes (live registry for caller owners; output changes as windows land). See README.md."""
 import csv
 import gzip
 import sys
@@ -61,3 +61,24 @@ for s in of("pool-literal"):
           ",".join(f"{c:#x}={rows.get(c, dict()).get('class', '-')}" for c in sorted(g.callers_of.get(s, ()))))
     for side, n in (("before", lo), ("after", hi)):
         print("  ", side, hex(n), repr(g.read(n, 24)), ",".join(f"{u:#x}={rows[u]['class']}" for u in sorted(users[n])))
+print("section: linked-elsewhere rows (linked.tsv): call site, its caller and class, crate, stated owner, linked symbol")
+links = inventory.linked(g, set(of("registered")))
+with (HERE / "linked.tsv").open() as handle:
+    for r in csv.DictReader(handle, delimiter="\t"):
+        site = int(r["site"], 16)
+        caller = g.starts[inventory.bisect.bisect_right(g.starts, site) - 1]
+        print(r["start"], rows.get(int(r["start"], 16), {}).get("class", "not in set"), "site", r["site"], g.read(site - 1, 5).hex(), "in", hex(caller),
+              rows[caller]["class"], r["crate"], links[int(r["start"], 16)], r["packet"], r["line"].split()[-1 if r["line"].split()[0] == hex(caller) else 2])
+print("section: linked-elsewhere negative case: a probe-only crate name with no <crate>/src/ path in the image")
+import tempfile  # noqa: E402
+line = ("0x57e1ec0 0x73 4 0x57e22a0 _ZN4core3ptr38drop_in_place$LT$messages..Message$GT$17h4f9ef91f9183cca2E"
+        ".llvm.2400321486971776935")
+with tempfile.TemporaryDirectory() as tmp:
+    bad = Path(tmp) / "linked.tsv"
+    bad.write_text("start\tsite\tcrate\towner\tpacket\tline\n0x57e22a0\t0x57e1f33\tmessages\ttransport\t"
+                   "RE-008-i3926-forward-push-581b6b0\t" + line + "\n")
+    try:
+        inventory.linked(g, set(of("registered")), bad)
+        print("0x57e22a0 messages ACCEPTED")
+    except SystemExit as e:
+        print("0x57e22a0 messages rejected:", e)

@@ -312,7 +312,7 @@ class IdentityTests(unittest.TestCase):
         for bad in (good.rstrip("\n"), good + "\n",
                     "\n".join(lines + [lines[0]]) + "\n",
                     good.replace("README.md", "../README.md", 1),
-                    good.replace(lines[0][:8], lines[0][:8].upper(), 1),
+                    good.replace(lines[0][:64], lines[0][:64].upper(), 1),
                     good.replace("  README.md", " README.md", 1)):
             with self.subTest(bad=bad[:40]):
                 with self.assertRaises(ValueError):

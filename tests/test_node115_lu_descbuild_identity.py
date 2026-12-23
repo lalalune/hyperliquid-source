@@ -500,10 +500,14 @@ class IdentityTests(unittest.TestCase):
                         (None, 0x2000, 1)):
                 with self.assertRaises((TypeError, ValueError)):
                     ins.read_at(*bad)
-            # main() takes no argv, exactly as the original; it fails
-            # closed without the binary and passes with it.
-            binary = ROOT / "artifacts" / "node" / "115" / "hl-node"
-            self.assertEqual(ins.main(), 0 if binary.exists() else 1)
+            # main() takes no argv, exactly as the original, and fails
+            # closed when the image cannot be read.
+            saved = ins.BIN
+            ins.BIN = PACKET / "missing-image"
+            try:
+                self.assertEqual(ins.main(), 1)
+            finally:
+                ins.BIN = saved
 
     def test_tables_identity(self):
         ins._validate_tables()

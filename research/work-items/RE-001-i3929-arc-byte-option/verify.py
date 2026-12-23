@@ -71,18 +71,19 @@ def branches(body):
 
 windows = [w for w in load_registry(".")["windows"] if w["target"] == "node115"]
 records, selected = [], []
+# Compared here, registered by RE-001-node115-alloc-arc-drop-slow-payloads.
+owners = {0x5a8e530: "node115-arcdropslow-5a8e530"}
 archive_data = bytearray()
 
 
 def register(s, name, key, expected, context):
     body, rel = funcs[name]
     dst = data(s)
-    ident = f"node115-arc-byte-option-{s:x}"
-    # A window of another packet may cover the same complete function; it must be the
-    # same extent and body, and then this packet records the bytes without registering them.
-    others = [w for w in windows if w["start"] < ends[s] and s < w["end"] and w["id"] != ident]
-    check(all(w["start"] == s and w["end"] == ends[s] and w["target_body_sha256"] == sha(dst)
-              for w in others), hex(s))
+    ident = owners.get(s, f"node115-arc-byte-option-{s:x}")
+    overlap = [w for w in windows if w["start"] < ends[s] and s < w["end"]]
+    check(all(w["id"] == ident for w in overlap), hex(s))
+    if s in owners:
+        check([(w["start"], w["end"], w["target_body_sha256"]) for w in overlap] == [(s, ends[s], sha(dst))], ident)
     check(all(r["width"] == 4 and r["addend"] == -4 and body[r["offset"]:r["offset"]+4] == bytes(4)
               for r in rel), rel)
     check(slots(dst, s, rel) == expected, key)
@@ -99,15 +100,16 @@ def register(s, name, key, expected, context):
     records.append(dict(start=s, end=ends[s], source_offset=offset, symbol=name, relocations=rel,
                         key=key, comparison=result, edges=expected, context=context, branches=branches(dst),
                         source_body_sha256=sha(body), target_body_sha256=sha(dst)))
-    if not others:
-        selected.append(dict(id=ident, target="node115", component="foundation", dependency="rust-alloc",
-                             label=f"Arc byte buffer: {key}",
-                             source_kind="rustc 1.95.0 ThinLTO unplaced compiler section",
-                             start=s, end=ends[s], target_body_sha256=sha(dst), evidence=str(evidence),
-                             boundary_basis="Complete FDE and compiler function, dynamic reference and nested release",
-                             source=dict(path=str(archive), encoding="binary", offset=offset,
-                                         length=len(body), body_sha256=sha(body)),
-                             relocations=dict(path=str(evidence), pointer=["records", len(records)-1, "relocations"])))
+    if s in owners:
+        return
+    selected.append(dict(id=ident, target="node115", component="foundation", dependency="rust-alloc",
+                         label=f"Arc byte buffer: {key}",
+                         source_kind="rustc 1.95.0 ThinLTO unplaced compiler section",
+                         start=s, end=ends[s], target_body_sha256=sha(dst), evidence=str(evidence),
+                         boundary_basis="Complete FDE and compiler function, dynamic reference and nested release",
+                         source=dict(path=str(archive), encoding="binary", offset=offset,
+                                     length=len(body), body_sha256=sha(body)),
+                         relocations=dict(path=str(evidence), pointer=["records", len(records)-1, "relocations"])))
 
 
 with tempfile.TemporaryDirectory(dir="work") as folder:
@@ -151,7 +153,7 @@ for s,slot,item,extra in [(0x457c3f0,0x64e6ec8,0x392e540,0),(0x5a8e530,0x64ebc10
         check(dec[pos+7].op_str=="esi, 0x40","size")
     print(hex(s),hex(slot),hex(item),extra)
     register(s,name,"optional" if extra else "plain",[free,item,free,free,0x63f0a50],dict(dynamic_slot=slot))
-print("registered", len(records), len(archive_data),
+print("compared", len(records), "registered", len(selected), len(archive_data),
       sum(r["comparison"]["raw_equal_bytes"] for r in records),
       sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
 files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),

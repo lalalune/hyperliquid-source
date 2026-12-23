@@ -14,5 +14,5 @@ class PrettyFieldSign(unittest.TestCase):
         self.assertEqual(log.splitlines(), [
             b'0x37ba570 pma 0x41d5380 1',
             b'0x44f43f0 o 0x37be790 2',
-            b'registered 2 386 326 322',
+            b'compared 2 registered 1 386 326 322',
         ])

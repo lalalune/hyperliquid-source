@@ -21,3 +21,10 @@ from the root with Rust 1.95.0 for Linux x86-64. ThinLTO uses 16 units,
 inline threshold 450 and loop rotation header limit two. Both cold inlining thresholds are 100.
 [Records](records.json) show 274/306 raw, 266/266 fixed, 10 placements
 and 306 mutations. No captured code runs.
+
+The window at 0x5a8f070 belongs to
+[the Arc drop_slow packet](../RE-001-node115-alloc-arc-drop-slow-payloads/),
+which reads the function as Arc::drop_slow with a 40 byte
+allocation and finds nine call sites through 0x64e7410. The check
+requires that window to have the same extent and target digest,
+and registers nothing itself.

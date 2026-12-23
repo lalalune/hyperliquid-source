@@ -51,10 +51,10 @@ def build_tmp():
     os.makedirs(sdir)
     shutil.copy(os.path.abspath(__file__), os.path.join(
         sdir, "test_node115_lu_bintableinit_caller_walk_4sites.py"))
-    # The MANIFEST also pins the identity test.
-    identity = "test_node115_lu_bintableinit_caller_walk_4sites_identity.py"
-    shutil.copy(os.path.join(ROOT, "tests", identity),
-                os.path.join(sdir, identity))
+    # MANIFEST also pins the identity test, so the clean copy needs it.
+    shutil.copy(os.path.join(
+        HERE, "test_node115_lu_bintableinit_caller_walk_4sites_identity.py"),
+        sdir)
     adir = os.path.join(tmp, "artifacts", "node", "115")
     os.makedirs(adir)
     os.symlink(os.path.join(ROOT, "artifacts", "node", "115", "hl-node"),

@@ -1,8 +1,8 @@
 """Exact-bytes controls for elf_sections() in tools/node115_lu_giveback_drivers.py.
 
-Importing the verifier is avoided: the test extracts elf_sections() via AST.
+The verifier runs its checks only under __main__, so the test imports it.
 """
-import ast
+import importlib.util
 import struct
 import unittest
 from pathlib import Path
@@ -11,15 +11,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_elf_sections():
-    source = (ROOT / 'tools' / 'node115_lu_giveback_drivers.py').read_text(encoding='utf-8')
-    tree = ast.parse(source)
-    body = [node for node in tree.body
-            if isinstance(node, ast.FunctionDef)
-            and node.name == 'elf_sections']
-    namespace = {'struct': struct}
-    exec(compile(ast.Module(body=body, type_ignores=[]),
-                 'node115_lu_giveback_drivers.py', 'exec'), namespace)
-    return namespace['elf_sections']
+    spec = importlib.util.spec_from_file_location(
+        'node115_lu_giveback_drivers',
+        ROOT / 'tools' / 'node115_lu_giveback_drivers.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.elf_sections
 
 
 def synthetic_elf():

@@ -74,15 +74,23 @@ records, selected = [], []
 archive_data = bytearray()
 
 
+def matches(w, dst):
+    """Does the window of another packet agree with these target bytes outside its relocations?"""
+    begin, rel = w["source"].get("offset", 0), []
+    if w.get("relocations"):
+        rel = json.loads(Path(w["relocations"]["path"]).read_bytes())
+        for step in w["relocations"]["pointer"]:
+            rel = rel[step]
+    body = Path(w["source"]["path"]).read_bytes()[begin:begin+w["source"].get("length", len(dst))]
+    return compare(body, dst, rel)["relocation_qualified"]
+
+
 def register(s, name, key, expected, context):
     body, rel = funcs[name]
     dst = data(s)
     ident = f"node115-reverse-field-guards-{s:x}"
-    # A window of another packet may cover the same complete function; it must be the
-    # same extent and body, and then this packet records the bytes without registering them.
     others = [w for w in windows if w["start"] < ends[s] and s < w["end"] and w["id"] != ident]
-    check(all(w["start"] == s and w["end"] == ends[s] and w["target_body_sha256"] == sha(dst)
-              for w in others), hex(s))
+    check(all((w["start"], w["end"]) == (s, ends[s]) and matches(w, dst) for w in others), hex(s))
     check(all(r["width"] == 4 and r["addend"] == -4 and body[r["offset"]:r["offset"]+4] == bytes(4)
               for r in rel), rel)
     check(slots(dst, s, rel) == expected, key)
@@ -99,15 +107,16 @@ def register(s, name, key, expected, context):
     records.append(dict(start=s, end=ends[s], source_offset=offset, symbol=name, relocations=rel,
                         key=key, comparison=result, edges=expected, context=context, branches=branches(dst),
                         source_body_sha256=sha(body), target_body_sha256=sha(dst)))
-    if not others:
-        selected.append(dict(id=ident, target="node115", component="foundation", dependency="rust-core",
-                             label=f"Field guards: {key}",
-                             source_kind="rustc 1.95.0 ThinLTO unplaced compiler section",
-                             start=s, end=ends[s], target_body_sha256=sha(dst), evidence=str(evidence),
-                             boundary_basis="Complete FDE and compiler function, checked caller and nested release",
-                             source=dict(path=str(archive), encoding="binary", offset=offset,
-                                         length=len(body), body_sha256=sha(body)),
-                             relocations=dict(path=str(evidence), pointer=["records", len(records)-1, "relocations"])))
+    if others:  # another packet registers this complete body: keep the record, add no second window
+        return
+    selected.append(dict(id=ident, target="node115", component="foundation", dependency="rust-core",
+                         label=f"Field guards: {key}",
+                         source_kind="rustc 1.95.0 ThinLTO unplaced compiler section",
+                         start=s, end=ends[s], target_body_sha256=sha(dst), evidence=str(evidence),
+                         boundary_basis="Complete FDE and compiler function, checked caller and nested release",
+                         source=dict(path=str(archive), encoding="binary", offset=offset,
+                                     length=len(body), body_sha256=sha(body)),
+                         relocations=dict(path=str(evidence), pointer=["records", len(records)-1, "relocations"])))
 
 
 with tempfile.TemporaryDirectory(dir="work") as folder:

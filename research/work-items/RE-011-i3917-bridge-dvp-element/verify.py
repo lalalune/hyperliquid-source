@@ -193,6 +193,15 @@ def build(path, want, rows, sizes):
     return body, seen
 
 
+def blank(body, relocs):
+    """The body without its rel32 values. The local link orders functions by crate hashes that contain the
+    checkout path, so these values change with the path; build() checks what each field reaches."""
+    out = bytearray(body)
+    for r in relocs:
+        out[r["offset"]:r["offset"] + 4] = bytes(4)
+    return bytes(out)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
@@ -205,17 +214,11 @@ def main():
         body, seen = build(Path(tmp) / "first", want, rows, sizes)
         again, _ = build(Path(tmp) / "second", want, rows, sizes)
         require(body == again, "build drift")
-    masked = set(r["offset"] + i for r in relocs for i in range(4))
     require(compare(body, want, relocs)["relocation_qualified"], "bytes differ")
-    if not args.write:
-        # Linked field values follow the checkout path and the linker, so only they may
-        # differ from the committed body.
-        kept = (HERE / "body.bin").read_bytes()
-        require(len(body) == len(kept) and all(body[o] == kept[o] for o in range(len(kept)) if o not in masked),
-                "drift in body.bin")
-        body = kept
-    result = compare(body, want, relocs)
-    require(result["relocation_qualified"], "committed bytes differ")
+    stored = body if args.write else (HERE / "body.bin").read_bytes()
+    require(blank(body, relocs) == blank(stored, relocs), "drift in body.bin")
+    result = compare(stored, want, relocs)
+    masked = set(r["offset"] + i for r in relocs for i in range(4))
     rejected = 0
     for off in [o for o in range(len(want)) if o not in masked][::17]:
         bad = bytearray(want)
@@ -227,12 +230,12 @@ def main():
         rejected += 1
     toml = (HERE / "probe/Cargo.toml").read_text()
     entry = dict(fde=fde, probe_symbol=SYMBOL, body_offset=0, relocations=relocs, fields=seen,
-                 target_body_sha256=digest(want), source_body_sha256=digest(body), comparison=result)
+                 target_body_sha256=digest(want), source_body_sha256=digest(stored), comparison=result)
     report = dict(target_sha256=SHA, cargo=CARGO, builds=2, rejected_mutations=rejected,
                   rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
                   profile=toml[toml.index("[profile.release]"):toml.index("[patch.crates-io]")].strip(),
                   functions=dict([(hex(START), entry)]))
-    for name, value in [("records.json", (json.dumps(report, indent=2) + chr(10)).encode()), ("body.bin", body)]:
+    for name, value in [("records.json", (json.dumps(report, indent=2) + chr(10)).encode()), ("body.bin", stored)]:
         path = HERE / name
         if args.write:
             path.write_bytes(value)

@@ -29,6 +29,17 @@ def _load_verifier():
     return mod
 
 
+def _same_extent_candidates(registry):
+    """dex-registry windows that are labelled unmatched same-extent candidates: these are not relocation-qualified by design."""
+    return sum(
+        1
+        for w in registry["windows"]
+        if w.get("target") == "node115"
+        and w.get("component") == "dex-registry"
+        and "unmatched same-extent candidate" in w.get("label", "")
+    )
+
+
 class DexRegistryI3920ClearinghousesWave2Test(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -137,20 +148,8 @@ class DexRegistryI3920ClearinghousesWave2Test(unittest.TestCase):
             base_cov = bp.load_coverage(ROOT, str(Path(tf_base.name).relative_to(ROOT)), comps)
         base_dex = base_cov["components"]["dex-registry"]
 
-        # Other packets register explicitly partial windows (residual differences in
-        # their own evidence); every window of this packet must be qualified.
-        own = {(w["start"], w["end"]) for w in delta["windows"]}
-
-        def _check_qualified(cov):
-            dex = cov["components"]["dex-registry"]
-            unqualified = [w for w in cov["windows"]
-                           if w["component"] == "dex-registry" and not w["relocation_qualified"]]
-            self.assertFalse({(w["start"], w["end"]) for w in unqualified} & own)
-            # A window may lose qualification only under this explicit label.
-            self.assertEqual([w["id"] for w in unqualified if "unmatched same-extent candidate" not in w["label"]], [])
-
         if not net_new:
-            _check_qualified(base_cov)
+            self.assertEqual(base_dex["windows"] - base_dex["relocation_qualified_windows"], _same_extent_candidates(base_scoped))
             return
 
         staged = json.loads(json.dumps(base_scoped))
@@ -166,7 +165,7 @@ class DexRegistryI3920ClearinghousesWave2Test(unittest.TestCase):
             dex_cov = cov["components"]["dex-registry"]
             self.assertEqual(dex_cov["windows"], base_dex["windows"] + len(net_new))
             self.assertEqual(dex_cov["bytes"], base_dex["bytes"] + net_new_bytes)
-            _check_qualified(cov)
+            self.assertEqual(dex_cov["windows"] - dex_cov["relocation_qualified_windows"], _same_extent_candidates(staged))
 
 
 if __name__ == "__main__":

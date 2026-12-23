@@ -304,7 +304,8 @@ class DeletedModuleFieldTests(unittest.TestCase):
             ('NICHE', lambda: tool.state_tuple(None, None)),
             ('COPIES', lambda: tool.derive_copies(None, None)),
             ('hashlib', lambda: tool.check_input(b'')),
-            ('gen_cases', lambda: tool.control_cases()),
+            # A generator reads its fields at the first next().
+            ('gen_cases', lambda: next(tool.control_cases())),
         ]
         for field, call in cases:
             saved = getattr(tool, field)

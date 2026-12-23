@@ -13,5 +13,5 @@ class NestedTagDynamicTail(unittest.TestCase):
         self.assertEqual(log, (packet / "offline.log").read_bytes())
         self.assertEqual(log.splitlines(), [
             b'0x5a55700 1 0x5a50710 0x64df4a0 0x64df4a0 0x63f0a50',
-            b'registered 1 186 173 170',
+            b'compared 1 registered 0 186 173 170',
         ])

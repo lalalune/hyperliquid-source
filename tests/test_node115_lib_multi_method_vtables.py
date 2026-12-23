@@ -43,6 +43,29 @@ class LibMultiMethodVtables115(unittest.TestCase):
         addrs = [d["address"] for d in json.loads(self.records)["data"]]
         self.assertEqual(len(addrs), len(set(addrs)))
 
+    def test_string_writer_consumers(self):
+        tables = {int(r["address"], 16): r for r in json.loads(self.records)["data"]}
+        sites = (
+            (0x159B4AF, 0x63FF978, "node115-harness-units-159b470"),
+            (0x159DD23, 0x63FF978, "node115-hyper-client-objects-159d600"),
+            (0x2A65543, 0x6446FA8, "node115-hyper-client-objects-2a64e20"),
+        )
+        with P["TARGET"].open("rb") as stream:
+            text = P["ELFFile"](stream).get_section_by_name(".text")
+            for site, target, window in sites:
+                table = tables[target]
+                self.assertEqual((table["self"], table["trait"], table["size"]),
+                                 ("alloc::string::String", "core::fmt::Write", 48))
+                self.assertEqual([s["offset"] for s in table["slots"]], [0, 24, 32, 40])
+                self.assertIn({"site": hex(site), "component": "foundation", "window": window},
+                              table["users"])
+                stream.seek(text["sh_offset"] + site - text["sh_addr"])
+                insn = stream.read(7)
+                self.assertEqual(insn[:3], bytes.fromhex("48 8d 05"))
+                self.assertEqual(site + 7 + int.from_bytes(insn[3:], "little", signed=True), target)
+                altered = insn[:3] + bytes([insn[3] ^ 1]) + insn[4:]
+                self.assertEqual(P["lea_xrefs"](altered, site, target, target + 1), {})
+
     def test_every_slot_has_a_basis(self):
         for d in json.loads(self.records)["data"]:
             self.assertTrue(all(s["basis"] for s in d["slots"]))

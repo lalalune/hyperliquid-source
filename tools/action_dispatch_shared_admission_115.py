@@ -184,6 +184,7 @@ def verify_records(data, rows):
 
 
 def load_rows(path=TABLE):
+    # Path() builds a PosixPath, so no value has the exact type Path.
     if not isinstance(path, Path):
         raise ValueError('row load requires an exact Path')
     with path.open(newline='') as handle:

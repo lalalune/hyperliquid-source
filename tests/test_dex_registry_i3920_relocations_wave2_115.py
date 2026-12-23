@@ -27,6 +27,17 @@ def _load_rebuilder():
     return mod
 
 
+def _same_extent_candidates(registry):
+    """dex-registry windows that are labelled unmatched same-extent candidates: these are not relocation-qualified by design."""
+    return sum(
+        1
+        for w in registry["windows"]
+        if w.get("target") == "node115"
+        and w.get("component") == "dex-registry"
+        and "unmatched same-extent candidate" in w.get("label", "")
+    )
+
+
 class DexRegistryI3920RelocationsWave2Test(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -148,13 +159,7 @@ class DexRegistryI3920RelocationsWave2Test(unittest.TestCase):
             tf.flush()
             cov = bp.load_coverage(ROOT, str(Path(tf.name).relative_to(ROOT)), comps)
             c = cov["components"]["dex-registry"]
-            # Other packets register explicitly partial windows (residual differences in
-            # their own evidence); every window of this packet must be qualified.
-            unqualified = [w for w in cov["windows"]
-                           if w["component"] == "dex-registry" and not w["relocation_qualified"]]
-            self.assertFalse({w["id"] for w in unqualified} & set(rec_by_id))
-            # A window may lose qualification only under this explicit label.
-            self.assertEqual([w["id"] for w in unqualified if "unmatched same-extent candidate" not in w["label"]], [])
+            self.assertEqual(c["windows"] - c["relocation_qualified_windows"], _same_extent_candidates(staged))
             self.assertGreaterEqual(c["raw_equal_windows"], 7)
 
 

@@ -28,3 +28,8 @@ The original dependency build flags remain unknown.
 ThinLTO uses two units on the final crate, inlinehint threshold 225
 and a no-op linker. The verifier checks 326/386 raw bytes, 322/322
 fixed bytes, 16 placements and 386 mutations without running the node.
+
+The window at 0x37ba570 belongs to
+[another packet](../RE-001-pretty-pma-37ba570/) that rebuilt the same
+writer. The check requires that window to have the same extent and
+target digest, and registers only 0x44f43f0.

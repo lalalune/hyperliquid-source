@@ -86,15 +86,15 @@ def select_drop(executable):
         row for row in defined
         if "BufWriter" in row["name"] and "Sink" in row["name"] and "Drop4drop" in row["name"]
     ]
-    require(len(candidates) == 1, [row["name"] for row in candidates])
+    require(len(candidates) == 1, "expected one BufWriter<Sink> drop symbol")
     symbol = candidates[0]
     data = executable.read_bytes()
     text = next(s for s in elf_index.sections(data) if s["name"] == ".text")
     require(text["address"] <= symbol["address"] and
-            symbol["address"] + symbol["size"] <= text["address"] + text["size"], symbol)
+            symbol["address"] + symbol["size"] <= text["address"] + text["size"], "drop symbol outside .text")
     offset = text["offset"] + symbol["address"] - text["address"]
     body = data[offset:offset + symbol["size"]]
-    require(len(body) == symbol["size"], symbol)
+    require(len(body) == symbol["size"], "truncated drop body")
     return symbol, body, defined, undefined
 
 
@@ -130,17 +130,18 @@ def cargo_build(cache, library, work, source, require_writer=True):
             p for p in products
             if p["reason"] == "compiler-artifact" and p["target"]["name"] == crate
         ]
-        require(len(matches) == 1, (crate, len(matches)))
+        require(len(matches) == 1, f"expected one {crate} artifact")
         artifact = matches[0]
         require(artifact["fresh"] is False, f"{crate} was not freshly built")
         require(Path(artifact["manifest_path"]).is_relative_to(library), artifact["manifest_path"])
-        require(artifact["profile"]["opt_level"] == "3", artifact["profile"])
+        require(artifact["profile"]["opt_level"] == "3", "unexpected optimization level")
     require("codegen-units = 16" in MANIFEST.read_text(), "codegen-unit pin")
     executable = work / "target/x86_64-unknown-linux-gnu/release/bufwriter-drop-probe"
-    require(executable.is_file(), executable)
+    require(executable.is_file(), "missing BufWriter probe executable")
     symbol, body, defined, undefined = select_drop(executable)
     if require_writer:
-        require("blake3_update" in undefined or any("blake3_update" in n for n in undefined), undefined)
+        require("blake3_update" in undefined or any("blake3_update" in n for n in undefined),
+                "expected external blake3_update")
     print("drop", hex(symbol["address"]), len(body), sha(body), symbol["name"], flush=True)
     return {
         "symbol": symbol,
@@ -158,10 +159,10 @@ def native_analysis():
     target = Target()
     require(sha(target.data) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "target digest")
     body = target.body(START)
-    require(START + len(body) == END and len(body) == 348, len(body))
+    require(START + len(body) == END and len(body) == 348, "target drop extent")
     rows = disassembly(body, START)
     error = [row for row in rows if direct_branch(row) == ERROR_DROP]
-    require(len(error) == 1 and error[0]["mnemonic"] == "call", error)
+    require(len(error) == 1 and error[0]["mnemonic"] == "call", "target must call the error destructor")
     require(target.relative[WRITER_GOT] == BLAKE3_UPDATE, hex(target.relative[WRITER_GOT]))
     require(target.relative[GUARD_GOT] == GUARD_DROP, hex(target.relative[GUARD_GOT]))
     windows = byte_progress.load_registry(ROOT)["windows"]
@@ -184,9 +185,9 @@ def candidate_analysis(build):
         names = by_address.get(destination, [])
         if any("drop_in_place" in name and "error5Error" in name for name in names):
             branches.append((row, destination, names))
-    require(len(branches) == 1, branches)
+    require(len(branches) == 1, "expected one candidate error destructor edge")
     row, destination, names = branches[0]
-    require(row["mnemonic"] == "jmp", row)
+    require(row["mnemonic"] == "jmp", "candidate must tail-jump to the error destructor")
     return rows, {"instruction": row, "destination": hex(destination), "symbols": names}
 
 
@@ -216,8 +217,8 @@ def audit(out, cache, write):
     target, native, native_rows, native_error = native_analysis()
     candidate = first["body"]
     candidate_rows, candidate_error = candidate_analysis(first)
-    require(len(native) == 348 and len(candidate) == 340, (len(native), len(candidate)))
-    require(len(control["body"]) > len(native), len(control["body"]))
+    require(len(native) == 348 and len(candidate) == 340, "unexpected native or candidate extent")
+    require(len(control["body"]) > len(native), "control must exceed native extent")
     require(candidate != native and control["body"] != native, "unexpected raw equality")
     blob = candidate + control["body"]
     result = {

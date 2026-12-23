@@ -156,7 +156,31 @@ pub mod t45339a0 {
     }
 }
 
+
+/// 0x43756c0 (189 B): core::slice::sort::shared::smallsort::insertion_sort_shift_left for 32-byte elements, a 16-byte
+/// value copied whole and an Option<u64> at 0x10, ordered by the Option value with None as 0 (sort_by_key with
+/// unwrap_or(0)). The one direct caller (0x3698622) is first-party assets code. The element type is a layout stand-in.
+pub mod t43756c0 {
+    pub type E = ([u64; 2], Option<u64>);
+    #[inline(never)] pub fn sort(v: &mut [E]) { v.sort_by_key(|e| e.1.unwrap_or(0)) }
+    pub fn run() { let mut v: Vec<E> = std::hint::black_box(Vec::new()); sort(&mut v); }
+}
+/// 0x4f38ef0 (293 B): core::slice::sort::stable::driftsort_main for 0xf8-byte elements that need drop (in #115 reached
+/// only through the GOT slot 0x64e51f8, from 0x23a0af0, owner table: foundation). T is a stand-in modelled on the
+/// out-of-line element drop 0x5b4ff50: a u64 key, then at 0x18 an L1Map-shaped enum (Vec of 0x60-byte rows, or a
+/// BTreeMap). This body matches when drops.rs is built at codegen-units 8 (build.sh, OUT/cgu8); at 16 it does not.
+pub mod t4f38ef0 {
+    pub enum M { V(Vec<[u8; 0x60]>), B(std::collections::BTreeMap<u64, u64>) }
+    #[repr(C)] pub struct V { pub a: [u64; 2], pub m: M, pub rest: [u64; 24] }
+    pub type T = (u64, V);
+    const _: () = assert!(std::mem::size_of::<T>() == 0xf8);
+    #[inline(never)] pub fn a(v: &mut [T]) { v.sort_by(|x, y| x.0.cmp(&y.0)) }
+    #[inline(never)] pub fn b(v: &mut [T]) { v.sort_by_key(|x| x.0) }
+    pub fn run() { let mut v: Vec<T> = std::hint::black_box(Vec::new()); a(&mut v); b(&mut v); super::keep(core::ptr::drop_in_place::<Vec<T>> as unsafe fn(*mut Vec<T>)); }
+}
+
 fn main() {
+    t4f38ef0::run();
     t4f31440::run();
     t4f2e3b0::run();
     t4f2fa10::run();
@@ -165,4 +189,5 @@ fn main() {
     t43565a0::run();
     t44df440::run();
     t45339a0::run();
+    t43756c0::run();
 }

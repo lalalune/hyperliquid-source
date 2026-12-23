@@ -59,6 +59,8 @@ class EntryStartTests(unittest.TestCase):
         self.assertEqual(subject.rip_target(self.data, 0x1419318, 3), 0x2cef8f0)
         self.assertEqual(subject.rip_target(self.data, 0x141931f, 2), 0x64df458)
         self.assertEqual(subject.rip_target(self.data, 0x2cef90f, 2), 0x64e6c30)
+        # A relocation row names the disp32 field itself, not the opcode.
+        self.assertEqual(subject.rip_target(self.data, 0x1419318 + 3, 0), 0x2cef8f0)
 
     def test_real_opcode_and_rip_displacement_counterfactuals(self):
         # One flipped opcode byte in either function is rejected.
@@ -161,6 +163,8 @@ class ExactNativeTypeTests(unittest.TestCase):
             lambda: subject.rip_target(self.data, 0x1000, True),
             lambda: subject.rip_target(self.data, 0x1000, 3.0),
             lambda: subject.rip_target(self.data, 0x1000, 16),
+            lambda: subject.rip_target(self.data, 0x1000, -1),
+            lambda: subject.rip_target(self.data, 0x1000, False),
             lambda: subject.dynsym_name(self.data, True),
             lambda: subject.dynsym_name(self.data, -1),
             lambda: subject.dynsym_name(self.data, 99),

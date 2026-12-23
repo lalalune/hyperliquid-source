@@ -1,0 +1,40 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ bash research/work-items/RE-011-i3906-revm-timeout-inspector-frames/build.sh BUILD   (Finished line only)
+    Finished `release` profile [optimized] target(s) in 1m 44s
+$ python3 research/work-items/RE-011-i3906-revm-timeout-inspector-frames/census.py --write BUILD/release/deps
+('evm', 'vendored-crates') 2 787
+windows 2 bytes 787 {'already registered': 1023}
+$ python3 research/work-items/RE-011-i3906-revm-timeout-inspector-frames/census.py --register
+registered research/byte-windows/i3906-revm-timeout-inspector.json 2 windows
+$ python3 research/work-items/RE-011-i3906-revm-timeout-inspector-frames/census.py --verify --rebuild BUILD/release/deps
+verified 2 windows 787 bytes 686 raw-equal
+$ python3 research/work-items/RE-011-i3906-revm-timeout-inspector-frames/callees.py BUILD/release/deps
+0x22d8f29 2 0x6446258 anon.f5addbadad69693a919f7f2abc2d140c.17.llvm.13698443067242789175
+0x22d8f82 4 0x5c842e0 <std[e28293b1aa0f68bd]::sys::pal::unix::time::Timespec>::now
+0x22d8fa8 4 0x5c84210 <std[e28293b1aa0f68bd]::sys::pal::unix::time::Timespec>::sub_timespec
+0x22d8fbf 2 0x459010 .LCPI4_3
+0x22d8ff6 2 0x451210 .LCPI4_0
+0x22d8ffe 2 0x450170 .LCPI4_1
+0x22d9012 2 0x458d50 .LCPI4_2
+0x22d901e 2 0x459010 .LCPI4_3
+0x22d9058 2 0x5ea9e8 anon.f5addbadad69693a919f7f2abc2d140c.18.llvm.13698443067242789175
+0x22d905f 2 0x642ce40 anon.f5addbadad69693a919f7f2abc2d140c.20.llvm.13698443067242789175
+0x22d906a 9 0x1680e60 core[c1f1a4ba060b9bfa]::panicking::panic
+0x22d94cc 2 0x2a8dd50 <&T as core::fmt::Debug>::fmt::hb54660bc2ad2e51a
+0x22d94d8 2 0x448eb4 anon.f5addbadad69693a919f7f2abc2d140c.24.llvm.13698443067242789175
+0x22d94df 2 0x642ce70 anon.f5addbadad69693a919f7f2abc2d140c.25.llvm.13698443067242789175
+0x22d94e8 9 0x1680e80 core[c1f1a4ba060b9bfa]::panicking::panic_fmt
+0x22d950e 4 0x5c842e0 <std[e28293b1aa0f68bd]::sys::pal::unix::time::Timespec>::now
+0x22d9532 4 0x5c84210 <std[e28293b1aa0f68bd]::sys::pal::unix::time::Timespec>::sub_timespec
+0x22d9548 2 0x459010 .LCPI8_3
+0x22d9575 2 0x451210 .LCPI8_0
+0x22d957d 2 0x450170 .LCPI8_1
+0x22d9591 2 0x458d50 .LCPI8_2
+0x22d959d 2 0x459010 .LCPI8_3
+0x22d95d5 2 0x2a8dd50 <&T as core::fmt::Debug>::fmt::hb54660bc2ad2e51a
+0x22d95e1 2 0x432b52 anon.f5addbadad69693a919f7f2abc2d140c.22.llvm.13698443067242789175
+0x22d95e8 2 0x642ce58 anon.f5addbadad69693a919f7f2abc2d140c.23.llvm.13698443067242789175
+0x22d95f1 9 0x1680e80 core[c1f1a4ba060b9bfa]::panicking::panic_fmt

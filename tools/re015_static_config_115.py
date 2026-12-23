@@ -590,6 +590,7 @@ def require(data, secs, va, expected):
 
 
 def check_contexts(data, secs, count):
+    data = bytes(data)  # require() takes exact bytes; a mutated image copy must reach its byte check
     # Context checks bind the meanings assigned to selected branch and store rows.
     checks = {
         0x1778128:'837c242802', 0x177813b:'b800f00000234424603d00400000',

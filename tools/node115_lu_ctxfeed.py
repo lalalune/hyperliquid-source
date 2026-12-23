@@ -3,7 +3,8 @@
 
 Byte reads only; the node binary is never executed. Checks:
 binary SHA/size, exhibit bytes, strict counts, FDE bounds from
-.eh_frame plus entry/next-entry endbr64, gate jne, single ret,
+.eh_frame plus the entry endbr64 and the int3 padding up to the
+next endbr64, gate jne, single ret,
 generation-dispatch bytes, three feed calls to 0x6363660 and
 three collect calls to 0x6363560, outgoing census (exactly 50
 direct E8 calls in the FDE with the recorded per-target
@@ -49,7 +50,7 @@ candidate in the last five bytes is not scanned) and only
 the recorded count 56 is claimed, and the GOT census counts
 every .rela.dyn addend naming the FDE start, any relocation
 type, with no E9/LEA/absolute-reference census claimed. The
-five exhibits are excerpts inside the FDE (205 of 4224
+five exhibits are excerpts inside the FDE (205 of 4220
 bytes), so no whole-FDE exhibit tiling is claimed; the two
 exhibited feed calls and two exhibited generation jumps are
 read from tiled exhibit rows.
@@ -81,7 +82,7 @@ TARGET_SIZE = EXPECT_SIZE
 EXPECT_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TARGET_SHA = EXPECT_SHA
 FDE_START = 0x63e9cd0
-FDE_END = 0x63ead50
+FDE_END = 0x63ead4c
 TARGET = FDE_START
 FEED = 0x6363660
 COLLECT = 0x6363560
@@ -98,7 +99,7 @@ EXHIBIT_JUMPS = {0x63ea0f2: 0x63eabe3, 0x63ea0fb: 0x63ea03e}
 EXCERPTS = [('ctx_entry', 0x63e9cd0, 0x63e9ceb, 10), ('ctx_gate', 0x63e9cf2, 0x63e9d37, 15), ('ctx_gen', 0x63ea0e5, 0x63ea101, 6), ('ctx_site1', 0x63ea10e, 0x63ea13a, 8), ('ctx_site3', 0x63eaab3, 0x63eaad8, 7)]
 EXHIBITS = {name: (start, stop, stop - start, strict)
             for name, start, stop, strict in EXCERPTS}
-KEY_BYTES = [(0x63e9cd0, 'f30f1efa'), (0x63ead50, 'f30f1efa'), (0x63e9d37, '75'), (0x63e9d5a, 'c3'), (0x63ea0e5, '48c1ef1c')]
+KEY_BYTES = [(0x63e9cd0, 'f30f1efa'), (0x63ead4c, 'ccccccccf30f1efa'), (0x63e9d37, '75'), (0x63e9d5a, 'c3'), (0x63ea0e5, '48c1ef1c')]
 KEY_CALLS = [(0x63ea135, 232, 0x6363660, 'feed call 1'), (0x63ea495, 232, 0x6363660, 'feed call 2'), (0x63eaad3, 232, 0x6363660, 'feed call 3'), (0x63eab9e, 232, 0x6363560, 'collect call 1'), (0x63eac11, 232, 0x6363560, 'collect call 2'), (0x63eacf9, 232, 0x6363560, 'collect call 3')]
 MANIFEST_NAMES = ['README.md', 'EVIDENCE.md', 'records.json', 'ctx_entry.hex', 'ctx_entry.objdump.txt', 'ctx_gate.hex', 'ctx_gate.objdump.txt', 'ctx_gen.hex', 'ctx_gen.objdump.txt', 'ctx_site1.hex', 'ctx_site1.objdump.txt', 'ctx_site3.hex', 'ctx_site3.objdump.txt', '../../../tools/node115_lu_ctxfeed.py', '../../../tests/test_node115_lu_ctxfeed.py', '../../../tests/test_node115_lu_ctxfeed_identity.py']
 
@@ -695,10 +696,10 @@ def _validate_tables():
     if not re.fullmatch(r"[0-9a-f]{64}", EXPECT_SHA):
         raise ValueError("expected binary digest is not exact")
     _int(EXPECT_SIZE, "expected binary size", 1, _U64)
-    if (FDE_START, FDE_END, TARGET) != (0x63e9cd0, 0x63ead50, 0x63e9cd0):
+    if (FDE_START, FDE_END, TARGET) != (0x63e9cd0, 0x63ead4c, 0x63e9cd0):
         raise ValueError("FDE bounds are not exact")
     _range_pair(FDE_START, FDE_END, "FDE range")
-    if FDE_END - FDE_START != 4224:
+    if FDE_END - FDE_START != 4220:
         raise ValueError("FDE size is not exact")
     if FEED != 0x6363660 or COLLECT != 0x6363560:
         raise ValueError("feed/collect table is not exact")
@@ -759,7 +760,7 @@ def _validate_tables():
         _va(va, "key byte address")
         if type(hx) is not str or not hx or len(hx)%2 or not re.fullmatch(r"[0-9a-f]+", hx):
             raise ValueError("KEY_BYTES table is not exact")
-    if KEY_BYTES != [(0x63e9cd0, 'f30f1efa'), (0x63ead50, 'f30f1efa'), (0x63e9d37, '75'), (0x63e9d5a, 'c3'), (0x63ea0e5, '48c1ef1c')]:
+    if KEY_BYTES != [(0x63e9cd0, 'f30f1efa'), (0x63ead4c, 'ccccccccf30f1efa'), (0x63e9d37, '75'), (0x63e9d5a, 'c3'), (0x63ea0e5, '48c1ef1c')]:
         raise ValueError("KEY_BYTES table is not exact")
     if (type(KEY_CALLS) is not list or len(KEY_CALLS) != 6 or any(
             type(row) is not tuple or len(row) != 4 for row in KEY_CALLS)):
@@ -1625,9 +1626,9 @@ def _validate_records(rec):
     if type(rec['exhibits']['ctx_site3']['strict']) is not int or rec['exhibits']['ctx_site3']['strict'] != 7:
         raise ValueError("records.json['exhibits']['ctx_site3']['strict'] is not exact")
     _exact_keys(rec['fde'], ['end', 'size', 'start'], "records.json['fde']")
-    if rec['fde']['end'] != '0x63ead50':
+    if rec['fde']['end'] != '0x63ead4c':
         raise ValueError("records.json['fde']['end'] is not exact")
-    if type(rec['fde']['size']) is not int or rec['fde']['size'] != 4224:
+    if type(rec['fde']['size']) is not int or rec['fde']['size'] != 4220:
         raise ValueError("records.json['fde']['size'] is not exact")
     if rec['fde']['start'] != '0x63e9cd0':
         raise ValueError("records.json['fde']['start'] is not exact")

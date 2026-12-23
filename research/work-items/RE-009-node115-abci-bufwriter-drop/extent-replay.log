@@ -1,0 +1,59 @@
+RE-009 #3923 #17906 | abci | target and alternate BufWriter drop
+From the repository root, no captured execution or new Rust build.
+p=research/work-items/RE-009-node115-abci-bufwriter-drop
+b=artifacts/node/115/hl-node
+readelf -wf "$b" | grep "pc=0*41d4490\."
+readelf -rW "$b" | grep -E "^0*64df(510|578) "
+objdump -d --start-address=0x41d456e --stop-address=0x41d4573 "$b"
+Linux 7.0.0-44-generic x86_64 GNU/Linux
+Python 3.12.3
+capstone 5.0.7
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0dd057296a19719396e54c9b90a64a7078f66e2824610337cb230ad9d2d6a618  research/work-items/RE-009-node115-abci-bufwriter-drop/bodies.bin
+cdff9ac0f286016f21faf0867855b385e6903d69b8f357ea75f4f42a261d68cd  research/work-items/RE-009-node115-abci-bufwriter-drop/records.json
+005ef6f0 000000000000004c 00258fc8 FDE cie=0039672c pc=00000000041d4490..00000000041d45ec
+00000000064df510  0000000000000008 R_X86_64_RELATIVE                         160b3a0
+00000000064df578  0000000000000008 R_X86_64_RELATIVE                         5caa040
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000041d456e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b73ec2>:
+ 41d456e:	e8 7d 2a ff ff       	call   41c6ff0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b81440>
+
+objdump -D -b binary -m i386:x86-64 --adjust-vma=0x1c810 --start-address=0x1c8ff --stop-address=0x1c904 "$p/bodies.bin"
+
+research/work-items/RE-009-node115-abci-bufwriter-drop/bodies.bin:     file format binary
+
+
+Disassembly of section .data:
+
+000000000001c8ff <.data+0xef>:
+   1c8ff:	e9 3c fe ff ff       	jmp    0x1c740
+
+Before
+9ba6c1e4e05248ce874b84ffe4964b2d78688f4c
+python3 -B -m unittest discover -s tests -p test_abci_bufwriter_drop_115.py -v
+    require(START + len(body) == END and len(body) == 348, len(body))
+ValueError: requirement message must be exact str
+FAILED (errors=1)
+
+After
+ec39f910469308f6145e1a5f5747680c676f1b2c
+f840e8d331465b1b7305e9980691e14c778c898c0cbb5cd959cd6f3c02ce7973  research/work-items/RE-009-node115-abci-bufwriter-drop/record.py
+19e2693421c95db566ba8d1691ce6fcde477abd2ad2e287e40cc5adec4708122  tests/test_abci_bufwriter_drop_115.py
+python3 -B -m unittest discover -s tests -p test_abci_bufwriter_drop_115.py -v
+test_extent_mismatch_and_static_bindings (test_abci_bufwriter_drop_115.AbciBufwriterDrop115.test_extent_mismatch_and_static_bindings) ... ok
+test_rebuilt_std_candidate_requires_tail_jump (test_abci_bufwriter_drop_115.AbciBufwriterDrop115.test_rebuilt_std_candidate_requires_tail_jump) ... ok
+test_target_rejects_truncation_and_tail_jump (test_abci_bufwriter_drop_115.AbciBufwriterDrop115.test_target_rejects_truncation_and_tail_jump) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 7.105s
+
+OK
+{"alternate_window_registered": false, "candidate_bytes": 340, "candidate_error_destructor": "jmp", "canonical_window_id": "node115-fp-abci-root-leaf-drop-41d4490", "comparison_mode": "extent-mismatch", "control_bytes": 619, "identity_credit": false, "target_bytes": 348, "target_error_destructor": "call"}
+python3 -B "$p/verify.py"
+{"alternate_window_registered": false, "candidate_bytes": 340, "candidate_error_destructor": "jmp", "canonical_window_id": "node115-fp-abci-root-leaf-drop-41d4490", "comparison_mode": "extent-mismatch", "control_bytes": 619, "identity_credit": false, "target_bytes": 348, "target_error_destructor": "call"}

@@ -302,7 +302,7 @@ class ExactTypeControls(unittest.TestCase):
                          (lambda: scan.root_case(3, 0, 1), ()),
                          (scan.directory_case, (True, 0, 0x4000)),
                          (scan.directory_case, (0, 0, Va(0x4000))),
-                         (scan.open_failure_case, (1, 20)),
+                         (scan.open_failure_case, (2, 20)),
                          (scan.open_failure_case, (True, Va(20))),
                          (scan.entry_case, (Blob(b'.'), 4)),
                          (scan.entry_case, (b'x', True)),

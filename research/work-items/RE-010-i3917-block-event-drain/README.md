@@ -1,0 +1,77 @@
+# RE-010 #3917: block event recorders, five `send` instances and the end-of-block drain 0x51fd0d0
+
+Target: Linux x86-64 node #115 `artifacts/node/115/hl-node`, SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static comparison; neither ELF is executed.
+
+## Result
+
+| FDE | Bytes | Raw equal | Relocation fields | Function |
+|---|---:|---:|---:|---|
+| `0x51ca170..0x51ca4d8` | 872 | 820 | 13 | `Recorder<BookDiff>::send` |
+| `0x51ca4e0..0x51ca7c4` | 740 | 656 | 21 | `Recorder<MiscEvent>::send` |
+| `0x51ca7d0..0x51cab05` | 821 | 729 | 23 | `Recorder<OrderStatus>::send` |
+| `0x51cab10..0x51cae90` | 896 | 796 | 25 | `Recorder<Fill>::send` |
+| `0x51cae90..0x51cb28f` | 1,023 | 963 | 15 | `Recorder<Trade>::send` |
+| `0x51fd0d0..0x51fe96d` | 6,301 | 5,717 | 148 | drain of all eight recorders, called at 0x5488eab |
+
+Six windows, 10,653 bytes, equal outside relocation fields. They confirm the drain model in `src/bridge/src/finalized_withdrawal.rs`
+(`RecordingLedger::end_block`) and the element widths and writers of `RE-012-i3927-block-event-lines`, with these additions.
+
+## What the functions do
+
+```rust
+fn send(&mut self, delay: bool, now: &NaiveDateTime, event: T, block: Block) {
+    match &mut self.mode {                                             // +0xb0 of the recorder
+        Mode::EventLine => self.writer.write(now, &event),             // the caller's time
+        Mode::ByBlock(events) => events.push(event),
+        Mode::Streaming => if let Some(time) = block.time { group(&mut self.writer, [event], block.number, time, delay) }
+    }
+}
+fn group(writer, events, number, time, delay) {
+    let now = Utc::now(), plus 0.1 s if delay;
+    writer.write(now, &Group { local_time: now, block_time: time, block_number: number, events });
+}
+drain:
+    let Block { number, time: Some(time) } = self.block else { return };   // +0xb50, +0xb58
+    for each of the 8 recorders that is set, in slot order (+0x3b0, 0xc8 each):
+        if let Mode::ByBlock(events) = &mut recorder.mode { group(&mut recorder.writer, take(events), number, time, self.delay) }
+        if flush { recorder.writer.flush() }
+    if flush { flush the writer inside +0x9f0, then the one inside the part at +0 }
+```
+
+* The clock is read again for every group, so `local_time` differs between streams of one block. `Mode::EventLine` does not read it.
+* An event that arrives in `Streaming` mode before the first block time is dropped without a line.
+* The one-element form is an array `[T; 1]` moved into the same helper that takes the drain's vector.
+* A trade holds a niche wider than its string's near its start (`Option<u64>`, the side's TWAP id fits); with only the string, the
+  compiler puts the block number in front of the events and the body differs.
+* A fill event is an address and a body with its own drop glue (0x51c4100). A misc event owns, among others, a B-tree map.
+* The part at +0 is an `Option` of a two-way enum. Tags 0 and 1 belong to one payload with an optional writer at +0x2e8, tag 2 is
+  a bare writer at +8 and tag 3 is `None`. A plain four-variant enum compiles to a range test instead of the target's two equality tests.
+* RSI of the drain is never read.
+
+## Checks
+
+`census.py` runs the operand check of `RE-010-alt-trading-state-json-decoders/census.py`. In addition, `--callees` requires that the callees
+of each function correspond one to one between the harness and the node (`offline.log`). `--verify` rejects a flipped byte.
+Two clean builds agree.
+
+## Limits
+
+* `harness/base` is the source of `RE-012-node115-abci-latency-record/probe/base`; only `Writer::write` takes the time by reference here.
+  Its line writer prints `Debug`, not JSON. The bodies of the callees are not part of these windows.
+* The element types are stand-ins with the right size and owned parts. Plain words stand for fields without drop glue. Names come
+  from the stream names and the earlier packets.
+* `Recorder::send` compiled for `OracleUpdate`, `SystemAction` and `Twap` is not matched here. In the node the TWAP instance is inlined in
+  0x51ce9b0, and 0x51cee20 is the order entry with its list of waiting events at +0x398; both are still open.
+* Components follow the only inventory leads (`RE-001-node115-function-owners`; 0x51ca4e0 has none and goes with 0x51ca7d0). The owning
+  crate is not proved. No gate changes.
+
+## Reproduce from the repository root
+
+```sh
+p=research/work-items/RE-010-i3917-block-event-drain
+sh $p/build.sh work/event-drain
+python3 -B $p/census.py --verify --rebuild work/event-drain/objects
+python3 -B $p/census.py --callees work/event-drain/objects
+python3 -B tools/run_tests.py --only tests/test_block_event_drain_115.py
+```
