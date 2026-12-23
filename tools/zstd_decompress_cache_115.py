@@ -39,6 +39,7 @@ ENTRY_SIZE = 0x40
 TABLE_ALLOC_OVERHEAD = 0x8
 DCTX_SIZE = 0x176F8
 MARKER_OWNED = -1
+MARKER_OWNED_QWORD = (1 << 64) - 1
 KIND_ZSTD = 7
 FACTORY_VTABLE = 0x64D7438 + 0x10
 SEED_MULTIPLIER = 0x41A7
@@ -304,11 +305,16 @@ def teardown(table, free):
     _validate_table(table, allow_dead=True)
     if not table.alive:
         return freed
-    if any(entry.obj is not None and entry.marker == MARKER_OWNED
+    # teardown-61c1d60.objdump.txt 0x61c1da2 (and table-ctor 0x61c200f /
+    # claim-landing 0x61c1df5): cmpq $0xffffffffffffffff, 0x8(%rbx) tests the
+    # full 64-bit qword marker rather than Python signed equality to -1.
+    if any(entry.obj is not None
+           and _qword(entry.marker, "entry marker") == MARKER_OWNED_QWORD
            for entry in table.entries) and not callable(free):
         raise ValueError("free must be callable")
     for entry in reversed(table.entries):
-        if entry.obj is not None and entry.marker == MARKER_OWNED:
+        if (entry.obj is not None
+                and _qword(entry.marker, "entry marker") == MARKER_OWNED_QWORD):
             free(entry.obj)
             freed.append(entry.obj)
     table.entries = []
