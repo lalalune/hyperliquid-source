@@ -1,0 +1,18 @@
+$ python3 research/work-items/RE-012-i11361-vault-summaries/verify.py --controls | diff - research/work-items/RE-012-i11361-vault-summaries/observations.txt
+no difference
+
+$ CARGO_TARGET_DIR=work/target cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml (all targets)
+exit 0
+test engine::vault_summaries_cache_tests::vault_summaries_follow_the_startup_cache_the_count_rule_and_the_wall_clock ... ok
+test engine::vault_summaries_tests::restored_vault_summaries_filter_by_leader_or_cutoff_and_fail_closed ... ok
+test executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_restart ... ok
+test empty_vault_summaries_returns_empty_array_and_rejects_bad_leader ... ok
+test wired_node115_recovered_modules_pass_positive_and_negative_controls ... ok
+test binaries ok: 96
+test binaries failed: 0
+test result: ok. 247 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.52s
+
+$ bash research/work-items/RE-012-i11361-vault-summaries/controls.sh
+control rebuild on every request: rejected
+control no two-hour window: rejected
+control refused build retried at the same count: rejected
