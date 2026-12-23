@@ -180,7 +180,14 @@ def generate(binary, out):
 
 
 def main(argv=None):
-    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+    # Identity, not tuple membership: `type(argv) in (list, tuple)`
+    # compares with ==, so a non-container class whose metaclass
+    # __eq__ answers True for list passes the gate and its
+    # __iter__ then spells the argv argparse consumes.
+    if argv is not None and ((type(argv) is not list
+                              and type(argv) is not tuple)
+                             or any(type(arg) is not str or not arg
+                                    for arg in argv)):
         raise ValueError("main requires an exact argv list of strings")
     if argv is not None:
         try:
