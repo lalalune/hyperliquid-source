@@ -53,6 +53,10 @@ def fail(message):
     # unchecked, so the record itself was malformed.
     if type(message) is not str:
         raise ValueError('fail requires exact str message')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('fail message must be UTF-8 text') from None
     raise ToolError(message)
 
 
