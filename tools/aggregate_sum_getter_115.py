@@ -36,6 +36,16 @@ is invisible except for one explicit wrap test.
 
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # MASK64 is the 64-bit wrapping width of the
+    # aggregate total: rebound, the sum truncated
+    # at a byte (or zero) instead of wrapping at
+    # 64 bits as the binary's paddq/addq do.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 
 def _exact_int(value, name):
     """Reject bool/non-integer operands aliasing a native field."""
@@ -74,6 +84,7 @@ def aggregate_sum(obj):
     """
     # Read count at its native signed 32-bit width, as the binary does:
     # a raw dword with the sign bit set is a non-positive count.
+    _pinned('MASK64', 18446744073709551615)
     _exact_shape(obj, dict, "aggregate object", {"count", "groups"})
     count = _s32(obj["count"])
     if count <= 0:
