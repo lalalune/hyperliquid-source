@@ -38,15 +38,15 @@ def _qword(name, value):
 def dispose_field(field):
     """field is ("short",) or ("heap", capacity). Returns the op."""
     if type(field) is not tuple or not field or type(field[0]) is not str:
-        raise ValueError("field is not a (kind, ...) tuple: %r" % (field,))
+        raise ValueError("field is not a (kind, ...) tuple")
     if field[0] == "short":
         if len(field) != 1:
-            raise ValueError("short field carries no capacity: %r" % (field,))
+            raise ValueError("short field carries no capacity")
         return "skip_short_field"
     if field[0] != "heap":
-        raise ValueError("unknown field kind %r" % (field[0],))
+        raise ValueError("unknown field kind")
     if len(field) != 2:
-        raise ValueError("heap field is a (kind, capacity) pair: %r" % (field,))
+        raise ValueError("heap field is a (kind, capacity) pair")
     capacity = _qword("capacity", field[1])
     return ("free_field", (capacity + 1) & MASK64)
 
@@ -68,7 +68,7 @@ def record_teardown(holder):
     elements = holder["elements"]
     buffer = holder["buffer"]
     if type(elements) is not list:
-        raise ValueError("elements is not a list: %r" % (elements,))
+        raise ValueError("elements is not a list")
     if buffer is None:
         if elements:
             raise ValueError("null buffer with a non-empty range")
@@ -76,7 +76,7 @@ def record_teardown(holder):
     ops = []
     for index, element in enumerate(elements):
         if type(element) is not list:
-            raise ValueError("record is not a list: %r" % (element,))
+            raise ValueError("record is not a list")
         if len(element) != 4:
             raise ValueError("each record holds exactly four fields")
         for field_index, field in enumerate(element):
