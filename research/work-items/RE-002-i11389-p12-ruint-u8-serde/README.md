@@ -21,8 +21,9 @@ and every relocation destination decodes to the same callee, GOT symbol or data 
 [offline.log](offline.log).
 
 `0x29fe120` (641 B) was registered meanwhile from another rebuild (`node115-i3922-sgsweep-29fe120`,
-RE-011-i3922-server-glue-unit-sweep); it is compared here but not registered or credited again.
-New windows here: `0x29fee40` and `0x2a00130`, 2,980 B.
+RE-011-i3922-server-glue-unit-sweep); it is compared here but not registered or credited again. `0x29fee40` (1,501 B) was likewise
+registered meanwhile as `node115-fp-i3922-block-overrides-29fee40` (RE-011-i3922-block-overrides-readers).
+New window here: `0x2a00130`, 1,479 B.
 
 ## Observations
 

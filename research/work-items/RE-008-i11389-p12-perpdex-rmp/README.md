@@ -6,6 +6,11 @@ the harness are never run. Worker vendored-crates-p12 (these functions were on t
 the code is first-party exchange state: FundingTracker is registered under risk and PerpDex under
 dex-registry, the components of their committed readers).
 
+Registry note (2026-12-23): the three FundingTracker windows `0x276ac10 0x44d98d0 0x5b00190` (1,386 B
+each) were registered meanwhile by `RE-002-node115-harness-rematch-map-writers` from its own rebuild. They
+are still compared here but no longer registered by this packet; it registers the six PerpDex windows
+(3,903 B).
+
 ## Observations (offline.log)
 
 - 9 complete .eh_frame FDEs equal 3 compiled harness bodies outside their own relocation fields
