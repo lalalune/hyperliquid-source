@@ -1,0 +1,56 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum ../../../artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  ../../../artifacts/node/115/hl-node
+
+$ tail -2 harness/Cargo.toml
+[profile.release.package.hl_hf_probe]
+codegen-units = 17
+
+$ (cd harness && bash setup.sh >/dev/null && CARGO_TARGET_DIR=$T/t17 RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 1m 08s
+
+$ for f in $T/t17/release/deps/hl_hf_probe-*cgu.*.rcgu.o; do nm -S --defined-only $f | grep bio3new; done
+0000000000000000 00000000000003b4 T _ZN7openssl3ssl3bio3new17h2663bbaa860aafeaE
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.00.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.01.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.02.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.03.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.04.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.05.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.06.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.07.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.08.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.09.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.10.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.11.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.12.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.13.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.14.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.15.rcgu.o: no symbols
+nm: /home/user/tmp/evm-rpc-p01/bio3/t17/release/deps/hl_hf_probe-d7216df11e9c8951.hl_hf_probe.fa77edaebc1b0b7-cgu.16.rcgu.o: no symbols
+
+($T = /home/user/tmp/evm-rpc-p01/bio3; same harness as RE-002-i3922-openssl-bio-new, built by that packet run)
+
+$ python3 match.py --generate $T/t17/release/deps --packet .
+0x14f9dd0 3552 3171 hyper 0.14.16 (node fork) _ZN5hyper5proto2h16encode7Encoder14encode_and_end17h915ab46ec85d5d50E {"callee-equal": 40, "data-equal": 39, "data-not-in-build": 1, "import-equal": 2, "location-equal": 1, "location-equal-below-crate": 13}
+0x2c947e0 30 24 core (rustc-1.95.0-sysroot) _ZN4core3ptr287drop_in_place$LT$core..result..Result$LT$core..result..Result$LT$http..response..Response$LT$hy {"callee-equal": 2}
+0x2c948f0 30 24 core (rustc-1.95.0-sysroot) _ZN4core3ptr287drop_in_place$LT$core..result..Result$LT$core..result..Result$LT$http..response..Response$LT$hy {"callee-equal": 2}
+3 windows, 3612 bytes, 3219 raw-equal bytes, 0 raw-equal windows, 2 distinct bodies, references {"callee-equal": 44, "data-equal": 39, "data-not-in-build": 1, "import-equal": 2, "location-equal": 1, "location-equal-below-crate": 13}
+
+CONTROL: the same matcher on the 16-unit build of the same harness ($T/t16)
+$ python3 match.py --generate $T/t16/release/deps --packet <copy of this packet>
+0 windows, 0 bytes, 0 raw-equal bytes, 0 raw-equal windows, 0 distinct bodies, references {}
+
+$ python3 match.py --packet .
+0x14f9dd0 3552 3171 hyper 0.14.16 (node fork) _ZN5hyper5proto2h16encode7Encoder14encode_and_end17h915ab46ec85d5d50E {"callee-equal": 40, "data-equal": 39, "data-not-in-build": 1, "import-equal": 2, "location-equal": 1, "location-equal-below-crate": 13}
+0x2c947e0 30 24 core (rustc-1.95.0-sysroot) _ZN4core3ptr287drop_in_place$LT$core..result..Result$LT$core..result..Result$LT$http..response..Response$LT$hy {"callee-equal": 2}
+0x2c948f0 30 24 core (rustc-1.95.0-sysroot) _ZN4core3ptr287drop_in_place$LT$core..result..Result$LT$core..result..Result$LT$http..response..Response$LT$hy {"callee-equal": 2}
+3 windows, 3612 bytes, 3219 raw-equal bytes, 0 raw-equal windows, 2 distinct bodies, references {"callee-equal": 44, "data-equal": 39, "data-not-in-build": 1, "import-equal": 2, "location-equal": 1, "location-equal-below-crate": 13}
+
+$ python3 tools/register_census_delta.py research/work-items/RE-002-i3922-hyper-fork-cg17-extras
+registered 3 windows from research/work-items/RE-002-i3922-hyper-fork-cg17-extras
+
+$ overlaps.py
+148568 windows 0 overlaps

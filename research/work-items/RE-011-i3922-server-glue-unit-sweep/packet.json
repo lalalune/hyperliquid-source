@@ -1,0 +1,52 @@
+{
+ "component": "evm-rpc",
+ "components": {
+  "0x173e530": "foundation",
+  "0x2f1f3c0": "foundation",
+  "0x2a32b00": "evm"
+ },
+ "matcher": "match.py",
+ "window_prefix": "node115-i3922-sgsweep-",
+ "owners": [
+  {
+   "crate": "core (rustc-1.95.0-sysroot)",
+   "license": "MIT OR Apache-2.0",
+   "dependency": "rust-core",
+   "symbol": "drop_in_place|Debug"
+  },
+  {
+   "first_crate": "hashbrown",
+   "crate": "hashbrown",
+   "license": "MIT OR Apache-2.0",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "serde_core",
+   "crate": "serde_core 1.0",
+   "license": "MIT OR Apache-2.0",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "ruint",
+   "crate": "ruint",
+   "license": "MIT",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  }
+ ],
+ "only": [
+  "0x173e530",
+  "0x22f9780",
+  "0x22fa120",
+  "0x2312740",
+  "0x2314960",
+  "0x267de70",
+  "0x29fe120",
+  "0x2a32520",
+  "0x2a32b00",
+  "0x2a330e0",
+  "0x2f1f3c0"
+ ]
+}
