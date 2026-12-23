@@ -78,6 +78,7 @@ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 name = "hx"
 version = "0.0.0"
 dependencies = [
+ "s112x11",
  "s22x2",
  "s28x19",
  "s29x17",
@@ -99,6 +100,11 @@ dependencies = [
  "s46x6",
  "s47x7",
  "s48x6",
+ "s54x7",
+ "s67x16",
+ "s68x23",
+ "s75x10",
+ "s75x16",
  "tikv-jemallocator",
 ]
 
@@ -193,6 +199,16 @@ dependencies = [
  "byteorder",
  "rmp",
  "serde",
+]
+
+[[package]]
+name = "s112x11"
+version = "0.0.0"
+dependencies = [
+ "base",
+ "rmp-serde",
+ "serde",
+ "vals",
 ]
 
 [[package]]
@@ -397,6 +413,56 @@ dependencies = [
 
 [[package]]
 name = "s48x6"
+version = "0.0.0"
+dependencies = [
+ "base",
+ "rmp-serde",
+ "serde",
+ "vals",
+]
+
+[[package]]
+name = "s54x7"
+version = "0.0.0"
+dependencies = [
+ "base",
+ "rmp-serde",
+ "serde",
+ "vals",
+]
+
+[[package]]
+name = "s67x16"
+version = "0.0.0"
+dependencies = [
+ "base",
+ "rmp-serde",
+ "serde",
+ "vals",
+]
+
+[[package]]
+name = "s68x23"
+version = "0.0.0"
+dependencies = [
+ "base",
+ "rmp-serde",
+ "serde",
+ "vals",
+]
+
+[[package]]
+name = "s75x10"
+version = "0.0.0"
+dependencies = [
+ "base",
+ "rmp-serde",
+ "serde",
+ "vals",
+]
+
+[[package]]
+name = "s75x16"
 version = "0.0.0"
 dependencies = [
  "base",
