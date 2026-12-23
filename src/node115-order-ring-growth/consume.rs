@@ -91,3 +91,53 @@ mod tests {
         }
     }
 }
+
+/// Inputs shared by the level's cache and ring checks at 0x518e690.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Threshold {
+    pub limit: u64,
+    pub offset: u64,
+}
+
+impl Threshold {
+    /// RSI points at the twelve context bytes. XMM0 supplies the scale input.
+    pub fn from_context(context: [u8; 12], input: f64) -> Self {
+        let scaled = input * 1000.0;
+        // For positive finite values the helper biases by the predecessor
+        // of 0.5 before truncation. Negative outputs are clamped to zero.
+        // Nonfinite values are rejected *after* multiplication.
+        let offset = if scaled.is_finite() && scaled > 0.0 {
+            (scaled + 0.5_f64.next_down()) as u64
+        } else {
+            0
+        };
+        Self {
+            limit: projected_value(context),
+            offset,
+        }
+    }
+
+    pub fn pop(
+        self,
+        rows: &[Row],
+        head: &mut usize,
+        length: &mut usize,
+    ) -> Result<Option<[u8; 12]>, AppendError> {
+        pop_ready(rows, head, length, self.limit, self.offset)
+    }
+}
+
+#[test]
+fn context_pop_at_half_step() {
+    let mut context = [0; 12];
+    context[..4].copy_from_slice(&((1970u32 << 13) | 16).to_le_bytes());
+    let (mut head, mut length) = (0, 1);
+    let rows = [[0; 32]];
+    let mut pop = |x| {
+        Threshold::from_context(context, x)
+            .pop(&rows, &mut head, &mut length)
+            .unwrap()
+    };
+    assert_eq!(pop(0.0005), None);
+    assert_eq!(pop(0.0005_f64.next_down()), Some([0; 12]));
+}
