@@ -62,6 +62,58 @@ FIXED = {
 CALLS = {0x5a6c0aa: BOX_CLONE, 0x5a077e1: STEP_B, 0x5a05fc9: STEP_A}
 ASSERT_CALL_B = 0x5a06e73  # call [rip+...] -> 0x64e1e68
 
+def _pinned(name, expected):
+    # SHA256 pins the captured node #115 image bind
+    # spells, BUILD the counter construction,
+    # BOX_CLONE the box whose +0x28 height seeds
+    # the counter, WRAPPER_A/WRAPPER_B and STEP_A/
+    # STEP_B the tag-2 wrappers and their steps,
+    # ASSERT_SLOT/ASSERT_CALL_B the assert slot
+    # call, FIXED the pinned instruction bytes and
+    # CALLS the box-clone/step call targets:
+    # rebound or mutated in place, another image,
+    # entry, extent or byte was bound as the
+    # counter-start/compare-order invariant. (FIXED
+    # and CALLS are plain mutable dicts; the names
+    # were not checked either.)
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('BUILD', 0x5a6bfb0)
+    _pinned('BOX_CLONE', 0x548ce30)
+    _pinned('WRAPPER_A', 0x5a04e40)
+    _pinned('WRAPPER_B', 0x5a06600)
+    _pinned('STEP_A', 0x5a07ec0)
+    _pinned('STEP_B', 0x5a08720)
+    _pinned('ASSERT_SLOT', 0x64e1e68)
+    _pinned('FIXED', {94814378: 'e8810da2ff',
+ 94814383: '4989c6',
+ 94814386: '4c8b7828',
+ 94814390: 'bf18000000',
+ 94814413: '48c70001000000',
+ 94814420: '48c7400801000000',
+ 94814428: '4c897810',
+ 94400030: '488b4728',
+ 94400042: '41833f02',
+ 94400046: '754e',
+ 94400055: 'f048ff4110',
+ 94400067: '488b4910',
+ 94400079: '4839c8',
+ 94400082: '0f8481090000',
+ 94402529: 'e83a0f0000',
+ 94393830: '488b4028',
+ 94393857: 'f048ff4110',
+ 94393870: '488b4910',
+ 94393882: '4839c8',
+ 94396361: 'e8f21e0000'})
+    _pinned('CALLS', {94814378: 88657456, 94402529: 94406432, 94396361: 94404288})
+    _pinned('ASSERT_CALL_B', 0x5a06e73)
+
+
+
 def _bytes_like(value, name):
     # A native byte buffer: str/list spellings never alias. No
     # copy: the image is ~106 MB, so return the buffer itself
@@ -98,6 +150,7 @@ def _bounded(value, name):
 
 def height_stores(data, lo, hi):
     """8-byte `mov [base+0x28], reg` (REX.W 89 /r, mod=01, disp8 0x28) with a non-stack base."""
+    _pinned_constants()
     data = _bytes_like(data, "binary image")
     lo = _bounded(lo, "range start")
     hi = _bounded(hi, "range end")
@@ -116,6 +169,7 @@ def height_stores(data, lo, hi):
 
 
 def bind(data, fdes):
+    _pinned_constants()
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
     # Every extent record must spell start/end exactly: a
@@ -195,6 +249,7 @@ def bind(data, fdes):
 
 
 def render(result):
+    _pinned_constants()
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
@@ -227,6 +282,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    _pinned_constants()
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
@@ -240,6 +296,7 @@ def generate(binary=TARGET, output=PACKET):
 
 
 def main(argv=None):
+    _pinned_constants()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
