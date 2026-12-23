@@ -275,12 +275,18 @@ def invoker(out, config_options, id_string, name_string, dest, create_host,
             _exact(selector_zero, "selector byte", 0xFF)
             if dispose_fn is not None and not callable(dispose_fn):
                 raise ValueError("dispose_fn must be callable or None")
-        if slot is not None and slot.control is not None:
+        if slot is not None:
+            # Reset zeroes both words unconditionally; only the
+            # release is conditional on a non-null control block
+            # (as in the sibling SystemClock/SliceTransform models).
+            # Gating the zeroing on control left a stale obj pointer
+            # in a slot whose control was already null.
             control = slot.control
             slot.obj = None
             slot.control = None
-            control.release(selector_zero,
-                            dispose_fn or (lambda cb: None))
+            if control is not None:
+                control.release(selector_zero,
+                                dispose_fn or (lambda cb: None))
         out.code, out.subcode, out.state = 0, 0, None
         return out
     if not callable(create_host):
