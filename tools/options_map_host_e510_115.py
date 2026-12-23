@@ -36,6 +36,14 @@ GATE_FAIL = "name-gate-fail"
 PROCEED = "proceed"
 
 
+def _byte(value, name):
+    # Status::code_ is a 1-byte field (cmpb $0x0 at 0x609e637, movzbl at
+    # 0x609e819 and 0x609e8a0): exact integer only, masked to low 8 bits.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFF
+
+
 def parse_kv_text(text):
     """The map parser 0x60c1190. Returns (status_code, entries, message).
 
@@ -43,7 +51,7 @@ def parse_kv_text(text):
     are reported then.
     """
     code, message, entries = parse(text)
-    return code, {} if code else entries, message
+    return code, {} if _byte(code, "status code") != OK else entries, message
 
 
 def id_configure_helper(name, object_id, caller_map, default_name=""):
@@ -62,7 +70,7 @@ def id_configure_helper(name, object_id, caller_map, default_name=""):
     if "=" not in name:
         return OK, name, caller_map
     status, parsed, _msg = parse_kv_text(name)
-    if status != OK:
+    if _byte(status, "status code") != OK:
         return OK, name, {}
     caller_map.update(parsed)
     if "id" not in caller_map:
@@ -287,7 +295,7 @@ def configure_host(name, opts, obj, caller_map,
     status, out_name, caller_map = id_configure_helper(
         name, obj["id"], caller_map, default_name)
     # 0x609e637: cmpb $0x0, (%rbx) checks the low Status code byte.
-    if (status & 0xFF) != OK:
+    if _byte(status, "id-helper status") != OK:
         return status, out_name, caller_map, "id-helper error"
     if not name_gate(out_name, obj["name"], obj.get("nickname"),
                      obj.get("slot16_override")):
@@ -295,11 +303,11 @@ def configure_host(name, opts, obj, caller_map,
     opts_copy = copy_config(opts)
     status, text = serialize(opts_copy)
     # 0x609e819..0x609e828: movzbl 0x70(%rsp), %ebp; test %bpl, %bpl.
-    if (status & 0xFF) != OK:
+    if _byte(status, "serialize status") != OK:
         return status, out_name, caller_map, "serialize error"
     status, entries, _message = parse(text)
     # 0x609e8a0..0x609e8af: movzbl 0x60(%rsp), %ebp; test %bpl, %bpl.
-    if (status & 0xFF) != OK:
+    if _byte(status, "parse status") != OK:
         return status, out_name, caller_map, "parse error"
     merged, _inserted = merge_maps(caller_map, entries)
     return OK, out_name, merged, PROCEED
