@@ -89,12 +89,12 @@ class Slice20EqualTests(unittest.TestCase):
             for bit in range(8):
                 b = bytearray(a)
                 b[offset] ^= 1 << bit
-                self.assertEqual(subject.lane_mask(a, b), 0xffff ^ (1 << (offset % 16)))
+                self.assertEqual(subject.lane_mask(a, bytes(b)), 0xffff ^ (1 << (offset % 16)))
         # Differing head/tail bytes sharing a lane cannot cancel.
         b = bytearray(a)
         b[0] ^= 1
         b[16] ^= 1
-        self.assertEqual(subject.lane_mask(a, b), 0xfffe)
+        self.assertEqual(subject.lane_mask(a, bytes(b)), 0xfffe)
 
     def test_loop_counter_carry_boundaries(self):
         for v in self.record['counter_boundary_vectors']:
@@ -120,6 +120,32 @@ class Slice20EqualTests(unittest.TestCase):
             self.assertEqual(subject.instruction_relation(a, a + [block]), 0)
         with self.assertRaisesRegex(ValueError, '20-byte'):
             subject.sequence_equal([b'short'], [b'short'])
+
+    def test_records_must_be_exact_bytes_in_exact_lists(self):
+        block = bytes(range(20))
+
+        class Record(bytes):
+            pass
+
+        class Rows(list):
+            pass
+
+        for bad in (['a' * 20], [list(range(20))], [bytearray(block)],
+                    [Record(block)], Rows([block]), (block,), block, 'x'):
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaisesRegex(ValueError, '20-byte'):
+                    subject.sequence_equal(bad, [block])
+                with self.assertRaisesRegex(ValueError, '20-byte'):
+                    subject.instruction_relation(bad, [])
+        for bad in ('a' * 20, list(range(20)), bytearray(block), Record(block)):
+            with self.subTest(bad=type(bad).__name__):
+                with self.assertRaisesRegex(ValueError, '20-byte'):
+                    subject.lane_mask(bad, block)
+                with self.assertRaisesRegex(ValueError, '20-byte'):
+                    subject.lane_mask(block, bad)
+        self.assertEqual(subject.sequence_equal([block], [block]), 1)
+        self.assertEqual(subject.instruction_relation([block], [block]), 1)
+        self.assertEqual(subject.lane_mask(block, block), 0xffff)
 
     def test_readme_counts_match_json_and_all_generated_text(self):
         text = (subject.PACKET / 'README.md').read_text()
