@@ -3,7 +3,7 @@
 - **Component**: `storage` (issue 3910); unwind records are tracked across components in issue 11364.
 - **Target**: Linux x86-64 `hl-node` #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - **Toolchain**: `rustc 1.95.0 (59807616e 2026-04-14)` on x86-64 Linux, through the build helpers of [unwind-sweep-w1](../RE-002-i11364-unwind-sweep-w1/README.md).
-- **Claim**: **partial**. 200 storage windows that had no unwind verdict in any committed ledger now have one: 185 `equal`, 15 `padding`. No byte window and no gate changes.
+- **Claim**: **partial**. 225 storage windows get a better unwind verdict than any committed ledger gives: 210 `equal` (8 of them upgraded from `padding`), 15 `padding`. No byte window and no gate changes.
 - **Static only**: the #115 binary is parsed and never executed. Compiled objects are never linked or run.
 
 ## Question
@@ -25,12 +25,12 @@ verdict or get a better one.
 
 | Verdict | Windows | FDE bytes | LSDA bytes | First-party | Dependency-tagged |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `equal` | 185 | 13,612 | 6,861 | 48 | 137 (rust-core 71, rust-alloc 35, vendored 30, rust-std 1) |
+| `equal` (202 open, 8 improved) | 210 | 15,892 | 8,285 | 65 | 145 (rust-core 79, rust-alloc 35, vendored 30, rust-std 1) |
 | `padding` (equal except end-of-object `DW_CFA_nop`) | 15 | 1,148 | 1,210 | 9 | 6 |
 
-138 harness runs were recorded in three passes (`harnesses.tsv`; 83 yielded functions): 48 standalone `.rs`,
-51 Cargo crates, and 39 packet `build.sh` runs (32 scripts, 7 retried). The 57 first-party windows with a verdict
-cover 39,753 code bytes; the 9 first-party `padding` windows are `0x26990d0`, `0x38dc850`, `0x3916360`, `0x3916520`,
+140 harness runs were recorded in four passes (`harnesses.tsv`): 48 standalone `.rs`, 51 Cargo crates,
+39 packet `build.sh` runs (32 scripts, 7 retried) and 2 `jem_shim` recipes. The 74 first-party windows with a verdict
+cover 52,169 code bytes; the 9 first-party `padding` windows are `0x26990d0`, `0x38dc850`, `0x3916360`, `0x3916520`,
 `0x3d4acf0`, `0x3d4b410`, `0x44681e0`, `0x57c42d0` and `0x5b57860`.
 
 - Pass 2 points windows that [relocations-wave4](../RE-009-i3910-storage-relocations-wave4/README.md) re-placed at the
@@ -44,14 +44,16 @@ cover 39,753 code bytes; the 9 first-party `padding` windows are `0x26990d0`, `0
   [checkpoint-consumers](../RE-009-i3910-checkpoint-consumers/README.md) no longer ran: they pinned an older
   `src/node115-db/checkpoint-hash/Cargo.lock`. With the pin updated, both rebuilds bind all of their 6 windows by
   code equality, and their unwind records are equal.
+- Pass 4 (`--jem-shim`) rebuilds [snapshot-drops-wave2](../RE-009-i3910-storage-snapshot-drops-wave2/README.md) and
+  [key-builders-wave1](../RE-009-i3910-storage-key-builders-wave1/README.md), whose `rebuild.py` removes its build
+  folder, with the two `rustc` commands it records (crate name and codegen units read from the script).
 
 ## Observations, inferences, unknowns
 
-- Observation: after three passes 76 storage windows still have no `equal` verdict (`offline.log`, `--open`).
-  The largest owners are snapshot-drops-wave2 (12) and key-builders-wave1 (5), whose `rebuild.py` builds with a
-  `jem_shim` rlib in a temporary folder; a-snapshot-vectors (8); relocations-wave2 (7, placed bodies with no pinned
-  upstream source). Five scripts still fail here: home-scan, archive-number, owned-open (exit 1 or 2 with no
-  message), point-output (manifest path under `work/` missing) and slot-tree (needs a crate missing from the offline registry).
+- Observation: after four passes 52 storage windows still have no `equal` verdict (`offline.log`, `--open`).
+  relocations-wave2 holds 7 (placed bodies with no pinned upstream source); no other packet holds more than 3.
+  Five scripts still fail here: home-scan, archive-number, owned-open (exit 1 or 2 with no message), point-output
+  (manifest path under `work/` missing) and slot-tree (needs a crate missing from the offline registry).
 - Inference: the remaining first-party windows need their own rebuild recipes (custom `rustc` flags or patched
   sources) to run through `tools/unwind_compare_115.py`. The generic sweep sets `RUSTFLAGS`, which overrides packet
   `.cargo/config` flags, so those builds do not bind. That gives no false positives, only missing bindings.
@@ -67,4 +69,4 @@ UNWIND_SWEEP_WORK=/path/to/scratch python3 -B $P/verify.py --report
 python3 tools/run_tests.py --only tests/test_unwind_sweep_storage_3910_115.py
 ```
 
-`verify.py` without options rechecks the 200 rows and 6 negative controls without a compiler.
+`verify.py` without options rechecks the 225 rows and 6 negative controls without a compiler.
