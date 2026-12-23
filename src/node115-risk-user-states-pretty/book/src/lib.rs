@@ -511,3 +511,30 @@ pub fn write_prio_map(v: &L1Map<u64, prio::PriorityKey>) -> String {
 pub fn write_prio_company(v: &prio::PrioCompanion) -> String {
     serde_json::to_string_pretty(v).unwrap()
 }
+
+pub mod stk {
+    //! Staking row (node 115 0x4222950, keys c, m, e; c at +0, m at +8, e at +0x10), the element of
+    //! a sequence written by the staking writer 0x4223ef0 (through the entry 0x466aac0 and the
+    //! collect_seq 0x4622c10). c and m go through one shared entry (0x46505b0, u64 written through
+    //! the out-of-line itoa formatter), e in place through the argument-promoted serialize_u64
+    //! 0x4504e20. Only the keys, offsets and callee kinds are observed: the names StakeRow and Epoch,
+    //! the Px type of c and m, and the companion StkCompany (a second u64 newtype and a second
+    //! StakeRow user) are stand-ins.
+    use serde::Serialize;
+    #[derive(Serialize, Clone, Copy)]
+    pub struct Epoch(pub u64);
+    #[derive(Serialize, Clone, Copy)]
+    pub struct Epoch2(pub u64);
+    #[derive(Serialize)]
+    pub struct StakeRow { pub c: seqmap::Px, pub m: seqmap::Px, pub e: Epoch }
+    #[derive(Serialize)]
+    pub struct StkCompany { pub a: Epoch2, pub b: Epoch2, pub r: StakeRow }
+}
+#[inline(never)]
+pub fn write_stake_rows(v: &Vec<stk::StakeRow>) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
+#[inline(never)]
+pub fn write_stk_company(v: &stk::StkCompany) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
