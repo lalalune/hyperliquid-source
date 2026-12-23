@@ -1,0 +1,34 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-sol-transfer-encode-432bb90",
+   "label": "alloy-sol-types (1.7.3) _ZN15alloy_sol_types5types8function7SolCall10abi_encode",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "dependency_identity": "vendored-crates:alloy-sol-types",
+   "target": "node115",
+   "start": 70433680,
+   "end": 70434083,
+   "target_body_sha256": "399ee83a086c4db467aa46e78ac72e853854aa688896a569665fc8c6cd8514fc",
+   "source": {
+    "path": "research/work-items/RE-002-i11389-erc20-transfer-encode/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 403,
+    "body_sha256": "5fd918ebafe10a9c79e3c9495f9d1afd7ff4ed071872a283db206ea2115af1b5"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build of unmodified alloy-sol-types 1.7.3 / alloy-sol-macro 1.7.3 with alloy-primitives 1.7.3 and ruint 1.21.1; the sol! ERC-20 transfer(address,uint256) declaration is written in the harness (selector 0xa9059cbb is observed in the target); two callers of abi_encode keep it out of line",
+   "evidence": "research/work-items/RE-002-i11389-erc20-transfer-encode/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11389-erc20-transfer-encode/records.json",
+    "pointer": [
+     "models",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
