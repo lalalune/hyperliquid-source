@@ -119,6 +119,39 @@ class BridgeCallerSourceFields115Tests(unittest.TestCase):
 
 
 
+class TamperedPinnedConstantsTests(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2115(self):
+        # A rebound TARGET_SHA256 spelled another binary as
+        # the node115 target; TAG4/TAG5_SPANS=() returned no
+        # source-span evidence beside the caller claims; a
+        # rebound OUTER_HELPER named another relocation
+        # target as the outer bridge helper. The pin is
+        # checked before the binary is read.
+        saved = (T.TARGET_SHA256, T.TAG4_SPANS, T.TAG5_SPANS,
+                 T.OUTER_HELPER)
+        fields = ('TARGET_SHA256', 'TAG4_SPANS', 'TAG5_SPANS',
+                  'OUTER_HELPER')
+        try:
+            for field, bad in (('TARGET_SHA256', '0' * 64),
+                               ('TAG4_SPANS', ()),
+                               ('TAG5_SPANS', ()),
+                               ('OUTER_HELPER', 0)):
+                setattr(T, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        T.collect(Path('/nonexistent'))
+                finally:
+                    setattr(T, field, saved[fields.index(field)])
+        finally:
+            (T.TARGET_SHA256, T.TAG4_SPANS, T.TAG5_SPANS,
+             T.OUTER_HELPER) = saved
+        # Intact constants keep the original outcome: the
+        # missing binary is what refuses, not the pin.
+        with self.assertRaises(OSError):
+            T.collect(Path('/nonexistent'))
+
+
 class DeletedModuleFieldTests(unittest.TestCase):
     def test_deleted_module_fields_refused(self):
         cases = [('require', lambda: T.section_by_name([], 'x')), ('struct', lambda: T.relative_relocations(b'', [])), ('hashlib', lambda: T.write_packet({}, Path('/tmp'))), ('json', lambda: T.write_packet({}, Path('/tmp'))), ('Cs', lambda: T.collect(Path('/nonexistent'))), ('sections', lambda: T.collect(Path('/nonexistent'))), ('TARGET_SIZE', lambda: T.collect(Path('/nonexistent'))), ('CAPSTONE_VERSION', lambda: T.collect(Path('/nonexistent')))]
