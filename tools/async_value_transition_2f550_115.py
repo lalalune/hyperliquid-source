@@ -85,6 +85,18 @@ GUARD_MESSAGE_COMPLETION = "`async fn` resumed after completion"
 GUARD_MESSAGE_PANICKING = "`async fn` resumed after panicking"
 
 
+
+def _pinned(name, expected):
+    # HELPER/CLEANUP_SLOT are the helper and slot-
+    # drop addresses, ARC_DTOR_FLAG_*/RELEASE the
+    # destructor/release targets and GLOBAL_CELL/
+    # GUARD_*/GUARD_MESSAGE_* the resume-guard
+    # identity: rebound, an effect spelled callee 0
+    # or an unwind carried an empty message.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 def _read(value, name, mask):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -106,6 +118,7 @@ class Env:
 
 
 def _guard_unwind(events, guard, message):
+    _pinned('GLOBAL_CELL', 105611568)
     events.append("guard %#x called with global cell %#x"
                   % (guard, GLOBAL_CELL))
     return ("unwind", message)
@@ -125,6 +138,9 @@ def _drop_slot(env, events, on_drop, *, unwinding):
     # 0x5a2f5b1 inline, or 0x5a55e74 with slot = env + 0x10.
     if _read(env.tag, "tag", 0xFF) != 3:
         return
+    _pinned('ARC_DTOR_FLAG_SET', 97422752)
+    _pinned('ARC_DTOR_FLAG_CLEAR', 97421008)
+    _pinned('RELEASE', 94708880)
     dtor = (ARC_DTOR_FLAG_SET if _read(env.flag, "flag", 0xFF)
             else ARC_DTOR_FLAG_CLEAR)
     env.arc_count = (_read(env.arc_count, "arc_count",
@@ -156,6 +172,7 @@ def _poison(env, events):
 
 
 def _helper_arm(env, helper, arg, events, on_drop):
+    _pinned('HELPER', 94566240)
     events.append("helper %#x called with env +0x10 and the "
                   "forwarded second argument" % HELPER)
     try:
@@ -163,6 +180,7 @@ def _helper_arm(env, helper, arg, events, on_drop):
     except (CleanupPanic, HelperCleanupPanic):
         raise
     except Exception:
+        _pinned('CLEANUP_SLOT', 94723696)
         events.append("drop slot +0x10 via %#x" % CLEANUP_SLOT)
         _cleanup(events, 0x5A2F65B,
                  lambda: _drop_slot(env, events, on_drop, unwinding=True))
@@ -227,9 +245,13 @@ def transition(env, helper, arg, events, *, on_drop=None):
     if state == 3:
         return _helper_arm(env, helper, arg, events, on_drop)
     if state == 1:
+        _pinned('GUARD_COMPLETION', 23600736)
+        _pinned('GUARD_MESSAGE_COMPLETION', '`async fn` resumed after completion')
         return _guard_unwind(events, GUARD_COMPLETION,
                              GUARD_MESSAGE_COMPLETION)
     if state == 2:
+        _pinned('GUARD_PANICKING', 23600768)
+        _pinned('GUARD_MESSAGE_PANICKING', '`async fn` resumed after panicking')
         return _guard_unwind(events, GUARD_PANICKING,
                              GUARD_MESSAGE_PANICKING)
     raise ValueError("state byte %#x not modelled" % state)
