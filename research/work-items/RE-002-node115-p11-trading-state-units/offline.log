@@ -1,0 +1,63 @@
+offline log: commands and outputs for research/work-items/RE-002-node115-p11-trading-state-units (node #115 a6e2897c...5301). No captured code was run.
+== scratch sweep (helper scripts outside the repo): the harness built at N codegen units (copy at another path: 2 3 4 6 8 12; repository path: 2 3 6), uncompared part-11 functions >=85% equal outside relocations (FULL = all equal), registry state of 2026-12-23 ~09:40 UTC
+-- copy at another path
+  CGU 2
+  0x260ef80 385 385 FULL x86_64-unknown-linux-gnu _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17ha0
+  CGU 3
+  0x2594b90 322 320  x86_64-unknown-linux-gnu _ZN10serde_core3ser12SerializeMap15serialize_entry17h2709e1b35143a8d1E
+  0x25d6fa0 334 334 FULL x86_64-unknown-linux-gnu _ZN22trading_state_encoders4exch1_95_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..exch..L
+  0x2607eb0 1388 1376  x86_64-unknown-linux-gnu _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeSeq$GT$17serialize_element17h86ffc
+  0x260cee0 1975 1975 FULL x86_64-unknown-linux-gnu _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h361d
+  0x260d6a0 307 306  x86_64-unknown-linux-gnu _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hf23d
+  0x466ac30 322 320  x86_64-unknown-linux-gnu _ZN10serde_core3ser12SerializeMap15serialize_entry17h2709e1b35143a8d1E
+  0x5085f80 322 320  x86_64-unknown-linux-gnu _ZN10serde_core3ser12SerializeMap15serialize_entry17h2709e1b35143a8d1E
+  0x510d930 1388 1376  x86_64-unknown-linux-gnu _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeSeq$GT$17serialize_element17h86ffc
+  CGU 4
+  CGU 6
+  0x2594b90 322 320  x86_64-unknown-linux-gnu _ZN10serde_core3ser12SerializeMap15serialize_entry17h4cce3a78c5a91d52E
+  0x25bd040 605 605 FULL x86_64-unknown-linux-gnu _ZN10serde_core3ser5impls106_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloc..collections..btree..set..BTreeSe
+  0x2607eb0 1388 1376  x86_64-unknown-linux-gnu _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeSeq$GT$17serialize_element17h8dc73
+  0x466ac30 322 320  x86_64-unknown-linux-gnu _ZN10serde_core3ser12SerializeMap15serialize_entry17h4cce3a78c5a91d52E
+  0x5085f80 322 320  x86_64-unknown-linux-gnu _ZN10serde_core3ser12SerializeMap15serialize_entry17h4cce3a78c5a91d52E
+  0x510d930 1388 1376  x86_64-unknown-linux-gnu _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeSeq$GT$17serialize_element17h8dc73
+  CGU 8
+  0x2594b90 322 320  x86_64-unknown-linux-gnu _ZN10serde_core3ser12SerializeMap15serialize_entry17hd0c4191d57091a51E
+  0x2607eb0 1388 1376  x86_64-unknown-linux-gnu _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeSeq$GT$17serialize_element17h63df3
+  0x466ac30 322 320  x86_64-unknown-linux-gnu _ZN10serde_core3ser12SerializeMap15serialize_entry17hd0c4191d57091a51E
+  0x5085f80 322 320  x86_64-unknown-linux-gnu _ZN10serde_core3ser12SerializeMap15serialize_entry17hd0c4191d57091a51E
+  0x510d930 1388 1376  x86_64-unknown-linux-gnu _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeSeq$GT$17serialize_element17h63df3
+  CGU 12
+  0x2594b90 322 320  x86_64-unknown-linux-gnu _ZN10serde_core3ser12SerializeMap15serialize_entry17hfee851f35a46e262E
+  0x2607eb0 1388 1376  x86_64-unknown-linux-gnu _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeSeq$GT$17serialize_element17hb1593
+  0x466ac30 322 320  x86_64-unknown-linux-gnu _ZN10serde_core3ser12SerializeMap15serialize_entry17hfee851f35a46e262E
+  0x5085f80 322 320  x86_64-unknown-linux-gnu _ZN10serde_core3ser12SerializeMap15serialize_entry17hfee851f35a46e262E
+  0x510d930 1388 1376  x86_64-unknown-linux-gnu _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeSeq$GT$17serialize_element17hb1593
+-- repository path (FULL only)
+  CGU 2 rc=0
+  0x260ef80 385 385 FULL x86_64-unknown-linux-gnu _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core
+  CGU 3 rc=0
+  0x25d6fa0 334 334 FULL x86_64-unknown-linux-gnu _ZN22trading_state_encoders4exch1_95_$LT$impl$u20$serde_core..ser..Seria
+  0x260cee0 1975 1975 FULL x86_64-unknown-linux-gnu _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core
+  CGU 6 rc=0
+  0x25bd040 605 605 FULL x86_64-unknown-linux-gnu _ZN10serde_core3ser5impls106_$LT$impl$u20$serde_core..ser..Serialize$u20
+  later on origin/main: 0x260ef80 and 0x25bd040 are registered by RE-001-node115-unit-sweep (same bodies); 0x25d6fa0 is a harness first-party impl; 0x260cee0 remains
+== bash research/work-items/RE-002-node115-p11-trading-state-units/build.sh $TMPDIR/tsu3 3   (tail)
+    Finished `release` profile [optimized] target(s) in 2m 48s
+== EXTRA_RUSTFLAGS="-C symbol-mangling-version=v0" bash research/work-items/RE-002-node115-p11-trading-state-units/build.sh $TMPDIR/tsu3v 3   (tail)
+    Finished `release` profile [optimized] target(s) in 2m 48s
+== (cd research/work-items/RE-002-node115-p11-trading-state-units && python3 -B census.py --write $TMPDIR/tsu3/x86_64-unknown-linux-gnu/release/deps)
+('foundation', 'vendored-crates') 1 1975
+windows 1 bytes 1975 {'already registered': 3091}
+== (cd research/work-items/RE-002-node115-p11-trading-state-units && python3 -B census.py --names $TMPDIR/tsu3v/x86_64-unknown-linux-gnu/release/deps)
+named 1 of 1
+== (cd research/work-items/RE-002-node115-p11-trading-state-units && python3 -B census.py --register)
+registered research/byte-windows/vendored-crates-p11-trading-state-units.json 1 windows
+== python3 -B research/work-items/RE-002-node115-p11-trading-state-units/census.py --verify --rebuild $TMPDIR/tsu3/x86_64-unknown-linux-gnu/release/deps
+verified 1 windows 1975 bytes 1777 raw-equal
+== python3 -B research/work-items/RE-002-node115-p11-trading-state-units/census.py --verify
+verified 1 windows 1975 bytes 1777 raw-equal
+== python3 -B -m unittest tests/test_vendored_p11_trading_state_units_115.py
+Ran 5 tests in 0.339s
+
+OK
+== overlaps.py, lines naming node115-p11-tsu or 0x260cee0 (empty = none)
