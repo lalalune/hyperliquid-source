@@ -21,7 +21,7 @@ class OutputConstructor(unittest.TestCase):
         value = bytearray(self.data)
         pos = self.image.offset(va, len(replacement))
         value[pos:pos+len(replacement)] = replacement
-        return output.Image(value, authenticate=False)
+        return output.Image(bytes(value), authenticate=False)
 
     def test_exact_target_and_complete_extents(self):
         self.assertEqual(output.sha(self.data), output.DIGEST)
@@ -129,7 +129,7 @@ class OutputConstructor(unittest.TestCase):
         data = bytearray(self.data)
         pos = rels[0]['record_offset']+16
         struct.pack_into('<q',data,pos,output.PRIMARY+1)
-        corrupt = output.Image(data,authenticate=False)
+        corrupt = output.Image(bytes(data),authenticate=False)
         changed_rel = next(r for r in corrupt.relocations() if r['slot']==0x64ebcb8)
         self.assertNotEqual(changed_rel['addend'],output.PRIMARY)
 

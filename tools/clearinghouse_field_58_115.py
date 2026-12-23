@@ -181,7 +181,7 @@ def _refuse_surrogate_text(value, active=()):
             raise ValueError('render requires UTF-8 text') from None
     elif type(value) in (dict, list, tuple):
         if id(value) in active:
-            raise ValueError('render requires acyclic values')
+            raise ValueError('render requires acyclic values (cycle detected)')
         active = active + (id(value),)
         items = value.items() if type(value) is dict else enumerate(value)
         for key, item in items:

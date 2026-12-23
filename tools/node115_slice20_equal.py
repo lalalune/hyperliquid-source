@@ -261,7 +261,7 @@ def _require_fields(obj, *names):
 class Image:
     def __init__(self, data):
         self.data = data
-        self.sections = sections(data)
+        self.sections = sections(data[:] if type(data) is mmap.mmap else data)
 
     def read(self, address, size):
         _require_fields(self, "data", "sections")

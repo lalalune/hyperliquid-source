@@ -256,10 +256,8 @@ def render(result):
     # keys: json.dumps alone would render a dict subclass, a list
     # or a bare string as a packet, and silently coerce int/bool
     # keys to strings ("1"/"true") that no bind() result carries.
-    if type(result) is not dict:
+    if type(result) is not dict or any(type(key) is not str for key in result):
         raise ValueError('render requires an exact dict result with exact str keys')
-    if type(result) is not dict:
-        raise ValueError('render requires an exact dict result')
 
     def check(value, active=()):
         # Only the top-level dict was exact-checked, so fabricated

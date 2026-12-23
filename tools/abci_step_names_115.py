@@ -447,7 +447,24 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
-    def check(value, active=()):
+    # The #115 host uses 23 binary64 entries, a fallback, a divisor
+    # and five per-tag constants. No other fields carry floats.
+    tag0 = (0.15,) + (0.08,) * 8 + (0.15,) * 8 + (0.08,) * 5 + (0.15,)
+    measured = {('host', 'tag0', 'table', i): v for i, v in enumerate(tag0)}
+    measured.update({
+        ('host', 'post_select', 'divisor'): 10.0,
+        ('host', 'post_select', 'equal_or_unordered_result'): 0.0,
+        ('host', 'tag0', 'fallback'): 0.08,
+        ('host', 'tag_constants', '1', 'value'): 0.03,
+        ('host', 'tag_constants', '2', 'value'): 0.32,
+        ('host', 'tag_constants', '3', 'value'): 0.05,
+        ('host', 'tag_constants', '4', 'value'): 0.01,
+        ('host', 'tag_constants', '5', 'value'): 0.01,
+    })
+
+    def check(value, active=(), path=()):
+        if type(value) is float and measured.get(path) == value:
+            return
         if type(value) in (str, int, bool, type(None)):
             return
         if type(value) is list:
@@ -459,8 +476,8 @@ def render(result):
             # still renders in each place it appears.
             if id(value) in active:
                 raise ValueError('render requires acyclic exact evidence values')
-            for item in value:
-                check(item, active + (id(value),))
+            for index, item in enumerate(value):
+                check(item, active + (id(value),), path + (index,))
             return
         if type(value) is dict:
             if id(value) in active:
@@ -468,26 +485,7 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
-                check(item, active + (id(value),))
-            return
-        raise ValueError('render requires exact evidence values')
-
-    check(result)
-    if type(result) is not dict:
-        raise ValueError('render requires an exact dict result')
-
-    def check(value):
-        if type(value) in (str, int, bool, type(None)):
-            return
-        if type(value) is list:
-            for item in value:
-                check(item)
-            return
-        if type(value) is dict:
-            for key, item in value.items():
-                if type(key) is not str:
-                    raise ValueError('render requires exact text keys')
-                check(item)
+                check(item, active + (id(value),), path + (key,))
             return
         raise ValueError('render requires exact evidence values')
 

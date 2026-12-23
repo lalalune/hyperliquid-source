@@ -76,7 +76,7 @@ def _require_fields(obj, *names):
 class Image:
     def __init__(self, data):
         self.data = data
-        self.sections = sections(data)
+        self.sections = sections(data[:] if type(data) is mmap.mmap else data)
         require(len({s['name'] for s in self.sections}) == len(self.sections),
                 'duplicate section names')
         self.cies, self.fdes = eh_frame_records(data, self.sections)

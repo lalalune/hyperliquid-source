@@ -180,7 +180,7 @@ class FailExactTests(_ut.TestCase):
 class SectionsExactGuardTests(unittest.TestCase):
     def test_sections_rejects_non_exact_bytes(self):
         import struct
-        import node115_lu_central_flush as mod
+        from tools import node115_lu_central_flush as mod
         class SubBytes(bytes):
             pass
         shstr = b'\0.shstrtab\0'

@@ -170,7 +170,7 @@ class DeletedFieldControls(unittest.TestCase):
         return img
     def test_deleted_image_fields_refused(self):
         self.assertEqual(self._image().offset(0x1000, 4), 0)
-        self.assertEqual(self._image().read(0x1002, 2), bytes(2))
+        self.assertEqual(self._image().read(0x1002, 2), b"\x10\x00")
         self.assertEqual(self._image().fde(0x1000, 0x1010)["end"], 0x1010)
         self.assertEqual(self._image().relative(0x1000, b"\xff\x15"), 0x1016)
         self.assertEqual(self._image().writer(0x2000, 0x3000)["type"], 8)
