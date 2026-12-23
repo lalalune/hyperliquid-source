@@ -457,6 +457,45 @@ def _collect_targets(immutable, mutable):
     return targets
 
 
+_SCALAR_RANGES = {
+    "u8": (0, 0xFF),
+    "i32": (-(2 ** 31), 2 ** 31 - 1),
+    "u32": (0, 2 ** 32 - 1),
+    "u64": (0, 2 ** 64 - 1),
+    "ptr": (0, 2 ** 64 - 1),
+}
+
+
+def _scalar(name, kind, value):
+    """One copied scalar at its binary width, or a refusal.
+
+    The halves BuildDBOptions copies hold each field at the width
+    the copy map records, so a value outside that width (a u64 of
+    2**64, a u8 of 256) or of another kind (a bool spelled
+    "false", a string field holding 7) cannot be a field value:
+    it used to crash render_bytes with OverflowError, wrap
+    silently, or coerce to a different field value instead of
+    being refused where the copy reads it.
+    """
+    if kind == "bool":
+        if type(value) is bool or (type(value) is int
+                                   and value in (0, 1)):
+            return 1 if value else 0
+    elif kind == "string":
+        if value is None:
+            return ""
+        if type(value) is str:
+            return value
+    elif kind in _SCALAR_RANGES:
+        if kind == "ptr" and value is None:
+            return None
+        low, high = _SCALAR_RANGES[kind]
+        if type(value) is int and low <= value <= high:
+            return value
+    raise ValueError("%s is not a %s field value: %r"
+                     % (name, kind, value))
+
+
 def build_db_options(immutable, mutable):
     """The BuildDBOptions model. Returns (output, events, registry,
     image): output maps every DBOptions field to its value (plus
@@ -495,7 +534,11 @@ def build_db_options(immutable, mutable):
                              "use_count": target.use_count,
                              "addr": target.addr, "ctrl": target.ctrl})
         elif kind == "dbpaths":
-            output[name] = [[p, int(s)] for p, s in (value or [])]
+            # Each DbPath is a (string, u64 target size) pair; the
+            # size is copied at u64 width like the scalar fields.
+            output[name] = [[_scalar(name, "string", p),
+                             _scalar(name, "u64", s)]
+                            for p, s in (value or [])]
         elif kind == "listeners":
             # vector::operator= copies elements in order; each
             # element copy-assign acquires its target, so the
@@ -515,19 +558,13 @@ def build_db_options(immutable, mutable):
                                 "addr": targets[v].addr,
                                 "ctrl": targets[v].ctrl})
             output[name] = entries
-        elif kind == "string":
-            output[name] = "" if value is None else str(value)
-        elif kind == "ptr":
-            output[name] = value
-        elif kind == "bool":
-            output[name] = 1 if value else 0
-        elif kind == "u8":
+        elif kind in ("string", "ptr", "bool", "u8",
+                      "i32", "u32", "u64"):
             # 1-byte enums (info_log_level, wal_recovery_mode,
-            # wal_compression, lowest_used_cache_tier): the full
-            # byte value, not a 0/1 coercion.
-            output[name] = int(value) & 0xFF
-        elif kind in ("i32", "u32", "u64"):
-            output[name] = int(value)
+            # wal_compression, lowest_used_cache_tier) keep the
+            # full byte value, not a 0/1 coercion; every scalar
+            # is judged at its recorded width by _scalar.
+            output[name] = _scalar(name, kind, value)
 
     registry = {tid: t.use_count for tid, t in targets.items()}
     image = render_bytes(output, targets, heap_next)

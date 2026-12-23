@@ -405,6 +405,47 @@ class CensusTests(unittest.TestCase):
         self.assertIn("DBOptionsC1Ev", rec["symbol"])
 
 
+class ScalarWidthTests(unittest.TestCase):
+    def test_out_of_width_scalars_refused_not_crash_or_coerced(self):
+        # A field value outside its binary width cannot come from
+        # the Immutable/Mutable halves BuildDBOptions copies: a
+        # u64 of 2**64 crashed render_bytes with OverflowError, a
+        # u8 of 256 silently wrapped to 0, and a bool spelled
+        # "false" silently became 1.
+        cases = [
+            ("immutable", "max_log_file_size", 2 ** 64),
+            ("immutable", "max_log_file_size", -1),
+            ("immutable", "info_log_level", 256),
+            ("immutable", "create_if_missing", "false"),
+            ("mutable", "max_open_files", 2 ** 31),
+            ("mutable", "max_subcompactions", -1),
+            ("immutable", "env", -1),
+            ("immutable", "db_log_dir", 7),
+            ("immutable", "db_paths", [["/tmp/db", -1]]),
+        ]
+        for side, field, value in cases:
+            imm = m.default_immutable()
+            mut = m.default_mutable()
+            (imm if side == "immutable" else mut)[field] = value
+            with self.subTest(field=field, value=value):
+                with self.assertRaises(ValueError):
+                    m.build_db_options(imm, mut)
+
+    def test_in_width_edge_scalars_still_copy(self):
+        imm = m.default_immutable()
+        mut = m.default_mutable()
+        imm["max_log_file_size"] = 2 ** 64 - 1
+        imm["info_log_level"] = 255
+        imm["create_if_missing"] = 1
+        mut["max_open_files"] = -(2 ** 31)
+        out, _events, _registry, image = m.build_db_options(imm, mut)
+        self.assertEqual(out["max_log_file_size"], 2 ** 64 - 1)
+        self.assertEqual(out["info_log_level"], 255)
+        self.assertEqual(out["create_if_missing"], 1)
+        self.assertEqual(out["max_open_files"], -(2 ** 31))
+        self.assertEqual(len(image), 0x290)
+
+
 class ManifestTests(unittest.TestCase):
     def test_manifest_verifies(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
