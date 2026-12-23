@@ -34,6 +34,26 @@ ROUTINES = {
 OWNER_SEQUENCE = [0x5D5A2E0, 0x5D5A270, 0x5D5A200]
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # ROUTINES maps each routine to its sized-delete
+    # chunk size (0x200/0x1f8/0x200), OWNER_SEQUENCE
+    # is the fixed owner call order 0x5d5a2e0,
+    # 0x5d5a270, 0x5d5a200 and MASK64 the holder/
+    # inner-count qword width: rebound or mutated
+    # in place, chunks freed at another size, the
+    # owners ran in another order, or a non-null
+    # holder read as the null inner.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('ROUTINES', {0x5D5A200: 0x200, 0x5D5A270: 0x1F8, 0x5D5A2E0: 0x200})
+    _pinned('OWNER_SEQUENCE', [0x5D5A2E0, 0x5D5A270, 0x5D5A200])
+    _pinned('MASK64', (1 << 64) - 1)
+
+
+
 
 def _qword(name, value):
     """Read a native qword field: exact integers only (bool refused),
@@ -63,6 +83,7 @@ def chunked_array_teardown(holder, chunk_size):
     # (or 2**64 wrapping to it) is the same null inner that
     # returns plainly, not only None -- as the 0x5d58fb0 sibling
     # model already reads it.
+    _pinned_constants()
     if holder is None or (type(holder) is int
                           and holder & MASK64 == 0):
         return []
@@ -120,6 +141,7 @@ def owner_sequence_teardown(holders):
     # routine address: a dict subclass spells a holder for every
     # routine through __getitem__, and a float key hash-equals an
     # address without being it.
+    _pinned_constants()
     if type(holders) is not dict or any(
             type(key) is not int for key in holders):
         raise ValueError(
