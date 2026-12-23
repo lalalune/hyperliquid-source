@@ -1,0 +1,476 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "1.95.0",
+  "records": [
+    {
+      "name": "drop_oa_2c92f40",
+      "start": 46739264,
+      "end": 46739296,
+      "source_offset": 0,
+      "source_body_sha256": "ce11a9ed9d3a62459a3739c0bd96e54e906fe349f226c8cc1f86971bd43ea9b5",
+      "target_body_sha256": "72ac7aa22ee3ae9658cae8fb056bc0432a573f42efd3916a5e3c054c74564cfa",
+      "relocations": [
+        {
+          "offset": 22,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 28,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 22,
+          "role": "payload",
+          "address": "0x2c89630",
+          "callee_window": "node115-residual-spot-cleanup-2c89630"
+        },
+        {
+          "offset": 28,
+          "role": "big",
+          "address": "0x2c94f00",
+          "callee_window": "node115-xcopy-2c94f00"
+        }
+      ],
+      "relocations_named": [
+        {
+          "offset": 22,
+          "kind": 4,
+          "addend": -4,
+          "role": "payload"
+        },
+        {
+          "offset": 28,
+          "kind": 4,
+          "addend": -4,
+          "role": "big"
+        }
+      ],
+      "comparison": {
+        "bytes": 32,
+        "raw_equal_bytes": 26,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          22,
+          23,
+          24,
+          25,
+          28,
+          29
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 24,
+        "linked operand": 8,
+        "source symbol": 2
+      },
+      "direct_callers": [
+        "0x2c325f9",
+        "0x2c74e29"
+      ]
+    },
+    {
+      "name": "drop_oa_562da70",
+      "start": 90364528,
+      "end": 90364560,
+      "source_offset": 32,
+      "source_body_sha256": "ce11a9ed9d3a62459a3739c0bd96e54e906fe349f226c8cc1f86971bd43ea9b5",
+      "target_body_sha256": "d1b459383209ecba5d233b05844519105d4dc987fee0bc132444fd2a1c33cee5",
+      "relocations": [
+        {
+          "offset": 22,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 28,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 22,
+          "role": "payload",
+          "address": "0x5625690",
+          "callee_window": "node115-p08-row-map-drop-5625690"
+        },
+        {
+          "offset": 28,
+          "role": "big",
+          "address": "0x5630000",
+          "callee_window": "node115-xcopy-5630000"
+        }
+      ],
+      "relocations_named": [
+        {
+          "offset": 22,
+          "kind": 4,
+          "addend": -4,
+          "role": "payload"
+        },
+        {
+          "offset": 28,
+          "kind": 4,
+          "addend": -4,
+          "role": "big"
+        }
+      ],
+      "comparison": {
+        "bytes": 32,
+        "raw_equal_bytes": 26,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          22,
+          23,
+          24,
+          25,
+          28,
+          29
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 24,
+        "linked operand": 8,
+        "source symbol": 2
+      },
+      "direct_callers": [
+        "0x5574675",
+        "0x5575015",
+        "0x5af0bab",
+        "0x5af102b",
+        "0x5af14ab",
+        "0x5af192b"
+      ]
+    },
+    {
+      "name": "drop_wa_2c91f80",
+      "start": 46735232,
+      "end": 46735269,
+      "source_offset": 64,
+      "source_body_sha256": "d51577f5091883631cd2c5fca654e13599b89c8ae155111187abb3e4956a3051",
+      "target_body_sha256": "afaa2fc571e2a8c404405825cacf8df53fbb35abd0f2cb3cb58c0696423dcc8a",
+      "relocations": [
+        {
+          "offset": 25,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 33,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 25,
+          "role": "payload",
+          "address": "0x2c85af0",
+          "callee_window": "node115-nr-w11-2c85af0"
+        },
+        {
+          "offset": 33,
+          "role": "big",
+          "address": "0x2c94f00",
+          "callee_window": "node115-xcopy-2c94f00"
+        }
+      ],
+      "relocations_named": [
+        {
+          "offset": 25,
+          "kind": 4,
+          "addend": -4,
+          "role": "payload"
+        },
+        {
+          "offset": 33,
+          "kind": 4,
+          "addend": -4,
+          "role": "big"
+        }
+      ],
+      "comparison": {
+        "bytes": 37,
+        "raw_equal_bytes": 31,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 29,
+        "equal_non_relocation_bytes": 29,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          25,
+          26,
+          27,
+          28,
+          33,
+          34
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 29,
+        "linked operand": 8,
+        "source symbol": 2
+      },
+      "direct_callers": [
+        "0x2c3a589",
+        "0x2c3a5b7"
+      ]
+    },
+    {
+      "name": "drop_wa_2c92600",
+      "start": 46736896,
+      "end": 46736933,
+      "source_offset": 101,
+      "source_body_sha256": "d51577f5091883631cd2c5fca654e13599b89c8ae155111187abb3e4956a3051",
+      "target_body_sha256": "45c44da94d5ebd9bb3bc524b64b722e13848fb77882d59e5ea6e9eba5b151acf",
+      "relocations": [
+        {
+          "offset": 25,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 33,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 25,
+          "role": "payload",
+          "address": "0x2c89630",
+          "callee_window": "node115-residual-spot-cleanup-2c89630"
+        },
+        {
+          "offset": 33,
+          "role": "big",
+          "address": "0x2c94f00",
+          "callee_window": "node115-xcopy-2c94f00"
+        }
+      ],
+      "relocations_named": [
+        {
+          "offset": 25,
+          "kind": 4,
+          "addend": -4,
+          "role": "payload"
+        },
+        {
+          "offset": 33,
+          "kind": 4,
+          "addend": -4,
+          "role": "big"
+        }
+      ],
+      "comparison": {
+        "bytes": 37,
+        "raw_equal_bytes": 31,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 29,
+        "equal_non_relocation_bytes": 29,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          25,
+          26,
+          27,
+          28,
+          33,
+          34
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 29,
+        "linked operand": 8,
+        "source symbol": 2
+      },
+      "direct_callers": [
+        "0x2c3bcf0",
+        "0x2c3bd24"
+      ]
+    },
+    {
+      "name": "drop_wa_562c7f0",
+      "start": 90359792,
+      "end": 90359829,
+      "source_offset": 138,
+      "source_body_sha256": "d51577f5091883631cd2c5fca654e13599b89c8ae155111187abb3e4956a3051",
+      "target_body_sha256": "acda311d29e5f961f0bb3490808862253c55fb0d1f0a71911a465f16a888f903",
+      "relocations": [
+        {
+          "offset": 25,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 33,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 25,
+          "role": "payload",
+          "address": "0x5622a70",
+          "callee_window": "node115-p08-row-map-drop-5622a70"
+        },
+        {
+          "offset": 33,
+          "role": "big",
+          "address": "0x5630000",
+          "callee_window": "node115-xcopy-5630000"
+        }
+      ],
+      "relocations_named": [
+        {
+          "offset": 25,
+          "kind": 4,
+          "addend": -4,
+          "role": "payload"
+        },
+        {
+          "offset": 33,
+          "kind": 4,
+          "addend": -4,
+          "role": "big"
+        }
+      ],
+      "comparison": {
+        "bytes": 37,
+        "raw_equal_bytes": 31,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 29,
+        "equal_non_relocation_bytes": 29,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          25,
+          26,
+          27,
+          28,
+          33,
+          34
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 29,
+        "linked operand": 8,
+        "source symbol": 2
+      },
+      "direct_callers": [
+        "0x5591c7c",
+        "0x5591caa",
+        "0x5593e5c",
+        "0x5593e8a"
+      ]
+    },
+    {
+      "name": "drop_wa_562d170",
+      "start": 90362224,
+      "end": 90362261,
+      "source_offset": 175,
+      "source_body_sha256": "d51577f5091883631cd2c5fca654e13599b89c8ae155111187abb3e4956a3051",
+      "target_body_sha256": "d0d950f7e53cdf9983a64fa8ab8c0515a8ba163b935e17555d28439acd19572e",
+      "relocations": [
+        {
+          "offset": 25,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 33,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 25,
+          "role": "payload",
+          "address": "0x5625690",
+          "callee_window": "node115-p08-row-map-drop-5625690"
+        },
+        {
+          "offset": 33,
+          "role": "big",
+          "address": "0x5630000",
+          "callee_window": "node115-xcopy-5630000"
+        }
+      ],
+      "relocations_named": [
+        {
+          "offset": 25,
+          "kind": 4,
+          "addend": -4,
+          "role": "payload"
+        },
+        {
+          "offset": 33,
+          "kind": 4,
+          "addend": -4,
+          "role": "big"
+        }
+      ],
+      "comparison": {
+        "bytes": 37,
+        "raw_equal_bytes": 31,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 29,
+        "equal_non_relocation_bytes": 29,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          25,
+          26,
+          27,
+          28,
+          33,
+          34
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 29,
+        "linked operand": 8,
+        "source symbol": 2
+      },
+      "direct_callers": [
+        "0x558c495",
+        "0x558c4c9",
+        "0x55925f5",
+        "0x5592629"
+      ]
+    }
+  ]
+}
