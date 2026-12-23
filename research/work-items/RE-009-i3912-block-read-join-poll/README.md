@@ -1,9 +1,9 @@
-# RE-009 #3912 · Block-read JoinHandle poll (0x2e4b3d0)
+# RE-009 #3912 · Two JoinHandle polls with modeled task outputs (0x2e4b3d0, 0x2e4b110)
 
-Component storage, dependency vendored-crates (Tokio). Linux x86-64 node #115,
+Components storage (0x2e4b3d0) and node-runtime (0x2e4b110), dependency vendored-crates (Tokio). Linux x86-64 node #115,
 artifacts/node/115/hl-node, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-One new relocation-qualified window with a layout stand-in output type. No gate change.
+Two new relocation-qualified windows, each with a layout stand-in output type. No gate change.
 
 ## Reproduce
 
@@ -43,6 +43,21 @@ records.json and bodies.bin, --register replays the overlap-checked registration
   single-reference redirect are rejected. The `--cfg control` build (first field `Option<u32>`, same 992-byte
   output) compiles to 352 bytes (dword Pending stores) and is rejected.
 * The drop 0x2ded1b0 (904 B) is not matched: the stand-in drop is 244 bytes (records.json boundaries).
+
+## Second poll: 0x2e4b110 (node/src/evm_kvs.rs)
+
+* Observed: the only direct caller is 0x2ae2ca4 in 0x2ae27c0..0x2ae3cbf, whose owner row is
+  `node/src/evm_kvs.rs:17` (component node-runtime). The poll (364 B) has the same
+  structure but a one-byte output tag: Pending is the byte 0x46, the 72-byte result is copied inline (no memcpy
+  call) and the TLS block is loaded twice. Both drop calls go to 0x2df4850.
+* The compiled poll for `JoinHandle<Kv>` agrees on all 306 bytes outside its 13 relocation fields
+  (307 of 364 raw-equal, two IE TLS loads relaxed on placement); placement reproduces all 364 bytes, unwind is
+  equal and only 0x2e4b110 of 68 same-length FDEs passes. The control (second variant `[u64; 8]`, which
+  widens the tag to eight bytes) compiles to 372 bytes and is rejected.
+* Inferred: the task output is an enum or Result whose tag takes values 0..0x44 (JoinError 0x45), at least one
+  variant has an align-1 first field (one-byte tag) and some variant owns heap data (the pending path drops the
+  stack copy). `Kv` is a layout stand-in: its 69 variants, names and payloads are not the original type.
+  The drop 0x2df4850 (305 B) is not matched (stand-in 180 B).
 
 ## Inferences
 
