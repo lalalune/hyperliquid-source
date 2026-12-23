@@ -98,6 +98,15 @@ class ExchangeOwnedInventory(unittest.TestCase):
         for row in rows:
             self.assertIn("struct Exchange with 59 elements", row["type_owner_evidence"])
 
+    def test_shared_message_rule(self):
+        rows = [r for r in self.rows if r["state"] == "owned-shared-message"]
+        self.assertEqual(len(rows), 9)
+        self.assertEqual(sum(int(r["bytes"]) for r in rows), 20251)
+        for row in rows:
+            self.assertIn("0x7bb293 \x27question limit exceeded", row["type_owner_evidence"])
+            self.assertIn("also in 0x3c08a60", row["type_owner_evidence"])
+        self.assertNotIn("0x37bb4f0", set(r["start"] for r in rows))
+
     def test_corrected_owners(self):
         windows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"}
         for start in (0x2C58C70, 0x2C71250, 0x560FA10, 0x560FF80, 0x2C77640):
