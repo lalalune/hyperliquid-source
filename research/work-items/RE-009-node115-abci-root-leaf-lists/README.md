@@ -1,4 +1,4 @@
-# RE-009 #3923: u64 leaf descriptor and the two static one-leaf lists of the abci state-root visitors, as data windows
+# RE-009 #3923: u64 leaf descriptor, the two static one-leaf lists and 72 item descriptors of the abci state-root visitors, as data windows
 
 - Component: `abci`. Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data, never executed. Addresses are ELF
@@ -8,7 +8,7 @@
   relocation word of node #115 in them checked. Only the descriptor is registered, as 1 data window (40 B, 2 relocation
   words, 24 bytes outside them) in [fp-abci-root-leaf-lists.json](../../data-windows/fp-abci-root-leaf-lists.json). The two
   lists are 16 B of relocation words only, which the data-window comparison refuses ("No comparable non-relocation data
-  bytes"); they stay checked records in records.json, not windows. No code window and no gate changes.
+  bytes"); they stay checked records in records.json, not windows. The same build also gives 72 item descriptors (below). No code window and no gate changes.
 
 | Address | Size | Object | Relocation words in #115 |
 | --- | ---: | --- | --- |
@@ -30,6 +30,25 @@
   with relocations at +0 (`.rodata.cst8`, value 1 or 0) and +8 (the descriptor). The small-payload build has no u64
   descriptor (logged as "no record"); it is not used.
 
+## Item descriptors of the 140 matched root visitors (descriptors.py)
+
+- Method: the root-shapes packet pairs each of its 140 #115 visitors with one model body `root_N` and checks only the
+  size and alignment words of the item descriptors. [descriptors.py](descriptors.py) builds the same model, follows every
+  PC32 relocation of `root_N` that names a 40-byte `.data.rel.ro` section, and takes the #115 descriptor that the visitor
+  names at the same code offset. One model descriptor per #115 address (checked), 83 #115 descriptors in all (the u64
+  descriptor 0x648e1f0 above is left to leaves.py).
+- A descriptor is kept when its 40 bytes are raw-equal, its #115 relocation words are RELATIVE into `.text` at exactly
+  the model's relocation offsets, and every REX.W RIP-relative reference to it lies in an untagged abci window.
+- Result ([offline.log](offline.log), [descriptors.json](descriptors.json)): 72 kept and registered as data windows
+  (2,880 B) in [fp-abci-root-descriptors.json](../../data-windows/fp-abci-root-descriptors.json).
+  Dropped: 8 whose #115 descriptor has a drop-glue pointer at +0 where the model has none (0x647ad00, 0x647ada0, 0x647adc8,
+  0x647ae40, 0x647ae90, 0x648eb98, 0x648ecd8, 0x648edf0: raw bytes look equal only because the word is a RELA
+  placeholder, so the model type is wrong there and these stay open); 3 with a referrer outside every registered window
+  (0x6473ff8 and 0x6482968, copies of the u64 descriptor, and 0x64884f8).
+- Limit: only the drop, size and alignment words are compared as bytes. The method slots are #115 addends and are checked
+  only for kind and range, not against named functions, so a kept descriptor shows that the visitor and the model agree on
+  the item's size, alignment and drop presence, not which item type it is (the model's type names are stand-ins).
+
 ## Limits
 
 - The list bodies are 16 zero bytes on both sides (every word is a RELATIVE placeholder), so their raw equality on its
@@ -49,5 +68,8 @@ python3 $P/leaves.py --build $TMPDIR/rlb
 python3 $P/leaves.py --objects $TMPDIR/rlb
 python3 $P/leaves.py --verify
 python3 $P/leaves.py --register
+python3 $P/descriptors.py --objects $TMPDIR/rlb
+python3 $P/descriptors.py --verify
+python3 $P/descriptors.py --register
 python3 tools/run_tests.py --only tests/test_abci_root_leaf_lists_115.py
 ```
