@@ -1,0 +1,64 @@
+124a8de2861010b51b61097b02670cfd0251e96f
+Python 3.12.3
+Capstone 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "verified_rows_at_their_owner": 482, "placeholders_listed": 490, "verdicts": {"kept: type table rejected in review": 8, "owner verified": 482}, "verified_windows": 482, "verified_bytes": 1697233, "verified_per_owner": {"action-wire": {"windows": 197, "bytes": 649027}, "assets": {"windows": 13, "bytes": 56892}, "bridge": {"windows": 20, "bytes": 86902}, "consensus": {"windows": 7, "bytes": 7436}, "dex-registry": {"windows": 8, "bytes": 33285}, "evm": {"windows": 7, "bytes": 33540}, "evm-rpc": {"windows": 6, "bytes": 11800}, "exchange": {"windows": 44, "bytes": 205590}, "fees": {"windows": 24, "bytes": 97691}, "l1-shared": {"windows": 20, "bytes": 89448}, "node-runtime": {"windows": 32, "bytes": 98655}, "orderbook": {"windows": 26, "bytes": 58495}, "risk": {"windows": 36, "bytes": 136233}, "staking": {"windows": 21, "bytes": 47523}, "transport": {"windows": 5, "bytes": 20204}, "vaults": {"windows": 16, "bytes": 64512}}}
+8ecc55f7f3c002638847258c5fdd621efa2a5e48ffa051d8373ccfbc615969c5  research/work-items/RE-001-node115-foundation-type-reader-owners/review.tsv
+a745fc4323f836af2b2bed255b4a5770861ab155051c49888052e64dde9032e9  research/work-items/RE-001-node115-foundation-type-reader-owners/summary.json
+ebec04a8e506ae811d0fbdd0770bc7a75dd9b8e4aa22d2a849f917738a4cf715  research/work-items/RE-001-node115-foundation-type-reader-owners/moved.tsv
+0x1f32ee0	node115-fp-elf-json-struct-reader-1f32ee0	evm		assets
+0x403b210	node115-fp-elf-json-struct-reader-403b210	evm		assets
+0x1f32ee0	node115-fp-elf-json-struct-reader-1f32ee0	evm	EvmContract	component:evm	owner verified
+0x403b210	node115-fp-elf-json-struct-reader-403b210	evm	EvmContract	component:evm	owner verified
+
+[1/3] test_foundation_reader_caller_owners_115.py
+tests/test_foundation_reader_caller_owners_115.py:29: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-001-node115-foundation-reader-caller-owners/review.tsv' mode='r' encoding='UTF-8'>
+  cls.review = list(csv.DictReader((PACKET / "review.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_counts (test_foundation_reader_caller_owners_115.ReaderCallerOwnersTests.test_counts) ... ok
+test_replay_matches_committed_review (test_foundation_reader_caller_owners_115.ReaderCallerOwnersTests.test_replay_matches_committed_review) ... ok
+test_verified_windows_sit_with_the_type_owner (test_foundation_reader_caller_owners_115.ReaderCallerOwnersTests.test_verified_windows_sit_with_the_type_owner) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 7.109s
+
+OK
+
+[2/3] test_foundation_reviewed_type_owners_115.py
+test_moved_windows_sit_with_transport (test_foundation_reviewed_type_owners_115.ReviewedTypeOwnersTests.test_moved_windows_sit_with_transport) ... tests/test_foundation_reviewed_type_owners_115.py:37: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-001-node115-foundation-reviewed-type-owners/moved.tsv' mode='r' encoding='UTF-8'>
+  moved = list(csv.DictReader((PACKET / "moved.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_replay_matches_committed_review (test_foundation_reviewed_type_owners_115.ReviewedTypeOwnersTests.test_replay_matches_committed_review) ... ok
+test_unsettled_owners_stay (test_foundation_reviewed_type_owners_115.ReviewedTypeOwnersTests.test_unsettled_owners_stay) ... tests/test_foundation_reviewed_type_owners_115.py:48: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-001-node115-foundation-reviewed-type-owners/review.tsv' mode='r' encoding='UTF-8'>
+  rows = list(csv.DictReader((PACKET / "review.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests/test_foundation_reviewed_type_owners_115.py:52: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-008-i3928-staking-type-owner-chains-115/readers.tsv' mode='r' encoding='UTF-8'>
+  settled = {r["reader"] for r in csv.DictReader((STAKING / "readers.tsv").open(), delimiter="\t")}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 3.088s
+
+OK
+
+[3/3] test_foundation_type_reader_owners_115.py
+tests/test_foundation_type_reader_owners_115.py:28: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-001-node115-foundation-type-reader-owners/moved.tsv' mode='r' encoding='UTF-8'>
+  cls.moved = list(csv.DictReader((PACKET / 'moved.tsv').open(), delimiter='\t'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+tests/test_foundation_type_reader_owners_115.py:29: ResourceWarning: unclosed file <_io.TextIOWrapper name='research/work-items/RE-001-node115-foundation-type-reader-owners/review.tsv' mode='r' encoding='UTF-8'>
+  cls.review = {r['window_id']: r for r in csv.DictReader((PACKET / 'review.tsv').open(), delimiter='\t')}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_counts (test_foundation_type_reader_owners_115.TypeReaderOwnersTests.test_counts) ... ok
+test_evm_contract_readers_replay_without_reverting_assets (test_foundation_type_reader_owners_115.TypeReaderOwnersTests.test_evm_contract_readers_replay_without_reverting_assets) ... ok
+test_moved_windows_sit_with_the_type_owner (test_foundation_type_reader_owners_115.TypeReaderOwnersTests.test_moved_windows_sit_with_the_type_owner) ... ok
+test_rejected_types_stay_in_foundation (test_foundation_type_reader_owners_115.TypeReaderOwnersTests.test_rejected_types_stay_in_foundation) ... ok
+test_replay_matches_committed_review (test_foundation_type_reader_owners_115.TypeReaderOwnersTests.test_replay_matches_committed_review) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.487s
+
+OK
+
+Isolated unittest discovery: 3 files attempted; 0 failed.

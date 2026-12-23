@@ -79,3 +79,17 @@ python3 tools/run_tests.py --only tests/test_foundation_type_reader_owners_115.p
 The first command writes review.tsv and summary.json; the second rewrites the shard and moved.tsv (done once, against
 the registry of main). [offline.log](offline.log) is the raw run: dry run on the registry of main, the move, and the
 run after it.
+
+## #17906 replay after the EvmContract move
+
+The JSON readers at 0x1f32ee0 and 0x403b210 already belonged to evm when
+this review ran. Neither is in the 467 rows moved here. The subsequent
+[owner ledger](../RE-001-node115-function-owners/moved-windows.tsv) assigns
+both to assets. Replaying the live owners directly skipped both type checks.
+
+For these two untagged assets rows, the replay checks the exact extent and
+body digest against #115, then uses the ledger to recover the historical
+owner in a copy. Both still name only EvmContract. The apply step skips
+those copies. The live owners remain assets. The [offline replay](replay-17906.log)
+reproduced all 490 rows and the original summary byte for byte. The tests
+also exercise changed extents, hashes, owners, IDs and dependency tags.
