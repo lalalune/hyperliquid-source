@@ -8,8 +8,13 @@
 //! the fields the compared bodies touch (an i64 written in place for total_net_deposit, a
 //! pointer for usdc_ntl_scale, whose writer emits a one-element sequence of an f64).
 //! Inferred: type names and the types of fields whose writers are out-of-line calls.
-//! PerpMeta, Oracle, MainOrHip3, DailyScaledVlms and PerpData are layout stand-ins with the
-//! observed sizes; they shape callees only, not the compared bodies. PerpUserState (node 115
+//! Oracle, MainOrHip3, DailyScaledVlms and PerpData are layout stand-ins with the
+//! observed sizes; they shape callees only, not the compared bodies. PerpMeta (node 115
+//! 0x3c40400) is the decoded key set universe, pdi, marginTableIdToMarginTable, collateralToken,
+//! collateralTokenName with the observed offsets; AssetMeta, MarginTable and MarginTier are
+//! stand-ins whose writers stay out-of-line calls. MetaIdx and MetaCompanion are a harness
+//! companion: a second u64 newtype in the meta unit keeps that unit's copy of serialize_u64
+//! out of line, as the pdi field calls it in node 115. PerpUserState (node 115
 //! 0x3beac00 and 0x4d6fee0) is the decoded field set; VlmCompanionA and write_vca_compact are a
 //! harness companion that keeps the u64 formatter out of line, as in node 115. OutcomeSpec
 //! (node 115 0x4490790) is the decoded key set r, n, d, k with the observed field offsets;
@@ -142,9 +147,39 @@ pub use trackers::*;
 pub mod meta {
     use super::*;
     #[derive(Serialize)]
+    #[serde(rename_all = "camelCase")]
+    pub struct AssetMeta {
+        pub name: String,
+        pub sz_decimals: u32,
+        pub max_leverage: u32,
+    }
+    #[derive(Serialize)]
+    #[serde(rename_all = "camelCase")]
+    pub struct MarginTier {
+        pub lower_bound: u64,
+        pub max_leverage: u8,
+    }
+    #[derive(Serialize)]
+    #[serde(rename_all = "camelCase")]
+    pub struct MarginTable {
+        pub description: String,
+        pub margin_tiers: Vec<MarginTier>,
+    }
+    #[derive(Clone, Copy, Serialize)]
+    pub struct PerpDexIndex(pub u64);
+    #[derive(Clone, Copy, Serialize)]
+    pub struct MetaIdx(pub u64);
+    #[derive(Serialize)]
+    pub struct MetaCompanion { pub a: MetaIdx, pub b: MetaIdx }
+    #[derive(Serialize)]
+    #[serde(rename_all = "camelCase")]
     pub struct PerpMeta {
-        pub universe: Vec<u64>,
-        pub margin_tables: [u64; 9],
+        pub universe: Vec<AssetMeta>,
+        #[serde(rename = "pdi")]
+        pub perp_dex_index: PerpDexIndex,
+        pub margin_table_id_to_margin_table: L1Map<u64, MarginTable>,
+        pub collateral_token: u64,
+        pub collateral_token_name: String,
     }
 }
 pub mod oracle {
@@ -404,5 +439,10 @@ pub fn write_units_company(v: &reserve::UnitsCompanion) -> String {
 
 #[inline(never)]
 pub fn write_reserve_vec(v: &Vec<reserve::ReserveAccumulator>) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
+
+#[inline(never)]
+pub fn write_meta_company(v: &meta::MetaCompanion) -> String {
     serde_json::to_string_pretty(v).unwrap()
 }
