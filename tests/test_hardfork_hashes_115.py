@@ -145,5 +145,32 @@ class HardforkHashesSurrogateRenderTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.render(bad)
 
+class HardforkHashesLyingMetaclassRenderTest(unittest.TestCase):
+    def test_render_refuses_lying_metaclass_leaf(self):
+        # The render gates tested container/leaf kinds by tuple
+        # membership, which compares with ==: a foreign class
+        # whose metaclass __eq__ returns True passed as an exact
+        # dict/list/str leaf and crashed raw TypeError in
+        # enumerate()/json.dumps instead of refusing ValueError.
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+
+            def __hash__(cls):
+                return type.__hash__(cls)
+
+        class Evil(metaclass=LyingMeta):
+            pass
+
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        self.assertEqual(
+            packet.render({'a': [1, 'x', True, None, 1.5]}),
+            b'{\n  "a": [\n    1,\n    "x",\n    true,\n'
+            b'    null,\n    1.5\n  ]\n}\n')
+        for bad in ({'a': Evil()}, {'a': [Evil()]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+
 if __name__ == '__main__':
     unittest.main()
