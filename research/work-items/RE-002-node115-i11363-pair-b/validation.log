@@ -1,0 +1,50 @@
++ export LC_ALL=C CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true
++ LC_ALL=C
++ CARGO_BUILD_JOBS=1
++ CARGO_NET_OFFLINE=true
++ p=research/work-items/RE-002-node115-i11363-pair-b
++ w=work/i11363-pair-b
++ mkdir -p work/i11363-pair-b
++ git rev-parse HEAD origin/main
+c6a201f3d929ab621c6d81e0a853e1f9382fce58
+4777e4091375cc1917d6a0fa6e9704853f30d3d7
++ uname -sm
+Linux x86_64
++ python3 --version
+Python 3.14.10
++ rustup run 1.95.0 rustc -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ objdump --version
++ head -1
+GNU objdump (GNU Binutils) 2.47
++ sha256sum artifacts/node/115/hl-node research/data-windows.json research/byte-windows.json
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+e97049f52ba42d329ec4082e3c0113e9b6f7276913910b0ce5e033cafee0b030  research/data-windows.json
+6d7af7bcc382b1cd17f0b13d38c73bcddc3e9a3720db580d14e4bea1df08bed0  research/byte-windows.json
++ python3 -B research/work-items/RE-002-node115-i11363-pair-b/verify.py
++ cmp research/work-items/RE-002-node115-i11363-pair-b/records.json work/i11363-pair-b/replayed.json
++ cmp research/work-items/RE-002-node115-i11363-pair-b/digits.bin work/i11363-pair-b/digits.bin
++ cmp research/work-items/RE-002-node115-i11363-pair-b/LICENSE-http-MIT work/i11363-pair-b/LICENSE-http-MIT
++ objdump -d -M intel --start-address=0x2e5ef30 --stop-address=0x2e61e64 artifacts/node/115/hl-node
++ sed -n '/^ *2e5f754:/,/^ *2e5f7e7:/p'
++ sed -E 's/ +<[^>]*>$//;s/[[:space:]]+$//'
++ cmp research/work-items/RE-002-node115-i11363-pair-b/path.txt work/i11363-pair-b/replayed.txt
++ sha256sum research/work-items/RE-002-node115-i11363-pair-b/probe.rs research/work-items/RE-002-node115-i11363-pair-b/verify.py research/work-items/RE-002-node115-i11363-pair-b/digits.bin research/work-items/RE-002-node115-i11363-pair-b/records.json research/work-items/RE-002-node115-i11363-pair-b/path.txt
+32f0a0dcfe6ece96cbf7efc519b3a5ac8631f7ee396e069ce3baef44038eccda  research/work-items/RE-002-node115-i11363-pair-b/probe.rs
+8bcf2b5b978df46b39028cd8b515faf0fb8fd5b74f73753ded28dc5a14067da3  research/work-items/RE-002-node115-i11363-pair-b/verify.py
+4ae4093120e064cff3ea2fa98768e279a65ecd2c219346e36c2fcd8b46e7f818  research/work-items/RE-002-node115-i11363-pair-b/digits.bin
+7bbef19069acb55a1b71b93151b13902f4bef4cf9b6c0bef9fba0a09173f15c4  research/work-items/RE-002-node115-i11363-pair-b/records.json
+4773cbbdd88015a6abb85956ba5e46f876075209e411e8f5d5592a084310f099  research/work-items/RE-002-node115-i11363-pair-b/path.txt
++ python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["task"], r["sha256"],r["comparison"], r["rejected"]); print("Placed bytes",r["path"]["placed_equal"],"caller differences outside relocations",len(r["caller"]["nonrelocation_mismatch_VAs"]))' work/i11363-pair-b/replayed.json
+RE-002-node115-i11363-pair-b a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 2700, 'compiled_sha256': '4ae4093120e064cff3ea2fa98768e279a65ecd2c219346e36c2fcd8b46e7f818', 'decimal_entries': 900, 'end': '0x61b697', 'first': '100101102', 'last': '997998999', 'masked': 0, 'mismatches': [], 'node_sha256': '4ae4093120e064cff3ea2fa98768e279a65ecd2c219346e36c2fcd8b46e7f818', 'raw_equal': 2700, 'start': '0x61ac0b'} {'flip_0': True, 'flip_1350': True, 'flip_2699': True, 'shifted_PC32': True, 'shifted_data': True, 'truncated': True, 'twin_PC32': True}
+Placed bytes 151 caller differences outside relocations 32
++ git rev-parse HEAD
+c6a201f3d929ab621c6d81e0a853e1f9382fce58
++ echo PASS
+PASS
