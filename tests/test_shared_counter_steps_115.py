@@ -33,6 +33,34 @@ class SharedCounterStepsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(packet.main(['--out', tmp, '--check']), 0)
 
+    def test_tampered_pinned_constants_refused_2115(self):
+        # FIXED={}/REFERENCES=()/RELOCS={}/FRAMES={} returned
+        # the full counter report with that evidence dropped;
+        # CHAINS={} reported empty callers beside the
+        # runner-to-wrapper claim.
+        saved = (packet.FIXED, packet.REFERENCES, packet.RELOCS,
+                 packet.CHAINS, packet.FRAMES)
+        fields = ('FIXED', 'REFERENCES', 'RELOCS', 'CHAINS',
+                  'FRAMES')
+        try:
+            for field, bad in (('FIXED', {}), ('REFERENCES', ()),
+                               ('RELOCS', {}), ('CHAINS', {}),
+                               ('FRAMES', {})):
+                setattr(packet, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        packet.bind(b'not the pinned artifact', [])
+                finally:
+                    setattr(packet, field,
+                            saved[fields.index(field)])
+        finally:
+            (packet.FIXED, packet.REFERENCES, packet.RELOCS,
+             packet.CHAINS, packet.FRAMES) = saved
+        # Intact constants keep the original outcome.
+        result = packet.bind(self.data, self.fdes)
+        self.assertEqual(result['callers'], self.result['callers'])
+
     def _patch(self, va, new):
         sec = next(s for s in sections(self.data)
                    if s['type'] != 8 and s['address'] <= va < s['address'] + s['size'])
