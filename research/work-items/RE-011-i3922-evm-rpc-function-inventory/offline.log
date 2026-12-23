@@ -1,5 +1,5 @@
 $ git rev-parse HEAD
-de88b8e7cae2c12bc4fd2d3361881c391093ea13
+6794c6e64006c53a387283687f554c4edcb8015f
 $ python3 inventory.py --write
 {
  "by_rule": {
@@ -39,8 +39,8 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "open only-evm-rpc-callers": {
-   "functions": 4,
-   "bytes": 5776,
+   "functions": 3,
+   "bytes": 4321,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -57,7 +57,7 @@ $ python3 inventory.py --write
 }
 $ python3 verify.py
 {
- "rows": 225,
+ "rows": 224,
  "counted": {
   "functions": 190,
   "bytes": 292124
@@ -88,8 +88,8 @@ reachability classes against this inventory
   58 ('unattributed', 'A')
   2 ('unattributed', 'B')
   7 ('unattributed', 'C')
-  2860 ('unattributed', 'not listed')
-  3 ('unattributed', 'open')
+  2861 ('unattributed', 'not listed')
+  2 ('unattributed', 'open')
 counted rows not reached only through evm_rpc roots 4 2058
 A windows whose owners.tsv proved owner is not evm-rpc 16 2506
   16 2506 ('sysroot:core', 'drop-slot')
