@@ -2199,7 +2199,8 @@ impl NodeEngine {
             self.evm_blocks
                 .block_by_number(height - 1)
                 .map(|b| b.hash)
-                .unwrap_or_else(|| self.ledgers.evm.recorded_block_hash(height - 1))
+                .or_else(|| self.ledgers.evm.recorded_block_hash(height - 1))
+                .unwrap_or_default()
         } else {
             [0u8; 32]
         };

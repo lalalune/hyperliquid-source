@@ -19,6 +19,8 @@ const ENV: &str =
 const OVERRIDES: &str =
     include_str!("../../../research/work-items/RE-012-i11361-simulation-context/override-vectors.tsv");
 
+const NO_HASH: &str =
+    include_str!("../../../research/work-items/RE-012-i11361-block-hash-miss/vectors.tsv");
 const REFUSED: &str = include_str!(
     "../../../research/work-items/RE-012-i11361-precompile-failure-texts/vectors.tsv"
 );
@@ -257,6 +259,20 @@ fn block_overrides_match_115() {
         }
     }
     assert_eq!((accepted, refused, hashes), (48, 21, 3));
+}
+
+/// #115 gives the Keccak-256 of the decimal block number for a hash it did not keep.
+#[test]
+fn block_hashes_that_were_not_kept_match_115() {
+    let node = Node::start("no-hash", None);
+    let mut cases = 0;
+    for row in rows(NO_HASH) {
+        let got = node.probe("null", &format!(r#"{{"number":{}}}"#, row[0]), row[1].parse().unwrap());
+        assert_eq!(got.unwrap()[7], row[2], "NUMBER {} BLOCKHASH({})", row[0], row[1]);
+        cases += 1;
+    }
+    assert_eq!(cases, NO_HASH.lines().count() - 1);
+    assert!(cases > 50, "{cases}");
 }
 
 /// Returns `SLOAD(calldata[0..32])` and `BALANCE(calldata[0..32])`.
