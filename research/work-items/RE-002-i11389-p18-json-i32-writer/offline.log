@@ -1,0 +1,35 @@
+RE-002-i11389-p18-json-i32-writer offline log (static analysis only; nothing from node 115 was run)
+$ cargo +1.95.0 --version; rustc +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ node 115 FDE containing 0x4670e90, direct callers, and the FDE of the callers
+0x4670e90 0x4670e90 0x4671056 454
+0x4670e90 0x46f5bf4 call
+0x4670e90 0x46f6a33 call
+0x46f5bf4 0x46f5570 0x46f7745 8661
+0x46f6a33 0x46f5570 0x46f7745 8661
+$ objdump node 115 0x4670e90 (first 10 instructions)
+ 4670e90:	41 57                	push   r15
+ 4670e92:	41 56                	push   r14
+ 4670e94:	41 54                	push   r12
+ 4670e96:	53                   	push   rbx
+ 4670e97:	48 83 ec 28          	sub    rsp,0x28
+ 4670e9b:	48 89 fb             	mov    rbx,rdi
+ 4670e9e:	89 f0                	mov    eax,esi
+ 4670ea0:	f7 d8                	neg    eax
+ 4670ea2:	0f 48 c6             	cmovs  eax,esi
+ 4670ea5:	41 bc 0b 00 00 00    	mov    r12d,0xb
+$ (cd research/work-items/RE-002-i11389-p18-json-i32-writer/harness && CARGO_INCREMENTAL=0 RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR=<jib2> cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu)
+    Finished `release` profile [optimized] target(s) in 4.23s
+$ nm -S <built> | grep write_i
+00000000000001c6 t _ZN18hl_i11389_json_i329write_i3217h1e69258c497c78e4E
+00000000000001da t _ZN18hl_i11389_json_i329write_i6417hbc315ba2219123a6E
+$ python3 -B research/work-items/RE-002-i11389-p18-json-i32-writer/census.py --generate <jib2>/x86_64-unknown-linux-gnu/release/deps
+{'window_count': 1, 'total_bytes': 454, 'raw_equal_bytes': 418, 'unique_bodies': 1, 'callee_rows': {'equal outside relocations': 1}}
+exit 0
+$ python3 -B research/work-items/RE-002-i11389-p18-json-i32-writer/census.py --verify
+VERIFIED: 1 FDEs, 454 B (418 raw-equal)
+$ CARGO_TARGET_DIR=<jib2> python3 -B research/work-items/RE-002-i11389-p18-json-i32-writer/census.py --verify --rebuild
+VERIFIED: 1 FDEs, 454 B (418 raw-equal), every body rebuilt
