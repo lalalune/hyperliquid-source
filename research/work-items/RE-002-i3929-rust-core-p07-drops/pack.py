@@ -3,7 +3,8 @@ pack.py OBJDIR   (run from the repository root). select.json names, for each #11
 body that must match it (a substring of the demangled symbol), the window label and, optionally, stand_in_callees:
 callees whose compiled body is a declared stand-in, and optionally component and dependency (null: first-party, no
 dependency tag; default foundation and rust-core or rust-alloc). A relocation to such a callee may differ from the #115 callee
-body (relmatch outcome "differs") only if its #115 destination starts a complete FDE; every other relocation must
+body (relmatch outcome "differs") only if its #115 destination starts a complete FDE, directly or through a GOT slot
+whose R_X86_64_RELATIVE target starts one; every other relocation must
 resolve equal or unverified."""
 import collections, glob, hashlib, json, sys
 from pathlib import Path
@@ -19,7 +20,7 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 
 def main(objdir):
     sel = {int(k, 16): v for k, v in json.load(open(HERE / "select.json")).items()}
-    best = relmatch.run(sorted(glob.glob(objdir + "/*.o")) + sorted(glob.glob(objdir + "/cgu4/*.o")) + sorted(glob.glob(objdir + "/cgu8/*.o")) + sorted(glob.glob(objdir + "/sort48/*.o")), every=True, own=PREFIX, log=lambda *a: None)
+    best = relmatch.run(sorted(glob.glob(objdir + "/*.o")) + sorted(glob.glob(objdir + "/cgu4/*.o")) + sorted(glob.glob(objdir + "/cgu8/*.o")) + sorted(glob.glob(objdir + "/sort48/*.o")) + sorted(glob.glob(objdir + "/ws304/*.o")), every=True, own=PREFIX, log=lambda *a: None)
     node = Node()
     taken = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115" and not w["id"].startswith(PREFIX)]
     blob = bytearray(); bodies = {}; recs = []; rejected = []
@@ -29,7 +30,7 @@ def main(objdir):
         stand = sel[va].get("stand_in_callees", [])
         def ok(x):
             for r in x["resolution"]:
-                if r["outcome"] == "differs" and not (any(c in r["detail"] for c in stand) and r["field_target"] in node.fde):
+                if r["outcome"] == "differs" and not (any(c in r["detail"] for c in stand) and (r["field_target"] in node.fde or node.ptr.get(r["field_target"]) in node.fde)):
                     return False
             return True
         h = [x for x in best.get(va, []) if sel[va]["body"] in x["demangled"] and ok(x)]
@@ -48,7 +49,7 @@ def main(objdir):
             blob += body
         b = bodies[x["symbol"]]
         dests = [{"offset": r["offset"], "symbol": r["symbol"], "field_target": hex(r["field_target"]), "fde_start": r["field_target"] in node.fde,
-                  "relmatch": r["outcome"], "detail": r["detail"][:200]} for r in x["resolution"]]
+                  "relmatch": r["outcome"], "detail": r["detail"][:200], **({"got_target": hex(node.ptr[r["field_target"]])} if r["field_target"] in node.ptr else {})} for r in x["resolution"]]
         comp = sel[va].get("component", "foundation")
         dep = sel[va].get("dependency", "rust-alloc" if x["demangled"].startswith("<alloc::") else "rust-core")
         recs.append({"component": comp, "dependency": dep, "stand_in_callees": stand, "id": PREFIX + "%x" % va, "start": va, "end": va + len(body), "body": x["symbol"], "demangled": x["demangled"], "label": sel[va]["label"],
