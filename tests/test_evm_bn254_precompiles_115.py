@@ -372,6 +372,10 @@ class SpecDomainsTest(unittest.TestCase):
             {0x1000: [(0x1000, {"op": 0xb8, "bytes": b"\xb8" + bytes(4)})]},
             {0x1000: [(0x1000, {"op": 0xb8, "rex": 0x108, "bytes": b"\x48\xb8" + bytes(8)})]},
             {0x1000: [(0x1000, {"op": 0xb8, "rex": True, "bytes": b"\xb8" + bytes(4)})]},
+            {0x1000: [(0x1000, {"op": 0xb8, "rex": 0x48, "bytes": b"\x48\xb8" + bytes(7)})]},
+            {0x1000: [(0x1000, {"op": 0xb8, "rex": 0x40, "bytes": b"\x40\xb8" + bytes(3)})]},
+            {0x1000: [(0x1000, {"op": 0x81, "bytes": b"\x81\xc0" + bytes(3)})]},
+            {0x1000: [(0x1000, {"op": 0xc7, "bytes": b"\xc7\xc0" + bytes(3)})]},
         ]
         for decoded in bad:
             with self.subTest(decoded=repr(decoded)):
