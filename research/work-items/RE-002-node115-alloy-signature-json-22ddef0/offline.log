@@ -1,0 +1,147 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+[exit 0]
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+$ python3 -B research/work-items/RE-002-node115-alloy-signature-json-22ddef0/verify.py --rebuild
+sig rebuilt body equals committed: True
+{
+ "sig": {
+  "target": {
+   "start": "0x22ddef0",
+   "size": 605,
+   "sha256": "a5ba11059ecb702fe9006e59b86c28776845debd16072c8f367d47db39265e30"
+  },
+  "built_size": 605,
+  "byte_match": false,
+  "instructions": {
+   "target": 147,
+   "built": 147
+  },
+  "direct_calls": {
+   "target": 10,
+   "built": 10
+  },
+  "target_call_destinations": [
+   "0x26077c0",
+   "0x29fed00",
+   "0x26077c0",
+   "0x29fed00",
+   "0x2593780",
+   "0x2593780",
+   "0x232b070",
+   "0x231e050",
+   "0x231e050",
+   "0x231e050"
+  ],
+  "callers": [
+   "0x25b6277"
+  ],
+  "shape_diff_lines": 0,
+  "target_only": [],
+  "built_only": []
+ }
+}
+[exit 0]
+$ python3 -B research/work-items/RE-002-node115-alloy-signature-json-22ddef0/qualify.py --rebuild
+{
+ "sig": {
+  "target": {
+   "start": "0x22ddef0",
+   "size": 605,
+   "sha256": "a5ba11059ecb702fe9006e59b86c28776845debd16072c8f367d47db39265e30"
+  },
+  "built_sha256": "371a9c4d24fb368da6f8c77fea955654300258c4af92b0d5b81c39fac221578e",
+  "raw_equal_bytes": 535,
+  "masked_bytes": 80,
+  "unmasked_unequal_offsets": [],
+  "relocations": 20,
+  "data_literals_checked": 5,
+  "data_literals_unequal": 0,
+  "data_literals": [
+   [
+    "0x5ea95f",
+    "72"
+   ],
+   [
+    "0x5ea960",
+    "73"
+   ],
+   [
+    "0x5ea958",
+    "79506172697479"
+   ],
+   [
+    "0x5eabb3",
+    "76"
+   ],
+   [
+    "0x642dc18",
+    "00000000000000003b00000000000000e607000009000000"
+   ]
+  ],
+  "symbol_to_target": {
+   "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic": [
+    "0x64df730"
+   ],
+   "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow": [
+    "0x64df520"
+   ],
+   "_ZN10serde_core3ser12SerializeMap15serialize_entry17h156f683bea75b9ddE": [
+    "0x2593780"
+   ],
+   "_ZN10serde_json5error5Error6syntax17h57700d4bd44580ebE": [
+    "0x64e0b08"
+   ],
+   "_ZN58_$LT$prims..U256$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h7af58acf22262985E": [
+    "0x29fed00"
+   ],
+   "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hd404cccf2053c8eeE.llvm.17994005883259117648": [
+    "0x231e050"
+   ],
+   "_ZN79_$LT$serde_json..ser..PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object17h3da61aa812899bc3E.llvm.17994005883259117648": [
+    "0x232b070"
+   ],
+   "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h15517c351aae12edE.llvm.13929611444178182184": [
+    "0x26077c0"
+   ],
+   "anon.467123ba0b8075a8a53ffdd811c54793.24.llvm.13929611444178182184": [
+    "0x6433bb0"
+   ],
+   "anon.467123ba0b8075a8a53ffdd811c54793.9.llvm.13929611444178182184": [
+    "0x5f2167"
+   ],
+   "anon.5f9d00147d48b0c05fc834af309c4a9b.10.llvm.17994005883259117648": [
+    "0x5ea95f"
+   ],
+   "anon.5f9d00147d48b0c05fc834af309c4a9b.11.llvm.17994005883259117648": [
+    "0x5ea960"
+   ],
+   "anon.5f9d00147d48b0c05fc834af309c4a9b.12.llvm.17994005883259117648": [
+    "0x5ea958"
+   ],
+   "anon.5f9d00147d48b0c05fc834af309c4a9b.13.llvm.17994005883259117648": [
+    "0x5eabb3"
+   ],
+   "anon.5f9d00147d48b0c05fc834af309c4a9b.330.llvm.17994005883259117648": [
+    "0x642dc18"
+   ]
+  },
+  "each_symbol_one_destination": true,
+  "distinct_symbols_distinct_destinations": true
+ }
+}
+[exit 0]
+$ python3 -B research/work-items/RE-002-node115-alloy-signature-json-22ddef0/qualify.py --location
+{"name_va": "0x449ad3", "length": 59, "line": 2022, "column": 9, "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs"}
+[exit 0]
+$ python3 -B research/work-items/RE-002-node115-alloy-signature-json-22ddef0/verify.py --cgu 16
+cgu=16 sig built_size=580 shape_diff_lines=26
+[exit 0]
+$ python3 -B research/work-items/RE-002-node115-alloy-signature-json-22ddef0/qualify.py --no-remap
+sig unmasked_unequal 0 data_literals_unequal 1 of 5
+[exit 0]
