@@ -11,7 +11,12 @@ the right number of codegen units and the right features of its locked dependenc
 
 [recipes.tsv](recipes.tsv) is the answer: one row per source function, with the harness, the unit count,
 the symbol token, the FDEs compared here, and (`also`) FDEs with the same body that other packets already
-register. The two harnesses in this directory were written for this packet from public crates:
+register. Most rows rebuild harnesses that other packets already committed, at a count those packets did not use: which
+bodies rustc emits (what is inlined, what stays a function) depends on how the crate is split into units, and
+the node's own crates are split in many ways. No harness source was changed for this. The packets keep their
+own rows; only FDEs without a registered window were added here.
+
+The two harnesses in this directory were written for this packet from public crates:
 
 - `h2-harness`: a hyper 0.14.29 HTTP/2 client and server. `h2` 0.3.26 `DynStreams<B>::recv_headers`
   (0x170d720, 0x2495eb0, 0x2497230, 4,985 bytes each). The same build also reproduces hyper's
@@ -30,15 +35,17 @@ in the two Cargo.lock files; tracing 0.1.41 has its `log` feature and log 0.4.35
 ## Reproduce
 
 ```
-cargo +1.95.0 fetch --locked --manifest-path research/work-items/RE-001-node115-unit-sweep/h2-harness/Cargo.toml
-cargo +1.95.0 fetch --locked --manifest-path research/work-items/RE-001-node115-unit-sweep/web-harness/Cargo.toml
+for m in $(tail -n +2 research/work-items/RE-001-node115-unit-sweep/recipes.tsv | cut -f1 | sort -u); do
+  cargo +1.95.0 fetch --locked --manifest-path $m/Cargo.toml; done
 python3 -B research/work-items/RE-001-node115-unit-sweep/check.py --out work/unit-sweep
 python3 -B -m unittest tests.test_residual_unit_sweep_115
 ```
 
 rustc 1.95.0, opt-level 3, overflow checks, thin LTO, `CARGO_INCREMENTAL=0`. [units.sh](units.sh) sets the
-unit count for the harness crates only and keeps the objects. [offline.log](offline.log) is a replay in a
-new directory; it reproduced [bodies.bin](bodies.bin) and [records.json](records.json).
+unit count for the harness crates only and keeps the objects. Only the
+objects are kept, about 2 GB for all 30 builds. Each match was first found in a replay of the rustc commands and
+then rebuilt through cargo; [offline.log](offline.log) compares the objects of the second build with the
+committed [bodies.bin](bodies.bin) and [records.json](records.json).
 
 ## Comparison
 
@@ -47,8 +54,8 @@ and requires that the FDEs of the node with this size and these fixed bytes are 
 Every byte outside the fields is equal. Each field is resolved in the node: one source symbol must have one
 destination and each destination one symbol. References to different members of one tracing callsite
 (offsets 0 and 16 of the 24-byte object) are reduced to the start of the object first and must then agree.
-Panic locations (file, line, column) are compared and printed; they are equal for all rows whose node
-constants are locations. Changed first, middle and last fixed bytes are rejected for every record.
+Panic locations (file, line, column) are compared and printed. They are equal except for one line number each
+in 0x1de63f0 and 0x3f62340 (serde_json `read.rs`; those harnesses use serde_json 1.0.154). Changed first, middle and last fixed bytes are rejected for every record.
 
 ## Limits
 
