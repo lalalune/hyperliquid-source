@@ -234,7 +234,15 @@ def jump_table(data, base, count):
         raise ValueError('base and count must be exact ints')
     if count <= 0 or not 0 <= base or base + 4 * count > 1 << 64:
         raise ValueError('base and count must span a qword address range')
-    return [base + v for v in struct.unpack('<%di' % count, read_va(data, base, 4 * count))]
+    targets = [base + v for v in struct.unpack('<%di' % count, read_va(data, base, 4 * count))]
+    # Entries are signed disp32 offsets from the table base, so a
+    # mutated entry can land below zero (or past the qword top):
+    # that is not an address the native jump can take, and bind()
+    # rendered it into the evidence as a negative hex target.
+    # rip_target already refuses non-qword targets the same way.
+    if any(not 0 <= target < 1 << 64 for target in targets):
+        raise ValueError('jump table entries must be qword addresses')
+    return targets
 
 
 def flag_byte_census(data, lo, hi):

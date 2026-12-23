@@ -157,6 +157,20 @@ class InfoUserIpFutureTests(unittest.TestCase):
         # first entry of the 0x616454 table retargeted into the ebp span (0x2e3f810)
         self._rejects(self._patch(0x616454, struct.pack('<i', 0x2e3f810 - 0x616454)))
 
+    def test_jump_table_non_qword_target_rejected(self):
+        # Entries are signed disp32 offsets from the table base: an
+        # entry of -2**31 lands below zero, which is not an address
+        # the native jump can take. It used to flow into the
+        # evidence as a negative hex target instead of refusing,
+        # unlike rip_target's qword-target check.
+        broken = self._patch(0x616454, struct.pack('<i', -(1 << 31)))
+        with self.assertRaisesRegex(ValueError, 'qword addresses'):
+            packet.jump_table(broken, 0x616454, 4)
+        self._rejects(broken)
+        # The genuine table still decodes to in-range targets.
+        self.assertTrue(all(0 <= t < 1 << 64 for t in
+                            packet.jump_table(self.data, 0x616454, 4)))
+
 
 
     def test_respelled_fde_fields_refuse(self):
