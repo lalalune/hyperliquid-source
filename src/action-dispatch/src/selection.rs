@@ -744,6 +744,9 @@ pub struct HandlerContext {
     pub jail_weights: Option<std::collections::BTreeMap<Address, u64>>,
     /// Exempt signers denied by the additional 0x3c377b0 self-jail guard.
     pub self_jail_blocked: BTreeSet<Address>,
+    /// Arm 21: the l1 vote tracker, staking state and time. Without it the
+    /// vote is forwarded unrecorded after the entry checks.
+    pub l1_vote: Option<crate::l1_vote::VoteContext>,
     /// Per-DEX and spot volume snapshots consumed by 0x2a8ae60.
     pub cancel_volumes: crate::schedule_cancel::Volumes,
     /// Exchange clock at +0x60 for scheduled cancellation and other account writes.
@@ -778,6 +781,7 @@ pub enum HandlerResult<R> {
     /// See RE-010-node115-order-status-writers for the tag 0 and 1 writers.
     Orders(Vec<Result<crate::reply::OrderStatus, u16>>),
     /// Tag 0x0a and the new-selection byte at +1 (0x283aeaa, 0x294ff6a).
+    /// Arm 21 uses the same tag with byte 0 when the vote did not fire.
     DigestVote {
         selected: bool,
     },
@@ -1152,8 +1156,15 @@ impl Admission<'_> {
             }
             24 => HandlerArgs::ReferenceOracle(self.reference_update(&action, original, context)?),
             // 0x285c300 checks the vote text or token name before 0x2bef7b0.
+            // With a tracker context the handler records the vote under the
+            // original user; a vote that does not fire replies tag 0x0a, 0.
             21 => {
                 crate::l1_vote::check_entry(&action)?;
+                if let Some(votes) = &context.l1_vote {
+                    if crate::l1_vote::record_action(&action, original, votes)? == Some(false) {
+                        return Ok(HandlerResult::DigestVote { selected: false });
+                    }
+                }
                 action.arguments()?
             }
             // Selection already checked the row count, stride and limit.
