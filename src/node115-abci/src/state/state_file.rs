@@ -23,6 +23,7 @@ use super::restore::{
     CheckpointPrefix, CheckpointScalar, DecoderError, DecoderInput, RootDispatch, RootKey,
 };
 use node115_chain_name_codec::ChainName;
+use node115_checkpoint_clock_text::ClockWords;
 
 /// `Exchange` field names in matcher order. Index 0 is `locus`; index `i`
 /// is root slot `i` (`RE-009-node115-checkpoint-to-root-slots`).
@@ -311,7 +312,89 @@ pub struct StateFile<'a> {
     pub trailing: usize,
 }
 
+/// Inputs read together by the #115 exchangeStatus comparison at 0x2b7c760.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ExchangeStatusClocks {
+    pub height: u64,
+    pub time: ClockWords,
+    pub post_only_until_time: ClockWords,
+}
+
 impl<'a> StateFile<'a> {
+    /// Read the two clocks from the named Exchange/Locus checkpoint profile.
+    /// This projects selected values only. A successful projection says nothing
+    /// about the validity of unrelated fields or the authenticity of the file.
+    pub fn exchange_status_clocks(&self) -> Option<ExchangeStatusClocks> {
+        use super::state_scalars::{Cursor, unsigned};
+        use super::state_times::decode_time;
+
+        if self.trailing != 0
+            || self.exchange.layout != Layout::Map
+            || self.locus.layout != Layout::Map
+        {
+            return None;
+        }
+        // #115 Context reader 0x30d1c60, dispatch table 0x68ac4c.
+        // Restrict this projection to complete writer records (map or sequence).
+        // Missing-field defaults for older Context layouts are out of scope.
+        let mut reader = Reader::new(self.locus.fields[0]?);
+        let ctx = reader
+            .record(
+                "Context",
+                &Expects {
+                    record: "struct Context",
+                    first: "u64",
+                },
+                &[
+                    "hardfork_height",
+                    "hardfork",
+                    "height",
+                    "tx_index",
+                    "round",
+                    "time",
+                    "prev_time",
+                    "next_oid",
+                    "next_lid",
+                    "next_twap_id",
+                    "system_nonce",
+                    "use_system_nonce",
+                    "mac",
+                ],
+                &[R; 13],
+                &[("initial_height", 0), ("consensus_round", 4)],
+                |reader, _| reader.value(),
+            )
+            .ok()?;
+        if !reader.span().is_empty() {
+            return None;
+        }
+        // Scalar slot 0x64e2580 at 0x30d2be9. The returned height is at +0x28.
+        let mut input = Cursor {
+            bytes: ctx.fields[2]?,
+            at: 0,
+        };
+        let (marker, token) = input.token().ok()?;
+        let height = unsigned(marker, token).ok()?;
+        if input.at != input.bytes.len() {
+            return None;
+        }
+        // Time stub 0x3d4f3c0 for Context and map arm 0x2fd7f0b for Exchange
+        // both reach the Time reader at 0x2f6fa30. Keep nanoseconds intact.
+        let clock = |bytes: &[u8]| {
+            let (t, used) = decode_time(bytes).ok()?;
+            (used == bytes.len()).then_some(ClockWords {
+                date_word: t.date.packed as u32,
+                seconds: t.seconds_of_day,
+                nanos: t.nanoseconds,
+            })
+        };
+        Some(ExchangeStatusClocks {
+            height,
+            time: clock(ctx.fields[5]?)?,
+            post_only_until_time: clock(self.exchange.fields[16]?)?,
+        })
+    }
+
     /// Absent field names. A file that reads has none that is
     /// [`Absent::Rejected`], or [`Absent::MapOnly`] in an array record.
     pub fn defaulted(&self) -> Vec<&'static str> {
@@ -343,6 +426,20 @@ struct Reader<'a> {
 }
 
 impl<'a> Reader<'a> {
+    fn new(bytes: &'a [u8]) -> Self {
+        Self {
+            input: DecoderInput::Rmp {
+                span_00: bytes,
+                span_10: bytes,
+                byte_20: 1,
+                word_22: DEPTH,
+                byte_24: 0,
+                argument: 0,
+            },
+            messages: Vec::new(),
+        }
+    }
+
     fn error(&mut self, error: DecoderError) -> StateFileError {
         match error {
             DecoderError::Rmp(words) => {
@@ -561,17 +658,7 @@ enum Key<'a> {
 
 /// Split a #115 `abci_state` MessagePack image into its Exchange and Locus fields.
 pub fn read_state_file(bytes: &[u8]) -> Result<StateFile<'_>, StateFileError> {
-    let mut reader = Reader {
-        input: DecoderInput::Rmp {
-            span_00: bytes,
-            span_10: bytes,
-            byte_20: 1,
-            word_22: DEPTH,
-            byte_24: 0,
-            argument: 0,
-        },
-        messages: Vec::new(),
-    };
+    let mut reader = Reader::new(bytes);
     let mut messages = Vec::new();
     let dispatch = reader.input.seek_exchange(|text| {
         messages.push(text);

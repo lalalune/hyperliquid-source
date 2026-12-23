@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: MIT
+//! #115 exchangeStatus from one synthetic named MessagePack state.
+//! Unrelated values are placeholders, never engine restore fixtures.
+use hl_node::abci_state_file::apply_exchange_status;
+use info_api::global_constants::ChainName;
+use info_api::handler::{InfoApiServer, InfoStateSnapshot};
+use node115_abci::state::named_checkpoint::{CheckpointField, encode_named_checkpoint};
+use node115_abci::state::state_file::read_state_file;
+use std::net::Ipv4Addr;
+
+const HEIGHT: u64 = 0x0102_0304_0506_0708;
+const NOW: &str = "2024-02-29T12:34:56.123456789";
+const UNTIL: &str = "2024-02-29T12:34:56.123456790";
+const OLD: &str = "2023-01-01T00:00:00";
+const ACTIVE: &str = r#"{"specialStatuses":["time=2024-02-29 12:34:56.123456789 before post_only_until_time=2024-02-29 12:34:56.123456790"],"time":1709210096123}"#;
+const CLEAR: &str = r#"{"specialStatuses":null,"time":1709210096123}"#;
+
+fn text(value: &str) -> Vec<u8> {
+    assert!(value.len() < 32);
+    let mut bytes = vec![0xa0 | value.len() as u8];
+    bytes.extend_from_slice(value.as_bytes());
+    bytes
+}
+
+fn context(sequence: bool, now: &[u8]) -> Vec<u8> {
+    let mut height = vec![0xcf];
+    height.extend_from_slice(&HEIGHT.to_be_bytes());
+    let mut ctx = vec![if sequence { 0x9d } else { 0x8d }];
+    for (key, value) in [
+        ("hardfork_height", vec![1]),
+        ("hardfork", vec![0x92, 1, 2]),
+        ("height", height),
+        ("tx_index", vec![0xc0]),
+        ("round", vec![42]),
+        ("time", now.to_vec()),
+        ("prev_time", text(OLD)),
+        ("next_oid", vec![2]),
+        ("next_lid", vec![3]),
+        ("next_twap_id", vec![4]),
+        ("system_nonce", vec![5]),
+        ("use_system_nonce", vec![0xc2]),
+        ("mac", vec![6]),
+    ] {
+        if !sequence {
+            ctx.extend(text(key));
+        }
+        ctx.extend(value);
+    }
+    ctx
+}
+
+fn checkpoint(ctx: &[u8], deadline: &[u8]) -> Vec<u8> {
+    encode_named_checkpoint(|field, out| {
+        match field {
+            CheckpointField::Locus { key: "ctx", .. } => out.extend_from_slice(ctx),
+            CheckpointField::Locus { key: "chn", .. } => out.extend(text("Mainnet")),
+            CheckpointField::Exchange { slot: 16, .. } => out.extend_from_slice(deadline),
+            CheckpointField::Exchange { slot: 15 | 45, .. } => out.extend(text(OLD)),
+            CheckpointField::Exchange { slot: 17, .. } => out.push(7),
+            _ => out.push(0xc0),
+        }
+        Ok::<(), ()>(())
+    })
+    .unwrap()
+}
+
+fn reply(state: &InfoStateSnapshot) -> String {
+    // Exercise the in-process handler. No socket is opened.
+    let response = InfoApiServer::new(state.clone()).handle_post(
+        Ipv4Addr::LOCALHOST.into(),
+        br#"{"type":"exchangeStatus"}"#,
+        0.0,
+    );
+    assert_eq!(response.status, 200);
+    response.body
+}
+
+#[test]
+fn named_exchange_with_map_or_sequence_context_keeps_the_last_nanosecond() {
+    for sequence in [false, true] {
+        let mut state = InfoStateSnapshot::new(ChainName::Mainnet, HEIGHT, 55);
+        for (deadline, expected) in [(UNTIL, ACTIVE), (NOW, CLEAR), (OLD, CLEAR)] {
+            let bytes = checkpoint(&context(sequence, &text(NOW)), &text(deadline));
+            let clocks = read_state_file(&bytes)
+                .unwrap()
+                .exchange_status_clocks()
+                .unwrap();
+            assert_eq!(clocks.height, HEIGHT);
+            assert_eq!(clocks.time.date_word, 0xfd03c6);
+            assert_eq!(clocks.time.seconds, 45_296);
+            assert_eq!(clocks.time.nanos, 123_456_789);
+            apply_exchange_status(&bytes, &mut state).unwrap();
+            assert_eq!(reply(&state), expected);
+            assert_eq!(state.vault_now_ms, 55);
+        }
+    }
+}
+
+#[test]
+fn chain_and_height_must_match_before_any_update() {
+    let bytes = checkpoint(&context(false, &text(NOW)), &text(UNTIL));
+    for (chain, height) in [
+        (ChainName::Testnet, HEIGHT),
+        (ChainName::Mainnet, HEIGHT - 1),
+    ] {
+        let mut state = InfoStateSnapshot::new(chain, height, 55);
+        let before = reply(&state);
+        assert!(apply_exchange_status(&bytes, &mut state).is_none());
+        assert_eq!(reply(&state), before);
+    }
+}
+
+#[test]
+fn wrong_clock_types_malformed_dates_and_incomplete_documents_preserve_the_reply() {
+    let mut state = InfoStateSnapshot::new(ChainName::Mainnet, HEIGHT, 55);
+    let ctx = context(false, &text(NOW));
+    let bytes = checkpoint(&ctx, &text(UNTIL));
+    apply_exchange_status(&bytes, &mut state).unwrap();
+    for bad in [text("2023-02-29T12:34:56"), vec![0xc0], vec![0xc4, 1, b'1']] {
+        assert!(
+            apply_exchange_status(&checkpoint(&context(false, &bad), &text(OLD)), &mut state)
+                .is_none()
+        );
+        assert!(apply_exchange_status(&checkpoint(&ctx, &bad), &mut state).is_none());
+        assert_eq!(reply(&state), ACTIVE);
+    }
+    let mut trailing = bytes.clone();
+    trailing.push(0);
+    for bad in [&bytes[..bytes.len() - 1], &trailing] {
+        assert!(apply_exchange_status(bad, &mut state).is_none());
+        assert_eq!(reply(&state), ACTIVE);
+    }
+}
+
+#[test]
+fn missing_duplicate_and_negative_context_inputs_are_rejected() {
+    let mut state = InfoStateSnapshot::new(ChainName::Mainnet, HEIGHT, 55);
+    let ctx = context(false, &text(NOW));
+    let mut missing = ctx.clone();
+    let key = text("time");
+    let at = missing.windows(key.len()).position(|w| w == key).unwrap();
+    missing[at + 1] = b'x';
+    let mut duplicate = ctx.clone();
+    duplicate[0] += 1;
+    duplicate.extend(text("time"));
+    duplicate.extend(text(OLD));
+    let mut negative = ctx;
+    let height = negative.iter().position(|b| *b == 0xcf).unwrap();
+    negative.splice(height..height + 9, [0xff]);
+    for bad in [missing, duplicate, negative, vec![0x90], vec![0xc0]] {
+        let bytes = checkpoint(&bad, &text(UNTIL));
+        assert!(read_state_file(&bytes).is_ok());
+        assert!(apply_exchange_status(&bytes, &mut state).is_none());
+    }
+}
