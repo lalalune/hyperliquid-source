@@ -91,6 +91,26 @@ inside the committed files is still rejected: a new count check requires the `re
 `inventory.tsv` to equal `source_counts.registered_elsewhere_fdes`, and that check now rejects corruption control 6.
 `--generate` re-partitions moved rows and lowers `total_function_windows_for_identity` when a callee-only row leaves.
 
+## Vtable check (2026-12-23)
+
+`vtables.py` lists every Rust trait-object vtable in `.data.rel.ro` with at least one function slot in the identity
+scope. A vtable header is `[drop fn or 0, size, align]`, where size and align are plain words. Method slots are
+`R_X86_64_RELATIVE` pointers to FDE starts and end where the next header begins. Observed (offline.log): 161 vtables,
+280 function slots. Of these, 238 are in scope, 40 are registered under other components, and 2 are unregistered
+and outside the scope:
+
+- `0x2e04bc0` (1,039 B) is the drop slot of vtable `0x6452f58` (size 1,760, align 8). Its poll slot is the request
+  handler `0x2e3ed10`. It calls `0x2dfc630` (Drop info request) and `0x2de0fd0` (Drop logged request future).
+  Inference: this is the drop glue of the request-handler future, so its owner is info-api. Its only direct caller,
+  `0x2e4c860`, is outside the scope. That caller is slot 2 of vtable `0x64513f8` (size 40). The drop of that vtable
+  is `0x2df3380` (foundation, pin_project_lite), and its other slots `0x2e4c680` and `0x2e33360` are unregistered.
+- `0x2cfe100` (738 B; RE-001 owner lead `crate:axum_extra`) is the method slot of vtable `0x6450450` (size 304),
+  whose drop is the info-api window `0x2dee600` (Drop JSON body extractor future). It has no direct callers.
+
+Neither FDE is added to `total_function_windows_for_identity` yet. Unknown: what kind of service vtable `0x64513f8` is,
+and whether `0x2e4c680`, `0x2e4c860` and `0x2e33360` (the route service for the info handler?) belong in the scope.
+Decide that before raising the count to include the two vtable slots.
+
 ## Reproduce & Verify
 
 ```sh
