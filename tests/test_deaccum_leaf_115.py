@@ -12,6 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from deaccum_leaf_115 import deaccumulate, deaccumulate_from_obj  # noqa: E402
+import deaccum_leaf_115 as _mod0615
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research" / "work-items" / "RE-001-deaccum-leaf-115"
@@ -228,3 +229,50 @@ if __name__ == "__main__":
     test_fields_read_exactly_before_first_store()
     test_exact_dict_shapes()
     test_field_keys_must_be_exact_strings()
+    test_pinned_constants_refused_0615()
+
+
+def test_pinned_constants_refused_0615():
+    # A narrowed MASK64 wrapped fb0/fb8/fc0 at
+    # another width than the native qwords. A
+    # refused leaf stores nothing; the zero-flag arm
+    # still reads no counter fields and stays a
+    # no-op even with the constant tampered.
+    saved = _mod0615.MASK64
+    elt = {"b5": 1, "80": 10, "88": 30}
+    try:
+        _mod0615.MASK64 = 0xff
+        base = {"fb0": 100, "fb8": 50, "fc0": 3}
+        try:
+            deaccumulate(base, elt)
+        except ValueError as exc:
+            assert "not the pinned value" in str(exc)
+        else:
+            raise AssertionError("tampered MASK64 accepted")
+        assert base == {"fb0": 100, "fb8": 50, "fc0": 3}
+        obj = {"ff0": 100, "ff8": 50, "1000": 3}
+        try:
+            deaccumulate_from_obj(obj, elt)
+        except ValueError as exc:
+            assert "not the pinned value" in str(exc)
+        else:
+            raise AssertionError(
+                "tampered MASK64 accepted via obj wrapper")
+        assert obj == {"ff0": 100, "ff8": 50, "1000": 3}
+        assert deaccumulate({}, {"b5": 0}) is False
+        assert deaccumulate_from_obj({}, {"b5": 0}) is False
+        del _mod0615.MASK64
+        base = {"fb0": 100, "fb8": 50, "fc0": 3}
+        try:
+            deaccumulate(base, elt)
+        except ValueError as exc:
+            assert "not the pinned value" in str(exc)
+        else:
+            raise AssertionError("deleted MASK64 accepted")
+        assert base == {"fb0": 100, "fb8": 50, "fc0": 3}
+    finally:
+        _mod0615.MASK64 = saved
+    base = {"fb0": 0, "fb8": 0, "fc0": 0}
+    assert deaccumulate(base, {"b5": 1, "80": 1, "88": 0}) is True
+    assert base == {"fb0": MASK64, "fb8": 0, "fc0": MASK64}
+    assert deaccumulate({}, {"b5": 0}) is False
