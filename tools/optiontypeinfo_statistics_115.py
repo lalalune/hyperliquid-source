@@ -67,7 +67,7 @@ def build_record(offset, verification, flags):
       +0x28  zero (up to +0xa8)
       +0xa8  type          22 (custom shared_ptr kind)
       +0xac  verification  (edx)
-      +0xb0  flags         (ecx)
+      +0xb0  flags         (ecx | 0x400, OptionTypeFlags::kShared)
     The builder first fills an identical stack temporary at rsp+0x10
     and then writes the record field-wise; the only manager call it
     emits (out+0x8, temp+0x8, op 2) is a proven no-op, see
@@ -82,7 +82,9 @@ def build_record(offset, verification, flags):
         record["+%#04x" % off] = 0
     record["+0xa8"] = TYPE_CUSTOM_SHARED_PTR
     record["+0xac"] = _exact(verification, "verification")
-    record["+0xb0"] = _exact(flags, "flags")
+    # 0x6071526 or $0x4,%ch precedes both dword stores
+    # (0x6071604 temporary, 0x6071686 record).
+    record["+0xb0"] = _exact(flags, "flags") | 0x400
     return record
 
 
