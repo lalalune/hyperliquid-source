@@ -454,6 +454,9 @@ dependencies = [
  "node115-wrapped-u64-search",
  "ntl_share_l1",
  "probe",
+ "reth-chainspec",
+ "reth-ethereum-forks",
+ "reth-rpc-server-types",
  "secp256k1",
  "serde",
  "serde_json",
@@ -2488,6 +2491,21 @@ dependencies = [
 [[package]]
 name = "regex-syntax"
 version = "0.8.12"
+
+[[package]]
+name = "reth-chainspec"
+version = "0.1.0"
+dependencies = [
+ "reth-ethereum-forks",
+]
+
+[[package]]
+name = "reth-ethereum-forks"
+version = "0.1.0"
+
+[[package]]
+name = "reth-rpc-server-types"
+version = "0.1.0"
 
 [[package]]
 name = "rmp"
