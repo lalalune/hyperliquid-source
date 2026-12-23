@@ -21,3 +21,15 @@ zero words after a record {"objects": 3, "bytes": 24, "equal": 0, "exclusive_byt
 [{"fde": "0x545fa30", "size": 3826, "unequal_object_bytes": 264}, {"fde": "0x5180e40", "size": 3935, "unequal_object_bytes": 248}, {"fde": "0x5182b60", "size": 1202, "unequal_object_bytes": 248}, {"fde": "0x51f9c70", "size": 2858, "unequal_object_bytes": 248}, {"fde": "0x51fb4a0", "size": 2408, "unequal_object_bytes": 248}, {"fde": "0x55bd810", "size": 2225, "unequal_object_bytes": 248}, {"fde": "0x55be0d0", "size": 2225, "unequal_object_bytes": 248}, {"fde": "0x5a22c10", "size": 736, "unequal_object_bytes": 248}]
 $ python3 tools/run_tests.py --only tests/test_info_api_data_objects_115.py
 Isolated unittest discovery: 1 files attempted; 0 failed.
+
+$ git rev-parse --short=10 HEAD   (2026-12-23, source-implied tables)
+08add261ea
+$ python3 -B research/work-items/RE-015-node115-info-api-data-objects/objects.py > research/work-items/RE-015-node115-info-api-data-objects/observations.json
+exit=0
+$ python3 -c (print summary and tables_implied_by_harness_source)
+{"objects": 623, "bytes": 18757, "equal": 6461, "exclusive_bytes": 15206, "unequal_bytes_all_code_users_registered": 8951, "unequal_bytes_without_code_user": 2546, "unequal_bytes_equal_in_info_packet": 572, "unequal_bytes_source_implied": 1320}
+{"packet": "research/work-items/RE-015-node115-info-api-identity-batch-9", "source": "harness/myinner/src/request.rs", "lengths": "0x641928", "weights": "0x618238", "names": "0x6460d58", "entries": 55, "lengths_equal": true, "weights_equal": true, "name_pointers_relocated": true, "names_equal": true, "pointer_words_zero": true}
+$ objects.py --source <request.rs with weight 20->21>   (control)
+{"lengths_equal": true, "weights_equal": false, "names_equal": true} source_implied=0
+$ objects.py --source <request.rs with name WebData2->WebDatb2>   (control)
+{"lengths_equal": true, "weights_equal": true, "names_equal": false} source_implied=0

@@ -2,7 +2,7 @@
 
 Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Issue: #3921 (data, vtables and jump tables of the identity gate). Static reading only; the captured binary is not executed.
-Status: inventory. It registers no window, compares no new object and changes no gate.
+Status: inventory. It registers no window and changes no gate. It checks three request tables against the values a harness source implies (no compiled-object comparison).
 
 `objects.py` takes every object of `.rodata`, `.data.rel.ro` and `.data` whose owner list in
 `research/work-items/RE-002-node115-data-objects/objects.tsv.xz` names info-api (alone or with other owners), keeps its
@@ -46,6 +46,14 @@ Unregistered functions that reach the most unequal info-api object bytes:
 | `0x55be0d0` | 2,225 | 248 |
 | `0x5a22c10` | 736 | 248 |
 
+- Source-implied tables (2026-12-23): the request name length table `0x641928`, the base weight table `0x618238` and the
+  name pointer table `0x6460d58` (55 entries each, 1,320 B) are exactly the values that the batch-9 harness request list
+  (`RE-015-node115-info-api-identity-batch-9/harness/myinner/src/request.rs`) implies: lengths and weights as u64 words,
+  and 55 `.rela.dyn` relocations whose targets hold the strings `InfoRequest::<Variant>` (the pointer words are zero in
+  the file). `objects.py --source` with one weight or one name changed rejects them (offline.log). This is content
+  implied by source, not a comparison with a compiled object, so it is kept apart from the RE-002 `equal
+  ` count (summary key `unequal_bytes_source_implied = 1320`).
+
 ## Inferences
 
 - The equal counts come from the RE-002 run at registry commit `b4586c2bbd`. Objects whose code users
@@ -53,7 +61,7 @@ Unregistered functions that reach the most unequal info-api object bytes:
   bound on what a data re-comparison of the existing info-api builds could close; they do not need new function matches.
 - None of the 36 panic Locations is equal. A Location holds the source path, line and column, so it can only be equal
   to a build compiled at the path `info_server/src/...` with the same line numbers; no harness does that yet.
-- With the 572 jump-table bytes above, 7,033 of 18,757 bytes are shown equal. The data side of the identity gate is not met: 11,724 of 18,757 bytes are not shown equal.
+- With the 572 jump-table bytes above, 7,033 of 18,757 bytes are shown equal; another 1,320 bytes are source-implied (above), together 8,353. The data side of the identity gate is not met: 10,404 of 18,757 bytes are neither.
 
 ## Unknowns
 
