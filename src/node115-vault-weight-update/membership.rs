@@ -369,3 +369,108 @@ impl Movement {
         self.apply_occupied(ledger, rows, index, nodes, spare, overflow)
     }
 }
+
+/// First special control byte, including deleted slots skipped by lookup.
+/// A short table can wrap a padding byte onto an occupied slot.
+fn insertion_slot(ctrl: &[u8], mask: usize, hash: u64) -> Option<usize> {
+    let mut start = hash as usize & mask;
+    for step in 1..=(mask + 1).div_ceil(16) {
+        if let Some(lane) = ctrl[start..start + 16].iter().position(|b| *b >= 128) {
+            let slot = (start + lane) & mask;
+            return if ctrl[slot] >= 128 {
+                Some(slot)
+            } else {
+                ctrl[..=mask].iter().position(|b| *b >= 128)
+            };
+        }
+        start = (start + 16 * step) & mask;
+    }
+    None
+}
+
+impl Movement {
+    /// #115 indexed writer with spare row and index capacity on misses.
+    /// Same detached storage as apply_indexed_occupied. None rejects invalid
+    /// inputs or required allocation before mutation. Row padding is preserved.
+    pub fn apply_indexed(
+        self,
+        ledger: &mut [u8],
+        rows: &mut [u8],
+        table: &mut [u8],
+        nodes: &mut BTreeMap<u64, Vec<u8>>,
+        spare: &[u64],
+        overflow: impl FnOnce(i64, u64),
+    ) -> Option<bool> {
+        let (Self::Credit(key, units) | Self::Debit(key, units)) = self;
+        let amount = i64::try_from(units).ok()?;
+        ledger.get(..0x140)?;
+        let hash =
+            super::amount::address_hash([pointer(ledger, 0x98), pointer(ledger, 0xa0)], &key);
+        if let Some((_, index)) = self.lookup_bucket(ledger, rows, table, hash)? {
+            return self.apply_occupied(ledger, rows, index, nodes, spare, overflow);
+        }
+        let n = pointer(ledger, 0x70);
+        if n != pointer(ledger, 0x90) || n >= pointer(ledger, 0x60) {
+            return None;
+        }
+        let row = rows
+            .get_mut((n as usize).checked_mul(152)?..)?
+            .get_mut(..152)?;
+        let mask = pointer(ledger, 0x80) as usize;
+        let (indices, ctrl) = table.split_at_mut((mask + 1) * 8);
+        let slot = insertion_slot(ctrl, mask, hash)?;
+        let growth = pointer(ledger, 0x88).checked_sub(u64::from(ctrl[slot] & 1))?;
+        let inserted = self.insert_membership(ledger, nodes, spare)?;
+
+        let offset = (mask - slot) * 8;
+        indices[offset..offset + 8].copy_from_slice(&n.to_le_bytes());
+        let tag = (hash >> 57) as u8;
+        ctrl[slot] = tag;
+        ctrl[(slot.wrapping_sub(16) & mask) + 16] = tag;
+        ledger[0x88..0x90].copy_from_slice(&growth.to_le_bytes());
+        for start in [0x70, 0x90] {
+            ledger[start..start + 8].copy_from_slice(&(n + 1).to_le_bytes());
+        }
+
+        // 0x4717ed0 constructs 116 defined bytes before hash and address.
+        row[..116].fill(0);
+        row[8] = 8;
+        row[48] = 8;
+        row[104..112].copy_from_slice(&0xf6401au64.to_le_bytes());
+        row[120..128].copy_from_slice(&hash.to_le_bytes());
+        row[128..148].copy_from_slice(&key);
+        let balance = match self {
+            Self::Credit(..) => amount,
+            Self::Debit(..) => -amount,
+        };
+        row[72..80].copy_from_slice(&balance.to_le_bytes());
+        Some(inserted)
+    }
+}
+
+#[test]
+fn vacant_writer_preflights_storage() {
+    let mut ledger = [0u8; 320];
+    ledger[96] = 1;
+    ledger[128] = 7;
+    let mut rows = [17; 152];
+    let mut table = [255; 88];
+    let mut nodes = BTreeMap::from([(42, vec![0; 232])]);
+    let movement = Movement::Debit([3; 20], 1);
+    for (growth, len, spare) in [(0, 152, &[42][..]), (1, 151, &[42]), (1, 152, &[])] {
+        ledger[136] = growth;
+        let before = (ledger, rows, table, nodes.clone());
+        assert_eq!(
+            movement.apply_indexed(
+                &mut ledger,
+                &mut rows[..len],
+                &mut table,
+                &mut nodes,
+                spare,
+                |_, _| unreachable!()
+            ),
+            None
+        );
+        assert_eq!((ledger, rows, table, nodes.clone()), before);
+    }
+}
