@@ -84,9 +84,12 @@ def _exact(value, name, mask=(1 << 64) - 1):
 
 def _count(value, name):
     # A divisor/count the native code divides or indexes by:
-    # exact and positive, never a zero-division or a negative
-    # Python modulo.
-    if type(value) is not int or value <= 0:
+    # exact, positive and qword-wide (every caller reads it from a
+    # qword field/register: (array_end - array_base) / 8, *(arg2+0x20),
+    # the rdx bitmap count, *(this+0x30)), never a zero-division, a
+    # negative Python modulo, or a count no qword can spell -- which
+    # log2_byte would silently wrap to a different count.
+    if type(value) is not int or not 0 < value <= (1 << 64) - 1:
         raise ValueError("%s must be an exact positive count" % name)
     return value
 
