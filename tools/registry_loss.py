@@ -4,7 +4,7 @@
     python3 tools/registry_loss.py --merge MERGE    compare each parent with the merge result
     python3 tools/registry_loss.py --merge MERGE --files   also list files the merge set back to the base
 
---files compares git blobs: a path counts as lost when one parent changed it since the merge
+--files compares git tree entries (mode and blob): a path counts as lost when one parent changed it since the merge
 base (added, edited or deleted) and the merge result holds the base version again. Generated
 catalogue outputs and the registry files themselves are skipped (the registry is checked by id).
 
@@ -169,7 +169,7 @@ GENERATED_PREFIXES = ("research/catalogue/", "research/byte-windows/",
 
 
 def file_loss(base, parents, merged):
-    """Paths a parent changed since the base (blob maps: path -> blob id) that the merge set back."""
+    """Paths a parent changed since the base (entry maps: path -> (mode, blob id)) that the merge set back."""
     lost = set()
     for pf in parents:
         for path in set(pf) | set(base):
@@ -186,7 +186,13 @@ def blobs(rev):
     for rec in out.split(bytes(1)):
         if rec:
             meta, path = rec.split(b"\t", 1)
-            res[path.decode()] = meta.split()[2].decode()
+            # Keep the mode beside the blob id: a parent that only made a
+            # script executable (100644 -> 100755, same blob), or turned a
+            # file into a symlink, changed the path, and a merge resetting
+            # the mode set that change back just as surely as a content
+            # revert -- comparing blob ids alone reported no loss.
+            mode, _kind, blob = meta.split()
+            res[path.decode()] = (mode.decode(), blob.decode())
     return res
 
 
@@ -213,7 +219,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("revs", nargs="*")
     ap.add_argument("--merge")
-    ap.add_argument("--files", action="store_true", help="with --merge: also check every file by blob")
+    ap.add_argument("--files", action="store_true", help="with --merge: also check every file by mode and blob")
     a = ap.parse_args()
     bad = False
     if a.merge:
