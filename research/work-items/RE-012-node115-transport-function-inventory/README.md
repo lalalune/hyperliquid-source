@@ -29,9 +29,8 @@ counted; they are listed in [excluded.tsv](excluded.tsv) with the registered own
 | State | Functions | Bytes |
 | --- | ---: | ---: |
 | Compared, raw-equal | 85 | 48,741 |
-| Compared, equal outside relocation fields | 147 | 71,346 |
+| Compared, equal outside relocation fields | 150 | 72,267 |
 | Extent mismatch | 5 | 17,796 |
-| Registered after the committed catalogue | 3 | 921 |
 | Uncompared, owner proved | 1 | 2,760 |
 | Uncompared, owner lead | 3 | 1,371 |
 | **Total** | **244** | **142,935** |
