@@ -81,3 +81,56 @@ $ python3 strs.py --register   (2026-12-23 correction: skip extents held by othe
 0x6499c18 skipped: already registered by node115-vaults-relro-6499c18
 0x649a108 skipped: already registered by node115-vaults-relro-649a108
 registered 22 data windows 352 B
+$ python3 research/work-items/RE-007-i3916-risk-expected-strs/strs.py --build $TMPDIR/es2   (2026-12-23 rerun: target.json adds 0x64645c0 and 0x647d6d8)
+   Compiling risk_expected_strs v0.1.0 ($TMPDIR/es2)
+    Finished `release` profile [optimized] target(s) in 0.08s
+exit 0
+$ python3 research/work-items/RE-007-i3916-risk-expected-strs/strs.py --objects $TMPDIR/es2   (2026-12-23 rerun: target.json adds 0x64645c0 and 0x647d6d8)
+probe &str constants 12 for 32 #115 records
+exit 0
+$ python3 research/work-items/RE-007-i3916-risk-expected-strs/strs.py --verify   (2026-12-23 rerun: target.json adds 0x64645c0 and 0x647d6d8)
+0x641f070 16 B raw_equal True 'struct OraclePx with 3 elements'
+0x641f100 16 B raw_equal True 'struct MarginTableSerde with 3 elements'
+0x641f150 16 B raw_equal True 'struct OracleSnapshot with 1 element'
+0x641f210 16 B raw_equal True 'struct RawMarginTable with 2 elements'
+0x641f710 16 B raw_equal True 'struct variant Leverage::Isolated with 2 elements'
+0x6420258 16 B raw_equal True 'struct FundingTracker with 9 elements'
+0x64221a8 16 B raw_equal True 'struct MarginTierSerde with 3 elements'
+0x64221b8 16 B raw_equal True 'struct MarginTableSerde with 3 elements'
+0x64222a8 16 B raw_equal True 'struct RawMarginTier with 2 elements'
+0x64227b8 16 B raw_equal True 'struct variant Leverage::Isolated with 2 elements'
+0x6443ab0 16 B raw_equal True 'tuple struct MaxLeverage with 1 element'
+0x64645c0 16 B raw_equal True 'struct UserStates with 6 elements'
+0x6464650 16 B raw_equal True 'struct OraclePx with 3 elements'
+0x64646e0 16 B raw_equal True 'struct MarginTableSerde with 3 elements'
+0x6464730 16 B raw_equal True 'struct OracleSnapshot with 1 element'
+0x64647f0 16 B raw_equal True 'struct RawMarginTable with 2 elements'
+0x6464ce0 16 B raw_equal True 'struct variant Leverage::Isolated with 2 elements'
+0x647b570 16 B raw_equal True 'struct FundingTracker with 9 elements'
+0x647d460 16 B raw_equal True 'struct MarginTierSerde with 3 elements'
+0x647d470 16 B raw_equal True 'struct MarginTableSerde with 3 elements'
+0x647d4c0 16 B raw_equal True 'struct OracleSnapshot with 1 element'
+0x647d560 16 B raw_equal True 'struct RawMarginTier with 2 elements'
+0x647d6d8 16 B raw_equal True 'struct SpotClearinghouse with 14 elements'
+0x647d7b8 16 B raw_equal True 'struct ReferenceOracleConfigs with 2 elements'
+0x647da68 16 B raw_equal True 'struct variant Leverage::Isolated with 2 elements'
+0x648af18 16 B raw_equal True 'tuple struct MaxLeverage with 1 element'
+0x6499a78 16 B raw_equal True 'struct OraclePx with 3 elements'
+0x6499b08 16 B raw_equal True 'struct MarginTableSerde with 3 elements'
+0x6499b58 16 B raw_equal True 'struct OracleSnapshot with 1 element'
+0x6499c18 16 B raw_equal True 'struct RawMarginTable with 2 elements'
+0x649a108 16 B raw_equal True 'struct variant Leverage::Isolated with 2 elements'
+0x64b7e28 16 B raw_equal True 'tuple struct MaxLeverage with 1 element'
+32 of 32 records raw-equal, 512 B
+exit 0
+$ python3 research/work-items/RE-007-i3916-risk-expected-strs/strs.py --register   (2026-12-23 rerun: target.json adds 0x64645c0 and 0x647d6d8)
+0x641f210 skipped: already registered by node115-vaults-relro-641f210
+0x641f710 skipped: already registered by node115-vaults-relro-641f710
+0x64222a8 skipped: already registered by node115-vaults-relro-64222a8
+0x64227b8 skipped: already registered by node115-vaults-relro-64227b8
+0x64647f0 skipped: already registered by node115-vaults-relro-64647f0
+0x6464ce0 skipped: already registered by node115-vaults-relro-6464ce0
+0x6499c18 skipped: already registered by node115-vaults-relro-6499c18
+0x649a108 skipped: already registered by node115-vaults-relro-649a108
+registered 24 data windows 384 B
+exit 0

@@ -3,7 +3,7 @@
 Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Addresses are ELF virtual addresses, exclusive ends.
 
-Eight `.rodata` jump tables are addressed only by registered risk code windows and were not covered
+Ten `.rodata` jump tables are addressed only by registered risk code windows and were not covered
 by any data window on main (checked 2026-12-23 against origin/main). Each is rebuilt by its consumer's own packet.
 
 | Table | Cells | Bytes | Consumer | Consumer packet |
@@ -16,6 +16,8 @@ by any data window on main (checked 2026-12-23 against origin/main). Each is reb
 | 0x87cccc..0x87d6d8 | 643 | 2,572 | 0x4a426f0, second copy of the same reader | same |
 | 0x4d6fa8..0x4d7714 | 475 | 1,900 | 0x1929ae0 rmp_serde any_inner reader of the owned-tree packet | RE-009-node115-owned-tree-map-readers |
 | 0x8be06c..0x8be7d8 | 475 | 1,900 | 0x4b21510, second copy of the same reader | same |
+| 0x5d16f4..0x5d171c | 10 | 40 | 0x1f228c0 FundingTracker JSON reader (first band) | RE-004-node115-funding-tracker-json-reader |
+| 0x7c1198..0x7c11c0 | 10 | 40 | 0x40d5a00 FundingTracker JSON reader (second band) | same |
 
 The two rmp_serde readers each address several switch tables that the compiler emitted as one `.rodata`
 input section (one `lea` to its start, the others to later cells). One data window covers the whole
@@ -30,11 +32,11 @@ cell is its addend minus the cell offset. The #115 table is the one the same `le
 addresses. A table pairs when the cell count, every case offset and the `lea` offset agree. The cells
 at the #115 addresses are then computed from the compiled case offsets ([placed.bin](placed.bin)).
 
-Observed ([offline.log](offline.log)): 8 of 8 tables pair, 9,256 B, and all eight consumer bodies have 0 bytes
+Observed ([offline.log](offline.log)): 10 of 10 tables pair, 9,336 B, and all ten consumer bodies have 0 bytes
 differing outside relocation fields. The cell values are PC-relative to the table, so placing them
 uses the #115 table and consumer addresses; the case offsets themselves come from the compiled object.
 
-Not covered here: other risk data referents (formatted-message templates, shared `.data.rel.ro` string
+Not covered here: the 4-cell table 0x641f68 of 0x2edeef0, whose packet places relocations but has no compiled body; other risk data referents (formatted-message templates, shared `.data.rel.ro` string
 records) that remain unregistered.
 
 ## Reproduce

@@ -21,8 +21,8 @@ class RiskExpectedStrs115(unittest.TestCase):
     def test_records_against_target(self):
         strs.verify()
         doc = json.loads((PACKET / "records.json").read_text())
-        self.assertEqual(len(doc["records"]), 30)
-        self.assertEqual(doc["probe_records"], 10)
+        self.assertEqual(len(doc["records"]), 32)
+        self.assertEqual(doc["probe_records"], 12)
         self.assertTrue(all(strs.TEXT.match(r["text"]) for r in doc["records"]))
 
     def test_probe_source_has_each_text(self):
@@ -46,8 +46,8 @@ class RiskExpectedStrs115(unittest.TestCase):
         # Another packet may have registered the same extent first; every record is still compared exactly once.
         wanted = {int(r["address"], 16) for r in json.loads((PACKET / "records.json").read_text())["records"]}
         covering = [r for r in coverage["data_windows"] if r["start"] in wanted]
-        self.assertEqual((len(wanted), len(covering)), (30, 30))
-        self.assertEqual(sum(r["bytes"] for r in covering), 480)
+        self.assertEqual((len(wanted), len(covering)), (32, 32))
+        self.assertEqual(sum(r["bytes"] for r in covering), 512)
         self.assertTrue(all(r["raw_equal"] for r in covering))
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-risk-expected-str-")]
         self.assertLessEqual({r["start"] for r in mine}, wanted)
