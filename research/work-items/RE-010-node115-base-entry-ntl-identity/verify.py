@@ -206,26 +206,42 @@ def main():
     rows += [dict(offset=o, width=4, type=2, addend=-4, target_va=hex(v)) for o, v in LAZY + VTABLE]
     rows += [dict(offset=o, width=4, type=2, addend=-4, target_va=hex(v)) for o, _, v in ONCE]
     rows.sort(key=lambda r: r["offset"])
-    result = compare(body, captured, rows)
-    require(result["relocation_qualified"], "non-relocation difference")
-    rejected = 0
-    for off in [0, 0x40, 0xa5, 0x110, 0x170]:
-        bad = bytearray(captured)
-        bad[off] ^= 1
-        require(not compare(body, bad, rows)["relocation_qualified"], "missed mutation")
-        rejected += 1
-    for k in range(len(rows)):
-        if body[rows[k]["offset"]:rows[k]["offset"] + 4] == captured[rows[k]["offset"]:rows[k]["offset"] + 4]:
-            continue
-        require(not compare(body, captured, rows[:k] + rows[k + 1:])["relocation_qualified"], "missing mask")
-        rejected += 1
-    toml = (HERE / "harness/Cargo.toml").read_text()
-    report = dict(target_sha256=SHA, fde=fde, cargo=CARGO, profile=toml[toml.index("[profile.release]"):toml.index("[patch")].strip(),
-                  builds=2, rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
-                  relocations=rows, target_locations=tlocs, got_slot=hex(SLOT),
-                  indirect_callers=[hex(c) for c in CALLERS],
-                  probe_location_lines=[list(l[1:]) for l in plocs], target_body_sha256=digest(captured),
-                  source_body_sha256=digest(body), comparison=result, rejected_mutations=rejected)
+    def report_for(body):
+        result = compare(body, captured, rows)
+        require(result["relocation_qualified"], "non-relocation difference")
+        rejected = 0
+        for off in [0, 0x40, 0xa5, 0x110, 0x170]:
+            bad = bytearray(captured)
+            bad[off] ^= 1
+            require(not compare(body, bad, rows)["relocation_qualified"], "missed mutation")
+            rejected += 1
+        for k in range(len(rows)):
+            if body[rows[k]["offset"]:rows[k]["offset"] + 4] == captured[rows[k]["offset"]:rows[k]["offset"] + 4]:
+                continue
+            require(not compare(body, captured, rows[:k] + rows[k + 1:])["relocation_qualified"], "missing mask")
+            rejected += 1
+        toml = (HERE / "harness/Cargo.toml").read_text()
+        report = dict(target_sha256=SHA, fde=fde, cargo=CARGO, profile=toml[toml.index("[profile.release]"):toml.index("[patch")].strip(),
+                      builds=2, rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
+                      relocations=rows, target_locations=tlocs, got_slot=hex(SLOT),
+                      indirect_callers=[hex(c) for c in CALLERS],
+                      probe_location_lines=[list(l[1:]) for l in plocs], target_body_sha256=digest(captured),
+                      source_body_sha256=digest(body), comparison=result, rejected_mutations=rejected)
+        return report, result
+
+    report, result = report_for(body)
+    saved = HERE / "body.bin"
+    saved = body if args.write and not saved.exists() else saved.read_bytes()
+    if body != saved:
+        fields = {r["offset"] + i for r in rows for i in range(4)}
+        require(len(body) == len(saved) and all(body[i] == saved[i] for i in range(len(body)) if i not in fields),
+                "unknown link layout")
+        require(all(body[o:o + 4] == saved[o:o + 4] for o, *_ in CALLS), "call displacement drift")
+        archived, _ = report_for(saved)
+        require(dict(report, source_body_sha256=None) == dict(archived, source_body_sha256=None),
+                "linked comparison changed")
+        print("verified alternate link", digest(body), "keeping archived body", digest(saved))
+        report, result, body = archived, archived["comparison"], saved
     for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", body)]:
         path = HERE / name
         if args.write:
