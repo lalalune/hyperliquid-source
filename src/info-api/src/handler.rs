@@ -225,7 +225,11 @@ impl AbstractionState {
         let stored = self.users.get(user).copied().unwrap_or_default();
         let disabled = match stored {
             Portfolio => self.disable_portfolio,
-            _ => self.disable_other,
+            Dex | Unified => self.disable_other,
+            // Default and Disabled have no active abstraction for the
+            // global flags to disable; they keep their own replies
+            // (`"default"`/`null` and `"disabled"`/`false`).
+            Default | Disabled => false,
         };
         let effective = if disabled { Disabled } else { stored };
         // 0x2a43400 and 0x2a50677 select different response tags.
