@@ -12,7 +12,7 @@
 
 ## Method
 
-The counted set is the 877 functions of sets A, B and C of the
+The counted set is the 851 functions of sets A, B and C of the
 [function inventory](../RE-012-node115-node-runtime-function-inventory/README.md). [calltargets.py](calltargets.py)
 takes their edges from RE-001 `decode.load()` (capstone): direct calls, direct jumps that leave the function, and
 `lea` RIP-relative operands, kept when the destination is the start of an `.eh_frame` function other than the
@@ -25,7 +25,7 @@ caller. Every distinct target is a row of [targets.tsv](targets.tsv):
 `compared_callers` counts the callers that have a registered window. Vtable slots are not edges here; they are
 in the [vtable closure](../RE-012-node115-node-runtime-vtable-closure/README.md).
 
-[verify.py](verify.py) decodes the same 877 extents again with GNU objdump (not capstone) and requires the same
+[verify.py](verify.py) decodes the same 851 extents again with GNU objdump (not capstone) and requires the same
 target set, the same caller count per target and each size equal to its FDE extent. Negative controls: dropping
 the only caller of `0x14994f0` and moving one target by one byte are both detected. All numbers below are in
 [offline.log](offline.log).
@@ -34,26 +34,26 @@ the only caller of `0x14994f0` and moving one target by one byte are both detect
 
 | Class | Targets | Bytes |
 | --- | ---: | ---: |
-| counted (inventory A/B/C) | 449 | 481,551 |
-| registered, first-party component | 413 | 238,915 |
-| registered, dependency tag (vendored-crates 533, rust-core 491, rust-alloc 206, rust-std 23) | 1,253 | 470,105 |
-| unregistered | 167 | 209,345 |
-| **distinct targets** | **2,282** | |
+| counted (inventory A/B/C) | 420 | 472,405 |
+| registered, first-party component | 418 | 228,549 |
+| registered, dependency tag (vendored-crates 540, rust-core 524, rust-alloc 212, rust-std 24) | 1,300 | 484,390 |
+| unregistered | 131 | 193,216 |
+| **distinct targets** | **2,269** | |
 
-objdump finds 7,642 call, jump and lea sites with these 2,282 targets, and no disagreement.
+objdump finds 7,545 call, jump and lea sites with these 2,269 targets, and no disagreement.
 
-The 167 unregistered targets, by inventory row:
+The 131 unregistered targets, by inventory row:
 
 | Inventory row | Targets | Bytes | Meaning |
 | --- | ---: | ---: | --- |
-| library | 17 | 15,430 | only node-runtime callers, vendored-crate Locations |
-| open | 25 | 64,259 | only node-runtime callers, `/rustc/` Locations only or proved elsewhere (includes the 40,220 B `0x55ea030`) |
-| not listed | 125 | 129,656 | also called from outside node-runtime: shared helpers of other owners |
+| library | 12 | 12,071 | only node-runtime callers, vendored-crate Locations |
+| open | 24 | 63,942 | only node-runtime callers, `/rustc/` Locations only or proved elsewhere (includes the 40,220 B `0x55ea030`) |
+| not listed | 95 | 117,203 | also called from outside node-runtime: shared helpers of other owners |
 
-40 unregistered targets (37,615 B) are called from at least one function that already has a window, so the call
+31 unregistered targets (33,361 B) are called from at least one function that already has a window, so the call
 fields of those windows point at code nobody has compared yet. The largest are `0x5b1d0f0` (4,460 B, 8 counted callers),
 `0x2309b80` (4,242 B), `0x5642360` (3,451 B), then rmp_serde, chrono,
-serde_json and hashbrown instantiations; 25 of the 40 have no owner in the owners table. The full list is the last
+serde_json and hashbrown instantiations; 18 of the 31 have no owner in the owners table. The full list is the last
 command of [offline.log](offline.log).
 
 ## Observations for the owners

@@ -12,3 +12,18 @@ windows 2 shard ok
 $ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16: the same probe, searched the same way (negative control, nothing written)
     Finished `release` profile [optimized] target(s) in 30.91s
 {"functions": 0, "windows": 0, "bytes": 0, "relocation_fields": 0}
+
+=== 2026-12-23 run 11: bin l1map_copies_rings_vec added (Bytes<12> => Vec<E>, Vec<E>::clone address-taken via #[used] static) ===
+$ git rev-parse origin/main  (tree the search ran against)
+54e6d3e5c3ae6ab98a876e54824e4d0b5fb6c20d
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-ring-folds/rebuild.py --build $TMPDIR/rf2 --write --discover
+   Compiling l1map-ring-folds-probe v0.1.0 (/home/user/w/rust-core-p08/research/work-items/RE-001-node115-p08-l1map-ring-folds)
+    Finished `release` profile [optimized] target(s) in 1m 02s
+{"functions": 3, "windows": 4, "bytes": 1803, "relocation_fields": 12, "fold": {"windows": 4, "bytes": 1803}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-ring-folds/rebuild.py   (stored bodies compared with the node again)
+{"functions": 3, "windows": 4, "bytes": 1803, "relocation_fields": 12, "fold": {"windows": 4, "bytes": 1803}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-ring-folds/register.py --write
+windows 4 shard ok
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo +1.95.0 build --release --locked --bins (into $TMPDIR/rf3), then rebuild.run($TMPDIR/rf3, discover=True) without writing (negative control)
+    Finished `release` profile [optimized] target(s) in 1m 57s
+{"functions": 1, "windows": 1, "bytes": 1159, "relocation_fields": 33} ['0x520f600']

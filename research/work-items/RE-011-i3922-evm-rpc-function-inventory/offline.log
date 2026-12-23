@@ -1,14 +1,14 @@
-$ git rev-parse HEAD
-6794c6e64006c53a387283687f554c4edcb8015f
+$ git rev-parse origin/main  (working tree: origin/main plus this commit)
+e50d9a20ef15a902f99dd895d583c97e7b153698
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 158,
-   "bytes": 180416,
-   "compared": 158,
+   "functions": 161,
+   "bytes": 182588,
+   "compared": 161,
    "raw_equal": 10,
-   "compared_bytes": 180416
+   "compared_bytes": 182588
   },
   "B closure-body": {
    "functions": 2,
@@ -25,15 +25,15 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 15,
-   "bytes": 13594,
+   "functions": 14,
+   "bytes": 13146,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "library only-evm-rpc-callers": {
-   "functions": 31,
-   "bytes": 80819,
+   "functions": 27,
+   "bytes": 76926,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -47,20 +47,20 @@ $ python3 inventory.py --write
   }
  },
  "total_function_windows": {
-  "functions": 190,
-  "bytes": 292124,
-  "compared": 158,
+  "functions": 192,
+  "bytes": 293848,
+  "compared": 161,
   "raw_equal": 10,
-  "normalized_only": 148,
-  "compared_bytes": 180416
+  "normalized_only": 151,
+  "compared_bytes": 182588
  }
 }
 $ python3 verify.py
 {
- "rows": 224,
+ "rows": 222,
  "counted": {
-  "functions": 190,
-  "bytes": 292124
+  "functions": 192,
+  "bytes": 293848
  },
  "failures": [],
  "failure_count": 0,
@@ -75,20 +75,20 @@ $ python3 checks.py
 closure FDEs 48 {'A': 33, 'B': 15}
 reachability classes against this inventory
   30 ('evm_rpc-referrers-only', 'A')
-  8 ('evm_rpc-referrers-only', 'C')
-  104 ('evm_rpc-referrers-only', 'not listed')
+  7 ('evm_rpc-referrers-only', 'C')
+  105 ('evm_rpc-referrers-only', 'not listed')
   1 ('evm_rpc-referrers-only', 'open')
   33 ('evm_rpc-source', 'A')
   15 ('evm_rpc-source', 'B')
   1 ('method-registration', 'A')
-  11 ('names-other-source', 'A')
-  31 ('names-other-source', 'library')
-  723 ('names-other-source', 'not listed')
+  13 ('names-other-source', 'A')
+  27 ('names-other-source', 'library')
+  725 ('names-other-source', 'not listed')
   21 ('params-object-visitor', 'A')
-  58 ('unattributed', 'A')
+  59 ('unattributed', 'A')
   2 ('unattributed', 'B')
   7 ('unattributed', 'C')
-  2861 ('unattributed', 'not listed')
+  2860 ('unattributed', 'not listed')
   2 ('unattributed', 'open')
 counted rows not reached only through evm_rpc roots 4 2058
 A windows whose owners.tsv proved owner is not evm-rpc 16 2506
