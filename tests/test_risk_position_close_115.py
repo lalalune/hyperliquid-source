@@ -18,6 +18,7 @@ class Packet(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn("PASS committed body close 0x4201dd0 796 B, raw-equal 746 non-relocation diffs 0", run.stdout)
         self.assertIn("PASS committed body debit 0x42020f0 869 B, raw-equal 823 non-relocation diffs 0", run.stdout)
+        self.assertIn("PASS committed body set_table 0x4202c80 892 B, raw-equal 846 non-relocation diffs 0", run.stdout)
 
     def test_manifest(self):
         run = subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PACKET, capture_output=True, text=True)
