@@ -11,6 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from destructor_5d5e5d0_115 import (  # noqa: E402
     Node, StringField, destroy_object)
+import destructor_5d5e5d0_115 as _mod0645  # noqa: E402
 
 CHECKS = []
 
@@ -217,6 +218,55 @@ def main():
     check("shared-inline-field",
           destroy_object(obj(strings={0x3B8: shared_inline,
                                       0x00: shared_inline})), [])
+    # Pinned constants: a field moved between
+    # STRINGS_BEFORE_TREES/STRINGS_AFTER_TREES crossed
+    # a tree phase, TREE_OFFSETS rebound walked the
+    # trees in another order or dropped one from the
+    # shape check, STRING_OFFSETS rebound dropped
+    # fields, NODE_SIZE rebound sized the node delete
+    # another way, and a narrowed MASK64 wrapped a
+    # heap capacity at another width.
+    _names0645 = ('MASK64', 'STRINGS_BEFORE_TREES',
+                  'TREE_OFFSETS', 'STRINGS_AFTER_TREES',
+                  'STRING_OFFSETS', 'NODE_SIZE')
+    _saved0645 = {name: getattr(_mod0645, name)
+                  for name in _names0645}
+    try:
+        for _field0645 in _names0645:
+            setattr(_mod0645, _field0645, object())
+            try:
+                expect_raises("tampered-" + _field0645,
+                              lambda: destroy_object(obj()))
+            finally:
+                setattr(_mod0645, _field0645,
+                        _saved0645[_field0645])
+        _mod0645.TREE_OFFSETS = (0x318,)
+        try:
+            expect_raises(
+                "dropped-tree-offset",
+                lambda: destroy_object(
+                    {"trees": {0x318: Node("n")},
+                     "strings": {offset: inline()
+                                 for offset in ALL_STRINGS}}))
+        finally:
+            _mod0645.TREE_OFFSETS = _saved0645['TREE_OFFSETS']
+        del _mod0645.NODE_SIZE
+        try:
+            expect_raises(
+                "deleted-node-size",
+                lambda: destroy_object(obj(t318=Node("n"))))
+        finally:
+            _mod0645.NODE_SIZE = _saved0645['NODE_SIZE']
+    finally:
+        for _name0645, _value0645 in _saved0645.items():
+            setattr(_mod0645, _name0645, _value0645)
+    check("intact-constants-phase-order",
+          destroy_object(obj(
+              t318=Node("n"),
+              strings={0x3B8: heap(0x100), 0x00: heap(3)})),
+          [("delete-string", "0x3b8", 0x101),
+           ("delete-node", "n", 0x60),
+           ("delete-string", "0x0", 4)])
     print("checks pass (%d checks)" % len(CHECKS))
 
 
