@@ -1,7 +1,8 @@
 """RE-002 #11389. Compare the first-band (0x1e..) serde_json readers of the Exchange Locus.ust entry with the
 RE-002-node115-elf-json-struct-readers harness built in its first mode (no io::Error drop users of the second crate),
 using that packet's matcher. 0x1dcfff0, SeqAccess::next_element_seed of (User, UserState), is equal outside its
-relocation fields. 0x1e7f640, the UserState reader it calls, differs in eight bytes outside relocation fields
+relocation fields, and so is 0x1dd2b70, the same seed for (User, EvmUserState) whose value reader is 0x1f16c30.
+0x1e7f640, the UserState reader it calls, differs in eight bytes outside relocation fields
 (MISMATCH): the stack slots 0x80 and 0x88 of two presence flags are exchanged, as in the second-band twin 0x40630d0 of
 RE-001-node115-l1-ust-row. The matcher resolves call and data fields on a copy of that body whose MISMATCH bytes are
 taken from #115; the differing bytes are recorded, never hidden.
@@ -24,13 +25,18 @@ require, digest, SHA = base.require, base.digest, base.SHA
 
 SEED = "<SeqAccess<StrRead> as SeqAccess>::next_element_seed::<PhantomData<(New<Hash<20: usize>>, at_40630d0::UserState)>>"
 READER = "<&mut Deserializer<StrRead> as Deserializer>::deserialize_struct::<<at_40630d0::UserState as Deserialize>::__Visitor>"
-WANTED = {SEED: 0x1dcfff0, READER: 0x1e7f640}
-MISMATCH = {0x1dcfff0: [], 0x1e7f640: [0x1d7, 0x1f7, 0x3fa, 0x5e3, 0x8b4, 0x9e8, 0xaa8, 0xad4]}
+EVM_SEED = "<SeqAccess<StrRead> as SeqAccess>::next_element_seed::<PhantomData<(New<Hash<20: usize>>, at_1f16c30::EvmUserState)>>"
+EVM_READER = "<&mut Deserializer<StrRead> as Deserializer>::deserialize_struct::<<at_1f16c30::EvmUserState as Deserialize>::__Visitor>"
+WANTED = {SEED: 0x1dcfff0, READER: 0x1e7f640, EVM_SEED: 0x1dd2b70}
+MISMATCH = {0x1dcfff0: [], 0x1dd2b70: [], 0x1e7f640: [0x1d7, 0x1f7, 0x3fa, 0x5e3, 0x8b4, 0x9e8, 0xaa8, 0xad4]}
 CALLS = {
     0x1dcfff0: {READER: 0x1e7f640,
                 "<&mut Deserializer<StrRead> as Deserializer>::deserialize_str::<HexVisitor>": 0x1e3e180,
                 "<SeqAccess<_> as SeqAccess>::has_next_element::<StrRead>": 0x1dbe700},
     0x1e7f640: {},
+    0x1dd2b70: {EVM_READER: 0x1f16c30,
+                "<&mut Deserializer<StrRead> as Deserializer>::deserialize_str::<HexVisitor>": 0x1e3e180,
+                "<SeqAccess<_> as SeqAccess>::has_next_element::<StrRead>": 0x1dbe700},
 }
 
 

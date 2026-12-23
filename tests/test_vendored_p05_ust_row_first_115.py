@@ -25,20 +25,23 @@ class UstRowFirstTests(unittest.TestCase):
         self.assertEqual(replay.replay(self.proof["models"]), self.proof)
         self.assertEqual((PACKET / "bodies.bin").read_bytes(), replay.image_of(self.proof["models"]))
         self.assertEqual([(r["start"], r["end"]) for r in self.proof["records"]],
-                         [(0x1dcfff0, 0x1dd041e), (0x1e7f640, 0x1e8069c)])
+                         [(0x1dcfff0, 0x1dd041e), (0x1dd2b70, 0x1dd2f5d), (0x1e7f640, 0x1e8069c)])
 
     def test_mismatch_is_recorded(self):
-        seed, reader = self.proof["records"]
+        seed, evm, reader = self.proof["records"]
         self.assertEqual(seed["mismatch_outside"], [])
+        self.assertEqual(evm["mismatch_outside"], [])
         self.assertEqual([m["offset"] for m in reader["mismatch_outside"]], replay.MISMATCH[0x1e7f640])
         self.assertEqual({(m["ours"], m["node115"]) for m in reader["mismatch_outside"]}, {(0x80, 0x88), (0x88, 0x80)})
 
     def test_seed_calls_reader(self):
         seed = self.proof["records"][0]
         self.assertIn(dict(role=replay.READER, target=0x1e7f640), seed["calls"])
+        evm = self.proof["records"][1]
+        self.assertIn(dict(role=replay.EVM_READER, target=0x1f16c30), evm["calls"])
 
     def test_reject_other_byte(self):
-        for i in range(2):
+        for i in range(3):
             wrong = json.loads(json.dumps(self.proof["models"]))
             body = bytearray.fromhex(wrong[i]["body"])
             body[0x10] ^= 1
@@ -61,6 +64,7 @@ class UstRowFirstTests(unittest.TestCase):
         w = {x["start"]: x for x in reg.windows()["windows"]}
         self.assertIn("unmatched same-extent candidate", w[0x1e7f640]["label"])
         self.assertNotIn("unmatched", w[0x1dcfff0]["label"])
+        self.assertNotIn("unmatched", w[0x1dd2b70]["label"])
 
 
 if __name__ == "__main__":

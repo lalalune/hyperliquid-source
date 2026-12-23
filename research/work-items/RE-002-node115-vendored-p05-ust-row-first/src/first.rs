@@ -968,3 +968,21 @@ impl<'de> serde::de::Visitor<'de> for Entries {
 pub fn keep_entries(d: &mut super::Reader) -> Result<(), serde_json::Error> {
     serde::Deserializer::deserialize_seq(d, Entries)
 }
+
+type Entry2 = (New<Hash<20>>, at_1f16c30::EvmUserState);
+struct Entries2;
+impl<'de> serde::de::Visitor<'de> for Entries2 {
+    type Value = ();
+    fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str("a sequence of evm user entries")
+    }
+    fn visit_seq<A: serde::de::SeqAccess<'de>>(self, _: A) -> Result<(), A::Error> {
+        std::hint::black_box(A::next_element::<Entry2> as *const ());
+        Ok(())
+    }
+}
+
+#[no_mangle]
+pub fn keep_entries2(d: &mut super::Reader) -> Result<(), serde_json::Error> {
+    serde::Deserializer::deserialize_seq(d, Entries2)
+}

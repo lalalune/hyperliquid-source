@@ -1,4 +1,4 @@
-# RE-002 #11389 · First-band readers of the Exchange Locus.ust entry, 0x1dcfff0 and 0x1e7f640
+# RE-002 #11389 · First-band readers of the Exchange Locus.ust entry and the EVM user-state pair, 0x1dcfff0, 0x1dd2b70 and 0x1e7f640
 
 Linux x86-64 hl-node #115
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Nothing captured is run.
@@ -9,6 +9,10 @@ Linux x86-64 hl-node #115
   `(User, UserState)`: equal to #115 outside its relocation fields (962 bytes outside, all equal; 966 raw-equal
   before placement). Its calls resolve to the hex address reader 0x1e3e180, `has_next_element` 0x1dbe700 and the
   UserState reader 0x1e7f640 (call at 0x1dd0293).
+- `[0x1dd2b70, 0x1dd2f5d)` (1,005 B), the same seed for `(User, EvmUserState)`: equal to #115 outside its relocation
+  fields. Its value call resolves to 0x1f16c30, the EvmUserState reader that the struct-readers packet matched
+  (its model `at_1f16c30::EvmUserState`). It is called from 0x280ef76. Component `foundation` (the component of its registered value reader 0x1f16c30),
+  dependency `vendored-crates`.
 - `[0x1e7f640, 0x1e8069c)` (4,188 B), the derived UserState reader (`deserialize_struct` with the visitor inlined):
   **unmatched same-extent candidate**. Same length; 8 of 3,872 bytes outside relocation fields differ, at +0x1d7,
   +0x1f7, +0x3fa, +0x5e3, +0x8b4, +0x9e8, +0xaa8, +0xad4. Each exchanges the stack displacements 0x80 and 0x88 of
@@ -27,7 +31,8 @@ RE-001-node115-l1-ust-row. That packet builds the
 `--features second`, which adds the two never-inlined users of the io::Error drop. This packet is the same harness in
 **first** mode (no such users). The UserState model of RE-001-node115-l1-ust-row (`row.rs`, unchanged) and the
 UserAbstraction enum of RE-002-node115-serde-user-abstraction are appended to `src/first.rs`, and
-`at_40630d0::UserState` is added to its `readers!` list. Without the extra io::Error users the two functions come
+`at_40630d0::UserState` is added to its `readers!` list. A second visitor takes the address of
+`next_element::<(New<Hash<20>>, at_1f16c30::EvmUserState)>`, the harness's existing EvmUserState model. Without the extra io::Error users the two functions come
 out 46 and 62 bytes shorter, at exactly the #115 first-band lengths (1,070 and 4,188). `src/`, `Cargo.toml` and
 `Cargo.lock` are otherwise copies of the struct-readers harness.
 
@@ -43,7 +48,7 @@ fields on a copy of the body whose 8 differing bytes come from #115, and records
   compared here.
 - Scratch variants of the UserState model (container-level `serde(default)`, transparent newtypes on C, P, no, R/r)
   did not change the 8-byte difference. They are not committed as evidence.
-- Only the two windows above are credited. Other functions of this build get no credit here. No gate change.
+- Only the three windows above are credited. Other functions of this build get no credit here. No gate change.
 
 ## Reproduce from repository root
 

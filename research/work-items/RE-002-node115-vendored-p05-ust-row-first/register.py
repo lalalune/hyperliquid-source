@@ -12,6 +12,7 @@ SHARD = ROOT / "research/byte-windows/vendored-p05-ust-row-first.json"
 
 LABEL = {
     0x1dcfff0: "serde_json 1.0.154 SeqAccess::next_element_seed of (User, UserState), Exchange Locus.ust entry, first reader band (0x1dcfff0)",
+    0x1dd2b70: "serde_json 1.0.154 SeqAccess::next_element_seed of (User, EvmUserState), first reader band, value reader 0x1f16c30 (0x1dd2b70)",
     0x1e7f640: "unmatched same-extent candidate: Exchange Locus.ust UserState JSON reader, first reader band, eight stack displacement differences (0x1e7f640)",
 }
 
@@ -30,8 +31,8 @@ def windows():
         out.append({
             "id": f"node115-vendored-p05-ust-row-first-{r['start']:x}",
             "label": LABEL[r["start"]],
-            "component": "exchange",
-            **({"dependency": "vendored-crates"} if r["start"] == 0x1dcfff0 else {}),
+            "component": "foundation" if r["start"] == 0x1dd2b70 else "exchange",
+            **({"dependency": "vendored-crates"} if r["start"] in (0x1dcfff0, 0x1dd2b70) else {}),
             "target": "node115",
             "start": r["start"],
             "end": r["end"],
@@ -39,7 +40,7 @@ def windows():
             "source": {"path": f"{REL}/bodies.bin", "encoding": "binary", "offset": off, "length": size,
                        "body_sha256": sha256(body).hexdigest()},
             "source_kind": "Rust 1.95.0 ThinLTO serde_json 1.0.154, RE-002 JSON struct reader harness in first mode, time parser stand-in",
-            "boundary_basis": "Complete #115 FDE and STT_FUNC; 0x1dcfff0 calls 0x1e7f640 at 0x1dd0293; panic location constants",
+            "boundary_basis": "Complete #115 FDE and STT_FUNC; 0x1dcfff0 calls 0x1e7f640 at 0x1dd0293; 0x1dd2b70 calls 0x1f16c30; panic location constants",
             "evidence": f"{REL}/records.json",
             "relocations": {"path": f"{REL}/records.json", "pointer": ["models", r["model"], "fields"]},
         })
