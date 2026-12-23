@@ -42,6 +42,12 @@ from elf_index import sections
 from fde_extents import fde_extents
 from freeze_snapshot_115 import fixed, read_va, rip_target, text
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-line-framer-census-115'
@@ -125,12 +131,14 @@ _HEX_RE = re.compile(r'0x(?:0|[1-9a-f][0-9a-f]*)\Z')
 
 
 def _va(value, name):
+    _require_fields('_VA_LIMIT')
     if type(value) is not int or not 0 <= value < _VA_LIMIT:
         raise ValueError('%s requires an exact in-range int va' % name)
     return value
 
 
 def _window(base, code, name):
+    _require_fields('_VA_LIMIT', '_va')
     _va(base, name + ' base')
     if type(code) is not bytes:
         raise ValueError('%s requires exact bytes code' % name)
@@ -140,6 +148,7 @@ def _window(base, code, name):
 
 
 def _frame_shape(frame, name):
+    _require_fields('_VA_LIMIT')
     if (type(frame) is not tuple or len(frame) != 2
             or type(frame[0]) is not int or type(frame[1]) is not int
             or not 0 <= frame[0] < frame[1] <= _VA_LIMIT):
@@ -148,6 +157,7 @@ def _frame_shape(frame, name):
 
 
 def _site_list(sites, name):
+    _require_fields('_va')
     if type(sites) is not list:
         raise ValueError('%s requires an exact list of sites' % name)
     for site in sites:
@@ -160,6 +170,7 @@ def _candidate(target, name, byte_scan):
     # For example, #115 0x25ef2c7 is the ModR/M byte of a cmovne.
     # A displacement read at that byte cannot denote a negative ELF VA.
     # Keep standalone validation strict and never index a wrapped address.
+    _require_fields('_VA_LIMIT', '_va')
     if byte_scan is True and not 0 <= target < _VA_LIMIT:
         return False
     _va(target, name)
@@ -167,6 +178,7 @@ def _candidate(target, name, byte_scan):
 
 
 def index_calls(base, code, *, byte_scan=False):
+    _require_fields('_candidate', '_window', 're', 'struct')
     _window(base, code, 'call index')
     calls = {}
     for m in re.finditer(rb'\xe8', code):
@@ -179,6 +191,7 @@ def index_calls(base, code, *, byte_scan=False):
 
 
 def index_leas(base, code, *, byte_scan=False):
+    _require_fields('_candidate', '_window', 're', 'struct')
     _window(base, code, 'lea index')
     leas = {}
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
@@ -204,6 +217,7 @@ def _exact_field(record, name):
 
 
 def frame_finder(fdes):
+    _require_fields('_VA_LIMIT', '_exact_field', '_va', 'bisect')
     if type(fdes) is not list or not fdes:
         raise ValueError('frame finder requires a non-empty exact list of FDEs')
     extents = []
@@ -250,6 +264,7 @@ def frame_finder(fdes):
 
 
 def calls_in(base, code, lo, hi, *, byte_scan=False):
+    _require_fields('_candidate', '_va', '_window', 're', 'struct')
     _window(base, code, 'call census')
     _va(lo, 'call census lo')
     if type(hi) is not int or not base <= lo <= hi <= base + len(code):
@@ -266,6 +281,7 @@ def calls_in(base, code, lo, hi, *, byte_scan=False):
 
 
 def display_steps(data, va):
+    _require_fields('_VA_LIMIT', '_va', 'read_va', 'rip_target')
     if type(data) is not bytes:
         raise ValueError('display check requires exact bytes data')
     _va(va, 'display')
@@ -285,6 +301,7 @@ def display_steps(data, va):
 
 
 def name_functions(data, leas, find):
+    _require_fields('WRITER_NAMES', '_VA_LIMIT', '_frame_shape', '_site_list', 're', 'sections')
     if type(data) is not bytes or type(leas) is not dict or not callable(find):
         raise ValueError('name census requires exact bytes data, dict leas and a finder')
     if len(set(WRITER_NAMES)) != len(WRITER_NAMES):
@@ -318,6 +335,7 @@ def name_functions(data, leas, find):
 
 
 def ancestors(start, calls, find, depth):
+    _require_fields('_frame_shape', '_site_list', '_va')
     _va(start, 'ancestor walk start')
     if type(calls) is not dict or not callable(find):
         raise ValueError('ancestor walk requires an exact dict calls and a finder')
@@ -340,6 +358,7 @@ def ancestors(start, calls, find, depth):
 
 
 def _validate_constants():
+    _require_fields('FIRST_VALUE', 'FIXED', 'REFERENCES', '_va')
     if type(FIXED) is not dict or not FIXED:
         raise ValueError('fixed instruction table changed')
     for va, expect in FIXED.items():
@@ -361,6 +380,7 @@ def _validate_constants():
 
 
 def bind(data, fdes):
+    _require_fields('CALL_PATH_WRITERS', 'Counter', 'DATE_SLOT', 'DISPLAY_78', 'DISPLAY_A', 'DISPLAY_B', 'FIRST_VALUE', 'FIXED', 'LINE_WRITER', 'RECORDED_CALL_SITES', 'RECORDED_CLASSES', 'RECORDED_FIRST', 'RECORDED_FUNCTIONS', 'RECORDED_TIED', 'REFERENCES', 'RELATIVE', 'SHA256', 'TIME_SLOT', 'TIME_WRITER', 'TWIN_A', 'TWIN_B', 'TWIN_TIME_WRITERS', '_validate_constants', '_window', 'ancestors', 'calls_in', 'display_steps', 'fixed', 'frame_finder', 'index_calls', 'index_leas', 'name_functions', 'rip_target', 'text', 'validate_result')
     if type(data) is not bytes:
         raise ValueError('census requires exact bytes data')
     _validate_constants()
@@ -473,6 +493,7 @@ _RESULT_KEYS = {
 
 
 def _canonical_hex(value, name):
+    _require_fields('_HEX_RE')
     if type(value) is not str or not _HEX_RE.match(value):
         raise ValueError('%s is not canonical lowercase 0x hex' % name)
     return int(value, 16)
@@ -480,6 +501,7 @@ def _canonical_hex(value, name):
 
 def validate_result(result):
     """One exact packet identity: schema, spellings, rows and totals."""
+    _require_fields('CALL_PATH_WRITERS', 'Counter', 'DATE_SLOT', 'DISPLAY_78', 'DISPLAY_A', 'DISPLAY_B', 'FIRST_VALUE', 'LINE_WRITER', 'RECORDED_CALL_SITES', 'RECORDED_CLASSES', 'RECORDED_FIRST', 'RECORDED_FUNCTIONS', 'RECORDED_TIED', 'RELATIVE', 'SHA256', 'TIME_SLOT', 'TWIN_A', 'TWIN_B', 'TWIN_TIME_WRITERS', 'WRITER_NAMES', '_RESULT_KEYS', '_canonical_hex', '_strict_value')
     if type(result) is not dict or set(result) != _RESULT_KEYS:
         raise ValueError('packet result key set changed')
     _strict_value(result, 'packet result')
@@ -557,6 +579,7 @@ def _strict_value(value, name, active=()):
     # instead of refusing like every other malformed spelling.
     # Track containers on the current path only, so a shared
     # acyclic sub-record still renders in each place it appears.
+    _require_fields('_strict_value')
     if type(value) is dict:
         if id(value) in active:
             raise ValueError('%s holds a cyclic value' % name)
@@ -574,6 +597,7 @@ def _strict_value(value, name, active=()):
 
 
 def render(result):
+    _require_fields('_strict_value', 'json')
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
     _strict_value(result, 'render result')
@@ -591,6 +615,7 @@ def _unique_object(pairs):
 
 def read_packet(path):
     """Read the committed packet through the strict identity reader."""
+    _require_fields('Path', '_unique_object', 'json', 'render', 'validate_result')
     if not isinstance(path, Path):
         raise ValueError('packet path must be a Path')
     raw = path.read_bytes()
@@ -614,6 +639,7 @@ def read_packet(path):
 
 
 def generate(binary=TARGET, output=PACKET, write=True):
+    _require_fields('Path', 'RELATIVE', 'ROOT', 'SHA256', 'bind', 'check', 'fde_extents', 'manifest_item', 'render')
     if not isinstance(binary, Path) or not isinstance(output, Path):
         raise ValueError('generate requires exact Path binary and output')
     if type(write) is not bool:

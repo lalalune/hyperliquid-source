@@ -172,5 +172,18 @@ class LineFramerCensusRenderCycleTest(unittest.TestCase):
             packet.render({'a': loop})
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('_VA_LIMIT', lambda: packet._va(0, 'x')), ('_HEX_RE', lambda: packet._canonical_hex('00', 'x')), ('json', lambda: packet.render({})), ('re', lambda: packet.index_calls(0, b''))]
+        for field, call in cases:
+            saved = getattr(packet, field)
+            delattr(packet, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(packet, field, saved)
+
 if __name__ == '__main__':
     unittest.main()
