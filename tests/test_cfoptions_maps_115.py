@@ -436,3 +436,50 @@ class PinnedConstants2145Tests(_ut.TestCase):
                             'window_bits')['offset'], 0)
         self.assertEqual(
             len(TOOL_MOD.map_entries('CompressionOptions')), 9)
+
+
+
+class PinnedEntryValues0345Tests(_ut.TestCase):
+    def test_tampered_entry_and_enum_values_refused_0345(self):
+        # The key pin did not see values rewritten in
+        # place: window_bits offset 0->8 spelled another
+        # struct field, ttl verification 4->0 spelled an
+        # accepted-and-ignored entry stored, and
+        # kZSTD 7->8 stored another compression enum.
+        entry = TOOL_MOD.ENTRIES[
+            ('CompressionOptions', 'window_bits')]
+        ttl = TOOL_MOD.ENTRIES[
+            ('CompactionOptionsFIFO', 'ttl')]
+        try:
+            entry['offset'] = 8
+            with self.assertRaisesRegex(
+                    ValueError, 'not the pinned value'):
+                TOOL_MOD.lookup(
+                    'CompressionOptions', 'window_bits')
+            entry['offset'] = 0
+            ttl['verification'] = 0
+            with self.assertRaisesRegex(
+                    ValueError, 'not the pinned value'):
+                TOOL_MOD.parse_section(
+                    'CompactionOptionsFIFO', 'ttl=5')
+            ttl['verification'] = 4
+            TOOL_MOD.NAMED_ENUMS[13]['kZSTD'] = 8
+            with self.assertRaisesRegex(
+                    ValueError, 'not the pinned value'):
+                TOOL_MOD.parse_section(
+                    'MutableCFOptions', 'compression=kZSTD')
+        finally:
+            entry['offset'] = 0
+            ttl['verification'] = 4
+            TOOL_MOD.NAMED_ENUMS[13]['kZSTD'] = 7
+        self.assertEqual(
+            TOOL_MOD.lookup('CompressionOptions',
+                            'window_bits')['offset'], 0)
+        self.assertEqual(
+            TOOL_MOD.parse_section(
+                'MutableCFOptions', 'compression=kZSTD'),
+            ({'compression': 7}, []))
+        self.assertEqual(
+            TOOL_MOD.parse_section(
+                'CompactionOptionsFIFO', 'ttl=5'),
+            ({}, ['ttl']))
