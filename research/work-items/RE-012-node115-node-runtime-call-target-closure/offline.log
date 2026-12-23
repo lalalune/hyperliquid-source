@@ -1,16 +1,17 @@
 $ git rev-parse HEAD
-fb8e5c297e9a5c2ee6ffd6dfc0f189c4ab621619
+e18044e8f54fb0643ddbbefae4ed98cba2e4b10f
 $ python3 research/work-items/RE-012-node115-node-runtime-call-target-closure/calltargets.py
-{"counted_functions": 857, "distinct_targets": 2286, "by_class": {"counted": {"targets": 415, "bytes": 469275}, "registered": {"targets": 1768, "bytes": 757521}, "unregistered": {"targets": 103, "bytes": 160722}}, "unregistered_by_inventory_set": {"library": {"targets": 7, "bytes": 6213}, "not listed": {"targets": 74, "bytes": 91015}, "open": {"targets": 22, "bytes": 63494}}, "unregistered_called_from_a_compared_window": {"targets": 23, "bytes": 30593}}
+{"counted_functions": 869, "distinct_targets": 2325, "by_class": {"counted": {"targets": 427, "bytes": 472365}, "registered": {"targets": 1802, "bytes": 772078}, "unregistered": {"targets": 96, "bytes": 156972}}, "unregistered_by_inventory_set": {"library": {"targets": 7, "bytes": 6213}, "not listed": {"targets": 68, "bytes": 87709}, "open": {"targets": 21, "bytes": 63050}}, "unregistered_called_from_a_compared_window": {"targets": 21, "bytes": 32526}}
 $ python3 research/work-items/RE-012-node115-node-runtime-call-target-closure/verify.py
-functions decoded 857, call/jump/lea sites 7724, targets 2286, disagreements 0, class drift since written 0
+functions decoded 869, call/jump/lea sites 7903, targets 2325, disagreements 0, class drift since written 0
 control drop caller of 0x14994f0: detected
 control move 0x141c980 by 1: detected
 $ python3 -c "import csv; r=[x for x in csv.DictReader(open('research/work-items/RE-012-node115-node-runtime-call-target-closure/targets.tsv'),delimiter='\t') if x['class']=='unregistered' and int(x['compared_callers'])>0]; r.sort(key=lambda x:-int(x['size'])); print(len(r), sum(int(x['size']) for x in r)); [print(x['target_va'],x['size'],x['how'],x['inventory_set'] or '-',x['owners_owner'] or '-',x['owners_class'] or '-',x['counted_callers']) for x in r[:30]]"
-23 30593
+21 32526
 0x4dfe6d0 4777 call - component:consensus proved 1
 0x5b1d0f0 4460 call - - unknown 8
 0x2309b80 4242 call - - unknown 3
+0x2c97a00 4192 call,jmp - - unknown 2
 0x2244970 1937 call library crate:rmp_serde lead 1
 0x595a6b0 1397 call library crate:chrono lead 2
 0x2c7e9d0 1207 call open component:foundation lead 1
@@ -20,13 +21,10 @@ $ python3 -c "import csv; r=[x for x in csv.DictReader(open('research/work-items
 0x2aa1640 1113 call,jmp - - unknown 2
 0x2aa3920 1113 call,jmp - - unknown 2
 0x52e56d0 892 call library crate:rmp_serde lead 1
-0x2aa96b0 850 jmp - component:transport lead 1
-0x2c8a330 711 call,jmp - - unknown 8
-0x2aac510 698 jmp - component:transport lead 1
 0x5a3ae50 596 call,jmp - - unknown 2
 0x5a5ae00 531 call,jmp - - unknown 3
 0x15ae7f0 522 call - - unknown 4
-0x2ca4090 493 call - - unknown 2
+0x2ca4090 493 call,jmp - - unknown 3
 0x5a59630 451 jmp - - unknown 1
 0x5a3c400 340 call - component:consensus lead 3
 0x4d9a8d0 328 call open sysroot:core lead 1
