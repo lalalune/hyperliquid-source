@@ -370,6 +370,24 @@ def test_once_predicate():
     check(m.once_predicate(mem, owner, (3, 4)) is True,
           "predicate with nonzero slot15 returns")
     check(mem.read_qword(owner + 0xCD0) == 12, "+0xcd0 = 3+4+5")
+    # 0x5f073e2 / 0x5f073ee wrap total_sum modulo 2**64 before cmp %rsi,%r9.
+    mem.write_qword(owner + 0x78, 100)
+    mem.write_qword(owner + 0xA80, 0)
+    mem.write_qword(owner + 0xA00, 0)
+    mem.write_qword(owner + 0x9F8, (1 << 64) - 5)
+    mem.write_qword(base + 0x38, 10)
+    check(m.once_predicate(mem, owner) is True,
+          "predicate loop arm wraps u64 sum (5 < 25)")
+    # 0x5f0728a cvttsd2si yields 0x8000000000000000 on NaN/Inf -> shl $3,%esi == 0.
+    dest_nan = mem.alloc(0x80)
+    nan_bits = 0x7FF8000000000000
+    m.prologue_helper(
+        mem, dest_nan,
+        {0x298: 0, 0x2A0: 0, 0x218: 0, 0x260: 0, 0x220: 0, 0x1C8: 0},
+        {0x00: 1, 0x10: 0, 0x18: nan_bits, 0x20: 0, 0x28: 0, 0x30: 0, 0x38: 0, 0x1BC: 0},
+    )
+    check(mem.read_u32(dest_nan + 0x08) == 0,
+          "prologue_helper cvttsd2si NaN yields 0 after shl $3")
 
 
 def test_once_helper_latch():
