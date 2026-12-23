@@ -2,6 +2,10 @@
 static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
 fn main() {
+    let mc = std::hint::black_box(0usize) as *const book::meta::MetaCompanion;
+    if !mc.is_null() {
+        println!("{}", book::write_meta_company(unsafe { &*mc }));
+    }
     let rv = std::hint::black_box(0usize) as *const Vec<book::reserve::ReserveAccumulator>;
     if !rv.is_null() {
         println!("{}", book::write_reserve_vec(unsafe { &*rv }));
