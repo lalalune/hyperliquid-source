@@ -42,3 +42,19 @@ pub fn first_wait(counter: u64, cap: f64) -> WaitPlan {
         Err(_) => WaitPlan::OutOfRange,
     }
 }
+
+/// Drive the restart wait with a caller-supplied timer constructor. The native
+/// poll at 0x2a90a50 keeps the same timer pinned across pending returns.
+/// Dropping the suspended wait cancels it by dropping that timer in place.
+///
+/// Like the native conversion, this panics for a finite delay outside Duration.
+pub async fn wait<T: Future<Output = ()>>(
+    counter: u64,
+    cap: f64,
+    start: impl FnOnce(Duration) -> T,
+) {
+    let seconds = delay_seconds(counter, cap);
+    if seconds != 0.0 {
+        start(Duration::from_secs_f64(seconds)).await;
+    }
+}
