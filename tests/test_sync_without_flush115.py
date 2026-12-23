@@ -187,3 +187,18 @@ def test_live_check():
         capture_output=True, text=True, check=False)
     assert out.returncode == 0, out.stdout + out.stderr
     assert "FAIL" not in out.stdout
+
+
+def test_main_refuses_malformed_argv_1715():
+    # Malformed argv passed unchecked: a surrogate/unknown flag fell
+    # through to usage, and extra operands after a real flag were
+    # silently ignored while the requested work ran.
+    for bad in (['\ud800'], [''], ['--bogus'], '--live',
+                ['--verify-cases', '\ud800'], [True]):
+        try:
+            tool.main(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("main accepted %r" % (bad,))
+    assert tool.main([]) == 2
