@@ -93,6 +93,13 @@ def assign_produced(dest, produced):
     _check(produced, "produced")
     frees = []
     if produced["heap"]:
+        if dest is produced and dest["data"] is not None:
+            # The produced temp is a distinct object from the
+            # destination field: aliasing them recorded a sized
+            # delete of the old heap buffer while the refreshed
+            # destination kept that same buffer as its live data,
+            # a use-after-free the routine never performs.
+            raise ValueError("produced temp aliases dest")
         # Move path (routine: destination short-form + heap produced,
         # or destination heap + heap produced).
         if dest["heap"] and dest["data"] is not None:
