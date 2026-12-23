@@ -1,0 +1,52 @@
+RE-009 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0x3d5ed10 0x3d6032d 0x125d7e8 0x306074 2c68ab9058f7bda8bca6d59c1c419afe879d10754ee3ccb8ca7a58ab2c5873dd
+3d5f141 4889c3 mov rbx, rax
+3d5f144 c7400361756c74 mov dword ptr [rax + 3], 0x746c7561
+3d5f14b c70064656661 mov dword ptr [rax], 0x61666564
+3d5f151 ff15017b7802 call qword ptr [rip + 0x2787b01]
+3d5f157 4885c0 test rax, rax
+3d5f15a 0f841e0d0000 je 0x3d5fe7e
+3d5fe7e 488d3d5b7a6ffc lea rdi, [rip - 0x39085a5]
+3d5fe85 488d1574107602 lea rdx, [rip + 0x2761074]
+3d5fe8c be20000000 mov esi, 0x20
+3d5fe91 ff15790e7802 call qword ptr [rip + 0x2780e79]
+3d60239 4989c7 mov r15, rax
+3d6023c be07000000 mov esi, 7
+3d60241 4889df mov rdi, rbx
+3d60244 31d2 xor edx, edx
+3d60246 ff1554f27702 call qword ptr [rip + 0x277f254]
+3d6024c 4c8b642408 mov r12, qword ptr [rsp + 8]
+3d60251 eb76 jmp 0x3d602c9
+3d602c9 488d7c2420 lea rdi, [rsp + 0x20]
+3d602ce e86db8ffff call 0x3d5bb40
+3d602d3 4531ed xor r13d, r13d
+3d602d6 488dbc2420010000 lea rdi, [rsp + 0x120]
+3d602de e87d28bdff call 0x3932b60
+3d602e3 41c6042400 mov byte ptr [r12], 0
+3d602e8 488bb424e0000000 mov rsi, qword ptr [rsp + 0xe0]
+3d602f0 4885f6 test rsi, rsi
+3d602f3 740b je 0x3d60300
+3d602f5 4c89e7 mov rdi, r12
+3d602f8 31d2 xor edx, edx
+3d602fa ff15a0f17702 call qword ptr [rip + 0x277f1a0]
+3d60300 488dbc24e8000000 lea rdi, [rsp + 0xe8]
+3d60308 e8c3b4ffff call 0x3d5b7d0
+3d6030d 4584ed test r13b, r13b
+3d60310 740d je 0x3d6031f
+3d60312 488dbc2400010000 lea rdi, [rsp + 0x100]
+3d6031a e821b8ffff call 0x3d5bb40
+3d6031f 4c89ff mov rdi, r15
+3d60322 e829076902 call 0x63f0a50
+LSDA 0x30612d ee2219a92a00 (64355966, 25, 64356921, 0)
+rejected 0x3d5f151 ff15017b7803
+rejected 0x3d5f15a 0f841e0d0001
+rejected 0x3d6023c be07000001
+rejected 0x3d60246 ff1554f27703
+rejected 0x3d60251 eb77
+rejected 0x3d602d3 4531ec
+rejected 0x3d60310 740c
+opt 0 192 default creation failures, 0 mismatched traces
+opt 0 128 raw option traces passed
+opt 3 192 default creation failures, 0 mismatched traces
+opt 3 128 raw option traces passed

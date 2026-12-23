@@ -1,0 +1,22 @@
+listener body ['0x2b698f0', '0x2b69ae1']
+0x64e1358 0x5ce94c0
+0x64e0ae8 0x5c9b830
+0x64e0990 0x1629690
+rpc ['0x5ab4390', '0x5ab5b4d']
+rpc untimed [([5, 2], 5, 0, [], None)]
+rpc header_partial [([5, 2], 5, 1, [40.0], ('err', 'message', 'lu::timeout tcp_bytes: deadline has elapsed', ''))]
+rpc header_ready [([5, 2], 5, 1, [40.0], None), ([2, 2], 2, 1, [40.0, 20.0], ('ok', 2))]
+rpc body_partial [([5, 2], 7, 1, [40.0, 20.0], None), ([2, 1], 0, 2, [40.0, 20.0], ('err', 'message', 'lu::timeout tcp_read_exact: deadline has elapsed', ''))]
+rpc body_ready [([5, 2, 1], 7, 1, [20.0], None), ([1], 0, 1, [20.0], ('ok', 2))]
+rpc tail_partial [([5, 4000000, 1], 4000005, 1, [40.0, 20.0], None), ([1, 1], 1, 2, [40.0, 20.0, 20.0], ('err', 'message', 'lu::timeout tcp_read_exact: deadline has elapsed', ''))]
+rpc tail_ready [([5, 4000000, 1], 4000005, 1, [40.0, 20.0], None), ([1, 1], 1, 2, [40.0, 20.0, 20.0], None), ([1], 0, 2, [40.0, 20.0, 20.0], ('ok', 4000001))]
+rpc inverted 0x5ab43f6 [([5, 2], 5, 0, [], None)]
+listener ['0x2b788e0', '0x2b79e2e']
+listener untimed [([5, 2], 5, 0, [], None)]
+listener header_partial [([5, 2], 5, 1, [40.0], ('err', 'message', 'lu::timeout tcp_bytes: deadline has elapsed', ''))]
+listener header_ready [([5, 2], 5, 1, [40.0], None), ([2, 2], 2, 1, [40.0, 20.0], ('ok', 2))]
+listener body_partial [([5, 2], 7, 1, [40.0, 20.0], None), ([2, 1], 0, 2, [40.0, 20.0], ('err', 'message', 'lu::timeout tcp_read_exact: deadline has elapsed', ''))]
+listener body_ready [([5, 2, 1], 7, 1, [20.0], None), ([1], 0, 1, [20.0], ('ok', 2))]
+listener tail_partial [([5, 4000000, 1], 4000005, 1, [40.0, 20.0], None), ([1, 1], 1, 2, [40.0, 20.0, 20.0], ('err', 'message', 'lu::timeout tcp_read_exact: deadline has elapsed', ''))]
+listener tail_ready [([5, 4000000, 1], 4000005, 1, [40.0, 20.0], None), ([1, 1], 1, 2, [40.0, 20.0, 20.0], None), ([1], 0, 2, [40.0, 20.0, 20.0], ('ok', 4000001))]
+listener inverted 0x2b78946 [([5, 2], 5, 0, [], None)]

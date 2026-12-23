@@ -2,6 +2,7 @@
 //!
 //! Input is the already-extracted string byte slice. This does not parse JSON,
 //! reproduce native allocation/error objects, or claim transaction validity.
+pub mod buffer;
 mod result;
 pub use result::decode_into;
 

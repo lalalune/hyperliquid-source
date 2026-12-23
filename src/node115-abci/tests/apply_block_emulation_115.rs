@@ -582,7 +582,7 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
             cutoff,
         });
         if self.split_locally {
-            return current.split_to_deques(cutoff).unwrap();
+            return current.split_known_shape(cutoff).unwrap();
         }
         SplitOffHookOutput {
             kept: parse_history_map(self.case.get("raw_history_after")),
@@ -600,7 +600,7 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
             cutoff,
         });
         if self.split_locally {
-            return current.split_to_deques(cutoff).unwrap();
+            return current.split_known_shape(cutoff).unwrap();
         }
         SplitOffHookOutput {
             kept: parse_history_map(self.case.get("digest_history_after")),
@@ -991,6 +991,7 @@ fn apply_block_emulation_115_vectors_match_rust_reconstruction() {
 
         if cid == "b01_empty_block_normal" {
             check_pruning_after_demotion(case, engine.clone(), &input);
+            check_tree_pruning(case, engine.clone(), &input);
         }
 
         let init_raw_history = engine.raw_history.clone();
@@ -1244,4 +1245,102 @@ fn history_split_boundaries() {
             entries: vec![(u64::MAX, [3; 32])]
         }
     );
+}
+
+fn history_tree(start: u64, end: u64, height: u64) -> HistoryMapRepr {
+    HistoryMapRepr::BTree {
+        has_root: true,
+        height,
+        entries: (start..end).map(|k| (k, [k as u8; 32])).collect(),
+    }
+}
+
+fn check_tree_pruning(case: &JsonVal, mut engine: ApplyBlockEngine115, input: &ApplyBlockInput115) {
+    engine.raw_history = history_tree(0, 64, 1);
+    engine.digest_history = history_tree(0, 63, 1);
+    engine.raw_hash_mode = EngineWatermarkMode::Some(31);
+    engine.digest_watermark = Some(32);
+    let mut hooks = VectorHooks {
+        split_locally: true,
+        case,
+        alloc_idx: 0,
+        insert_idx: 0,
+        recorded: Vec::new(),
+    };
+    let out = apply_block_115(&mut engine, input, &mut hooks);
+    out.result.unwrap();
+    use ApplyBlockCallEvent115::*;
+    assert!(out.events.ends_with(&[
+        SplitOffRawHistory { cutoff: 32 },
+        DrainRawHistoryBTree { steps: 32 },
+        SplitOffDigestHistory { cutoff: 33 },
+        DrainDigestHistoryBTree { steps: 33 },
+        PostApplyBlock,
+    ]));
+    assert_eq!(engine.raw_history, history_tree(32, 64, 1));
+    assert_eq!(
+        engine.digest_history,
+        HistoryMapRepr::VecDeque {
+            cap: 30,
+            head: 0,
+            entries: (33..63).map(|k| (k, [k as u8; 32])).collect(),
+        }
+    );
+}
+
+#[test]
+fn shallow_history_split() {
+    for n in [32, 63, 64, 70] {
+        for at in 0..=n {
+            let expected = |a, b| {
+                if b - a >= 32 {
+                    history_tree(a, b, 1)
+                } else {
+                    HistoryMapRepr::VecDeque {
+                        cap: b - a,
+                        head: 0,
+                        entries: (a..b).map(|k| (k, [k as u8; 32])).collect(),
+                    }
+                }
+            };
+            let mut prefix = history_tree(0, n, 1);
+            let split = prefix.split_known_shape(at).unwrap();
+            assert_eq!(prefix, expected(0, at));
+            assert_eq!(split.kept, expected(at, n));
+            assert_eq!(split.btree_drain_steps, if at <= 31 { 0 } else { at });
+        }
+    }
+}
+
+#[test]
+fn height_two_partitions() {
+    for n in [144, 200, 300, 400] {
+        for cut in 0..=n {
+            let mut prefix = history_tree(0, n, 2);
+            let unresolved = |len| (71..=143).contains(&len);
+            let split = prefix.split_known_shape(cut);
+            if unresolved(cut) || unresolved(n - cut) {
+                assert!(split.is_none());
+                assert_eq!(prefix, history_tree(0, n, 2));
+                continue;
+            }
+            let split = split.unwrap();
+            assert_eq!(split.btree_drain_steps, if cut >= 32 { cut } else { 0 });
+            for (map, start, end) in [(prefix, 0, cut), (split.kept, cut, n)] {
+                let len = end - start;
+                if len < 32 {
+                    assert_eq!(
+                        map,
+                        HistoryMapRepr::VecDeque {
+                            cap: len,
+                            head: 0,
+                            entries: (start..end).map(|k| (k, [k as u8; 32])).collect(),
+                        }
+                    );
+                } else {
+                    assert_eq!(map, history_tree(start, end, if len < 71 { 1 } else { 2 }));
+                }
+            }
+        }
+    }
 }

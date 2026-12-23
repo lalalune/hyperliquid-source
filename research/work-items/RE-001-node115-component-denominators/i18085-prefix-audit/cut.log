@@ -1,0 +1,32 @@
+node115-alt-action-deserialize-2888ab0 0xd64388 0x2888ab0 0x2888ad2
+0x2888ab0 4883fe04 cmp rsi, 4
+0x2888ab4 750b jne 0x2888ac1
+0x2888ab6 813f74696d65 cmp dword ptr [rdi], 0x656d6974
+0x2888abc 7503 jne 0x2888ac1
+0x2888abe 31c0 xor eax, eax
+0x2888ac0 c3 ret -
+0x2888ac1 488d155074bb03 lea rdx, [rip + 0x3bb7450]
+0x2888ac8 b901000000 mov ecx, 1
+0x2888acd e99e874600 jmp 0x2cf1270
+0 34 [('0x2888ab0', 34, True)]
+0 6 [('0x2888ab0', 6, True)]
+6 28 [('0x2888ab0', 6, False), ('0x2888ab6', 28, True)]
+0 35 [('0x2888ab0', 35, True)]
+-1 7 Invalid inventory packet RE-010-node115-action-wire-mapped-inventory: extent 0x2888a80..0x2888ab0 overlaps a registered window
+6 29 Invalid inventory packet RE-010-node115-action-wire-mapped-inventory: extent 0x2888ab0..0x2888ad2 overlaps a registered window
+node115-alt-action-deserialize-445c3e0 0xebb6b4 0x445c3e0 0x445c402
+0x445c3e0 4883fe04 cmp rsi, 4
+0x445c3e4 750b jne 0x445c3f1
+0x445c3e6 813f74696d65 cmp dword ptr [rdi], 0x656d6974
+0x445c3ec 7503 jne 0x445c3f1
+0x445c3ee 31c0 xor eax, eax
+0x445c3f0 c3 ret -
+0x445c3f1 488d15b0ed0202 lea rdx, [rip + 0x202edb0]
+0x445c3f8 b901000000 mov ecx, 1
+0x445c3fd e9eeca1400 jmp 0x45a8ef0
+0 34 [('0x445c3e0', 34, True)]
+0 6 [('0x445c3e0', 6, True)]
+6 28 [('0x445c3e0', 6, False), ('0x445c3e6', 28, True)]
+0 35 [('0x445c3e0', 35, True)]
+-1 7 Invalid inventory packet RE-010-node115-action-wire-mapped-inventory: extent 0x445c3b0..0x445c3e0 overlaps a registered window
+6 29 Invalid inventory packet RE-010-node115-action-wire-mapped-inventory: extent 0x445c3e0..0x445c402 overlaps a registered window

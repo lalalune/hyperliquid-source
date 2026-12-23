@@ -1,0 +1,97 @@
+RE-002 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3 Capstone 5.0.7
+indexed FDE 0x61537c0 0x6155d08 offset 0x61527c0 9544 319830a7bf5dc23a740d68dd4677b9dbb6dd95e286ddb78df076959b656a074f
+indexed FDE 0x616bca0 0x616bd51 offset 0x616aca0 177 be940db36c40290321b93a1c386040a55c14fd0beab8a1c5de9688c1ad3674f2
+indexed FDE 0x61db650 0x61db93a offset 0x61da650 746 adde9328dc4c355cf1410323721f18dea26b8d5508920d127f8cdfdabe5aa3bb
+indexed FDE 0x61d7dc0 0x61d8095 offset 0x61d6dc0 725 7c681cb1552f7259c1b1625b42d79cdfec1a6146ed9aa9d27ece1d7d6ac071d1
+indexed FDE 0x61d8510 0x61d8a53 offset 0x61d7510 1347 56fac98e9537653843403355bc80a6c5e389fffcacabf142817df13110f7c195
+text rel32 E8/E9 candidates to 0x616bca0 ['0x6153860']
+0x61537c0 f30f1efa endbr64
+0x61537c4 4157 push r15
+0x61537c6 4189f7 mov r15d, esi
+0x61537c9 4156 push r14
+0x61537cb 4155 push r13
+0x61537cd 4d89cd mov r13, r9
+0x61537d0 4154 push r12
+0x61537d2 4989cc mov r12, rcx
+0x61537d5 55 push rbp
+0x61537d6 53 push rbx
+0x61537d7 4889d3 mov rbx, rdx
+0x61537da 4881ecd8030000 sub rsp, 0x3d8
+0x61537e1 48897c2408 mov qword ptr [rsp + 8], rdi
+0x61537e6 4c89442430 mov qword ptr [rsp + 0x30], r8
+0x61537eb 64488b042528000000 mov rax, qword ptr fs:[0x28]
+0x61537f4 48898424c8030000 mov qword ptr [rsp + 0x3c8], rax
+0x61537fc 31c0 xor eax, eax
+0x61537fe e80da5f1ff call 0x606dd10
+0x6153803 48833da59a390000 cmp qword ptr [rip + 0x399aa5], 0
+0x615380b 7405 je 0x6153812
+0x615380d e8ced72900 call 0x63f0fe0
+0x6153812 64488b042500000000 mov rax, qword ptr fs:[0]
+0x615381b 488d8050efffff lea rax, [rax - 0x10b0]
+0x6153822 0fb600 movzx eax, byte ptr [rax]
+0x6153825 8844247f mov byte ptr [rsp + 0x7f], al
+0x6153829 3c02 cmp al, 2
+0x615382b 0f864f130000 jbe 0x6154b80
+0x6153831 e84aeee8ff call 0x5fe2680
+0x6153836 488b38 mov rdi, qword ptr [rax]
+0x6153839 488b07 mov rax, qword ptr [rdi]
+0x615383c 48897c2468 mov qword ptr [rsp + 0x68], rdi
+0x6153841 ff90a0000000 call qword ptr [rax + 0xa0]
+0x6153847 4889442410 mov qword ptr [rsp + 0x10], rax
+0x615384c 450fbef7 movsx r14d, r15b
+0x6153850 498d542401 lea rdx, [r12 + 1]
+0x6153855 4889de mov rsi, rbx
+0x6153858 428b6c2301 mov ebp, dword ptr [rbx + r12 + 1]
+0x615385d 4489f7 mov edi, r14d
+0x6153860 e83b840100 call 0x616bca0
+0x6153865 89c3 mov ebx, eax
+0x6153867 39e8 cmp eax, ebp
+0x6153869 0f8421150000 je 0x6154d90
+0x615386f 4180ff01 cmp r15b, 1
+0x6153873 0f8497140000 je 0x6154d10
+0x6154b80 48c744241000000000 mov qword ptr [rsp + 0x10], 0
+0x6154b89 48c744246800000000 mov qword ptr [rsp + 0x68], 0
+0x6154b92 e9b5ecffff jmp 0x615384c
+0x616bca0 f30f1efa endbr64
+0x616bca4 55 push rbp
+0x616bca5 4889f5 mov rbp, rsi
+0x616bca8 53 push rbx
+0x616bca9 4889d3 mov rbx, rdx
+0x616bcac 4883ec08 sub rsp, 8
+0x616bcb0 4080ff03 cmp dil, 3
+0x616bcb4 747a je 0x616bd30
+0x616bcb6 7f28 jg 0x616bce0
+0x616bce0 4080ff04 cmp dil, 4
+0x616bce4 b800000000 mov eax, 0
+0x616bce9 7521 jne 0x616bd0c
+0x616bceb 4885d2 test rdx, rdx
+0x616bcee 741c je 0x616bd0c
+0x616bcf0 488d72ff lea rsi, [rdx - 1]
+0x616bcf4 4889ef mov rdi, rbp
+0x616bcf7 e854f90600 call 0x61db650
+0x616bcfc 4889c2 mov rdx, rax
+0x616bcff 0fb6441dff movzx eax, byte ptr [rbp + rbx - 1]
+0x616bd04 69c0d983906b imul eax, eax, 0x6b9083d9
+0x616bd0a 31d0 xor eax, edx
+0x616bd0c 4883c408 add rsp, 8
+0x616bd10 5b pop rbx
+0x616bd11 5d pop rbp
+0x616bd12 c3 ret
+0x61db650 f30f1efa endbr64
+0x61db654 4883fe10 cmp rsi, 0x10
+0x61db658 7766 ja 0x61db6c0
+0x61db6c0 4881fe80000000 cmp rsi, 0x80
+0x61db6c7 7617 jbe 0x61db6e0
+0x61db6c9 4881fef0000000 cmp rsi, 0xf0
+0x61db6d0 0f86ea010000 jbe 0x61db8c0
+0x61db6d6 e935ceffff jmp 0x61d8510
+0x61db6db 0f1f440000 nop dword ptr [rax + rax]
+0x61db8c0 4531c0 xor r8d, r8d
+0x61db8c3 b9c0000000 mov ecx, 0xc0
+0x61db8c8 488d15b1337afa lea rdx, [rip - 0x585cc4f]
+0x61db8cf e9ecc4ffff jmp 0x61d7dc0
+rejected 0x6153850 498d542400 lea rdx, [r12]
+rejected 0x6153858 428b6c2300 mov ebp, dword ptr [rbx + r12]
+rejected 0x616bcf0 488d72fe lea rsi, [rdx - 2]
+rejected 0x616bcf7 e855f90600 call 0x61db651
+rejected 0x61db6c9 4881fef1000000 cmp rsi, 0xf1

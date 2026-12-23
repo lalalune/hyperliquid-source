@@ -322,15 +322,9 @@ where
                 }
                 return Err(CliError::MissingOptionValue("chain".to_string()));
             };
-            // A separate display flag passes the pending-value classifier
-            // (0x162ce1d..0x162ce55) before chain validation.
-            if let Some(action) = display_action(raw, None) {
-                return Ok(action);
-            }
-            // At 0x1631290 a separate long name bypasses value consumption.
-            // Root lookup can fail before a later action or child is parsed.
-            if raw.starts_with("--") && raw.len() > 2 {
-                // The first occurrence is already counted (0x163a239).
+            // The scanner owns separate short and long options. Preserve
+            // the special handling of a standalone terminator here.
+            if raw != "--" && node_runtime::cli::starts_option_token(raw) {
                 repeated_pending_chain |= raw == "--chain" || raw.starts_with("--chain=");
                 continue;
             }
@@ -343,10 +337,20 @@ where
                 Some(value) => value.to_string(),
                 None => {
                     idx += 1;
-                    match items.get(idx) {
-                        Some(next) if !next.starts_with("--") => next.clone(),
-                        _ => return Err(CliError::MissingOptionValue("key".to_string())),
+                    let Some(next) = items.get(idx) else {
+                        return Err(CliError::MissingOptionValue("key".into()));
+                    };
+                    // The root owns display actions while this value is pending.
+                    if let Some(action) = display_action(next, None) {
+                        return Ok(action);
                     }
+                    if next.starts_with("--") {
+                        return Err(CliError::MissingOptionValue("key".into()));
+                    }
+                    if node_runtime::cli::starts_option_token(next) {
+                        continue;
+                    }
+                    next.clone()
                 }
             };
             if key.replace(value).is_some() {

@@ -206,6 +206,17 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
     let mut i = 0;
     while i < args.len() {
         let tok = args[i].as_ref();
+        // A pending value cannot absorb a separate short option. This
+        // command-only API has no help/version action, so those tokens
+        // follow the existing top-level flag error path.
+        if matches!(tok, "--chain" | "--key")
+            && let Some(next) = args.get(i + 1).map(AsRef::as_ref)
+            && starts_option_token(next)
+            && !next.starts_with("--")
+        {
+            i += 1;
+            continue;
+        }
         if tok == "--chain" {
             let val = args
                 .get(i + 1)
@@ -236,6 +247,11 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
             subcmd_idx = Some(i);
             break;
         } else {
+            if let Some(first) = tok.strip_prefix('-').and_then(|s| s.chars().next())
+                && !matches!(first, '-' | 'h' | 'V')
+            {
+                return Err(NodeError::Cli(unknown_short_reason(first)));
+            }
             return Err(NodeError::Cli(format!("unexpected top-level flag: {tok}")));
         }
     }
@@ -419,6 +435,7 @@ fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, No
     let mut values = BTreeMap::new();
     let mut repeated = None;
     let mut invalid_style = None;
+    let mut previous_values = Vec::new();
     let mut trailing = false;
     let mut i = 0;
     while i < rest.len() {
@@ -486,10 +503,12 @@ fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, No
             {
                 invalid_style.get_or_insert(value);
             }
-            if values.contains_key(name) {
+            if let Some(previous) = values.insert(name, value) {
                 repeated.get_or_insert(name);
+                if subcmd == "change-validator-profile" {
+                    previous_values.push((name, previous));
+                }
             }
-            values.insert(name, value);
         } else {
             return Err(NodeError::Cli(format!(
                 "Found argument '--{name}' which wasn't expected, or isn't valid in this context"
@@ -504,7 +523,31 @@ fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, No
             "Matching variant not found for --replica-cmds-style: {value:?}"
         )));
     }
+    // The matched option's callback loop (0x1651585, stride 24) runs
+    // before its count check (0x1651a06). Single values are converted
+    // during command construction. Order across distinct keys is unknown.
     if let Some(name) = repeated {
+        for value in previous_values
+            .iter()
+            .filter_map(|&(key, value)| (key == name).then_some(value))
+            .chain(values.get(name).copied())
+        {
+            match name {
+                "commission-bps" => {
+                    parse_u64_validated(value, name)?;
+                }
+                "disable-delegations" => {
+                    parse_bool_validated(value, name)?;
+                }
+                "signer" => {
+                    parse_address(value, name)?;
+                }
+                "node-ip" => {
+                    validate_node_ip(value.as_bytes()).map_err(|e| NodeError::Cli(e.into()))?;
+                }
+                _ => {}
+            }
+        }
         return Err(NodeError::Cli(format!(
             "The argument '--{name}' was provided more than once, but cannot be used multiple times"
         )));

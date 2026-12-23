@@ -34,17 +34,19 @@ class AbciCallTargetClosureTests(unittest.TestCase):
         self.assertEqual(len(self.committed), 2096)
 
     def test_classes_only_move_towards_registered(self):
-        """A target may lose its class only when its owner withdrew the window (the id is gone from every shard)."""
-        ids = set()
-        for path in sorted((ROOT / "research/byte-windows").glob("*.json")):
-            ids.update(w.get("id") for w in json.loads(path.read_text()).get("windows", []))
+        # The EVM writers changed IDs. Their target addresses must still have windows.
         order = {"unregistered": 0, "registered": 1, "counted": 1}
         for new, old in zip(self.rows, self.committed):
-            if old["window_id"] and old["window_id"] not in ids:
-                continue
             if old["class"] == "counted":
                 self.assertEqual(new["class"], "counted", old["target_va"])
             self.assertGreaterEqual(order[new["class"]], order[old["class"]], old["target_va"])
+
+    def test_evm_writers_survive_reader_registration(self):
+        packet = PACKET.parent / "RE-011-node115-i17906-evm-writers"
+        result = subprocess.run([sys.executable, "-B", str(packet / "replay.py")],
+                                cwd=ROOT, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stdout, (packet / "replay.log").read_bytes())
 
     def test_committed_summary_matches_committed_table(self):
         s = json.loads((PACKET / "summary.json").read_text())

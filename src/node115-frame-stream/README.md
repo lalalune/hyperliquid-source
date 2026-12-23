@@ -14,7 +14,10 @@ native connection recovers after an error. Extra input remains with the caller.
 The selected node 115 evidence shows a five-byte header, an inclusive wire
 length limit, flag 1 selecting the LZ4 path, bounded body reads and the same
 limit passed to the transform. The adapter uses the existing reconstructions
-for these policies. It does not model native reactor scheduling, timeouts,
+for these policies. `feed_with_timer` queries a scripted deadline only when input leaves a read
+pending. Use `with_header_timer` for the optional 40-second header deadline.
+Each body chunk gets 20 seconds, identified by its exclusive end offset.
+The adapter does not model native reactor scheduling, wall-clock timing,
 socket error payloads, allocator ABI, concurrent connections or complete
 connection recovery. `Allocation` reports failure of the initial wire-buffer
 reservation; the LZ4 dependency retains its own error and allocation behavior.

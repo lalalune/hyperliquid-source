@@ -1,0 +1,27 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0000000000018b70 0000000000000158 t linked::events::log_51fbe10
+0000000000018cd0 000000000000017a t linked::events::log_51fc5d0
+0000000000018e50 0000000000000195 t linked::events::log_51fc750
+00000000000191a0 0000000000000126 t linked::events::record::event_hash
+0x51fbf5b 488d3d76a92701ff15c8382e01
+0x18cbb 488d3d9e860300ff15a0a00300
+RELATIVE 0x64df830 0x1680c10 0x52d68 0x14700 6option13unwrap_failed
+0x51fc73d 488d3d94a12701ff15e6302e01
+0x18e3d 488d3d1c850300ff151e9f0300
+RELATIVE 0x64df830 0x1680c10 0x52d68 0x14700 6option13unwrap_failed
+0x51fc8d8 488d3df99f2701ff154b2f2e01
+0x18fd8 488d3d81830300ff15839d0300
+RELATIVE 0x64df830 0x1680c10 0x52d68 0x14700 6option13unwrap_failed
+Location 0x64768d8 000000000000000013000000000000007700000021000000 0x432b6f b'l1/src/spot_meta.rs' 119 33
+Location 0x51360 000000000000000009000000000000005500000047000000 0x481a b'events.rs' 85 71
+6option13unwrap_failed 0xcc3008 0x1680c10 0x14700 25 raw 17 fields [10, 21] diff [10, 11, 12, 13, 21, 22, 23, 24]
+554889e54889fa488d3d74dddefebe2b000000ff1507ebe504 554889e54889fa488d3dbf18ffffbe2b000000ff156fe60300
+message 0x46e992 0x5fcd b'called `Option::unwrap()` on a `None` value' b'called `Option::unwrap()` on a `None` value'
+RELATIVE 0x64df730 0x1680e60 0x52d88 0x14950 9panicking5panic
+9panicking5panic 0xcc30e8 0x1680e60 0x14950 18 raw 14 fields [14] diff [14, 15, 16, 17]
+554889e5488d347501000000ff1546e8e504 554889e5488d347501000000ff1556e30300
+RELATIVE 0x64df6b8 0x1680e80 0x52cb8 0x14970 9panicking9panic_fmt
+PASS 3 exits, 31/31 non-displacement bytes, 43/43 message, 3 redirected slots and changed message distinguished

@@ -1,0 +1,134 @@
+3.12.3 5.0.7 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x1400794 34000000909602006420c504ee0100000494e201ff460e108c02410e188603410e208304470e50027e0a0e20440e18410e10420e08440b00 LSDA 0x41ea39 ffff01104305d60300a601050000d30121e20300
+LSDA call 0x6052843 pad 0x60529d6
+LSDA call 0x60528a6 pad 0x0
+LSDA call 0x60528d3 pad 0x60529e2
+LSDA call 0x60528ef pad 0x60529e2
+FDE 0x14007cc 1c000000c8960200d21fc504570000000470e201ff0e50830486038c02000000 LSDA 0x41ea4d ffff0104212c0000
+LSDA call 0x60527c7 pad 0x0
+LSDA call 0x60527d6 pad 0x0
+LSDA call 0x60527ee pad 0x0
+0x60527ad 7405 je 0x60527b4
+0x60527af e80ce63900 call 0x63f0dc0
+0x60527b9 64482b042528000000 sub rax, qword ptr fs:[0x28]
+0x60527c2 752f jne 0x60527f3
+0x60527c7 e884e23900 call 0x63f0a50
+0x60527d4 7405 je 0x60527db
+0x60527d6 e8e5e53900 call 0x63f0dc0
+0x60527e0 64482b042528000000 sub rax, qword ptr fs:[0x28]
+0x60527e9 750d jne 0x60527f8
+0x60527ee e85de23900 call 0x63f0a50
+0x60527f3 e878e53900 call 0x63f0d70
+0x60527f8 e873e53900 call 0x63f0d70
+0x605281f 0fb68689000000 movzx eax, byte ptr [rsi + 0x89]
+0x6052828 746e je 0x6052898
+0x6052843 e8e8e53900 call 0x63f0e30
+0x605286e 7405 je 0x6052875
+0x6052870 e84be53900 call 0x63f0dc0
+0x605287a 64482b042528000000 sub rax, qword ptr fs:[0x28]
+0x6052883 0f8548010000 jne 0x60529d1
+0x60528a6 e875f1ffff call 0x6051a20
+0x60528af 0f85eb000000 jne 0x60529a0
+0x60528c0 0f84ca000000 je 0x6052990
+0x60528ca 0f84c0000000 je 0x6052990
+0x60528d3 ff5060 call qword ptr [rax + 0x60]
+0x60528d8 757e jne 0x6052958
+0x60528da 80bd8800000000 cmp byte ptr [rbp + 0x88], 0
+0x60528e1 7475 je 0x6052958
+0x60528ef e80ca0ffff call 0x604c900
+0x6052937 7418 je 0x6052951
+0x6052939 e882e43900 call 0x63f0dc0
+0x6052946 7405 je 0x605294d
+0x6052948 e873e43900 call 0x63f0dc0
+0x6052953 754b jne 0x60529a0
+0x605295f c6858800000000 mov byte ptr [rbp + 0x88], 0
+0x605297b 0f85effeffff jne 0x6052870
+0x6052981 e9effeffff jmp 0x6052875
+0x6052994 e937ffffff jmp 0x60528d0
+0x60529a0 c6858900000001 mov byte ptr [rbp + 0x89], 1
+0x60529cc e9a4feffff jmp 0x6052875
+0x60529d1 e89ae33900 call 0x63f0d70
+0x60529dd e9c4fdffff jmp 0x60527a6
+0x60529e9 e9defdffff jmp 0x60527cc
+edge-0005 flush target 88=0 0x6052883 stack_check_failed delta pending_sync,effective,flush_called
+edge-0006 flush throw_flush delta -
+edge-0007 flush target 88=0 0x6052883 stack_check_failed delta pending_sync,effective,flush_called
+edge-0008 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0015 flush 89=1 0x6052883 stack_check_failed delta seen_error,flush_called
+edge-0016 flush throw_flush delta -
+edge-0017 flush 89=1 0x6052883 stack_check_failed delta seen_error,flush_called
+edge-0018 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0025 flush 89=1 0x6052883 stack_check_failed delta seen_error,flush_called
+edge-0026 flush throw_flush delta -
+edge-0027 flush 89=1 0x6052883 stack_check_failed delta seen_error,flush_called
+edge-0028 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0035 flush 89=1 0x6052883 stack_check_failed delta seen_error,flush_called
+edge-0036 flush throw_flush delta -
+edge-0037 flush 89=1 0x6052883 stack_check_failed delta seen_error,flush_called
+edge-0038 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0045 flush 89=1 0x6052883 stack_check_failed delta seen_error,flush_called
+edge-0046 flush throw_flush delta -
+edge-0047 flush 89=1 0x6052883 stack_check_failed delta seen_error,flush_called
+edge-0048 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0055 flush 89=1 0x6052883 stack_check_failed delta seen_error,flush_called
+edge-0056 flush throw_flush delta -
+edge-0057 flush 89=1 0x6052883 stack_check_failed delta seen_error,flush_called
+edge-0058 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0065 flush target 88=0 0x6052883 stack_check_failed delta effective,flush_called
+edge-0066 flush throw_flush delta -
+edge-0067 flush target 88=0 0x6052883 stack_check_failed delta effective,flush_called
+edge-0068 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0075 flush 89=1 0x6052883 stack_check_failed delta seen_error,flush_called
+edge-0076 flush throw_flush delta -
+edge-0077 flush 89=1 0x6052883 stack_check_failed delta seen_error,flush_called
+edge-0078 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0085 flush 89=1 0x6052883 stack_check_failed delta seen_error,flush_called
+edge-0086 flush throw_flush delta -
+edge-0087 flush 89=1 0x6052883 stack_check_failed delta seen_error,flush_called
+edge-0088 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0095 flush 89=1 0x6052883 stack_check_failed delta seen_error,flush_called
+edge-0096 flush throw_flush delta -
+edge-0097 flush 89=1 0x6052883 stack_check_failed delta seen_error,flush_called
+edge-0098 new 0x60529d6 0x60527c2 stack_check_failed delta -
+4d659d3584034625b2e739de4cd96eb6dc28aa9327ccceb3cf4e532e91f0c573 {'rows': 40, 'different': 20, 'sync': 0}
+edge-0005 flush target 88=0 0x6052883 stack_check_failed delta -
+edge-0006 flush throw_flush delta -
+edge-0007 flush target 88=0 0x6052883 stack_check_failed delta -
+edge-0008 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0015 flush 89=1 0x6052883 stack_check_failed delta -
+edge-0016 flush throw_flush delta -
+edge-0017 flush 89=1 0x6052883 stack_check_failed delta -
+edge-0018 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0025 flush 89=1 0x6052883 stack_check_failed delta -
+edge-0026 flush throw_flush delta -
+edge-0027 flush 89=1 0x6052883 stack_check_failed delta -
+edge-0028 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0035 flush 89=1 0x6052883 stack_check_failed delta -
+edge-0036 flush throw_flush delta -
+edge-0037 flush 89=1 0x6052883 stack_check_failed delta -
+edge-0038 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0045 flush 89=1 0x6052883 stack_check_failed delta -
+edge-0046 flush throw_flush delta -
+edge-0047 flush 89=1 0x6052883 stack_check_failed delta -
+edge-0048 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0055 flush 89=1 0x6052883 stack_check_failed delta -
+edge-0056 flush throw_flush delta -
+edge-0057 flush 89=1 0x6052883 stack_check_failed delta -
+edge-0058 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0065 flush target 88=0 0x6052883 stack_check_failed delta -
+edge-0066 flush throw_flush delta -
+edge-0067 flush target 88=0 0x6052883 stack_check_failed delta -
+edge-0068 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0075 flush 89=1 0x6052883 stack_check_failed delta -
+edge-0076 flush throw_flush delta -
+edge-0077 flush 89=1 0x6052883 stack_check_failed delta -
+edge-0078 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0085 flush 89=1 0x6052883 stack_check_failed delta -
+edge-0086 flush throw_flush delta -
+edge-0087 flush 89=1 0x6052883 stack_check_failed delta -
+edge-0088 new 0x60529d6 0x60527c2 stack_check_failed delta -
+edge-0095 flush 89=1 0x6052883 stack_check_failed delta -
+edge-0096 flush throw_flush delta -
+edge-0097 flush 89=1 0x6052883 stack_check_failed delta -
+edge-0098 new 0x60529d6 0x60527c2 stack_check_failed delta -
+342c484ae3def7a698c9e4278cc1938fd9fe6025f91829f453a97db37499d892 {'rows': 40, 'different': 0, 'sync': 0}

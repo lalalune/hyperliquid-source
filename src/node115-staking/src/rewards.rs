@@ -135,6 +135,25 @@ pub struct PeriodicTriggerMask {
 }
 
 impl StakingPeriodicBuckets {
+    /// Block fields at +0x60/+0x64/+0x68 in 0x3c3f7a1. Assumes a valid
+    /// packed date and nonzero periods. Extended nanoseconds on a leap
+    /// second contribute to elapsed time before the signed clamp.
+    pub fn evaluate_block_time(
+        &mut self,
+        packed_date: i32,
+        seconds: u32,
+        nanos: u32,
+    ) -> PeriodicTriggerMask {
+        let prior_year = i64::from(packed_date >> 13) - 1;
+        let ordinal = i64::from((packed_date >> 4) & 0x1ff);
+        let day = prior_year * 365 + prior_year.div_euclid(4) - prior_year.div_euclid(100)
+            + prior_year.div_euclid(400)
+            + ordinal;
+        let days = day - i64::from(crate::JailingTime::EPOCH.major);
+        let millis = (days * 86_400 + i64::from(seconds)) * 1_000 + i64::from(nanos / 1_000_000);
+        self.evaluate_tick(millis.max(0) as u64)
+    }
+
     /// Evaluates the 3 ordered bucket guards (`0x3c3f87d`, `0x3c3fa3e`, `0x3c402a2`) and
     /// advances each triggered bucket strictly when `time_ms / period_ms > last_bucket`.
     pub fn evaluate_tick(&mut self, time_ms: u64) -> PeriodicTriggerMask {
