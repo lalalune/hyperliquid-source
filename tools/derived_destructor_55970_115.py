@@ -67,7 +67,7 @@ MASK32 = (1 << 32) - 1
 def _exact(name, value, mask):
     """Read a field at native width (exact integers only)."""
     if type(value) is not int:
-        raise ValueError("%s is not an integer field: %r" % (name, value))
+        raise ValueError("%s is not an integer field" % name)
     return value & mask
 
 
@@ -88,7 +88,7 @@ def _field(obj, name, label):
     # never read them, and unrelated extra keys, stay unread.
     if type(state) is not dict or not any(
             type(key) is str and key == name for key in state):
-        raise ValueError("%s is missing field %r" % (label, name))
+        raise ValueError("%s is missing field %s" % (label, name))
     return state[name]
 
 
