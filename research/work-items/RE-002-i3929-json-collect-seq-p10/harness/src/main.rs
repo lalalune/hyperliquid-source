@@ -347,6 +347,8 @@ fn wrapped() {
     emit(VecMap::<H160, Fw<VecMap<H160, P<4>>, 2>>(Vec::new()));
     emit(Rows3::<u64, X2>(Vec::new()));
     emit(VecMap::<u64, P<4>>(Vec::new()));
+    emit(L1Map::<H160, Vec<(H160, u32)>>::Tree(BTreeMap::new()));
+    emit(L1Map::<H160, Vec<(u32, H160)>>::Tree(BTreeMap::new()));
 }
 fn main() {
     wrapped();

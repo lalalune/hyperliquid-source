@@ -14,3 +14,31 @@ functions 254 bytes 472272 distinct bodies 83 raw-equal bytes 448478
 operands {'got': 999, 'location': 471, 'bytes': 17, 'callee': 4250, 'stand-in': 654}
 compared callees with equal code 4246 with other code 4
 controls {'flipped bits refused': 526, 'shifted starts refused': 508, 'omitted relocations refused': 6391}
+
+2026-12-23 (issue #11389): harness/src/main.rs adds L1Map<H160, Vec<(H160, u32)>> and L1Map<H160, Vec<(u32, H160)>>;
+0x2572700 is the new window.
+$ python3 rebuild.py --build NEW_DIR --write
+targets refused by the operand check: []
+reasons: {}
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 255 bytes 473601 distinct bodies 84 raw-equal bytes 449741
+operands {'got': 999, 'location': 471, 'bytes': 17, 'callee': 4260, 'stand-in': 661}
+compared callees with equal code 4256 with other code 4
+controls {'flipped bits refused': 529, 'shifted starts refused': 510, 'omitted relocations refused': 6408}
+
+$ python3 rebuild.py --build NEW_DIR    (second clean build)
+targets refused by the operand check: []
+reasons: {}
+rebuild equals the stored record
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 255 bytes 473601 distinct bodies 84 raw-equal bytes 449741
+operands {'got': 999, 'location': 471, 'bytes': 17, 'callee': 4260, 'stand-in': 661}
+compared callees with equal code 4256 with other code 4
+controls {'flipped bits refused': 529, 'shifted starts refused': 510, 'omitted relocations refused': 6408}
+
+$ python3 rebuild.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 255 bytes 473601 distinct bodies 84 raw-equal bytes 449741
+operands {'got': 999, 'location': 471, 'bytes': 17, 'callee': 4260, 'stand-in': 661}
+compared callees with equal code 4256 with other code 4
+controls {'flipped bits refused': 529, 'shifted starts refused': 510, 'omitted relocations refused': 6408}
