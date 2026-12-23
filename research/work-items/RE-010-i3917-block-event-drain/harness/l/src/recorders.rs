@@ -1,6 +1,6 @@
 //! Eight event recorders in front of the block header, and the drain at the end of a block.
 use base::records::Writer;
-use events::{book::{Dex, Dexes, Done, Match, Users}, perp::{self, Meta}, *};
+use events::{book::{Dex, Dexes, Done, Match, Users, Wide}, perp::{self, Meta}, spot, *};
 use std::cell::Cell;
 use chrono::{NaiveDateTime, Utc};
 use node115_base::time::{utc_now, Sample};
@@ -22,7 +22,7 @@ pub enum Head { Full(Full), Timed(Writer) }
 #[repr(C)]
 pub struct Market { name: String, writer: Writer, words: [u64; 19] }
 impl Market {
-    /// 0x50fd0e0: only its interface is modelled. By-value time and user are inferred from the caller.
+    /// 0x50fd0e0: only its interface is modelled. It copies the user and keeps a pointer to its own copy of the time.
     pub fn matched<M>(&mut self, time: events::Time, user: Address, dex: &Dex) {
         let line = (user, 1u64);
         opaque(&raw const *self as *const u8);
@@ -97,7 +97,7 @@ impl<T: std::fmt::Debug> Recorder<T> {
 #[inline(never)]
 pub fn sends() {
     use std::hint::black_box as b;
-    b(Recorders::fill as *const ()); b(Recorders::record as *const ()); b(Recorders::change as *const ());
+    b(Recorders::fill as *const ()); b(Recorders::record as *const ()); b(Recorders::record_spot as *const ()); b(spot::users::first as *const ()); b(spot::users::second as *const ()); b(Recorders::change as *const ());
     { use events::book::*; b(std::ptr::drop_in_place::<Event7<Perp>> as *const ()); b(std::ptr::drop_in_place::<Event7<Spot>> as *const ()); b(std::ptr::drop_in_place::<Event8<Perp>> as *const ()); b(std::ptr::drop_in_place::<Event8<Spot>> as *const ()); } b(Market::matched::<()> as *const ()); b(Recorders::builder as *const ());
     b(Recorder::<Trade>::send as *const ()); b(Recorder::<Fill>::send as *const ()); b(Recorder::<BookDiff>::send as *const ());
     b(Recorder::<OrderStatus>::send as *const ()); b(Recorder::<MiscEvent>::send as *const ());
@@ -145,6 +145,40 @@ impl Recorders {
             _ => {}
         }
     }
+    /// One side of a spot match.
+    #[inline]
+    fn done_spot(&mut self, done: Done<Wide>, meta: &spot::Meta, users: &Users) {
+        match (&mut self.fills, &mut self.trades) {
+            (Some(r), _) => {
+                let twap = done.m.side(done.way).twap;
+                let (user, raw) = spot::fill::<()>(&done, meta, users);
+                let (fee, closed, builder) = (raw.fee, raw.closed, raw.builder);
+                let mut body = perp::body(&raw);
+                body.builder = builder;
+                body.twap = twap;
+                body.fee = fee;
+                body.closed = closed;
+                r.send(self.delay, utc_now(), Fill(user, body), self.block);
+            }
+            (None, Some(r)) => {
+                let way = done.way;
+                let (asset, px) = (done.m.asset, done.m.px);
+                let index = Cell::new(asset);
+                let Done { m: Wide { sides, sz, time, way: own, .. }, hash, a, b, .. } = done;
+                if way == own {
+                    let coin = spot::Meta::name_of(asset, meta);
+                    let sides = spot::scale::<()>(sides, &index, meta);
+                    let coin = coin.0;
+                    let px = if px == 0 { 0.0 } else { spot::px_to_f64::<()>(px, asset, meta) };
+                    let sz = spot::sz_to_f64::<()>(sz, asset, meta);
+                    let hash = hash.unwrap_or_default();
+                    let trade = Trade { sides, coin, px, sz, hash, time, a, b, way: way as u8 };
+                    r.send(self.delay, utc_now(), trade, self.block)
+                }
+            }
+            _ => {}
+        }
+    }
     /// 0x51ce9b0. A TWAP change is sent at once.
     #[inline(never)]
     pub fn twap(&mut self, TwapChange { time, state, status, twap_id }: TwapChange) {
@@ -184,6 +218,19 @@ impl Recorders {
             BookEvent::Order(change) => self.order(change),
             BookEvent::Twap(change) => self.twap(change),
             BookEvent::Done(d) => self.done(d, meta, users, dexes),
+            BookEvent::Many(_) | BookEvent::One(_) | BookEvent::Outcome(_) | BookEvent::Store(_) => {}
+        }
+    }
+    /// 0x51fa7a0. The same for the spot markets, which have no market line.
+    #[inline(never)]
+    pub fn record_spot(&mut self, event: BookEvent<Wide>, meta: &spot::Meta, users: &Users) {
+        match event {
+            BookEvent::Diff { level, px, asset, oid, user, way } => if let Some(r) = &mut self.book_diffs {
+                r.send(self.delay, utc_now(), { let coin = meta.name(asset); BookDiff { coin: coin.0, px: meta.px(px, asset), level: meta.level(level, asset), oid, user, way: way as u8 } }, self.block)
+            },
+            BookEvent::Order(change) => self.order(change),
+            BookEvent::Twap(change) => self.twap(change),
+            BookEvent::Done(d) => self.done_spot(d, meta, users),
             BookEvent::Many(_) | BookEvent::One(_) | BookEvent::Outcome(_) | BookEvent::Store(_) => {}
         }
     }
