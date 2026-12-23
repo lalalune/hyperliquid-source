@@ -38,8 +38,10 @@ pub enum Syntax {
     NumberOutOfRange = 14,
     ControlInString = 16,
     KeyMustBeString = 0x11,
+    UnpairedSurrogate = 20,
     TrailingComma = 0x15,
     TrailingCharacters = 0x16,
+    ExpectedSurrogateEscape = 23,
     RecursionLimit = 0x18,
 }
 
@@ -833,6 +835,10 @@ pub enum StringPrefix<'a> {
 /// Continue Unexpected::StringReader. Preserve raw bytes as in the slice reader
 /// at 0x5c56b60. Unescaped input needs no scratch copy.
 pub fn read_string_prefix(input: &[u8]) -> Result<StringPrefix<'_>, Syntax> {
+    string_payload(input, false)
+}
+
+fn string_payload(input: &[u8], unicode: bool) -> Result<StringPrefix<'_>, Syntax> {
     use std::borrow::Cow;
     let token = skip_space(input);
     if token.first() != Some(&b'"') {
@@ -867,6 +873,11 @@ pub fn read_string_prefix(input: &[u8]) -> Result<StringPrefix<'_>, Syntax> {
                     b'n' => 10,
                     b'r' => 13,
                     b't' => 9,
+                    b'u' if unicode => {
+                        let scalar = unicode_escape(token, &mut start)?;
+                        scratch.extend_from_slice(scalar.encode_utf8(&mut [0; 4]).as_bytes());
+                        continue;
+                    }
                     b'u' => return Ok(StringPrefix::Unicode(scratch, start)),
                     _ => return Err(Syntax::InvalidEscape),
                 });
@@ -892,4 +903,58 @@ fn wrong_string_escape_precedence() {
     assert_eq!(read_string_prefix(b"\"a\\"), Err(Syntax::EofInString));
     assert_eq!(read_string_prefix(b"\"\\\n"), Err(Syntax::InvalidEscape));
     assert_eq!(read_string_prefix(b"\"\n\\"), Err(Syntax::ControlInString));
+}
+
+/// Resolve StringReader through the closing quote, including strict Unicode
+/// escapes. Returns decoded bytes and width from the opening quote.
+pub fn read_string_payload(input: &[u8]) -> Result<(std::borrow::Cow<'_, [u8]>, usize), Syntax> {
+    match string_payload(input, true)? {
+        StringPrefix::Complete(bytes, width) => Ok((bytes, width)),
+        StringPrefix::Unicode(..) => unreachable!("Unicode decoding enabled"),
+    }
+}
+
+fn unicode_escape(token: &[u8], cursor: &mut usize) -> Result<char, Syntax> {
+    fn unit(token: &[u8], cursor: &mut usize) -> Result<u16, Syntax> {
+        // The four-byte availability test precedes even a bad first digit.
+        let digits = token.get(*cursor..*cursor + 4).ok_or(Syntax::EofInString)?;
+        *cursor += 4;
+        digits.iter().try_fold(0u16, |acc, &b| {
+            let digit = char::from(b).to_digit(16).ok_or(Syntax::InvalidEscape)?;
+            Ok((acc << 4) | digit as u16)
+        })
+    }
+    let first = unit(token, cursor)?;
+    if !(0xd800..=0xdbff).contains(&first) {
+        return char::from_u32(first.into()).ok_or(Syntax::UnpairedSurrogate);
+    }
+    for expected in br"\u" {
+        if token.get(*cursor).ok_or(Syntax::EofInString)? != expected {
+            return Err(Syntax::ExpectedSurrogateEscape);
+        }
+        *cursor += 1;
+    }
+    let second = unit(token, cursor)?;
+    char::decode_utf16([first, second])
+        .next()
+        .unwrap()
+        .map_err(|_| Syntax::UnpairedSurrogate)
+}
+
+#[test]
+fn string_surrogate_and_truncation_order() {
+    use Syntax::*;
+    let (bytes, n) = read_string_payload(br#""\uD83D\uDE80\n"!"#).unwrap();
+    assert_eq!(bytes.as_ref(), "🚀\n".as_bytes());
+    assert_eq!(n, 16);
+    for (s, err) in [
+        (r#""\uX00"#, EofInString),
+        (r#""\uX000"#, InvalidEscape),
+        (r#""\udfff"#, UnpairedSurrogate),
+        (r#""\ud800\"#, EofInString),
+        (r#""\ud800\n"#, ExpectedSurrogateEscape),
+        (r#""\ud800\u0000"#, UnpairedSurrogate),
+    ] {
+        assert_eq!(read_string_payload(s.as_bytes()), Err(err));
+    }
 }

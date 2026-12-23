@@ -1,0 +1,14 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+caller 0x55556a0 slot +1ae4 journal 0x593cad0 sentinel eq -> 0x55572d8 ne -> 0x5557375 tag read +1c3d
+caller 0x55581e0 slot +1ae4 journal 0x593be40 sentinel eq -> 0x5559e18 ne -> 0x5559eb5 tag read +1c3d
+peers 0x2894640 0x517a600 id=0x46aae30 GOT=0x64df4a0 RELATIVE=0x635de30 PLT=0x63f0a50 JUMP_SLOT=0x64ee178
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.32
+rustc +1.95.0 --edition=2021 -O -Coverflow-checks=on -Clto=thin -Ccodegen-units=8 --emit=obj wrap.rs
+object 41574156415453504989f44989fe488b1e4c8b7e08bf010000004889d64889cae800000000410f100424410f104c2410410f114e18410f114608418946046641c706c8004c89f04883c4085b415c415e415fc34989c64885db7e0e4c89ff4889de31d2ff15000000004c89f7e800000000
++0x21 R_X86_64_PLT32 .text._ZN4wrap11external_id17h00a92205d55867beE -4 -> 0x46aae30 field=7b85c8fe
++0x65 R_X86_64_GOTPCREL _rjem_sdallocx -4 -> 0x64df4a0 field=a7cbab00
++0x6d R_X86_64_PLT32 _Unwind_Resume -4 -> 0x63f0a50 field=4fe19c00
+FDE 0x13a18d0 CFI=420e10420e18420e20410e28410e3083058c048e038f0202430e28410e20420e18420e10420e08410e3000 LSDA 0x3e3c58=ffff010815105300254c0000
+raw=103/113 nonrel=101/101 placed=113/113
+rejected instruction mismatch
+rejected placement mismatch

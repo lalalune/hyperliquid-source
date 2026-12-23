@@ -243,3 +243,62 @@ pub fn write_sub_deployer_value<'a>(
     }
     (left == 0).then_some(())
 }
+
+/// Emit the seventh schema field for the ordinary tuple writer. Supply
+/// the ring allocation or a resolver for the outer and nested trees.
+/// A tree stores tags separately from their 24-byte address collections.
+/// Discard any output on failure. Counts must fit the direct u32 path.
+pub fn write_sub_deployers<'a>(
+    schema: &[u8],
+    storage: &[u8],
+    mode: Mode,
+    resolve: impl Fn(u64) -> Option<&'a [u8]>,
+    mut emit: impl FnMut(&[u8]),
+) -> Option<()> {
+    let header = schema.get(0x50..0x70)?;
+    let tree = word(header, 0)? == 1 << 63;
+    let mut left = if tree && word(header, 8)? == 0 {
+        0
+    } else {
+        u32::try_from(word(header, 24)?).ok()?
+    };
+    let mut buf = Encoded {
+        bytes: [0; 192],
+        len: 0,
+    };
+    if mode == Mode::Map {
+        buf.string(b"sub_deployers");
+    }
+    array(&mut buf, left);
+    emit(buf.as_bytes());
+    let mut pair = |row: &[u8; 32]| {
+        left = left.checked_sub(1)?;
+        let key = encode_sub_deployer_key(row)?;
+        emit(&[0x92]);
+        emit(key.as_bytes());
+        write_sub_deployer_value(row, &resolve, &mut emit)
+    };
+    if tree {
+        if word(header, 8)? != 0 && word(header, 24)? != 0 {
+            walk(
+                word(header, 8)?,
+                word(header, 16)?,
+                (0, 0),
+                (0x110, 0x120),
+                &resolve,
+                &mut |node, i| {
+                    let mut row = [0; 32];
+                    row[0] = *node.get(0x114 + i)?;
+                    let start = 8 + 24 * i;
+                    row[8..].copy_from_slice(node.get(start..start + 24)?);
+                    pair(&row)
+                },
+            )?;
+        }
+    } else {
+        for row in sub_deployers(schema, storage)? {
+            pair(row)?;
+        }
+    }
+    (left == 0).then_some(())
+}

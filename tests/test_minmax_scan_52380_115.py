@@ -137,13 +137,49 @@ def test_full_run_found_path():
     assert result["temp_builder"] == "found"
 
 
+def test_all_ones_minimum_takes_empty_path():
+    top = (1 << 64) - 1
+    for a, b in ((top, top), (top, 7), (7, top)):
+        scan = {"root": {"next": 1},
+                1: {"next": "root", "a": a, "b": b, "flag": 0}}
+        assert _scan(scan) is None
+        result = run(scan, "root", {}, None, "sentinel")
+        assert result["emit"] == (0, 0)
+        assert result["quotient"] is None
+        assert result["walk"] == "skipped"
+        assert result["temp_builder"] == "default"
+
+
+def test_scan_unsigned_boundaries():
+    top = (1 << 64) - 1
+    fields = (0, 1, 2, 3, (1 << 63) - 1, 1 << 63, top - 1, top, -1, -2, top + 1, top + 8)
+    for a in fields:
+        for b in fields:
+            for flag in (0, 1, -1, 256):
+                for tail in (None, 3, top):
+                    scan = {"root": {"next": 1},
+                            1: {"next": "root", "a": a, "b": b, "flag": flag}}
+                    values = []
+                    if flag % 256 == 0:
+                        values.append(sorted((a % (1 << 64), b % (1 << 64)))[1])
+                    if tail is not None:
+                        scan[1]["next"] = 2
+                        scan[2] = {"next": "root", "a": tail, "b": tail, "flag": 0}
+                        values.append(tail)
+                    ordered = sorted(v for v in values if v)
+                    expected = None if not ordered or ordered[0] == top else (ordered[0], ordered[-1])
+                    assert _scan(scan) == expected, (a, b, flag, tail)
+
+
 def test_full_run_wrap_corner_skips_walk():
+    # A value one below the all-ones sentinel still reaches add $99.
+    value = (1 << 64) - 2
     scan = {
         "root": {"next": "n1", "a": 0, "b": 0, "flag": 0},
-        "n1": {"next": "root", "a": 2 ** 64 - 1, "b": 2 ** 64 - 1, "flag": 0},
+        "n1": {"next": "root", "a": value, "b": value, "flag": 0},
     }
     result = run(scan, "root", {}, None, "sentinel")
-    assert result["emit"] == (2 ** 64 - 1, 2 ** 64 - 1)
+    assert result["emit"] == (value, value)
     assert result["quotient"] == 0
     assert result["walk"] == "skipped-wrap"
     assert result["temp_builder"] == "default"

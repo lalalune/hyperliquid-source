@@ -1,0 +1,22 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+NEEDED libc.so.6 max GLIBC (2, 39) close dynsym 17 verneed 3 ('libc.so.6', 'GLIBC_2.2.5')
+close GLOB_DAT 0x64dfe78 JUMP_SLOT 0x64ee1a8
+FDE 0x104e31c 0x1535fd0 1614 instructions 366
+FDE 0xcb4c3c 0x15382f0 63 instructions 21
+LSDA 0x178828 protected 0x15362f0 0x1536319 pad 0x1536538 action 0
+control: corrupt LSDA landing +1 rejected
+wait 0x5c94a80 and 0x15366a0 share pad -> 0x1536540 child(rsp+0x54) -> 0x1536594
+inline +12/16/20/24 skip -1 close 0x1536325 0x1536334 0x1536343 0x1536352
+inline +12/16/20/24 skip -1 close 0x15363c3 0x15363d2 0x15363e1 0x15363f0
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU ld (GNU Binutils for Ubuntu) 2.42
+object 534889fb8b7f0c83ffff7406ff15000000008b7b1083ffff7406ff15000000008b7b1483ffff7406ff15000000008b7b1883ffff74075bff25000000005bc3
+R_X86_64_GOTPCREL close -4 [14, 28, 42, 57]
+control: JUMP_SLOT placement differences [14, 15, 16, 28, 29, 30, 42, 43, 44, 57, 58, 59]
+linked 534889fb8b7f0c83ffff7406ff15767bfa048b7b1083ffff7406ff15687bfa048b7b1483ffff7406ff155a7bfa048b7b1883ffff74075bff254b7bfa045bc3
+target 534889fb8b7f0c83ffff7406ff15767bfa048b7b1083ffff7406ff15687bfa048b7b1483ffff7406ff155a7bfa048b7b1883ffff74075bff254b7bfa045bc3
+object differences [14, 15, 16, 17, 28, 29, 30, 31, 42, 43, 44, 45, 57, 58, 59, 60] linked differences 0
+0x15382fc field 12 call close
+0x153830a field 16 call close
+0x1538318 field 20 call close
+0x1538327 field 24 jmp close
