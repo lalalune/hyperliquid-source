@@ -1092,8 +1092,27 @@ def mc_time_add(secs, nanos, dsecs, dnanos):
 
 
 def mc_date_add(date, days):
-    """Contract of the chrono date add: packed ordinal arithmetic only."""
-    return (date + (days << 4)) & MASK[4]
+    """Contract of the chrono date add: the packed date `days` calendar days on, flags kept.
+
+    The packed date holds the year above bit 13 and the ordinal in bits 4..12, so a
+    raw packed add leaves ordinal 366 in a common year (or ordinal 0 going back over
+    1 January) instead of rolling into the next year as chrono's date add does.
+    Normalise the ordinal against each year's length, as in mc_time_sub.
+    """
+    packed = signed32(date)
+    year, ordinal = packed >> 13, (packed >> 4) & 0x1FF
+    ordinal += days
+    while True:
+        year_days = 366 if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0) else 365
+        if ordinal > year_days:
+            ordinal -= year_days
+            year += 1
+        elif ordinal < 1:
+            year -= 1
+            ordinal += 366 if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0) else 365
+        else:
+            break
+    return pack_date(year, ordinal, packed & 0xF)
 
 
 def mc_time_sub(now, moment):
