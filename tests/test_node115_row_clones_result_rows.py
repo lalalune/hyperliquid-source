@@ -1,4 +1,4 @@
-"""Check the eight rebuilt row-copy closures of RE-001-node115-row-clones-result-rows and their registry rows."""
+"""Check the eleven rebuilt row-copy closures of RE-001-node115-row-clones-result-rows and their registry rows."""
 import importlib.util
 import json
 from pathlib import Path
@@ -30,7 +30,7 @@ class RowClonesResultRows(unittest.TestCase):
         report, code = packet.run()
         self.assertEqual(report, self.report)
         self.assertEqual(code, self.code)
-        self.assertEqual(report['totals'], dict(functions=7, windows=8, bytes=2576, relocation_fields=58))
+        self.assertEqual(report['totals'], dict(functions=10, windows=11, bytes=3429, relocation_fields=76))
 
     def test_one_changed_byte_or_table_is_rejected(self):
         for record in self.report['records']:
