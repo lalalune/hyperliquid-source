@@ -13,6 +13,12 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 TARGET=ROOT/'artifacts/node/115/hl-node'
 PACKET=ROOT/'research/work-items/RE-001-node115-latency-projection'
 SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -34,6 +40,7 @@ def read(data,va,n):
     # A bytearray/bytes-subclass data, va=True (bool address reads
     # at 1) or n=True (bool length reads one byte) passed
     # unchecked, so a malformed operand could pin the wrong bytes.
+    _require_fields('sections')
     if type(data) is not bytes or type(va) is not int or type(n) is not int:
         raise ValueError('read requires exact bytes data and int va/n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
@@ -42,6 +49,7 @@ def read(data,va,n):
 
 
 def parameters(data):
+    _require_fields('read', 'struct')
     return {'divisor':struct.unpack('<d',read(data,0x458d50,8)[1])[0],
             'positive_infinity_hex':read(data,0x459010,8)[1].hex(),
             'cap':struct.unpack('<d',read(data,0x459718,8)[1])[0],
@@ -75,6 +83,7 @@ def numeric_projection(p,s,n):
     # divisor/cap are the measured binary64 operands: a bool divisor
     # divides by 1, a zero divisor crashes raw, and a bool/NaN cap
     # can be returned as the observer value instead of refusing.
+    _require_fields('corrected_pair', 'math')
     if type(p) is not dict or any(
             type(p.get(name)) not in (int, float)
             or not math.isfinite(p[name])
@@ -87,6 +96,7 @@ def numeric_projection(p,s,n):
 
 
 def analyze(data):
+    _require_fields('BINDINGS', 'BODY_SHA', 'DIRECT', 'END', 'RIP', 'SHA', 'START', 'fde_extents', 'hashlib', 'parameters', 'read', 'sections', 'struct')
     p=parameters(data)
     if p!={'divisor':1e9,'positive_infinity_hex':'000000000000f07f','cap':60.0,
            'first_correction':-1000000000,'second_correction':-1000000000,
@@ -131,6 +141,7 @@ def analyze(data):
 
 
 def generate(binary,output):
+    _require_fields('BINDINGS', 'DIRECT', 'END', 'Path', 'RIP', 'SHA', 'START', 'analyze', 'decode_export', 'hashlib', 'json', 'read', 'subprocess', 'tempfile')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:raise ValueError('expected pinned node115')
     report=analyze(data);output.mkdir(parents=True,exist_ok=True)

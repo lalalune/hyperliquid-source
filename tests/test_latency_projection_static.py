@@ -161,3 +161,14 @@ class ReadExactTests(_ut.TestCase):
                 ns["read"](*args)
         ns["read"](b"\x01\x02\x03\x04", 0, 2)
 
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('sections', lambda: subject.read(b'', 0, 0)), ('struct', lambda: subject.parameters(b'')), ('math', lambda: subject.numeric_projection({}, 1, 0)), ('BINDINGS', lambda: subject.analyze(b''))]
+        for field, call in cases:
+            saved = getattr(subject, field)
+            delattr(subject, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(subject, field, saved)
