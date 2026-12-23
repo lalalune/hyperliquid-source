@@ -76,8 +76,8 @@ identity and Ghidra availability, then stops it without opening a target.
 `make rea-mcp` runs a stdio MCP server until stopped; do not launch a second
 server manually while expecting it to share an existing server's target state.
 Configuration does not install Ghidra, Java, Hopper or IDA.
-The devcontainer still needs a supported Node and native provider installed
-before these optional REA commands; its build has not been verified.
+The devcontainer installs the pinned Node runtime; it still needs a native
+provider installed before these optional REA commands.
 
 ## Agent registration
 
