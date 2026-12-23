@@ -195,13 +195,30 @@ def main():
     # A huge shard_bits spelling refuses from the list length
     # alone, without materialising 1 << shard_bits first.
     try:
-        model.ticker_sum([{1: 1}], 10 ** 9, 1)
+        # Low six bits all set: %cl selects a shift of 63.
+        model.ticker_sum([{1: 1}], 10 ** 9 | 63, 1)
     except ValueError:
         check(True, "huge shard_bits refusal")
     else:
         check(False, "huge shard_bits refusal")
     check(model.ticker_sum([{1: 3}, {1: 4}], 1, 1) == 7,
           "genuine shard_bits still sums")
+
+    # 0x607046e `mov 0x68(%rdi),%ecx` reads shard_bits as a dword and
+    # 0x6070471 `shl %cl,%rax` masks the 64-bit shift count mod 64.
+    two = [{1: 3}, {1: 4}]
+    check(model.ticker_sum(two, 64, 1) == 3,
+          "shard_bits 64 shifts by 0: one shard")
+    check(model.ticker_sum(two, 65, 1) == 7,
+          "shard_bits 65 shifts by 1: two shards")
+    check(model.ticker_sum(two, 1 << 32, 1) == 3,
+          "shard_bits loaded at dword width")
+    try:
+        model.ticker_sum(two, 63, 1)
+    except ValueError:
+        check(True, "shift 63 exceeds the shard list")
+    else:
+        check(False, "shift 63 exceeds the shard list")
 
 
     # Exact records/containers: two shard keys masking to one

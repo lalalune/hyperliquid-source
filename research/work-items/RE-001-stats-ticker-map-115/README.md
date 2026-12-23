@@ -196,3 +196,11 @@ This VM has no cargo/rustc, no git-lfs and no Ghidra/Java, so
 here; the packet's own `verify.py` and the model tests are the
 checks that were run. `pytest` is not installed; the model
 tests run directly with `python3`.
+
+## Correction: shard-count shift width
+
+- `ticker_getter.txt` (`0x6070430`): `607046e: 8b 4f 68 mov 0x68(%rdi),%ecx`
+  loads `shard_bits` as a dword and `6070471: 48 d3 e0 shl %cl,%rax` shifts
+  by `%cl` mod 64, so `shard_bits` 64 or `1 << 32` selects one shard.
+- `ticker_sum()` in `tools/stats_ticker_map_115.py` now reads the field at
+  dword width and masks the shift count to 6 bits before bounding it.
