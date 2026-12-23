@@ -803,6 +803,8 @@ def run_battery(image, entries):
 # ---------------------------------------------------------------- mutants
 
 def patch(image, va, new):
+    if type(va) is not int or va < 0 or type(new) not in (bytes, bytearray) or not new or type(getattr(image, 'data', None)) is not bytearray or not callable(getattr(image, 'file_offset', None)):
+        raise ValueError('patch requires an exact non-negative int va and non-empty exact bytes')
     off = image.file_offset(va)
     old = bytes(image.data[off:off + len(new)])
     image.data[off:off + len(new)] = new
@@ -826,6 +828,8 @@ def mutation_sites(image, body):
 
 
 def mutant_rows(image, entries):
+    if type(entries) is not dict:
+        raise ValueError('mutant_rows requires an exact dict entries sink')
     rows, killed, survived = [], 0, 0
     for body, _ in BODIES:
         consts = body_consts(image, body)
@@ -844,6 +848,8 @@ def mutant_rows(image, entries):
 
 
 def flaw_rows(image, entries):
+    if type(entries) is not dict:
+        raise ValueError('flaw_rows requires an exact dict entries sink')
     rows, detected, total = [], 0, 0
     for body, _ in BODIES:
         consts = body_consts(image, body)
@@ -858,6 +864,8 @@ def flaw_rows(image, entries):
 
 def damage_rows(image, entries):
     """Byte damage and out-of-range inputs; each must be refused or detected."""
+    if type(entries) is not dict:
+        raise ValueError('damage_rows requires an exact dict entries sink')
     rows, detected = [], 0
 
     def record(name, caught):
