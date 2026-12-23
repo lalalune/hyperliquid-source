@@ -220,6 +220,36 @@ class TestNativeWidthExactness(unittest.TestCase):
             subject.scan([], 5, 5, acc={"extra": 1})["phase2"],
             "not-run")
 
+    def test_scan_gate_validates_every_counter_qword(self):
+        # When nothing accumulates, the phase-2 gate read only f98,
+        # so a block whose other counters were bool/int-subclass
+        # spellings -- or missing entirely -- was returned as
+        # well-formed. Every counter is a qword, as accumulate()
+        # reads them; an empty table's accumulator stays unread
+        # (pinned above).
+        class LyingCounter(int):
+            pass
+
+        for key, bad in (("f88", True), ("fc0", LyingCounter(0)),
+                         ("fa0", 1.5)):
+            acc = subject.new_acc()
+            acc["f98"] = 1
+            acc[key] = bad
+            with self.assertRaises(ValueError):
+                subject.scan([[elt()]], lambda e: False,
+                             lambda: subject.SENTINEL, acc=acc)
+        with self.assertRaises(KeyError):
+            subject.scan([[elt()]], lambda e: False,
+                         lambda: subject.SENTINEL, acc={"f98": 1})
+        # Control: a well-formed nonzero-f98 block with no match
+        # still skips phase 2 and is returned untouched.
+        acc = subject.new_acc()
+        acc["f98"] = 1
+        result = subject.scan([[elt()]], lambda e: False,
+                              lambda: subject.SENTINEL, acc=acc)
+        self.assertEqual(result["phase2"], "skipped-f98-nonzero")
+        self.assertEqual(result["acc"], acc)
+
 
 if __name__ == "__main__":
     unittest.main()
