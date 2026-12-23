@@ -106,9 +106,31 @@ copy = ptr.copy()
 eq(ctrl.use, 2, "copy bumps use count")
 eq(ptr.release(), [], "release of a shared copy is silent")
 eq(ctrl.use, 1, "use 2 -> 1")
-eq(copy.release(), ["dispose", "weak--", "destroy"],
-   "release of the last copy disposes and destroys")
+eq(copy.release(), ["dispose", "destroy"],
+   "release of the last copy takes (1,1) fast path: dispose and destroy")
 check(ctrl.disposed and ctrl.destroyed, "control block finished")
+
+# (1,1) fast path zeroes both use and weak BEFORE calling dispose()
+# (0x60291ee movq $0x0,0x8(%rbx) precedes 0x60291f6 call *0x10(%rax)).
+seen_fast = []
+class ObservingCB(ControlBlock):
+    def dispose(self):
+        seen_fast.append((self.use, self.weak))
+        super().dispose()
+cb_fast = ObservingCB(use=1, weak=1)
+eq(SharedPtr(object(), cb_fast).release(), ["dispose", "destroy"],
+   "(1,1) fast path skips weak--")
+eq(seen_fast, [(0, 0)], "(1,1) fast path zeroes use and weak before dispose")
+
+# Cold path (use=1, weak=2) calls 0x5d35070 and reloads weak after dispose().
+class SelfWeakCB(ControlBlock):
+    def dispose(self):
+        super().dispose()
+        self.weak -= 1
+cb_cold = SelfWeakCB(use=1, weak=2)
+eq(SharedPtr(object(), cb_cold).release(), ["dispose", "weak--", "destroy"],
+   "cold path destroys when dispose drops weak 2 -> 1")
+eq((cb_cold.use, cb_cold.weak), (0, 0), "cold path reaches (0, 0)")
 
 # --- options vector ----------------------------------------------------------
 
@@ -144,7 +166,13 @@ eq(vec2.records, [], "records cleared")
 eq(vec2.capacity, 0, "capacity reset")
 check(vec2.buffer_freed, "buffer freed")
 
-# Capacity overflow guard.
+# Capacity cap and overflow guard (0x60997e0 / 0x6099c00..0x6099c0d).
+vec_cap = OptionsVector()
+vec_cap.capacity = OptionsVector.MAX_CAPACITY - 1
+eq(vec_cap.grow(), OptionsVector.MAX_CAPACITY,
+   "grow below MAX_CAPACITY caps 2*capacity to MAX_CAPACITY")
+eq(vec_cap.capacity, OptionsVector.MAX_CAPACITY, "capacity capped at MAX_CAPACITY")
+
 vec3 = OptionsVector()
 vec3.capacity = OptionsVector.MAX_CAPACITY
 vec3.records = [None] * OptionsVector.MAX_CAPACITY if False else []
