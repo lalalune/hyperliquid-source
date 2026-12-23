@@ -1,0 +1,146 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "1.95.0",
+ "compiled": [
+  {
+   "name": "drop_vecs",
+   "offset": 0,
+   "length": 320,
+   "body_sha256": "a21997289c49f4728863c388519aa76b7beff486fb2f2b987e0355e8a45fa811",
+   "operands": [
+    {
+     "offset": 138,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr46drop_in_place$LT$node115_error_drop..Error$GT$17hE"
+    },
+    {
+     "offset": 169,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 223,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 253,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr97drop_in_place$LT$alloc..vec..Vec$LT$core..option..Option$LT$node115_error_drop..Error$GT$$GT$$GT$17hE"
+    },
+    {
+     "offset": 294,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr46drop_in_place$LT$node115_error_drop..Error$GT$17hE"
+    },
+    {
+     "offset": 304,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 310,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    {
+     "offset": 316,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  }
+ ],
+ "records": [
+  {
+   "start": 57490960,
+   "end": 57491280,
+   "component": "action-wire",
+   "name": "drop_vecs",
+   "label": "drop_in_place::<[Vec<Option<Error>>]>, 112-byte error rows (u16 tag, empty row = niche 0x1a2) [stand-in names]",
+   "source_offset": 0,
+   "source_body_sha256": "a21997289c49f4728863c388519aa76b7beff486fb2f2b987e0355e8a45fa811",
+   "target_body_sha256": "53b3ed1e4666780bdb9a237bf0013b095b9babfd07d9ba0b3a7d4ca61c80ef4c",
+   "bytes": 320,
+   "equal_outside_operands": 288,
+   "relocations": [
+    {
+     "offset": 138,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x3d8d370",
+     "role": "0x3d8d370"
+    },
+    {
+     "offset": 169,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4a0",
+     "role": "0x635de30"
+    },
+    {
+     "offset": 223,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4a0",
+     "role": "0x635de30"
+    },
+    {
+     "offset": 253,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x36cf2f0",
+     "role": "0x36cf2f0"
+    },
+    {
+     "offset": 294,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x3d8d370",
+     "role": "0x3d8d370"
+    },
+    {
+     "offset": 304,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x63f0a50",
+     "role": "PLT stub of _Unwind_Resume"
+    },
+    {
+     "offset": 310,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4c0",
+     "role": "0x1680cab"
+    },
+    {
+     "offset": 316,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4c0",
+     "role": "0x1680cab"
+    }
+   ]
+  }
+ ],
+ "controls": {
+  "byte_flips_rejected": 320,
+  "omitted_operands_rejected": 8
+ }
+}
