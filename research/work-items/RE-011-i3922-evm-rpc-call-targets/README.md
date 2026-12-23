@@ -1,0 +1,59 @@
+# RE-011: call targets of the 197 evm-rpc inventory functions in node #115, and their compare state
+
+- Component: `evm-rpc` (issue #3922). The identity gate stays false.
+- Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses. The
+  binary is read as data and never run.
+- Question: the identity gate needs the call destinations of the component as well as its functions. Which
+  functions do the counted evm-rpc functions reach, and does each of them have a registered window?
+- Claim status: observation (edges decoded from the ELF; registry and generated catalogue lookups). No window,
+  gate or denominator changes.
+
+## Method
+
+The counted set is every row of the [evm-rpc function inventory](../RE-011-i3922-evm-rpc-function-inventory/README.md)
+in sets A, B and C (197 functions, 300,706 B on main `4a693ac630`). Rows marked `library` or `open` are not counted.
+The scripts are those of the
+[serialization call-target packet](../RE-005-node115-serialization-call-target-closure/README.md); only the
+inventory path, its column names, the set filter and the counted label are changed.
+[calltargets.py](calltargets.py) decodes the counted extents with RE-001 `decode.load()` (capstone) and records an
+edge for a direct call, a direct jump that leaves the function, a RIP-relative `lea` of a function start, and a
+`.got` slot whose `R_X86_64_RELATIVE` addend is a function start. Each distinct target is a row of
+[targets.tsv](targets.tsv): `counted`, `registered` (a node115 window starts there; component and dependency given)
+or `unregistered` (with its RE-001 owners row). `compare_state` is read from the generated
+`research/catalogue/byte-coverage.json` and changes as main changes; the test checks only the stable columns.
+Every GOT use is a row of [got.tsv](got.tsv).
+
+[verify.py](verify.py) decodes the same extents again with GNU objdump and resolves `.got` with `readelf -r`. It
+requires the same targets, caller counts, sizes, GOT uses and slot relocations. Three negative controls (drop the
+only caller of a target, move a target by one byte, drop one GOT slot) are each detected. Every number below is in
+[offline.log](offline.log).
+
+## Result
+
+- 4,639 call, jump, `lea` and GOT edges (2,127 call, 33 jmp, 201 lea, 2,278 got); 667 distinct targets.
+- 102 targets are counted evm-rpc functions (86,895 B). 535 (278,187 B) have a registered window of some
+  component. **30 targets (96,970 B) have no window.**
+- `.got`: 136 slots at 2,569 sites. 128 slots are `R_X86_64_RELATIVE` to a function start; 3 are
+  `R_X86_64_GLOB_DAT` imports from glibc (`bcmp`, `memcpy`, `memmove`); 5 are `R_X86_64_RELATIVE` to data
+  (`0x64040c0`, `0x64040e8`, `0x64f06c0`, `0x64ffe90`, `0x6500090`; listed in [got.tsv](got.tsv), not examined here).
+- Of the 30 unregistered targets, 11 (40,611 B) are `library` rows and 3 (4,321 B) `open` rows of the inventory
+  (reached only from evm-rpc, owned by a published crate or not yet owned). The other 16 (52,038 B) also have
+  callers outside evm-rpc, so the inventory does not list them. The largest are `0x2962aa0` (19,117 B, RE-001
+  owner lead `evm`), `0x26e6df0` (11,831 B, no owner) and `0x1e26230` (11,373 B, serde_json).
+- At the catalogue of `4a693ac630`, three registered targets are not equal outside relocations: `0x298d2f0` and
+  `0x298e150` (differs) and `0x17019e0` (uncompared), all `foundation/vendored-crates`.
+
+## What this means for the gate
+
+Observation: closing the call destinations of evm-rpc needs windows for those 30 targets (or a recorded reason why
+each is outside the scope of the component) and real matches for the three not-equal registered targets.
+Inference: most of them are dependency code (serde_json, jsonrpsee, std, alloc, http, tokio, keccak-asm) that
+should be registered with a `dependency` tag under the component that owns it, not counted as evm-rpc. Unknown:
+the owners of `0x26e6df0`, `0x1720370`, `0x171fb30` and `0x16bffa0` (no RE-001 owner).
+
+## Reproduce
+
+    python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/calltargets.py --out "$TMPDIR/ct"
+    python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/verify.py
+    python3 tools/run_tests.py --only tests/test_evm_rpc_call_target_closure_115.py
