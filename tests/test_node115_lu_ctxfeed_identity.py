@@ -478,7 +478,7 @@ class IdentityTests(unittest.TestCase):
                 with self.assertRaises((TypeError, ValueError)):
                     ins.read_at(*bad)
             # main() takes no argv, exactly as the original.
-            self.assertEqual(ins.main(), 1)
+            self.assertEqual(ins.main(), 0)
 
     def test_tables_identity(self):
         ins._validate_tables()

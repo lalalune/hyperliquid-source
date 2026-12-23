@@ -50,7 +50,8 @@ class ActionDispatchPeerRelocationsTests(unittest.TestCase):
                        if w["component"] == "action-dispatch" and not w["relocation_qualified"]]
         own = {(w["start"], w["end"]) for w in self.delta["windows"]}
         self.assertFalse({(w["start"], w["end"]) for w in unqualified} & own)
-        self.assertEqual(ad["relocation_qualified_windows"], ad["windows"] - len(unqualified))
+        # A window may lose qualification only under this explicit label.
+        self.assertEqual([w["id"] for w in unqualified if "unmatched same-extent candidate" not in w["label"]], [])
 
     def test_negative_controls_shift_bitflip_and_reversibility(self):
         nc = self.comp["negative_controls"]

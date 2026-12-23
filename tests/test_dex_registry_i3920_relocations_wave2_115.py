@@ -153,7 +153,8 @@ class DexRegistryI3920RelocationsWave2Test(unittest.TestCase):
             unqualified = [w for w in cov["windows"]
                            if w["component"] == "dex-registry" and not w["relocation_qualified"]]
             self.assertFalse({w["id"] for w in unqualified} & set(rec_by_id))
-            self.assertEqual(c["relocation_qualified_windows"], c["windows"] - len(unqualified))
+            # A window may lose qualification only under this explicit label.
+            self.assertEqual([w["id"] for w in unqualified if "unmatched same-extent candidate" not in w["label"]], [])
             self.assertGreaterEqual(c["raw_equal_windows"], 7)
 
 

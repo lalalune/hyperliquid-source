@@ -510,7 +510,7 @@ def _collect_ranges(obj, out, skipped):
                 # strings here; a name carries no range.
                 strings_only = all(type(e) is str for e in items)
                 for e in items:
-                    if strings_only and not _RANGE_RE.match(e):
+                    if strings_only and ".." not in e:
                         continue
                     if strings_only:
                         try:

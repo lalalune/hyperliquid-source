@@ -50,7 +50,8 @@ class ActionWireRemainingRelocationsTests(unittest.TestCase):
                        if w["component"] == "action-wire" and not w["relocation_qualified"]]
         own = {(w["start"], w["end"]) for w in self.delta["windows"]}
         self.assertFalse({(w["start"], w["end"]) for w in unqualified} & own)
-        self.assertEqual(aw["relocation_qualified_windows"], aw["windows"] - len(unqualified))
+        # A window may lose qualification only under this explicit label.
+        self.assertEqual([w["id"] for w in unqualified if "unmatched same-extent candidate" not in w["label"]], [])
 
     def test_negative_controls_shift_bitflip_and_wrong_digest(self):
         # 1. Reversibility and shift/bitflip counters

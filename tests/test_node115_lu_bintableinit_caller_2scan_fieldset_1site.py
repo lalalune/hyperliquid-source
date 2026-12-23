@@ -232,5 +232,10 @@ def main():
     return 1 if FAIL else 0
 
 
+def test_packet_checks():
+    # The test above routes this file to pytest, which never runs main().
+    assert main() == 0
+
+
 if __name__ == "__main__":
     sys.exit(main())
