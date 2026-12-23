@@ -1,0 +1,21 @@
+$ git rev-parse HEAD
+ba795cb0008e1b81050d2b19c43dc3b44dfcd76b
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -V
+Python 3.14.10
+$ uname -sm
+Linux x86_64
+$ python3 -B research/work-items/RE-001-node115-i11362-pair-a/verify.py
+RE-001-node115-i11362-pair-a a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+14 FDEs, 12 direct calls, 4 GOT calls, 8 RELATIVE records
+rejected edge 0x1b2635f e80c5e0e00 -> e80d5e0e00
+rejected operand 0x1c0c770 803864 -> 803865
+rejected operand 0x366fe96 498d7740 -> 498d7741
+rejected operand 0x4209a64 4c8d7e20 -> 4c8d7e21
+rejected operand 0x4209b36 3c02 -> 3c03
+rejected slot 0x366f966 ff155493e702 -> ff155593e702
+rejected descriptor 0x4841a22 488d151f84c501 -> 488d151e84c501
+rejected edge 0x4b8f899 e86221cbff -> e86321cbff
+rejected key 0x420872f 488d3512035cfc -> 488d3513035cfc
+PASS exact replay and 9/9 negative controls
