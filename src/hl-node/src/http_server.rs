@@ -15,7 +15,7 @@ mod rpc_params;
 
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
@@ -65,6 +65,60 @@ const TEXT: &str = "text/plain; charset=utf-8";
 const MAX_HTTP_HEAD_BYTES: usize = 32 * 1024;
 /// Time allowed for a client to deliver a whole request.
 const REQUEST_DEADLINE: Duration = Duration::from_secs(5);
+/// Bounded write timeout when rejecting an over-capacity client with 503 on the accept thread.
+const BUSY_WRITE_TIMEOUT: Duration = Duration::from_millis(100);
+
+/// Lock-free RAII connection slot tracker enforcing `MAX_CONNECTIONS`.
+struct ConnectionTracker {
+    active: Arc<AtomicUsize>,
+    limit: usize,
+}
+
+/// Releases one connection slot on normal exit, I/O error, timeout, or worker panic.
+struct ConnectionSlotGuard {
+    active: Arc<AtomicUsize>,
+}
+
+impl Drop for ConnectionSlotGuard {
+    fn drop(&mut self) {
+        self.active.fetch_sub(1, Ordering::AcqRel);
+    }
+}
+
+impl ConnectionTracker {
+    fn new(limit: usize) -> Self {
+        Self {
+            active: Arc::new(AtomicUsize::new(0)),
+            limit,
+        }
+    }
+
+    fn counter(&self) -> Arc<AtomicUsize> {
+        Arc::clone(&self.active)
+    }
+
+    fn try_acquire(&self) -> Option<ConnectionSlotGuard> {
+        let mut current = self.active.load(Ordering::Acquire);
+        loop {
+            if current >= self.limit {
+                return None;
+            }
+            match self.active.compare_exchange_weak(
+                current,
+                current + 1,
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            ) {
+                Ok(_) => {
+                    return Some(ConnectionSlotGuard {
+                        active: Arc::clone(&self.active),
+                    });
+                }
+                Err(observed) => current = observed,
+            }
+        }
+    }
+}
 
 #[derive(Clone, Copy, Debug)]
 pub struct HttpServerConfig {
@@ -94,6 +148,7 @@ struct ServerState {
 pub struct LocalHttpServer {
     local_addr: SocketAddr,
     shutdown: Arc<AtomicBool>,
+    active_connections: Arc<AtomicUsize>,
     handle: Option<JoinHandle<()>>,
 }
 
@@ -127,6 +182,8 @@ impl LocalHttpServer {
             shutdown: Arc::clone(&shutdown),
         });
         let stop_flag = Arc::clone(&shutdown);
+        let tracker = ConnectionTracker::new(MAX_CONNECTIONS);
+        let active_connections = tracker.counter();
 
         let handle = thread::spawn(move || {
             let mut workers: Vec<JoinHandle<()>> = Vec::new();
@@ -137,17 +194,21 @@ impl LocalHttpServer {
                     continue;
                 };
                 let _ = stream.set_nonblocking(false);
-                let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
                 workers.retain(|worker| !worker.is_finished());
-                if workers.len() >= MAX_CONNECTIONS {
+                let Some(slot) = tracker.try_acquire() else {
+                    let _ = stream.set_write_timeout(Some(BUSY_WRITE_TIMEOUT));
                     let _ = write_response(&mut stream, &HttpError::Busy.response(), JSON);
                     continue;
-                }
+                };
+                let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
                 let state = Arc::clone(&state);
                 let stop = Arc::clone(&stop_flag);
-                workers.push(thread::spawn(move || {
+                if let Ok(worker) = thread::Builder::new().spawn(move || {
+                    let _slot = slot;
                     let _ = handle_connection(&mut stream, peer_addr.ip(), &state, &stop);
-                }));
+                }) {
+                    workers.push(worker);
+                }
             }
             // Requests that already arrived still get their reply.
             for worker in workers {
@@ -158,12 +219,18 @@ impl LocalHttpServer {
         Ok(Self {
             local_addr,
             shutdown,
+            active_connections,
             handle: Some(handle),
         })
     }
 
     pub fn local_addr(&self) -> SocketAddr {
         self.local_addr
+    }
+
+    /// Number of active HTTP connection slots currently held by worker threads.
+    pub fn active_connections(&self) -> usize {
+        self.active_connections.load(Ordering::Acquire)
     }
 
     pub fn stop(mut self) {
@@ -285,8 +352,12 @@ fn read_more(
             }
             Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
             Err(e) if matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => {
-                if buf.is_empty() && stop.load(Ordering::Relaxed) {
-                    return Err(HttpError::Closed);
+                if stop.load(Ordering::Relaxed) {
+                    return Err(if buf.is_empty() {
+                        HttpError::Closed
+                    } else {
+                        HttpError::Timeout
+                    });
                 }
             }
             Err(_) => return Err(HttpError::Closed),
@@ -884,7 +955,10 @@ struct PermitGuard<'a> {
 
 impl Drop for PermitGuard<'_> {
     fn drop(&mut self) {
-        self.limiter.lock().expect("limiter lock").release(self.selector);
+        self.limiter
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
+            .release(self.selector);
     }
 }
 
@@ -2083,6 +2157,86 @@ mod spot_meta_tests {
         let _ = stream.read_to_string(&mut resp);
         assert!(resp.starts_with("HTTP/1.1 431"), "expected 431, got: {resp}");
         drop(server);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn connection_tracker_releases_slots_on_drop_and_worker_panic() {
+        let tracker = ConnectionTracker::new(2);
+        let counter = tracker.counter();
+        assert_eq!(counter.load(Ordering::Acquire), 0);
+
+        let g1 = tracker.try_acquire().expect("slot 1");
+        let g2 = tracker.try_acquire().expect("slot 2");
+        assert_eq!(counter.load(Ordering::Acquire), 2);
+        assert!(tracker.try_acquire().is_none(), "must reject at capacity");
+
+        // Drop one normally -> capacity immediately returns.
+        drop(g1);
+        assert_eq!(counter.load(Ordering::Acquire), 1);
+
+        // Move a slot guard into a panicking thread -> Drop must still release it on unwind.
+        let g3 = tracker.try_acquire().expect("slot 3");
+        assert_eq!(counter.load(Ordering::Acquire), 2);
+        let panicked = thread::spawn(move || {
+            let _held = g3;
+            panic!("simulated worker panic while holding connection slot");
+        })
+        .join();
+        assert!(panicked.is_err());
+        assert_eq!(counter.load(Ordering::Acquire), 1);
+
+        drop(g2);
+        assert_eq!(counter.load(Ordering::Acquire), 0);
+        // Full capacity is reusable.
+        let _a = tracker.try_acquire().expect("reacquire 1");
+        let _b = tracker.try_acquire().expect("reacquire 2");
+        assert!(tracker.try_acquire().is_none());
+    }
+
+    #[test]
+    fn shutdown_does_not_wait_full_deadline_for_stalled_slowloris_client() {
+        let dir = std::env::temp_dir().join(format!(
+            "hl-node-slowloris-stop-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+        let engine = Arc::new(RwLock::new(
+            NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
+        ));
+        let server = LocalHttpServer::start(
+            engine,
+            HttpServerConfig {
+                bind_addr: SocketAddr::from(([127, 0, 0, 1], 0)),
+                serve_info: true,
+                serve_evm_rpc: false,
+            },
+        )
+        .unwrap();
+        let addr = server.local_addr();
+        let mut slow = TcpStream::connect(addr).unwrap();
+        slow.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+        slow.write_all(b"POST /info HTTP/1.1\r\nHost: localhost\r\n")
+            .unwrap();
+        // Wait until worker has accepted and taken the slot.
+        let deadline = Instant::now() + Duration::from_secs(1);
+        while server.active_connections() == 0 && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(server.active_connections(), 1);
+
+        let t0 = Instant::now();
+        server.stop();
+        assert!(
+            t0.elapsed() < Duration::from_secs(2),
+            "shutdown stalled on slowloris client: {:?}",
+            t0.elapsed()
+        );
+
+        let mut resp = String::new();
+        let _ = slow.read_to_string(&mut resp);
+        assert!(resp.starts_with("HTTP/1.1 408"), "expected 408 on stalled shutdown, got: {resp:?}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
