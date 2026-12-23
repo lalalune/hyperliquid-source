@@ -1,0 +1,59 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "note": "bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
+ "records": [
+  {
+   "start": 44752720,
+   "end": 44752816,
+   "start_va": "0x2aadf50",
+   "label": "node-runtime drop_in_place of an async fn future driven by 0x2ae27c0 (node/src/evm_kvs.rs): unresumed it owns an Option<Box<str>>-like boxed slice at +0x8, an Arc of a foreign type at +0 (drop_slow through the GOT) and 32 B of Copy data; state 3 holds the tokio 1.53.1 JoinHandle it awaits at +0x38 (0x2aadf50)",
+   "component": "node-runtime",
+   "context": "only caller 0x2ae3b7a in 0x2ae27c0 (5,375 B, owner table: node-runtime, node/src/evm_kvs.rs:17)",
+   "call_sites": [
+    "0x2ae3b7a"
+   ],
+   "source_symbol": "_ZN4core3ptr80drop_in_place$LT$evm_kvs_spawn_future_drop..run..$u7b$$u7b$closure$u7d$$u7d$$GT$17hf4ced8bdeb047717E",
+   "source_offset": 0,
+   "source_body_sha256": "23f7d5182b1209d05694f34f35e4ca9152ed0b6e977b79aa5f06a13dbf463815",
+   "target_body_sha256": "2ee608478413d89ced752005667e12b6e2294b71dc246fe33604299acd179d6d",
+   "comparison": {
+    "bytes": 96,
+    "raw_equal_bytes": 88,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 88,
+    "equal_non_relocation_bytes": 88,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x47 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x5a got _RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcINtNtNtNtCsjrHSEGnQ3l9_3std4sync6poison5mutex5MutexINtNtB7_3vec3VechEEE9drop_slowBP_ -> slot 0x64e7298 RELATIVE 0x5a8c980 (100 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 71,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 90,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvMsn_NtCslNYArtu3iFV_5alloc4syncINtB5_3ArcINtNtNtNtCsjrHSEGnQ3l9_3std4sync6poison5mutex5MutexINtNtB7_3vec3VechEEE9drop_slowBP_",
+      "addend": -4
+     }
+    }
+   ]
+  }
+ ]
+}

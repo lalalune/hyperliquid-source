@@ -20,3 +20,9 @@ From the reference checkout with Rust 1.95.0 and Capstone 5.0.7 run
     PYTHONPATH=tests python3 -m unittest test_descriptor_record_115
 
 Compare stdout with offline.log. The full wrapper matches 50/58 raw and 50/50 outside relocation fields. Bit mutations cover every byte and both destinations. No captured code runs.
+
+Superseded window (2026-12-22): the registry window for `0x474dde0` now comes from
+`RE-002-node115-log4rs-console-vectored`, where a rustc 1.95.0 build of log4rs 1.3.0 gives core
+`drop_in_place<log4rs::encode::pattern::parser::Piece>`, relocation-qualified equal to the 58 bytes. The 80-byte
+record stepped over by `Parser::next` `0x4744b60` is log4rs `Piece`. The model here stays as the earlier
+structural reading; it no longer carries a registry window.

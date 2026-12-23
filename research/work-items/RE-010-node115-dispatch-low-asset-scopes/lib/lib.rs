@@ -6,3 +6,5 @@ pub mod err;
 pub mod meta;
 #[path = "../../RE-004-i3908-b19-wire-asset-and-scaled-product/harness/l1/src/resolve.rs"]
 pub mod resolve;
+#[path = "../../RE-004-i3908-b19-wire-asset-and-scaled-product/harness/l1/src/spot_meta.rs"]
+pub mod spot_meta;

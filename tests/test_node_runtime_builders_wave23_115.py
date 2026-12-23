@@ -1,4 +1,4 @@
-"""RE-012 packet: node #115 node-runtime action builders 0x5a70c20, 0x5a70cc0, 0x5a70d60, against the compiled layout model."""
+"""RE-012 packet: node #115 node-runtime record builders and log writer, wave 23, against the compiled layout model."""
 import hashlib
 import importlib.util
 import json
@@ -6,13 +6,13 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKET = ROOT / "research/work-items/RE-012-node115-node-runtime-action-builders"
-SPEC = importlib.util.spec_from_file_location("node_runtime_action_builders_verify", PACKET / "verify.py")
+PACKET = ROOT / "research/work-items/RE-012-node115-node-runtime-builders-wave23"
+SPEC = importlib.util.spec_from_file_location("node_runtime_builders_wave23_verify", PACKET / "verify.py")
 VERIFY = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(VERIFY)
 
 
-class NodeRuntimeActionBuilders(unittest.TestCase):
+class NodeRuntimeBuildersWave23(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.functions = json.loads((PACKET / "functions.json").read_text())
@@ -32,7 +32,7 @@ class NodeRuntimeActionBuilders(unittest.TestCase):
                 self.assertEqual(old[key], value, key)
 
     def test_numbers(self):
-        self.assertEqual((len(self.stored), sum(r["bytes"] for r in self.stored)), (3, 486))
+        self.assertEqual((len(self.stored), sum(r["bytes"] for r in self.stored)), (4, 751))
         for r in self.stored:
             self.assertTrue(r["lsda_equal"])
             self.assertEqual(len(r["operand_pairs"]), len(set(r["operand_pairs"].values())))

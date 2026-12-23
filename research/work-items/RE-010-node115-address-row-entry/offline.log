@@ -23,3 +23,12 @@ $ zcat research/work-items/RE-001-node115-function-owners/owners.tsv.gz | grep -
 0x5397b50	0x53a296d	44573	0	lead	component:dex-registry	inlined-location
 0x560dd90	0x560eb10	3456	0	lead	component:assets	inlined-location
 0x560eb10	0x560f890	3456	0	lead	component:assets	inlined-location
+
+2026-12-22 python3 -B research/work-items/RE-010-node115-address-row-entry/verify.py (record comparison ignores 17h..E, anon.<hash> and .llvm.N name hashes, which follow the probe checkout path)
+Location 649eb20: hashbrown-0.15.2/src/raw/mod.rs:89:9
+Location 649eb38: hashbrown-0.15.2/src/raw/mod.rs:1886:29
+Location 649e948: indexmap/src/map/core.rs:59:35
+Location 649eb08: hashbrown-0.15.2/src/raw/mod.rs:88:9
+row      4e37220..4e37244   36 bytes, raw equal 30, relocation bytes 8, equal outside them 28
+entry    4ef4a80..4ef4bfa  378 bytes, raw equal 342, relocation bytes 36, equal outside them 342
+OK: 2 windows, 414 bytes
