@@ -188,7 +188,7 @@ class EngineUnits(unittest.TestCase):
         self.assertEqual(tool.sdiv_trunc(-86400, 86400), -1)
         self.assertEqual(tool.sdiv_trunc(86401, 86400), 1)
 
-    def test_date_add_is_ordinal_arithmetic(self):
+    def test_date_add_moves_the_ordinal_within_a_year(self):
         self.assertEqual(tool.mc_date_add(DATE, 1), DATE + 16)
         self.assertEqual(tool.mc_date_add(DATE, -1), DATE - 16)
 
