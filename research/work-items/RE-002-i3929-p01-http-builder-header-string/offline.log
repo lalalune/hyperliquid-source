@@ -1,0 +1,60 @@
+rustc:
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+$ diff research/work-items/RE-002-node115-rust-vendor-wave5-census/w5_http_h2_tokio_rpc/src/main.rs research/work-items/RE-002-i3929-p01-http-builder-header-string/src/main.rs
+119a120
+>         let auth: String = black_box(String::from("Bearer token"));
+121a123
+>             .header("authorization", &auth)
+exit 0
+$ diff research/work-items/RE-002-node115-rust-vendor-wave5-census/w5_http_h2_tokio_rpc/Cargo.toml research/work-items/RE-002-i3929-p01-http-builder-header-string/Cargo.toml
+30a31
+> codegen-units = 32
+exit 0
+$ cmp research/work-items/RE-002-node115-rust-vendor-wave5-census/w5_http_h2_tokio_rpc/Cargo.lock research/work-items/RE-002-i3929-p01-http-builder-header-string/Cargo.lock
+exit 0
+$ sh research/work-items/RE-002-i3929-p01-http-builder-header-string/build.sh WORK/b
+    Finished `release` profile [optimized] target(s) in 57.06s
+exit 0
+$ mkdir WORK/out
+exit 0
+$ env PYTHONPATH=research/work-items/RE-002-i3929-p01-http-builder-header-string python3 -B research/work-items/RE-002-i3929-p01-http-builder-header-string/extract.py WORK/b/target/release/deps/w5_http_h2_tokio_rpc-*.rcgu.o WORK/out 0x14db310
+objects 1278 nodes 632 code 260 bytes 94966
+exit 0
+$ cmp WORK/out/objects.bin research/work-items/RE-002-i3929-p01-http-builder-header-string/objects.bin
+exit 0
+$ cmp WORK/out/objects.json research/work-items/RE-002-i3929-p01-http-builder-header-string/objects.json
+exit 0
+$ python3 -B research/work-items/RE-002-i3929-p01-http-builder-header-string/verify.py
+functions 1 of 1 bytes 679
+relocations 17 {'equal': 10, 'open': 7} | functions without any 0
+functions with every reference equal 0 bytes 0
+functions with more than one equal instance 0
+control: one code byte changed in 0x14db310 -> functions lost 1
+ok
+exit 0
+--- negative control 1: the same source with the default 16 codegen units (codegen-units line removed)
+$ sh WORK/n16/build.sh WORK/n16b
+    Finished `release` profile [optimized] target(s) in 58.59s
+exit 0
+$ mkdir WORK/n16out
+exit 0
+$ env PYTHONPATH=WORK/n16 python3 -B WORK/n16/extract.py WORK/n16b/target/release/deps/w5_http_h2_tokio_rpc-*.rcgu.o WORK/n16out 0x14db310
+objects 423 nodes 0 code 0 bytes 0
+exit 0
+$ instruction order at +0x127 of each Builder::header instance (ord.py logic inline)
+mov    %r13,%r14; mov    $0x1,%r13d; lea    0x787de(%rip),%rax        # 4fe590 <anon.e9f0dcbc5d4251b857ddcb6b5b2ae9d9.3.llvm.11689258185121800334>;  size=675 headerReBT_ECsL6ipLmedXH_20w5_
+mov    %r12,%rbx; mov    $0x1,%r12d; lea    0x7852c(%rip),%rax        # 4fe590 <anon.e9f0dcbc5d4251b857ddcb6b5b2ae9d9.3.llvm.11689258185121800334>;  size=679 headerReRNtNtCslNYArtu3iFV_5al
+lea    0xb4574(%rip),%rax        # 4b9ff0 <anon.ab632c6c705381972a4cba28a77b3c0c.3.llvm.3067654405517522179>; mov    $0x1,%r13d; xor    %ecx,%ecx;  size=675 headerReBT_ECsc1jaVIt8HC7_20w5
+lea    0xb42c2(%rip),%rax        # 4b9ff0 <anon.ab632c6c705381972a4cba28a77b3c0c.3.llvm.3067654405517522179>; mov    $0x1,%r12d; xor    %ecx,%ecx;  size=679 headerReRNtNtCslNYArtu3iFV_5al
+--- negative control 2: the unmodified wave5 harness has no Builder::header::<&str, &String> instance
+$ sh WORK/w5/build.sh WORK/w5b
+    Finished `release` profile [optimized] target(s) in 54.95s
+exit 0
+$ count of Builder::header symbols whose value type is &String in its binary
+0
+$ overlaps.py
+147942 windows 0 overlaps
+exit 0
