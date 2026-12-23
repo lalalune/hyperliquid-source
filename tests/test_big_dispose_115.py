@@ -708,6 +708,35 @@ def test_respelled_memory_fields_refused():
 
 
 
+def test_memory_refusals_never_render_refused_value():
+    # A refused mem / stored field value whose __repr__ raises
+    # must still refuse with the documented ValueError.
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("repr exploded")
+
+    try:
+        m.big_dispose(Boom(), 0x1000, {})
+        check(False, "exploding-repr mem refused with ValueError")
+    except ValueError:
+        check(True, "exploding-repr mem refused with ValueError")
+    mem = m.Memory()
+    mem._bytes = Boom()
+    try:
+        m.big_dispose(mem, 0x1000, {})
+        check(False, "exploding-repr Memory field refused")
+    except ValueError:
+        check(True, "exploding-repr Memory field refused")
+    # Normal refusals / intact Memory unchanged.
+    try:
+        m.big_dispose(object(), 0x1000, {})
+        check(False, "non-Memory mem refused")
+    except ValueError:
+        check(True, "non-Memory mem refused")
+    trace = m.big_dispose(m.Memory(), 0x1000, {})
+    check(trace["state_null"] is True, "intact Memory null state")
+
+
 def test_deleted_memory_fields_refused_directly():
     # The entry points preflight via _check_memory, but the Memory
     # methods themselves did not: del mem.live crashed alloc() with
@@ -756,6 +785,7 @@ def main():
     test_vtables_and_typeinfo()
     test_deleted_memory_fields_refused()
     test_respelled_memory_fields_refused()
+    test_memory_refusals_never_render_refused_value()
     test_deleted_memory_fields_refused_directly()
     print("all %d checks passed" % CHECKS)
     return 0
