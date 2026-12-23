@@ -1,0 +1,9 @@
+$ (cd harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/fsc RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked)
+warning: `exchange` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 33.82s
+$ python3 compare.py --build $TMPDIR/fsc --write
+verified {"windows": 1, "bytes": 744, "raw_equal_bytes": 698, "equal_outside_relocations": 696, "constants_equal": 4}
+0x369b360 is_unset 744 bytes, relocation bytes 48 differing [] constants equal 4 of 4
+$ python3 compare.py
+verified {"windows": 1, "bytes": 744, "raw_equal_bytes": 698, "equal_outside_relocations": 696, "constants_equal": 4}
+0x369b360 is_unset 744 bytes, relocation bytes 48 differing [] constants equal 4 of 4
