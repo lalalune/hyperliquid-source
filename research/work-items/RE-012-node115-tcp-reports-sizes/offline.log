@@ -1,0 +1,26 @@
+$ git rev-parse --short HEAD
+8db863d0c0
+$ python3 research/work-items/RE-012-node115-tcp-reports-sizes/run.py $TMPDIR/trs
+== frame-read tcp-reports=off build exit 0
+   5072 net_utils::tcp::asynchronous::FrameRead<S>::read_bytes::{{closure}} record=0 now=4 sub_timespec=2
+== frame-read tcp-reports=on build exit 0
+   5259 net_utils::tcp::asynchronous::FrameRead<S>::read_bytes::{{closure}} record=1 now=6 sub_timespec=3
+== chunk-write tcp-reports=off build exit 0
+   3430 net_utils::tcp::asynchronous::Stream<S>::write_timed::{{closure}} record=0 now=2 sub_timespec=1
+   3629 net_utils::tcp::asynchronous::Stream<S>::write_body::{{closure}} record=0 now=3 sub_timespec=1
+   1899 net_utils::tcp::client::Client::write::{{closure}} record=0 now=2 sub_timespec=1
+== chunk-write tcp-reports=on build exit 0
+   3615 net_utils::tcp::asynchronous::Stream<S>::write_timed::{{closure}} record=1 now=4 sub_timespec=2
+   3732 net_utils::tcp::asynchronous::Stream<S>::write_body::{{closure}} record=1 now=5 sub_timespec=2
+   1899 net_utils::tcp::client::Client::write::{{closure}} record=0 now=2 sub_timespec=1
+== greeting-write tcp-reports=off build exit 0
+   3430 net_utils::tcp::asynchronous::Stream<S>::write_timed::{{closure}} record=0 now=2 sub_timespec=1
+== greeting-write tcp-reports=on build exit 0
+   3615 net_utils::tcp::asynchronous::Stream<S>::write_timed::{{closure}} record=1 now=4 sub_timespec=2
+== node 115 (Timespec::now 0x5c842e0, sub_timespec 0x5c84210, observer slot 0x64e7798)
+   6077 0x5ab4390 RPC frame read poll record=1 now=8 sub_timespec=3
+   5454 0x2b788e0 listener frame read poll record=1 now=8 sub_timespec=3
+   4348 0x5ab5be0 client frame write poll record=1 now=5 sub_timespec=2
+   4755 0x2b7a290 listener write poll record=1 now=5 sub_timespec=2
+   3053 0x5ab2e60 client write poll record=0 now=3 sub_timespec=1
+exit 0
