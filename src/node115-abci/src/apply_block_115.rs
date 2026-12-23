@@ -128,8 +128,8 @@ impl HistoryMapRepr {
         // At height two a minimal valid tree has 1 + 2*(5 + 6*5)
         // rows. Height one can hold 11 + 12*11. In the overlap we
         // need the original child occupancy, absent from this descriptor.
+        let left = entries.range(..cutoff).count();
         if *height == 2 {
-            let left = entries.range(..cutoff).count();
             if [left, entries.len() - left]
                 .into_iter()
                 .any(|len| (71..=143).contains(&len))
@@ -138,28 +138,78 @@ impl HistoryMapRepr {
             }
         }
 
-        // 0x4ca3ca0 never adds levels. Above 143 rows a survivor
-        // still needs two levels over its leaves.
-        fn side(entries: BTreeMap<u64, Digest>) -> HistoryMapRepr {
+        let levels = |len| if len > 143 { 2 } else { 1 };
+        let heights = [levels(left), levels(entries.len() - left)];
+        Some(self.split_tree(cutoff, heights))
+    }
+
+    /// Resolve a height-two split using pre-split leaf key counts in order.
+    /// The caller supplies the target topology, independent of the host map.
+    /// A single separator (at either internal level) lies between each pair.
+    pub fn split_with_leaf_counts(
+        &mut self,
+        cutoff: u64,
+        leaves: &[u8],
+    ) -> Option<SplitOffHookOutput> {
+        let Self::BTree {
+            has_root: true,
+            height: 2,
+            entries,
+        } = self
+        else {
+            return None;
+        };
+        if !(12..=144).contains(&leaves.len()) {
+            return None;
+        }
+        let left = entries.range(..cutoff).count();
+        let mut rank = 0;
+        let mut before = 0;
+        for (index, &count) in leaves.iter().enumerate() {
+            if !(5..=11).contains(&count) {
+                return None;
+            }
+            rank += usize::from(count);
+            if index + 1 < leaves.len() {
+                // Equality follows the left edge at 0x4ca3dad.
+                before += usize::from(rank < left);
+                rank += 1;
+            }
+        }
+        if rank != entries.len() {
+            return None;
+        }
+        // With two children the border merge consumes the sole root
+        // separator iff the combined key count fits (0x4ca3fef/412a).
+        // Three children already have at least 6 + 6 + 1 leaf slots.
+        let levels = |separators| if separators >= 12 { 2 } else { 1 };
+        Some(self.split_tree(cutoff, [levels(before), levels(leaves.len() - 1 - before)]))
+    }
+
+    fn split_tree(&mut self, cutoff: u64, [prefix, suffix]: [u64; 2]) -> SplitOffHookOutput {
+        let Self::BTree { entries, .. } = self else {
+            unreachable!()
+        };
+        fn side(entries: BTreeMap<u64, Digest>, height: u64) -> HistoryMapRepr {
             if entries.len() < 32 {
                 HistoryMapRepr::packed(entries.into_iter().collect())
             } else {
                 HistoryMapRepr::BTree {
                     has_root: true,
-                    height: if entries.len() > 143 { 2 } else { 1 },
+                    height,
                     entries,
                 }
             }
         }
 
-        let kept = side(entries.split_off(&cutoff));
+        let kept = side(entries.split_off(&cutoff), suffix);
         let left = entries.len();
-        *self = side(std::mem::take(entries));
-        Some(SplitOffHookOutput {
+        *self = side(std::mem::take(entries), prefix);
+        SplitOffHookOutput {
             kept,
             // The null result ending the 0x51e06d0 loop is excluded.
             btree_drain_steps: if left >= 32 { left as u64 } else { 0 },
-        })
+        }
     }
 
     /// Split in logical key order when both resulting descriptors are rings.
