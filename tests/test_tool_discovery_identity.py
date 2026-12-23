@@ -217,7 +217,7 @@ class GhidraDiscoveryTests(unittest.TestCase):
                     ghidra = stage_ghidra(Path(directory) / 'g', properties=properties)
                     with self.env(directory, GHIDRA_INSTALL_DIR=str(ghidra)), \
                             mock.patch.object(doctor, 'probe',
-                                              side_effect=lambda n, c: {'name': n, 'available': True, 'version': 'ok'}), \
+                                              side_effect=lambda n, c, env=None: {'name': n, 'available': True, 'version': 'ok'}), \
                             mock.patch.object(doctor, 'probe_git_lfs',
                                               return_value={'name': 'git-lfs', 'available': True}):
                         result = report()['ghidra']
@@ -230,7 +230,7 @@ class GhidraDiscoveryTests(unittest.TestCase):
                                   properties=b'application.version=12.1\xff\n')
             with self.env(directory, GHIDRA_INSTALL_DIR=str(ghidra)), \
                     mock.patch.object(doctor, 'probe',
-                                      side_effect=lambda n, c: {'name': n, 'available': True, 'version': 'ok'}), \
+                                      side_effect=lambda n, c, env=None: {'name': n, 'available': True, 'version': 'ok'}), \
                     mock.patch.object(doctor, 'probe_git_lfs',
                                       return_value={'name': 'git-lfs', 'available': True}):
                 result = report()['ghidra']
