@@ -690,8 +690,10 @@ fn handle_info_request(
         // which this engine does not have.
         InfoRequest::ExchangeStatus => exchange_status_json(None, eng.exchange_time_ms()),
         // A token has a full name, a contract, a fee share and a canonical flag, which the
-        // engine does not store. Debug details are another, unknown layout.
-        InfoRequest::SpotMeta { include_debug_details: false } if eng.spot_tokens().is_empty() => {
+        // engine does not store. Debug details are another, unknown layout. With no
+        // tokens there is no per-token debug detail to load either, so
+        // `includeDebugDetails` does not change the empty reply.
+        InfoRequest::SpotMeta { .. } if eng.spot_tokens().is_empty() => {
             let mut out = Vec::new();
             SpotMetadata::default().write_json(&mut out).expect("writing to memory");
             String::from_utf8(out).expect("the writer emits UTF-8")
@@ -2086,16 +2088,18 @@ mod spot_meta_tests {
         let engine = Arc::new(RwLock::new(
             NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
         ));
-        let (status, _, body) = handle_info_request(
-            &InfoRequest::SpotMeta { include_debug_details: false },
-            IpAddr::V4(std::net::Ipv4Addr::LOCALHOST),
-            &engine,
-            &VaultSummaries::default(),
-        );
+        for include_debug_details in [false, true] {
+            let (status, _, body) = handle_info_request(
+                &InfoRequest::SpotMeta { include_debug_details },
+                IpAddr::V4(std::net::Ipv4Addr::LOCALHOST),
+                &engine,
+                &VaultSummaries::default(),
+            );
+            assert_eq!(status, 200, "includeDebugDetails={include_debug_details}");
+            assert_eq!(body, r#"{"universe":[],"tokens":[]}"#);
+        }
         drop(engine);
         std::fs::remove_dir_all(dir).unwrap();
-        assert_eq!(status, 200);
-        assert_eq!(body, r#"{"universe":[],"tokens":[]}"#);
     }
 
     #[test]
