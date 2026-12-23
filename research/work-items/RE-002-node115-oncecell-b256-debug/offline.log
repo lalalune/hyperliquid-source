@@ -1,0 +1,26 @@
+$ python3 research/work-items/RE-002-node115-oncecell-b256-debug/verify.py   (repository root)
+functions 2 of 2 bytes 1782
+relocations 44 {'differs': 4, 'equal': 36, 'open': 4} | functions without any 0
+functions with every reference equal 0 bytes 0
+functions with more than one equal instance 0
+control: one code byte changed -> functions lost 2
+control: call to an equal compiled callee repointed at a data object -> functions lost 2
+ok
+
+$ rustc +1.95.0 -V; cargo +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ sh build.sh B1; sh build.sh B2   (two fresh directories); extract.py on each with addresses.txt; sha256 (B1 = the committed files)
+d743c5ea20df34bddb2207e5db818e06ecd96521053652d5f3c958c634101294  B1/objects.bin
+5849ee562c527b275c67ce4fda472569ceba5af3293441c38c888fec94d9857b  B1/objects.json
+d743c5ea20df34bddb2207e5db818e06ecd96521053652d5f3c958c634101294  B2/objects.bin
+5849ee562c527b275c67ce4fda472569ceba5af3293441c38c888fec94d9857b  B2/objects.json
+
+Negative control: same harness without the BLOOM static (no second local user of const_hex::encode_ssse3),
+cargo +1.95.0 build --release (default mangling), nm -S sizes (hex) of the relevant symbols, hash suffix cut:
+0000000000000371 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt
+000000000000020a _ZN72_$LT$core..cell..once..OnceCell$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt
+0000000000000087 _ZN9const_hex4arch3x8612encode_ssse3
+000000000000013f _ZN9const_hex4arch3x8612encode_ssse3
+-> <&OnceCell<B256> as Debug>::fmt is 0x371 (881) instead of 891; a second, 0x87-byte encode_ssse3 instance is also present.
