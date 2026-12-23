@@ -59,7 +59,8 @@ pub const fn read_precompile_fixed_output_len(suffix: u16) -> Option<usize> {
         0x0801 | 0x0814 => Some(96),  // +0x1048 = 4168 = 1000 + 33*96
         0x0802 | 0x080e => Some(64),  // +0x0c28 = 3112 = 1000 + 33*64
         0x0803 | 0x0806 | 0x0807 | 0x0808 | 0x0809 | 0x0810 => Some(32), // +0x0808 = 2056
-        0x0805 | 0x080f => Some(128), // +0x1468 = 5224 = 1000 + 33*128
+        0x0805 | 0x080f | 0x0811 => Some(128), // +0x1468 = 5224; 0x0811 is a 4-word reply
+        0x0812 => Some(256),                  // 8-word reserve reply
         _ => None,
     }
 }
