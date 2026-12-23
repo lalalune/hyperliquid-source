@@ -27,7 +27,9 @@ the builtin creator 0x612de10 does no parsing at all.
 
 Matching: the model's find_factory implements the documented reading of
 the PatternEntry -- the requested name's first ':'-segment must equal
-the entry name, and among same-name entries the one whose option
+the entry name or one of its recorded pattern parts (the alias names
+in the table below, e.g. 'rocksdb.BloomFilter' beside 'bloomfilter'),
+and among same-name entries the one whose option
 elements match the trailing segments wins (most specific). The exact
 matching semantics of PatternEntry Matches (0x61f8670) are cited, not
 pinned, so the matcher is a model of the recorded pattern, not a
@@ -297,15 +299,20 @@ def find_factory(requested_name):
     """Select the factory for a requested name, or None.
 
     Model of the PatternEntry match: the first ':'-segment must equal
-    the entry name; among same-name entries the one with the most
-    matching option elements wins. The exact Matches (0x61f8670)
-    semantics are cited, not pinned.
+    the entry name or one of its pattern parts (the recorded alias
+    names, e.g. 'rocksdb.BloomFilter' for the 'bloomfilter' entries);
+    among same-name entries the one with the most matching option
+    elements wins. The exact Matches (0x61f8670) semantics are cited,
+    not pinned.
     """
     _require_fields('REGISTRATIONS', '_option_matches', '_text', 'split_name')
     parts = split_name(requested_name)
     best = None
     for entry in REGISTRATIONS:
-        if parts[0] != _text(entry.entry_name, "entry name"):
+        names = [_text(entry.entry_name, "entry name")]
+        names.extend(_text(part, "pattern part")
+                     for part in entry.pattern_parts)
+        if parts[0] not in names:
             continue
         if not _option_matches(entry, parts):
             continue
