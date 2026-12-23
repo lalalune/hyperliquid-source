@@ -5,18 +5,21 @@ The captured binary is read statically and never executed.
 
 ## Result
 
-Three uncompared `.text` FDEs now have a same-length compiled comparison window, each equal
-outside relocation fields (2,551 B, 2,321 B raw-equal, 2 distinct bodies):
+Five uncompared `.text` FDEs now have a same-length compiled comparison window, each equal
+outside relocation fields (4,684 B, 4,258 B raw-equal, 4 distinct bodies):
 
 | Start | Bytes | Function | Only caller |
 |---|---:|---|---|
 | `0x16fbea0` | 1655 | `<tokio::time::Timeout<hyper::body::to_bytes(&mut Body) future> as Future>::poll` | evm-rpc forwarder poll `0x17480e0` |
 | `0x16f6a00` | 448 | `tokio::time::timeout::<to_bytes future>` | evm-rpc forwarder poll `0x17480e0` |
 | `0x2b14010` | 448 | same body as `0x16f6a00` | node-runtime `0x2cb37d0` |
+| `0x2b69280` | 1643 | `Timeout<to_bytes future>::poll`, the 1643 B form (256-unit build) | node-runtime `0x2ae7fd0`, `0x2cb37d0` |
+| `0x2e6f390` | 490 | `Arc<T>::drop_slow` of the harness `T` (a hyper value holding a `HeaderMap`) | no direct caller found |
 
-Attribution: all three are upstream tokio 1.53.1 generics (`dependency = "vendored-crates"`, MIT),
-not first-party credit. Component is the caller's: evm-rpc for the first two, node-runtime for
-`0x2b14010`. The future type of `0x2b14010` is not proven: its body equals the `timeout::<to_bytes>`
+Attribution: upstream code, not first-party credit. The four tokio 1.53.1 generics are
+`dependency = "vendored-crates"` (MIT); `0x2e6f390` is `dependency = "rust-alloc"` with component
+`foundation` (its `T` is not proven). Component of the others is the caller's: evm-rpc for the first
+two, node-runtime for `0x2b14010` and `0x2b69280`. The future type of `0x2b14010` is not proven: its body equals the `timeout::<to_bytes>`
 build, and its caller is not modelled here. No gate changes.
 
 ## What the build shows (observation)
@@ -25,8 +28,9 @@ build, and its caller is not modelled here. No gate changes.
   bytes 1.11.1, http 0.2.12) plus module `md6`, which builds `timeout(5 s, hyper::body::to_bytes(&mut body))`
   and polls it through a never-inlined generic `poll_t`. One profile override:
   `[profile.release.package.h174d300] codegen-units = 4`.
-* With the harness default (256 units for the crate) `Timeout::poll` is 1643 B; with 4 units it is
-  1655 B, the node length. In the scratch sweep 8, 16, 32 and 64 units gave 1643 B and 1 and 2 units
+* With the harness default (256 units for the crate) `Timeout::poll` is 1643 B, the length of the
+  node-runtime copy `0x2b69280`; with 4 units it is 1655 B, the length of the evm-rpc copy. The
+  matcher is given both builds and keeps the best candidate per FDE. In the scratch sweep 8, 16, 32 and 64 units gave 1643 B and 1 and 2 units
   inlined it. offline.log has the 256-unit control; the scratch sweep is not in offline.log.
 * The 1643 B form keeps `first.remaining() + second.remaining() + size_hint().lower()` in one block;
   the node and the 4-unit build duplicate the overflow-checked add into both predecessors.
@@ -47,7 +51,8 @@ resolve to the same text-section base, and that base must be an FDE start; the s
 
     cd research/work-items/RE-011-i3922-forwarder-timeout-poll/harness
     CARGO_TARGET_DIR=$TGT RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline
-    cd .. && python3 match.py --generate $TGT/release/deps --packet .
+    (and again into $TGT256 with the profile override removed)
+    cd .. && python3 match.py --generate $TGT/release/deps $TGT256/release/deps --packet .
     python3 match.py --packet .
     python3 tools/register_census_delta.py research/work-items/RE-011-i3922-forwarder-timeout-poll
 
