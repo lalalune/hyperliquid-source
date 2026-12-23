@@ -124,7 +124,11 @@ body equality only, so a failed packet check cannot make a record equal.
 ## Inference and next step
 
 The registered-window set is smaller in scope than the complete handler and dependency graph.
-The remaining 42 padding differences and the open 0x4210fa0 still matter for byte identity. A next check is to
+[padding.py](padding.py) (offline.log) reads the node FDE of each of the 42 padding windows: none of them has the
+four end-of-object DW_CFA_nop bytes, so in all 42 the extra nops are on the compiled side. The function ended its small
+harness object there, while in #115 another FDE follows it in the same object. These records therefore say nothing
+about #115 object boundaries; a harness that places one more function after each would remove them. The 42 padding
+differences and the open 0x4210fa0 still matter for byte identity. A next check is to
 compare object grouping for these copies while preserving the instruction and relocation
 checks. No behavior, identity or overall progress gate is advanced.
 
