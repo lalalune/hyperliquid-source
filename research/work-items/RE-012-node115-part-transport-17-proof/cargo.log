@@ -1,0 +1,33 @@
+   Compiling node115-tcp-frame-plan v0.1.0 (/var/tmp/hl115/part-transport-17/tree/src/node115-tcp-frame-plan)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running unittests lib.rs (work/target17/debug/deps/node115_tcp_frame_plan-f1c7eb9083103227)
+
+running 2 tests
+test tests::exact_limit_and_noncanonical_flag_keep_the_native_policy ... ok
+test tests::successive_intervals_cover_the_payload_without_a_final_empty_read ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (work/target17/debug/deps/adversarial-d066bceb2ad5ed01)
+
+running 4 tests
+test chunk_boundaries_around_four_million_bytes ... ok
+test non_one_flags_all_select_plain_path_and_max_u32_admits_at_exact_limit ... ok
+test u32_max_chunk_walk_terminates_without_overflow ... ok
+test zero_payload_with_nonzero_maximum_and_flag_one ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deadline.rs (work/target17/debug/deps/deadline-7677744c766e724e)
+
+running 2 tests
+test last_representable_deadline_and_fresh_fallback ... ok
+test bypass_and_fresh_intervals ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_tcp_frame_plan
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

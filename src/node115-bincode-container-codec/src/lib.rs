@@ -917,3 +917,29 @@ pub fn decode_msg_prefix(
     }
     Ok(MsgPrefix { address, tag })
 }
+
+/// A partial dispatch result. Other arms still need their entire payload.
+#[derive(Debug, PartialEq, Eq)]
+#[allow(clippy::large_enum_variant)] // Keep the decoded fields inline as in 0x2b6aea0.
+pub enum MsgStep {
+    Pending(MsgPrefix),
+    TagTwo {
+        address: [u8; 20],
+        tail: CertificateTail,
+        header: Header2cdc130,
+    },
+}
+
+/// Follow the third entry of the table at 0x604ba4 through the common return.
+#[inline(never)]
+pub fn decode_msg_step(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<MsgStep, DecodeError> {
+    let prefix = decode_msg_prefix(decoder)?;
+    if prefix.tag != 2 {
+        return Ok(MsgStep::Pending(prefix));
+    }
+    let tail = decode_row_tail(decoder)?;
+    let header = decode_header_2cdc130(decoder)?;
+    Ok(MsgStep::TagTwo { address: prefix.address, tail, header })
+}

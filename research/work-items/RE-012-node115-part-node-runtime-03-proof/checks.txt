@@ -1,0 +1,41 @@
+2d65fbbc2e27abef5b81df19bac953bd982b7eb6
+4d2eceb9efc50fd1adad1e66e25fbf5f9ee562a942f5322e0877ee056ffe2044  src/node115-bootstrap-range/lib.rs
+12b1cfebe6f1d802f795e8a8fe8c1a8209fe2b82d2535b6ee85e8e21c0ca9eb1  src/node115-bootstrap-range/replay.rs
+465eae7d5b38543d47551e9c8e42665ef3549e1a2a06fcaaf618ca9fe2fba260  src/node115-bootstrap-range/progress.rs
+b262e82a12f4884bbdf8d6488bd70148c369149b1a1e7fab56751d8ec2e089e5  src/node115-bootstrap-range/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests lib.rs (work/r3cargo/debug/deps/node115_bootstrap_range-e4842803be8f7a54)
+
+running 5 tests
+test replay::tests::join_does_not_poll_an_absent_owner_or_a_forwarded_tag ... ok
+test progression_tests::advances_from_the_prior_end_and_shortens_the_final_chunk ... ok
+test progression_tests::requests_the_equal_endpoint_then_uses_the_refreshed_baseline ... ok
+test replay::tests::pending_bypasses_even_the_pair_release ... ok
+test tests::frozen_native_rows ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (work/r3cargo/debug/deps/adversarial_115-9893c46f990dfffe)
+
+running 3 tests
+test span_guard_exact_30000_boundary ... ok
+test reversed_and_single_round_windows ... ok
+test u64_max_saturation_in_plan_and_following_chunk ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_bootstrap_range
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test tests::initial_and_iteration_have_different_span_gates ... ok
+test tests::maximum_endpoint_keeps_the_native_window ... ok
+test tests::fallback_and_last_record_are_distinct ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

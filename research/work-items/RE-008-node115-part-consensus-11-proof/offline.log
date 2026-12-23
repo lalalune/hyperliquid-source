@@ -1,0 +1,67 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0x1306804 0x4eca5d0 604 150 8ed46d0d802b46b9527c8352615507f1b0285aaa2e8ba43848d7cdfe1d4d3305
+FDE 0xcc3bf4 0x1689370 50 11 5975c3eea037dfe7de55df63b78711e262788e20fa4ff6930384648c872f0085
+4eca5d0 4157 push r15
+4eca5d2 4156 push r14
+4eca5d4 53 push rbx
+4eca5d5 4881ec80000000 sub rsp, 0x80
+4eca5dc 4531ff xor r15d, r15d
+4eca5df 660f57c9 xorpd xmm1, xmm1
+4eca5e3 660f2ec8 ucomisd xmm1, xmm0
+4eca5e7 0f87f0010000 ja 0x4eca7dd
+4eca5ed 4889fb mov rbx, rdi
+4eca5f0 66480f7ec0 movq rax, xmm0
+4eca5f5 4889c1 mov rcx, rax
+4eca5f8 48c1e934 shr rcx, 0x34
+4eca5fc 81e1ff070000 and ecx, 0x7ff
+4eca602 81f9e0030000 cmp ecx, 0x3e0
+4eca608 7308 jae 0x4eca612
+4eca629 0fb7d1 movzx edx, cx
+4eca62c 81faff030000 cmp edx, 0x3ff
+4eca632 7379 jae 0x4eca6ad
+4eca6ad 81fa33040000 cmp edx, 0x433
+4eca6b3 737c jae 0x4eca731
+4eca731 81fa3f040000 cmp edx, 0x43f
+4eca737 0f839d000000 jae 0x4eca7da
+4eca7da 41b701 mov r15b, 1
+4eca7dd 44887c240f mov byte ptr [rsp + 0xf], r15b
+4eca7e2 488d44240f lea rax, [rsp + 0xf]
+4eca7e7 4889442410 mov qword ptr [rsp + 0x10], rax
+4eca7ec 488b05b56b6101 mov rax, qword ptr [rip + 0x1616bb5]
+4eca7f3 4889442418 mov qword ptr [rsp + 0x18], rax
+4eca7f8 488d3d581057fb lea rdi, [rip - 0x4a8efa8]
+4eca7ff 488d153a275d01 lea rdx, [rip + 0x15d273a]
+4eca806 488d742410 lea rsi, [rsp + 0x10]
+4eca80b ff15a74e6101 call qword ptr [rip + 0x1614ea7]
+1689370 4889f0 mov rax, rsi
+1689373 803f01 cmp byte ptr [rdi], 1
+1689376 7515 jne 0x168938d
+1689378 488d35a3fddefe lea rsi, [rip - 0x121025d]
+168937f ba48000000 mov edx, 0x48
+1689384 4889c7 mov rdi, rax
+1689387 ff259363e504 jmp qword ptr [rip + 0x4e56393]
+168938d 488d3553fddefe lea rsi, [rip - 0x12102ad]
+1689394 ba3b000000 mov edx, 0x3b
+1689399 4889c7 mov rdi, rax
+168939c ff257e63e504 jmp qword ptr [rip + 0x4e5637e]
+panic template 0x43b857 c000
+RELATIVE 0x64df6b8 0x1680e80
+RELATIVE 0x64df720 0x167fa70
+RELATIVE 0x64e13a8 0x1689370
+0 0x4790e7 59 cannot convert float seconds to Duration: value is negative
+1 0x479122 72 cannot convert float seconds to Duration: value is either too big or NaN
+raw 4889f0803f017515488d3500000000ba480000004889c7ff2500000000488d3500000000ba3b0000004889c7ff2500000000 diff [11, 12, 13, 14, 25, 26, 27, 28, 32, 33, 34, 35, 46, 47, 48, 49]
+34/34 outside relocations, 50/50 at target layout 4889f0803f017515488d35a3fddefeba480000004889c7ff259363e504488d3553fddefeba3b0000004889c7ff257e63e504
+raw 4889f0803f017515488d3500000000ba480000004889c7ff2500000000488d3500000000ba3b0000004889c7ff2500000000 diff [11, 12, 13, 14, 25, 26, 27, 28, 32, 33, 34, 35, 46, 47, 48, 49]
+rejected wrong literal
+raw 4889f0803f017515488d3500000000ba480000004889c7ff2500000000488d3500000000ba3b0000004889c7ff2500000000 diff [11, 12, 13, 14, 25, 26, 27, 28, 32, 33, 34, 35, 46, 47, 48, 49]
+rejected wrong helper
+8000000000000000 0 0
+8000000000000001 cannot convert float seconds to Duration: value is negative|                     cannot convert float seconds to Duration: value is negative|cannot convert float seconds to Duration: value is nega
+fff0000000000000 cannot convert float seconds to Duration: value is negative|                     cannot convert float seconds to Duration: value is negative|cannot convert float seconds to Duration: value is nega
+43efffffffffffff 18446744073709549568 0
+43f0000000000000 cannot convert float seconds to Duration: value is either too big or NaN|        cannot convert float seconds to Duration: value is either too big or NaN|cannot convert float seconds to Duration: value is eith
+7ff0000000000000 cannot convert float seconds to Duration: value is either too big or NaN|        cannot convert float seconds to Duration: value is either too big or NaN|cannot convert float seconds to Duration: value is eith
+7ff8000000000000 cannot convert float seconds to Duration: value is either too big or NaN|        cannot convert float seconds to Duration: value is either too big or NaN|cannot convert float seconds to Duration: value is eith
+fff0000000000001 cannot convert float seconds to Duration: value is either too big or NaN|        cannot convert float seconds to Duration: value is either too big or NaN|cannot convert float seconds to Duration: value is eith

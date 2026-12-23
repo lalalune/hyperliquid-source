@@ -29,6 +29,30 @@ class DequeSize115(unittest.TestCase):
                        and w["target"] == "node115" and w["start"] < 0x4000000]
         cls.pins = registry["evidence_sha256"]
 
+        # Keep replaying the original compiler object against its complete unlinked record.
+        cls.placed, = (w for w in cls.windows if w["id"] == V["ID"])
+        cls.windows = [w["prior_candidate"] if w["id"] == V["ID"] else w for w in cls.windows]
+
+    def test_disjoint_placement_and_prior_object(self):
+        linked = ROOT / "research/work-items/RE-005-node115-deque-disjoint-placement"
+        row = self.placed
+        old = row["prior_candidate"]
+        for key in ("target", "start", "end", "id", "component", "dependency", "target_body_sha256"):
+            self.assertEqual(row[key], old[key])
+        self.assertIsNone(row.get("relocations"))
+        self.assertEqual(row["source"]["length"], 536)
+        self.assertEqual(row["source"]["offset"], 0)
+        self.assertEqual(row["source"]["encoding"], "binary")
+        self.assertEqual(ROOT / row["source"]["path"], linked / "linked.bin")
+        self.assertEqual(ROOT / row["evidence"], linked / "comparison.json")
+        for name in (row["source"]["path"], row["evidence"]):
+            self.assertEqual(self.pins[name], hashlib.sha256((ROOT / name).read_bytes()).hexdigest())
+        self.assertEqual((linked / "unplaced.bin").read_bytes(), self.bodies[:536])
+        rebuilt = (linked / "linked.bin").read_bytes()
+        self.assertEqual(rebuilt, self.tgt.body(V["START"], 536))
+        self.assertEqual(sum(a != b for a, b in zip(rebuilt, self.bodies[:536])), 17)
+        self.assertEqual(row["source"]["body_sha256"], hashlib.sha256(rebuilt).hexdigest())
+
     def test_packet_and_registry(self):
         subprocess.run(["sha256sum", "--check", "--quiet", "MANIFEST.sha256"], cwd=ITEM, check=True)
         for path in (V["BODIES"], V["RECORDS"]):

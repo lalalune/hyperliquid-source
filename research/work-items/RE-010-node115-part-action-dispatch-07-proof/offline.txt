@@ -1,0 +1,90 @@
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.32
+FDE 0x13542b0 [0x54cd990,0x54ce59c)
+FDE 0x1357a54 [0x552f980,0x553019c)
+verified a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+552ff61 e82adaf9ff call 0x54cd990
+54cd9a1 48898c2408010000 mov qword ptr [rsp + 0x108], rcx
+54cdb15 66817c2410a201 cmp word ptr [rsp + 0x10], 0x1a2
+54cdb2a 49bc0000000000000080 movabs r12, 0x8000000000000000
+54cdb24 0f85ce000000 jne 0x54cdbf8
+54cdb5c 31c0 xor eax, eax
+54cdb5e 488b8c2408010000 mov rcx, qword ptr [rsp + 0x108]
+54cdb66 483b4140 cmp rax, qword ptr [rcx + 0x40]
+54cdb6a 0f81cb000000 jno 0x54cdc3b
+54cdb70 4c396158 cmp qword ptr [rcx + 0x58], r12
+54cdb74 0f85a8010000 jne 0x54cdd22
+54cdc3b 488b5150 mov rdx, qword ptr [rcx + 0x50]
+54cdc3f 4883fa65 cmp rdx, 0x65
+54cdc43 0f83c2010000 jae 0x54cde0b
+54cdc49 488b7148 mov rsi, qword ptr [rcx + 0x48]
+54cdd18 4c396158 cmp qword ptr [rcx + 0x58], r12
+54cdd1c 0f8458feffff je 0x54cdb7a
+54cdd22 488b5168 mov rdx, qword ptr [rcx + 0x68]
+54cdd26 4883fa64 cmp rdx, 0x64
+54cdd2a 0f87db000000 ja 0x54cde0b
+54cdd33 488b7160 mov rsi, qword ptr [rcx + 0x60]
+54cdc52 ff1508720101 call [0x64e4e60] RELATIVE 0x43099f0
+54cdc58 0fb7442410 movzx eax, word ptr [rsp + 0x10]
+54cdc5d 3da2010000 cmp eax, 0x1a2
+54cdc62 0f85c6010000 jne 0x54cde2e
+54cdc96 ba02000000 mov edx, 2
+54cdc9b b906000000 mov ecx, 6
+54cdca0 ff15c2870101 call [0x64e6468] RELATIVE 0x421e9d0
+54cdca6 6681bc2490000000a201 cmp word ptr [rsp + 0x90], 0x1a2
+54cdcb0 0f85b5050000 jne 0x54ce26b
+54cdce0 66c74424100000 mov word ptr [rsp + 0x10], 0
+54cdcfc e8cfbe90ff call 0x4dd9bd0
+54cdd3c ff151e710101 call [0x64e4e60] RELATIVE 0x43099f0
+54cdd42 0fb7442410 movzx eax, word ptr [rsp + 0x10]
+54cdd47 3da2010000 cmp eax, 0x1a2
+54cdd4c 0f85dc000000 jne 0x54cde2e
+54cdd81 ba02000000 mov edx, 2
+54cdd86 b906000000 mov ecx, 6
+54cdd8b ff15d7860101 call [0x64e6468] RELATIVE 0x421e9d0
+54cdd91 6681bc2490000000a201 cmp word ptr [rsp + 0x90], 0x1a2
+54cdd9b 0f8501060000 jne 0x54ce3a2
+54cddcb 66c74424100001 mov word ptr [rsp + 0x10], 0x100
+54cdde2 e8e9bd90ff call 0x4dd9bd0
+54cdc68 488d442414 lea rax, [rsp + 0x14]
+54cdc6d 0f1000 movups xmm0, xmmword ptr [rax]
+54cdc7e 0f298424d0010000 movaps xmmword ptr [rsp + 0x1d0], xmm0
+54cdc8e 488db424d0010000 lea rsi, [rsp + 0x1d0]
+54cdcb6 488b842498000000 mov rax, qword ptr [rsp + 0x98]
+54cdcc7 4889842488000000 mov qword ptr [rsp + 0x88], rax
+54cdcef 488d742410 lea rsi, [rsp + 0x10]
+54cdcf4 488b942488000000 mov rdx, qword ptr [rsp + 0x88]
+54cdb4c 488d7c2414 lea rdi, [rsp + 0x14]
+54cdd13 488d7c2414 lea rdi, [rsp + 0x14]
+54cdd30 4989fc mov r12, rdi
+54cdd52 410f100424 movups xmm0, xmmword ptr [r12]
+54cdd69 0f298424d0010000 movaps xmmword ptr [rsp + 0x1d0], xmm0
+54cdd79 488db424d0010000 lea rsi, [rsp + 0x1d0]
+54cdda1 4c8ba42498000000 mov r12, qword ptr [rsp + 0x98]
+54cddda 488d742410 lea rsi, [rsp + 0x10]
+54cdddf 4c89e2 mov rdx, r12
+54cdcbe 4885c0 test rax, rax
+54cdcc1 0f8438080000 je 0x54ce4ff
+54ce4ff eb8c jmp 0x54ce48d
+54cdda9 4d85e4 test r12, r12
+54cddb4 0f84d3060000 je 0x54ce48d
+54ce2d0 e932010000 jmp 0x54ce407
+54ce402 e8799788fe call 0x3d57b80
+54ce485 0f298424b0010000 movaps xmmword ptr [rsp + 0x1b0], xmm0
+54ce4f5 66c703ad00 mov word ptr [rbx], 0xad
+54cde96 668903 mov word ptr [rbx], ax
+54cdb7a 488b4118 mov rax, qword ptr [rcx + 0x18]
+54cdb7e 483d10270000 cmp rax, 0x2710
+54cdb84 0f8785020000 ja 0x54cde0f
+54cddfd 483d10270000 cmp rax, 0x2710
+54cde03 0f8681fdffff jbe 0x54cdb8a
+54cde09 eb04 jmp 0x54cde0f
+54cdbb3 488b4138 mov rax, qword ptr [rcx + 0x38]
+54cdbbf 483d11270000 cmp rax, 0x2711
+54cdbc5 0f8270030000 jb 0x54cdf3b
+54cdbcb 66c7035801 mov word ptr [rbx], 0x158
+54cde0f 66c7035801 mov word ptr [rbx], 0x158
+rejected mutation ('0x54cdc43', 'jb 0x54cde0b', 'jae 0x54cde0b')
+rejected mutation ('0x54cdd86', 'mov ecx, 7', 'mov ecx, 6')
+rejected mutation ('0x54ce4f5', 'mov word ptr [rbx], 0xac', 'mov word ptr [rbx], 0xad')
+rustc 1.95.0 (59807616e 2026-04-14)
+3600 Rust traces and results matched static branch model

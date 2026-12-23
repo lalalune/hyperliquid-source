@@ -66,3 +66,19 @@ fn msgpack_fixstr_appends_without_clobbering_prefix() {
     }
     assert_eq!(&out[..2], &[0xde, 0xad]);
 }
+
+#[test]
+fn optional_field_keeps_the_slot_at_the_last_tag_and_nil_boundary() {
+    for (value, bytes) in [
+        (Some(Tif::LiquidationMarket), &b"\xb1LiquidationMarket"[..]),
+        (None, &b"\xc0"[..]),
+    ] {
+        for named in [false, true] {
+            let mut out = vec![0xff];
+            let word = Tif::write_optional_field(value, named, &mut out);
+            assert_eq!(word, 0x8000_0000_0000_0004);
+            let prefix: &[u8] = if named { b"\xff\xa3tif" } else { b"\xff" };
+            assert_eq!(out, [prefix, bytes].concat());
+        }
+    }
+}

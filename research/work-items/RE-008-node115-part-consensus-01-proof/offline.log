@@ -1,0 +1,84 @@
+RE-008 #3926 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 elftools 0.32
+FDE e4d49c PC 3bcad50 size 304 instructions 78 86c352563c86053a02323db67fb1eb785292b37da7292f2af9b0361ff64244bb
+3bcadaa 4889bc2490000000 mov qword ptr [rsp + 0x90], rdi
+3bcadb2 488b07 mov rax, qword ptr [rdi]
+3bcadbb 7122 jno 0x3bcaddf
+3bcaddf 488b7718 mov rsi, qword ptr [rdi + 0x18]
+3bcade8 488b5710 mov rdx, qword ptr [rdi + 0x10]
+3bcadfb 4929d0 sub r8, rdx
+3bcae01 4c29c1 sub rcx, r8
+3bcae04 7710 ja 0x3bcae16
+3bcae1a 48c1e205 shl rdx, 5
+3bcae21 48c1e005 shl rax, 5
+3bcae28 48c1e105 shl rcx, 5
+3bcae2f bf02000000 mov edi, 2
+3bcae6b 488d7c2448 lea rdi, [rsp + 0x48]
+3bcae70 4889e6 mov rsi, rsp
+3bcae73 e808346600 call 0x422e280
+FDE e8cd1c PC 422e280 size 387 instructions 107 c7ab574649057fbb00d19e8c935ccaa2cff819f9a238eeb90547dc721d3acb90
+422e290 e83b341200 call 0x43516d0
+422e295 4989c6 mov r14, rax
+422e298 4889d3 mov rbx, rdx
+422e2d3 4883f802 cmp rax, 2
+422e2d7 7579 jne 0x422e352
+422e2f0 4c036118 add r12, qword ptr [rcx + 0x18]
+422e2f7 0f82f6000000 jb 0x422e3f3
+422e300 741e je 0x422e320
+422e30b 488d5120 lea rdx, [rcx + 0x20]
+422e320 410f104510 movups xmm0, xmmword ptr [r13 + 0x10]
+422e325 410f114500 movups xmmword ptr [r13], xmm0
+422e363 e8c86059ff call 0x37c4430
+422e3b1 4c0322 add r12, qword ptr [rdx]
+422e3b4 723d jb 0x422e3f3
+422e3cd 4983fe01 cmp r14, 1
+422e3d1 7520 jne 0x422e3f3
+422e3d6 48c1e93f shr rcx, 0x3f
+422e3da 4d01e4 add r12, r12
+422e3dd ba03000000 mov edx, 3
+422e3e5 48f7e2 mul rdx
+422e3e8 4939c4 cmp r12, rax
+422e3eb 4819d1 sbb rcx, rdx
+422e3ee 0f92c0 setb al
+422e3f3 31c0 xor eax, eax
+rejected JAE mutation: wrong edge 422e3b4
+FDE e9e1b8 PC 43516d0 size 434 instructions 111 76cae3d3dab57b30583a31a68963a594443c8425665077c3860cdb509adff6f1
+43516e7 e8944247ff call 0x37c5980
+4351714 4c033b add r15, qword ptr [rbx]
+435171c 0f824c010000 jb 0x435186e
+4351727 e8544247ff call 0x37c5980
+4351816 e8b5272000 call 0x4553fd0
+4351867 b801000000 mov eax, 1
+435186e 31c0 xor eax, eax
+4351870 4c89fa mov rdx, r15
+FDE 1213ba4 PC 37c4430 size 532 instructions 126 451e2db21f3ff90c6238cf77f667b6ba8093f1ab6e2873c53991c7b3be743ca5
+37c4431 488b4740 mov rax, qword ptr [rdi + 0x40]
+37c4438 7439 je 0x37c4473
+37c443a 48ffc8 dec rax
+37c45fd 488d54ca08 lea rdx, [rdx + rcx*8 + 8]
+rustc 1.95.0 (59807616e 2026-04-14)
+opt 0 lib.rs
+
+running 42 tests
+..........................................
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+opt 0 cases.rs
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+opt 3 lib.rs
+
+running 42 tests
+..........................................
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+opt 3 cases.rs
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+status 0 -> 1 mutant exit 101
+assertion failed: !selected_gate(&map, &mut cursor)

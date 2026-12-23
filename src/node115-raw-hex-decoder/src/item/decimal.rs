@@ -15,7 +15,11 @@ pub enum Decimal {
 }
 
 /// Resume Integer::Decimal with the point still at the cursor.
-pub fn fraction(rest: &mut &[u8], positive: bool, mut magnitude: u64) -> Decimal {
+pub fn fraction(rest: &mut &[u8], positive: bool, magnitude: u64) -> Decimal {
+    fraction_at(rest, positive, magnitude, 0)
+}
+
+fn fraction_at(rest: &mut &[u8], positive: bool, mut magnitude: u64, mut scale: i32) -> Decimal {
     assert_eq!(rest.first(), Some(&b'.'));
     *rest = &rest[1..];
     match rest.first() {
@@ -23,7 +27,6 @@ pub fn fraction(rest: &mut &[u8], positive: bool, mut magnitude: u64) -> Decimal
         Some(b'0'..=b'9') => {}
         _ => return Decimal::CurrentError(13),
     }
-    let mut scale = 0i32;
     let mut discarded = false;
     while let Some(&digit @ b'0'..=b'9') = rest.first() {
         *rest = &rest[1..];
@@ -142,4 +145,35 @@ pub fn exponent(rest: &mut &[u8], positive: bool, magnitude: u64, scale: i32) ->
         scale.saturating_add(power)
     };
     scaled(positive, magnitude, combined)
+}
+
+/// Finish a Step::Number, including the long-number continuation at
+/// 0x5c51b90. Only complete values and errors escape this reader.
+pub fn read_number(rest: &mut &[u8], positive: bool) -> Decimal {
+    use super::Integer;
+    let (magnitude, scale) = match super::integer(rest, positive) {
+        Integer::Complete(item) => return Decimal::Complete(item),
+        Integer::CurrentError(code) => return Decimal::CurrentError(code),
+        Integer::PeekError(code) => return Decimal::PeekError(code),
+        Integer::Decimal(n) | Integer::Exponent(n) => (n, 0),
+        Integer::Overflow(n) => {
+            // The digit that failed accumulation contributes to the scale.
+            let mut skipped = 0i32;
+            while matches!(rest.first(), Some(b'0'..=b'9')) {
+                *rest = &rest[1..];
+                skipped = skipped.checked_add(1).expect("integer scale overflow");
+            }
+            (n, skipped)
+        }
+    };
+    match rest.first() {
+        Some(b'.') => match fraction_at(rest, positive, magnitude, scale) {
+            Decimal::Exponent {
+                magnitude, scale, ..
+            } => exponent(rest, positive, magnitude, scale),
+            result => result,
+        },
+        Some(b'e' | b'E') => exponent(rest, positive, magnitude, scale),
+        _ => scaled(positive, magnitude, scale),
+    }
 }

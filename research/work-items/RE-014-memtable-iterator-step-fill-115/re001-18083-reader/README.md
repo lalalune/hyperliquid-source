@@ -122,3 +122,42 @@ Under the same normal copy assumptions this gives code 2 and the recorded
 Inverting either null branch or the decoder sign branch in memory was
 rejected. No reader implementation or additional match credit. Next check
 the same null result when width zero bypasses the reader.
+
+## Width-zero callback before decoder failure
+
+RE-001 #18083 at 191ffa0d8b1b852441bd09706ec318ee74e59b58.
+Same digest and tools. This compares two reviewed model files from local
+Git objects. Use the two revisions below for the historical log. The
+checked-out model must also match one of the reviewed digests for short.py.
+
+```sh
+d=research/work-items/RE-014-memtable-iterator-step-fill-115/re001-18083-reader
+t=$(mktemp -d)
+git show 191ffa0d8b1b852441bd09706ec318ee74e59b58:tools/memtable_iterator_step_fill_115.py > "$t/base.py"
+git show 31ab1c6d9176b4a09e8ff26c748e0609de24cbbe:tools/memtable_iterator_step_fill_115.py > "$t/review.py"
+python3 -B "$d/inline.py" "$t/base.py" "$t/review.py" | diff -u "$d/inline.log" -
+(cd "$d" && sha256sum -c MANIFEST.sha256)
+```
+
+Previously the event comparison covered returning parses. inline.py replays
+long.py then walks 0x5f087ee to the normal return with valid inner, width
+zero, known predicate, clear status, default provider, long first byte and
+guard success. See ../window-5f08790.objdump.txt at 0x5f08799 for RSI to
+RBP. Assume writable separate output and readable prefix. Only the provider
+getter runs at +0x18. Its call precedes even the first byte load.
+
+For 88 80 80 80 80 00 the decoder returns zero without touching the
+precleared dword. No null branch intervenes. The target writes null at
+output+0, zero at +8 and 0x100 at +16 then sets EAX to one. None in the
+log represents null. Integers in the first slot are buffer-relative offsets.
+The two terminating controls distinguish a nonnull empty slice and a
+fifth byte whose upper contribution wraps out. Three instruction changes
+to initialization, tag displacement and return immediate were rejected.
+
+Both models agree on the two returning controls and raise ValueError for
+the continuation case. Main omits the callback event in 3/3 traces. The
+reviewed PR records it in 3/3 before callback entry, including the exception.
+This supports the event change independently of malformed input policy.
+No claim that normal upstream writers produce such input. No implementation,
+registry candidate or gate. Next establish whether the caller accepts a
+null empty result before proposing any model policy change.

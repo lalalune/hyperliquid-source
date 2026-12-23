@@ -429,3 +429,28 @@ pub fn checked_selected_fold(map: &WeightMap<'_>, keys: &mut KeyCursor<'_>) -> F
     }
     FoldOutcome::Complete { sum, consumed }
 }
+
+/// Compare the remaining selection with all live rows of the same map.
+/// Selection carry leaves the cursor just after the failing occurrence.
+/// The total always starts at the beginning, even on a resumed selection.
+#[must_use]
+pub fn selected_gate(map: &WeightMap<'_>, keys: &mut KeyCursor<'_>) -> bool {
+    let (status, basis) = match checked_selected_fold(map, keys) {
+        FoldOutcome::Complete { sum, .. } => (1, sum),
+        FoldOutcome::Overflow { wrapped_sum, .. } => (0, wrapped_sum),
+    };
+    match map {
+        WeightMap::Flat(view) => {
+            let rows = (0..view.count).map(|i| view.at(i).weight);
+            super::gate_rows(status, basis, rows)
+        }
+        WeightMap::Tree(view) => {
+            let mut walk = Walk::default();
+            let rows = core::iter::from_fn(|| {
+                let pos = walk.next(view.nodes, view.root)?;
+                Some(view.nodes[pos.node].entries[pos.index].weight)
+            });
+            super::gate_rows(status, basis, rows)
+        }
+    }
+}

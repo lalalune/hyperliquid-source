@@ -213,3 +213,39 @@ fn tzif_width_follows_position_and_syntax_follows_selected_version() {
     data[second + 20..second + 24].fill(255);
     assert!(TzifBlock::select(&data).is_none());
 }
+
+#[test]
+fn tzif_type_suffix_and_indicator_pairs() {
+    use node115_base::posix_recurrence::{TzifBlock, TzifType};
+    let mut data = vec![0; 44];
+    data[..4].copy_from_slice(b"TZif");
+    data[23] = 2;
+    data[27] = 2;
+    data[39] = 2;
+    data[43] = 5;
+    data.extend_from_slice(b"\xff\xff\xf1\xf0\x01\x01\0\0\0\0\0\x04xEST\0\x02\0\x01\x02");
+    let read = || TzifBlock::select(&data).unwrap();
+    let mut block = read();
+    let rows = block.local_types().unwrap();
+    assert_eq!(
+        rows[0],
+        TzifType {
+            offset: -3600,
+            daylight: true,
+            name: Some(b"EST")
+        }
+    );
+    assert_eq!(rows[1].name, None);
+    block.universal = &[1, 1];
+    assert!(block.local_types().is_none());
+    block.standard = &[];
+    assert!(block.local_types().is_none());
+    block.universal = &[];
+    block.names = b"xEST";
+    assert!(block.local_types().is_none());
+    block.names = b"xEST\0";
+    block.types = &[128, 0, 0, 0, 0, 0];
+    assert!(block.local_types().is_none());
+    block.types = &[0, 0, 0, 0, 2, 1];
+    assert!(block.local_types().is_none());
+}
