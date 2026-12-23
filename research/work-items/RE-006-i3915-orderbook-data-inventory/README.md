@@ -61,12 +61,13 @@ is a snapshot and later registry changes are counted on stderr only. Output: [co
 | Section and kind | Covered by a data window | Addresses |
 | --- | ---: | ---: |
 | `.rodata` constant or text | 874 | 1,671 |
-| `.data.rel.ro` vtable | 250 | 336 |
+| `.data.rel.ro` vtable | 259 | 336 |
 | `.data.rel.ro` pointer table | 204 | 210 |
 | `.data.rel.ro` panic `Location` | 145 | 172 |
 | `.data` other | 0 | 4 |
 
-Snapshot of 2026-12-23 (run 15), the numbers in the table above: 3 more vtables are covered, the
+Snapshot of 2026-12-23 (run 17), the numbers in the table above: 9 more vtables are covered, the `<Option<BookOrderKey> as Debug>` and `<Option<PriorityRate> as Debug>` vtables of RE-006-i3915-orderbook-expected-vtables (library code under foundation 281 -> 290); the other counts are unchanged.
+Earlier snapshot of 2026-12-23 (run 15): 3 more vtables are covered, the
 `VecDeque<Oid>` / `VecDeque<PriorityDequeEntry>` Debug vtables 0x642fdf8, 0x642fd78 and 0x64a38b8 of
 RE-006-i3915-orderbook-expected-vtables (library code under orderbook 32 -> 35); the other counts are unchanged.
 Earlier snapshot of 2026-12-23 (run 14): 7 more vtables (the `<Option<Cloid> as Debug>`

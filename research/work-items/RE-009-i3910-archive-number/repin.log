@@ -1,0 +1,18 @@
+$ bash research/work-items/RE-009-i3910-archive-number/build.sh z   (after 1a62119b61 changed src/node115-db/archive-block/index.rs; lookup.patch regenerated against it)
+$ python3 -B research/work-items/RE-009-i3910-archive-number/census.py work/number-z/run/objects
+Object FDE 480000006401000000000000110400000400000000420e10420e18420e20420e28410e30470ed00183068c058d048e038f020369030e30410e28420e20420e18420e10420e08410ed0010000
+exception table 0x1b2798 342fe533bd91891b69e5a53165b5de1ec83a37c6a0f1005b8dd4285ce18b3473
+0x1a17fb0 bytes 5436 raw 5115 unmasked 5104 FDE 0x109a7fc LSDA 92
+object 250950c46ae463e89a194563771b4cf48ee670a361c9f0b6f722af2c85301e95 target 8b74d63269b75b22e1ec7b6cc90c1b5363555d205e84fa6d9183ed6184277d3e
+fields 89/2/-4 a8/9/-4 c7/2/896 12e/9/-4 158/4/-4 1f0/2/968 299/4/-4 2e5/4/-4 4b2/9/-4 4d4/9/-4 5d5/4/-4 773/4/-4 7fa/9/-4 854/9/-4 898/9/-4 93b/9/-4 98c/9/-4 bf9/2/-4 cb4/2/-4 cdd/2/-4 d36/4/-4 e05/4/-4 e73/9/-4 e8c/4/-4 eae/2/-4 ec7/2/-4 ee6/2/-4 ef2/2/-4 eff/4/-4 faf/2/-4 fb6/2/-4 fc5/4/-4 fdd/2/-4 1013/4/-4 103e/9/-4 10c9/2/-4 10f9/4/-4 1128/4/-4 1196/2/-4 119d/2/-4 11ac/4/-4 11f6/2/-4 11fc/9/-4 120b/2/-4 122a/2/-4 1236/2/-4 1243/4/-4 12b9/2/-4 12e8/9/-4 13c0/2/-4 13da/2/-4 13f8/2/-4 1404/2/-4 1411/4/-4 142a/2/-4 1430/9/-4 1437/2/-4 143d/9/-4 1444/2/-4 144a/9/-4 1451/2/-4 1457/9/-4 1460/2/-4 1466/9/-4 146f/2/-4 1475/9/-4 147c/2/-4 1482/9/-4 148b/2/-4 1491/9/-4 149a/2/-4 14a0/9/-4 14a9/2/-4 14af/9/-4 14c0/4/-4 14d7/4/-4 14ea/4/-4 14fd/4/-4 1510/4/-4 1518/9/-4 152a/4/-4 1532/4/-4 1538/9/-4
+0x348e980 bytes 798 raw 758 unmasked 754 FDE 0xdd609c LSDA 0
+object 5c67556010353bb9ecb21622d5bdaa7ec69d4481c741cd810a8a24e3f0aa55fe target 2ba16eaf9f603bd90c33ca77d6d1b291b92c84a6ed0b475747a400310fdb950a
+fields 18/2/-4 53/4/-4 1af/4/-4 243/2/-4 27e/4/-4 298/4/-4 2cc/2/-4 2e2/9/-4 2f8/2/-4 304/2/-4 311/4/-4
+any_num table 0x78f3d0 33/33 EOF copy 0x64622f0
+RE-009 #3910 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2698b20..0x2698f31 902 -> 1041/1041, 897 outside relocations
+FDE 0x112bad8 LSDA 0x22caa0 80/80, transaction 950/950
+PASS 36 binding changes, 1041 bit flips, shifts, truncation and LSDA shift
+$ python3 -B research/work-items/RE-009-i3910-archive-number/census.py work/number-z/run/objects --write && git status --short research/work-items/RE-009-i3910-archive-number
+(census.json and bodies.bin unchanged)
+Before the repin, the old lookup.patch failed on the same tree: patching file index.rs / Hunk 2 FAILED at 87. / 1 out of 2 hunks FAILED

@@ -59,6 +59,16 @@ class RiskClearinghousePretty115Test(unittest.TestCase):
             for key in ("r", "n", "d", "k"):
                 self.assertIn(repr(key), " ".join(texts))
 
+    def test_book_writers_load_their_keys(self):
+        rows = [r for r in self.doc["records"] if r["start"] in (0x38ccce0, 0x38cd8c0)]
+        self.assertEqual(len(rows), 2)
+        for row, orders in zip(sorted(rows, key=lambda r: r["start"]), ("0x4217f90", "0x4218880")):
+            self.assertEqual(row["component"], "orderbook")
+            self.assertIn(orders, {x["resolved"] for x in row["relocations"]})
+            texts = " ".join(x.get("content") or "" for x in row["relocations"])
+            for key in ("halfs", "oid_to_key", "cloid_tracker", "bod", "asset", "last_trade_px", "total_sz"):
+                self.assertIn(repr(key), texts)
+
     def test_outcome_deployer_writers_load_their_keys(self):
         rows = [r for r in self.doc["records"] if r["start"] in (0x3c0ab30, 0x275af60, 0x4d7b7d0)]
         self.assertEqual(len(rows), 3)

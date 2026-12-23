@@ -1,0 +1,81 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x3f865a0",
+   "end": "0x3f86756",
+   "label": "<alloy_primitives::common::TxKind as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> [stand-in record type]",
+   "symbol": "^_RINvXs3_NtCs[0-9A-Za-z]+_10serde_core2deINtNtCs[0-9A-Za-z]+_4core6marker11PhantomDataNtNtCs[0-9A-Za-z]+_12tx_kind_json4wire6TxKindENtB6_15DeserializeSeed11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB2H_4read7StrReadEEB1n_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "bytes": 438,
+   "raw_equal": 422,
+   "fields": [
+    {
+     "offset": 233,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXCsfGL4IKlxXAL_18alt_evm_primitivesINtB3_10FixedBytesKj14_ENtNtCs1ZTBhrr4RhD_10serde_core2de11Deserialize11deserializeQINtNtCs6dQeVS7It5h_10serde_json2de12DeserializerNtNtB22_4read7StrReadEECs86YFBxRWYcU_12tx_kind_json",
+     "target": "0x3d41ee0"
+    },
+    {
+     "offset": 405,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs3_NtCs6dQeVS7It5h_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE5errorCs86YFBxRWYcU_12tx_kind_json.llvm.16195021101026149742",
+     "target": "0x3ef3450"
+    },
+    {
+     "offset": 428,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.3a93badc0934d5cefc2da449d1445639.80.llvm.16195021101026149742",
+     "target": "0x647dd08",
+     "object": {
+      "kind": "location",
+      "file": "/src/global-constants/vendor/serde_json-1.0.152/src/read.rs",
+      "line": 570,
+      "column": 9
+     },
+     "node_object": {
+      "kind": "location",
+      "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs",
+      "line": 570,
+      "column": 9
+     }
+    },
+    {
+     "offset": 434,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "target": "0x1681da0",
+     "slot": "0x64df520"
+    }
+   ],
+   "cfi": "410e10440e4083020300010e10410e08410e4002770e10410e08410e40",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "2561bfc67e82052ab63129f1ead4c376f69db502bd7337d166d9c9b2c929e740",
+   "body_sha256": "693c5edc19777aeb398dbadf722fb137f8ef0baf1adc1bff9f5f32493a61d545",
+   "dependency": "vendored-crates",
+   "source_offset": 0
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RINvXCsfGL4IKlxXAL_18alt_evm_primitivesINtB3_10FixedBytesKj14_ENtNtCs1ZTBhrr4RhD_10serde_core2de11Deserialize11deserializeQINtNtCs6dQeVS7It5h_10serde_json2de12DeserializerNtNtB22_4read7StrReadEECs86YFBxRWYcU_12tx_kind_json",
+   "target": "0x3d41ee0",
+   "basis": "different body: 1514 bytes built, 1650 in the node"
+  },
+  {
+   "symbol": "_RNvMs3_NtCs6dQeVS7It5h_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE5errorCs86YFBxRWYcU_12tx_kind_json.llvm.16195021101026149742",
+   "target": "0x3ef3450",
+   "basis": "different body: 207 bytes built, 71 in the node"
+  },
+  {
+   "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+   "target": "0x1681da0",
+   "basis": "equal body"
+  }
+ ]
+}

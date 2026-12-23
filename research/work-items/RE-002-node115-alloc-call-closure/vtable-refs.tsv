@@ -54,11 +54,12 @@ start	size	kind	equal	owners	alloc_slots	alloc_functions
 0x6431d20	48	Rust vtable	0	rust-alloc+vendored-crates	1	0x25f7d80
 0x6432770	48	Rust vtable	0	(uncompared function)	1	0x2a916a0
 0x6432fd0	48	Rust vtable	0	rust-alloc+vendored-crates	1	0x25f7d60
+0x6433038	64	Rust vtable	0	(uncompared function)	1	0x25ebd70
 0x6433078	48	Rust vtable	48	action-wire+vendored-crates	2	0x2505e70,0x2dd34d0
 0x64335b0	32	Rust vtable	0	orderbook	1	0x2320620
 0x6433d78	32	Rust vtable	32	rust-alloc	1	0x2320490
 0x64375c0	32	Rust vtable	0	vendored-crates	1	0x262d990
-0x643dfb0	40	Rust vtable	0	abci	1	0x2931060
+0x6443ed8	64	Rust vtable	0	(uncompared function)	1	0x25ebd70
 0x6444528	32	Rust vtable	0	vendored-crates	1	0x2cd6910
 0x6444548	88	Rust vtable	0	vendored-crates	2	0x2cd68d0,0x2cd6910
 0x6444cd8	48	function pointer table	0	vendored-crates	1	0x2a01970
@@ -76,7 +77,6 @@ start	size	kind	equal	owners	alloc_slots	alloc_functions
 0x6450488	48	Rust vtable	0	(uncompared function)	1	0x2cfe4c0
 0x64504b8	48	Rust vtable	0	(uncompared function)	1	0x2cfe450
 0x64512e0	48	Rust vtable	48	(uncompared function)+rust-alloc+vendored-crates	2	0x2cef940,0x2dd34d0
-0x6451578	40	Rust vtable	0	abci	1	0x2de0e60
 0x6452720	32	Rust vtable	0	(uncompared function)	1	0x2cefcd0
 0x6452840	32	Rust vtable	0	orderbook	1	0x2320620
 0x6457020	48	Rust vtable	48	rust-alloc+vendored-crates	1	0x2e6cc00
@@ -96,14 +96,9 @@ start	size	kind	equal	owners	alloc_slots	alloc_functions
 0x6474308	40	Rust vtable	0	abci	1	0x3cf04f0
 0x6475a48	40	Rust vtable	0	(uncompared function)+abci	1	0x3d13400
 0x6476b78	48	Rust vtable	0	(uncompared function)+action-wire	1	0x3b82cb0
-0x6476d00	40	Rust vtable	0	abci	1	0x3cf5c30
 0x64778b8	40	Rust vtable	0	abci	1	0x3d13630
 0x6477980	40	Rust vtable	0	abci	1	0x3d0f0f0
-0x6477e30	40	Rust vtable	0	abci	1	0x3cf6380
-0x6478468	40	Rust vtable	0	(uncompared function)	1	0x3cedd80
 0x6478e80	40	Rust vtable	0	(uncompared function)	1	0x3ceea50
-0x6478f20	40	Rust vtable	0	(uncompared function)	1	0x3cf0030
-0x6479510	40	Rust vtable	0	(uncompared function)	1	0x3d16220
 0x6482068	48	Rust vtable	48	rust-alloc+rust-std	1	0x41c6cb0
 0x64820f8	48	Rust vtable	0	(uncompared function)+assets+vendored-crates	1	0x41258d0
 0x64826c8	32	Rust vtable	32	rust-alloc	1	0x3d9eb60
@@ -120,8 +115,6 @@ start	size	kind	equal	owners	alloc_slots	alloc_functions
 0x648ecd8	40	Rust vtable	0	abci	1	0x45360e0
 0x648f598	48	Rust vtable	0	(uncompared function)+rust-alloc+vendored-crates	1	0x46e7e10
 0x6491558	40	Rust vtable	0	abci	1	0x46eecf0
-0x6493278	40	Rust vtable	0	abci	1	0x46ed410
-0x64934a8	40	Rust vtable	0	abci	1	0x46ed2a0
 0x6493700	48	Rust vtable	48	(uncompared function)+action-wire+vendored-crates	1	0x4592d30
 0x6494050	40	Rust vtable	0	abci	1	0x46eeae0
 0x64948b8	48	Rust vtable	0	vendored-crates	2	0x473c660,0x474c630
@@ -139,7 +132,6 @@ start	size	kind	equal	owners	alloc_slots	alloc_functions
 0x64968a0	88	Rust vtable	0	vendored-crates	2	0x4775fa0,0x4775fe0
 0x6496c30	48	Rust vtable	0	rust-alloc+vendored-crates	1	0x4779220
 0x649a2d8	48	Rust vtable	48	(uncompared function)+vendored-crates	1	0x4788150
-0x649c880	40	Rust vtable	0	abci	1	0x4deca90
 0x649daa0	48	Rust vtable	0	(uncompared function)+action-wire+foundation+storage	1	0x4e184e0
 0x649ddb8	32	Rust vtable	0	vendored-crates	1	0x581fe80
 0x649ddd8	88	Rust vtable	0	vendored-crates	2	0x581f810,0x581fe80
@@ -152,7 +144,6 @@ start	size	kind	equal	owners	alloc_slots	alloc_functions
 0x64a1a60	32	Rust vtable	0	orderbook	1	0x5b3e540
 0x64a3818	32	Rust vtable	0	orderbook	1	0x5b3e540
 0x64a46e0	48	Rust vtable	0	(uncompared function)+vendored-crates	1	0x526e1a0
-0x64a6278	40	Rust vtable	0	abci	1	0x53da900
 0x64a8250	40	Rust vtable	0	(uncompared function)	1	0x5640600
 0x64aa818	48	Rust vtable	0	(uncompared function)+node-runtime	1	0x543c370
 0x64ab1b0	32	Rust vtable	0	node-runtime	1	0x543c630

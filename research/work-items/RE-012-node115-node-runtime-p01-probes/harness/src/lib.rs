@@ -268,3 +268,148 @@ pub mod i419 {
     #[inline(never)]
     pub fn keep() -> usize { pin::<S>() ^ pin::<T>() ^ pin::<Unw<419, 35>>() ^ black_box(collect as fn(BTreeMap<u64, u64>) -> Vec<(u64, u64)>) as usize }
 }
+/// 0x2a9f4a0: drop glue of an async fn future (state byte +0x1aca, one suspend point). Probe m788.
+pub mod m788 {
+    use std::hint::black_box;
+    use std::collections::BTreeMap;
+    use super::a280::Unw;
+    #[repr(u32)]
+    pub enum X { A([u64; 28]), B(Unw<7887, 26>), C }
+    pub struct Rd(pub [u64; 36]);
+    impl std::future::Future for Rd {
+        type Output = ();
+        fn poll(self: std::pin::Pin<&mut Self>, _: &mut std::task::Context<'_>) -> std::task::Poll<()> {
+            if black_box(false) { std::task::Poll::Ready(()) } else { std::task::Poll::Pending }
+        }
+    }
+    pub async fn f(p0: Unw<7880, 377>, q1: Unw<7881, 2>, q2: Unw<7882, 2>, q3: Unw<7883, 2>, q4: Unw<7884, 2>, q5: Unw<7885, 2>, q6: Unw<7886, 2>, r: u64) {
+        let m: Option<BTreeMap<u64, u64>> = black_box(None);
+        let k: [u64; 7] = black_box([0; 7]);
+        let b: Box<X> = black_box(Box::new(X::C));
+        let a: Box<X> = black_box(Box::new(X::C));
+        let z: u16 = black_box(0);
+        Rd(black_box([0; 36])).await;
+        black_box((&p0, &q1, &q2, &q3, &q4, &q5, &q6, &r, &m, &k, &b, &a, z));
+    }
+    fn pin<T>() -> usize { black_box(std::ptr::drop_in_place::<T> as *const () as usize) }
+    fn glue<A, B, C, D, E, G, H, I, F>(_: fn(A, B, C, D, E, G, H, I) -> F) -> usize { pin::<F>() }
+    #[inline(never)]
+    pub fn keep() -> usize { glue(f) ^ pin::<Unw<7887, 26>>() ^ pin::<Unw<7880, 377>>() ^ pin::<Unw<7881, 2>>() ^ pin::<Unw<7882, 2>>() ^ pin::<Unw<7883, 2>>() ^ pin::<Unw<7884, 2>>() ^ pin::<Unw<7885, 2>>() ^ pin::<Unw<7886, 2>>() ^ pin::<BTreeMap<u64, u64>>() }
+}
+/// 0x2ac67f0 / 0x2ca8ff0: drop glue of an async fn future (state byte +0x52d, two suspend points). Probe k1058.
+pub mod k1058 {
+    use std::hint::black_box;
+    use std::sync::Arc;
+    use super::a280::{leaf, unw, Unw};
+    use dep::{P0, P1, P2, P3, P4, P5, P6};
+    pub struct Rd(pub [u64; 4]);
+    impl std::future::Future for Rd {
+        type Output = ();
+        fn poll(self: std::pin::Pin<&mut Self>, _: &mut std::task::Context<'_>) -> std::task::Poll<()> {
+            if black_box(false) { std::task::Poll::Ready(()) } else { std::task::Poll::Pending }
+        }
+    }
+    pub struct Nd(pub [u64; 2]);
+    pub struct Big(pub Unw<7901, 20>, pub Unw<7909, 30>, pub Vec<Unw<7910, 4>>);
+    pub struct S { pub x: std::num::NonZeroU64, pub a: Arc<P3>, pub s: String }
+    pub async fn g(a: Unw<7902, 84>) {
+        black_box(a);
+        let w: u64 = black_box(0);
+        leaf::<7903, 343>().await;
+        black_box(w);
+    }
+    fn arc<T>(t: T) -> Arc<T> { black_box(Arc::new(t)) }
+    pub async fn f(x: std::time::Duration, mut p: Arc<P0>, mut q: Arc<P1>, n: u32, b: bool) {
+        black_box((x, n, b));
+        let c = arc(P2([0; 4]));
+        if black_box(false) { drop(q); }
+        if black_box(false) { drop(p); }
+        let e: bool = black_box(false);
+        q = arc(P1([0; 4]));
+        p = arc(P0([0; 4]));
+        if black_box(false) { drop(q); }
+        if black_box(false) { drop(p); }
+        let z = Nd(black_box([0; 2]));
+        Box::pin(leaf::<7904, 553>()).await;
+        let bx: Box<Big> = black_box(Box::new(Big(unw(), unw(), Vec::new())));
+        let o: Option<S> = black_box(None);
+        let hf = arc(P0([0; 4]));
+        let t68 = unw::<7905, 2>();
+        let he = arc(P0([0; 4]));
+        let a88 = arc(P4([0; 4]));
+        let d90: [u64; 41] = black_box([0; 41]);
+        let hd = arc(P0([0; 4]));
+        let hc = arc(P0([0; 4]));
+        let a1d8 = arc(P5([0; 4]));
+        let t1e0 = unw::<7906, 90>();
+        let hb = arc(P0([0; 4]));
+        let ha = arc(P0([0; 4]));
+        let a4c0 = arc(P6([0; 4]));
+        let t4c8 = unw::<7907, 3>();
+        let t4f0 = unw::<7908, 5>();
+        black_box(z);
+        let fut = g(unw());
+        if black_box(true) {
+            drop((ha, hb, hc, hd, he, hf));
+            fut.await;
+            black_box(e);
+            black_box((&c, &bx, &o, &t68, &a88, &d90, &a1d8, &t1e0, &a4c0, &t4c8, &t4f0));
+            if black_box(false) { black_box((bx, t68, a88, a1d8, t1e0, a4c0, t4f0)); }
+        }
+    }
+    fn pin<T>() -> usize { black_box(std::ptr::drop_in_place::<T> as *const () as usize) }
+    fn glue<A, B, C, D, E, F>(_: fn(A, B, C, D, E) -> F) -> usize { pin::<F>() }
+    #[inline(never)]
+    pub fn keep() -> usize { glue(f) ^ pin::<Unw<7901, 20>>() ^ pin::<Unw<7909, 30>>() ^ pin::<Unw<7910, 4>>() ^ pin::<Unw<7902, 84>>() ^ pin::<Unw<7905, 2>>() ^ pin::<Unw<7906, 90>>() ^ pin::<Unw<7907, 3>>() ^ pin::<Unw<7908, 5>>() ^ pin::<super::a280::Leaf<7903, 343>>() ^ pin::<super::a280::Leaf<7904, 553>>() ^ pin::<S>() }
+}
+/// 0x2a973a0 / 0x2c85400: drop glue of an async fn future (state byte +0x21, three suspend points). Probe y913.
+pub mod y913 {
+    use std::hint::black_box;
+    use std::sync::Arc;
+    use super::a280::{leaf, unw};
+    use super::g438::Jh;
+    use super::k1058::{Big, S};
+    use dep::{P0, P1};
+    #[inline(never)]
+    pub fn sp(k: usize) -> Jh { black_box(k); unsafe { std::mem::transmute::<usize, Jh>(black_box(8usize)) } }
+    pub async fn inner(s: String) {
+        black_box(s);
+        let z: [u64; 4] = black_box([0; 4]);
+        sp(1).await;
+        black_box(z);
+    }
+    pub async fn w(k: u64, j: u64) {
+        black_box((k, j));
+        inner(black_box(String::new())).await;
+    }
+    pub async fn f1(p: Arc<P0>, q: Arc<P1>) {
+        leaf::<7911, 540>().await;
+        black_box((&p, &q));
+    }
+    pub async fn y(x: std::time::Duration, p: Arc<P0>, q: Arc<P1>, b: bool) {
+        black_box((x, b));
+        {
+            let m: u64 = black_box(0);
+            let bx: Box<Big> = black_box(Box::new(Big(unw(), unw(), Vec::new())));
+            let v1: String = black_box(String::new());
+            let v2: String = black_box(String::new());
+            let v3: String = black_box(String::new());
+            w(0, 0).await;
+            black_box((&m, &bx, &v1, &v2, &v3));
+        }
+        f1(p, q).await;
+        {
+            let bx2: Box<Big> = black_box(Box::new(Big(unw(), unw(), Vec::new())));
+            let o: Option<S> = black_box(None);
+            let v4: String = black_box(String::new());
+            let v5: String = black_box(String::new());
+            w(1, 1).await;
+            black_box((&bx2, &o, &v4, &v5));
+        }
+    }
+    fn pin<T>() -> usize { black_box(std::ptr::drop_in_place::<T> as *const () as usize) }
+    fn glue<A, B, C, D, F>(_: fn(A, B, C, D) -> F) -> usize { pin::<F>() }
+    fn gl2<A, B, F>(_: fn(A, B) -> F) -> usize { pin::<F>() }
+    #[inline(never)]
+    pub fn keep() -> usize { glue(y) ^ gl2(f1) ^ pin::<S>() ^ pin::<super::a280::Leaf<7911, 540>>() }
+}

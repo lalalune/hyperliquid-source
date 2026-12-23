@@ -28,7 +28,8 @@ Inferred / unknown
 - Row208 is a layout-equivalent representative: the binary does not name the row type, so field names and the
   plain-data fields are ours. Only the offsets and the drop behaviour of the two heap fields are pinned.
 - The callers sit in exchange, staking and risk code; the function is the rustc/alloc generic, so it is registered
-  as component foundation with dependency rust-core.
+  as component foundation with dependency rust-alloc (2026-12-23 owner fix: the compiled symbol is
+  alloc::vec::Vec::dedup_by, an item defined in alloc; it was tagged rust-core before).
 - The six 346-B from_iter callers (shape cb4d78b704) are NOT in this packet: this harness gives 333 B (cdylib) or
   340 B (rlib); #115 keeps two separate _Unwind_Resume tails where both builds merge them.
 
