@@ -16,6 +16,7 @@ PACKETS = {
     "RE-004-i3908-p02i-perp-scale": (1, 854, 806),
     "RE-004-i3908-p02k-balance-event": (1, 640, 608),
     "RE-004-i3908-p02l-journal-writer": (1, 917, 821),
+    "RE-004-i3908-p02n-history-window": (2, 2308, 2158),
 }
 
 
