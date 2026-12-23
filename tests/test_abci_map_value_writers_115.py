@@ -28,7 +28,8 @@ class MapValueWriters(unittest.TestCase):
         for r in data["records"]:
             start, end = r["start"], r["end"]
             w, = [w for w in windows if w["target"] == "node115" and w["start"] < end and w["end"] > start]
-            self.assertEqual((w["start"], w["end"], w["component"]), (start, end, "abci"))
+            owner = "fees" if start == 0x4daa060 else "abci"   # FeeTracker.code_to_referrer: moved by abci_moves.py
+            self.assertEqual((w["start"], w["end"], w["component"]), (start, end, owner))
             pos = start - text["address"] + text["offset"]
             native = node[pos:pos + end-start]
             off = r["source_offset"]
