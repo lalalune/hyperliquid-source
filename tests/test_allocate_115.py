@@ -231,6 +231,47 @@ def test_native_width_exactness():
     assert alloc.global_locked is False
 
 
+def test_post_callee_snapshot_refresh():
+    # Global slow arm (0x5f11e39..0x5f11dd8): snapshots +0x958/+0x960/+0x968
+    # must reload member fields +0x930/+0x940/+0x918 AFTER slow_allocate() returns.
+    alloc = Allocator(field40=0, shift=0, shards=[Shard(0, 0)])
+    alloc.cur_remaining = 5
+    alloc.member_940 = 10
+    alloc.member_counter = 20
+
+    def slow_mutate(size):
+        alloc.cur_remaining = 4096
+        alloc.member_940 = 99
+        alloc.member_counter = 77
+        return 0x20000
+
+    alloc.slow_allocate = slow_mutate
+    assert alloc.allocate(16, cpuid=0) == 0x20000
+    assert (alloc.snap_remaining, alloc.snap_940,
+            alloc.snap_counter) == (4096, 99, 77)
+    assert alloc.global_locked is False
+
+    # Shard grow arm (0x5f11f0e..0x5f11f3a): snapshots +0x958/+0x960/+0x968
+    # must reload member fields +0x930/+0x940/+0x918 AFTER arena_allocate() returns.
+    alloc2 = Allocator(field40=400, shift=0, shards=[Shard(0x1000, 4)])
+    alloc2.snap_remaining = 0
+    alloc2.cur_remaining = 11
+    alloc2.member_940 = 22
+    alloc2.member_counter = 33
+
+    def arena_mutate(size):
+        alloc2.cur_remaining = 8192
+        alloc2.member_940 = 555
+        alloc2.member_counter = 666
+        return 0x30000
+
+    alloc2.arena_allocate = arena_mutate
+    assert alloc2.allocate(16, cpuid=0) == 0x30000
+    assert (alloc2.snap_remaining, alloc2.snap_940,
+            alloc2.snap_counter) == (8192, 555, 666)
+    assert alloc2.global_locked is False
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

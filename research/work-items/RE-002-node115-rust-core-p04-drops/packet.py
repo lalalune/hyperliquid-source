@@ -53,8 +53,10 @@ NAMES = {0x29dff80: "<&mut cloned::clone_try_fold<Row, (), ControlFlow<NeverShor
          "<VecDeque<Row> as Clone>::clone (0x24eca10), Row of 0x38 bytes",
          0x2ac4d80: "drop_in_place of a three-level nested async fn future (one caller, 0x2adcda1; harness/src/bin/fut.rs)",
          0x2ac4e20: "drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs)",
-         0x2ca8240: "drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs)"}
-FIRST_PARTY = {0x2ac4d80: "node-runtime", 0x2ac4e20: "node-runtime", 0x2ca8240: "node-runtime"}  # first-party future glue: owning component, no dependency tag
+         0x2ca8240: "drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs)",
+         0x2a97d80: "drop_in_place of a 0x2b0-byte state struct (layout stand-ins): a k256 SigningKey, three BTreeSets of 20-byte keys, three Arcs and five out-of-line fields (harness/src/bin/cons.rs)",
+         0x2c86020: "drop_in_place of a 0x2b0-byte state struct (layout stand-ins): a k256 SigningKey, three BTreeSets of 20-byte keys, three Arcs and five out-of-line fields (harness/src/bin/cons.rs)"}
+FIRST_PARTY = {0x2ac4d80: "node-runtime", 0x2ac4e20: "node-runtime", 0x2ca8240: "node-runtime", 0x2a97d80: "node-runtime", 0x2c86020: "node-runtime"}  # first-party future glue: owning component, no dependency tag
 
 
 def label(d):

@@ -1,0 +1,72 @@
+{
+ "objects": "trading_state_encoders_one-*.rcgu.o",
+ "vendor_root": "/home/ubuntu/hl/code_Mainnet/z_vendor/",
+ "remap": {
+  "src/node-runtime/vendor/serde_json-1.0.154": "serde_json"
+ },
+ "controls": [
+  {
+   "why": "k and c skipped through is_default instead of Option::is_none",
+   "file": "l/src/trackers.rs",
+   "old": "    #[serde(skip_serializing_if = \"Option::is_none\")]\n    pub k: Option<bool>,\n    #[serde(skip_serializing_if = \"Option::is_none\")]\n    pub c: Option<bool>,",
+   "new": "    #[serde(skip_serializing_if = \"is_default\")]\n    pub k: Option<bool>,\n    #[serde(skip_serializing_if = \"is_default\")]\n    pub c: Option<bool>,",
+   "min_lost": 3
+  },
+  {
+   "why": "every field skipped through is_default, as in RE-002-node115-trading-state-encoders",
+   "file": "l/src/trackers.rs",
+   "old": "    pub m: Option<votes::ReferenceOracleMode>,\n    pub n: Option<usize>,\n    pub r: Option<f64>,\n    #[serde(skip_serializing_if = \"Option::is_none\")]\n    pub k: Option<bool>,\n    #[serde(skip_serializing_if = \"Option::is_none\")]\n    pub c: Option<bool>,",
+   "new": "    #[serde(skip_serializing_if = \"is_default\")]\n    pub m: Option<votes::ReferenceOracleMode>,\n    #[serde(skip_serializing_if = \"is_default\")]\n    pub n: Option<usize>,\n    #[serde(skip_serializing_if = \"is_default\")]\n    pub r: Option<f64>,\n    #[serde(skip_serializing_if = \"is_default\")]\n    pub k: Option<bool>,\n    #[serde(skip_serializing_if = \"is_default\")]\n    pub c: Option<bool>,",
+   "min_lost": 3
+  },
+  {
+   "why": "c not skipped",
+   "file": "l/src/trackers.rs",
+   "old": "    #[serde(skip_serializing_if = \"Option::is_none\")]\n    pub c: Option<bool>,",
+   "new": "    pub c: Option<bool>,",
+   "min_lost": 3
+  },
+  {
+   "why": "codegen at opt-level 2",
+   "file": "Cargo.toml",
+   "old": "opt-level = 3",
+   "new": "opt-level = 2",
+   "min_lost": 3
+  }
+ ],
+ "targets": [
+  {
+   "start": "0x2753090",
+   "size": 415,
+   "symbol": "ReferenceOracleConfigChange",
+   "component": "risk",
+   "label": "ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x2753090)",
+   "context": "only caller: pretty collect_seq writer 0x2533cd0 (registered) over the ReferenceOracleKey -> ReferenceOracleConfigChange map",
+   "call_sites": [
+    "0x2534088"
+   ]
+  },
+  {
+   "start": "0x4209210",
+   "size": 415,
+   "symbol": "ReferenceOracleConfigChange",
+   "component": "risk",
+   "label": "ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x4209210)",
+   "context": "only caller: pretty collect_seq writer 0x45f2f30 (registered) over the ReferenceOracleKey -> ReferenceOracleConfigChange map",
+   "call_sites": [
+    "0x45f32fd"
+   ]
+  },
+  {
+   "start": "0x4d74500",
+   "size": 415,
+   "symbol": "ReferenceOracleConfigChange",
+   "component": "risk",
+   "label": "ReferenceOracleConfigChange{m, n, r, k and c skipped when None}::serialize (serde_json Serializer<&mut Vec<u8>, PrettyFormatter>) (0x4d74500)",
+   "context": "only caller: pretty collect_seq writer 0x503d570 (registered) over the ReferenceOracleKey -> ReferenceOracleConfigChange map",
+   "call_sites": [
+    "0x503d928"
+   ]
+  }
+ ]
+}
