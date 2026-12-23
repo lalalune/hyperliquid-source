@@ -1,0 +1,392 @@
+{
+ "shard": "research/byte-windows/harness-units.json",
+ "targets": [
+  {
+   "start": "0x159b470",
+   "label": "serde_core::ser::Serializer::collect_str",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "vecf2/app-b86b01ea22601c20.app.b2609773db3acbd3-cgu.0.rcgu.o",
+   "symbol": "_ZN10serde_core3ser10Serializer11collect_str17h3d8341058bc75c9dE"
+  },
+  {
+   "start": "0x173da70",
+   "label": "serde_core::ser::SerializeMap::serialize_entry",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "legtx8/ev-657de409eb59b474.ev.673d80028162ec3-cgu.6.rcgu.o",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hd743600b5c5c9f9bE"
+  },
+  {
+   "start": "0x173e090",
+   "label": "serde_core::ser::SerializeMap::serialize_entry",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "legtx8/ev-657de409eb59b474.ev.673d80028162ec3-cgu.6.rcgu.o",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h606ea586bfaddca0E"
+  },
+  {
+   "start": "0x173eb20",
+   "label": "serde_json::raw::to_raw_value",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "legtx8/ev-657de409eb59b474.ev.673d80028162ec3-cgu.6.rcgu.o",
+   "symbol": "_ZN10serde_json3raw12to_raw_value17hb0457d20fc93ebb3E"
+  },
+  {
+   "start": "0x1849e30",
+   "label": "<serde_core::de::impls::<impl serde_core::de::Deserialize for alloc::collections::btree::set::BTreeSet<T>>::deserialize::SeqVisitor<T> as serde_core::de::Visitor>::visit_seq",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "locus8/map_rows_bin-9b7922866931a38c.map_rows-d8803eea68ba3e20.map_rows.877f8ba6ebb11324-cgu.0.rcgu.o.rcgu.o",
+   "symbol": "_ZN207_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..collections..btree..set..BTreeSet$LT$T$GT$$GT$..deserialize..SeqVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h5a4be199aa44e1d1E"
+  },
+  {
+   "start": "0x1e39250",
+   "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_seq",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "locus8/map_rows_bin-9b7922866931a38c.map_rows-d8803eea68ba3e20.map_rows.877f8ba6ebb11324-cgu.2.rcgu.o.rcgu.o",
+   "symbol": "_ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq17ha10f774f09821fe2E",
+   "other_lines": [
+    [
+     1007,
+     597,
+     570
+    ]
+   ]
+  },
+  {
+   "start": "0x22db990",
+   "label": "alloy_consensus::block::header::_::<impl serde_core::ser::Serialize for alloy_consensus::block::header::Header>::serialize",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "srv2/evm_rpc_api-bd93f5089c9bddbc.evm_rpc_api-7cb706283bf1a174.evm_rpc_api.20e5fb48ae68840c-cgu.1.rcgu.o.rcgu.o",
+   "symbol": "_ZN15alloy_consensus5block6header1_95_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_consensus..block..header..Header$GT$9serialize17h41c9f82f6b744848E"
+  },
+  {
+   "start": "0x22fd5f0",
+   "label": "core::ptr::drop_in_place<jsonrpsee_types::response::Response<alloc::vec::Vec<alloy_rpc_types_eth::log::Log>>>",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "srv2/evm_rpc_api-bd93f5089c9bddbc.evm_rpc_api-7cb706283bf1a174.evm_rpc_api.20e5fb48ae68840c-cgu.0.rcgu.o.rcgu.o",
+   "symbol": "_ZN4core3ptr116drop_in_place$LT$jsonrpsee_types..response..Response$LT$alloc..vec..Vec$LT$alloy_rpc_types_eth..log..Log$GT$$GT$$GT$17he8e8df6983f75c65E"
+  },
+  {
+   "start": "0x22fdfe0",
+   "label": "core::ptr::drop_in_place<jsonrpsee_types::response::ResponsePayload<alloc::vec::Vec<alloy_rpc_types_eth::log::Log>>>",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "srv2/evm_rpc_api-bd93f5089c9bddbc.evm_rpc_api-7cb706283bf1a174.evm_rpc_api.20e5fb48ae68840c-cgu.0.rcgu.o.rcgu.o",
+   "symbol": "_ZN4core3ptr123drop_in_place$LT$jsonrpsee_types..response..ResponsePayload$LT$alloc..vec..Vec$LT$alloy_rpc_types_eth..log..Log$GT$$GT$$GT$17h06648ddd62ca39b6E"
+  },
+  {
+   "start": "0x22fe3b0",
+   "label": "core::ptr::drop_in_place<jsonrpsee_types::response::Response<core::option::Option<alloy_rpc_types_eth::block::Block>>>",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "srv2/evm_rpc_api-bd93f5089c9bddbc.evm_rpc_api-7cb706283bf1a174.evm_rpc_api.20e5fb48ae68840c-cgu.0.rcgu.o.rcgu.o",
+   "symbol": "_ZN4core3ptr125drop_in_place$LT$jsonrpsee_types..response..Response$LT$core..option..Option$LT$alloy_rpc_types_eth..block..Block$GT$$GT$$GT$17hfb8ce29ad2b6a2fdE"
+  },
+  {
+   "start": "0x22ff670",
+   "label": "core::ptr::drop_in_place<jsonrpsee_types::response::ResponsePayload<core::option::Option<alloy_rpc_types_eth::block::Block>>>",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "srv2/evm_rpc_api-bd93f5089c9bddbc.evm_rpc_api-7cb706283bf1a174.evm_rpc_api.20e5fb48ae68840c-cgu.0.rcgu.o.rcgu.o",
+   "symbol": "_ZN4core3ptr132drop_in_place$LT$jsonrpsee_types..response..ResponsePayload$LT$core..option..Option$LT$alloy_rpc_types_eth..block..Block$GT$$GT$$GT$17h181b1503bb704539E"
+  },
+  {
+   "start": "0x2300870",
+   "label": "core::ptr::drop_in_place<jsonrpsee_types::response::Response<core::option::Option<alloy_rpc_types_eth::transaction::Transaction>>>",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "srv2/evm_rpc_api-bd93f5089c9bddbc.evm_rpc_api-7cb706283bf1a174.evm_rpc_api.20e5fb48ae68840c-cgu.0.rcgu.o.rcgu.o",
+   "symbol": "_ZN4core3ptr137drop_in_place$LT$jsonrpsee_types..response..Response$LT$core..option..Option$LT$alloy_rpc_types_eth..transaction..Transaction$GT$$GT$$GT$17h68e3188a09ceef09E"
+  },
+  {
+   "start": "0x23016a0",
+   "label": "core::ptr::drop_in_place<jsonrpsee_types::response::ResponsePayload<core::option::Option<alloy_rpc_types_eth::transaction::Transaction>>>",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "srv2/evm_rpc_api-bd93f5089c9bddbc.evm_rpc_api-7cb706283bf1a174.evm_rpc_api.20e5fb48ae68840c-cgu.0.rcgu.o.rcgu.o",
+   "symbol": "_ZN4core3ptr144drop_in_place$LT$jsonrpsee_types..response..ResponsePayload$LT$core..option..Option$LT$alloy_rpc_types_eth..transaction..Transaction$GT$$GT$$GT$17hbe9c76d84424c1f6E"
+  },
+  {
+   "start": "0x23026a0",
+   "label": "core::ptr::drop_in_place<jsonrpsee_types::response::Response<core::option::Option<alloy_rpc_types_eth::transaction::receipt::TransactionReceipt>>>",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "srv2/evm_rpc_api-bd93f5089c9bddbc.evm_rpc_api-7cb706283bf1a174.evm_rpc_api.20e5fb48ae68840c-cgu.0.rcgu.o.rcgu.o",
+   "symbol": "_ZN4core3ptr153drop_in_place$LT$jsonrpsee_types..response..Response$LT$core..option..Option$LT$alloy_rpc_types_eth..transaction..receipt..TransactionReceipt$GT$$GT$$GT$17he6757132bc2ee609E"
+  },
+  {
+   "start": "0x2303530",
+   "label": "core::ptr::drop_in_place<jsonrpsee_types::response::Response<core::option::Option<alloc::vec::Vec<alloy_rpc_types_eth::transaction::Transaction>>>>",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "srv2/evm_rpc_api-bd93f5089c9bddbc.evm_rpc_api-7cb706283bf1a174.evm_rpc_api.20e5fb48ae68840c-cgu.0.rcgu.o.rcgu.o",
+   "symbol": "_ZN4core3ptr160drop_in_place$LT$jsonrpsee_types..response..Response$LT$core..option..Option$LT$alloc..vec..Vec$LT$alloy_rpc_types_eth..transaction..Transaction$GT$$GT$$GT$$GT$17h3657d4d630c5f919E"
+  },
+  {
+   "start": "0x2303630",
+   "label": "core::ptr::drop_in_place<jsonrpsee_types::response::ResponsePayload<core::option::Option<alloy_rpc_types_eth::transaction::receipt::TransactionReceipt>>>",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "srv2/evm_rpc_api-bd93f5089c9bddbc.evm_rpc_api-7cb706283bf1a174.evm_rpc_api.20e5fb48ae68840c-cgu.0.rcgu.o.rcgu.o",
+   "symbol": "_ZN4core3ptr160drop_in_place$LT$jsonrpsee_types..response..ResponsePayload$LT$core..option..Option$LT$alloy_rpc_types_eth..transaction..receipt..TransactionReceipt$GT$$GT$$GT$17h25e8b0e672e90c08E"
+  },
+  {
+   "start": "0x2304060",
+   "label": "core::ptr::drop_in_place<jsonrpsee_types::response::ResponsePayload<core::option::Option<alloc::vec::Vec<alloy_rpc_types_eth::transaction::Transaction>>>>",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "srv2/evm_rpc_api-bd93f5089c9bddbc.evm_rpc_api-7cb706283bf1a174.evm_rpc_api.20e5fb48ae68840c-cgu.0.rcgu.o.rcgu.o",
+   "symbol": "_ZN4core3ptr167drop_in_place$LT$jsonrpsee_types..response..ResponsePayload$LT$core..option..Option$LT$alloc..vec..Vec$LT$alloy_rpc_types_eth..transaction..Transaction$GT$$GT$$GT$$GT$17h24074e7634cb443bE"
+  },
+  {
+   "start": "0x2304740",
+   "label": "core::ptr::drop_in_place<jsonrpsee_types::response::Response<core::option::Option<alloc::vec::Vec<alloy_rpc_types_eth::transaction::Transaction>>>>",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "srv2/evm_rpc_api-bd93f5089c9bddbc.evm_rpc_api-7cb706283bf1a174.evm_rpc_api.20e5fb48ae68840c-cgu.0.rcgu.o.rcgu.o",
+   "symbol": "_ZN4core3ptr160drop_in_place$LT$jsonrpsee_types..response..Response$LT$core..option..Option$LT$alloc..vec..Vec$LT$alloy_rpc_types_eth..transaction..Transaction$GT$$GT$$GT$$GT$17h3657d4d630c5f919E"
+  },
+  {
+   "start": "0x2304c90",
+   "label": "core::ptr::drop_in_place<jsonrpsee_types::response::ResponsePayload<core::option::Option<alloc::vec::Vec<alloy_rpc_types_eth::transaction::Transaction>>>>",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "srv2/evm_rpc_api-bd93f5089c9bddbc.evm_rpc_api-7cb706283bf1a174.evm_rpc_api.20e5fb48ae68840c-cgu.0.rcgu.o.rcgu.o",
+   "symbol": "_ZN4core3ptr167drop_in_place$LT$jsonrpsee_types..response..ResponsePayload$LT$core..option..Option$LT$alloc..vec..Vec$LT$alloy_rpc_types_eth..transaction..Transaction$GT$$GT$$GT$$GT$17h24074e7634cb443bE"
+  },
+  {
+   "start": "0x23151c0",
+   "label": "core::ptr::drop_in_place<jsonrpsee_types::response::Response<alloy_primitives::bytes_::Bytes>>",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "srv2/evm_rpc_api-bd93f5089c9bddbc.evm_rpc_api-7cb706283bf1a174.evm_rpc_api.20e5fb48ae68840c-cgu.0.rcgu.o.rcgu.o",
+   "symbol": "_ZN4core3ptr95drop_in_place$LT$jsonrpsee_types..response..Response$LT$alloy_primitives..bytes_..Bytes$GT$$GT$17hbf3aabba2d3153d8E"
+  },
+  {
+   "start": "0x23243d0",
+   "label": "<alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "object": "secr4/secrets-f05a06cb0438cdd5.secrets.1598211152741d2-cgu.3.rcgu.o",
+   "symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h2232e6c1f1ac255eE"
+  },
+  {
+   "start": "0x23322f0",
+   "label": "<rethp::BlockBody as serde_core::ser::Serialize>::serialize",
+   "component": "evm",
+   "dependency": null,
+   "object": "reth2/evm_json_pretty_22eb100-06f7d3c0d03b9a1b.evm_json_pretty_22eb100.21a5d01d7c8344db-cgu.1.rcgu.o",
+   "symbol": "_ZN63_$LT$rethp..BlockBody$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hf3e5c3c1c2c6b15fE"
+  },
+  {
+   "start": "0x235e980",
+   "label": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<T,I>>::from_iter",
+   "component": "assets",
+   "dependency": null,
+   "object": "spot4/spot_collect-e5afcb08f5dde5cf.spot_collect.e774da20dbfc95e7-cgu.1.rcgu.o",
+   "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h64c421a853ddd966E",
+   "project_lines": [
+    [
+     905,
+     "l1/src/spot_meta.rs",
+     119,
+     33
+    ],
+    [
+     920,
+     "l1/src/spot_meta.rs",
+     119,
+     33
+    ]
+   ]
+  },
+  {
+   "start": "0x2380b20",
+   "label": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<T,I>>::from_iter",
+   "component": "assets",
+   "dependency": null,
+   "object": "spot4/spot_collect-e5afcb08f5dde5cf.spot_collect.e774da20dbfc95e7-cgu.1.rcgu.o",
+   "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hd4c6b85f8f1e34f1E",
+   "project_lines": [
+    [
+     987,
+     "l1/src/spot_meta.rs",
+     119,
+     33
+    ],
+    [
+     1002,
+     "l1/src/spot_meta.rs",
+     119,
+     33
+    ]
+   ]
+  },
+  {
+   "start": "0x25fe820",
+   "label": "<core::option::Option<T> as core::fmt::Debug>::fmt",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "clone2/wave7_action_traits-4bc1390c2afde247.wave7_action_traits.587ce90edf9b8b67-cgu.0.rcgu.o",
+   "symbol": "_ZN66_$LT$core..option..Option$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h9ab70d3b1168e333E"
+  },
+  {
+   "start": "0x2630f00",
+   "label": "alloy_eips::eip7594::sidecar::_::<impl serde_core::ser::Serialize for alloy_eips::eip7594::sidecar::BlobTransactionSidecarVariant>::serialize",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "srv8/evm_rpc_api-373288f89daa4747.evm_rpc_api-43f986102f02adb9.evm_rpc_api.f6dc79151eb00d08-cgu.4.rcgu.o.rcgu.o",
+   "symbol": "_ZN10alloy_eips7eip75947sidecar1_116_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eips..eip7594..sidecar..BlobTransactionSidecarVariant$GT$9serialize17hfa3993e887769f88E"
+  },
+  {
+   "start": "0x2692590",
+   "label": "serde_path_to_error::de::<impl serde_core::de::Visitor for serde_path_to_error::wrap::Wrap<X>>::visit_borrowed_str",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "pte8/requests-0b92af139d950a27.deps_requests-838b12b2f2f10b3d.deps_requests.8c105cc1a2bab1c5-cgu.6.rcgu.o.rcgu.o",
+   "symbol": "_ZN19serde_path_to_error2de94_$LT$impl$u20$serde_core..de..Visitor$u20$for$u20$serde_path_to_error..wrap..Wrap$LT$X$GT$$GT$18visit_borrowed_str17he3955d13c47d549dE"
+  },
+  {
+   "start": "0x298a370",
+   "label": "alloy_consensus::receipt::receipts::_::<impl serde_core::ser::Serialize for alloy_consensus::receipt::receipts::ReceiptWithBloom<T>>::serialize",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "srv2/evm_rpc_api-bd93f5089c9bddbc.evm_rpc_api-7cb706283bf1a174.evm_rpc_api.20e5fb48ae68840c-cgu.1.rcgu.o.rcgu.o",
+   "symbol": "_ZN15alloy_consensus7receipt8receipts1_118_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_consensus..receipt..receipts..ReceiptWithBloom$LT$T$GT$$GT$9serialize17h6e67b801d2c96e58E"
+  },
+  {
+   "start": "0x2a8cc70",
+   "label": "address_row_probe::row",
+   "component": "assets",
+   "dependency": null,
+   "object": "row4/address_row_probe-bcad79cf5baf5cd1.address_row_probe.71af4503c7f51bf6-cgu.2.rcgu.o",
+   "symbol": "_ZN17address_row_probe3row17h9bb6a0137d5c51d4E"
+  },
+  {
+   "start": "0x2b09720",
+   "label": "hyper::proto::h2::client::conn_task::{{closure}}",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "hytl2/hl_hf_probe-fe2e4a5767d3619f.hl_hf_probe.7e8623f6595f7c4-cgu.1.rcgu.o",
+   "symbol": "_ZN5hyper5proto2h26client9conn_task28_$u7b$$u7b$closure$u7d$$u7d$17hc36b6959ab9167a1E.llvm.14711511691944310283"
+  },
+  {
+   "start": "0x2eeeee0",
+   "label": "core::slice::sort::stable::driftsort_main",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "dedup8/dg-2962980bb2b89d1e.dg-51c77f0087e46ee6.dg.1f0d6077e5a0494c-cgu.7.rcgu.o.rcgu.o",
+   "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h1ee6dc04e55b0939E"
+  },
+  {
+   "start": "0x3da8ea0",
+   "label": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "object": "sig4/signature_pair_probe-b14a8161d97a72bd.signature_pair_probe.3d5070d8e31020c5-cgu.2.rcgu.o",
+   "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h80a9dac17f0637a3E"
+  },
+  {
+   "start": "0x3dbea10",
+   "label": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "object": "dedup4/dg-f86ee5958c784fc3.dg-b93cc5850f3ce1c2.dg.d2b09a75fd8fc8ca-cgu.2.rcgu.o.rcgu.o",
+   "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h3b011f74f4e62176E"
+  },
+  {
+   "start": "0x3dc7ab0",
+   "label": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "object": "dedup4/dg-f86ee5958c784fc3.dg-b93cc5850f3ce1c2.dg.d2b09a75fd8fc8ca-cgu.2.rcgu.o.rcgu.o",
+   "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hed2e5b79a1e90274E"
+  },
+  {
+   "start": "0x3dd4b20",
+   "label": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "object": "sig4/signature_pair_probe-b14a8161d97a72bd.signature_pair_probe.3d5070d8e31020c5-cgu.2.rcgu.o",
+   "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h80a9dac17f0637a3E"
+  },
+  {
+   "start": "0x3ebf010",
+   "label": "rayon::iter::plumbing::bridge_producer_consumer::helper",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "rayon8/scan_bridge_probe-657610cb45fded4c.scan_bridge_probe.8adb8c19863b9c68-cgu.4.rcgu.o",
+   "symbol": "_ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h61dbaabefb8e0857E"
+  },
+  {
+   "start": "0x41d4b30",
+   "label": "rmp_serde::encode::write_named",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "token4/token_pair_115-2ecb4a92df648e8c.token_pair_115.db4ecf816fa6dd2e-cgu.0.rcgu.o",
+   "symbol": "_ZN9rmp_serde6encode11write_named17h7e3b0039d1cb6ea4E"
+  },
+  {
+   "start": "0x474a790",
+   "label": "anyhow::error::object_drop",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "savep4/save_height-51f4c9dcfda3c569.save_height-5f16f3254d2f341e.save_height.544a8140149b00ae-cgu.2.rcgu.o.rcgu.o",
+   "symbol": "_ZN6anyhow5error11object_drop17h71fec87c975b5d52E"
+  },
+  {
+   "start": "0x4c04870",
+   "label": "rmp_serde::decode::Deserializer<R,C>::any_inner",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "locus16/map_rows_bin-316d67a8169903ae.map_rows-da50fbb443aa17a6.map_rows.5631a33b0c59267f-cgu.00.rcgu.o.rcgu.o",
+   "symbol": "_ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h117d5d8ea55bc733E"
+  },
+  {
+   "start": "0x51d4750",
+   "label": "alloc::collections::btree::map::BTreeMap<K,V,A>::insert",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "object": "locus16/map_rows_bin-316d67a8169903ae.map_rows-da50fbb443aa17a6.map_rows.5631a33b0c59267f-cgu.12.rcgu.o.rcgu.o",
+   "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h0c33205d47c2de98E"
+  },
+  {
+   "start": "0x51d8160",
+   "label": "alloc::collections::btree::map::BTreeMap<K,V,A>::remove",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "object": "votes4/vote_maps_probe-09f85b6a218a2dca.vote_maps-0ca6a8ae3f7ae36a.vote_maps.85abe74ba19ba4a3-cgu.3.rcgu.o.rcgu.o",
+   "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6remove17h57a62a0cc5d52e88E"
+  },
+  {
+   "start": "0x51f7420",
+   "label": "<core::option::Option<T> as core::fmt::Debug>::fmt",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "object": "clone2/wave7_action_traits-4bc1390c2afde247.wave7_action_traits.587ce90edf9b8b67-cgu.0.rcgu.o",
+   "symbol": "_ZN66_$LT$core..option..Option$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h9ab70d3b1168e333E"
+  },
+  {
+   "start": "0x59acf10",
+   "label": "<small_map::de::MapVisitor<K,V> as serde_core::de::Visitor>::visit_seq",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "fire4/map_rows_bin-af543c1bd802b962.map_rows-35a4a626cc8536db.map_rows.4e466fcb91fe15e2-cgu.2.rcgu.o.rcgu.o",
+   "symbol": "_ZN82_$LT$small_map..de..MapVisitor$LT$K$C$V$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h89a64fc3231fe280E"
+  },
+  {
+   "start": "0x59adf80",
+   "label": "<small_map::de::MapVisitor<K,V> as serde_core::de::Visitor>::visit_seq",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "fire4/map_rows_bin-af543c1bd802b962.map_rows-35a4a626cc8536db.map_rows.4e466fcb91fe15e2-cgu.2.rcgu.o.rcgu.o",
+   "symbol": "_ZN82_$LT$small_map..de..MapVisitor$LT$K$C$V$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h71478f8d7f7c7ceaE"
+  }
+ ]
+}
