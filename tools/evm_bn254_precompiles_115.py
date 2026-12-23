@@ -746,12 +746,12 @@ def byte_candidates(decoded):
             if "rex" in f:
                 _check_int("instruction rex", f["rex"], 0, 0xff)
             floor = 2 if 0x70 <= op <= 0x7f else 6 if 0x0f80 <= op <= 0x0f8f else \
-                3 if op in (0x83, 0xc1, 0x80, 0x6b) else 5 if op in (0x81, 0x3d, 0xc7) else 1
+                3 if op in (0x83, 0xc1, 0x80, 0x6b) else 6 if op in (0x81, 0xc7) else 5 if op == 0x3d else 1
             if len(b) < floor:
                 raise ValueError("instruction bytes shorter than the native encoding floor")
             if 0x0f80 <= op <= 0x0f8f and bytes((0x0f, op & 0xff)) not in b:
                 raise ValueError("near-condition bytes must contain the 0f 8x opcode")
-            if 0xb8 <= op <= 0xbf and ("rex" not in f or len(b) <= (8 if f["rex"] & 8 else 4)):
+            if 0xb8 <= op <= 0xbf and ("rex" not in f or len(b) < (10 if f["rex"] & 8 else 6)):
                 raise ValueError("mov immediate requires an exact rex byte and room for its immediate")
             if va + len(b) - 1 > M64:
                 raise ValueError("instruction va + length exceeds the u64 address width")
