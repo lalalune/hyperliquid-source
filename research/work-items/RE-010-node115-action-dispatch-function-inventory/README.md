@@ -31,18 +31,22 @@ function (rule `got`).
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 697 | 697,827 | 691: 35 raw-equal, 656 equal outside relocations |
+| A registered | 697 | 697,827 | 697: 36 raw-equal, 661 equal outside relocations |
 | B own-location | 0 | 0 | 0 |
 | M owner-inventory | 37 | 99,255 | 0 |
 | C private callee | 42 | 45,161 | 0 |
-| **Counted** | **776** | **842,243** | **691** |
+| **Counted** | **776** | **842,243** | **697** |
 | library, only action-dispatch callers | 2 | 1,544 | not counted |
 | open, sysroot Locations only | 18 | 39,705 | not counted |
 | open, router caller elsewhere | 2 | 32,654 | not counted |
 
-`total_function_windows` for action-dispatch is 776: 35 raw-equal, 656 equal only outside relocations, 0 differing
-outside relocations, 85 not compared in the committed catalogue (37 M, 42 C, and 6 A windows registered after the
-catalogue was last generated). `research/progress.json` stores 35 and 656, the compared A counts of this table.
+`total_function_windows` for action-dispatch is 776: 36 raw-equal, 661 equal only outside relocations, 0 differing
+outside relocations, 79 not compared in the committed catalogue (37 M, 42 C). `research/progress.json` stores 36 and
+661, the compared A counts of this table.
+
+Sixth refresh of 2026-12-23, on main `94668045e8` (offline.log): total unchanged at 776 / 842,243 B. The catalogue now
+compares all 697 A windows (was 691; the 6 windows registered after the previous catalogue run are in it), and one
+more is raw-equal (35 to 36). No M or C row was registered since the fifth refresh.
 
 Fifth refresh of 2026-12-23, on main `9f2b3525a5` (offline.log): 765 + 11 = 776. The caller rule now follows
 `.got` slots: the decoder records `call *[rip+slot]` as a branch to the slot, so callees that #115 calls through the
