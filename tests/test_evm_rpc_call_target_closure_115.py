@@ -18,7 +18,7 @@ def stable(path):
 class EvmRpcCallTargetClosure115Tests(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        self.assertEqual(len(lines), 7)
+        self.assertEqual(len(lines), 8)
         for line in lines:
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
@@ -32,6 +32,12 @@ class EvmRpcCallTargetClosure115Tests(unittest.TestCase):
             self.assertIn('"distinct_targets": 667', out.stdout)
             self.assertEqual((Path(tmp) / "got.tsv").read_text(), (PACKET / "got.tsv").read_text())
             self.assertEqual(stable(Path(tmp) / "targets.tsv"), stable(PACKET / "targets.tsv"))
+
+    def test_leads_reproduce(self):
+        out = subprocess.run([sys.executable, "-B", str(PACKET / "leads.py")], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr[-2000:])
+        self.assertIn(out.stdout, (PACKET / "offline.log").read_text())
+        self.assertIn("alloy-rpc-types-eth/src/filter.rs:1072:21", out.stdout)
 
     def test_objdump_readelf_agree(self):
         out = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT, capture_output=True, text=True)
