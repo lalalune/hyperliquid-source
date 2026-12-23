@@ -1,0 +1,15 @@
+{
+ "id_prefix": "node115-p06-epochstate-pop-first-",
+ "shard": "research/byte-windows/p06-epochstate-pop-first.json",
+ "source_kind": "Rust 1.95.0 build of the RE-009 L1Map::pop_first probe with the p06-epochstate-collect EpochState layout",
+ "min_bytes": 10,
+ "symbol": "pop_first",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x3ceb2f0": {
+   "instance": "foundation base/src/l1_map L1Map<BridgeEpoch, EpochState>::pop_first, staking epoch map: pop the first row (deque or btree pop_first), demote a tree below 32 rows through Vec<(u64, EpochState)>::from_iter [u64 key and EpochState layout stand-ins]",
+   "component": "foundation"
+  }
+ }
+}
