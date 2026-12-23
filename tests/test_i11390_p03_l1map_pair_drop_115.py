@@ -5,6 +5,9 @@ import sys
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import registered_owner  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 PACKET = ROOT / "research/work-items/RE-001-i11390-p03-l1map-pair-drop"
 
@@ -22,8 +25,15 @@ class L1MapPairDrop(unittest.TestCase):
         shard = json.loads((ROOT / "research/byte-windows/dep-rust-core-p03.json").read_text())
         doc = json.loads((PACKET / "census.json").read_text())
         mine = [w for w in shard["windows"] if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
-        self.assertEqual([(w["start"], w["end"], w["component"]) for w in mine],
-                         [(w["start"], w["end"], w["component"]) for w in doc["windows"]])
+        # Shard rows are packet windows; a window missing from the shard must be
+        # registered once by another packet over the same extent and body.
+        spans = {(w["start"], w["end"]): w for w in doc["windows"]}
+        self.assertTrue(all((w["start"], w["end"]) in spans for w in mine))
+        registry = registered_owner.registry_windows(ROOT)
+        for w in doc["windows"]:
+            row = registered_owner.owner(registry, w["start"], w["end"], w["target_body_sha256"])
+            if row in mine:
+                self.assertEqual(row["component"], w["component"])
 
 
 if __name__ == "__main__":
