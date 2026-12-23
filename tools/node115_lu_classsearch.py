@@ -81,10 +81,16 @@ def va_to_off(data, va):
     # .text file offset = VA - 0x1000 for this node image.
     # va below 0x1000 gave a negative offset (tail slice) and
     # bool va aliased 1: wrong bytes, no error.
+    if type(data) is not bytes:
+        raise ValueError('va_to_off requires exact bytes data')
     if type(va) is not int:
         raise TypeError('va_to_off requires exact int va')
     if va < 0x1000:
         raise ValueError('va_to_off va below 0x1000')
+    # A VA is a qword in the #115 image; wider values cannot name a
+    # native address and previously produced a bogus huge offset.
+    if va > 0xFFFFFFFFFFFFFFFF:
+        raise ValueError('va_to_off va above qword range')
     return va - 0x1000
 
 
