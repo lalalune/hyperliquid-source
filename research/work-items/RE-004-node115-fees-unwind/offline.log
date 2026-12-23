@@ -1,0 +1,65 @@
+main: 55673265a7
+$ python3 -B research/work-items/RE-004-node115-fees-unwind/unwind.py --plan
+fees windows 408, without a bulk result 144, harnesses 27
+research/work-items/RE-001-i3922-fees-referral-pretty-ser/harness 2745bb0 2745e10
+research/work-items/RE-001-node115-first-party-serialize-census/harness 2ed6910 2ed6a30
+research/work-items/RE-001-node115-first-party-serialize-wave4-census/harness 2739570 2765ac0 28b7980 2ed6f70 2ed7210 36a4860 5496d10 54996a0
+research/work-items/RE-001-node115-first-party-serialize-wave5-census/harness 3c1cf50
+research/work-items/RE-002-node115-elf-json-struct-readers 3ff6740 4027ad0
+research/work-items/RE-002-node115-serde-family-b/harness 180cbf0 180e2c0 2f919a0 3393070 47e43a0 47e5be0
+research/work-items/RE-004-fees-rolling-pair 3674670
+research/work-items/RE-004-node115-approve-builder-fee 3c1a510
+research/work-items/RE-004-node115-daily-fee-sweep-twins 54c6a10 54c6c90
+research/work-items/RE-004-node115-fee-bucket-owned-rmp/harness 28b8f50 3c1e650 549a720
+research/work-items/RE-004-node115-fee-referrer-state/harness/a 24a5a00 24a5ab0 2739840 2739c90 2739fc0 273a730
+research/work-items/RE-004-node115-fee-referrer-state/harness/b 24a5a00 24a5ab0 2739840 2739c90 2739fc0 273a730
+research/work-items/RE-004-node115-fee-referrer-state/harness/c 24a5a00 24a5ab0 2739840 2739c90 2739fc0 273a730
+research/work-items/RE-004-node115-fee-stake-tier-json-f64-36a4e60/harness 36a4e60
+research/work-items/RE-004-node115-fee-state-visitors/harness 1810b60 2f95c80 47e8480
+research/work-items/RE-004-node115-open-order-row 2a8a600 2a8a770 3d1e770
+research/work-items/RE-004-node115-rolling-window-twins 5b012a0 5b015a0
+research/work-items/RE-004-node115-schedule-request 5569580 5569c10
+research/work-items/RE-004-node115-set-fee-schedule 3c18a80
+research/work-items/RE-004-node115-set-referrer 3c17590
+research/work-items/RE-004-node115-solvency-byte-match 36a58d0
+research/work-items/RE-004-node115-stake-discount-json-pretty/harness 5497300
+research/work-items/RE-004-node115-start-fee-trial 3c18390
+research/work-items/RE-004-node115-user-slice-volume 543dc50 543e100
+research/work-items/RE-006-i3921-referrer-cum-stats-rmp/harness 273b550 273b790
+research/work-items/RE-010-node115-exchange-state-serializers/harness 27668a0 2766d10 3c1edf0 5197c10 5197d30
+research/work-items/RE-013-i3924-fee-trial-days-later/crate 1506a00
+
+$ python3 -B research/work-items/RE-004-node115-fees-unwind/unwind.py --build   (rustc 1.95.0, CARGO_BUILD_JOBS=3; one line per harness: functions compiled, bound to any registered window, new windows, new equal over all components)
+research/work-items/RE-001-i3922-fees-referral-pretty-ser/harness {'functions': 3973, 'bound': 2973, 'new_windows': 3570, 'new_equal': 3553}
+research/work-items/RE-001-node115-first-party-serialize-census/harness {'functions': 4608, 'bound': 802, 'new_windows': 1041, 'new_equal': 1034}
+research/work-items/RE-001-node115-first-party-serialize-wave4-census/harness {'functions': 1421, 'bound': 557, 'new_windows': 249, 'new_equal': 252}
+research/work-items/RE-001-node115-first-party-serialize-wave5-census/harness {'functions': 1532, 'bound': 1008, 'new_windows': 77, 'new_equal': 76}
+research/work-items/RE-002-node115-elf-json-struct-readers {'functions': 1459, 'bound': 822, 'new_windows': 2538, 'new_equal': 2531}
+research/work-items/RE-002-node115-serde-family-b/harness {'functions': 711, 'bound': 562, 'new_windows': 366, 'new_equal': 364}
+research/work-items/RE-004-fees-rolling-pair {'functions': 464, 'bound': 333, 'new_windows': 5, 'new_equal': 2}
+research/work-items/RE-004-node115-approve-builder-fee {'functions': 3988, 'bound': 2970, 'new_windows': 568, 'new_equal': 479}
+research/work-items/RE-004-node115-daily-fee-sweep-twins {'functions': 469, 'bound': 403, 'new_windows': 16, 'new_equal': 15}
+research/work-items/RE-004-node115-fee-bucket-owned-rmp/harness {'functions': 628, 'bound': 510, 'new_windows': 117, 'new_equal': 108}
+research/work-items/RE-004-node115-fee-referrer-state/harness/a {'functions': 535, 'bound': 454, 'new_windows': 127, 'new_equal': 126}
+research/work-items/RE-004-node115-fee-referrer-state/harness/b {'functions': 661, 'bound': 512, 'new_windows': 28, 'new_equal': 28}
+research/work-items/RE-004-node115-fee-referrer-state/harness/c {'functions': 669, 'bound': 517, 'new_windows': 1, 'new_equal': 2}
+research/work-items/RE-004-node115-fee-stake-tier-json-f64-36a4e60/harness {'functions': 685, 'bound': 550, 'new_windows': 48, 'new_equal': 50}
+research/work-items/RE-004-node115-fee-state-visitors/harness {'functions': 25350, 'bound': 21190, 'new_windows': 43589, 'new_equal': 43669}
+research/work-items/RE-004-node115-open-order-row {'functions': 19, 'bound': 5, 'new_windows': 7, 'new_equal': 7}
+research/work-items/RE-004-node115-rolling-window-twins {'functions': 463, 'bound': 335, 'new_windows': 4, 'new_equal': 4}
+research/work-items/RE-004-node115-schedule-request {'functions': 691, 'bound': 446, 'new_windows': 281, 'new_equal': 266}
+research/work-items/RE-004-node115-set-fee-schedule {'functions': 617, 'bound': 513, 'new_windows': 54, 'new_equal': 44}
+research/work-items/RE-004-node115-set-referrer {'functions': 593, 'bound': 505, 'new_windows': 47, 'new_equal': 47}
+research/work-items/RE-004-node115-solvency-byte-match {'functions': 451, 'bound': 390, 'new_windows': 28, 'new_equal': 28}
+research/work-items/RE-004-node115-stake-discount-json-pretty/harness {'functions': 685, 'bound': 552, 'new_windows': 2, 'new_equal': 2}
+research/work-items/RE-004-node115-start-fee-trial {'functions': 534, 'bound': 377, 'new_windows': 17, 'new_equal': 16}
+research/work-items/RE-004-node115-user-slice-volume {'functions': 35, 'bound': 9, 'new_windows': 2, 'new_equal': 2}
+research/work-items/RE-006-i3921-referrer-cum-stats-rmp/harness {'functions': 589, 'bound': 520, 'new_windows': 17, 'new_equal': 17}
+research/work-items/RE-010-node115-exchange-state-serializers/harness {'functions': 786, 'bound': 560, 'new_windows': 173, 'new_equal': 171}
+research/work-items/RE-013-i3924-fee-trial-days-later/crate {'functions': 492, 'bound': 358, 'new_windows': 0, 'new_equal': 0}
+
+$ python3 -B research/work-items/RE-004-node115-fees-unwind/unwind.py --report
+{"bulk": {"equal": [264, 254645]}, "fees_windows": 408, "harnesses": [{"bound": 2973, "functions": 3973, "name": "research/work-items/RE-001-i3922-fees-referral-pretty-ser/harness"}, {"bound": 802, "functions": 4608, "name": "research/work-items/RE-001-node115-first-party-serialize-census/harness"}, {"bound": 557, "functions": 1421, "name": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/harness"}, {"bound": 1008, "functions": 1532, "name": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/harness"}, {"bound": 822, "functions": 1459, "name": "research/work-items/RE-002-node115-elf-json-struct-readers"}, {"bound": 562, "functions": 711, "name": "research/work-items/RE-002-node115-serde-family-b/harness"}, {"bound": 333, "functions": 464, "name": "research/work-items/RE-004-fees-rolling-pair"}, {"bound": 2970, "functions": 3988, "name": "research/work-items/RE-004-node115-approve-builder-fee"}, {"bound": 403, "functions": 469, "name": "research/work-items/RE-004-node115-daily-fee-sweep-twins"}, {"bound": 510, "functions": 628, "name": "research/work-items/RE-004-node115-fee-bucket-owned-rmp/harness"}, {"bound": 454, "functions": 535, "name": "research/work-items/RE-004-node115-fee-referrer-state/harness/a"}, {"bound": 512, "functions": 661, "name": "research/work-items/RE-004-node115-fee-referrer-state/harness/b"}, {"bound": 517, "functions": 669, "name": "research/work-items/RE-004-node115-fee-referrer-state/harness/c"}, {"bound": 550, "functions": 685, "name": "research/work-items/RE-004-node115-fee-stake-tier-json-f64-36a4e60/harness"}, {"bound": 21190, "functions": 25350, "name": "research/work-items/RE-004-node115-fee-state-visitors/harness"}, {"bound": 5, "functions": 19, "name": "research/work-items/RE-004-node115-open-order-row"}, {"bound": 335, "functions": 463, "name": "research/work-items/RE-004-node115-rolling-window-twins"}, {"bound": 446, "functions": 691, "name": "research/work-items/RE-004-node115-schedule-request"}, {"bound": 513, "functions": 617, "name": "research/work-items/RE-004-node115-set-fee-schedule"}, {"bound": 505, "functions": 593, "name": "research/work-items/RE-004-node115-set-referrer"}, {"bound": 390, "functions": 451, "name": "research/work-items/RE-004-node115-solvency-byte-match"}, {"bound": 552, "functions": 685, "name": "research/work-items/RE-004-node115-stake-discount-json-pretty/harness"}, {"bound": 377, "functions": 534, "name": "research/work-items/RE-004-node115-start-fee-trial"}, {"bound": 9, "functions": 35, "name": "research/work-items/RE-004-node115-user-slice-volume"}, {"bound": 520, "functions": 589, "name": "research/work-items/RE-006-i3921-referrer-cum-stats-rmp/harness"}, {"bound": 560, "functions": 786, "name": "research/work-items/RE-010-node115-exchange-state-serializers/harness"}, {"bound": 358, "functions": 492, "name": "research/work-items/RE-013-i3924-fee-trial-days-later/crate"}], "new": {"equal": [53, 45412], "not-bound": [86, 99931], "padding": [5, 3630]}, "without_bulk": 144}
+
+$ python3 -B research/work-items/RE-004-node115-fees-unwind/unwind.py --check
+check ok 144 rows no longer outside the bulk set or fees set A: 0

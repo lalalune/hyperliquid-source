@@ -119,8 +119,24 @@ def _scan_e8_calls(image, start: int, end: int, fde_starts: set[int]) -> list[in
     return sorted(callees)
 
 
-def _reach_from(image, strong, pending, fde_map, va_to_comp):
-    """FDEs in pending that a direct E8 call chain from strong reaches; one foundation hop allowed."""
+def _scan_got_calls(image, start: int, end: int, fde_starts: set[int], rela: dict[int, int]) -> list[int]:
+    """FDE starts called through `call/jmp [rip+disp32]` (FF 15 / FF 25) whose slot holds an R_X86_64_RELATIVE pointer."""
+    off = image.offset(start)
+    code = image.data[off : off + (end - start)]
+    callees: set[int] = set()
+    for i in range(len(code) - 5):
+        if code[i] == 0xFF and code[i + 1] in (0x15, 0x25):
+            slot = start + i + 6 + struct.unpack_from("<i", code, i + 2)[0]
+            tgt = rela.get(slot)
+            if tgt in fde_starts:
+                callees.add(tgt)
+    return sorted(callees)
+
+
+def _reach_from(image, strong, pending, fde_map, va_to_comp, rela=None):
+    """FDEs in pending that a direct E8 call chain from strong reaches; one foundation hop allowed.
+
+    With rela, calls through a GOT/data slot (FF 15 / FF 25 with a RELATIVE relocation) count as calls too."""
     fde_starts_all = set(fde_map)
     reached = set()
     passed = set()
@@ -129,7 +145,10 @@ def _reach_from(image, strong, pending, fde_map, va_to_comp):
     while frontier:
         nxt = set()
         for va in frontier:
-            for c in _scan_e8_calls(image, va, fde_map[va], fde_starts_all):
+            calls = _scan_e8_calls(image, va, fde_map[va], fde_starts_all)
+            if rela is not None:
+                calls = sorted(set(calls) | set(_scan_got_calls(image, va, fde_map[va], fde_starts_all, rela)))
+            for c in calls:
                 if c in pending and c not in reached:
                     reached.add(c)
                     hop[c] = 0
@@ -307,27 +326,11 @@ def _collect_sources(image, fde_map: dict[int, int]):
               | state_reader_fdes | resp_all | {va for va in KEY_ENTRYPOINTS if va in fde_map})
     strong = {va for va in strong if va in fde_map}
     pending = {va for va in src_cited if va not in strong}
-    fde_starts_all = set(fde_map)
-    reached: set[int] = set()
-    frontier = set(strong)
     # One pass-through hop over a foundation-registered window is allowed: generic serde_json field
     # writers are registered under foundation and sit between an info serializer and its inner type.
-    passed: set[int] = set()
-    hop = {va: 0 for va in frontier}
-    while frontier:
-        nxt: set[int] = set()
-        for va in frontier:
-            for c in _scan_e8_calls(image, va, fde_map[va], fde_starts_all):
-                if c in pending and c not in reached:
-                    reached.add(c)
-                    hop[c] = 0
-                    nxt.add(c)
-                elif (va_to_comp.get(c) == "foundation" and hop.get(va, 0) == 0
-                      and c not in passed and c not in strong):
-                    passed.add(c)
-                    hop[c] = 1
-                    nxt.add(c)
-        frontier = nxt
+    # Calls through a GOT slot (FF 15 / FF 25 with an R_X86_64_RELATIVE relocation) count as calls.
+    rela_all = _read_rela_dyn(image)
+    reached = _reach_from(image, strong, pending, fde_map, va_to_comp, rela_all)
     src_unreached = {va: src_cited.pop(va) for va in sorted(pending - reached)}
 
     # Combine candidate universe and cleanly partition owned vs registered_elsewhere
@@ -368,7 +371,7 @@ def _collect_sources(image, fde_map: dict[int, int]):
     # a direct E8 call chain from the other info-api-owned FDEs reaches it (one foundation hop allowed,
     # the same rule as for src-cited FDEs). The rest are reported as bracketed_unreached.
     base_owned = {va for va in owned_seed if va in fde_map}
-    bracketed_kept = _reach_from(image, base_owned, bracketed, fde_map, va_to_comp)
+    bracketed_kept = _reach_from(image, base_owned, bracketed, fde_map, va_to_comp, rela_all)
     bracketed_unreached = sorted(bracketed - bracketed_kept)
     bracketed = bracketed_kept
 
