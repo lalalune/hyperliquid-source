@@ -22,6 +22,7 @@ from cow_move_helper_12840_115 import (  # noqa: E402
     list_copy_range,
     list_unhook,
 )
+import cow_move_helper_12840_115 as _mod0515
 
 CHECKS = [0]
 
@@ -132,6 +133,60 @@ def fresh_this(mem):
     for i in range(0x50):
         mem[THIS + i] = 0x5A
     wr32(mem, THIS + 0x34, 0xCAFEBABE)
+
+
+
+def test_pinned_constants_refused_0515():
+    # STORED_POINTER rebound stored rsi at another
+    # offset, SCALAR_DWORD/QWORD rebound copied other
+    # source fields, LIST1/LIST2 header/count rebound
+    # self-linked and zeroed other slots,
+    # PAYLOAD_COUNTER_OFFSET bumped another payload
+    # dword, and NODE_SIZE/OBJECT_SIZE sized nodes and
+    # the object extent another way. A refused run
+    # writes nothing.
+    names = ('NODE_SIZE', 'PAYLOAD_COUNTER_OFFSET',
+             'LIST1_HEADER', 'LIST1_COUNT', 'LIST2_HEADER',
+             'LIST2_COUNT', 'SCALAR_DWORD', 'SCALAR_QWORD',
+             'REFCOUNT', 'STORED_POINTER', 'OBJECT_SIZE')
+    saved = {name: getattr(_mod0515, name) for name in names}
+    try:
+        for field in names:
+            mem = bytearray(MEM_SIZE)
+            before = bytes(mem)
+            setattr(_mod0515, field, 0x999)
+            try:
+                cow_move_helper(mem, THIS, REFS, THIS, None)
+            except ValueError as exc:
+                check("not the pinned value" in str(exc),
+                      "tampered %s named" % field)
+            else:
+                check(False, "tampered %s accepted" % field)
+            finally:
+                setattr(_mod0515, field, saved[field])
+            check(bytes(mem) == before,
+                  "refused %s wrote nothing" % field)
+        mem = bytearray(MEM_SIZE)
+        del _mod0515.OBJECT_SIZE
+        try:
+            cow_move_helper(mem, THIS, REFS, THIS, None)
+        except ValueError as exc:
+            check("not the pinned value" in str(exc),
+                  "deleted OBJECT_SIZE named")
+        else:
+            check(False, "deleted OBJECT_SIZE accepted")
+        check(bytes(mem) == bytes(MEM_SIZE),
+              "deleted OBJECT_SIZE wrote nothing")
+    finally:
+        for name, value in saved.items():
+            setattr(_mod0515, name, value)
+    mem = bytearray(MEM_SIZE)
+    cow_move_helper(mem, THIS, REFS, THIS, None)
+    check(rd64(mem, THIS + 0x48) == REFS
+          and rd64(mem, THIS + 0x10) == 0
+          and rd64(mem, THIS + 0x28) == 0
+          and rd32(mem, THIS + 0x40) == 0,
+          "intact constants still run the prologue")
 
 
 def main():
@@ -414,6 +469,7 @@ def main():
     check(rd64(contiguous, THIS) == THIS,
           "contiguous writable view still works")
 
+    test_pinned_constants_refused_0515()
     print("%d checks pass" % CHECKS[0])
 
 
