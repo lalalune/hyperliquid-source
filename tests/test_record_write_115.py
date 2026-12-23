@@ -65,3 +65,38 @@ ck("byte view key still builds",
    m.build_internal_key(memoryview(b"ab"), 5)["total"] == 11)
 assert ok == n, f"{ok}/{n} checks pass"
 print(f"{ok} checks pass")
+
+# Tampered pinned constants: MASK32=0 encoded 300 as b"\x00";
+# TRAILER_TYPE=0 built a trailer with type byte 0; a deleted
+# MASK64 crashed resolve_value raw. The decoder null arm reads
+# no mask and stays unread.
+_saved2015 = (m.MASK32, m.MASK64, m.TRAILER_TYPE, m.INLINE_LIMIT)
+try:
+    m.MASK32 = 0
+    try:
+        m.encode_varint32(300)
+        ck("tampered MASK32 refused", False)
+    except ValueError:
+        ck("tampered MASK32 refused", True)
+    m.MASK32 = _saved2015[0]
+    m.TRAILER_TYPE = 0
+    try:
+        m.build_internal_key(b"ab", 5)
+        ck("tampered TRAILER_TYPE refused", False)
+    except ValueError:
+        ck("tampered TRAILER_TYPE refused", True)
+    m.TRAILER_TYPE = _saved2015[2]
+    del m.MASK64
+    try:
+        m.resolve_value(9, b"", b"", 0, 0, 8, bytearray(8), None)
+        ck("deleted MASK64 refused", False)
+    except ValueError:
+        ck("deleted MASK64 refused", True)
+    ck("decode null arm unread mask", m.decode_varint32(b"", 0) is None)
+finally:
+    m.MASK32, m.MASK64, m.TRAILER_TYPE, m.INLINE_LIMIT = _saved2015
+ck("varint intact", m.encode_varint32(300) == bytes([0xAC, 0x02]))
+ck("key intact trailer",
+   m.build_internal_key(b"ab", 5)["bytes"][-8:]
+   == ((5 << 8) | 0x16).to_bytes(8, "little"))
+assert ok == n, f"{ok}/{n} checks pass"
