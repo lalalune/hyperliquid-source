@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-node115-book-mid-fold",
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_bm_l1] codegen-units=256; tikv-jemallocator =0.6.0 global allocator; RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 1,
+    "unique_bodies": 1,
+    "bytes": 252,
+    "raw_equal_bytes": 245,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 244,
+    "bodies_bin_sha256": "202855846467eebd7f54a2df2255e9108db265abf967f73e88a81d49e2f9df0f"
+  },
+  "windows": [
+    {
+      "id": "node115-re004-bookmid-assets-37bf540",
+      "label": "<Map<slice::Iter<Rec 288 B>, F> as Iterator>::fold for Vec<(u64, u64)>::extend_trusted (SetLenOnDrop): for each record push (rec.key at +0x110, mid(rec.book.best())) with best = the RE-006 two-sided best-price reader 0x46df820 called directly on rec+0xa8 (sret [Option<NonZeroU64>; 2]) and mid = 0 unless both sides are present, else the floor average (a & b) + ((a ^ b) >> 1) (RE-004 reconstruction; names inferred)",
+      "component": "assets",
+      "target": "node115",
+      "start": 58455360,
+      "end": 58455612,
+      "target_body_sha256": "f3e997bf0672eb8dab77b60d9da36aefa60236b24c59ad95099a72eaf683dd58",
+      "source": {
+        "path": "research/work-items/RE-004-node115-book-mid-fold/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "202855846467eebd7f54a2df2255e9108db265abf967f73e88a81d49e2f9df0f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-node115-book-mid-fold)",
+      "evidence": "research/work-items/RE-004-node115-book-mid-fold/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-book-mid-fold/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 123,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 248,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-re004-bookmid-assets-37bf540",
+      "start_hex": "0x37bf540",
+      "end_hex": "0x37bf63c",
+      "lead": "no Location; callee 0x46df820 (RE-006-best-price-22f6370, orderbook)",
+      "compiled_symbol": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17hd760db5b702327d7E",
+      "bytes": 252,
+      "raw_equal_bytes": 245,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 244,
+      "relocation_count": 2,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        123,
+        124,
+        125,
+        248,
+        249,
+        250,
+        251
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}
