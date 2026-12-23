@@ -59,6 +59,25 @@ MASK64 = (1 << 64) - 1
 
 MAX_NODES = 5
 
+def _pinned(name, expected):
+    # SENTINELS holds the three getters' RELATIVE
+    # sentinel values (slots 0x70/0x78/0x98), MASK64
+    # the slot/result qword width and MAX_NODES the
+    # five-node unrolled bound: rebound, a different
+    # slot counted as the default, slots compared at
+    # another width, or the fifth node was no longer
+    # the unconditional call.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('SENTINELS', MappingProxyType({0x70: 0x5D2EFC0, 0x78: 0x5D2EF10, 0x98: 0x5D2F070}))
+    _pinned('MASK64', (1 << 64) - 1)
+    _pinned('MAX_NODES', 5)
+
+
+
 
 def _exact_qword(value, name):
     if type(value) is not int:
@@ -103,6 +122,7 @@ def run_getter(outer, slot_offset, out):
     # it aliases (112.0 selects the 0x70 sentinel) and a bool
     # or string spelling is not an offset at all. An unknown
     # exact offset keeps its KeyError from the sentinel table.
+    _pinned_constants()
     if type(slot_offset) is not int:
         raise ValueError("slot_offset must be an exact integer")
     sentinel = SENTINELS[slot_offset]
