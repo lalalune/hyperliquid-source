@@ -1,0 +1,18 @@
+[package]
+name = "m"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+parking_lot = "=0.12.3"
+up = { path = "up" }
+nb = { path = "nb" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[workspace]
