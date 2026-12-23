@@ -1325,6 +1325,27 @@
     "length": 1704,
     "body_sha256": "521f1e51fd7a6824b5f03e93c641a8c8e4f3edaf63f568c30deaaa92bf1c92f6"
    }
+  },
+  {
+   "id": "node115-dep-rmp-validator-vec-visitor-58cfdd0",
+   "target": "node115",
+   "component": "foundation",
+   "label": "serde_core (1.0.229) VecVisitor<Validator>::visit_seq over rmp_serde SeqAccess (20-byte newtype, size hint 0xcccc); unequal-extent candidate, partial: build 756 B vs 778 B, 135 of 182 instructions equal with registers masked (0x58cfdd0)",
+   "start": 93126096,
+   "end": 93126874,
+   "target_body_sha256": "22a98e77b8d8330cce7e91e2d67c83cfeeded1282a3405faef0d58c7fba9148d",
+   "comparison_mode": "extent-mismatch",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole rustc 1.95.0 STT_FUNC from a cargo ThinLTO build (crate l at 5 codegen units), unequal lengths",
+   "source_kind": "Independent Rust 1.95.0 rebuild of published-crate code",
+   "evidence": "research/work-items/RE-001-node115-rmp-validator-vec-visitor-58cfdd0/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-001-node115-rmp-validator-vec-visitor-58cfdd0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 756,
+    "body_sha256": "3b2287cea1b02ae2972f8df4751e74b98c7ed304b5d2b52d881cd711a2e65249"
+   },
+   "dependency": "vendored-crates"
   }
  ]
 }
