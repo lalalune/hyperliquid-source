@@ -10,8 +10,8 @@
 - Method: the rules and code of
   [RE-008 staking function inventory](../RE-008-i3928-staking-function-inventory-115/README.md) (which follow
   [RE-012 node-runtime function inventory](../RE-012-node115-node-runtime-function-inventory/README.md)), with
-  `ME = "evm"` and two seed sets, M and V. Built at commit f331a4468b; the compared counts read
-  `research/catalogue/byte-coverage.json` as committed in ceb1f96966.
+  `ME = "evm"` and two seed sets, M and V. Built at commit e2d6621f91; the compared counts read
+  `research/catalogue/byte-coverage.json` as committed in 9ec0e185e3.
 
 ## Rules
 
@@ -38,17 +38,17 @@ monomorphized over the node database and cited only by the revm model crates und
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 587 | 954,577 | 580 (171 raw-equal), 945,733 B |
+| A registered | 585 | 954,169 | 579 (171 raw-equal), 946,245 B |
 | B own-location-travelling | 1 | 12,999 | 0 |
 | M mapped-closure | 15 | 43,865 | 0 |
 | V ownership-verdict | 30 | 160,476 | 0 |
 | C private-callee | 30 | 22,452 | 0 |
-| **Counted** | **663** | **1,194,369** | **580 (171 raw-equal), 945,733 B** |
+| **Counted** | **661** | **1,193,961** | **579 (171 raw-equal), 946,245 B** |
 | library, only evm callers | 17 | 32,177 | 0 |
 | open, mixed Locations | 5 | 68,871 | 0 |
 | open, only evm callers | 7 | 6,416 | 0 |
 
-`total_function_windows` for evm is 663. The B row is the block builder `0x29a6b90` (its only first-party
+`total_function_windows` for evm is 661. The B row is the block builder `0x29a6b90` (its only first-party
 Locations are `l1/src/evm` ones, one of them travelling). M holds the 12 open read-precompile handlers
 (`0x38e06a0` to `0x38e93e0`), the CoreWriter parser `0x38bf120`, the block-environment function `0x433dc40` and
 the system-contract installer `0x434bda0`. V holds 37 functions, among them the transaction conversion
@@ -71,14 +71,14 @@ start by 4 bytes is rejected. Both hold.
 - Of the 1,130 `evm_owned` mapped-inventory rows, 284 are counted (265 A, 1 B, 1 C, 15 M, 2 V) and 5 are open.
   841 are absent: 809 were registered evm windows when the mapped inventory was written and are no longer
   first-party evm windows on this main (moved to a dependency tag or another component); 25 are `src_cited`-only rows (see above) and 5 are reth or revm fork-boundary rows.
-- 120 A windows (114,750 B) have an owners-table owner other than evm: 65 crate leads (71,243 B; probably
+- 118 A windows (114,342 B) have an owners-table owner other than evm: 65 crate leads (71,243 B; probably
   generic serde or alloy instantiations over evm types that may need a `dependency` tag), 25 other-component
-  leads (29,365 B), 25 unknown (11,505 B), 3 proved crate rows (2,062 B) and 2 sysroot leads (575 B). The 3 proved
+  leads (29,365 B), 23 unknown (11,097 B), 3 proved crate rows (2,062 B) and 2 sysroot leads (575 B). The 3 proved
   rows are the TxEip2930/4844/7702 wire serializers 0x44ed9b0, 0x44ee450 and 0x44eeb50: owners.tsv took their owner
   from the alloy_consensus symbol of the reference build they were matched with, but the derive of the first-party
   mirror types gives the same body, the binary holds `struct TxEip2930Wire`, `TxEip4844Wire` and `TxEip7702Wire`
   and no `struct TxEip2930`, and their caller 0x44f18f0 serializes `TransactionSignedWire` (RE-001 moved-windows.tsv).
-  If all 120 moved out, the count would be 543.
+  If all 118 moved out, the count would be 543.
 
 All commands and outputs are in [offline.log](offline.log).
 
