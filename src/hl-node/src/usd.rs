@@ -336,7 +336,7 @@ mod tests {
             let mut house = PerpDexClearinghouse::default();
             house.funding.accounts.entry(USER).or_default().cross_balance = 5_000_000;
             house.funding.accounts.entry(KNOWN).or_default();
-            let orders = User { assets: BTreeMap::new(), aggregate: 1_000_000 };
+            let orders = User { assets: Default::default(), aggregate: 1_000_000 };
             house.margin.leverage_index.insert(USER, orders);
             Self { house, spot: SpotClearinghouse::default(), last: BTreeMap::new(), native: Some(1) }
         }
