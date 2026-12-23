@@ -1,0 +1,59 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-risk-clearinghouse-pretty-4482170",
+   "component": "risk",
+   "target": "node115",
+   "start": 71836016,
+   "end": 71837359,
+   "label": "Clearinghouse pretty JSON writer (19 fields: meta, user_states, oracle, total_net_deposit, ... isolated_oracle, moh, znfn) (0x4482170)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "9f48bea311b94812d2323f0c3eeaf4ac58c00340154560d6a2236edf2deeafad",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Clearinghouse as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1343,
+    "body_sha256": "b0f1e6619c1db59ca354586496b97425f627a2b2cbc4606ce18bfa6b3813c8cb"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-risk-user-states-pretty-446b620",
+   "component": "risk",
+   "target": "node115",
+   "start": 71743008,
+   "end": 71743537,
+   "label": "Clearinghouse UserStates pretty JSON writer (user_to_state, users_with_positions, check_all_users_for_liquidatables, asset_to_oi_szi, open_order_tracker, ar) (0x446b620)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "1ccf9be9d6abf759c84d294dc6a9defd554d7ac66bf732afeeecc9e14a9603d0",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <UserStates as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+    "encoding": "binary",
+    "offset": 1343,
+    "length": 529,
+    "body_sha256": "4fa23933664f4fd48a5fae40d3e5da6b8eb0e9c327ca9c179f593986b8d96890"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
