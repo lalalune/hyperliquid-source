@@ -853,6 +853,170 @@
     ]
    },
    "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-dep-alt-hhq-vec-visitor-58ca280",
+   "component": "foundation",
+   "target": "node115",
+   "start": 93102720,
+   "end": 93103546,
+   "label": "serde_core (1.0.229) VecVisitor<(u64, HashHardQuorum<H>)>::visit_seq over rmp_serde SeqAccess<ReadRefReader>, one of two instances (RE-008 vote-tracker stand-in types; which H is not established); partial: 9 non-relocation bytes differ in the element drop loop (0x58ca280)",
+   "source_kind": "Independent Rust 1.95.0 rebuild of published-crate code",
+   "target_body_sha256": "3dacdbe5bd0786d418c4b11016d88cce224880ea11c5c3e40454ed1c9b17c837",
+   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a cargo ThinLTO build (same extent, not byte-identical)",
+   "evidence": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 826,
+    "body_sha256": "772f4a51159778a25c6e4cad354420d0a71882f498a1a33f492fd218a4de6320"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/compiled.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-dep-alt-hhq-vec-visitor-58cd140",
+   "component": "foundation",
+   "target": "node115",
+   "start": 93114688,
+   "end": 93115514,
+   "label": "serde_core (1.0.229) VecVisitor<(u64, HashHardQuorum<H>)>::visit_seq over rmp_serde SeqAccess<ReadRefReader>, one of two instances (RE-008 vote-tracker stand-in types; which H is not established); partial: 9 non-relocation bytes differ in the element drop loop (0x58cd140)",
+   "source_kind": "Independent Rust 1.95.0 rebuild of published-crate code",
+   "target_body_sha256": "6ea4431021bde9b1ea83ae0186de45c34d6968e2b9549f36b5a4f9499ba8d6ea",
+   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a cargo ThinLTO build (same extent, not byte-identical)",
+   "evidence": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/bodies.bin",
+    "encoding": "binary",
+    "offset": 826,
+    "length": 826,
+    "body_sha256": "772f4a51159778a25c6e4cad354420d0a71882f498a1a33f492fd218a4de6320"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-alt-hhq-vec-visitors-58ca280/compiled.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-fp-orderbook-p03-user-sweep-58f9f90",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 93298576,
+   "end": 93299351,
+   "label": "Book user sweep: clone the user map at book +0xe8 and call the per-user cancel (EDX=1, reason 12) for every user; one compiled body compared with four copies whose callees differ; partial: 51 non-relocation bytes differ (stack slots) (0x58f9f90)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "7aca6844c2c91a0943a1dccdca2fa401261443fa91043c203b8cc82f656b342f",
+   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from an rlib (3 codegen units) linked with ThinLTO (same extent, not byte-identical)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-user-sweep-58f9f90/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-user-sweep-58f9f90/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 775,
+    "body_sha256": "6aca6934a68314de97dcbefdcf97889ec25ff6ed5bea6edd0c99debabec25009"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-user-sweep-58f9f90/compiled.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-orderbook-p03-user-sweep-58fa2a0",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 93299360,
+   "end": 93300135,
+   "label": "Book user sweep: clone the user map at book +0xe8 and call the per-user cancel (EDX=1, reason 12) for every user; one compiled body compared with four copies whose callees differ; partial: 51 non-relocation bytes differ (stack slots) (0x58fa2a0)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "e401d2e7dab6afc0f7d35ec3e4c7b97bcb30b13776060a125d556662b9c9915f",
+   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from an rlib (3 codegen units) linked with ThinLTO (same extent, not byte-identical)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-user-sweep-58f9f90/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-user-sweep-58f9f90/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 775,
+    "body_sha256": "6aca6934a68314de97dcbefdcf97889ec25ff6ed5bea6edd0c99debabec25009"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-user-sweep-58f9f90/compiled.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-orderbook-p03-user-sweep-58fa5b0",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 93300144,
+   "end": 93300919,
+   "label": "Book user sweep: clone the user map at book +0xe8 and call the per-user cancel (EDX=1, reason 12) for every user; one compiled body compared with four copies whose callees differ; partial: 51 non-relocation bytes differ (stack slots) (0x58fa5b0)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "3224ec5b4583c142507e756ca6340034c1de94000d98916d322c0fe9ce9ed127",
+   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from an rlib (3 codegen units) linked with ThinLTO (same extent, not byte-identical)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-user-sweep-58f9f90/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-user-sweep-58f9f90/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 775,
+    "body_sha256": "6aca6934a68314de97dcbefdcf97889ec25ff6ed5bea6edd0c99debabec25009"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-user-sweep-58f9f90/compiled.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-orderbook-p03-user-sweep-58fa8c0",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 93300928,
+   "end": 93301703,
+   "label": "Book user sweep: clone the user map at book +0xe8 and call the per-user cancel (EDX=1, reason 12) for every user; one compiled body compared with four copies whose callees differ; partial: 51 non-relocation bytes differ (stack slots) (0x58fa8c0)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "58f17058617d6c8fba9be61c2b5b9ac33ee83e0477236ee3620e45bddd0773ea",
+   "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from an rlib (3 codegen units) linked with ThinLTO (same extent, not byte-identical)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-user-sweep-58f9f90/compiled.json",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-user-sweep-58f9f90/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 775,
+    "body_sha256": "6aca6934a68314de97dcbefdcf97889ec25ff6ed5bea6edd0c99debabec25009"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-user-sweep-58f9f90/compiled.json",
+    "pointer": [
+     "records",
+     3,
+     "relocations"
+    ]
+   }
   }
  ]
 }
