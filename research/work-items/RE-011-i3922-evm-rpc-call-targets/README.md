@@ -1,4 +1,4 @@
-# RE-011: call targets of the 200 evm-rpc inventory functions in node #115, and their compare state
+# RE-011: call targets of the 199 evm-rpc inventory functions in node #115, and their compare state
 
 - Component: `evm-rpc` (issue #3922). The identity gate stays false.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
@@ -12,7 +12,7 @@
 ## Method
 
 The counted set is every row of the [evm-rpc function inventory](../RE-011-i3922-evm-rpc-function-inventory/README.md)
-in sets A, B and C (200 functions, 305,027 B on main `a6231c7da0`). Rows marked `library` or `open` are not counted.
+in sets A, B and C (199 functions, 304,387 B on main `fffb7793dd`). Rows marked `library` or `open` are not counted.
 The scripts are those of the
 [serialization call-target packet](../RE-005-node115-serialization-call-target-closure/README.md); only the
 inventory path, its column names, the set filter and the counted label are changed.
@@ -31,17 +31,18 @@ only caller of a target, move a target by one byte, drop one GOT slot) are each 
 
 ## Result
 
-- 4,693 call, jump, `lea` and GOT edges (2,148 call, 33 jmp, 203 lea, 2,309 got); 671 distinct targets.
-- 106 targets are counted evm-rpc functions (92,073 B). 538 (279,251 B) have a registered window of some
-  component. **27 targets (92,649 B) have no window.**
-- `.got`: 139 slots at 2,602 sites. 131 slots are `R_X86_64_RELATIVE` to a function start; 3 are
+- 4,683 call, jump, `lea` and GOT edges (2,147 call, 33 jmp, 201 lea, 2,302 got); 668 distinct targets.
+- 104 targets are counted evm-rpc functions (90,576 B). 536 (278,562 B) have a registered window of some
+  component. **28 targets (93,289 B) have no window.**
+- `.got`: 137 slots at 2,595 sites. 129 slots are `R_X86_64_RELATIVE` to a function start; 3 are
   `R_X86_64_GLOB_DAT` imports from glibc (`bcmp`, `memcpy`, `memmove`); 5 are `R_X86_64_RELATIVE` to data
   (`0x64040c0`, `0x64040e8`, `0x64f06c0`, `0x64ffe90`, `0x6500090`; listed in [got.tsv](got.tsv), not examined here).
-- Of the 27 unregistered targets, 11 (40,611 B) are `library` rows of the inventory (reached only from evm-rpc,
-  owned by a published crate). The 3 former `open` rows (4,321 B) are now counted typed-callee rows of the inventory. The other 16 (52,038 B) also have
+- Of the 28 unregistered targets, 11 (40,611 B) are `library` rows and 1 (640 B, 0x16e5ba0, a base
+  FileModTimeTracker instance) is an `open` row of the inventory (reached only from evm-rpc, owned by a published
+  crate or left to foundation). Two former `open` rows (3,681 B) are now counted typed-callee rows. The other 16 (52,038 B) also have
   callers outside evm-rpc, so the inventory does not list them. The largest are `0x2962aa0` (19,117 B, RE-001
   owner lead `evm`), `0x26e6df0` (11,831 B, no owner) and `0x1e26230` (11,373 B, serde_json).
-- At the catalogue of `a6231c7da0`, two registered targets are not equal outside relocations: `0x298d2f0` and
+- At the catalogue of `fffb7793dd`, two registered targets are not equal outside relocations: `0x298d2f0` and
   `0x298e150` (differs), both `foundation/vendored-crates`.
 
 ## Function pointers in referenced data (vtables)
