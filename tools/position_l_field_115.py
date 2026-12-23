@@ -114,6 +114,27 @@ KEY_STRINGS = {'I': 0x7c84d3, 'C': 0x7c842c, 'l': 0x7c8413, 'u': 0x7c841b, 'enum
 LEA = re.compile(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]')
 
 
+
+def _pinned(name, expected):
+    # JSON_WRITER/PACK_WRITER and the report's writer/key
+    # addresses are the pinned enum Leverage binding:
+    # rebound, the census and report named another
+    # writer; deleted, they crashed raw.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
+def _pinned_keys(name, keys):
+    # FIXED/STRINGS/NAME_LISTS values are verified against
+    # the binary, but dropping a table returned the full
+    # layout report with that evidence missing (empty
+    # name_lists beside the layout claim).
+    value = globals().get(name)
+    if type(value) is not dict or set(value) != keys:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 def lea_census(data, fdes, targets):
     # Exact operands only, as in bind(): a bytearray image, a dict/str
     # spelling the target list by its keys/characters, and bool or
@@ -163,6 +184,38 @@ def name_list(data, rel, va, count):
 def bind(data, fdes):
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
+    _pinned('JSON_WRITER', 0x420a0d0)
+    _pinned('PACK_WRITER', 0x4209b80)
+    _pinned('JSON_ITEM', 0x448ae20)
+    _pinned('PACK_ITEM', 0x448aa30)
+    _pinned('U32_JSON', 0x4648d30)
+    _pinned('I64_JSON', 0x41d5380)
+    _pinned('U32_FMT', 0x46ef430)
+    _pinned('KEY_JSON', 0x4713ba0)
+    _pinned('VARIANT_JSON', 0x46708b0)
+    _pinned('KEY_PACK', 0x41c6110)
+    _pinned('U32_PACK', 0x3d517e0)
+    _pinned('I64_PACK', 0x3d50670)
+    _pinned('FIELD_NAMES', 0x6483c28)
+    _pinned('VARIANT_NAMES', 0x6483c68)
+    _pinned_keys('FIXED', {
+                         0x420a0e1, 0x420a0e5, 0x420a0e8, 0x420a12b, 0x420a197,
+                         0x420a236, 0x420a252, 0x420a2fd, 0x420a36a, 0x420a499,
+                         0x420a49e, 0x4209b8e, 0x4209b9e, 0x4209ba1, 0x4209c4e,
+                         0x4209cca, 0x4209d07, 0x448afd6, 0x420ab71, 0x41fe7d5,
+                         0x41fe8a3, 0x3f7aac5, 0x3fb7bd3})
+    _pinned_keys('STRINGS', {
+                           0x7c8413, 0x7c8414, 0x7c841b, 0x7c841c, 0x7c842c, 0x7c84ce,
+                           0x7c84d3, 0x458f18, 0x459480, 0x7d0946})
+    _pinned_keys('NAME_LISTS', {0x6483c28, 0x6483c68})
+    _pinned('KEY_STRINGS', {'I': 0x7c84d3, 'C': 0x7c842c,
+                            'l': 0x7c8413, 'u': 0x7c841b,
+                            'enum Leverage': 0x7c841c,
+                            'field list': 0x6483c28,
+                            'variant list': 0x6483c68})
+    if type(globals().get('REFERENCES')) is not tuple or \
+            [row[0] for row in REFERENCES] != [0x420a24b, 0x420a25a, 0x420a2ec, 0x420a301, 0x420a31a, 0x420a32b, 0x420a372, 0x420a440, 0x420a44f, 0x420a4a8, 0x4209bc4, 0x4209c30, 0x4209c5a, 0x4209cb0, 0x4209cd6, 0x4209ced, 0x4209d13, 0x448afdc, 0x448ab66, 0x448ab75, 0x448ab8f, 0x420ab65, 0x41fe7c9, 0x41fe89c, 0x3f7aabe, 0x3fb7bcc, 0x25eb59b, 0x422922b, 0x5b097db]:
+        raise ValueError('REFERENCES constant is not the pinned value')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
