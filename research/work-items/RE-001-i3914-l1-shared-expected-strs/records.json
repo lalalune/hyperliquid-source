@@ -1,7 +1,7 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "probe_sha256": "3ae7e4876975a4f4f1ef791aa3d7660a947db3c5df791357e1df254a7a73179c",
- "probe_records": 8,
+ "probe_sha256": "4f3821df35223b05259221f8d732ca00ab313561966a8548addd56fa7b5f1310",
+ "probe_records": 9,
  "records": [
   {
    "address": "0x641d000",
@@ -40,7 +40,7 @@
     "elf-rmp-action-readers-1a62250"
    ],
    "target_body_sha256": "e2e4822244d53ec123412481683fa57cae4702708aee4886720efb26de8f4909",
-   "source_offset": 112,
+   "source_offset": 128,
    "source_body_sha256": "e2e4822244d53ec123412481683fa57cae4702708aee4886720efb26de8f4909",
    "relocations": [
     {
@@ -64,7 +64,7 @@
     "node115-fp-elf-rmp-struct-reader-1a43270"
    ],
    "target_body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
-   "source_offset": 48,
+   "source_offset": 64,
    "source_body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
    "relocations": [
     {
@@ -124,6 +124,30 @@
    ]
   },
   {
+   "address": "0x641ec60",
+   "text": "struct Hyperliquidity with 2 elements",
+   "text_address": "0x5c9b28",
+   "functions": [
+    "0x1826cd0",
+    "0x1a5d780"
+   ],
+   "function_windows": [
+    "serde-family-b-1826cd0",
+    "node115-hyperliquidity-default-1a5d780"
+   ],
+   "target_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
+   "source_offset": 48,
+   "source_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6069032
+    }
+   ]
+  },
+  {
    "address": "0x641ed70",
    "text": "struct MultiSigSigners with 2 elements",
    "text_address": "0x5c9f62",
@@ -136,7 +160,7 @@
     "elf-rmp-message-readers-195f500"
    ],
    "target_body_sha256": "e4e6b858b4b1fcc30d1906fe0b7b7cb18a67135ce6f33bb784781623ef4767d5",
-   "source_offset": 64,
+   "source_offset": 80,
    "source_body_sha256": "e4e6b858b4b1fcc30d1906fe0b7b7cb18a67135ce6f33bb784781623ef4767d5",
    "relocations": [
     {
@@ -160,7 +184,7 @@
     "elf-rmp-message-readers-19cd8d0"
    ],
    "target_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
-   "source_offset": 80,
+   "source_offset": 96,
    "source_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
    "relocations": [
     {
@@ -220,7 +244,7 @@
     "node115-alt-decode3-1aa4410"
    ],
    "target_body_sha256": "9aaf1cb23dd7db150d81055ae94f039277351b672845511330a145849b5abc5e",
-   "source_offset": 96,
+   "source_offset": 112,
    "source_body_sha256": "9aaf1cb23dd7db150d81055ae94f039277351b672845511330a145849b5abc5e",
    "relocations": [
     {
@@ -264,7 +288,7 @@
     "node115-fp-elf-json-struct-reader-1f541b0"
    ],
    "target_body_sha256": "e2e4822244d53ec123412481683fa57cae4702708aee4886720efb26de8f4909",
-   "source_offset": 112,
+   "source_offset": 128,
    "source_body_sha256": "e2e4822244d53ec123412481683fa57cae4702708aee4886720efb26de8f4909",
    "relocations": [
     {
@@ -286,7 +310,7 @@
     "node115-fp-elf-json-struct-reader-1f5c340"
    ],
    "target_body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
-   "source_offset": 48,
+   "source_offset": 64,
    "source_body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
    "relocations": [
     {
@@ -320,6 +344,28 @@
    ]
   },
   {
+   "address": "0x6420448",
+   "text": "struct AgentTracker with 5 elements",
+   "text_address": "0x5d2e6c",
+   "functions": [
+    "0x1ed1180"
+   ],
+   "function_windows": [
+    "node115-agent-json-147-1ed1180"
+   ],
+   "target_body_sha256": "e2e4822244d53ec123412481683fa57cae4702708aee4886720efb26de8f4909",
+   "source_offset": 0,
+   "source_body_sha256": "e2e4822244d53ec123412481683fa57cae4702708aee4886720efb26de8f4909",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6106732
+    }
+   ]
+  },
+  {
    "address": "0x6421e68",
    "text": "struct MultiSigSigners with 2 elements",
    "text_address": "0x5d361d",
@@ -330,7 +376,7 @@
     "alt-trading-json-1ee08e0"
    ],
    "target_body_sha256": "e4e6b858b4b1fcc30d1906fe0b7b7cb18a67135ce6f33bb784781623ef4767d5",
-   "source_offset": 64,
+   "source_offset": 80,
    "source_body_sha256": "e4e6b858b4b1fcc30d1906fe0b7b7cb18a67135ce6f33bb784781623ef4767d5",
    "relocations": [
     {
@@ -352,7 +398,7 @@
     "node115-fp-elf-json-struct-reader-1e58fa0"
    ],
    "target_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
-   "source_offset": 80,
+   "source_offset": 96,
    "source_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
    "relocations": [
     {
@@ -400,7 +446,7 @@
     "elf-rmp-action-readers-311a850"
    ],
    "target_body_sha256": "e2e4822244d53ec123412481683fa57cae4702708aee4886720efb26de8f4909",
-   "source_offset": 112,
+   "source_offset": 128,
    "source_body_sha256": "e2e4822244d53ec123412481683fa57cae4702708aee4886720efb26de8f4909",
    "relocations": [
     {
@@ -424,7 +470,7 @@
     "node115-fp-elf-rmp-struct-reader-31215b0"
    ],
    "target_body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
-   "source_offset": 48,
+   "source_offset": 64,
    "source_body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
    "relocations": [
     {
@@ -484,6 +530,30 @@
    ]
   },
   {
+   "address": "0x6464270",
+   "text": "struct Hyperliquidity with 2 elements",
+   "text_address": "0x7944a0",
+   "functions": [
+    "0x2fab5b0",
+    "0x3090750"
+   ],
+   "function_windows": [
+    "serde-family-b-2fab5b0",
+    "node115-dcopy-3090750"
+   ],
+   "target_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
+   "source_offset": 48,
+   "source_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7947424
+    }
+   ]
+  },
+  {
    "address": "0x6464390",
    "text": "struct MultiSigSigners with 2 elements",
    "text_address": "0x794936",
@@ -496,7 +566,7 @@
     "elf-rmp-message-readers-33a5080"
    ],
    "target_body_sha256": "e4e6b858b4b1fcc30d1906fe0b7b7cb18a67135ce6f33bb784781623ef4767d5",
-   "source_offset": 64,
+   "source_offset": 80,
    "source_body_sha256": "e4e6b858b4b1fcc30d1906fe0b7b7cb18a67135ce6f33bb784781623ef4767d5",
    "relocations": [
     {
@@ -520,7 +590,7 @@
     "elf-rmp-message-readers-33c1930"
    ],
    "target_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
-   "source_offset": 80,
+   "source_offset": 96,
    "source_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
    "relocations": [
     {
@@ -580,7 +650,7 @@
     "node115-alt-decode3-31c5780"
    ],
    "target_body_sha256": "9aaf1cb23dd7db150d81055ae94f039277351b672845511330a145849b5abc5e",
-   "source_offset": 96,
+   "source_offset": 112,
    "source_body_sha256": "9aaf1cb23dd7db150d81055ae94f039277351b672845511330a145849b5abc5e",
    "relocations": [
     {
@@ -624,7 +694,7 @@
     "node115-fp-elf-json-struct-reader-40002b0"
    ],
    "target_body_sha256": "e2e4822244d53ec123412481683fa57cae4702708aee4886720efb26de8f4909",
-   "source_offset": 112,
+   "source_offset": 128,
    "source_body_sha256": "e2e4822244d53ec123412481683fa57cae4702708aee4886720efb26de8f4909",
    "relocations": [
     {
@@ -646,7 +716,7 @@
     "node115-fp-elf-json-struct-reader-4102670"
    ],
    "target_body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
-   "source_offset": 48,
+   "source_offset": 64,
    "source_body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
    "relocations": [
     {
@@ -680,6 +750,28 @@
    ]
   },
   {
+   "address": "0x647b760",
+   "text": "struct AgentTracker with 5 elements",
+   "text_address": "0x7c29ff",
+   "functions": [
+    "0x40b9cd0"
+   ],
+   "function_windows": [
+    "node115-agent-json-147-40b9cd0"
+   ],
+   "target_body_sha256": "e2e4822244d53ec123412481683fa57cae4702708aee4886720efb26de8f4909",
+   "source_offset": 0,
+   "source_body_sha256": "e2e4822244d53ec123412481683fa57cae4702708aee4886720efb26de8f4909",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 8137215
+    }
+   ]
+  },
+  {
    "address": "0x647d130",
    "text": "struct MultiSigSigners with 2 elements",
    "text_address": "0x7c318e",
@@ -690,7 +782,7 @@
     "alt-trading-json-4084aa0"
    ],
    "target_body_sha256": "e4e6b858b4b1fcc30d1906fe0b7b7cb18a67135ce6f33bb784781623ef4767d5",
-   "source_offset": 64,
+   "source_offset": 80,
    "source_body_sha256": "e4e6b858b4b1fcc30d1906fe0b7b7cb18a67135ce6f33bb784781623ef4767d5",
    "relocations": [
     {
@@ -712,7 +804,7 @@
     "node115-p07-json2b-3fe72a0"
    ],
    "target_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
-   "source_offset": 80,
+   "source_offset": 96,
    "source_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
    "relocations": [
     {
@@ -760,7 +852,7 @@
     "elf-rmp-action-readers-4b5b4b0"
    ],
    "target_body_sha256": "e2e4822244d53ec123412481683fa57cae4702708aee4886720efb26de8f4909",
-   "source_offset": 112,
+   "source_offset": 128,
    "source_body_sha256": "e2e4822244d53ec123412481683fa57cae4702708aee4886720efb26de8f4909",
    "relocations": [
     {
@@ -784,7 +876,7 @@
     "node115-fp-elf-rmp-struct-reader-49c78f0"
    ],
    "target_body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
-   "source_offset": 48,
+   "source_offset": 64,
    "source_body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
    "relocations": [
     {
@@ -844,6 +936,30 @@
    ]
   },
   {
+   "address": "0x6499658",
+   "text": "struct Hyperliquidity with 2 elements",
+   "text_address": "0x90f6e9",
+   "functions": [
+    "0x47fea80",
+    "0x4a22f10"
+   ],
+   "function_windows": [
+    "serde-family-b-47fea80",
+    "node115-dcopy-4a22f10"
+   ],
+   "target_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
+   "source_offset": 48,
+   "source_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9500393
+    }
+   ]
+  },
+  {
    "address": "0x6499788",
    "text": "struct MultiSigSigners with 2 elements",
    "text_address": "0x90fbc5",
@@ -856,7 +972,7 @@
     "elf-rmp-message-readers-4bc2770"
    ],
    "target_body_sha256": "e4e6b858b4b1fcc30d1906fe0b7b7cb18a67135ce6f33bb784781623ef4767d5",
-   "source_offset": 64,
+   "source_offset": 80,
    "source_body_sha256": "e4e6b858b4b1fcc30d1906fe0b7b7cb18a67135ce6f33bb784781623ef4767d5",
    "relocations": [
     {
@@ -880,7 +996,7 @@
     "elf-rmp-message-readers-49d5ac0"
    ],
    "target_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
-   "source_offset": 80,
+   "source_offset": 96,
    "source_body_sha256": "3a72f84d869b5cfb829e249539e4be8ee725ee474030eb835b135ade08ae7e20",
    "relocations": [
     {
@@ -940,7 +1056,7 @@
     "node115-alt-decode3-4bc7760"
    ],
    "target_body_sha256": "9aaf1cb23dd7db150d81055ae94f039277351b672845511330a145849b5abc5e",
-   "source_offset": 96,
+   "source_offset": 112,
    "source_body_sha256": "9aaf1cb23dd7db150d81055ae94f039277351b672845511330a145849b5abc5e",
    "relocations": [
     {
@@ -962,7 +1078,7 @@
     "alt-trading-json-526c4b0"
    ],
    "target_body_sha256": "e4e6b858b4b1fcc30d1906fe0b7b7cb18a67135ce6f33bb784781623ef4767d5",
-   "source_offset": 64,
+   "source_offset": 80,
    "source_body_sha256": "e4e6b858b4b1fcc30d1906fe0b7b7cb18a67135ce6f33bb784781623ef4767d5",
    "relocations": [
     {

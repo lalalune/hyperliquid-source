@@ -157,7 +157,7 @@ def rows_for_registry(document):
             **({"dependency": r["dependency"]} if "dependency" in r else {}), target="node115",
             start=r["start"], end=r["end"], label=f"{r['label']} ({r['start']:#x})",
             source_kind="first-party clean-room rebuild", target_body_sha256=r["target_body_sha256"],
-            boundary_basis="Complete #115 .eh_frame FDE; core slice drop glue compiled for the 112-byte error row layout read from #115, "
+            boundary_basis="Complete #115 .eh_frame FDE; core drop glue compiled for the 112-byte error row layout read from #115, "
                            "relocation-qualified",
             evidence=f"{here}/records.json",
             source=dict(path=f"{here}/bodies.bin", encoding="binary", offset=r["source_offset"], length=r["bytes"],

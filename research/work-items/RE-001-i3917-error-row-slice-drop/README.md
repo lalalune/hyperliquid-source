@@ -1,15 +1,19 @@
-# RE-001 #3917 · slice drop of 112-byte error rows in node #115 (0x36d3e10)
+# RE-001 #3917 · drops of 112-byte error rows in node #115 (0x36d3e10, 0x36d5b50)
 
 Linux x86-64 `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-One complete #115 function, 320 bytes, newly registered: `core::ptr::drop_in_place::<[Vec<Row>]>` where a row is
-112 bytes and holds the node's shared error type. The compiled body is relocation-qualified: all 288 bytes outside
-the 8 operands equal #115, every one of the 320 single-byte flips and the omission of each operand is rejected
-(`offline.log`).
+Two complete #115 functions, 807 bytes, both relocation-qualified: every byte outside the bound operands equals
+#115, and every single-byte flip and the omission of each operand is rejected (`offline.log`).
+- 0x36d3e10 (320 B): `core::ptr::drop_in_place::<[Vec<Row>]>` where a row is 112 bytes and holds the node's shared
+  error type (first commit of this packet).
+- 0x36d5b50 (487 B, added later): drop glue of a rayon job result holding a `CollectResult` of such vectors,
+  `drop_in_place::<JobResult<CollectResult<Vec<Row>>>>`. It inlines the same row loop and calls the row-vector
+  drop 0x36cf2f0 on its unwind path. Tagged `dependency: rust-core` (drop glue of a rayon_core type).
 
 | start | bytes | equal outside operands | operands |
 |---|---:|---:|---|
+| 0x36d5b50 | 487 | 447 | error drop 0x3d8d370 (twice), row-vector drop 0x36cf2f0 (unwind path), `_rjem_sdallocx` GOT 0x635de30 (four times), `_Unwind_Resume` PLT stub 0x63f0a50, `panic_in_cleanup` GOT 0x1680cab (twice) |
 | 0x36d3e10 | 320 | 288 | error drop 0x3d8d370 (twice), row-vector drop 0x36cf2f0 (unwind path), `_rjem_sdallocx` GOT 0x635de30 (twice), `_Unwind_Resume` PLT stub 0x63f0a50, `panic_in_cleanup` GOT 0x1680cab (twice) |
 
 ## Source
@@ -22,6 +26,10 @@ Changes against the RE-005 model:
 - `E0` holds `[u64; 13]` instead of `[u64; 11]`. The RE-005 model error is 96 bytes; #115 strides rows by 0x70
   and RE-010 reads the error as 112 bytes. The error drop compiled from the changed model is still 842 bytes
   (it is compared by RE-010, not here).
+- Module `j` holds stand-ins for rayon_core's `JobResult<T>` (`None`, `Ok(T)`, `Panic(Box<dyn Any + Send>)`) and
+  rayon's `CollectResult<T>` (`start`, `total_len`, `initialized_len`; its `Drop` drops the initialized prefix),
+  plus `drop_job` and a second build device `drop_errvec3`. The stand-ins copy rayon's field order; the real crates
+  are not built here. The added module leaves the 0x36d3e10 body unchanged (same digest as the first commit).
 - `drop_errvec` (drop of `Vec<Error>`) sits beside the slice drop. It is a build device, not a claim about the node:
   without a second user of the error drop in that codegen unit, the error drop is inlined into the row drop,
   the row drop stays out of line (a scratch build, not logged here).
@@ -35,6 +43,10 @@ Changes against the RE-005 model:
   so the build must use `cargo +1.95.0`.
 - Inferred: a row is `Option<Error>` or `Result<T, Error>` with a drop-free `T` of at most 104 bytes; both give
   the same code. The probe uses `Option<Error>`.
+- Observed for 0x36d5b50: tag word 0 returns, 1 walks `initialized_len` (+0x18) vectors from `start` (+8),
+  any other value calls the boxed panic payload's drop from its vtable and frees it with the alignment flags of
+  `_rjem_sdallocx`. Its direct callers 0x35c5794, 0x35c57cc, 0x35c8cb4 and 0x371c1de are rayon leads; the owner
+  table lists 0x36d5b50 as a rayon_core lead.
 - Unknown: the row's real type and the first-party code that collects it through rayon. The window is registered
   under action-wire, like the error drop copies of RE-010, because the error type is shared by all components and
   the owner table has no owner for 0x36d3e10. This is a reasoned attribution, not a proved owner.
