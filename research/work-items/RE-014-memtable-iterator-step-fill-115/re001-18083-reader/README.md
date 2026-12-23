@@ -91,3 +91,34 @@ the same report gate. No new window or acceptance claim.
 Base make doctor passed. make verify failed on an unrelated packet digest
 for src/exchange/src/perp_trade_limits.rs and make catalogue-check failed
 at tools/byte_progress.py:390 ("Comparison evidence must be hash-pinned").
+
+## Long-prefix reader failures at 369cc8ef2efb0bda14a1322a428d41e0cc151f62
+
+RE-001 #18083, same artifact, platform, tools and entry assumptions.
+Previously only the one-byte short key was tied to the report route.
+Run from root with assertions enabled.
+
+```sh
+d=research/work-items/RE-014-memtable-iterator-step-fill-115/re001-18083-reader
+python3 -B "$d/long.py" | diff -u "$d/long.log" -
+(cd "$d" && sha256sum -c MANIFEST.sha256)
+```
+
+long.py first reruns short.py for the shared constructor and outer edges.
+The new log adds the complete decoder FDE and selected reader instructions.
+The static walk models only the decoder's shift, OR, cursor and sign tests.
+Both calls pass start+5. With 88 80 80 80 hex and each possible fifth byte,
+128 continuations exceed shift 28 and return null without a store. The
+sixth zero is never consumed. The other 128 terminate with only the low
+nibble contributing at bit 28. These are decoder cases only.
+
+Place the failing prefix at the start or after 08 and eight readable key
+bytes. At 0x5f076cf the pointer test dominates use of the loaded length,
+including when the decoder did not write it. At 0x5f07731 the test precedes
+the value length reload. The null edges select different .rodata slices
+at 0x95cfd0 and 0x958640, then both join 0x5f0788b with empty second slice.
+Under the same normal copy assumptions this gives code 2 and the recorded
+35 or 34 bytes of detail. Eight injected model cases report once and stop.
+Inverting either null branch or the decoder sign branch in memory was
+rejected. No reader implementation or additional match credit. Next check
+the same null result when width zero bypasses the reader.
