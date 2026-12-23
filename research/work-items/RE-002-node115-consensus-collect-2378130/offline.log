@@ -1,0 +1,21 @@
+$ research/work-items/RE-002-node115-consensus-collect-2378130/build.sh $TMPDIR/ccb
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 4.21s
+    Finished `release` profile [optimized] target(s) in 4.29s
+$ python3 research/work-items/RE-002-node115-consensus-collect-2378130/census.py --write $TMPDIR/ccb/a $TMPDIR/ccb/b
+2 identical builds
+verified {"fdes": 1, "bytes": 235, "raw_equal_bytes": 208}
+$ python3 research/work-items/RE-002-node115-consensus-collect-2378130/census.py
+verified {"fdes": 1, "bytes": 235, "raw_equal_bytes": 208}
+$ research/work-items/RE-002-node115-consensus-collect-2378130/sweep.sh $TMPDIR/ccs 1 2 3 8 16
+codegen-units 1 from_iter sizes [] bodies equal to bodies.bin: 0
+codegen-units 2 from_iter sizes [235, 425] bodies equal to bodies.bin: 1
+codegen-units 3 from_iter sizes [] bodies equal to bodies.bin: 0
+codegen-units 8 from_iter sizes [235, 425] bodies equal to bodies.bin: 0
+codegen-units 16 from_iter sizes [235, 425] bodies equal to bodies.bin: 0
