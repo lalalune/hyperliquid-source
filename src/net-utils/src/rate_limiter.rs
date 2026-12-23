@@ -26,6 +26,7 @@ pub enum RateLimitDecision {
     Allowed,
     AllowedWithAlert,
     RejectedPerIp,
+    RejectedPerIpWithAlert,
     RejectedGlobal,
 }
 
@@ -264,6 +265,9 @@ impl RateLimiter {
         };
         let rejection = match next_global {
             None => RateLimitDecision::RejectedGlobal,
+            Some(_) if excess && alert_newly_raised => {
+                RateLimitDecision::RejectedPerIpWithAlert
+            }
             Some(_) if excess => RateLimitDecision::RejectedPerIp,
             Some(total) => {
                 self.global_bytes = total;
@@ -339,6 +343,30 @@ mod tests {
             RateLimitDecision::Allowed
         );
         assert_eq!(limiter.buckets.alert_limit(&ip), Some(10));
+    }
+
+    #[test]
+    fn alert_surfaces_on_the_rejecting_charge_at_default_threshold() {
+        let now = Instant::now();
+        let ip: IpAddr = "203.0.113.7".parse().unwrap();
+        let mut limiter = RateLimiter::new(
+            Duration::from_secs(60),
+            10,
+            1_000,
+            Some(AlertConfig::default()),
+        );
+        // 21 > 10 * 2.0 crosses the alert threshold and the per-IP limit in
+        // one charge, so the alert must surface on the rejection itself.
+        assert_eq!(
+            limiter.check_and_charge(ip, 21, now),
+            RateLimitDecision::RejectedPerIpWithAlert
+        );
+        // The alert fires once: later charges in the window are plain
+        // rejections even though the alert record remains.
+        assert_eq!(
+            limiter.check_and_charge(ip, 1, now),
+            RateLimitDecision::RejectedPerIp
+        );
     }
 
     #[test]
