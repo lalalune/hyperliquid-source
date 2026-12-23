@@ -28,7 +28,7 @@ class BlockEventDrain(unittest.TestCase):
     def test_window(self):
         self.assertEqual([(w['start'], w['end']) for w in self.doc['windows']],
                          [(0x51ca170, 0x51ca4d8), (0x51ca4e0, 0x51ca7c4), (0x51ca7d0, 0x51cab05), (0x51cab10, 0x51cae90),
-                          (0x51cae90, 0x51cb28f), (START, 0x51fe96d)])
+                          (0x51cae90, 0x51cb28f), (0x51ce9b0, 0x51cee15), (0x51cee20, 0x51cf35c), (START, 0x51fe96d)])
 
     def test_send_element_widths(self):
         # The by-block arm scales the length by the element size: imul reg, reg, size, or 5 * 64 for the fill.
@@ -38,6 +38,18 @@ class BlockEventDrain(unittest.TestCase):
             wide = [struct.unpack_from('<i', raw, i + 3)[0] for i in range(len(raw) - 7) if raw[i + 1] == 0x69 and raw[i] in (0x48, 0x49, 0x4c, 0x4d)]
             narrow = [raw[i + 3] for i in range(len(raw) - 4) if raw[i + 1] == 0x6b and raw[i] in (0x48, 0x49, 0x4c, 0x4d)]
             self.assertIn(size, wide + narrow)
+
+    def test_builder_part_vtables(self):
+        # drop glue of the builder part, then its size and alignment: the part the order entry drops through 0x51c7b90
+        for vtable in (0x64a3ad8, 0x64a3e28):
+            self.assertEqual(self.target.rel[vtable], 0x51c7b90)
+            self.assertEqual(struct.unpack('<QQ', self.target.read(vtable + 8, 16)), (56, 8))
+
+    def test_entries_are_tail_called(self):
+        for site, entry in ((0x51f9cdb, 0x51ce9b0), (0x51fa80b, 0x51ce9b0), (0x51f9fab, 0x51cee20), (0x51faa2a, 0x51cee20)):
+            raw = self.target.read(site, 6)
+            self.assertEqual(raw[:2], b'\xff\x25')
+            self.assertEqual(self.target.rel[site + 6 + struct.unpack('<i', raw[2:])[0]], entry)
 
     def test_writers_in_slot_order(self):
         for slot, (offset, writer) in enumerate(WRITERS):

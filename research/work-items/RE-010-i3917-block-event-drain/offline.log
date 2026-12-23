@@ -1,11 +1,11 @@
-$ sh .../build.sh work/dro1 && python3 -B .../census.py --write work/dro1/objects     (first clean build)
+$ sh .../build.sh work/ed1 && python3 -B .../census.py --write work/ed1/objects     (first clean build)
 ('assets', '') 3 2791
 ('bridge', '') 1 6301
-('node-runtime', '') 2 1561
-windows 6 bytes 10653 {'already registered': 620}
-$ sh .../build.sh work/dro2 && python3 -B .../census.py --verify --rebuild work/dro2/objects     (second clean build)
-verified 6 windows 10653 bytes 9681 raw-equal
-$ python3 -B .../census.py --callees work/dro2/objects
+('node-runtime', '') 4 4026
+windows 8 bytes 13118 {'already registered': 639}
+$ sh .../build.sh work/ed2 && python3 -B .../census.py --verify --rebuild work/ed2/objects     (second clean build)
+verified 8 windows 13118 bytes 11980 raw-equal
+$ python3 -B .../census.py --callees work/ed2/objects
 0x51ca170 0x15ed960 node115_base::cadence::duration_from_seconds
 0x51ca170 0x16290d0 <chrono::naive::date::NaiveDate>::add_days
 0x51ca170 0x1629690 <chrono::offset::utc::Utc>::now
@@ -22,7 +22,7 @@ $ python3 -B .../census.py --callees work/dro2/objects
 0x51ca4e0 0x1680cab core::panicking::panic_in_cleanup
 0x51ca4e0 0x4e3be20 <base::records::Writer>::write::<block_events::recorders::Group<[events::MiscEvent; 1: usize]>>
 0x51ca4e0 0x4e3c5a0 <base::records::Writer>::write::<events::MiscEvent>
-0x51ca4e0 0x51c15a0 section 71-4
+0x51ca4e0 0x51c15a0 section 78-4
 0x51ca4e0 0x5962a80 <alloc::raw_vec::RawVec<events::MiscEvent>>::grow_one
 0x51ca4e0 0x63f0a50 _Unwind_Resume
 0x51ca4e0 0x64df508 memcpy
@@ -33,9 +33,9 @@ $ python3 -B .../census.py --callees work/dro2/objects
 0x51ca7d0 0x1680cab core::panicking::panic_in_cleanup
 0x51ca7d0 0x4e3a200 <base::records::Writer>::write::<events::OrderStatus>
 0x51ca7d0 0x4e3cd20 <base::records::Writer>::write::<block_events::recorders::Group<[events::OrderStatus; 1: usize]>>
-0x51ca7d0 0x51b4130 section 5-4
-0x51ca7d0 0x51c3060 section 66-4
-0x51ca7d0 0x51c3890 section 53-4
+0x51ca7d0 0x51b4130 section 7-4
+0x51ca7d0 0x51c3060 section 68-4
+0x51ca7d0 0x51c3890 section 55-4
 0x51ca7d0 0x51c5b80 section 3-4
 0x51ca7d0 0x5963500 <alloc::raw_vec::RawVec<events::OrderStatus>>::grow_one
 0x51ca7d0 0x635de30 _rjem_sdallocx
@@ -47,7 +47,7 @@ $ python3 -B .../census.py --callees work/dro2/objects
 0x51cab10 0x162a9a0 <chrono::naive::time::NaiveTime>::overflowing_add_signed
 0x51cab10 0x4e39a80 <base::records::Writer>::write::<events::Fill>
 0x51cab10 0x4e3c780 <base::records::Writer>::write::<block_events::recorders::Group<[events::Fill; 1: usize]>>
-0x51cab10 0x51c4100 section 69-4
+0x51cab10 0x51c4100 section 73-4
 0x51cab10 0x59625b0 <alloc::raw_vec::RawVec<events::Fill>>::grow_one
 0x51cab10 0x635de30 _rjem_sdallocx
 0x51cab10 0x63f0a50 _Unwind_Resume
@@ -62,6 +62,28 @@ $ python3 -B .../census.py --callees work/dro2/objects
 0x51cae90 0x635de30 _rjem_sdallocx
 0x51cae90 0x63f0a50 _Unwind_Resume
 0x51cae90 0x64df508 memcpy
+0x51ce9b0 0x15ed960 node115_base::cadence::duration_from_seconds
+0x51ce9b0 0x16290d0 <chrono::naive::date::NaiveDate>::add_days
+0x51ce9b0 0x1629690 <chrono::offset::utc::Utc>::now
+0x51ce9b0 0x162a9a0 <chrono::naive::time::NaiveTime>::overflowing_add_signed
+0x51ce9b0 0x4e3b4c0 <base::records::Writer>::write::<block_events::recorders::Group<[events::Twap; 1: usize]>>
+0x51ce9b0 0x4e3c960 <base::records::Writer>::write::<events::Twap>
+0x51ce9b0 0x51c3020 section 62-4
+0x51ce9b0 0x5962e00 <alloc::raw_vec::RawVec<events::Twap>>::grow_one
+0x51ce9b0 0x635de30 _rjem_sdallocx
+0x51ce9b0 0x63f0a50 _Unwind_Resume
+0x51ce9b0 0x64df508 memcpy
+0x51cee20 0x1629690 <chrono::offset::utc::Utc>::now
+0x51cee20 0x1680cab core::panicking::panic_in_cleanup
+0x51cee20 0x51c3060 section 68-4
+0x51cee20 0x51c3890 section 55-4
+0x51cee20 0x51c7b90 section 71-4
+0x51cee20 0x51ca7d0 section 99-4
+0x51cee20 0x5963500 <alloc::raw_vec::RawVec<events::OrderStatus>>::grow_one
+0x51cee20 0x59d39b0 <alloc::vec::into_iter::IntoIter<events::OrderStatus> as core::ops::drop::Drop>::drop
+0x51cee20 0x635de30 _rjem_sdallocx
+0x51cee20 0x63f0a50 _Unwind_Resume
+0x51cee20 0x64df508 memcpy
 0x51fd0d0 0x14c3950 <base::records::Liner>::file
 0x51fd0d0 0x14c4d00 core::ptr::drop_in_place::<std::io::error::Error>
 0x51fd0d0 0x1533e80 <std::io::buffered::bufwriter::BufWriter<std::fs::File>>::flush_buf
@@ -78,22 +100,22 @@ $ python3 -B .../census.py --callees work/dro2/objects
 0x51fd0d0 0x4e3cf00 <base::records::Writer>::write::<block_events::recorders::Group<alloc::vec::Vec<events::Trade>>>
 0x51fd0d0 0x4e3d0e0 <base::records::Writer>::write::<block_events::recorders::Group<alloc::vec::Vec<events::Twap>>>
 0x51fd0d0 0x4e3d4a0 <base::records::Writer>::write::<block_events::recorders::Group<alloc::vec::Vec<events::MiscEvent>>>
-0x51fd0d0 0x51aee30 section 36-4
-0x51fd0d0 0x51b2a20 section 24-4
-0x51fd0d0 0x51b2e30 section 20-4
-0x51fd0d0 0x51b4350 section 18-4
-0x51fd0d0 0x51b4550 section 10-4
-0x51fd0d0 0x51b4620 section 7-4
-0x51fd0d0 0x51b4720 section 22-4
-0x51fd0d0 0x51b6ac0 section 13-4
-0x51fd0d0 0x51b8840 section 16-4
-0x51fd0d0 0x51c4d20 section 50-4
-0x51fd0d0 0x51c53a0 section 46-4
-0x51fd0d0 0x51c5fa0 section 38-4
-0x51fd0d0 0x51c6110 section 30-4
-0x51fd0d0 0x51c61e0 section 27-4
-0x51fd0d0 0x51c62e0 section 48-4
-0x51fd0d0 0x51c7c10 section 33-4
+0x51fd0d0 0x51aee30 section 38-4
+0x51fd0d0 0x51b2a20 section 26-4
+0x51fd0d0 0x51b2e30 section 22-4
+0x51fd0d0 0x51b4350 section 20-4
+0x51fd0d0 0x51b4550 section 12-4
+0x51fd0d0 0x51b4620 section 9-4
+0x51fd0d0 0x51b4720 section 24-4
+0x51fd0d0 0x51b6ac0 section 15-4
+0x51fd0d0 0x51b8840 section 18-4
+0x51fd0d0 0x51c4d20 section 52-4
+0x51fd0d0 0x51c53a0 section 48-4
+0x51fd0d0 0x51c5fa0 section 40-4
+0x51fd0d0 0x51c6110 section 32-4
+0x51fd0d0 0x51c61e0 section 29-4
+0x51fd0d0 0x51c62e0 section 50-4
+0x51fd0d0 0x51c7c10 section 35-4
 0x51fd0d0 0x5b1be90 core::ptr::drop_in_place::<events::MiscEvent>
 0x51fd0d0 0x5b1d0f0 core::ptr::drop_in_place::<events::SystemAction>
 0x51fd0d0 0x5b1e430 core::ptr::drop_in_place::<events::Order>

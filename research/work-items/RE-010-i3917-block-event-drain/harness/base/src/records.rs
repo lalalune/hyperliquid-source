@@ -96,8 +96,7 @@ impl Writer {
         }
     }
 
-    pub fn write<T: Debug>(&mut self, now: &NaiveDateTime, record: &T) {
-        let now = *now;
+    pub fn write<T: Debug>(&mut self, now: NaiveDateTime, record: &T) {
         let rolled = self.rolled(now);
         if let Some(liner) = &mut self.liner {
             if let Some(((date, hour), path)) = rolled {
