@@ -136,6 +136,13 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
     p = Path(folder)
     for crate in ("g2", "lib", "app"):
         shutil.copytree(base / crate, p / crate)
+    # 006d790953 moved the shared p19 harness to rmp 0.8.15; this packet was
+    # built and locked with 0.8.14, so pin the copied crates back to it.
+    for crate in ("g2", "lib", "app"):
+        toml = p / crate / "Cargo.toml"
+        text = toml.read_text()
+        check(text.count('version = "=0.8.15"') <= 1, crate + " rmp pin")
+        toml.write_text(text.replace('version = "=0.8.15"', 'version = "=0.8.14"'))
     for crate in ("types", "amount"):
         shutil.copytree(stats / crate, p / crate)
     app = p / "app/Cargo.toml"
