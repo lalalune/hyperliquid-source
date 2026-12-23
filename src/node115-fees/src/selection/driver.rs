@@ -135,10 +135,16 @@ impl RefreshInputs {
 impl RefreshGroup {
     /// Reduce the flattened worker output on the small-sort path at 0x4dbfd70.
     /// Larger inputs take a separate sort and are returned untouched.
-    pub fn reduce_small(mut groups: Vec<Self>) -> Result<Vec<Self>, Vec<Self>> {
+    pub fn reduce_small(groups: Vec<Self>) -> Result<Vec<Self>, Vec<Self>> {
         if groups.len() > 20 {
             return Err(groups);
         }
+        Ok(Self::reduce(groups))
+    }
+
+    /// Both insertion sort and the driftsort call at 0x4dbfe50 preserve
+    /// equal-owner order before the shared replacement pass at 0x4dbfd9c.
+    pub fn reduce(mut groups: Vec<Self>) -> Vec<Self> {
         groups.sort_by_key(|group| group.owner);
         // At 0x5b2e1d1 and 0x5b2e2be the newer vector replaces the
         // previous one, even when their first record addresses differ.
@@ -149,7 +155,7 @@ impl RefreshGroup {
             std::mem::swap(later, earlier);
             true
         });
-        Ok(groups)
+        groups
     }
 }
 
