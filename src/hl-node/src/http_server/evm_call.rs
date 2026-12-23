@@ -151,15 +151,7 @@ impl EvmDatabase for EngineEvmDb<'_> {
         if let Some(hash) = self.block_hashes.get(&number) {
             return *hash;
         }
-        if let Some(block) = self.engine.evm_block_at(number) {
-            return block.hash;
-        }
-        let recorded = EvmDatabase::block_hash(self.engine.evm_state(), number);
-        if recorded != [0u8; 32] {
-            recorded
-        } else {
-            self.engine.block_digest_at_height(number).unwrap_or([0u8; 32])
-        }
+        EvmDatabase::block_hash(self.engine.evm_state(), number)
     }
 }
 

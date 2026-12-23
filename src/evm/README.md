@@ -9,7 +9,7 @@ Independently authored Rust reconstruction of the `evm` component
 
 - **EVM State & `revm`-Shaped Database Adapter (`fork_state.rs`, `db_adapter.rs`, `journal.rs`, `lt_hash.rs`)**:
   - Three-keyspace (`0x1a` `"Ea"` accounts, `0x1b` `"Ec"` contracts, `0x1c` `"Es"` storage)
-    state store (`EvmStateAdapter`) plus 256-block `BLOCKHASH` ring (`0x38c2690`).
+    state store (`EvmStateAdapter`) plus the `BLOCKHASH` hashes of the last 257 blocks (`0x38c2690`).
   - Dependency-free `EvmDatabase` (`basic`, `code_by_hash`, `storage`, `block_hash`) and
     atomic `EvmDatabaseCommit` (`commit`) traits mirroring `revm::Database` /
     `revm::DatabaseCommit`, implemented on `EvmStateAdapter`.

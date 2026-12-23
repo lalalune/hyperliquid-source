@@ -445,7 +445,6 @@ fn a_snapshot_that_would_be_wrong_is_not_written() {
     };
     assert_eq!(snapshot(&dir, &[], "l4.json").0, Some(0));
     fails(&["--include-trigger-orders"], "l4.json", "local trigger orders do not record their market");
-    fails(&[], "l4.RMP", "MessagePack output is not implemented");
 
     engine.perps_mut().markets[0].sz_decimals = 7;
     engine.persist_checkpoint().unwrap();

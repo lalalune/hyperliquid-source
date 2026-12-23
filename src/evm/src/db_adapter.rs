@@ -32,6 +32,12 @@ pub const KECCAK_EMPTY: B256 = [
 /// Blocks of history exposed to `BLOCKHASH`.
 pub const BLOCK_HASH_WINDOW: u64 = 256;
 
+/// What #115 answers for the hash of a block it did not keep: the Keccak-256 of the block number
+/// in decimal (`0x43c8b20`, from `0x43c8bf8`).
+pub fn missing_block_hash(number: u64) -> B256 {
+    keccak256(number.to_string().as_bytes())
+}
+
 /// Account view returned by [`EvmDatabase::basic`].
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct AccountInfo {
@@ -59,7 +65,7 @@ pub trait EvmDatabase {
     /// Runtime bytecode for `code_hash` (empty when unknown or [`KECCAK_EMPTY`]).
     fn code_by_hash(&self, code_hash: &B256) -> Vec<u8>;
     fn storage(&self, address: &Address, slot: &U256) -> U256;
-    /// Hash of a historical block; zero when unavailable.
+    /// Hash of a historical block; [`missing_block_hash`] when it was not kept.
     fn block_hash(&self, number: u64) -> B256;
 }
 
@@ -113,7 +119,7 @@ impl EvmDatabase for EvmStateAdapter {
     }
 
     fn block_hash(&self, number: u64) -> B256 {
-        self.recorded_block_hash(number)
+        self.recorded_block_hash(number).unwrap_or_else(|| missing_block_hash(number))
     }
 }
 
@@ -245,8 +251,10 @@ mod tests {
         let mut st = EvmStateAdapter::new();
         st.record_block_hash(10, [0xaa; 32]);
         assert_eq!(EvmDatabase::block_hash(&st, 10), [0xaa; 32]);
-        assert_eq!(EvmDatabase::block_hash(&st, 11), [0; 32]);
+        assert_eq!(EvmDatabase::block_hash(&st, 11), missing_block_hash(11));
         st.record_block_hash(10 + BLOCK_HASH_WINDOW, [0xbb; 32]);
-        assert_eq!(EvmDatabase::block_hash(&st, 10), [0; 32], "pruned beyond the 256-block window");
+        assert_eq!(EvmDatabase::block_hash(&st, 10), [0xaa; 32], "the oldest block BLOCKHASH can name");
+        st.record_block_hash(11 + BLOCK_HASH_WINDOW, [0xcc; 32]);
+        assert_eq!(EvmDatabase::block_hash(&st, 10), missing_block_hash(10), "pruned");
     }
 }

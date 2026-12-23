@@ -812,9 +812,6 @@ fn handle_info_request(
             if !name_is_accepted(out_path) {
                 return unanswered(wire_name, "output path exceeds 100 bytes");
             }
-            if *include_l4_details {
-                return unanswered(wire_name, "includeL4Details is not implemented");
-            }
             let options = L4SnapshotOptions {
                 include_users: *include_users,
                 include_trigger_orders: *include_trigger_orders,
@@ -822,6 +819,7 @@ fn handle_info_request(
             match crate::l4_snapshot::save_http(
                 &eng,
                 &options,
+                *include_l4_details,
                 coin.as_deref(),
                 *include_height_in_output,
                 out_path,

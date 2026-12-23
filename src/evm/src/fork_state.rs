@@ -416,17 +416,18 @@ impl EvmStateAdapter {
         }
     }
 
-    /// Record the hash of a completed block for `BLOCKHASH`, keeping the last 256 blocks.
+    /// Record the hash of a completed block for `BLOCKHASH`. Kept are this block and the 256
+    /// before it, as #115 does (`0x29a96b7`, split at the number less 256 by `0x29a9729`).
     pub fn record_block_hash(&mut self, number: u64, hash: [u8; 32]) {
         self.block_hashes.insert(number, hash);
         let newest = *self.block_hashes.keys().next_back().unwrap_or(&number);
         self.block_hashes
-            .retain(|&n, _| newest.saturating_sub(n) < crate::db_adapter::BLOCK_HASH_WINDOW);
+            .retain(|&n, _| newest.saturating_sub(n) <= crate::db_adapter::BLOCK_HASH_WINDOW);
     }
 
-    /// Recorded hash of block `number`, or zero when unknown or pruned.
-    pub fn recorded_block_hash(&self, number: u64) -> [u8; 32] {
-        self.block_hashes.get(&number).copied().unwrap_or([0u8; 32])
+    /// Recorded hash of block `number`, or `None` when unknown or pruned.
+    pub fn recorded_block_hash(&self, number: u64) -> Option<[u8; 32]> {
+        self.block_hashes.get(&number).copied()
     }
 
     pub fn account_count(&self) -> usize {
@@ -533,12 +534,12 @@ mod tests {
     #[test]
     fn record_block_hash_near_u64_max_retains_window_without_overflow() {
         let mut st = EvmStateAdapter::default();
-        st.record_block_hash(u64::MAX - 256, [0x11; 32]);
-        st.record_block_hash(u64::MAX - 255, [0x22; 32]);
+        st.record_block_hash(u64::MAX - 257, [0x11; 32]);
+        st.record_block_hash(u64::MAX - 256, [0x22; 32]);
         st.record_block_hash(u64::MAX, [0x33; 32]);
 
-        assert_eq!(st.recorded_block_hash(u64::MAX - 256), [0u8; 32]);
-        assert_eq!(st.recorded_block_hash(u64::MAX - 255), [0x22; 32]);
-        assert_eq!(st.recorded_block_hash(u64::MAX), [0x33; 32]);
+        assert_eq!(st.recorded_block_hash(u64::MAX - 257), None);
+        assert_eq!(st.recorded_block_hash(u64::MAX - 256), Some([0x22; 32]));
+        assert_eq!(st.recorded_block_hash(u64::MAX), Some([0x33; 32]));
     }
 }

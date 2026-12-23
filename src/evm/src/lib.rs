@@ -87,7 +87,7 @@ pub type B256 = [u8; 32];
 
 pub use db_adapter::{
     AccountChange, AccountInfo, CommitError, EvmDatabase, EvmDatabaseCommit, StateChanges,
-    KECCAK_EMPTY,
+    missing_block_hash, KECCAK_EMPTY,
 };
 pub use executor::{
     build_big_evm_block_and_apply_l1_effects, build_evm_block_and_apply_l1_effects,
