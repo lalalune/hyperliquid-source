@@ -134,3 +134,6 @@ pub use label::{LabelContext, TokenLabel, event_label};
 
 mod event;
 pub use event::{ClaimEvent, EventState};
+
+mod sink;
+pub use sink::{Delivery, EventSink};
