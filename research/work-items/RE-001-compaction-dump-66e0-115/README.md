@@ -173,3 +173,5 @@ The packet's own `verify.py` and the model tests are the verification
 run, and they pass. Hosted CI results are not claimed.
 
 - `parse_u64` (`0x61d1540`): throws `invalid_argument` (`0x61d15f4..0x61d15f7 -> 0x61d1756`) when no digits are converted, throws `out_of_range` (`0x61d15fd..0x61d1602 -> 0x61d1719`) on `ERANGE` (`0x22`), stops `strtoull` at embedded NUL (`0x61d1588: strlen`), and applies optional `K/k` (`<<10`), `M/m` (`<<20`), `G/g` (`<<30`), `T/t` (`<<40`) suffix shifts (`0x61d1630..0x61d1714`).
+- `accumulate_192` / `diff_192`: offset `+0x40..+0x4f` uses four 32-bit `i32` lanes (`paddd` at `filler.txt` `0x5ef2210` and `psubd` at `main.txt` `0x5ef6ec9`), not two 64-bit `i64` lanes.
+- `sum_s` (`0x5f6c300 -> 0x5da4de0`): stops at the first null pointer (`sum_vec.txt` `0x5da4e0d..0x5da4e19`), rather than skipping nulls and summing subsequent entries.
