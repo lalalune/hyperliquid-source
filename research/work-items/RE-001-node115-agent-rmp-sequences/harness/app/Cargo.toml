@@ -11,3 +11,7 @@ fu = { path = "../fu" }
 impl-serde = { path = "../impl-serde" }
 serde = { version = "=1.0.228", features = ["derive"] }
 tikv-jemallocator = "=0.6.0"
+
+[features]
+agent-elements = []
+epochs = []
