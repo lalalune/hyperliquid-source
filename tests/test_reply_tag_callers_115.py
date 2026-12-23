@@ -15,7 +15,7 @@ class ReplyTagCallers(unittest.TestCase):
         output = subprocess.check_output([sys.executable, str(PACKET / "verify.py")], cwd=ROOT)
         self.assertEqual(output, (PACKET / "offline.log").read_bytes())
         self.assertEqual(output.count(b"caller "), 3)
-        self.assertTrue(output.endswith(b"rejected mutations 393\n"))
+        self.assertTrue(output.endswith(b"rejected mutations 1125\n"))
 
     def test_argument_offsets(self):
         with tempfile.TemporaryDirectory() as folder:

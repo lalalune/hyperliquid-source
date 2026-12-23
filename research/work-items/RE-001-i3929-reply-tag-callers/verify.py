@@ -64,6 +64,37 @@ def inspect(owner, start, size, expected):
     return size
 
 
+def forwarding(site, scratch):
+    """Status 17 stages bytes 3..111 before testing the second sentinel."""
+    ops = [("movzx", "r13d, byte ptr [rsp + 0xf2]")]
+    for n in range(0, 96, 16):
+        ops.extend([
+            ("movups", f"xmm0, xmmword ptr [rsp + {0xf3 + n:#x}]"),
+            ("movaps", f"xmmword ptr [rsp + {scratch + n:#x}], xmm0"),
+        ])
+    ops.extend([
+        ("movupd", "xmm0, xmmword ptr [rsp + 0x150]"),
+        ("movupd", f"xmmword ptr [rsp + {scratch + 93:#x}], xmm0"),
+        ("cmp", "ecx, 0x1a4"),
+        ("je", hex(site + 44)),
+    ])
+    for n in (93, 80, 64):
+        ops.extend([
+            ("movups" if n == 93 else "movaps", f"xmm0, xmmword ptr [rsp + {scratch + n:#x}]"),
+            ("movups", f"xmmword ptr [r15 + {n + 3:#x}], xmm0"),
+        ])
+    for i in range(4):
+        ops.append(("movapd", f"xmm{i}, xmmword ptr [rsp + {scratch + i * 16:#x}]"))
+    for i in reversed(range(4)):
+        offset = hex(i * 16 + 3) if i else "3"
+        ops.append(("movupd", f"xmmword ptr [r15 + {offset}], xmm{i}"))
+    return ops + [
+        ("mov", "word ptr [r15], ax"),
+        ("mov", "byte ptr [r15 + 2], r13b"),
+        ("jmp", hex(site + 54)),
+    ]
+
+
 def verify(parent, site, producer, drop, payload, other):
     check(all(x in ends for x in (producer, payload, other)), "callee FDE")
     check(ends[drop] == drop + 32, "outlined extent")
@@ -76,6 +107,8 @@ def verify(parent, site, producer, drop, payload, other):
         ("cmp", "r13b, 0x11"),
         ("jne", hex(site)),
     ])
+    scratch = 0x300 if parent == 0x2c31c70 else 0x1f0
+    count += inspect(parent, site - 244, 244, forwarding(site, scratch))
     count += inspect(parent, site, 57, [
         ("cmp", "ecx, 0x1a3"),
         ("je", hex(site + 44)),
