@@ -381,3 +381,33 @@ def test_shared_ptr_live_dword_reads_after_mutation():
     sp3.weak_count = (1 << 32) + 1
     assert release_helper(sp3) == ["dispose", "destroy"]
     assert sp3.weak_count == 0
+
+
+def test_status_byte_exactness_0x609e637_0x609e819_0x609e8a0():
+    import options_map_host_e510_115 as mod
+    obj = {"id": "id1", "name": "Obj", "nickname": None}
+    # Bool/float status codes must raise ValueError instead of aliasing OK/TypeError.
+    for bad in (False, True, 0.0, "0"):
+        for fn in (
+            lambda b=bad: mod.configure_host("Obj", {}, obj, {}, "", lambda _o: (b, ""), lambda _t: (0, {}, "")),
+            lambda b=bad: mod.configure_host("Obj", {}, obj, {}, "", lambda _o: (0, ""), lambda _t: (b, {}, "")),
+        ):
+            try:
+                fn()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"expected ValueError for status {bad!r}")
+    # parse_kv_text and id_configure_helper check low Status byte (0x100 == OK).
+    orig_parse = mod.parse
+    try:
+        mod.parse = lambda _t: (0x100, "", {"id": "Obj", "k": "v"})
+        c, ent, _m = mod.parse_kv_text("id=Obj;k=v")
+        assert c == 0x100 and ent == {"id": "Obj", "k": "v"}
+        st, out_n, cmap = mod.id_configure_helper("id=Obj;k=v", "fallback", {})
+        assert st == 0 and out_n == "Obj" and cmap == {"k": "v"}
+    finally:
+        mod.parse = orig_parse
+
+
+test_status_byte_exactness_0x609e637_0x609e819_0x609e8a0()
