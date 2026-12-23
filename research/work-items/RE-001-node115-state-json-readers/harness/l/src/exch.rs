@@ -10,6 +10,7 @@ macro_rules! ids { ($t:ty: $($n:ident),*) => { $( #[derive(De, Clone, Copy, Part
 ids!(usize: Outcome, SettledOutcome, Question, SettledQuestion, Perp, Spot);
 ids!(u64: FpDecimal, ReserveIndex, ScaledVlm, RawVlm);
 #[derive(De, Clone, Copy, Default)] pub struct Share(pub Wei);
+unsigned_qty!(WeiPriv, Wei);
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)] pub struct Hip3Deployer(pub Address);
 #[derive(De, Clone, Copy, PartialEq, Eq, Hash)] pub struct Cloid(pub H128);
 /// An insertion-ordered map stored as a sequence of pairs; a repeated key is an error.

@@ -31,3 +31,14 @@ diffs. It rejects the changed sender, truncation and a substituted receive
 method. The original standalone channel build on this box stopped before
 compilation because its locked Tokio 1.52.3 requires a missing offline
 mio package. No live dependency was substituted for that historical build.
+
+## Manifest check after later rebuilds (2026-12-19)
+
+The replay first required each packet manifest to equal its preserved
+original with only the channel line substituted. That froze every other
+digest, so no packet could record a rebuild. It now requires that the
+original channel entry is absent, that the historical entry appears
+exactly once, and that every path the original manifest pinned is still
+pinned. The blocking-recv packet now compiles this historical file from a
+byte-identical copy and adds that copy to its manifest. The
+[checks](checks.txt) hold the new replay output.

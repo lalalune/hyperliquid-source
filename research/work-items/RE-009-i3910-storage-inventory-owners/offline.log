@@ -49,3 +49,30 @@ $ awk lead rows with compared=0
 0x57c5120 1967 inventory
 $ awk rows RE-001 proves storage (own-location/own-type) but registered with a dependency tag
 0x2b2be60 1681 storage/vendored-crates own-location
+$ python3 research/work-items/RE-009-i3910-storage-inventory-owners/inventory.py --callees  (live registry at a9a8cb3c17)
+callee targets outside the candidates 193 functions 84106 B
+  RE-001 lead component:assets                               1 functions    1355 B
+  RE-001 lead component:node-runtime                         2 functions    1492 B
+  RE-001 lead crate:alloy_trie                               1 functions     999 B
+  RE-001 lead crate:rayon                                    3 functions    2564 B
+  RE-001 lead crate:rocksdb                                  2 functions    2876 B
+  RE-001 lead crate:tokio                                    1 functions     354 B
+  RE-001 lead sysroot:std                                    1 functions     231 B
+  no window, no RE-001 owner                                 3 functions    2018 B
+  registered abci                                            3 functions     562 B
+  registered action-wire/vendored-crates                     1 functions     218 B
+  registered evm                                            14 functions   11103 B
+  registered evm-rpc/vendored-crates                         3 functions    1355 B
+  registered foundation                                      7 functions    2437 B
+  registered foundation/rust-alloc                          28 functions   13055 B
+  registered foundation/rust-core                           52 functions   11717 B
+  registered foundation/rust-std                             3 functions     468 B
+  registered foundation/vendored-crates                     61 functions   28775 B
+  registered info-api                                        1 functions     223 B
+  registered info-api/rust-alloc                             1 functions     227 B
+  registered node-runtime                                    3 functions    1769 B
+  registered transport                                       1 functions     198 B
+  registered transport/vendored-crates                       1 functions     110 B
+0x18a49a0 696 B, called from 0x1968f20
+0x2781840 696 B, called from 0x231bc30
+0x3d517e0 626 B, called from 0x422f320
