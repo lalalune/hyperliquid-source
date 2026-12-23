@@ -15,8 +15,9 @@
 ## Rules
 
 Functions are the complete `.text` FDEs decoded by [RE-001 function owners](../RE-001-node115-function-owners/README.md).
-A caller is a direct call, a RIP-relative address reference, or a function that references a `.data.rel.ro` vtable
-holding the function.
+A caller is a direct call, a RIP-relative address reference, a function that references a `.data.rel.ro` vtable
+holding the function, or an indirect call or jump through a `.got` slot whose `R_X86_64_RELATIVE` addend is the
+function (rule `got`).
 
 | Set | Rule |
 | --- | --- |
@@ -33,15 +34,27 @@ holding the function.
 | A registered | 697 | 697,827 | 691: 35 raw-equal, 656 equal outside relocations |
 | B own-location | 0 | 0 | 0 |
 | M owner-inventory | 37 | 99,255 | 0 |
-| C private callee | 31 | 33,048 | 0 |
-| **Counted** | **765** | **830,130** | **691** |
+| C private callee | 42 | 45,161 | 0 |
+| **Counted** | **776** | **842,243** | **691** |
 | library, only action-dispatch callers | 2 | 1,544 | not counted |
-| open, sysroot Locations only | 16 | 33,041 | not counted |
+| open, sysroot Locations only | 18 | 39,705 | not counted |
 | open, router caller elsewhere | 2 | 32,654 | not counted |
 
-`total_function_windows` for action-dispatch is 765: 35 raw-equal, 656 equal only outside relocations, 0 differing
-outside relocations, 74 not compared in the committed catalogue (37 M, 31 C, and 6 A windows registered after the
+`total_function_windows` for action-dispatch is 776: 35 raw-equal, 656 equal only outside relocations, 0 differing
+outside relocations, 85 not compared in the committed catalogue (37 M, 42 C, and 6 A windows registered after the
 catalogue was last generated). `research/progress.json` stores 35 and 656, the compared A counts of this table.
+
+Fifth refresh of 2026-12-23, on main `9f2b3525a5` (offline.log): 765 + 11 = 776. The caller rule now follows
+`.got` slots: the decoder records `call *[rip+slot]` as a branch to the slot, so callees that #115 calls through the
+GOT had no caller before. Eleven C rows joined (12,113 B), each reached only from counted functions:
+`0x3becda0`, `0x3c09c90`, `0x3ddbe40`, `0x421e240`, `0x44b7020`, `0x44d6400`, `0x469fe90`, `0x3d29510` (got) and
+`0x36c3030`, `0x420e150`, `0x469dfb0` (direct callees of those). Two GOT callees with sysroot Locations only are open,
+not counted: `0x36c93c0` (4,584 B) and `0x44d69f0` (2,080 B). `0x44b7020` is the ApproveAgent name parser, called only
+through GOT slot `0x64e7fa0` by the three approve-agent entry handlers `0x2cf0c40` / `0x532ef40` / `0x532f3a0` (A);
+its only callee `0x44b6f90` (A) is the name trim helper. RE-010 action-wire mapped inventory also lists both as
+`action_wire_bracketed_residual` (address bracket only), so the two denominators overlap there; the caller evidence
+here puts them in action-dispatch. Owner-table leads of the new C rows: `0x36c3030` / `0x44b7020` action-wire,
+`0x3d29510` abci, `0x420e150` exchange, `0x44d6400` bridge (lead rows, not proofs).
 
 Fourth refresh of 2026-12-23, on main `0476249acc` (offline.log): 762 + 3 = 765. Three M router-entry handlers were
 registered as action-dispatch by other sessions and moved to A: the agent_send_asset triplet `0x2c33240` / `0x5576c90` /
