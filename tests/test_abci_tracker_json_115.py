@@ -34,7 +34,7 @@ class TrackerJson(unittest.TestCase):
     def test_windows_are_the_planned_ranges(self):
         plan = json.loads((PACKET / 'plan.json').read_text())
         self.assertEqual({w['start'] for w in self.doc['windows']}, {int(x, 16) for x in plan['targets']})
-        self.assertEqual(self.doc['bytes_total'], 31306)
+        self.assertEqual(self.doc['bytes_total'], 11630)
         self.assertTrue(all(w['raw_equal_bytes'] < w['end'] - w['start'] for w in self.doc['windows']))
 
     def test_moved_extent_is_rejected(self):
@@ -46,7 +46,7 @@ class TrackerJson(unittest.TestCase):
 
     def test_reader_names_its_record(self):
         """The length error of each struct reader loads the text of its own record."""
-        want = {0x1ef3000: b'struct HashSignatureTracker with 6 elements', 0x1e68620: b'struct RawSignatureTracker with 3 elements'}
+        want = {0x1e68620: b'struct RawSignatureTracker with 3 elements'}
         for start, text in want.items():
             w = next(w for w in self.doc['windows'] if w['start'] == start)
             found = set()

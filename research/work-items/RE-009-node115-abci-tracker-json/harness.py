@@ -35,7 +35,6 @@ fn rows<K, V>(m: std::collections::BTreeMap<K, V>) { std::hint::black_box(m.into
         rows::<u64, UniqueKeyState<AbciDigest, CValidator, Validator, Signature>>(std::hint::black_box(Default::default()));
         rows::<u64, UniqueKeyState<L1Hash, CValidator, Validator, Signature>>(std::hint::black_box(Default::default()));
     }
-    walk::<u64, HeightTime>(std::hint::black_box(Default::default()));
 '''),
 ]
 

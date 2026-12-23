@@ -4,20 +4,23 @@ Linux x86-64 `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static analysis only.
 
 Question: which record definitions and which other users of the same library code make
-`#[derive(Deserialize)]` with the `serde_json` string reader produce the two 9,838-byte readers
-of `struct HashSignatureTracker with 6 elements` and the readers they call?
+`#[derive(Deserialize)]` with the `serde_json` string reader produce the readers called by the two 9,838-byte
+readers of `struct HashSignatureTracker with 6 elements`?
 
 ## Result
 
-8 complete unwind ranges, 31,306 bytes, from 4 compiled bodies. Every byte outside the recorded
+6 complete unwind ranges, 11,630 bytes, from 3 compiled bodies. Every byte outside the recorded
 four-byte relocation fields is equal. No window is raw-equal: the fields are not filled in.
 
 | Range | Bytes | Reader | Component | Callers |
 | --- | ---: | --- | --- | --- |
-| 0x1ef3000..0x1ef566e, 0x1f8c2f0..0x1f8e95e | 9,838 each | `HashSignatureTracker` struct | abci | 0x1d72fd0 / 0x1d700e0, 0x1d7f620 |
-| 0x1e68620..0x1e696f5, 0x1f89dd0..0x1f8aea5 | 4,309 each | `RawSignatureTracker` struct | foundation | the two readers above, twice each |
+| 0x1e68620..0x1e696f5, 0x1f89dd0..0x1f8aea5 | 4,309 each | `RawSignatureTracker` struct | foundation | 0x1ef3000 and 0x1f8c2f0, twice each |
 | 0x289ae20..0x289b111, 0x3678c30..0x3678f21 | 753 each | `QuorumStatus` of a `DestinationAndUsd` | foundation | 0x1e71600, 0x404db80 |
 | 0x289b1a0..0x289b491, 0x36784f0..0x36787e1 | 753 each | `QuorumStatus` of a `UserAndUsd` | foundation | 0x1f3f220, 0x40ead90 |
+
+The two `HashSignatureTracker` readers 0x1ef3000 and 0x1f8c2f0 (callers 0x1d72fd0 / 0x1d700e0, 0x1d7f620) were found
+here and, independently, in [RE-001-node115-state-json-readers](../RE-001-node115-state-json-readers/), which reached
+main first and registers them. This packet does not register them again; the harness still compiles them.
 
 The start addresses, calls and registered callee labels are listed by `replay.py --callees`
 (in `offline.log`).
@@ -39,16 +42,16 @@ The start addresses, calls and registered callee labels are listed by `replay.py
 `harness.py` stages the harness of [RE-001-node115-state-json-readers](../RE-001-node115-state-json-readers/)
 (independently written types, vendored crates) and applies four edits: the three aliases above, the two named
 vote values, one never-inlined function that turns a map into a list of rows, and by-value uses of the
-tracker's map and of the `htm` map. The last two are build devices: the node must have some second user of
+tracker's map (the base harness has the one of the `htm` map). The last two are build devices: the node must have some second user of
 that iterator, but nothing here shows which one.
 
 Build: rustc 1.95.0, `cargo build --release --offline --locked`, ThinLTO, 16 codegen units, overflow checks,
-prefixed jemalloc. Only post-ThinLTO objects are read. 4 and 8 units gave the same eight matches.
+prefixed jemalloc. Only post-ThinLTO objects are read. 4 and 8 units gave the same matches.
 
 ## Controls
 
-* Base harness, unchanged: the tracker reader is 9,528 bytes, `RawSignatureTracker` 4,211 bytes, none matches.
-* Feature `second` leaves out the list of rows: both `RawSignatureTracker` ranges are lost, the other six stay.
+* Base harness, as it was before it held the `htm` use: `RawSignatureTracker` is 4,211 bytes, no match.
+* Feature `second` leaves out the list of rows: both `RawSignatureTracker` ranges are lost, the other four stay.
 * `QuorumStatus` with the base harness's vote value `UserUsd` differs in one byte, the name length.
 * `replay.py --verify` flips one unmasked byte per window and requires a rejection. The unit test also
   moves each extent by one byte in both directions.
