@@ -174,5 +174,31 @@ class ImageOffsetGuard(unittest.TestCase):
                 img.offset(va)
 
 
+class FloatBitsGuard(unittest.TestCase):
+    def test_to_float_requires_exact_qword_bits(self):
+        self.assertEqual(tool.to_float(0), 0.0)
+        self.assertEqual(tool.to_float(0x3FF0000000000000), 1.0)
+        self.assertEqual(tool.to_bits(tool.to_float(0x8000000000000000)),
+                         0x8000000000000000)
+
+        class _Bits(int):
+            pass
+
+        for bits in (True, _Bits(1), -1, 1 << 64, 1.0, "0"):
+            with self.assertRaises(ValueError):
+                tool.to_float(bits)
+
+    def test_to_bits_requires_exact_float(self):
+        self.assertEqual(tool.to_bits(1.0), 0x3FF0000000000000)
+        self.assertEqual(tool.to_bits(-0.0), 0x8000000000000000)
+
+        class _Value(float):
+            pass
+
+        for value in (True, 1, _Value(1.0), "1.0"):
+            with self.assertRaises(ValueError):
+                tool.to_bits(value)
+
+
 if __name__ == "__main__":
     unittest.main()
