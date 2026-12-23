@@ -35,7 +35,7 @@ for kind in ('any-inner', 'any-num', 'json-monomorph', 'opaque-containers', 'std
         matched = reader.repeats(path, raw, doc)
         if not matched:
             continue
-        print(kind, name, len(matched), REPORTS[name])
+        print(kind, name, len(matched), digest(raw))
         assert not reader.repeats(path, raw + b' ', doc)
         assert not reader.repeats(work / 'other' / path.name, raw, doc)
         assert not reader.repeats(path, raw, {**doc, 'target_sha256': '0' * 64})
