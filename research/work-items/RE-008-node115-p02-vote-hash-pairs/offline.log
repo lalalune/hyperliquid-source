@@ -1,0 +1,23 @@
+$ (cd research/work-items/RE-008-node115-p02-vote-hash-pairs/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/vh RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked)
+    Finished `release` profile [optimized] target(s) in 38.01s
+$ python3 research/work-items/RE-008-node115-p02-vote-hash-pairs/census.py --write $TMPDIR/vh/release/deps
+('foundation', 'vendored-crates') 3 2115
+windows 3 bytes 2115 {}
+$ python3 research/work-items/RE-008-node115-p02-vote-hash-pairs/census.py --verify --rebuild $TMPDIR/vh/release/deps
+verified 3 windows 2115 bytes 2024 raw-equal
+
+controls, symbol-mangling-version=v0 to read generic arguments; size in decimal of TupleVisitor<_, ValueState<Validator, NoVoter, ()>>::visit_seq::<SeqDeserializer<..u8..>>
+control 1: RE-008-alt-vote-trackers harness unchanged (key Hash32, local hex visitor)
+$ (cd research/work-items/RE-008-alt-vote-trackers/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/vc RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked)
+    Finished `release` profile [optimized] target(s) in 37.95s
+387    <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_decode::Hash32, alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>> as serde_core::de::Visitor>::visit_seq:
+905    <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::Hash32, alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>> as serde_core::de::Visit
+control 2: the packet harness with VoteHash read by the local hex visitor (d.deserialize_str(HexBytes { len: ExpectedLen::Exact(&mut bytes) })) instead of impl_serde::serialize::deserialize_check_len (copy built outside the repository)
+    Finished `release` profile [optimized] target(s) in 38.67s
+387    <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_decode::VoteHash, alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>> as serde_core::de::Visitor>::visit_se
+905    <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::VoteHash, alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>> as serde_core::de::Vis
+packet build, same symbols (v0 mangling build of the packet harness):
+    Finished `release` profile [optimized] target(s) in 34.81s
+705    <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_decode::VoteHash, alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>> as serde_core::de::Visitor>::visit_se
+905    <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::VoteHash, alt_state_decode::ValueState<alt_state_decode::Validator, alt_state_decode::NoVoter, ()>> as serde_core::de::Vis
+target 0x181cd10, 0x2fa6150, 0x47f3800: 705 bytes each (FDE)
