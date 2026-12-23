@@ -1,0 +1,33 @@
+[package]
+name = "node115_alloy_hash"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+alloy-consensus = { version = "=2.1.1", default-features = false }
+alloy-eips = { version = "=2.1.1", default-features = false }
+alloy-eip2930 = { version = "=0.2.3", default-features = false }
+alloy-primitives = { version = "=1.6.1", default-features = false, features=["rlp","asm-keccak"] }
+alloy-rlp = { version = "=0.3.16", default-features = false }
+alloy-rlp-derive = "=0.3.16"
+ruint = { version = "=1.20.1", default-features = false }
+keccak-asm = { version = "=0.1.8", default-features = false }
+sha3-asm = { version = "=0.1.8", default-features = false }
+
+[patch.crates-io]
+ruint = { path = "ruint-1.20.1" }
+keccak-asm = { path = "keccak-asm-0.1.8" }
+sha3-asm = { path = "sha3-asm-0.1.8" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
+strip = "symbols"
+
+[lib]
+path = "blank.rs"

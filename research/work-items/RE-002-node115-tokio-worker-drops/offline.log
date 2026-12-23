@@ -1,0 +1,50 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+46f3a0b453e2e1c3cfffc28d50585cb8a8a05bae8252c4e56529fe02e68291c3  trial155/harness/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 pyelftools 0.33
+llc
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+opt
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+llvm-link
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+First replay
+    Finished `release` profile [optimized] target(s) in 7.50s
+separate lengths [316, 316, 376, 486, 537, 537, 537, 591, 663, 678, 872]
+link_only lengths [316, 316, 376, 486, 522, 522, 522, 590, 673, 679, 872]
+attributes lengths [303, 303, 371, 481, 522, 522, 522, 590, 673, 679, 872]
+O2 lengths [303, 303, 371, 446, 481, 511, 537, 537, 537, 663, 872]
+O3 lengths [303, 303, 371, 446, 481, 511, 537, 537, 537, 663, 872]
+0x15bd700 425 of 481 direct, 14 fields, placed exact
+0x15bda90 255 of 303 direct, 13 fields, placed exact
+0x15bdbc0 319 of 371 direct, 13 fields, placed exact
+0x15c8d30 361 of 446 direct, 21 fields, placed exact
+Rejected 1354 literal flips, 61 omissions, 61 shifted targets and 3 TLS instruction flips
+b6a720b81e054fdf35ce05b7bc849aa97f9939e9efdbe60c2500ef3b58491889 bodies.bin
+5f2918d4de4418908ba620096d6ba23334252f44267fc1a7980a99d3f9c32cd8 placed.bin
+679ee308fbd2f3e650951286194b7d9d9f5fe06ea8818998115b287346fb2513 records.json
+Separate directory replay
+    Finished `release` profile [optimized] target(s) in 6.63s
+separate lengths [316, 316, 376, 486, 537, 537, 537, 591, 663, 678, 872]
+link_only lengths [316, 316, 376, 486, 522, 522, 522, 590, 673, 679, 872]
+attributes lengths [303, 303, 371, 481, 522, 522, 522, 590, 673, 679, 872]
+O2 lengths [303, 303, 371, 446, 481, 511, 537, 537, 537, 663, 872]
+O3 lengths [303, 303, 371, 446, 481, 511, 537, 537, 537, 663, 872]
+0x15bd700 425 of 481 direct, 14 fields, placed exact
+0x15bda90 255 of 303 direct, 13 fields, placed exact
+0x15bdbc0 319 of 371 direct, 13 fields, placed exact
+0x15c8d30 361 of 446 direct, 21 fields, placed exact
+Rejected 1354 literal flips, 61 omissions, 61 shifted targets and 3 TLS instruction flips
+b6a720b81e054fdf35ce05b7bc849aa97f9939e9efdbe60c2500ef3b58491889 bodies.bin
+5f2918d4de4418908ba620096d6ba23334252f44267fc1a7980a99d3f9c32cd8 placed.bin
+679ee308fbd2f3e650951286194b7d9d9f5fe06ea8818998115b287346fb2513 records.json
