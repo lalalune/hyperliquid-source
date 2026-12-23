@@ -402,4 +402,16 @@ for bad_call, label in (
 check(neg.shards[0].tickers[-1] == 77, "tickers[-1] untouched after negative id")
 check(neg.shards[0].histograms[-1].count == 1, "histograms[-1] untouched after negative id")
 
+
+# 0x606fbcf..0x606fbde (record_tick) and 0x606ff17..0x606ff28 (record_hist):
+# mov 0x68(%reg),%ecx; mov $1,%edx; shl %cl,%edx; lea -1(%rdx),%eax; and %esi,%eax; cltq
+s_shift = fresh()
+s_shift.shard_bits = 32
+check(s_shift._pick_shard(cpu(0xAB), None) == 0, "shard_bits=32 wraps shift count to 0")
+s_shift.shard_bits = 35
+check(s_shift._pick_shard(cpu(0xAB), None) == (0xAB & 7), "shard_bits=35 wraps shift count to 3")
+check(m.pick_shard_index(0xFFFFFFFF, 31) == 0x7FFFFFFF, "pick_shard_index 31-bit mask")
+check(m.pick_shard_index(0x12345678, 32) == 0, "pick_shard_index shard_bits=32 -> 0")
+check(m.pick_shard_index(0x12345678, 35) == (0x12345678 & 7), "pick_shard_index shard_bits=35 -> &7")
+
 print("%d checks passed" % CHECKS)

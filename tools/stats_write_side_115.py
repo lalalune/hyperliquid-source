@@ -280,6 +280,20 @@ def cpu_shard_pick(cpuid_max_leaf, ebx_leaf1):
     return (_exact_dword(ebx_leaf1, "ebx_leaf1") >> 24) & 0xFF
 
 
+def pick_shard_index(picked, shard_bits):
+    """32-bit shard-index mask matching 0x606fbcf..0x606fbde (record_tick)
+    and 0x606ff17..0x606ff28 (record_hist):
+
+        mov 0x68(%reg),%ecx; mov $1,%edx; shl %cl,%edx;
+        lea -1(%rdx),%eax; and %esi,%eax; cltq
+    """
+    picked_u32 = _exact_dword(picked, "picked")
+    shift = _exact_dword(shard_bits, "shard_bits") & 31
+    mask = ((1 << shift) - 1) & 0xFFFFFFFF
+    idx = (picked_u32 & mask) & 0xFFFFFFFF
+    return idx - (1 << 32) if idx & 0x80000000 else idx
+
+
 class HistogramRecord:
     """One 0x3c8-byte HistogramImpl record inside a shard.
 
@@ -373,7 +387,7 @@ class StatisticsImpl:
             if seed is None:
                 raise ValueError("fallback shard pick needs a ThreadSeed")
             picked = seed.next_state()
-        return picked & ((1 << self.shard_bits) - 1)
+        return pick_shard_index(picked, self.shard_bits)
 
     def _lock(self):
         self.lock_depth += 1

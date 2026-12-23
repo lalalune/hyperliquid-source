@@ -298,3 +298,7 @@ serves slot `0xc0`, not reset (see `reset_cleanup2.txt`).
   struct; which construction paths install a non-null delegate
   (beyond the factory host, which passes its own options through)
   is not traced here.
+
+## Shard-index 32-bit shift/mask sync (`0x606fbcf..0x606fbde`, `0x606ff17..0x606ff28`)
+
+`tools/stats_write_side_115.py` models the 32-bit `mov 0x68(%reg),%ecx; mov $1,%edx; shl %cl,%edx; lea -1(%rdx),%eax; and %esi,%eax; cltq` sequence via `pick_shard_index` (`shard_bits & 31` shift count masking, 32-bit mask/AND, signed 32-bit `cltq`).
