@@ -137,6 +137,60 @@
       }
     },
     {
+      "id": "node115-i3923-exchange-misc-rmp-2ce9840",
+      "label": "rmp_serde Compound::serialize_field::<ExchangeMisc> (key msc; 12 fields uta..aci), copy 1 (0x2ce9840)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 47093824,
+      "end": 47094975,
+      "target_body_sha256": "9d97f6863142afd19ddb2a53f4c9e901a824278a105a882258b89f4d6ba89933",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1151,
+        "body_sha256": "22e5d9dd1bbb789b3b9199f646906c608d32b6a1effab914baa8206e352188f4"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of a cargo-built rmp_serde field writer (16 codegen units, two identical builds)",
+      "evidence": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-retracement-2cefcf0",
+      "label": "serde_json serialize_newtype_variant, Retracement variant Pct (0x2cefcf0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 47119600,
+      "end": 47120512,
+      "target_body_sha256": "083360ec849b3daed25edb52c443ecfd8f4c001516d73a9f199493a8c2e3c569",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 944,
+        "body_sha256": "647d40d88de9f4c1b4196f77e3e9d91c48ff90028fbd579125dcfc1b1ae8951a"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+      "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
       "id": "abci-p02-json-writer-2d20c50",
       "label": "serde_json pretty JSON record writer, keys v, m, b (0x2d20c50)",
       "component": "exchange",
@@ -241,6 +295,32 @@
           "models",
           0,
           "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-retracement-2d37650",
+      "label": "Serialize for Retracement<M> {Pct, Px}, pretty JSON (0x2d37650)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 47412816,
+      "end": 47413760,
+      "target_body_sha256": "efa3e2a16345d01cb651ba5beb574a9641b836c8df3e0ba990fdcc9c25721d1e",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+      "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
         ]
       }
     },
@@ -461,6 +541,32 @@
       }
     },
     {
+      "id": "node115-i3923-l1map-pair24-2d56d70",
+      "label": "base L1Map<K, V> Serialize, pretty JSON, 24-byte (key, value) pairs (stand-in u64, (u64, u64)) (0x2d56d70)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 47541616,
+      "end": 47541826,
+      "target_body_sha256": "2b690138ff0ecfddbfec0b56a1ce7473c3f6abd30c9e52f286a30a84507012fb",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-foundation-l1map-pair24-json-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "70afe5b4c6e094a0d600825433cbd3c4c2c7ad3a3213a7e834aa66b037e1cae3"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the RE-010 direct-serializers harness with 24-byte L1Map pairs",
+      "evidence": "research/work-items/RE-009-i3923-foundation-l1map-pair24-json-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-foundation-l1map-pair24-json-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
       "id": "node115-i3923-risk-mpcg-2e48b30",
       "label": "Clearinghouse oracle field mpcg: rmp_serde Compound::serialize_field for L1Map<u64, 40-byte value> (0x2e48b30)",
       "component": "risk",
@@ -569,6 +675,32 @@
       }
     },
     {
+      "id": "node115-i3923-epoch-vote-36908d0",
+      "label": "staking EpochVote<Time> Serialize, rmp_serde to_vec_named (fallible writer), third crate copy (0x36908d0)",
+      "component": "staking",
+      "target": "node115",
+      "start": 57215184,
+      "end": 57215863,
+      "target_body_sha256": "8f8498a3cac7b107ffcaa55dcd367ba086c433368fc880c53463b0572ac66f67",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-staking-epoch-vote-fallible-rmp-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "b81b9e86cfc38230c3c9e81bd8509b9d64a3ba9b26b3c546ce437f22f4bf9e66"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the RE-001 action-tracker recipe",
+      "evidence": "research/work-items/RE-009-i3923-staking-epoch-vote-fallible-rmp-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-staking-epoch-vote-fallible-rmp-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
       "id": "node115-i3923-exchange-locus-u-row-36923b0",
       "label": "Exchange Locus field u row writer: rmp_serde Serialize for {o: Stamp skipped when default, t: L1Set<40-byte key>} (0x36923b0)",
       "component": "exchange",
@@ -673,6 +805,59 @@
           "models",
           0,
           "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-retracement-37be950",
+      "label": "serde_json serialize_newtype_variant, Retracement variant Pct (0x37be950)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 58452304,
+      "end": 58453216,
+      "target_body_sha256": "492876850137bf20a2661ad04d633e990bf9d2a2e42df7c5f8d75a82898ef298",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 944,
+        "body_sha256": "647d40d88de9f4c1b4196f77e3e9d91c48ff90028fbd579125dcfc1b1ae8951a"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+      "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i3923-retracement-38cb230",
+      "label": "Serialize for Retracement<M> {Pct, Px}, pretty JSON (0x38cb230)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59552304,
+      "end": 59553248,
+      "target_body_sha256": "8126cdf25bec099e6fc7940e6591bcc4b59b427acad40be3e9aba825b5e8f163",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+      "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
         ]
       }
     },
@@ -2567,6 +2752,60 @@
       }
     },
     {
+      "id": "node115-i3923-exchange-misc-rmp-5675850",
+      "label": "rmp_serde Compound::serialize_field::<ExchangeMisc> (key msc; 12 fields uta..aci), copy 2 (0x5675850)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 90658896,
+      "end": 90660047,
+      "target_body_sha256": "c69d1ae9c3b5c8c7f468d27835bba286ad535da209ad29a2644b032012dfca00",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 1151,
+        "length": 1151,
+        "body_sha256": "22e5d9dd1bbb789b3b9199f646906c608d32b6a1effab914baa8206e352188f4"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of a cargo-built rmp_serde field writer (16 codegen units, two identical builds)",
+      "evidence": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-retracement-59dc980",
+      "label": "serde_json serialize_newtype_variant, Retracement variant Pct (0x59dc980)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 94226816,
+      "end": 94227728,
+      "target_body_sha256": "7859dc82ae3169dafe924dea6024f363645cbf375f66bd85371c30824eb20bb1",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 944,
+        "body_sha256": "647d40d88de9f4c1b4196f77e3e9d91c48ff90028fbd579125dcfc1b1ae8951a"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+      "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
       "id": "abci-p02-json-writer-5a03950",
       "label": "serde_json pretty JSON record writer, keys v, m, b (0x5a03950)",
       "component": "exchange",
@@ -2617,6 +2856,32 @@
           "models",
           2,
           "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-retracement-5a1ee60",
+      "label": "Serialize for Retracement<M> {Pct, Px}, pretty JSON (0x5a1ee60)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 94498400,
+      "end": 94499344,
+      "target_body_sha256": "8fdf6b1ce5a14fc91b55224765f91e75de2ae4e8a590bc11cdbc62d02f3eb85c",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "59a4b3a09029b439c923ef7279271b7f8e84ca2fa1610988d34aadb3098b9e24"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the trailing-stop retracement writers (stand-in payload types)",
+      "evidence": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-orderbook-retracement-json-115/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
         ]
       }
     },
