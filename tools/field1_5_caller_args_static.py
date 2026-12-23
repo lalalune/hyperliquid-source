@@ -124,7 +124,18 @@ def pin(body, rel, expected, message):
 
 
 def call_target(body, rel, base):
-    return base + rel + 5 + struct.unpack_from('<i', body, rel + 1)[0]
+    # A bytearray/memoryview body, bool/float rel or base, a negative
+    # rel (struct reads it from the end of body), or a base outside
+    # the u64 VA range was accepted unchecked, so a forged call site
+    # could resolve to a target no native qword VA can name.
+    if type(body) is not bytes or type(rel) is not int or type(base) is not int:
+        raise ValueError('call_target requires exact bytes body and int rel/base')
+    if not 0 <= rel or rel + 5 > len(body) or not 0 <= base <= 0xffffffffffffffff:
+        raise ValueError('call_target rel/base out of range')
+    target = base + rel + 5 + struct.unpack_from('<i', body, rel + 1)[0]
+    if not 0 <= target <= 0xffffffffffffffff:
+        raise ValueError('call_target target out of u64 range')
+    return target
 
 
 def twin_semantics(data, role, base, u32_target, f15_target, string_va):
