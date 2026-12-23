@@ -1,0 +1,13 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+d4b3032c449a8d65f9a75fa4e4c186bbb47d045d0479c68c69d4809dbf50181f  src/hl-node/Cargo.lock
+c903b132762b4df9bcf0c3ca6bf13a264977b984e1ea170e065909db1452695f  src/hl-node/src/cli.rs
+94cd704ff4c025c6bf85ac3519314b1a0f2e3c8cd45fbdf34969541a3acb807c  src/hl-node/tests/interrupted_child.rs
+warning: patch `zerocopy v0.8.66 (src/net-utils/vendor/zerocopy-0.8.66)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+error: cannot update the lock file src/hl-node/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+101
