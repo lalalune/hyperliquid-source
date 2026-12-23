@@ -22,8 +22,8 @@ class MisownedSerializers115(unittest.TestCase):
     def test_moved_windows_at_owner(self):
         where = verify.registry()
         rows = list(csv.DictReader((PACKET / "moves.tsv").open(), delimiter="\t"))
-        self.assertEqual(len(rows), 7)
-        self.assertEqual(sum(int(r["size"]) for r in rows), 6702)
+        self.assertEqual(len(rows), 11)
+        self.assertEqual(sum(int(r["size"]) for r in rows), 8994)
         for r in rows:
             path, w = where[r["window_id"]]
             self.assertEqual(w["component"], r["to"], r["window_id"])

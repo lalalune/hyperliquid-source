@@ -4,7 +4,9 @@ Reads the #115 ELF as data (never runs it). For each row of moves.tsv the check 
 (a) the registered window at that extent, with the stated id;
 (b) every listed key of the type to be loaded by a RIP-relative lea in the window body (start of a .rodata string),
     or, for keys the rmp writer stores inline, its first two bytes to be a 16-bit mov immediate;
-(c) RE-001-node115-function-owners/type-owners.tsv to give the type to the target component with basis reviewed.
+(c) RE-001-node115-function-owners/type-owners.tsv to give the type to the target component with basis reviewed;
+    or, for rows with check=callers, every direct caller to be a registered dependency-tagged serde helper whose
+    own callers are all first-party windows of the target component (call/jump edges of RE-001-node115-fde-component-ownership).
 Only the component field changes; ids, extents, sources and dependency tags stay.
 (default) write review.tsv.  --apply also moves the checked windows and appends them to moved-windows.tsv.
 """
@@ -47,6 +49,42 @@ class Node:
         return out, imm
 
 
+def caller_graph():
+    import bisect, collections
+    sys.path.insert(0, str(ROOT / "research/work-items/RE-001-node115-fde-component-ownership"))
+    import ownership
+    image, fdes, rows = ownership.graph(6)
+    starts = [s for s, _ in fdes]
+
+    def containing(va):
+        i = bisect.bisect_right(starts, va) - 1
+        return starts[i] if i >= 0 and va < fdes[i][1] else None
+
+    up = collections.defaultdict(set)
+    for start, branches, _, _, _ in rows:
+        for c in {containing(t) for t in branches} - {None, start}:
+            up[c].add(start)
+    return up
+
+
+def caller_chain(up, by_start, start, to):
+    """Every direct caller is a registered dependency-tagged helper and every caller of those is registered to the target."""
+    notes = []
+    first = sorted(up.get(start, ()))
+    if not first:
+        return False, "no direct caller"
+    for c in first:
+        w = by_start.get(c)
+        if not w or not w.get("dependency"):
+            return False, "caller 0x%x is not a registered dependency helper" % c
+        second = sorted(up.get(c, ()))
+        if not second or any((by_start.get(cc) or {}).get("component") != to or (by_start.get(cc) or {}).get("dependency")
+                             for cc in second):
+            return False, "callers of 0x%x are not all first-party %s" % (c, to)
+        notes.append("0x%x (%s) <- %s" % (c, w.get("dependency"), " ".join("0x%x" % cc for cc in second)))
+    return True, "; ".join(notes)
+
+
 def registry():
     where = {}
     for p in sorted((ROOT / "research/byte-windows").glob("*.json")):
@@ -84,11 +122,17 @@ def main():
     owners = {r["type"]: r for r in csv.DictReader(OWNERS.open(), delimiter="\t")}
     where = registry()
     rows, todo = [], []
+    by_start = {w["start"]: w for p, w in where.values() if w.get("target") == "node115"}
+    up = None
     for m in csv.DictReader((PACKET / "moves.tsv").open(), delimiter="\t"):
         start, size = int(m["start_va"], 16), int(m["size"])
         r = dict(m)
         p, w = where.get(m["window_id"], (None, None))
-        keys = m["keys"].split()
+        keys = [] if m["keys"] == "-" else m["keys"].split()
+        chain_ok = True
+        if m.get("check") == "callers":
+            up = up or caller_graph()
+            chain_ok, r["callers"] = caller_chain(up, by_start, start, m["to"])
         texts, imms = node.lea_texts(start, size)
         how = {}
         for k in keys:
@@ -101,9 +145,11 @@ def main():
         own = owners.get(m["type"], {})
         if w is None or w["start"] != start or w["end"] - w["start"] != size:
             r["verdict"] = "not registered at this extent"
+        elif not chain_ok:
+            r["verdict"] = "kept: " + r["callers"]
         elif missing:
             r["verdict"] = "kept: keys not loaded: " + " ".join(missing)
-        elif own.get("owner") != "component:" + m["to"] or own.get("basis") != "reviewed":
+        elif m.get("check") != "callers" and (own.get("owner") != "component:" + m["to"] or own.get("basis") != "reviewed"):
             r["verdict"] = "kept: owner table gives %s (%s)" % (own.get("owner"), own.get("basis"))
         elif w["component"] == m["to"]:
             r["verdict"] = "at its owner"
@@ -116,7 +162,7 @@ def main():
         r["keys_loaded"] = str(len(keys) - len(missing)) + "/" + str(len(keys))
         rows.append(r)
         print(m["start_va"], m["size"], m["type"], m["to"], r["keys_loaded"], r["verdict"])
-    cols = ["start_va", "size", "window_id", "type", "to", "keys", "keys_loaded", "found_by", "shard", "verdict"]
+    cols = ["start_va", "size", "window_id", "type", "to", "check", "keys", "keys_loaded", "found_by", "callers", "shard", "verdict"]
     with (PACKET / "review.tsv").open("w", newline="") as fh:
         wr = csv.DictWriter(fh, cols, delimiter="\t", lineterminator="\n")
         wr.writeheader()
