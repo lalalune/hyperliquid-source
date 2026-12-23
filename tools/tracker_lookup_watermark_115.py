@@ -266,6 +266,15 @@ def cmp_sign(a, b):
 
 def key_for(rel, j):
     """A 32-byte key that compares below / equal / above HASH, first differing byte j."""
+    # An unknown relation used to fall through both branches and
+    # silently return the equal key, and a negative j wrapped to
+    # the last byte (a bool spelled byte 1, an out-of-range j
+    # crashed raw) -- a case generator typo would build a
+    # different case than the one it named.
+    if rel not in ("<", "=", ">"):
+        raise ValueError("rel must be '<', '=' or '>'")
+    if type(j) is not int or not 0 <= j < len(HASH):
+        raise ValueError("j must be an exact int byte index")
     k = bytearray(HASH)
     if rel == "<":
         k[j] -= 1
