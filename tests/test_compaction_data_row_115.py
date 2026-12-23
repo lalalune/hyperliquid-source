@@ -333,6 +333,46 @@ def test_metrics_must_be_exact_dict():
     assert "1/1" in m.format_row("L0", metrics)
 
 
+
+def test_pinned_constants_2245():
+    # INT64_MIN=0 spelled cvttsd2si(NaN) as 0; INTFMT_MAXLEN=5
+    # truncated INT64_MIN to '-922'; MAXLEN=10 truncated the
+    # row to 9 bytes; ROW_FORMAT='%4s\n' crashed raw on the
+    # conversion count; DOUBLE_COLUMNS=[] crashed raw with
+    # IndexError part-way through the row.
+    metrics = {k: 1.0 for k in range(1, 22)}
+    saved = {name: getattr(m, name) for name in (
+        'INT64_MIN', 'INTFMT_MAXLEN', 'MAXLEN', 'ROW_FORMAT',
+        'DOUBLE_COLUMNS')}
+    try:
+        for field, bad, call in (
+                ('INT64_MIN', 0,
+                 lambda: m.cvttsd2si(float('nan'))),
+                ('INTFMT_MAXLEN', 5,
+                 lambda: m.int_format(-(1 << 63))),
+                ('MAXLEN', 10, lambda: m.format_row('L0', metrics)),
+                ('ROW_FORMAT', '%4s\n',
+                 lambda: m.format_row('L0', metrics)),
+                ('DOUBLE_COLUMNS', [],
+                 lambda: m.format_row('L0', metrics))):
+            setattr(m, field, bad)
+            try:
+                try:
+                    call()
+                except ValueError as exc:
+                    assert 'not the pinned value' in str(exc), exc
+                else:
+                    raise AssertionError(field + ' not refused')
+            finally:
+                setattr(m, field, saved[field])
+    finally:
+        for name, value in saved.items():
+            setattr(m, name, value)
+    assert m.cvttsd2si(float('nan')) == -(1 << 63)
+    assert m.int_format(-(1 << 63)) == '-92233720368547758'
+    row = m.format_row('L0', metrics)
+    assert '1/1' in row and row.endswith('\n') and len(row) > 100
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items())
              if n.startswith("test_") and callable(f)]
