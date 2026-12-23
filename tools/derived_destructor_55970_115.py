@@ -63,6 +63,35 @@ SPECIAL_PACKED = 0x100000001
 MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 
+def _pinned(name, expected):
+    # DERIVED_VPTR/MIDDLE_VPTR/BASE_VPTR are the
+    # tables 0x64d08a8/0x64cf200/0x64d3430 the
+    # vptr is rewritten to as destruction descends
+    # through 0x5d55970/0x5d559c0, OBJECT_SIZE the
+    # 0x48 sized self-delete, SPECIAL_PACKED the
+    # 0x100000001 packed count taking the zero-
+    # both-halves destroy arm, MASK32 the dword
+    # width each refcount half wraps at, and
+    # MASK64 the qword width capacities and the
+    # buffer size wrap at: rebound or deleted,
+    # another table/size was spelled, the special
+    # count took the generic arm, or a count,
+    # capacity or buffer wrapped at another width.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('DERIVED_VPTR', 105711784)
+    _pinned('MIDDLE_VPTR', 105705984)
+    _pinned('BASE_VPTR', 105722928)
+    _pinned('OBJECT_SIZE', 72)
+    _pinned('SPECIAL_PACKED', 4294967297)
+    _pinned('MASK64', 18446744073709551615)
+    _pinned('MASK32', 4294967295)
+
+
+
 
 def _exact(name, value, mask):
     """Read a field at native width (exact integers only)."""
@@ -104,11 +133,13 @@ class Ref:
 
     @property
     def packed(self):
+        _pinned_constants()
         return ((_exact("weak", _field(self, "weak", "ref"), MASK32) << 32)
                 | _exact("strong", _field(self, "strong", "ref"), MASK32))
 
     def release(self, frees):
         """Model the two dword decrements without concurrency."""
+        _pinned_constants()
         _check_ref(self)
         name = _field(self, "name", "ref")
         # frees is the caller's recording sink, not a native field
@@ -178,6 +209,7 @@ def _validate(obj):
     not leave the derived ref already destroyed. Short-string
     capacities and a null vector's buffer_size stay unread.
     """
+    _pinned_constants()
     if type(obj) is not Obj:
         raise ValueError("destroy takes an Obj")
     if type(_field(obj, "frees", "object")) is not list:
