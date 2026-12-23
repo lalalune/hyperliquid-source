@@ -231,3 +231,16 @@ fn write_offs_match_the_target() {
         );
     });
 }
+
+#[test]
+fn write_off_below_one_share_charges_nothing() {
+    // Borrow index is twice BOLE_SCALE, so writing off 1 wei floors to zero
+    // borrow shares. That must not cut the supply index (charging suppliers)
+    // while leaving the system user's debt untouched.
+    let text = "100/200000000000000/1000/100000000000000/1000/0/0";
+    let who = format!("{}=5:0/100/0/0", "b".repeat(40));
+    let (mut pools, mut held) = (reserves(text), users(&who, false));
+    assert_eq!(write_off(&mut pools, &mut held, TOKEN, 1), Ok(false));
+    assert_eq!(pools, reserves(text));
+    assert_eq!(legs(&held), legs(&users(&who, false)));
+}
