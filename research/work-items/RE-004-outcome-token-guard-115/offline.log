@@ -6,11 +6,49 @@ host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
 3.12.3 5.0.7 0.33
-c8a152cc049272a940e6d202ee4d43c364907d75aadf915ab7275447954658d7  research/work-items/RE-004-outcome-token-guard-115/guard.rs
+15527f603107dbd34aa33844e529f1d7ddb1d56a6bcaa55ff06578dd1534f93b  research/work-items/RE-004-outcome-token-guard-115/guard.rs
 28a21fc2545ba1746e404407174fd45a6323f0379e94e2841ff2b3c68d8dabab  research/work-items/RE-004-outcome-token-guard-115/controls.rs
 560f2851736a6f53e0fe60aa25e3599c895cc89f4a2b511d53683454186e29b4  src/node115-risk-spot-hold-reserve/Cargo.lock
 0a041fb0cefbb64cf0e4c48692b77cfe80beea1e3de9abda7b71cfe0c2be6a21  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/Cargo.lock
 902b605dc883f87b0866475bc5303591651990d98146a865673b060a11b7ca4f  research/work-items/RE-010-node115-system-full-balance-identity/harness/l1/src/lib.rs
+   Compiling hashbrown v0.15.2 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling equivalent v1.0.3 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling indexmap v2.7.1 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling node115-risk-spot-hold-reserve v0.1.0 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-hold-reserve)
+    Finished `release` profile [optimized] target(s) in 1.52s
+   Compiling shlex v2.0.1 (/home/user/tmp/assets-lead/wt/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling libc v0.2.191 (/home/user/tmp/assets-lead/wt/src/net-utils/vendor/libc-0.2.191)
+   Compiling hl_i3908_b19_l1 v0.0.0 (/home/user/tmp/assets-lead/wt/research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/l1)
+   Compiling cc v1.14.0 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (/home/user/tmp/assets-lead/wt/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/tmp/assets-lead/wt/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/tmp/assets-lead/wt/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling hl_i3908_b19_bin v0.0.0 (/home/user/tmp/assets-lead/wt/research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/bin)
+    Finished `release` profile [optimized] target(s) in 39.31s
 
 running 7 tests
 test controls::balance_boundary ... ok
