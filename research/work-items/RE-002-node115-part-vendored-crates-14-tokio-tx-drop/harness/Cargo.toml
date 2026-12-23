@@ -1,0 +1,11 @@
+[package]
+name = "txd"
+version = "0.1.0"
+edition = "2024"
+[dependencies]
+tokio = { version = "=1.53.1", features = ["sync"] }
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+codegen-units = 2
+overflow-checks = true
+lto = "thin"

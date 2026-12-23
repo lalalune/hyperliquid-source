@@ -1,0 +1,133 @@
+{
+ "id": "node115-p14-info-views-3",
+ "shard": "research/byte-windows/fp-p14-info-views-3.json",
+ "builds": [
+  {
+   "name": "encoders",
+   "harness": "research/work-items/RE-002-node115-trading-state-encoders/harness",
+   "units": 16,
+   "objects": [
+    ""
+   ],
+   "edit": [
+    [
+     "l/src/book.rs",
+     "#[serde(rename = \"u\")] pub user_to_data",
+     "pub user_to_data"
+    ],
+    [
+     "l/src/exch.rs",
+     "indexmap::map::serde_seq::serialize(&self.0, s)",
+     "s.collect_seq(&self.0)"
+    ],
+    [
+     "l/src/book.rs",
+     "    all::<BookOrders<SpotMarket>>();\n",
+     "    all::<BookOrders<SpotMarket>>();\n    all::<LevelSummary<PerpMarket>>();\n    all::<LevelSummary<SpotMarket>>();\n"
+    ],
+    [
+     "l/src/exch.rs",
+     "#[serde(rename = \"y\", skip_serializing_if = \"is_default\")] pub yearly_rate_curve",
+     "#[serde(rename = \"y\")] pub yearly_rate_curve"
+    ],
+    [
+     "l/src/exch.rs",
+     "#[serde(rename = \"v\", skip_serializing_if = \"is_default\")] pub ltv",
+     "#[serde(rename = \"v\")] pub ltv"
+    ],
+    [
+     "l/src/body.rs",
+     "nonzero_qty!(UsdcPxPriv, UsdcPx);",
+     "#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] #[serde(transparent)] pub struct UsdcPxPriv(std::num::NonZeroU64);\n#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct UsdcPx(pub UsdcPxPriv);"
+    ],
+    [
+     "l/src/exch.rs",
+     "#[derive(Ser, PartialEq)] pub struct LegMap<T>(pub [T; 2]);",
+     "#[derive(Ser, PartialEq)] #[serde(rename = \"SideMap\")] pub struct LegMap<T>(pub [T; 2]);"
+    ],
+    [
+     "Cargo.toml",
+     "members = [\"l\", \"b\"]",
+     "members = [\"l\", \"b\", \"v\", \"a\"]"
+    ],
+    [
+     "b/Cargo.toml",
+     "trading_state_encoders = { path = \"../l\" }\n",
+     "trading_state_encoders = { path = \"../l\" }\ntrading_state_views = { path = \"../v\" }\n"
+    ],
+    [
+     "b/src/main.rs",
+     "trading_state_encoders::run_all(); }",
+     "trading_state_encoders::run_all(); trading_state_views::run(); trading_state_encoders::exch::amount_views::run(); }"
+    ],
+    [
+     "l/Cargo.toml",
+     "tikv-jemallocator = \"=0.6.0\"\n",
+     "tikv-jemallocator = \"=0.6.0\"\namount = { path = \"../a\" }\n"
+    ]
+   ],
+   "append": {
+    "v/Cargo.toml": "views.Cargo.toml",
+    "v/src/lib.rs": "views.rs",
+    "a/Cargo.toml": "amount.Cargo.toml",
+    "a/src/lib.rs": "amount.rs",
+    "l/src/exch.rs": "libviews.rs"
+   }
+  }
+ ],
+ "control_edit": [
+  [
+   "l/src/book.rs",
+   "#[serde(rename = \"u\")] pub user_to_data",
+   "pub user_to_data"
+  ],
+  [
+   "l/src/exch.rs",
+   "indexmap::map::serde_seq::serialize(&self.0, s)",
+   "s.collect_seq(&self.0)"
+  ],
+  [
+   "l/src/book.rs",
+   "    all::<BookOrders<SpotMarket>>();\n",
+   "    all::<BookOrders<SpotMarket>>();\n    all::<LevelSummary<PerpMarket>>();\n    all::<LevelSummary<SpotMarket>>();\n"
+  ],
+  [
+   "l/src/exch.rs",
+   "#[serde(rename = \"y\", skip_serializing_if = \"is_default\")] pub yearly_rate_curve",
+   "#[serde(rename = \"y\")] pub yearly_rate_curve"
+  ],
+  [
+   "l/src/exch.rs",
+   "#[serde(rename = \"v\", skip_serializing_if = \"is_default\")] pub ltv",
+   "#[serde(rename = \"v\")] pub ltv"
+  ],
+  [
+   "l/src/body.rs",
+   "nonzero_qty!(UsdcPxPriv, UsdcPx);",
+   "#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] #[serde(transparent)] pub struct UsdcPxPriv(std::num::NonZeroU64);\n#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct UsdcPx(pub UsdcPxPriv);"
+  ],
+  [
+   "l/src/exch.rs",
+   "#[derive(Ser, PartialEq)] pub struct LegMap<T>(pub [T; 2]);",
+   "#[derive(Ser, PartialEq)] #[serde(rename = \"SideMap\")] pub struct LegMap<T>(pub [T; 2]);"
+  ]
+ ],
+ "ownership": [
+  {
+   "symbol": ".",
+   "component": "info-api",
+   "dependency": "vendored-crates",
+   "label": "{name} (serde 1.0.229 / serde_json 1.0.154 SerializeMap::serialize_entry over an info-api Amount view: ActiveAssetData (Amount, Amount) pair or SpotClearinghouseState Option<L1Map<u64, Amount>>; instance callee {type})",
+   "source_kind": "published-crate generic instantiated over a packet model of the info-api views"
+  }
+ ],
+ "targets": [
+  "0x2ebdee0",
+  "0x2ec72d0"
+ ],
+ "report": {
+  "serialize_entry": "serialize_entry"
+ },
+ "already_registered": [],
+ "expect_type": {}
+}
