@@ -2,13 +2,15 @@
 """Caller-backed function inventory for component assets in #115 (static analysis; run from the repository root).
 
 Rows: every function that research/work-items/RE-001-node115-function-owners/owners.tsv.gz (Git LFS) gives to
-component:assets, class proved or lead. For each lead row, direct callers are found by scanning .text for E8 rel32
-whose target is the row start; each candidate is confirmed by disassembling the containing function (from owners.tsv
+component:assets, class proved or lead. For each lead row, callers are found by scanning .text for E8 rel32
+whose target is the row start, and for FF 15 / FF 25 (call or jmp through a .got slot whose R_X86_64_RELATIVE value
+is the row start); each candidate is confirmed by disassembling the containing function (from owners.tsv
 extents) and finding a decoded call at that address. The callers' owners come from the same table.
 
 Lead classes: lead-proved-assets-callers (every confirmed caller is a proved assets function), lead-assets-lead-callers
 (every caller is owned by assets, at least one only as a lead), lead-mixed-callers, lead-other-callers (no caller owned
-by assets), lead-no-direct-caller (no direct call; reached indirectly, by tail call, or inlined away).
+by assets), lead-no-direct-caller (no E8 call and no call or jmp through the GOT; reached through vtables, closures or
+direct tail jumps, or inlined away).
 Writes inventory.tsv next to this script and prints a summary. Registry state is read from the current checkout.
 """
 import bisect, collections, csv, gzip, importlib.util, os, re, sys
@@ -33,13 +35,21 @@ for m in re.finditer(b'\xe8', blob):
     if o + 5 > len(blob): break
     t = (base + o + 5 + int.from_bytes(blob[o + 1:o + 5], 'little', signed=True)) & 0xffffffffffffffff
     if t in want: cand[t].append(base + o)
+got = next(x for x in T.secs if x['name'] == '.got')
+gotmap = {o: v for o, v in T.rel.items() if isinstance(v, int) and got['address'] <= o < got['address'] + got['size'] and v in want}
+for m in re.finditer(b'\xff[\x15\x25]', blob):
+    o = m.start()
+    if o + 6 > len(blob): break
+    slot = base + o + 6 + int.from_bytes(blob[o + 2:o + 6], 'little', signed=True)
+    if slot in gotmap: cand[gotmap[slot]].append(base + o)
 def container(a):
     i = bisect.bisect_right(starts, a) - 1
     return fn[i] if i >= 0 and fn[i][0] <= a < fn[i][1] else None
 dis = {}
 def calls_in(f):
     if f[0] not in dis:
-        dis[f[0]] = {i.address for i in md.disasm(T.at(f[0], f[1] - f[0]), f[0]) if i.mnemonic == 'call'}
+        dis[f[0]] = {i.address for i in md.disasm(T.at(f[0], f[1] - f[0]), f[0])
+                     if i.mnemonic == 'call' or (i.mnemonic == 'jmp' and 'rip' in i.op_str)}
     return dis[f[0]]
 W = sorted((w['start'], w['end'], w['component'], w.get('dependency') or '') for w in byte_progress.load_registry('.')['windows'] if w['target'] == 'node115')
 WS = {(w[0], w[1]): w for w in W}
@@ -67,5 +77,5 @@ for s, e, own, cl in mine:
 with open(os.path.join(HERE, 'inventory.tsv'), 'w') as f:
     f.write('start\tend\tsize\tclass\tstate\tregistered_as\tdirect_callers\tcallers(first 8)\n'); f.write('\n'.join(out) + '\n')
 print('rows', len(mine), 'bytes', sum(f[1] - f[0] for f in mine))
-print('E8 candidates not confirmed by disassembly:', fake)
+print('call candidates (E8 and GOT) not confirmed by disassembly:', fake)
 for k in sorted(summ): print('%-24s %-10s %5d %9d' % (k[0], k[1], summ[k], sb[k]))
