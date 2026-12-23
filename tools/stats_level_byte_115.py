@@ -223,8 +223,8 @@ class InstrumentedMutex:
             self.locked = True
             if start == 0:
                 return ("plain", 0)
-            end = self.clock.now_micros()
-            # sub %rbx,%rax at 606cc0a: qword subtraction.
+            # 0x606cc04..0x606cc0a: end arrives as a qword in %rax before sub %rbx,%rax.
+            end = _qword(self.clock.now_micros())
             elapsed = _qword(end - start)
             # 0x606cc50 adds to the enabled perf counter at qword width.
             self.wait_micros = _qword(self.wait_micros + elapsed)
@@ -261,8 +261,9 @@ class InstrumentedCondVar:
             # ending clock read and both counters when the start is zero.
             if start == 0:
                 return ("plain", 0)
-            # sub %rbx,%rax at 606ce7a: qword subtraction.
-            elapsed = _qword(self.clock.now_micros() - start)
+            # 0x606ce74..0x606ce7a: end arrives as a qword in %rax before sub %rbx,%rax.
+            end = _qword(self.clock.now_micros())
+            elapsed = _qword(end - start)
             self.stats.record_tick(self.code, elapsed)
             return ("timed", elapsed)
         return ("plain", 0)

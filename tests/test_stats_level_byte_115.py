@@ -419,5 +419,27 @@ class TestNativeWidthExactness(unittest.TestCase):
             s.get_stats_level()
 
 
+    def test_end_clock_reading_requires_exact_qword(self):
+        class BadSecondReadClock:
+            def __init__(self, second):
+                self._n = 0
+                self._second = second
+            def now_micros(self):
+                self._n += 1
+                return 10 if self._n == 1 else self._second
+            def advance(self, _):
+                pass
+
+        for bad in (True, 12.5, "12"):
+            s = m.build_statistics()
+            s.set_stats_level(m.K_ALL)
+            mtx = m.InstrumentedMutex(s, BadSecondReadClock(bad), m.DB_MUTEX_WAIT_MICROS)
+            with self.assertRaises(ValueError):
+                mtx.lock(wait_micros=5)
+            cv = m.InstrumentedCondVar(s, BadSecondReadClock(bad), m.DB_MUTEX_WAIT_MICROS)
+            with self.assertRaises(ValueError):
+                cv.wait(wait_micros=5)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
