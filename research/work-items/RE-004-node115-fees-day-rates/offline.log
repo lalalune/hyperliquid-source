@@ -1,0 +1,33 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-004-node115-fees-day-rates/build.sh
+a 0000000000031370 00000000000007f0 t daily::vip::serialize_rates
+a 0000000000031c50 0000000000000335 t daily::vip::_::<impl serde_core::ser::Serialize for daily::vip::DayRates>::serialize
+a 0000000000031f90 00000000000004a7 t daily::vip::_::<impl serde_core::ser::Serialize for daily::vip::DayParent>::serialize
+b 0000000000031370 00000000000007f0 t daily::vip::serialize_rates
+b 0000000000031c50 0000000000000335 t daily::vip::_::<impl serde_core::ser::Serialize for daily::vip::DayRates>::serialize
+b 0000000000031f90 00000000000004a7 t daily::vip::_::<impl serde_core::ser::Serialize for daily::vip::DayParent>::serialize
+neg 0000000000031440 0000000000000229 t daily::vip::serialize_rates
+neg 0000000000031760 000000000000031d t daily::vip::_::<impl serde_core::ser::Serialize for daily::vip::DayRates>::serialize
+neg 0000000000031a80 00000000000004bb t daily::vip::_::<impl serde_core::ser::Serialize for daily::vip::DayParent>::serialize
+
+running 3 tests
+test tests::packed_nonzero ... ok
+test tests::parent_key_and_lane_order ... ok
+test tests::zero_and_optional ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 research/work-items/RE-004-node115-fees-day-rates/census.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5497eb0 DayRates 821 vs 821 (two builds agree)
+negative control: RE-004-fees-day-pretty daily.rs, same flags: 797 B
+746 raw bytes equal, 21 fields bound: Error6syntax, collect_str, data, do_reserve_and_handle, key, location, memcpy, panic_const_add_overflow, panic_const_sub_overflow, panicking5panic, serialize_entry, serialize_key
+821 of 821 low-bit changes rejected
+the 169 B FeeRateMap entry this body calls equals the RE-004-fees-day-pretty body of 0x5078020
+FDE program and CIE equal (CIE pointer and initial location excluded)
+twin 0x28b6160 821 B, equal outside fields: True (not credited)
+census.json and bodies.bin reproduce
+$ python3 research/work-items/RE-004-node115-fees-day-rates/census.py --replay
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5497eb0 DayRates replay: 746 raw bytes equal, 21 fields bound, 821 low-bit changes rejected

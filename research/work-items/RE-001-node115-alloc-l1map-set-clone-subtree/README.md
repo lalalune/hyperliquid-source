@@ -22,18 +22,48 @@ Static only: the captured binary is read, never executed. Raw log of every numbe
   clone_subtree 0x522afe0 (96-byte entries) and different registered VecDeque clones (0x5856880, 0x584e2e0).
   Option<[u8; 32]> and custom enums with derived Clone give 1,698 bytes; std Result<[u8; 32], ()> gives the
   node shape (scratch builds, not in offline.log).
+- 0x5227db0 is a 1,674-byte FDE of the same kind for [u8; 20] keys (from +0x1c0) and 40-byte values (from +8; leaf
+  0x2a0, internal 0x300, parent at +0). The value is a 32-byte L1Map at +0 whose tree form calls the registered inner
+  clone_subtree 0x523b5b0 and whose ring form calls the registered VecDeque<([u8; 20], [u64; 3])> clone 0x58328b0, and
+  a u64 at +0x20 that the node loads before the map clone. Stand-in VB { n: u64, m: L1Map<[u8; 20], [u64; 3]> }
+  (the u64 declared first, laid out after) gives the node body; declaring the map first gives 1,690 bytes (scratch
+  build, not in offline.log).
+- Four more FDEs of the same kind (2026-12-23), each calling registered inner clones:
+  0x5213f40 (1,674 B): [u8; 20] keys, the V40 value of 0x521e020 (flag byte at +0x20, L1Map<P2-like, ()> at +0; inner
+  clone_subtree 0x52273c0 of this packet, VecDeque clone 0x584eee0).
+  0x521bdc0 (1,961 B): [u8; 32] keys, the V72 value of 0x5230e20 (inner 0x521a4f0, VecDeque 0x58396d0).
+  0x5220460 (1,958 B) and 0x5223ae0 (2,083 B): [u8; 32] and 64-byte keys, a 72-byte value with a Result-like enum at +0
+  (tag byte, 8-aligned 32-byte payload at +8) and an L1Map with 96-byte entries at +0x28 (inner 0x5226870 / 0x5225e10,
+  VecDeque 0x5849e20 / 0x5848700). Stand-ins W8 {o: Result<[u64; 4], ()>, a: L1Map<[u64; 4], P2>} and
+  W8b {o: Result<[u64; 4], ()>, a: L1Map<[u32; 8], P2>}. In scratch builds (not in offline.log) the inner map key type
+  and the set of other instances in the probe changed only the register allocation of the first loop (rbp / r13
+  swapped, 214 and 424 differing bytes); the committed probe is one in which all seventeen windows compare equal, so
+  the inner key types are probe choices, not recovered types.
+- 0x52346e0 (1,625 B): u64 keys and 48-byte values (leaf 0x278) {L1Map<[u8; 32], V2> at +0, a 12-byte (i32, u32, u32) time at
+  +0x20}; the unwind drops it calls carry registered alt_state_decode EpochState labels (0x51c1a00, 0x51b2b80), so this is
+  the BridgeEpoch -> EpochState map layout. Stand-in ES {v: L1Map<[u8; 32], VS>, t: Tm} with the ValidatorState and Time
+  layouts of RE-001-node115-p06-epochstate-collect and key BE(u64). The probe's inner clone_subtree of L1Map<[u8; 32], VS>
+  (1,859 B) also compares equal with 0x523c910 and 0x39221a0, both registered elsewhere (not claimed here).
+- Three more (2026-12-23): 0x5228440 (1,445 B), [u8; 20] keys and 32-byte values {BTreeSet<[u8; 20]> at +0, u64 at +0x18}
+  (inner key-only clone_subtree 0x521b4d0, registered; the 968-byte probe instance equals it). Stand-in R1 {s, n}; a
+  (BTreeSet, u64) tuple gives 1,349 B (scratch). 0x5235990 (1,486 B), [u8; 32] keys and 128-byte values cloned out of line
+  (0x51f9480) and dropped by two equal 95-byte drops that free two byte buffers and a ring-or-tree map of 40-byte rows;
+  0x5232e10 (1,336 B), [u8; 20] keys and 184-byte values cloned out of line (0x51d10d0) and dropped by functions labelled
+  alt_state_decode trackers::Vault drops. Stand-ins PW and VT give these values a never-inlined Clone and compiler drop
+  glue with the same owned fields; a value with a hand-written Drop impl instead gave 1,489 B for 0x5235990 (its unwind pads
+  call Drop::drop on the wrong temporary; scratch), which is the clone temporary difference noted in earlier runs.
 - owners.tsv.gz: all six are lead sysroot:alloc (library-location); their callers are sysroot generics as well.
 - probe/ (src/main.rs) declares stand-ins with these layouts: `L1Map<K, V>` as in RE-010-i3919-exchange-l1map-row-clones
   (ring or tree, tag in the ring capacity), `P2 { a: L1Map<u64, u64>, b: L1Map<u64, [u64; 3]> }` and
   `V40 { b: bool, a: L1Map<P2, ()> }`, `V72 { o: Result<[u8; 32], ()>, a: L1Map<P2, [u64; 4]> }`, and clones
-  `BTreeMap<P2, ()>`, `BTreeSet<P2>`, `BTreeMap<u64, V40>` and `BTreeMap<u64, V72>` in
+  `BTreeMap<P2, ()>`, `BTreeSet<P2>`, `BTreeMap<u64, V40>` `BTreeMap<u64, V72>` and `BTreeMap<[u8; 20], VB>` in
   never-inlined functions of a bin crate with jemalloc (vendored tikv-jemallocator 0.6.0 from src/).
 - build.py --build (cargo build --release --locked --offline, thin LTO, overflow checks, codegen-units 8,
   v0 symbols) gives a 1,125-byte clone_subtree for `<P2, ()>`, a 1,522-byte one for `<u64, V40>` and a 1,771-byte
   one for `<u64, V72>`.
   build.py --register: each compares relocation-qualified (every byte outside relocation fields equal) with
-  exactly the copies above and no other FDE of that length: 8 windows, 11,086 bytes, 9,952 raw-equal (6 of them,
-  7,544 bytes, were registered by this packet before V72 was added).
+  exactly the copies above and no other FDE of that length: 17 windows, 26,328 bytes, 23,869 raw-equal (8 of them,
+  11,086 bytes, were registered by this packet before VB was added; 0x5227db0 next, then the four above, then 0x52346e0, then the three above).
 - Relocation destinations (windows.json) resolve to FDE starts. Inside every copy each compiled symbol reaches one
   address and each copy reaches its own clone / drop copies; the outer copies reach their inner clone_subtree
   (test_inner_clone_subtree_binding).

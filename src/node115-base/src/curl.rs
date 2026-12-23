@@ -97,6 +97,17 @@ impl<T: Temporary> Prepared<T> {
         )
     }
 
+    /// One attempt without retry (node 115 0x1535f10): the reader takes the
+    /// text and mode 2; the temporary body is removed after it returns.
+    /// As with wait_with, the text must never be evaluated as a shell command.
+    #[inline]
+    pub fn output_once<R>(self, read: impl FnOnce(WaitSpec) -> R) -> R {
+        read(WaitSpec {
+            text: self.text,
+            mode: 2,
+        })
+    }
+
     /// Give the reader a fresh owned text buffer on each attempt. The
     /// temporary body remains live until the reader succeeds or gives up.
     /// As with wait_with, the text must never be evaluated as a shell command.

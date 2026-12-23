@@ -1,0 +1,10 @@
+[package]
+name = "hl_hx_probe"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+http = "=0.2.12"
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+lto = "thin"
+overflow-checks = true

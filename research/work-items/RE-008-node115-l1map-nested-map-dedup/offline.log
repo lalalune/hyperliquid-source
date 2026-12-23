@@ -1,0 +1,22 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+$ python3 research/work-items/RE-008-node115-l1map-nested-map-dedup/verify.py
+dedup_by_nested_map_row56: 0x3d9ba40..0x3d9bd62 802 bytes, 778 raw equal, 778/778 outside 6 relocations
+controls rejected: 778 byte changes, 6 destinations, 3 source edits
+exit 0
+$ python3 research/work-items/RE-008-node115-l1map-nested-map-dedup/verify.py --static
+dedup_by_nested_map_row56: 0x3d9ba40..0x3d9bd62 802 bytes, 778 raw equal, 778/778 outside 6 relocations
+controls rejected: 778 byte changes, 6 destinations
+exit 0
+$ python3 research/work-items/RE-008-node115-l1map-nested-map-dedup/callers.py
+0x3d9ba40 direct callers ['0x3c6e155']
+    0x3c6e155 in 0x3c6e0e0 379 B: lead component:foundation callers-first-party | all 1 callers
+exit 0
+$ python3 research/work-items/RE-008-node115-l1map-nested-map-dedup/negatives.py
+dedup_by_nested_map_row56 without fn it: built 636 B vs 802 B; relocation symbols ['20$as$u20$core..ops..drop..Drop$GT$4drop', '_Unwind_Resume', '_rjem_sdallocx', 'memmove']
+without fn it: rejected
+exit 0

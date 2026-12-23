@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i11389-p20-client-drop-5954270",
+   "label": "rustc 1.95.0 drop glue _ZN4core3ptr51drop_in_place$LT$net_utils..tcp..client..Client$GT$, type from net_utils (first party, reconstruction of RE-012-node115-client-write-poll-partial)",
+   "component": "transport",
+   "dependency": "rust-core",
+   "target": "node115",
+   "start": 93667952,
+   "end": 93668205,
+   "target_body_sha256": "ef6f1a21029a8a7e051e360c835b1bf880b7ea18ebb5b0745082d743347beab6",
+   "source": {
+    "path": "research/work-items/RE-002-i11389-p20-client-drop/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 253,
+    "body_sha256": "2d9ef8792fc199556d7f38448a6b37dc9a69f6735cd6b22e0c495531133e41ab"
+   },
+   "source_kind": "rustc 1.95.0 object rebuild of first-party drop glue (reconstructed source)",
+   "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 object of client.rs (opt-level 3, overflow checks, 8 codegen units) against the net_utils rlib of RE-012-node115-client-write-poll-partial",
+   "evidence": "research/work-items/RE-002-i11389-p20-client-drop/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11389-p20-client-drop/records.json",
+    "pointer": [
+     "models",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

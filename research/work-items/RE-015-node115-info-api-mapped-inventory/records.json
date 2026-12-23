@@ -7,11 +7,11 @@
     "path": "artifacts/node/115/hl-node",
     "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
   },
-  "total_function_windows_for_identity": 733,
+  "total_function_windows_for_identity": 735,
   "source_counts": {
     "closure_location_fdes": 129,
-    "registered_info_api_windows": 622,
-    "registered_info_api_bytes": 314466,
+    "registered_info_api_windows": 627,
+    "registered_info_api_bytes": 328554,
     "registered_extent_mismatches": 0,
     "dispatcher_map_fdes": 79,
     "query_chain_fdes": 184,
@@ -47,19 +47,19 @@
       "0x2aeaef0": "node-runtime",
       "0x2cb6500": "node-runtime"
     },
-    "unified_owned_fdes": 704,
-    "unified_owned_bytes": 483706,
-    "owned_nonpanic_fdes": 575,
+    "unified_owned_fdes": 706,
+    "unified_owned_bytes": 489252,
+    "owned_nonpanic_fdes": 577,
     "callee_only_fdes": 25,
     "callee_only_bytes": 24376,
     "callee_only_by_owner_lead": {
       "component:info-api": 22,
       "unknown": 3
     },
-    "identity_scope_fdes": 733,
+    "identity_scope_fdes": 735,
     "vtable_slot_fdes": 4,
     "vtable_slot_bytes": 2296,
-    "identity_scope_bytes": 510378,
+    "identity_scope_bytes": 515924,
     "registered_elsewhere_fdes": 86,
     "registered_elsewhere_bytes": 123522,
     "registered_elsewhere_by_component": {
@@ -71,7 +71,7 @@
       "risk": 3,
       "staking": 1
     },
-    "total_inventory_rows": 819
+    "total_inventory_rows": 821
   },
   "implementation_paths_checked": [
     "src/info-api",
@@ -206,27 +206,27 @@
   },
   "info_response_dispatch_entries": 55,
   "call_graph": {
-    "internal_e8_edges": 332,
+    "internal_e8_edges": 333,
     "outbound_to_registered_components": {
       "abci": 12,
       "action-dispatch": 6,
       "action-wire": 14,
-      "assets": 12,
+      "assets": 14,
       "consensus": 1,
-      "dex-registry": 11,
+      "dex-registry": 12,
       "evm": 23,
       "evm-rpc": 7,
       "exchange": 12,
       "fees": 7,
-      "foundation": 1372,
+      "foundation": 1376,
       "node-runtime": 7,
-      "orderbook": 15,
+      "orderbook": 16,
       "risk": 11,
       "staking": 1,
       "storage": 23,
       "transport": 4,
       "vaults": 1
     },
-    "distinct_uncompared_outbound_callees": 45
+    "distinct_uncompared_outbound_callees": 43
   }
 }

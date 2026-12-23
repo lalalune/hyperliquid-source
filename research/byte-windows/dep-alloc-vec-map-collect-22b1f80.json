@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3921-alloc-vec-map-collect-22b1f80",
+   "label": "alloc (rustc-1.95.0-sysroot) SpecFromIterNested::from_iter for Map<vec::IntoIter<0x88-byte no-drop T>, |x| (0u64, x)> into Vec of 0x90-byte elements (layout-equivalent representative; real types unknown; only caller 0x2a04660)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 36380544,
+   "end": 36380960,
+   "target_body_sha256": "fcdca79e083b1f33a04bb538e0d80b32d72a1728e9c976d3e1839c1fb5e1e8df",
+   "source": {
+    "path": "research/work-items/RE-012-i3921-alloc-vec-map-collect-22b1f80/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 416,
+    "body_sha256": "b6cef85ada34d415a96d627e112207d89254f6d332299c29f7d0ef9c872709e6"
+   },
+   "source_kind": "Rust sysroot monomorphization rebuilt with rustc 1.95.0 (layout-equivalent type arguments)",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-012-i3921-alloc-vec-map-collect-22b1f80/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-i3921-alloc-vec-map-collect-22b1f80/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-alloc"
+  }
+ ]
+}

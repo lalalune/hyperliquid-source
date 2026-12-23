@@ -1,0 +1,48 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+== build ==
+$ D=$(bash research/work-items/RE-006-node115-user-side-flatmap/build.sh $TMPDIR/pk)
+    Finished `release` profile [optimized] target(s) in 44.84s
+$ python3 -B research/work-items/RE-006-node115-user-side-flatmap/match.py --generate $D
+<Vec<(u64, u64)> as SpecFromIterNested<_, FlatMap<vec::IntoIter<(usize, &Book)>, Sided<..>, _>>>::from_iter 0x5b838c0..0x5b83b4e: 654 B, raw equal 575, masked 92, unmasked equal True, relocations bound 21/23
+  UNBOUND +0x1d ter..traits..iterator..Iterator$GT$4next17hb95663661fc489f9E -> 0x5acf660 unbound: no registered node115 window starts at the destination
+  UNBOUND +0xbd ter..traits..iterator..Iterator$GT$4next17hb95663661fc489f9E -> 0x5acf660 unbound: no registered node115 window starts at the destination
+core::iter::adapters::flatten::and_then_or_clear::<Sided<..>, (u64, u64), Sided::next> 0x5b293d0..0x5b298cd: 1277 B, raw equal 1207, masked 76, unmasked equal True, relocations bound 19/19
+drop_in_place::<Sided<Flatten<option::IntoIter<FilterMap<btree_map::IntoIter<u64, ()>, _>>>>> 0x5b1b100..0x5b1b1e6: 230 B, raw equal 201, masked 32, unmasked equal True, relocations bound 8/8
+drop_in_place::<FlatMap<vec::IntoIter<(usize, &Book)>, Sided<..>, _>> 0x5b0e280..0x5b0e308: 136 B, raw equal 121, masked 24, unmasked equal True, relocations bound 6/6
+match.json reproduces: True
+
+== second build into a fresh directory ==
+$ D2=$(bash research/work-items/RE-006-node115-user-side-flatmap/build.sh $TMPDIR/pk2)
+    Finished `release` profile [optimized] target(s) in 43.39s
+$ python3 -B research/work-items/RE-006-node115-user-side-flatmap/match.py --object $D2
+object <Vec<(u64, u64)> as SpecFromIterNested<_, FlatMap<vec::IntoIter<(usize, &Book)>, Sided<..>, _>>>::from_iter: 654 B, equals rebuilt.bin and named relocations: True
+object core::iter::adapters::flatten::and_then_or_clear::<Sided<..>, (u64, u64), Sided::next>: 1277 B, equals rebuilt.bin and named relocations: True
+object drop_in_place::<Sided<Flatten<option::IntoIter<FilterMap<btree_map::IntoIter<u64, ()>, _>>>>>: 230 B, equals rebuilt.bin and named relocations: True
+object drop_in_place::<FlatMap<vec::IntoIter<(usize, &Book)>, Sided<..>, _>>: 136 B, equals rebuilt.bin and named relocations: True
+<Vec<(u64, u64)> as SpecFromIterNested<_, FlatMap<vec::IntoIter<(usize, &Book)>, Sided<..>, _>>>::from_iter 0x5b838c0..0x5b83b4e: 654 B, raw equal 575, masked 92, unmasked equal True, relocations bound 21/23
+  UNBOUND +0x1d ter..traits..iterator..Iterator$GT$4next17hb95663661fc489f9E -> 0x5acf660 unbound: no registered node115 window starts at the destination
+  UNBOUND +0xbd ter..traits..iterator..Iterator$GT$4next17hb95663661fc489f9E -> 0x5acf660 unbound: no registered node115 window starts at the destination
+core::iter::adapters::flatten::and_then_or_clear::<Sided<..>, (u64, u64), Sided::next> 0x5b293d0..0x5b298cd: 1277 B, raw equal 1207, masked 76, unmasked equal True, relocations bound 19/19
+drop_in_place::<Sided<Flatten<option::IntoIter<FilterMap<btree_map::IntoIter<u64, ()>, _>>>>> 0x5b1b100..0x5b1b1e6: 230 B, raw equal 201, masked 32, unmasked equal True, relocations bound 8/8
+drop_in_place::<FlatMap<vec::IntoIter<(usize, &Book)>, Sided<..>, _>> 0x5b0e280..0x5b0e308: 136 B, raw equal 121, masked 24, unmasked equal True, relocations bound 6/6
+match.json reproduces: True
+
+== negative control: codegen-units 16 (sizes of the instances found / number equal outside relocations; 0x5acf660 is the unregistered near miss) ==
+$ D16=$(EXTRA_CGU=16 bash research/work-items/RE-006-node115-user-side-flatmap/build.sh $TMPDIR/pk16)
+    Finished `release` profile [optimized] target(s) in 44.51s
+$ python3 -B research/work-items/RE-006-node115-user-side-flatmap/match.py --control codegen-units-16 $D16
+control codegen-units-16: 0x5b838c0 [601]/0; 0x5b293d0 []/0; 0x5b1b100 []/0; 0x5b0e280 [105]/0; 0x5acf660 [863]/0
+$ python3 -B research/work-items/RE-006-node115-user-side-flatmap/match.py --control unmodified $D
+control unmodified: 0x5b838c0 [654]/1; 0x5b293d0 [1277]/1; 0x5b1b100 [230]/1; 0x5b0e280 [136]/1; 0x5acf660 [473]/0
+
+== static recheck (no build) ==
+$ python3 -B research/work-items/RE-006-node115-user-side-flatmap/match.py --verify
+<Vec<(u64, u64)> as SpecFromIterNested<_, FlatMap<vec::IntoIter<(usize, &Book)>, Sided<..>, _>>>::from_iter 0x5b838c0..0x5b83b4e: 654 B, raw equal 575, masked 92, unmasked equal True, relocations bound 21/23
+  UNBOUND +0x1d ter..traits..iterator..Iterator$GT$4next17hb95663661fc489f9E -> 0x5acf660 unbound: no registered node115 window starts at the destination
+  UNBOUND +0xbd ter..traits..iterator..Iterator$GT$4next17hb95663661fc489f9E -> 0x5acf660 unbound: no registered node115 window starts at the destination
+core::iter::adapters::flatten::and_then_or_clear::<Sided<..>, (u64, u64), Sided::next> 0x5b293d0..0x5b298cd: 1277 B, raw equal 1207, masked 76, unmasked equal True, relocations bound 19/19
+drop_in_place::<Sided<Flatten<option::IntoIter<FilterMap<btree_map::IntoIter<u64, ()>, _>>>>> 0x5b1b100..0x5b1b1e6: 230 B, raw equal 201, masked 32, unmasked equal True, relocations bound 8/8
+drop_in_place::<FlatMap<vec::IntoIter<(usize, &Book)>, Sided<..>, _>> 0x5b0e280..0x5b0e308: 136 B, raw equal 121, masked 24, unmasked equal True, relocations bound 6/6
+match.json reproduces: True

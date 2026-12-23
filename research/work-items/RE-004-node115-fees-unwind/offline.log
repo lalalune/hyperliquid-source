@@ -90,3 +90,75 @@ $ python3 -B $P/unwind.py --report
 
 $ python3 -B $P/unwind.py --check
 check ok 144 rows no longer outside the bulk set or fees set A: 0
+
+=== Third part, 2026-12-23 (fees-lead): packets that call rustc directly, objects collected with collect_rustc/rustc ===
+rustc 1.95.0 (59807616e 2026-04-14), LLVM 22.1.2. Run in this order with a scratch copy of collect_rustc/rustc
+(same code, real rustc path fixed to /usr/local/cargo/bin/rustc); collect.sh is the same sequence in one script.
+The smoke run at the end used the committed collect_rustc/rustc.
+$ python3 tools/fde_extents.py --release 115        (work/index/node-115-fde.tsv, read by two packet builds)
+build exits (rc) and object counts copied by the stand-in:
+open-order-cap rc=0 objs=2 | compact-ref-l (build.sh i69left) rc=0 309 | compact-ref-r (i69right) rc=0 297
+fee-volume (census.py work/fee-volume-repro --build) rc=1 8478  (census.json comparison failed after the build; objects kept)
+l1map rc=0 | vol-l (build.sh work/volume-left) rc=0 9020 | vol-r rc=0 8969 | bucket-pretty rc=0 319
+day-pretty rc=0 255 | pretty-rows rc=0 530 | referrer-row rc=0 397 | schedule-scan rc=0 4 | tracker-drop rc=0 229
+tracker-field rc=0 241 | trial-rates rc=0 1 (test executable only; the ledger reads work/trial-a save-temps objects)
+user-row rc=0 397 | referral-total rc=0 3 | stake-delta rc=0 4 | signer-debit (verify.py) rc=0 0 (no build)
+first attempt of user-collection/user-insertion/user-record/user-sequence failed: work/fees-user-pair/model.rs and
+work/fees-user-outer/model.rs missing; rerun after user-pair (rc=0 230) and user-outer (rc=0 217):
+user-collection rc=0 211 | user-insertion rc=0 235 | user-record rc=0 192 | user-sequence rc=0 217
+expecting (RE-001-i3913-fees-expecting-and-business-refs/rebuild.py) rc=1 0: archived objects not present
+dbg-w1 (RE-001-node115-first-party-debug-wave1-census verify.py --rebuild --self-test) rc=0 1: linked executable, 0 functions
+fees-data-objects build_compare.py (top, builders, locations) without save-temps: linked executables, 0 functions;
+rerun with SAVE_TEMPS=1: dobj2-top 53 objects, dobj2-builders 56, dobj2-locations 107 (their results.json then count
+the extra save-temps objects; those files were restored, not committed)
+time-writers: bash RE-004-fees-time-writers/build.sh rc=0 (cargo with -C save-temps, 179 rcgu objects in work/fees-time/a/out)
+$ python3 -B $P/unwind.py --objects NAME DIR       (one per build, in this order)
+open-order-cap {'functions': 66, 'bound': 34, 'new_windows': 37, 'new_equal': 37}
+compact-ref-l {'functions': 4089, 'bound': 1029, 'new_windows': 46, 'new_equal': 46}
+compact-ref-r {'functions': 4735, 'bound': 1070, 'new_windows': 0, 'new_equal': 0}
+fee-volume {'functions': 229372, 'bound': 6848, 'new_windows': 6, 'new_equal': 8}
+l1map {'functions': 213, 'bound': 35, 'new_windows': 9, 'new_equal': 9}
+vol-l {'functions': 178400, 'bound': 5219, 'new_windows': 3, 'new_equal': 3}
+vol-r {'functions': 180490, 'bound': 5283, 'new_windows': 0, 'new_equal': 0}
+bucket-pretty {'functions': 3295, 'bound': 1301, 'new_windows': 5, 'new_equal': 5}
+day-pretty {'functions': 2395, 'bound': 904, 'new_windows': 10, 'new_equal': 7}
+pretty-rows {'functions': 2662, 'bound': 1986, 'new_windows': 73, 'new_equal': 76}
+referrer-row {'functions': 1908, 'bound': 1451, 'new_windows': 0, 'new_equal': 0}
+schedule-scan {'functions': 9, 'bound': 5, 'new_windows': 7, 'new_equal': 1}
+tracker-drop {'functions': 9001, 'bound': 1663, 'new_windows': 168, 'new_equal': 171}
+tracker-field {'functions': 2364, 'bound': 1492, 'new_windows': 112, 'new_equal': 116}
+trial-rates {'functions': 0, 'bound': 0, 'new_windows': 0, 'new_equal': 0}
+user-row {'functions': 2031, 'bound': 1499, 'new_windows': 1, 'new_equal': 1}
+referral-total {'functions': 18, 'bound': 2, 'new_windows': 1, 'new_equal': 1}
+stake-delta {'functions': 72, 'bound': 32, 'new_windows': 10, 'new_equal': 10}
+trial-a {'functions': 502, 'bound': 360, 'new_windows': 1, 'new_equal': 1}
+expecting {'functions': 0, 'bound': 0, 'new_windows': 0, 'new_equal': 0}
+dbg-w1 {'functions': 0, 'bound': 0, 'new_windows': 0, 'new_equal': 0}
+user-pair {'functions': 2178, 'bound': 1918, 'new_windows': 74, 'new_equal': 73}
+user-outer {'functions': 2178, 'bound': 1918, 'new_windows': 0, 'new_equal': 0}
+user-collection {'functions': 3969, 'bound': 3358, 'new_windows': 28, 'new_equal': 29}
+user-insertion {'functions': 4005, 'bound': 3375, 'new_windows': 53, 'new_equal': 53}
+user-record {'functions': 2120, 'bound': 1876, 'new_windows': 6, 'new_equal': 6}
+user-sequence {'functions': 2210, 'bound': 1942, 'new_windows': 7, 'new_equal': 7}
+dobj-top {'functions': 0, 'bound': 0, 'new_windows': 0, 'new_equal': 0}
+dobj-builders {'functions': 0, 'bound': 0, 'new_windows': 0, 'new_equal': 0}
+dobj-census {'functions': 10583, 'bound': 2637, 'new_windows': 400, 'new_equal': 399}
+dobj-locations {'functions': 66, 'bound': 34, 'new_windows': 0, 'new_equal': 0}
+dobj2-top {'functions': 1160, 'bound': 874, 'new_windows': 107, 'new_equal': 107}
+dobj2-builders {'functions': 1027, 'bound': 739, 'new_windows': 15, 'new_equal': 15}
+dobj2-locations {'functions': 1282, 'bound': 817, 'new_windows': 1, 'new_equal': 1}
+time-writers-a {'functions': 17852, 'bound': 3546, 'new_windows': 22, 'new_equal': 25}
+(dobj-census: census/build_compare.py stopped by a 280 s timeout, objects written so far were fed)
+interim --report after user-row/referral-total/stake-delta: equal 102, not-bound 38, padding 4
+interim --report after batch 2: equal 110 (120,481 B), not-bound 30 (24,117 B), padding 4
+interim --report after dobj2-*: equal 113 (121,437 B), not-bound 27 (23,161 B), padding 4
+smoke run with the committed stand-in:
+$ PATH=$PWD/$P/collect_rustc:$PATH COLLECT=$PWD/work/fees-unwind/objects/stake-delta python3 -B research/work-items/RE-004-node115-stake-delta/verify.py
+rc=0 objects=4
+$ python3 -B $P/unwind.py --objects stake-delta-smoke work/fees-unwind/objects/stake-delta
+stake-delta-smoke {'functions': 72, 'bound': 32, 'new_windows': 0, 'new_equal': 0}
+$ python3 -B $P/unwind.py --report
+{"bulk": {"equal": [264, 254645]}, "fees_windows": 408, "harnesses": [{"bound": 2973, "functions": 3973, "name": "research/work-items/RE-001-i3922-fees-referral-pretty-ser/harness"}, {"bound": 802, "functions": 4608, "name": "research/work-items/RE-001-node115-first-party-serialize-census/harness"}, {"bound": 557, "functions": 1421, "name": "research/work-items/RE-001-node115-first-party-serialize-wave4-census/harness"}, {"bound": 1008, "functions": 1532, "name": "research/work-items/RE-001-node115-first-party-serialize-wave5-census/harness"}, {"bound": 822, "functions": 1459, "name": "research/work-items/RE-002-node115-elf-json-struct-readers"}, {"bound": 562, "functions": 711, "name": "research/work-items/RE-002-node115-serde-family-b/harness"}, {"bound": 333, "functions": 464, "name": "research/work-items/RE-004-fees-rolling-pair"}, {"bound": 2970, "functions": 3988, "name": "research/work-items/RE-004-node115-approve-builder-fee"}, {"bound": 403, "functions": 469, "name": "research/work-items/RE-004-node115-daily-fee-sweep-twins"}, {"bound": 510, "functions": 628, "name": "research/work-items/RE-004-node115-fee-bucket-owned-rmp/harness"}, {"bound": 454, "functions": 535, "name": "research/work-items/RE-004-node115-fee-referrer-state/harness/a"}, {"bound": 512, "functions": 661, "name": "research/work-items/RE-004-node115-fee-referrer-state/harness/b"}, {"bound": 517, "functions": 669, "name": "research/work-items/RE-004-node115-fee-referrer-state/harness/c"}, {"bound": 550, "functions": 685, "name": "research/work-items/RE-004-node115-fee-stake-tier-json-f64-36a4e60/harness"}, {"bound": 21190, "functions": 25350, "name": "research/work-items/RE-004-node115-fee-state-visitors/harness"}, {"bound": 5, "functions": 19, "name": "research/work-items/RE-004-node115-open-order-row"}, {"bound": 335, "functions": 463, "name": "research/work-items/RE-004-node115-rolling-window-twins"}, {"bound": 446, "functions": 691, "name": "research/work-items/RE-004-node115-schedule-request"}, {"bound": 513, "functions": 617, "name": "research/work-items/RE-004-node115-set-fee-schedule"}, {"bound": 505, "functions": 593, "name": "research/work-items/RE-004-node115-set-referrer"}, {"bound": 390, "functions": 451, "name": "research/work-items/RE-004-node115-solvency-byte-match"}, {"bound": 552, "functions": 685, "name": "research/work-items/RE-004-node115-stake-discount-json-pretty/harness"}, {"bound": 377, "functions": 534, "name": "research/work-items/RE-004-node115-start-fee-trial"}, {"bound": 9, "functions": 35, "name": "research/work-items/RE-004-node115-user-slice-volume"}, {"bound": 520, "functions": 589, "name": "research/work-items/RE-006-i3921-referrer-cum-stats-rmp/harness"}, {"bound": 560, "functions": 786, "name": "research/work-items/RE-010-node115-exchange-state-serializers/harness"}, {"bound": 358, "functions": 492, "name": "research/work-items/RE-013-i3924-fee-trial-days-later/crate"}, {"bound": 358, "functions": 1119, "name": "RE-004-fees-rolling-pair/build.sh:pair-a"}, {"bound": 3411, "functions": 17392, "name": "RE-001-i3922-fees-referral-pretty-ser:cgu3"}, {"bound": 822, "functions": 1459, "name": "RE-002-node115-elf-json-struct-readers/build.sh:first"}, {"bound": 764, "functions": 1225, "name": "RE-002-node115-elf-json-struct-readers/build.sh:second"}, {"bound": 26234, "functions": 40696, "name": "RE-002-node115-serde-family-b/build.sh:rmp-content-16"}, {"bound": 7370, "functions": 24797, "name": "RE-002-node115-serde-family-b/build.sh:json-content-16"}, {"bound": 7442, "functions": 24756, "name": "RE-002-node115-serde-family-b/build.sh:second-content-16"}, {"bound": 34, "functions": 66, "name": "open-order-cap"}, {"bound": 1029, "functions": 4089, "name": "compact-ref-l"}, {"bound": 1070, "functions": 4735, "name": "compact-ref-r"}, {"bound": 6848, "functions": 229372, "name": "fee-volume"}, {"bound": 35, "functions": 213, "name": "l1map"}, {"bound": 5219, "functions": 178400, "name": "vol-l"}, {"bound": 5283, "functions": 180490, "name": "vol-r"}, {"bound": 1301, "functions": 3295, "name": "bucket-pretty"}, {"bound": 904, "functions": 2395, "name": "day-pretty"}, {"bound": 1986, "functions": 2662, "name": "pretty-rows"}, {"bound": 1451, "functions": 1908, "name": "referrer-row"}, {"bound": 5, "functions": 9, "name": "schedule-scan"}, {"bound": 1663, "functions": 9001, "name": "tracker-drop"}, {"bound": 1492, "functions": 2364, "name": "tracker-field"}, {"bound": 0, "functions": 0, "name": "trial-rates"}, {"bound": 1499, "functions": 2031, "name": "user-row"}, {"bound": 2, "functions": 18, "name": "referral-total"}, {"bound": 32, "functions": 72, "name": "stake-delta"}, {"bound": 34, "functions": 66, "name": "open-order-cap"}, {"bound": 360, "functions": 502, "name": "trial-a"}, {"bound": 0, "functions": 0, "name": "expecting"}, {"bound": 0, "functions": 0, "name": "dbg-w1"}, {"bound": 1918, "functions": 2178, "name": "user-pair"}, {"bound": 1918, "functions": 2178, "name": "user-outer"}, {"bound": 3358, "functions": 3969, "name": "user-collection"}, {"bound": 3375, "functions": 4005, "name": "user-insertion"}, {"bound": 1876, "functions": 2120, "name": "user-record"}, {"bound": 1942, "functions": 2210, "name": "user-sequence"}, {"bound": 0, "functions": 0, "name": "dobj-top"}, {"bound": 0, "functions": 0, "name": "dobj-builders"}, {"bound": 2637, "functions": 10583, "name": "dobj-census"}, {"bound": 34, "functions": 66, "name": "dobj-locations"}, {"bound": 874, "functions": 1160, "name": "dobj2-top"}, {"bound": 739, "functions": 1027, "name": "dobj2-builders"}, {"bound": 817, "functions": 1282, "name": "dobj2-locations"}, {"bound": 3546, "functions": 17852, "name": "time-writers-a"}, {"bound": 32, "functions": 72, "name": "stake-delta-smoke"}], "new": {"equal": [116, 122451], "not-bound": [24, 22147], "padding": [4, 4375]}, "without_bulk": 144}
+
+$ python3 -B research/work-items/RE-004-node115-fees-unwind/unwind.py --check
+check ok 144 rows no longer outside the bulk set or fees set A: 0

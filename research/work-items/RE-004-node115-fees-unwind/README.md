@@ -24,11 +24,11 @@ is compared by `tools/unwind_compare_115.py`. Only the fees rows are reported.
 | Fees windows (set A, 408) | Windows | FDE function bytes |
 | --- | ---: | ---: |
 | Bulk comparison, unwind record equal | 264 | 254,645 |
-| This packet, unwind record equal | 60 | 71,343 |
-| This packet, equal except end-of-object padding | 5 | 3,630 |
-| Not bound to a compiled function | 79 | 74,000 |
+| This packet, unwind record equal | 116 | 122,451 |
+| This packet, equal except end-of-object padding | 4 | 4,375 |
+| Not bound to a compiled function | 24 | 22,147 |
 
-So 329 of 408 compared fees windows (324 equal, 5 padding-only) now have a compared unwind record. No bound window
+So 384 of 408 compared fees windows (380 equal, 4 padding-only) now have a compared unwind record. No bound window
 differs in the call-frame program, CIE, personality, LSDA or call-site ranges.
 Per window: [results.tsv](results.tsv); totals: [summary.json](summary.json); all commands and output:
 [offline.log](offline.log).
@@ -37,16 +37,30 @@ Seven windows that the default build of `compare.py` did not bind (`0x180e2c0`, 
 `0x3ff6740`, `0x4027ad0`, `0x47e5be0`) are equal from their packets' own builds (unit counts, features, one LLVM flag
 of the rolling-pair packet), fed in with `unwind.py --objects`; the commands are in the second part of offline.log.
 
-The 79 open windows:
+Third part (Dec 23): 31 packets build their functions with rustc directly or from a nested harness, so
+`--build` found no Cargo harness for them. [collect.sh](collect.sh) runs the own build script of each packet with
+[collect_rustc/rustc](collect_rustc/rustc) first on PATH. That stand-in runs the real rustc unchanged and copies the
+objects it wrote; with `SAVE_TEMPS=1` (only for the three fees-data-objects builds, which link an executable) it adds
+`-C save-temps` to keep the post-LTO objects. The objects go to the ledger through `unwind.py --objects`, so the
+binding rule is unchanged: complete code equal outside relocation fields. This bound 55 more windows (54 equal, 1
+padding-only) and turned two padding-only results into equal ones (`0x3028a30`, `0x3f3b5c0`, now also bound from
+tracker-drop). The third part of offline.log has every command and its output.
+
+The 24 open windows:
 
 - 6 are extent mismatches in the catalogue (`0x3c15ba0`, `0x3c16680`, `0x3c193d0`, `0x3c1ae50`, `0x5497eb0`,
   `0x5499f70`); no compiled body has their size.
-- 73 come from packets without a Cargo harness (placed.bin, hex or census bodies). They need a compiled source first.
+- `0x46a6860` (owned fill fee scaling) has only a near-miss build, whose landing-pad tail differs.
+- 17 have no compiled source in the repository (placed.bin, placed-operand copies or archived objects):
+  `0x24a5b60` `0x27586c0` `0x2898e50` `0x28b7cf0` `0x294bcd0` `0x2a8aa70` `0x3674da0` `0x36752b0` `0x3c17fc0`
+  `0x3c18260` `0x3c1a250` `0x3c1a3f0` `0x4506370` `0x4d766d0` `0x4d77590` `0x5ab7f60` `0x5ab80d0`.
+  The archived-object builds (RE-001-i3913-fees-expecting-and-business-refs rebuild.py, wave1 debug census
+  verify.py) wrote no object in this checkout.
 
 ## Limits
 
 Inference: a padding-only result means the FDE sits last in its object, as in the bulk packet. Unknown: whether the
-73 windows without a harness would bind. The ledger also binds windows of other components; they are not reported here.
+17 windows without a compiled source would bind once one exists. The ledger also binds windows of other components; they are not reported here.
 
 ## Reproduce
 
@@ -57,6 +71,7 @@ p=research/work-items/RE-004-node115-fees-unwind
 python3 -B $p/unwind.py --plan
 python3 -B $p/unwind.py --build     (about 12 minutes at CARGO_BUILD_JOBS=3)
 python3 -B $p/unwind.py --objects NAME DIR   (packet builds, see offline.log)
+bash $p/collect.sh                          (third part, about 45 minutes)
 python3 -B $p/unwind.py --report
 python3 -B $p/unwind.py --check     (no compiler)
 (cd $p && sha256sum -c MANIFEST.sha256)

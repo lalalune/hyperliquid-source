@@ -1,0 +1,65 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sh build.sh A; sh build.sh B   (two fresh target directories; harness = RE-002-i11389-revm-ruint120 version-3 harness with alloy-primitives feature rand added to lib_revm and codegen-units = 3; Cargo.lock = that harness lock plus the rand dependency edges cargo adds, no version changes)
+$ python3 -B census.py --generate A/x86_64-unknown-linux-gnu/release/deps B/x86_64-unknown-linux-gnu/release/deps
+13 windows, 13089 bytes, 12408 raw-equal, 8 compiled bodies, 45 relocation symbols consistent (10 of them resolve to per-copy addresses), 1 same-name same-length bodies rejected
+$ python3 -B census.py --rebuild B/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 8 bodies
+13 windows, 13089 bytes, 12408 raw-equal, 8 compiled bodies, 45 relocation symbols consistent (10 of them resolve to per-copy addresses), 1 same-name same-length bodies rejected
+$ python3 -B census.py --survey A/x86_64-unknown-linux-gnu/release/deps
+2972200 398 bytes: qualified True, raw-equal 370, closest body length 398
+2990fe0 374 bytes: qualified True, raw-equal 360, closest body length 374
+29926f0 728 bytes: qualified True, raw-equal 665, closest body length 728
+2994490 1271 bytes: qualified True, raw-equal 1251, closest body length 1271
+2994990 1271 bytes: qualified True, raw-equal 1251, closest body length 1271
+29998f0 525 bytes: qualified True, raw-equal 509, closest body length 525
+432edd0 374 bytes: qualified True, raw-equal 360, closest body length 374
+432ef50 374 bytes: qualified True, raw-equal 360, closest body length 374
+4335cf0 2160 bytes: qualified True, raw-equal 2033, closest body length 2160
+4336560 2160 bytes: qualified True, raw-equal 2033, closest body length 2160
+4356b80 797 bytes: qualified True, raw-equal 721, closest body length 797
+4357cf0 497 bytes: qualified True, raw-equal 461, closest body length 497
+546c330 2160 bytes: qualified True, raw-equal 2034, closest body length 2160
+$ control 1: RE-002-i11389-revm-ruint120 version-3 harness (no rand, codegen-units = 2) built by its build.sh into C1; python3 -B census.py --survey C1/x86_64-unknown-linux-gnu/release/deps
+2972200 398 bytes: qualified False, raw-equal -1, closest body length 1418
+2990fe0 374 bytes: qualified False, raw-equal 351, closest body length 374
+29926f0 728 bytes: qualified False, raw-equal -1, closest body length 1337
+2994490 1271 bytes: qualified False, raw-equal -1, closest body length 1263
+2994990 1271 bytes: qualified False, raw-equal -1, closest body length 1263
+29998f0 525 bytes: qualified False, raw-equal -1, closest body length 509
+432edd0 374 bytes: qualified False, raw-equal 351, closest body length 374
+432ef50 374 bytes: qualified False, raw-equal 351, closest body length 374
+4335cf0 2160 bytes: qualified False, raw-equal -1, closest body length 2146
+4336560 2160 bytes: qualified False, raw-equal -1, closest body length 2146
+4356b80 797 bytes: qualified False, raw-equal -1, closest body length 247
+4357cf0 497 bytes: qualified False, raw-equal -1, closest body length 513
+546c330 2160 bytes: qualified False, raw-equal -1, closest body length 2146
+$ control 2: this harness (rand) at codegen-units = 2 into C2; python3 -B census.py --survey C2/x86_64-unknown-linux-gnu/release/deps
+2972200 398 bytes: qualified False, raw-equal -1, closest body length 1450
+2990fe0 374 bytes: qualified True, raw-equal 360, closest body length 374
+29926f0 728 bytes: qualified True, raw-equal 665, closest body length 728
+2994490 1271 bytes: qualified True, raw-equal 1251, closest body length 1271
+2994990 1271 bytes: qualified True, raw-equal 1251, closest body length 1271
+29998f0 525 bytes: qualified True, raw-equal 509, closest body length 525
+432edd0 374 bytes: qualified True, raw-equal 360, closest body length 374
+432ef50 374 bytes: qualified True, raw-equal 360, closest body length 374
+4335cf0 2160 bytes: qualified False, raw-equal -1, closest body length 2146
+4336560 2160 bytes: qualified False, raw-equal -1, closest body length 2146
+4356b80 797 bytes: qualified False, raw-equal -1, closest body length 247
+4357cf0 497 bytes: qualified False, raw-equal -1, closest body length 513
+546c330 2160 bytes: qualified False, raw-equal -1, closest body length 2146
+$ control 3: the 14 targets of RE-002-i11389-revm-ruint120 in build A of this harness; (cd ../RE-002-i11389-revm-ruint120 && python3 -B census.py --survey A/x86_64-unknown-linux-gnu/release/deps)
+29fe120 641 bytes: qualified False, raw-equal -1, closest body length 124
+432cd90 470 bytes: qualified False, raw-equal -1, closest body length 140
+4331150 1263 bytes: qualified False, raw-equal -1, closest body length 1271
+4331640 150 bytes: qualified False, raw-equal -1, closest body length 142
+43354c0 1058 bytes: qualified False, raw-equal -1, closest body length 733
+4336fd0 836 bytes: qualified False, raw-equal -1, closest body length 935
+4337320 852 bytes: qualified False, raw-equal -1, closest body length 935
+4337680 836 bytes: qualified False, raw-equal -1, closest body length 935
+43379d0 938 bytes: qualified False, raw-equal -1, closest body length 935
+4337d80 852 bytes: qualified False, raw-equal -1, closest body length 935
+43380e0 946 bytes: qualified False, raw-equal -1, closest body length 935
+43384a0 946 bytes: qualified False, raw-equal -1, closest body length 935
+4338860 938 bytes: qualified False, raw-equal -1, closest body length 935
+546bd10 1058 bytes: qualified False, raw-equal -1, closest body length 733
