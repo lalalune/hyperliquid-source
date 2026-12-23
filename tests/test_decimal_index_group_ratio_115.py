@@ -17,6 +17,7 @@ from decimal_index_group_ratio_115 import (
     indexed_group_ratio,
     parse_decimal_u64,
 )
+import decimal_index_group_ratio_115 as _mod0545
 
 
 def test_parse_basic():
@@ -278,6 +279,50 @@ def test_packet_checks():
     assert (packet / "function_0x61d0df0.txt").read_text()
     assert (packet / "verify.py").read_text()
     assert (packet / "MANIFEST.sha256").read_text()
+
+
+
+def test_pinned_constants_refused_0545():
+    # OVERFLOW_THRESHOLD rebound let an index past
+    # u64 parse as in range (or refused the max),
+    # I64_MIN/I64_MAX rebound admitted a field no
+    # signed 64-bit slot can spell, and a narrowed
+    # U64_MAX wrapped the bound compare and the
+    # numerator/divisor sums at another width.
+    names = ('U64_MAX', 'I64_MIN', 'I64_MAX',
+             'OVERFLOW_THRESHOLD')
+    saved = {name: getattr(_mod0545, name) for name in names}
+    try:
+        for field in names:
+            setattr(_mod0545, field, 0)
+            try:
+                parse_decimal_u64(b"18446744073709551615")
+            except ValueError as exc:
+                assert "not the pinned value" in str(exc), field
+            else:
+                raise AssertionError(
+                    "tampered %s accepted" % field)
+            finally:
+                setattr(_mod0545, field, saved[field])
+        del _mod0545.OVERFLOW_THRESHOLD
+        try:
+            group_ratio([(10, 3, 2)])
+        except ValueError as exc:
+            assert "not the pinned value" in str(exc)
+        else:
+            raise AssertionError(
+                "deleted OVERFLOW_THRESHOLD accepted")
+    finally:
+        for name, value in saved.items():
+            setattr(_mod0545, name, value)
+    assert parse_decimal_u64(b"18446744073709551615") == (
+        True, U64_MAX, b"")
+    assert parse_decimal_u64(b"18446744073709551616") == (
+        False, None, b"6")
+    assert group_ratio([(10, 3, 2)]) == 0.5
+    assert indexed_group_ratio(b"0", 1, [[(10, 3, 2)]]) == (
+        True, 0.5)
+    assert format_result(b"0", 1, [[(10, 3, 2)]]) == "0.500000"
 
 
 if __name__ == "__main__":
