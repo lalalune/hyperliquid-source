@@ -70,6 +70,20 @@ class RegistryLoss(unittest.TestCase):
         self.assertEqual(rl.file_loss(base, [gone, theirs], {"a.py": "2", "b.py": "3", "new.json": "1"}), [])
         self.assertEqual(rl.file_loss(base, [ours, theirs], {"a.py": "2", "b.py": "1", "new.json": "1"}), ["b.py"])
 
+    def test_file_loss_mode_only_change_set_back_by_merge(self):
+        # A chmod +x changes no blob; blobs() must keep the mode or the
+        # merge resetting it reports no loss.
+        listing = b"100755 blob abc\tscripts/run.sh\x00100644 blob def\ta.py\x00"
+        with mock.patch.object(rl.subprocess, "run",
+                               return_value=mock.Mock(stdout=listing)):
+            entries = rl.blobs("HEAD")
+        self.assertEqual(entries, {"scripts/run.sh": ("100755", "abc"),
+                                   "a.py": ("100644", "def")})
+        base = {"scripts/run.sh": ("100644", "abc")}
+        ours = {"scripts/run.sh": ("100755", "abc")}
+        self.assertEqual(rl.file_loss(base, [ours], dict(base)), ["scripts/run.sh"])
+        self.assertEqual(rl.file_loss(base, [ours], dict(ours)), [])
+
     def test_file_loss_registry_skip_is_not_a_bare_prefix(self):
         base = {"research/byte-windows.json": "1",
                 "research/byte-windows/fp-x.json": "1",
