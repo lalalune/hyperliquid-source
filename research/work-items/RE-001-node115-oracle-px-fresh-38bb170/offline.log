@@ -1,0 +1,235 @@
+$ python3 -B research/work-items/RE-001-node115-oracle-px-fresh-38bb170/verify.py
+RE-001-node115-oracle-px-fresh-38bb170 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+   Compiling support v0.1.0 (research/work-items/RE-001-node115-oracle-px-fresh-38bb170/support)
+warning: `chrono` (lib) generated 1 warning
+   Compiling node115-oracle-px-fresh v0.1.0 (research/work-items/RE-001-node115-oracle-px-fresh-38bb170)
+    Finished `release` profile [optimized] target(s) in 3.43s
+clean cargo +1.95.0 build --release --offline --locked
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+   Compiling support v0.1.0 (research/work-items/RE-001-node115-oracle-px-fresh-38bb170/support)
+warning: `chrono` (lib) generated 1 warning
+   Compiling node115-oracle-px-fresh v0.1.0 (research/work-items/RE-001-node115-oracle-px-fresh-38bb170)
+    Finished `release` profile [optimized] target(s) in 3.57s
+rejected opcode +0 - difference outside relocation fields
+rejected target +100 - difference outside relocation fields
+rejected target +436 - difference outside relocation fields
+rejected short - extent
+rejected placed - unplaced field
+rejected missing relocation - relocation layout
+rejected other callee - source symbol at +112: std::time::Duration::from_secs_f64
+rejected slow ttl 3600 s - constant bytes at +87
+rejected other constant - constant bytes at +77
+rejected other MAX - NaiveDateTime::MAX bytes
+object 554157415641554154534883ec284889d348ba4b598638d6c56d344889f048f7e248c1ea0b4869c2102700004829c6483b77100f836b0100004c8b7f084c8d247649c1e40584c9750af20f100500000000eb08f20f100500000000438b442758894424204b8b4427504889442418ff150000000089d6b900ca9a3b48f7e14889c189f04801c14883d20048b8ffffffffffffff7f4839c1480f43c84885d2480f45c848bab394d626e80b2e114889c848f7e248c1ea1a69c200ca9a3b29c1488d74241c4c8d7424084c89f7ff1500000000488b44241048b908ac1c5a643bdfff4801c148ba105839b4c876beff4839d1766d48b9000000004057ffff4801c148ba81aefeff7faefeff4839d172518b6c2408448b6c240c8b7c241848b9572951cea0c8451848f7e94889d648c1ee3f48c1ea0d01d6ff150000000085c0742089442408896c240444892c244889e0488d4c2404418b1639130f9ec27429eb41c7442408000000004c8d3500000000488d0500000000488d0d00000000418b1639130f9ec2751a8b09394b040f96c275108b00394308770d4d01e7498b4740eb0684d275f331c04883c4285b415c415d415e415f5dc3
+target 554157415641554154534883ec284889d348ba4b598638d6c56d344889f048f7e248c1ea0b4869c2102700004829c6483b77100f836b0100004c8b7f084c8d247649c1e40584c9750af20f100557e5b9fceb08f20f10052de1b9fc438b442758894424204b8b4427504889442418ff158c5dc20289d6b900ca9a3b48f7e14889c189f04801c14883d20048b8ffffffffffffff7f4839c1480f43c84885d2480f45c848bab394d626e80b2e114889c848f7e248c1ea1a69c200ca9a3b29c1488d74241c4c8d7424084c89f7ff15375dc202488b44241048b908ac1c5a643bdfff4801c148ba105839b4c876beff4839d1766d48b9000000004057ffff4801c148ba81aefeff7faefeff4839d172518b6c2408448b6c240c8b7c241848b9572951cea0c8451848f7e94889d648c1ee3f48c1ea0d01d6ff15f557c20285c0742089442408896c240444892c244889e0488d4c2404418b1639130f9ec27429eb41c7442408000000004c8d35f2c6bafc488d05f3c6bafc488d0de8c6bafc418b1639130f9ec2751a8b09394b040f96c275108b00394308770d4d01e7498b4740eb0684d275f331c04883c4285b415c415d415e415f5dc3
+{
+  "component": "risk",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 59486576,
+  "end": 59487013,
+  "symbol": "<oracle_px::Oracle>::px",
+  "source_sha256": "6177a334aec2697ec67352162fef399f2707f95206450a10df81ee71492e60b1",
+  "target_body_sha256": "be736107586a0dc4ebb5e8fc45fcbd9a1162d898a42ea25b49873f9b0b244e89",
+  "raw_equal": 405,
+  "non_relocation_equal": 405,
+  "differing_offsets": [
+    77,
+    78,
+    79,
+    80,
+    87,
+    88,
+    89,
+    90,
+    112,
+    113,
+    114,
+    115,
+    205,
+    206,
+    207,
+    208,
+    311,
+    312,
+    313,
+    314,
+    362,
+    363,
+    364,
+    365,
+    369,
+    370,
+    371,
+    372,
+    376,
+    377,
+    378,
+    379
+  ],
+  "got_slot": 105806000,
+  "callers": [
+    46011440,
+    46465456,
+    71863875,
+    88782944,
+    88834576,
+    89906064,
+    89908304
+  ],
+  "caller_fdes": [
+    [
+      46004464,
+      46051233
+    ],
+    [
+      46464560,
+      46466785
+    ],
+    [
+      71863808,
+      71865838
+    ],
+    [
+      88775792,
+      88827554
+    ],
+    [
+      88827568,
+      88877800
+    ],
+    [
+      89905168,
+      89907393
+    ],
+    [
+      89907408,
+      89909633
+    ]
+  ],
+  "relocations": [
+    {
+      "offset": 77,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 87,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 112,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 205,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 311,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 362,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 369,
+      "width": 4,
+      "kind": 2,
+      "addend": 4
+    },
+    {
+      "offset": 376,
+      "width": 4,
+      "kind": 2,
+      "addend": 0
+    }
+  ],
+  "bindings": [
+    {
+      "offset": 77,
+      "source": "compiler data, 8 bytes",
+      "target": "constant 0x459718"
+    },
+    {
+      "offset": 87,
+      "source": "compiler data, 8 bytes",
+      "target": "constant 0x4592f8"
+    },
+    {
+      "offset": 112,
+      "source": "support::duration_from_secs",
+      "target": "GOT 0x64e0f70 -> RELATIVE 0x15ed960 (FDE start)"
+    },
+    {
+      "offset": 205,
+      "source": "<chrono::naive::time::NaiveTime>::overflowing_add_signed",
+      "target": "GOT 0x64e0f78 -> RELATIVE 0x162a9a0 (FDE start)"
+    },
+    {
+      "offset": 311,
+      "source": "<chrono::naive::date::NaiveDate>::add_days",
+      "target": "GOT 0x64e0aa0 -> RELATIVE 0x16290d0 (FDE start)"
+    },
+    {
+      "offset": 362,
+      "source": "compiler data, 12 bytes",
+      "target": "NaiveDateTime::MAX 0x4679d0 + 0"
+    },
+    {
+      "offset": 369,
+      "source": "compiler data, 12 bytes",
+      "target": "NaiveDateTime::MAX 0x4679d0 + 8"
+    },
+    {
+      "offset": 376,
+      "source": "compiler data, 12 bytes",
+      "target": "NaiveDateTime::MAX 0x4679d0 + 4"
+    }
+  ],
+  "data_hex": {
+    "77": "0000000000004e40",
+    "87": "0000000000209c40",
+    "362": "ded6ff7f7f510100ffc99a3b",
+    "369": "ded6ff7f7f510100ffc99a3b",
+    "376": "ded6ff7f7f510100ffc99a3b"
+  }
+}
+405/437 raw equal, 405/405 outside relocation fields

@@ -32,7 +32,9 @@ class CatalogueTests(unittest.TestCase):
         self.assertNotIn('address', row)
         self.assertNotIn('size', row)
         self.assertEqual(retained, other)
-        self.assertEqual(dict(row, address=row['start'], size=row['bytes']), data)
+        self.assertNotIn('raw_difference_offsets', row)
+        self.assertEqual(dict(row, address=row['start'], size=row['bytes'],
+                              raw_difference_offsets=[1, 9]), data)
 
     def test_published_code_windows_keep_comparisons_and_raw_source_kinds(self):
         raw = dict(id='raw', raw_equal=True, source_kind='sysroot', raw_difference_offsets=[])
@@ -48,6 +50,9 @@ class CatalogueTests(unittest.TestCase):
         restored = copy.deepcopy(published)
         row = restored['windows'][1]
         row['source_kind'] = kinds[row['id']]
+        for row, before in zip(restored['windows'], original['windows']):
+            self.assertNotIn('raw_difference_offsets', row)
+            row['raw_difference_offsets'] = before['raw_difference_offsets']
         self.assertEqual(restored, original)
 
     def test_generated_files_fit_github_and_data_rows_have_their_own_file(self):

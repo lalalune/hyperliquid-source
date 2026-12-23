@@ -199,7 +199,9 @@ def build(version, checked, tmp):
     assert 'assert_failedjj' in names[2] and names[3] == '_Unwind_Resume'
     target = read(0x14574a0, 93)
     diff = [i for i, (a, b) in enumerate(zip(drop, target)) if a != b]
-    assert len(drop) == 93 and diff == catalogue[0x14574a0]['raw_difference_offsets']
+    row = catalogue[0x14574a0]
+    assert len(drop) == 93 and len(diff) == row['bytes'] - row['raw_equal_bytes']
+    assert row['non_relocation_difference_offsets'] == []  # and every difference is in an operand field:
     assert all(any(off <= i < off+4 for off in (52, 59, 74, 89)) for i in diff)
     subprocess.run(flags + ['--crate-type=staticlib', '-Clto=thin', '--extern', 'arc_swap=libarc_swap.rlib',
                             str(BASE/'probe.rs')], cwd=tmp, check=True)

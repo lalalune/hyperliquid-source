@@ -1,0 +1,17 @@
+RE-002-node115-alloy-chains-named offline log, 2026-12-23, rustc 1.95.0, target sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ cd research/work-items/RE-002-node115-alloy-chains-named; python3 rebuild.py --build DIR --write --discover   (DIR = fresh target directory)
+{"functions": 1, "windows": 1, "bytes": 2446, "relocation_fields": 1, "named_chain_from_chain_id": {"windows": 1, "bytes": 2446}}
+$ cd research/work-items/RE-002-node115-alloy-chains-named; python3 rebuild.py   (replay from bodies.bin)
+{"functions": 1, "windows": 1, "bytes": 2446, "relocation_fields": 1, "named_chain_from_chain_id": {"windows": 1, "bytes": 2446}}
+$ python3 research/work-items/RE-002-node115-alloy-chains-named/register.py
+research/byte-windows/rust-alloc-p01-alloy-chains.json 1 2446
+$ python3 research/work-items/RE-002-node115-alloy-chains-named/control.py CRATES/alloy-chains-0.2.33 ... CRATES/alloy-chains-0.2.40   (crates.io release tarballs, unpacked)
+node knows 201 of 207 listed IDs; returns the ID itself or 0
+alloy-chains-0.2.33 lists 188 | node lacks 0 | node has more 13
+alloy-chains-0.2.34 lists 195 | node lacks 0 | node has more 6
+alloy-chains-0.2.35 lists 199 | node lacks 0 | node has more 2
+alloy-chains-0.2.36 lists 201 | node lacks 0 | node has more 0
+alloy-chains-0.2.37 lists 201 | node lacks 0 | node has more 0
+alloy-chains-0.2.38 lists 202 | node lacks 1 | node has more 0
+alloy-chains-0.2.39 lists 204 | node lacks 3 | node has more 0
+alloy-chains-0.2.40 lists 207 | node lacks 6 | node has more 0

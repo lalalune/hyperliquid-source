@@ -1,0 +1,29 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-001-i3928-http-anyclone-clone-box/build.sh $T/acp   (codegen units 16 as build.sh sets)
+objects 27
+$ python3 -B research/work-items/RE-001-i3928-http-anyclone-clone-box/verify.py $T/acp   (the build must reproduce the committed records.json)
+0x25ebd70: 218 #115 FDEs of this length, matching: 0x25ebd70
+0x25ebd70..0x25ebdaa 58 bytes, raw equal 46, outside 3 relocation fields 46 all equal, callees and vtable slots <IpAddr as Any>::type_id=0x25e7530, <IpAddr as AnyClone>::as_any=0x25ebd50, <IpAddr as AnyClone>::as_any_mut=0x25ebd40, <IpAddr as AnyClone>::clone_box=0x25ebd70, <IpAddr as AnyClone>::into_any=0x25ebd60, _rjem_malloc=0x6355830, handle_alloc_error=0x141e251
+$ python3 -B research/work-items/RE-001-i3928-http-anyclone-clone-box/verify.py
+0x25ebd70: 218 #115 FDEs of this length, matching: 0x25ebd70
+0x25ebd70..0x25ebdaa 58 bytes, raw equal 46, outside 3 relocation fields 46 all equal, callees and vtable slots <IpAddr as Any>::type_id=0x25e7530, <IpAddr as AnyClone>::as_any=0x25ebd50, <IpAddr as AnyClone>::as_any_mut=0x25ebd40, <IpAddr as AnyClone>::clone_box=0x25ebd70, <IpAddr as AnyClone>::into_any=0x25ebd60, _rjem_malloc=0x6355830, handle_alloc_error=0x141e251
+$ python3 -B research/work-items/RE-001-i3928-http-anyclone-clone-box/register.py
+registered 1 in research/byte-windows/foundation-http-anyclone-clone-box.json
+$ python3 -B tools/run_tests.py --only tests/test_http_anyclone_clone_box_115.py
+
+[1/1] test_http_anyclone_clone_box_115.py
+test_records (test_http_anyclone_clone_box_115.HttpAnyCloneCloneBoxTests.test_records) ... ok
+test_registry (test_http_anyclone_clone_box_115.HttpAnyCloneCloneBoxTests.test_registry) ... ok
+test_reject_changed_bytes (test_http_anyclone_clone_box_115.HttpAnyCloneCloneBoxTests.test_reject_changed_bytes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.584s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ overlaps.py
+149361 windows 0 overlaps

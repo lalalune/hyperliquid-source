@@ -1,0 +1,23 @@
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+deposit 0x55fbc70..0x55fbfd5 raw 808/869, 18 operands placed
+deposit 0x55fbfe0..0x55fc345 raw 808/869, 18 operands placed
+2 FDEs 1738 bytes
+$ verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+deposit 0x55fbc70..0x55fbfd5 raw 808/869, 18 operands placed
+deposit 0x55fbfe0..0x55fc345 raw 808/869, 18 operands placed
+2 FDEs 1738 bytes
+$ python3 -B -m unittest -v tests.test_action_dispatch_cdeposit_rate_gate_115
+test_all_functions (tests.test_action_dispatch_cdeposit_rate_gate_115.CdepositRateGate.test_all_functions) ... ok
+test_changed_records (tests.test_action_dispatch_cdeposit_rate_gate_115.CdepositRateGate.test_changed_records) ... ok
+test_every_body_byte_matters (tests.test_action_dispatch_cdeposit_rate_gate_115.CdepositRateGate.test_every_body_byte_matters) ... ok
+test_layouts_differ (tests.test_action_dispatch_cdeposit_rate_gate_115.CdepositRateGate.test_layouts_differ) ... ok
+test_registered_windows (tests.test_action_dispatch_cdeposit_rate_gate_115.CdepositRateGate.test_registered_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.849s
+
+OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
