@@ -212,9 +212,9 @@ def introsort_loop(container, lo, hi, depth, key, tiebreak):
     """The 0x5d4c1c0 loop: ranges of 16 or fewer are left for the
     insertion-sort tail; a zero depth falls back to heapsort;
     otherwise the median pivot is selected, the range is
-    partitioned, the left half recurses and the right half is
-    processed the same way (the binary tail-loops the right half;
-    the model recurses, which orders the same way)."""
+    partitioned, the right half [cut, hi) recurses through the
+    self-call at 0x5d4c682 and the left half [lo, cut) is processed
+    by the tail loop back to 0x5d4c239."""
     while hi - lo > THRESHOLD:
         if depth == 0:
             heapsort(container, lo, hi, key, tiebreak)
@@ -222,8 +222,8 @@ def introsort_loop(container, lo, hi, depth, key, tiebreak):
         depth -= 1
         median_to_first(container, lo, hi, key, tiebreak)
         cut = partition(container, lo, hi, key, tiebreak)
-        introsort_loop(container, lo, cut, depth, key, tiebreak)
-        lo = cut
+        introsort_loop(container, cut, hi, depth, key, tiebreak)
+        hi = cut
 
 
 def unguarded_linear_insert(container, index, key, tiebreak):
