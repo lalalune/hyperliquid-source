@@ -1,0 +1,44 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ python3 -c "import rebuild as r; f=r.load_fde_map(); print(hex(f[0x366f170]), f[0x366f170]-0x366f170)"
+0x366f430 704
+
+$ python3 rebuild.py --write --self-test --source-negatives 2>/dev/null
+local_map negative node115-fp-dexreg-cooldown-366f170: compiled lengths [709] vs target 704, qualified=0
+local_helper negative node115-fp-dexreg-cooldown-366f170: compiled lengths [673] vs target 704, qualified=0
+PASS: 1/1 dex-registry cooldown FDE verified (704 B first-party; raw_equal=669/704 B, reloc=36 B, negative_controls=6/6)
+
+$ python3 rebuild.py --verify-only --self-test
+PASS: 1/1 dex-registry cooldown FDE verified (704 B first-party; raw_equal=669/704 B, reloc=36 B, negative_controls=6/6)
+
+$ objdump -d -M intel --start-address=0x366f170 --stop-address=0x366f430 ../../../artifacts/node/115/hl-node | grep -E "call|lea .*rip|movsd|0x7c|0x1a2"
+ 366f19c:	66 b9 a2 01          	mov    cx,0x1a2
+ 366f211:	41 ff d6             	call   r14
+ 366f276:	e8 25 39 ee 00       	call   4552ba0 
+ 366f27b:	66 b9 a2 01          	mov    cx,0x1a2
+ 366f2cd:	f2 0f 10 05 5b a2 de 	movsd  xmm0,QWORD PTR [rip+0xfffffffffcdea25b]        # 459530 
+ 366f2d5:	ff 15 95 1c e7 02    	call   QWORD PTR [rip+0x2e71c95]        # 64e0f70 
+ 366f332:	ff 15 40 1c e7 02    	call   QWORD PTR [rip+0x2e71c40]        # 64e0f78 
+ 366f39b:	ff 15 ff 16 e7 02    	call   QWORD PTR [rip+0x2e716ff]        # 64e0aa0 
+ 366f3c5:	4c 8d 3d 04 86 df fc 	lea    r15,[rip+0xfffffffffcdf8604]        # 4679d0 
+ 366f3cc:	48 8d 05 05 86 df fc 	lea    rax,[rip+0xfffffffffcdf8605]        # 4679d8 
+ 366f3d3:	48 8d 0d fa 85 df fc 	lea    rcx,[rip+0xfffffffffcdf85fa]        # 4679d4 
+ 366f402:	b8 7c 00 00 00       	mov    eax,0x7c
+ 366f407:	b9 a2 01 00 00       	mov    ecx,0x1a2
+ 366f42a:	66 b9 a2 01          	mov    cx,0x1a2
+
+$ objdump -d -M intel --start-address=0x2bf1fc0 --stop-address=0x2bf1fdd ../../../artifacts/node/115/hl-node
+0000000002bf1fc0 :
+ 2bf1fc0:	29 84 24 90 00 00 00 	sub    DWORD PTR [rsp+0x90],eax
+ 2bf1fc7:	48 8d 7c 24 10       	lea    rdi,[rsp+0x10]
+ 2bf1fcc:	48 8d 8c 24 90 00 00 	lea    rcx,[rsp+0x90]
+ 2bf1fd3:	00 
+ 2bf1fd4:	4c 89 ea             	mov    rdx,r13
+ 2bf1fd7:	ff 15 d3 59 8f 03    	call   QWORD PTR [rip+0x38f59d3]        # 64e79b0 
+
+$ python3 -c '<print R_X86_64_RELATIVE slots of .rela.dyn whose addend is 0x366f170>'
+['0x64e79b0']
