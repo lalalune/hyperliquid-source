@@ -62,6 +62,29 @@ STRING_OFFSETS = (0x290, 0x270, 0x250, 0x230, 0x210, 0x1F0, 0x1D0,
                   0x1B0, 0x190, 0x170, 0x150, 0x130, 0x40, 0x20, 0x00)
 NODE_SIZE = 0x60
 
+def _pinned(name, expected):
+    # STRING_OFFSETS is the fifteen string fields
+    # 0x5d55110 disposes in descending offset
+    # order (+0x290 down to +0x00, the last by
+    # tail jump), NODE_SIZE the 0x60 sized node
+    # delete, and MASK64 the qword mask a heap
+    # capacity wraps at before capacity + 1:
+    # rebound or deleted, fields were disposed
+    # in another order or not at all (the shape
+    # check read the same rebound tuple), the
+    # node delete was sized another way, or a
+    # capacity wrapped at another width.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('MASK64', (1 << 64) - 1)
+    _pinned('STRING_OFFSETS', (656, 624, 592, 560, 528, 496, 464, 432, 400, 368, 336, 304, 64, 32, 0))
+    _pinned('NODE_SIZE', 0x60)
+
+
+
 
 class StringField:
     """A std::string-shaped field: 'inline' or 'heap' with capacity."""
@@ -73,6 +96,7 @@ class StringField:
         self.capacity = capacity
 
     def delete_size(self):
+        _pinned_constants()
         kind = _field(self, "kind", "string field")
         if type(kind) is not str or kind not in ("inline", "heap"):
             raise ValueError("bad string kind")
@@ -180,6 +204,7 @@ def destroy_object(obj):
     (no subclass or dict-key aliasing) and the whole object is validated before
     any delete is emitted. The input is not mutated.
     """
+    _pinned_constants()
     if (type(obj) is not dict or any(type(key) is not str for key in obj)
             or set(obj) != {"teardown_list", "inline_list", "strings"}):
         raise ValueError("object must carry 'teardown_list', "
