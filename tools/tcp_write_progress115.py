@@ -195,10 +195,18 @@ def verify(rustc,output):
         raise ValueError('Captured artifact cannot be a compiler')
     version=subprocess.run([str(rustc),'-Vv'],check=True,capture_output=True,text=True).stdout
     require(version.startswith('rustc 1.94.1 '),'Pinned Rust1.94.1 required')
-    output.mkdir(parents=True,exist_ok=False)
     data=(ROOT/BINARY).read_bytes();native=NativeStep(data);record=native_record(data)
     flags=['--crate-name','node115_write_progress','--edition=2024','--crate-type=lib','--emit=obj','--target=x86_64-unknown-linux-gnu','-C','opt-level=2','-C','panic=abort','-C','codegen-units=1','-C','debuginfo=0','-C','lto=off','-C','no-vectorize-loops','-C','no-vectorize-slp']
     source=(CRATE/'src/lib.rs').read_text(encoding='utf8')
+    # Validate every mutation binding before creating the output
+    # directory: mkdir is exist_ok=False and the count check ran inside
+    # the mutant loop after the first builds, so a drifted binding
+    # stranded a partial output and every retry failed with
+    # FileExistsError even after the source was fixed.
+    changes=[('empty','if remaining == 0 {','if remaining == 1 {'),('pending','if status == 2 {','if status == 3 {'),('borrow','if value > remaining {','if value >= remaining {'),('pointer','pointer.wrapping_add(value)','pointer.wrapping_sub(value)'),('zero','argument: 0x1700000003','argument: 0x1700000004'),('charge','counter.wrapping_add(length)','counter.wrapping_sub(length)')]
+    for _name,_before,_after in changes:
+        require(source.count(_before)==1,'Mutant anchor changed')
+    output.mkdir(parents=True,exist_ok=False)
     def build(name,text):
         d=output/name;d.mkdir();p=d/'lib.rs';p.write_text(text,encoding='utf8',newline='\n');obj=d/'own.o'
         subprocess.run([str(rustc),*flags,str(p),'-o',str(obj)],check=True,capture_output=True)
@@ -209,7 +217,7 @@ def verify(rustc,output):
     for args in corpus():
         require(evaluate(machine,args)==native.step(*args),'Compiled transition mismatch');count+=1
     controls=[]
-    for name,before,after in [('empty','if remaining == 0 {','if remaining == 1 {'),('pending','if status == 2 {','if status == 3 {'),('borrow','if value > remaining {','if value >= remaining {'),('pointer','pointer.wrapping_add(value)','pointer.wrapping_sub(value)'),('zero','argument: 0x1700000003','argument: 0x1700000004'),('charge','counter.wrapping_add(length)','counter.wrapping_sub(length)')]:
+    for name,before,after in changes:
         require(source.count(before)==1,'Mutant anchor changed');obj=build(name,source.replace(before,after));m,_,_=own_machine(obj);witness=None
         for args in corpus():
             actual=evaluate(m,args);expected=native.step(*args)
