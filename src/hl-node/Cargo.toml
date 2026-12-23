@@ -30,7 +30,9 @@ node115-abci = { path = "../node115-abci" }
 node115-abci-checkpoint-replay-fixture = { path = "../node115-abci-checkpoint-replay-fixture" }
 node115-locus-scalar-root = { path = "../node115-locus-scalar-root" }
 node115-assets = { path = "../node115-assets" }
-node115-base = { path = "../node115-base" }
+# Long-lived tasks end through the #115 supervision path (RE-012-worker-completion-115).
+node115-base = { path = "../node115-base", features = ["tokio-supervision"] }
+tokio = { version = "=1.53.1", default-features = false, features = ["rt", "rt-multi-thread", "time"] }
 node115-certificate-caller = { path = "../node115-certificate-caller" }
 node115-cli-validators = { path = "../node115-cli-validators" }
 node115-client-block-success = { path = "../node115-client-block-success" }
@@ -143,6 +145,15 @@ native-tls = "=0.2.12"
 tokio = { version = "=1.53.1", default-features = false, features = ["net", "io-util", "rt"] }
 tokio-native-tls = "=0.3.1"
 
+[features]
+# Off in normal builds and releases. Wraps the live EVM store in a test double
+# whose next reset fails, for tests/supervised_follower_fault.rs only.
+fault-injection = []
+
+[[test]]
+name = "supervised_follower_fault"
+required-features = ["fault-injection"]
+
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 # Bind separate IPv4 source addresses to exercise per-address admission.
 socket2 = "=0.6.5"
@@ -229,6 +240,10 @@ regex-automata = { path = "../node115-db/vendor/regex-automata-0.4.19" }
 regex-syntax = { path = "../node115-db/vendor/regex-syntax-0.8.12" }
 rocksdb = { path = "../node115-db/vendor/rocksdb-0.21.0" }
 rustc-hash = { path = "../node115-db/vendor/rustc-hash-1.1.0" }
+# node115-base tokio-supervision (rustc-hash 2.1.1 beside bindgen's 1.1.0).
+rustc-hash-2-1-1 = { package = "rustc-hash", path = "../node115-base/vendor/rustc-hash-2.1.1" }
+tracing = { path = "../node115-base/vendor/tracing-0.1.41" }
+tracing-core = { path = "../node115-db/vendor/tracing-core-0.1.36" }
 shlex-1-3-0 = { package = "shlex", path = "../node115-db/vendor/shlex-1.3.0" }
 syn-2-0-119 = { package = "syn", path = "../node115-l1-block-number-precompile/vendor/syn-2.0.119" }
 vcpkg = { path = "../node115-db/vendor/vcpkg-0.2.15" }
