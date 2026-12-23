@@ -1,0 +1,5 @@
+error[E0599]: no method named `feed_with_progress` found for struct `FrameReader` in the current scope
+  --> tests/progress.rs:16:29
+   |
+16 |         let result = reader.feed_with_progress(&wire, |done, total| {
+   |                      -------^^^^^^^^^^^^^^^^^^ method not found in `FrameReader`
