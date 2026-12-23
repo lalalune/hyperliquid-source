@@ -82,6 +82,7 @@ pub mod spot_cost_basis;
 pub mod spot_credit;
 pub mod spot_deploy;
 pub mod spot_dust;
+pub mod spot_dust_gather;
 pub mod spot_fees;
 pub mod spot_fill;
 pub mod spot_fill_events;
