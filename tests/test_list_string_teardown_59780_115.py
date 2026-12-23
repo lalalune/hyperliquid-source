@@ -196,3 +196,24 @@ def test_exact_holder_keys_and_early_buffer_validation():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_non_str_holder_key_refused_without_comparing_it():
+    # A non-str key is refused by type before set(holder) is
+    # compared with the field-name set, so a key whose hash
+    # collides with "nodes" cannot have an exploding __eq__
+    # invoked by that comparison and escape as RuntimeError
+    # instead of the documented ValueError refusal.
+    class Evil:
+        def __hash__(self):
+            return hash("nodes")
+
+        def __eq__(self, other):
+            raise RuntimeError("eq exploded")
+
+    _expect_value_error(lambda: list_string_teardown(
+        {Evil(): [], "buffer": "heap", "count": 0}))
+    # Controls unchanged.
+    assert list_string_teardown(_holder([], "heap", 3)) == [
+        ("memset_buffer", 24), ("zero_slots", (0x10, 0x18)),
+        ("free_buffer", 24)]
