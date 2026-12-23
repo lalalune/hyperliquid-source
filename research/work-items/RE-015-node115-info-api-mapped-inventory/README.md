@@ -3,7 +3,7 @@
 - **Target binary:** `artifacts/node/115/hl-node`
 - **Target SHA-256:** `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - **Component:** `info-api` (`info_server/*`, Issue #3921)
-- **Claim status:** Direct static observation for all `.eh_frame` FDE extents, `.data.rel.ro` `Location` structs, `InfoRequest` wire variants, `.rodata` literals, instruction anchors, `.rodata` jump tables, and static `E8` call edges. Supports the `info-api` `mapped` gate only (`total_function_windows_for_identity` stays `null` pending attribution of uncompared outbound callees).
+- **Claim status:** Direct static observation for all `.eh_frame` FDE extents, `.data.rel.ro` `Location` structs, `InfoRequest` wire variants, `.rodata` literals, instruction anchors, `.rodata` jump tables, and static `E8` call edges. Supports the `info-api` `mapped` gate and records `total_function_windows_for_identity` = **720** FDEs (owned set plus callee-only FDEs, see below). The denominator is a dated static count, not an identity claim.
 
 ## Purpose (Closes Dec 11 `review.json` `mapped` Gap)
 
@@ -23,24 +23,26 @@ This packet unifies all binary-backed `info-api` inventories directly against ra
 | Metric | Count |
 | --- | ---: |
 | Legacy closure Location FDEs (`RE-015-node115-info-api-closure`), less 2 moved by owner decision | 129 |
-| Live registered `info-api` byte-windows (`0` extent mismatches) | 594 (`291,647 B`) |
+| Live registered `info-api` byte-windows (`0` extent mismatches) | 605 (`296,098 B`) |
 | Dispatcher-map FDEs (`0x29738e0`, `0x29ebca0`, 53 vtables) | 79 |
 | Query-chain FDEs (outer/inner polls, locked wrappers, timed closures) | 184 |
 | State-pointer reader FDEs | 21 |
 | `InfoResponse::serialize` wrapper / inner serializer FDEs (`0x2f00c30`, 55 jt entries) | 53 / 53 |
-| `src/`-cited FDEs across 7 crate paths, reached by a direct or GOT call from the info-api set | 129 (6 more cited but unreached, excluded) |
-| Strictly `info-api`-bracketed residual `.eh_frame` FDEs, reached by a direct call from the info-api set | 12 (10 more bracketed but unreached, excluded) |
-| **Unified `info-api`-owned `.eh_frame` FDEs** | **681 (`468,703 B`)** |
-| Owned non-panicking FDEs (outside the closure panic-Location FDEs) | 552 |
-| Sibling-owned FDEs cleanly excluded (`registered_elsewhere`) | 89 (`124,565 B`) |
-| Total inventory rows (`inventory.tsv`) | 770 |
+| `src/`-cited FDEs across 7 crate paths, reached by a direct or GOT call from the info-api set | 137 (6 more cited but unreached, excluded) |
+| Strictly `info-api`-bracketed residual `.eh_frame` FDEs, reached by a direct call from the info-api set | 14 (10 more bracketed but unreached, excluded) |
+| **Unified `info-api`-owned `.eh_frame` FDEs** | **694 (`475,947 B`)** |
+| Owned non-panicking FDEs (outside the closure panic-Location FDEs) | 565 |
+| Sibling-owned FDEs cleanly excluded (`registered_elsewhere`) | 86 (`123,522 B`) |
+| Callee-only FDEs (unregistered, every direct/GOT caller in the owned set) | 26 (`20,668 B`) |
+| **Identity scope `total_function_windows_for_identity`** | **720 (`496,615 B`)** |
+| Total inventory rows (`inventory.tsv`) | 806 |
 | Verified `.data.rel.ro` Locations / `InfoRequest` variants | 43/43 / 55/55 |
 | Verified `.rodata` literals / `.text` instruction anchors | 14/14 / 4/4 |
 | Verified `.rodata` jump tables (`0x5f45d0`, `0x5fff80`, `0x600060`, `0x600a70`, `0x642598`) | 5/5 (277 entries) |
-| Static `E8` call edges internal to owned set | 290 |
-| Distinct uncompared outbound `E8` callees | 119 |
+| Static `E8` call edges internal to owned set | 327 |
+| Distinct uncompared outbound `E8` callees | 46 |
 
-`registered_elsewhere` partition (`89` FDEs, excluded from `info-api` ownership): `foundation: 68`, `dex-registry: 9`, `exchange: 4`, `fees: 3`, `risk: 3`, `assets: 1`, `staking: 1`.
+`registered_elsewhere` partition (`86` FDEs, excluded from `info-api` ownership): `foundation: 68`, `dex-registry: 6`, `exchange: 4`, `fees: 3`, `risk: 3`, `assets: 1`, `staking: 1`.
 
 ## Registration changes on 17 December
 
@@ -168,3 +170,48 @@ One more FDE drops as a result: 0x2504af0 (1,346 B, the constructor cited in src
 Its only callers are 0x2aeaef0 and 0x2cb6500 (offline.log, caller_walk.py), so it is now src_cited_unreached.
 Refresh: 681 owned FDEs (468,703 B, 552 non-panicking), 594 registered, 770 rows.
 
+## Identity scope and denominator (2026-12-22, callee-only rule)
+
+`total_function_windows_for_identity` was `null` because the owned set calls functions that no rule had
+decided. `verify.py` now builds a global caller index over `.text` (every `E8` call and every `FF 15` / `FF 25`
+GOT call through a `R_X86_64_RELATIVE` slot whose target is an `.eh_frame` FDE start) and adds a fixed point:
+an FDE joins the identity scope as `info_api_callee_only` when
+
+1. it starts no registered node115 window (any component),
+2. every caller FDE is already in the scope (owned set or an earlier callee-only FDE), and
+3. the RE-001 function-owners table (`owners.tsv.gz`) names no owner for it other than `component:info-api`
+   (24 rows) or leaves it `unknown` (2 rows: `0x2ed6590`, `0x420db30`, both reached only through GOT slots).
+
+Result at this snapshot: 26 callee-only FDEs (20,668 B), so the scope is 694 owned + 26 = **720 FDEs
+(496,615 B)**. `verify.py --self-test` checks that the committed total equals owned + callee-only, that the
+committed callee-only rows match `records.json`, and that none of them is registered under another component
+on the live registry (fail closed). Control 4 now rejects a total that is off by one.
+
+Observations from the hand review (offline.log has the caller walk; the disassembly was read with capstone and is not committed):
+
+- Most callee-only rows are generic monomorphs compiled into info-api code: `Vec` collect / `from_iter`
+  bodies with jemalloc allocation (`0x23180c0`, `0x23477a0`, `0x235ed60`, `0x2360db0`, `0x236be20`,
+  `0x237b7f0`, `0x2380f50`, `0x23b5a10`), drop glue (`0x29e5e80`, `0x29f09e0`, `0x2b91db0`, `0x2ddfa00`,
+  `0x2eea240`), serde_json `Value` map writers that insert through `IndexMap` (`0x26eb830`, `0x26ebe80`,
+  `0x26ec100`, callers `0x273bf30` / `0x273f3b0`), an `IndexMap` / hashbrown insert (`0x2b7cdb0`) and the axum
+  `Json` response body writer (`0x2e49700`, strings `application/json` and `text/plain; charset=utf-8`).
+- `0x2c6fa00` / `0x2c6fdb0` (940 B each; 28 bytes differ, in adjacent pairs that look like rel32 displacement low bytes, not checked field by field) look up a name through
+  the GOT slots of `dex_clearinghouses_get_by_name` (`0x446af70`) and `perp_meta::asset_by_name` (`0x421a8b0`).
+  The assets part lists also hold them (allocated by address proximity). Their only callers are the four info
+  JSON decoders `0x22b6490` / `0x22b6cd0` / `0x22b7510` / `0x22b7d50`.
+- `0x2ed6590` calls the registered info-api window `0x2ee5bc0` (userFees staking-discount tiers) and is reached
+  only through GOT slot `0x64e6da0` from the state reader `0x297b000`.
+
+Inference: rows of the first kind are dependency code (`rust-alloc`, `rust-core`, `serde_json`, `axum`,
+`indexmap`). They stay in the denominator because the identity gate needs every function that info-api code
+compiles in. When they are registered under info-api they must carry the dependency tag (not first-party
+credit). Counting them makes the denominator larger, not smaller.
+
+Not covered (unknowns): calls through vtables and other indirect calls without a GOT slot, and `E9` tail calls
+(the byte scan does not follow them). When a callee-only row is later registered under another component, the
+self-test fails, and `--generate` moves it out of the scope.
+
+Registry drift folded in by this run: 11 windows registered under info-api since the last snapshot,
+all moved by the dex-registry lead by caller walk (`e2b59ce466`, `239d3fea81`, `e78dd4cbf4`): `0x2ed83c0`,
+`0x2ee2640`, `0x2f164a0`, `0x2f16880`, `0x2f16a00`, `0x2f16b80`, `0x2f16d90`, `0x2f16fa0`, `0x2f170f0`,
+`0x2f17210`, `0x2f173b0`. With them `0x2f175e0` and `0x2f17800` became bracketed residual rows (owned).
