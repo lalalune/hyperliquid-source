@@ -1,0 +1,50 @@
+$ (cd research/work-items/RE-009-i3923-hip3-deploy-clone-115/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked)
+    Finished release profile (rustc 1.95.0 (59807616e 2026-04-14))
+$ python3 research/work-items/RE-009-i3923-hip3-deploy-clone-115/clones.py --write $T/release/deps --build cgu16 --reset
+1 windows 6223 bytes 5783 raw-equal 1 bodies {'cgu16': {'registered': 183, 'operand': 0, 'not clone code': 2301, 'stored by an earlier build': 0}}
+  action-wire first-party cgu16 1 windows 6223 bytes
+$ python3 research/work-items/RE-009-i3923-hip3-deploy-clone-115/clones.py --verify --rebuild $T/release/deps --build cgu16
+rebuild cgu16 reproduces 1 windows
+1 windows 6223 bytes 5783 raw-equal 1 bodies {'cgu16': {'registered': 183, 'operand': 0, 'not clone code': 2301, 'stored by an earlier build': 0}}
+  action-wire first-party cgu16 1 windows 6223 bytes
+
+== Control A: harness/src/main.rs with traits::<A::deploy::hip3_deploy::Hip3DeployAction>() added back after the SetSubDeployerInput line (clone address taken), same build command
+$ sizes of <Hip3DeployAction as Clone>::clone in the post-ThinLTO units
+6372 Hip3DeployAction::clone
+6226 Hip3DeployAction::clone
+1319 1318 difflines 3
+--- 
++++ 
+@@ -1135,3 +1135,2 @@
+ mov byte ptr [rbx], 0x11
+-mov rax, rbx
+ add rsp, N
+
+== Control B: as the packet harness but SetSubDeployerInput.allowed: bool (not Option<bool>), same build command
+6362 Hip3DeployAction::clone
+6213 Hip3DeployAction::clone
+1316 1318 difflines 14
+--- 
++++ 
+@@ -600,7 +600,9 @@
+ je N
+-lea rdi, [r14 + rcx]
+-mov r8, qword ptr [rdi + 0xe]
+-mov qword ptr [rax + rcx + 0xe], r8
+-movups xmm0, xmmword ptr [rdi]
+-movups xmmword ptr [rax + rcx], xmm0
++movzx edi, word ptr [r14]
++mov word ptr [rax + rcx], di
++mov edi, dword ptr [r14 + 0x12]
++mov dword ptr [rax + rcx + 0x12], edi
++movups xmm0, xmmword ptr [r14 + 2]
++add r14, 0x16
++movups xmmword ptr [rax + rcx + 2], xmm0
+ add rcx, 0x16
+
+(diff lines from normdiff.py in this packet: python3 normdiff.py "$T/release/deps/wave7_action_traits-*.rcgu.o" Hip3DeployAction SIZE 0x3d1f0b0 6223; normalized Intel syntax, immediates >= 0x100 and rip displacements masked; - = build, + = node #115 0x3d1f0b0)
+
+== Packet build, same tool
+$ python3 normdiff.py "$T/release/deps/wave7_action_traits-*.rcgu.o" Hip3DeployAction 6223 0x3d1f0b0 6223
+1318 1318 difflines 0
+
