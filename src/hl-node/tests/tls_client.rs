@@ -34,6 +34,44 @@ fn parse_https_url_accepts_valid_endpoints_and_rejects_invalid() {
     ));
 }
 
+#[test]
+fn parse_https_url_query_without_path_and_fragment() {
+    // A query with no path targets `/`; the query is not part of the host.
+    assert_eq!(
+        parse_https_url("https://api.hyperliquid.xyz?x=1").unwrap(),
+        ParsedHttpsUrl {
+            host: "api.hyperliquid.xyz".to_string(),
+            port: 443,
+            path_and_query: "/?x=1".to_string(),
+        }
+    );
+    assert_eq!(
+        parse_https_url("https://[::1]:8443?x=1").unwrap(),
+        ParsedHttpsUrl {
+            host: "::1".to_string(),
+            port: 8443,
+            path_and_query: "/?x=1".to_string(),
+        }
+    );
+    // A fragment is client-side only and is never sent to the server.
+    assert_eq!(
+        parse_https_url("https://api.hyperliquid.xyz/info?x=1#section").unwrap(),
+        ParsedHttpsUrl {
+            host: "api.hyperliquid.xyz".to_string(),
+            port: 443,
+            path_and_query: "/info?x=1".to_string(),
+        }
+    );
+    assert_eq!(
+        parse_https_url("https://api.hyperliquid.xyz#section").unwrap(),
+        ParsedHttpsUrl {
+            host: "api.hyperliquid.xyz".to_string(),
+            port: 443,
+            path_and_query: "/".to_string(),
+        }
+    );
+}
+
 #[cfg(target_os = "linux")]
 mod linux_tls_tests {
     use hl_node::tls_client::{

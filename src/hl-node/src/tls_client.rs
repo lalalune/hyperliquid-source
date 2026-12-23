@@ -69,9 +69,14 @@ pub(crate) fn parse_url(url: &str) -> Result<(bool, ParsedHttpsUrl), TlsClientEr
         ));
     }
 
-    let (authority, path_and_query) = match rest.find('/') {
-        Some(idx) => (&rest[..idx], &rest[idx..]),
-        None => (rest, "/"),
+    // A fragment is client-side only: it is never part of the authority and
+    // must not be sent in the request target.
+    let rest = rest.split('#').next().unwrap_or("");
+    let (authority, path_and_query) = match rest.find(['/', '?']) {
+        Some(idx) if rest.as_bytes()[idx] == b'/' => (&rest[..idx], rest[idx..].to_string()),
+        // A query with no path still targets `/`, e.g. `https://host?x=1`.
+        Some(idx) => (&rest[..idx], format!("/{}", &rest[idx..])),
+        None => (rest, "/".to_string()),
     };
     if authority.is_empty() || authority.contains('@') {
         return Err(TlsClientError::InvalidUrl(
