@@ -8,7 +8,7 @@ Without arguments: replay bodies.bin and records.json against the target (no com
 Compared: code of published crates (rmp-serde, serde_core) instantiated for the repository's Action types.
 The build copies src/node115-alt-trading-action-serialize into DIR/act and replaces its L1Map iterator
 (Either of a mapped VecDeque iterator and a BTreeMap iterator) by one enum matched inside next(),
-and applies the two LAYOUT corrections (an UnvalidatedCollection value, a ScalarKind key).
+and applies the LAYOUT corrections (an UnvalidatedCollection value, a ScalarKind key, two Hip3DeployAction L1Maps).
 """
 import argparse
 import bisect
@@ -58,8 +58,10 @@ LAYOUT = [  # (file, text in the shared crate, text in the build copy), each tex
      "s: UnvalidatedMap<ScalarKind, UnvalidatedReferenceOracleConfigChange>,"),
     ("deploy.rs", "SetMarginModes(UnvalidatedVec<(Coin, MarginMode)>),",
      "SetMarginModes(crate::unvalidated::UnvalidatedMap<Coin, MarginMode>),"),
+    ("deploy.rs", "SetOpenInterestCaps(UnvalidatedVec<(Coin, u64)>),",
+     "SetOpenInterestCaps(crate::unvalidated::UnvalidatedMap<Coin, Option<u64>>),"),
 ]
-VARIANTS = {"a": 2, "b": 3}  # LAYOUT corrections per build; the third moves functions between codegen units
+VARIANTS = {"a": 2, "b": 3, "c": 4}  # LAYOUT corrections per build; the third moves functions between codegen units
 SCALAR_KIND = (HERE / "scalar_kind.rs").read_text()
 
 

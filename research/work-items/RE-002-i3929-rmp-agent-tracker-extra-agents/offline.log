@@ -1,0 +1,30 @@
+$ python3 research/work-items/RE-002-i3929-rmp-agent-tracker-extra-agents/verify.py --build work/agent-tracker/a
+built 13826 functions; 3 target functions agree
+stored records reproduced by this build: 3 of 3
+replay {"bytes": 7649, "direct_calls": 51, "direct_calls_same_callee_size": 40, "distinct_bodies": 2, "functions": 3, "raw_equal": 7270}
+controls rejected {"dropped_relocation": 3, "flipped_byte": 9, "shifted_start": 3}
+exit 0
+$ python3 research/work-items/RE-002-i3929-rmp-agent-tracker-extra-agents/verify.py --build work/agent-tracker/b
+built 13826 functions; 3 target functions agree
+stored records reproduced by this build: 3 of 3
+replay {"bytes": 7649, "direct_calls": 51, "direct_calls_same_callee_size": 40, "distinct_bodies": 2, "functions": 3, "raw_equal": 7270}
+controls rejected {"dropped_relocation": 3, "flipped_byte": 9, "shifted_start": 3}
+exit 0
+$ python3 research/work-items/RE-002-i3929-rmp-agent-tracker-extra-agents/verify.py --build work/agent-tracker/no-hint --control no-hint
+built 13826 functions; 1 target functions agree
+control no-hint reproduces 1 of 3 stored records
+not reproduced: 0x22304b0/3687 0x415c1d0/3687
+exit 0
+$ python3 research/work-items/RE-002-i3929-rmp-agent-tracker-extra-agents/verify.py --build work/agent-tracker/no-sibling --control no-sibling
+built 13816 functions; 1 target functions agree
+control no-sibling reproduces 1 of 3 stored records
+not reproduced: 0x22304b0/3687 0x415c1d0/3687
+exit 0
+$ python3 research/work-items/RE-002-i3929-rmp-agent-tracker-extra-agents/verify.py
+replay {"bytes": 7649, "direct_calls": 51, "direct_calls_same_callee_size": 40, "distinct_bodies": 2, "functions": 3, "raw_equal": 7270}
+controls rejected {"dropped_relocation": 3, "flipped_byte": 9, "shifted_start": 3}
+exit 0
+$ python3 research/work-items/RE-002-i3929-rmp-agent-tracker-extra-agents/verify.py --register
+replay {"bytes": 7649, "direct_calls": 51, "direct_calls_same_callee_size": 40, "distinct_bodies": 2, "functions": 3, "raw_equal": 7270}
+controls rejected {"dropped_relocation": 3, "flipped_byte": 9, "shifted_start": 3}
+registered: 1 windows, 275 bytes; 2 records already registered by other packets; 1 automatic copy entries replaced ( 275 bytes )
