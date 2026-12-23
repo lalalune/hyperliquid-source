@@ -216,6 +216,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-exchange-reserve-accumulator-pretty-420f0c0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 69267648,
+   "end": 69268202,
+   "label": "ReserveAccumulator pretty JSON writer (spot, order_ntl, max_px, ema) (0x420f0c0)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "10839f2c5409c6d333b218b213915f8e3d9997544a81439fe3b884919811d2bc",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <ReserveAccumulator as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+    "encoding": "binary",
+    "offset": 8860,
+    "length": 554,
+    "body_sha256": "59342bd3f234b06f33a45b78e001c51d69f2d623de6a690940576bb685bd34e7"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+    "pointer": [
+     "records",
+     10,
+     "relocations"
+    ]
+   }
   }
  ]
 }
