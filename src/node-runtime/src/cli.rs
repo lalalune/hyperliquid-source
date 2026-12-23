@@ -462,6 +462,13 @@ fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, No
             None
         };
         if let Some(switch) = switch {
+            // Switches take no value: `--undelegate=false` must not
+            // silently turn the switch on by dropping the inline value.
+            if inline.is_some() {
+                return Err(NodeError::Cli(format!(
+                    "Found argument '--{name}' which wasn't expected, or isn't valid in this context"
+                )));
+            }
             if !flags.insert(switch) {
                 repeated.get_or_insert(switch);
             }
