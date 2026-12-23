@@ -168,5 +168,18 @@ class SubDeployerTests(unittest.TestCase):
         self.assertEqual(len(rows), summary['unexecuted_new_instructions'])
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('MASK', lambda: tool.Rng()), ('HEAP_BASE', lambda: tool.Machine()), ('NICHE', lambda: tool.gen_cases()), ('COPIES', lambda: tool.range_controls(None, None)), ('hashlib', lambda: tool.check_input(b'')), ('gen_cases', lambda: tool.control_cases())]
+        for field, call in cases:
+            saved = getattr(tool, field)
+            delattr(tool, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(tool, field, saved)
+
 if __name__ == '__main__':
     unittest.main()
