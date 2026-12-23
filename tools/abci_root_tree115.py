@@ -20,6 +20,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 TARGET_SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -376,6 +382,7 @@ def _name(value, what, empty=False):
 
 
 def _digest(value, what='digest'):
+    _require_fields('_HEXDIGITS')
     if type(value) is not str or len(value) != 64 \
             or any(ch not in _HEXDIGITS for ch in value):
         raise ValueError(what + ' must be a lowercase SHA-256 hex digest')
@@ -383,6 +390,7 @@ def _digest(value, what='digest'):
 
 
 def _hexbytes(value, what, empty=False):
+    _require_fields('_HEXDIGITS')
     if type(value) is not str or len(value) % 2 or (not value and not empty) \
             or any(ch not in _HEXDIGITS for ch in value):
         raise ValueError(what + ' must be exact lowercase hex bytes')
@@ -391,6 +399,7 @@ def _hexbytes(value, what, empty=False):
 
 def _va_text(value, what):
     # Canonical hex() spelling only: 0x0, or 0x followed by a nonzero digit.
+    _require_fields('_HEXDIGITS')
     if type(value) is not str or not value.startswith('0x') \
             or len(value) > 18 or value != '0x0' and (
                 len(value) < 3 or value[2] == '0') \
@@ -406,6 +415,7 @@ def _data(data):
 
 
 def _path(value, what):
+    _require_fields('Path')
     if not isinstance(value, Path):
         raise ValueError(what + ' must be an exact Path')
     return value
@@ -427,6 +437,7 @@ def _exact_field(record, name):
 
 
 def _exact_section_rows(rows):
+    _require_fields('_U64', '_exact_field', '_int', '_name')
     if type(rows) not in (list, tuple) or not rows:
         raise ValueError('invalid section rows')
     for row in rows:
@@ -446,6 +457,7 @@ def _exact_section_rows(rows):
 
 
 def _exact_tsv(headers, rows):
+    _require_fields('_U64', '_int', '_name')
     if type(headers) not in (list, tuple) or not headers \
             or len(set(headers)) != len(headers):
         raise ValueError('invalid TSV header')
@@ -469,6 +481,7 @@ def _exact_tsv(headers, rows):
 
 
 def _exact_json_value(value, _seen=None, _depth=0):
+    _require_fields('_U64', '_exact_json_value', '_int')
     if _depth > 64:
         raise ValueError('JSON evidence is nested too deeply')
     if type(value) is str:
@@ -501,6 +514,7 @@ def _exact_json_value(value, _seen=None, _depth=0):
 
 
 def _exact_target(target):
+    _require_fields('_U64', '_int')
     return _int(target, 0, _U64, 'transfer target')
 
 
@@ -514,6 +528,7 @@ def _exact_ascii(raw):
 
 
 def _exact_fde_list(fdes, roles=False):
+    _require_fields('_U64', '_int', '_name')
     if type(fdes) not in (list, tuple):
         raise ValueError('selected FDEs must be exact ranges')
     seen_roles, seen_starts = set(), set()
@@ -540,6 +555,7 @@ def _exact_fde_list(fdes, roles=False):
 
 def _validate_tables():
     """The selected-site tables are one identity, validated whole."""
+    _require_fields('CONTEXT_HASHES', 'FUNCTIONS', 'TRANSFERS', 'WINDOWS', '_U64', '_digest', '_int', '_name')
     if type(FUNCTIONS) is not tuple or type(WINDOWS) is not tuple \
             or type(TRANSFERS) is not tuple or type(CONTEXT_HASHES) is not dict:
         raise ValueError('selected-site tables must be exact containers')
@@ -614,6 +630,7 @@ _CONSTANT_KEYS = {
 
 def _validate_constants(c):
     """Extracted constants are one identity: exact keys, widths, relations."""
+    _require_fields('_CONSTANT_KEYS', '_U64', '_int', 'array_header', 'child_kind', 'tree_preimage', 'unsigned')
     if type(c) is not dict or set(c) != _CONSTANT_KEYS:
         raise ValueError('model constants must be the exact extracted set')
     for key in _CONSTANT_KEYS - {'hex_prefix', 'hex_alphabet'}:
@@ -641,6 +658,7 @@ def _validate_constants(c):
     return c
 
 def authenticate(data, expected=TARGET_SHA):
+    _require_fields('TARGET_SHA', '_data', '_digest', 'hashlib')
     _data(data)
     _digest(expected, 'expected target SHA-256')
     actual = hashlib.sha256(data).hexdigest()
@@ -650,6 +668,7 @@ def authenticate(data, expected=TARGET_SHA):
 
 
 def one_section(secs, name):
+    _require_fields('_exact_section_rows', '_name')
     _exact_section_rows(secs)
     _name(name, 'section name')
     matches = [s for s in secs if s['name'] == name]
@@ -659,6 +678,7 @@ def one_section(secs, name):
 
 
 def mapping(secs, va, size, executable=False):
+    _require_fields('_U64', '_exact_section_rows', '_int')
     _exact_section_rows(secs)
     _int(va, 0, _U64, 'mapped address')
     _int(size, 1, _U64, 'mapped size')
@@ -674,6 +694,7 @@ def mapping(secs, va, size, executable=False):
 
 
 def read_va(data, secs, va, size, executable=False):
+    _require_fields('_data', 'mapping')
     _data(data)
     off = mapping(secs, va, size, executable)
     if off < 0 or off + size > len(data):
@@ -682,6 +703,7 @@ def read_va(data, secs, va, size, executable=False):
 
 
 def exact(data, secs, va, expected, executable=True):
+    _require_fields('read_va')
     if type(expected) is not bytes or not expected:
         raise ValueError('expected bytes must be exact and nonempty')
     if read_va(data, secs, va, len(expected), executable) != expected:
@@ -689,6 +711,7 @@ def exact(data, secs, va, expected, executable=True):
 
 
 def find_relocation(data, secs, slot):
+    _require_fields('_U64', '_data', '_int', 'one_section', 'struct')
     _data(data)
     _int(slot, 0, _U64, 'relocation slot')
     sec = one_section(secs, '.rela.dyn')
@@ -712,6 +735,7 @@ def find_relocation(data, secs, slot):
 
 def dynamic_binding(data, secs, slot, expected_name):
     """Bind one selected GLOB_DAT relocation through the shared ELF sections."""
+    _require_fields('_U64', '_data', '_exact_ascii', '_int', '_name', 'one_section', 'struct')
     _data(data)
     _int(slot, 0, _U64, 'dynamic binding slot')
     _name(expected_name, 'dynamic symbol name')
@@ -755,6 +779,7 @@ def dynamic_binding(data, secs, slot, expected_name):
 
 
 def validate_body(data, secs, start, end, expected_hash):
+    _require_fields('_U64', '_data', '_digest', '_int', 'hashlib', 'mapping', 'read_va')
     _data(data)
     _int(start, 0, _U64, 'selected FDE start')
     _int(end, 0, _U64, 'selected FDE end')
@@ -769,6 +794,7 @@ def validate_body(data, secs, start, end, expected_hash):
 
 
 def selected_fdes(data, secs):
+    _require_fields('FUNCTIONS', '_U64', '_data', '_exact_fde_list', '_exact_section_rows', '_int', '_validate_tables', 'eh_frame_records', 'unwind_index', 'validate_body')
     _data(data)
     _exact_section_rows(secs)
     _validate_tables()
@@ -816,6 +842,7 @@ def selected_fdes(data, secs):
 
 
 def selected_windows(data, secs, fdes):
+    _require_fields('CONTEXT_HASHES', 'WINDOWS', '_data', '_exact_fde_list', '_exact_section_rows', '_validate_tables', 'hashlib', 'mapping', 'read_va')
     _data(data)
     _exact_section_rows(secs)
     _validate_tables()
@@ -843,6 +870,7 @@ def selected_windows(data, secs, fdes):
 
 
 def decode_transfer(data, secs, va):
+    _require_fields('_U64', '_data', '_decode_transfer_bytes', '_int', 'read_va')
     _data(data)
     _int(va, 0, _U64, 'transfer address')
     raw = read_va(data, secs, va, 2, executable=True)
@@ -861,6 +889,7 @@ def decode_transfer(data, secs, va):
 
 
 def validate_transfer(data, secs, va, expected_target):
+    _require_fields('_U64', '_int', 'decode_transfer')
     _int(expected_target, 0, _U64, 'expected transfer target')
     kind, target, raw = decode_transfer(data, secs, va)
     if target != expected_target:
@@ -869,6 +898,7 @@ def validate_transfer(data, secs, va, expected_target):
 
 
 def selected_transfers(data, secs, fdes):
+    _require_fields('TRANSFERS', '_data', '_exact_fde_list', '_exact_section_rows', '_validate_tables', 'mapping', 'validate_transfer')
     _data(data)
     _exact_section_rows(secs)
     _validate_tables()
@@ -888,6 +918,7 @@ def selected_transfers(data, secs, fdes):
 
 
 def lsda_call_sites(data, secs, fde):
+    _require_fields('_U64', '_data', '_exact_fde_list', '_int', 'mapping', 'one_section', 'uleb')
     _data(data)
     _exact_fde_list([fde], roles=True)
     if fde.get('lsda') is None:
@@ -946,6 +977,7 @@ def lsda_call_sites(data, secs, fde):
 
 
 def location(data, secs):
+    _require_fields('_data', '_exact_section_rows', 'exact', 'find_relocation', 'mapping', 'read_va', 'struct')
     _data(data)
     _exact_section_rows(secs)
     va = 0x64767a8
@@ -975,6 +1007,7 @@ def location(data, secs):
 
 def historical_check(data):
     """Optionally verify the separate #94 lead without using it as #115 input."""
+    _require_fields('HISTORICAL_SHA', 'authenticate', 'exact', 'find_relocation', 'read_va', 'sections', 'struct')
     authenticate(data, HISTORICAL_SHA)
     secs = sections(data)
     va = 0x56dfbf8
@@ -996,6 +1029,7 @@ def historical_check(data):
 
 
 def extracted_constants(data, secs):
+    _require_fields('_data', '_exact_section_rows', '_validate_constants', 'exact', 'read_va', 'struct')
     _data(data)
     _exact_section_rows(secs)
     # Validate the specific instruction forms before reading immediates.
@@ -1066,6 +1100,7 @@ def _exact_model_constants(c, keys):
 
 def array_header(count, c):
     """Model the selected 32-bit-count normal-capacity header path."""
+    _require_fields('_exact_model_constants')
     if type(count) is not int or not 0 <= count <= 0xffffffff:
         raise ValueError('count outside model scope')
     _exact_model_constants(c, ('array_fix_limit', 'array_fix_base',
@@ -1093,6 +1128,7 @@ def array_header(count, c):
 
 def unsigned(index, c):
     """Model the writer's normal-capacity unsigned integer cases."""
+    _require_fields('_exact_model_constants')
     if type(index) is not int or not 0 <= index < 1 << 64:
         raise ValueError('index outside model scope')
     _exact_model_constants(c, ('uint16_cutoff', 'uint32_cutoff', 'uint_wide_shift',
@@ -1121,6 +1157,7 @@ def unsigned(index, c):
 
 def child_kind(tag, buffered, c):
     """Synthetic classification for the two observed byte tests."""
+    _require_fields('_exact_model_constants')
     if type(tag) is not int or not 0 <= tag <= 255 or type(buffered) is not bool:
         raise ValueError('invalid synthetic tag or mode')
     _exact_model_constants(c, ('buffered_nested_tag',))
@@ -1131,6 +1168,7 @@ def child_kind(tag, buffered, c):
 
 def tree_preimage(rows, c, active=None):
     """Synthetic model only: list of (index, 32-byte leaf or nested list)."""
+    _require_fields('_exact_model_constants', 'array_header', 'tree_preimage', 'unsigned')
     if type(rows) is not list:
         raise ValueError('tree must be a list')
     _exact_model_constants(c, ('pair_marker', 'string_marker', 'leaf_bytes',
@@ -1179,6 +1217,7 @@ def tree_preimage(rows, c, active=None):
 
 
 def boundary_relocations(data, secs):
+    _require_fields('_data', '_exact_section_rows', 'find_relocation')
     _data(data)
     _exact_section_rows(secs)
     result = {}
@@ -1193,6 +1232,7 @@ def boundary_relocations(data, secs):
 
 
 def collect(data):
+    _require_fields('_exact_section_rows', '_validate_evidence', '_validate_tables', 'authenticate', 'boundary_relocations', 'dynamic_binding', 'extracted_constants', 'location', 'lsda_call_sites', 'sections', 'selected_fdes', 'selected_transfers', 'selected_windows', 'struct')
     _validate_tables()
     digest = authenticate(data)
     if len(data) < 64 or struct.unpack_from('<H', data, 18)[0] != 62:
@@ -1267,6 +1307,7 @@ def _exact_record(row, keys, what):
 
 
 def _validate_location(loc):
+    _require_fields('_exact_record', '_hexbytes', '_va_text', 'struct')
     _exact_record(loc, ('scope', 'va', 'file_offset', 'raw_hex', 'path_va',
                         'path', 'length', 'line', 'column', 'relocation',
                         'reference_va', 'comparison_va'), 'location')
@@ -1295,6 +1336,7 @@ def _validate_location(loc):
 
 
 def _validate_boundaries(boundaries):
+    _require_fields('_exact_record', '_va_text')
     _exact_record(boundaries, ('formatter', 'reducer', 'digest'),
                   'relocation boundaries')
     for name, slot, target in (('formatter', 0x64e4d08, 0x2eabb50),
@@ -1312,6 +1354,7 @@ def _validate_boundaries(boundaries):
 
 
 def _validate_move_binding(move):
+    _require_fields('_exact_record', '_int', '_va_text')
     _exact_record(move, ('slot_va', 'record_file_offset', 'info',
                          'symbol_index', 'symbol',
                          'symbol_record_file_offset', 'name_file_offset'),
@@ -1328,6 +1371,7 @@ def _validate_move_binding(move):
 
 
 def _decode_transfer_bytes(site, raw):
+    _require_fields('_exact_target', 'struct')
     if len(raw) < 2:
         raise ValueError('unsupported transfer opcode')
     if raw[0] in (0xe8, 0xe9):
@@ -1349,6 +1393,7 @@ def _decode_transfer_bytes(site, raw):
 
 def _validate_evidence(evidence):
     """Evidence is one identity, validated whole before rendering."""
+    _require_fields('CONTEXT_HASHES', 'FUNCTIONS', 'TRANSFERS', 'WINDOWS', '_U64', '_decode_transfer_bytes', '_digest', '_exact_fde_list', '_exact_record', '_hexbytes', '_int', '_name', '_va_text', '_validate_boundaries', '_validate_constants', '_validate_location', '_validate_move_binding', '_validate_tables', 'hashlib')
     _validate_tables()
     _exact_record(evidence, ('sha256', 'fdes', 'windows', 'transfers',
                              'exceptions', 'witnesses', 'location',
@@ -1477,12 +1522,14 @@ def _validate_evidence(evidence):
 
 
 def _json_bytes(value):
+    _require_fields('_exact_json_value', 'json')
     _exact_json_value(value)
     return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True)
             + '\n').encode('utf-8')
 
 
 def _tsv_bytes(columns, rows):
+    _require_fields('_exact_tsv')
     _exact_tsv(columns, rows)
     lines = ['\t'.join(columns)]
     lines += ['\t'.join(str(cell) for cell in row) for row in rows]
@@ -1490,11 +1537,13 @@ def _tsv_bytes(columns, rows):
 
 
 def write_json(path, value):
+    _require_fields('_json_bytes', '_path')
     _path(path, 'JSON output')
     path.write_bytes(_json_bytes(value))
 
 
 def render_fdes(fdes):
+    _require_fields('_U64', '_digest', '_exact_fde_list', '_hexbytes', '_int', 'hashlib')
     _exact_fde_list(fdes, roles=True)
     ordered = sorted(fdes, key=lambda f: f['start'])
     for first, second in zip(ordered, ordered[1:]):
@@ -1520,11 +1569,13 @@ def render_fdes(fdes):
 
 
 def write_tsv(path, columns, rows):
+    _require_fields('_path', '_tsv_bytes')
     _path(path, 'TSV output')
     path.write_bytes(_tsv_bytes(columns, list(rows)))
 
 
 def _render_packet(evidence):
+    _require_fields('_LIMITATIONS', '_TSV_HEADERS', '_json_bytes', '_tsv_bytes', '_validate_evidence', 'render_fdes')
     _validate_evidence(evidence)
     return {
         'functions.json': _json_bytes(render_fdes(evidence['fdes'])),
@@ -1568,6 +1619,7 @@ def _render_packet(evidence):
 
 
 def emit(out, evidence):
+    _require_fields('_PACKET_FILES', '_path', '_render_packet')
     _path(out, 'packet output')
     # Render and validate the whole packet before touching the directory,
     # so malformed evidence never leaves a partial packet behind.
@@ -1580,6 +1632,7 @@ def emit(out, evidence):
 
 
 def _read_json_packet(raw, what):
+    _require_fields('_exact_json_value', '_json_bytes', 'json')
     try:
         text = raw.decode('utf-8')
     except UnicodeDecodeError:
@@ -1608,6 +1661,7 @@ def _read_json_packet(raw, what):
 
 
 def _read_tsv_packet(raw, name):
+    _require_fields('_TSV_HEADERS')
     try:
         text = raw.decode('utf-8')
     except UnicodeDecodeError:
@@ -1624,6 +1678,7 @@ def _read_tsv_packet(raw, name):
 
 
 def _decimal(cell, what):
+    _require_fields('_U64', '_int')
     if type(cell) is not str or not cell.isascii() or not cell.isdigit() \
             or len(cell) > 1 and cell[0] == '0':
         raise ValueError(what + ' must be a canonical decimal int')
@@ -1632,6 +1687,7 @@ def _decimal(cell, what):
 
 def read_packet(directory):
     """Strictly read a written or committed packet as validated evidence."""
+    _require_fields('TARGET_SHA', '_LIMITATIONS', '_PACKET_FILES', '_decimal', '_digest', '_exact_record', '_name', '_path', '_read_json_packet', '_read_tsv_packet', '_render_packet', '_va_text', '_validate_evidence', 'hashlib')
     _path(directory, 'packet directory')
     if not directory.is_dir():
         raise ValueError('packet directory does not exist')
@@ -1753,6 +1809,7 @@ def read_packet(directory):
 
 def check_packet(directory, evidence=None):
     """Compare a packet with a regeneration without writing anything."""
+    _require_fields('_render_packet', 'read_packet')
     found = read_packet(directory)
     if evidence is not None and _render_packet(evidence) != _render_packet(found):
         raise ValueError('packet does not match the regenerated evidence')
