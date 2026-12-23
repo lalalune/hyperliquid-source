@@ -266,3 +266,19 @@ def test_numeric_arg5_spellings_refuse_on_value_parse_path():
     st, applied, ov, destroyed = parse_then_apply(
         "rate_limiter=x", TYPE_INFO, arg5=False)
     assert st.ok and applied == {}
+
+
+def test_status_ok_byte_width_0x60c1c33():
+    # fn-60c1bb0-wrapper.objdump.txt 0x60c1c33: cmpb $0x0,(%rsp)
+    # fn-60c18b0-apply-loop.objdump.txt 0x60c1962/0x60c1a81: movzbl 0x40(%rsp),%eax; test %al,%al
+    from parse_then_apply_wrapper_115 import Status
+    assert Status(0x100).ok is True
+    assert Status(0x101).ok is False
+    st = Status(0)
+    st.code = 0x200
+    assert st.ok is True
+    st.code = 0x204
+    assert st.ok is False
+
+
+test_status_ok_byte_width_0x60c1c33()

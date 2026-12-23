@@ -82,7 +82,9 @@ class Status:
 
     @property
     def ok(self):
-        return self.code == OK
+        # 0x60c1c33 (cmpb $0x0,(%rsp)) and 0x60c1962/0x60c1a81 (movzbl 0x40(%rsp),%eax; test %al,%al):
+        # Status::code_ is tested at byte width (+0x00).
+        return _byte(self.code, "status code") == OK
 
     def __repr__(self):
         return f"Status({self.code}, {self.message!r})"
