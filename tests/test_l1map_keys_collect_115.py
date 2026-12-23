@@ -20,7 +20,7 @@ class L1MapKeysCollectTests(unittest.TestCase):
         cls.blob = (PACKET / "bodies.bin").read_bytes()
 
     def test_records(self):
-        self.assertEqual(self.m.verify(self.doc, self.blob), dict(fdes=3, bytes=2268, raw_equal_bytes=2183))
+        self.assertEqual(self.m.verify(self.doc, self.blob), dict(fdes=7, bytes=5292, raw_equal_bytes=5093))
 
     def test_changed_code_symbol_extent_or_mask_is_rejected(self):
         for index, row in enumerate(self.doc["records"]):
@@ -54,7 +54,7 @@ class L1MapKeysCollectTests(unittest.TestCase):
     def test_registry_rows(self):
         live = dict((w["id"], w) for w in self.m.join.load_registry(ROOT)["windows"])
         rows = [w for w in self.m.windows(self.doc) if w["id"] in live]
-        self.assertEqual(len(rows), 3)
+        self.assertEqual(len(rows), 7)
         for w in rows:
             self.assertEqual(live[w["id"]], w)
 

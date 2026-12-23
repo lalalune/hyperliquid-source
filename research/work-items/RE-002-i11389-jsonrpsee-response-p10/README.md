@@ -10,7 +10,7 @@ Issue #11389 (part of #3929). Node #115 only, SHA-256 a6e2897cd051213d004802deca
 - Fourteen Response<T>::serialize::<&mut serde_json::Serializer<&mut BoundedWriter>> bodies: 0x260a260 (T = U256), 0x260a4e0
   (alloy Bytes), 0x260a740 (Option<X>, X not identified), 0x260a990 (bool), 0x260aba0 (Option<X>, X serialized by 0x299e250,
   registered as Block), 0x260adb0 (String), 0x260afa0 (Option<Vec<X>> through collect_seq 0x255bc60), 0x260b1d0 (alloy B256), 0x260b360 (a 0x80-byte
-  struct), 0x260b560 (Option<Vec<X>>), 0x260b840 (Option<U256>), 0x260baf0 (U64), 0x260bd60 (T whose serialize is the
+  struct, probably alloy FeeHistory), 0x260b560 (Option<Vec<X>>), 0x260b840 (Option<U256>), 0x260baf0 (U64), 0x260bd60 (T whose serialize is the
   out-of-line call 0x25bd2a0, registered elsewhere as Vec<Log>), 0x260bf60 (Option<X>, X the element of 0x255bc60).
 
 offline.log holds the commands and their output, including a fresh rebuild that equals the stored record.
@@ -42,6 +42,9 @@ offline.log holds the commands and their output, including a fresh rebuild that 
   build device that keeps the &Vec argument.
 - 0x260b1d0 calls serialize_entry::<str, Cow<FixedBytes<32>>> 0x2595d80 (registered elsewhere), which has six callers in
   node #115, five of them in 0x2989xxx. The harness inlines it unless its address is taken (type CBA, a build device).
+- 0x260b360: its T::serialize 0x22e0850 (729 B, uncompared) writes gasUsedRatio and blobGasUsedRatio  and calls the Vec<f64> entry writer 0x25a0a10 twice: alloy-rpc-types-eth FeeHistory has exactly
+  these two Vec<f64> fields and is 0x80 bytes. 0x22e0850 is not compiled here, so the type stays a stand-in (fee_strings.py; output
+  in offline.log).
 - Two users per out-of-line T::serialize (Option<X> and Option<Vec<X>>, Blk2 and Vec<Blk2>) keep T::serialize out of line.
 
 ## Not claimed
