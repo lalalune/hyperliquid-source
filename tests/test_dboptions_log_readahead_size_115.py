@@ -363,4 +363,63 @@ except ValueError:
 else:
     check(False, "bool log_readahead_size refused")
 
+
+# --- pinned constants (2245) -------------------------------------------
+# LOG_READAHEAD_SIZE_DEFAULT=5/INT_MAX=0/DB_HOST_ID_DEFAULT='x'/
+# ENFORCE_SINGLE_DEL_CONTRACTS_DEFAULT=False spelled wrong ctor
+# defaults; MASK64=255 spelled a 256 log_readahead_size as 0 in
+# ImmutableDBOptions; OPTION_TYPE_INFO={} crashed the offset
+# lookup raw with KeyError; the ConfigOptions file-readahead
+# default 0 and PERSIST_DELIMITER=';' spelled wrong persist
+# settings.
+_saved2245 = {name: getattr(m, name) for name in (
+    'LOG_READAHEAD_SIZE_DEFAULT', 'INT_MAX', 'DB_HOST_ID_DEFAULT',
+    'ENFORCE_SINGLE_DEL_CONTRACTS_DEFAULT', 'MASK64',
+    'OPTION_TYPE_INFO', 'CONFIGOPTIONS_FILE_READAHEAD_SIZE_DEFAULT',
+    'PERSIST_DELIMITER')}
+_db2245 = m.DBOptions()
+_db2245.log_readahead_size = 256
+try:
+    for _field, _bad, _call in (
+            ('LOG_READAHEAD_SIZE_DEFAULT', 5, lambda: m.DBOptions()),
+            ('INT_MAX', 0, lambda: m.DBOptions()),
+            ('DB_HOST_ID_DEFAULT', 'x', lambda: m.DBOptions()),
+            ('ENFORCE_SINGLE_DEL_CONTRACTS_DEFAULT', False,
+             lambda: m.DBOptions()),
+            ('MASK64', 255, lambda: m.ImmutableDBOptions(_db2245)),
+            ('OPTION_TYPE_INFO', {},
+             lambda: m.option_type_info_offset('log_readahead_size')),
+            ('CONFIGOPTIONS_FILE_READAHEAD_SIZE_DEFAULT', 0,
+             lambda: m.ConfigOptions()),
+            ('PERSIST_DELIMITER', ';',
+             lambda: m.persist_outer(m.DBOptions()))):
+        setattr(m, _field, _bad)
+        try:
+            try:
+                _call()
+            except ValueError as _exc:
+                check('not the pinned value' in str(_exc),
+                      _field + ' pinned refusal')
+            else:
+                check(False, _field + ' not refused')
+        finally:
+            setattr(m, _field, _saved2245[_field])
+finally:
+    for _name, _value in _saved2245.items():
+        setattr(m, _name, _value)
+check(m.DBOptions().log_readahead_size == 0, "pinned log default")
+check(m.DBOptions().max_bgerror_resume_count == 2147483647,
+      "pinned INT_MAX default")
+check(m.DBOptions().db_host_id == '__hostname__', "pinned host id")
+check(m.DBOptions().enforce_single_del_contracts is True,
+      "pinned enforce default")
+check(m.ImmutableDBOptions(_db2245).log_readahead_size == 256,
+      "pinned MASK64 width")
+check(m.option_type_info_offset('log_readahead_size') == 416,
+      "pinned option offset")
+check(m.ConfigOptions().file_readahead_size == 524288,
+      "pinned config readahead default")
+check(m.persist_outer(m.DBOptions()).delimiter == '\n  ',
+      "pinned persist delimiter")
+
 print("%d tests passed" % N)
