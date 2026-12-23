@@ -186,23 +186,35 @@ def test_parse_u64():
     check(parse_u64(b"+7") == 7, "plus sign")
     check(parse_u64(b"-1") == MAX_U64, "minus wraps like strtoull")
     check(parse_u64(b"12K") == 12 << 10, "K suffix")
+    check(parse_u64(b"12k") == 12 << 10, "lowercase k suffix")
     check(parse_u64(b"3M") == 3 << 20, "M suffix")
+    check(parse_u64(b"3m") == 3 << 20, "lowercase m suffix")
     check(parse_u64(b"2G") == 2 << 30, "G suffix")
+    check(parse_u64(b"2g") == 2 << 30, "lowercase g suffix")
     check(parse_u64(b"1T") == 1 << 40, "T suffix")
+    check(parse_u64(b"1t") == 1 << 40, "lowercase t suffix")
     check(parse_u64(b"18446744073709551615") == MAX_U64, "max u64")
-    for bad in (b"", b" ", b"abc", b"K", b"+", b"-"):
+    # 0x61d1630..0x61d1714 shifts r15 in place (mod 2**64) and ignores
+    # non-suffix or trailing characters; 0x61d1588 calls strlen@plt.
+    check(parse_u64(b"18446744073709551615K") == ((MAX_U64 << 10) & MAX_U64),
+          "suffix shift wraps mod 2**64 without throwing")
+    check(parse_u64(b"12X") == 12, "non-suffix byte ignored")
+    check(parse_u64(b"12 ") == 12, "trailing space ignored")
+    check(parse_u64(b"1.5") == 1, "decimal point stops strtoull")
+    check(parse_u64(b"12K trailing") == 12 << 10, "bytes after suffix ignored")
+    check(parse_u64(b"42\x00K") == 42, "embedded NUL ends cstr before suffix")
+    check(parse_u64(b"42K\x0099") == 42 << 10, "embedded NUL after suffix")
+    for bad in (b"", b" ", b"abc", b"K", b"+", b"-", b"\x0042"):
         try:
             parse_u64(bad)
             check(False, "parse %r must throw" % bad)
         except ValueError:
             check(True, "parse %r throws invalid_argument" % bad)
-    for bad in (b"18446744073709551616", b"18446744073709551615K",
-                b"12X", b"12 ", b"1.5"):
-        try:
-            parse_u64(bad)
-            check(False, "parse %r must throw" % bad)
-        except (ValueError, OverflowError):
-            check(True, "parse %r throws" % bad)
+    try:
+        parse_u64(b"18446744073709551616")
+        check(False, "strtoull ERANGE must throw OverflowError")
+    except OverflowError:
+        check(True, "strtoull ERANGE throws out_of_range")
 
 
 def test_state_init():
