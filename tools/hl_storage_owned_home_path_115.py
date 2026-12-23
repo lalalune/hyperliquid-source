@@ -57,6 +57,7 @@ class Image:
     """Section, relocation and FDE views of one ELF byte string, through the shared parsers."""
 
     def __init__(self, blob):
+        _require_fields('eh_frame_records', 'sections')
         self.blob = blob
         self.relative_map = None
         self.sections = sections(blob)
@@ -72,18 +73,21 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        _require_fields('EvidenceError')
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
         raise EvidenceError("address outside file-backed sections: %#x" % va)
 
     def fde(self, va):
+        _require_fields('EvidenceError', 'bisect')
         index = bisect.bisect_right(self.starts, va) - 1
         if index < 0 or va >= self.fde_ends[self.starts[index]]:
             raise EvidenceError("address outside every FDE: %#x" % va)
         return self.starts[index], self.fde_ends[self.starts[index]]
 
     def exact_fde(self, va):
+        _require_fields('EvidenceError')
         start, end = self.fde(va)
         if start != va:
             raise EvidenceError("not an FDE start: %#x" % va)
@@ -95,6 +99,7 @@ class Image:
 
     def relocations(self):
         """Yield (slot, type, addend, symbol index) for .rela.dyn."""
+        _require_fields('struct')
         rela = self.named[".rela.dyn"]
         for at in range(rela["offset"], rela["offset"] + rela["size"], 24):
             slot, info, addend = struct.unpack_from("<QQq", self.blob, at)
@@ -107,6 +112,7 @@ class Image:
 
     def location(self, slot, relative):
         """Decode one Location record; the path is kept only below the crate or std root."""
+        _require_fields('struct')
         size, line, column = struct.unpack_from("<QII", self.blob, self.offset(slot) + 8)
         start = self.offset(relative[slot])
         path = bytes(self.blob[start:start + size]).decode()
@@ -122,6 +128,7 @@ MARK_BASE = 0x7700000000
 
 
 def load_image(path=BINARY, expected=SHA256):
+    _require_fields('EvidenceError', 'Image', 'hashlib', 'pathlib')
     blob = pathlib.Path(path).read_bytes()
     digest = hashlib.sha256(blob).hexdigest()
     if digest != expected:
@@ -135,6 +142,7 @@ INDEFINITE = 0xFFF8000000000000
 
 def fdiv(left, right):
     """Double division with the IEEE rules x86 follows: a zero divisor gives a signed infinity or NaN, never an exception."""
+    _require_fields('math')
     if right == 0:
         if left == 0 or left != left:
             return math.nan
@@ -144,6 +152,7 @@ def fdiv(left, right):
 
 def sse_arith(op, left_bits, right_bits):
     """Scalar double add/sub/mul/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
+    _require_fields('INDEFINITE', 'QUIET_BIT', 'fdiv', 'to_bits', 'to_float')
     for bits in (left_bits, right_bits):
         if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
             return bits | QUIET_BIT
@@ -160,10 +169,12 @@ def sse_arith(op, left_bits, right_bits):
 
 
 def to_float(bits):
+    _require_fields('MASK', 'struct')
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    _require_fields('struct')
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -184,6 +195,7 @@ SHIFTS = {0: "rol", 1: "ror", 4: "shl", 5: "shr", 7: "sar"}
 
 def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
+    _require_fields('EvidenceError', 'GROUP1', 'Insn', 'MASK', 'RAX', 'RCX', 'SHIFTS', 'struct')
     window = read(va, 16)
     pos, rex, opsize, rep, repne = 0, 0, False, False, False
     while True:
@@ -562,6 +574,7 @@ def decode(read, va):
 
 def decode_range(image, start, end):
     """Decode [start, end) linearly; the last instruction must end exactly at end."""
+    _require_fields('EvidenceError', 'decode')
     base = image.offset(start)
     code = image.blob[base:base + (end - start) + 16]
 
@@ -582,6 +595,7 @@ def decode_range(image, start, end):
 
 class Memory:
     def __init__(self, image):
+        _require_fields('HEAP_SIZE', 'STACK_MARK', 'STACK_SIZE', 'STACK_TOP')
         self.image = image
         self.stack = bytearray(STACK_SIZE)
         self.heap = bytearray(HEAP_SIZE)
@@ -596,6 +610,7 @@ class Memory:
         self.heap[:used] = memoryview(self.fresh[1])[:used]
 
     def locate(self, addr, count):
+        _require_fields('HEAP_BASE', 'HEAP_SIZE', 'OVERLAY_LOW', 'STACK_TOP')
         if self.stack_base <= addr and addr + count <= STACK_TOP:
             return self.stack, addr - self.stack_base
         if HEAP_BASE <= addr and addr + count <= HEAP_BASE + HEAP_SIZE:
@@ -608,18 +623,21 @@ class Memory:
         return int.from_bytes(self.bytes_at(addr, count), "little")
 
     def write(self, addr, count, value):
+        _require_fields('Halt', 'MASK')
         buffer, at = self.locate(addr, count)
         if buffer is None:
             raise Halt("write outside stack and heap: %#x" % addr)
         buffer[at:at + count] = (value & MASK.get(count, (1 << (8 * count)) - 1)).to_bytes(count, "little")
 
     def put_bytes(self, addr, data):
+        _require_fields('Halt')
         buffer, at = self.locate(addr, len(data))
         if buffer is None:
             raise Halt("write outside stack and heap: %#x" % addr)
         buffer[at:at + len(data)] = data
 
     def bytes_at(self, addr, count):
+        _require_fields('EvidenceError', 'Halt')
         buffer, at = self.locate(addr, count)
         if buffer is not None:
             return bytes(buffer[at:at + count])
@@ -636,6 +654,7 @@ class Memory:
 
 class Machine:
     def __init__(self, image, patches=None):
+        _require_fields('Memory', 'POISON', 'STEP_LIMIT')
         self.image = image
         self.patches = patches or {}
         self.memory = Memory(image)
@@ -661,6 +680,7 @@ class Machine:
         return data
 
     def address(self, operand):
+        _require_fields('MASK')
         _, base, index, scale, disp, _ = operand
         value = disp
         if base is not None:
@@ -670,6 +690,7 @@ class Machine:
         return value & MASK[8]
 
     def get(self, operand, width):
+        _require_fields('MASK')
         kind = operand[0]
         if kind == "r":
             return self.regs[operand[1]] & MASK[width]
@@ -680,6 +701,7 @@ class Machine:
         return self.memory.read(self.address(operand), width)
 
     def put(self, operand, width, value):
+        _require_fields('MASK')
         value &= MASK[width]
         if operand[0] == "h":
             self.regs[operand[1]] = (self.regs[operand[1]] & ~0xFF00) | value << 8
@@ -701,11 +723,13 @@ class Machine:
         return bool(result) != bool(code & 1)
 
     def set_logic(self, result, width):
+        _require_fields('MASK', 'SIGN')
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
 
     def add_sub(self, left, right, carry, width, subtract):
+        _require_fields('MASK', 'SIGN')
         mask = MASK[width]
         if subtract:
             result = (left - right - carry) & mask
@@ -721,15 +745,18 @@ class Machine:
         return result
 
     def push(self, value):
+        _require_fields('RSP')
         self.regs[RSP] -= 8
         self.memory.write(self.regs[RSP], 8, value)
 
     def pop(self):
+        _require_fields('RSP')
         value = self.memory.read(self.regs[RSP], 8)
         self.regs[RSP] += 8
         return value
 
     def stub(self, hook):
+        _require_fields('POISON', 'RDX', 'VOLATILE')
         self.keep_rdx = False
         hook(self)
         for reg in VOLATILE:
@@ -739,6 +766,7 @@ class Machine:
         self.xmm = [POISON | POISON << 64] * 16
 
     def run(self, entry, args, stack=()):
+        _require_fields('CALLEE_SAVED', 'Halt', 'POISON', 'RAX', 'RETURN_SENTINEL', 'RSP', 'STACK_TOP', 'decode')
         self.regs = [POISON] * 16
         for reg in CALLEE_SAVED:
             self.regs[reg] = 0x1111111111111100 + reg
@@ -772,6 +800,7 @@ class Machine:
         return self.regs[RAX]
 
     def step(self, row):
+        _require_fields('Halt', 'MASK', 'RAX', 'RCX', 'RDX', 'SIGN')
         op = row.op
         width = row.width
         if op == "mov":
@@ -973,14 +1002,17 @@ class Machine:
         return row.next
 
     def low(self, operand):
+        _require_fields('MASK')
         if operand[0] == "x":
             return self.xmm[operand[1]] & MASK[8]
         return self.memory.read(self.address(operand), 8)
 
     def set_low(self, register, bits):
+        _require_fields('MASK')
         self.xmm[register] = (self.xmm[register] & ~MASK[8]) | bits
 
     def step_vector(self, row, op):
+        _require_fields('Halt', 'MASK', 'SIGN', 'sse_arith', 'to_bits', 'to_float')
         if op == "movss":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.memory.read(self.address(row.b), 4)
@@ -1145,6 +1177,12 @@ import hashlib
 import json
 import random
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 CTOR = 0x16961B0
 VERIFY = 0x1696870
 VEC_DROP = 0x1696730
@@ -1184,6 +1222,7 @@ FILLS = (bytes([0xA5]), b"checkpoint", b"t", b"c")
 
 class World:
     def __init__(self):
+        _require_fields('ARENA')
         self.events = []
         self.fail_alloc = False
         self.next_box = ARENA
@@ -1192,10 +1231,12 @@ class World:
 
 def fmt_bytes(path):
     """Contract of the opaque formatter: 48 bytes derived from the path text."""
+    _require_fields('hashlib')
     return hashlib.sha256(b"a" + path).digest() + hashlib.sha256(b"b" + path).digest()[:16]
 
 
 def hook_panic(world):
+    _require_fields('Panicked', 'RDI', 'RDX', 'RSI')
     def hook(machine):
         regs = machine.regs
         mem = machine.memory
@@ -1205,6 +1246,7 @@ def hook_panic(world):
 
 
 def hook_alloc(world):
+    _require_fields('RAX', 'RDI')
     def hook(machine):
         size = machine.regs[RDI]
         world.events.append(("alloc", size))
@@ -1217,6 +1259,7 @@ def hook_alloc(world):
 
 
 def hook_alloc_error(world):
+    _require_fields('Panicked', 'RDI', 'RSI')
     def hook(machine):
         world.events.append(("alloc_error", machine.regs[RDI], machine.regs[RSI]))
         raise Panicked("alloc error")
@@ -1224,6 +1267,7 @@ def hook_alloc_error(world):
 
 
 def hook_fmt(world):
+    _require_fields('R8', 'RCX', 'RDI', 'RDX', 'RSI', 'fmt_bytes')
     def hook(machine):
         regs = machine.regs
         mem = machine.memory
@@ -1235,6 +1279,7 @@ def hook_fmt(world):
 
 
 def hook_dealloc(world):
+    _require_fields('RDI', 'RDX', 'RSI')
     def hook(machine):
         regs = machine.regs
         world.events.append(("dealloc", regs[RDI], regs[RSI], regs[RDX] & 0xFFFFFFFF))
@@ -1242,12 +1287,14 @@ def hook_dealloc(world):
 
 
 def hook_drop_elems(world):
+    _require_fields('RDI')
     def hook(machine):
         world.events.append(("drop_elems", machine.regs[RDI]))
     return hook
 
 
 def hook_once(world):
+    _require_fields('R8', 'RCX', 'RDI', 'RDX', 'RSI')
     def hook(machine):
         regs = machine.regs
         closure = machine.memory.read(regs[RDX], 8)
@@ -1257,6 +1304,7 @@ def hook_once(world):
 
 
 def new_rig(image, patches=None, step_limit=60000):
+    _require_fields('Machine', 'SLOTS', 'VERIFY', 'World', 'hook_alloc', 'hook_alloc_error', 'hook_dealloc', 'hook_drop_elems', 'hook_fmt', 'hook_once', 'hook_panic')
     machine = Machine(image, patches)
     machine.step_limit = step_limit
     machine.real = frozenset({VERIFY})
@@ -1285,6 +1333,7 @@ def verify_model(hay, rest, offset, mask, flag):
 
 def ctor_model(hay, cap, fail_alloc):
     """0x16961b0: a path containing the ten bytes `checkpoint` panics; otherwise a 0x58-byte box {1, 1, string triple, 48 formatter bytes}."""
+    _require_fields('BOX_SIZE', 'HAY', 'LOCATION_SLOT', 'NAME', 'NAME_VA', 'NEEDLE', 'PANIC_FMT_FN', 'PANIC_PIECES_VA', 'STRUCT', 'fmt_bytes', 'struct')
     if NEEDLE in hay:
         return ("panic", PANIC_PIECES_VA, STRUCT, PANIC_FMT_FN, LOCATION_SLOT)
     events = ["fmt", "alloc"]
@@ -1310,6 +1359,7 @@ def lane_class(n):
 # ---- harness runs -----------------------------------------------------------------------------------------------------------------
 
 def place(machine, hay, fill):
+    _require_fields('HAY', 'PAD', 'USED')
     mem = machine.memory
     mem.reset(USED)
     area = len(hay) + 2 * PAD + 64
@@ -1319,6 +1369,7 @@ def place(machine, hay, fill):
 
 
 def run_ctor(rig, hay, cap, fail_alloc, fill):
+    _require_fields('ARENA', 'BOX_SIZE', 'CTOR', 'HAY', 'Halt', 'NAME', 'Panicked', 'RDI', 'STRUCT', 'place')
     machine, world = rig
     place(machine, hay, fill)
     world.events = []
@@ -1346,6 +1397,7 @@ def run_ctor(rig, hay, cap, fail_alloc, fill):
 
 
 def run_verify(rig, hay, rest, offset, mask, flag, fill):
+    _require_fields('HAY', 'Halt', 'Panicked', 'RCX', 'RDI', 'RDX', 'RESTBUF', 'RSI', 'STATE', 'VERIFY', 'place')
     machine, _ = rig
     place(machine, hay, fill)
     mem = machine.memory
@@ -1368,11 +1420,13 @@ ALPHABET = b"chekpointx/_ct"
 
 
 def background(rnd, n):
+    _require_fields('ALPHABET')
     return bytes(rnd.choice(ALPHABET) for _ in range(n))
 
 
 def decoy(rnd, text):
     """Insert `c????????t` windows whose middle is a needle with one byte changed, so the pair filter fires and the verifier rejects."""
+    _require_fields('NEEDLE')
     data = bytearray(text)
     for _ in range(max(1, len(data) // 24)):
         if len(data) < 10:
@@ -1386,6 +1440,7 @@ def decoy(rnd, text):
 
 def ctor_cases():
     """Yield (kind, hay, cap, fail_alloc) in a fixed order."""
+    _require_fields('NEEDLE', 'REAL_PATHS', 'background', 'decoy', 'random')
     rnd = random.Random(115)
     for n in range(10, 121):
         for pos in range(n - 9):
@@ -1445,6 +1500,7 @@ REAL_PATHS = tuple(p.encode() for p in (
 
 
 def verify_cases():
+    _require_fields('ALPHABET', 'REST', 'background', 'random')
     rnd = random.Random(1696870)
     for _ in range(3200):
         k = rnd.choice((9, 9, 9, 9, 9, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13))
@@ -1467,6 +1523,7 @@ def verify_cases():
 
 def solid_mask_cases():
     """Every single-bit mask against a haystack that matches at exactly that bit."""
+    _require_fields('random')
     rnd = random.Random(7)
     for bit in range(16):
         for k in (0, 1, 3, 4, 5, 9, 12):
@@ -1483,6 +1540,7 @@ def solid_mask_cases():
 
 def glue_cases():
     """Box words {strong, weak, path cap/ptr/len, payload cap/ptr/len, three more} dropped by 0x1696780 and vector triples dropped by 0x1696730."""
+    _require_fields('random')
     rnd = random.Random(1696780)
 
     def word():
@@ -1496,6 +1554,7 @@ def glue_cases():
 
 
 def glue_model(which, words, state):
+    _require_fields('BOXA', 'STATE_WORD')
     events = []
     if which == "vec":
         events.append(("drop_elems", BOXA))
@@ -1516,6 +1575,7 @@ BOXA = HEAP_BASE + 0x400
 
 
 def run_glue(rig, which, words, state):
+    _require_fields('BOXA', 'Halt', 'Panicked', 'RDI', 'ROW_DROP', 'STATE_WORD', 'USED', 'VEC_DROP', 'struct')
     machine, world = rig
     machine.memory.reset(USED)
     machine.memory.put_bytes(BOXA, struct.pack("<%dQ" % len(words), *words))
@@ -1530,6 +1590,7 @@ def run_glue(rig, which, words, state):
 
 
 def check_glue(rig, case):
+    _require_fields('glue_model', 'run_glue')
     which, words, state = case
     got, _ = run_glue(rig, which, words, state)
     want = glue_model(which, words, state)
@@ -1538,6 +1599,7 @@ def check_glue(rig, case):
 
 def pipeline_cases(rig, ctor_list):
     """Boxes produced by the constructor, dropped by the row glue: the payload words are whatever the opaque formatter wrote."""
+    _require_fields('FILLS', 'run_ctor', 'struct')
     for kind, hay, cap, fail in ctor_list:
         if kind == "miss" and len(hay) % 5 == 0 and not fail:
             got, _ = run_ctor(rig, hay, cap, False, FILLS[0])
@@ -1549,6 +1611,7 @@ def pipeline_cases(rig, ctor_list):
 
 def check_ctor(rig, hay, cap, fail_alloc):
     """Compare both fills against the model; returns (error text or empty, union of executed instructions)."""
+    _require_fields('FILLS', 'ctor_model', 'run_ctor')
     want = ctor_model(hay, cap, fail_alloc)
     seen = set()
     for fill in FILLS:
@@ -1560,6 +1623,7 @@ def check_ctor(rig, hay, cap, fail_alloc):
 
 
 def check_verify(rig, case):
+    _require_fields('FILLS', 'run_verify', 'verify_model')
     hay, rest, offset, mask, flag = case
     want = verify_model(hay, rest, offset, mask, flag)
     for fill in FILLS:
@@ -1579,6 +1643,7 @@ def pick(entries, limit=200):
 
 
 def detect(image, patch, entries, ctor_list, verify_list, glue_list=()):
+    _require_fields('check_ctor', 'check_glue', 'check_verify', 'new_rig')
     rig = new_rig(image, {patch[0] + patch[1]: patch[2]}, step_limit=12000)
     for number, (kind, index) in enumerate(entries):
         try:
@@ -1599,11 +1664,13 @@ def detect(image, patch, entries, ctor_list, verify_list, glue_list=()):
 # ---- evidence ---------------------------------------------------------------------------------------------------------------------
 
 def function_rows(image, start):
+    _require_fields('decode_range')
     return decode_range(image, start, image.exact_fde(start)[1])
 
 
 def mutant_list(image):
     """Single-byte mutations of both bodies: condition flips, retargets to the next instruction boundary, immediates and displacements."""
+    _require_fields('FUNCTIONS', 'function_rows')
     found = []
     for start, name in FUNCTIONS:
         body = function_rows(image, start)
@@ -1631,6 +1698,7 @@ def mutant_list(image):
 
 
 def rip_target(row):
+    _require_fields('struct')
     if row.rip_at is None:
         return None
     disp = struct.unpack_from("<i", row.data, row.rip_at)[0]
@@ -1639,6 +1707,7 @@ def rip_target(row):
 
 def region(va):
     """Coarse label of a code address in the four bodies (derived from the control-flow reading in the README)."""
+    _require_fields('CTOR', 'REGIONS', 'ROW_DROP', 'VERIFY')
     if va < CTOR + 1401:
         for low, high, label in REGIONS:
             if low <= va < high:
@@ -1689,6 +1758,7 @@ EQUIVALENT_SITES = {
 
 
 def equivalent_reason(patch, rows_by_va):
+    _require_fields('EQUIVALENT_SITES', 'region')
     va, name = patch[0], patch[4]
     where = region(va)
     if where == "landing-pad":
