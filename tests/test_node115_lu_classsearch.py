@@ -149,5 +149,20 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaises(SystemExit):
             TOOL_MOD.fail("checked fact")
 
+class VaToOffQwordTests(_ut.TestCase):
+    def test_va_must_fit_qword_and_data_exact_bytes(self):
+        for va in (1 << 64, (1 << 64) + 0x1000):
+            with self.assertRaisesRegex(ValueError, "above qword range"):
+                TOOL_MOD.va_to_off(b"\x00" * 16, va)
+        for data in (bytearray(16), "x" * 16, None, 16):
+            with self.assertRaisesRegex(ValueError, "exact bytes data"):
+                TOOL_MOD.va_to_off(data, 0x63D9340)
+        self.assertEqual(TOOL_MOD.va_to_off(b"\x00" * 16, 0x63D9340),
+                         0x63D9340 - 0x1000)
+        self.assertEqual(
+            TOOL_MOD.va_to_off(b"\x00" * 16, 0xFFFFFFFFFFFFFFFF),
+            0xFFFFFFFFFFFFFFFF - 0x1000)
+
+
 if __name__ == "__main__":
     unittest.main()
