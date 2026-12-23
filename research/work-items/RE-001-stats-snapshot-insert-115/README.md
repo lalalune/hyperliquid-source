@@ -261,3 +261,14 @@ and the model tests in `tests/test_stats_snapshot_insert_115.py`.
 
 The mnemonics in the excerpts (`endbr64` included) are genuine
 instructions present in the target binary, not placeholders.
+
+## Evidence
+
+- `slot2_a.txt` (`0x606c180`): `606c184: 0f b6 47 60 movzbl 0x60(%rdi),%eax`
+- `slot2_b.txt` (`0x606ddf0`): `606ddf4: 0f b6 47 60 movzbl 0x60(%rdi),%eax`
+- `Status::code_` (`+0x00`) is a single byte tested at byte width.
+
+## Model update
+
+- `Status.ok()` in `tools/stats_snapshot_insert_115.py` now masks `self.code` at 8-bit width (`& 0xFF`).
+- `SnapshotNode.flag` and `SnapshotNode.slot2_flag()` now zero-extend `+0x60` at 8-bit width (`& 0xFF`) to match `movzbl 0x60(%rdi), %eax`.

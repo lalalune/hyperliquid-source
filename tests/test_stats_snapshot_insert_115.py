@@ -548,3 +548,24 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def test_status_ok_and_slot2_flag_byte_width():
+    # Status::code_ is a byte at +0x00; slot2_a.txt 0x606c184 and slot2_b.txt 0x606ddf4
+    # load the flag byte at +0x60 with movzbl 0x60(%rdi),%eax.
+    import stats_snapshot_insert_115 as _m
+    st = _m.Status(0)
+    st.code = 0x100
+    assert st.ok() is True
+    st.code = 0x104
+    assert st.ok() is False
+    node = _m.SnapshotNode("A", None, 0, 10)
+    node.fields["flag"] = 0x100
+    assert node.slot2_flag() == 0
+    assert node.flag == 0
+    node.fields["flag"] = 0x101
+    assert node.slot2_flag() == 1
+    assert node.flag == 1
+
+
+test_status_ok_and_slot2_flag_byte_width()

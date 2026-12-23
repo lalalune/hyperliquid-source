@@ -118,7 +118,9 @@ class Status:
         self.message = message
 
     def ok(self):
-        return self.code == OK
+        if type(self.code) is not int:
+            raise ValueError("status code must be an exact integer")
+        return (self.code & 0xFF) == OK
 
     def copy(self):
         return Status(self.code, self.subcode,
@@ -278,10 +280,14 @@ class SnapshotNode:
 
     @property
     def flag(self):
-        return self.fields["flag"]
+        val = _field(self.fields, "flag")
+        if type(val) is not int:
+            raise ValueError("flag must be an exact integer")
+        return val & 0xFF
 
     def slot2_flag(self):
-        return self.fields["flag"]
+        # slot2_a.txt 0x606c184 / slot2_b.txt 0x606ddf4: movzbl 0x60(%rdi),%eax
+        return self.flag
 
     def slot4_bound(self):
         return self.fields["bound"]
