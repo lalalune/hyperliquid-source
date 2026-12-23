@@ -10,6 +10,7 @@ outside relocation fields; its .eh_frame record and LSDA are then compared with 
   verify.py                            recheck results.tsv against #115 (offline, no compiler)
   verify.py --open                     list open storage windows per owning packet
   verify.py --rustc-open --cargo-open  compile standalone .rs probes and Cargo harnesses of open storage packets
+  verify.py --build-sh                 run the build.sh of open storage packets into fresh work/ folders
   verify.py --report                   write results.tsv, records.jsonl, harnesses.tsv, summary.json
 
 Build output goes to UNWIND_SWEEP_WORK (default work/unwind-sweep-storage). The captured #115 binary is
@@ -85,6 +86,60 @@ def install_filter(storage):
             counts[owners.get(start, '-')] += 1
         return counts
     base.discover_open_packets = discover
+
+
+def run_build_sh(ledger, prior, owners, max_scripts=0, timeout=3600):
+    """Run the build.sh of each open storage packet into a fresh work/ folder and ingest every ELF object it leaves.
+
+    Packet scripts take a fresh output path under work/ (a directory, or a suffix of one). Every folder the script
+    creates in work/ is scanned for *.o, ingested with the same code-binding rule, then removed.
+    """
+    import shutil
+    import subprocess
+    import time
+    done = {h['name'] for h in ledger.harnesses if h['functions'] > 0}
+    counts = base.discover_open_packets(ledger, prior, owners)
+    scripts = []
+    for pkt, cnt in counts.most_common():
+        script = ROOT / 'research/work-items' / pkt / 'build.sh'
+        rel = str(script.relative_to(ROOT))
+        if pkt != '-' and script.is_file() and rel not in done:
+            scripts.append((cnt, pkt, script, rel))
+    if max_scripts > 0:
+        scripts = scripts[:max_scripts]
+    print(f'build-sh: {len(scripts)} packet build scripts', flush=True)
+    work = ROOT / 'work'
+    work.mkdir(exist_ok=True)
+    same, compare.SAME = compare.SAME, ('equal',)
+    try:
+        for idx, (cnt, pkt, script, rel) in enumerate(scripts, 1):
+            began = time.time()
+            before = set(work.iterdir())
+            note = ''
+            for arg in (f'work/uws-{idx}-{os.getpid()}', f'uws{idx}x{os.getpid()}'):
+                try:
+                    run = subprocess.run(['bash', str(script), arg], cwd=ROOT, capture_output=True, text=True,
+                                         timeout=timeout, stdin=subprocess.DEVNULL)
+                    errs = [l for l in (run.stderr or '').splitlines() if l.strip()]
+                    note = '' if run.returncode == 0 else f'exit {run.returncode}: ' + (errs[-1] if errs else '')[:120]
+                except subprocess.TimeoutExpired:
+                    note = 'timeout'
+                if set(work.iterdir()) - before:
+                    break
+            new = sorted(set(work.iterdir()) - before)
+            blobs = []
+            for folder in new:
+                if folder.is_dir():
+                    blobs.extend(compare.objects(folder))
+            row = ledger.add_objects(rel, blobs, note.replace(str(ROOT) + '/', ''), time.time() - began)
+            ledger.save()
+            for folder in new:
+                shutil.rmtree(folder, ignore_errors=True) if folder.is_dir() else folder.unlink()
+            print(f'  [sh {idx}/{len(scripts)}] ({cnt}w {pkt}) objects={len(blobs)} fn={row["functions"]} '
+                  f'bound={row["bound"]} +win={row["new_windows"]} +eq={row["new_equal"]} '
+                  f'{int(time.time() - began)}s {note[:60]}', flush=True)
+    finally:
+        compare.SAME = same
 
 
 def report(ledger, target, prior, owners, storage):
@@ -199,10 +254,12 @@ def main():
     ap.add_argument('--max-crates', type=int, default=0)
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--report', action='store_true')
+    ap.add_argument('--build-sh', action='store_true')
+    ap.add_argument('--max-scripts', type=int, default=0)
     ap.add_argument('--open', action='store_true')
     args = ap.parse_args()
     target = unwind.load_target()
-    if args.rustc_open or args.cargo_open or args.report or args.open:
+    if args.rustc_open or args.cargo_open or args.build_sh or args.report or args.open:
         storage = storage_starts()
         prior = committed_prior(target)
         owners = upstream_owners(base.window_owners())
@@ -217,6 +274,8 @@ def main():
             base.run_rustc_open(ledger, prior, owners, args.jobs, args.max_files)
         if args.cargo_open:
             base.run_cargo_open(ledger, prior, owners, args.jobs, args.max_crates, 1, False)
+        if args.build_sh:
+            run_build_sh(ledger, prior, owners, args.max_scripts)
         if args.report:
             out = report(ledger, target, prior, owners, storage)
             print('REPORT:', json.dumps(out['totals'], indent=1), flush=True)
