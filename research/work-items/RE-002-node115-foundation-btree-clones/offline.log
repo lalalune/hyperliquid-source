@@ -1,0 +1,58 @@
+$ python3 -B research/work-items/RE-002-node115-foundation-btree-clones/rebuild.py --build DIR/probe
+{"functions": 9, "windows": 16, "bytes": 19691, "relocation_fields": 467, "clone_subtree": {"windows": 16, "bytes": 19691}}
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-foundation-btree-clones/rebuild.py --compare-builds DIR/probe
+0x245d980  1318  clone_subtree  units256 equal  units4 equal
+0x24668a0  1145  clone_subtree  units256 equal  units4 equal
+0x2468590  1171  clone_subtree  units256 equal  units4 equal
+0x520f600  1159  clone_subtree  units256 equal  units4 equal
+0x52133e0  1145  clone_subtree  units256 equal  units4 equal
+0x5215300  1318  clone_subtree  units256 equal  units4 equal
+0x521f930  1125  clone_subtree  units256 equal  units4 equal
+0x52273c0  1125  clone_subtree  units256 equal  units4 equal
+0x522d510  1125  clone_subtree  units256 equal  units4 equal
+0x522dd50  1171  clone_subtree  units256 equal  units4 equal
+0x522ea30  1145  clone_subtree  units256 equal  units4 equal
+0x5232960  1198  clone_subtree  units256 equal  units4 equal
+0x5236aa0  1125  clone_subtree  units256 equal  units4 equal
+0x5239230  1154  clone_subtree  units256 equal  units4 equal
+0x5239be0  1168  clone_subtree  units256 equal  units4 equal
+0x523a880  2099  clone_subtree  units256 equal  units4 equal
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-foundation-btree-clones/rebuild.py
+{"functions": 9, "windows": 16, "bytes": 19691, "relocation_fields": 467, "clone_subtree": {"windows": 16, "bytes": 19691}}
+exit 0
+
+$ python3 -B -m unittest tests.test_node115_foundation_btree_clones
+...E.
+ERROR: test_registry_rows_use_the_packet (tests.test_node115_foundation_btree_clones.FoundationBTreeClones.test_registry_rows_use_the_packet)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_node115_foundation_btree_clones.py", line 71, in test_registry_rows_use_the_packet
+    row = rows[record['start']]
+          ~~~~^^^^^^^^^^^^^^^^^
+KeyError: 38132096
+----------------------------------------------------------------------
+FAILED (errors=1)
+exit 1
+
+== controls: one change each, body length and first difference outside relocation fields
+0x5239230 1154 signed words instead of a float
+    1145 differs, first at +0x1e
+    1145 differs, first at +0x1e
+0x24668a0 1145 fixed field order
+    1145 differs, first at +0xa1
+0x5232960 1198 array of 20 bytes and a flag instead of 21 bytes
+    1217 differs, first at +0x11
+0x523a880 2099 byte integer instead of the one-byte enum
+    2099 EQUAL
+0x523a880 2099 enum copied last
+    2099 differs, first at +0x197
+0x521f930 1125 one map in the key
+    1576 differs, first at +0xd
+0x245d980 1318 words copied as two arrays
+    1436 differs, first at +0xd
+0x5239be0 1168 inline copy of the vector item
+    1644 differs, first at +0xd
