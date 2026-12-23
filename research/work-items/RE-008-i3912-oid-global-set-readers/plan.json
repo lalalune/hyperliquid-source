@@ -1,0 +1,13 @@
+{
+ "prefix": "node115-aw-oid-global-set-",
+ "records": [
+  {"type": "ModifyAction", "build": "wires3", "component": "action-wire", "starts": ["0x2033b60"]},
+  {"type": "ModifyWire", "build": "wires3", "component": "orderbook", "starts": ["0x20dd8c0"]},
+  {"type": "OidOrCloid", "build": "wires3", "component": "action-wire", "starts": ["0x269f3b0"]},
+  {"type": "SetGlobalAction", "build": "actions4", "component": "action-wire", "starts": ["0x2076110"]},
+  {"type": "SetGlobalAction", "build": "actions5", "component": "action-wire", "starts": ["0x3a30950", "0x56cfd70"]},
+  {"type": "SignValidatorSetUpdateAction", "build": "actions5", "component": "action-wire", "starts": ["0x201d130", "0x3a95460", "0x56e71a0"]},
+  {"type": "VoteEthFinalizedValidatorSetUpdateAction", "build": "actions5", "component": "action-wire", "starts": ["0x210afd0", "0x39c88e0", "0x56c4d20"]},
+  {"type": "ValidatorProfile", "build": "actions5", "component": "action-wire", "starts": ["0x51d4100"]}
+ ]
+}

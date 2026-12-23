@@ -203,3 +203,189 @@ fn malformed_map_fields_invalidate_the_tracker() {
         invalid_sample(&count);
     }
 }
+
+const SEQUENCES: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-sequences/oracle.json");
+
+#[test]
+fn name_pairs_vectors_and_native_sets_match_the_collector() {
+    compare(SEQUENCES, 29);
+}
+
+#[test]
+fn sequence_lengths_allocations_and_tree_links_are_checked() {
+    let doc: Value = serde_json::from_str(SEQUENCES).unwrap();
+    let samples = doc["samples"].as_array().unwrap();
+    assert_eq!(samples.len(), 24);
+    for group in samples.chunks_exact(6) {
+        let mut bad = group[4].clone();
+        let fill = bad[1].as_array_mut().unwrap();
+        let largest = fill
+            .iter_mut()
+            .max_by_key(|row| row[1].as_str().unwrap().len())
+            .unwrap();
+        let data = bytes(largest[1].as_str().unwrap());
+        largest[1] = hex_bytes(&data[..data.len() - 1]);
+        invalid_sample(&bad);
+        let mut short = group[5].clone();
+        let mut raw = bytes(short[0].as_str().unwrap());
+        raw.resize(240, 0);
+        let offset = if raw[0] == 0x1a { 48 } else { 24 };
+        put(&mut raw, offset, u64::MAX);
+        short[0] = hex_bytes(&raw);
+        invalid_sample(&short);
+    }
+    let mut tree = samples[11].clone();
+    let mut child = bytes(tree[1][1][1].as_str().unwrap());
+    put(&mut child, 0, 0);
+    tree[1][1][1] = hex_bytes(&child);
+    invalid_sample(&tree);
+    let mut duplicate = samples[10].clone();
+    let mut data = bytes(duplicate[1][0][1].as_str().unwrap());
+    data.copy_within(8..12, 12);
+    duplicate[1][0][1] = hex_bytes(&data);
+    invalid_sample(&duplicate);
+    let mut alias = samples[21].clone();
+    let mut raw = bytes(alias[0].as_str().unwrap());
+    raw.copy_within(16..24, 40);
+    alias[0] = hex_bytes(&raw);
+    invalid_sample(&alias);
+}
+
+const RECORDS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-record-fields/oracle.json");
+
+#[test]
+fn nested_optional_words_match_the_collector() {
+    compare(RECORDS, 40);
+}
+
+#[test]
+fn invalid_record_tags_reject_both_projection_paths() {
+    for (arm, offset, first_invalid) in [(0x1e, 8, 3), (0x1e, 48, 3), (0x56, 8, 4)] {
+        for bad in [first_invalid, u64::MAX] {
+            let mut raw = [0; 240];
+            put(&mut raw, 0, 0x14 + arm);
+            put(&mut raw, offset, bad);
+            reject(&raw);
+        }
+    }
+}
+
+const GROUPS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-list-fields/oracle.json");
+#[test]
+fn nested_descriptors_preserve_the_list_runner_order() {
+    compare(GROUPS, 89);
+}
+
+#[test]
+fn damaged_inner_buffers_and_unknown_ordinals_drop_the_entire_slot() {
+    let doc: Value = serde_json::from_str(GROUPS).unwrap();
+    for index in [15, 21, 85] {
+        let sample = &doc["samples"][index];
+        for i in 0..sample[1].as_array().unwrap().len() {
+            let mut bad = sample.clone();
+            bad[1].as_array_mut().unwrap().remove(i);
+            invalid_sample(&bad);
+        }
+        let mut alias = sample.clone();
+        let mut head = bytes(sample[0].as_str().unwrap());
+        let pos = match index {
+            15 => 48,
+            21 => 16,
+            _ => 32,
+        };
+        head.copy_within(pos..pos + 8, pos + 24);
+        alias[0] = hex_bytes(&head);
+        invalid_sample(&alias);
+    }
+    for (index, pos) in [(15, 111), (21, 60)] {
+        let mut sample = doc["samples"][index].clone();
+        let mut raw = bytes(sample[0].as_str().unwrap());
+        raw.resize(240, 0);
+        raw[pos] = 3;
+        sample[0] = hex_bytes(&raw);
+        invalid_sample(&sample);
+    }
+}
+
+const NESTED_MAPS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-nested-maps/oracle.json");
+
+#[test]
+fn nested_map_values_and_six_way_choice_match_the_collector() {
+    compare(NESTED_MAPS, 29);
+}
+
+#[test]
+fn malformed_nested_records_trees_and_choice_tags_leave_no_capture() {
+    let doc: Value = serde_json::from_str(NESTED_MAPS).unwrap();
+    for index in [5, 6, 23, 24, 25, 26] {
+        let sample = &doc["samples"][index];
+        for i in 0..sample[1].as_array().unwrap().len() {
+            let mut lost = sample.clone();
+            lost[1].as_array_mut().unwrap().remove(i);
+            invalid_sample(&lost);
+        }
+    }
+    for bad in [7, u64::MAX] {
+        let mut b = [0; 240];
+        put(&mut b, 0, 0x14 + 0x4b);
+        put(&mut b, 8, (1 << 63) | bad);
+        reject(&b);
+    }
+    let mut choice = doc["samples"][23].clone();
+    let mut raw = bytes(choice[0].as_str().unwrap());
+    raw[50] = 4;
+    choice[0] = hex_bytes(&raw);
+    invalid_sample(&choice);
+    for v in [1, 2] {
+        let mut bad = doc["samples"][23].clone();
+        let values = bad[1].as_array_mut().unwrap().last_mut().unwrap();
+        let mut bytes = bytes(values[1].as_str().unwrap());
+        // A wrapped ring of two one-byte keys in 56-byte entries.
+        assert_eq!(bytes.len(), 3 * 56);
+        bytes[0] = if v == 1 { 2 } else { bytes[112] };
+        values[1] = hex_bytes(&bytes);
+        invalid_sample(&bad);
+    }
+}
+
+const VOTE_P: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-vote-projections/oracle.json");
+
+#[test]
+fn inner_votes_and_optional_outer_votes_accumulate_before_hashing() {
+    compare(VOTE_P, 104);
+}
+
+#[test]
+fn vote_inputs_reject_unavailable_buffers_and_reserved_arms() {
+    let doc: Value = serde_json::from_str(VOTE_P).unwrap();
+    let samples = doc["samples"].as_array().unwrap();
+    assert_eq!(samples.len(), 65);
+    for sample in samples {
+        let allocation = sample[1].as_array().unwrap();
+        if !allocation.is_empty() {
+            let mut bad = sample.clone();
+            bad[1].as_array_mut().unwrap().pop();
+            invalid_sample(&bad);
+        }
+    }
+    const HIGH: u64 = 1 << 63;
+    for (index, word) in [
+        (0x54, HIGH + 8),
+        (0x54, HIGH + 13),
+        (0x54, u64::MAX),
+        (0x5e, HIGH + 8),
+        (0x5e, HIGH + 18),
+        (0x5e, HIGH + 21),
+        (0x5e, u64::MAX),
+    ] {
+        let mut raw = [0; 240];
+        put(&mut raw, 0, 0x14 + index);
+        put(&mut raw, 8, word);
+        reject(&raw);
+    }
+}

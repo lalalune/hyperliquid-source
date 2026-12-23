@@ -1,0 +1,74 @@
+Linux x86_64. Offline replay. Crate inputs from d60bbf6f0723b001d013cd20025b7f4c0cdf1143.
+Candidate inputs
+5f05a6c9e023e349cb82a01fe05189b4d0a967c1a1991930c56fbe99d27fbac6  research/work-items/RE-009-node115-vtg-record-fields/oracle.json
+b87db2d997102da704260ed983f6ca640d36e1aaad0bf79230b059787c9f7560  research/work-items/RE-009-node115-vtg-record-fields/replay.py
+57a514cbdab246533238ec8e564ab31eba0397d4c64a74084165cdf11e9cd9b4  src/hl-node/src/checkpoint_root/vtg.rs
+c6a4c785b8039271eb517100bffafc853da8bb85d5c24072f19d8c21202b7be0  src/hl-node/tests/checkpoint_root.rs
+7467c2f3cb96448d422fc055849296d6b3467aa00c1ffd3edf22cf4fb3bf413f  src/hl-node/tests/checkpoint_vtg.rs
+d64274762604139c3e28c964addffdc351eafe835167aa4e0fdc33870fd38d8b  src/node115-abci/src/abci_hash/vtg_tracker.rs
+fe5a386b604374a473818dc3217dede81d4974a580fc0f86d904f2f216dc633e  src/node115-abci/tests/vtg_p_root.rs
+
+Before, with new tests.
+prev73.tar.gz: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+2 arms, 23 FDEs, 37 single images, 40 cases, 37 padding and 37 payload controls
+test nested_optional_words_match_the_collector ... FAILED
+test invalid_record_tags_reject_both_projection_paths ... ok
+test sequence_lengths_allocations_and_tree_links_are_checked ... ok
+test invalid_inner_discriminants_leave_the_tracker_unavailable ... ok
+test malformed_map_fields_invalidate_the_tracker ... ok
+test name_pairs_vectors_and_native_sets_match_the_collector ... ok
+test fixed_tags_and_word_pairs_match_the_interpreted_collector ... ok
+test ten_map_arms_match_the_collector_for_ring_and_tree_inputs ... ok
+missing slot 32
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+
+After, focused tests and static replay.
+rec73.tar.gz: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+2 arms, 23 FDEs, 37 single images, 40 cases, 37 padding and 37 payload controls
+test unmapped_and_malformed_values_are_rejected ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test vtg_fixture::complete_vtg_subtrees_match_both_preserved_oracles ... ok
+test vtg_fixture::unavailable_vtg_variants_and_short_outer_buffers_keep_the_tracker_missing ... ok
+test vtg_fixture::materialized_candidate_streams_match_all_119_preserved_p_cases ... ok
+test vtg_fixture::vtg_tree_cases_preserve_all_record_and_candidate_oracles ... ok
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.56s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+test invalid_inner_discriminants_leave_the_tracker_unavailable ... ok
+test fixed_tags_and_word_pairs_match_the_interpreted_collector ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.81s
+
+Full offline --no-fail-fast. Totals are passed, failed, ignored. EXPLICIT runs ignored tests separately.
+full73.tar.gz: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+node115-abci
+TOTAL 230 0 1
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ok
+EXPLICIT 1 0 0
+hl-node
+TOTAL 666 0 0

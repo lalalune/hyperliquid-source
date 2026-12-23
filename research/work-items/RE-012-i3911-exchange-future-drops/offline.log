@@ -1,0 +1,18 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash build.sh work/xa work/xb
+    Finished `release` profile [optimized] target(s)
+    Finished `release` profile [optimized] target(s)
+$ python3 -B compare.py work/xa work/xb
+RE-012-i3911-exchange-future-drops a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds agree
+exchange      0x5a41000 size 455 fixed 399/399 raw 418 fields 14 referents 8 call sites 7, CFA program equal; compiled sizes [455, 565], other bodies of this size differ in [] fixed bytes
+   callees, node size/model size/differing fixed bytes: 0x1680cab 20/20/0, 0x5a462f0 141/141/0, 0x5a47120 141/141/0, 0x5a4aa40 283/283/0, 0x5a50650 184/184/0, 0x5a59590 160/160/0, 0x635de30 165 not built
+connect-retry 0x5a4aa40 size 283 fixed 243/243 raw 254 fields 10 referents 7 call sites 8, CFA program equal; compiled sizes [283], other bodies of this size differ in [] fixed bytes
+   callees, node size/model size/differing fixed bytes: 0x1680cab 20/20/0, 0x5a41f10 174/170/None, 0x5a52490 136/210/None, 0x5ce86d0 389/389/0, 0x5ce8da0 801/801/0, 0x635de30 165 not built
+read-bytes    0x5958200 size 365 fixed 309/309 raw 319 fields 14 referents 6 call sites 9, CFA program equal; compiled sizes [121, 365], other bodies of this size differ in [] fixed bytes
+   callees, node size/model size/differing fixed bytes: 0x1680cab 20/20/0, 0x59564d0 136/210/None, 0x5ce86d0 389/389/0, 0x5ce8da0 801/801/0, 0x635de30 165 not built
+connect       0x2caaf60 size 273 fixed 217/217 raw 217 fields 14 referents 6 call sites 7, CFA program equal; compiled sizes [273], other bodies of this size differ in [] fixed bytes
+   callees, node size/model size/differing fixed bytes: 0x1680cab 20/20/0, 0x26ead80 149/582/None, 0x2c96c90 209/173/None, 0x2c9f690 145/145/0
+core          0x4536b90 size 210 fixed 166/166 raw 166 fields 11 referents 8 call sites 5, CFA program equal; compiled sizes [62, 210, 259], other bodies of this size differ in [] fixed bytes
+   callees, node size/model size/differing fixed bytes: 0x1680cab 20/20/0, 0x1680e60 18/18/0, 0x452ed80 355/355/0, 0x5ce8620 56/56/0, 0x635de30 165 not built
+every fixed byte changed alone is rejected
