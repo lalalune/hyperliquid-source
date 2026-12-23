@@ -29,7 +29,7 @@ def rd(va, n):
             return raw[o:o + n]
     return None
 
-def locations(a, n):
+def locations(a, n, tag='/z_vendor/'):
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.detail = True
     out = set()
@@ -44,8 +44,8 @@ def locations(a, n):
                 p = rel.get(t, p)
                 if 4 < l < 300 and 0 < line < 100000:
                     sb = rd(p, l)
-                    if sb and all(32 <= c < 127 for c in sb) and '/z_vendor/' in sb.decode():
-                        out.add((sb.decode().split('/z_vendor/')[1], line, col))
+                    if sb and all(32 <= c < 127 for c in sb) and (tag in sb.decode() or not tag):
+                        out.add((sb.decode().split(tag)[-1] if tag else sb.decode(), line, col))
     return sorted(out)
 
 def windows():
@@ -104,7 +104,24 @@ def fit(src):
                     bad += not ok
                 print(r['start'], d.name, 'fit', good, 'miss', bad)
 
+def caller_functions():
+    import bisect, gzip
+    rows = [l.rstrip('\n').split('\t') for l in
+            gzip.open(ROOT / 'research/work-items/RE-001-node115-function-owners/owners.tsv.gz', 'rt')][1:]
+    rows.sort(key=lambda r: int(r[0], 16))
+    st = [int(r[0], 16) for r in rows]
+    res = json.loads((Path(__file__).parent / 'owners.json').read_text())
+    for r in res:
+        for c in r['direct_callers']:
+            a = int(c['site'], 16)
+            f = rows[bisect.bisect_right(st, a) - 1]
+            locs = sorted({l[0] for l in locations(int(f[0], 16), int(f[2]), '') if l[0].startswith(('l1/', 'base/', 'node/'))})
+            print(r['start'], 'site', c['site'], 'fn', f[0], f[2], 'owners.tsv', f[4], f[5], 'first-party', ' '.join(locs) or '-')
+
 if __name__ == '__main__':
+    if '--caller-functions' in sys.argv:
+        caller_functions()
+        sys.exit(0)
     if '--fit' in sys.argv:
         fit(sys.argv[sys.argv.index('--fit') + 1])
         sys.exit(0)

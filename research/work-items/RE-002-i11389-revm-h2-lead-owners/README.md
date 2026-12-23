@@ -32,6 +32,13 @@ Issue #11389, remaining-work item 2, asks for the owner and source variant of `0
   misses 5 of 10. This is consistent with the pinned versions in shared findings (h2 0.3.26, hyper 0.14.29,
   revm 41.0.0) but on its own is a weak test, not a proof.
 
+- The eight callers of `0x4345480` are first-party (`--caller-functions`, last block of `offline.log`): `0x2c71eb0`,
+  `0x5486720` and `0x54897e0` carry `l1/src/evm/hyper_evm.rs`, `l1/src/spot_meta.rs` and `l1/src/qtys` Locations, and
+  `0x4353990` carries `l1/src/spot_meta.rs`; `0x434bda0` is the system-contract function of
+  RE-011-node115-evm-function-ownership. So the plain revm path is the one the node runs for its own HyperCore-to-EVM
+  system calls, and the inspector path `0x433e7a0` the one the block builders reach through a GOT slot. The owners table
+  rows of the callers (assets, abci, evm, one `sysroot:std`) are leads and are not changed here.
+
 ## Unknowns
 
 - The concrete `EvmTr`/database type parameters of both revm instantiations, and the callers of `0x4345480`
