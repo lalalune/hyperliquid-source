@@ -1,0 +1,37 @@
+$ python3 research/work-items/RE-008-i3928-staking-proposal-writers-115/rebuild.py --build $TMPDIR/pb   (build log tail: per-unit builds 16, 4, 1, then search)
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+    Finished `release` profile [optimized] target(s) in 57.86s
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+    Finished `release` profile [optimized] target(s) in 1m 03s
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+    Finished `release` profile [optimized] target(s) in 58.56s
+bytes: 1916
+raw equal bytes before linking: 1792
+references, bytes equal: 7
+references, call callee equal: 17
+references, call callee label: 15
+staking bytes: 1916
+staking windows: 2
+windows: 2
+0x4d97d30 1146 1087 {'callee equal': 12, 'callee label': 5, 'equal': 2} Proposal
+0x4d98410 770 705 {'callee equal': 5, 'callee label': 10, 'equal': 5} Proposal
+rejected changed code byte: 0x4d97d30: code differs
+rejected shortened extent: 0x4d97d30: not a whole unwind extent
+rejected changed literal: 0x4d97d30: bytes
+rejected changed callee: 0x4d97d30: callee
+
+Scratch probe sizes (owned-buffer Proposal writer; nm -S on staking_record_writers-*cgu.03.rcgu.o of scratch builds):
+  unchanged record-writers harness: 0x3d6 (982)
+  + primitive_types::H160 proposer + VotesOnly: 0x3af (943), calls L1Map::serialize
+  + inline on L1Map::serialize: 0x40b (1035), calls L1Map::iter
+  + inline on L1Map::iter: 0x487 (1159), calls collect_str (newtype inlined)
+  + real chrono Time newtype: 0x47a (1146)
