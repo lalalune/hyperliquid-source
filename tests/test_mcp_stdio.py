@@ -91,3 +91,19 @@ class PipeTests(unittest.TestCase):
         _, reader = self.start("print('{\"id\":1,\"error\":{\"code\":-1}}')")
         with self.assertRaisesRegex(RuntimeError, 'code'):
             reader.receive(1, 5)
+
+    def test_lone_surrogate_text_is_a_runtime_error(self):
+        # json.loads accepts "\ud800" escapes in values, keys, and
+        # nested containers; such text has no UTF-8 spelling and
+        # must be refused at the frame, not returned to the caller.
+        for payload in (
+                b'{"id":1,"result":"\\ud800"}\n',
+                b'{"id":1,"result":{"\\udcff":1}}\n',
+                b'{"id":1,"result":["ok","\\ud800"]}\n',
+                b'{"id":1,"\\ud800":1,"\\ud800":2,"result":7}\n'):
+            with self.subTest(payload=payload):
+                _, reader = self.start(
+                    "import sys;sys.stdout.buffer.write(%r)" % payload)
+                with self.assertRaisesRegex(
+                        RuntimeError, 'lone-surrogate|invalid JSON frame'):
+                    reader.receive(1, 5)
