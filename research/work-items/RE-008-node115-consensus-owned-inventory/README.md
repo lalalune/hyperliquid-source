@@ -3,13 +3,13 @@
 - **Component:** consensus (issue #3926). **Target:** node #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data.
 - **Claim status:** extents, source paths and references are observations. Ownership is an inference, stated per
-  class. No gate changes. `total_function_windows` stays null, because 162 rows have no decided owner.
+  class. No gate changes. `total_function_windows` stays null, because 158 rows have no decided owner.
 
 ## Result
 
-The set has 1,020 functions (snapshot of the live registry, 2026-12-23). [inventory.tsv](inventory.tsv) holds the 743 in
-the first four classes, which `tools/catalogue.py` counts as consensus scope. [candidates.tsv](candidates.tsv) holds the
-other 277. The set starts from the consensus byte windows, the functions that name a `node/src/consensus/*.rs` panic
+The set has 1,017 functions (snapshot of the live registry, 2026-12-23). [inventory.tsv](inventory.tsv) holds the 745 in
+the first five classes, which `tools/catalogue.py` counts as consensus scope. [candidates.tsv](candidates.tsv) holds the
+other 272. The set starts from the consensus byte windows, the functions that name a `node/src/consensus/*.rs` panic
 location, and two lists of leads ([leads.tsv](leads.tsv)). It then adds every function whose callers are all in the set,
 until nothing changes. Last, it checks every function in the image against the variant and field names of the consensus
 types in [types.tsv](types.tsv), and every undecided row against the generic helpers in [generics.tsv](generics.tsv) and against the proved owners of the
@@ -21,13 +21,14 @@ RE-001 owner table.
 | `source-path` | 28 | 161,255 | names a consensus source file and no file of another l1, node or API module |
 | `type-strings` | 1 | 10,812 | its `.rodata` operands start with at least 90% of the variant names, or of the field names, of a consensus type in [types.tsv](types.tsv) |
 | `emulated-entry` | 1 | 3,397 | entry point that a committed consensus emulation packet executes over #115 bytes, listed in [emulated.tsv](emulated.tsv) and checked against that packet's `verify.py` constants and the FDE |
+| `pool-literal` | 2 | 5,726 | a `caller-only` or `lead` row with a `.rodata` literal that no other function takes, whose nearest literals on both sides are taken only by rows of the first four classes |
 | `inlined-into-other` | 2 | 32,736 | names consensus files and others, has more distinct panic Locations in the other first-party files, and no caller in the set |
-| `caller-only` | 79 | 59,862 | every caller is in the set; no source path |
+| `caller-only` | 78 | 57,128 | every caller is in the set; no source path |
 | `generic-instance` | 0 | 0 | as `caller-only` or `lead`, but calls a generic helper of another component listed in [generics.tsv](generics.tsv) |
 | `library-instance` | 33 | 44,899 | as above, but names a library or vendored source file |
 | `base-instance` | 10 | 9,072 | as above, but names a `base/src` file |
-| `lead` | 83 | 53,243 | listed by address only; other callers or none |
-| `callers-elsewhere` | 27 | 15,269 | a `lead` with at least one caller, no caller in the set, and every caller a window registered to another component or a dependency |
+| `lead` | 80 | 49,704 | listed by address only; other callers or none |
+| `callers-elsewhere` | 26 | 14,641 | a `lead` with at least one caller, no caller in the set, and every caller a window registered to another component or a dependency |
 | `lead-library` | 24 | 33,459 | same, names a library source file |
 | `other-source` | 15 | 93,327 | names a source file of another component |
 | `owner-table` | 4 | 1,775 | as `caller-only` or `lead`, but the [RE-001 owner table](../RE-001-node115-function-owners/README.md) marks it proved for another owner |
@@ -70,11 +71,21 @@ RE-001 owner table.
   is outside the set; `0x2cb6500` names `node/src/hl_node.rs`. Inference: they are startup async bodies with the consensus
   server constructor inlined, so they belong to the startup file's owner. Functions reached only through them are no
   longer in the set.
-- **Not consensus, by callers:** `callers-elsewhere`, 27 functions, 15,269 bytes. These came in only as address leads (nearest
+- **Consensus by string pool:** `pool-literal`, 2 functions, 5,726 bytes. Observation: `0x2e20050` (2,734 B, callers
+  `0x2e07a00`, `0x2e13ea0`, `0x2e157c0`) alone takes the literal `Making request` at `0x6172d5`, between `Pruned rpc request
+  throttle` (`0x2e098e0`, source-path) and `add_tx` (`0x2e1a120`, source-path), inside the mempool and state log strings.
+  `0x5a7c7d0` (2,992 B, callers the two `inlined-into-other` rows) alone takes `external_tx_forwarder` at `0x93b71a`,
+  between `send_to_destination` (`0x5a7c4d0`, registered) and `tx_hash_to_seq_num insert` (`0x5a7d380`, source-path)
+  ([offline.log](offline.log), report section). Inference: rustc emits a crate's literals per codegen unit and the
+  linker keeps that order, so a literal inside a run of consensus-only literals was written in consensus code. The rule
+  runs last, after the generic, library, base and owner-table exclusions, so a generic helper instance does not reach it.
+  Unknown: a generic instance of another crate codegen'd in a consensus unit would also place its literals there; neither
+  row names a library or base file, and neither calls a helper in [generics.tsv](generics.tsv).
+- **Not consensus, by callers:** `callers-elsewhere`, 26 functions, 14,641 bytes. These came in only as address leads (nearest
   compared neighbour), name no consensus file, and every caller is registered outside consensus. The registered owners of the
   callers are listed in [offline.log](offline.log). Inference: code called only from other components belongs to them or to the
   dependency; this does not say which.
-- **Undecided:** `caller-only` and `lead`, 162 functions, 113,105 bytes. [Component ownership](../RE-001-node115-fde-component-ownership/README.md)
+- **Undecided:** `caller-only` and `lead`, 158 functions, 106,832 bytes. [Component ownership](../RE-001-node115-fde-component-ownership/README.md)
   found one calling component right in only 168 of 1,677 cases, so `caller-only` is a work list, not a count.
 - `registered` is credit, not proof of owner. [Owner corrections](../RE-008-node115-consensus-owner-corrections/README.md)
   moved 177 such windows out on the same day. Between the first snapshot (1,481 functions) and this one, the registry moved windows in and out of
@@ -104,6 +115,6 @@ unregistered lead caller, a withheld owner table and a withheld emulation list. 
 
 ## Next
 
-Decide the 162 undecided rows from type evidence (field names, layouts, matched bodies). Add each recovered
+Decide the 158 undecided rows from type evidence (field names, layouts, matched bodies). Add each recovered
 consensus type to [types.tsv](types.tsv) with its definition file. When none is left, the
 decided rows give `total_function_windows`.
