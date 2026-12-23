@@ -34,6 +34,19 @@ def build(rustc, output):
     version = subprocess.check_output([str(rustc), '-Vv'], text=True)
     need(version.startswith('rustc 1.94.1 ('), 'pinned compiler required')
     need(not output.exists(), 'output must be new')
+    # Validate every mutation binding before creating the output
+    # directory: the output must be new and the count check ran
+    # inside the mutant loop after the first builds, so a drifted
+    # binding stranded a partial output and every retry failed
+    # with 'output must be new' even after the source was fixed.
+    source = (COMPONENT / 'lib.rs').read_text()
+    mutations = [
+        ('marker-precommit', '    *counter = marked;', '    // omit marker precommit'),
+        ('payload-charge', 'marked.checked_add(length - 1)', 'marked.checked_add(length)'),
+        ('marker-charge', 'counter.checked_add(1)', 'counter.checked_add(0)'),
+        ('threshold', 'value < 251', 'value < 250')]
+    for _name, _before, _after in mutations:
+        need(source.count(_before) == 1, 'compiled mutation binding')
     output.mkdir(parents=True)
     replay = output / 'native-replay'
     subprocess.run([sys.executable, str(ROOT / 'tools/varint_size_state_115_freeze.py'), str(replay)], check=True)
@@ -81,12 +94,8 @@ def build(rustc, output):
         need(answer == expected, 'compiled Rust differs')
         need(smoke(COMPONENT / 'lib.rs', folder) == 0, 'native smoke failed')
         profiles[str(opt)] = {'rows': freeze['rows'], 'match': True, 'stdout_sha256': sha(answer)}
-    source = (COMPONENT / 'lib.rs').read_text(); controls = []
-    for name, before, after in [
-        ('marker-precommit', '    *counter = marked;', '    // omit marker precommit'),
-        ('payload-charge', 'marked.checked_add(length - 1)', 'marked.checked_add(length)'),
-        ('marker-charge', 'counter.checked_add(1)', 'counter.checked_add(0)'),
-        ('threshold', 'value < 251', 'value < 250')]:
+    controls = []
+    for name, before, after in mutations:
         need(source.count(before) == 1, 'compiled mutation binding')
         folder = output / ('mutant-' + name); folder.mkdir()
         changed = folder / 'lib.rs'; changed.write_text(source.replace(before, after))
