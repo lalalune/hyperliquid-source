@@ -409,7 +409,7 @@ impl ConnectionRegistry {
                 self.peer_limit = config.effective_peer_limit();
             }
         }
-        if !self.reserved.contains(&peer) {
+        if !self.reserved.contains(&peer) && !self.active.contains_key(&peer) {
             let ordinary = self.active.keys().filter(|ip| !self.reserved.contains(*ip));
             if ordinary.take(self.peer_limit).count() >= self.peer_limit {
                 return Some(PeerRejectReason::MaxPeersReached);
