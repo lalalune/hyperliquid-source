@@ -1,0 +1,21 @@
+[package]
+name = "yyyymmdd-date"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+[dependencies]
+chrono = { version = "0.4", default-features = false }
+anyhow = "1"
+pdate = { path = "pdate" }
+[patch.crates-io]
+chrono = { path = "../../../../src/node115-base/vendor/chrono-0.4.38" }
+anyhow = { path = "../../../../src/node115-base/vendor/anyhow-1.0.86" }
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+[workspace]
