@@ -35,6 +35,8 @@ pub(super) fn refused(request: &InfoRequest, chain: ChainName, perps: &PerpLedge
     match request {
         InfoRequest::Meta { dex }
         | InfoRequest::ClearinghouseState { dex, .. }
+        // The cap query reaches the same lookup at 0x2a4eb83 and 0x2a4ed10.
+        | InfoRequest::PerpsAtOpenInterestCap { dex }
         | InfoRequest::PerpDexLimits { dex }
         | InfoRequest::PerpDexStatus { dex }
         | InfoRequest::SubAccounts { dex, .. } => dex_name_refused(&[], dex),

@@ -967,9 +967,14 @@ impl InfoApiServer {
                     Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
+                // Slot 31 takes the registry error path at 0x297531c before it builds
+                // the set. Even ALL_DEXS is looked up (RE-012-i3921-cap-dex-lookup).
+                if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
+                    return InfoHttpResponse::service_error();
+                }
                 // #115 builds this set from one DEX row (0x2eed380, 0x2eec960). The snapshot keeps
                 // the coins of all DEXs, so select the `dex:COIN` names of the requested one, or the
-                // unprefixed names of the main DEX. The reply to an unknown DEX is not recovered.
+                // unprefixed names of the main DEX.
                 let coins = (self.snapshot.perps_at_oi_cap.iter())
                     .filter(|coin| coin.split_once(':').map_or("", |(name, _)| name) == dex)
                     .cloned()
