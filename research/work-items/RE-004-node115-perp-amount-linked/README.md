@@ -92,3 +92,12 @@ objdump -d -Mintel --start-address=0x44895f0 --stop-address=0x44896ed "$elf"
 python3 -B tools/byte_window_overlaps.py
 make verify catalogue-check
 ```
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/perp_meta.rs:163:38` in 0x22e5380; the harness had that code in `perp.rs`.
+It is now `Meta::info` in `l1/src/perp_meta.rs` (a `[path]` module, placed on that line and column) and
+`replay.sh` passes `--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does.
+census.json records the Location: it was (amount/perp.rs, 80, 35) and is now (l1/src/perp_meta.rs, 163, 38), the values node 115 holds; the object files of this replay contain that record. The module carries rustfmt::skip (its padding is deliberate); rustfmt --check on perp.rs still passes. The replay copies l1/ next to its copy of perp.rs and maps it with a second --remap-path-prefix. bodies.bin is byte-identical; census.json was regenerated with replay.sh --generate and differs only in that Location.
+After the change `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.
