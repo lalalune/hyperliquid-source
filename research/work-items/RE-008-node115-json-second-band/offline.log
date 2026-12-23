@@ -1,0 +1,14 @@
+# bodies left after dropping the extents other packets registered first (plan.json skip)
+0x2682a70 527 foundation vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<p05_json::book::Entry<p05_json::book::BookOrder<p05_json::book::PerpMark
+0x268ab90 527 foundation vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<p05_json::book::Entry<p05_json::book::BookOrder<p05_json::book::PerpMark
+0x358c240 3478 foundation rust-alloc <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, p05_json::User, p05_json::oracle_hip3::OutcomeDeployerState,
+0x36c5fa0 179 abci None <alt_state_decode::fam::RawHash as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>>
+0x3f57450 1121 foundation vendored-crates <serde_json::de::SeqAccess<serde_json::read::StrRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker::PhantomData<(alt_state_decode::
+0x408c260 8764 staking vendored-crates <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::staking::Staki
+0x40d3500 4852 staking vendored-crates <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::CValidatorStak
+0x40daed0 3919 staking vendored-crates <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::staking::Epoch
+0x5168770 433 foundation rust-alloc <alloc::collections::btree::map::BTreeMap<alt_state_decode::Token, alt_state_decode::spot_evm::Aqav2TokenInfo> as core::iter::traits::collect::FromIte
+0x516b2c0 427 foundation rust-alloc <alloc::collections::btree::map::BTreeMap<alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation> as core::iter::traits::collect::FromIterat
+0x5257e30 396 foundation vendored-crates serde_json::de::from_trait::<serde_json::read::StrRead, alt_state_decode::fam::GossipConfigInner>
+$ census.py --verify
+verified 11 windows 24623 bytes 22879 raw-equal
