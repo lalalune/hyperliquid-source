@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3920-sub-deployers-448cad0",
+      "target": "node115",
+      "start": 71879376,
+      "end": 71880010,
+      "label": "HIP-3 setSubDeployers apply to clearinghouse row (0x448cad0)",
+      "component": "dex-registry",
+      "source_kind": "first-party clean-room rebuild",
+      "target_body_sha256": "c98413611d9b78f366ad1385dc221f55b2675f84fbbf827d221ea060bfc7b052",
+      "source": {
+        "path": "research/work-items/RE-007-node115-i3920-step2-b/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 634,
+        "body_sha256": "0302a6c72e7e04befad1e13e1fbbedf613ef80ec71c39e2b2ad34582f848c89a"
+      },
+      "boundary_basis": "Complete #115 .text FDE and equal-length rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-007-node115-i3920-step2-b/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-007-node115-i3920-step2-b/records.json",
+        "pointer": [
+          "windows",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3920-sub-deployers-454e780",
+      "target": "node115",
+      "start": 72673152,
+      "end": 72674444,
+      "label": "alloc VecDeque::retain_mut for nonempty sub-deployer sets (0x454e780)",
+      "component": "foundation",
+      "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
+      "target_body_sha256": "e061ccee0fbfc69911b244591005f9ecffded4a44befc182d5266dab984c6ed8",
+      "source": {
+        "path": "research/work-items/RE-007-node115-i3920-step2-b/bodies.bin",
+        "encoding": "binary",
+        "offset": 634,
+        "length": 1292,
+        "body_sha256": "8611f81350e67222dc4d35b3dbee59efc78273e3dfa1cd5dd407647a782edd4e"
+      },
+      "boundary_basis": "Complete #115 .text FDE and equal-length rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-007-node115-i3920-step2-b/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-007-node115-i3920-step2-b/records.json",
+        "pointer": [
+          "windows",
+          1,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc"
+    }
+  ]
+}

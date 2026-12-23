@@ -1,0 +1,77 @@
+RE-007 #3920 step2-b Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 -B research/work-items/RE-007-node115-i3920-step2-b/verify.py
+Python 3.14.10 pyelftools 0.33 Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Two serial clean builds: rustc +1.95.0 --edition=2024 -O -Coverflow-checks=yes --crate-type=cdylib -Ccodegen-units=16 -Clinker=true -Csave-temps -Cllvm-args=-import-instr-limit=66 update.rs -o probe.so
+identical crate objects 16
+0x448cad0..0x448cd4a candidate raw 604/634 fields 8 outside fields equal 602 placed equal 634
+  placed CIE/FDE and raw LSDA agree 0x103d604 0x12a5748 0x33b314
+  {'rejected_bit_flips': 1268, 'rejected_bounds': 6, 'rejected_redirects': 8, 'rejected_omissions': 8}
+0x454e780..0x454ec8c candidate raw 1232/1292 fields 15 outside fields equal 1232 placed equal 1292
+  placed CIE/FDE and raw LSDA agree 0x103d604 0x12ae7d0 0x340114
+  {'rejected_bit_flips': 2584, 'rejected_bounds': 6, 'rejected_redirects': 15, 'rejected_omissions': 15}
+0x4590c70..0x4590ee8 support raw 596/632 fields 9 outside fields equal 596 placed equal 632
+0x3935f50..0x3935fdb support raw 135/139 fields 1 outside fields equal 135 placed equal 139
+0x45312d0..0x45313e4 support raw 260/276 fields 4 outside fields equal 260 placed equal 276
+0x4532fb0..0x45330c4 support raw 260/276 fields 4 outside fields equal 260 placed equal 276
+unmatched 0x469e2e0 2241 vs 2196 differences outside object fields unaligned
+unmatched 0x3ce9710 1076 vs 1381 differences outside object fields unaligned
+unmatched 0x393fa50 905 vs 905 differences outside object fields 19
+unmatched 0x39094e0 938 vs 938 differences outside object fields 766
+direct assignment control, same flags: 622 vs 634, extent mismatch
+rustc +1.95.0 --edition=2024 -O -Coverflow-checks=yes -Ccodegen-units=1 --test update.rs -o tests
+./tests cases:: --test-threads=1 --nocapture
+running 3 tests
+test cases::all_actions_and_tree ... ok
+test cases::geometry ... ok
+test cases::oracle ... grant-new-action	0x1a2	9:{A}
+grant-second-user	0x1a2	9:{A,B}
+grant-present-user	0x1a2	9:{A}
+grant-sorted-users	0x1a2	9:{A,E,C}
+grant-rank-middle	0x1a2	8:{A} 14:{B} 22:{A} 0:{A}
+grant-rank-front	0x1a2	8:{B} 14:{A} 0:{A}
+grant-rank-star-last	0x1a2	8:{A} 22:{A} 0:{A} 7:{B}
+grant-rank-star-between	0x1a2	22:{A} 0:{A} 5:{B} 7:{A}
+grant-many-actions	0x1a2	8:{D} 9:{C} 22:{A} 0:{B} 5:{A}
+grant-wrapped-ring	0x1a2	9:{A} 10:{D} 14:{B} 2:{C}
+revoke-last-user	0x1a2	empty
+revoke-one-of-two	0x1a2	9:{B}
+revoke-absent-user	0x1a2	9:{A}
+revoke-absent-action	0x1a2	14:{A}
+revoke-middle-action	0x1a2	8:{A} 22:{C}
+revoke-all	0x1a2	empty
+grant-then-revoke	0x1a2	9:{B}
+untouched-empty-set	0x1a2	10:{A,B}
+no-items-empty-set	0x1a2	14:{A}
+no-items	0x1a2	9:{A} 2:{B}
+three-users	0x1a2	9:{A,B,C}
+four-users	0xf0:too many sub-deployers	unchanged
+four-then-revoke	0x1a2	9:{B,C,D}
+untouched-four-users	0xf0:too many sub-deployers	unchanged
+twelve-grants	0xf0:too many sub-deployers	unchanged
+deployer-grant	0xf0:cannot set deployer as sub-deployer	unchanged
+deployer-revoke	0xf0:cannot set deployer as sub-deployer	unchanged
+deployer-after-change	0xf0:cannot set deployer as sub-deployer	unchanged
+duplicate-grant	0xf0:duplicate sub-deployer	unchanged
+duplicate-grant-revoke	0xf0:duplicate sub-deployer	unchanged
+same-user-two-actions	0x1a2	9:{A} 10:{A}
+same-user-star-and-outer	0x1a2	9:{A} 1:{A}
+main-row	0xf3	unchanged
+grant-wrapped-ring-grow	0x1a2	9:{A} 10:{D} 14:{B} 2:{C}
+revoke-on-empty-map	0x1a2	empty
+four-then-deployer	0xf0:cannot set deployer as sub-deployer	unchanged
+four-then-duplicate	0xf0:duplicate sub-deployer	unchanged
+duplicate-apart	0xf0:duplicate sub-deployer	unchanged
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+records.json 126618 836b67e770b101ced2673f3a1a1999af1d91b215947c715c247a8c94e88d0da2
+candidates.json 2191 81ad3d0235bef4480d80485b3be93a0244b04ed26668890cff390201a8bc7e32
+bodies.bin 1926 e577daeffb5a44c1bf4e5340dc126bcd37eaae3c95a7502b45eeee1e63629d2d
+PASS. One dex-registry candidate and one separate rust-alloc candidate. No gate request.
