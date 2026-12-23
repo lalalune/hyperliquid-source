@@ -91,6 +91,29 @@ A window with a dependency tag (rust-core, rust-alloc, vendored-crates and so on
 registered-with-dependency-tag before the owner comparison runs; earlier 19 such rows (8,139 B) were listed as
 registered-here-owned-elsewhere. Neither state is counted, so the bounds did not change.
 
+## Derive-string cross-check (2026-12-23)
+
+derive_refs.py asks the reverse question: which functions load the serde derive expecting string
+(struct T, tuple struct T, enum T and so on) of a type that type-owners.tsv gives to l1-shared? It finds the
+48 such strings in the image, the .rela.dyn slots pointing at them, every rel32 field in .text that addresses one,
+and keeps a hit only when an instruction of the containing function (owner-table extent, linear disassembly)
+carries that rip-relative operand. 4 of 159 candidate functions are dropped by that check (coincidental byte
+patterns, for example 0x1b7b65e inside a jmp in the RegisterTemplateArgs decoder 0x1b7b360). derive_refs.tsv lists
+the 155 functions that remain; offline.log has the run.
+
+- 130 are registered under l1-shared.
+- 16 are unregistered. 15 are owner-table proved l1-shared and already in the proved-uncompared state above
+  (AgentTracker 0x1ed1180 0x40b9cd0; Hyperliquidity 0x1a5d780 0x1eeb790 0x3090750 0x402f2f0 0x4a22f10;
+  RawSignatureTracker 0x1e68620 0x1f48870 0x1f89dd0 0x3f80c30 0x3f82010 0x3f83c50 0x3f84de0 0x3f86a60).
+  The RawSignatureTracker eight are allocated by address to other components' work lists; whoever registers them
+  should tag them l1-shared. The sixteenth, 0x2fb79c0, loads MultiSigVecData, whose owner is split.
+- 9 are registered under another component, all for the two types whose owner is not settled: ValidatorHardPolicy
+  (basis layer: consensus 0x1efc350 0x4049cb0; foundation/vendored-crates 0x184f030 0x2fd5d00 0x4826980, and the
+  rmp any_inner instances 0x1995520 0x327f3a0 0x4912500) and MultiSigVecData 0x31fe860 (basis split).
+
+So no window of a settled l1-shared type is registered under another component. The check reads only derive
+strings: it says nothing about functions of l1-shared types that load no such string (serializers, helpers).
+
 ## What this does not show
 
 - It does not prove the inventory is complete: functions the owner table gives to unknown (no rule) are outside it.
@@ -100,5 +123,6 @@ registered-here-owned-elsewhere. Neither state is counted, so the bounds did not
 
 ```sh
 python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write
+python3 research/work-items/RE-001-i3914-l1-shared-denominator/derive_refs.py --write
 python3 tools/run_tests.py --only tests/test_l1_shared_i3914_denominator_115.py
 ```
