@@ -420,6 +420,14 @@ begin with the new one.
   all three extent mismatches with no byte credit), keep component risk and gain dependency vendored-crates. Their labels name
   rayon functions, and every other rayon window that risk owns (fold_with 0x3914420 and 0x3914de0, bridge helpers 0x3ebf2d0,
   0x3ebe180, 0x3ec0260 and 0x3ec0cf0, par_extend 0x3d9bdf0) already carries that tag.
+- storage-lead review (issue #3910, 2026-12-22) moved 4 savep<T> instances out of storage. savep is a generic
+  (error templates 'savep ' at 0x44e417); other lanes register each instance under the component that instantiates it
+  (abci write_value<T> 0x422ed40, transport alert savep 0x4773b90). 0x422f030 (LtHashes, lt_hashes.json) has one direct
+  caller, evm 0x38c2580, and moves to evm. Its differing-callee copies 0x26a4e10, 0x50dd6e0 and 0x50df110 each have one
+  direct caller, a base FileModTimeTracker<T>::load_or_default instance (foundation), and move to foundation. Labels are
+  unchanged. 0x422f320 (restore height) stays storage: its caller 0x44681e0 is storage. Only direct call/jmp rel32 sites
+  were searched; address-taken uses were not. [storage_moves.py](storage_moves.py) checks each row; its output is
+  storage-lead-moves.log.
 - risk-lead review (issue 3916, 2026-12-22): the outcome name template expander `0x4491460` (885 B) and the name length check
   `0x4491be0` (363 B) of RE-007-i3916-outcome-name-templates move from risk to exchange (component only; ids, extents, sources and
   relocation evidence unchanged). Neither has a Location or type string of its own. `check_slot_chains()` in `risk_moves.py` walks
