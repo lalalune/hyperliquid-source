@@ -15,6 +15,7 @@
 pub mod vault_index;
 pub mod vault_rows;
 pub mod vault_time;
+pub mod vault_user_index;
 
 use crate::precompiles::{
     read_precompile_preflight_gas, read_precompile_total_gas, ReadPrecompileOutput,

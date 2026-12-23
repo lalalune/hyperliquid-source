@@ -7,14 +7,13 @@ from elf_index import sections
 
 
 def require(ok, message):
-    if type(ok) is not bool:
-        raise ValueError('requirement condition must be exact bool')
-    if type(message) is not str:
-        raise ValueError('requirement message must be exact str')
-    try:
-        message.encode('utf-8')
-    except UnicodeEncodeError:
-        raise ValueError('requirement message must be UTF-8 text') from None
+    # Evidence packets pass matches, row lists and counts as conditions, and
+    # measured values as messages, so both keep ordinary Python semantics.
+    if type(message) is str:
+        try:
+            message.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('requirement message must be UTF-8 text') from None
     if not ok:
         raise ValueError(message)
 

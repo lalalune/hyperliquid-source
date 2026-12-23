@@ -121,7 +121,8 @@ def scan(data):
                 break
             site = TEXT_START + pos - TEXT_OFFSET
             raw = data[pos:pos + 5]
-            if direct_target(site, raw) == START:
+            # An accidental opcode byte can encode a target below address 0.
+            if site + 5 + struct.unpack_from('<i', raw, 1)[0] == START:
                 check_reference(site, raw)
                 hits.append({'site': site, 'opcode': op.hex(), 'bytes': raw.hex(),
                              'target': START})

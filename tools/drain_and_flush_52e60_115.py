@@ -229,8 +229,6 @@ def _unlink(table, head, record_id, records, modulus, key):
 
 def flush(chunks_a, chunks_b, records, table, modulus, head, count,
           tail_counter, build=None):
-    if type(chunks_a) is not list or type(chunks_b) is not list or type(records) is not dict or type(table) is not dict or type(modulus) is not int or type(count) is not int or type(tail_counter) is not int:
-        raise ValueError('flush requires exact list chunks, dict records/table and int modulus/count/tail_counter')
     """Run the whole 0x5d52e60 behaviour; return (ops, state).
 
     records maps node id to a dict with keys "next", "key", "str_a",
@@ -247,19 +245,20 @@ def flush(chunks_a, chunks_b, records, table, modulus, head, count,
     ops.extend(drain(chunks_b, "B", 0x290, entry_guard=False))
     # The first count check at 0x5d52f80 follows both drains.
     count = _qword(count, "record count")
+    # A zero count leaves the contents of records/table, the modulus
+    # and build unread, as pinned; a caller may pass modulus None.
+    _exact_dict(table, "table")
+    _exact_dict(records, "records")
+    if modulus is not None:
+        _qword(modulus, "table modulus")
     if count:
-        # Read only on the nonzero-count path (zero count leaves
-        # records/table/modulus/build unread, as pinned): exact
-        # maps so a subclass cannot spell the record set, and a
-        # callable build so it refuses before the first record
-        # instead of crashing raw after the drains.
+        # A callable build refuses before the first record instead
+        # of crashing raw after the drains.
         if not callable(build):
             raise ValueError("build is not callable")
-        _exact_dict(table, "table")
-        _exact_dict(records, "records")
         records = {k: dict(_exact_dict(v, "record"))
                    for k, v in records.items()}
-    table = dict(table) if type(table) is dict else table
+    table = dict(table)
     while count > 0:
         if head is None:
             raise ValueError("record count nonzero but head is null")
@@ -280,11 +279,11 @@ def flush(chunks_a, chunks_b, records, table, modulus, head, count,
         # division and unlinking. The record is freed before the callback.
         f58 = _qword(_field(record, "f58"), "f58")
         divisor = _qword(modulus, "table modulus")
-        if divisor == 0:
-            raise ValueError("table modulus must be nonzero")
         f50 = _dword(_field(record, "f50"), "f50")
         key = _qword(_field(record, "key"), "record key")
         f60 = _dword(_field(record, "f60"), "f60")
+        if divisor == 0:
+            raise ValueError("table modulus must be nonzero")
         removed = head
         head, link_ops = _unlink(table, head, removed, records, divisor, key)
         ops.extend(link_ops)

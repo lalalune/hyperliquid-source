@@ -226,7 +226,8 @@ def test_string_fields_read_from_exact_stored_keys():
 
     for fn in (lambda: concat(respell(make_string(b"ab"), "bytes"),
                               empty_sso()),
-               lambda: concat(empty_sso(),
+               # rhs sso is loaded only once the total exceeds lhs.
+               lambda: concat(make_string(b"a" * 14),
                               respell(make_string(b"cd"), "sso")),
                lambda: capacity(respell(
                    make_string(b"a" * 20, 64, False), "capacity"))):

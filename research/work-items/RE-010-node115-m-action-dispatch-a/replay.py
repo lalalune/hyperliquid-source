@@ -163,7 +163,7 @@ subprocess.run(rust+["--test","-o",test],check=True)
 result = subprocess.check_output([test],text=True)
 log.append(next(line for line in result.splitlines() if line.startswith("test tests::")))
 row = dict(id="node115-i3924-display-core-2c76380",component="action-dispatch",
-           label="Display name core, deque/tree duplicate check and ownership (0x2c76380)",
+           label="unmatched same-extent candidate: Display name core, deque/tree duplicate check and ownership (0x2c76380)",
            target="node115",start=a,end=a+len(b),target_body_sha256=sha(target),
            source_kind="first-party clean-room rebuild",
            boundary_basis=("Complete .text FDE (direct callee of display wrapper 0x2392200); unplaced rustc 1.95.0 STT_FUNC built with -Copt-level=3"

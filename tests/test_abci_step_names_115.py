@@ -170,7 +170,7 @@ class TruncatedInputRegressionTests(unittest.TestCase):
 
     def test_render_rejects_fabricated_values(self):
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
-        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': float('nan')}, {'a': [{'b': b'x'}]}):
             with self.assertRaises(ValueError):
                 packet.render(bad)
 

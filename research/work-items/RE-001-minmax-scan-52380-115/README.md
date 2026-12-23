@@ -26,8 +26,9 @@ itself, the list is empty.
 
 Per node, the routine reads the flag byte at `+0x3d` and the pair at
 `+0x658` / `+0x660`. A node is skipped when its flag byte is nonzero.
-Otherwise the node value is `v = min([node+0x658], [node+0x660])`
-(unsigned minimum); a zero value is skipped. Across the qualifying
+Otherwise the node value is `v = max([node+0x658], [node+0x660])`
+(unsigned maximum: `cmp %rcx,%rdx; cmovb %rcx,%rdx` at
+`0x5d523f7..0x5d523fa`); a zero value is skipped. Across the qualifying
 nodes the routine tracks `mn` (the running minimum, starting at -1)
 and `mx` (the running maximum, starting at 0).
 

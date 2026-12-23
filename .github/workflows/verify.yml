@@ -36,7 +36,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # A pull request runs only the test files it changes, on one runner.
+        # A pull request runs, on one runner, the test files it changes and those
+        # that load a tool it changes.
         shard: ${{ fromJSON(github.event_name == 'pull_request' && '[1]' || '[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]') }}
     steps:
       - uses: actions/checkout@v6
@@ -95,13 +96,19 @@ jobs:
           done < <(git ls-files '*Cargo.lock' | grep -v '/vendor/')
           echo "fetched $fetched locks, skipped $skipped"
       - run: make fde-index
-      - name: Run one shard of the suite, or the changed test files of a pull request
+      - name: Run one shard of the suite, or the test files a pull request affects
         env:
           PYTHONDONTWRITEBYTECODE: "1"
           SHARD: ${{ matrix.shard }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             git diff --name-only --diff-filter=d HEAD^1 HEAD -- 'tests/test*.py' > changed.txt
+            # A tool change that breaks its callers used to pass here and fail on main.
+            for tool in $(git diff --name-only --no-renames HEAD^1 HEAD -- 'tools/*.py'); do
+              name=$(basename "$tool" .py)
+              grep -lE "\b(import|from)\b.*\b$name\b|\b$name\.py\b" tests/test*.py >> changed.txt || true
+            done
+            sort -u -o changed.txt changed.txt; wc -l changed.txt
             python3 tools/run_tests.py tests --only $(cat changed.txt)
           else
             python3 tools/run_tests.py tests --shard "$SHARD/16"

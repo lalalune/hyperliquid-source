@@ -874,3 +874,23 @@ pub fn decode_optional_qc(
         }),
     }
 }
+
+/// Wire fields through the return of 0x2cdc130. Only timeout parents
+/// carry a final option tag, even when their timed map is empty.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Header2cdc130 {
+    pub parent: DecodedParent,
+    pub timeout_qc: Option<Qc>,
+}
+
+#[inline(never)]
+pub fn decode_header_2cdc130(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<Header2cdc130, DecodeError> {
+    let parent = decode_through_parent(decoder)?;
+    let timeout_qc = match parent.timed {
+        None => None,
+        Some(_) => decode_optional_qc(decoder)?,
+    };
+    Ok(Header2cdc130 { parent, timeout_qc })
+}

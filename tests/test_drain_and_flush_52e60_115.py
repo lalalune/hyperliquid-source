@@ -6,6 +6,7 @@ or through the packet's verify.py, which runs every test_* function here.
 """
 import sys
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from drain_and_flush_52e60_115 import (  # noqa: E402
@@ -218,16 +219,17 @@ def test_flush_heap_capacity_qword_width():
 def test_flush_drains_before_count_and_skips_records_on_zero():
     order = []
 
-    def chunks(label):
+    def recording(chunks, label, *args, **kwargs):
         order.append(label)
-        yield [None]
+        return drain(chunks, label, *args, **kwargs)
 
-    try:
-        flush(chunks("A"), chunks("B"), {}, {}, None, None, True, 0)
-    except ValueError as exc:
-        assert "record count" in str(exc)
-    else:
-        raise AssertionError("invalid record count accepted")
+    with mock.patch.dict(flush.__globals__, {"drain": recording}):
+        try:
+            flush([[None]], [[None]], {}, {}, None, None, True, 0)
+        except ValueError as exc:
+            assert "record count" in str(exc)
+        else:
+            raise AssertionError("invalid record count accepted")
     assert order == ["A", "B"]
     _, state = flush([], [], {"stale": None}, {}, None, None, 1 << 64, 1)
     assert state["count"] == state["tail_counter"] == 0
