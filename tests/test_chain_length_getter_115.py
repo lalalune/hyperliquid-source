@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
+import chain_length_getter_115 as tool0245  # noqa: E402
 from chain_length_getter_115 import (  # noqa: E402
     chain_length,
     chain_length_getter,
@@ -295,6 +296,43 @@ def test_decimal_fraction_complex_pointer_spellings_refuse():
     # Exact int/str opaque controls are unchanged.
     assert chain_length(1, {1: 1}) == 0
     assert chain_length("h", {"h": "h"}) == 0
+
+
+def test_pinned_qword_width_refused_0245():
+    # MASK64 widened past 64 bits let head 2**64 name a
+    # distinct self-loop node returning 0, instead of
+    # wrapping to the null qword the counter faults on;
+    # MASK64=255 masked head 0x1000 to null. Deleted, the
+    # walk crashed raw with NameError.
+    saved = tool0245.MASK64
+    try:
+        for bad in ((1 << 128) - 1, 255, 0):
+            tool0245.MASK64 = bad
+            for call in (
+                    lambda: chain_length(1 << 64, {1 << 64: 1 << 64}),
+                    lambda: forwarding_stub({"field28": 1}, {1: 1}),
+                    lambda: chain_length_getter(
+                        {"field788": {"field28": 1}}, [None], {1: 1})):
+                try:
+                    call()
+                except ValueError as exc:
+                    assert 'not the pinned value' in str(exc)
+                else:
+                    raise AssertionError('tampered MASK64 accepted')
+        del tool0245.MASK64
+        try:
+            chain_length(1, {1: 1})
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc)
+        else:
+            raise AssertionError('deleted MASK64 accepted')
+    finally:
+        tool0245.MASK64 = saved
+    assert chain_length(0x1000, {0x1000: 0x1000}) == 0
+    out = [None]
+    assert chain_length_getter(
+        {"field788": {"field28": 1}}, out, {1: 1}) == 1
+    assert out == [0]
 
 
 def main():
