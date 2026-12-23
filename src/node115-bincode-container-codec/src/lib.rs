@@ -894,3 +894,26 @@ pub fn decode_header_2cdc130(
     };
     Ok(Header2cdc130 { parent, timeout_qc })
 }
+
+/// Wire prefix at 0x2b6aea0. The tag selects one of seven payload decoders.
+#[derive(Debug, PartialEq, Eq)]
+pub struct MsgPrefix {
+    pub address: [u8; 20],
+    pub tag: u32,
+}
+
+#[inline(never)]
+pub fn decode_msg_prefix(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<MsgPrefix, DecodeError> {
+    let address = decode_row_address(decoder)?;
+    let tag = u32::decode(decoder)?;
+    if tag > 6 {
+        return Err(DecodeError::UnexpectedVariant {
+            type_name: "Msg",
+            allowed: &AllowedEnumVariants::Range { min: 0, max: 6 },
+            found: tag,
+        });
+    }
+    Ok(MsgPrefix { address, tag })
+}
