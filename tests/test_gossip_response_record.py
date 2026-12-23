@@ -53,6 +53,23 @@ class IntSubclass(int):
     pass
 
 
+class LyingStr(str):
+    # Validates as 'jae' on the first equality, then compares
+    # unequal at the branch, flipping jae semantics to ja.
+    def __init__(self, value):
+        self.calls = 0
+
+    def __eq__(self, other):
+        self.calls += 1
+        return self.calls == 1
+
+    __hash__ = str.__hash__
+
+
+class StrSubclass(str):
+    pass
+
+
 def main():
     # Plain spellings keep working, incl. the wide varint forms.
     check(relation(SOURCE, 0, 0, 0, dict(PARAMS)) == 'ok:1:2:3:4:-|5|0',
@@ -96,6 +113,19 @@ def main():
     refused(lambda: relation(SOURCE, 1, 0, 100,
                              dict(PARAMS, flagLimitCondition='jb')),
             'unknown flag condition refused')
+    # Exact str only for the flag condition: at charged+4 == limit
+    # the 'jae' arm must return e2, so a lying subclass that
+    # validates as 'jae' but branches as 'ja' would return ok.
+    check(relation(SOURCE, 1, 0, 4, dict(PARAMS)) == 'e2|4|5',
+          'jae boundary e2')
+    refused(lambda: relation(SOURCE, 1, 0, 4,
+                             dict(PARAMS,
+                                  flagLimitCondition=LyingStr('ja'))),
+            'lying str subclass flag condition refused')
+    refused(lambda: relation(SOURCE, 1, 0, 100,
+                             dict(PARAMS,
+                                  flagLimitCondition=StrSubclass('jae'))),
+            'str subclass flag condition refused')
     refused(lambda: relation(SOURCE, 1, 0, 100,
                              {k: v for k, v in PARAMS.items()
                               if k != 'flagCharge'}),
