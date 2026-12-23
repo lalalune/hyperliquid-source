@@ -17,7 +17,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use chrono::DateTime;
 use global_constants::ChainName;
-use node_runtime::GossipConfigReloader;
+use node_runtime::gossip_config::GossipStartup;
+use node_runtime::{GossipConfigInner, GossipConfigReloader};
 
 use crate::cli::VERSION;
 use crate::engine::NodeEngine;
@@ -65,8 +66,23 @@ impl OfflineNode {
         let (chain, height, root) =
             (engine.chain_display(), engine.latest_height(), engine.abci_state_root_hex());
         let engine = Arc::new(RwLock::new(engine));
+        let mut follower = Follower::new(Arc::clone(&engine), self.loopback_peers.clone());
         if let Some(ip) = self.loopback_listen {
-            loopback_sync::serve(ip, &engine)?;
+            let relay = loopback_sync::serve(ip, &engine)?;
+            // Peers dial the address of a stream back, so only a node that
+            // listens can open one. An override file names the peers to dial.
+            if !self.loopback_peers.is_empty() {
+                let config = match &self.gossip_override {
+                    Some(reloader) => GossipStartup::Override(reloader.clone()),
+                    None => GossipConfigInner::default_for_chain(
+                        self.chain.into(),
+                        self.loopback_peers.clone(),
+                    )
+                    .map(GossipStartup::Fixed)
+                    .map_err(|e| e.to_string())?,
+                };
+                follower.follow_live(ip, relay, config);
+            }
         }
         let server = LocalHttpServer::start(
             Arc::clone(&engine),
@@ -101,17 +117,16 @@ impl OfflineNode {
             .build()
             .map_err(|e| format!("cannot start the task runtime: {e}"))?;
         let _runtime = runtime.enter();
-        let mut follower = Follower::new(Arc::clone(&engine), self.loopback_peers);
         node115_base::supervision::spawn_thread(
             FOLLOWER_THREAD,
             Box::new(move || {
                 loop {
-                    if let Err(error) = follower.poll() {
+                    let done = follower.poll().and_then(|()| follower.wait(Duration::from_secs(1)));
+                    if let Err(error) = done {
                         // The stored checkpoint is valid, and a restart resumes from it.
                         eprintln!("error: {error}");
                         return;
                     }
-                    thread::sleep(Duration::from_secs(1));
                 }
             }),
             |message| eprintln!("WARN {message}"),
