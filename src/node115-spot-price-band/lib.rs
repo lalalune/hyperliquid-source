@@ -108,3 +108,5 @@ pub fn spot(
     }
     Ok(status(if a <= 99_999_000 { 0x1a2 } else { 0x100 }))
 }
+
+pub mod packed;
