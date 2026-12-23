@@ -1,0 +1,64 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+6df77b17e051f2294a9f42529b6661eaafb577db259eefa92d850ad7b1c647ea  src/node-runtime/Cargo.lock
+7878674a94f8cd3934d1ea385af8fced1d65e8fc84c0b4aad6305b1d4b0012f3  src/node-runtime/tests/interrupted_count.rs
+0728d6d4cf7e7aa81c857a32d01b41e47f575dd66189f04bce862ca95e507ea9  work/root3927src/node-runtime/src/cli.rs
+     Running tests/child_scope.rs (work/runtime/debug/deps/child_scope-bab91ae6fa38eced)
+
+running 2 tests
+test action_dispatch_receives_only_the_action_record ... ok
+test snapshot_switches_are_local_and_counted_by_name ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/interrupted_count.rs (work/runtime/debug/deps/interrupted_count-a83684489c636958)
+
+running 1 test
+test interruptions_count_but_only_supplied_values_are_validated ... ["--chain", "--chain=Local", "run-validator"] expected=more than once actual=failed to parse hl-node args: Matching variant not found for --chain: "--chain=Local"
+["--chain", "--chain=Local", "run-validator", "--bad-child"] expected=Found argument '--bad-child' actual=failed to parse hl-node args: Found argument '--bad-child' which wasn't expected, or isn't valid in this context
+["--chain", "--chain", "Local", "run-validator"] expected=more than once actual=failed to parse hl-node args: Found argument 'run-validator' which wasn't expected, or isn't valid in this context
+["--chain", "--chain", "Local", "run-validator", "--bad-child"] expected=Found argument '--bad-child' actual=failed to parse hl-node args: Found argument 'run-validator' which wasn't expected, or isn't valid in this context
+["--chain", "--chain=Mainnet", "run-validator"] expected=more than once actual=failed to parse hl-node args: Matching variant not found for --chain: "--chain=Mainnet"
+["--chain", "--chain=Mainnet", "run-validator", "--bad-child"] expected=Found argument '--bad-child' actual=failed to parse hl-node args: Found argument '--bad-child' which wasn't expected, or isn't valid in this context
+["--chain", "--chain", "Mainnet", "run-validator"] expected=more than once actual=failed to parse hl-node args: Found argument 'run-validator' which wasn't expected, or isn't valid in this context
+["--chain", "--chain", "Mainnet", "run-validator", "--bad-child"] expected=Found argument '--bad-child' actual=failed to parse hl-node args: Found argument 'run-validator' which wasn't expected, or isn't valid in this context
+["--chain", "--chain=local", "run-validator"] expected=Matching variant not found for --chain: "local" actual=failed to parse hl-node args: Matching variant not found for --chain: "--chain=local"
+["--chain", "--chain=local", "run-validator", "--bad-child"] expected=Found argument '--bad-child' actual=failed to parse hl-node args: Found argument '--bad-child' which wasn't expected, or isn't valid in this context
+["--chain", "--chain", "local", "run-validator"] expected=Matching variant not found for --chain: "local" actual=failed to parse hl-node args: Found argument 'run-validator' which wasn't expected, or isn't valid in this context
+["--chain", "--chain", "local", "run-validator", "--bad-child"] expected=Found argument '--bad-child' actual=failed to parse hl-node args: Found argument 'run-validator' which wasn't expected, or isn't valid in this context
+["--chain", "--chain=", "run-validator"] expected=Matching variant not found for --chain: "" actual=failed to parse hl-node args: Matching variant not found for --chain: "--chain="
+["--chain", "--chain=", "run-validator", "--bad-child"] expected=Found argument '--bad-child' actual=failed to parse hl-node args: Found argument '--bad-child' which wasn't expected, or isn't valid in this context
+["--chain", "--chain", "", "run-validator"] expected=Matching variant not found for --chain: "" actual=failed to parse hl-node args: Found argument 'run-validator' which wasn't expected, or isn't valid in this context
+["--chain", "--chain", "", "run-validator", "--bad-child"] expected=Found argument '--bad-child' actual=failed to parse hl-node args: Found argument 'run-validator' which wasn't expected, or isn't valid in this context
+["--chain", "--chain", "--chain=Local", "run-validator"] expected=more than once actual=failed to parse hl-node args: Matching variant not found for --chain: "--chain"
+["--chain", "--chain", "--chain=Local", "run-validator", "--bad-child"] expected=Found argument '--bad-child' actual=failed to parse hl-node args: Found argument '--bad-child' which wasn't expected, or isn't valid in this context
+["--chain", "--chain", "--chain", "Local", "run-validator"] expected=more than once actual=failed to parse hl-node args: Matching variant not found for --chain: "--chain"
+["--chain", "--chain", "--chain", "Local", "run-validator", "--bad-child"] expected=Found argument '--bad-child' actual=failed to parse hl-node args: Found argument '--bad-child' which wasn't expected, or isn't valid in this context
+["--chain", "--chain", "--chain=Mainnet", "run-validator"] expected=more than once actual=failed to parse hl-node args: Matching variant not found for --chain: "--chain"
+["--chain", "--chain", "--chain=Mainnet", "run-validator", "--bad-child"] expected=Found argument '--bad-child' actual=failed to parse hl-node args: Found argument '--bad-child' which wasn't expected, or isn't valid in this context
+["--chain", "--chain", "--chain", "Mainnet", "run-validator"] expected=more than once actual=failed to parse hl-node args: Matching variant not found for --chain: "--chain"
+["--chain", "--chain", "--chain", "Mainnet", "run-validator", "--bad-child"] expected=Found argument '--bad-child' actual=failed to parse hl-node args: Found argument '--bad-child' which wasn't expected, or isn't valid in this context
+["--chain", "--chain", "--chain=local", "run-validator"] expected=Matching variant not found for --chain: "local" actual=failed to parse hl-node args: Matching variant not found for --chain: "--chain"
+["--chain", "--chain", "--chain=local", "run-validator", "--bad-child"] expected=Found argument '--bad-child' actual=failed to parse hl-node args: Found argument '--bad-child' which wasn't expected, or isn't valid in this context
+["--chain", "--chain", "--chain", "local", "run-validator"] expected=Matching variant not found for --chain: "local" actual=failed to parse hl-node args: Matching variant not found for --chain: "--chain"
+["--chain", "--chain", "--chain", "local", "run-validator", "--bad-child"] expected=Found argument '--bad-child' actual=failed to parse hl-node args: Found argument '--bad-child' which wasn't expected, or isn't valid in this context
+["--chain", "--chain", "--chain=", "run-validator"] expected=Matching variant not found for --chain: "" actual=failed to parse hl-node args: Matching variant not found for --chain: "--chain"
+["--chain", "--chain", "--chain=", "run-validator", "--bad-child"] expected=Found argument '--bad-child' actual=failed to parse hl-node args: Found argument '--bad-child' which wasn't expected, or isn't valid in this context
+["--chain", "--chain", "--chain", "", "run-validator"] expected=Matching variant not found for --chain: "" actual=failed to parse hl-node args: Matching variant not found for --chain: "--chain"
+["--chain", "--chain", "--chain", "", "run-validator", "--bad-child"] expected=Found argument '--bad-child' actual=failed to parse hl-node args: Found argument '--bad-child' which wasn't expected, or isn't valid in this context
+
+thread 'interruptions_count_but_only_supplied_values_are_validated' (137889) panicked at tests/interrupted_count.rs:41:5:
+assertion `left == right` failed
+  left: 20
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    interruptions_count_but_only_supplied_values_are_validated
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test interrupted_count`
