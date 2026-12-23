@@ -1,0 +1,46 @@
+$ research/work-items/RE-002-node115-slab-ids-chain-collect/build.sh $TMPDIR/cb
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 54.31s
+    Finished `release` profile [optimized] target(s) in 48.13s
+$ python3 research/work-items/RE-002-node115-slab-ids-chain-collect/census.py --write $TMPDIR/cb/a $TMPDIR/cb/b
+2 identical builds
+verified {"fdes": 2, "bytes": 1948, "raw_equal_bytes": 1872}
+$ python3 research/work-items/RE-002-node115-slab-ids-chain-collect/census.py
+verified {"fdes": 2, "bytes": 1948, "raw_equal_bytes": 1872}
+$ research/work-items/RE-002-node115-slab-ids-chain-collect/sweep.sh $TMPDIR/csw 1 2 4 5 8 16
+codegen-units 1 from_iter sizes [] bodies equal to bodies.bin: 0
+codegen-units 2 from_iter sizes [] bodies equal to bodies.bin: 0
+codegen-units 4 from_iter sizes [2181] bodies equal to bodies.bin: 0
+codegen-units 5 from_iter sizes [] bodies equal to bodies.bin: 0
+codegen-units 8 from_iter sizes [974] bodies equal to bodies.bin: 1
+codegen-units 16 from_iter sizes [1481] bodies equal to bodies.bin: 0
+$ research/work-items/RE-002-node115-slab-ids-chain-collect/controls.sh $TMPDIR/cc
+base 974 974
+  body at 0x27010: bytes differing from bodies.bin outside the 11 relocation fields: 0
+  body at 0x27010: bytes differing from bodies.bin outside the 11 relocation fields: 0
+one
+direct 1481 1481
+large 974 974
+  body at 0x27010: bytes differing from bodies.bin outside the 11 relocation fields: 315
+  body at 0x27010: bytes differing from bodies.bin outside the 11 relocation fields: 315
+$ python3 research/work-items/RE-002-node115-slab-ids-chain-collect/census.py --reached
+0x5b712f0 [85148656, 85187888, 105772184, 105772160, 'memcpy', 85148656, 85187888, 93731344, 105772184, 105772192, '_Unwind_Resume']
+0x5ba2d60 [85148656, 85187888, 105772184, 105772160, 'memcpy', 85148656, 85187888, 93731344, 105772184, 105772192, '_Unwind_Resume']
+$ objdump -dr (relocation symbols of the compiled from_iter, in field order; hashes and .llvm suffixes cut) $TMPDIR/cb/a/release/deps/app-*.app.*.rcgu.o
+     1	_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next-0x4
+     2	_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next-0x4
+     3	_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x4
+     4	_rjem_malloc-0x4
+     5	memcpy-0x4
+     6	_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next-0x4
+     7	_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next-0x4
+     8	_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle-0x4
+     9	_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x4
+    10	_rjem_sdallocx-0x4
+    11	_Unwind_Resume-0x4
