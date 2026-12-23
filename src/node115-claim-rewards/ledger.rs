@@ -47,6 +47,23 @@ fn amount(x: f64) -> String {
 }
 
 impl ClaimEvent {
+    /// Encoder for ImmediateWriter::write using the event state at +232.
+    pub fn encode_state_ledger(&self, out: &mut Vec<u8>) -> core::fmt::Result {
+        use super::alloc::string::ToString;
+        use super::{LedgerDate, LedgerTime};
+        use core::fmt::Write;
+        self.encode_ledger(out, |date, clock| {
+            let day = LedgerDate(i32::from_le_bytes(date)).to_string();
+            let time = LedgerTime {
+                seconds: u32::from_le_bytes(clock[..4].try_into().unwrap()),
+                nanos: u32::from_le_bytes(clock[4..].try_into().unwrap()),
+            };
+            let mut text = String::new();
+            write!(text, "{time}")?;
+            Ok((day, text))
+        })
+    }
+
     /// Append the claim LedgerUpdate object. The calendar callback supplies
     /// the two display strings from the event's date and time words.
     /// The rolling writer supplies the separate line terminator.

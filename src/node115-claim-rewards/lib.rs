@@ -145,3 +145,6 @@ mod ledger;
 
 mod time;
 pub use time::LedgerTime;
+
+mod date;
+pub use date::LedgerDate;
