@@ -49,6 +49,20 @@ FROZEN = {0x5afb3b0: 'RE-004-node115-qty-aggregate-ratio', 0x54c8980: 'RE-004-i3
           0x4529a30: 'tests/test_collections_peer_relocations_115.py'}
 
 
+def own_ids():
+    """Ids of the windows this packet registered: those in its two shards, whatever other packets call theirs.
+
+    Another packet may register a copy under the same id prefix (RE-001-node115-i11355-a does)."""
+    paths = [ROOT / s for s in SHARDS.values()]
+    key = tuple(p.stat().st_mtime_ns if p.exists() else 0 for p in paths)
+    if own_ids.cache[0] != key:
+        own_ids.cache = key, {w['id'] for p in paths if p.exists() for w in json.loads(p.read_text())['windows']}
+    return own_ids.cache[1]
+
+
+own_ids.cache = None, set()
+
+
 def pinned(r):
     """Sort key that puts the FROZEN records first, by address, and keeps the search order of the others.
 
@@ -187,7 +201,7 @@ def search(whole):
     im, so = Image(), Sources()
     cmp = Compare(im)
     windows = [w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
-               and (whole or not w['id'].startswith(tuple(PREFIX.values())))]
+               and (whole or w['id'] not in own_ids())]
     # An extent-mismatch window holds no aligned bytes, so a copy of a matched body may replace it.
     mismatch = {w['start']: w['id'] for w in windows if w.get('comparison_mode') == 'extent-mismatch'}
     spans = sorted((w['start'], w['end']) for w in windows if w['start'] not in mismatch)
@@ -317,7 +331,7 @@ def label(r, group):
 def taken_by_others():
     """free(record): no window of another packet overlaps the record any more."""
     taken = [(w['start'], w['end']) for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
-             and not w['id'].startswith(tuple(PREFIX.values())) and w.get('comparison_mode') != 'extent-mismatch']
+             and w['id'] not in own_ids() and w.get('comparison_mode') != 'extent-mismatch']
     taken.sort()
     starts = [a for a, _ in taken]
 
@@ -393,7 +407,7 @@ def register(group):
     free = taken_by_others()
     rows = sorted((r for r in doc[group] if free(r)), key=pinned)
     windows = [w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
-               and not w['id'].startswith(tuple(PREFIX.values()))]
+               and w['id'] not in own_ids()]
     im = Image()
     owners = Owners(im, windows, [r['start'] for r in rows])
     for r in rows:
@@ -430,7 +444,7 @@ def place(group, rules=('enum-names', 'owner-audit', 'own-name')):
     path, rel, shard = HERE / f'{group}.json', f'{REL}/{group}.json', ROOT / SHARDS[group]
     doc, reg, out = json.loads(path.read_text()), json.loads(REG.read_text()), json.loads(shard.read_text())
     windows = [w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
-               and not w['id'].startswith(tuple(PREFIX.values()))]
+               and w['id'] not in own_ids()]
     owners = Owners(Image(), windows, [r['start'] for r in doc['records']])
     by_start = {w['start']: w for w in out['windows']}
     assert len(by_start) == len(out['windows'])
@@ -474,7 +488,7 @@ def withheld():
     doc = json.loads(CANDIDATES.read_text())
     state = {r['start']: k for k in ('strict', 'differing', 'rejected') for r in doc[k]}
     known = {w['start']: w['end'] for w in load_registry(ROOT)['windows']
-             if w['target'] == 'node115' and not w['id'].startswith(tuple(PREFIX.values()))}
+             if w['target'] == 'node115' and w['id'] not in own_ids()}
     seen = {}
     for name in WITHHELD:
         rows = json.loads((ROOT / 'research/work-items' / name / 'records.json').read_text())['rule_h_withheld']
