@@ -121,6 +121,29 @@ def test_early_returns_leave_later_fields_unread():
     assert share(10, 100, 30, 1 << 32, None) == 70
 
 
+def test_missing_fields_refuse_only_where_loaded():
+    # je 0x5f6ad7e, jae 0x5f6ad95 and jle 0x5f6ada7 leave before the
+    # later loads, so a field absent past the taken exit is unread.
+    fields = ("total", "hi", "lo", "count", "entries")
+    for args, loaded, want in [
+            ((0, 100, 30, 1, [(0, 800)]), 1, 0),
+            ((10, 50, 50, 1, [(0, 800)]), 3, 0),
+            ((10, 100, 30, 0, [(0, 800)]), 4, 70),
+            ((100, 100, 30, 1, [(0, 1600)]), 5, 140)]:
+        for position, field in enumerate(fields):
+            item = ShareObject(*args)
+            delattr(item, field)
+            if position >= loaded:
+                assert proportional_share(item) == want
+                continue
+            try:
+                proportional_share(item)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("missing %s accepted" % field)
+
+
 def test_read_fields_must_be_exact_ints():
     # Operands the routine reads must be exact integers: bool must
     # not alias a native qword/dword, and float/string/None must be

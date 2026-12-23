@@ -106,28 +106,33 @@ def proportional_share(obj):
     """
     # The object is the modelled ShareObject: a subclass can spell
     # total/hi/lo/count/entries through properties, and a deleted
-    # field crashed raw with AttributeError. Fields on an
-    # early-return arm stay unread, as before.
+    # field crashed raw with AttributeError. Each field is looked up
+    # only where the routine loads it: the exits at 0x5f6ad7e,
+    # 0x5f6ad95 and 0x5f6ada7 precede the later loads.
     if type(obj) is not ShareObject:
         raise ValueError("obj is not an exact ShareObject")
-    for field in ("total", "hi", "lo", "count", "entries"):
+
+    def load(field):
         if field not in obj.__dict__:
             raise ValueError("obj is missing field %r" % field)
-    total = _qword(obj.total, "total")
+        return obj.__dict__[field]
+
+    total = _qword(load("total"), "total")
     if total == 0:
         return 0
-    hi = _qword(obj.hi, "hi")
-    lo = _qword(obj.lo, "lo")
+    hi = _qword(load("hi"), "hi")
+    lo = _qword(load("lo"), "lo")
     if lo >= hi:
         return 0
     span = (hi - lo) & MASK64
-    count = _s32(obj.count)
+    count = _s32(load("count"))
     if count <= 0:
         return span
     # The end pointer is entries + 24 * count. Stop without fetching
     # the next pair, including when the input is a lazy iterable.
+    entries = load("entries")
     try:
-        entries = iter(obj.entries)
+        entries = iter(entries)
     except TypeError:
         raise ValueError("entries must be an iterable of pairs") from None
     total_sum = 0
