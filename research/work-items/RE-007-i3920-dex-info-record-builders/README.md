@@ -8,8 +8,8 @@ Two newly registered windows, compiled from source with rustc 1.95.0 and compare
 
 | Window | Bytes | Raw equal | Component |
 | --- | ---: | ---: | --- |
-| `0x2f17210..0x2f173a9` | 409 | 361 | dex-registry |
-| `0x2f173b0..0x2f175d5` | 549 | 497 | dex-registry |
+| `0x2f17210..0x2f173a9` | 409 | 361 | info-api |
+| `0x2f173b0..0x2f175d5` | 549 | 497 | info-api |
 
 Both bodies agree with the node outside the relocated fields recorded in `census.json`. Every relocated field of the node bodies
 points at a function, a GOT slot or equal relocated data (operand check of `RE-008-alt-state-decoders/census.py`). The direct calls
@@ -28,8 +28,10 @@ The numbers are in `offline.log`.
 - Inferred: the two 8-byte fields carry a niche, since rustc puts them ahead of the niche-less map, and the output struct is
   declared map first. `NonZeroU64` is used here; a reference compiles to the same body. The map key and value types are not fixed.
 - Inferred, not proved: the names question, fallback outcome and named outcomes follow the outcome question rows reconstructed in
-  `RE-007-i3920-dex-registry-outcome-encoders`. The dex-registry attribution rests on the GOT call from info-api, which is another
-  crate, and on the neighbouring dex-registry encoders at `0x2f170f0`.
+  `RE-007-i3920-dex-registry-outcome-encoders`. The owner is `info-api` (was `dex-registry`): the only references are the
+  GOT calls from the info-api closures `0x2a3a2c0`/`0x2a3ceb0`, whose only callers are lock scopes called only from the
+  `info_server/src/abci_state_info_handler.rs` polls; rule R of
+  [RE-007-node115-dex-registry-outcome-owners](../RE-007-node115-dex-registry-outcome-owners/README.md) checks each hop.
 
 ## 0x2f173b0: name and description of an outcome or question id
 

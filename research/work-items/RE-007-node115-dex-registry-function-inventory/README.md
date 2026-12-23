@@ -1,10 +1,10 @@
 # RE-007 #3920 · dex-registry function inventory and `total_function_windows` bound
 
 Component `dex-registry`, Linux x86-64 node #115, SHA-256
-`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `a189075291`.
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `4d6d4d4bf8` (plus this commit).
 
 This packet decides **every** candidate function of the registry by fixed rules and **narrows**
-`total_function_windows` to **641..643**. It compares no bodies, registers no window, and does not
+`total_function_windows` to exactly **564** (no undecided row left). It compares no bodies, registers no window, and does not
 set `total_function_windows` or any gate in `research/progress.json`.
 
 ## Why a new inventory
@@ -36,10 +36,10 @@ Rules, in order:
 
 1. a registered window keeps its registered component;
 2. an RE-001 `proved` own-type row of `dex-registry` is registry;
-3. a reviewed scope-split row keeps its class (`0x3c48b40` registry, `0x44ad030` undecided);
-4. an open copy (above) of a first-party registry window is registry;
-5. this packet's REVIEWED table: the two read precompiles `0x38e06a0`/`0x38e2e10` go to `evm` (table `0x646e4e0`, state-index ledger),
-   and `0x4102fb0` stays undecided (below);
+3. this packet's REVIEWED table: the two read precompiles `0x38e06a0`/`0x38e2e10` go to `evm` (table `0x646e4e0`, state-index ledger),
+   `0x4102fb0` goes to `exchange` and `0x44ad030` to `vaults` (below);
+4. a reviewed scope-split row keeps its class (`0x3c48b40` registry);
+5. an open copy (above) of a first-party registry window is registry;
 6. a scope-split row with another component's Location or a generic body keeps that class;
 7. otherwise the owner follows the direct callers, iterated to a fixpoint over open candidates: registry only
    when every caller is registry and the body holds a registry or foundation Location or a registry name
@@ -54,27 +54,34 @@ Rules, in order:
 
 | Decision | Functions | Bytes |
 | --- | ---: | ---: |
-| registered `dex-registry` first-party | 636 | 686,749 |
-| registered `dex-registry` dependency | 118 | 67,837 |
-| registered under another component (16 classes in the log) | 117 | 142,403 |
-| open, registry | 5 | 43,366 |
-| open, other components (callers or body) | 314 | 830,038 |
-| open, dependency | 24 | 23,689 |
-| open, undecided | 2 | 8,356 |
+| registered `dex-registry` first-party | 560 | 642,653 |
+| registered `dex-registry` dependency | 122 | 67,682 |
+| registered under another component (17 classes in the log) | 214 | 206,556 |
+| open, registry | 4 | 34,671 |
+| open, other components (callers or body) | 303 | 832,875 |
+| open, dependency | 20 | 21,675 |
+| open, undecided | 0 | 0 |
 
-Open registry rows (5, 43,366 B):
+Open registry rows (4, 34,671 B):
 
 | Function | Bytes | Rule |
 | --- | ---: | --- |
 | `0x1c31270`, `0x4ae7bd0` | 12,322 each | own-type `MainOrHip3` (RE-001 proved, reviewed) |
 | `0x1e14ba0` | 8,281 | own-type `MainOrHip3` |
-| `0x4042ae0` | 8,695 | own-type `PerpDex` |
 | `0x3c48b40` | 1,746 | deploy checks (scope split, reviewed) |
 
-Undecided (2, 8,356 B): `0x44ad030` (2,468 B, only a std `once.rs` Location; callers are the parked tag-52
-vault lookup group; RE-001 lists it in the vaults inventory) and `0x4102fb0` (5,888 B, JSON decoder of
-`struct DeployerState`, RE-001 `type-unsettled`). `DeployerState` has no reviewed owner: its other decoder
-`0x1ecec00` is registered under `assets`, its three `Visitor::expecting` windows under `dex-registry`.
+`0x4042ae0` (8,695 B, own-type `PerpDex`) was registered after the previous pin and now counts as registered.
+
+`0x44ad030` (2,468 B, the last undecided row) is decided `vaults` by the REVIEWED table: the vaults packets
+RE-001-node115-vaults-behavior-gates and RE-001-i3925-vaults-modify-unwind bind `0x44ad030..0x44ad9d4` to
+`Vault::modify` (`src/vaults/src/modify.rs`, called through slot `0x64e7998`). Its only body Location is std
+`once.rs`; this decision rests on those packets, not on a Location here.
+
+`0x4102fb0` (5,888 B, JSON decoder of `struct DeployerState`) is decided `exchange` by the REVIEWED table:
+[RE-007-node115-dex-registry-deployerstate-owner](../RE-007-node115-dex-registry-deployerstate-owner/README.md)
+shows that its map key enum lists the five outcome sub-deployer actions. The same packet moves the three
+`Visitor::expecting(struct DeployerState)` windows from `dex-registry` and the decoder `0x1ecec00` from `assets`
+to `exchange`, so they no longer count in the registered term.
 
 The six open copies found at the first pin (`0x4207750`/`0x4d72a90` of `0x2751a50`, keys m n r k c;
 `0x2750eb0`/`0x433d0c0` of `0x5360d60`; `0x2751270`/`0x433d220` of `0x5360a20`) were registered by the copy
@@ -90,12 +97,15 @@ with `assets` by their `perp_meta.rs` Locations although their callers are regis
 
 ## Inference
 
-`total_function_windows` = 636 registered + 5 open registry = **641** if both undecided rows belong
-elsewhere, **643** if both are registry. The owned term grows when parts register the open rows; copies
+`total_function_windows` = 560 registered + 4 open registry = **564**. It was 645 before
+[RE-007-node115-dex-registry-outcome-owners](../RE-007-node115-dex-registry-outcome-owners/README.md) moved 83
+first-party outcome windows to `exchange`, `action-wire` and `info-api` (the last 2, `0x2f17210` and `0x2f173b0`, by
+its rule R reference chains to `info_server/src/abci_state_info_handler.rs`). The owned term grows when parts register the open rows; copies
 (`xcopy`/`dcopy`) move from `open, registry` to `registered` without changing the total.
 
 ## Limits
 
+- The three callers of `0x44ad030` (`0x2bef4a0`, `0x54cb650`, `0x54cb960`, 777 B each) are registered `dex-registry` as "tag 52 vault lookup and first clearinghouse dispatch". Whether they are vaults code is not decided here; they count in the registered term.
 - Rules 7 and 8 decide by direct callers (direct `call`/`jmp` and GOT calls); vtable and function-pointer uses
   are not followed. Rule 8 credits a closure to the code that instantiated the generic around it. A registry helper called from other components' code is given to those components.
 - Location-to-component mapping uses `research/components.json`; a Location can come from inlining, so a
