@@ -37,9 +37,11 @@ use node_runtime::peer_sync::{
 };
 use node_runtime::{Chain, NodeError, SharedStreamMsg};
 use node115_base::time::{NaiveDateTime, utc_now};
+use node115_base::worker::{Observers, SchedulingObserver, handoff};
 use node115_client_block_success::Client;
 use node115_consensus::nested_certificate::keccak::keccak256;
 use node115_consensus::{BlockAdmissionError, BlockRuleError, ProposerError};
+use tokio::sync::oneshot;
 
 use crate::client_block_sync::client_block_round;
 use crate::gossip::verify_execution;
@@ -396,34 +398,46 @@ fn panic_text(error: &NvInputError) -> Option<String> {
     }
 }
 
-/// The end of the process after a panic in the named task (`0x15d60b0`): the
-/// warning, 20 s in which the rest of the node goes on, then exit status 1.
-fn end_process() -> ! {
-    use node115_base::supervision::{crasher, reporter};
-    let name = "nv_stream_forward_client_blocks";
-    let runtime = tokio::runtime::Builder::new_current_thread()
-        .enable_time()
-        .build();
-    runtime.expect("timer runtime").block_on(async {
-        // A panic drops the callback, so the watcher sees a closed channel.
-        let (report, closed) = reporter(name);
-        drop(report);
-        crasher(
-            "tokio_spawn_forever",
-            name,
-            closed,
-            |message| eprintln!("WARN {message}"),
-            tokio::time::sleep,
-            |code| std::process::exit(code),
-        );
-        std::future::pending().await
-    })
+/// #115 samples how its named tasks are scheduled. This node keeps no samples.
+struct NoSamples;
+
+impl SchedulingObserver for NoSamples {
+    fn create(_: &str, _: f64, _: f64) -> Self {
+        Self
+    }
+
+    fn record(&mut self, _: u64, _: f64) {}
+}
+
+/// Stands for the stream in the #115 launcher of named tasks (`0x15d6730`).
+/// The task ends when the sender does, and panics with the text that it gets.
+/// After either end comes a warning, 20 s in which the rest of the node goes on,
+/// and exit status 1.
+fn watched_task() -> oneshot::Sender<String> {
+    static OBSERVERS: Observers<NoSamples> = Observers::new();
+    let (end, ended) = oneshot::channel();
+    handoff(
+        "nv_stream_forward_client_blocks",
+        true,
+        Box::pin(async move {
+            if let Ok(text) = ended.await {
+                // The text was printed by the thread of the stream.
+                std::panic::resume_unwind(Box::<String>::new(text));
+            }
+        }),
+        || &OBSERVERS,
+        |message| eprintln!("WARN {message}"),
+        |code| std::process::exit(code),
+    );
+    end
 }
 
 /// The follower's end of the dialer.
 pub(crate) struct LiveStream {
     pub inbox: ReplayInbox,
     current: Arc<Mutex<Current>>,
+    /// Gives true after a panic that ends the node.
+    thread: thread::JoinHandle<bool>,
 }
 
 impl LiveStream {
@@ -432,6 +446,9 @@ impl LiveStream {
     ///
     /// `watched` is true for a non-validator: #115 names the task only then
     /// (`0x5a81ffe`), and only a named task ends the process when it panics.
+    ///
+    /// # Panics
+    /// If `watched`, outside a Tokio runtime with timers.
     pub fn start(
         address: Ipv4Addr,
         mut config: GossipStartup,
@@ -449,7 +466,8 @@ impl LiveStream {
             socket: None,
             reported: BTreeMap::new(),
         };
-        thread::spawn(move || {
+        let task = watched.then(watched_task);
+        let thread = thread::spawn(move || {
             let exit = block_on(NvStream::new(round).forward_client_blocks(
                 &mut config,
                 hardfork,
@@ -467,10 +485,15 @@ impl LiveStream {
                 && let Some(text) = panic_text(error)
             {
                 eprintln!("live stream panicked: {text}");
-                if watched {
-                    end_process();
+                if let Some(task) = task {
+                    let _ = task.send(text);
+                    return true;
                 }
             }
+            // The other ends are of this node only: #115 looks for a peer for
+            // ever, and its queue is open as long as the process. So the task
+            // must not end with them.
+            std::mem::forget(task);
             match exit {
                 Ok(NvWorkerExit::ClientBlockSend) => {}
                 // This node still has its peers to ask.
@@ -479,8 +502,19 @@ impl LiveStream {
                     eprintln!("live stream stopped: {other:?}");
                 }
             }
+            false
         });
-        Self { inbox, current }
+        Self {
+            inbox,
+            current,
+            thread,
+        }
+    }
+
+    /// After `inbox` was closed: did the stream end with a panic that also ends
+    /// the node?
+    pub fn ends_node(self) -> bool {
+        self.thread.join().unwrap_or(true)
     }
 
     pub fn current(&self) -> Current {

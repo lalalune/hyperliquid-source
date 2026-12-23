@@ -130,7 +130,7 @@ fn an_ended_follower_warns_waits_twenty_seconds_and_exits_1() {
     let http = ready.split("bind=").nth(1).unwrap().split(' ').next().unwrap().parse().unwrap();
     let (error, _) = node.wait_for("error: cannot update the live store: ");
     assert!(error.contains("injected fault: live store reset"), "{error}");
-    let (_, warned) = node.wait_for("WARN thread_spawn_forever crashing process name=loopback follower:");
+    let (_, warned) = node.wait_for("WARN thread_spawn_forever crashing process name=node handle client blocks:");
     node.wait_for(r#"Ok("crashing because thread_spawn_forever ended")"#);
     // During the grace period the process still serves.
     assert_eq!(http_get(http, "/health").unwrap().status_code, 200);

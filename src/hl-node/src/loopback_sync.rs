@@ -488,19 +488,27 @@ impl Follower {
         Ok(())
     }
 
-    /// Report and relay the blocks that were just applied, if any.
+    /// Relay and report the blocks that were just applied, if any.
     fn after_blocks(&mut self, ip: Ipv4Addr) -> Result<(), String> {
         let Some((height, root)) = self.quorum.as_mut().and_then(|quorum| quorum.synced.take())
         else {
             return Ok(());
         };
+        // Relay first, like #115: who subscribes after the report gets later
+        // blocks only.
+        if let Some(relay) = &self.relay {
+            let engine = self.engine.read().unwrap();
+            engine.verified_clients().values().try_for_each(|client| relay.block(client))?;
+        }
         println!("synced to height={height} abci_root={} from {ip}", format_hex_32(&root));
-        let Some(relay) = &self.relay else { return Ok(()) };
-        let engine = self.engine.read().unwrap();
-        engine.verified_clients().values().try_for_each(|client| relay.block(client))
+        Ok(())
     }
 
     /// Take what the live stream brings for `duration`.
+    ///
+    /// # Panics
+    /// If a verified block of the stream cannot be applied, as in #115. There it
+    /// is an assertion of the worker (`0x5a6e3e2`) or of the engine (`0x5a06600`).
     pub fn wait(&mut self, duration: Duration) -> Result<(), String> {
         let end = Instant::now() + duration;
         while let Some(live) = &mut self.live {
@@ -508,7 +516,12 @@ impl Follower {
             match live.inbox.recv_timeout(left) {
                 Ok(input) => self.receive(input)?,
                 Err(RecvTimeoutError::Timeout) => return Ok(()),
-                Err(RecvTimeoutError::Disconnected) => self.live = None,
+                // `0x5a6e335`: the #115 worker returns when its queue is closed.
+                Err(RecvTimeoutError::Disconnected) => {
+                    if self.live.take().is_some_and(LiveStream::ends_node) {
+                        return Err("the live stream has ended".into());
+                    }
+                }
             }
         }
         thread::sleep(end.saturating_duration_since(Instant::now()));
@@ -548,7 +561,10 @@ impl Follower {
         let clients = self.pending.drain(..=last).collect();
         match quorum.execute(clients, None)? {
             Ok(()) => self.after_blocks(ip.unwrap_or(Ipv4Addr::UNSPECIFIED)),
-            Err(Refusal::Blocks(error) | Refusal::Storage(error)) => {
+            Err(Refusal::Blocks(error)) => {
+                panic!("cannot apply a block of the live stream: {error}")
+            }
+            Err(Refusal::Storage(error)) => {
                 // The next block of the stream could not follow. Peers are
                 // asked in turn again.
                 eprintln!("live stream stopped: cannot apply its blocks: {error}");
