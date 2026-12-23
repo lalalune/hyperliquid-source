@@ -45,7 +45,7 @@ def windows(root=Path(".")):
         f = report["functions"][r["function"]]
         crate, label = attribution(f)
         row = {"id": "node115-alloc-p03-nexts-%x" % r["start"], "label": label + " (0x%x)" % r["start"],
-               "component": "foundation", "target": "node115", "start": r["start"], "end": r["end"],
+               "component": "info-api" if f["kind"] == "dedup_by" else "foundation", "target": "node115", "start": r["start"], "end": r["end"],
                "target_body_sha256": r["target_body_sha256"],
                "source": {"path": ITEM + "/bodies.bin", "encoding": "binary", "offset": f["source_offset"],
                           "length": f["length"], "body_sha256": r["source_body_sha256"]},

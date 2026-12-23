@@ -3,9 +3,10 @@
 Issue #11390, part `rust-alloc-p03`. Node #115 only, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** One probe library, compiled with Rust 1.95.0 (ThinLTO, jemalloc) in eight builds (rebuild.py BUILDS): three that
+**Result.** One probe library, compiled with Rust 1.95.0 (ThinLTO, jemalloc) in nine builds (rebuild.py BUILDS): three that
 differ only in the codegen-unit count (16, 4 and 8), two with the cargo feature `kv` (16 and 4 units) and two with the
-cargo feature `rows` (4 and 16 units) and one with the feature `rows2` (2 units), emits functions that equal complete `.eh_frame` FDEs of the node
+cargo feature `rows` (4 and 16 units) one with the feature `rows2` (2 units) and one with the feature
+`tables` (16 units), emits functions that equal complete `.eh_frame` FDEs of the node
 with no registered window at discovery. Every byte outside the relocation fields and every exception table is equal.
 [records.json](records.json) has each comparison; [offline.log](offline.log) has the commands and their output. Every
 function name in the records starts with the build that emitted it, for example `full-4:`.
@@ -16,13 +17,15 @@ function name in the records starts with the build that emitted it, for example 
 | rust-alloc | `DedupSortedIter::next` | 7 | 11 | 7,877 | 7,721 |
 | rust-alloc | `BTreeMap::bulk_push` | 1 | 1 | 2,446 | 2,314 |
 | rust-alloc | `vec::IntoIter::drop` | 3 | 4 | 1,781 | 1,649 |
+| rust-alloc | `Vec::dedup_by` | 1 | 1 | 554 | 542 |
 | rust-core | `drop_in_place of DedupSortedIter` | 1 | 3 | 684 | 612 |
-| Total | | 12 | 19 | 12,788 | 12,296 |
+| Total | | 13 | 20 | 13,342 | 12,838 |
 <!-- /table -->
 
-All windows are dependency code (`rust-alloc`, `rust-core`) and no first-party credit. Fourteen windows are on the `rust-alloc-p03` part list: 0x28279e0,
+All windows are dependency code (`rust-alloc`, `rust-core`) and no first-party credit. The `dedup_by` window 0x2eea240
+is registered under the component `info-api`, whose margin-table builder calls it; the others under `foundation`. Fifteen windows are on the `rust-alloc-p03` part list: 0x28279e0,
 0x3d62af0, the `next` windows 0x2673a20, 0x3652650, 0x4d5d130, 0x26725c0, 0x364f620, 0x4d5d4b0, 0x364ee50, 0x3651920 and
-0x3655cf0, 0x3651d70, 0x36571a0, and the `bulk_push` 0x35493b0. The others are drop glue for the same row types that the same
+0x3655cf0, 0x3651d70, 0x36571a0, the `bulk_push` 0x35493b0 and the `dedup_by` 0x2eea240. The others are drop glue for the same row types that the same
 builds reproduce (0x59d37b0 is the `vec::IntoIter::drop` of the second row); they were allocated to other parts
 (rust-core-p02, rust-alloc-p05, rust-alloc-lead) by address and had no window at discovery.
 
@@ -117,6 +120,14 @@ bytes holds eleven 44-byte rows. Stand-in inner map: `L1Map<u64, [u32; 9]>`.
 As with `rows`, the inner tree has `tree_rows` and `tree_pop` users, and the unit count matters: at 4 and 16 units
 `next` is 1,427 to 1,478 bytes and 1,349 to 1,376 bytes (`dying_next` inlined); at 2 units both are equal to the node.
 These sizes are in [scratch-sizes.log](scratch-sizes.log).
+
+## The margin-table deduplication (feature `tables`)
+
+0x2eea240 (554 bytes) is `Vec::dedup_by` over 56-byte rows with a 32-bit key, called once from 0x2eed5f0, the margin
+table builder of [RE-012-info-meta-by-name-115](../RE-012-info-meta-by-name-115/README.md). That packet compares it as an
+unregistered control (554 of 554 bytes after placing its three relocation fields). Here it is compiled from the same row
+type, `(u32, (String, Vec<[u64; 2]>))`, and the same closure (on equal keys, swap the rows and drop the earlier one), copied
+into `dedup_tables`. The `tables-16` build emits it out of line and equal outside its relocation fields.
 
 ## Unknowns
 

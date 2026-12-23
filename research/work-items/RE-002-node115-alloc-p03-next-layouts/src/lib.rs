@@ -62,6 +62,21 @@ pub fn first_match(tree: BTreeMap<Key, Value>) -> u64 {
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Tagged { A(u8), B(u64, u8) }
 
+/// The margin-table rows of RE-012-info-meta-by-name-115 (56 bytes) and its deduplication: keep the last payload of
+/// each run of equal keys.
+#[cfg(feature = "tables")]
+#[inline(never)]
+pub fn dedup_tables(v: &mut Vec<(u32, (String, Vec<[u64; 2]>))>) {
+    v.dedup_by(|a, b| {
+        if a.0 == b.0 {
+            std::mem::swap(a, b);
+            true
+        } else {
+            false
+        }
+    })
+}
+
 pub mod call {
     use super::*;
     pub fn tree_from_rows<K: Ord, V>(rows: Vec<(K, V)>) -> BTreeMap<K, V> { rows.into_iter().collect() }
@@ -112,4 +127,6 @@ pub fn keep() {
         trees!(Tagged => Pair<L1Map<u64, [u32; 9]>, [u64; 3]>);
         trees!([u8; 20] => Pair<L1Map<u64, [u32; 9]>, u64>);
     }
+    #[cfg(feature = "tables")]
+    black_box(dedup_tables as *const ());
 }
