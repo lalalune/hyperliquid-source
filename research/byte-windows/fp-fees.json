@@ -10071,6 +10071,87 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-fees-update-triplets-2beafb0",
+      "label": "fee updates of a user and its sub-accounts, first copy (0x2beafb0)",
+      "component": "fees",
+      "target": "node115",
+      "start": 46051248,
+      "end": 46057928,
+      "target_body_sha256": "079c4493cf21dfb5b1f1b9aaf86194c3977316f9daeae0fdbdc10ec91ff330a2",
+      "source": {
+        "path": "research/work-items/RE-004-fees-update-triplets/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 6680,
+        "body_sha256": "fc2ff5f60d85cb485b87ebaedfcccd88cb8e1e363b53d4d84b41be02b5655363"
+      },
+      "source_kind": "first-party model rebuild (l1/src/exchange.rs; names inferred)",
+      "boundary_basis": "Complete node #115 .text FDE; rustc 1.95.0 ThinLTO function with equal unwind program",
+      "evidence": "research/work-items/RE-004-fees-update-triplets/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-004-fees-update-triplets/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fees-update-triplets-54c2af0",
+      "label": "fee updates of a user and its sub-accounts, second copy (0x54c2af0)",
+      "component": "fees",
+      "target": "node115",
+      "start": 88877808,
+      "end": 88884488,
+      "target_body_sha256": "790f1d52e3d3da802f20028a464386398a6369367ecf3f4bbf586d260c85c6ed",
+      "source": {
+        "path": "research/work-items/RE-004-fees-update-triplets/bodies.bin",
+        "encoding": "binary",
+        "offset": 6680,
+        "length": 6680,
+        "body_sha256": "fc2ff5f60d85cb485b87ebaedfcccd88cb8e1e363b53d4d84b41be02b5655363"
+      },
+      "source_kind": "first-party model rebuild (l1/src/exchange.rs; names inferred)",
+      "boundary_basis": "Complete node #115 .text FDE; rustc 1.95.0 ThinLTO function with equal unwind program",
+      "evidence": "research/work-items/RE-004-fees-update-triplets/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-004-fees-update-triplets/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fees-update-triplets-54c4510",
+      "label": "fee updates of a user and its sub-accounts, wider exchange state (0x54c4510)",
+      "component": "fees",
+      "target": "node115",
+      "start": 88884496,
+      "end": 88891176,
+      "target_body_sha256": "bf1d4953eec49c00f411b8b1db21adb8240170b041b6818775bd4d5e3c1411d8",
+      "source": {
+        "path": "research/work-items/RE-004-fees-update-triplets/bodies.bin",
+        "encoding": "binary",
+        "offset": 13360,
+        "length": 6680,
+        "body_sha256": "4829b2a748d66d506ddd7c46e2d0a7c29cb66efc95da7baf5e5ae7c07994196e"
+      },
+      "source_kind": "first-party model rebuild (l1/src/exchange.rs; names inferred)",
+      "boundary_basis": "Complete node #115 .text FDE; rustc 1.95.0 ThinLTO function with equal unwind program",
+      "evidence": "research/work-items/RE-004-fees-update-triplets/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-004-fees-update-triplets/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
     }
   ]
 }
