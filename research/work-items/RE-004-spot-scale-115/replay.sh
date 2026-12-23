@@ -11,7 +11,9 @@ RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --locked --offline -j4 -
 d=work/address8/x86_64-unknown-linux-gnu/release/deps
 libs=("$d"/libtikv_jemallocator-*.rlib)
 test "${#libs[@]}" = 1
-flags=(--edition 2021 -C opt-level=3 -C codegen-units=4 -C overflow-checks=yes -L "dependency=$d" --extern "tikv_jemallocator=${libs[0]}" -C llvm-args=-threads=1)
+sysroot=$(rustc +1.95.0 --print sysroot)
+commit=$(rustc +1.95.0 -Vv | sed -n "s/^commit-hash: //p")
+flags=(--remap-path-prefix "$p/=" --remap-path-prefix "$sysroot/lib/rustlib/src/rust=/rustc/$commit" --edition 2021 -C opt-level=3 -C codegen-units=4 -C overflow-checks=yes -L "dependency=$d" --extern "tikv_jemallocator=${libs[0]}" -C llvm-args=-threads=1)
 for build in first second; do
     dir="$out/$build"
     mkdir "$dir"
