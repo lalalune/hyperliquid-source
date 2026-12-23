@@ -156,6 +156,9 @@ def registry_drift(coverage):
     if (ROOT / 'research/data-windows.json').is_file():
         data = byte_progress.load_registry(ROOT, 'research/data-windows.json')
         ids |= {w['id'] for w in data.get('data_windows', [])}
+    data_coverage = ROOT / 'research/catalogue/data-coverage.json'  # data rows moved out of COVERAGE
+    if data_coverage.is_file():
+        coverage = {**coverage, **json.loads(data_coverage.read_text())}
     catalogued = {w['id'] for key in ('windows', 'extent_mismatches', 'data_windows')
                   for w in coverage.get(key, [])}
     pending = ids - catalogued

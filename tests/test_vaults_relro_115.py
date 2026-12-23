@@ -1,4 +1,5 @@
 """RE-001-i3925-vaults-relro: .data.rel.ro sections at PC32 references of vaults harness builds."""
+import collections
 import hashlib
 import importlib.util
 import json
@@ -33,14 +34,22 @@ class VaultsRelro115(unittest.TestCase):
         doc = json.loads((PACKET / 'records.json').read_text())
         shards = [p for p in index['shards'] if p.endswith('-vaults-relro.json')]
         rows = [w for p in shards for w in json.loads((ROOT / p).read_text())['data_windows']]
-        self.assertEqual(len(rows), len(doc['sections']))
+        # Another packet may have registered the same extent first; every section is still registered exactly once.
+        extents = [(w['address'], w['size']) for p in index['shards']
+                   for w in json.loads((ROOT / p).read_text()).get('data_windows', [])] + [
+                       (w['address'], w['size']) for w in index.get('data_windows', [])]
+        wanted = {(int(s['va'], 16), s['size']) for s in doc['sections']}
+        self.assertEqual(len(wanted), len(doc['sections']))
+        count = collections.Counter(extents)
+        self.assertEqual([e for e in wanted if count[e] != 1], [])
+        self.assertLessEqual({(w['address'], w['size']) for w in rows}, wanted)
         for row in rows:
             self.assertTrue(row['id'].startswith('node115-vaults-relro-'))
             self.assertEqual(row['evidence'], 'research/work-items/RE-001-i3925-vaults-relro/records.json')
             tail = '-vaults-relro.json'
             owner = ('dep-' + row['dependency'] + '-' + row['component']) if row.get('dependency') else 'fp-' + row['component']
             self.assertIn('research/data-windows/' + owner + tail, shards)
-        self.assertEqual(doc['metrics']['components']['vaults'], sum(1 for r in rows if r['component'] == 'vaults'))
+        self.assertLessEqual(sum(1 for r in rows if r['component'] == 'vaults'), doc['metrics']['components']['vaults'])
         for section in doc['sections']:
             self.assertLess(8 * len(section['slots']), section['size'])
 
