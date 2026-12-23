@@ -28,6 +28,7 @@ use std::num::NonZeroU32;
 
 use crate::UserAddress;
 use node115_assets::qtys::{OverflowKind, OverflowSink};
+pub mod driver;
 pub mod stake;
 
 /// `edx = 0xe` at `0x54c2da5`, `0x54c2fa4`, `0x54c7cdb` and `0x54c7d63`.

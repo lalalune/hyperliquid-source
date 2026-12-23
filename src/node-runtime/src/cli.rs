@@ -256,7 +256,10 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
         }
     }
 
-    if chains.is_empty() {
+    // The recursive parser returns child errors at 0x163451b without
+    // reaching parent validation (0x16343d1). With a child, leave the
+    // required-chain check to validate_chains below.
+    if subcmd_idx.is_none() && chains.is_empty() {
         return Err(ChainError::Missing.into());
     }
     let idx = subcmd_idx.ok_or_else(|| NodeError::Cli("missing subcommand".into()))?;
