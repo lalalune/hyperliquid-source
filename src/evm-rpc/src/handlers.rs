@@ -558,17 +558,27 @@ impl EvmRpcServer {
                         error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST),
                     );
                 }
-                let mut out = String::from("[");
+                let mut responses = Vec::new();
                 for (idx, item) in items.into_iter().enumerate() {
-                    if idx != 0 {
-                        out.push(',');
+                    // JSON-RPC 2.0 notifications are executed but never answered,
+                    // including notifications inside a batch.
+                    let notification = is_jsonrpc_notification(&item);
+                    let response = self.handle_single_value(&item, params_source[idx]);
+                    if !notification {
+                        responses.push(response);
                     }
-                    out.push_str(&self.handle_single_value(&item, params_source[idx]));
                 }
-                out.push(']');
-                (200, out)
+                if responses.is_empty() {
+                    (200, String::new())
+                } else {
+                    (200, format!("[{}]", responses.join(",")))
+                }
             }
-            JsonVal::Object(_) => (200, self.handle_single_value(&val, params_source[0])),
+            JsonVal::Object(_) => {
+                let notification = is_jsonrpc_notification(&val);
+                let response = self.handle_single_value(&val, params_source[0]);
+                (200, if notification { String::new() } else { response })
+            }
             _ => (
                 200,
                 error_envelope("null", JSONRPC_INVALID_REQUEST, MSG_INVALID_REQUEST),
@@ -1309,6 +1319,15 @@ fn forward_bytes(value: &JsonVal) -> Result<Vec<u8>, ForwardBytesError<'_>> {
         JsonVal::Bool(b) => Err(ForwardBytesError::Argument(format!("boolean `{b}`"))),
         JsonVal::Object(_) => Err(ForwardBytesError::Argument("map".to_owned())),
     }
+}
+
+/// A structurally valid request without an `id` is a JSON-RPC 2.0
+/// notification. Invalid request objects still receive an error reply.
+fn is_jsonrpc_notification(req: &JsonVal) -> bool {
+    matches!(req, JsonVal::Object(_))
+        && req.get_field("id").is_none()
+        && req.get_field("jsonrpc").and_then(JsonVal::as_str) == Some("2.0")
+        && req.get_field("method").and_then(JsonVal::as_str).is_some()
 }
 
 fn error_envelope(id_json: &str, code: i32, message: &str) -> String {
