@@ -363,7 +363,7 @@ start	end	set	source	result	packets	node_record	compiled_record	harness	symbol
 0x3c348b0	0x3c34fca	A	this-packet	equal	RE-008-node115-staking-identity-batch-16	f3c2851e6d54ccca	f3c2851e6d54ccca	capture:RE-008-node115-staking-identity-batch-16	propose
 0x3c34fd0	0x3c35a0e	A	this-packet	padding	RE-008-node115-staking-identity-batch-20	0746a25ef0d50bb1	e6657a4fec924ef7	capture:RE-008-node115-staking-identity-batch-20	change_delegation
 0x3c35a10	0x3c35fdb	A	this-packet	equal	RE-008-node115-staking-identity-batch-15	fa5c1c89259bab40	fa5c1c89259bab40	capture:RE-008-node115-staking-identity-batch-15	jail_signer
-0x3c35fe0	0x3c36b95	A	this-packet	call-site-ranges	RE-008-node115-staking-identity-batch-21	03b1229256b5d94c	986e0f156b832781	capture:RE-008-node115-staking-identity-batch-21	expire
+0x3c35fe0	0x3c36b95	A	this-packet	equal	RE-008-node115-staking-identity-batch-21	03b1229256b5d94c	03b1229256b5d94c	capture:RE-008-node115-staking-identity-batch-21 take-may-unwind	expire
 0x3c36ba0	0x3c374dd	M	-	not-a-compared-complete-fde-window		3934a07692ee5502			
 0x3c374e0	0x3c377a2	M	this-packet	padding	RE-008-staking-restore-3c374e0	2db416b367128bb2	140bfbbc7e8c42b7	capture:RE-008-staking-restore-3c374e0	restore
 0x3c377b0	0x3c37ad7	A	this-packet	equal	RE-008-staking-guard-3c377b0	e7b61cdcfa34f600	e7b61cdcfa34f600	capture:RE-008-staking-guard-3c377b0	guard
