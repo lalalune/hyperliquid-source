@@ -63,6 +63,21 @@ class ConsensusTimerConversionTests(unittest.TestCase):
     def test_constructor_argument_is_the_location(self):
         self.mutate(0x4eca743, '488d0dae355d01', '488d0daf355d01')
 
+    def test_body_caller_export_and_capture_inputs_must_be_exact_bytes(self):
+        with self.assertRaisesRegex(ValueError, 'exact bytes'):
+            subject.check_body(bytearray(self.body))
+        with self.assertRaisesRegex(ValueError, 'exact bytes'):
+            subject.check_caller(bytearray(self.body), lambda va, count: (b'', 0))
+        with self.assertRaisesRegex(ValueError, 'exact bytes'):
+            subject.canonical_export(bytearray(b'x \n'))
+        with self.assertRaisesRegex(ValueError, 'exact bytes'):
+            subject.canonical_export(memoryview(b'x \n'))
+        for bad in (0, '', False):
+            with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                subject.produce(bad)
+        self.assertEqual(subject.canonical_export(b'a \r\nb'), b'a\nb\n')
+        self.assertEqual(len(subject.check_body(self.body)), 150)
+
     def test_truncated_body(self):
         with self.assertRaisesRegex(ValueError, 'Incomplete native decode'):
             subject.check_body(self.body[:-1])
