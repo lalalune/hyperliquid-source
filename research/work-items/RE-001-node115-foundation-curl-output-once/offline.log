@@ -1,0 +1,23 @@
+$ python3 research/work-items/RE-001-node115-foundation-curl-output-once/replay.py BUILD/oo2 BUILD/oo16 BUILD/oo1
+oo2 length 191 matches
+oo16 length 191 matches
+oo1 length 191 matches
+RE-001-node115-foundation-curl-output-once a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 3
+window 0x1535f10 0x1535fcf bytes 191 outside relocations 159 raw equal 161 relocation fields 8
+referenced functions 6 defined by the build 4 with the body of the compiled function 2
+  0x63f0a50 None _Unwind_Resume
+  0x635de30 None _rjem_sdallocx
+  0x15393c0 True drop_in_place::<Option<Cleanup<Temp>>>
+  0x1680cab True panic_in_cleanup
+  0x1536720 False read
+  0x1502b80 False remove_file_if_exists
+$ python3 research/work-items/RE-001-node115-foundation-curl-output-once/replay.py
+RE-001-node115-foundation-curl-output-once a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+window 0x1535f10 0x1535fcf bytes 191 outside relocations 159 raw equal 161 relocation fields 8
+referenced functions 6 defined by the build 4 with the body of the compiled function 2
+  0x63f0a50 None _Unwind_Resume
+  0x635de30 None _rjem_sdallocx
+  0x15393c0 True drop_in_place::<Option<Cleanup<Temp>>>
+  0x1680cab True panic_in_cleanup
+  0x1536720 False read
+  0x1502b80 False remove_file_if_exists
