@@ -493,5 +493,17 @@ class ExactOperandTest(unittest.TestCase):
         self.assertEqual(gate.route_model(5, 1, {2: 4})['flag'], 1)
 
 
+
+class Surrogate2315Test(unittest.TestCase):
+    def test_refuses_surrogate_text_2315(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the text itself.
+        from tools import re015_config_gate115 as _mod2315
+        for ok in (True, False):
+            with self.assertRaises(_mod2315.EvidenceError):
+                _mod2315.require(ok, '\ud800')
+        _mod2315.require(True, 'checked fact')
+
 if __name__ == '__main__':
     unittest.main()
