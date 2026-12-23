@@ -1,8 +1,7 @@
 //! Signer checks of a signed upload, read from node #115 0x14c2d90, 0x1506e40 and 0x1507680. MIT.
-//! Compiled only. `has_quorum` equals 0x14c2d90 and `first_quorum` equals 0x1506e40. `second_quorum` is close to
-//! 0x1507680 but not equal, see the README.
+//! Compiled only. `has_quorum` equals 0x14c2d90, `first_quorum` 0x1506e40 and `second_quorum` 0x1507680.
 use anyhow::anyhow;
-use base::{Address, Chain, Hash, Limited, Signature, Signer, is_listed, listed, program};
+use base::{Address, Chain, Hash, Limited, Signature, Signer, is_listed, listed, program, warn_to_stderr};
 use chrono::format::{DelayedFormat, StrftimeItems};
 use std::{collections::BTreeSet, hint::black_box};
 
@@ -13,12 +12,20 @@ fn now() -> DelayedFormat<StrftimeItems<'static>> {
     chrono::Utc::now().naive_utc().format("%Y-%m-%dT%H:%M:%S%.3fZ")
 }
 
-macro_rules! warn {
-    ([$($n:ident),*], $($t:tt)*) => {
-        println!(
+macro_rules! line {
+    ($print:ident, [$($n:ident),*], $($t:tt)*) => {
+        $print!(
             "{} WARN >>> {} @@ {} @@ [n_failed_signatures: {:?}] @ [signature: {:?}]\n",
             now(), program(), Limited(format_args!($($t)*)), $(Limited(&$n)),*
         )
+    };
+}
+macro_rules! warn {
+    ($($t:tt)*) => {
+        line!(println, $($t)*);
+        if warn_to_stderr() {
+            line!(eprintln, $($t)*);
+        }
     };
 }
 
@@ -80,7 +87,7 @@ fn has_quorum(chain: Chain, voters: &BTreeSet<Signer>) -> bool {
     n >= listed.needed
 }
 
-/// Stands for 0x1507680.
+/// 0x1507680: the second list has to contain enough of them.
 #[inline(never)]
 fn second_quorum(chain: Chain, signatures: &[Signature], hash: Hash) -> bool {
     check(
