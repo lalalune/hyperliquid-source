@@ -3,7 +3,7 @@
 - **Component**: `storage` (issue 3910); unwind records are tracked across components in issue 11364.
 - **Target**: Linux x86-64 `hl-node` #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - **Toolchain**: `rustc 1.95.0 (59807616e 2026-04-14)` on x86-64 Linux, through the build helpers of [unwind-sweep-w1](../RE-002-i11364-unwind-sweep-w1/README.md).
-- **Claim**: **partial**. 61 storage windows that had no unwind verdict in any committed ledger now have one: 54 `equal`, 7 `padding`. No byte window and no gate changes.
+- **Claim**: **partial**. 141 storage windows that had no unwind verdict in any committed ledger now have one: 134 `equal`, 7 `padding`. No byte window and no gate changes.
 - **Static only**: the #115 binary is parsed and never executed. Compiled objects are never linked or run.
 
 ## Question
@@ -25,18 +25,20 @@ verdict or get a better one.
 
 | Verdict | Windows | FDE bytes | LSDA bytes | First-party | Dependency-tagged |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `equal` | 54 | 3,664 | 2,102 | 11 | 43 (rust-core 22, rust-alloc 14, vendored 6, rust-std 1) |
-| `padding` (equal except end-of-object `DW_CFA_nop`) | 7 | 436 | 227 | 1 (`0x57c42d0`) | 6 |
+| `equal` | 134 | 9,352 | 4,961 | 37 | 97 (rust-core 50, rust-alloc 31, vendored 15, rust-std 1) |
+| `padding` (equal except end-of-object `DW_CFA_nop`) | 7 | 540 | 722 | 3 (`0x26990d0`, `0x44681e0`, `0x57c42d0`) | 4 |
 
-66 harnesses were attempted (48 standalone `.rs`, 18 Cargo crates; `harnesses.tsv`). The first-party equal
-windows are `0x14ceac0` with its copies `0x3ef37b0`, `0x430a2b0`, `0x4671640`, plus `0x16961b0`, `0x3d48680`,
-`0x3d4c6a0`, `0x57c4420`, `0x57c4620`, `0x57c4710` and `0x57c4870`.
+99 harnesses were attempted in two passes (48 standalone `.rs` and 51 Cargo crates, 56 of them yielding functions;
+`harnesses.tsv`). The 40 first-party windows with a verdict cover 22,099 code bytes. The second pass points windows
+that [relocations-wave4](../RE-009-i3910-storage-relocations-wave4/README.md) re-placed at the packet named as their
+upstream source in its `inputs.json`, and exact-copy windows at the packet of the window their label names
+(`upstream_owners` in `verify.py`); this only chooses which harnesses to build, the binding rule is unchanged.
 
 ## Observations, inferences, unknowns
 
-- Observation: after the sweep 206 storage windows still have no `equal` verdict. 76 belong to
-  [relocations-wave4](../RE-009-i3910-storage-relocations-wave4/README.md), 15 to wave2 and 27 to
-  exact-copy registration. Those packets hold placed bodies, not compilable harnesses, so this sweep cannot bind them.
+- Observation: after both passes 126 storage windows still have no `equal` verdict (`offline.log`, `--open`).
+  The largest owners are snapshot-drops-wave2 (12), archive-cleanup (9), a-snapshot-vectors (8),
+  checkpoint-set-debug (7) and relocations-wave2 (7, placed bodies with no pinned upstream source).
 - Inference: the remaining first-party windows need their own rebuild recipes (custom `rustc` flags or patched
   sources) to run through `tools/unwind_compare_115.py`. The generic sweep sets `RUSTFLAGS`, which overrides packet
   `.cargo/config` flags, so those builds do not bind. That gives no false positives, only missing bindings.
@@ -52,4 +54,4 @@ UNWIND_SWEEP_WORK=/path/to/scratch python3 -B $P/verify.py --report
 python3 tools/run_tests.py --only tests/test_unwind_sweep_storage_3910_115.py
 ```
 
-`verify.py` without options rechecks the 61 rows and 6 negative controls without a compiler.
+`verify.py` without options rechecks the 141 rows and 6 negative controls without a compiler.
