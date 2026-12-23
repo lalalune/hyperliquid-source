@@ -122,6 +122,17 @@ class LogicError(Exception):
     pass
 
 
+def _exact_text(value, name):
+    # A ticker/class name is UTF-8 text: a lone surrogate
+    # spelling can never be written out as a map key or log
+    # line, so it refuses instead of being stored/returned.
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("%s must be exact UTF-8 text" % name)
+    return value
+
+
 def _exact(value, name):
     # A native qword field: bool/float spellings never alias.
     if type(value) is not int:
@@ -211,6 +222,8 @@ def fill_ticker_map(out, tickers, shards, shard_bits, trace=None):
             raise ValueError("ticker entry must be an exact pair")
         if entry[1] is not None and type(entry[1]) is not str:
             raise ValueError("ticker name must be an exact string")
+        if entry[1] is not None:
+            _exact_text(entry[1], "ticker name")
     if trace is None:
         trace = []
     # Sum (and thereby validate) every ticker before clearing the
@@ -244,7 +257,8 @@ def ticker_map_items(mapping):
     for name, count in mapping.items():
         if type(name) is not str:
             raise ValueError("ticker name must be an exact string")
-        items.append((name, _exact(count, "ticker count")))
+        items.append((_exact_text(name, "ticker name"),
+                      _exact(count, "ticker count")))
     return sorted(items)
 
 
@@ -268,4 +282,4 @@ def override_slots(class_name):
     list of offsets."""
     if type(class_name) is not str:
         raise ValueError("class_name must be an exact string")
-    return sorted(DB_OVERRIDES[class_name])
+    return sorted(DB_OVERRIDES[_exact_text(class_name, "class_name")])
