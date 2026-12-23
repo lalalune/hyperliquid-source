@@ -34,7 +34,8 @@ from byte_progress import load_registry  # noqa: E402
 
 FRAMES = ('RE-001-node115-residual-spot-product/comparison.json', 'RE-010-node115-cancel-oid-conversion/census.json',
           'RE-010-node115-evm-action-product/census.json', 'RE-010-node115-liquidation-drop/census.json',
-          'RE-010-node115-recording-endpoints/census.json', 'RE-010-node115-link-admission-pair/census.json')
+          'RE-010-node115-recording-endpoints/census.json', 'RE-010-node115-link-admission-pair/census.json',
+          'RE-010-node115-router-cleanup-ranges/frames.json', 'RE-010-node115-dispatch-handler-frames/frames.json')
 RANK = {'equal': 0, 'padding': 1}
 
 
@@ -66,6 +67,15 @@ def sources():
     wrap = 'RE-010-node115-wrapper-unwind'
     for r in json.loads((ITEMS / wrap / 'frames.json').read_text())['rows']:
         put(int(r['va'], 16), None, r['result'], wrap)
+    # In the single-predicate link this frame has four extra CFA nops. The
+    # four-predicate link checks the entire record against the same target.
+    joint = 'RE-010-i3924-range-endpoints'
+    data = json.loads((ITEMS / joint / 'joint.json').read_text())
+    unwind.require(data['target'] == unwind.SHA256, 'range endpoint target')
+    endpoint, = [r for r in data['functions'] if r['start'] == 0x4200d90]
+    unwind.require(endpoint['frame'] == 'equal' and endpoint['cfa'][0] == endpoint['cfa'][1]
+                   and len(bytes.fromhex(endpoint['native'])) == 249, 'joint range endpoint')
+    put(endpoint['start'], endpoint['start'] + 249, 'equal', joint)
     for name in FRAMES:
         for r in frame_pairs(json.loads((ITEMS / name).read_text())):
             put(r[0], None, r[1], name.split('/')[0])
