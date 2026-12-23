@@ -773,3 +773,59 @@ pub fn decode_parent_certificate(
     let entries = rows.into_iter().map(|row| (row.address, row.tail)).collect();
     Ok((prefix, CertificateMap::from_ordered(entries)))
 }
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct TimedTail {
+    pub word: u64,
+    pub tail: CertificateTail,
+}
+
+type TimedRow = ([u8; 20], TimedTail);
+const _: () = assert!(core::mem::size_of::<TimedRow>() == 104);
+
+/// 0x2935960 inserts a compact u64 between the address and the shared tail.
+#[inline(never)]
+fn decode_timed_row(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<TimedRow, DecodeError> {
+    let address = decode_row_address(decoder)?;
+    let word = u64::decode(decoder)?;
+    let tail = decode_row_tail(decoder)?;
+    Ok((address, TimedTail { word, tail }))
+}
+
+#[inline(never)]
+fn compact_timed_rows(rows: &mut Vec<TimedRow>) {
+    rows.dedup_by(|later, earlier| {
+        if later.0 == earlier.0 {
+            core::mem::swap(later, earlier);
+            true
+        } else {
+            false
+        }
+    });
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct DecodedParent {
+    pub prefix: ParentPrefix,
+    pub certificate: CertificateMap<CertificateTail>,
+    /// Absent for direct parents. An empty timeout vector is still present.
+    pub timed: Option<CertificateMap<TimedTail>>,
+}
+
+/// Consume through the parent body without touching the next header field.
+pub fn decode_through_parent(
+    decoder: &mut DecoderImpl<SliceReader<'_>, Configuration>,
+) -> Result<DecodedParent, DecodeError> {
+    let (prefix, certificate) = decode_parent_certificate(decoder)?;
+    let timed = if prefix.timeout_word.is_some() {
+        let mut rows = decode_vec_with(decoder, decode_timed_row)?;
+        rows.sort_by(|a, b| a.0.cmp(&b.0));
+        compact_timed_rows(&mut rows);
+        Some(CertificateMap::from_ordered(rows))
+    } else {
+        None
+    };
+    Ok(DecodedParent { prefix, certificate, timed })
+}
