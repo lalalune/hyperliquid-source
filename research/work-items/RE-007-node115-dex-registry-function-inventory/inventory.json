@@ -35,8 +35,8 @@
     721
    ],
    "registered:dex-registry": [
-    581,
-    694828
+    582,
+    695533
    ],
    "registered:dex-registry/dependency": [
     134,
@@ -91,16 +91,16 @@
     2468
    ],
    "registry": [
-    4,
-    34671
+    10,
+    41852
    ]
   },
-  "registered_first_party": 581,
-  "open_registry": 4,
+  "registered_first_party": 582,
+  "open_registry": 10,
   "undecided": 0,
   "total_function_windows": [
-   585,
-   585
+   592,
+   592
   ]
  },
  "rows": [
@@ -2119,6 +2119,13 @@
    "decision": "callers:exchange",
    "why": "callers 0x2a88af0 0x2bdf8f0 0x2c38bc0",
    "owners": "lead:inlined-location"
+  },
+  {
+   "start": 44598144,
+   "end": 44598849,
+   "decision": "registered:dex-registry",
+   "why": "pdi user refresh: inner update (0x2a83ef0), then if the id is in the L1Map<u64> ",
+   "owners": "unknown:none"
   },
   {
    "start": 44598864,
@@ -4865,6 +4872,13 @@
    "owners": "proved:registered-component"
   },
   {
+   "start": 71736800,
+   "end": 71739481,
+   "decision": "registry",
+   "why": "indirect-slot op (RE-007-i3920-dex-ownership-review): perp DEX creation: DEX limit, collateral and duplicate-name checks",
+   "owners": "unknown:none"
+  },
+  {
    "start": 71739488,
    "end": 71739602,
    "decision": "registered:dex-registry",
@@ -4982,6 +4996,13 @@
    "decision": "registered:dex-registry",
    "why": "PerpDex asset setting writer: IndexMap<u64, setting> entry at +0x3c0, removes de",
    "owners": "lead:library-location"
+  },
+  {
+   "start": 71879376,
+   "end": 71880010,
+   "decision": "registry",
+   "why": "indirect-slot op (RE-007-i3920-dex-ownership-review): sub-deployer row apply step (calls the change loop 0x469e2e0 at 0x448cb46)",
+   "owners": "unknown:none"
   },
   {
    "start": 71880848,
@@ -5537,6 +5558,13 @@
    "owners": "lead:inlined-location"
   },
   {
+   "start": 72520864,
+   "end": 72521124,
+   "decision": "registry",
+   "why": "indirect-slot op (RE-007-i3920-dex-ownership-review): reserve admission check (Main-row refusal, exhausted reserve)",
+   "owners": "unknown:none"
+  },
+  {
    "start": 72691056,
    "end": 72691849,
    "decision": "registered:dex-registry/dependency",
@@ -5661,6 +5689,13 @@
    "decision": "registered:dex-registry",
    "why": "HIP-3 explicit sub-deployer selector and address membership (0x469e170)",
    "owners": "lead:registered-claim"
+  },
+  {
+   "start": 74048224,
+   "end": 74050420,
+   "decision": "registry",
+   "why": "indirect-slot op (RE-007-i3920-dex-ownership-review): sub-deployer change loop: deployer, repeat and limit checks",
+   "owners": "lead:library-location"
   },
   {
    "start": 74117088,
@@ -7474,6 +7509,20 @@
    "decision": "callers:exchange",
    "why": "callers 0x54a9c70 0x5588f30 0x558b2e0",
    "owners": "lead:inlined-location"
+  },
+  {
+   "start": 89686944,
+   "end": 89687649,
+   "decision": "registry",
+   "why": "copy of registered window 0x2a88380 (masked bytes, registry names and lea str bytes equal)",
+   "owners": "unknown:none"
+  },
+  {
+   "start": 89687664,
+   "end": 89688369,
+   "decision": "registry",
+   "why": "copy of registered window 0x2a88380 (masked bytes, registry names and lea str bytes equal)",
+   "owners": "unknown:none"
   },
   {
    "start": 89688384,
