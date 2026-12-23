@@ -290,9 +290,53 @@ fn tagged(reader: &mut Reader<'_>, rows: &[&[u8]], variant: u64) -> Option<Reduc
     Some(value)
 }
 
+// 0x450eda0 walks a native set. Within each record 0x3b69e10
+// visits one word and two addresses in that order.
+fn record_sets(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
+    let mut counts = Stream::new();
+    let mut records = Vec::new();
+    for row in rows {
+        let entries = Collection::ActionRecords.rows(reader, row)?;
+        let mut seen = BTreeSet::new();
+        for (record, _) in entries {
+            if !seen.insert(record) {
+                return None;
+            }
+            records.push(record);
+        }
+        counts.append(&row[16..24]);
+    }
+    let values =
+        (!records.is_empty()).then(|| group(columns(&records, [(0, 8), (8, 20), (28, 20)])));
+    let set = group([values, counts.finish()]);
+    let [word] = columns(rows, [(24, 8)]);
+    Some(group([Some(set), word]))
+}
+
+// 0x153e250 hashes the stored fields. Seven bytes of tail padding
+// in each 72-byte record do not enter the streams.
+fn signatures(rows: &[&[u8]], at: usize) -> ReductionNode {
+    group(columns(rows, [(at, 32), (at + 32, 32), (at + 64, 1)]))
+}
+
 fn payload(reader: &mut Reader<'_>, variant: u64, rows: &[&[u8]]) -> Option<ReductionNode> {
     let value = match variant {
         0 | 5 | 64 | 72 => ReductionNode::Nested(vec![]),
+        16 => {
+            let [raw, wide, address, word] =
+                columns(rows, [(64, 32), (0, 64), (176, 20), (168, 8)]);
+            group([raw, wide, address, Some(signatures(rows, 96)), word])
+        }
+        30 => group([Some(record_sets(reader, rows)?), Some(signatures(rows, 32))]),
+        41 => {
+            let [first, second, value, word] = columns(rows, [(88, 20), (108, 20), (0, 8), (8, 8)]);
+            group([first, second, value, word, Some(signatures(rows, 16))])
+        }
+        46 => group([Some(record_sets(reader, rows)?)]),
+        86 | 87 => {
+            let [word, raw] = columns(rows, [(32, 8), (0, 32)]);
+            group([word, raw, Some(signatures(rows, 40))])
+        }
         20 => {
             let values = rows
                 .iter()

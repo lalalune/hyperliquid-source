@@ -3254,11 +3254,16 @@ fn delayed_actions_mix_supported_variants_without_renumbering_or_reordering_tags
         0, 1, 5, 6, 7, 8, 11, 15, 19, 22, 26, 29, 31, 32, 33, 34, 38, 40, 42, 44, 47, 48, 49, 51,
         53, 54, 55, 57, 58, 61, 62, 63, 64, 69, 70, 72, 73, 74, 76, 80, 81, 82, 85, 88,
     ];
-    // Other actions with independent positive collector fixtures.
     let supported = [
         0, 1, 5, 6, 7, 8, 11, 15, 19, 22, 23, 26, 29, 31, 32, 33, 34, 38, 40, 42, 43, 44, 45, 47,
         48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 60, 61, 62, 63, 64, 66, 67, 69, 70, 71, 72, 73, 74,
         76, 77, 78, 80, 81, 82, 83, 85, 88,
+    ];
+    // Other actions with independent positive collector fixtures.
+    let supported = [
+        0, 1, 5, 6, 7, 8, 11, 15, 16, 19, 22, 23, 26, 29, 30, 31, 32, 33, 34, 38, 40, 41, 42, 43,
+        44, 45, 46, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 60, 61, 62, 63, 64, 66, 67, 69, 70,
+        71, 72, 73, 74, 76, 77, 78, 80, 81, 82, 83, 85, 86, 87, 88,
     ];
     for raw in (0x86..0x86 + 92)
         .filter(|n| !tags.contains(&(n - 0x86)) && !supported.contains(&(n - 0x86)))
