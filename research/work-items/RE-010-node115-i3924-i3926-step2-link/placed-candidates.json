@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Complete FDE and STT_FUNC. 9 compiler fields placed with three bodies withheld. Conditional on helper roles and comparison bases.",
+      "component": "action-dispatch",
+      "end": 81648263,
+      "evidence": "research/work-items/RE-010-node115-i3924-i3926-step2-link/records.json",
+      "id": "node115-i3924-display-hybrid-remove-4ddd750",
+      "label": "L1Map::remove for display names, 20-byte key and String (0x4ddd750)",
+      "prior_candidate": {
+        "boundary_basis": "Complete FDE and rustc STT_FUNC, timed and recording display-name callers",
+        "component": "action-dispatch",
+        "end": 81648263,
+        "evidence": "research/work-items/RE-010-node115-i3924-step2-a/records.json",
+        "id": "node115-i3924-display-hybrid-remove-4ddd750",
+        "label": "L1Map::remove for display names, 20-byte key and String (0x4ddd750)",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-i3924-step2-a/records.json",
+          "pointer": [
+            "functions",
+            "0x4ddd750",
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "db38879cb4d15a937802687bc87c3361e6fdca1593097d6ca64dbfb6e13fa861",
+          "encoding": "hex",
+          "length": 823,
+          "offset": 0,
+          "path": "research/work-items/RE-010-node115-i3924-i3926-step2-link/hybrid.hex"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 81647440,
+        "target": "node115",
+        "target_body_sha256": "8d6f2c4c3b44741bcd30c87b28f36841a64f89d0177cfdc8e831dc027a32b6da"
+      },
+      "relocations": null,
+      "source": {
+        "body_sha256": "8d6f2c4c3b44741bcd30c87b28f36841a64f89d0177cfdc8e831dc027a32b6da",
+        "encoding": "binary",
+        "length": 823,
+        "offset": 0,
+        "path": "research/work-items/RE-010-node115-i3924-i3926-step2-link/placed.bin"
+      },
+      "source_kind": "Rust 1.95.0 object placed using disjoint FDE witnesses and ELF imports",
+      "start": 81647440,
+      "target": "node115",
+      "target_body_sha256": "8d6f2c4c3b44741bcd30c87b28f36841a64f89d0177cfdc8e831dc027a32b6da"
+    },
+    {
+      "boundary_basis": "Complete FDE and STT_FUNC. 10 compiler fields placed with three bodies withheld. Conditional on helper roles and comparison bases.",
+      "component": "action-dispatch",
+      "dependency": "rust-alloc",
+      "end": 85818405,
+      "evidence": "research/work-items/RE-010-node115-i3924-i3926-step2-link/records.json",
+      "id": "node115-i3924-display-tree-remove-51d7a30",
+      "label": "BTreeMap::remove for the 20-byte key and owned display-name value (0x51d7a30)",
+      "prior_candidate": {
+        "boundary_basis": "Full .eh_frame FDE and rustc 1.95.0 STT_FUNC, direct call from 0x4ddd789, 10 checked RELA fields, same-build remove_kv_tracking and remove_leaf_kv",
+        "component": "action-dispatch",
+        "dependency": "rust-alloc",
+        "end": 85818405,
+        "evidence": "research/work-items/RE-010-node115-i3924-step2-a/records.json",
+        "id": "node115-i3924-display-tree-remove-51d7a30",
+        "label": "BTreeMap::remove for the 20-byte key and owned display-name value (0x51d7a30)",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-i3924-step2-a/records.json",
+          "pointer": [
+            "functions",
+            "0x51d7a30",
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "965e7c5d58120e5211766375bdf5d0951e737eaa7a169d5830fb957fe3bbf418",
+          "encoding": "hex",
+          "length": 501,
+          "offset": 0,
+          "path": "research/work-items/RE-010-node115-i3924-step2-a/remove.hex"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "start": 85817904,
+        "target": "node115",
+        "target_body_sha256": "0088be6885e0c724b9426e09e51f2a0e4a46cdaaf2dc1369281f7b0da9f8d3de"
+      },
+      "relocations": null,
+      "source": {
+        "body_sha256": "0088be6885e0c724b9426e09e51f2a0e4a46cdaaf2dc1369281f7b0da9f8d3de",
+        "encoding": "binary",
+        "length": 501,
+        "offset": 823,
+        "path": "research/work-items/RE-010-node115-i3924-i3926-step2-link/placed.bin"
+      },
+      "source_kind": "Rust 1.95.0 object placed using disjoint FDE witnesses and ELF imports",
+      "start": 85817904,
+      "target": "node115",
+      "target_body_sha256": "0088be6885e0c724b9426e09e51f2a0e4a46cdaaf2dc1369281f7b0da9f8d3de"
+    },
+    {
+      "boundary_basis": "Complete FDE and STT_FUNC. 17 compiler fields placed with three bodies withheld. Conditional on helper roles and comparison bases.",
+      "component": "consensus",
+      "dependency": "rust-alloc",
+      "end": 94949179,
+      "evidence": "research/work-items/RE-010-node115-i3924-i3926-step2-link/records.json",
+      "id": "node115-re008-watch-arc-5a8cdb0",
+      "label": "Arc::drop_slow for 0x708-byte allocation shared by startup futures and override watcher (layout representative)",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE and whole Rust STT_FUNC, matching placed frame and raw LSDA",
+        "component": "consensus",
+        "dependency": "rust-alloc",
+        "end": 94949179,
+        "evidence": "research/work-items/RE-008-node115-i3926-step2-a/records.json",
+        "id": "node115-re008-watch-arc-5a8cdb0",
+        "label": "Arc::drop_slow for 0x708-byte allocation shared by startup futures and override watcher (layout representative)",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-i3926-step2-a/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "5559a25fa17435017f4b78aea33b79aa524d5a1376c94c9f83145bad8340c108",
+          "encoding": "binary",
+          "length": 395,
+          "offset": 0,
+          "path": "research/work-items/RE-008-node115-i3926-step2-a/body.bin"
+        },
+        "source_kind": "Rust 1.95.0 alloc monomorphization with opaque registry, observer and writer releases",
+        "start": 94948784,
+        "target": "node115",
+        "target_body_sha256": "df9d6bc16ec87c7b137b1c4b07e0309e05a755f232408455cbb72223ad470b5f"
+      },
+      "relocations": null,
+      "source": {
+        "body_sha256": "df9d6bc16ec87c7b137b1c4b07e0309e05a755f232408455cbb72223ad470b5f",
+        "encoding": "binary",
+        "length": 395,
+        "offset": 1324,
+        "path": "research/work-items/RE-010-node115-i3924-i3926-step2-link/placed.bin"
+      },
+      "source_kind": "Rust 1.95.0 object placed using disjoint FDE witnesses and ELF imports",
+      "start": 94948784,
+      "target": "node115",
+      "target_body_sha256": "df9d6bc16ec87c7b137b1c4b07e0309e05a755f232408455cbb72223ad470b5f"
+    }
+  ]
+}
