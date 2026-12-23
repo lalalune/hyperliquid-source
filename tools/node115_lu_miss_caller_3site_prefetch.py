@@ -526,6 +526,8 @@ def _collect_ranges(obj, out, skipped):
                 # Some pinned prior packets list bare window names or range
                 # strings here; a name carries no range.
                 strings_only = all(type(e) is str for e in items)
+                if all(type(e) is int for e in items):
+                    continue  # a tally by category
                 for e in items:
                     if strings_only and ".." not in e:
                         continue
@@ -539,7 +541,8 @@ def _collect_ranges(obj, out, skipped):
                         skipped.append((k, "not-a-record"))
                         continue
                     for rk in ("range", "fde_range", "address_range"):
-                        if rk in e:
+                        # An integer here is an FDE size, not a range claim.
+                        if rk in e and type(e[rk]) is not int:
                             try:
                                 out.append(parse_range(e[rk]))
                             except ValueError:
