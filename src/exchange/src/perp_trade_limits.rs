@@ -325,7 +325,9 @@ impl AccountRisk<'_> {
         };
         let (value, required) = self.cross(mode, &MarginTableStore::new())?;
         let value = value.saturating_add(self.order.extra_balance.unwrap_or_default());
-        if value < 0 {
+        // An isolated position's excess equity (added below) can fund a
+        // trade even when the cross account value alone is negative.
+        if value < 0 && !pos.is_isolated {
             return Ok(0.);
         }
         let available = value - required;
@@ -346,6 +348,20 @@ impl AccountRisk<'_> {
         let diff = if ask { -diff } else { diff };
         let cost = price / f64::from(pos.leverage) - diff.min(0.);
         if pos.szi == 0 || (pos.szi > 0) != ask {
+            // `available` is cross-only: cross positions contribute their
+            // equity minus required margin to it, but an isolated position
+            // is skipped by `cross`, so add its excess equity the same way.
+            // The closing branch below already credits the full isolated
+            // equity via `release`; without this, excess isolated margin
+            // could fund a reversal but not an increase of the position.
+            let available = if pos.is_isolated {
+                let required_isolated = mark.unsigned_abs() / u64::from(pos.leverage);
+                let excess = isolated_balance
+                    .saturating_sub(i64::try_from(required_isolated).unwrap_or(i64::MAX));
+                available.saturating_add(excess)
+            } else {
+                available
+            };
             return Ok(ratio(available, cost));
         }
         let release = if pos.is_isolated {
