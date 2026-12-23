@@ -114,3 +114,88 @@ section: linked-elsewhere rows (linked.tsv): call site, its caller and class, cr
 0x5b9fda0 linked-elsewhere site 0x4d5458a e812b8e400 in 0x4d54540 registered alloc dependency:rust-alloc RE-008-node115-state-row-order _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hc5ff451cde84cf86E
 section: linked-elsewhere negative case: a probe-only crate name with no <crate>/src/ path in the image
 0x57e22a0 messages rejected: linked.tsv row 0x57e22a0 does not hold
+
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --write   (snapshot 2026-12-23 ~11:00 UTC, main 1f0bc1d972)
+base-instance 8 7815
+caller-only 62 50572
+callers-elsewhere 17 11882
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 59 39471
+lead-library 20 32085
+library-instance 32 44382
+linked-elsewhere 3 2918
+other-source 15 93327
+owner-table 3 1690
+pool-literal 2 5726
+registered 720 319901
+source-path 28 161255
+type-strings 1 10812
+functions 973 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/total.py --write   (catalogue byte-coverage.json of main 1f0bc1d972)
+emulated-entry 1 3397 compared 0 raw 0
+not-counted base-instance 8 7815 compared 0 raw 0
+not-counted caller-only 11 8989 compared 0 raw 0
+not-counted callers-elsewhere 17 11882 compared 0 raw 0
+not-counted inlined-into-other 2 32736 compared 0 raw 0
+not-counted lead 59 39471 compared 0 raw 0
+not-counted lead-library 20 32085 compared 0 raw 0
+not-counted library-instance 32 44382 compared 0 raw 0
+not-counted linked-elsewhere 3 2918 compared 0 raw 0
+not-counted other-source 15 93327 compared 0 raw 0
+not-counted owner-table 3 1690 compared 0 raw 0
+pool-literal 2 5726 compared 0 raw 0
+private-callee 51 41583 compared 0 raw 0
+registered 720 319901 compared 716 raw 179
+source-path 28 161255 compared 0 raw 0
+type-strings 1 10812 compared 0 raw 0
+counted 803 542674 compared 716 raw 179 normalized 537
+summary matches
+control foreign caller rejected
+
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --self-test
+base-instance 8 7815
+caller-only 62 50572
+callers-elsewhere 17 11882
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 59 39471
+lead-library 20 32085
+library-instance 32 44382
+linked-elsewhere 3 2918
+other-source 15 93327
+owner-table 3 1690
+pool-literal 2 5726
+registered 720 319901
+source-path 28 161255
+type-strings 1 10812
+functions 973 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+variant names ConsensusError 0x25fbb90 46/46 registered callers 0x25ed1c0,0x25eeb10,0x2e21840
+variant names ConsensusError fields 0x25fbb90 15/19 registered callers 0x25ed1c0,0x25eeb10,0x2e21840
+variant names ConsensusError 0x2e30d40 46/46 registered callers 0x2e1b6b0
+variant names ConsensusError fields 0x2e30d40 19/19 registered callers 0x2e1b6b0
+variant names ConsensusError fields 0x595f650 5/19 registered callers 0x4febca0,0x5105730
+variant names ConsensusError 0x5a2c270 46/46 registered callers 0x564a710,0x5a8a880
+variant names ConsensusError fields 0x5a2c270 19/19 registered callers 0x564a710,0x5a8a880
+variant names ConsensusError 0x5a72eb0 46/46 type-strings callers 0x59f6ce0
+variant names ConsensusError fields 0x5a72eb0 15/19 type-strings callers 0x59f6ce0
+variant names ConsensusError 0x5a758f0 13/46 registered callers 0x5106050
+variant names ConsensusError fields 0x5a758f0 19/19 registered callers 0x5106050
+generic 0x14c37f0 callers 96 undecided rows 0 registered elsewhere 20 registered consensus 0
+control dropped window rejected
+control window registered elsewhere rejected
+control caller outside consensus rejected
+control generic helper withheld rejected
+control variant names withheld rejected
+control consensus caller of inlined row rejected
+control lead caller unregistered rejected
+control owner table withheld rejected
+control emulation list withheld rejected
+control linked table withheld rejected
+control pool literals withheld rejected
+exit 0

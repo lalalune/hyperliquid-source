@@ -1,0 +1,482 @@
+{
+  "schema_version": 1,
+  "packet_id": "RE-002-i11389-partial-drops-and-u8-de",
+  "issues": [
+    11389,
+    11390
+  ],
+  "target": {
+    "name": "node115",
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "toolchain": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "target_triple": "x86_64-unknown-linux-gnu",
+    "profile": "release (opt-level=3, overflow-checks=true, lto=thin, codegen-units=16)",
+    "rustflags": "-C save-temps -C symbol-mangling-version=v0"
+  },
+  "bodies_bin": {
+    "path": "research/work-items/RE-002-i11389-partial-drops-and-u8-de/bodies.bin",
+    "bytes": 495,
+    "sha256": "b1f0905322e74d15fbbd67fd46b914b41335a91d0282b2363bd88aacf3305c27",
+    "two_build_identical": true
+  },
+  "records": [
+    {
+      "id": "node115-i3929-hse2-29e9a40",
+      "role": "drop_arclike_vec_224",
+      "component": "info-api",
+      "dependency": "rust-core",
+      "label": "core (rustc 1.95.0) drop_in_place::<ArcInner<Vec<E224>>> with 224-byte (0xe0) element layout and out-of-line <Vec<E224> as Drop>::drop (caller 0x2a59830 validatorL1Votes; layout-equivalent element stand-in) (0x29e9a40)",
+      "start": 43948608,
+      "end": 43948704,
+      "bytes": 96,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs4vG9hCDcxqp_26i11389_partial_drops_u8_de10ArcLike224EBI_",
+      "source_offset": 0,
+      "source_body_sha256": "c1447da0683ee02cca92884a771c610daabe25d56f00e21db89ea0db58322204",
+      "target_body_sha256": "c0078fe73b18f7dc5f240f5aaa44d3efa894f2fc03b09e6551f3e3fd2af60f7d",
+      "comparison": {
+        "bytes": 96,
+        "raw_equal_bytes": 80,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 80,
+        "equal_non_relocation_bytes": 80,
+        "raw_equal": false,
+        "relocation_qualified": true
+      },
+      "replaces": {
+        "id": "node115-i3929-hse2-29e9a40",
+        "label": "revm_context_interface unmatched same-extent candidate: _ZN4core3ptr99drop_in_place$LT$revm_context_interface..local..FrameStack$LT$revm_handler..frame.",
+        "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+        "source_body_sha256": "abe1042ae99734f0a14083ce2f45edf6eba4ebad5364806937f836e5e23f7056",
+        "non_relocation_differences": 4,
+        "raw_equal_bytes": 76
+      },
+      "relocations": [
+        {
+          "offset": 16,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 48,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_destinations": [
+        {
+          "offset": 16,
+          "kind": 4,
+          "callee": "_RNvXso_NtCslNYArtu3iFV_5alloc3vecINtB5_3VecNtCs4vG9hCDcxqp_26i11389_partial_drops_u8_de7Elem224ENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropBH_",
+          "resolved_va": "0x2324ec0",
+          "section": ".text",
+          "target_va": "0x2324ec0",
+          "target_is_fde_or_plt": true
+        },
+        {
+          "offset": 48,
+          "kind": 9,
+          "callee": "_rjem_sdallocx",
+          "resolved_va": "0x64df4a0",
+          "section": ".got",
+          "got_slot": "0x64df4a0",
+          "rela_dyn_type": 8,
+          "target_va": "0x635de30",
+          "target_section": ".text",
+          "target_is_fde": true
+        },
+        {
+          "offset": 84,
+          "kind": 9,
+          "callee": "_rjem_sdallocx",
+          "resolved_va": "0x64df4a0",
+          "section": ".got",
+          "got_slot": "0x64df4a0",
+          "rela_dyn_type": 8,
+          "target_va": "0x635de30",
+          "target_section": ".text",
+          "target_is_fde": true
+        },
+        {
+          "offset": 92,
+          "kind": 4,
+          "callee": "_Unwind_Resume",
+          "resolved_va": "0x63f0a50",
+          "section": ".plt",
+          "target_va": "0x63f0a50",
+          "target_is_fde_or_plt": true
+        }
+      ],
+      "registry_action": "updated"
+    },
+    {
+      "id": "node115-i3929-hse2-29e9260",
+      "role": "drop_arclike_vec_64",
+      "component": "info-api",
+      "dependency": "rust-core",
+      "label": "core (rustc 1.95.0) drop_in_place::<ArcInner<Vec<E64>>> with 64-byte (0x40) element layout and out-of-line element drop 0x230dec0 (caller 0x2a36bc0 allPerpMetas; layout-equivalent element stand-in) (0x29e9260)",
+      "start": 43946592,
+      "end": 43946765,
+      "bytes": 173,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs4vG9hCDcxqp_26i11389_partial_drops_u8_de9ArcLike64EBI_",
+      "source_offset": 96,
+      "source_body_sha256": "2e75169f5b375d578176fcdccef8d760f8e14dc53940bbd61a7df8a6adee3be2",
+      "target_body_sha256": "d1b194e16c1bbbf7a73dc0d28466745c9286acb4a055dd2b98cc9fc769dd3d61",
+      "comparison": {
+        "bytes": 173,
+        "raw_equal_bytes": 149,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 149,
+        "equal_non_relocation_bytes": 149,
+        "raw_equal": false,
+        "relocation_qualified": true
+      },
+      "replaces": {
+        "id": "node115-i3929-hse2-29e9260",
+        "label": "tokio unmatched same-extent candidate: _ZN4core3ptr166drop_in_place$LT$tokio..loom..std..parking_lot..Mutex$LT$alloc..vec..Vec$LT$alloc",
+        "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+        "source_body_sha256": "acf8857be910c0208eead69915255214525edea550d6b484ec6854ddc3f65911",
+        "non_relocation_differences": 8,
+        "raw_equal_bytes": 141
+      },
+      "relocations": [
+        {
+          "offset": 46,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 89,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 126,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 155,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 163,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_destinations": [
+        {
+          "offset": 46,
+          "kind": 4,
+          "callee": "_RNvXCs4vG9hCDcxqp_26i11389_partial_drops_u8_deNtB2_6Elem64NtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4drop",
+          "resolved_va": "0x230dec0",
+          "section": ".text",
+          "target_va": "0x230dec0",
+          "target_is_fde_or_plt": true
+        },
+        {
+          "offset": 89,
+          "kind": 9,
+          "callee": "_rjem_sdallocx",
+          "resolved_va": "0x64df4a0",
+          "section": ".got",
+          "got_slot": "0x64df4a0",
+          "rela_dyn_type": 8,
+          "target_va": "0x635de30",
+          "target_section": ".text",
+          "target_is_fde": true
+        },
+        {
+          "offset": 126,
+          "kind": 4,
+          "callee": "_RNvXCs4vG9hCDcxqp_26i11389_partial_drops_u8_deNtB2_6Elem64NtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4drop",
+          "resolved_va": "0x230dec0",
+          "section": ".text",
+          "target_va": "0x230dec0",
+          "target_is_fde_or_plt": true
+        },
+        {
+          "offset": 155,
+          "kind": 9,
+          "callee": "_rjem_sdallocx",
+          "resolved_va": "0x64df4a0",
+          "section": ".got",
+          "got_slot": "0x64df4a0",
+          "rela_dyn_type": 8,
+          "target_va": "0x635de30",
+          "target_section": ".text",
+          "target_is_fde": true
+        },
+        {
+          "offset": 163,
+          "kind": 4,
+          "callee": "_Unwind_Resume",
+          "resolved_va": "0x63f0a50",
+          "section": ".plt",
+          "target_va": "0x63f0a50",
+          "target_is_fde_or_plt": true
+        },
+        {
+          "offset": 169,
+          "kind": 9,
+          "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "resolved_va": "0x64df4c0",
+          "section": ".got",
+          "got_slot": "0x64df4c0",
+          "rela_dyn_type": 8,
+          "target_va": "0x1680cab",
+          "target_section": ".text",
+          "target_is_fde": true
+        }
+      ],
+      "registry_action": "updated"
+    },
+    {
+      "id": "node115-i3929-hse2-36e0eb0",
+      "role": "drop_four_vec_u64",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "label": "core (rustc 1.95.0) drop_in_place::<FourVecU64> dropping four contiguous Vec<u64> (8-byte element) fields at +0x00, +0x18, +0x30, +0x48 (layout-equivalent stand-in) (0x36e0eb0)",
+      "start": 57544368,
+      "end": 57544474,
+      "bytes": 106,
+      "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs4vG9hCDcxqp_26i11389_partial_drops_u8_de10FourVecU64EBI_",
+      "source_offset": 269,
+      "source_body_sha256": "7539e0c9bbc64d573dfd7ba8156ec65a76158545c016402ef52680603a7dab6a",
+      "target_body_sha256": "75bd454f0806800e674a4a11291ecec7289bd298e6101cb80b5ec20f08c91093",
+      "comparison": {
+        "bytes": 106,
+        "raw_equal_bytes": 90,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 90,
+        "equal_non_relocation_bytes": 90,
+        "raw_equal": false,
+        "relocation_qualified": true
+      },
+      "replaces": {
+        "id": "node115-i3929-hse2-36e0eb0",
+        "label": "regex_automata unmatched same-extent candidate: _ZN4core3ptr65drop_in_place$LT$regex_automata..util..sparse_set..SparseSets$GT$17h669a38a940c74c",
+        "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+        "source_body_sha256": "ce442e38491350d1312a55a4c0250a1c657f557daf140abd53497203c53c3905",
+        "non_relocation_differences": 8,
+        "raw_equal_bytes": 82
+      },
+      "relocations": [
+        {
+          "offset": 24,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 49,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 74,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_destinations": [
+        {
+          "offset": 24,
+          "kind": 9,
+          "callee": "_rjem_sdallocx",
+          "resolved_va": "0x64df4a0",
+          "section": ".got",
+          "got_slot": "0x64df4a0",
+          "rela_dyn_type": 8,
+          "target_va": "0x635de30",
+          "target_section": ".text",
+          "target_is_fde": true
+        },
+        {
+          "offset": 49,
+          "kind": 9,
+          "callee": "_rjem_sdallocx",
+          "resolved_va": "0x64df4a0",
+          "section": ".got",
+          "got_slot": "0x64df4a0",
+          "rela_dyn_type": 8,
+          "target_va": "0x635de30",
+          "target_section": ".text",
+          "target_is_fde": true
+        },
+        {
+          "offset": 74,
+          "kind": 9,
+          "callee": "_rjem_sdallocx",
+          "resolved_va": "0x64df4a0",
+          "section": ".got",
+          "got_slot": "0x64df4a0",
+          "rela_dyn_type": 8,
+          "target_va": "0x635de30",
+          "target_section": ".text",
+          "target_is_fde": true
+        },
+        {
+          "offset": 100,
+          "kind": 9,
+          "callee": "_rjem_sdallocx",
+          "resolved_va": "0x64df4a0",
+          "section": ".got",
+          "got_slot": "0x64df4a0",
+          "rela_dyn_type": 8,
+          "target_va": "0x635de30",
+          "target_section": ".text",
+          "target_is_fde": true
+        }
+      ],
+      "registry_action": "updated"
+    },
+    {
+      "id": "node115-i3929-hse3-3b6a760",
+      "role": "serde_u8_deserialize_any_invalid_type",
+      "component": "action-wire",
+      "dependency": "vendored-crates",
+      "label": "serde_core (1.0.228/1.0.229) <ByteDe as serde_core::de::Deserializer>::deserialize_any unsigned-byte invalid_type rejection for 32-byte TaggedContentVisitor over rmp_serde::decode::Error (caller 0x36bd1f0 Deserialize for Action) (0x3b6a760)",
+      "start": 62302048,
+      "end": 62302168,
+      "bytes": 120,
+      "symbol": "_RINvXs0_Cs4vG9hCDcxqp_26i11389_partial_drops_u8_deNtB6_6ByteDeNtNtCsccT9ijGpIUv_10serde_core2de12Deserializer15deserialize_anyNtB6_5Vis32EB6_",
+      "source_offset": 375,
+      "source_body_sha256": "0048f7d2314b0464fc4f1247a60ec0e57fa803b32a1060bd901d74e0abf0e975",
+      "target_body_sha256": "bfd8f21537ed0f31da43b91925b41c8fceb6df95689df0bea6564606520267bc",
+      "comparison": {
+        "bytes": 120,
+        "raw_equal_bytes": 101,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 100,
+        "equal_non_relocation_bytes": 100,
+        "raw_equal": false,
+        "relocation_qualified": true
+      },
+      "replaces": {
+        "id": "node115-i3929-hse3-3b6a760",
+        "label": "serde_core unmatched same-extent candidate: _ZN10serde_core2de7Visitor8visit_i817h00ee53eda24ca1c9E",
+        "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json",
+        "source_body_sha256": "78d49011aa355020c75a4ffab3e4f947ce9e6e3eff65cb713ecf3586dc02d58b",
+        "non_relocation_differences": 5,
+        "raw_equal_bytes": 96
+      },
+      "relocations": [
+        {
+          "offset": 34,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 78,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 90,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_destinations": [
+        {
+          "offset": 34,
+          "kind": 2,
+          "callee": "",
+          "resolved_va": "0x6472b48",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 56,
+          "kind": 9,
+          "callee": "_RNvXNtCsccT9ijGpIUv_10serde_core2deNtB2_10UnexpectedNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+          "resolved_va": "0x64dfed0",
+          "section": ".got",
+          "got_slot": "0x64dfed0",
+          "rela_dyn_type": 8,
+          "target_va": "0x5c4f380",
+          "target_section": ".text",
+          "target_is_fde": true
+        },
+        {
+          "offset": 78,
+          "kind": 2,
+          "callee": "_RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtRDNtNtCsccT9ijGpIUv_10serde_core2de8ExpectedEL_NtB6_7Display3fmtCs4vG9hCDcxqp_26i11389_partial_drops_u8_de",
+          "resolved_va": "0x452a050",
+          "section": ".text"
+        },
+        {
+          "offset": 90,
+          "kind": 2,
+          "callee": "anon.119c1b91cd89a696634dc287107fda41.0.llvm.6139063057756731999",
+          "resolved_va": "0x44f07a",
+          "section": ".rodata"
+        },
+        {
+          "offset": 100,
+          "kind": 4,
+          "callee": "_RINvXs_NtCs80bWPenbX1j_9rmp_serde6decodeNtB5_5ErrorNtNtCsccT9ijGpIUv_10serde_core2de5Error6customNtNtCsgEmfK2I1SDS_4core3fmt9ArgumentsECs4vG9hCDcxqp_26i11389_partial_drops_u8_de",
+          "resolved_va": "0x3046740",
+          "section": ".text",
+          "target_va": "0x3046740",
+          "target_is_fde_or_plt": true
+        }
+      ],
+      "registry_action": "cross_check_only",
+      "registry_note": "Already updated on origin/main by RE-002-node115-harness-rematch-07/census.json; retained as independent 0-diff cross-check without touching byte-windows.json."
+    }
+  ]
+}

@@ -12,7 +12,7 @@ PACKET = ROOT / "research/work-items/RE-005-node115-serialization-unwind-records
 class SerializationUnwindRecords115Tests(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        self.assertEqual(len(lines), 31)
+        self.assertEqual(len(lines), 34)
         for line in lines:
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
@@ -22,7 +22,7 @@ class SerializationUnwindRecords115Tests(unittest.TestCase):
                              capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout[-2000:] + out.stderr[-2000:])
         self.assertIn("check: 192 codecs, 192 records, 0 disagreements; "
-                      "call-site-ranges=11 equal=181\n", out.stdout)
+                      "equal=192\n", out.stdout)
         self.assertIn("is detected", out.stdout)
 
     def test_padding_is_on_the_compiled_side(self):

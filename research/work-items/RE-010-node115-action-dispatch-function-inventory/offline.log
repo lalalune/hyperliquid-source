@@ -1,14 +1,14 @@
 $ git rev-parse --short HEAD
-e66749bc19
+558dd7f6df
 $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 685,
-   "bytes": 684292,
-   "compared": 680,
-   "raw_equal": 34,
-   "compared_bytes": 680250
+   "functions": 691,
+   "bytes": 692417,
+   "compared": 690,
+   "raw_equal": 35,
+   "compared_bytes": 691516
   },
   "C private-callee": {
    "functions": 31,
@@ -18,8 +18,8 @@ $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/
    "compared_bytes": 0
   },
   "M owner-inventory": {
-   "functions": 44,
-   "bytes": 106501,
+   "functions": 40,
+   "bytes": 102561,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -32,8 +32,8 @@ $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/
    "compared_bytes": 0
   },
   "open only-action-dispatch-callers": {
-   "functions": 17,
-   "bytes": 33954,
+   "functions": 16,
+   "bytes": 33041,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -47,21 +47,21 @@ $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/
   }
  },
  "total_function_windows": {
-  "functions": 760,
-  "bytes": 823841,
-  "compared": 680,
-  "raw_equal": 34,
-  "normalized_only": 646,
+  "functions": 762,
+  "bytes": 828026,
+  "compared": 690,
+  "raw_equal": 35,
+  "normalized_only": 655,
   "differs_outside_relocations": 0,
-  "compared_bytes": 680250
+  "compared_bytes": 691516
  }
 }
 $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/verify.py
 {
- "rows": 781,
+ "rows": 782,
  "counted": {
-  "functions": 760,
-  "bytes": 823841
+  "functions": 762,
+  "bytes": 828026
  },
  "failures": [],
  "failure_count": 0,
@@ -93,15 +93,15 @@ issue 3924 items
   0x2830710 M owner-inventory | unregistered
   0x5434da0 M owner-inventory | unregistered
   0x54358a0 M owner-inventory | unregistered
-  0x2ceb570 M owner-inventory | unregistered
+  0x2ceb570 A registered | registered action-dispatch
   0x59da050 A registered | registered action-dispatch
   0x59d9db0 A registered | registered action-dispatch
   0x283c2d0 A registered | registered action-dispatch
   0x4fe9d90 A registered | registered action-dispatch
   0x4fea170 A registered | registered action-dispatch
-  0x2c697a0 M owner-inventory | unregistered
-  0x55f52d0 M owner-inventory | unregistered
-  0x55f56a0 M owner-inventory | unregistered
+  0x2c697a0 A registered | registered action-dispatch
+  0x55f52d0 A registered | registered action-dispatch
+  0x55f56a0 A registered | registered action-dispatch
   0x2bfb830 M owner-inventory | unregistered
   0x54e2920 M owner-inventory | unregistered
   0x54e3030 M owner-inventory | unregistered
@@ -139,15 +139,14 @@ issue 3924 items
   0x2962aa0 not in inventory | unregistered
   0x296e2b0 not in inventory | unregistered
   0x2a2ffe0 not in inventory | unregistered
-A windows whose owners.tsv owner is not action-dispatch 42 23327
+A windows whose owners.tsv owner is not action-dispatch 47 30551
   14 5292 ('lead', 'component:abci')
   10 6321 ('lead', 'component:exchange')
-  5 3371 ('unknown', '')
+  8 7870 ('unknown', '')
+  5 3628 ('lead', 'component:assets')
   3 1848 ('lead', 'crate:indexmap')
-  2 589 ('lead', 'component:assets')
   2 3072 ('lead', 'crate:serde_core')
   2 686 ('lead', 'component:orderbook')
-  1 314 ('lead', 'component:dex-registry')
   1 249 ('lead', 'component:node-runtime')
   1 130 ('lead', 'component:action-wire')
   1 1455 ('proved', 'sysroot:alloc')

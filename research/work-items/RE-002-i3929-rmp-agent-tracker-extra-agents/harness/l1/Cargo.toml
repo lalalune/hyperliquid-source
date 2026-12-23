@@ -1,0 +1,13 @@
+[package]
+name = "hl_agent_tracker_l1"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+serde = { version = "1.0.228", features = ["derive"] }
+rmp-serde = "1.3.0"
+indexmap = { version = "=2.7.1", features = ["serde"] }
+chrono = { path = "../../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["std", "serde"] }
+hl_l1s_maser_util = { path = "../util" }
+tikv-jemallocator = "=0.6.0"

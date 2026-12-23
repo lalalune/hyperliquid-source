@@ -1,0 +1,12 @@
+$ python3 research/work-items/RE-025-i3924-yyyymmdd-date/verify.py --write
+rebuilt: 2 functions equal the committed bodies
+0x1506a30..0x1506b9d   365 B,  11 relocation fields, 1 unproven: equal outside relocations
+    unproven +0x15d call -> 0x14cbdd0 (rebuilt: _ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg17h1987ca6e2d0e6e5fE)
+0x150d330..0x150d51b   491 B,   2 relocation fields, 0 unproven: equal outside relocations
+OK: 2 functions, 856 bytes, 13 relocation fields, 1 destinations with unproven content
+$ python3 research/work-items/RE-025-i3924-yyyymmdd-date/verify.py --build
+rebuilt: 2 functions equal the committed bodies
+0x1506a30..0x1506b9d   365 B,  11 relocation fields, 1 unproven: equal outside relocations
+    unproven +0x15d call -> 0x14cbdd0 (rebuilt: _ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg17h1987ca6e2d0e6e5fE)
+0x150d330..0x150d51b   491 B,   2 relocation fields, 0 unproven: equal outside relocations
+OK: 2 functions, 856 bytes, 13 relocation fields, 1 destinations with unproven content

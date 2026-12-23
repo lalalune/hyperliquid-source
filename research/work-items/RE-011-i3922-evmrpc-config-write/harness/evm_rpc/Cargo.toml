@@ -1,0 +1,10 @@
+[package]
+name = "evm_rpc"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+base = { path = "../../base" }
+serde = { path = "../../../../../src/node-runtime/vendor/serde-1.0.229", features = ["derive"] }

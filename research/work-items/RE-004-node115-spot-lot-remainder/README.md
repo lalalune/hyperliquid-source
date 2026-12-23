@@ -116,3 +116,12 @@ the address to all FE produces 542 bytes. One relocation-qualified
 window, no duplicate helper or caller credit and no gate change.
 Next trace the use of the partial lot by 0x2d1d880. The lot conversion, hash, find, Once and panic bodies,
 all indirect callers, runtime behavior and full assets identity remain open.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:590:25` in 0x38bdbe0; the harness had that code in `the model lib.rs (base_token)`.
+It is now `SpotMeta::base_token` in `l1/src/spot_meta.rs` (a `[path]` module, placed on that line and column) and
+`replay.sh` passes `--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does.
+model.sed now drops the model impl SpotMeta block, lots.rs declares the module (rustfmt::skip, since the file is padded), and replay.sh copies l1 next to probe.rs and remaps it to l1. replay.sh also remaps the local rust-src to /rustc/COMMIT: the committed census.json had gone stale on main after rust-src was installed on the build box (std Location paths). bodies.bin is unchanged; census.json changed in symbol hashes and in this Location (it had recorded probe.rs:70:24).
+After the change `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.

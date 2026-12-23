@@ -32,7 +32,13 @@ REL = HERE.relative_to(ROOT).as_posix()
 REG = ROOT / 'research/byte-windows.json'
 # Copies whose own differing referent names them: a string that only one Rust function prints.
 NAMED = {0x41d5000: ('<core::array::TryFromSliceError as core::fmt::Display>::fmt; its own differing referent 0x457780 '
-                     'is the string "could not convert slice to array" (the twin prints "RefCell already mutably borrowed")')}
+                     'is the string "could not convert slice to array" (the twin prints "RefCell already mutably borrowed")'),
+         0x16d44c0: ('anyhow object_ref::<hyper::error::Error> 0x16d44c0 (slot 1 of ErrorVTable 0x640a500; its dyn Error vtable 0x640a088 carries the registered '
+                     'hyper::error::Error Debug/Display methods; RE-002-i11389-anyhow-errorvtable-types)'),
+         0x16d44d0: ('anyhow object_ref::<http::error::Error> 0x16d44d0 (slot 1 of ErrorVTable 0x640a530; its dyn Error vtable 0x640a100 carries the registered '
+                     'http::error::Error Debug/Display methods; RE-002-i11389-anyhow-errorvtable-types)'),
+         0x16d44f0: ('anyhow object_ref::<url::parser::ParseError> 0x16d44f0 (slot 1 of ErrorVTable 0x640a560; its dyn Error vtable 0x640a1f0 carries the registered '
+                     'url::parser::ParseError Debug/Display methods; RE-002-i11389-anyhow-errorvtable-types)')}
 PREFIX = {'strict': 'node115-xcopy-', 'differing': 'node115-dcopy-'}
 SHARDS = {'strict': 'research/byte-windows/exact-copies.json',
           'differing': 'research/byte-windows/exact-copies-differing-callees.json'}

@@ -1,0 +1,126 @@
+#![forbid(unsafe_code)]
+//! Independently authored Rust reconstruction of Hyperliquid node #115
+//! `z_forks/hyper-fork` (upstream basis: `hyper 0.14.16`).
+//!
+//! Captures the binary-verified `+31`-line `src/client/connect/http.rs` patch
+//! (`url_to_socket_addr: Option<BTreeMap<String, SocketAddr>>`, multi-match
+//! panic at `http.rs:494:21`, and single-address override connection filter at
+//! `http.rs:558:85`).
+
+pub mod client;
+
+use std::fmt;
+
+/// Lightweight parsed HTTP/HTTPS URI representation used by `hyper-fork` and
+/// `hyper-tls-fork` without external crates.io dependencies.
+#[derive(Clone, Debug, Eq, PartialEq, Hash)]
+pub struct Uri {
+    raw: String,
+    scheme: Option<String>,
+    host: Option<String>,
+    port: Option<u16>,
+    path_and_query: String,
+}
+
+/// URI parsing error.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct InvalidUri(pub String);
+
+impl fmt::Display for InvalidUri {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "invalid URI: {}", self.0)
+    }
+}
+
+impl std::error::Error for InvalidUri {}
+
+impl Uri {
+    /// Parse a URI string into scheme, host, optional port, and path/query.
+    pub fn parse(raw: impl Into<String>) -> Result<Self, InvalidUri> {
+        let raw = raw.into();
+        if raw.is_empty() {
+            return Err(InvalidUri("empty URI".to_string()));
+        }
+        let (scheme, rest) = match raw.find("://") {
+            Some(idx) if idx > 0 => (Some(raw[..idx].to_string()), &raw[idx + 3..]),
+            Some(_) => return Err(InvalidUri("empty scheme".to_string())),
+            None => (None, raw.as_str()),
+        };
+
+        let (authority, path_and_query) = match rest.find(['/', '?', '#']) {
+            Some(idx) => (&rest[..idx], rest[idx..].to_string()),
+            None => (rest, "/".to_string()),
+        };
+
+        let (host, port) = if authority.is_empty() {
+            (None, None)
+        } else if let Some(after_open) = authority.strip_prefix('[') {
+            let close = after_open
+                .find(']')
+                .ok_or_else(|| InvalidUri("unterminated IPv6 host".to_string()))?;
+            let host = after_open[..close].to_string();
+            let tail = &after_open[close + 1..];
+            let port = if tail.is_empty() {
+                None
+            } else if let Some(port_str) = tail.strip_prefix(':') {
+                Some(
+                    port_str
+                        .parse::<u16>()
+                        .map_err(|_| InvalidUri("invalid port".to_string()))?,
+                )
+            } else {
+                return Err(InvalidUri("invalid IPv6 authority suffix".to_string()));
+            };
+            (Some(host), port)
+        } else if let Some((h, p)) = authority.rsplit_once(':') {
+            let port = p
+                .parse::<u16>()
+                .map_err(|_| InvalidUri("invalid port".to_string()))?;
+            (if h.is_empty() { None } else { Some(h.to_string()) }, Some(port))
+        } else {
+            (Some(authority.to_string()), None)
+        };
+
+        Ok(Self {
+            raw,
+            scheme,
+            host,
+            port,
+            path_and_query,
+        })
+    }
+
+    pub fn as_str(&self) -> &str {
+        &self.raw
+    }
+
+    pub fn scheme_str(&self) -> Option<&str> {
+        self.scheme.as_deref()
+    }
+
+    pub fn host(&self) -> Option<&str> {
+        self.host.as_deref()
+    }
+
+    pub fn port_u16(&self) -> Option<u16> {
+        self.port
+    }
+
+    pub fn path_and_query(&self) -> &str {
+        &self.path_and_query
+    }
+}
+
+impl fmt::Display for Uri {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.raw)
+    }
+}
+
+impl std::str::FromStr for Uri {
+    type Err = InvalidUri;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Self::parse(s)
+    }
+}

@@ -13,6 +13,9 @@ use exchange::{
     orchestrator::Exchange,
     placement::PlacementRequest,
     spot_fill::SpotFill,
+    spot_fill_events::SpotExecutionEvent,
+    spot_placement_events::SpotBookEvent,
+    spot_status::SpotDescription,
     spot_orders::SpotOrder,
     spot_remainder::SpotExecutionContext,
     trading::{OrderContext, OrderError, PreparedType},
@@ -23,6 +26,9 @@ use std::fmt::Write;
 const VECTORS: &str = include_str!("data/spot_call_115.tsv");
 /// RE-010-node115-spot-whole-call-fees: the same world with spot fee rates.
 const FEE_VECTORS: &str = include_str!("data/spot_fees_call_115.tsv");
+/// RE-010-node115-spot-whole-call-events: the base sequences plus the
+/// records appended to the event vector, printed after the state lines.
+const EVENT_VECTORS: &str = include_str!("data/spot_events_call_115.tsv");
 const ASSET: SpotAsset = SpotAsset(0);
 const EPOCH_DAY: u32 = 0xf6401a;
 
@@ -77,6 +83,92 @@ struct Replay {
     ex: Exchange,
     context: OrderContext,
     accounts: AccountState,
+    events: bool,
+}
+
+fn text(bytes: &[u8]) -> String {
+    if bytes.is_empty() {
+        "-".into()
+    } else {
+        hex(bytes)
+    }
+}
+
+/// The description words in the order of RE-010-node115-exchange-spot-description.
+fn describe(d: &SpotDescription, out: &mut String) {
+    write!(
+        out,
+        " {} {} {} {} {} {} {} 0 {} {} 0 {} {} {} {} {} {}",
+        text(d.symbol.as_bytes()),
+        text(d.kind.trigger_label().as_bytes()),
+        text(d.kind.name().as_bytes()),
+        d.price.to_bits(),
+        d.remaining.to_bits(),
+        d.oid,
+        d.timestamp,
+        d.original.to_bits(),
+        d.side.as_u8(),
+        u8::from(d.unspecified),
+        u8::from(d.reduce_only),
+        u8::from(d.client_id.is_some()),
+        client(d.client_id),
+        d.tif.tag(),
+        d.children.len()
+    )
+    .unwrap();
+    for child in &d.children {
+        describe(child, out);
+    }
+}
+
+fn event(e: &SpotExecutionEvent, fills: &[SpotFill]) -> String {
+    use SpotBookEvent::{EmptyCollection, Level, Status, StatusEnd};
+    use SpotExecutionEvent::{Book, Collection, Participant, Trade};
+    let oids = |i: usize| format!("{} {}", fills[i].sides[0].oid, fills[i].sides[1].oid);
+    match e {
+        Book(Level(r)) => {
+            let bytes: String = r
+                .prefix
+                .iter()
+                .map(|b| b.map_or("..".to_owned(), |b| format!("{b:02x}")))
+                .collect();
+            format!("event 2 {bytes}")
+        }
+        Book(Status(s)) => {
+            let time = hex(&s.time.words().map(u32::to_le_bytes).concat());
+            // The target's two status layouts are not distinguished here.
+            let mut out = format!("event 3 {} {time} {}", s.code, name(&s.user));
+            describe(&s.order, &mut out);
+            out
+        }
+        Book(StatusEnd) => "event 3 end".into(),
+        Book(EmptyCollection(asset)) => format!("event 10 {} 0", asset.0),
+        Trade { fill, flags } => {
+            format!("event 6 {} {} {}", oids(*fill), u8::from(flags[0]), u8::from(flags[1]))
+        }
+        Participant { fill, side, price } => {
+            format!("event 8 {} {price} {}", oids(*fill), side.as_u8())
+        }
+        Collection { asset, removals } => {
+            let mut out = format!("event 10 {} {}", asset.0, removals.len());
+            for (who, ids) in removals {
+                write!(out, " {} {}", name(who), ids.len()).unwrap();
+                for id in ids {
+                    write!(out, " {id}").unwrap();
+                }
+            }
+            out
+        }
+    }
+}
+
+/// Equal lines, except that a `.` in a Rust line (a level-change byte the
+/// reconstruction leaves undetermined) matches any target character.
+fn same(rust: &[String], target: &[&str]) -> bool {
+    rust.len() == target.len()
+        && rust.iter().zip(target).all(|(r, t)| {
+            r.len() == t.len() && r.bytes().zip(t.bytes()).all(|(a, b)| a == b'.' || a == b)
+        })
 }
 
 impl Replay {
@@ -136,6 +228,7 @@ impl Replay {
                 base_counter: 1,
             },
             accounts,
+            events: extra.contains(&"events"),
         };
         replay.set_clock(now);
         replay
@@ -188,6 +281,11 @@ impl Replay {
                 &mut NoopOverflowSink,
             )
             .expect("placement");
+        let events: Vec<String> = if self.events {
+            placed.events.iter().map(|e| event(e, &placed.fills)).collect()
+        } else {
+            vec![]
+        };
         let mut out = match placed.reply {
             Ok(reply) => vec![format!(
                 "reply ok {} {}",
@@ -210,6 +308,7 @@ impl Replay {
         };
         out.extend(placed.fills.iter().map(fill));
         out.extend(self.state());
+        out.extend(events);
         out
     }
 
@@ -307,7 +406,7 @@ fn differences(vectors: &str) -> (usize, Vec<String>) {
         }
         let rust = replay.as_mut().unwrap().transact(&line[2..]);
         operations += 1;
-        if rust != target {
+        if !same(&rust, &target) {
             let mut text = format!("{scenario}: {}", &line[2..]);
             for row in target.iter().filter(|r| !rust.iter().any(|v| v == *r)) {
                 write!(text, "\n  target {row}").unwrap();
@@ -350,6 +449,34 @@ fn edited_fee_vectors_are_detected() {
     for (line, from, to) in edits {
         let row = FEE_VECTORS.lines().position(|l| l.starts_with(line)).expect(line);
         let edited: Vec<String> = FEE_VECTORS
+            .lines()
+            .enumerate()
+            .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
+            .collect();
+        let (_, failed) = differences(&(edited.join("\n") + "\n"));
+        assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+    }
+}
+
+#[test]
+fn place_spot_limit_appends_the_target_events() {
+    let (operations, failed) = differences(EVENT_VECTORS);
+    assert!(operations > 100, "{operations}");
+    assert!(failed.is_empty(), "{} of {operations} differ:\n{}", failed.len(), failed.join("\n"));
+}
+
+#[test]
+fn edited_event_vectors_are_detected() {
+    // A status code (9 is a removed resting order), the first byte of a
+    // level record and the price of a participant record.
+    let edits = [
+        ("event 3 9 ", "event 3 9 ", "event 3 1 "),
+        ("event 2 02", "event 2 02", "event 2 03"),
+        ("event 8 100 101 50000 0", " 50000 ", " 50001 "),
+    ];
+    for (line, from, to) in edits {
+        let row = EVENT_VECTORS.lines().position(|l| l.starts_with(line)).expect(line);
+        let edited: Vec<String> = EVENT_VECTORS
             .lines()
             .enumerate()
             .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })

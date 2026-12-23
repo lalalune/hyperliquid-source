@@ -61,6 +61,10 @@ mod user_check {
     }
 }
 
+#[rustfmt::skip]
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
+
 #[repr(C)]
 pub struct SpotMeta {
     pub spot_infos: Vec<[usize; 4]>, // ctx +0x10
@@ -166,7 +170,7 @@ unsafe fn check<S: Users>(
     if user_check::blocked(state.users(), *user) {
         return Err(L1Err::Blocked);
     }
-    token = ctx.meta.spot_infos[spot][0];
+    token = ctx.meta.base_token(spot);
     match token_open(&ctx.meta.status, token) {
         Open::Yes => {}
         Open::Closed => return Err(L1Err::TokenClosed),
