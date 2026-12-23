@@ -35,4 +35,11 @@ fn notifications_are_executed_without_a_reply() {
     let (status, body) = srv.handle_http_body(br#"{"jsonrpc":"2.0","params":[]}"#);
     assert_eq!(status, 200);
     assert!(body.contains(r#""code":-32600"#), "unexpected response: {body}");
+
+    // An empty batch is not an all-notification batch: JSON-RPC 2.0
+    // requires a single Invalid Request error response.
+    let (status, body) = srv.handle_http_body(b"[]");
+    assert_eq!(status, 200);
+    assert!(body.contains(r#""code":-32600"#), "unexpected response: {body}");
+    assert_eq!(body.matches(r#""code":"#).count(), 1);
 }
