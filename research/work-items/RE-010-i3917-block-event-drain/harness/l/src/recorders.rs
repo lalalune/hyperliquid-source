@@ -2,7 +2,7 @@
 use base::records::Writer;
 use events::*;
 use chrono::{NaiveDateTime, Utc};
-use node115_base::time::Sample;
+use node115_base::time::{utc_now, Sample};
 
 /// What a recorder does with an event.
 pub enum Mode<T> { EventLine, ByBlock(Vec<T>), Streaming }
@@ -54,7 +54,7 @@ fn stamp(now: Sample, delay: bool) -> Sample { if delay { now + 0.1 } else { now
 /// Writes the events of one block, or a single event, under the block header.
 fn group<E: std::fmt::Debug>(writer: &mut Writer, events: E, number: u64, time: NaiveDateTime, delay: bool) {
     let now = stamp(Sample(Utc::now().naive_utc()), delay);
-    writer.write(&now.0, &Group { events, local_time: now.0, block_time: time, block_number: number });
+    writer.write(now.0, &Group { events, local_time: now.0, block_time: time, block_number: number });
 }
 
 impl<T: std::fmt::Debug> Recorder<T> {
@@ -69,8 +69,7 @@ impl<T: std::fmt::Debug> Recorder<T> {
 
 impl<T: std::fmt::Debug> Recorder<T> {
     /// 0x51ca170, 0x51ca4e0, 0x51ca7d0, 0x51cab10 and 0x51cae90. One event: its own line, the block's buffer, or a line with the block header.
-    #[inline(never)]
-    pub fn send(&mut self, delay: bool, now: &NaiveDateTime, event: T, block: Block) {
+    pub fn send(&mut self, delay: bool, now: NaiveDateTime, event: T, block: Block) {
         match &mut self.mode {
             Mode::EventLine => self.writer.write(now, &event),
             Mode::ByBlock(events) => events.push(event),
@@ -87,17 +86,60 @@ impl<T: std::fmt::Debug> Recorder<T> {
 #[inline(never)]
 pub fn sends() {
     use std::hint::black_box as b;
-    b(Recorders::fill as *const ());
+    b(Recorders::fill as *const ()); b(Recorders::record as *const ()); b(Recorders::builder as *const ());
     b(Recorder::<Trade>::send as *const ()); b(Recorder::<Fill>::send as *const ()); b(Recorder::<BookDiff>::send as *const ());
-    b(Recorder::<Twap>::send as *const ()); b(Recorder::<OrderStatus>::send as *const ()); b(Recorder::<MiscEvent>::send as *const ());
+    b(Recorder::<OrderStatus>::send as *const ()); b(Recorder::<MiscEvent>::send as *const ());
     b(Recorder::<OracleUpdate>::send as *const ()); b(Recorder::<SystemAction>::send as *const ());
 }
 
 impl Recorders {
+    /// 0x51ce9b0. A TWAP change is sent at once.
+    #[inline(never)]
+    pub fn twap(&mut self, TwapChange { time, state, status, twap_id }: TwapChange) {
+        if let Some(r) = &mut self.twaps {
+            let event = Twap { time, state, status, twap_id };
+            r.send(self.delay, utc_now(), event, self.block)
+        }
+    }
+
+    /// 0x51cee20. An order change either waits for the end of its batch, is sent at once, or ends the batch.
+    #[inline(never)]
+    pub fn order(&mut self, change: OrderChange) {
+        let Some(r) = &mut self.orders else { return };
+        let now = utc_now();
+        match change {
+            OrderChange::Pending { order, user, builder, status, time } => self.pending.push(OrderStatus { time, user, hash: None, builder, status, order }),
+            OrderChange::Done { order, user, hash, builder, status, time } => {
+                let event = OrderStatus { time, user, hash, builder, status, order };
+                r.send(self.delay, now, event, self.block)
+            }
+            OrderChange::Flush => {
+                let events = std::mem::take(&mut self.pending);
+                if !events.is_empty() {
+                    for event in events { r.send(self.delay, now, event, self.block) }
+                }
+            }
+        }
+    }
+
+    /// Stands for the dispatcher 0x51f9c70, which tail-calls both. It is a second user of the change's drop glue, like 0x51affa0.
+    #[inline(never)]
+    pub fn record(&mut self, event: BookEvent) {
+        match event {
+            BookEvent::Twap(change) => self.twap(change),
+            BookEvent::Order(change) => self.order(change),
+            _ => {}
+        }
+    }
+
+    /// Takes the address of the builder's drop glue in this unit. The node has it in the vtables at 0x64a3ad8 and 0x64a3e28.
+    #[inline(never)]
+    pub fn builder(event: &OrderStatus) -> &dyn std::fmt::Debug { &event.builder }
+
     /// A second user of the fill body's drop glue, which the node keeps out of line (0x51c4100).
     #[inline(never)]
     pub fn fill(&mut self, now: &NaiveDateTime, user: [u8; 20], fill: FillBody) {
-        if let Some(r) = &mut self.fills { r.send(self.delay, now, Fill(user, fill), self.block) }
+        if let Some(r) = &mut self.fills { r.send(self.delay, *now, Fill(user, fill), self.block) }
     }
 
     /// 0x51fd0d0. The second argument is passed by the caller and never read.
