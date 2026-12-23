@@ -52,7 +52,8 @@ tail install? This packet pins, end to end:
   Status TryAgain (code 13) "key+seq exists".
 - the counters, path-specific: the flag!=0 path updates
   the caller's counters struct (count +1, total += key
-  total, typed +1 when type != 0) at 0x5f0eb0a and never
+  total, typed +1 when `(type & 0xff) == 0` per `test %r15b,%r15b;
+  jne 0x5f0eb26`) at 0x5f0eb0a and never
   touches the owner fields; the flag==0 path updates the
   owner fields +0xa70 (+1), +0xa68 (+= total) and
   +0xa78 (+1 for types 0, 7 and 20, the set bits of
@@ -64,8 +65,10 @@ tail install? This packet pins, end to end:
   +0xc58/+0xc60 filter's slot 0xa0 gates and slot 0x98
   supplies the hashed pair; the golden-ratio mixed hash
   sets two bits per probe for *(filter+0x4) probes,
-  rolling right by 12 each probe. When *(owner+0x30) != 0
-  a second insert runs on the same pair hashed directly
+  rolling right by 12 each probe. When filter state (+0xc60)
+  is non-null and byte *(owner+0x30) != 0 a second insert
+  runs on the same pair hashed directly — even when
+  *(owner+0xc58) is null (`0x5f0eb40 je 0x5f0ec17`)
   (0x5f0f206 on the flag!=0 path, 0x5f0f0a7 on the
   flag==0 path).
 - the +0xc18/+0xc20 min-install, which closes the open
