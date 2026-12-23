@@ -245,6 +245,19 @@ def run_once(elf: bytes, tables: ElfTables, specs: dict) -> tuple[dict, bytes]:
             seen_offs.add(ro)
 
         resolved_slots.sort(key=lambda x: x[0])
+        # The later typed caller fills +1175 and +1299. Replay this wave
+        # from its preserved candidate only after authenticating the successor.
+        if start == 0x2C03970 and win["evidence"] == "research/work-items/RE-010-node115-i3925-step2-a/records.json":
+            packet = PACKET_DIR.parent / "RE-010-node115-i3925-step2-a"
+            candidate = (packet / "candidate.json").read_bytes()
+            require(sha256_bytes(candidate) == "25ba996882af8b2a78d7c795634540e2dd7502ff98bdbd128cedf2e31e9c6ca9",
+                    "Wrong typed caller candidate")
+            linked = json.loads(candidate)
+            require([win] == linked["windows"], "Typed caller or prior changed")
+            for path, digest in linked["evidence_sha256"].items():
+                require(reg["evidence_sha256"].get(path) == sha256_bytes((REPO_ROOT / path).read_bytes()) == digest,
+                        "Wrong typed caller evidence")
+            win = win["prior_candidate"]
         raw_src = bytearray(read_source_bytes(win, length))
         for ro, _rt, _ra, _tva in resolved_slots:
             raw_src[ro : ro + 4] = b"\x00\x00\x00\x00"
