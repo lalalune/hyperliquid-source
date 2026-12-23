@@ -1,11 +1,11 @@
 $ git rev-parse origin/main  (working tree: origin/main plus this commit)
-e50d9a20ef15a902f99dd895d583c97e7b153698
+f00aaa6bfb03b4c52d03ea4b3193ee0ce6fe956c
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 161,
-   "bytes": 182588,
+   "functions": 167,
+   "bytes": 190211,
    "compared": 161,
    "raw_equal": 10,
    "compared_bytes": 182588
@@ -25,15 +25,15 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 14,
-   "bytes": 13146,
+   "functions": 12,
+   "bytes": 12223,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "library only-evm-rpc-callers": {
-   "functions": 27,
-   "bytes": 76926,
+   "functions": 12,
+   "bytes": 43112,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -47,8 +47,8 @@ $ python3 inventory.py --write
   }
  },
  "total_function_windows": {
-  "functions": 192,
-  "bytes": 293848,
+  "functions": 196,
+  "bytes": 300548,
   "compared": 161,
   "raw_equal": 10,
   "normalized_only": 151,
@@ -57,10 +57,10 @@ $ python3 inventory.py --write
 }
 $ python3 verify.py
 {
- "rows": 222,
+ "rows": 211,
  "counted": {
-  "functions": 192,
-  "bytes": 293848
+  "functions": 196,
+  "bytes": 300548
  },
  "failures": [],
  "failure_count": 0,
@@ -81,14 +81,14 @@ reachability classes against this inventory
   33 ('evm_rpc-source', 'A')
   15 ('evm_rpc-source', 'B')
   1 ('method-registration', 'A')
-  13 ('names-other-source', 'A')
-  27 ('names-other-source', 'library')
-  725 ('names-other-source', 'not listed')
+  15 ('names-other-source', 'A')
+  12 ('names-other-source', 'library')
+  738 ('names-other-source', 'not listed')
   21 ('params-object-visitor', 'A')
-  59 ('unattributed', 'A')
+  63 ('unattributed', 'A')
   2 ('unattributed', 'B')
-  7 ('unattributed', 'C')
-  2860 ('unattributed', 'not listed')
+  5 ('unattributed', 'C')
+  2858 ('unattributed', 'not listed')
   2 ('unattributed', 'open')
 counted rows not reached only through evm_rpc roots 4 2058
 A windows whose owners.tsv proved owner is not evm-rpc 16 2506
