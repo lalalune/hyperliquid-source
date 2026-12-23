@@ -1,5 +1,5 @@
 $ git rev-parse HEAD
-a46e5256d16f3342df9e0ace4856e2824a0f7fcd
+de88b8e7cae2c12bc4fd2d3361881c391093ea13
 $ python3 inventory.py --write
 {
  "by_rule": {
@@ -10,6 +10,13 @@ $ python3 inventory.py --write
    "raw_equal": 10,
    "compared_bytes": 180416
   },
+  "B closure-body": {
+   "functions": 2,
+   "bytes": 15472,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
   "B own-location": {
    "functions": 15,
    "bytes": 82642,
@@ -18,15 +25,15 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 10,
-   "bytes": 5156,
+   "functions": 15,
+   "bytes": 13594,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "library only-evm-rpc-callers": {
-   "functions": 29,
-   "bytes": 56129,
+   "functions": 31,
+   "bytes": 80819,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -40,8 +47,8 @@ $ python3 inventory.py --write
   }
  },
  "total_function_windows": {
-  "functions": 183,
-  "bytes": 268214,
+  "functions": 190,
+  "bytes": 292124,
   "compared": 158,
   "raw_equal": 10,
   "normalized_only": 148,
@@ -50,16 +57,18 @@ $ python3 inventory.py --write
 }
 $ python3 verify.py
 {
- "rows": 216,
+ "rows": 225,
  "counted": {
-  "functions": 183,
-  "bytes": 268214
+  "functions": 190,
+  "bytes": 292124
  },
  "failures": [],
  "failure_count": 0,
  "negative_controls": {
   "drop_one_B_seed_breaks_C": true,
-  "shift_C_start_rejected": true
+  "shift_C_start_rejected": true,
+  "closure_wrong_shim_rejected": true,
+  "closure_wrong_origin_rejected": true
  }
 }
 $ python3 checks.py
@@ -73,12 +82,13 @@ reachability classes against this inventory
   15 ('evm_rpc-source', 'B')
   1 ('method-registration', 'A')
   11 ('names-other-source', 'A')
-  29 ('names-other-source', 'library')
-  725 ('names-other-source', 'not listed')
+  31 ('names-other-source', 'library')
+  723 ('names-other-source', 'not listed')
   21 ('params-object-visitor', 'A')
   58 ('unattributed', 'A')
-  2 ('unattributed', 'C')
-  2867 ('unattributed', 'not listed')
+  2 ('unattributed', 'B')
+  7 ('unattributed', 'C')
+  2860 ('unattributed', 'not listed')
   3 ('unattributed', 'open')
 counted rows not reached only through evm_rpc roots 4 2058
 A windows whose owners.tsv proved owner is not evm-rpc 16 2506

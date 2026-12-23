@@ -73,6 +73,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x1f91a70	0x1f921fc	1932	library	only-evm-rpc-callers;call	serde_json	crate:jsonrpsee_types	proved	own-type
 0x1f92200	0x1f927f6	1526	A	registered	node115-fp-i3922-named-1f92200	component:evm-rpc	proved	own-type
 0x1f970a0	0x1f97ab5	2581	A	registered	node115-i3922-server-macro-1f970a0	component:evm-rpc	proved	own-type
+0x22b1f80	0x22b2120	416	C	private-callee;call	2a04660	sysroot:alloc	lead	callers-dependency
 0x22cffa0	0x22d0150	432	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
 0x22d0150	0x22d02c8	376	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
 0x22d02d0	0x22d0c94	2500	library	only-evm-rpc-callers;call	jsonrpsee-core	crate:jsonrpsee_core	lead	library-location
@@ -95,6 +96,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x232dff0	0x232e7c5	2005	B	own-location		component:evm-rpc	proved	own-location
 0x234ae90	0x234aff2	354	C	private-callee;call	2a1fd20	component:evm-rpc	lead	callers-first-party
 0x2502450	0x2502740	752	C	private-callee;call	2e375a0	component:evm-rpc	lead	callers-first-party
+0x2962aa0	0x296754d	19117	library	only-evm-rpc-callers;call	revm-bytecode,revm-context,revm-context-interface,revm-handler,revm-interpreter	component:evm	lead	inventory
 0x29aee50	0x29aef58	264	A	registered	node115-fp-w4-29aee50	component:evm-rpc	lead	registered-claim
 0x29b02f0	0x29b0309	25	A	registered	node115-fp-w3-exp-092-struct-paramsobject-29b02f0	component:evm-rpc	proved	own-type
 0x29e1a70	0x29e1af4	132	A	registered	node115-i3922-permit-cancel-29e1a70	component:evm-rpc	lead	callers-first-party
@@ -126,16 +128,22 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x29f32d0	0x29f33df	271	A	registered	node115-fp-i3922-eth_estimategas-job-29f32d0	component:evm-rpc	lead	registered-claim
 0x29f5440	0x29f554f	271	A	registered	node115-fp-i3922-eth_call-job-29f5440	component:evm-rpc	lead	registered-claim
 0x29f5f00	0x29f6229	809	C	private-callee;call	2e38640	component:evm-rpc	lead	callers-first-party
+0x2a00be0	0x2a01097	1207	C	private-callee;call	2a07040	sysroot:alloc	lead	callers-dependency
 0x2a04070	0x2a0465c	1516	A	registered	node115-fp-i3922-permit-wait-2a04070	component:evm-rpc	proved	registered-component
+0x2a04660	0x2a05ab8	5208	C	private-callee;call	2a07040 2a098b0	sysroot:alloc	lead	callers-dependency
+0x2a05ac0	0x2a05f56	1174	C	private-callee;call	2a07040	sysroot:alloc	lead	callers-dependency
 0x2a05f60	0x2a06528	1480	A	registered	node115-i3922-register-2a05f60	component:evm-rpc	lead	registered-claim
 0x2a06530	0x2a06707	471	A	registered	node115-fp-i3922-request-ip-2a06530	component:evm-rpc	lead	registered-claim
 0x2a06710	0x2a07039	2345	A	registered	node115-i3922-evm-rpc-lock-2a06710	component:evm-rpc	proved	registered-component
+0x2a07040	0x2a098a7	10343	B	closure-body	origin 2b29f80 via helper 29c87b0 and shim 2a52d40	sysroot:alloc	lead	library-location
+0x2a098b0	0x2a0acb9	5129	B	closure-body	origin 2b215d0 via helper 29c1ee0 and shim 2a4dc20	sysroot:alloc	lead	library-location
 0x2a0acc0	0x2a0b327	1639	A	registered	node115-fp-i3922-store-range-2a0acc0	component:evm-rpc	proved	registered-component
 0x2a0b330	0x2a0b969	1593	A	registered	node115-fp-i3922-store-block-view-2a0b330	component:evm-rpc	proved	registered-component
 0x2a0b970	0x2a0bf44	1492	A	registered	node115-fp-i3922-store-block-system-txs-2a0b970	component:evm-rpc	proved	registered-component
 0x2a0bf50	0x2a0c2ce	894	A	registered	node115-fp-i3922-store-block-at-2a0bf50	component:evm-rpc	proved	registered-component
 0x2a0c2d0	0x2a0c919	1609	A	registered	node115-fp-i3922-store-block-tx-count-2a0c2d0	component:evm-rpc	proved	registered-component
 0x2a0c920	0x2a0ced9	1465	A	registered	node115-fp-i3922-store-transaction-at-2a0c920	component:evm-rpc	proved	registered-component
+0x2a18f20	0x2a190d1	433	C	private-callee;call	2a07040	sysroot:alloc	lead	callers-dependency
 0x2a1f3b0	0x2a1fd1d	2413	A	registered	node115-i3922-evm-rpc-lock-2a1f3b0	component:evm-rpc	proved	registered-component
 0x2a1fd20	0x2a21c6d	8013	B	own-location		component:evm-rpc	proved	own-location
 0x2a21c70	0x2a225bd	2381	A	registered	node115-i3922-evm-rpc-lock-2a21c70	component:evm-rpc	proved	registered-component
@@ -160,6 +168,7 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2a2cb70	0x2a2f0c7	9559	B	own-location		component:evm-rpc	proved	own-location
 0x2a2f0d0	0x2a2fa1d	2381	A	registered	node115-i3922-evm-rpc-lock-2a2f0d0	component:evm-rpc	proved	registered-component
 0x2a2fd10	0x2a2ffd3	707	A	registered	node115-i3922-simulation-gas-2a2fd10	sysroot:alloc	lead	callers-dependency
+0x2a2ffe0	0x2a315a5	5573	library	only-evm-rpc-callers;call	keccak-asm	crate:keccak_asm	lead	library-location
 0x2a35070	0x2a3518f	287	A	registered	node115-i3924-evm-rpc-lock-closure-2a35070	component:evm-rpc	lead	registered-claim
 0x2a353d0	0x2a35637	615	A	registered	node115-i3924-evm-rpc-lock-closure-2a353d0	component:evm-rpc	lead	registered-claim
 0x2a366a0	0x2a36bb2	1298	A	registered	node115-i3924-evm-rpc-lock-closure-2a366a0	component:evm-rpc	lead	registered-claim
