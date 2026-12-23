@@ -33,6 +33,16 @@ first varint) with the handle zeroed.
 
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # MASK64 is the qword range of the handle fields
+    # and the decoder result width: rebound, the
+    # encoder refused in-range qwords or the decoder
+    # truncated offset/size at a byte mask.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 def _exact(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -42,6 +52,7 @@ def _exact(value, name):
 def encode_varint64(value):
     """The encoder loop shared by both EncodeTo bodies."""
     _exact(value, "varint64 value")
+    _pinned('MASK64', 18446744073709551615)
     if not 0 <= value <= MASK64:
         raise ValueError("varint64 value out of range")
     out = bytearray()
@@ -105,6 +116,7 @@ def get_varint64(data, pos=0, limit=None):
         return None
     if pos >= limit:
         return None
+    _pinned('MASK64', 18446744073709551615)
     result = 0
     shift = 0
     while True:
