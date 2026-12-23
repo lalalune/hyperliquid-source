@@ -443,5 +443,40 @@ class RespelledStoredFieldKeysTest(unittest.TestCase):
         self.assertIsNone(slot.release())
 
 
+
+
+class TestReleaseControl0x5d350c0(unittest.TestCase):
+    def test_fast_path_1_1_zeroes_counts_before_dispose(self):
+        seen = []
+        cb = ControlBlock("p")
+        cb.on_dispose = lambda c: seen.append((c.use_count, c.weak_count))
+        slot = SharedSlot()
+        slot.store("p", cb)
+        slot.release()
+        self.assertEqual(seen, [(0, 0)])
+        self.assertTrue(cb.disposed and cb.destroyed)
+
+    def test_dword_wrap_use_count(self):
+        cb = ControlBlock("p")
+        cb.use_count = (1 << 32) + 2
+        cb.weak_count = 1
+        slot = SharedSlot()
+        slot.store("p", cb)
+        slot.release()
+        self.assertEqual(cb.use_count, 1)
+        self.assertFalse(cb.disposed)
+
+    def test_post_dispose_weak_count_reload(self):
+        cb = ControlBlock("p")
+        cb.use_count = 1
+        cb.weak_count = 2
+        cb.on_dispose = lambda c: setattr(c, "weak_count", c.weak_count - 1)
+        slot = SharedSlot()
+        slot.store("p", cb)
+        slot.release()
+        self.assertEqual((cb.use_count, cb.weak_count), (0, 0))
+        self.assertTrue(cb.disposed and cb.destroyed)
+
+
 if __name__ == "__main__":
     unittest.main()
