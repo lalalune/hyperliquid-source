@@ -199,3 +199,43 @@ control emulation list withheld rejected
 control linked table withheld rejected
 control pool literals withheld rejected
 exit 0
+
+== 2026-12-23 ~12:10 UTC main bfe5eff31f: inventory.py --write && total.py --write
+base-instance 7 7049
+caller-only 54 46414
+callers-elsewhere 16 11093
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 50 32893
+lead-library 20 32085
+library-instance 28 39950
+linked-elsewhere 2 2553
+other-source 15 93327
+owner-table 3 1690
+pool-literal 2 5726
+registered 723 326130
+source-path 28 161255
+type-strings 1 10812
+functions 952 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+emulated-entry 1 3397 compared 0 raw 0
+not-counted base-instance 7 7049 compared 0 raw 0
+not-counted caller-only 8 7878 compared 0 raw 0
+not-counted callers-elsewhere 16 11093 compared 0 raw 0
+not-counted inlined-into-other 2 32736 compared 0 raw 0
+not-counted lead 50 32893 compared 0 raw 0
+not-counted lead-library 20 32085 compared 0 raw 0
+not-counted library-instance 28 39950 compared 0 raw 0
+not-counted linked-elsewhere 2 2553 compared 0 raw 0
+not-counted other-source 15 93327 compared 0 raw 0
+not-counted owner-table 3 1690 compared 0 raw 0
+pool-literal 2 5726 compared 0 raw 0
+private-callee 46 38536 compared 0 raw 0
+registered 723 326130 compared 719 raw 180
+source-path 28 161255 compared 0 raw 0
+type-strings 1 10812 compared 0 raw 0
+counted 801 545856 compared 719 raw 180 normalized 539
+summary matches
+control foreign caller rejected
+exit 0
