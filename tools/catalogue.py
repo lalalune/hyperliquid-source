@@ -130,8 +130,17 @@ def published_coverage(coverage):
 
     result = {**coverage, 'windows': [code_window(row) for row in coverage['windows']]}
     if coverage.get('data_windows'):
-        result['data_windows'] = [{k: v for k, v in row.items() if k not in REGISTRY_COPY_FIELDS}
-                                  for row in coverage['data_windows']]
+        # The registry uses address/size. The published comparison already
+        # carries the same range as start/bytes for both code and data.
+        def data_window(row):
+            fields = REGISTRY_COPY_FIELDS
+            if 'start' in row and row.get('address') == row['start']:
+                fields = (*fields, 'address')
+            if 'bytes' in row and row.get('size') == row['bytes']:
+                fields = (*fields, 'size')
+            return {k: v for k, v in row.items() if k not in fields}
+
+        result['data_windows'] = [data_window(row) for row in coverage['data_windows']]
     return result
 
 def update_readme_progress(readme, block):

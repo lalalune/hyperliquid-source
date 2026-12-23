@@ -20,6 +20,20 @@ class CatalogueTests(unittest.TestCase):
         self.components = json.loads((ROOT / 'research/components.json').read_text())['components']
         self.progress = json.loads((ROOT / 'research/progress.json').read_text())
 
+    def test_published_data_ranges_round_trip_without_duplicate_fields(self):
+        data = dict(id='pair', address=32, size=16, start=32, end=48, bytes=16,
+                    raw_equal=False, raw_difference_offsets=[1, 9])
+        other = dict(id='different', address=40, size=8, start=32, bytes=16)
+        coverage = dict(windows=[], data_windows=[data, other])
+        original = copy.deepcopy(coverage)
+        published = catalogue.published_coverage(coverage)
+        self.assertEqual(coverage, original)
+        row, retained = published['data_windows']
+        self.assertNotIn('address', row)
+        self.assertNotIn('size', row)
+        self.assertEqual(retained, other)
+        self.assertEqual(dict(row, address=row['start'], size=row['bytes']), data)
+
     def test_published_code_windows_keep_comparisons_and_raw_source_kinds(self):
         raw = dict(id='raw', raw_equal=True, source_kind='sysroot', raw_difference_offsets=[])
         qualified = dict(id='qualified', raw_equal=False, source_kind='probe',

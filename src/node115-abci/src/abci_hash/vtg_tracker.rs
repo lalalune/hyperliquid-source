@@ -14,7 +14,8 @@
 //! in variant order, and child 155 receives LE64 of the variant index.
 //! The original descriptor table is in RE-009-node115-vtg-p-variants.
 //! Later VTG packets bind additional fields, including split-column maps
-//! and vectors. Unmapped fields prevent construction.
+//! and vectors. All 114 table rows have a descriptor projection. Invalid
+//! fields and unsupported inner tags still prevent construction.
 use super::ReductionNode;
 use super::signature_tracker::{Node, count};
 
@@ -132,6 +133,20 @@ pub enum PFieldKind {
     /// 0x459d000, reached through the option at 0x4513a70.
     OuterVote,
     OptionalVote,
+    /// 0x44f51a0 tests the first string capacity against two sentinels.
+    ThreeWay,
+    /// 0x459cb40 takes six fields in its first case.
+    Group88,
+    /// 0x45139f0 and 0x4514370 test a byte before the payload.
+    OptionTagged4,
+    OptionAddress,
+    /// 0x46f4cc0. The low twenty first-word values share one P field.
+    InlineChoice,
+    /// 0x46f4480 contains an ordinal, a word and an optional buffer.
+    Group40,
+    /// 0x4512f70 nests the four strings visited at 0x44eae50.
+    OptionalStrings,
+    FourStrings,
     /// A descriptor whose visitor is not mapped.
     Unmapped,
 }
@@ -147,6 +162,79 @@ impl PFieldKind {
     pub fn alternative(self, tag: u8) -> Option<PAlternative> {
         use PFieldKind::*;
         match self {
+            InlineChoice => Some(PAlternative {
+                discriminant: 38,
+                fields: match tag {
+                    0 => &[(0, 8, U8)],
+                    // The first option uses the low dword of P itself.
+                    1 => &[
+                        (1, 232, U64),
+                        (2, 64, OptionBytes),
+                        (3, 88, OptionalStrings),
+                        (4, 0, OptionU64),
+                        (5, 16, OptionU64),
+                        (6, 32, OptionU64),
+                        (7, 48, OptionU64),
+                        (8, 184, OptionBytes),
+                        (9, 208, OptionBytes),
+                    ],
+                    2 => &[(10, 8, OptionBytes)],
+                    3 => &[
+                        (11, 72, U64),
+                        (12, 24, OptionBytes),
+                        (13, 48, OptionBytes),
+                        (14, 8, OptionU64),
+                    ],
+                    4 => &[(15, 8, U8)],
+                    5 => &[(16, 8, U8)],
+                    6 => &[(17, 8, U8)],
+                    7 => &[(18, 8, Bytes)],
+                    8 => &[(19, 48, Address), (20, 8, Group40)],
+                    9 => &[(21, 8, U8)],
+                    10 => &[(22, 8, U8)],
+                    11 => &[(23, 8, U64)],
+                    12 => &[(24, 8, U64)],
+                    13 => &[(25, 8, U64)],
+                    14 => &[
+                        (26, 8, OptionU64),
+                        (27, 24, OptionU64),
+                        (28, 72, OptionRaw8),
+                        (29, 40, OptionU64),
+                        (30, 80, OptionRaw8),
+                        (31, 56, OptionU64),
+                        (32, 88, OptionRaw8),
+                    ],
+                    15 => &[(33, 8, U64)],
+                    16 => &[(34, 8, U64), (35, 16, U64)],
+                    17 => &[(36, 8, U64), (37, 16, U8)],
+                    _ => return None,
+                },
+            }),
+            OptionalStrings => Some(PAlternative {
+                discriminant: 1,
+                fields: match tag {
+                    0 => &[],
+                    1 => &[(0, 0, FourStrings)],
+                    _ => return None,
+                },
+            }),
+            ThreeWay => Some(PAlternative {
+                discriminant: 10,
+                fields: match tag {
+                    0 => &[(0, 0, Group88), (1, 96, U8), (2, 88, U64)],
+                    1 => &[
+                        (3, 72, OptionTagged4),
+                        (4, 24, OptionBytes),
+                        (5, 48, OptionBytes),
+                        (6, 77, U8),
+                        (7, 99, OptionU8),
+                        (8, 8, OptionU64),
+                        (9, 78, OptionAddress),
+                    ],
+                    2 => &[],
+                    _ => return None,
+                },
+            }),
             OptionalVote => Some(PAlternative {
                 discriminant: 1,
                 fields: match tag {
@@ -234,6 +322,14 @@ impl PFieldKind {
             | Self::InnerVote
             | Self::OuterVote
             | Self::OptionalVote
+            | Self::ThreeWay
+            | Self::Group88
+            | Self::OptionTagged4
+            | Self::OptionAddress
+            | Self::Group40
+            | Self::InlineChoice
+            | Self::OptionalStrings
+            | Self::FourStrings
             | Self::Unmapped => None,
         }
     }
@@ -277,6 +373,13 @@ impl PFieldKind {
             | Self::MapTagGroup
             | Self::MapU64U8 => Some(0x20),
             Self::InnerVote | Self::OuterVote | Self::OptionalVote => Some(176),
+            Self::ThreeWay => Some(104),
+            Self::Group88 => Some(88),
+            Self::OptionTagged4 => Some(5),
+            Self::OptionAddress => Some(21),
+            Self::Group40 => Some(40),
+            Self::InlineChoice => Some(240),
+            Self::OptionalStrings | Self::FourStrings => Some(96),
             Self::Unmapped => None,
         }
     }
@@ -284,6 +387,8 @@ impl PFieldKind {
     /// Kind of the payload of an option kind; `None` for the other kinds.
     pub const fn payload(self) -> Option<PFieldKind> {
         match self {
+            Self::OptionTagged4 => Some(Self::Tagged4),
+            Self::OptionAddress => Some(Self::Address),
             Self::OptionU8 => Some(Self::U8),
             Self::OptionTag2 => Some(Self::Tag2),
             Self::OptionTag3 => Some(Self::Tag3),
@@ -324,6 +429,16 @@ impl PFieldKind {
                 (103, OptionTag2),
             ],
             Group56 => &[(0, Bytes), (53, U8), (24, Bytes), (48, Raw4), (52, Tag3)],
+            Group40 => &[(32, Tag4), (24, U64), (0, OptionBytes)],
+            FourStrings => &[(0, Bytes), (24, Bytes), (48, Bytes), (72, Bytes)],
+            Group88 => &[
+                (56, Tagged4),
+                (0, Bytes),
+                (24, Bytes),
+                (80, U8),
+                (48, U64),
+                (60, Address),
+            ],
             Group48 => &[
                 (42, OptionTag3),
                 (0, OptionU64),
@@ -375,8 +490,7 @@ use PFieldKind::{
     MapBytesRaw4, MapBytesU8, MapBytesU64, MapRaw32U8, MapTagGroup, MapU64U8, NamedPairs,
     OptionBytes as OS, OptionRaw4 as OR4, OptionRaw8 as OR8, OptionTag3, OptionU8 as OU8,
     OptionU64 as OU64, OptionalRecord, OptionalReversePair, OptionalVote, Raw4 as R4, Raw8 as R8,
-    RecordChoice, Tag2, Tag3, Tag4, Tagged4 as T4, TaggedPair, U8, U64, Unmapped as X, WordChoice,
-    Words,
+    RecordChoice, Tag2, Tag3, Tag4, Tagged4 as T4, TaggedPair, U8, U64, WordChoice, Words,
 };
 
 /// First child and field kinds of each variant, in the order the variant's
@@ -422,7 +536,7 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x2b, &[U64, Addresses, Addresses]),
     (0x2e, &[A, U8]),
     (0x30, &[OR8, OR8]),
-    (0x32, &[X, A]),
+    (0x32, &[PFieldKind::ThreeWay, A]),
     (0x34, &[]),
     (0x34, &[OU64]),
     (0x35, &[U64, S, S]),
@@ -460,7 +574,7 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x65, &[U8]),
     (0x66, &[BalanceChoice]),
     (0x67, &[U8]),
-    (0x68, &[X]),
+    (0x68, &[PFieldKind::InlineChoice]),
     (0x69, &[U8]),
     (0x6a, &[]),
     (0x6a, &[OptionTag3, OS, OS, OU64]),
@@ -889,6 +1003,24 @@ impl VtgP {
         }
         node.put(P_DISCRIMINANT_CHILD, &u64::from(self.variant).to_le_bytes());
     }
+}
+
+/// Reduce records with a fixed field per list. Slot 41 reuses the
+/// field visitors from P, with a separate branch for each action.
+/// A missing allocation or invalid field discards the entire branch.
+pub fn reduce_field_lists<const N: usize>(
+    kinds: [PFieldKind; N],
+    rows: impl IntoIterator<Item = [Option<PField>; N]>,
+) -> Option<ReductionNode> {
+    let mut branch = Node::branch(N);
+    for row in rows {
+        for (index, (kind, field)) in kinds.into_iter().zip(row).enumerate() {
+            let value = field?;
+            check(kind, &value).ok()?;
+            put_field(&mut branch, index, kind, &value);
+        }
+    }
+    branch.reduce()
 }
 
 /// Subtree of P values visited in order into one P branch.
