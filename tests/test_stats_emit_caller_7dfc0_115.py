@@ -247,6 +247,13 @@ def test_string_assign_sso_and_heap_and_null():
     string_assign(long_s, "x" * 20)
     assert long_s.is_heap()
     assert long_s.dispose() == b"x" * 20
+    # 0x5d4abb3 calls strlen@plt, stopping at the first NUL byte.
+    nul_s = StdString()
+    string_assign(nul_s, b"Block\x00Cache" + b"x" * 20)
+    assert nul_s.data == b"Block"
+    assert not nul_s.is_heap()
+    string_assign(nul_s, "\x00ignored")
+    assert nul_s.data == b""
     try:
         string_assign(StdString(), None)
     except LogicError as exc:
@@ -283,17 +290,29 @@ def test_mutex_unlock_statuses():
 
 
 def test_log_dispatch_gate_and_level5():
+    # 0x5fcf106 cmp %bl,%al; 0x5fcf108 ja 0x5fcf122 drops when
+    # unsigned byte sink.get_level() > level (severity threshold).
     sink = LoggerSink(level=2)
-    log_dispatch(3, sink, "[%s] x", FILE_NAME)
-    assert sink.calls == []
     log_dispatch(1, sink, FORMAT_DUMPING, FILE_NAME)
-    assert sink.calls[0][0] == "general"
-    assert sink.calls[0][2] == FORMAT_DUMPING
-    assert sink.calls[0][3][0] == FILE_NAME
-    log_dispatch(5, LoggerSink(level=5), "[%s] y", FILE_NAME)
-    sink5 = LoggerSink(level=5)
-    log_dispatch(5, sink5, "[%s] y", FILE_NAME)
-    assert sink5.calls[0][0] == "level5"
+    assert sink.calls == []
+    log_dispatch(2, sink, FORMAT_DUMPING, FILE_NAME)
+    assert sink.calls[0] == ("general", 2, FORMAT_DUMPING, (FILE_NAME,))
+    log_dispatch(3, sink, "[%s] x", FILE_NAME)
+    assert sink.calls[1] == ("general", 3, "[%s] x", (FILE_NAME,))
+    # Level 5 passes a level-2 sink and dispatches to slot +0x18.
+    log_dispatch(5, sink, "[%s] y", FILE_NAME)
+    assert sink.calls[2] == ("level5", "[%s] y", (FILE_NAME,))
+    # Higher sink threshold drops level 5; low byte masking matches %bl/%al.
+    sink6 = LoggerSink(level=6)
+    log_dispatch(5, sink6, "[%s] dropped", FILE_NAME)
+    assert sink6.calls == []
+    sink_byte = LoggerSink(level=0x102)
+    log_dispatch(0x101, sink_byte, "[%s] low", FILE_NAME)
+    assert sink_byte.calls == []
+    log_dispatch(0x103, sink_byte, "[%s] hi", FILE_NAME)
+    assert sink_byte.calls == [("general", 3, "[%s] hi", (FILE_NAME,))]
+    log_dispatch(0x105, sink_byte, "[%s] l5", FILE_NAME)
+    assert sink_byte.calls[1] == ("level5", "[%s] l5", (FILE_NAME,))
     log_dispatch(1, None, FORMAT_DUMPING, FILE_NAME)
 
 
