@@ -1,0 +1,18 @@
+$ sh research/work-items/RE-001-node115-foundation-p07-callframe-result-drop/build.sh $TMPDIR/cfr
+538b5e1be192679e2783b6272f9d4af38aa92998a6b412ffd5016f8a0f19c8fd  drops.drops.87d191fc55fe0067-cgu.0.rcgu.o
+af3ceda77c81d1bddc280b5ddd8d32d40e4e37654be0e55fc041909e154d5869  drops.drops.87d191fc55fe0067-cgu.1.rcgu.o
+c112aa6db80c4fa767bf45f776f87b681764e634b880e5fc4e5b31c15e1227cb  drops.drops.87d191fc55fe0067-cgu.2.rcgu.o
+42861c2651c4cbc02b84a3299670d7e0fb1b8e69b75fc5d2c4c67ed4bbb9c87d  drops.drops.87d191fc55fe0067-cgu.3.rcgu.o
+30c03f9ec9d2dae2d946e353bfbcab9f1c5bcdc623bb37343dd2f9b78e155df6  drops.drops.87d191fc55fe0067-cgu.4.rcgu.o
+$ python3 research/work-items/RE-001-node115-foundation-p07-callframe-result-drop/pack.py $TMPDIR/cfr
+windows 1 bytes 93 raw-equal 85 bodies 1 rejected 0
+
+$ python3 research/work-items/RE-001-node115-foundation-p07-callframe-result-drop/callers.py 0x4355760 0x4357a90 0x4356ea0
+0x4355760 1 0x4343e97
+0x4357a90 7 0x43427f9 0x4342cfd 0x4343f1c 0x434981a 0x4349b4e 0x434aac8 0x43565bd
+0x4356ea0 6 0x432240b 0x4328e88 0x4328ee9 0x4343f51 0x434aaf3 0x4355798
+
+$ python3 tools/run_tests.py --only tests/test_foundation_p07_callframe_result_drop_115.py
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
