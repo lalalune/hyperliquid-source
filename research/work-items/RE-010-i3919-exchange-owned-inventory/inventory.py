@@ -41,6 +41,9 @@ def section(name):
 
 
 CODE_COPIES = 3
+GENERIC_MIN = 3
+GENERIC_MAX = 2  # rule 15: at most two instances (such as perp and spot)
+CHAIN_DEPTH = 4  # rule 16
 TEXT, GOT = section(".text"), section(".got")
 
 
@@ -229,13 +232,33 @@ def build():
             owned.add(start)
             rows.append([hex(start), hex(ENDS[start]), ENDS[start] - start, "owned-domain-message", "uncompared",
                          "", "", "", evidence])
+    # Rule 14: open rows that are instances of one generic exchange frame.
+    frames = generic_frames(rows, data, where, windows, incoming, copies, patterns)
+    for row in rows:
+        start = int(row[0], 16)
+        if row[3] == "open-location-shared-line" and start in frames:
+            row[3] = "owned-generic-instance"
+            row[8] = frames[start]
+            owned.add(start)
+    # Rule 15: a shared line held only by whole code copies of instances that share their call frame.
+    for start, evidence in copy_instances(data, where, windows, incoming, copies, patterns).items():
+        for row in rows:
+            if row[0] == hex(start) and row[3] == "open-location-shared-line":
+                row[3], row[8] = "owned-copy-instance", evidence
+                owned.add(start)
+    # The closure an instance calls (a callee called only by instances, and by fewer than GENERIC_MIN of them) is
+    # the code of the instance's caller: it is not owned, and rule 12 does not reach through it.
+    hits = collections.Counter(t for m in frames for t in code[m] if t != m)
+    closures = {t for t, n in hits.items() if n < GENERIC_MIN and t in ENDS and t not in windows and t not in owned
+                and incoming[t] <= set(frames)}
     # Rule 13: an open row (it holds an exchange Location) whose every caller is owned, or is a registered exchange
     # window with a dependency tag (a generic adapter that exchange code instantiated), is owned.
     exchange_generic = {s for s, w in windows.items() if w["component"] == "exchange" and w.get("dependency")}
     shared_open = {int(r[0], 16): r for r in rows if r[3] == "open-location-shared-line"}
     while True:
         pool = [s for s in sorted(code) if s not in windows and s not in pointed and s not in owned
-                and s not in specialized and s not in elsewhere and s not in seen and incoming[s] and incoming[s] <= owned
+                and s not in specialized and s not in elsewhere and s not in seen and s not in closures
+                and incoming[s] and incoming[s] <= owned
                 and not specific_owner(s, data, where, patterns, copies)]
         found = first_party_evidence(pool, code, data, where, patterns, windows, owned)
         callers_owned = [s for s, r in shared_open.items() if r[3] == "open-location-shared-line"
@@ -261,13 +284,34 @@ def build():
                                " ".join(hex(c) for c in sorted(incoming[start])[:4]), " ".join(kinds),
                                " ".join(sorted(specific)), elsewhere.get(start, ""),
                                "vendored-crates rmp_serde SeqAccess::next_element" if start in specialized else "",
+                               "closure-of-caller" if start in closures else
                                "other-component" if specific or start in elsewhere else
                                "dependency" if start in specialized else "dependency-generic"])
+    # Rule 16: an open row that only another component's code reaches.
+    for row in rows:
+        if row[3] == "open-location-shared-line":
+            found = caller_chain(int(row[0], 16), data, where, windows, incoming, copies, patterns, owned)
+            if found:
+                row[3], row[8] = "other-caller-chain", found
     rows.sort(key=lambda r: int(r[0], 16))
     shared = sorted((x[0].split("/src/")[-1], x[1], n) for x, n in copies.items()
                     if n > CODE_COPIES and component_of(x[0], patterns) == "exchange")
     callers = {r[0]: sorted(incoming[int(r[0], 16)]) for r in rows if r[3].startswith(("open", "other"))}
-    return rows, candidates, partial, len(code), len(where), shared, callers, control
+    # Rule 17: callers of exchange from outside. Every function that calls owned code, is neither a row nor a candidate
+    # nor registered, and that a data pointer does not reach, is decided by the caller chain of rule 16.
+    listed = {int(r[0], 16) for r in rows} | {int(c[0], 16) for c in candidates}
+    boundary = []
+    for start in sorted(code):
+        if start in windows or start in listed or start in pointed or not incoming[start]:
+            continue
+        calls = sorted(t for t in code[start] if t != start and t in owned)
+        if not calls:
+            continue
+        found = caller_chain(start, data, where, windows, incoming, copies, patterns, owned)
+        boundary.append([hex(start), hex(ENDS[start]), ENDS[start] - start, " ".join(hex(t) for t in calls[:4]),
+                         " ".join(sorted({component_of(where[x][0], patterns) for x in data[start] if x in where} - {None})),
+                         found.split(":")[0].split()[-1] if found else "open", found])
+    return rows, candidates, partial, len(code), len(where), shared, callers, control, boundary
 
 
 def proved_owners():
@@ -501,6 +545,122 @@ def first_party_evidence(candidates, code, data, where, patterns, windows, owned
     return out
 
 
+def call_tokens(start, where):
+    """Direct and GOT calls (resolved to function starts) and Location loads of one function, in address order."""
+    end = ENDS[start]
+    at = TEXT[2] + start - TEXT[0]
+    out = []
+    for address, size, name, op in CS.disasm_lite(BLOB[at:at + end - start], start):
+        target = None
+        if name == "call" and op.startswith("0x"):
+            target = int(op, 16)
+        elif "rip" in op and (m := RIP.search(op)):
+            target = address + size + int(m[1] + str(int(m[2], 0)))
+            if target in where:
+                out.append(where[target][:2])
+                continue
+            if name != "call" or not (GOT[0] <= target < GOT[1] and target in RELA):
+                continue
+            target = RELA[target]
+        if target is not None and target in ENDS and not start <= target < end:
+            out.append(target)
+    return out
+
+
+def generic_frames(rows, data, where, windows, incoming, copies, patterns):
+    """Rule 14: holders of one shared exchange line (rule 3) that begin with the same callee and call the same callee
+    right after the line, neither of them a foundation window, in at least GENERIC_MIN functions with GENERIC_MIN
+    different callers, are instances of one generic exchange function (one per closure). Open rows in such a group
+    are owned."""
+    shared = {x[:2] for x, n in copies.items() if n > CODE_COPIES and component_of(x[0], patterns) == "exchange"}
+    groups = collections.defaultdict(list)
+    for start, refs in data.items():
+        lines = {where[y][:2] for y in refs if y in where} & shared
+        for line in lines:
+            tokens = call_tokens(start, where)
+            at = tokens.index(line)
+            first = next((t for t in tokens if isinstance(t, int)), None)
+            after = next((t for t in tokens[at + 1:] if isinstance(t, int)), None)
+            groups[(line, first, after)].append(start)
+    out = {}
+    for (line, first, after), members in groups.items():
+        if None in (first, after) or any(windows.get(t, {}).get("component") == "foundation" for t in (first, after)):
+            continue
+        callers = set().union(*(incoming[m] for m in members))
+        if len(members) < GENERIC_MIN or len(callers) < GENERIC_MIN:
+            continue
+        for m in members:
+            out[m] = "generic frame %s:%d, first call 0x%x, after the line 0x%x, %d instances, %d callers" % (
+                line[0].split("/src/")[-1], line[1], first, after, len(members), len(callers))
+    return out
+
+
+def copy_instances(data, where, windows, incoming, copies, patterns):
+    """Rule 15: a shared exchange line (rule 3) whose holders fall into size classes of exactly CODE_COPIES
+    functions each, at most GENERIC_MAX classes, where every holder makes the same first call and the same call
+    right after the line (a foundation callee is allowed here, unlike rule 14), and the holders have at least
+    GENERIC_MIN different callers. Each class is one function compiled once per code copy, the classes are
+    instances of one generic exchange function: the line is not a helper inlined into hosts of other sizes."""
+    holders = collections.defaultdict(list)
+    for start, refs in data.items():
+        for x in {where[y] for y in refs if y in where}:
+            if copies[x] > CODE_COPIES and component_of(x[0], patterns) == "exchange":
+                holders[x[:2]].append(start)
+    out = {}
+    for line, members in holders.items():
+        sizes = collections.Counter(ENDS[m] - m for m in members)
+        if len(sizes) > GENERIC_MAX or any(n != CODE_COPIES for n in sizes.values()):
+            continue
+        frames = set()
+        for m in members:
+            tokens = call_tokens(m, where)
+            at = tokens.index(line)
+            frames.add((next((t for t in tokens if isinstance(t, int)), None),
+                        next((t for t in tokens[at + 1:] if isinstance(t, int)), None)))
+        callers = set().union(*(incoming[m] for m in members)) - set(members)
+        if len(frames) != 1 or None in next(iter(frames)) or len(callers) < GENERIC_MIN:
+            continue
+        first, after = next(iter(frames))
+        for m in members:
+            out[m] = "copy instance %s:%d, sizes %s, first call 0x%x, after the line 0x%x, %d callers" % (
+                line[0].split("/src/")[-1], line[1], "/".join(str(k) for k in sorted(sizes)), first, after,
+                len(callers))
+    return out
+
+
+def caller_chain(start, data, where, windows, incoming, copies, patterns, owned):
+    """Rule 16: walk up from an open row through callers that decide nothing (not registered, or registered with a
+    dependency tag or as foundation, and no Location of a component other than foundation seen in at most
+    CODE_COPIES functions), at most CHAIN_DEPTH steps. Every caller that decides names its owner: owned or registered
+    exchange, a registered component, or the components of its specific Locations. When all of them name one
+    component other than exchange, the row is that component's code, which inlined the exchange line."""
+    seen, level, owners, deciders = {start}, {start}, set(), []
+    for _ in range(CHAIN_DEPTH):
+        up = set()
+        for f in level:
+            for c in incoming[f] - seen:
+                seen.add(c)
+                w = windows.get(c)
+                if c in owned or (w and w["component"] == "exchange" and not w.get("dependency")):
+                    return ""
+                if w and not w.get("dependency") and w["component"] != "foundation":
+                    owners.add(w["component"])
+                    deciders.append("0x%x:%s" % (c, w["component"]))
+                    continue
+                specific = specific_owner(c, data, where, patterns, copies) - {"foundation"}
+                if specific:
+                    owners |= specific
+                    deciders.append("0x%x:%s" % (c, "+".join(sorted(specific))))
+                    continue
+                up.add(c)
+        level = up
+        if not level:
+            break
+    if level or len(owners) != 1:
+        return ""
+    return "caller chain %s: %s" % (next(iter(owners)), " ".join(sorted(deciders)))
+
+
 def render(header, rows):
     out = io.StringIO()
     writer = csv.writer(out, delimiter="\t", lineterminator="\n")
@@ -513,7 +673,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="compare committed Location rows; write nothing")
     args = parser.parse_args()
-    rows, candidates, partial, functions, located, shared, callers, control = build()
+    rows, candidates, partial, functions, located, shared, callers, control, boundary = build()
     print("functions", functions, "Locations", located, "not decoded to the end", partial)
     print("exchange lines in more than", CODE_COPIES, "functions", shared)
     total = collections.Counter()
@@ -542,6 +702,10 @@ def main():
           "bytes", sum(c[2] for c in dep))
     left = [c for c in candidates if not c[5] and not c[6] and not c[7]]
     print("candidates left after rules 5, 7 and 9", len(left), "bytes", sum(c[2] for c in left))
+    decided = collections.Counter(b[5] for b in boundary)
+    print("callers of owned code outside the rows and candidates (rule 17)", len(boundary), "bytes",
+          sum(b[2] for b in boundary), sorted(decided.items()))
+    print("  by bytes", sorted(collections.Counter({k: sum(b[2] for b in boundary if b[5] == k) for k in decided}).items()))
     prior = list(csv.DictReader((HERE.parent / "RE-010-node115-exchange-mapped-inventory/inventory.tsv").open(), delimiter="\t"))
     state = {r[0]: r[3] for r in rows} | {c[0]: "candidate" for c in candidates}
     for source in ("bracketed", "src_cited"):
@@ -549,6 +713,8 @@ def main():
         print("earlier inventory, only", source, sorted(found.items()))
     tables = {"inventory.tsv": render(["start", "end", "bytes", "state", "registry", "exchange_locations",
                                          "other_components", "other_specific_locations", "type_owner_evidence"], rows),
+              "boundary.tsv": render(["start", "end", "bytes", "owned_callees", "location_owners", "decision",
+                                      "caller_chain"], boundary),
               "candidates.tsv": render(["start", "end", "bytes", "callers", "location_owners",
                                           "specific_location_owners", "proved_owner", "dependency_specialization",
                                           "decision"],
