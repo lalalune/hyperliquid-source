@@ -30,3 +30,16 @@ instructions target 104 compiled 104
 $ NEGATIVE CONTROL 1 detail: sizes of from_iter bodies in that build
 spec_from_iter_nested body sizes [390]
 UNMATCHED NEAR-TWIN 0x235feb0 FDE size 403 (not registered by this packet)
+
+== 2026-12-22 operand-content audit (l1/src/spot_meta.rs:590:25 (token index; found by tools/panic_locations_115.py, which reads every Location #115 loads))
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-token-index-collect/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-token-index-collect $T/x86_64-unknown-linux-gnu/release/deps
+0x5b7c5a0 398 node115-re004-tokidx-assets-5b7c5a0 ok _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hc8f9c75d8c28d62cE 9
+windows 1 checked 1 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-node115-token-index-collect/census.py --verify --rebuild
+   Compiling hl_ti_bin v0.0.0 (research/work-items/RE-004-node115-token-index-collect/harness/bin)
+    Finished `release` profile [optimized] target(s) in 22.18s
+Verified 1 complete first-party assets FDE(s) (398 B, raw_equal=370 B / 92.96%)
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-node115-token-index-collect
+RE-004-node115-token-index-collect first-party locations 1 without harness code 0
