@@ -152,7 +152,7 @@ def register(rows):
             if w["target"] == "node115" and w["start"] < row["end"] and a < w["end"]:
                 require(w["id"] == ident, f"overlap {w['id']}")
         windows.append(dict(
-            id=ident, component="evm-rpc", target="node115", start=a, end=row["end"],
+            id=ident, component="evm-rpc", dependency="vendored-crates", target="node115", start=a, end=row["end"],
             label=f"{WANT[a][2]} ({a:#x})", target_body_sha256=row["target_body_sha256"],
             source=dict(path=source, encoding="binary", offset=row["source_offset"],
                         body_sha256=row["source_body_sha256"]),
