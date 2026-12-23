@@ -1,0 +1,353 @@
+$ D=4 python3 callers.py 1b3cc20 3094130 4b1e100 2bae7a0 29283d0 3c45c00 5a2a4b0 1a1f5a0 31f74a0 4947ff0 1f32ee0 403b210 1808a60 2f8d3d0 47e0110 292d8b0 3c4d290 5a2ef30 180ce60 2f91c10 47e4610
+0x1b3cc20 orderbook/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+  0x1948290 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+    0x2b56ec0 foundation/None <<alt_state_decode::exch::SeqMap<K,V,S> as serde_core::de::Deserialize>::deseria
+      0x1a0e0a0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h08
+        0x19271c0 exchange/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+0x3094130 orderbook/None same compiled body as node115-state-rmp-readers-1b3cc20 (0x1b3cc20), but 14 of 8
+  0x3243fd0 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+    0x46fa0c0 foundation/None Duplicate-rejecting IndexMap sequence visitor, SeqMap Pairs::visit_seq over pair
+      0x3168550 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h08
+        0x32e15c0 exchange/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+0x4b1e100 orderbook/None exact copy of node115-state-rmp-readers-1b3cc20 (0x1b3cc20); every callee and da
+  0x4ac4320 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+    0x4ed9340 UNREG
+      0x49807c0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h08
+        0x4b76720 exchange/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+0x2bae7a0 orderbook/None Serialize for PriorityGasPaid (trading state)
+  0x254e7c0 foundation/vendored-crates serde_json 1.0.154 PrettyFormatter collect_seq monomorph (0x254e7c0); element ty
+    0x2baeb50 orderbook/None orderbook struct serialize PriorityRateTracker (0x2baeb50)
+      0x2ce4940 foundation/vendored-crates serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::Serializ
+        0x2c6c800 UNREG
+0x29283d0 assets/None Serialize for EvmContract (trading state)
+  0x2569af0 foundation/vendored-crates serde_json 1.0.154 PrettyFormatter collect_seq monomorph (0x2569af0); element ty
+    0x25ad2e0 foundation/vendored-crates Serde JSON SerializeMap::serialize_entry entry32 (0x25a6910) [FDE twin of 0x25a6
+      0x2338c30 foundation/vendored-crates serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::Serializ
+        0x22e6ba0 UNREG
+  0x2594ce0 foundation/vendored-crates serde_core 1.0.229 _ZN10serde_core3ser12SerializeMap15serialize_entry17h82e892c2
+    0x293b5e0 foundation/vendored-crates serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::Serializ
+      0x2926800 UNREG
+        0x25457c0 assets/vendored-crates same compiled body as node115-pretty-collections-45fbd30 (0x45fbd30), but 1 of 1
+0x3c45c00 assets/None Serialize for EvmContract (trading state)
+  0x4625f90 foundation/vendored-crates serde_core 1.0.229 Serializer::collect_seq for serde_json PrettyFormatter over a
+    0x465b600 foundation/vendored-crates Serde JSON SerializeMap::serialize_entry entry32 (0x25a6910) [FDE twin of 0x25a6
+      0x3d2cdc0 foundation/vendored-crates serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::Serializ
+        0x3bfd020 exchange/None spot state struct Serialize (meta .. soh, 14 fields) into serde_json PrettyForma
+  0x4647850 foundation/vendored-crates serde_core 1.0.229 _ZN10serde_core3ser12SerializeMap15serialize_entry17h82e892c2
+    0x3d2ba80 foundation/vendored-crates serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::Serializ
+      0x3c43f00 UNREG
+        0x45fbd30 assets/vendored-crates serde_core 1.0.229 collect_seq, serde_json PrettyFormatter, token_infos, stride 
+0x5a2a4b0 assets/None Serialize for EvmContract (trading state)
+  0x5052c20 foundation/vendored-crates serde_core 1.0.229 Serializer::collect_seq for serde_json PrettyFormatter over a
+    0x509d480 foundation/vendored-crates serde_json (1.0.154) Compound<&mut Vec<u8>, PrettyFormatter>::serialize_entry, e
+      0x5b66fa0 foundation/vendored-crates serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::Serializ
+        0x5af02c0 exchange/None spot state struct Serialize (meta .. soh, 14 fields) into serde_json PrettyForma
+  0x5069a10 foundation/vendored-crates serde_core 1.0.229 _ZN10serde_core3ser12SerializeMap15serialize_entry17h82e892c2
+    0x5aacf00 foundation/vendored-crates serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::Serializ
+      0x5a288f0 assets/None TokenInfo pretty JSON Serialize (0x5a288f0)
+        0x4ffd220 assets/vendored-crates same compiled body as node115-pretty-collections-45fbd30 (0x45fbd30), but 1 of 1
+0x1a1f5a0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+  0x18baeb0 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+    0x1a83670 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x267cb10 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+        0x17f54d0 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+  0x19c2010 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+    0x27e8b60 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+      0x18c45d0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+        0x197a6c0 risk/vendored-crates rmp-serde 1.3.0 any_inner SpotClearinghouse visitor (0x197a6c0)
+  0x22a4440 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+    0x1a83670 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x267cb10 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+        0x17f54d0 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+  0x27b9b10 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+    0x18c45d0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+      0x197a6c0 risk/vendored-crates rmp-serde 1.3.0 any_inner SpotClearinghouse visitor (0x197a6c0)
+        0x1ac8460 UNREG
+0x31f74a0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+  0x3044070 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+    0x3176ce0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x38b12d0 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+        0x2f440f0 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+  0x30f3dd0 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+    0x37ae2c0 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+      0x331e590 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+        0x31b5450 risk/vendored-crates rmp-serde 1.3.0 any_inner SpotClearinghouse visitor (0x31b5450)
+  0x37480c0 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+    0x331e590 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+      0x31b5450 risk/vendored-crates rmp-serde 1.3.0 any_inner SpotClearinghouse visitor (0x31b5450)
+        0x332c430 UNREG
+  0x451cbe0 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+    0x3176ce0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x38b12d0 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+        0x2f440f0 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+0x4947ff0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+  0x488c5c0 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+    0x4b11390 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x58d1460 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+        0x47ba020 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+  0x4a8d4c0 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+    0x59b9590 foundation/None L1Map<CValidator, Wei> MessagePack visit_seq (0x59b9590) [1 of 2 measured callee
+      0x4c19190 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+        0x4915f50 risk/vendored-crates same compiled body as node115-risk-spot-clearinghouse-dispatch-197a6c0 (0x197a6c
+  0x4d45550 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+    0x4b11390 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x58d1460 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+        0x47ba020 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+  0x597a1a0 foundation/None L1Map<Token, small::EvmContract> MessagePack visit_map (0x597a1a0) [3 of 3 measu
+    0x4c19190 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+      0x4915f50 risk/vendored-crates same compiled body as node115-risk-spot-clearinghouse-dispatch-197a6c0 (0x197a6c
+        0x49abeb0 UNREG
+0x1f32ee0 assets/None EvmContract JSON reader (0x1f32ee0)
+  0x1dbdd40 foundation/vendored-crates serde_json (1.0.140) _ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$ser
+    0x27aa6d0 foundation/None L1Map<Token, small::EvmContract> visit_map::<serde_json::de::MapAccess<serde_jso
+      0x2d73020 foundation/None JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x2d73020)
+        0x1d72470 foundation/vendored-crates serde_core 1.0.229: serde_core::de::SeqAccess::next_element
+        0x1eeeca0 UNREG
+  0x1dd7370 foundation/vendored-crates <serde_json::de::SeqAccess<R> as serde_core::de::SeqAccess>::next_element_seed::
+    0x27f49a0 foundation/None JSON reader of the 64-entry pair map (MapVisitor::visit_seq, 0x27f49a0)
+      0x2d73020 foundation/None JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x2d73020)
+        0x1d72470 foundation/vendored-crates serde_core 1.0.229: serde_core::de::SeqAccess::next_element
+        0x1eeeca0 UNREG
+  0x22a3b80 foundation/vendored-crates serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Optio
+    0x1d711f0 foundation/vendored-crates serde_core::de::SeqAccess::next_element::h2d5b8f7fb29e1358 (0x1d711f0)
+      0x1ead490 assets/None assets TokenInfo serde_json StrRead first decoder (0x1ead490)
+        0x2684930 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+    0x1ead490 assets/None assets TokenInfo serde_json StrRead first decoder (0x1ead490)
+      0x2684930 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+        0x1e35170 foundation/vendored-crates <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de:
+0x403b210 assets/None EvmContract JSON reader (0x403b210)
+  0x3f4c500 foundation/vendored-crates serde_json (1.0.140) _ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$ser
+    0x374ef10 foundation/None L1Map<Token, small::EvmContract> visit_map::<serde_json::de::MapAccess<serde_jso
+      0x3c71f60 foundation/None JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x3c71f60)
+        0x3eefef0 foundation/vendored-crates serde_core 1.0.229: serde_core::de::SeqAccess::next_element
+        0x406a900 UNREG
+  0x3f66760 foundation/vendored-crates <serde_json::de::SeqAccess<serde_json::read::StrRead> as serde_core::de::SeqAcce
+    0x376eb60 foundation/None <<alt_trading_json_decode::L1Map<K,V> as serde_core::de::Deserialize>::deseriali
+      0x3c71f60 foundation/None JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x3c71f60)
+        0x3eefef0 foundation/vendored-crates serde_core 1.0.229: serde_core::de::SeqAccess::next_element
+        0x406a900 UNREG
+  0x45156f0 foundation/vendored-crates serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Optio
+    0x3eee620 foundation/vendored-crates serde_core::de::SeqAccess::next_element::h2d5b8f7fb29e1358 (0x3eee620)
+      0x4109400 assets/None assets TokenInfo serde_json StrRead second decoder (0x4109400)
+        0x38a0980 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+    0x4109400 assets/None assets TokenInfo serde_json StrRead second decoder (0x4109400)
+      0x38a0980 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+        0x3fd06b0 foundation/vendored-crates <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de:
+0x1808a60 assets/None EvmContract::visit_seq (.text._ZN191_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u
+  0x1a1f5a0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+    0x18baeb0 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+      0x1a83670 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x267cb10 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+    0x19c2010 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x27e8b60 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+        0x18c45d0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+    0x22a4440 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+      0x1a83670 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x267cb10 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+    0x27b9b10 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+      0x18c45d0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+        0x197a6c0 risk/vendored-crates rmp-serde 1.3.0 any_inner SpotClearinghouse visitor (0x197a6c0)
+0x2f8d3d0 assets/None EvmContract::visit_seq (.text._ZN191_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u
+  0x31f74a0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+    0x3044070 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+      0x3176ce0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x38b12d0 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+    0x30f3dd0 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x37ae2c0 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+        0x331e590 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+    0x37480c0 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+      0x331e590 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+        0x31b5450 risk/vendored-crates rmp-serde 1.3.0 any_inner SpotClearinghouse visitor (0x31b5450)
+    0x451cbe0 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+      0x3176ce0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x38b12d0 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+0x47e0110 assets/None EvmContract::visit_seq (.text._ZN191_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u
+  0x4947ff0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+    0x488c5c0 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+      0x4b11390 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x58d1460 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+    0x4a8d4c0 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x59b9590 foundation/None L1Map<CValidator, Wei> MessagePack visit_seq (0x59b9590) [1 of 2 measured callee
+        0x4c19190 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+    0x4d45550 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+      0x4b11390 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x58d1460 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+    0x597a1a0 foundation/None L1Map<Token, small::EvmContract> MessagePack visit_map (0x597a1a0) [3 of 3 measu
+      0x4c19190 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+        0x4915f50 risk/vendored-crates same compiled body as node115-risk-spot-clearinghouse-dispatch-197a6c0 (0x197a6c
+0x292d8b0 assets/None assets Visitor::expecting(struct EvmContract) (0x292d8b0)
+  0x1f32ee0 assets/None EvmContract JSON reader (0x1f32ee0)
+    0x1dbdd40 foundation/vendored-crates serde_json (1.0.140) _ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$ser
+      0x27aa6d0 foundation/None L1Map<Token, small::EvmContract> visit_map::<serde_json::de::MapAccess<serde_jso
+        0x2d73020 foundation/None JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x2d73020)
+    0x1dd7370 foundation/vendored-crates <serde_json::de::SeqAccess<R> as serde_core::de::SeqAccess>::next_element_seed::
+      0x27f49a0 foundation/None JSON reader of the 64-entry pair map (MapVisitor::visit_seq, 0x27f49a0)
+        0x2d73020 foundation/None JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x2d73020)
+    0x22a3b80 foundation/vendored-crates serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Optio
+      0x1d711f0 foundation/vendored-crates serde_core::de::SeqAccess::next_element::h2d5b8f7fb29e1358 (0x1d711f0)
+        0x1ead490 assets/None assets TokenInfo serde_json StrRead first decoder (0x1ead490)
+      0x1ead490 assets/None assets TokenInfo serde_json StrRead first decoder (0x1ead490)
+        0x2684930 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+  0x283ea40 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor11visit_bytes17h006c20f27faa18e9E
+    0x1a1f5a0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x18baeb0 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+        0x1a83670 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x19c2010 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x27e8b60 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+      0x22a4440 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+        0x1a83670 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x27b9b10 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+        0x18c45d0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+  0x284c620 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor20visit_newtype_struct17h00859775
+    0x1a1f5a0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x18baeb0 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+        0x1a83670 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x19c2010 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x27e8b60 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+      0x22a4440 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+        0x1a83670 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x27b9b10 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+        0x18c45d0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+  0x285b830 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_str17h002bb9c4df206bddE
+    0x1a1f5a0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x18baeb0 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+        0x1a83670 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x19c2010 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x27e8b60 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+      0x22a4440 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+        0x1a83670 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x27b9b10 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+        0x18c45d0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+  0x29288c0 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
+    0x1825680 foundation/vendored-crates <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_de
+      0x19c2010 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x27e8b60 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+0x3c4d290 assets/None assets Visitor::expecting(struct EvmContract) (0x3c4d290)
+  0x3b93ac0 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor10visit_bool17h0023364d23c72770E
+    0x33eddf0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode7any_num17h704183df485de2d4E
+  0x3b96a30 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor10visit_unit17h003a237ea08665e3E
+    0x33eddf0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode7any_num17h704183df485de2d4E
+  0x3b9c9a0 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor11visit_bytes17h006c20f27faa18e9E
+    0x31f74a0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x3044070 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+        0x3176ce0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x30f3dd0 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x37ae2c0 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+      0x37480c0 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+        0x331e590 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+      0x451cbe0 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+        0x3176ce0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+  0x3b9f5f0 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor20visit_newtype_struct17h00859775
+    0x31f74a0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x3044070 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+        0x3176ce0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x30f3dd0 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x37ae2c0 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+      0x37480c0 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+        0x331e590 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+      0x451cbe0 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+        0x3176ce0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+  0x3ba5890 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_i817h00676fde23ee8520E
+    0x33eddf0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode7any_num17h704183df485de2d4E
+  0x3ba64d0 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
+    0x2f9f2c0 foundation/vendored-crates <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_de
+      0x30f3dd0 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x37ae2c0 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+    0x33eddf0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode7any_num17h704183df485de2d4E
+  0x3baa870 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_f3217h00e4843e355aeeceE
+    0x33eddf0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode7any_num17h704183df485de2d4E
+  0x3bacb50 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_f6417h001a06c98adba527E
+    0x33eddf0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode7any_num17h704183df485de2d4E
+  0x3bb2a10 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_i1617h001ebd21607bdb2bE
+    0x33eddf0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode7any_num17h704183df485de2d4E
+  0x3bb5d60 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_i3217h001b4b9a604226bbE
+    0x33eddf0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode7any_num17h704183df485de2d4E
+  0x3bb9fc0 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_i6417h005330883d796035E
+    0x33eddf0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode7any_num17h704183df485de2d4E
+  0x3bc3440 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_str17h002bb9c4df206bddE
+    0x31f74a0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x3044070 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+        0x3176ce0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x30f3dd0 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x37ae2c0 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+      0x37480c0 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+        0x331e590 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+      0x451cbe0 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+        0x3176ce0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+0x5a2ef30 assets/None assets Visitor::expecting(struct EvmContract) (0x5a2ef30)
+  0x59f0850 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor11visit_bytes17h006c20f27faa18e9E
+    0x4947ff0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x488c5c0 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+        0x4b11390 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x4a8d4c0 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x59b9590 foundation/None L1Map<CValidator, Wei> MessagePack visit_seq (0x59b9590) [1 of 2 measured callee
+      0x4d45550 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+        0x4b11390 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x597a1a0 foundation/None L1Map<Token, small::EvmContract> MessagePack visit_map (0x597a1a0) [3 of 3 measu
+        0x4c19190 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+  0x59f0e60 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor20visit_newtype_struct17h00859775
+    0x4947ff0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x488c5c0 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+        0x4b11390 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x4a8d4c0 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x59b9590 foundation/None L1Map<CValidator, Wei> MessagePack visit_seq (0x59b9590) [1 of 2 measured callee
+      0x4d45550 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+        0x4b11390 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x597a1a0 foundation/None L1Map<Token, small::EvmContract> MessagePack visit_map (0x597a1a0) [3 of 3 measu
+        0x4c19190 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+  0x59f59f0 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor9visit_str17h002bb9c4df206bddE
+    0x4947ff0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x488c5c0 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+        0x4b11390 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x4a8d4c0 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x59b9590 foundation/None L1Map<CValidator, Wei> MessagePack visit_seq (0x59b9590) [1 of 2 measured callee
+      0x4d45550 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+        0x4b11390 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x597a1a0 foundation/None L1Map<Token, small::EvmContract> MessagePack visit_map (0x597a1a0) [3 of 3 measu
+        0x4c19190 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+  0x5a2a9a0 foundation/vendored-crates serde_core (1.0.229) _ZN10serde_core2de7Visitor8visit_u817h00422af3a973b3e3E
+    0x47f87b0 foundation/vendored-crates <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_de
+      0x4a8d4c0 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x59b9590 foundation/None L1Map<CValidator, Wei> MessagePack visit_seq (0x59b9590) [1 of 2 measured callee
+0x180ce60 assets/None EvmContract raw field selector (0x180ce60)
+  0x1a1f5a0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+    0x18baeb0 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+      0x1a83670 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x267cb10 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+    0x19c2010 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x27e8b60 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+        0x18c45d0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+    0x22a4440 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+      0x1a83670 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x267cb10 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+    0x27b9b10 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+      0x18c45d0 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+        0x197a6c0 risk/vendored-crates rmp-serde 1.3.0 any_inner SpotClearinghouse visitor (0x197a6c0)
+0x2f91c10 assets/None EvmContract raw field selector (0x2f91c10)
+  0x31f74a0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+    0x3044070 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+      0x3176ce0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x38b12d0 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+    0x30f3dd0 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x37ae2c0 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+        0x331e590 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+    0x37480c0 foundation/None <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Ro
+      0x331e590 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+        0x31b5450 risk/vendored-crates rmp-serde 1.3.0 any_inner SpotClearinghouse visitor (0x31b5450)
+    0x451cbe0 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+      0x3176ce0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x38b12d0 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+0x47e4610 assets/None EvmContract raw field selector (0x47e4610)
+  0x4947ff0 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+    0x488c5c0 foundation/vendored-crates <&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_s
+      0x4b11390 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x58d1460 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+    0x4a8d4c0 foundation/vendored-crates <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+      0x59b9590 foundation/None L1Map<CValidator, Wei> MessagePack visit_seq (0x59b9590) [1 of 2 measured callee
+        0x4c19190 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+    0x4d45550 foundation/vendored-crates <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as
+      0x4b11390 assets/None <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i
+        0x58d1460 foundation/vendored-crates <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<fa
+    0x597a1a0 foundation/None L1Map<Token, small::EvmContract> MessagePack visit_map (0x597a1a0) [3 of 3 measu
+      0x4c19190 foundation/vendored-crates rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h26
+        0x4915f50 risk/vendored-crates same compiled body as node115-risk-spot-clearinghouse-dispatch-197a6c0 (0x197a6c

@@ -1844,6 +1844,13 @@ def place_window_zero_peeking(
     return bytes(placed), placed_records, remaining_relocs
 
 
+def _restore_moved(windows: list[dict]) -> list[dict]:
+    """Owners as when this packet was built; later moves are listed in RE-001 moved-windows.tsv."""
+    import runpy
+    moved = ROOT / "research/work-items/RE-001-node115-function-owners/moved.py"
+    return runpy.run_path(str(moved))["restore"](windows)
+
+
 def discover_prior_entries(
     registry_path: str = "research/byte-windows.json",
     windows_override: list[dict] | None = None,
@@ -1852,7 +1859,7 @@ def discover_prior_entries(
     windows = (
         windows_override
         if windows_override is not None
-        else byte_progress.load_registry(ROOT, registry_path)["windows"]
+        else _restore_moved(byte_progress.load_registry(ROOT, registry_path)["windows"])
     )
     ev_cache: dict[str, object] = {}
     foundation_by_id: dict[str, int] = {}
