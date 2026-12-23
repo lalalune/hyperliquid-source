@@ -206,13 +206,17 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
     let mut i = 0;
     while i < args.len() {
         let tok = args[i].as_ref();
-        // A pending value cannot absorb a separate short option. This
+        // At 0x1631290 an option token bypasses value consumption.
+        // Send long lookup misses back to the root scanner, preserving
+        // the terminator and separately handled chain/key cases. This
         // command-only API has no help/version action, so those tokens
         // follow the existing top-level flag error path.
         if matches!(tok, "--chain" | "--key")
             && let Some(next) = args.get(i + 1).map(AsRef::as_ref)
             && starts_option_token(next)
-            && !next.starts_with("--")
+            && (!next.starts_with("--")
+                || (tok == "--chain"
+                    && !matches!(next.split('=').next(), Some("--chain" | "--key" | "--"))))
         {
             i += 1;
             continue;
