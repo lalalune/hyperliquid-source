@@ -238,9 +238,18 @@ def main():
     check("fifth node unconditional",
           calls[-1] == ("virtual", "n4", "heap-ptr"))
 
-    # 6. Heap temp: delete size is capacity + 1; inline: no free.
+    # 6. Heap temp: delete size is (capacity + 1) & MASK64 (0x5d51f79 lea 0x1(%rax),%rsi); inline: no free.
     _r, events, _c = run(bytearray(16), source_with(chain([3])))
     check("heap delete size", events[-1] == "delete temp pointer size 8")
+
+    # Capacity == MASK64 wraps to delete size 0 via 64-bit lea 0x1(%rax),%rsi.
+    events_wrap = []
+    chain_walk(bytearray(16), source_with(chain([3])), SENTINEL,
+               lambda a, s: "v",
+               lambda slot, value: TempString("heap-ptr", m.MASK64, False),
+               lambda d, n, t: None, events_wrap)
+    check("heap delete size wraps at 64 bits",
+          events_wrap[-1] == "delete temp pointer size 0")
 
     def run_inline(dest, source):
         events = []
