@@ -127,7 +127,20 @@ class Image:
 
 
 
+
+def _pinned(name, expected):
+    # SHA256 is the node #115 digest, SENT the certificate
+    # tag sentinel, OK_TAG the success record tag, KEY
+    # the 20-byte address/key width and CAP the B-tree
+    # leaf capacity: rebound, another round was asked
+    # for, a short address/key was compared, or another
+    # binary spelled node #115.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 def load_image(path=BINARY, expected=SHA256):
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
     blob = pathlib.Path(path).read_bytes()
     digest = hashlib.sha256(blob).hexdigest()
     if digest != expected:
@@ -1200,6 +1213,7 @@ class Stream:
 
 def addr_of(value):
     """A 20 byte address ordered like its integer: 2 big-endian bytes then a hash tail."""
+    _pinned('KEY', 20)
     return value.to_bytes(2, "big") + hashlib.sha256(b"a%d" % value).digest()[:KEY - 2]
 
 
@@ -1219,6 +1233,7 @@ class MNode:
 
 def build_tree(keys, height, stream):
     """Pack sorted keys into a B-tree of exactly this height; fan-out and fill are chosen by the stream."""
+    _pinned('CAP', 11)
     if height == 0:
         return MNode(list(keys))
     count = len(keys)
@@ -1280,6 +1295,7 @@ def tree_contains(root, height, addr, flaws=()):
 
 def ring_search(rows, head, cap, key, flaws=()):
     """VecDeque<row>::binary_search_by(row.key.cmp(key)): front slice, back slice, size halving. -> (found, index)"""
+    _pinned('KEY', 20)
     count = len(rows)
     ordered = list(rows)
     split = min(count, cap - head) if cap else 0
@@ -1519,6 +1535,7 @@ M64 = MASK[8]
 
 
 def record_bytes(tag, seed):
+    _pinned('OK_TAG', 46)
     if tag == OK_TAG:
         return bytes([tag])
     return bytes([tag]) + Stream(seed).bytes(0x47)
@@ -1526,6 +1543,7 @@ def record_bytes(tag, seed):
 
 def block_round(block):
     """Which certificate carries the round the stake set is asked for: +0x18 sentinel picks the one at +0x20."""
+    _pinned('SENT', 9223372036854775809)
     a, b, (rx, ry, rz) = block["a"], block["b"], block["rounds"]
     if a == SENT:
         return rx          # certificate at +0x20, round word at +0x60
