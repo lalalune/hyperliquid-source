@@ -170,7 +170,15 @@ impl Agents {
         let before = keys(&self.0);
         consume_pending(&mut self.0, now, &BTreeSet::new());
         let after = keys(&self.0);
-        let hour = |at: DateTime<Utc>| (at - SWEEP_DELAY).hour();
+        // Compare the whole delayed hour bucket, not just the hour of
+        // day: a gap of exactly 24 hours (or any whole number of days)
+        // lands in the same hour of day, and comparing only that would
+        // skip the sweep and leave an agent that expired during the gap
+        // authorized until the next hour boundary.
+        let hour = |at: DateTime<Utc>| {
+            let delayed = at - SWEEP_DELAY;
+            (delayed.num_days_from_ce(), delayed.hour())
+        };
         if hour(previous) != hour(time) {
             let owners = self.0.agents.linked.agent_to_user.iter().map(|row| row.1).collect();
             // The last argument is for the nonces, which are not in here.
@@ -274,6 +282,22 @@ mod tests {
         assert_eq!(agents.begin_block(later, later), [[89; 20]]);
         assert_eq!(agents.owner(&[89; 20]), None);
         assert_eq!(agents.owner(&[92; 20]), Some([88; 20]));
+    }
+
+    #[test]
+    fn an_agent_that_expired_during_a_whole_day_gap_is_swept() {
+        // The named agent "z" expires 90 days after SAMPLE_TIME. The
+        // previous block is an hour after that expiry and the next block
+        // is exactly 24 hours later, so both clocks share an hour of day.
+        let mut agents = Agents::sample();
+        let expiry = Agents::SAMPLE_TIME + 90 * 86_400_000;
+        let previous = expiry + 3_600_000;
+        let time = previous + 86_400_000;
+        agents.begin_block(previous, time);
+        // The sweep schedules the expired key for removal; the pending
+        // pass of a later block then removes it.
+        assert_eq!(agents.begin_block(time, time + 6_000), [[91; 20], [92; 20], [93; 20]]);
+        assert_eq!(agents.owner(&[91; 20]), None);
     }
 
     #[test]
