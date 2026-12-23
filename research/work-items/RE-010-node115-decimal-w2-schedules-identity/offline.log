@@ -6,3 +6,8 @@ $ python3 -B research/work-items/RE-010-node115-decimal-w2-schedules-identity/ve
 PASS w2a: 297/297 extent; 285/285 non-relocation; raw 289/297; relocation_qualified=True
 PASS w2b: 297/297 extent; 285/285 non-relocation; raw 288/297; relocation_qualified=True
 PASS: two deterministic offline builds; 864 controls rejected
+
+$ python3 -B research/work-items/RE-010-node115-decimal-w2-schedules-identity/verify.py   (2026-12-22: require() shim passes bool(ok), byte_progress.require takes an exact bool since bad2042874)
+PASS w2a: 297/297 extent; 285/285 non-relocation; raw 289/297; relocation_qualified=True
+PASS w2b: 297/297 extent; 285/285 non-relocation; raw 288/297; relocation_qualified=True
+PASS: two deterministic offline builds; 864 controls rejected
