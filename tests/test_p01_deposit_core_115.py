@@ -24,14 +24,16 @@ class DepositCore(unittest.TestCase):
         out = self.run_script(PACKET / "eqcount.py", "--saved")
         self.assertIn("target 2769 B 606 instructions; rebuild 2754 B 599 instructions; equal in sequence 504", out)
 
-    def test_registered_windows_are_the_packet_windows(self):
+    def test_window_is_withdrawn_for_the_compiled_match(self):
         shard = json.loads((ROOT / "research/byte-windows/vaults-p01.json").read_text())
-        doc = json.loads((PACKET / "census.json").read_text())
         mine = [w for w in shard["windows"] if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
-        self.assertEqual([(w["start"], w["end"], w["component"]) for w in mine],
-                         [(w["start"], w["end"], w["component"]) for w in doc["windows"]])
-        self.assertTrue(all(w.get("comparison_mode") == "extent-mismatch" for w in mine))
-        self.assertTrue(all("EXTENT MISMATCH (not a match)" in w["label"] for w in mine))
+        self.assertEqual(mine, [])
+        withdrawn = json.loads((PACKET / "withdrawn.json").read_text())["withdrawn"]
+        self.assertEqual([(w["start"], w["end"]) for w in withdrawn], [("0x44ae810", "0x44af2e1")])
+        lead = json.loads((ROOT / "research/byte-windows/vaults-lead.json").read_text())
+        match = [w for w in lead["windows"] if w["start"] == 0x44AE810]
+        self.assertEqual([(w["end"], w["evidence"]) for w in match],
+                         [(0x44AF2E1, "research/work-items/RE-001-i3925-vaults-deposit-core-match/census.json")])
 
     def test_log_records_the_withdraw_control(self):
         log = (PACKET / "offline.log").read_text()
