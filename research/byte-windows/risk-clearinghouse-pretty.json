@@ -270,6 +270,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-orderbook-priority-key-pretty-4494d10",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 71912720,
+   "end": 71913458,
+   "label": "Order-book PriorityKey pretty JSON writer (r, o) (0x4494d10)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "c626aab99452d6214803ce3d44eb2593fa099b7cdc7300a7b678e11aec129230",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <PriorityKey as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "evidence": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/bodies.bin",
+    "encoding": "binary",
+    "offset": 10670,
+    "length": 738,
+    "body_sha256": "cd7af77e63a8c53da7f191cf57e648ee433ed434cb186ab10ca282ce54810e62"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-clearinghouse-pretty/records.json",
+    "pointer": [
+     "records",
+     14,
+     "relocations"
+    ]
+   }
   }
  ]
 }

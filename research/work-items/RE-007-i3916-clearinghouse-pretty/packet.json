@@ -138,6 +138,15 @@
    "dependency": "rust-core",
    "role": "collect_seq element closure of a pretty JSON u64 newtype deque, second instance (element type not established)",
    "attribution": "Same shape as 0x3d53640, calling the u64 writer copy 0x43cdf40. Callers 0x461523c and 0x461526f in the deque entry 0x4615140."
+  },
+  {
+   "id": "node115-orderbook-priority-key-pretty-4494d10",
+   "function": "<PriorityKey as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book4prios_1__NtB5_11PriorityKeyNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1O_15PrettyFormatterEEB7_",
+   "start": "0x4494d10",
+   "component": "orderbook",
+   "role": "Order-book PriorityKey pretty JSON writer (r, o)",
+   "attribution": "Writes the keys r (+8, through the out-of-line PriorityRate writer 0x4221260 with the field pointer and the serializer, result checked) and o (+0, in place through the argument-promoted serialize_u64 0x37be790), then ends the object inline; serialize_key 0x4713ba0. Callers 0x4496677 in the PriorityDequeEntry writer 0x4496550 (orderbook, RE-002-node115-trading-state-encoders, whose PriorityKey { r: PriorityRate, o: Oid } this follows) and 0x45f823d in 0x45f7f30."
   }
  ]
 }
