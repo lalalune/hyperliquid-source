@@ -163,7 +163,7 @@ fn parsing_scope_and_error_order() {
         start(&mut s, key(1), now, [&long; 4], &[]),
         Outcome::Status(0x14d)
     );
-    for text in ["", ".1", "nan", " 1", "1_0", "123456789012345678"] {
+    for text in ["", "..1", "nan", " 1", "_10", "123456789012345678"] {
         assert!(short_decimal(text).is_none());
     }
     assert_eq!(short_decimal("-0.00").unwrap().to_bits(), 0);
@@ -259,4 +259,68 @@ fn overflow_precedes_no_improvement_and_special_key_ignores_custom() {
     let t = s.users[&key(250)].custom.as_ref().unwrap();
     assert_eq!(t.original, [0.; 4]);
     assert_eq!((t.volume, t.tail), (0., 0.));
+}
+
+#[test]
+fn short_rate_separators() {
+    for (text, expected) in [
+        (".5", 0.5_f64),
+        ("-.0", 0.0),
+        ("+.125", 0.125),
+        ("-.2__5_", -0.25),
+        ("1_.__25", 1.25),
+        ("-1__2_.5_", -12.5),
+        ("+1__2_", 12.0),
+        ("-0___", 0.0),
+        (".0000000000000001", 1e-16),
+        ("1_______________2", 12.0),
+    ] {
+        assert_eq!(
+            short_decimal(text).map(f64::to_bits),
+            Some(expected.to_bits()),
+            "{text}"
+        );
+    }
+    for text in [
+        ".",
+        "+.",
+        "-.",
+        "._2",
+        "+_1",
+        "_0",
+        "-._",
+        "1_.2_.3",
+        "1________________2",
+    ] {
+        assert_eq!(short_decimal(text), None, "{text}");
+    }
+}
+
+#[test]
+fn separated_rates_reach_later_failure_and_discount() {
+    let mut s = state();
+    let now = Date::from_ce_days(719163).unwrap();
+    let long = "1".repeat(101);
+    assert_eq!(
+        start(&mut s, key(1), now, [".5", "-.2_5", "0_", &long], &[]),
+        Outcome::Status(0x158)
+    );
+    assert!(s.users.is_empty());
+    let fees = [".5", "-.2_5", "0_", "+0_.__125"];
+    assert_eq!(
+        start(&mut s, key(1), now, fees, &[]),
+        Outcome::Status(0x14a)
+    );
+    assert!(s.users.is_empty());
+    s.templates = vec![[0.5, -0.25, 0.0, 0.125]];
+    s.discounts = vec![[0.0, 0.5]];
+    assert_eq!(
+        start(&mut s, key(1), now, fees, &[key(2)]),
+        Outcome::Status(0x1a2)
+    );
+    for id in [1, 2] {
+        let trial = s.users[&key(id)].custom.as_ref().unwrap();
+        assert_eq!(trial.requested, s.templates[0]);
+        assert_eq!(trial.active, [0.25, -0.25, 0.0, 0.0625]);
+    }
 }
