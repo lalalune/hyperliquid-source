@@ -1,0 +1,75 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "probe_sha256": "26ce19db9ddfb1148d7d476e09e36f8d0b7b3e73302e819631a0405de31590d9",
+ "records": [
+  {
+   "address": "0x648e1f0",
+   "size": 40,
+   "name": "vtable",
+   "label": "u64 leaf descriptor of the state-root visitors (drop none, size 8, align 8, visit, children)",
+   "target_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "source_offset": 0,
+   "source_body_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 21076400
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 21075664
+    }
+   ]
+  },
+  {
+   "address": "0x648e5d8",
+   "size": 16,
+   "name": "one",
+   "label": "static one-leaf list [&1u64 as &dyn Visit] (present option tail)",
+   "target_body_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+   "source_offset": 40,
+   "source_body_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4559488
+    },
+    {
+     "offset": 8,
+     "width": 8,
+     "kind": 8,
+     "addend": 105439728
+    }
+   ]
+  },
+  {
+   "address": "0x648e5e8",
+   "size": 16,
+   "name": "zero",
+   "label": "static one-leaf list [&0u64 as &dyn Visit] (absent option tail)",
+   "target_body_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+   "source_offset": 56,
+   "source_body_sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 4559688
+    },
+    {
+     "offset": 8,
+     "width": 8,
+     "kind": 8,
+     "addend": 105439728
+    }
+   ]
+  }
+ ]
+}

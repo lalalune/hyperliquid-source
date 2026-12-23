@@ -1,0 +1,43 @@
+3.12.3 5.0.7 0.32 rustc 1.95.0 (59807616e 2026-04-14)
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+lz4_flex 0.11.6 373f5eceeeab7925e0c1098212f2fbc4d416adec9d35051a6ab251e824c1854a
++320 type=9 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail -> 0x64df570 relative=0x16817e0
++342 type=9 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail -> 0x64df570 relative=0x16817e0
++355 type=9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x64df520 relative=0x1681da0
++368 type=9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x64df520 relative=0x1681da0
++381 type=9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x64df520 relative=0x1681da0
++311 type=2 (109, 27) -> 0x6497108 relative=0x44acb4
++327 type=2 (110, 29) -> 0x64970f0 relative=0x44acb4
++349 type=2 (143, 5) -> 0x64970c0 relative=0x44acb4
++362 type=2 (125, 13) -> 0x64970d8 relative=0x44acb4
++375 type=2 (141, 5) -> 0x64970a8 relative=0x44acb4
+FDE 0xf00c48 0x477e7c0..0x477e941 instructions=113
+0x477e7de 0f8210010000 jb 0x477e8f4
+0x477e7ea 0f8214010000 jb 0x477e904
+0x477e8ba f3480fbcc5 tzcnt rax, rbp
+0x477e8cc 7259 jb 0x477e927
+0x477e8d8 725a jb 0x477e934
+0x477e8e0 7238 jb 0x477e91a
+0x477e8f3 c3 ret
+0x477e8f4 488d0d0d88d101 lea rcx, [rip + 0x1d1880d]
+0x477e8fe ff156c0cd601 call qword ptr [rip + 0x1d60c6c]
+0x477e904 488d0de587d101 lea rcx, [rip + 0x1d187e5]
+0x477e914 ff15560cd601 call qword ptr [rip + 0x1d60c56]
+0x477e91a 488d3d9f87d101 lea rdi, [rip + 0x1d1879f]
+0x477e921 ff15f90bd601 call qword ptr [rip + 0x1d60bf9]
+0x477e927 488d3daa87d101 lea rdi, [rip + 0x1d187aa]
+0x477e92e ff15ec0bd601 call qword ptr [rip + 0x1d60bec]
+0x477e934 488d3d6d87d101 lea rdi, [rip + 0x1d1876d]
+0x477e93b ff15df0bd601 call qword ptr [rip + 0x1d60bdf]
+FDE 0xf00c94 0x477e950..0x477f036 instructions=401
+0x477ebb5 e806fcffff call 0x477e7c0
+FDE 0xf00ce4 0x477f040..0x477f746 instructions=408
+0x477f2b5 e806f5ffff call 0x477e7c0
+object ca63f0313932e436c52386080ef5e82d0a49002f2150926ef299bd079ce00ccd 345 / 385 diff [311, 312, 313, 314, 320, 321, 322, 323, 327, 328, 329, 330, 342, 343, 344, 345, 349, 350, 351, 352, 355, 356, 357, 358, 362, 363, 364, 365, 368, 369, 370, 371, 375, 376, 377, 378, 381, 382, 383, 384]
+GOT 773cd0d6407fddc048bacc3635a8351563ac4387166bfb0e6931379fdfd15465 365 / 385 diff [311, 312, 313, 314, 327, 328, 329, 330, 349, 350, 351, 352, 362, 363, 364, 365, 375, 376, 377, 378]
+linked e0bc560bcb7c7190f40f2f07a650d9f0fb4e0f269b54ccfc57e59c076a8cd1c0 385 / 385 diff []
+rejected corrupt PC32 at 311
+rejected corrupt PC32 at 327
+rejected corrupt PC32 at 349
+rejected corrupt PC32 at 362
+rejected corrupt PC32 at 375

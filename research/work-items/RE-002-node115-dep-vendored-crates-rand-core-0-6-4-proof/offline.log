@@ -1,0 +1,39 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+fde=0x13c6158 [0x5bbba70,0x5bbbb0c) 156B 6ea2e82ed294e68b450dd7026932055592f800368e5e23520fcff1023467aba1
+fde=0xfd7bb0 [0x5bbbb10,0x5bbbb43) 51B accacc3cf831c783b0d27dc045814d7c0f4372eee702de7fff4f96311078b0d3
+fde=0xd5156c [0x273fe80,0x27400ae) 558B 787b5f5472da506114cd203aec57ae2a54e42519decf861dcaa19bfa6d9c288c
+0x64bd788 0x44cd8c os 63 13
+0x64bd830 0x44a012 impls 92 64
+0x64bd818 0x44a012 impls 92 79
+0x273ff5a ja 0x2740087 call 0x2740093 => 0x16817e0
+0x273ff66 ja 0x2740099 call 0x27400a8 => 0x16817e0
+  +0x12 type=9 -> 0x64e22f8 => 0x17718f0
+  +0x29 type=9 -> 0x64df480 => 0x6355830
+  +0x3b type=2 -> 0x64bd7c0
+  +0x4f type=9 -> 0x64ec1c8 => 0x5bbbb10
+  +0x5b type=2 -> 0x438045
+  +0x62 type=2 -> 0x64bd788
+  +0x6d type=9 -> 0x64df6b8 => 0x1680e80
+  +0x7f type=9 -> 0x64df490 => 0x141e251
+  +0x8a type=4 -> 0x5bbb9a0
+  +0x92 type=4 -> 0x63f0a50
+  +0x98 type=9 -> 0x64df4c0 => 0x1680cab
+10fill_bytes object_sha256 f14b07dc20e9375c098ccf3aabe89586efa20402f1cd306bc1d6a52bb6acaefc raw_diff [18, 19, 20, 41, 42, 43, 59, 60, 61, 79, 80, 81, 91, 92, 93, 94, 98, 99, 100, 109, 110, 111, 127, 128, 129, 138, 139, 140, 141, 146, 147, 148, 152, 153, 154] equal_unmasked 112
+  +0xc type=2 -> 0x5bbbb50
+  +0x1f type=2 -> 0x43b857
+  +0x2a type=9 -> 0x64df6f0 => 0x1680500
+rand_core..error..Error$u20$as$u20$core..fmt..Display object_sha256 8036dd340cde9fc8e4460926ef5e21844c87b64e9810a0aa00c6e805a086c993 raw_diff [12, 31, 32, 33, 34, 42, 43, 44] equal_unmasked 39
+fde=0xfd7894 [0x5bb8b10,0x5bb8e0b) 763B 470c137d35362e656582e3f07149547df2b091a243519b2befb3490b1ec70e61
+  +0x1c type=9 -> 0x64ec1b8 => 0x5bbba70
+draw20 object_sha256 7dc567087db26e7a768bcfce63123109ead547913c09a321c5b55a9335be710d raw_diff [28, 29, 30] equal_unmasked 759
+20 calls 0x5bb8b3a..0x5bb8d67 resolved_equal=763/763
+rejected 0x5bb8b2c wrong GOT slot
+rejected 0x5bb8b36 instruction mismatch
+fde=0xfd78e0 [0x5bb8e10,0x5bb92d3) 1219B f285c58a07e79ac417882f2c8dda87c2eb05ac525f7c9a1a26305db489f409b2
+  +0x1c type=9 -> 0x64ec1b8 => 0x5bbba70
+draw32 object_sha256 8ec327c0fe865cacc0560746195d99748177defcabaab292b26f0a3b5b063c69 raw_diff [28, 29, 30] equal_unmasked 1215
+32 calls 0x5bb8e3a..0x5bb91cf resolved_equal=1219/1219
+rejected 0x5bb8e2c wrong GOT slot
+rejected 0x5bb8e36 instruction mismatch

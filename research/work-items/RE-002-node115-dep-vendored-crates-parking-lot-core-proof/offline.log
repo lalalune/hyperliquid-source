@@ -1,0 +1,23 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+capstone 5.0.7 pyelftools 0.32
+parking_lot_core-0.9.12 2621685985a2ebf1c516881c026032ac7deafcda1a2c9b7850dc81e3dfcb64c1 parking_lot.rs ead11d575a1930c241aeec20f0e5e504bcdad637e284449ef4efcb9f9f175777
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 FDE 0x13c5f60 0x5bb59d0 1693 1ba3a96e8d451e9299eb16b37f016d4c4f050d0ddad46f5f7b3d3e8ce2dc3e76
+location records 24 unique 14
+RawMutex::lock_slow object 1641 81976051f6cc3b6935474bd8ce955cc9ee766e7a4c11cf93294bbb327d1cc684
+location 0x61 0x5bb5a31 0x64bd520 363 23
+location 0x60f 0x5bb6013 0x64bd508 352 5
+location 0x61e 0x5bb6022 0x64bd4f0 352 45
+location 0x62d 0x5bb6031 0x64bd538 390 23
+panic candidate shr_overflow 0x5bb601a 0x1681e20
+panic candidate sub_overflow 0x5bb6029 0x1681e40
+panic candidate panic_bounds_check 0x5bb6042 0x1680cbf
+call 0x14b 0x5bb5b16 0x64ec150 0x5bb66b0
+call 0x156 0x5bb5b1e 0x64ec158 0x5bb6400
+call 0x176 0x5bb5b3a 0x64ec160 0x5bb6790
+slice 0x5bb5aa0 162 paired 43 branches 11 calls 3 identical instruction bytes 96
+call 0x448 0x5bb5ede 0x64ec160 0x5bb6790
+call 0x453 0x5bb5ee9 0x64ec150 0x5bb66b0
+call 0x437 0x5bb5efc 0x64ec158 0x5bb6400
+slice 0x5bb5e30 218 paired 48 branches 11 calls 3 identical instruction bytes 94
+rejected 0x5bb5ed5 edge 0x5bb5ed3
+rejected 0x5bb5ee0 callee
