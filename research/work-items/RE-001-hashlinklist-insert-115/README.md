@@ -69,14 +69,19 @@ whole-function. `export_excerpts.py` (committed here) regenerates them and
   into its embedded 0x38-byte index via 0x605f340; otherwise the count
   increments, the chain is walked and the record is spliced before the
   first node comparing `>= 0`, or at the end.
-- Thresholds run on the pre-insert count: if `*(this+0x40) > 0` and the
-  count equals `*(this+0x40)`, the log path runs (hex-encode the decoded
-  key with flag 1, UPPERCASE, and log via 0x5fcef60 with
+- Thresholds run on the pre-insert 32-bit dword count (`node+0x08`,
+  incremented in 32 bits at `0x605fa7e..0x605fa89`, `0x605fb30..0x605fb43`,
+  and `0x605fb8d..0x605fba8`): if signed 32-bit `*(int32_t*)(this+0x40) > 0`
+  (`0x605fa52..0x605fa57`) and the count equals `*(this+0x40)`, the log
+  path runs (hex-encode the decoded key with flag 1, UPPERCASE, and log
+  via 0x5fcef60 with
   `HashLinkedList bucket %zu has more than %d entries. Key to insert: %s`
-  at 0x9638e8); if the count equals `*(this+0x20)`, the convert path
-  runs (allocate a 0x48-byte block, build the index at block+0x10 via
-  0x605f290 with count 0xc and divisor 4, re-insert every chain node's
-  key and the new key via 0x605f340, store the block as the bucket head).
+  at 0x9638e8); if the 32-bit count equals unsigned 32-bit
+  `*(uint32_t*)(this+0x20)` (`0x605eb7c..0x605ebaf`, `0x605fa6c..0x605fa74`),
+  the convert path runs (allocate a 0x48-byte block, build the index at
+  block+0x10 via 0x605f290 with count 0xc and divisor 4, re-insert every
+  chain node's key and the new key via 0x605f340, store the block as the
+  bucket head).
 - The landing-pad cleanup 0x605f6d6..0x605f700 disposes the hex string and
   calls `_Unwind_Resume`; the host tail-jumps there from 0x605fe1c.
 - The ctor 0x605eb40 is HashLinkListRepFactory slot 0x98 (RELATIVE at
