@@ -1,0 +1,13 @@
+[package]
+name = "probe"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+anyhow = { path = "../../../../src/node115-base/vendor/anyhow-1.0.86" }
+hyper = { version = "=0.14.16", features = ["client", "http1", "http2", "tcp"] }
+[profile.release]
+lto = "thin"
+codegen-units = 16
+overflow-checks = true
+[workspace]
