@@ -1334,6 +1334,10 @@ impl<R: Read> Reader for IoReader<R> {
                     });
                 }
                 Ok(n) => offset += n,
+                // `Read` implementations (e.g. `TcpStream`) may return
+                // `Interrupted` when a signal arrives mid-read; the std
+                // contract (as in `read_exact`) is to retry, not fail.
+                Err(inner) if inner.kind() == std::io::ErrorKind::Interrupted => {}
                 Err(inner) => {
                     return Err(DecodeError::Io {
                         inner,
