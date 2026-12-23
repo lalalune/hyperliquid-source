@@ -261,5 +261,28 @@ class CasesTest(unittest.TestCase):
             self.assertEqual(m.run_case(inputs), expected)
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('CODE', lambda: m.Status.error('kNotSupported', 'x')),
+            ('hashlib', lambda: m.Status(3, 0, 0, 'x').state_id()),
+            ('struct', lambda: m.Status.ok().image()),
+            ('CODE_NAME', lambda: m.Status.ok().as_dict()),
+            ('Status', lambda: m.status_ctor(0, 'x')),
+            ('BadAlloc', lambda: m.status_ctor(0, 'x', alloc_ok=False)),
+            ('MESSAGES', lambda: m.check_cf_paths_supported(m.default_db_options(), dict(m.default_cf_options(), compaction_style=2, cf_paths_count=2))),
+            ('THROW_SITES', lambda: m.check_cf_paths_supported(m.default_db_options(), dict(m.default_cf_options(), compaction_style=2, cf_paths_count=2))),
+            ('status_ctor', lambda: m.check_cf_paths_supported(m.default_db_options(), dict(m.default_cf_options(), compaction_style=2, cf_paths_count=2))),
+            ('default_db_options', lambda: m._opts({})),
+            ('_failing_check', lambda: m.run_case({'group': 'checks'}))]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
 if __name__ == "__main__":
     unittest.main()
