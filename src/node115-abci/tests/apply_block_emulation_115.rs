@@ -1554,3 +1554,39 @@ fn history_leaf_occupancy() {
         assert_eq!(tree, history_tree(0, 167, 2));
     }
 }
+
+#[test]
+fn history_suffix_repair() {
+    // At cut 2 the first leaf has four keys, so 4+1+6 fits.
+    // At cut 1 it has five and needs one key from the neighbor.
+    for (cut, expected, count) in [
+        (0, [6, 6], 24),
+        (1, [6, 5], 24),
+        (2, [11, 6], 23),
+        (6, [7, 6], 23),
+        (7, [6, 6], 23),
+    ] {
+        let mut leaves = vec![6; 24];
+        let mut tree = history_tree(0, 167, 2);
+        let first = tree.split_tracking_suffix(cut, &mut leaves).unwrap();
+        assert_eq!(first.kept, history_tree(cut, 167, 2));
+        assert_eq!(leaves.len(), count);
+        assert_eq!(leaves[..2], expected);
+        let mut tree = first.kept;
+        let second = tree.split_tracking_suffix(84, &mut leaves).unwrap();
+        assert_eq!(second.kept, history_tree(84, 167, 1));
+        assert!(leaves.is_empty());
+    }
+    let mut tree = history_tree(0, 167, 2);
+    let mut invalid = vec![6; 24];
+    invalid[0] = 4;
+    invalid[1] = 8;
+    let original = invalid.clone();
+    assert!(tree.split_tracking_suffix(83, &mut invalid).is_none());
+    assert_eq!(tree, history_tree(0, 167, 2));
+    assert_eq!(invalid, original);
+    let mut leaves = vec![6; 24];
+    let out = tree.split_tracking_suffix(u64::MAX, &mut leaves).unwrap();
+    assert!(leaves.is_empty());
+    assert_eq!(out.btree_drain_steps, 167);
+}
