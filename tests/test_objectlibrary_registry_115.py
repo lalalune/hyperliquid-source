@@ -279,6 +279,39 @@ def test_dispose_destroys_map_and_entries():
     assert (keys, total) == (0, 0)
 
 
+def test_map_destroy_keeps_bucket_array():
+    # 0x5ff78d0..0x5ff78e1 memset(buckets, 0, bucket_count * 8), then
+    # only element_count and before_begin are zeroed: bucket_count and
+    # next_resize survive.
+    m = UnorderedMap()
+    for key in ("a", "b", "c", "d"):
+        m.find_or_insert(key)
+    count, resize = m.bucket_count, m.next_resize
+    assert count > 1
+    m.destroy()
+    assert m.element_count == 0
+    assert m.bucket_count == count
+    assert m.buckets == [None] * count
+    assert m.next_resize == resize
+    # The cleared map is still usable.
+    m.find_or_insert("a").append(None)
+    assert m.find("a") == [None] and m.bucket_count == count
+
+
+def test_destroy_skips_null_pointers():
+    # 0x5ff785b test %rdi,%rdi / je 0x5ff78c0: a null vector slot
+    # (vector-insert zeroes its source slot) is skipped.
+    reg = _fresh_registry()
+    node = reg.insert("X", "Env", "f")
+    reg.map.find(ENVIRONMENT_KEY).insert(0, None)
+    # 0x5fcc731 test %rdi,%rdi / je: a node without a PatternEntry
+    # is destroyed without the tail call.
+    bare = reg.insert("Y", "Env", "f")
+    bare.entry = None
+    reg.dispose()
+    assert node.destroyed and bare.destroyed
+
+
 def test_get_deleter_tag_only():
     reg = _fresh_registry()
     assert reg.get_deleter("St19_Sp_make_shared_tag") is reg
@@ -368,3 +401,11 @@ def test_respelled_registry_fields_refused():
             "respelled registry %s accepted" % name)
     # name is never read by count.
     assert respell(_fresh_registry(), "name").count() == (0, 0)
+
+
+if __name__ == "__main__":
+    _tests = [f for n, f in sorted(globals().items())
+              if n.startswith("test_") and callable(f)]
+    for _test in _tests:
+        _test()
+    print("%d tests passed" % len(_tests))
