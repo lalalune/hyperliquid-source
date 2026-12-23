@@ -1,0 +1,4 @@
+$ python3 research/work-items/RE-008-node115-coroutine-drop-2a93410/verify.py
+0x2a93410 drop_in_place of an async state machine (state +0xe8; 3: tokio Readiness drop at +0x160 and waker at +0x178; 4: two-variant Arc enum at +0x110, timer-entry drop at +0x120, handle call at +0xf0) 313 bytes, 279 raw, 9 edges
+0x5a3a360 drop_in_place of an async state machine (state +0xe8; 3: tokio Readiness drop at +0x160 and waker at +0x178; 4: two-variant Arc enum at +0x110, timer-entry drop at +0x120, handle call at +0xf0) 313 bytes, 286 raw, 9 edges
+PASS #115 coroutine drop 0x2a93410/0x5a3a360, 2 FDEs, 626 bytes, 626 corruption controls, two fresh builds, source control differs
