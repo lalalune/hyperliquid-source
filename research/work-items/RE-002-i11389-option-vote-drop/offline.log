@@ -1,0 +1,41 @@
+RE-002-i11389-option-vote-drop offline log (static analysis only; nothing from node 115 was run)
+$ cargo +1.95.0 --version; rustc +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ objdump -d 0x46e91d0..0x46e91e4 (node 115)
+48 b8 14 00 00 00 00 	movabs rax,0x8000000000000014
+00 00 80 
+48 39 07             	cmp    QWORD PTR [rdi],rax
+0f 85 2d 54 00 00    	jne    46ee610 
+c3                   	ret
+$ node 115 RELA: the only reference to 0x46e91d0 is the RELATIVE slot 0x64940f0; vtable words 0x64940f0..0x6494118
+refs ['0x64940f0']
+0x64940f0 reloc -> 0x46e91d0
+0x64940f8 data 0xb0
+0x6494100 data 0x8
+0x6494108 reloc -> 0x4513a70
+0x6494110 reloc -> 0x4512af0
+0x6494118 reloc -> 0x46ec7c0
+$ copies: .text search for movabs rax,0x8000000000000014; cmp [rdi],rax; jne rel32; ret
+0x46e91d0 -> jne 0x46ee610
+$ (cd research/work-items/RE-002-i11389-option-vote-drop/harness && CARGO_INCREMENTAL=0 RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR=<ovd> cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu)
+    Finished `release` profile [optimized] target(s) in 0.05s
+$ <built> (runs only our own harness): asserts size/align of Option<ValidatorL1VoteAction> = (0xb0, 8)
+exit 0
+$ nm -S <built> | grep drop_in_place<..ValidatorL1VoteAction> (size hex)
+0000000000000014 core::ptr::drop_in_place<core::option::Option<node115_alt_trading_action_deserialize::vote_global::Vali
+0000000000000052 core::ptr::drop_in_place<node115_alt_trading_action_deserialize::vote_global::ValidatorL1VoteAction>
+$ objdump <built> drop_in_place<Option<ValidatorL1VoteAction>>
+48 b8 14 00 00 00 00 	movabs rax,0x8000000000000014
+00 00 80 
+48 39 07             	cmp    QWORD PTR [rdi],rax
+0f 85 dd 08 00 00    	jne    366b0 
+c3                   	ret
+$ python3 -B research/work-items/RE-002-i11389-option-vote-drop/census.py --generate <ovd>/x86_64-unknown-linux-gnu/release/deps
+{'window_count': 1, 'total_bytes': 20, 'raw_equal_bytes': 18, 'unique_bodies': 1, 'callee_rows': {'equal outside relocations': 1}}
+$ python3 -B research/work-items/RE-002-i11389-option-vote-drop/census.py --verify
+VERIFIED: 1 FDEs, 20 B (18 raw-equal)
+$ CARGO_TARGET_DIR=<ovd> python3 -B research/work-items/RE-002-i11389-option-vote-drop/census.py --verify --rebuild
+VERIFIED: 1 FDEs, 20 B (18 raw-equal), every body rebuilt
