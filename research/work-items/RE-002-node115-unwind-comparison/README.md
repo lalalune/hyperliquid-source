@@ -61,9 +61,23 @@ decides the table: if the callee is defined in the caller's codegen unit and can
 | `0x3bfa110` | placeholder `rebuild_keyed` | must look unwindable | `src/node115-risk-spot-keyed-refresh` as on main (the placeholder has a panic path) | equal |
 | `0x564a410` | placeholder `sk_from_slice` | must look unwindable | [wave4 harness](../RE-012-i3927-node-runtime-first-party-logic-wave4/README.md), placeholder in module `m_sk` | equal |
 | `0x3f0e920`, `0x3f0eb10` | placeholder inner vote functions | must look unwindable | [bridge wave4 harness](../RE-011-i3917-bridge-fde-wave4/README.md), placeholders in module `inner` | equal |
-| `0x3f1b650`, `0x3f219a0`, `0x3f25bd0` | `drop_in_place::<Hip3Schema>` | must look `nounwind` | none yet: the harness compiles the glue in another unit (`.llvm.` promoted symbol) | open |
+| `0x3f1b650`, `0x3f219a0`, `0x3f25bd0` | tail call at `+0x3b` | must look `nounwind` | none: not a partition question (below) | open |
 | `0x5a4e770`, `0x5a4c620` | `Arc::<T>::drop_slow` of an upstream crate, reached through the GOT | must look `nounwind` | none yet | open |
-| `0x1542210` | not examined | | | open |
+| `0x1542210` | none: same calls, the second row starts at another instruction (below) | | | open |
+
+For the three `Result<_, serde_json::Error>` drops, #115 has no row for `0..0x44`. That region holds the call to
+`sdallocx` and the tail call at `+0x3b`, which in #115 goes to `0x3f3b450`: a 189-byte drop without exception
+table, registered as `drop_in_place::<(String, String, Option<..>, Vec<..>, u64, u64)>`. The harness tail-calls
+`drop_in_place::<Hip3Schema>`, whose `L1Map` fields are B-tree maps. With `alt_state_decode` at 1, 2, 4, 8, 16 or 32
+codegen units, among them builds with the glue in the caller's unit, the row stays: LLVM cannot prove that drop `nounwind`. The element
+type of the harness is the cause, not the unit split, and the fix belongs to the type in
+[RE-002-node115-deps-wave-codec](../RE-002-node115-deps-wave-codec/README.md).
+
+For `0x1542210` (`BTreeMap::drop`, harness `probe_sort` of RE-002-node115-sysroot-btree-sort-wave1) the calls and
+landing pads agree. The compiled table has rows `0+0xbb` (no pad) and `0xbb+0x1b` (pad `0xf8`); #115 has `0+0xd1`
+and `0xd1+0x05`. The call at `+0xd1` (`<D72 as Drop>::drop` in the harness) gets the same pad, but in #115 its
+range starts at the call, in the harness 22 bytes earlier, at the argument set-up after `call r15`. No callee
+changes that, so this is a different instance or different IR before the call. It stays open.
 
 For `0x5a4e770` the post-LTO IR of the harness shows the cause: `drop_slow` is defined `nounwind` in the module of
 crate `dep`, but the caller's module only has a declaration without `nounwind`, and LLVM does not import
