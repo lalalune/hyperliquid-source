@@ -118,12 +118,22 @@ build-sh: 7 packet build scripts
   [sh 5/7] (1w RE-009-i3910-point-output) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 101: error: manifest path `/home/user/w/storage-lead/wo
   [sh 6/7] (1w RE-009-i3910-owned-open) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 2: 
   [sh 7/7] (1w RE-009-i3910-slot-tree) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 101:   attempting to make an HTTP request, but --offlin
+$ UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unwind-sweep-storage/verify.py --jem-shim   (pass 4; output copied from the terminal, the run was not tee-d)
+  [jem] (12w RE-009-i3910-storage-snapshot-drops-wave2) objects=26 fn=442 bound=3 +win=12 +eq=20 5s 
+  [jem] (5w RE-009-i3910-storage-key-builders-wave1) objects=21 fn=441 bound=4 +win=6 +eq=6 5s 
+$ UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unwind-sweep-storage/verify.py --jem-shim   (rerun: both recipes already recorded, nothing built)
 $ UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unwind-sweep-storage/verify.py --report
 REPORT: {
+ "improved.equal": {
+  "windows": 8,
+  "fde_bytes": 672,
+  "lsda_bytes": 200,
+  "under_8_literal_bytes": 0
+ },
  "open.equal": {
-  "windows": 185,
-  "fde_bytes": 13612,
-  "lsda_bytes": 6861,
+  "windows": 202,
+  "fde_bytes": 15220,
+  "lsda_bytes": 8085,
   "under_8_literal_bytes": 0
  },
  "open.padding": {
@@ -134,11 +144,8 @@ REPORT: {
  }
 }
 $ UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unwind-sweep-storage/verify.py --open   (after all passes)
-76 open storage windows
-12 RE-009-i3910-storage-snapshot-drops-wave2
-8 RE-009-i3910-a-snapshot-vectors
+52 open storage windows
 7 RE-009-i3910-storage-relocations-wave2
-5 RE-009-i3910-storage-key-builders-wave1
 3 RE-009-node115-rocksdb-checkpoint-properties
 3 RE-009-i3910-home-scan
 3 RE-009-node115-checkpoint-listing
@@ -149,6 +156,7 @@ $ UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unw
 2 RE-009-i3910-archive-forward
 1 RE-009-node115-native-hub-fold
 1 RE-009-node115-open-family-cleanup
+1 RE-009-i3912-block-read-join-poll
 1 RE-001-node115-first-party-wave5-consolidation
 1 RE-009-node115-restore-mode-dispatch
 1 RE-009-node115-point-reader-shape
@@ -173,12 +181,18 @@ $ UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unw
 1 RE-009-node115-core-hub
 1 RE-009-node115-core-open-helpers
 $ python3 -B research/work-items/RE-002-i11364-unwind-sweep-storage/verify.py
-200 windows rechecked against #115 (0 no longer registered storage)
+225 windows rechecked against #115 (0 no longer registered storage)
 {
+ "improved.equal": {
+  "windows": 8,
+  "fde_bytes": 672,
+  "lsda_bytes": 200,
+  "under_8_literal_bytes": 0
+ },
  "open.equal": {
-  "windows": 185,
-  "fde_bytes": 13612,
-  "lsda_bytes": 6861,
+  "windows": 202,
+  "fde_bytes": 15220,
+  "lsda_bytes": 8085,
   "under_8_literal_bytes": 0
  },
  "open.padding": {

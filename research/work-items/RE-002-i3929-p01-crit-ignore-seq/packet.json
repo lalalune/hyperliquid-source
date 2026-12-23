@@ -1,0 +1,25 @@
+{
+ "component": "foundation",
+ "matcher": "match.py",
+ "window_prefix": "node115-i11389-p01ci-",
+ "only": [
+  "0x1574840",
+  "0x15959f0",
+  "0x151af40",
+  "0x1574d70"
+ ],
+ "owners": [
+  {
+   "crate": "serde_json 1.0.152 / serde_core 1.0.229",
+   "license": "MIT OR Apache-2.0",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  }
+ ],
+ "notes": {
+  "0x1574840": "serde_json::from_trait::<StrRead, CritMsgIgnores>, i.e. from_str of the first-party crit_msg_ignore newtype CritMsgIgnores(Vec<Ignore>); called by read_typed 0x15039e0",
+  "0x15959f0": "<&mut serde_json::Deserializer<StrRead> as Deserializer>::deserialize_seq with VecVisitor<Ignore> (40-byte elements)",
+  "0x151af40": "VecVisitor<Ignore>::visit_seq over serde_json SeqAccess; elements read by the Ignore struct reader 0x1597e80 (name Ignore, fields until, required_matches)",
+  "0x1574d70": "serde_json::from_trait::<StrRead, BugAlertAcks>, from_str of the first-party newtype BugAlertAcks(Vec<BugAlertAck>); calls the registered BugAlertAck deserialize_seq 0x1595f40"
+ }
+}

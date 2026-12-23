@@ -11,6 +11,7 @@ outside relocation fields; its .eh_frame record and LSDA are then compared with 
   verify.py --open                     list open storage windows per owning packet
   verify.py --rustc-open --cargo-open  compile standalone .rs probes and Cargo harnesses of open storage packets
   verify.py --build-sh                 run the build.sh of open storage packets into fresh work/ folders
+  verify.py --jem-shim                 rebuild jem_shim packets with the rustc commands their rebuild.py records
   verify.py --report                   write results.tsv, records.jsonl, harnesses.tsv, summary.json
 
 Build output goes to UNWIND_SWEEP_WORK (default work/unwind-sweep-storage). The captured #115 binary is
@@ -142,6 +143,61 @@ def run_build_sh(ledger, prior, owners, max_scripts=0, timeout=3600):
         compare.SAME = same
 
 
+def run_jem_shim(ledger, prior, owners):
+    """Rebuild packets whose rebuild.py links a zero-dependency jem_shim rlib, with the flags that rebuild.py records.
+
+    rebuild.py builds in a temporary folder that it removes, so the same two rustc commands are run here and the
+    *.rcgu.o files they leave (-C save-temps) are ingested. The crate name and codegen-units are read from rebuild.py.
+    """
+    import shutil
+    import subprocess
+    import tempfile
+    import time
+    done = {h['name'] for h in ledger.harnesses if h['functions'] > 0}
+    counts = base.discover_open_packets(ledger, prior, owners)
+    work = base.WORK / 'jem-shim'
+    work.mkdir(parents=True, exist_ok=True)
+    same, compare.SAME = compare.SAME, ('equal',)
+    try:
+        for pkt, cnt in counts.most_common():
+            d = ROOT / 'research/work-items' / pkt
+            script = d / 'rebuild.py'
+            if pkt == '-' or not (d / 'jem_shim.rs').is_file() or not script.is_file():
+                continue
+            text = script.read_text()
+            names = [n for n in re.findall(r'--crate-name=([A-Za-z0-9_]+)', text) if n != 'jem_shim']
+            cgu = re.findall(r'"codegen-units=([0-9]+)"', text)
+            if len(set(names)) != 1 or len(set(cgu)) != 1 or not (d / f'{names[0]}.rs').is_file():
+                print(f'  [jem] {pkt}: recipe not recognised', flush=True)
+                continue
+            rel = str(script.relative_to(ROOT)) + ' (jem_shim recipe)'
+            if rel in done:
+                continue
+            began = time.time()
+            with tempfile.TemporaryDirectory(dir=work) as tmp:
+                out = Path(tmp)
+                common = ['rustc', '+1.95.0', '--edition=2024', '-C', 'opt-level=3', '-C', 'overflow-checks=yes']
+                steps = [common + ['--crate-type=rlib', '--crate-name=jem_shim', '-o', str(out / 'libjem_shim.rlib'),
+                                   str(d / 'jem_shim.rs')],
+                         common + ['--crate-type=bin', f'--crate-name={names[0]}', '-C', 'lto=thin', '-C',
+                                   f'codegen-units={cgu[0]}', '-C', 'save-temps', '--extern',
+                                   f'jem_shim={out / "libjem_shim.rlib"}', '-o', str(out / 'probe'),
+                                   str(d / f'{names[0]}.rs')]]
+                note = ''
+                for cmd in steps:
+                    run = subprocess.run(cmd, cwd=out, capture_output=True, text=True, timeout=1800)
+                    if run.returncode:
+                        note = (run.stderr.strip().splitlines() or ['failed'])[-1][:120]
+                        break
+                blobs = [p.read_bytes() for p in sorted(out.glob('*.rcgu.o'))]
+                row = ledger.add_objects(rel, blobs, note, time.time() - began)
+            ledger.save()
+            print(f'  [jem] ({cnt}w {pkt}) objects={len(blobs)} fn={row["functions"]} bound={row["bound"]} '
+                  f'+win={row["new_windows"]} +eq={row["new_equal"]} {int(time.time() - began)}s {note[:60]}', flush=True)
+    finally:
+        compare.SAME = same
+
+
 def report(ledger, target, prior, owners, storage):
     names = [h['name'] for h in ledger.harnesses]
     rows = ['start\tpacket\tprior\tresult\trecord\tseen\tliteral\tbuild\tsymbol']
@@ -255,11 +311,12 @@ def main():
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--report', action='store_true')
     ap.add_argument('--build-sh', action='store_true')
+    ap.add_argument('--jem-shim', action='store_true')
     ap.add_argument('--max-scripts', type=int, default=0)
     ap.add_argument('--open', action='store_true')
     args = ap.parse_args()
     target = unwind.load_target()
-    if args.rustc_open or args.cargo_open or args.build_sh or args.report or args.open:
+    if args.rustc_open or args.cargo_open or args.build_sh or args.jem_shim or args.report or args.open:
         storage = storage_starts()
         prior = committed_prior(target)
         owners = upstream_owners(base.window_owners())
@@ -276,6 +333,8 @@ def main():
             base.run_cargo_open(ledger, prior, owners, args.jobs, args.max_crates, 1, False)
         if args.build_sh:
             run_build_sh(ledger, prior, owners, args.max_scripts)
+        if args.jem_shim:
+            run_jem_shim(ledger, prior, owners)
         if args.report:
             out = report(ledger, target, prior, owners, storage)
             print('REPORT:', json.dumps(out['totals'], indent=1), flush=True)
