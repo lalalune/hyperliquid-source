@@ -1,0 +1,60 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "note": "bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
+ "records": [
+  {
+   "start": 36801936,
+   "end": 36802657,
+   "start_va": "0x2318d90",
+   "label": "alloc Vec<(u64, Row128)>::dedup_by (keep last of equal keys) from an L1Map builder (0x2318d90)",
+   "component": "consensus",
+   "dependency": "rust-alloc",
+   "context": "called by the L1Map builder 0x2dafe60 (sort, dedup, then BTreeMap bulk build or VecDeque); 128-byte rows, String at row+0x18",
+   "call_sites": [
+    "0x2dafe8c"
+   ],
+   "source_symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h1285a80eb44274f0E",
+   "source_offset": 0,
+   "source_body_sha256": "e7d4238cd3ec6b9849ad25c036fa41849217810ed5fd3f762b00afaeba00217c",
+   "target_body_sha256": "6235fded55de56f8ecb602dda65a33b3c56077fb500113dc882a203808b78a39",
+   "comparison": {
+    "bytes": 721,
+    "raw_equal_bytes": 713,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 713,
+    "equal_non_relocation_bytes": 713,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x165 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x17c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 357,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 380,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    }
+   ]
+  }
+ ]
+}
