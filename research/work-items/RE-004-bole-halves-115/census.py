@@ -25,16 +25,13 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 if __name__ == "__main__":
-    import json
-    from hashlib import sha256
+    from placement import placement
     from vaults_registry_i3925 import load, upsert_windows
 
-    doc = (HERE / "census.json").read_bytes()
-    body = (HERE / "bodies.bin").read_bytes()
-    delta = build_delta(json.loads(doc)["records"], sha256(body).hexdigest(), sha256(doc).hexdigest())
+    delta = placement()
     window, = delta["windows"]
     for row in load()["windows"]:
         if row["target"] == "node115" and row["start"] < VA + SIZE and row["end"] > VA:
-            if row != window:
+            if row != window and row != window["prior_candidate"]:
                 raise ValueError(f"Overlaps {row['id']}")
     print(upsert_windows([window], "research/byte-windows/fp-assets.json", delta["evidence_sha256"]))

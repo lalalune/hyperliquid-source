@@ -81,3 +81,34 @@ changes over main and searches plus six shifted destinations. Seven
 focused Rust tests cover layout, empty maps, ring wrap, multi-level tree
 hits and misses, zero, maximum and exact overflow, alongside three map
 tests. Next compare the caller's output packing and cleanup paths.
+
+## Independent placement from the #3918 callers
+
+Run the original replay above and then check the placed body from the
+repository root.
+
+```sh
+python3 -B "$p/placement.py"
+cmp -n 485 -i 0x46de170:0 artifacts/node/115/hl-node "$p/placed.bin"
+```
+
+[placement.py](placement.py) blanks the complete 485-byte function in the
+digest-checked image before selecting any operands. Both FDEs starting at
+0x296a390 and 0x2a40cc0 call the same tree and ring pair. The 0x0811
+position callback at 0x38e5d00 and the 0x0812 reserve callback at
+0x38e64b0 independently select the same ring specialization. The latter
+also provides two calls to the division slot. [placement.log](placement.log)
+records the disjoint witnesses decoded from each FDE start.
+
+The binding hypothesis is that these balance lookups share that helper
+pair and the reserve callback's unsigned division routine. The script
+predicts all six four-byte fields using the unplaced Rust body before
+reading the original function back. It then checks all three helper
+bodies against the original compiler evidence, the RELATIVE slot and all
+six RELAs. The four swapped search calls and two shifted slots fail.
+
+[placed.bin](placed.bin) agrees on 485/485 bytes with no masks. The
+registration script retains the earlier 461/485 row as its prior
+candidate, including the original evidence path and hashes. The rejected
+654-byte build stays in census.json. This replaces one assets comparison
+and adds no helper, EVM or whole-link credit.
