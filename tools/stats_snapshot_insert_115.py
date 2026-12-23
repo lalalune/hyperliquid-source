@@ -115,14 +115,26 @@ class Status:
                 raise ValueError("status code/subcode must be integers")
         self.code = code & 0xFF
         self.subcode = subcode & 0xFF
+        if type(message) is str:
+            # The message is rendered text: a lone surrogate
+            # spelling can never be written as UTF-8. Null-qword
+            # pointer tokens keep their modelled meaning.
+            try:
+                message.encode("utf-8")
+            except UnicodeEncodeError:
+                raise ValueError(
+                    "status message must be exact UTF-8 text")
         self.message = message
 
     def ok(self):
         return self.code == OK
 
     def copy(self):
+        # Re-check through the constructor: a message mutated to
+        # a lone surrogate after construction refuses here too.
         return Status(self.code, self.subcode,
                       None if _is_null_qword(self.message)
+                      else self.message if type(self.message) is str
                       else str(self.message))
 
 
@@ -182,6 +194,16 @@ def parse_decimal(text):
         text = text.decode("latin-1")
     elif type(text) is not str:
         raise ValueError("decimal text must be exact str/bytes")
+    else:
+        # A lone surrogate anywhere in the operand is not text
+        # the native parser could hold: trailing-junk tolerance
+        # silently swallowed it after the digits, and the
+        # no-digits refusal embedded it unencodably in its
+        # message.
+        try:
+            text.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("decimal text must be exact UTF-8 text")
     i = 0
     while i < len(text) and text[i] in " \t\n\v\f\r":
         i += 1
@@ -218,7 +240,12 @@ def parse_delimited_key(text, bound):
     is the parsed value and the key is the suffix after '#'
     (empty when '#' is the last byte)."""
     if type(text) is str:
-        text = text.encode("latin-1")
+        try:
+            text = text.encode("latin-1")
+        except UnicodeEncodeError:
+            # A lone surrogate (or any character past latin-1)
+            # died raw here instead of refusing the operand.
+            raise ValueError("delimited key must be exact UTF-8 text")
     elif type(text) is not bytes:
         raise ValueError("delimited key must be exact str/bytes")
     pos = text.find(DELIMITER)
