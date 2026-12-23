@@ -415,6 +415,7 @@ enum RecordedHookCall {
 }
 
 struct VectorHooks<'a> {
+    split_locally: bool,
     case: &'a JsonVal,
     alloc_idx: u64,
     insert_idx: usize,
@@ -573,13 +574,16 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
 
     fn split_off_raw_history(
         &mut self,
-        current: &HistoryMapRepr,
+        current: &mut HistoryMapRepr,
         cutoff: u64,
     ) -> SplitOffHookOutput {
         self.recorded.push(RecordedHookCall::SplitOffRawHistory {
             current: current.clone(),
             cutoff,
         });
+        if self.split_locally {
+            return current.split_to_deques(cutoff).unwrap();
+        }
         SplitOffHookOutput {
             kept: parse_history_map(self.case.get("raw_history_after")),
             btree_drain_steps: self.case.get("raw_btree_drain_steps").as_u64(),
@@ -588,13 +592,16 @@ impl ApplyBlockHooks115 for VectorHooks<'_> {
 
     fn split_off_digest_history(
         &mut self,
-        current: &HistoryMapRepr,
+        current: &mut HistoryMapRepr,
         cutoff: u64,
     ) -> SplitOffHookOutput {
         self.recorded.push(RecordedHookCall::SplitOffDigestHistory {
             current: current.clone(),
             cutoff,
         });
+        if self.split_locally {
+            return current.split_to_deques(cutoff).unwrap();
+        }
         SplitOffHookOutput {
             kept: parse_history_map(self.case.get("digest_history_after")),
             btree_drain_steps: self.case.get("digest_btree_drain_steps").as_u64(),
@@ -982,10 +989,15 @@ fn apply_block_emulation_115_vectors_match_rust_reconstruction() {
             payload_rows,
         };
 
+        if cid == "b01_empty_block_normal" {
+            check_pruning_after_demotion(case, engine.clone(), &input);
+        }
+
         let init_raw_history = engine.raw_history.clone();
         let init_digest_history = engine.digest_history.clone();
 
         let mut hooks = VectorHooks {
+            split_locally: false,
             case,
             alloc_idx: 0,
             insert_idx: 0,
@@ -1149,4 +1161,87 @@ fn apply_block_115_constants_and_helpers_match_binary_anchors() {
     assert!(mode.is_replay());
     mode.observe_max(999);
     assert_eq!(mode, EngineWatermarkMode::Replay);
+}
+
+fn check_pruning_after_demotion(
+    case: &JsonVal,
+    mut engine: ApplyBlockEngine115,
+    input: &ApplyBlockInput115,
+) {
+    let tree = |n: u64| HistoryMapRepr::BTree {
+        has_root: true,
+        height: 1,
+        entries: (0..n).map(|k| (k, [k as u8; 32])).collect(),
+    };
+    engine.raw_history = tree(50);
+    engine.digest_history = tree(50);
+    engine.raw_hash_mode = EngineWatermarkMode::Some(30);
+    engine.digest_watermark = Some(18);
+    let mut hooks = VectorHooks {
+        split_locally: true,
+        case,
+        alloc_idx: 0,
+        insert_idx: 0,
+        recorded: Vec::new(),
+    };
+    let out = apply_block_115(&mut engine, input, &mut hooks);
+    out.result.unwrap();
+    use ApplyBlockCallEvent115::*;
+    assert!(
+        out.events.ends_with(&[
+            SplitOffRawHistory { cutoff: 31 },
+            DeallocRawHistoryDeque { bytes: 1240 },
+            SplitOffDigestHistory { cutoff: 19 },
+            DeallocDigestHistoryDeque { bytes: 760 },
+            PostApplyBlock,
+        ]),
+        "{:?}",
+        out.events
+    );
+    for (map, start) in [(engine.raw_history, 31u64), (engine.digest_history, 19)] {
+        assert_eq!(
+            map,
+            HistoryMapRepr::VecDeque {
+                cap: 50 - start,
+                head: 0,
+                entries: (start..50).map(|k| (k, [k as u8; 32])).collect()
+            }
+        );
+    }
+}
+
+#[test]
+fn history_split_boundaries() {
+    for cutoff in [18, 32] {
+        let mut tree = HistoryMapRepr::BTree {
+            has_root: true,
+            height: 1,
+            entries: (0..50).map(|k| (k, [0; 32])).collect(),
+        };
+        let before = tree.clone();
+        assert!(tree.split_to_deques(cutoff).is_none());
+        assert_eq!(tree, before);
+    }
+    let mut ring = HistoryMapRepr::VecDeque {
+        cap: 4,
+        head: 3,
+        entries: vec![(1, [1; 32]), (2, [2; 32]), (u64::MAX, [3; 32])],
+    };
+    let split = ring.split_to_deques(u64::MAX).unwrap();
+    assert_eq!(
+        ring,
+        HistoryMapRepr::VecDeque {
+            cap: 4,
+            head: 3,
+            entries: vec![(1, [1; 32]), (2, [2; 32])]
+        }
+    );
+    assert_eq!(
+        split.kept,
+        HistoryMapRepr::VecDeque {
+            cap: 1,
+            head: 0,
+            entries: vec![(u64::MAX, [3; 32])]
+        }
+    );
 }

@@ -684,8 +684,20 @@ class ExactSectionAndTableRowsTest(unittest.TestCase):
             subject.relative_relocations(blob, secs, [True])
         stores = b''.join(b'\x4c\x89\xa0' + struct.pack('<i', 24 * i) for i in range(59))
         self.assertEqual(len(subject.parse_descriptor_stores(stores)), 59)
-        with self.assertRaises(ValueError):
-            subject.parse_descriptor_stores(bytearray(stores))
+
+        class FakeBytes(bytes):
+            pass
+
+        for bad in (FakeBytes(stores), memoryview(stores), list(stores)):
+            with self.subTest(raw=type(bad).__name__):
+                with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                    subject.parse_descriptor_stores(bad)
+        # A damaged bytearray copy is refused for its bytes, not for its type.
+        broken = bytearray(stores)
+        self.assertEqual(len(subject.parse_descriptor_stores(broken)), 59)
+        broken[-1] ^= 1
+        with self.assertRaisesRegex(ValueError, 'noncontiguous'):
+            subject.parse_descriptor_stores(broken)
 
     def test_fde_and_callsite_rows(self):
         with self.assertRaises(ValueError):

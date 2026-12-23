@@ -1,0 +1,29 @@
+{
+ "shard": "research/byte-windows/parallel-row-scans.json",
+ "targets": [
+  {
+   "start": "0x3d9c150",
+   "label": "rayon Vec::par_extend, 48-byte rows (user, Vec)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "probe/row_scans-d56c34c94731518a.row_scans.36cabbbdc1c21feb-cgu.6.rcgu.o",
+   "symbol": "_ZN5rayon4iter6extend91_$LT$impl$u20$rayon..iter..ParallelExtend$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$10par_extend17h563c021f3a3547c1E"
+  },
+  {
+   "start": "0x3d9d170",
+   "label": "rayon Vec::par_extend, 40-byte plain rows",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "probe/row_scans-d56c34c94731518a.row_scans.36cabbbdc1c21feb-cgu.6.rcgu.o",
+   "symbol": "_ZN5rayon4iter6extend91_$LT$impl$u20$rayon..iter..ParallelExtend$LT$T$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$10par_extend17h05c26773f38b52a5E"
+  },
+  {
+   "start": "0x3ebda40",
+   "label": "rayon bridge_producer_consumer::helper, 48-byte rows (user, Vec)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "probe/row_scans-d56c34c94731518a.row_scans.36cabbbdc1c21feb-cgu.3.rcgu.o",
+   "symbol": "_ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17h67be55f6874e6fe3E"
+  }
+ ]
+}

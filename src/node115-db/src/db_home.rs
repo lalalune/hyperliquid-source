@@ -25,6 +25,8 @@ mod checkpoint;
 mod exact;
 pub use checkpoint::CheckpointHome;
 
+#[path = "../../node115-base/src/metadata_probe.rs"]
+mod metadata_probe;
 mod maintenance;
 mod retention;
 pub use retention::checkpoint_removal_paths;

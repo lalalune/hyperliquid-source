@@ -141,6 +141,9 @@ def lsda_table(blob, secs, function):
             require(shift <= 63, 'LSDA ULEB overflow')
             part = byte()
             value |= (part & 127) << shift
+            # Native ULEB fields are qwords: a tenth byte above 1
+            # spells a value past 2**64 - 1 that #115 cannot hold.
+            require(value < 1 << 64, 'LSDA ULEB overflow')
             if not part & 128:
                 return value
             shift += 7

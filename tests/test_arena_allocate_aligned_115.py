@@ -196,7 +196,7 @@ def test_slow_gate_grow_install_consume_and_no_consume():
     assert arena.remaining == 0x8000 - 0x100
     arena2, _ = make_arena(gate=0x8000, block_hint=0x4000,
                            grow_result=0x30000)
-    assert arena2.slow_allocate(0x100, 0) == 0x30000
+    assert arena2.slow_allocate(0x100, 0) == 0x30000 + (0x8000 - 0x100)
     assert arena2.cursor == 0x30000
     assert arena2.end == 0x30000 + (0x8000 - 0x100)
     assert arena2.remaining == 0x8000 - 0x100
@@ -253,10 +253,11 @@ def test_failed_grow_reloads_hint_before_call_and_saves_it_for_install():
 def test_slow_consume_flag_read_at_byte_width():
     # test %r13b,%r13b at 0x605d713: consume 0x100 has low byte 0,
     # so the install takes the consume-clear arm (cursor = block
-    # start, end = block + remaining); 0x101 takes the set arm.
+    # start, end = block + remaining, returning block + remaining
+    # per add %rdx,%rax at 0x605d757); 0x101 takes the set arm.
     arena, _ = make_arena(gate=0, block_hint=0x4000,
                           new_block_result=0x20000)
-    assert arena.slow_allocate(0x100, 0x100) == 0x20000
+    assert arena.slow_allocate(0x100, 0x100) == 0x20000 + (0x4000 - 0x100)
     assert arena.cursor == 0x20000
     assert arena.remaining == 0x4000 - 0x100
     assert arena.end == 0x20000 + arena.remaining
@@ -265,6 +266,30 @@ def test_slow_consume_flag_read_at_byte_width():
     assert arena.slow_allocate(0x100, 0x101) == 0x20000
     assert arena.cursor == 0x20100
     assert arena.end == 0x24000
+
+
+def test_slow_consume_clear_returns_high_slice_disjoint_from_next_bump():
+    # 0x605d750..0x605d769: when consume low byte is 0, %rax is
+    # updated by `add %rdx,%rax` (0x605d757) before `mov %rax,0x8c0(%rbx)`
+    # and `ret`, handing back the high slice [block + remaining, block + hint)
+    # so the next bump from cursor == block does not overlap it.
+    arena, _ = make_arena(gate=0, block_hint=0x4000,
+                          new_block_result=0x20000)
+    first = arena.slow_allocate(0x100, 0)
+    assert first == 0x23F00
+    assert arena.cursor == 0x20000
+    assert arena.end == 0x23F00
+    assert arena.remaining == 0x3F00
+    second = arena.allocate_aligned(0x100, 0, None)
+    assert second == 0x20000
+    assert second + 0x100 <= first
+    assert arena.cursor == 0x20100
+    assert arena.remaining == 0x3E00
+    # Edge: hint == size leaves remaining == 0, so block + remaining == block.
+    arena2, _ = make_arena(gate=0x100, block_hint=0x4000,
+                           grow_result=0x30000)
+    assert arena2.slow_allocate(0x100, 0) == 0x30000
+    assert (arena2.cursor, arena2.end, arena2.remaining) == (0x30000, 0x30000, 0)
 
 
 def test_qword_fields_and_args_wrap_at_native_width():

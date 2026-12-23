@@ -11,6 +11,10 @@ $ python3 label_review.py --check
     6 name table of the type
   268 nothing in the code names a type
 
+$ python3 blind.py --check
+blind.tsv 14 rows
+blind-promoted.tsv 160 rows
+
 $ python3 owners.py --check
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
@@ -25,22 +29,22 @@ $ python3 owners.py --check
  ],
  "classes": {
   "lead": [
-   23924,
-   21629102,
-   11064,
-   13934615
+   23757,
+   21244610,
+   10905,
+   13572806
   ],
   "proved": [
-   109032,
-   59516388,
-   1041,
-   4173343
+   109206,
+   59900397,
+   1201,
+   4534573
   ],
   "unknown": [
-   2357,
-   1515927,
-   1984,
-   1460424
+   2350,
+   1516410,
+   1983,
+   1461003
   ]
  },
  "rules": {
@@ -69,10 +73,10 @@ $ python3 owners.py --check
    791413
   ],
   "proved crate-location": [
-   219,
-   221281,
-   128,
-   164989
+   392,
+   605260,
+   288,
+   526219
   ],
   "proved drop-slot": [
    290,
@@ -81,8 +85,8 @@ $ python3 owners.py --check
    54087
   ],
   "proved copy": [
-   1100,
-   247749,
+   1101,
+   247779,
    134,
    73842
   ],
@@ -93,8 +97,8 @@ $ python3 owners.py --check
    456689
   ],
   "lead registered-claim": [
-   10283,
-   5256815,
+   10269,
+   5234036,
    0,
    0
   ],
@@ -105,10 +109,10 @@ $ python3 owners.py --check
    61849
   ],
   "lead symbol-order": [
-   242,
-   258562,
-   206,
-   243537
+   236,
+   245867,
+   200,
+   230842
   ],
   "lead inlined-location": [
    792,
@@ -123,16 +127,16 @@ $ python3 owners.py --check
    2315472
   ],
   "lead library-location": [
-   3684,
-   5493607,
-   3311,
-   5151297
+   3530,
+   5145072,
+   3157,
+   4802762
   ],
   "lead vtable-sibling": [
-   49,
-   1139,
-   26,
-   571
+   58,
+   1421,
+   29,
+   757
   ],
   "lead callers-first-party": [
    2578,
@@ -141,22 +145,22 @@ $ python3 owners.py --check
    1643900
   ],
   "lead callers-dependency": [
-   2575,
-   1760253,
-   2192,
-   1620961
+   2573,
+   1759488,
+   2190,
+   1620196
   ],
   "unknown none": [
-   2357,
-   1515927,
-   1984,
-   1460424
+   2350,
+   1516410,
+   1983,
+   1461003
   ]
  },
  "unknown_reasons": {
   "no evidence of its own; its callers have different owners": [
-   1218,
-   755987
+   1220,
+   756752
   ],
   "only Locations of several libraries": [
    109,
@@ -171,8 +175,8 @@ $ python3 owners.py --check
    86848
   ],
   "no evidence of its own; only reached through a table": [
-   360,
-   45538
+   351,
+   45256
   ],
   "listed by several inventories": [
    36,
@@ -189,10 +193,10 @@ $ python3 owners.py --check
  },
  "hold_out": {
   "callers-dependency": {
-   "tested": 3813,
-   "same_owner": 1113,
-   "same_side": 2105,
-   "first_party": 1708,
+   "tested": 3798,
+   "same_owner": 1118,
+   "same_side": 2093,
+   "first_party": 1705,
    "first_party_same_owner": 0,
    "most_common_misses": [
     [
@@ -201,7 +205,7 @@ $ python3 owners.py --check
     ],
     [
      "crate:serde_json | sysroot:core",
-     138
+     136
     ],
     [
      "crate:rmp_serde | component:action-wire",
@@ -209,7 +213,7 @@ $ python3 owners.py --check
     ],
     [
      "sysroot:alloc | sysroot:core",
-     123
+     110
     ],
     [
      "crate:rmp_serde | component:foundation",
@@ -222,7 +226,7 @@ $ python3 owners.py --check
    ]
   },
   "callers-first-party": {
-   "tested": 3623,
+   "tested": 3618,
    "same_owner": 1908,
    "same_side": 3007,
    "first_party": 3007,
@@ -237,12 +241,12 @@ $ python3 owners.py --check
      78
     ],
     [
-     "component:foundation | sysroot:core",
-     66
-    ],
-    [
      "component:dex-registry | component:action-wire",
      62
+    ],
+    [
+     "component:foundation | sysroot:core",
+     55
     ],
     [
      "component:action-wire | crate:serde",
@@ -255,10 +259,10 @@ $ python3 owners.py --check
    ]
   },
   "copy": {
-   "tested": 19448,
-   "same_owner": 19104,
-   "same_side": 19184,
-   "first_party": 1329,
+   "tested": 18992,
+   "same_owner": 18660,
+   "same_side": 18727,
+   "first_party": 1330,
    "first_party_same_owner": 1019,
    "most_common_misses": [
     [
@@ -288,10 +292,10 @@ $ python3 owners.py --check
    ]
   },
   "crate-location": {
-   "tested": 1898,
-   "same_owner": 1872,
-   "same_side": 1893,
-   "first_party": 5,
+   "tested": 3281,
+   "same_owner": 3253,
+   "same_side": 3274,
+   "first_party": 7,
    "first_party_same_owner": 0,
    "most_common_misses": [
     [
@@ -307,16 +311,16 @@ $ python3 owners.py --check
      3
     ],
     [
+     "sysroot:alloc | component:bridge",
+     2
+    ],
+    [
      "crate:h2 | crate:tracing",
      2
     ],
     [
      "crate:tokio | sysroot:core",
      2
-    ],
-    [
-     "crate:futures_util | sysroot:core",
-     1
     ]
    ]
   },
@@ -355,7 +359,7 @@ $ python3 owners.py --check
   },
   "drop-slot": {
    "tested": 836,
-   "same_owner": 730,
+   "same_owner": 718,
    "same_side": 735,
    "first_party": 101,
    "first_party_same_owner": 0,
@@ -381,17 +385,17 @@ $ python3 owners.py --check
      13
     ],
     [
-     "sysroot:core | component:action-wire",
-     5
+     "sysroot:core | sysroot:alloc",
+     12
     ]
    ]
   },
   "final lead": {
-   "tested": 65870,
-   "first_party": 12268,
+   "tested": 64900,
+   "first_party": 12262,
    "first_party_same_owner": 7487,
-   "same_owner": 58641,
-   "same_side": 62064,
+   "same_owner": 57800,
+   "same_side": 61105,
    "most_common_misses": [
     [
      "crate:serde | component:action-wire",
@@ -399,7 +403,7 @@ $ python3 owners.py --check
     ],
     [
      "sysroot:alloc | sysroot:core",
-     252
+     168
     ],
     [
      "crate:serde_json | component:action-wire",
@@ -411,7 +415,7 @@ $ python3 owners.py --check
     ],
     [
      "crate:serde_json | sysroot:core",
-     138
+     137
     ],
     [
      "crate:rmp_serde | component:action-wire",
@@ -420,10 +424,10 @@ $ python3 owners.py --check
    ]
   },
   "final proved": {
-   "tested": 26422,
-   "same_owner": 24837,
-   "same_side": 24971,
-   "first_party": 4549,
+   "tested": 27349,
+   "same_owner": 25762,
+   "same_side": 25895,
+   "first_party": 4552,
    "first_party_same_owner": 4133,
    "most_common_misses": [
     [
@@ -453,11 +457,11 @@ $ python3 owners.py --check
    ]
   },
   "final unknown": {
-   "tested": 5365,
-   "first_party": 2667,
+   "tested": 5408,
+   "first_party": 2670,
    "first_party_same_owner": 0,
    "same_owner": 0,
-   "same_side": 2698,
+   "same_side": 2738,
    "most_common_misses": [
     [
      "none: | component:abci",
@@ -465,11 +469,15 @@ $ python3 owners.py --check
     ],
     [
      "none: | sysroot:core",
-     1014
+     985
     ],
     [
      "none: | component:action-wire",
      376
+    ],
+    [
+     "none: | sysroot:alloc",
+     261
     ],
     [
      "none: | crate:serde_core",
@@ -478,19 +486,15 @@ $ python3 owners.py --check
     [
      "none: | crate:tokio",
      212
-    ],
-    [
-     "none: | sysroot:alloc",
-     201
     ]
    ]
   },
   "first answer": {
-   "tested": 92292,
-   "first_party": 16817,
+   "tested": 92249,
+   "first_party": 16814,
    "first_party_same_owner": 11620,
-   "same_owner": 83478,
-   "same_side": 87035,
+   "same_owner": 83562,
+   "same_side": 87000,
    "most_common_misses": [
     [
      "component:action-wire | crate:serde",
@@ -501,12 +505,12 @@ $ python3 owners.py --check
      278
     ],
     [
-     "sysroot:alloc | sysroot:core",
-     268
+     "sysroot:core | component:node-runtime",
+     173
     ],
     [
-     "sysroot:core | component:node-runtime",
-     174
+     "sysroot:alloc | sysroot:core",
+     172
     ],
     [
      "crate:serde_json | component:action-wire",
@@ -514,7 +518,7 @@ $ python3 owners.py --check
     ],
     [
      "crate:serde_json | sysroot:core",
-     138
+     137
     ]
    ]
   },
@@ -585,19 +589,15 @@ $ python3 owners.py --check
    ]
   },
   "library-location": {
-   "tested": 15404,
-   "same_owner": 10834,
-   "same_side": 13050,
-   "first_party": 2354,
+   "tested": 14021,
+   "same_owner": 9842,
+   "same_side": 11669,
+   "first_party": 2352,
    "first_party_same_owner": 0,
    "most_common_misses": [
     [
-     "sysroot:alloc | sysroot:core",
-     669
-    ],
-    [
      "crate:hashbrown | sysroot:core",
-     626
+     623
     ],
     [
      "crate:serde_core | component:foundation",
@@ -614,14 +614,18 @@ $ python3 owners.py --check
     [
      "crate:indexmap | component:action-dispatch",
      278
+    ],
+    [
+     "sysroot:alloc | sysroot:core",
+     269
     ]
    ]
   },
   "masked-twin": {
-   "tested": 51378,
-   "same_owner": 50980,
-   "same_side": 51169,
-   "first_party": 4518,
+   "tested": 50774,
+   "same_owner": 50393,
+   "same_side": 50568,
+   "first_party": 4515,
    "first_party_same_owner": 4152,
    "most_common_misses": [
     [
@@ -693,7 +697,7 @@ $ python3 owners.py --check
   },
   "symbol-order": {
    "tested": 3370,
-   "same_owner": 3299,
+   "same_owner": 3307,
    "same_side": 3311,
    "first_party": 59,
    "first_party_same_owner": 0,
@@ -707,10 +711,6 @@ $ python3 owners.py --check
      11
     ],
     [
-     "sysroot:core | sysroot:alloc",
-     9
-    ],
-    [
      "crate:serde | component:foundation",
      5
     ],
@@ -720,6 +720,10 @@ $ python3 owners.py --check
     ],
     [
      "sysroot:core | component:consensus",
+     2
+    ],
+    [
+     "sysroot:alloc | component:consensus",
      2
     ]
    ]
@@ -791,35 +795,35 @@ $ python3 owners.py --check
    ]
   },
   "vtable-sibling": {
-   "tested": 459,
-   "same_owner": 375,
-   "same_side": 453,
+   "tested": 419,
    "first_party": 7,
    "first_party_same_owner": 1,
+   "same_owner": 356,
+   "same_side": 413,
    "most_common_misses": [
     [
-     "sysroot:core | sysroot:alloc",
-     27
-    ],
-    [
-     "sysroot:alloc | crate:serde_json",
-     13
-    ],
-    [
      "crate:ruint | sysroot:core",
+     12
+    ],
+    [
+     "sysroot:core | sysroot:std",
      11
     ],
     [
      "sysroot:std | sysroot:core",
-     6
+     10
+    ],
+    [
+     "sysroot:alloc | sysroot:core",
+     4
     ],
     [
      "sysroot:core | crate:serde_core",
      4
     ],
     [
-     "sysroot:core | sysroot:std",
-     3
+     "sysroot:alloc | crate:serde_json",
+     2
     ]
    ]
   }
@@ -891,6 +895,7 @@ $ python3 owners.py --check
   "/home/ubuntu/hl/code_Mainnet/z_vendor/url/src/lib.rs",
   "/home/ubuntu/hl/code_Mainnet/z_vendor/url/src/parser.rs",
   "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map/entry.rs",
+  "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs",
   "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/search.rs",
   "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/str.rs",
   "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/char/methods.rs",

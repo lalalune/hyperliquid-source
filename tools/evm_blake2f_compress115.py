@@ -1220,6 +1220,10 @@ SIGMA = (
 
 
 def rotr(value, count):
+    if type(value) is not int or not 0 <= value <= U64:
+        raise ValueError('rotr requires exact int value in u64 range')
+    if type(count) is not int or not 0 <= count <= 63:
+        raise ValueError('rotr requires exact int count in 0..63 range')
     return (value >> count | value << (64 - count)) & U64
 
 
@@ -1304,10 +1308,21 @@ def blake2_f(rounds, h, m, t, f, mut=None):
 
 
 def words(data, big=False):
+    if type(data) is not bytes:
+        raise ValueError('words requires exact bytes data')
+    if type(big) is not bool:
+        raise ValueError('words requires exact bool big')
     return [int.from_bytes(data[i:i + 8], "big" if big else "little") for i in range(0, len(data), 8)]
 
 
 def pack(values, big=False):
+    if type(values) is not list:
+        raise ValueError('pack requires exact list values')
+    if type(big) is not bool:
+        raise ValueError('pack requires exact bool big')
+    for x in values:
+        if type(x) is not int or not 0 <= x <= U64:
+            raise ValueError('pack requires exact int values in u64 range')
     return b"".join(x.to_bytes(8, "big" if big else "little") for x in values)
 
 

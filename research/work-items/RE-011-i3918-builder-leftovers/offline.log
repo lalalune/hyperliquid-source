@@ -1,0 +1,37 @@
+# RE-011-i3918-builder-leftovers offline checks, 2026-12-23T08:33Z, base 9688e48399, rustc 1.95.0
+# Static interpretation only; hl-node is never executed.
+$ python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+$ python3 -B research/work-items/RE-011-i3918-builder-leftovers/emulate.py
+nonce offsets ['0x70', '0x68', '0x78', '0x88', '0x78']
+static checks: ok
+mutation detected: 0x29a73e1 jbe -> ja: the block gas test is inverted
+mutation detected: 0x29a73e6 je -> jne: the empty-block oversize drop and the deferral swap
+mutation detected: 0x29a71ee jne -> je: a matching nonce takes the mismatch path
+mutation detected: 0x29a76da jne -> je: nonce gap and stale nonce swap
+mutation detected: 0x29a6f6d jne -> je: a None tip is treated as Some
+mutation detected: 0x29a71cb leftovers insert redirected (GOT displacement byte)
+rows 19, halts 0, mutations detected 6/6
+$ python3 -B research/work-items/RE-011-i3918-builder-leftovers/mutate.py
+mutation detected: an exact fit is deferred
+mutation detected: an oversized row of an empty block is deferred
+mutation detected: the deferred row is not put back on its vector
+mutation detected: a gap of one executes
+mutation detected: the priority cap is ignored
+mutation detected: a None tip is executed
+mutation detected: Err rows are not dropped
+model mutations detected 7/7
+$ (cd src/evm && cargo +1.95.0 test --offline --locked --test builder_leftovers_115)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ (cd src/evm && cargo +1.95.0 test --offline --locked)
+
+$ python3 -B research/work-items/RE-011-node115-head-check-38bee80-partial/verify.py
+  "built": 166
+ },
+ "shape_diff_lines": 23
+}
+$ python3 -m unittest tests.test_evm_head_check_38bee80_115
+OK
+(cargo all-targets: 40 "test result: ok" lines, no FAILED or panicked lines)

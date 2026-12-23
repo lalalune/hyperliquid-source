@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Exact-int guard tests for read_at() in tools/node115_lu_slotclaim.py.
 
-AST-extracts read_at() so the node binary and packet files are never touched.
+read_at() checks its image through the module's own helpers, so the whole
+module is loaded; its verifier runs only under __main__, so the node binary
+and packet files are never touched.
 """
-import ast
+import importlib.util
 import os
 import unittest
 
@@ -12,15 +14,10 @@ TOOL = os.path.join(REPO, "tools", "node115_lu_slotclaim.py")
 
 
 def load():
-    with open(TOOL, encoding="utf-8") as fh:
-        tree = ast.parse(fh.read())
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef) and node.name == "read_at":
-            mod = ast.Module(body=[node], type_ignores=[])
-            ns = {}
-            exec(compile(mod, TOOL, "exec"), ns)
-            return ns["read_at"]
-    raise AssertionError("read_at() not found")
+    spec = importlib.util.spec_from_file_location("node115_lu_slotclaim", TOOL)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.read_at
 
 class ExactTest(unittest.TestCase):
     def test_exact_int_va_and_n(self):

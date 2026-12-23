@@ -13,6 +13,26 @@ def main():
  p.add_argument('--rustc',required=True,type=Path);p.add_argument('--linker',type=Path)
  p.add_argument('--output',required=True,type=Path);p.add_argument('--binary',type=Path,default=ROOT/'artifacts/node/115/hl-node')
  a=p.parse_args()
+ # Validate every mutation binding, including the secondary
+ # 'remaining: rest' rewrite inside the invalid-marker slice,
+ # before creating the must-be-new output directory. That rewrite
+ # was unchecked: a drifted spelling made the mutant identical to
+ # the original, which only surfaced as 'not killed' after the
+ # full o0/o3 profiles, stranding the output for every retry.
+ raw=(C/'lib.rs').read_text()
+ seqstart=raw.index('fn read_fields(');seqend=raw.index('\n}\n',seqstart)+3
+ sequential=raw[seqstart:seqend];precharged=sequential[:sequential.index('{')+1]+'\n    reader.read_four()\n}\n'
+ badstart=raw.index('found => Outcome {');badend=raw.index('\n        },',badstart)+len('\n        },')
+ invalid=raw[badstart:badend]
+ assert invalid.count('remaining: rest')==1,'invalid-marker mutation binding'
+ mutations={
+  'precharged-four':(sequential,precharged),
+  'swap-first-two':('    Ok(fields)\n}','    Ok([fields[1], fields[0], fields[2], fields[3]])\n}'),
+  'flag-charge-two':('charged.checked_add(1)','charged.checked_add(2)'),
+  'invalid-keeps-marker':(invalid,invalid.replace('remaining: rest','remaining',1)),
+  'some-marker-two':('1 => {','2 => {'),
+ }
+ for old,new in mutations.values(): assert raw.count(old)==1,'mutation binding'
  calls=[]
  def run(args,name,input=None,ok=True):
   print('$ '+name,flush=True)
@@ -63,18 +83,6 @@ def main():
   assert lib.read_bytes()==repeat.read_bytes(),'nonreproducible library'
   results.append({'optLevel':opt,'caseCount':len(rows),'matching':True,'repeatEqual':True,'libraryRepeatBytesEqual':True,'unitTests':7,'outputSHA256':digest(output),'librarySHA256':digest(lib.read_bytes())})
  # Compile mutations only in ignored output storage. Never alter licensed input.
- raw=(C/'lib.rs').read_text()
- seqstart=raw.index('fn read_fields(');seqend=raw.index('\n}\n',seqstart)+3
- sequential=raw[seqstart:seqend];precharged=sequential[:sequential.index('{')+1]+'\n    reader.read_four()\n}\n'
- badstart=raw.index('found => Outcome {');badend=raw.index('\n        },',badstart)+len('\n        },')
- invalid=raw[badstart:badend]
- mutations={
-  'precharged-four':(sequential,precharged),
-  'swap-first-two':('    Ok(fields)\n}','    Ok([fields[1], fields[0], fields[2], fields[3]])\n}'),
-  'flag-charge-two':('charged.checked_add(1)','charged.checked_add(2)'),
-  'invalid-keeps-marker':(invalid,invalid.replace('remaining: rest','remaining')),
-  'some-marker-two':('1 => {','2 => {'),
- }
  mutants=[];folder=a.output/'opt0'
  dep=folder/'libnode115_u64_reader_state.rlib'
  ext=['--extern','node115_u64_reader_state='+str(dep),'-L','dependency='+str(folder)]
@@ -100,7 +108,7 @@ def main():
   params=oracle.parameters(changed);baseparams=oracle.parameters(target)
   witnesses=[]
   for mode,count,limit,source in oracle.cases():
-   x=oracle.relation(source,mode==1,count,limit,baseparams);y=oracle.relation(source,mode==1,count,limit,params)
+   x=oracle.relation(source,mode,count,limit,baseparams);y=oracle.relation(source,mode,count,limit,params)
    if x!=y:
     witnesses.append({'mode':mode,'charged':count,'limit':limit,'inputHex':source.hex(),'original':x,'corrupted':y});break
   assert witnesses

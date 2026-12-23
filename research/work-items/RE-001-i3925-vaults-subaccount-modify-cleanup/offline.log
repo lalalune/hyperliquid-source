@@ -3,7 +3,7 @@ target 0x366b0d0 640 B, 157 insns; body sha256 6e3cbb2b1cf0f9b405ee1a77401e228b1
 target 0x158 residual offsets: [['0x18', '0x8'], ['0x8']]
 target LSDA calls: [('0x366b0f8', 11, '0x366b329'), ('0x366b1dc', 16, '0x366b324'), ('0x366b1ec', 356, 0)]
 target distinct landing pads: 2 ['0x366b324', '0x366b329']
-registry windows overlapping 0x366b0d0..0x366b350: []
+registry windows overlapping 0x366b0d0..0x366b350: ['node115-i3925-vaults-rename-366b0d0']
 $ RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR=<fresh> cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path <packet>/harness/Cargo.toml
 $ RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR=<fresh> cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path <packet>/harness/Cargo.toml
 two fresh candidate builds: byte-identical body and relocation records

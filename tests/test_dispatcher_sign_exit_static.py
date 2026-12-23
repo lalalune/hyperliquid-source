@@ -265,10 +265,12 @@ class SectionsHxExactTests(_ut.TestCase):
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["sections"](args)
         ns["sections"](_elf())
-        for args in [True, _I(5)]:
+        for args in [True, _I(5), -1, -(1 << 63), 1 << 64, (1 << 64) + 5]:
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["hx"](args)
         self.assertTrue(ns["hx"](5).endswith("5"))
+        self.assertEqual(ns["hx"](0), "0x0")
+        self.assertEqual(ns["hx"]((1 << 64) - 1), "0xffffffffffffffff")
         secs = [{"type": 1, "size": 0x100, "address": 0, "offset": 0x40}]
         for args in [(secs, True, True), (secs, 0x10, -5), (secs, _I(1), 1)]:
             with self.assertRaisesRegex(ValueError, "exact"):

@@ -1001,8 +1001,7 @@
     "The virtual call at 0x5ef743d uses slot +0x98 of the vtable at *(owner+0x780); the concrete callee behind that slot is not pinned here.",
     "The snapshot-consumer append guard 0x141dd75fff (branch at 0x5ef7aeb): the exact meaning of the compared value (the consumer's returned length) is recorded as observed, not as a pinned semantic.",
     "owner+0x700 (previous uptime total) is read in this routine but never written here; the writer is elsewhere.",
-    "The three tiny wrapper callers of the dump routine (0x5ef8050..0x5ef8174, 0x5ef8180..0x5ef819c, 0x5ef81a0..0x5ef81cb) and the tiny thunk caller of sibling 0x5ef6280 (0x5ef65e0..0x5ef65f9) are not modelled; only their call sites are recorded.",
-    "The strtoull error paths in parse_u64 0x61d1540 (errno, overflow clamp) are modelled only on the well-formed path; the model clamps at 2^64-1 on overflow."
+    "The three tiny wrapper callers of the dump routine (0x5ef8050..0x5ef8174, 0x5ef8180..0x5ef819c, 0x5ef81a0..0x5ef81cb) and the tiny thunk caller of sibling 0x5ef6280 (0x5ef65e0..0x5ef65f9) are not modelled; only their call sites are recorded."
   ],
   "work_item": "RE-001-compaction-dump-66e0-115"
 }

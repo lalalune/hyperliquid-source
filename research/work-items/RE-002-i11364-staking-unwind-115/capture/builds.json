@@ -446,5 +446,116 @@
    "research/work-items/RE-001-node115-action-tracker-writers/build.sh",
    "work/su-atw"
   ]
+ ],
+ "RE-008-node115-staking-identity-batch-21 take-may-unwind": [
+  [
+   "python3",
+   "research/work-items/RE-002-i11364-staking-unwind-115/capture/variant_b21.py",
+   "apply"
+  ],
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-008-node115-staking-identity-batch-21/verify.py"
+  ],
+  [
+   "python3",
+   "research/work-items/RE-002-i11364-staking-unwind-115/capture/variant_b21.py",
+   "restore"
+  ]
+ ],
+ "RE-002-i3929-p12-trading-state-rematch codegen-units 4": [
+  [
+   "env",
+   "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4",
+   "RUSTFLAGS=-C save-temps --cap-lints allow",
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-j3",
+   "--release",
+   "--offline",
+   "--locked",
+   "--target",
+   "x86_64-unknown-linux-gnu",
+   "--manifest-path",
+   "research/work-items/RE-002-node115-trading-state-encoders/harness/Cargo.toml",
+   "--target-dir",
+   "work/su-p12-cg4"
+  ]
+ ],
+ "RE-002-i3929-p12-trading-state-rematch codegen-units 12": [
+  [
+   "env",
+   "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=12",
+   "RUSTFLAGS=-C save-temps --cap-lints allow",
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-j3",
+   "--release",
+   "--offline",
+   "--locked",
+   "--target",
+   "x86_64-unknown-linux-gnu",
+   "--manifest-path",
+   "research/work-items/RE-002-node115-trading-state-encoders/harness/Cargo.toml",
+   "--target-dir",
+   "work/su-p12-cg12"
+  ]
+ ],
+ "RE-002-i3929-p12-trading-state-rematch codegen-units 32": [
+  [
+   "env",
+   "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=32",
+   "RUSTFLAGS=-C save-temps --cap-lints allow",
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-j3",
+   "--release",
+   "--offline",
+   "--locked",
+   "--target",
+   "x86_64-unknown-linux-gnu",
+   "--manifest-path",
+   "research/work-items/RE-002-node115-trading-state-encoders/harness/Cargo.toml",
+   "--target-dir",
+   "work/su-p12-cg32"
+  ]
+ ],
+ "RE-009-i3923-staking-epoch-vote-fallible-rmp-115": [
+  [
+   "bash",
+   "research/work-items/RE-009-i3923-staking-epoch-vote-fallible-rmp-115/build.sh",
+   "{out}/ev"
+  ]
+ ],
+ "RE-004-p15-validator-state-writer": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-004-p15-validator-state-writer/check.py",
+   "--out",
+   "{out}/vsw"
+  ]
+ ],
+ "RE-004-i3908-p02g-order-core-pretty": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-004-i3908-p02g-order-core-pretty/census.py",
+   "--verify",
+   "--rebuild"
+  ]
+ ],
+ "RE-008-i3928-staking-proposal-writers-115": [
+  [
+   "python3",
+   "-B",
+   "research/work-items/RE-008-i3928-staking-proposal-writers-115/rebuild.py",
+   "--build",
+   "{out}/pw"
+  ]
  ]
 }

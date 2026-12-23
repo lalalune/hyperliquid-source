@@ -31,3 +31,14 @@ moves.tsv rows in place 18
 $ python3 research/work-items/RE-007-i3916-risk-table-owners/owners.py
 mismatches with risk on one side 0
 moves.tsv rows in place 18
+
+$ python3 research/work-items/RE-007-node115-m-risk-b/replay.py   (component from EXCHANGE_TYPES; asserts candidates.json and records.json equal the replay)
+    Finished `release` profile [optimized] target(s) in 0.01s
+Counter({'adjacent': 116, 'tables': 116}) 22 66
+m-risk-b candidates.json rows not under risk after the change:
+  exchange OutcomeSideSpec 5
+  exchange OutcomeSpec 5
+  exchange OutcomeTracker 5
+  exchange SettledOutcomeHistory 5
+  exchange SettledOutcomeSpec 5
+  total 25

@@ -1764,6 +1764,14 @@ def arm_of(c):
 
 
 def generate(out, per_body=PER_BODY):
+    if not (type(out) is str or isinstance(out, pathlib.Path)) or not str(out):
+        raise ToolError("generate requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ToolError("generate requires an exact out path")
+    if type(per_body) is not int or per_body < 0:
+        raise ToolError("generate requires an exact non-negative case count")
     image = Image(BINARY.read_bytes())
     ext = extents(image)
     static = static_rows(image, ext)
@@ -1848,6 +1856,14 @@ def generate(out, per_body=PER_BODY):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise ToolError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ToolError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)

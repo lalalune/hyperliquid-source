@@ -296,5 +296,30 @@ class RequireSurrogate2145Test(unittest.TestCase):
                 _mod2145.require(ok, '\ud800')
         _mod2145.require(True, 'checked fact')
 
+
+class ExtentBoundsTests(_ut.TestCase):
+    def test_read_negative_or_wrapping_extent_refused(self):
+        # A negative n shrank va + n past the mapping test and
+        # returned b''; va/n are qword address/extent values.
+        ns = _load_read()
+        for va, n in ((4, -1), (4, -4), (-1, 2), (1 << 64, 0),
+                      (0, (1 << 64) + 1), ((1 << 64) - 1, 2)):
+            with self.assertRaisesRegex(ValueError, 'qword va/n'):
+                ns['read'](bytes(range(16)), va, n)
+        self.assertEqual(ns['read'](bytes(range(16)), 0, 2),
+                         (0, b'\x00\x01'))
+        self.assertEqual(ns['read'](bytes(range(16)), 0, 0), (0, b''))
+
+    def test_pin_vacuous_or_out_of_bounds_refused(self):
+        # An empty expected pinned vacuously at any rel, even past
+        # the body, and a blank label recorded no fact.
+        ns = _load_pin()
+        for args in ((b'ab', -1, b'b', 'x'), (b'ab', 2, b'', 'x'),
+                     (b'ab', 99, b'', 'x'), (b'ab', 1, b'bc', 'x'),
+                     (b'ab', 0, b'a', ''), (b'ab', 0, b'a', '  ')):
+            with self.assertRaisesRegex(ValueError, 'in-bounds'):
+                ns['pin'](*args)
+        ns['pin'](b'ab', 1, b'b', 'checked pin')
+
 if __name__ == '__main__':
     unittest.main()

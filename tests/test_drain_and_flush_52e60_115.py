@@ -103,6 +103,37 @@ def test_unlink_missing_record_raises():
     raise AssertionError("expected ValueError for a missing record")
 
 
+def test_not_present_refusals_never_render_refused_id():
+    # A refused id whose __repr__ raises must still refuse with
+    # the documented ValueError, on every not-present arm.
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("repr exploded")
+
+    cases = (
+        # unlink(): record_id arm.
+        lambda: unlink({2: HEAD}, "r1", Boom(),
+                       {"r1": _rec(None, 2)}, MOD),
+        # _unlink() nxt(): bucket-chain node arm.
+        lambda: unlink({2: Boom()}, "r1", "r1",
+                       {"r1": _rec(None, 2)}, MOD),
+        # flush(): head arm.
+        lambda: flush([], [], {}, {}, MOD, Boom(), 1, 1),
+    )
+    for case in cases:
+        try:
+            case()
+            raise AssertionError("exploding-repr id did not raise")
+        except ValueError:
+            pass
+    # Normal missing-id refusals still raise ValueError.
+    try:
+        unlink({2: HEAD}, "r1", "ghost", {"r1": _rec(None, 2)}, MOD)
+        raise AssertionError("missing record did not raise")
+    except ValueError:
+        pass
+
+
 def test_full_flush_two_records_tail_and_disposal_order():
     records = {
         "r1": _rec("r2", 12, str_a=("a1", None), str_b=("b1", 7),

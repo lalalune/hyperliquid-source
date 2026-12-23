@@ -319,11 +319,14 @@ def _exact_number(value, name):
 
 
 def should_log(logger_level, message_level):
-    """The 0x5fceda0 gate: emit only when the logger level is <= the
-    message level.  A HEADER (5) message therefore always emits."""
+    """The 0x5fceda0 gate (0x5fcee42..0x5fcee48): emit only when the
+    unsigned low byte of logger_level (%al) is <= the unsigned low byte
+    of message_level (%bpl) (`cmp %bpl,%al; ja 5fcee63`).  For valid
+    InfoLogLevel values 0..5 a HEADER (5) message always emits; raw
+    bytes > 5 (such as 6 or 0xff) suppress HEADER too."""
     if type(logger_level) is not int or type(message_level) is not int:
         raise ValueError("log levels must be exact integers")
-    return logger_level <= message_level
+    return (logger_level & 0xFF) <= (message_level & 0xFF)
 
 
 def _py_fmt(fmt):

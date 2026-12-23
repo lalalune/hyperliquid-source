@@ -1,7 +1,8 @@
 """RE-010 #3924: compile the open action-dispatch packets with their own verifiers and compare unwind records.
 
 For each line of packets.txt (packet, optional script name, optional flags), this runs that packet's script (verify.py
-unless the line names another, such as census.py) with the flags (never --write)
+unless the line names another, such as census.py, or a shell script such as rebuild.sh or build.sh, run with bash, which gets a build directory inside the kept
+directory and builds with -Csave-temps) with the flags (never --write)
 in a child process whose tempfile.TemporaryDirectory keeps its directory (created where the script asks, listed in
 keep/dirs.txt), copies every ELF relocatable object the
 verifier compiled into work/action-dispatch-unwind/objs/<packet>, deletes the build directory, and hands the objects
@@ -32,7 +33,7 @@ RANK = {'equal': 0, 'padding': 1}
 
 def split_line(line):
     packet, *rest = line.split()
-    script = rest.pop(0) if rest and rest[0].endswith('.py') else 'verify.py'
+    script = rest.pop(0) if rest and rest[0].endswith(('.py', '.sh')) else 'verify.py'
     return packet, script, rest
 
 
@@ -78,6 +79,10 @@ def run_one(packet, script, keep, flags):
         flags = [f for f in flags if f != '+save-temps']
         save_temps(keep)
     verify = ITEMS / packet / script
+    if script.endswith('.sh'):
+        os.chdir(ROOT)
+        subprocess.run(['bash', str(verify), str(keep / 'build'), *flags], check=True)
+        return
     sys.argv = [str(verify)] + flags
     sys.path.insert(0, str(verify.parent))
     os.chdir(ROOT)

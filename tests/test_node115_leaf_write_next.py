@@ -5,6 +5,7 @@ The tamper control runs first: a corrupted exhibit must fail the
 verifier before any green run is trusted (packet #257 lesson).
 """
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -104,6 +105,24 @@ class TestLeafWriteNext(unittest.TestCase):
         self.assertEqual(tgt(0x63EF7B1), 0x63EEC10)
         self.assertEqual(tgt(0x634D07F), 0x63F1500)
 
+    def test_tls_helper_exchange_edges(self):
+        # JA uses the reloaded byte. JNE, JE and signed JG keep the
+        # immediate 1. Only the final JMP computes a value from 0x6728880.
+        for site, opcode, target in (
+                (0x63EF755, 0x77, 0x63EF740), (0x63EF767, 0x75, 0x63EF740),
+                (0x63EF76C, 0x74, 0x63EF740), (0x63EF772, 0x7F, 0x63EF740),
+                (0x63EF774, 0xEB, 0x63EF730), (0x63EF747, 0x75, 0x63EF780),
+                (0x63EF7A3, 0x77, 0x63EF788)):
+            with self.subTest(site=hex(site)):
+                op, displacement = struct.unpack_from("Bb", self.data, toff(site))
+                self.assertEqual(op, opcode)
+                self.assertEqual(site + 2 + displacement, target)
+        # Distinguish the call plus tail jump from the single tail jump.
+        for site, opcode in ((0x63EF783, 0xE8), (0x63EF78F, 0xE9), (0x63EF7B1, 0xE9)):
+            op, displacement = struct.unpack_from("<Bi", self.data, toff(site))
+            self.assertEqual(op, opcode)
+            self.assertEqual(site + 5 + displacement, 0x63EEC10)
+
     def test_rodata_strings(self):
         def cstr(va):
             return self.data[va:self.data.index(b"\x00", va)].decode()
@@ -159,6 +178,34 @@ class TestLeafWriteNext(unittest.TestCase):
                     h, p = line.split(None, 1)
                     self.assertEqual(len(h), 64)
                     self.assertNotEqual(p, "MANIFEST.sha256")
+
+    def test_va_bounds_and_rel32_exact_types(self):
+        spec = importlib.util.spec_from_file_location("leaf_write_next", TOOL)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertEqual(mod.toff(0x1000), 0)
+        self.assertEqual(mod.toff(0x1000 + mod.BASE_SIZE), mod.BASE_SIZE)
+        for va in (0, 0xFFF, -1, mod.BASE_SIZE + 0x1001, 2 ** 64):
+            with self.subTest(va=va):
+                with self.assertRaises(ValueError):
+                    mod.toff(va)
+        for va in (True, 1.0, "4096"):
+            with self.subTest(va=va):
+                with self.assertRaises(TypeError):
+                    mod.toff(va)
+        data = b"\xe8" + struct.pack("<i", 16) + b"\x90" * 16
+        self.assertEqual(mod.rel32_target(data, 0x1000), 0x1000 + 5 + 16)
+        for bad in (bytearray(data), memoryview(data)):
+            with self.assertRaises(TypeError):
+                mod.rel32_target(bad, 0x1000)
+        with self.assertRaises(ValueError):
+            mod.rel32_target(data[:3], 0x1000)
+        with self.assertRaises(ValueError):
+            mod.rel32_target(data, 0)
+        with self.assertRaises(ValueError):
+            mod.rel32_target(data, 0x1000 + len(data) - 2)
+        with self.assertRaises(TypeError):
+            mod.rel32_target(data, True)
 
 
 if __name__ == "__main__":

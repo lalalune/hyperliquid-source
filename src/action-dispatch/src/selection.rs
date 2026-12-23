@@ -483,7 +483,18 @@ impl SelectorState {
         let kind = load(action.bytes, 8, 1)? as u8;
         let dex_by_name = |offset| Self::dex(state, action.string(offset)?);
         let index = match kind {
-            0 | 1 | 17 => dex_by_name(0x80)?,
+            // registerAsset/registerAsset2 (arm 0x2948061). A name with no
+            // row is accepted when the schema word at +0x10 is Some: the 0x156
+            // is dropped (0x294861a) and the payload byte +0x45 is the flag.
+            0 | 1 => match dex_by_name(0x80) {
+                Err(DispatchError::Rejected(0x156)) if load(action.bytes, 0x10, 8)? != 1 << 63 => {
+                    return Ok(Selection::from([Explicit(
+                        load(action.bytes, 0x45, 1)? != 0,
+                    )]));
+                }
+                found => found?,
+            },
+            17 => dex_by_name(0x80)?,
             2 => dex_by_name(0x50)?,
             4 | 11 | 14 | 16 => dex_by_name(0x10)?,
             5 => dex_by_name(0x20)?,
@@ -520,7 +531,8 @@ impl SelectorState {
             .dexes
             .get(index)
             .ok_or(DispatchError::InvalidDexIndex(index))?;
-        let mut keys = Selection::from([Explicit(dex.approvals.is_some())]);
+        // The Main row gives false whatever its +0x408 (0x29482ef, 0x294834b).
+        let mut keys = Selection::from([Explicit(dex.name.is_some() && dex.approvals.is_some())]);
         if kind == 16 {
             keys.insert(Explicit(load(action.bytes, 0x75, 1)? != 0));
         }
@@ -744,6 +756,9 @@ pub struct HandlerContext {
     pub jail_weights: Option<std::collections::BTreeMap<Address, u64>>,
     /// Exempt signers denied by the additional 0x3c377b0 self-jail guard.
     pub self_jail_blocked: BTreeSet<Address>,
+    /// Arm 21: the l1 vote tracker, staking state and time. Without it the
+    /// vote is forwarded unrecorded after the entry checks.
+    pub l1_vote: Option<crate::l1_vote::VoteContext>,
     /// Per-DEX and spot volume snapshots consumed by 0x2a8ae60.
     pub cancel_volumes: crate::schedule_cancel::Volumes,
     /// Exchange clock at +0x60 for scheduled cancellation and other account writes.
@@ -778,6 +793,7 @@ pub enum HandlerResult<R> {
     /// See RE-010-node115-order-status-writers for the tag 0 and 1 writers.
     Orders(Vec<Result<crate::reply::OrderStatus, u16>>),
     /// Tag 0x0a and the new-selection byte at +1 (0x283aeaa, 0x294ff6a).
+    /// Arm 21 uses the same tag with byte 0 when the vote did not fire.
     DigestVote {
         selected: bool,
     },
@@ -1152,8 +1168,15 @@ impl Admission<'_> {
             }
             24 => HandlerArgs::ReferenceOracle(self.reference_update(&action, original, context)?),
             // 0x285c300 checks the vote text or token name before 0x2bef7b0.
+            // With a tracker context the handler records the vote under the
+            // original user; a vote that does not fire replies tag 0x0a, 0.
             21 => {
                 crate::l1_vote::check_entry(&action)?;
+                if let Some(votes) = &context.l1_vote {
+                    if crate::l1_vote::record_action(&action, original, votes)? == Some(false) {
+                        return Ok(HandlerResult::DigestVote { selected: false });
+                    }
+                }
                 action.arguments()?
             }
             // Selection already checked the row count, stride and limit.

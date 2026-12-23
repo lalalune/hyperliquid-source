@@ -30,7 +30,7 @@ def _qword(name, value):
     # Exact int only: an int subclass can override __and__ so the
     # qword masking returns a size nobody stored.
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -51,7 +51,7 @@ def _field(obj, name, label):
         for key in state:
             if type(key) is str and key == name:
                 return state[key]
-    raise ValueError("%s is missing field %r" % (label, name))
+    raise ValueError("%s is missing field %s" % (label, name))
 
 
 class Node:

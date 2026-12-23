@@ -343,6 +343,34 @@ def test_exact_shapes_0745():
           "exact-string refusal side-effect free")
 
 
+def test_refusals_do_not_repr_the_refused_value():
+    # A malformed tag/count/string whose __repr__ raises must
+    # still refuse with the model's ValueError, not leak the
+    # repr's own exception from the refusal message.
+    class Exploding:
+        def __len__(self):
+            return 0
+
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    for src in (Container(root=Node("r", tag=Exploding()), count=1),
+                Container(root=Node("r", extra40=Exploding()), count=1),
+                Container(root=Node("r"), count=Exploding()),
+                Container(root=Node("r", s=Exploding()), count=1)):
+        dst = Container(root=Node("old"), count=1)
+        old = dst.root
+        try:
+            assign(dst, src, [])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("exploding-repr spelling accepted")
+        check(dst.root is old and dst.count == 1,
+              "exploding-repr refusal side-effect free")
+
+
 if __name__ == "__main__":
     main()
     test_tag_extra_and_count_at_native_width()
+    test_refusals_do_not_repr_the_refused_value()

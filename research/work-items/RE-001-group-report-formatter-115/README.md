@@ -59,17 +59,21 @@ it append the compaction suffix?
   jumps, no stored 8-byte qword, and no RELATIVE addend. Its only
   callees are libc snprintf (for `files[`) and __snprintf_chk (for
   every other append), recorded but not otherwise modelled.
-- Unknowns: the snprintf truncation arms are not pinned (tests keep
-  total output well under 1000 bytes); the domain meaning of the
-  groups, the max score and the compaction count is not claimed; the
-  six call sites are sites only; native behavior outside the supplied
-  base-level array remains unknown; %.2f rounding agreement between Python and glibc
-  printf is established on the tested values only.
+- Unknowns: negative snprintf error returns (encoding failure) are not
+  exercised; the domain meaning of the groups, the max score and the
+  compaction count is not claimed; the six call sites are sites only;
+  native behavior outside the supplied base-level array or on size_t
+  underflow when an untruncated snprintf return exceeds 1000 bytes
+  remains outside safe C behavior (refused with ValueError in the
+  model); %.2f rounding agreement between Python and glibc printf is
+  established on the tested values only.
 
 ## Model and tests
 
 - tools/group_report_formatter_115.py — the formatter model, returning
-  the buffer text in the non-truncating regime.
+  the NUL-terminated text in the 1000-byte (0x3e8) caller buffer,
+  including the group-loop truncation break at 0x5f6c3d5..0x5f6c3d8
+  and remaining-space caps on the max-score and compaction appends.
 - tests/test_group_report_formatter_115.py covers 15 cases including empty and
   multi-group normal paths, the special prefix and every gate
   condition (flag, count, +0.0, -0.0, NaN), the compaction suffix

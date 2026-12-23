@@ -100,5 +100,18 @@ class InnermostRecordsPacketTests(unittest.TestCase):
             packet.analyze(_flip(self.data, off))
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('_STORE_BASES', lambda: packet._base_mnem('mov')), ('MEMCPY_SLOT', lambda: packet._memcpy_census([])), ('hashlib', lambda: packet._digest(b'', [], 0, 0)), ('struct', lambda: packet._slot_refs([], 0))]
+        for field, call in cases:
+            saved = getattr(packet, field)
+            delattr(packet, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(packet, field, saved)
+
 if __name__ == '__main__':
     unittest.main()

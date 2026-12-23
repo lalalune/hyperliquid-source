@@ -32,6 +32,12 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, frame, read_va, relative_relocations, text
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-hardfork-hashes-receiver-115'
@@ -113,6 +119,7 @@ PUSH_SITES = {0x59ed370: 0x59ec200, 0x5a3459c: DRIVER, 0x5a6cb1d: 0x5a6c8f0, 0x5
 
 
 def rip_target(data, va, prefix, length):
+    _require_fields('read_va', 'struct')
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
         raise ValueError('rip_target requires exact bytes data/prefix and int va/length')
     raw = read_va(data, va, length)
@@ -122,6 +129,7 @@ def rip_target(data, va, prefix, length):
 
 
 def block_frees(data, fdes):
+    _require_fields('frame', 're', 'text')
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('block_frees requires exact bytes data and list fdes')
     """Functions holding `mov esi, 0x520` (free a 0x520-byte block)."""
@@ -130,6 +138,7 @@ def block_frees(data, fdes):
 
 
 def bind(data, fdes):
+    _require_fields('BLOCKING', 'BUILDER', 'FIXED', 'L1_HASH', 'POP', 'POP2', 'PUSH', 'PUSH_SITES', 'REFERENCES', 'RELATIVE', 'RELOCATIONS', 'SHA256', 'STRINGS', 'WORKER_CALL', 'block_frees', 'direct_calls', 'frame', 'read_va', 'relative_relocations', 'rip_target')
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
@@ -200,6 +209,7 @@ def bind(data, fdes):
 
 
 def render(result):
+    _require_fields('json')
     if type(result) is not dict:
         raise ValueError('render requires exact dict result')
 
@@ -235,6 +245,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    _require_fields('Path', 'RELATIVE', 'ROOT', 'SHA256', 'bind', 'check', 'fde_extents', 'manifest_item', 'render')
     if type(binary) not in (Path, type(Path())) or type(output) not in (Path, type(Path())):
         raise ValueError('generate requires exact Path binary and output')
     identity = manifest_item(ROOT, RELATIVE)

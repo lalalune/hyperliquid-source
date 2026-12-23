@@ -1,0 +1,146 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum harness/Cargo.lock
+dd1492c3cd487b41f23b030c88f55e76824723f102b77dfe3fdcaa18c14e38f3  harness/Cargo.lock
+$ diff ../RE-002-node115-alloy-trie-genesis/Cargo.lock harness/Cargo.lock | head -40
+6,24d5
+< name = "ahash"
+< version = "0.8.17"
+< source = "registry+https://github.com/rust-lang/crates.io-index"
+< checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
+< dependencies = [
+<  "cfg-if",
+<  "getrandom 0.4.4",
+<  "once_cell",
+<  "version_check",
+<  "zerocopy",
+< ]
+< 
+< [[package]]
+< name = "allocator-api2"
+< version = "0.2.22"
+< source = "registry+https://github.com/rust-lang/crates.io-index"
+< checksum = "57b212daf2e827b1ccdd778b7eb48ba433e58cb0e4f27b43cd6b7a608425a014"
+< 
+< [[package]]
+32,73c13
+<  "phf 0.14.0",
+< ]
+< 
+< [[package]]
+< name = "alloy-consensus"
+< version = "2.1.1"
+< source = "registry+https://github.com/rust-lang/crates.io-index"
+< checksum = "a6ff0c4adba2abdcd9fb5829ae5f4394c06f8585ed283a9ba79aa33763c802e1"
+< dependencies = [
+<  "alloy-eips",
+<  "alloy-primitives",
+<  "alloy-rlp",
+<  "alloy-serde",
+<  "alloy-trie",
+<  "alloy-tx-macros",
+<  "auto_impl",
+<  "borsh",
+<  "c-kzg",
+<  "derive_more",
+$ sh build.sh $TMPDIR/hfn >/dev/null 2>&1 && echo built OUT1
+built OUT1
+$ sh build.sh $TMPDIR/hfn2 >/dev/null 2>&1 && echo built OUT2
+built OUT2
+$ nm -S --defined-only $TMPDIR/hfn/t/release/deps/hfn-*.rcgu.o 2>/dev/null | grep "Hardfork" | sort -u
+0000000000000000 000000000000001d T _ZN109_$LT$alloy_hardforks..hardfork..ethereum..EthereumHardfork$u20$as$u20$alloy_hardforks..hardfork..Hardfork$GT$4name17h9014faf0b869844eE
+0000000000000000 0000000000000020 T _ZN15alloy_hardforks8hardfork1_71_$LT$impl$u20$alloy_hardforks..hardfork..Hardfork$u20$for$u20$$RF$T$GT$4name17h2de136a43cdf17fbE
+0000000000000000 0000000000000030 T _ZN15alloy_hardforks8hardfork1_71_$LT$impl$u20$alloy_hardforks..hardfork..Hardfork$u20$for$u20$$RF$T$GT$5boxed17hf32f01978001a22dE
+0000000000000000 000000000000004e t _ZN4core3ptr89drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$alloy_hardforks..hardfork..Hardfork$GT$$GT$17h2036151a3d1e551fE
+$ python3 census.py --survey $TMPDIR/hfn/t/release/deps
+5bd4370 32 bytes: qualified True, raw-equal 25, closest body length 32
+5bd4390 48 bytes: qualified True, raw-equal 39, closest body length 48
+$ python3 census.py --generate $TMPDIR/hfn/t/release/deps $TMPDIR/hfn2/t/release/deps
+2 records, 80 bytes, 64 raw-equal, 2 compiled bodies, 5 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+1 new windows, 32 bytes, 25 raw-equal; already registered elsewhere: node115-w2-thinlto-5bd4390
+$ python3 census.py --rebuild $TMPDIR/hfn2/t/release/deps
+fresh build contains all 2 bodies
+2 records, 80 bytes, 64 raw-equal, 2 compiled bodies, 5 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+1 new windows, 32 bytes, 25 raw-equal; already registered elsewhere: node115-w2-thinlto-5bd4390
+$ python3 census.py
+2 records, 80 bytes, 64 raw-equal, 2 compiled bodies, 5 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+1 new windows, 32 bytes, 25 raw-equal; already registered elsewhere: node115-w2-thinlto-5bd4390
+$ objdump -d --no-show-raw-insn --start-address=0x5bd4370 --stop-address=0x5bd43c0 ../../../artifacts/node/115/hl-node | tail -n +7
+0000000005bd4370 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1740c0>:
+ 5bd4370:	mov    (%rdi),%rax
+ 5bd4373:	movzbl (%rax),%eax
+ 5bd4376:	shl    $0x3,%eax
+ 5bd4379:	lea    -0x52937f8(%rip),%rcx        # 940b88 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x54078a8>
+ 5bd4380:	mov    (%rax,%rcx,1),%rdx
+ 5bd4384:	lea    0x8ea4e5(%rip),%rcx        # 64be870 <__register_atfork@plt+0xccce0>
+ 5bd438b:	mov    (%rax,%rcx,1),%rax
+ 5bd438f:	ret
+ 5bd4390:	push   %rbx
+ 5bd4391:	mov    (%rdi),%rbx
+ 5bd4394:	mov    $0x8,%edi
+ 5bd4399:	call   *0x90b0e1(%rip)        # 64df480 <__register_atfork@plt+0xed8f0>
+ 5bd439f:	test   %rax,%rax
+ 5bd43a2:	je     5bd43b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x174080>
+ 5bd43a4:	mov    %rbx,(%rax)
+ 5bd43a7:	lea    0x8ea2e2(%rip),%rdx        # 64be690 <__register_atfork@plt+0xccb00>
+ 5bd43ae:	pop    %rbx
+ 5bd43af:	ret
+ 5bd43b0:	mov    $0x8,%edi
+ 5bd43b5:	mov    $0x8,%esi
+ 5bd43ba:	call   *0x90b0d0(%rip)        # 64df490 <__register_atfork@plt+0xed900>
+$ objdump -s --start-address=0x64be690 --stop-address=0x64be6d0 ../../../artifacts/node/115/hl-node | tail -n +5
+ 64be690 00000000 00000000 08000000 00000000  ................
+ 64be6a0 08000000 00000000 00000000 00000000  ................
+ 64be6b0 00000000 00000000 00000000 00000000  ................
+ 64be6c0 00000000 00000000 00000000 00000000  ................
+$ objdump -s --start-address=0x940b88 --stop-address=0x940c50 ../../../artifacts/node/115/hl-node | tail -n +5
+ 940b88 08000000 00000000 09000000 00000000  ................
+ 940b98 03000000 00000000 09000000 00000000  ................
+ 940ba8 0e000000 00000000 09000000 00000000  ................
+ 940bb8 0e000000 00000000 0a000000 00000000  ................
+ 940bc8 08000000 00000000 0b000000 00000000  ................
+ 940bd8 06000000 00000000 06000000 00000000  ................
+ 940be8 0c000000 00000000 0b000000 00000000  ................
+ 940bf8 05000000 00000000 08000000 00000000  ................
+ 940c08 06000000 00000000 06000000 00000000  ................
+ 940c18 05000000 00000000 04000000 00000000  ................
+ 940c28 04000000 00000000 04000000 00000000  ................
+ 940c38 04000000 00000000 04000000 00000000  ................
+ 940c48 09000000 00000000                    ........        
+$ strings -t x -n 3 ../../../artifacts/node/115/hl-node | grep -E '^ *45a5(3d|46|49|52|60|69|77|81|8c|92|98|a4|af|b4|ba|c0|c5) ' | head -20
+ 45a53d HomesteadDaoTangerineSpuriousDragonByzantiumConstantinoplePetersburgMuirGlacierBerlinLondonArrowGlacierGrayGlacierParisCancunPragueOsakaAmsterdam
+$ readelf -rW ../../../artifacts/node/115/hl-node | grep -E '^00000000064be6[9abc]'   (Hardfork vtable for &EthereumHardfork: drop none, size 8, align 8, then method slots)
+00000000064be6a8  0000000000000008 R_X86_64_RELATIVE                         5bd4480
+00000000064be6b0  0000000000000008 R_X86_64_RELATIVE                         5bd4490
+00000000064be6b8  0000000000000008 R_X86_64_RELATIVE                         64be670
+00000000064be6c0  0000000000000008 R_X86_64_RELATIVE                         5bd4370
+00000000064be6c8  0000000000000008 R_X86_64_RELATIVE                         5bd4390
+$ readelf -rW ../../../artifacts/node/115/hl-node | grep -E '^00000000064be8[7-9a-f]|^00000000064be9[0-3]'   (name pointer table 0x64be870, 25 entries)
+00000000064be870  0000000000000008 R_X86_64_RELATIVE                         459c58
+00000000064be878  0000000000000008 R_X86_64_RELATIVE                         45a53d
+00000000064be880  0000000000000008 R_X86_64_RELATIVE                         45a546
+00000000064be888  0000000000000008 R_X86_64_RELATIVE                         45a549
+00000000064be890  0000000000000008 R_X86_64_RELATIVE                         45a552
+00000000064be898  0000000000000008 R_X86_64_RELATIVE                         45a560
+00000000064be8a0  0000000000000008 R_X86_64_RELATIVE                         45a569
+00000000064be8a8  0000000000000008 R_X86_64_RELATIVE                         45a577
+00000000064be8b0  0000000000000008 R_X86_64_RELATIVE                         459850
+00000000064be8b8  0000000000000008 R_X86_64_RELATIVE                         45a581
+00000000064be8c0  0000000000000008 R_X86_64_RELATIVE                         45a58c
+00000000064be8c8  0000000000000008 R_X86_64_RELATIVE                         45a592
+00000000064be8d0  0000000000000008 R_X86_64_RELATIVE                         45a598
+00000000064be8d8  0000000000000008 R_X86_64_RELATIVE                         45a5a4
+00000000064be8e0  0000000000000008 R_X86_64_RELATIVE                         45a5af
+00000000064be8e8  0000000000000008 R_X86_64_RELATIVE                         459b98
+00000000064be8f0  0000000000000008 R_X86_64_RELATIVE                         45a5b4
+00000000064be8f8  0000000000000008 R_X86_64_RELATIVE                         45a5ba
+00000000064be900  0000000000000008 R_X86_64_RELATIVE                         45a5c0
+00000000064be908  0000000000000008 R_X86_64_RELATIVE                         459f40
+00000000064be910  0000000000000008 R_X86_64_RELATIVE                         45a018
+00000000064be918  0000000000000008 R_X86_64_RELATIVE                         459e18
+00000000064be920  0000000000000008 R_X86_64_RELATIVE                         45a01c
+00000000064be928  0000000000000008 R_X86_64_RELATIVE                         459e30
+00000000064be930  0000000000000008 R_X86_64_RELATIVE                         45a5c5
+00000000064be938  0000000000000008 R_X86_64_RELATIVE                         430444

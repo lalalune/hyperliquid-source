@@ -166,6 +166,42 @@ class ScalerTests(unittest.TestCase):
             self.assertEqual(row.split("\t")[3], "0")
 
 
+
+class Surrogate0845Test(unittest.TestCase):
+    def test_refuses_malformed_input_0845(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Img:
+            data = bytearray()
+            slots = {}
+        with self.assertRaisesRegex(tool.cpu.ToolError, "load_image"):
+            tool.load_image('\ud800')
+        with self.assertRaisesRegex(tool.cpu.ToolError, "load_image"):
+            tool.load_image(None)
+        with self.assertRaisesRegex(tool.cpu.ToolError, "battery"):
+            tool.battery(_Img(), seed='\ud800')
+        with self.assertRaisesRegex(tool.cpu.ToolError, "battery"):
+            tool.battery('\ud800')
+        with self.assertRaisesRegex(tool.cpu.ToolError, "write_evidence"):
+            tool.write_evidence(tool.Path('\ud800'), _Img(), b"")
+        with self.assertRaisesRegex(tool.cpu.ToolError, "write_evidence"):
+            tool.write_evidence('', _Img(), b"")
+        with self.assertRaisesRegex(tool.cpu.ToolError, "write_evidence"):
+            tool.write_evidence(tool.Path('.'), _Img(), '\ud800')
+        with self.assertRaisesRegex(tool.cpu.ToolError, "write_evidence"):
+            tool.write_evidence(tool.Path('.'), '\ud800', b"")
+        with self.assertRaisesRegex(tool.cpu.ToolError, "main"):
+            tool.main(['\ud800'])
+        with self.assertRaisesRegex(tool.cpu.ToolError, "main"):
+            tool.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(tool.cpu.ToolError, "main"):
+            tool.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            tool.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        with self.assertRaisesRegex(tool.cpu.ToolError, "digest"):
+            tool.load_image(b"")
 if __name__ == "__main__":
     unittest.main()
 

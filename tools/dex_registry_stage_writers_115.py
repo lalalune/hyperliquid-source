@@ -1243,7 +1243,9 @@ def err_words2(stage, k):
 
 def m_uint(vec, v, log, bad=None):
     """rmp write_uint: positive fixint below 0x80, then u8/u16/u32/u64 with a marker byte."""
-    _require_fields('m_push')
+    _require_fields('Reject', 'm_push')
+    if type(v) is not int or not 0 <= v < 1 << 64:
+        raise Reject('uint value is not an exact u64')
     if v < (0x7f if bad == 'uint_fixint' else 0x80):
         m_push(vec, bytes([v]), log, bad)
         return 0, v

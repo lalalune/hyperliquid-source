@@ -583,16 +583,40 @@ class ExactOperandControls(unittest.TestCase):
         item.check_body(raw, digest)
         item.check_pattern(raw, raw.hex())
         self.assertEqual(item.read_field(raw, raw.hex(), 1, 1), 2)
+
+        class AliasBytes(bytes):
+            pass
+
         for call in (
-                lambda: item.check_body(bytearray(raw), digest),
+                lambda: item.check_body(AliasBytes(raw), digest),
+                lambda: item.check_body(memoryview(raw), digest),
                 lambda: item.check_body(raw, digest.encode()),
-                lambda: item.check_pattern(bytearray(raw), raw.hex()),
+                lambda: item.check_pattern(AliasBytes(raw), raw.hex()),
+                lambda: item.check_pattern(memoryview(raw), raw.hex()),
                 lambda: item.check_pattern(raw, raw.hex().encode()),
-                lambda: item.read_field(bytearray(raw), raw.hex(), 0, 1),
+                lambda: item.read_field(AliasBytes(raw), raw.hex(), 0, 1),
+                lambda: item.read_field(memoryview(raw), raw.hex(), 0, 1),
                 lambda: item.read_field(raw, raw.hex(), True, 1),
                 lambda: item.read_field(raw, raw.hex(), 0, 1.0),
                 lambda: item.read_field(raw, raw.hex(), 0, 1, signed=1)):
             with self.assertRaisesRegex(ValueError, 'exact'):
+                call()
+
+    def test_damaged_bytearray_copies_reach_the_comparison(self):
+        # ItemPreparationEvidence damages bytearray copies of the target bytes.
+        # The intact copy is accepted; the damaged one is refused because the
+        # bytes changed, not because of its type.
+        raw = b'\x01\x02'
+        digest = hashlib.sha256(raw).hexdigest()
+        copy = bytearray(raw)
+        item.check_body(copy, digest)
+        item.check_pattern(copy, raw.hex())
+        self.assertEqual(item.read_field(copy, raw.hex(), 1, 1), 2)
+        copy[1] ^= 1
+        for call in (lambda: item.check_body(copy, digest),
+                     lambda: item.check_pattern(copy, raw.hex()),
+                     lambda: item.read_field(copy, raw.hex(), 1, 1)):
+            with self.assertRaisesRegex(ValueError, 'changed'):
                 call()
 
 

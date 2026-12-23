@@ -119,8 +119,8 @@ _DIGEST_RE = re.compile(r"[0-9a-f]{64}\Z")
 
 def _int(value, what, low, high):
     if type(value) is not int or not low <= value <= high:
-        raise ValueError("%s must be an exact int in [%d, %d]: %r"
-                         % (what, low, high, value))
+        raise ValueError("%s must be an exact int in [%d, %d]"
+                         % (what, low, high))
     return value
 
 
@@ -244,7 +244,7 @@ def _json_value(value, what, exact, seen, depth):
     elif value is not None and type(value) is not bool and not (
             type(value) is float and value == value
             and abs(value) != float("inf")):
-        raise ValueError("%s carries a non-JSON value: %r" % (what, value))
+        raise ValueError("%s carries a non-JSON value" % what)
     return value
 
 

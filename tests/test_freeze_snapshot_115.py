@@ -122,6 +122,8 @@ class TruncatedInputRegressionTests(unittest.TestCase):
         data = self._data()
         with self._patch_sections(self.SECTIONS):
             self.assertEqual(packet.read_va(data, 0x100010, 6).hex(), 'ff150a000000')
+            self.assertEqual(packet.read_va(bytearray(data), 0x100010, 6),
+                             packet.read_va(data, 0x100010, 6))
             for args in ((data, 0x100010, -1), (data, float(0x100010), 6),
                          (data, 0x100010, 6.0), (data, True, 6)):
                 with self.assertRaises(ValueError):

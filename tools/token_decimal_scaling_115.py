@@ -708,7 +708,20 @@ def misc_controls(image):
     return out
 
 
+def _exact_image(image, name):
+    if type(getattr(image, "data", None)) not in (bytes, bytearray) or type(getattr(image, "slots", None)) is not dict or any(type(getattr(image, field, None)) is not int or getattr(image, field) < 0 for field in ("text_va", "text_off", "text_size")) or not callable(getattr(image, "fde_of", None)) or not callable(getattr(image, "file_offset", None)):
+        raise ValueError(name + " requires an exact image")
+
+
 def write_lines(path, lines):
+    if type(path) not in (str, Path) or not str(path) or type(lines) not in (list, tuple) or any(type(line) is not str for line in lines):
+        raise ValueError("write_lines requires an exact path and lines list")
+    try:
+        str(path).encode("utf-8")
+        for line in lines:
+            line.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("write_lines requires an exact path and lines list")
     with open(path, "w", newline="\n") as f:
         for line in lines:
             f.write(line + "\n")
@@ -721,6 +734,7 @@ SAMPLE_EVERY = 16
 
 def scale_table(image):
     """Real scale and result for a fixed multiply across every decimals difference."""
+    _exact_image(image, "scale_table")
     lines = ["diff\tscale_outcome\tmuldiv_result"]
     for diff in range(0, 40):
         case = dict(kind="muldiv", toks=[(0, 0), (3, (3 + diff) & 0xff)], tok=1, a=7, b=10 ** 12)
@@ -730,6 +744,7 @@ def scale_table(image):
 
 
 def exponent_table(image):
+    _exact_image(image, "exponent_table")
     lines = ["exp\tflag\tlow_word\tvalue_changed"]
     base = 123456789012345678
     for e in range(-128, 128):
@@ -740,6 +755,7 @@ def exponent_table(image):
 
 def call_sites(image):
     """Direct `call rel32` byte patterns in .text that land on a target body, with the FDE that holds them."""
+    _exact_image(image, "call_sites")
     base, off, size = image.text_va, image.text_off, image.text_size
     text = image.data[off:off + size]
     wanted = {MULDIV, PERCENT, SCALER}
@@ -758,10 +774,18 @@ def call_sites(image):
     return sorted(rows)
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     data = TARGET.read_bytes()
     if not check_digest(data):
         raise SystemExit("node #115 digest mismatch")

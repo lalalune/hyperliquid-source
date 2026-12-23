@@ -250,7 +250,8 @@ fn outbound_send_matches_the_115_worker_replay() {
         let mut payloads = native.iter().map(|f| hex(f[0]));
         let shared: Handle = Arc::default();
         // A distinct endpoint per case keeps the shared registry counters apart.
-        let address = SocketAddr::from((Ipv4Addr::new(198, 19, 118, index as u8), 4001));
+        // write_replay_115 runs in the same process on 198.19.118.x:4001.
+        let address = SocketAddr::from((Ipv4Addr::new(198, 19, 116, index as u8), 4001));
         let mut worker = Outbound {
             client: Scripted {
                 client: Client {

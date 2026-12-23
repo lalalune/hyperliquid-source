@@ -87,10 +87,15 @@ Arguments: rdi = out, a 16-byte struct: `+0x00` records base,
 `+0x08` bucket exponent.
 
 1. `*out = 0` (0x60716e2).
-2. `ncpu = std::thread::hardware_concurrency()`. If `ncpu <= 8`:
-   exponent 3, bucket count 8, allocation size 0x67240. Otherwise
-   the smallest exponent `e >= 4` with `(1 << e) >= ncpu`;
-   bucket count `1 << e`; allocation size `count * 0xce40 + 0x40`.
+2. `ncpu = std::thread::hardware_concurrency()` (32-bit `%eax`,
+   compared as signed `int32` via `cmp $0x8,%eax; jle 0x607187c` and
+   `shl %cl,%esi; cmp %eax,%esi; jl 0x6071708`). If `int32(ncpu) <= 8`
+   (including `0x80000000..0xffffffff`): exponent 3, bucket count 8,
+   allocation size 0x67240. For `9..0x40000000`, the smallest exponent
+   `e` in `4..30` with `(1 << e) >= int32(ncpu)`; bucket count
+   `1 << e`; allocation size `count * 0xce40 + 0x40`. For
+   `0x40000001..0x7fffffff`, the 32-bit shift/signed-compare loop does
+   not terminate (`1 << 31` is negative and `%cl` wraps mod 32).
    If `count > 0x9ee009ee009e`, `__cxa_throw_bad_array_new_length`.
 3. Allocate via 0x60d5d50 (posix_memalign, 64-byte alignment).
    Store `bucket_count` at `alloc+0x38`, records base

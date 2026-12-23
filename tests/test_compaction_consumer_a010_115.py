@@ -384,30 +384,69 @@ def test_tag_index_and_names():
 
 
 def test_final_summary():
-    owner = {0xB8: 100, 0xD0: 250, 0xE0: 50, 0xE8: 7, 0xF0: 9}
+    # 0x5ef5d40 runs a nested 3x2 loop (i in 0..2, ebp in 0..1):
+    # 0x5ef601d..0x5ef6038 tests ebp, repeats the same i with ebp=1 via
+    # 0x5ef6026 (jmp 0x5ef5d8d), then increments r12d and jumps to
+    # 0x5ef5d8b (xor %ebp,%ebp), emitting all six stall counters
+    # (owner+0xb8..0xe0, tags 0..5) plus the two ongoing-compaction
+    # counters (0xe8, 0xf0) and total-stops / total-delays.
+    owner = {
+        0xB8: 100,  # (0, 0) tag 0: memtable-limit-delays
+        0xC0: 11,   # (0, 1) tag 1: memtable-limit-stops
+        0xC8: 22,   # (1, 0) tag 2: l0-file-count-limit-delays
+        0xD0: 250,  # (1, 1) tag 3: l0-file-count-limit-stops
+        0xD8: 33,   # (2, 0) tag 4: pending-compaction-bytes-delays
+        0xE0: 50,   # (2, 1) tag 5: pending-compaction-bytes-stops
+        0xE8: 7,
+        0xF0: 9,
+    }
     out = final_summary(owner)
     assert out == {
         "memtable-limit-delays": "100",
+        "memtable-limit-stops": "11",
+        "l0-file-count-limit-delays": "22",
         "l0-file-count-limit-stops": "250",
+        "pending-compaction-bytes-delays": "33",
         "pending-compaction-bytes-stops": "50",
         "cf-l0-file-count-limit-delays-with-ongoing-compaction": "7",
         "cf-l0-file-count-limit-stops-with-ongoing-compaction": "9",
-        "total-stops": "300",
-        "total-delays": "100",
+        "total-stops": "311",
+        "total-delays": "155",
     }
+    # 64-bit wrapping accumulation on both total-delays (0x5ef6170) and
+    # total-stops (0x5ef5ffb).
+    wrap_owner = {
+        0xB8: (1 << 64) - 1,
+        0xC0: (1 << 64) - 2,
+        0xC8: 5,
+        0xD0: 4,
+        0xD8: 0,
+        0xE0: 0,
+        0xE8: 0,
+        0xF0: 0,
+    }
+    wrap_out = final_summary(wrap_owner)
+    assert wrap_out["total-delays"] == "4"
+    assert wrap_out["total-stops"] == "2"
 
 
 def test_build_map():
     levels, per_level = _fill_inputs()
-    owner = {0xB8: 100, 0xD0: 250, 0xE0: 50, 0xE8: 7, 0xF0: 9}
+    owner = {
+        0xB8: 100, 0xC0: 11, 0xC8: 22, 0xD0: 250, 0xD8: 33, 0xE0: 50,
+        0xE8: 7, 0xF0: 9,
+    }
     out = build_map(levels, per_level, 100, 200, owner)
-    assert len(out) == 21 * 3 + 7
+    assert len(out) == 21 * 3 + 10
     assert out["compaction.L0.NumFiles"] == "10.000000"
     assert out["compaction.L2.WriteAmp"] == "1.000000"
     assert out["compaction.Sum.NumFiles"] == "14.000000"
     assert out["memtable-limit-delays"] == "100"
-    assert out["total-stops"] == "300"
-    assert out["total-delays"] == "100"
+    assert out["memtable-limit-stops"] == "11"
+    assert out["l0-file-count-limit-delays"] == "22"
+    assert out["pending-compaction-bytes-delays"] == "33"
+    assert out["total-stops"] == "311"
+    assert out["total-delays"] == "155"
 
 
 def test_insert_or_assign():

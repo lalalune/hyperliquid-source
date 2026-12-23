@@ -69,11 +69,21 @@ class IdentityTest(unittest.TestCase):
         self.assertEqual(walk.checks[-1],
                          ("identity positive control", True))
         self.assertEqual(len(walk.checks), before + 1)
+        walk.check("identity negative control", False, "d")
+        self.assertEqual(walk.checks.pop(),
+                         ("identity negative control", False))
+
+        class StrSubclass(str):
+            pass
+
         for call in (
                 lambda: walk.check(123, True),
                 lambda: walk.check("x", "yes"),
                 lambda: walk.check("x", 1),
                 lambda: walk.check("x", False, 123),
+                lambda: walk.check("x", True, 123),
+                lambda: walk.check(StrSubclass("x"), True),
+                lambda: walk.check("x", True, StrSubclass("d")),
                 lambda: walk.check("", True),
                 lambda: walk.check(" x ", True)):
             with self.assertRaises(ValueError):

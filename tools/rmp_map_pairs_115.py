@@ -1738,6 +1738,16 @@ SAMPLE_EVERY = 2
 
 
 def generate(out, n=CASES, controls=True):
+    if not (type(out) is str or isinstance(out, pathlib.Path)) or not str(out):
+        raise ToolError("generate requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ToolError("generate requires an exact out path")
+    if type(n) is not int or n < 0:
+        raise ToolError("generate requires an exact non-negative case count")
+    if type(controls) is not bool:
+        raise ToolError("generate requires an exact bool controls flag")
     image = Image(BINARY.read_bytes())
     rows, ext = static_rows(image)
     cases = all_cases(n)
@@ -1795,6 +1805,14 @@ def generate(out, n=CASES, controls=True):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ToolError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ToolError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True, type=pathlib.Path)
     ap.add_argument("--cases", type=int, default=CASES)

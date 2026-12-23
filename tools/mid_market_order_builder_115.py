@@ -161,6 +161,18 @@ class Image:
 
 
 def load_image(path=BINARY, expected=SHA256):
+    if not (type(path) is str or isinstance(path, pathlib.Path)) or not str(path):
+        raise EvidenceError("load_image requires an exact path")
+    try:
+        str(path).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("load_image requires an exact path")
+    if type(expected) is not str:
+        raise EvidenceError("load_image requires an exact expected digest")
+    try:
+        expected.encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("load_image requires an exact expected digest")
     blob = pathlib.Path(path).read_bytes()
     digest = hashlib.sha256(blob).hexdigest()
     if digest != expected:
@@ -1752,6 +1764,22 @@ def render(evidence):
 
 
 def write_outputs(folder, files):
+    if not (type(folder) is str or isinstance(folder, pathlib.Path)) or not str(folder):
+        raise EvidenceError("write_outputs requires an exact folder path")
+    try:
+        str(folder).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("write_outputs requires an exact folder path")
+    if type(files) is not dict:
+        raise EvidenceError("write_outputs requires an exact files dict")
+    for name, text in files.items():
+        if type(name) is not str or type(text) is not str or not name:
+            raise EvidenceError("write_outputs requires exact str file names and text")
+        try:
+            name.encode("utf-8")
+            text.encode("utf-8")
+        except UnicodeEncodeError:
+            raise EvidenceError("write_outputs requires exact str file names and text")
     folder = pathlib.Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     for name, text in sorted(files.items()):
@@ -1759,6 +1787,14 @@ def write_outputs(folder, files):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise EvidenceError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise EvidenceError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True, help="output folder")
     parser.add_argument("--quick", action="store_true", help="skip the mutation pass (development only)")

@@ -51,7 +51,15 @@ def child(obj, section, offset):
     return obj.text(obj.syms[idx][0]).removeprefix(".text.")
 
 
-def build(tmp):
+def code_ref(obj, rel):
+    """Section and signed offset named by a PC32 field in code, whose addend is -4."""
+    kind, sym, add = rel
+    require(kind == unwind.R_PC32, "PC32 field")
+    _, _, section, value, _ = obj.syms[sym]
+    return section, value + add
+
+
+def build(tmp, fixed):
     manifest = ROOT / "research/work-items/RE-010-node115-agent-set-insert-core/probe/Cargo.toml"
     vendor = "/home/ubuntu/hl/code_Mainnet/z_vendor"
     remap = [
@@ -68,6 +76,8 @@ def build(tmp):
     run(*RUST, *FLAGS, "--crate-type=rlib", "--crate-name=ext", "ext.rs")
     common = [*RUST, *FLAGS, "--extern", "ext=libext.rlib", "--crate-name=cg", "dual.rs",
               "--extern", "indexmap="+str(lib), "-Ldependency="+str(deps)]
+    if fixed:
+        common.extend(["--cfg", "fixed_inputs"])
     run(*common, "--test", "-o", "unit")
     tests = subprocess.check_output(["./unit", "--quiet", "--test-threads=1"], cwd=tmp)
     require(b"3 passed; 0 failed" in tests, "gate tests")
@@ -109,7 +119,7 @@ def build(tmp):
             if dest in FDE:
                 selected[dest] = child(obj, sec, off)
             elif dest in LOC:
-                index, pos = obj.place(obj.relocations(sec)[off])
+                index, pos = code_ref(obj, obj.relocations(sec)[off])
                 require(pos == -4 and len(obj.section(index)) == 24, "Location input")
                 script = script.replace(LOC[dest][0], path.name+"("+obj.section_name(index)+")")
     (tmp/"probe.ld").write_text(script)
@@ -126,8 +136,8 @@ def read(elf, va, n):
     return sec.data()[pos:pos+n]
 
 
-def verify(node, relative, folder):
-    elf, frames, names = build(folder)
+def verify(node, relative, folder, fixed):
+    elf, frames, names = build(folder, fixed)
     result = dict(target=SHA, rows=[], locations=[], mutations=0)
     ptr, slots, sites = {}, {}, {}
     for name in (".rela.dyn", ".rela.lookup", ".rela.search"):
@@ -189,7 +199,7 @@ def verify(node, relative, folder):
             bindings.append([off,kind,placed,dest])
         require(residual == {GET:[209], FIND:[299]}.get(va,[]), "residuals")
         diffs = [i for i in range(n) if native[i] != linked[i]]
-        if va == WRITE:
+        if fixed and va == WRITE:
             require(diffs == [35] and (native[35],linked[35]) == (251,248), "writer mismatch")
         else:
             def agrees(candidate):
@@ -207,7 +217,7 @@ def verify(node, relative, folder):
                 bad[i] ^= 1
                 require(not agrees(bad), "body mutation")
             result["mutations"] += n
-        result["rows"].append(dict(va=va, n=n, raw=n-len(diffs), outside=None if va==WRITE else n-4*len(residual),
+        result["rows"].append(dict(va=va, n=n, raw=n-len(diffs), outside=None if fixed and va==WRITE else n-4*len(residual),
             fde=frame["fde"], unwind=cause, bindings=bindings, native=native.hex(), linked=linked.hex()))
     require(not sites, "unaccounted text sites")
     gap = HASH-GET-213
@@ -227,18 +237,30 @@ def main():
     results = []
     for _ in range(2):
         with tempfile.TemporaryDirectory(dir=ROOT/"work") as d:
-            results.append(verify(node,relative,Path(d)))
+            root = Path(d)
+            variants = []
+            for fixed in (False, True):
+                folder = root / ("fixed" if fixed else "general")
+                folder.mkdir()
+                variants.append(verify(node, relative, folder, fixed))
+            general, fixed = variants
+            require(general["rows"][:-1] == fixed["rows"][:-1], "lookup changed")
+            require(general["locations"] == fixed["locations"], "data changed")
+            writer = general["rows"][-1]
+            require(writer["va"] == WRITE and writer["raw"] == 471, "writer body")
+            general["fixed_input_writer"] = fixed["rows"][-1]
+            results.append(general)
     require(results[0] == results[1], "second build")
     result = results[0]
     data = json.dumps(result,indent=2)+"\n"
-    path = HERE/"records.json"
+    path = HERE/"records-both-writers.json"
     if sys.argv[1:] == ["--write"]:
         path.write_text(data)
     require(data == path.read_text(), "records")
     print("RE-010 #3924 node #115", SHA)
     for row in result["rows"]:
         print(hex(row["va"]), row["n"], "raw", row["raw"], "outside", row["outside"], row["unwind"])
-    print(result["mutations"], "mutations per build. Two builds. Five Locations. Writer differs at +35.")
+    print(result["mutations"], "mutations per build. Two builds. Five Locations. Fixed-input control differs only at writer +35.")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,29 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum harness/Cargo.lock
+093c2bd990acd4b6615e400447481dfd4b62e68f40ee65fe06db1813586769d1  harness/Cargo.lock
+$ diff RE-009-node115-ed25519-consensus-verify/Cargo.lock harness/Cargo.lock
+38c38
+< version = "0.2.17"
+---
+> version = "0.2.12"
+40c40
+< checksum = "59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280"
+---
+> checksum = "53fe5e26ff1b7aef8bca9c6080520cfb8d9333c7568e1829cef191a9723e5504"
+$ sh build.sh DIR/b1 ; sh build.sh DIR/b2  (two fresh builds)
+$ python3 census.py --generate DIR/b1/t/release/deps DIR/b2/t/release/deps
+2 windows, 606 bytes, 540 raw-equal, 2 compiled bodies, 13 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 census.py --survey DIR/b1/t/release/deps   (control: same build)
+5c5f540 298 bytes: qualified True, raw-equal 268, closest body length 298
+5c5f670 308 bytes: qualified True, raw-equal 272, closest body length 308
+$ python3 census.py --survey DIR/c/release/deps   (negative control: unmodified RE-009 harness, cpufeatures 0.2.17)
+5c5f540 298 bytes: qualified False, raw-equal -1, closest body length 436
+5c5f670 308 bytes: qualified False, raw-equal -1, closest body length 408
+$ python3 census.py   (replay, no compiler)
+2 windows, 606 bytes, 540 raw-equal, 2 compiled bodies, 13 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 census.py --rebuild DIR/b2/t/release/deps
+fresh build contains all 2 bodies
+2 windows, 606 bytes, 540 raw-equal, 2 compiled bodies, 13 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected

@@ -10,7 +10,7 @@ use tokio::{
     net::{TcpListener, TcpSocket},
 };
 
-fn run(future: impl Future<Output = ()>) {
+pub(super) fn run(future: impl Future<Output = ()>) {
     tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
@@ -18,13 +18,13 @@ fn run(future: impl Future<Output = ()>) {
         .block_on(async { timeout(Duration::from_secs(10), future).await.unwrap() });
 }
 
-async fn listener() -> (TcpListener, SocketAddr) {
+pub(super) async fn listener() -> (TcpListener, SocketAddr) {
     let server = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await.unwrap();
     let destination = server.local_addr().unwrap();
     (server, destination)
 }
 
-fn refused() -> (TcpSocket, SocketAddr) {
+pub(super) fn refused() -> (TcpSocket, SocketAddr) {
     // Keep an ephemeral port occupied without calling listen.
     let reserved = TcpSocket::new_v4().unwrap();
     reserved.bind((Ipv4Addr::LOCALHOST, 0).into()).unwrap();

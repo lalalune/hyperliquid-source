@@ -231,9 +231,12 @@ def rsp_disp(raw):
     for i in range(1, len(raw) - 1):
         modrm = raw[i]
         if raw[i + 1] == 0x24 and modrm & 7 == 4 and modrm >> 6 in (1, 2):
-            if modrm >> 6 == 1:
-                return raw[i + 2]
-            return struct.unpack_from('<I', raw, i + 2)[0]
+            # disp8/disp32 are signed native widths: sign-extend them,
+            # and refuse a truncated displacement as ValueError.
+            width = 1 if modrm >> 6 == 1 else 4
+            if i + 2 + width > len(raw):
+                raise ValueError(f'truncated [rsp+disp] operand in {raw.hex()}')
+            return struct.unpack_from('<b' if width == 1 else '<i', raw, i + 2)[0]
     raise ValueError(f'no [rsp+disp] operand in {raw.hex()}')
 
 

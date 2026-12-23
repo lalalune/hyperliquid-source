@@ -1,0 +1,294 @@
+{
+  "arms": {
+    "asset": {
+      "moves": {
+        "at": "0x3eddc60",
+        "executed": true
+      },
+      "stays": {
+        "at": "0x3eddae1",
+        "executed": true
+      },
+      "swaps": {
+        "at": "0x3eddc2a",
+        "executed": true
+      }
+    },
+    "user": {
+      "moves": {
+        "at": "0x3ee46c0",
+        "executed": true
+      },
+      "stays": {
+        "at": "0x3ee4541",
+        "executed": true
+      },
+      "swaps": {
+        "at": "0x3ee468a",
+        "executed": true
+      }
+    }
+  },
+  "chains": {
+    "assets-16": 28,
+    "assets-32": 59,
+    "assets-4": 6,
+    "assets-64": 108,
+    "assets-8": 14,
+    "users-32": 58,
+    "users-64": 107
+  },
+  "compare_as_equal": {
+    "assets-32": "stopped: unmodelled indirect call at 0x3eddf9d",
+    "users-32": "stopped: unmodelled indirect call at 0x3ee49fd"
+  },
+  "compares": {
+    "0x3edda34": 3,
+    "0x3edda46": 3,
+    "0x3edda69": 0,
+    "0x3ee4494": 3,
+    "0x3ee44a6": 3,
+    "0x3ee44c9": 0
+  },
+  "functions": {
+    "0x3ec9730": {
+      "end": "0x3ec996e",
+      "sha256": "823336d082bd4b95b5d0f47cbb87a529e28df62bdf6e7cf4adf0d16a4306d96b"
+    },
+    "0x3ec9970": {
+      "end": "0x3ec9b40",
+      "sha256": "e8fdf59f6ab5b331fa12fa162f64303809750e272ec7f0ec37a13e4c9428e832"
+    },
+    "0x3edd8e0": {
+      "end": "0x3ede081",
+      "sha256": "ef3212d21d612f11ce22f213af00c6de0b72039cab887e01b4c54c602fc2f3e8"
+    },
+    "0x3ee4340": {
+      "end": "0x3ee4ae1",
+      "sha256": "11ad212739b8060e8888738516e0d02c3bf4f37966780dfa0b77b61793561e44"
+    },
+    "0x4483bb0": {
+      "end": "0x448446f",
+      "sha256": "5693bd16b549026d484bd5cec399db79dde75fde56ccb1a5f076bd16f9195d7e"
+    },
+    "0x44875a0": {
+      "end": "0x4487901",
+      "sha256": "cdddde3878c0d1ed742001c84cc8540250017865ec5d76cee7da93677302dfb2"
+    },
+    "0x4487db0": {
+      "end": "0x4487f9a",
+      "sha256": "e868d36c074312b8d965d5d615b4341bf24dd811e0342542f011daebd2dc2988"
+    },
+    "0x4718140": {
+      "end": "0x471822b",
+      "sha256": "83e3a936bad02dd6982af4ca3cba367c3e0d41d8b2a5c0434b6d916a51484fd3"
+    },
+    "0x4718230": {
+      "end": "0x471831b",
+      "sha256": "3d942d634b93a779780308ad010fd16b6a4bc6dcdee29738d13309c3e3b72cf6"
+    }
+  },
+  "mutations": [
+    {
+      "at": "0x3edd933",
+      "chain": "assets-32",
+      "change": "jbe -> ja: in place only when the rows fit in half the capacity",
+      "original": 118,
+      "outcome": "stopped: write outside stack and heap: 0x450150",
+      "replacement": 119
+    },
+    {
+      "at": "0x3edda59",
+      "chain": "assets-64",
+      "change": "add rdi,0x20 -> 0x10: the two-group step of the conversion",
+      "original": 32,
+      "outcome": "stopped: lookup 37",
+      "replacement": 16
+    },
+    {
+      "at": "0x3eddad3",
+      "chain": "assets-32",
+      "change": "lea rax,[r10-0x10] -> -0x20: where the mirror byte is",
+      "original": 240,
+      "outcome": "stopped: lookup 35",
+      "replacement": 224
+    },
+    {
+      "at": "0x3eddae4",
+      "chain": "assets-32",
+      "change": "shr rdx,57 -> 56: the tag written back where a row number stays",
+      "original": 57,
+      "outcome": "stopped: lookup 12",
+      "replacement": 56
+    },
+    {
+      "at": "0x3eddc13",
+      "chain": "assets-64",
+      "change": "shr rdx,57 -> 56: the tag written where a row number goes",
+      "original": 57,
+      "outcome": "stopped: step limit",
+      "replacement": 56
+    },
+    {
+      "at": "0x3eddc27",
+      "chain": "assets-64",
+      "change": "cmp cl,0xff -> 0x80: move or swap",
+      "original": 255,
+      "outcome": "stopped: lookup 40",
+      "replacement": 128
+    },
+    {
+      "at": "0x3ee4533",
+      "chain": "users-32",
+      "change": "lea rax,[r10-0x10] -> -0x20 in the user rehash",
+      "original": 240,
+      "outcome": "stopped: user index: every control byte",
+      "replacement": 224
+    },
+    {
+      "at": "0x3ee4544",
+      "chain": "users-32",
+      "change": "shr rdx,57 -> 56 in the user rehash",
+      "original": 57,
+      "outcome": "stopped: user index: every control byte",
+      "replacement": 56
+    },
+    {
+      "at": "0x3ee4673",
+      "chain": "users-64",
+      "change": "shr rdx,57 -> 56 where a user's row number goes",
+      "original": 57,
+      "outcome": "stopped: user index: every control byte",
+      "replacement": 56
+    }
+  ],
+  "outcomes": {
+    "asset-rehash": 2,
+    "deleted": 26,
+    "deleted*": 23,
+    "empty": 36,
+    "new": 136,
+    "new-empty": 90,
+    "user-deleted": 23,
+    "user-deleted*": 22,
+    "user-empty": 20,
+    "user-rehash": 2
+  },
+  "reached": [
+    "0x3ec9730",
+    "0x3ec9970",
+    "0x3edd8e0",
+    "0x3ee4340",
+    "0x4483bb0",
+    "0x44875a0",
+    "0x4487db0",
+    "0x4718140",
+    "0x4718230"
+  ],
+  "rehashes": [
+    {
+      "deleted": 17,
+      "index": "asset",
+      "moves": 0,
+      "rows": 11,
+      "slots": 32,
+      "stays": 11,
+      "swaps": 0
+    },
+    {
+      "deleted": 32,
+      "index": "asset",
+      "moves": 1,
+      "rows": 24,
+      "slots": 64,
+      "stays": 21,
+      "swaps": 2
+    },
+    {
+      "deleted": 15,
+      "index": "user",
+      "moves": 0,
+      "rows": 13,
+      "slots": 32,
+      "stays": 13,
+      "swaps": 0
+    },
+    {
+      "deleted": 30,
+      "index": "user",
+      "moves": 1,
+      "rows": 26,
+      "slots": 64,
+      "stays": 23,
+      "swaps": 2
+    }
+  ],
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "sites": {
+    "0x3edd92d": {
+      "bytes": "48d1e9",
+      "meaning": "shr rcx,1: half the capacity"
+    },
+    "0x3edd930": {
+      "bytes": "4839ce",
+      "meaning": "cmp rsi,rcx: rows needed against it"
+    },
+    "0x3edd933": {
+      "bytes": "761d",
+      "meaning": "jbe 0x3edd952: rehash in place"
+    },
+    "0x3edda34": {
+      "bytes": "660f640c3e",
+      "meaning": "pcmpgtb xmm1,[rsi+rdi]"
+    },
+    "0x3edda46": {
+      "bytes": "660f644c3e10",
+      "meaning": "pcmpgtb xmm1,[rsi+rdi+0x10]"
+    },
+    "0x3edda56": {
+      "bytes": "4883c720",
+      "meaning": "add rdi,0x20"
+    },
+    "0x3edda69": {
+      "bytes": "660f64043e",
+      "meaning": "pcmpgtb xmm0,[rsi+rdi]: the odd last group"
+    },
+    "0x3edda92": {
+      "bytes": "ff15d01a6002",
+      "meaning": "call [0x64df568]: memmove"
+    },
+    "0x3eddae1": {
+      "bytes": "48c1ea39",
+      "meaning": "shr rdx,57"
+    },
+    "0x3ee4494": {
+      "bytes": "660f640c3e",
+      "meaning": "pcmpgtb xmm1,[rsi+rdi]"
+    },
+    "0x3ee44a6": {
+      "bytes": "660f644c3e10",
+      "meaning": "pcmpgtb xmm1,[rsi+rdi+0x10]"
+    },
+    "0x3ee44c9": {
+      "bytes": "660f64043e",
+      "meaning": "pcmpgtb xmm0,[rsi+rdi]: the odd last group"
+    },
+    "0x3ee44f2": {
+      "bytes": "ff1570b05f02",
+      "meaning": "call [0x64df568]: memmove"
+    }
+  },
+  "slots": {
+    "0x64df480": "0x6355830",
+    "0x64df4a0": "0x635de30",
+    "0x64df588": "0x635a7a0",
+    "0x64e6250": "0x3ee4340"
+  },
+  "steps": 495732,
+  "vectors": 380,
+  "vectors_sha256": "6f84c5e8199ecc4c005ce8cc713e15af90278f59fa6ddac5ecaa159635113dd7",
+  "zero_source_bsr": {
+    "asset": 23,
+    "user": 22
+  }
+}

@@ -201,5 +201,32 @@ class ImageOffsetGuard(unittest.TestCase):
                 img.offset(va)
 
 
+
+class Surrogate1015Test(unittest.TestCase):
+    def test_refuses_malformed_input_1015(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(tr.EvidenceError, "load_image"):
+            tr.load_image(tr.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(tr.EvidenceError, "load_image"):
+            tr.load_image('')
+        with self.assertRaisesRegex(tr.EvidenceError, "load_image"):
+            tr.load_image(tr.BINARY, expected='\ud800')
+        with self.assertRaisesRegex(tr.EvidenceError, "generate"):
+            tr.generate(tr.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(tr.EvidenceError, "generate"):
+            tr.generate('')
+        with self.assertRaisesRegex(tr.EvidenceError, "main"):
+            tr.main(['\ud800'])
+        with self.assertRaisesRegex(tr.EvidenceError, "main"):
+            tr.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(tr.EvidenceError, "main"):
+            tr.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            tr.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        with self.assertRaisesRegex(tr.EvidenceError, "mismatch"):
+            tr.load_image(tr.BINARY, "0" * 64)
 if __name__ == "__main__":
     unittest.main()

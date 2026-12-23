@@ -1,0 +1,58 @@
+"""Offline replay of the bodies of RE-001-node115-unit-sweep and RE-001-node115-method-response."""
+import importlib.util
+import json
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+ITEMS = ROOT / "research/work-items"
+
+
+class Packet:
+    name = None
+
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location(cls.name.replace("-", "_"), ITEMS / cls.name / "check.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        cls.check = getattr(module, "check", module)
+        cls.node, cls.rows = cls.check.harness.Node(), cls.check.recipes()
+        cls.records = json.loads((ITEMS / cls.name / "records.json").read_text())["records"]
+        cls.blob = (ITEMS / cls.name / "bodies.bin").read_bytes()
+
+    def test_records_cover_the_recipes(self):
+        self.assertEqual([sorted(row["starts"]) for row in self.rows],
+                         [[r["start"] for r in self.records if r["recipe"] == i] for i in range(len(self.rows))])
+        self.assertTrue(all(r["consistent"] for r in self.records))
+        for row in self.rows:
+            self.assertTrue((ROOT / row["harness"] / "Cargo.lock").is_file(), row["harness"])
+
+    def test_bodies_equal_the_node_and_controls_fail(self):
+        compare = self.check.harness.byte_progress.compare
+        for r in self.records:
+            body = self.blob[r["source_offset"]:r["source_offset"] + r["source_length"]]
+            self.assertEqual(self.check.harness.sha(body), r["source_body_sha256"])
+            self.assertTrue(compare(body, self.node.body(r["start"]), r["relocations"])["relocation_qualified"],
+                            hex(r["start"]))
+        self.check.controls(self.node, self.blob, self.records)
+
+    def test_registered_windows_are_the_records(self):
+        found = {}
+        for shard in {row["shard"] for row in self.rows}:
+            for w in json.loads((ROOT / shard).read_text())["windows"]:
+                found[w["id"]] = w
+        for _, w in self.check.windows(self.rows, self.records):
+            self.assertEqual(found[w["id"]], w)
+
+
+class UnitSweep(Packet, unittest.TestCase):
+    name = "RE-001-node115-unit-sweep"
+
+
+class MethodResponse(Packet, unittest.TestCase):
+    name = "RE-001-node115-method-response"
+
+
+if __name__ == "__main__":
+    unittest.main()

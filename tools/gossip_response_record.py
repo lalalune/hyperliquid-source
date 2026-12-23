@@ -80,7 +80,12 @@ def relation(source,limited,charged,limit,p):
  # through __getitem__, and bool charges alias 1.
  need(type(p) is dict and set(p)=={'readCharge','readThreshold','markerFloor','someMarker','flagCharge','flagLimitCondition'},'parameters are not the exact record')
  for k in ('readCharge','readThreshold','markerFloor','someMarker','flagCharge'):_exact_int(p[k],255,k)
- need(p['flagLimitCondition'] in ('jae','ja'),'flagLimitCondition differs')
+ # Exact str only: parameters() spells the condition as a plain
+ # 'jae'/'ja', but a str subclass can lie through __eq__ -- passing
+ # the membership check as 'jae' yet comparing unequal at the
+ # branch below, silently taking the 'ja' arm (previous>limit)
+ # where 'jae' (previous>=limit) must return e2.
+ need(type(p['flagLimitCondition']) is str and p['flagLimitCondition'] in ('jae','ja'),'flagLimitCondition differs')
  position=0
  def integer():
   nonlocal position,charged
@@ -156,7 +161,7 @@ def cases():
   state=(state*6364136223846793005+1442695040888963407)&((1<<128)-1);source=state.to_bytes(16,'little')[:i%17];result.add((i&1,(state>>64)&U64,(state>>32)&U64,source))
  return sorted(result)
 def corpus(data):
- p=parameters(data);return ''.join(f'{m}\t{used}\t{limit}\t{s.hex() or "-"}\t{relation(s,m==1,used,limit,p)}\n' for m,used,limit,s in cases()).encode()
+ p=parameters(data);return ''.join(f'{m}\t{used}\t{limit}\t{s.hex() or "-"}\t{relation(s,m,used,limit,p)}\n' for m,used,limit,s in cases()).encode()
 def validate(binary):
  data=Path(binary).read_bytes();need(analyze(data)==json.loads((PACKET/'records.json').read_text()),'frozen records differ');raw=corpus(data);need(raw==(COMPONENT/'cases.tsv').read_bytes(),'frozen cases differ');return {'status':'PASS','targetSHA256':SHA,'cases':len(raw.splitlines()),'fixtureSHA256':sha(raw),'captureExecutionOrEmulation':False}
 if __name__=='__main__':

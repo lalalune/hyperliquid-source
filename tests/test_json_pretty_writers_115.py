@@ -259,5 +259,30 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class Surrogate1045Test(unittest.TestCase):
+    def test_refuses_malformed_input_1045(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ToolError, "build"):
+            t.build(t.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(ToolError, "build"):
+            t.build('\ud800')
+        with self.assertRaisesRegex(ToolError, "build"):
+            t.build('')
+        with self.assertRaisesRegex(ToolError, "write_outputs"):
+            t.write_outputs(t.pathlib.Path('\ud800'), None, None, {}, [], [], 0, 0, 0)
+        with self.assertRaisesRegex(ToolError, "write_outputs"):
+            t.write_outputs('', None, None, {}, [], [], 0, 0, 0)
+        with self.assertRaisesRegex(ToolError, "main"):
+            t.main(['\ud800'])
+        with self.assertRaisesRegex(ToolError, "main"):
+            t.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ToolError, "main"):
+            t.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            t.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()

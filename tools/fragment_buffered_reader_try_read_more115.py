@@ -188,6 +188,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
           / "re-002-node115-rocksdb-fragment-buffered-reader-try-read-more-115")
@@ -259,7 +265,32 @@ class FragmentBufferedReader:
                  eof=False, read_error=False, log_number=0,
                  recycled=False, reporter=True,
                  vtable_unmark_eof="fragment"):
-        self.buffer = bytes(buffer)
+        # Native widths (#115 layout): buffer_ is a Slice over exact
+        # bytes; eof_offset_/end_of_buffer_offset_/log_number_ are
+        # qwords (size_t/uint64); eof_/read_error_/recycled_ are
+        # single-byte bools. Reject coercions Python would otherwise
+        # accept silently (bytes(5) zero-fill, bool/int-subclass or
+        # out-of-qword offsets, truthy non-bool flags).
+        if type(buffer) is not bytes:
+            raise ValueError("buffer must be exact bytes")
+        for name, value in (
+                ("buffer_offset", buffer_offset),
+                ("end_of_buffer_offset", end_of_buffer_offset),
+                ("eof_offset", eof_offset),
+                ("log_number", log_number)):
+            if name == "buffer_offset" and value is None:
+                continue
+            if type(value) is not int or not 0 <= value < 2 ** 64:
+                raise ValueError(
+                    f"{name} must be an exact int qword")
+        for name, value in (("eof", eof), ("read_error", read_error),
+                            ("recycled", recycled),
+                            ("reporter", reporter)):
+            if type(value) is not bool:
+                raise ValueError(f"{name} must be an exact bool")
+        if type(vtable_unmark_eof) is not str:
+            raise ValueError("vtable_unmark_eof must be an exact str")
+        self.buffer = buffer
         self.buffer_offset = buffer_offset
         self.end_of_buffer_offset = end_of_buffer_offset
         self.eof_offset = eof_offset
@@ -300,6 +331,7 @@ def make_file_reader(script):
     offset passed to the read. An exhausted script returns an empty
     ok read (a clean EOF read of 0 bytes).
     """
+    _require_fields('Status')
     script = list(script)
     pos = [0]
 
@@ -332,6 +364,7 @@ def make_foreign_unmark(script):
     UnmarkEOFInternal, like the FragmentBufferedReader override).
     An exhausted script is a noop.
     """
+    _require_fields('unmark_eof_internal')
     script = list(script)
     pos = [0]
 
@@ -376,6 +409,7 @@ def unmark_eof_internal(reader, file_read, events):
     Refills the rest of the current block, preserving the
     unconsumed tail of buffer_.
     """
+    _require_fields('K_BLOCK_SIZE', '_free_status', '_report_drop')
     consumed = reader.eof_offset - len(reader.buffer)
     if consumed < 0:
         raise ValueError(
@@ -421,6 +455,7 @@ def fragment_unmark_eof(reader, file_read, events):
     else eof_ = false and UnmarkEOFInternal() runs. NOTE: no
     eof_offset_ == 0 early return (unlike Reader::UnmarkEOF).
     """
+    _require_fields('unmark_eof_internal')
     if reader.read_error:
         events.append(["unmark_eof_early_return", {}])
         return
@@ -438,6 +473,7 @@ def try_read_more(reader, drop_size, error, file_read,
     Returns (ok, events). Events are [kind, value] lists in binary
     order.
     """
+    _require_fields('K_BAD_HEADER', 'K_BLOCK_SIZE', 'K_EOF', '_free_status', '_report_drop', 'fragment_unmark_eof')
     events = []
 
     def _drain():
@@ -502,6 +538,7 @@ def try_read_more(reader, drop_size, error, file_read,
 # ---------------------------------------------------------------------------
 
 def _jsonable(v):
+    _require_fields('_jsonable')
     if isinstance(v, bytes):
         return v.hex()
     if isinstance(v, tuple):
@@ -518,6 +555,7 @@ def _pattern(n, seed=0):
 def _run_scenario(p):
     """Run the model for a scenario param dict; returns the expected
     output dict (the same shape replay_case recomputes)."""
+    _require_fields('FragmentBufferedReader', '_jsonable', 'make_file_reader', 'make_foreign_unmark', 'try_read_more')
     reader = FragmentBufferedReader(
         buffer=bytes.fromhex(p["buffer"]),
         buffer_offset=p.get("buffer_offset"),
@@ -558,6 +596,7 @@ def _run_scenario(p):
 def generate_cases(seed=115):
     """2,400 deterministic cases: 600 read_path, 600 eof_unmark,
     600 drain, 600 bindings."""
+    _require_fields('K_BLOCK_SIZE', '_bindings_rows', '_pattern', '_run_scenario', 'json', 'random')
     rng = random.Random(seed)
     rows = []
 
@@ -805,6 +844,7 @@ def generate_cases(seed=115):
 
 
 def _read_binary():
+    _require_fields('ARTIFACT_SHA256', 'ROOT', 'hashlib')
     global _BINARY_CACHE
     if _BINARY_CACHE is None:
         data = open(ROOT / "artifacts" / "node" / "115" / "hl-node", "rb").read()
@@ -819,6 +859,7 @@ _CENSUS_CACHE = None
 
 
 def _read_census():
+    _require_fields('ROOT', 'json')
     global _CENSUS_CACHE
     if _CENSUS_CACHE is None:
         _CENSUS_CACHE = json.load(open(
@@ -828,6 +869,7 @@ def _read_census():
 
 
 def _va_to_off(va):
+    _require_fields('ROOT', 'subprocess')
     out = subprocess.check_output(
         ["readelf", "-lW", str(ROOT / "artifacts" / "node" / "115" / "hl-node")]).decode()
     for line in out.splitlines():
@@ -850,6 +892,7 @@ def _bindings_rows():
     8-byte, 50 4-byte, 32 single-byte) + 247 byte windows over
     UnmarkEOFInternal (100 16-byte, 100 8-byte, 47 4-byte) = 600.
     """
+    _require_fields('FRAGMENT_LAYOUT', 'IO_TOTAL', 'K_BAD_HEADER', 'K_BAD_RECORD', 'K_BAD_RECORD_CHECKSUM', 'K_BLOCK_SIZE', 'K_EOF', 'K_HEADER_SIZE', 'K_OLD_RECORD', '_read_binary', '_read_census', '_va_to_off', 'hashlib', 'json', 'struct')
     data = _read_binary()
     by_start = {r["start"]: r for r in _read_census()}
     rows = []
@@ -1013,6 +1056,7 @@ def _bindings_rows():
 def replay_case(case):
     """Recompute a case's expected value from its param; returns
     (ok, detail)."""
+    _require_fields('_replay_binding', '_run_scenario', 'json')
     group = case["group"]
     param = json.loads(case["param"])
     expected = json.loads(case["expected"])
@@ -1027,6 +1071,7 @@ def replay_case(case):
 
 
 def _replay_binding(case, param, expected):
+    _require_fields('FRAGMENT_LAYOUT', 'IO_TOTAL', 'K_BAD_HEADER', 'K_BAD_RECORD', 'K_BAD_RECORD_CHECKSUM', 'K_BLOCK_SIZE', 'K_EOF', 'K_HEADER_SIZE', 'K_OLD_RECORD', '_read_binary', '_read_census', '_va_to_off', 'hashlib', 'struct')
     scenario = case["scenario"]
     data = _read_binary()
     by_start = {r["start"]: r for r in _read_census()}
@@ -1086,6 +1131,7 @@ def _replay_binding(case, param, expected):
 
 def cases_tsv_rows():
     """Rows for cases.tsv: id, group, scenario, param, expected."""
+    _require_fields('generate_cases')
     return generate_cases()
 
 
@@ -1110,6 +1156,7 @@ class RealFileReader:
         self._fh.close()
 
     def __call__(self, n, scratch_offset):
+        _require_fields('Status')
         self._fh.seek(self.pos)
         data = self._fh.read(n)
         self.pos += len(data)
@@ -1138,6 +1185,7 @@ def live_engine_check():
     3. The byte at the empty-string literal 0x4376fd is 0x00.
     Returns (read_sequence_ok, growth_ok, literal_ok).
     """
+    _require_fields('FragmentBufferedReader', 'K_BAD_HEADER', 'K_BLOCK_SIZE', 'K_EOF', 'RealFileReader', '_pattern', '_read_binary', '_va_to_off', 'make_file_reader', 'try_read_more')
     import os
     import tempfile
     data = _read_binary()

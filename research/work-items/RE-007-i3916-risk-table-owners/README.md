@@ -28,6 +28,9 @@ and 3 string literals, all moving away from risk ([offline.log](offline.log), [m
 `records.json` section and rebound the `research/data-windows.json` evidence pin and the packet `MANIFEST.sha256`.
 No table moves toward risk: no consumer now registered as risk has a table under another owner.
 
+The 25 `Expected` vtables of exchange-owned outcome types in [m-risk-b](../RE-007-node115-m-risk-b/README.md)
+(type-based, no single consumer) moved to `exchange` by the reviewed type owner; see that README.
+
 Not checked here: data windows of other kinds (vtables, constant pools, the RE-007 m-risk-b type-name tables) whose readers moved. They carry no
 recorded consumer, so they need a reference scan.
 

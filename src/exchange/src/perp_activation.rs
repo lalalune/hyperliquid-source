@@ -270,6 +270,9 @@ impl Exchange {
         match execution.disposition {
             PerpDisposition::Resting(_) => {
                 self.open_orders.perp_triggered.insert((asset, oid), description);
+                if description == node115_orderbook::OrderDescription::TrailingStopMarket {
+                    self.open_orders.perp_trailing.hold(user);
+                }
             }
             PerpDisposition::Closed { .. } => {
                 let own = execution

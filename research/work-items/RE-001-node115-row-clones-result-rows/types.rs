@@ -39,17 +39,23 @@ pub struct Q6 {
     e: Result<[u8; 32], ()>,
     m: MA,
 }
-// 0x561d1c0: rows ([u64; 4], Q7); the tag is a full word here.
+// 0x561d1c0: rows ([u64; 4], Q7) and 0x5619840: rows ([u64; 8], Q7); the tag is a full word here.
 #[derive(Clone)]
 pub struct Q7 {
     e: Result<[u64; 4], ()>,
     m: M1,
 }
-// 0x561d410: rows ([u64; 3], R2)
+// 0x561d410: rows ([u64; 3], R2); 0x56199a0: rows R2
 #[derive(Clone)]
 pub struct R2 {
     b: bool,
     m: M1,
+}
+// 0x5619b40: rows ([u64; 3], T3)
+#[derive(Clone)]
+pub struct T3 {
+    m: M1,
+    x: [u64; 3],
 }
 // 0x5619390: rows ([u64; 3], R5)
 #[derive(Clone)]

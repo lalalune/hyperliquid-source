@@ -88,6 +88,12 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 TARGET = ROOT / "artifacts" / "node" / "115" / "hl-node"
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 PACKET = ROOT / 'research' / 'work-items' / 're-002-node115-file-checksum-get-factory-115'
@@ -143,12 +149,14 @@ WINDOWS = (
 
 def authenticate(data):
     """Reject anything that is not the pinned node #115 binary."""
+    _require_fields('DIGEST', 'hashlib')
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('target digest mismatch: not node #115')
     return True
 
 
 def unique_sections(data):
+    _require_fields('sections')
     secs = sections(data)
     seen = {}
     for sec in secs:
@@ -179,6 +187,7 @@ def fresh_state(threaded=False):
 
 def initialised_state(live=0, threaded=False):
     """A state as if init already ran, with ``live`` copies outstanding."""
+    _require_fields('fresh_state')
     state = fresh_state(threaded)
     state['guard'] = 1
     state['static_ptr'] = 'A'
@@ -197,6 +206,7 @@ def defensive_empty_state(threaded=False):
     after both static words are stored), but the copy path handles it,
     so the model covers it.
     """
+    _require_fields('fresh_state')
     state = fresh_state(threaded)
     state['guard'] = 1
     return state
@@ -220,6 +230,7 @@ def call_getter_model(state):
     (the lock addl at 0x61cd660), 'plain' when it is nonzero (the
     addl at 0x61cd64c), and None when no increment runs.
     """
+    _require_fields('run_init')
     init_ran = False
     if state['guard'] == 0:
         # __cxa_guard_acquire returns nonzero exactly when this call
@@ -265,6 +276,7 @@ def call_getter_reference(state):
 
 def run_sequence_model(initial, ops):
     """Run an op sequence ('G' = get, 'R' = release) with the model."""
+    _require_fields('call_getter_model', 'release_copy_model')
     state = dict(initial)
     trace = []
     for op in ops:
@@ -280,6 +292,7 @@ def run_sequence_model(initial, ops):
 
 def run_sequence_reference(initial, ops):
     """Run the same sequence with the closed-form reference."""
+    _require_fields('call_getter_reference')
     state = dict(initial)
     trace = []
     for op in ops:
@@ -310,6 +323,7 @@ def run_sequence_reference(initial, ops):
 
 
 def window_hashes(data, secs):
+    _require_fields('WINDOWS', 'file_offset', 'hashlib')
     out = {}
     for label, start, end in WINDOWS:
         off = file_offset(secs, start, end - start)
@@ -318,12 +332,14 @@ def window_hashes(data, secs):
 
 
 def body_hash(data, secs, start, end):
+    _require_fields('file_offset', 'hashlib')
     off = file_offset(secs, start, end - start)
     return hashlib.sha256(data[off:off + (end - start)]).hexdigest()
 
 
 def fde_extent(data, start):
     """Return the .eh_frame extent starting at start, or None."""
+    _require_fields('eh_frame_records')
     _, fdes = eh_frame_records(data)
     for rec in fdes:
         if rec['start'] == start:
@@ -333,6 +349,7 @@ def fde_extent(data, start):
 
 def verify(data):
     """Authenticate the binary and check every pinned byte of the packet."""
+    _require_fields('CENSUS_BODY', 'COUNTS_CONST', 'COUNTS_CONST_ADDR', 'FUNCTION_END', 'FUNCTION_START', 'THREAD_FLAG_SLOT', 'authenticate', 'body_hash', 'call_getter_model', 'defensive_empty_state', 'fde_extent', 'file_offset', 'fresh_state', 'run_sequence_model', 'struct', 'unique_sections', 'window_hashes')
     authenticate(data)
     secs = unique_sections(data)
     if secs['.text']['address'] != 0x1419300 or secs['.rodata']['address'] != 0x430400:
@@ -376,6 +393,7 @@ def verify(data):
 
 def structured_cases():
     """Hand-built sequences covering every branch of the getter."""
+    _require_fields('defensive_empty_state', 'fresh_state', 'initialised_state')
     cases = []
     for threaded in (False, True):
         cases.append((fresh_state(threaded), 'G'))
@@ -400,6 +418,7 @@ def structured_cases():
 
 def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
     """Structured sequences first, then seeded random sequences."""
+    _require_fields('defensive_empty_state', 'fresh_state', 'initialised_state', 'random', 'structured_cases')
     rng = random.Random(seed)
     cases = structured_cases()
     while len(cases) < count:
@@ -428,6 +447,7 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 
 def run_cases(cases):
     """Run the model against the independent reference; return rows."""
+    _require_fields('run_sequence_model', 'run_sequence_reference')
     rows = []
     for initial, ops in cases:
         model = run_sequence_model(initial, ops)
@@ -440,6 +460,7 @@ def run_cases(cases):
 
 
 def case_aggregate(rows):
+    _require_fields('hashlib', 'struct')
     hasher = hashlib.sha256()
     for initial, ops, result in rows:
         hasher.update(struct.pack('<Q', initial['guard']))
@@ -457,6 +478,7 @@ def case_aggregate(rows):
 
 def init_layout():
     """The initialised objects, as the init path stores them."""
+    _require_fields('CONTROL_SIZE', 'CONTROL_VTABLE', 'COUNTS_CONST', 'DSO_HANDLE_ADDR', 'DTOR_ADDR', 'FACTORY_SIZE', 'FACTORY_VTABLE', 'GUARD_ADDR', 'STATIC_PI_ADDR', 'STATIC_PTR_ADDR')
     return {
         'factory_object': {'size': f'{FACTORY_SIZE:#x}', 'vptr': f'{FACTORY_VTABLE:#x}',
                            'vector_member_zeroed': True,
@@ -473,6 +495,7 @@ def init_layout():
 
 def generate(data, dest):
     """Write the evidence packet files into dest (deterministic)."""
+    _require_fields('CASE_SEED', 'CONTROL_SIZE', 'CONTROL_VTABLE', 'COUNTS_CONST', 'DIGEST', 'DSO_HANDLE_ADDR', 'DTOR_ADDR', 'FACTORY_SIZE', 'FACTORY_VTABLE', 'FUNCTION_END', 'FUNCTION_START', 'GUARD_ADDR', 'Path', 'STATIC_PI_ADDR', 'STATIC_PTR_ADDR', 'THREAD_FLAG_SLOT', 'WINDOWS', 'call_getter_model', 'case_aggregate', 'defensive_empty_state', 'fresh_state', 'generate_cases', 'init_layout', 'json', 'run_cases', 'run_sequence_model', 'verify')
     checked = verify(data)
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)

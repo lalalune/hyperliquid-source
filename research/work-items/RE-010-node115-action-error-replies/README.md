@@ -131,8 +131,10 @@ nonzero flag. The flag's meaning is not established here.
 ### Success converter `0x36aec00..0x36aef61`
 
 It loads the reply tag byte, jumps through 15 rel32 words at `0x799db0` and
-stores the tag back at `+0x31f`. Word 15 lands inside the `call` at
-`0x36aef5b`, so tag 15 has no arm. `success-arms.tsv` lists the arms. Tag 14
+stores the tag back at `+0x31f`. The next word, `0x799dec`, already starts the
+table of the following function (`lea` at `0x36aef86`), so tag 15 has no arm;
+read against `0x799db0` it gives `0x36aef5a`, the last byte of the `call` at
+`0x36aef56`. `success-arms.tsv` lists the arms. Tag 14
 (`+0x31f`) writes only the tag. Tags 2 and 7 copy 20 bytes from +1. Tag 10
 copies one byte from +1 and tag 11 copies 32 bytes. Tags 4 and 5 test the
 nested word at +0x10 against `0x1a2`. Success stores `0x8000000000000000` at

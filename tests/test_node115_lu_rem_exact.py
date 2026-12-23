@@ -1,9 +1,9 @@
 """Exact-shape controls for read_at() in tools/node115_lu_rem.py.
 
-Importing the verifier is avoided: the test extracts the read_at()
-definition via AST.
+read_at() checks its image through the module's own helpers, so the whole
+module is loaded; its verifier runs only under __main__.
 """
-import ast
+import importlib.util
 import unittest
 from pathlib import Path
 
@@ -11,15 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_read_at():
-    source = (ROOT / 'tools' / 'node115_lu_rem.py').read_text(encoding='utf-8')
-    tree = ast.parse(source)
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef) and node.name == 'read_at':
-            namespace = {}
-            exec(compile(ast.Module(body=[node], type_ignores=[]),
-                         'node115_lu_rem.py', 'exec'), namespace)
-            return namespace['read_at']
-    raise AssertionError('read_at() not found')
+    spec = importlib.util.spec_from_file_location(
+        'node115_lu_rem', ROOT / 'tools' / 'node115_lu_rem.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.read_at
 
 
 class ReadAtExactTests(unittest.TestCase):

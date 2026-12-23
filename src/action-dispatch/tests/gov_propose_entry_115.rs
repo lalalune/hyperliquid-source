@@ -146,10 +146,11 @@ fn gov_propose_arm_agrees_with_interpreted_entry_handler() {
         if !row.create_ok {
             // The node row's creator stub returned 0x112; reproduce it with an existing identifier.
             assert!(matches!(
-                propose(&mut accounts, &context, &title, &desc),
+                propose(&mut accounts, &context, "existing", "unchanged"),
                 Ok(HandlerResult::ProposalCreated(_))
             ));
         }
+        let before = accounts.proposals.clone();
         let got = propose(&mut accounts, &context, &title, &desc);
         // The identifier words reach 0x421dc00 as (mode, +0x28, +8, 0) only when the state word is 1.
         assert_eq!(
@@ -185,8 +186,10 @@ fn gov_propose_arm_agrees_with_interpreted_entry_handler() {
                     Ok(HandlerResult::ProposalCreated(id))
                 };
                 assert_eq!(got, expected, "{}", row.name);
-                if let Ok(_) = got {
+                if got.is_ok() {
+                    assert_eq!(accounts.proposals.len(), before.len() + 1, "{}", row.name);
                     let p = &accounts.proposals[&id];
+                    assert!(p.votes.is_empty(), "{}", row.name);
                     assert_eq!(
                         (p.title.as_str(), p.description.as_str(), p.proposer),
                         (&*title, &*desc, USER)
@@ -194,6 +197,11 @@ fn gov_propose_arm_agrees_with_interpreted_entry_handler() {
                 }
             }
             other => panic!("{}: unexpected node reply {other:?}", row.name),
+        }
+        // 0x3c348b0 returns before the insert on every rejection, including
+        // a duplicate ID. Check the original record as well as the map size.
+        if got.is_err() {
+            assert_eq!(accounts.proposals, before, "{}", row.name);
         }
         rows += 1;
     }

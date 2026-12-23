@@ -1,0 +1,37 @@
+{
+ "id_prefix": "node115-spot-state-drop-",
+ "shard": "research/byte-windows/dep-rust-core-spot-state-drop.json",
+ "source_kind": "Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe struct, rustc 1.95.0",
+ "min_bytes": 10,
+ "symbol": "",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x2ac0ff0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the 0x5f0-byte spot clearinghouse state: a 0x360-byte market table, an IndexMap with 0x70-byte user buckets, eight ring-or-B-tree maps and a user set (layout stand-ins)",
+   "component": "risk",
+   "dependency": "rust-core"
+  },
+  "0x2ca4860": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the same 0x5f0-byte spot clearinghouse state, another codegen-unit copy (layout stand-ins)",
+   "component": "risk",
+   "dependency": "rust-core"
+  },
+  "0x2e011c0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the same 0x5f0-byte spot clearinghouse state, another codegen-unit copy (layout stand-ins)",
+   "component": "risk",
+   "dependency": "rust-core"
+  },
+  "0x4872980": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the 0x360-byte spot market table on its own, tree of the 0xa8-byte rows dropped as a by-value iterator (layout stand-ins)",
+   "component": "risk",
+   "dependency": "rust-core"
+  },
+  "0x5631ab0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the 0x360-byte spot market table on its own, tree of the 0xa8-byte rows dropped as a by-value iterator (layout stand-ins)",
+   "component": "risk",
+   "dependency": "rust-core"
+  }
+ },
+ "flip_step": 17
+}

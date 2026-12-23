@@ -134,3 +134,8 @@ python3 tools/byte_window_overlaps.py
 
 Runtime logs: [Offline results](offline.log). Neither linked driver nor
 captured executables were run.
+
+## Follow-up, 2026-12-23
+
+[cgu-placement](cgu-placement/README.md) (partial) reproduces the sizes of the three tokio list callees
+with a multi-unit build and localizes the remaining gap to codegen-unit placement of the receive chain.

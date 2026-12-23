@@ -85,3 +85,51 @@ the seven restored copies: present, records unchanged. Against step 6: lost 0x26
 gained 18 (among them StartFeeTrialAction 0x36ab130, TwapOrderAction 0x3c213c0, three Signature and ten collect_seq copies);
 many others changed source_offset or symbol. Neither the 13- nor the 14-layout result is the corrected record on this main:
 3f1130ee52 is the only change since 1994295e2c under the crate, the harness and their patched dependencies.
+
+ValidatorProfile text, 2026-12-23 (#3912). Same box, rustc 1.95.0 (59807616e 2026-04-14), cargo --offline --locked, main 56d919e15c.
+9. build_all()/search()/records() with the 14 layouts: r9base = main unchanged (3f1130ee52 form), r9a = types.rs ValidatorProfile
+   through format! with two ProfileAddress callbacks, r9c = r9a plus copying *self first. Against the restored record of 1994295e2c:
+   restored projection b2a7787cfc99f6b7 bodies 7b2b153fcbc756a1
+   r9base text 7cec0d73cfcc15a9d63a30303afac66a12c4adbe7c708942f3c7c3c9b0440e5b data 0512d8872985afa6bc2a93f1ef3b0c662212a000e284be6fba6465748a83958e equal to projection False
+     measure {"recorded_operands": 42641, "by_code": 2315, "functions": 4189, "bytes": 2266491, "raw_equal": 2052846, "checked_operands": 14722, "by_literals": 1760, "by_caller": 114}
+     lost 5 0x2631270 0x291bde0 0x291f850 0x45a7400 0x592e950
+     gained 18 0x220a740 0x220b550 0x2229af0 0x2dd30f0 0x36ab130 0x3c213c0 0x3c4baf0 0x3c4bfa0 0x41350c0 0x4181f60 0x4196220 0x46e1690 0x4d92800 0x52871c0 0x52af510 0x52e4550 0x52ee360 0x53d72b0
+     changed 62 fields ['refers', 'source_offset', 'symbol']
+   r9a text 19d6c9c0317f7943be320ad4a2f686b70edb999fe3c36de50afa3602e362ba50 data 0512d8872985afa6bc2a93f1ef3b0c662212a000e284be6fba6465748a83958e equal to projection False
+     measure {"recorded_operands": 42649, "by_code": 2315, "functions": 4190, "bytes": 2267259, "raw_equal": 2053594, "checked_operands": 14717, "by_literals": 1761, "by_caller": 114}
+     lost 3 0x2631270 0x291f850 0x36ab460
+     gained 17 0x220a740 0x220b550 0x2229af0 0x2dd30f0 0x36ab130 0x3c213c0 0x3c4baf0 0x3c4bfa0 0x41350c0 0x4181f60 0x4196220 0x46e1690 0x52871c0 0x52af510 0x52e4550 0x52ee360 0x53d72b0
+     changed 65 fields ['refers', 'source_offset', 'symbol']
+   r9c text 41b435df3a27308699276308afc12dec58ca97a31574a87313d40331a283ed3f data 0512d8872985afa6bc2a93f1ef3b0c662212a000e284be6fba6465748a83958e equal to projection False
+     measure {"recorded_operands": 42617, "by_code": 2315, "functions": 4188, "bytes": 2265361, "raw_equal": 2051818, "checked_operands": 14715, "by_literals": 1759, "by_caller": 114}
+     lost 5 0x2631270 0x291bde0 0x291f850 0x36ab460 0x592e950
+     gained 17 0x220a740 0x220b550 0x2229af0 0x2dd30f0 0x36ab130 0x3c213c0 0x3c4baf0 0x3c4bfa0 0x41350c0 0x4181f60 0x4196220 0x46e1690 0x52871c0 0x52af510 0x52e4550 0x52ee360 0x53d72b0
+     changed 65 fields ['refers', 'source_offset', 'symbol']
+   ValidatorProfile::serialize bodies of each build against #115 (mnemonic sequence ratio; r9base, r9a, r9c):
+   r9base/functions.pkl distinct ValidatorProfile::serialize bodies 23 sizes [333, 334, 336, 338, 344, 348, 362, 366, 404, 409, 420, 426, 431, 626, 634, 657, 665, 817, 834, 840, 842, 883, 1107]
+     0x57cb520 246 B 5 calls; closest 333 B 7 calls ratio 0.791 equal-bytes False
+     0x57cb780 279 B 5 calls; closest 366 B 7 calls ratio 0.818 equal-bytes False
+   r9a/functions.pkl distinct ValidatorProfile::serialize bodies 23 sizes [210, 212, 217, 223, 226, 240, 243, 285, 287, 301, 307, 309, 626, 634, 657, 665, 817, 834, 840, 842, 883, 1107]
+     0x57cb520 246 B 5 calls; closest 210 B 5 calls ratio 0.901 equal-bytes False
+     0x57cb780 279 B 5 calls; closest 243 B 5 calls ratio 0.916 equal-bytes False
+   r9c/functions.pkl distinct ValidatorProfile::serialize bodies 23 sizes [272, 274, 279, 285, 288, 302, 305, 347, 349, 363, 369, 371, 626, 634, 657, 665, 817, 834, 840, 842, 883, 1107]
+     0x57cb520 246 B 5 calls; closest 272 B 5 calls ratio 0.967 equal-bytes False
+     0x57cb780 279 B 5 calls; closest 305 B 5 calls ratio 0.972 equal-bytes False
+   registered windows resting on this packet bodies.bin (source or prior candidate) that a record does not give:
+   registered windows resting on RE-010 bodies 2584 1490965
+   restored record (1994295e2c) records 4176 missing 18 10022 [('0x23ffb20', (276, 'own')), ('0x25e2570', (780, 'own')), ('0x
+   r9base/records.json records 4189 missing 18 9495 [('0x23ffb20', (276, 'own')), ('0x25e2570', (780, 'own')), (
+   r9a/records.json records 4190 missing 17 8536 [('0x23ffb20', (276, 'own')), ('0x25e2570', (780, 'own')), ('0x
+   r9c/records.json records 4188 missing 19 10434 [('0x23ffb20', (276, 'own')), ('0x25e2570', (780, 'own')), ('0
+   require_current() with r9a and controls:
+   require_current(14-layout build with the ValidatorProfile change): accepted
+   control main without the change (3f1130ee52 form) rejected: build changes other records than SOURCE_CHANGES
+   control variant copying *self (r9c) rejected: build changes other records than SOURCE_CHANGES
+   control one record dropped (0x291bde0) rejected: build changes other records than SOURCE_CHANGES
+   control source_offset +1 in 0x592e950 rejected: build differs from the current-source result
+   control one appended body byte changed rejected: build differs from the current-source result
+   rebuild.py --build (14 layouts, real delta.json.gz) on the committed source:
+   current source {"recorded_operands": 42649, "by_code": 2315, "functions": 4190, "bytes": 2267259, "raw_equal": 2053594, "checked_operands": 14717, "by_literals": 1761, "by_caller": 114}
+   {"recorded_operands": 41660, "by_code": 2263, "functions": 4127, "bytes": 2214440, "raw_equal": 2004690, "checked_operands": 14669, "by_literals": 1753, "by_caller": 111}
+   restored
+   exit 0

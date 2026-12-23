@@ -55,7 +55,7 @@ SEQMAPS = ('collect_seq::<&indexmap::map::IndexMap<trading_state_encoders_one::U
 # hand-written #[inline] fn (rustc then emits a local copy in the serde_json unit). The derive gives a shared out-of-line
 # key serialize and an inlined element: 1851 bytes against 1864 in #115.
 ORACLE = 'collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::oracle_hip3::ReferenceOracleKey, '
-ORACLE_STARTS = 0x2533cd0, 0x503d570, 0x2546240, 0x258c8b0
+ORACLE_STARTS = 0x2533cd0, 0x503d570, 0x2546240, 0x258c8b0, 0x50495f0, 0x501b430
 ROK_OLD = '''#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ReferenceOracleKey {
     #[serde(rename = "s")]

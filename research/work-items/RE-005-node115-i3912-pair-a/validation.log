@@ -1,0 +1,42 @@
+RE-005-node115-i3912-pair-a #3912 action-wire, offline static Linux x86-64
+$ git rev-parse HEAD
+c46f43fc0e5afb0a7209083e0039c82aabd73194
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Linux 7.2.15-1-omarchy x86_64
+python 3.14.10 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU nm (GNU Binutils) 2.47
+d=research/work-items/RE-005-node115-i3912-pair-a
+w=work/i3912-pair-a
+$ bash "$d/build.sh" > "$w/build2.log" 2>&1
+08401839c30b97723e2afdc3da690d6aa2544df2e265d44d7f5c2a98edd7f86a  research/work-items/RE-010-alt-action-serializers/harness/Cargo.toml
+f544f36cb371c342d7497e5b2fc60853ed57ab357efdc737bf1ca45dafdffd87  research/work-items/RE-010-alt-action-serializers/harness/Cargo.lock
+f2b8cc0b97e30c49dbc58698fa22c14a7d56ea616cdb57b067835a59af49a75f  src/node-runtime/vendor/serde_json-1.0.154/src/ser.rs
+73b1b7fe87361c23f0972fb0be903bcb8e708a008a6c39b22c54b3a1252d8d02  research/work-items/RE-005-node115-i3912-pair-a/probe.rs
+306444ed7f37cecadf5bf429ccc6b77810405d9fcf8e9643acb7f8c914c96bc2  research/work-items/RE-005-node115-i3912-pair-a/variant.rs
+7f9de844bfeb1f73fa03f99a525bd315863ea709f3941f2d035f246809c53d9c  work/i3912-pair-a/a/src/ser.rs
+0000000000000000 0000000000000142 T alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle
+0000000000000000 0000000000000977 T serde_json::ser::write_text
+0000000000000000 0000000000000552 t serde_json::ser::format_escaped_str_contents
+7f9de844bfeb1f73fa03f99a525bd315863ea709f3941f2d035f246809c53d9c  work/i3912-pair-a/b/src/ser.rs
+0000000000000000 0000000000000142 T alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle
+0000000000000000 0000000000000977 T serde_json::ser::write_text
+0000000000000000 0000000000000552 t serde_json::ser::format_escaped_str_contents
+$ sha256sum "$w"/{a,b}/trailing_px.trail*cgu.1.rcgu.o
+4b25a49116236237174108044d66a1ab0abe359e29adb7a40d909f092467bc1a  work/i3912-pair-a/a/trailing_px.trailing_px.9471fbb368d6dd01-cgu.1.rcgu.o
+4b25a49116236237174108044d66a1ab0abe359e29adb7a40d909f092467bc1a  work/i3912-pair-a/b/trailing_px.trailing_px.9471fbb368d6dd01-cgu.1.rcgu.o
+$ bash -n "$d/build.sh"
+$ rustfmt +1.95.0 --edition 2021 --check "$d"/{probe,variant}.rs
+$ python3 -B "$d/verify.py" --builds | cmp - "$d/records.json"
+$ python3 -B "$d/verify.py" | cmp - "$d/records.json"
+PASS both comparisons, parent recheck, xrefs, sysroot pair, unwind, mutation and placement controls
+6c0b14d97794e0b40e614cf1664ab777b928962ceab8cb25abcfcd60d5dae2b6  research/work-items/RE-005-node115-i3912-pair-a/unit.hex
+ad191be5c68ed7c677b55fd26d8fa20e9c3d9a4dc25f8154f327e543057566c6  research/work-items/RE-005-node115-i3912-pair-a/records.json

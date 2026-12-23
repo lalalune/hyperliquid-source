@@ -326,5 +326,41 @@ class ImageOffsetGuard(unittest.TestCase):
                 img.offset(va)
 
 
+
+class Surrogate1015Test(unittest.TestCase):
+    def test_refuses_malformed_input_1015(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(T.EvidenceError, "load_image"):
+            T.load_image(T.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(T.EvidenceError, "load_image"):
+            T.load_image(T.BINARY, expected='\ud800')
+        with self.assertRaisesRegex(ValueError, "field_word"):
+            T.field_word('\ud800', b"")
+        with self.assertRaisesRegex(ValueError, "field_word"):
+            T.field_word('bool', '\ud800')
+        with self.assertRaisesRegex(ValueError, "field_word"):
+            T.field_word('bytes32', '\ud800')
+        with self.assertRaisesRegex(ValueError, "field_word"):
+            T.field_word('address', '\ud800')
+        with self.assertRaisesRegex(ValueError, "field_word"):
+            T.field_word('string', '\ud800')
+        with self.assertRaisesRegex(T.EvidenceError, "generate"):
+            T.generate(T.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(T.EvidenceError, "emit"):
+            T.emit(T.pathlib.Path('\ud800'), None, [], [], {}, [], [], [], None)
+        with self.assertRaisesRegex(T.EvidenceError, "main"):
+            T.main(['\ud800'])
+        with self.assertRaisesRegex(T.EvidenceError, "main"):
+            T.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(T.EvidenceError, "main"):
+            T.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            T.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        self.assertEqual(T.field_word('bool', 1), T.be32(1))
+        self.assertEqual(T.field_word('address', bytes(20)), bytes(32))
+        self.assertEqual(T.field_word('bytes32', bytes(32)), bytes(32))
 if __name__ == "__main__":
     unittest.main()

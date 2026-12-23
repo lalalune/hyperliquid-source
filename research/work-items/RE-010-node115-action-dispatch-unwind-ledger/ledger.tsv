@@ -2,6 +2,7 @@ start	end	bytes	id	status	source	open_reason
 0x1506710	0x1506834	292	node115-fp-action-dispatch-trailing_size_formatter-1506710	open	-	not-built
 0x15511c0	0x1551627	1127	node115-evm-action-product-15511c0	equal	RE-010-node115-evm-action-product	-
 0x231c580	0x231c6ac	300	node115-cancel-oid-conversion-231c580	equal	RE-010-node115-cancel-oid-conversion	-
+0x23810d0	0x23813c4	756	node115-l1map-keys-collect-23810d0	equal	collect.py:RE-002-node115-l1map-keys-collect	-
 0x23853b0	0x2385465	181	node115-fp-set-referrer-inner-23853b0	open	-	not-built
 0x2385470	0x238552a	186	node115-fp-action-dispatch-token_delegate-2385470	equal	collect.py:RE-010-node115-router-request-wrappers	-
 0x2385530	0x23856b7	391	node115-fp-action-dispatch-request-wrapper-start_fee_trial-direct-2385530	equal	collect.py:RE-010-node115-fee-trial-sub-account	-
@@ -256,10 +257,11 @@ start	end	bytes	id	status	source	open_reason
 0x4200710	0x42009c2	690	node115-fp-action-dispatch-special_address-4200710	equal	collect.py:RE-010-node115-special-addresses	-
 0x42009d0	0x4200a4e	126	node115-fp-action-dispatch-fixed_range-42009d0	equal	collect.py:RE-010-node115-fixed-range-42009d0	-
 0x4200a50	0x4200d89	825	node115-fp-action-dispatch-special_keys-4200a50	padding	collect.py:RE-010-node115-special-addresses	-
+0x420cba0	0x420cc39	153	node115-i3917-action-dispatch-error-vec-420cba0	open	-	no-record
 0x43632b0	0x43634f7	583	node115-action-dispatch-transfer-insert-43632b0	equal	collect.py:RE-010-node115-selection-collectors	-
 0x43be790	0x43bebf7	1127	node115-xcopy-43be790	equal	collect.py:RE-010-node115-evm-action-product	-
-0x44b6f90	0x44b7012	130	node115-i3912-agent-name-trim-44b6f90	open	-	no-record
-0x44daf80	0x44db1c4	580	node115-action-dispatch-hash32-parse-44daf80	open	-	no-record
+0x44b6f90	0x44b7012	130	node115-i3912-agent-name-trim-44b6f90	equal	collect.py:RE-010-i3912-agent-name-trim	-
+0x44daf80	0x44db1c4	580	node115-action-dispatch-hash32-parse-44daf80	equal	collect.py:RE-010-node115-action-dispatch-hash32-parse-44daf80	-
 0x44e4e10	0x44e4e31	33	node115-dcopy-44e4e10	equal	collect.py:RE-010-node115-dispatch-high-system-spot-send	-
 0x451e890	0x451e9af	287	node115-action-dispatch-transfer-set-451e890	padding	collect.py:RE-010-node115-transfer-handlers	-
 0x4553090	0x455326d	477	node115-upper-twin-4553090	equal	RE-002-node115-unwind-comparison	-
@@ -274,7 +276,7 @@ start	end	bytes	id	status	source	open_reason
 0x4dbfd70	0x4dbfe83	275	node115-reassess-rows-4dbfd70	equal	collect.py:RE-010-node115-reassess-rows	-
 0x4e0bee0	0x4e0bfee	270	node115-state-reply-fields-4e0bee0	equal	collect.py:RE-001-node115-state-reply-fields	-
 0x4e0c110	0x4e0c23f	303	node115-state-reply-fields-4e0c110	equal	collect.py:RE-001-node115-state-reply-fields	-
-0x4e0c590	0x4e0c7be	558	node115-i3925-p01-4e0c590	open	-	no-record
+0x4e0c590	0x4e0c7be	558	node115-i3925-p01-4e0c590	equal	collect.py:RE-001-i3925-p01-delayed-owned-data	-
 0x4e0c9c0	0x4e0caa8	232	node115-state-reply-fields-4e0c9c0	equal	collect.py:RE-001-node115-state-reply-fields	-
 0x4e0d7a0	0x4e0d8d0	304	node115-state-reply-fields-4e0d7a0	equal	collect.py:RE-010-i3924-delayed-action-rmp-serialize	-
 0x4e0db30	0x4e0dbf0	192	node115-state-reply-fields-4e0db30	equal	collect.py:RE-001-node115-state-reply-fields	-
@@ -740,3 +742,4 @@ start	end	bytes	id	status	source	open_reason
 0x5b2fa90	0x5b2fbcf	319	node115-cancel-oid-conversion-5b2fa90	equal	RE-010-node115-cancel-oid-conversion	-
 0x5b2fbd0	0x5b2fd12	322	node115-fp-action-dispatch-handler-batch_from_iter-recording-5b2fbd0	equal	collect.py:RE-010-node115-batch-and-link-handlers	-
 0x5b30980	0x5b30ac2	322	node115-fp-action-dispatch-handler-batch_from_iter-timed-5b30980	equal	collect.py:RE-010-node115-batch-and-link-handlers	-
+0x5b97c30	0x5b97f24	756	node115-l1map-keys-collect-5b97c30	equal	collect.py:RE-002-node115-l1map-keys-collect	-

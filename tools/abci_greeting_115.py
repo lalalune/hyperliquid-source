@@ -733,7 +733,11 @@ def _json_value(value, label='JSON value'):
     if value is None or type(value) is bool or type(value) is int:
         return value
     if type(value) is str:
-        require(all(ord(ch) >= 0x20 and ord(ch) != 0x7f for ch in value),
+        # Lone surrogates are not Unicode scalar values: json.dumps
+        # would re-emit them as \udXXX escapes that _strict_json then
+        # reads back, so a non-scalar string passed as canonical JSON.
+        require(all(ord(ch) >= 0x20 and ord(ch) != 0x7f
+                    and not 0xd800 <= ord(ch) <= 0xdfff for ch in value),
                 label + ' is not exact text')
         return value
     if type(value) is list:
@@ -741,7 +745,11 @@ def _json_value(value, label='JSON value'):
     if type(value) is dict:
         out = {}
         for key, item in value.items():
-            require(type(key) is str and len(key) > 0, label + ' key is not exact text')
+            require(type(key) is str and len(key) > 0
+                    and all(ord(ch) >= 0x20 and ord(ch) != 0x7f
+                            and not 0xd800 <= ord(ch) <= 0xdfff
+                            for ch in key),
+                    label + ' key is not exact text')
             out[key] = _json_value(item, label)
         return out
     raise ValueError(label + ' is not a strict JSON value')

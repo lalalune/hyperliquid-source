@@ -1,0 +1,49 @@
+# 0x5a35480 forwarder: codegen-unit placement (partial)
+
+Follow-up to the [forwarding study](../README.md), 2026-12-23. Linux x86-64 node #115,
+SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. This narrows the
+gap; it does not match 0x5a35480 and changes no window.
+
+## Observations (static, see [offline.log](offline.log))
+
+- 0x5a35480 is the `call_once` entry of a boxed 152-byte closure. Its vtable 0x64b8df8 has one rip-relative
+  `lea` in the loadable segments, at 0x5a79276 inside the consensus `in_msg forwarder` launcher 0x5a79040
+  ([RE-008 packet](../../RE-008-i3926-in-msg-launch-5a79040/README.md)). The body holds the inlined
+  `net_utils` channel code (Location `net_utils/src/channel.rs` 117:30 and 97:47) and tokio's
+  blocking receive.
+- Direct calls of 0x5a35480 (`inspect_probe.py --native`): `Rx::pop` 0x5818e00 twice, `Tx::push`
+  0x581b0c0 and 0x581b6b0 once each, plus park, waker and drop helpers. So in #115 the two sends and
+  the whole receive chain (`block_on`, `CachedParkThread::block_on`, `chan::Rx::recv`) are inlined,
+  while the list operations are out of line.
+
+## Probe
+
+[main.rs](main.rs) compiles the closure from the historical channel module shared with
+[blocking-recv](../../RE-012-i3911-b-blocking-recv/README.md) (inlinable `send`), boxes it as
+`Box<dyn FnOnce() + Send>`, borrows the captures in the body, and adds tokio-level users of
+`send`/`try_recv` for the same item types. [sweep.sh](sweep.sh) links it at several codegen-unit
+counts and [inspect_probe.py](inspect_probe.py) lists the closure body's callees and compares the
+probe's list instances with the #115 callees. Run from the repository root:
+`bash research/work-items/RE-012-i3911-b-forward/cgu-placement/sweep.sh`.
+
+| codegen units | closure body | out of line in the closure path | list push/pop instances |
+| --- | --- | --- | --- |
+| 1 | 3,396 B | tokio `UnboundedSender::send` (pop inlined twice) | none of #115 size |
+| 2 | 693 B | `block_on`, `chan::Tx::send` | none of #115 size |
+| 3, 4 | 686 B, 888 B | `block_on`; push called directly | 488 / 517 / 510 B |
+| 5 | 1,111 B | `CachedParkThread::block_on`; push called directly | 488 / 517 / 510 B |
+| 8, 16 | 670 B, 324 B | receive and sends outside the shim | 488 / 517 / 510 B |
+
+With three or more units the probe's `Tx::push` and `Rx::pop` instances have exactly the #115 sizes
+of 0x581b0c0 (488 B, 467 raw-equal), 0x581b6b0 (517 B, 496 raw-equal) and 0x5818e00 (510 B, 501
+raw-equal). Those three windows are already registered by other packets; no credit is claimed here.
+Whether the remaining 21, 21 and 9 bytes are only relocation fields was not checked.
+
+## Inference and open question
+
+The item layouts of the probe (64-byte message, 16-byte delivery) agree with #115, and the consensus
+crate that holds the closure is built with more than one codegen unit. No tested count gives the #115
+partition: list operations in another unit, but `block_on`, `CachedParkThread::block_on` and
+`chan::Rx::recv` in the closure's unit. That placement depends on the consensus crate's other modules,
+which are not reconstructed. Untried: moving the closure into a module sized like the consensus
+`in_msg` module, or a CGU merge simulation (`RE-012-node115-tcp-write-polls/cgusim.py`).

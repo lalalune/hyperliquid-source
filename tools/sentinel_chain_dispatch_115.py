@@ -50,7 +50,7 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a vtable slot field at native qword width."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -75,8 +75,7 @@ def run_sentinel(receiver, slot_offset):
     eight all match their predecessor.
     """
     if type(slot_offset) is not int:
-        raise ValueError("slot_offset must be an exact integer: %r"
-                         % (slot_offset,))
+        raise ValueError("slot_offset must be an exact integer")
     sentinel = SENTINELS[slot_offset]
     # Nodes are the documented plain dicts: a dict subclass can
     # answer "next"/"slot_id"/"handler" differently from what it

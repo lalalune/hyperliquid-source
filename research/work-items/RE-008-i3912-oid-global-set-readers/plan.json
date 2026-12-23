@@ -1,0 +1,17 @@
+{
+ "prefix": "node115-aw-oid-global-set-",
+ "records": [
+  {"type": "ModifyAction", "build": "wires3", "component": "action-wire", "starts": ["0x2033b60"]},
+  {"type": "ModifyWire", "build": "wires3", "component": "orderbook", "starts": ["0x20dd8c0"]},
+  {"type": "OidOrCloid", "build": "wires3", "component": "action-wire", "starts": ["0x269f3b0"]},
+  {"type": "SetGlobalAction", "build": "actions8", "component": "action-wire", "starts": ["0x2076110", "0x2095900"]},
+  {"type": "SetGlobalAction", "build": "actions16", "component": "action-wire", "starts": ["0x3a30950", "0x56cfd70"]},
+  {"type": "SignValidatorSetUpdateAction", "build": "actions8", "component": "action-wire", "starts": ["0x201d130", "0x3a95460", "0x56e71a0"]},
+  {"type": "VoteEthFinalizedValidatorSetUpdateAction", "build": "actions8", "component": "action-wire", "starts": ["0x210afd0", "0x39c88e0", "0x56c4d20"]},
+  {"type": "ValidatorProfile", "build": "actions8", "component": "action-wire", "starts": ["0x51d4100"]},
+  {"type": "MultiSigPayload", "build": "multi4", "component": "action-wire", "starts": ["0x20bc850"], "also": ["deserialize_struct"]},
+  {"type": "OutcomeDeployOperation", "build": "actions8", "component": "action-wire", "starts": ["0x23108c0"]},
+  {"type": "MissingFieldDeserializer", "build": "actions8", "component": "action-wire", "starts": ["0x4d3f8c0"]},
+  {"type": "LiquidateRequest", "build": "actions8", "component": "action-wire", "starts": ["0x3b627f0", "0x3b62920"]}
+ ]
+}

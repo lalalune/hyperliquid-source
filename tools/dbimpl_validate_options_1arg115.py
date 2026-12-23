@@ -420,11 +420,44 @@ def default_db_options():
     }
 
 
+_BOOL_FIELDS = ("allow_mmap_reads", "use_direct_reads",
+                "allow_mmap_writes",
+                "use_direct_io_for_flush_and_compaction",
+                "unordered_write", "allow_concurrent_memtable_write",
+                "enable_pipelined_write", "atomic_flush",
+                "best_efforts_recovery")
+_U64_FIELDS = ("keep_log_file_num", "writable_file_max_buffer_size")
+
+
+def _require_db_options(db_options):
+    """Refuse values with no native DBOptions representation.
+
+    The FDE reads bool bytes and u64 qwords (FIELDS): a Python int
+    such as 2**64 for keep_log_file_num would wrap to the qword 0
+    that check 4 rejects, True/-1 are not u64 field values, 1/"yes"
+    are not bool bytes, and a str/tuple db_paths is not the vector
+    whose byte size check 1 measures. Exact types only, so bool and
+    int/str/dict/list subclasses (including lying ones) are refused
+    rather than read through overridden accessors."""
+    if type(db_options) is not dict:
+        raise TypeError("db_options must be an exact dict")
+    if type(db_options.get("db_paths")) is not list:
+        raise TypeError("db_paths must be an exact list")
+    for name in _BOOL_FIELDS:
+        if type(db_options.get(name)) is not bool:
+            raise TypeError("%s must be an exact bool" % name)
+    for name in _U64_FIELDS:
+        value = db_options.get(name)
+        if type(value) is not int or not 0 <= value <= 0xFFFFFFFFFFFFFFFF:
+            raise TypeError("%s must be an exact u64 int" % name)
+
+
 def _failing_check(db_options):
     """The first failing check number (1-9), or 0 when all pass.
     Follows the binary's control flow exactly, including the two
     entries into check 7 and the two entries into check 8."""
     _require_fields('DB_PATHS_BYTE_LIMIT', 'DB_PATH_SIZE')
+    _require_db_options(db_options)
     db_paths_bytes = len(db_options["db_paths"]) * DB_PATH_SIZE
     if db_paths_bytes > DB_PATHS_BYTE_LIMIT:
         return 1
@@ -469,6 +502,11 @@ def validate_options(db_options, canary_ok=True, alloc_ok=True,
     the epilogue, so the throw is not masked by a canary failure.
     Returns the resulting Status."""
     _require_fields('CHECKS', 'CODE', 'StackCheckFailed', 'Status', '_failing_check', 'status_ctor')
+    if type(canary_ok) is not bool or type(alloc_ok) is not bool:
+        raise TypeError("canary_ok/alloc_ok must be exact bools")
+    if fail_ctor_at is not None and (type(fail_ctor_at) is not int
+                                     or not 1 <= fail_ctor_at <= 9):
+        raise TypeError("fail_ctor_at must be None or an exact int 1-9")
     check = _failing_check(db_options)
     if check == 0:
         result = Status.ok()

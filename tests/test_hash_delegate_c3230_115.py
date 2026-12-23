@@ -19,6 +19,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
 from hash_delegate_c3230_115 import SECRET, hash_delegate  # noqa: E402
+import hash_delegate_c3230_115 as m  # noqa: E402
 
 
 def _payload(kind, n):
@@ -192,6 +193,21 @@ def _run_all():
     print("%d tests passed" % len(tests))
     return 0
 
+
+
+def test_deleted_module_fields_refused():
+    cases = [('MASK', lambda: m._fold(1, 2)), ('SECRET', lambda: m._mix16(bytes(16), 0, 0, 0)), ('PRIME_MIX', lambda: m._avalanche(1)), ('_rd64', lambda: m._mix16(bytes(16), 0, 0, 0)), ('_exact', lambda: m.hash_delegate(bytes(129), 0))]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            call()
+        except ValueError as exc:
+            assert "missing field" in str(exc)
+        else:
+            raise AssertionError("deleted field accepted: %r" % (field,))
+        finally:
+            setattr(m, field, saved)
 
 if __name__ == "__main__":
     sys.exit(_run_all())

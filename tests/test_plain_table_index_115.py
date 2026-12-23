@@ -317,17 +317,19 @@ def test_histogram_to_string_exact():
         + "#" * 7 + "\n")
 
 
-def test_histogram_percentile_exact_boundary_skips_empty_bucket():
+def test_histogram_percentile_exact_boundary_stops_at_jae():
     # Records 0 and 5: P50 threshold is exactly 1.0, the cumulative
-    # count at bucket 0. The binary walks while running <= threshold,
-    # so it passes bucket 0 and the empty bucket 1 and lands in
-    # bucket 2, where the fraction is 0: the value is bucket 2's
-    # lower boundary (2), not bucket 0's upper edge (1).
+    # count at bucket 0. 0x606b2a9..0x606b2ad tests comisd %xmm0,%xmm1
+    # followed by jae 0x606b2fd (jump when running >= threshold, CF=0),
+    # and the high-bit path 0x606b2fb loops only on jb (running < threshold).
+    # Bucket 0 ([0, 1]) reaches running == 1 == threshold, so the binary
+    # stops at bucket 0 and interpolates to its upper edge (1.0), matching
+    # tools/histogram_stats_115.py.
     boundaries = [1, 2, 10]
     hist = Histogram(boundaries)
     hist.record(0)
     hist.record(5)
-    assert hist.percentile(50.0) == pytest.approx(2.0)
+    assert hist.percentile(50.0) == pytest.approx(1.0)
 
 
 def test_histogram_percentile_past_last_returns_max():
@@ -404,6 +406,7 @@ def test_entry_fields_must_be_u32_values():
 
 def _small_index(**kwargs):
     boundaries = load_boundaries(BOUNDARIES_PATH)
+    kwargs.setdefault("sample_interval", 16)
     return PlainTableIndex(boundaries, entries_per_chunk=4, **kwargs)
 
 
@@ -451,6 +454,44 @@ def test_record_key_sample_interval_reappends():
     assert idx.store.total() == 2
     assert [e.arg4 for e in idx.store.entries()] == [10, 12]
     assert idx.store.entries()[1].hash == rocksdb_hash(b"a", 397)
+
+
+def test_record_key_sample_interval_zero_reappends_every_duplicate():
+    # 0x6198a36..0x6198a45: test %rcx,%rcx; je 0x6198a45 -> movb $0x1,0x759(%rbx).
+    # When sample_interval (owner+0x768) is 0, the counter path jumps directly
+    # to setting flag_759 = 1 on every call, so every duplicate key re-appends.
+    idx = _small_index(sample_interval=0)
+    idx.record_key(b"a", 10)
+    assert idx.flag_759 is True
+    idx.record_key(b"a", 11)
+    idx.record_key(b"a", 12)
+    assert idx.total_keys == 1
+    assert idx.run_length == 3
+    assert idx.store.total() == 3
+    assert [e.arg4 for e in idx.store.entries()] == [10, 11, 12]
+    assert [e.hash for e in idx.store.entries()] == [rocksdb_hash(b"a", 397)] * 3
+
+
+def test_counter_wraparound_native_widths():
+    # Histogram.record wraps buckets[i] and count at u64 (0x606b130: add $0x1).
+    hist = Histogram([1, 2, 10])
+    hist.buckets[0] = (1 << 64) - 1
+    hist.count = (1 << 64) - 1
+    hist.record(0)
+    assert hist.buckets[0] == 0
+    assert hist.count == 0
+    # PlainTableIndex total_keys (+0x75c) and run_length (+0x760) wrap at u32.
+    idx = _small_index(sample_interval=16)
+    idx.total_keys = 0xFFFFFFFF
+    idx.record_key(b"a", 1)
+    assert idx.total_keys == 0
+    idx.run_length = 0xFFFFFFFF
+    idx.record_key(b"a", 2)
+    assert idx.run_length == 0
+    idx.bucket_gate = 1
+    idx.ratio = 1.0
+    idx.total_keys = 0xFFFFFFFF
+    assert idx.compute_bucket_count() == 0
 
 
 def test_record_key_flag_758_direct_path():

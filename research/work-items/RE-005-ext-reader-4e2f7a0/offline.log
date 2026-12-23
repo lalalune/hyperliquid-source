@@ -1,0 +1,27 @@
+RE-005 #3912 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+caller 0x47aaa80 0x47aac8f e80c4b6800
+switch 0x917708 {'offsets': [303, 303, 105, 105, 105, 318, 318], 'target_hex': 'c7815104c7815104018151040181510401815104d6815104d6815104'}
+0x4e2f7a0 0x4e2f943 419 bytes 385 raw 379 fixed 10 fields
+66 0x47d01f0 _ZN108_$LT$$RF$mut$u20$rmp_serde..decode..ExtDeserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any 291 291 True
+187 0x47d01f0 _ZN108_$LT$$RF$mut$u20$rmp_serde..decode..ExtDeserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any 291 291 True
+225 0x4e333d0 unlikely._ZN166_$LT$$LT$alt_action_harness..FixedBytes$LT$_$GT$$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq6length 20 168 False
+290 0x917708 table None None None
+309 0x4e509c0 _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$ 173 209 False
+341 0x64df4a0 _rjem_sdallocx None None None
+357 0x4e333d0 unlikely._ZN166_$LT$$LT$alt_action_harness..FixedBytes$LT$_$GT$$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..FixedVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq6length 20 168 False
+401 0x4e4dcb0 _ZN4core3ptr106drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$u8$GT$$C$rmp_serde..decode..Error$GT$$GT$ 56 56 True
+409 0x63f0a50 _Unwind_Resume None None None
+415 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 20 True
+independent witness node115-i3929-ruser-4e333d0 168 d5a1dbe127319e20a0aa6f3995a954a8515f7a8ceb5c78b9694e0bcafeab2f8d
+independent witness node115-w20-unattributed-b-4e509c0 209 9997ab936eef41fc354a9b5b14decf58d8e32ea1c9e4a2f536f92adc5f1bfc23
+independent witness node115-rmp-error-4e4dcb0 56 783350009f6c0ed33aaa74370866c435a2d44fe610f994ee3b34494a5556dc13
+independent witness node115-native-w3-tls-0320 165 714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61
+independent witness node115-std-1680cab 20 7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7
+Nested operands checked 12
+12 equal CFI rows
+LSDA at 0x37c66c: 5 call sites equal; whole LSDA 40 bytes raw-equal (ff9b21011c00d8010000d8010d880300e501a60100008b030a9d030195030e00007f000000000000)
+Two builds agree. Per-byte flips in text and switch and both length mutations rejected.
+Control 416 c31f0519cc59972124800516a19b831d23512b360fb86ea5a9bb1bd1be457164
+Control 408 9f4e7471cce5b9ee5ce589b332d629524e23aa361acb0eacac546e0eb9f8cd52
+bodies.bin 579327938a28e4d8cfdc5ea63a95493a5c441b96bd769d5b3b304c52db74180a
+census.json 64f6a5548fe87b5533c3cd1f1c524794bad908e8792fb114ee31a575a47f4e13

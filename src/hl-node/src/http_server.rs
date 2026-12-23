@@ -15,7 +15,7 @@ mod rpc_params;
 
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
@@ -41,7 +41,7 @@ use info_api::response::extended::{
 };
 use info_api::response::spot_meta::SpotMetadata;
 use info_api::response::vault_summaries::{
-    creation_cutoff, select_vault_summaries, write_vault_summaries,
+    VaultSummary, creation_cutoff, select_vault_summaries, write_vault_summaries,
 };
 use info_api::router::{
     HANDLE_REQUEST_RATE_LIMITER, HTTP_STATUS_INTERNAL_ERROR, HTTP_STATUS_TOO_MANY_REQUESTS,
@@ -65,6 +65,60 @@ const TEXT: &str = "text/plain; charset=utf-8";
 const MAX_HTTP_HEAD_BYTES: usize = 32 * 1024;
 /// Time allowed for a client to deliver a whole request.
 const REQUEST_DEADLINE: Duration = Duration::from_secs(5);
+/// Bounded write timeout when rejecting an over-capacity client with 503 on the accept thread.
+const BUSY_WRITE_TIMEOUT: Duration = Duration::from_millis(100);
+
+/// Lock-free RAII connection slot tracker enforcing `MAX_CONNECTIONS`.
+struct ConnectionTracker {
+    active: Arc<AtomicUsize>,
+    limit: usize,
+}
+
+/// Releases one connection slot on normal exit, I/O error, timeout, or worker panic.
+struct ConnectionSlotGuard {
+    active: Arc<AtomicUsize>,
+}
+
+impl Drop for ConnectionSlotGuard {
+    fn drop(&mut self) {
+        self.active.fetch_sub(1, Ordering::AcqRel);
+    }
+}
+
+impl ConnectionTracker {
+    fn new(limit: usize) -> Self {
+        Self {
+            active: Arc::new(AtomicUsize::new(0)),
+            limit,
+        }
+    }
+
+    fn counter(&self) -> Arc<AtomicUsize> {
+        Arc::clone(&self.active)
+    }
+
+    fn try_acquire(&self) -> Option<ConnectionSlotGuard> {
+        let mut current = self.active.load(Ordering::Acquire);
+        loop {
+            if current >= self.limit {
+                return None;
+            }
+            match self.active.compare_exchange_weak(
+                current,
+                current + 1,
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            ) {
+                Ok(_) => {
+                    return Some(ConnectionSlotGuard {
+                        active: Arc::clone(&self.active),
+                    });
+                }
+                Err(observed) => current = observed,
+            }
+        }
+    }
+}
 
 #[derive(Clone, Copy, Debug)]
 pub struct HttpServerConfig {
@@ -86,14 +140,71 @@ struct ServerState {
     evm_router: MethodRouter<&'static str>,
     evm_limiter: Mutex<ExpensiveCallLimiter>,
     info_limiter: Mutex<InfoRequestRateLimiter>,
+    vault_summaries: VaultSummaries,
     started_at: Instant,
     shutdown: Arc<AtomicBool>,
+}
+
+/// The vault-summary cache of the #115 info handler (`C` at +0x708 of its
+/// state) and the wall clock its creation filter reads.
+/// See RE-012-i11361-vault-summaries.
+struct VaultSummaries {
+    /// A build this engine cannot make keeps the vault count it was tried at.
+    cache: Mutex<Result<Vec<VaultSummary>, (usize, &'static str)>>,
+    now_ms: fn() -> u64,
+}
+
+impl VaultSummaries {
+    /// #115 builds the cache at startup (`0x2504af0`, called at `0x2aed998` and
+    /// `0x2cb8fb8`) from a complete `compute_small_vault_summaries`.
+    fn new(engine: &NodeEngine, now_ms: fn() -> u64) -> Self {
+        Self { cache: Mutex::new(build_vault_summaries(engine)), now_ms }
+    }
+
+    /// The `vaultSummaries` reply (`0x2969340`). Only a vault count that differs
+    /// from the cached record count rebuilds the records (`0x29694b4`), so `tvl`
+    /// and the other fields can be older than the state, as in #115.
+    fn reply(&self, engine: &NodeEngine, leader: Option<&[u8; 20]>) -> Result<String, &'static str> {
+        let mut cache = self.cache.lock().expect("vault summary cache lock");
+        let cached = match &*cache {
+            Ok(records) => records.len(),
+            Err((count, _)) => *count,
+        };
+        if cached != engine.vault_count() {
+            *cache = build_vault_summaries(engine);
+        }
+        let records = cache.as_ref().map_err(|(_, reason)| *reason)?;
+        // `0x294ef80`: a leader selects by leader alone; otherwise the creation
+        // time must reach the wall clock less 7,200,000 ms (`0x29696c8`).
+        let rows = select_vault_summaries(records, leader, creation_cutoff((self.now_ms)()));
+        let mut out = Vec::new();
+        write_vault_summaries(&mut out, &rows).expect("writing to memory");
+        Ok(String::from_utf8(out).expect("the writer emits UTF-8"))
+    }
+}
+
+/// The startup build of an engine without vaults.
+#[cfg(test)]
+impl Default for VaultSummaries {
+    fn default() -> Self {
+        Self { cache: Mutex::new(Ok(Vec::new())), now_ms: wall_clock_ms }
+    }
+}
+
+fn build_vault_summaries(engine: &NodeEngine) -> Result<Vec<VaultSummary>, (usize, &'static str)> {
+    engine.vault_summaries().map_err(|reason| (engine.vault_count(), reason))
+}
+
+/// `Utc::now` through `unix_millis`, as the handler reads it (`0x2969618..0x29696d3`).
+fn wall_clock_ms() -> u64 {
+    node115_base::time::unix_millis(&node115_base::time::utc_now())
 }
 
 /// Running pure-std localhost HTTP server with clean cooperative shutdown.
 pub struct LocalHttpServer {
     local_addr: SocketAddr,
     shutdown: Arc<AtomicBool>,
+    active_connections: Arc<AtomicUsize>,
     handle: Option<JoinHandle<()>>,
 }
 
@@ -101,6 +212,15 @@ impl LocalHttpServer {
     pub fn start(
         engine: Arc<RwLock<NodeEngine>>,
         cfg: HttpServerConfig,
+    ) -> io::Result<Self> {
+        Self::start_with_clock(engine, cfg, wall_clock_ms)
+    }
+
+    /// `start` with another wall clock for the vault summaries.
+    pub(crate) fn start_with_clock(
+        engine: Arc<RwLock<NodeEngine>>,
+        cfg: HttpServerConfig,
+        now_ms: fn() -> u64,
     ) -> io::Result<Self> {
         let listener = TcpListener::bind(cfg.bind_addr)?;
         listener.set_nonblocking(true)?;
@@ -116,8 +236,10 @@ impl LocalHttpServer {
         let _ = evm_router.register(EVM_RPC_WRITE_FORWARD_METHOD, EVM_RPC_WRITE_FORWARD_METHOD);
 
         let shutdown = Arc::new(AtomicBool::new(false));
+        let vault_summaries = VaultSummaries::new(&engine.read().expect("engine read lock"), now_ms);
         let state = Arc::new(ServerState {
             engine,
+            vault_summaries,
             serve_info: cfg.serve_info,
             serve_evm_rpc: cfg.serve_evm_rpc,
             evm_router,
@@ -127,6 +249,8 @@ impl LocalHttpServer {
             shutdown: Arc::clone(&shutdown),
         });
         let stop_flag = Arc::clone(&shutdown);
+        let tracker = ConnectionTracker::new(MAX_CONNECTIONS);
+        let active_connections = tracker.counter();
 
         let handle = thread::spawn(move || {
             let mut workers: Vec<JoinHandle<()>> = Vec::new();
@@ -137,17 +261,21 @@ impl LocalHttpServer {
                     continue;
                 };
                 let _ = stream.set_nonblocking(false);
-                let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
                 workers.retain(|worker| !worker.is_finished());
-                if workers.len() >= MAX_CONNECTIONS {
+                let Some(slot) = tracker.try_acquire() else {
+                    let _ = stream.set_write_timeout(Some(BUSY_WRITE_TIMEOUT));
                     let _ = write_response(&mut stream, &HttpError::Busy.response(), JSON);
                     continue;
-                }
+                };
+                let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
                 let state = Arc::clone(&state);
                 let stop = Arc::clone(&stop_flag);
-                workers.push(thread::spawn(move || {
+                if let Ok(worker) = thread::Builder::new().spawn(move || {
+                    let _slot = slot;
                     let _ = handle_connection(&mut stream, peer_addr.ip(), &state, &stop);
-                }));
+                }) {
+                    workers.push(worker);
+                }
             }
             // Requests that already arrived still get their reply.
             for worker in workers {
@@ -158,12 +286,18 @@ impl LocalHttpServer {
         Ok(Self {
             local_addr,
             shutdown,
+            active_connections,
             handle: Some(handle),
         })
     }
 
     pub fn local_addr(&self) -> SocketAddr {
         self.local_addr
+    }
+
+    /// Number of active HTTP connection slots currently held by worker threads.
+    pub fn active_connections(&self) -> usize {
+        self.active_connections.load(Ordering::Acquire)
     }
 
     pub fn stop(mut self) {
@@ -285,8 +419,12 @@ fn read_more(
             }
             Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
             Err(e) if matches!(e.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => {
-                if buf.is_empty() && stop.load(Ordering::Relaxed) {
-                    return Err(HttpError::Closed);
+                if stop.load(Ordering::Relaxed) {
+                    return Err(if buf.is_empty() {
+                        HttpError::Closed
+                    } else {
+                        HttpError::Timeout
+                    });
                 }
             }
             Err(_) => return Err(HttpError::Closed),
@@ -436,7 +574,7 @@ fn dispatch_request(
                 ),
             ));
         }
-        return Ok(handle_info_request(&request, user_ip.ip(), &state.engine));
+        return Ok(handle_info_request(&request, user_ip.ip(), &state.engine, &state.vault_summaries));
     }
 
     if method == "POST" && (path == "/evm" || path == "/") {
@@ -493,6 +631,7 @@ fn handle_info_request(
     request: &InfoRequest,
     peer_ip: IpAddr,
     engine: &Arc<RwLock<NodeEngine>>,
+    vault_summaries: &VaultSummaries,
 ) -> (u16, &'static str, String) {
     let kind = request.kind();
     // Only a local client gets a file. Others get the reply of a written one (`0x2976aaf`).
@@ -635,24 +774,14 @@ fn handle_info_request(
         InfoRequest::LeadingVaults { user: User(user) } => {
             serde_json::to_string(&eng.leading_vaults(user)).expect("vault rows serialize to memory")
         }
-        // Fresh vault summaries matching #115's record builder, filter, cutoff and
-        // JSON writer (`0x2ed78c0`, `0x294ef80`, `0x29696c8`, `0x2eb9880`).
-        // Unpriceable vaults or missing metadata fail closed rather than using a stale cache.
+        // The #115 cache (`0x2969340`) over the record builder `0x2ed78c0`, the
+        // filter `0x294ef80` and the writer `0x2eb9880`. A build this engine
+        // cannot price is refused. See RE-012-i11361-vault-summaries.
         InfoRequest::VaultSummaries { leader } => {
-            let summaries = match eng.vault_summaries() {
-                Ok(rows) => rows,
+            match vault_summaries.reply(&eng, leader.as_ref().map(|User(address)| address)) {
+                Ok(json) => json,
                 Err(reason) => return unanswered(wire_name, reason),
-            };
-            let now_ms = node115_base::time::unix_millis(&node115_base::time::utc_now());
-            let cutoff = creation_cutoff(now_ms);
-            let selected = select_vault_summaries(
-                &summaries,
-                leader.as_ref().map(|User(address)| address),
-                cutoff,
-            );
-            let mut out = Vec::new();
-            write_vault_summaries(&mut out, &selected).expect("writing to memory");
-            String::from_utf8(out).expect("the writer emits UTF-8")
+            }
         }
         // Localhost was verified above (`0x2976aaf`). #115 checks `outPath.len() <= 100`
         // next (`0x29739f3`, error tag 344 -> HTTP 500) before invoking `save_l4_snapshots`
@@ -884,7 +1013,10 @@ struct PermitGuard<'a> {
 
 impl Drop for PermitGuard<'_> {
     fn drop(&mut self) {
-        self.limiter.lock().expect("limiter lock").release(self.selector);
+        self.limiter
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
+            .release(self.selector);
     }
 }
 
@@ -1360,6 +1492,7 @@ mod tests {
             router.register(method, method).unwrap();
         }
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
@@ -1402,6 +1535,7 @@ mod tests {
             router.register(method, method).unwrap();
         }
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
@@ -1565,6 +1699,7 @@ mod tests {
         let mut router = MethodRouter::new();
         router.register("eth_getLogs", "eth_getLogs").unwrap();
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
@@ -1822,6 +1957,7 @@ mod tests {
         }
         let _ = router.register(EVM_RPC_WRITE_FORWARD_METHOD, EVM_RPC_WRITE_FORWARD_METHOD);
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(4, 4, 5.0, 5.0)),
@@ -1941,6 +2077,7 @@ mod spot_meta_tests {
             &InfoRequest::SpotMeta { include_debug_details: false },
             IpAddr::V4(std::net::Ipv4Addr::LOCALHOST),
             &engine,
+            &VaultSummaries::default(),
         );
         drop(engine);
         std::fs::remove_dir_all(dir).unwrap();
@@ -1957,6 +2094,7 @@ mod spot_meta_tests {
             NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
         ));
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine,
             serve_info: true,
             serve_evm_rpc: false,
@@ -2001,6 +2139,7 @@ mod spot_meta_tests {
             NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
         ));
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine,
             serve_info: true,
             serve_evm_rpc: false,
@@ -2083,6 +2222,86 @@ mod spot_meta_tests {
         let _ = stream.read_to_string(&mut resp);
         assert!(resp.starts_with("HTTP/1.1 431"), "expected 431, got: {resp}");
         drop(server);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn connection_tracker_releases_slots_on_drop_and_worker_panic() {
+        let tracker = ConnectionTracker::new(2);
+        let counter = tracker.counter();
+        assert_eq!(counter.load(Ordering::Acquire), 0);
+
+        let g1 = tracker.try_acquire().expect("slot 1");
+        let g2 = tracker.try_acquire().expect("slot 2");
+        assert_eq!(counter.load(Ordering::Acquire), 2);
+        assert!(tracker.try_acquire().is_none(), "must reject at capacity");
+
+        // Drop one normally -> capacity immediately returns.
+        drop(g1);
+        assert_eq!(counter.load(Ordering::Acquire), 1);
+
+        // Move a slot guard into a panicking thread -> Drop must still release it on unwind.
+        let g3 = tracker.try_acquire().expect("slot 3");
+        assert_eq!(counter.load(Ordering::Acquire), 2);
+        let panicked = thread::spawn(move || {
+            let _held = g3;
+            panic!("simulated worker panic while holding connection slot");
+        })
+        .join();
+        assert!(panicked.is_err());
+        assert_eq!(counter.load(Ordering::Acquire), 1);
+
+        drop(g2);
+        assert_eq!(counter.load(Ordering::Acquire), 0);
+        // Full capacity is reusable.
+        let _a = tracker.try_acquire().expect("reacquire 1");
+        let _b = tracker.try_acquire().expect("reacquire 2");
+        assert!(tracker.try_acquire().is_none());
+    }
+
+    #[test]
+    fn shutdown_does_not_wait_full_deadline_for_stalled_slowloris_client() {
+        let dir = std::env::temp_dir().join(format!(
+            "hl-node-slowloris-stop-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+        let engine = Arc::new(RwLock::new(
+            NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
+        ));
+        let server = LocalHttpServer::start(
+            engine,
+            HttpServerConfig {
+                bind_addr: SocketAddr::from(([127, 0, 0, 1], 0)),
+                serve_info: true,
+                serve_evm_rpc: false,
+            },
+        )
+        .unwrap();
+        let addr = server.local_addr();
+        let mut slow = TcpStream::connect(addr).unwrap();
+        slow.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+        slow.write_all(b"POST /info HTTP/1.1\r\nHost: localhost\r\n")
+            .unwrap();
+        // Wait until worker has accepted and taken the slot.
+        let deadline = Instant::now() + Duration::from_secs(1);
+        while server.active_connections() == 0 && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(server.active_connections(), 1);
+
+        let t0 = Instant::now();
+        server.stop();
+        assert!(
+            t0.elapsed() < Duration::from_secs(2),
+            "shutdown stalled on slowloris client: {:?}",
+            t0.elapsed()
+        );
+
+        let mut resp = String::new();
+        let _ = slow.read_to_string(&mut resp);
+        assert!(resp.starts_with("HTTP/1.1 408"), "expected 408 on stalled shutdown, got: {resp:?}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

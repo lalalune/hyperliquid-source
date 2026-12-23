@@ -205,12 +205,18 @@ def trunc_div(n, d):
     return -q if (n < 0) != (d < 0) else q
 
 
+INTFMT_MAXLEN = 0x13  # 19-byte stack buffer at rsp+0x10 (18 payload bytes + NUL)
+
+
 def int_format(n):
     """The integer formatter 0x61d0940: "%li" / "%liK" / "%liM" / "%liG".
 
     The thresholds compare |n|; the INT64_MIN quirk is reproduced: its
     absolute value stays INT64_MIN (negative), which is <= 9999 signed,
-    so it takes the plain "%li" path.
+    so it takes the plain "%li" path. At 0x61d09c9..0x61d09e1 the binary
+    formats into a 0x13-byte (19-byte) stack buffer via __snprintf_chk,
+    truncating 20-byte INT64_MIN ("-9223372036854775808") to 18 bytes
+    ("-92233720368547758").
     """
     # The formatter argument is a signed 64-bit long.
     n = _exact(n, "integer value")
@@ -218,12 +224,14 @@ def int_format(n):
         n -= 1 << 64
     a = n if n >= 0 else (-n if n != INT64_MIN else INT64_MIN)
     if a <= 9999:
-        return "%d" % n
-    if a <= 9999999:
-        return "%dK" % trunc_div(n, 1000)
-    if a <= 9999999999:
-        return "%dM" % trunc_div(n, 1000000)
-    return "%dG" % trunc_div(n, 1000000000)
+        out = "%d" % n
+    elif a <= 9999999:
+        out = "%dK" % trunc_div(n, 1000)
+    elif a <= 9999999999:
+        out = "%dM" % trunc_div(n, 1000000)
+    else:
+        out = "%dG" % trunc_div(n, 1000000000)
+    return out[:INTFMT_MAXLEN - 1]
 
 
 def u64_of_double(value):

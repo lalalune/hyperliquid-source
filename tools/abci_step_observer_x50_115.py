@@ -190,8 +190,8 @@ def relocations(data):
 
 
 def frame(fdes, va):
-    if type(va) is not int:
-        raise ValueError('frame lookup requires an exact int va')
+    if type(fdes) not in (list, tuple) or type(va) is not int:
+        raise ValueError('frame lookup requires list/tuple fdes and an exact int va')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -295,6 +295,8 @@ def writes_r15(raw):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) not in (list, tuple):
+        raise ValueError('bind requires exact bytes data and list/tuple fdes')
     relocs = relocations(data)
     reloc_at = {va: addend for va, info, addend in relocs if info & 0xffffffff == 8}
 
@@ -456,18 +458,7 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
-    # These are the floating-point constants decoded by bind for #115.
-    # Reject floats at every other location, including nested records.
-    measured = {
-        ('flag_setters', 'sites', 0, 'xmm0'): 1.0,
-        ('flag_setters', 'sites', 1, 'xmm0'): 1.0,
-        ('flag_setters', 'sites', 2, 'xmm0'): 1.0,
-        ('flag_setters', 'sites', 4, 'xmm0'): 1.0,
-    }
-
-    def check(value, active=(), path=()):
-        if type(value) is float and measured.get(path) == value:
-            return
+    def check(value, active=()):
         # Only the top-level dict was exact-checked, so fabricated
         # nested values (floats, tuples, bytes, non-text keys,
         # subclass values) were emitted as if they were evidence,
@@ -480,8 +471,8 @@ def render(result):
         if type(value) is list:
             if id(value) in active:
                 raise ValueError('render requires an exact dict result')
-            for index, item in enumerate(value):
-                check(item, active + (id(value),), path + (index,))
+            for item in value:
+                check(item, active + (id(value),))
             return
         if type(value) is dict:
             if id(value) in active:
@@ -489,7 +480,7 @@ def render(result):
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires an exact dict result')
-                check(item, active + (id(value),), path + (key,))
+                check(item, active + (id(value),))
             return
         raise ValueError('render requires an exact dict result')
 

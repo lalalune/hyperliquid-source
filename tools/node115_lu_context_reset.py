@@ -1868,10 +1868,15 @@ def check_census(data):
     e8, e9 = rel_targets(text, FDE_START)
     confirmed = []
     for site in e8:
+        # The window ends at site + 8, inside the instruction after the
+        # call, so objdump prints the cut bytes as bare prefixes
+        # ("rex.W" at 0x63b9085).  Only the line at the site is read as
+        # an instruction, as in the original.
         for line in _objdump_range(site - 16, site + 8):
+            if line.split(":", 1)[0].strip() != "%x" % site:
+                continue
             parsed = parse_line(line)
-            if parsed is not None and int(parsed[0], 16) == site \
-                    and parsed[2] == "call":
+            if parsed is not None and parsed[2] == "call":
                 confirmed.append(site)
     _require(confirmed == list(CALLERS) and e9 == [],
              "census E8 %s E9 %s"

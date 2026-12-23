@@ -154,10 +154,14 @@ def load_image(path=BINARY, expected=SHA256):
 
 
 def to_float(bits):
-    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+    if type(bits) is not int or not 0 <= bits <= MASK[8]:
+        raise ValueError("to_float requires an exact int qword")
+    return struct.unpack("<d", struct.pack("<Q", bits))[0]
 
 
 def to_bits(value):
+    if type(value) is not float:
+        raise ValueError("to_bits requires an exact float value")
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -1024,6 +1028,8 @@ class Lcg:
     """Fixed generator so that the case list never depends on the Python build."""
 
     def __init__(self, start):
+        if type(start) is not int or start < 0:
+            raise ValueError("Lcg requires an exact non-negative int start")
         self.state = start & MASK[8] or 1
 
     def next(self):
@@ -1031,9 +1037,13 @@ class Lcg:
         return self.state >> 33
 
     def below(self, bound):
+        if type(bound) is not int or bound <= 0:
+            raise ValueError("below requires an exact positive int bound")
         return self.next() % bound
 
     def pick(self, items):
+        if type(items) not in (tuple, list) or not items:
+            raise ValueError("pick requires exact non-empty tuple/list items")
         return items[self.below(len(items))]
 
 
@@ -1045,8 +1055,13 @@ def signed(value):
 
 def threshold(value, bug=None):
     """floor(value * 0.9) as the saturating double to i64 cast; value is a non-negative i64."""
-    if type(value) is not int or (bug is not None and type(bug) is not str):
-        raise ValueError("threshold requires an exact int value and a bug name or None")
+    if type(value) is not int or value < 0 or (bug is not None and type(bug) is not str):
+        raise ValueError("threshold requires an exact non-negative int value and a bug name or None")
+    if bug is not None:
+        try:
+            bug.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("threshold requires an exact non-negative int value and a bug name or None")
     factor = {"cap_factor_low": 0.8, "cap_factor_one": 1.0, "cap_factor_high": 0.95}.get(bug, 0.9)
     scaled = float(value) * factor
     if scaled != scaled:
@@ -1066,6 +1081,8 @@ def lookup(table, key):
 
 def spec_fold(w, pos, length, init, cache, bug=None):
     """Sum of price * size over the assets pos..length of one dex, or None. Returns (ok, sum word, new pos) or a panic."""
+    if type(w) is not dict or type(pos) is not int or pos < 0 or type(length) is not int or length < 0 or type(init) is not int or not 0 <= init <= MASK[8] or type(cache) is not tuple or len(cache) != 2 or any(type(v) is not int or not 0 <= v <= MASK[8] for v in cache) or (bug is not None and bug not in SPEC_BUGS):
+        raise ValueError("spec_fold requires exact world dict, non-negative int pos/length, qword init/cache and a known bug or None")
     total = init
     dex = w["dex"]
     if bug == "fold_start_one":
@@ -1107,6 +1124,8 @@ def spec_fold(w, pos, length, init, cache, bug=None):
 
 
 def spec_pred(w, bug=None):
+    if type(w) is not dict or (bug is not None and bug not in SPEC_BUGS):
+        raise ValueError("spec_pred requires exact world dict and a known bug or None")
     asset = w["asset"]
     if w["mode_set"]:
         if bug == "set_always_false":
@@ -1204,10 +1223,14 @@ class RealExcept:
 
 
 def min_items(height):
+    if type(height) is not int or height < 0:
+        raise ValueError("min_items requires an exact non-negative int height")
     return 1 if height == 0 else 2 * min_items(height - 1) + 1
 
 
 def fit_height(count):
+    if type(count) is not int or count < 0:
+        raise ValueError("fit_height requires an exact non-negative int count")
     height, room = 0, CAPACITY
     while room < count:
         height += 1
@@ -1385,6 +1408,8 @@ class Harness:
 
 
 def spec_for(w, bug=None):
+    if type(w) is not dict or w.get("kind") not in ("fold", "pred") or (bug is not None and bug not in SPEC_BUGS):
+        raise ValueError("spec_for requires exact world kind and a known bug or None")
     if w["kind"] == "fold":
         return spec_fold(w, w["pos"], w["length"], w["init"], w["cache"], bug)
     return spec_pred(w, bug)
@@ -1400,6 +1425,8 @@ KINDS = ("tree", "flat", "none")
 
 
 def pick_value(rng, special, small=None):
+    if type(special) not in (tuple, list) or not special or any(type(v) is not int or not 0 <= v <= MASK[8] for v in special) or (small is not None and (type(small) is not int or small <= 0)):
+        raise ValueError("pick_value requires exact non-empty qword special values and a positive int small or None")
     roll = rng.below(10)
     if roll < 5:
         return rng.pick(special)
@@ -1409,6 +1436,8 @@ def pick_value(rng, special, small=None):
 
 
 def make_world(rng, kind):
+    if kind not in ("pred", "fold") or not all(callable(getattr(rng, name, None)) for name in ("below", "pick", "next")):
+        raise ValueError("make_world requires an exact world kind and rng")
     dex = rng.pick(DEXES_SPECIAL) if rng.below(4) == 0 else rng.below(5)
     count = rng.below(7) if rng.below(8) else rng.pick((0, 1, 9, 10001))
     if count > 12:
@@ -1471,6 +1500,11 @@ def make_world(rng, kind):
 
 
 def label_for(w):
+    if type(w) is not dict or w.get("kind") not in ("fold", "pred"):
+        raise ValueError("label_for requires an exact world kind")
+    _fields = ("dex", "pos", "length") if w["kind"] == "fold" else ("asset",)
+    if any(type(w.get(k)) is not int or w[k] < 0 for k in _fields) or (w["kind"] == "pred" and type(w.get("mode_set")) is not bool):
+        raise ValueError("label_for requires exact non-negative int world fields")
     if w["kind"] == "fold":
         return "fold dex=%d pos=%d length=%d" % (w["dex"], w["pos"], w["length"])
     return "pred %s asset=%d" % ("set" if w["mode_set"] else "caps", w["asset"])
@@ -1484,6 +1518,8 @@ CASE_FAR = 600
 
 def make_edge(rng):
     """One asset whose notional sits within two units of the 90% line of its cap, and a dex total near its own line."""
+    if not all(callable(getattr(rng, name, None)) for name in ("below", "pick", "next")):
+        raise ValueError("make_edge requires an exact rng")
     w = make_world(rng, "pred")
     dex = rng.below(3)
     local = rng.below(4)
@@ -1505,6 +1541,8 @@ def make_edge(rng):
 
 def make_far(rng, kind):
     """Assets whose index inside the dex is 1000 or more, so that `asset % 10000` differs from smaller moduli."""
+    if kind not in ("pred", "fold") or not all(callable(getattr(rng, name, None)) for name in ("below", "pick", "next")):
+        raise ValueError("make_far requires an exact world kind and rng")
     w = make_world(rng, kind)
     dex = rng.below(2)
     local = 1000 + rng.below(500)
@@ -1531,6 +1569,14 @@ def case_stream():
 
 
 def describe(w, outcome):
+    if type(w) is not dict or type(outcome) is not tuple or not outcome or type(outcome[0]) is not str:
+        raise ValueError("describe requires exact world dict and outcome tuple")
+    for text in (w.get("kind"), outcome[0]):
+        if type(text) is str:
+            try:
+                text.encode("utf-8")
+            except UnicodeEncodeError:
+                raise ValueError("describe requires exact world dict and outcome tuple")
     if outcome[0] == "panic":
         return "%s panic %s" % (w["kind"], outcome[1][0])
     if outcome[0] == "ret":
@@ -1548,6 +1594,8 @@ GROUPS = ((PREDICATE, "at-cap test"), (FOLD, "sum fold"), (SEARCH, "ring search"
 
 
 def run_case(harness, w):
+    if type(w) is not dict or w.get("kind") not in ("pred", "fold"):
+        raise ValueError("run_case requires an exact world kind")
     try:
         return harness.run(w)
     except CRASHES as error:
@@ -1555,17 +1603,31 @@ def run_case(harness, w):
 
 
 def verify_digest(blob, expected=SHA256):
+    if type(blob) is not bytes or type(expected) is not str:
+        raise ValueError("verify_digest requires exact bytes blob and text expected digest")
+    try:
+        expected.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("verify_digest requires exact bytes blob and text expected digest")
     digest = hashlib.sha256(blob).hexdigest()
     if digest != expected:
         raise EvidenceError("binary SHA-256 mismatch: %s" % digest)
 
 
 def group_rows(image, start):
+    if type(start) is not int or start < 0 or not callable(getattr(image, "exact_fde", None)):
+        raise ValueError("group_rows requires an exact non-negative int start")
     begin, end = image.exact_fde(start)
     return begin, end, decode_range(image, begin, end)
 
 
 def detects_bug(bug, worlds_outcomes):
+    if type(bug) is not str:
+        raise ValueError("detects_bug requires an exact bug name")
+    try:
+        bug.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("detects_bug requires an exact bug name")
     for w, outcome in worlds_outcomes():
         try:
             if spec_for(w, bug) != outcome:
@@ -1577,6 +1639,8 @@ def detects_bug(bug, worlds_outcomes):
 
 def input_controls(image):
     """Each entry must raise the named error; returns (name, detected) rows."""
+    if not all(callable(getattr(image, name, None)) for name in ("offset", "exact_fde", "fde")):
+        raise ValueError("input_controls requires an exact image")
     rows = []
 
     def raises(name, error, action):
@@ -1601,10 +1665,14 @@ def input_controls(image):
 
 
 def mutation_targets_for(image, rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError("mutation_targets_for requires an exact rows list")
     return list(mutation_targets(image, rows))
 
 
 def analyse(image, full=True):
+    if type(full) is not bool or not all(callable(getattr(image, name, None)) for name in ("relocations", "offset")) or type(getattr(image, "blob", None)) is not bytes:
+        raise ValueError("analyse requires an exact image and bool full")
     harness = Harness(image)
     machine = harness.machine
     machine.step_limit = STEP_LIMIT
@@ -1662,6 +1730,8 @@ def analyse(image, full=True):
 
 
 def run_mutants(image, harness, reached):
+    if not callable(getattr(image, "exact_fde", None)) or type(reached) is not dict or any(type(va) is not int or va < 0 or type(indices) not in (list, tuple) or any(type(index) is not int or index < 0 for index in indices) for va, indices in reached.items()) or type(getattr(getattr(harness, "machine", None), "patches", None)) is not dict or type(getattr(getattr(harness, "machine", None), "cache", None)) is not dict:
+        raise ValueError("run_mutants requires an exact image, harness and reached map")
     machine = harness.machine
     machine.step_limit = MUTANT_STEP_LIMIT
     wanted = set()
@@ -1712,6 +1782,8 @@ FIELDS = {
 
 def slot_loads(image, slot):
     """Every `mov reg, [rip+disp]` in .text (REX.W 8B, rip-relative) that reads one data slot."""
+    if type(slot) is not int or slot < 0 or not callable(getattr(image, "text_bytes", None)):
+        raise ValueError("slot_loads requires an exact image and non-negative int slot")
     base, text = image.text_bytes()
     rows = []
     for match in re.finditer(rb"[\x48\x4c]\x8b[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]", text, re.S):
@@ -1726,6 +1798,8 @@ STEP_NAME = b"cancel_aggressive_orders_at_oi_cap"
 
 def step_name_sites(image):
     """Every copy of the step name text in file-backed data and every rip-relative lea of it in .text, with the owning FDE."""
+    if not callable(getattr(image, "text_bytes", None)) or type(getattr(image, "mapped", None)) not in (list, tuple) or type(getattr(image, "blob", None)) is not bytes:
+        raise ValueError("step_name_sites requires an exact image")
     base, text = image.text_bytes()
     rows = []
     for section in image.mapped:
@@ -1742,10 +1816,26 @@ def step_name_sites(image):
 
 
 def read_double(image, va):
+    if type(va) is not int or va < 0 or not callable(getattr(image, "offset", None)) or type(getattr(image, "blob", None)) is not bytes:
+        raise ValueError("read_double requires an exact image and non-negative int va")
     return struct.unpack_from("<d", image.blob, image.offset(va))[0]
 
 
+def _exact_state(state, name):
+    if type(state) is not dict or type(state.get("results")) is not list or type(state.get("controls")) is not list or type(state.get("functions")) is not list or type(state.get("samples")) is not list or any(type(sample) is not str for sample in state.get("samples", [])) or type(state.get("cases")) is not int or state.get("cases", -1) < 0 or type(state.get("outcomes")) is not dict or type(state.get("mismatches")) is not int or type(state.get("first_mismatch")) is not str or type(state.get("instructions_stepped")) is not int:
+        raise ValueError(name + " requires an exact analysis state")
+    try:
+        state["first_mismatch"].encode("utf-8")
+        for sample in state["samples"]:
+            sample.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError(name + " requires an exact analysis state")
+
+
 def evidence_for(image, state):
+    _exact_state(state, "evidence_for")
+    if not all(callable(getattr(image, name, None)) for name in ("relocations", "location", "fde", "text_bytes", "offset")) or type(getattr(image, "blob", None)) is not bytes or type(getattr(image, "mapped", None)) not in (list, tuple):
+        raise ValueError("evidence_for requires an exact image")
     relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
     if relative.get(PREDICATE_SLOT) != PREDICATE:
         raise EvidenceError("predicate slot")
@@ -1779,6 +1869,9 @@ def evidence_for(image, state):
 
 
 def render(image, state):
+    _exact_state(state, "render")
+    if any(type(row) is not dict or type(row.get("va")) is not int or type(row.get("kind")) is not str or type(row.get("result")) is not str for row in state["results"]):
+        raise ValueError("render requires an exact analysis state")
     evidence, sites = evidence_for(image, state)
     files = {"evidence.json": (json.dumps(evidence, indent=2, sort_keys=True) + "\n").replace("\x40", "[at]")}
     lines = ["target\tsite\tcall\tcaller_fde\tcaller_fde_end"] + ["%#x\t%#x\t%s\t%#x\t%#x" % row for row in sites]
@@ -1795,6 +1888,15 @@ def render(image, state):
 
 
 def write_outputs(folder, files):
+    if type(folder) not in (str, pathlib.Path) or not str(folder) or type(files) is not dict or any(type(name) is not str or not name or "/" in name or type(text) is not str for name, text in files.items()):
+        raise ValueError("write_outputs requires an exact folder and files map")
+    try:
+        str(folder).encode("utf-8")
+        for name, text in files.items():
+            name.encode("utf-8")
+            text.encode("ascii")
+    except UnicodeEncodeError:
+        raise ValueError("write_outputs requires an exact folder and files map")
     folder = pathlib.Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     for name, text in sorted(files.items()):
@@ -1802,6 +1904,14 @@ def write_outputs(folder, files):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True, help="output folder")
     options = parser.parse_args(argv)

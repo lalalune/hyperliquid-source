@@ -21,6 +21,7 @@ RIP-relative address reference, or a function that references a `.data.rel.ro` v
 | A | Registered window with component `evm-rpc` and no `dependency` tag. |
 | B `own-location` | Not registered. Its only non-travelling first-party panic Locations are `evm_rpc/src/`. |
 | B `own-location-majority`, `own-location-upward` | As in RE-012. For upward, the other Locations must all belong to crates that `evm_rpc` may use and that cannot use it: base, bincode_fork, db, net_utils, global_constants and l1 (every component except node-runtime, consensus and info-api). No row needed these two rules. |
+| B `closure-body` | Not registered, and listed in [closure-bodies.tsv](closure-bodies.tsv) with a caller chain that the script checks: the body has only one caller, a std shim; the shim has only one caller, a lock helper; the helper has only one caller, a counted evm-rpc row (the origin). The closure type is defined at the origin, so its body is evm-rpc code. The helper and shim are generic code of other crates and are not counted. |
 | C | Not registered, no panic Location, and every caller is in A, B or C (repeated until nothing is added). A windows that owners.tsv proves belong to someone else do not admit callees. |
 | library (not counted) | As C, but with a Location of a vendored or forked crate. |
 | open (not counted) | As C, but with only `/rustc/` Locations, or a proved other owner in owners.tsv. |
@@ -34,25 +35,40 @@ owners-table verdict, and [summary.json](summary.json) holds the totals.
 | --- | ---: | ---: | ---: |
 | A registered | 158 | 180,416 | 158 (10 raw-equal) |
 | B own-location | 15 | 82,642 | 0 |
-| C private callee | 10 | 5,156 | 0 |
-| **Counted** | **183** | **268,214** | **158** |
-| library, only evm-rpc callers | 29 | 56,129 | not counted |
+| B closure-body | 2 | 15,472 | 0 |
+| C private callee | 15 | 13,594 | 0 |
+| **Counted** | **190** | **292,124** | **158** |
+| library, only evm-rpc callers | 31 | 80,819 | not counted |
 | open | 4 | 5,776 | not counted |
 
-`total_function_windows` for evm-rpc is 183. 158 are compared (180,416 B): 10 raw-equal and 148 equal
-outside relocation fields. 25 functions (87,798 B) are not compared. The 15 B rows are the uncompared
+`total_function_windows` for evm-rpc is 190. 158 are compared (180,416 B): 10 raw-equal and 148 equal
+outside relocation fields. 32 functions (111,708 B) are not compared. The 15 B rows are the uncompared
 functions with an `evm_rpc/src` Location: the eth_sendRawTransaction forwarder 0x17480e0, evm_store
 0x232dff0, the handlers 0x2a1fd20 0x2a225c0 0x2a238e0 0x2a26d40 0x2a2a0e0 0x2a2cb70, the evm_rpc.rs:466
 closures 0x2b215d0 0x2b29f80, the request polls 0x2d062f0 0x2d06f90 and the router functions
 0x2e375a0 0x2e38640 0x2e3cb60. The library rows are mostly jsonrpsee-core (17), then tokio, serde_json and
 the hyper fork.
 
+The two B closure-body rows are the EVM-executing leaves 0x2a07040 (10,343 B) and 0x2a098b0 (5,129 B).
+Each is reached only as: evm_rpc.rs:466 closure 0x2b29f80 / 0x2b215d0 (B own-location) -> foundation
+lock helper 0x29c87b0 / 0x29c1ee0 (registered `foundation`) -> std shim 0x2a52d40 / 0x2a4dc20 -> leaf
+(first shown in [RE-011 mapped inventory](../RE-011-node115-evm-rpc-mapped-inventory/README.md)). Before this
+rule no row admitted them: their only Locations are inlined sysroot and revm-handler ones, so the Location
+rules give nothing. Admitting them adds five C rows that only the leaves call (0x22b1f80 416 B,
+0x2a00be0 1,207 B, 0x2a04660 5,208 B, 0x2a05ac0 1,174 B, 0x2a18f20 433 B) and two library rows (revm
+`Handler::run` 0x2962aa0 19,117 B and 0x2a2ffe0 5,573 B, not counted). Inference, not proved: 0x2a04660
+loads accounts (it calls revm `JournalInner::load_account` 0x294e890) and drops alloy transaction-request
+parts, and 0x2a05ac0 calls `Handler::run` and maps the result into an RPC error enum (tags 0x11..0x15).
+They may be monomorphized reth or revm library code rather than evm-rpc source. As C rows they are counted
+under the same rule as the other private callees. Total 183 -> 190 (+23,910 B).
+
 ## Checks that do not use the rules
 
 [verify.py](verify.py) checks the table against the binary only (not the registry): every row is a complete
 FDE, every B row fits its Location rule, every C row has no Location and only counted callers, and the totals
-equal summary.json. Negative controls: removing one B seed breaks the caller rule of some C row, and moving
-one C start by 4 bytes is rejected. Both controls fire, and there are no failures.
+equal summary.json. It also checks every B closure-body chain. Negative controls: removing one B seed breaks the caller rule
+of some C row, moving one C start by 4 bytes is rejected, and a wrong shim or origin breaks the closure
+chain. All four controls fire, and there are no failures.
 [checks.py](checks.py):
 
 - All 48 functions of the Location closure

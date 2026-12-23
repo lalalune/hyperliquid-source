@@ -34,10 +34,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::dvp::DvpRecord;
+use crate::dvp::{matures_at, DvpRecord};
 use crate::dvs::DvsValue;
 use crate::eth_event::EthEventId;
-use crate::machine::{Bridge2State, BridgeTime};
+use crate::machine::{Bridge2State, BridgeTime, EthEventKey};
 use crate::small_map::{Entry, SmallMap};
 
 /// Exact `.eh_frame` half-open extent `[start, end)` of bridge statistics Twin A (`2,509 B`).
@@ -230,6 +230,27 @@ where
 }
 
 impl Bridge2State {
+    /// `0x5afedf0` / `0x5aff7c0` with their callees: take every deposit out of `dvp` that finished
+    /// at least `dvpd` seconds before the block time `now`, drop its votes, and count for each
+    /// address of `all_members` whether it reported the deposit. Only the head of the ring is
+    /// looked at, so a record waits for all earlier ones (`0x57f2610`).
+    pub fn settle_deposits(
+        &mut self,
+        all_members: &BTreeSet<[u8; 20]>,
+        ctx: &mut impl BridgeStatsContext,
+        now: BridgeTime,
+    ) -> BridgeStatsUpdateSummary {
+        let Self { dvs, lfd, dvp, dvpd, eth_id_to_deposit_votes, .. } = self;
+        update_deposit_validator_stats(
+            dvs,
+            lfd,
+            all_members,
+            ctx,
+            || dvp.pop_front_if(|(time, _)| matures_at(time, *dvpd) <= now),
+            |event| eth_id_to_deposit_votes.take_member_voters(&EthEventKey::from(event)),
+        )
+    }
+
     /// Runs the reconstructed `#115` `0x5afedf0` / `0x5aff7c0` deposit validator
     /// statistics pass against `self.dvs` (`+0x180`) and `self.lfd` (`+0x1d8`).
     pub fn update_deposit_validator_stats<C, Pop, TakeSigners>(

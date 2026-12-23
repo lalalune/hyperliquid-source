@@ -66,9 +66,24 @@ check("advance count<=1 skips loop",
 check("advance count 0 skips loop",
       advance_seed(12345, 0x20000000, 0) == (12345, 1))
 s2, n2 = advance_seed(1, 0x20000000, 12)
-check("advance size in range", 2 <= n2 <= 13)
+check("advance size in range", 1 <= n2 <= 12)
 check("advance seed reaches step or cap",
-      s2 >= 0x20000000 or n2 == 13)
+      s2 >= 0x20000000 or n2 == 12)
+# 0x605f4c1..0x605f641: early exit returns height r12d (1..count-1),
+# cap exit (ecx == count) sets r12d = count at 0x605f5ca (never count+1).
+check("advance early exit height=1",
+      advance_seed(0x10D63AF1, 0x20000000, 12)[1] == 1)
+check("advance three-step height=3", n2 == 3)
+check("advance cap exit height==count",
+      advance_seed(1, 0x7FFFFFFF, 3)[1] == 3)
+# 0x605f4d5: mov (%rax),%edx zero-extends the 32-bit seed;
+# 0x605f518: cmp %esi,%edx; jb compares unsigned 32-bit.
+check("mersenne_step u32 mask -1",
+      mersenne_step(-1) == mersenne_step(0xFFFFFFFF))
+check("mersenne_step u32 mask high bits",
+      mersenne_step((1 << 32) + 1) == 0x41A7)
+check("advance unsigned u32 step",
+      advance_seed(1, -1, 3)[1] == 3)
 # Determinism: same inputs, same outputs.
 check("advance deterministic",
       advance_seed(1, 0x20000000, 12) == (s2, n2))
@@ -152,6 +167,14 @@ for v in [0] * 10 + [2] * 5 + [3] * 177:
     h192.record(v)
 check("15 of 192 cumulative rounds up",
       "  2.604%   7.813% " in h192.render().splitlines()[-2])
+
+# 0x606b130 wraps buckets[idx] and count at u64 (add $0x1).
+h_wrap = Histogram()
+h_wrap.buckets[0] = (1 << 64) - 1
+h_wrap.count = (1 << 64) - 1
+h_wrap.record(0)
+check("hist bucket u64 wrap", h_wrap.buckets[0] == 0)
+check("hist count u64 wrap", h_wrap.count == 0)
 
 # --- log gate (0x5fcef60) ---------------------------------------------------
 def make_gate(level):

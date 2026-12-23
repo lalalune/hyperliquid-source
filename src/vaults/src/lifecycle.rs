@@ -206,3 +206,35 @@ mod tests {
         assert_eq!(cap(-2, 0.5, false), 0);
     }
 }
+
+/// Opaque input to the helper selected after the initial move returns.
+/// References denote initialized offline images, never native owned pointers.
+#[derive(Debug, PartialEq, Eq)]
+pub enum CreateCleanup<'a> {
+    /// 0x44ae654 calls 0x44e0b60 on the candidate vault.
+    Candidate(&'a [u8; 184]),
+    /// 0x44ae7bf calls 0x44e1250 on a staged copy of the move result.
+    Move(&'a [u8; 176]),
+}
+
+/// Finish the normal initial-deposit return at 0x44ae5b3. The callback
+/// represents the selected helper and may interrupt the path by unwinding.
+/// Supply the candidate *after* the move and the complete caller scratch
+/// image, including bytes left inactive by the move's result stores.
+pub fn finish_initial_move(
+    candidate: &[u8; 184],
+    result: &[u8; 176],
+    output: &mut [u8; 192],
+    cleanup: impl FnOnce(CreateCleanup<'_>),
+) {
+    if result[..8] == node115_vault_identity_guards::FAILURE_HEAD.to_le_bytes() {
+        output[16..128].copy_from_slice(&result[16..128]);
+        output[..8].copy_from_slice(&1u64.to_le_bytes());
+        cleanup(CreateCleanup::Candidate(candidate));
+    } else {
+        let staged = *result;
+        cleanup(CreateCleanup::Move(&staged));
+        output[8..].copy_from_slice(candidate);
+        output[..8].fill(0);
+    }
+}

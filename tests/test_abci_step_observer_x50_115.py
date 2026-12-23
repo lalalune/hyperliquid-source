@@ -205,5 +205,37 @@ class AbciStepObserverX50SurrogateRenderTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.render(bad)
 
+
+class ReadVaQwordBoundsTest(unittest.TestCase):
+    def test_read_va_refuses_negative_size_and_qword_overflow(self):
+        # Exact int was checked but not sign/width: a negative size
+        # satisfied va + size <= section end and returned an empty
+        # slice as if a mapping had been read. Native VAs/sizes are
+        # qwords, so refuse negative or past-2**64 spans up front.
+        from unittest import mock
+        data = b'\x90' * 16
+        secs = [{'type': 1, 'address': 0, 'size': len(data), 'offset': 0, 'name': '.text'}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 5, 2), (5, b'\x90\x90'))
+            self.assertEqual(packet.read_va(data, 16, 0), (16, b''))
+            for va, size in ((5, -1), (5, -5), (-1, 2), (1 << 64, 1), (5, 1 << 64)):
+                with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                    packet.read_va(data, va, size)
+
+
+class ExactTypeControls_pr13155(unittest.TestCase):
+    def test_exact_operand_types(self):
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        with self.assertRaises(ValueError):
+            packet.frame(FdesList([{'start': 0, 'end': 10}]), 5)
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(64), [])
+        with self.assertRaises(ValueError):
+            packet.bind(bytes(64), FdesList())
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
 if __name__ == '__main__':
     unittest.main()

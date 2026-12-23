@@ -29,7 +29,7 @@ pub fn ensure_dirs(path: &Path) -> io::Result<()> {
         .parent()
         .filter(|parent| parent.to_str().is_some())
         .unwrap_or(path);
-    if dir.is_dir() {
+    if super::metadata_probe::is_dir(dir, crate::owned_db_home::OwnedDbDir::initialize_build_mode) {
         return Ok(());
     }
     DirBuilder::new()
@@ -206,7 +206,10 @@ impl<N: FnMut() -> String> Staging<N> {
         path: &Path,
         run: &mut impl FnMut(Command) -> io::Result<()>,
     ) -> Option<io::Result<()>> {
-        if path.is_file() {
+        if super::metadata_probe::is_file(
+            path,
+            crate::owned_db_home::OwnedDbDir::initialize_build_mode,
+        ) {
             return None;
         }
         Some(ensure_dirs(path).and_then(|()| self.write_bytes_to_file(&[], path, run)))

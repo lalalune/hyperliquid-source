@@ -261,16 +261,36 @@ def test_parse_u64_and_stall():
     check("parse_u64 spaces", m.parse_u64("   42"), 42)
     check("parse_u64 plus", m.parse_u64("+7"), 7)
     check("parse_u64 minus", m.parse_u64("-1"), 2 ** 64 - 1)
-    check("parse_u64 empty", m.parse_u64(""), 0)
-    check("parse_u64 no digits", m.parse_u64("abc"), 0)
+    # 0x61d15f4..0x61d15f7 -> 0x61d1756: no digits converted throws invalid_argument.
+    for no_digits in ("", "   ", "abc", "\u0665", "\uff14\uff12", "\x0042"):
+        try:
+            m.parse_u64(no_digits)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("parse_u64 should raise ValueError on %r" % (no_digits,))
     check("parse_u64 trailing junk", m.parse_u64("12x"), 12)
-    check("parse_u64 overflow", m.parse_u64("9" * 25), 2 ** 64 - 1)
+    # 0x61d15fd..0x61d1602 -> 0x61d1719: ERANGE (0x22) throws out_of_range (both signs).
+    for oob in ("9" * 25, "-" + "9" * 25, str(1 << 64)):
+        try:
+            m.parse_u64(oob)
+        except OverflowError:
+            pass
+        else:
+            raise AssertionError("parse_u64 should raise OverflowError on %r" % (oob,))
+    # 0x61d1630..0x61d1714: K/k (<<10), M/m (<<20), G/g (<<30), T/t (<<40) suffix shifts (u64 wrap).
+    check("parse_u64 K", m.parse_u64("4K"), 4 << 10)
+    check("parse_u64 k", m.parse_u64("4k"), 4 << 10)
+    check("parse_u64 M", m.parse_u64("2M"), 2 << 20)
+    check("parse_u64 m", m.parse_u64("2m"), 2 << 20)
+    check("parse_u64 G", m.parse_u64("3G"), 3 << 30)
+    check("parse_u64 g", m.parse_u64("3g"), 3 << 30)
+    check("parse_u64 T", m.parse_u64("5T"), 5 << 40)
+    check("parse_u64 t", m.parse_u64("5t"), 5 << 40)
+    check("parse_u64 T wrap", m.parse_u64(str(1 << 24) + "T"), 0)
+    check("parse_u64 nul stops strtoull", m.parse_u64("12\x0034"), 12)
     check("stall_sum", m.stall_sum("10", "32"), 42)
-    # strtoull consumes ASCII digits only: non-ASCII digit
-    # spellings parse as no digits / trailing junk, never as
-    # their ord() offset.
-    check("parse_u64 arabic-indic digit", m.parse_u64("\u0665"), 0)
-    check("parse_u64 fullwidth digits", m.parse_u64("\uff14\uff12"), 0)
+    check("stall_sum suffixes", m.stall_sum("1K", "2"), 1026)
     check("parse_u64 ascii then fullwidth", m.parse_u64("4\uff12"), 4)
     class LyingStr(str):
         pass

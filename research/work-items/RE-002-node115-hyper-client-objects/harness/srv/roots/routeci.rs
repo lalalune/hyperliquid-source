@@ -1,0 +1,2 @@
+//main: bb(routeci as fn(_) -> _);
+pub fn routeci(s: S) -> Router { async fn h(ConnectInfo(a): ConnectInfo<SocketAddr>, State(s): State<S>, h: HeaderMap, b: axum::body::Bytes) -> Result<Json<serde_json::Value>, StatusCode> { if a.port() == 0 || h.is_empty() { return Err(StatusCode::BAD_REQUEST); } *s.lock().unwrap() += b.len() as u64; serde_json::from_slice(&b).map(Json).map_err(|_| StatusCode::UNPROCESSABLE_ENTITY) } Router::new().route("/evm", post(h)).with_state(s) }

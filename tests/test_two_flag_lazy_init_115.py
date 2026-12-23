@@ -517,6 +517,54 @@ def test_pointer_slots_refuse_decimal_fraction_spellings():
         assert calls == [] and holder["flag11"] == 0
 
 
+def test_refused_values_are_not_rendered_in_refusal_messages():
+    # Refusals must not render the refused caller-supplied value:
+    # formatting it invokes its __repr__, so an exploding __repr__
+    # would replace the ValueError with its own exception.
+    repr_calls = []
+
+    class Boom:
+        def __repr__(self):
+            repr_calls.append(1)
+            raise RuntimeError("repr exploded")
+
+    class BoomFloat(float):
+        def __repr__(self):
+            repr_calls.append(1)
+            raise RuntimeError("repr exploded")
+
+    # _flag_byte: exploding-repr flag10.
+    try:
+        variant_init(make_holder(flag10=Boom()), lazy_init_stub([]),
+                     callback_recorder([]))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("exploding-repr flag10 accepted")
+    # _qword: exploding-repr field20.
+    seen = []
+    try:
+        callback({"first": "x", "field20": Boom(), "field10": 100}, 5,
+                 lambda o: seen.append("170"),
+                 lambda o: seen.append("delegate"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("exploding-repr field20 accepted")
+    assert seen == []
+    # _is_null_ptr: exploding-repr float-spelling pointer slot.
+    obj = {"first": BoomFloat(0.0), "field20": 0, "field10": 100}
+    try:
+        callback(obj, 5, lambda o: seen.append("170"),
+                 lambda o: seen.append("delegate"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("exploding-repr pointer spelling accepted")
+    assert obj["field10"] == 100 and seen == []
+    assert repr_calls == []
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

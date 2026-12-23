@@ -33,7 +33,8 @@ class RangeExactTests(unittest.TestCase):
         for entry in [{'range': [True, 0x2000]}, {'range': [4096.9, 8192.9]},
                       {'range': [None, 0x2000]}, {'range': [0x1000, False]},
                       {'start': 4096.9, 'end': 8192},
-                      {'start': None, 'end': 0x2000}]:
+                      {'start': None, 'end': 0x2000},
+                      {'start': True, 'end': 0x2000}]:
             with self.subTest(entry=entry):
                 out = []
                 with self.assertRaisesRegex(ValueError, 'exact int'):
@@ -42,7 +43,8 @@ class RangeExactTests(unittest.TestCase):
                 ({'range': [0x1000, 0x2000]}, (0x1000, 0x2000)),
                 ({'range': ['0x1000', '0x2000']}, (0x1000, 0x2000)),
                 ({'range': '0x1000..0x2000'}, (0x1000, 0x2000)),
-                ({'start': '0x1000', 'end': 0x2000}, (0x1000, 0x2000))]:
+                ({'start': '0x1000', 'end': 0x2000}, (0x1000, 0x2000)),
+                ({'start': 0x1000, 'end': 0x2000}, (0x1000, 0x2000))]:
             out = []
             collect_ranges({'exhibits': [entry]}, out)
             self.assertEqual(out, [expected])

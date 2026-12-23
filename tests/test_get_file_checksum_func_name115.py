@@ -175,3 +175,25 @@ def test_live_check():
         capture_output=True, text=True, check=False)
     assert out.returncode == 0, out.stdout + out.stderr
     assert "FAIL" not in out.stdout
+
+
+def test_deleted_module_fields():
+    cases = [
+        ('UNKNOWN_LITERAL', lambda: tool._edge_name("other", "x")),
+        ('GeneratorThrew', lambda: tool.get_file_checksum_func_name({"checksum_generator": None})),
+        ('BODY_SHA256', lambda: tool.invariant_value("body_sha256")),
+        ('EDGE_CONDITIONS', lambda: tool.gen_cases()),
+        ('json', lambda: tool.write_cases()),
+    ]
+    for field, call in cases:
+        saved = getattr(tool, field)
+        delattr(tool, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                assert "missing field" in str(exc), field
+            else:
+                raise AssertionError("deleted %s accepted" % field)
+        finally:
+            setattr(tool, field, saved)

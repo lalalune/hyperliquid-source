@@ -213,5 +213,27 @@ class DeletedImageFieldTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call(img)
 
+
+class Surrogate0945Test(unittest.TestCase):
+    def test_refuses_malformed_input_0945(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "display_text"):
+            awed.display_text(None, None, 0, hole='\ud800')
+        with self.assertRaisesRegex(ValueError, "display_text"):
+            awed.display_text(None, None, 0, hole=b'{}')
+        with self.assertRaisesRegex(ValueError, "main"):
+            awed.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            awed.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            awed.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            awed.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        self.assertEqual(awed.esc(b'a'), 'a')
+        with self.assertRaisesRegex(ValueError, "build"):
+            awed.build('\ud800')
 if __name__ == '__main__':
     unittest.main()

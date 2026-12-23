@@ -512,6 +512,11 @@ class Memory:
 
     def reset(self, used=HEAP_SIZE):
         """Refill the stack and the first `used` heap bytes; the rest must still be untouched."""
+        # Exact heap extent only, checked before mutating either buffer:
+        # slice semantics would otherwise refill heap[:-1] for -1, one
+        # byte for True, and silently truncate an extent past HEAP_SIZE.
+        if type(used) is not int or not 0 <= used <= HEAP_SIZE:
+            raise ValueError("used must be an exact int in [0, HEAP_SIZE]")
         self.stack[:] = self.fresh[0]
         self.heap[:used] = memoryview(self.fresh[1])[:used]
 

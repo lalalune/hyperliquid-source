@@ -361,3 +361,113 @@ $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
 
 $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
 check ok 767 rows; 380 mutated-record controls rejected; {"-:no-compiled-binding": 7, "-:not-a-compared-complete-fde-window": 22, "bulk:equal": 454, "bulk:padding": 4, "bulk-open:not-built": 42, "this-packet:call-site-ranges": 1, "this-packet:equal": 190, "this-packet:padding": 16, "variants:equal": 31}
+
+=== fifth pass 2026-12-23T02:14:03Z: build variant for the one call-site-ranges row (capture/variant_b21.py)
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/capture/capture.py $TMPDIR/wt "RE-008-node115-staking-identity-batch-21 take-may-unwind"
+{"name": "capture:RE-008-node115-staking-identity-batch-21 take-may-unwind", "functions": 6046, "bound": 5060, "new_windows": 0, "new_equal": 1, "seconds": 64, "note": "exit 0; exit 0; exit 0; 408 objects"}
+$ python3 tools/unwind_compare_115.py <captured cgu.05.rcgu.o of the variant build> expire 0x3c35fe0   (same comparison by the tool alone)
+personality equal / lsda equal / types equal / result equal
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
+{
+ "-:no-compiled-binding": 7,
+ "-:not-a-compared-complete-fde-window": 22,
+ "bulk:equal": 454,
+ "bulk:padding": 4,
+ "bulk-open:not-built": 42,
+ "this-packet:equal": 191,
+ "this-packet:padding": 16,
+ "variants:equal": 31
+}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
+check ok 767 rows; 382 mutated-record controls rejected; {"-:no-compiled-binding": 7, "-:not-a-compared-complete-fde-window": 22, "bulk:equal": 454, "bulk:padding": 4, "bulk-open:not-built": 42, "this-packet:equal": 191, "this-packet:padding": 16, "variants:equal": 31}
+
+=== sixth pass 2026-12-23T02:41:01Z: trading-state-encoders harness at codegen units 4, 12, 32 (the layouts RE-002-i3929-p12-trading-state-rematch names)
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/capture/capture.py $TMPDIR/wt "RE-002-i3929-p12-trading-state-rematch codegen-units 4" "... 12" "... 32"
+{"name": "capture:RE-002-i3929-p12-trading-state-rematch codegen-units 4", "functions": 24077, "bound": 7293, "new_windows": 109, "new_equal": 109, "seconds": 213, "note": "exit 0; 339 objects"}
+{"name": "capture:RE-002-i3929-p12-trading-state-rematch codegen-units 12", "functions": 27033, "bound": 10420, "new_windows": 118, "new_equal": 118, "seconds": 156, "note": "exit 0; 447 objects"}
+{"name": "capture:RE-002-i3929-p12-trading-state-rematch codegen-units 32", "functions": 27341, "bound": 10670, "new_windows": 30, "new_equal": 35, "seconds": 144, "note": "exit 0; 569 objects"}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
+{
+ "-:no-compiled-binding": 5,
+ "-:not-a-compared-complete-fde-window": 22,
+ "bulk:equal": 454,
+ "bulk:padding": 4,
+ "bulk-open:not-built": 40,
+ "this-packet:equal": 195,
+ "this-packet:padding": 16,
+ "variants:equal": 31
+}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
+check ok 767 rows; 390 mutated-record controls rejected; {"-:no-compiled-binding": 5, "-:not-a-compared-complete-fde-window": 22, "bulk:equal": 454, "bulk:padding": 4, "bulk-open:not-built": 40, "this-packet:equal": 195, "this-packet:padding": 16, "variants:equal": 31}
+
+=== seventh pass 2026-12-23T04:37:47Z: rerun of the packets that gave 0 objects, now that the capture reads rlib archives (their checks still fail on input drift after compiling)
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/capture/capture.py $TMPDIR/wt RE-008-i3928-active-signer-filter-115 RE-008-i3928-current-stakes-115 RE-008-i3928-staking-proposal RE-008-i3928-staking-rmp-low RE-008-i3928-staking-rows-rmp RE-008-i3928-staking-user-times RE-008-i3928-staking-validator-rmp RE-001-i3928-core-logic-wave3 RE-008-staking-json-state RE-002-node115-vendored-p16-json-readers
+{"name": "capture:RE-008-i3928-active-signer-filter-115 (retry)", "functions": 48, "bound": 19, "new_windows": 0, "new_equal": 0, "seconds": 2, "note": "exit 1: ValueError: packet drift; 32 objects"}
+{"name": "capture:RE-008-i3928-current-stakes-115 (retry)", "functions": 268, "bound": 92, "new_windows": 6, "new_equal": 6, "seconds": 3, "note": "exit 1: ValueError: packet drift; 64 objects"}
+{"name": "capture:RE-008-i3928-staking-proposal (retry)", "functions": 13878, "bound": 809, "new_windows": 2, "new_equal": 1, "seconds": 18, "note": "exit 1: ValueError: records.json drift; 396 objects"}
+{"name": "capture:RE-008-i3928-staking-rmp-low (retry)", "functions": 12728, "bound": 452, "new_windows": 3, "new_equal": 3, "seconds": 13, "note": "exit 1: ValueError: records.json drift; 210 objects"}
+{"name": "capture:RE-008-i3928-staking-rows-rmp (retry)", "functions": 13512, "bound": 708, "new_windows": 1, "new_equal": 1, "seconds": 16, "note": "exit 1: ValueError: records.json drift; 316 objects"}
+{"name": "capture:RE-008-i3928-staking-user-times (retry)", "functions": 13154, "bound": 606, "new_windows": 3, "new_equal": 0, "seconds": 15, "note": "exit 1: ValueError: records.json drift; 240 objects"}
+{"name": "capture:RE-008-i3928-staking-validator-rmp (retry)", "functions": 13855, "bound": 794, "new_windows": 2, "new_equal": 2, "seconds": 17, "note": "exit 1: ValueError: missing callee; 343 objects"}
+{"name": "capture:RE-001-i3928-core-logic-wave3 (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1; 0 objects"}
+{"name": "capture:RE-008-staking-json-state (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 1, "note": "exit 1: ValueError: not enough values to unpack (expected 1, got 0); 0 objects"}
+{"name": "capture:RE-002-node115-vendored-p16-json-readers (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1: ValueError: every function is built; 0 objects"}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
+{
+ "-:no-compiled-binding": 3,
+ "-:not-a-compared-complete-fde-window": 22,
+ "bulk:equal": 454,
+ "bulk:padding": 4,
+ "bulk-open:not-built": 33,
+ "this-packet:equal": 200,
+ "this-packet:padding": 20,
+ "variants:equal": 31
+}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
+check ok 767 rows; 400 mutated-record controls rejected; {"-:no-compiled-binding": 3, "-:not-a-compared-complete-fde-window": 22, "bulk:equal": 454, "bulk:padding": 4, "bulk-open:not-built": 33, "this-packet:equal": 200, "this-packet:padding": 20, "variants:equal": 31}
+
+=== eighth pass 2026-12-23T06:13:00Z: report rerun against the 2026-12-23 staking inventory (697 counted rows; 82 action payload visitors moved to action-wire by b7c336cb98, 16 rows joined A); same ledger, no new builds
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
+{
+ "-:no-compiled-binding": 8,
+ "-:not-a-compared-complete-fde-window": 24,
+ "bulk:equal": 373,
+ "bulk:padding": 4,
+ "bulk-open:not-built": 33,
+ "this-packet:equal": 204,
+ "this-packet:padding": 20,
+ "variants:equal": 31
+}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
+check ok 697 rows; 408 mutated-record controls rejected; {"-:no-compiled-binding": 8, "-:not-a-compared-complete-fde-window": 24, "bulk:equal": 373, "bulk:padding": 4, "bulk-open:not-built": 33, "this-packet:equal": 204, "this-packet:padding": 20, "variants:equal": 31}
+
+=== ninth pass 2026-12-23T06:34:57Z: captures for the rows that joined the inventory on 2026-12-23 without a compiled binding (builds.json: 4 packets added; the epoch-vote packet runs build.sh directly because verify.py --rebuild builds in a deleted temporary folder)
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/capture/capture.py $TMPDIR/wt RE-009-i3923-staking-epoch-vote-fallible-rmp-115 RE-004-p15-validator-state-writer RE-004-i3908-p02g-order-core-pretty RE-008-i3928-staking-proposal-writers-115
+{"name": "capture:RE-009-i3923-staking-epoch-vote-fallible-rmp-115", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 66, "note": "exit 0; 0 objects"}
+{"name": "capture:RE-004-p15-validator-state-writer", "functions": 66643, "bound": 23427, "new_windows": 39, "new_equal": 39, "seconds": 166, "note": "exit 1: ValueError: records.json differs; 908 objects"}
+{"name": "capture:RE-004-i3908-p02g-order-core-pretty", "functions": 39658, "bound": 13076, "new_windows": 0, "new_equal": 0, "seconds": 158, "note": "exit 1: ValueError: literal check gives another function at 0x21f41c0: _ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$a; 569 objects"}
+{"name": "capture:RE-008-i3928-staking-proposal-writers-115", "functions": 61479, "bound": 24193, "new_windows": 30, "new_equal": 30, "seconds": 156, "note": "exit 0; 2180 objects"}
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/capture/capture.py $TMPDIR/wt RE-009-i3923-staking-epoch-vote-fallible-rmp-115   (after builds.json points at build.sh)
+{"name": "capture:RE-009-i3923-staking-epoch-vote-fallible-rmp-115 (retry)", "functions": 4078, "bound": 3006, "new_windows": 1, "new_equal": 1, "seconds": 54, "note": "exit 0; 264 objects"}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
+{
+ "-:no-compiled-binding": 3,
+ "-:not-a-compared-complete-fde-window": 24,
+ "bulk:equal": 373,
+ "bulk:padding": 4,
+ "bulk-open:not-built": 33,
+ "this-packet:equal": 209,
+ "this-packet:padding": 20,
+ "variants:equal": 31
+}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
+check ok 697 rows; 418 mutated-record controls rejected; {"-:no-compiled-binding": 3, "-:not-a-compared-complete-fde-window": 24, "bulk:equal": 373, "bulk:padding": 4, "bulk-open:not-built": 33, "this-packet:equal": 209, "this-packet:padding": 20, "variants:equal": 31}

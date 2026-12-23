@@ -1,0 +1,18 @@
+$ git rev-parse --short HEAD
+495449d74f
+$ python3 -B research/work-items/RE-012-node115-rpc-frame-read-poll-partial/controls.py $TMPDIR/rpct landed no_tcp_reports connect_landed connect_no_tcp_reports
+(captured output of that earlier run in the same checkout)
+landed | 6077 6078 False 1109 1112 1061 1087
+no_tcp_reports | build failed | ['error[E0061]: this method takes 2 arguments but 3 arguments were supplied']
+connect_landed | 2009 2055 False 399 404 364 379
+connect_no_tcp_reports | build failed | ['error[E0061]: this method takes 2 arguments but 3 arguments were supplied']
+$ python3 -B research/work-items/RE-012-node115-rpc-frame-read-poll-partial/controls.py $TMPDIR/rpct landed
+landed | 6077 6078 False 1109 1112 1061 1087
+$ python3 -B research/work-items/RE-012-node115-rpc-frame-read-poll-partial/observer_calls.py $TMPDIR/rpct
+#115 relative slots holding 0x47855c0: ['0x64e7798']
+#115 indirect call through the slot at 0x2b79c3b (0x2b788e0)
+#115 indirect call through the slot at 0x2b7a696 (0x2b7a290)
+#115 indirect call through the slot at 0x2cb0078 (outside the four polls)
+#115 indirect call through the slot at 0x5ab594e (0x5ab4390)
+#115 indirect call through the slot at 0x5ab5f70 (0x5ab5be0)
+rebuild Compression::record at 0x49c20; frame poll 6078 bytes; calls through its slot at ['4b7bf']

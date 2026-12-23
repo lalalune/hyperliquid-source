@@ -1136,16 +1136,29 @@ def slot_rows(image):
 
 
 def tsv(header, rows):
-    if type(header) is not tuple or type(rows) is not list:
+    if type(header) is not tuple or type(rows) is not list or any(type(cell) is not str for cell in header) or any(type(row) is not str for row in rows):
+        raise ValueError('tsv requires exact header/rows')
+    try:
+        for text in list(header) + rows:
+            text.encode("utf-8")
+    except UnicodeEncodeError:
         raise ValueError('tsv requires exact header/rows')
     return "\t".join(header) + "\n" + "".join(row + "\n" for row in rows)
 
 
 def digest(blob):
+    if type(blob) not in (bytes, bytearray):
+        raise ValueError("digest requires exact bytes blob")
     return hashlib.sha256(blob).hexdigest()
 
 
 def generate(out):
+    if not isinstance(out, pathlib.Path) or not str(out):
+        raise ToolError("generate requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ToolError("generate requires an exact out path")
     data = bytearray(TARGET.read_bytes())
     if digest(data) != SHA256:
         fail("input binary digest differs from node #115")
@@ -1176,10 +1189,18 @@ def generate(out):
     return measure
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ToolError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ToolError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True, type=pathlib.Path)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     measure = generate(args.out)
     print(json.dumps(measure, sort_keys=True))
     return 0 if measure["mismatches"] == 0 and measure["negative_controls"] == measure["negative_detected"] else 1

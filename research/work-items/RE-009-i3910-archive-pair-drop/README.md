@@ -55,9 +55,10 @@ bytes version. 0x26b51e8 is `add rdi, 0x60`: the Bytes vtable drop receives `&mu
 changed this ("Pass vtable data by value (#826)", CHANGELOG of the vendored 1.12.2), and with 1.12.2 the
 rebuilt glue loads data by value instead (controls.log). So #115 was built with bytes < 1.12.0;
 1.11.1 is the newest such release vendored here, which is also what RE-009-node115-archive-value-ownership
-needed for the log and receipt drops. The exact 1.11.x release is not identified. src/node115-db/archive-block
-still patches bytes to 1.12.2. Its Cargo.toml is digest-pinned by RE-009-node115-archive-joins, so this
-packet does not change the pin.
+needed for the log and receipt drops. The exact 1.11.x release is not identified. Follow-up commit: src/node115-db/archive-block and
+src/hl-node now patch bytes to the vendored 1.11.1 (RE-009-node115-archive-joins re-pins the
+archive-block Cargo.toml and records why its results are unchanged). Runs:
+[bytes-pin.log](bytes-pin.log).
 
 ## Implementation and comparison
 

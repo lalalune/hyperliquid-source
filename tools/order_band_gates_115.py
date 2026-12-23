@@ -1926,6 +1926,8 @@ class Recorder:
 
 
 def analyse(image, full=True, vectors=3000, grid_step=2):
+    if type(full) is not bool or type(vectors) is not int or vectors < 0 or type(grid_step) is not int or grid_step < 1 or type(getattr(image, "blob", None)) is not bytes or type(getattr(image, "mapped", None)) is not list:
+        raise ValueError("analyse requires an exact image, bool full and non-negative int vectors/grid_step")
     harness = Harness(image)
     recorder = Recorder()
     harness.log = recorder
@@ -1966,7 +1968,47 @@ def analyse(image, full=True, vectors=3000, grid_step=2):
     return result
 
 
+def _exact_result(result):
+    row_keys = ("targets", "paths", "edges", "outcomes", "calls", "display", "panics", "wrong", "constants", "inputs")
+    if type(result) is not dict or any(key not in result for key in row_keys + ("runs", "totals", "counts", "edge_runs", "digest", "tags")):
+        raise ValueError("render requires an exact result dict")
+    def exact_cell(cell):
+        return type(cell) in (str, int, float, bool, type(None)) or (type(cell) in (list, tuple) and all(exact_cell(item) for item in cell))
+    def exact_rows(rows):
+        return type(rows) in (list, tuple) and all(type(row) in (list, tuple) and all(exact_cell(cell) for cell in row) for row in rows)
+    if any(not exact_rows(result[key]) for key in row_keys) or ("mutations" in result and not exact_rows(result["mutations"])):
+        raise ValueError("render requires exact result rows")
+    runs = result["runs"]
+    if type(runs) is not dict or any(key not in runs or not exact_rows(runs[key]) for key in ("chain", "grid", "edge")):
+        raise ValueError("render requires exact run rows")
+    if any(not isinstance(result[key], dict) or any(type(name) is not str or type(count) is not int or count < 0 for name, count in result[key].items()) for key in ("totals", "counts")):
+        raise ValueError("render requires exact totals/counts maps")
+    if type(result["edge_runs"]) is not int or result["edge_runs"] < 0 or type(result["digest"]) is not str or type(result["tags"]) is not dict or any(type(name) is not str or type(values) not in (list, tuple) or any(type(value) is not str for value in values) for name, values in result["tags"].items()):
+        raise ValueError("render requires exact edge_runs/digest/tags")
+    try:
+        result["digest"].encode("ascii")
+        def encode_cell(cell):
+            if type(cell) is str:
+                cell.encode("ascii")
+            elif type(cell) in (list, tuple):
+                for item in cell:
+                    encode_cell(item)
+        for key in row_keys + (("mutations",) if "mutations" in result else ()):
+            for row in result[key]:
+                for cell in row:
+                    encode_cell(cell)
+        for rows in runs.values():
+            for row in rows:
+                for cell in row:
+                    encode_cell(cell)
+        for name in list(result["totals"]) + list(result["counts"]) + list(result["tags"]):
+            name.encode("ascii")
+    except UnicodeEncodeError:
+        raise ValueError("render requires ASCII-encodable result text")
+
+
 def render(result):
+    _exact_result(result)
     files = {}
 
     def tsv(name, header, rows):
@@ -2014,6 +2056,14 @@ def render(result):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args(argv)

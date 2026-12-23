@@ -177,9 +177,18 @@ check("parse G suffix", parse_decimal("1G") == 1024 ** 3)
 check("parse T suffix", parse_decimal("1T") == 1024 ** 4)
 expect_raises("parse empty raises", parse_decimal, "")
 expect_raises("parse non-digit raises", parse_decimal, "abc")
-expect_raises("parse bad suffix raises", parse_decimal, "12X")
-expect_raises("parse trailing raises", parse_decimal, "12K3")
-expect_raises("parse overflow raises", parse_decimal, "99999999999999999999")
+# 0x61d1ef0 -> 0x61d1540: strtoull base 10 + optional K/k/M/m/G/g/T/t shift mod 2**64.
+check("parse non-suffix ignored", parse_decimal("12X") == 12)
+check("parse trailing after suffix ignored", parse_decimal("12K3") == 12 * 1024)
+check("parse lowercase k and whitespace/sign", parse_decimal("  +1k") == 1024)
+check("parse negative wraps u64", parse_decimal("-1") == (1 << 64) - 1)
+check("parse shift wraps u64", parse_decimal("18446744073709551615K") == (((1 << 64) - 1) << 10) & ((1 << 64) - 1))
+check("parse embedded NUL stops strtoull", parse_decimal("10\x00K") == 10)
+try:
+    parse_decimal("99999999999999999999")
+    check("parse overflow raises OverflowError", False)
+except OverflowError:
+    check("parse overflow raises OverflowError", True)
 
 # --- ":" split --------------------------------------------------------------
 check("split no colon", split_colon("skip_list") == (False, "skip_list", None))
@@ -397,6 +406,44 @@ _slot_obj = SharedPtrSlot()
 _respell(_slot_obj, "object")
 check("respelled unread slot object stays unread",
       _slot_obj.release_old() is False)
+check("live holder still validates and installs",
+      SharedPtrSlot().install_separate(
+          build_skiplist_holder(1)).object is not None)
+
+
+# Holder.records is the exact list snapshot of the native record
+# vector. Tuple/dict/generator/list-subclass spellings are a
+# mutated holder and must refuse before validation iterates
+# them (a generator must not be consumed, dict keys must not
+# be spelled as records), leaving slot and old holder untouched.
+class _RecordsList(list):
+    pass
+
+
+for _label, _spelling in (
+        ("tuple", lambda rec: (rec,)),
+        ("dict", lambda rec: {0: rec}),
+        ("list subclass", lambda rec: _RecordsList([rec]))):
+    _old = build_skiplist_holder(1)
+    _old.records = _spelling(_old.records[0])
+    _slot = [_old]
+    expect_raises("%s holder records refused" % _label,
+                  setter_skip, "skip_list", _slot)
+    check("%s holder records leaves slot untouched" % _label,
+          _slot[0] is _old
+          and not getattr(_old, "destroyed_via_slot1", False))
+_old = build_skiplist_holder(1)
+_gen = (rec for rec in _old.records)
+_old.records = _gen
+_slot = [_old]
+expect_raises("generator holder records refused",
+              setter_skip, "skip_list", _slot)
+check("generator holder records not consumed",
+      next(_gen).key == SKIPLIST_RECORD_KEY
+      and _slot[0] is _old
+      and not getattr(_old, "destroyed_via_slot1", False))
+expect_raises("generator holder records refused on install",
+              SharedPtrSlot().install_separate, _old)
 check("live holder still validates and installs",
       SharedPtrSlot().install_separate(
           build_skiplist_holder(1)).object is not None)

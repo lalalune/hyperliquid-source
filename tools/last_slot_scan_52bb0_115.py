@@ -33,7 +33,7 @@ def _exact_int(value, label):
     # (True reading as 1) or crash with TypeError. Genuine integers
     # keep the existing native-width masking below.
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (label, value))
+        raise ValueError("%s is not an exact integer" % label)
     return value
 
 
@@ -44,7 +44,7 @@ def _exact_entries(entries):
     # effects or answer differently on each read, so it must not alias
     # the plain table.
     if type(entries) not in (list, tuple, dict):
-        raise ValueError("entries is not an exact list/tuple/dict: %r" % (entries,))
+        raise ValueError("entries is not an exact list/tuple/dict")
     return entries
 
 
@@ -54,7 +54,7 @@ def _exact_pair(entry):
     # its byte values, a two-key dict as its keys, and a list would
     # alias the tuple -- all silently producing a span.
     if type(entry) is not tuple or len(entry) != 2:
-        raise ValueError("entry is not an exact (low, high) tuple: %r" % (entry,))
+        raise ValueError("entry is not an exact (low, high) tuple")
     return entry
 
 
@@ -64,7 +64,7 @@ def _exact_fallbacks(first, second):
     # call's side effects happen, not after them.
     for label, fallback in (("first", first), ("second", second)):
         if not callable(fallback):
-            raise ValueError("%s fallback is not callable: %r" % (label, fallback))
+            raise ValueError("%s fallback is not callable" % label)
 
 
 def last_slot_scan(count, entries, first, second):

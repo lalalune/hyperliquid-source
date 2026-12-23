@@ -328,6 +328,49 @@ def test_malformed_state_refused_before_allocating():
     assert inserted is True and st["nodes"][node]["key"] == 7
 
 
+def test_respelled_field_keys_refuse_before_mutating():
+    class Resp(str):
+        pass
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    import copy as _copy
+    for name in ("nodes", "buckets", "buckets_ptr", "bucket_count",
+                 "head", "element_count", "max_load_factor",
+                 "next_resize", "alloc_next"):
+        state = respell(new_table(), name)
+        before = _copy.deepcopy(state)
+        try:
+            insert(state, 7)
+        except (KeyError, ValueError):
+            pass
+        else:
+            raise AssertionError("respelled %s accepted" % name)
+        assert state == before
+    for name in ("next", "key"):
+        state = new_table()
+        node, _ = insert(state, 5)
+        respell(state["nodes"][node], name)
+        before = _copy.deepcopy(state)
+        try:
+            insert(state, 7)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("respelled node %s accepted" % name)
+        assert state == before
+    for name in ("max_load_factor", "next_resize"):
+        state = respell(new_table(), name)
+        before = _copy.deepcopy(state)
+        try:
+            need_rehash(state, 1, 0, 1)
+        except (KeyError, ValueError):
+            pass
+        else:
+            raise AssertionError("respelled %s accepted" % name)
+        assert state == before
+
+
 def test_rehash_arithmetic_overflow_refused_before_allocating():
     # Growth arithmetic past the double/qword range used to crash
     # raw (OverflowError/KeyError/TypeError), wrap the growth
@@ -388,6 +431,7 @@ def test_rehash_arithmetic_overflow_refused_before_allocating():
 
 
 TESTS = [
+    test_respelled_field_keys_refuse_before_mutating,
     test_stored_qword_and_next_node_preserve_duplicate,
     test_stored_key_during_bucket_start_and_rehash,
     test_linear_comparison_reads_low_qword,

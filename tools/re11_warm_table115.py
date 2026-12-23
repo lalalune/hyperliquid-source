@@ -964,7 +964,7 @@ def hash_u256(key32, seed, g, mut=frozenset()):
     if type(mut) is not frozenset:
         raise ValueError('hash_u256 requires exact frozenset mut')
     acc0 = 4 if "prefix_one" not in mut else 1
-    h = bytes_hash(key32, rol(seed, 32), g)
+    h = bytes_hash(key32, rol(seed, 32), (g[0], g[1]))
     return fold(g[0] ^ 0, h ^ acc0)
 
 

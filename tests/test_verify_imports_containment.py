@@ -60,11 +60,17 @@ class VerifyImportsContainmentTests(unittest.TestCase):
         self.ext_repo = self.outside / 'src'
         self.ext_commit = _init_repo(self.ext_repo)
 
-    def _write_manifests(self, files=(), repositories=()):
+    def _write_manifests(self, files=None, repositories=None):
+        # An empty registry is refused: the half a control does not test is
+        # one entry that verifies.
+        if files is None:
+            files = [_file_record('good.txt', self.good_bytes)]
+        if repositories is None:
+            repositories = [{'path': 'refs/sub', 'commit': self.in_commit}]
         (self.root / 'provenance/imports.json').write_text(
-            json.dumps({'files': list(files)}), encoding='utf-8')
+            json.dumps({'files': files}), encoding='utf-8')
         (self.root / 'provenance/sources.json').write_text(
-            json.dumps({'repositories': list(repositories)}), encoding='utf-8')
+            json.dumps({'repositories': repositories}), encoding='utf-8')
 
     def _verify(self):
         buf = io.StringIO()
@@ -134,7 +140,7 @@ class VerifyImportsContainmentTests(unittest.TestCase):
         ]
         for bad_path, commit in cases:
             with self.subTest(path=bad_path):
-                self._write_manifests([], [{'path': bad_path, 'commit': commit}])
+                self._write_manifests(repositories=[{'path': bad_path, 'commit': commit}])
                 with self.assertRaisesRegex(ValueError, 'escapes repository root'):
                     self._verify()
 
@@ -145,14 +151,14 @@ class VerifyImportsContainmentTests(unittest.TestCase):
 
         for bad_path in ('refs/link_ext', 'refs/link_rel', 'link_dir/src'):
             with self.subTest(path=bad_path):
-                self._write_manifests([], [{'path': bad_path, 'commit': self.ext_commit}])
+                self._write_manifests(repositories=[{'path': bad_path, 'commit': self.ext_commit}])
                 with self.assertRaisesRegex(ValueError, 'escapes repository root'):
                     self._verify()
 
     def test_source_symlink_to_repo_root_rejected(self):
         root_commit = _init_repo(self.root)
         self._symlink(self.root / 'refs/self', self.root)
-        self._write_manifests([], [{'path': 'refs/self', 'commit': root_commit}])
+        self._write_manifests(repositories=[{'path': 'refs/self', 'commit': root_commit}])
         with self.assertRaisesRegex(ValueError, 'escapes repository root'):
             self._verify()
 
@@ -160,7 +166,7 @@ class VerifyImportsContainmentTests(unittest.TestCase):
         fake = self.root / 'refs/fake'
         fake.mkdir(parents=True)
         self._symlink(fake / '.git', self.ext_repo / '.git')
-        self._write_manifests([], [{'path': 'refs/fake', 'commit': self.ext_commit}])
+        self._write_manifests(repositories=[{'path': 'refs/fake', 'commit': self.ext_commit}])
         with self.assertRaisesRegex(ValueError, 'escapes repository root'):
             self._verify()
 
@@ -192,7 +198,7 @@ class VerifyImportsContainmentTests(unittest.TestCase):
         ]
         for first, second in cases:
             with self.subTest(pair=(first, second)):
-                self._write_manifests([], [
+                self._write_manifests(repositories=[
                     {'path': first, 'commit': self.in_commit},
                     {'path': second, 'commit': self.in_commit},
                 ])
@@ -200,11 +206,12 @@ class VerifyImportsContainmentTests(unittest.TestCase):
                     self._verify()
 
     def test_external_manifest_symlink_rejected(self):
+        self._write_manifests()
+        self._verify()
+        manifest = self.root / 'provenance/imports.json'
         ext_manifest = self.outside / 'imports.json'
-        ext_manifest.write_text(json.dumps({'files': []}), encoding='utf-8')
-        self._symlink(self.root / 'provenance/imports.json', ext_manifest)
-        (self.root / 'provenance/sources.json').write_text(
-            json.dumps({'repositories': []}), encoding='utf-8')
+        manifest.rename(ext_manifest)
+        self._symlink(manifest, ext_manifest)
         with self.assertRaisesRegex(ValueError, 'escapes repository root'):
             self._verify()
 

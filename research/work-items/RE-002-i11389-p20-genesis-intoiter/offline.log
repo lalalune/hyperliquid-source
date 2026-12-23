@@ -1,0 +1,152 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum harness/Cargo.lock
+732769ebde6b77504035db722fa44bfe26ca88cc8586eb7988b882df0e52d791  harness/Cargo.lock
+$ diff ../RE-002-node115-alloy-trie-genesis/Cargo.lock harness/Cargo.lock | head -30
+6,76d5
+< name = "ahash"
+< version = "0.8.17"
+< source = "registry+https://github.com/rust-lang/crates.io-index"
+< checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
+< dependencies = [
+<  "cfg-if",
+<  "getrandom 0.4.4",
+<  "once_cell",
+<  "version_check",
+<  "zerocopy",
+< ]
+< 
+< [[package]]
+< name = "allocator-api2"
+< version = "0.2.22"
+< source = "registry+https://github.com/rust-lang/crates.io-index"
+< checksum = "57b212daf2e827b1ccdd778b7eb48ba433e58cb0e4f27b43cd6b7a608425a014"
+< 
+< [[package]]
+< name = "alloy-chains"
+< version = "0.2.40"
+< source = "registry+https://github.com/rust-lang/crates.io-index"
+< checksum = "53118b6ad1d1fb20c8f348d7f31297d6c8c1ec79125b6d7385e1d138f6d62eb3"
+< dependencies = [
+<  "alloy-primitives",
+<  "num_enum",
+<  "phf 0.14.0",
+< ]
+< 
+$ rm -rf $TMPDIR/gai1 $TMPDIR/gai2; sh build.sh $TMPDIR/gai1 >/dev/null 2>&1 && echo built OUT1
+built OUT1
+$ sh build.sh $TMPDIR/gai2 >/dev/null 2>&1 && echo built OUT2
+built OUT2
+$ nm -S --defined-only $TMPDIR/gai1/t/release/deps/gai-*.rcgu.o 2>/dev/null | grep -E "into_iter..IntoIter.*Drop|GenesisAccount" | sort -u
+0000000000000000 0000000000000068 T _ZN4core3ptr101drop_in_place$LT$$LP$alloy_primitives..bits..address..Address$C$alloy_genesis..GenesisAccount$RP$$GT$17hade6b16b715f0920E.llvm.7074833538217302072
+0000000000000000 000000000000006b T _ZN4core3ptr118drop_in_place$LT$$LP$alloy_primitives..bits..fixed..FixedBytes$LT$32_usize$GT$$C$alloy_genesis..GenesisAccount$RP$$GT$17h36f06a7203672547E.llvm.7074833538217302072
+0000000000000000 0000000000000112 T _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h679559f67a8ef039E
+0000000000000000 0000000000000112 T _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h6c80dd1236557a13E
+$ for f in $TMPDIR/gai1/t/release/deps/gai-*.rcgu.o; do objdump -d --no-show-raw-insn $f | grep -E "imul +.0xb[08],"; done
+  1c:	imul   $0xb0,%rcx,%rbx
+  1c:	imul   $0xb8,%rcx,%rbx
+   c:	imul   $0xb8,%rax,%rsi
+   c:	imul   $0xb0,%rax,%rsi
+  85:	imul   $0xb8,%rax,%rsi
+  f5:	imul   $0xb8,%rax,%rsi
+  85:	imul   $0xb0,%rax,%rsi
+  f5:	imul   $0xb0,%rax,%rsi
+$ python3 census.py --survey $TMPDIR/gai1/t/release/deps
+5bd4dc0 107 bytes: qualified True, raw-equal 93, closest body length 107
+5bd5080 274 bytes: qualified True, raw-equal 247, closest body length 274
+$ python3 census.py --generate $TMPDIR/gai1/t/release/deps $TMPDIR/gai2/t/release/deps
+2 records, 381 bytes, 340 raw-equal, 2 compiled bodies, 5 relocation symbols consistent (0 of them resolve to per-copy addresses), 1 same-name same-length bodies rejected
+1 new windows, 274 bytes, 247 raw-equal; already registered elsewhere: node115-p08-small-drops-5bd4dc0
+$ python3 census.py --rebuild $TMPDIR/gai2/t/release/deps
+fresh build contains all 2 bodies
+2 records, 381 bytes, 340 raw-equal, 2 compiled bodies, 5 relocation symbols consistent (0 of them resolve to per-copy addresses), 1 same-name same-length bodies rejected
+1 new windows, 274 bytes, 247 raw-equal; already registered elsewhere: node115-p08-small-drops-5bd4dc0
+$ python3 census.py
+2 records, 381 bytes, 340 raw-equal, 2 compiled bodies, 5 relocation symbols consistent (0 of them resolve to per-copy addresses), 1 same-name same-length bodies rejected
+1 new windows, 274 bytes, 247 raw-equal; already registered elsewhere: node115-p08-small-drops-5bd4dc0
+$ objdump -d --no-show-raw-insn --start-address=0x5bd5080 --stop-address=0x5bd5192 ../../../artifacts/node/115/hl-node | tail -n +7
+0000000005bd5080 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1733b0>:
+ 5bd5080:	push   %r15
+ 5bd5082:	push   %r14
+ 5bd5084:	push   %r13
+ 5bd5086:	push   %r12
+ 5bd5088:	push   %rbx
+ 5bd5089:	mov    %rdi,%rbx
+ 5bd508c:	mov    0x8(%rdi),%r14
+ 5bd5090:	mov    0x18(%rdi),%rcx
+ 5bd5094:	mov    %rcx,%rax
+ 5bd5097:	sub    %r14,%rax
+ 5bd509a:	shr    $0x3,%rax
+ 5bd509e:	movabs $0x1642c8590b21642d,%rdx
+ 5bd50a8:	mul    %rdx
+ 5bd50ab:	cmp    %r14,%rcx
+ 5bd50ae:	je     5bd50f9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x173337>
+ 5bd50b0:	mov    %rdx,%r15
+ 5bd50b3:	shr    $1,%r15
+ 5bd50b6:	add    $0xb8,%r14
+ 5bd50bd:	jmp    5bd50cc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x173364>
+ 5bd50bf:	nop
+ 5bd50c0:	add    $0xb8,%r14
+ 5bd50c7:	dec    %r15
+ 5bd50ca:	je     5bd50f9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x173337>
+ 5bd50cc:	mov    -0x48(%r14),%rax
+ 5bd50d0:	test   %rax,%rax
+ 5bd50d3:	je     5bd50e4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17334c>
+ 5bd50d5:	lea    -0x30(%r14),%rdi
+ 5bd50d9:	mov    -0x40(%r14),%rsi
+ 5bd50dd:	mov    -0x38(%r14),%rdx
+ 5bd50e1:	call   *0x20(%rax)
+ 5bd50e4:	cmpq   $0x0,-0x88(%r14)
+ 5bd50ec:	je     5bd50c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x173370>
+ 5bd50ee:	lea    -0x80(%r14),%rdi
+ 5bd50f2:	call   5bd2ab0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x175980>
+ 5bd50f7:	jmp    5bd50c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x173370>
+ 5bd50f9:	mov    0x10(%rbx),%rax
+ 5bd50fd:	test   %rax,%rax
+ 5bd5100:	je     5bd511d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x173313>
+ 5bd5102:	mov    (%rbx),%rdi
+ 5bd5105:	imul   $0xb8,%rax,%rsi
+ 5bd510c:	xor    %edx,%edx
+ 5bd510e:	pop    %rbx
+ 5bd510f:	pop    %r12
+ 5bd5111:	pop    %r13
+ 5bd5113:	pop    %r14
+ 5bd5115:	pop    %r15
+ 5bd5117:	jmp    *0x90a383(%rip)        # 64df4a0 <__register_atfork@plt+0xed910>
+ 5bd511d:	pop    %rbx
+ 5bd511e:	pop    %r12
+ 5bd5120:	pop    %r13
+ 5bd5122:	pop    %r14
+ 5bd5124:	pop    %r15
+ 5bd5126:	ret
+ 5bd5127:	mov    %rax,%r12
+ 5bd512a:	cmpq   $0x0,-0x88(%r14)
+ 5bd5132:	je     5bd5150 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1732e0>
+ 5bd5134:	lea    -0x80(%r14),%rdi
+ 5bd5138:	call   5bd2ab0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x175980>
+ 5bd513d:	jmp    5bd5150 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1732e0>
+ 5bd513f:	call   *0x90a37b(%rip)        # 64df4c0 <__register_atfork@plt+0xed930>
+ 5bd5145:	mov    %rax,%r12
+ 5bd5148:	nopl   0x0(%rax,%rax,1)
+ 5bd5150:	dec    %r15
+ 5bd5153:	je     5bd5169 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1732c7>
+ 5bd5155:	lea    0xb8(%r14),%r13
+ 5bd515c:	mov    %r14,%rdi
+ 5bd515f:	call   5bd4dc0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x173670>
+ 5bd5164:	mov    %r13,%r14
+ 5bd5167:	jmp    5bd5150 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1732e0>
+ 5bd5169:	mov    0x10(%rbx),%rax
+ 5bd516d:	test   %rax,%rax
+ 5bd5170:	je     5bd5184 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1732ac>
+ 5bd5172:	mov    (%rbx),%rdi
+ 5bd5175:	imul   $0xb8,%rax,%rsi
+ 5bd517c:	xor    %edx,%edx
+ 5bd517e:	call   *0x90a31c(%rip)        # 64df4a0 <__register_atfork@plt+0xed910>
+ 5bd5184:	mov    %r12,%rdi
+ 5bd5187:	call   63f0a50 <_Unwind_Resume@plt>
+ 5bd518c:	call   *0x90a32e(%rip)        # 64df4c0 <__register_atfork@plt+0xed930>
+$ objdump -d --no-show-raw-insn --start-address=0x5bcf8c0 --stop-address=0x5bd038c ../../../artifacts/node/115/hl-node | grep -E "call +5bd5080"
+ 5bd029e:	call   5bd5080 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1733b0>
+ 5bd0355:	call   5bd5080 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1733b0>

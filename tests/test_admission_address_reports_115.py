@@ -35,10 +35,10 @@ class AdmissionAddressReports(unittest.TestCase):
 
     def test_schedule(self):
         inputs, callbacks, oracle = runtime.plan()
-        self.assertEqual(ref.sha(inputs), "be640b2405b1385a21700b64de94e6862a1e04f2e5f8e262c60c5a4e23fdcbc5")
+        self.assertEqual(ref.sha(inputs), "c3914db3ec5eaf0e89e9e1de6b6f1e9b96a9929b03c87818fd0d83fc40ac01ef")
         self.assertEqual(ref.sha(callbacks), "9f253b414deaef8d20397092810524300b6ba6a821c51b2bb0b9546ada3bb643")
         self.assertEqual(ref.sha(oracle), "f35b0a26e39c57287addafe146e7eeeadf1b4c67e70b869739b7b16b32234f40")
-        self.assertEqual(len(inputs.splitlines()), 631)
+        self.assertEqual(len(inputs.splitlines()), 647)
         seen = set()
         peers = []
         for row, text in zip(callbacks.decode().splitlines(), oracle.splitlines(), strict=True):

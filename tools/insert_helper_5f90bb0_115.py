@@ -199,6 +199,23 @@ def next_prime_above(n):
     raise ValueError("growth target %r past the modelled prime prefix" % (n,))
 
 
+def _field(record, name):
+    # A str-subclass key hash/eq-matches the documented field name,
+    # so plain subscript would read the field from a key that is
+    # not the field name. Only an exact str key spells the field;
+    # anything else is refused like a missing field.
+    if not any(type(key) is str and key == name for key in record):
+        raise ValueError("missing field %r" % name)
+    return record[name]
+
+
+def _check_store_key(record, name):
+    # A pre-existing respelled key would keep the store under that
+    # spelling (the exact-key store lands in the same slot).
+    if any(key == name and type(key) is not str for key in record):
+        raise ValueError("%s key is not an exact str" % name)
+
+
 def need_rehash(state, n_bkt, n_elt, n_ins):
     """_Prime_rehash_policy::_M_need_rehash as executed by libstdc++.
 
@@ -215,11 +232,13 @@ def need_rehash(state, n_bkt, n_elt, n_ins):
             or "next_resize" not in state:
         raise ValueError("state must be an exact dict carrying "
                          "max_load_factor and next_resize")
-    mlf = _exact_factor(state["max_load_factor"])
+    mlf = _exact_factor(_field(state, "max_load_factor"))
     n_bkt = _exact_count(n_bkt, "bucket count")
     n_elt = _exact_count(n_elt, "element count")
     n_ins = _exact_count(n_ins, "insert count")
-    next_resize = _exact_count(state["next_resize"], "next_resize")
+    next_resize = _exact_count(_field(state, "next_resize"),
+                               "next_resize")
+    _check_store_key(state, "next_resize")
     total = (n_elt + n_ins) & MASK64  # size_t addition wraps
     if total <= next_resize:
         return (False, 0)
@@ -334,7 +353,8 @@ def _validate_state(state, bucket_count):
     fields = {"nodes", "buckets", "buckets_ptr", "bucket_count",
               "head", "element_count", "max_load_factor",
               "next_resize", "alloc_next"}
-    if type(state) is not dict or set(state) != fields:
+    if type(state) is not dict or set(state) != fields or any(
+            type(key) is not str for key in state):
         raise ValueError("state must be an exact dict with the "
                          "documented table fields")
     nodes = state["nodes"]
@@ -350,7 +370,8 @@ def _validate_state(state, bucket_count):
         raise ValueError("alloc_next names a live node")
     for addr, node in nodes.items():
         if type(addr) is not int or type(node) is not dict \
-                or set(node) != {"next", "key"}:
+                or set(node) != {"next", "key"} or any(
+                    type(key) is not str for key in node):
             raise ValueError("node must be an exact "
                              "{'next', 'key'} dict at an exact "
                              "integer address")

@@ -172,6 +172,7 @@ class PinExactTests(_ut.TestCase):
 
 
 import ast as _ast
+import mmap as _mmap
 from pathlib import Path as _Path
 import struct as _struct
 import unittest as _ut
@@ -189,7 +190,7 @@ def _load_read():
     nodes = [n for n in tree.body
              if isinstance(n, _ast.FunctionDef) and n.name == "read"]
     assert len(nodes) == 1
-    ns = {"struct": _struct,
+    ns = {"struct": _struct, "mmap": _mmap,
           "sections": lambda data: [{"type": 1, "address": 0, "offset": 0,
                                      "size": 0x100, "name": ".text"}],
           "va2off": lambda data, va: va,
@@ -210,6 +211,9 @@ class ReadExactTests(_ut.TestCase):
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["read"](*args)
         ns["read"](b"\x01\x02\x03\x04", 0, 2)
+        mapped = _mmap.mmap(-1, 4)
+        mapped[:] = b"\x01\x02\x03\x04"
+        self.assertEqual(ns["read"](mapped, 1, 2), (1, b"\x02\x03"))
 
 
 

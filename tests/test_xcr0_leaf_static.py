@@ -119,6 +119,21 @@ class ExactShapeTests(unittest.TestCase):
             subject._pin(b'xx\x31\xc9',10,8,'31c9','index clear')
         with self.assertRaises(ValueError):
             subject._pin(b'\x31\xc9',0,True,'31c9','index clear')
+        # base/va are native qword addresses: negative or >64-bit pairs
+        # have offset 0 and must not alias a pin at a real address, and
+        # an empty hexbytes/label pin must not pass vacuously.
+        for base,va,hexbytes,what in ((-2,-2,'31c9','index clear'),
+                                      (1<<64,1<<64,'31c9','index clear'),
+                                      ((1<<64)+0x5cae04c,(1<<64)+0x5cae04c,
+                                       '31c9','index clear'),
+                                      (0,0,'','index clear'),
+                                      (0,0,'31c9',''),
+                                      (0,0,'  ','index clear'),
+                                      (0,0,'31c9',' ')):
+            with self.assertRaises(ValueError):
+                subject._pin(b'\x31\xc9',base,va,hexbytes,what)
+        subject._pin(b'\x31\xc9',0,0,'31c9','index clear')
+        subject._pin(b'\xc3',(1<<64)-1,(1<<64)-1,'c3','ret')
         with self.assertRaises(ValueError):
             subject.analyze('image')
         with self.assertRaises(ValueError):

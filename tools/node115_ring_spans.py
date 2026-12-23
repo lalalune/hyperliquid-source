@@ -89,6 +89,11 @@ def decode_call(raw, site, target):
     raw = _exact_bytes(raw, 'direct transfer')
     need(type(site) is int and type(target) is int,
          'direct transfer site/target must be exact integers')
+    # Native VAs are qwords: a negative or >u64 site/target spelled
+    # a transfer outside the address space (site=-5 -> target=0,
+    # site=2**64 -> target=2**64+5) and was accepted.
+    need(0 <= site and site+5 <= 1 << 64 and 0 <= target <= (1 << 64)-1,
+         'direct transfer site/target must be u64 addresses')
     need(len(raw) == 5 and raw[0] in (0xe8, 0xe9), 'invalid direct relative transfer')
     actual = site+5+struct.unpack_from('<i',raw,1)[0]
     need(actual == target, 'direct transfer target changed')

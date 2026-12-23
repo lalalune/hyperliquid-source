@@ -36,3 +36,28 @@ python3 -B research/work-items/RE-004-node115-perp-twap-trigger/boundaries.py
 running ({'ok': 2392, 'precision': 498, 'oom': 40, 'missing': 70}, 252)
 spot notional divisor rejected at output +72
 static cases 622 {'ok': 94, 'precision': 498, 'missing': 20, 'oom': 10} instructions reached 222
+
+== 2026-12-23 (assets-lead): crate moved to harness/l1/src ([lib] path), rows/prices modules in l1/src/perp_meta.rs at 163:38 and 287:28; census.json and running.json regenerated with --generate (only the source_location triples and anon symbol names change)
+bash research/work-items/RE-004-node115-perp-twap-trigger/check.sh twap-lead4
+rustc 1.95.0 (59807616e 2026-04-14)
+bodies.bin 42efca419347cfc2c4c1d18bbae2a0b8be3ae6d5cdbec9f3e169eae5a80c59fd
+census.json 298367129ac33f89b1c590ab4cdaa54df42d1021c2d029a8d1cedc27f11094f2
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x2a81140..0x2a81545
+bytes 1029
+instructions 234
+raw_equal_bytes 937
+relocation_bytes 92
+non_relocation_difference_offsets []
+rejected_bit_flips 1029
+running.json 9727be3bda0c46366cdee80de624fec0f38bd8d4d6c3b023310d4f265001aced
+target_bytes 1202
+object_bytes 1192
+raw_equal_positions 935
+static_cases {'ok': 2392, 'precision': 498, 'oom': 40, 'missing': 70}
+object_instructions_reached 250
+python3 -B research/work-items/RE-004-node115-perp-twap-trigger/boundaries.py
+running ({'ok': 2392, 'precision': 498, 'oom': 40, 'missing': 70}, 252)
+spot notional divisor rejected at output +72
+static cases 622 {'ok': 94, 'precision': 498, 'missing': 20, 'oom': 10} instructions reached 222
+python3 tools/panic_locations_115.py research/work-items/RE-004-node115-perp-twap-trigger
+RE-004-node115-perp-twap-trigger first-party locations 2 without harness code 0

@@ -457,8 +457,9 @@ def directory_case(first_tag, second_tag, mode_bits):
 
 
 def open_failure_case(child, errno):
-    if type(child) is not bool or type(errno) is not int:
-        raise ValueError('open_failure_case requires exact bool child and exact int errno')
+    # 0x5ca1006 and 0x5ca131b test bit 0 of the child word, so its two states are 0/1.
+    if type(child) not in (bool, int) or child not in (0, 1) or type(errno) is not int:
+        raise ValueError('open_failure_case requires exact bool or 0/1 child and exact int errno')
     """Selected branches after openat64 returns -1; no OS call is made."""
     if errno == 4:
         return 'retry_open'

@@ -29,7 +29,16 @@ Issue #11358. Static reading only. The target was not run.
    an agent signs for it ([`RE-010-i11358-signer-guards`](../RE-010-i11358-signer-guards/README.md)).
    For a `multiSig` the checks after `0x123` apply ([`RE-005-node115-action-multisig`](../RE-005-node115-action-multisig/README.md)).
 
-`check.py` checks 21 anchors for these points, and that each rejects a changed byte.
+8. For a `multiSig` whose user is in the tracker, `0x4d90ee0` goes on: the outer key has
+   to have a row in Locus `ust` (`+0x968`, an indexed map of 0x60-byte rows keyed by
+   address, see `src/hl-node/src/checkpoint_root/locus_ust.rs`), else `0x12c`
+   (`0x4d9112b`, `0x4d91145`, `0x4d9125f`). Then it is resolved by `0x4d907c0` (`0x5b`)
+   and has to be a member (`0x51d19b0`, else `0x12b`). More than 10 signatures give
+   `0x158`, a signature by no member `0x12d`, and fewer distinct members than the
+   threshold at `+0x18` of the row `0x125`. `NamedAction::check_multi_sig_payload` in
+   `src/action-wire` already has this order.
+
+`check.py` checks 33 anchors for these points, and that each rejects a changed byte.
 The two slots were resolved with the relocations of the target (scratch `calls.py`).
 
 ## In `hl-node`
@@ -47,11 +56,14 @@ The two slots were resolved with the relocations of the target (scratch `calls.p
 ## Limits
 
 - The checks of a `multiSig` after `0x123`, and the inner action, are not implemented.
-  So a multi-sig user can be made, but cannot act or be undone in `hl-node`.
+  So a multi-sig user can be made, but cannot act or be undone in `hl-node`. The block
+  is refused instead. What blocks them is point 8: `hl-node` does not store Locus `ust`,
+  and which actions add its rows is only partly known (the row writers in
+  [`RE-004-i3908-b6-user-totals`](../RE-004-i3908-b6-user-totals/README.md)), so `0x12c`
+  cannot be decided.
 - Other perpetual DEXes are not stored, so a user of one of them is unknown here.
 - That the sets of users of `0x2c77bb0` and of `0x2bfad60` agree was read, not compared
   byte for byte.
-- `userToMultiSigSigners` of `/info` does not read the tracker yet.
 
 ## Evidence
 

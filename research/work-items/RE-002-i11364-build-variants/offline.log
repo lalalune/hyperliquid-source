@@ -216,3 +216,80 @@ control: 3f303b0: pad of +0x48 dropped, same behaviour claimed: rejected
 control: 47fea80: pad of +0x11a dropped, same behaviour claimed: rejected
 control: 0x3f420f0 called a callee that cannot unwind: rejected
 control: 0x1567990 with a call in place of its first bytes called a leaf: rejected
+$ verify.py --build RE-012-i3927-node-runtime-first-party-logic-wave10 RE-005-node115-wave20-rmp-serde-c-census --report   (round 4b, on origin/main 9688e48399; stopped in callsite_check: require condition must be exact bool)
+RE-012-i3927-node-runtime-first-party-logic-wave10 exit 0 18s
+RE-005-node115-wave20-rmp-serde-c-census exit 0 21s
+$ verify.py --report   (after the bool fix of lines 109 and 326)
+{
+ "improved.equal": {
+  "windows": 17,
+  "fde_bytes": 1220,
+  "lsda_bytes": 497,
+  "under_8_literal_bytes": 0
+ },
+ "open.call-site-ranges": {
+  "windows": 6,
+  "fde_bytes": 464,
+  "lsda_bytes": 366,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 4904,
+  "fde_bytes": 325612,
+  "lsda_bytes": 161920,
+  "under_8_literal_bytes": 98
+ },
+ "open.padding": {
+  "windows": 6,
+  "fde_bytes": 384,
+  "lsda_bytes": 263,
+  "under_8_literal_bytes": 0
+ }
+}
+4933 windows rechecked against #115, 0 no longer registered as compared
+{
+ "improved.equal": {
+  "windows": 17,
+  "fde_bytes": 1220,
+  "lsda_bytes": 497,
+  "under_8_literal_bytes": 0
+ },
+ "open.call-site-ranges": {
+  "windows": 6,
+  "fde_bytes": 464,
+  "lsda_bytes": 366,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 4904,
+  "fde_bytes": 325612,
+  "lsda_bytes": 161920,
+  "under_8_literal_bytes": 98
+ },
+ "open.padding": {
+  "windows": 6,
+  "fde_bytes": 384,
+  "lsda_bytes": 263,
+  "under_8_literal_bytes": 0
+ }
+}
+1826cd0 same behaviour True: +0x13b call got 0x64e1268 node [950, 0] compiled [0, 0] (leaf)
+18de720 same behaviour True: +0x295 call got 0x64e29f8 node [6205, 0] compiled [0, 0] (leaf)
+2fab5b0 same behaviour True: +0x13b call got 0x64e1268 node [950, 0] compiled [0, 0] (leaf)
+38907e0 same behaviour True: +0x147 call 0x436df40 node [0, 0] compiled [371, 0] (leaf)
+3f303b0 same behaviour True: +0x2c call got 0x64df4a0 node [0, 0] compiled None (sdallocx); +0x3f jmp 0x3f420f0 node [0, 0] compiled None (tail jump)
+47fea80 same behaviour True: +0x13b call got 0x64e1268 node [950, 0] compiled [0, 0] (leaf)
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: bulk result invented: rejected
+control: one equal window dropped: rejected
+control: differing window claimed equal: rejected
+control: padding record changed in its program: rejected
+control: 1826cd0: pad of +0x11a dropped, same behaviour claimed: rejected
+control: 18de720: pad of +0x315 dropped, same behaviour claimed: rejected
+control: 2fab5b0: pad of +0x11a dropped, same behaviour claimed: rejected
+control: 38907e0: pad of +0x15b dropped, same behaviour claimed: rejected
+control: 3f303b0: pad of +0x48 dropped, same behaviour claimed: rejected
+control: 47fea80: pad of +0x11a dropped, same behaviour claimed: rejected
+control: 0x3f420f0 called a callee that cannot unwind: rejected
+control: 0x1567990 with a call in place of its first bytes called a leaf: rejected

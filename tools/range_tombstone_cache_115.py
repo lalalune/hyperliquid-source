@@ -66,7 +66,7 @@ def _field(obj, name, label):
     if type(state) is not dict or not any(
             type(key) is str and key == name for key in state):
         raise ValueError("%s is missing field %r" % (label, name))
-    return state[name]
+    return getattr(obj, name)
 
 
 def _require_field(obj, name, label):
@@ -110,14 +110,16 @@ def cpuid_logical_count(max_leaf, leaf1_ebx):
 
 
 def pick_shard(source_value, exponent):
-    """Shard index: source & ((1 << exponent) - 1)."""
+    """Shard index: source & ((1 << (exponent & 31)) - 1) (32-bit shl/sub/and)."""
     # The source is the picker's/seed's exact-int result and the
     # exponent the owner's exact-int shift; a bool exponent used to
     # silently mask to one bit, and bool/subclass/float spellings
     # of either operand are not the native values modelled here.
     if type(source_value) is not int or type(exponent) is not int:
         raise ValueError("shard source and exponent must be exact ints")
-    return source_value & ((1 << exponent) - 1)
+    # 0x5f0aa59 / 0x605e190: shl %cl,%r14d/%ebx masks shift mod 32.
+    mask = ((1 << (exponent & 31)) - 1) & 0xFFFFFFFF
+    return (source_value & mask) & 0xFFFFFFFF
 
 
 # ---------------------------------------------------------------------------
@@ -191,17 +193,18 @@ class ThreadSeed:
 def mersenne_step(seed):
     """One LCG advance: (seed * 0x41a7) mod 0x7fffffff, Mersenne fold.
 
-    The binary computes x = seed * 0x41a7, then
-    (x & 0x7fffffff) + (x >> 31), subtracting 0x7fffffff once when
-    the sum is negative as a signed 32-bit value. A true 0 result is
-    kept as 0x7fffffff by the fold (bit 31 of 0x7fffffff is 0, so no
-    subtract fires for it).
+    The binary loads the 32-bit seed with zero-extension (mov (%rax),%edx
+    at 0x605e1de / 0x5f0ad79), computes x = (seed & 0xffffffff) * 0x41a7,
+    then 32-bit folded = ((x & 0x7fffffff) + (x >> 31)) & 0xffffffff,
+    subtracting 0x7fffffff once when bit 31 is set (cmovs). A true 0
+    result is kept as 0x7fffffff by the fold (bit 31 of 0x7fffffff is 0,
+    so no subtract fires for it).
     """
-    x = (seed * 0x41A7) & 0xFFFFFFFFFFFFFFFF
-    folded = (x & 0x7FFFFFFF) + (x >> 31)
+    x = ((seed & 0xFFFFFFFF) * 0x41A7) & 0xFFFFFFFFFFFFFFFF
+    folded = ((x & 0x7FFFFFFF) + (x >> 31)) & 0xFFFFFFFF
     if folded & 0x80000000:
-        folded -= 0x7FFFFFFF
-    return folded & 0xFFFFFFFF
+        folded = (folded - 0x7FFFFFFF) & 0xFFFFFFFF
+    return folded
 
 
 # ---------------------------------------------------------------------------
@@ -233,8 +236,8 @@ class CountedBase:
     (use=1, weak=1), i.e. the qword 0x100000001."""
 
     def __init__(self, use=1, weak=1):
-        self.use = use
-        self.weak = weak
+        self.use = use & 0xFFFFFFFF
+        self.weak = weak & 0xFFFFFFFF
 
     def packed(self):
         return ((_field(self, "weak", "counted base") & 0xFFFFFFFF) << 32) \
@@ -242,24 +245,30 @@ class CountedBase:
 
     def add_ref(self):
         """The host/ctor-B increment: plain or locked by the global
-        flag; the count effect is the same either way."""
-        self.use = _field(self, "use", "counted base") + 1
+        flag (32-bit addl / lock addl); wraps mod 2**32."""
+        self.use = (_field(self, "use", "counted base") + 1) & 0xFFFFFFFF
 
     def release(self):
         """_M_release. Returns True when the object must be disposed
         (the use count reached 0), False otherwise.
 
-        Fast path: the packed qword equals 0x100000001 (use 1,
-        weak 1) disposes at once without a decrement. Otherwise the
-        use count is decremented (locked iff the global flag is 0)
-        and disposal follows iff the old count was 1.
+        Fast path (0x5d35117): the packed qword equals 0x100000001
+        (use 1, weak 1) zeroes the full +0x8 qword (both use and weak)
+        and disposes at once without a decrement. Otherwise the 32-bit
+        use count is decremented (locked iff the global flag is 0) and
+        when the old dword count was 1, disposal jumps to 0x5d35070,
+        which disposes and decrements the 32-bit weak count.
         """
         if self.packed() == 0x100000001:
             self.use = 0
+            self.weak = 0
             return True
-        old = _field(self, "use", "counted base")
-        self.use = old - 1
-        return old == 1
+        old = _field(self, "use", "counted base") & 0xFFFFFFFF
+        self.use = (old - 1) & 0xFFFFFFFF
+        if old == 1:
+            self.weak = (_field(self, "weak", "counted base") - 1) & 0xFFFFFFFF
+            return True
+        return False
 
 
 # ---------------------------------------------------------------------------
@@ -501,10 +510,11 @@ def iterator_from_list(lst, comparator, seq, slice_arg, arg6):
     The comparator subobject at +0x8 is built by 0x61bd0c0; the
     iterator stores the comparator's +0x8 qword twice (+0x28/+0x30)
     and (comparator, comparator+0x8) at +0x38/+0x40; +0x68 = list,
-    +0x70 = seq, +0x78 = arg6, +0x80 = slice; the bounds pairs at
-    +0x88/+0x98 = list+0x8 and +0x90/+0xa0 = list+0x18; +0xa8 =
-    &this+0xb8, +0xb0 = 0, +0xb8 = 0; the shared_ptr at +0x58 is
-    null (raw-list iterator)."""
+    +0x70 = seq, +0x78 = arg6, +0x80 = slice; 0x5f31444..0x5f31459
+    loads movdqu 0x18(%r12),%xmm0 then overwrites only the low qword
+    with movlpd 0x8(%r12),%xmm0, storing +0x88/+0x98 = list+0x8 and
+    +0x90/+0xa0 = list+0x20; +0xa8 = &this+0xb8, +0xb0 = 0, +0xb8 = 0;
+    the shared_ptr at +0x58 is null (raw-list iterator)."""
     it = {
         "vtable": ITER_VTABLE,
         "comparator": comparator,
@@ -520,8 +530,8 @@ def iterator_from_list(lst, comparator, seq, slice_arg, arg6):
         "field_70": seq,
         "field_78": arg6,
         "field_80": slice_arg,
-        "field_88": lst["plus8"], "field_90": lst["plus18"],
-        "field_98": lst["plus8"], "field_a0": lst["plus18"],
+        "field_88": lst["plus8"], "field_90": lst["plus20"],
+        "field_98": lst["plus8"], "field_a0": lst["plus20"],
         "field_a8": "self+0xb8", "field_b0": 0, "field_b8": 0,
     }
     return it
@@ -622,9 +632,9 @@ class Owner:
         locking). Returns (iterator, trace) where trace is the
         ordered list of steps taken."""
         trace = []
-        if flag:
+        if flag & 0xFF:
             # Fast path: fresh list iterator, no slot involved.
-            lst = {"plus8": "fresh-list+0x8", "plus18": "fresh-list+0x18"}
+            lst = {"plus8": "fresh-list+0x8", "plus20": "fresh-list+0x20"}
             it = iterator_from_list(lst, comparator, seq, slice_arg, arg6)
             trace.append("flag_path_ctor_a")
             return it, trace
@@ -701,17 +711,18 @@ class ShardTable40:
         self.tls_record = None
 
     def shard_pointer(self, source_value, thread_seed, tid_bytes):
-        """0x605e170: picker, or the advanced seed on -1; mask to the
-        shard; bts the exponent bit into the index; record it in TLS;
+        """0x605e170: picker, or the advanced seed when signed 32-bit
+        %eax < 0 (test %eax,%eax; js 0x605e1d0); mask to the shard;
+        bts the exponent bit (mod 64) into the index; record it in TLS;
         return the slot pointer."""
-        src = source_value
-        if src < 0:
+        src = source_value & 0xFFFFFFFF
+        if src & 0x80000000:
             if thread_seed is None:
                 thread_seed = ThreadSeed(tid_bytes)
             v = mersenne_step(thread_seed.pointer())
             thread_seed.store(v)
             src = v
         idx = pick_shard(src, self.shift)
-        record = idx | (1 << self.shift)
+        record = idx | (1 << (self.shift & 63))
         self.tls_record = record
         return self.slots[idx], record

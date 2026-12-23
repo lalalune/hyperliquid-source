@@ -361,6 +361,76 @@ def test_fallback_lock_and_callee_shapes_exact():
     assert alloc.global_locked is False and shard.locked is False
 
 
+def test_snapshot_member_fields_exact_qwords():
+    # Snapshot copies are qword-to-qword: bool/float/string and
+    # int-subclass member spellings refuse before the arena
+    # allocation runs, on both the global and grow arms, leaving
+    # snapshots, calls and locks untouched; wide values mask.
+    class Sub(int):
+        pass
+    for field in ("member_remaining", "member_940", "member_counter"):
+        for bad in (True, 1.5, "11", Sub(11)):
+            alloc = ShardAllocator(field40=400, shards=[])
+            alloc.member_remaining, alloc.member_940 = 11, 22
+            alloc.member_counter = 33
+            setattr(alloc, field, bad)
+            ran = []
+            alloc.arena_allocate = lambda *a: ran.append(a) or 0x7777
+            try:
+                alloc.allocate_global(64, 0, logger=None)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("bad member spelling accepted")
+            assert ran == [] and alloc.calls == []
+            assert alloc.global_locked is False
+            assert (alloc.snap_remaining, alloc.snap_940,
+                    alloc.snap_counter) == (0, 0, 0)
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.member_remaining = (1 << 64) + 11
+    alloc.member_940, alloc.member_counter = 22, 33
+    alloc.arena_allocate = lambda *a: 0x7777
+    assert alloc.allocate_global(64, 0, logger=None) == 0x7777
+    assert (alloc.snap_remaining, alloc.snap_940,
+            alloc.snap_counter) == (11, 22, 33)
+    # Grow arm: bad member counter refuses before allocation.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 100  # grow arm, not direct
+    alloc.member_counter = True
+    ran = []
+    alloc.arena_allocate = lambda *a: ran.append(a) or 0x8000
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    try:
+        alloc.allocate_shard(shard, 128, logger=None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bad member counter accepted on grow")
+    assert ran == [] and alloc.calls == []
+    assert alloc.global_locked is False
+    assert (shard.cursor, shard.remaining) == (7000, 16)
+    # A callee rewriting a member field to a bad spelling is
+    # caught by the post-allocation refresh, atomically, with
+    # the global lock cleared.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.member_remaining, alloc.member_940 = 11, 22
+    alloc.member_counter = 33
+    def mutate(*a):
+        alloc.member_remaining = 99
+        alloc.member_940 = True
+        return 0x7777
+    alloc.arena_allocate = mutate
+    try:
+        alloc.allocate_global(64, 0, logger=None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("callee-mutated member accepted")
+    assert alloc.global_locked is False
+    assert (alloc.snap_remaining, alloc.snap_940,
+            alloc.snap_counter) == (0, 0, 0)
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

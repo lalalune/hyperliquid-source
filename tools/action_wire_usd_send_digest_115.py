@@ -355,6 +355,18 @@ def verify_target(data: bytes, *, check_digest: bool = True) -> dict:
 
 
 def generate(target: Path, output: Path) -> dict:
+    if not isinstance(target, Path) or not str(target):
+        raise ValueError("generate requires an exact target path")
+    try:
+        str(target).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("generate requires an exact target path")
+    if not isinstance(output, Path) or not str(output):
+        raise ValueError("generate requires an exact output path")
+    try:
+        str(output).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("generate requires an exact output path")
     data = target.read_bytes()
     result = verify_target(data)
     output.mkdir(parents=True, exist_ok=True)
@@ -363,11 +375,19 @@ def generate(target: Path, output: Path) -> dict:
     return result
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     parser.add_argument("--out", type=Path)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     result = verify_target(args.target.read_bytes()) if args.out is None else generate(args.target, args.out)
     print(json.dumps({"target_sha256": result["target_sha256"], "vector_digest": result["vector"]["final"]["digest"],
                       "selected_fdes": result["selected_fdes"], "mutations": result["mutations"]}, indent=2))

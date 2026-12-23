@@ -375,6 +375,8 @@ class Machine:
         self.trace = []
 
     def load(self, addr, n):
+        if type(addr) is not int or type(n) is not int or n not in (1, 2, 4, 8, 16):
+            raise ValueError('load requires exact int addr and native width 1/2/4/8/16')
         out = bytearray()
         for k in range(n):
             a = addr + k
@@ -387,6 +389,9 @@ class Machine:
         return int.from_bytes(out, 'little')
 
     def store(self, addr, value, n):
+        if (type(addr) is not int or type(value) is not int or type(n) is not int
+                or n not in (1, 2, 4, 8, 16) or not 0 <= value < (1 << (8 * n))):
+            raise ValueError('store requires exact int addr/value and native width 1/2/4/8/16')
         if not (0x1000_0000 <= addr and addr + n <= 0x8000_0000):
             raise Reject('store outside scratch memory at 0x%x' % addr)
         for k, b in enumerate(int(value & ((1 << (8 * n)) - 1)).to_bytes(n, 'little')):

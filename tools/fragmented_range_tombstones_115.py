@@ -11,6 +11,12 @@ cache ctor. Nothing here claims the repo gates; run the packet's
 verify.py and the tests in tests/test_fragmented_range_tombstones_115.py.
 """
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 # --- ReadOptions default construction (0x60b21f0) -----------------------
 # Exact byte-level init map, offset -> (size_in_bytes, value). The
 # per-field source names are open (see records.json unknowns); the
@@ -38,18 +44,21 @@ MASK8 = (1 << 8) - 1
 
 
 def _qword(value, label):
+    _require_fields('MASK64')
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % label)
     return value & MASK64
 
 
 def _byte(value, label):
+    _require_fields('MASK8')
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % label)
     return value & MASK8
 
 
 def _flag_byte(value, label):
+    _require_fields('_byte')
     if type(value) is bool:
         return int(value)
     return _byte(value, label)
@@ -65,6 +74,7 @@ def _entry_pair(entry):
 
 
 def _entry(entry):
+    _require_fields('_entry_pair', '_qword')
     entry = _entry_pair(entry)
     return (_qword(entry[0], "entry first qword"),
             _qword(entry[1], "entry second qword"))
@@ -77,6 +87,7 @@ def default_readopts():
     (little-endian); +0x2c is 0x101 (bytes 01 01), +0x78 is -1
     (all-bits-one), +0x88 is 0x0100.
     """
+    _require_fields('READOPTS_INIT')
     out = {}
     for off, _size, value in READOPTS_INIT:
         out[off] = value
@@ -89,6 +100,7 @@ def readopts_slot_48_callable(opts):
     The ctor zeroes +0x48 and no store in the host flow rewrites it,
     so the slot is always null here and the call never fires.
     """
+    _require_fields('_qword')
     return _qword(opts.get(0x48, 0), "readopts +0x48 slot") != 0
 
 
@@ -98,6 +110,7 @@ def readopts_slot_48_callable(opts):
 
 def compare_entry(a, b):
     """Lexicographic unsigned order on (first, second); -1/0/1."""
+    _require_fields('_entry_pair', '_qword')
     a = _entry_pair(a)
     b = _entry_pair(b)
     a_first = _qword(a[0], "entry first qword")
@@ -112,6 +125,7 @@ def compare_entry(a, b):
 
 
 def _less(a, b):
+    _require_fields('compare_entry')
     return compare_entry(a, b) < 0
 
 
@@ -119,6 +133,7 @@ def _less(a, b):
 
 def insertion_sort(entries):
     """Faithful insertion sort over 16-byte entries (in place)."""
+    _require_fields('_less')
     entries = list(entries)
     for i in range(1, len(entries)):
         value = entries[i]
@@ -136,6 +151,7 @@ def insertion_sort(entries):
 
 def adjust_heap(entries, hole, length, value):
     """Faithful __adjust_heap over 16-byte entries (in place)."""
+    _require_fields('_less')
     entries = list(entries)
     top = hole
     child = hole
@@ -164,6 +180,7 @@ def adjust_heap(entries, hole, length, value):
 
 def make_heap(entries):
     """__make_heap: adjust_heap from parent (n-2)/2 down to 0."""
+    _require_fields('adjust_heap')
     entries = list(entries)
     n = len(entries)
     if n <= 1:
@@ -179,6 +196,7 @@ def make_heap(entries):
 
 def sort_heap(entries):
     """__sort_heap: move the max to the end, re-heap the rest."""
+    _require_fields('adjust_heap')
     entries = list(entries)
     n = len(entries)
     while n > 1:
@@ -206,6 +224,7 @@ def depth_limit(n):
 
 def _median_of_three(entries, a, b, c):
     """Median of entries[a], entries[b], entries[c] by the order."""
+    _require_fields('_less')
     x, y, z = entries[a], entries[b], entries[c]
     if _less(x, y):
         if _less(y, z):
@@ -222,6 +241,7 @@ def _median_of_three(entries, a, b, c):
 
 def _unguarded_partition(entries, first, last, pivot):
     """libstdc++ __unguarded_partition over [first, last)."""
+    _require_fields('_less')
     entries = list(entries)
     i, j = first, last
     while True:
@@ -239,6 +259,7 @@ def _unguarded_partition(entries, first, last, pivot):
 
 def introsort_loop(entries, depth):
     """Faithful __introsort_loop over 16-byte entries (in place)."""
+    _require_fields('_median_of_three', '_unguarded_partition', 'introsort_loop_range', 'make_heap', 'sort_heap')
     entries = list(entries)
     first, last = 0, len(entries)
     while last - first > 16:
@@ -257,6 +278,7 @@ def introsort_loop(entries, depth):
 
 def introsort_loop_range(entries, first, last, depth):
     """__introsort_loop restricted to [first, last) (recursion)."""
+    _require_fields('introsort_loop')
     sub = introsort_loop(entries[first:last], depth)
     return entries[:first] + sub + entries[last:]
 
@@ -268,6 +290,7 @@ def final_insertion_sort(entries):
     unguarded insertion loop for the rest; otherwise insertion-sort
     the whole range.
     """
+    _require_fields('_less', 'insertion_sort')
     entries = list(entries)
     if len(entries) > 16:
         head = insertion_sort(entries[:16])
@@ -289,6 +312,7 @@ def final_insertion_sort(entries):
 
 def sort_index(entries):
     """The host's sort sequence: __introsort_loop, then final insertion sort."""
+    _require_fields('_entry', 'depth_limit', 'final_insertion_sort', 'introsort_loop')
     entries = [_entry(entry) for entry in entries]
     return final_insertion_sort(
         introsort_loop(entries, depth_limit(len(entries))))
@@ -298,6 +322,7 @@ def sort_index(entries):
 
 def dedup_sorted(entries):
     """Compact adjacent duplicates in a sorted list (keep the first)."""
+    _require_fields('_entry', 'compare_entry')
     out = []
     for e in [_entry(entry) for entry in entries]:
         if not out or compare_entry(out[-1], e) != 0:
@@ -338,6 +363,7 @@ def release_tree(node, trace):
     node is None or {"child": ..., "sibling": ...}; the order is
     child first, then the node, then the sibling.
     """
+    _require_fields('release_tree')
     if node is None:
         return
     release_tree(node.get("child"), trace)
@@ -351,6 +377,7 @@ class TombstoneCache:
     """The cache object: index vector, ready flag, Cleanable, node lists."""
 
     def __init__(self, index_entries=None, ready=False):
+        _require_fields('Cleanable')
         self.index = list(index_entries or [])  # (arg, fn-id) pairs
         self.ready = ready  # +0xb8 flag byte
         self.cleanable = Cleanable()  # +0x98
@@ -364,6 +391,7 @@ class TombstoneCache:
         fn_registry maps fn-id -> callable. trace records each
         observable step in order.
         """
+        _require_fields('_flag_byte', 'dedup_sorted', 'release_tree', 'sort_index')
         if _flag_byte(self.ready, "ready flag byte") != 0:
             trace.append("ready_sort")
             self.index = dedup_sorted(sort_index(self.index))
@@ -407,6 +435,7 @@ def build_iterator(owner, rep_iterator):
     (+0x10, +0x31, +0x60, +0x6c, +0xa58, +0xc58). rep_iterator is
     the (owner+0xa58)->vtable slot 0x90 result, by contract.
     """
+    _require_fields('Cleanable', '_byte')
     return {
         "+0x00": "vtable 0x64cc648 (rocksdb::MemTableIterator)",
         "+0x08": Cleanable(),
@@ -444,6 +473,7 @@ def construct_fragmented_range_tombstones(owner, build_cache, fn_registry):
     fresh TombstoneCache built from the temp iterator. fn_registry
     maps fn-ids to callables for the teardown.
     """
+    _require_fields('_flag_byte', 'build_iterator', 'default_readopts', 'readopts_slot_48_callable')
     trace = []
     if _flag_byte(owner.already_built, "already-built flag byte") != 0:
         trace.append("early_return")

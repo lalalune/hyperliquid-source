@@ -131,8 +131,11 @@ first entry > 0 — the builtin short-circuit leaves consumed = 0).
   key-cache heap buffer iff data ptr != inline buffer (`operator
   delete(ptr, capacity+1)`); release the +0x60 ctrl (cache
   shared_ptr) then the +0x50 ctrl (second slot) via `_M_release`
-  (packed 0x100000001 fast dispose, else the 0x64ed290-selector
-  decrement, dispose via 0x5d35070 at count 0); reset vtable to base
+  (packed 0x100000001 fast path zeroes both use/weak and calls
+  _M_dispose + _M_destroy; else 32-bit use_count decrement via
+  0x64ed290-selector, and when old use == 1 cold 0x5d35070 calls
+  _M_dispose, decrements 32-bit weak_count, and calls _M_destroy only
+  when old weak == 1); reset vtable to base
   `0x64ca800+0x10`; Cleanable::DoCleanup `0x61bd0e0` (D1 tail-jumps,
   D0 calls then `operator delete(this, 0xc8)`).
 - **Comparator dispatch**: P = this+0x40 = icmp+0x8. Slot 0xc8 (25)

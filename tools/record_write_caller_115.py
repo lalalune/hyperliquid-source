@@ -390,6 +390,11 @@ def sibling_write(out, handle, tag, direct, key, value, arg7, slots):
         # Model input boundary. No native corrupt-record policy inferred.
         raise ValueError("invalid record length prefix")
     length, consumed = prefix
+    if length < 8 or consumed + length > len(record):
+        # 0x5f0f4fe subtracts 8 for the trailer and 0x5f0f582 loads the
+        # qword at payload + length - 8; refuse short/truncated records
+        # rather than letting Python negative/clamped slices fabricate a trailer.
+        raise ValueError("truncated record payload")
     payload = record[consumed:consumed + length]
     prod2 = handle["product2"]
     if prod2["vtable_slot98"] == CANONICAL_PRODUCT2:
@@ -432,7 +437,9 @@ def sibling_write(out, handle, tag, direct, key, value, arg7, slots):
                      slots["hash64"], seed=SIBLING_FOLD_SEED)
         slots["resolve"](handle, fold[0], key_bytes, value, value_end,
                          trailer & 0xFF, trailer >> 8)
-        slots["validate"](out, handle, record, trailer >> 8, value,
+        # 0x5f0f684/0x5f0f6e6 overwrite the record buffer in place before
+        # 0x5f0f818 validates %r15 up to value_end; pass new_record.
+        slots["validate"](out, handle, new_record, trailer >> 8, value,
                           value_end)
     slots["unlock"](bucket)
     return out

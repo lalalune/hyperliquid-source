@@ -1,4 +1,4 @@
-# RE-001 · node 115 · BTreeMap clone_subtree for key-only maps of L1Map pairs (foundation, rust-alloc)
+# RE-001 · node 115 · BTreeMap clone_subtree for maps keyed by or holding L1Map pairs (foundation, rust-alloc)
 
 Target: Linux x86-64 hl-node 115, sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Static only: the captured binary is read, never executed. Raw log of every number below: offline.log.
@@ -16,15 +16,24 @@ Static only: the captured binary is read, never executed. Raw log of every numbe
   L1Map at +0: tag 0x8000000000000000 in the first word selects the tree form, which is cloned by calling one of
   the 1,125-byte functions above (0x521e020 calls 0x522d510, 0x521e620 calls 0x521f930); the ring form is cloned by
   the registered VecDeque clone 0x584a2e0 / 0x582d7b0.
+- 0x5210640 and 0x5230e20 are two 1,771-byte FDEs of the same kind for u64 keys and 72-byte values (leaf 0x380,
+  internal 0x3e0, values from +0x60): a 32-byte L1Map at +0 and a two-variant enum at +0x20 whose variant 0 carries
+  32 bytes at +0x21 (copied only when the tag is 0, the tag rebuilt as 0 / 1). Both call the same registered inner
+  clone_subtree 0x522afe0 (96-byte entries) and different registered VecDeque clones (0x5856880, 0x584e2e0).
+  Option<[u8; 32]> and custom enums with derived Clone give 1,698 bytes; std Result<[u8; 32], ()> gives the
+  node shape (scratch builds, not in offline.log).
 - owners.tsv.gz: all six are lead sysroot:alloc (library-location); their callers are sysroot generics as well.
 - probe/ (src/main.rs) declares stand-ins with these layouts: `L1Map<K, V>` as in RE-010-i3919-exchange-l1map-row-clones
   (ring or tree, tag in the ring capacity), `P2 { a: L1Map<u64, u64>, b: L1Map<u64, [u64; 3]> }` and
-  `V40 { b: bool, a: L1Map<P2, ()> }`, and clones `BTreeMap<P2, ()>`, `BTreeSet<P2>` and `BTreeMap<u64, V40>` in
+  `V40 { b: bool, a: L1Map<P2, ()> }`, `V72 { o: Result<[u8; 32], ()>, a: L1Map<P2, [u64; 4]> }`, and clones
+  `BTreeMap<P2, ()>`, `BTreeSet<P2>`, `BTreeMap<u64, V40>` and `BTreeMap<u64, V72>` in
   never-inlined functions of a bin crate with jemalloc (vendored tikv-jemallocator 0.6.0 from src/).
 - build.py --build (cargo build --release --locked --offline, thin LTO, overflow checks, codegen-units 8,
-  v0 symbols) gives a 1,125-byte clone_subtree for `<P2, ()>` and a 1,522-byte one for `<u64, V40>`.
+  v0 symbols) gives a 1,125-byte clone_subtree for `<P2, ()>`, a 1,522-byte one for `<u64, V40>` and a 1,771-byte
+  one for `<u64, V72>`.
   build.py --register: each compares relocation-qualified (every byte outside relocation fields equal) with
-  exactly the copies above and no other FDE of that length: 6 new windows, 7,544 bytes, 6,716 raw-equal.
+  exactly the copies above and no other FDE of that length: 8 windows, 11,086 bytes, 9,952 raw-equal (6 of them,
+  7,544 bytes, were registered by this packet before V72 was added).
 - Relocation destinations (windows.json) resolve to FDE starts. Inside every copy each compiled symbol reaches one
   address and each copy reaches its own clone / drop copies; the outer copies reach their inner clone_subtree
   (test_inner_clone_subtree_binding).
@@ -33,7 +42,7 @@ Static only: the captured binary is read, never executed. Raw log of every numbe
 
 ## Inference and limits
 
-- Credit is layout-equivalent. The key type is not identified: the four copies call different key clones and drops,
+- Credit is layout-equivalent. The V72 enum is shown to have the std Result clone shape, not to be a Result. The key type is not identified: the four copies call different key clones and drops,
   so they are four instantiations for four 64-byte key types whose clone code is equal; several of the key-drop
   copies carry registered labels from other packets (alt_state_decode ValueState / UniqueKeyState) that this packet
   does not check. V is zero-sized; whether the map is a BTreeSet or a BTreeMap<K, ()> is not distinguished.

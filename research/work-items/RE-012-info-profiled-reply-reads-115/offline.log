@@ -1,0 +1,35 @@
+r_2a46780 0x2a46780..0x2a46de7: 1639 B, 1445 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+r_2a5b250 0x2a5b250..0x2a5b8b7: 1639 B, 1445 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+r_2a3f080 0x2a3f080..0x2a3f6e7: 1639 B, 1445 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+r_2a38440 0x2a38440..0x2a389ef: 1455 B, 1281 raw equal, 44 fields, 21 bindings, 0 non-relocation diffs
+r_2a59830 0x2a59830..0x2a59e8d: 1629 B, 1433 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+r_2a36bc0 0x2a36bc0..0x2a37264: 1700 B, 1504 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+rejected corruption: opcode: difference outside relocations
+rejected corruption: missing relocation: difference outside relocations
+rejected corruption: split binding: direct binding
+rejected corruption: LSDA: LSDA
+rejected corruption: pool: pool
+rejected corruption: swapped cleanup: direct binding
+rejected variant: inclusive threshold, compiled sizes [1639, 1639, 1639]
+rejected variant: atomic writer stamp, compiled sizes [1633, 1633, 1633]
+rejected variant: named measurement, compiled sizes [1642, 1642, 1642]
+PASS committed evidence a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+test tests::both_paths_return_the_reader_result ... ok
+test tests::overlap_needs_a_waiting_writer ... ok
+test tests::scope_runs_once_in_both_modes ... ok
+test tests::guard_is_released_when_the_reader_panics ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py VA  (owner correction, 2026-12-22)
+0x2a38440 evm-rpc callers: [('0x2a24be0', 'call', 'evm-rpc')] ptrs: []
+0x2a24be0 evm-rpc callers: [('0x2cff780', 'call', 'evm-rpc')] ptrs: []
+0x2a46780 info-api callers: [('0x29c9160', 'call', 'foundation')] ptrs: []
+0x29c9160 foundation callers: [('0x2978aa0', 'call', 'info-api')] ptrs: []
+0x2a5b250 info-api callers: [('0x29bf8b0', 'call', 'foundation')] ptrs: []
+0x29bf8b0 foundation callers: [('0x29790d0', 'call', 'info-api')] ptrs: []
+0x2a3f080 info-api callers: [('0x29d0400', 'call', 'foundation')] ptrs: []
+0x29d0400 foundation callers: [('0x297a730', 'call', 'info-api')] ptrs: []
+0x2a59830 info-api callers: [('0x29b6020', 'call', 'foundation')] ptrs: []
+0x29b6020 foundation callers: [('0x297a1e0', 'call', 'info-api')] ptrs: []
+0x2a36bc0 info-api callers: [('0x29b90c0', 'call', 'foundation')] ptrs: []
+0x29b90c0 foundation callers: [('0x297a980', 'call', 'info-api')] ptrs: []

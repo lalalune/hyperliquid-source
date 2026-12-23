@@ -1,0 +1,30 @@
+--- a/probe.rs
++++ b/probe.rs
+@@ -12,5 +12,27 @@
+ }
+ 
+ fn main() {
++    #[cfg(servers)]
++    servers::keep();
+     black_box(connection as fn(_, _) -> _);
+ }
++
++#[cfg(servers)]
++mod servers {
++    use super::*;
++
++    pub async fn peer(addr: SocketAddr, app: Router) -> hyper::Result<()> {
++        hyper::Server::bind(&addr)
++            .serve(app.into_make_service_with_connect_info::<SocketAddr>())
++            .await
++    }
++
++    pub async fn plain(addr: SocketAddr, app: Router) -> hyper::Result<()> {
++        hyper::Server::bind(&addr).serve(app.into_make_service()).await
++    }
++
++    pub fn keep() {
++        black_box((|addr, app| Box::pin(peer(addr, app)) as Pin<Box<dyn Future<Output = hyper::Result<()>>>>) as fn(SocketAddr, Router) -> _);
++        black_box((|addr, app| Box::pin(plain(addr, app)) as Pin<Box<dyn Future<Output = hyper::Result<()>>>>) as fn(SocketAddr, Router) -> _);
++    }
++}

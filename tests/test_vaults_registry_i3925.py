@@ -115,6 +115,25 @@ def test_overlaps_refuses_empty_or_inverted_window():
         assert vreg.overlaps() == [((0, 100, "wide"), (50, 60, "real"))]
 
 
+def test_overlaps_reports_every_nested_pair():
+    # Three mutually overlapping windows have three overlapping
+    # pairs; a sweep that only compares against the
+    # furthest-reaching window drops the mid/inner pair.
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        _setup(root, inline=[
+            {"id": "wide", "target": "node115", "start": 0, "end": 100},
+            {"id": "mid", "target": "node115", "start": 10, "end": 90},
+            {"id": "inner", "target": "node115", "start": 20, "end": 30},
+            {"id": "after", "target": "node115", "start": 100, "end": 110},
+        ])
+        assert vreg.overlaps() == [
+            ((0, 100, "wide"), (10, 90, "mid")),
+            ((0, 100, "wide"), (20, 30, "inner")),
+            ((10, 90, "mid"), (20, 30, "inner")),
+        ]
+
+
 def test_unknown_argument_is_not_a_clean_overlap_report():
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)

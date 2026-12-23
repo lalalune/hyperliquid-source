@@ -100,8 +100,8 @@ the windows and the bodies.
 | Component | Dependency | Windows | Bytes | Raw-equal |
 | --- | --- | ---: | ---: | ---: |
 | action-wire | vendored-crates | 9 | 86,166 | 81,793 |
-| foundation | vendored-crates | 51 | 53,782 | 50,003 |
-| foundation | rust-core | 31 | 8,572 | 7,602 |
+| foundation | vendored-crates | 53 | 54,268 | 50,435 |
+| foundation | rust-core | 29 | 8,086 | 7,170 |
 | evm | vendored-crates | 1 | 6,735 | 6,412 |
 | evm | - | 2 | 799 | 712 |
 | foundation | rust-alloc | 1 | 402 | 357 |

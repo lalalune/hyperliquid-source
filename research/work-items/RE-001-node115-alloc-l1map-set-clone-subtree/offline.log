@@ -28,16 +28,17 @@ warning: unexpected `cfg` condition value: `powerpc64le`
    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
 
 warning: `tikv-jemallocator` (lib) generated 2 warnings
-    Finished `release` profile [optimized] target(s) in 1m 32s
-bodies 2 bytes 2647 lengths {'clone_subtree_p2': 1125, 'clone_subtree_v40': 1522}
+    Finished `release` profile [optimized] target(s) in 1m 43s
+bodies 3 bytes 4418 lengths {'clone_subtree_p2': 1125, 'clone_subtree_v40': 1522, 'clone_subtree_v72': 1771}
 $ python3 research/work-items/RE-001-node115-alloc-l1map-set-clone-subtree/build.py --register
 {
- "windows": 6,
- "bytes": 7544,
- "raw_equal_bytes": 6716,
+ "windows": 8,
+ "bytes": 11086,
+ "raw_equal_bytes": 9952,
  "by_probe": {
   "clone_subtree_p2": 4,
-  "clone_subtree_v40": 2
+  "clone_subtree_v40": 2,
+  "clone_subtree_v72": 2
  },
  "already_registered_controls": 0
 }
@@ -66,10 +67,10 @@ warning: unexpected `cfg` condition value: `powerpc64le`
    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
 
 warning: `tikv-jemallocator` (lib) generated 2 warnings
-    Finished `release` profile [optimized] target(s) in 1m 21s
+    Finished `release` profile [optimized] target(s) in 2m 52s
 probe clone_subtree_p2: 0 symbols match ('13clone_subtree', '2P2uNtNt')
 $ overlaps.py
-148441 windows 0 overlaps
+148538 windows 0 overlaps
 $ python3 tools/run_tests.py --only tests/test_alloc_l1map_set_clone_subtree_115.py
 OK
 

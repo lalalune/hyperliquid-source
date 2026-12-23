@@ -31,6 +31,12 @@ from artifacts import ROOT, check, manifest_item
 from freeze_snapshot_115 import (RELATIVE, SHA256, TARGET, direct_calls, fixed, read_va,
                                  relative_relocations, rip_target, text)
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 PACKET = ROOT / 'research/work-items/RE-008-hash-signature-tracker-record-115'
 
 INSERT, TWIN = 0x537b870, 0x537aa60
@@ -102,6 +108,7 @@ CLEAR_FIXED = {
 
 
 def slot_calls(data, slot):
+    _require_fields('re', 'struct', 'text')
     if type(data) is not bytes or type(slot) is not int:
         raise ValueError('slot-call census requires exact bytes data and int slot')
     if not 0 <= slot < 1 << 64:
@@ -120,6 +127,7 @@ def slot_calls(data, slot):
 
 
 def map_references(data):
+    _require_fields('LOCK', 'MAP', 'ONCE', 're', 'struct', 'text')
     if type(data) is not bytes:
         raise ValueError('map census requires exact bytes data')
     """Every RIP-relative mov/lea or lock cmpxchg whose target is the lock, map or Once word."""
@@ -142,6 +150,7 @@ def map_references(data):
 
 
 def bind(data):
+    _require_fields('CLEAR', 'CLEAR_FIXED', 'CLEAR_SLOT', 'FILE', 'FIXED', 'INSERT', 'KEY_INSERT', 'LOCATIONS', 'LOCK', 'MAP', 'MAP_INSERT', 'OR_INSERT', 'RECORDER', 'RECORDER_SLOT', 'REFERENCES', 'RELATIVE', 'SENDER_INSERT', 'SHA256', 'TWIN', 'TWIN_OR_INSERT', 'direct_calls', 'fixed', 'map_references', 'read_va', 'relative_relocations', 'rip_target', 'slot_calls', 'struct')
     if type(data) is not bytes:
         raise ValueError('bind requires exact bytes data')
     for va, expect in {**FIXED, **CLEAR_FIXED}.items():
@@ -207,6 +216,7 @@ def bind(data):
 
 
 def render(result):
+    _require_fields('json')
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
@@ -242,6 +252,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    _require_fields('RELATIVE', 'ROOT', 'SHA256', 'bind', 'check', 'manifest_item', 'render')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:

@@ -41,13 +41,13 @@ def dispose_string(field):
     """field is ("short",) or ("heap", capacity). Returns the op."""
     if type(field) is not tuple or not field \
             or type(field[0]) is not str:
-        raise ValueError("string field is not a pair: %r" % (field,))
+        raise ValueError("string field is not a pair")
     if field[0] == "short":
         if len(field) != 1:
-            raise ValueError("string field is not a pair: %r" % (field,))
+            raise ValueError("string field is not a pair")
         return "skip_string"
     if field[0] != "heap" or len(field) != 2:
-        raise ValueError("unknown string field kind %r" % (field[0],))
+        raise ValueError("unknown string field kind")
     capacity = _qword("capacity", field[1])
     return ("free_string", (capacity + 1) & MASK64)
 
@@ -91,13 +91,13 @@ def list_string_teardown(holder):
     if type(holder) is not dict or set(holder) != {
             "nodes", "buffer", "count"} or any(
             type(key) is not str for key in holder):
-        raise ValueError("holder is not an exact map: %r" % (holder,))
+        raise ValueError("holder is not an exact map")
     _buffer_kind(holder)
     _byte_count(holder)
     ops = []
     nodes = _field(holder, "nodes")
     if type(nodes) is not list:
-        raise ValueError("nodes is not a list: %r" % (nodes,))
+        raise ValueError("nodes is not a list")
     for index, field in enumerate(nodes):
         op = dispose_string(field)
         if isinstance(op, tuple):

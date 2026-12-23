@@ -143,3 +143,65 @@ vector tests also pass. The Rust share_split_115 integration test and
 unwind equivalence for the caller, or a component denominator. No gate
 or registry change requested. Next isolate the mutable lookup after
 0x44afcdd while retaining both iterator panic locations.
+
+## Counted walk and saved overflow bit
+
+RE-010 #3925, same #115 digest and toolchain as above. Source base
+28aab18dadb7bedc0a6102d9313e7e723d30dfe9. This extends the initial
+comparison without changing the original probes or records. Run the
+commands above, then from the repository root run
+
+```sh
+python3 -B "$D/count.py" work/v91/e work/v91/f
+python3 -B "$D/measure.py" work/v86/c work/v86/d work/v91/e work/v91/f > work/v91/extra.json
+cmp "$D/counted.json" work/v91/extra.json
+```
+
+The single-CGU trials bound the walk by the set's own length and mark
+the repeated subtraction overflow path cold. Both changes are codegen
+hypotheses. Both trials pass the same settlement and deposit tests.
+Each linked output reproduced across fresh directories.
+
+| Child argument | SHA-256 | Bytes | Instructions | Equal at offset | Aligned instructions |
+|---|---|---:|---:|---:|---:|
+| Copied | 11d01bc50f3461f1965c74a7af8267fb7d0b598732046a33383840758fd63a63 | 4327 | 918 | 372 | 354 |
+| Borrowed | 3fc5b920ac9691dfa22411a838dfe0223ca6aa8c920cb734e932d4589c0eedd9 | 4423 | 930 | 263 | 398 |
+
+Both now have the target's 0x188 stack reservation and all 34 inferred
+roles in machine address order with matching call forms (8 direct, 24
+RIP slots, 2 register). The two memcmp calls are in the caller. Both
+navigate.rs locations survive, including 161:36. The same checks for
+the receipt writes, helper edges, lazy cell, iterator landing and literal
+values apply. All 95 probe relocation fields per body are retained in
+counted.json. Agreement on roles does not imply identity of callees.
+
+The borrowed trial aligns more instructions but fails the child copy
+check. At 0x44af3c0 the target forms rbp = rsp + 0x60. Starting at
+0x44af57a the index is multiplied by 5 and scaled by 4. The last four
+bytes at node + 24 + 20*i are stored at rsp + 0x70. The first sixteen
+at node + 8 + 20*i go to rsp + 0x60. The second argument of the
+0x44af596 call is rbp. The copied trial does this at 0x2d107 through
+0x2d12b with rbx and stack offset 0x70. The borrowed trial passes the
+element address directly at 0x2d129. Seven individual bit flips spanning
+pointer formation, stride, both loads and stores and argument setup fail
+the copy check. The observed temporary constrains lowering, without
+identifying the source-level ownership type.
+
+The [interpreted split](../vaults-split-body-115) distinguishes the
+two subtraction reports from the addition report. The copied build now
+reproduces their branch structure. After 0x44af83c, SETO saves overflow
+in bpl, tested at 0x44af902 after the finite-ratio checks. The first
+report at 0x44b0189 rejoins at 0x44af84c. The second at 0x44b01c2
+leads to a duplicate of the addition at 0x44af91d. JO on the normal
+path and fallthrough after JNO on the cold path reach the same addition
+report at 0x44b020c. Both paths rejoin the multiply at 0x44af92b.
+The probe carries the bit in bl and uses a different stack slot.
+Six bit flips in branch conditions, the cold addition operand and the
+return jump are rejected. These are static local checks on the recorded
+paths, assuming the standard callee-saved registers. No external call
+effects or full CFG equivalence follow.
+
+The copied body is still 223 bytes short. There is no settlement mask,
+registration or gate change. Next isolate the repeated gap subtraction
+at 0x44af859, where the probe uses CMP while the target retains SUB
+and feeds the wrapped difference to the cold addition.

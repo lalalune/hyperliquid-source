@@ -1,0 +1,32 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+vectors 380 {'assets-32': 59, 'assets-64': 108, 'users-32': 58, 'users-64': 107, 'assets-4': 6, 'assets-8': 14, 'assets-16': 28}
+same-size rehashes replayed 4
+  asset index, 32 slots, 11 rows, 17 DELETED bytes before, 0 after; row numbers that stay 11 move to an EMPTY slot 0 swap with another 0
+  asset index, 64 slots, 24 rows, 32 DELETED bytes before, 0 after; row numbers that stay 21 move to an EMPTY slot 1 swap with another 2
+  user index, 32 slots, 13 rows, 15 DELETED bytes before, 0 after; row numbers that stay 13 move to an EMPTY slot 0 swap with another 0
+  user index, 64 slots, 26 rows, 30 DELETED bytes before, 0 after; row numbers that stay 23 move to an EMPTY slot 1 swap with another 2
+  asset arms executed: stays 0x3eddae1 yes moves 0x3eddc60 yes swaps 0x3eddc2a yes
+  user arms executed: stays 0x3ee4541 yes moves 0x3ee46c0 yes swaps 0x3ee468a yes
+every control byte and row number equals the model of the vendored algorithm 4 of 4
+pcmpgtb supplied by the harness, executions {'0x3edda34': 3, '0x3edda46': 3, '0x3edda69': 0, '0x3ee4494': 3, '0x3ee44a6': 3, '0x3ee44c9': 0}
+zero-source bsr modelled on the way to these states {'asset': 23, 'user': 22}
+releases from full tables of 4, 8 and 16 slots that left a DELETED byte 0 of 24
+instruction mutations detected 9
+  0x3edd933 assets-32 stopped: write outside stack and heap: 0x450150
+  0x3edda59 assets-64 stopped: lookup 37
+  0x3eddad3 assets-32 stopped: lookup 35
+  0x3eddae4 assets-32 stopped: lookup 12
+  0x3eddc13 assets-64 stopped: step limit
+  0x3eddc27 assets-64 stopped: lookup 40
+  0x3ee4533 users-32 stopped: user index: every control byte
+  0x3ee4544 users-32 stopped: user index: every control byte
+  0x3ee4673 users-64 stopped: user index: every control byte
+with the compare run as equality {'assets-32': 'stopped: unmodelled indirect call at 0x3eddf9d', 'users-32': 'stopped: unmodelled indirect call at 0x3ee49fd'}
+vectors.tsv sha256 6f84c5e8199ecc4c005ce8cc713e15af90278f59fa6ddac5ecaa159635113dd7
+rust test asset_index_of_32_slots_matches_115_across_its_rehash ... ok
+rust test asset_index_of_64_slots_matches_115_across_its_rehash ... ok
+rust test result: ok. 6 passed
+rust test small_indices_filled_and_emptied_match_115 ... ok
+rust test the_chains_reach_the_rehashes_115_ran ... ok
+rust test user_index_of_32_slots_matches_115_across_its_rehash ... ok
+rust test user_index_of_64_slots_matches_115_across_its_rehash ... ok

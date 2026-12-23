@@ -130,8 +130,17 @@ def published_coverage(coverage):
 
     result = {**coverage, 'windows': [code_window(row) for row in coverage['windows']]}
     if coverage.get('data_windows'):
-        result['data_windows'] = [{k: v for k, v in row.items() if k not in REGISTRY_COPY_FIELDS}
-                                  for row in coverage['data_windows']]
+        # The registry uses address/size. The published comparison already
+        # carries the same range as start/bytes for both code and data.
+        def data_window(row):
+            fields = REGISTRY_COPY_FIELDS
+            if 'start' in row and row.get('address') == row['start']:
+                fields = (*fields, 'address')
+            if 'bytes' in row and row.get('size') == row['bytes']:
+                fields = (*fields, 'size')
+            return {k: v for k, v in row.items() if k not in fields}
+
+        result['data_windows'] = [data_window(row) for row in coverage['data_windows']]
     return result
 
 def update_readme_progress(readme, block):
@@ -614,8 +623,12 @@ def generate(root=ROOT):
     questions_json, questions_md = render_question_catalogue(root)
     questions = json.loads(questions_json, object_pairs_hook=_unique_object).get('questions', [])
     accepted, total = progress_totals(components, progress)
+    # One file with both kinds of window passed GitHub's 100 MiB per-file limit, so data rows have their own.
+    published = published_coverage(coverage)
+    data_rows = published.pop('data_windows', [])
     result = {'research/catalogue/components.json': json.dumps(output, indent=2)+'\n',
-              'research/catalogue/byte-coverage.json': json.dumps(published_coverage(coverage), separators=(',', ':'))+'\n',
+              'research/catalogue/byte-coverage.json': json.dumps(published, separators=(',', ':'))+'\n',
+              'research/catalogue/data-coverage.json': json.dumps({'data_windows': data_rows}, separators=(',', ':'))+'\n',
               'research/catalogue/seed-candidates.json': json.dumps({'binary_sha256': hashlib.sha256(data).hexdigest(), 'status': 'No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.', 'items': []}, indent=2)+'\n',
               'README.md': update_readme_progress((root/'README.md').read_text(), render_readme_progress(components, progress, coverage, module_code(root, components, coverage), _load_json(root / SCORECARD)['release_requirements'])),
               'docs/assets/research-progress.svg': render_progress_banner(inventory, coverage),

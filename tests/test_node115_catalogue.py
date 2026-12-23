@@ -20,6 +20,20 @@ class CatalogueTests(unittest.TestCase):
         self.components = json.loads((ROOT / 'research/components.json').read_text())['components']
         self.progress = json.loads((ROOT / 'research/progress.json').read_text())
 
+    def test_published_data_ranges_round_trip_without_duplicate_fields(self):
+        data = dict(id='pair', address=32, size=16, start=32, end=48, bytes=16,
+                    raw_equal=False, raw_difference_offsets=[1, 9])
+        other = dict(id='different', address=40, size=8, start=32, bytes=16)
+        coverage = dict(windows=[], data_windows=[data, other])
+        original = copy.deepcopy(coverage)
+        published = catalogue.published_coverage(coverage)
+        self.assertEqual(coverage, original)
+        row, retained = published['data_windows']
+        self.assertNotIn('address', row)
+        self.assertNotIn('size', row)
+        self.assertEqual(retained, other)
+        self.assertEqual(dict(row, address=row['start'], size=row['bytes']), data)
+
     def test_published_code_windows_keep_comparisons_and_raw_source_kinds(self):
         raw = dict(id='raw', raw_equal=True, source_kind='sysroot', raw_difference_offsets=[])
         qualified = dict(id='qualified', raw_equal=False, source_kind='probe',
@@ -35,6 +49,16 @@ class CatalogueTests(unittest.TestCase):
         row = restored['windows'][1]
         row['source_kind'] = kinds[row['id']]
         self.assertEqual(restored, original)
+
+    def test_generated_files_fit_github_and_data_rows_have_their_own_file(self):
+        code = json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text())
+        data = json.loads((ROOT / 'research/catalogue/data-coverage.json').read_text())
+        self.assertNotIn('data_windows', code)
+        self.assertEqual(set(data), {'data_windows'})
+        self.assertEqual(sum(t['windows'] for t in code['data_totals'].values()), len(data['data_windows']))
+        for name in ('research/catalogue/byte-coverage.json', 'research/catalogue/data-coverage.json',
+                     'docs/PROGRESS.md'):
+            self.assertLess((ROOT / name).stat().st_size, 100 * 1024 * 1024, name)
 
     def test_all_scope_is_node115_with_no_unearned_gates(self):
         self.assertEqual(len(self.components), 23)

@@ -26,7 +26,23 @@ def test_sizing_loop():
     assert size_for_hw(16) == (4, 16)
     assert size_for_hw(17) == (5, 32)
     assert size_for_hw(33) == (6, 64)
-    assert size_for_hw((1 << 32) - 1) == (32, 1 << 32)
+    assert size_for_hw(1 << 30) == (30, 1 << 30)
+    # 0x5f0b447 cmp $0x8,%eax; jle 0x5f0b5a0: signed 32-bit compare treats
+    # bit-31-set %eax values (0x80000000..0xffffffff) as <= 8 -> (3, 8),
+    # and high bits above bit 31 are ignored at dword register width.
+    assert size_for_hw(0x80000000) == (3, 8)
+    assert size_for_hw((1 << 32) - 1) == (3, 8)
+    assert size_for_hw((1 << 32) + 9) == (4, 16)
+    # 0x5f0b450..0x5f0b45b: signed 32-bit `shl %cl,%esi; cmp %eax,%esi; jl`
+    # wraps to -2**31 at cl=31 and 1 at cl=32, never terminating for
+    # 0x40000001..0x7fffffff.
+    for non_term in ((1 << 30) + 1, 0x7FFFFFFF):
+        try:
+            size_for_hw(non_term)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-terminating signed dword accepted: %#x" % non_term)
 
 
 def test_allocation_bytes_and_guard():
@@ -68,15 +84,25 @@ def test_replace_installs_and_leaks_old():
 
 
 def test_replace_alloc_failure_state():
-    obj = Obj()
+    import shared_table_resize_115 as mod
+    obj = Obj(array=Table(1, [(None, None)]), log=3)
+    orig = mod.allocation_bytes
+
+    def fail_alloc(_n):
+        raise AllocationError("simulated operator new failure")
+
+    mod.allocation_bytes = fail_alloc
     try:
-        replace(obj, (1 << 60) + 1)  # k = 61, N >> 59 trips the guard
-    except AllocationError:
-        pass
-    else:
-        raise AssertionError("expected AllocationError")
+        try:
+            replace(obj, 24)
+        except AllocationError:
+            pass
+        else:
+            raise AssertionError("expected AllocationError")
+    finally:
+        mod.allocation_bytes = orig
     assert obj.array is None  # zeroed at entry, never installed
-    assert obj.log == 61  # log set before the allocation call
+    assert obj.log == 5  # log set before the allocation call
 
 
 def test_release_backward_order():

@@ -42,6 +42,34 @@ class MigrationTests(unittest.TestCase):
                 subject.verify()
 
 
+    def test_float_or_bool_record_aliases_rejected(self):
+        # 104792272.0 == START and True == 1 in Python, so float/bool JSON
+        # values used to pass the exact-address/FDE comparisons in verify().
+        mutations = [
+            ('start', float(0x63f00d0)),
+            ('end', float(0x63f0154)),
+            ('file_offset', float(104788176)),
+            ('raw_equal', 1),
+            ('normalization_masks', [0]),
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            packet = Path(folder) / 'packet'
+            shutil.copytree(subject.PACKET, packet)
+            original = json.loads((packet / 'records.json').read_text())
+            for field, bad in mutations:
+                record = json.loads(json.dumps(original))
+                record[field] = bad
+                (packet / 'records.json').write_text(json.dumps(record))
+                with patch.object(subject, 'PACKET', packet), \
+                        self.assertRaisesRegex(ValueError, 'exact|normalization_masks'):
+                    subject.verify()
+            record = json.loads(json.dumps(original))
+            record['fde']['start'] = float(record['fde']['start'])
+            (packet / 'records.json').write_text(json.dumps(record))
+            with patch.object(subject, 'PACKET', packet), \
+                    self.assertRaisesRegex(ValueError, 'exact u64 int'):
+                subject.verify()
+
     def test_digest_input_must_be_exact_bytes(self):
         for bad in (bytearray(b'x'), memoryview(b'x'), '', 0, None):
             with self.assertRaisesRegex(ValueError, 'exact bytes'):

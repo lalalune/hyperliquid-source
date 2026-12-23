@@ -1,0 +1,29 @@
+static OK a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3c36ba0 0x3c374dd 2365 B 460 instructions, frame 0xf8, one expect site
+a0 repo p0-copy-in-arm  856 0x98 0 98/460 286
+a1 repo p1  824 0x98 0 109/460 280
+b1 i p1  1214 0x118 2 125/460 354
+b2 ie p0-copy-in-arm  2273 0xf8 2 345/460 648
+b3 ie p1  2272 0xf8 2 344/460 674
+b4 iea p1  2251 0xf8 2 332/460 672
+b5 ie m-entry-into-mut  2306 0x108 1 295/460 631
+b6 ie e-entry-insert  2378 0x108 2 300/460 529
+b7 ie o-or-insert  2073 0xd8 0 275/460 465
+b8 ie ve-contains-first  2473 0x118 2 236/460 497
+b9 ie-slot p1  2272 0xf8 2 344/460 674
+c1 ie-inline p1  2272 0xf8 2 346/460 672
+c2 ie-noattr p1  2377 0x118 2 407/460 679
+c3 ie-slot-noattr p1  2352 0x118 1 407/460 672
+c4 ie-noattr-getmut p1  2352 0x118 1 407/460 672
+d1 ie-slot-noattr va-by-value  2352 0x118 1 407/460 672
+d2 ie-slot-noattr vb-copy-after-set  2352 0x118 1 407/460 672
+d3 ie-slot-noattr vc-copy-before-set  2352 0x118 1 407/460 672
+d4 ie-slot-noattr vd-validator-by-value  2352 0x118 1 407/460 672
+d5 ie-slot-noattr m-entry-into-mut  2306 0x108 1 296/460 629
+d6 ie-slot-noattr s-owner-struct  2352 0x118 1 407/460 672
+d7 ie-slot-noattr s2-owner-struct-height-first  2352 0x118 1 407/460 672
+e1 ie-slot-noattr p1 -Ccodegen-units=8 2352 0x118 1 407/460 672
+e2 ie-slot-noattr p1 -Ccodegen-units=256 2352 0x118 1 407/460 672
+e3 ie-slot-noattr p1 -Ccodegen-units=1 12786 0x238 1 137/460 546
+e4 repo p1 -Ccodegen-units=1 12626 0x238 2 136/460 535
+PASS 26 variants built, 0 match; best c2 2377 B 407/460 instructions two builds equal, probe tests 2/2
+static OK a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3c36ba0 0x3c374dd 2365 B 460 instructions, frame 0xf8, one expect site

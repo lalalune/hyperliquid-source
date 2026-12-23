@@ -184,11 +184,6 @@ impl TrafficRecorder {
     }
 
     pub fn record(&mut self, dir: Direction, peer: IpAddr, bytes: usize) {
-        // Key per-peer totals on the canonical spelling, as the rate
-        // limiter and IP semaphore do: a dual-stack socket spells an
-        // IPv4 peer as `::ffff:a.b.c.d`, so the raw key splits one
-        // peer's traffic across two entries.
-        let peer = crate::rate_limiter::canonical_rate_limit_ip(peer);
         let n = bytes as u64;
         match dir {
             Direction::In => {

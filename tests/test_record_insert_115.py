@@ -6,6 +6,8 @@ Usage (from the repository root):
 """
 
 import sys
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -313,6 +315,25 @@ def main():
         check(model.dispatch_commit(product, null_context, b"k") ==
               ("ok", 0x40),
               "commit null-qword context -> slot 0x40 arm")
+    # Inexact numeric context spellings refuse before any slot
+    # runs: Decimal(0)/0.0/False alias the null qword yet took
+    # the live-context arm (slot 0x38) instead of slot 0x40.
+    class _SubInt(int):
+        pass
+    for bad_context in (False, True, 0.0, 1.0, 0j, 1 + 0j,
+                        Decimal(0), Decimal(1), Fraction(0),
+                        Fraction(1), _SubInt(0), _SubInt(1)):
+        try:
+            model.dispatch_commit(product, bad_context, b"k")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "inexact context spelling accepted: %r"
+                % (bad_context,))
+        CHECKS[0] += 1
+    check(model.dispatch_commit(product, 0x1234, b"k") ==
+          ("ok", 0x38), "commit exact-int context -> live arm")
     product["slots"][0x40] = "canonical"
     product["slots"][0x20] = lambda k, v: True
     check(model.dispatch_map(product, b"k", [None]) ==

@@ -32,6 +32,39 @@ class PriorCorpusTests(unittest.TestCase):
             self.assertTrue(corpus.is_reference_packet(ROOT, path.parent.name, record))
             self.assertFalse(corpus.is_reference_packet(ROOT, path.parent.name, {}))
 
+    def test_reference_packet_identity_is_exact_not_lying_subclass(self):
+        class LyingStr(str):
+            def __eq__(self, other):
+                return True
+            __hash__ = str.__hash__
+
+        class LyingDict(dict):
+            def __eq__(self, other):
+                return True
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "real-packet" / "records.json"
+            path.parent.mkdir(parents=True)
+            path.write_text('{"a": {"b": 1}, "n": 1}')
+            exact = {"a": {"b": 1}, "n": 1}
+            with patch.object(corpus, "_reference",
+                              return_value=(Path(directory), (path,))):
+                self.assertTrue(
+                    corpus.is_reference_packet(directory, "real-packet", exact))
+                # A slug spelled "nope" must not match via lying __eq__.
+                self.assertFalse(corpus.is_reference_packet(
+                    directory, LyingStr("nope"), exact))
+                # An empty lying record/nested dict is not the pinned one.
+                self.assertFalse(corpus.is_reference_packet(
+                    directory, "real-packet", LyingDict()))
+                self.assertFalse(corpus.is_reference_packet(
+                    directory, "real-packet",
+                    {"a": LyingDict(), "n": 1}))
+                # JSON true does not spell JSON 1.
+                self.assertFalse(corpus.is_reference_packet(
+                    directory, "real-packet",
+                    {"a": {"b": 1}, "n": True}))
+
     def test_missing_or_changed_input_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

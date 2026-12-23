@@ -6283,6 +6283,165 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-fp-transport-exchange-5a41000",
+      "label": "Gossip RPC exchange future drop (0x5a41000)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 94638080,
+      "end": 94638535,
+      "target_body_sha256": "3352dc35b8385ae2a048f9e6c96742a4aa81052ab82d3a1792755d25ae6e05bd",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-exchange-future-drops/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "7edb21617223b598bd44e0ec666d60276b9084fd6e3f53e2af531565192d34db"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-transport-exchange-5a4aa40",
+      "label": "Gossip RPC connect retry future drop (0x5a4aa40)",
+      "component": "transport",
+      "target": "node115",
+      "start": 94677568,
+      "end": 94677851,
+      "target_body_sha256": "428dd4fec14c3b1fffcb1fd0e1537726fef59b66e27a401c1cb0d28214a5b192",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-exchange-future-drops/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 455,
+        "body_sha256": "27693d255423a7c1e67d672a735d020a9c3015e0b70f6e0dde16b4b4f87b05a0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-transport-exchange-5958200",
+      "label": "TCP frame read future drop (0x5958200)",
+      "component": "transport",
+      "target": "node115",
+      "start": 93684224,
+      "end": 93684589,
+      "target_body_sha256": "d18f097b27f793a1c534e319921d171cd1b85c974e34c9fbfdcea6eb25309bfc",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-exchange-future-drops/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 738,
+        "body_sha256": "9dbff645c5fbe94ae62e33e2e957e15b305beffea7b7289114b968c9e1275a17"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-transport-exchange-2caaf60",
+      "label": "TCP Stream::connect future drop (0x2caaf60)",
+      "component": "transport",
+      "target": "node115",
+      "start": 46837600,
+      "end": 46837873,
+      "target_body_sha256": "6f3eb34c20019b7b85ad1eb1ae97fdd1f970203ee7498d8eccbd5ec1a8aff7de",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-exchange-future-drops/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 1103,
+        "body_sha256": "9f23f21aeaa9b4c5533281b489ce1c5ce33d01ba5f06e399bb03e65950ba974e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-transport-exchange-4536b90",
+      "label": "tokio Box<worker::Core> drop (0x4536b90)",
+      "component": "transport",
+      "target": "node115",
+      "start": 72575888,
+      "end": 72576098,
+      "target_body_sha256": "87ec9635ec2d599d8527d2588ff00c33e4d473795bcdcc77ffafeadbdef88ec2",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-exchange-future-drops/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 1376,
+        "body_sha256": "86bf0ac49b07c3db892c247af333c3c4287f49a534b924630c7d52293e26fa27"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-exchange-future-drops/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:tokio"
+    },
+    {
+      "id": "node115-fp-delay-collect-477cb30",
+      "label": "transport: Vec<(String, WriterDelay)>::from_iter over the drained ReadSite map, report key rendering inlined (delay_report collect, 0x477cb30)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74959664,
+      "end": 74961452,
+      "target_body_sha256": "a33f4221853262352038395991916bb10cda63e5c9557acb23477a710c91007c",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-delay-collect/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "f73c3a7517d283f319fab950ee32949cf1f2afff6635131bdf45e68bac17589d"
+      },
+      "source_kind": "Rust 1.95.0 alloc monomorphization",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-delay-collect/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-delay-collect/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc"
     }
   ]
 }
