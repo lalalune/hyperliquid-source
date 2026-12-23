@@ -298,6 +298,11 @@ def expect(raw, prefix, label):
     # startswith/fromhex/concatenation unclearly instead of refusing.
     if type(raw) is not bytes or type(prefix) is not str or type(label) is not str:
         raise ValueError('expect requires exact bytes raw, str prefix and str label')
+    try:
+        prefix.encode('utf-8')
+        label.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('expect prefix and label must be UTF-8 text') from None
     if not raw.startswith(bytes.fromhex(prefix)):
         raise ValueError('unexpected bytes: ' + label)
 
