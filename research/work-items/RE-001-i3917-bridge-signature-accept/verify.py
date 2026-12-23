@@ -19,8 +19,9 @@ from byte_progress import compare, digest, require  # noqa: E402
 from functions import SHA  # noqa: E402
 
 START = 0x3F0E460
-COMPONENT = "bridge"
-LABEL = ("signature vote accept wrapper: match add(t, signers, weights, set) { Some(_votes) => true, None => false } "
+COMPONENT = "l1-shared"
+LABEL = ("l1-shared RawSignatureTracker vote accept (owner from callee and caller, see README Owner): "
+         "signature vote accept wrapper: match add(t, signers, weights, set) { Some(_votes) => true, None => false } "
          "around the two-kind signature tracker add 0x368eeb0, dropping both vote maps inline; called by 0x3691520")
 NAME = "4wrap6accept"
 PLT, GOT = 4, 9
