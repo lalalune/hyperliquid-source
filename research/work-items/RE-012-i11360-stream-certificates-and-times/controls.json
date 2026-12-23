@@ -1,0 +1,66 @@
+[
+ {
+  "name": "nanoseconds_limit",
+  "va": "0x4ece978",
+  "old": "81fdff933577",
+  "new": "81fdfe933577",
+  "changed": 2,
+  "cases": 79,
+  "first": [
+   "time_59_1999999999",
+   "time_8210266876799_1999999999"
+  ]
+ },
+ {
+  "name": "leap_second_polarity",
+  "va": "0x4ece9a3",
+  "old": "0f93c2",
+  "new": "0f92c2",
+  "changed": 10,
+  "cases": 79,
+  "first": [
+   "time_0_1000000000",
+   "time_58_1000000000",
+   "time_59_1000000000"
+  ]
+ },
+ {
+  "name": "time_budget",
+  "va": "0x4ece8a5",
+  "old": "4883c108",
+  "new": "4883c109",
+  "changed": 74,
+  "cases": 79,
+  "first": [
+   "qc-4",
+   "tc-4",
+   "qc-20"
+  ]
+ },
+ {
+  "name": "quorum_insertion",
+  "va": "0x53fedf4",
+  "old": "7989",
+  "new": "7889",
+  "changed": 12,
+  "cases": 79,
+  "first": [
+   "qc-21",
+   "qc-33",
+   "qc-64"
+  ]
+ },
+ {
+  "name": "timeout_merge",
+  "va": "0x541c3c4",
+  "old": "480f49d5",
+  "new": "480f48d5",
+  "changed": 10,
+  "cases": 79,
+  "first": [
+   "tc-21",
+   "tc-33",
+   "tc-64"
+  ]
+ }
+]

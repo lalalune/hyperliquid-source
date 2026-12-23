@@ -472,7 +472,7 @@ fn client_payload_error(error: wire::Error) -> NodeError {
 }
 
 mod query;
-pub use query::{query_bootstrap_blocks, query_client_blocks};
+pub use query::{query_bootstrap_blocks, query_bootstrap_blocks_with, query_client_blocks};
 mod verify;
 pub use verify::verify_peer;
 

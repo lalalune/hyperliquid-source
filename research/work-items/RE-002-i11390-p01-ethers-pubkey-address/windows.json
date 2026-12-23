@@ -1,0 +1,242 @@
+{
+ "schema_version": 1,
+ "work_item": "research/work-items/RE-002-i11390-p01-ethers-pubkey-address",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "id": "node115-p01ethpk-16a22e0",
+   "start": 23732960,
+   "end": 23733386,
+   "symbol": "_ZN11ethers_core5utils21public_key_to_address17h30a3e7d5a6201945E",
+   "demangled": "ethers_core::utils::public_key_to_address",
+   "source_offset": 0,
+   "source_body_sha256": "c5971b29ab00373ebb66f77ed27988d11bccf4ad0f3d9660d29e70dcd128a92a",
+   "target_body_sha256": "9345b06960ef6ed284300d16f6ebfe0fc0f4d591c6a1f322ccf9ef24e980f029",
+   "comparison": {
+    "bytes": 426,
+    "raw_equal_bytes": 378,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 378,
+    "equal_non_relocation_bytes": 378,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     27,
+     28,
+     29,
+     30,
+     195,
+     196,
+     197,
+     198,
+     220,
+     221,
+     222,
+     223,
+     239,
+     240,
+     241,
+     242,
+     342,
+     343,
+     344,
+     345,
+     349,
+     350,
+     351,
+     352,
+     356,
+     357,
+     358,
+     359,
+     375,
+     376,
+     377,
+     378,
+     389,
+     390,
+     391,
+     392,
+     396,
+     397,
+     398,
+     399,
+     403,
+     404,
+     405,
+     406,
+     422,
+     423,
+     424,
+     425
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 27,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 195,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 220,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 239,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 342,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 349,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 356,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 375,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 389,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 396,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 403,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 422,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 27,
+     "outcome": "differs",
+     "detail": "callee <k256::arithmetic::affine::AffinePoint as elliptic_curve::sec1::ToEncodedPoint<k256::Secp2: length 478 vs 400",
+     "symbol": "_ZN117_$LT$k256..arithmetic..affine..AffinePoint$u20$as$u20$elliptic_curve..sec1..ToEncodedPoint$LT$k256..Secp256k1$GT$$GT$16to_encoded_point17hb05102752bfdd6dbE",
+     "field_target": 105783696
+    },
+    {
+     "offset": 195,
+     "outcome": "equal",
+     "detail": "callee <tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::update",
+     "symbol": "_ZN67_$LT$tiny_keccak..keccak..Keccak$u20$as$u20$tiny_keccak..Hasher$GT$6update17h65d2c238bf584fb8E",
+     "field_target": 105775432
+    },
+    {
+     "offset": 220,
+     "outcome": "equal",
+     "detail": "import memcpy",
+     "symbol": "memcpy",
+     "field_target": 105772296
+    },
+    {
+     "offset": 239,
+     "outcome": "equal",
+     "detail": "callee <tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::finalize",
+     "symbol": "_ZN67_$LT$tiny_keccak..keccak..Keccak$u20$as$u20$tiny_keccak..Hasher$GT$8finalize17h45d66c0ff2ebb3edE",
+     "field_target": 105775440
+    },
+    {
+     "offset": 342,
+     "outcome": "equal",
+     "detail": "data b'invalid tag'",
+     "symbol": "anon.98299234c6bc57a9ec42d4d3b52b9158.203",
+     "field_target": 4701532
+    },
+    {
+     "offset": 349,
+     "outcome": "equal",
+     "detail": "data 32 bytes with 1 pointers",
+     "symbol": "anon.98299234c6bc57a9ec42d4d3b52b9158.201",
+     "field_target": 104894256
+    },
+    {
+     "offset": 356,
+     "outcome": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "symbol": "anon.98299234c6bc57a9ec42d4d3b52b9158.204",
+     "field_target": 104894288
+    },
+    {
+     "offset": 375,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+     "field_target": 105772704
+    },
+    {
+     "offset": 389,
+     "outcome": "equal",
+     "detail": "data b'@\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+     "symbol": "anon.2e3c961f7d6f88818fe70766a9ab2788.38",
+     "field_target": 4561872
+    },
+    {
+     "offset": 396,
+     "outcome": "equal",
+     "detail": "data b'raw public key must be 64 bytes'",
+     "symbol": "anon.2e3c961f7d6f88818fe70766a9ab2788.39",
+     "field_target": 4701705
+    },
+    {
+     "offset": 403,
+     "outcome": "equal",
+     "detail": "data 24 bytes with 1 pointers",
+     "symbol": "anon.2e3c961f7d6f88818fe70766a9ab2788.40",
+     "field_target": 104894312
+    },
+    {
+     "offset": 422,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core9panicking13assert_failedjjEB4_",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core9panicking13assert_failedjjEB4_",
+     "field_target": 105773592
+    }
+   ],
+   "differing_fields": [
+    "callee <k256::arithmetic::affine::AffinePoint as elliptic_curve::sec1::ToEncodedPoint<k256::Secp2: length 478 vs 400"
+   ]
+  }
+ ],
+ "captured_binary_executed": false
+}

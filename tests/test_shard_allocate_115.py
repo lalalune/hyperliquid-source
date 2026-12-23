@@ -55,11 +55,13 @@ def test_shard_index():
 
 def test_grow_size():
     # F = 400: F >> 1 == 200, 2 * F == 800.
+    # 0x5f11a30..0x5f11a46: cmovb only replaces F with S while S < 2 * F;
+    # when S >= 2 * F, r15 stays F (not 2 * F).
     assert grow_size(400, 199) == 400
     assert grow_size(400, 200) == 200  # boundary: not < F >> 1
     assert grow_size(400, 799) == 799
-    assert grow_size(400, 800) == 800  # boundary: not < 2 * F
-    assert grow_size(400, 5000) == 800
+    assert grow_size(400, 800) == 400  # boundary: not < 2 * F -> keeps F
+    assert grow_size(400, 5000) == 400
     assert grow_size(0, 0) == 0
 
 
@@ -120,15 +122,34 @@ def test_refill_direct_path_gate_unequal_goes_grow():
     assert shard.remaining == 512 - 128
 
 
+def test_refill_direct_path_second_gate_unequal_goes_grow():
+    # 0x5f11b41..0x5f11b4f: direct path also requires *(this+0x8d8) == *(this+0x8f8).
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 512
+    alloc.gate_a = alloc.gate_b = 0x42
+    alloc.gate_c, alloc.gate_d = 3, 4  # second gate pair unequal -> grow arm
+    seen = []
+    alloc.post_direct = lambda obj: seen.append("post")
+    alloc.arena_allocate = lambda *a: 0x8000
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    result = alloc.allocate_shard(shard, 128, logger="log")
+    assert result == 0x8000
+    assert seen == []
+    assert alloc.calls == [("arena", 0x60, 512, 0, 0)]
+    assert shard.cursor == 0x8000 + 128
+    assert shard.remaining == 512 - 128
+    assert shard.locked is False
+
+
 def test_refill_grow_smaller_than_size_wraps_literally():
     alloc = ShardAllocator(field40=64, shards=[])
-    alloc.snap_remaining = 1000  # >= 2 * F, so g == 128 < size 200
+    alloc.snap_remaining = 1000  # >= 2 * F, so g == F == 64 < size 200
     alloc.gate_a, alloc.gate_b = 1, 2  # unequal: grow, not direct
     alloc.arena_allocate = lambda *a: 0x8000
     shard = Shard(cursor=0, remaining=0, locked=True)
     result = alloc.allocate_shard(shard, 200, logger=None)
     assert result == 0x8000
-    assert shard.remaining == (128 - 200) & MASK64  # literal wrap
+    assert shard.remaining == (64 - 200) & MASK64  # literal wrap
 
 
 def test_global_path_snapshots_and_unlocks():
@@ -175,7 +196,7 @@ def test_native_width_exactness():
     # Wide field40 wraps: 2**64+64 reads as 64, so the TLS gate
     # compares 16 >= rounded.
     assert entry_route((1 << 64) + 64, 16, 0) == "tls"
-    assert grow_size(1 << 63, (1 << 64) - 1) == 0
+    assert grow_size(1 << 63, (1 << 64) - 1) == (1 << 63)
     # Global path exact-reads the arena result before recording it.
     alloc = ShardAllocator(field40=400, shards=[])
     alloc.arena_allocate = lambda *a: True

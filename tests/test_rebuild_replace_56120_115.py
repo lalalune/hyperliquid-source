@@ -16,7 +16,7 @@ from rebuild_replace_56120_115 import (
 def test_full_apply_refcounts_and_install():
     a, b = Ref("A", owners=0), Ref("B", owners=0)
     old = NewObject()
-    dest = Dest(owner=old)
+    dest = Dest(view="old-view", owner=old)
     events = []
     new = apply(dest, ("a0", a), ("b0", b), Singleton(), events.append)
     assert a.owners == 2, a.owners  # dest copy + subobject copy
@@ -24,20 +24,24 @@ def test_full_apply_refcounts_and_install():
     assert dest.view is new.sub and dest.owner is new
     assert new.sub.table == 0x64D08A8 and new.table == 0x64C9830
     assert new.packed == 0x100000001 and new.singleton_link == "record_a+0x10"
-    assert old.owners == 0 and old.destroyed is True
-    assert ("release", "installed-object") in events
-    assert ("destroy", "installed-object") in events
+    # 0x5d56183 movups %xmm0,0x20(%rbx) zeroes 16 bytes (+0x20 view AND +0x28 owner)
+    # BEFORE 0x5d561f1 reloads 0x28(%rbx), so pre-existing dest.owner is dropped
+    # without calling 0x5d350c0.
+    assert old.owners == 1 and not getattr(old, "destroyed", False)
+    assert ("release", "installed-object") not in events
+    assert ("return_no_release",) in events
 
 
-def test_old_owner_release_event():
+def test_movups_zeroes_preexisting_owner_without_release():
     old_ref = Ref("old-owner", owners=1)
-    dest = Dest(owner=None)
-    # Simulate the previous owner as a refcounted target released by helper.
-    dest.owner = old_ref
+    dest = Dest(view="stale", owner=old_ref)
     events = []
-    apply(dest, (None, None), (None, None), Singleton(), events.append)
-    assert ("release", "old-owner") in events
-    assert ("destroy", "old-owner") in events
+    new = apply(dest, (None, None), (None, None), Singleton(), events.append)
+    assert dest.view is new.sub and dest.owner is new
+    assert old_ref.owners == 1 and old_ref.destroyed is False
+    assert ("release", "old-owner") not in events
+    assert ("destroy", "old-owner") not in events
+    assert ("return_no_release",) in events
 
 
 def test_null_refs_and_null_owner():

@@ -429,8 +429,34 @@ def main():
     check(args["counters"]["total"] ==
           model.key_total(b"key", b"val", 8),
           "flag 1 caller total is the key total")
-    check(args["counters"]["typed"] == 1,
-          "flag 1 caller typed for type 3")
+    check(args["counters"]["typed"] == 0,
+          "flag 1 caller typed stays 0 for nonzero type 3 (0x5f0eb1c test %r15b,%r15b; jne skips)")
+    # 0x5f0eb1c..0x5f0eb21 increments counters["typed"] (+0x10) iff (typ & 0xff) == 0.
+    for ztyp in (0, 0x100):
+        owner_z = model.fresh_owner()
+        owner_z["products"][0xA50] = canonical_product()
+        owner_z["products"][0xA58] = canonical_product()
+        args_z = insert_args(typ=ztyp, flag=1, context=object())
+        model.record_insert(owner_z, bytearray(16), **args_z)
+        check(args_z["counters"]["typed"] == 1,
+              "flag 1 caller typed increments when (typ & 0xff) == 0 (%#x)" % ztyp)
+
+    # 0x5f0e9fd/0x5f0ea32: resolve_value 5th arg (%r8d) is typ & 0xff, NOT len(part1[0]) & 0xff.
+    seen_hash_calls = []
+
+    def capture_hash(data, length, seed):
+        seen_hash_calls.append((bytes(data), length, seed))
+        return 0
+
+    owner_r = model.fresh_owner()
+    owner_r["products"][0xA50] = canonical_product()
+    owner_r["products"][0xA58] = canonical_product()
+    model.record_insert(
+        owner_r, bytearray(16),
+        **insert_args(part1=(b"key", 3), typ=7, direct=None, hash64=capture_hash))
+    byte_calls = [c for c in seen_hash_calls if c[2] == model.HASH64_SEEDS[2]]
+    check(len(byte_calls) == 1 and byte_calls[0][0] == b"",
+          "record_insert passes typ & 0xff (not len(part1)) to resolve_value")
     check(owner["a70"] == 0 and owner["a68"] == 0,
           "flag 1 never touches the owner counters")
 
@@ -574,6 +600,25 @@ def main():
     status, message, events = model.record_insert(
         owner, out, **insert_args())
     check("bloom2" in events, "bloom variant 2 ran with c30")
+    # 0x5f0eb36..0x5f0ec17: null filter_obj (+0xc58) skips variant 1 (je 0x5f0ec17)
+    # and still runs variant 2 whenever filter_state (+0xc60) is non-null and byte c30 != 0.
+    owner_b2 = model.fresh_owner()
+    owner_b2["products"][0xA50] = canonical_product()
+    owner_b2["products"][0xA58] = canonical_product()
+    owner_b2["filter_obj"] = None
+    owner_b2["filter_state"] = {"first": 0x1000, "probes": 2, "words": {}}
+    owner_b2["c30"] = 1
+    status, message, events = model.record_insert(
+        owner_b2, bytearray(16), **insert_args())
+    check("bloom" not in events and "bloom2" in events,
+          "bloom variant 2 runs even when filter_obj (+0xc58) is None")
+    check(len(owner_b2["filter_state"]["words"]) > 0,
+          "bloom variant 2 populated words with filter_obj None")
+    owner_b2["c30"] = 0x100  # cmpb $0x0,0x30(%r13) tests the low byte only
+    status, message, events = model.record_insert(
+        owner_b2, bytearray(16), **insert_args())
+    check("bloom2" not in events,
+          "bloom variant 2 skipped when (c30 & 0xff) == 0")
 
     # A non-canonical product slot 0 supplies the buffer.
     owner = model.fresh_owner()

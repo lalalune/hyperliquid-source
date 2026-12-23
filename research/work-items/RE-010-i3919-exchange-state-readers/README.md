@@ -1,7 +1,9 @@
 # RE-010 #3919: exchange state readers and drops, node #115
 
-- Components: exchange, assets, orderbook, plus foundation (sysroot and published crates). The component of each
-  extent is in [census.json](census.json).
+- Components: exchange, assets, orderbook, risk, plus foundation (sysroot and published crates). The component of each
+  extent is in [census.json](census.json). The `UserStates` visitor 0x2fc7210 moved from exchange to risk on 2026-12-23
+  (exchange lead review): its only caller is the risk window serde-family-b-32daf90, and every other registered
+  `UserStates` field visitor, `expecting` text and serializer is risk. Bytes and bodies are unchanged.
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Addresses are static ELF VAs with exclusive ends. No gate change is requested.
 

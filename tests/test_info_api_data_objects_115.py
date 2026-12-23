@@ -38,6 +38,25 @@ class InfoApiDataObjects115Test(unittest.TestCase):
         self.assertEqual([(c['function'], c['entries'], c['equal']) for c in checks],
                          [('0x2e3ed10', 32, True), ('0x29738e0', 111, True)])
         self.assertEqual(got['summary']['unequal_bytes_equal_in_info_packet'], 572)
+        src = got['tables_implied_by_harness_source']
+        self.assertEqual(src['entries'], 55)
+        for key in ('lengths_equal', 'weights_equal', 'name_pointers_relocated', 'names_equal', 'pointer_words_zero'):
+            self.assertTrue(src[key], key)
+        self.assertEqual(got['summary']['unequal_bytes_source_implied'], 1320)
+
+    def test_source_tables_control(self) -> None:
+        import tempfile
+        rs = (ROOT / 'research/work-items/RE-015-node115-info-api-identity-batch-9/harness/myinner/src/request.rs').read_text()
+        for bad in (rs.replace('    WebData2 20,', '    WebData2 21,'), rs.replace('    WebData2 20,', '    WebDatb2 20,')):
+            self.assertNotEqual(bad, rs)
+            with tempfile.NamedTemporaryFile('w', suffix='.rs') as fh:
+                fh.write(bad); fh.flush()
+                out = subprocess.run([sys.executable, '-B', str(PKT / 'objects.py'), '--source', fh.name], cwd=ROOT,
+                                     capture_output=True, text=True, check=True).stdout
+            got = json.loads(out)
+            self.assertEqual(got['summary']['unequal_bytes_source_implied'], 0)
+            src = got['tables_implied_by_harness_source']
+            self.assertFalse(src['weights_equal'] and src['names_equal'] and src['lengths_equal'])
 
 
 if __name__ == '__main__':

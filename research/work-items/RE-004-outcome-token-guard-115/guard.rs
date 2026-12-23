@@ -3,6 +3,8 @@
 static A: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 #[path = "../RE-010-node115-system-full-balance-identity/harness/l1/src/lib.rs"]
 mod risk;
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
 use indexmap::IndexMap;
 use std::collections::BTreeSet;
 #[repr(C)]
@@ -51,16 +53,16 @@ fn validate(c: &Context, Input(token, name): Input) -> Reply {
     if !risk::sys_full_3c0bdb0(token as u64, c.1) {
         return Err(Failure::Message("token is not valid"));
     }
-    let q = &c.2.tokens.get(token).unwrap().pairs;
+    let q = &c.2.token(token).pairs;
     if q.len() > 1
         || (q.len() == 1 && {
             let i = q[0];
             // Check the pair index before reading the quote, preserving the bounds panic.
             if i >= c.2.pairs.len() {
-                let _ = c.2.pairs[i];
+                let _ = c.2.pair(i);
             }
             let quote = c.3.load(std::sync::atomic::Ordering::Relaxed);
-            let row = &c.2.pairs[i];
+            let row = c.2.pair(i);
             row[1] != quote
         })
     {
