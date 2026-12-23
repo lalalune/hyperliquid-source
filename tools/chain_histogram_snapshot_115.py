@@ -211,8 +211,9 @@ class Histogram:
 
     def __init__(self):
         self.buckets = [0] * len(BOUNDARIES)
-        self.min = None
-        self.max = None
+        # 0x606b020: min initialized to ceiling (BOUNDARIES[-1]), max to 0.
+        self.min = BOUNDARIES[-1]
+        self.max = 0
         self.count = 0
         self.sum = 0
         self.sum_sq = 0
@@ -221,8 +222,11 @@ class Histogram:
         value &= _MASK64
         idx = bucket_index(value)
         self.buckets[idx] = (self.buckets[idx] + 1) & _MASK64
-        self.min = value if self.min is None else min(self.min, value)
-        self.max = value if self.max is None else max(self.max, value)
+        # 0x606b15b..0x606b16b: unsigned comparisons against min (+0x00) and max (+0x08).
+        if value < self.min:
+            self.min = value
+        if value > self.max:
+            self.max = value
         self.count = (self.count + 1) & _MASK64
         self.sum = (self.sum + value) & _MASK64
         self.sum_sq = (self.sum_sq + value * value) & _MASK64
@@ -289,7 +293,8 @@ class Histogram:
             if c == 0:
                 continue
             pct = c * scale
-            cum += c
+            # 0x606b977: add %rax, %r15 wraps cumulative sum mod 2**64.
+            cum = (cum + c) & _MASK64
             cum_pct = cum * scale
             lo = 0 if i == 0 else BOUNDARIES[i - 1]
             # The renderer (0x606b6f0) rounds the bar half up --
@@ -318,6 +323,9 @@ class Arena:
     SIZE = 0x8F0
 
     def __init__(self, size_hint, arg3=0, arg4=0):
+        # 0x605df56 (test %r12,%r12) / 0x605df80 (test %r13,%r13): 64-bit registers.
+        arg3 = arg3 & _MASK64
+        arg4 = arg4 & _MASK64
         self.normalized_size = normalize_block_size(size_hint)
         self.slot_blocks = 2  # two 64-byte blocks (8 slots each)
         self.data_blocks = 2  # two 512-byte blocks
@@ -447,6 +455,12 @@ def rebuild_and_report(rep, allocator, thread_seed, comparator):
     arena = Arena(rep.size_source(), 0, 0)
     index = Index38(0xC, 0x4, rep.key_obj, allocator, thread_seed)
     hist = Histogram()
+    # 0x605ffa7 / 0x606005b: cmpb $0x0, 0x44(%rbp) tests only the low byte.
+    report_enabled = (
+        bool(rep.report_flag & 0xFF)
+        if type(rep.report_flag) is int
+        else bool(rep.report_flag)
+    )
     for head in rep.buckets:
         count = 0
         node = head
@@ -454,10 +468,10 @@ def rebuild_and_report(rep, allocator, thread_seed, comparator):
             index.insert(node.key, comparator)
             count += 1
             node = node.next
-        if rep.report_flag:
+        if report_enabled:
             hist.record(count)
     rendered = ""
-    if rep.report_flag and rep.logger is not None:
+    if report_enabled and rep.logger is not None:
         rendered = hist.render()
         gate = LogGate(rep.logger.level, rep.logger.emit)
         gate.log(LOG_FORMAT, rendered)
