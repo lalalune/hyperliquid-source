@@ -365,6 +365,28 @@ def main():
     check("pick_shard exp=31 masks low 31 bits of u32",
           m.pick_shard(0xFFFFFFFF, 31) == 0x7FFFFFFF)
 
+    # 0x606ffd6 / 0x606ffe1 / 0x6070078: override tail-dispatch passes
+    # hist_id at 32-bit dword width and value at 64-bit qword width.
+    got = []
+    seed_ov = m.ThreadSeed(b"\x01" * 8)
+    stats_ov = m.StatisticsImpl(level=0, exponent=2)
+    stats_ov.slot_d8 = lambda s, h, v, c, sd: got.append((h, v)) or "ov"
+    check("override masks hist_id dword and value qword",
+          stats_ov.record_histogram_entry((1 << 32) | 7, -1, 8, seed_ov) == "ov"
+          and got == [(7, (1 << 64) - 1)])
+    for bad_h in (True, 1.5, "7"):
+        try:
+            stats_ov.record_histogram_entry(bad_h, 10, 8, seed_ov)
+            check("override refuses bad hist_id %r" % (bad_h,), False)
+        except ValueError:
+            check("override refuses bad hist_id %r" % (bad_h,), True)
+    for bad_v in (True, 1.5, "10"):
+        try:
+            stats_ov.record_histogram_entry(3, bad_v, 8, seed_ov)
+            check("override refuses bad value %r" % (bad_v,), False)
+        except ValueError:
+            check("override refuses bad value %r" % (bad_v,), True)
+
     print("checks: %d passed, %d failed" % (len(CHECKS) - len(failed),
                                             len(failed)))
     return 1 if failed else 0

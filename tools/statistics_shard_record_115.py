@@ -467,6 +467,10 @@ class StatisticsImpl:
         runs. Returns whatever the dispatched call returns.
         """
         if callable(self.slot_d8):
+            # 0x606ffd6 mov %esi,%r12d; 0x606ffe1 mov %rdx,%rbx; 0x6070078..0x607007f
+            # tail-jump passes hist_id as 32-bit dword and value as 64-bit qword.
+            hist_id = _exact(hist_id, "histogram id", 0xFFFFFFFF)
+            value = _exact(value, "histogram value")
             return self.slot_d8(self, hist_id, value, cpu_count, seed)
         if _exact(self.slot_d8, "slot 0xd8") != self.CANONICAL_D8:
             raise ValueError("slot 0xd8 must be callable or canonical")
