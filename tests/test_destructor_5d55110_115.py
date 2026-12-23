@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from destructor_5d55110_115 import Node, StringField, destroy_object
+import destructor_5d55110_115 as _mod0645
 
 CHECKS = [0]
 
@@ -211,6 +212,52 @@ def main():
           and deletes[0] == ("delete-node", "n4999", 0x60)
           and deletes[-1] == ("delete-node", "n0", 0x60),
           "deep child chain destroys without recursion")
+    # Pinned constants: STRING_OFFSETS rebound
+    # disposed fields in another order or dropped
+    # them from the shape check entirely, NODE_SIZE
+    # rebound sized the node delete another way, and
+    # a narrowed MASK64 wrapped a heap capacity at
+    # another width before capacity + 1.
+    _names0645 = ('MASK64', 'STRING_OFFSETS', 'NODE_SIZE')
+    _saved0645 = {name: getattr(_mod0645, name)
+                  for name in _names0645}
+    try:
+        for _field0645 in _names0645:
+            setattr(_mod0645, _field0645, object())
+            try:
+                expect_raises(lambda: destroy_object(obj()),
+                              "tampered " + _field0645)
+            finally:
+                setattr(_mod0645, _field0645,
+                        _saved0645[_field0645])
+        _mod0645.STRING_OFFSETS = (0x00,)
+        try:
+            expect_raises(
+                lambda: destroy_object(
+                    {"teardown_list": None, "inline_list": None,
+                     "strings": {0x00: StringField("heap", 3)}}),
+                "dropped string offsets")
+        finally:
+            _mod0645.STRING_OFFSETS = _saved0645['STRING_OFFSETS']
+        del _mod0645.NODE_SIZE
+        try:
+            expect_raises(
+                lambda: destroy_object(obj(teardown=Node("T"))),
+                "deleted NODE_SIZE")
+        finally:
+            _mod0645.NODE_SIZE = _saved0645['NODE_SIZE']
+    finally:
+        for _name0645, _value0645 in _saved0645.items():
+            setattr(_mod0645, _name0645, _value0645)
+    _strings0645 = inline_strings()
+    _strings0645[0x290] = StringField("heap", 0x100)
+    _strings0645[0x00] = StringField("heap", 3)
+    check(destroy_object(obj(teardown=Node("T"),
+                             strings=_strings0645)) ==
+          [("delete-node", "T", 0x60),
+           ("delete-string", "0x290", 0x101),
+           ("delete-string", "0x0", 4)],
+          "intact constants keep order and sizes")
     print("checks pass: %d" % CHECKS[0])
 
 
