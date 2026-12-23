@@ -31,12 +31,12 @@ PROBES = [
                "V zero-sized [layout-equivalent stand-in K = P2 {L1Map<u64, u64>, L1Map<u64, [u64; 3]>}, V = (); the four #115 copies "
                "are byte-identical outside relocations and call different K clone / K drop copies, so K is not identified]",
          anchor_note="copies 0x521f930, 0x52273c0, 0x522d510, 0x5236aa0; callers are sysroot generics (owners.tsv.gz lead sysroot:alloc)"),
-    dict(key="clone_subtree_v40", tokens=("13clone_subtree", "3V40NtNt"), anchor=0x521E020,
+    dict(key="clone_subtree_v40", tokens=("13clone_subtreeyNtCs", "3V40NtNt"), anchor=0x521E020,
          label="alloc (rustc 1.95.0) BTreeMap<u64, V>::clone::clone_subtree, V = 40 bytes {flag byte, L1Map<K, ()>} with K as in the "
                "P2 key-only map [layout-equivalent stand-in V = V40 {b: bool, a: L1Map<P2, ()>}; the inner VecDeque clone, BTreeMap "
                "clone_subtree and drops are calls]",
          anchor_note="copies 0x521e020 (inner clone_subtree 0x522d510) and 0x521e620 (inner 0x521f930)"),
-    dict(key="clone_subtree_v72", tokens=("13clone_subtree", "3V72NtNt"), anchor=0x5230E20,
+    dict(key="clone_subtree_v72", tokens=("13clone_subtreeyNtCs", "3V72NtNt"), anchor=0x5230E20,
          label="alloc (rustc 1.95.0) BTreeMap<u64, V>::clone::clone_subtree, V = 72 bytes {two-variant Result-like enum with a 32-byte "
                "payload in variant 0 (std Result clone shape), L1Map<K2, V2> with 96-byte entries} [layout-equivalent stand-in V = V72 "
                "{o: Result<[u8; 32], ()>, a: L1Map<P2, [u64; 4]>}; the inner VecDeque clone, BTreeMap clone_subtree and drops are calls]",
@@ -47,6 +47,26 @@ PROBES = [
                "+0x20, the u64 declared first} [layout-equivalent stand-in V = VB {n: u64, m: L1Map<[u8; 20], [u64; 3]>}; the inner VecDeque "
                "clone, BTreeMap clone_subtree and drops are calls]",
          anchor_note="inner clone_subtree 0x523b5b0 and VecDeque clone 0x58328b0 (both registered); declaring the map first gives 1690 B"),
+    dict(key="clone_subtree_a20_v40", tokens=("13clone_subtreeAhj14_", "3V40NtNt"), anchor=0x5213F40,
+         label="alloc (rustc 1.95.0) BTreeMap<[u8; 20], V>::clone::clone_subtree, V = 40 bytes {flag byte, L1Map<K, ()>} with K as in the "
+               "P2 key-only map [layout-equivalent stand-in K = [u8; 20], V = V40 {b: bool, a: L1Map<P2, ()>}; the inner VecDeque clone, "
+               "BTreeMap clone_subtree and drops are calls]",
+         anchor_note="inner clone_subtree 0x52273c0 (registered, this packet) and VecDeque clone 0x584eee0 (registered)"),
+    dict(key="clone_subtree_a32_v72", tokens=("13clone_subtreeAhj20_", "3V72NtNt"), anchor=0x521BDC0,
+         label="alloc (rustc 1.95.0) BTreeMap<[u8; 32], V>::clone::clone_subtree, V = 72 bytes {L1Map<K2, V2> with 96-byte entries at +0, "
+               "two-variant Result-like enum with a 32-byte payload at +0x20} [layout-equivalent stand-in K = [u8; 32], V = V72 "
+               "{o: Result<[u8; 32], ()>, a: L1Map<P2, [u64; 4]>}; inner clones and drops are calls]",
+         anchor_note="inner clone_subtree 0x521a4f0 and VecDeque clone 0x58396d0 (both registered)"),
+    dict(key="clone_subtree_a32_w8", tokens=("13clone_subtreeAhj20_", "2W8NtNt"), anchor=0x5220460,
+         label="alloc (rustc 1.95.0) BTreeMap<[u8; 32], V>::clone::clone_subtree, V = 72 bytes {Result-like enum, tag byte at +0 and "
+               "8-aligned 32-byte payload at +8, L1Map<K2, V2> with 96-byte entries at +0x28} [layout-equivalent stand-in K = [u8; 32], "
+               "V = W8 {o: Result<[u64; 4], ()>, a: L1Map<[u64; 4], P2>}; inner clones and drops are calls]",
+         anchor_note="inner clone_subtree 0x5226870 and VecDeque clone 0x5849e20 (both registered)"),
+    dict(key="clone_subtree_a64_w8b", tokens=("13clone_subtreeAhj40_", "3W8bNtNt"), anchor=0x5223AE0,
+         label="alloc (rustc 1.95.0) BTreeMap<[u8; 64], V>::clone::clone_subtree, V = 72 bytes {Result-like enum, tag byte at +0 and "
+               "8-aligned 32-byte payload at +8, L1Map<K2, V2> with 96-byte entries at +0x28} [layout-equivalent stand-in K = [u8; 64], "
+               "V = W8b {o: Result<[u64; 4], ()>, a: L1Map<[u32; 8], P2>}; inner clones and drops are calls]",
+         anchor_note="inner clone_subtree 0x5225e10 and VecDeque clone 0x5848700 (both registered)"),
 ]
 
 

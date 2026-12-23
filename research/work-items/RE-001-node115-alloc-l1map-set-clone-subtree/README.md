@@ -28,6 +28,17 @@ Static only: the captured binary is read, never executed. Raw log of every numbe
   a u64 at +0x20 that the node loads before the map clone. Stand-in VB { n: u64, m: L1Map<[u8; 20], [u64; 3]> }
   (the u64 declared first, laid out after) gives the node body; declaring the map first gives 1,690 bytes (scratch
   build, not in offline.log).
+- Four more FDEs of the same kind (2026-12-23), each calling registered inner clones:
+  0x5213f40 (1,674 B): [u8; 20] keys, the V40 value of 0x521e020 (flag byte at +0x20, L1Map<P2-like, ()> at +0; inner
+  clone_subtree 0x52273c0 of this packet, VecDeque clone 0x584eee0).
+  0x521bdc0 (1,961 B): [u8; 32] keys, the V72 value of 0x5230e20 (inner 0x521a4f0, VecDeque 0x58396d0).
+  0x5220460 (1,958 B) and 0x5223ae0 (2,083 B): [u8; 32] and 64-byte keys, a 72-byte value with a Result-like enum at +0
+  (tag byte, 8-aligned 32-byte payload at +8) and an L1Map with 96-byte entries at +0x28 (inner 0x5226870 / 0x5225e10,
+  VecDeque 0x5849e20 / 0x5848700). Stand-ins W8 {o: Result<[u64; 4], ()>, a: L1Map<[u64; 4], P2>} and
+  W8b {o: Result<[u64; 4], ()>, a: L1Map<[u32; 8], P2>}. In scratch builds (not in offline.log) the inner map key type
+  and the set of other instances in the probe changed only the register allocation of the first loop (rbp / r13
+  swapped, 214 and 424 differing bytes); the committed probe is one in which all thirteen windows compare equal, so
+  the inner key types are probe choices, not recovered types.
 - owners.tsv.gz: all six are lead sysroot:alloc (library-location); their callers are sysroot generics as well.
 - probe/ (src/main.rs) declares stand-ins with these layouts: `L1Map<K, V>` as in RE-010-i3919-exchange-l1map-row-clones
   (ring or tree, tag in the ring capacity), `P2 { a: L1Map<u64, u64>, b: L1Map<u64, [u64; 3]> }` and
@@ -38,8 +49,8 @@ Static only: the captured binary is read, never executed. Raw log of every numbe
   v0 symbols) gives a 1,125-byte clone_subtree for `<P2, ()>`, a 1,522-byte one for `<u64, V40>` and a 1,771-byte
   one for `<u64, V72>`.
   build.py --register: each compares relocation-qualified (every byte outside relocation fields equal) with
-  exactly the copies above and no other FDE of that length: 9 windows, 12,760 bytes, 11,477 raw-equal (8 of them,
-  11,086 bytes, were registered by this packet before VB was added).
+  exactly the copies above and no other FDE of that length: 13 windows, 20,436 bytes, 18,547 raw-equal (8 of them,
+  11,086 bytes, were registered by this packet before VB was added; 0x5227db0 next, then the four above).
 - Relocation destinations (windows.json) resolve to FDE starts. Inside every copy each compiled symbol reaches one
   address and each copy reaches its own clone / drop copies; the outer copies reach their inner clone_subtree
   (test_inner_clone_subtree_binding).

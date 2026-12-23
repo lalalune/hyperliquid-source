@@ -30,7 +30,19 @@ pub struct V72 { o: Result<[u8; 32], ()>, a: L1Map<P2, [u64; 4]> }
 #[derive(Clone)]
 pub struct VB { n: u64, m: L1Map<[u8; 20], [u64; 3]> }
 #[inline(never)] pub fn ocb(m: &BTreeMap<[u8; 20], VB>) -> BTreeMap<[u8; 20], VB> { m.clone() }
+#[inline(never)] pub fn oc20(m: &BTreeMap<[u8; 20], V40>) -> BTreeMap<[u8; 20], V40> { m.clone() }
+#[inline(never)] pub fn oc32(m: &BTreeMap<[u8; 32], V72>) -> BTreeMap<[u8; 32], V72> { m.clone() }
+#[derive(Clone)]
+pub struct W8 { o: Result<[u64; 4], ()>, a: L1Map<[u64; 4], P2> }
+#[inline(never)] pub fn ow32(m: &BTreeMap<[u8; 32], W8>) -> BTreeMap<[u8; 32], W8> { m.clone() }
+#[derive(Clone)]
+pub struct W8b { o: Result<[u64; 4], ()>, a: L1Map<[u32; 8], P2> }
+#[inline(never)] pub fn ow64(m: &BTreeMap<[u8; 64], W8b>) -> BTreeMap<[u8; 64], W8b> { m.clone() }
 fn main() {
+    black_box(oc32(black_box(&BTreeMap::new())));
+    black_box(ow32(black_box(&BTreeMap::new())));
+    black_box(ow64(black_box(&BTreeMap::new())));
+    black_box(oc20(black_box(&BTreeMap::new())));
     black_box(ocb(black_box(&BTreeMap::new())));
     black_box(oc72(black_box(&BTreeMap::new())));
     black_box(oc(black_box(&BTreeMap::new())));
