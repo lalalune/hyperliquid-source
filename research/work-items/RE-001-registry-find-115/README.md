@@ -108,7 +108,7 @@ both kind paths (0x15 resolver, 0x16 delegate-name vs resolver with
 the `0xb1`-flag gate and the `=` requirement, the one-link flag
 chains, the chain-exhausted default-name outcome), the worker (copy
 path, the `0x6097ef8` skip gate, first-match-wins, the `name=value`
-accumulator with no `;` separator), the thunk, `find_entry`
+accumulator with the value's `;` string after each pair), the thunk, `find_entry`
 (including the swallowed worker/parser errors and the
 insert-if-absent merge), and the fallback variant.
 `tests/test_registry_find_115.py` exercises all of it (576 checks,
@@ -116,15 +116,14 @@ run directly with `python3`).
 
 Corrected semantics worth noting, each re-verified against the raw
 excerpts this cycle: the worker's accumulator holds
-`name=value` pairs with NO `;` separator (no `0x43d5c7` reference
-exists in the worker); the register path parses the worker's
+`name=value` pairs each followed by the value's own `+0x08` string,
+which the register path sets to `;` before the search; the register path parses the worker's
 accumulated string, not the empty string, and both a worker error
 and a parser failure on that path are swallowed; on the 0x16
 resolver path the `0xb1` flag being SET disables the `=`
 requirement (by zeroing the copy's `+0x04` byte), it does not
-enable it — and because the resolver's result never contains `=`,
-that path with `+0x04` set and the flag clear always clears the
-value-out; the 0x16 delegate-name path runs when `+0x28` is NOT 2
+enable it — and because the resolver braces the whole string, a
+name with `=` passes that requirement and is assigned; the 0x16 delegate-name path runs when `+0x28` is NOT 2
 (not when it is 2), and the worker's `0x6097ef8` path skips when
 `+0x28` is not 2 AND `0x8000` is set.
 
@@ -180,3 +179,22 @@ left for maintainers.
   `0x64d2f00` was pinned in #3440 for Statistics objects only).
 - Which construction paths install a non-null `+0x28` delegate
   (the value struct's delegate slot).
+
+## Correction: resolver, worker, name gate, status operands
+
+- `excerpts/resolver.txt`: `60972b8: mov 0x8(%rsp),%r13` holds the full string
+  length and `609732b: mov %r13,%rdx` / `6097334: call 63f0f40` append all of
+  it between `{` and `}`; the `=` position is only tested against -1.
+- `excerpts/worker.txt`: `6097bdf` writes 1 to the copy's `+0x04` byte but
+  `6097ca7: movb $0x0,0x114(%rsp)` clears it before the matcher call at
+  `6097d82`. After `name=value-out`, `6097a8d: mov 0x8(%r15),%rsi` /
+  `6097a99: mov 0x10(%r15),%rdx` / `6097ab9` append the value's string.
+- `excerpts/find_entry.txt`: `609e658: cmpq $0x0,0x8(%r13)` returns on an empty
+  out-string before slot 0x70 is called. `609e96e`..`609e9a5` is the counted
+  release: `(1, 1)` arm, then a dword decrement.
+- `excerpts/status_builder.txt` copies `%rcx` first (`61cf6ca`), then `": "`
+  and `%r8` (`61cf720`..`61cf74f`). The literals are the `%rcx` operand in
+  `excerpts/matcher.txt` (`60bbb54`, `60bbbd0`), `excerpts/parser.txt`
+  (`60c16ef`), `excerpts/value_extract.txt` (`60b98e8`) and
+  `excerpts/fallback.txt` (`609e38e`).
+- `tools/registry_find_115.py` now follows these paths.

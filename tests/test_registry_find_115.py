@@ -75,12 +75,12 @@ def test_value_extract():
     st, val = m.value_extract("a={x;y", 2, cur)
     check("extract unbalanced code", st.code, m.INVALID_ARGUMENT)
     check("extract unbalanced msg", st.msg,
-          ": " + m.MSG_MISMATCHED_BRACES)
+          m.MSG_MISMATCHED_BRACES)
     cur = [None]
     st, val = m.value_extract("a={x}y;b=2", 2, cur)
     check("extract after-nested code", st.code, m.INVALID_ARGUMENT)
     check("extract after-nested msg", st.msg,
-          ": " + m.MSG_UNEXPECTED_AFTER_NESTED)
+          m.MSG_UNEXPECTED_AFTER_NESTED)
     cur = [None]
     st, val = m.value_extract("a=", 2, cur)
     check("extract empty value", (st.is_ok(), val, cur[0]),
@@ -134,18 +134,18 @@ def test_parse_options():
     st = m.parse_options("a", mp)
     check("parse no delimiter code", st.code, m.INVALID_ARGUMENT)
     check("parse no delimiter msg", st.msg,
-          ": " + m.MSG_MISMATCHED_PAIR)
+          m.MSG_MISMATCHED_PAIR)
     mp = m.OptionsMap()
     st = m.parse_options("a;b=1", mp)
     check("parse unexpected char", st.msg,
-          ": " + m.MSG_UNEXPECTED_CHAR)
+          m.MSG_UNEXPECTED_CHAR)
     mp = m.OptionsMap()
     st = m.parse_options("=1", mp)
-    check("parse empty key", st.msg, ": " + m.MSG_EMPTY_KEY)
+    check("parse empty key", st.msg, m.MSG_EMPTY_KEY)
     mp = m.OptionsMap()
     st = m.parse_options("a={x", mp)
     check("parse unbalanced braces", st.msg,
-          ": " + m.MSG_MISMATCHED_BRACES)
+          m.MSG_MISMATCHED_BRACES)
 
 
 # --- options map ---------------------------------------------------------
@@ -233,9 +233,32 @@ def test_find_norm():
 def test_resolver():
     check("resolver plain", m.resolver(m.NameObject("abc")), "abc")
     check("resolver empty", m.resolver(m.NameObject("")), "")
-    check("resolver quotes prefix", m.resolver(m.NameObject("ab=cd")),
-          "{ab}")
-    check("resolver only key", m.resolver(m.NameObject("ab=")), "{ab}")
+    # 0x609732b appends the full length (r13), not the '=' position.
+    check("resolver braces whole", m.resolver(m.NameObject("ab=cd")),
+          "{ab=cd}")
+    check("resolver only key", m.resolver(m.NameObject("ab=")), "{ab=}")
+
+
+def test_shared_release():
+    # 0x609e96e..0x609e9a5: (1, 1) zeroes both dword counts.
+    ctl = m.SharedControl("obj")
+    ctl.release()
+    check("release (1, 1)", (ctl.use_count, ctl.weak_count,
+                             ctl.disposed, ctl.destroyed),
+          (0, 0, True, True))
+    ctl = m.SharedControl("obj")
+    ctl.weak_count = 2
+    ctl.release()
+    check("release weakly held", (ctl.use_count, ctl.weak_count,
+                                  ctl.disposed, ctl.destroyed),
+          (0, 1, True, False))
+    ctl = m.SharedControl("obj")
+    ctl.use_count = (1 << 32) + 2
+    ctl.release()
+    check("release dword width", (ctl.use_count, ctl.disposed),
+          (1, False))
+    # 0x609e637 cmpb $0x0,(%rbx).
+    check("status byte width", m.Status(0x100).is_ok(), True)
 
 
 # --- matcher -------------------------------------------------------------
@@ -258,7 +281,7 @@ def test_matcher():
     out = [""]
     st = m.matcher(_node(flags=0x2000), val, "n", object(), out)
     check("matcher 0x2000 code", st.code, m.NOT_SUPPORTED)
-    check("matcher 0x2000 msg", st.msg, "n: " + m.MSG_CANNOT_SERIALIZE)
+    check("matcher 0x2000 msg", st.msg, m.MSG_CANNOT_SERIALIZE + ": n")
     # Virtual slot 0x40 fills out directly.
     seen = []
     def virt(value, name, value_out):
@@ -273,7 +296,7 @@ def test_matcher():
     obj = m.NodeObj(name_object=m.NameObject("pre=post"))
     out = [""]
     st = m.matcher(_node(kind=0x15, obj=obj), val, "n", object(), out)
-    check("matcher 0x15", (st.is_ok(), out[0]), (True, "{pre}"))
+    check("matcher 0x15", (st.is_ok(), out[0]), (True, "{pre=post}"))
     # Kind 0x16, flags 0x8000, field28 != 2, has_value clear:
     # delegate-name path.
     obj = m.NodeObj(name_object=m.NameObject("", "del-name"))
@@ -305,7 +328,7 @@ def test_matcher():
                    m.Value(has_value=0, field28=2), "n",
                    object(), out)
     check("matcher 0x16 field28 2 resolves",
-          (st.is_ok(), out[0]), (True, "{k}"))
+          (st.is_ok(), out[0]), (True, "{k=v}"))
     # Kind 0x16 flag chain: one link is followed, then the
     # body runs on the linked object.
     chained = m.NameObject("a=b")
@@ -315,7 +338,7 @@ def test_matcher():
     st = m.matcher(_node(kind=0x16, flags=0x800, obj=obj),
                    m.Value(has_value=0), "n", object(), out)
     check("matcher 0x16 chain", (st.is_ok(), out[0]),
-          (True, "{c}"))
+          (True, "{c=d}"))
     # Chain exhausted: default name, or "" when 0xb1 is clear
     # and has_value is set.
     dead = m.NameObject("x")
@@ -353,24 +376,21 @@ def test_matcher():
                    m.Value(has_value=1), "n", object(), out)
     check("matcher 0x16 needs equals", (st.is_ok(), out[0]),
           (True, ""))
-    # The resolver's result is either the whole name (no '='
-    # in it) or "{key}" (the part before the first '='), so it
-    # never contains '=': with has_value set and the 0xb1 flag
-    # clear the 0x16 resolver path always clears, even for a
-    # name that has '='.
+    # The resolver braces the whole string, so a name with '='
+    # passes the 0x60bbd5d '=' search and is assigned.
     obj = m.NodeObj(name_object=m.NameObject("k=v"))
     out = [""]
     st = m.matcher(_node(kind=0x16, obj=obj),
                    m.Value(has_value=1), "n", object(), out)
-    check("matcher 0x16 resolver result has no equals",
-          (st.is_ok(), out[0]), (True, ""))
+    check("matcher 0x16 resolver result keeps equals",
+          (st.is_ok(), out[0]), (True, "{k=v}"))
     # With has_value clear the same path assigns the result.
     obj = m.NodeObj(name_object=m.NameObject("k=v"))
     out = [""]
     st = m.matcher(_node(kind=0x16, obj=obj),
                    m.Value(has_value=0), "n", object(), out)
     check("matcher 0x16 no value assigns", (st.is_ok(), out[0]),
-          (True, "{k}"))
+          (True, "{k=v}"))
     # Other kinds: serializer true -> no match; false -> code 4.
     out = [""]
     st = m.matcher(_node(kind=3), val, "n", object(), out,
@@ -383,7 +403,7 @@ def test_matcher():
     check("matcher serializer false code", st.code,
           m.INVALID_ARGUMENT)
     check("matcher serializer false msg", st.msg,
-          "n: " + m.MSG_CANNOT_SERIALIZE)
+          m.MSG_CANNOT_SERIALIZE + ": n")
     # has_value set without the 0x100 flag -> no match, and the
     # serializer is not called.
     calls = []
@@ -401,7 +421,7 @@ def test_matcher():
     out = [""]
     st = m.matcher(_node(kind=0x15, flags=0x800, obj=obj), val,
                    "n", object(), out)
-    check("matcher 0x15 chain", (st.is_ok(), out[0]), (True, "{c}"))
+    check("matcher 0x15 chain", (st.is_ok(), out[0]), (True, "{c=d}"))
     dead = m.NameObject("x")
     dead.link = None
     obj = m.NodeObj(name_object=dead)
@@ -429,7 +449,7 @@ def test_worker():
     out = [""]
     st = m.worker(d, m.Value(), "", out)
     check("worker accumulates", (st.is_ok(), out[0]),
-          (True, "opt={k}"))
+          (True, "opt={k=v}"))
     # A serializer failure returns at once (first match wins).
     node2 = m.TableNode("bad", m.NodeObj(), kind=3)
     d2 = m.Delegate([m.TableEntry("e", [node2])])
@@ -445,7 +465,7 @@ def test_worker():
                   serializer=lambda o, k, v: False)
     check("worker skips", (st.is_ok(), out[0]), (True, ""))
     # Copy path: has_value + 0x100 runs the matcher on a copy
-    # with +0x04 forced to 1.
+    # with +0x04 cleared (0x6097ca7, after the 1 at 0x6097bdf).
     got = []
     def virt(value, name, value_out):
         got.append(value.has_value)
@@ -454,7 +474,16 @@ def test_worker():
     node = m.TableNode("c", obj, kind=3, flags=0x100)
     d4 = m.Delegate([m.TableEntry("e", [node])])
     st = m.worker(d4, m.Value(has_value=1), "", [""])
-    check("worker copy path", (st.is_ok(), got), (True, [1]))
+    check("worker copy path", (st.is_ok(), got), (True, [0]))
+    # 0x6097a8d..0x6097ab9 append the value's own string (";" on
+    # the register path) after every pair.
+    nodes = [m.TableNode(n, m.NodeObj(name_object=m.NameObject(v)),
+                         kind=0x15) for n, v in (("p", "1"), ("q", "2"))]
+    out = [""]
+    st = m.worker(m.Delegate([m.TableEntry("e", nodes)]),
+                  m.Value(name=";"), "", out)
+    check("worker appends the value string", (st.is_ok(), out[0]),
+          (True, "p=1;q=2;"))
     # 0x6097ef8 path: kind 0x15 + has_value + field28 != 2 +
     # 0x8000 set -> skipped; field28 == 2 -> runs.
     obj = m.NodeObj(name_object=m.NameObject("k=v"))
@@ -466,7 +495,7 @@ def test_worker():
     out = [""]
     st = m.worker(d5, m.Value(has_value=1, field28=2), "", out)
     check("worker field28 2 runs", (st.is_ok(), out[0]),
-          (True, "e15={k}"))
+          (True, "e15={k=v}"))
     # No match anywhere: success, empty accumulator.
     d6 = m.Delegate([m.TableEntry("e", [])])
     out = [""]
@@ -524,6 +553,24 @@ def test_find_entry():
     check("entry register path",
           (st.is_ok(), res, mp.find("opt")),
           (True, "plain", "existing"))
+    # Two pairs parse apart and merge separately.
+    nodes = [m.TableNode(n, m.NodeObj(name_object=m.NameObject(v)),
+                         kind=0x15) for n, v in (("p", "x=1"), ("q", "2"))]
+    d = m.Delegate([m.TableEntry("e", nodes)], slot_0x78_name="del",
+                   slot_0x80_target=m.CANONICAL_DELEGATE,
+                   slot_0x70_name="plain")
+    mp = m.OptionsMap()
+    st, res = m.find_entry(m.Value(), d, "plain", [""], mp)
+    check("entry merges both pairs", (mp.find("p"), mp.find("q")),
+          ("x=1", "2"))
+    # 0x609e658 cmpq $0x0,0x8(%r13): an empty out-string returns
+    # before the canonical name compare, even for an empty name.
+    d.slot_0x70_name = ""
+    mp = m.OptionsMap()
+    st, res = m.find_entry(m.Value(), d, "a=1;id=default", [""], mp)
+    check("entry empty out-string skips register path",
+          (st.is_ok(), res, mp.find("a"), mp.find("p")),
+          (True, "", "1", None))
     # A worker error is swallowed: success, out-string keeps
     # Find normal's result, and nothing is merged. The
     # delegate name is "plain" so the register path runs.
@@ -554,7 +601,7 @@ def test_fallback():
     check("fallback null empty c", st, m.Status.ok())
     st = m.fallback(None, None, True)
     check("fallback null object", (st.code, st.msg),
-          (4, ": " + m.MSG_CANNOT_CONFIGURE_NULL))
+          (4, m.MSG_CANNOT_CONFIGURE_NULL))
     st = m.fallback_delegate(Obj(m.Status.ok()))
     check("fallback_delegate ok", st.is_ok(), True)
 
@@ -631,7 +678,7 @@ def test_respelled_link_and_slot_unread():
                          obj=m.NodeObj(name_object=chained)),
                    m.Value(has_value=0), "n", object(), out)
     check("matcher 0x16 respelled link unread",
-          (st.is_ok(), out[0]), (True, "{a}"))
+          (st.is_ok(), out[0]), (True, "{a=b}"))
     # Respelled slot_0x48 is not called; exact stored slot is.
     calls = []
 
@@ -660,6 +707,7 @@ def main():
     test_options_map()
     test_find_norm()
     test_resolver()
+    test_shared_release()
     test_matcher()
     test_worker()
     test_find_entry()
