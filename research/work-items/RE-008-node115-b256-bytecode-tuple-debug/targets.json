@@ -1,0 +1,39 @@
+{
+ "objects": "tb-*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x29f7dd0",
+   "size": 814,
+   "symbol": "$LP$U$C$T$RP$$u20$as$u20$core..fmt..Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "<(B256, Bytecode) as Debug>::fmt, core tuple formatter with alloy FixedBytes<32> Debug inlined (0x29f7dd0)",
+   "context": "core tuple Debug (debug_tuple with empty name, inlined); field 0 alloy-primitives FixedBytes<32> Debug via const-hex (\"0x\" + 64 hex digits, SSSE3 path encode_ssse3 0x2a31790); field 1 through <&T as Debug>::fmt (0x29af3f0, whose body writes \"Bytecode\"); reached only through a table (no direct call)"
+  },
+  {
+   "start": "0x3d5c680",
+   "size": 814,
+   "symbol": "$LP$U$C$T$RP$$u20$as$u20$core..fmt..Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "label": "<(B256, Bytecode) as Debug>::fmt, core tuple formatter with alloy FixedBytes<32> Debug inlined (0x3d5c680)",
+   "context": "core tuple Debug (debug_tuple with empty name, inlined); field 0 alloy-primitives FixedBytes<32> Debug via const-hex (\"0x\" + 64 hex digits, SSSE3 path encode_ssse3 0x2a31790); field 1 through <&T as Debug>::fmt (0x4228670, whose body writes \"Bytecode\"); reached only through a table (no direct call)"
+  }
+ ],
+ "controls": [
+  {
+   "why": "no variable-length const_hex user (encode_ssse3 specialised to 32)",
+   "file": "src/main.rs",
+   "old": "    std::hint::black_box(const_hex::encode(&v));\n",
+   "new": "",
+   "min_lost": 2
+  },
+  {
+   "why": "Bytecode stand-in Debug marked inline(never) (field 1 formatter inlined differently)",
+   "file": "src/main.rs",
+   "old": "    fn fmt(&self, f",
+   "new": "    #[inline(never)]\n    fn fmt(&self, f",
+   "min_lost": 2
+  }
+ ]
+}
