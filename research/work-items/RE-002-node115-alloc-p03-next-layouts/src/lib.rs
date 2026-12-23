@@ -58,6 +58,10 @@ pub fn first_match(tree: BTreeMap<Key, Value>) -> u64 {
     0
 }
 
+/// A 16-byte key read from node 0x36571a0: a one-byte tag, a byte at +1 in every variant, and a word at +8 in variant 1.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Tagged { A(u8), B(u64, u8) }
+
 pub mod call {
     use super::*;
     pub fn tree_from_rows<K: Ord, V>(rows: Vec<(K, V)>) -> BTreeMap<K, V> { rows.into_iter().collect() }
@@ -99,5 +103,13 @@ pub fn keep() {
         black_box(call::tree_pop::<u64, [u32; 5]> as *const ());
         trees!(u64 => L1Map<u64, [u32; 5]>);
         trees!([u8; 20] => Pair<Option<Vec<[u64; 2]>>, [u64; 2]>);
+    }
+    #[cfg(feature = "rows2")]
+    {
+        // Rows with an inner map of 44-byte rows (u64 key, 36-byte value), the tree of node 0x3904b80.
+        black_box(call::tree_rows::<u64, [u32; 9]> as *const ());
+        black_box(call::tree_pop::<u64, [u32; 9]> as *const ());
+        trees!(Tagged => Pair<L1Map<u64, [u32; 9]>, [u64; 3]>);
+        trees!([u8; 20] => Pair<L1Map<u64, [u32; 9]>, u64>);
     }
 }

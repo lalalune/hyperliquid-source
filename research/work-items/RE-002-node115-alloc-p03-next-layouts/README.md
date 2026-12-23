@@ -3,9 +3,9 @@
 Issue #11390, part `rust-alloc-p03`. Node #115 only, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** One probe library, compiled with Rust 1.95.0 (ThinLTO, jemalloc) in seven builds (rebuild.py BUILDS): three that
+**Result.** One probe library, compiled with Rust 1.95.0 (ThinLTO, jemalloc) in eight builds (rebuild.py BUILDS): three that
 differ only in the codegen-unit count (16, 4 and 8), two with the cargo feature `kv` (16 and 4 units) and two with the
-cargo feature `rows` (4 and 16 units), emits functions that equal complete `.eh_frame` FDEs of the node
+cargo feature `rows` (4 and 16 units) and one with the feature `rows2` (2 units), emits functions that equal complete `.eh_frame` FDEs of the node
 with no registered window at discovery. Every byte outside the relocation fields and every exception table is equal.
 [records.json](records.json) has each comparison; [offline.log](offline.log) has the commands and their output. Every
 function name in the records starts with the build that emitted it, for example `full-4:`.
@@ -13,16 +13,16 @@ function name in the records starts with the build that emitted it, for example 
 <!-- table -->
 | Attribution | Function | Bodies | Windows | Bytes | Bytes outside relocation fields |
 | --- | --- | ---: | ---: | ---: | ---: |
-| rust-alloc | `DedupSortedIter::next` | 5 | 9 | 6,427 | 6,287 |
+| rust-alloc | `DedupSortedIter::next` | 7 | 11 | 7,877 | 7,721 |
 | rust-alloc | `BTreeMap::bulk_push` | 1 | 1 | 2,446 | 2,314 |
 | rust-alloc | `vec::IntoIter::drop` | 3 | 4 | 1,781 | 1,649 |
 | rust-core | `drop_in_place of DedupSortedIter` | 1 | 3 | 684 | 612 |
-| Total | | 10 | 17 | 11,338 | 10,862 |
+| Total | | 12 | 19 | 12,788 | 12,296 |
 <!-- /table -->
 
-All windows are dependency code (`rust-alloc`, `rust-core`) and no first-party credit. Twelve windows are on the `rust-alloc-p03` part list: 0x28279e0,
+All windows are dependency code (`rust-alloc`, `rust-core`) and no first-party credit. Fourteen windows are on the `rust-alloc-p03` part list: 0x28279e0,
 0x3d62af0, the `next` windows 0x2673a20, 0x3652650, 0x4d5d130, 0x26725c0, 0x364f620, 0x4d5d4b0, 0x364ee50, 0x3651920 and
-0x3655cf0, and the `bulk_push` 0x35493b0. The others are drop glue for the same row types that the same
+0x3655cf0, 0x3651d70, 0x36571a0, and the `bulk_push` 0x35493b0. The others are drop glue for the same row types that the same
 builds reproduce (0x59d37b0 is the `vec::IntoIter::drop` of the second row); they were allocated to other parts
 (rust-core-p02, rust-alloc-p05, rust-alloc-lead) by address and had no window at discovery.
 
@@ -98,6 +98,25 @@ imports `dying_next` into `next`. The same `rows-4` build also reproduces the fi
 0x4d5d4b0, 773 bytes), which the earlier builds of this packet did not: there, `dying_next` was inlined (1,440 to 1,573
 bytes) or `next` was inlined into its caller. The inner tree leaf behind 0x364f620 (0x1c8 bytes) does not fit the
 20 + 16-byte inner rows of that stand-in; the match does not depend on it, because `dying_next` is a call there.
+
+## Rows with a 44-byte inner row (feature `rows2`)
+
+Observed in 0x3651d70 (`next`, 708 bytes, called from the `bulk_push` window 0x3581510) and 0x36571a0 (742 bytes, called
+from 0x3565200). Both drop a duplicate value inline: the ring arm frees `cap * 48` bytes with no element drop, and the tree
+arm calls `IntoIter::dying_next` 0x3904b80 (938 bytes, registered by RE-002-node115-wave20-mono-link), whose leaf of 0x1f0
+bytes holds eleven 44-byte rows. Stand-in inner map: `L1Map<u64, [u32; 9]>`.
+
+* 0x3651d70: 64-byte rows, a 20-byte key compared with one 16-byte and one 4-byte `pcmpeqb`, and the value
+  `Pair<L1Map<u64, [u32; 9]>, u64>`.
+* 0x36571a0: 72-byte rows and a 16-byte key. The key compare tests the tag byte, then for tag 1 the word at +8, then for
+  every tag the byte at +1: `enum Tagged { A(u8), B(u64, u8) }`. Value `Pair<L1Map<u64, [u32; 9]>, [u64; 3]>`.
+  Scratch builds of this run gave 742 bytes that differ for `{ A, B(u64, u8) }` (`test dl,dl` / `je` instead of
+  `cmp dl,1` / `jne`) and for `{ A, B(u64, u8), C }` (one byte: its branch skips the byte compare); a build with two
+  such key types inlined `next` into its caller.
+
+As with `rows`, the inner tree has `tree_rows` and `tree_pop` users, and the unit count matters: at 4 and 16 units
+`next` is 1,427 to 1,478 bytes and 1,349 to 1,376 bytes (`dying_next` inlined); at 2 units both are equal to the node.
+These sizes are in [scratch-sizes.log](scratch-sizes.log).
 
 ## Unknowns
 
