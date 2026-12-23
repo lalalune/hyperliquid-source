@@ -151,7 +151,10 @@ def register():
     index = json.loads(index_path.read_text())
     shard = "research/byte-windows/" + PLAN["shard"]
     rows = []
+    skip = set(PLAN.get("already_registered", dict()).get("starts", []))
     for i, w in enumerate(d["windows"]):
+        if w["start"] in skip:
+            continue
         row = {"id": PLAN["prefix"] + "%x" % w["start"], "label": label(w), "component": w["component"]}
         if w["dependency"]:
             row["dependency"] = w["dependency"]

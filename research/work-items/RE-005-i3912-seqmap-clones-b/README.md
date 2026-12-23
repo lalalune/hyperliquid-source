@@ -41,6 +41,11 @@ and recorded in `census.json`. All three extents were unregistered on main when 
 matches of the same build were already registered (`registered` in `census.json`) and are not taken. This is upstream
 crate code (`dependency: vendored-crates`), not first-party credit. No gate changes.
 
+Registration (2026-12-23): before this packet reached main, RE-005-i3912-seqmap-clones-2 (commit 1f4e098424)
+registered its own compiled matches for `0x4ed0440` and `0x4ed25d0`. Those two stay in `census.json` as a
+reproduction but are not registered again (`already_registered` in `plan.json`). This packet registers one
+window, `0x4ed3490` (441 B), which replaces the unmatched same-extent candidate of RE-001-i3929-indexmap-grow-tags.
+
 ## Replay
 
 ```sh

@@ -26,6 +26,8 @@ class SeqMapClones(unittest.TestCase):
         plan = json.loads((PACKET / "plan.json").read_text())
         rows = json.loads((ROOT / "research/byte-windows" / plan["shard"]).read_text())["windows"]
         stored = json.loads((PACKET / "census.json").read_text())["windows"]
+        skip = set(plan.get("already_registered", dict()).get("starts", []))
+        stored = [w for w in stored if w["start"] not in skip]
         self.assertEqual([(w["start"], w["end"]) for w in rows], [(w["start"], w["end"]) for w in stored])
         for row, w in zip(rows, stored):
             self.assertEqual((row["component"], row.get("dependency")), (w["component"], w["dependency"]))
