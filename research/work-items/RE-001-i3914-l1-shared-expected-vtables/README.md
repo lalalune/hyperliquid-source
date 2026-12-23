@@ -1,9 +1,9 @@
-# RE-001 #3914: 36 `serde::de::Expected` vtables of l1-shared visitor types, compared with compiled ones
+# RE-001 #3914: 35 `serde::de::Expected` vtables of l1-shared visitor types, compared with compiled ones
 
 - Component: `l1-shared`. Target: Linux x86-64 node #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
 - Claim status: observation for every byte, relocation and slot body compared below. Inference for the type names, which
-  come from the `expecting` texts. Registers 36 `.data.rel.ro` data windows (1,152 bytes) in
+  come from the `expecting` texts. Registers 35 `.data.rel.ro` data windows (1,120 bytes) in
   [fp-l1-shared-expected-vtables.json](../../data-windows/fp-l1-shared-expected-vtables.json). No code window and no gate change.
 
 ## Method
@@ -17,16 +17,18 @@ slot bodies of the same length with the same rip-relative fields, bytes equal ou
 text (length in `edx`). No node vtable pairs with two rebuilt ones.
 
 The 18 texts are those of the `[0, 0, 1, fn]` vtables whose slot starts a registered first-party l1-shared window at main
-`8f62d87bc7`; none of those vtables was covered by a data window then (80 were registered by another packet before this one landed; see Result). [owner_filter.py](owner_filter.py)
+`8f62d87bc7`; none of those vtables was covered by a data window then (81 were registered by other packets before this one landed; see Result). [owner_filter.py](owner_filter.py)
 ([owner-filter.log](owner-filter.log)) checks the other direction: no node vtable whose slot loads one of the 18 texts
 has a slot outside the l1-shared windows, so the filter drops nothing.
 
-## Result: 36 vtables registered, 116 equal
+## Result: 35 vtables registered, 116 equal
 
-The rebuild pairs 116 node vtables with a compiled one. 80 of them were registered first by
-[RE-001-i3925-vaults-relro](../RE-001-i3925-vaults-relro/README.md) (component l1-shared, same 32-byte extents), so
+The rebuild pairs 116 node vtables with a compiled one. 81 of them were registered first by other packets: 80 by
+[RE-001-i3925-vaults-relro](../RE-001-i3925-vaults-relro/README.md) (component l1-shared, same 32-byte extents) and
+the `MultiSigVecData` vtable 0x64747f8 by the i11363 data-object harness packet (as foundation/vendored-crates,
+although its slot is a registered l1-shared window; an owner question for that packet), so
 [vtables.py](vtables.py) leaves every vtable that a data window of another packet covers to that packet and registers
-the other 36; [offline.log](offline.log) lists the pairs and the 80 addresses left out. By "expecting" text, registered here:
+the other 35; [offline.log](offline.log) lists the pairs and the 81 addresses left out. By "expecting" text, registered here:
 
 | Text | Vtables |
 | --- | ---: |
@@ -35,7 +37,6 @@ the other 36; [offline.log](offline.log) lists the pairs and the 80 addresses le
 | `struct AgentTracker` | 2 |
 | `struct Hyperliquidity` | 2 |
 | `struct UserAndNonce` | 2 |
-| `struct MultiSigVecData` | 1 |
 | `struct MultiSigTracker` | 1 |
 | `struct MultiSigSigners` | 1 |
 | `struct Context` | 1 |
@@ -47,7 +48,7 @@ For every one: the 32 node bytes equal the rebuilt vtable (null drop, size 0, al
 dynamic relocation in both extents is `R_X86_64_RELATIVE` at offset 24; its node addend is a 25-byte `expecting` body
 equal to the rebuilt one outside its rip-relative string displacement (offsets 14..17), loading the same text.
 
-The 36 registered vtables point to 18 distinct slot functions. The vtables take the owner of their slots; the slot bodies are
+The 35 registered vtables point to 17 distinct slot functions. The vtables take the owner of their slots; the slot bodies are
 counted under those code windows, not here. `overlaps.py` reports no overlap.
 
 Inference carried over from the slots: the `RawSignatureTracker` vtables have slots in windows with `consensus` in

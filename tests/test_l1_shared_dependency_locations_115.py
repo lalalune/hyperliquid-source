@@ -24,9 +24,9 @@ class L1SharedDependencyLocations115(unittest.TestCase):
     def test_records_against_target(self):
         locations.verify()
         doc = json.loads((PACKET / "records.json").read_text())
-        self.assertEqual(len(doc["records"]), 3)
-        self.assertEqual(doc["probe_records"], 3)
-        self.assertEqual(len({(r["file"], r["line"], r["column"]) for r in doc["records"]}), 3)
+        self.assertEqual(len(doc["records"]), 6)
+        self.assertEqual(doc["probe_records"], 5)
+        self.assertEqual(len({(r["file"], r["line"], r["column"]) for r in doc["records"]}), 5)
 
     def test_probe_source_places_calls(self):
         doc = json.loads((PACKET / "records.json").read_text())
@@ -37,7 +37,7 @@ class L1SharedDependencyLocations115(unittest.TestCase):
     def test_dependency_tags(self):
         doc = json.loads((PACKET / "records.json").read_text())
         tags = collections.Counter(r["dependency"] for r in doc["records"])
-        self.assertEqual(tags, {"vendored-crates": 3})
+        self.assertEqual(tags, {"vendored-crates": 3, "rust-alloc": 3})
         self.assertFalse(any("/l1/src/" in r["file"] for r in doc["records"]))
         self.assertTrue(all(r["l1_shared_functions"] for r in doc["records"]))
 
@@ -46,8 +46,8 @@ class L1SharedDependencyLocations115(unittest.TestCase):
         doc = json.loads((PACKET / "records.json").read_text())
         blob = (PACKET / "probe.bin").read_bytes()
         mine = shard["data_windows"]
-        self.assertEqual(len(mine), 3)
-        self.assertEqual(sum(w["size"] for w in mine), 72)
+        self.assertEqual(len(mine), 6)
+        self.assertEqual(sum(w["size"] for w in mine), 144)
         node = locations.Node()
         for w, r in zip(mine, doc["records"]):
             self.assertTrue(w["id"].startswith("node115-l1-shared-deplocation-") and w["component"] == "l1-shared")

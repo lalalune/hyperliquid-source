@@ -25,10 +25,10 @@ class L1SharedExpectedVtables115(unittest.TestCase):
 
     def test_counts(self):
         records = json.loads((PACKET / "records.json").read_text())
-        self.assertEqual(len(records["vtables"]), 36)
+        self.assertEqual(len(records["vtables"]), 35)
         self.assertEqual(len(records["ours_slots"]), 18)
         shard = json.loads((ROOT / "research/data-windows/fp-l1-shared-expected-vtables.json").read_text())
-        self.assertEqual(sum(w["size"] for w in shard["data_windows"]), 1152)
+        self.assertEqual(sum(w["size"] for w in shard["data_windows"]), 1120)
         self.assertTrue(all(w["component"] == "l1-shared" for w in shard["data_windows"]))
 
     def test_controls(self):
