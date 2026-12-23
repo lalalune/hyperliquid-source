@@ -284,5 +284,39 @@ class BridgeEventIdentifierSurrogateRender1545Test(unittest.TestCase):
             with self.assertRaises(ValueError):
                 T.render(bad)
 
+
+class PinnedConstants2145Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2145(self):
+        # ARMS={} spelled the int8 arm invalid-type;
+        # INT_LIMIT=99 spelled index 9 a real variant;
+        # FILL={} crashed fill_for raw with KeyError; a
+        # rebound SHA115 authenticated another image.
+        saved = (T.ARMS, T.INT_LIMIT, T.NICHE_TAG, T.FILL,
+                 T.SHA115)
+        fields = ('ARMS', 'INT_LIMIT', 'NICHE_TAG', 'FILL',
+                  'SHA115')
+        try:
+            for field, bad, call in (
+                    ('ARMS', {},
+                     lambda: T.recon(case('int8', 1, value=0), 1, 0)),
+                    ('INT_LIMIT', 99,
+                     lambda: T.recon(case('int8', 1, value=9), 1, 0)),
+                    ('NICHE_TAG', 0,
+                     lambda: T.recon(case('int8', 1, value=0), 1, 0)),
+                    ('FILL', {}, lambda: T.fill_for('invalid_type')),
+                    ('SHA115', '0' * 64, lambda: T.check_sha(b''))):
+                setattr(T, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(T, field, saved[fields.index(field)])
+        finally:
+            T.ARMS, T.INT_LIMIT, T.NICHE_TAG, T.FILL, T.SHA115 = saved
+        self.assertEqual(
+            T.recon(case('int8', 1, value=0), 1, 0)[0], ('ok', 0))
+        self.assertEqual(len(T.fill_for('invalid_type')), 32)
+
 if __name__ == '__main__':
     unittest.main()
