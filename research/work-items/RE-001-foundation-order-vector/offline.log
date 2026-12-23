@@ -1,0 +1,41 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 pyelftools 0.33 capstone 5.0.7
+equal objects {'p.p.d6599cd41deeca59-cgu.0.rcgu.o': '74140898914ef8604cf2bb03b23b2fac34eb5b86ac5bcefa8c67fd53fc347899', 'p.p.d6599cd41deeca59-cgu.1.rcgu.o': 'cdee59fd5b4bebcac6a4a331c8faf0967b47113e530d6f47802c20f3e56a8cd9', 'p.p.d6599cd41deeca59-cgu.2.rcgu.o': '0e2a10f00bd7e62b3e78bd4f20d8d204b1701eff01d30e2a34b7e5c075733819', 'p.p.d6599cd41deeca59-cgu.3.rcgu.o': '209d3277834d0e9bae90f2d5217dcdbac622ec5bef16c951bd5e5a268a8c2cec', 'p.p.d6599cd41deeca59-cgu.4.rcgu.o': '286d4ecc6d5925d50937eb1d510f01d95e720aebf0760c0059fe4f07eb5640ad', 'p.p.d6599cd41deeca59-cgu.5.rcgu.o': 'e87d840c80d87bfda413918332bb19047a424e93a333a299819b92c50448d22f', 'p.p.d6599cd41deeca59-cgu.6.rcgu.o': '8facf9cb4fa13cc74c6e190cc11c7c3b96140644da0decbca39267a18d8878f6'}
+unwind import 0x64ee178
+0x23a26f0 376 Value raw 342 calls [{'site': 47176135, 'caller': 47175968, 'opcode': 'call', 'call_hex': 'e8244d6aff'}, {'site': 47833027, 'caller': 47832720, 'opcode': 'call', 'call_hex': 'e8284760ff'}]
+unwind {'object_cfi': '420e10420e18420e20410e28470ee00283058c048e038f02030f010e28410e20420e18420e10420e08410ee0020000', 'target_cfi': '420e10420e18420e20410e28470ee00283058c048e038f02030f010e28410e20420e18420e10420e08410ee0020000', 'object_lsda': 'ffff011600bf020000bf0210e30200d1020be10200dc021c00000000', 'target_lsda': 'ffff011600bf020000bf0210e30200d1020be10200dc021c00000000'}
+0x17 4 0x22ce0d0 0x22ce0d0 SpecFromIter [(1, 351, 351, True)]
+0x58 9 0x64df480 0x6355830 malloc []
+0xcf 4 0x1ce1710 0x1ce1710 bulk_push [(0, 2728, 1791, False)]
+0x10f 9 0x64df4a0 0x635de30 sdallocx []
+0x136 4 0x26c8a00 0x26c8a00 insertion_sort_shift_left [(4, 256, 256, True)]
+0x14b 9 0x64df490 0x141e251 handle_alloc_error []
+0x158 9 0x64e5280 0x36ec220 driftsort_main []
+0x16c 4 0x242d820 0x242d820 drop_in_placeINtNt [(2, 238, 211, False)]
+0x174 4 0x63f0a50 0x63f0a50 _Unwind_Resume []
+rejected shifts and length +/-1, bit mutations 3008 redirects 9
+peer destinations differ at [23, 207, 344]
+default inlining Value 401 first difference 0x161
+0x23ac770 376 Spot raw 342 calls [{'site': 47172471, 'caller': 47172304, 'opcode': 'call', 'call_hex': 'e8f4fb6aff'}, {'site': 47833587, 'caller': 47833280, 'opcode': 'call', 'call_hex': 'e878e560ff'}]
+unwind {'object_cfi': '420e10420e18420e20410e28470ee00283058c048e038f02030f010e28410e20420e18420e10420e08410ee0020000', 'target_cfi': '420e10420e18420e20410e28470ee00283058c048e038f02030f010e28410e20420e18420e10420e08410ee0020000', 'object_lsda': 'ffff011600bf020000bf0210e30200d1020be10200dc021c00000000', 'target_lsda': 'ffff011600bf020000bf0210e30200d1020be10200dc021c00000000'}
+0x17 4 0x22ce530 0x22ce530 SpecFromIter [(1, 351, 351, True)]
+0x58 9 0x64df480 0x6355830 malloc []
+0xcf 4 0x1d2bcd0 0x1d2bcd0 bulk_push [(0, 2728, 1791, False)]
+0x10f 9 0x64df4a0 0x635de30 sdallocx []
+0x136 4 0x26c8a00 0x26c8a00 insertion_sort_shift_left [(4, 256, 256, True)]
+0x14b 9 0x64df490 0x141e251 handle_alloc_error []
+0x158 9 0x64e55a0 0x36eefe0 driftsort_main []
+0x16c 4 0x242d820 0x242d820 drop_in_placeINtNt [(2, 238, 211, False)]
+0x174 4 0x63f0a50 0x63f0a50 _Unwind_Resume []
+rejected shifts and length +/-1, bit mutations 3008 redirects 9
+peer destinations differ at [23, 207, 344]
+default inlining Spot 401 first difference 0x161
+census.json eacc552a888f50e70aaa41cd836e453c281fcf6dc722fcd6288937d7049a7f12
+bodies.bin dd52bc7eb97467266d09abbf0a454aded19a4c9429fd62b97dc51632f6adf8f6
