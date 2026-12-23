@@ -12,7 +12,7 @@ pub const BUSY_COUNT: u64 = 60;
 /// Calendar time in the node's field order, which is also its comparison order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct CalendarTime {
-    /// Packed calendar date; only its order and equality matter here.
+    /// Packed year, ordinal and year flags, in descending bit order.
     pub date: i32,
     pub second_of_day: u32,
     pub nanosecond: u32,
@@ -59,6 +59,23 @@ impl CalendarTime {
         Some((year << 13) | 16 | i32::from(flags))
     }
 
+    /// Expiry of a valid cached clock reading before the MAX fallback.
+    pub fn checked_expiry(self) -> Option<Self> {
+        // Positive whole seconds consume the leap-second marker (0x162aa0c).
+        let nanosecond = self.nanosecond % 1_000_000_000;
+        let total = self.second_of_day + FRESH_SECONDS;
+        let date = if total >= 86_400 {
+            self.next_date()?
+        } else {
+            self.date
+        };
+        Some(Self {
+            date,
+            second_of_day: total % 86_400,
+            nanosecond,
+        })
+    }
+
     fn same_hour(self, other: Self) -> bool {
         self.date == other.date && self.second_of_day / 3_600 == other.second_of_day / 3_600
     }
@@ -80,6 +97,11 @@ pub enum Admission<R> {
     Refresh {
         count: u64,
     },
+}
+
+/// Apply the node's two-minute reuse rule to valid packed calendar readings.
+pub fn admit_at<R>(cached: Option<CachedRole<R>>, now: CalendarTime) -> Admission<R> {
+    admit(cached, now, |time, _| time.checked_expiry())
 }
 
 /// Decides between the cached role and a refresh.
@@ -126,16 +148,6 @@ mod tests {
         }
     }
 
-    // Enough calendar for these tests: the packed date of the next day is one higher.
-    fn add(time: CalendarTime, seconds: u32) -> Option<CalendarTime> {
-        let total = time.second_of_day + seconds;
-        Some(at(
-            time.date + (total / 86_400) as i32,
-            total % 86_400,
-            time.nanosecond,
-        ))
-    }
-
     fn entry(count: u64, time: CalendarTime) -> Option<CachedRole<&'static str>> {
         Some(CachedRole {
             role: "agent",
@@ -154,55 +166,52 @@ mod tests {
 
     #[test]
     fn reuse_needs_more_than_sixty_requests() {
-        let time = at(1, 3_600, 5);
+        let time = at(0x14, 3_600, 5);
         for (count, expected) in [
             (60, Admission::Refresh { count: 60 }),
             (61, Admission::Reuse("agent")),
         ] {
-            assert_eq!(admit(entry(count, time), time, add), expected);
+            assert_eq!(admit_at(entry(count, time), time), expected);
         }
     }
 
     #[test]
     fn entry_expires_exactly_two_minutes_after_it_was_written() {
-        let cached = entry(61, at(1, 3_600, 5));
+        let cached = entry(61, at(0x14, 3_600, 5));
         assert_eq!(
-            admit(cached, at(1, 3_720, 4), add),
+            admit_at(cached, at(0x14, 3_720, 4)),
             Admission::Reuse("agent")
         );
-        for now in [at(1, 3_720, 5), at(1, 3_721, 0)] {
-            assert_eq!(admit(cached, now, add), Admission::Refresh { count: 61 });
+        for now in [at(0x14, 3_720, 5), at(0x14, 3_721, 0)] {
+            assert_eq!(admit_at(cached, now), Admission::Refresh { count: 61 });
         }
     }
 
     #[test]
     fn busy_entry_is_reused_across_midnight() {
-        let cached = entry(61, at(1, 86_390, 0));
+        let cached = entry(61, at(0x14, 86_390, 0));
         assert_eq!(
-            admit(cached, at(2, 109, 999_999_999), add),
+            admit_at(cached, at(0x24, 109, 999_999_999)),
             Admission::Reuse("agent")
         );
         assert_eq!(
-            admit(cached, at(2, 110, 0), add),
+            admit_at(cached, at(0x24, 110, 0)),
             Admission::Refresh { count: 0 }
         );
     }
 
     #[test]
     fn rollback_still_uses_expiry_and_count() {
-        let now = at(1, 3_600, 5);
+        let now = at(0x14, 3_600, 5);
         for (written, retained) in [
-            (at(1, 3_600, 6), 60),
-            (at(1, 3_700, 5), 60),
-            (at(1, 7_200, 5), 0),
-            (at(2, 0, 0), 0),
+            (at(0x14, 3_600, 6), 60),
+            (at(0x14, 3_700, 5), 60),
+            (at(0x14, 7_200, 5), 0),
+            (at(0x24, 0, 0), 0),
         ] {
+            assert_eq!(admit_at(entry(61, written), now), Admission::Reuse("agent"));
             assert_eq!(
-                admit(entry(61, written), now, add),
-                Admission::Reuse("agent")
-            );
-            assert_eq!(
-                admit(entry(60, written), now, add),
+                admit_at(entry(60, written), now),
                 Admission::Refresh { count: retained }
             );
         }
@@ -210,28 +219,40 @@ mod tests {
 
     #[test]
     fn count_is_kept_only_within_the_same_date_and_hour() {
-        let cached = entry(7, at(1, 7_199, 0));
+        let cached = entry(7, at(0x14, 7_199, 0));
         for (now, count) in [
-            (at(1, 3_600, 0), 7),
-            (at(1, 7_199, 9), 7),
-            (at(1, 7_200, 0), 0),
-            (at(2, 7_199, 0), 0),
+            (at(0x14, 3_600, 0), 7),
+            (at(0x14, 7_199, 9), 7),
+            (at(0x14, 7_200, 0), 0),
+            (at(0x24, 7_199, 0), 0),
         ] {
-            assert_eq!(admit(cached, now, add), Admission::Refresh { count });
+            assert_eq!(admit_at(cached, now), Admission::Refresh { count });
         }
     }
 
     #[test]
     fn unrepresentable_expiry_counts_as_the_last_time() {
         let time = at(CalendarTime::MAX.date, 86_399, 0);
+        assert_eq!(admit_at(entry(61, time), time), Admission::Reuse("agent"));
         assert_eq!(
-            admit(entry(61, time), time, |_, _| None),
-            Admission::Reuse("agent")
-        );
-        assert_eq!(
-            admit(entry(61, time), CalendarTime::MAX, |_, _| None),
+            admit_at(entry(61, time), CalendarTime::MAX),
             Admission::Refresh { count: 61 }
         );
+    }
+
+    #[test]
+    fn leap_second_at_year_end_normalizes_before_comparison() {
+        let written = at((366 << 4) | 4, 86_399, 1_000_000_007);
+        let expiry = at((1 << 13) | 0x1e, 119, 7);
+        assert_eq!(written.checked_expiry(), Some(expiry));
+        let hit = entry(61, written);
+        assert_eq!(admit_at(hit, expiry), Admission::Refresh { count: 0 });
+        let just_before = CalendarTime {
+            nanosecond: 6,
+            ..expiry
+        };
+        assert_eq!(admit_at(hit, just_before), Admission::Reuse("agent"));
+        assert_eq!(CalendarTime::MAX.checked_expiry(), None);
     }
 
     #[test]
