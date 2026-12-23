@@ -1,0 +1,93 @@
+RE-001-node115-i3906-pair-b  #3906 foundation  Linux x86-64 node #115
+Base ba795cb0008e1b81050d2b19c43dc3b44dfcd76b
+p=research/work-items/RE-001-node115-i3906-pair-b
+$ uname -ms && python3 --version && objdump --version | head -1
+Linux x86_64
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ sha256sum -c "$p/inputs.sha256"
+src/node115-base/src/lock_id.rs: OK
+src/node115-base/src/limited_display.rs: OK
+src/node115-base/src/occurrences.rs: OK
+src/node115-base/src/occurrences/count.rs: OK
+tools/unwind_compare_115.py: OK
+tools/elf_index.py: OK
+tools/byte_progress.py: OK
+tools/fde_extents.py: OK
+tools/reproduce.py: OK
+research/work-items/RE-001-node115-foundation-lock-release/records.json: OK
+research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json: OK
+research/work-items/RE-001-i3906-foundation-relocations-wave2/placed.bin: OK
+research/work-items/RE-002-node115-unwind-comparison/open.tsv: OK
+research/work-items/RE-002-node115-unwind-comparison/results.tsv: OK
+research/byte-windows/fp-foundation.json: OK
+$ bash "$p/build.sh"
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+completed build a
+completed build b
+$ readelf -W --debug-dump=frames-interp "$(cat work/i3906-pair-b/a.path)"/main.driver.*.01.*.o | grep -A9 "^000003c8"
+000003c8 000000000000002c 000003cc FDE cie=00000000 pc=0000000000000000..0000000000000203
+   LOC           CFA      rbx   r14   ra
+0000000000000000 rsp+8    u     u     c-8
+0000000000000002 rsp+16   u     u     c-8
+0000000000000003 rsp+24   u     u     c-8
+000000000000000a rsp+208  c-24  c-16  c-8
+00000000000001f2 rsp+24   c-24  c-16  c-8
+00000000000001f3 rsp+16   c-24  c-16  c-8
+00000000000001f5 rsp+8    c-24  c-16  c-8
+00000000000001f6 rsp+208  c-24  c-16  c-8
+$ python3 -B "$p/verify.py"
+ThinLTO x2 23b2d4f37ba617835fc2f267881a70f61c593c0fc934e286b8099e08c4ff18ff direct control e053cf8cac2bdbb8bfa8827281fdb847622ee88d7ef14abfe4088f0bfb8b2356
+0x156f3b0 frame 0xcb8340 index 0xba43dc direct mismatches [12, 13, 32]
+0x26e2610 frame 0xd45860 index 0xbd3d2c direct mismatches [12, 13, 32]
+0x4787f20 frame 0xf0167c index 0xc4d484 direct mismatches [12, 13, 32]
+0x4ecd950 frame 0xf337f8 index 0xc5b304 direct mismatches [12, 13, 32]
+PASS {'fdes': 4, 'compiler_fde_equal': 165, 'linked_fde_equal': 192, 'index_equal': 32, 'rejected_bit_flips': 1792, 'rejected_redirects': 12, 'rejected_direct_frames': 4, 'rejected_data_shifts': 12, 'corroborated_rodata_bytes': 130}
+$ sha256sum work/i3906-pair-b/records.json
+f6d8ac93091390d4dd0c9fa23d56e7bd1f5494879051a2aac2ec2454a5bed484  work/i3906-pair-b/records.json
+$ git rev-parse HEAD
+c46f43fc0e5afb0a7209083e0039c82aabd73194
+$ git --no-lazy-fetch diff --name-only ba795cb0008e1b81050d2b19c43dc3b44dfcd76b HEAD -- $(cut -c67- "$p/inputs.sha256") research/data-windows.json research/data-windows research/byte-windows.json
+research/byte-windows.json
+research/data-windows.json
+research/data-windows/serialization-upper-dep-w2.json
+$ python3 -B "$p/verify.py"
+ThinLTO x2 23b2d4f37ba617835fc2f267881a70f61c593c0fc934e286b8099e08c4ff18ff direct control e053cf8cac2bdbb8bfa8827281fdb847622ee88d7ef14abfe4088f0bfb8b2356
+0x156f3b0 frame 0xcb8340 index 0xba43dc direct mismatches [12, 13, 32]
+0x26e2610 frame 0xd45860 index 0xbd3d2c direct mismatches [12, 13, 32]
+0x4787f20 frame 0xf0167c index 0xc4d484 direct mismatches [12, 13, 32]
+0x4ecd950 frame 0xf337f8 index 0xc5b304 direct mismatches [12, 13, 32]
+PASS {'fdes': 4, 'compiler_fde_equal': 165, 'linked_fde_equal': 192, 'index_equal': 32, 'rejected_bit_flips': 1792, 'rejected_redirects': 12, 'rejected_direct_frames': 4, 'rejected_data_shifts': 12, 'corroborated_rodata_bytes': 130}
+$ cmp work/i3906-pair-b/records.json "$p/records.json"
+PASS byte-for-byte replay
+$ rustc +1.95.0 --edition=2024 --crate-type=rlib --emit=dep-info -C opt-level=3 -C codegen-units=16 -C overflow-checks=yes -C embed-bitcode=yes -C relocation-model=pic "$p/driver.rs" --out-dir work/i3906-pair-b
+Added the five nested lock_id modules listed by dep-info to inputs.sha256.
+$ sha256sum -c "$p/inputs.sha256"
+src/node115-base/src/lock_id.rs: OK
+src/node115-base/src/limited_display.rs: OK
+src/node115-base/src/occurrences.rs: OK
+src/node115-base/src/occurrences/count.rs: OK
+tools/unwind_compare_115.py: OK
+tools/elf_index.py: OK
+tools/byte_progress.py: OK
+tools/fde_extents.py: OK
+tools/reproduce.py: OK
+research/work-items/RE-001-node115-foundation-lock-release/records.json: OK
+research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json: OK
+research/work-items/RE-001-i3906-foundation-relocations-wave2/placed.bin: OK
+research/work-items/RE-002-node115-unwind-comparison/open.tsv: OK
+research/work-items/RE-002-node115-unwind-comparison/results.tsv: OK
+research/byte-windows/fp-foundation.json: OK
+src/node115-base/src/lock_id/held.rs: OK
+src/node115-base/src/lock_id/name.rs: OK
+src/node115-base/src/lock_id/order.rs: OK
+src/node115-base/src/lock_id/registry.rs: OK
+src/node115-base/src/lock_id/snapshot.rs: OK
