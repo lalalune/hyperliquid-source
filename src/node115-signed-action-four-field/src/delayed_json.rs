@@ -91,6 +91,96 @@ pub fn read_sequence<'a, E>(
     }
 }
 
+#[derive(Debug, Eq, PartialEq)]
+pub enum MapError<E> {
+    Duplicate(Field),
+    Reader(E),
+}
+
+/// State after successful values in one DelayedAction JSON object.
+#[derive(Default)]
+pub struct MapFields {
+    seen: [bool; 6],
+}
+
+impl MapFields {
+    /// Supply a decoded key. The callback consumes the colon and value, skipping
+    /// an unknown value for None. A duplicate fails before either is consumed.
+    /// Stop visiting the object on the first error.
+    pub fn visit<E>(
+        &mut self,
+        key: &[u8],
+        read: impl FnOnce(Option<Field>) -> Result<(), E>,
+    ) -> Result<(), MapError<E>> {
+        let field = match key {
+            b"user" => Field::User,
+            b"action" => Field::Action,
+            b"id" => Field::Id,
+            b"is_frontend" => Field::IsFrontend,
+            b"expires_after" => Field::ExpiresAfter,
+            b"broadcaster" => Field::Broadcaster,
+            _ => return read(None).map_err(MapError::Reader),
+        };
+        let seen = &mut self.seen[field as usize];
+        if *seen {
+            return Err(MapError::Duplicate(field));
+        }
+        read(Some(field)).map_err(MapError::Reader)?;
+        *seen = true;
+        Ok(())
+    }
+
+    /// Check required fields in decoder order. The caller defaults an
+    /// omitted expiry to absent. An explicit null still counts as seen.
+    pub fn finish(self) -> Result<(), Field> {
+        for field in ORDER {
+            if field != Field::ExpiresAfter && !self.seen[field as usize] {
+                return Err(field);
+            }
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod map_tests {
+    use super::*;
+
+    #[test]
+    fn null_expiry_is_seen_before_another_value() {
+        let mut fields = MapFields::default();
+        fields
+            .visit(b"expires_after", |field| {
+                assert_eq!(field, Some(Field::ExpiresAfter));
+                Ok::<_, ()>(())
+            })
+            .unwrap();
+        assert_eq!(
+            fields.visit(b"expires_after", |_| panic!("duplicate reader")),
+            Err(MapError::<()>::Duplicate(Field::ExpiresAfter))
+        );
+    }
+
+    #[test]
+    fn skipped_values_can_fail_and_unknown_keys_can_repeat() {
+        let mut fields = MapFields::default();
+        for key in [b"Action", b"Action", b"action"] {
+            let expected = (key == b"action").then_some(Field::Action);
+            assert_eq!(
+                fields.visit(key, |f| {
+                    assert_eq!(f, expected);
+                    Ok::<_, ()>(())
+                }),
+                Ok(())
+            );
+        }
+        assert_eq!(
+            fields.visit(b"id ", |_| Err("skip")),
+            Err(MapError::Reader("skip"))
+        );
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{read_sequence, Error, Field::*, Syntax::*};
