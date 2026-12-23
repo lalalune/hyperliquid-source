@@ -60,3 +60,60 @@ $ python3 research/work-items/RE-002-node115-revm-borrow-probe-scan/census.py --
 0x4f00a90   415 B raw-equal   382 relocations   9 assets [vendored-crates]: REVM 41.0.0 revm-context Context::with_db (borrowed-database probe instance)
 0x4f00f10   991 B raw-equal   879 relocations  29 assets [vendored-crates]: REVM 41.0.0 revm-handler MainBuilder::build_mainnet for Context (borrowed-database probe instance)
 functions 2, bytes 1406, raw-equal 1261, differences outside relocation fields 0
+
+RE-010 #3912 and RE-002 #11389, Linux x86-64 #115, 5c2044a8b61a3ff3ba972ee624fe31784f3fe8c6
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+make catalogue blocked signer validation on f00aaa6bfb0. Excerpt and failed control before correcting the pointers.
+            'Overlapping/out-of-bounds relocation field')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/byte_progress.py", line 19, in require
+    raise ValueError(message)
+ValueError: Overlapping/out-of-bounds relocation field
+make: *** [Makefile:30: catalogue] Error 1
+python3 -B -m unittest -v tests.test_revm_borrow_probe_scan_115.RevmBorrowProbeTests.test_registered_rows
+test_registered_rows (tests.test_revm_borrow_probe_scan_115.RevmBorrowProbeTests.test_registered_rows) ... FAIL
+
+======================================================================
+FAIL: test_registered_rows (tests.test_revm_borrow_probe_scan_115.RevmBorrowProbeTests.test_registered_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_revm_borrow_probe_scan_115.py", line 40, in test_registered_rows
+    self.assertEqual(window["relocations"], {
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+        "path": window["evidence"], "pointer": ["relocations", i],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    })
+    ^^
+AssertionError: {'pat[45 chars]borrow-probe-scan/windows.json', 'pointer': ['relocations', 1]} != {'pat[45 chars]borrow-probe-scan/windows.json', 'pointer': ['relocations', 0]}
+  {'path': 'research/work-items/RE-002-node115-revm-borrow-probe-scan/windows.json',
+-  'pointer': ['relocations', 1]}
+?                             ^
+
++  'pointer': ['relocations', 0]}
+?                             ^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.173s
+
+FAILED (failures=1)
+After renumbering, with the equivalent registry from bb9af5df7aa
+python3 -B research/work-items/RE-002-node115-revm-borrow-probe-scan/census.py --verify
+0x4f00a90   415 B raw-equal   382 relocations   9 assets [vendored-crates]: REVM 41.0.0 revm-context Context::with_db (borrowed-database probe instance)
+0x4f00f10   991 B raw-equal   879 relocations  29 assets [vendored-crates]: REVM 41.0.0 revm-handler MainBuilder::build_mainnet for Context (borrowed-database probe instance)
+functions 2, bytes 1406, raw-equal 1261, differences outside relocation fields 0
+python3 -B -m unittest -v tests/test_revm_borrow_probe_scan_115.py
+test_comparison (tests.test_revm_borrow_probe_scan_115.RevmBorrowProbeTests.test_comparison) ... ok
+test_registered_rows (tests.test_revm_borrow_probe_scan_115.RevmBorrowProbeTests.test_registered_rows) ... ok
+test_tampering_is_rejected (tests.test_revm_borrow_probe_scan_115.RevmBorrowProbeTests.test_tampering_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 18.236s
+
+OK
+make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+Separate first-party census reached the residual check. Excerpt
+FAIL: test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies)
+AssertionError: False is not true
