@@ -299,3 +299,38 @@ def test_non_multiple_entry_spans_are_refused():
         2, {1: (100, 84)}, lambda idx: 1, lambda count: 2)
     assert result == 2
     assert events[-2:] == [("first", 1, 1), ("second", 2, 2)]
+
+def test_tampered_pinned_constants_refused_2015():
+    # MASK32=0 returned count 0 for a count of 2; ENTRY_CALL=0
+    # logged a callee the binary never calls; a deleted MASK64
+    # crashed the span read raw.
+    import last_slot_scan_52bb0_115 as subject
+    saved = (subject.MASK32, subject.MASK64, subject.ENTRY_CALL)
+    try:
+        subject.MASK32 = 0
+        try:
+            last_slot_scan(2, [], _never, _never_count)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("tampered MASK32 accepted")
+        subject.MASK32 = saved[0]
+        subject.ENTRY_CALL = 0
+        try:
+            last_slot_scan(1, [], _never, _never_count)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("tampered ENTRY_CALL accepted")
+        subject.ENTRY_CALL = saved[2]
+        del subject.MASK64
+        try:
+            last_slot_scan(2, {1: (0, 8)}, _never, _never_count)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted MASK64 accepted")
+    finally:
+        subject.MASK32, subject.MASK64, subject.ENTRY_CALL = saved
+    assert last_slot_scan(1, [], _never, _never_count) == \
+        (1, [("entry_call", 0x60D5390)])
