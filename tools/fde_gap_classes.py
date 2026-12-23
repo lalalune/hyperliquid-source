@@ -403,6 +403,7 @@ def role(ref, island):
 def validate(binary, refs, ordered, islands, secs, objdump='objdump'):
     """Confirm each code source is the same instruction in a decode from its FDE or gap start."""
     starts = [f['start'] for f in ordered]
+    max_span = max((f['end'] - f['start'] for f in ordered), default=0)
     by_start = {i['start']: i for i in islands}
     decoded = {}
     for ref in refs:
@@ -416,17 +417,29 @@ def validate(binary, refs, ordered, islands, secs, objdump='objdump'):
             ref['container'], ref['validated'] = f'section:{slot["name"]}', True
         else:
             owner = island_index(islands, ref['source'])
+            # FDE extents may nest or overlap (fde_extents sweeps them
+            # that way), so the last FDE starting at or before the source
+            # need not be the one containing it: a source in an outer FDE
+            # past a nested FDE's end is still FDE-covered. Scan back
+            # over earlier starts that could still reach the source,
+            # keeping the latest-start containing FDE when several do.
             index = bisect.bisect_right(starts, ref['source']) - 1
+            fde = None
+            while index >= 0 and ordered[index]['start'] + max_span > ref['source']:
+                if ref['source'] < ordered[index]['end']:
+                    fde = ordered[index]
+                    break
+                index -= 1
             if owner is not None:
                 ref['container'] = f'island:{islands[owner]["start"]:#x}'
                 ref['validated'] = islands[owner]['starts'].get(ref['source']) == ref['text']
-            elif index >= 0 and ref['source'] < ordered[index]['end']:
-                fde = ordered[index]
-                if fde['start'] not in decoded:
+            elif fde is not None:
+                key = (fde['start'], fde['end'])
+                if key not in decoded:
                     rows = decode(binary, fde['start'], fde['end'], objdump)
-                    decoded[fde['start']] = {r['va']: r['text'] for r in rows}
+                    decoded[key] = {r['va']: r['text'] for r in rows}
                 ref['container'] = f'fde:{fde["start"]:#x}'
-                ref['validated'] = decoded[fde['start']].get(ref['source']) == ref['text']
+                ref['validated'] = decoded[key].get(ref['source']) == ref['text']
             else:
                 ref['container'], ref['validated'] = 'outside_fde_and_islands', False
         ref['role'] = role(ref, island)
