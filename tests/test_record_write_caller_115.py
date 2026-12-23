@@ -698,6 +698,58 @@ def test_strdup_buffer_subclass_spelling_refused():
     assert strdup_into([None], bytearray(b"hello")) == [b"hello"]
 
 
+def test_sibling_validate_receives_updated_record():
+    # 0x5f0f684/0x5f0f6e6 overwrite the record buffer in place before
+    # 0x5f0f818 calls validate(out, handle, %r15, value_end): validate
+    # must inspect new_record (with the updated varint and value bytes),
+    # not the stale pre-update record.
+    handle = make_handle(slot50=object())
+    seen = {}
+    slots = _sibling_slots(
+        validate=lambda out, h, rec, hi, val, ve: seen.update(
+            rec=rec, value_end=ve))
+    sibling_write(Status(), handle, 7, 0x2A, {"data": b"K", "len8": 1},
+                  {"data": b"W", "len8": 1}, [0x1234], slots)
+    assert seen["rec"] == handle["record"]
+    assert seen["rec"][:seen["value_end"]].endswith(b"\x01W")
+
+    # Shrinking from a 2-byte varint value length (130) to a 1-byte
+    # varint (2): validate's slice rec[:value_end] must end with the
+    # re-encoded length prefix and new value bytes, not stale bytes.
+    big_record = (bytes([11]) + b"PAY" + (0x2A).to_bytes(8, "little")
+                  + varint_encode(130) + b"A" * 130)
+    handle2 = make_handle()
+    seen2 = {}
+    slots2 = _sibling_slots(
+        product1_slot18=lambda _: big_record,
+        validate=lambda out, h, rec, hi, val, ve: seen2.update(
+            rec=rec, value_end=ve))
+    sibling_write(Status(), handle2, 7, 0x2A, {"data": b"K", "len8": 1},
+                  {"data": b"XY", "len8": 2}, [0x1234], slots2)
+    assert seen2["rec"] == handle2["record"]
+    assert seen2["rec"][:seen2["value_end"]].endswith(b"\x02XY")
+
+
+def test_sibling_rejects_truncated_record_payload():
+    # Key length < 8 (would slice payload[length - 8:length] with a
+    # negative index) or declared length extending past the record bytes
+    # must raise ValueError instead of fabricating a trailer.
+    for bad_record in (
+        bytes([5]) + b"ABCDE" + varint_encode(1) + b"V",
+        bytes([0]) + b"\x01V",
+        bytes([20]) + b"short",
+    ):
+        slots = _sibling_slots(product1_slot18=lambda _: bad_record)
+        try:
+            sibling_write(Status(), make_handle(), 7, 0x2A,
+                          {"data": b"K", "len8": 1},
+                          {"data": b"V", "len8": 1}, None, slots)
+        except ValueError as exc:
+            assert str(exc) == "truncated record payload"
+        else:
+            raise AssertionError("truncated record accepted: %r" % (bad_record,))
+
+
 if __name__ == "__main__":
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
