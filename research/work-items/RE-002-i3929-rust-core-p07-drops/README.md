@@ -12,6 +12,8 @@ Result
 | --- | ---: | ---: | --- | --- |
 | 0x4f31440, 0x562c570, 0x5a47a80 | 3 x 366 = 1,098 | 1,028 | `drop_in_place::<JobResult<(Option<E>, Option<E>)>>` (stand-in E) | 7 per window, all resolve equal |
 | 0x4f2e3b0, 0x51b4b00, 0x5b0fee0 | 3 x 225 = 675 | 602 | `drop_in_place::<Vec<Row>>`, 0xf8-byte stand-in Row | 7 per window: 5 equal, 1 unverified (`panic_in_cleanup`, undefined in the object), 1 declared stand-in callee |
+| 0x4f2fa10, 0x51b7f50, 0x5b13e50 | 3 x 226 = 678 | 605 | `drop_in_place::<Vec<Row>>`, 0x198-byte stand-in Row | 7 per window: 5 equal, 1 unverified (`panic_in_cleanup`), 1 declared stand-in callee |
+| 0x452c1b0, 0x452c260 | 2 x 176 = 352 | 286 | `drop_in_place::<S>`, stand-in L1Map row (built at codegen-units 4) | 9 per window: 5 equal, 1 unverified (`panic_in_cleanup`), 3 declared stand-in callees (field, VecDeque and BTreeMap drops) |
 
 Each window equals one rustc 1.95.0 body outside its 4-byte relocation fields. For the JobResult drops
 `tools/relmatch.py` resolves all 7 fields equal (GOT loads of `_rjem_sdallocx` and the `_Unwind_Resume` call).
@@ -35,6 +37,14 @@ Observations
   registered as an FDE twin) for the element drop on the unwind path. Their callers are a `driftsort_main` (0x4f37900)
   and Vec `from_iter` functions, one of them registered as `from_iter` over a VecDeque IntoIter of 248-byte L1Map rows.
 
+- 0x4f2fa10 and its copies drop a buffer of 32-byte elements at +0x20 and call 0x5b1fc50 (registered as an exact
+  copy of a 443 B drop) for the field at +0x38; the unwind path calls 0x5b102a0 for the remaining elements.
+- 0x452c1b0 and 0x452c260 first call a BTreeMap drop (0x392f8e0) for the field at +0x58, free a Vec<u64> at +0x18,
+  then test the word at +0x38 for the niche value 0x8000000000000000: if set they tail-call a BTreeMap drop
+  (0x39337c0) for +0x40, otherwise they call `VecDeque::drop` (0x458bc60) and free its 0xe0-byte-row buffer. Only the
+  first call has a landing pad (free the Vec, call the L1Map drop 0x452e0f0 or 0x452e140, resume). They differ only in
+  that cleanup callee. Callers are L1Map row drops (0x458e360, 0x4591100) and two registered differing-callee copies.
+
 Inference
 ---------
 
@@ -55,6 +65,13 @@ Method
    RE-002-i3929-rust-core-drop-layouts).
 2. build.sh (copied from that packet): rustc 1.95.0, edition 2021, opt-level 3, overflow checks, ThinLTO,
    codegen-units 16; keeps the codegen-unit objects. Nothing is linked.
+   drops_cgu4.rs is built the same way with codegen-units 4 into `cgu4/`. It holds ten variants of the 0x452c1b0
+   row; variant `k_bt` reproduces #115. Build devices, each visible in offline.log: the stand-in value frees only
+   plain buffers (so the `VecDeque::drop` call is known not to unwind, as in #115), a repr(C) part keeps the #115
+   offsets with the #115 drop order, `BTreeMap` drop glue is address-taken and two more functions drop the
+   VecDeque. The other nine variants are company code and controls: the codegen-unit split of the whole file
+   decides the landing pads, and the k_bt variant alone (controls/kbt_only.rs, controls/run.sh) gives 141 or 209 B
+   at codegen-units 1 to 8, never 176 B.
 3. pack.py runs tools/relmatch.py (copied from RE-002-i3929-rust-core-drop-layouts/tools, the rust-core lane
    matcher) and keeps each start in select.json whose best body is the selected type with no contradicted
    relocation. It writes bodies.bin, bodies.json, windows.json and the shard
@@ -64,7 +81,8 @@ Limits
 ------
 
 - Credit is layout-equivalent only: offsets, tags, buffer element sizes, drop order and the relocation targets are
-  pinned; E, T and Row are not identified. The Row field at +0x20 is called with the #115 Writer-drop copy, but its
+  pinned; E, T and Row are not identified. For 0x452c1b0 the codegen-unit device is a build artefact, not a claim
+  about how #115 was partitioned. The Row field at +0x20 is called with the #115 Writer-drop copy, but its
   type is not claimed here.
 - Component `foundation`, dependency `rust-core` (compiler drop glue for a rayon_core type over an unidentified
   payload); no first-party credit and no gate change.
@@ -74,6 +92,7 @@ Reproduce
 
 ```sh
 sh research/work-items/RE-002-i3929-rust-core-p07-drops/build.sh "$TMPDIR/p07drops"
+sh research/work-items/RE-002-i3929-rust-core-p07-drops/controls/run.sh "$TMPDIR/ctl"
 python3 research/work-items/RE-002-i3929-rust-core-p07-drops/pack.py "$TMPDIR/p07drops"
 python3 research/work-items/RE-002-i3929-rust-core-p07-drops/callers.py
 python3 tools/run_tests.py --only tests/test_rust_core_p07_drops_115.py

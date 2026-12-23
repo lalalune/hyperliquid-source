@@ -49,7 +49,17 @@ pub mod t4f2e3b0 {
     pub fn run() { super::keep(core::ptr::drop_in_place::<Vec<Row>> as unsafe fn(*mut Vec<Row>)); }
 }
 
+/// 0x4f2fa10 0x51b7f50 0x5b13e50 (226 B): drop_in_place::<Vec<Row>> for a 0x198-byte row: 0x20 bytes without drop,
+/// a buffer of 32-byte elements at 0x20, a 0x160-byte field at 0x38 dropped out of line (in #115 0x5b1fc50).
+pub mod t4f2fa10 {
+    pub struct W(pub [u64; 44]);
+    impl Drop for W { #[inline(never)] fn drop(&mut self) { unsafe { super::opaque(0x4f2fa10, self as *mut Self as *mut u8) } } }
+    #[repr(C)] pub struct Row { pub a: [u64; 4], pub v: Vec<[u8; 32]>, pub w: W }
+    pub fn run() { super::keep(core::ptr::drop_in_place::<Vec<Row>> as unsafe fn(*mut Vec<Row>)); }
+}
+
 fn main() {
     t4f31440::run();
     t4f2e3b0::run();
+    t4f2fa10::run();
 }

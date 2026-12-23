@@ -18,7 +18,7 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 
 def main(objdir):
     sel = {int(k, 16): v for k, v in json.load(open(HERE / "select.json")).items()}
-    best = relmatch.run(sorted(glob.glob(objdir + "/*.o")), every=True, own=PREFIX, log=lambda *a: None)
+    best = relmatch.run(sorted(glob.glob(objdir + "/*.o")) + sorted(glob.glob(objdir + "/cgu4/*.o")), every=True, own=PREFIX, log=lambda *a: None)
     node = Node()
     taken = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115" and not w["id"].startswith(PREFIX)]
     blob = bytearray(); bodies = {}; recs = []; rejected = []
