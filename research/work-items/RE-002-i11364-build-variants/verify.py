@@ -106,7 +106,7 @@ def build(ledger, packet, plan):
     run = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
     (WORK / f'{packet}.log').write_text(run.stdout + run.stderr)
     print(packet, 'exit', run.returncode, f'{time.time() - began:.0f}s', flush=True)
-    unwind.require(run.returncode == 0 or plan.get('check_may_fail'), f'{packet}: build failed')
+    unwind.require(run.returncode == 0 or bool(plan.get("check_may_fail")), f'{packet}: build failed')
     ingest(ledger, packet, out)
     shutil.rmtree(out)
 
@@ -323,7 +323,7 @@ def callsite_check(target, records=None):
         if r['result'] != 'call-site-ranges':
             continue
         diffs = row_differences(target, int(r['start'], 16), r['lsda'])
-        unwind.require(diffs, f'{r["start"]}: no differing row')
+        unwind.require(bool(diffs), f'{r["start"]}: no differing row')
         out[r['start']] = dict(rows=diffs, same_behaviour=all(d['kind'] != 'may unwind' for d in diffs))
     return out
 
