@@ -22,6 +22,7 @@
 
 use crate::fork_state::HyperEvmSpecId;
 use crate::interpreter::PrecompileResult;
+use crate::precompile_error::PrecompileError;
 use crate::u256::U256;
 
 /// EIP-2565 minimum MODEXP gas (`0x5c098a4`: `cmp rcx, 0xc8`).
@@ -517,7 +518,7 @@ pub fn run_modexp_berlin(input: &[u8], gas_limit: u64) -> PrecompileResult {
     // 3. base_len and mod_len must fit in u64 (0x5c09b30..0x5c09b6d -> tag 7 / Failed);
     //    exp_len saturates to u64::MAX (0x5c09bba..0x5c09bc1).
     let (Some(base_len), Some(mod_len)) = (base_len_w.to_u64(), mod_len_w.to_u64()) else {
-        return PrecompileResult::Failed;
+        return PrecompileResult::Failed(Some(PrecompileError::ModexpInputLimit));
     };
     let exp_len = exp_len_w.to_u64().unwrap_or(u64::MAX);
 
@@ -546,13 +547,13 @@ pub fn run_modexp_osaka(input: &[u8], gas_limit: u64) -> PrecompileResult {
     let (Some(base_len), Some(exp_len), Some(mod_len)) =
         (base_len_w.to_u64(), exp_len_w.to_u64(), mod_len_w.to_u64())
     else {
-        return PrecompileResult::Failed;
+        return PrecompileResult::Failed(Some(PrecompileError::ModexpInputLimit));
     };
     if base_len > MODEXP_OSAKA_MAX_LEN
         || exp_len > MODEXP_OSAKA_MAX_LEN
         || mod_len > MODEXP_OSAKA_MAX_LEN
     {
-        return PrecompileResult::Failed;
+        return PrecompileResult::Failed(Some(PrecompileError::ModexpInputLimit));
     }
 
     let exp_head = read_exp_head(input, base_len, exp_len);
@@ -677,7 +678,7 @@ mod tests {
         header[..32].copy_from_slice(&U256::from_u64(1025).to_be_bytes());
         // Gas precheck (< 500) precedes EIP-7823 size check (0x5c0b094 vs 0x5c0b3b0).
         assert_eq!(run_modexp_osaka(&header, 499), PrecompileResult::OutOfGas);
-        assert_eq!(run_modexp_osaka(&header, 500), PrecompileResult::Failed);
+        assert!(matches!(run_modexp_osaka(&header, 500), PrecompileResult::Failed(Some(_))));
 
         // 1024 bytes is admitted on Osaka.
         header[..32].copy_from_slice(&U256::from_u64(1024).to_be_bytes());

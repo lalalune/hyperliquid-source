@@ -11,6 +11,7 @@
 //! - EIP-2537 Fp2 ordering: `c0 || c1` (real part first, confirmed at `0x5c1d0d1..0x5c1d1d4`).
 
 use super::fp::{Fp, Fp2};
+use crate::precompile_error::PrecompileError;
 
 /// `|x| = -x = 0xd201_0000_0001_0000` (BLS12-381 curve seed `x = -0xd201000000010000`).
 pub(crate) const BLS12_381_X_ABS: u64 = 0xd201_0000_0001_0000;
@@ -397,26 +398,41 @@ pub(crate) fn decode_g1_compressed(bytes: &[u8; 48], subgroup_check: bool) -> Op
 /// Decode a 128-byte EIP-2537 G1 point (`x[64] || y[64]`), enforcing zero top-16 padding,
 /// canonical `< p`, on-curve (treating all-zero `(0, 0)` as infinity), and optional `G1[r]`
 /// subgroup membership (`#115` `0x5c0b7b0`, `0x5c38d60`).
-pub(crate) fn decode_g1(bytes: &[u8; 128], subgroup_check: bool) -> Option<G1Affine> {
+pub(crate) fn decode_g1(bytes: &[u8; 128], subgroup_check: bool) -> Result<G1Affine, PrecompileError> {
     let mut x_buf = [0u8; 64];
     let mut y_buf = [0u8; 64];
     x_buf.copy_from_slice(&bytes[0..64]);
     y_buf.copy_from_slice(&bytes[64..128]);
 
-    let x = Fp::from_padded_64_strict(&x_buf)?;
-    let y = Fp::from_padded_64_strict(&y_buf)?;
+    let x = field(&x_buf)?;
+    let y = field(&y_buf)?;
 
     if x.is_zero() && y.is_zero() {
-        return Some(G1Affine::INFINITY);
+        return Ok(G1Affine::INFINITY);
     }
     if !G1Affine::is_on_curve(x, y) {
-        return None;
+        return Err(PrecompileError::Bls12381G1NotOnCurve);
     }
     let pt = G1Affine::new(x, y);
     if subgroup_check && !pt.to_jacobian().is_in_subgroup() {
-        return None;
+        return Err(PrecompileError::Bls12381G1NotInSubgroup);
     }
-    Some(pt)
+    Ok(pt)
+}
+
+/// The 16 leading bytes of each 64-byte field element are 0. #115 checks this before it reads any
+/// element: for both points of an addition, for each pair of an MSM, for all pairs of a pairing.
+pub(crate) fn check_padding(elements: &[u8]) -> Result<(), PrecompileError> {
+    if elements.chunks(64).any(|element| element[..16] != [0; 16]) {
+        return Err(PrecompileError::Bls12381FpPaddingInvalid);
+    }
+    Ok(())
+}
+
+/// A padded element below `p`.
+pub(crate) fn field(bytes: &[u8; 64]) -> Result<Fp, PrecompileError> {
+    check_padding(bytes)?;
+    Fp::from_padded_64_strict(bytes).ok_or(PrecompileError::NonCanonicalFp)
 }
 
 /// Encode a G1 point as 128-byte EIP-2537 output (`[0; 128]` for infinity).
@@ -781,29 +797,29 @@ pub(crate) fn decode_g2_compressed(bytes: &[u8; 96], subgroup_check: bool) -> Op
 /// Decode a 256-byte EIP-2537 G2 point (`x_c0[64] || x_c1[64] || y_c0[64] || y_c1[64]`),
 /// enforcing zero top-16 padding per coordinate, canonical `< p`, on-curve (treating all-zero
 /// as infinity), and optional `G2[r]` subgroup membership (`#115` `0x5c0b8e0`, `0x5c38f70`).
-pub(crate) fn decode_g2(bytes: &[u8; 256], subgroup_check: bool) -> Option<G2Affine> {
+pub(crate) fn decode_g2(bytes: &[u8; 256], subgroup_check: bool) -> Result<G2Affine, PrecompileError> {
     let mut c = [[0u8; 64]; 4];
     for (i, slot) in c.iter_mut().enumerate() {
         slot.copy_from_slice(&bytes[i * 64..(i + 1) * 64]);
     }
-    let x0 = Fp::from_padded_64_strict(&c[0])?;
-    let x1 = Fp::from_padded_64_strict(&c[1])?;
-    let y0 = Fp::from_padded_64_strict(&c[2])?;
-    let y1 = Fp::from_padded_64_strict(&c[3])?;
+    let x0 = field(&c[0])?;
+    let x1 = field(&c[1])?;
+    let y0 = field(&c[2])?;
+    let y1 = field(&c[3])?;
 
     let x = Fp2::new(x0, x1);
     let y = Fp2::new(y0, y1);
     if x.is_zero() && y.is_zero() {
-        return Some(G2Affine::INFINITY);
+        return Ok(G2Affine::INFINITY);
     }
     if !G2Affine::is_on_curve(x, y) {
-        return None;
+        return Err(PrecompileError::Bls12381G2NotOnCurve);
     }
     let pt = G2Affine::new(x, y);
     if subgroup_check && !pt.to_jacobian().is_in_subgroup() {
-        return None;
+        return Err(PrecompileError::Bls12381G2NotInSubgroup);
     }
-    Some(pt)
+    Ok(pt)
 }
 
 /// Encode a G2 point as 256-byte EIP-2537 output (`x_c0 || x_c1 || y_c0 || y_c1`,

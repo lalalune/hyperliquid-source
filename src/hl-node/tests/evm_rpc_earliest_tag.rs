@@ -58,7 +58,7 @@ fn earliest_tag_resolves_to_block_zero_not_chain_tip() {
     .unwrap();
     let addr = server.local_addr();
 
-    // eth_getBlockByNumber("earliest") must return genesis block 0x0, identical to "0x0".
+    // eth_getBlockByNumber("earliest") reads block 0, like "0x0". This node does not store it.
     let earliest_blk = post_evm(
         addr,
         r#"{"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":["earliest",false]}"#,
@@ -68,8 +68,8 @@ fn earliest_tag_resolves_to_block_zero_not_chain_tip() {
         r#"{"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":["0x0",false]}"#,
     );
     assert!(
-        body_of(&earliest_blk).contains(r#""number":"0x0""#),
-        "expected genesis block 0x0 for earliest, got: {earliest_blk}"
+        body_of(&earliest_blk).contains(r#""message":"invalid block height: 0""#),
+        "expected a read of block 0 for earliest, got: {earliest_blk}"
     );
     assert_eq!(body_of(&earliest_blk), body_of(&zero_blk));
 

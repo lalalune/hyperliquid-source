@@ -296,13 +296,13 @@ fn bls12_pairing_0x0f_vectors_bilinearity_infinity_subgroup_and_precedence() {
 
     // 5. #115 `0x5c1b09e..0x5c1b0bb`: empty & non-multiple-of-384 length rejected BEFORE gas (even gas=0)!
     for bad_len in [0usize, 1, 128, 256, 383, 385, 767, 769] {
-        assert_eq!(run_bls12_pairing_check(&vec![0u8; bad_len], 0), PrecompileResult::Failed);
+        assert!(matches!(run_bls12_pairing_check(&vec![0u8; bad_len], 0), PrecompileResult::Failed(Some(_))));
     }
 
     // 6. Gas checked BEFORE point decoding: invalid 384B payload at gas1 - 1 -> OOG, at gas1 -> Failed.
     let bad_384 = vec![0xffu8; 384];
     assert_eq!(run_bls12_pairing_check(&bad_384, gas1 - 1), PrecompileResult::OutOfGas);
-    assert_eq!(run_bls12_pairing_check(&bad_384, gas1), PrecompileResult::Failed);
+    assert!(matches!(run_bls12_pairing_check(&bad_384, gas1), PrecompileResult::Failed(Some(_))));
 
     // 7. Critical #115 `0x5c1d370..0x5c1e100` rule: ALL inputs must be valid & in subgroup EVEN WHEN PAIRED WITH INFINITY!
     for invalid_pair in [
@@ -311,22 +311,16 @@ fn bls12_pairing_0x0f_vectors_bilinearity_infinity_subgroup_and_precedence() {
         concat_bytes(&[&p_off, &g2]),
         concat_bytes(&[&g1, &q_off]),
     ] {
-        assert_eq!(run_bls12_pairing_check(&invalid_pair, gas1), PrecompileResult::Failed);
+        assert!(matches!(run_bls12_pairing_check(&invalid_pair, gas1), PrecompileResult::Failed(Some(_))));
     }
 
     // Non-zero top-16 pad or >= p on G1 or G2 paired with infinity must also fail.
     let mut bad_g1_pad = g1;
     bad_g1_pad[15] = 1;
-    assert_eq!(
-        run_bls12_pairing_check(&concat_bytes(&[&bad_g1_pad, &g2_inf]), gas1),
-        PrecompileResult::Failed
-    );
+    assert!(matches!(run_bls12_pairing_check(&concat_bytes(&[&bad_g1_pad, &g2_inf]), gas1), PrecompileResult::Failed(Some(_))));
     let mut bad_g2_p = g2;
     bad_g2_p[0..64].copy_from_slice(&pad64_hex(FP_P_HEX));
-    assert_eq!(
-        run_bls12_pairing_check(&concat_bytes(&[&g1_inf, &bad_g2_p]), gas1),
-        PrecompileResult::Failed
-    );
+    assert!(matches!(run_bls12_pairing_check(&concat_bytes(&[&g1_inf, &bad_g2_p]), gas1), PrecompileResult::Failed(Some(_))));
 }
 
 #[test]
@@ -398,36 +392,24 @@ fn kzg_0x0a_mainnet_degree0_degree1_degree2_proofs_and_negative_controls() {
 
     // 5. Cryptographic negative controls on the real Mainnet degree-2 proof:
     // wrong y (426), wrong z (12), swapped proof, negated proof (sort bit flipped).
-    assert_eq!(
-        run_kzg_point_evaluation(
+    assert!(matches!(run_kzg_point_evaluation(
             &build_kzg_input(&scalar_u64(11), &scalar_u64(426), &deg2_c, &deg2_q_z11),
             KZG_POINT_EVALUATION_GAS,
-        ),
-        PrecompileResult::Failed
-    );
-    assert_eq!(
-        run_kzg_point_evaluation(
+        ), PrecompileResult::Failed(Some(_))));
+    assert!(matches!(run_kzg_point_evaluation(
             &build_kzg_input(&scalar_u64(12), &scalar_u64(425), &deg2_c, &deg2_q_z11),
             KZG_POINT_EVALUATION_GAS,
-        ),
-        PrecompileResult::Failed
-    );
-    assert_eq!(
-        run_kzg_point_evaluation(
+        ), PrecompileResult::Failed(Some(_))));
+    assert!(matches!(run_kzg_point_evaluation(
             &build_kzg_input(&scalar_u64(11), &scalar_u64(425), &deg2_c, &deg2_q_zneg1),
             KZG_POINT_EVALUATION_GAS,
-        ),
-        PrecompileResult::Failed
-    );
+        ), PrecompileResult::Failed(Some(_))));
     let mut neg_proof = deg2_q_z11;
     neg_proof[0] ^= 0x20; // flip sort bit -> -proof
-    assert_eq!(
-        run_kzg_point_evaluation(
+    assert!(matches!(run_kzg_point_evaluation(
             &build_kzg_input(&scalar_u64(11), &scalar_u64(425), &deg2_c, &neg_proof),
             KZG_POINT_EVALUATION_GAS,
-        ),
-        PrecompileResult::Failed
-    );
+        ), PrecompileResult::Failed(Some(_))));
 
     // 6. #115 `0x5c3ae31..0x5c3ae3e`: gas (50_000) checked BEFORE length (192)!
     for bad_len in [0usize, 32, 191, 193] {
@@ -436,20 +418,14 @@ fn kzg_0x0a_mainnet_degree0_degree1_degree2_proofs_and_negative_controls() {
             run_kzg_point_evaluation(&bad, KZG_POINT_EVALUATION_GAS - 1),
             PrecompileResult::OutOfGas
         );
-        assert_eq!(
-            run_kzg_point_evaluation(&bad, KZG_POINT_EVALUATION_GAS),
-            PrecompileResult::Failed
-        );
+        assert!(matches!(run_kzg_point_evaluation(&bad, KZG_POINT_EVALUATION_GAS), PrecompileResult::Failed(Some(_))));
     }
 
     // 7. Versioned hash checks (`0x5c3ae7d..0x5c3aeb1`): bad version byte or mutated digest -> Failed.
     for mut_idx in [0usize, 1, 31] {
         let mut bad_vh = inp_deg2_z11;
         bad_vh[mut_idx] ^= 0x01;
-        assert_eq!(
-            run_kzg_point_evaluation(&bad_vh, KZG_POINT_EVALUATION_GAS),
-            PrecompileResult::Failed
-        );
+        assert!(matches!(run_kzg_point_evaluation(&bad_vh, KZG_POINT_EVALUATION_GAS), PrecompileResult::Failed(Some(_))));
     }
 
     // 8. Strict Fr bounds (`0x5c1aec0`): z >= r or y >= r MUST be rejected (not reduced mod r)!
@@ -457,9 +433,9 @@ fn kzg_0x0a_mainnet_degree0_degree1_degree2_proofs_and_negative_controls() {
     r_plus_1[31] += 1;
     for bad_scalar in [BLS12_381_FR_MODULUS, r_plus_1, [0xff; 32]] {
         let bad_z = build_kzg_input(&bad_scalar, &scalar_u64(0), &comp_inf, &comp_inf);
-        assert_eq!(run_kzg_point_evaluation(&bad_z, KZG_POINT_EVALUATION_GAS), PrecompileResult::Failed);
+        assert!(matches!(run_kzg_point_evaluation(&bad_z, KZG_POINT_EVALUATION_GAS), PrecompileResult::Failed(Some(_))));
         let bad_y = build_kzg_input(&scalar_u64(0), &bad_scalar, &comp_inf, &comp_inf);
-        assert_eq!(run_kzg_point_evaluation(&bad_y, KZG_POINT_EVALUATION_GAS), PrecompileResult::Failed);
+        assert!(matches!(run_kzg_point_evaluation(&bad_y, KZG_POINT_EVALUATION_GAS), PrecompileResult::Failed(Some(_))));
     }
 
     // 9. Zcash compressed G1 edge cases (tested on BOTH commitment and proof, with matching versioned hash):
@@ -483,15 +459,9 @@ fn kzg_0x0a_mainnet_degree0_degree1_degree2_proofs_and_negative_controls() {
 
     for bad_g1 in [no_cflag, inf_with_sort, inf_nonzero, x_eq_p, x_nonsq, p_off_c] {
         let bad_comm = build_kzg_input(&scalar_u64(0), &scalar_u64(0), &bad_g1, &comp_inf);
-        assert_eq!(
-            run_kzg_point_evaluation(&bad_comm, KZG_POINT_EVALUATION_GAS),
-            PrecompileResult::Failed
-        );
+        assert!(matches!(run_kzg_point_evaluation(&bad_comm, KZG_POINT_EVALUATION_GAS), PrecompileResult::Failed(Some(_))));
         let bad_prf = build_kzg_input(&scalar_u64(0), &scalar_u64(0), &comp_inf, &bad_g1);
-        assert_eq!(
-            run_kzg_point_evaluation(&bad_prf, KZG_POINT_EVALUATION_GAS),
-            PrecompileResult::Failed
-        );
+        assert!(matches!(run_kzg_point_evaluation(&bad_prf, KZG_POINT_EVALUATION_GAS), PrecompileResult::Failed(Some(_))));
     }
 }
 
@@ -548,7 +518,7 @@ fn spec_gating_scaled_div40_kzg_unscaled_pairing_and_evm_staticcall() {
     );
     // Scaled 0x0a still checks gas (2_000_000) BEFORE length (192).
     assert_eq!(scaled_cancun.run(&kzg_addr, &[], 1_999_999), Ok(PrecompileResult::OutOfGas));
-    assert_eq!(scaled_cancun.run(&kzg_addr, &[], 2_000_000), Ok(PrecompileResult::Failed));
+    assert!(matches!(scaled_cancun.run(&kzg_addr, &[], 2_000_000), Ok(PrecompileResult::Failed(None))));
 
     // 3. 0x0f Pairing is UNSCALED even when scaled_active == true.
     let g1 = encode_g1_hex(G1_X_HEX, G1_Y_HEX);
@@ -665,5 +635,5 @@ fn spec_gating_scaled_div40_kzg_unscaled_pairing_and_evm_staticcall() {
         200_000,
     )
     .expect("invalid KZG input halts frame cleanly");
-    assert_eq!(out_fail.receipts[0].1.exit, ExitKind::Halt(Halt::PrecompileFailure));
+    assert_eq!(out_fail.receipts[0].1.exit, ExitKind::Halt(Halt::PrecompileFailure(Some(evm::PrecompileError::BlobMismatchedVersion))));
 }
