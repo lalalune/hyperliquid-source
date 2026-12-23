@@ -133,5 +133,14 @@
   "packet": "RE-001-node115-foundation-p07-json-second-band",
   "objdir": "p07",
   "build": "RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --release --offline --locked --features second --manifest-path research/work-items/RE-001-node115-vendored-p05-json-access/harness/Cargo.toml --target-dir W (the build.sh of RE-001-node115-foundation-p07-json-second-band with v0 mangling added, so the instance is named); mkdir -p OBJDIR/p07; cp the W/release/deps/p05_json_bin-*p05_json*.rcgu.o objects that define a ColdHardQuorumPolicy visitor to OBJDIR/p07/"
+ },
+ {
+  "start": "0x1ed1180",
+  "size": 11662,
+  "symbol": "12AgentTracker",
+  "window": "node115-agent-json-147-1ed1180",
+  "packet": "RE-001-json-agent-1ed1180",
+  "objdir": "json-agent",
+  "build": "bash research/work-items/RE-001-agent-seq-180fd00/build.sh NAME; bash research/work-items/RE-001-agent-pending-3029af0/build.sh NAME; bash research/work-items/RE-001-json-agent-1ed1180/build.sh NAME; mkdir -p OBJDIR/json-agent; cp work/NAME/json_agent/owned/seq_bin.libseq.seq.*-cgu.1.rcgu.o.rcgu.o OBJDIR/json-agent/"
  }
 ]
