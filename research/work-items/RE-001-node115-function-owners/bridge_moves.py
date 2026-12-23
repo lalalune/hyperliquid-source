@@ -1,0 +1,149 @@
+"""bridge-lead owner moves (issue 3917): check the caller evidence for each bridge row of moved-windows.tsv this script covers.
+
+Run from the repository root: python3 research/work-items/RE-001-node115-function-owners/bridge_moves.py
+Static analysis only; artifacts/node/115/hl-node is read as data. For each moved window it finds every direct
+call/jmp rel32 to the window start in .text and the complete FDE that holds it. The move holds when every such FDE is
+a registered window of the new component, or a function whose own direct callers all lie in such windows
+(a serde SeqAccess::next_element wrapper, for example). It also prints the serde name arrays the window loads.
+TYPE_MOVES are expecting bodies: each must load the text of one type (lea of .rodata, length in edx), and
+type-owners.tsv must give that type to the new component.
+"""
+import bisect
+import capstone
+import csv
+import gzip
+import io
+import re
+import struct
+import sys
+from pathlib import Path
+
+from elftools.elf.elffile import ELFFile
+
+ROOT = Path(__file__).resolve().parents[3]
+HERE = Path(__file__).resolve().parent
+MOVES = [0x29209a0]
+TYPE_MOVES = dict([(0x292dd50, "VoteEthDepositAction"), (0x4692c80, "VoteEthDepositAction"), (0x5942670, "VoteEthDepositAction")])
+CALL = re.compile(rb"[\xe8\xe9]", re.S)
+IDENT = re.compile(rb"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def main():
+    sys.path.insert(0, str(ROOT / "tools"))
+    import byte_progress
+    data = (ROOT / "artifacts/node/115/hl-node").read_bytes()
+    elf = ELFFile(io.BytesIO(data))
+    text = elf.get_section_by_name(".text")
+    base, off, size = text["sh_addr"], text["sh_offset"], text["sh_size"]
+    rel = dict()
+    for r in elf.get_section_by_name(".rela.dyn").iter_relocations():
+        if r["r_info_type"] == 8:
+            rel[r["r_offset"]] = r["r_addend"]
+    sections = list(elf.iter_sections())
+
+    def read(va, n):
+        for s in sections:
+            a = s["sh_addr"]
+            if a and a <= va < a + s["sh_size"] and s["sh_type"] != "SHT_NOBITS":
+                o = s["sh_offset"] + va - a
+                return data[o:o + n]
+        return None
+
+    fdes = []
+    for line in gzip.open(HERE / "owners.tsv.gz", "rt"):
+        p = line.split("\t")
+        if p[0].startswith("0x"):
+            fdes.append((int(p[0], 16), int(p[1], 16)))
+    fdes.sort()
+    starts = [f[0] for f in fdes]
+
+    def fde(va):
+        k = bisect.bisect_right(starts, va) - 1
+        return fdes[k] if k >= 0 and fdes[k][0] <= va < fdes[k][1] else None
+
+    blob = data[off:off + size]
+    callers = dict()
+    for m in CALL.finditer(blob):
+        i = m.start()
+        if i + 5 > len(blob):
+            continue
+        dest = base + i + 5 + struct.unpack_from("<i", blob, i + 1)[0]
+        callers.setdefault(dest, []).append(base + i)
+    windows = dict()
+    for w in byte_progress.load_registry(ROOT)["windows"]:
+        if w.get("target") == "node115":
+            windows[w["start"]] = w
+
+    def comp(va):
+        w = windows.get(va)
+        return None if w is None else w["component"] + ("/" + w["dependency"] if w.get("dependency") else "")
+
+    with (HERE / "moved-windows.tsv").open() as fh:
+        moved = dict((int(r["start_va"], 16), r) for r in csv.DictReader(fh, delimiter="\t"))
+
+    def sites(va):
+        out = []
+        for c in callers.get(va, []):
+            f = fde(c)
+            if f and f[0] != va:
+                out.append((c, f))
+        return out
+
+    for start in MOVES:
+        row = moved[start]
+        new = row["new_component"]
+        w = windows[start]
+        assert w["component"] == new and w.get("dependency", "") == row["new_dependency"], hex(start)
+        ok = True
+        found = sites(start)
+        assert found, hex(start)
+        for c, f in found:
+            if comp(f[0]) == new:
+                print("%#x: call at %#x in %#x..%#x registered %s" % (start, c, f[0], f[1], new))
+                continue
+            outer = sites(f[0])
+            good = bool(outer) and all(comp(g[0]) == new for _, g in outer)
+            ok = ok and good
+            print("%#x: call at %#x in %#x..%#x registered %s; its callers: %s" % (
+                start, c, f[0], f[1], comp(f[0]), "; ".join("%#x in %#x (%s)" % (x, g[0], comp(g[0])) for x, g in outer)))
+        body = read(start, w["end"] - start)
+        for i in range(len(body) - 7):
+            if body[i] in (0x48, 0x4C) and body[i + 1] == 0x8D and body[i + 2] & 0xC7 == 0x05:
+                va = start + i + 7 + struct.unpack_from("<i", body, i + 3)[0]
+                names = []
+                while rel.get(va + 16 * len(names)) and len(names) < 8:
+                    n = struct.unpack("<Q", read(va + 16 * len(names) + 8, 8))[0]
+                    t = read(rel[va + 16 * len(names)], n) if n < 64 else None
+                    if not t or not IDENT.fullmatch(t):
+                        break
+                    names.append(t.decode())
+                if names:
+                    print("%#x: lea at %#x of %#x, identifier pairs from there: %s" % (start, start + i, va, names))
+        print("%#x %s->%s: callers support the move: %s" % (start, row["old_component"], new, ok))
+        assert ok
+
+    with (HERE / "type-owners.tsv").open() as fh:
+        types = dict((r["type"], r) for r in csv.DictReader(fh, delimiter="\t"))
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    md.detail = True
+    for start, typ in sorted(TYPE_MOVES.items()):
+        row = moved[start]
+        new = row["new_component"]
+        w = windows[start]
+        assert w["component"] == new and w.get("dependency", "") == row["new_dependency"], hex(start)
+        target, length = None, None
+        for i in md.disasm(read(start, w["end"] - start), start):
+            if i.mnemonic == "lea" and "rip" in i.op_str:
+                target = i.address + i.size + i.disp
+            if i.mnemonic == "mov" and re.fullmatch(r"edx, (0x[0-9a-f]+|[0-9]+)", i.op_str):
+                length = int(i.op_str.split(", ")[1], 0)
+        text = read(target, length).decode() if target and length else None
+        owner = types[typ]["owner"]
+        ok = text is not None and text.split()[-1] == typ and owner == "component:" + new
+        print("%#x %s->%s: expecting text %r; type-owners %s %s (%s): %s" % (
+            start, row["old_component"], new, text, typ, owner, types[typ]["basis"], ok))
+        assert ok
+
+
+if __name__ == "__main__":
+    main()
