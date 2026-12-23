@@ -625,9 +625,31 @@ impl InfoApiServer {
                 if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
                     return InfoHttpResponse::service_error();
                 }
+                // A named DEX selects that DEX's universe, not the main
+                // one: `all_perp_metas` is the multi-DEX list in
+                // `perp_dexs` registry order (the `allPerpMetas` reply),
+                // so the entry at the dex's registry index is its
+                // `meta` reply. Serving `format_perp_meta_json()` for
+                // every accepted dex answered e.g. `{"type":"meta",
+                // "dex":"abc"}` with the main DEX's universe. When the
+                // snapshot carries no per-DEX list, keep the previous
+                // main-DEX answer for an incomplete snapshot.
+                let body = if dex.is_empty() {
+                    self.format_perp_meta_json()
+                } else {
+                    self.snapshot
+                        .perp_dexs
+                        .iter()
+                        .position(|name| name == &dex)
+                        .and_then(|index| {
+                            self.snapshot.all_perp_metas.as_ref()?.get(index)
+                        })
+                        .map(perp_meta_snapshot_json)
+                        .unwrap_or_else(|| self.format_perp_meta_json())
+                };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: self.format_perp_meta_json(),
+                    body,
                 }
             }
             InfoRequestKind::AllPerpMetas => InfoHttpResponse {
