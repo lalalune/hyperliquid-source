@@ -59,8 +59,16 @@ def run_wrapper(op, mutex, result, error_text):
     # embedded NUL would end the native string before the tail
     # the model reports, and a lone surrogate has no UTF-8 byte
     # spelling at all, so neither can be the printed slice.
+    # A strerror message is also a single printable line: an
+    # embedded newline/CR would forge extra report lines (the
+    # format already supplies the one trailing newline), and
+    # other C0/DEL controls (ESC, tab, ...) are not strerror
+    # text either, so refuse them on both paths alike.
     if "\x00" in error_text:
         raise ValueError("error_text must not contain a NUL byte")
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in error_text):
+        raise ValueError("error_text must not contain control "
+                         "characters")
     try:
         error_text.encode()
     except UnicodeEncodeError:

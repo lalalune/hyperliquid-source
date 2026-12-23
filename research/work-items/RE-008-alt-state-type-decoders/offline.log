@@ -256,3 +256,8 @@ verified 95 windows 156456 bytes 146879 raw-equal
 # types.tsv and census.json: GossipConfigInner component node-runtime, as e78dd1f76b moved the registered window 0x4803f00.
 $ census.py --verify
 verified 66 windows 279448 bytes 261889 raw-equal
+
+# extras.py: serde's impls for standard types (`<Option<f64> as Deserialize>` 0x15d1d90, `<PhantomData<i32> as DeserializeSeed>` 0x1705900)
+# are vendored-crates, as the shard already says since f11d3311b8; extras.json now agrees. extras.py also keeps out the first unit's windows.
+$ extras.py --verify
+verified 95 windows 156456 bytes 146879 raw-equal

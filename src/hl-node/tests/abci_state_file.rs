@@ -3,7 +3,9 @@
 //! scalar Exchange fields as #115 does (`RE-012-i11358-state-file-scalars`)
 //! its Time fields (`RE-012-i11358-state-file-times`) and its guard records
 //! (`RE-012-i11358-state-file-guards`) and its gas auctions
-//! (`RE-012-i11358-state-file-gas-auctions`).
+//! (`RE-012-i11358-state-file-gas-auctions`) and seven more records and
+//! addresses (`RE-012-i11358-state-file-small-records`) and five
+//! address-keyed maps (`RE-012-i11358-state-file-address-maps`).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -296,6 +298,77 @@ fn gas_auction_fields_are_read_as_115_does() {
     let (_, stdout, _) = check(&dir.0, "neg.rmp", &state(&neg));
     assert!(
         stdout.contains(" auctions=refused:register_token_gas_auction:wei_i64:-1"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn record_and_address_fields_are_read_as_115_does() {
+    let dir = Dir::new("records");
+    let state = |hil: &[u8]| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                // one bin address in each set
+                CheckpointField::Exchange { slot: 7 | 44, .. } => {
+                    out.extend_from_slice(&[0x91, 0xc4, 20]);
+                    out.extend_from_slice(&[0x11; 20]);
+                }
+                CheckpointField::Exchange { slot: 27, .. } => out.extend_from_slice(&[0x92, 1, 2]),
+                CheckpointField::Exchange { slot: 42, .. } => {
+                    out.extend_from_slice(&[0x96, 1, 2, 3, 4, 5, 6])
+                }
+                CheckpointField::Exchange { slot: 47, .. } => out.push(7),
+                CheckpointField::Exchange { slot: 51, .. } => out.extend_from_slice(hil),
+                _ => out.push(0xc0),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    // [mode "x", half_life None]: the last two hil elements have defaults
+    let (code, stdout, _) = check(&dir.0, "ok.rmp", &state(&[0x92, 0xa1, b'x', 0xc0]));
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains(" records=7/7"), "{stdout}");
+    // half_life has none
+    let (_, stdout, _) = check(&dir.0, "short.rmp", &state(&[0x91, 0xa1, b'x']));
+    assert!(
+        stdout.contains(" records=refused:hil:invalid_length:1"),
+        "{stdout}"
+    );
+    let (_, stdout, _) = check(&dir.0, "mode.rmp", &state(&[0x92, 0xa1, b'y', 0xc0]));
+    assert!(
+        stdout.contains(" records=refused:hil:unknown_variant"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn address_keyed_maps_are_read_as_115_does() {
+    let dir = Dir::new("maps");
+    let state = |names: &[u8]| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                CheckpointField::Exchange { slot: 19, .. } => out.extend_from_slice(names),
+                CheckpointField::Exchange {
+                    slot: 21 | 34 | 40 | 49,
+                    ..
+                } => out.push(0x80),
+                _ => out.push(0xc0),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    let entry = |b: u8| [&[0xc4, 20][..], &[b; 20], b"\xa1n"].concat();
+    let ok = [&[0x82][..], &entry(2), &entry(1)].concat();
+    let (code, stdout, _) = check(&dir.0, "ok.rmp", &state(&ok));
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains(" maps=5/5"), "{stdout}");
+    // a repeated address
+    let twice = [&[0x82][..], &entry(1), &entry(1)].concat();
+    let (_, stdout, _) = check(&dir.0, "twice.rmp", &state(&twice));
+    assert!(
+        stdout.contains(" maps=refused:user_to_display_name:custom:duplicate key"),
         "{stdout}"
     );
 }

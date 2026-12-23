@@ -135,6 +135,12 @@ check(built.max_open_files == 1000,
 built2 = m.build_db_options(m.ImmutableDBOptions(), m.MutableDBOptions())
 check(built2.log_readahead_size == 0, "BuildDBOptions default 0")
 check(built2.max_open_files == -1, "MutableDBOptions max_open_files -1")
+for raw, want in ((0xFFFFFFFF, -1), (0x80000000, -0x80000000),
+                  (2 ** 32 + 7, 7)):
+    check(m.build_db_options(
+        m.ImmutableDBOptions(),
+        m.MutableDBOptions(max_open_files=raw)).max_open_files == want,
+        "BuildDBOptions max_open_files %#x is signed dword" % raw)
 
 # --- ConfigOptions defaults ----------------------------------------------
 cfg = m.ConfigOptions()

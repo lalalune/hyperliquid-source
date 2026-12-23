@@ -1,0 +1,28 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a3430eee736239998307835ce6a064049e66dd95c043b2d4eb0aaf67d417ec80  src/evm-rpc/Cargo.lock
+PASS: 6 ownership chains, 26 CFG anchors, 2 positive keys, 2580 rejection controls; no target execution
+ 1f92420:	48 83 7c 24 18 06    	cmp    QWORD PTR [rsp+0x18],0x6
+ 1f9242a:	ba 6e 75 6d 62       	mov    edx,0x626d756e
+ 1f92435:	35 65 72 00 00       	xor    eax,0x7265
+ 1f924aa:	e8 b1 30 de ff       	call   1d75560 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3fd2ed0>
+ 1f924c0:	e8 8b 6e e2 ff       	call   1db9350 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3f8f0e0>
+ 1f924d5:	49 83 fc 06          	cmp    r12,0x6
+ 1f924d9:	0f 85 25 02 00 00    	jne    1f92704 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3db5d2c>
+ 1f92546:	e8 b5 78 75 00       	call   26e9e00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x365e630>
+ 1f92550:	49 83 fc 06          	cmp    r12,0x6
+ 1f92590:	41 83 fc 06          	cmp    r12d,0x6
+ 1f925bd:	49 83 fc 06          	cmp    r12,0x6
+ 1e94480:	48 83 7c 24 18 06    	cmp    QWORD PTR [rsp+0x18],0x6
+ 1e9448a:	ba 6e 75 6d 62       	mov    edx,0x626d756e
+ 1e94495:	35 65 72 00 00       	xor    eax,0x7265
+ 1e9450a:	e8 51 10 ee ff       	call   1d75560 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3fd2ed0>
+ 1e94520:	e8 2b 4e f2 ff       	call   1db9350 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3f8f0e0>
+ 1e94535:	49 83 fc 06          	cmp    r12,0x6
+ 1e94539:	0f 85 25 02 00 00    	jne    1e94764 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3eb3ccc>
+ 1e945a6:	e8 55 58 85 00       	call   26e9e00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x365e630>
+ 1e945b0:	49 83 fc 06          	cmp    r12,0x6
+ 1e945f0:	41 83 fc 06          	cmp    r12d,0x6
+ 1e9461d:	49 83 fc 06          	cmp    r12,0x6

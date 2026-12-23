@@ -9,7 +9,7 @@
 - Claim status: observation. The self-match control passes again with `resolve.py` (0 of 20,615 bodies lost), so the figures
   below are what the method's rules give, not lower bounds caused by unresolved addresses. `.rodata` constants are now compared
   over their whole extent, not only their first 4 bytes (a constant shorter than 4 bytes over its own length when both files
-  reference its end), and references into `.data.rel.ro` and `.data` are compared through their relocation slots, not only by
+  reference its end, and a literal followed by zero padding in ours up to where #115 references the next address), and references into `.data.rel.ro` and `.data` are compared through their relocation slots, not only by
   section name
 - Scope included and excluded: the release and ThinLTO builds of `src/hl-node`. This packet imports `linked_bodies.py` from the
   original packet unchanged and leaves that packet's `records.json` untouched. `resolve.py` replaces its handling of code addresses
@@ -23,12 +23,13 @@
 | Functions | 1,451 | 2,045 | 2,717 | 1,325 | 1,876 | 2,384 |
 | Bytes | 1,179,928 | 1,834,237 | 2,098,044 | 1,204,124 | 1,918,486 | 2,179,727 |
 | Equal outside address operands | 19 (5,836 B) | 26 (6,919 B) | 175 (63,014 B) | 29 (7,508 B) | 44 (10,042 B) | 154 (63,719 B) |
-| ... and references correspond | 4 (2,403 B) | 6 (2,677 B) | 15 (4,493 B) | 8 (2,608 B) | 9 (2,714 B) | 17 (4,562 B) |
-| Registered first-party windows reached (consistent) | 4 of 12,103 | 14 of 23,121 | 32 of 23,454 | 546 of 12,103 | 529 of 23,121 | 419 of 23,454 |
+| ... and references correspond | 4 (2,403 B) | 6 (2,677 B) | 15 (4,493 B) | 8 (2,608 B) | 9 (2,714 B) | 18 (4,682 B) |
+| Registered first-party windows reached (consistent) | 4 of 12,103 | 14 of 23,121 | 32 of 23,458 | 546 of 12,103 | 529 of 23,121 | 427 of 23,458 |
 
 The `662ff9571f` column was measured with the original resolution while its self-match control failed. "Now" uses `resolve.py`
-with full constants (short constants included, below) and relocation-aware data, against the registry at `a0165e0944`. Earlier
-"now" figures: `5de5e7f0fb`, 4-byte floor: release 15 (4,493 B), ThinLTO 16 (4,268 B); `cc5c7fb130`, section-only data: release
+with full constants (short and padded constants included, below) and relocation-aware data, on the same `a0165e0944` builds,
+against the registry at `7cb16a3b8c` (23,458 first-party windows; round 5 used `a0165e0944`, 23,454). Earlier
+"now" figures: round 5 (no padding exception): release 15 (4,493 B), ThinLTO 17 (4,562 B); `5de5e7f0fb`, 4-byte floor: release 15 (4,493 B), ThinLTO 16 (4,268 B); `cc5c7fb130`, section-only data: release
 15, ThinLTO 17 (4,486 B). The ThinLTO drop from 17 to 16 was not a source change; it is traced under "Short constants".
 
 The 15 release functions whose references correspond reach 25 #115 FDEs (several occur twice in #115; the `Hip3DeployAction`
@@ -53,8 +54,10 @@ constants 1 (`Chain` Display `0x1778c60`). Observations only, not corrected here
 - At `a0165e0944` ThinLTO also has `LimitedDisplay<T>` Display `0x16e4190` (120 B). It calls through a 48-byte `LimitedWriter`
   `fmt::Write` vtable (ours `0x106ad88`, #115 `0x640afa8`) whose slots name `write_str` `0x14cd3b0` and two library bodies
   (`0x16d9690`, `0x16d97d0`); it is one of the pairs the short-constant rule keeps through a callee or object, not directly.
-  Our second copy `0x9672a0` stays unpaired: its 5-byte `"[...]"` (`0x116d5e`) is followed by zero padding up to the next
-  referenced address, and #115 `0x47d194` by other data.
+  Our second copy `0x9672a0` (vtable `0x1074fd0`) was unpaired until round 6: its 5-byte `"[...]"` (`0x116d5e`) is followed by
+  5 zero bytes up to our next referenced address, and #115 `0x47d194` by 3 zero bytes and then its next referenced address
+  `0x47d19c`. The padding exception (below) compares the 8 bytes `"[...]\0\0\0"` and pairs it with `0x16e4190` and five other
+  #115 bodies, so ThinLTO first-party is 18 (4,682 B).
 
 The linked node now has 2,717 first-party functions, and 0.6% of them (15) carry #115 bytes with corresponding references. In the
 release build, none of these 15 references `.data`, `.data.rel.ro` or `.bss`: over their 25 placements, the 97 masked
@@ -172,6 +175,53 @@ with the 4-byte floor it also loses the 1-byte constant's dependants (9,461 = 9,
 (`0x1071220`) 217 = 217; the `inside` flip (`0xb953c0`) 3 = 3; byte 4 of `0x103a5e` 2,305 = 2,305 (prefix rule 0); the object
 byte flip and the slot redirect of vtable `0x1074df8` 483 = 483 each (section-only data 0).
 
+### Padding: a literal bounded by #115's own next reference
+
+The full rule takes the extent of a constant from our file only. A literal that is followed in ours by alignment padding up to
+the next referenced address is then compared with whatever #115 placed after its copy. `resolve.py` (constants `full`, the
+default) therefore also reads #115's next referenced `.rodata` address, m bytes after its operand. When 4 <= m < n (our
+extent), our bytes before m are not all zero and our bytes from m to n are all zero, only the m bytes are compared. Both files
+have to bound the literal: ours by zeros, #115 by a reference. `--no-pad-constants` (constants `short`) keeps the round-5 rule.
+
+Controls (`rerun.py --controls`, and `padding_control` alone on both builds, `offline.log`). A self-match cannot reach the
+exception, because both files reference the same addresses. The control therefore flips the last padding byte of a referenced
+ASCII literal in the target copy and adds one address to the target's reference set (the code is unchanged, so every other
+address is the file's own):
+
+| Literal (direct referrers) | Boundary added to the target | `full` lost / expected | `short` lost / expected |
+| --- | --- | ---: | ---: |
+| release `0x135ad8` `"basic_string: construction from null is not valid"` + 7 zero bytes (99) | none | 2,383 / 2,383 | 2,383 / 2,383 |
+| | `0x135b0f`, the flipped padding byte | 0 / 0 | 2,383 / 2,383 |
+| | `0x135b08`, the literal's last byte (a nonzero byte follows) | 2,383 / 2,383 | |
+| ThinLTO `0xed6ed` `"size overflow"` + 6 zero bytes (139) | none | 309 / 309 | 309 / 309 |
+| | `0xed6ff`, the flipped padding byte | 0 / 0 | 309 / 309 |
+| | `0xed6f9`, the literal's last byte | 309 / 309 | |
+
+The expected sets are the literal's dependants in the reference graph, computed independently of the fixpoint.
+
+Effect, same `a0165e0944` builds and the same registry (`7cb16a3b8c`), `pad_gained.py` and `offline.log`:
+
+| `a0165e0944` builds | Round-5 rule (`short`) | Padding exception (`full`) |
+| --- | ---: | ---: |
+| Release first-party consistent | 15 (4,493 B) | 15 (4,493 B) |
+| Release library + native consistent | 8,920 | 8,927 |
+| Release registered dependency windows reached | 10,109 | 10,115 |
+| ThinLTO first-party consistent | 17 (4,562 B) | 18 (4,682 B) |
+| ThinLTO library + native consistent | 9,555 | 9,563 |
+| ThinLTO registered dependency windows reached | 11,130 | 11,140 |
+| Registered first-party windows reached, release / ThinLTO | 32 / 419 | 32 / 427 |
+
+The exception keeps 63 more (ours, #115) pairs in the release build (7 of our bodies) and 152 in ThinLTO (14 bodies), and
+removes none. 62 and 149 of them differ directly at a padded constant (35 and 92 distinct constant pairs), for example
+`"description() is deprecated; use Display"` (ours `0x28a7f9`, 40 bytes and 7 zero bytes; #115 `0x47cd37` and four other
+copies, each followed directly by the next literal), `"LayoutError"` and `"[...]"` in ThinLTO. The first-party gain is the
+second `LimitedDisplay<T>` Display copy above.
+
+The exception is weaker where the zeros in ours are data, not padding. The release gains include two lookup tables (ours
+`0x151a40`, 64 bytes of which the last 32 are zero, #115 `0x9809a0` referenced again at +32; ours `0x153f00`, 48 bytes with 12
+trailing zeros). The comparison then covers only the part before #115's next reference. The bodies that gain through them are
+library or native code (release first-party stays 15).
+
 ## Data references through relocations
 
 `linked_bodies.py` compares a reference into `.data.rel.ro` or `.data` only by section name. With `data='relocs'` (the default in
@@ -276,6 +326,8 @@ python3 $p/rerun.py --floor4-constants --run ...                          # the 
 python3 $p/rerun.py                                                       # replay only; needs Python and Capstone
 python3 $p/trace_pair.py work/thin/release/hl-node Hip3DeployAction 0x21d5180   # why one pair holds or fails
 python3 $p/short_gained.py work/rel/release/hl-node                       # pairs the short-constant rule keeps
+python3 $p/pad_gained.py work/thin/release/hl-node                        # pairs the padding exception keeps
+python3 $p/rerun.py --no-pad-constants --run ...                          # the round-5 rule, for the comparison
 python3 $p/bss_consistency.py work/rel/release/hl-node                    # .bss map over the surviving pairs
 ```
 
@@ -284,10 +336,8 @@ checkout path, so they are recorded in `offline.log` and `records.json`, not pin
 
 ## Next step
 
-`.bss` references are consistent across the surviving pairs (above). Turning that into a per-pair rule inside the fixpoint
-would remove nothing on these builds. A pair could still be wrong in ways this method does not test: `.rodata` reached through
-a `.got` slot of a non-object destination, TLS, and the initial values of zero-filled statics. A remaining false negative of the
-full-extent rule:
-a literal followed by padding or unreferenced bytes up to the next referenced address (our second `LimitedDisplay` copy,
-`"[...]"` at `0x116d5e`) is compared with whatever follows it in #115; bounding the extent by #115's own next reference as
-well would need its own flip control.
+`.bss` references are consistent across the surviving pairs, and a literal followed by padding is now bounded by #115's own
+next reference (above). A pair could still be wrong in ways this method does not test: `.rodata` reached through a `.got` slot
+of a non-object destination, TLS, and the initial values of zero-filled statics. The next bounded step is the `.got` case:
+name a `.got` slot whose RELATIVE addend lands in `.rodata` as that constant and compare it under the same rule, with a flip
+control on one such constant.

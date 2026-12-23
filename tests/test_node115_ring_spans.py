@@ -59,6 +59,18 @@ class RingSpansTests(unittest.TestCase):
         self.assertEqual(subject.model(10,100,8,2),
                          (548,660,100,100))
 
+    def test_decode_call_site_target_must_be_u64_addresses(self):
+        raw = b'\xe8\x00\x00\x00\x00'
+        m = (1 << 64) - 1
+        for site, target in ((-5, 0), (-1, 4), (1 << 64, (1 << 64) + 5),
+                             (m, m + 5), (m - 3, m + 2)):
+            with self.subTest(site=site, target=target):
+                with self.assertRaisesRegex(ValueError, 'u64 addresses'):
+                    subject.decode_call(raw, site, target)
+        self.assertEqual(subject.decode_call(raw, 0x1000, 0x1005), 0x1005)
+        self.assertEqual(
+            subject.decode_call(b'\xe8\xfb\xff\xff\xff', 0, 0), 0)
+
     def test_full_instruction_walk(self):
         self.assertEqual(subject.decode(self.body),self.record['instructions'])
         self.assertEqual(hashlib.sha256(self.body).hexdigest(),self.record['body']['sha256'])

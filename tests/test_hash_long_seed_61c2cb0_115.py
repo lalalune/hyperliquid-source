@@ -31,6 +31,7 @@ from hash_long_seed_61c2cb0_115 import (  # noqa: E402
     scramble_acc,
     secret_bytes,
 )
+import hash_long_seed_61c2cb0_115 as m  # noqa: E402
 
 CHECKS = [0]
 
@@ -310,6 +311,25 @@ def main():
     print("%d checks pass" % CHECKS[0])
 
 
+
+def test_deleted_module_fields_refused():
+    cases = [('MASK64', lambda: m._fold64(1, 2)), ('DEFAULT_SECRET', lambda: m.custom_secret(1)), ('_exact', lambda: m._acc_words([0] * 8)), ('_secret_words', lambda: m.secret_bytes([0] * 24))]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                assert "missing field" in str(exc), exc
+            else:
+                raise AssertionError(
+                    "deleted %s was not refused" % field)
+        finally:
+            setattr(m, field, saved)
+    check(True, "deleted module fields refused")
+
 if __name__ == "__main__":
     main()
+    test_deleted_module_fields_refused()
 

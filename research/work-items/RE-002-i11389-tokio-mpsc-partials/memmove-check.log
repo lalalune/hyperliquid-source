@@ -1,0 +1,40 @@
+# RE-002 #11389 round 6: does any tokio release on the box copy the mpsc message with ptr::copy (memmove)?
+# Static source reading and offline harness builds only; hl-node was read, never executed.
+
+## 1. tokio sources available offline (no download)
+#   1.44.2  src/node115-evm-rpc-expensive-call-limiter/vendor/tokio-1.44.2
+#   1.52.3  ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.52.3 (also src/node115-db/vendor)
+#   1.53.1  ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tokio-1.53.1 (also src/net-utils/vendor)
+$ rg -n "ptr::(copy|write)|copy_nonoverlapping" tokio-<v>/src/sync/mpsc/{block,list,chan}.rs
+1.44.2 block.rs:200  ptr::write(ptr, MaybeUninit::new(value));      (Block::write)
+1.52.3 block.rs:208  ptr::write(ptr, MaybeUninit::new(value));      (Block::write)
+1.53.1 block.rs:208  ptr::write(ptr, MaybeUninit::new(value));      (Block::write)
+# no ptr::copy or copy_nonoverlapping in block.rs, list.rs or chan.rs of any of the three
+$ diff -r tokio-1.52.3/src/sync/mpsc tokio-1.53.1/src/sync/mpsc
+# comment changes, and bounded.rs reserve_inner (WakeReceiverOnDrop guard); Block::write, list::Tx::push and chan::Tx::send unchanged
+$ diff tokio-1.44.2/src/sync/mpsc/{block,list}.rs tokio-1.53.1/...
+# only added `unsafe { }` blocks and Safety comments around the same calls
+
+## 2. #115 call sites of the two 618-byte Tx::send bodies (direct e8 rel32 scan of .text)
+0x14e2080 <- 0x15afb06, 0x15b0206
+0x16f6460 <- 0x16d3186, 0x16d3f26
+# at 0x15afac2: lock cmpxchg [rcx+0x1c0] (unbounded semaphore += 2, the inlined UnboundedSender::send), then the
+# 288-byte message is built at rsp+0x10: rbp at +0x10, memcpy(rsp+0x18, rsp+0x160, 0x108) through GOT 0x64df508,
+# 0 at +0x120, r14 at +0x128; rsi = rsp+0x10, rdi = r13; call 0x14e2080. 0x16d3152.. is the same shape
+# (memcpy from rsp+0x278, call 0x16f6460).
+
+## 3. harness of RE-002-i11389-tokio-mpsc-partials (tokio 1.53.1 full, rustc 1.95.0), one binary at 4 units,
+##    profile changed through CARGO_PROFILE_RELEASE_* ; memory-copy imports called by each function
+tag      setting                         send288 (caller)        out-of-line chan::Tx::send (288-byte message)
+base     cgu 4, debug off, lto thin      903 B: memcpy           618 B: memcpy
+dbglt    debug=line-tables-only          903 B: memcpy           618 B: memcpy
+dbg2     debug=2                         985 B: memcpy           inlined into send288
+fat      lto=fat                         1519 B: memcpy          inlined into send288
+nolto    lto=off                         686 B: memcpy           318 B: memcpy
+o2       opt-level=2                     945 B: memcpy           602 B: memcpy
+nooc     overflow-checks=false           903 B: memcpy           603 B: memcpy
+cgu1     codegen-units=1                 864 B: memcpy           inlined into send288
+cgu16    codegen-units=16                748 B: memcpy           inlined into send288
+dbgas    debug-assertions=true           1435 B: memcpy          inlined into send288
+# (the 8-byte-message Tx::send, 592..608 B, calls neither)
+# result: no setting gives memmove; #115 0x14e2080/0x16f6460 call memmove through GOT 0x64df568.

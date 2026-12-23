@@ -173,6 +173,112 @@ def validate_shape(data, start, tag, out):
     return required
 
 
+def child_copy(data, start, site):
+    code = list(DIS.disasm(data, start))
+    require(sum(i.size for i in code) == len(data), 'child decode')
+    index = next((n for n,i in enumerate(code) if i.address == site), 0)
+    require(index >= 7 and code[index].mnemonic == 'call', 'child site')
+    # Both builds use this indexed addressing mode. The copy has two stores.
+    reg, off = ('rbp', 0x60) if start == START else ('rbx', 0x70)
+    seq = [i.mnemonic+' '+i.op_str for i in code]
+    load = f'lea {reg}, [rsp + {off:#x}]'
+    require(load in seq[:index], 'stack pointer')
+    origin = seq.index(load)
+    for i in code[origin+1:index]:
+        require(not {i.reg_name(r) for r in i.regs_access()[1]} &
+                {reg, 'e'+reg[1:], reg[1:], reg[1:]+'l'}, 'pointer clobbered')
+    require(seq[index-7:index-2] == [
+        'lea rax, [rdx + rdx*4]',
+        'mov edx, dword ptr [rcx + rax*4 + 0x18]',
+        f'mov dword ptr [rsp + {off+16:#x}], edx',
+        'movups xmm0, xmmword ptr [rcx + rax*4 + 8]',
+        f'movaps xmmword ptr [rsp + {off:#x}], xmm0',
+    ] and seq[index-1] == f'mov rsi, {reg}', '20-byte child copy')
+    return dict(pointer=code[origin].address, stack_offset=off,
+                block=code[index-7].address, site=site)
+
+
+def overflow_edges(blob, x):
+    """Follow the saved signed overflow bit through the repeated gap report."""
+    start = x['extent']['start']
+    ins = list(DIS.disasm(blob, start))
+    at = {i.address:n for n,i in enumerate(ins)}
+    require(sum(i.size for i in ins) == len(blob), 'gap decode')
+    events = [at[x['calls'][n][0]] for n in (5,6,18,20,21)]
+    available, force, first, second, last = events
+    require([x['calls'][n][2] for n in (18,20,21)] == ['report']*3, 'gap calls')
+
+    def edge(idx, op):
+        i = ins[idx]
+        require(i.mnemonic == op and i.operands[0].imm in at, 'gap edge')
+        return at[i.operands[0].imm]
+
+    def linear(begin, call):
+        require(begin < call and all(i.mnemonic != 'call' and not i.mnemonic.startswith('j')
+                                     for i in ins[begin:call]), 'report block')
+
+    saved, = [n for n in range(available, force) if ins[n].mnemonic == 'seto']
+    flag = ins[saved].op_str
+    require(ins[saved-1].mnemonic == 'sub', 'sub overflow')
+    linear(edge(saved+1,'jo'), first)
+    resume = edge(first+3, 'jmp')
+    require(resume == saved+3, 'gap resume')
+    test, = [n for n in range(resume,force) if ins[n].mnemonic == 'test'
+             and ins[n].op_str == f'{flag}, {flag}']
+    # No write to either alias along the fallthrough or the first report path.
+    family = {'bl','bh','bx','ebx','rbx'} if flag == 'bl' else {'bpl','bp','ebp','rbp'}
+    require(flag in ('bl','bpl'), 'flag storage')
+    for i in ins[saved+1:test]+ins[edge(saved+1,'jo'):first+3]:
+        require(not {i.reg_name(r) for r in i.regs_access()[1]} & family, 'saved bit lost')
+    linear(edge(test+1, 'jne'), second)
+    hot, = [n for n in range(test+2,force) if ins[n].mnemonic == 'jo']
+    cold, = [n for n in range(second+1,last) if ins[n].mnemonic == 'jno']
+    require(ins[hot-1].mnemonic == ins[cold-1].mnemonic == 'add' and
+            ins[hot-1].op_str == ins[cold-1].op_str and
+            ins[hot-1].op_str.startswith('qword ptr [rsp + '), 'repeated addition')
+    require(edge(hot,'jo') == cold+1 and edge(cold,'jno') == hot+1 and
+            ins[hot+1].mnemonic == 'mulsd', 'overflow join')
+    linear(cold+1,last)
+    back = next(n for n in range(last+1,len(ins)) if ins[n].mnemonic.startswith('j'))
+    require(edge(back,'jmp') == hot+1, 'addition report resume')
+    return {name:ins[idx].address for name,idx in [
+        ('saved',saved), ('first',first), ('checked',test), ('second',second),
+        ('normal_add',hot-1), ('cold_add',cold-1), ('addition_report',last), ('join',hot+1)]}
+
+
+def call_forms(x):
+    blob = bytes.fromhex(x['body'])
+    a = x['extent']['start']
+    result = []
+    for pc, _, role in x['calls']:
+        op = blob[pc-a:pc-a+2]
+        form = 'direct' if op[0] == 0xe8 else 'slot' if op == b'\xff\x15' else 'register'
+        result.append([role, form])
+    return result
+
+
+def check_walk(x, target, borrowed):
+    data = bytes.fromhex(x['body'])
+    start = x['extent']['start']
+    require(call_forms(x) == call_forms(target) and len(x['calls']) == 34, 'call roles/forms')
+    locs = [f['location'] for f in x['fields'] if '/rustc/' in f.get('location', '')]
+    require(sorted(locs) == sorted(f['location'] for f in target['fields']
+                                   if '/rustc/' in f.get('location', '')) and
+            sorted(l.split('navigate.rs:')[-1] for l in locs if 'navigate.rs:' in l)
+            == ['161:36','534:47'], 'iterator locations')
+    code = list(DIS.disasm(data, start))
+    require(code[6].mnemonic == 'sub' and code[6].op_str == 'rsp, 0x188', 'stack frame')
+    site, _, role = x['calls'][1]
+    require(role == 'vault_amount', 'child callee')
+    if borrowed:
+        reject(child_copy, data, start, site)
+        i = next(n for n,k in enumerate(code) if k.address == site)
+        require([k.mnemonic+' '+k.op_str for k in code[i-4:i-1]] == [
+            'lea rax, [rdx + rdx*4]', 'lea rsi, [rcx + rax*4]', 'add rsi, 8'], 'borrow')
+        return dict(borrow=code[i-4].address, site=site)
+    return child_copy(data, start, site)
+
+
 def audit(node, im, target, info, units):
     fields = info['fields']
     text, syms = base.relocs(ELFFile(io.BytesIO(im.data)), 'text')
@@ -188,8 +294,11 @@ def audit(node, im, target, info, units):
                                          text,syms))
     expected = [r[2] for r in target['calls']]
     # Repeated gap overflow is marked hot in the probe, ahead of the first force.
-    expected.insert(6,expected.pop(20))
-    if units == 1:
+    if units in (1,2):
+        expected.insert(6,expected.pop(20))
+    if units in ('counted','borrowed'):
+        info['walk'] = check_walk(info, target, units == 'borrowed')
+    elif units == 1:
         require(expected.pop(23) == 'unwrap_failed', 'iterator control')
     else:
         expected[12] = '7get_mut'
@@ -207,11 +316,16 @@ def audit(node, im, target, info, units):
         force, = {f['va'] for f in x['fields'] if 'initializer' in f}
         require([f['state'] for f in x['fields'] if 'initializer' in f] == ['03000000']*2 and
                 [f['cell'] for f in x['fields'] if 'cell' in f] == [force]*4, 'lazy cell')
-    tag,out = ('rsi','rdi') if units == 1 else ('rdx','r13')
+    tag, out, metrics = {
+        1: ('rsi', 'rdi', (4415,938,391)),
+        2: ('rdx', 'r13', (4278,904,484)),
+        'counted': ('r12', 'r13', (4327,918,354)),
+        'borrowed': ('r14', 'rdx', (4423,930,398)),
+    }[units]
     a = info['extent']['start']
     info['receipt_fields'] = validate_shape(base.body(im,a),a,tag,out)
     require((info['bytes'],info['instructions'],info['aligned']) ==
-            ((4415,938,391) if units == 1 else (4278,904,484)), 'probe drift')
+            metrics, 'probe drift')
 
 
 def measure(node, path, left, target, units):
@@ -223,13 +337,13 @@ def measure(node, path, left, target, units):
     info['aligned'] = sum(r.size for r in m.get_matching_blocks())
     info['bytes'] = base.size(im,a)
     info['raw_equal_at_offset'] = sum(x==y for x,y in zip(base.body(node,START),base.body(im,a)))
-    info['codegen_units'] = units
+    info['codegen_units'] = 2 if units == 2 else 1
     audit(node,im,target,info,units)
     return info
 
 
 def main():
-    first, second = map(Path, sys.argv[1:])
+    first, second, *extra = map(Path, sys.argv[1:])
     data = Path('artifacts/node/115/hl-node').read_bytes()
     require(base.digest(data) == base.SHA, 'wrong #115 digest')
     node = base.Image(data,True)
@@ -247,6 +361,27 @@ def main():
         probe = measure(node,first/f'probe{units}',left,target,units)
         require(probe == measure(node,second/f'probe{units}',left,target,units), 'build drift')
         result['builds'].append(probe)
+    if extra:
+        c, d = extra
+        require(target['calls'][1][0] == 0x44af596, 'child call')
+        result = dict(sha256=base.SHA, start=START, end=END)
+        result['walk'] = check_walk(target, target, False)
+        result['overflow'] = overflow_edges(blob, target)
+        for site in [0x44af844,0x44af906,0x44af926,0x44b01ec,0x44b01f2,0x44b0234]:
+            bad = bytearray(blob)
+            bad[site-START] ^= 1
+            reject(overflow_edges, bad, target)
+        result['forms'] = call_forms(target)
+        for site in [0x44af3c4,0x44af57d,0x44af581,0x44af585,0x44af58a,0x44af58f,0x44af595]:
+            bad = bytearray(blob)
+            bad[site-START] ^= 1
+            reject(child_copy, bad, START, 0x44af596)
+        for kind in ('counted','borrowed'):
+            probe = measure(node,c/kind,left,target,kind)
+            require(probe == measure(node,d/kind,left,target,kind), 'walk drift')
+            if kind == 'counted':
+                probe['overflow'] = overflow_edges(bytes.fromhex(probe['body']), probe)
+            result[kind] = probe
     print(json.dumps(result,indent=2,sort_keys=True))
 
 

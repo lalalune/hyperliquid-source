@@ -1,0 +1,13 @@
+--- a/l/src/lib.rs
++++ b/l/src/lib.rs
+@@ -246,8 +246,9 @@
+ #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+ pub struct DateTime { date: std::num::NonZeroI32, secs: u32, nanos: u32 }
+ /// 1970-01-01T00:00:00.
++impl DateTime { pub const UNIX_EPOCH: Self = Self { date: std::num::NonZeroI32::new(0xf6401a).unwrap(), secs: 0, nanos: 0 }; }
+ impl Default for DateTime {
+-    fn default() -> Self { DateTime { date: std::num::NonZeroI32::new(1970 << 13 | 1 << 4 | 0xa).unwrap(), nanos: 0, secs: 0 } }
++    fn default() -> Self { Self::UNIX_EPOCH }
+ }
+ impl<'de> Deserialize<'de> for DateTime {
+     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {

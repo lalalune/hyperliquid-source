@@ -19,7 +19,7 @@ use exchange::{
     orderbook::{tif_name_codec::Tif, OrderRecord},
     perp_match_entry::PerpMatchEntry,
     perp_match_fees::MatchFees,
-    perp_match_size::{MakerStatus, MatchSize},
+    perp_match_size::{MakerStatus, OrderMatchSize},
     perp_order_ids::PerpBookOrder,
     perp_pretrade::PerpRiskOrder,
     perp_trade_limits::TradeTier,
@@ -36,8 +36,8 @@ fn registry() -> Exchange {
             DexMetadata::Main {
                 asset_to_recent_oi: vec![],
                 override_max_oi_per_second: vec![],
-                reset_recent_oi_bucket_guard: vec![],
-                assets_at_open_interest_cap: vec![],
+                reset_recent_oi_bucket_guard: Default::default(),
+                assets_at_open_interest_cap: Default::default(),
             },
             Default::default(),
         )
@@ -66,7 +66,7 @@ fn registry() -> Exchange {
                     oi_sz_cap_per_perp: 0,
                     max_transfer_ntl2: 0,
                     max_under_initial_margin_transfer_ntl2: 0,
-                    daily_px_range: 0,
+                    daily_px_range: std::num::NonZeroU64::MIN,
                     max_n_users_with_positions: 0,
                 },
                 backstop_liquidator_state: None,
@@ -162,6 +162,7 @@ fn main() {
         };
         let entry = PerpMatchEntry {
             pending: PerpBookOrder {
+                builder: None,
                 oid: taker_id as u64,
                 order,
             },
@@ -169,6 +170,8 @@ fn main() {
             requested_lots: remaining as u64,
         };
         let maker = OrderRecord {
+            tif: None,
+            builder: None,
             oid: maker_id as u64,
             user: maker,
             side: side.opposite(),
@@ -211,7 +214,7 @@ fn main() {
             ex.check_perp_fill(
                 &entry,
                 &maker,
-                MatchSize {
+                OrderMatchSize {
                     maker: MakerStatus::Unchanged,
                     taker_error: None,
                     taker_lots: remaining as u64,

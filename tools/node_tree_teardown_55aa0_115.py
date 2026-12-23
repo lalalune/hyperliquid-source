@@ -47,7 +47,7 @@ def _payload(value):
         # Decimal and Fraction spellings are numeric too: 0.0 and
         # Decimal(0) compare equal to the null payload yet were
         # released as a live +0x30 payload instead of refusing.
-        raise ValueError("payload is not a pointer value: %r" % (value,))
+        raise ValueError("payload is not a pointer value")
     return value
 
 
@@ -61,7 +61,7 @@ def _node_slots(node):
     plain dict is read, exactly once.
     """
     if type(node) is not Node:
-        raise ValueError("node must be an exact Node or None: %r" % (node,))
+        raise ValueError("node must be an exact Node or None")
     state = object.__getattribute__(node, "__dict__")
     if type(state) is not dict:
         raise ValueError("node slots must be a plain dict")
@@ -74,7 +74,7 @@ def _node_slots(node):
             raise ValueError("node is missing slot %r" % slot)
     if set(state) != {"payload", "down", "next"} or any(
             type(key) is not str for key in state):
-        raise ValueError("node carries extra slots: %r" % (node,))
+        raise ValueError("node carries extra slots")
     return state["payload"], state["down"], state["next"]
 RELEASE_HELPER = 0x5D350C0
 
@@ -126,7 +126,7 @@ def destroy(root, emit):
                 events.append(("free", node, NODE_SIZE))
                 continue
             if id(node) in seen:
-                raise ValueError("node revisited: %r" % (node,))
+                raise ValueError("node revisited")
             seen.add(id(node))
             payload, down, nxt = _node_slots(node)
             payload = _payload(payload)

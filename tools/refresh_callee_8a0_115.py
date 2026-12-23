@@ -240,10 +240,12 @@ def refresh_step(state, flag, walk_results, produce, name, ptr, pid):
         # Validate every field this arm reads/writes from its
         # exact stored key before the first write-back.
         snapshot = _field(state, "snapshot")
-        no_progress = _field(state, "no_progress")
+        # snapshot+0x124 is a dword (seq at +0x120, head at
+        # +0x128): read it at native width like seq, so a wide
+        # or negative spelling cannot bump past the field.
+        no_progress = _exact(_field(state, "no_progress"),
+                             "no_progress", 0xFFFFFFFF)
         _field(state, "published")
-        if type(no_progress) is not int:
-            raise ValueError("no_progress must be an exact integer")
         if snapshot is not None and (type(snapshot) is not dict
                                      or any(type(key) is not str
                                             for key in snapshot)):
@@ -252,7 +254,7 @@ def refresh_step(state, flag, walk_results, produce, name, ptr, pid):
             _field(snapshot, "no_progress")
         state["counter_lo"] = counter_lo
         state["counter_hi"] = counter_hi
-        state["no_progress"] = no_progress + 1
+        state["no_progress"] = (no_progress + 1) & 0xFFFFFFFF
         if snapshot is not None:
             snapshot["no_progress"] = state["no_progress"]
         state["published"] = (publish_copy(snapshot)
@@ -260,9 +262,11 @@ def refresh_step(state, flag, walk_results, produce, name, ptr, pid):
         return {"path": "no-progress", "allowed": allowed,
                 "delta": delta}
     snapshot = _field(state, "snapshot")
-    no_progress = _field(state, "no_progress")
-    if type(no_progress) is not int:
-        raise ValueError("no_progress must be an exact integer")
+    # Same dword read as the no-progress arm: the value copied
+    # into the filled snapshot at +0x124 is the field itself,
+    # never a wider or negative spelling of it.
+    no_progress = _exact(_field(state, "no_progress"),
+                         "no_progress", 0xFFFFFFFF)
     _field(state, "published")
     head = _field(state, "head")
     _field(state, "last_value")

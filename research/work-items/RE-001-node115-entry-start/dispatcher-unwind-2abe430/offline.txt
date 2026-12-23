@@ -1,0 +1,77 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+004d2754 000000000000002c 0013c02c FDE cie=0039672c pc=0000000002abe430..0000000002abe465
+004d54bc 000000000000005c 0013ed94 FDE cie=0039672c pc=0000000002ae1690..0000000002ae27b2
+000e4f34 000000000000001c 000e4f38 FDE cie=00000000 pc=0000000002cd8370..0000000002cd83af
+004d1114 0000000000000064 0013a9ec FDE cie=0039672c pc=0000000002ab8830..0000000002ab89ef
+0072edcc 0000000000000034 003986a4 FDE cie=0039672c pc=0000000005cfc620..0000000005cfc6e6
+0001c184 0000000000000018 0001c188 FDE cie=00000000 pc=0000000001680cab..0000000001680cbf
+LSDA 0x25b8e8 rows 4
+target table ff9b15011007061c000d1200001f082f01270e00007f000000000000
+0x2abe437 0x2abe43d 0x2abe44c 0x0
+0x2abe43d 0x2abe44f 0x0 0x0
+0x2abe44f 0x2abe457 0x2abe45f 0x1
+0x2abe457 0x2abe465 0x0 0x0
+LSDA 0x25e750 rows 81
+2abe430 4156 push r14
+2abe432 53 push rbx
+2abe433 50 push rax
+2abe434 4889fb mov rbx, rdi
+2abe437 ff156333a203 call qword ptr [rip + 0x3a23363]
+2abe43d 4889df mov rdi, rbx
+2abe440 4883c408 add rsp, 8
+2abe444 5b pop rbx
+2abe445 415e pop r14
+2abe447 e9e4a3ffff jmp 0x2ab8830
+2abe44c 4989c6 mov r14, rax
+2abe44f 4889df mov rdi, rbx
+2abe452 e8d9a3ffff call 0x2ab8830
+2abe457 4c89f7 mov rdi, r14
+2abe45a e8f1259303 call 0x63f0a50
+2abe45f ff155b10a203 call qword ptr [rip + 0x3a2105b]
+63f0a50 ff2522d70f00 jmp qword ptr [rip + 0xfd722]
+00000000064e17a0  0000000000000008 R_X86_64_RELATIVE                         5cfc620
+00000000064df4c0  0000000000000008 R_X86_64_RELATIVE                         1680cab
+00000000064ee178  0000000600000007 R_X86_64_JUMP_SLOT     0000000000000000 _Unwind_Resume@GCC_3.0 + 0
+2cd83a2 e8e992e0ff call 0x2ae1690
+2ae2522 488dbc24682e0000 lea rdi, [rsp + 0x2e68]
+2ae252a e801bffdff call 0x2abe430
+2ae271f 488dbc2420020000 lea rdi, [rsp + 0x220]
+2ae2727 e804bdfdff call 0x2abe430
+2ae1c53 4c89e7 mov rdi, r12
+2ae1c56 ff1514fb9f03 call qword ptr [rip + 0x39ffb14]
+2ae2338 e8234cfeff call 0x2ac6f60
+parent call range 0x2ae1c53 0x2ae1c5c 0x2ae250b 0x0
+parent call range 0x2ae2338 0x2ae233d 0x2ae24d0 0x0
+2ae24d0 4989c6 mov r14, rax
+2ae24d3 4c89bc2438020000 mov qword ptr [rsp + 0x238], r15
+2ae24db 48ff842430020000 inc qword ptr [rsp + 0x230]
+2ae24e3 e937020000 jmp 0x2ae271f
+2ae250b 4989c6 mov r14, rax
+2ae250e f049ff0f lock dec qword ptr [r15]
+2ae2512 750e jne 0x2ae2522
+2ae2514 488dbc2420020000 lea rdi, [rsp + 0x220]
+2ae251c ff1536d99f03 call qword ptr [rip + 0x39fd936]
+2ae2522 488dbc24682e0000 lea rdi, [rsp + 0x2e68]
+2ae252a e801bffdff call 0x2abe430
+2ae252f e9f8010000 jmp 0x2ae272c
+two identical objects 1be49d6193ad6562bf314bca9cc99654bf3779e22cd6015c1e3ed0f667e647eb
+negative pic length 55
+raw 415653504889fbff15000000004889df4883c4085b415ee9000000004989c64889dfe8000000004c89f7e800000000ff1500000000 exception ff9b15011007061c000d1200001f082f01270e00007f000000000000
+0x9 9 first -4 0x64e17a0
+0x18 4 _ZN7release7cleanup17h389f674b5f25b7a0E -4 0x2ab8830
+0x23 4 _ZN7release7cleanup17h389f674b5f25b7a0E -4 0x2ab8830
+0x2b 4 _Unwind_Resume -4 0x63f0a50
+0x31 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -4 0x64df4c0
+placed 415653504889fbff156333a2034889df4883c4085b415ee9e4a3ffff4989c64889dfe8d9a3ffff4c89f7e8f1259303ff155b10a203 target 415653504889fbff156333a2034889df4883c4085b415ee9e4a3ffff4989c64889dfe8d9a3ffff4c89f7e8f1259303ff155b10a203
+rejected flipped byte 53 0
+rejected flipped byte 53 35
+rejected flipped byte 28 7
+code 53/53 LSDA 28/28 relocations 5/5 masks 0

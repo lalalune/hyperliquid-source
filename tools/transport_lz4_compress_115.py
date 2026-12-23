@@ -124,6 +124,18 @@ MARK_BASE = 0x7700000000
 
 
 def load_image(path=BINARY, expected=SHA256):
+    if not (type(path) is str or isinstance(path, pathlib.Path)) or not str(path):
+        raise EvidenceError("load_image requires an exact path")
+    try:
+        str(path).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("load_image requires an exact path")
+    if type(expected) is not str:
+        raise EvidenceError("load_image requires an exact expected digest")
+    try:
+        expected.encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("load_image requires an exact expected digest")
     blob = pathlib.Path(path).read_bytes()
     digest = hashlib.sha256(blob).hexdigest()
     if digest != expected:
@@ -1696,6 +1708,8 @@ def range_controls():
 
 
 def load_image_bytes(blob):
+    if type(blob) is not bytes:
+        raise EvidenceError("load_image_bytes requires exact bytes blob")
     if hashlib.sha256(blob).hexdigest() != SHA256:
         raise EvidenceError("binary SHA-256 mismatch")
     return Image(blob)
@@ -1830,9 +1844,17 @@ def write_coverage(handle, machine_seen):
         handle.write("%#x\t%d\t%d\t%s\n" % (entry, len(rows), len(seen), ",".join("%#x-%#x" % tuple(g) for g in gaps)))
 
 
-def main():
+def main(argv=None):
     global IMAGE
-    args = sys.argv[1:]
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise EvidenceError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise EvidenceError("main requires an exact argv list of strings")
+    args = sys.argv[1:] if argv is None else list(argv)
     if len(args) != 2 or args[0] != "--out":
         raise SystemExit("usage: transport_lz4_compress_115.py --out <folder>")
     out = pathlib.Path(args[1])

@@ -4,7 +4,7 @@
 //!
 //! This models the four observed enum tags, exact variant names, and the JSON
 //! unit-variant representation. It does not encode the enclosing MessagePack
-//! state record or reproduce serde error/allocation behavior.
+//! state record or reproduce the native serde error ABI.
 
 /// HIP-3 DEX disabled-state enum, in the observed declaration/tag order.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -29,13 +29,33 @@ impl DisabledState {
 
     /// Decode one of the four exact UTF-8 names. Matching is case-sensitive.
     pub fn from_name(name: &str) -> Option<Self> {
+        Self::from_bytes(name.as_bytes())
+    }
+
+    fn from_bytes(name: &[u8]) -> Option<Self> {
         match name {
-            "Na" => Some(Self::Na),
-            "UserDisabled" => Some(Self::UserDisabled),
-            "ValidatorDisabled" => Some(Self::ValidatorDisabled),
-            "m" => Some(Self::M),
+            b"Na" => Some(Self::Na),
+            b"UserDisabled" => Some(Self::UserDisabled),
+            b"ValidatorDisabled" => Some(Self::ValidatorDisabled),
+            b"m" => Some(Self::M),
             _ => None,
         }
+    }
+
+    /// Visit a binary variant identifier. Only the diagnostic uses lossy UTF-8.
+    /// The error is the MessagePack syntax message without its native wrapper.
+    pub fn visit_bytes(input: &[u8]) -> Result<Self, alloc::string::String> {
+        if let Some(state) = Self::from_bytes(input) {
+            return Ok(state);
+        }
+        let shown = alloc::string::String::from_utf8_lossy(input);
+        Err(alloc::format!(
+            "unknown variant `{shown}`, expected one of `{}`, `{}`, `{}`, `{}`",
+            Self::Na.name(),
+            Self::UserDisabled.name(),
+            Self::ValidatorDisabled.name(),
+            Self::M.name(),
+        ))
     }
 
     /// Decode the one-byte enum tag used by the observed writer jump table.

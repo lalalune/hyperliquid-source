@@ -1,7 +1,7 @@
 """Exact-shape controls for read() in tools/node115_lu_handon.py.
 
 Importing the verifier is avoided: the test extracts the read()
-definition via AST and supplies DATA.
+definition and the two helpers it calls via AST and supplies DATA.
 """
 import ast
 import unittest
@@ -13,13 +13,15 @@ ROOT = Path(__file__).resolve().parents[1]
 def load_read(data):
     source = (ROOT / 'tools' / 'node115_lu_handon.py').read_text(encoding='utf-8')
     tree = ast.parse(source)
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef) and node.name == 'read':
-            namespace = {'DATA': data}
-            exec(compile(ast.Module(body=[node], type_ignores=[]),
-                         'node115_lu_handon.py', 'exec'), namespace)
-            return namespace['read']
-    raise AssertionError('read() not found')
+    wanted = ('_data', '_read_from', 'read')
+    body = [node for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name in wanted]
+    if sorted(node.name for node in body) != sorted(wanted):
+        raise AssertionError('read() or a helper not found')
+    namespace = {'DATA': data}
+    exec(compile(ast.Module(body=body, type_ignores=[]),
+                 'node115_lu_handon.py', 'exec'), namespace)
+    return namespace['read']
 
 
 class ReadExactTests(unittest.TestCase):

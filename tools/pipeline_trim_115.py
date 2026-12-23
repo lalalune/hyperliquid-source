@@ -77,14 +77,14 @@ class PipelineTrimError(Exception):
 
 def _s32(value):
     if type(value) is not int:
-        raise PipelineTrimError("value is not an integer: %r" % (value,))
+        raise PipelineTrimError("value is not an integer")
     value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
 def _u64(value):
     if type(value) is not int:
-        raise PipelineTrimError("value is not an integer: %r" % (value,))
+        raise PipelineTrimError("value is not an integer")
     return value & MASK64
 
 
@@ -112,7 +112,7 @@ def trim_trailing_empty_groups(count, groups):
     # Entries the downward scan never reaches stay unread.
     if type(groups) not in (list, tuple):
         raise PipelineTrimError(
-            "groups is not an exact list/tuple: %r" % (groups,))
+            "groups is not an exact list/tuple")
     if len(groups) < count:
         raise PipelineTrimError(
             "group list shorter than count: %d < %d" % (len(groups), count))
@@ -120,8 +120,7 @@ def trim_trailing_empty_groups(count, groups):
         entry = groups[index]
         if type(entry) is not tuple or len(entry) != 2:
             raise PipelineTrimError(
-                "group entry is not an exact (begin, end) pair: %r"
-                % (entry,))
+                "group entry is not an exact (begin, end) pair")
         begin, end = entry
         begin = _u64(begin)
         end = _u64(end)
@@ -146,14 +145,14 @@ def pipeline_prologue(count, groups, flag, steps=None):
     is nonzero and "via-0x5f6d700" otherwise.
     """
     if type(flag) is not int:
-        raise PipelineTrimError("flag is not an integer: %r" % (flag,))
+        raise PipelineTrimError("flag is not an integer")
     # The step record is a plain list the model appends to: a
     # tuple/str/dict or a list subclass spelling append would
     # crash raw (or record a sequence nobody modelled) after
     # the first native call was already recorded.
     if steps is not None and type(steps) is not list:
         raise PipelineTrimError(
-            "steps is not an exact list: %r" % (steps,))
+            "steps is not an exact list")
     seq = steps if steps is not None else []
     seq.append(("0x5f6b660",))
     trimmed = trim_trailing_empty_groups(count, groups)

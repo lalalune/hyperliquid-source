@@ -5,7 +5,8 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from accessor_parents import (PACKET, SHA256, SIZE, TARGET, analyze)
+from accessor_parents import (PACKET, SHA256, SIZE, TARGET, _fde_map,
+                              _rel_map, analyze, hx)
 
 
 def payload(path):
@@ -99,6 +100,40 @@ class AccessorParentsTest(unittest.TestCase):
         boundary = ' '.join(self.payload['boundary'])
         self.assertIn('not named anywhere in the binary', boundary)
         self.assertIn('not re-claimed', boundary)
+
+
+class NativeWidthGuardTest(unittest.TestCase):
+    def test_qword_bounds(self):
+        u64 = 1 << 64
+        # In-range controls, incl. signed-qword addend edges, the
+        # RELATIVE plain-VA spelling, and an end at 2**64.
+        self.assertEqual(
+            _rel_map({'map': {0x1000: {'type': 1,
+                                       'addend': -(1 << 63)}}}),
+            {0x1000: {'type': 1, 'addend': -(1 << 63)}})
+        self.assertEqual(
+            _rel_map({'map': {0x1000: {'type': 8, 'addend': u64 - 1}}}),
+            {0x1000: {'type': 8, 'addend': u64 - 1}})
+        self.assertEqual(
+            _fde_map({u64 - 8: {'start': u64 - 8, 'end': u64,
+                                'bytes': 8}}),
+            {u64 - 8: {'start': u64 - 8, 'end': u64, 'bytes': 8}})
+        self.assertEqual(hx(u64 - 1), '0xffffffffffffffff')
+        for bad in (
+                lambda: _rel_map({'map': {u64: {'type': 1,
+                                                'addend': 0}}}),
+                lambda: _rel_map({'map': {0x1000: {'type': 1,
+                                                   'addend': 1 << 63}}}),
+                lambda: _rel_map({'map': {0x1000: {
+                    'type': 1, 'addend': -(1 << 63) - 1}}}),
+                lambda: _fde_map({u64: {'start': u64, 'end': u64 + 8,
+                                        'bytes': 8}}),
+                lambda: _fde_map({u64 - 8: {'start': u64 - 8,
+                                            'end': u64 + 8,
+                                            'bytes': 16}}),
+                lambda: hx(u64)):
+            with self.assertRaises(ValueError):
+                bad()
 
 
 if __name__ == '__main__':

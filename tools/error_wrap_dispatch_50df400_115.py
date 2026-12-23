@@ -186,8 +186,13 @@ def error_wrap(mem, out, value, env):
     cleanup = getattr(env, "cleanup", None)
     if not callable(wrap) or not callable(cleanup):
         raise ValueError("env must supply callable wrap/cleanup")
+    # Build the 32-byte stack descriptor before entering the try block:
+    # the LSDA landing pad at 0x50df49d covers only the wrap call at
+    # 0x50df438 (0x5101070), not stack setup at 0x50df40a..0x50df433.
+    # Refusing a malformed `out` must not spuriously invoke cleanup(value).
+    descriptor = build_descriptor(out, value)
     try:
-        result = wrap(DESCRIPTOR_ID, build_descriptor(out, value))
+        result = wrap(DESCRIPTOR_ID, descriptor)
     except Exception:
         cleanup(value)
         raise

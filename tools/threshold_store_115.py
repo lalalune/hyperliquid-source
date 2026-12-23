@@ -209,22 +209,22 @@ def recompute(obj):
         try:
             element = record[1]
         except (TypeError, IndexError):
-            raise ThresholdStoreError("scan record is not a pair: %r" % (record,))
+            raise ThresholdStoreError("scan record is not a pair")
         if element is None:
             raise ThresholdStoreError("scan record element is null")
         if type(element) is not dict:
             # A dict subclass spells flag/value through __getitem__.
             raise ThresholdStoreError(
-                "element must be an exact dict: %r" % (element,))
+                "element must be an exact dict")
         if any(type(key) is not str for key in element) or not (
                 set(element) <= {"flag", "value"}):
             raise ThresholdStoreError(
-                "element carries undocumented keys: %r" % (element,))
+                "element carries undocumented keys")
         try:
             flag = _exact(element["flag"], 8, "flag")
             value = _u64(element["value"])
         except (TypeError, KeyError):
-            raise ThresholdStoreError("element missing flag/value: %r" % (element,))
+            raise ThresholdStoreError("element missing flag/value")
         # The record's first qword is read only on the append arm.
         if flag == 0 and 0 < value < threshold:
             _exact(record[0], 64, "record first qword")
@@ -255,18 +255,18 @@ def recompute(obj):
         try:
             element = record[1]
         except (TypeError, IndexError):
-            raise ThresholdStoreError("scan record is not a pair: %r" % (record,))
+            raise ThresholdStoreError("scan record is not a pair")
         if element is None:
             raise ThresholdStoreError("scan record element is null")
         if type(element) is not dict:
             # A dict subclass spells flag/value through __getitem__.
             raise ThresholdStoreError(
-                "element must be an exact dict: %r" % (element,))
+                "element must be an exact dict")
         try:
             flag = _exact(element["flag"], 8, "flag")
             value = _u64(element["value"])
         except (TypeError, KeyError):
-            raise ThresholdStoreError("element missing flag/value: %r" % (element,))
+            raise ThresholdStoreError("element missing flag/value")
         if flag != 0:
             continue
         if value == 0:

@@ -93,3 +93,12 @@ python3 -B "$p/check.py"
 objdump -d -Mintel --start-address=0x3676a30 --stop-address=0x3676c32 artifacts/node/115/hl-node
 objdump -d -Mintel --start-address=0x3c3c7b5 --stop-address=0x3c3c7db artifacts/node/115/hl-node
 ```
+
+## Re-pin (2026-12-19)
+
+Commit 59acb350b5 changed src/node115-base/src/l1_map.rs (Large representation
+in L1Map::remove), so check.py stopped at `records changed`. Rerunning it
+with the new file changes only `base_sha256` (078e5d6b... to 92e1b4a9...);
+every object/target length, raw-equal and placed-equal count, the edge
+order, both builds and the 482-byte destructuring control are unchanged.
+records.json was rewritten with `check.py --write` and MANIFEST.sha256 updated.

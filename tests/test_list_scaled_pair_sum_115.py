@@ -289,6 +289,23 @@ def test_respelled_header_node_field_keys_refuse():
         _chain(["a"]), lambda *a: (3, 4), 0, 0) == (3, 4)
 
 
+def test_exploding_repr_callee_components_refuse():
+    # A non-integer scaled/clamped component whose __repr__ raises
+    # must still refuse with ValueError, not leak the repr error.
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    for pair in ((Boom(), 1), (1, Boom())):
+        try:
+            list_scaled_pair_sum(_chain(["a"]), lambda *a: pair, 0, 0)
+            raise AssertionError("exploding-repr component did not raise")
+        except ValueError:
+            pass
+    assert list_scaled_pair_sum(
+        _chain(["a"]), lambda *a: (5, 7), 0, 0) == (5, 7)
+
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]

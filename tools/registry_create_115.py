@@ -189,54 +189,67 @@ class Status:
 def submatch(mode, pattern, query, pos):
     """Sub-pattern matcher 0x61f8280 (re-shipped from #3386).
 
-    Consumes one token from ``query`` starting at ``pos`` and
-    returns the position after it, or -1 on failure. ``pattern``
-    is the 0x28-byte record's string field; ``mode`` is its +0x20
-    field: 2 = literal substring, 3 = integer, 4 = float, any
-    other value = find the pattern text first.
+    Matches the segment of ``query`` starting at ``pos`` followed by
+    the separator ``pattern`` and returns the position immediately
+    after ``pattern``, or -1 on failure:
+      * 0x61f8290..0x61f8297: refuse when ``pos + len(pattern) > len(query)``.
+      * mode == 2 (literal, 0x61f83b8..0x61f840b): compare ``pattern``
+        at ``pos`` and return ``pos + len(pattern)`` (does not require
+        EOF).
+      * mode != 2 (0x61f82af..0x61f83a8): locate the separator starting
+        at ``pos + 1`` (``pos + 1`` directly when ``pattern == ""``,
+        else ``query.find(pattern, pos + 1)``), then validate
+        ``query[pos:found]`` as an integer (mode 3), float (mode 4), or
+        non-empty wildcard token (any other mode) and return
+        ``found + len(pattern)``.
     """
-    if pos > len(query):
+    if pos < 0 or pos + len(pattern) > len(query):
         return -1
     if mode == 2:
         if query[pos:pos + len(pattern)] != pattern:
             return -1
-        end = pos + len(pattern)
-        if end != len(query):
+        return pos + len(pattern)
+    if not pattern:
+        found = pos + 1
+    else:
+        found = query.find(pattern, pos + 1)
+        if found == -1:
             return -1
-        return end
     if mode == 3:
-        i = pos
-        if i < len(query) and query[i] == "-":
-            i += 1
-        start = i
-        while i < len(query) and "0" <= query[i] <= "9":
-            i += 1
-        if i == start:
+        if pos >= len(query) or found > len(query):
             return -1
-        return i
-    if mode == 4:
-        i = pos
-        if i < len(query) and query[i] == "-":
+        i = pos + 1 if query[pos] == "-" else pos
+        if i >= found:
+            return -1
+        while i < found:
+            ch = query[i]
+            if not ("0" <= ch <= "9"):
+                return -1
             i += 1
+        return found + len(pattern)
+    if mode == 4:
+        if pos >= len(query) or found > len(query):
+            return -1
+        i = pos + 1 if query[pos] == "-" else pos
+        if i >= found:
+            return -1
         digits = 0
         seen_dot = False
-        while i < len(query):
+        while i < found:
             ch = query[i]
-            if "0" <= ch <= "9":
-                digits += 1
-                i += 1
-            elif ch == "." and not seen_dot:
+            if ch == ".":
+                if seen_dot:
+                    return -1
                 seen_dot = True
-                i += 1
+            elif "0" <= ch <= "9":
+                digits += 1
             else:
-                break
-        if digits == 0:
+                return -1
+            i += 1
+        if digits <= 0:
             return -1
-        return i
-    found = query.find(pattern, pos)
-    if found == -1:
-        return -1
-    return submatch(3, pattern, query, found + len(pattern))
+        return found + len(pattern)
+    return found + len(pattern)
 
 
 def _field(obj, name):
@@ -289,14 +302,48 @@ class PatternEntry:
             return bool(_field(self, "flag")) and pattern == query
         if _field(self, "offset") + prefix_len > len(query):
             return False
-        if len(pattern) > prefix_len or not query.startswith(pattern):
+        if len(pattern) != prefix_len or not query.startswith(pattern):
             return False
+        # 0x61f84d6: first sub_pattern's separator is always matched
+        # literally (mode 2); 0x61f84f6 loads the previous entry's
+        # +0x20 mode for the next separator, and the final entry's mode
+        # validates the trailing suffix query[pos:] at 0x61f8598..0x61f866e.
         pos = prefix_len
-        for mode, text in _field(self, "sub_patterns"):
+        mode = 2
+        for entry_mode, text in _field(self, "sub_patterns"):
             pos = submatch(mode, text, query, pos)
             if pos == -1:
                 return False
-        return pos == len(query)
+            mode = entry_mode
+        if mode == 2:
+            return pos == len(query)
+        if pos > len(query):
+            return False
+        if pos == len(query) and mode != 0:
+            return False
+        if mode == 3:
+            i = pos + 1 if pos < len(query) and query[pos] == "-" else pos
+            if i >= len(query):
+                return False
+            for ch in query[i:]:
+                if not ("0" <= ch <= "9"):
+                    return False
+            return True
+        if mode == 4:
+            i = pos + 1 if pos < len(query) and query[pos] == "-" else pos
+            digits = 0
+            seen_dot = False
+            for ch in query[i:]:
+                if ch == ".":
+                    if seen_dot:
+                        return False
+                    seen_dot = True
+                elif "0" <= ch <= "9":
+                    digits += 1
+                else:
+                    return False
+            return digits > 0
+        return True
 
     def matches(self, query):
         """Slot 2 (0x61f8670): own name, then each extra pattern."""

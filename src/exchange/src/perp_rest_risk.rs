@@ -324,6 +324,13 @@ impl Exchange {
             .cancel_order_at(user, oid, window, sink)
             .map_err(RestCancelError::Book)?;
         let after = book.open_order_count(user);
+        // An activated trailing order (kind 10) leaves the trailing counts
+        // (0x5913430; RE-006-i3915-trailing-scan, `rest_then_cancel`).
+        if self.open_orders.perp_triggered.remove(&(asset, oid))
+            == Some(node115_orderbook::OrderDescription::TrailingStopMarket)
+        {
+            self.open_orders.perp_trailing.release(*user);
+        }
         let delta = RestDelta::reservation(asset, &removed);
         self.finish_perp_removal(delta, before, after, report)
             .map_err(RestCancelError::AfterUnlink)?;
@@ -494,19 +501,39 @@ impl Exchange {
             return Ok(());
         };
         let side = usize::from(side == Side::Ask);
+        // The stored value and quantity of the order's side are converted to
+        // signed at 0x4483fb6 and 0x4483fd3 (`l1/src/qtys/mod.rs:847`, `:848`),
+        // each just before its sum. #115 unwraps both conversions, so a
+        // stored word past i64::MAX has no reply. The other side is not
+        // converted. A value overflow is reported before the quantity is read.
+        // The lots were converted first, at 0x4483bc8; both callers refuse
+        // them before this point.
         let held = row.side_values[side];
-        let quantity = row.side_quantities[side];
-        let (next_value, next_quantity) = if reservation.is_some() {
-            (
-                add_signed(held, value, RestOverflow::Value, &mut report),
-                add_signed(quantity, lots, RestOverflow::Quantity, &mut report),
-            )
+        if held > i64::MAX as u64 {
+            return Err(OrderError::InvalidLayout);
+        }
+        let next_value = if reservation.is_some() {
+            Some(add_signed(held, value, RestOverflow::Value, &mut report))
         } else {
-            // 0x4483feb branches before either store if either result is negative.
-            let (Some(v), Some(q)) = (held.checked_sub(value), quantity.checked_sub(lots)) else {
-                return Ok(());
-            };
-            (v, q)
+            held.checked_sub(value)
+        };
+        let quantity = row.side_quantities[side];
+        if quantity > i64::MAX as u64 {
+            return Err(OrderError::InvalidLayout);
+        }
+        let next_quantity = if reservation.is_some() {
+            Some(add_signed(
+                quantity,
+                lots,
+                RestOverflow::Quantity,
+                &mut report,
+            ))
+        } else {
+            quantity.checked_sub(lots)
+        };
+        // 0x4483feb branches before either store if either result is negative.
+        let (Some(next_value), Some(next_quantity)) = (next_value, next_quantity) else {
+            return Ok(());
         };
         row.side_values[side] = next_value;
         row.side_quantities[side] = next_quantity;

@@ -549,7 +549,7 @@ fn highest(vote: &HotStuffVoteState) -> QcSummary {
 #[test]
 fn multistep_traces_match_node115() {
     let rows = table(TRACE);
-    assert_eq!(rows.len(), 321);
+    assert_eq!(rows.len(), 412);
     let mut state: Option<(HotStuffVoteState, RoundState)> = None;
     let mut labels: BTreeMap<[u8; 32], String> = BTreeMap::new();
     // Trace I: the Keccak-256 key of each transaction add_tx saw, and those it sent on its channel.
@@ -563,10 +563,10 @@ fn multistep_traces_match_node115() {
         let effects: Vec<&str> = match row["effects"] {
             "-" => vec![],
             // Frees come from the map's representation change (ring -> tree), which the
-            // model's BTreeMap does not have.
+            // model's BTreeMap does not have; so do the `form:` records of trace J.
             text => text
                 .split(';')
-                .filter(|e| !e.starts_with("free:"))
+                .filter(|e| !e.starts_with("free:") && !e.starts_with("form:"))
                 .collect(),
         };
         let mut expected_effects: Vec<String> = Vec::new();
@@ -742,6 +742,9 @@ fn multistep_traces_match_node115() {
                         h(f[0])
                     };
                     labels.insert(hash, f[0].to_string());
+                    // The harness builds a fresh backing Arc (strong count 1), also for a hash
+                    // add_tx once sent on its channel (trace J re-adds the committed n9).
+                    sent.remove(&hash);
                     vote.local_tx_sizes.remove(&hash);
                     vote.fallback_tx_sizes.remove(&hash);
                     let arrival = f.get(5).map(|t| packed(&t.split(':').collect::<Vec<_>>()));
@@ -1033,7 +1036,7 @@ fn multistep_traces_match_node115() {
         assert_eq!(row["batches"], batch_view(vote, &labels, &sent), "{id}: batch state");
         checked += 1;
     }
-    assert_eq!(checked, 321);
+    assert_eq!(checked, 412);
 }
 
 /// verify.py `tx_bytes`: the label, then '/' up to the size.

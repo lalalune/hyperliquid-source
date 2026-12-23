@@ -57,20 +57,23 @@ def _ptr(value, name="pointer"):
     if type(value) is int:
         masked = value & MASK64
         return masked
+    # Static refusals below: %r on the rejected spelling invoked
+    # its __repr__ (or a contained element's), so a raising repr
+    # replaced this ValueError with its own exception.
     if isinstance(value, numbers.Number):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+        raise ValueError("%s is not a pointer value" % name)
     # Text tokens are exact text: a str/bytes subclass can lie
     # through __eq__/__ne__ that a distinct node equals the
     # head, ending the walk on a node it never returned to.
     if isinstance(value, (str, bytes)) and type(value) not in (str, bytes):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+        raise ValueError("%s is not a pointer value" % name)
     # Unhashable containers are not pointer spellings either: a
     # list/dict/set/bytearray head or link reached _lookup and
     # crashed raw with TypeError on hash(node), instead of the
     # ValueError every other malformed spelling gets. Exact
     # text/integer and hashable opaque tokens are unaffected.
     if isinstance(value, (list, dict, set, bytearray)):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+        raise ValueError("%s is not a pointer value" % name)
     return value
 
 

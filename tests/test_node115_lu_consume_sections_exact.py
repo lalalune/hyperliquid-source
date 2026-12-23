@@ -1,8 +1,9 @@
 """Exact-bytes controls for elf_sections() in tools/node115_lu_consume.py.
 
-Importing the verifier is avoided: the test extracts elf_sections() via AST.
+elf_sections() reads through the validated identity reader, so the whole
+module is loaded and the synthetic image carries the sections it requires.
 """
-import ast
+import importlib.util
 import struct
 import unittest
 from pathlib import Path
@@ -11,27 +12,31 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_elf_sections():
-    source = (ROOT / 'tools' / 'node115_lu_consume.py').read_text(encoding='utf-8')
-    tree = ast.parse(source)
-    body = [node for node in tree.body
-            if isinstance(node, ast.FunctionDef)
-            and node.name == 'elf_sections']
-    namespace = {'struct': struct}
-    exec(compile(ast.Module(body=body, type_ignores=[]),
-                 'node115_lu_consume.py', 'exec'), namespace)
-    return namespace['elf_sections']
+    spec = importlib.util.spec_from_file_location(
+        'node115_lu_consume', ROOT / 'tools' / 'node115_lu_consume.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.elf_sections
 
 
-def synthetic_elf():
-    shstr = b"\0.shstrtab\0"
+def synthetic_elf(names=(b".text", b".eh_frame", b".rela.dyn")):
+    shstr = b"\0" + b"\0".join(names + (b".shstrtab",)) + b"\0"
+    shstr += bytes(-len(shstr) % 8)
+    count = len(names) + 2
     hdr = bytearray(64)
     hdr[:6] = b"\x7fELF\x02\x01"
     hdr[6] = 1
+    struct.pack_into("<HI", hdr, 18, 62, 1)
     struct.pack_into("<Q", hdr, 0x28, 64 + len(shstr))
-    struct.pack_into("<HHH", hdr, 0x3a, 64, 2, 1)
-    return (bytes(hdr) + shstr + bytes(64)
-            + struct.pack("<IIQQQQIIQQ", 1, 3, 0, 0, 64,
-                          len(shstr), 0, 0, 1, 0))
+    struct.pack_into("<HHH", hdr, 0x3a, 64, count, count - 1)
+    table = bytes(64)
+    for name in names:
+        # One byte of the image each, at VA = file offset + 0x1000.
+        table += struct.pack("<IIQQQQIIQQ", shstr.index(name + b"\0"),
+                             1, 0, 0x1000, 0, 1, 0, 0, 1, 0)
+    table += struct.pack("<IIQQQQIIQQ", shstr.index(b".shstrtab\0"),
+                         3, 0, 0, 64, len(shstr), 0, 0, 1, 0)
+    return bytes(hdr) + shstr + table
 
 
 class ExactBytesTests(unittest.TestCase):
@@ -47,7 +52,11 @@ class ExactBytesTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'exact bytes'):
                     elf_sections(image)
         result = elf_sections(data)
-        self.assertEqual(sorted(result.keys()), ['', '.shstrtab'])
+        self.assertEqual(sorted(result.keys()),
+                         ['', '.eh_frame', '.rela.dyn', '.shstrtab', '.text'])
+        # A bare image is refused for its missing sections.
+        with self.assertRaisesRegex(ValueError, 'no .text section'):
+            elf_sections(synthetic_elf(names=()))
 
 
 if __name__ == '__main__':

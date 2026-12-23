@@ -28,6 +28,12 @@ Slot map:
 """
 from enum import IntEnum
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 # Status codes (rocksdb::Status::Code).
 STATUS_OK = 0
 STATUS_NOT_SUPPORTED = 3
@@ -62,14 +68,17 @@ class Status:
     """rocksdb::Status: 16 bytes {code, subcode, state_}."""
 
     def __init__(self, code=STATUS_OK, subcode=0, state=None):
+        _require_fields('_exact_byte')
         self.code = _exact_byte(code, "Status code")
         self.subcode = _exact_byte(subcode, "Status subcode")
         self.state = state
 
     def ok(self):
+        _require_fields('STATUS_OK')
         return self.code == STATUS_OK
 
     def __eq__(self, other):
+        _require_fields('Status')
         return (isinstance(other, Status) and self.code == other.code
                 and self.subcode == other.subcode
                 and self.state == other.state)
@@ -79,6 +88,7 @@ class Status:
 
 
 def not_supported():
+    _require_fields('STATUS_NOT_SUPPORTED', 'Status')
     return Status(STATUS_NOT_SUPPORTED)
 
 
@@ -86,6 +96,7 @@ class PinnedIteratorsManager:
     """PinnedIteratorsManager; the +0x20 byte is the pinning-enabled flag."""
 
     def __init__(self, pinning_enabled=True):
+        _require_fields('_exact_bool')
         self.pinning_enabled = _exact_bool(pinning_enabled,
                                            "pinning_enabled")
 
@@ -97,6 +108,7 @@ class ReadaheadFileInfo:
         self.data = data
 
     def __eq__(self, other):
+        _require_fields('ReadaheadFileInfo')
         return isinstance(other, ReadaheadFileInfo) and self.data == other.data
 
 
@@ -108,6 +120,7 @@ class IteratorWrapper:
     """
 
     def __init__(self, inner):
+        _require_fields('IterBoundCheck')
         self.inner = inner
         self.bound_check_result = IterBoundCheck.kUnknown
         self.prepared = False
@@ -142,6 +155,7 @@ class InternalIteratorBase:
         return self._value
 
     def status(self):
+        _require_fields('Status')
         return Status()
 
     # --- tail slots (base defaults, 0x5df7650 etc.) ---
@@ -155,6 +169,7 @@ class InternalIteratorBase:
         return True
 
     def upper_bound_check_result(self):
+        _require_fields('IterBoundCheck')
         return IterBoundCheck.kUnknown
 
     def set_pinned_iters_mgr(self, mgr):
@@ -167,6 +182,7 @@ class InternalIteratorBase:
         return False
 
     def get_property(self, name, out):
+        _require_fields('not_supported')
         return not_supported()
 
     def get_readahead_state(self, info):
@@ -220,30 +236,39 @@ class _Delegate(InternalIteratorBase):
         self.inner = inner
 
     def user_key(self):
+        _require_fields('call_slot')
         return call_slot(self.inner, 11)
 
     def prepare_value(self):
+        _require_fields('call_slot')
         return call_slot(self.inner, 14)
 
     def may_be_out_of_upper_bound(self):
+        _require_fields('call_slot')
         return call_slot(self.inner, 15)
 
     def upper_bound_check_result(self):
+        _require_fields('call_slot')
         return call_slot(self.inner, 16)
 
     def set_pinned_iters_mgr(self, mgr):
+        _require_fields('call_slot')
         return call_slot(self.inner, 17, mgr)
 
     def is_key_pinned(self):
+        _require_fields('call_slot')
         return call_slot(self.inner, 18)
 
     def is_value_pinned(self):
+        _require_fields('call_slot')
         return call_slot(self.inner, 19)
 
     def get_property(self, name, out):
+        _require_fields('call_slot')
         return call_slot(self.inner, 20, name, out)
 
     def is_delete_range_sentinel_key(self):
+        _require_fields('call_slot')
         return call_slot(self.inner, 23)
 
 
@@ -262,12 +287,15 @@ class HistoryTrimmingIterator(InternalIteratorBase):
         self.inner = inner  # +0x28
 
     def is_key_pinned(self):
+        _require_fields('call_slot')
         return call_slot(self.inner, 18)
 
     def is_value_pinned(self):
+        _require_fields('call_slot')
         return call_slot(self.inner, 19)
 
     def is_delete_range_sentinel_key(self):
+        _require_fields('call_slot')
         return call_slot(self.inner, 23)
 
 
@@ -279,6 +307,7 @@ class ClippingIterator(_Delegate):
         self.prepared_flag = True  # +0x48
 
     def prepare_value(self):
+        _require_fields('call_slot')
         ok = call_slot(self.inner, 14)
         if not ok:
             self.prepared_flag = False
@@ -288,10 +317,12 @@ class ClippingIterator(_Delegate):
         return False  # the clipped range is always in-bounds
 
     def upper_bound_check_result(self):
+        _require_fields('IterBoundCheck')
         return IterBoundCheck.kInbound
 
     def get_property(self, name, out):
         # Copies prop_name, then forwards to the inner GetProperty.
+        _require_fields('call_slot')
         return call_slot(self.inner, 20, str(name), out)
 
 
@@ -303,6 +334,7 @@ class SequenceIterWrapper(InternalIteratorBase):
         self.wrapped = wrapped  # +0x38
 
     def is_delete_range_sentinel_key(self):
+        _require_fields('call_slot')
         return call_slot(self.wrapped, 23)
 
 
@@ -311,6 +343,7 @@ class BlockIter(InternalIteratorBase):
 
     def __init__(self, key=b"", value=b"", key_pinned=False,
                  value_pinned=False):
+        _require_fields('_exact_bool')
         super().__init__(key, value)
         self.key_pinned = _exact_bool(key_pinned, "key_pinned")  # +0x108
         self.value_pinned = _exact_bool(value_pinned,
@@ -335,6 +368,7 @@ class MemTableIterator(InternalIteratorBase):
     """rocksdb::MemTableIterator: keys arena-pinned."""
 
     def __init__(self, key=b"", value=b"", construction_flag=False):
+        _require_fields('_exact_bool')
         super().__init__(key, value)
         self.construction_flag = _exact_bool(construction_flag,
                                              "construction_flag")  # +0x5a
@@ -386,6 +420,7 @@ class BlockBasedTableIterator(InternalIteratorBase):
     """rocksdb::BlockBasedTableIterator (v8.1.1 header + binary)."""
 
     def __init__(self, block_iter, index_iter=None, table=None):
+        _require_fields('ReadaheadFileInfo')
         super().__init__()
         self.block_iter = block_iter          # +0x58 subobject
         self.index_iter = index_iter          # +0x28
@@ -417,6 +452,7 @@ class BlockBasedTableIterator(InternalIteratorBase):
         return True
 
     def upper_bound_check_result(self):
+        _require_fields('IterBoundCheck', '_exact_byte')
         if self.is_out_of_bound:
             return IterBoundCheck.kOutOfBound
         if _exact_byte(self.block_upper_bound_check,
@@ -428,11 +464,13 @@ class BlockBasedTableIterator(InternalIteratorBase):
         self.pinned_mgr = mgr
 
     def _mgr_active(self):
+        _require_fields('_exact_bool')
         return (self.pinned_mgr is not None
                 and _exact_bool(self.pinned_mgr.pinning_enabled,
                                 "pinning_enabled"))
 
     def is_key_pinned(self):
+        _require_fields('call_slot')
         if not self._mgr_active():
             return False
         if self.is_at_first_key_from_index:
@@ -442,18 +480,21 @@ class BlockBasedTableIterator(InternalIteratorBase):
         return self.block_iter.is_key_pinned()
 
     def is_value_pinned(self):
+        _require_fields('_exact_bool')
         if not self._mgr_active():
             return False
         return _exact_bool(self.block_iter_points_to_real_block,
                            "block_iter_points_to_real_block")
 
     def get_readahead_state(self, info):
+        _require_fields('call_slot')
         if self.readahead_holder is not None:
             info.data = self.readahead_holder.data
         if self.index_iter is not None:
             call_slot(self.index_iter, 21, info)
 
     def set_readahead_state(self, info):
+        _require_fields('ReadaheadFileInfo', 'call_slot')
         if self.table is not None and self.table.get("readahead", False):
             self.readahead_state = ReadaheadFileInfo(info.data)
         if self.index_iter is not None:
@@ -464,6 +505,7 @@ class MergingIterator(InternalIteratorBase):
     """rocksdb::MergingIterator: merges sorted child iterators."""
 
     def __init__(self, children, current=None):
+        _require_fields('Status')
         super().__init__()
         self.children = children              # +0x38..+0x40
         self.current = current                # +0xb0 (IteratorWrapper*)
@@ -471,6 +513,7 @@ class MergingIterator(InternalIteratorBase):
         self.status_cache = Status()          # +0xb8/+0xba/+0xc0
 
     def prepare_value(self):
+        _require_fields('call_slot')
         wrapper = self.current
         if wrapper.prepared:
             return True
@@ -483,27 +526,32 @@ class MergingIterator(InternalIteratorBase):
         return True
 
     def may_be_out_of_upper_bound(self):
+        _require_fields('call_slot')
         return call_slot(self.current.inner, 15)
 
     def upper_bound_check_result(self):
         return self.current.bound_check_result
 
     def set_pinned_iters_mgr(self, mgr):
+        _require_fields('call_slot')
         self.pinned_mgr = mgr
         for child in self.children:
             call_slot(child, 17, mgr)
 
     def _mgr_active(self):
+        _require_fields('_exact_bool')
         return (self.pinned_mgr is not None
                 and _exact_bool(self.pinned_mgr.pinning_enabled,
                                 "pinning_enabled"))
 
     def is_key_pinned(self):
+        _require_fields('call_slot')
         if not self._mgr_active():
             return False
         return call_slot(self.current.inner, 18)
 
     def is_value_pinned(self):
+        _require_fields('call_slot')
         if not self._mgr_active():
             return False
         return call_slot(self.current.inner, 19)
@@ -513,6 +561,7 @@ class LevelIterator(InternalIteratorBase):
     """rocksdb::LevelIterator (anonymous namespace)."""
 
     def __init__(self, file_iter=None):
+        _require_fields('IterBoundCheck')
         super().__init__()
         self.file_iter = file_iter            # +0xb0
         self.may_be_gate = False              # +0x94
@@ -523,6 +572,7 @@ class LevelIterator(InternalIteratorBase):
         self.is_delete_range_sentinel = False  # +0xf8
 
     def prepare_value(self):
+        _require_fields('call_slot')
         if self.prepared:
             return True
         ok = call_slot(self.file_iter, 14)
@@ -533,36 +583,43 @@ class LevelIterator(InternalIteratorBase):
         return True
 
     def may_be_out_of_upper_bound(self):
+        _require_fields('call_slot')
         if not self.may_be_gate:
             return False
         return call_slot(self.file_iter, 15)
 
     def upper_bound_check_result(self):
+        _require_fields('IterBoundCheck')
         if not self.flag_d0 and not self.is_delete_range_sentinel:
             return IterBoundCheck.kUnknown
         return self.cached_check
 
     def set_pinned_iters_mgr(self, mgr):
+        _require_fields('call_slot')
         self.pinned_mgr = mgr
         if self.file_iter is not None:
             call_slot(self.file_iter, 17, mgr)
 
     def _mgr_active(self):
+        _require_fields('_exact_bool')
         return (self.pinned_mgr is not None
                 and _exact_bool(self.pinned_mgr.pinning_enabled,
                                 "pinning_enabled"))
 
     def is_key_pinned(self):
+        _require_fields('call_slot')
         if not self._mgr_active():
             return False
         return call_slot(self.file_iter, 18)
 
     def is_value_pinned(self):
+        _require_fields('call_slot')
         if not self._mgr_active():
             return False
         return call_slot(self.file_iter, 19)
 
     def is_delete_range_sentinel_key(self):
+        _require_fields('_exact_bool')
         return _exact_bool(self.is_delete_range_sentinel,
                            "is_delete_range_sentinel")
 
@@ -573,6 +630,7 @@ class ForwardIterator(InternalIteratorBase):
     PROPERTY = "rocksdb.iterator.super-version-number"
 
     def __init__(self, child=None, super_version_number=0):
+        _require_fields('Status')
         super().__init__()
         self.child = child                    # +0x158
         self.pinned_mgr = None                # +0x1e0
@@ -583,6 +641,7 @@ class ForwardIterator(InternalIteratorBase):
         self.child_lists = ([], [])           # +0x110..+0x118, +0x128..+0x130
 
     def prepare_value(self):
+        _require_fields('call_slot')
         ok = call_slot(self.child, 14)
         if not ok:
             self.prepared_flag = False
@@ -594,6 +653,7 @@ class ForwardIterator(InternalIteratorBase):
         self.update_children_pinned_iters_mgr()
 
     def update_children_pinned_iters_mgr(self):
+        _require_fields('call_slot')
         if self.immutable_iter is not None:
             call_slot(self.immutable_iter, 17, self.pinned_mgr)
         for lst in self.child_lists:
@@ -601,21 +661,25 @@ class ForwardIterator(InternalIteratorBase):
                 call_slot(child, 17, self.pinned_mgr)
 
     def _mgr_active(self):
+        _require_fields('_exact_bool')
         return (self.pinned_mgr is not None
                 and _exact_bool(self.pinned_mgr.pinning_enabled,
                                 "pinning_enabled"))
 
     def is_key_pinned(self):
+        _require_fields('call_slot')
         if not self._mgr_active():
             return False
         return call_slot(self.child, 18)
 
     def is_value_pinned(self):
+        _require_fields('call_slot')
         if not self._mgr_active():
             return False
         return call_slot(self.child, 19)
 
     def get_property(self, name, out):
+        _require_fields('STATUS_INVALID_ARGUMENT', 'Status')
         if name != self.PROPERTY:
             return Status(STATUS_INVALID_ARGUMENT)
         out.append(str(self.super_version_number))
@@ -632,27 +696,32 @@ class ForwardLevelIterator(InternalIteratorBase):
         self.prepared_flag = True             # +0x40
 
     def prepare_value(self):
+        _require_fields('call_slot')
         ok = call_slot(self.inner, 14)
         if not ok:
             self.prepared_flag = False
         return ok
 
     def set_pinned_iters_mgr(self, mgr):
+        _require_fields('call_slot')
         self.pinned_mgr = mgr
         if self.inner is not None:
             call_slot(self.inner, 17, mgr)
 
     def _mgr_active(self):
+        _require_fields('_exact_bool')
         return (self.pinned_mgr is not None
                 and _exact_bool(self.pinned_mgr.pinning_enabled,
                                 "pinning_enabled"))
 
     def is_key_pinned(self):
+        _require_fields('call_slot')
         if not self._mgr_active():
             return False
         return call_slot(self.inner, 18)
 
     def is_value_pinned(self):
+        _require_fields('call_slot')
         if not self._mgr_active():
             return False
         return call_slot(self.inner, 19)
@@ -662,6 +731,7 @@ class CompactionMergingIterator(InternalIteratorBase):
     """rocksdb::CompactionMergingIterator: compaction-time merging."""
 
     def __init__(self, children, current=None, child_flag=0):
+        _require_fields('_exact_byte')
         super().__init__()
         self.children = children
         self.current = current                # +0xa0
@@ -673,16 +743,19 @@ class CompactionMergingIterator(InternalIteratorBase):
         return False
 
     def may_be_out_of_upper_bound(self):
+        _require_fields('call_slot')
         if self.child_flag == 1:
             return True
         return call_slot(self.current, 15)
 
     def upper_bound_check_result(self):
+        _require_fields('IterBoundCheck')
         if self.child_flag == 1:
             return IterBoundCheck.kUnknown
         return self.current.bound_check_result
 
     def set_pinned_iters_mgr(self, mgr):
+        _require_fields('call_slot')
         self.pinned_mgr = mgr
         for child in self.children:
             call_slot(child, 17, mgr)

@@ -183,5 +183,34 @@ class DeletedModuleFieldTests(unittest.TestCase):
             finally:
                 setattr(T, field, saved)
 
+
+class Surrogate0945Test(unittest.TestCase):
+    def test_refuses_malformed_input_0945(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "load_binary"):
+            T.load_binary(Path('\ud800'))
+        with self.assertRaisesRegex(ValueError, "load_binary"):
+            T.load_binary('')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            T.generate('\ud800', {})
+        with self.assertRaisesRegex(ValueError, "generate"):
+            T.generate(b"", {'name': '\ud800'})
+        with self.assertRaisesRegex(ValueError, "write_outputs"):
+            T.write_outputs(Path('\ud800'), b"", {})
+        with self.assertRaisesRegex(ValueError, "write_outputs"):
+            T.write_outputs('', b"", {})
+        with self.assertRaisesRegex(ValueError, "main"):
+            T.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            T.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            T.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            T.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        with self.assertRaises(T.Fail):
+            T.check_digest(b"")
 if __name__ == '__main__':
     unittest.main()

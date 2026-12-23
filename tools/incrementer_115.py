@@ -51,7 +51,7 @@ def _native(value, mask, label):
     # zero/nonzero against its face value (so the site increments
     # on the taken arm, or skips the null arm's increment).
     if type(value) is not int:
-        raise ValueError("%s is not an integer value: %r" % (label, value))
+        raise ValueError("%s is not an integer value" % label)
     return value & mask
 
 
@@ -64,7 +64,7 @@ def _field70(obj):
     # compares equal to the offset, so the field is read and written
     # under a key that is not the offset.
     if type(obj) is not dict:
-        raise ValueError("obj must be an exact dict: %r" % (obj,))
+        raise ValueError("obj must be an exact dict")
     if not any(type(key) is int and key == 0x70 for key in obj):
         raise ValueError("missing +0x70 field")
     return _native(obj[0x70], MASK32, "field +0x70")

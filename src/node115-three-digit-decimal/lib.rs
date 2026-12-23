@@ -69,6 +69,33 @@ impl SevenByteHeader {
     }
 }
 
+/// Project the four UTF-8 pseudo-header arms of 0x17985c0.
+/// The caller supplies the opaque 32-byte descriptor for the value. Its
+/// first word must be nonzero, as for a live native input. No pointers
+/// are dereferenced. Returns None for names handled by other branches,
+/// Some(false) for the error path and Some(true) for a transferred value.
+pub fn write_text_header(
+    name: &[u8],
+    value: &[u8],
+    descriptor: &[u8; 32],
+    out: &mut [u8; 65],
+) -> Option<bool> {
+    let tag = match name {
+        b":authority" => 2,
+        b":scheme" => 4,
+        b":path" => 5,
+        b":protocol" => 6,
+        _ => return None,
+    };
+    if core::str::from_utf8(value).is_err() || descriptor[..8] == [0; 8] {
+        SevenByteHeader::InvalidValue.write_fields(out);
+        return Some(false);
+    }
+    out[..32].copy_from_slice(descriptor);
+    out[64] = tag;
+    Some(true)
+}
+
 #[cfg(test)]
 mod tests {
     use super::parse_three_digit_ascii;

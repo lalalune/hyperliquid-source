@@ -695,7 +695,12 @@ def m_push(vec, data, log, bad=None):
 
 
 def m_header(vec, n, log, bad=None):
-    _require_fields('m_push')
+    _require_fields('Reject', 'm_push')
+    # The native header count is a u32 (fixarray / 0xdc u16 / 0xdd u32);
+    # reject non-exact or out-of-width counts instead of masking them into
+    # a truncated header (e.g. 2**32 previously wrote a zero count).
+    if type(n) is not int or not 0 <= n <= 0xffffffff:
+        raise Reject('header count is not an exact u32')
     if n < 16:
         kind = 0x90
     elif n < 0x10000:

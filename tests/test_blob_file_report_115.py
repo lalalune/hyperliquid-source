@@ -264,6 +264,38 @@ def test_exact_field_keys_required():
     assert run_reporter(outer(entries))[0] == 1
 
 
+def test_run_reporter_appends_to_out_and_enforces_max_size():
+    # At 0x5ef0887 the binary calls std::string::_M_append (NOT assign),
+    # preceded by the max_size() guard at 0x5ef086d..0x5ef087e
+    # (movabs $0x3fffffffffffffff,%rax; sub 0x8(%r13),%rax; cmp %rdx,%rax; jb).
+    from blob_file_report_115 import MAX_STRING_SIZE, check_append_room
+
+    assert MAX_STRING_SIZE == 0x3FFFFFFFFFFFFFFF
+    entries = [{"f10": 38, "e50": 25}]
+    expected = report(entries)
+    assert run_reporter(outer(entries), "header\n") == (1, "header\n" + expected)
+    assert run_reporter(outer([]), "prior:") == (1, "prior:" + report([]))
+    # Exact boundary at 0x3fffffffffffffff - out.size() < append.size():
+    check_append_room(MAX_STRING_SIZE - len(expected), len(expected))
+    try:
+        check_append_room(MAX_STRING_SIZE - len(expected) + 1, len(expected))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError at max_size boundary")
+    # out must be an exact str (no str subclass or non-str).
+    class SubStr(str):
+        pass
+
+    for bad_out in (SubStr("x"), b"x", 123, None):
+        try:
+            run_reporter(outer(entries), bad_out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"bad out accepted: {bad_out!r}")
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
     for name, fn in tests:

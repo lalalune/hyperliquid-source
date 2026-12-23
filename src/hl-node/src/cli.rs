@@ -174,6 +174,10 @@ impl std::fmt::Display for CliError {
                 "The subcommand '{target}' wasn't recognized\n\nUSAGE:\n\t{} help <subcommands>...\n\nFor more information try --help",
                 node_runtime::cli::PROGRAM_NAME
             ),
+            CliError::UnknownOption(o) if o.starts_with('-') && !o.starts_with("--") && o.len() > 1 => {
+                let first = o[1..].chars().next().expect("nonempty short option");
+                f.write_str(&node_runtime::cli::unknown_short_reason(first))
+            }
             CliError::UnknownOption(o) => write!(f, "unknown option: {o}"),
             CliError::RepeatedOption(o) => write!(
                 f,
@@ -427,8 +431,8 @@ where
                 Some(v) => v,
                 None => {
                     idx += 1;
-                    // The classifier returns the next long name to the scanner
-                    // (0x162ce1d). Its error or action precedes finalization.
+                    // The classifier returns short and long options to the scanner
+                    // (0x162ce1d..0x162ce55). Scan errors precede finalization.
                     let next = items.get(idx)
                         .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?;
                     let captured = !sub.uses_common_run_options()
@@ -436,7 +440,7 @@ where
                     if captured && let Some(action) = display_action(next, subcommand) {
                         return Ok(action);
                     }
-                    if captured && next.starts_with("--") {
+                    if captured && node_runtime::cli::starts_option_token(next) {
                         missing_value.get_or_insert(name);
                         continue;
                     }

@@ -166,10 +166,19 @@ def load_image(path=BINARY, expected=SHA256):
 
 
 def to_float(bits):
-    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+    # Native f64 bit pattern is exactly one qword: reject bool/int
+    # subclasses and out-of-width values instead of masking them into
+    # an aliased pattern (e.g. -1 and 2**64 - 1, or 2**64 and 0).
+    if type(bits) is not int or not 0 <= bits <= MASK[8]:
+        raise ValueError("to_float requires exact int qword bits")
+    return struct.unpack("<d", struct.pack("<Q", bits))[0]
 
 
 def to_bits(value):
+    # Only an exact float carries an f64 pattern; bool/int would
+    # silently convert (True/1 -> 1.0) and alias a real result.
+    if type(value) is not float:
+        raise ValueError("to_bits requires exact float value")
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 

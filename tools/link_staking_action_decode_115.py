@@ -157,6 +157,18 @@ def parse(binary):
 
 
 def generate(binary, out):
+    if not isinstance(binary, Path) or not str(binary):
+        raise ValueError("generate requires an exact binary path")
+    try:
+        str(binary).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("generate requires an exact binary path")
+    if not isinstance(out, Path) or not str(out):
+        raise ValueError("generate requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("generate requires an exact out path")
     summary, rows = parse(binary)
     out.mkdir(parents=True, exist_ok=True)
     (out/'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
@@ -167,11 +179,19 @@ def generate(binary, out):
     return summary
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     p = argparse.ArgumentParser()
     p.add_argument('--binary', type=Path, default=TARGET)
     p.add_argument('--out', type=Path, default=ROOT/'research/work-items/link-staking-action-decode-115')
-    a = p.parse_args()
+    a = p.parse_args(argv)
     print(json.dumps(generate(a.binary, a.out), indent=2))
 
 if __name__ == '__main__':

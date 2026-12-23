@@ -151,7 +151,7 @@ pub enum OpenFailure<T> {
 impl<E, C> PreparedFamilies<E, C, usize> {
     /// Both native callbacks capture the checked path and base options.
     /// The release callback models options destruction and must not unwind.
-    /// This models normal returns only, including native errors.
+    /// Descriptor options are also released if name conversion panics.
     pub fn open_database<T>(
         self,
         path: &[u8],
@@ -167,19 +167,37 @@ impl<E, C> PreparedFamilies<E, C, usize> {
     /// Callers supplying owning wrappers must keep the database alive until
     /// those wrappers have been released.
     pub fn open_with_families<T, H>(
-        self,
+        mut self,
         path: &[u8],
         plain: impl FnOnce() -> Result<usize, T>,
         named: impl FnOnce(i32, &[*const core::ffi::c_char], &[usize], &mut [usize]) -> Result<usize, T>,
         mut release_options: impl FnMut(usize),
         wrap: impl FnMut(usize) -> H,
     ) -> Result<OpenedDatabase<E, C, H>, OpenFailure<T>> {
-        let outcome = self.map_families(named);
-        for descriptor in self.descriptors {
-            drop(descriptor.name);
-            release_options(descriptor.native);
-            drop(descriptor.retained);
+        // #115 0x3d5fff7 reaches the same forward descriptor cleanup
+        // when the name collector unwinds, before retained copies drop.
+        struct Pending<'a, E, C, F: FnMut(usize)> {
+            prepared: &'a mut PreparedFamilies<E, C, usize>,
+            release: &'a mut F,
         }
+
+        impl<E, C, F: FnMut(usize)> Drop for Pending<'_, E, C, F> {
+            fn drop(&mut self) {
+                for descriptor in core::mem::take(&mut self.prepared.descriptors) {
+                    drop(descriptor.name);
+                    (self.release)(descriptor.native);
+                    drop(descriptor.retained);
+                }
+            }
+        }
+
+        let outcome = {
+            let pending = Pending {
+                prepared: &mut self,
+                release: &mut release_options,
+            };
+            pending.prepared.map_families(named)
+        };
         let (word, families) = match outcome {
             FamilyCall::Plain => (plain().map_err(OpenFailure::Native)?, BTreeMap::new()),
             FamilyCall::NativeError(error) => return Err(OpenFailure::Native(error)),

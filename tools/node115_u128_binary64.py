@@ -24,11 +24,43 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def _validate_record(record):
+    # JSON numbers decode as float when written with a fraction/exponent, and
+    # float/bool values compare equal to the exact qword addresses below
+    # (e.g. 104792272.0 == START).  The frozen #115 evidence is integer
+    # addresses/offsets, so reject any non-exact-int alias before comparing.
+    if type(record) is not dict:
+        raise ValueError('Migration record must be an exact dict')
+    for field in ('start', 'end', 'file_offset', 'historical_target_start'):
+        value = record.get(field)
+        if type(value) is not int or not 0 <= value < 1 << 64:
+            raise ValueError(f'Migration record {field} must be an exact u64 int')
+    fde = record.get('fde')
+    if type(fde) is not dict:
+        raise ValueError('Migration record fde must be an exact dict')
+    for field in ('fde', 'cie', 'start', 'end'):
+        value = fde.get(field)
+        if type(value) is not int or not 0 <= value < 1 << 64:
+            raise ValueError(f'Migration record fde.{field} must be an exact u64 int')
+    if fde.get('lsda') is not None:
+        raise ValueError('Migration record fde.lsda must be None')
+    for field in ('target_sha256', 'body_sha256', 'inputs_sha256', 'expected_sha256'):
+        if type(record.get(field)) is not str:
+            raise ValueError(f'Migration record {field} must be an exact str')
+    if record['target_sha256'] != SHA:
+        raise ValueError('Migration record target_sha256 changed')
+    if type(record.get('raw_equal')) is not bool:
+        raise ValueError('Migration record raw_equal must be an exact bool')
+    if type(record.get('normalization_masks')) is not list or record['normalization_masks']:
+        raise ValueError('Migration record normalization_masks must be an exact empty list')
+
+
 def verify():
     data = TARGET.read_bytes()
     if digest(data) != SHA:
         raise ValueError('Node #115 digest mismatch')
     record = json.loads((PACKET / 'records.json').read_text())
+    _validate_record(record)
     if (record['start'], record['end']) != (START, END):
         raise ValueError('Migration bounds changed')
     _, fdes = eh_frame_records(data)

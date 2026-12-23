@@ -72,6 +72,12 @@ arm read windows are [0,8k) union [len-8k, len) sized by the
 band, and the empty input reads nothing.
 """
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 MASK = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 PRIME64_1 = 0x9E3779B185EBCA87
@@ -106,15 +112,18 @@ def _rd32(buf, off):
 
 
 def _sq(off):
+    _require_fields('SECRET', '_rd64')
     return _rd64(SECRET, off)
 
 
 def _fold(x, y):
+    _require_fields('MASK')
     p = (x & MASK) * (y & MASK)
     return ((p & MASK) ^ (p >> 64)) & MASK
 
 
 def _pair(data, data_off, sec_first, sec_second=None):
+    _require_fields('_fold', '_rd64', '_sq')
     if sec_second is None:
         sec_second = sec_first + 8
     x = _sq(sec_first) ^ _rd64(data, data_off)
@@ -123,6 +132,7 @@ def _pair(data, data_off, sec_first, sec_second=None):
 
 
 def _avalanche(x):
+    _require_fields('MASK', 'PRIME64_3')
     x &= MASK
     x ^= x >> 37
     x = (x * PRIME64_3) & MASK
@@ -142,6 +152,7 @@ def delegation_target(length):
     # The length arrives in rsi: read it as an exact qword, so a
     # wide spelling wraps (2**64 + 129 delegates like 129) and a
     # bool/float length cannot alias a native size_t.
+    _require_fields('MASK')
     if type(length) is not int:
         raise ValueError("length must be an exact integer")
     length &= MASK
@@ -154,6 +165,7 @@ def delegation_target(length):
 
 def hash64(data):
     """Hash `data` (0..128 bytes) with the body at 0x61c38a0."""
+    _require_fields('LEN0_RESULT', 'MASK', 'MASK32', 'PRIME32_1', 'PRIME64_1', 'PRIME64_2', '_avalanche', '_fold', '_pair', '_rd32', '_rd64', '_sq')
     if (type(data) is not bytes and type(data) is not bytearray
             and type(data) is not memoryview):
         # Identity, not membership: membership compares by

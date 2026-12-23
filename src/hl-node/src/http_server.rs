@@ -41,7 +41,7 @@ use info_api::response::extended::{
 };
 use info_api::response::spot_meta::SpotMetadata;
 use info_api::response::vault_summaries::{
-    creation_cutoff, select_vault_summaries, write_vault_summaries,
+    VaultSummary, creation_cutoff, select_vault_summaries, write_vault_summaries,
 };
 use info_api::router::{
     HANDLE_REQUEST_RATE_LIMITER, HTTP_STATUS_INTERNAL_ERROR, HTTP_STATUS_TOO_MANY_REQUESTS,
@@ -140,8 +140,64 @@ struct ServerState {
     evm_router: MethodRouter<&'static str>,
     evm_limiter: Mutex<ExpensiveCallLimiter>,
     info_limiter: Mutex<InfoRequestRateLimiter>,
+    vault_summaries: VaultSummaries,
     started_at: Instant,
     shutdown: Arc<AtomicBool>,
+}
+
+/// The vault-summary cache of the #115 info handler (`C` at +0x708 of its
+/// state) and the wall clock its creation filter reads.
+/// See RE-012-i11361-vault-summaries.
+struct VaultSummaries {
+    /// A build this engine cannot make keeps the vault count it was tried at.
+    cache: Mutex<Result<Vec<VaultSummary>, (usize, &'static str)>>,
+    now_ms: fn() -> u64,
+}
+
+impl VaultSummaries {
+    /// #115 builds the cache at startup (`0x2504af0`, called at `0x2aed998` and
+    /// `0x2cb8fb8`) from a complete `compute_small_vault_summaries`.
+    fn new(engine: &NodeEngine, now_ms: fn() -> u64) -> Self {
+        Self { cache: Mutex::new(build_vault_summaries(engine)), now_ms }
+    }
+
+    /// The `vaultSummaries` reply (`0x2969340`). Only a vault count that differs
+    /// from the cached record count rebuilds the records (`0x29694b4`), so `tvl`
+    /// and the other fields can be older than the state, as in #115.
+    fn reply(&self, engine: &NodeEngine, leader: Option<&[u8; 20]>) -> Result<String, &'static str> {
+        let mut cache = self.cache.lock().expect("vault summary cache lock");
+        let cached = match &*cache {
+            Ok(records) => records.len(),
+            Err((count, _)) => *count,
+        };
+        if cached != engine.vault_count() {
+            *cache = build_vault_summaries(engine);
+        }
+        let records = cache.as_ref().map_err(|(_, reason)| *reason)?;
+        // `0x294ef80`: a leader selects by leader alone; otherwise the creation
+        // time must reach the wall clock less 7,200,000 ms (`0x29696c8`).
+        let rows = select_vault_summaries(records, leader, creation_cutoff((self.now_ms)()));
+        let mut out = Vec::new();
+        write_vault_summaries(&mut out, &rows).expect("writing to memory");
+        Ok(String::from_utf8(out).expect("the writer emits UTF-8"))
+    }
+}
+
+/// The startup build of an engine without vaults.
+#[cfg(test)]
+impl Default for VaultSummaries {
+    fn default() -> Self {
+        Self { cache: Mutex::new(Ok(Vec::new())), now_ms: wall_clock_ms }
+    }
+}
+
+fn build_vault_summaries(engine: &NodeEngine) -> Result<Vec<VaultSummary>, (usize, &'static str)> {
+    engine.vault_summaries().map_err(|reason| (engine.vault_count(), reason))
+}
+
+/// `Utc::now` through `unix_millis`, as the handler reads it (`0x2969618..0x29696d3`).
+fn wall_clock_ms() -> u64 {
+    node115_base::time::unix_millis(&node115_base::time::utc_now())
 }
 
 /// Running pure-std localhost HTTP server with clean cooperative shutdown.
@@ -157,6 +213,15 @@ impl LocalHttpServer {
         engine: Arc<RwLock<NodeEngine>>,
         cfg: HttpServerConfig,
     ) -> io::Result<Self> {
+        Self::start_with_clock(engine, cfg, wall_clock_ms)
+    }
+
+    /// `start` with another wall clock for the vault summaries.
+    pub(crate) fn start_with_clock(
+        engine: Arc<RwLock<NodeEngine>>,
+        cfg: HttpServerConfig,
+        now_ms: fn() -> u64,
+    ) -> io::Result<Self> {
         let listener = TcpListener::bind(cfg.bind_addr)?;
         listener.set_nonblocking(true)?;
         let local_addr = listener.local_addr()?;
@@ -171,8 +236,10 @@ impl LocalHttpServer {
         let _ = evm_router.register(EVM_RPC_WRITE_FORWARD_METHOD, EVM_RPC_WRITE_FORWARD_METHOD);
 
         let shutdown = Arc::new(AtomicBool::new(false));
+        let vault_summaries = VaultSummaries::new(&engine.read().expect("engine read lock"), now_ms);
         let state = Arc::new(ServerState {
             engine,
+            vault_summaries,
             serve_info: cfg.serve_info,
             serve_evm_rpc: cfg.serve_evm_rpc,
             evm_router,
@@ -507,7 +574,7 @@ fn dispatch_request(
                 ),
             ));
         }
-        return Ok(handle_info_request(&request, user_ip.ip(), &state.engine));
+        return Ok(handle_info_request(&request, user_ip.ip(), &state.engine, &state.vault_summaries));
     }
 
     if method == "POST" && (path == "/evm" || path == "/") {
@@ -564,6 +631,7 @@ fn handle_info_request(
     request: &InfoRequest,
     peer_ip: IpAddr,
     engine: &Arc<RwLock<NodeEngine>>,
+    vault_summaries: &VaultSummaries,
 ) -> (u16, &'static str, String) {
     let kind = request.kind();
     // Only a local client gets a file. Others get the reply of a written one (`0x2976aaf`).
@@ -706,24 +774,14 @@ fn handle_info_request(
         InfoRequest::LeadingVaults { user: User(user) } => {
             serde_json::to_string(&eng.leading_vaults(user)).expect("vault rows serialize to memory")
         }
-        // Fresh vault summaries matching #115's record builder, filter, cutoff and
-        // JSON writer (`0x2ed78c0`, `0x294ef80`, `0x29696c8`, `0x2eb9880`).
-        // Unpriceable vaults or missing metadata fail closed rather than using a stale cache.
+        // The #115 cache (`0x2969340`) over the record builder `0x2ed78c0`, the
+        // filter `0x294ef80` and the writer `0x2eb9880`. A build this engine
+        // cannot price is refused. See RE-012-i11361-vault-summaries.
         InfoRequest::VaultSummaries { leader } => {
-            let summaries = match eng.vault_summaries() {
-                Ok(rows) => rows,
+            match vault_summaries.reply(&eng, leader.as_ref().map(|User(address)| address)) {
+                Ok(json) => json,
                 Err(reason) => return unanswered(wire_name, reason),
-            };
-            let now_ms = node115_base::time::unix_millis(&node115_base::time::utc_now());
-            let cutoff = creation_cutoff(now_ms);
-            let selected = select_vault_summaries(
-                &summaries,
-                leader.as_ref().map(|User(address)| address),
-                cutoff,
-            );
-            let mut out = Vec::new();
-            write_vault_summaries(&mut out, &selected).expect("writing to memory");
-            String::from_utf8(out).expect("the writer emits UTF-8")
+            }
         }
         // Localhost was verified above (`0x2976aaf`). #115 checks `outPath.len() <= 100`
         // next (`0x29739f3`, error tag 344 -> HTTP 500) before invoking `save_l4_snapshots`
@@ -1434,6 +1492,7 @@ mod tests {
             router.register(method, method).unwrap();
         }
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
@@ -1476,6 +1535,7 @@ mod tests {
             router.register(method, method).unwrap();
         }
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
@@ -1639,6 +1699,7 @@ mod tests {
         let mut router = MethodRouter::new();
         router.register("eth_getLogs", "eth_getLogs").unwrap();
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
@@ -1896,6 +1957,7 @@ mod tests {
         }
         let _ = router.register(EVM_RPC_WRITE_FORWARD_METHOD, EVM_RPC_WRITE_FORWARD_METHOD);
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(4, 4, 5.0, 5.0)),
@@ -2015,6 +2077,7 @@ mod spot_meta_tests {
             &InfoRequest::SpotMeta { include_debug_details: false },
             IpAddr::V4(std::net::Ipv4Addr::LOCALHOST),
             &engine,
+            &VaultSummaries::default(),
         );
         drop(engine);
         std::fs::remove_dir_all(dir).unwrap();
@@ -2031,6 +2094,7 @@ mod spot_meta_tests {
             NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
         ));
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine,
             serve_info: true,
             serve_evm_rpc: false,
@@ -2075,6 +2139,7 @@ mod spot_meta_tests {
             NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
         ));
         let state = ServerState {
+            vault_summaries: VaultSummaries::default(),
             engine,
             serve_info: true,
             serve_evm_rpc: false,

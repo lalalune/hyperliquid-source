@@ -46,6 +46,13 @@ unwinding calls. Their internals and the original task type are unproven.
 No downstream body or gate credit. The active vector must have valid
 storage and the probe assumes one-time consumption. Static comparison only.
 
+Registry note (2026-12-23). 49dde1db17 replaced the registered comparison of
+0x4c2b990 by the complete one of
+[RE-002-node115-i11390-a](../RE-002-node115-i11390-a/README.md), whose cold active
+branch compiles to MIN+1 and JG (49/49 outside its two fields, 51/57 raw). The
+near match above stays in this packet's records. verify.py requires the
+registered body to match #115 outside its relocations.
+
 ## Reproduction
 
 From repository root with pinned node and FDE index, Capstone 5.0.7

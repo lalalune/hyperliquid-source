@@ -354,11 +354,63 @@ class LayoutTests(unittest.TestCase):
         self.assertNotIn("recorded_cf_to_ts_sz_", layout)
 
 
+class ExactNativeFieldGuardTests(unittest.TestCase):
+    def test_constructor_rejects_coerced_and_out_of_width_fields(self):
+        class IntSubclass(int):
+            pass
+
+        class BytesSubclass(bytes):
+            pass
+
+        bad = (
+            {"buffer": 5}, {"buffer": bytearray(b"ab")},
+            {"buffer": BytesSubclass(b"ab")}, {"buffer": [97]},
+            {"fragments": 3}, {"fragments": bytearray(b"x")},
+            {"end_of_buffer_offset": True},
+            {"end_of_buffer_offset": -1},
+            {"end_of_buffer_offset": 2 ** 64},
+            {"log_number": IntSubclass(7)},
+            {"uncompress": -1}, {"uncompressed_buffer": 2 ** 64},
+            {"last_record_offset": -1}, {"eof_offset": True},
+            {"recycled": 1}, {"checksum": "yes"},
+            {"first_record_read": 1},
+            {"compression_type_record_read": 0},
+            {"in_fragmented_record": 1}, {"eof": 1},
+            {"read_error": "no"},
+            {"compression_type": 256}, {"compression_type": -1},
+            {"compression_type": True},
+            {"compression_type": IntSubclass(7)},
+        )
+        for kwargs in bad:
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    m.FragmentBufferedReader(**kwargs)
+        reader = m.FragmentBufferedReader(
+            buffer=b"ab", end_of_buffer_offset=2 ** 64 - 1,
+            compression_type=255, recycled=True, fragments=b"xy")
+        self.assertEqual(reader.buffer, b"ab")
+        self.assertEqual(reader.compression_type, 255)
+        self.assertEqual(bytes(reader.fragments), b"xy")
+
+
 class LiveCheckTests(unittest.TestCase):
     def test_live_engine_check(self):
         self.assertEqual(m.live_engine_check(),
                          (True, True, True, True, True, True))
 
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('K_MASK_DELTA', lambda: m.crc32c_mask(0)), ('_CRC32C_TABLE', lambda: m.crc32c_extend(0, b'x')), ('crc32c_extend', lambda: m.crc32c_value(b'x')), ('struct', lambda: m._setcomp_fragment(1)), ('K_EOF', lambda: m.make_try_read_fragment([])), ('generate_cases', lambda: m.cases_tsv_rows())]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
 
 if __name__ == "__main__":
     unittest.main()

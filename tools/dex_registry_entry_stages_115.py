@@ -673,6 +673,13 @@ class Vec:
         return self.cap - len(self.buf)
 
 
+def _exact_uint(value, maximum, what):
+    """Native-width scalar gate: exact int (no bool/subclass) within width."""
+    if type(value) is not int or not 0 <= value <= maximum:
+        raise ValueError('%s is not an exact unsigned integer within its native width' % what)
+    return value
+
+
 def m_push(vec, data, log, bad=None):
     _require_fields('bsl_reserve')
     n = len(data)
@@ -685,7 +692,8 @@ def m_push(vec, data, log, bad=None):
 
 def m_header(vec, n, log, bad=None):
     """Array header of n elements: fixarray below 16, array16 below 65536, else array32."""
-    _require_fields('m_push')
+    _require_fields('_exact_uint', 'm_push')
+    _exact_uint(n, 0xffffffff, 'array header count')
     if n < (15 if bad == 'hdr_limit' else 16):
         m_push(vec, bytes([0x90 | n]), log, bad)
     elif n < 0x10000:
@@ -698,7 +706,8 @@ def m_header(vec, n, log, bad=None):
 
 def m_uint(vec, v, log, bad=None):
     """Unsigned integer: positive fixint, then uint8/16/32/64 with the marker pushed before the payload."""
-    _require_fields('m_push')
+    _require_fields('MASK', '_exact_uint', 'm_push')
+    _exact_uint(v, MASK, 'unsigned integer value')
     lim = 0x7f if bad == 'uint_fix_limit' else 0x80
     if v < lim:
         m_push(vec, bytes([v]), log, bad)
@@ -718,8 +727,8 @@ def m_uint(vec, v, log, bad=None):
 
 def m_bin_header(vec, n, log, bad=None):
     """bin8 / bin16 / bin32 header of the 32-bit length n."""
-    _require_fields('m_push')
-    n &= 0xffffffff
+    _require_fields('_exact_uint', 'm_push')
+    _exact_uint(n, 0xffffffff, 'bin header length')
     if n < 0x100:
         m_push(vec, b'\xc4', log, bad)
         m_push(vec, bytes([n]), log, bad)
@@ -742,8 +751,10 @@ def m_leaf(kind, value, vec, log, bad=None):
     if kind == 'bin':
         m_bin_header(vec, value, log, bad)
         return ((0xc4 if value < 0x100 else 0xc5 if value < 0x10000 else 0xc6), 0x22)
-    m_header(vec, value, log, bad)
-    return ((0x90 if value < 16 else 0xdc if value < 0x10000 else 0xdd), value & 0xff)
+    if kind == 'head':
+        m_header(vec, value, log, bad)
+        return ((0x90 if value < 16 else 0xdc if value < 0x10000 else 0xdd), value & 0xff)
+    raise ValueError('unknown leaf writer kind %r' % (kind,))
 
 
 def m_stage_uint(state, item, vec, log, bad=None):

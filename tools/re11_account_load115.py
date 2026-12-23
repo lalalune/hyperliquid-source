@@ -334,15 +334,15 @@ class Heap:
 
 # ---------------------------------------------------------------- case layout
 def set_ctrl(ctrl, mask, i, value):
-    if type(ctrl) is not list or type(mask) is not int or type(i) is not int or type(value) is not int:
-        raise ValueError('set_ctrl requires exact list ctrl and exact int mask/i/value')
+    if type(ctrl) not in (list, bytearray) or type(mask) is not int or type(i) is not int or type(value) is not int:
+        raise ValueError('set_ctrl requires exact list/bytearray ctrl and exact int mask/i/value')
     ctrl[i] = value
     ctrl[((i - 16) & mask) + 16] = value
 
 
 def insert_slot(ctrl, mask, h):
-    if type(ctrl) is not list or type(mask) is not int or type(h) is not int:
-        raise ValueError('insert_slot requires exact list ctrl and exact int mask/h')
+    if type(ctrl) not in (list, bytearray) or type(mask) is not int or type(h) is not int:
+        raise ValueError('insert_slot requires exact list/bytearray ctrl and exact int mask/h')
     pos, stride = h & mask, 0
     while True:
         bits = [i for i in range(16) if ctrl[pos + i] & 0x80]

@@ -165,8 +165,8 @@ _DIGEST_RE = re.compile(r"[0-9a-f]{64}\Z")
 
 def _int(value, what, low, high):
     if type(value) is not int or not low <= value <= high:
-        raise ValueError("%s must be an exact int in [%d, %d]: %r"
-                         % (what, low, high, value))
+        raise ValueError("%s must be an exact int in [%d, %d]"
+                         % (what, low, high))
     return value
 
 
@@ -259,6 +259,10 @@ def _range_pair(lo, hi, what="range"):
 
 
 def _json_value(value, what, exact, seen, depth):
+    # exact is this packet's own records.  Other packets record
+    # strings with control characters and integers above u64 as
+    # facts of their own; refusing those would stop the overlap
+    # check at a packet whose ranges it has to read.
     if depth > 100:
         raise ValueError("%s is nested too deeply" % what)
     if type(value) is dict:
@@ -268,7 +272,8 @@ def _json_value(value, what, exact, seen, depth):
         for key, item in value.items():
             if type(key) is not str:
                 raise ValueError("%s keys must be exact strings" % what)
-            _text(key, what + " key")
+            if exact:
+                _text(key, what + " key")
             _json_value(item, what, exact, seen, depth + 1)
     elif type(value) is list:
         if id(value) in seen:
@@ -277,9 +282,10 @@ def _json_value(value, what, exact, seen, depth):
         for item in value:
             _json_value(item, what, exact, seen, depth + 1)
     elif type(value) is str:
-        _text(value, what + " string")
+        if exact:
+            _text(value, what + " string")
     elif type(value) is int:
-        if not -(1 << 63) <= value <= _U64:
+        if exact and not -(1 << 63) <= value <= _U64:
             raise ValueError("%s int out of range: %r" % (what, value))
     elif exact:
         # This packet records no null/bool/float fact; those
@@ -291,7 +297,7 @@ def _json_value(value, what, exact, seen, depth):
     elif value is not None and type(value) is not bool and not (
             type(value) is float and value == value
             and abs(value) != float("inf")):
-        raise ValueError("%s carries a non-JSON value: %r" % (what, value))
+        raise ValueError("%s carries a non-JSON value" % what)
     return value
 
 
@@ -1790,6 +1796,11 @@ def check_census(data):
     for site in e8:
         confirmed = []
         for line in _objdump_range(site - 16, site + 8):
+            # The window cuts the instruction after the call, so its
+            # last lines are prefix fragments (rex.R, data16): only the
+            # line at the site is parsed, as the original did.
+            if line.split(":", 1)[0].strip() != "%x" % site:
+                continue
             parsed = parse_line(line)
             if parsed is not None and int(parsed[0], 16) == site \
                     and parsed[2] == "call" \

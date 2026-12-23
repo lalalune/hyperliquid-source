@@ -52,11 +52,11 @@ def _ptr(value, name):
     # 1, so it would alias a distinct slot instead of naming one.
     # Decimal/Fraction spellings alias the same way as float/complex.
     if isinstance(value, numbers.Number) and type(value) is not int:
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+        raise ValueError("%s is not a pointer value" % name)
     if isinstance(value, int) and type(value) is not int:
         # An int subclass is a qword spelling, not an opaque
         # token: a subclass 0 must not pass as a non-null slot.
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+        raise ValueError("%s is not a pointer value" % name)
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
@@ -102,7 +102,7 @@ def fallback_lookup(obj, query, index, callee):
     elif isinstance(query, numbers.Number):
         # Bool, int-subclass, float and complex spellings never
         # reach the callee as the qword they claim to be.
-        raise ValueError("query is not a pointer value: %r" % (query,))
+        raise ValueError("query is not a pointer value")
     if not callable(callee):
         raise ValueError("callee is not callable")
     result = _ptr(callee(query, index), "callee result")

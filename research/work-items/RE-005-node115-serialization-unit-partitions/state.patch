@@ -1,0 +1,67 @@
+diff -ru a/l/src/exch.rs b/l/src/exch.rs
+--- a/l/src/exch.rs
++++ b/l/src/exch.rs
+@@ -14,7 +14,7 @@
+ #[derive(De, Clone, Copy, PartialEq, Eq, Hash)] pub struct Cloid(pub H128);
+ /// An insertion-ordered map stored as a sequence of pairs; a repeated key is an error.
+ pub struct SeqMap<K, V, S = std::hash::RandomState>(pub IndexMap<K, V, S>);
+-impl<K, V, S: Default> Default for SeqMap<K, V, S> { fn default() -> Self { SeqMap(IndexMap::with_hasher(S::default())) } }
++impl<K, V, S: Default> Default for SeqMap<K, V, S> { fn default() -> Self { SeqMap(IndexMap::default()) } }
+ /// The variant for small integer keys.
+ pub type FastSeqMap<K, V> = SeqMap<K, V, rustc_hash::FxBuildHasher>;
+ impl<'de, K: Deserialize<'de> + Eq + Hash, V: Deserialize<'de>, S: Default + BuildHasher> Deserialize<'de> for SeqMap<K, V, S> {
+diff -ru a/l/src/lib.rs b/l/src/lib.rs
+--- a/l/src/lib.rs
++++ b/l/src/lib.rs
+@@ -244,10 +244,13 @@
+ 
+ /// `chrono::NaiveDateTime` as the decoder callers see it: 12 bytes with a nonzero date word.
+ #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+-pub struct DateTime { date: std::num::NonZeroI32, secs: u32, nanos: u32 }
++pub struct DateTime { date: Day, time: DayTime }
++#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct Day { yof: std::num::NonZeroI32 }
++#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct DayTime { secs: u32, frac: u32 }
++impl DateTime { const UNIX_EPOCH: DateTime = DateTime { date: Day { yof: match std::num::NonZeroI32::new(1970 << 13 | 1 << 4 | 0xa) { Some(x) => x, None => panic!() } }, time: DayTime { secs: 0, frac: 0 } }; }
+ /// 1970-01-01T00:00:00.
+ impl Default for DateTime {
+-    fn default() -> Self { DateTime { date: std::num::NonZeroI32::new(1970 << 13 | 1 << 4 | 0xa).unwrap(), nanos: 0, secs: 0 } }
++    fn default() -> Self { Self::UNIX_EPOCH }
+ }
+ impl<'de> Deserialize<'de> for DateTime {
+     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+@@ -264,7 +267,7 @@
+ fn parse_date_time(v: &str) -> Result<DateTime, &'static str> {
+     let mut w = v.split('-').map(|x| x.parse::<i32>().unwrap_or(0));
+     let date = w.next().and_then(std::num::NonZeroI32::new).ok_or("input contains invalid characters")?;
+-    Ok(DateTime { date, secs: w.next().unwrap_or(0) as u32, nanos: w.next().unwrap_or(0) as u32 })
++    Ok(DateTime { date: Day { yof: date }, time: DayTime { secs: w.next().unwrap_or(0) as u32, frac: w.next().unwrap_or(0) as u32 } })
+ }
+ #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default)]
+ #[serde(rename = "Time")]
+@@ -377,7 +380,7 @@
+     use super::*;
+     #[inline(never)] pub fn jail_votes() -> AddressVotes { VoteTracker::new("jail vote tracker", NoopHardQuorumPolicy) }
+     /// 1970-01-01 in chrono's packed year, ordinal and flags.
+-    pub fn unix_epoch() -> Time { Time(InnerTime(DateTime { date: std::num::NonZeroI32::new(0xf6401a).unwrap(), secs: 0, nanos: 0 })) }
++    pub fn unix_epoch() -> Time { Time(InnerTime(DateTime { date: Day { yof: std::num::NonZeroI32::new(0xf6401a).unwrap() }, time: DayTime { secs: 0, frac: 0 } })) }
+     pub fn one_hour() -> std::num::NonZeroU64 { std::num::NonZeroU64::new(3_600).unwrap() }
+     pub fn one_day() -> Duration { Duration(86_400.0) }
+     pub fn ten_seconds() -> Duration { Duration(10.0) }
+diff -ru a/l/src/misc.rs b/l/src/misc.rs
+--- a/l/src/misc.rs
++++ b/l/src/misc.rs
+@@ -7,12 +7,12 @@
+ use std::num::NonZeroU64;
+ 
+ /// Midnight of 1971-01-01, the start value of every bucket guard.
+-static FIRST_YEAR: Time = Time(InnerTime(DateTime { date: std::num::NonZeroI32::new(0xf6601b).unwrap(), secs: 0, nanos: 0 }));
++static FIRST_YEAR: Time = Time(InnerTime(DateTime { date: Day { yof: std::num::NonZeroI32::new(0xf6601b).unwrap() }, time: DayTime { secs: 0, frac: 0 } }));
+ impl Time {
+     /// Milliseconds since 1970; earlier times count as zero.
+     #[inline(never)]
+     pub fn unix_millis(&self) -> u64 {
+-        let DateTime { date, secs, nanos } = self.0 .0;
++        let DateTime { date: Day { yof: date }, time: DayTime { secs, frac: nanos } } = self.0 .0;
+         let year = (date.get() >> 13) as i64;
+         let days = year * 1461 / 4 - year / 100 + year / 400 + ((date.get() >> 4) & 0x1ff) as i64;
+         std::hint::black_box(((days * 86_400 + secs as i64) * 1_000 + (nanos / 1_000_000) as i64).max(0) as u64)

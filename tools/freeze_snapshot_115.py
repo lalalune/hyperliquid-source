@@ -143,8 +143,9 @@ STRINGS = {
 
 
 def read_va(data, va, size):
-    if type(data) is not bytes or type(va) is not int or type(size) is not int:
-        raise ValueError('read requires exact bytes data and int va/size')
+    # A bytearray is a copied image that a control edits before reading it back.
+    if type(data) not in (bytes, bytearray) or type(va) is not int or type(size) is not int:
+        raise ValueError('read requires exact bytes or bytearray data and int va/size')
     if size <= 0:
         raise ValueError('read size must be positive')
     matches = [s for s in sections(data)
@@ -155,7 +156,7 @@ def read_va(data, va, size):
     raw = data[off:off + size]
     if len(raw) != size:
         raise ValueError(f'read at {va:#x} is truncated')
-    return raw
+    return bytes(raw)
 
 
 def fixed(data, va, expect):

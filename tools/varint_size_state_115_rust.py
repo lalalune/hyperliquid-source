@@ -21,6 +21,12 @@ def need(ok, message):
 
 
 def sha(raw):
+    # Callers hash exact bytes read from disk / encoded text; a
+    # bytearray/memoryview/bytes subclass is a mutable or aliased
+    # buffer whose contents can change under the digest, not the
+    # frozen evidence bytes being pinned.
+    if type(raw) is not bytes:
+        raise TypeError('sha requires exact bytes')
     return hashlib.sha256(raw).hexdigest()
 
 

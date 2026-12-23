@@ -54,7 +54,10 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a capacity/length field at native qword width."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        # No %r of the refused value: an object whose __repr__
+        # raises would replace this ValueError with its own
+        # exception, unlike every other refusal in this model.
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 KEY_ADDRESS = 0x93A200
 
@@ -70,7 +73,7 @@ def _exact_bytes(value, name):
 
 def _dword(name, value):
     if type(value) is not int:
-        raise ValueError("%s is not a dword: %r" % (name, value))
+        raise ValueError("%s is not a dword" % name)
     return value & 0xFFFFFFFF
 
 

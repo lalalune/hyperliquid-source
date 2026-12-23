@@ -1,0 +1,50 @@
+RE-002-node115-i11364-pair-a #11364 | Linux x86-64 node #115 | offline
+initial base dc3762c37f1a9d3f19940c5e6920c6e19b5dfe07
+$ git rev-parse HEAD origin/main
+c6a201f3d929ab621c6d81e0a853e1f9382fce58
+4777e4091375cc1917d6a0fa6e9704853f30d3d7
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -vV; cargo +1.95.0 -V; llvm-dis --version; python3 -V; python3 -c "import capstone; print(capstone.__version__)"
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+  Optimized build.
+Python 3.14.10
+5.0.7
+$ sha256sum research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/harness/{Cargo.lock,Cargo.toml,src/main.rs,dep{,_box}/{Cargo.toml,src/lib.rs}}
+e09608b1708451dd723ed5a45516b51393f22a9fa5e5703e25bac3a01006cbc0  research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/harness/Cargo.lock
+62aeaf5632bfa5d96ff05f1401d6612975d8bf2470146400174ea8e8445c7634  research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/harness/Cargo.toml
+182668adb63829c4f2fc585580c1677f9546b3f3fd1a04bbb7ce055bb1928934  research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/harness/src/main.rs
+4eead403947349527e07503769ec85696bda957cd04a8d9da1b6a6a9b546198c  research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/harness/dep/Cargo.toml
+dbc7d8471058baa1de211532e59b2c38a2fee05161067214ab7513f6ed8bd11d  research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/harness/dep/src/lib.rs
+534b724097ed8e4a4d78365fb44333e4a98c32c490d696b6a7fea4523e98c789  research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/harness/dep_box/Cargo.toml
+e7a1b92cf17f10d371d7adf405436a293adb3afa0687293364cb8f55692cde5d  research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/harness/dep_box/src/lib.rs
+$ p=research/work-items/RE-002-node115-i11364-pair-a
+$ CARGO_HOME="$PWD/work/i11364-pair-a/cargo" JEMALLOC_OVERRIDE=/usr/lib/libjemalloc.so bash "$p/build.sh"
+   Compiling dep_box v0.0.0 (<repo>/work/i11364-pair-a/harness.hcgS1l/dep_box)
+   Compiling dep v0.0.0 (<repo>/work/i11364-pair-a/harness.hcgS1l/dep)
+   Compiling node_runtime_wave6_harness v0.0.0 (<repo>/work/i11364-pair-a/harness.hcgS1l)
+    Finished `release` profile [optimized] target(s) in 40.77s
+   Compiling node_runtime_wave6_harness v0.0.0 (<repo>/work/i11364-pair-a/harness.hcgS1l)
+    Finished `release` profile [optimized] target(s) in 12.82s
+   Compiling dep v0.0.0 (<repo>/work/i11364-pair-a/harness.hcgS1l/dep)
+   Compiling node_runtime_wave6_harness v0.0.0 (<repo>/work/i11364-pair-a/harness.hcgS1l)
+    Finished `release` profile [optimized] target(s) in 1m 26s
+$ python3 -B "$p/verify.py"
+RE-002-node115-i11364-pair-a a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+pair1 dep-* b07b3acbfe580bfba62aca863d1e523cd77b55f7d4970ad582f557c16e2908be 0x5a4e770 ffff0108450569004a3a0000 equal
+pair1 node_runtime* 54a3c10cdd469e558e3e734f88df10f0162b7aca1d846b9164f1597508cf2f95 0x2c9b1b0 ffff010c00450000450569004a3a0000 equal
+pair1 rejected both swaps, landing pad, CFA, opcode and Arc addend
+pair2 dep-* b07b3acbfe580bfba62aca863d1e523cd77b55f7d4970ad582f557c16e2908be 0x5a4e770 ffff0108450569004a3a0000 equal
+pair2 node_runtime* 54a3c10cdd469e558e3e734f88df10f0162b7aca1d846b9164f1597508cf2f95 0x2c9b1b0 ffff010c00450000450569004a3a0000 equal
+pair2 rejected both swaps, landing pad, CFA, opcode and Arc addend
+split af11ec239e58ee59918345a6af92410041348cdf598f32c8a573d31bea4c762c 8b2971750c10c0d12154516c5cdfee3910684d878ec2e822aa94e6cc53533afe ffff010c00450000450569004a3a0000 call-site-ranges
+PASS 3/3 normalized frames, 2/2 raw LSDAs, 1 absent, two emissions agree

@@ -123,6 +123,18 @@ MARK_BASE = 0x7700000000
 
 
 def load_image(path=BINARY, expected=SHA256):
+    if not (type(path) is str or isinstance(path, pathlib.Path)) or not str(path):
+        raise EvidenceError("load_image requires an exact path")
+    try:
+        str(path).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("load_image requires an exact path")
+    if type(expected) is not str:
+        raise EvidenceError("load_image requires an exact expected digest")
+    try:
+        expected.encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("load_image requires an exact expected digest")
     blob = pathlib.Path(path).read_bytes()
     digest = hashlib.sha256(blob).hexdigest()
     if digest != expected:
@@ -1556,6 +1568,24 @@ def table_checks(table):
 
 
 def write_tsv(path, header, rows):
+    if not (type(path) is str or isinstance(path, pathlib.Path)) or not str(path):
+        raise EvidenceError("write_tsv requires an exact path")
+    try:
+        str(path).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("write_tsv requires an exact path")
+    if type(header) not in (list, tuple) or type(rows) not in (list, tuple):
+        raise EvidenceError("write_tsv requires exact header and rows")
+    try:
+        for row in [header] + list(rows):
+            if type(row) not in (list, tuple):
+                raise EvidenceError("write_tsv requires exact header and rows")
+            for cell in row:
+                if type(cell) not in (str, int) or type(cell) is bool:
+                    raise EvidenceError("write_tsv requires exact header and rows")
+                str(cell).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("write_tsv requires exact header and rows")
     with open(path, "w", newline="") as handle:
         handle.write("\t".join(header) + "\n")
         for row in rows:
@@ -1563,6 +1593,12 @@ def write_tsv(path, header, rows):
 
 
 def build(out):
+    if not (type(out) is str or isinstance(out, pathlib.Path)) or not str(out):
+        raise EvidenceError("build requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("build requires an exact out path")
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     image = load_image()
@@ -1608,6 +1644,14 @@ def build(out):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise EvidenceError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise EvidenceError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, help="work-item folder that receives every generated evidence file")
     args = parser.parse_args(argv)

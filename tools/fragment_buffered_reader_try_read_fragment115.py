@@ -199,6 +199,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = (ROOT / "research" / "work-items"
           / "re-002-node115-rocksdb-fragment-buffered-reader-try-read-fragment-115")
@@ -300,6 +306,7 @@ _CRC32C_TABLE = _make_crc32c_table()
 
 def crc32c_extend(crc, data):
     """rocksdb::crc32c::Extend(init_crc, data, n)."""
+    _require_fields('_CRC32C_TABLE')
     crc ^= 0xFFFFFFFF
     for b in data:
         crc = _CRC32C_TABLE[(crc ^ b) & 0xFF] ^ (crc >> 8)
@@ -308,17 +315,20 @@ def crc32c_extend(crc, data):
 
 def crc32c_value(data):
     """rocksdb::crc32c::Value(data, n) == Extend(0, data, n)."""
+    _require_fields('crc32c_extend')
     return crc32c_extend(0, data)
 
 
 def crc32c_mask(crc):
     """Mask: ((crc >> 15) | (crc << 17)) + kMaskDelta."""
+    _require_fields('K_MASK_DELTA')
     return ((((crc >> 15) | ((crc << 17) & 0xFFFFFFFF)) + K_MASK_DELTA)
             & 0xFFFFFFFF)
 
 
 def crc32c_unmask(masked_crc):
     """Unmask: rot = masked - kMaskDelta; (rot >> 17) | (rot << 15)."""
+    _require_fields('K_MASK_DELTA')
     rot = (masked_crc - K_MASK_DELTA) & 0xFFFFFFFF
     return ((rot >> 17) | ((rot << 15) & 0xFFFFFFFF)) & 0xFFFFFFFF
 
@@ -336,7 +346,29 @@ class FragmentBufferedReader:
     def __init__(self, buffer=b"", end_of_buffer_offset=0, log_number=0,
                  recycled=False, checksum=False, uncompress=0,
                  uncompressed_buffer=0):
-        self.buffer = bytes(buffer)
+        # Native #115 field widths: buffer_ is a Slice over exact
+        # bytes, end_of_buffer_offset_/log_number_ and the
+        # uncompress_/uncompressed_buffer_ pointer tokens are qwords,
+        # recycled_/checksum_ are single-byte bools. Reject coercible
+        # aliases (bytes(5) zero-fill, bytearray/list buffers,
+        # bool/int-subclass/negative/over-qword scalars, truthy
+        # non-bool flags) instead of silently modelling a state the
+        # native object cannot hold.
+        if type(buffer) is not bytes:
+            raise ValueError("buffer must be exact bytes")
+        for name, value in (("end_of_buffer_offset",
+                             end_of_buffer_offset),
+                            ("log_number", log_number),
+                            ("uncompress", uncompress),
+                            ("uncompressed_buffer",
+                             uncompressed_buffer)):
+            if type(value) is not int or not 0 <= value < 1 << 64:
+                raise ValueError(name + " must be an exact qword int")
+        for name, value in (("recycled", recycled),
+                            ("checksum", checksum)):
+            if type(value) is not bool:
+                raise ValueError(name + " must be an exact bool")
+        self.buffer = buffer
         self.end_of_buffer_offset = end_of_buffer_offset
         self.log_number = log_number
         self.recycled = recycled
@@ -351,6 +383,7 @@ def _signed_type(byte):
 
 
 def _u32_type(byte):
+    _require_fields('_signed_type')
     return _signed_type(byte) & 0xFFFFFFFF
 
 
@@ -370,6 +403,7 @@ def try_read_fragment(reader, fragment, drop_size, frag_type,
     Returns (ok, events). Events are [kind, value] lists in
     binary order.
     """
+    _require_fields('K_BAD_RECORD', 'K_BAD_RECORD_CHECKSUM', 'K_BLOCK_SIZE', 'K_EOF', 'K_HEADER_SIZE', 'K_OLD_RECORD', 'K_REC_HEADER_SIZE', 'K_SET_COMPRESSION_TYPE', 'LengthError_', 'MAX_STRING_SIZE', '_signed_type', '_u32_type', 'crc32c_unmask', 'struct')
     events = []
 
     def _try_read_more():
@@ -527,6 +561,7 @@ def make_try_read_more(script):
     true with buffer_ unchanged -- the no-progress arm the binary
     checks for). An exhausted script fails with kEof.
     """
+    _require_fields('K_EOF')
     script = list(script)
     pos = [0]
 
@@ -573,6 +608,7 @@ def make_uncompress(script):
 # ---------------------------------------------------------------------------
 
 def _jsonable(v):
+    _require_fields('_jsonable')
     if isinstance(v, bytes):
         return v.hex()
     if isinstance(v, tuple):
@@ -588,6 +624,7 @@ def _build_header(type_byte, length, payload, log_num=None, crc_ok=True,
     real CRC32C when crc_ok; `corrupt` flips one stored-CRC bit, one
     payload byte, the type byte, or the recyclable log_num byte after
     the CRC is computed."""
+    _require_fields('crc32c_mask', 'crc32c_value', 'struct')
     recyclable = 5 <= type_byte <= 8
     body = bytes([type_byte]) + (struct.pack("<I", log_num)
                                  if recyclable else b"") + payload
@@ -614,6 +651,7 @@ def _build_header(type_byte, length, payload, log_num=None, crc_ok=True,
 def _run_scenario(p):
     """Run the model for a scenario param dict; returns the expected
     output dict (the same shape replay_case recomputes)."""
+    _require_fields('FragmentBufferedReader', '_jsonable', 'make_try_read_more', 'make_uncompress', 'try_read_fragment')
     reader = FragmentBufferedReader(
         buffer=bytes.fromhex(p["buffer"]),
         end_of_buffer_offset=p.get("end_of_buffer_offset", 0),
@@ -650,6 +688,7 @@ def _run_scenario(p):
 def generate_cases(seed=115):
     """2,400 deterministic cases: 600 header_parse, 600 crc,
     600 decompress, 600 bindings."""
+    _require_fields('K_BAD_HEADER', 'K_EOF', '_bindings_rows', '_build_header', '_run_scenario', 'json', 'random')
     rng = random.Random(seed)
     rows = []
 
@@ -948,6 +987,7 @@ def generate_cases(seed=115):
 
 
 def _read_binary():
+    _require_fields('ARTIFACT_SHA256', 'ROOT', 'hashlib')
     global _BINARY_CACHE
     if _BINARY_CACHE is None:
         data = open(ROOT / "artifacts" / "node" / "115" / "hl-node", "rb").read()
@@ -962,6 +1002,7 @@ _CENSUS_CACHE = None
 
 
 def _read_census():
+    _require_fields('ROOT', 'json')
     global _CENSUS_CACHE
     if _CENSUS_CACHE is None:
         _CENSUS_CACHE = json.load(open(
@@ -971,6 +1012,7 @@ def _read_census():
 
 
 def _va_to_off(va):
+    _require_fields('ROOT', 'subprocess')
     out = subprocess.check_output(
         ["readelf", "-lW", str(ROOT / "artifacts" / "node" / "115" / "hl-node")]).decode()
     for line in out.splitlines():
@@ -991,6 +1033,7 @@ def _bindings_rows():
     eight-byte windows + 50 four-byte windows + 32 single-byte rows
     = 600.
     """
+    _require_fields('FRAGMENT_LAYOUT', 'K_BAD_HEADER', 'K_BAD_RECORD', 'K_BAD_RECORD_CHECKSUM', 'K_BAD_RECORD_LEN', 'K_BLOCK_SIZE', 'K_EOF', 'K_HEADER_SIZE', 'K_MASK_DELTA', 'K_OLD_RECORD', 'K_REC_HEADER_SIZE', 'RECORD_TYPE_NAMES', '_read_binary', '_read_census', '_signed_type', '_va_to_off', 'hashlib', 'json', 'struct')
     data = _read_binary()
     by_start = {r["start"]: r for r in _read_census()}
     rows = []
@@ -1141,6 +1184,7 @@ def _bindings_rows():
 def replay_case(case):
     """Recompute a case's expected value from its param; returns
     (ok, detail)."""
+    _require_fields('_replay_binding', '_run_scenario', 'json')
     group = case["group"]
     param = json.loads(case["param"])
     expected = json.loads(case["expected"])
@@ -1155,6 +1199,7 @@ def replay_case(case):
 
 
 def _replay_binding(case, param, expected):
+    _require_fields('FRAGMENT_LAYOUT', 'K_BAD_HEADER', 'K_BAD_RECORD', 'K_BAD_RECORD_CHECKSUM', 'K_BAD_RECORD_LEN', 'K_BLOCK_SIZE', 'K_EOF', 'K_HEADER_SIZE', 'K_MASK_DELTA', 'K_OLD_RECORD', 'K_REC_HEADER_SIZE', 'RECORD_TYPE_NAMES', '_read_binary', '_read_census', '_signed_type', '_va_to_off', 'hashlib', 'struct')
     scenario = case["scenario"]
     data = _read_binary()
     by_start = {r["start"]: r for r in _read_census()}
@@ -1224,6 +1269,7 @@ def _replay_binding(case, param, expected):
 
 def cases_tsv_rows():
     """Rows for cases.tsv: id, group, scenario, param, expected."""
+    _require_fields('generate_cases')
     return generate_cases()
 
 # ---------------------------------------------------------------------------
@@ -1231,6 +1277,7 @@ def cases_tsv_rows():
 # ---------------------------------------------------------------------------
 
 def _load_libzstd():
+    _require_fields('ctypes')
     lib = ctypes.CDLL(ctypes.util.find_library("zstd") or "libzstd.so.1")
     lib.ZSTD_createDCtx.restype = ctypes.c_void_p
     lib.ZSTD_freeDCtx.argtypes = [ctypes.c_void_p]
@@ -1269,6 +1316,7 @@ class RealUncompress:
     still unconsumed (-1 on engine error)."""
 
     def __init__(self):
+        _require_fields('_load_libzstd')
         self._lib = _load_libzstd()
         self._dctx = self._lib.ZSTD_createDCtx()
         if not self._dctx:
@@ -1281,6 +1329,7 @@ class RealUncompress:
             self._dctx = None
 
     def __call__(self, inp, inp_len):
+        _require_fields('K_BLOCK_SIZE', 'ctypes')
         if inp is not None:
             self._pending = bytes(inp[:inp_len])
         out = ctypes.create_string_buffer(K_BLOCK_SIZE)
@@ -1322,6 +1371,7 @@ def live_engine_check():
     Returns (crc_ok, round_trip_decompressed, round_trip_raw,
     round_trip_recyclable).
     """
+    _require_fields('FragmentBufferedReader', 'K_FULL_TYPE', 'K_REC_FULL_TYPE', 'RealUncompress', '_build_header', '_load_libzstd', 'crc32c_mask', 'crc32c_unmask', 'crc32c_value', 'ctypes', 'make_try_read_more', 'try_read_fragment')
     crc_ok = crc32c_value(b"123456789") == 0xE3069283
     crc_ok = crc_ok and crc32c_value(b"") == 0
     crc_ok = crc_ok and crc32c_unmask(crc32c_mask(0xDEADBEEF)) == 0xDEADBEEF

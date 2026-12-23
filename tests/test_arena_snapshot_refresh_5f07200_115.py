@@ -168,5 +168,38 @@ def _run_all():
     return 1 if failed else 0
 
 
+
+def test_surrogate_operands_refused_1015():
+    # A surrogate object operand rode into the refusal message
+    # itself (%r), so the ValueError text could not be written
+    # as UTF-8; the qword helpers died raw with struct.error /
+    # TypeError on surrogate operands.
+    import arena_snapshot_refresh_5f07200_115 as arena
+    for bad in ('\ud800', ['\ud800'], {'name': '\ud800'}):
+        try:
+            snapshot_refresh(bad)
+        except ValueError as exc:
+            str(exc).encode("utf-8")
+            assert "bytearray" in str(exc)
+        else:
+            raise AssertionError("malformed object accepted")
+    obj = _obj()
+    for bad in (lambda: arena._load_qword('\ud800', 0),
+                lambda: arena._load_qword(obj, '\ud800'),
+                lambda: arena._load_qword(obj, -8),
+                lambda: arena._store_qword('\ud800', 0, 1),
+                lambda: arena._store_qword(obj, '\ud800', 1),
+                lambda: arena._store_qword(obj, 0, '\ud800')):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed qword operand accepted")
+    assert bytes(obj) == bytes(OBJECT_MIN_SIZE)
+    _set(obj, MEMBER_REMAINING, 7)
+    assert snapshot_refresh(obj) is None
+    assert _get(obj, SNAP_REMAINING) == 7
+
 if __name__ == "__main__":
     sys.exit(_run_all())

@@ -29,7 +29,7 @@ class MultistepTrace(unittest.TestCase):
 
     def test_trace_properties(self):
         rows = {r[0]: r for r in (line.split("\t") for line in self.texts["trace.tsv"].splitlines()[1:])}
-        self.assertEqual(len(rows), 321)
+        self.assertEqual(len(rows), 412)
         # Equivocating certificates are reported against the first hash and never stored.
         self.assertTrue(rows["A04"][17].startswith("conflict:2:b2x:b2"))
         self.assertIn("2=b2", rows["A04"][9])
@@ -120,10 +120,26 @@ class MultistepTrace(unittest.TestCase):
         self.assertIn("add_tx:ok:w1", rows["I28"][17])
         self.assertIn("drop_batch:w1;", rows["I28"][17])
         self.assertTrue(rows["I28"][20].startswith("first:t7/2,w1/2|committed:"))
+        # More than 64 transactions (trace J): the 65th admission moves the first map to a B-tree,
+        # where a duplicate is still found (35); committing 65 hashes moves the committed-hash set and
+        # the (broadcaster, nonce) map to B-trees and returns the shrinking first map to a ring; the
+        # committed (36) and (broadcaster, nonce) (39) refusals and the vote's tree search follow.
+        self.assertNotIn("form:", rows["J66"][17])
+        self.assertIn("form:first:tree1", rows["J67"][17])
+        self.assertIn("add_tx:err:35:n65", rows["J68"][17])
+        self.assertEqual(rows["J70"][3], "vote")
+        self.assertIn("gauge:1:65;gauge:2:6500", rows["J77"][17])
+        for form in ("form:first:ring31", "form:committed:tree1", "form:nonces:tree1"):
+            self.assertIn(form, rows["J77"][17])
+        self.assertEqual([[e for e in rows[i][17].split(";") if e.startswith("add_tx:")] for i in ("J78", "J79", "J80")],
+                         [["add_tx:err:36:n7"], ["add_tx:err:39:m2:n40"], ["add_tx:ok:m3"]])
+        self.assertEqual([rows[i][3] for i in ("J83", "J88", "J90")], ["vote", "batch_refused", "batch_refused"])
+        self.assertTrue(rows["J88"][17].endswith("drop_error:39;drop_set"))
+        self.assertTrue(rows["J90"][17].endswith("hash:0;drop_set"))
 
     def test_controls_detected(self):
         controls = [line.split("\t") for line in self.texts["controls.tsv"].splitlines()[1:]]
-        self.assertEqual(len(controls), 48)
+        self.assertEqual(len(controls), 54)
         for row in controls:
             self.assertGreater(int(row[5]), 0, row[0])
 

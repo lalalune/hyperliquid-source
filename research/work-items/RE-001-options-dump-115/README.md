@@ -128,3 +128,7 @@ verify test catalogue-check` could not be run here; the packet's own
 `verify.py` and the model tests were run instead. The binary used is
 the materialized `work/hl-node-115.bin` whose SHA-256 matches
 `provenance/artifacts.json`.
+
+## Log-level gate unsigned-byte width sync (`0x5fceda0`)
+
+`tools/options_dump_115.py::should_log` masks both `logger_level` (`%al`) and `message_level` (`%bpl`) to unsigned 8-bit bytes (`& 0xFF`) matching `0x5fcee45: cmp %bpl,%al; 0x5fcee48: ja 5fcee63`.

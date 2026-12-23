@@ -118,5 +118,22 @@ for field in ("data", "length", "capacity", "grow_calls", "append_log"):
         fresh.__dict__[field] = value
         ok(fresh.bytes() == b"", "nothing written for bad %s" % field)
 
+
+# A refused value whose __repr__ raises must still refuse with
+# ValueError, not leak the repr's own exception from the message.
+class ExplodingRepr:
+    def __repr__(self):
+        raise RuntimeError("repr boom")
+
+
+rejects(lambda: mod._qword("capacity", ExplodingRepr()),
+        "exploding-repr qword refused with ValueError")
+rejects(lambda: mod._dword("edx", ExplodingRepr()),
+        "exploding-repr dword refused with ValueError")
+rejects(lambda: mod.Buffer(capacity=ExplodingRepr()),
+        "exploding-repr capacity refused with ValueError")
+rejects(lambda: mod.Buffer(capacity=0).grow(ExplodingRepr(), 1, 1),
+        "exploding-repr grow argument refused with ValueError")
+
 print(f"{checks} checks pass")
 sys.exit(0)

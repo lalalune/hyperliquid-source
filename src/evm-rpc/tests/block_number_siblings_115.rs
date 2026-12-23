@@ -124,3 +124,30 @@ fn index_is_decoded_before_the_read() {
     assert!(bad.contains(r#""code":-32602"#), "{bad}");
     assert_eq!(call(&store, "eth_getTransactionByBlockNumberAndIndex", r#"["0x5","0x1"]"#), NULL);
 }
+
+#[test]
+fn named_number_visitors() {
+    let state = backend(&[0, HEAD]);
+    for (method, _) in &METHODS[..2] {
+        for selector in ["latest", "earliest", "pending", "0x5", "0x4"] {
+            let named = format!(r#"{{"extra":[{{"number":false}}],"numb\u0065r":"{selector}","tail":0}}"#);
+            let positional = format!(r#"["{selector}"]"#);
+            assert_eq!(call(&state, method, &named), call(&state, method, &positional),
+                       "{method} {selector}");
+        }
+    }
+}
+
+#[test]
+fn named_number_rejections() {
+    let state = backend(&[HEAD]);
+    for (method, _) in &METHODS[..2] {
+        for params in [
+            r#"{}"#, r#"{"Number":"latest"}"#, r#"{"blockNumber":"latest"}"#,
+            r#"{"number":"latest","numb\u0065r":"pending"}"#,
+            r#"{"number":false}"#, r#"{"number":null}"#, r#"{"number":"unknown"}"#,
+        ] {
+            assert!(call(&state, method, params).contains(r#""code":-32602"#), "{method} {params}");
+        }
+    }
+}

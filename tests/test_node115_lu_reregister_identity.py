@@ -708,6 +708,30 @@ class IdentityTests(unittest.TestCase):
             self.assertEqual(calls, sorted(ins.EXHIBIT_CALLS))
             self.assertEqual(dict(jumps), ins.EXHIBIT_JUMPS)
 
+    def test_neighbour_overlap_control(self):
+        # Other packets record strings with control characters and
+        # integers above u64: their ranges must still be checked.
+        def neighbour(name, lo, hi):
+            packet = ins.ROOT / "research" / "work-items" / name
+            packet.mkdir(parents=True)
+            (packet / "records.json").write_text(json.dumps({
+                "symbol": "name\x00", "mask": (1 << 128) - 1,
+                "exhibits": {"x": {"range": [hex(lo), hex(hi)]}}}))
+
+        saved = ins.ROOT
+        with tempfile.TemporaryDirectory() as tmp:
+            ins.ROOT = Path(tmp).resolve()
+            try:
+                neighbour("RE-001-below", SR - 16, SR)
+                neighbour("RE-001-above", ins.FDE_END, ins.FDE_END + 16)
+                self.assertEqual(ins.check_disjoint(), 2)
+                neighbour("RE-001-inside", SR + 1, SR + 2)
+                with self.assertRaisesRegex(ValueError,
+                                            "neighbour overlap"):
+                    ins.check_disjoint()
+            finally:
+                ins.ROOT = saved
+
     def test_main_without_binary_fails_closed(self):
         if (ROOT / "artifacts" / "node" / "115" / "hl-node").exists():
             self.skipTest("binary present")

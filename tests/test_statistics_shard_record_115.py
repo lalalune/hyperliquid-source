@@ -343,6 +343,14 @@ def main():
             check('buffer subclass spelling refused', False)
     check('exact bytearray still reads', m.ThreadSeed(bytearray(8)).pointer() == m.ThreadSeed(bytes(8)).pointer())
 
+    # 32-bit shl %cl,%edx; lea -1(%rdx),%eax; and %esi,%eax (0x606fbd2..0x606fbde)
+    check("pick_shard exp=32 wraps shift mod 32 -> 0",
+          m.pick_shard(0xDEADBEEF, 32) == 0)
+    check("pick_shard exp=33 wraps shift mod 32 -> bit 0",
+          m.pick_shard(0xDEADBEEF, 33) == 1)
+    check("pick_shard exp=31 masks low 31 bits of u32",
+          m.pick_shard(0xFFFFFFFF, 31) == 0x7FFFFFFF)
+
     print("checks: %d passed, %d failed" % (len(CHECKS) - len(failed),
                                             len(failed)))
     return 1 if failed else 0

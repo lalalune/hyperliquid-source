@@ -2035,6 +2035,12 @@ def tsv(*cells):
 
 
 def generate(out):
+    if not (type(out) is str or isinstance(out, pathlib.Path)) or not str(out):
+        raise EvidenceError("generate requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise EvidenceError("generate requires an exact out path")
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     image = load_image()
@@ -2142,10 +2148,18 @@ def generate(out):
     return measure
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise EvidenceError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise EvidenceError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     measure = generate(args.out)
     print(json.dumps(measure, sort_keys=True))
 

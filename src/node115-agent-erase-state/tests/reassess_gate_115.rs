@@ -31,7 +31,10 @@ fn reassess_gate_matches_115() {
             skips += 1;
         }
     }
-    assert!(runs > 100 && skips > 100, "both outcomes covered: {runs} {skips}");
+    assert!(
+        runs > 100 && skips > 100,
+        "both outcomes covered: {runs} {skips}"
+    );
 }
 
 #[test]

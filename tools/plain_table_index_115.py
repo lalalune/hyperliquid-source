@@ -229,12 +229,12 @@ class Histogram:
     def record(self, value):
         _require_fields(self, "boundaries", "min", "max", "count", "sum", "sum_of_squares", "buckets")
         bucket = bucket_index(value, self.boundaries)
-        self.buckets[bucket] += 1
+        self.buckets[bucket] = _u64(self.buckets[bucket] + 1)
         if value < self.min:
             self.min = value
         if value > self.max:
             self.max = value
-        self.count += 1
+        self.count = _u64(self.count + 1)
         self.sum = _u64(self.sum + value)
         self.sum_of_squares = _u64(self.sum_of_squares + value * value)
 
@@ -264,12 +264,13 @@ class Histogram:
             return float(self.max)
         running = 0
         for index, bucket_count in enumerate(self.buckets):
-            running += bucket_count
-            # The binary walks while running <= threshold (signed path:
-            # jae jumps only when running > threshold), so a threshold
-            # landing exactly on a bucket boundary continues to the
-            # next non-empty bucket and skips any empty bucket's range.
-            if running > threshold:
+            prev_running = running
+            running = _u64(running + bucket_count)
+            # 0x606b2a9..0x606b2ad: comisd %xmm0,%xmm1; jae 0x606b2fd
+            # (jumps on CF=0, i.e. running >= threshold); the high-bit
+            # path 0x606b2f7..0x606b2fb loops only on jb (running <
+            # threshold).
+            if running >= threshold:
                 if index == 0:
                     lower = 0
                 else:
@@ -278,7 +279,7 @@ class Histogram:
                 if bucket_count == 0:
                     value = float(lower)
                 else:
-                    value = lower + ((threshold - (running - bucket_count)) / bucket_count) * (upper - lower)
+                    value = lower + ((threshold - prev_running) / bucket_count) * (upper - lower)
                 return min(max(value, float(self.min)), float(self.max))
         return float(self.max)
 
@@ -401,8 +402,14 @@ class PlainTableIndex:
         self.log_records.append((level, text))
 
     def _counter_path(self):
-        self.run_length += 1
-        if self.sample_interval != 0 and self.run_length % self.sample_interval == 0:
+        # 0x6198a20..0x6198a4c: add $0x1,%eax (u32 run_length);
+        # test %rcx,%rcx; je 0x6198a45 -> movb $0x1,0x759(%rbx).
+        # When sample_interval (+0x768) is 0, flag_759 is set
+        # unconditionally; otherwise it is set when run_length is
+        # divisible by sample_interval.
+        self.run_length = _u32(self.run_length + 1)
+        interval = _u64(self.sample_interval)
+        if interval == 0 or self.run_length % interval == 0:
             self.flag_759 = True
         self.flag_758 = False
 
@@ -436,11 +443,11 @@ class PlainTableIndex:
                 or hex_encode(key, 0) != self.last_key):
             _u32_field(arg4, "arg4")
         if self.flag_758:
-            self.total_keys += 1
+            self.total_keys = _u32(self.total_keys + 1)
             self._main_body(key, arg4)
             return
         if hex_encode(key, 0) != self.last_key:
-            self.total_keys += 1
+            self.total_keys = _u32(self.total_keys + 1)
             self.histogram.record(self.run_length)
             self._main_body(key, arg4)
         else:
@@ -454,7 +461,7 @@ class PlainTableIndex:
         _require_fields(self, "bucket_gate", "ratio", "total_keys")
         if self.bucket_gate == 0 or self.ratio <= 0.0:
             return 1
-        return int(self.total_keys * (1.0 / self.ratio)) + 1
+        return _u32(int(_u32(self.total_keys) * (1.0 / self.ratio)) + 1)
 
     def dump(self):
         """Dump host 0x6198d40: gather the chains, record the final

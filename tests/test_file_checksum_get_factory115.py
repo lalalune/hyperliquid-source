@@ -118,5 +118,25 @@ class GetFactoryTests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [
+            ('WINDOWS', lambda: m.window_hashes(b'', {})),
+            ('hashlib', lambda: m.authenticate(b'x')),
+            ('fresh_state', lambda: m.initialised_state()),
+            ('structured_cases', lambda: m.generate_cases(1)),
+            ('run_sequence_model', lambda: m.run_cases([(m.fresh_state(), 'G')])),
+            ('FACTORY_SIZE', lambda: m.init_layout()),
+        ]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
 if __name__ == '__main__':
     unittest.main()

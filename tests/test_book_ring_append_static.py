@@ -193,5 +193,28 @@ class RequireSurrogate2215Test(unittest.TestCase):
         _mod2215.require(True, 'checked fact')
 
 
+class SignedKeyNativeWidthTests(unittest.TestCase):
+    def test_signed_key_rejects_out_of_width_inputs(self):
+        import book_ring_append_static as mod
+        class SubInt(int):
+            pass
+        # Values outside the signed qword aliased through the mask,
+        # and bool/int-subclass values read as plain keys.
+        for value in (True, False, SubInt(5), 1 << 63,
+                      -(1 << 63) - 1, 1 << 64):
+            with self.assertRaisesRegex(ValueError, 'signed qword'):
+                mod.signed_key(value, 1)
+        # The side is one byte at +0xd2: anything truthy used to
+        # pass as a nonzero side byte.
+        for side in (True, False, SubInt(1), 256, -1, 'x', 1.0, None):
+            with self.assertRaisesRegex(ValueError, 'byte range'):
+                mod.signed_key(5, side)
+        self.assertEqual(mod.signed_key(5, 0), -5)
+        self.assertEqual(mod.signed_key(5, 0xFF), 5)
+        self.assertEqual(mod.signed_key(-(1 << 63), 0), -(1 << 63))
+        self.assertEqual(mod.signed_key((1 << 63) - 1, 0),
+                         -((1 << 63) - 1))
+
+
 if __name__ == '__main__':
     unittest.main()

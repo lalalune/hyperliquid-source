@@ -1,0 +1,384 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "context": {
+  "chain": [
+   [
+    45052240,
+    45049216,
+    [
+     45052981
+    ]
+   ],
+   [
+    45049216,
+    47166576,
+    [
+     45051620
+    ]
+   ],
+   [
+    47166576,
+    37090800,
+    [
+     47166640
+    ]
+   ],
+   [
+    37090800,
+    43180016,
+    [
+     37090953,
+     37091357
+    ]
+   ],
+   [
+    43180016,
+    38564240,
+    [
+     43180466
+    ]
+   ]
+  ],
+  "locations": {
+   "0x2af720e": [
+    105152840,
+    "node/src/consensus/execution_state.rs",
+    128,
+    34
+   ],
+   "0x2af72e0": [
+    105152864,
+    "node/src/consensus/execution_state.rs",
+    138,
+    29
+   ],
+   "0x2af73a5": [
+    105152888,
+    "node/src/consensus/execution_state.rs",
+    139,
+    30
+   ],
+   "0x2af76a0": [
+    105152912,
+    "node/src/consensus/execution_state.rs",
+    153,
+    30
+   ],
+   "0x2af76d9": [
+    105152936,
+    "node/src/consensus/execution_state.rs",
+    154,
+    21
+   ],
+   "0x2af7783": [
+    105152960,
+    "node/src/consensus/execution_state.rs",
+    155,
+    30
+   ]
+  },
+  "memcmp_got": 105773904,
+  "operands": {
+   "0x2af6de6": [
+    3,
+    "cmp",
+    "byte ptr [rcx], 1"
+   ],
+   "0x2af6deb": [
+    3,
+    "mov",
+    "eax, dword ptr [rcx + 0x11]"
+   ],
+   "0x2af6df5": [
+    4,
+    "movups",
+    "xmm0, xmmword ptr [rcx + 1]"
+   ],
+   "0x2af6e01": [
+    7,
+    "mov",
+    "rax, qword ptr [rbx + 0xe38]"
+   ],
+   "0x2af6ecf": [
+    8,
+    "lea",
+    "rax, [rsp + 0xf0]"
+   ],
+   "0x2af6ed7": [
+    5,
+    "mov",
+    "qword ptr [rsp + 0x48], rax"
+   ],
+   "0x235f609": [
+    4,
+    "lea",
+    "rax, [rsi + 0x48]"
+   ],
+   "0x235f60d": [
+    5,
+    "mov",
+    "qword ptr [rsp + 0x30], rax"
+   ],
+   "0x235f622": [
+    5,
+    "lea",
+    "r12, [rsp + 0x30]"
+   ],
+   "0x235f65d": [
+    4,
+    "lea",
+    "rcx, [rax + 0x40]"
+   ],
+   "0x235f664": [
+    4,
+    "lea",
+    "rcx, [rax + 0x18]"
+   ],
+   "0x235f68e": [
+    8,
+    "mov",
+    "rbp, qword ptr [rsp + 0x98]"
+   ],
+   "0x235f699": [
+    2,
+    "je",
+    "0x235f630"
+   ]
+  }
+ },
+ "row": {
+  "start": 43180016,
+  "end": 43180577,
+  "symbol": "project",
+  "source_body_sha256": "c25c242da3d9296a23b03293d3e6623c4dd48d7f4f5cbd775346f91e94d98a4a",
+  "target_body_sha256": "e04e3eb25d47d8d0bf0983a09a5178b60aae7cd07a83b53a81fb8a922ef069dc",
+  "target_hex": "554157415641554154534883ec284989fe488b064c8b38488b014889c648f7de714d4c8b61084d85e40f8488010000664183bc24ca020000000f85a2000000488b411048ffc04531ed0f1f800000000048ffc80f84b90100004d8ba424d0020000664183bc24ca0200000074e3eb724c8b41184d85c07445488b71104531e44839c64c0f43e04929f44901c44d39c472214531e44983f80174184c89c60f1f004889f748d1ef4901fc4829fe4883fe0177ee4d39c40f83fc000000eb0c4531e44d39c40f83ee0000004c03611031f64939c4480f43f04929f449c1e4064c036108488954242048b80000000000000080498b1c244839c30f85bf000000498b4424084885c00f84ac0000004c893424498b4c241048894c24084c8b35401abb03488d70080fb7886a01000048894424184c8da8d800000048894c24108d048d000000004c8d248048c7c3ffffffff66904d85e47437488d6e14ba140000004c89ff41ffd648984885c00f98c10f9fc028c84983c50c48ffc34983c4ec4889ee3c0174cd0fb6c085c07471eb05488b5c2410488b4424084883e8010f82880000004889442408488b442418488b84d870010000e969ffffff4531edeb564c89e74c89fee8d98fb9ff4531eda8017544493b542418733d4c893424490354241031c04839da480f43c34829c2498b44240848c1e2054c8d2c104983c514488b4c24208b41104c8b3424418946100f1001410f11064d896e184c89f04883c4285b415c415d415e415f5dc34531ed4c8b3424ebe1",
+  "relocations": [
+   {
+    "offset": 284,
+    "width": 4,
+    "kind": 9,
+    "symbol": "memcmp",
+    "addend": -4,
+    "destination": 105773904
+   },
+   {
+    "offset": 451,
+    "width": 4,
+    "kind": 4,
+    "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h7099811beabe2bb1E",
+    "addend": -4,
+    "destination": 38564240
+   }
+  ],
+  "comparison": {
+   "bytes": 561,
+   "raw_equal_bytes": 553,
+   "relocation_bytes": 8,
+   "non_relocation_bytes": 553,
+   "equal_non_relocation_bytes": 553,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "raw_difference_offsets": [
+    284,
+    285,
+    286,
+    287,
+    451,
+    452,
+    453,
+    454
+   ],
+   "non_relocation_difference_offsets": []
+  },
+  "masked_matches": {
+   "0x292dff0": [
+    105773904,
+    38564240
+   ],
+   "0x53d78c0": [
+    105773904,
+    92258736
+   ]
+  },
+  "unwind": "equal",
+  "fde": 14082648,
+  "cie": "1400000000000000017a5200017810011b0c070890010000",
+  "cfa": "00410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f038602030f020e38410e30420e28420e20420e18420e10410e08410e60"
+ },
+ "search": {
+  "start": 38564240,
+  "end": 38564699,
+  "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h7099811beabe2bb1E",
+  "source_body_sha256": "4871aaf3e500bf27bb8c792f75a1cdb7f8123badb89ea57cb4429effc87710fe",
+  "target_body_sha256": "794b3805eb6fee5e47c2e43273786ddbabd758ea299f6092a5045197158c5588",
+  "target_hex": "5541574156415541545350488b47184885c04889342474694c8b374c8b7f1031c94d39f7490f43ce4929cf4d29fe4989c44d29f476534c8b6f08ba140000004c89efff157889010448984885c00f98c00f9fc128c10fb6c184c00f84590100003dff0000000f85c20000004983fc01488b34240f85cf0000004531ffe9070100004531f64531ffeb064c01f84989c64d29fe49c1e7054c037f08b8010000004d85f60f84110100004531ed4983fe017443488b2d088901040f1f8400000000004d89ec4c89f348d1eb4901dd4c89ef48c1e7054c01ffba14000000488b3424ffd5488b342485c04d0f4fec4929de4983fe0177cc4c89e848c1e0054901c7ba140000004c89ffff15b488010485c07413c1e81f4901c54d89eeb801000000e99600000031c04d89eee98c00000049c1e7054d01ef488b3424b8010000004d85f60f8562ffffffeb714531ff0f1f4400004c89fb4c89e548d1ed4901ef4c89ff48c1e7054c01efba14000000488b3424ff154b880104488b342485c04c0f4ffb4929ec4983fc0177c84c89f848c1e0054901c5ba140000004c89efff152088010485c0740889c1c1e91f4901cf85c0b8000000000f95c04d01fe4c89f24883c4085b415c415d415e415f5dc3",
+  "relocations": [
+   {
+    "offset": 68,
+    "width": 4,
+    "kind": 9,
+    "symbol": "memcmp",
+    "addend": -4,
+    "destination": 105773904
+   },
+   {
+    "offset": 180,
+    "width": 4,
+    "kind": 9,
+    "symbol": "memcmp",
+    "addend": -4,
+    "destination": 105773904
+   },
+   {
+    "offset": 264,
+    "width": 4,
+    "kind": 9,
+    "symbol": "memcmp",
+    "addend": -4,
+    "destination": 105773904
+   },
+   {
+    "offset": 369,
+    "width": 4,
+    "kind": 9,
+    "symbol": "memcmp",
+    "addend": -4,
+    "destination": 105773904
+   },
+   {
+    "offset": 412,
+    "width": 4,
+    "kind": 9,
+    "symbol": "memcmp",
+    "addend": -4,
+    "destination": 105773904
+   }
+  ],
+  "comparison": {
+   "bytes": 459,
+   "raw_equal_bytes": 439,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 439,
+   "equal_non_relocation_bytes": 439,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "raw_difference_offsets": [
+    68,
+    69,
+    70,
+    71,
+    180,
+    181,
+    182,
+    183,
+    264,
+    265,
+    266,
+    267,
+    369,
+    370,
+    371,
+    372,
+    412,
+    413,
+    414,
+    415
+   ],
+   "non_relocation_difference_offsets": []
+  },
+  "masked_matches": {
+   "0x24c65e0": [
+    105773904,
+    105773904,
+    105773904,
+    105773904,
+    105773904
+   ],
+   "0x24c7190": [
+    105773904,
+    105773904,
+    105773904,
+    105773904,
+    105773904
+   ],
+   "0x24ca200": [
+    105773904,
+    105773904,
+    105773904,
+    105773904,
+    105773904
+   ],
+   "0x45525a0": [
+    105773904,
+    105773904,
+    105773904,
+    105773904,
+    105773904
+   ],
+   "0x4552ba0": [
+    105773904,
+    105773904,
+    105773904,
+    105773904,
+    105773904
+   ],
+   "0x4553fd0": [
+    105773904,
+    105773904,
+    105773904,
+    105773904,
+    105773904
+   ],
+   "0x455a260": [
+    105773904,
+    105773904,
+    105773904,
+    105773904,
+    105773904
+   ],
+   "0x57f3e50": [
+    105773904,
+    105773904,
+    105773904,
+    105773904,
+    105773904
+   ],
+   "0x57f51c0": [
+    105773904,
+    105773904,
+    105773904,
+    105773904,
+    105773904
+   ],
+   "0x57f54e0": [
+    105773904,
+    105773904,
+    105773904,
+    105773904,
+    105773904
+   ],
+   "0x57fb310": [
+    105773904,
+    105773904,
+    105773904,
+    105773904,
+    105773904
+   ],
+   "0x57fc1b0": [
+    105773904,
+    105773904,
+    105773904,
+    105773904,
+    105773904
+   ]
+  },
+  "unwind": "equal",
+  "fde": 13729460,
+  "cie": "1400000000000000017a5200017810011b0c070890010000",
+  "cfa": "00410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203b5010e38410e30420e28420e20420e18420e10410e08000000",
+  "source_hex": "5541574156415541545350488b47184885c04889342474694c8b374c8b7f1031c94d39f7490f43ce4929cf4d29fe4989c44d29f476534c8b6f08ba140000004c89efff150000000048984885c00f98c00f9fc128c10fb6c184c00f84590100003dff0000000f85c20000004983fc01488b34240f85cf0000004531ffe9070100004531f64531ffeb064c01f84989c64d29fe49c1e7054c037f08b8010000004d85f60f84110100004531ed4983fe017443488b2d000000000f1f8400000000004d89ec4c89f348d1eb4901dd4c89ef48c1e7054c01ffba14000000488b3424ffd5488b342485c04d0f4fec4929de4983fe0177cc4c89e848c1e0054901c7ba140000004c89ffff150000000085c07413c1e81f4901c54d89eeb801000000e99600000031c04d89eee98c00000049c1e7054d01ef488b3424b8010000004d85f60f8562ffffffeb714531ff0f1f4400004c89fb4c89e548d1ed4901ef4c89ff48c1e7054c01efba14000000488b3424ff1500000000488b342485c04c0f4ffb4929ec4983fc0177c84c89f848c1e0054901c5ba140000004c89efff150000000085c0740889c1c1e91f4901cf85c0b8000000000f95c04d01fe4c89f24883c4085b415c415d415e415f5dc3"
+ },
+ "map_sha256": "92e1b4a9fc789ac6f75a1f50d034b079959c85fdbf2395e54ac895dcf24ac1e2",
+ "probe_sha256": "15e763074199b6c126f034fab6eebbbb214ab4cd37dc50386b2c7cee3e307124"
+}

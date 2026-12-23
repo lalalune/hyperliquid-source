@@ -1258,11 +1258,19 @@ class SpecPanic(Exception):
     pass
 
 
+def _require_u64(v):
+    if type(v) is not int or not 0 <= v <= M64:
+        raise ValueError("saturating counter requires exact u64 int")
+    return v
+
+
 def sat_inc(v):
+    v = _require_u64(v)
     return M64 if v == M64 else v + 1
 
 
 def sat_dec0(v):
+    v = _require_u64(v)
     return 0 if v == 0 else v - 1
 
 

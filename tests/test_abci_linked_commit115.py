@@ -470,8 +470,21 @@ class ExactSectionAndEncodingRowsTest(unittest.TestCase):
             packet.unique_section([self._sec(typ='8')], '.text')
         with self.assertRaises(ValueError):
             packet.unique_section([self._sec()], '.text', True)
-        with self.assertRaises(ValueError):
-            packet.authenticate(bytearray(b'abc'), hashlib.sha256(b'abc').hexdigest())
+        # LinkedCommitEvidenceTests damages one bytearray copy of the image in
+        # place: that copy authenticates and reads like the bytes it holds.
+        digest = hashlib.sha256(b'abc').hexdigest()
+        self.assertEqual(packet.authenticate(bytearray(b'abc'), digest), digest)
+        self.assertEqual(packet.read_va(bytearray(data), [self._sec()], 0x1004, 4), data[4:8])
+
+        class AliasBytes(bytes):
+            pass
+
+        for bad in (bytearray(b'abd'), AliasBytes(b'abc'), memoryview(b'abc')):
+            with self.subTest(bad=type(bad)), self.assertRaises(ValueError):
+                packet.authenticate(bad, digest)
+        for bad in (AliasBytes(data), memoryview(data)):
+            with self.subTest(bad=type(bad)), self.assertRaises(ValueError):
+                packet.read_va(bad, [self._sec()], 0x1004, 4)
 
     def test_relocations_symbols_and_targets(self):
         secs = [self._sec('.rela.dyn', 4, 2, 0x2000, 0, 24)]
@@ -577,3 +590,15 @@ class SectionExactStoredFieldsTest(unittest.TestCase):
         for field in ('name', 'type', 'flags', 'address', 'offset', 'size'):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 packet.file_mapping([respell(good, field)], 0x1010, 8)
+
+
+class AbciLinkedCommitSurrogateJsonTest(unittest.TestCase):
+    def test_json_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.render_json({'a': 'x'}),
+                         b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                packet.render_json(bad)

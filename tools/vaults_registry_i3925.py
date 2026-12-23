@@ -312,12 +312,18 @@ def overlaps(index=None):
                 f"window {w.get('id')!r} has malformed range [{start!r}, {end!r})")
         ws.append((start, end, w["id"]))
     ws.sort()
-    out, reach = [], None
+    # Report every overlapping pair, not only pairs against the
+    # furthest-reaching window so far: with nested windows
+    # wide [0,100), mid [10,90), inner [20,30) a reach-only sweep
+    # reports wide/mid and wide/inner but drops mid/inner, so the
+    # --overlaps count under-reports the conflicts to resolve.
+    # Keep every still-open window (end past the current start);
+    # sorted starts make that exactly the windows overlapping w.
+    out, active = [], []
     for w in ws:
-        if reach and w[0] < reach[1]:
-            out.append((reach, w))
-        if not reach or w[1] > reach[1]:
-            reach = w
+        active = [a for a in active if a[1] > w[0]]
+        out.extend((a, w) for a in active)
+        active.append(w)
     return out
 
 

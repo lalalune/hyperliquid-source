@@ -216,5 +216,34 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(self._image().read(0x1000, 8), b"12345678")
 
 
+
+class Surrogate1015Test(unittest.TestCase):
+    def test_refuses_malformed_input_1015(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "keccak256"):
+            T.keccak256('\ud800')
+        with self.assertRaisesRegex(ValueError, "keccak256"):
+            T.keccak256(bytearray(b'abc'))
+        with self.assertRaisesRegex(T.Reject, "build"):
+            T.build('\ud800')
+        with self.assertRaisesRegex(T.Reject, "ascii_name"):
+            T.ascii_name('\ud800')
+        with self.assertRaisesRegex(T.Reject, "ascii_name"):
+            T.ascii_name(bytearray(b'usdSend'))
+        with self.assertRaisesRegex(T.Reject, "render"):
+            T.render(None, '\ud800')
+        with self.assertRaisesRegex(T.Reject, "main"):
+            T.main(['\ud800'])
+        with self.assertRaisesRegex(T.Reject, "main"):
+            T.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(T.Reject, "main"):
+            T.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            T.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        self.assertEqual(T.ascii_name(b'usdSend'), 'usdSend')
+        self.assertEqual(T.keccak256(b'').hex(), 'c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470')
 if __name__ == '__main__':
     unittest.main()

@@ -70,7 +70,7 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -84,12 +84,11 @@ def _address(name, value):
 def _nodes(value):
     """Snapshot a record's node list exactly, tokens included."""
     if type(value) not in (list, tuple):
-        raise ValueError("nodes is not a list/tuple: %r" % (value,))
+        raise ValueError("nodes is not a list/tuple")
     nodes = list(value)
     for node in nodes:
         if type(node) is not str or not node:
-            raise ValueError("node is not a non-empty string: %r"
-                             % (node,))
+            raise ValueError("node is not a non-empty string")
     return nodes
 
 
@@ -97,7 +96,7 @@ def _snapshot_dict(name, value):
     if value is None:
         return {}
     if type(value) is not dict:
-        raise ValueError("%s is not a dict: %r" % (name, value))
+        raise ValueError("%s is not a dict" % name)
     return dict(value)
 
 
@@ -166,8 +165,7 @@ class Holder:
         self.rec_c_end = rec_c_end
         self.rec_c_begin = rec_c_begin
         if type(chunk_ptrs) not in (list, tuple):
-            raise ValueError("chunk_ptrs is not a list/tuple: %r"
-                             % (chunk_ptrs,))
+            raise ValueError("chunk_ptrs is not a list/tuple")
         self.chunk_ptrs = list(chunk_ptrs)
         self.chunks = _snapshot_dict("chunks", chunks)
         self.records = _snapshot_dict("records", records)
@@ -193,7 +191,7 @@ def _steps(name, begin, end, step, limit):
 def _plan_record(record, record_addr):
     """Validate one record exactly as read; return its plan."""
     if type(record) is not Record:
-        raise ValueError("record is not a Record: %r" % (record,))
+        raise ValueError("record is not a Record")
     nodes = _nodes(_field(record, "nodes", "record"))
     buf_size = (_qword("buf_count", _field(record, "buf_count", "record")) * 8) & MASK64
     buf_begin = _field(record, "buf_begin", "record")
@@ -212,14 +210,13 @@ def destruct(holder):
     the selected record walk need backing in this model.
     """
     if type(holder) is not Holder:
-        raise ValueError("holder is not a Holder: %r" % (holder,))
+        raise ValueError("holder is not a Holder")
     chunk_begin = _address("chunk_begin", _field(holder, "chunk_begin", "holder"))
     chunk_end = _address("chunk_end", _field(holder, "chunk_end", "holder"))
     chunk_ptr = _address("chunk_ptr", _field(holder, "chunk_ptr", "holder"))
     chunk_ptrs_value = _field(holder, "chunk_ptrs", "holder")
     if type(chunk_ptrs_value) not in (list, tuple):
-        raise ValueError("chunk_ptrs is not a list/tuple: %r"
-                         % (chunk_ptrs_value,))
+        raise ValueError("chunk_ptrs is not a list/tuple")
     chunk_ptrs = list(chunk_ptrs_value)
     chunks = _snapshot_dict(
         "chunks", _field(holder, "chunks", "holder"))

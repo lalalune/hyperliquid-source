@@ -55,7 +55,8 @@ pub enum Outcome {
 }
 
 /// The native short decimal branch for optional sign, digits and optional dot.
-/// At least one digit before the dot is required in this bounded domain.
+/// A leading dot needs a digit immediately after it. Once any digit has
+/// been read, underscores consume input without changing coefficient or scale.
 /// Other native decimal forms and the floating-parser fallback are excluded.
 pub fn short_decimal(text: &str) -> Option<f64> {
     if text.is_empty() || text.len() > 17 {
@@ -75,7 +76,10 @@ pub fn short_decimal(text: &str) -> Option<f64> {
     let mut dot = false;
     let mut digits = 0;
     for &c in &bytes[start..] {
-        if c == b'.' && !dot && digits > 0 {
+        if c == b'_' && digits > 0 {
+            continue;
+        }
+        if c == b'.' && !dot {
             dot = true;
             continue;
         }

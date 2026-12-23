@@ -48,6 +48,43 @@ The dependency is the library that defines the impl. As in RE-002-node115-core-d
 registered function whose RIP-relative LEA loads the vtable, with `foundation` when users span components or none are registered.
 That is a default, not evidence. Counts: foundation 100, transport 5, node-runtime 2, constants 1, action-wire 1, storage 1.
 
+### Three String writer references
+
+At revision `cabba0dd2d5f477f946f2d2d99e24a834ec413bf` the vtable
+packet still had three unassigned users even though the compiled consumer
+windows had reached the registry. Its reproduction test failed at the
+first missing window for `0x159b4af`. Replaying `packet.py --write` binds
+the three sites below to foundation dependency windows. All coordinates
+are #115 ELF VAs. Each instruction is a seven-byte `lea rax,[rip+disp32]`.
+
+| Consumer window | LEA VA | Instruction bytes | Vtable VA |
+| --- | --- | --- | --- |
+| node115-harness-units-159b470 | 0x159b4af | 48 8d 05 c2 44 e6 04 | 0x63ff978 |
+| node115-hyper-client-objects-159d600 | 0x159dd23 | 48 8d 05 4e 1c e6 04 | 0x63ff978 |
+| node115-hyper-client-objects-2a64e20 | 0x2a65543 | 48 8d 05 5e 1a 9e 03 | 0x6446fa8 |
+
+The [Serde collect_str census](../RE-001-node115-harness-units/census.json)
+records a PC32 field at offset 0x42. Both
+[Hyper connector closures](../RE-002-node115-hyper-client-objects/census.json)
+have this field at 0x726 with addend -4. Their displacements select
+different 48-byte `String as fmt::Write` tables. All three prior operand
+comparisons cover 16 non-pointer bytes. This packet checks the four
+eight-byte slots at +0, +24, +32 and +40 against the vtable probes.
+The additional ownership evidence changes no table extent, slot or
+rejection. One of nine users of 0x63ff978 and 18 of 19 users of 0x6446fa8
+still lack a registered code window at this revision. No gate changes.
+
+The focused regression test below also flips one displacement bit at
+each site. To inspect instruction boundaries offline with GNU objdump 2.42
+start at the registered window entries.
+
+```sh
+node=artifacts/node/115/hl-node
+objdump -d -M intel --start-address=0x159b470 --stop-address=0x159b4b6 "$node"
+objdump -d -M intel --start-address=0x159d600 --stop-address=0x159dd2a "$node"
+objdump -d -M intel --start-address=0x2a64e20 --stop-address=0x2a6554a "$node"
+```
+
 ## Not covered
 
 `PoisonError<T>` Debug, `Adapter<T>` fmt::Write and the other generic vtables need the concrete `T` and are left open.

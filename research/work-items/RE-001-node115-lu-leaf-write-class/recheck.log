@@ -1,0 +1,108 @@
+RE-001-node115-lu-leaf-write-class and RE-001-node115-lu-leaf-write-next
+Base b4125a82fb9245b9c50bf30239775a9de94deffd plus packet changes, static only
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Linux x86_64
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+$ readelf -lW artifacts/node/115/hl-node | grep " R E "
+  LOAD           0x1418300 0x0000000001419300 0x0000000001419300 0x4fd88a0 0x4fd88a0 R E 0x1000
+$ objdump -d -w --start-address=0x634c035 --stop-address=0x634c04d artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000634c035 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x603c05>:
+ 634c035:	4c 8d 05 ca 75 3c 00 	lea    0x3c75ca(%rip),%r8        # 6713606 <__register_atfork@plt+0x321a76>
+ 634c03c:	80 3d 08 57 1c 00 00 	cmpb   $0x0,0x1c5708(%rip)        # 651174b <__register_atfork@plt+0x11fbbb>
+ 634c043:	41 c6 00 00          	movb   $0x0,(%r8)
+ 634c047:	0f 84 73 e0 ff ff    	je     634a0c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x601c90>
+$ objdump -d -w --start-address=0x634d08c --stop-address=0x634d0a8 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000634d08c <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x604c5c>:
+ 634d08c:	48 8d 1d 73 65 3c 00 	lea    0x3c6573(%rip),%rbx        # 6713606 <__register_atfork@plt+0x321a76>
+ 634d093:	80 3d b1 46 1c 00 00 	cmpb   $0x0,0x1c46b1(%rip)        # 651174b <__register_atfork@plt+0x11fbbb>
+ 634d09a:	c6 03 01             	movb   $0x1,(%rbx)
+ 634d09d:	0f 85 aa ef ff ff    	jne    634c04d <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x603c1d>
+ 634d0a3:	e9 18 d0 ff ff       	jmp    634a0c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x601c90>
+$ objdump -d -w --start-address=0x63ef968 --stop-address=0x63ef986 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000063ef968 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x6a7538>:
+ 63ef968:	80 fa 06             	cmp    $0x6,%dl
+ 63ef96b:	75 a0                	jne    63ef90d <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x6a74dd>
+ 63ef96d:	40 84 f6             	test   %sil,%sil
+ 63ef970:	0f 85 22 02 00 00    	jne    63efb98 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x6a7768>
+ 63ef976:	80 3d 9b 8f 33 00 00 	cmpb   $0x0,0x338f9b(%rip)        # 6728918 <__register_atfork@plt+0x336d88>
+ 63ef97d:	74 8e                	je     63ef90d <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x6a74dd>
+ 63ef97f:	31 f6                	xor    %esi,%esi
+ 63ef981:	e8 ba fc ff ff       	call   63ef640 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x6a7210>
+$ objdump -d -w --start-address=0x63efbd3 --stop-address=0x63efbf8 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000063efbd3 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x6a77a3>:
+ 63efbd3:	48 8d 35 36 fc ff ff 	lea    -0x3ca(%rip),%rsi        # 63ef810 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x6a73e0>
+ 63efbda:	48 8d 3d 3b 8d 33 00 	lea    0x338d3b(%rip),%rdi        # 672891c <__register_atfork@plt+0x336d8c>
+ 63efbe1:	e8 fa 10 00 00       	call   63f0ce0 <pthread_key_create@plt>
+ 63efbe6:	85 c0                	test   %eax,%eax
+ 63efbe8:	75 36                	jne    63efc20 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x6a77f0>
+ 63efbea:	48 c7 c2 58 ef ff ff 	mov    $0xffffffffffffef58,%rdx
+ 63efbf1:	c6 05 20 8d 33 00 01 	movb   $0x1,0x338d20(%rip)        # 6728918 <__register_atfork@plt+0x336d88>
+$ objdump -d -w --start-address=0x63ef7c0 --stop-address=0x63ef7d6 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000063ef7c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x6a7390>:
+ 63ef7c0:	49 8d 7c 24 c0       	lea    -0x40(%r12),%rdi
+ 63ef7c5:	e8 b6 fe fc ff       	call   63bf680 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x677250>
+ 63ef7ca:	c6 05 37 91 33 00 01 	movb   $0x1,0x339137(%rip)        # 6728908 <__register_atfork@plt+0x336d78>
+ 63ef7d1:	e9 ae fe ff ff       	jmp    63ef684 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x6a7254>
+$ python3 -m unittest discover -s tests -p "test_node115_leaf_write*.py" -k writer_sites -k test_tls_ -k test_exact_shape -v
+test_profbyte_writer_sites (test_node115_leaf_write_class.TestLeafWriteClass.test_profbyte_writer_sites) ... ok
+test_tls_state_six_before_key_creation (test_node115_leaf_write_class.TestLeafWriteClass.test_tls_state_six_before_key_creation) ... ok
+test_tls_helper_exchange_edges (test_node115_leaf_write_next.TestLeafWriteNext.test_tls_helper_exchange_edges) ... ok
+test_exact_shape (test_node115_leaf_write_next_toff_exact.ToffExactTests.test_exact_shape) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.220s
+
+OK
+$ PYTHONPATH=tests python3 - <<'PY'
+from test_node115_leaf_write_class import TestLeafWriteClass as A
+from test_node115_leaf_write_next import TestLeafWriteNext as B
+B.setUpClass()
+for t, va in [(A('test_profbyte_writer_sites'), None),
+              (A('test_tls_state_six_before_key_creation'), 0x63ef97d),
+              (B('test_tls_helper_exchange_edges'), 0x63ef76c)]:
+    t.setUp()
+    if va:
+        t.data = bytearray(t.data)
+        assert t.data[va-0x1000] == 0x74
+        t.data[va-0x1000] = 0x75
+    else:
+        row = t.rec['census']['profbyte_0x6713606']['writes'][0]
+        row['site'] = row['lea']
+    with t.assertRaises(AssertionError):
+        getattr(t,t._testMethodName)()
+    print(t._testMethodName, 'rejected', hex(va) + ' JE -> JNE' if va else 'LEA as store')
+PY
+test_profbyte_writer_sites rejected LEA as store
+test_tls_state_six_before_key_creation rejected 0x63ef97d JE -> JNE
+test_tls_helper_exchange_edges rejected 0x63ef76c JE -> JNE

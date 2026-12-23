@@ -264,6 +264,8 @@ def _allocate_bitmap(node, count, arg4, seed, observer):
 
 
 def dtor_actions(node):
+    if type(node) is not BitmapNode:
+        raise ValueError("dtor_actions requires an exact BitmapNode")
     """The dtor 0x60f4900: which allocations it frees, in order.
     Returns a list of ("delete_array", ptr) / ("delete_sized", ptr, size)
     / ("vtable_call", slot, obj) actions."""
@@ -281,6 +283,8 @@ def dtor_actions(node):
 
 
 def factory_path(node):
+    if type(node) is not BitmapNode:
+        raise ValueError("factory_path requires an exact BitmapNode")
     """The factory 0x60f4d10 path selection: 'A' (node+0x28 > 7 and
     node+0x34 != 0), 'B' (node+0x28 > 7 and node+0x34 == 0), or 'C'
     (node+0x28 <= 7, the 'bad block contents' report)."""
@@ -294,6 +298,8 @@ def materialize_path(node, has_arg4):
     'fill' (arg4, node+0x28 > 7, node+0x34 != 0), 'teardown' (arg4,
     node+0x28 > 7, node+0x34 == 0), or 'report' (arg4,
     node+0x28 <= 7)."""
+    if type(node) is not BitmapNode or type(has_arg4) is not bool:
+        raise ValueError("materialize_path requires an exact BitmapNode and bool has_arg4")
     if not has_arg4:
         return "fresh"
     if _qword(node.size, "size") > 7:
@@ -317,6 +323,14 @@ def reset_helper(old_ptr, new_node):
     """The five reset helpers 0x612a800..0x612aa80: store the fresh node
     into the unique_ptr slot; the old node is destroyed (dtor + sized
     delete 0x48) when non-null. Returns the actions taken."""
+    for ptr in (old_ptr, new_node):
+        if ptr is not None and type(ptr) not in (int, str):
+            raise ValueError("reset_helper requires exact int/str pointers")
+        if type(ptr) is str:
+            try:
+                ptr.encode("utf-8")
+            except UnicodeEncodeError:
+                raise ValueError("reset_helper requires exact int/str pointers")
     actions = [("store", new_node)]
     if old_ptr is not None:
         actions.append(("dtor", old_ptr))
@@ -342,7 +356,7 @@ def reset_helper_args(helper, arg1, arg3):
     # str subclass spelling one) silently took the b..e mapping,
     # inventing a (count, arg4) pair no helper produces.
     if type(helper) is not str or helper not in ("a", "b", "c", "d", "e"):
-        raise ValueError("unknown reset helper: %r" % (helper,))
+        raise ValueError("unknown reset helper")
     if helper == "a":
         return (_field(arg1, 0xCC, "arg1"), _field(arg1, 0x08, "arg1"))
     return (0, _field(arg1, 0x08, "arg1"))

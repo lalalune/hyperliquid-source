@@ -58,24 +58,186 @@ def split_as(text):
     return text[start:], None, ''
 
 
+def defining_crate(self_crate, trait_crate, wrapped=False, shim=False):
+    """The crate that holds the impl `<A as B>`, given the crates of A and of B.
+
+    A dependency holds the impls of its own types. When both crates are sysroot crates, the impl sits in the later one (core < alloc <
+    the crates std links < std): the earlier crate cannot name an item of the later one, so core has no impl on `Vec`.
+    A reference, tuple or slice of a sysroot type keeps the trait's crate, because demangled v0 names print core's blanket `impl Debug for &T` as
+    `<&std::process::ExitStatus as core::fmt::Debug>`. So does the `FnOnce` vtable shim that the compiler makes for a closure.
+    """
+    if self_crate and self_crate not in SYSROOT:
+        return self_crate
+    if not self_crate or not trait_crate or trait_crate not in SYSROOT or wrapped or shim:
+        return trait_crate or self_crate
+    return max(trait_crate, self_crate, key=layer)
+
+
+def layer(crate):
+    return {'core': 0, 'alloc': 1, 'std': 3}.get(crate, 2)
+
+
 def crate_of(path):
-    """(crate, is_stand_in) that defines a demangled Rust path, or None."""
+    """The crate that defines a demangled Rust path, or None."""
     path = path.strip()
     if 'drop_in_place' in path.split('<')[0]:
         return 'core'
     if path.startswith('<'):
-        a, b, _ = split_as(path)
-        a = WRAP.sub('', a)
-        left = crate_of(a)
-        right = crate_of(b) if b else None
-        if left and left not in SYSROOT:
-            return left
-        return right if right else left
+        a, b, rest = split_as(path)
+        inner = WRAP.sub('', a)
+        return defining_crate(crate_of(inner), crate_of(b) if b else None, inner != a, '{shim:' in rest)
     path = WRAP.sub('', path)
     if path.startswith('<'):
         return crate_of(path)
     m = re.match(r'([A-Za-z_]\w*)(?:\[[0-9a-f]+\])?::', path)
     return m[1] if m else None
+
+
+class V0:
+    """Just enough of the v0 mangling grammar to find the crate that defines the item a symbol names."""
+
+    def __init__(self, symbol):
+        self.s, self.i = symbol[2:], 0
+
+    def defining(self):
+        """The crate of the first path root, except for a provided trait method (`Y`), which the trait's crate defines."""
+        seen = len(self.s) + 1
+        try:
+            while True:
+                tag = self.take()
+                if tag == 'C':
+                    return self.ident()
+                if tag == 'N':
+                    self.take()
+                elif tag in 'MX':
+                    self.disambiguator()
+                elif tag == 'Y':
+                    self.type()
+                elif tag == 'B':
+                    if self.i >= seen:  # each back reference sits before the last one, so a loop is malformed
+                        return None
+                    seen = self.i
+                    self.i = self.base62()
+                elif tag != 'I':
+                    return None
+        except (IndexError, ValueError, RecursionError):  # truncated in the label
+            return None
+
+    def take(self):
+        self.i += 1
+        return self.s[self.i - 1]
+
+    def eat(self, c):
+        hit = self.s[self.i] == c
+        self.i += hit
+        return hit
+
+    def base62(self):
+        end = self.s.index('_', self.i)
+        digits, self.i = self.s[self.i:end], end + 1
+        n = 0
+        for c in digits:
+            n = n * 62 + '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.index(c)
+        return n + 1 if digits else 0
+
+    def disambiguator(self):
+        if self.eat('s'):
+            self.base62()
+
+    def ident(self):
+        self.disambiguator()
+        self.eat('u')
+        m = re.compile(r'(0|[1-9]\d*)_?').match(self.s, self.i)
+        if not m:
+            raise ValueError
+        self.i = m.end() + int(m[1])
+        if self.i > len(self.s):
+            raise ValueError
+        return self.s[m.end():self.i]
+
+    def path(self):
+        tag = self.take()
+        if tag == 'C':
+            self.ident()
+        elif tag == 'N':
+            self.take()
+            self.path()
+            self.ident()
+        elif tag in 'MX':
+            self.disambiguator()
+            self.path()
+            self.type()
+            if tag == 'X':
+                self.path()
+        elif tag == 'Y':
+            self.type()
+            self.path()
+        elif tag == 'I':
+            self.path()
+            while not self.eat('E'):
+                if self.eat('L'):
+                    self.base62()
+                elif self.eat('K'):
+                    self.const()
+                else:
+                    self.type()
+        elif tag == 'B':
+            self.base62()
+        else:
+            raise ValueError
+
+    def type(self):
+        tag = self.take()
+        if tag.islower():
+            return
+        if tag in 'RQ':
+            if self.eat('L'):
+                self.base62()
+            self.type()
+        elif tag in 'PSO':
+            self.type()
+        elif tag == 'A':
+            self.type()
+            self.const()
+        elif tag == 'T':
+            while not self.eat('E'):
+                self.type()
+        elif tag == 'F':
+            if self.eat('G'):
+                self.base62()
+            self.eat('U')
+            if self.eat('K') and not self.eat('C'):
+                self.ident()
+            while not self.eat('E'):
+                self.type()
+            self.type()
+        elif tag == 'D':
+            if self.eat('G'):
+                self.base62()
+            while not self.eat('E'):
+                self.path()
+                while self.eat('p'):
+                    self.ident()
+                    self.type()
+            if not self.eat('L'):
+                raise ValueError
+            self.base62()
+        elif tag == 'B':
+            self.base62()
+        else:
+            self.i -= 1
+            self.path()
+
+    def const(self):
+        if self.eat('p'):
+            return
+        if self.eat('B'):
+            self.base62()
+            return
+        if not self.take().islower():  # structural constants do not occur in a trait path here
+            raise ValueError
+        self.eat('n')
+        self.i = self.s.index('_', self.i) + 1
 
 
 def symbol_crate(label):
@@ -92,6 +254,9 @@ def symbol_crate(label):
         roots = re.findall(r'C(?:s[0-9A-Za-z]+_)?(\d+)_?([A-Za-z_]\w*)', m[0])
         if 'drop_in_place' in m[0]:
             return 'core', m[0]
+        crate = V0(m[0]).defining()
+        if crate:
+            return crate, m[0]
         for n, rest in roots:
             return rest[:int(n)], m[0]
     m = re.search(r'(?:^|[\s(:])((?:&mut |&)?<+[^\n]*|[a-z_]\w*(?:::[\w<>{}#, ]+)+)', label)

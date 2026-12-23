@@ -287,6 +287,29 @@ def test_exact_object_and_descriptor_shapes_refuse():
     assert m.getter("x", out, None, callee) == 1 and out == [0]
 
 
+def test_undocumented_extra_keys_refuse():
+    obj = _obj([(1, [{"field28": "A"}])], [], 1)
+    obj["extra"] = 1
+    for bad in (obj,
+                _obj([(1, [{"field28": "A", "extra": 1}])], [], 1)):
+        try:
+            m.group_sum(bad, lambda *a: 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("undocumented extra key accepted")
+    obj = _obj([(1, [{"field28": "A"}])], [], 1)
+    obj["field10"]["extra"] = 1
+    try:
+        m.group_sum(obj, lambda *a: 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("field10 extra key accepted")
+    assert m.group_sum(_obj([(1, [{"field28": "A"}])], [], 1),
+                       lambda *a: 5) == 5
+
+
 def test_str_subclass_keys_do_not_spell_fields():
     # A str-subclass key hash/eq-matches the documented field name, so
     # plain subscript read vec_*/field70/inline_descs/field10/addr/

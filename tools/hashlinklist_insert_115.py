@@ -35,6 +35,12 @@ Assumptions (recorded explicitly, see the work-item README):
 - std::string storage/SSO is not modeled; only string contents.
 """
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 MASK = (1 << 64) - 1
 M32 = (1 << 32) - 1
 
@@ -75,6 +81,7 @@ def _bytes_like(value, name):
 
 def _mum(a, b):
     """128-bit multiply; returns (lo, hi) of a*b."""
+    _require_fields('MASK', '_exact')
     p = _exact(a, "hash operand") * _exact(b, "hash operand")
     return p & MASK, (p >> 64) & MASK
 
@@ -82,6 +89,7 @@ def _mum(a, b):
 def _fin(x):
     """Shared hash finalizer: y = x ^ (x >> 37); z = y * _FIN_MUL;
     return z ^ (z >> 32)."""
+    _require_fields('MASK', '_FIN_MUL', '_exact')
     x = _exact(x, "hash value")
     y = (x ^ (x >> 37)) & MASK
     z = (y * _FIN_MUL) & MASK
@@ -89,6 +97,7 @@ def _fin(x):
 
 
 def _read64(data, off):
+    _require_fields('_bytes_like')
     data = _bytes_like(data, "read buffer")
     if type(off) is not int or off < 0 or off + 8 > len(data):
         raise ValueError("qword read out of range")
@@ -96,6 +105,7 @@ def _read64(data, off):
 
 
 def _read32(data, off):
+    _require_fields('_bytes_like')
     data = _bytes_like(data, "read buffer")
     if type(off) is not int or off < 0 or off + 4 > len(data):
         raise ValueError("dword read out of range")
@@ -108,6 +118,7 @@ def hash64(data):
     Returns the 64-bit hash. Raises ValueError for len > 128
     (helpers 0x61c2890 / 0x61c3230, outside the modeled FDE).
     """
+    _require_fields('MASK', '_EMPTY_HASH', '_GOLDEN', '_K1', '_K2', '_K3', '_K4', '_bytes_like', '_fin', '_mum', '_read32', '_read64')
     data = _bytes_like(data, "hash input")
     n = len(data)
     if n > 128:
@@ -166,6 +177,7 @@ def hash64(data):
 
 def encode_varint32(value):
     """LEB128 varint32 encoding (the inverse of 0x61bd4f0)."""
+    _require_fields('M32', '_exact')
     out = bytearray()
     v = _exact(value, "varint32 value", M32)
     while True:
@@ -187,6 +199,7 @@ def decode_varint32(buf, start=0, limit=None):
     as a Python sentinel. The native decoder returns a null pointer
     without storing. Both insert calls pre-zero their dword output.
     """
+    _require_fields('M32', '_bytes_like')
     buf = _bytes_like(buf, "varint buffer")
     if type(start) is not int or start < 0:
         raise ValueError("varint start must be an exact offset")
@@ -223,6 +236,7 @@ def hex_encode(data, uppercase=True):
     uppercase=True (flag 1): each byte becomes two UPPERCASE hex
     digits. uppercase=False (flag 0): the raw bytes are copied.
     """
+    _require_fields('_bytes_like', '_exact')
     data = _bytes_like(data, "hex input")
     # The flag is one byte: 0x100 reads as the raw-copy arm.
     if type(uppercase) is bool:
@@ -270,6 +284,7 @@ def run_transform_chain(nodes, key):
     builds its stack pairs (rsp+0x30..0x108) and 0x5e9af30 builds
     its own.
     """
+    _require_fields('ChainExhausted', '_bytes_like')
     key = _bytes_like(key, "key")
     length = len(key)
     for k, node in enumerate(nodes):
@@ -292,6 +307,7 @@ def compare_records(a_key, b_key):
     of the caller-supplied key object. Returns negative / zero /
     positive like the binary's comparator.
     """
+    _require_fields('_bytes_like')
     a_key = _bytes_like(a_key, "a key")
     b_key = _bytes_like(b_key, "b key")
     if a_key < b_key:
@@ -309,15 +325,18 @@ class Record(object):
     """
 
     def __init__(self, key):
+        _require_fields('_bytes_like')
         self.key = _bytes_like(key, "record key")
         self.next = None
 
     @property
     def encoded(self):
+        _require_fields('_field', 'encode_varint32')
         key = _field(self, "key")
         return encode_varint32(len(key)) + key
 
     def __repr__(self):
+        _require_fields('_field')
         return "Record(%r)" % (_field(self, "key"),)
 
 
@@ -326,6 +345,7 @@ class CountNode(object):
     count = keys in the chain (incremented per insert)."""
 
     def __init__(self, first, count=1):
+        _require_fields('_exact')
         self.next = first
         self.count = _exact(count, "chain count")
 
@@ -336,6 +356,7 @@ class IndexNode(object):
     index holds the key records in comparator order."""
 
     def __init__(self, count):
+        _require_fields('_exact')
         self.next = self
         self.count = _exact(count, "index count")
         self.index = []
@@ -343,6 +364,7 @@ class IndexNode(object):
     def insert(self, record):
         """Insert one record into the sub-index, ordered by the
         comparator (the observable contract of 0x605f340)."""
+        _require_fields('_field', 'compare_records')
         index = _field(self, "index")
         keys = [_field(r, "key") for r in index]
         record_key = _field(record, "key")
@@ -369,6 +391,7 @@ class HashLinkListRep(object):
                  transform_nodes=(), terminal=None, log_sink=None):
         # Counts/thresholds are qword fields at +0x10/+0x20/+0x40;
         # log_threshold keeps its signed reading (<= 0 disables).
+        _require_fields('_exact')
         self.bucket_count = _exact(bucket_count, "bucket count")
         if self.bucket_count == 0:
             raise ValueError("bucket count must be nonzero")
@@ -389,6 +412,7 @@ class HashLinkListRep(object):
 
     def _bucket_index(self, key):
         """Hash the transformed key, bucket = (count * hash) >> 64."""
+        _require_fields('MASK', '_bytes_like', '_exact', '_field', 'hash64', 'run_transform_chain')
         transformed, tlen = run_transform_chain(
             _field(self, "transform_nodes"), key)
         transformed = _bytes_like(transformed, "transformed key")
@@ -418,6 +442,7 @@ class HashLinkListRep(object):
         The record's .next is set exactly as the binary sets
         *(arg2): the following chain node, or None for a fresh head.
         """
+        _require_fields('CountNode', 'IndexNode', 'MASK', 'Record', '_exact', '_field', 'compare_records', 'hex_encode')
         key = _field(record, "key")
         bucket, _tkey = self._bucket_index(key)
         buckets = _field(self, "buckets")

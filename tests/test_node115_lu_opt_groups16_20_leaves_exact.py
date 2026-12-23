@@ -46,6 +46,30 @@ class RangeExactTests(unittest.TestCase):
         collect_ranges({'exhibits': [{'start': '0x1000', 'end': 0x2000}]}, out)
         self.assertEqual(out, [(0x1000, 0x2000)])
 
+    def test_collect_ranges_bounds_exact_int_or_hex_str(self):
+        collect_ranges = load_helpers()['collect_ranges']
+        # Bool bounds passed through unchecked before the fix (bool is
+        # an int subclass) and float/None bounds crashed bare or were
+        # silently dropped, so a malformed range could compare as a
+        # plausible range or vanish from the disjointness check.
+        for entry in [{'range': [True, 0x2000]}, {'range': [4096.9, 8192.9]},
+                      {'range': [None, 0x2000]}, {'range': [0x1000, False]},
+                      {'start': 4096.9, 'end': 8192},
+                      {'start': None, 'end': 0x2000},
+                      {'start': True, 'end': 0x2000}]:
+            with self.subTest(entry=entry):
+                out = []
+                with self.assertRaisesRegex(ValueError, 'exact int'):
+                    collect_ranges({'exhibits': [entry]}, out)
+        for entry, expected in [
+                ({'range': [0x1000, 0x2000]}, (0x1000, 0x2000)),
+                ({'range': ['0x1000', '0x2000']}, (0x1000, 0x2000)),
+                ({'range': '0x1000..0x2000'}, (0x1000, 0x2000)),
+                ({'start': '0x1000', 'end': 0x2000}, (0x1000, 0x2000))]:
+            out = []
+            collect_ranges({'exhibits': [entry]}, out)
+            self.assertEqual(out, [expected])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,30 @@
+[package]
+name = "ax_probe"
+version = "0.1.0"
+edition = "2021"
+[lib]
+path = "src/lib.rs"
+[dependencies]
+axum = { version = "=0.6.20", default-features = false, features = ["tokio", "json", "http1", "http2", "ws"] }
+tower = { version = "=0.4.13", features = ["util"] }
+hyper = { version = "=0.14.29", features = ["server", "http1", "http2", "tcp", "runtime"] }
+hyper_fork = { package = "hyper", path = "hyper-fork", features = ["client", "server", "http1", "http2", "tcp", "runtime", "stream"] }
+hyper_tls = { package = "hyper-tls", path = "hyper-tls-fork" }
+h2 = "=0.3.26"
+http = "=0.2.12"
+bytes = "=1.11.1"
+futures-util = "=0.3.31"
+futures-channel = "=0.3.31"
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["raw_value"] }
+tracing = { version = "=0.1.41", features = ["log"] }
+log = { version = "=0.4.35", features = ["max_level_off"] }
+tokio = { version = "=1.53.1", features = ["full"] }
+native-tls = "=0.2.14"
+matchit = "=0.7.3"
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+[workspace]

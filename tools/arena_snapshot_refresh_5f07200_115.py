@@ -46,10 +46,14 @@ COPIES = (
 
 
 def _load_qword(obj, offset):
+    if type(obj) is not bytearray or type(offset) is not int or not 0 <= offset <= len(obj) - 8:
+        raise ValueError("_load_qword requires an exact bytearray and in-range int offset")
     return struct.unpack_from("<Q", obj, offset)[0]
 
 
 def _store_qword(obj, offset, value):
+    if type(obj) is not bytearray or type(offset) is not int or not 0 <= offset <= len(obj) - 8 or type(value) is not int:
+        raise ValueError("_store_qword requires an exact bytearray, in-range int offset and int value")
     struct.pack_into("<Q", obj, offset, value & 0xFFFFFFFFFFFFFFFF)
 
 
@@ -68,8 +72,8 @@ def snapshot_refresh(obj):
     # copies before struct.error leaves a half-refreshed snapshot.
     if type(obj) is not bytearray or len(obj) < OBJECT_MIN_SIZE:
         raise ValueError(
-            "object must be a bytearray of at least %#x bytes: %r"
-            % (OBJECT_MIN_SIZE, obj))
+            "object must be a bytearray of at least %#x bytes"
+            % OBJECT_MIN_SIZE)
     for src, dst in COPIES:
         _store_qword(obj, dst, _load_qword(obj, src))
     return None

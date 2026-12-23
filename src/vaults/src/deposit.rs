@@ -298,3 +298,28 @@ where
         overflows,
     }
 }
+
+impl MoveOutcome {
+    /// Apply the #115 move return stores to the first 36 bytes of caller storage.
+    /// Rejections leave inactive bytes intact. A modeled panic has no normal
+    /// return, so this adapter leaves storage untouched and returns false.
+    #[must_use]
+    pub fn write_result_prefix(&self, output: &mut [u8; 36]) -> bool {
+        match self {
+            Self::Accepted { amount_usd, vault, .. } => {
+                // 0x44aeff2 subtracts 21 from the rejection discriminant.
+                let head = node115_vault_identity_guards::FAILURE_HEAD - 21;
+                output[..8].copy_from_slice(&head.to_le_bytes());
+                output[8..16].copy_from_slice(&amount_usd.to_le_bytes());
+                output[16..].copy_from_slice(vault);
+            }
+            Self::Rejected { reason } => {
+                let head = node115_vault_identity_guards::FAILURE_HEAD;
+                output[..8].copy_from_slice(&head.to_le_bytes());
+                output[16..18].copy_from_slice(&reason.to_le_bytes());
+            }
+            Self::NegativeAmountPanic | Self::MissingDepositorAfterSettlePanic => return false,
+        }
+        true
+    }
+}

@@ -1,0 +1,711 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": {
+    "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "flags": [
+      "--edition=2021",
+      "--crate-type=lib",
+      "--crate-name=node115_vaults_field_visitors",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "overflow-checks=on",
+      "-C",
+      "relocation-model=pic",
+      "-C",
+      "lto=off",
+      "--emit=obj"
+    ],
+    "source": "src/node115-vaults-field-visitors/src/lib.rs",
+    "source_sha256": "31e769a6754df512ebc11f23f402ec52c5ba4b4e5115448757a3724226df5f15",
+    "object_sha256": "90ff5c89c2b765f7b749609e4155ba0565c21b12f1f9a386d62bd7c783df899f"
+  },
+  "shared_cie_va": "0xca6ed8",
+  "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+  "header_base": "0xb9ea40",
+  "anchors": {
+    "0x18282d0": [
+      "0xbb0504",
+      "0xcd7228"
+    ],
+    "0x2860910": [
+      "0xbdd1dc",
+      "0xd62aa0"
+    ],
+    "0x2fae150": [
+      "0xbf501c",
+      "0xdac860"
+    ],
+    "0x443e400": [
+      "0xc3cbbc",
+      "0xeba310"
+    ],
+    "0x443e900": [
+      "0xc3cbd4",
+      "0xeba34c"
+    ],
+    "0x4801680": [
+      "0xc4e5b4",
+      "0xf06a7c"
+    ],
+    "0x4d60f00": [
+      "0xc55e74",
+      "0xf1c614"
+    ]
+  },
+  "records": [
+    {
+      "start": "0x1828160",
+      "size": 363,
+      "window": "node115-vaults-fv-sub-account-tracker-local-bytes-rmp-1828160",
+      "compiler_text_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+      "text_fields": [],
+      "linked_text_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+      "object": {
+        "fde_section_offset": 104,
+        "file_offset": 10792,
+        "cie_section_offset": 0,
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "100000006c000000000000006b01000000000000",
+        "pc_relocation": {
+          "offset": 112,
+          "kind": 2,
+          "symbol": 24,
+          "addend": 0
+        },
+        "section": ".text._ZN29node115_vaults_field_visitors19sub_account_tracker15local_bytes_rmp17he6d1865c4e78bf4bE",
+        "symbol": "_ZN29node115_vaults_field_visitors19sub_account_tracker15local_bytes_rmp17he6d1865c4e78bf4bE"
+      },
+      "prediction": {
+        "next_anchor": "0x18282d0",
+        "fde_va": "0xcd7214",
+        "fde": "1000000040030300440fb5006b01000000000000",
+        "header_va": "0xbb04fc",
+        "header": "2097c800d4871300"
+      },
+      "target": {
+        "fde": "1000000040030300440fb5006b01000000000000",
+        "header": "2097c800d4871300"
+      },
+      "object_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "start": "0x285fdf0",
+      "size": 1599,
+      "window": "node115-vaults-fv-vault-visit-bytes-rmp-285fdf0",
+      "compiler_text_sha256": "927951f37250d881318f87779f480b69c3be2236837ddc62f8d0000cc8fda634",
+      "text_fields": [
+        {
+          "offset": 19,
+          "kind": "switch",
+          "destination": 6257236,
+          "hits": 1
+        }
+      ],
+      "linked_text_sha256": "9050cef9c9fa9880ab8c29561d5638a311715faf9dd46cfe4c57d2c937e981d3",
+      "object": {
+        "fde_section_offset": 360,
+        "file_offset": 11048,
+        "cie_section_offset": 0,
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "100000006c010000000000003f06000000000000",
+        "pc_relocation": {
+          "offset": 368,
+          "kind": 2,
+          "symbol": 60,
+          "addend": 0
+        },
+        "section": ".text._ZN29node115_vaults_field_visitors5vault15visit_bytes_rmp17h9564838645092c1cE",
+        "symbol": "_ZN29node115_vaults_field_visitors5vault15visit_bytes_rmp17h9564838645092c1cE"
+      },
+      "prediction": {
+        "next_anchor": "0x2860910",
+        "fde_va": "0xd62a64",
+        "fde": "1000000090bb0b0084d3af013f06000000000000",
+        "header_va": "0xbdd1c4",
+        "header": "b013cc0124401c00"
+      },
+      "target": {
+        "fde": "1000000090bb0b0084d3af013f06000000000000",
+        "header": "b013cc0124401c00"
+      },
+      "object_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "start": "0x2860430",
+      "size": 609,
+      "window": "node115-vaults-fv-vault-visit-str-json-2860430",
+      "compiler_text_sha256": "34d58acdf21bb0dcfd8736ee3f005d5f708d2f41e6cbb303dab62e78f945ef79",
+      "text_fields": [
+        {
+          "offset": 19,
+          "kind": "switch",
+          "destination": 6257332,
+          "hits": 1
+        },
+        {
+          "offset": 63,
+          "kind": "simd",
+          "destination": 4546688,
+          "hits": 1
+        },
+        {
+          "offset": 71,
+          "kind": "simd",
+          "destination": 4540960,
+          "hits": 9
+        },
+        {
+          "offset": 488,
+          "kind": "simd",
+          "destination": 4531136,
+          "hits": 9
+        },
+        {
+          "offset": 496,
+          "kind": "simd",
+          "destination": 4548448,
+          "hits": 3
+        }
+      ],
+      "linked_text_sha256": "8c7735ad4e96e3c470d15ad8d2843a7d411407b8381e5f02dd23386c5468ba02",
+      "object": {
+        "fde_section_offset": 320,
+        "file_offset": 11008,
+        "cie_section_offset": 0,
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "1000000044010000000000006102000000000000",
+        "pc_relocation": {
+          "offset": 328,
+          "kind": 2,
+          "symbol": 55,
+          "addend": 0
+        },
+        "section": ".text._ZN29node115_vaults_field_visitors5vault14visit_str_json17h7b056405d3c60725E",
+        "symbol": "_ZN29node115_vaults_field_visitors5vault14visit_str_json17h7b056405d3c60725E"
+      },
+      "prediction": {
+        "next_anchor": "0x2860910",
+        "fde_va": "0xd62a78",
+        "fde": "10000000a4bb0b00b0d9af016102000000000000",
+        "header_va": "0xbdd1cc",
+        "header": "f019cc0138401c00"
+      },
+      "target": {
+        "fde": "10000000a4bb0b00b0d9af016102000000000000",
+        "header": "f019cc0138401c00"
+      },
+      "object_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "start": "0x28606a0",
+      "size": 609,
+      "window": "node115-vaults-fv-vault-visit-str-rmp-28606a0",
+      "compiler_text_sha256": "60688e46bce664912fadc088121b62c3c2a2e8f2fd8d48943a572778c26976c6",
+      "text_fields": [
+        {
+          "offset": 19,
+          "kind": "switch",
+          "destination": 6257428,
+          "hits": 1
+        },
+        {
+          "offset": 63,
+          "kind": "simd",
+          "destination": 4546688,
+          "hits": 1
+        },
+        {
+          "offset": 71,
+          "kind": "simd",
+          "destination": 4540960,
+          "hits": 9
+        },
+        {
+          "offset": 488,
+          "kind": "simd",
+          "destination": 4531136,
+          "hits": 9
+        },
+        {
+          "offset": 496,
+          "kind": "simd",
+          "destination": 4548448,
+          "hits": 3
+        }
+      ],
+      "linked_text_sha256": "6674af9642cfbd32a86095873f7394bbe46e42158d4f8b2223134f1c8af60da0",
+      "object": {
+        "fde_section_offset": 280,
+        "file_offset": 10968,
+        "cie_section_offset": 0,
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "100000001c010000000000006102000000000000",
+        "pc_relocation": {
+          "offset": 288,
+          "kind": 2,
+          "symbol": 42,
+          "addend": 0
+        },
+        "section": ".text._ZN29node115_vaults_field_visitors5vault13visit_str_rmp17h57f86fb587d39b4fE",
+        "symbol": "_ZN29node115_vaults_field_visitors5vault13visit_str_rmp17h57f86fb587d39b4fE"
+      },
+      "prediction": {
+        "next_anchor": "0x2860910",
+        "fde_va": "0xd62a8c",
+        "fde": "10000000b8bb0b000cdcaf016102000000000000",
+        "header_va": "0xbdd1d4",
+        "header": "601ccc014c401c00"
+      },
+      "target": {
+        "fde": "10000000b8bb0b000cdcaf016102000000000000",
+        "header": "601ccc014c401c00"
+      },
+      "object_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "start": "0x2fadfe0",
+      "size": 363,
+      "window": "node115-vaults-fv-sub-account-tracker-local-bytes-rmp-2fadfe0",
+      "compiler_text_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+      "text_fields": [],
+      "linked_text_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+      "object": {
+        "fde_section_offset": 104,
+        "file_offset": 10792,
+        "cie_section_offset": 0,
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "100000006c000000000000006b01000000000000",
+        "pc_relocation": {
+          "offset": 112,
+          "kind": 2,
+          "symbol": 24,
+          "addend": 0
+        },
+        "section": ".text._ZN29node115_vaults_field_visitors19sub_account_tracker15local_bytes_rmp17he6d1865c4e78bf4bE",
+        "symbol": "_ZN29node115_vaults_field_visitors19sub_account_tracker15local_bytes_rmp17he6d1865c4e78bf4bE"
+      },
+      "prediction": {
+        "next_anchor": "0x2fae150",
+        "fde_va": "0xdac84c",
+        "fde": "10000000785910008c1720026b01000000000000",
+        "header_va": "0xbf5014",
+        "header": "a0f540020cde2000"
+      },
+      "target": {
+        "fde": "10000000785910008c1720026b01000000000000",
+        "header": "a0f540020cde2000"
+      },
+      "object_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "start": "0x443ddc0",
+      "size": 1599,
+      "window": "node115-vaults-fv-vault-visit-bytes-rmp-443ddc0",
+      "compiler_text_sha256": "927951f37250d881318f87779f480b69c3be2236837ddc62f8d0000cc8fda634",
+      "text_fields": [
+        {
+          "offset": 19,
+          "kind": "switch",
+          "destination": 8175348,
+          "hits": 1
+        }
+      ],
+      "linked_text_sha256": "0d3aed7eab8c42751864338da7e74f36f7d023b74d88e70ad165e20f022bc5af",
+      "object": {
+        "fde_section_offset": 360,
+        "file_offset": 11048,
+        "cie_section_offset": 0,
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "100000006c010000000000003f06000000000000",
+        "pc_relocation": {
+          "offset": 368,
+          "kind": 2,
+          "symbol": 60,
+          "addend": 0
+        },
+        "section": ".text._ZN29node115_vaults_field_visitors5vault15visit_bytes_rmp17h9564838645092c1cE",
+        "symbol": "_ZN29node115_vaults_field_visitors5vault15visit_bytes_rmp17h9564838645092c1cE"
+      },
+      "prediction": {
+        "next_anchor": "0x443e400",
+        "fde_va": "0xeba2fc",
+        "fde": "1000000028342100bc3a58033f06000000000000",
+        "header_va": "0xc3cbb4",
+        "header": "80f38903bcb83100"
+      },
+      "target": {
+        "fde": "1000000028342100bc3a58033f06000000000000",
+        "header": "80f38903bcb83100"
+      },
+      "object_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "start": "0x443e420",
+      "size": 609,
+      "window": "node115-vaults-fv-vault-visit-str-rmp-443e420",
+      "compiler_text_sha256": "60688e46bce664912fadc088121b62c3c2a2e8f2fd8d48943a572778c26976c6",
+      "text_fields": [
+        {
+          "offset": 19,
+          "kind": "switch",
+          "destination": 8175444,
+          "hits": 1
+        },
+        {
+          "offset": 63,
+          "kind": "simd",
+          "destination": 4546688,
+          "hits": 1
+        },
+        {
+          "offset": 71,
+          "kind": "simd",
+          "destination": 4540960,
+          "hits": 9
+        },
+        {
+          "offset": 488,
+          "kind": "simd",
+          "destination": 4531136,
+          "hits": 9
+        },
+        {
+          "offset": 496,
+          "kind": "simd",
+          "destination": 4548448,
+          "hits": 3
+        }
+      ],
+      "linked_text_sha256": "d506e3b9b3190eb65c8455c42009e208c3c56b14b660d11b6a85ebc1f13ab985",
+      "object": {
+        "fde_section_offset": 280,
+        "file_offset": 10968,
+        "cie_section_offset": 0,
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "100000001c010000000000006102000000000000",
+        "pc_relocation": {
+          "offset": 288,
+          "kind": 2,
+          "symbol": 42,
+          "addend": 0
+        },
+        "section": ".text._ZN29node115_vaults_field_visitors5vault13visit_str_rmp17h57f86fb587d39b4fE",
+        "symbol": "_ZN29node115_vaults_field_visitors5vault13visit_str_rmp17h57f86fb587d39b4fE"
+      },
+      "prediction": {
+        "next_anchor": "0x443e900",
+        "fde_va": "0xeba324",
+        "fde": "1000000050342100f44058036102000000000000",
+        "header_va": "0xc3cbc4",
+        "header": "e0f98903e4b83100"
+      },
+      "target": {
+        "fde": "1000000050342100f44058036102000000000000",
+        "header": "e0f98903e4b83100"
+      },
+      "object_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "start": "0x443e690",
+      "size": 609,
+      "window": "node115-vaults-fv-vault-visit-str-json-443e690",
+      "compiler_text_sha256": "34d58acdf21bb0dcfd8736ee3f005d5f708d2f41e6cbb303dab62e78f945ef79",
+      "text_fields": [
+        {
+          "offset": 19,
+          "kind": "switch",
+          "destination": 8175540,
+          "hits": 1
+        },
+        {
+          "offset": 63,
+          "kind": "simd",
+          "destination": 4546688,
+          "hits": 1
+        },
+        {
+          "offset": 71,
+          "kind": "simd",
+          "destination": 4540960,
+          "hits": 9
+        },
+        {
+          "offset": 488,
+          "kind": "simd",
+          "destination": 4531136,
+          "hits": 9
+        },
+        {
+          "offset": 496,
+          "kind": "simd",
+          "destination": 4548448,
+          "hits": 3
+        }
+      ],
+      "linked_text_sha256": "c3669dd801d67eefacf3db6b83baf3cfbd4270d35ae5a5b51584a70638a5e59c",
+      "object": {
+        "fde_section_offset": 320,
+        "file_offset": 11008,
+        "cie_section_offset": 0,
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "1000000044010000000000006102000000000000",
+        "pc_relocation": {
+          "offset": 328,
+          "kind": 2,
+          "symbol": 55,
+          "addend": 0
+        },
+        "section": ".text._ZN29node115_vaults_field_visitors5vault14visit_str_json17h7b056405d3c60725E",
+        "symbol": "_ZN29node115_vaults_field_visitors5vault14visit_str_json17h7b056405d3c60725E"
+      },
+      "prediction": {
+        "next_anchor": "0x443e900",
+        "fde_va": "0xeba338",
+        "fde": "1000000064342100504358036102000000000000",
+        "header_va": "0xc3cbcc",
+        "header": "50fc8903f8b83100"
+      },
+      "target": {
+        "fde": "1000000064342100504358036102000000000000",
+        "header": "50fc8903f8b83100"
+      },
+      "object_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "start": "0x4801510",
+      "size": 363,
+      "window": "node115-vaults-fv-sub-account-tracker-local-bytes-rmp-4801510",
+      "compiler_text_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+      "text_fields": [],
+      "linked_text_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+      "object": {
+        "fde_section_offset": 104,
+        "file_offset": 10792,
+        "cie_section_offset": 0,
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "100000006c000000000000006b01000000000000",
+        "pc_relocation": {
+          "offset": 112,
+          "kind": 2,
+          "symbol": 24,
+          "addend": 0
+        },
+        "section": ".text._ZN29node115_vaults_field_visitors19sub_account_tracker15local_bytes_rmp17he6d1865c4e78bf4bE",
+        "symbol": "_ZN29node115_vaults_field_visitors19sub_account_tracker15local_bytes_rmp17he6d1865c4e78bf4bE"
+      },
+      "prediction": {
+        "next_anchor": "0x4801680",
+        "fde_va": "0xf06a68",
+        "fde": "1000000094fb2500a0aa8f036b01000000000000",
+        "header_va": "0xc4e5ac",
+        "header": "d02ac60328803600"
+      },
+      "target": {
+        "fde": "1000000094fb2500a0aa8f036b01000000000000",
+        "header": "d02ac60328803600"
+      },
+      "object_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "start": "0x4d60650",
+      "size": 1599,
+      "window": "node115-vaults-fv-vault-visit-bytes-rmp-4d60650",
+      "compiler_text_sha256": "927951f37250d881318f87779f480b69c3be2236837ddc62f8d0000cc8fda634",
+      "text_fields": [
+        {
+          "offset": 19,
+          "kind": "switch",
+          "destination": 9517096,
+          "hits": 1
+        }
+      ],
+      "linked_text_sha256": "79b440805855a634469ca3b14045bbd635488b3b911fc50cc6d79337e53f5315",
+      "object": {
+        "fde_section_offset": 360,
+        "file_offset": 11048,
+        "cie_section_offset": 0,
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "100000006c010000000000003f06000000000000",
+        "pc_relocation": {
+          "offset": 368,
+          "kind": 2,
+          "symbol": 60,
+          "addend": 0
+        },
+        "section": ".text._ZN29node115_vaults_field_visitors5vault15visit_bytes_rmp17h9564838645092c1cE",
+        "symbol": "_ZN29node115_vaults_field_visitors5vault15visit_bytes_rmp17h9564838645092c1cE"
+      },
+      "prediction": {
+        "next_anchor": "0x4d60f00",
+        "fde_va": "0xf1c5ec",
+        "fde": "10000000185727005c40e4033f06000000000000",
+        "header_va": "0xc55e64",
+        "header": "101c1c04acdb3700"
+      },
+      "target": {
+        "fde": "10000000185727005c40e4033f06000000000000",
+        "header": "101c1c04acdb3700"
+      },
+      "object_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "start": "0x4d60c90",
+      "size": 609,
+      "window": "node115-vaults-fv-vault-visit-str-rmp-4d60c90",
+      "compiler_text_sha256": "60688e46bce664912fadc088121b62c3c2a2e8f2fd8d48943a572778c26976c6",
+      "text_fields": [
+        {
+          "offset": 19,
+          "kind": "switch",
+          "destination": 9517192,
+          "hits": 1
+        },
+        {
+          "offset": 63,
+          "kind": "simd",
+          "destination": 4546688,
+          "hits": 1
+        },
+        {
+          "offset": 71,
+          "kind": "simd",
+          "destination": 4540960,
+          "hits": 9
+        },
+        {
+          "offset": 488,
+          "kind": "simd",
+          "destination": 4531136,
+          "hits": 9
+        },
+        {
+          "offset": 496,
+          "kind": "simd",
+          "destination": 4548448,
+          "hits": 3
+        }
+      ],
+      "linked_text_sha256": "5e3a2b831063b0ca5f27743135f8a0bf51d6411632a35cc16259d05f13b963c1",
+      "object": {
+        "fde_section_offset": 280,
+        "file_offset": 10968,
+        "cie_section_offset": 0,
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "100000001c010000000000006102000000000000",
+        "pc_relocation": {
+          "offset": 288,
+          "kind": 2,
+          "symbol": 42,
+          "addend": 0
+        },
+        "section": ".text._ZN29node115_vaults_field_visitors5vault13visit_str_rmp17h57f86fb587d39b4fE",
+        "symbol": "_ZN29node115_vaults_field_visitors5vault13visit_str_rmp17h57f86fb587d39b4fE"
+      },
+      "prediction": {
+        "next_anchor": "0x4d60f00",
+        "fde_va": "0xf1c600",
+        "fde": "100000002c5727008846e4036102000000000000",
+        "header_va": "0xc55e6c",
+        "header": "50221c04c0db3700"
+      },
+      "target": {
+        "fde": "100000002c5727008846e4036102000000000000",
+        "header": "50221c04c0db3700"
+      },
+      "object_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ]
+    }
+  ],
+  "checks": {
+    "single_byte_mutations_rejected": 308,
+    "swapped_twins_rejected": 11,
+    "erased_then_restored": 308
+  }
+}

@@ -1096,6 +1096,12 @@ def write_lines(path, header, rows):
 
 
 def generate(out):
+    if not (type(out) is str or isinstance(out, Path)) or not str(out):
+        raise ToolError("generate requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ToolError("generate requires an exact out path")
     binary = ROOT / NODE_PATH
     img = Image(binary.read_bytes())
     out.mkdir(parents=True, exist_ok=True)
@@ -1156,10 +1162,18 @@ def generate(out):
     return summary, measure
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise ToolError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ToolError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out', required=True, type=Path)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     summary, measure = generate(args.out)
     print(json.dumps(measure, sort_keys=True))
     if measure['cases_agree'] != measure['cases'] or measure['negative_detected'] != measure['negative_controls']:

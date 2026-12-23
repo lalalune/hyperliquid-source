@@ -1338,6 +1338,14 @@ def _check_case_domains(case):
     floats are honest band inputs). Anything else raises ValueError before
     spec() produces output or log entries.
     """
+    # Exact object shape first: the domain check reads the stored
+    # __dict__ fields via _field, but spec() then reads attributes
+    # (case.user, case.blocked, case.tmp(), ...), so a Case subclass
+    # property/__getattribute__ -- or any duck-typed object carrying
+    # a valid __dict__ -- could spell different values to spec()
+    # than the ones validated here.
+    if type(case) is not Case:
+        raise ValueError("case must be an exact Case")
     for name in ("asset", "markets", "second", "junk", "delta", "size", "optref",
                  "avail", "q0", "q1", "stamp", "now", "last", "lim"):
         value = _field(case, name)

@@ -124,12 +124,23 @@ STRING_REFS = (  # (instruction, prefix, frame, expected string start)
 
 
 def slot_calls(data, slot):
+    # A slot is a native qword address: a float spelling of the
+    # address, a bool, or an int subclass whose __eq__ lies must
+    # not census calls as if it were that exact slot.
+    if type(slot) is not int or not 0 <= slot < 1 << 64:
+        raise ValueError('slot must be an exact qword address')
     base, code = text(data)
     return [base + m.start() for m in re.finditer(rb'\xff\x15', code)
             if m.start() + 6 <= len(code) and base + m.start() + 6 + struct.unpack_from('<i', code, m.start() + 2)[0] == slot]
 
 
 def imm32_sites(data, value):
+    # The searched value is a native dword: True packed as the
+    # imm32 1, and float / out-of-width spellings reached
+    # struct.pack and raised struct.error instead of refusing
+    # here as a non-dword.
+    if type(value) is not int or not 0 <= value < 1 << 32:
+        raise ValueError('value must be an exact dword')
     base, code = text(data)
     return [base + m.start() for m in re.finditer(re.escape(struct.pack('<I', value)), code)]
 

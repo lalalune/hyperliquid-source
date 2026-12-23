@@ -58,3 +58,23 @@ compiles it from source: rmp-serde `serialize_newtype_struct::<[f64; 4]>` for `F
 call bound. The row was removed from `twins.json` and `replay.py --emit` regenerated `candidates.json`,
 `records.json`, `linked.bin` and `offline.log`: five frames, 2,522 bytes, 2,461 equal raw, five relocation-qualified.
 The counts in the text above describe the original six frames.
+
+## The seven parents hold two such members, 176 bytes apart (from PR 16276)
+
+Four of the `0x4f34f60` copies above, and three registered by RE-001-node115-i11355-a,
+are each called by one cleanup that drops the same type twice. In every parent the
+first member is at `+0x98` and the second at `+0x148`: `call` at `+85` drops the first,
+`jmp` at `+107` drops the second on the normal path, and `call` at `+125` drops the
+second on unwind. This was read from the #115 bytes of all seven parents.
+
+| Parent | Copy it calls |
+| --- | --- |
+| `0x16e6f60` | `0x16e71a0` |
+| `0x1c5dce0` | `0x1c5f970` |
+| `0x26b1800` | `0x26b5490` |
+| `0x34ac9d0` | `0x34ae830` |
+| `0x36dc870` | `0x36e0740` |
+| `0x475cbf0` | `0x475ccd0` |
+| `0x47637b0` | `0x4763890` |
+
+PR 16276 (0xQueenQ) found the pairing. The parents themselves get no match credit here.

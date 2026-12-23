@@ -88,7 +88,7 @@ def _exact_keys(name, mapping, allowed):
     if type(mapping) is not dict or any(
             type(key) is not str for key in mapping) or not (
             set(mapping) <= allowed):
-        raise ValueError("%s is not an exact map: %r" % (name, mapping))
+        raise ValueError("%s is not an exact map" % name)
 
 
 def _field(mapping, key):

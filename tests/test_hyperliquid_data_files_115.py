@@ -147,6 +147,18 @@ class HyperliquidDataFilesRenderExactTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render({'a': loop})
 
+    def test_render_refuses_lone_surrogate_text(self):
+        # An exact str holding a lone surrogate is not UTF-8
+        # evidence text: json.dumps escaped it as a \udXXX
+        # sequence instead of refusing, in values, nested
+        # values, and keys alike.
+        for bad in ({'a': '\ud800'}, {'a': ['ok\udfff']},
+                    {'\ud800': 1}, {'a': {'b': '\udc00'}}):
+            with self.assertRaisesRegex(ValueError, 'UTF-8'):
+                packet.render(bad)
+        self.assertEqual(packet.render({'a': 'héllo'}),
+                         '{\n  "a": "h\\u00e9llo"\n}\n'.encode())
+
 
 if __name__ == '__main__':
     unittest.main()

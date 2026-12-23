@@ -99,6 +99,46 @@ pub enum HistoryMapRepr {
     },
 }
 
+impl HistoryMapRepr {
+    /// Split in logical key order when both resulting descriptors are rings.
+    /// The caller drops the mutated prefix and installs the returned suffix.
+    /// For trees with either side >= 32, leave the input intact for the tree
+    /// hook, which must supply the resulting native tree shape.
+    pub fn split_to_deques(&mut self, cutoff: u64) -> Option<SplitOffHookOutput> {
+        fn packed(entries: Vec<(u64, Digest)>) -> HistoryMapRepr {
+            HistoryMapRepr::VecDeque {
+                cap: entries.len() as u64,
+                head: 0,
+                entries,
+            }
+        }
+
+        let suffix = match self {
+            Self::VecDeque { entries, .. } => {
+                let at = entries.partition_point(|&(height, _)| height < cutoff);
+                entries.split_off(at)
+            }
+            Self::BTree { entries, .. } => {
+                // Both split helpers compare each side independently with 31.
+                if entries.len() > 62 {
+                    return None;
+                }
+                let left = entries.range(..cutoff).count();
+                if left > 31 || entries.len() - left > 31 {
+                    return None;
+                }
+                let right = entries.split_off(&cutoff);
+                *self = packed(std::mem::take(entries).into_iter().collect());
+                right.into_iter().collect()
+            }
+        };
+        Some(SplitOffHookOutput {
+            kept: packed(suffix),
+            btree_drain_steps: 0,
+        })
+    }
+}
+
 /// Outcome of `0x57f8bb0` (`VecDeque::binary_search_by_key`) in the `VecDeque` lookup branch.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum VecDequeSearchResult {
@@ -491,16 +531,18 @@ pub trait ApplyBlockHooks115 {
     }
 
     /// `0x4de4a60`: `split_off` raw-hash history map at `cutoff`.
+    /// Leave the discarded prefix in `current`, including any tree-to-ring conversion.
     fn split_off_raw_history(
         &mut self,
-        current: &HistoryMapRepr,
+        current: &mut HistoryMapRepr,
         cutoff: u64,
     ) -> SplitOffHookOutput;
 
     /// `0x4de5ad0`: `split_off` digest history map at `cutoff`.
+    /// Leave the discarded prefix in `current`, including any tree-to-ring conversion.
     fn split_off_digest_history(
         &mut self,
-        current: &HistoryMapRepr,
+        current: &mut HistoryMapRepr,
         cutoff: u64,
     ) -> SplitOffHookOutput;
 
@@ -851,7 +893,7 @@ pub fn apply_block_115<H: ApplyBlockHooks115>(
         if let EngineWatermarkMode::Some(wm) = engine.raw_hash_mode {
             let cutoff = wm.saturating_add(1);
             events.push(ApplyBlockCallEvent115::SplitOffRawHistory { cutoff });
-            let split = hooks.split_off_raw_history(&engine.raw_history, cutoff);
+            let split = hooks.split_off_raw_history(&mut engine.raw_history, cutoff);
             match &engine.raw_history {
                 HistoryMapRepr::BTree { .. } => {
                     events.push(ApplyBlockCallEvent115::DrainRawHistoryBTree {
@@ -873,7 +915,7 @@ pub fn apply_block_115<H: ApplyBlockHooks115>(
         if let Some(wm) = engine.digest_watermark {
             let cutoff = wm.saturating_add(1);
             events.push(ApplyBlockCallEvent115::SplitOffDigestHistory { cutoff });
-            let split = hooks.split_off_digest_history(&engine.digest_history, cutoff);
+            let split = hooks.split_off_digest_history(&mut engine.digest_history, cutoff);
             match &engine.digest_history {
                 HistoryMapRepr::BTree { .. } => {
                     events.push(ApplyBlockCallEvent115::DrainDigestHistoryBTree {

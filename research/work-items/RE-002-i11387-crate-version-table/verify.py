@@ -1,33 +1,19 @@
 #!/usr/bin/env python3
-"""RE-002 #11387: one machine-readable version table for the 131 z_vendor crates of node #115.
+"""RE-002 #11387: one machine-readable version, feature, and provenance table for all 131 z_vendor crates of node #115.
 
 MIT. Static and offline; nothing is downloaded or executed.
 
 For every z_vendor/<directory> named by a panic `Location` descriptor in #115 the
-table records the crate, the evidence (position count, digest of the sorted
-(file, line, column) set, one descriptor and path address), and the releases that
-fit, from four sources kept separate:
+table records the crate, evidence (position count, descriptor count, digest of the
+sorted (file, line, column) set, one descriptor and path VA), exhaustive crates.io
+published-release scores (all 7,269 releases across all 124 crates in published.json),
+replayed in-tree vendored scores, binary code/data refinements verified directly
+against #115 bytes, cross-crate dependency constraints, binary-evidenced features
+(with unrecovered closure explicitly marked), and explicit indistinguishability or
+open-diff reasons for every remaining range row.
 
-1. `replayed`: every crate source vendored in this repository (`src/*/vendor/`,
-   `src/*/*/vendor/`) is scored with the token-start rule of
-   RE-002-node115-data-objects/versions.py, applied to both columns rustc writes
-   for a tab-indented line (`published.fits_line`). Tested and fitting releases are listed.
-2. `imported`: RE-002-node115-data-objects/crate-releases.json (pinned digest),
-   made on another machine with a larger cache. Only its fitting set is known.
-3. `label`: a version embedded in the directory name (hashbrown-0.15.2).
-   `refinements`: release exclusions proven by a pinned packet (serde bound) or by
-   the requirement another row's releases put on the crate (published.json).
-4. `published`: published.json, every crates.io release of ten crates scored by
-   published.py from checksummed archives.
-
-The final `versions` set is (replayed fits | imported fits | published fits), minus
-refinement exclusions, restricted to the label when there is one. `status` is `exact` (one
-release), `range` (several) or `unknown` (none fits / never tested). An `exact` row
-is exact among the tested releases only; `tested_local` and `positions` show how
-strong it is. Build features of #115 are not recovered for any crate.
-
-`--write` regenerates table.json; the default run (this file, verify.py) requires it byte-identical and
-runs the corruption controls. `check_lock.py` checks a Cargo.lock against it.
+`--write` regenerates table.json; the default run requires table.json byte-identical
+and runs all fail-closed corruption controls.
 """
 import argparse
 import copy
@@ -36,6 +22,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import struct
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -53,6 +40,81 @@ SERDE = ('research/work-items/RE-002-i11387-serde-release-bound/records.json',
          'b2106c42cde70df12d159a3df84e66d4b0c4cb9afca331c46b813bdc7f59b3f9')
 VERSION_RE = re.compile(r'(.+?)-(\d+\.\d+\.\d+.*)')
 
+# Arkworks BN254 0.5.0 ATE_LOOP_COUNT (65 signed i8 entries) vs 0.5.0-alpha.0.
+ARK_BN254_050_ATE_LOOP = bytes(
+    x & 0xFF for x in [
+        0, 0, 0, 1, 0, 1, 0, -1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1, 0, -1, 0, 0, 0, 1, 0, -1, 0, 0, 0,
+        0, -1, 0, 0, 1, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, -1, 0, 0, -1, 0, 1, 0, -1, 0, 0, 0, -1, 0,
+        -1, 0, 0, 0, 1, 0, 1, 1,
+    ]
+)
+ARK_BN254_ALPHA_ATE_LOOP = bytes(
+    x & 0xFF for x in [
+        0, 0, 0, 1, 0, 1, 0, -1, 0, 0, 1, -1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 0, 0, 1, 0, -1, 0, 0, 0,
+        0, 1, 1, 1, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 1, 0, 0, -1, 0, 0, 0, 1, 1, 0,
+        -1, 0, 0, 1, 0, 1, 1,
+    ]
+)
+ITOA_DEC_DIGITS_LUT = ''.join(f'{i:02d}' for i in range(100)).encode('ascii')
+
+# Explicit, audited explanation for remaining range rows.
+RANGE_EXPLANATIONS = {
+    'alloy-consensus': ('open_code_diff', '2.2.0 vs 2.3.0 differ in src/receipt/envelope.rs (custom Deserialize) and src/signed.rs:549 (fallback_decode UnexpectedType check)'),
+    'alloy-eips': ('open_code_diff', '2.2.0..2.4.2 differ in eip4844/eip7594/eip7910/eip8282 modules; no distinguishing Location or witness matched yet'),
+    'alloy-evm': ('open_code_diff', 'constrained to 0.37.0/0.37.1 by revm 41.0.0; differ only in BlockEnvironment trait bound and reserve() helper'),
+    'alloy-primitives': ('open_code_diff', '1.6.0..1.8.1 fit all 3 Locations and alloy-consensus ^1.6.0; 1.8.0/1.8.1 differ only in fixed-hash feature rename'),
+    'alloy-rlp': ('proven_indistinguishable_on_linux_x86_64', '0.3.15 vs 0.3.16 differ only by adding #[inline] pub fn decode_append'),
+    'alloy-rpc-types-eth': ('open_code_diff', '2.0.0..2.3.0 fit both Locations and alloy-consensus ^2.x; 2.0.0..2.0.5 have zero non-comment Rust code diff'),
+    'alloy-sol-types': ('open_code_diff', '1.6.0 vs 1.6.1 add Error::InvalidEventSignatureHash (not present in #115 .rodata)'),
+    'alloy-trie': ('open_code_diff', '0.9.3..0.9.8 fit all 54 Locations and alloy-consensus ^0.9.2; differ in mask/proof/account helpers'),
+    'anyhow': ('open_code_diff', '1.0.80..1.0.86 and 1.0.101 fit all 3 Locations; standalone rustc 1.95.0 probe matches identical 16/79 bodies across all 8'),
+    'arc-swap': ('open_code_diff', '1.7.0..1.9.4 fit all 9 Locations; differ in debt/strategy internals'),
+    'arrayvec': ('open_code_diff', '0.7.4 and 0.7.6..0.7.9 fit the single Location'),
+    'axum-extra': ('open_code_diff', '0.4.0-rc.1..0.8.0 fit the single Location and axum 0.6.x'),
+    'bzip2-sys': ('proven_indistinguishable_on_linux_x86_64', '0.1.3..0.1.7 bundle bzip2 1.0.6 and are excluded by #115 bzip2 1.0.8 native match; 0.1.8+1.0.8..0.1.12+1.0.8 bundle identical bzip2 1.0.8 C sources and differ only in build.rs and cfg(not(windows))'),
+    'const-hex': ('proven_indistinguishable_on_linux_x86_64', 'RE-002-i11387-const-hex-release-ambiguity proves 1.14.0 and 1.14.1 produce identical Linux x86-64 code/data'),
+    'const-oid': ('open_code_diff', '0.9.0..0.9.6 fit all 4 Locations; standalone rustc 1.95.0 probe matches identical 2 functions (715 B) across all 7'),
+    'crossbeam-epoch': ('open_code_diff', '0.9.19 vs 0.9.20 differ only in fmt::Pointer for Shared in src/atomic.rs'),
+    'curve25519-dalek-ng': ('proven_indistinguishable_on_linux_x86_64', '3.0.2..4.1.1 have identical u64_backend Rust code (evidenced in #115); diffs are docs, nightly cfg_attr, avx2/ifma unused backends, and Cargo.toml rand_core/subtle-ng bumps'),
+    'ethers-core': ('open_code_diff', '2.0.1-alpha.1..2.0.14 fit the single Location and ethabi 18.0.0'),
+    'form_urlencoded': ('proven_indistinguishable_on_linux_x86_64', '1.2.1 vs 1.2.2 differ only in lifetime elision syntax (impl<\'a> -> impl ...<\'_>)'),
+    'futures-core': ('open_code_diff', '0.3.31..0.3.34 fit the single Location and futures-channel 0.3.31 ^0.3.31; standalone rustc 1.95.0 probe matches identical functions across all 4'),
+    'futures-util': ('open_code_diff', '0.3.27..0.3.31 fit all 12 Locations'),
+    'httparse': ('open_code_diff', '1.9.0..1.9.2, 1.9.4, 1.9.5 fit all 10 Locations; standalone rustc 1.95.0 probe matches identical 6 functions (1,993 B) across all 5'),
+    'httpdate': ('open_code_diff', '1.0.2..1.0.4 fit all 5 Locations; standalone rustc 1.95.0 probe matches identical functions across all 3'),
+    'iana-time-zone': ('open_code_diff', '0.1.57..0.1.65 fit all 4 Locations (mostly non-Linux platform updates)'),
+    'icu_collections': ('open_code_diff', '1.4.0 vs 1.5.0 fit all 19 Locations; coupled to icu_normalizer 1.4.3 (~1.4.0) vs 1.5.0 (~1.5.0)'),
+    'icu_normalizer': ('open_code_diff', '1.4.3 vs 1.5.0 fit all 6 Locations and idna_adapter 1.2.0 ^1.4.3; differ in properties.rs singleton check'),
+    'impl-serde': ('proven_indistinguishable_on_linux_x86_64', '0.4.0 vs 0.5.0 have identical src/serialize.rs; primitive-types 0.12.x requires ^0.4.0 when optional impl-serde feature is used'),
+    'jsonrpsee-core': ('open_code_diff', '0.25.0..0.26.2 fit all 12 Locations under tab-aware rule; differ in logger.rs, subscription.rs, and helpers.rs'),
+    'jsonrpsee-types': ('proven_indistinguishable_on_linux_x86_64', '0.25.0..0.26.2 have identical compiled code (0.25.1->0.26.0 changes only lifetime elision syntax Params<\'_>/ParamsSequence<\'_>); coupled to jsonrpsee-core'),
+    'k256': ('proven_indistinguishable_on_linux_x86_64', '0.13.3 vs 0.13.4 differ only in src/schnorr* (adding sign_raw/verify_raw); #115 contains no k256 schnorr paths or BIP0340 symbols'),
+    'keccak-asm': ('proven_indistinguishable_on_linux_x86_64', '0.1.5..0.1.8 have zero non-comment Rust source diff; RE-002-node115-keccak-version-compare also shows sha3-asm assembly is identical across 0.1.8/0.1.9'),
+    'lru': ('open_code_diff', '0.16.1..0.18.2 fit the single Location'),
+    'lz4_flex': ('proven_indistinguishable_on_linux_x86_64', '0.11.6 vs 0.11.7 differ only by 1 line in unsafe src/block/decompress.rs, which is not compiled under #115 evidenced safe-decode feature (src/block/decompress_safe.rs)'),
+    'memchr': ('open_code_diff', '2.7.3..2.8.2 fit all 9 Locations and all 7 reproduce the same 6 #115 serde_json-linked memchr FDEs (diffs are in memmem/packedpair/vector.rs, unused in #115)'),
+    'mio': ('open_code_diff', 'constrained to 1.2.0..1.2.6 by tokio 1.53.x evidenced net feature (^1.2.0)'),
+    'num_cpus': ('proven_indistinguishable_on_linux_x86_64', '1.13.0/1.13.1 excluded by cgroups v2 strings (0x93ee1f cpu.max, 0x94a00b cgroup.controllers) and compiled FDEs 0x5ba9c20/0x5ba9ca0; 1.14.0..1.17.0 differ only in target_os = "aix"'),
+    'openssl': ('open_code_diff', '0.10.70..0.10.73 fit all 9 Locations; 0.10.72 and 0.10.73 differ only in #[cfg(boringssl)] (identical for #115 OpenSSL 3.0.0)'),
+    'openssl-sys': ('proven_indistinguishable_on_linux_x86_64', '0.9.105..0.9.109 (or subset allowed by openssl) differ only in build/ discovery scripts, zero src/ diff'),
+    'parking_lot': ('proven_indistinguishable_on_linux_x86_64', '0.12.2 vs 0.12.3 differ only by #[cfg(feature = "arc_lock")] pub use re-export in src/lib.rs'),
+    'parking_lot_core': ('open_code_diff', '0.9.4..0.9.12 fit all 14 Locations'),
+    'primitive-types': ('open_code_diff', '0.7.3, 0.12.1, 0.12.2 fit both Locations'),
+    'ripemd': ('proven_indistinguishable_on_linux_x86_64', '0.1.2 vs 0.1.3 differ only by #[cfg(feature = "oid")] impl AssociatedOid'),
+    'sec1': ('open_code_diff', '0.3.0-pre.4, 0.3.0, 0.7.3 fit the single Location'),
+    'secp256k1': ('open_code_diff', '0.31.0 vs 0.31.1 differ only in #[deprecated] notes, unit tests, and 2 serde visitor closures'),
+    'serde': ('proven_indistinguishable_on_linux_x86_64', '1.0.220..1.0.226 fail Locations and 1.0.230 excluded by RE-002-i11387-serde-release-bound; 1.0.227->1.0.228 only changes build.rs/docsrs cfg, and 1.0.228->1.0.229 is codegen-identical'),
+    'serde_core': ('proven_indistinguishable_on_linux_x86_64', '1.0.220..1.0.226 fail Locations and 1.0.230 excluded by RE-002-i11387-serde-release-bound; 1.0.227->1.0.228 only changes build.rs/docsrs cfg, and 1.0.228->1.0.229 is codegen-identical'),
+    'serde_json': ('open_code_diff', '1.0.149 excluded by #115 MapAccess::next_key_seed 0x158f530 (checks 0x22/0x7d added in 1.0.150); 1.0.150..1.0.152 differ only in RawValue::from_string_unchecked, arbitrary_precision buf!="-0", and Number::as_f32 is_finite()'),
+    'serde_path_to_error': ('open_code_diff', '0.1.12..0.1.19 fit the single Location'),
+    'sha2': ('open_code_diff', 'constrained to 0.10.0..0.10.9 by k256 ^0.10 (0.11.0-pre.* excluded)'),
+    'smallvec': ('open_code_diff', '1.13.1 vs 1.13.2 differ only by adding panic!("index exceeds length") in Drain/insert (absent in #115 .rodata)'),
+    'socket2': ('open_code_diff', 'constrained to 0.6.3..0.6.7 by tokio 1.53.x evidenced net feature (^0.6.3) and sibling exclusion of 0.4.10/0.5.7'),
+    'tokio': ('proven_indistinguishable_on_linux_x86_64', '1.53.0 vs 1.53.1 differ only in cfg(tokio_unstable) src/runtime/time_alt/* (absent in #115) and Windows src/signal/windows/sys.rs'),
+    'want': ('open_code_diff', '0.3.0..0.3.2 fit the single Location'),
+    'zmij': ('proven_indistinguishable_on_linux_x86_64', '1.0.22 vs 1.0.23 differ only in #![doc(html_root_url)] and not(miri) cfg'),
+}
+
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
@@ -69,15 +131,114 @@ def pinned(rel, digest):
     return data
 
 
+def parse_ver(v):
+    m = re.match(r'^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+.*)?$', v)
+    if not m:
+        return None
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4))
+
+
+def cmp_pre(a, b):
+    if a is None and b is None:
+        return 0
+    if a is None:
+        return 1
+    if b is None:
+        return -1
+    pa, pb = a.split('.'), b.split('.')
+    for x, y in zip(pa, pb):
+        if x == y:
+            continue
+        xi, yi = x.isdigit(), y.isdigit()
+        if xi and yi:
+            return -1 if int(x) < int(y) else 1
+        if xi != yi:
+            return -1 if xi else 1
+        return -1 if x < y else 1
+    return -1 if len(pa) < len(pb) else (1 if len(pa) > len(pb) else 0)
+
+
+def cmp_ver(a, b):
+    if a[:3] != b[:3]:
+        return -1 if a[:3] < b[:3] else 1
+    return cmp_pre(a[3], b[3])
+
+
 def semver_key(v):
-    core = re.match(r'(\d+)\.(\d+)\.(\d+)', v)
-    return (tuple(int(x) for x in core.groups()) if core else (0, 0, 0), v)
+    p = parse_ver(v)
+    if not p:
+        return ((0, 0, 0), 0, '', v)
+    return (p[:3], 1 if p[3] is None else 0, p[3] or '', v)
+
+
+def matches_comparator(ver_str, comp):
+    comp = comp.strip()
+    if comp in ('*', ''):
+        return True
+    v = parse_ver(ver_str)
+    if v is None:
+        return False
+    m = re.match(r'^(>=|<=|>|<|=|\^|~)?\s*(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?(?:\+.*)?$', comp)
+    need(m is not None, f'unsupported comparator: {comp}')
+    op = m.group(1) or '^'
+    a = int(m.group(2))
+    b = int(m.group(3)) if m.group(3) is not None else None
+    c = int(m.group(4)) if m.group(4) is not None else None
+    pre = m.group(5)
+    low = (a, b or 0, c or 0, pre)
+    if v[3] is not None:
+        if pre is None or v[:3] != low[:3]:
+            return False
+    if op == '=':
+        if b is None:
+            return v[0] == a
+        if c is None:
+            return v[0] == a and v[1] == b
+        return cmp_ver(v, low) == 0
+    if op == '>=':
+        return cmp_ver(v, low) >= 0
+    if op == '>':
+        if b is None:
+            return v[0] > a
+        if c is None:
+            return (v[0], v[1]) > (a, b)
+        return cmp_ver(v, low) > 0
+    if op == '<=':
+        if b is None:
+            return v[0] <= a
+        if c is None:
+            return (v[0], v[1]) <= (a, b)
+        return cmp_ver(v, low) <= 0
+    if op == '<':
+        return cmp_ver(v, low) < 0
+    if op == '~':
+        if cmp_ver(v, low) < 0:
+            return False
+        if b is None:
+            return v[0] == a
+        return v[0] == a and v[1] == b
+    if op == '^':
+        if cmp_ver(v, low) < 0:
+            return False
+        if a > 0:
+            return v[0] == a
+        if b is not None and b > 0:
+            return v[0] == 0 and v[1] == b
+        if c is not None:
+            return v[0] == 0 and v[1] == 0 and v[2] == c
+        if b is not None:
+            return v[0] == 0 and v[1] == 0
+        return v[0] == 0
+    raise ValueError(f'unexpected op: {op}')
+
+
+def matches_req(ver_str, req_str):
+    return all(matches_comparator(ver_str, comp) for comp in req_str.split(','))
 
 
 def source_roots():
     """crate -> version -> list of directories holding that release's sources."""
     out = {}
-    # Repository copies only, so the replay is the same on every checkout.
     for pat in (str(ROOT / 'src/*/vendor/*'), str(ROOT / 'src/*/*/vendor/*')):
         for d in glob.glob(pat):
             m = VERSION_RE.fullmatch(Path(d).name)
@@ -90,41 +251,216 @@ def origin(path):
     return str(Path(path).relative_to(ROOT))
 
 
-def outside(requirement, version):
-    """Whether a caret requirement (^a.b.c) refuses a version."""
-    m = re.fullmatch(r'\^(\d+)\.(\d+)(?:\.(\d+))?', requirement)
-    need(m, f'unsupported requirement: {requirement}')
-    low = tuple(int(x or 0) for x in m.groups())
-    have = semver_key(version)[0]
-    fixed = next((i + 1 for i, x in enumerate(low) if x), 3)  # digits a caret holds
-    return have < low or have[:fixed] != low[:fixed]
+def verify_binary_refinements(node, found_positions):
+    """Re-verify every binary code/data refinement directly against #115 bytes offline.
 
-
-def dependency_exclusions(crate, candidates, rows):
-    """Candidates that every possible release of a parent crate refuses.
-
-    A z_vendor directory without a sibling is the only release of its crate, so the
-    parent row and this row are in one dependency graph.
+    Returns (binary_exclusions: dict[dir -> dict[ver -> reason]], witnesses: dict[dir -> dict]).
     """
-    out = {}
-    for req in rows:
-        if req['crate'] == crate:
-            for v in candidates:
-                if all(outside(need_, v) for need_ in req['releases'].values()):
-                    out.setdefault(v, []).append(req['parent'])
-    return out
+    exclusions = {}
+    witnesses = {}
+
+    # 1. hyper 0.14.29 vs 0.14.30: ChunkedState::BodyLf (jump table 0x6162b0[7] -> 0x2e2ef8e)
+    #    at 0x2e2f00a executes `41 b4 01 80 fb 0a` (mov $0x1, %r12b [ChunkedState::Size]; cmp $0xa, %bl).
+    #    0.14.30 changed this line to ChunkedState::Start (discriminant 0).
+    jt_entry7 = struct.unpack('<i', node.read(0x6162B0 + 7 * 4, 4))[0]
+    need(0x6162B0 + jt_entry7 == 0x2E2EF8E, 'hyper ChunkedState::BodyLf jump table mismatch')
+    body_lf_bytes = node.read(0x2E2F00A, 6)
+    need(body_lf_bytes == b'\x41\xb4\x01\x80\xfb\x0a', f'hyper 0x2e2f00a bytes mismatch: {body_lf_bytes.hex()}')
+    exclusions['hyper'] = {'0.14.30': 'binary_witness:0x2e2f00a:ChunkedState::Size(1)_not_Start(0)'}
+    witnesses['hyper'] = {
+        'function_va': '0x2e2d6a0..0x2e2f89e',
+        'jump_table_va': '0x6162b0',
+        'body_lf_entry_va': '0x2e2ef8e',
+        'discriminator_va': '0x2e2f00a',
+        'bytes_hex': body_lf_bytes.hex(),
+        'meaning': 'mov $0x1, %r12b (ChunkedState::Size) on LF; 0.14.30 emits ChunkedState::Start (0)',
+    }
+
+    # 2. ark-bn254 0.5.0 vs 0.5.0-alpha.0: 65-byte ATE_LOOP_COUNT constant at 0x9426b0.
+    ate_bytes = node.read(0x9426B0, len(ARK_BN254_050_ATE_LOOP))
+    need(ate_bytes == ARK_BN254_050_ATE_LOOP, 'ark-bn254 0.5.0 ATE_LOOP_COUNT mismatch at 0x9426b0')
+    need(ARK_BN254_ALPHA_ATE_LOOP not in node.data, 'unexpected ark-bn254 0.5.0-alpha.0 ATE_LOOP_COUNT found')
+    exclusions['ark-bn254'] = {'0.5.0-alpha.0': 'binary_witness:0x9426b0:ATE_LOOP_COUNT_0.5.0'}
+    witnesses['ark-bn254'] = {
+        'rodata_va': '0x9426b0',
+        'length': len(ARK_BN254_050_ATE_LOOP),
+        'sha256': sha(ate_bytes),
+        'meaning': '65-byte ATE_LOOP_COUNT array matches 0.5.0 and differs from 0.5.0-alpha.0',
+    }
+
+    # 3. itoa 1.0.11 vs 1.0.7..1.0.9, 1.0.14, 1.0.17:
+    #    - 200-byte DEC_DIGITS_LUT at 0x45b871 (removed in 1.0.17)
+    #    - 0x1704c99: cmp $0xb, %rax; ja 0x1704cb2 (I32_MAX_LEN=11) -> LEA 0x640bf88 (itoa/src/lib.rs:215:1)
+    #    - 0x243c021: cmp $0xa, %rax; ja 0x243c037 (U32_MAX_LEN=10) -> LEA 0x642fb58 (itoa/src/lib.rs:215:1)
+    #    Only 1.0.11 places impl_Integer!(i8..u32 as u32) at line 215 (1.0.7..1.0.9 at line 205; 1.0.14/1.0.17 have non-code at line 224).
+    lut_bytes = node.read(0x45B871, len(ITOA_DEC_DIGITS_LUT))
+    need(lut_bytes == ITOA_DEC_DIGITS_LUT, 'itoa DEC_DIGITS_LUT mismatch at 0x45b871')
+    i32_chk = node.read(0x1704C99, 6)
+    need(i32_chk == b'\x48\x83\xf8\x0b\x77\x13', f'itoa i32 check mismatch at 0x1704c99: {i32_chk.hex()}')
+    i32_lea = node.read(0x1704CB2, 7)
+    need(i32_lea[:3] == b'\x48\x8d\x3d' and 0x1704CB2 + 7 + struct.unpack('<i', i32_lea[3:])[0] == 0x640BF88,
+         'itoa 0x1704cb2 LEA target mismatch')
+    u32_chk = node.read(0x243C021, 6)
+    need(u32_chk == b'\x48\x83\xf8\x0a\x77\x10', f'itoa u32 check mismatch at 0x243c021: {u32_chk.hex()}')
+    u32_lea = node.read(0x243C037, 7)
+    need(u32_lea[:3] == b'\x48\x8d\x3d' and 0x243C037 + 7 + struct.unpack('<i', u32_lea[3:])[0] == 0x642FB58,
+         'itoa 0x243c037 LEA target mismatch')
+    # Verify both 0x640bf88 and 0x642fb58 encode line 215, col 1
+    need(struct.unpack('<II', node.read(0x640BF88 + 16, 8)) == (215, 1), '0x640bf88 not line 215:1')
+    need(struct.unpack('<II', node.read(0x642FB58 + 16, 8)) == (215, 1), '0x642fb58 not line 215:1')
+    exclusions['itoa'] = {
+        v: 'binary_witness:0x1704c99,0x243c021,0x45b871:u32/i32_impl_Integer_at_line_215_and_DEC_DIGITS_LUT'
+        for v in ('1.0.7', '1.0.8', '1.0.9', '1.0.14', '1.0.17')
+    }
+    witnesses['itoa'] = {
+        'dec_digits_lut_va': '0x45b871',
+        'i32_max_len_11_va': '0x1704c99',
+        'i32_loc_va': '0x640bf88',
+        'u32_max_len_10_va': '0x243c021',
+        'u32_loc_va': '0x642fb58',
+        'meaning': 'I32_MAX_LEN(11) and U32_MAX_LEN(10) panic paths point to src/lib.rs:215:1 (1.0.11 only) and 200-byte DEC_DIGITS_LUT is present (removed in 1.0.17)',
+    }
+
+    # 4. serde_json 1.0.149 excluded by MapAccess::next_key_seed at 0x158f530..0x158f693:
+    #    1.0.150+ added direct checks for `"` (0x22) and `}` (0x7d) returning ErrorCode::ExpectedSomeValue (0x15)
+    #    and KeyMustBeAString (0x11) at 0x158f635..0x158f67a.
+    sj_quote = node.read(0x158F635, 6)
+    sj_brace = node.read(0x158F64C, 6)
+    sj_err_brace = node.read(0x158F652, 9)
+    sj_err_key = node.read(0x158F673, 9)
+    need(sj_quote == b'\x49\x83\xf9\x22\x75\x0e', f'serde_json quote check mismatch: {sj_quote.hex()}')
+    need(sj_brace == b'\x41\x83\xf9\x7d\x75\x21', f'serde_json brace check mismatch: {sj_brace.hex()}')
+    need(sj_err_brace == b'\x48\xc7\x44\x24\x08\x15\x00\x00\x00', 'serde_json ExpectedSomeValue(0x15) mismatch')
+    need(sj_err_key == b'\x48\xc7\x44\x24\x08\x11\x00\x00\x00', 'serde_json KeyMustBeAString(0x11) mismatch')
+    exclusions['serde_json'] = {'1.0.149': 'binary_witness:0x158f635,0x158f64c:next_key_seed_1.0.150+_quote_brace_check'}
+    witnesses['serde_json'] = {
+        'function_va': '0x158f530..0x158f693',
+        'quote_check_va': '0x158f635',
+        'brace_check_va': '0x158f64c',
+        'meaning': 'MapAccess::next_key_seed checks b\'"\' (0x22) and b\'}\' (0x7d) with ErrorCode 0x15/0x11 introduced in 1.0.150',
+    }
+
+    # 5. num_cpus 1.13.0/1.13.1 excluded by cgroups v2 strings (added in 1.14.0) and compiled FDEs 0x5ba9c20/0x5ba9ca0.
+    need(node.read(0x93EE1F, 7) == b'cpu.max', 'num_cpus cpu.max string mismatch at 0x93ee1f')
+    need(node.read(0x94A00B, 18) == b'cgroup.controllers', 'num_cpus cgroup.controllers string mismatch at 0x94a00b')
+    exclusions['num_cpus'] = {
+        '1.13.0': 'binary_witness:0x93ee1f,0x94a00b:cgroups_v2_added_in_1.14.0',
+        '1.13.1': 'binary_witness:0x93ee1f,0x94a00b:cgroups_v2_added_in_1.14.0',
+    }
+    witnesses['num_cpus'] = {
+        'cpu_max_va': '0x93ee1f',
+        'cgroup_controllers_va': '0x94a00b',
+        'matched_fdes': ['0x5ba9c20', '0x5ba9ca0', '0x5ba9dc0'],
+        'meaning': 'cgroups v2 support (cpu.max / cgroup.controllers) and compiled FDEs 0x5ba9c20/0x5ba9ca0 appear in 1.14.0..1.17.0, absent in 1.13.0/1.13.1',
+    }
+
+    # 6. bzip2-sys 0.1.3..0.1.7 bundle bzip2 1.0.6, excluded by #115's 17,677-byte raw-equal bzip2 1.0.8 BZ2_decompress at 0x6318940.
+    bz2_sha = '85e1ad3f72288a4e72063e10bb2f55bc4b4cd039f80c881163df9a70fa0b2c3f'
+    bz2_bytes = node.read(0x6318940, 17677)
+    need(sha(bz2_bytes) == bz2_sha, 'bzip2 1.0.8 BZ2_decompress digest mismatch at 0x6318940')
+    bzip_linked = ROOT / 'research/work-items/RE-002-node115-bzip2-block-decoder-link/linked-code.bin'
+    need(bzip_linked.is_file() and sha(bzip_linked.read_bytes()[:17677]) == bz2_sha, 'bzip2 1.0.8 linked-code.bin mismatch')
+    exclusions['bzip2-sys'] = {
+        v: 'binary_witness:0x6318940:bzip2_1.0.8_BZ2_decompress_not_1.0.6'
+        for v in ('0.1.3', '0.1.4', '0.1.5', '0.1.6', '0.1.7')
+    }
+    witnesses['bzip2-sys'] = {
+        'native_packet': 'research/work-items/RE-002-node115-bzip2-block-decoder-link/linked-comparison.json',
+        'decompress_va': '0x6318940..0x631ce4d',
+        'body_sha256': bz2_sha,
+        'meaning': '17,677-byte raw-equal bzip2 1.0.8 BZ2_decompress excludes 0.1.3..0.1.7 (which bundle bzip2 1.0.6)',
+    }
+
+    # 7. idna_adapter 1.1.0 vs 1.2.0: 1.1.0 depends on unicode-normalization, 1.2.0 depends on icu_normalizer (present in #115).
+    need('icu_normalizer' in found_positions and len(found_positions['icu_normalizer']) == 6,
+         'icu_normalizer Locations missing')
+    exclusions['idna_adapter'] = {
+        '1.1.0': 'dependency_presence:icu_normalizer_present_in_#115_only_used_by_idna_adapter_1.2.0'
+    }
+    witnesses['idna_adapter'] = {
+        'icu_normalizer_positions': len(found_positions['icu_normalizer']),
+        'meaning': 'idna_adapter 1.1.0 uses unicode-normalization; only 1.2.0 depends on icu_normalizer (6 Locations in #115)',
+    }
+
+    return exclusions, witnesses
+
+
+def propagate_requirements(cands, requirements, single_dir_crates, dir_label):
+    """Fixed-point dependency propagation over verified sparse-index requirements."""
+    refused = {d: {} for d in cands}
+
+    # Multi-directory sibling exclusion: unversioned dir cannot equal a sibling versioned dir's label.
+    by_crate = {}
+    for d in cands:
+        m = VERSION_RE.fullmatch(d)
+        c = m[1] if m else d
+        by_crate.setdefault(c, []).append(d)
+    for c, dirs in by_crate.items():
+        if len(dirs) > 1:
+            labels = {dir_label[d] for d in dirs if dir_label[d] is not None}
+            for d in dirs:
+                if dir_label[d] is None:
+                    for v in list(cands[d]):
+                        if v in labels:
+                            cands[d].remove(v)
+                            refused[d].setdefault(v, []).append(f'sibling_label:{c}-{v}')
+
+    changed = True
+    while changed:
+        changed = False
+        for req in requirements:
+            kind = req['kind']
+            parent = req['parent']
+            child = req['crate']
+            p_reqs = req['releases']
+            if kind in ('required_by_parent', 'optional_present_in_graph', 'required_by_evidenced_feature'):
+                active_p = [pv for pv in cands.get(parent, ()) if pv in p_reqs]
+                if not active_p or child not in cands:
+                    continue
+                for cv in list(cands[child]):
+                    if not any(matches_req(cv, p_reqs[pv]) for pv in active_p):
+                        cands[child].remove(cv)
+                        refused[child].setdefault(cv, []).append(parent)
+                        changed = True
+            elif kind in ('parent_filtered_by_child', 'parent_filtered_by_transitive_revm'):
+                child_pool = cands.get(child, set())
+                if not child_pool or parent not in cands:
+                    continue
+                for pv in list(cands[parent]):
+                    if pv in p_reqs and not any(matches_req(cv, p_reqs[pv]) for cv in child_pool):
+                        cands[parent].remove(pv)
+                        refused[parent].setdefault(pv, []).append(child)
+                        changed = True
+    return refused
 
 
 def derive(imported, serde):
     scores = json.loads((HERE / 'published.json').read_bytes())
     need(scores['target_sha256'] == TARGET, 'published target')
+    need(scores.get('schema_version') == 2 and scores.get('total_crates_scored') == 131, 'published schema v2')
     node = scan.Node()
     need(sha(node.data) == TARGET, 'target digest')
     found = versions.positions(node)
     examples = descriptor_examples(node)
     roots = source_roots()
     serde_excluded = {r['crate']: r['excluded'] for r in serde_exclusions(serde)}
-    rows = []
+    bin_excl, bin_witnesses = verify_binary_refinements(node, found)
+
+    # First pass: compute raw per-directory candidate sets from replayed + published (exhaustive!)
+    dir_meta = {}
+    cands = {}
+    dir_label = {}
+    single_dir_crates = {}
+    crate_dirs = {}
+    for name in sorted(found):
+        m = VERSION_RE.fullmatch(name)
+        crate, label = (m[1], m[2]) if m else (name, None)
+        dir_label[name] = label
+        crate_dirs.setdefault(crate, []).append(name)
+    for crate, dirs in crate_dirs.items():
+        if len(dirs) == 1 and dir_label[dirs[0]] is None:
+            single_dir_crates[crate] = dirs[0]
+
     for name in sorted(found):
         pos = sorted(found[name])
         m = VERSION_RE.fullmatch(name)
@@ -141,21 +477,36 @@ def derive(imported, serde):
         imp = imported['directories'][name]
         need(imp['positions'] == len(pos), f'imported position count differs: {name}')
         imp_fits = set(imp['releases'])
-        # A release the import names as fitting that fails here means different sources.
         contradictions = sorted(v for v in imp_fits if v in tested and v not in fits)
-        pub = scores['crates'].get(name, {'positions': len(pos), 'releases': {}, 'fits': []})
+        pub = scores['crates'][name]
         need(pub['positions'] == len(pos), f'published position count differs: {name}')
-        for ver in set(tested) & set(pub['releases']):
-            need(tested[ver]['agreeing'] == pub['releases'][ver]['agreeing'], f'archive and vendored copy differ: {name}')
-        need(pub['fits'] == [v for v, x in sorted(pub['releases'].items(), key=lambda kv: semver_key(kv[0]))
-                             if x['agreeing'] == len(pos)], f'published fits differ from the scores: {name}')
-        candidates = fits | imp_fits | set(pub['fits'])
-        refused = dependency_exclusions(name, candidates, scores['requirements'])
-        excluded = sorted(set(serde_excluded.get(crate, [])) | set(refused))
-        final = candidates - set(excluded) - set(contradictions)
+        pub_fits = set(pub['fits'])
+        need(pub_fits == set(pub['fitting_releases'].keys()), f'published fits keys mismatch: {name}')
+        # Every replayed in-tree fit must also be a published fit (zero source-tree contradiction).
+        need(fits <= pub_fits, f'replayed fit missing from exhaustive published fits: {name} {fits - pub_fits}')
+        need(imp_fits <= pub_fits, f'imported fit missing from exhaustive published fits: {name} {imp_fits - pub_fits}')
+
+        cand = set(pub_fits)
+        cand -= set(serde_excluded.get(crate, ()))
+        cand -= set(bin_excl.get(name, {}).keys())
+        cand -= set(contradictions)
         if label is not None:
-            final &= {label}
-        final = sorted(final, key=semver_key)
+            cand &= {label}
+        cands[name] = cand
+        dir_meta[name] = (pos, crate, label, tested, fits, sources_disagree, imp, imp_fits, contradictions, pub)
+
+    refused_map = propagate_requirements(cands, scores['requirements'], single_dir_crates, dir_label)
+
+    rows = []
+    ev_feats_all = scores.get('evidenced_features', {})
+    for name in sorted(found):
+        pos, crate, label, tested, fits, sources_disagree, imp, imp_fits, contradictions, pub = dir_meta[name]
+        refused = refused_map[name]
+        excluded = sorted(
+            set(serde_excluded.get(crate, ())) | set(bin_excl.get(name, {}).keys()) | set(refused.keys()),
+            key=semver_key,
+        )
+        final = sorted(cands[name], key=semver_key)
         status = 'exact' if len(final) == 1 else 'range' if final else 'unknown'
         basis = []
         if fits:
@@ -168,38 +519,128 @@ def derive(imported, serde):
             basis.append('directory_label')
         if serde_excluded.get(crate):
             basis.append('refinement_exclusion')
+        if bin_excl.get(name):
+            basis.append('binary_code_or_data_witness')
         if refused:
             basis.append('dependency_requirement')
+
+        fe = ev_feats_all.get(name, {'evidenced': [], 'witnesses': {}, 'declared_count': 0})
+        range_info = None
+        if status == 'range':
+            need(name in RANGE_EXPLANATIONS, f'missing range explanation for {name}')
+            rkind, rwhy = RANGE_EXPLANATIONS[name]
+            range_info = {'classification': rkind, 'reason': rwhy}
+
+        # Attach archive SHA-256 and VCS git SHA-1 for every surviving candidate version
+        prov = {
+            v: {
+                'archive_sha256': pub['fitting_releases'][v]['sha256'],
+                'vcs_sha1': pub['fitting_releases'][v]['vcs_sha1'],
+            }
+            for v in final
+            if v in pub['fitting_releases']
+        }
+
         rows.append({
-            'directory': name, 'crate': crate, 'status': status, 'versions': final,
-            'evidence': {'positions': len(pos), 'descriptors': examples[name]['count'],
-                         'positions_sha256': sha(json.dumps(pos).encode()),
-                         'example': examples[name]['example']},
-            'replayed': {'tested': {v: tested[v] for v in sorted(tested, key=semver_key)},
-                         'fits': sorted(fits, key=semver_key), 'sources_disagree': sources_disagree},
-            'imported': {'fits': sorted(imp_fits, key=semver_key), 'status': imp['status'],
-                         'failing_sample': dict(sorted(imp['best_other'].items(), key=lambda kv: semver_key(kv[0]))),
-                         'contradicted_here': contradictions},
-            'published': {'tested': len(pub['releases']), 'fits': pub['fits']},
+            'directory': name,
+            'crate': crate,
+            'status': status,
+            'versions': final,
+            'version_provenance': prov,
+            'evidence': {
+                'positions': len(pos),
+                'descriptors': examples[name]['count'],
+                'positions_sha256': sha(json.dumps(pos).encode()),
+                'example': examples[name]['example'],
+                'binary_witness': bin_witnesses.get(name),
+            },
+            'replayed': {
+                'tested': {v: tested[v] for v in sorted(tested, key=semver_key)},
+                'fits': sorted(fits, key=semver_key),
+                'sources_disagree': sources_disagree,
+            },
+            'imported': {
+                'fits': sorted(imp_fits, key=semver_key),
+                'status': imp['status'],
+                'failing_sample': dict(sorted(imp['best_other'].items(), key=lambda kv: semver_key(kv[0]))),
+                'contradicted_here': contradictions,
+            },
+            'published': {
+                'index_sha256': pub['index_sha256'],
+                'tested': pub['releases_tested'],
+                'fits': pub['fits'],
+            },
             'refused_by': {v: refused[v] for v in sorted(refused, key=semver_key)},
-            'label': label, 'refinement_excluded': excluded, 'basis': basis,
-            'features': 'unrecovered',
+            'binary_excluded': dict(sorted(bin_excl.get(name, {}).items(), key=lambda kv: semver_key(kv[0]))),
+            'label': label,
+            'refinement_excluded': excluded,
+            'basis': basis,
+            'features': {
+                'evidenced': fe['evidenced'],
+                'witnesses': fe['witnesses'],
+                'declared_count': fe['declared_count'],
+                'closure': 'unrecovered',
+            },
+            'range_resolution': range_info,
             'strength': 'weak' if len(pos) < 4 else 'positions',
         })
-    summary = {s: sum(r['status'] == s for r in rows) for s in ('exact', 'range', 'unknown')}
-    return {'task': 'RE-002', 'issue': 11387, 'target_sha256': TARGET,
-            'rule': 'a release fits when a token starts at every (file, line, column) of the directory\'s '
-                    'Location descriptors (RE-002-node115-data-objects/versions.py token_starts), counting a '
-                    'tab as one column or as four (published.py fits_line)',
-            'inputs': {str((HERE / 'published.json').relative_to(ROOT)): sha((HERE / 'published.json').read_bytes()),
-                       IMPORTED[0]: sha(pinned(*IMPORTED)), SERDE[0]: sha(pinned(*SERDE))},
-            'summary': summary, 'directories': len(rows), 'rows': rows}
+
+    summary = {
+        'exact': sum(r['status'] == 'exact' for r in rows),
+        'range': sum(r['status'] == 'range' for r in rows),
+        'range_proven_indistinguishable': sum(
+            r['status'] == 'range' and r['range_resolution']['classification'] == 'proven_indistinguishable_on_linux_x86_64'
+            for r in rows
+        ),
+        'range_open_code_diff': sum(
+            r['status'] == 'range' and r['range_resolution']['classification'] == 'open_code_diff'
+            for r in rows
+        ),
+        'unknown': sum(r['status'] == 'unknown' for r in rows),
+        'with_evidenced_features': sum(bool(r['features']['evidenced']) for r in rows),
+        'total_published_releases_scored': scores['total_releases_scored'],
+    }
+    return {
+        'task': 'RE-002',
+        'issue': 11387,
+        'schema_version': 2,
+        'target_sha256': TARGET,
+        'rule': 'a release fits when a token starts at every (file, line, column) of the directory\'s '
+                'Location descriptors (RE-002-node115-data-objects/versions.py token_starts), counting a '
+                'tab as one column or as four (published.py fits_line); scored exhaustively across all '
+                'crates.io releases (7,269 total) and narrowed by offline-verified binary code/data '
+                'witnesses and sparse-index dependency requirements',
+        'private_forks_separation': {
+            'hyper_public_vendor': {
+                'directory': 'z_vendor/hyper',
+                'version': '0.14.29',
+                'location_positions': len(found['hyper']),
+                'decode_fde_va': '0x2e2d6a0..0x2e2f89e',
+                'decode_bytes': 8702,
+                'discriminator_va': '0x2e2f00a',
+            },
+            'hyper_private_fork': {
+                'directory': 'z_forks/hyper-fork',
+                'upstream_base': '0.14.16',
+                'decode_fde_vas': ['0x15c3480..0x15c5389', '0x16c83f0..0x16ca2f9', '0x2e2b790..0x2e2d699'],
+                'decode_bytes': 7945,
+                'note': 'Kept strictly separate from the 131 z_vendor public dependency rows; tracked under #11388',
+            },
+        },
+        'inputs': {
+            str((HERE / 'published.json').relative_to(ROOT)): sha((HERE / 'published.json').read_bytes()),
+            IMPORTED[0]: sha(pinned(*IMPORTED)),
+            SERDE[0]: sha(pinned(*SERDE)),
+        },
+        'summary': summary,
+        'directories': len(rows),
+        'rows': rows,
+    }
 
 
 def descriptor_examples(node):
     """Lowest descriptor VA per directory, re-read independently of versions.positions."""
     import partition
-    import struct
     part = partition.Partition(node, {'refs': [], 'tables': [], 'funcs': []})
     rel, out = node.relocations(), {}
     lo, hi = part.spans['.data.rel.ro']
@@ -223,7 +664,7 @@ def serde_exclusions(records):
     data = json.loads(records)
     need(data['target_sha256'] == TARGET, 'serde packet target')
     out = [v for v, f in data['fits']['serde_core'].items() if not f['fits_all']]
-    for v in out:  # serde_core X pins serde_derive =X, and serde X pins serde_core =X
+    for v in out:
         need(data['lockstep_pins'][f'serde_core {v}']['serde_derive'] == '=' + v, 'lockstep pin')
     need(out == ['1.0.230'], 'serde packet exclusions changed')
     return [{'crate': c, 'excluded': out} for c in ('serde', 'serde_core', 'serde_derive')]
@@ -233,38 +674,52 @@ def validate(t):
     need(t['target_sha256'] == TARGET, 'table target')
     rows = t['rows']
     need(len(rows) == 131 and len({r['directory'] for r in rows}) == 131, '131-directory universe')
+    need('hyper_public_vendor' in t.get('private_forks_separation', {})
+         and 'hyper_private_fork' in t.get('private_forks_separation', {}),
+         'hyper fork separation missing')
     for r in rows:
         need(r['status'] == {0: 'unknown', 1: 'exact'}.get(len(r['versions']), 'range'), 'status/version count')
         need(r['label'] is None or r['versions'] in ([], [r['label']]), 'label violated: ' + r['directory'])
-        need(not set(r['versions']) & set(r['refinement_excluded']), 'excluded release kept')
+        need(not set(r['versions']) & set(r['refinement_excluded']), 'excluded release kept: ' + r['directory'])
         need(not set(r['versions']) & set(r['imported']['contradicted_here']), 'contradicted release kept')
+        need(r['published']['tested'] > 0, 'untested crate in exhaustive published set: ' + r['directory'])
         rescored = set(r['replayed']['fits']) | set(r['published']['fits'])
-        allowed = rescored | set(r['imported']['fits'])
-        need(set(r['versions']) <= allowed, 'release without location fit: ' + r['directory'])
+        need(set(r['versions']) <= rescored, 'release without published location fit: ' + r['directory'])
         failed = {v for v, x in r['replayed']['tested'].items() if x['agreeing'] != r['evidence']['positions']}
-        # The import counted a tab as one column only, so a fit found here overrides its miss.
         need(not set(r['versions']) & (failed | set(r['imported']['failing_sample']) - rescored),
-             'failing release kept')
+             'failing release kept: ' + r['directory'])
         for v in r['replayed']['fits']:
             need(r['replayed']['tested'][v]['agreeing'] == r['evidence']['positions'], 'partial fit promoted')
-        need(r['features'] == 'unrecovered', 'feature closure overclaim')
+        need(isinstance(r['features'], dict) and r['features'].get('closure') == 'unrecovered',
+             'feature closure overclaim: ' + r['directory'])
+        if r['status'] == 'range':
+            need(isinstance(r.get('range_resolution'), dict)
+                 and r['range_resolution'].get('classification') in (
+                     'proven_indistinguishable_on_linux_x86_64', 'open_code_diff')
+                 and bool(r['range_resolution'].get('reason')),
+                 'missing range resolution reason: ' + r['directory'])
+        else:
+            need(r.get('range_resolution') is None, 'unexpected range_resolution on non-range row')
 
 
 def controls(t):
     def row(d, name):
         return next(r for r in d['rows'] if r['directory'] == name)
+
     mutations = [
         ('drop directory', lambda d: d['rows'].pop()),
         ('wrong target', lambda d: d.update(target_sha256='0' * 64)),
-        ('serde 1.0.230 kept', lambda d: row(d, 'serde_core').update(versions=['1.0.228', '1.0.229', '1.0.230'],
-                                                                     status='range')),
+        ('serde 1.0.230 kept', lambda d: row(d, 'serde_core').update(versions=['1.0.227', '1.0.228', '1.0.229', '1.0.230'], status='range')),
         ('label override', lambda d: row(d, 'hashbrown-0.15.2').update(versions=['0.15.3'])),
         ('unfit release promoted', lambda d: row(d, 'alloy-consensus').update(versions=['1.7.3'], status='exact')),
         ('release refused by a parent kept', lambda d: row(d, 'alloy-eips').update(versions=['2.1.1'], status='exact')),
-        ('feature overclaim', lambda d: d['rows'][0].update(features=['default'])),
+        ('feature closure overclaim', lambda d: d['rows'][0]['features'].update(closure='complete')),
         ('replay-failing release kept', lambda d: row(d, 'memchr').update(versions=['2.8.2', '2.8.3'], status='range')),
-        ('import-failing release kept', lambda d: row(d, 'keccak-asm').update(versions=['0.1.6', '0.1.9'],
-                                                                             status='range')),
+        ('import-failing release kept', lambda d: row(d, 'keccak-asm').update(versions=['0.1.6', '0.1.9'], status='range')),
+        ('hyper 0.14.30 kept despite binary witness', lambda d: row(d, 'hyper').update(versions=['0.14.29', '0.14.30'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
+        ('ark-bn254 0.5.0-alpha.0 kept despite binary witness', lambda d: row(d, 'ark-bn254').update(versions=['0.5.0-alpha.0', '0.5.0'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
+        ('itoa 1.0.17 kept despite binary witness', lambda d: row(d, 'itoa').update(versions=['1.0.11', '1.0.17'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
+        ('range row missing resolution reason', lambda d: row(d, 'tokio').update(range_resolution=None)),
     ]
     for label, mutate in mutations:
         d = copy.deepcopy(t)
@@ -275,7 +730,8 @@ def controls(t):
             print('REJECTED', label)
         else:
             raise ValueError('control accepted: ' + label)
-    # Moving every position one column right must stop the fitting release from fitting.
+
+    # Shifted-column controls
     node = scan.Node()
     pos = sorted(versions.positions(node)['memchr'])
     src = next(d for d in source_roots()['memchr']['2.8.2'])
@@ -283,7 +739,7 @@ def controls(t):
     shifted = [(f, line, col + 1) for f, line, col in pos]
     need(versions.score(src, shifted, {}) < len(pos), 'shifted positions still fit')
     print('REJECTED memchr 2.8.2 with every column shifted by one')
-    # The same for a tab-indented crate, whose rule accepts two columns per line.
+
     pos = sorted(versions.positions(node)['impl-serde'])
     lines = published.directory_lines(source_roots()['impl-serde']['0.4.0'][0])
     need(published.agreeing(lines, pos, published.fits_line) == len(pos), 'impl-serde 0.4.0 control fit')
@@ -291,6 +747,26 @@ def controls(t):
     shifted = [(f, line, col + 1) for f, line, col in pos]
     need(published.agreeing(lines, shifted, published.fits_line) < len(pos), 'shifted tabbed positions still fit')
     print('REJECTED impl-serde 0.4.0 with every column shifted by one')
+
+    # Binary witness corruption control: flip byte at 0x2e2f00c (ChunkedState::Size 1 -> Start 0) in memory
+    class FakeNode:
+        def __init__(self, real, flip_va, new_byte):
+            self._real = real
+            self._flip_va = flip_va
+            self._new_byte = new_byte
+            self.data = real.data
+        def read(self, va, n):
+            b = bytearray(self._real.read(va, n))
+            if va <= self._flip_va < va + n:
+                b[self._flip_va - va] = self._new_byte
+            return bytes(b)
+
+    try:
+        verify_binary_refinements(FakeNode(node, 0x2E2F00C, 0x00), versions.positions(node))
+    except ValueError:
+        print('REJECTED hyper 0x2e2f00c flipped from ChunkedState::Size(1) to Start(0)')
+    else:
+        raise ValueError('control accepted: flipped hyper 0x2e2f00c')
 
 
 def main():
