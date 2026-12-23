@@ -1148,10 +1148,23 @@ impl NodeEngine {
         let subs = self.ledgers.sub_accounts.addresses_of(user);
         let today = crate::fee_tiers::day(self.exchange_time_ms());
         let mut fees = tiers.user_fees(trading.base_rates(), user, &subs, today)?;
+        fees.staking_link = self.staking_link(user);
         fees.active_referral_discount = self.ledgers.referral_links.active_discount(
             user, &self.ledgers.referrals, tiers.referral_discount,
         );
         Ok(fees.json())
+    }
+
+    /// The exchange relationship read by `userFees` at +0x4c10 in the recording layout.
+    pub fn staking_link(&self, user: &[u8; 20]) -> Option<crate::user_fees::StakingLink> {
+        use crate::user_fees::StakingLink;
+        let row = self.ledgers.staking_links.get(user)?;
+        match row.tag {
+            0 => Some(StakingLink::Requested { staking_user: row.peer }),
+            1 => Some(StakingLink::TradingUser { staking_user: row.peer }),
+            2 => Some(StakingLink::StakingUser { trading_user: row.peer }),
+            _ => None,
+        }
     }
 
     pub fn display_name(&self, user: &[u8; 20]) -> Option<&str> {
@@ -3103,6 +3116,65 @@ mod evm_kv_atomicity_tests {
                 Ok(())
             }
         }
+    }
+
+    #[test]
+    fn link_staking_user_commits_both_sides_and_their_fee_replies_together() {
+        use crate::trades::{TradeTerms, Trading};
+        use action_wire::eip712::ChainSelector;
+        use action_wire::user::{ContainerMode, DataMode, SignedAction, UserAction, UserSignedAction};
+        use node115_base::bucket_guard::BucketGuard;
+        use node115_staking::link_staking_state::Link;
+
+        let dir = std::env::temp_dir().join(format!("hl-link-{}-{}", std::process::id(),
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        std::fs::create_dir(&dir).unwrap();
+        let open = || NodeEngine::open_or_restore(ChainName::Testnet, &dir).unwrap();
+        let mut engine = open();
+        let trader = [0x77; 20];
+        let nonce = 1_735_689_601_234;
+        let action = UserAction::LinkStakingUser { user: trader, is_finalize: true, nonce };
+        let chain = ChainSelector::Testnet;
+        let mut signature_chain_id_le = [0; 32];
+        signature_chain_id_le[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
+        let body = UserSignedAction { signature_chain_id_le, chain, action }
+            .encode(ContainerMode::Map, DataMode::Binary).unwrap();
+        let mut signature = [1; 65];
+        signature[64] = 27;
+        let signed = SignedAction { signature, vault_address: None, action: &body, is_frontend: false,
+            nonce, expires_after: None };
+        let peer = signed.recover_named_signer(chain, &node115_consensus::verification_primitives().curve).unwrap();
+        let block = || NodeBlock { height: 1, round: 1, proposer_id: 0,
+            tx_payload: block_actions::encode_payload(nonce, &[signed]).unwrap(), evm_kvs_writes: vec![] };
+        // Seed only the pending request. Finalization never reads a stake row.
+        engine.ledgers.staking_links.insert(trader, Link { tag: 0, peer });
+        let terms = TradeTerms { fee_rates: [0.0; 2], quote_price: 1.0, fee_shares: vec![],
+            fee_remainder: [9; 20], max_withdraw_leverage: 10 };
+        let mut trading = Trading::new(terms, BucketGuard::new(1_000), BucketGuard::new(0));
+        trading.fee_tiers = Some(crate::fee_tiers::FeeTiers::default());
+        engine.ledgers.perps.trading = Some(trading);
+        engine.refresh_state_root();
+        let link = |e: &NodeEngine, user| {
+            let json = e.user_fees_json(&user).unwrap();
+            serde_json::from_str::<serde_json::Value>(&json).unwrap()["stakingLink"].clone()
+        };
+        let before = engine.ledgers.encode();
+        let store = engine.evm_kv_store.replace(Box::new(ToggleFailStore { fail: Arc::new(AtomicBool::new(true)) }));
+        assert!(engine.apply_block(block()).is_err());
+        assert_eq!(engine.ledgers.encode(), before);
+        assert_eq!(link(&engine, trader), serde_json::json!({"type":"requested", "stakingUser":format_hex_20(&peer)}));
+        assert!(link(&engine, peer).is_null());
+        engine.evm_kv_store = store;
+        let root = engine.apply_block(block()).unwrap();
+        assert_eq!(engine.last_action_results(), [ActionResult::Applied]);
+        engine.persist_checkpoint().unwrap();
+        drop(engine);
+        let restored = open();
+        assert_eq!(restored.abci_state_root(), root);
+        assert_eq!(link(&restored, trader), serde_json::json!({"type":"tradingUser", "stakingUser":format_hex_20(&peer)}));
+        assert_eq!(link(&restored, peer), serde_json::json!({"type":"stakingUser", "tradingUser":format_hex_20(&trader)}));
+        drop(restored);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

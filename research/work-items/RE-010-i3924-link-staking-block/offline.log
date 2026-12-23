@@ -1,0 +1,102 @@
+RE-010 #3924 linkStakingUser in local blocks
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Offline output. Local paths, dependency warnings and unrelated test names omitted.
+
+Initial base b64a2e31a2fb083f504508d2bfbb196827d1177d with the signed request test only
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test block_actions link_staking_user
+running 1 test
+test link_staking_user_checks_presence_and_charges_the_nonce_even_on_rejection has been running for over 60 seconds
+test link_staking_user_checks_presence_and_charges_the_nonce_even_on_rejection ... FAILED
+
+failures:
+
+---- link_staking_user_checks_presence_and_charges_the_nonce_even_on_rejection stdout ----
+
+thread 'link_staking_user_checks_presence_and_charges_the_nonce_even_on_rejection' (3712775) panicked at tests/block_actions.rs:115:59:
+called `Result::unwrap()` on an `Err` value: BlockActions("action 0: linkStakingUser is not implemented")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    link_staking_user_checks_presence_and_charges_the_nonce_even_on_rejection
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 485.34s
+
+error: test failed, to rerun pass `--test block_actions`
+
+Candidate based on 55174832dcdb6074f22ecd42843bfb4411464558
+
+$ python3 -B research/work-items/RE-010-i3924-link-staking-block/verify.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2bdab7c -> 0x2c1d070
+0x2bdc014 -> 0x2cf8e00
+0x2c1d52e -> 0x2c78640
+0x2cf8eca -> 0x2c78640
+0x54a3dbc -> 0x54f56c0
+0x55f9f10 -> 0x58c07d0
+0x54f5eff -> 0x5611bd0
+0x58c089a -> 0x5611bd0
+0x54a334c -> 0x552bfd0
+0x55fafe0 -> 0x58c06e0
+0x552c80f -> 0x5611a20
+0x58c07aa -> 0x5611a20
+daily tag None key suffixes [17] level 1.0
+daily tag 0 key suffixes [17] level 1.0
+daily tag 1 key suffixes [18] level 7.0
+daily tag 2 key suffixes [] level 0.0
+userFees 0 {'type': 'requested', 'stakingUser': '0x0102030405060708090a0b0c0d0e0f101112134d'}
+userFees 1 {'type': 'tradingUser', 'stakingUser': '0x0102030405060708090a0b0c0d0e0f101112134d'}
+userFees 2 {'type': 'stakingUser', 'tradingUser': '0x0102030405060708090a0b0c0d0e0f101112134d'}
+userFees 3 None
+150 cases x 6 paths x 2 heads
+28 -
+20 Cannot link a staking user to itself
+5 Staking user already has a link established
+60 Staking user has no staked HYPE
+12 Trading user already has a link established
+25 Trading user must request before staking user
+detected 0x469fe1f 00->02
+detected 0x469fbeb 6f->6e
+detected 0x46a025d 01->00
+detected 0x46a02a0 02->01
+detected 0x2c7877b 6f->6e
+
+$ python3 -m unittest tests.test_link_staking_action_decode_115 tests.test_link_staking_path_115 tests.test_cloid_tracker_restore_115
+............................................
+----------------------------------------------------------------------
+Ran 44 tests in 10.839s
+
+OK
+usage: python3 -m unittest [-h] [--binary BINARY] [--out OUT]
+
+options:
+  -h, --help       show this help message and exit
+  --binary BINARY
+  --out OUT
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-link-staking-state/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test ordering_and_same_key_finalize ... ok
+test request_gates_and_finalize ... ok
+test selected_state_cross_product ... ok
+test independent_list_reference_sequences ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --test handler_admission --test replies
+test result: ok. 116 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- block_actions::tests trades::tests ledgers::tests fee_tiers::tests perp_ledger::tests delegation::tests user_fees::tests engine::evm_kv_atomicity_tests
+test block_actions::tests::link_staking::a_competing_request_does_not_replace_a_completed_link ... ok
+test block_actions::tests::link_staking::restore_refuses_corrupt_link_rows ... ok
+test block_actions::tests::link_staking::only_the_next_fee_selection_reassigns_the_stake ... ok
+test block_actions::tests::link_staking::request_and_finalize_match_the_six_entries ... ok
+test engine::evm_kv_atomicity_tests::link_staking_user_commits_both_sides_and_their_fee_replies_together ... ok
+test result: ok. 94 passed; 0 failed; 0 ignored; 0 measured; 192 filtered out; finished in 48.14s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test trades --test block_actions --test account_settings
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.73s
+test link_staking_user_checks_presence_and_charges_the_nonce_even_on_rejection ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.16s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.34s

@@ -6,7 +6,7 @@
 //! to select. Evidence: `research/work-items/RE-012-i11358-daily-fee-tiers`.
 //!
 //! The state has no records for what these parts of #115 read: trials of other
-//! fees, linked staking users, and deployers whose stake does not count for a
+//! fees and deployers whose stake does not count for a
 //! discount. There are no trades on spot books either.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -155,7 +155,7 @@ impl FeeTiers {
     ///   state that the fees of a fill read (`0x3c18260`); the discount is that of
     ///   the last stake row at or below it (`0x297b540`).
     /// - The caller fills the active referral discount from the linked user
-    ///   and fee-credit rows. Trials and staking links are absent here.
+    ///   and fee-credit rows, and the staking link from the current exchange.
     pub(crate) fn user_fees(
         &self,
         base: [f64; 4],

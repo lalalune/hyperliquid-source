@@ -148,6 +148,32 @@ impl markets::Visit {
     }
 }
 
+/// Node #115 request (0x2c78640) and finalization (0x469fe90).
+/// Both the dispatch state and a local block use the live balance index.
+pub fn apply_staking_link(
+    links: &mut BTreeMap<Address, node115_staking::link_staking_state::Link>,
+    balances: &BTreeMap<Address, u64>,
+    original: Address,
+    peer: Address,
+    mode: u8,
+) -> Result<(), node115_staking::link_staking_state::Error> {
+    use node115_staking::link_staking_state::{apply, Outcome, State};
+    let mut state = State {
+        links: std::mem::take(links),
+        ..Default::default()
+    };
+    // 0x2c78731 looks up just this key. A zero balance still counts.
+    if mode == 0 && balances.contains_key(&peer) {
+        state.staked.insert(peer);
+    }
+    let result = apply(&mut state, peer, original, mode);
+    *links = state.links;
+    match result {
+        Outcome::Accepted => Ok(()),
+        Outcome::Rejected(error) => Err(error),
+    }
+}
+
 impl AccountState {
     pub(crate) fn link_staking<R>(
         &mut self,
@@ -155,22 +181,15 @@ impl AccountState {
         peer: Address,
         mode: u8,
     ) -> Result<HandlerResult<R>, DispatchError> {
-        use node115_staking::link_staking_state::{apply, Outcome, State};
-        let mut state = State {
-            links: std::mem::take(&mut self.staking_links),
-            ..Default::default()
-        };
-        // 0x2c78731 searches exchange +0xfb0 (staking +0x228) by key.
-        // Presence suffices, even if the balance field is zero.
-        if mode == 0 && self.staking.user_balances.contains_key(&peer) {
-            state.staked.insert(peer);
-        }
-        let result = apply(&mut state, peer, original, mode);
-        self.staking_links = state.links;
-        match result {
-            Outcome::Accepted => Ok(HandlerResult::Success),
-            Outcome::Rejected(error) => Err(DispatchError::LinkStaking(error)),
-        }
+        apply_staking_link(
+            &mut self.staking_links,
+            &self.staking.user_balances,
+            original,
+            peer,
+            mode,
+        )
+        .map(|()| HandlerResult::Success)
+        .map_err(DispatchError::LinkStaking)
     }
 
     /// 0x3c3f420 either returns immediately or replaces the timestamp.

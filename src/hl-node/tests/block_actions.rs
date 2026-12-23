@@ -323,6 +323,44 @@ fn a_multi_sig_action_is_rejected() {
     assert_eq!(run(&mut engine, NOW, &[one, noop]), [ActionResult::Rejected(0x12b), ActionResult::Noop]);
 }
 
+#[test]
+fn link_staking_user_checks_presence_and_charges_the_nonce_even_on_rejection() {
+    let dir = Dir::new("link-staking-user");
+    let mut engine = dir.open();
+    let peer = [0x61; 20];
+    let encode = |nonce, is_finalize| {
+        let action = UserAction::LinkStakingUser { user: peer, is_finalize, nonce };
+        let mut signature_chain_id_le = [0; 32];
+        signature_chain_id_le[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
+        let chain = ChainSelector::Testnet;
+        UserSignedAction { signature_chain_id_le, chain, action }.encode(ContainerMode::Map, DataMode::Binary).unwrap()
+    };
+    let absent = encode(NOW, false);
+    let first = signed(&absent, NOW);
+    assert_eq!(run(&mut engine, NOW, &[first, first]), [ActionResult::Rejected(0x16f), ActionResult::Rejected(0xcd)]);
+    engine.credit_staking_balance(peer, 0);
+    let request = encode(NOW + 1, false);
+    let next = signed(&request, NOW + 1);
+    assert_ne!(signer(&next), peer);
+    let finish = encode(NOW + 2, true);
+    let wrong = signed(&finish, NOW + 2);
+    let named = SignedAction { vault_address: Some(peer), ..next };
+    assert_eq!(
+        run(&mut engine, NOW + 2, &[named, next, wrong]),
+        [ActionResult::Rejected(0x15), ActionResult::Applied, ActionResult::Rejected(0x16f)]
+    );
+    let pending = Some(hl_node::user_fees::StakingLink::Requested { staking_user: peer });
+    assert_eq!(engine.staking_link(&signer(&next)), pending);
+    assert_eq!(engine.staking_link(&peer), None);
+    engine.persist_checkpoint().unwrap();
+    let root = engine.abci_state_root();
+    drop(engine);
+    let mut engine = dir.open();
+    assert_eq!(engine.abci_state_root(), root);
+    assert_eq!(engine.staking_link(&signer(&next)), pending);
+    assert_eq!(run(&mut engine, NOW + 3, &[next, first]), [ActionResult::Rejected(0xcd), ActionResult::Rejected(0xcd)]);
+}
+
 fn convert(signers: &str, nonce: u64) -> Vec<u8> {
     let action = UserAction::ConvertToMultiSigUser { signers, nonce };
     let mut signature_chain_id_le = [0; 32];
