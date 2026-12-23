@@ -117,5 +117,39 @@
 "<alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop"
 ],
 "dependency": "rust-alloc"
+},
+"0x4f38ef0": {
+"body": "driftsort_main",
+"label": "core (rustc 1.95.0) core::slice::sort::stable::driftsort_main for 0xf8-byte elements that need drop (stand-in (u64, row with an L1Map-shaped field at 0x18)); built at codegen-units 8; the drift::sort and Vec Drop::drop callees are stand-in bodies, checked only to start a complete FDE",
+"stand_in_callees": [
+"core::slice::sort::stable::drift::sort",
+"<alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop"
+],
+"component": "foundation",
+"dependency": "rust-core"
+},
+"0x435a270": {
+"body": "median3_rec",
+"label": "core::slice::sort::shared::pivot::median3_rec for 48-byte elements with a derived Ord over (20-byte array, two-variant enum { A, B(u64) }, i64) [field names stand-ins; reached from 0x451e9b0, whose only caller is the assets account selector 0x4479a20]",
+"component": "assets",
+"dependency": "rust-core"
+},
+"0x43672a0": {
+"body": "sort4_stable",
+"label": "core::slice::sort::shared::smallsort::sort4_stable for 48-byte elements with a derived Ord over (20-byte array, two-variant enum { A, B(u64) }, i64) [field names stand-ins; reached from 0x451e9b0, whose only caller is the assets account selector 0x4479a20]",
+"component": "assets",
+"dependency": "rust-core"
+},
+"0x438af30": {
+"body": "small_sort_general_with_scratch",
+"label": "core::slice::sort::shared::smallsort::small_sort_general_with_scratch for 48-byte elements with a derived Ord over (20-byte array, two-variant enum { A, B(u64) }, i64) [field names stand-ins; reached from 0x451e9b0, whose only caller is the assets account selector 0x4479a20]",
+"component": "assets",
+"dependency": "rust-core"
+},
+"0x4363500": {
+"body": "insert_tail",
+"label": "core::slice::sort::shared::smallsort::insert_tail for 48-byte elements with a derived Ord over (20-byte array, two-variant enum { A, B(u64) }, i64) [field names stand-ins; reached from 0x451e9b0, whose only caller is the assets account selector 0x4479a20]",
+"component": "assets",
+"dependency": "rust-core"
 }
 }
