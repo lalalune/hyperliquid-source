@@ -91,21 +91,26 @@ written. The tag is ignored.
   `.rela.dyn` addends equal to `0x63bf7f0`: 0 of 60,723 entries.
   The 18 sites are the same 18 sites #253 lists as its work
   calls (rel32-verified here independently).
-- Disjointness: the exhibits overlap no claimed range from
-  packets #183–#253 (checked across the merged tree and the prior
-  worktree records, deduplicated by real path with ranges
-  deduplicated as a set, own slug excluded, 0 overlaps) and no
-  other contributor's topic, addresses, or tables. Census and
-  cited-only metadata ranges are excluded from the claimed set:
-  packet #253's records cite this function by address while
-  stating it is not decoded there, so counting that citation as
-  a claim would falsely block the follow-up #253 itself invited.
+- The neighbour check covers claimed intervals in authenticated and
+  local `records.json` files. It checks the code interval for a stored
+  unwind record against the record bytes in #115. Census and cited-only
+  metadata remain outside the claimed set. In particular, #253 cites
+  this function as work for a later packet.
   The wait helper, the caller FDE, the merge callers, the merge,
   the give-back, the reset, the insert, the register, the
   re-register, the size mapper, the handoff, the post-remove
   unlink, the removal entry, the class remove, the entry probe,
   the gate, the driver, and the allocator thunk are cited by
   address, not claimed here.
+
+## Existing byte-window ownership
+
+The [jemalloc source link](../RE-002-node115-jemalloc-source-link/README.md)
+already registers this entire FDE as `node115-vendor-63bf7f0` under
+`foundation` with dependency `native-libraries`. All 77 bytes match the
+linked `_rjem_je_malloc_mutex_prof_data_reset` body. This packet describes
+the reset and its callers. It adds no byte coverage. The [#17906 replay](EVIDENCE.md)
+distinguishes this registration from the three disjoint router FDEs.
 
 ## Corrections to earlier packets
 
@@ -144,7 +149,7 @@ who invokes the reset sweep, and what triggers it — deciding
 whether the waiter-record reset runs on a timer, on demand, or
 on a lifecycle event.
 
-## Verification
+## Original verification at `05bc2de30`
 
 - `tools/node115_lu_record_reset.py` static verifier: exit 0
   ("all checks passed") — SHA/size, exhibit bytes, strict counts,

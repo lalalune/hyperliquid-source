@@ -45,8 +45,8 @@ with no absolute-reference or FF 15 census claimed. The
 four exhibits tile the whole 77-byte FDE gaplessly, so the
 one-ret / no-jump / two-copy-call shape is read from tiled
 exhibit rows, not a loose whole-FDE regex. Neighbour
-disjointness keeps the original pinned prior-corpus scan
-exactly (authenticated corpus paths, own slug excluded,
+disjointness includes code ranges decoded from stored FDEs
+(authenticated corpus paths, own slug excluded,
 real-path dedup, census/cited-only metadata subtrees
 excluded, malformed neighbour records skipped as before);
 an explicit neighbours dict is checked exactly as spelled.
@@ -1693,7 +1693,32 @@ def check_zero_constant(data):
 
 
 
-def _ranges_from(obj, out, meta=False):
+def _stored_frame_range(row, data):
+    """Recover the code range from an [FDE address, frame bytes] exhibit."""
+    if data is None:
+        data = check_binary()
+    va, off, size, _ = _sections(data)[".eh_frame"]
+    address, encoded = row["fde"]
+    _require(type(address) is str and re.fullmatch(r"0x[0-9a-f]+", address) is not None,
+             "stored FDE address is not hexadecimal")
+    at = int(address, 16)
+    raw = bytes.fromhex(encoded)
+    _require(len(raw) >= 16 and raw.hex() == encoded and va <= at
+             and at + len(raw) <= va + size, "invalid stored FDE extent")
+    pos = off + at - va
+    _require(raw == data[pos:pos + len(raw)], "stored FDE differs from .eh_frame")
+    # #115 CIEs use PC-relative signed dword starts (parse_eh_frame).
+    length, cie, displacement, span = struct.unpack_from("<IIiI", raw)
+    _require(length + 4 == len(raw) and 0 < cie <= at + 4 - va,
+             "invalid stored FDE header")
+    start = at + 8 + displacement
+    end = start + span
+    _require((row.get("start"), row.get("end")) == (hex(start), hex(end)),
+             "stored FDE disagrees with declared code range")
+    return _range_pair(start, end, "stored FDE")
+
+
+def _ranges_from(obj, out, meta=False, *, data=None):
     """Claimed ranges from one neighbour records object, with
     the original metadata-subtree exclusions preserved exactly
     (census/cited-only subtrees cite ranges they do not claim,
@@ -1707,22 +1732,29 @@ def _ranges_from(obj, out, meta=False):
             for key in ("range", "fde"):
                 v = obj.get(key)
                 if isinstance(v, list) and len(v) == 2:
+                    # Unwind exhibits also use "fde" for [VA, raw hex].
+                    # A 64-bit address needs at most 16 bare hex digits.
+                    if (key == "fde" and "start" in obj and "end" in obj
+                            and type(v[1]) is str and len(v[1]) > 16
+                            and not v[1].lower().startswith("0x")):
+                        out.append(_stored_frame_range(obj, data))
+                        continue
                     try:
                         out.append((int(v[0], 16), int(v[1], 16)))
                     except (ValueError, TypeError):
                         pass
         for k, v in obj.items():
-            _ranges_from(v, out, meta or k in META_KEYS)
+            _ranges_from(v, out, meta or k in META_KEYS, data=data)
     elif isinstance(obj, list):
         for v in obj:
-            _ranges_from(v, out, meta)
+            _ranges_from(v, out, meta, data=data)
 
 
-def check_neighbours(neighbours=None):
+def check_neighbours(neighbours=None, *, data=None):
     """No neighbouring claimed range overlaps the FDE/exhibits.
 
-    With no argument this is the original pinned prior-corpus
-    scan, preserved exactly: authenticated corpus paths, own
+    The pinned prior-corpus scan checks interval claims and
+    byte-backed FDEs against #115. It uses authenticated paths, own
     slug excluded, real-path dedup, census/cited-only
     metadata subtrees excluded, malformed neighbour records
     skipped, and the verdict recorded through check() by name
@@ -1734,7 +1766,7 @@ def check_neighbours(neighbours=None):
         seen_paths = set()
         claimed = set()
         for path in prior_corpus.paths(ROOT):
-            if "RE-001-node115-lu-record-reset" in path:
+            if Path(path).parent.name == "RE-001-node115-lu-record-reset":
                 continue
             real = os.path.realpath(path)
             if real in seen_paths:
@@ -1746,7 +1778,7 @@ def check_neighbours(neighbours=None):
             except Exception:
                 continue
             tmp = []
-            _ranges_from(rec, tmp)
+            _ranges_from(rec, tmp, data=data)
             claimed.update(tmp)
         check("pinned public prior corpus",
               prior_corpus.is_verified(ROOT))
@@ -1813,7 +1845,7 @@ def main():
         check_zero_constant(data)
         check_fde(data)
         check_census(data)
-        check_neighbours()
+        check_neighbours(data=data)
         check_manifest()
     except ValueError as exc:
         print("FAIL: %s" % exc)
