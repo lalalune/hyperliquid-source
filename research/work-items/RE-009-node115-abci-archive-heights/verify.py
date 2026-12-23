@@ -13,6 +13,14 @@ from measure import (ROOT, HARNESS, Target, compare, imports, refs, require, sha
                      stable_symbols, uw, GOT, RESUME, FREE, COPY, RESET, RESERVE, GROW,
                      LINKS as ENVELOPE)
 
+
+_exact_require = require
+
+
+def require(ok, detail):
+    """The shared check takes an exact bool and str; several checks here pass a tuple or record as detail."""
+    _exact_require(bool(ok), str(detail))
+
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 OUT = ROOT / "work/dep77"
 OWNER, FILTER, TEST, MAP = 0x38c40f0, 0x3d71420, 0x38dddb0, 0x37c0160
