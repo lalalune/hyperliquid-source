@@ -45,6 +45,18 @@ def same_data(T, O, shn, off, va, depth=0):
                     skip.add(i + 8)
                     line.add(i + 16)
                 else:
+                    # Like build.same_data: the target slot must hold a
+                    # relocated #115 address (T.rel also stores ("sym", n)
+                    # for symbol relocations, and nothing for an
+                    # unrelocated slot), and pointer chasing is bounded.
+                    # Without this, a symbol-relocated or cyclic operand
+                    # crashed the whole audit with TypeError/RecursionError
+                    # instead of the per-window OPERAND MISMATCH the caller
+                    # records for AssertionError.
+                    if not isinstance(dst, int) or depth >= 4:
+                        raise AssertionError(
+                            "operand target at %#x is not a relocated #115 "
+                            "address within depth 4: %r" % (va + i - off, dst))
                     out += same_data(T, O, sh2, val + rel[i][3], dst, depth + 1)
             i += 8
         elif i in skip:
