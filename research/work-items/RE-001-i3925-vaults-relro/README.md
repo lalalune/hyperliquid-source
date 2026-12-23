@@ -49,9 +49,16 @@ Result (see [offline.log](offline.log))
 | rust-core | 282 |
 | none (first-party) | 549 |
 
-By consumer component: foundation 5,536, action-wire 305, exchange 68, staking 36, dex-registry 22, risk 22, assets 21, evm 19, node-runtime 17, fees 16, vaults 12, abci 8, bridge 8, orderbook 7, consensus 6, l1-shared 6, constants 2. Most are
+By consumer component: foundation 5,536, action-wire 305, exchange 68, staking 36, dex-registry 22, assets 29, risk 22, node-runtime 17, fees 16, vaults 12, evm 11, abci 8, bridge 8, orderbook 7, consensus 6, l1-shared 6, constants 2. Most are
 upstream tables (serde `Expected` vtables, rmp-serde/serde_json Locations) and are dependency credit, not
 first-party credit. The vaults rows: 0x6476b20 vtable [+24 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b; 0x6476b48 Location std/src/sync/once.rs:219:20; 0x648c498 vtable [+24 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b; 0x648c4c0 Location std/src/sync/once.rs:219:20; 0x641d200 str record "struct SubAccount with 3 elements"; 0x643bb58 vtable [+24 _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$; 0x64628b0 str record "struct SubAccount with 3 elements"; 0x64629e0 str record "struct SubAccountTracker with 2 elements"; 0x6488c60 vtable [+24 _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$; 0x6497c58 str record "struct SubAccount with 3 elements"; 0x6497d88 str record "struct SubAccountTracker with 2 elements"; 0x649ba58 str record "normal".
+
+Owner follow-up (2026-12-23, evm lead, #3918): eight sections read only by EvmContract decoders, which moved
+from evm to assets in ownership pass 6 (RE-001-node115-function-owners moved-windows.tsv), follow their consumers:
+0x641d170, 0x64202a8, 0x6426210, 0x642ce88, 0x6462810, 0x6472b68, 0x6497bc8, 0x649ba38 (str records
+"struct EvmContract with 2 elements" and their Expected vtables; readers 0x1808a60, 0x1f32ee0, 0x2f8d3d0, 0x47e0110
+and their visit_seq siblings). records.json component fields and metrics, and the fp-evm / fp-assets shards were
+edited by hand; bytes, slots and extents are unchanged.
 
 [census.py](census.py) counts RIP-relative references from the functions that
 [the vaults inventory](../RE-001-i3925-vaults-function-inventory/README.md) assigns to vaults. References
