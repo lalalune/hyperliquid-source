@@ -14,6 +14,8 @@ class SmallDepsInventory(unittest.TestCase):
         self.assertEqual(inv["compiler_builtins"]["count"], 18)
         self.assertEqual(inv["compiler_builtins"]["bytes"], 3003)
         self.assertEqual(inv["socket2"]["bytes"], 454)
+        self.assertEqual(inv["zstd"]["count"], 487)
+        self.assertEqual(inv["zstd"]["bytes"], 877557)
 
 
 if __name__ == "__main__":
