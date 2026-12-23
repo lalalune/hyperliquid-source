@@ -249,3 +249,35 @@ fn tzif_type_suffix_and_indicator_pairs() {
     block.types = &[0, 0, 0, 0, 2, 1];
     assert!(block.local_types().is_none());
 }
+
+#[test]
+fn tzif_explicit_utc_switches_inclusively_and_checks_unused_rows() {
+    use node115_base::posix_recurrence::TzifBlock;
+    let mut data = vec![0; 44];
+    data[..4].copy_from_slice(b"TZif");
+    data[35] = 2;
+    data[39] = 2;
+    data[43] = 1;
+    data.extend((-1i32).to_be_bytes());
+    data.extend(10i32.to_be_bytes());
+    data.extend([1, 0]);
+    data.extend([0; 6]);
+    data.extend([0, 0, 14, 16, 1, 0, 0]);
+    let mut block = TzifBlock::select(&data).unwrap();
+    let table = block.explicit_table().unwrap();
+    assert_eq!(
+        [i64::MIN, -2, -1, 9, 10, i64::MAX].map(|q| table.at_utc(q).offset),
+        [0, 0, 3600, 3600, 0, 0]
+    );
+    block.indices = &[1, 2];
+    assert!(block.explicit_table().is_none());
+    block.indices = &[1, 0];
+    block.times = &[0; 8];
+    assert!(block.explicit_table().is_none());
+    block.times = &data[44..52];
+    block.footer = Some(b"\nUTC0\n");
+    assert!(block.explicit_table().is_none());
+    block.footer = None;
+    block.leaps = &[0; 8];
+    assert!(block.explicit_table().is_none());
+}
