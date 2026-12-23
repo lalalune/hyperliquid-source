@@ -110,8 +110,6 @@ pub fn run() {
     all::<BookOrder<SpotMarket>>();
     all::<BookOrders<PerpMarket>>();
     all::<BookOrders<SpotMarket>>();
-    all::<LevelSummary<PerpMarket>>();
-    all::<LevelSummary<SpotMarket>>();
     all::<PriorityKey>();
     all::<PriorityDequeEntry>();
     all::<Level<PerpMarket>>();

@@ -7,16 +7,16 @@ addresses. The captured node was only read, never executed.
 ## Result
 
 `harness/l` is a Rust type library of the trading state with `Serialize` implementations. Compiled with rustc 1.95.0
-it gives bodies equal to 178 whole `.text` functions (117,877 bytes) outside their relocation fields. All are in
+it gives bodies equal to 180 whole `.text` functions (120,527 bytes) outside their relocation fields. All are in
 `scope.txt`, the 709 functions (444,524 bytes) assigned to this packet, and
 no other packet holds them. Functions of `scope.txt` that another packet registered first are left out, also where this source matches them.
 
 | Source of the body | Functions | Bytes |
 | --- | ---: | ---: |
-| `Serialize` of a type written in `harness/l` | 50 | 51,735 |
+| `Serialize` of a type written in `harness/l` | 52 | 54,385 |
 | generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 128 | 66,142 |
 
-Raw equality is 110,387 of 117,877 bytes; the rest are relocation fields. The functions use 45 distinct compiled
+Raw equality is 112,793 of 120,527 bytes; the rest are relocation fields. The functions use 46 distinct compiled
 bodies. A body used for more than one address is marked as reused in `source_kind`.
 
 ## Origin of the source
@@ -28,12 +28,12 @@ Type names, field order and keys therefore come from the target, through that pa
 ## What counts as a match
 
 - Every byte outside the relocation fields is equal and the extent is a complete FDE.
-- Every string literal and jump table at a relocation equals the compiled one (243 operands checked).
-- The function is identified by its literals (46), by an accepted caller (0), or, for a library generic only, by
+- Every string literal and jump table at a relocation equals the compiled one (259 operands checked).
+- The function is identified by its literals (48), by an accepted caller (0), or, for a library generic only, by
   64 or more bytes of code (132). Such a generic makes no claim about its type arguments: its label says so,
   and it is registered under `foundation` with its dependency.
 
-The other 1,893 operands (calls, panic locations, vtables) are recorded and not checked. Several types can have the
+The other 1,949 operands (calls, panic locations, vtables) are recorded and not checked. Several types can have the
 same encoder; the label then names each of them. The component of a first-party type comes from `components.json`,
 which follows the neighbouring types of the same module where no earlier packet assigns one.
 
@@ -77,6 +77,31 @@ With the `counters-module` feature `AbstractionCounters` and `LiquidationCounter
 result pointer in rax, as the ABI requires of a function that other codegen units call; next to its caller in
 `exch.rs` it is internal to that unit and LLVM keeps the pointer in another register. In the target its caller
 (0x52d4c90) is a larger state encoder.
+
+## `BookUserState` and `Level`
+
+`BookUserState` serializes through `serde(into = UserStateSerde)`. Its target writers (0x38cef40 MessagePack, 1,134 bytes;
+0x38cf970 MessagePack map, 1,013 bytes; 0x38d01e0 pretty JSON, 445 bytes) call `Clone` (0x3916060) and `From` (0x3877640)
+and then write the four keys `b`, `r`, `U`, `u` unconditionally: the MessagePack header is the constant 0x84 or 0x94,
+so `UserStateSerde` has no `skip_serializing_if`. `From` reads `r` (a `VecDeque<Oid>`) at +0x0, `U` (an `L1Map`) at
++0x20 and `b` (a `BTreeSet`) at +0x40, and collects `u` (the `Trigger` entries of `U`) with an `L1Map` `FromIterator`
+(0x3bcb1f0). `harness/l/src/book.rs` follows this. Those writers do not match yet: in every build tried (16, 24 and 32
+units, with `From` in its own module or not) rustc inlines `Clone` and `From` into each writer, where the target calls them.
+
+With this model, the binary build with 24 units also gives both target copies of the `Level` MessagePack writer
+(0x518fde0 and 0x2400520, 1,981 bytes each). With the earlier model (a `UserStateSerde` that skipped empty fields, no
+`into`), the closest body reached about 0.88 of the instructions. The change alters how rustc divides the crate; `Level`
+itself is unchanged.
+
+The harness has no standalone `all::<LevelSummary<M>>()` root: in the target each `LevelSummary` writer (573 bytes,
+for example 0x24019c0) has exactly one caller, a 1,064-byte JSON `Level` writer. Without the root, a second MessagePack `Level`
+writer inlines it as the target does, and both copies of that writer (0x2400ce0 and 0x51909d0, 1,325 bytes each) equal
+the target in the same build; the 1,064- and 1,981-byte writers still match.
+
+`SeqMap` serializes through `indexmap::map::serde_seq` (`collect_seq(&map)`), as in RE-001-node115-cloid-tracker-writers:
+the MessagePack collector of the `CloidTracker` order map (0x52dea10 and two copies, 761 bytes) takes the address of
+the map, not a slice iterator. That collector does not match yet (about 0.92 of the instructions; a register spill
+around the serializer configuration bytes differs).
 
 ## Reproduce
 
