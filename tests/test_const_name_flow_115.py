@@ -441,5 +441,61 @@ class ImageOffsetGuard(unittest.TestCase):
                 img.offset(va)
 
 
+
+class PinnedConstants0445Test(unittest.TestCase):
+    def test_pinned_constants_refused_0445(self):
+        # UNKNOWN=0 classified an unknown name as index
+        # 0, NAME_COUNT=78 dropped the 79th spelling,
+        # WHITE_SPACE without 0x20 kept spaces in trim,
+        # JUMP_TABLES mutated in place read another
+        # classifier table, and a rewritten PLAIN/SHA256
+        # was run/spelled as this binding. The dicts
+        # could be mutated in place and the names
+        # rebound or deleted unchecked.
+        names = ('SHA256', 'PLAIN', 'SERDE', 'TRIM',
+                 'MISSING', 'ENDCHK', 'QUOTED', 'STATIC',
+                 'NAME_ARRAYS', 'NAME_COUNT', 'UNKNOWN',
+                 'DEFAULT_NAME', 'JUMP_TABLES', 'JUMP_SLOTS',
+                 'WS_SLOT', 'WS_TABLE', 'MASK_WS',
+                 'WHITE_SPACE', 'MASK', 'SIGN', 'STACK_TOP',
+                 'STACK_SIZE', 'HEAP_BASE', 'HEAP_SIZE')
+        saved = {name: getattr(tool, name) for name in names}
+        spec = tool.Spec([b'Ec'])
+        try:
+            for field in names:
+                setattr(tool, field, 0)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, "not the pinned value"):
+                        spec.classify(b'nope')
+                finally:
+                    setattr(tool, field, saved[field])
+            tool.JUMP_TABLES[tool.PLAIN] = 0
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, "not the pinned value"):
+                    tool.spec_trim(b'  x ')
+            finally:
+                tool.JUMP_TABLES[tool.PLAIN] = \
+                    saved['JUMP_TABLES'][tool.PLAIN]
+            tool.NAME_COUNT = 78
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, "not the pinned value"):
+                    tool.main(['--help'])
+            finally:
+                tool.NAME_COUNT = saved['NAME_COUNT']
+            del tool.UNKNOWN
+            with self.assertRaisesRegex(
+                    ValueError, "not the pinned value"):
+                spec.classify(b'nope')
+        finally:
+            for name, value in saved.items():
+                setattr(tool, name, value)
+        self.assertEqual(spec.classify(b'Ec'), 0)
+        self.assertEqual(spec.classify(b'nope'), 0x4F)
+        self.assertEqual(tool.spec_trim(b'  x '), (2, 1))
+
+
 if __name__ == "__main__":
     unittest.main()
