@@ -3,7 +3,7 @@
 - **Target binary:** `artifacts/node/115/hl-node`
 - **Target SHA-256:** `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - **Component:** `info-api` (`info_server/*`, Issue #3921)
-- **Claim status:** Direct static observation for all `.eh_frame` FDE extents, `.data.rel.ro` `Location` structs, `InfoRequest` wire variants, `.rodata` literals, instruction anchors, `.rodata` jump tables, and static `E8` call edges. Supports the `info-api` `mapped` gate and records `total_function_windows_for_identity` = **720** FDEs (owned set plus callee-only FDEs, see below). The denominator is a dated static count, not an identity claim.
+- **Claim status:** Direct static observation for all `.eh_frame` FDE extents, `.data.rel.ro` `Location` structs, `InfoRequest` wire variants, `.rodata` literals, instruction anchors, `.rodata` jump tables, and static `E8` call edges. Supports the `info-api` `mapped` gate and records `total_function_windows_for_identity` = **729** FDEs (owned set plus callee-only FDEs, see below). The denominator is a dated static count, not an identity claim.
 
 ## Purpose (Closes Dec 11 `review.json` `mapped` Gap)
 
@@ -23,19 +23,19 @@ This packet unifies all binary-backed `info-api` inventories directly against ra
 | Metric | Count |
 | --- | ---: |
 | Legacy closure Location FDEs (`RE-015-node115-info-api-closure`), less 2 moved by owner decision | 129 |
-| Live registered `info-api` byte-windows (`0` extent mismatches) | 605 (`296,098 B`) |
+| Live registered `info-api` byte-windows (`0` extent mismatches) | 622 (`314,466 B`) |
 | Dispatcher-map FDEs (`0x29738e0`, `0x29ebca0`, 53 vtables) | 79 |
 | Query-chain FDEs (outer/inner polls, locked wrappers, timed closures) | 184 |
 | State-pointer reader FDEs | 21 |
 | `InfoResponse::serialize` wrapper / inner serializer FDEs (`0x2f00c30`, 55 jt entries) | 53 / 53 |
-| `src/`-cited FDEs across 7 crate paths, reached by a direct or GOT call from the info-api set | 137 (6 more cited but unreached, excluded) |
-| Strictly `info-api`-bracketed residual `.eh_frame` FDEs, reached by a direct call from the info-api set | 14 (10 more bracketed but unreached, excluded) |
-| **Unified `info-api`-owned `.eh_frame` FDEs** | **694 (`475,947 B`)** |
-| Owned non-panicking FDEs (outside the closure panic-Location FDEs) | 565 |
+| `src/`-cited FDEs across 7 crate paths, reached by a direct or GOT call from the info-api set | 136 (5 more cited but unreached, excluded) |
+| Strictly `info-api`-bracketed residual `.eh_frame` FDEs, reached by a direct call from the info-api set | 13 (10 more bracketed but unreached, excluded) |
+| **Unified `info-api`-owned `.eh_frame` FDEs** | **704 (`483,706 B`)** |
+| Owned non-panicking FDEs (outside the closure panic-Location FDEs) | 575 |
 | Sibling-owned FDEs cleanly excluded (`registered_elsewhere`) | 86 (`123,522 B`) |
-| Callee-only FDEs (unregistered, every direct/GOT caller in the owned set) | 26 (`20,668 B`) |
-| **Identity scope `total_function_windows_for_identity`** | **720 (`496,615 B`)** |
-| Total inventory rows (`inventory.tsv`) | 806 |
+| Callee-only FDEs (unregistered, every direct/GOT caller in the owned set) | 25 (`24,376 B`; one foundation pass-through hop allowed, see below) |
+| **Identity scope `total_function_windows_for_identity`** | **729 (`508,082 B`)** |
+| Total inventory rows (`inventory.tsv`) | 815 |
 | Verified `.data.rel.ro` Locations / `InfoRequest` variants | 43/43 / 55/55 |
 | Verified `.rodata` literals / `.text` instruction anchors | 14/14 / 4/4 |
 | Verified `.rodata` jump tables (`0x5f45d0`, `0x5fff80`, `0x600060`, `0x600a70`, `0x642598`) | 5/5 (277 entries) |
@@ -218,3 +218,27 @@ Registry drift folded in by this run: 11 windows registered under info-api since
 all moved by the dex-registry lead by caller walk (`e2b59ce466`, `239d3fea81`, `e78dd4cbf4`): `0x2ed83c0`,
 `0x2ee2640`, `0x2f164a0`, `0x2f16880`, `0x2f16a00`, `0x2f16b80`, `0x2f16d90`, `0x2f16fa0`, `0x2f170f0`,
 `0x2f17210`, `0x2f173b0`. With them `0x2f175e0` and `0x2f17800` became bracketed residual rows (owned).
+
+## Refresh 2026-12-22 (owner moves, foundation hop in the callee-only rule)
+
+Two windows left info-api by caller evidence (RE-001-node115-function-owners `info_api_moves.py`):
+`0x2a38440` (eth_usingBigBlocks flag read, both call sites in evm-rpc `0x2a24be0`) to evm-rpc, and `0x3dd4ec0`
+(differing-callee copy whose one caller is the l1-shared vote helper `0x451db50`) to l1-shared. The second was an
+owned registered row and is gone from the owned set.
+
+With `0x2a38440` out, `0x2a389f0` was no longer bracketed by info-api FDEs and dropped out together with its
+four callee-only descendants (`0x29f09e0`, `0x2b91db0`, `0x236e390`, `0x2371da0`, `0x2c80a40` through it).
+Adjacency was never the evidence: its one caller is the foundation lock-scope wrapper `0x29d3de0`, whose one
+caller is info-api `0x29780e0`. The callee-only rule now allows the same single foundation pass-through hop as
+the reach rule: a foundation-registered window counts as in scope for the caller test when it has callers and all of
+them are in the scope (it is not added itself). This brings `0x2a389f0` back as callee-only and adds
+`0x2313e10` (reached only through four foundation `Vec<T>` drop instances, each called only by owned `0x2a48e80`)
+and `0x29ee570` (callers: owned `0x2a56420` and two foundation Box cleanups that only `0x2a56420` calls).
+offline.log has the caller walk.
+
+Registry drift folded in: L4 book windows and the profiled read closures registered under info-api by other
+sessions (now `registered` rows), the request field writers `0x26eb830` / `0x26ebe80` / `0x26ec100` (now
+registered info-api, owned), `0x29e5e80` and `0x2ebb830` (registered under foundation, now outside the scope).
+
+Result: 704 owned FDEs (483,706 B) + 25 callee-only (24,376 B) = **729 FDEs (508,082 B)**, 622 registered info-api
+windows, 815 rows. `tailcalls.py` still finds one unregistered out-of-scope jmp target, `0x25dd560`.

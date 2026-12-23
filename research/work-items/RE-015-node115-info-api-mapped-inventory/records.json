@@ -7,32 +7,31 @@
     "path": "artifacts/node/115/hl-node",
     "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
   },
-  "total_function_windows_for_identity": 720,
+  "total_function_windows_for_identity": 729,
   "source_counts": {
     "closure_location_fdes": 129,
-    "registered_info_api_windows": 605,
-    "registered_info_api_bytes": 296098,
+    "registered_info_api_windows": 622,
+    "registered_info_api_bytes": 314466,
     "registered_extent_mismatches": 0,
     "dispatcher_map_fdes": 79,
     "query_chain_fdes": 184,
     "state_reader_fdes": 21,
     "response_wrapper_fdes": 53,
     "response_serializer_fdes": 53,
-    "src_cited_fdes": 137,
-    "src_cited_unreached_fdes": 6,
+    "src_cited_fdes": 136,
+    "src_cited_unreached_fdes": 5,
     "src_cited_unreached": [
       "0x22b45c0",
       "0x22b5990",
       "0x2504af0",
       "0x2a88650",
-      "0x2ebafd0",
       "0x2f01c60"
     ],
-    "bracketed_residual_fdes": 14,
+    "bracketed_residual_fdes": 13,
     "bracketed_unreached_fdes": 10,
     "bracketed_unreached": [
+      "0x260fa80",
       "0x29e8830",
-      "0x2a38440",
       "0x2a39b80",
       "0x2a45950",
       "0x2a4dc20",
@@ -48,17 +47,17 @@
       "0x2aeaef0": "node-runtime",
       "0x2cb6500": "node-runtime"
     },
-    "unified_owned_fdes": 694,
-    "unified_owned_bytes": 475947,
-    "owned_nonpanic_fdes": 565,
-    "callee_only_fdes": 26,
-    "callee_only_bytes": 20668,
+    "unified_owned_fdes": 704,
+    "unified_owned_bytes": 483706,
+    "owned_nonpanic_fdes": 575,
+    "callee_only_fdes": 25,
+    "callee_only_bytes": 24376,
     "callee_only_by_owner_lead": {
-      "component:info-api": 24,
-      "unknown": 2
+      "component:info-api": 22,
+      "unknown": 3
     },
-    "identity_scope_fdes": 720,
-    "identity_scope_bytes": 496615,
+    "identity_scope_fdes": 729,
+    "identity_scope_bytes": 508082,
     "registered_elsewhere_fdes": 86,
     "registered_elsewhere_bytes": 123522,
     "registered_elsewhere_by_component": {
@@ -70,7 +69,7 @@
       "risk": 3,
       "staking": 1
     },
-    "total_inventory_rows": 806
+    "total_inventory_rows": 815
   },
   "implementation_paths_checked": [
     "src/info-api",
@@ -205,7 +204,7 @@
   },
   "info_response_dispatch_entries": 55,
   "call_graph": {
-    "internal_e8_edges": 327,
+    "internal_e8_edges": 329,
     "outbound_to_registered_components": {
       "abci": 12,
       "action-dispatch": 6,
@@ -217,15 +216,15 @@
       "evm-rpc": 7,
       "exchange": 12,
       "fees": 7,
-      "foundation": 1329,
-      "node-runtime": 5,
-      "orderbook": 10,
+      "foundation": 1360,
+      "node-runtime": 7,
+      "orderbook": 15,
       "risk": 11,
       "staking": 1,
-      "storage": 19,
+      "storage": 23,
       "transport": 4,
       "vaults": 1
     },
-    "distinct_uncompared_outbound_callees": 46
+    "distinct_uncompared_outbound_callees": 45
   }
 }

@@ -235,13 +235,18 @@ def _callee_only(owned: set[int], va_to_comp: dict[int, str], callers, leads) ->
     changed = True
     while changed:
         changed = False
-        for va in sorted(scope):
+        # One pass-through hop over a foundation-registered window (lock-scope wrappers, generic field writers),
+        # the same allowance as the reach rule: such a window counts as in scope for this test when it has callers
+        # and every caller is already in the scope. It is not added to the scope itself.
+        through = {f for f, comp in va_to_comp.items()
+                   if comp == "foundation" and f not in scope and callers.get(f) and callers[f] <= scope}
+        for va in sorted(scope | through):
             for c in sorted(calls.get(va, ())):
                 if c in scope or c in va_to_comp:
                     continue
                 if leads.get(c, "") not in ("", "component:info-api"):
                     continue
-                if not callers[c] <= scope:
+                if not callers[c] <= scope | through:
                     continue
                 scope.add(c)
                 added.add(c)
