@@ -82,3 +82,7 @@ python3 -B "$p/census.py" | diff -u "$p/offline.log" -
 For initial registration run `python3 -B "$p/census.py" --write`,
 `python3 -B "$p/register.py"` and `make catalogue`. This window
 uses the dep-vendored-crates-06 shard beside the other fees writers.
+
+Registry note 2026-12-22: another lane registers the same interval as
+node115-fp-fees-referral-sequence-413d530. This packet stays as an
+independent rebuild and registers no window.
