@@ -617,6 +617,19 @@ impl EvmRpcServer {
             let params: &[JsonVal] = match supplied {
                 None | Some(JsonVal::Null) => &[],
                 Some(JsonVal::Array(arr)) => arr.as_slice(),
+                Some(JsonVal::Object(fields)) => {
+                    // #115 map visitors 0x1f92200 and 0x1e94260 retain one decoded
+                    // number and skip unrelated values. Reuse the typed positional read.
+                    let key = match canonical_method {
+                        "eth_getBlockTransactionCountByNumber" | "eth_getSystemTxsByBlockNumber" => "number",
+                        _ => return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS),
+                    };
+                    let mut values = fields.iter().filter(|(name, _)| name == key);
+                    match (values.next(), values.next()) {
+                        (Some((_, value)), None) => std::slice::from_ref(value),
+                        _ => return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS),
+                    }
+                }
                 Some(_) => {
                     return error_envelope(&id_json, JSONRPC_INVALID_PARAMS, MSG_INVALID_PARAMS);
                 }

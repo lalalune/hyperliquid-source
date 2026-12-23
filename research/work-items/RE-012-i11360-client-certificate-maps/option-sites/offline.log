@@ -1,0 +1,22 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 interpreted replies 21
+proof 206 0 short:1 -> UnexpectedEnd { additional: 1 }
+proof 206 2 limit -> U64(Limit)
+proof 206 1 variant:2:0:1:core::option::Option<node::consensus::client_block::CommitProof> -> InvalidOption(2)
+proof 206 2 variant:251:0:1:core::option::Option<node::consensus::client_block::CommitProof> -> InvalidOption(251)
+proof 206 0 variant:255:0:1:core::option::Option<node::consensus::client_block::CommitProof> -> InvalidOption(255)
+proof 214 0 clients:1 -> clients:1
+proof 483 0 clients:1 -> clients:1
+timeout 222 0 short:1 -> UnexpectedEnd { additional: 1 }
+timeout 222 2 limit -> U64(Limit)
+timeout 222 1 variant:2:0:1:core::option::Option<node::consensus::types::Qc> -> InvalidOption(2)
+timeout 222 2 variant:251:0:1:core::option::Option<node::consensus::types::Qc> -> InvalidOption(251)
+timeout 222 0 variant:255:0:1:core::option::Option<node::consensus::types::Qc> -> InvalidOption(255)
+timeout 231 0 clients:1 -> clients:1
+timeout 311 0 clients:1 -> clients:1
+nested 412 0 short:1 -> UnexpectedEnd { additional: 1 }
+nested 412 2 limit -> U64(Limit)
+nested 412 1 variant:2:0:1:core::option::Option<node::consensus::types::Qc> -> InvalidOption(2)
+nested 412 2 variant:251:0:1:core::option::Option<node::consensus::types::Qc> -> InvalidOption(251)
+nested 412 0 variant:255:0:1:core::option::Option<node::consensus::types::Qc> -> InvalidOption(255)
+nested 500 0 clients:1 -> clients:1
+nested 580 0 clients:1 -> clients:1

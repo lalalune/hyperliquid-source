@@ -1,0 +1,40 @@
+   Compiling node115-daycount-date v0.1.0 (project/src/node115-daycount-date)
+   Compiling node115-fee-trial v0.1.0 (project/src/node115-fee-trial)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.18s
+     Running tests/contract.rs (src/node115-fee-trial/target/debug/deps/contract-16590fd6800247a6)
+
+running 8 tests
+test ninety_day_boundary_and_affiliate_override ... ok
+test alternative_tier_requires_matching_primary_pair ... ok
+test overflow_precedes_no_improvement_and_special_key_ignores_custom ... ok
+test separated_rates_reach_later_failure_and_discount ... FAILED
+test short_rate_separators ... FAILED
+test parsing_scope_and_error_order ... ok
+test decimal_reference_bit_patterns ... ok
+test independent_state_reference ... ok
+
+failures:
+
+---- separated_rates_reach_later_failure_and_discount stdout ----
+
+thread 'separated_rates_reach_later_failure_and_discount' (19553) panicked at tests/contract.rs:304:5:
+assertion `left == right` failed
+  left: UnsupportedString { field: 0 }
+ right: Status(344)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- short_rate_separators stdout ----
+
+thread 'short_rate_separators' (19554) panicked at tests/contract.rs:278:9:
+assertion `left == right` failed: .5
+  left: None
+ right: Some(4602678819172646912)
+
+
+failures:
+    separated_rates_reach_later_failure_and_discount
+    short_rate_separators
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+error: test failed, to rerun pass `--test contract`
