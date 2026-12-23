@@ -1,0 +1,36 @@
+$ python3 research/work-items/RE-001-node115-token-info-pretty-2926800/check.py --register $TMPDIR/out   (repository root, rustc 1.95.0, 2026-12-23)
+    Finished `release` profile [optimized] target(s) in 0.09s
+Linux AMD64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2926800 855 736 raw 727 fixed
+TokenInfo 14 equal CFI rows
+0x2595b00 serialize_entry 231 273 extent
+0x26077c0 serialize_key 522 520 extent
+0x2927c10 TokenSpec 552 552 0
+0x2591810 serialize_entry 958 1056 extent
+0x2506190 collect_str 306 316 extent
+0x2597070 serialize_entry 142 252 extent
+0x259bc50 serialize_entry 142 258 extent
+0x293b5e0 5field 55 55 0
+0x293aee0 5field 55 55 0
+0x293b4a0 5field 55 55 0
+0x2594f30 serialize_entry 151 151 0
+0x293b0f0 5field 193 55 extent
+0x293b130 5field 55 55 0
+0x293b030 5field 55 55 0
+0x293bcc0 3end 330 330 0
+0x231e050 do_reserve_and_handle 142 142 0
+856 mutations rejected, one FDE, no helper credit
+
+Probe history (same build.sh, replies.rs variants; size of the TokenInfo Serialize symbol, then non-relocation
+differences against 0x2926800 from a byte compare that masks the object relocation fields):
+- RE-001-node115-token-info-pretty/replies.rs with CompactFormatter: 814 B (wrong formatter; 0x293bcc0 is the
+  PrettyFormatter end, so the target is pretty JSON).
+- unchanged pretty replies.rs (tail fields via the field helper, fee_field, inline end): 833 B (the 0x5a288f0 shape).
+- non_circulating_users via z.serialize_field, fee via the field helper, end via an inline-never wrapper: 833 B; the set
+  entry writer is inlined into an out-of-line Compound::serialize_field instead of being called directly as at 0x2926a45.
+- plus UserSets (two more callers of the str / BTreeSet of User serialize_entry, as 0x2594f30 has three): 855 B,
+  1 non-relocation difference at +0x250 (mov rsi,[rbx+0x118] instead of lea: argument promotion of the
+  single-caller fee helper passes the share by value).
+- plus a keep of the field helper for Map and Decibps: 867 B, 219 differences (rejected).
+- fee passed as a reference to a reference (helper keeps a pointer argument): 855 B, 0 non-relocation differences (this replies.rs).
+- codegen-units 1/2/4/8/12/24/32/64 on the compact all-serialize_field variant: 2335/864/836/836/836/836/836/836 B (none 855).
