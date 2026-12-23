@@ -68,7 +68,12 @@
         "src/node115-base",
         "src/node115-first-party-byte-census",
         "src/node115-packed-date-difference",
-        "src/node115-overflow-event"
+        "src/node115-overflow-event",
+        "src/hyper-fork",
+        "src/hyper-tls-fork",
+        "src/reth-chainspec",
+        "src/reth-ethereum-forks",
+        "src/revm-precompile"
       ],
       "embedded_paths_115": [
         "base/api_secrets.rs",
@@ -475,7 +480,8 @@
         "src/node115-user-admission-prefix",
         "src/node115-exchange-outcome-deploy-limit",
         "src/node115-risk-question-outcome",
-        "src/node115-risk-question-settle"
+        "src/node115-risk-question-settle",
+        "src/node115-exchange-perp-dex-rmp"
       ],
       "embedded_paths_115": [
         "l1/exchange/begin_block.rs",
@@ -973,7 +979,9 @@
         "src/node115-rpc-store-fifo",
         "src/node115-storage-key-builder",
         "src/node115-evm-rpc-field-identifier-expecting",
-        "src/node115-evm-rpc-expensive-call-limiter"
+        "src/node115-evm-rpc-expensive-call-limiter",
+        "src/reth-rpc-eth-types",
+        "src/reth-rpc-server-types"
       ],
       "embedded_paths_115": [
         "evm_rpc/evm_rpc.rs",
