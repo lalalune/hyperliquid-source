@@ -12,7 +12,7 @@ PACKET = ROOT / "research/work-items/RE-005-node115-serialization-unwind-records
 class SerializationUnwindRecords115Tests(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        self.assertEqual(len(lines), 16)
+        self.assertEqual(len(lines), 21)
         for line in lines:
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
@@ -22,15 +22,15 @@ class SerializationUnwindRecords115Tests(unittest.TestCase):
                              capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout[-2000:] + out.stderr[-2000:])
         self.assertIn("check: 192 codecs, 192 records, 0 disagreements; "
-                      "call-site-ranges=11 equal=164 padding=17", out.stdout)
+                      "call-site-ranges=11 equal=169 padding=12", out.stdout)
         self.assertIn("is detected", out.stdout)
 
     def test_padding_is_on_the_compiled_side(self):
         out = subprocess.run([sys.executable, "-B", str(PACKET / "padding.py")], cwd=ROOT,
                              capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout[-2000:] + out.stderr[-2000:])
-        self.assertIn("padding rows: 17; compiled side padded with all other fields equal: 17; "
-                      "#115 FDE not last in its object: 17", out.stdout)
+        self.assertIn("padding rows: 12; compiled side padded with all other fields equal: 12; "
+                      "#115 FDE not last in its object: 12", out.stdout)
         self.assertIn("judged padded", out.stdout)
 
 
@@ -38,8 +38,8 @@ class SerializationUnwindRecords115Tests(unittest.TestCase):
         out = subprocess.run([sys.executable, "-B", str(PACKET / "position.py"), "--check"], cwd=ROOT,
                              capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout[-2000:] + out.stderr[-2000:])
-        self.assertIn("padding rows: 17; compiled FDE last in its object: 17; "
-                      "objects with exactly one padded FDE: 17", out.stdout)
+        self.assertIn("padding rows: 12; compiled FDE last in its object: 12; "
+                      "objects with exactly one padded FDE: 12", out.stdout)
 
     @unittest.skipUnless(shutil.which("rustc"), "rustc not installed")
     def test_last_fde_padding_control(self):
