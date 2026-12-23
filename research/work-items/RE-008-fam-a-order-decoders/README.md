@@ -182,12 +182,40 @@ bytes (0x1d7f620, 0x3efb050).
 
 ### Exchange layout
 
-`state/l/src/exchange.rs` declares `Exchange` with its 59 elements in serde order,
-and `cargo check --features sizes` asserts all 59 box offsets of
-RE-008-abci-state-fields-115 (`fields.tsv`). They hold with rustc 1.95.0 for
-x86_64-unknown-linux-gnu. The compiler groups the 8-byte-aligned fields by the
-size of their largest niche and keeps serde order inside a group, and the
-node's offsets follow that rule:
+The node has two forms of `Exchange` ([`state-fields/runtime.py`](state-fields/runtime.py),
+log [`runtime.txt`](state-fields/runtime.txt)):
+
+- The readers build a value of 0x27a8 bytes. The map reader 0x1850600 copies
+  the `HyperEvm` reader's 0xbb8-byte value to +0x1108. It stores every field
+  placed after `hyper_evm` 0x1b20 lower than the offsets of the abci hash
+  builder: `partial_liquidation_cooldown` at +0x1cc0 against 0x37e0, the flags
+  at +0x278c..+0x278f, and `pmi` at +0x2790. `pmi` is an option of a 20-byte
+  value (stores up to +0x27a5).
+- 0x3c13610 frees such a boxed value (size 0x27a8) and boxes the result of
+  0x3c2e860 in 0x42c8 bytes. 0x3c2e860 is the value the node keeps and the abci
+  hash builder reads. It passes the read `HyperEvm` (+0x1108) to 0x434b9f0 and
+  copies the 0x26d8-byte result to +0x1108.
+- 0x434b9f0 builds the in-memory HyperEVM state. It calls 0x38b3830 and
+  0x44681e0 (labelled in the catalogue as preparing an EVM home and restoring
+  an EVM checkpoint), copies 0x1b20 bytes of the restored database into a
+  0x1b40-byte head, and places the read block and the two block contexts
+  (0x378, 0x3b0 and 0x3b0 bytes from +0x0, +0x388 and +0x738 of the read
+  value) at +0x1b40, +0x1ec8 and +0x2278. The read form keeps only a marker for
+  the database (`EvmDbSerde::NoEvmDb` in RE-008-alt-state-type-decoders), which
+  explains the 0x1b20 bytes.
+
+So family C's 0xbb8-byte `HyperEvm` is the read form, and the 0x26d8 bytes are
+its in-memory form. `state/l/src/exchange.rs` declares the read `Exchange`
+with its 59 elements in serde order. `cargo check --features sizes` asserts:
+
+- its size, 0x27a8;
+- a 0xbb8-byte `hyper_evm`;
+- all 59 hash-builder offsets of RE-008-abci-state-fields-115 (`fields.tsv`),
+  less 0x1b20 for the fields after `hyper_evm`.
+
+They hold with rustc 1.95.0 for x86_64-unknown-linux-gnu. The compiler groups
+the 8-byte-aligned fields by the size of their largest niche and keeps serde
+order inside a group, and the node's offsets follow that rule:
 
 - 11 fields whose niche is a widened option tag: `locus` ... `msc`, from 0x0.
 - 3 `Option<GasAuction>` (one tag value used), from 0x3a00.
@@ -196,6 +224,8 @@ node's offsets follow that rule:
 - 7 fields with a `NonZeroU64` niche (bucket guards, `Hip3Limits`), from 0x4158.
 - 11 fields without a niche, from 0x41e8.
 - The three `Time` fields, then the four flags and `pmi`.
+
+The offsets above are hash-builder offsets.
 
 So the offsets also check each type's size and niche kind. Types and where they
 come from:
@@ -221,15 +251,26 @@ come from:
 
 Stand-ins and inferences:
 
-- `hyper_evm` occupies 0x26d8 bytes (0x1108..0x37e0). The `HyperEvm` of
-  RE-008-alt-state-type-decoders (`harness/evm`) is 0xbb8 bytes (3,000; checked
-  with a `size_of` assertion on a scratch copy), so it is not the node's
-  in-memory type, or a skipped field shares that range. Here it is a stand-in
-  of the right size whose niche is a widened option tag, as in the sibling's
-  `mrb: Option<u64>`.
-- 16 bytes at 0x4278 are not read by the decoders (`pmn` uses the plain `u64`
-  element decoder); they are modelled as a skipped field without a niche.
-- `pmi` is one or two bytes; the total size of `Exchange` is not checked.
+- `hyper_evm` is a 0xbb8-byte stand-in. It has a widened-tag niche (as the
+  `mrb: Option<u64>` of family C's type) and maps and vectors, so that its drop
+  is out of line as 0x18a8830 is. Family C's `HyperEvm` is also 0xbb8 bytes
+  (checked with a `size_of` assertion on a scratch copy), but its crate's
+  dependency versions conflict with this one.
+- 16 bytes at hash offset 0x4278 are not read by the decoders (`pmn` uses the
+  plain `u64` element decoder). The map reader writes only the first word (0)
+  as their default, so they are modelled as a skipped cell around an option,
+  which has no niche. Which cell type it is, is not known.
+- `pmi` is `Option<User>`, from its stores.
+- Defaults read from the JSON reader 0x1f2bd40:
+  - `hip3_stale_mark_px_guard` is a 3,000 ms bucket guard (division by 0xbb8);
+  - `hip3_no_cross` and `dex_abstraction_enabled` default to true (`cmp al, 2`
+    and `cmovne` of 1);
+  - `hil` defaults to mode 2, no half life, 0.0 and 1000, as family B's
+    `Hip3BackstopLiquidatorParams` does, which is used;
+  - `hlp_start_of_day_account_value` is an option of the integer `Ntl`
+    (its reader parses an integer for `NtlPriv`);
+  - `oh` is a deque whose 40-byte elements free a vector of 96-byte items
+    (its drop 0x1d9e0f0, a copy of `drop_in_place::<WrapDeq40Vec96>`).
 - Stand-ins are also used for the value types of `oh`, the staking link
   value, the reserve accumulator key, the vote tracker's type arguments, and
   the vote action key.
