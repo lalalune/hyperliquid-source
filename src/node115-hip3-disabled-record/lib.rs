@@ -145,5 +145,5 @@ mod schema;
 pub use schema::encode_schema_addresses;
 
 mod associations;
-pub use associations::write_sub_deployer_value;
 pub use associations::{asset_caps, encode_sub_deployer_key, sub_deployers, write_asset_caps};
+pub use associations::{write_sub_deployer_value, write_sub_deployers};

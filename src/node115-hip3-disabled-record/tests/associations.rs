@@ -77,3 +77,28 @@ fn sub_deployer_address_tree_bounds() {
     row[28] = 1;
     assert!(write_sub_deployer_value(&row, |_| Some(&node), |_| {}).is_none());
 }
+
+#[test]
+fn separate_tag_and_value_planes() {
+    use node115_hip3_disabled_record::{Mode, write_sub_deployers};
+    let mut schema = [0; 112];
+    schema[87] = 128;
+    schema[88] = 1;
+    schema[104] = 1;
+    let mut leaf = [0; 288];
+    leaf[274] = 1;
+    leaf[276] = 9;
+    let mut out = Vec::new();
+    write_sub_deployers(
+        &schema,
+        &[],
+        Mode::Map,
+        |_| Some(&leaf),
+        |s| out.extend_from_slice(s),
+    )
+    .unwrap();
+    assert_eq!(out, b"\xadsub_deployers\x91\x92\xa9setOracle\x90");
+    leaf[276] = 23;
+    assert!(write_sub_deployers(&schema, &[], Mode::Map, |_| Some(&leaf), |_| {}).is_none());
+    assert!(write_sub_deployers(&schema, &[], Mode::Map, |_| Some(&leaf[..276]), |_| {}).is_none());
+}
