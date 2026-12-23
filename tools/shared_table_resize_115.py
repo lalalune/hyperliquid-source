@@ -181,6 +181,16 @@ def _count(control, name):
     return value & MASK32
 
 
+def _single_threaded_flag(value):
+    # __libc_single_threaded is a 1-byte flag (cmpb $0x0); accept exact bool
+    # or exact int masked to low byte, refusing str/float/subclasses.
+    if type(value) is bool:
+        return value
+    if type(value) is int:
+        return (value & 0xFF) != 0
+    raise ValueError("single_threaded must be an exact bool or integer byte")
+
+
 def _control(control):
     if not isinstance(control, Control):
         raise ValueError("control must be a Control")
@@ -206,6 +216,7 @@ def release_entry(control, single_threaded):
     LOCK XADD (zero); the observable result is the same in this
     model, and both arms are tested.
     """
+    _single_threaded_flag(single_threaded)
     _control(control)
     use = _count(control, "use")
     weak = _count(control, "weak")
@@ -222,6 +233,7 @@ def release_entry(control, single_threaded):
 
 def release_table(table, single_threaded):
     """The release loop as written: last entry to first, nulls skipped."""
+    _single_threaded_flag(single_threaded)
     if type(table) is not Table or type(table.entries) is not list:
         raise ValueError("table must be an exact Table of entries")
     # Validate every entry before releasing any: a malformed
@@ -262,6 +274,7 @@ def replace(obj, hw, single_threaded=False):
     # Validate hw before the entry zero-store: a model-only type
     # refusal must not drop the installed table first. (The modelled
     # allocation failure below still leaves {None, k}, as written.)
+    _single_threaded_flag(single_threaded)
     k, n = size_for_hw(hw)
     if type(obj) is not Obj:
         # An Obj subclass spells the array/log reads and can

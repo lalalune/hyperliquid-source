@@ -268,7 +268,33 @@ def test_control_ctor_counts_must_be_exact_integers():
     assert (control.use, control.weak) == (5, (1 << 32) - 1)
 
 
+def test_single_threaded_flag_exact_byte():
+    for bad in ("false", 1.5, object()):
+        c = Control(2, 1)
+        try:
+            release_entry(c, bad)
+        except ValueError:
+            assert c.use == 2 and c.weak == 1
+        else:
+            raise AssertionError("release_entry accepted %r" % (bad,))
+        t = Table(1, [(None, c)])
+        try:
+            release_table(t, bad)
+        except ValueError:
+            assert c.use == 2
+        else:
+            raise AssertionError("release_table accepted %r" % (bad,))
+        o = Obj(array="old", log=3)
+        try:
+            replace(o, 8, single_threaded=bad)
+        except ValueError:
+            assert o.array == "old" and o.log == 3
+        else:
+            raise AssertionError("replace accepted %r" % (bad,))
+
+
 TESTS = [
+    test_single_threaded_flag_exact_byte,
     test_sizing_small,
     test_sizing_loop,
     test_allocation_bytes_and_guard,
