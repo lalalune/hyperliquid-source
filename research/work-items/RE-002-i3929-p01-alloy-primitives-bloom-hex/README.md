@@ -1,4 +1,4 @@
-# RE-002 #3929 p01 · alloy-primitives Bloom::accrue_raw_log, Address/B256/Bytes Debug (library code)
+# RE-002 #3929 p01 · alloy-primitives Bloom::accrue_raw_log, Address/B256/Bytes Debug, sol-types Panic Display (library code)
 
 Linux x86-64 hl-node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. MIT. No gate change. Published-crate
@@ -6,7 +6,7 @@ functions (`dependency: vendored-crates, vendored-crates:alloy-primitives`), not
 
 ## Result
 
-Five functions on the vendored-crates-p01 list equal one compiled alloy-primitives 1.6.1 body each outside
+Six functions on the vendored-crates-p01 list equal one compiled alloy-primitives 1.6.1 / alloy-sol-types 1.6.1 body each outside
 relocation fields (`verify.py`, [records.json](records.json)):
 
 | Address | Bytes | Function |
@@ -16,14 +16,15 @@ relocation fields (`verify.py`, [records.json](records.json)):
 | 0x1450870..0x145087a | 10 | `<Address as Debug>::fmt` (`mov edx,1; jmp fmt_hex`) |
 | 0x1450260..0x14502cf | 111 | `Bytes as Debug::fmt` = `Bytes as LowerHex::fmt` (two identical compiled instances; `f.pad(&hex::encode_prefixed(..))`) |
 | 0x143e330..0x143e405 | 213 | `FixedBytes<32> as Debug::fmt` (generic, instantiated in the user crate; calls its own `encode_ssse3` copy) |
+| 0x1453330..0x14534e6 | 438 | alloy-sol-types 1.6.1 `Panic as Display::fmt` (`panic` prefix, `PanicKind` strings, U256 LowerHex callee 0x1453140) |
 
-Registered as five new windows, 1,876 bytes, in
+Registered as six new windows, 2,314 bytes, in
 [vendored-crates-p01-alloy-primitives-bloom-hex.json](../../byte-windows/vendored-crates-p01-alloy-primitives-bloom-hex.json).
 No extent was registered before (`overlaps.py` prints nothing, see [offline.log](offline.log)).
 
-Of the 18 relocation fields, 9 resolve equal in the target and 9 stay open (imports: the
+Of the 39 relocation fields, 30 resolve equal in the target and 9 stay open (imports: the
 `KECCAK_ASM_SHA3_absorb/squeeze` GOT calls, `std_detect` cache GOT loads, `_rjem_sdallocx`, `_Unwind_Resume`);
-see the verify.py output in offline.log. Only the Debug stub has every reference equal. The equal callees include
+see the verify.py output in offline.log. Two functions have every reference equal: the Address Debug stub and Panic Display (all its PanicKind strings and callees). The equal callees include
 `const_hex::encode_ssse3` copies and, for the Bytes formatter, `const_hex::encode_inner` 0x14500d0 and `Formatter::pad`.
 
 ## Observations in #115
@@ -41,10 +42,10 @@ see the verify.py output in offline.log. Only the Debug stub has every reference
 ## Harness
 
 The harness is the RE-011 log-bloom harness (alloy-primitives 1.6.1 with `asm-keccak`, keccak-asm 0.1.6, the
-same Cargo.lock and profile), with five exported callers appended to `src/lib.rs` and called from
-`src/main.rs`: `raw_log_bloom` (accrue_raw_log), `addr_debug` , `addr_dyn_debug`, `bytes_dyn_debug` and `b256_dyn_debug`
-(`&dyn Debug` uses, which keep the Debug impls out of line). Without them ThinLTO drops all
-five functions (negative control in offline.log: the unmodified RE-011 harness has none of the symbols).
+same profile), with six exported callers appended (and a direct `alloy-sol-types = "=1.6.1"` dependency; the lock already held 1.6.1 and gains only the root dependency line) to `src/lib.rs` and called from
+`src/main.rs`: `raw_log_bloom` (accrue_raw_log), `addr_debug`, `addr_dyn_debug`, `bytes_dyn_debug`, `b256_dyn_debug` and `panic_display`
+(`&dyn Debug` uses, which keep the Debug and Display impls out of line). Without them ThinLTO drops all
+six functions (negative control in offline.log: the unmodified RE-011 harness has none of the symbols).
 `extract.py`, `link.py`, `target.py` are copied unchanged from RE-011. `verify.py` is RE-011's, with
 the panic-location controls skipped when no 24-byte location record is reachable (none is, here) and one
 code-byte control per function that flips every identical compiled instance.
