@@ -19,7 +19,7 @@ hyper = { version = "=0.14.29" }
 http = "=0.2.12"
 bytes = "=1.11.1"
 serde = "1"
-serde_json = "=1.0.151"
+serde_json = { version = "=1.0.151", features = ["unbounded_depth"] }
 tikv-jemallocator = "=0.6.0"
 
 [profile.release]
