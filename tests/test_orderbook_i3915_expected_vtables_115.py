@@ -31,9 +31,14 @@ class OrderbookExpectedVtables115(unittest.TestCase):
     def test_owners(self):
         records = json.loads((PACKET / "records.json").read_text())["vtables"]
         shard = json.loads((ROOT / "research/data-windows/fp-orderbook-expected-vtables.json").read_text())["data_windows"]
-        kept = [r for r in records if r["component"] in ("orderbook", "action-wire")]
+        elsewhere = {"0x642d938", "0x642fd00", "0x64335f0", "0x6452880", "0x64a1aa0", "0x64a3858", "0x64b6c60"}
+        kept = [r for r in records if r["component"] in ("orderbook", "action-wire", "foundation", "assets")
+                and r["address"] not in elsewhere]
         self.assertEqual([w["component"] for w in shard], [r["component"] for r in kept])
-        self.assertEqual(len(shard), 125)
+        self.assertEqual([w.get("dependency") for w in shard], [r.get("slot_dependency") for r in kept])
+        self.assertEqual(len(shard), 156)
+        self.assertEqual(sum("dependency" in w for w in shard), 20)
+        self.assertEqual({r["component"] for r in records if r["address"] in elsewhere}, {"foundation"})
         for r in kept:
             self.assertTrue(r["slot_window"], r["address"])
         for r in records:
@@ -44,13 +49,14 @@ class OrderbookExpectedVtables115(unittest.TestCase):
         dropped = [r for r in kept if "drop_target" in r]
         self.assertEqual(sorted((r["type"], r["component"]) for r in dropped),
                          sorted([("OrderCore", "orderbook")] * 10 + [("Relationships", "orderbook")] * 6
-                                + [("Relationships", "action-wire")]))
+                                + [("Relationships", "action-wire")]
+                                + [("Option<OrderBuilderInfo>", "foundation")] * 7 + [("Vec<Oid>", "foundation")] * 6))
 
     def test_data_windows_load(self):
         components = json.loads((ROOT / "research/components.json").read_text())["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-ob-") and "-vtable-" in r["id"]]
-        self.assertEqual(len(mine), 125)
+        self.assertEqual(len(mine), 156)
         self.assertTrue(all(r["raw_equal"] for r in mine))
         self.assertEqual(sorted({r["relocation_bytes"] for r in mine}), [8, 16])
 
