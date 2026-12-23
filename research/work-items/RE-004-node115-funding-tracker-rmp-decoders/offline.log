@@ -1,0 +1,18 @@
+$ python3 -B research/work-items/RE-004-node115-funding-tracker-rmp-decoders/rebuild.py --write
+OK 0x1807140 3287 B, 3023/3023 non-relocation bytes equal, 3040 raw-equal, 66 relocations
+OK 0x2f8b9d0 3287 B, 3023/3023 non-relocation bytes equal, 3039 raw-equal, 66 relocations
+OK 0x47de710 3287 B, 3023/3023 non-relocation bytes equal, 3040 raw-equal, 66 relocations
+REBUILD OK: {"windows": 3, "bytes": 9861, "relocations": 198}
+$ python3 -B research/work-items/RE-004-node115-funding-tracker-rmp-decoders/rebuild.py --check
+OK 0x1807140 3287 B, 3023/3023 non-relocation bytes equal, 3040 raw-equal, 66 relocations
+OK 0x2f8b9d0 3287 B, 3023/3023 non-relocation bytes equal, 3039 raw-equal, 66 relocations
+OK 0x47de710 3287 B, 3023/3023 non-relocation bytes equal, 3040 raw-equal, 66 relocations
+CHECK OK: {"windows": 3, "bytes": 9861, "relocations": 198}
+$ python3 -B research/work-items/RE-004-node115-funding-tracker-rmp-decoders/rebuild.py --negatives
+NEGATIVE visit_seq body against the FundingTracker serde_json reader 0x1f228c0 (16,355 B) vs 0x1f228c0: 3287 B (target 16355 B)
+NEGATIVE visit_seq body against the TokenInfo visit_seq 0x1805380 vs 0x1805380: 3287 B (target 3317 B)
+NEGATIVE corrupted body rejected: FAIL: 0x1807140: non-relocation differences at [0]
+$ python3 -B research/work-items/RE-004-node115-funding-tracker-rmp-decoders/rebuild.py --controls
+CONTROL token-info harness (neither change): 3149 B (target 3287 B), 2166 non-relocation byte differences in the common prefix
+CONTROL this harness without the hashbrown allocator-api2 feature: 3286 B (target 3287 B), 1391 non-relocation byte differences in the common prefix
+CONTROL this harness without perp_set_collect: 3150 B (target 3287 B), 2166 non-relocation byte differences in the common prefix
