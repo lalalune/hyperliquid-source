@@ -1,0 +1,24 @@
+$ python3 -B research/work-items/RE-007-node115-risk-position-close/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 FDE 0x4201dd0 0x42020ec 796 B sha256 6d64fd19de0d46aa78f1955170eacc1f76a5814a7e15649df1b5829db22112bb
+rustc 1.95.0 (59807616e 2026-04-14)
+build rustc +1.95.0 --crate-name store --edition=2024 -O -Coverflow-checks=yes store.rs --crate-type=lib -Ccodegen-units=16 --emit=obj -Cllvm-args=-enable-gvn-hoist -Cllvm-args=-gvn-hoist-max-depth=4 (netting crate of RE-007-risk-netting-115 + close.rs), twice
+close 796 B, target 796 B, raw-equal 746 relocation fields 14 non-relocation diffs 0
+  reloc +0x02c type 4 _ZN5store3map18L1Map$LT$K$C$V$GT$5entry17h2947c0cefea8fc4cE              -> 0x3cd25c0
+  reloc +0x062 type 4 _ZN5store6assets29perp_default_leverage_420adb017he6047fa4c1162806E      -> 0x420adb0
+  reloc +0x10d type 4 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12in -> 0x3708e80
+  reloc +0x1b0 type 4 .text._ZN5store6resize17h6b2176b2cce08c85E                               -> 0x4206f70
+  reloc +0x1ec type 4 .text._ZN5store6notify15update_leverage17hc798ac7bb9231526E              -> 0x44831a0
+  reloc +0x279 type 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h57 -> 0x4546900
+  reloc +0x2d6 type 2 anon.ddf08c1a547fd6aa8fb224d5460863d7.1.llvm.5664340135081727045         -> 0x7c624d
+  reloc +0x2dd type 2 anon.ddf08c1a547fd6aa8fb224d5460863d7.2.llvm.5664340135081727045         -> 0x647dc88
+  reloc +0x2e8 type 9 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed                          -> 0x64df770
+  reloc +0x2f9 type 2 .data.rel.ro..Lanon.ad672cb083563772309da18c3aefab0f.14                  -> 0x64768a8
+  reloc +0x2ff type 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed                          -> 0x64df830
+  reloc +0x306 type 2 .rodata..Lanon.ad672cb083563772309da18c3aefab0f.0                        -> 0x7c89f5
+  reloc +0x30d type 2 .data.rel.ro..Lanon.ad672cb083563772309da18c3aefab0f.2                   -> 0x6483f10
+  reloc +0x318 type 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic                                -> 0x64df730
+named callees bound: 5entry17h=0x3cd25c0, perp_default_leverage_420adb0=0x420adb0, insert_entry=0x3708e80, insert_mut=0x4546900, 6resize17h=0x4206f70, 15update_leverage17h=0x44831a0
+control (match Isolated => .., Cross => unreachable!()) 796 B, non-relocation diffs 3
+PASS
+$ python3 -B research/work-items/RE-007-node115-risk-position-close/verify.py --check
+PASS committed body 0x4201dd0 796 B, raw-equal 746 non-relocation diffs 0, 14 destinations bound
