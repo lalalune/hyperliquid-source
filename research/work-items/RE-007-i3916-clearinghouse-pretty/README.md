@@ -1,4 +1,4 @@
-# RE-007 / 3916 · Clearinghouse, UserStates, CumFunding and perp UserState and outcome spec pretty JSON writers (0x4482170, 0x446b620, 0x448b410, 0x3beac00, 0x4d6fee0, 0x4490790, 0x547c280), the outcome deployer row pretty JSON writer (0x3c0ab30, 0x275af60, 0x4d7b7d0) the ReserveAccumulator pretty JSON writer (0x420f0c0) the PerpMeta pretty JSON writer (0x3c40400) and two pretty JSON u64 deque element writers (0x3d53640, 0x3d534c0)
+# RE-007 / 3916 · Clearinghouse, UserStates, CumFunding and perp UserState and outcome spec pretty JSON writers (0x4482170, 0x446b620, 0x448b410, 0x3beac00, 0x4d6fee0, 0x4490790, 0x547c280), the outcome deployer row pretty JSON writer (0x3c0ab30, 0x275af60, 0x4d7b7d0) the ReserveAccumulator pretty JSON writer (0x420f0c0) the PerpMeta pretty JSON writer (0x3c40400) two pretty JSON u64 deque element writers (0x3d53640, 0x3d534c0) and the order-book PriorityKey pretty JSON writer (0x4494d10)
 
 Linux x86-64 node 115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Addresses are ELF virtual addresses in hex, ends exclusive. Static analysis only. No gate change.
@@ -19,10 +19,11 @@ Addresses are ELF virtual addresses in hex, ends exclusive. Static analysis only
 | 3c40400..3c405ec PerpMeta (Clearinghouse meta) writer | 492 | see offline.log | all equal | relocation-qualified |
 | 3d53640..3d537be u64 deque element writer (foundation, rust-core; not registered here) | 382 | see offline.log | all equal | relocation-qualified |
 | 3d534c0..3d5363e u64 deque element writer, second instance (foundation, rust-core; not registered here) | 382 | see offline.log | all equal | relocation-qualified |
+| 4494d10..4494ff2 PriorityKey writer (orderbook) | 738 | see offline.log | all equal | relocation-qualified |
 
 The two outcome spec rows are compared here but NOT registered: RE-002-node115-state-sequence-writers
 registered both extents from compiled source first (see [withdrawn.json](withdrawn.json)). This packet
-registers the other ten windows (the two deque element writers are also
+registers the other eleven windows (the two deque element writers are also
 already registered, by RE-001-node115-pretty-deque-numbers, and are listed in withdrawn.json); the three outcome deployer windows are registered under
 exchange, which owns the deployer row (its MessagePack writer 0x3c0ad30 is exchange
 RE-010-i3919-outcome-deployer-serialize), and so is the ReserveAccumulator window (its
@@ -34,10 +35,10 @@ book crate, v0 symbols,
 -C save-temps; serde 1.0.229, serde_json 1.0.154 with raw_value and unbounded_depth, indexmap
 2.10.0, itoa 1.0.11, chrono 0.4.38, impl-serde 0.4.0, tikv-jemallocator 0.6.0, all from repository paths), takes the six compiled functions
 from the post-ThinLTO objects and compares them with the complete .eh_frame FDE extents of node 115
-using tools/byte_progress.compare (the PerpUserState body against both 0x3beac00 and 0x4d6fee0, the OutcomeSpec body against both 0x4490790 and 0x547c280, the DeployerState body against 0x3c0ab30, 0x275af60 and 0x4d7b7d0, the ReserveAccumulator body against 0x420f0c0, the PerpMeta body against 0x3c40400, the deque element closure against 0x3d53640 and 0x3d534c0).
+using tools/byte_progress.compare (the PerpUserState body against both 0x3beac00 and 0x4d6fee0, the OutcomeSpec body against both 0x4490790 and 0x547c280, the DeployerState body against 0x3c0ab30, 0x275af60 and 0x4d7b7d0, the ReserveAccumulator body against 0x420f0c0, the PerpMeta body against 0x3c40400, the deque element closure against 0x3d53640 and 0x3d534c0, the PriorityKey body against 0x4494d10).
 Relocation fields are masked and then checked one by one: the key literals and serde_json ser.rs
-Locations hold the same bytes in node 115 (82 data fields over the fourteen windows), each symbol
-selects a single target address, and 42 corrupted inputs are rejected. The raw
+Locations hold the same bytes in node 115 (86 data fields over the fifteen windows), each symbol
+selects a single target address, and 45 corrupted inputs are rejected. The raw
 output is [offline.log](offline.log); verify.py --rebuild rebuilt the packet identically.
 tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies without building.
 
@@ -128,6 +129,13 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   function in RE-001 owners.tsv against the compiled body found only these two. Both extents were
   already registered from compiled source by RE-001-node115-pretty-deque-numbers; this packet only
   adds an independent reproduction and registers neither.
+* 0x4494d10 (738 bytes) writes the keys r and o in that order: r (+8) through 4221260 (a u32 writer
+  with the itoa loop inlined, called with the field pointer and the serializer, its result tested),
+  o (+0) in place through the argument-promoted serialize_u64 37be790; the object end and its
+  indent loop are inline. Callers: 4496677 in the PriorityDequeEntry writer 0x4496550 (registered
+  under orderbook by RE-002-node115-trading-state-encoders) and 45f823d in 45f7f30. A scan of every
+  738-byte function in RE-001 owners.tsv against the compiled body found only this one. It is
+  registered under orderbook, the owner of its caller.
 
 ## Inferences
 
@@ -191,6 +199,13 @@ tests/test_risk_clearinghouse_pretty_115.py rechecks the committed bodies withou
   against 0x4665b40 and 0x465a9e0; both are already registered (0x465a9e0 by
   RE-007-node115-risk-question-entry, 0x4665b40 as a differing-callee copy) and are not
   re-registered here.
+* 0x4494d10 is the derived Serialize of PriorityKey { r: PriorityRate, o: Oid } (the field set of
+  the trading-state type library of RE-002-node115-trading-state-encoders; derive order r, o).
+  Scratch builds (not archived): with PriorityRate in the same module the body is also 738 bytes
+  but drops the result test after the r call (192 bytes differ), because the callee is then known
+  to return Ok; with PriorityRate in its own module (its own unit) the body matches. In the same
+  build the PriorityRate writer is 427 bytes with no difference outside relocations against
+  4221260, which main already lists as an exact copy (exact-copies.json); it is not registered here.
 * They are registered as risk: Clearinghouse state is l1/src/clearinghouse code. RE-001 owners.tsv
   only gives crate:serde_json as a lead, from the serde_json Locations that the derive inlines.
   0x4482170 was allocated to the assets part lists by address proximity.

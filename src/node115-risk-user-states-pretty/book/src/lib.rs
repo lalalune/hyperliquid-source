@@ -467,3 +467,41 @@ pub mod qids {
 pub fn write_qhist(v: &qids::QHist) -> String {
     serde_json::to_string_pretty(v).unwrap()
 }
+
+pub mod prio_rate {
+    //! The order-book priority rate newtype in its own module (own unit): node 115 0x4221260 is
+    //! its out-of-line pretty writer, and the PriorityKey writer 0x4494d10 checks its result,
+    //! which it can only do when the callee is outside its unit.
+    use serde::Serialize;
+    #[derive(Serialize, Clone, Copy)]
+    pub struct PriorityRate(pub u32);
+}
+pub mod prio {
+    //! Order-book priority key (node 115 0x4494d10, keys r then o; o at +0, r at +8), the field set
+    //! of PriorityKey in RE-002-node115-trading-state-encoders. o is written in place through the
+    //! argument-promoted serialize_u64 0x37be790; r through the out-of-line PriorityRate writer.
+    //! Cloid2 and PrioCompanion are a harness companion: a second u64 newtype keeps the unit's
+    //! serialize_u64 copy out of line, a second PriorityRate user keeps its writer out of line.
+    use serde::Serialize;
+    #[derive(Serialize, Clone, Copy)]
+    pub struct Oid(pub u64);
+    pub use crate::prio_rate::PriorityRate;
+    #[derive(Serialize, Clone, Copy)]
+    pub struct PriorityKey { pub r: PriorityRate, pub o: Oid }
+    #[derive(Serialize, Clone, Copy)]
+    pub struct Cloid2(pub u64);
+    #[derive(Serialize)]
+    pub struct PrioCompanion { pub a: Cloid2, pub b: PriorityRate, pub c: Cloid2 }
+}
+#[inline(never)]
+pub fn write_prio(v: &Vec<prio::PriorityKey>) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
+#[inline(never)]
+pub fn write_prio_map(v: &L1Map<u64, prio::PriorityKey>) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
+#[inline(never)]
+pub fn write_prio_company(v: &prio::PrioCompanion) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
