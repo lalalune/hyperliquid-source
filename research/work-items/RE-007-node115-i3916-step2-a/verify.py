@@ -489,7 +489,7 @@ def candidates(records):
         role = '24-byte mark' if marks else '20-byte user-state key'
         windows.append(dict(id=f'node115-i3916-step2-a-join-{va:x}',target='node115',
             component='risk' if marks else 'orderbook',dependency='vendored-crates',
-            label=f'Rayon join_context, {role} collection, two distinct unwind pads missing ({va:#x})',
+            label=f'Rayon join_context, {role} collection, two distinct unwind pads missing, unmatched same-extent candidate ({va:#x})',
             start=va,end=row['end'],target_body_sha256=row['target_body_sha256'],
             source_kind='Rust 1.95.0 post-ThinLTO object, owned Vec filter_map, unplaced',
             boundary_basis='Complete node #115 FDE and compiler STT_FUNC with matching FDE range and CFI',
