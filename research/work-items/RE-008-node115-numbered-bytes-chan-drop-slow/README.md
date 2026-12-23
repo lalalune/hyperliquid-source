@@ -3,7 +3,7 @@
 Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-#H Result
+## Result
 
 One whole #115 FDE, 0x5a8b950..0x5a8ba98 (328 B), is equal outside its 8 relocation fields
 (296/296 non-relocation bytes; 303/328 raw) and equal in full after S + A - P with each field
@@ -30,7 +30,7 @@ of 24-byte values is freed with size 0x320 (checked by `blocks()`).
 The destinations are read from #115 (the role table in [verify.py](verify.py) names the only address each
 rebuilt symbol may stand for); the bytes outside those fields come from the compiler.
 
-#H Owner
+## Owner
 
 Component consensus, dependency rust-alloc, as for the batch-15 channel `drop_slow` windows.
 Node #115 reaches 0x5a8b950 only through GOT slot 0x64e4cb0. Its users include 0x2dde540 (consensus
@@ -40,7 +40,7 @@ three copies of a 176-byte consensus peer record drop (0x24b4d50, 0x2781e60, 0x2
 [consensus closure](../RE-008-node115-consensus-closure/README.md): the chain goes through indirect calls,
 so the owner rests on these users and on the batch-15 payload model, not on a closure path.
 
-#H Evidence
+## Evidence
 
 - [verify.py](verify.py): builds twice in a temporary directory under `work/`, picks the one symbol whose
   bytes match, links its fields, flips each of the 328 target bytes as a corruption control, and checks
