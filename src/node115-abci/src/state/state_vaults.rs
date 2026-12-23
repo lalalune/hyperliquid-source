@@ -2,7 +2,7 @@
 //! RE-010-node115-vault-withdrawal/lockup-wire for the paired read/write probes.
 
 use super::state_guards::{GuardError, read_duration};
-use super::state_scalars::Cursor;
+use super::state_scalars::{Cursor, ScalarError, Token, Unexpected, refuse};
 
 /// Append Vault field 8 (0x28b9bfa → 0x293d950). Both encodings preserve
 /// the binary64 word at +0x78. Validation occurs on read.
@@ -29,7 +29,7 @@ use node115_checkpoint_clock_text::time_producer::DateTime;
 use super::state_guards::{Guard, decode};
 use super::state_maps::{UserMap, record};
 use super::state_records::{User, Value};
-use super::state_trackers::{Seconds, fields};
+use super::state_trackers::{Float, Seconds, UsdcNtl, amount, fields};
 
 // The projection requires the enclosing fields but only interprets the
 // selected values. Other fields are skipped as complete MessagePack values.
@@ -45,19 +45,64 @@ impl Value for Skipped {
     }
 }
 
-/// The two packed clocks in the follower row at +0x18 and +0x24.
-/// A successful top-up changes the latter.
+/// Ownership at the start of a follower value (0x1c46fa0). The #115
+/// reader preserves any fraction, including negative and nonfinite values.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct VaultOwnership {
+    pub fraction: Float,
+    pub basis: UsdcNtl,
+}
+
+fields!(VaultOwnership {
+    "f" fraction: Float,
+    "b" basis: UsdcNtl,
+} aliases ["fraction" => 0, "basis" => 1]);
+
+/// Signed ledger amount. The newtype reader at 0x17cb550 dispatches bare
+/// numbers to 0x33f75a0, while arrays use a plain i64 at 0x3433aa0.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Ntli(pub i64);
+
+impl Value for Ntli {
+    fn read(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Self, GuardError> {
+        amount(
+            cursor,
+            byte,
+            |token| match token {
+                Token::Signed(v) => Ok(Self(v)),
+                Token::Unsigned(v) => i64::try_from(v)
+                    .map(Self)
+                    .map_err(|_| GuardError::NtliOverflow(v)),
+                _ => unreachable!("an integer token"),
+            },
+            |cursor| {
+                let (marker, token) = cursor.token()?;
+                match token {
+                    Token::Signed(v) => Ok(Self(v)),
+                    Token::Unsigned(v) => i64::try_from(v)
+                        .map(Self)
+                        .map_err(|_| ScalarError::InvalidValue(Unexpected::Unsigned(v)).into()),
+                    _ => Err(refuse(marker, token).into()),
+                }
+            },
+        )
+    }
+}
+
+/// Follower value (0x1949fc0). Ownership occupies +0x00..+0x10, then
+/// ledger change at +0x10 and packed clocks at +0x18 and +0x24.
+/// See RE-010-node115-vault-withdrawal/follower-balances.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FollowerClocks {
-    _ownership: Skipped,
-    _net: Skipped,
+    pub ownership: VaultOwnership,
+    pub net_ledger_change: Ntli,
     pub vault_entry_time: DateTime,
     pub last_deposit_time: DateTime,
 }
 
 fields!(FollowerClocks {
-    "o" _ownership: Skipped,
-    "n" _net: Skipped,
+    "o" ownership: VaultOwnership,
+    "n" net_ledger_change: Ntli,
     "v" vault_entry_time: DateTime,
     "l" last_deposit_time: DateTime,
 } aliases [

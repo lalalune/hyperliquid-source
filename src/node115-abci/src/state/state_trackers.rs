@@ -171,7 +171,7 @@ pub struct Px(pub NonZeroU64);
 
 /// An amount written as a bare integer (checked by `visit`) or as an array
 /// of the integer and an ignored second value.
-fn amount<T: Value>(
+pub(super) fn amount<T: Value>(
     cursor: &mut Cursor<'_>,
     byte: Option<u8>,
     visit: impl Fn(Token) -> Result<T, GuardError>,

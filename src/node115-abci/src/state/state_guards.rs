@@ -64,6 +64,8 @@ pub enum GuardError {
     /// `invalid value {} for WeiPriv when visiting i64` (0x448f62), from the
     /// `Wei` reader 0x2f782f0 of the gas auction fields.
     WeiNegative(i64),
+    /// Bare unsigned integer too large for the signed ledger amount (0x41fcff0).
+    NtliOverflow(u64),
     /// `invalid value {} for SzPriv when visiting i64`.
     SzNegative(i64),
     /// `invalid value {} for PxPriv converting to intermediate u64 when
@@ -101,6 +103,9 @@ impl fmt::Display for GuardError {
             Self::MissingField(name) => write!(f, "missing_field:{name}"),
             Self::DuplicateField(name) => write!(f, "duplicate_field:{name}"),
             Self::WeiNegative(v) => write!(f, "wei_i64:{v}"),
+            Self::NtliOverflow(v) => {
+                write!(f, "custom:invalid value {v} for NtliPriv when visiting u64")
+            }
             Self::SzNegative(v) => {
                 write!(f, "custom:invalid value {v} for SzPriv when visiting i64")
             }

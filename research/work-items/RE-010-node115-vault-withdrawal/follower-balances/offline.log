@@ -1,0 +1,174 @@
+c6bc81c9bb602ca6283437b4cc7e655d55d01832
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+Capstone 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+4258cc02061af8c3c670b6e5dd3a31cfc25b43deccdc330bcf36198495918df8  research/work-items/RE-010-node115-vault-withdrawal/lockup-wire/replay.py
+c7a2fc3cf3e4e4a4954c4c55989ee195540f44c20bb4cd4ed5ed527e943e607b  research/work-items/RE-010-node115-vault-withdrawal/vault-rows/readback.py
+7914d92b477b3893a92034ca7d8962e61a87bbd2dca47f54c1f71c887e873dd4  src/node115-abci/Cargo.lock
+10346854e3c051e4016c884bf495c5210fc8fff28cbc8940f946135a542ed4a4  src/node115-abci/src/state/state_vaults.rs
+1a9ecfd6c68330ea7040089eb1c9235846c4f51da19dc3835b6e26fe0e6acd78  src/node115-abci/src/state/state_guards.rs
+0957849023c98376330087d4b09e3bb9e01be41f6e5c150e07353ffca39b69b0  src/node115-abci/src/state/state_trackers.rs
+27aa5245ef80db2877eb77b9227ae02bac824f37e416ca1754963446d3cb61c2  src/node115-abci/tests/follower_balances.rs
+Capstone x86-64 Intel syntax. Unmasked bytes at ELF VA
+33f77dc 7831 js 0x33f780f
+33f781c e8cf57e000 call 0x41fcff0
+194a204 e897cd2f00 call 0x1c46fa0
+194a217 488b442408 mov rax, qword ptr [rsp + 8]
+194a224 488b442410 mov rax, qword ptr [rsp + 0x10]
+194a2e9 e86212e8ff call 0x17cb550
+194a810 e88bc72f00 call 0x1c46fa0
+194a85f e8ec0ce8ff call 0x17cb550
+1c47217 e854d5b8ff call 0x17d4770
+1c47918 ff150aa98904 call qword ptr [rip + 0x489a90a]
+1c48019 ff1509a28904 call qword ptr [rip + 0x489a209]
+1c48055 e816c7b8ff call 0x17d4770
+17cb698 ff158a6fd104 call qword ptr [rip + 0x4d16f8a]
+17cb785 e81600bf00 call 0x23bb7a0
+Base, new invalid_balances_propagate_to_vault test only
+test invalid_balances_propagate_to_vault ... FAILED
+f:c0: (VaultLockups { _name: Skipped, _description: Skipped, create_time: DateTime { date: Date { year: 1970, ordinal: 1, flags: 10, packed: 16138266 }, seconds_of_day: 0, nanoseconds: 0 }, vault_user: User([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]), leader: User([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]), user_states: {User([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7]): FollowerClocks { _ownership: Skipped, _net: Skipped, vault_entry_time: DateTime { date: Date { year: 1970, ordinal: 1, flags: 10, packed: 16138266 }, seconds_of_day: 0, nanoseconds: 7 }, last_deposit_time: DateTime { date: Date { year: 1970, ordinal: 1, flags: 10, packed: 16138266 }, seconds_of_day: 0, nanoseconds: 15 } }}, _commission: Skipped, _closed: Skipped, lockup_duration: Seconds(4626322717216342016), _allowed: Skipped, _relationship: Skipped, _always_close: Skipped, _status: Skipped }, 176)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test follower_balances`
+Unchecked conversion control
+test invalid_balances_propagate_to_vault ... FAILED
+test preserved_fraction_basis_and_signed_change ... ok
+n:cf8000000000000000: (VaultLockups { _name: Skipped, _description: Skipped, create_time: DateTime { date: Date { year: 1970, ordinal: 1, flags: 10, packed: 16138266 }, seconds_of_day: 0, nanoseconds: 0 }, vault_user: User([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]), leader: User([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]), user_states: {User([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7]): FollowerClocks { ownership: VaultOwnership { fraction: Float(4598175219545276416), basis: UsdcNtl(4) }, net_ledger_change: Ntli(-9223372036854775808), vault_entry_time: DateTime { date: Date { year: 1970, ordinal: 1, flags: 10, packed: 16138266 }, seconds_of_day: 0, nanoseconds: 7 }, last_deposit_time: DateTime { date: Date { year: 1970, ordinal: 1, flags: 10, packed: 16138266 }, seconds_of_day: 0, nanoseconds: 15 } }}, _commission: Skipped, _closed: Skipped, lockup_duration: Seconds(4626322717216342016), _allowed: Skipped, _relationship: Skipped, _always_close: Skipped, _status: Skipped }, 192)
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test follower_balances`
+Restored dev
+     Running tests/follower_balances.rs
+test invalid_balances_propagate_to_vault ... ok
+test preserved_fraction_basis_and_signed_change ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/locus_vaults.rs
+test manually_supplied_state_must_bound_the_field ... ok
+test both_collection_encodings_preserve_keys_clocks_and_error_order ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/named_checkpoint.rs
+test both_layouts_have_the_same_named_envelope ... ok
+test compact_bad_tags_and_earlier_child_errors ... ok
+test stops_at_the_first_failing_child_even_after_partial_output ... ok
+test compact_values_are_independent_across_packed_bytes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/state_file.rs
+test absent_field_tables_match_the_115_site_counts ... ok
+test aliases_unknown_keys_and_defaulted_fields ... ok
+test duplicates_are_rejected_including_through_an_alias ... ok
+test depth_budget_is_the_decoder_budget ... ok
+test chain_and_values_of_any_shape_are_framed ... ok
+test reader_names_match_writer_order ... ok
+test fixture_splits_into_every_child_and_ignores_aux ... ok
+test root_errors_come_from_the_root_visitor ... ok
+test array_records_and_their_lengths ... ok
+test the_first_rejected_field_in_field_order_is_reported ... ok
+test each_absent_locus_field_is_rejected_or_defaulted ... ok
+test each_absent_exchange_field_is_rejected_or_defaulted ... ok
+test truncation_and_corruption_never_pass ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/state_file_forms.rs
+test bin_records_are_byte_sequences ... ok
+test mutated_rows_are_refused ... ok
+test values_that_are_not_records_fail_as_in_115 ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_guards.rs
+test bucket_millis_is_non_zero_and_extra_bin_bytes_are_ignored ... ok
+test a_whole_state_file_yields_its_guards ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_maps.rs
+test earlier_fields_share_the_corrected_refusals ... ok
+test a_whole_state_file_yields_its_maps ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/state_scalars.rs
+test codecs_differ_where_the_records_say ... ok
+test a_whole_state_file_yields_its_scalars ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_trackers.rs
+test a_whole_state_file_yields_its_trackers ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/state_vaults.rs
+test writer_preserves_bits_before_reader_validation ... ok
+test field_matches_map_and_sequence_readers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vault_lockups.rs
+test invalid_duration_is_not_an_absent_field ... ok
+test lockup_inputs_survive_the_enclosing_record ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Restored release
+     Running tests/follower_balances.rs
+test invalid_balances_propagate_to_vault ... ok
+test preserved_fraction_basis_and_signed_change ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/locus_vaults.rs
+test manually_supplied_state_must_bound_the_field ... ok
+test both_collection_encodings_preserve_keys_clocks_and_error_order ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/named_checkpoint.rs
+test both_layouts_have_the_same_named_envelope ... ok
+test compact_bad_tags_and_earlier_child_errors ... ok
+test stops_at_the_first_failing_child_even_after_partial_output ... ok
+test compact_values_are_independent_across_packed_bytes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_file.rs
+test absent_field_tables_match_the_115_site_counts ... ok
+test aliases_unknown_keys_and_defaulted_fields ... ok
+test chain_and_values_of_any_shape_are_framed ... ok
+test array_records_and_their_lengths ... ok
+test depth_budget_is_the_decoder_budget ... ok
+test duplicates_are_rejected_including_through_an_alias ... ok
+test reader_names_match_writer_order ... ok
+test root_errors_come_from_the_root_visitor ... ok
+test fixture_splits_into_every_child_and_ignores_aux ... ok
+test the_first_rejected_field_in_field_order_is_reported ... ok
+test each_absent_locus_field_is_rejected_or_defaulted ... ok
+test each_absent_exchange_field_is_rejected_or_defaulted ... ok
+test truncation_and_corruption_never_pass ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_file_forms.rs
+test mutated_rows_are_refused ... ok
+test values_that_are_not_records_fail_as_in_115 ... ok
+test bin_records_are_byte_sequences ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_guards.rs
+test bucket_millis_is_non_zero_and_extra_bin_bytes_are_ignored ... ok
+test a_whole_state_file_yields_its_guards ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test a_changed_record_is_caught ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_maps.rs
+test a_whole_state_file_yields_its_maps ... ok
+test earlier_fields_share_the_corrected_refusals ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_scalars.rs
+test codecs_differ_where_the_records_say ... ok
+test a_whole_state_file_yields_its_scalars ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_trackers.rs
+test a_whole_state_file_yields_its_trackers ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_vaults.rs
+test writer_preserves_bits_before_reader_validation ... ok
+test field_matches_map_and_sequence_readers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vault_lockups.rs
+test invalid_duration_is_not_an_absent_field ... ok
+test lockup_inputs_survive_the_enclosing_record ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+warning: `node115-abci` (lib) generated 10 warnings (run `cargo clippy --fix --lib -p node115-abci -- --no-deps` to apply 5 suggestions)
