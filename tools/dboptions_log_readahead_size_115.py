@@ -113,13 +113,26 @@ MASK32 = (1 << 32) - 1
 MASK8 = (1 << 8) - 1
 
 
+
+def _pinned(name, expected):
+    # The *_DEFAULT values are the ctor defaults, MASK64/
+    # MASK32/MASK8 the field widths, OPTION_TYPE_INFO the
+    # name-to-offset map and PERSIST_DELIMITER the OPTIONS
+    # delimiter: rebound, a default/width/offset spelled
+    # another value or the offset lookup crashed raw.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 def _qword(value, label):
+    _pinned('MASK64', 18446744073709551615)
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % label)
     return value & MASK64
 
 
 def _byte(value, label):
+    _pinned('MASK8', 255)
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % label)
     return value & MASK8
@@ -132,6 +145,7 @@ def _bool_byte(value, label):
 
 
 def _signed_dword(value, label):
+    _pinned('MASK32', 4294967295)
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % label)
     value &= MASK32
@@ -211,6 +225,12 @@ class DBOptions:
         # mov %ax,0x101... (lowest_used_cache_tier=1,
         # enforce_single_del_contracts=true at +0x288/+0x289).
         # +0x21b is never stored.
+        _pinned('LOG_READAHEAD_SIZE_DEFAULT', 0)
+        _pinned('INT_MAX', 2147483647)
+        _pinned('BGERROR_RESUME_RETRY_INTERVAL_DEFAULT', 1000000)
+        _pinned('DB_HOST_ID_DEFAULT', '__hostname__')
+        _pinned('LOWEST_USED_CACHE_TIER_DEFAULT', 1)
+        _pinned('ENFORCE_SINGLE_DEL_CONTRACTS_DEFAULT', True)
         self.wal_compression = 0
         self.atomic_flush = False
         self.avoid_unnecessary_blocking_io = False
@@ -400,6 +420,8 @@ class ConfigOptions:
     names resolved by this work item (see #4108 for the rest)."""
 
     def __init__(self):
+        _pinned('CONFIGOPTIONS_SANITY_LEVEL_DEFAULT', 255)
+        _pinned('CONFIGOPTIONS_FILE_READAHEAD_SIZE_DEFAULT', 524288)
         self.flag0, self.flag1, self.flag2, self.flag3 = 0, 1, 1, 1
         self.invoke_prepare_options = True  # +0x03, default 1
         self.delimiter = ";"  # +0x08
@@ -423,6 +445,7 @@ class DBOptionsConfigurable:
 def option_type_info_offset(name):
     """The static initializer's OptionTypeInfo offset for a DBOptions
     field name (ImmutableDBOptions-relative for the immutable fields)."""
+    _pinned('OPTION_TYPE_INFO', {'log_readahead_size': 416, 'best_efforts_recovery': 440, 'max_bgerror_resume_count': 444, 'avoid_unnecessary_blocking_io': 408, 'write_dbid_to_manifest': 410, 'max_open_files': 64})
     if name not in OPTION_TYPE_INFO:
         raise KeyError("no OptionTypeInfo entry for " + name)
     return OPTION_TYPE_INFO[name]
@@ -433,6 +456,7 @@ def persist_outer(db_options):
     ConfigOptions defaults, delimiter "\\n  ", invoke_prepare_options 0,
     and -- only when db_opt.log_readahead_size > 0 --
     config_options.file_readahead_size = db_opt.log_readahead_size."""
+    _pinned('PERSIST_DELIMITER', '\n  ')
     cfg = ConfigOptions()
     cfg.delimiter = PERSIST_DELIMITER
     cfg.invoke_prepare_options = False
