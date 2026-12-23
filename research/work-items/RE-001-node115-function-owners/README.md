@@ -493,8 +493,14 @@ begin with the new one.
 - info-api-lead review (issue #3921, 2026-12-22) moved 2 windows out of info-api. 0x2a38440 (the eth_usingBigBlocks
   flag read closure under the profiled lock) has two direct call sites, both in evm-rpc 0x2a24be0 (evm_rpc.rs:454
   handler), and moves to evm-rpc. 0x3dd4ec0 (a differing-callee copy of the info builder-keys body) has one direct
-  caller, the l1-shared vote helper 0x451db50, and moves to l1-shared. Labels are unchanged. Only direct call/jmp rel32
+  caller, the l1-shared vote helper 0x451db50, and moves to l1-shared. (2026-12-23: the hourly copy registration placed 0x3dd4ec0 back under info-api by inheritance, since l1-shared is a SHARED caller there; the row is dropped from moved-windows.tsv and the owner is an open doubt.) Labels are unchanged. Only direct call/jmp rel32
   sites were searched. [info_api_moves.py](info_api_moves.py) checks each row; its output is info-api-lead-moves.log.
+- info-api-lead review (issue #3921, 2026-12-23) moved 3 profiled-lock closures out of info-api. They were registered under
+  info-api by RE-012-node115-profiled-reads-01 and -locks-02 because an older info-api inventory listed them. Each is called
+  only from a generic foundation lock wrapper, and every caller of that wrapper is an unregistered function with a proved
+  own-Location owner: 0x2a5ac50 and 0x4fc7980 (via 0x29be600 / 0x4f1a940 from 0x2af7150 / 0x4dfe6d0,
+  node/src/consensus/execution_state.rs:128) move to consensus; 0x4fc1160 (via 0x4f2baf0 from 0x4ec71b0, node/src/artifact.rs:26)
+  moves to node-runtime. Ids, extents, labels and sources are unchanged. HOP_MOVES in info_api_moves.py checks the two hops.
 - risk-lead review (issue 3916, 2026-12-22): the outcome name template expander `0x4491460` (885 B) and the name length check
   `0x4491be0` (363 B) of RE-007-i3916-outcome-name-templates move from risk to exchange (component only; ids, extents, sources and
   relocation evidence unchanged). Neither has a Location or type string of its own. `check_slot_chains()` in `risk_moves.py` walks
