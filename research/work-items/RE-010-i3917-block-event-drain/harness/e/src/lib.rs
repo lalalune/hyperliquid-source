@@ -63,6 +63,7 @@ pub fn lists(a: &mut Vec<Trade>, b: &mut Vec<Fill>, c: &mut Vec<BookDiff>, d: &m
 }
 
 pub mod perp;
+pub mod spot;
 pub mod book {
     use super::{Address, Hash, OrderChange, Time, TwapChange};
     use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -82,11 +83,12 @@ pub mod book {
     #[derive(Clone, Copy, PartialEq, Eq)] #[repr(u8)] pub enum Way { B, A }
     /// A match with its two sides: 632 bytes.
     #[repr(C)] pub struct Match { pub sides: [Side; 2], pub asset: u64, pub px: u64, pub sz: u64, pub w: [u64; 2], pub time: Time, pub way: Way }
-    #[repr(C)] pub struct SideW { start: Option<u64>, w: [u64; 5], slot: ManuallyDrop<Option<Slot>>, x: [u64; 9], list: ManuallyDrop<Option<Rows>>, y: [u64; 10] }
+    #[repr(C)] pub struct SideW { pub start: Option<[u64; 2]>, pub twap: Option<u64>, w: [u64; 2], slot: ManuallyDrop<Option<Slot>>, x: [u64; 9], list: ManuallyDrop<Option<Rows>>, y: [u64; 4], pub id: u64, pub user: Address, pub key: [u8; 17] }
     impl Drop for SideW { #[inline(always)] fn drop(&mut self) { unsafe { ManuallyDrop::drop(&mut self.list); ManuallyDrop::drop(&mut self.slot) } } }
-    #[repr(C)] pub struct Wide { sides: [SideW; 2], w: [u64; 7] }
+    #[repr(C)] pub struct Wide { pub sides: [SideW; 2], pub asset: u64, pub px: u64, pub sz: u64, pub w: [u64; 2], pub time: Time, pub way: Way }
     const _: () = assert!(size_of::<SideW>() == 296 && size_of::<Wide>() == 648 && size_of::<Event7<Wide>>() == 712);
     impl Match { #[inline] pub fn side(&self, way: Way) -> &Side { match way { Way::B => &self.sides[0], Way::A => &self.sides[1] } } }
+    impl Wide { #[inline] pub fn side(&self, way: Way) -> &SideW { match way { Way::B => &self.sides[0], Way::A => &self.sides[1] } } }
     #[repr(C)] pub struct Done<E> { pub m: E, pub w: [u64; 3], pub a: bool, pub b: bool, pub way: Way, pub hash: Option<Hash> }
     pub enum Level { New(Option<u64>, u64), Update(u64, u64), Remove }
     #[repr(C)] pub struct Item([u8; 20], Vec<u64>);

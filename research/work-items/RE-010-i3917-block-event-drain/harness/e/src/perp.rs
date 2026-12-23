@@ -5,8 +5,8 @@ use std::{cell::Cell, mem::MaybeUninit};
 
 #[repr(C)] pub struct Asset { pub name: String, words: [u8; 5], decimals: u8, tail: [u8; 2] }
 #[repr(C)] pub struct Meta { assets: Vec<Asset>, pad: [u64; 7], dex: u64 }
-const POW: [f64; 256] = { let mut a = [1.0; 256]; let mut i = 1; while i < 256 { a[i] = a[i - 1] * 10.0; i += 1; } a };
-#[derive(Debug, Clone, Copy)] #[repr(C)] pub struct Row { twap_id: Option<u64>, amount: f64, id: u64, address: Address, key: [u8; 17] }
+pub(crate) const POW: [f64; 256] = { let mut a = [1.0; 256]; let mut i = 1; while i < 256 { a[i] = a[i - 1] * 10.0; i += 1; } a };
+#[derive(Debug, Clone, Copy)] #[repr(C)] pub struct Row { pub(crate) twap_id: Option<u64>, pub(crate) amount: f64, pub(crate) id: u64, pub(crate) address: Address, pub(crate) key: [u8; 17] }
 impl Meta {
     #[inline]
     fn get(&self, asset: u64) -> Option<&Asset> { if asset / 10_000 == self.dex { self.assets.get((asset % 10_000) as usize) } else { None } }
