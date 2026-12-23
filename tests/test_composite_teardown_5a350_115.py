@@ -17,6 +17,7 @@ from composite_teardown_5a350_115 import (
     Record,
     destruct,
 )
+import composite_teardown_5a350_115 as _mod0445
 
 
 def _empty_chunk():
