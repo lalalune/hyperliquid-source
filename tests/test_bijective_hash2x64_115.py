@@ -308,5 +308,25 @@ class Surrogate0645Test(unittest.TestCase):
         self.assertEqual(m._imm64(b'\x01' + bytes(15), _flat, 0, 0), 1)
         self.assertEqual(m._transfer_target(bytearray(b'\xe8' + bytes(4)), _flat, 0), 5)
         self.assertEqual(m.file_offset(_flat, 8, 8), 8)
+
+
+class Surrogate0715Test(unittest.TestCase):
+    def test_refuses_malformed_input_0715(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        _flat = {'s': {'address': 0, 'size': 0x100, 'type': 1, 'offset': 0}}
+        with self.assertRaisesRegex(ValueError, "verify"):
+            m.verify('\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            m.generate(b'not the target', '\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            m.generate('\ud800', 'out')
+        with self.assertRaisesRegex(ValueError, "objdump"):
+            m._objdump_text('\ud800', _flat, 0, 1)
+        with self.assertRaisesRegex(ValueError, "objdump"):
+            m._objdump_text(b'\x90' * 16, _flat, 8, 4)
+        with self.assertRaisesRegex(ValueError, "digest"):
+            m.verify(b'not the target')
 if __name__ == '__main__':
     unittest.main()
