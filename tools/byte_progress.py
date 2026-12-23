@@ -1,6 +1,7 @@
 """Count selected compiled-code comparisons, never infer whole-module coverage."""
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from elf_index import sections
@@ -122,6 +123,12 @@ def relaxation_bytes(source, target, offset, kind, name):
     return None
 
 
+# std::panicking::panic_count cleanup: dec qword fs:[base], then mov byte fs:[base+8],0. In between, the caught
+# payload (rax, rdx) may be saved by up to two moves: mov reg,rax|rdx or mov [rsp+disp8],rax|rdx.
+PANIC_CLEANUP = re.compile(rb'(\x64\x48\xff\x0c\x25)\0{4}((?:[\x48\x49]\x89[\xc0-\xc7\xd0-\xd7]'
+                           rb'|\x48\x89[\x44\x54]\x24.){0,2})(\x64\xc6\x04\x25)\0{5}', re.S)
+
+
 def check_tpoff32(source, target, offset, row):
     """Check local-exec TLS RELA fields without accepting any opcode relaxation."""
     base, addend = row.get('tls_offset'), row['addend']
@@ -129,15 +136,12 @@ def check_tpoff32(source, target, offset, row):
             and source[offset:offset + 4] == bytes(4)
             and target[offset:offset + 4] == (base + addend).to_bytes(4, 'little', signed=True),
             'Invalid TPOFF32 displacement')
-    # std::panicking::panic_count cleanup: dec qword fs:[base] followed by
-    # mov byte fs:[base+8],0. Some paths save rdx in r12 in between.
     if addend in (0, 8) and base < -8:
-        dec, clear = b'\x64\x48\xff\x0c\x25', b'\x64\xc6\x04\x25'
-        for save in (b'', b'\x49\x89\xd4'):
-            start = offset - 5 - (8 + len(save) if addend else 0)
-            end = start + 18 + len(save)
-            if start >= 0 and source[start:end] == dec + bytes(4) + save + clear + bytes(5):
-                require(target[start:end] == dec + base.to_bytes(4, 'little', signed=True)
+        for start in (offset - 5,) if not addend else range(offset - 13, offset - 24, -1):
+            found = PANIC_CLEANUP.match(source, start) if start >= 0 else None
+            if found and (not addend or found.end() == offset + 5):
+                dec, save, clear = found.groups()
+                require(target[start:found.end()] == dec + base.to_bytes(4, 'little', signed=True)
                         + save + clear + (base+8).to_bytes(4, 'little', signed=True) + b'\0',
                         'Unexpected TPOFF32 panic cleanup')
                 return
