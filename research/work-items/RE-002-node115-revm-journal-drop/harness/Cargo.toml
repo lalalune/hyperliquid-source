@@ -1,0 +1,23 @@
+[package]
+name = "revm_journal"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+revm = { version = "=41.0.0", features = ["optional_balance_check", "optional_block_gas_limit", "optional_no_base_fee", "serde"] }
+# the version of the node: 1.12 passes the data word of `Bytes` to the drop entry of its vtable by value
+bytes = "=1.11.1"
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+
+[profile.release.package.revm-context-interface]
+codegen-units = 1
