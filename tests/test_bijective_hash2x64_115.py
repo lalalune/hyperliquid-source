@@ -211,5 +211,24 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.generate_cases(-1, 7)
 
+
+class Surrogate0715Test(unittest.TestCase):
+    def test_refuses_malformed_input_0715(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        _flat = {'s': {'address': 0, 'size': 0x100, 'type': 1, 'offset': 0}}
+        with self.assertRaisesRegex(ValueError, "verify"):
+            m.verify('\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            m.generate(b'not the target', '\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            m.generate('\ud800', 'out')
+        with self.assertRaisesRegex(ValueError, "objdump"):
+            m._objdump_text('\ud800', _flat, 0, 1)
+        with self.assertRaisesRegex(ValueError, "objdump"):
+            m._objdump_text(b'\x90' * 16, _flat, 8, 4)
+        with self.assertRaisesRegex(ValueError, "digest"):
+            m.verify(b'not the target')
 if __name__ == '__main__':
     unittest.main()
