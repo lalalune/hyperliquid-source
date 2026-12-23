@@ -107,8 +107,86 @@ LOCATIONS = {
     0x64a9918: (b'l1/src/qtys/impl_ntl.rs', 70, 1),
 }
 
+def _pinned(name, expected):
+    # SHA256 pins the captured node #115 image bind
+    # spells, SETTER the 0x55817e0 ctr-flag
+    # setter, KEY_ACTION its per-key caller, CHECK
+    # the 0x5609fb0 membership check, MOVE_TOKEN
+    # the tail helper, DROP the result dropper,
+    # BLP_SLOT/REGISTRY_SLOT the blp and Location
+    # registry slots, OK_TAG the kept result tag,
+    # FIXED the pinned instruction bytes, CALLS/
+    # REFERENCES the call/reference targets and
+    # STRINGS/LOCATIONS the move_token spellings:
+    # rebound or mutated in place, another entry,
+    # slot, tag or byte was bound as this setter.
+    # (FIXED/STRINGS/LOCATIONS are plain mutable
+    # dicts; the names were not checked either.)
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('SETTER', 89659360)
+    _pinned('KEY_ACTION', 89661824)
+    _pinned('CHECK', 90218416)
+    _pinned('MOVE_TOKEN', 89656592)
+    _pinned('DROP', 90374144)
+    _pinned('BLP_SLOT', 105804160)
+    _pinned('REGISTRY_SLOT', 105795240)
+    _pinned('OK_TAG', 418)
+    _pinned('FIXED', {89661871: '4c89442458',
+ 89665765: '48c78424b000000002000000',
+ 89665802: '31c9',
+ 89665804: '4c8d8c24b0000000',
+ 89665824: 'b001',
+ 89665826: '89442428',
+ 89666134: '48837c245800',
+ 89666140: '0f95c0',
+ 89666143: '84442428',
+ 89666163: '498b85b00a0000',
+ 89666170: '48ffc0',
+ 89666180: '480f44c1',
+ 89666184: '498985b00a0000',
+ 89659392: '48bd0000000000000080',
+ 89659402: '498b01',
+ 89659408: '4883ea02',
+ 89659417: '480f43ca',
+ 89659470: '4939afc8060000',
+ 89659543: '48895c2430',
+ 89659709: '41b803000000',
+ 89659723: '66817c2430a201',
+ 89659873: '498dbf70060000',
+ 89659953: '4531c0',
+ 89660409: '4c896c2408',
+ 89660441: '4531c0',
+ 89660090: '41b803000000',
+ 89660276: '41b803000000',
+ 89660449: '66817c2430a201'})
+    _pinned('CALLS', ((89665815, 89659360),
+ (89659718, 90218416),
+ (89659959, 90218416),
+ (89660444, 89656592),
+ (89659837, 90374144),
+ (89660563, 90374144)))
+    _pinned('REFERENCES', ((89659885, b'\xff\x15', 6, 105804160),
+ (89658453, b'H\x8d5', 7, 4402123),
+ (89658666, b'H\x8d5', 7, 4426901),
+ (89657844, b'H\x8d5', 7, 105411704),
+ (89657855, b'\xff\x15', 6, 105795240),
+ (89658884, b'H\x8d5', 7, 105552152),
+ (89658897, b'\xff\x15', 6, 105795240)))
+    _pinned('STRINGS', {4402123: b'\x14move_token to_spot: ',
+ 4426901: b'\x16move_token from_spot: '})
+    _pinned('LOCATIONS', {105411704: (b'l1/src/qtys/impl_wei.rs', 6, 1),
+ 105552152: (b'l1/src/qtys/impl_ntl.rs', 70, 1)})
+
+
+
 
 def location(data, rel, va):
+    _pinned_constants()
     if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
         raise ValueError('location requires exact bytes data, dict rel and int va')
     # va and the relocated pointer are qwords: a float/bool rel key
@@ -127,6 +205,7 @@ def location(data, rel, va):
 
 
 def bind(data, fdes):
+    _pinned_constants()
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
@@ -188,6 +267,7 @@ def bind(data, fdes):
 
 
 def render(result):
+    _pinned_constants()
     if type(result) is not dict:
         raise ValueError('render requires exact dict result')
 
@@ -223,6 +303,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    _pinned_constants()
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
@@ -236,6 +317,7 @@ def generate(binary=TARGET, output=PACKET):
 
 
 def main(argv=None):
+    _pinned_constants()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
