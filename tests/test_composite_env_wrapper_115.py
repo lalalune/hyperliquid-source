@@ -352,6 +352,28 @@ check("base-prepare-options" in
       w.prepare_options(Env(wrapped=Env()), options=None, holder=holder),
       "slot 5 always tail-calls the base PrepareOptions")
 
+# 0x5fd7594 / 0x5fd759b test the object pointers at +0x28 / +0x38, so
+# an emptied shared_ptr is filled like a missing one.
+src_a = SharedPtr("sa", ControlBlock(use=1, weak=1))
+src_b = SharedPtr("sb", ControlBlock(use=1, weak=1))
+stale = ControlBlock(use=1, weak=1)
+target = Env(wrapped=Env(sp_a=src_a, sp_b=src_b),
+             sp_a=SharedPtr(None, None), sp_b=SharedPtr(None, stale))
+w.prepare_options(target, options=None, holder=holder)
+eq(target.sp_a.obj, "sa", "slot 5 fills an empty sp_a")
+eq(target.sp_b.obj, "sb", "slot 5 fills a null-object sp_b")
+eq((src_a.control.use, src_b.control.use), (2, 2),
+   "slot 5 bumps both filled controls")
+check(stale.disposed and stale.destroyed,
+      "slot 5 releases the replaced control (0x5fd767c)")
+# 0x5fd7658: the same control block takes no count traffic.
+shared = ControlBlock(use=2, weak=1)
+target = Env(wrapped=Env(sp_a=SharedPtr("sa", shared)),
+             sp_a=SharedPtr(None, shared))
+w.prepare_options(target, options=None, holder=holder)
+eq((target.sp_a.obj, shared.use), ("sa", 2),
+   "slot 5 keeps the count for an identical control")
+
 # --- slot 12 SerializeOptions ----------------------------------------------
 
 w = CompositeEnvWrapper()
@@ -433,6 +455,22 @@ eq(events, ["holder-installed", "records-built:4", "tsu-built",
             "atexit-registered", "guard-released"],
    "holder init events in order")
 check(holder_obj.initialized, "holder is initialized after init")
+# 0x5fe2983 stores the final holder vtable over the CompositeEnv one.
+eq(holder_obj.env.vtable, 0x64CEA10, "holder ends on its own vtable")
+# 0x5fe291c test %rbx,%rbx: a null temp control is skipped.
+null_holder = DefaultHolder()
+eq(null_holder.initialize(SharedPtr("clock", ControlBlock(1, 1)),
+                          SharedPtr("fs", None))[0],
+   "holder-installed", "holder init skips a null temp control")
+# Counts are dwords: addl at 0x5fceb72, lea -0x1(%rax),%edx at 0x5fe294f.
+wide = ControlBlock(use=0xFFFFFFFF, weak=1)
+SharedPtr("w", wide).copy()
+eq(wide.use, 0, "copy wraps use at dword width")
+wide = ControlBlock(use=(1 << 32) + 1, weak=(1 << 32) + 1)
+eq(wide.counts, FRESH_COUNTS, "counts read as two dwords")
+wide = ControlBlock(use=(1 << 32) + 2, weak=1)
+release_with_prior_decrement(wide)
+eq(wide.use, 1, "temp release decrements at dword width")
 check(holder_obj.guard_released, "holder released the guard")
 check(holder_obj.atexit_registered, "holder registered __cxa_atexit")
 eq(holder_obj.records, ["record-0", "record-1", "record-2", "record-3"],

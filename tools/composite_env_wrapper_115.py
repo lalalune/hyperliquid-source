@@ -52,6 +52,9 @@ RECORD_GLOBALS = (0x6504C60, 0x6504C20, 0x6504BE0)
 # The default holder object and its guard byte.
 HOLDER = 0x6504CC0
 HOLDER_GUARD = 0x6504CA8
+# The holder's final vtable address point (0x5fe2968/0x5fe2983).
+HOLDER_VTABLE = 0x64CEA10
+MASK32 = 0xFFFFFFFF
 # The holder's ThreadStatusUpdater object and its atexit dtor.
 TSU_OBJECT = 0x6504CE0
 TSU_DTOR = 0x5FE2C30
@@ -117,7 +120,7 @@ class ControlBlock:
     @property
     def counts(self):
         """The packed 64-bit counts word: low 32 use, high 32 weak."""
-        return (self.weak << 32) | (self.use & 0xFFFFFFFF)
+        return ((self.weak & MASK32) << 32) | (self.use & MASK32)
 
     def dispose(self):
         """Control-block slot 0x10: destroy the managed object."""
@@ -148,7 +151,7 @@ class SharedPtr:
         selector byte is 0, plain addl otherwise) and share the
         control block."""
         if self.control is not None:
-            self.control.use += 1
+            self.control.use = (self.control.use + 1) & MASK32
         return SharedPtr(self.obj, self.control)
 
     def release(self):
@@ -169,13 +172,26 @@ class SharedPtr:
             ctrl.destroy()
             events.append("destroy")
         else:
-            old_use = ctrl.use
-            ctrl.use -= 1
+            old_use = ctrl.use & MASK32
+            ctrl.use = (old_use - 1) & MASK32
             if old_use == 1:
                 events.extend(dispose_tail(ctrl))
         self.obj = None
         self.control = None
         return events
+
+
+def _fill_null(slot, src):
+    """The slot-5 copy-in at 0x5fd75f8..0x5fd7636 (and its +0x38 twin):
+    take src's object, and when the controls differ bump the new one,
+    release the old one (0x5d350c0) and store the new one."""
+    old = slot.control if slot is not None else None
+    if src.control is old:
+        return SharedPtr(src.obj, old)
+    filled = src.copy()
+    if old is not None:
+        SharedPtr(None, old).release()
+    return filled
 
 
 def dispose_tail(control):
@@ -187,8 +203,8 @@ def dispose_tail(control):
     events = []
     control.dispose()
     events.append("dispose")
-    old_weak = control.weak
-    control.weak -= 1
+    old_weak = control.weak & MASK32
+    control.weak = (old_weak - 1) & MASK32
     events.append("weak--")
     if old_weak == 1:
         control.destroy()
@@ -201,8 +217,11 @@ def release_with_prior_decrement(control):
     0x5fe2921..0x5fe2962: fast path when counts are (1, 1) —
     dispose then destroy inline; otherwise decrement use
     (selector-gated) and, when the old use was 1, call the
-    dispose tail 0x5d35070. Returns the events."""
+    dispose tail 0x5d35070. A null control is skipped
+    (0x5fe291c). Returns the events."""
     events = []
+    if control is None:
+        return events
     if control.counts == FRESH_COUNTS:
         control.use = 0
         control.weak = 0
@@ -211,8 +230,8 @@ def release_with_prior_decrement(control):
         control.destroy()
         events.append("destroy")
         return events
-    old_use = control.use
-    control.use -= 1
+    old_use = control.use & MASK32
+    control.use = (old_use - 1) & MASK32
     if old_use == 1:
         events.extend(dispose_tail(control))
     return events
@@ -405,15 +424,18 @@ class CompositeEnvWrapper(CompositeEnv):
         else:
             target.wrapped = holder.wrapped if holder is not None else None
             events.append("wrapped-from-holder")
-        if target.sp_a is None and target.wrapped is not None:
+        # 0x5fd7594 / 0x5fd759b: cmpq $0x0 on the object pointers.
+        if (target.sp_a is None or target.sp_a.obj is None) \
+                and target.wrapped is not None:
             src = target.wrapped.sp_a
             if src is not None:
-                target.sp_a = src.copy()
+                target.sp_a = _fill_null(target.sp_a, src)
                 events.append("sp-a-copied-in")
-        if target.sp_b is None and target.wrapped is not None:
+        if (target.sp_b is None or target.sp_b.obj is None) \
+                and target.wrapped is not None:
             src = target.wrapped.sp_b
             if src is not None:
-                target.sp_b = src.copy()
+                target.sp_b = _fill_null(target.sp_b, src)
                 events.append("sp-b-copied-in")
         events.append("base-prepare-options")
         return events
@@ -584,8 +606,10 @@ class DefaultHolder:
             return ["already-initialized"]
         events = []
         CompositeEnv.install(self.env, fs_sp, clock_wrapped)
+        self.env.vtable = COMPOSITE_ENV_VTABLE  # 0x5fe2915
         events.append("holder-installed")
         events.extend(release_with_prior_decrement(fs_sp.control))
+        self.env.vtable = HOLDER_VTABLE  # 0x5fe2983
         self.records = ["record-%d" % i for i in range(4)]
         events.append("records-built:4")
         self.tsu = ThreadStatusUpdater(TSU_OBJECT)
