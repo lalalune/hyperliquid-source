@@ -73,6 +73,33 @@
    "component": "risk",
    "role": "Outcome spec pretty JSON writer (r, n, d, k; type name inferred), second instance",
    "attribution": "Second instance of the 0x4490790 writer (same shape, 451 B) calling the same callee kinds at other addresses: serialize_key 0x510d230, TemplateRole writer 0x547cd90, String entry 0x509b8a0, map entry 0x506dde0, SerializeStruct::end 0x5672c70; only caller 0x50467ae."
+  },
+  {
+   "id": "node115-exchange-outcome-deployer-pretty-3c0ab30",
+   "function": "<DeployerState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book8deployers0_1__NtB5_13DeployerStateNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1V_15PrettyFormatterEEB7_",
+   "start": "0x3c0ab30",
+   "component": "exchange",
+   "role": "Outcome deployer row pretty JSON writer (at, ndo, vnm, a, sd; type name inferred)",
+   "attribution": "Writes the keys at (+0x40, in place), ndo (+0x38), vnm (+0), a (+0x4c) and sd (+0x18) of the outcome deployer row, the same field set as the MessagePack writer 0x3c0ad30 (RE-010-i3919-outcome-deployer-serialize). Callees: serialize_key 0x4713ba0, Time writer 0x4592eb0, u64 entry 0x4648c20, String entry 0x4663600, bool entry 0x4649840, sd serialize_field 0x3d2d520, SerializeStruct::end 0x3d2dd80; only caller 0x461819d."
+  },
+  {
+   "id": "node115-exchange-outcome-deployer-pretty-275af60",
+   "function": "<DeployerState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book8deployers0_1__NtB5_13DeployerStateNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1V_15PrettyFormatterEEB7_",
+   "start": "0x275af60",
+   "component": "exchange",
+   "role": "Outcome deployer row pretty JSON writer (at, ndo, vnm, a, sd; type name inferred), second instance",
+   "attribution": "Writes the keys at (+0x40, in place), ndo (+0x38), vnm (+0), a (+0x4c) and sd (+0x18) of the outcome deployer row, the same field set as the MessagePack writer 0x3c0ad30 (RE-010-i3919-outcome-deployer-serialize). Callees: serialize_key 0x26077c0, Time writer 0x2506190, u64 entry 0x2590810, String entry 0x25a0750, bool entry 0x25a2440, sd serialize_field 0x282d330, SerializeStruct::end 0x282d950; only caller 0x256264d."
+  },
+  {
+   "id": "node115-exchange-outcome-deployer-pretty-4d7b7d0",
+   "function": "<DeployerState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book8deployers0_1__NtB5_13DeployerStateNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1V_15PrettyFormatterEEB7_",
+   "start": "0x4d7b7d0",
+   "component": "exchange",
+   "role": "Outcome deployer row pretty JSON writer (at, ndo, vnm, a, sd; type name inferred), third instance",
+   "attribution": "Writes the keys at (+0x40, in place), ndo (+0x38), vnm (+0), a (+0x4c) and sd (+0x18) of the outcome deployer row, the same field set as the MessagePack writer 0x3c0ad30 (RE-010-i3919-outcome-deployer-serialize). Callees: serialize_key 0x510d230, Time writer 0x4fcd720, u64 entry 0x507d670, String entry 0x509b8a0, bool entry 0x5072220, sd serialize_field 0x4e0a900, SerializeStruct::end 0x4e0b200; only caller 0x505457d."
   }
  ]
 }

@@ -59,6 +59,15 @@ class RiskClearinghousePretty115Test(unittest.TestCase):
             for key in ("r", "n", "d", "k"):
                 self.assertIn(repr(key), " ".join(texts))
 
+    def test_outcome_deployer_writers_load_their_keys(self):
+        rows = [r for r in self.doc["records"] if r["start"] in (0x3c0ab30, 0x275af60, 0x4d7b7d0)]
+        self.assertEqual(len(rows), 3)
+        for row in rows:
+            self.assertEqual(row["component"], "exchange")
+            texts = " ".join(x.get("content") or "" for x in row["relocations"])
+            for key in ("at", "ndo", "vnm", "a"):
+                self.assertIn(repr(key), texts)
+
     def test_field_names_are_loaded_by_the_body(self):
         texts = " ".join(x.get("content") or "" for r in self.doc["records"] for x in r["relocations"])
         for key in ("meta", "user_states", "total_net_deposit", "halted_assets", "isolated_oracle", "znfn",
