@@ -244,10 +244,15 @@ def test_command(python, start, path):
                     and isinstance(owner.value, ast.Name)
                     and owner.value.id in module_aliases)
         def has_test_methods(node):
+            # An assigned test_* attribute is a method only when its value
+            # can be the callable (test_count = 3 is data, not a test).
             return any(
                 (isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))
                  and child.name.startswith('test_'))
                 or (isinstance(child, (ast.Assign, ast.AnnAssign))
+                    and isinstance(child.value, (ast.Lambda, ast.Name,
+                                                 ast.Attribute, ast.Call,
+                                                 ast.Subscript))
                     and any(name.startswith('test_')
                             for name in _assigned_names(child)))
                 for child in node.body)
@@ -265,9 +270,15 @@ def test_command(python, start, path):
                 and any(name.startswith('test_') or name.startswith('Test')
                         for name in _assigned_names(node)))
             for node in nodes)
+        # A bare Test* helper class (TestVector) with no test methods, no
+        # base to inherit them from and no decorator to generate them
+        # collects nothing under pytest; routing a script suite to pytest
+        # for it alone exits 5 without running the script's checks.
         pytest_classes = any(node.name.startswith('Test')
                              and not any(is_testcase_base(base)
                                          for base in node.bases)
+                             and (has_test_methods(node) or node.bases
+                                  or node.decorator_list)
                              for node in classes)
         plain_classes = any(
             not node.name.startswith('Test')
