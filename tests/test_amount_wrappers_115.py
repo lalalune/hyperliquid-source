@@ -165,6 +165,22 @@ def main():
 
 
 
+def test_refuses_malformed_input_0745():
+    # Malformed input passed unchecked, so the outcome carried
+    # text that cannot be written as UTF-8 (or died raw)
+    # instead of refusing the input itself.
+    import amount_wrappers_115 as tool
+    for bad in ('\ud800', '', None, 123, []):
+        try:
+            tool.run(bad)
+        except tool.Error:
+            pass
+        else:
+            raise AssertionError('run accepted %r' % (bad,))
+    assert tool.range_controls() and all(d for _label, d in tool.range_controls())
+
+
+
 def test_refuses_malformed_input_0715():
     # Malformed input passed unchecked, so the outcome carried
     # text that cannot be written as UTF-8 (or died raw)

@@ -511,6 +511,12 @@ def byte_mutants(image):
 
 def run(out_dir):
     _require_fields('Error', 'MODEL_MUTANTS', 'OK', 'Path', 'SHA', 'SLOT', 'TARGET', 'WRAPPERS', 'battery', 'byte_mutants', 'cases', 'cpu', 'execute', 'execute_counted', 'hashlib', 'json', 'model', 'patch_bytes', 'range_controls', 'sample_row')
+    if type(out_dir) not in (str, Path) or not str(out_dir):
+        raise Error('run requires an exact non-empty out_dir path')
+    try:
+        str(out_dir).encode('utf-8')
+    except UnicodeEncodeError:
+        raise Error('run requires an exact non-empty out_dir path')
     data = TARGET.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA:
         raise Error('target digest differs')
