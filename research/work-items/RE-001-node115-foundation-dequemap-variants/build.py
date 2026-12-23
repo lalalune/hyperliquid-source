@@ -171,7 +171,7 @@ def write_shard(reg, records, blob):
         so, n = r['source_offset'], r['end'] - r['start']
         label = ('core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride %#x, align 8 '
                  '[layout-equivalent representative (u64, (D, [u64; %d])); VecDeque::drop and BTreeMap drop callees unverified] (%#x)') % (r['stride'], (r['stride'] - 16) // 8, r['start'])
-        ws.append({'id': r['id'], 'label': label, 'component': 'foundation', 'dependency': 'rust-alloc',
+        ws.append({'id': r['id'], 'label': label, 'component': 'foundation', 'dependency': 'rust-core',
                    'target': 'node115', 'start': r['start'], 'end': r['end'], 'target_body_sha256': r['target_body_sha256'],
                    'source': {'path': str(HERE / 'bodies.bin'), 'encoding': 'binary', 'offset': so, 'length': n,
                               'body_sha256': hashlib.sha256(blob[so:so + n]).hexdigest()},

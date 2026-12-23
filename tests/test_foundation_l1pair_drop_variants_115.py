@@ -70,7 +70,7 @@ class L1PairDropVariants(unittest.TestCase):
     def check_owner(self, w, r, index, evidence, archive, source, target):
         path = str(evidence.relative_to(ROOT))
         self.assertEqual((w['id'], w['start'], w['end']), (r['id'], r['start'], r['end']))
-        self.assertEqual((w['target'], w['component'], w['dependency']), ('node115', 'foundation', 'rust-alloc'))
+        self.assertEqual((w['target'], w['component'], w['dependency']), ('node115', 'foundation', 'rust-core'))
         self.assertEqual(w['target_body_sha256'], r['target_body_sha256'])
         self.assertEqual(w['target_body_sha256'], sha256(target).hexdigest())
         self.assertEqual(w['evidence'], path)
