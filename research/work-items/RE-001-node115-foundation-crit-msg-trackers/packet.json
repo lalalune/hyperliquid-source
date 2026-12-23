@@ -1,0 +1,18 @@
+{
+ "id": "i3906-crit-tracker",
+ "configurations": [
+  {
+   "name": "units16",
+   "units": 16
+  }
+ ],
+ "rules": [
+  {
+   "symbol": "file_mod_time_tracker.*tracked",
+   "label": "FileModTimeTracker<T>::tracked: load or create {cham_dir}/file_mod_time_tracker/{NAME}.json (base file_mod_time_tracker.rs, inlined load_or_default), value type a layout stand-in",
+   "component": "foundation"
+  }
+ ],
+ "offset_data": true,
+ "shard": "research/byte-windows/foundation-crit-msg-trackers.json"
+}
