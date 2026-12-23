@@ -487,8 +487,14 @@ fn pre_deploy_refusal(
 }
 
 fn compare_balance(balance: Option<u64>, total_required: u64) -> StakeCheckOutcome {
+    // No staking record (`None`) is zero active stake, so a zero total
+    // requirement (no counted deployments/memberships) is satisfied.
     match balance {
         Some(stake) if stake >= total_required => StakeCheckOutcome::Ok {
+            tag: TAG_OK,
+            total_required,
+        },
+        None if total_required == 0 => StakeCheckOutcome::Ok {
             tag: TAG_OK,
             total_required,
         },

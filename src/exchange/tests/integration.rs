@@ -519,3 +519,35 @@ fn bole_reserve_utilization_curve_interest_accrual_and_limits_match_node115() {
     );
     assert_eq!(check_user_leg_min_wei(100, BOLE_SCALE, true, 100), Ok(()));
 }
+
+#[test]
+fn stake_requirement_zero_required_passes_without_staking_record() {
+    use exchange::stake_requirement::{
+        check_stake_requirement, Chain, StakeCheckOutcome, StakeRequirement, UserStakeSnapshot,
+        TAG_INSUFFICIENT_STAKE, TAG_OK,
+    };
+
+    // Default snapshot: no deployments/memberships and no staking record,
+    // so total_required is 0 and there is nothing to be insufficient for.
+    let snap = UserStakeSnapshot::default();
+    assert_eq!(
+        check_stake_requirement(Chain::Mainnet, &snap, None),
+        StakeCheckOutcome::Ok {
+            tag: TAG_OK,
+            total_required: 0,
+        }
+    );
+
+    // A real additional requirement still rejects a missing staking record.
+    assert!(matches!(
+        check_stake_requirement(
+            Chain::Mainnet,
+            &snap,
+            Some(StakeRequirement::Hip3PerpDex)
+        ),
+        StakeCheckOutcome::Rejected {
+            tag: TAG_INSUFFICIENT_STAKE,
+            total_required: Some(50_000_000_000_000),
+        }
+    ));
+}
