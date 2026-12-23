@@ -6,15 +6,18 @@ Issue #3929, dependency `vendored-crates`. Linux x86-64 node #115, SHA-256
 ## Result
 
 One generic Rust harness, [harness/src/main.rs](harness/src/main.rs), compiled with the published serde_json
-1.0.154, serde 1.0.229 and itoa 1.0.11, gives 84 bodies that equal 255 whole `.text` functions
-(473,601 bytes) outside their relocation fields. Relocation fields stay zero in [bodies.bin](bodies.bin), so no
-window is raw-equal; 449,741 bytes are equal as they stand.
+1.0.154, serde 1.0.229 and itoa 1.0.11, gives 86 bodies that equal 257 whole `.text` functions
+(477,271 bytes) outside their relocation fields. Relocation fields stay zero in [bodies.bin](bodies.bin), so no
+window is raw-equal; 453,194 bytes are equal as they stand.
 
-All 255 are `Serializer::collect_seq` of `&mut serde_json::Serializer<&mut Vec<u8>, F>`, with F the pretty or
+All 257 are `Serializer::collect_seq` of `&mut serde_json::Serializer<&mut Vec<u8>, F>`, with F the pretty or
 the compact formatter. The first 158 were registered on 2026-12-17, the next 96 with three more sets of types, and 0x2572700 on 2026-12-23
 (issue #11389): a compact L1Map writer whose 24-byte value is written by an out-of-line collect_seq of its own
 (0x2534420), as for a Vec value. The stand-in value Vec of (H160, u32) pairs (and of (u32, H160) pairs, which compiles
 to the same caller) gives that code; the element type of the node is not known.
+0x25760e0 (pretty) and 0x2559c60 (compact), also 2026-12-23, are L1Map writers of String keys and u32 values whose
+word is loaded late, as for the u64 newtypes of the ext crate: the u32 newtypes U1 (hand-forwarded) and U2 (derived)
+both give that code.
 More functions that this harness matches are held by packets that registered them first and are left out here:
 0x2560330, 0x4605470 and 0x505e3d0 (harness-rematch-02), 54 in dep-json-l1map-pair-seq,
 25 in the i3929-psj windows and 21 in other packets.
@@ -28,8 +31,8 @@ More functions that this harness matches are held by packets that registered the
   (0x2574b30) each row has a leading word that is not written. The harness forms with `&Vec<(K, V)>`, `&[T]` and
   `iter().map(..)` that were tried do not.
 - The pair stride and the offset of the second half are read from the code. Stand-in types give that layout.
-- 4,260 operands lead to a named library function that the harness also compiles (RawVec growth, itoa, string
-  escaping, SerializeTuple). For 4,256 the callee has the compiled code outside relocations too.
+- 4,298 operands lead to a named library function that the harness also compiles (RawVec growth, itoa, string
+  escaping, SerializeTuple). For 4,294 the callee has the compiled code outside relocations too.
 - The other 4 are `SerializeTuple::serialize_element::<&f64>` in 0x2579490, 0x257c2a0, 0x46057c0 and 0x5060ef0.
   The callee there differs, so the second half of those pairs is not an f64. Only the caller is matched.
 - The node holds several copies of the itoa u64 writer, for example 0x243c060 and 0x2e06970. Some functions
@@ -49,7 +52,7 @@ More functions that this harness matches are held by packets that registered the
 - The element types are layout stand-ins: `H160` is 20 bytes passed to a hex writer, `W<N>`, `H<N>` and `P<N>`
   are payloads with an out-of-line writer, `PhantomData` stands for a key that is written as null, `Date`
   and `Day` are 12 and 4 bytes written through a Debug form, `Q` and `Fw` are written through their first
-  field only, and `G` is `W` with a tag that makes each use a type of its own. 661 operands lead to stand-ins or to the out-of-line tree step.
+  field only, and `G` is `W` with a tag that makes each use a type of its own. 665 operands lead to stand-ins or to the out-of-line tree step.
   Their addresses and sizes are recorded, not their identity. Windows name no type.
 - Integer newtypes from [harness/ext](harness/ext/src/lib.rs) load their word later than those of the main crate.
   Hand-written and derived `Serialize` differ in instruction order. This suggests, but does not prove, which form
