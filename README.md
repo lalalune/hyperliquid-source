@@ -65,26 +65,26 @@ masking linked addresses. Another 5.5 MB is not yet assigned to a module or a ma
 | --- | ---: | ---: | ---: |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **100%** | 192 of 192 | 101 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 45 of 45 | 37 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **91%** | 6,318 of 6,557 | 5,016 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **91%** | 4,583 of 4,707 | 4,956 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **89%** | 931 of 977 | 1,076 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **91%** | 6,319 of 6,557 | 5,016 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **91%** | 4,546 of 4,669 | 4,939 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **89%** | 932 of 978 | 1,076 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **87%** | 411 of 431 | 477 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **86%** | 333 of 355 | 421 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **86%** | 220 of 238 | 386 KB |
-| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **85%** | 573 of 603 | 976 KB |
+| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **85%** | 573 of 602 | 975 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **84%** | 697 of 736 | 830 KB |
-| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 677 of 702 | 1,134 KB |
+| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 680 of 705 | 1,135 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 613 of 651 | 1,263 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **84%** | 126 of 145 | 114 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **80%** | 2,410 of 2,485 | 1,307 KB |
+| [Block execution and state](docs/COMPONENTS.md#abci) | **80%** | 2,411 of 2,486 | 1,308 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **78%** | 232 of 246 | 159 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **76%** | 878 of 961 | 821 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **76%** | 879 of 962 | 822 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **76%** | 1,507 of 1,630 | 2,411 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **72%** | 583 of 686 | 961 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **66%** | 168 of 185 | 288 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **64%** | 589 of 677 | 451 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **55%** | 1,088 of 1,357 | 2,892 KB |
-| [Consensus](docs/COMPONENTS.md#consensus) | **50%** | 722 of 790 | 636 KB |
+| [Consensus](docs/COMPONENTS.md#consensus) | **50%** | 719 of 787 | 635 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **36%** | 740 of 940 | 1,275 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
