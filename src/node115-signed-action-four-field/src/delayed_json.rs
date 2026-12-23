@@ -1224,3 +1224,90 @@ fn repeated_unknown_scalars_resume_at_known_key() {
         Err(EnvelopeError::Object(ObjectError::Duplicate(Field::Id)))
     );
 }
+
+/// Consume one unknown field value, including leading whitespace. Ignored
+/// containers use their own delimiter stack, independent of envelope depth.
+pub fn skip_ignored_value(input: &[u8]) -> Result<usize, Syntax> {
+    let mut parents = Vec::new();
+    let mut rest = input;
+    loop {
+        rest = skip_space(rest);
+        let mut after_value = match skip_ignored_scalar(rest) {
+            Some(width) => {
+                rest = &rest[width?..];
+                true
+            }
+            None => {
+                parents.push(rest[0]);
+                rest = &rest[1..];
+                false
+            }
+        };
+        while let Some(&opener) = parents.last() {
+            rest = skip_space(rest);
+            let object = opener == b'{';
+            match (opener, rest.first()) {
+                (b'[', Some(b']')) | (b'{', Some(b'}')) => {
+                    parents.pop();
+                    rest = &rest[1..];
+                    after_value = true;
+                    continue;
+                }
+                (_, None) if object => return Err(Syntax::EofInObject),
+                (_, None) => return Err(Syntax::EofInList),
+                (_, Some(b',')) if after_value => rest = skip_space(&rest[1..]),
+                _ if after_value && object => return Err(Syntax::ExpectedObjectComma),
+                _ if after_value => return Err(Syntax::ExpectedComma),
+                _ => {}
+            }
+            if object {
+                if rest.is_empty() {
+                    return Err(Syntax::EofInObject);
+                }
+                let width = skip_ignored_string(rest).ok_or(Syntax::KeyMustBeString)??;
+                rest = match skip_space(&rest[width..]) {
+                    [b':', tail @ ..] => tail,
+                    [] => return Err(Syntax::EofInObject),
+                    _ => return Err(Syntax::ExpectedColon),
+                };
+            }
+            break;
+        }
+        if parents.is_empty() {
+            return Ok(input.len() - rest.len());
+        }
+    }
+}
+
+#[test]
+fn ignored_container_error_order() {
+    use Syntax::*;
+    for (s, error) in [
+        ("[ ", EofInList),
+        ("[1,", EofInValue),
+        ("[1,]", ExpectedValue),
+        ("[{}", EofInList),
+        ("[{} }", ExpectedComma),
+        ("{\"x\":[], ", EofInObject),
+        ("{\"x\":[],}", KeyMustBeString),
+        ("{\"x\":[]]", ExpectedObjectComma),
+        ("{\"x\" 0}", ExpectedColon),
+        ("{\"x\":", EofInValue),
+        (r#"{"\uD800": [false,truX]}"#, ExpectedIdent),
+    ] {
+        assert_eq!(skip_ignored_value(s.as_bytes()), Err(error), "{s}");
+    }
+}
+
+#[test]
+fn ignored_containers_restore_parent_and_stop_at_suffix() {
+    let value = format!(
+        "{}{}{} ,",
+        "[{\"x\":".repeat(4096),
+        "null",
+        "}]".repeat(4096)
+    );
+    assert_eq!(skip_ignored_value(value.as_bytes()), Ok(value.len() - 2));
+    let mixed = br#" [{"\ud800":true,"x":{}}, [], -1.2e5]extra"#;
+    assert_eq!(skip_ignored_value(mixed), Ok(mixed.len() - 5));
+}
