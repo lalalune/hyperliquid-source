@@ -15,3 +15,24 @@ test_registration_preserves_rejected_candidate (tests.test_partial_sibling_bodie
 Ran 4 tests in 4.649s
 
 OK
+
+# 2026-12-23, exact-bool repair of census.py, base origin/main ed30039599
+$ python3 research/work-items/RE-002-node115-partial-sibling-bodies-02/census.py   # census.py of origin/main
+ValueError: requirement condition must be exact bool   (exit 1)
+$ python3 -m unittest tests/test_partial_sibling_bodies_02_115.py   # census.py of origin/main
+..E.
+ERROR: test_record_and_scope (tests.test_partial_sibling_bodies_02_115.ScopedSiblingBodies.test_record_and_scope)
+ValueError: requirement condition must be exact bool
+Ran 4 tests
+FAILED (errors=1)   (exit 1)
+$ python3 research/work-items/RE-002-node115-partial-sibling-bodies-02/census.py   # repaired
+search {"partial windows": 463, "no equal qualified body": 447, "outside vendored-crates scope": 15}
+verified {"bytes": 648, "distinct_bodies": 1, "equal_destinations": 1, "raw_equal_bytes": 607, "relocations": 13, "replaced_differences": 7, "vendored-crates": 1, "windows": 1}
+$ python3 -m unittest tests/test_partial_sibling_bodies_02_115.py   # repaired
+....
+Ran 4 tests
+OK
+$ python3 research/work-items/RE-002-node115-i11390-drop-sibling/census.py   # runs the routines of this census.py; census.py of origin/main
+ValueError: requirement condition must be exact bool   (exit 1)
+$ python3 research/work-items/RE-002-node115-i11390-drop-sibling/census.py   # repaired
+verified {"bytes": 128, "distinct_bodies": 1, "equal_destinations": 2, "raw_equal_bytes": 120, "relocations": 2, "replaced_differences": 6, "rust-core": 1, "windows": 1}
