@@ -64,6 +64,17 @@ ALIGNED_ALLOC = "alloc_aligned"          # slot 0x64df590 -> 0x63577f0
 PLAIN_REALLOC = "realloc"                # slot 0x64df588 -> 0x635a7a0
 ALIGNED_REALLOC = "realloc_aligned"      # slot 0x64df580 -> 0x635a790
 
+
+def _pinned(name, expected):
+    # M64 is the qword width, GUARD_BASE the 2^63
+    # size-guard base and PLAIN/ALIGNED_ALLOC/REALLOC
+    # the four callee kind names: rebound, words
+    # truncated at a byte, an over-limit request
+    # dispatched, or a callee spelled another kind.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 def _word(name, value):
     """Read an argument word at native qword width.
 
@@ -110,6 +121,12 @@ def alloc_boundary(old_size, old_ptr, count, align, width, allocate,
     Returns (result_bytes, calls): the final 24-byte struct and
     the list of (kind, args) allocator calls made, in order.
     """
+    _pinned('M64', 18446744073709551615)
+    _pinned('GUARD_BASE', 9223372036854775808)
+    _pinned('PLAIN_ALLOC', 'alloc')
+    _pinned('ALIGNED_ALLOC', 'alloc_aligned')
+    _pinned('PLAIN_REALLOC', 'realloc')
+    _pinned('ALIGNED_REALLOC', 'realloc_aligned')
     old_size = _word("old_size", old_size)
     # old_ptr is read only on the reallocation arm, below.
     count = _word("count", count)
