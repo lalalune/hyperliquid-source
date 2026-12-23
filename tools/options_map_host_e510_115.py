@@ -84,6 +84,11 @@ def _exact_name(value, label):
     return value
 
 
+def _cstr_prefix(value):
+    """Truncate at the first NUL byte to match strlen@plt on const char*."""
+    return value.split("\x00", 1)[0]
+
+
 def base_predicate(name, object_name, nickname):
     """Model of the base slot-16 predicate 0x5d2e770.
 
@@ -96,9 +101,11 @@ def base_predicate(name, object_name, nickname):
         nickname = _exact_name(nickname, "nickname")
     if name == "":
         return False
-    if name == object_name:
+    # 0x5d2e79f / 0x5d2e7c5: Name() and NickName() return const char*
+    # measured with strlen@plt, compared to std::string name via memcmp@plt.
+    if name == _cstr_prefix(object_name):
         return True
-    if nickname is not None and name == nickname:
+    if nickname is not None and name == _cstr_prefix(nickname):
         return True
     return False
 
@@ -123,9 +130,11 @@ def name_gate(out_name, object_name, nickname, slot16_override=None):
         nickname = _exact_name(nickname, "nickname")
     if out_name == "":
         return False
-    if out_name == object_name:
+    # 0x609e675 / 0x609e6a8: inline base predicate measures Name()/NickName()
+    # with strlen@plt and compares against std::string out_name with memcmp.
+    if out_name == _cstr_prefix(object_name):
         return True
-    if nickname is not None and out_name == nickname:
+    if nickname is not None and out_name == _cstr_prefix(nickname):
         return True
     return False
 
@@ -158,7 +167,10 @@ class SharedPtr:
         self.weak_count = _dword(weak_count, "weak_count")
 
     def combined(self):
-        return (self.weak_count << 32) | self.use_count
+        # 0x609e96e: mov 0x8(%rbp), %rdx reads packed 32-bit (use, weak).
+        use = _dword(self.use_count, "use_count")
+        weak = _dword(self.weak_count, "weak_count")
+        return (weak << 32) | use
 
     def release_after_copy(self, single_threaded):
         """The host's teardown of the copied ConfigOptions' shared_ptr.
@@ -176,8 +188,9 @@ class SharedPtr:
             self.use_count = 0
             self.weak_count = 0
             return ["dispose", "destroy"]
-        old_use = self.use_count
-        self.use_count = (self.use_count - 1) & MASK32
+        # 0x609e999: mov 0x8(%rbp), %eax reads use_count at 32-bit dword width.
+        old_use = _dword(self.use_count, "use_count")
+        self.use_count = (old_use - 1) & MASK32
         if old_use == 1:
             return ["release-helper"]
         return []
@@ -190,8 +203,9 @@ def release_helper(control):
     Returns the action list.
     """
     actions = ["dispose"]
-    old_weak = control.weak_count
-    control.weak_count = (control.weak_count - 1) & MASK32
+    # 0x5d3508a: mov 0xc(%rbx), %eax reads weak_count at 32-bit dword width.
+    old_weak = _dword(control.weak_count, "weak_count")
+    control.weak_count = (old_weak - 1) & MASK32
     if old_weak == 1:
         actions.append("destroy")
     return actions
@@ -272,17 +286,20 @@ def configure_host(name, opts, obj, caller_map,
         raise ValueError("obj carries undocumented keys")
     status, out_name, caller_map = id_configure_helper(
         name, obj["id"], caller_map, default_name)
-    if status != OK:
+    # 0x609e637: cmpb $0x0, (%rbx) checks the low Status code byte.
+    if (status & 0xFF) != OK:
         return status, out_name, caller_map, "id-helper error"
     if not name_gate(out_name, obj["name"], obj.get("nickname"),
                      obj.get("slot16_override")):
         return OK, out_name, caller_map, GATE_FAIL
     opts_copy = copy_config(opts)
     status, text = serialize(opts_copy)
-    if status != OK:
+    # 0x609e819..0x609e828: movzbl 0x70(%rsp), %ebp; test %bpl, %bpl.
+    if (status & 0xFF) != OK:
         return status, out_name, caller_map, "serialize error"
     status, entries, _message = parse(text)
-    if status != OK:
+    # 0x609e8a0..0x609e8af: movzbl 0x60(%rsp), %ebp; test %bpl, %bpl.
+    if (status & 0xFF) != OK:
         return status, out_name, caller_map, "parse error"
     merged, _inserted = merge_maps(caller_map, entries)
     return OK, out_name, merged, PROCEED

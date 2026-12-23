@@ -338,3 +338,46 @@ def test_merge_refuses_non_exact_string_maps():
                 raise AssertionError("non-exact string map accepted")
     assert merge_maps({"a": "old"}, {"a": "new", "b": "2"}) == (
         {"a": "old", "b": "2"}, ["b"])
+
+
+def test_name_gate_and_base_predicate_cstr_nul_semantics():
+    # 0x5d2e79f/0x5d2e7c5 and 0x609e675/0x609e6a8 measure Name()/NickName()
+    # with strlen@plt (C-string stopping at NUL) while out_name is std::string.
+    assert base_predicate("MyOptions", "MyOptions\x00trailing", None) is True
+    assert base_predicate("MyOptions\x00trailing", "MyOptions\x00trailing", None) is False
+    assert base_predicate("Nick", "Other", "Nick\x00tail") is True
+    assert base_predicate("Nick\x00tail", "Other", "Nick\x00tail") is False
+    assert name_gate("MyOptions", "MyOptions\x00trailing", None) is True
+    assert name_gate("MyOptions\x00trailing", "MyOptions\x00trailing", None) is False
+    assert name_gate("Nick", "Other", "Nick\x00tail") is True
+    assert name_gate("Nick\x00tail", "Other", "Nick\x00tail") is False
+
+
+def test_configure_host_status_checks_low_byte():
+    # 0x609e819/0x609e828 (serialize) and 0x609e8a0/0x609e8af (parse)
+    # read the Status code byte with movzbl + test %bpl, %bpl.
+    status, out, m, note = configure_host(
+        "MyOptions", OPTS, obj(), {"a": "old"}, DEFAULT,
+        lambda o: (0x100, "a=1;b=2"),
+        lambda text: (0x100, {"a": "1", "b": "2"}, ""))
+    assert (status, out, m, note) == (OK, "MyOptions", {"a": "old", "b": "2"}, PROCEED)
+
+
+def test_shared_ptr_live_dword_reads_after_mutation():
+    # 0x609e96e, 0x609e999, 0x5d3508a read 32-bit dword counts live.
+    sp = SharedPtr(2, 2)
+    sp.use_count = (1 << 32) + 1
+    sp.weak_count = (1 << 32) + 1
+    assert sp.combined() == 0x100000001
+    assert sp.release_after_copy(False) == ["dispose", "destroy"]
+    assert (sp.use_count, sp.weak_count) == (0, 0)
+
+    sp2 = SharedPtr(2, 2)
+    sp2.use_count = (1 << 32) + 1
+    assert sp2.release_after_copy(False) == ["release-helper"]
+    assert sp2.use_count == 0
+
+    sp3 = SharedPtr(0, 2)
+    sp3.weak_count = (1 << 32) + 1
+    assert release_helper(sp3) == ["dispose", "destroy"]
+    assert sp3.weak_count == 0
