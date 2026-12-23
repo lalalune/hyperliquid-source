@@ -1,0 +1,71 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "MessagePack readers of L1Map<CSigner, UniqueKeyState> and L1Map<OutcomeDeployer, DeployerState>, second copies",
+  "issues": "#3906",
+  "notes": "Observed: the three functions are the MessagePack readers of two L1Map values in the address range 0x5970000..0x59d0000, where each reader of an earlier range occurs again. They differ from the matched earlier copies 0x3758710, 0x27ad260 and 0x27d0310 in the start: the row vector is allocated by code that keeps the length hint in a register, so a register known to be zero is stored where the earlier copies store the constant 0. The key and value readers they call are registered functions.\nInferred: the type names. They come from RE-001-node115-foundation-l1-map-serde-visitors, whose library crates `l` (types) and `m2` (map with a separate preallocation helper) this harness uses unchanged.\nBuild device: the helper that turns the length hint into an empty vector sits in another module than the visitor and the unit count is 64, so that the helper is inlined only after the import between units. A larger version of this harness with 109 row types gave the same three bodies at 8, 16, 32, 48, 64, 96, 128 and 256 units; the committed version was built only at 64. The unit count says nothing about the build of the node.\nNot claimed: the target of a call or data reference beyond the recorded bindings, and the callers.\n"
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RINvXsj_NtCs[0-9A-Za-z]+_9rmp_serde6decodeQINtB6_12DeserializerINtB6_13ReadRefReaderShEENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer26deserialize_newtype_structNtNvXNvCs[0-9A-Za-z]+_16alt_state_decodesg_1__NtB2H_7CSignerNtB1p_11Deserialize11deserialize9___VisitorECs[0-9A-Za-z]+_21l1map_hinted_visitors(\\.llvm\\.\\d+)?$": "0x479cce0",
+  "^_RINvMsi_NtCs[0-9A-Za-z]+_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerINtNvXNvCs[0-9A-Za-z]+_16alt_state_decodesG_1__INtB1E_14UniqueKeyStateppppENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserialize9___VisitoruNtB1E_10CValidatorB3R_uEECs[0-9A-Za-z]+_21l1map_hinted_visitors(\\.llvm\\.\\d+)?$": "0x4b2a3c0",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11state_map_b3mapINtB4_5L1MapNtCs[0-9A-Za-z]+_16alt_state_decode7CSignerINtBP_14UniqueKeyStateuNtBP_10CValidatorB1Q_uEE16from_unique_rowsCs[0-9A-Za-z]+_21l1map_hinted_visitors(\\.llvm\\.\\d+)?$": "0x4db2220",
+  "^_RNvXso_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VecTNtCs[0-9A-Za-z]+_16alt_state_decode7CSignerINtBI_14UniqueKeyStateuNtBI_10CValidatorB1J_uEEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_21l1map_hinted_visitors(\\.llvm\\.\\d+)?$": "0x5b4c480",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvXs_NtCs[0-9A-Za-z]+_9rmp_serde6decodeNtB5_5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error6customReECs[0-9A-Za-z]+_21l1map_hinted_visitors(\\.llvm\\.\\d+)?$": "0x4891b10",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTNtCs[0-9A-Za-z]+_16alt_state_decode7CSignerINtBJ_14UniqueKeyStateuNtBJ_10CValidatorB1K_uEEECs[0-9A-Za-z]+_21l1map_hinted_visitors(\\.llvm\\.\\d+)?$": "0x594f1a0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTNtCs[0-9A-Za-z]+_16alt_state_decode7CSignerINtB1g_14UniqueKeyStateuNtB1g_10CValidatorB2i_uEEEECs[0-9A-Za-z]+_21l1map_hinted_visitors(\\.llvm\\.\\d+)?$": "0x5950280",
+  "^_RINvXsj_NtCs[0-9A-Za-z]+_9rmp_serde6decodeQINtB6_12DeserializerINtB6_13ReadRefReaderShEENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer26deserialize_newtype_structNtNvXNvNtCs[0-9A-Za-z]+_16alt_state_decode4mines_1__NtB2H_15OutcomeDeployerNtB1p_11Deserialize11deserialize9___VisitorECs[0-9A-Za-z]+_21l1map_hinted_visitors(\\.llvm\\.\\d+)?$": "0x47b46f0",
+  "^_RINvMsi_NtCs[0-9A-Za-z]+_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvNtCs[0-9A-Za-z]+_16alt_state_decode4exchsi_1__NtB1D_13DeployerStateNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserialize9___VisitorECs[0-9A-Za-z]+_21l1map_hinted_visitors(\\.llvm\\.\\d+)?$": "0x49f2b50",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11state_map_b3mapINtB4_5L1MapNtNtCs[0-9A-Za-z]+_16alt_state_decode4mine15OutcomeDeployerNtNtBR_4exch13DeployerStateE16from_unique_rowsCs[0-9A-Za-z]+_21l1map_hinted_visitors(\\.llvm\\.\\d+)?$": "0x4db0fc0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTNtNtCs[0-9A-Za-z]+_16alt_state_decode4mine15OutcomeDeployerNtNtB1i_4exch13DeployerStateEEECs[0-9A-Za-z]+_21l1map_hinted_visitors(\\.llvm\\.\\d+)?$": "0x594d630",
+  "^_RINvMsi_NtCs[0-9A-Za-z]+_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerINtNvXs2Y_NtNtCs[0-9A-Za-z]+_10serde_core2de5implsTppENtB1I_11Deserialize11deserialize12TupleVisitorNtNtCs[0-9A-Za-z]+_16alt_state_decode4mine15OutcomeDeployerNtNtB3b_4exch13DeployerStateEECs[0-9A-Za-z]+_21l1map_hinted_visitors(\\.llvm\\.\\d+)?$": "0x4932700"
+ },
+ "cases": [
+  {
+   "address": "0x5974df0",
+   "build": "main",
+   "symbol": "^_RINvXNvXNtCs[0-9A-Za-z]+_11state_map_b4readINtNtB8_3map5L1MapppENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB3_4RowsNtCs[0-9A-Za-z]+_16alt_state_decode7CSignerINtB29_14UniqueKeyStateuNtB29_10CValidatorB3b_uEENtB11_7Visitor9visit_mapQINtNtCs[0-9A-Za-z]+_9rmp_serde6decode9MapAccessINtB42_13ReadRefReaderShENtNtB44_6config13DefaultConfigEECs[0-9A-Za-z]+_21l1map_hinted_visitors(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<<state_map_b::map::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::CSigner, alt_state_decode::UniqueKeyState<(), alt_state_decode::CVali [probe names]",
+   "bindings": {
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bbb80"
+   }
+  },
+  {
+   "address": "0x597c960",
+   "build": "main",
+   "symbol": "^_RINvXNvXNtCs[0-9A-Za-z]+_11state_map_b4readINtNtB8_3map5L1MapppENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB3_4RowsNtNtCs[0-9A-Za-z]+_16alt_state_decode4mine15OutcomeDeployerNtNtB2b_4exch13DeployerStateENtB11_7Visitor9visit_mapQINtNtCs[0-9A-Za-z]+_9rmp_serde6decode9MapAccessINtB3Y_13ReadRefReaderShENtNtB40_6config13DefaultConfigEECs[0-9A-Za-z]+_21l1map_hinted_visitors(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<<state_map_b::map::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::mine::OutcomeDeployer, alt_state_decode::exch::DeployerState> as serd [probe names]",
+   "bindings": {
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bc210",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTNtNtCs[0-9A-Za-z]+_16alt_state_decode4mine15OutcomeDeployerNtNtBL_4exch13DeployerStateEECs[0-9A-Za-z]+_21l1map_hinted_visitors(\\.llvm\\.\\d+)?$": [
+     "0x594b480",
+     "0x5b12810"
+    ]
+   }
+  },
+  {
+   "address": "0x5993830",
+   "build": "main",
+   "symbol": "^_RINvXNvXNtCs[0-9A-Za-z]+_11state_map_b4readINtNtB8_3map5L1MapppENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB3_4RowsNtNtCs[0-9A-Za-z]+_16alt_state_decode4mine15OutcomeDeployerNtNtB2b_4exch13DeployerStateENtB11_7Visitor9visit_seqQINtNtCs[0-9A-Za-z]+_9rmp_serde6decode9SeqAccessINtB3Y_13ReadRefReaderShENtNtB40_6config13DefaultConfigEECs[0-9A-Za-z]+_21l1map_hinted_visitors(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<<state_map_b::map::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::mine::OutcomeDeployer, alt_state_decode::exch::DeployerState> as serd [probe names]",
+   "bindings": {
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bc210",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTNtNtCs[0-9A-Za-z]+_16alt_state_decode4mine15OutcomeDeployerNtNtBL_4exch13DeployerStateEECs[0-9A-Za-z]+_21l1map_hinted_visitors(\\.llvm\\.\\d+)?$": [
+     "0x594b480",
+     "0x5b12810"
+    ]
+   }
+  }
+ ]
+}
