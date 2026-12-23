@@ -100,6 +100,50 @@ HEADER_FMT = "\n** Compaction Stats [%s] **\n"
 ROW_FMT = "%s    %s   %s     %s %s  %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s\n"
 DASH_FMT = "%s\n"
 
+def _pinned(name, expected):
+    # SECOND is the pair map's display strings (keys
+    # 1..21), COLUMN_KEYS the 20 header keys after
+    # the label (key 2 never read), MAXLEN the
+    # 2000-byte snprintf budget and HEADER_FMT/
+    # ROW_FMT/DASH_FMT the three format literals:
+    # rebound, the row printed another column name
+    # or key 2's column, another spacing, or the
+    # block truncated at another budget.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('SECOND', MappingProxyType({1: 'Files',
+ 2: 'CompactedFiles',
+ 3: 'Size',
+ 4: 'Score',
+ 5: 'Read(GB)',
+ 6: 'Rn(GB)',
+ 7: 'Rnp1(GB)',
+ 8: 'Write(GB)',
+ 9: 'Wnew(GB)',
+ 10: 'Moved(GB)',
+ 11: 'W-Amp',
+ 12: 'Rd(MB/s)',
+ 13: 'Wr(MB/s)',
+ 14: 'Comp(sec)',
+ 15: 'CompMergeCPU(sec)',
+ 16: 'Comp(cnt)',
+ 17: 'Avg(sec)',
+ 18: 'KeyIn',
+ 19: 'KeyDrop',
+ 20: 'Rblob(GB)',
+ 21: 'Wblob(GB)'}))
+    _pinned('COLUMN_KEYS', (1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21))
+    _pinned('MAXLEN', 2000)
+    _pinned('HEADER_FMT', '\n** Compaction Stats [%s] **\n')
+    _pinned('ROW_FMT', ('%s    %s   %s     %s %s  %s %s %s %s %s %s %s %s %s %s %s %s %s %s '
+ '%s %s\n'))
+    _pinned('DASH_FMT', '%s\n')
+
+
+
 
 class MissingKeyError(KeyError):
     """Analogue of the binary's __throw_out_of_range("map::at")."""
@@ -133,6 +177,7 @@ def _snprintf(buf, offset, maxlen, text):
 
 def header_row(label, second=None):
     """The 21-column header row (without truncation) for a label."""
+    _pinned_constants()
     names = _second_map(second)
     for key in COLUMN_KEYS:
         if key not in names:
@@ -154,6 +199,7 @@ def format_header(name, label, second=None):
     Raises MissingKeyError when a looked-up pair-map key is absent,
     mirroring the binary's map::at throw.
     """
+    _pinned_constants()
     names = _second_map(second)
     for key in COLUMN_KEYS:
         if key not in names:
