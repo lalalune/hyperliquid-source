@@ -29,9 +29,18 @@ def test_flagged_and_zero_nodes_skipped():
         "root": {"next": "n1", "a": 0, "b": 0, "flag": 0},
         "n1": {"next": "n2", "a": 5, "b": 9, "flag": 1},
         "n2": {"next": "n3", "a": 0, "b": 7, "flag": 0},
-        "n3": {"next": "root", "a": 4, "b": 4, "flag": 0},
+        "n3": {"next": "n4", "a": 0, "b": 0, "flag": 0},
+        "n4": {"next": "root", "a": 4, "b": 4, "flag": 0},
     }
-    assert _scan(nodes) == (4, 4)
+    # 0x5d523f7..0x5d523fa (cmp %rcx,%rdx; cmovb %rcx,%rdx) computes
+    # unsigned max(a, b): n2 yields max(0, 7) = 7 (included), n3 yields
+    # max(0, 0) = 0 (skipped), n4 yields 4.
+    assert _scan(nodes) == (4, 7)
+    all_zero = {
+        "root": {"next": "z1", "a": 0, "b": 0, "flag": 0},
+        "z1": {"next": "root", "a": 0, "b": 0, "flag": 0},
+    }
+    assert _scan(all_zero) is None
 
 
 def test_scan_min_max():
@@ -39,9 +48,11 @@ def test_scan_min_max():
         "root": {"next": "n1", "a": 0, "b": 0, "flag": 0},
         "n1": {"next": "n2", "a": 10, "b": 3, "flag": 0},
         "n2": {"next": "n3", "a": 8, "b": 8, "flag": 0},
-        "n3": {"next": "root", "a": 20, "b": 6, "flag": 0},
+        "n3": {"next": "n4", "a": 20, "b": 6, "flag": 0},
+        "n4": {"next": "root", "a": 2, "b": 15, "flag": 0},
     }
-    assert _scan(nodes) == (3, 8)
+    # Per-node max(a, b): 10, 8, 20, 15 -> running (min, max) = (8, 20).
+    assert _scan(nodes) == (8, 20)
 
 
 def test_quotient_arithmetic():
@@ -120,7 +131,7 @@ def test_full_run_found_path():
     walk = {"w": {"kind": 3, "nxt": "v", "down": None},
             "v": {"kind": 0, "nxt": None, "down": None}}
     result = run(scan, "root", walk, "w", "sentinel")
-    assert result["emit"] == (40, 40)
+    assert result["emit"] == (50, 50)
     assert result["quotient"] == 1
     assert result["walk"] == ("found", "w")
     assert result["temp_builder"] == "found"
@@ -142,14 +153,14 @@ def test_fields_read_at_native_width():
     # flag is the byte at +0x3d (movzbl/test %sil): 0x100 and -256
     # read as 0 and qualify; -255 reads as 1 and is skipped. The
     # +0x658/+0x660 pair are qwords: 2**64+10 reads as 10 and -1
-    # reads as 2**64-1, so the unsigned minima are 3 and 7.
+    # reads as 2**64-1, so the unsigned maxima are 10 and 2**64-1.
     nodes = {
         "root": {"next": "n1", "a": 0, "b": 0, "flag": 0},
         "n1": {"next": "n2", "a": 2 ** 64 + 10, "b": 3, "flag": 0x100},
         "n2": {"next": "n3", "a": 1, "b": 1, "flag": -255},
         "n3": {"next": "root", "a": -1, "b": 7, "flag": -256},
     }
-    assert _scan(nodes) == (3, 7), _scan(nodes)
+    assert _scan(nodes) == (10, (1 << 64) - 1), _scan(nodes)
     # kind is the byte at +0x20 (cmpb $0x2 / cmpb $0x3): 0x100
     # reads as 0 and descends, 0x103 reads as 3, steps via +0x10,
     # and is then the found end node (kind byte 3, not above 3).
@@ -207,7 +218,7 @@ def test_inexact_containers_refuse():
     refuses(lambda: scan_list({0: {"next": 1}, 1: LyingDict()}, 0))
     refuses(lambda: scan_list([{"next": 0}], 0))
     refuses(lambda: walk_chain({1: LyingDict()}, 1, 99))
-    assert scan_list(nodes, 0) == (4, 4)
+    assert scan_list(nodes, 0) == (9, 9)
 
 
 def test_ids_read_exactly_and_missing_nodes_refuse():
@@ -326,7 +337,7 @@ def test_respelled_node_field_keys_refuse_and_unread_arms_stay_unread():
     # a/b stay unread.
     ok = nodes()
     respell(ok["root"], "flag")
-    assert scan_list(ok, "root") == (5, 5)
+    assert scan_list(ok, "root") == (9, 9)
     ok = nodes()
     ok["n1"]["flag"] = 1
     respell(ok["n1"], "a")
