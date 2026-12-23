@@ -1,0 +1,76 @@
+# RE-010-alt-action-deserializers rebuilds after the 2026-12-19 decoder edits (run 2026-12-22, base 1efd0c991e)
+
+## A. source = main (all four edits) except 7eaa0026c8 and fa3460fab7 reverted
+$ python3 research/work-items/RE-010-alt-action-deserializers/rebuild.py --build $TMPDIR/rb4
+ValueError: build differs from stored result
+$ python3 why3.py $TMPDIR/rb4   (search of the rb4 objects, compared with the stored comparison.json by start)
+old 9523 new 9487
+LOST 0x1874120 220 e..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq
+LOST 0x21d9280 381 place$LT$node115_alt_trading_action_deserialize..payloads..set_global..SetGlobalAction$GT$
+LOST 0x230ff80 644 drop_in_place$LT$node115_alt_trading_action_deserialize..outcome..RegisterTemplateArgs$GT$
+LOST 0x23406b0 259 ..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed
+LOST 0x2429b30 48 $node115_alt_trading_action_deserialize..outcome..UnvalidatedOutcomeNameAndDescription$GT$
+LOST 0x242c030 194 idatedVec$LT$node115_alt_trading_action_deserialize..outcome..RegisterTemplateArgs$GT$$GT$
+LOST 0x242ee30 172 5_alt_trading_action_deserialize..outcome..UnvalidatedNamedOutcomeTemplateInstance$GT$$GT$
+LOST 0x2432a20 370 lt_trading_action_deserialize..vote_global..UnvalidatedReferenceOracleConfigChange$GT$$GT$
+LOST 0x2433260 348 tedString$C$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$GT$$GT$
+LOST 0x24346a0 370 tion$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$GT$$GT$$GT$
+LOST 0x2434d40 370 tion$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$GT$$GT$$GT$
+LOST 0x2438e70 135 r87drop_in_place$LT$node115_alt_trading_action_deserialize..outcome..SettleOutcomeArgs$GT$
+LOST 0x2438f30 644 drop_in_place$LT$node115_alt_trading_action_deserialize..outcome..RegisterTemplateArgs$GT$
+LOST 0x2439290 1252 op_in_place$LT$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$
+LOST 0x2439e60 348 edKeyword$C$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$GT$$GT$
+LOST 0x2684e80 418 GT$$GT$..deserialize..VecVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq
+LOST 0x38ebea0 172 5_alt_trading_action_deserialize..outcome..UnvalidatedNamedOutcomeTemplateInstance$GT$$GT$
+LOST 0x38ec1e0 48 $node115_alt_trading_action_deserialize..outcome..UnvalidatedOutcomeNameAndDescription$GT$
+LOST 0x38fb690 135 r87drop_in_place$LT$node115_alt_trading_action_deserialize..outcome..SettleOutcomeArgs$GT$
+LOST 0x38fbc10 644 drop_in_place$LT$node115_alt_trading_action_deserialize..outcome..RegisterTemplateArgs$GT$
+LOST 0x38fc140 1252 op_in_place$LT$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$
+LOST 0x38fce80 348 edKeyword$C$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$GT$$GT$
+LOST 0x38fed80 194 idatedVec$LT$node115_alt_trading_action_deserialize..outcome..RegisterTemplateArgs$GT$$GT$
+LOST 0x47eed20 349 .deserialize..TupleVisitor$LT$T0$C$T1$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq
+LOST 0x47f75e0 349 .deserialize..TupleVisitor$LT$T0$C$T1$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq
+LOST 0x4e14760 240 ..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed
+LOST 0x4e16b80 237 ..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed
+LOST 0x4e17a80 237 ..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed
+LOST 0x4e17ca0 252 ..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed
+LOST 0x51b0a10 48 $node115_alt_trading_action_deserialize..outcome..UnvalidatedOutcomeNameAndDescription$GT$
+LOST 0x51b4bf0 194 idatedVec$LT$node115_alt_trading_action_deserialize..outcome..RegisterTemplateArgs$GT$$GT$
+LOST 0x51b7b60 172 5_alt_trading_action_deserialize..outcome..UnvalidatedNamedOutcomeTemplateInstance$GT$$GT$
+LOST 0x51bc090 370 lt_trading_action_deserialize..vote_global..UnvalidatedReferenceOracleConfigChange$GT$$GT$
+LOST 0x51bcba0 348 tedString$C$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$GT$$GT$
+LOST 0x51bea00 370 tion$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$GT$$GT$$GT$
+LOST 0x51bf3f0 370 tion$LT$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$GT$$GT$$GT$
+LOST 0x51c5500 135 r87drop_in_place$LT$node115_alt_trading_action_deserialize..outcome..SettleOutcomeArgs$GT$
+LOST 0x51c5bc0 644 drop_in_place$LT$node115_alt_trading_action_deserialize..outcome..RegisterTemplateArgs$GT$
+LOST 0x51c6360 1252 op_in_place$LT$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$
+LOST 0x51c6ee0 348 edKeyword$C$node115_alt_trading_action_deserialize..unvalidated..UnvalidatedString$GT$$GT$
+LOST 0x58c4f10 535 GT$$GT$..deserialize..VecVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq
+LOST 0x58d6360 535 GT$$GT$..deserialize..VecVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq
+GAIN 0x207bec0 6743 ntentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct
+GAIN 0x21d8d70 48 n_place$LT$node115_alt_trading_action_deserialize..payloads..multi_sig..MultiSigAction$GT$
+GAIN 0x39ed2e0 5115 ntentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct
+GAIN 0x46ad600 1061 0$node115_alt_trading_action_deserialize..vote_global..SetUsdcEvmContract$GT$11deserialize
+GAIN 0x46edac0 58 op_in_place$LT$node115_alt_trading_action_deserialize..vote_global..SetUsdcEvmContract$GT$
+GAIN 0x58ce580 472 GT$$GT$..deserialize..VecVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq
+changed body 0
+
+$ python3 wfound.py rb4.found.pkl   (write comparison.json/bodies.bin from that search, then rebuild.register)
+{"recorded_operands": 161745, "checked_operands": 31390, "by_literals": 6288, "functions": 9487, "bytes": 9291947, "raw_equal": 8585539, "by_code": 2490, "by_caller": 709}
+registered functions, bytes: 1020 1277780
+$ python3 regdiff.py   (registry shard fp-action-wire.json vs 1efd0c991e)
+lost 8 2302 gained 1 48
+LOST 0x4e17a80 237 .SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed)
+LOST 0x2684e80 418 T$$GT$..deserialize..VecVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq)
+LOST 0x4e14760 240 .SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed)
+LOST 0x47eed20 349 deserialize..TupleVisitor$LT$T0$C$T1$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq)
+LOST 0x4e17ca0 252 .SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed)
+LOST 0x4e16b80 237 .SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed)
+LOST 0x47f75e0 349 deserialize..TupleVisitor$LT$T0$C$T1$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq)
+LOST 0x1874120 220 Deserialize for UnvalidatedTemplateRole
+GAIN 0x21d8d70 48 _place$LT$node115_alt_trading_action_deserialize..payloads..multi_sig..MultiSigAction$GT$)
+
+## B. source = main with all four edits reverted (bytes.rs, decode.rs as at 89afa63d99)
+$ python3 research/work-items/RE-010-alt-action-deserializers/rebuild.py --build $TMPDIR/rb5
+{"recorded_operands": 161944, "checked_operands": 31334, "by_literals": 6289, "functions": 9523, "bytes": 9294401, "raw_equal": 8587475, "by_code": 2499, "by_caller": 735}
+(no "build differs" error: comparison.json and bodies.bin are reproduced byte for byte)
