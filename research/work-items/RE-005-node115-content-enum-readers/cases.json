@@ -1,0 +1,65 @@
+{
+ "builds": {
+  "main-u1": {
+   "manifest": "harness/Cargo.toml",
+   "units": 1
+  }
+ },
+ "auto_readme": {
+  "title": "RE-005 · SpotDeployAction and UserOutcomeAction read from buffered content (MessagePack error type)",
+  "issues": "#3912, #3929",
+  "notes": "## What the functions do\n\nThe three functions read an enum payload of `Action` from serde's buffered `Content` with the rmp-serde error type. A content of kind string\n(tags 0xc, 0xd) is a unit variant. A map (tag 0x15) must have exactly one entry, else the error is `invalid value: map, expected map with a single key`.\nEverything else gives `invalid type: ..., expected string or map`. The variant and its value then go to the payload's `visit_enum`.\n\n- `0x3b5c2e0`: callee 0x3b3a5a0 (62,386 bytes, not registered); result tag for an error 0x8000000000000010 (16 niche values). Callers: 0x36b71ad, 0x36bb718, 0x36bda18 in `Action::deserialize`.\n- `0x3b5e6b0`: callee 0x3b49960 (`UserOutcomeAction` visitor); error tag 0x8000000000000003.\n- `0x57a6ad0`: the same reader in another unit, callee 0x579ea40.\n\n## Why they were still open (observed in builds)\n\nThe other enum readers of the node are instances of serde's `ContentDeserializer::deserialize_enum` (1,114 bytes with a niche error tag, frame 0x130). These three have 1,087 bytes and frame 0xf0.\nThey lie directly behind the `Serialize` functions of the same type, so they are the payload's own `deserialize`, with `deserialize_enum` inlined into it. The inlined copy shares two more stack slots.\nThe JSON error twins (0x3b5bf90, 0x3b5e360, 835 bytes) are the same function and were matched before.\n\nThe harness takes the payload types from `src/node115-alt-trading-action-deserialize` and builds one codegen unit, so that `deserialize_enum` has a single caller in its unit.\nIt uses the readers as function pointers. They stand for callers in other units: without them LLVM drops `mov rax, rbx` and makes a tail call (1,102 bytes)."
+ },
+ "bindings": {
+  "^_RINvXs0_NvXNvNtNtCs[0-9A-Za-z]+_38node115_alt_trading_action_deserialize6deploy11spot_deploys0_1__NtBb_16SpotDeployActionNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeNtB6_9___VisitorNtB1W_7Visitor10visit_enumINtNtNtNtCs[0-9A-Za-z]+_5serde7private2de7content16EnumDeserializerNtNtCs[0-9A-Za-z]+_9rmp_serde6decode5ErrorEECs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$": "0x3b3a5a0",
+  "^_ZN65_\\$LT\\$serde_core\\.\\.de\\.\\.Unexpected\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c4f380",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x3b5c2e0",
+   "build": "main-u1",
+   "symbol": "^_RINvXNvNtNtCs[0-9A-Za-z]+_38node115_alt_trading_action_deserialize6deploy11spot_deploys0_1__NtB5_16SpotDeployActionNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtNtNtNtCs[0-9A-Za-z]+_5serde7private2de7content19ContentDeserializerNtNtCs[0-9A-Za-z]+_9rmp_serde6decode5ErrorEECs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "SpotDeployAction::deserialize from ContentDeserializer<rmp_serde Error>, deserialize_enum inlined (0x3b5c2e0)",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_5alloc3vec9into_iter8IntoIterTNtNtNtCs[0-9A-Za-z]+_10serde_core7private7content7ContentB1v_EEECs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$": "0x3d62070",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtCs[0-9A-Za-z]+_10serde_core7private7content7ContentECs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$": "0x3b62630",
+    "^_RNvXs1i_NtCs[0-9A-Za-z]+_4core3fmtRDNtNtCs[0-9A-Za-z]+_10serde_core2de8ExpectedEL_NtB6_7Display3fmtCs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$": "0x452a050",
+    "^_RINvXs_NtCs[0-9A-Za-z]+_9rmp_serde6decodeNtB5_5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error6customNtNtCs[0-9A-Za-z]+_4core3fmt9ArgumentsECs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$": "0x3046740",
+    "^_ZN5serde7private2de7content18content_unexpected17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3b67470"
+   }
+  },
+  {
+   "address": "0x3b5e6b0",
+   "build": "main-u1",
+   "symbol": "^_RINvXNvNtNtCs[0-9A-Za-z]+_38node115_alt_trading_action_deserialize4user12user_outcomes0_1__NtB5_17UserOutcomeActionNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtNtNtNtCs[0-9A-Za-z]+_5serde7private2de7content19ContentDeserializerNtNtCs[0-9A-Za-z]+_9rmp_serde6decode5ErrorEECs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "UserOutcomeAction::deserialize from ContentDeserializer<rmp_serde Error>, deserialize_enum inlined (0x3b5e6b0)",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_5alloc3vec9into_iter8IntoIterTNtNtNtCs[0-9A-Za-z]+_10serde_core7private7content7ContentB1v_EEECs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$": "0x3d62070",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtCs[0-9A-Za-z]+_10serde_core7private7content7ContentECs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$": "0x3b62630",
+    "^_RNvXs1i_NtCs[0-9A-Za-z]+_4core3fmtRDNtNtCs[0-9A-Za-z]+_10serde_core2de8ExpectedEL_NtB6_7Display3fmtCs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$": "0x452a050",
+    "^_RINvXs_NtCs[0-9A-Za-z]+_9rmp_serde6decodeNtB5_5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error6customNtNtCs[0-9A-Za-z]+_4core3fmt9ArgumentsECs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$": "0x3046740",
+    "^_ZN5serde7private2de7content18content_unexpected17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3b67470",
+    "^_RINvXs0_NvXNvNtNtCs[0-9A-Za-z]+_38node115_alt_trading_action_deserialize4user12user_outcomes0_1__NtBb_17UserOutcomeActionNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeNtB6_9___VisitorNtB1W_7Visitor10visit_enumINtNtNtNtCs[0-9A-Za-z]+_5serde7private2de7content16EnumDeserializerNtNtCs[0-9A-Za-z]+_9rmp_serde6decode5ErrorEECs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$": "0x3b49960"
+   }
+  },
+  {
+   "address": "0x57a6ad0",
+   "build": "main-u1",
+   "symbol": "^_RINvXNvNtNtCs[0-9A-Za-z]+_38node115_alt_trading_action_deserialize4user12user_outcomes0_1__NtB5_17UserOutcomeActionNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtNtNtNtCs[0-9A-Za-z]+_5serde7private2de7content19ContentDeserializerNtNtCs[0-9A-Za-z]+_9rmp_serde6decode5ErrorEECs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "UserOutcomeAction::deserialize from ContentDeserializer<rmp_serde Error>, deserialize_enum inlined (0x57a6ad0)",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_5alloc3vec9into_iter8IntoIterTNtNtNtCs[0-9A-Za-z]+_10serde_core7private7content7ContentB1v_EEECs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$": "0x59d56b0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtCs[0-9A-Za-z]+_10serde_core7private7content7ContentECs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$": "0x57aa810",
+    "^_RNvXs1i_NtCs[0-9A-Za-z]+_4core3fmtRDNtNtCs[0-9A-Za-z]+_10serde_core2de8ExpectedEL_NtB6_7Display3fmtCs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$": "0x57a6f70",
+    "^_RINvXs_NtCs[0-9A-Za-z]+_9rmp_serde6decodeNtB5_5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error6customNtNtCs[0-9A-Za-z]+_4core3fmt9ArgumentsECs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$": "0x4892290",
+    "^_ZN5serde7private2de7content18content_unexpected17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x57ae540",
+    "^_RINvXs0_NvXNvNtNtCs[0-9A-Za-z]+_38node115_alt_trading_action_deserialize4user12user_outcomes0_1__NtBb_17UserOutcomeActionNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeNtB6_9___VisitorNtB1W_7Visitor10visit_enumINtNtNtNtCs[0-9A-Za-z]+_5serde7private2de7content16EnumDeserializerNtNtCs[0-9A-Za-z]+_9rmp_serde6decode5ErrorEECs[0-9A-Za-z]+_28node115_content_enum_readers(\\.llvm\\.\\d+)?$": "0x579ea40"
+   }
+  }
+ ]
+}
