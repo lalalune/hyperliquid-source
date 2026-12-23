@@ -233,8 +233,8 @@ def check(b):
     records.update(pairs=pairs, rejected_flips=flips, lock={x:[p['version'] for p in lock if p['name']==x] for x in (P,I)})
 
 
-pub = load(TABLE/'published.json', '1ff104a3a3532d87821d0edc7715086f6bdb67b221fd0e9ee16d082e07ca31d8')
-table = load(TABLE/'table.json', '6e4938fb705d5ccb9985f774c235dc7e8d0d27d272ef3104520925a5eb8c0cdb')
+pub = load(TABLE/'published.json', '50675ae7dedc10b7c468ebb012dcba68127f888fb645ca89207b7342a05633e0')
+table = load(TABLE/'table.json', '3f467844f1039f3e282f83bdbc72440feb3d83ad2f64b0820ab7a094f0b5c22c')
 fresh = len(sys.argv) == 2
 if fresh:
     records = extract(Path(sys.argv[1]))
