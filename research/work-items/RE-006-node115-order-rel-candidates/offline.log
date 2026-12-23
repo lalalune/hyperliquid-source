@@ -1,0 +1,48 @@
+$ python3 verify.py --rebuild --self-test --listing
+rebuild: 2 bodies identical
+control rejected: flipped body byte: differing bytes changed at 0x23e4340
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x23e4350
+control rejected: dropped relocation: differing bytes changed at 0x23e4340
+control rejected: wrong callee size: callee at 0x23e43d5
+control rejected: wrong callee: destination at 0x23e43d5
+control rejected: duplicate window: duplicate window
+listing 0x23e4340: 29 differing bytes
+  +0x12b  node115: mov qword ptr [rsp + 0x30], rcx          build: mov qword ptr [rsp + 0x58], rcx
+  +0x130  node115: mov qword ptr [rsp + 0x38], r8           build: mov qword ptr [rsp + 0x30], r8
+  +0x142  node115: mov qword ptr [rsp + 0x50], r15          build: mov qword ptr [rsp + 0x48], r15
+  +0x15d  node115: mov qword ptr [rsp + 0x48], r13          build: mov qword ptr [rsp + 0x40], r13
+  +0x169  node115: mov qword ptr [rsp + 0x40], rcx          build: mov qword ptr [rsp + 0x38], rcx
+  +0x191  node115: mov qword ptr [rsp + 0x58], rcx          build: mov qword ptr [rsp + 0x50], rcx
+  +0x1e8  node115: mov r13, qword ptr [rsp + 0x48]          build: mov r13, qword ptr [rsp + 0x40]
+  +0x200  node115: mov rbp, qword ptr [rsp + 0x58]          build: mov rbp, qword ptr [rsp + 0x50]
+  +0x205  node115: mov rcx, qword ptr [rsp + 0x40]          build: mov rcx, qword ptr [rsp + 0x38]
+  +0x219  node115: mov qword ptr [rsp + 0x40], rcx          build: mov qword ptr [rsp + 0x38], rcx
+  +0x29e  node115: mov r10, qword ptr [rsp + 0x50]          build: mov r10, qword ptr [rsp + 0x48]
+  +0x355  node115: mov rdi, qword ptr [rsp + 0x38]          build: mov rdi, qword ptr [rsp + 0x30]
+  +0x35a  node115: mov r8, qword ptr [rsp + 0x30]           build: xor ecx, ecx
+  +0x35f  node115: xor ecx, ecx                             build: sete cl
+  +0x361  node115: cmp dword ptr [rax], 2                   build: no instruction boundary here
+  +0x364  node115: sete cl                                  build: no instruction boundary here
+  +0x367  node115: lea rax, [rax + rcx*8]                   build: no instruction boundary here
+listing 0x23e47e0: 29 differing bytes
+  +0x12b  node115: mov qword ptr [rsp + 0x30], rcx          build: mov qword ptr [rsp + 0x58], rcx
+  +0x130  node115: mov qword ptr [rsp + 0x38], r8           build: mov qword ptr [rsp + 0x30], r8
+  +0x142  node115: mov qword ptr [rsp + 0x50], r15          build: mov qword ptr [rsp + 0x48], r15
+  +0x15d  node115: mov qword ptr [rsp + 0x48], r13          build: mov qword ptr [rsp + 0x40], r13
+  +0x169  node115: mov qword ptr [rsp + 0x40], rcx          build: mov qword ptr [rsp + 0x38], rcx
+  +0x191  node115: mov qword ptr [rsp + 0x58], rcx          build: mov qword ptr [rsp + 0x50], rcx
+  +0x1e8  node115: mov r13, qword ptr [rsp + 0x48]          build: mov r13, qword ptr [rsp + 0x40]
+  +0x200  node115: mov rbp, qword ptr [rsp + 0x58]          build: mov rbp, qword ptr [rsp + 0x50]
+  +0x205  node115: mov rcx, qword ptr [rsp + 0x40]          build: mov rcx, qword ptr [rsp + 0x38]
+  +0x219  node115: mov qword ptr [rsp + 0x40], rcx          build: mov qword ptr [rsp + 0x38], rcx
+  +0x29e  node115: mov r10, qword ptr [rsp + 0x50]          build: mov r10, qword ptr [rsp + 0x48]
+  +0x355  node115: mov rdi, qword ptr [rsp + 0x38]          build: mov rdi, qword ptr [rsp + 0x30]
+  +0x35a  node115: mov r8, qword ptr [rsp + 0x30]           build: xor ecx, ecx
+  +0x35f  node115: xor ecx, ecx                             build: sete cl
+  +0x361  node115: cmp dword ptr [rax], 2                   build: no instruction boundary here
+  +0x364  node115: sete cl                                  build: no instruction boundary here
+  +0x367  node115: lea rax, [rax + rcx*8]                   build: no instruction boundary here
+orderbook: 2 windows, 2342 bytes, 2178 raw-equal, 58 bytes differ outside relocation fields (same extent, not byte-identical)
+calls: 10, of which 6 reach a callee this build also reproduces
+callees not reproduced here: 0x23cdb30/1081 0x23cdf70/1126 0x23d3af0/1604 0x23d4140/1604
