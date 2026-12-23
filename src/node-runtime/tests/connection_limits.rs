@@ -193,3 +193,28 @@ fn rejection_tags_select_exact_diagnostics() {
         assert_eq!(ConnectionRejectReason::PeerLimit(reason).to_string(), text);
     }
 }
+
+#[test]
+fn second_stream_from_connected_peer_is_admitted_at_capacity() {
+    let mut reg = registry();
+    let now = Instant::now();
+    for n in 1..=8 {
+        reg.admit_connection(ip(n), true, true, Duration::ZERO, now)
+            .unwrap();
+    }
+    // Capacity counts distinct IPs and each IP may hold two streams, so a
+    // second stream from an already-connected peer changes no count.
+    reg.admit_connection(ip(1), true, true, Duration::ZERO, now)
+        .unwrap();
+    assert_eq!(reg.len(), 8);
+    assert_eq!(
+        reg.admit_connection(ip(1), true, true, Duration::ZERO, now),
+        Err(ConnectionRejectReason::PeerAlreadyConnected)
+    );
+    assert_eq!(
+        reg.admit_connection(ip(9), true, true, Duration::ZERO, now),
+        Err(ConnectionRejectReason::PeerLimit(
+            PeerRejectReason::MaxPeersReached
+        ))
+    );
+}
