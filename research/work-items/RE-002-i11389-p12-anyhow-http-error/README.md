@@ -21,7 +21,10 @@ register it again and does not credit it. Its registered label ("conversion from
 and component (`action-wire`) are wrong: the error is `http::Error`, and its two callers `0x2ae9120`
 and `0x2cb4938` are HTTP client code (they reference `content-type`, `application/json` and
 "sending request"). `tests/test_foundation_fde_twins_115.py` pins twin rows to the component of their
-canonical row, so the row is left for a follow-up that changes that packet too. New extent here:
+canonical row. Follow-up (2026-12-23): the row was promoted in place to this packet's compiled body
+(`bodies.bin` offset 162, records.json record 1), relabelled as the `http::Error` conversion and
+re-tagged `foundation` / `vendored-crates`. The twin record stays in its `prior_candidate`, and the
+test names this row in `PROMOTED_OWNER`. Same id and extent, so it is not credited again. New extent here:
 `0x2a02530`, 162 B.
 
 ## Observations
