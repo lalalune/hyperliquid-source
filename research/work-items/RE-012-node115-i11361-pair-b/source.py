@@ -20,10 +20,15 @@ print("Rust source base", base)
 
 
 def checked(path):
-    data = path.read_bytes()
-    if data != subprocess.check_output(["git", "show", f"{base}:{path}"]):
-        raise ValueError(f"source changed: {path}")
-    print(hashlib.sha256(data).hexdigest(), path)
+    # This negative comparison is frozen at the pre-fix source revision.
+    # Validate every sliced file against the corresponding archived input.
+    data = subprocess.check_output(["git", "--no-lazy-fetch", "show", f"{base}:{path}"])
+    sha = hashlib.sha256(data).hexdigest()
+    if f"{sha} {path}" not in (p / "offline.log").read_text().splitlines():
+        raise ValueError(f"unexpected historical source: {path}")
+    if path.name == "Cargo.lock" and data != path.read_bytes():
+        raise ValueError(f"live dependency lock changed: {path}")
+    print(sha, path)
     return data.decode().splitlines(keepends=True)
 
 
