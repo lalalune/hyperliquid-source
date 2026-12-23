@@ -1,11 +1,11 @@
-# RE-001 node 115: twelve more row-copy closures of VecDeque::clone
+# RE-001 node 115: thirteen more row-copy closures of VecDeque::clone
 
 Node 115 only, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301. Issue #3913 (fees part list
 fees-p01, where address proximity had allocated these functions; they are not fees code).
 
-**Result.** One probe crate emits 11 functions that equal 12 complete .eh_frame FDEs (3,597 bytes) with no registered
+**Result.** One probe crate emits 12 functions that equal 13 complete .eh_frame FDEs (4,065 bytes) with no registered
 window at discovery. Every byte outside a relocation field, every exception table and every referenced constant is
-equal; the 78 operand fields resolve consistently in the node (one symbol, one destination). The code is the closure
+equal; the 89 operand fields resolve consistently in the node (one symbol, one destination). The code is the closure
 that VecDeque::clone maps over the source rows (core map_fold / FnMut::call_mut), so every window is tagged
 dependency rust-core under foundation and none counts as first-party code.
 
@@ -23,6 +23,7 @@ dependency rust-core under foundation and none counts as first-party code.
 | 0x561d410 | 260 | ([u64; 3], R2) |
 | 0x561d640 | 298 | ([u64; 4], Q6) |
 | 0x561d770 | 303 | (u64, Q6), same body as 0x561c640 |
+| 0x561d8a0 | 468 | ActRow = repr(C) (Option<ActW>, M1) |
 
 ## Observations
 
@@ -41,6 +42,14 @@ dependency rust-core under foundation and none counts as first-party code.
   declaration order. The same fields as a non-generic struct collapse to one aggregate copy, and in scratch builds
   that copy includes padding. Inference: the real row nests generic structs, but the 0x5619a90 match fixes only their
   layout and clone order, not their names. Added after the first eleven, which still build to the same bytes.
+- 0x561d8a0 (0x110-byte rows) clones an optional 0xf0-byte action key (None = tag 0x86, clone 0x565a210 out of line)
+  into a stack temporary, copies it with memcpy (0xf0 bytes, GOT call) into the row temporary, clones the L1Map at
+  0xf0 (ring clone 0x583df00 or tree clone_subtree 0x5230300) and copies the row out. A plain (Option<Act>, M1) row
+  puts the map first; repr(C) keeps the key at offset 0. With the Act stand-in #115 still differed in one instruction:
+  it stores the None tag as a qword, the stand-in as a dword. Act puts a u32 in bytes 4..8 of some variants. ActW is
+  Act with those fields widened to u64 (T0([u64; 29]), V* (Vec, u64)), so the tag word is free and the store is a qword.
+  Inference (not proven): the real action key keeps no field in bytes 4..8 of any variant. Rows (ActW, M1), (Option<ActW>, M2) and
+  (ActW, MN) are company only, like the Act rows. Added after the first twelve, which still build to the same bytes.
 
 ## Unknowns
 
@@ -48,9 +57,8 @@ dependency rust-core under foundation and none counts as first-party code.
   A match fixes sizes, offsets, tag handling and copy order, not the type names or the owning crate.
 - Callees are not checked against the functions the probe calls; only the consistency of each symbol's destination is.
 - Not matched (scratch builds only, nothing recorded): 0x561c770 (537 bytes), where rows ([u64; 4], P12) come close but
-  #115 builds the key and the first map in one 64-byte temporary, so the row probably nests them; 0x561d8a0 (468
-  bytes), where rows of the action key and one map are much shorter. 0x561e320 (572 bytes): rows (u64, S4) give a
-  closure that calls the String clones where #115 inlines them. 0x561c990 and 0x561de40 were not attempted. 0x56192e0 (173 bytes, 0x70-byte rows):
+  #115 builds the key and the first map in one 64-byte temporary, so the row probably nests them; 0x561e320 (572 bytes): rows (u64, S4) give a
+  closure that calls the String clones where #115 inlines them. 0x561c990 and 0x561de40: scratch builds gave no close candidate. 0x56192e0 (173 bytes, 0x70-byte rows):
   the same generic-group device reproduces the first 24 instructions in a scratch build (k (u64,u64), G<u16,u8,u64,f64,u64>,
   m (u64,u64,u64,u64)). The tail differs: #115 copies u32 0x58, u64 0x50, then 20 bytes at 0x5c as load/store pairs. Plain
   structs give one 32-byte copy and generic ones hoist the loads. 14 instruction lines differ. Not recorded here.

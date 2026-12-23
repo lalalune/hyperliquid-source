@@ -30,7 +30,7 @@ class RowClonesResultRows(unittest.TestCase):
         report, code = packet.run()
         self.assertEqual(report, self.report)
         self.assertEqual(code, self.code)
-        self.assertEqual(report['totals'], dict(functions=11, windows=12, bytes=3597, relocation_fields=78))
+        self.assertEqual(report['totals'], dict(functions=12, windows=13, bytes=4065, relocation_fields=89))
 
     def test_one_changed_byte_or_table_is_rejected(self):
         for record in self.report['records']:
