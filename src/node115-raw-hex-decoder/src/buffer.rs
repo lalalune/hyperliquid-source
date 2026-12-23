@@ -46,3 +46,49 @@ pub fn string_buffer(
         }
     }
 }
+
+/// Successful sequence output. Keep bytes unchanged while examining out.
+/// The optional record is the contents at the supplied shared_address label.
+#[derive(Debug)]
+pub struct ArrayBuffer {
+    pub bytes: Vec<u8>,
+    pub shared: Option<[u64; 3]>,
+}
+
+/// First item failure and the size passed to the release helper, if called.
+#[derive(Debug)]
+pub struct ItemFailure {
+    pub error_address: u64,
+    pub released: Option<usize>,
+}
+
+/// #115 sequence visitor after item parsing. An Err carries the parser's
+/// error pointer label. End of iteration represents the closing delimiter.
+/// As in the target, no size hint is used and allocation must succeed.
+pub fn array_buffer(
+    items: impl IntoIterator<Item = Result<u8, u64>>,
+    out: &mut [u64; 4],
+    shared_address: u64,
+) -> Result<ArrayBuffer, ItemFailure> {
+    let mut bytes = Vec::new();
+    for item in items {
+        match item {
+            Ok(byte) => bytes.push(byte),
+            Err(error_address) => {
+                out[..2].copy_from_slice(&[0, error_address]);
+                return Err(ItemFailure {
+                    error_address,
+                    released: (bytes.capacity() != 0).then_some(bytes.capacity()),
+                });
+            }
+        }
+    }
+    // The pinned toolchain's Vec<u8> growth is checked against both helper FDEs.
+    let descriptor = [
+        bytes.capacity() as u64,
+        bytes.as_ptr() as u64,
+        bytes.len() as u64,
+    ];
+    let shared = write_buffer(out, descriptor, shared_address);
+    Ok(ArrayBuffer { bytes, shared })
+}
