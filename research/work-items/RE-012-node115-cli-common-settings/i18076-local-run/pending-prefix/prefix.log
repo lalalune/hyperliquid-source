@@ -1,0 +1,64 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 settings replay equal
+0x162cdfe 43f68426a101000010 test byte ptr [r14 + r12 + 0x1a1], 0x10
+0x162ce07 0f8512feffff jne 0x162cc1f
+0x162ce0d 488b442410 mov rax, qword ptr [rsp + 0x10]
+0x162ce12 4883f802 cmp rax, 2
+0x162ce16 4c8b742418 mov r14, qword ptr [rsp + 0x18]
+0x162ce1b 7212 jb 0x162ce2f
+0x162ce1d 6641813e2d2d cmp word ptr [r14], 0x2d2d
+0x162ce23 740e je 0x162ce33
+0x162ce25 8b6c240c mov ebp, dword ptr [rsp + 0xc]
+0x162ce29 41803e2d cmp byte ptr [r14], 0x2d
+0x162ce2d 7422 je 0x162ce51
+0x162ce2f 31ed xor ebp, ebp
+0x162ce31 eb22 jmp 0x162ce55
+0x162ce33 4883f802 cmp rax, 2
+0x162ce37 400f94c5 sete bpl
+0x162ce3b 89e8 mov eax, ebp
+0x162ce3d 8b4c240c mov ecx, dword ptr [rsp + 0xc]
+0x162ce41 08c8 or al, cl
+0x162ce43 a801 test al, 1
+0x162ce45 7408 je 0x162ce4f
+0x162ce47 80f101 xor cl, 1
+0x162ce4a 4020cd and bpl, cl
+0x162ce4d eb06 jmp 0x162ce55
+0x162ce4f 31ed xor ebp, ebp
+0x162ce51 4080f501 xor bpl, 1
+0x162ce55 89e8 mov eax, ebp
+0x16311fb 488b542418 mov rdx, qword ptr [rsp + 0x18]
+0x1631200 4883fa02 cmp rdx, 2
+0x1631204 0f92c1 setb cl
+0x1631207 08c8 or al, cl
+0x1631209 7535 jne 0x1631240
+0x163120b 488b442420 mov rax, qword ptr [rsp + 0x20]
+0x1631210 6681382d2d cmp word ptr [rax], 0x2d2d
+0x1631215 0f94c0 sete al
+0x1631218 4883fa02 cmp rdx, 2
+0x163121c 0f94c1 sete cl
+0x163121f 4020e9 and cl, bpl
+0x1631222 84c8 test al, cl
+0x1631224 741a je 0x1631240
+item sha256 cf3b96cfc8ea6a52bada3ab11562884c7f3210558083796b6c6d43485dae02c4
+pub fn starts_option_token(token: &str) -> bool {
+    token.len() >= 2 && token.starts_with('-')
+}
+rustc 1.95.0 (59807616e 2026-04-14)
+opt 0 rows 36750 true 266 20d90ba61e66ff076856764517309905f26ef70b2e72c8874e99003efc05da12
+opt 3 rows 36750 true 266 20d90ba61e66ff076856764517309905f26ef70b2e72c8874e99003efc05da12
+mismatches 0
+'--data-dir' 1
+'--http-bind' 1
+'--loopback-listen' 1
+'--loopback-peers' 1
+'--dry-run' 1
+'--write-trades' 1
+'--help' 1
+'-é' 1
+'—x' 0
+'-1' 1
+'-' 0
+'--' 1
+'=-x' 0
+immediate control 0x162ce12 3 mismatches 130 first b'-\x00'
+immediate control 0x162ce29 43 mismatches 512 first b'+\x00'
+immediate control 0x162ce51 0 mismatches 264 first b'-\x00'
