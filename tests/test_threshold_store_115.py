@@ -131,7 +131,10 @@ def test_collection_growth_past_inline():
     assert collection(obj) == [rec(i) for i in range(1, 13)]
     assert obj["coll_heap"] == [rec(i) for i in range(9, 13)]
     assert obj["coll_heap_capacity"] == 4
-    assert obj["coll_size"] == 12
+    # 0x5f6c0d7..0x5f6c141: +0xdd8 is only incremented on the inline arm
+    # (0x5f6c0e0/0x5f6c0fd, capping at 8); the heap arm (0x5f6c118..0x5f6c258)
+    # appends to the heap vector without incrementing +0xdd8.
+    assert obj["coll_size"] == 8
 
 
 def test_heap_append_without_growth_when_capacity_remains():
