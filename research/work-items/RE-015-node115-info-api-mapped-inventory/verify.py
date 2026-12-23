@@ -68,6 +68,14 @@ JUMP_TABLES: list[dict] = [
 ]
 
 # Key named entrypoints spanning all 7 info_server/*.rs files + request/response/router layers
+# Owner decisions in RE-015-node115-info-api-core-owners (README, Inferences): these FDEs carry inlined
+# info_server Locations but are another component's functions, so no source here may make them owned.
+OWNER_MOVED: dict[int, str] = {
+    0x2AEAEF0: "node-runtime",  # node start-up; info Locations inlined from abci_state_info_handler.rs
+    0x2CB6500: "node-runtime",  # twin instantiation of the same start-up code
+    0x29837A0: "evm",  # revm inspector/frame code, revm Locations only
+}
+
 KEY_ENTRYPOINTS: dict[int, str] = {
     0x273BF30: "InfoRequest_serialize",
     0x2744200: "InfoRequest_deserialize_visit_str",
@@ -322,6 +330,14 @@ def _collect_sources(image, fde_map: dict[int, int]):
     # src-cited FDE only when a direct E8 call from the binary-backed info-api set (closure, registered,
     # dispatcher, query chain, state readers, response serializers, key entrypoints) reaches it,
     # directly or through other kept src-cited FDEs. The rest are reported as src_cited_unreached.
+    moved = {va for va in OWNER_MOVED if va in fde_map and va not in reg_info}
+    for va in moved:
+        closure_fdes.pop(va, None)
+        src_cited.pop(va, None)
+    dispatcher_fdes = set(dispatcher_fdes) - moved
+    query_chain_fdes = set(query_chain_fdes) - moved
+    state_reader_fdes = set(state_reader_fdes) - moved
+    resp_all = set(resp_all) - moved
     strong = (set(closure_fdes) | set(reg_info) | dispatcher_fdes | query_chain_fdes
               | state_reader_fdes | resp_all | {va for va in KEY_ENTRYPOINTS if va in fde_map})
     strong = {va for va in strong if va in fde_map}
@@ -371,6 +387,7 @@ def _collect_sources(image, fde_map: dict[int, int]):
     # a direct E8 call chain from the other info-api-owned FDEs reaches it (one foundation hop allowed,
     # the same rule as for src-cited FDEs). The rest are reported as bracketed_unreached.
     base_owned = {va for va in owned_seed if va in fde_map}
+    bracketed -= moved
     bracketed_kept = _reach_from(image, base_owned, bracketed, fde_map, va_to_comp, rela_all)
     bracketed_unreached = sorted(bracketed - bracketed_kept)
     bracketed = bracketed_kept
@@ -394,6 +411,7 @@ def _collect_sources(image, fde_map: dict[int, int]):
         "src_unreached": src_unreached,
         "bracketed": bracketed,
         "bracketed_unreached": bracketed_unreached,
+        "owner_moved": sorted(moved),
         "owned_vas": owned_vas,
         "elsewhere_vas": elsewhere_vas,
         "all_crate_paths": all_crate_paths,
@@ -610,6 +628,8 @@ def _build_inventory():
             "bracketed_residual_fdes": len(src["bracketed"]),
             "bracketed_unreached_fdes": len(src["bracketed_unreached"]),
             "bracketed_unreached": [hex(va) for va in src["bracketed_unreached"]],
+            "owner_moved_fdes": len(src["owner_moved"]),
+            "owner_moved": {hex(va): OWNER_MOVED[va] for va in src["owner_moved"]},
             "unified_owned_fdes": len(owned_set),
             "unified_owned_bytes": owned_bytes,
             "owned_nonpanic_fdes": nonpanic_owned,
