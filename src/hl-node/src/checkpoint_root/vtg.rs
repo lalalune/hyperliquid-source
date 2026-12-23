@@ -5,8 +5,8 @@ use super::signature_trackers::{Collection, Reader};
 use node115_abci::abci_hash::{
     ReductionRow,
     vtg_tracker::{
-        P_VARIANTS, PField, PFieldKind, VoteProjection, VtgEntryValue, VtgP, VtgRecord,
-        VtgTrackerRootInput, reduce_vtg_tracker,
+        P_DATAFUL_VARIANT, P_VARIANTS, PField, PFieldKind, VoteProjection, VtgEntryValue, VtgP,
+        VtgRecord, VtgTrackerRootInput, reduce_vtg_tracker,
     },
 };
 use std::collections::{BTreeMap, BTreeSet};
@@ -27,11 +27,16 @@ fn text_value(reader: &mut Reader<'_>, b: &[u8], optional: bool) -> Option<PFiel
     })
 }
 
-fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> {
+pub(super) fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> {
     use PFieldKind::*;
     Some(match kind {
         Bytes | OptionBytes => text_value(reader, b, kind == OptionBytes)?,
         OptionU8 | OptionTag2 => PField::Optional((b[0] != 2).then(|| b.to_vec())),
+        OptionTagged4 | OptionAddress => PField::Optional(match b[0] {
+            0 => None,
+            1 => Some(b[1..].to_vec()),
+            _ => return None,
+        }),
         OptionTag3 => PField::Optional((b[0] != 3).then(|| b.to_vec())),
         OptionRaw8 => PField::Optional((qword(b) != 0).then(|| b.to_vec())),
         OptionU64 | OptionRaw4 => {
@@ -89,12 +94,20 @@ fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> 
             let key = super::validator_votes::nested_key(reader, b)?;
             PField::Vote(VoteProjection::new(&key)?)
         }
-        BalanceChoice | OptionalVote | OuterVote => {
+        InlineChoice | OptionalStrings | ThreeWay | BalanceChoice | OptionalVote | OuterVote => {
             const HIGH: u64 = 1 << 63;
             let word = qword(b);
             let tag = match kind {
+                // At 0x46f4cc0 values 0 and 1 underflow the
+                // subtraction by two. Both select branch 1.
+                InlineChoice if word < 2 => 1,
+                InlineChoice if word < 20 => (word - 2) as u8,
+                OptionalStrings => u8::from(word != HIGH),
                 // Tree tag and ordinary capacities share case 2.
                 BalanceChoice if word <= HIGH => 2,
+                ThreeWay if word < HIGH => 0,
+                ThreeWay if word == HIGH => 1,
+                ThreeWay if word == HIGH + 1 => 2,
                 BalanceChoice => u8::try_from(word - HIGH - 1).ok()?,
                 OptionalVote => u8::from(word != HIGH + 20),
                 // A nested key occupies the full 176 bytes. The
@@ -123,17 +136,30 @@ fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> 
 }
 
 // Jump table at 0x7d972c. Descriptor order, not physical field order,
-// determines the nested children. The below-0x14 arm is itself unmapped.
-fn p_value(reader: &mut Reader<'_>, b: &[u8]) -> Option<VtgP> {
-    let variant = u8::try_from(qword(b).checked_sub(0x14)?).ok()?;
+// determines the nested children. Words below 0x14 select a second
+// dispatch over the same storage, including the leading word.
+pub(super) fn p_value(reader: &mut Reader<'_>, b: &[u8]) -> Option<VtgP> {
+    let raw = qword(b);
+    let variant = if raw < 0x14 {
+        P_DATAFUL_VARIANT
+    } else {
+        let index = u8::try_from(raw - 0x14).ok()?;
+        // Explicit tag 0x61 has no entry in the inner switch.
+        if index == P_DATAFUL_VARIANT {
+            return None;
+        }
+        index
+    };
     let (_, kinds) = P_VARIANTS.get(usize::from(variant))?;
     let offsets: &[usize] = match variant {
+        P_DATAFUL_VARIANT => &[0],
         0x19 | 0x1b | 0x1c | 0x25 | 0x30 | 0x31 | 0x38 => &[9, 8],
         0x1a | 0x37 => &[16, 8],
         0x1e => &[48, 8],
         0x21 => &[8, 12],
         0x24 => &[56, 8, 32],
         0x23 => &[24, 8, 48],
+        0x27 => &[8, 112],
         0x26 | 0x3d | 0x69 => &[8, 16],
         0x2a => &[56, 8, 32],
         0x34 => &[24, 8],
