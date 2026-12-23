@@ -21,7 +21,7 @@ const MAX_NOTIONAL: u64 = i64::MAX as u64 - 1;
 
 /// Price times size, if it stays below the largest signed value.
 #[inline]
-fn notional(price: u64, size: u64) -> Option<u64> {
+pub fn notional(price: u64, size: u64) -> Option<u64> {
     let (product, overflow) = price.overflowing_mul(size);
     if overflow || product > MAX_NOTIONAL {
         None
@@ -32,7 +32,7 @@ fn notional(price: u64, size: u64) -> Option<u64> {
 
 /// Whether the order is on the other side of the position and no larger.
 #[inline]
-fn closes(state: &State, user: &Address, asset: u64, size: u64, side: Side) -> bool {
+pub fn closes(state: &State, user: &Address, asset: u64, size: u64, side: Side) -> bool {
     let position = state.size(*user, asset);
     size <= position.unsigned_abs() && (position > 0) != (side == Side::Buy)
 }

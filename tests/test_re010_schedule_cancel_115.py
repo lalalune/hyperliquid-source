@@ -413,6 +413,7 @@ class ExactTypeControls(unittest.TestCase):
             pass
         self.assertEqual(evidence.decode_control(0x1000, b'\xeb\x02'), ('jmp', 0x1004, b'\xeb\x02'))
         self.assertEqual(evidence.decode_rip(0x1000, b'\x48\x8d\x05\x01\x00\x00\x00', b'\x48\x8d\x05'), 0x1008)
+        self.assertEqual(evidence.decode_rip(0x1000, bytearray(b'\x48\x8d\x05\x01\x00\x00\x00'), b'\x48\x8d\x05'), 0x1008)
         self.assertEqual(evidence.signed32(0x80000000), -2147483648)
         self.assertTrue(evidence.packed_later((2, 0, 0), (1, 0, 0)))
         self.assertTrue(evidence.due_at((1, 0, 0), (2, 0, 0)))
@@ -422,6 +423,7 @@ class ExactTypeControls(unittest.TestCase):
                          (evidence.decode_control, (0x1000, Blob(b'\xeb\x02'))),
                          (evidence.decode_rip, (Va(0x1000), b'\x48\x8d\x05\x01\x00\x00\x00', b'\x48\x8d\x05')),
                          (evidence.decode_rip, (0x1000, Blob(b'\x48\x8d\x05\x01\x00\x00\x00'), b'\x48\x8d\x05')),
+                         (evidence.decode_rip, (0x1000, Buf(b'\x48\x8d\x05\x01\x00\x00\x00'), b'\x48\x8d\x05')),
                          (evidence.signed32, (True,)),
                          (evidence.signed32, (Va(5),)),
                          (evidence.packed_later, (Got((2, 0, 0)), (1, 0, 0))),
