@@ -1,0 +1,130 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7
+source _ZN18alt_action_harness8children17h94aca97251dcb8a6E d19c0e1924835ea7bb5123f0b1c4c188acfb1e74c22f5244a79ca31ea6494bd5 807e1b010f85000000004157415653488b4610483906743f488b4e08c60401a848ffc048894610488b0e4829c14883f9077657488b4e0849b86368696c6472656e4c8904014883c008488946105b415e415fe9000000004889d3ba01000000b90100000041b8010000004989fe4889f74989f74889c6e8000000004c89f74c89fe4889da498b4710eb8e4889d3ba08000000b90100000041b8010000004989fe4889f74989f74889c6e8000000004c89f74c89fe4889da498b4710e973ffffff
+FDE 0xd2eefc 0x260fa80 0x260fb40 192 00c675b67662ddf6182951b1c202d1c7f414f7ffb43075ca1d4ff8b6d9c3a2f5 unknown
+260fa80 807e1b01 cmp byte ptr [rsi + 0x1b], 1
+260fa84 0f856627c4ff jne 0x22521f0
+260fa8a 4157 push r15
+260fa8c 4156 push r14
+260fa8e 53 push rbx
+260fa8f 488b4610 mov rax, qword ptr [rsi + 0x10]
+260fa93 483906 cmp qword ptr [rsi], rax
+260fa96 743f je 0x260fad7
+260fa98 488b4e08 mov rcx, qword ptr [rsi + 8]
+260fa9c c60401a8 mov byte ptr [rcx + rax], 0xa8
+260faa0 48ffc0 inc rax
+260faa3 48894610 mov qword ptr [rsi + 0x10], rax
+260faa7 488b0e mov rcx, qword ptr [rsi]
+260faaa 4829c1 sub rcx, rax
+260faad 4883f907 cmp rcx, 7
+260fab1 7657 jbe 0x260fb0a
+260fab3 488b4e08 mov rcx, qword ptr [rsi + 8]
+260fab7 49b86368696c6472656e movabs r8, 0x6e6572646c696863
+260fac1 4c890401 mov qword ptr [rcx + rax], r8
+260fac5 4883c008 add rax, 8
+260fac9 48894610 mov qword ptr [rsi + 0x10], rax
+260facd 5b pop rbx
+260face 415e pop r14
+260fad0 415f pop r15
+260fad2 e91927c4ff jmp 0x22521f0
+260fad7 4889d3 mov rbx, rdx
+260fada ba01000000 mov edx, 1
+260fadf b901000000 mov ecx, 1
+260fae4 41b801000000 mov r8d, 1
+260faea 4989fe mov r14, rdi
+260faed 4889f7 mov rdi, rsi
+260faf0 4989f7 mov r15, rsi
+260faf3 4889c6 mov rsi, rax
+260faf6 e855e5d0ff call 0x231e050
+260fafb 4c89f7 mov rdi, r14
+260fafe 4c89fe mov rsi, r15
+260fb01 4889da mov rdx, rbx
+260fb04 498b4710 mov rax, qword ptr [r15 + 0x10]
+260fb08 eb8e jmp 0x260fa98
+260fb0a 4889d3 mov rbx, rdx
+260fb0d ba08000000 mov edx, 8
+260fb12 b901000000 mov ecx, 1
+260fb17 41b801000000 mov r8d, 1
+260fb1d 4989fe mov r14, rdi
+260fb20 4889f7 mov rdi, rsi
+260fb23 4989f7 mov r15, rsi
+260fb26 4889c6 mov rsi, rax
+260fb29 e822e5d0ff call 0x231e050
+260fb2e 4c89f7 mov rdi, r14
+260fb31 4c89fe mov rsi, r15
+260fb34 4889da mov rdx, rbx
+260fb37 498b4710 mov rax, qword ptr [r15 + 0x10]
+260fb3b e973ffffff jmp 0x260fab3
+6 4 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hfb0638aaea8f964cE 0x22521f0
+83 4 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hfb0638aaea8f964cE 0x22521f0
+119 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h6045a9e006059426E 0x231e050
+170 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h6045a9e006059426E 0x231e050
+fixed candidates 1 contains selected VA True
+raw 176 placed 192 rejected 192
+source _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h6045a9e006059426E c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 4156534883ec184d89c14d85c0750831ffff15000000004801f272f34989c8488b37488d04364839c2480f47c231c94981f9010400000f92c14983f901488d4c4901bb08000000480f45d94839d8480f47d84989fe488b57084889e74889d9e800000000833c24017414488b4424084989460849891e4883c4185b415ec3488b7c2408488b742410ff1500000000
+FDE 0xcff7d4 0x231e050 0x231e0de 142 7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484 proved
+node115-coll-w12-231e050 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+231e050 4156 push r14
+231e052 53 push rbx
+231e053 4883ec18 sub rsp, 0x18
+231e057 4d89c1 mov r9, r8
+231e05a 4d85c0 test r8, r8
+231e05d 7508 jne 0x231e067
+231e05f 31ff xor edi, edi
+231e061 ff1531141c04 call qword ptr [rip + 0x41c1431]
+231e067 4801f2 add rdx, rsi
+231e06a 72f3 jb 0x231e05f
+231e06c 4989c8 mov r8, rcx
+231e06f 488b37 mov rsi, qword ptr [rdi]
+231e072 488d0436 lea rax, [rsi + rsi]
+231e076 4839c2 cmp rdx, rax
+231e079 480f47c2 cmova rax, rdx
+231e07d 31c9 xor ecx, ecx
+231e07f 4981f901040000 cmp r9, 0x401
+231e086 0f92c1 setb cl
+231e089 4983f901 cmp r9, 1
+231e08d 488d4c4901 lea rcx, [rcx + rcx*2 + 1]
+231e092 bb08000000 mov ebx, 8
+231e097 480f45d9 cmovne rbx, rcx
+231e09b 4839d8 cmp rax, rbx
+231e09e 480f47d8 cmova rbx, rax
+231e0a2 4989fe mov r14, rdi
+231e0a5 488b5708 mov rdx, qword ptr [rdi + 8]
+231e0a9 4889e7 mov rdi, rsp
+231e0ac 4889d9 mov rcx, rbx
+231e0af e8dcfbffff call 0x231dc90
+231e0b4 833c2401 cmp dword ptr [rsp], 1
+231e0b8 7414 je 0x231e0ce
+231e0ba 488b442408 mov rax, qword ptr [rsp + 8]
+231e0bf 49894608 mov qword ptr [r14 + 8], rax
+231e0c3 49891e mov qword ptr [r14], rbx
+231e0c6 4883c418 add rsp, 0x18
+231e0ca 5b pop rbx
+231e0cb 415e pop r14
+231e0cd c3 ret
+231e0ce 488b7c2408 mov rdi, qword ptr [rsp + 8]
+231e0d3 488b742410 mov rsi, qword ptr [rsp + 0x10]
+231e0d8 ff15ba131c04 call qword ptr [rip + 0x41c13ba]
+19 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x64df498
+96 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h83a758014ad090fdE.llvm.14573695641504265401 0x231dc90
+138 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x64df498
+fixed candidates 35 contains selected VA True
+raw 130 placed 142 rejected 142
+0x141e264 node115-std-141e264 rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+0x231dc90 node115-coll-w12-231dc90 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h35abe1703db9747dE
+FDE 0x11223f4 0x25ddf30 0x25de4a9 1401 3bf3b68539cec1c85ee58e629ad1ac38cdda285fca3d4108eb727ee5ea5ca37a unknown
+edge 0x25de22e e84d180300 0x260fa80
+25de224 498d5630 lea rdx, [r14 + 0x30]
+25de228 4889e7 mov rdi, rsp
+25de22b 4c89fe mov rsi, r15
+FDE 0x10e56fc 0x22521f0 0x225253c 844 c6cc1fcda88ff429460b2b41f480ba6f7bfe56abda08d090c3b16bc35f49c54d lead
+node115-i3929-rmp-owned-writer-22521f0 rmp-serde generic over layout stand-in types (_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq)
+edge 0x22522b3 e878bc3800 0x25ddf30
+edge 0x22522e9 e842bc3800 0x25ddf30
+edge 0x22523ed e83ebb3800 0x25ddf30
+edge 0x225241b e810bb3800 0x25ddf30
+2252211 4869eaa8000000 imul rbp, rdx, 0xa8
+22522fc 4981c4a8000000 add r12, 0xa8
+2252443 4981c6a8000000 add r14, 0xa8
+local collector bytes 1873
+local Order references [(105, '_ZN72_$LT$alt_action_harness..Order$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17he89b26616e801857E'), (252, '_ZN72_$LT$alt_action_harness..Order$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h5749b679245e2c5dE'), (506, '_ZN72_$LT$alt_action_harness..Order$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h5749b679245e2c5dE'), (621, '_ZN72_$LT$alt_action_harness..Order$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17he89b26616e801857E'), (702, '_ZN72_$LT$alt_action_harness..Order$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h5749b679245e2c5dE'), (814, '_ZN72_$LT$alt_action_harness..Order$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h5749b679245e2c5dE'), (1297, '_ZN72_$LT$alt_action_harness..Order$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17he89b26616e801857E'), (1444, '_ZN72_$LT$alt_action_harness..Order$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17he89b26616e801857E')]
+childrex differences [64]
