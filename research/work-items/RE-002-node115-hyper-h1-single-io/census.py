@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""RE-002 (#11389): match and verify rustc 1.95.0 ThinLTO hyper 0.14.29 and futures-util 0.3.31 functions against node #115.
+"""RE-002 (#11389): match and verify rustc 1.95.0 ThinLTO hyper 0.14.29 and futures-util 0.3.31 / http 0.2.12 functions against node #115.
 
-Same harness and census method as RE-002-node115-h2-vendor-hyper-single-io; this census admits hyper and futures-util
+Same harness and census method as RE-002-node115-h2-vendor-hyper-single-io; this census admits hyper, futures-util and http
 symbols (that packet admits only h2).
 
 Strictly dependency-tagged ONLY (`dependency: "vendored-crates"`, `component: "foundation"`,
@@ -38,6 +38,7 @@ MIN_UNMASKED_BYTES = 36
 CRATE_RULES = [
     ("hyper", ("_ZN5hyper", "hyper.."), ("vendored-crates:hyper", "hyper", "0.14.29", "MIT")),
     ("futures-util", ("_ZN12futures_util", "futures_util.."), ("vendored-crates:futures-util", "futures-util", "0.3.31", "MIT OR Apache-2.0")),
+    ("http", ("_ZN4http", "http.."), ("vendored-crates:http", "http", "0.2.12", "MIT OR Apache-2.0")),
 ]
 
 FIRST_PARTY_PREFIXES = (
@@ -465,7 +466,7 @@ def generate(lanes, delta_path: Path | None):
         "target": TARGET,
         "target_sha256": TARGET_SHA256,
         "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
-        "profile": 'opt-level=3, overflow-checks=true, lto="thin", tikv-jemallocator=0.6.0, hyper 0.14.29, h2 0.3.26, futures-util 0.3.31, http 0.2.12, bytes 1.11.1, tokio 1.53.1, tracing 0.1.41 features=[log], log 0.4.35 features=[max_level_off]; lanes: server-cgu5 (harness/server, driver crate codegen-units=5), https-client (harness/https-client, hyper-tls 0.5.0)',
+        "profile": 'opt-level=3, overflow-checks=true, lto="thin", tikv-jemallocator=0.6.0, hyper 0.14.29, h2 0.3.26, futures-util 0.3.31, http 0.2.12, bytes 1.11.1, tokio 1.53.1, tracing 0.1.41 features=[log], log 0.4.35 features=[max_level_off]; lanes: server-cgu5 (harness/server, driver crate codegen-units=5), https-client (harness/https-client, hyper-tls 0.5.0), http-client (harness/http-client, plain HTTP client only)',
         "component": "foundation",
         "dependency": "vendored-crates",
         "window_prefix": WINDOW_PREFIX,
