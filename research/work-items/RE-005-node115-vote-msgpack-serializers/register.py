@@ -9,8 +9,8 @@ sys.path[:0] = [str(ROOT / "tools"), str(HERE)]
 from replay import PLACES, SHA, digest, require
 from vaults_registry_i3925 import load, upsert_windows
 
-# Compared here, claimed by another lane.
-OTHERS = {0x50cee10, 0x50d0cc0}
+# Compared here, claimed by another lane. A window that a later packet took from these records follows them.
+OTHERS = {0x472c910, 0x472f400, 0x50cee10, 0x50d0cc0}
 proof, code = json.loads((HERE / "records.json").read_bytes()), HERE / "bodies.bin"
 require(proof["target_sha256"] == SHA, "target")
 path = lambda p: str(p.relative_to(ROOT))
@@ -23,12 +23,22 @@ registry, count = load()["windows"], 0
 for r in proof["records"]:
     start, body = r["start"], bytes.fromhex(proof["models"][r["model"]]["body"])
     if start in OTHERS:
+        for w in registry:
+            if (w["target"], w["start"], w.get("evidence")) == ("node115", start, path(HERE / "records.json")):
+                require(w["source"]["body_sha256"] == digest(body), "body of another packet's window")
+                w["source"]["offset"], w["relocations"]["pointer"][1] = offsets[r["model"]], r["model"]
+                upsert_windows([w], shard="research/byte-windows/fp-action-wire.json",
+                               evidence={path(p): digest(p.read_bytes()) for p in (HERE / "records.json", code)})
         continue
     entry = "serialize_entry" in roles[start]
     if entry:
         label = "rmp-serde serialize_entry of " + roles[start].split("<str, ")[1][:-1]
     elif "newtype_variant" in roles[start]:
         label = "serde tagged newtype variant of a title, compact JSON"
+    elif "::serialize_field::" in roles[start]:
+        label = "serde_json pretty " + roles[start].split(" as ")[1].replace(">::", " ", 1).replace("::", " ")
+    elif start in range(0x46a0000, 0x46c8000) and "TaggedSerializer" not in roles[start]:
+        label = f"{roles[start][1:].split()[0]} pretty JSON Serialize"
     elif "json" == proof["models"][r["model"]]["kind"]:
         label = f"{roles[start][1:].split()[0]} compact JSON Serialize, tagged"
     else:

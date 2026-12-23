@@ -63,12 +63,8 @@ impl WithdrawDepositor {
             + years.div_euclid(400)
             + ((date >> 4) & 511);
 
-        // 0x15ed96e falls back to rounded microseconds. The caller caps
-        // the combined duration at i64::MAX nanoseconds (0x44ab905).
-        let delay = std::time::Duration::try_from_secs_f64(lockup_seconds).unwrap_or_else(|_| {
-            let micros = (lockup_seconds * 1e6).round();
-            std::time::Duration::from_micros(if micros.is_finite() { micros as u64 } else { 0 })
-        });
+        // 0x44ab905 caps the combined duration at i64::MAX nanoseconds.
+        let delay = crate::lockup_duration(lockup_seconds);
         let delta = delay.as_nanos().min(i64::MAX as u128) as u64;
         const SECOND: u32 = 1_000_000_000;
         // 0x162a9c9 preserves a leap second until the addition exits it.

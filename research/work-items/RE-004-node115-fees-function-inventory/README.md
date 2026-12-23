@@ -33,13 +33,21 @@ type names, not fees source paths, and would otherwise not be counted.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 412 | 418,025 | 407 (77 raw-equal), 405,674 B |
+| A registered | 416 | 426,365 | 407 (77 raw-equal), 405,674 B |
 | B own-location | 3 | 20,040 | 0 |
-| M owner-inventory | 1 | 1,704 | 0 |
-| **Counted** | **416** | **439,769** | **407** |
-| library, only fees callers | 4 | 6,694 | not counted |
+| M owner-inventory | 0 | 0 | 0 |
+| **Counted** | **419** | **446,405** | **407** |
+| library, only fees callers | 2 | 3,148 | not counted |
 
-`total_function_windows` for fees is 416 (77 raw-equal, 330 equal only outside relocations, 9 not compared). The 2026-12-23 drop from 428:
+`total_function_windows` for fees is 419 (77 raw-equal, 330 equal only outside relocations, 12 not compared). Change from 416 (run of
+2026-12-23 ~11:45Z): +4 A rows registered under fees by a74bcca5b6 (RE-002-node115-state-sequence-writers, issue 3929): 0x220f5b0,
+0x5279c20, and 0x224f760, 0x52c45b0, which were library rows with only fees callers before. They carry rmp_serde Locations and no
+dependency tag, like the 39 serde leads in A below. -1 M row: 0x4816260 is not a fees record. Its only caller 0x4a426f0 is the risk
+window "any_inner of the perp clearinghouse's UserState", whose same-length twin 0x1a212f0 calls the registered risk window 0x183e180
+(visit_seq of the same UserState) in the same call slot ([excluded.py](excluded.py), `SEED_OTHER_OWNER` in inventory.py). The fee
+volume type names that seeded it are fields of that record. It is left to risk.
+
+The 2026-12-23 drop from 428 to 416:
 the FeeTracker and user-state decoders of set M (0x1ed4320, 0x40ebcb0, 0x220fe90, 0x4196d10, 0x528ece0, 0x414f2d0, 0x4816a20) and the
 private callees 0x419fe50, 0x41a6090 are now registered with component fees but dependency vendored-crates (serde instantiations of fees
 types), so they are not first-party; 0x28b6790 and 0x3c1c2d0 were private callees of those decoders and left set C with them; the four
@@ -49,9 +57,10 @@ differing-callee copies 0x23cc3b0, 0x4493cd0, 0x537dc30, 0x5ab80d0 are registere
 A row relabelled M (both rejected) instead of the C-based controls.
 
 - B: the per-user rate selection `0x2beafb0`, `0x54c2af0` and `0x54c4510` (`l1/src/scaled_vlm.rs`).
-- M: the FeeTracker decoder `0x4816260`.
-- 6 A windows (13,172 B) are registered extents without a compared body: the quotes `0x3c15ba0` and `0x3c16680`, the
-  referrer registration `0x3c193d0`, the distribution `0x3c1ae50`, and the day writers `0x5497eb0` and `0x5499f70`.
+- M: none. `0x4816260` (formerly listed as a FeeTracker decoder) is the perp UserState visit_seq, owner risk (above).
+- 9 A windows are registered without a compared body in the catalogue: the quotes `0x3c15ba0` and `0x3c16680`, the referrer
+  registration `0x3c193d0`, the distribution `0x3c1ae50` and the day writer `0x5499f70` (registered extents without an equal body),
+  and the four state-sequence writers of a74bcca5b6 until the catalogue includes them.
 
 ## Checks
 
@@ -66,10 +75,10 @@ moving one C start by 4 bytes is rejected. Both hold.
   under a `vendored-crates` tag (9 fees, 9 foundation), so they are not counted.
 - All issue items are counted except `0x549fe10` (Flags pretty JSON, 719 B): it carries a serde_json Location and its only
   caller `0x5001c10` is registered under dex-registry with a vendored-crates tag ([excluded.py](excluded.py)).
-- 80 A windows (60,593 B) have an owners-table owner other than fees: 39 serde_json, serde_core or rmp_serde leads (probably
+- 91 A windows (75,577 B) have an owners-table owner other than fees: 49 serde_json, serde_core or rmp_serde leads (probably
   generic instantiations over fees types that may need a `dependency` tag), 4 hashbrown, 1 indexmap, 4 sysroot:alloc leads, and
   4 proved sysroot:core by the copy rule: the destructors `0x3f3c160` (FeeTracker) and `0x3f3b5c0` (FeeSchedule) and their
-  xcopy twins `0x3029470` and `0x3028a30`, which are drop glue of fees types. If all 80 moved out, the count would be 367.
+  xcopy twins `0x3029470` and `0x3028a30`, which are drop glue of fees types. The rest are single leads to other components or unknown (checks.py lists them). If all 91 moved out, the count would be 328.
 
 All commands and outputs are in [offline.log](offline.log).
 
@@ -79,8 +88,7 @@ All commands and outputs are in [offline.log](offline.log).
   that are also called from outside the set (shared helpers). Both would raise the count.
 - Not counted because no rule admits them: `0x549fe10` (above), 28 `fees-exclusive` rows of the owner inventory that no
   rule here admits (a Location, or a caller outside the counted set), and the 31 open rows of the owner inventory.
-- M follows the owner inventory, which is earlier evidence (its records.json predates later registrations). Five M rows are
-  rmp_serde, serde_core or foundation leads in the owners table.
+- M follows the owner inventory, which is earlier evidence (its records.json predates later registrations). M is empty now.
 - The count moves when windows are registered under fees or moved out. Rerun `inventory.py --write` and update
   `research/progress.json` in the same commit.
 

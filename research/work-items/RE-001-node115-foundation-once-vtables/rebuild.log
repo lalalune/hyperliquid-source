@@ -1,0 +1,4 @@
+$ cd crate && CARGO_TARGET_DIR=$TMPDIR/once2 cargo build --release --offline --locked && sha256sum $TMPDIR/once2/release/foundation_once_vtables ../ours.elf
+a15fa45e331c1768dc02296926e8978ad1c0496c126ffa0f40bf03a642956132  $TMPDIR/once2/release/foundation_once_vtables
+a15fa45e331c1768dc02296926e8978ad1c0496c126ffa0f40bf03a642956132  ../ours.elf
+rustc 1.95.0 (59807616e 2026-04-14)

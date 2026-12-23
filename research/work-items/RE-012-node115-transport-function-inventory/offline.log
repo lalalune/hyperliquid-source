@@ -1,8 +1,8 @@
 $ git rev-parse --short HEAD
-1da49910f3
+a36dd65e75
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/inventory.py
-compared-raw	85	48741
-compared-relocation	147	75563
+compared-raw	86	50143
+compared-relocation	146	74161
 compared-differs	0	0
 extent-mismatch	5	17796
 registered-not-in-catalogue	0	0
@@ -14,8 +14,8 @@ excluded-reassigned-reviewed	13	24970
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/inventory.py --check
 inventory files are current
 $ cut -f4 research/work-items/RE-012-node115-transport-function-inventory/inventory.tsv | sort | uniq -c
-     85 compared-raw
-    147 compared-relocation
+     86 compared-raw
+    146 compared-relocation
       5 extent-mismatch
       1 state
       3 uncompared-lead

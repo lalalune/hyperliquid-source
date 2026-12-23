@@ -1,0 +1,173 @@
+$ git worktree add --detach <wt> HEAD && python3 research/work-items/RE-001-i3928-staking-rodata-literals/collect.py <wt> <out>   (rustc/cargo 1.95.0, offline)
+columns: k packet objects-kept exit-codes seconds ; exit 1 = the packet verify.py stopped after compiling (input drift), objects are still kept
+1 RE-008-i3928-active-signer-filter-115 10 exit 1 2
+2 RE-008-i3928-current-stakes-115 18 exit 1 3
+3 RE-008-i3928-staking-batch-gate-115 7 exit 0 1
+4 RE-008-i3928-staking-owner-lookup-115 13 exit 0 1
+5 RE-008-i3928-staking-profile-signer-115 13 exit 0 1
+6 RE-008-i3928-staking-proposal 174 exit 1 19
+7 RE-008-i3928-staking-rmp-low 96 exit 1 15
+8 RE-008-i3928-staking-rows-rmp 142 exit 1 17
+9 RE-008-i3928-staking-signer-lookup-115 11 exit 0 1
+10 RE-008-i3928-staking-user-state-115 7 exit 0 1
+11 RE-008-i3928-staking-user-times 110 exit 1 18
+12 RE-008-i3928-staking-validator-owned-115 8 exit 0 1
+13 RE-008-i3928-staking-validator-rmp 153 exit 1 19
+14 RE-001-i3928-core-logic-wave1 246 exit 0 49
+15 RE-001-i3928-core-logic-wave3 0 exit 1 0
+16 RE-008-node115-staking-identity-batch-12 60 exit 0 57
+17 RE-008-node115-staking-identity-batch-14 59 exit 0 57
+18 RE-008-node115-staking-identity-batch-15 58 exit 0 51
+19 RE-008-node115-staking-identity-batch-16 57 exit 0 57
+20 RE-008-node115-staking-identity-batch-18 56 exit 0 64
+21 RE-008-node115-staking-identity-batch-19 72 exit 0 47
+22 RE-008-node115-staking-identity-batch-20 42 exit 0 63
+23 RE-008-node115-staking-identity-batch-21 59 exit 0 52
+24 RE-008-node115-staking-identity-batch-22 52 exit 0 65
+25 RE-008-node115-staking-identity-batch-23 45 exit 0 42
+26 RE-008-node115-staking-identity-batch-24 45 exit 0 49
+27 RE-008-node115-staking-identity-batch-25 82 exit 0 10
+28 RE-008-staking-token-delegate 2 exit 1 7
+29 RE-008-staking-current-collector-3daca10 40 exit 0 18
+30 RE-008-staking-drain-collect-3d70460 259 exit 1 51
+31 RE-008-staking-expiry-collector-3d6e9d0 27 exit 0 16
+32 RE-008-staking-guard-3c377b0 23 exit 0 9
+33 RE-008-staking-jail-weights-3d6f520 103 exit 1 21
+34 RE-008-staking-jailed-history-420bba0 20 exit 0 3
+35 RE-008-staking-owner-minima-3d70a50 102 exit 1 20
+36 RE-008-staking-restore-3c374e0 58 exit 0 25
+37 RE-008-staking-restore-collect-3d6eee0 101 exit 0 12
+38 RE-008-staking-restore-filter-4230920 13 exit 0 2
+39 RE-008-staking-signer-rows-3dbfff0 56 exit 0 21
+40 RE-008-staking-unit-expiry-37c0a80 42 exit 0 16
+41 RE-008-staking-vote-expiry-4230410 105 exit 0 13
+42 RE-008-staking-profile-signers-3dc9ec0 49 exit 0 13
+43 RE-008-staking-json-state 0 exit 1 1
+44 RE-002-node115-vendored-p16-json-readers 0 exit 1 0
+45 RE-008-alt-serializer-abi 0 exit 0 4
+46 RE-001-node115-residual-staking-proposal 281 exit 0 54
+47 RE-001-node115-staking-epoch-default 337 exit 0 63
+48 RE-008-staking-cstaking-bytes 71 exit 0 162
+49 RE-008-staking-cstaking-drop 70 exit 0 152
+50 RE-008-staking-delegations-bytes 82 exit 0 15
+51 RE-008-staking-epoch-bytes 115 exit 0 14
+52 RE-008-staking-retired-json-3c39420 414 exit 0 45
+53 RE-008-staking-state-json-3c38550 265 exit 0 73
+54 RE-008-staking-proposal-bin-480c840 105 exit 0 20
+55 RE-008-staking-vote-map-bytes 134 exit 0; exit 0 30
+56 RE-008-i3928-epoch-local 196 exit 0 17
+57 RE-008-i3928-epoch-pretty 62 exit 0 28
+58 RE-008-i3928-link-pretty 104 exit 0 14
+59 RE-008-i3928-delegator-summary-115 11 exit 0 2
+60 RE-001-node115-action-tracker-writers 264 exit 0 45
+61 RE-008-node115-staking-identity-batch-21 take-may-unwind 60 exit 0; exit 0; exit 0 44
+62 RE-002-i3929-p12-trading-state-rematch codegen-units 4 269 exit 0 194
+63 RE-002-i3929-p12-trading-state-rematch codegen-units 12 332 exit 0 159
+64 RE-002-i3929-p12-trading-state-rematch codegen-units 32 413 exit 0 169
+65 RE-009-i3923-staking-epoch-vote-fallible-rmp-115 264 exit 0 69
+66 RE-004-p15-validator-state-writer 330 exit 1 180
+67 RE-004-i3908-p02g-order-core-pretty 330 exit 1 178
+68 RE-008-i3928-staking-proposal-writers-115 849 exit 0 167
+
+$ python3 research/work-items/RE-001-i3928-staking-rodata-literals/replay.py <out> --register   (on origin/main d7f95feefa)
+101 RE-008-i3928-active-signer-filter-115 cumulative 0 0
+102 RE-008-i3928-current-stakes-115 cumulative 0 0
+103 RE-008-i3928-staking-batch-gate-115 cumulative 0 0
+104 RE-008-i3928-staking-owner-lookup-115 cumulative 0 0
+105 RE-008-i3928-staking-profile-signer-115 cumulative 0 0
+106 RE-008-i3928-staking-proposal cumulative 2 45
+107 RE-008-i3928-staking-rmp-low cumulative 17 242
+108 RE-008-i3928-staking-rows-rmp cumulative 17 242
+109 RE-008-i3928-staking-signer-lookup-115 cumulative 17 242
+110 RE-008-i3928-staking-user-state-115 cumulative 17 242
+111 RE-008-i3928-staking-user-times cumulative 17 242
+112 RE-008-i3928-staking-validator-owned-115 cumulative 23 368
+113 RE-008-i3928-staking-validator-rmp cumulative 35 560
+114 RE-001-i3928-core-logic-wave1 cumulative 36 2160
+116 RE-008-node115-staking-identity-batch-12 cumulative 36 2160
+117 RE-008-node115-staking-identity-batch-14 cumulative 36 2160
+118 RE-008-node115-staking-identity-batch-15 cumulative 36 2160
+119 RE-008-node115-staking-identity-batch-16 cumulative 36 2160
+120 RE-008-node115-staking-identity-batch-18 cumulative 37 2180
+121 RE-008-node115-staking-identity-batch-19 cumulative 44 2606
+122 RE-008-node115-staking-identity-batch-20 cumulative 44 2606
+123 RE-008-node115-staking-identity-batch-21 cumulative 53 3191
+124 RE-008-node115-staking-identity-batch-22 cumulative 57 3322
+125 RE-008-node115-staking-identity-batch-23 cumulative 58 3339
+126 RE-008-node115-staking-identity-batch-24 cumulative 58 3339
+127 RE-008-node115-staking-identity-batch-25 cumulative 58 3339
+128 RE-008-staking-token-delegate cumulative 58 3339
+129 RE-008-staking-current-collector-3daca10 cumulative 58 3339
+130 RE-008-staking-drain-collect-3d70460 cumulative 58 3339
+131 RE-008-staking-expiry-collector-3d6e9d0 cumulative 58 3339
+132 RE-008-staking-guard-3c377b0 cumulative 58 3339
+133 RE-008-staking-jail-weights-3d6f520 cumulative 58 3339
+134 RE-008-staking-jailed-history-420bba0 cumulative 58 3339
+135 RE-008-staking-owner-minima-3d70a50 cumulative 58 3339
+136 RE-008-staking-restore-3c374e0 cumulative 58 3339
+137 RE-008-staking-restore-collect-3d6eee0 cumulative 58 3339
+138 RE-008-staking-restore-filter-4230920 cumulative 58 3339
+139 RE-008-staking-signer-rows-3dbfff0 cumulative 58 3339
+140 RE-008-staking-unit-expiry-37c0a80 cumulative 58 3339
+141 RE-008-staking-vote-expiry-4230410 cumulative 58 3339
+142 RE-008-staking-profile-signers-3dc9ec0 cumulative 58 3339
+146 RE-001-node115-residual-staking-proposal cumulative 58 3339
+147 RE-001-node115-staking-epoch-default cumulative 97 3974
+148 RE-008-staking-cstaking-bytes cumulative 107 4155
+149 RE-008-staking-cstaking-drop cumulative 124 4461
+150 RE-008-staking-delegations-bytes cumulative 124 4461
+151 RE-008-staking-epoch-bytes cumulative 124 4461
+152 RE-008-staking-retired-json-3c39420 cumulative 130 5661
+153 RE-008-staking-state-json-3c38550 cumulative 191 6888
+154 RE-008-staking-proposal-bin-480c840 cumulative 191 6888
+155 RE-008-staking-vote-map-bytes cumulative 192 6907
+156 RE-008-i3928-epoch-local cumulative 230 7502
+157 RE-008-i3928-epoch-pretty cumulative 235 7578
+158 RE-008-i3928-link-pretty cumulative 235 7578
+159 RE-008-i3928-delegator-summary-115 cumulative 235 7578
+160 RE-001-node115-action-tracker-writers cumulative 238 7614
+161 RE-008-node115-staking-identity-batch-21 take-may-unwind cumulative 238 7614
+162 RE-002-i3929-p12-trading-state-rematch codegen-units 4 cumulative 360 10077
+163 RE-002-i3929-p12-trading-state-rematch codegen-units 12 cumulative 433 11368
+164 RE-002-i3929-p12-trading-state-rematch codegen-units 32 cumulative 443 11564
+165 RE-009-i3923-staking-epoch-vote-fallible-rmp-115 cumulative 443 11564
+166 RE-004-p15-validator-state-writer cumulative 443 11564
+167 RE-004-i3908-p02g-order-core-pretty cumulative 443 11564
+168 RE-008-i3928-staking-proposal-writers-115 cumulative 446 11618
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"builds": {"106": 2, "107": 15, "112": 6, "113": 12, "114": 1, "120": 1, "121": 7, "123": 9, "124": 4, "125": 1, "147": 39, "148": 10, "149": 17, "152": 6, "153": 61, "155": 1, "156": 38, "157": 5, "160": 3, "162": 122, "163": 73, "164": 10, "168": 3}, "bytes": 11618, "components": {"abci": 49, "action-wire": 8, "assets": 26, "bridge": 15, "consensus": 3, "dex-registry": 57, "evm": 4, "exchange": 29, "fees": 18, "foundation": 136, "info-api": 1, "orderbook": 7, "risk": 2, "staking": 84, "transport": 1, "vaults": 6}, "consumers": 285, "distinct_payloads": 168, "instructions": {"lea": 436, "movups": 10}, "sections": 446} 11d3b289a16407abf7d1e21eadef64563a3eba46827f9af4e55935c6951ce645
+All input bytes equal without masks. Both shifts and three bit flips per section rejected.
+
+$ python3 research/work-items/RE-008-i3928-staking-data-referents-115/census.py   before (shards of this packet removed) vs after
+29c29
+<    "covered": 584,
+---
+>    "covered": 697,
+31,32c31,32
+<    "staking_only_covered": 474,
+<    "staking_only_covered_by_staking": 474,
+---
+>    "staking_only_covered": 531,
+>    "staking_only_covered_by_staking": 531,
+38c38
+<   "covered": 760,
+---
+>   "covered": 873,
+40,41c40,41
+<   "staking_only_covered": 527,
+<   "staking_only_covered_by_staking": 526,
+---
+>   "staking_only_covered": 584,
+>   "staking_only_covered_by_staking": 583,
+45,46c45,46
+<   "staking_windows": 605,
+<   "staking_windows_bytes": 138322,
+---
+>   "staking_windows": 689,
+>   "staking_windows_bytes": 139686,
+49,50c49,50
+<   "referenced_by_staking": 372,
+<   "referenced_by_staking_bytes": 131826,
+---
+>   "referenced_by_staking": 456,
+>   "referenced_by_staking_bytes": 133190,

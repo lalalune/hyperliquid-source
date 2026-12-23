@@ -49,6 +49,9 @@ pub fn anchor_all() {
     black_box(rmp_serde::to_vec_named(&vec![a; 2]).ok());
     black_box(rmp_serde::to_vec_named(&(black_box(Stamp(NaiveDateTime::MIN)), 1u8)).ok());
     let mut se = rmp_serde::Serializer::new(Vec::new()).with_struct_map();
+    black_box(black_box(Stamp(NaiveDateTime::MIN)).serialize(&mut se).ok());
+    black_box(se.into_inner());
+    let mut se = rmp_serde::Serializer::new(Vec::new()).with_struct_map();
     black_box(serialize_newtype_struct(&mut se, black_box("Time"), &NaiveDateTime::MIN).ok());
     black_box(se.into_inner());
 }

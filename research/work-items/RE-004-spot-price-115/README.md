@@ -106,3 +106,12 @@ payloads for unrelated tags, panic implementations, complete metadata,
 other references, vtables and whole-ELF layout remain open. The tests
 are offline controls. No runtime differential claim. Next trace how
 the three callers consume a refused or rounded quote.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:1055:9` in 0x3c476a0; the harness had that code in `price.rs`.
+It is now `Meta::spot, Meta::token and Meta::digits` in `l1/src/spot_meta.rs` (a `[path]` module, placed on that line and column) and
+`replay.sh` passes `--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does.
+The three spot_meta Locations #115 loads (token unwrap 119:33, spot index 590:25, decimal difference overflow 1055:9) are now at those lines and columns; the old free fn digits became Meta::digits (name provisional). replay.sh remaps PACKET/l1 to l1 and the local rust-src to /rustc/COMMIT. bodies.bin is unchanged; census.json changed only in symbol hashes and anon constant order.
+After the change `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.

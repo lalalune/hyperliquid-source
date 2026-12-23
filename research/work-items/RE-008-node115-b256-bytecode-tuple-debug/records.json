@@ -1,0 +1,559 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "note": "bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
+ "records": [
+  {
+   "start": 44006864,
+   "end": 44007678,
+   "start_va": "0x29f7dd0",
+   "label": "<(B256, Bytecode) as Debug>::fmt, core tuple formatter with alloy FixedBytes<32> Debug inlined (0x29f7dd0)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "core tuple Debug (debug_tuple with empty name, inlined); field 0 alloy-primitives FixedBytes<32> Debug via const-hex (\"0x\" + 64 hex digits, SSSE3 path encode_ssse3 0x2a31790); field 1 through <&T as Debug>::fmt (0x29af3f0, whose body writes \"Bytecode\"); reached only through a table (no direct call)",
+   "source_symbol": "_ZN50_$LT$$LP$U$C$T$RP$$u20$as$u20$core..fmt..Debug$GT$3fmt17h60bab4a0746e82b2E",
+   "source_offset": 0,
+   "source_body_sha256": "3e012dd59555265c6abf268dfcbf4c267e26ac712a5d7e2440d9174114f72062",
+   "target_body_sha256": "5737c5c8f5ee47318786cb6ea0f380ac9bb5ae1bf3e90daf52044539fd340ee2",
+   "comparison": {
+    "bytes": 814,
+    "raw_equal_bytes": 740,
+    "relocation_bytes": 76,
+    "non_relocation_bytes": 738,
+    "equal_non_relocation_bytes": 738,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x5a data '(', 1 B, 0 pointer fields not compared, at 0x46e7c4: equal",
+    "+0x8d got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE -> slot 0x64dfa60 RELATIVE 0x6500098 (no FDE starts here)",
+    "+0xb0 data '0123456789abcdef', 16 B, 0 pointer fields not compared, at 0x455d40: equal",
+    "+0x10f data '280a', 2 B, 0 pointer fields not compared, at 0x46e7c5: equal",
+    "+0x15f got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE -> slot 0x64dfa60 RELATIVE 0x6500098 (no FDE starts here)",
+    "+0x182 data '0123456789abcdef', 16 B, 0 pointer fields not compared, at 0x455d40: equal",
+    "+0x1de got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize -> slot 0x64dfa68 RELATIVE 0x5cadd50 (1674 B)",
+    "+0x1fb code _ZN9const_hex4arch3x8612encode_ssse317hdff7ecb2e3e215fbE -> 0x2a31790 (319 B)",
+    "+0x219 data ', ', 2 B, 0 pointer fields not compared, at 0x46e7bb: equal",
+    "+0x238 code _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0e4ecafd76b21bf3E -> 0x29af3f0 (296 B)",
+    "+0x24b got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize -> slot 0x64dfa68 RELATIVE 0x5cadd50 (1674 B)",
+    "+0x268 code _ZN9const_hex4arch3x8612encode_ssse317hdff7ecb2e3e215fbE -> 0x2a31790 (319 B)",
+    "+0x27d got _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str -> slot 0x64e00a0 RELATIVE 0x1686bd0 (630 B)",
+    "+0x28c data '2c0a', 2 B, 0 pointer fields not compared, at 0x46e7c2: equal",
+    "+0x29f got _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str -> slot 0x64e00a0 RELATIVE 0x1686bd0 (630 B)",
+    "+0x2d0 data '000000000000000018000000000000000800000000000000', 48 B, 3 pointer fields not compared, at 0x64078f8: equal",
+    "+0x2e4 code _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0e4ecafd76b21bf3E -> 0x29af3f0 (296 B)",
+    "+0x2fd data '2c0a', 2 B, 0 pointer fields not compared, at 0x46e7c2: equal",
+    "+0x31b data ')', 1 B, 0 pointer fields not compared, at 0x46e84d: equal"
+   ],
+   "relocations": [
+    {
+     "offset": 90,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.41.llvm.5844774155465566772",
+      "addend": -4,
+      "bytes": "28",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 141,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 176,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".Lanon.491a2f15e87a82792c98b3b81d009661.6",
+      "addend": -4,
+      "bytes": "30313233343536373839616263646566",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 271,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.42.llvm.5844774155465566772",
+      "addend": -4,
+      "bytes": "280a",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 351,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 386,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".Lanon.491a2f15e87a82792c98b3b81d009661.6",
+      "addend": -4,
+      "bytes": "30313233343536373839616263646566",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 478,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 507,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN9const_hex4arch3x8612encode_ssse317hdff7ecb2e3e215fbE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 537,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.37.llvm.5844774155465566772",
+      "addend": -4,
+      "bytes": "2c20",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 568,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0e4ecafd76b21bf3E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 587,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 616,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN9const_hex4arch3x8612encode_ssse317hdff7ecb2e3e215fbE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 637,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 652,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.40.llvm.5844774155465566772",
+      "addend": -4,
+      "bytes": "2c0a",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 671,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 720,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.102.llvm.5844774155465566772",
+      "addend": -4,
+      "bytes": "000000000000000018000000000000000800000000000000000000000000000000000000000000000000000000000000",
+      "pointers": [
+       24,
+       32,
+       40
+      ]
+     }
+    },
+    {
+     "offset": 740,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0e4ecafd76b21bf3E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 765,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.40.llvm.5844774155465566772",
+      "addend": -4,
+      "bytes": "2c0a",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 795,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.59.llvm.5844774155465566772",
+      "addend": -4,
+      "bytes": "29",
+      "pointers": []
+     }
+    }
+   ]
+  },
+  {
+   "start": 64341632,
+   "end": 64342446,
+   "start_va": "0x3d5c680",
+   "label": "<(B256, Bytecode) as Debug>::fmt, core tuple formatter with alloy FixedBytes<32> Debug inlined (0x3d5c680)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "core tuple Debug (debug_tuple with empty name, inlined); field 0 alloy-primitives FixedBytes<32> Debug via const-hex (\"0x\" + 64 hex digits, SSSE3 path encode_ssse3 0x2a31790); field 1 through <&T as Debug>::fmt (0x4228670, whose body writes \"Bytecode\"); reached only through a table (no direct call)",
+   "source_symbol": "_ZN50_$LT$$LP$U$C$T$RP$$u20$as$u20$core..fmt..Debug$GT$3fmt17h60bab4a0746e82b2E",
+   "source_offset": 0,
+   "source_body_sha256": "3e012dd59555265c6abf268dfcbf4c267e26ac712a5d7e2440d9174114f72062",
+   "target_body_sha256": "3d3be6f0e4bf01c625f2c330c9e4a4741a5d0f34ec39f665be17c8b9e1fbe1b9",
+   "comparison": {
+    "bytes": 814,
+    "raw_equal_bytes": 742,
+    "relocation_bytes": 76,
+    "non_relocation_bytes": 738,
+    "equal_non_relocation_bytes": 738,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x5a data '(', 1 B, 0 pointer fields not compared, at 0x46e7c4: equal",
+    "+0x8d got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE -> slot 0x64dfa60 RELATIVE 0x6500098 (no FDE starts here)",
+    "+0xb0 data '0123456789abcdef', 16 B, 0 pointer fields not compared, at 0x455d40: equal",
+    "+0x10f data '280a', 2 B, 0 pointer fields not compared, at 0x46e7c5: equal",
+    "+0x15f got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE -> slot 0x64dfa60 RELATIVE 0x6500098 (no FDE starts here)",
+    "+0x182 data '0123456789abcdef', 16 B, 0 pointer fields not compared, at 0x455d40: equal",
+    "+0x1de got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize -> slot 0x64dfa68 RELATIVE 0x5cadd50 (1674 B)",
+    "+0x1fb code _ZN9const_hex4arch3x8612encode_ssse317hdff7ecb2e3e215fbE -> 0x47358a0 (319 B)",
+    "+0x219 data ', ', 2 B, 0 pointer fields not compared, at 0x46e7bb: equal",
+    "+0x238 code _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0e4ecafd76b21bf3E -> 0x4228670 (296 B)",
+    "+0x24b got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize -> slot 0x64dfa68 RELATIVE 0x5cadd50 (1674 B)",
+    "+0x268 code _ZN9const_hex4arch3x8612encode_ssse317hdff7ecb2e3e215fbE -> 0x47358a0 (319 B)",
+    "+0x27d got _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str -> slot 0x64e00a0 RELATIVE 0x1686bd0 (630 B)",
+    "+0x28c data '2c0a', 2 B, 0 pointer fields not compared, at 0x46e7c2: equal",
+    "+0x29f got _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str -> slot 0x64e00a0 RELATIVE 0x1686bd0 (630 B)",
+    "+0x2d0 data '000000000000000018000000000000000800000000000000', 48 B, 3 pointer fields not compared, at 0x64078f8: equal",
+    "+0x2e4 code _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0e4ecafd76b21bf3E -> 0x4228670 (296 B)",
+    "+0x2fd data '2c0a', 2 B, 0 pointer fields not compared, at 0x46e7c2: equal",
+    "+0x31b data ')', 1 B, 0 pointer fields not compared, at 0x46e84d: equal"
+   ],
+   "relocations": [
+    {
+     "offset": 90,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.41.llvm.5844774155465566772",
+      "addend": -4,
+      "bytes": "28",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 141,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 176,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".Lanon.491a2f15e87a82792c98b3b81d009661.6",
+      "addend": -4,
+      "bytes": "30313233343536373839616263646566",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 271,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.42.llvm.5844774155465566772",
+      "addend": -4,
+      "bytes": "280a",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 351,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 386,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": ".Lanon.491a2f15e87a82792c98b3b81d009661.6",
+      "addend": -4,
+      "bytes": "30313233343536373839616263646566",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 478,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 507,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN9const_hex4arch3x8612encode_ssse317hdff7ecb2e3e215fbE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 537,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.37.llvm.5844774155465566772",
+      "addend": -4,
+      "bytes": "2c20",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 568,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0e4ecafd76b21bf3E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 587,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 616,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN9const_hex4arch3x8612encode_ssse317hdff7ecb2e3e215fbE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 637,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 652,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.40.llvm.5844774155465566772",
+      "addend": -4,
+      "bytes": "2c0a",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 671,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 720,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.102.llvm.5844774155465566772",
+      "addend": -4,
+      "bytes": "000000000000000018000000000000000800000000000000000000000000000000000000000000000000000000000000",
+      "pointers": [
+       24,
+       32,
+       40
+      ]
+     }
+    },
+    {
+     "offset": 740,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0e4ecafd76b21bf3E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 765,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.40.llvm.5844774155465566772",
+      "addend": -4,
+      "bytes": "2c0a",
+      "pointers": []
+     }
+    },
+    {
+     "offset": 795,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.59.llvm.5844774155465566772",
+      "addend": -4,
+      "bytes": "29",
+      "pointers": []
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+offline log: commands and outputs for research/work-items/RE-001-node115-foundation-p07-naivedate-collect-str (node 115 a6e2897c...5301). No captured code was run. $TMPDIR is a private scratch directory.
+== bash research/work-items/RE-001-node115-foundation-p07-naivedate-collect-str/build.sh $TMPDIR/ndA ; bash research/work-items/RE-001-node115-foundation-p07-naivedate-collect-str/build.sh $TMPDIR/ndV v0   (rustc 1.95.0 (59807616e 2026-04-14))
+    Finished `release` profile [optimized] target(s) in 0.03s
+    Finished `release` profile [optimized] target(s) in 30.88s
+== python3 -B research/work-items/RE-001-node115-foundation-p07-naivedate-collect-str/census.py --write /home/user/tmp/foundation-p07/ndA/release/deps
+('foundation', 'vendored-crates') 1 343
+windows 1 bytes 343 {'already registered': 56}
+== python3 -B research/work-items/RE-001-node115-foundation-p07-naivedate-collect-str/census.py --names /home/user/tmp/foundation-p07/ndV/release/deps
+named 1 of 1
+== python3 -B research/work-items/RE-001-node115-foundation-p07-naivedate-collect-str/census.py --register
+registered research/byte-windows/foundation-p07-naivedate-serialize.json 1 windows
+== python3 -B research/work-items/RE-001-node115-foundation-p07-naivedate-collect-str/census.py --verify --rebuild /home/user/tmp/foundation-p07/ndA/release/deps
+verified 1 windows 343 bytes 287 raw-equal
+== clean second build: bash research/work-items/RE-001-node115-foundation-p07-naivedate-collect-str/build.sh $TMPDIR/ndB
+    Finished `release` profile [optimized] target(s) in 33.80s
+== python3 -B research/work-items/RE-001-node115-foundation-p07-naivedate-collect-str/census.py --verify --rebuild $TMPDIR/ndB/release/deps
+verified 1 windows 343 bytes 287 raw-equal
+== readelf -rW <nd_probe object> (serialize relocations)
+Relocation section '.rela.text._ZN6chrono5naive4date5serde87_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$chrono..naive..date..NaiveDate$GT$9serialize17h08d92f4940d35e18E' at offset 0x4fe0 cont
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000000006c  0000002d00000002 R_X86_64_PC32          0000000000000000 .text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hc562be675a8b6e42E - 4
+0000000000000078  0000007100000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.4262240e39e19c48cfa40744b2e5c499.2 - 4
+000000000000007f  0000005000000002 R_X86_64_PC32          0000000000000000 .Lanon.4262240e39e19c48cfa40744b2e5c499.1 - 4
+000000000000008d  000000a500000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core3fmt5write - 4
+00000000000000bc  0000003a00000004 R_X86_64_PLT32         0000000000000000 .text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17hbc033e66360dd7a4E - 4
+00000000000000e0  0000004800000004 R_X86_64_PLT32         0000000000000000 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hbecc80144b47dcadE - 4
+00000000000000f9  000000b200000009 R_X86_64_GOTPCREL      0000000000000000 _ZN10serde_json5error5Error2io17h40e8ade722fca764E - 4
+0000000000000113  0000004800000004 R_X86_64_PLT32         0000000000000000 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hbecc80144b47dcadE - 4
+0000000000000120  0000007200000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.4262240e39e19c48cfa40744b2e5c499.3 - 4
+0000000000000127  0000007300000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.4262240e39e19c48cfa40744b2e5c499.5 - 4
+0000000000000132  000000b300000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed - 4
+0000000000000145  0000003a00000004 R_X86_64_PLT32         0000000000000000 .text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17hbc033e66360dd7a4E - 4
+000000000000014d  0000009400000004 R_X86_64_PLT32         0000000000000000 _Unwind_Resume - 4
+0000000000000153  0000009500000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup - 4
+
+== python3 tools/unwind_compare_115.py $TMPDIR/ndB/release/deps/nd_probe-bac394030ef32615.nd_probe.6e11a25c6f9afe6a-cgu.0.rcgu.o 08d92f4940d35e18 0x46f3a10
+symbol _ZN6chrono5naive4date5serde87_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$chrono..naive..date..NaiveDate$GT$9serialize17h08d92f4940d35e18E
+code outside relocation fields True
+range equal
+cfa equal
+cie equal
+personality equal
+lsda equal
+types equal
+result equal
+== negative results, summarised by hand from the design-session build outputs and not re-run by this log (same harness, before the build devices were all present; diff = instruction lines that differ, as normalised mnemonics/operands, against 0x46f3a10)
+harness with only serialize instantiated, codegen-units 16: serialize 40 B (collect_str out of line, 306 B)
+codegen-units 1, no company: serialize 304 B; drop_in_place::<Option<io::Error>> out of line (175 B), reserve layout args constant-folded
+-Zshare-generics=yes, codegen-units 1: serialize 322 B
+company e1..e3 (io::Error users): cgu 1 314 B, cgu 2 320 B, cgu 3 326 B (reserve args kept, Option drop out of line), cgu 4..16 40 B
+company e1..e6: cgu 2 330 B (Option drop inlined, io::Error drop arg-promoted to a by-value call), cgu 3,5,6,8,16 40 B, cgu 4 320 B
+company e1..e7 (boxed io::Error): cgu 1 321 B, only difference the reserve calls lose ecx/r8d (layout constant-folded); cgu 2,3,5,6,7 40 B
+company e1..e8 (Vec<u64>::reserve): cgu 1 343 B, every instruction equal apart from branch/call displacements (this packet)

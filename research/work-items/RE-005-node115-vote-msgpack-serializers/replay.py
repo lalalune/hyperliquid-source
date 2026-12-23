@@ -18,6 +18,7 @@ COMPACT, PRETTY = "<&mut Vec<u8>>", "<&mut Vec<u8>, PrettyFormatter>"
 GLOBAL, VALIDATOR = "VoteGlobalAction", "ValidatorL1VoteAction"
 ENTRY = "<MaybeUnknownLengthCompound<&mut FallibleWriter, DefaultConfig> as SerializeMap>::serialize_entry::<str, %s>"
 # Address, build, function.
+JSON = "<&mut Serializer%s>" % PRETTY
 PLACES = [(0x262a280, "json", "<TaggedSerializer<&mut Serializer%s> as Serializer>::serialize_newtype_variant::<Title>" % COMPACT),
           (0x41b3f80, "third", ENTRY % "Hip3CrossMarginTradingMode"),
           (0x41b4950, "third", ENTRY % "Option<Text>"),
@@ -25,6 +26,15 @@ PLACES = [(0x262a280, "json", "<TaggedSerializer<&mut Serializer%s> as Serialize
           (0x41b8e90, "third", ENTRY % "Option<ValidatorL1VoteAction>"),
           (0x46bae40, "second", ACTION % (GLOBAL, OWNED)),
           (0x46c3d40, "second", ACTION % (GLOBAL, NAMED)),
+          (0x46acb20, "second", "<SetUsdcEvmContract as Serialize>::serialize::" + JSON),
+          (0x46af7d0, "second", "<RegisterAsset as Serialize>::serialize::" + JSON),
+          (0x46b10d0, "second", "<GasAuctionChangeParams as Serialize>::serialize::" + JSON),
+          (0x46b2340, "second", "<TokenChange as Serialize>::serialize::" + JSON),
+          (0x46c6c90, "second", "<SetGossipPriority as Serialize>::serialize::" + JSON),
+          (0x4718f70, "second", "<Compound%s as SerializeStruct>::serialize_field::<Option<Text>>" % PRETTY),
+          (0x472c910, "second", "<TaggedSerializer%s as Serializer>::serialize_newtype_variant::<Vec<Index>>" % JSON),
+          (0x472f400, "second", "<Compound%s as SerializeTupleVariant>::serialize_field::<GasAuctionChange>" % PRETTY),
+          (0x47325c0, "second", "<Compound%s as SerializeStructVariant>::serialize_field::<Option<Nz>>" % PRETTY),
           (0x46cde00, "second", ACTION % (VALIDATOR, OWNED)),
           (0x46d0470, "second", ACTION % (VALIDATOR, NAMED)),
           (0x50cd9b0, "third", ACTION % (VALIDATOR, NAMED)),

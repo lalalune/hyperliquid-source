@@ -1,4 +1,4 @@
-"""rmp-serde 1.3.0 (rmp 0.8.15) to_vec_named writer of a two-field struct {t: Option<Time>, n: u64}, compared with node #115.
+"""rmp-serde 1.3.0 (rmp 0.8.15) writers (to_vec_named FallibleWriter and Vec<u8> struct-map) of a two-field struct {t: Option<Time>, n: u64}, compared with node #115.
 
 Without arguments: replay bodies.bin and comparison.json against the target.
 --build DIR compiles the harness and searches the target functions that no other packet holds; the
@@ -32,7 +32,10 @@ L1 = 'rmp_time_nonce_l1::'
 EXPECT = {
     0x2415ce0: (f'{L1}tn::TimeNonce', 'foundation', 'caller rmp writer 0x2261a70'),
     0x3c296c0: (f'{L1}tn::TimeNonce', 'foundation', 'caller rmp collect_seq 0x41894b0; second copy with its own rmp callees and key strings'),
+    0x2415800: (f'{L1}tn::TimeNonce', 'foundation', 'caller rmp writer 0x2261a70'),
+    0x3c294b0: (f'{L1}tn::TimeNonce', 'foundation', 'caller rmp collect_seq 0x41894b0; second copy with its own rmp callees'),
 }
+WRITER = {0x2415ce0: 'FallibleWriter', 0x3c296c0: 'FallibleWriter', 0x2415800: 'StructMapConfig', 0x3c294b0: 'StructMapConfig'}
 NAMES = {}
 STAND_IN = re.compile(r'^<?rmp_time_nonce_l1::')
 ROLES = ('got', 'location', 'bytes', 'data', 'callee', 'library', 'stand-in', 'plt')
@@ -129,7 +132,7 @@ def build(directory, reuse):
 
 
 def relevant(name):
-    return 'TimeNonce' in clean(name) and 'Serialize>::serialize' in clean(name) and 'FallibleWriter' in clean(name)
+    return 'TimeNonce' in clean(name) and 'Serialize>::serialize' in clean(name) and ('FallibleWriter' in clean(name) or 'StructMapConfig' in clean(name))
 
 
 def search(image, objects, taken):
@@ -148,7 +151,7 @@ def search(image, objects, taken):
         fields = [f for f, _ in rows]
         code = blank(body, fields)
         for start in free.get(len(body), ()):
-            if start not in EXPECT or EXPECT[start][0] not in clean(name):
+            if start not in EXPECT or EXPECT[start][0] not in clean(name) or WRITER[start] not in clean(name):
                 continue
             if not text['address'] <= start < text['address'] + text['size'] or blank(image.body(start), fields) != code:
                 continue
@@ -240,7 +243,10 @@ def label(symbol, start):
     """Window label from the compiled symbol."""
     name, _, note = EXPECT[start]
     require(name in symbol, f'no label for {symbol}')
-    return (f'serde derive Serialize (rmp-serde 1.3.0, &mut Serializer<FallibleWriter>, to_vec_named) for a two-field struct '
+    require(WRITER[start] in symbol, f'writer of {symbol}')
+    writer = ('&mut Serializer<FallibleWriter>, to_vec_named' if WRITER[start] == 'FallibleWriter'
+              else '&mut Serializer<Vec<u8>, StructMapConfig<DefaultConfig>>')
+    return (f'serde derive Serialize (rmp-serde 1.3.0, {writer}) for a two-field struct '
             f'{{t: Option<Time(NaiveDateTime)>, n: u64}}, both skipped when None/0; type name not recovered ({note}) ({start:#x})')
 
 

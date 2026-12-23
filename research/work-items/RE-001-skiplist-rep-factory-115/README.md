@@ -94,8 +94,8 @@ re-shipped byte-identical from #3272.
    size, and keeps &owner+0x80 at +0x948. The +0x80 header
    (init `0x605e810`) is `{ptr, 0, u16 0}`. The huge-page align
    helper `0x605cfa0` returns `0x1000` when its argument is
-   `<= 0x1000` or `>= 0x1000 + 0x7ffff000`, else rounds it up to
-   a 16-byte boundary; owner+0x78 and arena+0x870 both hold
+   `<= 0x1000` and `0x80000000` when it is `>= 0x80000000`, else
+   rounds it up to a 16-byte boundary; owner+0x78 and arena+0x870 both hold
    `huge_align(*(owner+0x18))`. The arena's slot 4
    `0x5f04da0` returns `*(arena+0x870)`.
 5. **The forwarders.** `0x5f04d90` (canonical slot 20) forwards

@@ -66,7 +66,7 @@ q=research/work-items/RE-004-node115-tick-divisors
 python3 -B "$q/census.py" >work/check-ticks.log
 cmp work/check-ticks.log "$q/offline.log"
 (cd "$q" && sha256sum -c MANIFEST.sha256)
-rustc +1.95.0 -O --edition 2021 --crate-type lib -C overflow-checks=yes --emit obj "$q/ticks.rs" -o work/ticks.o
+rustc +1.95.0 -O --edition 2021 --crate-type lib -C overflow-checks=yes --emit obj --remap-path-prefix "$q/l1=l1" "$q/ticks.rs" -o work/ticks.o
 readelf -Wr work/ticks.o
 objdump -d -Mintel --start-address=0x2891cb0 --stop-address=0x28923f0 artifacts/node/115/hl-node
 ```
@@ -84,3 +84,17 @@ actual panic routines and source strings, final GOT placement and linked
 unwind records remain separate identity obligations. No vtable references
 observed here. Identity remains open. Next check the linked callers with
 these divisors and the full metadata required by the fixed-tick probe.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads five first-party panic Locations in these windows: `l1/src/perp_meta.rs:163:38` and `287:28` in 0x2891f50,
+`l1/src/spot_meta.rs:119:33`, `590:25` and `1055:9` in 0x2892150. The harness had that code inline in `ticks.rs`.
+It now lives in two `[path]` modules, `l1/src/perp_meta.rs` (`Perp::row`, `digits`) and `l1/src/spot_meta.rs`
+(`token`, `Spot::pair`, `Spot::digits`), placed on those lines and columns by padding; names are provisional.
+`census.py` passes `--remap-path-prefix PACKET/l1=l1` so rustc writes the file names as node 115 does
+(checked by listing the Location records of the built object). A first version that read the token table length
+after copying the pair entry differed in 12 bytes of 0x2892150 (the target loads `tokens.len` first);
+`Spot::digits` therefore takes the entry by reference and builds the token slice before the copy.
+bodies.bin is unchanged; census.json changed in the recorded flags, object and source digests.
+`tools/panic_locations_115.py` now reports 0 first-party Locations without harness code.

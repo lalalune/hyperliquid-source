@@ -13,6 +13,11 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 
 Raw-equal bytes: 433 + 290 + 205 = 928 of 1,034; every other byte is inside a relocation field.
 
+Registered here: 0x3657f90 and 0x36cf2f0 (2 windows, 714 bytes, 638 raw-equal). 0x36d3e10 matches too but was
+registered first on main as node115-i3917-error-row-slice-drop-36d3e10 (drop of a [Vec<Option<Error>>] slice, the
+same code); it is listed in withdrawn.json and not registered by this packet. That packet names the element an
+error row, which agrees with the 0x70-byte, 0x1a2-niche layout used here.
+
 ## What the source is
 
 rayon/src/lib.rs is a stand-in crate: E is a repr(C, align(8)) struct of 0x70 bytes whose first field is a
@@ -29,8 +34,8 @@ The registry crates must be in the cargo cache (offline build).
 ## Owner
 
 0x3657f90 is called from the rayon bridge_producer_consumer::helper instance at 0x3ec1b80 (call at 0x3ec1d85),
-registered as foundation / vendored-crates. These three windows are registered as component foundation;
-reduce and the CollectResult drop as vendored-crates (rayon), the Vec drop as rust-core drop glue.
+registered as foundation / vendored-crates. The two registered windows are component foundation;
+reduce as vendored-crates (rayon), the Vec drop as rust-core drop glue.
 0x36cf2f0 was registered on main as node115-dcopy-36cf2f0 (a differing-callee copy of 0x22fc7f0); this compiled
 window replaces that entry.
 

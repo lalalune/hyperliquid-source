@@ -33,6 +33,50 @@ REVIEWED = {
     0x44ad030: ("callers:vaults", "Vault::modify: RE-001-node115-vaults-behavior-gates binds 0x44ad030..0x44ad9d4 to "
                 "src/vaults/src/modify.rs (indirect slot 0x64e7998); RE-001-i3925-vaults-modify-unwind"),
 }
+SLOT_OPS_NOTE = ("Registry operations reached only through indirect call slots (no direct caller in the scan), from "
+                 "RE-007-i3920-dex-ownership-review (inbound.tsv, anchors.tsv). check_slot_ops() re-decodes every cited "
+                 "call site (call qword ptr [rip+slot], or the direct call) and every cited string load (rip-relative lea or "
+                 "16-byte movups whose source bytes start with the prefix) in the target. The slot -> destination binding is that packet's reading.")
+SLOT_OPS = {
+    0x4469de0: (0x64e7c28, ((0x2c45769, None), (0x2c46d22, None), (0x55a7d95, None)),
+                ((0x4469e6c, b"too many perp DE"), (0x446a2f6, b"Collateral asset"), (0x446a3d9, b"duplicate perp D")),
+                "perp DEX creation: DEX limit, collateral and duplicate-name checks"),
+    0x45294a0: (0x64e7c50, ((0x2c463c6, None),),
+                ((0x45294d9, b"reserve deployme"), (0x452955c, b"no reserve deplo")),
+                "reserve admission check (Main-row refusal, exhausted reserve)"),
+    0x448cad0: (0x64e7c68, ((0x2c4a7ef, None), (0x55afbcd, None), (0x55b58cd, None)), (),
+                "sub-deployer row apply step (calls the change loop 0x469e2e0 at 0x448cb46)"),
+    0x469e2e0: (None, ((0x448cb46, 0x469e2e0),),
+                ((0x469e846, b"duplicate sub-de"), (0x469e88d, b"cannot set deplo"), (0x469ea03, b"too many sub-dep")),
+                "sub-deployer change loop: deployer, repeat and limit checks"),
+}
+
+
+def _insn(a):
+    return next(L.CS.disasm(L.NODE[L.offset(a):L.offset(a) + 16], a))
+
+
+def check_slot_ops():
+    for s, (slot, calls, anchors, _) in SLOT_OPS.items():
+        assert s in L.END, "%#x is not an FDE start" % s
+        for site, dest in calls:
+            i = _insn(site)
+            assert i.mnemonic == "call", (hex(site), i.mnemonic)
+            if dest is None:
+                o = i.operands[0]
+                assert o.type == L.MEM and o.mem.base == L.x86.X86_REG_RIP, hex(site)
+                assert i.address + i.size + o.mem.disp == slot, (hex(site), hex(slot))
+            else:
+                assert i.operands[0].imm == dest, (hex(site), hex(dest))
+        for site, prefix in anchors:
+            i = _insn(site)
+            assert s <= site < L.END[s], hex(site)
+            m = [o for o in i.operands if o.type == L.MEM and o.mem.base == L.x86.X86_REG_RIP]
+            assert len(m) == 1, hex(site)
+            t = i.address + i.size + m[0].mem.disp
+            assert L.NODE[L.offset(t):L.offset(t) + len(prefix)] == prefix, (hex(site), prefix)
+
+
 OWNERS = ROOT / "research/work-items/RE-001-node115-function-owners/owners.tsv.gz"
 
 
@@ -95,6 +139,8 @@ def derive():
             if SP.masked(x) == fp[s][0] and fingerprint(x) == fp[s]:
                 copy_of.setdefault(x, s)
     cand |= set(copy_of)
+    check_slot_ops()
+    cand |= set(SLOT_OPS)
     dec, why = {}, {}
     for s in cand:
         if s in reg:
@@ -103,6 +149,8 @@ def derive():
             dec[s], why[s] = "registry", "RE-001 owners proved %s %s" % (own[s]["rule"], own[s]["evidence"][:60])
         elif s in REVIEWED:
             dec[s], why[s] = REVIEWED[s]
+        elif s in SLOT_OPS:
+            dec[s], why[s] = "registry", "indirect-slot op (RE-007-i3920-dex-ownership-review): " + SLOT_OPS[s][3]
         elif s in split and split[s]["cls"] in ("registry", "undecided") and s in SP.REVIEWED:
             dec[s], why[s] = split[s]["cls"], "scope-split reviewed: " + split[s]["why"][:70]
         elif s in copy_of:
