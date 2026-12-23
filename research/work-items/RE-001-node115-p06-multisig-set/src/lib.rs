@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// RE-001-node115-p06-multisig-set: #115 0x3bf1740, an unmatched same-extent candidate. The function checks
+// RE-001-node115-p06-multisig-set: #115 0x3bf1740, matched outside its relocation fields. The function checks
 // 1 <= threshold <= users.len() (else Error tag 0x122) and users.len() <= 10 (else tag 0x126), then stores
 // (users, threshold) under a 20-byte key in an L1Map<Address, (BTreeMap<Address, ()>, u64)>. The body is kept
 // in the same crate as the 0x3bf12b0 removal (address_map_remove), which keeps L1Map::remove and the

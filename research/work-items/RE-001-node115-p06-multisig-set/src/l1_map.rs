@@ -199,14 +199,14 @@ impl<'a, K: Ord, V> VacantEntry<'a, K, V> {
         self.insert_entry(value).into_mut()
     }
 
-    #[inline(always)]
+    #[inline]
     pub fn insert_entry(self, value: V) -> OccupiedEntry<'a, K, V> {
         match self {
             Self::Small { map, idx, key } => {
                 map.insert(idx, (key, value));
                 OccupiedEntry::Small { map, idx }
             }
-            Self::Large(entry) => OccupiedEntry::Large(entry.insert_entry(value)),
+            Self::Large(entry) => { let mut occ = entry.insert_entry(value); let _ = occ.get_mut(); OccupiedEntry::Large(occ) }
         }
     }
 }
