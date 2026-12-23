@@ -30,3 +30,8 @@ and LLVM suffixes only in symbol labels. Across both unplaced
 compiler sections 503/554 raw and 498/498 fixed bytes agree.
 Resolve 14 operands and mutate all 554 positions independently.
 No captured binary runs.
+
+The window at 0x301ee60 belongs to
+[an earlier packet](../RE-001-node115-p06-state-drops-ptr/), which built
+the same body first. The check requires that window to have the same
+extent and target digest, and registers only 0x3001470.

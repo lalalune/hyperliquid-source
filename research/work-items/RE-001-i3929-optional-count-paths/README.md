@@ -29,3 +29,9 @@ from the root with Rust 1.95.0 for Linux x86-64. ThinLTO uses 16 units,
 inline threshold 450 and loop rotation header limit two.
 [Records](records.json) show 384/444 raw, 372/372 fixed, 18 placements
 and 444 mutations. No captured code runs.
+
+All three windows belong to other packets that name the values: 0x4f34aa0
+and 0x57e44e0 to [the optional rows drop](../RE-008-node115-frame-optional-rows-drop/),
+0x5956b80 to [the broadcast receive packet](../RE-010-i3924-broadcast-recv/).
+The check requires those windows to have the same extent and target
+digest, and registers nothing itself.

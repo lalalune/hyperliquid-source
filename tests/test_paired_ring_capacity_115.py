@@ -14,5 +14,5 @@ class PairedRingCapacity(unittest.TestCase):
         self.assertEqual(log.splitlines(), [
             b'0x3001470 0x655d50 3 48 [165, 256]',
             b'0x301ee60 0x6587a4 3 96 [165, 256]',
-            b'registered 2 554 503 498',
+            b'compared 2 registered 1 554 503 498',
         ])
