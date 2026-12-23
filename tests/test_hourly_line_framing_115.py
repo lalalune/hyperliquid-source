@@ -130,6 +130,17 @@ class HourlyLineFramingRenderExactTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             mod.render({'a': loop})
 
+    def test_render_refuses_lone_surrogate_text(self):
+        # Lone-surrogate exact str (value, nested value, or key)
+        # rendered as an invalid \\udXXX JSON escape instead of
+        # being refused like other fabricated evidence.
+        self.assertEqual(mod.render({'a': 'h\u00e9llo'}),
+                         b'{\n  "a": "h\\u00e9llo"\n}\n')
+        for bad in ({'a': '\ud800'}, {'a': ['ok\udfff']},
+                    {'\ud800': 1}, {'a': {'b': '\udc00'}}):
+            with self.assertRaises(ValueError):
+                mod.render(bad)
+
 
 if __name__ == "__main__":
     unittest.main()
