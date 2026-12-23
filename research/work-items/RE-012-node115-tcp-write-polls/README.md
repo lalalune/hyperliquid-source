@@ -226,6 +226,9 @@ a margin of 3 in 16,542 (body), so sizes must be exact. Five fixes made them exa
 
 The test's corruption controls show that one wrong size changes the partition.
 
+[link.sh](link.sh) links build scripts with `cc` (host and target triples are equal, so cargo
+uses the stand-in linker for them too); crates whose dependencies have build scripts need this.
+
 Rule for the fleet: before sweeping "company" users or unit counts, run the tool on the
 model at the planned unit count. Read the `show` rows for the functions that must share or
 avoid a unit. Then simulate candidates offline: users of an upstream module enlarge its
