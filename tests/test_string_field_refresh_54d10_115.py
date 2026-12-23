@@ -71,20 +71,22 @@ def test_heap_produced_capacity_preserved():
 
 
 def test_copy_into_null_ptr_dest_is_rejected():
+    # The precondition refuses with ValueError (a raw assert vanished under -O).
     try:
         refresh_string_field(
             {"data": None, "heap": True, "capacity": 16}, sso(b"new"))
-    except AssertionError:
-        pass
+    except ValueError as error:
+        assert str(error) == "copy into null-pointer dest", error
     else:
         raise AssertionError("expected a precondition failure")
 
 
 def test_oversize_sso_produced_is_rejected():
+    # The precondition refuses with ValueError (a raw assert vanished under -O).
     try:
         refresh_string_field(sso(b"old"), sso(b"x" * 16))
-    except AssertionError:
-        pass
+    except ValueError as error:
+        assert str(error) == "produced: short value over 15 bytes", error
     else:
         raise AssertionError("expected a precondition failure")
 
