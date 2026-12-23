@@ -391,6 +391,25 @@ def test_descriptor_count_beyond_items_refused():
     assert calls == []
 
 
+def test_refusal_does_not_repr_the_refused_value():
+    # _exact_qword formatted the refused value with %r, so a
+    # __repr__ that raises replaced the ValueError refusal (and
+    # any repr side effect ran during refusal).
+    class Evil:
+        def __repr__(self):
+            raise RuntimeError("repr called")
+
+    calls = []
+    obj = _obj([], [], Evil())
+    try:
+        m.group_sum(obj, calls.append)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-int field70 accepted")
+    assert calls == []
+
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
