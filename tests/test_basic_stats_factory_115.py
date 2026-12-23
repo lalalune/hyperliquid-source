@@ -25,6 +25,7 @@ from basic_stats_factory_115 import (  # noqa: E402
     register_builtin_statistics, reset_for_tests, shard_bits_for,
     shard_block_size, submatch,
 )
+import basic_stats_factory_115 as tool
 
 FAILURES = []
 
@@ -358,6 +359,49 @@ def main():
         check("destroyed factory refused", True)
     else:
         check("destroyed factory refused", False)
+    # Pinned constants 0045: SHARD_SIZE=0 shrank the shard
+    # block to its head; a rebound vptr/size/manager/
+    # creator/opaque field spelled that object, functor or
+    # options record another identity.
+    _saved_0045 = {name: getattr(tool, name) for name in (
+        'SHARD_SIZE', 'SHARD_BLOCK_HEAD', 'STATISTICS_IMPL_VPTR',
+        'STATISTICS_IMPL_SIZE', 'OPTIONS_RECORD_OPAQUE',
+        'PATTERN_ENTRY_VPTR', 'FACTORY_ENTRY_VPTR', 'MANAGER',
+        'CREATOR', 'COUNTED_IMPL_VPTR')}
+    try:
+        for _field, _call in (
+                ('SHARD_SIZE', lambda: shard_block_size(3)),
+                ('SHARD_BLOCK_HEAD', lambda: shard_block_size(3)),
+                ('STATISTICS_IMPL_VPTR', lambda: StatisticsImpl()),
+                ('STATISTICS_IMPL_SIZE', lambda: StatisticsImpl()),
+                ('OPTIONS_RECORD_OPAQUE', lambda: StatisticsImpl()),
+                ('PATTERN_ENTRY_VPTR',
+                 lambda: PatternEntry("BasicStatistics")),
+                ('FACTORY_ENTRY_VPTR', lambda: FactoryEntry(
+                    PatternEntry("BasicStatistics"))),
+                ('MANAGER', lambda: FactoryEntry(
+                    PatternEntry("BasicStatistics"))),
+                ('CREATOR', lambda: FactoryEntry(
+                    PatternEntry("BasicStatistics"))),
+                ('COUNTED_IMPL_VPTR', lambda: create_by_name(""))):
+            setattr(tool, _field, 0)
+            try:
+                _call()
+                check("tampered %s refused 0045" % _field, False)
+            except ValueError as _exc:
+                check("tampered %s refused 0045" % _field,
+                      "not the pinned value" in str(_exc))
+            finally:
+                setattr(tool, _field, _saved_0045[_field])
+    finally:
+        for _name, _value in _saved_0045.items():
+            setattr(tool, _name, _value)
+    check("intact shard block 0045",
+          shard_block_size(3) == 8 * SHARD_SIZE + 0x40)
+    _status, _counted = create_by_name("")
+    check("intact counted vptr 0045",
+          _status == "ok" and _counted.vptr == COUNTED_IMPL_VPTR
+          and _counted.obj.vptr == STATISTICS_IMPL_VPTR)
     reset_for_tests()
 
     print()
