@@ -662,6 +662,12 @@ def select_cases(all_cases, real):
 
 
 def generate(out_dir):
+    if not isinstance(out_dir, (str, pathlib.Path)) or not str(out_dir):
+        raise Fail("generate requires an exact out_dir path")
+    try:
+        str(out_dir).encode("utf-8")
+    except UnicodeEncodeError:
+        raise Fail("generate requires an exact out_dir path")
     image = load_image()
     out_dir = pathlib.Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -755,6 +761,14 @@ def generate(out_dir):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise Fail("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise Fail("main requires an exact argv list of strings")
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--out", required=True)
     args = p.parse_args(argv)
