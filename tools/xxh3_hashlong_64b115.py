@@ -142,6 +142,32 @@ FUNCTIONS = [
 KSECRET_VA = 0x97EC80
 
 
+def _exact_seed(seed):
+    # The seed is the rdx qword: an exact int wraps at 64 bits, but
+    # a bool/int-subclass/float spelling must not alias a native
+    # seed (True hashed as seed 1; a subclass whose __and__ returns
+    # 999 hashed as seed 999; 1.0 crashed raw in the mask).
+    if type(seed) is not int:
+        raise ValueError("seed must be an exact u64 int")
+    return seed & M64
+
+
+def _checked_data(data):
+    # Only the pinned buffer spellings: exact bytes/bytearray, or a
+    # contiguous one-dimensional unsigned-byte memoryview (the
+    # buffer the rdi/len pair names). A bytes subclass can lie
+    # through __len__/__getitem__ about the hashed bytes; str/list
+    # spellings crashed raw in struct.unpack_from.
+    if type(data) is bytes:
+        return data
+    if type(data) is bytearray:
+        return bytes(data)
+    if isinstance(data, memoryview) and data.ndim == 1 \
+            and data.c_contiguous and data.format == "B":
+        return data.tobytes()
+    raise ValueError("data must be a contiguous byte buffer")
+
+
 def _u64(buf, off):
     return struct.unpack_from("<Q", buf, off)[0]
 
@@ -190,6 +216,7 @@ def _merge_acc(acc, secret, start, off=MERGE_START):
 
 def _init_custom_secret(seed):
     """XXH3_initCustomSecret: word 2i += seed, word 2i+1 -= seed."""
+    seed = _exact_seed(seed)
     out = bytearray(192)
     for i in range(12):
         struct.pack_into("<Q", out, 16 * i,
@@ -202,6 +229,7 @@ def _init_custom_secret(seed):
 def _hashlong_64b(data, secret):
     """The shared hashLong body: blocks, remaining stripes, last stripe,
     one merge. Lengths > 240 only. Returns the 64-bit hash."""
+    data = _checked_data(data)
     n = len(data)
     if n <= 240:
         raise ValueError("len out of scope >240")
@@ -230,7 +258,7 @@ def hashlong_64b_default(data):
 
 def hashlong_64b_with_seed(data, seed=0):
     """XXH3_hashLong_64b_withSeed(data, len, seed)."""
-    seed &= M64
+    seed = _exact_seed(seed)
     if seed == 0:
         return _hashlong_64b(data, KSECRET)
     return _hashlong_64b(data, _init_custom_secret(seed))
@@ -256,6 +284,7 @@ def _ref_merge(acc, secret, start, off):
 
 
 def _ref_hashlong_64b(data, secret):
+    data = _checked_data(data)
     n = len(data)
     if n <= 240:
         raise ValueError("len out of scope >240")
@@ -288,7 +317,7 @@ def ref_hashlong_64b_default(data):
 
 
 def ref_hashlong_64b_with_seed(data, seed=0):
-    seed &= M64
+    seed = _exact_seed(seed)
     if seed == 0:
         return _ref_hashlong_64b(data, KSECRET)
     return _ref_hashlong_64b(data, _init_custom_secret(seed))
