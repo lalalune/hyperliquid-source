@@ -20,7 +20,13 @@ NEAR = (
                 r'::deserialize_struct::<<fam_a_decode::oracle_hip3::SettledOutcomeHistory as '),
     (0x18d5760, r'^<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<\[u8\]>>>::any_inner::'
                 r'<<fam_a_decode::oracle_hip3::SettledOutcomeHistory as '),
+    (0x1eb84c0, r'^<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>'
+                r'::deserialize_struct::<<fam_a_decode::book::Level<_> as .*PerpMarket>>$'),
 )
+# Codegen unit of each rebuilt function behind the SettledOutcomeHistory cleanup difference.
+UNITS = (r'^<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>'
+         r'::deserialize_struct::<<fam_a_decode::oracle_hip3::SettledOutcomeHistory as '
+         r'|Vec<indexmap::Bucket<fam_a_decode::exch::SettledOutcome, fam_a_decode::exch::SettledOutcomeSpec>>')
 MD = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
 
@@ -37,7 +43,12 @@ def text(body):
 
 def main(objdir):
     t = C.Target()
-    funcs = [(o, f) for o in map(C.Obj, C.objects(objdir, 'fam_a_decode')) for f in o.funcs]
+    objs = []
+    for path in C.objects(objdir, 'fam_a_decode'):
+        o = C.Obj(path)
+        o.path = path
+        objs.append(o)
+    funcs = [(o, f) for o in objs for f in o.funcs]
     names = C.demangle([f[0] for _, f in funcs])
     for a, pat in NEAR:
         cands = [(o, f) for (o, f), n in zip(funcs, names) if re.search(pat, n)]
@@ -51,6 +62,13 @@ def main(objdir):
               f'{len(ops)} differing runs, ratio {sm.ratio():.4f}')
         for tag, i1, i2, j1, j2 in ops[:3]:
             print(f'    {tag} #115 [{i1}:{i2}] {tt[i1:i2][:4]} | rebuilt [{j1}:{j2}] {hh[j1:j2][:4]}')
+    print('codegen units (cgu number, size, function):')
+    rows = set()
+    for (o, f), nm in zip(funcs, names):
+        if re.search(UNITS, nm):
+            rows.add((re.search(r'cgu\.(\d+)', str(o.path)).group(1), len(f[1]), nm[:160]))
+    for r in sorted(rows):
+        print(f'    {r[0]} {r[1]:#x} {r[2]}')
 
 
 if __name__ == '__main__':
