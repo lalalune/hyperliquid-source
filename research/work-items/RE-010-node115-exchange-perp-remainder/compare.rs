@@ -45,8 +45,8 @@ fn main() {
                 DexMetadata::Main {
                     asset_to_recent_oi: vec![],
                     override_max_oi_per_second: vec![],
-                    reset_recent_oi_bucket_guard: vec![],
-                    assets_at_open_interest_cap: vec![],
+                    reset_recent_oi_bucket_guard: Default::default(),
+                    assets_at_open_interest_cap: Default::default(),
                 },
                 Default::default(),
             )
@@ -85,7 +85,7 @@ fn main() {
             bid: 0,
         };
         let entry = PerpMatchEntry {
-            pending: PerpBookOrder { oid, order },
+            pending: PerpBookOrder { oid, order, builder: None },
             price: Px(49000),
             requested_lots: requested,
         };
