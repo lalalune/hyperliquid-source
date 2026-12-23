@@ -48,8 +48,17 @@ class SziPerpDebug(unittest.TestCase):
         for f in (ROOT / "research/byte-windows").glob("*.json"):
             for w in json.loads(f.read_text())["windows"]:
                 if w.get("target") == "node115" and w["start"] < 0x4216874 and 0x42167b0 < w["end"]:
-                    hits.append((f.name, w["id"], w["component"]))
-        self.assertEqual(hits, [("fp-assets.json", "node115-i3912-szi-perp-debug-42167b0", "assets")])
+                    hits.append((f.name, w["id"], w["component"], w["start"], w["end"], w["target_body_sha256"]))
+        # RE-004 #3908 (assets-perp-quantity-fmt.json) registered the same
+        # function under its own id; either packet's row may own it, but only
+        # once, under assets, over this record's complete extent and body.
+        (row,) = self.doc["records"]
+        self.assertEqual(len(hits), 1, hits)
+        name, ident, component, start, end, body = hits[0]
+        self.assertIn((name, ident), {("fp-assets.json", "node115-i3912-szi-perp-debug-42167b0"),
+                                      ("assets-perp-quantity-fmt.json", "node115-perp-quantity-fmt-42167b0")})
+        self.assertEqual((component, start, end), ("assets", row["start"], row["end"]))
+        self.assertEqual(body, hashlib.sha256(self.native(start, end - start)).hexdigest())
 
 
 if __name__ == "__main__":
