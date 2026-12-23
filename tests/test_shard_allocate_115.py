@@ -452,6 +452,45 @@ def test_snapshot_member_fields_exact_qwords():
             alloc.snap_counter) == (0, 0, 0)
 
 
+def test_refill_gate_shortcircuit_and_prelock_field40():
+    # 0x5f11a17: snap_remaining < size jumps straight to grow (0x5f11a30)
+    # without reading +0x888/+0x8a8/+0x8d8/+0x8f8.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 64
+    alloc.gate_a = "unread"
+    alloc.gate_c = "unread"
+    alloc.arena_allocate = lambda *a: 0x8000
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    assert alloc.allocate_shard(shard, 128, logger=None) == 0x8000
+    assert alloc.gate_a == "unread" and alloc.gate_c == "unread"
+    assert shard.cursor == 0x8000 + 128 and shard.remaining == 400 - 128
+
+    # 0x5f11a2a: when gate_a != gate_b, +0x8d8/+0x8f8 are never read.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 512
+    alloc.gate_a, alloc.gate_b = 1, 2
+    alloc.gate_c = "unread"
+    alloc.arena_allocate = lambda *a: 0x8000
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    assert alloc.allocate_shard(shard, 128, logger=None) == 0x8000
+    assert alloc.gate_c == "unread"
+    assert shard.remaining == 512 - 128
+
+    # Grow arm validates field40 before acquiring global_locked / calling arena.
+    alloc = ShardAllocator(field40=True, shards=[])
+    alloc.snap_remaining = 64
+    ran = []
+    alloc.arena_allocate = lambda *a: ran.append(a) or 0x8000
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    try:
+        alloc.allocate_shard(shard, 128, logger=None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bad field40 accepted on grow")
+    assert ran == [] and alloc.calls == [] and alloc.global_locked is False
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
