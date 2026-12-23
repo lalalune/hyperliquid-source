@@ -432,16 +432,49 @@ def read(data, section_list, va, size):
     return offset, data[offset:offset + size]
 
 
+def _require_exact_body(body):
+    if type(body) is not bytes:
+        raise ValueError('instruction body must be exact bytes')
+
+
+def _require_qword(name, value):
+    if type(value) is not int or not 0 <= value < 1 << 64:
+        raise ValueError(f'{name} must be an exact qword')
+
+
 def resolve_e8(body, base, va):
+    _require_exact_body(body)
+    _require_qword('base', base)
+    _require_qword('va', va)
     offset = va - base
+    require(0 <= offset and offset + 5 <= len(body),
+            'E8 instruction is outside the exact body')
+    require(body[offset] == 0xE8,
+            'E8 instruction opcode changed')
     disp = struct.unpack_from('<i', body, offset + 1)[0]
-    return va + 5 + disp
+    target = va + 5 + disp
+    _require_qword('E8 target', target)
+    return target
 
 
 def resolve_slot(body, base, va, length):
+    _require_exact_body(body)
+    _require_qword('base', base)
+    _require_qword('va', va)
+    if type(length) is not int or length != 6:
+        raise ValueError(
+            'slot instruction length must be the exact int 6')
     offset = va - base
+    require(0 <= offset and offset + length <= len(body),
+            'slot instruction is outside the exact body')
+    require(body[offset] == 0xFF,
+            'slot instruction opcode changed')
+    require(body[offset + 1] in (0x15, 0x25),
+            'slot instruction is not a RIP-relative disp32 slot')
     disp = struct.unpack_from('<i', body, offset + length - 4)[0]
-    return va + length + disp
+    target = va + length + disp
+    _require_qword('slot target', target)
+    return target
 
 
 def check_pins(spec, body, start):
