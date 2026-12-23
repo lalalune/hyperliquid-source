@@ -538,6 +538,69 @@ def main():
     check(_mod._bytes(memoryview(b'abcd').cast('H'), 'buffer') == b'abcd',
           'wide-format 1-D memoryview still reads')
 
+    # Stored-slot identity: a deleted slot spelled through a
+    # class attribute (or a str-subclass dict key) is a field
+    # nobody stored, so the exact-typed model must refuse it
+    # instead of parsing/gating/running on the spelling.
+    def _refuses(fn, label):
+        try:
+            fn()
+        except ValueError:
+            check(True, label)
+        else:
+            check(False, label)
+    _result = ProduceResult(value=b"42")
+    del _result.flag
+    ProduceResult.flag = 0
+    try:
+        _refuses(lambda: apply_produce_result(_result),
+                 "class-attr produce flag refused")
+    finally:
+        del ProduceResult.flag
+    _status = Status(OK)
+    del _status.code
+    Status.code = OK
+    try:
+        _refuses(lambda: _status.is_ok(),
+                 "class-attr status code refused in is_ok")
+        _refuses(lambda: status_to_string(_status),
+                 "class-attr status code refused in to_string")
+        _refuses(lambda: caller_gate(_status, Status()),
+                 "class-attr status code refused in gate")
+    finally:
+        del Status.code
+    class _SubStr(str):
+        pass
+    _status2 = Status(OK)
+    del _status2.__dict__["code"]
+    _status2.__dict__[_SubStr("code")] = OK
+    _refuses(lambda: _status2.is_ok(),
+             "str-subclass status code key refused")
+    _ran = []
+    _node = ChainNode(callback=lambda a, b: _ran.append(1))
+    del _node.next
+    ChainNode.next = None
+    try:
+        _refuses(lambda: chain_destroy(_node),
+                 "class-attr chain next refused")
+    finally:
+        del ChainNode.next
+    check(_ran == [], "refused chain ran no callback")
+    class _Boom:
+        def __repr__(self):
+            raise AssertionError("exploding repr")
+    _status3 = Status(NOT_FOUND, 0, b"x")
+    _status3.message = _Boom()
+    _refuses(lambda: repr(_status3),
+             "mutated message repr refused without calling it")
+    check(apply_produce_result(ProduceResult(value=b"42"))[1] == 42,
+          "stored produce result still parses")
+    check(Status(OK).is_ok() and repr(Status(OK)) ==
+          "Status(0, 0, None)", "stored status still reads")
+    _node2 = ChainNode(callback=lambda a, b: _ran.append(2))
+    chain_destroy(_node2)
+    check(_ran == [2], "stored chain still runs")
+
     print("%d checks passed" % CHECKS[0])
 
 
