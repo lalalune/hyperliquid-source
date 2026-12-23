@@ -67,6 +67,17 @@ ALLOCATOR_CALLEE = 0x5963650
 FAILURE_SLOT = 0x64DF498
 FAILURE_ENTRY = 0x141E264
 
+def _pinned(name, expected):
+    # MASK64 is the qword width of capacity, length,
+    # additional and element size: rebound, the
+    # length+additional overflow check fired at a
+    # byte and the doubling lea wrapped at a byte,
+    # spelling another new capacity.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 def _exact(value, name, mask=MASK64):
     # A native field read exactly: bool/float spellings never alias,
     # wide values wrap to the field width.
@@ -113,6 +124,7 @@ def min_capacity(elem_size):
     bytes. Only defined for nonzero sizes: size 0 never reaches
     the table (it takes the failure transfer first)."""
     # r8 is a qword argument: only its low 64 bits reach the table.
+    _pinned('MASK64', 18446744073709551615)
     elem_size = _exact(elem_size, "element size")
     if elem_size == 0:
         # Size 0 never reaches the table: it takes the failure
@@ -141,6 +153,7 @@ def new_capacity(capacity, length, additional, elem_size):
     # (descriptor +0x00, rsi, rdx, r8): read each at 64-bit width
     # before any test, so e.g. an element size of 2**64 is the
     # zero size that takes the failure transfer.
+    _pinned('MASK64', 18446744073709551615)
     capacity = _exact(capacity, "capacity")
     length = _exact(length, "length")
     additional = _exact(additional, "additional")
