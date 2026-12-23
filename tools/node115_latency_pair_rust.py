@@ -30,6 +30,9 @@ class Machine(generic.Machine):
 class Engine:
  def __init__(self,image):self.m=Machine(image);self.m.memory=Memory(image)
  def run(self,lane,s,n):
+  # Only lanes 0/1 exist in the native pair; any other spelling
+  # (2, True, 0.0, 'x') silently aliased onto a real lane.
+  if type(lane) is not int or lane not in (0,1):raise ValueError('lane must be exact int 0 or 1')
   m=self.m;m.regs=[generic.POISON]*16;m.xmm=[generic.POISON|generic.POISON<<64]*16;m.cf=m.zf=m.sf=m.of=m.pf=False
   m.regs[generic.RAX]=s&generic.MASK[8];m.regs[generic.RDX]=n&0xffffffff;m.regs[generic.RSP]=generic.STACK_TOP-0x100;m.regs[generic.RBX]=0x12340000
   start,stop=(0x51c9b26,0x51c9b75) if lane==0 else (0x51c9b9b,0x51c9c06)
@@ -45,6 +48,9 @@ class Engine:
    seen.add(pc);pc=m.step(row)
   raise ValueError('step bound')
 def model(lane,s,n):
+ # Only lanes 0/1 exist in the native pair; any other spelling
+ # (2, True, 0.0, 'x') silently aliased onto a real lane.
+ if type(lane) is not int or lane not in (0,1):raise ValueError('lane must be exact int 0 or 1')
  corrected_s,corrected_n=native.corrected_pair(s,n)
  v=max(0.0,float(corrected_s)+float(corrected_n)/1e9)
  return str(generic.to_bits(v)) if lane==0 else f'{generic.to_bits(min(60.0,v))}\t{generic.to_bits(v)}'
