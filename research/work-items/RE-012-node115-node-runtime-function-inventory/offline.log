@@ -1,14 +1,14 @@
-$ git rev-parse HEAD   (base: main; working tree refreshes inventory.tsv, summary.json, README counts and progress.json after registrations on main)
-d901485bf680c605e160a7f784897afa8590f051
+$ git rev-parse HEAD   (base: main; working tree refreshes inventory.tsv, summary.json, README counts and progress.json after registrations on main, and tags 0x2a98d90 dependency rust-core)
+f171c96cbfa8a357fad2fb58a2482b30a7c922ff
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 690,
-   "bytes": 405807,
-   "compared": 678,
-   "raw_equal": 186,
-   "compared_bytes": 397721
+   "functions": 695,
+   "bytes": 407260,
+   "compared": 693,
+   "raw_equal": 194,
+   "compared_bytes": 401811
   },
   "B own-location": {
    "functions": 41,
@@ -39,48 +39,50 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 119,
-   "bytes": 65165,
+   "functions": 88,
+   "bytes": 55712,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "library only-node-runtime-callers": {
-   "functions": 17,
-   "bytes": 15430,
+   "functions": 12,
+   "bytes": 12071,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "open only-node-runtime-callers": {
-   "functions": 25,
-   "bytes": 64259,
+   "functions": 24,
+   "bytes": 63942,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   }
  },
  "total_function_windows": {
-  "functions": 877,
-  "bytes": 956092,
-  "compared": 678,
-  "raw_equal": 186,
-  "normalized_only": 492,
-  "compared_bytes": 397721
+  "functions": 851,
+  "bytes": 948092,
+  "compared": 693,
+  "raw_equal": 194,
+  "normalized_only": 499,
+  "compared_bytes": 401811
  }
 }
+
 $ python3 checks.py
 closure FDEs 99 {'A': 31, 'B': 67, 'absent': 1}
   closure FDE outside A/B 0x564a680 101 absent  ['node/src/hl_node.rs']
 A windows whose owners.tsv proved owner is not node-runtime 15 842
   13 572 ('component:foundation', 'copy')
   2 270 ('sysroot:core', 'copy')
+
 $ python3 verify.py
 {
- "rows": 919,
+ "rows": 887,
  "counted": {
-  "functions": 877,
-  "bytes": 956092
+  "functions": 851,
+  "bytes": 948092
  },
  "failures": [],
  "failure_count": 0,
