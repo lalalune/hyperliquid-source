@@ -575,6 +575,12 @@ def write_tsv(path, header, rows):
 
 
 def generate(data, out):
+    if not isinstance(out, Path) or not str(out):
+        raise ValueError("generate requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("generate requires an exact out path")
     verify_digest(data)
     image = Image(data)
     windows = verify_windows(image)
@@ -689,10 +695,18 @@ def generate(data, out):
     return summary
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     generate(TARGET.read_bytes(), args.out)
 
 

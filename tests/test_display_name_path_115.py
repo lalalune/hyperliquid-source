@@ -299,5 +299,28 @@ class ExactOffsetControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args, **kwargs)
 
+
+class Surrogate1045Test(unittest.TestCase):
+    def test_refuses_malformed_input_1045(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "generate"):
+            evidence.generate(b'', evidence.Path('\ud800'))
+        with self.assertRaisesRegex(ValueError, "generate"):
+            evidence.generate(b'', '')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            evidence.generate(b'', '\ud800')
+        with self.assertRaisesRegex(ValueError, "main"):
+            evidence.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            evidence.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            evidence.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            evidence.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            evidence.generate(b'', evidence.Path('out'))
 if __name__ == '__main__':
     unittest.main()
