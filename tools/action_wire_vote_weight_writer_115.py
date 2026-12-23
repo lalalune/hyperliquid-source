@@ -809,11 +809,28 @@ def recon_writer(value, cap, length, fail=False, plan=uint_plan, **kw):
     return finish_obs(v, head)
 
 
+
+def _pinned(name, expected):
+    # KEY_CHOICE/KEY_WEIGHT are the record's map keys,
+    # BORROWED/OK_WORD the result-head words and
+    # OUT_BYTES the observed result width: rebound, the
+    # reconstruction spelled another wire record or
+    # result head; deleted, they crashed raw.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 def recon_record(flag, tag, weight, cap, length, fail=False, status=None, names=NAMES,
                  header=lambda f: (((f ^ 1) << 4) | 0x82) & 0xff, choice_key=lambda f: f != 0,
                  weight_key=lambda f: f == 1, strict_tag=False, plan=uint_plan, **kw):
     """The flag is a whole byte: 0 gives a fixarray header, 1 a fixmap with both keys, any other value a header
     byte of (flag ^ 1) << 4 | 0x82 with the choice key but no weight key."""
+    _pinned('KEY_CHOICE', b'choice')
+    _pinned('KEY_WEIGHT', b'weight')
+    _pinned('BORROWED', 0x8000000000000000)
+    _pinned('OK_WORD', 0x8000000000000004)
+    _pinned('OUT_BYTES', 24)
     if not 0 <= flag < 256 or not 0 <= tag < 256 or not 0 <= weight <= MASK:
         raise ValueError('record field outside its range')
     if strict_tag and tag > 2:
@@ -1146,6 +1163,7 @@ def require_start(by_start, va):
 
 
 def build_guard(data):
+    _pinned('SHA115', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
 
