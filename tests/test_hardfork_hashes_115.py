@@ -145,5 +145,18 @@ class HardforkHashesSurrogateRenderTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.render(bad)
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('struct', lambda: packet.call_target(b'\xe8\x00\x00\x00\x00', 0)), ('json', lambda: packet.render({'a': 1})), ('BODY', lambda: packet.bind(b'', [])), ('FIXED', lambda: packet.bind(b'', [])), ('_refuse_surrogate_text', lambda: packet.render({'a': 1}))]
+        for field, call in cases:
+            saved = getattr(packet, field)
+            delattr(packet, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(packet, field, saved)
+
 if __name__ == '__main__':
     unittest.main()
