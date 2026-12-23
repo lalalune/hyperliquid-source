@@ -16,9 +16,10 @@ not inside any node115 window of the registry (shards and `research/byte-windows
 
 ## Method ([route.py](route.py))
 
-- Direct callers: every `E8`/`E9` rel32 in `.text` whose destination is the lead's start, mapped to the
-  owners.tsv.gz row that contains the site. This is a byte scan, not a disassembly, so a match inside another
-  instruction would be a false caller. Data slots: `R_X86_64_RELATIVE` entries of `.rela.dyn` whose addend is
+- Direct callers: every `E8`/`E9` rel32 in `.text` whose destination is the lead's start, and every
+  `FF 15`/`FF 25` (`call`/`jmp qword [rip+d]`) whose `.got` slot holds the lead's address by an
+  `R_X86_64_RELATIVE` entry, each mapped to the owners.tsv.gz row that contains the site. This is a byte scan,
+  not a disassembly, so a match inside another instruction would be a false caller. Data slots: `R_X86_64_RELATIVE` entries of `.rela.dyn` whose addend is
   the lead's start (vtable and function-pointer slots).
 - Route: walk up the callers for at most 4 levels. A caller is terminal when its owners.tsv.gz owner is not
   `sysroot:*`, or when a registry window covering it has a dependency other than rust-std, rust-core or rust-alloc
@@ -28,11 +29,17 @@ not inside any node115 window of the registry (shards and `research/byte-windows
 
 | Route | Functions | Bytes |
 | --- | ---: | ---: |
-| one first-party component (`component:*`, first-party `window:*`) | 83 | 137,146 |
+| one first-party component (`component:*`, first-party `window:*`) | 90 | 147,163 |
 | one vendored crate (`crate:*`, `window:*/vendored-crates`) | 9 | 7,117 |
-| mixed owners | 14 | 25,456 |
-| only std, core or alloc callers within 4 levels | 8 | 7,740 |
-| no direct caller (12 of them have one data slot each) | 13 | 19,350 |
+| mixed owners | 21 | 36,609 |
+| only std, core or alloc callers within 4 levels | 5 | 5,718 |
+| no direct caller | 2 | 202 |
+
+The first version of this packet (commit 389713f1d3) counted rel32 calls only and left 13 leads (19,350 B)
+without a caller; 11 of them are called through `.got` slots. Four of those route to one component
+(`0x1506840`, `0x15880c0`, `0x15a20a0` node-runtime, `0x1547310` foundation); seven have callers in several
+components (`mixed`), which makes them shared helpers rather than one component's code. The two left are `0x474a790` (a vtable method; the vtable is loaded by the anyhow
+function `0x47472b0`) and `0x54a4470` (32 B).
 
 Observations (`route.py --callers` lines in offline.log):
 
@@ -40,7 +47,10 @@ Observations (`route.py --callers` lines in offline.log):
   functions `0x28cd7a0` and `0x538cd30`. They force a `LazyLock` (Once state at `0x64f01d8`) and return
   error codes 0x76, 0x77 or 0x1a2.
 - `0x1717300` (1,232 B) is called from the two alloy-consensus `Signed<TxEip4844>::hash` OnceLock initializers
-  `0x17575a0` and `0x17578a0` (registered vendored windows).
+  `0x17575a0` and `0x17578a0` (registered vendored windows). Four more leads, `0x172e280`, `0x29890a0`, `0x59fb2b0` (1,389 B)
+  and `0x176f5a0` (1,254 B), have the same callee set (two calls to `0x144f4e0`) and are reached only through 77-byte
+  `Once::call_once_force` closures registered as rust-std, so route.py reports them as `sysroot`; by that shape they belong
+  with `0x1717300` to alloy-consensus (inference).
 - `0x2343d20` (1,214 B, small-deps part list, not a std lead in owners.tsv.gz) is called once, from the foundation
   function `0x2cfd240`. It collects 40-byte records from a chain of a slice iterator and a BTreeMap iterator
   (`0x238fbd0`), converts u64 fields to f64 and divides by a power-of-ten table at `0x7cab68`, indexed by a
