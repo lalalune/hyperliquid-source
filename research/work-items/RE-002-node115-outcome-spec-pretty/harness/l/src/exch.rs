@@ -81,7 +81,7 @@ fn table_20() -> votes::MarginTableId { votes::MarginTableId(std::num::NonZeroU3
 #[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct Date(pub std::num::NonZeroI32);
 #[derive(Ser, PartialEq)] pub struct VipFees { pub ntl_cutoff: UsdcNtl, pub rates: FeeRateMap, #[serde(skip_serializing_if = "is_default")] pub staking_keep_frac_for_referrer: f64 }
 #[derive(Ser, PartialEq)] pub struct GossipPriorityParams { pub gm: u64 }
-#[derive(Ser, PartialEq)] pub struct PriorityRateDelayParams { pub d: Duration, pub D: Duration, pub r: f64, #[serde(skip_serializing_if = "is_default")] pub b: Option<Duration>, #[serde(skip_serializing_if = "is_default")] pub a: bool, #[serde(skip_serializing_if = "is_default")] pub A: Option<Duration> }
+#[derive(Ser, PartialEq)] pub struct PriorityRateDelayParams { pub d: Duration, pub D: Duration, pub r: f64, pub b: Option<Duration>, pub a: bool, pub A: Option<Duration> }
 #[derive(Ser, PartialEq)] pub struct GossipPriorityGasAuction { pub a: small::GasAuction, pub cw: Option<NodeIp>, pub pw: Option<NodeIp> }
 #[derive(Ser, PartialEq)] pub struct GossipPriorityGasAuctions(pub Vec<GossipPriorityGasAuction>);
 #[derive(Ser, PartialEq)] pub struct PriorityTracker { #[serde(skip_serializing_if = "is_default")] pub gpa: Option<GossipPriorityGasAuctions>, #[serde(skip_serializing_if = "is_default")] pub gpc: Option<GossipPriorityParams>, #[serde(skip_serializing_if = "is_default")] pub pgp: SeqMap<User, PriorityGasPaid>, #[serde(skip_serializing_if = "is_default")] pub prp: Option<PriorityRateDelayParams>, #[serde(rename = "gp", skip_serializing_if = "is_default")] pub mdb: Wei }

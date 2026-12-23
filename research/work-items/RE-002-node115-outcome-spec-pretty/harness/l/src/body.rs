@@ -167,6 +167,7 @@ impl<P, K: Ord, V: Ord, A: Ord, B: Ord, S> VoteTracker<P, K, V, A, B, S> {
 
 /// Seconds as a float: zero or a positive finite value.
 #[derive(Ser, Clone, Copy, Default, PartialEq)]
+#[serde(transparent)]
 pub struct Duration(f64);
 impl Duration { pub fn new(v: f64) -> Option<Self> { if v.is_finite() && v >= 0.0 { Some(Self(v)) } else { None } } }
 
