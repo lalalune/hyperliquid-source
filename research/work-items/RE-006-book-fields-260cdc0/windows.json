@@ -1,0 +1,45 @@
+{
+ "target": {
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "windows": [
+  {
+   "id": "node115-re006-book-fields-json-260cdc0",
+   "label": "Optional Tif field in pretty JSON (0x260cdc0)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 39898560,
+   "end": 39898843,
+   "target_body_sha256": "497593a0df6dee54f6a6220d3f55acd962e94a21951edae57ec688c9db318d36",
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 FDE, two direct callers and matching Rust STT_FUNC with CFI",
+   "source": {
+    "path": "research/work-items/RE-006-book-fields-260cdc0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "497593a0df6dee54f6a6220d3f55acd962e94a21951edae57ec688c9db318d36"
+   },
+   "evidence": "research/work-items/RE-006-book-fields-260cdc0/README.md",
+   "relocations": null
+  },
+  {
+   "id": "node115-re006-book-fields-json-44f43f0",
+   "label": "BookOrder ID field in pretty JSON (0x44f43f0)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 72303600,
+   "end": 72303793,
+   "target_body_sha256": "f86704b52689976b8c3abe13052adb3eef27936cce8ce68fe30b3b5f0fab71f9",
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 FDE, two direct callers and matching Rust STT_FUNC with CFI",
+   "source": {
+    "path": "research/work-items/RE-006-book-fields-260cdc0/bodies.bin",
+    "encoding": "binary",
+    "offset": 283,
+    "body_sha256": "f86704b52689976b8c3abe13052adb3eef27936cce8ce68fe30b3b5f0fab71f9"
+   },
+   "evidence": "research/work-items/RE-006-book-fields-260cdc0/README.md",
+   "relocations": null
+  }
+ ]
+}

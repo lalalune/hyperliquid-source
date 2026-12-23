@@ -1,0 +1,118 @@
+RE-002 #11389 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{'start_va': '0x1d73fc0', 'end_va': '0x1d740fb', 'size': '315', 'section': '.text', 'fde_va': '0x10ae990', 'cie_va': '0x103d604', 'lsda_va': '0x1c7058', 'unwind_index': '12488'}
+node115-i3929-hse2-1d73fc0 False 8c16934c9bc136984e8790126443210bfa0b93aeb95116b62de4046051c09cee
+{'start_va': '0x5258d10', 'end_va': '0x5258e4b', 'size': '315', 'section': '.text', 'fde_va': '0x1337d5c', 'cie_va': '0x103d604', 'lsda_va': '0x39c188', 'unwind_index': '102803'}
+node115-aw-vote-fee-json-5258d10 True 3dd8a8734b29ebfd9faf6bacfbb755c9fdc97784b68ee90304453fbd5f7f56e4
+{'start_va': '0x28cd7a0', 'end_va': '0x28d8ac4', 'size': '45860', 'section': '.text', 'fde_va': '0x11568b8', 'cie_va': '0x103d604', 'lsda_va': '0x2413d8', 'unwind_index': '32592'}
+caller 0x28d12e1 e8da2c4aff 0x1d73fc0
+research/work-items/RE-002-i3929-harness-same-extent-wave2 23468 f691604c701b38f597d53118341e1411f2052c8a54fea1c22a18324ae5fd018b _ZN10serde_json2de10from_trait17hd8abcfc9618c40c0E
+raw equal 211 / 315 fixed equal 207 / 279
+raw differences [4, 5, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 135, 136, 138, 140, 141, 142, 143, 202, 203, 223, 224, 225, 245, 246, 247, 248, 255, 256, 270, 271, 272, 278, 279, 280, 281, 303, 304, 305, 306, 311, 312, 313, 314] fixed differences [4, 5, 63, 64, 65, 66, 67, 68, 69, 70, 71, 76, 77, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 135, 136, 138, 140, 141, 142, 143, 255, 256]
+research/work-items/RE-005-i3912-vote-fee-json 0 a523810791fccff1676f49c6f59fe541f91bf80e0316569e29c5a9922e5da185 _ZN10serde_json2de10from_trait17h0db83a3aa04c6a5bE
+raw equal 284 / 315 fixed equal 279 / 279
+raw differences [74, 75, 76, 102, 103, 104, 105, 202, 203, 223, 224, 225, 245, 246, 247, 248, 270, 271, 272, 278, 279, 280, 281, 303, 304, 305, 306, 311, 312, 313, 314] fixed differences []
+raw equal 286 / 315 fixed equal 279 / 279
+raw differences [74, 75, 76, 102, 103, 104, 105, 202, 203, 223, 224, 245, 246, 247, 248, 270, 271, 278, 279, 280, 281, 303, 304, 305, 306, 311, 312, 313, 314] fixed differences []
+compiler bytes 534881ec300100004889fb0f10060f104e100f1056200f115424380f114c24280f1144241848c704240000000048c74424080100000048c74424100000000066c744244800804889e6e800000000833b020f848c000000488d7c2468bac80000004889deff1500000000488b442420488b4c24284839c1736a488b54241848f7d848ffc148be002600000100000066900fb67c0aff4883ff20771d480fa3fe731748894c2428488d3c0848ffc748ffc14883ff0175daeb2b48c7442450160000004889e7488d742450e8000000004889430848c70302000000488d7c2468e800000000488b34244885f6740d488b7c240831d2ff15000000004889d84881c4300100005bc34889c3488d7c2468e800000000eb09ff15000000004889c3488b34244885f6740d488b7c240831d2ff15000000004889dfe800000000
+0x1d73fc0 53 push rbx
+0x1d73fc1 4881ec30010000 sub rsp, 0x130
+0x1d73fc8 4889fb mov rbx, rdi
+0x1d73fcb 0f1006 movups xmm0, xmmword ptr [rsi]
+0x1d73fce 0f104e10 movups xmm1, xmmword ptr [rsi + 0x10]
+0x1d73fd2 0f105620 movups xmm2, xmmword ptr [rsi + 0x20]
+0x1d73fd6 0f11542438 movups xmmword ptr [rsp + 0x38], xmm2
+0x1d73fdb 0f114c2428 movups xmmword ptr [rsp + 0x28], xmm1
+0x1d73fe0 0f11442418 movups xmmword ptr [rsp + 0x18], xmm0
+0x1d73fe5 48c7042400000000 mov qword ptr [rsp], 0
+0x1d73fed 48c744240801000000 mov qword ptr [rsp + 8], 1
+0x1d73ff6 48c744241000000000 mov qword ptr [rsp + 0x10], 0
+0x1d73fff 66c74424480080 mov word ptr [rsp + 0x48], 0x8000
+0x1d74006 4889e6 mov rsi, rsp
+0x1d74009 e872dc0c00 call 0x1e41c80
+0x1d7400e 833b02 cmp dword ptr [rbx], 2
+0x1d74011 0f848c000000 je 0x1d740a3
+0x1d74017 488d7c2468 lea rdi, [rsp + 0x68]
+0x1d7401c bac8000000 mov edx, 0xc8
+0x1d74021 4889de mov rsi, rbx
+0x1d74024 ff15deb47604 call qword ptr [rip + 0x476b4de]
+0x1d7402a 488b442420 mov rax, qword ptr [rsp + 0x20]
+0x1d7402f 488b4c2428 mov rcx, qword ptr [rsp + 0x28]
+0x1d74034 4839c1 cmp rcx, rax
+0x1d74037 736a jae 0x1d740a3
+0x1d74039 488b542418 mov rdx, qword ptr [rsp + 0x18]
+0x1d7403e 48f7d8 neg rax
+0x1d74041 48ffc1 inc rcx
+0x1d74044 48be0026000001000000 movabs rsi, 0x100002600
+0x1d7404e 6690 nop
+0x1d74050 0fb67c0aff movzx edi, byte ptr [rdx + rcx - 1]
+0x1d74055 4883ff20 cmp rdi, 0x20
+0x1d74059 771d ja 0x1d74078
+0x1d7405b 480fa3fe bt rsi, rdi
+0x1d7405f 7317 jae 0x1d74078
+0x1d74061 48894c2428 mov qword ptr [rsp + 0x28], rcx
+0x1d74066 488d3c08 lea rdi, [rax + rcx]
+0x1d7406a 48ffc7 inc rdi
+0x1d7406d 48ffc1 inc rcx
+0x1d74070 4883ff01 cmp rdi, 1
+0x1d74074 75da jne 0x1d74050
+0x1d74076 eb2b jmp 0x1d740a3
+0x1d74078 48c744245016000000 mov qword ptr [rsp + 0x50], 0x16
+0x1d74081 4889e7 mov rdi, rsp
+0x1d74084 488d742450 lea rsi, [rsp + 0x50]
+0x1d74089 e892130000 call 0x1d75420
+0x1d7408e 48894308 mov qword ptr [rbx + 8], rax
+0x1d74092 48c70302000000 mov qword ptr [rbx], 2
+0x1d74099 488d7c2468 lea rdi, [rsp + 0x68]
+0x1d7409e e87db30300 call 0x1daf420
+0x1d740a3 488b3424 mov rsi, qword ptr [rsp]
+0x1d740a7 4885f6 test rsi, rsi
+0x1d740aa 740d je 0x1d740b9
+0x1d740ac 488b7c2408 mov rdi, qword ptr [rsp + 8]
+0x1d740b1 31d2 xor edx, edx
+0x1d740b3 ff15e7b37604 call qword ptr [rip + 0x476b3e7]
+0x1d740b9 4889d8 mov rax, rbx
+0x1d740bc 4881c430010000 add rsp, 0x130
+0x1d740c3 5b pop rbx
+0x1d740c4 c3 ret
+0x1d740c5 4889c3 mov rbx, rax
+0x1d740c8 488d7c2468 lea rdi, [rsp + 0x68]
+0x1d740cd e84eb30300 call 0x1daf420
+0x1d740d2 eb09 jmp 0x1d740dd
+0x1d740d4 ff15e6b37604 call qword ptr [rip + 0x476b3e6]
+0x1d740da 4889c3 mov rbx, rax
+0x1d740dd 488b3424 mov rsi, qword ptr [rsp]
+0x1d740e1 4885f6 test rsi, rsi
+0x1d740e4 740d je 0x1d740f3
+0x1d740e6 488b7c2408 mov rdi, qword ptr [rsp + 8]
+0x1d740eb 31d2 xor edx, edx
+0x1d740ed ff15adb37604 call qword ptr [rip + 0x476b3ad]
+0x1d740f3 4889df mov rdi, rbx
+0x1d740f6 e855c96704 call 0x63f0a50
+{'offset': 74, 'width': 4, 'kind': 4, 'addend': -4} 0x1e41c80 0x5268f00
+{'start_va': '0x1e41c80', 'end_va': '0x1e43c95', 'size': '8213', 'section': '.text', 'fde_va': '0x10c1ac0', 'cie_va': '0x103d604', 'lsda_va': '0x1d300c', 'unwind_index': '13937'}
+node115-xcopy-1e41c80 True b5befbe90212f372fae729cc8e68e6377b0253c47e4f512dffd65150f788a9eb
+{'start_va': '0x5268f00', 'end_va': '0x526af15', 'size': '8213', 'section': '.text', 'fde_va': '0x1338c78', 'cie_va': '0x103d604', 'lsda_va': '0x39ce08', 'unwind_index': '102894'}
+node115-aw-vote-fee-json-5268f00 True 15654a2787f109dbaf17ddf996bef037a7454033e146b36783c6032c1810c4b9
+{'offset': 102, 'width': 4, 'kind': 9, 'addend': -4} 0x64df508 0x64df508
+{'offset': 202, 'width': 4, 'kind': 4, 'addend': -4} 0x1d75420 0x5259050
+{'start_va': '0x1d75420', 'end_va': '0x1d75486', 'size': '102', 'section': '.text', 'fde_va': '0x10aec4c', 'cie_va': '0x103d604', 'lsda_va': '0x1c7254', 'unwind_index': '12503'}
+node115-json-reader-error-copies-1d75420 True 3f6b0264b41c1b1a756f43328e0765684097c00aba80a7c5fa2c5c179241bdb5
+{'start_va': '0x5259050', 'end_va': '0x52590b6', 'size': '102', 'section': '.text', 'fde_va': '0x1337dc4', 'cie_va': '0x103d604', 'lsda_va': '0x39c1dc', 'unwind_index': '102805'}
+node115-json-reader-error-copies-5259050 True 8e8062dd5e37b4e27cb0775fc29db9d36f3fd6575c1843c8283cbdfe27e76537
+{'offset': 223, 'width': 4, 'kind': 4, 'addend': -4} 0x1daf420 0x525c120
+{'start_va': '0x1daf420', 'end_va': '0x1daf4f7', 'size': '215', 'section': '.text', 'fde_va': '0x10b84dc', 'cie_va': '0x103d604', 'lsda_va': '0x1ca9cc', 'unwind_index': '13161'}
+node115-xcopy-1daf420 True c6fb1ca597191d86f3c07bb71bd087f6c129fcbe0795376c072fce2735fc7f8b
+{'start_va': '0x525c120', 'end_va': '0x525c1f7', 'size': '215', 'section': '.text', 'fde_va': '0x133842c', 'cie_va': '0x103d604', 'lsda_va': '0x39c404', 'unwind_index': '102843'}
+node115-aw-vote-fee-json-525c120 True 5016767d51c2caa68762de65442016c934617eea7c43491643abfdebb448cf32
+{'offset': 245, 'width': 4, 'kind': 9, 'addend': -4} 0x64df4a0 0x64df4a0
+{'offset': 270, 'width': 4, 'kind': 4, 'addend': -4} 0x1daf420 0x525c120
+{'start_va': '0x1daf420', 'end_va': '0x1daf4f7', 'size': '215', 'section': '.text', 'fde_va': '0x10b84dc', 'cie_va': '0x103d604', 'lsda_va': '0x1ca9cc', 'unwind_index': '13161'}
+node115-xcopy-1daf420 True c6fb1ca597191d86f3c07bb71bd087f6c129fcbe0795376c072fce2735fc7f8b
+{'start_va': '0x525c120', 'end_va': '0x525c1f7', 'size': '215', 'section': '.text', 'fde_va': '0x133842c', 'cie_va': '0x103d604', 'lsda_va': '0x39c404', 'unwind_index': '102843'}
+node115-aw-vote-fee-json-525c120 True 5016767d51c2caa68762de65442016c934617eea7c43491643abfdebb448cf32
+{'offset': 278, 'width': 4, 'kind': 9, 'addend': -4} 0x64df4c0 0x64df4c0
+{'offset': 303, 'width': 4, 'kind': 9, 'addend': -4} 0x64df4a0 0x64df4a0
+{'offset': 311, 'width': 4, 'kind': 4, 'addend': -4} 0x63f0a50 0x63f0a50
+raw equal 283 / 315 fixed equal 278 / 279
+raw differences [0, 74, 75, 76, 102, 103, 104, 105, 202, 203, 223, 224, 225, 245, 246, 247, 248, 270, 271, 272, 278, 279, 280, 281, 303, 304, 305, 306, 311, 312, 313, 314] fixed differences [0]
+rejected entry mutation and 9 individual destination flips

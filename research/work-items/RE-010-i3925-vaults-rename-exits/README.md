@@ -118,10 +118,13 @@ The final comparison has no masks.
 ## Results and limitations
 
 1065 raw-equal bytes in this pair. The validator object equals the
-batch-1 candidate at offset 695 and represents no new interval. No
-registry or gate credit here. The cleanup replay and its tests require
-an empty registry intersection for the rename, and batch 1 is inline
-in the root registry. Both historical packets are preserved.
+batch-1 candidate at offset 695 and represents no new interval. On
+2026-12-22 the rename object was registered as one relocation-qualified
+window, node115-i3925-vaults-rename-366b0d0 (640 bytes, seven fields).
+The cleanup replay now expects that window. Batch 1 keeps the validator.
+A fresh build on another Linux host gave identical objects and placed
+bytes; only the linked image digest and the source FDE positions in
+records.json depend on the host's C runtime objects. No gate changes.
 The map methods remain ABI stubs in this harness. After prediction,
 five separate RE-002 helper windows compare raw-equal at their
 respective destinations (1238 bytes across the two lookups, hash,

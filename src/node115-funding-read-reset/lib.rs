@@ -5,7 +5,7 @@ pub use distribution::{Distribution, FundingTime};
 mod sampling;
 pub use sampling::{AuxiliarySelection, Sampling};
 mod producer;
-pub use producer::{CollectedPremium, SampleInterval};
+pub use producer::{CollectedPremium, FoldError, SampleInterval};
 
 use node115_funding_rate::{Config, rate};
 use std::collections::{BTreeMap, BTreeSet};

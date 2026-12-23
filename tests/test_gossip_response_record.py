@@ -157,6 +157,16 @@ def _load_need():
     return ns
 
 
+class FrozenRecordTests(_ut.TestCase):
+    def test_replay_frozen_integer_modes(self):
+        from gossip_response_record import validate
+        binary = _Path(__file__).resolve().parents[1] / "artifacts/node/115/hl-node"
+        result = validate(binary)
+        self.assertEqual(result["cases"], 35692)
+        self.assertEqual(result["fixtureSHA256"],
+                         "c1c8ae2a3dfc16c6fe46af66e7531b68e6076456dfcc5a77c41717240bc9a291")
+
+
 class NeedExactTests(_ut.TestCase):
     def test_need_exact(self):
         ns = _load_need()

@@ -115,6 +115,9 @@ fn touch<const N: usize>(map: &mut indexmap::IndexMap<Key<N>, u64>, k: &Key<N>) 
 }
 
 fn main() {
+    // Taking the method address keeps the writer available for arbitrary slice lengths.
+    #[cfg(not(fixed_inputs))]
+    black_box(std::hash::DefaultHasher::write as *const ());
     black_box(touch::<16> as *const ());
     black_box(exercise::<Info> as *const ());
     black_box(class_gate_handler::<{ 0x14d8 - 0x7ba }> as *const ());

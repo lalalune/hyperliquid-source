@@ -1,0 +1,179 @@
+diff -ruN a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -6,6 +6,7 @@
+ opt-level = 3
+ overflow-checks = true
+ lto = "thin"
++codegen-units = 12
+ 
+ [patch.crates-io]
+ allocator-api2 = { path = "../../RE-001-node115-alt-indexmap-dupkey-visitors/harness/allocator-api2" }
+diff -ruN a/l/src/exch.rs b/l/src/exch.rs
+--- a/l/src/exch.rs
++++ b/l/src/exch.rs
+@@ -14,7 +14,7 @@
+ #[derive(De, Clone, Copy, PartialEq, Eq, Hash)] pub struct Cloid(pub H128);
+ /// An insertion-ordered map stored as a sequence of pairs; a repeated key is an error.
+ pub struct SeqMap<K, V, S = std::hash::RandomState>(pub IndexMap<K, V, S>);
+-impl<K, V, S: Default> Default for SeqMap<K, V, S> { fn default() -> Self { SeqMap(IndexMap::with_hasher(S::default())) } }
++impl<K, V, S: Default> Default for SeqMap<K, V, S> { fn default() -> Self { SeqMap(IndexMap::default()) } }
+ /// The variant for small integer keys.
+ pub type FastSeqMap<K, V> = SeqMap<K, V, rustc_hash::FxBuildHasher>;
+ impl<'de, K: Deserialize<'de> + Eq + Hash, V: Deserialize<'de>, S: Default + BuildHasher> Deserialize<'de> for SeqMap<K, V, S> {
+@@ -47,7 +47,8 @@
+ #[derive(De)] pub struct SettledOutcomeSpec { pub o: OutcomeSpec, pub f: f64, pub d: String }
+ #[derive(De)] pub struct QuestionSpec { pub N: String, pub D: String, pub u: Outcome, pub o: BTreeSet<Outcome>, #[serde(default)] pub so: BTreeSet<SettledOutcome> }
+ #[derive(De)] pub struct SettledQuestionSpec { pub N: String, pub D: String, pub u: SettledOutcome, pub o: BTreeSet<SettledOutcome> }
+-#[derive(De)] pub struct DeployerState { pub at: Time, pub ndo: u64, pub vnm: String, pub a: bool, #[serde(default)] pub sd: L1Map<OutcomeSubDeployerActionVariant, BTreeSet<User>> }
++#[derive(De)] pub struct DeployerState { pub at: Time, pub ndo: u64, pub vnm: String, pub a: bool, #[serde(default)] pub sd: SubDeployers }
++#[derive(De, Default)] pub struct SubDeployers(pub L1Map<OutcomeSubDeployerActionVariant, BTreeSet<User>>);
+ #[derive(De)] pub struct SubAccountTracker {
+     pub user_to_sub_accounts: SeqMap<User, Vec<records::SubAccount>>,
+     pub sub_account_to_master: SeqMap<User, User>,
+diff -ruN a/l/src/lib.rs b/l/src/lib.rs
+--- a/l/src/lib.rs
++++ b/l/src/lib.rs
+@@ -285,10 +285,10 @@
+ pub mod staking {
+     use super::*;
+     #[derive(De)] pub struct ValidatorState { pub delegations: L1Map<User, Wei>, pub hot_user: User, pub cold_user: User }
+-    #[derive(De)] pub struct EpochState { pub validator_states: L1Map<Validator, ValidatorState>, pub start_time: Time }
++    #[derive(De)] pub struct EpochState { pub validator_states: L1Map<Validator, ValidatorState>, #[serde(default)] pub start_time: Time }
+     #[derive(De)] pub struct Staking {
+         pub epoch_states: L1Map<BridgeEpoch, EpochState>, pub active_epoch: BridgeEpoch, pub cur_epoch_state: EpochState, pub cur_epoch: BridgeEpoch,
+-        #[serde(default = "missing::one_hour")] pub epoch_duration_seconds: std::num::NonZeroU64, #[serde(default)] pub allowed_validators: std::collections::BTreeSet<Validator>,
++        #[serde(default = "missing::hundred_years")] pub epoch_duration_seconds: std::num::NonZeroU64, #[serde(default)] pub allowed_validators: std::collections::BTreeSet<Validator>,
+     }
+ }
+ /// A profile without a commission is read as the whole reward, 10,000 basis points.
+@@ -368,8 +368,9 @@
+     #[serde(default)] pub htm: L1Map<u64, HeightTime>, pub adu: Duration, #[serde(default)] pub h: HardforkHashTracker<H>,
+ }
+ 
+-#[derive(De)] pub struct Standing { pub vas: L1Map<CValidator, Wei>, pub qsf: f64 }
+-#[derive(De)] pub struct EpochVote { pub eti: Time, pub vtr: VoteTracker<HardQuorum, (), (), CValidator, CValidator, ()>, pub qre: bool, pub sta: Standing }
++#[derive(De)] pub struct Stakes(pub L1Map<CValidator, Wei>);
++#[derive(De)] pub struct L1VoteStakes { pub vas: Stakes, pub qsf: f64 }
++#[derive(De)] pub struct ActionTracker { pub eti: Time, pub vtr: VoteTrackerInner<HardQuorum, (), (), CValidator, CValidator, ()>, pub qre: bool, pub sta: L1VoteStakes }
+ 
+ /// Stake a user holds outside any delegation, and how long it stays locked.
+ #[derive(De)] pub struct StakingUserState { pub b: Wei, pub l: Time }
+@@ -380,6 +381,7 @@
+     #[inline(never)] pub fn jail_votes() -> AddressVotes { VoteTracker::new("jail vote tracker", NoopHardQuorumPolicy) }
+     /// 1970-01-01 in chrono's packed year, ordinal and flags.
+     pub fn unix_epoch() -> Time { Time(InnerTime(DateTime { date: std::num::NonZeroI32::new(0xf6401a).unwrap(), secs: 0, nanos: 0 })) }
++    pub fn hundred_years() -> std::num::NonZeroU64 { std::num::NonZeroU64::new(100 * 365 * 24 * 3600).unwrap() }
+     pub fn one_hour() -> std::num::NonZeroU64 { std::num::NonZeroU64::new(3_600).unwrap() }
+     pub fn one_day() -> Duration { Duration(86_400.0) }
+     pub fn ten_seconds() -> Duration { Duration(10.0) }
+@@ -606,7 +608,7 @@
+     use_it::<Vec<NodeIp>>(b);
+     use_it::<HashSignatureTracker<L1Hash>>(b);
+     use_it::<HashSignatureTracker<AbciDigest>>(b);
+-    use_it::<EpochVote>(b);
++    use_it::<ActionTracker>(b);
+     use_it::<TrackersA>(b);
+     use_it::<VoteTrackerInner<NoopHardQuorumPolicy, H160, (), H160, NoVoter, Time>>(b);
+     use_it::<TrackersB>(b);
+@@ -616,6 +618,7 @@
+     contexts::<Duration>(b);
+     walk::<User, Wei>(std::hint::black_box(Default::default()));
+     walk_set::<User>(std::hint::black_box(Default::default()));
++    walk_set::<CValidator>(std::hint::black_box(Default::default()));
+     walk::<Validator, staking::ValidatorState>(std::hint::black_box(Default::default()));
+     use_it::<L1Map<CValidator, CValidatorProfile>>(b);
+     use_it::<L1Map<CSigner, Time>>(b);
+diff -ruN a/l/src/oracle_hip3.rs b/l/src/oracle_hip3.rs
+--- a/l/src/oracle_hip3.rs
++++ b/l/src/oracle_hip3.rs
+@@ -216,15 +216,6 @@
+     pub ntt: L1Map<TemplateId, Template>,
+ }
+ 
+-#[derive(De)]
+-pub struct OutcomeDeployerState {
+-    pub at: Time,
+-    pub ndo: u64,
+-    pub vnm: String,
+-    pub a: bool,
+-    #[serde(default)]
+-    pub sd: L1Map<OutcomeSubDeployerActionVariant, BTreeSet<User>>,
+-}
+ 
+ fn def_50() -> u64 { 50 }
+ fn def_20() -> u64 { 20 }
+@@ -261,7 +252,7 @@
+     #[serde(default)]
+     pub tem: TemplateTracker,
+     #[serde(default)]
+-    pub dts: L1Map<User, OutcomeDeployerState>,
++    pub dts: L1Map<User, exch::DeployerState>,
+     pub utd: BTreeSet<Token>,
+     pub tto: exch::SeqMap<Token, exch::Outcome>,
+     #[serde(default)]
+@@ -301,6 +292,5 @@
+     both::<Template>(b);
+     both::<SettledOutcomeHistory>(b);
+     both::<TemplateTracker>(b);
+-    both::<OutcomeDeployerState>(b);
+     both::<OutcomeTracker>(b);
+ }
+diff -ruN a/l/src/trackers.rs b/l/src/trackers.rs
+--- a/l/src/trackers.rs
++++ b/l/src/trackers.rs
+@@ -197,7 +197,7 @@
+     pub non_circulating_users: BTreeSet<User>,
+     pub deployer_trading_fee_share: records::Decibps,
+     #[serde(default)]
+-    pub frozen_users: BTreeSet<User>,
++    pub frozen_users: Option<BTreeSet<User>>,
+     #[serde(default)]
+     pub annotation: Option<exch::Annotation>,
+ }
+@@ -256,7 +256,6 @@
+ }
+ 
+ fn default_true() -> bool { true }
+-fn default_lockup() -> Duration { Duration::new(345600.0).unwrap() }
+ 
+ #[derive(De)]
+ pub struct Vault {
+@@ -269,7 +268,6 @@
+     pub user_states: L1Map<User, VaultUserState>,
+     pub leader_commission: f64,
+     pub is_closed: bool,
+-    #[serde(default = "default_lockup")]
+     pub lockup_duration: Duration,
+     #[serde(default = "default_true")]
+     pub allow_deposits: bool,
+diff -ruN a/l/src/votes.rs b/l/src/votes.rs
+--- a/l/src/votes.rs
++++ b/l/src/votes.rs
+@@ -77,18 +77,18 @@
+     StandaloneOutcome { side_names: SideNames }, Question, QuestionOutcome { parent: TemplateId } }
+ #[derive(De)] #[serde(rename_all = "camelCase")] pub struct RegisterTokensAndOutcomeArgs { pub quote_token: Un<Token>, pub name_and_description: UnvalidatedOutcomeNameAndDescription, pub side_names: SideNames }
+ #[derive(De)] #[serde(rename_all = "camelCase")] pub struct RegisterTokensAndQuestionArgs { pub quote_token: Un<Token>, pub question_name_and_description: UnvalidatedOutcomeNameAndDescription, pub fallback_name_and_description: UnvalidatedOutcomeNameAndDescription, pub named_outcomes: UnvalidatedVec<UnvalidatedOutcomeNameAndDescription> }
+-#[derive(De, PartialEq, Eq, PartialOrd, Ord)] #[serde(rename_all = "camelCase")] pub struct SettleOutcomeArgs { pub outcome: Un<u64>, pub settle_fraction: Un<String>, pub details: UnvalidatedString, pub name_and_description: UnvalidatedOutcomeNameAndDescription, pub side_names: SideNames }
+-#[derive(De)] #[serde(rename_all = "camelCase")] pub struct SettleQuestionArgs { pub question: Un<u64>, pub outcome_settlements: UnvalidatedSet<SettleOutcomeArgs>, pub name_and_description: UnvalidatedOutcomeNameAndDescription }
+-#[derive(De)] #[serde(rename_all = "camelCase")] pub struct RegisterTemplateArgs { pub id: TemplateId, pub role: UnvalidatedTemplateRole, pub name_and_description: UnvalidatedOutcomeNameAndDescription, pub keyword_to_hint: L1Map<String, KeywordHint> }
++#[derive(De, PartialEq, Eq, PartialOrd, Ord)] #[serde(rename_all = "camelCase")] pub struct SettleOutcomeArgs { pub outcome: Un<super::exch::Outcome>, pub settle_fraction: Un<String>, pub details: UnvalidatedString, pub name_and_description: UnvalidatedOutcomeNameAndDescription, pub side_names: SideNames }
++#[derive(De)] #[serde(rename_all = "camelCase")] pub struct SettleQuestionArgs { pub question: Un<super::exch::Question>, pub outcome_settlements: UnvalidatedSet<SettleOutcomeArgs>, pub name_and_description: UnvalidatedOutcomeNameAndDescription }
++#[derive(De)] #[serde(rename_all = "camelCase")] pub struct RegisterTemplateArgs { pub id: TemplateId, pub role: UnvalidatedTemplateRole, pub name_and_description: UnvalidatedOutcomeNameAndDescription, pub keyword_to_hint: UnvalidatedMap<String, KeywordHint> }
+ #[derive(De)] #[serde(rename_all = "camelCase")] pub struct RegisterTemplateGroupArgs { pub question_template: RegisterTemplateArgs, pub named_outcome_templates: UnvalidatedVec<RegisterTemplateArgs> }
+-#[derive(De)] #[serde(rename_all = "camelCase")] pub struct UnvalidatedTemplateInstance { pub id: TemplateId, pub keyword_to_value: L1Map<String, String>, pub deployer_fee_scale: Un<FpDecimalString> }
+-#[derive(De)] #[serde(rename_all = "camelCase")] pub struct UnvalidatedNamedOutcomeTemplateInstance { pub id: TemplateId, pub keyword_to_value: L1Map<String, String> }
++#[derive(De)] #[serde(rename_all = "camelCase")] pub struct UnvalidatedTemplateInstance { pub id: TemplateId, pub keyword_to_value: UnvalidatedMap<String, String>, pub deployer_fee_scale: Un<FpDecimalString> }
++#[derive(De)] #[serde(rename_all = "camelCase")] pub struct UnvalidatedNamedOutcomeTemplateInstance { pub id: TemplateId, pub keyword_to_value: UnvalidatedMap<String, String> }
+ #[derive(De)] #[serde(rename_all = "camelCase", rename_all_fields = "camelCase")] pub enum OutcomeDeployOperation {
+     RegisterTokensAndStandaloneOutcome(RegisterTokensAndOutcomeArgs), RegisterTokensAndQuestion(RegisterTokensAndQuestionArgs), SettleOutcome(SettleOutcomeArgs), SettleQuestion2(SettleQuestionArgs),
+-    ChangeOutcomeDescription { outcome: Un<u64>, description: UnvalidatedString }, RegisterAndAssociateNamedOutcome { question: Un<u64>, args: RegisterTokensAndOutcomeArgs },
+-    ChangeQuestionDescription { question: Un<u64>, description: UnvalidatedString }, RegisterTemplate(RegisterTemplateArgs), RegisterTemplateGroup(RegisterTemplateGroupArgs),
++    ChangeOutcomeDescription { outcome: Un<super::exch::Outcome>, description: UnvalidatedString }, RegisterAndAssociateNamedOutcome { question: Un<super::exch::Question>, args: RegisterTokensAndOutcomeArgs },
++    ChangeQuestionDescription { question: Un<super::exch::Question>, description: UnvalidatedString }, RegisterTemplate(RegisterTemplateArgs), RegisterTemplateGroup(RegisterTemplateGroupArgs),
+     RegisterStandaloneOutcomeFromTemplate(UnvalidatedTemplateInstance), RegisterQuestionFromTemplate { question_template_instance: UnvalidatedTemplateInstance, named_outcome_template_instances: UnvalidatedVec<UnvalidatedNamedOutcomeTemplateInstance> },
+-    RegisterAndAssociateNamedOutcomeFromTemplate { question: Un<u64>, named_outcome_template_instance: UnvalidatedNamedOutcomeTemplateInstance }, SetSubDeployers(UnvalidatedVec<SetSubDeployerInput>),
++    RegisterAndAssociateNamedOutcomeFromTemplate { question: Un<super::exch::Question>, named_outcome_template_instance: UnvalidatedNamedOutcomeTemplateInstance }, SetSubDeployers(UnvalidatedVec<SetSubDeployerInput>),
+ }
+ #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] #[serde(rename_all = "camelCase")] pub enum OutcomeSubDeployerActionVariant { RegisterAndAssociateNamedOutcomeFromTemplate, RegisterQuestionFromTemplate, RegisterStandaloneOutcomeFromTemplate, SettleOutcome, SettleQuestion }
+ #[derive(De)] pub struct SetSubDeployerInput { pub variant: OutcomeSubDeployerActionVariant, pub user: User, pub allowed: bool }

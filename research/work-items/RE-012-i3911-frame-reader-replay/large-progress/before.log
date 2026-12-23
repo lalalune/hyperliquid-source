@@ -1,0 +1,11 @@
+   Compiling node115-tcp-frame-plan v0.1.0 (src/node115-tcp-frame-plan)
+   Compiling node115-lz4-decode v0.1.0 (src/node115-lz4-decode)
+   Compiling node115-frame-stream v0.1.0 (src/node115-frame-stream)
+error[E0599]: no method named `feed_with_progress` found for struct `FrameReader` in the current scope
+  --> tests/progress.rs:22:29
+   |
+22 |         let result = reader.feed_with_progress(&input, |done, total| {
+   |                      -------^^^^^^^^^^^^^^^^^^ method not found in `FrameReader`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-frame-stream` (test "progress") due to 1 previous error

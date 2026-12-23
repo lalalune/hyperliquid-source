@@ -1,0 +1,10 @@
+$ census.py --write DIR1/t/release/deps
+('foundation', 'rust-alloc') 2 3766
+('foundation', 'rust-core') 1 254
+('foundation', 'vendored-crates') 1 1203
+('staking', '') 1 6117
+windows 5 bytes 11340 {'already registered': 12722}
+$ census.py --verify --rebuild DIR1/t/release/deps
+verified 5 windows 11340 bytes 10619 raw-equal
+$ census.py --verify --rebuild DIR2/t/release/deps   (second, separate build)
+verified 5 windows 11340 bytes 10619 raw-equal

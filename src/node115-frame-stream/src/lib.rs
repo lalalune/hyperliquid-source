@@ -5,7 +5,7 @@
 //! timeout, error payloads and allocator ABI remain outside this interface.
 
 use node115_lz4_decode::{decode, DecodeError};
-use node115_tcp_frame_plan::{admit, decode_header, next_chunk, Plan};
+use node115_tcp_frame_plan::{admit, decode_header, next_chunk, Plan, CHUNK_BYTES};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FrameError {
@@ -82,6 +82,16 @@ impl FrameReader {
     /// Supply bytes without implying EOF. An empty slice is a no-progress event.
     /// Bytes following a complete frame are left unconsumed for the caller.
     pub fn feed(&mut self, input: &[u8]) -> Outcome {
+        self.feed_with_progress(input, |_, _| {})
+    }
+
+    /// Report cumulative completed body bytes and announced body length at
+    /// each native progress print, before starting another read or decoding.
+    pub fn feed_with_progress(
+        &mut self,
+        input: &[u8],
+        mut report: impl FnMut(u64, u64),
+    ) -> Outcome {
         let mut consumed = 0;
         loop {
             match &mut self.state {
@@ -142,6 +152,12 @@ impl FrameReader {
                                 consumed,
                                 status: Status::Pending,
                             };
+                        }
+                        // RPC 0x5ab555d and listener 0x2b79856 compare the
+                        // cumulative count, including a short final read.
+                        let completed = bytes.len() as u64;
+                        if completed >= CHUNK_BYTES {
+                            report(completed, plan.payload_len.into());
                         }
                     } else {
                         let transformed = if plan.decompress_after_read {
