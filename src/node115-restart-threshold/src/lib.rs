@@ -4,6 +4,8 @@
 //! later wait is ready. Provider outputs are explicit; no timer, JSON parser,
 //! formatter, allocator, full scheduler, or enclosing Future is reconstructed.
 use std::task::Poll;
+mod elapsed;
+pub use elapsed::RestartStamp;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Counters {
