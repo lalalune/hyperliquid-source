@@ -358,8 +358,12 @@ fn load_gossip(cmd: &ParsedCommand) -> Result<Option<GossipConfigReloader>, Exit
             report(format!("gossip built-in roots={}", config.root_node_ips.len()));
             Ok(None)
         }
-        // Local runs have no peer connection requirement.
-        Err(err @ NodeError::MissingConfigFln(_)) if non_validator => {
+        // Local runs have no peer connection requirement. Mainnet has no
+        // built-in roots either, but a missing override there is a real
+        // configuration error: only Local may continue without one.
+        Err(err @ NodeError::MissingConfigFln(_))
+            if non_validator && cmd.chain == global_constants::ChainName::Local =>
+        {
             let mode = if dry_run { "dry-run" } else { "offline" };
             eprintln!("{mode}: {err}");
             Ok(None)
