@@ -171,6 +171,21 @@ def rows():
     return net.rows()
 
 
+# Vendored here, no longer locked by the three storage crates, still path-patched by other manifests.
+# 850c6162db and 68ab6f85a1 moved archive-block and checkpoint-hash to cpufeatures 0.3.2
+# (src/node115-l1-block-number-precompile/vendor); src/hl-node and others patch this copy.
+SHARED = frozenset(['cpufeatures-0.3.1'])
+
+
+def patched_elsewhere(label):
+    """True when a first-party manifest outside node115-db patches this vendored copy by path."""
+    needle = 'node115-db/vendor/' + label + '"'
+    for manifest in sorted((ROOT / 'src').glob('*/Cargo.toml')):
+        if manifest.parent != DB and needle in manifest.read_text():
+            return True
+    return False
+
+
 def verify(archives=None):
     table = rows()
     labels = [f"{r['name']}-{r['version']}" for r in table]
@@ -196,8 +211,9 @@ def verify(archives=None):
         if external:
             raise ValueError(f'{crate} lock has external sources: {external}')
         locked |= {f"{p['name']}-{p['version']}" for p in lock}
-    if set(labels) - locked:
-        raise ValueError(f'Vendored packages are not locked: {sorted(set(labels) - locked)}')
+    for label in sorted(set(labels) - locked):
+        if label not in SHARED or not patched_elsewhere(label):
+            raise ValueError(f'Vendored packages are not locked: {sorted(set(labels) - locked)}')
     return len(table), sum(int(r['files']) for r in table)
 
 
