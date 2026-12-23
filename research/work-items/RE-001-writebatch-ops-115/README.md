@@ -96,12 +96,17 @@ cross-checked against the Merge wrapper's merge-operator gate:
    zero-filled string of that size — the timestamp — and
    calls the inner appender with the parts [key Slice,
    timestamp string], so the record key is the key bytes
-   followed by ts_size NUL bytes. PutEntity is the
-   exception: it takes the inner only when the timestamp
-   size is 0, and otherwise returns InvalidArgument
-   "Cannot call this method on column family enabling
-   timestamp"; with no column-family handle (rdx == 0) it
-   returns InvalidArgument "Cannot call this method
+   followed by ts_size NUL bytes. For DeleteRange
+   (`mid_deleterange.txt`, `0x5fc1f2e..0x5fc1f86`), the
+   middle builds two 2-part `SliceParts` — `[begin_key,
+   timestamp]` and `[end_key, timestamp]` — so
+   `inner_deleterange` (`0x5fc1980`) suffixes both
+   `begin_key` and `end_key` with `ts_size` NUL bytes.
+   PutEntity is the exception: it takes the inner only when
+   the timestamp size is 0, and otherwise returns
+   InvalidArgument "Cannot call this method on column family
+   enabling timestamp"; with no column-family handle (rdx ==
+   0) it returns InvalidArgument "Cannot call this method
    without a column family handle".
 4. **Inner** (`inner_<op>.txt`): appends the one record to
    `rep_` (type byte, varint32 CF id when nonzero,

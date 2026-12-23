@@ -17,16 +17,19 @@ batch rep_ string. A record is:
   [type byte][varint32 column-family id, only when cf_id != 0]
   [varint32 key length][key bytes + ts_size NUL bytes]
   [varint32 value length][value bytes]   (Put, Merge, PutEntity only)
+  [varint32 end_key length][end_key bytes + ts_size NUL bytes]   (DeleteRange only)
 
 The key bytes carry a timestamp suffix: when the column
 family's timestamp size is nonzero, the middle builds a
 zero-filled string of that size and the inner appender
-writes the key as key bytes followed by ts_size NUL bytes.
-When the timestamp size is 0, the middle calls the tail
-callee instead, which writes the same record type with the
-plain key. PutEntity never takes a timestamp: its middle
-returns InvalidArgument when the timestamp size is nonzero,
-and its inner is the plain-key path.
+writes the key as key bytes followed by ts_size NUL bytes
+(and for DeleteRange, appends the same ts_size NUL bytes to
+end_key as well, passing two 2-part SliceParts to
+0x5fc1980). When the timestamp size is 0, the middle calls
+the tail callee instead, which writes the same record type
+with the plain key(s). PutEntity never takes a timestamp: its
+middle returns InvalidArgument when the timestamp size is
+nonzero, and its inner is the plain-key path.
 
 Record types (rocksdb ValueType), default-CF / with-CF:
   Put          0x01 / 0x05    Delete       0x00 / 0x04
@@ -281,8 +284,10 @@ class WriteBatch:
         record += put_varint32(len(record_key))
         record += record_key
         if value is not None:
-            record += put_varint32(len(value))
-            record += value
+            record_value = (value + b"\x00" * ts_size
+                            if op == "deleterange" else value)
+            record += put_varint32(len(record_value))
+            record += record_value
         self.rep += record
         self._bump_count()
         self.flags |= flag
