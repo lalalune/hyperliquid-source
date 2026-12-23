@@ -42,3 +42,9 @@ Reproduce
   (`--static` rechecks committed bytes only); `callers.py`; `negatives.py`.
 - Flags: rustc +1.95.0 `--edition=2024 --crate-type=rlib -Copt-level=3 -Coverflow-checks=yes
   -Ccodegen-units=16 -Crelocation-model=pic`; jemalloc global allocator as in probe.rs.
+
+## Registry update (2026-12-22)
+
+The 0x3bcb6c0 row is no longer registered from this packet: while it waited to be pushed,
+node115-foundation-kind-collector-3bcb6c0 (fp-foundation.json) registered the same extent. The comparison above stays as evidence;
+that extent is not credited here, and this packet now registers no window.

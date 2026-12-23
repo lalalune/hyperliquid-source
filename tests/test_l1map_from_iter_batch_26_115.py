@@ -12,6 +12,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
 
 
+# Extents registered by another window while this packet waited to be pushed (see README).
+ALREADY_REGISTERED = {0x3BCBB10, 0x3BCC710}
+
+
 class L1MapFromIterBatch26(unittest.TestCase):
     def test_static_verify(self):
         res = subprocess.run([sys.executable, str(PACKET / "verify.py"), "--static"], cwd=ROOT,
@@ -29,7 +33,8 @@ class L1MapFromIterBatch26(unittest.TestCase):
     def test_registry_rows(self):
         rows = {w["start"]: w for w in byte_progress.load_registry(ROOT)["windows"]
                 if w["id"].startswith("node115-l1map-from-iter-b26-")}
-        recs = json.loads((PACKET / "records.json").read_text())["records"]
+        recs = [r for r in json.loads((PACKET / "records.json").read_text())["records"]
+                if r["start"] not in ALREADY_REGISTERED]
         self.assertEqual(sorted(rows), sorted(r["start"] for r in recs))
         owners = {0x3BCB350: "assets", 0x3BCBB10: "l1-shared", 0x3BCC710: "assets"}
         for r in recs:

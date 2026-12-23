@@ -49,7 +49,7 @@ source edits are all rejected.
 
 ## Registry update (2026-12-22)
 
-The 0x3c6d480..0x3c6d61c row is no longer registered from this packet: while it waited to be pushed,
-node115-map-builder22-3c6d480 (RE-001, issue 3906, foundation-map-builder22.json) registered the same
-extent from its own rebuild. The byte comparison above stays as evidence; registry credit for that
-extent belongs to the other window and is not counted here.
+None of the four rows is registered from this packet any more: while it waited to be pushed,
+node115-map-builder22-3c6d480 (RE-001, issue 3906) and node115-foundation-parallel-map-3c6d620,
+-3c6d7b0 and -3c6d940 (fp-foundation.json) registered the same extents. The byte comparisons above
+stay as evidence; registry credit for those extents belongs to the other windows.

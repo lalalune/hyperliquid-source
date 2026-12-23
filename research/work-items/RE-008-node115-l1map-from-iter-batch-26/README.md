@@ -39,3 +39,9 @@ python3 research/work-items/RE-008-node115-l1map-from-iter-batch-26/verify.py
 python3 research/work-items/RE-008-node115-l1map-from-iter-batch-26/callers.py
 python3 tools/run_tests.py --only tests/test_l1map_from_iter_batch_26_115.py
 ```
+
+## Registry update (2026-12-22)
+
+The 0x3bcbb10 and 0x3bcc710 rows are no longer registered from this packet: while it waited to be pushed,
+node115-foundation-owned-vote-collector-3bcbb10 and node115-foundation-perp-index-rows-3bcc710 (fp-foundation.json) registered the same extent. The comparison above stays as evidence;
+that extent is not credited here, and this packet now registers 1 window (0x3bcb350, 503 B).

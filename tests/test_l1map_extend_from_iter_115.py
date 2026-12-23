@@ -13,7 +13,7 @@ import byte_progress  # noqa: E402
 
 
 # Extents registered by another window while this packet waited to be pushed (see README).
-ALREADY_REGISTERED = {0x3C6D480}
+ALREADY_REGISTERED = {0x3C6D480, 0x3C6D620, 0x3C6D7B0, 0x3C6D940}
 
 
 class L1MapExtendFromIter(unittest.TestCase):
