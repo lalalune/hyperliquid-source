@@ -29,3 +29,13 @@ from the root with Rust 1.95.0 for Linux x86-64. ThinLTO uses 16 units,
 inline threshold 450 and loop rotation header limit two.
 [Records](records.json) show 408/510 raw, 390/390 fixed, 30 placements
 and 510 mutations. No captured code runs.
+
+Registry note (2026-12-23). Other packets registered all six wrappers first, so
+merge 3dea8b6e81 dropped this packet's windows. The owners are
+RE-001-foundation-global-vote-iterator (0x1c5cfb0),
+RE-001-node115-rust-core-p02-drops (0x34abea0, 0x4c325d0) and
+RE-002-node115-vendored-p05-l1map-callees (0x1c57de0, 0x34a74b0, 0x4c2d500).
+verify.py still compares and records every function above. Where another packet
+registers one, it requires that window to have the same extent and to match #115
+outside its relocations, and adds no second window.
+This packet registers none.

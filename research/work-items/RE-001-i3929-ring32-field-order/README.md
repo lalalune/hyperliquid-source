@@ -30,3 +30,10 @@ from the root with Rust 1.95.0 for Linux x86-64. ThinLTO uses 16 units,
 inline threshold 225 and loop rotation header limit two.
 [Records](records.json) show 660/713 raw, 653/653 fixed, 15 placements
 and 713 mutations. No captured code runs.
+
+Registry note (2026-12-23). RE-001-foundation-record-head registered 0x2315db0
+first, so merge 25c56c828f dropped this packet's window for it.
+verify.py still compares and records every function above. Where another packet
+registers one, it requires that window to have the same extent and to match #115
+outside its relocations, and adds no second window.
+This packet registers 0x2301750 and 0x594b380.
