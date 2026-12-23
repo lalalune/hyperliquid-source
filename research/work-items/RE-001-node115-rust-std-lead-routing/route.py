@@ -5,6 +5,7 @@ byte-window registry. Nothing is executed. Writes routes.tsv, or with --check co
 a fresh computation with the committed routes.tsv.
 """
 import argparse, bisect, collections, glob, gzip, hashlib, json, struct, sys
+import numpy as np
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -41,11 +42,26 @@ def scan(data, secs):
             calls[va + i + 5 + rel].append(va + i)
             i = t.find(bytes([op]), i + 1)
     slots = collections.Counter()
+    got = secs['.got']
+    gotslots = collections.defaultdict(list)
     rela = secs['.rela.dyn']
     for j in range(rela[5] // 24):
         r_off, info, add = struct.unpack_from('<QQq', data, rela[4] + 24 * j)
         if info & 0xffffffff == 8:
             slots[add] += 1
+            if got[3] <= r_off < got[3] + got[5]:
+                gotslots[r_off].append(add)
+    b = np.frombuffer(t, dtype=np.uint8).astype(np.int64)
+    disp = b[2:-4] | (b[3:-3] << 8) | (b[4:-2] << 16) | (b[5:-1] << 24)
+    disp = np.where(disp >= 2 ** 31, disp - 2 ** 32, disp)
+    pos = np.arange(len(disp)) + 2
+    dest = va + pos + 4 + disp
+    hit = np.nonzero((dest >= got[3]) & (dest < got[3] + got[5]))[0]
+    for k in hit:
+        p = int(pos[k])
+        if t[p - 2] == 0xFF and t[p - 1] in (0x15, 0x25):
+            for fn in gotslots.get(int(dest[k]), []):
+                calls[fn].append(va + p - 2)
     return calls, slots
 
 
@@ -120,7 +136,7 @@ def compute():
                     nxt += callers(a)
             frontier = nxt
         if not direct:
-            route, basis = 'unresolved', 'no direct rel32 caller' + ('; %d data slots' % slots[x] if slots[x] else '')
+            route, basis = 'unresolved', 'no direct caller' + ('; %d data slots' % slots[x] if slots[x] else '')
         elif len(found) == 1:
             route, basis = next(iter(found)), 'all %d owned callers within depth %d' % (sum(found.values()), DEPTH)
         elif found:
