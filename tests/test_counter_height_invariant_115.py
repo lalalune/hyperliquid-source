@@ -188,5 +188,48 @@ class CounterHeightInvariantRenderCycleTest(unittest.TestCase):
             packet.render({'a': loop})
 
 
+
+class PinnedConstants0515Test(unittest.TestCase):
+    def test_pinned_constants_refused_0515(self):
+        # STEP_A rebound bound another extent as step A,
+        # FIXED mutated in place pinned another byte at
+        # the counter-seed load, CALLS rebound spelled
+        # another box-clone/step target, ASSERT_SLOT
+        # rewritten bound another assert slot, and a
+        # rewritten SHA256 was spelled by bind as the
+        # target digest. The dicts could be mutated in
+        # place and the names rebound or deleted
+        # unchecked.
+        names = ('SHA256', 'BUILD', 'BOX_CLONE', 'WRAPPER_A',
+                 'WRAPPER_B', 'STEP_A', 'STEP_B', 'ASSERT_SLOT',
+                 'FIXED', 'CALLS', 'ASSERT_CALL_B')
+        saved = {name: getattr(packet, name) for name in names}
+        try:
+            for field in names:
+                setattr(packet, field, 0)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, "not the pinned value"):
+                        packet.render({'a': 1})
+                finally:
+                    setattr(packet, field, saved[field])
+            packet.FIXED[0x5a6c0b2] = '90909090'
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, "not the pinned value"):
+                    packet.height_stores(b'', 0, 0)
+            finally:
+                packet.FIXED[0x5a6c0b2] = saved['FIXED'][0x5a6c0b2]
+            del packet.STEP_A
+            with self.assertRaisesRegex(
+                    ValueError, "not the pinned value"):
+                packet.bind(b'', [])
+        finally:
+            for name, value in saved.items():
+                setattr(packet, name, value)
+        self.assertEqual(packet.render({'a': 1}),
+                         b'{\n  "a": 1\n}\n')
+
+
 if __name__ == '__main__':
     unittest.main()
