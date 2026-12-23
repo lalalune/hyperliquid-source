@@ -54,6 +54,34 @@ class TestLeafWriteClass(unittest.TestCase):
                 self.assertNotEqual(normalize(saved),
                                     normalize(current.replace("(%rsi)", "(%rbx)")))
 
+    def test_parse_hex_requires_exact_u64_endpoint(self):
+        spec = importlib.util.spec_from_file_location("leaf_write_verifier", TOOL)
+        verifier = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verifier)
+
+        class LyingStr(str):
+            def strip(self, *args):
+                return "ff"
+
+        class IntSubclass(int):
+            pass
+
+        for bad in (True, False, IntSubclass(16), LyingStr("10"),
+                    -1, 0x10000000000000000, "-10", "10000000000000000"):
+            with self.subTest(bad=repr(bad)):
+                self.assertIsNone(verifier.parse_hex(bad))
+        self.assertEqual(verifier.parse_hex("63efa80"), 0x63EFA80)
+        self.assertEqual(verifier.parse_hex(0), 0)
+        self.assertEqual(verifier.parse_hex("ffffffffffffffff"),
+                         0xFFFFFFFFFFFFFFFF)
+        for node in ({"range": [True, 2]}, {"range": ["-10", "10"]}):
+            out = []
+            verifier.collect(node, out)
+            self.assertEqual(out, [])
+        out = []
+        verifier.collect({"range": ["10", "20"]}, out)
+        self.assertEqual(out, [(0x10, 0x20)])
+
     def test_binary_identity(self):
         self.assertEqual(len(self.data), 105896032)
         self.assertEqual(hashlib.sha256(self.data).hexdigest(),
