@@ -418,5 +418,18 @@ class TestControlBlockRelease5d350c0(unittest.TestCase):
         self.assertFalse(cb2.destroyed)
 
 
+    def test_numeric_non_int_null_spellings_refused_and_dispose_reloads_weak(self):
+        for bad in (False, True, 0.0):
+            with self.assertRaises(ValueError):
+                dispatch("ROT13", 32, Holder(SharedPtr(bad, None)))
+        cb = ControlBlock(use_count=1, weak_count=2)
+        def _dispose():
+            cb.weak_count = 1
+        cb.dispose = _dispose
+        self.assertTrue(cb.release())
+        self.assertEqual(cb.weak_count, 0)
+        self.assertTrue(cb.destroyed)
+
+
 if __name__ == "__main__":
     unittest.main()
