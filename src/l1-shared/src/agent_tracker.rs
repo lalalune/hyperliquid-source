@@ -295,14 +295,18 @@ impl AgentTracker {
     }
 
     fn schedule_removal(&mut self, owner: Address, displaced: Address, now: AgentTimestamp) {
-        let singleton = BTreeSet::from([PendingRemoval {
+        let removal = PendingRemoval {
             agent: displaced,
             remove_at: add_six_seconds(now),
-        }]);
+        };
+        // Insert into the owner's existing set: replacing it would drop
+        // removals scheduled earlier in the grace window, leaving those
+        // displaced agents in `agent_to_user` forever (expire_pending
+        // only removes agents still present in `pending`).
         if let Some((_, existing)) = self.pending.iter_mut().find(|(k, _)| *k == owner) {
-            *existing = singleton;
+            existing.insert(removal);
         } else {
-            self.pending.push((owner, singleton));
+            self.pending.push((owner, BTreeSet::from([removal])));
         }
     }
 
