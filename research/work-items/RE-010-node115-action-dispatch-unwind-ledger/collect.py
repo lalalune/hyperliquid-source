@@ -148,15 +148,25 @@ def compare(packets):
     return ledger
 
 
-def export(ledger):
-    starts = [int(r['start'], 16) for r in csv.DictReader(open(PACKET / 'ledger.tsv'), delimiter='\t')]
+def export(ledger, merge=False, starts=None):
+    """merge (with --packets): keep each committed objects.tsv row unless the fresh ledger has a better one; starts
+    (ledger.py windows()) adds windows registered after the last ledger.tsv refresh."""
+    kept = {}
+    if merge:
+        for r in csv.DictReader(open(PACKET / 'objects.tsv'), delimiter='\t'):
+            kept[int(r['start'], 16)] = [r['start'], r['result'], r['record'], r['symbol'], r['packet']]
+    if starts is None:
+        starts = [int(r['start'], 16) for r in csv.DictReader(open(PACKET / 'ledger.tsv'), delimiter='\t')]
     out = ['start\tresult\trecord\tsymbol\tpacket']
-    for s in starts:
+    for s in sorted(set(starts) | set(kept)):
         cands = ledger.rows.get(s)
-        if not cands:
-            continue
-        rec, (result, h, symbol, _) = min(cands.items(), key=lambda kv: (RANK.get(kv[1][0], 9), kv[1][0], kv[0]))
-        out.append('\t'.join([hex(s), result, rec, symbol, ledger.harnesses[h]['name'].split('/', 2)[-1]]))
+        row = kept.get(s)
+        if cands:
+            rec, (result, h, symbol, _) = min(cands.items(), key=lambda kv: (RANK.get(kv[1][0], 9), kv[1][0], kv[0]))
+            if row is None or RANK.get(result, 9) < RANK.get(row[1], 9):
+                row = [hex(s), result, rec, symbol, ledger.harnesses[h]['name'].split('/', 2)[-1]]
+        if row is not None:
+            out.append('\t'.join(row))
     (PACKET / 'objects.tsv').write_text('\n'.join(out) + '\n')
     print('exported', len(out) - 1, 'action-dispatch windows')
 
@@ -167,11 +177,18 @@ def main():
         return run_one(packet, script, Path(keep), flags)
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--export-only', action='store_true')
+    ap.add_argument('--packets', nargs='+', help='only these packets.txt lines (by packet name); merge into objects.tsv')
     args = ap.parse_args()
     packets = [x for x in (PACKET / 'packets.txt').read_text().splitlines() if x.strip()]
+    starts = None
+    if args.packets:
+        packets = [x for x in packets if x.split()[0] in args.packets]
+        sys.path.insert(0, str(PACKET))
+        import ledger as ledger_mod
+        starts = sorted(ledger_mod.windows())
     if not args.export_only:
         collect(packets)
-    export(compare(packets))
+    export(compare(packets), merge=bool(args.packets), starts=starts)
 
 
 if __name__ == '__main__':
