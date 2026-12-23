@@ -125,5 +125,42 @@ class DeletedModuleFieldTests(unittest.TestCase):
             finally:
                 setattr(graph, field, saved)
 
+
+class PinnedConstants2315Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2315(self):
+        # DIGEST rebound spelled the digest check against
+        # another binary; FOCAL={} scanned for no focal
+        # address and returned {}; EXPECTED={} crashed
+        # build_rows raw with KeyError; FIELDS=() wrote a
+        # schema-less TSV header.
+        binary = graph.TARGET.read_bytes()
+        saved = {name: getattr(graph, name) for name in (
+            'DIGEST', 'FOCAL', 'EXPECTED', 'FIELDS')}
+        try:
+            for field, bad, call in (
+                    ('DIGEST', '0' * 64,
+                     lambda: graph.direct_calls(binary)),
+                    ('FOCAL', {}, lambda: graph.direct_calls(binary)),
+                    ('EXPECTED', {}, lambda: graph.build_rows(binary)),
+                    ('FIELDS', (), lambda: graph.write_outputs(
+                        b'', Path('/tmp')))):
+                setattr(graph, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(graph, field, saved[field])
+        finally:
+            for name, value in saved.items():
+                setattr(graph, name, value)
+        found = graph.direct_calls(binary)
+        self.assertEqual([site for site, _ in found[0x2B817D0]],
+                         [0x20F06D3, 0x20F0A29])
+        rows, summary = graph.build_rows(binary)
+        self.assertEqual(len(rows), 11)
+        self.assertEqual(summary['direct_call_site_counts']
+                         ['action_router'], 5)
+
 if __name__ == "__main__":
     unittest.main()
