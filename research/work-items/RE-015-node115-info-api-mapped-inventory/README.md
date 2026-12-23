@@ -116,7 +116,7 @@ vtable `0x6452f58` and calls `0x2e04bc0` on its unwind path. Slot `+0x28` (`0x2e
 `verify.py` now has a reviewed table `VTABLE_SLOTS` with four FDEs, class `info_api_vtable_slot`: `0x2e04bc0`,
 `0x2e4c860`, `0x2e33360` and `0x2cfe100` (2,296 B). The table fails closed unless each FDE has exactly one
 `R_X86_64_RELATIVE` pointer and that pointer is its named slot. `0x2e4c680` (poll_ready, 16 B) stays out
-because two vtables point at it. The callee-only walk starts from the owned set plus these four FDEs. Their direct callees are all registered already (foundation drop glue, plus info-api `0x2dfc630` and `0x2de0fd0`), so the walk adds no row.
+because two vtables point at it. The registered evm-rpc window `0x2e4c690` corroborates the reading: it is the matching call slot of the evm-rpc route. It loads the future vtable `0x6452f78` and calls that vtable's drop slot `0x2dfcbc0` (evm-rpc), just as `0x2e4c860` calls `0x2e04bc0` (offline.log). The callee-only walk starts from the owned set plus these four FDEs. Their direct callees are all registered already (foundation drop glue, plus info-api `0x2dfc630` and `0x2de0fd0`), so the walk adds no row.
 Scope: 704 owned + 25 callee-only + 4 vtable-slot = **733 FDEs (510,378 B)**. After the table, `vtables.py` reports
 1 unregistered out-of-scope slot target: `0x2e4c680`.
 

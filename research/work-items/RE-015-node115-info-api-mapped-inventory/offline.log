@@ -200,3 +200,7 @@ vtable 0x64513f8 size 40 align 8 0x2df3380=registered:foundation 0x2e4c680=unreg
 
 $ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-23, callee-only walk also starts from the vtable slots)
 PASS: owned=704 FDEs (483706 B, nonpanic=575), elsewhere=86 FDEs (123522 B), registered=622, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected callee_only=25 (24376 B) vtable_slot=4 (2296 B) total_function_windows_for_identity=733 registered_after_snapshot=0 moved_after_snapshot=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py 0x2dfcbc0; caller_walk.py --rip 0x6452f78   (2026-12-23, evm-rpc twin of the route service)
+0x2dfcbc0 evm-rpc callers: [('0x2e4c690', 'call', 'evm-rpc')] ptrs: ['0x79738']
+0x2e4c713 488d05 fde 0x2e4c690 evm-rpc
