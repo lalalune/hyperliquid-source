@@ -55,7 +55,7 @@ print("location", hex(path), im.get(location+8, 16).hex())
 panic = callee(witness(0x3c0fae5, "call"), True)
 
 
-def extract(objpath, symbol):
+def extract(objpath, symbol, once_path):
     data = objpath.read_bytes()
     sects = elf.sections(data)
 
@@ -90,13 +90,13 @@ def extract(objpath, symbol):
             if length == 19:
                 assert text == im.get(path, 19)
             else:
-                assert text.endswith(b"/sync/lazy_lock.rs")
+                assert text == once_path
             print("path", text.decode())
         refs.append((off, info & 0xffffffff, add, label(s), sec["name"], blob(sec)[s[4]:s[4]+(s[5] or 24)]))
     return body, refs
 
 
-def compare(folder, batch, start, stop, resolve):
+def compare(folder, batch, start, stop, resolve, once_path=None):
     doc = json.loads((folder/"windows.json").read_bytes())
     row = doc["windows"][0]
     assert (start, stop) in bounds and (row["start"], row["end"]) == (start, stop)
@@ -110,7 +110,7 @@ def compare(folder, batch, start, stop, resolve):
                 if b".rela.text."+prefix.encode() in p.read_bytes()]
         sym = prefix + obj.read_bytes().split(b".rela.text."+prefix.encode(), 1)[1].split(b"\0")[0].decode()
         print("build", run, elf.sha(obj.read_bytes()), sym)
-        results.append(extract(obj, sym))
+        results.append(extract(obj, sym, once_path))
     assert results[0] == results[1]
     body, refs = results[0]
     assert len(body) == stop-start and elf.sha(body) == row["source"]["body_sha256"]
