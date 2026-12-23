@@ -15,7 +15,7 @@ census.HERE = HERE
 
 
 def attribution(symbol, plan, text):
-    return next(((r['component'], None) for r in plan['records'] if r['symbol'] == symbol), (None, None))
+    return next(((r['component'], r.get('dependency')) for r in plan['records'] if r['symbol'] == symbol), (None, None))
 
 
 census.attribution = attribution

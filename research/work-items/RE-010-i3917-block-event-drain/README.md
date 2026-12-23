@@ -1,4 +1,4 @@
-# RE-010 #3917: block event recorders, five `send` instances, the TWAP and order entries and the end-of-block drain 0x51fd0d0
+# RE-010 #3917: block event recorders, five `send` instances, the TWAP and order entries, four event record drops and the end-of-block drain 0x51fd0d0
 
 Target: Linux x86-64 node #115 `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Static comparison; neither ELF is executed.
@@ -16,7 +16,7 @@ Target: Linux x86-64 node #115 `artifacts/node/115/hl-node`, SHA-256
 | `0x51cee20..0x51cf35c` | 1,340 | 1,262 | 20 | order change; tail-called at 0x51f9fab and 0x51faa2a |
 | `0x51fd0d0..0x51fe96d` | 6,301 | 5,717 | 148 | drain of all eight recorders, called at 0x5488eab |
 
-Eight windows, 13,118 bytes, equal outside relocation fields. They confirm the drain model in `src/bridge/src/finalized_withdrawal.rs`
+Twelve windows, 18,282 bytes, equal outside relocation fields. They confirm the drain model in `src/bridge/src/finalized_withdrawal.rs`
 (`RecordingLedger::end_block`) and the element widths and writers of `RE-012-i3927-block-event-lines`, with these additions.
 
 ## What the functions do
@@ -73,6 +73,22 @@ drain:
 `census.py` runs the operand check of `RE-010-alt-trading-state-json-decoders/census.py`. In addition, `--callees` requires that the callees
 of each function correspond one to one between the harness and the node (`offline.log`). `--verify` rejects a flipped byte.
 Two clean builds agree.
+
+## Event records
+
+| Extent | Bytes | Raw equal | Relocations | Record | Reached from |
+|---|---:|---:|---:|---|---|
+| `0x51affa0..0x51b04b3` | 1,299 | 1,211 | 24 | seven slots, 632-byte matches | 0x51f9c70 +0x4b |
+| `0x51b2500..0x51b2a13` | 1,299 | 1,211 | 24 | seven slots, 648-byte matches | 0x51fa7a0 +0x4b |
+| `0x51b0ea0..0x51b13a3` | 1,283 | 1,195 | 24 | eight slots, 632-byte matches | 0x5192060 |
+| `0x51b3c20..0x51b4123` | 1,283 | 1,197 | 24 | eight slots, 648-byte matches | 0x5192240 |
+
+These are the drop glue of the records a block hands to its recorders: the book journal records of
+[RE-006-i3915-book-event-release](../RE-006-i3915-book-event-release/README.md), compiled in this crate. The layouts, the release order
+and the seven and eight slot forms come from that packet. New here is that its tag 3 payload is the `OrderChange` of the order entry
+(`Pending`, `Done`, `Flush` in declaration order; the glue tests them as 0, 1 and 2) and that this copy has it inlined. The 1,299 and 1,283
+byte pairs differ only in field offsets and the element stride. The jump tables are compared arm by arm. This is compiler output, so it is
+registered as rust-core and adds no first-party credit.
 
 ## Limits
 
