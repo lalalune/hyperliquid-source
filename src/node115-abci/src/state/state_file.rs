@@ -321,17 +321,18 @@ pub struct ExchangeStatusClocks {
 }
 
 impl<'a> StateFile<'a> {
-    /// Read the two clocks from the named Exchange/Locus checkpoint profile.
+    /// Read both clocks from named or positional Exchange and Locus records.
     /// This projects selected values only. A successful projection says nothing
     /// about the validity of unrelated fields or the authenticity of the file.
     pub fn exchange_status_clocks(&self) -> Option<ExchangeStatusClocks> {
         use super::state_scalars::{Cursor, unsigned};
         use super::state_times::decode_time;
 
-        if self.trailing != 0
-            || self.exchange.layout != Layout::Map
-            || self.locus.layout != Layout::Map
-        {
+        // The Exchange array arm at 0x32cd2dd reads the same deadline as
+        // map key 16. Both call the Locus reader for slot 0. Its positional
+        // arm reads Context at 0x332c6ad and the chain at 0x332f373.
+        // Reader::record already enforces the required fields and lengths.
+        if self.trailing != 0 {
             return None;
         }
         // #115 Context reader 0x30d1c60, dispatch table 0x68ac4c.
@@ -379,8 +380,8 @@ impl<'a> StateFile<'a> {
         if input.at != input.bytes.len() {
             return None;
         }
-        // Time stub 0x3d4f3c0 for Context and map arm 0x2fd7f0b for Exchange
-        // both reach the Time reader at 0x2f6fa30. Keep nanoseconds intact.
+        // Context stub 0x3d4f3c0 and Exchange arms 0x2fd7f0b and 0x32cd2dd
+        // reach the Time reader at 0x2f6fa30. Keep nanoseconds intact.
         let clock = |bytes: &[u8]| {
             let (t, used) = decode_time(bytes).ok()?;
             (used == bytes.len()).then_some(ClockWords {
