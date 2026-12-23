@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Whole #115 FDE and whole Rust STT_FUNC, matching placed frame and raw LSDA",
+      "component": "consensus",
+      "dependency": "rust-alloc",
+      "end": 94949179,
+      "evidence": "research/work-items/RE-008-node115-i3926-step2-a/records.json",
+      "id": "node115-re008-watch-arc-5a8cdb0",
+      "label": "Arc::drop_slow for 0x708-byte allocation shared by startup futures and override watcher (layout representative)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-i3926-step2-a/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "5559a25fa17435017f4b78aea33b79aa524d5a1376c94c9f83145bad8340c108",
+        "encoding": "binary",
+        "length": 395,
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-i3926-step2-a/body.bin"
+      },
+      "source_kind": "Rust 1.95.0 alloc monomorphization with opaque registry, observer and writer releases",
+      "start": 94948784,
+      "target": "node115",
+      "target_body_sha256": "df9d6bc16ec87c7b137b1c4b07e0309e05a755f232408455cbb72223ad470b5f"
+    }
+  ]
+}

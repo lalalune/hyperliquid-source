@@ -1,0 +1,88 @@
+Offline RE-008 #3926 worker a
+ef454c50bbe6b43fa98e6cfd9f8f56bbe962335c
+Wed Dec 23 11:51:15 UTC 2026
+3.14.10 Linux x86_64 Capstone 5.0.7 pyelftools 0.33
+GNU ar (GNU Binutils) 2.47
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+python3 -B research/work-items/RE-008-node115-i3926-step2-a/verify.py
+RE-008-node115-i3926-step2-a a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 08e782023b18634e8586235b0457bd5b641c9e5c
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+First observer pad +0x137 changed to +0x132, lost event 3: 124
+Serial build 1
+running 1 test
+test cases::last_owner_and_unwind ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 180 scenarios
+Rejected order mutant, first fixed-byte difference +0x60, Rust 4123 vs 1234
+Rejected alternate tree 849 vs 845, same raw Arc parent
+Serial build 2
+running 1 test
+test cases::last_owner_and_unwind ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 180 scenarios
+Rejected order mutant, first fixed-byte difference +0x60, Rust 4123 vs 1234
+Rejected alternate tree 849 vs 845, same raw Arc parent
+0x5a8cdb0 raw 337 / 395 RELA 17 fixed 327 placed 395 / 395 frame exact True LSDA bytes 52
+0x5a5b1e0 raw 90 / 97 RELA 2 fixed 89 placed 97 / 97 frame exact True LSDA bytes 0
+0x5245460 raw 821 / 845 RELA 6 fixed 821 placed 845 / 845 frame exact False LSDA bytes 16
+Rejected all 1337 low-bit changes, six bad lengths and direct writer bypass
+Two equal builds. Only 0x5a8cdb0 is proposed, as rust-alloc.
+python3 -O -B research/work-items/RE-008-node115-i3926-step2-a/verify.py
+RE-008-node115-i3926-step2-a a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 08e782023b18634e8586235b0457bd5b641c9e5c
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+First observer pad +0x137 changed to +0x132, lost event 3: 124
+Serial build 1
+running 1 test
+test cases::last_owner_and_unwind ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 180 scenarios
+Rejected order mutant, first fixed-byte difference +0x60, Rust 4123 vs 1234
+Rejected alternate tree 849 vs 845, same raw Arc parent
+Serial build 2
+running 1 test
+test cases::last_owner_and_unwind ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 180 scenarios
+Rejected order mutant, first fixed-byte difference +0x60, Rust 4123 vs 1234
+Rejected alternate tree 849 vs 845, same raw Arc parent
+0x5a8cdb0 raw 337 / 395 RELA 17 fixed 327 placed 395 / 395 frame exact True LSDA bytes 52
+0x5a5b1e0 raw 90 / 97 RELA 2 fixed 89 placed 97 / 97 frame exact True LSDA bytes 0
+0x5245460 raw 821 / 845 RELA 6 fixed 821 placed 845 / 845 frame exact False LSDA bytes 16
+Rejected all 1337 low-bit changes, six bad lengths and direct writer bypass
+Two equal builds. Only 0x5a8cdb0 is proposed, as rust-alloc.
+cmp records.json OK
+cmp candidate.json OK
+cmp body.bin OK
+81a60b7f712fc4e530267c09bebd21f07665ab6892154799caf2aee525ade846  research/work-items/RE-008-node115-i3926-step2-a/records.json
+77851d7de5e23ad042791bd82bcbbfcca45be37fae7e30040899a5d6dc3d9a3c  research/work-items/RE-008-node115-i3926-step2-a/candidate.json
+5559a25fa17435017f4b78aea33b79aa524d5a1376c94c9f83145bad8340c108  research/work-items/RE-008-node115-i3926-step2-a/body.bin
+Local overlap and comparator check at ef454c50bbe6b43fa98e6cfd9f8f56bbe962335c
+0x2c8e830 199 node115-re008-channel-drain-2c8e830 research/byte-windows/consensus-channel-exit-branches.json
+0x5245460 845 node115-rsc-5245460 research/byte-windows/dep-rust-core-01.json
+0x2a93cb0 212 node115-optvec168-drop-2a93cb0 research/byte-windows/dep-rust-core-02.json
+0x2c82830 212 node115-optvec168-drop-2c82830 research/byte-windows/dep-rust-core-02.json
+0x2a945a0 188 node115-xcopy-2a945a0 research/byte-windows/exact-copies.json
+0x5a57c90 121 node115-xcopy-5a57c90 research/byte-windows/exact-copies.json
+0x5a5b1e0 97 node115-foundation-drop-layouts-5a5b1e0 research/byte-windows/foundation-p03.json
+0x2a93f30 158 node115-re008-server-links-2a93f30 research/byte-windows/fp-consensus.json
+0x2c82ab0 158 node115-re008-server-links-2c82ab0 research/byte-windows/fp-consensus.json
+0x2ac2bf0 201 node115-re008-startup-future-drop-2ac2bf0 research/byte-windows/fp-consensus.json
+0x2ca66b0 201 node115-re008-startup-future-drop-2ca66b0 research/byte-windows/fp-consensus.json
+0x2aa8300 193 node115-p01-glue-2aa8300 research/byte-windows/fp-node-runtime.json
+0x2c91630 193 node115-p01-glue-2c91630 research/byte-windows/fp-node-runtime.json
+0x5a5ba50 123 node115-fp-transport-forward-capture-5a5ba50 research/byte-windows/fp-transport.json
+1115 shards plus inline, 131628 rows, no overlap with [0x5a8cdb0,0x5a8cf3b)
+tools.byte_progress.compare {'bytes': 395, 'raw_equal_bytes': 337, 'relocation_bytes': 68, 'non_relocation_bytes': 327, 'equal_non_relocation_bytes': 327, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [41, 42, 43, 44, 71, 72, 73, 92, 93, 94, 105, 106, 107, 117, 118, 119, 120, 129, 130, 131, 132, 205, 206, 207, 214, 215, 216, 217, 250, 251, 252, 287, 288, 289, 300, 301, 302, 327, 328, 329, 330, 339, 340, 341, 342, 348, 349, 350, 351, 377, 378, 379, 385, 386, 387, 391, 392, 393], 'non_relocation_difference_offsets': []}
+End local review ef454c50bbe6b43fa98e6cfd9f8f56bbe962335c
