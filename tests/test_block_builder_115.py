@@ -23,6 +23,7 @@ from tools.block_builder_115 import (  # noqa: E402
     trailer_word,
     varint32_len,
 )
+import tools.block_builder_115 as tool0115  # noqa: E402
 
 CHECKS = 0
 
@@ -471,5 +472,46 @@ b_fin.estimate = (1 << 64) - 3  # + num_buckets(0.0)==1 + 2 == 0 mod 2**64 <= 0x
 out_fin = b_fin.finish()
 trailer_fin = struct.unpack("<I", out_fin[-4:])[0]
 eq(trailer_fin, 0x80000001, "finish wraps estimate+count+2 mod 2**64 and appends annex")
+
+# Pinned constants 0115: MASK32=255 truncated the varint32
+# value 256 to 0; MASK64=255 truncated the estimate key size
+# 256 to 0; STRING_MAX=0 refused every append as a length
+# error; HASH_MULT=1 / HASH_SEED=0 spelled another digest.
+_saved_0115 = {name: getattr(tool0115, name) for name in (
+    'MASK32', 'MASK64', 'STRING_MAX', 'HASH_MULT', 'HASH_SEED')}
+try:
+    for _field, _bad, _call in (
+            ('MASK32', 255, lambda: encode_varint32(256)),
+            ('MASK64', 255, lambda: BlockBuilder(
+                16, 0, 0, 0, 1.0).estimate_after_kv(256, 0)),
+            ('STRING_MAX', 0, lambda: BlockBuilder(
+                16, 0, 0, 0, 1.0).add(b'k', b'v')),
+            ('HASH_MULT', 1,
+             lambda: hash32(b'\x01\x02\x03\x04', 7)),
+            ('HASH_SEED', 0,
+             lambda: HashIndexAnnex(1.0, 1).add(b'abc', 0))):
+        setattr(tool0115, _field, _bad)
+        try:
+            _call()
+            check(False, "tampered %s refused 0115" % _field)
+        except ValueError as _exc:
+            check("not the pinned value" in str(_exc),
+                  "tampered %s refused 0115" % _field)
+        finally:
+            setattr(tool0115, _field, _saved_0115[_field])
+finally:
+    for _name, _value in _saved_0115.items():
+        setattr(tool0115, _name, _value)
+eq(encode_varint32(256), b'\x80\x02', "intact varint32 0115")
+eq(BlockBuilder(16, 0, 0, 0, 1.0).estimate_after_kv(256, 0), 271,
+   "intact estimate 0115")
+eq(hash32(b'\x01\x02\x03\x04', 7), 0xA42C3B88, "intact hash 0115")
+_annex_0115 = HashIndexAnnex(1.0, 1)
+_annex_0115.add(b'abc', 0)
+eq(_annex_0115.entries, [(hash32(b'abc', 0x18D), 0)],
+   "intact annex seed 0115")
+_builder_0115 = BlockBuilder(16, 0, 0, 0, 1.0)
+_builder_0115.add(b'k', b'v')
+check(len(_builder_0115.buffer) > 0, "intact append guard 0115")
 
 print("%d checks pass" % CHECKS)
