@@ -117,3 +117,21 @@ $ supplement summary
 ('padding', 'equal') 2 windows 398 bytes
 ('not-built', 'padding') 2 windows 779 bytes
 ('not-in-bulk', 'equal') 3 windows 6751 bytes
+
+$ for the probe packets error-debug, consensus-error-ref-debug, certificate-signers: build.sh, then compare.py --objects <packet> <its work dir>
+== error-debug
+build 0
+{"name": "research/work-items/RE-008-node115-error-debug", "functions": 2080, "bound": 1923, "new_windows": 97, "new_equal": 97, "seconds": 0, "note": ""}
+== consensus-error-ref-debug
+build 0
+{"name": "research/work-items/RE-008-node115-consensus-error-ref-debug", "functions": 2081, "bound": 1923, "new_windows": 1, "new_equal": 1, "seconds": 0, "note": ""}
+== certificate-signers
+build 1
+{"name": "research/work-items/RE-008-node115-certificate-signers", "functions": 364, "bound": 110, "new_windows": 40, "new_equal": 40, "seconds": 0, "note": ""}
+(certificate-signers build.sh: its census.py check stopped with ValueError: anon.0888cc2c42d6e12d3ca023e69f7d1979.3.llvm.5502241175064832215; the objects were already written)
+$ python3 research/work-items/RE-008-node115-consensus-unwind-join/supplement.py  (summary)
+('not-built', 'equal') 35 windows 7126 bytes
+('build-failed', 'equal') 3 windows 215 bytes
+('padding', 'equal') 2 windows 398 bytes
+('not-built', 'padding') 2 windows 779 bytes
+('not-in-bulk', 'equal') 7 windows 17318 bytes

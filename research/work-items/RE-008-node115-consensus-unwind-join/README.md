@@ -49,14 +49,19 @@ relocation fields, then FDE and LSDA compared over its fields) on the 45 harness
 (`RE-008-node115-consensus-arcinner-2c8e830/sync-manifest`: missing path crate `blocking`;
 `RE-008-node115-consensus-identity-batch-4`: reads `node/src/consensus/rpc.rs`, which is not in the repository).
 
+Then three probe packets with their own `build.sh` (`RE-008-node115-error-debug`, `RE-008-node115-consensus-error-ref-debug`,
+`RE-008-node115-certificate-signers`) were built and their objects added with `compare.py --objects`. The certificate-signers
+`build.sh` exits non-zero: its own `census.py` check stops on an LLVM `anon.*.llvm.*` symbol name it does not expect
+(a reproducibility problem of that packet, recorded in offline.log); the objects were written before that check.
+
 | Before | Now | Windows | Bytes |
 | --- | --- | ---: | ---: |
-| `not-built` | `equal` | 26 | 5,035 |
-| `not-in-bulk` | `equal` | 3 | 6,751 |
+| `not-built` | `equal` | 35 | 7,126 |
+| `not-in-bulk` | `equal` | 7 | 17,318 |
 | `build-failed` | `equal` | 3 | 215 |
 | `padding` | `equal` | 2 | 398 |
 | `not-built` | `padding` | 2 | 779 |
 
-With the supplement, 288 of 656 consensus windows (120,864 of 304,009 bytes) have an equal unwind record; 4 (1,487 bytes)
-differ only in end-of-object padding. The 364 others need a compiled object first. The verdicts are only as current as the
+With the supplement, 301 of 656 consensus windows (133,522 of 304,009 bytes) have an equal unwind record; 4 (1,487 bytes)
+differ only in end-of-object padding. The 351 others need a compiled object first. The verdicts are only as current as the
 bulk packet's `compare.py`; supplement.tsv keeps its record digests (first 16 hex digits), not the raw records.
