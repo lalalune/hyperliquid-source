@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["sort_float88", "bin"]
+members = ["sort_float88", "sort_ccc", "bin"]
 
 [workspace.lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ["cfg(companion, values(\"none\", \"few\", \"many\"))"] }

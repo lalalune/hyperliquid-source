@@ -15,10 +15,10 @@ class Float88SortsTest(unittest.TestCase):
         self.assertEqual(census["verify"](doc, blob)["windows"], len(doc["records"]))
         self.assertEqual(census["self_test"](doc, blob), 5)
 
-    def test_six_windows_of_the_family(self):
+    def test_eight_windows_of_the_family(self):
         doc = json.loads((PACKET / "census.json").read_text())
-        self.assertEqual([r["start"] for r in doc["records"]], [0x2ed0380, 0x2ed2e40, 0x2ed9910, 0x2eda1b0, 0x2edb8d0, 0x2ef1b80])
-        self.assertEqual(doc["totals"]["bytes"], 6733)
+        self.assertEqual([r["start"] for r in doc["records"]], [0x2e9d6b0, 0x2e9e490, 0x2ed0380, 0x2ed2e40, 0x2ed9910, 0x2eda1b0, 0x2edb8d0, 0x2ef1b80])
+        self.assertEqual(doc["totals"]["bytes"], 9400)
 
     def test_shard_follows_the_census(self):
         doc = json.loads((PACKET / "census.json").read_text())

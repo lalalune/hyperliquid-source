@@ -18,7 +18,8 @@ NAME = HERE.relative_to(ROOT).as_posix()
 PREFIX = "node115-p05-f88sort"
 SHARD = ROOT / "research/byte-windows/dep-rust-core-p05-float88-sorts.json"
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-TYPES = (("12sort_float883Row", "88-byte rows in descending order of the float bit key at 0x28"),)
+TYPES = (("12sort_float883Row", "88-byte rows in descending order of the float bit key at 0x28"),
+         ("8sort_ccc", "icu_normalizer 1.5.0 CharacterAndClass values by canonical combining class"))
 
 def sha(b): return hashlib.sha256(b).hexdigest()
 
