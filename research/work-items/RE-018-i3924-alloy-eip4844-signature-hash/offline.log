@@ -1,0 +1,36 @@
+$ python3 research/work-items/RE-018-i3924-alloy-eip4844-signature-hash/verify.py --write
+rebuilt: 3 functions equal the committed bodies
+0x1716f60..0x1717195   565 B,  18 relocation fields, 4 unproven: equal outside relocations
+    unproven +0x14 call -> 0x64df900 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$25rlp_encoded_fields_length17hfaec8ac3bd991b00E)
+    unproven +0xd8 call -> 0x64df900 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$25rlp_encoded_fields_length17hfaec8ac3bd991b00E)
+    unproven +0x163 lea -> 0x640cc30 (rebuilt: data)
+    unproven +0x171 call -> 0x64df8f8 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$17rlp_encode_fields17h30fb6e2b2a75fd60E)
+0x2986420..0x2986655   565 B,  18 relocation fields, 4 unproven: equal outside relocations
+    unproven +0x14 call -> 0x64df900 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$25rlp_encoded_fields_length17hfaec8ac3bd991b00E)
+    unproven +0xd8 call -> 0x64df900 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$25rlp_encoded_fields_length17hfaec8ac3bd991b00E)
+    unproven +0x163 lea -> 0x6443500 (rebuilt: data)
+    unproven +0x171 call -> 0x64df8f8 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$17rlp_encode_fields17h30fb6e2b2a75fd60E)
+0x59f9890..0x59f9ac5   565 B,  18 relocation fields, 4 unproven: equal outside relocations
+    unproven +0x14 call -> 0x64df900 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$25rlp_encoded_fields_length17hfaec8ac3bd991b00E)
+    unproven +0xd8 call -> 0x64df900 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$25rlp_encoded_fields_length17hfaec8ac3bd991b00E)
+    unproven +0x163 lea -> 0x64b7ae0 (rebuilt: data)
+    unproven +0x171 call -> 0x64df8f8 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$17rlp_encode_fields17h30fb6e2b2a75fd60E)
+OK: 3 functions, 1695 bytes, 54 relocation fields, 12 destinations with unproven content
+$ python3 research/work-items/RE-018-i3924-alloy-eip4844-signature-hash/verify.py --build
+rebuilt: 3 functions equal the committed bodies
+0x1716f60..0x1717195   565 B,  18 relocation fields, 4 unproven: equal outside relocations
+    unproven +0x14 call -> 0x64df900 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$25rlp_encoded_fields_length17hfaec8ac3bd991b00E)
+    unproven +0xd8 call -> 0x64df900 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$25rlp_encoded_fields_length17hfaec8ac3bd991b00E)
+    unproven +0x163 lea -> 0x640cc30 (rebuilt: data)
+    unproven +0x171 call -> 0x64df8f8 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$17rlp_encode_fields17h30fb6e2b2a75fd60E)
+0x2986420..0x2986655   565 B,  18 relocation fields, 4 unproven: equal outside relocations
+    unproven +0x14 call -> 0x64df900 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$25rlp_encoded_fields_length17hfaec8ac3bd991b00E)
+    unproven +0xd8 call -> 0x64df900 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$25rlp_encoded_fields_length17hfaec8ac3bd991b00E)
+    unproven +0x163 lea -> 0x6443500 (rebuilt: data)
+    unproven +0x171 call -> 0x64df8f8 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$17rlp_encode_fields17h30fb6e2b2a75fd60E)
+0x59f9890..0x59f9ac5   565 B,  18 relocation fields, 4 unproven: equal outside relocations
+    unproven +0x14 call -> 0x64df900 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$25rlp_encoded_fields_length17hfaec8ac3bd991b00E)
+    unproven +0xd8 call -> 0x64df900 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$25rlp_encoded_fields_length17hfaec8ac3bd991b00E)
+    unproven +0x163 lea -> 0x64b7ae0 (rebuilt: data)
+    unproven +0x171 call -> 0x64df8f8 (rebuilt: _ZN123_$LT$alloy_consensus..transaction..eip4844..TxEip4844$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$17rlp_encode_fields17h30fb6e2b2a75fd60E)
+OK: 3 functions, 1695 bytes, 54 relocation fields, 12 destinations with unproven content
