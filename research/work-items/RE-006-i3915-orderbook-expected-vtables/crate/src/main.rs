@@ -254,6 +254,29 @@ pub fn debug_deques(k: usize, d: &Deques) -> &dyn fmt::Debug {
     }
 }
 
+/// Payload of the #115 Option<BookOrderKey> Debug vtables (size 16, align 8: 0x642d9a0, 0x642fd38, 0x6433628):
+/// the slot calls <&BookOrderKey as Debug>::fmt (0x241ec10), which writes the tuple name and one &u64 field.
+#[derive(Debug)]
+pub struct BookOrderKey(pub u64);
+
+/// Payload of the #115 Option<PriorityRate> Debug vtables (size 8, align 4: 0x642d9e0, 0x6433688, ...):
+/// the slot calls <&PriorityRate as Debug>::fmt (0x241ea90).
+#[derive(Debug)]
+pub struct PriorityRate(pub u32);
+
+pub struct Keys {
+    pub key: Option<BookOrderKey>,
+    pub rate: Option<PriorityRate>,
+}
+
+#[inline(never)]
+pub fn debug_keys(k: usize, d: &Keys) -> &dyn fmt::Debug {
+    match k {
+        0 => &d.key,
+        _ => &d.rate,
+    }
+}
+
 fn main() {
     let all: [fn() -> &'static dyn Expected; 29] = [expected_0, expected_1, expected_2, expected_3, expected_4, expected_5, expected_6, expected_7, expected_8, expected_9, expected_10, expected_11, expected_12, expected_13, expected_14, expected_15, expected_16, expected_17, expected_18, expected_19, expected_20, expected_21, expected_22, expected_23, expected_24, expected_25, expected_26, expected_27, expected_28];
     for f in all {
@@ -287,6 +310,10 @@ fn main() {
     };
     for k in 0..2 {
         println!("{:?}", std::hint::black_box(debug_deques)(std::hint::black_box(k), &deques));
+    }
+    let keys = Keys { key: std::hint::black_box(Some(BookOrderKey(7))), rate: std::hint::black_box(Some(PriorityRate(3))) };
+    for k in 0..2 {
+        println!("{:?}", std::hint::black_box(debug_keys)(std::hint::black_box(k), &keys));
     }
 }
 
