@@ -324,6 +324,31 @@ def main():
     assert tree_find(build([b"banana"]), b"banana") != 0x1008
     count += 1
 
+
+    # The header itself is never a node: registering one at the
+    # header address (or rooting/child-linking the walk there)
+    # must refuse instead of returning the header as a hit.
+    header_tree = Tree(header=0x1000)
+    for bad in (lambda: header_tree.add(0x1000, Node(b"banana")),
+                lambda: Tree(header=0x1000, root=0x1000)):
+        try:
+            bad()
+        except ValueError:
+            count += 1
+        else:
+            raise AssertionError("header-address node accepted")
+    forged_header = build([b"banana"])
+    forged_header.nodes[forged_header.header] = Node(b"banana")
+    forged_header.root = forged_header.header
+    try:
+        tree_find(forged_header, b"banana")
+    except ValueError:
+        count += 1
+    else:
+        raise AssertionError("walk returned the tree header as a hit")
+    assert tree_find(build([b"banana"]), b"banana") != 0x1000
+    count += 1
+
     print("%d checks pass" % count)
 
 
