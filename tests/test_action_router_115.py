@@ -231,5 +231,19 @@ class Surrogate0945Test(unittest.TestCase):
             ar.main(['--help'])
         self.assertEqual(_help.exception.code, 0)
         self.assertEqual(ar.valid_tags()[:2], [0, 1])
+
+
+class NowNanosecondDomainControls(unittest.TestCase):
+    def test_model_refuses_out_of_range_nanoseconds(self):
+        # accepts() already rejects these; model() must not fabricate
+        # a trace for them (1e9 aliases the untimed sentinel).
+        for nows in (((1, 1000000000), (2, 0)),
+                     ((1, -1), (2, 0)),
+                     ((1, 0), (2, 2000000000))):
+            self.assertFalse(ar.accepts(0x86, nows))
+            with self.assertRaisesRegex(ValueError, "nanoseconds"):
+                ar.model(0x86, 1, nows, ar.PTRS[0])
+        self.assertEqual(ar.model(0x86, 1, ar.NOWS[0], ar.PTRS[0])[0][-1][0],
+                         'record')
 if __name__ == '__main__':
     unittest.main()
