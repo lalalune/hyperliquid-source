@@ -1,0 +1,11 @@
+Rejected 16 damaged Rust object inputs
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds agree
+0x2c68bb0 0x2c68e80 raw 693 outside 692 fields 7 FDE 0xd86678 CFI surplus 0
+0x243c970 0x243ca3f raw 203 outside 203 fields 1 FDE 0xd0f7bc CFI surplus 0
+0x2c94f00 0x2c9524a raw 788 outside 778 fields 16 FDE 0x119281c CFI surplus 0
+0x2c96c90 0x2c96d61 raw 189 outside 189 fields 5 FDE 0x1192be0 CFI surplus 0
+0x2ca2460 0x2ca2542 raw 210 outside 210 fields 4 FDE 0x1194d88 CFI surplus 0
+bodies.bin e6ee199997e64a7d5cbd7c922bdebd71d183e12dc44c3e1cbf72788752fa98c0
+records.json 1caeecff33a7a8bc1fbbc6950a3ab16c6efd142c72393c8f98b705b1978b00cd
+225 cells placed, 2204 byte changes and 33 shifted destinations rejected
+Ascending order has four extra caller CFI nops. Uniform flags fail at caller or both helpers.
