@@ -72,6 +72,7 @@ dependencies = [
  "p19_g5",
  "p19_g7",
  "p19_g8",
+ "p19_g9",
  "tikv-jemallocator",
 ]
 
@@ -297,6 +298,16 @@ dependencies = [
 
 [[package]]
 name = "p19_g8"
+version = "0.0.0"
+dependencies = [
+ "p19_lib",
+ "rmp",
+ "rmp-serde",
+ "serde",
+]
+
+[[package]]
+name = "p19_g9"
 version = "0.0.0"
 dependencies = [
  "p19_lib",
