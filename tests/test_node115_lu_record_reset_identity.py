@@ -518,8 +518,14 @@ class IdentityTests(unittest.TestCase):
                 with self.assertRaises((TypeError, ValueError)):
                     ins.read_at(*bad)
             # main() takes no argv, exactly as the original
-            # (its runpy prior-corpus harness passes its own).
-            self.assertEqual(ins.main(), 1)
+            # (its runpy prior-corpus harness passes its own), and
+            # fails closed when the image cannot be read.
+            saved = ins.BIN
+            ins.BIN = PACKET / "missing-image"
+            try:
+                self.assertEqual(ins.main(), 1)
+            finally:
+                ins.BIN = saved
 
     def test_tables_identity(self):
         ins._validate_tables()
