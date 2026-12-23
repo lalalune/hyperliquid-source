@@ -76,6 +76,17 @@ pub enum PFieldKind {
     /// visits `0x4513ff0` and `0x4514670`). Child 1 of the map's branch is
     /// then the branch of two of the option, which takes every value.
     MapBytesOptionBytes,
+    /// 0x44ebe70 and 0x472ec60. The ordinal goes into child zero as LE64.
+    Tag3,
+    Tag4,
+    /// 0x45144f0 uses byte 3 for the absent case.
+    OptionTag3,
+    /// 0x4718ad0. The first dword selects two words or no words.
+    TaggedPair,
+    /// 0x47151c0. Only tag 3 carries a second word.
+    WordChoice,
+    /// 0x45145f0. A nonzero first word selects both words in reverse order.
+    OptionalReversePair,
     /// A descriptor whose visitor is not mapped.
     Unmapped,
 }
@@ -86,12 +97,15 @@ impl PFieldKind {
     /// [`Self::Unmapped`].
     pub const fn width(self) -> Option<usize> {
         match self {
-            Self::U8 => Some(1),
+            Self::U8 | Self::Tag3 | Self::Tag4 => Some(1),
+            Self::WordChoice | Self::OptionalReversePair => Some(16),
+            Self::TaggedPair => Some(24),
             Self::U64 | Self::Raw8 => Some(8),
             Self::Raw4 | Self::Tagged4 => Some(4),
             Self::Address => Some(20),
             Self::Bytes
             | Self::OptionU8
+            | Self::OptionTag3
             | Self::OptionU64
             | Self::OptionRaw8
             | Self::OptionRaw4
@@ -105,7 +119,9 @@ impl PFieldKind {
     /// Size of the field in P (its descriptor's size); `None` if unmapped.
     pub const fn size(self) -> Option<usize> {
         match self {
-            Self::U8 | Self::OptionU8 => Some(1),
+            Self::U8 | Self::OptionU8 | Self::Tag3 | Self::Tag4 | Self::OptionTag3 => Some(1),
+            Self::WordChoice | Self::OptionalReversePair => Some(16),
+            Self::TaggedPair => Some(24),
             Self::U64 | Self::Raw8 | Self::OptionRaw8 | Self::OptionRaw4 => Some(8),
             Self::Raw4 | Self::Tagged4 => Some(4),
             Self::Address => Some(20),
@@ -120,6 +136,7 @@ impl PFieldKind {
     pub const fn payload(self) -> Option<PFieldKind> {
         match self {
             Self::OptionU8 => Some(Self::U8),
+            Self::OptionTag3 => Some(Self::Tag3),
             Self::OptionU64 => Some(Self::U64),
             Self::OptionRaw8 => Some(Self::Raw8),
             Self::OptionRaw4 => Some(Self::Raw4),
@@ -133,6 +150,7 @@ impl PFieldKind {
     pub const fn none_payload(self) -> Option<&'static [u8]> {
         match self {
             Self::OptionU8 => Some(&[2]),
+            Self::OptionTag3 => Some(&[3]),
             Self::OptionRaw8 => Some(&[0; 8]),
             _ => None,
         }
@@ -154,8 +172,9 @@ impl PFieldKind {
 
 use PFieldKind::{
     Address as A, Bytes as S, MapBytes as M, MapBytesOptionBytes as MO, OptionBytes as OS,
-    OptionRaw4 as OR4, OptionRaw8 as OR8, OptionU8 as OU8, OptionU64 as OU64, Raw4 as R4,
-    Raw8 as R8, Tagged4 as T4, U8, U64, Unmapped as X,
+    OptionRaw4 as OR4, OptionRaw8 as OR8, OptionTag3, OptionU8 as OU8, OptionU64 as OU64,
+    OptionalReversePair, Raw4 as R4, Raw8 as R8, Tag3, Tag4, Tagged4 as T4, TaggedPair, U8, U64,
+    Unmapped as X, WordChoice,
 };
 
 /// First child and field kinds of each variant, in the order the variant's
@@ -220,7 +239,7 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x47, &[U8, R8]),
     (0x49, &[A, U8]),
     (0x4b, &[U8]),
-    (0x4c, &[X]),
+    (0x4c, &[U8]),
     (0x4d, &[U64]),
     (0x4e, &[U64]),
     (0x4f, &[U64, U8]),
@@ -234,7 +253,7 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x5e, &[U8]),
     (0x5f, &[X]),
     (0x60, &[X]),
-    (0x61, &[X, U64, U8]),
+    (0x61, &[U8, U64, U8]),
     (0x64, &[U8]),
     (0x65, &[U8]),
     (0x66, &[X]),
@@ -242,9 +261,9 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x68, &[X]),
     (0x69, &[U8]),
     (0x6a, &[]),
-    (0x6a, &[X, OS, OS, OU64]),
+    (0x6a, &[OptionTag3, OS, OS, OU64]),
     (0x6e, &[S]),
-    (0x6f, &[X]),
+    (0x6f, &[Tag3]),
     (0x70, &[U8]),
     (0x71, &[X]),
     (0x72, &[S]),
@@ -255,24 +274,24 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x79, &[OU64, OU64, OU64, OU64, OU64, OU64, OU64, OU8]),
     (0x81, &[U8]),
     (0x82, &[X]),
-    (0x83, &[X, S, S]),
+    (0x83, &[Tag4, S, S]),
     (0x86, &[X]),
     (0x87, &[S]),
     (0x88, &[OS, OS]),
     (0x8a, &[S]),
     (0x8b, &[S]),
-    (0x8c, &[X]),
+    (0x8c, &[TaggedPair]),
     (0x8d, &[MO]),
     (0x8e, &[OS]),
     (0x8f, &[MO]),
     (0x90, &[U8]),
-    (0x91, &[X]),
+    (0x91, &[WordChoice]),
     (0x92, &[U64, U8]),
-    (0x94, &[X]),
+    (0x94, &[WordChoice]),
     (0x95, &[OU64]),
     (0x96, &[R8]),
     (0x97, &[MO]),
-    (0x98, &[X]),
+    (0x98, &[OptionalReversePair]),
     (0x99, &[U8]),
     (0x9a, &[U8]),
     (0x9b, &[]),
@@ -335,7 +354,17 @@ fn check_width(kind: PFieldKind, bytes: &[u8]) -> Result<(), Mismatch> {
             expected,
             got: bytes.len(),
         }),
-        _ => Ok(()),
+        _ => match kind {
+            Tag3 if bytes[0] > 2 => Err(Mismatch::Shape),
+            Tag4 if bytes[0] > 3 => Err(Mismatch::Shape),
+            TaggedPair if u32::from_le_bytes(bytes[..4].try_into().unwrap()) > 1 => {
+                Err(Mismatch::Shape)
+            }
+            WordChoice if u64::from_le_bytes(bytes[..8].try_into().unwrap()) > 3 => {
+                Err(Mismatch::Shape)
+            }
+            _ => Ok(()),
+        },
     }
 }
 
@@ -371,6 +400,37 @@ impl From<Vec<u8>> for PField {
 /// `child`.
 fn put_value(node: &mut Node, child: usize, kind: PFieldKind, bytes: &[u8]) {
     match kind {
+        Tag3 | Tag4 => {
+            node.sub(child, 1)
+                .put(0, &u64::from(bytes[0]).to_le_bytes());
+        }
+        TaggedPair => {
+            let pair = node.sub(child, 3);
+            // The other four bytes of the first word are padding.
+            let tag = u32::from_le_bytes(bytes[..4].try_into().unwrap());
+            if tag == 1 {
+                pair.put(0, &bytes[8..16]);
+                pair.put(1, &bytes[16..]);
+            }
+            pair.put(2, &u64::from(tag).to_le_bytes());
+        }
+        WordChoice => {
+            let choice = node.sub(child, 2);
+            if bytes[..8] == 3u64.to_le_bytes() {
+                choice.put(0, &bytes[8..]);
+            }
+            choice.put(1, &bytes[..8]);
+        }
+        OptionalReversePair => {
+            let option = node.sub(child, 2);
+            let present = bytes[..8] != [0; 8];
+            if present {
+                let pair = option.sub(0, 2);
+                pair.put(0, &bytes[8..]);
+                pair.put(1, &bytes[..8]);
+            }
+            option.put(1, &u64::from(present).to_le_bytes());
+        }
         PFieldKind::Tagged4 => {
             let tagged = node.sub(child, 2);
             tagged.put(0, bytes);

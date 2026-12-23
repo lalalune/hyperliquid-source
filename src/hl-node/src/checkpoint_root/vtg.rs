@@ -32,6 +32,7 @@ fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> 
     Some(match kind {
         Bytes | OptionBytes => text_value(reader, b, kind == OptionBytes)?,
         OptionU8 => PField::Optional((b[0] != 2).then(|| b.to_vec())),
+        OptionTag3 => PField::Optional((b[0] != 3).then(|| b.to_vec())),
         OptionRaw8 => PField::Optional((qword(b) != 0).then(|| b.to_vec())),
         OptionU64 | OptionRaw4 => {
             let start = if kind == OptionRaw4 { 4 } else { 8 };
@@ -70,6 +71,9 @@ fn p_value(reader: &mut Reader<'_>, b: &[u8]) -> Option<VtgP> {
         0x34 => &[24, 8],
         0x40 => &[8, 32, 40],
         0x41..=0x44 | 0x60 => &[8, 32],
+        0x48 => &[16, 8, 17],
+        0x50 => &[72, 24, 48, 8],
+        0x5d => &[56, 8, 32],
         0x5a => &[8, 24, 40, 56, 72, 88, 104, 120],
         _ if kinds.is_empty() => &[],
         _ if kinds.len() == 1 => &[8],
