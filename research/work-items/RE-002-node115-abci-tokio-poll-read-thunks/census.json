@@ -1,0 +1,160 @@
+{
+ "schema_version": 1,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "source_build": {
+  "label": "hh",
+  "harness": "research/work-items/RE-002-i3929-http-h2-hyper-tls-census/harness",
+  "tokio_versions": [
+   "1.53.1"
+  ]
+ },
+ "selection": "That packet only scanned the lower half of .text and its destinations had to be registered before it ran.\nIts own windows (excluded from the registry reader it exports) count as occupied here.\nThis census admits an unregistered 5-byte .text FDE (either half of .text) when:\n  1. its bytes are e9 rel32 and the destination is the exact start of a registered node115 window whose\n     label names a mangled tokio Harness<T, S>::poll (for raw::poll) or Harness<T, S>::try_read_output\n     (for raw::try_read_output) symbol;\n  2. exactly one R_X86_64_RELATIVE relocation points at the thunk, at the vtable slot of that raw name\n     (poll 0, try_read_output 3) of a tokio task Vtable with RELATIVE pointers in slots 0..6 and none in\n     slots 7..9 (same check as the earlier packet).\nThe source body is the compiled raw::<name> thunk committed by the earlier packet (its bodies.bin,\nrustc 1.95.0 ThinLTO, tokio 1.53.1): e9 00 00 00 00 with one R_X86_64_PLT32 to Harness<T,S>::<name>.\nOnly the opcode byte is raw-equal; the displacement is the relocation field.",
+ "window_prefix": "node115-abci-trt3-",
+ "window_count": 4,
+ "relocation_qualified_windows": 4,
+ "total_bytes": 20,
+ "raw_equal_bytes": 4,
+ "stats": {
+  "unregistered_5b_jmp": 21,
+  "rejected_destination_not_harness_poll_or_try_read_output": 16,
+  "accepted_try_read_output": 2,
+  "accepted_poll": 2,
+  "rejected_destination_unregistered": 1
+ },
+ "records": [
+  {
+   "id": "node115-abci-trt3-15e2680",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "crate": "tokio",
+   "start": 22947456,
+   "end": 22947461,
+   "bytes": 5,
+   "raw_name": "try_read_output",
+   "source_symbol": "_ZN5tokio7runtime4task3raw15try_read_output17h0095ba38203a727fE",
+   "source_callee_symbol": "_ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$15try_read_output17h77a087fdb5f449d7E",
+   "source_path": "research/work-items/RE-002-i3929-tokio-raw-vtable-thunks/bodies.bin",
+   "source_offset": 0,
+   "destination": 21450320,
+   "destination_window": "node115-i3929-p01tc-1474e50",
+   "vtable": 104867072,
+   "vtable_slot": 3,
+   "raw_equal": false,
+   "raw_equal_bytes": 1,
+   "relocation_qualified": true,
+   "equal_non_relocation_bytes": 1,
+   "target_body_sha256": "50633b4c1bc7ca2ab110a468cce413341dd544f966b7b241fab416a9c9476d7e",
+   "source_body_sha256": "e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449",
+   "relocations": [
+    {
+     "offset": 1,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "id": "node115-abci-trt3-15e2790",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "crate": "tokio",
+   "start": 22947728,
+   "end": 22947733,
+   "bytes": 5,
+   "raw_name": "try_read_output",
+   "source_symbol": "_ZN5tokio7runtime4task3raw15try_read_output17h0095ba38203a727fE",
+   "source_callee_symbol": "_ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$15try_read_output17h77a087fdb5f449d7E",
+   "source_path": "research/work-items/RE-002-i3929-tokio-raw-vtable-thunks/bodies.bin",
+   "source_offset": 0,
+   "destination": 21450320,
+   "destination_window": "node115-i3929-p01tc-1474e50",
+   "vtable": 104866512,
+   "vtable_slot": 3,
+   "raw_equal": false,
+   "raw_equal_bytes": 1,
+   "relocation_qualified": true,
+   "equal_non_relocation_bytes": 1,
+   "target_body_sha256": "c8bf63f2975d8fe455fded5def22fad54e7cd6011d1ebf07554ac5cc7807ea57",
+   "source_body_sha256": "e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449",
+   "relocations": [
+    {
+     "offset": 1,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "id": "node115-abci-trt3-15e33a0",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "crate": "tokio",
+   "start": 22950816,
+   "end": 22950821,
+   "bytes": 5,
+   "raw_name": "poll",
+   "source_symbol": "_ZN5tokio7runtime4task3raw4poll17h03f6e334b2699186E",
+   "source_callee_symbol": "_ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$4poll17h2bd18179415bd7f6E",
+   "source_path": "research/work-items/RE-002-i3929-tokio-raw-vtable-thunks/bodies.bin",
+   "source_offset": 0,
+   "destination": 21491568,
+   "destination_window": "node115-i3929-p01tc-147ef70",
+   "vtable": 104867072,
+   "vtable_slot": 0,
+   "raw_equal": false,
+   "raw_equal_bytes": 1,
+   "relocation_qualified": true,
+   "equal_non_relocation_bytes": 1,
+   "target_body_sha256": "c267394a3a3d771118a5df4f9aa1efc50f3ac4bd9db6fc33d7e7b6270e9b793c",
+   "source_body_sha256": "e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449",
+   "relocations": [
+    {
+     "offset": 1,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "id": "node115-abci-trt3-15e34b0",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "crate": "tokio",
+   "start": 22951088,
+   "end": 22951093,
+   "bytes": 5,
+   "raw_name": "poll",
+   "source_symbol": "_ZN5tokio7runtime4task3raw4poll17h03f6e334b2699186E",
+   "source_callee_symbol": "_ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$4poll17h2bd18179415bd7f6E",
+   "source_path": "research/work-items/RE-002-i3929-tokio-raw-vtable-thunks/bodies.bin",
+   "source_offset": 0,
+   "destination": 21494640,
+   "destination_window": "node115-i3929-p01tc-147fb70",
+   "vtable": 104866512,
+   "vtable_slot": 0,
+   "raw_equal": false,
+   "raw_equal_bytes": 1,
+   "relocation_qualified": true,
+   "equal_non_relocation_bytes": 1,
+   "target_body_sha256": "2d88ffc96e565fbca5e07203f03787dde5a2b32d319f5acea3adec1ce5369657",
+   "source_body_sha256": "e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449",
+   "relocations": [
+    {
+     "offset": 1,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}

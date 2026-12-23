@@ -520,6 +520,16 @@ class ExactTypeControls(unittest.TestCase):
         self.assertEqual(fcd.truncate_to_i64(3.7), 3)
         self.assertEqual(fcd.double_to_u64(5.0), 5)
         self.assertEqual(fcd.sample([1, 2, 3, 4], 2), [1, 3])
+        self.assertEqual(fcd.signed(0x7f, 8), 127)
+        self.assertEqual(fcd.signed(1, 1), -1)
+        self.assertEqual(fcd.signed(fcd.U64, 64), -1)
+        self.assertEqual(fcd.u64_to_double(0), 0.0)
+        self.assertEqual(fcd.u64_to_double(fcd.U64), float(fcd.U64))
+        for fn, args in ((fcd.signed, (0x100, 8)), (fcd.signed, (-1, 8)),
+                         (fcd.signed, (1, 0)), (fcd.signed, (1, 65)),
+                         (fcd.u64_to_double, (-1,)), (fcd.u64_to_double, (1 << 64,))):
+            with self.assertRaisesRegex(ValueError, 'width'):
+                fn(*args)
         for fn, args, kw in ((fcd.uleb, (Blob(b'\x01'), 0), {}),
                          (fcd.uleb, (b'\x01', Va(0)), {}),
                          (fcd.signed, (Va(0xff), 8), {}),

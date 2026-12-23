@@ -1,0 +1,14 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 -B research/work-items/RE-008-node115-frame-optional-rows-drop/verify.py
+0x4f34aa0 148 bytes, 124 raw, 6 edges
+0x57e44e0 148 bytes, 130 raw, 6 edges
+PASS 2 windows, 296 B

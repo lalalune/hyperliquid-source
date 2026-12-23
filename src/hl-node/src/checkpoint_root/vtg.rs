@@ -1,7 +1,7 @@
 //! Slot 32. Only variants with a complete descriptor projection in
 //! RE-009-node115-vtg-p-variants are accepted. A failed map, field or
 //! candidate invalidates the entire capture.
-use super::signature_trackers::Reader;
+use super::signature_trackers::{Collection, Reader};
 use node115_abci::abci_hash::{
     ReductionRow,
     vtg_tracker::{
@@ -40,12 +40,12 @@ fn field(reader: &mut Reader<'_>, kind: PFieldKind, b: &[u8]) -> Option<PField> 
         MapBytes | MapBytesOptionBytes => {
             let mut values = Vec::new();
             let mut seen = BTreeSet::new();
-            for entry in reader.records(b, 48)? {
-                let key = reader.vector(entry, 1)?;
+            for (name, item) in Collection::Names.rows(reader, b)? {
+                let key = reader.vector(name, 1)?;
                 if !seen.insert(key) {
                     return None;
                 }
-                let value = text_value(reader, &entry[24..], kind == MapBytesOptionBytes)?;
+                let value = text_value(reader, item, kind == MapBytesOptionBytes)?;
                 values.push((PField::Value(key.to_vec()), value));
             }
             PField::Map(values)
@@ -88,7 +88,12 @@ fn p_value(reader: &mut Reader<'_>, b: &[u8]) -> Option<VtgP> {
 fn set<const N: usize>(reader: &mut Reader<'_>, b: &[u8]) -> Option<Vec<[u8; N]>> {
     let mut result = Vec::new();
     let mut seen = BTreeSet::new();
-    for r in reader.records(b, N)? {
+    let layout = match N {
+        32 => Collection::Hashes,
+        20 => Collection::Addresses,
+        _ => return None,
+    };
+    for (r, _) in layout.rows(reader, b)? {
         let key: [u8; N] = r.try_into().ok()?;
         if !seen.insert(key) {
             return None;
@@ -102,7 +107,7 @@ fn read(reader: &mut Reader<'_>, b: &[u8]) -> Option<VtgTrackerRootInput> {
     let name = reader.vector(b, 1)?;
     std::str::from_utf8(name).ok()?;
     let mut records = Vec::new();
-    for r in reader.records(&b[24..], 0x110)? {
+    for (_, r) in Collection::VtgRecords.rows(reader, &b[24..])? {
         // The option check at 0x532e645 is only a dword. The
         // subsequent P dispatch reads the entire first qword.
         let candidate = if r[..4] == 0x86u32.to_le_bytes() {
@@ -111,10 +116,10 @@ fn read(reader: &mut Reader<'_>, b: &[u8]) -> Option<VtgTrackerRootInput> {
             Some(p_value(reader, &r[..0xf0])?)
         };
         let mut entries = Vec::new();
-        for entry in reader.records(&r[0xf0..], 0x130)? {
-            let key = p_value(reader, &entry[..0xf0])?;
-            let first = set(reader, &entry[0xf0..])?;
-            let second = set(reader, &entry[0x110..])?;
+        for (entry, values) in Collection::VtgEntries.rows(reader, &r[0xf0..])? {
+            let key = p_value(reader, entry)?;
+            let first = set(reader, values)?;
+            let second = set(reader, &values[0x20..])?;
             entries.push((key, VtgEntryValue { first, second }));
         }
         records.push(VtgRecord { candidate, entries });

@@ -88,4 +88,16 @@ pub fn keep() {
         trees!([u8; 20] => L1Map<Key, Value>);
     }
     trees!([u8; 20] => Pair<L1Map<[u8; 20], [u64; 2]>, [u64; 3]>);
+    #[cfg(feature = "rows")]
+    {
+        // Two more users of the inner tree iterator keep IntoIter::dying_next out of line (node 0x3911880).
+        black_box(call::tree_rows::<u64, [u32; 19]> as *const ());
+        black_box(call::tree_pop::<u64, [u32; 19]> as *const ());
+        trees!(u64 => L1Map<u64, [u32; 19]>);
+        // The same for a 32-byte inner row, and a 20-byte key whose value is (Option<Vec<[u64; 2]>>, [u64; 2]).
+        black_box(call::tree_rows::<u64, [u32; 5]> as *const ());
+        black_box(call::tree_pop::<u64, [u32; 5]> as *const ());
+        trees!(u64 => L1Map<u64, [u32; 5]>);
+        trees!([u8; 20] => Pair<Option<Vec<[u64; 2]>>, [u64; 2]>);
+    }
 }

@@ -30,3 +30,13 @@ pub fn io_users(e: std::io::Error, f: std::io::Error) {
     drop_r(&mut ManuallyDrop::new(Some(f)));
 }
 
+
+/// 0x1537f70: the IntoIter drop guard of a BTreeMap with 1-byte keys and Box<dyn Trait> values (stand-in K = u8).
+#[inline(never)]
+pub fn btree_dyn(m: std::collections::BTreeMap<u8, Box<dyn std::any::Any + Send>>) -> usize {
+    let mut it = m.into_iter();
+    let n = std::hint::black_box(it.next()).is_some() as usize;
+    drop(it);
+    n
+}
+

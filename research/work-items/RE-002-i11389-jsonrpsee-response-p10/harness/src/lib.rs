@@ -97,7 +97,9 @@ pub mod sc {
     #[derive(Clone, serde::Serialize)] pub struct Blk2 { pub hash: String, pub miner: String, pub number: u64, pub tag: Option<String>, pub pad: [u64; 6] }
     use super::*;
     macro_rules! resp { ($($f:ident: $t:ty),*) => { $(pub fn $f(id: Id<'static>, v: $t, max: usize) -> MethodResponse { MethodResponse::response(id, ResponsePayload::success(v), max) })* } }
-    resp!(c_o64: Option<OC64<117>>, c_o128: Option<OC128<65>>, c_vo128: Option<Vec<OC128<65>>>, c_blk2: Blk2, c_vo64: Option<Vec<OC64<117>>>, c_vblk2: Vec<Blk2>, c_w128: W128);
+    resp!(c_o64: Option<OC64<117>>, c_o128: Option<OC128<65>>, c_vo128: Option<Vec<OC128<65>>>, c_blk2: Blk2, c_vo64: Option<Vec<OC64<117>>>, c_vblk2: Vec<Blk2>, c_w128: W128, c_b256: alloy_primitives::B256, c_cba: CBA);
+    #[derive(Clone)] pub struct CBA { pub h: std::borrow::Cow<'static, alloy_primitives::B256> }
+    impl Serialize for CBA { fn serialize<Z: Serializer>(&self, s: Z) -> Result<Z::Ok, Z::Error> { use serde::ser::SerializeMap; let f: fn(&mut Z::SerializeMap, &str, &std::borrow::Cow<'static, alloy_primitives::B256>) -> Result<(), Z::Error> = <Z::SerializeMap as SerializeMap>::serialize_entry::<str, std::borrow::Cow<'static, alloy_primitives::B256>>; let mut m = s.serialize_map(Some(1))?; std::hint::black_box(f)(&mut m, "h", &self.h)?; m.end() } }
     #[derive(Clone)] pub struct W128 { pub v: Vec<OC128<65>> }
     impl Serialize for W128 { fn serialize<'q, Z: Serializer>(&'q self, s: Z) -> Result<Z::Ok, Z::Error> { let f: fn(Z, &'q Vec<OC128<65>>) -> Result<Z::Ok, Z::Error> = <Z as Serializer>::collect_seq::<&'q Vec<OC128<65>>>; std::hint::black_box(f)(s, &self.v) } }
 }

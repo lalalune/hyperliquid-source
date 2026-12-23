@@ -217,3 +217,96 @@ $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
 
 $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
 check ok 767 rows; 230 mutated-record controls rejected; {"-:no-compiled-binding": 61, "-:not-a-compared-complete-fde-window": 23, "bulk:equal": 454, "bulk:padding": 4, "bulk-open:not-built": 76, "bulk-open:other-build": 2, "this-packet:equal": 115, "this-packet:padding": 1, "variants:equal": 31}
+
+=== second pass 2026-12-23T01:52:29Z, checkout e2d6621f9133c1cc03c491c58ed00af1ce162688
+$ git worktree add --detach $TMPDIR/wt HEAD; python3 research/work-items/RE-002-i11364-staking-unwind-115/capture/capture.py $TMPDIR/wt   (first run, builds.json before the build.sh path fix)
+{"name": "capture:RE-008-i3928-active-signer-filter-115", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 2, "note": "exit 1; 0 objects"}
+{"name": "capture:RE-008-i3928-current-stakes-115", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 3, "note": "exit 1; 0 objects"}
+{"name": "capture:RE-008-i3928-staking-batch-gate-115", "functions": 24, "bound": 8, "new_windows": 1, "new_equal": 0, "seconds": 1, "note": "exit 0; 18 objects"}
+{"name": "capture:RE-008-i3928-staking-owner-lookup-115", "functions": 53, "bound": 8, "new_windows": 1, "new_equal": 0, "seconds": 1, "note": "exit 0; 47 objects"}
+{"name": "capture:RE-008-i3928-staking-profile-signer-115", "functions": 51, "bound": 9, "new_windows": 5, "new_equal": 1, "seconds": 1, "note": "exit 0; 43 objects"}
+{"name": "capture:RE-008-i3928-staking-proposal", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 20, "note": "exit 1; 0 objects"}
+{"name": "capture:RE-008-i3928-staking-rmp-low", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 19, "note": "exit 1; 0 objects"}
+{"name": "capture:RE-008-i3928-staking-rows-rmp", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 25, "note": "exit 1; 0 objects"}
+{"name": "capture:RE-008-i3928-staking-signer-lookup-115", "functions": 55, "bound": 17, "new_windows": 1, "new_equal": 0, "seconds": 1, "note": "exit 0; 35 objects"}
+{"name": "capture:RE-008-i3928-staking-user-state-115", "functions": 54, "bound": 9, "new_windows": 3, "new_equal": 3, "seconds": 1, "note": "exit 0; 18 objects"}
+{"name": "capture:RE-008-i3928-staking-user-times", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 22, "note": "exit 1; 0 objects"}
+{"name": "capture:RE-008-i3928-staking-validator-owned-115", "functions": 72, "bound": 22, "new_windows": 3, "new_equal": 0, "seconds": 2, "note": "exit 0; 9 objects"}
+{"name": "capture:RE-008-i3928-staking-validator-rmp", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 22, "note": "exit 1; 0 objects"}
+{"name": "capture:RE-001-i3928-core-logic-wave1", "functions": 7825, "bound": 5873, "new_windows": 17, "new_equal": 17, "seconds": 56, "note": "exit 0; 455 objects"}
+{"name": "capture:RE-001-i3928-core-logic-wave3", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1; 0 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-12", "functions": 7138, "bound": 4985, "new_windows": 3, "new_equal": 2, "seconds": 58, "note": "exit 0; 435 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-14", "functions": 8416, "bound": 6705, "new_windows": 34, "new_equal": 25, "seconds": 62, "note": "exit 0; 525 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-15", "functions": 6549, "bound": 4405, "new_windows": 2, "new_equal": 2, "seconds": 59, "note": "exit 0; 415 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-16", "functions": 7214, "bound": 6186, "new_windows": 2, "new_equal": 2, "seconds": 61, "note": "exit 0; 525 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-18", "functions": 8173, "bound": 6801, "new_windows": 34, "new_equal": 34, "seconds": 79, "note": "exit 0; 560 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-19", "functions": 5632, "bound": 4725, "new_windows": 23, "new_equal": 23, "seconds": 44, "note": "exit 0; 363 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-20", "functions": 7580, "bound": 6562, "new_windows": 2, "new_equal": 5, "seconds": 69, "note": "exit 0; 448 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-21", "functions": 6047, "bound": 5060, "new_windows": 1, "new_equal": 0, "seconds": 59, "note": "exit 0; 408 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-22", "functions": 8228, "bound": 6909, "new_windows": 34, "new_equal": 33, "seconds": 64, "note": "exit 0; 384 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-23", "functions": 5217, "bound": 4505, "new_windows": 2, "new_equal": 2, "seconds": 41, "note": "exit 0; 296 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-24", "functions": 6239, "bound": 5449, "new_windows": 15, "new_equal": 3, "seconds": 44, "note": "exit 0; 390 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-25", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 9, "note": "exit 0; 0 objects"}
+{"name": "capture:RE-008-staking-token-delegate", "functions": 36, "bound": 21, "new_windows": 2, "new_equal": 0, "seconds": 6, "note": "exit 1; 12 objects"}
+{"name": "capture:RE-008-staking-current-collector-3daca10", "functions": 2020, "bound": 1698, "new_windows": 15, "new_equal": 22, "seconds": 16, "note": "exit 0; 140 objects"}
+{"name": "capture:RE-008-staking-drain-collect-3d70460", "functions": 8398, "bound": 6279, "new_windows": 19, "new_equal": 19, "seconds": 46, "note": "exit 1; 507 objects"}
+{"name": "capture:RE-008-staking-expiry-collector-3d6e9d0", "functions": 1924, "bound": 1654, "new_windows": 9, "new_equal": 9, "seconds": 14, "note": "exit 0; 92 objects"}
+{"name": "capture:RE-008-staking-guard-3c377b0", "functions": 942, "bound": 678, "new_windows": 5, "new_equal": 5, "seconds": 8, "note": "exit 0; 46 objects"}
+{"name": "capture:RE-008-staking-jail-weights-3d6f520", "functions": 2339, "bound": 2111, "new_windows": 35, "new_equal": 32, "seconds": 19, "note": "exit 1; 168 objects"}
+{"name": "capture:RE-008-staking-jailed-history-420bba0", "functions": 392, "bound": 110, "new_windows": 6, "new_equal": 6, "seconds": 3, "note": "exit 0; 72 objects"}
+{"name": "capture:RE-008-staking-owner-minima-3d70a50", "functions": 2241, "bound": 1819, "new_windows": 4, "new_equal": 3, "seconds": 19, "note": "exit 1; 180 objects"}
+{"name": "capture:RE-008-staking-restore-3c374e0", "functions": 2560, "bound": 2121, "new_windows": 22, "new_equal": 6, "seconds": 23, "note": "exit 0; 168 objects"}
+{"name": "capture:RE-008-staking-restore-collect-3d6eee0", "functions": 1386, "bound": 1073, "new_windows": 1, "new_equal": 0, "seconds": 12, "note": "exit 0; 117 objects"}
+{"name": "capture:RE-008-staking-restore-filter-4230920", "functions": 54, "bound": 24, "new_windows": 1, "new_equal": 1, "seconds": 2, "note": "exit 0; 26 objects"}
+{"name": "capture:RE-008-staking-signer-rows-3dbfff0", "functions": 2510, "bound": 2122, "new_windows": 12, "new_equal": 12, "seconds": 20, "note": "exit 0; 189 objects"}
+{"name": "capture:RE-008-staking-unit-expiry-37c0a80", "functions": 1944, "bound": 1647, "new_windows": 4, "new_equal": 3, "seconds": 15, "note": "exit 0; 136 objects"}
+{"name": "capture:RE-008-staking-vote-expiry-4230410", "functions": 1425, "bound": 1070, "new_windows": 0, "new_equal": 0, "seconds": 12, "note": "exit 0; 129 objects"}
+{"name": "capture:RE-008-staking-profile-signers-3dc9ec0", "functions": 1545, "bound": 1265, "new_windows": 0, "new_equal": 5, "seconds": 13, "note": "exit 0; 114 objects"}
+{"name": "capture:RE-008-staking-json-state", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 1, "note": "exit 1; 0 objects"}
+{"name": "capture:RE-002-node115-vendored-p16-json-readers", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1; 0 objects"}
+{"name": "capture:RE-008-alt-serializer-abi", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 4, "note": "exit 0; 0 objects"}
+{"name": "capture:RE-001-node115-residual-staking-proposal", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 101; 0 objects"}
+{"name": "capture:RE-001-node115-staking-epoch-default", "functions": 27949, "bound": 11833, "new_windows": 373, "new_equal": 370, "seconds": 61, "note": "exit 0; 343 objects"}
+{"name": "capture:RE-008-staking-cstaking-bytes", "functions": 29814, "bound": 25495, "new_windows": 605, "new_equal": 603, "seconds": 149, "note": "exit 0; 70 objects"}
+{"name": "capture:RE-008-staking-cstaking-drop", "functions": 29721, "bound": 24660, "new_windows": 222, "new_equal": 215, "seconds": 146, "note": "exit 0; 70 objects"}
+{"name": "capture:RE-008-staking-delegations-bytes", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1; 0 objects"}
+{"name": "capture:RE-008-staking-epoch-bytes", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1; 0 objects"}
+{"name": "capture:RE-008-staking-retired-json-3c39420", "functions": 918, "bound": 710, "new_windows": 13, "new_equal": 13, "seconds": 52, "note": "exit 0; 278 objects"}
+{"name": "capture:RE-008-staking-state-json-3c38550", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 71, "note": "exit 1; 0 objects"}
+{"name": "capture:RE-008-staking-proposal-bin-480c840", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1; 0 objects"}
+{"name": "capture:RE-008-staking-vote-map-bytes", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 30, "note": "exit 0; exit 0; 0 objects"}
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/capture/capture.py $TMPDIR/wt   (rerun of the packets that gave 0 objects, build.sh output under work/)
+{"name": "capture:RE-008-i3928-active-signer-filter-115 (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 2, "note": "exit 1: ValueError: packet drift; 0 objects"}
+{"name": "capture:RE-008-i3928-current-stakes-115 (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 3, "note": "exit 1: ValueError: packet drift; 0 objects"}
+{"name": "capture:RE-008-i3928-staking-proposal (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 21, "note": "exit 1: ValueError: records.json drift; 0 objects"}
+{"name": "capture:RE-008-i3928-staking-rmp-low (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 16, "note": "exit 1: ValueError: records.json drift; 0 objects"}
+{"name": "capture:RE-008-i3928-staking-rows-rmp (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 21, "note": "exit 1: ValueError: records.json drift; 0 objects"}
+{"name": "capture:RE-008-i3928-staking-user-times (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 18, "note": "exit 1: ValueError: records.json drift; 0 objects"}
+{"name": "capture:RE-008-i3928-staking-validator-rmp (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 20, "note": "exit 1: ValueError: missing callee; 0 objects"}
+{"name": "capture:RE-001-i3928-core-logic-wave3 (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1; 0 objects"}
+{"name": "capture:RE-008-node115-staking-identity-batch-25 (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 11, "note": "exit 0; 0 objects"}
+{"name": "capture:RE-008-staking-json-state (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 1, "note": "exit 1: ValueError: not enough values to unpack (expected 1, got 0); 0 objects"}
+{"name": "capture:RE-002-node115-vendored-p16-json-readers (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1: ValueError: every function is built; 0 objects"}
+{"name": "capture:RE-008-alt-serializer-abi (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 5, "note": "exit 0; 0 objects"}
+{"name": "capture:RE-001-node115-residual-staking-proposal (retry)", "functions": 3991, "bound": 2864, "new_windows": 1, "new_equal": 1, "seconds": 51, "note": "exit 0; 281 objects"}
+{"name": "capture:RE-008-staking-delegations-bytes (retry)", "functions": 2228, "bound": 1766, "new_windows": 4, "new_equal": 4, "seconds": 16, "note": "exit 0; 162 objects"}
+{"name": "capture:RE-008-staking-epoch-bytes (retry)", "functions": 3071, "bound": 2427, "new_windows": 11, "new_equal": 11, "seconds": 14, "note": "exit 0; 324 objects"}
+{"name": "capture:RE-008-staking-state-json-3c38550 (retry)", "functions": 6056, "bound": 4417, "new_windows": 6, "new_equal": 5, "seconds": 71, "note": "exit 0; 503 objects"}
+{"name": "capture:RE-008-staking-proposal-bin-480c840 (retry)", "functions": 3123, "bound": 2598, "new_windows": 2, "new_equal": 2, "seconds": 19, "note": "exit 0; 292 objects"}
+{"name": "capture:RE-008-staking-vote-map-bytes (retry)", "functions": 4751, "bound": 3923, "new_windows": 22, "new_equal": 3, "seconds": 28, "note": "exit 0; exit 0; 517 objects"}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
+{
+ "-:no-compiled-binding": 21,
+ "-:not-a-compared-complete-fde-window": 22,
+ "bulk:equal": 454,
+ "bulk:padding": 4,
+ "bulk-open:not-built": 51,
+ "this-packet:call-site-ranges": 1,
+ "this-packet:equal": 167,
+ "this-packet:padding": 16,
+ "variants:equal": 31
+}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
+check ok 767 rows; 334 mutated-record controls rejected; {"-:no-compiled-binding": 21, "-:not-a-compared-complete-fde-window": 22, "bulk:equal": 454, "bulk:padding": 4, "bulk-open:not-built": 51, "this-packet:call-site-ranges": 1, "this-packet:equal": 167, "this-packet:padding": 16, "variants:equal": 31}

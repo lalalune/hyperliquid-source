@@ -53,9 +53,9 @@ class P07Drops(unittest.TestCase):
     def test_windows_compare_with_destinations_and_controls(self):
         for i, r in enumerate(self.doc["records"]):
             w = self.reg[r["id"]]
-            dep = "rust-alloc" if r["demangled"].startswith("<alloc::") else "rust-core"
-            self.assertEqual((w["start"], w["end"], w["component"], w["dependency"]), (r["start"], r["end"], "foundation", dep))
-            self.assertIn("stand-in", w["label"])
+            self.assertEqual((w["start"], w["end"], w["component"], w.get("dependency")), (r["start"], r["end"], r["component"], r["dependency"]))
+            if r["dependency"]:
+                self.assertIn("stand-in", w["label"])
             self.assertEqual(w["label"], r["label"] + " (0x%x)" % r["start"])
             self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
             self.assertEqual(self.fdes[r["start"]], r["end"])

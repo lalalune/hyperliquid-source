@@ -23,11 +23,12 @@ class CoreDynDebugVtables115(unittest.TestCase):
 
     def test_summary(self):
         summary = json.loads(self.records)["summary"]
-        self.assertEqual(summary["new_windows"], 75)
-        self.assertEqual(summary["new_bytes"], 2400)
+        self.assertEqual(summary["new_windows"], 105)
+        self.assertEqual(summary["new_bytes"], 3360)
         self.assertEqual(summary["already_registered"], 3)
         self.assertEqual(summary["rejected_slots"], 2)
-        self.assertEqual(summary["new_by_type"], {"()": 4, "core::fmt::Error": 8, "i64": 4, "u32": 6, "u64": 48, "u8": 5})
+        self.assertEqual(summary["new_by_type"], {"()": 4, "char": 3, "core::alloc::LayoutError": 3, "core::fmt::Error": 8,
+                          "core::num::TryFromIntError": 22, "f64": 2, "i64": 4, "u32": 6, "u64": 48, "u8": 5})
 
     def test_registry_pins_and_windows(self):
         reg = json.loads((ROOT / "research/data-windows.json").read_bytes())
@@ -39,7 +40,7 @@ class CoreDynDebugVtables115(unittest.TestCase):
         probe = (HERE / "probe.o").read_bytes()
         target = (ROOT / "artifacts/node/115/hl-node").read_bytes()
         windows = json.loads(self.shard)["data_windows"]
-        self.assertEqual(len(windows), 75)
+        self.assertEqual(len(windows), 105)
         for w in windows:
             src = probe[w["source"]["offset"]: w["source"]["offset"] + 32]
             self.assertEqual(hashlib.sha256(src).hexdigest(), w["target_body_sha256"])

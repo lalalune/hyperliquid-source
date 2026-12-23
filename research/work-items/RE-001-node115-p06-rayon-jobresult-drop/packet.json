@@ -1,0 +1,31 @@
+{
+ "id_prefix": "node115-p06-rayon-jobresult-drop-",
+ "shard": "research/byte-windows/p06-rayon-jobresult-drop.json",
+ "source_kind": "Rust 1.95.0 drop glue (core::ptr::drop_in_place) for a layout-equivalent probe type",
+ "min_bytes": 10,
+ "symbol": "",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x36d6d40": {
+   "instance": "core::ptr::drop_in_place::<rayon_core JobResult<(A, A)>>: JobResult tag niche-packed into the first tag word (3 = None, 4 = Panic with Box<dyn Any + Send> at +8/+0x10, else Ok); each A is a 32-byte three-state value (tag word, byte buffer at +8 in two states, empty at tag 2) at +0 and +0x20 (layout stand-in JR<(Option<Result<String, String>>, Option<Result<String, String>>)>)",
+   "component": "foundation",
+   "dependency": "vendored-crates"
+  },
+  "0x3d03a40": {
+   "instance": "core::ptr::drop_in_place::<rayon_core JobResult<(A, A)>>: JobResult tag niche-packed into the first tag word (3 = None, 4 = Panic with Box<dyn Any + Send> at +8/+0x10, else Ok); each A is a 32-byte three-state value (tag word, byte buffer at +8 in two states, empty at tag 2) at +0 and +0x20 (layout stand-in JR<(Option<Result<String, String>>, Option<Result<String, String>>)>)",
+   "component": "foundation",
+   "dependency": "vendored-crates"
+  },
+  "0x3f349c0": {
+   "instance": "core::ptr::drop_in_place::<rayon_core JobResult<(A, A)>>: JobResult tag niche-packed into the first tag word (3 = None, 4 = Panic with Box<dyn Any + Send> at +8/+0x10, else Ok); each A is a 32-byte three-state value (tag word, byte buffer at +8 in two states, empty at tag 2) at +0 and +0x20 (layout stand-in JR<(Option<Result<String, String>>, Option<Result<String, String>>)>)",
+   "component": "foundation",
+   "dependency": "vendored-crates"
+  },
+  "0x3cef670": {
+   "instance": "core::ptr::drop_in_place::<rayon_core StackJob>: 0x40 bytes of latch and closure without drop glue, then a JobResult at +0x40 (0 None, 1 Ok, else Panic with Box<dyn Any + Send> at +0x48/+0x50) whose Ok value is a rayon CollectResult (start +0x48, initialized length +0x58) of 0x28-byte items, each owning a BTreeSet at +0x10 of 32-byte keys (layout stand-in SJ([u64; 8], JR<CR<It([u64; 2], BTreeSet<[u8; 32]>)>>))",
+   "component": "foundation",
+   "dependency": "vendored-crates"
+  }
+ }
+}

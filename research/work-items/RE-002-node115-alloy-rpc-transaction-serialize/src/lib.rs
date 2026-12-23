@@ -109,5 +109,6 @@ pub mod ctx {
     #[inline(never)] pub fn d_4844(e: TxEip4844Variant) { drop(e) }
     #[inline(never)] pub fn d_7702(e: TxEip7702) { drop(e) }
     #[inline(never)] pub fn d_leg(e: TxLegacy) { drop(e) }
-    pub fn all() -> [*const (); 7] { [d_env as *const (), d_env2 as *const (), d_1559 as *const (), d_2930 as *const (), d_4844 as *const (), d_7702 as *const (), d_leg as *const ()] }
+    #[inline(never)] pub fn d_io() -> *const () { core::ptr::drop_in_place::<std::io::Error> as *const () }
+    pub fn all() -> [*const (); 8] { [d_env as *const (), d_env2 as *const (), d_1559 as *const (), d_2930 as *const (), d_4844 as *const (), d_7702 as *const (), d_leg as *const (), d_io()] }
 }

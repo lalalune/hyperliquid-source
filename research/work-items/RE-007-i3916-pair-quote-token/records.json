@@ -1,0 +1,35 @@
+{
+  "component": "risk",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 62933408,
+  "end": 62933494,
+  "source_sha256": "59283c87529d7c9c8d1099e3727f6bdf7ffaf91aecc3a551b5d9de3883ae2492",
+  "target_body_sha256": "2eaf8216b424597e8e521bc2229bf95a44b0bba66149ef3566b17123484d4ba9",
+  "raw_equal": 84,
+  "non_relocation_equal": 82,
+  "differing_offsets": [
+    13,
+    14
+  ],
+  "got_slot": 105802216,
+  "slot_users": [
+    42186598,
+    90687974,
+    90690518
+  ],
+  "relocations": [
+    {
+      "offset": 12,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    }
+  ],
+  "bindings": [
+    {
+      "offset": 12,
+      "source": "node115_pair_quote_token::pair_unique_quote_tokens",
+      "target": "direct call to FDE 0x46dfab0..0x46dfb86"
+    }
+  ]
+}

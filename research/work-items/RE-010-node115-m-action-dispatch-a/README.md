@@ -1,7 +1,7 @@
 # RE-010 #3924 · Display-name handler core
 
 Can typed Rust reproduce the complete display-name core including the combined
-iterator and input unwind cleanup? Linux x86-64 node #115 only, SHA-256
+iterator and input unwind cleanup? Yes outside relocation fields, for all three router copies. Linux x86-64 node #115 only, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Initial main bf0aa906413e5f939677e90712503e713629347f, rechecked on
 fb70a31a1abb64d7b659372828a5ff54f225d06f.
@@ -38,13 +38,37 @@ semantics, erase/upsert implementations, tree helper identity, LSDA and
 linked addresses are outside this comparison. The test substitutes exercise
 ownership only. No captured code runs.
 
-The new complete STT_FUNC has 860 bytes, 784 identical (91.16%) unplaced.
-No normalization, padding edits or operand placement. Ten compiler relocations
-are retained in records.json. Beyond relocation fields, the duplicate return
-uses a different status store and reuses the saved data pointer, shifting the
-tree comparison load and changing the branch at +0x185 and alignment before
-+0x240. This is a partial raw match. candidate.json is for coordinator review.
-No registry, shared source or gates changed.
+Result (2026-12-22): the complete STT_FUNC has 860 bytes, 822 raw-equal to
+0x2c76380 unplaced. All 38 differing bytes lie in the 10 compiler relocation
+fields (40 bytes); there is no difference outside them. replay.py resolves each
+field in #115 and requires the destination named by its symbol: erase
+0x2dcd870, tree advance 0x23876e0, upsert 0x2dbff30, _Unwind_Resume 0x63f0a50,
+and the GOT slots 0x64df4a0 (release) and 0x64df9f8 (bcmp). The earlier
+784/860 build returned early from the duplicate loop; the source now yields one
+status code from a labelled block (`break 0xe4`), which gives the shared
+`mov ax, code; mov [out], ax` tail the target uses.
+
+Copies. The timed router copy 0x560d850 (callers: timed display wrapper
+0x532ff90, timed set_display_name wrapper 0x5510610) equals the same compiled
+body outside the same 10 fields (827/860 raw). Its erase, advance and upsert
+calls reach other copies (0x4ddd750, 823 B; 0x5133d90, 538 B; 0x4dd1000,
+1,934 B): the body is reused for a copy with different callees, so this row is
+not a separate compilation. The recording copy 0x560d4f0 (callers 0x532fe80 and
+0x55301a0) reads the names map at state+0x4af8, the known recording +0xb70
+layout shift. replay.py compiles it from display.rs with the state prefix
+grown from 2033 to 2399 words (display-recording.hex); it equals the target
+outside the 10 fields (828/860 raw) with the timed callees.
+
+Build: rustc 1.95.0, -Copt-level=3 -Ccodegen-units=1 -Coverflow-checks=yes and
+the LLVM option -dse-memoryssa-scanlimit=0 (inherited from the first build;
+without it the function is 844 bytes). This option is a local codegen choice,
+not a recovered #115 build setting. The earlier
+-simplifycfg-branch-fold-threshold=0 option made no difference and was
+dropped. No normalization, padding edits or operand placement. Helper bodies,
+LSDA contents and allocator semantics are outside this comparison; the
+helper identities rest on the call destinations only. The three rows are in
+candidate.json (a registry shard). RE-001-node115-copy-followup no longer lists
+0x560d850 as rejected.
 
 ## Evidence
 
@@ -75,5 +99,5 @@ choices. Original build flags are unknown.
 ```sh
 P=research/work-items/RE-010-node115-m-action-dispatch-a
 mkdir -p work/m-action-dispatch-a
-rustc +1.95.0 --edition=2024 -Ccodegen-units=1 -Copt-level=3 -Coverflow-checks=yes -Cllvm-args=-dse-memoryssa-scanlimit=0 -Cllvm-args=-simplifycfg-branch-fold-threshold=0 "$P/display.rs" --crate-type=bin --emit=obj -o work/m-action-dispatch-a/display.o
+rustc +1.95.0 --edition=2024 -Ccodegen-units=1 -Copt-level=3 -Coverflow-checks=yes -Cllvm-args=-dse-memoryssa-scanlimit=0 "$P/display.rs" --crate-type=bin --emit=obj -o work/m-action-dispatch-a/display.o
 ```

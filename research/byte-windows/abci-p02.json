@@ -1698,6 +1698,58 @@
       }
     },
     {
+      "id": "node115-i3923-action-clone-direct-3d17fc0",
+      "label": "action-wire <Action as Clone>::clone (derived, 92-variant jump table; instance reached only by direct calls) (0x3d17fc0)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 64061376,
+      "end": 64066415,
+      "target_body_sha256": "be619a8f5f1183ab86c5c1b5320732c9e2cc1cd28245a572890e94089e8df56f",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "81d3223997008f8903385d3a651251194d2b6c638524af55590fc5efe556db01"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-action-clone-direct-3d1d060",
+      "label": "action-wire <MultiSigAction as Clone>::clone (derived; calls Action::clone for the inner action) (0x3d1d060)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 64082016,
+      "end": 64082436,
+      "target_body_sha256": "580c18b1f0903712d48ddedbb07e2a61460768da78c9befbaddaeb485722f6de",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 5039,
+        "body_sha256": "8795dcd0225d13035576e69846709b9edcf967bf02ac0b4151fe5ff0a04db6c7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
       "id": "node115-i3923-staking-user-state-default-3d1ea50",
       "label": "staking derived Default of the per-user state {bool, u64, u64, NaiveDateTime 1970-01-01}: init fn of the LazyLock at 0x64fd9f8 that deleg_get_user_state 0x2c68e80 returns for unknown users (0x3d1ea50)",
       "component": "staking",
@@ -2637,6 +2689,32 @@
         "pointer": [
           "records",
           1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-action-clone-direct-51f9680",
+      "label": "action-wire <MultiSigAction as Clone>::clone (derived; calls Action::clone for the inner action) (0x51f9680)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 85956224,
+      "end": 85956644,
+      "target_body_sha256": "a3ebe40e5152c97112e103480284daaa379c25d11c75f12a8f0e6e37483af9a4",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 5039,
+        "body_sha256": "8795dcd0225d13035576e69846709b9edcf967bf02ac0b4151fe5ff0a04db6c7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-action-wire-multisig-clone-115/records.json",
+        "pointer": [
+          "records",
+          2,
           "relocations"
         ]
       }

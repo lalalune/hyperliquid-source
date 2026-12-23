@@ -8,12 +8,13 @@ Worker: rust-core-p01 (part list rust-core-p01).
 Result
 ------
 
-One complete .text FDE compares relocation-qualified with a body compiled by rustc 1.95.0, and every relocation
+Two complete .text FDEs compare relocation-qualified with a body compiled by rustc 1.95.0, and every relocation
 field resolves equal:
 
 | window | bytes | raw-equal | relocation fields | what |
 |---|---:|---:|---|---|
 | 0x1589080..0x15891d4 | 340 | 318 | 6/6 equal: _rjem_sdallocx x4, drop_in_place::<std::io::Error> 0x158a3f0 (registered), _Unwind_Resume | drop_in_place::<Result<Vec<T>, serde_json::Error>> |
+| 0x1537f70..0x1538051 | 225 | 209 | 5/5 equal: IntoIter::dying_next 0x153c5b0 (registered, body equal to the compiled one) x2, _rjem_sdallocx GOT load and call, _Unwind_Resume | drop_in_place of the btree IntoIter drop guard, values Box<dyn Trait> |
 
 Observations (binary)
 ---------------------
@@ -24,8 +25,17 @@ at 0x158a3f0, called) and 0 is Message (Box<str> freed). Otherwise it walks len 
 with a Vec of 24-byte String elements at +0, frees every String buffer and the element Vec, then the outer
 buffer (len * 40).
 
+0x1537f70 (only caller 0x1542870) loops over dying_next (0x153c5b0), loads the 16-byte value at node + idx * 16,
+calls the first vtable slot of the boxed trait object when it is not null and frees the box with the
+size/alignment flags of the vtable; its cleanup pad frees the box only. The dying_next callee walks leaf nodes of
+200 bytes (edges at +0xc8), which fits 11 one-byte keys and 11 16-byte values.
+
 Inference and limits
 --------------------
+
+- 0x1537f70 is drop_in_place of the DropGuard inside <btree::map::IntoIter<K, V> as Drop>::drop, with K one byte
+  and V = Box<dyn Trait>. Stand-ins: K = u8, trait = Any + Send. The real key type and trait are not identified.
+  Owner table: lead component:foundation by its one caller; registered as foundation, dependency rust-alloc.
 
 - T is a 40-byte element with a Vec<String> at +0 and 16 bytes without drop glue. The stand-in Row40 has that
   layout. The real T, its field names and the caller's purpose are not identified, so credit is layout-equivalent.

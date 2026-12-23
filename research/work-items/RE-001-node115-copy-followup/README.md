@@ -32,8 +32,9 @@ None of these six frames establishes the concrete type or full call graph.
   recorded PC32, PLT32 or GOTPCREL operand.
 - [offline.log](offline.log) contains the per-frame counts, opcode mutation
   results and the first fixed-byte difference for every rejection. The other
-  eleven search hits were rejected because even the registered twin differs
-  outside its operand fields. The complete offsets are retained in the records.
+  ten search hits were rejected because even the registered twin differs
+  outside its operand fields. A former eleventh, 0x560d850, is now registered
+  by RE-010-node115-m-action-dispatch-a after its twin 0x2c76380 matched. The complete offsets are retained in the records.
 - Source comparison, bounds and signed displacement controls run with Rust
   1.95.0. Only the independent helper and its tests run. The captured ELF is
   read as data. No component gate changes.

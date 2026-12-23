@@ -12,7 +12,9 @@ from byte_progress import compare, load_registry
 
 PREFIX = "node115-p01probe-"; REL = HERE.relative_to(ROOT).as_posix(); SHARD = "research/byte-windows/rust-core-p01-base-probe.json"
 TARGETS = {0x1589080: dict(symbol="p016drop_r", component="foundation", dependency="rust-core",
-    label="core::ptr::drop_in_place::<Result<Vec<T>, serde_json::Error>> (0x1589080), T a 40-byte element with a Vec<String> at +0 and 16 bytes without drop glue [layout-equivalent stand-in Row40; real T not identified; reproduced as an inline(never) generic wrapper whose body is the inlined drop]")}
+    label="core::ptr::drop_in_place::<Result<Vec<T>, serde_json::Error>> (0x1589080), T a 40-byte element with a Vec<String> at +0 and 16 bytes without drop glue [layout-equivalent stand-in Row40; real T not identified; reproduced as an inline(never) generic wrapper whose body is the inlined drop]"),
+    0x1537f70: dict(symbol="DropGuard", component="foundation", dependency="rust-alloc",
+    label="alloc (rustc 1.95.0) drop_in_place::<<btree::map::IntoIter<K, Box<dyn Trait>> as Drop>::drop::DropGuard> (0x1537f70), K a one-byte key [stand-in K = u8, trait = Any + Send; leaf node 200 B; real K and trait not identified]")}
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 def main(objdir, ctldir):
@@ -37,6 +39,7 @@ def main(objdir, ctldir):
     cbest = relmatch.run(cobjs, every=True, own=PREFIX, log=print)
     for va in TARGETS:
         sizes = sorted({len(body) for ob in (o for p in cobjs for o in members(p)) for k, nm, body, rels in ob.funcs() if TARGETS[va]["symbol"] in nm})
+        if va != 0x1589080: continue
         row = {"start": hex(va), "build": "build.sh OUT control (no other drop_in_place::<std::io::Error> users)",
                "matched": bool(cbest.get(va)), "compiled_lengths": sizes}
         controls.append(row); print("control", row)

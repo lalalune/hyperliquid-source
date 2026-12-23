@@ -1,0 +1,85 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 95862576,
+   "end": 95862889,
+   "target_body_sha256": "43c5fa26526adc976006f50a8a56644a838563e2982b5208f37b3222beb36556",
+   "source_length": 313,
+   "source_body_sha256": "d5cb4b63e59318f2be08d1bad5d46ed100341a72354a43ef07f7218182754709",
+   "symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17haa2229016f97e8adE",
+   "relocations": [
+    {
+     "offset": 29,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 42,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 82,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 215,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 300,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 29,
+     "kind": 2,
+     "symbol": ".rodata..Lanon.69475e936cab56d7a8c3e8c037fb41ca.6",
+     "node": "0x93e4a4",
+     "literal": "746f"
+    },
+    {
+     "offset": 42,
+     "kind": 4,
+     "symbol": "_ZN3rmp6encode3str9write_str17h3d13fe17367d3959E",
+     "node": "0x57cf860"
+    },
+    {
+     "offset": 82,
+     "kind": 4,
+     "symbol": "_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$9serialize17hbe3b79bde090f61bE",
+     "node": "0x4e2e850"
+    },
+    {
+     "offset": 215,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h68797aed32abee83E.llvm.15783902729666737834",
+     "node": "0x5963650"
+    },
+    {
+     "offset": 300,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h1ad05a57ac7fb288E",
+     "node": "0x5963a10"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 313,
+    "raw_equal_bytes": 293,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 293,
+    "equal_non_relocation_bytes": 293,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 0,
+   "role": "rmp-serde 1.3.0 <Compound<&mut FallibleWriter, DefaultConfig> as SerializeStruct>::serialize_field::<Option<alloy-primitives 1.7.3 Address>> for key 'to' (Option::serialize and serialize_none inlined), caller 0x5b5f410; Address writer 0x4e2e850"
+  }
+ ]
+}
