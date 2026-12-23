@@ -79,7 +79,7 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -122,7 +122,7 @@ def _field(obj, name, label):
     # the walk never reads, and unrelated extra keys, stay unread.
     if type(state) is not dict or not any(
             type(key) is str and key == name for key in state):
-        raise DestructorError("%s is missing field %r" % (label, name))
+        raise DestructorError("%s is missing field %s" % (label, name))
     return state[name]
 
 
