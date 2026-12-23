@@ -1,5 +1,53 @@
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
+$ sh build.sh A; sh build.sh B   (two fresh target directories; harness = RE-002-node115-revm-alloy-wave18-census harness, codegen-units = 2, revm features optional_block_gas_limit optional_eip3607 optional_no_base_fee, lib ruint =1.20.0, Cargo.lock with ruint 1.20.0, bytes 1.11.1, smallvec 1.13.2; version 3: the CacheDB context of ex_revm_exec takes &mut CacheDB<EmptyDB>)
+$ python3 -B census.py --generate A/x86_64-unknown-linux-gnu/release/deps B/x86_64-unknown-linux-gnu/release/deps
+14 windows, 11784 bytes, 11177 raw-equal, 9 compiled bodies, 31 relocation symbols consistent (4 of them resolve to per-copy addresses), 1 same-name same-length bodies rejected
+$ python3 -B census.py --rebuild B/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 9 bodies
+14 windows, 11784 bytes, 11177 raw-equal, 9 compiled bodies, 31 relocation symbols consistent (4 of them resolve to per-copy addresses), 1 same-name same-length bodies rejected
+$ python3 -B census.py --survey A/x86_64-unknown-linux-gnu/release/deps
+29fe120 641 bytes: qualified True, raw-equal 589, closest body length 641
+432cd90 470 bytes: qualified True, raw-equal 447, closest body length 470
+4331150 1263 bytes: qualified True, raw-equal 1243, closest body length 1263
+4331640 150 bytes: qualified True, raw-equal 146, closest body length 150
+43354c0 1058 bytes: qualified True, raw-equal 987, closest body length 1058
+4336fd0 836 bytes: qualified True, raw-equal 790, closest body length 836
+4337320 852 bytes: qualified True, raw-equal 806, closest body length 852
+4337680 836 bytes: qualified True, raw-equal 790, closest body length 836
+43379d0 938 bytes: qualified True, raw-equal 892, closest body length 938
+4337d80 852 bytes: qualified True, raw-equal 806, closest body length 852
+43380e0 946 bytes: qualified True, raw-equal 900, closest body length 946
+43384a0 946 bytes: qualified True, raw-equal 900, closest body length 946
+4338860 938 bytes: qualified True, raw-equal 892, closest body length 938
+546bd10 1058 bytes: qualified True, raw-equal 989, closest body length 1058
+$ control 3: build of version 2 of this harness (commit 9d5a861167, context DB CacheDB<EmptyDB> by value) into C3; python3 -B census.py --survey C3/x86_64-unknown-linux-gnu/release/deps
+29fe120 641 bytes: qualified True, raw-equal 589, closest body length 641
+432cd90 470 bytes: qualified True, raw-equal 447, closest body length 470
+4331150 1263 bytes: qualified True, raw-equal 1243, closest body length 1263
+4331640 150 bytes: qualified False, raw-equal 145, closest body length 150
+43354c0 1058 bytes: qualified True, raw-equal 987, closest body length 1058
+4336fd0 836 bytes: qualified True, raw-equal 790, closest body length 836
+4337320 852 bytes: qualified True, raw-equal 806, closest body length 852
+4337680 836 bytes: qualified True, raw-equal 790, closest body length 836
+43379d0 938 bytes: qualified True, raw-equal 892, closest body length 938
+4337d80 852 bytes: qualified True, raw-equal 806, closest body length 852
+43380e0 946 bytes: qualified True, raw-equal 900, closest body length 946
+43384a0 946 bytes: qualified True, raw-equal 900, closest body length 946
+4338860 938 bytes: qualified True, raw-equal 892, closest body length 938
+546bd10 1058 bytes: qualified True, raw-equal 989, closest body length 1058
+$ python3 -B census.py --journal A/x86_64-unknown-linux-gnu/release/deps
+node 4331640: 4881c6, add rsi imm32 0x270
+_ZN16revm_interpreter12instructions4host6tstore17h719fac3c170675a0E: 4881c6, add rsi imm32 0x270
+_ZN16revm_interpreter12instructions4host6tstore17hfa2baee46b9d74f8E: 4881c6, add rsi imm32 0x290
+$ python3 -B census.py --journal C3/x86_64-unknown-linux-gnu/release/deps
+node 4331640: 4881c6, add rsi imm32 0x270
+_ZN16revm_interpreter12instructions4host6tstore17h0bad4a94c34ccc24E: 4881c6, add rsi imm32 0x2e8
+_ZN16revm_interpreter12instructions4host6tstore17hfa2baee46b9d74f8E: 4881c6, add rsi imm32 0x290
+
+=== version 2 of this packet (commit 9d5a861167): its log, kept for the controls it ran (12 windows then) ===
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
 $ sh build.sh A; sh build.sh B   (two fresh target directories; harness = RE-002-node115-revm-alloy-wave18-census harness, codegen-units = 2, revm features optional_block_gas_limit optional_eip3607 optional_no_base_fee, lib ruint =1.20.0, Cargo.lock with ruint 1.20.0, bytes 1.11.1, smallvec 1.13.2)
 $ python3 -B census.py --generate A/x86_64-unknown-linux-gnu/release/deps B/x86_64-unknown-linux-gnu/release/deps
 12 windows, 10993 bytes, 10442 raw-equal, 7 compiled bodies, 23 relocation symbols consistent (4 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected

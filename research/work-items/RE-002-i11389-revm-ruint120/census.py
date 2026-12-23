@@ -9,6 +9,7 @@ optional_block_gas_limit, optional_eip3607 and optional_no_base_fee (RE-002-i113
 (no option)              recompute every result from bodies.bin and the target
 --rebuild DEPS           also require every recorded body in a fresh build
 --survey DEPS            control: for every target, the best same-name body of another build (any length)
+--journal DEPS           diagnostic: the JournalInner offset immediate of every 150-byte TSTORE body
 """
 import argparse
 import bisect
@@ -44,10 +45,13 @@ TARGETS = {
     0x43380E0: '8contract4call',
     0x43384A0: '8contract4call',
     0x4338860: '8contract4call',
+    0x4331640: '4host6tstore',
+    0x29FE120: 'FromStr$u20$for$u20$ruint..Uint$LT$_$C$_$GT$$GT$8from_str',
 }
 OPCODE = {0x4336FD0: 'STATICCALL', 0x4337680: 'STATICCALL', 0x4337320: 'DELEGATECALL', 0x4337D80: 'DELEGATECALL',
           0x43379D0: 'CALLCODE', 0x4338860: 'CALLCODE', 0x43380E0: 'CALL', 0x43384A0: 'CALL'}
-CRATE = {'revm_interpreter': 'revm-interpreter (41.0.0)'}
+CRATE = {'revm_interpreter': 'revm-interpreter (41.0.0)', '_ZN5ruint': 'ruint (1.20.0)'}
+IDENTITY = {'revm_interpreter': 'vendored-crates:revm-interpreter', '_ZN5ruint': 'vendored-crates:ruint'}
 WIDTH4 = (2, 4, 9, 41, 42)
 
 
@@ -218,7 +222,7 @@ def windows(doc):
                         label='%s %s%s' % (owner(m['symbol']), name,
                                               ' (%s)' % OPCODE[r['start']] if r['start'] in OPCODE else ''),
                         component='evm', dependency='vendored-crates',
-                        dependency_identity='vendored-crates:revm-interpreter', target='node115', start=r['start'], end=r['end'],
+                        dependency_identity=next(v for k, v in IDENTITY.items() if k in m['symbol']), target='node115', start=r['start'], end=r['end'],
                         target_body_sha256=r['target_sha256'],
                         source=dict(path=REL + '/bodies.bin', encoding='binary', offset=m['offset'], length=m['length'],
                                     body_sha256=m['body_sha256']),
@@ -270,13 +274,28 @@ def survey(image, directory):
         print('%x %d bytes: qualified %s, raw-equal %d, closest body length %d' % ((start, len(code)) + best))
 
 
+def journal(image, directory):
+    """Diagnostic: the add immediate at +113 (add rsi, imm32 = offset of JournalInner in the host) of every TSTORE body."""
+    code = image.read(0x4331640, image.fdes[0x4331640])
+    print('node 4331640: %s, add rsi imm32 %#x' % (code[113:116].hex(), struct.unpack_from('<I', code, 116)[0]))
+    for path in sorted(Path(directory).glob('hl_node115_revm_w18_bin-*.rcgu.o')):
+        for symbol, body, _ in functions(path.read_bytes()):
+            if '4host6tstore' in symbol and len(body) == 150:
+                print('%s: %s, add rsi imm32 %#x' % (re.sub(r'\.llvm\.\d+', '', symbol), body[113:116].hex(),
+                                                  struct.unpack_from('<I', body, 116)[0]))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--generate', nargs='+')
     ap.add_argument('--rebuild')
     ap.add_argument('--survey')
+    ap.add_argument('--journal')
     a = ap.parse_args()
     image = Image()
+    if a.journal:
+        journal(image, a.journal)
+        return
     if a.survey:
         survey(image, a.survey)
         return
