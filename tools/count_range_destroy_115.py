@@ -69,6 +69,50 @@ NODE_SIZE = 0x60
 
 MASK64 = (1 << 64) - 1
 
+def _pinned(name, expected):
+    # STRINGS_BEFORE_TREES/TREE_OFFSETS/
+    # STRINGS_AFTER_TREES are the per-element field
+    # sequence 0x5d5e860 runs (three strings, the
+    # +0x318/+0x2e8 trees, fifteen strings down to
+    # +0x00), STRING_OFFSETS their eighteen-field
+    # census, ELEMENT_STRIDE the 0x3f0 element
+    # stride, NODE_SIZE the 0x60 tree-node delete
+    # and MASK64 the qword count/capacity mask:
+    # rebound, fields were destroyed in another
+    # order or census, nodes deleted at another
+    # size, or counts read at another width.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('STRINGS_BEFORE_TREES', (952, 920, 872))
+    _pinned('TREE_OFFSETS', (792, 744))
+    _pinned('STRINGS_AFTER_TREES', (696, 664, 632, 600, 568, 536, 504, 472, 440, 408, 376, 344, 64, 32, 0))
+    _pinned('STRING_OFFSETS', (952,
+ 920,
+ 872,
+ 696,
+ 664,
+ 632,
+ 600,
+ 568,
+ 536,
+ 504,
+ 472,
+ 440,
+ 408,
+ 376,
+ 344,
+ 64,
+ 32,
+ 0))
+    _pinned('ELEMENT_STRIDE', 0x3F0)
+    _pinned('NODE_SIZE', 0x60)
+    _pinned('MASK64', (1 << 64) - 1)
+
+
+
 
 def _qword(value, name):
     if type(value) is not int:
@@ -86,6 +130,7 @@ class StringField:
         self.capacity = capacity
 
     def delete_size(self):
+        _pinned_constants()
         if type(self.kind) is not str or self.kind not in ("inline", "heap"):
             raise ValueError("bad string kind")
         if self.kind != "heap":
@@ -206,6 +251,7 @@ def destroy_counted_and_range(obj):
     was non-empty, matching the store at 0x5d5ef39; no storage
     delete and no object delete ever appear.
     """
+    _pinned_constants()
     if type(obj) is not dict or set(obj) != {
             "count", "counted_base_present", "counted_elements",
             "range_begin_present", "range_elements"} \
