@@ -65,33 +65,40 @@ Unregistered functions that reach the most unequal info-api object bytes:
 
 RE-002 compared only 27 harnesses, none of them an info-api batch. `harness_rerun.py --build` runs the unchanged
 RE-002 `build.py` (rebuild for x86_64-unknown-linux-gnu, then `compare.py`) on four info-api harnesses: identity batch 11,
-JSON responses wave 4 and wave 5, and identity batch 10. Batch 10 does not build under `build.py` (the vendored `http`
-crate fails to compile, offline.log), so it is left out. `--collect` keeps every info-api object whose exact extent a
+JSON responses wave 4 and wave 5, and identity batch 10. Batch 10's vendored `http` path dependency has deny lints and does
+not compile with build.py's flags alone, so for batch 10 only `--cap-lints=allow` is appended to `CARGO_ENCODED_RUSTFLAGS`
+(batch 10's own `verify.py` passes the same flag; RE-002 `build.py` is not edited). Set `CARGO_BIN` to the cargo to use.
+`--collect` keeps every info-api object whose exact extent a
 build gives the verdict `equal` or `callee` (`harness_rerun.json`, with the compiled object normalised as `compare.py`
 does: pointer words zero). The default mode needs no build: for each object without PC-relative cells it zeroes the
 `.rela.dyn` words in the node bytes, compares the SHA-256 with the compiled one, and checks that every vtable slot names
-a registered window start. A copy with one changed hash (vtable `0x6441a28`) is rejected (offline.log).
+a registered window start. A copy with one changed hash is rejected (offline.log).
 
 Observed (all exact extents, objects RE-002 did not count equal):
 
 | Kind | Objects | Bytes | Verdict | Build |
 | --- | ---: | ---: | --- | --- |
-| Rust vtable (boxed query futures of the service body) | 48 | 1,536 | callee differs | batch 11 |
-| Rust vtable `0x6461528` (null drop, size 0, align 1) | 1 | 32 | equal | wave 4 |
+| Rust vtable (boxed query futures of the service body) | 51 | 1,632 | callee differs | batch 11, batch 10 |
+| Rust vtable (`0x6461528` null drop size 0 align 1; `0x644ae98`, `0x6451228`) | 3 | 104 | equal | wave 4, batch 10 |
+| request tables `0x618238` (lengths), `0x641928` (weights), `0x6460d58` (name pointers), 55 entries each | 3 | 1,320 | equal | batch 10 |
 | constant loaded by code | 3 | 48 | equal | batch 11, wave 4 |
-| text, referenced (`outcome_meta_read`, `false`, `]`, `size overflows MAX_SIZE`) | 4 | 46 | equal | batch 11, wave 4, wave 5 |
-| panic location `0x64614b0` (z_vendor `http-0.2.12/src/header/map.rs` 1228:35) | 1 | 24 | equal | wave 4 |
+| text, referenced | 59 | 1,572 | equal | all four |
+| panic location `0x64614b0` (vendored `http-0.2.12/src/header/map.rs` 1228:35), `0x6451250` (std `sync/once.rs` 219:20) | 2 | 48 | equal | wave 4, batch 10 |
 
-- 150 bytes in 9 objects are newly equal to a build. The panic location is vendored `http` code, a dependency object
-  that RE-002 also lists under info-api; it is not first-party data.
-- The 48 vtables are equal in their 768 plain bytes (the size and alignment words of the 48 boxed futures, which
-  batch 11's own `verify.py` also checks), and all 96 pointer slots name registered window starts. The verdict stays
-  `callee differs`: the functions the compiled slots name differ from the node functions there, because batch 11
-  builds the query futures as stand-ins. They are not counted as equal.
-- 12 objects that the rerun also finds equal (4 jump tables, 3 function pointer tables, 1 text) were already equal in RE-002.
+- 3,092 bytes in 71 objects are newly equal to a build (150 B / 9 objects from batches 11, wave 4, wave 5; 2,942 B more
+  with batch 10). Both panic locations are dependency objects (vendored `http`, std) that RE-002 lists under info-api;
+  they are not first-party data.
+- The three request tables are the ones checked above against the batch-9 source (1,320 B, source-implied); batch 10's
+  compiled tables are now equal to them, pointer words included as relocation targets of the same strings.
+- The 51 vtables are equal in their 816 plain bytes (size and alignment words of the boxed futures). 101 of their 102
+  pointer slots name registered window starts; the other, `0x6450468` (the first method of vtable `0x6450450`), names
+  `0x2cfe100`, a 738-byte function that is not registered (allocated to exchange by address proximity). The verdict
+  stays `callee differs`: the harnesses build the query futures as stand-ins. They are not counted as equal.
+- 8 objects (4 jump tables, 3 function pointer tables, 1 text; 828 B) that the rerun also finds equal were already equal in RE-002.
 
-Inference: with the 150 bytes, 7,183 of 18,757 bytes are shown equal and 1,320 are source-implied. Unknown: whether the
-48 vtables become equal with a build that compiles the real query futures; batch 10's vtables need a build that compiles.
+Inference: 7,033 bytes were shown equal before the rerun; with the 3,092 bytes, 10,125 of 18,757 bytes are shown equal to a
+build, which includes the 1,320 source-implied bytes. 8,632 bytes are neither. Unknown: whether the 51 vtables become equal
+with a build that compiles the real query futures.
 
 ## Inferences
 
@@ -100,7 +107,7 @@ Inference: with the 150 bytes, 7,183 of 18,757 bytes are shown equal and 1,320 a
   bound on what a data re-comparison of the existing info-api builds could close; they do not need new function matches.
 - None of the 36 panic Locations is equal. A Location holds the source path, line and column, so it can only be equal
   to a build compiled at the path `info_server/src/...` with the same line numbers; no harness does that yet.
-- With the 572 jump-table bytes above, 7,033 of 18,757 bytes are shown equal; another 1,320 bytes are source-implied (above), together 8,353. The data side of the identity gate is not met: 10,404 of 18,757 bytes are neither.
+- With the 572 jump-table bytes above, 7,033 of 18,757 bytes were shown equal before the harness rerun; another 1,320 bytes were source-implied (above). After the rerun 10,125 are equal to a build (the 1,320 included). The data side of the identity gate is not met: 8,632 of 18,757 bytes are neither.
 
 ## Unknowns
 

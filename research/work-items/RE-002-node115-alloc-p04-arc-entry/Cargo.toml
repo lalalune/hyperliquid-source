@@ -1,0 +1,8 @@
+[workspace]
+members = ["up", "bin"]
+resolver = "2"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 6

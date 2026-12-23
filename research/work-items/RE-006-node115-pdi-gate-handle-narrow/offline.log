@@ -1,0 +1,75 @@
+== target facts and rebuild (narrow.py)
+$ python3 research/work-items/RE-006-node115-pdi-gate-handle-narrow/narrow.py --rebuild
+target 0x2c3c800 0x2c3cb7b 891 bytes 190 instructions
+target dead compare: cmp byte ptr [r15+0x42af], 0x0 | next: mov rdi, rbx
+cargo exit 0
+model _ZN2l16handle17hbab9123e83abcb19E 880 bytes 187 instructions
+normalized differing lines 13
+  -test byte ptr [r15+0x7b8], 0x1
+  -jne X
+  +cmp byte ptr [r15+0x7b8], 0x1
+  +je X
+  -test byte ptr [r15+0x7b9], 0x1
+  +cmp byte ptr [r15+0x7b9], 0x0
+  -mov rax, qword ptr [r13+0x0]
+  -cmp eax, 0x2
+  -jb X
+  -cmp byte ptr [r15+0x42af], 0x0
+  -jmp X
+  +mov rdi, rbx
+  +call X
+unwind_compare_115.py (compiled object vs target):
+symbol _ZN2l16handle17hbab9123e83abcb19E
+code outside relocation fields False
+range differs
+  compiled 880
+  target   891
+cfa differs
+  compiled 0400000000410e10420e18420e20420e28420e30410e38470ec00383078c068d058e048f0386020345010e38410e30420e28420e20420e18420e10410e08410ec0030000
+  target   0400000000410e10420e18420e20420e28420e30410e38470ec00383078c068d058e048f0386020356010e38410e30420e28420e20420e18420e10410e08410ec0030000
+cie equal
+personality equal
+lsda differs
+  compiled ff9b41013b2f8e01dd0600ce011e9c0600ec011c000088021fb30600a702c6010000ed03a901b30600f505259e0600a1060aad0601c2060dd70601cf062100007f00000000
+  target   ff9b41013b2f8e01e80600ce011ead0600ec011c000088021fc40600a702d7010000fe03a901c40600860625af0600b2060abe0601d3060de20601e0061b00007f00000000
+types equal
+result range
+
+== owner evidence (objdump, readelf; the byte reads used a scratch ELF reader, same result with the section table)
+$ objdump -d -M intel --start-address=0x2c3c908 --stop-address=0x2c3c90f artifacts/node/115/hl-node | tail -1
+ 2c3c908:	4c 8d 0d 31 0f 81 03 	lea    r9,[rip+0x3810f31]        # 644d840 <__register_atfork@plt+0x5bcb0>
+$ readelf -rW artifacts/node/115/hl-node | grep -m1 ^000000000644d840
+000000000644d840  0000000000000008 R_X86_64_RELATIVE                         438d15
+$ python3 -c (read 0x23 bytes at vaddr 0x438d15 and 24 bytes at 0x644d840 from .rodata/.data.rel.ro)
+b'l1/src/exchange/impl_abstraction.rs'
+len 35 line 279 col 28
+$ callers of 0x2c3c800 (scan of e8 rel32 in .text)
+0x2c3c800 called from 0x2bdd9ac
+
+== Negative results: scratch variant runs (names: model size in bytes, then normalized lines of each listing, then differing lines). Base = harness/l1/src/main.rs before the change.
+kind-2 arm forms (all keep the model at 880 B / 13 lines or worse):
+c2 merged condition with let-bound result: size 878 122 14 (before the landing-pad change)
+c4 match guards K::C if ...: size 878 122 14
+c6 Ok(submit(..)?) on the f42af path: size 1148 170 66
+c7 merged condition with Ok(..?): size 1144 170 66
+h1 || kind.is_some(): size 880 123 13
+h2 || matches!(x, C | D): size 880 123 13
+h3 || k == K::C: size 880 123 13
+h4 || dexes.len() < usize::MAX: size 880 123 13
+i1 non-inline submit wrapper: size 928 132 26
+i2 inline submit wrapper: size 880 123 13
+i3 action moved to a local: size 880 123 13
+i4 let r = submit(..); return r: size 880 123 13
+i5 match re-wrap of the result: size 880 123 13
+j1 f42af as AtomicBool (keeps a movzx): size 908 127 21
+j2 all three flags AtomicBool: size 912 129 21
+k1 Option<String> None dropped in the f42af block: size 880 123 13
+k3 empty Vec dropped: size 880 123 13
+k4 empty String dropped: size 880 123 13
+k5 ok_or(L1Error) dropped (keeps a drop call): size 1145 162 56
+q1 sibling-shaped inner(.., Some(V0)) with const V0 = 0: size 880 123 13
+q2 same with fn v0() -> 0: size 880 123 13
+q3 same with black_box in v0: size 914 128 22
+gate helper fn gate(st, kind, x, flag, idx) (no attribute, inline, inline(always); flag/idx constants): 854-949 B, 13+ lines worse
+combined bool let skip = match kind {..} (m1-m3): 871-907 B, 20-59 lines
+landing pad: the 0x2a88af0 call gets the separate pad with any no-op drop value live across it (Option<String> None, Vec::new(), Ok(()) of Result<(), L1Error>): 878 -> 880 B, 14 -> 13 lines
