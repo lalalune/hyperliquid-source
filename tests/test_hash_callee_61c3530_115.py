@@ -172,6 +172,29 @@ def test_metaclass_lying_buffer_refused():
     assert hash_callee(memoryview(b"abc"), 7) == hash_callee(b"abc", 7)
 
 
+def test_delegated_hash_exact_pair():
+    # Only 129..240 -> DELEGATE_MID and 241+ -> DELEGATE_LONG are
+    # handoffs the window makes. Forged pairs (bool/float length,
+    # in-window/negative length, mismatched or non-int target)
+    # must refuse instead of spelling a delegation that never
+    # happens; the genuine pairs are unchanged.
+    for length, target in ((129, DELEGATE_MID), (240, DELEGATE_MID),
+                           (241, DELEGATE_LONG)):
+        exc = DelegatedHash(length, target)
+        assert exc.length == length and exc.target == target
+    for bad in ((True, DELEGATE_MID), (129.9, DELEGATE_MID),
+                (3, DELEGATE_MID), (128, DELEGATE_MID),
+                (-5, DELEGATE_MID), (129, DELEGATE_LONG),
+                (241, DELEGATE_MID), (129, True), (129, "x")):
+        try:
+            DelegatedHash(*bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("forged delegation accepted: %r"
+                                 % (bad,))
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
