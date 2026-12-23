@@ -181,9 +181,15 @@ class CachedTombstoneState:
         if type(self.has_covering_key) is not bool:
             raise ValueError("has_covering_key must be an exact bool")
         self.max_seqnum = new_max
-        if self.covering_key is not None and covering_entry is not None:
-            self.covering_key = covering_entry
-        self.has_covering_key = True
+        # Both consumers (TableCache::Get 0x5f40569..0x5f405b5 and
+        # TableCache::UpdateRangeTombstoneSeqnums 0x5f3d5c6..0x5f3d609)
+        # test the +0x190 covering-key string pointer for NULL and branch
+        # past BOTH std::string::_M_replace and `movb $0x1, 0x198(...)`
+        # when it is NULL, so has_covering_key stays False on a null slot.
+        if self.covering_key is not None:
+            if covering_entry is not None:
+                self.covering_key = covering_entry
+            self.has_covering_key = True
         return True
 
 
