@@ -161,7 +161,7 @@ def cases():
   state=(state*6364136223846793005+1442695040888963407)&((1<<128)-1);source=state.to_bytes(16,'little')[:i%17];result.add((i&1,(state>>64)&U64,(state>>32)&U64,source))
  return sorted(result)
 def corpus(data):
- p=parameters(data);return ''.join(f'{m}\t{used}\t{limit}\t{s.hex() or "-"}\t{relation(s,m==1,used,limit,p)}\n' for m,used,limit,s in cases()).encode()
+ p=parameters(data);return ''.join(f'{m}\t{used}\t{limit}\t{s.hex() or "-"}\t{relation(s,m,used,limit,p)}\n' for m,used,limit,s in cases()).encode()
 def validate(binary):
  data=Path(binary).read_bytes();need(analyze(data)==json.loads((PACKET/'records.json').read_text()),'frozen records differ');raw=corpus(data);need(raw==(COMPONENT/'cases.tsv').read_bytes(),'frozen cases differ');return {'status':'PASS','targetSHA256':SHA,'cases':len(raw.splitlines()),'fixtureSHA256':sha(raw),'captureExecutionOrEmulation':False}
 if __name__=='__main__':

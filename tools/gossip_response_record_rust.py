@@ -108,7 +108,7 @@ def main():
   params=oracle.parameters(changed);baseparams=oracle.parameters(target)
   witnesses=[]
   for mode,count,limit,source in oracle.cases():
-   x=oracle.relation(source,mode==1,count,limit,baseparams);y=oracle.relation(source,mode==1,count,limit,params)
+   x=oracle.relation(source,mode,count,limit,baseparams);y=oracle.relation(source,mode,count,limit,params)
    if x!=y:
     witnesses.append({'mode':mode,'charged':count,'limit':limit,'inputHex':source.hex(),'original':x,'corrupted':y});break
   assert witnesses
