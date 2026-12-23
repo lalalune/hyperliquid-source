@@ -1,0 +1,12 @@
+diff -ru RE-001-node115-vendored-p05-json-access/harness/l/src/book.rs RE-002-node115-vendored-p16-twap-heap/harness/l/src/book.rs
+--- RE-001-node115-vendored-p05-json-access/harness/l/src/book.rs
++++ RE-002-node115-vendored-p16-twap-heap/harness/l/src/book.rs
+@@ -73,7 +73,7 @@
+ #[derive(De)] #[serde(bound(deserialize = "M: Market"))] pub struct TwapState<M: Market> { pub u: User, pub s: TwapSchedule<M>, pub n: u64, pub t: Time, pub e: M::Sz, pub E: Ntl, pub S: u64 }
+ #[derive(De)] #[serde(bound(deserialize = "M: Market"))] pub struct WaitingTwap<M: Market> { pub u: User, pub t: TwapTrigger<M>, pub s: TwapSchedule<M>, pub T: u64 }
+ #[derive(De)] #[serde(bound(deserialize = "M: Market"))] pub struct TwapTracker<M: Market> {
+-    pub running_heap: std::collections::BinaryHeap<small::TwapHeapKey>, pub user_to_id_to_state: L1Map<User, L1Map<TwapId, TwapState<M>>>, #[serde(default)] pub user_to_id_to_waiting: L1Map<User, L1Map<TwapId, WaitingTwap<M>>>,
++    pub running_heap: std::collections::BinaryHeap<std::cmp::Reverse<small::TwapHeapKey>>, pub user_to_id_to_state: L1Map<User, L1Map<TwapId, TwapState<M>>>, #[serde(default)] pub user_to_id_to_waiting: L1Map<User, L1Map<TwapId, WaitingTwap<M>>>,
+ }
+ 
+ /// Volume scaled by the exchange's smoothing factor, next to the raw volume.
