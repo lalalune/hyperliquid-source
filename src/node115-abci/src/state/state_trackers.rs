@@ -78,6 +78,8 @@ macro_rules! fields {
     (@take $o:expr, $name:literal, $e:expr) => { $o.unwrap_or_else(|| $e) };
 }
 
+pub(super) use fields;
+
 impl Value for u64 {
     fn read(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<Self, GuardError> {
         read_u64(cursor, byte)
