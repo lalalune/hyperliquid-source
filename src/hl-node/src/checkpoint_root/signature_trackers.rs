@@ -36,7 +36,7 @@ impl<'a> Reader<'a> {
 
     // Claim each nonempty owned allocation once per tracker. A repeated
     // ID must not amplify a small fixture into unrelated nested maps.
-    fn buffer(&mut self, id: u64, size: usize) -> Option<&'a [u8]> {
+    pub(super) fn buffer(&mut self, id: u64, size: usize) -> Option<&'a [u8]> {
         if size == 0 {
             return Some(&[]);
         }
