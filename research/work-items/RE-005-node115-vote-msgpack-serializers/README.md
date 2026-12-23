@@ -1,0 +1,85 @@
+# RE-005 #3912: MessagePack serializers of the two vote actions
+
+Target: Linux x86-64 node #115, SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+Addresses are ELF virtual addresses. Static comparison only; no target or built program was run.
+
+Question: what do the tagged MessagePack serializers of `VoteGlobalAction` and
+`ValidatorL1VoteAction` compile from, in the crates that start at 0x3000000 and 0x5000000?
+
+| Address | Bytes | Function | Called from |
+|---|---:|---|---|
+| 0x46c3d40 | 9,877 | `VoteGlobalAction`, `to_vec_named` writer | action dispatcher 0x36b1600 |
+| 0x46bae40 | 9,877 | `VoteGlobalAction`, owned `Vec<u8>` writer | action dispatcher 0x36b3f80 |
+| 0x46d0470 | 5,078 | `ValidatorL1VoteAction`, `to_vec_named` writer | 0x36b1600 |
+| 0x46cde00 | 5,088 | `ValidatorL1VoteAction`, owned writer | 0x36b3f80 |
+| 0x50cd9b0 | 5,208 | `ValidatorL1VoteAction`, `to_vec_named` writer | action dispatcher 0x4d84400 |
+| 0x41b3f80 | 320 | `serialize_entry::<str, Hip3CrossMarginTradingMode>` | tagged map of 0x46c3d40 |
+| 0x41b4950 | 484 | `serialize_entry::<str, Option<Text>>` | tagged map of 0x46c3d40 |
+| 0x41b7fb0 | 502 | `serialize_entry::<str, Option<Window>>` | tagged map of 0x46c3d40 |
+| 0x41b8e90 | 535 | `serialize_entry::<str, Option<ValidatorL1VoteAction>>` | tagged map of 0x46c3d40 |
+
+Nine functions, 36,969 bytes. 0x50d0cc0 (5,085 bytes, the owned copy in the last crate) also matches.
+It is compared as a tenth function and is not registered here because another lane works on it.
+
+## What is compared
+
+`replay.py` requires, for each function:
+
+- the size of the complete FDE, and every byte outside the relocation fields (37,378 of 42,054);
+- the exception table, all bytes, and the frame record after the pointers (the four entries have no exception table);
+- for every relocation the referent: strings by content, the jump table entry by entry, panic locations by
+  file, line and column, imported functions by name;
+- for every called function that all ten functions agree on one address within a crate: 183 callees, one
+  address each. The two copies of `VoteGlobalAction` have equal bytes outside the fields; their callees tell
+  them apart, and an exchange fails.
+
+`records.json` holds the compiled bodies, fields and callees. `offline.log` is the output for two clean builds,
+which are equal.
+
+## Corrections to the types
+
+The source starts from `src/node115-alt-trading-action-serialize` with its types flattened into two modules.
+These changes were needed for equal bytes, exception tables and callees:
+
+- `ValidatorL1VoteAction::D` holds a type of its own around the string, not the shared text type;
+- `N { s, j }` hold `Option<Unvalidated<NonZeroU64>>`; `gg.s` and `tt.r` hold `Unvalidated<NonZeroU64>`;
+- `SetMarginTableIds` holds a map of text to `u32`; `SetFundingMultipliers`, `SetFundingInterestRates` and
+  `SetFundingClamps` hold maps of text to text;
+- the signer of `CSignerAction::VoteJail` is an address type distinct from the `CSigner` action.
+
+The shared crate is not changed: other packets pin it.
+
+## Inferences and gaps
+
+- Names of the wrapper types are ours. What the code shows is that they are distinct instantiations.
+- Which functions share a codegen unit decides inlining and argument passing. The target does not state its
+  units. `src/main.rs` and `actions/src/unit.rs` have unreferenced filler functions whose only purpose is
+  to give modules the weight that leads to a matching partition. The filler and the module of `Unvalidated`,
+  `Token` and `VoteGlobalAction` are chosen by search, not established. No filler is counted.
+- The build for the crate at 0x3000000 uses rmp 0.8.14, which gives the 713-byte `write_map_len` of the
+  target (0x3d4f6d0). With 0.8.15 the body of 0x46d0470 is the same but its exception table lacks one entry.
+  The build for the crate at 0x5000000 uses rmp 0.8.15: with 0.8.14 no partition was found that inlines the
+  map header into 0x50cd9b0. This does not show that the target has 0.8.15, and its 0x57ce100 differs in one test.
+- The four `serialize_entry` functions are in the crate at 0x3000000 but compiled in the second build, so their
+  crate placement in the reconstruction is not that of the target.
+- 177 callees are compiled here, 157 with the size of the target. The others, such as `write_str`, are inlined
+  differently here; `records.json` lists both sizes. Callee bodies are not credited by this packet.
+- The jemalloc functions are compared by address only, through the agreement of all callers.
+- The JSON copies (0x46bd4e0, 0x46d1dd0, 0x50cee10, 0x50d20a0) do not match with these builds.
+
+## Reproduce
+
+```sh
+P=research/work-items/RE-005-node115-vote-msgpack-serializers
+bash $P/build.sh work/vote-a
+bash $P/build.sh work/vote-b
+python3 -B $P/replay.py work/vote-a work/vote-b | diff $P/offline.log -
+python3 -B $P/replay.py
+python3 tools/run_tests.py --only tests/test_vote_msgpack_serializers_115.py
+(cd $P && sha256sum -c MANIFEST.sha256)
+```
+
+Tools: rustc 1.95.0 (ThinLTO, four codegen units, overflow checks), pyelftools, GNU c++filt. All crates are vendored
+in this repository. The controls in the test change every seventh byte outside the fields, move each operand,
+change the exception table and the frame record, and exchange the two copies of each action.

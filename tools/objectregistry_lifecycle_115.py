@@ -214,6 +214,15 @@ class RegistryMap:
     def insert(self, key, weak):
         if type(key) is not str:
             raise ValueError('insert requires exact str key')
+        # std::map::insert does not replace an existing key: a
+        # duplicate insert returns the existing node and leaves
+        # the tree, node index, and count unchanged (the passed
+        # weak_ptr is not adopted). Building a second node here
+        # made count disagree with the node index and destroy
+        # released/deleted the same key twice.
+        existing = self.nodes.get(key)
+        if existing is not None:
+            return existing
         node = MapNode(key, weak)
         self.nodes[key] = node
         if self.root is None:
