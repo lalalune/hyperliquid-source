@@ -1,0 +1,17 @@
+$ build.sh $TMPDIR/pk
+    Finished `release` profile [optimized] target(s) in 4.17s
+$TMPDIR/pk/release/deps
+$ python3 match.py --object $DEPS
+object OrderCore::clone: 592 B, equals rebuilt.bin and named relocations: True
+OrderCore::clone 0x2455120..0x2455370: 592 B, raw equal 560, masked 32, unmasked equal True, relocations bound 8/8
+match.json reproduces: True
+$ python3 controls.py $DEPS default
+control default: target 592 B, rebuilt sizes [592], match True
+$ build.sh $TMPDIR/pkc order/int-head
+    Finished `release` profile [optimized] target(s) in 4.22s
+$TMPDIR/pkc/release/deps
+$ python3 controls.py $DEPS_CONTROL int-head
+control int-head: target 592 B, rebuilt sizes [566], match False
+$ python3 match.py --verify
+OrderCore::clone 0x2455120..0x2455370: 592 B, raw equal 560, masked 32, unmasked equal True, relocations bound 8/8
+match.json reproduces: True
