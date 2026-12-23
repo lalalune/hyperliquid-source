@@ -60,3 +60,42 @@ checks selected operands and prints all instructions for manual branch
 review. No runtime type frequency, other products, Rust comparison, masks,
 registration or full gate claimed. Next trace the advance stores to the
 two current fields before validity is tested.
+
+## Does the callback see the old node or its successor?
+
+Base bb304047304d403dcf220399d2e254f2567fc998. Same input and toolchain.
+Replay both scripts, since resolve.py checks the validity and getter bodies
+used as contracts by advance.py.
+
+```sh
+python3 -B "$d/advance.py" | diff -u "$d/advance.log" -
+```
+
+advance.log adds complete FDEs [0x6063060,0x6063070) and
+[0x6063df0,0x60643c0) to the comparison. The former loads current from
++0x10, dereferences its first qword and stores the result back. In the
+latter, 0x6064230 optionally copies [+0x30,+0x40) into [+0x40,+0x50).
+The path skipping this copy and the path through it both reach 0x6064239.
+That block performs the same three operations on +0x38. In particular
+the backup pointer at +0x48 is not the buffer source. Calls via +0xb0
+at 0x6063e2f and 0x6063e4d are internal to advance.
+
+The graph includes both outcomes of every conditional jump, direct jumps
+and ordinary call fallthrough. It stops at ret or the final guard failure
+call. From each entry 5/5 and 313/329 decoded instructions respectively
+are reachable by these rules. Removing any one of the three update
+instructions disconnects the sole normal return in both graphs. Neither
+store can loop back to the update. Two synthetic edges bypassing stores
+were rejected. Assume ABI-preserved rbx, a valid current node at entry,
+and no external mutation during the calls. No exception path claim.
+
+At 0x5f08806 the validity byte is saved, then tested at 0x5f08829 on
+the issue path. With zero width, known predicate, clean status and default
+provider supplied as branch conditions, the replay derives the zero test
+from the successor and walks to false return preparation or prefix load.
+4/4 slot sequences agree. A zero successor stops after two calls.
+A nonzero successor adds the getter exactly once and the prefix address
+is successor+8. The synthetic value 0x2000 represents nonnull only.
+No captured execution or full model equivalence. Next check whether the
+same concrete getter is reused after the nonzero-width reader returns
+without a change of iterator, subject to the reader side effects.
