@@ -384,3 +384,64 @@ fn wide_integer_admission_order() {
         s.templates[0]
     );
 }
+
+#[test]
+fn fractional_rates_wide() {
+    for (s, bits) in [
+        ("0.10000000000000000", 0x3fb999999999999a),
+        ("1844674407370955161.6", 0x43b999999999999a),
+        ("7922816251426433759354395033.5", 0x45b999999999999a),
+        ("7.9228162514264337593543950335", 0x401fb0f6be506019),
+        (".0000000000000000000000000001", 0x3a1fb0f6be50601a),
+        ("0.1234567890123456789012345678", 0x3fbf9add3746f660),
+        ("1234567890123456.75", 0x43118b54f22aeb03),
+        ("0.00000000000000000000001", 0x3b282db34012b252),
+        ("0.0000000000000000000000000000", 0),
+    ] {
+        for sign in ["", "+", "-"] {
+            let text = format!("{sign}{s}");
+            let expected = if sign == "-" && bits != 0 {
+                bits | (1 << 63)
+            } else {
+                bits
+            };
+            assert_eq!(
+                rate_decimal(&text).map(f64::to_bits),
+                Some(expected),
+                "{text}"
+            );
+            assert_eq!(short_decimal(&text), None);
+        }
+    }
+    for text in [
+        "7922816251426433759354395033.6",
+        "0.1234567890123456789012345678_",
+        ".00000000000000000000000000001",
+    ] {
+        assert_eq!(rate_decimal(text), None);
+    }
+}
+
+#[test]
+fn fractional_rates_order() {
+    let mut s = state();
+    let now = Date::from_ce_days(719163).unwrap();
+    let padded = format!("0.{}5", "_".repeat(97));
+    let wide = "-0.2_500000000000000000000000000";
+    let long = "1".repeat(101);
+    let fees = [&padded[..], wide, "0", "1"];
+    assert_eq!(
+        start(&mut s, key(1), now, [&padded, wide, "0", &long], &[]),
+        Outcome::Status(0x158)
+    );
+    assert!(s.users.is_empty());
+    s.templates = vec![[0.5, -0.25, 0., 1.]];
+    assert_eq!(
+        start(&mut s, key(1), now, fees, &[]),
+        Outcome::Status(0x1a2)
+    );
+    assert_eq!(
+        s.users[&key(1)].custom.as_ref().unwrap().requested,
+        s.templates[0]
+    );
+}
