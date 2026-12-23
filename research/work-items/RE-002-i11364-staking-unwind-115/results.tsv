@@ -123,9 +123,9 @@ start	end	set	source	result	packets	node_record	compiled_record	harness	symbol
 0x2740bd0	0x2740f37	A	bulk	equal	RE-008-alt-staking-field-placement	c4b37ff916836e30			
 0x2753f90	0x27541da	A	this-packet	equal	RE-008-staking-tracker-writers	66057f26faa941d5	66057f26faa941d5	research/work-items/RE-002-node115-trading-state-encoders/harness	_ZN22trading_state_encoders1_102_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..EpochTracker$LT$V$GT$$GT$9serialize17h69de51c2b0e720e8E
 0x27541e0	0x2754579	A	this-packet	equal	RE-008-staking-tracker-writers	1ea1380b073e29c3	1ea1380b073e29c3	research/work-items/RE-002-node115-trading-state-encoders/harness	_ZN22trading_state_encoders1_102_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..EpochTracker$LT$V$GT$$GT$9serialize17h48fe3141963f05a0E
-0x275c4f0	0x275c79f	A	-	no-compiled-binding	RE-001-node115-exact-copy-registration	f96cb04d510828e4			
-0x275c7a0	0x275cae9	A	-	no-compiled-binding	RE-001-node115-exact-copy-registration	e283d62bccea1a4b			
-0x275caf0	0x275cd96	A	-	no-compiled-binding	RE-001-node115-exact-copy-registration	91967877e056a760			
+0x275c4f0	0x275c79f	A	this-packet	equal	RE-001-node115-exact-copy-registration	f96cb04d510828e4	f96cb04d510828e4	capture:RE-001-node115-action-tracker-writers	_ZN7replies1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$replies..EpochVote$LT$T$GT$$GT$9serialize17h7d6d66e5bfe98e2aE
+0x275c7a0	0x275cae9	A	this-packet	equal	RE-001-node115-exact-copy-registration	e283d62bccea1a4b	e283d62bccea1a4b	capture:RE-001-node115-action-tracker-writers	_ZN7replies1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$replies..EpochVote$LT$T$GT$$GT$9serialize17h94f0211343bbc166E
+0x275caf0	0x275cd96	A	this-packet	equal	RE-001-node115-exact-copy-registration	91967877e056a760	91967877e056a760	capture:RE-001-node115-action-tracker-writers	_ZN7replies1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$replies..EpochVote$LT$T$GT$$GT$9serialize17hbe5a1611d374c8a7E
 0x276bba0	0x276bdb2	A	bulk-open	not-built	RE-008-alt-serializer-abi	9a588f0f804a6b48			
 0x276be50	0x276c105	A	this-packet	equal	RE-002-i3929-p12-trading-state-rematch	d10fe7d6f9b02935	d10fe7d6f9b02935	research/work-items/RE-002-node115-trading-state-encoders/harness	_ZN22trading_state_encoders7staking1_100_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..staking..EpochState$GT$9serialize17h24a70b1a769968afE
 0x276c110	0x276c32f	A	bulk-open	not-built	RE-008-i3928-staking-validator-rmp	3a81ade7c5581afc			
@@ -305,8 +305,8 @@ start	end	set	source	result	packets	node_record	compiled_record	harness	symbol
 0x3672150	0x367240d	A	this-packet	equal	RE-001-node115-exact-copy-registration	81cfa71566349fde	81cfa71566349fde	research/work-items/RE-002-node115-trading-state-encoders/harness	_ZN22trading_state_encoders5small1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..small..LatestValue$LT$V$GT$$GT$9serialize17he3885ae795b931f3E
 0x3676a30	0x3676c32	C	-	not-a-compared-complete-fde-window		7c8a1543dba85f65			
 0x3689390	0x36898ab	C	-	not-a-compared-complete-fde-window		687c2048412e5137			
-0x3690580	0x36908c9	A	-	no-compiled-binding	RE-001-node115-exact-copy-registration	e283d62bccea1a4b			
-0x3690b80	0x3690e26	A	-	no-compiled-binding	RE-001-node115-exact-copy-registration	91967877e056a760			
+0x3690580	0x36908c9	A	this-packet	equal	RE-001-node115-exact-copy-registration	e283d62bccea1a4b	e283d62bccea1a4b	capture:RE-001-node115-action-tracker-writers	_ZN7replies1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$replies..EpochVote$LT$T$GT$$GT$9serialize17h94f0211343bbc166E
+0x3690b80	0x3690e26	A	this-packet	equal	RE-001-node115-exact-copy-registration	91967877e056a760	91967877e056a760	capture:RE-001-node115-action-tracker-writers	_ZN7replies1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$replies..EpochVote$LT$T$GT$$GT$9serialize17hbe5a1611d374c8a7E
 0x36c68e0	0x36c6b97	A	this-packet	equal	RE-002-i3929-p12-trading-state-rematch	78c2f61a21402723	78c2f61a21402723	research/work-items/RE-002-node115-trading-state-encoders/harness	_ZN22trading_state_encoders7staking1_100_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..staking..EpochState$GT$9serialize17h9c1eed3c0d495d54E
 0x36c6dc0	0x36c7075	A	this-packet	equal	RE-002-i3929-p12-trading-state-rematch	d10fe7d6f9b02935	d10fe7d6f9b02935	research/work-items/RE-002-node115-trading-state-encoders/harness	_ZN22trading_state_encoders7staking1_100_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..staking..EpochState$GT$9serialize17h24a70b1a769968afE
 0x36c7750	0x36c7a94	A	this-packet	equal	RE-002-i3929-p12-trading-state-rematch	c78b5510752113df	c78b5510752113df	research/work-items/RE-002-node115-trading-state-encoders/harness	_ZN22trading_state_encoders7staking1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..staking..ValidatorState$GT$9serialize17he685df9d5a282366E
@@ -351,8 +351,8 @@ start	end	set	source	result	packets	node_record	compiled_record	harness	symbol
 0x3bd5b00	0x3bd5ff4	A	bulk	equal	RE-008-alt-staking-field-placement	b8894fb986bcaf8d			
 0x3bd6350	0x3bd6449	A	bulk	equal	RE-008-alt-staking-field-placement	51e4ec611fe05043			
 0x3bd6450	0x3bd6549	A	bulk	equal	RE-008-alt-staking-field-placement	51e4ec611fe05043			
-0x3be64e0	0x3be66d3	A	-	no-compiled-binding	RE-008-i3928-epoch-local	b37f5dc907646565			
-0x3be66e0	0x3be68e7	A	-	no-compiled-binding	RE-008-i3928-epoch-local	4f88f5935e6b5096			
+0x3be64e0	0x3be66d3	A	this-packet	equal	RE-008-i3928-epoch-local	b37f5dc907646565	b37f5dc907646565	capture:RE-008-i3928-epoch-local (retry)	_ZN11abci_rmp_w91_74_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$abci_rmp_w9..S499$GT$9serialize17ha59c2afa31d62ea8E
+0x3be66e0	0x3be68e7	A	this-packet	equal	RE-008-i3928-epoch-local	4f88f5935e6b5096	4f88f5935e6b5096	capture:RE-008-i3928-epoch-local (retry)	_ZN11abci_rmp_w91_74_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$abci_rmp_w9..S519$GT$9serialize17h8fd2e9e7437c45b7E
 0x3c31a70	0x3c31e88	A	this-packet	equal	RE-008-node115-staking-record-writers	025607edd4ea907f	025607edd4ea907f	research/work-items/RE-008-i3928-staking-proposal	_ZN12staking_rows1_75_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$staking_rows..Vote$GT$9serialize17h6e2b3e474f978b5cE
 0x3c31e90	0x3c32003	A	this-packet	equal	RE-008-node115-staking-record-writers	b1dbbb77931321d3	b1dbbb77931321d3	research/work-items/RE-008-node115-staking-record-writers/harness	_ZN22staking_record_writers5types1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$staking_record_writers..types..VoteChoiceWeight$GT$9serialize17h2711d5a1aadffdbaE
 0x3c32010	0x3c322b3	A	bulk	equal	RE-008-alt-serializer-abi	a486695df841872c			
@@ -384,7 +384,7 @@ start	end	set	source	result	packets	node_record	compiled_record	harness	symbol
 0x3c3a290	0x3c3a3eb	A	this-packet	equal	RE-008-node115-staking-identity-batch-23	0e34fd9115585b35	0e34fd9115585b35	research/work-items/RE-008-node115-staking-identity-batch-23/probe.rs	all_validators
 0x3c3a3f0	0x3c3a6f2	A	this-packet	padding	RE-008-i3928-staking-signer-lookup-115	bc6454ade846df15	d3d33f3c77695100	capture:RE-008-i3928-staking-signer-lookup-115	is_foundation_signer
 0x3c3a700	0x3c3adf5	A	bulk-open	not-built	RE-009-i3928-staking-relocations-wave2-115	8a40dd54dd299674			
-0x3c3ae00	0x3c3b2ae	M	-	no-compiled-binding	RE-008-i3928-delegator-summary-115	02efdf23fcfeaa84			
+0x3c3ae00	0x3c3b2ae	M	this-packet	equal	RE-008-i3928-delegator-summary-115	02efdf23fcfeaa84	02efdf23fcfeaa84	capture:RE-008-i3928-delegator-summary-115	delegator_summary
 0x3c3b2b0	0x3c3b783	M	-	not-a-compared-complete-fde-window		baef831a5012605c			
 0x3c3b790	0x3c3b8d5	A	this-packet	equal	RE-001-i3928-core-logic-wave1	0087c0b6c90333c1	0087c0b6c90333c1	capture:RE-001-i3928-core-logic-wave1	_ZN8wq_drain22withdrawal_queue_drain17hdb210ede872717a2E
 0x3c3b8e0	0x3c3bbc9	A	this-packet	equal	RE-008-node115-staking-identity-batch-24	4bd429136b6b6e9b	4bd429136b6b6e9b	capture:RE-008-node115-staking-identity-batch-24	balance
@@ -652,9 +652,9 @@ start	end	set	source	result	packets	node_record	compiled_record	harness	symbol
 0x51707f0	0x5170b57	A	bulk	equal	RE-008-alt-staking-field-placement	c4b37ff916836e30			
 0x518b3a0	0x518b5dd	A	bulk	equal	RE-008-alt-serializer-abi	0dee3acae66dba3c			
 0x518b7e0	0x518b8fc	A	bulk	equal	RE-008-alt-serializer-reserve	c5e15912362ee150			
-0x518bd50	0x518bfff	A	-	no-compiled-binding	RE-001-node115-action-tracker-writers	f96cb04d510828e4			
-0x518c000	0x518c2a6	A	-	no-compiled-binding	RE-001-node115-action-tracker-writers	91967877e056a760			
-0x518c2b0	0x518c5f9	A	-	no-compiled-binding	RE-001-node115-action-tracker-writers	e283d62bccea1a4b			
+0x518bd50	0x518bfff	A	this-packet	equal	RE-001-node115-action-tracker-writers	f96cb04d510828e4	f96cb04d510828e4	capture:RE-001-node115-action-tracker-writers	_ZN7replies1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$replies..EpochVote$LT$T$GT$$GT$9serialize17h7d6d66e5bfe98e2aE
+0x518c000	0x518c2a6	A	this-packet	equal	RE-001-node115-action-tracker-writers	91967877e056a760	91967877e056a760	capture:RE-001-node115-action-tracker-writers	_ZN7replies1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$replies..EpochVote$LT$T$GT$$GT$9serialize17hbe5a1611d374c8a7E
+0x518c2b0	0x518c5f9	A	this-packet	equal	RE-001-node115-action-tracker-writers	e283d62bccea1a4b	e283d62bccea1a4b	capture:RE-001-node115-action-tracker-writers	_ZN7replies1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$replies..EpochVote$LT$T$GT$$GT$9serialize17h94f0211343bbc166E
 0x51a75a0	0x51a77b2	A	bulk-open	not-built	RE-008-alt-serializer-abi	9a588f0f804a6b48			
 0x51a7ac0	0x51a7d77	A	this-packet	equal	RE-002-i3929-p12-trading-state-rematch	78c2f61a21402723	78c2f61a21402723	research/work-items/RE-002-node115-trading-state-encoders/harness	_ZN22trading_state_encoders7staking1_100_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..staking..EpochState$GT$9serialize17h9c1eed3c0d495d54E
 0x51a7fa0	0x51a8255	A	this-packet	equal	RE-002-i3929-p12-trading-state-rematch	d10fe7d6f9b02935	d10fe7d6f9b02935	research/work-items/RE-002-node115-trading-state-encoders/harness	_ZN22trading_state_encoders7staking1_100_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..staking..EpochState$GT$9serialize17h24a70b1a769968afE
@@ -680,7 +680,7 @@ start	end	set	source	result	packets	node_record	compiled_record	harness	symbol
 0x535de80	0x535e1f6	A	bulk	equal	RE-008-alt-serde-bytes	3a697aed0e5c262e			
 0x535e200	0x535e32b	A	bulk	equal	RE-008-alt-selector-tables	96cefcdb81bcfbf1			
 0x535e330	0x535e3ba	A	bulk	equal	RE-008-alt-selector-tables	796c5c7d2a87dfbc			
-0x5363c20	0x5363e26	A	-	no-compiled-binding	RE-008-i3928-link-pretty	8e34644627cf6139			
+0x5363c20	0x5363e26	A	this-packet	equal	RE-008-i3928-link-pretty	8e34644627cf6139	8e34644627cf6139	capture:RE-008-i3928-link-pretty (retry)	_ZN3sig1_82_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$sig..GossipPriorityParams$GT$9serialize17h60dc9e94865cc634E
 0x53d4ab0	0x53d4ac1	A	bulk	equal	RE-001-node115-exact-copy-registration	feac59e6cf891671			
 0x53d4e10	0x53d4e57	A	bulk-open	not-built	RE-001-node115-exact-copy-registration	0f37d16057386b72			
 0x53d52c0	0x53d5307	A	bulk-open	not-built	RE-009-i3928-staking-relocations-wave2-115	0f37d16057386b72			
@@ -749,8 +749,8 @@ start	end	set	source	result	packets	node_record	compiled_record	harness	symbol
 0x5a02a60	0x5a02bac	A	this-packet	equal	RE-001-node115-exact-copy-registration	9967d98ac8454a6d	9967d98ac8454a6d	research/work-items/RE-008-i3928-stake-writers-115	timed
 0x5a02bb0	0x5a02e6d	A	this-packet	equal	RE-001-node115-exact-copy-registration	81cfa71566349fde	81cfa71566349fde	research/work-items/RE-002-node115-trading-state-encoders/harness	_ZN22trading_state_encoders5small1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..small..LatestValue$LT$V$GT$$GT$9serialize17he3885ae795b931f3E
 0x5a2fb10	0x5a2fe36	A	variants	equal	RE-001-node115-exact-copy-registration	c89fca657b1458b0			
-0x5aeafe0	0x5aeb0ef	A	-	no-compiled-binding	RE-008-i3928-epoch-pretty	cabfb88c436f4881			
-0x5aeb300	0x5aeb40f	A	-	no-compiled-binding	RE-008-i3928-epoch-pretty	cabfb88c436f4881			
+0x5aeafe0	0x5aeb0ef	A	this-packet	equal	RE-008-i3928-epoch-pretty	cabfb88c436f4881	cabfb88c436f4881	capture:RE-008-i3928-epoch-pretty (retry)	_ZN19staking_json_pretty1_92_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$staking_json_pretty..ValidatorState$GT$9serialize17h1778d9993846893fE
+0x5aeb300	0x5aeb40f	A	this-packet	equal	RE-008-i3928-epoch-pretty	cabfb88c436f4881	cabfb88c436f4881	capture:RE-008-i3928-epoch-pretty (retry)	_ZN19staking_json_pretty1_92_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$staking_json_pretty..ValidatorState$GT$9serialize17h1778d9993846893fE
 0x5b068d0	0x5b06a29	A	this-packet	equal	RE-008-node115-staking-record-writers	f50dd62d40ee0d92	f50dd62d40ee0d92	research/work-items/RE-008-i3928-stake-writers-115	epoch
 0x5b06a30	0x5b06ca1	A	this-packet	equal	RE-008-node115-staking-record-writers	6c4e75c749afbb1b	6c4e75c749afbb1b	research/work-items/RE-008-i3928-stake-writers-115	owned_epoch
 0x5b06ec0	0x5b070bb	A	this-packet	equal	RE-001-node115-exact-copy-registration	60ffb3ebb671a67b	60ffb3ebb671a67b	research/work-items/RE-008-i3928-stake-writers-115	owned_timed
