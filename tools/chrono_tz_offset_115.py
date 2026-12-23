@@ -33,6 +33,17 @@ def _require_fields(*names):
         if name not in globals():
             raise ValueError("state is missing field %r" % name)
 
+
+def _pinned(name, expected):
+    # ZONE_NAMES is the RFC 2822 zone table, MINUS_SIGN the
+    # unicode minus, WHITESPACE the trim set and
+    # INVALID/OUT_OF_RANGE/TOO_SHORT the error tags:
+    # rebound, a real zone/minus spelled invalid, leading
+    # space was not trimmed, or an error spelled another tag.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 BINARY = cpu.BINARY
 SHA256 = cpu.SHA256
 EvidenceError = cpu.EvidenceError
@@ -140,6 +151,7 @@ class Spec:
     @staticmethod
     def trim_count(text, extra=()):
         _require_fields('WHITESPACE')
+        _pinned('WHITESPACE', frozenset({9, 10, 11, 12, 13, 32, 133, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288}))
         cut = 0
         for char in text.decode("utf-8", "surrogateescape"):
             if ord(char) in WHITESPACE or ord(char) in extra:
@@ -159,6 +171,10 @@ class Spec:
     def tz(self, case):
         """timezone_offset(s, colon_or_space, allow_zulu, allow_missing_minutes, allow_minus_sign) as (out bytes) or a panic."""
         _require_fields('INVALID', 'MINUS_SIGN', 'OUT_OF_RANGE', 'TOO_SHORT')
+        _pinned('MINUS_SIGN', 8722)
+        _pinned('INVALID', 3)
+        _pinned('OUT_OF_RANGE', 0)
+        _pinned('TOO_SHORT', 4)
         data, size = case.data, len(case.data)
         m = self.m
         zulu_ok = case.zulu and "tz-zulu-ignored" not in m
@@ -300,6 +316,11 @@ class Spec:
     def zone(self, case):
         """timezone_offset_2822: an ASCII letter run is a zone word (UT, GMT, US names, one military letter), otherwise [+-]hhmm."""
         _require_fields('INVALID', 'MINUS_SIGN', 'OUT_OF_RANGE', 'TOO_SHORT', 'ZONE_NAMES')
+        _pinned('ZONE_NAMES', {'cst': -6, 'cdt': -5, 'est': -5, 'edt': -4, 'mst': -7, 'mdt': -6, 'pst': -8, 'pdt': -7, 'gmt': 0})
+        _pinned('MINUS_SIGN', 8722)
+        _pinned('INVALID', 3)
+        _pinned('OUT_OF_RANGE', 0)
+        _pinned('TOO_SHORT', 4)
         data, size = case.data, len(case.data)
         m = self.m
         if size == 0:
