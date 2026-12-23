@@ -18,9 +18,9 @@ FIELDS = [
     (0x86, 9, "scaled", 0x64e6468, -4),
     (0xb4, 4, "drop_in_place", DROP, -4),
     (0x129, 4, "drop_in_place", DROP, -4),
-    (0x207, 2, ".data.rel.ro.", 0x64768a8, -4),
+    (0x207, 2, "anon", 0x64768a8, -4),
     (0x20d, 9, "unwrap_failed", 0x64df830, -4),
-    (0x214, 2, ".data.rel.ro.", 0x6478258, -4),
+    (0x214, 2, "anon", 0x6478258, -4),
     (0x21a, 9, "panic_const_sub_overflow", 0x64df848, -4),
 ]
 
