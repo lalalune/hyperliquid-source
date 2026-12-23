@@ -137,5 +137,36 @@ class ClearinghouseField58SurrogateRender1815Test(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.render(bad)
 
+class ClearinghouseField58PinnedConstants0315Test(unittest.TestCase):
+    def test_pinned_constants_refused_0315(self):
+        # FIXED emptied skipped the serializer/visitor
+        # operand checks (the lea rcx, [rbx+0x58]
+        # collateralToken operand among them), REFERENCES
+        # emptied skipped the field-name references, and a
+        # rebound matcher/serializer address, digest or
+        # packet path was spelled as this binding.
+        names = ('RELATIVE', 'TARGET', 'PACKET', 'SHA256',
+                 'MATCHER', 'MATCHER_TABLE', 'CH_SER',
+                 'PM_SER', 'PM_SEQ', 'PM_MAP', 'FIXED',
+                 'REFERENCES', 'MATCHER_NAMES')
+        saved = {name: getattr(packet, name) for name in names}
+        try:
+            for field in names:
+                setattr(packet, field, 0)
+                with self.assertRaisesRegex(
+                        ValueError, 'not the pinned value'):
+                    packet.bind(b'')
+                setattr(packet, field, saved[field])
+            del packet.FIXED
+            with self.assertRaisesRegex(
+                    ValueError, 'not the pinned value'):
+                packet.bind(b'')
+        finally:
+            for name, value in saved.items():
+                setattr(packet, name, value)
+        self.assertEqual(packet.render({'a': 'x'}),
+                         b'{\n  "a": "x"\n}\n')
+
+
 if __name__ == '__main__':
     unittest.main()
