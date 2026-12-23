@@ -336,5 +336,19 @@ class ImageOffsetGuard(unittest.TestCase):
                 img.offset(va)
 
 
+
+class Surrogate0315Test(unittest.TestCase):
+    def test_refuses_malformed_input_0315(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact nonnegative"):
+            tool.five_figures('\ud800')
+        with self.assertRaisesRegex(ValueError, "exact nonnegative"):
+            tool.five_figures(True)
+        with self.assertRaisesRegex(ValueError, "exact nonnegative"):
+            tool.five_figures(-5)
+        self.assertEqual(tool.five_figures(123456), 123450)
+        self.assertEqual(tool.five_figures(99999), 99999)
 if __name__ == "__main__":
     unittest.main()
