@@ -1,0 +1,22 @@
+$ python3 -B research/work-items/RE-001-i3925-p01-deposit-shares-narrow3/narrow3.py --rebuild
+node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+target insns 543
+target call encoding sequence: e8 e8 ff15 e8 e8 e8 e8 e8 e8 ff15 e8 e8 ff15 ff15 ff15 e8 e8 e8 ff15
+registry windows overlapping 0x44ad9e0..0x44ae31f: []
+direct calls to 0x37c2a90 (btree Iter::next): 7 at 0x3c4f5e5 0x3dda29d 0x3dda483 0x4168ce3 0x41765b3 0x44ae243 0x4610c45
+$ (codegen-units=3, inline hint on l1_map Iter::next: False) RUSTFLAGS='' CARGO_TARGET_DIR=<fresh temp> cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path <packet>/harness/Cargo.toml
+recorded: rebuilt add_deposit 2309 B, 520 insns; target 2367 B, 543 insns; equal normalized insns 378; equal with registers masked 450
+recorded: call encodings (e8, ff15) (13, 6); sequence equal to target: True; out-of-line btree Iter::next calls: 1; out-of-line l1_map Iter::next calls: 0
+$ (codegen-units=4, inline hint on l1_map Iter::next: False) RUSTFLAGS='' CARGO_TARGET_DIR=<fresh temp> cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path <packet>/harness/Cargo.toml
+control-cgu4: rebuilt add_deposit 2191 B, 503 insns; target 2367 B, 543 insns; equal normalized insns 281; equal with registers masked 366
+control-cgu4: call encodings (e8, ff15) (14, 6); sequence equal to target: False; out-of-line btree Iter::next calls: 0; out-of-line l1_map Iter::next calls: 2
+$ (codegen-units=3, inline hint on l1_map Iter::next: True) RUSTFLAGS='' CARGO_TARGET_DIR=<fresh temp> cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path <packet>/harness/Cargo.toml
+control-inline-hint: rebuilt add_deposit 2594 B, 595 insns; target 2367 B, 543 insns; equal normalized insns 216; equal with registers masked 384
+control-inline-hint: call encodings (e8, ff15) (12, 7); sequence equal to target: False; out-of-line btree Iter::next calls: 0; out-of-line l1_map Iter::next calls: 0
+$ (codegen-units=3, inline hint on l1_map Iter::next: False) RUSTFLAGS='-Cllvm-args=-print-imports' CARGO_TARGET_DIR=<fresh temp> cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path <packet>/harness/Cargo.toml
+diag-print-imports: rebuilt add_deposit 2309 B, 520 insns; target 2367 B, 543 insns; equal normalized insns 378; equal with registers masked 450
+diag-print-imports: call encodings (e8, ff15) (13, 6); sequence equal to target: True; out-of-line btree Iter::next calls: 1; out-of-line l1_map Iter::next calls: 0
+diag-print-imports: import btree map Iter::next e28ccc9e0e01474a into cgu.0 from cgu.2
+diag-print-imports: import btree map Iter::next 4b59749876a588c4 into cgu.1 from cgu.2
+diag-print-imports: import l1_map Iter::next 173ad96c215aa1af into cgu.1 from cgu.0
+diag-print-imports: 3 such import lines
