@@ -2561,6 +2561,8 @@ def constant_rows(image, sites, table):
 
 
 def analyse(image, mutate=True):
+    if type(mutate) is not bool:
+        raise EvidenceError("analyse requires an exact mutate operand")
     sites = Sites(image)
     world = World(image)
     tally, evidence = {}, {}
@@ -2632,6 +2634,14 @@ def render(result):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise EvidenceError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise EvidenceError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args(argv)
