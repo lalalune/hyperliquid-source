@@ -28,7 +28,7 @@ fn two_maps_wrap_collision_and_error_priority() {
     other[13] = 1;
     let mut meta = Metadata {
         tokens: &tokens,
-        excluded: &[],
+        excluded: Exclusions::Flat(&[]),
         routes: Entries {
             rows: &routes,
             probe: Some(Probe {
@@ -57,7 +57,7 @@ fn two_maps_wrap_collision_and_error_priority() {
     meta.routes.probe.as_mut().unwrap().indices = &[2; 16];
     assert_eq!(check(&meta, 0), Err(Error::EntryIndex(2)));
     let excluded = [key];
-    meta.excluded = &excluded;
+    meta.excluded = Exclusions::Flat(&excluded);
     assert_eq!(check(&meta, 0), Ok(0x195));
     assert_eq!(spot(&meta, 2, 0, 0, 0.0), Err(Error::TokenIndex));
 }
@@ -75,7 +75,7 @@ fn triangular_probe_and_singleton() {
     let available = [row(152, 8)];
     let mut meta = Metadata {
         tokens: &tokens,
-        excluded: &[],
+        excluded: Exclusions::Flat(&[]),
         routes: Entries {
             rows: &routes,
             probe: Some(Probe {
