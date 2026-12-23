@@ -42,9 +42,17 @@ def _field(payload, name):
     # A modelled field deleted after construction is a malformed
     # spelling like any other: refuse with ValueError instead of
     # crashing raw with AttributeError on the term reads below.
-    if name not in payload.__dict__:
-        raise ValueError("payload is missing field %r" % name)
-    return payload.__dict__[name]
+    # Require an exact str key in __dict__ so a str-subclass key
+    # hash-equal to the field name cannot spoof a deleted slot.
+    try:
+        state = object.__getattribute__(payload, "__dict__")
+    except AttributeError:
+        state = None
+    if type(state) is dict:
+        for key in state:
+            if type(key) is str and key == name:
+                return state[key]
+    raise ValueError("payload is missing field %r" % name)
 
 
 def element_terms(payload):

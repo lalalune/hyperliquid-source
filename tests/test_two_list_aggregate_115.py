@@ -311,6 +311,22 @@ def test_deleted_payload_fields_refuse():
                      Payload(1, 1, 1)) == 18
 
 
+def test_str_subclass_key_refused():
+    class SubKey(str):
+        pass
+
+    for field in ("slot_a50", "slot_a58", "direct"):
+        p = Payload(1, 2, 3)
+        delattr(p, field)
+        p.__dict__[SubKey(field)] = 99
+        try:
+            element_terms(p)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("str-subclass key %r accepted" % field)
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
