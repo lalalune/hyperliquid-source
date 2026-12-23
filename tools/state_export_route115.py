@@ -617,6 +617,12 @@ def environment_controls(binary):
 
 
 def generate(out_dir):
+    if type(out_dir) not in (str, Path) or str(out_dir) in ("", "."):
+        raise ToolError("generate requires an exact out_dir operand")
+    try:
+        str(out_dir).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ToolError("generate requires an exact out_dir operand")
     binary = Binary()
     check_role_table(binary)
     rows = ["copy\tcase\tpath_hex\treturn\tcalls\tlabels"]
@@ -650,6 +656,14 @@ def generate(out_dir):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise ToolError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ToolError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
