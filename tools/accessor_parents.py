@@ -210,14 +210,14 @@ _SLOT_OFFSETS = (0x18, 0x20, 0x28, 0x30, 0x38, 0x40, 0x48, 0x50)
 
 def require(condition: bool, message: str) -> None:
     if type(condition) is not bool:
-        raise ValueError(f'requirement is not a boolean: {condition!r}')
+        raise ValueError('requirement is not a boolean')
     if not condition:
         raise ValueError(message)
 
 
 def _exact_int(value, what: str, minimum: int = 0) -> int:
     require(type(value) is int and value >= minimum,
-            f'{what} is not an exact integer >= {minimum}: {value!r}')
+            f'{what} is not an exact integer >= {minimum}')
     return value
 
 
@@ -711,7 +711,7 @@ def canonical(payload: dict) -> str:
                 check(item)
         else:
             require(type(value) in (str, int, bool) or value is None,
-                    f'record value is not exact JSON: {value!r}')
+                    'record value is not exact JSON')
     require(type(payload) is dict, 'record is not an object')
     check(payload)
     return json.dumps(payload, indent=1, sort_keys=True,
