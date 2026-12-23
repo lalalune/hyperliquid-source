@@ -612,6 +612,59 @@ def main():
                    "root", TreeNode("leaf"), TreeNode("right")))
                == ["leaf", "root", "right"])
 
+    # --- Native widths and movups layouts pinned by host-5f0a9c0 & ctor-b-5f315a0.
+    # 1) 0x5f0abaf..0x5f0abbd: movzbl 0x31(%rbx),%eax; xor $1,%eax; mov %al,0x5a(%r14)
+    #    and mov 0x6c(%rbx),%eax; mov %rax,0x60(%r14) (32->64 zero-extend).
+    wide_fields = {"field_10": "o10", "field_31": 0x101, "field_60": "o60",
+                   "field_6c": (1 << 32) | 0x42, "field_c58": "oc58",
+                   "vtable_slot_90": lambda: "slot90"}
+    lst_w = TombstoneList(wide_fields)
+    n += check("list field 5a byte-masks field_31 before xor 1",
+               lst_w.field_5a == 0)
+    wide_fields2 = dict(wide_fields, field_31=0x100, field_6c=-1)
+    lst_w2 = TombstoneList(wide_fields2)
+    n += check("list field 5a byte-masks 0x100 to 0 then xor 1 -> 1",
+               lst_w2.field_5a == 1)
+    n += check("list field 60 zero-extends 32-bit field_6c",
+               lst_w.field_60 == 0x42 and lst_w2.field_60 == 0xFFFFFFFF)
+
+    # 2) 0x5f0ac2d: cmpb $0x0,0xb8(%r13) tests only the low byte of flag_b8.
+    cache_b8 = TombstoneCache([("a", 1)])
+    cache_b8.flag_b8 = 0x100
+    cache_b8_node = cache_b8.cleanable.add("fn-b8", 1, 2)
+    steps_b8 = teardown_cache(cache_b8)
+    n += check("teardown flag_b8 0x100 skips array_fixup",
+               steps_b8 == ["do_cleanup_98", "delete_cache"]
+               and cache_b8.cleanable.head is cache_b8_node
+               and cache_b8.flag_b8 == 0x100)
+
+    # 3) 0x5f0aab6..0x5f0aabc: movzbl 0x30(%rax),%eax; test %al,%al
+    owner_rdy = Owner(0, 1)
+    slot_rdy = SlotObject()
+    slot_rdy.ready = 0x100
+    pre_rdy = TombstoneCache([("r", 1)])
+    slot_rdy.cache = pre_rdy
+    owner_rdy.slots[0] = (slot_rdy, CountedBase())
+    _it_rdy, tr_rdy = owner_rdy.new_range_tombstone_iterator_internal(
+        [], 1, False, _cmp(), None, 0, 1, 1 << 24, b"\x00" * 8)
+    n += check("host ready 0x100 takes mutex path (low byte 0)",
+               "mutex_lock" in tr_rdy and "cache_present_ctor_b" in tr_rdy)
+
+    # 4) 0x5f31675..0x5f3167c: cmpq $0x0,0x8(%rbp) treats 2**64 as empty slice.
+    it_b_q0 = iterator_from_cache(shared, cmp, 1, {"plus8": 1 << 64}, 0)
+    n += check("ctorB slice plus8=2**64 normalized to None",
+               it_b_q0["field_80"] is None)
+
+    # 5) 0x5f3143c/0x5f31440 (ctor A) and 0x5f315ff/0x5f31608 (ctor B):
+    #    movups %xmm0,0x48(%rbx) zeroes +0x48 AND +0x50; ctor A zeroes +0x58/+0x60;
+    #    ctor B copies shared_ptr (ptr, ctrl) to +0x58/+0x60.
+    n += check("ctorA movups zeroed +0x48/+0x50/+0x58/+0x60",
+               it_a["field_48"] == 0 and it_a["field_50"] == 0
+               and it_a["field_58"] == 0 and it_a["field_60"] == 0)
+    n += check("ctorB movups zeroed +0x48/+0x50 and stored shared_ptr at +0x58/+0x60",
+               it_b["field_48"] == 0 and it_b["field_50"] == 0
+               and it_b["field_58"] is obj and it_b["field_60"] is ctrl_b)
+
     print("all %d tests passed" % n)
     return 0
 
