@@ -74,7 +74,11 @@ def register(s, name, key, expected, context):
     body, rel = funcs[name]
     dst = data(s)
     ident = f"node115-descriptor-record-{s:x}"
-    check(not any(w["start"] < ends[s] and s < w["end"] and w["id"] != ident for w in windows), hex(s))
+    # A window of another packet may cover the same complete function; it must be the
+    # same extent and body, and then this packet records the bytes without registering them.
+    others = [w for w in windows if w["start"] < ends[s] and s < w["end"] and w["id"] != ident]
+    check(all(w["start"] == s and w["end"] == ends[s] and w["target_body_sha256"] == sha(dst)
+              for w in others), hex(s))
     check(all(r["width"] == 4 and r["addend"] == -4 and body[r["offset"]:r["offset"]+4] == bytes(4)
               for r in rel), rel)
     check(slots(dst, s, rel) == expected, key)
@@ -91,14 +95,15 @@ def register(s, name, key, expected, context):
     records.append(dict(start=s, end=ends[s], source_offset=offset, symbol=name, relocations=rel,
                         key=key, comparison=result, edges=expected, context=context, branches=branches(dst),
                         source_body_sha256=sha(body), target_body_sha256=sha(dst)))
-    selected.append(dict(id=ident, target="node115", component="info-api", dependency="rust-core",
-                         label=f"descriptor stream record cleanup model, original type unknown ({name})",
-                         source_kind="rustc 1.95.0 ThinLTO unplaced compiler section",
-                         start=s, end=ends[s], target_body_sha256=sha(dst), evidence=str(evidence),
-                         boundary_basis="Complete FDE and compiler function, checked callee and destinations",
-                         source=dict(path=str(archive), encoding="binary", offset=offset,
-                                     length=len(body), body_sha256=sha(body)),
-                         relocations=dict(path=str(evidence), pointer=["records", len(records)-1, "relocations"])))
+    if not others:
+        selected.append(dict(id=ident, target="node115", component="info-api", dependency="rust-core",
+                             label=f"descriptor stream record cleanup model, original type unknown ({name})",
+                             source_kind="rustc 1.95.0 ThinLTO unplaced compiler section",
+                             start=s, end=ends[s], target_body_sha256=sha(dst), evidence=str(evidence),
+                             boundary_basis="Complete FDE and compiler function, checked callee and destinations",
+                             source=dict(path=str(archive), encoding="binary", offset=offset,
+                                         length=len(body), body_sha256=sha(body)),
+                             relocations=dict(path=str(evidence), pointer=["records", len(records)-1, "relocations"])))
 
 
 slot = 0x64df4a0
