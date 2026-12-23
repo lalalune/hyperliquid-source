@@ -400,9 +400,58 @@ def test_exact_obj_containers_and_element():
     assert obj.scan_records == [(0, 5)]
 
 
+def test_inline_scan_threshold_and_slot_reloads():
+    # 1. 0x5f6d820..0x5f6d82b compares only obj+0xd30 (len(scan_inline))
+    #    against 7, ignoring scan_heap entries. With 7 inline records and
+    #    1 pre-existing heap record (scan_count == 8), the next append must
+    #    still fill inline slot 7 rather than going to scan_heap.
+    obj = _obj(1, [(2, "g0")] + [(0, "x")] * 7, [], _elements("g0", [11, 22]))
+    obj.scan_inline = [(9, k) for k in range(7)]
+    obj.scan_heap = [(9, 999)]
+    obj.scan_heap_capacity = 1
+    filter_pass(obj, lambda *a: False)
+    assert len(obj.scan_inline) == 8
+    assert obj.scan_inline[7] == (0, 11)
+    assert obj.scan_heap == [(9, 999), (0, 22)]
+
+    # 2. 0x5f6d7f8..0x5f6d809 reloads inline_slots[i] (limit, base) on
+    #    every inner iteration after the predicate call.
+    seen = []
+    elems = _elements("g0", [10, 20, 30]) | _elements("g0_alt", [100, 200])
+    obj2 = _obj(1, [(3, "g0")] + [(0, "x")] * 7, [], elems)
+
+    def mutate_inline_slot(o, rsi, rdx, i, r8):
+        seen.append((i, r8))
+        if r8 == 0:
+            # Shrink limit from 3 to 2 and redirect base to "g0_alt".
+            o.inline_slots[0] = (2, "g0_alt")
+        return False
+
+    filter_pass(obj2, mutate_inline_slot)
+    assert seen == [(0, 0), (0, 1)]
+    assert obj2.scan_records == [(0, 10), (0, 200)]
+
+    # 3. 0x5f6d780..0x5f6d795 reloads heap_slots[i - 8] (limit, base) on
+    #    every inner iteration for i > 7.
+    elems3 = _elements("h0", [1, 2, 3]) | _elements("h0_alt", [50, 60])
+    obj3 = _obj(8, [(0, "x")] * 8, [(3, "h0")], elems3)
+    step = [0]
+
+    def mutate_heap_slot(o, rsi, rdx, i, r8):
+        if step[0] == 0:
+            o.heap_slots[0] = (2, "h0_alt")
+        step[0] += 1
+        return False
+
+    filter_pass(obj3, mutate_heap_slot)
+    assert step[0] == 2
+    assert obj3.scan_records == [(8, 1), (8, 60)]
+
+
 if __name__ == "__main__":
     _rc = main()
     test_cursor_base_and_mutated_fields_at_qword_width()
     test_int_subclass_qwords_rejected()
     test_exact_obj_containers_and_element()
+    test_inline_scan_threshold_and_slot_reloads()
     sys.exit(_rc)
