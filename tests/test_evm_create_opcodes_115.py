@@ -358,5 +358,32 @@ class Surrogate1145Test(unittest.TestCase):
         with self.assertRaises(SystemExit) as _help:
             tool.main(['--help'])
         self.assertEqual(_help.exception.code, 0)
+class PutUExactWidthTest(unittest.TestCase):
+    def test_put_u_refuse_out_of_width_slots(self):
+        # Unchecked, put() masked 1 << 64 to 0 and -1 to all-ones, a
+        # negative offset grew the buffer through slice assignment, and
+        # u() returned truncated/wrapped reads as whole words.
+        buf = bytearray(8)
+        tool.put(buf, 0, 8, (1 << 64) - 1)
+        self.assertEqual(tool.u(buf, 0, 8), (1 << 64) - 1)
+        self.assertEqual(tool.u(bytes(buf), 0, 4), (1 << 32) - 1)
+        for bad in (1 << 64, -1, True, 1.0):
+            with self.assertRaises(ValueError):
+                tool.put(bytearray(8), 0, 8, bad)
+        for off, size in ((-1, 8), (1, 8), (0, 3), (0, True), (True, 8), (0, 0)):
+            with self.assertRaises(ValueError):
+                tool.put(bytearray(8), off, size, 1)
+            with self.assertRaises(ValueError):
+                tool.u(bytearray(8), off, size)
+        with self.assertRaises(ValueError):
+            tool.u(bytearray(b"\x01\x02"), 0, 8)
+        with self.assertRaises(ValueError):
+            tool.put(bytes(8), 0, 8, 1)
+        grown = bytearray(8)
+        with self.assertRaises(ValueError):
+            tool.put(grown, -1, 8, 1)
+        self.assertEqual(len(grown), 8)
+
+
 if __name__ == "__main__":
     unittest.main()
