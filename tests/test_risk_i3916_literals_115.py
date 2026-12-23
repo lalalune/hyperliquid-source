@@ -1,4 +1,4 @@
-"""RE-007 #3916: 34 relocation-free literal sections read only by risk code equal their compiled sections."""
+"""RE-007 #3916: 37 relocation-free literal sections read only by risk code equal their compiled sections."""
 import hashlib
 import json
 import subprocess
@@ -25,13 +25,14 @@ class RiskLiterals115(unittest.TestCase):
 
     def test_records(self):
         rows = json.loads((PACKET / "records.json").read_text())["sections"]
-        self.assertEqual(len(rows), 36)
+        self.assertEqual(len(rows), 49)
         self.assertTrue(all(r["equal"] and r["size"] >= lit.MIN for r in rows))
         mine = [r for r in rows if r["registered"]]
-        self.assertEqual((len(mine), sum(r["size"] for r in mine)), (34, 676))
+        self.assertEqual((len(mine), sum(r["size"] for r in mine)), (37, 711))
         for r in mine:
             self.assertTrue(r["readers"] and all(x["component"] == "risk" for x in r["readers"]), r["address"])
             self.assertIsNone(r["covered_by"])
+        self.assertEqual(sum(r["covered_by"] is not None for r in rows), 10)
         shard = json.loads((ROOT / lit.SHARD).read_text())["data_windows"]
         self.assertEqual([w["address"] for w in shard], [int(r["address"], 16) for r in mine])
         self.assertIn(lit.SHARD, json.loads((ROOT / "research/data-windows.json").read_text())["shards"])
