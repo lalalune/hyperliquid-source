@@ -64,6 +64,20 @@ The crate's three header and four predicate tests pass. No caller ABI,
 element decoding, replay policy, captured execution or target code
 identity is claimed.
 
+## Replay after the input guards, 2026-12-23
+
+Input guards merged after the 2026-12-17 replay changed all three tools the
+record binds: the comparator (21a91e3dfb, 4d4a574c9c, 7f835ad8de), the native
+binder nonce_ordering_static.py (739a51926e, ce4c72460f) and the evaluator
+evm_amount_scale.py (d2697f642e, 194bc3b081, 918d9c24e0, 472350d4a7).
+The same rustc 1.95.0 executable (SHA-256
+bff349e72704ff70bc08a234a3847338e797065bbedde5e556808bc87b7bf7c6) was used
+again. In live-validation.json only the three tool digests and the elapsed
+seconds changed: the native record, compiled bytes, object hashes, all
+67,817 evaluations and the three compiled controls are the same.
+The 2026-11 record keeps the binder and evaluator digests it was measured
+with, so the two records no longer share those two fields.
+
 ## Offline replay
 
 The new run used direct rustc 1.95.0, LLVM 22.1.2 and Capstone 5.0.7.
