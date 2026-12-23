@@ -530,7 +530,7 @@ fn zero_placeholder_type_chain_height_responses_across_all_55_variants() {
     // request, dex or outPath.
     for &kind in &ALL_INFO_REQUEST_KINDS {
         let req = format!(
-            r#"{{"type":"{}","user":"{}","builder":"{}","id":0,"token":0,"outcome":0,"question":0,"dex":"","venue":"x","coin":"BTC","request":{{"type":"referrerStates"}},"outPath":"x"}}"#,
+            r#"{{"type":"{}","user":"{}","builder":"{}","id":0,"token":0,"outcome":0,"question":0,"dex":"","venue":"x","coin":"BTC","request":{{"type":"referrerStates"}},"includeHeightInOutput":false,"outPath":"x"}}"#,
             kind.as_wire_name(),
             u,
             b

@@ -944,7 +944,7 @@ mod tests {
         use crate::handler::{InfoApiServer, InfoStateSnapshot};
         use global_constants::ChainName;
 
-        let body: &[u8] = br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"snap.bin"}"#;
+        let body: &[u8] = br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"includeHeightInOutput":false,"outPath":"snap.bin"}"#;
         let router = || {
             InfoHttpRouter::new(
                 InfoApiServer::new(InfoStateSnapshot::new(ChainName::Mainnet, 0, 0)),

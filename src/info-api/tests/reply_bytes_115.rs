@@ -3113,7 +3113,6 @@ fn meta_all_perp_metas_spot_meta_and_concise_annotations_edge_cases() {
     for req in [
         br#"{"type":"spotMeta"}"#.as_slice(),
         br#"{"type":"spotMeta","includeDebugDetails":false}"#.as_slice(),
-        br#"{"type":"spotMeta","includeDebugDetails":null}"#.as_slice(),
     ] {
         let r = srv.handle_post(Ipv4Addr::LOCALHOST.into(), req, 0.001);
         assert_eq!(r.status, 200);
@@ -3134,12 +3133,13 @@ fn meta_all_perp_metas_spot_meta_and_concise_annotations_edge_cases() {
         "{}",
         r_spot_debug.body
     );
-    let r_spot_bad = srv.handle_post(
-        Ipv4Addr::LOCALHOST.into(),
+    for req in [
+        br#"{"type":"spotMeta","includeDebugDetails":null}"#.as_slice(),
         br#"{"type":"spotMeta","includeDebugDetails":"yes"}"#,
-        0.001,
-    );
-    assert_eq!(r_spot_bad.status, 422);
+    ] {
+        let r_spot_bad = srv.handle_post(Ipv4Addr::LOCALHOST.into(), req, 0.001);
+        assert_eq!(r_spot_bad.status, 422);
+    }
 
     // 4. tokenConciseAnnotations & tokenAnnotation preserve u64 keys > u32::MAX and hidden_tokens filtering.
     let wide_keep = (1u64 << 32) + 7;

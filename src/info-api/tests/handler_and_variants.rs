@@ -146,7 +146,7 @@ fn all_55_info_request_variants_dispatch_cleanly_with_guard_balance() {
         // deserialization, and unknown fields are ignored by the
         // variants that do not declare them.
         let req = format!(
-            r#"{{"type":"{}","user":"{}","builder":"{}","id":0,"token":0,"outcome":0,"question":0,"dex":"","coin":"BTC","venue":"hl","request":{{"type":"referrerStates"}},"outPath":"snap.bin"}}"#,
+            r#"{{"type":"{}","user":"{}","builder":"{}","id":0,"token":0,"outcome":0,"question":0,"dex":"","coin":"BTC","venue":"hl","request":{{"type":"referrerStates"}},"includeHeightInOutput":false,"outPath":"snap.bin"}}"#,
             kind.as_wire_name(),
             user_hex,
             builder_hex
@@ -365,7 +365,7 @@ fn adversarial_localhost_gate_json_errors_and_elapsed_sanitization() {
     let local_v6 = IpAddr::V6(Ipv6Addr::LOCALHOST);
 
     // Another host gets the reply of a written file. This server writes none for a local one.
-    let snapshot = br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"snap.bin"}"#;
+    let snapshot = br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"includeHeightInOutput":false,"outPath":"snap.bin"}"#;
     for (peer, status) in [(remote_v4, 200), (remote_v6, 200), (local_v6, 500)] {
         let resp = srv.handle_post(peer, snapshot, 0.001);
         assert_eq!((resp.status, resp.body == "null"), (status, status == 200), "{peer}");

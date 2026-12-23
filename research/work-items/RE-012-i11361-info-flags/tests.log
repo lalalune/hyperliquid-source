@@ -1,0 +1,54 @@
+Base with new tests
+running 4 tests
+test absent_flags_default_false_but_null_is_refused ... FAILED
+test file_snapshot_checks_required_flags_before_the_peer_gate ... FAILED
+test repeated_l4_members_fail_even_when_the_first_value_is_null ... FAILED
+test l4_details_default_false_and_coin_is_nullable ... FAILED
+
+failures:
+
+---- absent_flags_default_false_but_null_is_refused stdout ----
+
+thread 'absent_flags_default_false_but_null_is_refused' (904053) panicked at tests/info_flags_115.rs:26:9:
+assertion `left == right` failed: {"includeDebugDetails":null,"type":"spotMeta"}
+  left: 200
+ right: 422
+
+---- file_snapshot_checks_required_flags_before_the_peer_gate stdout ----
+
+thread 'file_snapshot_checks_required_flags_before_the_peer_gate' (904054) panicked at tests/info_flags_115.rs:26:9:
+assertion `left == right` failed: {"outPath":"x","request":{"includeTriggerOrders":false,"includeUsers":true,"type":"l4Snapshots"},"type":"fileSnapshot"}
+  left: 200
+ right: 422
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- repeated_l4_members_fail_even_when_the_first_value_is_null stdout ----
+
+thread 'repeated_l4_members_fail_even_when_the_first_value_is_null' (904056) panicked at tests/info_flags_115.rs:26:9:
+assertion `left == right` failed: {"type":"fileSnapshot","outPath":"x","includeHeightInOutput":true,"request":{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"coin":null,"coin":null}}
+  left: 200
+ right: 422
+
+---- l4_details_default_false_and_coin_is_nullable stdout ----
+
+thread 'l4_details_default_false_and_coin_is_nullable' (904055) panicked at tests/info_flags_115.rs:26:9:
+assertion `left == right` failed: {"includeHeightInOutput":true,"outPath":"x","request":{"includeL4Details":null,"includeTriggerOrders":false,"includeUsers":true,"type":"l4Snapshots"},"type":"fileSnapshot"}
+  left: 200
+ right: 422
+
+
+failures:
+    absent_flags_default_false_but_null_is_refused
+    file_snapshot_checks_required_flags_before_the_peer_gate
+    l4_details_default_false_and_coin_is_nullable
+    repeated_l4_members_fail_even_when_the_first_value_is_null
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Patched
+running 4 tests
+test repeated_l4_members_fail_even_when_the_first_value_is_null ... ok
+test l4_details_default_false_and_coin_is_nullable ... ok
+test absent_flags_default_false_but_null_is_refused ... ok
+test file_snapshot_checks_required_flags_before_the_peer_gate ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

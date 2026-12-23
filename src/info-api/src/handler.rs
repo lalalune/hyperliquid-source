@@ -1630,15 +1630,8 @@ pub(crate) fn validate_request_fields(
     }
 }
 
-/// Validate the declared `fileSnapshot` fields (`request`, `outPath`,
-/// `includeHeightInOutput`) the way deserialization would: `request`
-/// is the nested `FileSnapshotRequest` enum (`referrerStates`, or
-/// `l4Snapshots` with its optional `includeUsers` /
-/// `includeTriggerOrders` flags), `outPath` a required string, and
-/// `includeHeightInOutput` an optional boolean. Dispatch used to
-/// answer the state-not-loaded 500 (or the non-localhost `null`)
-/// without reading any of them, so a body the node refuses at
-/// deserialization got the same reply as a well-formed one.
+/// #115 visitors 0x1fb58f0 and 0x1fba100 require a height flag and
+/// both L4 selection flags. Only the L4 details flag defaults to false.
 fn validate_file_snapshot_fields(body: &[u8]) -> Result<(), InfoHttpResponse> {
     let request = top_level_value(body, "request")
         .filter(|value| value.first() == Some(&b'{'))
@@ -1655,18 +1648,21 @@ fn validate_file_snapshot_fields(body: &[u8]) -> Result<(), InfoHttpResponse> {
     match extract_top_level_string_field(request, "type").as_deref() {
         Some("referrerStates") => {}
         Some("l4Snapshots") => {
-            if duplicate_object_key(request, "includeUsers")
-                || duplicate_object_key(request, "includeTriggerOrders")
+            if ["includeUsers", "includeTriggerOrders", "includeL4Details", "coin"]
+                .into_iter()
+                .any(|key| duplicate_object_key(request, key))
             {
                 return Err(invalid_deserialize_request());
             }
-            extract_optional_bool_field(request, "includeUsers")?;
-            extract_optional_bool_field(request, "includeTriggerOrders")?;
+            extract_required_bool_field(request, "includeUsers")?;
+            extract_required_bool_field(request, "includeTriggerOrders")?;
+            extract_optional_bool_field(request, "includeL4Details")?;
+            extract_optional_string_field(request, "coin")?;
         }
         _ => return Err(invalid_deserialize_request()),
     }
     extract_required_string_field(body, "outPath")?;
-    extract_optional_bool_field(body, "includeHeightInOutput")?;
+    extract_required_bool_field(body, "includeHeightInOutput")?;
     Ok(())
 }
 
@@ -1792,18 +1788,16 @@ fn extract_optional_string_field(
         .ok_or_else(invalid_deserialize_request)
 }
 
-/// Validate an optional top-level JSON boolean field
-/// (`includeDebugDetails`, `ignorePortfolioMargin`, `only_use_db`).
-/// Absent and `null` keep the default; a present value that is not
-/// `true`/`false` (`"true"`, `1`, `{...}`) is a deserialize failure,
-/// not a flag to silently ignore while answering 200.
+fn extract_required_bool_field(body: &[u8], field: &str) -> Result<bool, InfoHttpResponse> {
+    extract_optional_bool_field(body, field)?.ok_or_else(invalid_deserialize_request)
+}
+
+/// Only an absent flag may use a default. A present flag must be true or false.
 fn extract_optional_bool_field(body: &[u8], field: &str) -> Result<Option<bool>, InfoHttpResponse> {
     let Some(value) = top_level_value(body, field) else {
         return Ok(None);
     };
-    if is_exact_json_token(value, b"null") {
-        Ok(None)
-    } else if is_exact_json_token(value, b"true") {
+    if is_exact_json_token(value, b"true") {
         Ok(Some(true))
     } else if is_exact_json_token(value, b"false") {
         Ok(Some(false))
@@ -2168,8 +2162,9 @@ mod optional_field_tests {
                 br#"{"type":"spotMeta","includeDebugDetails":null}"#,
                 "includeDebugDetails"
             )
-            .unwrap(),
-            None
+            .unwrap_err()
+            .status,
+            422
         );
         assert_eq!(
             extract_optional_bool_field(
@@ -2197,15 +2192,18 @@ mod file_snapshot_field_tests {
     #[test]
     fn missing_or_mistyped_file_snapshot_fields_are_deserialize_errors() {
         for body in [
-            &br#"{"type":"fileSnapshot"}"#[..],
-            br#"{"type":"fileSnapshot","request":"l4Snapshots","outPath":"x"}"#,
-            br#"{"type":"fileSnapshot","request":{"type":"bogus"},"outPath":"x"}"#,
-            br#"{"type":"fileSnapshot","request":{},"outPath":"x"}"#,
-            br#"{"type":"fileSnapshot","request":{"type":"referrerStates"}}"#,
-            br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":123}"#,
+            &br#"{"type":"fileSnapshot","includeHeightInOutput":false}"#[..],
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":"l4Snapshots","outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"bogus"},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"referrerStates"}}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"referrerStates"},"outPath":123}"#,
             br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"x","includeHeightInOutput":"yes"}"#,
-            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeUsers":"yes"},"outPath":"x"}"#,
-            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeTriggerOrders":1},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeTriggerOrders":false,"includeUsers":"yes"},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":1},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots"},"outPath":"x","includeHeightInOutput":null}"#,
+            br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeUsers":true},"outPath":"x","includeHeightInOutput":false}"#,
         ] {
             let err = validate_file_snapshot_fields(body).unwrap_err();
             assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
@@ -2216,9 +2214,8 @@ mod file_snapshot_field_tests {
         }
         // Well-formed bodies keep passing validation exactly as before.
         for body in [
-            &br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"x"}"#[..],
+            &br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"referrerStates"},"outPath":"x"}"#[..],
             br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false},"outPath":"x","includeHeightInOutput":true}"#,
-            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots"},"outPath":"x","includeHeightInOutput":null}"#,
         ] {
             assert!(
                 validate_file_snapshot_fields(body).is_ok(),
@@ -2231,10 +2228,10 @@ mod file_snapshot_field_tests {
     #[test]
     fn duplicate_nested_file_snapshot_keys_are_deserialize_errors() {
         for body in [
-            &br#"{"type":"fileSnapshot","request":{"type":"referrerStates","type":"bogus"},"outPath":"x"}"#[..],
-            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","type":"l4Snapshots"},"outPath":"x"}"#,
-            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeUsers":true,"includeUsers":false},"outPath":"x"}"#,
-            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeTriggerOrders":true,"includeTriggerOrders":true},"outPath":"x"}"#,
+            &br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"referrerStates","type":"bogus"},"outPath":"x"}"#[..],
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"type":"l4Snapshots"},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeTriggerOrders":false,"includeUsers":true,"includeUsers":false},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":true,"includeTriggerOrders":true},"outPath":"x"}"#,
         ] {
             let err = validate_file_snapshot_fields(body).unwrap_err();
             assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
@@ -2246,8 +2243,8 @@ mod file_snapshot_field_tests {
         // A nested object repeating the name, and a string value
         // that merely looks like a key, are not duplicates.
         for body in [
-            &br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeUsers":true},"outPath":"type"}"#[..],
-            br#"{"type":"fileSnapshot","request":{"type":"referrerStates","note":{"type":"x","type":"y"}},"outPath":"x"}"#,
+            &br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeTriggerOrders":false,"includeUsers":true},"outPath":"type"}"#[..],
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"referrerStates","note":{"type":"x","type":"y"}},"outPath":"x"}"#,
         ] {
             assert!(
                 validate_file_snapshot_fields(body).is_ok(),
