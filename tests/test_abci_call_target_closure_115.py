@@ -34,8 +34,14 @@ class AbciCallTargetClosureTests(unittest.TestCase):
         self.assertEqual(len(self.committed), 2096)
 
     def test_classes_only_move_towards_registered(self):
+        """A target may lose its class only when its owner withdrew the window (the id is gone from every shard)."""
+        ids = set()
+        for path in sorted((ROOT / "research/byte-windows").glob("*.json")):
+            ids.update(w.get("id") for w in json.loads(path.read_text()).get("windows", []))
         order = {"unregistered": 0, "registered": 1, "counted": 1}
         for new, old in zip(self.rows, self.committed):
+            if old["window_id"] and old["window_id"] not in ids:
+                continue
             if old["class"] == "counted":
                 self.assertEqual(new["class"], "counted", old["target_va"])
             self.assertGreaterEqual(order[new["class"]], order[old["class"]], old["target_va"])
