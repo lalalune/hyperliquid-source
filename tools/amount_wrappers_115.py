@@ -459,6 +459,8 @@ def text_offset(image, va):
 def byte_mutants(image):
     """(label, entry, kind, [(va, old, new)]) patch lists drawn from fixed byte patterns."""
     _require_fields('Error', 'WRAPPERS', 'text_offset')
+    if type(getattr(image, 'data', None)) not in (bytes, bytearray) or type(getattr(image, 'text_va', None)) is not int or image.text_va < 0 or type(getattr(image, 'text_off', None)) is not int or image.text_off < 0:
+        raise Error('byte_mutants requires exact bytes image data and non-negative int text va/offset')
     rows = []
     d = image.data
 
@@ -625,6 +627,8 @@ def sample_row(name, n, kind, case, got, steps):
 
 def read_result(m, kind, case):
     _require_fields('Error', 'OK', 'OUT')
+    if kind not in ('const6', 'digits', 'pair', 'asset', 'assetrec') or type(case) is not dict or (kind == 'assetrec' and (type(case.get('asset')) is not int or case['asset'] < 0)):
+        raise Error('read_result requires an exact wrapper kind and case')
     tag = m.load(OUT, 2)
     if kind == 'assetrec':
         # ok keeps the asset id at +8 and the value at +16; on tag 0xad the +8 word is the
@@ -637,6 +641,8 @@ def read_result(m, kind, case):
 
 def execute_counted(image, entry, kind, case, box):
     _require_fields('Error', 'cpu', 'make_machine', 'read_result')
+    if type(entry) is not int or entry < 0 or kind not in ('const6', 'digits', 'pair', 'asset', 'assetrec') or type(case) is not dict or type(box) is not list or not box:
+        raise Error('execute_counted requires exact non-negative int entry, wrapper kind, case dict and step box list')
     m = make_machine(image, kind, case)
     try:
         m.run(entry)
