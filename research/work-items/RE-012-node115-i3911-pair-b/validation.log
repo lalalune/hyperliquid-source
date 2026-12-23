@@ -1,0 +1,119 @@
+RE-012-node115-i3911-pair-b | #3911 transport | offline static | Linux x86-64
+c46f43fc0e5afb0a7209083e0039c82aabd73194
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+capstone 5.0.7
+GNU readelf (GNU Binutils) 2.47
+sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+P=research/work-items/RE-012-node115-i3911-pair-b W=work/i3911-pair-b
+sha256sum -c "$P/inputs.sha256"
+research/byte-windows/fp-transport.json: OK
+research/byte-windows/dep-rust-std.json: OK
+tools/unwind_compare_115.py: OK
+tools/elf_index.py: OK
+tools/fde_extents.py: OK
+tools/byte_progress.py: OK
+research/work-items/RE-002-node115-unwind-comparison/open.tsv: OK
+research/work-items/RE-002-node115-unwind-comparison/results.tsv: OK
+research/work-items/RE-012-i3911-rwlock-maybe-block-in-place/lib.rs: OK
+research/work-items/RE-012-i3911-rwlock-maybe-block-in-place/driver.rs: OK
+research/work-items/RE-012-i3911-rwlock-maybe-block-in-place/Cargo.toml: OK
+research/work-items/RE-012-i3911-rwlock-maybe-block-in-place/Cargo.lock: OK
+research/work-items/RE-012-i3911-rwlock-maybe-block-in-place/comparison.json: OK
+research/work-items/RE-012-i3911-rwlock-maybe-block-in-place/unlinked.bin: OK
+research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave2/lib.rs: OK
+research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave2/driver.rs: OK
+research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave2/Cargo.toml: OK
+research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave2/Cargo.lock: OK
+research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave2/comparison.json: OK
+research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave2/unlinked.bin: OK
+research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/lib.rs: OK
+research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/driver.rs: OK
+research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/Cargo.toml: OK
+research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/Cargo.lock: OK
+research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/comparison.json: OK
+research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave3/unlinked.bin: OK
+A scratch Cargo home was populated from 17 local .crate archives verified against the wave2 lock and sparse index entries.
+CARGO_HOME="$PWD/$W/cargo" CARGO_PROFILE_RELEASE_CODEGEN_UNITS=64 CARGO_TARGET_DIR="$PWD/$W/deps" taskset -c 3 cargo +1.95.0 build --offline --locked --release -j1 --manifest-path research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave2/Cargo.toml
+Prerequisite release build exited 0. Dependency artifacts reused.
+CARGO_HOME="$PWD/$W/cargo" taskset -c 3 bash "$P/build.sh"
+    Finished `release` profile [optimized] target(s) in 0.73s
+compiled pass=a shape=1447
+compiled pass=a shape=1368
+compiled pass=a shape=1364
+compiled pass=a shape=1232
+compiled pass=a shape=typed
+compiled pass=a shape=lock
+compiled pass=b shape=1447
+compiled pass=b shape=1368
+compiled pass=b shape=1364
+compiled pass=b shape=1232
+compiled pass=b shape=typed
+compiled pass=b shape=lock
+Compare all saved driver.blocking objects by relative path and print pass a hashes
+ec3790d84c0d41a182474428eeb650dea9c9ab208d54657f18fbc5f848efc37b  work/i3911-pair-b/a/1232/driver.blocking.blocking.d35495a0e244acbd-cgu.0.rcgu.o.rcgu.o
+9649366b6e83b7ce26ba4c07d53c3e5cd676c981dc067c1d293c44b2202bb4df  work/i3911-pair-b/a/1232/driver.blocking.blocking.d35495a0e244acbd-cgu.1.rcgu.o.rcgu.o
+f6b6936e8ba7d58390fe67724153e1410ccac3d324c67bfa4ea20692870bde43  work/i3911-pair-b/a/1232/driver.blocking.blocking.d35495a0e244acbd-cgu.2.rcgu.o.rcgu.o
+e628e0a94a0b351020bd5c4c69cdc08d66b7ee03d6e728b72085811fd0352d50  work/i3911-pair-b/a/1232/driver.blocking.blocking.d35495a0e244acbd-cgu.3.rcgu.o.rcgu.o
+093bf15754be9441c4a6bc357ce141d04463d96930efad0f253f07503ae66a68  work/i3911-pair-b/a/1364/driver.blocking.blocking.d35495a0e244acbd-cgu.0.rcgu.o.rcgu.o
+0bfc401c2787df8da45f9a757cd84d23986d57dd7ed46f50015b29655d5a8963  work/i3911-pair-b/a/1364/driver.blocking.blocking.d35495a0e244acbd-cgu.1.rcgu.o.rcgu.o
+378f489b31759f854662df0fa1f3bc60d495deffc17278fcd028364a9aa62283  work/i3911-pair-b/a/1364/driver.blocking.blocking.d35495a0e244acbd-cgu.2.rcgu.o.rcgu.o
+baee9a7bd3d054ca59a4c61e9d28ba43c4518736ff9ef42e9704b698e3e00af4  work/i3911-pair-b/a/1364/driver.blocking.blocking.d35495a0e244acbd-cgu.3.rcgu.o.rcgu.o
+73306e5c321ff62cf6e84887564ebdc9761d7d4c07c6d1562e344a718396d678  work/i3911-pair-b/a/1368/driver.blocking.blocking.d35495a0e244acbd-cgu.0.rcgu.o.rcgu.o
+ae31d71fb6dc4471d175af4ba100a6cd17d162a9400de7a4e9f4753ead203207  work/i3911-pair-b/a/1368/driver.blocking.blocking.d35495a0e244acbd-cgu.1.rcgu.o.rcgu.o
+3528deed6306a00d60b69d2c798bff6ecc52720453dad881529bfcd6f744d3e3  work/i3911-pair-b/a/1368/driver.blocking.blocking.d35495a0e244acbd-cgu.2.rcgu.o.rcgu.o
+f9277e95c04c4bc188268a4e96dadde840fd76711f0e49028434f128533384b8  work/i3911-pair-b/a/1368/driver.blocking.blocking.d35495a0e244acbd-cgu.3.rcgu.o.rcgu.o
+8be4af3d7eddb9aef3d1c589ad540b5cdbda5f72fb8c7b6dae2316650ac546c6  work/i3911-pair-b/a/1447/driver.blocking.blocking.d35495a0e244acbd-cgu.0.rcgu.o.rcgu.o
+63223a10920873da583fe29dfe9fec5bf3e30938f50a21179e1caa1d1f5aeac6  work/i3911-pair-b/a/1447/driver.blocking.blocking.d35495a0e244acbd-cgu.1.rcgu.o.rcgu.o
+df85a906ac019212b4d1c6a2105024e248c0e5010d891aba100f0beeff463b9c  work/i3911-pair-b/a/1447/driver.blocking.blocking.d35495a0e244acbd-cgu.2.rcgu.o.rcgu.o
+432801ae6f52a74af9a949ffe218a8372b75eafdcacf36e6b5dcbbb2f3e71ce3  work/i3911-pair-b/a/1447/driver.blocking.blocking.d35495a0e244acbd-cgu.3.rcgu.o.rcgu.o
+a405ebb92ad8282572007fcb84cd321eeb70f5388213f6e0632f37e6eb13d60e  work/i3911-pair-b/a/lock/driver.blocking.blocking.d35495a0e244acbd-cgu.0.rcgu.o.rcgu.o
+1a91eda82fdae90a99832923f55ed8d2be7a17e9c61b0dd32a8c0ae89fc6a412  work/i3911-pair-b/a/lock/driver.blocking.blocking.d35495a0e244acbd-cgu.1.rcgu.o.rcgu.o
+528323332b63308c86d24083d35a922d4f4bd4f518349034712e78b725f2d847  work/i3911-pair-b/a/lock/driver.blocking.blocking.d35495a0e244acbd-cgu.2.rcgu.o.rcgu.o
+41f2bb3800ed89888146fbc31355f3c399f9d0b27a5ff32868191c981b97cf94  work/i3911-pair-b/a/lock/driver.blocking.blocking.d35495a0e244acbd-cgu.3.rcgu.o.rcgu.o
+19d196931bcefc20d3d44667d7926b469e16e62da50069e853e738bbb8a13c2a  work/i3911-pair-b/a/typed/driver.blocking.blocking.d35495a0e244acbd-cgu.0.rcgu.o.rcgu.o
+0c9f6c28996802b3b0731a3c085227ab97ea9e3e7876724956475e4c1e885958  work/i3911-pair-b/a/typed/driver.blocking.blocking.d35495a0e244acbd-cgu.1.rcgu.o.rcgu.o
+267cbc82f2a89c3359fff3cea6a454c00a92f4c62e11802b21f9b777097b3ef2  work/i3911-pair-b/a/typed/driver.blocking.blocking.d35495a0e244acbd-cgu.2.rcgu.o.rcgu.o
+f77beefbfec7dbf85079add68ee63bf0f83e9e92cc31233c7d348933041b95e5  work/i3911-pair-b/a/typed/driver.blocking.blocking.d35495a0e244acbd-cgu.3.rcgu.o.rcgu.o
+python3 -B "$P/verify.py"
+0x4e44fd0 0x130383c 0x37d538  748 B  LSDA 69+3  10 rows
+0x4e462b0 0x1303a94 0x37d778  740 B  LSDA 69+3  10 rows
+0x4e46b50 0x1303b3c 0x37d82c  748 B  LSDA 69+3  10 rows
+0x4e47060 0x1303bd8 0x37d904  748 B  LSDA 69+3  10 rows
+0x4e47ca0 0x1303d14 0x37da38  748 B  LSDA 69+3  10 rows
+0x4e45700 0x1303920 0x37d610  802 B  LSDA 69+3  10 rows
+0x4e47570 0x1303c74 0x37d994  897 B  LSDA 69+3  10 rows
+0x4e483d0 0x1303df8 0x37db58  898 B  LSDA 73+3  11 rows
+0x4e49110 0x1303f38 0x37dca0  888 B  LSDA 69+3  10 rows
+0x4e465a0 0x1303ae8 0x37d7c0  1447 B  LSDA 105+3  16 rows
+0x4e48760 0x1303e4c 0x37dba4  1364 B  LSDA 105+3  16 rows
+0x4e49490 0x1303f8c 0x37dce8  1232 B  LSDA 105+3  16 rows
+0x4e4a1e0 0x1304100 0x37de74  1368 B  LSDA 77+3  12 rows
+{'windows': 13, 'compiled_shapes': 10, 'controls': 170, 'size': 12628, 'raw_code': 10763, 'fields': 470, 'rows': 151, 'actions': 35, 'calls': 234, 'lsda': 1017, 'lsda_aligned': 1056, 'placed_fde': 1092, 'raw_equal_fdes': 0}
+0x4e44fd0 0x130383c 0x37d538  748 B  LSDA 69+3  10 rows
+0x4e462b0 0x1303a94 0x37d778  740 B  LSDA 69+3  10 rows
+0x4e46b50 0x1303b3c 0x37d82c  748 B  LSDA 69+3  10 rows
+0x4e47060 0x1303bd8 0x37d904  748 B  LSDA 69+3  10 rows
+0x4e47ca0 0x1303d14 0x37da38  748 B  LSDA 69+3  10 rows
+0x4e45700 0x1303920 0x37d610  802 B  LSDA 69+3  10 rows
+0x4e47570 0x1303c74 0x37d994  897 B  LSDA 69+3  10 rows
+0x4e483d0 0x1303df8 0x37db58  898 B  LSDA 73+3  11 rows
+0x4e49110 0x1303f38 0x37dca0  888 B  LSDA 69+3  10 rows
+0x4e465a0 0x1303ae8 0x37d7c0  1447 B  LSDA 105+3  16 rows
+0x4e48760 0x1303e4c 0x37dba4  1364 B  LSDA 105+3  16 rows
+0x4e49490 0x1303f8c 0x37dce8  1232 B  LSDA 105+3  16 rows
+0x4e4a1e0 0x1304100 0x37de74  1368 B  LSDA 77+3  12 rows
+{'windows': 13, 'compiled_shapes': 10, 'controls': 170, 'size': 12628, 'raw_code': 10763, 'fields': 470, 'rows': 151, 'actions': 35, 'calls': 234, 'lsda': 1017, 'lsda_aligned': 1056, 'placed_fde': 1092, 'raw_equal_fdes': 0}
+cmp "$W/records.json" "$P/records.json"
+f37de3c85a9f6154f9d8b1bc38e669922c59b057adf40b2213f00e6989992f0a  research/work-items/RE-012-node115-i3911-pair-b/records.json
+python3 -B -O "$P/verify.py" (repeat, output suppressed) && cmp "$W/records.json" "$P/records.json"
+PASS both builds and replays, all 170 controls per pass rejected
