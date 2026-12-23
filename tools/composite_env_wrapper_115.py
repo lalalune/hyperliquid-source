@@ -94,6 +94,64 @@ WRAPPER_DIFF_SLOTS = (0, 1, 5, 12, 14, 16, 17, 45, 46, 47, 48, 49, 50,
 # The 3 slots where MockEnv's vtable differs from the wrapper's.
 MOCK_DIFF_SLOTS = (0, 1, 14)
 
+def _pinned(name, expected):
+    # The vtable addresses, WRAPPER_SIZE/BASE_SIZE,
+    # FRESH_COUNTS/MASK32, TSU_OBJECT, the
+    # CompositeEnv/target=/mutex_init literals,
+    # FORWARDERS' 20 slot addresses/forms and
+    # MOCK_DIFF_SLOTS are the binary-pinned facts
+    # the constructors, dtors, shared_ptr release,
+    # name/serialize/forward slots and holder init
+    # read: rebound or mutated in place, another
+    # vtable/size/name/prefix was installed or
+    # spelled, the (1,1) fast path taken or
+    # skipped wrongly, counts masked at another
+    # width, or a forwarder took the other form.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('ENV_VTABLE', 0x64CDAD0)
+    _pinned('COMPOSITE_ENV_VTABLE', 0x64CE2D8)
+    _pinned('WRAPPER_VTABLE', 0x64CE590)
+    _pinned('CONFIGURABLE_VTABLE', 0x64D3430)
+    _pinned('NODE_VTABLE', 0x64CDE68)
+    _pinned('FACTORY_CB_VTABLE', 0x64D1C38)
+    _pinned('TSU_VTABLE', 0x64CE8E0)
+    _pinned('HOLDER_VTABLE', 0x64CEA10)
+    _pinned('WRAPPER_SIZE', 0x60)
+    _pinned('BASE_SIZE', 0x50)
+    _pinned('FRESH_COUNTS', 0x100000001)
+    _pinned('MASK32', 0xFFFFFFFF)
+    _pinned('TSU_OBJECT', 0x6504CE0)
+    _pinned('NAME_STRING', 'CompositeEnv')
+    _pinned('TARGET_PREFIX', 'target=')
+    _pinned('MUTEX_NAME', 'mutex_init')
+    _pinned('FORWARDERS', {45: (100486784, 'call'),
+ 46: (100486864, 'jmp'),
+ 47: (100486896, 'jmp'),
+ 48: (100486928, 'jmp'),
+ 49: (100486960, 'jmp'),
+ 50: (100487024, 'jmp'),
+ 51: (100487056, 'jmp'),
+ 52: (100486992, 'jmp'),
+ 59: (100487088, 'call'),
+ 63: (100487168, 'jmp'),
+ 64: (100487200, 'jmp'),
+ 65: (100487232, 'call'),
+ 66: (100487312, 'jmp'),
+ 67: (100487344, 'jmp'),
+ 68: (100487408, 'call'),
+ 69: (100487376, 'jmp'),
+ 71: (100487632, 'call'),
+ 79: (100487488, 'call'),
+ 80: (100487568, 'jmp'),
+ 81: (100487600, 'jmp')})
+    _pinned('MOCK_DIFF_SLOTS', (0, 1, 14))
+
+
+
 
 def selector_is_atomic(selector_byte):
     """The 0x64ed290 selector: byte 0 selects the lock forms,
@@ -120,6 +178,7 @@ class ControlBlock:
     @property
     def counts(self):
         """The packed 64-bit counts word: low 32 use, high 32 weak."""
+        _pinned_constants()
         return ((self.weak & MASK32) << 32) | (self.use & MASK32)
 
     def dispose(self):
@@ -160,6 +219,7 @@ class SharedPtr:
         otherwise decrement use (lock xadd when the selector byte
         is 0, plain decrement otherwise); when the old use was 1,
         run the dispose tail 0x5d35070. Returns the events."""
+        _pinned_constants()
         events = []
         ctrl = self.control
         if ctrl is None:
@@ -305,6 +365,7 @@ class CompositeEnv:
     +0x38/+0x40 shared_ptr B, +0x48 the wrapped Env*."""
 
     def __init__(self):
+        _pinned_constants()
         self.vtable = COMPOSITE_ENV_VTABLE
         self.options = OptionsVector()
         self.sp_a = None  # shared_ptr at +0x28/+0x30
@@ -319,6 +380,7 @@ class CompositeEnv:
         from the caller's slot (selector-gated use-count bump)
         and shared_ptr B from the caller's 16-byte slot the same
         way."""
+        _pinned_constants()
         obj.vtable = ENV_VTABLE
         obj.options = OptionsVector()
         obj.sp_a = sp_a.copy() if sp_a is not None else None
@@ -330,6 +392,7 @@ class CompositeEnv:
         shared_ptr B then shared_ptr A via _M_release, install
         the Configurable vtable, destroy the options vector and
         free its buffer."""
+        _pinned_constants()
         events = []
         self.vtable = ENV_VTABLE
         if self.sp_b is not None:
@@ -348,6 +411,7 @@ class CompositeEnvWrapper(CompositeEnv):
     plus shared_ptr C at +0x50/+0x58."""
 
     def __init__(self):
+        _pinned_constants()
         super().__init__()
         self.vtable = WRAPPER_VTABLE
         self.sp_c = None  # shared_ptr at +0x50/+0x58
@@ -363,6 +427,7 @@ class CompositeEnvWrapper(CompositeEnv):
         wrapper vtable, and append the three empty-named
         records {"", this+0x48, 0x6504c60}, {"", this+0x28,
         0x6504c20}, {"", this+0x38, 0x6504be0}."""
+        _pinned_constants()
         obj = cls.__new__(cls)
         obj.vtable = ENV_VTABLE
         obj.options = OptionsVector()
@@ -453,6 +518,7 @@ class CompositeEnvWrapper(CompositeEnv):
         # list-subclass `out`, a fake env, or a non-string
         # helper result otherwise left `out` half-mutated
         # (base/prefix already appended) when the join crashed.
+        _pinned_constants()
         if type(out) is not list or any(type(v) is not str for v in out):
             raise ValueError("out must be an exact list of exact strings")
         if type(env) is not Env:
@@ -480,6 +546,7 @@ class CompositeEnvWrapper(CompositeEnv):
 
     def name(self):
         """Slot 14 Name 0x5fd4e60: returns "CompositeEnv"."""
+        _pinned_constants()
         return NAME_STRING
 
     def is_instance_of(self, arg):
@@ -488,6 +555,7 @@ class CompositeEnvWrapper(CompositeEnv):
         falls back to the base 0x5d2e770 (modelled as 0)."""
         # The argument is a native string: a str subclass
         # spelled the name through __eq__ without being it.
+        _pinned_constants()
         if type(arg) is not str:
             raise ValueError("arg must be an exact string")
         if len(arg) == 12 and arg == NAME_STRING:
@@ -505,6 +573,7 @@ class CompositeEnvWrapper(CompositeEnv):
         wrapped env's slot is modelled by `kwargs["target"]`,
         a callable standing in for the wrapped env's vtable
         slot. Returns (form, result)."""
+        _pinned_constants()
         addr, form = FORWARDERS[slot]
         if form == "jmp":
             wrapped = self.wrapped
@@ -521,6 +590,7 @@ class CompositeEnvWrapper(CompositeEnv):
         """MockEnv's vtable shares every wrapper slot except
         0, 1 (its own D2/D0 0x6028f90/0x6029050) and 14 (its own
         Name 0x6025790)."""
+        _pinned_constants()
         return MOCK_DIFF_SLOTS
 
 
@@ -550,6 +620,7 @@ class ThreadStatusUpdater:
     SIZE = 0xD8
 
     def __init__(self, base):
+        _pinned_constants()
         self.vtable = TSU_VTABLE
         self.base = base
         self.field_38 = 1
@@ -584,6 +655,7 @@ class DefaultHolder:
     ADDRESS = HOLDER
 
     def __init__(self):
+        _pinned_constants()
         self.initialized = False
         self.guard_released = False
         self.env = CompositeEnv()
@@ -602,6 +674,7 @@ class DefaultHolder:
         "mutex_init" and its 4 entries, build the
         ThreadStatusUpdater, register __cxa_atexit with dtor
         0x5fe2c30, release the guard. Returns the events."""
+        _pinned_constants()
         if self.initialized:
             return ["already-initialized"]
         events = []
@@ -630,6 +703,7 @@ class RegistryNode:
     slot 2."""
 
     def __init__(self, entry):
+        _pinned_constants()
         self.vtable = NODE_VTABLE
         self.entry = entry
 
@@ -647,6 +721,7 @@ class FactoryControlBlock(ControlBlock):
     this+0x10; destroy 0x6025b90 is operator delete 0x60."""
 
     def __init__(self, managed):
+        _pinned_constants()
         super().__init__(use=1, weak=1)
         self.vtable = FACTORY_CB_VTABLE
         self.managed = managed  # the object at +0x10
