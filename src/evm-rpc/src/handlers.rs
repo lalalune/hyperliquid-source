@@ -1444,15 +1444,15 @@ fn format_tx_at(
     );
     if let Some(fee) = tx.dynamic_fee {
         // Constructor 0x16ef450, including the base-above-cap arm at
-        // 0x16ef50e. The receipt builder returns the cap on that arm.
-        let price = match base_fee {
-            None => fee.max_fee_per_gas,
-            Some(base) => {
-                let base = u128::from(base);
-                let room = fee.max_fee_per_gas.saturating_sub(base);
-                base + room.min(fee.max_priority_fee_per_gas)
-            }
-        };
+        // 0x16ef50e. The receipt builder returns the cap on that arm, so
+        // reuse its price: `base + min(max_fee - base, priority)` would
+        // report the header base fee itself, above `maxFeePerGas`, when
+        // the stored block's base fee exceeds the transaction's cap.
+        let price = receipt_effective_gas_price(
+            fee.max_fee_per_gas,
+            fee.max_priority_fee_per_gas,
+            base_fee,
+        );
         let _ = write!(out, r#","gasPrice":"{price:#x}""#);
     }
     out.push('}');
@@ -2499,5 +2499,40 @@ mod unknown_method_tests {
             body,
             error_envelope("2", JSONRPC_METHOD_NOT_FOUND, MSG_METHOD_NOT_FOUND)
         );
+    }
+
+    #[test]
+    fn dynamic_fee_gas_price_never_exceeds_the_max_fee_cap() {
+        let tx = RpcTransaction {
+            hash: [0x11; 32],
+            block_hash: [0x22; 32],
+            block_number: 7,
+            tx_index: 0,
+            from: [0x33; 20],
+            to: Some([0x44; 20]),
+            value: 0,
+            gas: 21_000,
+            gas_price: 0,
+            nonce: 0,
+            input: Vec::new(),
+            dynamic_fee: Some(DynamicFee {
+                max_fee_per_gas: 200_000_000,
+                max_priority_fee_per_gas: 50_000_000,
+            }),
+            blob_count: None,
+        };
+        // Header base fee (250M) above the cap (200M): the receipt builder
+        // returns the cap, and the transaction view must agree instead of
+        // reporting the base fee as `gasPrice`.
+        let json = format_tx_json(&tx, Some(250_000_000));
+        assert!(json.contains(r#""maxFeePerGas":"0xbebc200""#), "{json}");
+        assert!(json.contains(r#""gasPrice":"0xbebc200""#), "{json}");
+        // Ordinary arms are unchanged: base + priority, capped at max fee.
+        let json = format_tx_json(&tx, Some(100_000_000));
+        assert!(json.contains(r#""gasPrice":"0x8f0d180""#), "{json}");
+        let json = format_tx_json(&tx, Some(180_000_000));
+        assert!(json.contains(r#""gasPrice":"0xbebc200""#), "{json}");
+        let json = format_tx_json(&tx, None);
+        assert!(json.contains(r#""gasPrice":"0xbebc200""#), "{json}");
     }
 }
