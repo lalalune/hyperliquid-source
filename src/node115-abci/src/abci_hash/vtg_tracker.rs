@@ -119,11 +119,44 @@ pub enum PFieldKind {
     Group104,
     Group56,
     Group168,
+    /// 0x472e500 selects six projections using the first word.
+    BalanceChoice,
+    /// 0x3c4e4b0 uses the same columns as the validator balances.
+    MapAddressU64,
+    /// 0x46716c0 is also used for both maps at P index 0x59.
+    Group48,
+    MapBytesGroup,
+    MapTagGroup,
     /// A descriptor whose visitor is not mapped.
     Unmapped,
 }
 
+/// The discriminant child follows all payload children. The tuples
+/// give child index, storage offset and field kind in visitor order.
+pub struct PAlternative {
+    pub discriminant: usize,
+    pub fields: &'static [(usize, usize, PFieldKind)],
+}
+
 impl PFieldKind {
+    pub fn alternative(self, tag: u8) -> Option<PAlternative> {
+        use PFieldKind::*;
+        match self {
+            BalanceChoice => Some(PAlternative {
+                discriminant: 4,
+                fields: match tag {
+                    0 => &[(0, 8, Address)],
+                    1 => &[(1, 8, U8)],
+                    2 => &[(2, 0, MapAddressU64)],
+                    3 | 4 => &[],
+                    5 => &[(3, 8, U8)],
+                    _ => return None,
+                },
+            }),
+            _ => None,
+        }
+    }
+
     /// Number of value bytes of a fixed-width field; `None` for [`Self::Bytes`]
     /// (any length), the option kinds (see [`Self::payload`]) and
     /// [`Self::Unmapped`].
@@ -161,6 +194,11 @@ impl PFieldKind {
             | Self::Dwords
             | Self::Words
             | Self::Addresses
+            | Self::BalanceChoice
+            | Self::MapAddressU64
+            | Self::Group48
+            | Self::MapBytesGroup
+            | Self::MapTagGroup
             | Self::Unmapped => None,
         }
     }
@@ -184,7 +222,7 @@ impl PFieldKind {
             Self::Address => Some(20),
             Self::Raw32 => Some(32),
             Self::OptionU64 => Some(0x10),
-            Self::NamedPairs => Some(48),
+            Self::NamedPairs | Self::Group48 => Some(48),
             Self::Group104 => Some(104),
             Self::Group56 => Some(56),
             Self::Group168 => Some(168),
@@ -198,6 +236,10 @@ impl PFieldKind {
             | Self::MapBytesU8
             | Self::MapRaw32U8
             | Self::MapAddressU8
+            | Self::BalanceChoice
+            | Self::MapAddressU64
+            | Self::MapBytesGroup
+            | Self::MapTagGroup
             | Self::MapU64U8 => Some(0x20),
             Self::Unmapped => None,
         }
@@ -246,6 +288,13 @@ impl PFieldKind {
                 (103, OptionTag2),
             ],
             Group56 => &[(0, Bytes), (53, U8), (24, Bytes), (48, Raw4), (52, Tag3)],
+            Group48 => &[
+                (42, OptionTag3),
+                (0, OptionU64),
+                (16, OptionBytes),
+                (40, OptionU8),
+                (41, OptionU8),
+            ],
             Group168 => &[
                 (16, OptionBytes),
                 (40, OptionBytes),
@@ -274,6 +323,9 @@ impl PFieldKind {
             Self::MapRaw32U8 => Some((Self::Raw32, Self::U8)),
             Self::MapAddressU8 => Some((Self::Address, Self::U8)),
             Self::MapU64U8 => Some((Self::U64, Self::U8)),
+            Self::MapAddressU64 => Some((Self::Address, Self::U64)),
+            Self::MapBytesGroup => Some((Self::Bytes, Self::Group48)),
+            Self::MapTagGroup => Some((Self::Tag2, Self::Group48)),
             Self::MapBytes => Some((Self::Bytes, Self::Bytes)),
             Self::MapBytesOptionBytes => Some((Self::Bytes, Self::OptionBytes)),
             _ => None,
@@ -282,12 +334,12 @@ impl PFieldKind {
 }
 
 use PFieldKind::{
-    Address as A, Addresses, Bytes as S, Dwords, Group56, Group104, Group168, MapAddressU8,
-    MapBytes as M, MapBytesOptionBytes as MO, MapBytesRaw4, MapBytesU8, MapBytesU64, MapRaw32U8,
-    MapU64U8, NamedPairs, OptionBytes as OS, OptionRaw4 as OR4, OptionRaw8 as OR8, OptionTag3,
-    OptionU8 as OU8, OptionU64 as OU64, OptionalRecord, OptionalReversePair, Raw4 as R4,
-    Raw8 as R8, RecordChoice, Tag2, Tag3, Tag4, Tagged4 as T4, TaggedPair, U8, U64, Unmapped as X,
-    WordChoice, Words,
+    Address as A, Addresses, BalanceChoice, Bytes as S, Dwords, Group48, Group56, Group104,
+    Group168, MapAddressU8, MapBytes as M, MapBytesGroup, MapBytesOptionBytes as MO, MapBytesRaw4,
+    MapBytesU8, MapBytesU64, MapRaw32U8, MapTagGroup, MapU64U8, NamedPairs, OptionBytes as OS,
+    OptionRaw4 as OR4, OptionRaw8 as OR8, OptionTag3, OptionU8 as OU8, OptionU64 as OU64,
+    OptionalRecord, OptionalReversePair, Raw4 as R4, Raw8 as R8, RecordChoice, Tag2, Tag3, Tag4,
+    Tagged4 as T4, TaggedPair, U8, U64, Unmapped as X, WordChoice, Words,
 };
 
 /// First child and field kinds of each variant, in the order the variant's
@@ -369,7 +421,7 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x61, &[U8, U64, U8]),
     (0x64, &[U8]),
     (0x65, &[U8]),
-    (0x66, &[X]),
+    (0x66, &[BalanceChoice]),
     (0x67, &[U8]),
     (0x68, &[X]),
     (0x69, &[U8]),
@@ -383,7 +435,7 @@ pub const P_VARIANTS: [(u8, &[PFieldKind]); 114] = [
     (0x73, &[RecordChoice]),
     (0x74, &[Group168]),
     (0x75, &[U64]),
-    (0x76, &[X, X, X]),
+    (0x76, &[Group48, MapBytesGroup, MapTagGroup]),
     (0x79, &[OU64, OU64, OU64, OU64, OU64, OU64, OU64, OU8]),
     (0x81, &[U8]),
     (0x82, &[MapAddressU8]),
@@ -443,6 +495,8 @@ pub enum VtgPError {
 /// Value of one P field.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum PField {
+    /// The inner ordinal and only the selected alternative's fields.
+    Alternative(u8, Vec<PField>),
     /// One field per list in the order defined by [`PFieldKind::group`].
     Group(Vec<PField>),
     /// Contents of the byte string and logical vector elements. The
@@ -500,6 +554,16 @@ fn check_width(kind: PFieldKind, bytes: &[u8]) -> Result<(), Mismatch> {
 /// Checks a value, map entries included, against its (mapped) kind.
 fn check(kind: PFieldKind, value: &PField) -> Result<(), Mismatch> {
     match (kind.entry_kinds(), kind.payload(), value) {
+        (_, _, PField::Alternative(tag, fields)) => {
+            let arm = kind.alternative(*tag).ok_or(Mismatch::Shape)?;
+            if arm.fields.len() != fields.len() {
+                return Err(Mismatch::Shape);
+            }
+            arm.fields
+                .iter()
+                .zip(fields)
+                .try_for_each(|((_, _, sub), field)| check(*sub, field))
+        }
         (_, _, PField::Group(fields)) => {
             let specs = kind.group().ok_or(Mismatch::Shape)?;
             if specs.len() != fields.len() {
@@ -647,6 +711,14 @@ fn put_sequence<const N: usize>(node: &mut Node, child: usize, values: &[[u8; N]
 /// Appends a value checked by [`check`] to `child`.
 fn put_field(node: &mut Node, child: usize, kind: PFieldKind, value: &PField) {
     match (kind.entry_kinds(), kind.payload(), value) {
+        (_, _, PField::Alternative(tag, fields)) => {
+            let arm = kind.alternative(*tag).unwrap();
+            let choice = node.sub(child, arm.discriminant + 1);
+            for ((index, _, sub), field) in arm.fields.iter().zip(fields) {
+                put_field(choice, *index, *sub, field);
+            }
+            choice.put(arm.discriminant, &u64::from(*tag).to_le_bytes());
+        }
         (_, _, PField::Group(fields)) => {
             let group = node.sub(child, fields.len());
             for (i, ((_, sub), field)) in kind.group().unwrap().iter().zip(fields).enumerate() {
