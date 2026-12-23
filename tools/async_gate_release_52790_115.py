@@ -49,8 +49,22 @@ CALLERS = [
 ]
 
 
+
+def _pinned(name, expected):
+    # START/END are the gate FDE extent, SHA the
+    # target digest, SIBLING/TAIL_RELEASE the census/
+    # helper addresses, RESUME_*/DTOR_SLOTS/CLEANUP_
+    # SHIM* the slot resolutions and PANIC_STRING*
+    # the cleanup string: rebound, the packet
+    # certified another extent/digest/address/string.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
 def check_body(body):
     _require_fields('CS_ARCH_X86', 'CS_MODE_64', 'Cs', 'END', 'START')
+    _pinned('START', 94709648)
+    _pinned('END', 94709774)
     if type(body) is not bytes:
         raise ValueError('check_body requires exact bytes body')
     """Check every instruction of the 126-byte gate FDE against the claim."""
@@ -131,6 +145,18 @@ def check_window(body, start, site, register):
 
 def produce(data=None):
     _require_fields('CALLERS', 'CLEANUP_SHIM', 'CLEANUP_SHIM_SLOT', 'CS_ARCH_X86', 'CS_MODE_64', 'Cs', 'DTOR_SLOTS', 'END', 'PANIC_STRING', 'PANIC_STRING_VA', 'RESUME_PLT', 'RESUME_SLOT', 'SHA', 'SIBLING', 'START', 'TAIL_RELEASE', 'TARGET', 'check_body', 'check_window', 'eh_frame_records', 'hashlib', 'sections', 'struct')
+    _pinned('SHA', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('START', 94709648)
+    _pinned('END', 94709774)
+    _pinned('SIBLING', 94565712)
+    _pinned('TAIL_RELEASE', 94708880)
+    _pinned('RESUME_PLT', 104794704)
+    _pinned('RESUME_SLOT', 105832824)
+    _pinned('DTOR_SLOTS', {105774520: 97421008, 105774536: 97422752})
+    _pinned('CLEANUP_SHIM_SLOT', 105772224)
+    _pinned('CLEANUP_SHIM', 23596203)
+    _pinned('PANIC_STRING_VA', 4647357)
+    _pinned('PANIC_STRING', b'panic in a destructor during cleanup')
     if data is not None and type(data) is not bytes:
         raise ValueError('produce requires exact bytes data')
     data = TARGET.read_bytes() if data is None else data
