@@ -694,3 +694,49 @@ fn invalid_action_ordinals_and_option_discriminants_discard_the_slot() {
         );
     }
 }
+
+const ACTION_SETS: &str =
+    include_str!("../../../research/work-items/RE-009-node115-delayed-record-sets/oracle.json");
+
+#[test]
+fn delayed_record_sets_and_signature_fields_match_the_visitor() {
+    assert_eq!(compare_action(ACTION_SETS, false), 39);
+}
+
+#[test]
+fn delayed_set_rejects_invalid_counts_ownership_and_parent_links() {
+    let doc: Value = serde_json::from_str(ACTION_SETS).unwrap();
+    for sample in doc["samples"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|s| s[1].as_array().unwrap().len() == 3)
+    {
+        let reject = |s: Value| {
+            assert!(
+                action_report(&[s])
+                    .slots()
+                    .nth(41)
+                    .unwrap()
+                    .capture
+                    .is_none()
+            )
+        };
+        let mut missing = sample.clone();
+        missing[1].as_array_mut().unwrap().pop();
+        reject(missing);
+        for (node, at) in [(0, 0x21a), (1, 0x210), (2, 0x218)] {
+            let mut altered = sample.clone();
+            let mut data = altered[1][node][1].as_str().unwrap().to_owned();
+            data.replace_range(2 * at..2 * at + 2, "ff");
+            altered[1][node][1] = Value::String(data);
+            reject(altered);
+        }
+        let mut cycle = sample.clone();
+        let mut root = cycle[1][0][1].as_str().unwrap().to_owned();
+        let id = cycle[0].as_str().unwrap()[16..32].to_owned();
+        root.replace_range(0x440..0x450, &id);
+        cycle[1][0][1] = Value::String(root);
+        reject(cycle);
+    }
+}
