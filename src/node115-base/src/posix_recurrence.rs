@@ -308,3 +308,70 @@ impl Transition {
         (day.valid() && text.is_empty()).then_some(Self { day, seconds })
     }
 }
+
+/// Raw timezone rule offsets in seconds east of UTC, before fixed-offset conversion.
+/// Abbreviations are validated but not retained.
+#[derive(Clone, Copy, Debug)]
+pub enum PosixOffset {
+    Fixed(i32),
+    Recurring(RecurringOffset),
+}
+
+fn skip_abbreviation(input: &mut &[u8]) -> Option<()> {
+    let name = if let Some(rest) = input.strip_prefix(b"<") {
+        let end = rest.iter().position(|&b| b == b'>')?;
+        *input = &rest[end + 1..];
+        &rest[..end]
+    } else {
+        let count = input.iter().take_while(|b| b.is_ascii_alphabetic()).count();
+        let (name, rest) = input.split_at(count);
+        *input = rest;
+        name
+    };
+    ((3..=7).contains(&name.len())
+        && name
+            .iter()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-')))
+    .then_some(())
+}
+
+impl PosixOffset {
+    /// Parse a complete rule without looking up zone files or reading process state.
+    pub fn parse(mut text: &[u8], extended: bool) -> Option<Self> {
+        skip_abbreviation(&mut text)?;
+        // POSIX spells the correction to UTC, opposite to our offset.
+        let standard = -clock_field(&mut text, true, 24)?;
+        if text.is_empty() {
+            return Some(Self::Fixed(standard));
+        }
+        skip_abbreviation(&mut text)?;
+        let daylight = if text.starts_with(b",") {
+            standard + 3600
+        } else {
+            -clock_field(&mut text, true, 24)?
+        };
+        let mut rules = text.strip_prefix(b",")?.splitn(2, |&b| b == b',');
+        // Raw local time types admit hour 24 even though the fixed-offset
+        // constructor in RecurringOffset::new requires less than a day.
+        Some(Self::Recurring(RecurringOffset {
+            standard,
+            daylight,
+            start: Transition::parse(rules.next()?, extended)?,
+            end: Transition::parse(rules.next()?, extended)?,
+        }))
+    }
+
+    pub fn offset_at_utc(self, seconds: i64) -> Option<i32> {
+        match self {
+            Self::Fixed(offset) => Some(offset),
+            Self::Recurring(rule) => rule.offset_at_utc(seconds),
+        }
+    }
+
+    pub fn offset_at_local(self, civil_seconds: i64) -> Option<LocalOffset> {
+        match self {
+            Self::Fixed(offset) => Some(LocalOffset::Unique(offset)),
+            Self::Recurring(rule) => rule.offset_at_local(civil_seconds),
+        }
+    }
+}
