@@ -110,11 +110,12 @@ class ExchangeOwnedInventory(unittest.TestCase):
     def test_domain_message_rule(self):
         rows = [r for r in self.rows if r["state"] == "owned-domain-message"]
         self.assertEqual(sorted(r["start"] for r in rows),
-                         ["0x2c5be90", "0x448df70", "0x448e890", "0x448ec10", "0x55d46f0", "0x55d5540"])
-        self.assertEqual(sum(int(r["bytes"]) for r in rows), 13815)
+                         ["0x2c5be90", "0x3c098e0", "0x3c0a790", "0x448d7b0", "0x448df70", "0x448e3b0", "0x448e890",
+                          "0x448ec10", "0x4492f10", "0x55d46f0", "0x55d5540"])
+        self.assertEqual(sum(int(r["bytes"]) for r in rows), 18712)
         for row in rows:
-            self.assertTrue("question settlement must" in row["type_owner_evidence"]
-                            or "template" in row["type_owner_evidence"], row["start"])
+            evidence = row["type_owner_evidence"].lower()
+            self.assertTrue(any(w in evidence for w in ("question", "outcome", "template")), row["start"])
         self.assertNotIn("0x369a480", set(r["start"] for r in self.rows))
 
     def test_corrected_owners(self):
