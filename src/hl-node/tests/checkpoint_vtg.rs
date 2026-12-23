@@ -420,3 +420,73 @@ fn three_way_alt_rejects_missing_and_invalid_nested_fields() {
         invalid_sample(&bad);
     }
 }
+
+const INLINE: &str =
+    include_str!("../../../research/work-items/RE-009-node115-vtg-inline-choice/oracle.json");
+
+#[test]
+fn twenty_low_words_project_eighteen_inner_cases() {
+    compare(INLINE, 453);
+}
+
+#[test]
+fn all_p_indices_have_positive_collector_oracles() {
+    use std::collections::BTreeSet;
+    let old = include_str!("../../../research/work-items/RE-009-node115-vtg-p-variants/oracle.tsv");
+    let mut variants = BTreeSet::new();
+    for row in old.lines().filter(|line| line.starts_with("p\t")) {
+        for item in row.split('\t').nth(1).unwrap().split(';') {
+            variants.insert(u64::from_str_radix(item.split_once(':').unwrap().0, 16).unwrap());
+        }
+    }
+    assert_eq!(variants.len(), 80);
+    for file in [
+        SMALL,
+        MAPS,
+        SEQUENCES,
+        RECORDS,
+        GROUPS,
+        NESTED_MAPS,
+        VOTE_P,
+        THREE_WAY,
+        INLINE,
+    ] {
+        let doc: Value = serde_json::from_str(file).unwrap();
+        for (i, sample) in doc["samples"].as_array().unwrap().iter().enumerate() {
+            assert!(doc["cases"][i.to_string()].is_array());
+            let mut prefix = bytes(sample[0].as_str().unwrap());
+            prefix.resize(8, 0);
+            let word = u64::from_le_bytes(prefix.try_into().unwrap());
+            variants.insert(word.checked_sub(0x14).unwrap_or(0x4d));
+        }
+    }
+    assert_eq!(variants, (0..114).collect());
+}
+
+#[test]
+fn inner_choice_refuses_unknown_ordinals_missing_buffers_and_the_spare_tag() {
+    let doc: Value = serde_json::from_str(INLINE).unwrap();
+    let last = &doc["samples"][255];
+    assert_eq!(last[1].as_array().unwrap().len(), 7);
+    for i in 0..7 {
+        let mut bad = last.clone();
+        bad[1].as_array_mut().unwrap().remove(i);
+        invalid_sample(&bad);
+    }
+    let mut alias = last.clone();
+    let mut data = bytes(alias[0].as_str().unwrap());
+    data.copy_within(96..104, 120);
+    alias[0] = hex_bytes(&data);
+    invalid_sample(&alias);
+    let mut raw = [0; 240];
+    put(&mut raw, 0, 10);
+    put(&mut raw, 8, 1 << 63);
+    for ordinal in [4, 255] {
+        raw[40] = ordinal;
+        reject(&raw);
+    }
+    // 0x61 dispatches to the same P arm, but does not name an
+    // inner case of the second table.
+    put(&mut raw, 0, 0x61);
+    reject(&raw);
+}
