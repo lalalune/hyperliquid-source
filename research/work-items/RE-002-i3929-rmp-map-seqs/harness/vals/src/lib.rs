@@ -99,7 +99,7 @@ pub mod sub {
 }
 
 pub mod w {
-    use serde::Serialize;
+    use serde::Serialize; use base::Addr;
     macro_rules! plain { ($($n:ident: $($f:ident)*;)*) => { $(#[derive(Serialize, Default, Clone, PartialEq, Eq, PartialOrd, Ord)] pub struct $n { $(pub $f: u64),* })* } }
     plain! { W9: a b c d e f g h i; W12: a b c d e f g h i j k l; W14: a b c d e f g h i j k l m n; W1: a; W2: a b; W5: a b c d e; W10: a b c d e f g h i j; W11: a b c d e f g h i j k; W16: a b c d e f g h i j k l m n o p; W3: a b c; W4: a b c d; W6: a b c d e f; W8: a b c d e f g h; W13: a b c d e f g h i j k l m;
              W18: a b c d e f g h i j k l m n o p q r; W22: a b c d e f g h i j k l m n o p q r s t u v; W25: a b c d e f g h i j k l m n o p q r s t u v w x y; }
@@ -110,6 +110,10 @@ pub mod w {
     #[derive(Serialize, Default, Clone)] #[repr(align(16))] pub struct A128 { a: u64, b: u64, c: u64, d: u64, e: u64, f: u64, g: u64, h: u64, i: u64, j: u64, k: u64, l: u64, m: u64, n: u64, o: u64 }
     #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Default)] pub struct T12(pub u32, pub u32, pub u32);
     #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Default)] pub struct U16(pub [u8; 16]);
+    macro_rules! mixed { ($($n:ident { $($f:ident: $t:ty),* })*) => { $(#[derive(Serialize, Default, Clone, PartialEq, Eq, PartialOrd, Ord)] pub struct $n { $(pub $f: $t),* })* } }
+    mixed! { N10 { a: String, b: String, c: String, d: u64 }  N8 { a: String, b: String, c: u64, d: u64 }  V8 { a: Vec<u64>, b: Vec<u64>, c: u64, d: u64 }  V10 { a: Vec<u64>, b: Vec<Addr>, c: Vec<u64>, d: u64 }
+             O4 { a: Option<u64>, b: u64, c: u64 }  B4 { a: u64, b: u64, c: u64, d: bool }  O8 { a: Option<u64>, b: Option<u64>, c: Option<u64>, d: u64, e: u64 }  M8 { a: String, b: u64, c: u64, d: u32, e: u32, f: u32, g: bool, h: bool, i: bool, j: u64 }
+             G8 { a: u32, b: u32, c: u32, d: u32, e: u32, f: u32, g: u32, h: u32, i: u32, j: u32, k: u32, l: u32, m: u32, n: u32, o: u32, p: u32 }  X3 { a: Addr, b: u64 } X4 { a: Addr, b: u32, c: u64 } X5 { a: u64, b: Addr, c: Addr } VA { a: Vec<Addr>, b: u64 } VT { a: Vec<String>, b: u64 } }
     fn z(v: &u64) -> bool { *v == 0 }
     #[derive(Serialize, Default, Clone)] pub struct Z4 { #[serde(skip_serializing_if = "z")] pub w: u64, #[serde(skip_serializing_if = "z")] pub u: u64, #[serde(skip_serializing_if = "z")] pub c: u64, #[serde(skip_serializing_if = "z")] pub p: u64 }
     #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Default)] pub struct Addr2(pub base::Addr);
