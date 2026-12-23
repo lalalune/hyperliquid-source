@@ -819,8 +819,7 @@ pub(super) fn execute_eth_estimate_gas(
 /// The error of a transaction that did not succeed; `gas` is the figure an out-of-gas text gives.
 fn failure(exit: ExitKind, output: Vec<u8>, gas: u64) -> RpcError {
     match exit {
-        ExitKind::Halt(Halt::OutOfGas) => out_of_gas(gas),
-        ExitKind::Halt(halt) => RpcError::Rejected(halt_message(halt)),
+        ExitKind::Halt(halt) => RpcError::Rejected(halt_message(halt, gas)),
         ExitKind::Revert | ExitKind::Success => {
             RpcError::ExecutionReverted {
                 message: action_wire::error_display::revert_message(&output),
@@ -831,7 +830,7 @@ fn failure(exit: ExitKind, output: Vec<u8>, gas: u64) -> RpcError {
 }
 
 fn out_of_gas(gas: u64) -> RpcError {
-    RpcError::Rejected(format!("out of gas: gas required exceeds: {gas}"))
+    RpcError::Rejected(halt_message(Halt::OutOfGas, gas))
 }
 
 fn insufficient_funds(have: U256, want: U256) -> RpcError {
@@ -855,12 +854,16 @@ fn decimal(mut value: U256) -> String {
     digits.iter().rev().map(|digit| char::from(*digit)).collect()
 }
 
-/// #115's text of a halt that is not out of gas: the halt's name (`0x5bd8880`,
-/// `RE-012-i11361-simulation-errors`). `src/evm` has one `OutOfGas`, so the four texts for memory,
-/// precompile and operand cases are not told apart.
-fn halt_message(halt: Halt) -> String {
+/// #115's text of a halt: the kind of out of gas (`RE-012-i11361-out-of-gas-kinds`) or the halt's
+/// name (`0x5bd8880`, `RE-012-i11361-simulation-errors`).
+fn halt_message(halt: Halt, gas: u64) -> String {
     let name = match halt {
-        Halt::OutOfGas => "OutOfGas(Basic)",
+        Halt::OutOfGas => return format!("out of gas: gas required exceeds: {gas}"),
+        Halt::MemoryOutOfGas => return format!("out of gas: gas exhausted during memory expansion: {gas}"),
+        Halt::PrecompileOutOfGas => {
+            return format!("out of gas: gas exhausted during precompiled contract execution: {gas}");
+        }
+        Halt::InvalidOperand => return format!("out of gas: invalid operand to an opcode: {gas}"),
         Halt::InvalidOpcode(0xfe) => "InvalidFEOpcode",
         Halt::InvalidOpcode(_) => "OpcodeNotFound",
         Halt::StackUnderflow => "StackUnderflow",

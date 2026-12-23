@@ -56,8 +56,8 @@ faults. `offline.log` holds the results.
 
 - Hooks: heap, copies, the drop of an output buffer, and the processor feature probe `0x5cadd50`,
   which answers "none".
-- `src/evm` has one out-of-gas halt, so `hl-node` prints the basic text also for memory, precompile
-  and operand cases. It has no context text for a failed precompile (reason 10, not covered here).
+- `hl-node` has no context text for a failed precompile (reason 10, not covered here). The four
+  out-of-gas texts: [their own packet](../RE-012-i11361-out-of-gas-kinds/README.md).
 - Inference: a balance below `gas * price + value` gives the insufficient-funds kind with that sum as
   cost, and too long init code gives `max initcode size exceeded`. The executor's choice of the kind
   was not interpreted.
