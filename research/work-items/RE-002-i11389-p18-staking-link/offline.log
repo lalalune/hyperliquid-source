@@ -1,0 +1,16 @@
+$ sh build.sh $TMPDIR/slb1 && sh build.sh $TMPDIR/slb2
+    Finished `release` profile [optimized] target(s) in 12.50s
+    Finished `release` profile [optimized] target(s) in 11.80s
+$ python3 -B census.py --generate $TMPDIR/slb1/release/deps $TMPDIR/slb2/release/deps
+4 windows, 3172 bytes, 2940 raw-equal, 2 compiled bodies, 11 relocation symbols consistent (11 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 -B census.py --survey $TMPDIR/slb1/release/deps
+46a0530 972 bytes: qualified True, raw-equal 916, closest body length 972
+46a0900 614 bytes: qualified True, raw-equal 542, closest body length 614
+5364340 614 bytes: qualified True, raw-equal 554, closest body length 614
+53645b0 972 bytes: qualified True, raw-equal 928, closest body length 972
+$ python3 -B census.py
+4 windows, 3172 bytes, 2940 raw-equal, 2 compiled bodies, 11 relocation symbols consistent (11 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+
+Negative control (scratch, not committed): User = [u8; 20] newtype with serialize_bytes (the RE-009 Bytes20 stand-in) instead of alloy Address:
+$ python3 slcmp.py sl/target/release/deps 0x5364340 StakingLink
+  StakingLink serialize 624 B vs 614 B: serialize_field::<User> inlined, write_array_len/write_str called directly; not qualified.
