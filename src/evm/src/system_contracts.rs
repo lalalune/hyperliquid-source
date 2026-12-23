@@ -26,6 +26,7 @@ const SUB: u8 = 0x03;
 const LT: u8 = 0x10;
 const EQ: u8 = 0x14;
 const ISZERO: u8 = 0x15;
+const AND: u8 = 0x16;
 const SHR: u8 = 0x1c;
 const SHA3: u8 = 0x20;
 const CALLER: u8 = 0x33;
@@ -209,6 +210,18 @@ fn emit_balance_slot(a: &mut EvmAsm) {
     a.op(SHA3);
 }
 
+/// Mask the address word on top of the stack to its low 160 bits, as the
+/// WETH9 (Solidity ABI decoder v1) `address` parameter decoding does.
+/// Without this, a `transfer` whose destination word carries nonzero
+/// padding debits the sender but credits a storage slot keyed by the
+/// dirty word, which no clean `balanceOf`/`withdraw` can ever reach.
+fn emit_mask_address(a: &mut EvmAsm) {
+    let mut mask = [0xffu8; 32];
+    mask[..12].fill(0);
+    a.push32(mask);
+    a.op(AND);
+}
+
 /// Clean-room EVM bytecode for `WHype` (`0x5555...5555`), implementing WETH9 semantics:
 /// - receive fallback / `deposit()` (`0xd0e30db0`): credit `balances[CALLER] += CALLVALUE`
 /// - `balanceOf(address)` (`0x70a08231`): return 32-byte `balances[arg0]`
@@ -283,6 +296,7 @@ pub fn build_whype_bytecode() -> Vec<u8> {
     a.jumpi(do_revert);
     a.push1(4);
     a.op(CALLDATALOAD);
+    emit_mask_address(&mut a);
     emit_balance_slot(&mut a);
     a.op(SLOAD);
     a.push1(0);
@@ -343,6 +357,7 @@ pub fn build_whype_bytecode() -> Vec<u8> {
     a.op(SSTORE); // [wad]
     a.push1(4);
     a.op(CALLDATALOAD); // [dst, wad]
+    emit_mask_address(&mut a);
     emit_balance_slot(&mut a); // [dst_slot, wad]
     a.op(DUP1);
     a.op(SLOAD); // [dst_bal, dst_slot, wad]
