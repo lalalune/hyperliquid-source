@@ -2,7 +2,7 @@
 
 - **Task / component**: `RE-010` P2 Exchange handlers, `action-dispatch` component. This is the bounded next #115 item for the unregistered success-reply dispatcher; it is distinct from the delivered RE-003/RE-004/RE-005/RE-006/RE-007/RE-008/RE-009 and RE-014 packets.
 - **Bounded question**: What is the exact boundary contract of the 865-byte success-reply dispatcher FDE `0x36aec00..0x36aef61`: its 199 instructions, 15-word relative jump table at `0x799db0`, tag-15 word landing inside the call at `0x36aef5b`, tag load/store at `+0x0c` and `+0x31f`, 12 direct callers with first-level owners `0x27048a0`/`0x2705280`/`0x2c70fe0`, the unresolved by-value versus by-reference caller ABI conflict, unresolved success tags 3/4/6/12/13, and handoff boundary to downstream writers?
-- **Target release and full SHA-256**: Linux x86-64 node #115, `artifacts/node/115/hl-node`, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, declared size `105896032`. The checkout contains only the 134-byte Git LFS pointer (`ee8e8dce60b77e09c651ad07f5498816d2c2c8cfe9bd88e920f62594c2489f0e`); it is not hydrated.
+- **Target release and full SHA-256**: Linux x86-64 node #115, `artifacts/node/115/hl-node`, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, declared size `105896032`. The authoring checkout contained only the 134-byte Git LFS pointer (`ee8e8dce60b77e09c651ad07f5498816d2c2c8cfe9bd88e920f62594c2489f0e`); it was not hydrated.
 - **Source/reference commit**: repository base `52be661f01429ed9abcec858b6b9b93e38f666ac`; all pinned observations come from repository evidence files listed in `census.json`. No reference source was copied.
 - **Claim status**: FDE coordinates, size, body hash, 15-arm table map, word-15 landing, tag store, caller count and caller ABI conflict are repository-recorded static **observations** (see evidence files). Fixture questions are **inferences**. Target behavior and all 12 fixtures are `unresolved_not_run`: the target was not executed.
 - **Authorization**: target execution `not_authorized`; independent execution approval required under RE-003; artifact hydration `not_done`; no network needed; no GitHub issues/comments/reviews/PRs created or edited; no gates changed.
@@ -26,6 +26,12 @@ Overlap census: the new packet path did not preexist; read-only open PR check at
 
 Not established here: complete 12-caller edge map and call sites, caller ABI signature, tag-15/out-of-range runtime behavior, semantics of tags 3/4/6/12/13, nested error propagation details, output ownership, downstream writer handoff, runtime reachability.
 
+## Snapshot evidence and target bytes
+
+`docs/PROGRESS.md`, `research/byte-windows.json` and the `candidates.tsv` of the action-wire owned inventory are regenerated as other work lands, so `census.json` pins them as blobs of the census commit (`snapshot_commit`, `52be661f01`), not as live files. Where git history is available the verifier checks those digests and recomputes the progress and window counts from the snapshot; a shallow clone reports `snapshot_evidence_verified` 0. The other 11 evidence files stay pinned live. The counts above, including the 0 overlapping windows, describe the census commit. A window registered later is accepted only at exactly `0x36aec00..0x36aef61`.
+
+Where the checkout holds the pinned ELF, the verifier reads the FDE extent, body digest, tag load and store, 15 table words and call sites from its bytes. The 12 callers do not use `call rel32`: each has one `call [rip+disp]` through slot `0x64e6420`, whose RELATIVE relocation (file offset `0x1492b0`) holds `0x36aec00`.
+
 ## Scope
 
 Included: digest-pinned packet schema/plan/census/cases/records, offline verifier, 12 frozen not-run fixtures, manifest and mutation controls, overlap/census evidence. Excluded: executing or hydrating the node, disassembling new bytes, reconstructing converter/helper code, changing gates, or touching GitHub issues/comments/reviews/PRs.
@@ -38,4 +44,4 @@ python3 -m unittest tests.test_re010_reply_dispatcher_boundary_115
 (cd research/work-items/RE-010-node115-reply-dispatcher-boundary && sha256sum -c MANIFEST.sha256)
 ```
 
-All 12 fixtures remain `not_run` (`execution_authorized=false`); the artifact must remain the pinned LFS pointer until separate approval and hydration.
+All 12 fixtures remain `not_run` (`execution_authorized=false`). `records.json` describes the authoring checkout; in a checkout that fetched LFS the verifier accepts the target ELF only at the pinned size and SHA-256, and never runs it.
