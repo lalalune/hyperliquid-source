@@ -184,18 +184,65 @@ impl HistoryMapRepr {
         Some(split)
     }
 
+    /// Insert or replace one history row before retention. Supply ordered
+    /// leaf occupancies for a rooted height-one or height-two tree. Return
+    /// the previous digest, or outer None without changes for invalid shape
+    /// or possible height-three growth requiring internal child counts.
+    pub fn write_tree_row(
+        &mut self,
+        key: u64,
+        digest: Digest,
+        leaves: &mut Vec<u8>,
+    ) -> Option<Option<Digest>> {
+        let (index, slot) = self.tree_position(key, leaves)?;
+        let Self::BTree { entries, height, .. } = self else {
+            unreachable!()
+        };
+        if let Some(value) = entries.get_mut(&key) {
+            // Internal separators can match too. No insertion or promotion.
+            return Some(Some(std::mem::replace(value, digest)));
+        }
+        if leaves[index] == 11 {
+            // A full root above a full parent needs at least eleven
+            // other children with six leaves each, plus twelve here.
+            if *height == 2 && leaves.len() >= 78 {
+                return None;
+            }
+            if *height == 1 && leaves.len() == 12 {
+                *height = 2;
+            }
+            // 0x4c5f1fb..0x4c5f30c selects a pivot BEFORE insertion.
+            // Slots five and six therefore reverse the usual distribution.
+            let left = if slot == 5 || slot > 6 { 6 } else { 5 };
+            leaves[index] = left;
+            leaves.insert(index + 1, 11 - left);
+        } else {
+            leaves[index] += 1;
+        }
+        Some(entries.insert(key, digest))
+    }
+
     // Number of earlier separators and keys removed inside the cut leaf.
     fn leaf_cut(&self, cutoff: u64, leaves: &[u8]) -> Option<(usize, u8)> {
+        if !matches!(self, Self::BTree { height: 2, .. }) {
+            return None;
+        }
+        self.tree_position(cutoff, leaves)
+    }
+
+    fn tree_position(&self, cutoff: u64, leaves: &[u8]) -> Option<(usize, u8)> {
         let Self::BTree {
             has_root: true,
-            height: 2,
+            height,
             entries,
         } = self
         else {
             return None;
         };
-        if !(12..=144).contains(&leaves.len()) {
-            return None;
+        match height {
+            1 if (2..=12).contains(&leaves.len()) => {}
+            2 if (12..=144).contains(&leaves.len()) => {}
+            _ => return None,
         }
         let left = entries.range(..cutoff).count();
         let mut rank = 0;
