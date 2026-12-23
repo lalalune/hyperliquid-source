@@ -1,0 +1,151 @@
+{
+ "work_item": "RE-012-node115-node-runtime-file-keccak-p01",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "b842cea9c6b2f35a39dfa48fbeb3d5715cafe2eda605d15d6f5567921bfc9257",
+ "placed_sha256": "0f45b819a934363613245b22386a798a67b117c3a3f11605615298f45b55c210",
+ "destination_source": "read from node #115 operands",
+ "summary": {
+  "window_count": 1,
+  "total_bytes": 371,
+  "bytes_by_owner": {
+   "node-runtime": 371
+  },
+  "relocation_bytes": 32,
+  "non_relocation_diffs": 0
+ },
+ "negative_controls": {
+  "accepts_true_window": true,
+  "rejects_bitflip": true,
+  "rejects_moved_relocation": true,
+  "rejects_shifted_start": true,
+  "rejects_bad_kind": true,
+  "rejects_truncation": true
+ },
+ "records": [
+  {
+   "id": "node115-p01-file-keccak-15b8b50",
+   "key": "k371",
+   "label": "Keccak-256 of a file: base::read_file_to_bytes(path).map(keccak256) -> anyhow::Result<[u8; 32]> (0x15b8b50)",
+   "component": "node-runtime",
+   "dependency": null,
+   "start": 22776656,
+   "end": 22777027,
+   "compiled_symbol": "_ZN24node_runtime_file_keccak14file_keccak25617h7ea2c93cc83b37acE",
+   "target_body_sha256": "0f45b819a934363613245b22386a798a67b117c3a3f11605615298f45b55c210",
+   "source_body_sha256": "0f45b819a934363613245b22386a798a67b117c3a3f11605615298f45b55c210",
+   "source_offset": 0,
+   "length": 371,
+   "unplaced_raw_equal_bytes": 340,
+   "relocation_bytes": 32,
+   "relocations": [
+    {
+     "offset": 38,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 235,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 252,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 293,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 359,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 367,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 38,
+     "symbol": "_RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner",
+     "destination": "64e09b8",
+     "resolved": "5ca4d50",
+     "registered_window": "node115-thinlto-5ca4d50"
+    },
+    {
+     "offset": 208,
+     "symbol": "_ZN67_$LT$tiny_keccak..keccak..Keccak$u20$as$u20$tiny_keccak..Hasher$GT$6update17h060e4493f5a7c9dcE",
+     "destination": "64e0148",
+     "resolved": "5cda910",
+     "registered_window": "node115-ovf-vendor-5cda910"
+    },
+    {
+     "offset": 235,
+     "symbol": "memcpy",
+     "destination": "64df508",
+     "resolved": null,
+     "registered_window": null
+    },
+    {
+     "offset": 252,
+     "symbol": "_ZN67_$LT$tiny_keccak..keccak..Keccak$u20$as$u20$tiny_keccak..Hasher$GT$8finalize17h49b00c362c43f77aE",
+     "destination": "64e0150",
+     "resolved": "5cdad40",
+     "registered_window": "node115-ovf-vendor-5cdad40"
+    },
+    {
+     "offset": 293,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 328,
+     "symbol": "_ZN4base18read_file_to_bytes28_$u7b$$u7b$closure$u7d$$u7d$17h56681f81e1a932d0E.llvm.8748947112163797182",
+     "destination": "15022a0",
+     "resolved": "15022a0",
+     "registered_window": "node115-fde-twin-15022a0"
+    },
+    {
+     "offset": 359,
+     "symbol": "_rjem_sdallocx",
+     "destination": "64df4a0",
+     "resolved": "635de30",
+     "registered_window": "node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 367,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50",
+     "resolved": "63f0a50",
+     "registered_window": null
+    }
+   ]
+  }
+ ]
+}
