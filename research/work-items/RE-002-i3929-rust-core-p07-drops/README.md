@@ -15,7 +15,9 @@ Result
 | 0x4f2fa10, 0x51b7f50, 0x5b13e50 | 3 x 226 = 678 | 605 | `drop_in_place::<Vec<Row>>`, 0x198-byte stand-in Row | 7 per window: 5 equal, 1 unverified (`panic_in_cleanup`), 1 declared stand-in callee |
 | 0x452c1b0, 0x452c260 | 2 x 176 = 352 | 286 | `drop_in_place::<S>`, stand-in L1Map row (built at codegen-units 4) | 9 per window: 5 equal, 1 unverified (`panic_in_cleanup`), 3 declared stand-in callees (field, VecDeque and BTreeMap drops) |
 | 0x4df7d90, 0x4f33ea0 | 2 x 465 = 930 | 864 | `drop_in_place::<S>`, stand-in struct of an L1Map and three BTree maps/sets | 10 per window: 4 equal, 1 unverified (`panic_in_cleanup`), 5 declared stand-in callees (`dying_next`, BTreeMap drop) |
-| 0x46dc8b0 | 199 | RAWE` | `<&UsdcNtli as Debug>::fmt`, first-party (component assets) | 9: 6 equal, 3 unverified |
+| 0x46dc8b0 | 199 | 165 | `<&UsdcNtli as Debug>::fmt`, first-party (component assets) | 9: 6 equal, 3 unverified |
+| 0x43565a0 | 34 | 32 | `drop_in_place::<E>`, stand-in enum { variant dropped out of line, Bytes-layout value } | 1: the declared stand-in callee |
+| 0x44df440 | 81 | 69 | `drop_in_place::<Option<S>>`, stand-in S with two out-of-line field drops | 5: 1 equal, 1 unverified, 3 to declared stand-in callees |
 
 Each window equals one rustc 1.95.0 body outside its 4-byte relocation fields. For the JobResult drops
 `tools/relmatch.py` resolves all 7 fields equal (GOT loads of `_rjem_sdallocx` and the `_Unwind_Resume` call).
@@ -57,6 +59,12 @@ Observations
   then `", "` and the static `&str` at 0x6493628 (`"Perp"`), then `")"`. It has no direct caller (reached through a vtable).
   0x46dcc40 (`"Ntli"`, i64) and 0x46dcd10 (`"Ntl"`, u64 `Display` at 0x1689420) have the same operations and size but a
   different instruction schedule. The same module compiles them (199 B each); they do not match and are not registered.
+
+- 0x43565a0 tests word 0 for the niche 0x8000000000000000: if set it calls the function at slot +0x20 of the vtable
+  at +0x8 with (+0x20, +0x10, +0x18), the drop slot of a `bytes` vtable; otherwise it tail-calls 0x4357a90. It has
+  11 direct call sites in three unregistered functions (0x4326360, 0x433e7a0, 0x4345480).
+- 0x44df440 returns when word 0 is the niche, otherwise calls 0x44e0cd0 for +0x0 and tail-calls 0x44e3970 for +0xe0
+  (the cleanup path calls 0x44e3970 too). Its only caller is 0x447edf0 (owner table: risk).
 
 Inference
 ---------
