@@ -138,6 +138,27 @@ REFERENCES = (
 )
 RELOCS = MappingProxyType({INIT_SLOT: INIT, SINGLETON_SLOT: SINGLETON, VTABLE: POLL})
 
+def _pinned(name, expected):
+    # The shim/twin/step/init/singleton/poll/builder/
+    # spawn/vtable/drop addresses, the target path
+    # and digest are the binding this tool reports:
+    # rebound, bind still spelled the report from
+    # the rewritten addresses (or crashed raw /
+    # falsely refused the genuine shim).
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
+def _pinned_table(name, kind, size):
+    # A rebound empty FIXED/STRINGS/REFERENCES/RELOCS
+    # table skipped its checks while bind still claimed
+    # the original binding.
+    value = globals().get(name)
+    if type(value) is not kind or len(value) != size:
+        raise ValueError("%s table is not the pinned table" % name)
+
+
 
 def disp_sites(raw):
     """rel32 positions (start of the 4-byte field) for e8, ff 15 and rex 8b/8d rip forms."""
@@ -161,6 +182,9 @@ def disp_sites(raw):
 
 def twin_diff(data):
     """Compare the shim with the layout-A builder; return differing rel32 fields."""
+    _pinned('SHIM', 0x2d275d0)
+    _pinned('SHIM_LEN', 0x109)
+    _pinned('TWIN', 0x5a08f80)
     a = read_va(data, SHIM, SHIM_LEN)
     b = read_va(data, TWIN, SHIM_LEN)
     diffs = [i for i in range(SHIM_LEN) if a[i] != b[i]]
@@ -182,6 +206,11 @@ def twin_diff(data):
 
 def census(data):
     """One pass over .text: direct calls and rip-relative loads of interest."""
+    _pinned('SHIM', 0x2d275d0)
+    _pinned('STEP_C', 0x2d25620)
+    _pinned('SPAWN', 0x2b3aba0)
+    _pinned('VTABLE', 0x6449fb0)
+    _pinned('DROP', 0x2df7710)
     from freeze_snapshot_115 import text
     base, code = text(data)
     want_calls = {SHIM: [], SPAWN: [], DROP: [], STEP_C: []}
@@ -207,6 +236,26 @@ def census(data):
 
 
 def bind(data, fdes=None):
+    _pinned('RELATIVE', 'artifacts/node/115/hl-node')
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('SHIM', 0x2d275d0)
+    _pinned('SHIM_LEN', 0x109)
+    _pinned('TWIN', 0x5a08f80)
+    _pinned('STEP_C', 0x2d25620)
+    _pinned('STEP_A', 0x5a07ec0)
+    _pinned('INIT_SLOT', 0x64e80e8)
+    _pinned('INIT', 0x38c6590)
+    _pinned('SINGLETON_SLOT', 0x64e11e0)
+    _pinned('SINGLETON', 0x1560e30)
+    _pinned('POLL', 0x2b1df60)
+    _pinned('BUILDER', 0x2b41b70)
+    _pinned('SPAWN', 0x2b3aba0)
+    _pinned('VTABLE', 0x6449fb0)
+    _pinned('DROP', 0x2df7710)
+    _pinned_table('STRINGS', MappingProxyType, 7)
+    _pinned_table('FIXED', MappingProxyType, 47)
+    _pinned_table('REFERENCES', tuple, 15)
+    _pinned_table('RELOCS', MappingProxyType, 3)
     # The image is the captured binary: a mutable image could change under
     # the checks, and the pinned tables above are read-only for the same
     # reason -- a rewritten entry would still claim the original binding.
