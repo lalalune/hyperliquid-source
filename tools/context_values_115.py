@@ -106,6 +106,98 @@ TX_SLOT_CALL = 0x451c5e4
 EXTENTS = {0x4524ae0: 0x20, 0x421db60: 0x20, 0x3d4f3c0: 0x20, 0x451c540: 0xf0,
            0x2f4f140: 0x2d0, 0x2f43af0: 0x300, 0x2f6ca60: 0x2f0, 0x2f6fa30: 0xa00}
 
+def _pinned(name, expected):
+    # RELATIVE/SHA256 pin the captured node #115 image
+    # bind spells and generate gates on, CTX/
+    # CTX_CALLS the Context map and its five
+    # decoder call sites, STUBS/READERS the Round/
+    # SystemNonce/Time name stubs and newtype
+    # readers with their slots and store pins,
+    # EXT_CHECK the _ExtStruct marker comparison
+    # bytes, TIME_* the outer/inner Time readers,
+    # TX/TX_PINS/TX_SLOT_CALL the tx_index option
+    # reader and EXTENTS the function extents:
+    # rebound or mutated in place, another field,
+    # decoder, slot, marker or digest was spelled
+    # as this binding. (The tables are plain
+    # mutable dicts/lists; the names were not
+    # checked either.)
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+def _pinned_constants():
+    _pinned('RELATIVE', 'artifacts/node/115/hl-node')
+    _pinned('SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('CTX', 0x30d1c60)
+    _pinned('INT_SLOT', 0x64e2580)
+    _pinned('INT_READER', 0x348e980)
+    _pinned('TIME_SLOT', 0x64dfec0)
+    _pinned('TIME_READER', 0x14b93c0)
+    _pinned('U64_SLOT', 0x64dfeb0)
+    _pinned('U64_READER', 0x14b7aa0)
+    _pinned('EXT_CHECK', bytes.fromhex('4883f90a751d48b85f45787453747275483302''0fb74a084881f163740000' '4809c1'))
+    _pinned('CTX_CALLS', {51192853: (('tx_index',), 72467776),
+ 51192517: (('round',), 72501984),
+ 51193099: (('time',), 64287680),
+ 51193163: (('prev_time',), 64287680),
+ 51193227: (('system_nonce',), 69327712)})
+    _pinned('STUBS', {72501984: (8207137, b'Round', 49606976),
+ 69327712: (8164457, b'SystemNonce', 49560304),
+ 64287680: (4562808, b'Time', 49728096)})
+    _pinned('READERS', {49606976: (49606984,
+            49607254,
+            105784704,
+            49607269,
+            '80f909',
+            [(49607274, '48894308', 'qword at +8'),
+             (49607278, 'c60309', 'tag 9')]),
+ 49560304: (49560312,
+            49560587,
+            105784704,
+            49560603,
+            '80f909',
+            [(49560608, '48894308', 'qword at +8'),
+             (49560612, 'c60309', 'tag 9')]),
+ 49740336: (49740352,
+            49740672,
+            105774784,
+            49740682,
+            '3c09',
+            [(49740714, '89430c', 'dword at +0xc'),
+             (49740717, '48894b04', 'qword at +4'),
+             (49740721, 'c60309', 'tag 9')])})
+    _pinned('TIME_OUTER', 0x2f6ca60)
+    _pinned('TIME_OUTER_EXT', 0x2f6ca68)
+    _pinned('TIME_NAME_LEA', 0x2f6ca8b)
+    _pinned('TIME_LEN', 0x2f6ca97)
+    _pinned('TIME_INNER_CALL', 0x2f6ca9c)
+    _pinned('TIME_INNER', 0x2f6fa30)
+    _pinned('TIME_OUTER_STORES', [(49728166, '3c09', 'tag 9 test'),
+ (49728188, '894b0c', 'dword at +0xc'),
+ (49728191, '48895304', 'qword at +4')])
+    _pinned('TX', 0x451c540)
+    _pinned('TX_PINS', {72467904: ('3cc0', 'fresh marker compared with nil 0xc0'),
+ 72467910: ('3cc0', 'marker compared with nil 0xc0'),
+ 72467912: ('750a', 'non-nil skips the None store'),
+ 72467914: ('48c7430800000000', 'None: 0 at +8'),
+ 72467922: ('eb2d', 'None joins the tag-9 store'),
+ 72467946: ('803c2409', 'read result compared with tag 9'),
+ 72467957: ('48c7430801000000', 'Some: 1 at +8'),
+ 72467965: ('48894310', 'Some: value at +0x10'),
+ 72467969: ('c60309', 'tag 9')})
+    _pinned('TX_SLOT_CALL', 0x451c5e4)
+    _pinned('EXTENTS', {72501984: 32,
+ 69327712: 32,
+ 64287680: 32,
+ 72467776: 240,
+ 49606976: 720,
+ 49560304: 768,
+ 49728096: 752,
+ 49740336: 2560})
+
+
+
 
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
@@ -305,6 +397,7 @@ def lea_names(data, start, size):
 
 
 def bind(data):
+    _pinned_constants()
     if type(data) is not bytes:
         raise ValueError('bind requires exact bytes data')
     result = {
@@ -327,6 +420,7 @@ def bind(data):
 
 
 def render(result):
+    _pinned_constants()
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
@@ -362,6 +456,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    _pinned_constants()
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
@@ -373,6 +468,7 @@ def generate(binary=TARGET, output=PACKET):
 
 
 def main(argv=None):
+    _pinned_constants()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
