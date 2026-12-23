@@ -69,7 +69,28 @@ class Case:
     __slots__ = ("kind", "data", "zulu", "missing", "minus", "date", "time", "pset", "pval", "crit")
 
     def __init__(self, kind, data, zulu=0, missing=0, minus=0, date=("ok", 0), time=("ok", 0), pset=0, pval=0, crit=False):
-        self.kind, self.data = kind, bytes(data)
+        _require_fields('TZ', 'WRAP', 'ZONE')
+        if type(kind) is not int or kind not in (TZ, WRAP, ZONE):
+            raise ValueError("case kind must be the exact TZ, WRAP or ZONE address")
+        if type(data) is not bytes:
+            raise ValueError("case data must be exact bytes")
+        for flag in (zulu, missing, minus):
+            if type(flag) is not int or flag not in (0, 1):
+                raise ValueError("case flags must be the exact integers 0 or 1")
+        for stub in (date, time):
+            if type(stub) is not tuple or len(stub) != 2 or type(stub[0]) is not str or stub[0] not in ("ok", "err") or type(stub[1]) is not int:
+                raise ValueError("stub results must be exact ('ok'|'err', int) tuples")
+            if stub[0] == "err" and not 0 <= stub[1] <= 0xFF:
+                raise ValueError("stub error tag must fit in one byte")
+            if stub[0] == "ok" and not 0 <= stub[1] <= 0xFFFFFFFFFFFFFFFF:
+                raise ValueError("stub consumed length must fit in a qword")
+        if type(pset) is not int or not 0 <= pset <= 0xFFFFFFFF:
+            raise ValueError("parsed-state flag must fit in a dword")
+        if type(pval) is not int or not -0x80000000 <= pval <= 0x7FFFFFFF:
+            raise ValueError("parsed-state value must fit in a signed dword")
+        if type(crit) is not bool:
+            raise ValueError("crit must be an exact bool")
+        self.kind, self.data = kind, data
         self.zulu, self.missing, self.minus = zulu, missing, minus
         self.date, self.time, self.pset, self.pval, self.crit = date, time, pset, pval, crit
 
