@@ -1,0 +1,65 @@
+{
+ "crate": "fam_a_decode",
+ "prefix": "node115-abci-exchange-misc-json-",
+ "records": [
+  {
+   "type": "ExchangeMisc",
+   "component": "exchange",
+   "names": [
+    "mtpt",
+    "vpv"
+   ]
+  },
+  {
+   "type": "OutcomeTracker",
+   "component": "exchange",
+   "names": [
+    "OutcomeTracker"
+   ]
+  }
+ ],
+ "configs": [
+  {
+   "name": "first",
+   "features": [
+    "json",
+    "book",
+    "queue"
+   ]
+  },
+  {
+   "name": "second",
+   "features": [
+    "json",
+    "book",
+    "queue",
+    "second"
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "name": "first-plain",
+   "features": [
+    "json",
+    "book",
+    "queue",
+    "plain"
+   ]
+  },
+  {
+   "name": "second-plain",
+   "features": [
+    "json",
+    "book",
+    "queue",
+    "second",
+    "plain"
+   ]
+  }
+ ],
+ "targets": [
+  "0x1e64c80",
+  "0x40de060"
+ ]
+}
