@@ -1,9 +1,9 @@
-"""RE-012 #3912. Compare two signer checks of a signed upload with node #115
-0x14c2d90 and 0x1506e40.
+"""RE-012 #3912. Compare the signer checks of a signed upload with node #115
+0x14c2d90, 0x1506e40 and 0x1507680.
 
 check.py                        replay records.json and body.bin against the target
 check.py --build DIR [--write]  compile harness/ in a new DIR, compare, then replay
-check.py --register             write the two windows
+check.py --register             write the three windows
 """
 import argparse
 import json
@@ -25,7 +25,8 @@ SHARD = 'research/byte-windows/fp-foundation.json'
 # start: extent, function in the harness, caller, call, label
 TARGETS = {
     0x14c2d90: (1491, 'signer_quorum10has_quorum17h', 0x1507680, 0x1507d6e, 'Signers of an upload in the second list'),
-    0x1506e40: (2110, 'signer_quorum12first_quorum17h', 0x1585990, 0x1585f7f, 'First signature check of an upload')}
+    0x1506e40: (2110, 'signer_quorum12first_quorum17h', 0x1585990, 0x1585f7f, 'First signature check of an upload'),
+    0x1507680: (2040, 'signer_quorum13second_quorum17h', 0x1585990, 0x1585fa1, 'Second signature check of an upload')}
 PC32, PLT32, GOTPCREL = 2, 4, 9
 
 
@@ -241,12 +242,15 @@ def check(START, doc, body, node, quiet=False):
         (equal if same else other).append((dest, size, sorted({len(h['body']) // 2 for h in versions}), name))
     want = node.image.frame(START)
     have = json.loads(json.dumps({k: v.hex() if isinstance(v, bytes) else v for k, v in want.items() if k in U.FIELDS}))
-    require(have == doc['unwind'], 'unwind record')
+    mine = dict(doc['unwind'])
+    padded = have['cfa'] != mine['cfa']  # four DW_CFA_nop bytes after the last FDE of an object
+    have['cfa'], mine['cfa'] = (U.trimmed(bytes.fromhex(x['cfa'])).hex() for x in (have, mine))
+    require(have == mine, 'unwind record')
     if quiet:
         return
     raw = sum(a == b for a, b in zip(body, code))
     print(f"{START:#x} {SIZE} bytes, {raw} raw equal, {SIZE - len(masked)} outside fields, all equal; "
-          f"{len(doc['fields'])} fields; CFI, CIE, personality, LSDA equal")
+          f"{len(doc['fields'])} fields; CFI, CIE, personality, LSDA equal{' (last FDE of its object, 4 padding bytes more)' if padded else ''}")
     for cell in sorted(set(cells)):
         print('Location', hex(cell[0]), *cell[1:])
     print('callees', len([p for p in places if not p.startswith('.data')]), 'compiled here', len(doc['helpers']), 'equal outside their fields', len(equal))

@@ -3,6 +3,7 @@ use std::collections::BTreeSet;
 use std::fmt::{self, Debug, Display, Formatter, Write};
 use std::hint::black_box;
 use std::sync::LazyLock;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 #[repr(u8)]
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -91,3 +92,9 @@ pub fn listed(chain: Chain) -> &'static LazyLock<Listed> {
 }
 
 pub fn is_listed(chain: Chain, voter: Signer) -> bool { listed(chain).signers.contains(&voter) }
+
+/// Whether warnings are also written to standard error. Nothing sets it, so whole-program optimisation removes the
+/// branch. Inferred: the node keeps no trace of the condition itself, only of blocks that were there, see the README.
+static WARN_TO_STDERR: AtomicBool = AtomicBool::new(false);
+
+pub fn warn_to_stderr() -> bool { WARN_TO_STDERR.load(Ordering::Relaxed) }
