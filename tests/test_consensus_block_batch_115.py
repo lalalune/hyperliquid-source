@@ -317,5 +317,57 @@ class Surrogate1115Test(unittest.TestCase):
         self.assertEqual(_help.exception.code, 0)
         with self.assertRaisesRegex(tool.EvidenceError, "mismatch"):
             tool.load_image(tool.BINARY, "0" * 64)
+
+class PinnedConstants0445Test(unittest.TestCase):
+    def test_pinned_constants_refused_0445(self):
+        # K32=16 made hash_of return a 16-byte hash,
+        # ITEM/SEARCH_ROW rebound stepped items/rows at
+        # another size, OK_TAG rewritten spelled another
+        # success tag, MASK[8] mutated in place masked
+        # evaluator qwords at another width, and a
+        # rewritten SHA256/BATCH/SEARCH was spelled as
+        # this binding's image/entry. The dicts could be
+        # mutated in place and the names rebound or
+        # deleted unchecked.
+        names = ('SHA256', 'BATCH', 'SEARCH', 'GOT_ARC',
+                 'ITEM', 'SEARCH_ROW', 'K32', 'OK_TAG', 'CAP',
+                 'KEY', 'ROW', 'MAX_ITEMS', 'MASK', 'SIGN',
+                 'STACK_TOP', 'STACK_SIZE', 'HEAP_BASE',
+                 'HEAP_SIZE', 'GROUP1', 'SHIFTS')
+        saved = {name: getattr(tool, name) for name in names}
+        try:
+            for field in names:
+                setattr(tool, field, 0)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, "not the pinned value"):
+                        tool.hash_of(1)
+                finally:
+                    setattr(tool, field, saved[field])
+            tool.MASK[8] = 0xFFFF
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, "not the pinned value"):
+                    tool.hash_of(1)
+            finally:
+                tool.MASK[8] = saved['MASK'][8]
+            tool.ITEM = 0x100
+            try:
+                with self.assertRaisesRegex(
+                        ValueError, "not the pinned value"):
+                    tool.main(['--help'])
+            finally:
+                tool.ITEM = saved['ITEM']
+            del tool.ITEM
+            with self.assertRaisesRegex(
+                    ValueError, "not the pinned value"):
+                tool.rel_of(tool.HEAP_BASE)
+        finally:
+            for name, value in saved.items():
+                setattr(tool, name, value)
+        self.assertEqual(len(tool.hash_of(1)), 32)
+        self.assertEqual(tool.rel_of(tool.HEAP_BASE), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
