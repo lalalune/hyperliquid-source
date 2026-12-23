@@ -90,7 +90,7 @@ impl DailyLiner {
             Hour(hour),
             &self.directory,
         )));
-        if is_file(&previous) && fs::metadata(&previous).is_ok_and(|m| m.len() == 0) {
+        if is_file(&previous) && fs::metadata(&previous).map_or_else(|_| false, |m| m.len() == 0) {
             remove_file_if_exists(&previous).unwrap();
         }
         self
@@ -309,23 +309,49 @@ pub fn is_file(path: &str) -> bool {
     }
 }
 
-// The unlink helper at 0x1502b80 tolerates a concurrent disappearance.
-fn remove_file_if_exists(path: &str) -> anyhow::Result<()> {
-    if is_file(path) {
+// At 0x1502cfb the success payload is the first is_file result. If
+// unlink failed and the file then disappeared, this still returns true.
+fn remove_file_if_exists(path: &str) -> anyhow::Result<bool> {
+    let present = is_file(path);
+    if present {
         if let Err(error) = fs::remove_file(path) {
             let _ = crate::build_mode::cached_arguments();
             if is_file(path) {
-                anyhow::bail!("remove_file_if_exists {path}: {error}");
+                // #115 passes the diagnostic to the 10,000-byte formatter at 0x14ce760.
+                let message = crate::limited_display::LimitedDisplay(format_args!(
+                    "remove_file_if_exists {path}: {error}"
+                ));
+                return Err(anyhow::Error::msg(format!("{message}")));
             }
         }
     }
-    Ok(())
+    Ok(present)
 }
 
 #[cfg(test)]
 mod tests {
     use super::DailyLiner;
     use std::mem::{offset_of, size_of};
+
+    #[test]
+    fn removal_reports_initial_presence_on_both_sides_of_the_short_path_limit() {
+        use std::fs;
+
+        let root = std::env::temp_dir().join(format!("daily-unlink-{}", std::process::id()));
+        let parent = root.join("a".repeat(180));
+        fs::create_dir_all(&parent).unwrap();
+        assert!(!super::remove_file_if_exists(parent.to_str().unwrap()).unwrap());
+        for length in [383, 384] {
+            let path = parent.join("b".repeat(length - parent.as_os_str().len() - 1));
+            let name = path.to_str().unwrap();
+            assert_eq!(name.len(), length);
+            assert!(!super::remove_file_if_exists(name).unwrap());
+            fs::write(&path, b"content").unwrap();
+            assert!(super::remove_file_if_exists(name).unwrap());
+            assert!(!path.exists());
+        }
+        fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     fn second_clock_failure_drops_the_writer_and_releases_the_registered_directory() {
