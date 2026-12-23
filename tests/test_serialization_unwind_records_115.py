@@ -12,7 +12,7 @@ PACKET = ROOT / "research/work-items/RE-005-node115-serialization-unwind-records
 class SerializationUnwindRecords115Tests(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        self.assertEqual(len(lines), 12)
+        self.assertEqual(len(lines), 14)
         for line in lines:
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
@@ -33,6 +33,13 @@ class SerializationUnwindRecords115Tests(unittest.TestCase):
                       "#115 FDE not last in its object: 22", out.stdout)
         self.assertIn("judged padded", out.stdout)
 
+
+    def test_padding_codecs_are_last_in_their_objects(self):
+        out = subprocess.run([sys.executable, "-B", str(PACKET / "position.py"), "--check"], cwd=ROOT,
+                             capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout[-2000:] + out.stderr[-2000:])
+        self.assertIn("padding rows: 22; compiled FDE last in its object: 22; "
+                      "objects with exactly one padded FDE: 22", out.stdout)
 
     @unittest.skipUnless(shutil.which("rustc"), "rustc not installed")
     def test_last_fde_padding_control(self):
