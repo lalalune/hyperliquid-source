@@ -1,0 +1,15 @@
+$ python3 -B research/work-items/RE-001-i3912-collect-result-vec-option-drop/check.py --write > research/work-items/RE-001-i3912-collect-result-vec-option-drop/check.log   (first run, exit 0)
+$ python3 -B research/work-items/RE-001-i3912-collect-result-vec-option-drop/check.py | diff - research/work-items/RE-001-i3912-collect-result-vec-option-drop/check.log
+exit 0
+$ rel32 call/jmp scan of .text for destination 0x37bda40 : python3 research/work-items/RE-001-i3912-collect-result-vec-option-drop/callers.py 0x37bda40
+0x37bda40 0x3b86c9b call
+0x37bda40 0x3b86cb9 call
+0x37bda40 0x3d0214d call
+0x37bda40 0x3d02161 jmp
+0x37bda40 0x3d021f8 call
+0x37bda40 0x3d1635c jmp
+0x37bda40 0x3f335f0 call
+0x37bda40 0x3f33604 jmp
+0x37bda40 0x3f3369b call
+0x37bda40 0x4301f8c call
+0x37bda40 0x4302041 call
