@@ -1,0 +1,183 @@
+$ python3 -B research/work-items/RE-006-i3915-levelcheck/compare.py
+RE-006-i3915-levelcheck
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+capstone 5.0.7
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -O -Coverflow-checks=yes --crate-name=level_check --crate-type=rlib -Ccodegen-units=16 --remap-path-prefix=$SYSROOT/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860 --remap-path-prefix=research/work-items/RE-006-i3915-levelcheck=l1/src/book --out-dir $OUT research/work-items/RE-006-i3915-levelcheck/level.rs
+$ (in $OUT) ar x liblevel_check.rlib
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -O -Coverflow-checks=yes --crate-name=cases --test --extern level_check=$OUT/liblevel_check.rlib -Ccodegen-units=2 -Csave-temps -Clto=thin --out-dir $OUT research/work-items/RE-006-i3915-levelcheck/cases.rs
+$ $OUT/cases --test-threads=1
+
+running 8 tests
+test bad_next_and_vacant_next_end_the_walk ... ok
+test cursor_only_reaches_negative_price - should panic ... ok
+test empty_and_absent_cursor ... ok
+test late_cursor_and_unsigned_size ... ok
+test negative_price_at_second_live_slot - should panic ... ok
+test tree_rejoins_cursor_after_miss - should panic ... ok
+test tree_skips_bad_indices_and_rejoins_after_ring_misses ... ok
+test wrapped_priority_and_ring_rows ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+linked Rust test symbol 0x448b0 {'bytes': 1515, 'raw_equal_bytes': 1483, 'relocation_bytes': 32, 'non_relocation_bytes': 1483, 'equal_non_relocation_bytes': 1483, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [1451, 1452, 1453, 1454, 1458, 1459, 1460, 1461, 1465, 1466, 1467, 1468, 1481, 1482, 1483, 1484, 1488, 1489, 1490, 1491, 1494, 1495, 1496, 1497, 1503, 1504, 1505, 1506, 1509, 1510, 1511, 1512], 'non_relocation_difference_offsets': []}
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -O -Coverflow-checks=yes --crate-name=level_check --crate-type=rlib -Ccodegen-units=16 --remap-path-prefix=$SYSROOT/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860 --remap-path-prefix=research/work-items/RE-006-i3915-levelcheck=l1/src/book --out-dir $OUT research/work-items/RE-006-i3915-levelcheck/level.rs
+$ (in $OUT) ar x liblevel_check.rlib
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -O -Coverflow-checks=yes --crate-name=cases --test --extern level_check=$OUT/liblevel_check.rlib -Ccodegen-units=2 -Csave-temps -Clto=thin --out-dir $OUT research/work-items/RE-006-i3915-levelcheck/cases.rs
+$ $OUT/cases --test-threads=1
+
+running 8 tests
+test bad_next_and_vacant_next_end_the_walk ... ok
+test cursor_only_reaches_negative_price - should panic ... ok
+test empty_and_absent_cursor ... ok
+test late_cursor_and_unsigned_size ... ok
+test negative_price_at_second_live_slot - should panic ... ok
+test tree_rejoins_cursor_after_miss - should panic ... ok
+test tree_skips_bad_indices_and_rejoins_after_ring_misses ... ok
+test wrapped_priority_and_ring_rows ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+linked Rust test symbol 0x448b0 {'bytes': 1515, 'raw_equal_bytes': 1483, 'relocation_bytes': 32, 'non_relocation_bytes': 1483, 'equal_non_relocation_bytes': 1483, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [1451, 1452, 1453, 1454, 1458, 1459, 1460, 1461, 1465, 1466, 1467, 1468, 1481, 1482, 1483, 1484, 1488, 1489, 1490, 1491, 1494, 1495, 1496, 1497, 1503, 1504, 1505, 1506, 1509, 1510, 1511, 1512], 'non_relocation_difference_offsets': []}
+Both builds agree on the body, relocations, placements, unwind and controls.
+counterexample: prior packet 1499 B extent mismatch
+counterexample: without iterator inline 1499 B extent mismatch
+counterexample: without cold conversion 1515 B [668, 1417, 1455, 1456, 1461, 1462, 1463, 1464, 1465, 1470, 1471, 1472, 1477, 1478, 1479, 1484, 1485, 1486, 1487, 1488, 1489, 1490, 1491, 1492, 1493, 1494, 1495]
+counterexample: stored Reverse field 1515 B [1025, 1027, 1029, 1030, 1031, 1040, 1042, 1044, 1045, 1046, 1047, 1048, 1050, 1051, 1052, 1053, 1054, 1055, 1056, 1057, 1059, 1060, 1061, 1062, 1063, 1064, 1065, 1066, 1067, 1071, 1097, 1099, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1260, 1262, 1264, 1265, 1266, 1280, 1282, 1284, 1285, 1286, 1287, 1290, 1291, 1292, 1293, 1294, 1295, 1296, 1299, 1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1311, 1337, 1339, 1341, 1342, 1343, 1344, 1345, 1346, 1347]
+unplaced {'bytes': 1515, 'raw_equal_bytes': 1485, 'relocation_bytes': 32, 'non_relocation_bytes': 1483, 'equal_non_relocation_bytes': 1483, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [1451, 1452, 1453, 1454, 1458, 1459, 1460, 1461, 1465, 1466, 1467, 1468, 1481, 1482, 1483, 1484, 1488, 1489, 1490, 1491, 1494, 1496, 1497, 1503, 1504, 1505, 1506, 1509, 1511, 1512], 'non_relocation_difference_offsets': []}
+placed {'bytes': 1515, 'raw_equal_bytes': 1515, 'relocation_bytes': 0, 'non_relocation_bytes': 1515, 'equal_non_relocation_bytes': 1515, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+negative controls {'non_field_flips_rejected': 1483, 'masked_flips': 32, 'placed_flips_rejected': 1515, 'omitted_fields_rejected': 8, 'truncated_rejected': True, 'swap_514e916_514e925': 'data mismatch at 0x64a2b10', 'swap_519221e_514e91d': 'Unequal/empty comparison extent'}
+field 0x5ab witness 0x51921ff -> 0x91f9eb called `Result::unwrap()` on an `Err` value None
+field 0x5b2 witness 0x5192206 -> 0x64a35e0 _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt {'relative_at': '0x64a35f8', 'addend': '0x51322d0'}
+field 0x5b9 witness 0x519220d -> 0x64a3508 l1/src/book/level.rs:32:54 {'relative_at': '0x64a3508', 'addend': '0x4308d3'}
+field 0x5c9 witness 0x519221e -> 0x64df6a0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed {'relative_at': '0x64df6a0', 'addend': '0x1680c30'}
+field 0x5d0 witness 0x514e916 -> 0x64a3730 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:546:52 {'relative_at': '0x64a3730', 'addend': '0x43a956'}
+field 0x5d6 witness 0x514e91d -> 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed {'relative_at': '0x64df830', 'addend': '0x1680c10'}
+field 0x5df witness 0x514e925 -> 0x64a2b10 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:166:35 {'relative_at': '0x64a2b10', 'addend': '0x43a956'}
+field 0x5e5 witness 0x514e92c -> 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed {'relative_at': '0x64df830', 'addend': '0x1680c10'}
+helper 0x51322d0 _RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt {'bytes': 293, 'raw_equal_bytes': 263, 'relocation_bytes': 32, 'non_relocation_bytes': 261, 'equal_non_relocation_bytes': 261, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [35, 36, 37, 38, 82, 83, 84, 85, 110, 111, 112, 137, 138, 139, 140, 203, 204, 205, 206, 223, 224, 225, 248, 249, 250, 251, 271, 272, 273, 274], 'non_relocation_difference_offsets': []}
+helper 0x1680c30 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed {'bytes': 82, 'raw_equal_bytes': 70, 'relocation_bytes': 16, 'non_relocation_bytes': 66, 'equal_non_relocation_bytes': 66, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [35, 36, 54, 55, 65, 66, 67, 68, 78, 79, 80, 81], 'non_relocation_difference_offsets': []}
+helper 0x1680c10 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed {'bytes': 25, 'raw_equal_bytes': 17, 'relocation_bytes': 8, 'non_relocation_bytes': 17, 'equal_non_relocation_bytes': 17, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [10, 11, 12, 13, 21, 22, 23, 24], 'non_relocation_difference_offsets': []}
+unwind {'fde': '0x1327f68', 'cie': '0x103d604', 'lsda': '0x392ca8', 'cfa': '0400000000410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f038602038f050e38410e30420e28420e20420e18420e10410e08410e70', 'cie_data': '1c00000000000000017a504c5200017810079b000000001b1b0c070890010000', 'lsda_data': 'ffff011000cd0b0000cd0b0de90b00da0b110000', 'sites': [(0, 1485, 0, 0), (1485, 13, 1513, 0), (1498, 17, 0, 0)], 'personality': 'rust_eh_personality', 'rlib': 'equal', 'thin': 'padding', 'thin_cfa': '0400000000410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f038602038f050e38410e30420e28420e20420e18420e10410e08410e7000000000'}
+callers [{'caller': '0x58e74c0', 'site': '0x58e86db', 'instruction': 'e8606b8aff'}, {'caller': '0x58e74c0', 'site': '0x58e887e', 'instruction': 'e8bd698aff'}, {'caller': '0x58e8970', 'site': '0x58e9b8b', 'instruction': 'e8b0568aff'}, {'caller': '0x58e8970', 'site': '0x58e9d2e', 'instruction': 'e80d558aff'}]
+0x58e8235 4883b8b000000000 cmp qword ptr [rax + 0xb0], 0
+0x58e823d 0f8866030000 js 0x58e85a9
+0x58e824b 4c8bb8e0000000 mov r15, qword ptr [rax + 0xe0]
+0x58e8255 4801d8 add rax, rbx
+0x5192071 4c8bafe0000000 mov r13, qword ptr [rdi + 0xe0]
+0x5192094 488997e0000000 mov qword ptr [rdi + 0xe0], rdx
+0x51920b1 488b97b0000000 mov rdx, qword ptr [rdi + 0xb0]
+0x51921ff 488d3de5d778fb lea rdi, [rip - 0x487281b]
+0x5192206 488d0dd3133101 lea rcx, [rip + 0x13113d3]
+0x519220d 4c8d05f4123101 lea r8, [rip + 0x13112f4]
+0x519221e ff157cd43401 call qword ptr [rip + 0x134d47c]
+0x514e916 488d3d134e3501 lea rdi, [rip + 0x1354e13]
+0x514e91d ff150d0f3901 call qword ptr [rip + 0x1390f0d]
+0x514e925 488d3de4413501 lea rdi, [rip + 0x13541e4]
+0x514e92c ff15fe0e3901 call qword ptr [rip + 0x1390efe]
+0x518f240 55 push rbp
+0x518f241 4157 push r15
+0x518f243 4156 push r14
+0x518f245 4155 push r13
+0x518f247 4154 push r12
+0x518f249 53 push rbx
+0x518f24a 4883ec38 sub rsp, 0x38
+0x518f24e 488b4750 mov rax, qword ptr [rdi + 0x50]
+0x518f252 4889c1 mov rcx, rax
+0x518f255 48f7d9 neg rcx
+0x518f258 7121 jno 0x518f27b
+0x518f25a 4c8b6758 mov r12, qword ptr [rdi + 0x58]
+0x518f25e 31ed xor ebp, ebp
+0x518f260 4d89e3 mov r11, r12
+0x518f263 4d85e4 test r12, r12
+0x518f266 0f95c1 setne cl
+0x518f269 7404 je 0x518f26f
+0x518f26b 4c8b5f68 mov r11, qword ptr [rdi + 0x68]
+0x518f26f 4c8b4f60 mov r9, qword ptr [rdi + 0x60]
+0x518f273 4088cd mov bpl, cl
+0x518f276 4531ff xor r15d, r15d
+0x518f279 eb53 jmp 0x518f2ce
+0x518f5f0 488bb4ddb0000000 mov rsi, qword ptr [rbp + rbx*8 + 0xb0]
+0x518f5f8 4839d6 cmp rsi, rdx
+0x518f5fb 0f837ffdffff jae 0x518f380
+0x518f601 4869f610010000 imul rsi, rsi, 0x110
+0x518f608 833c3002 cmp dword ptr [rax + rsi], 2
+0x518f60c 0f846efdffff je 0x518f380
+0x518f612 49c1e004 shl r8, 4
+0x518f616 4a8b740500 mov rsi, qword ptr [rbp + r8]
+0x518f6e9 488d6ee8 lea rbp, [rsi - 0x18]
+0x518f6ed 488b7ef8 mov rdi, qword ptr [rsi - 8]
+0x518f6f1 4d89ec mov r12, r13
+0x518f6f4 4989df mov r15, rbx
+0x518f6f7 4839d7 cmp rdi, rdx
+0x518f6fa 73c4 jae 0x518f6c0
+0x518f6fc 4869ff10010000 imul rdi, rdi, 0x110
+0x518f703 833c3802 cmp dword ptr [rax + rdi], 2
+0x518f707 4d89ec mov r12, r13
+0x518f70a 4989df mov r15, rbx
+0x518f70d 74b1 je 0x518f6c0
+0x518f70f 488b7ee8 mov rdi, qword ptr [rsi - 0x18]
+0x518f713 8b76f0 mov esi, dword ptr [rsi - 0x10]
+0x518f716 4939c8 cmp r8, rcx
+0x518f72c 4339743a08 cmp dword ptr [r10 + r15 + 8], esi
+0x518f731 7517 jne 0x518f74a
+0x518f733 666666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x518f740 4b393c3a cmp qword ptr [r10 + r15], rdi
+0x518f744 0f846dffffff je 0x518f6b7
+0x518f74a 4d39fe cmp r14, r15
+0x518f74d 0f8464ffffff je 0x518f6b7
+0x518f753 4983c720 add r15, 0x20
+0x518f78b 488b7c2430 mov rdi, qword ptr [rsp + 0x30]
+0x518f790 488b4f28 mov rcx, qword ptr [rdi + 0x28]
+0x518f794 4839d1 cmp rcx, rdx
+0x518f797 400f92c6 setb sil
+0x518f79b 40227720 and sil, byte ptr [rdi + 0x20]
+0x518f79f 4080fe01 cmp sil, 1
+0x518f7a3 7534 jne 0x518f7d9
+0x518f7a5 66662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x518f7b0 4869c910010000 imul rcx, rcx, 0x110
+0x518f7b7 833c0802 cmp dword ptr [rax + rcx], 2
+0x518f7bb 741c je 0x518f7d9
+0x518f7bd 4801c1 add rcx, rax
+0x518f7c0 4883b9b000000000 cmp qword ptr [rcx + 0xb0], 0
+0x518f7c8 781e js 0x518f7e8
+0x518f7ca 83791001 cmp dword ptr [rcx + 0x10], 1
+0x518f7ce 7509 jne 0x518f7d9
+0x518f7d0 488b4918 mov rcx, qword ptr [rcx + 0x18]
+0x518f7d4 4839d1 cmp rcx, rdx
+0x518f7d7 72d7 jb 0x518f7b0
+0x518f7d9 4883c438 add rsp, 0x38
+0x518f7dd 5b pop rbx
+0x518f7de 415c pop r12
+0x518f7e0 415d pop r13
+0x518f7e2 415e pop r14
+0x518f7e4 415f pop r15
+0x518f7e6 5d pop rbp
+0x518f7e7 c3 ret
+0x518f7e8 488d3dfc0179fb lea rdi, [rip - 0x486fe04]
+0x518f7ef 488d0dea3d3101 lea rcx, [rip + 0x1313dea]
+0x518f7f6 4c8d050b3d3101 lea r8, [rip + 0x1313d0b]
+0x518f7fd 488d54240f lea rdx, [rsp + 0xf]
+0x518f802 be2b000000 mov esi, 0x2b
+0x518f807 ff1593fe3401 call qword ptr [rip + 0x134fe93]
+0x518f80d 488d3d1c3f3101 lea rdi, [rip + 0x1313f1c]
+0x518f814 ff1516003501 call qword ptr [rip + 0x1350016]
+0x518f81a 0f0b ud2
+0x518f81c 488d3ded323101 lea rdi, [rip + 0x13132ed]
+0x518f823 ff1507003501 call qword ptr [rip + 0x1350007]
+0x518f829 0f0b ud2
+LLVM local 0x5d0 anon.e4b91db257180f0dba29b3adb512d56d.2.llvm.18404943202128572420
+LLVM local 0x5df anon.e4b91db257180f0dba29b3adb512d56d.1.llvm.18404943202128572420
+LLVM local 0x5ab anon.e4b91db257180f0dba29b3adb512d56d.2.llvm.12805756979654519222
+LLVM local 0x5df anon.e4b91db257180f0dba29b3adb512d56d.1.llvm.12805756979654519222
+LLVM local 0x5d0 anon.e4b91db257180f0dba29b3adb512d56d.2.llvm.12805756979654519222
+LLVM local 0x5df anon.e4b91db257180f0dba29b3adb512d56d.1.llvm.12805756979654519222
+PASS 0x518f240 0x518f82b unplaced 1485/1515 raw, 1483/1483 outside RELA, placed 1515/1515
+$ rustfmt +1.95.0 --edition 2024 --check research/work-items/RE-006-i3915-levelcheck/{level,cases}.rs
+PASS rustfmt

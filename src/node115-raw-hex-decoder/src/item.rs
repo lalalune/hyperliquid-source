@@ -133,3 +133,5 @@ pub fn integer(rest: &mut &[u8], positive: bool) -> Integer {
         _ => Complete(number(0, (-(magnitude as f64)).to_bits())),
     }
 }
+
+pub mod decimal;

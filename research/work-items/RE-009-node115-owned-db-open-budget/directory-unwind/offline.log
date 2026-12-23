@@ -1,0 +1,78 @@
+RE-009 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0x3d5ed10 0x3d6032d 0x125d7e8 0x306074 2c68ab9058f7bda8bca6d59c1c419afe879d10754ee3ccb8ca7a58ab2c5873dd
+0x3d5eee3 41b501 mov r13b, 1
+0x3d5eee6 488d7c2478 lea rdi, [rsp + 0x78]
+0x3d5eeeb 488bb42438010000 mov rsi, qword ptr [rsp + 0x138]
+0x3d5eef3 4c89fa mov rdx, r15
+0x3d5eef6 ff15441a7802 call qword ptr [rip + 0x2781a44]
+0x3d5eefc 4885c0 test rax, rax
+0x3d5eeff 0f8492010000 je 0x3d5f097
+0x3d5ef05 4889442420 mov qword ptr [rsp + 0x20], rax
+0x3d5ef0a 488d442420 lea rax, [rsp + 0x20]
+0x3d5ef0f 4889442460 mov qword ptr [rsp + 0x60], rax
+0x3d5ef14 488b0555127802 mov rax, qword ptr [rip + 0x2781255]
+0x3d5ef1b 4889442468 mov qword ptr [rsp + 0x68], rax
+0x3d5ef20 488d3528ea6efc lea rsi, [rip - 0x39115d8]
+0x3d5ef27 488d7c2478 lea rdi, [rsp + 0x78]
+0x3d5ef2c 488d542460 lea rdx, [rsp + 0x60]
+0x3d5ef31 ff15b1077802 call qword ptr [rip + 0x27807b1]
+0x3d5ef37 488b842488000000 mov rax, qword ptr [rsp + 0x88]
+0x3d5ef3f 488b4c2458 mov rcx, qword ptr [rsp + 0x58]
+0x3d5ef44 48894118 mov qword ptr [rcx + 0x18], rax
+0x3d5ef48 0f10442478 movups xmm0, xmmword ptr [rsp + 0x78]
+0x3d5ef4d 0f114108 movups xmmword ptr [rcx + 8], xmm0
+0x3d5ef51 4c8931 mov qword ptr [rcx], r14
+0x3d5ef54 488d7c2420 lea rdi, [rsp + 0x20]
+0x3d5ef59 e86290ffff call 0x3d57fc0
+0x3d6003e 4989c7 mov r15, rax
+0x3d60041 488d7c2420 lea rdi, [rsp + 0x20]
+0x3d60046 e8757fffff call 0x3d57fc0
+0x3d6004b 4c8b642408 mov r12, qword ptr [rsp + 8]
+0x3d60050 41b501 mov r13b, 1
+0x3d60053 e98b020000 jmp 0x3d602e3
+0x3d600ac 4989c7 mov r15, rax
+0x3d600af 4c8b642408 mov r12, qword ptr [rsp + 8]
+0x3d600b4 e92a020000 jmp 0x3d602e3
+0x3d602e3 41c6042400 mov byte ptr [r12], 0
+0x3d602e8 488bb424e0000000 mov rsi, qword ptr [rsp + 0xe0]
+0x3d602f0 4885f6 test rsi, rsi
+0x3d602f3 740b je 0x3d60300
+0x3d602f5 4c89e7 mov rdi, r12
+0x3d602f8 31d2 xor edx, edx
+0x3d602fa ff15a0f17702 call qword ptr [rip + 0x277f1a0]
+0x3d60300 488dbc24e8000000 lea rdi, [rsp + 0xe8]
+0x3d60308 e8c3b4ffff call 0x3d5b7d0
+0x3d6030d 4584ed test r13b, r13b
+0x3d60310 740d je 0x3d6031f
+0x3d60312 488dbc2400010000 lea rdi, [rsp + 0x100]
+0x3d6031a e821b8ffff call 0x3d5bb40
+0x3d6031f 4c89ff mov rdi, r15
+0x3d60322 e829076902 call 0x63f0a50
+LSDA 0x30608d d603169c2700 (64351974, 22, 64356524, 0)
+LSDA 0x306093 900417ae2600 (64352032, 23, 64356414, 0)
+LSDA 0x306099 c4040a9c2700 (64352084, 10, 64356524, 0)
+RELATIVE 0x3d5eef6 0x64e0940 0x5c8f4c0
+RELATIVE 0x3d5ef31 0x64df6e8 0x141e3a0
+RELATIVE 0x3d602fa 0x64df4a0 0x635de30
+rejected 0x3d5eee3 41b500
+rejected 0x3d5ef59 e86290fffe
+rejected 0x3d60046 e8757ffffe
+rejected 0x3d60050 41b500
+rejected 0x3d60053 e98b020001
+rejected 0x3d600b4 e92a020001
+rejected 0x3d602e3 41c6042401
+rejected 0x3d60308 e8c3b4fffe
+rejected 0x3d6030d 4584ec
+rejected 0x3d60310 740c
+rejected 0x3d6031a e821b8fffe
+rejected 0x3d60322 e829076903
+family.rs 078c78091b16d5cc3d189e6875dce8db63b211dad779fbb181292c89d9bb4923
+opt 0 stage 0 mismatches 0/64
+stage 1 mismatches 0/64
+stage 2 mismatches 0/64
+stage 3 mismatches 0/64
+opt 3 stage 0 mismatches 0/64
+stage 1 mismatches 0/64
+stage 2 mismatches 0/64
+stage 3 mismatches 0/64

@@ -24,14 +24,18 @@ pub fn encode_schema_addresses(schema: &[u8], mode: Mode) -> Option<Encoded> {
             continue;
         }
         let address = schema.get(offset..offset + 20)?;
-        let mut text = [0; 42];
-        text[..2].copy_from_slice(b"0x");
-        const HEX: &[u8; 16] = b"0123456789abcdef";
-        for (&byte, pair) in address.iter().zip(text[2..].chunks_exact_mut(2)) {
-            pair[0] = HEX[usize::from(byte >> 4)];
-            pair[1] = HEX[usize::from(byte & 15)];
-        }
-        out.string(&text);
+        write_address(&mut out, address.try_into().ok()?);
     }
     Some(out)
+}
+
+pub(super) fn write_address(out: &mut Encoded, address: &[u8; 20]) {
+    let mut text = [0; 42];
+    text[..2].copy_from_slice(b"0x");
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    for (&byte, pair) in address.iter().zip(text[2..].chunks_exact_mut(2)) {
+        pair[0] = HEX[usize::from(byte >> 4)];
+        pair[1] = HEX[usize::from(byte & 15)];
+    }
+    out.string(&text);
 }

@@ -1531,3 +1531,26 @@ fn height_two_partitions() {
         }
     }
 }
+
+#[test]
+fn history_leaf_occupancy() {
+    // Same 167 rows. A cut at separator 12 (key 83) leaves it on the right.
+    for (cut, a, b) in [(83, 1, 2), (84, 2, 1)] {
+        let mut tree = history_tree(0, 167, 2);
+        assert!(tree.split_known_shape(cut).is_none());
+        let out = tree.split_with_leaf_counts(cut, &[6; 24]).unwrap();
+        assert_eq!(tree, history_tree(0, cut, a));
+        assert_eq!(out.kept, history_tree(cut, 167, b));
+        assert_eq!(out.btree_drain_steps, cut);
+
+        let mut dense = history_tree(0, 167, 2);
+        let out = dense.split_with_leaf_counts(cut, &[11; 14]).unwrap();
+        assert_eq!(dense, history_tree(0, cut, 1));
+        assert_eq!(out.kept, history_tree(cut, 167, 1));
+    }
+    for bad in [&[4; 24][..], &[12; 24], &[6; 23], &[6; 25], &[]] {
+        let mut tree = history_tree(0, 167, 2);
+        assert!(tree.split_with_leaf_counts(83, bad).is_none());
+        assert_eq!(tree, history_tree(0, 167, 2));
+    }
+}
