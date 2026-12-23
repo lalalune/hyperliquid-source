@@ -1,0 +1,18 @@
+[package]
+name = "pxh"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+asset = { path = "asset" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+
+[workspace]
