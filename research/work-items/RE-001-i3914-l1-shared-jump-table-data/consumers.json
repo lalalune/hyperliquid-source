@@ -34,5 +34,59 @@
   "packet": "RE-001-hyperliquidity-1a5d780",
   "objdir": "hyperliquidity",
   "build": "bash research/work-items/RE-001-agent-seq-180fd00/build.sh NAME; bash research/work-items/RE-001-hyperliquidity-1a5d780/build.sh NAME; mkdir -p OBJDIR/hyperliquidity; cp work/NAME/hyper/hyp_bin.libhyp.hyp.*-cgu.00.rcgu.o.rcgu.o OBJDIR/hyperliquidity/"
+ },
+ {
+  "start": "0x46f3fc0",
+  "size": 240,
+  "symbol": "e2b_chain_ext_config",
+  "window": "node115-fp-w8-l1-shared-46f3fc0",
+  "packet": "RE-010-node115-action-logic-byte-matches",
+  "objdir": "std-logic",
+  "build": "(the std_logic build of RE-001-i3914-l1-shared-jump-tables/verify.py with -C save-temps added to the second command) mkdir -p W OBJDIR/std-logic; rustc +1.95.0 --edition=2021 -C opt-level=3 -C overflow-checks=yes --crate-name e2b_lib --crate-type=lib -C lto=thin research/work-items/RE-010-node115-action-logic-byte-matches/std_logic/e2b_lib.rs -o W/libe2b_lib.rlib; rustc +1.95.0 --edition=2021 -C opt-level=3 -C overflow-checks=yes --crate-name action_logic_std --extern e2b_lib=W/libe2b_lib.rlib -C lto=thin -C save-temps research/work-items/RE-010-node115-action-logic-byte-matches/std_logic/main.rs -o W/std_logic; cp W/std_logic.action_logic_std.*-cgu.0.rcgu.o OBJDIR/std-logic/"
+ },
+ {
+  "start": "0x1553730",
+  "size": 106,
+  "symbol": "l1_shared_node_role_fmt_display",
+  "window": "node115-fp-w4-1553730",
+  "packet": "RE-007-node115-stream-e2-logic-byte-matches",
+  "objdir": "stream-e2",
+  "build": "mkdir -p OBJDIR/stream-e2; rustc +1.95.0 --edition=2021 -C opt-level=3 -C overflow-checks=yes --crate-type=rlib --crate-name=node115_stream_e2_logic_byte_matches --emit=obj -o OBJDIR/stream-e2/e2.o research/work-items/RE-007-node115-stream-e2-logic-byte-matches/lib.rs"
+ },
+ {
+  "start": "0x1543ce0",
+  "size": 234,
+  "symbol": "l1_shared_node_role_4_visit_str",
+  "window": "node115-fp-w4-1543ce0",
+  "packet": "RE-007-node115-stream-e2-logic-byte-matches",
+  "objdir": "stream-e2",
+  "build": "mkdir -p OBJDIR/stream-e2; rustc +1.95.0 --edition=2021 -C opt-level=3 -C overflow-checks=yes --crate-type=rlib --crate-name=node115_stream_e2_logic_byte_matches --emit=obj -o OBJDIR/stream-e2/e2.o research/work-items/RE-007-node115-stream-e2-logic-byte-matches/lib.rs"
+ },
+ {
+  "start": "0x57c3c90",
+  "size": 234,
+  "symbol": "l1_shared_node_role_4_visit_str",
+  "window": "node115-fp-w4-57c3c90",
+  "packet": "RE-007-node115-stream-e2-logic-byte-matches",
+  "objdir": "stream-e2",
+  "build": "mkdir -p OBJDIR/stream-e2; rustc +1.95.0 --edition=2021 -C opt-level=3 -C overflow-checks=yes --crate-type=rlib --crate-name=node115_stream_e2_logic_byte_matches --emit=obj -o OBJDIR/stream-e2/e2.o research/work-items/RE-007-node115-stream-e2-logic-byte-matches/lib.rs"
+ },
+ {
+  "start": "0x57d5580",
+  "size": 3696,
+  "symbol": "locate28_",
+  "window": "node115-i3914-vote-deque-57d5580",
+  "packet": "RE-001-agent-vote-57d5580",
+  "objdir": "vote",
+  "build": "(RE-001-agent-vote-57d5580/build.sh, side first only, with -C save-temps added to the final rustc) tmp=$(bash build.sh); mkdir -p OBJDIR/vote; cp $tmp/first/search.round.*-cgu.1.rcgu.o OBJDIR/vote/"
+ },
+ {
+  "start": "0x24a8b30",
+  "size": 3696,
+  "symbol": "locate28_",
+  "window": "node115-xcopy-24a8b30",
+  "packet": "RE-001-agent-vote-57d5580",
+  "objdir": "vote",
+  "build": "(RE-001-agent-vote-57d5580/build.sh, side first only, with -C save-temps added to the final rustc) tmp=$(bash build.sh); mkdir -p OBJDIR/vote; cp $tmp/first/search.round.*-cgu.1.rcgu.o OBJDIR/vote/"
  }
 ]
