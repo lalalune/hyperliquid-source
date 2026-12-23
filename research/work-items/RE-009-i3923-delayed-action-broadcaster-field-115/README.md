@@ -38,8 +38,9 @@ Inferences
   the H160 from primitive-types 0.12.2 (impl-serde) and the 32-byte payload an alloy-primitives FixedBytes<32>.
   The variant names and payload widths come from the binary; the Rust names of the enum and of the 32-byte type are
   not recovered, so the harness calls them Bc and B256.
-- The 0x3d31750 serializer is rmp-serde 1.3's to_vec / to_vec_named one (FallibleWriter over Vec<u8>, runtime config); the
-  build reproduces it, and the RE-022 caller description (&mut Vec<u8>) has the same layout.
+- The 0x3d31750 serializer holds a one-pointer writer to a Vec<u8>. This build reproduces it with rmp-serde 1.3's
+  to_vec / to_vec_named (FallibleWriter over Vec<u8>, runtime config); RE-022 rebuilt the caller with
+  Serializer::new(&mut Vec<u8>).with_struct_map(). The compiled bytes do not tell these two writers apart.
 
 Build device
 ------------
