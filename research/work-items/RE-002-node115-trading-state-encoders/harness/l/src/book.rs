@@ -6,10 +6,10 @@ use std::num::NonZeroU64;
 use votes::SideMap;
 
 /// The two kinds of market a book can trade.
-pub trait Market: PartialEq { type Asset: Serialize + PartialEq; type Sz: Serialize + PartialEq + Default; type Px: Serialize + PartialEq + Ord; }
-#[derive(PartialEq)] pub struct PerpMarket;
+pub trait Market: PartialEq + Clone { type Asset: Serialize + PartialEq; type Sz: Serialize + PartialEq + Default + Clone; type Px: Serialize + PartialEq + Ord + Clone; }
+#[derive(PartialEq, Clone)] pub struct PerpMarket;
 impl Market for PerpMarket { type Asset = Perp; type Sz = Sz; type Px = Px; }
-#[derive(PartialEq)] pub struct SpotMarket;
+#[derive(PartialEq, Clone)] pub struct SpotMarket;
 impl Market for SpotMarket { type Asset = Spot; type Sz = spot_qty::Sz; type Px = spot_qty::Px; }
 #[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)] pub struct BookOrderKey(pub usize);
 #[derive(Ser, Clone, Copy, PartialEq)] pub enum Side { #[serde(rename = "B")] Bid, #[serde(rename = "A")] Ask }
@@ -24,8 +24,8 @@ impl Market for SpotMarket { type Asset = Spot; type Sz = spot_qty::Sz; type Px 
     #[serde(rename = "b")] BorrowLendLiquidation, #[serde(rename = "w")] TwapSlice(TwapId), #[serde(rename = "z")] TrailingStopMarket,
 }
 /// Parent, child and sibling orders of a grouped order.
-#[derive(Ser, Default, PartialEq)] pub struct Relationships { #[serde(rename = "c", skip_serializing_if = "is_default")] pub children: Vec<Oid>, #[serde(rename = "p", skip_serializing_if = "is_default")] pub parent: Option<Oid>, #[serde(rename = "s", skip_serializing_if = "is_default")] pub sibling: Option<Oid> }
-#[derive(Ser, PartialEq)] #[serde(bound = "")] pub struct OrderCore<M: Market> {
+#[derive(Ser, Default, PartialEq, Clone)] pub struct Relationships { #[serde(rename = "c", skip_serializing_if = "is_default")] pub children: Vec<Oid>, #[serde(rename = "p", skip_serializing_if = "is_default")] pub parent: Option<Oid>, #[serde(rename = "s", skip_serializing_if = "is_default")] pub sibling: Option<Oid> }
+#[derive(Ser, PartialEq, Clone)] #[serde(bound = "")] pub struct OrderCore<M: Market> {
     #[serde(rename = "t", skip_serializing_if = "is_default")] pub timestamp: u64, #[serde(rename = "S", skip_serializing_if = "is_default")] pub sz: M::Sz, #[serde(rename = "r", skip_serializing_if = "is_default")] pub reduce_only: bool,
     #[serde(rename = "R", skip_serializing_if = "is_default")] pub relationships: Relationships, #[serde(rename = "d", skip_serializing_if = "is_default")] pub description: OrderDescription,
     #[serde(rename = "c", skip_serializing_if = "is_default")] pub cloid: Option<exch::Cloid>, #[serde(rename = "b", skip_serializing_if = "is_default")] pub builder: Option<records::OrderBuilderInfo>,
@@ -51,17 +51,22 @@ impl Market for SpotMarket { type Asset = Spot; type Sz = spot_qty::Sz; type Px 
     #[serde(skip_serializing_if = "is_default")] pub q: std::collections::VecDeque<PriorityDequeEntry>, #[serde(skip_serializing_if = "is_default")] pub z: Option<BookOrderKey>, pub s: LevelSummary<M>,
 }
 #[derive(Ser, PartialEq)] #[serde(bound = "")] pub struct Half<M: Market> { pub levels: L1Map<M::Px, Level<M>> }
-#[derive(Ser, PartialEq)] #[serde(bound = "")] pub struct Trigger<M: Market> { #[serde(rename = "m", skip_serializing_if = "is_default")] pub is_market: bool, #[serde(rename = "p")] pub trigger_px: M::Px, #[serde(rename = "t")] pub tpsl: TpSl }
-#[derive(Ser, PartialEq)] #[serde(bound = "")] pub struct TriggerOrder<M: Market> { #[serde(rename = "c")] pub core: OrderCore<M>, #[serde(rename = "t")] pub trigger: Trigger<M> }
-#[derive(Ser, PartialEq)] #[serde(bound = "")] pub enum RetraceLimit<M: Market> { Pct(u64), Px(M::Px) }
-#[derive(Ser, PartialEq)] #[serde(bound = "")] pub struct TrailingStopOrder<M: Market> { #[serde(skip_serializing_if = "is_default")] pub a: Option<M::Px>, #[serde(skip_serializing_if = "is_default")] pub b: Option<M::Px>, pub c: OrderCore<M>, pub r: RetraceLimit<M> }
-#[derive(Ser, PartialEq)] #[serde(bound = "")] pub enum UntriggeredOrder<M: Market> { #[serde(rename = "t")] TrailingStop(TrailingStopOrder<M>), #[serde(rename = "s")] Trigger(TriggerOrder<M>) }
+#[derive(Ser, PartialEq, Clone)] #[serde(bound = "")] pub struct Trigger<M: Market> { #[serde(rename = "m", skip_serializing_if = "is_default")] pub is_market: bool, #[serde(rename = "p")] pub trigger_px: M::Px, #[serde(rename = "t")] pub tpsl: TpSl }
+#[derive(Ser, PartialEq, Clone)] #[serde(bound = "")] pub struct TriggerOrder<M: Market> { #[serde(rename = "c")] pub core: OrderCore<M>, #[serde(rename = "t")] pub trigger: Trigger<M> }
+#[derive(Ser, PartialEq, Clone)] #[serde(bound = "")] pub enum RetraceLimit<M: Market> { Pct(u64), Px(M::Px) }
+#[derive(Ser, PartialEq, Clone)] #[serde(bound = "")] pub struct TrailingStopOrder<M: Market> { #[serde(skip_serializing_if = "is_default")] pub a: Option<M::Px>, #[serde(skip_serializing_if = "is_default")] pub b: Option<M::Px>, pub c: OrderCore<M>, pub r: RetraceLimit<M> }
+#[derive(Ser, PartialEq, Clone)] #[serde(bound = "")] pub enum UntriggeredOrder<M: Market> { #[serde(rename = "t")] TrailingStop(TrailingStopOrder<M>), #[serde(rename = "s")] Trigger(TriggerOrder<M>) }
 #[derive(Ser, PartialEq)] #[serde(bound = "")] pub struct UserStateSerde<M: Market> {
-    #[serde(rename = "b", skip_serializing_if = "is_default")] pub book_order_keys: BTreeSet<BookOrderKey>, #[serde(rename = "r", skip_serializing_if = "is_default")] pub reduce_only_oids: BTreeSet<Oid>,
-    #[serde(skip_serializing_if = "is_default")] pub U: L1Map<Oid, UntriggeredOrder<M>>, #[serde(rename = "u", skip_serializing_if = "is_default")] pub untriggered_orders: L1Map<Oid, TriggerOrder<M>>,
+    #[serde(rename = "b")] pub book_order_keys: BTreeSet<BookOrderKey>, #[serde(rename = "r")] pub reduce_only_oids: std::collections::VecDeque<Oid>,
+    pub U: L1Map<Oid, UntriggeredOrder<M>>, #[serde(rename = "u")] pub untriggered_orders: L1Map<Oid, TriggerOrder<M>>,
 }
-#[derive(Ser, PartialEq)]  #[serde(bound = "")] pub struct BookUserState<M: Market> { b: BTreeSet<BookOrderKey>, r: BTreeSet<Oid>, u: L1Map<Oid, UntriggeredOrder<M>>, v: L1Map<Oid, TriggerOrder<M>> }
-impl<M: Market> From<UserStateSerde<M>> for BookUserState<M> { fn from(s: UserStateSerde<M>) -> Self { BookUserState { b: s.book_order_keys, r: s.reduce_only_oids, u: s.U, v: s.untriggered_orders } } }
+#[derive(Ser, PartialEq, Clone)] #[serde(bound = "")] #[serde(into = "UserStateSerde<M>")] pub struct BookUserState<M: Market> { pub(crate) b: BTreeSet<BookOrderKey>, pub(crate) r: std::collections::VecDeque<Oid>, pub(crate) U: L1Map<Oid, UntriggeredOrder<M>> }
+impl<M: Market> From<BookUserState<M>> for UserStateSerde<M> {
+    fn from(s: BookUserState<M>) -> Self {
+        let untriggered_orders = s.U.iter().filter_map(|(oid, o)| match o { UntriggeredOrder::Trigger(t) => Some((*oid, t.clone())), UntriggeredOrder::TrailingStop(_) => None }).collect();
+        UserStateSerde { book_order_keys: s.b, reduce_only_oids: s.r, U: s.U, untriggered_orders }
+    }
+}
 #[derive(Ser, PartialEq)] #[serde(bound = "")] pub struct Book<M: Market> {
     pub halfs: SideMap<Half<M>>, pub oid_to_key: FastSeqMap<Oid, BookOrderKey>, #[serde(skip_serializing_if = "is_default")] pub cloid_tracker: Option<CloidTracker>, pub bod: BookOrders<M>, pub asset: M::Asset,
     pub user_states: L1Map<User, BookUserState<M>>, pub last_trade_px: Option<M::Px>, pub total_sz: M::Sz,
