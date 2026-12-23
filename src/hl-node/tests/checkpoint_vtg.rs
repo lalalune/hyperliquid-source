@@ -770,3 +770,34 @@ fn short_nested_action_allocations_discard_the_capture() {
     }
     assert_eq!(checked, 32);
 }
+
+const ACTION_OPTIONAL: &str = include_str!(
+    "../../../research/work-items/RE-009-node115-delayed-optional-buffers/oracle.json"
+);
+
+#[test]
+fn delayed_optional_pairs_and_nested_buffers_follow_the_visitor() {
+    assert_eq!(compare_action(ACTION_OPTIONAL, false), 48);
+}
+#[test]
+fn delayed_optional_fields_require_all_selected_storage() {
+    let doc: Value = serde_json::from_str(ACTION_OPTIONAL).unwrap();
+    let mut count = 0;
+    for sample in doc["samples"].as_array().unwrap() {
+        if sample[1].as_array().unwrap().is_empty() {
+            continue;
+        }
+        let mut missing = sample.clone();
+        missing[1] = Value::Array(vec![]);
+        assert!(
+            action_report(&[missing])
+                .slots()
+                .nth(41)
+                .unwrap()
+                .capture
+                .is_none()
+        );
+        count += 1;
+    }
+    assert_eq!(count, 26);
+}
