@@ -362,14 +362,20 @@ class Index38:
     SIZE = 0x38
 
     def __init__(self, count, divisor, key_obj, allocator, thread_seed):
-        self.count = count
-        self.divisor = divisor
-        self.step = 0x80000000 // divisor
+        if type(count) is not int or type(divisor) is not int:
+            raise ValueError("count and divisor must be exact integers")
+        # 0x605f2a0..0x605f2ae: divisor (%r8w -> movzwl) and count (%cx) are
+        # stored as u16; step (0x80000000 // divisor) is stored as u32 (+0x04).
+        self.count = count & 0xFFFF
+        self.divisor = divisor & 0xFFFF
+        if self.divisor == 0:
+            raise ValueError("divisor low 16 bits must be nonzero")
+        self.step = (0x80000000 // self.divisor) & 0xFFFFFFFF
         self.key_obj = key_obj
         self.allocator = allocator
         self.thread_seed = thread_seed
-        self.array_a = [None] * (count + 1)  # heads, zeroed
-        self.array_b = [self.array_a] * count  # tails, all start at A
+        self.array_a = [None] * (self.count + 1)  # heads, zeroed
+        self.array_b = [self.array_a] * self.count  # tails, all start at A
         self.capacity = 1  # +0x20
         self.size_marker = 1  # +0x30
         self.chains = {}  # bucket -> ordered list of keys

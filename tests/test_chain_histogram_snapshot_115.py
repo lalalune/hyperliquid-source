@@ -348,5 +348,18 @@ _, hist_flag, text_flag = rebuild_and_report(
 check("host report_flag=0x100 has low byte 0 (0x605ffa7/0x606005b)",
       hist_flag.count == 0 and text_flag == "" and logger_flag.emitted == [])
 
+# --- 0x605f2a0..0x605f2c8: Index38 stores u16 count/divisor and divides by movzwl %r8w ---
+idx_u16 = Index38(0x1000C, 0x10004, object(), object(), ThreadSeed(b"\x00" * 8))
+check("Index38 masks count/divisor to u16 and computes u32 step (0x605f2a0..0x605f2c8)",
+      idx_u16.count == 0xC and idx_u16.divisor == 0x4
+      and idx_u16.step == (0x80000000 // 4)
+      and len(idx_u16.array_a) == 0xD and len(idx_u16.array_b) == 0xC)
+for bad_c, bad_d in ((True, 4), (4, False), (4, 0x10000), (4, 0)):
+    try:
+        Index38(bad_c, bad_d, object(), object(), ThreadSeed(b"\x00" * 8))
+        check("Index38 refuses non-exact/zero u16 divisor (%r, %r)" % (bad_c, bad_d), False)
+    except ValueError:
+        check("Index38 refuses non-exact/zero u16 divisor (%r, %r)" % (bad_c, bad_d), True)
+
 print("PASSED %d, FAILED %d" % (PASSED, FAILED))
 sys.exit(1 if FAILED else 0)
