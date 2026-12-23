@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# Build scan.rs with rustc 1.95.0 (rlib, 6 codegen units, linked into a small executable with thin
-# LTO) and diff the normalized disassembly and the unwind record of scan_meta against node 115
-# 0x2cfa3f0. Run from the repository root. The output is offline.log.
+# Build scan.rs, and one variant of it, with rustc 1.95.0 (rlib, 6 codegen units, linked into a
+# small executable with thin LTO) and diff the normalized disassembly and the unwind record of
+# scan_meta against node 115 0x2cfa3f0. Run from the repository root. The output is offline.log.
 import difflib
 import hashlib
 import re
@@ -19,6 +19,8 @@ HEX4 = "0x[0-9a-f][0-9a-f][0-9a-f][0-9a-f]+"
 BRANCH = "^(j[a-z]+|call) +[0-9a-f]+"
 SYMREF = "\x3c[^\x3e]*\x3e"
 LINE = "^ *[0-9a-f]+:\t(.*)$"
+INL = "    " + chr(35) + "[inline]\n    "
+PAD = "    "
 
 
 def run(cmd):
@@ -45,16 +47,13 @@ def dis(path, a, b):
                      "--start-address=" + hex(a), "--stop-address=" + hex(b), str(path)]))
 
 
-def main():
-    digest = hashlib.sha256(BIN.read_bytes()).hexdigest()
-    print("target sha256", digest, "OK" if digest == SHA else "MISMATCH")
-    print(run(["rustc", "+1.95.0", "-V"]).strip())
-    print("flags:", " ".join(FLAGS), "(rlib p) + bin m -Clto=thin")
+def build(text, show):
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
+        (t / "scan.rs").write_text(text)
         (t / "m.rs").write_text("fn main() { std::process::exit(p::keep() as i32); }\n")
         run(["rustc", "+1.95.0"] + FLAGS + ["--crate-type=rlib", "--crate-name=p",
-             str(D / "scan.rs"), "-o", str(t / "libp.rlib")])
+             str(t / "scan.rs"), "-o", str(t / "libp.rlib")])
         run(["rustc", "+1.95.0"] + FLAGS + ["--crate-type=bin", "--crate-name=m", "-Clto=thin",
              "--extern", "p=" + str(t / "libp.rlib"), "-L", str(t), str(t / "m.rs"),
              "-o", str(t / "m"), "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"])
@@ -66,13 +65,30 @@ def main():
         diff = [l for l in difflib.unified_diff(tgt, mine, "target", "mine", n=0, lineterm="")
                 if l[:1] in "+-" and l[:3] not in ["+++", "---"]]
         print("target", len(tgt), "insns; mine", len(mine), "insns;", len(diff), "differing normalized lines")
-        for l in diff:
+        for l in diff[:show]:
             print("  " + l)
+        if len(diff) > show:
+            print("  ...", len(diff) - show, "more")
         print("unwind record (tools/unwind_compare_115.py):")
         r = subprocess.run([sys.executable, "tools/unwind_compare_115.py", str(t / "m"), "scan_meta", hex(START)],
                            capture_output=True, text=True)
         for l in r.stdout.splitlines():
             print("  " + l)
+
+
+def main():
+    digest = hashlib.sha256(BIN.read_bytes()).hexdigest()
+    print("target sha256", digest, "OK" if digest == SHA else "MISMATCH")
+    print(run(["rustc", "+1.95.0", "-V"]).strip())
+    print("flags:", " ".join(FLAGS), "(rlib p) + bin m -Clto=thin")
+    base = (D / "scan.rs").read_text()
+    variant = (base.replace(INL + "fn size_hint", PAD + "fn size_hint")
+               .replace(PAD + "pub fn iter(&self)", INL + "pub fn iter(&self)"))
+    assert variant != base and variant.count(chr(35) + "[inline]") == base.count(chr(35) + "[inline]")
+    print("== source: scan.rs")
+    build(base, 100)
+    print("== source: scan.rs with inline on L1Map::iter and no attribute on Iter::size_hint")
+    build(variant, 80)
     return 0
 
 
