@@ -1,0 +1,63 @@
+RE-005 #3912 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x518da80 16 equal CFI rows
+LSDA at 0x392c0c: 3 call sites equal; whole LSDA 20 bytes raw-equal (ffff010f004b00004b8006d80600cb062e000000)
+0x518e0e0 16 equal CFI rows
+LSDA at 0x392c60: 3 call sites equal; whole LSDA 20 bytes raw-equal (ffff010f0034000034a504e20400d9042b000000)
+0x518da80 16 equal CFI rows
+LSDA at 0x392c0c: 3 call sites equal; whole LSDA 20 bytes raw-equal (ffff010f004b00004b8006d80600cb062e000000)
+0x518e0e0 16 equal CFI rows
+LSDA at 0x392c60: 3 call sites equal; whole LSDA 20 bytes raw-equal (ffff010f0034000034a504e20400d9042b000000)
+Two builds agree. Control and outlined sizes (owned, borrowed) [976, 656] [889, 671]
+0x520c318 e96317f8ff 0x518da80 889
+0x520c908 e9d317f8ff 0x518e0e0 644
+Propagated control 704d09466e74540bcb40882a9e07028edfdf3e1c3a5e506975bf3bcbf77eb3f9 fixed differences [282, 283]
+0x518da80 0x518ddf9 838 raw 825 fixed 16 fields
+39 0x41c57f0 7decimal 565 915 False
+98 0x5963a10 do_reserve_and_handle 142 142 True
+221 0x57d0b20 5to_u8 78 78 True
+332 0x57cf5d0 9write_str 532 650 False
+422 0x5a23020 triggers..Tpsl 333 333 True
+498 0x64df4a0 _rjem_sdallocx   checked
+568 0x5963a10 do_reserve_and_handle 142 142 True
+604 0x5963a10 do_reserve_and_handle 142 142 True
+640 0x5963a10 do_reserve_and_handle 142 142 True
+683 0x5963a10 do_reserve_and_handle 142 142 True
+723 0x5963a10 do_reserve_and_handle 142 142 True
+766 0x5963a10 do_reserve_and_handle 142 142 True
+803 0x5963a10 do_reserve_and_handle 142 142 True
+839 0x5963a10 do_reserve_and_handle 142 142 True
+877 0x64df4a0 _rjem_sdallocx   checked
+885 0x63f0a50 _Unwind_Resume   checked
+0x518e0e0 0x518e364 575 raw 564 fixed 20 fields
+41 0x41c57f0 7decimal 565 915 False
+66 0x57ce100 write_map_len 713 735 False
+86 0x57ceba0 write_array_len 713 735 False
+115 0x459100 isMarket   checked
+128 0x57cf860 9write_str 1270 1201 False
+175 0x57d0b20 5to_u8 78 78 True
+227 0x91f39c triggerPx   checked
+240 0x57cf860 9write_str 1270 1201 False
+264 0x57cf860 9write_str 1270 1201 False
+288 0x45a054 tpsl   checked
+301 0x57cf860 9write_str 1270 1201 False
+323 0x93a3ae sl   checked
+336 0x57cf860 9write_str 1270 1201 False
+376 0x93a3ac tp   checked
+389 0x57cf860 9write_str 1270 1201 False
+468 0x5963650 finish_grow 233 233 True
+531 0x64df4a0 _rjem_sdallocx   checked
+597 0x5963a10 do_reserve_and_handle 142 142 True
+632 0x64df4a0 _rjem_sdallocx   checked
+640 0x63f0a50 _Unwind_Resume   checked
+0x5a23020 0x5a2316d 317 raw 317 fixed 4 fields
+165 0x5963a10 do_reserve_and_handle 142 142 True
+213 0x5963a10 do_reserve_and_handle 142 142 True
+262 0x5963a10 do_reserve_and_handle 142 142 True
+310 0x5963a10 do_reserve_and_handle 142 142 True
+Separate linked comparison node115-rmp-encode-57ce100 735 equal 7 fields
+Separate linked comparison node115-rmp-encode-57ceba0 735 equal 7 fields
+Separate linked comparison node115-rmp-encode-57cf860 1201 equal 12 fields
+Separate linked comparison node115-w20-rmp-serde-a-57cf5d0 650 equal 9 fields
+Rejected both extent changes and all 1533 single-byte XOR-1 changes.
+bodies.bin b9b9ff95d53e8fe668486d9d954342fe9f99d823026b609585e7a95b87c16616
+census.json 8547b60fe8b2c971f171d62ed3ada5100fa47229e6c20e455fddde1b332ecc03
