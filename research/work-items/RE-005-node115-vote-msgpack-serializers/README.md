@@ -1,10 +1,10 @@
-# RE-005 #3912: MessagePack serializers of the two vote actions
+# RE-005 #3912: MessagePack and JSON serializers of the two vote actions
 
 Target: Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Addresses are ELF virtual addresses. Static comparison only; no target or built program was run.
 
-Question: what do the tagged MessagePack serializers of `VoteGlobalAction` and
+Question: what do the tagged MessagePack and JSON serializers of `VoteGlobalAction` and
 `ValidatorL1VoteAction` compile from, in the crates that start at 0x3000000 and 0x5000000?
 
 | Address | Bytes | Function | Called from |
@@ -18,21 +18,26 @@ Question: what do the tagged MessagePack serializers of `VoteGlobalAction` and
 | 0x41b4950 | 484 | `serialize_entry::<str, Option<Text>>` | tagged map of 0x46c3d40 |
 | 0x41b7fb0 | 502 | `serialize_entry::<str, Option<Window>>` | tagged map of 0x46c3d40 |
 | 0x41b8e90 | 535 | `serialize_entry::<str, Option<ValidatorL1VoteAction>>` | tagged map of 0x46c3d40 |
+| 0x50d20a0 | 5,115 | `ValidatorL1VoteAction`, compact JSON | action dispatcher 0x4d89700 |
+| 0x262a280 | 688 | `serialize_newtype_variant::<Title>`, compact JSON | `ValidatorL1VoteAction` serializer 0x2911730 |
 
-Nine functions, 36,969 bytes. 0x50d0cc0 (5,085 bytes, the owned copy in the last crate) also matches.
-It is compared as a tenth function and is not registered here because another lane works on it.
+Eleven functions, 42,772 bytes. 0x50d0cc0 (5,085 bytes, the owned MessagePack copy in the last crate) and
+0x50cee10 (5,483 bytes, the pretty JSON copy there) also match. They are compared as well and are not
+registered here because other lanes work on them.
 
 ## What is compared
 
 `replay.py` requires, for each function:
 
-- the size of the complete FDE, and every byte outside the relocation fields (37,378 of 42,054);
-- the exception table, all bytes, and the frame record after the pointers (the four entries have no exception table);
+- the size of the complete FDE, and every byte outside the relocation fields (47,444 of 53,340);
+- the exception table, all bytes, and the frame record after the pointers (the four entries and 0x262a280 have no exception table);
 - for every relocation the referent: strings by content, the jump table entry by entry, panic locations by
   file, line and column, imported functions by name;
-- for every called function that all ten functions agree on one address within a crate: 183 callees, one
+- for every called function that all functions agree on one address within a crate: 209 callees, one
   address each. The two copies of `VoteGlobalAction` have equal bytes outside the fields; their callees tell
-  them apart, and an exchange fails.
+  them apart, and an exchange fails;
+- the JSON serializers call two copies of `drop_in_place::<Content>`, 16 and 10 times each. The build has two
+  copies too, and the calls must pair one to one with 0x50f0be0 and 0x5b20290.
 
 `records.json` holds the compiled bodies, fields and callees. `offline.log` is the output for two clean builds,
 which are equal.
@@ -63,10 +68,14 @@ The shared crate is not changed: other packets pin it.
   map header into 0x50cd9b0. This does not show that the target has 0.8.15, and its 0x57ce100 differs in one test.
 - The four `serialize_entry` functions are in the crate at 0x3000000 but compiled in the second build, so their
   crate placement in the reconstruction is not that of the target.
-- 177 callees are compiled here, 157 with the size of the target. The others, such as `write_str`, are inlined
+- 203 callees are compiled here, 181 with the size of the target. The others, such as `write_str`, are inlined
   differently here; `records.json` lists both sizes. Callee bodies are not credited by this packet.
 - The jemalloc functions are compared by address only, through the agreement of all callers.
-- The JSON copies (0x46bd4e0, 0x46d1dd0, 0x50cee10, 0x50d20a0) do not match with these builds.
+- The build `json` moves the string type of `ValidatorL1VoteAction::D` out of the module of the action and adds
+  two users of the string writer. Both were found by search. It uses rmp 0.8.14 and the partition of `third`.
+- 0x262a280 is in the crate at 0x2000000, but is compiled in the build for the crate at 0x5000000.
+- The pretty JSON copies in the crate at 0x3000000 do not match: 0x46d1dd0 (5,480 bytes) has two result slots
+  where the closest build has one, and 0x46bd4e0 (7,861 bytes) calls some map serializers that are inlined here.
 
 ## Reproduce
 
@@ -82,4 +91,4 @@ python3 tools/run_tests.py --only tests/test_vote_msgpack_serializers_115.py
 
 Tools: rustc 1.95.0 (ThinLTO, four codegen units, overflow checks), pyelftools, GNU c++filt. All crates are vendored
 in this repository. The controls in the test change every seventh byte outside the fields, move each operand,
-change the exception table and the frame record, and exchange the two copies of each action.
+change the exception table and the frame record, and exchange the two copies of each action and the copies of `drop_in_place`.

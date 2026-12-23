@@ -17,6 +17,15 @@ fn owned(a: &Action) -> Result<Vec<u8>, Error> {
     Ok(s.into_inner())
 }
 
+/// `Serializer::collect_str` of the two formatters: a second user of the string writer, as in the node.
+#[cfg(feature = "json")]
+mod text {
+    use serde_json::{ser::PrettyFormatter, Result, Serializer};
+    use std::fmt::Arguments;
+    pub fn pretty(v: &Arguments, s: &mut Serializer<&mut Vec<u8>, PrettyFormatter<'static>>) -> Result<()> { serde::Serializer::collect_str(s, v) }
+    pub fn compact(v: &Arguments, s: &mut Serializer<&mut Vec<u8>>) -> Result<()> { serde::Serializer::collect_str(s, v) }
+}
+
 /// Second element layout for `RawVecInner::reserve`: the node reserves for more than bytes.
 fn words(v: &mut Vec<u32>, n: usize) { v.reserve(n) }
 
@@ -45,6 +54,8 @@ impl Weight for Title {}
 impl Weight for rmp::encode::ValueWriteError {}
 
 fn main() {
+    #[cfg(feature = "json")]
+    black_box((text::pretty as fn(&_, &mut _) -> _, text::compact as fn(&_, &mut _) -> _));
     black_box(words as fn(&mut _, _));
     #[cfg(feature = "second")]
     fillers!(Serializer<Vec<u8>>: 0 1 2 3 4);

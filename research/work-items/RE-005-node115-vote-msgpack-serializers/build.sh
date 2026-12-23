@@ -4,7 +4,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 out=$(mkdir -p "$1" && cd "$1" && pwd)
 export RUSTFLAGS="-Csymbol-mangling-version=v0" CARGO_INCREMENTAL=0
-for kind in second third; do
+for kind in second third json; do
     rm -rf "${out:?}/${kind:?}"
     # The program is not linked and never run.
     cargo +1.95.0 rustc --manifest-path "$here/$kind/Cargo.toml" --offline --locked --release --quiet -j 4 \

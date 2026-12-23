@@ -10,7 +10,7 @@ from replay import PLACES, SHA, digest, require
 from vaults_registry_i3925 import load, upsert_windows
 
 # Compared here, claimed by another lane.
-OTHERS = {0x50d0cc0}
+OTHERS = {0x50cee10, 0x50d0cc0}
 proof, code = json.loads((HERE / "records.json").read_bytes()), HERE / "bodies.bin"
 require(proof["target_sha256"] == SHA, "target")
 path = lambda p: str(p.relative_to(ROOT))
@@ -27,6 +27,10 @@ for r in proof["records"]:
     entry = "serialize_entry" in roles[start]
     if entry:
         label = "rmp-serde serialize_entry of " + roles[start].split("<str, ")[1][:-1]
+    elif "newtype_variant" in roles[start]:
+        label = "serde tagged newtype variant of a title, compact JSON"
+    elif "json" == proof["models"][r["model"]]["kind"]:
+        label = f"{roles[start][1:].split()[0]} compact JSON Serialize, tagged"
     else:
         writer = "to_vec_named writer" if "FallibleWriter" in roles[start] else "owned Vec writer"
         label = f"{roles[start][1:].split()[0]} MessagePack Serialize, tagged, {writer}"
@@ -34,7 +38,7 @@ for r in proof["records"]:
              start=start, end=r["end"], label=f"{label} ({start:#x})", target_body_sha256=r["sha256"],
              source=dict(path=path(code), encoding="binary", offset=offsets[r["model"]], length=len(body),
                          body_sha256=digest(body)),
-             source_kind="Independent Rust 1.95.0 on vendored serde 1.0.229 and rmp-serde 1.3.0",
+             source_kind="Independent Rust 1.95.0 on vendored serde 1.0.229, serde_json 1.0.154 and rmp-serde 1.3.0",
              boundary_basis=f"Complete #115 FDE and STT_FUNC, equal CFI{' and LSDA' if r['lsda'] else ''}, "
                             "callees and constants compared",
              evidence=path(HERE / "records.json"),
@@ -42,7 +46,7 @@ for r in proof["records"]:
     if entry:
         w["dependency"] = "vendored-crates"
     hits = [x for x in registry if x["target"] == "node115" and x["start"] < w["end"] and x["end"] > start]
-    require(not hits or hits == [w], f"{start:#x} is registered")
+    require(not hits or [x["id"] for x in hits] == [w["id"]], f"{start:#x} is registered")
     upsert_windows([w], shard="research/byte-windows/fp-action-wire.json",
                    evidence={path(p): digest(p.read_bytes()) for p in (HERE / "records.json", code)})
     count += 1
