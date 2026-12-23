@@ -8,6 +8,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 assert __debug__
 P = Path(__file__).parent.relative_to(Path.cwd())
 W = Path("work/mrisk")
+EXCHANGE_TYPES = {"OutcomeSideSpec", "OutcomeSpec", "OutcomeTracker", "SettledOutcomeHistory", "SettledOutcomeSpec"}  # reviewed exchange types, RE-001 type-owners.tsv
 sha = lambda x: hashlib.sha256(x).hexdigest()
 digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 node = Path("artifacts/node/115/hl-node")
@@ -130,7 +131,8 @@ for slot, (kind, a) in sorted(dst.rel.items()):
     rows.append(dict(address=hex(p), name=name.decode(), use=use, target=[hex(a), actual.hex(), hex(v)],
                      source=[hex(q), hex(method), code.hex(), hex(lit)], adjacent=hex(adjacent) if adjacent else None,
                      relocations=[dict(offset=24,width=8,kind=8,addend=a)]))
-    candidates.append(dict(id=f"node115-risk-expected-{p:x}", target="node115", component="risk",
+    candidates.append(dict(id=f"node115-risk-expected-{p:x}", target="node115",
+        component="exchange" if name.decode().split()[-1] in EXCHANGE_TYPES else "risk",
         label=f"{name.decode()} Expected vtable ({hex(p)})", section=".data.rel.ro", address=p,
         size=32, target_body_sha256=sha(raw), source=dict(path=str(P/"tables.bin"),encoding="binary",
         offset=len(blob),length=32,body_sha256=sha(expected)), source_kind="rustc 1.95.0 serde_core Expected vtable",
