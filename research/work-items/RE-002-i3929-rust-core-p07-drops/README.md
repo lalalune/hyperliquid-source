@@ -23,6 +23,7 @@ Result
 | 0x435a270, 0x43672a0, 0x438af30, 0x4363500 | 531 + 858 + 2,084 + 377 = 3,850 | 3,754 | stable `slice::sort` helpers `median3_rec`, `sort4_stable`, `small_sort_general_with_scratch`, `insert_tail` for 48-byte elements with a derived `Ord` (drops_sort48.rs; component assets, dependency rust-core) | 24: 23 equal (memcmp, memcpy, `_Unwind_Resume`, the sibling helpers), 1 unverified (`panic_on_ord_violation`) |
 | 0x474de20 | 277 | 253 | `drop_in_place::<log4rs::encode::pattern::FormattedChunk>`, the real log4rs 1.3.0 type (not a stand-in), compiled in cargo package l4/ | jump-table base, 4 calls to `drop_in_place::<[Chunk]>` (#115 0x474df40), 3 `_rjem_sdallocx` GOT slots, `_Unwind_Resume` |
 | 0x50f9f80, 0x50faf90 | 2 x 324 = 648 | 596 | `core::iter::try_process` for `collect::<Result<L1Map<K, V>, Error>>()` with 16-byte rows (collect324.rs; components action-wire, the callers) | 7 per window: 2 equal (`_rjem_sdallocx` GOT, `_Unwind_Resume`), 1 unverified (`panic_in_cleanup`), 4 to declared stand-in callees (Vec collect, Vec -> L1Map builder, tree drop, error drop) |
+| 0x561f440 | 289 | 275 | `<&mut F as FnMut>::call_mut`, the for_each closure of `VecDeque::clone` for 40-byte rows `(u64, Option<S>)`, S { u64, Vec<24-byte Clone element> } (collect324.rs, stand-in types; caller the fold 0x4fd0ee0) | GOT loads (`_rjem_malloc`, allocation-error handler, add-overflow panic) and the enumerate.rs:141:17 panic Location, all resolve equal or unverified |
 
 Each window equals one rustc 1.95.0 body outside its 4-byte relocation fields. For the JobResult drops
 `tools/relmatch.py` resolves all 7 fields equal (GOT loads of `_rjem_sdallocx` and the `_Unwind_Resume` call).
@@ -45,6 +46,20 @@ try_process of an L1Map collect (0x50f9f80, 0x50faf90)
   "collect a Vec, then call a non-inlined builder". The iterator and row types are stand-ins of the same sizes; the
   callers 0x53c3901 / 0x53c3cd1 sit in action-wire code (callers.py).
 - Unknown: the real iterator, K and V, and the builder source. The callees are stand-in bodies (sizes in offline.log).
+
+VecDeque clone closure (0x561f440)
+----------------------------------
+
+- Observed in #115: the closure writes a 40-byte row at buffer + (head + i) * 0x28, increments the written count and
+  then i with an overflow check whose Location is /rustc/59807616e1fa.../library/core/src/iter/adapters/enumerate.rs:141:17.
+  The row is a u64, then a value whose first word is a Vec capacity with the None niche 0x8000000000000000; the Some
+  payload is a Vec of 24-byte elements copied one by one with a pointer bump, and one more u64 read before the copy.
+- Inference: stand-in (u64, Option<S>), S { n: u64, v: Vec<W> }, W(u64, Option<u64>). Variants tried while
+  developing and not reproduced in offline.log, so stated without numbers: [u64; 3] elements give an indexed copy loop,
+  Option<(Vec<W>, u64)> reads the u64 after the copy, and Option<(u64, Vec<W>)> puts the u64 first in memory; none of
+  them equals the node. The real row types are unknown.
+- Build: collect324.rs needs --remap-path-prefix for the rust-src sysroot (build.sh), otherwise the Location names
+  the local rustlib path (125-byte file name against 91) and pack.py rejects the window.
 
 Observations
 ------------
