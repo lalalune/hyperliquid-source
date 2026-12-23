@@ -1,0 +1,97 @@
+{
+ "schema_version": 1,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "window_count": 1,
+ "total_bytes": 454,
+ "raw_equal_bytes": 418,
+ "unique_bodies": 1,
+ "bodies_sha256": "75ca567c35ae8e0e625049abd0636e4c2846a611173792c4d1baedfcef3fa5d3",
+ "callee_rows": {
+  "equal outside relocations": 1
+ },
+ "records": [
+  {
+   "id": "node115-i11389-json-i32-4670e90",
+   "start": 73862800,
+   "end": 73863254,
+   "bytes": 454,
+   "target_body_sha256": "2cd5308970d35f083f7e112184ecb471dffaa8eed5c5be4b235edc56d904cdb6",
+   "harness_crate": "hl_i11389_json_i32",
+   "source_symbol": "_ZN18hl_i11389_json_i329write_i3217h1e69258c497c78e4E",
+   "source_body_sha256": "75ca567c35ae8e0e625049abd0636e4c2846a611173792c4d1baedfcef3fa5d3",
+   "source_offset": 0,
+   "raw_equal_bytes": 418,
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/itoa/src/lib.rs:215"
+   ],
+   "calls": [
+    {
+     "callee": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "destination": 71031056,
+     "body": "equal outside relocations",
+     "sites": [
+      418
+     ]
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 51,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 295,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 374,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 418,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 431,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 437,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 444,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 450,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}
