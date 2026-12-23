@@ -1,0 +1,215 @@
+{
+ "builds": {
+  "pretty-u4": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--no-default-features"
+   ],
+   "units": 4
+  },
+  "main-u4": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4
+  }
+ },
+ "auto_readme": {
+  "title": "serde_json 1.0.154 pretty writers of map fields (`SerializeMap::serialize_entry::<str, map>`)",
+  "issues": [
+   11389,
+   3929
+  ],
+  "notes": "## What the functions do\n\nEach function writes one named field of an outer JSON object: the key (through `serialize_key`, 0x4713ba0), `: `, and then a map\nas a pretty array of two-item arrays `[key, value]`. The output goes into a `Vec<u8>`.\n\nObserved in the node (the rows are read through a pointer and a length at +8 and +0x10 of the field; the word next to the key is\nnever read):\n\n| Function | Row | Key | Value |\n| --- | ---: | --- | --- |\n| 0x4660c20, 0x46626a0, 0x46615a0 | 0x40 | 20 bytes at +0x28 | at +0, written by 0x3be9170, 0x3bef8c0 and 0x4615140 (a `collect_seq`) |\n| 0x4653f00, 0x466c4b0 | 0x70 | 20 bytes at +0x58 | at +0, 0x3bff710 and 0x44851c0 |\n| 0x4663f30 | 0x98 | 20 bytes at +0x80 | at +0, 0x3beac00 |\n| 0x465fe10 | 0xa0 | 20 bytes at +0x88 | at +0, 0x434e7d0 |\n| 0x46441c0 | 0xe8 | 20 bytes at +0xd0 | at +0, 0x3c2c2f0 |\n| 0x464f440 | 0x100 | 20 bytes at +0xe8 | at +0, 0x3c1ca20 |\n| 0x464ec20 | 0x60 | 20 bytes at +0x48 | at +8, 0x421ed60 |\n| 0x4643690 | 0x30 | 20 bytes at +8 | 20 bytes at +0x1c |\n| 0x46557e0 | 0x28 | 20 bytes at +0x10 | u64 at +8 |\n| 0x4650f90, 0x46668f0 | 0x38 | 20 bytes at +0x20 | a list of 0x40-byte or 0x38-byte elements, 0x366b500 and 0x3be99b0 |\n| 0x466b4f0 | 0x38 | through the separate `serialize_element` 0x4713db0 | through the same |\n| 0x4645c90 | 0x20 | u64 at +0x18 | 16 bytes |\n| 0x464e050 | 0x20 | 16 bytes | u64 at +0x18 |\n| 0x4655130, 0x465bbb0 | 0x30 | u64 at +0x28 | at +0, 0x44a1160 and 0x3694ed0 |\n\nInferred: the row is an indexmap 2.x bucket (value, hash word, key) and the map is an `IndexMap` that is written as a sequence of\npairs. The unread word, the strides and the pointer and length at +8 and +0x10 fit that. The value types are stand-ins with the size\nand the niche position of the node's row; only their writers' addresses are tied to the node.\n\n## What decided the match\n\n- `Pm` writes the rows through an iterator of its own whose `next` and `size_hint` are `#[inline]`. With that the closing\n  bracket of the empty and of the filled array is one shared block, as in the node. `collect_seq(&IndexMap)` (type `Im`) keeps\n  `serialize_element` or the whole sequence writer out of line; it gives 0x466b4f0. `collect_seq(&Vec<bucket>)` gives other code\n  (1702 instead of 1719 bytes). Which source form the node uses is not established.\n- The place of the niche in the value decides the row layout: a value without one or with one in front comes first, a value with its\n  niche in the last field is placed behind the hash word (0x464ec20).\n- Build devices: `Stamp` is a second user of `format_escaped_str_contents` (it keeps `serialize_key` a separate function); the\n  record writers are `#[inline(never)]`; `filler.rs` gives `alloc::vec` other users. The same crate is built twice with 4 codegen\n  units: `main` also instantiates the compact writers, so itoa's u64 writer has a second user and stays separate (0x46557e0,\n  0x465bbb0); `pretty` leaves them out, so `serialize_u64` contains it and stays separate itself (0x4645c90, 0x464e050, 0x4655130).\n- `Cell<u64>` in 0x46557e0 only stands for a value that is copied before it is written (a derived newtype loads the output first).\n"
+ },
+ "bindings": {
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap13serialize_keyeECs[0-9A-Za-z]+_15json_entry_rows(\\.llvm\\.\\d+)?$": "0x4713ba0",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_15json_entry_rows(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_RINvNtCs[0-9A-Za-z]+_15json_entry_rows5types13serialize_rawQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtBY_15PrettyFormatterEEB4_(\\.llvm\\.\\d+)?$": "0x3ee7590",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RINvXs_NtCs[0-9A-Za-z]+_15json_entry_rows5typesINtB5_2NwKj16_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1T_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$": "0x3c2c2f0",
+  "^_RNvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB5_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer13serialize_u64Cs[0-9A-Za-z]+_15json_entry_rows(\\.llvm\\.\\d+)?$": "0x37be790",
+  "^_RINvXs0_NtCs[0-9A-Za-z]+_15json_entry_rows5typesINtB6_2FwKj7_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1T_15PrettyFormatterEEB8_(\\.llvm\\.\\d+)?$": "0x421ed60",
+  "^_RINvXNtCs[0-9A-Za-z]+_15json_entry_rows5typesINtB3_1WKj1c_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1Q_15PrettyFormatterEEB5_(\\.llvm\\.\\d+)?$": "0x3c1ca20",
+  "^_RINvXNtCs[0-9A-Za-z]+_15json_entry_rows5typesINtB3_1WKj8_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1P_15PrettyFormatterEEB5_(\\.llvm\\.\\d+)?$": "0x366b500",
+  "^_ZN4itoa55_\\$LT\\$impl\\$u20\\$itoa\\.\\.private\\.\\.Sealed\\$u20\\$for\\$u20\\$u64\\$GT\\$5write17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4301950",
+  "^_RINvXNtCs[0-9A-Za-z]+_15json_entry_rows5typesINtB3_1WKj10_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1Q_15PrettyFormatterEEB5_(\\.llvm\\.\\d+)?$": "0x434e7d0",
+  "^_RINvYQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB7_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqRINtNtNtBV_11collections9vec_deque8VecDequeNtNtCs[0-9A-Za-z]+_15json_entry_rows5types4AddrEEB3u_(\\.llvm\\.\\d+)?$": "0x4615140",
+  "^_RINvXs_NtCs[0-9A-Za-z]+_15json_entry_rows5typesINtB5_2NwKjc_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1S_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$": "0x3beac00",
+  "^_RINvXNtCs[0-9A-Za-z]+_15json_entry_rows5typesINtB3_1WKj7_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1P_15PrettyFormatterEEB5_(\\.llvm\\.\\d+)?$": "0x3be99b0",
+  "^_RINvXs2_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq17serialize_elementTRNtNtCs[0-9A-Za-z]+_15json_entry_rows5types4AddrRIBT_INtB2X_1WKj7_EEEEB2Z_(\\.llvm\\.\\d+)?$": "0x4713db0"
+ },
+ "cases": [
+  {
+   "address": "0x4643690",
+   "build": "pretty-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_4AddrB3v_EEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x46441c0",
+   "build": "pretty-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_4AddrINtB2P_2NwKj16_EEEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x4645c90",
+   "build": "pretty-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_3N64NtB2P_5CloidEEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x464e050",
+   "build": "pretty-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_5CloidNtB2P_3N64EEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x464ec20",
+   "build": "pretty-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_4AddrINtB2P_2FwKj7_EEEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x464f440",
+   "build": "pretty-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_4AddrINtB2P_1WKj1c_EEEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x4650f90",
+   "build": "pretty-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_4AddrINtB2P_5ItemsINtB2P_1WKj8_EEEEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x4653f00",
+   "build": "pretty-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_4AddrINtB2P_1WKja_EEEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvXNtCs[0-9A-Za-z]+_15json_entry_rows5typesINtB3_1WKja_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1P_15PrettyFormatterEEB5_(\\.llvm\\.\\d+)?$": "0x3bff710"
+   }
+  },
+  {
+   "address": "0x4655130",
+   "build": "pretty-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_3N64INtB2P_1WKj4_EEEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvXNtCs[0-9A-Za-z]+_15json_entry_rows5typesINtB3_1WKj4_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1P_15PrettyFormatterEEB5_(\\.llvm\\.\\d+)?$": "0x44a1160"
+   }
+  },
+  {
+   "address": "0x46557e0",
+   "build": "main-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_4AddrINtNtCs[0-9A-Za-z]+_4core4cell4CellyEEEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x465bbb0",
+   "build": "main-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_3N64INtB2P_1WKj4_EEEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvXNtCs[0-9A-Za-z]+_15json_entry_rows5typesINtB3_1WKj4_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1P_15PrettyFormatterEEB5_(\\.llvm\\.\\d+)?$": "0x3694ed0"
+   }
+  },
+  {
+   "address": "0x465fe10",
+   "build": "pretty-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_4AddrINtB2P_1WKj10_EEEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x4660c20",
+   "build": "pretty-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_4AddrINtB2P_1WKj4_EEEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvXNtCs[0-9A-Za-z]+_15json_entry_rows5typesINtB3_1WKj4_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1P_15PrettyFormatterEEB5_(\\.llvm\\.\\d+)?$": "0x3be9170"
+   }
+  },
+  {
+   "address": "0x46615a0",
+   "build": "pretty-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_4AddrINtB2P_4RingB3v_EEEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x46626a0",
+   "build": "pretty-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_4AddrINtB2P_1WKj4_EEEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvXNtCs[0-9A-Za-z]+_15json_entry_rows5typesINtB3_1WKj4_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1P_15PrettyFormatterEEB5_(\\.llvm\\.\\d+)?$": "0x3bef8c0"
+   }
+  },
+  {
+   "address": "0x4663f30",
+   "build": "pretty-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_4AddrINtB2P_2NwKjc_EEEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x46668f0",
+   "build": "pretty-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_4AddrINtB2P_5ItemsINtB2P_1WKj7_EEEEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x466b4f0",
+   "build": "pretty-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2ImNtB2P_4AddrIBN_INtB2P_1WKj7_EEEEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::I [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x466c4b0",
+   "build": "pretty-u4",
+   "symbol": "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_15json_entry_rows5types2PmNtB2P_4AddrINtB2P_1WKja_EEEB2R_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, json_entry_rows::types::P [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvXNtCs[0-9A-Za-z]+_15json_entry_rows5typesINtB3_1WKja_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1P_15PrettyFormatterEEB5_(\\.llvm\\.\\d+)?$": "0x44851c0"
+   }
+  }
+ ]
+}
