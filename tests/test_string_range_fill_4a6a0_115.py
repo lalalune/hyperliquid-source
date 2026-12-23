@@ -288,5 +288,25 @@ class TestBufferAndSourceShapes(unittest.TestCase):
         string_range_fill(dest, b"x" * 20)
         self.assertEqual(dest.data, b"x" * 20)
 
+class TestReaderBufferShape1845(unittest.TestCase):
+    def test_mutated_buffer_refused_by_readers(self):
+        # data/terminator read the exact stored bytearray the
+        # fill requires: surrogate/list/int/bytes spellings in
+        # the buffer slot refuse instead of spelling data or
+        # crashing raw; an exact buffer reads unchanged.
+        for bad in ("\ud800", [104, 105, 0], 5, None, b"hi\x00"):
+            dest = StringObject(buffer=bytearray(b"hi\x00"),
+                                size=2, capacity=15)
+            dest.buffer = bad
+            with self.assertRaises(ValueError):
+                dest.data
+            with self.assertRaises(ValueError):
+                dest.terminator
+        dest = StringObject(buffer=bytearray(b"hi\x00"),
+                            size=2, capacity=15)
+        self.assertEqual(dest.data, b"hi")
+        self.assertEqual(dest.terminator, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
