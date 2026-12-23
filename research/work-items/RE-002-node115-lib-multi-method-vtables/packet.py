@@ -31,6 +31,8 @@ def kind_of(size, key):
         return STRERR, "core::fmt::Display", "rust-alloc"
     if "io5errorNtB2_5Error" in key and "Debug" in key:
         return "std::io::Error", "core::fmt::Debug", "rust-std"
+    if "io5errorNtB5_5Error" in key and "Display" in key:
+        return "std::io::Error", "core::fmt::Display", "rust-std"
     if "Write9write_str" in key:
         return "alloc::string::String", "core::fmt::Write", "rust-alloc"
     raise AssertionError(key)
@@ -45,9 +47,10 @@ def legacy(name):
 
 
 def probe():
-    raw = (HERE / "probe.o").read_bytes() + (HERE / "probe-cgu1.o").read_bytes()
-    elf = ELFFile(open(HERE / "probe.o", "rb"))
-    syms = elf.get_section_by_name(".symtab")
+    """Vtables of both codegen-unit objects; slot bodies resolve in the same object first, then in the other one."""
+    names = ("probe.o", "probe-cgu1.o")
+    raw = b"".join((HERE / n).read_bytes() for n in names)
+    elfs = [ELFFile(open(HERE / n, "rb")) for n in names]
 
     def body(obj, sec):
         mask = set()
@@ -56,37 +59,41 @@ def probe():
             mask |= set(range(r["r_offset"], r["r_offset"] + 4))
         return sec.data(), mask
 
-    other = {}
-    elf1 = ELFFile(open(HERE / "probe-cgu1.o", "rb"))
-    for sy in elf1.get_section_by_name(".symtab").iter_symbols():
-        if sy["st_info"]["type"] == "STT_FUNC" and sy["st_shndx"] != "SHN_UNDEF":
-            other[sy.name] = body(elf1, elf1.get_section(sy["st_shndx"]))
+    defined = []
+    for obj in elfs:
+        d = {}
+        for sy in obj.get_section_by_name(".symtab").iter_symbols():
+            if sy["st_info"]["type"] == "STT_FUNC" and sy["st_shndx"] != "SHN_UNDEF":
+                d[sy.name] = body(obj, obj.get_section(sy["st_shndx"]))
+        defined.append(d)
 
     vts = {}
-    for sec in elf.iter_sections():
-        if not sec.name.startswith(".rela.data.rel.ro"):
-            continue
-        tgt = elf.get_section(sec["sh_info"])
-        slots = []
-        for r in sec.iter_relocations():
-            assert r["r_info_type"] == 1 and r["r_addend"] == 0
-            sy = syms.get_symbol(r["r_info_sym"])
-            if sy["st_info"]["type"] == "STT_SECTION":
-                s = elf.get_section(sy["st_shndx"])
-                if s.name.startswith(".data.rel.ro"):
-                    slots.append({"offset": r["r_offset"], "kind": "vtable", "ref": s.name})
-                    continue
-                name = s.name[len(".text."):]
-            else:
-                name = sy.name
-                s = elf.get_section(sy["st_shndx"]) if sy["st_shndx"] != "SHN_UNDEF" else None
-            b, m = body(elf, s) if s is not None else other.get(name, (None, set()))
-            slots.append({"offset": r["r_offset"], "kind": "fn", "symbol": name, "body": b, "mask": m})
-        slots.sort(key=lambda x: x["offset"])
-        key = [x for x in slots if x["offset"] == 24][0]["symbol"]
-        me, tr, dep = kind_of(tgt["sh_size"], key)
-        vts[tgt.name] = {"section": tgt.name, "offset": tgt["sh_offset"], "bytes": tgt.data(), "slots": slots,
-                         "self": me, "trait": tr, "dependency": dep}
+    for k, (name, elf) in enumerate(zip(names, elfs)):
+        syms = elf.get_section_by_name(".symtab")
+        for sec in elf.iter_sections():
+            if not sec.name.startswith(".rela.data.rel.ro"):
+                continue
+            tgt = elf.get_section(sec["sh_info"])
+            slots = []
+            for r in sec.iter_relocations():
+                assert r["r_info_type"] == 1 and r["r_addend"] == 0
+                sy = syms.get_symbol(r["r_info_sym"])
+                if sy["st_info"]["type"] == "STT_SECTION":
+                    s = elf.get_section(sy["st_shndx"])
+                    if s.name.startswith(".data.rel.ro"):
+                        slots.append({"offset": r["r_offset"], "kind": "vtable", "ref": name + ":" + s.name})
+                        continue
+                    sym = s.name[len(".text."):]
+                    b, m = body(elf, s)
+                else:
+                    sym = sy.name
+                    b, m = defined[k].get(sym) or defined[1 - k].get(sym) or (None, set())
+                slots.append({"offset": r["r_offset"], "kind": "fn", "symbol": sym, "body": b, "mask": m})
+            slots.sort(key=lambda x: x["offset"])
+            key = [x for x in slots if x["offset"] == 24][0]["symbol"]
+            me, tr, dep = kind_of(tgt["sh_size"], key)
+            vts[name + ":" + tgt.name] = {"section": name + ":" + tgt.name, "object": name, "offset": tgt["sh_offset"],
+                                         "bytes": tgt.data(), "slots": slots, "self": me, "trait": tr, "dependency": dep}
     return raw, vts
 
 
@@ -179,6 +186,9 @@ def compute():
             if kind != 8 or not ra + 24 <= slot < ra + rsz or not slot_ok(m24, addend):
                 continue
             a = slot - 24
+            if any(f["address"] == hex(a) for f in found):
+                log.append("  %s already matched by an earlier probe vtable; credited once" % hex(a))
+                continue
             tb = blob[ro + a - ra: ro + a - ra + n]
             reason, per = None, []
             relocs = [o for o in range(0, n, 8) if a + o in dyn]
@@ -212,7 +222,7 @@ def compute():
             count += 1
             found.append({"address": hex(a), "size": n, "self": pv["self"], "trait": pv["trait"], "dependency": pv["dependency"],
                           "obj_size": struct.unpack_from("<Q", tb, 8)[0], "source_section": pv["section"],
-                          "source_offset": pv["offset"], "sha256": sha(tb), "already_registered_as": data_cover(a, n),
+                          "source_object": pv["object"], "source_offset": pv["offset"], "sha256": sha(tb), "already_registered_as": data_cover(a, n),
                           "slots": per, "users": users, "component": comps[0] if len(comps) == 1 else "foundation",
                           "relocations": [{"offset": o, "kind": 8, "width": 8, "addend": int(p["addend"], 16)} for o, p in zip(offs, per)]})
         log.append("  matching #115 vtables %d" % count)
@@ -236,7 +246,7 @@ def render():
                "new_by_component": {c: sum(f["component"] == c for f in new) for c in sorted({f["component"] for f in new})}}
     log.append("summary " + json.dumps(summary, sort_keys=True))
     records = {"target": {"path": "artifacts/node/115/hl-node", "sha256": TARGET_SHA},
-               "probe": {"path": REL + "/probe.o", "sha256": sha(raw)}, "summary": summary, "data": new,
+               "probe": {"paths": [REL + "/probe.o", REL + "/probe-cgu1.o"], "sha256_of_concatenation": sha(raw)}, "summary": summary, "data": new,
                "already_registered": [f for f in found if f["already_registered_as"]], "rejected": rejected}
     windows = []
     for i, f in enumerate(new):
@@ -245,9 +255,9 @@ def render():
             "component": f["component"], "dependency": f["dependency"],
             "label": "%s trait-object vtable for %s (%d B, %d pointer slots)" % (f["trait"], f["self"], f["size"], len(f["slots"])),
             "section": ".data.rel.ro", "address": int(f["address"], 16), "size": f["size"], "target_body_sha256": f["sha256"],
-            "source": {"path": REL + "/probe.o", "encoding": "binary", "offset": f["source_offset"], "length": f["size"],
+            "source": {"path": REL + "/" + f["source_object"], "encoding": "binary", "offset": f["source_offset"], "length": f["size"],
                        "body_sha256": f["sha256"]},
-            "source_kind": "rustc 1.95.0 compiled vtable in probe.o (opt-level 3); pointer words are zero-filled "
+            "source_kind": "rustc 1.95.0 compiled vtable in probe.o or probe-cgu1.o (opt-level 3); pointer words are zero-filled "
                            "R_X86_64_RELATIVE slots whose addends come from #115 .rela.dyn",
             "boundary_basis": "Complete vtable: relocation offsets and non-pointer words equal the probe vtable; every pointer "
                               "lands on a registered window equal to the probe function outside relocations or naming its "

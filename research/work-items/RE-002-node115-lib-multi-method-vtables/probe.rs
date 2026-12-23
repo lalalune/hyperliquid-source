@@ -37,3 +37,5 @@ use core::hint::black_box;
 pub fn w_string() -> &'static mut dyn Write { black_box(Box::leak(Box::new(String::new()))) }
 #[no_mangle]
 pub fn d_ioerr() -> &'static dyn core::fmt::Debug { black_box(Box::leak(Box::new(std::io::Error::other("x")))) }
+#[no_mangle]
+pub fn p_ioerr() -> &'static dyn core::fmt::Display { black_box(Box::leak(Box::new(std::io::Error::other("x")))) }

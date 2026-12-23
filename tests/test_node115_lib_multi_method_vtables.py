@@ -23,8 +23,8 @@ class LibMultiMethodVtables115(unittest.TestCase):
 
     def test_summary(self):
         s = json.loads(self.records)["summary"]
-        self.assertEqual((s["new_windows"], s["new_bytes"], s["already_registered"]), (55, 2416, 1))
-        self.assertEqual(sorted(s["new_by_kind"].values()), [6, 10, 10, 29])
+        self.assertEqual((s["new_windows"], s["new_bytes"], s["already_registered"]), (110, 4848, 3))
+        self.assertEqual(sorted(s["new_by_kind"].values()), [10, 10, 13, 29, 48])
 
     def test_registry_pins_and_windows(self):
         reg = json.loads((ROOT / "research/data-windows.json").read_bytes())
@@ -33,13 +33,15 @@ class LibMultiMethodVtables115(unittest.TestCase):
             path = HERE / name
             self.assertEqual(reg["evidence_sha256"][path.relative_to(ROOT).as_posix()],
                              hashlib.sha256(path.read_bytes()).hexdigest())
-        probe = (HERE / "probe.o").read_bytes()
         for w in json.loads(self.shard)["data_windows"]:
-            src = probe[w["source"]["offset"]: w["source"]["offset"] + w["size"]]
+            obj = (ROOT / w["source"]["path"]).read_bytes()
+            src = obj[w["source"]["offset"]: w["source"]["offset"] + w["size"]]
             self.assertEqual(hashlib.sha256(src).hexdigest(), w["target_body_sha256"])
             self.assertIn(w["dependency"], ("rust-alloc", "rust-std"))
-            for r in json.loads((HERE / "records.json").read_text())["data"]:
-                pass
+
+    def test_each_target_vtable_credited_once(self):
+        addrs = [d["address"] for d in json.loads(self.records)["data"]]
+        self.assertEqual(len(addrs), len(set(addrs)))
 
     def test_every_slot_has_a_basis(self):
         for d in json.loads(self.records)["data"]:
