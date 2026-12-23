@@ -1,0 +1,51 @@
+{
+ "objects": "anyhow_http_probe-*.rcgu.o",
+ "vendor_root": "/home/ubuntu/hl/code_Mainnet/z_vendor/",
+ "remap": {
+  "anyhow-1.0.86": "anyhow",
+  "http-0.2.12": "http-0.2.12"
+ },
+ "targets": [
+  {
+   "start": "0x2a02530",
+   "size": 162,
+   "symbol": "construct",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "anyhow (1.0.86) anyhow::Error::construct::<http::Error> (ErrorVTable 0x6444c78, Backtrace captured by the caller) (0x2a02530)",
+   "context": "only caller From<http::Error> 0x2a02740 (call at 0x2a0275f); the vtable object_ref returns the dyn Error vtable 0x6444728 whose Debug/Display are http::Error 0x2e50480/0x2e505e0",
+   "call_sites": [
+    "0x2a0275f"
+   ]
+  },
+  {
+   "start": "0x2a02740",
+   "size": 45,
+   "symbol": "From",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "anyhow (1.0.86) <anyhow::Error as From<http::Error>>::from (0x2a02740)",
+   "context": "call sites 0x2ae9120 and 0x2cb4938 (unregistered callers); replaces FDE twin node115-fde-deptwin-2a02740 that was labelled as the secp256k1::Error conversion",
+   "call_sites": [
+    "0x2ae9120",
+    "0x2cb4938"
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "why": "probe crate at 256 codegen units",
+   "file": "Cargo.toml",
+   "old": "codegen-units = 2",
+   "new": "codegen-units = 256",
+   "min_lost": 1
+  },
+  {
+   "why": "company: no io::Error conversion",
+   "file": "src/main.rs",
+   "old": "    if let Err(e) = io(p) { errs.push(e); }\n",
+   "new": "",
+   "min_lost": 1
+  }
+ ]
+}

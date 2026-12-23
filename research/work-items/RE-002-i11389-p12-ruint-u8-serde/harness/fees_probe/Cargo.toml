@@ -1,0 +1,12 @@
+[package]
+name = "alloy_fees_probe"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+ruint = { version = "=1.20.1", features = ["std", "serde"] }
+serde_json = { workspace = true }
+alloy-serde = "=2.6.1"
+serde = { version = "1", features = ["derive"] }
