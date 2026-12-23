@@ -94,7 +94,8 @@ def write_targets(img):
     lines = ['vtable\tshim\tshim_window\tcall_mut\tcall_mut_window\tcomponent\tdependency\tshim_label\tcall_mut_label']
     for row in CLOSURE.read_text().splitlines()[1:]:
         col = row.split('\t')
-        if col[2] != 'open' or not col[3].startswith('vtable-shaped'):
+        ours = col[4].startswith('node115-fdc-once-vtable-')  # already registered by this packet
+        if not ours and (col[2] != 'open' or not col[3].startswith('vtable-shaped')):
             continue
         va = int(col[0], 16)
         a, b = starts.get(img.relative.get(va + 24)), starts.get(img.relative.get(va + 32))

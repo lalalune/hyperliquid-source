@@ -1,10 +1,10 @@
-# RE-001 #3906: 50 `dyn serde::de::Expected` vtables that foundation code references, compared with compiled ones
+# RE-001 #3906: 28 `dyn serde::de::Expected` vtables that foundation code references, compared with compiled ones
 
 - Component: `foundation` (issue #3906), data closure. Target: Linux x86-64 node #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data and never run. Addresses are ELF virtual addresses.
 - Claim status: observation for every byte, relocation and slot body compared below. Inference for the owner of each
-  vtable, taken from the code window that starts at its slot target. Registers 50 `.data.rel.ro` data windows
-  (1,600 bytes). No code window, denominator or gate change. Partial: the data closure stays open.
+  vtable, taken from the code window that starts at its slot target. Registers 28 `.data.rel.ro` data windows
+  (896 bytes). No code window, denominator or gate change. Partial: the data closure stays open.
 
 ## Method
 
@@ -26,43 +26,42 @@ word at offset 24), the only dynamic relocation in the extent is `R_X86_64_RELAT
 length and rip-relative fields as the rebuilt `Expected::fmt`, its bytes are equal outside those fields, and it loads the same
 text (length in `edx`). No node vtable pairs with two rebuilt ones.
 
-## Result: 50 vtables equal
+## Result: 28 vtables equal
 
-[offline.log](offline.log) lists every pair. All 50 slot bodies are 25 bytes, masked only at the string displacement
-(offsets 14..17). They point to 48 distinct slot functions. By text and owner:
+[offline.log](offline.log) lists every pair. All 28 slot bodies are 25 bytes, masked only at the string displacement
+(offsets 14..17). They point to 27 distinct slot functions. By text and owner:
 
 | Text | Owner (slot window) | Vtables |
 | --- | --- | ---: |
 | `Error` | action-wire (`rust-core`) | 1 |
 | `struct DepositVoteStats` | bridge | 2 |
 | `struct EvmUserState` | evm | 2 |
-| `struct GasAuction` | exchange | 2 |
+| `struct GasAuction` | exchange | 1 |
 | `struct LocusMisc` | exchange | 1 |
 | `struct UserTokenLegState` | exchange | 1 |
-| `struct UserTokenState` | exchange | 2 |
-| `struct AddCrossScaledVlm` | fees | 2 |
-| `struct ReferralState` | fees | 2 |
-| `struct ScaledAndRawVlm` | fees | 2 |
+| `struct UserTokenState` | exchange | 1 |
+| `struct AddCrossScaledVlm` | fees | 1 |
+| `struct ReferralState` | fees | 1 |
+| `struct ScaledAndRawVlm` | fees | 1 |
 | `Error` | foundation (`vendored-crates`) | 1 |
-| `a map or a sequence of tuples` | foundation (`vendored-crates`) | 3 |
-| `a nonzero u64` | foundation (`vendored-crates`) | 3 |
-| `a tuple of size 2` | foundation (`vendored-crates`) | 1 |
-| `field identifier` | foundation (`vendored-crates`) | 3 |
-| `struct ErrDurGuard` | node-runtime | 2 |
-| `struct Hardfork` | node-runtime | 2 |
-| `struct PriorityGasPaid` | node-runtime | 2 |
+| `struct ErrDurGuard` | node-runtime | 1 |
+| `struct Hardfork` | node-runtime | 1 |
+| `struct PriorityGasPaid` | node-runtime | 1 |
 | `struct ValidatorL1StreamTracker` | node-runtime | 1 |
 | `struct ScheduledCancel` | orderbook | 2 |
-| `struct TwapHeapKey` | orderbook | 2 |
-| `struct BackstopLiquidator` | risk | 1 |
-| `struct CumFunding` | risk | 2 |
-| `struct UserBalance` | risk | 2 |
+| `struct TwapHeapKey` | orderbook | 1 |
+| `struct CumFunding` | risk | 1 |
+| `struct UserBalance` | risk | 1 |
 | `struct UserState` | risk | 4 |
 | `struct UserStateSerde` | risk | 2 |
 
-39 of the 50 belong to other components: foundation generic code (map visitors, `L1Map` readers) is instantiated with their
-types, and the `Expected` vtable follows the visitor's owner. 11 go to `foundation` with the `vendored-crates` tag
+27 of the 28 belong to other components: foundation generic code (map visitors, `L1Map` readers) is instantiated with their
+types, and the `Expected` vtable follows the visitor's owner. 1 go to `foundation` with the `vendored-crates` tag
 that their slot windows carry. The window ids start `node115-fdc-expected-vtable-`.
+
+Revision 2026-12-23: 22 of the first 50 pairs (704 B) were dropped before landing because main registered the same
+extents first (`node115-vaults-relro-*` and `node115-serde-expected-*` windows). `vtables.py --write` skips any target
+that another data window overlaps, so those rows are no longer listed.
 
 ## What this does not show
 

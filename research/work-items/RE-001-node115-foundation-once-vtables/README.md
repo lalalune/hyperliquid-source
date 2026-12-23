@@ -30,7 +30,7 @@ Owners from the `call_mut` window: foundation 14 (all tagged `rust-std` by their
 
 ## Not covered
 
-The data closure keeps 11 vtable-shaped targets: two `serde_core::format::Buf` `fmt::Write` vtables (`0x6432770`,
+The data closure keeps 10 vtable-shaped targets: two `serde_core::format::Buf` `fmt::Write` vtables (`0x6432770`,
 `0x64a0cc0`), `0x64a17f0` (slot label names no trait), `0x63ffe60` (refused by
 [RE-001-node115-foundation-single-slot-vtables](../RE-001-node115-foundation-single-slot-vtables/README.md)), and
 targets whose slots lie in unregistered code.

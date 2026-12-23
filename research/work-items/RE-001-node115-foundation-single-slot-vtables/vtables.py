@@ -117,7 +117,8 @@ def write_targets(img):
     lines = ['vtable\tslot\tslot_window\tcomponent\tdependency\ttrait\tslot_label']
     for row in CLOSURE.read_text().splitlines()[1:]:
         col = row.split('\t')
-        if col[2] != 'open' or not col[3].startswith('vtable-shaped'):
+        ours = col[4].startswith('node115-fdc-single-slot-vtable-')  # already registered by this packet
+        if not ours and (col[2] != 'open' or not col[3].startswith('vtable-shaped')):
             continue
         va = int(col[0], 16)
         fn = img.relative.get(va + 24)
