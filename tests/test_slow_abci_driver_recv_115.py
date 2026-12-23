@@ -105,5 +105,22 @@ class SlowAbciDriverRecvSurrogateRender1715Test(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.render(bad)
 
+class GapSecondsExactTypeTests(unittest.TestCase):
+    def test_gap_seconds_exact_ints(self):
+        class LyingInt(int):
+            def __float__(self):
+                return 59.0
+        for args in ((True, 0), (0, True), (0.5, 0), ('1', 0),
+                     (LyingInt(1), 0), (0, LyingInt(0))):
+            with self.assertRaises(ValueError):
+                packet.gap_seconds(*args)
+        self.assertEqual(packet.gap_seconds(-1, 0), 0.0)
+        self.assertEqual(packet.gap_seconds(0, 250000000), 0.25)
+        self.assertEqual(packet.gap_seconds(59, 500000000), 59.5)
+        self.assertEqual(packet.gap_seconds(3600, 0), 60.0)
+        self.assertEqual(packet.gap_seconds(10 ** 400, 0), 60.0)
+        self.assertEqual(packet.gap_seconds(-(10 ** 400), 0), 0.0)
+
+
 if __name__ == '__main__':
     unittest.main()
