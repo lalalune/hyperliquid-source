@@ -8,6 +8,8 @@ template families using 513 strictly disjoint held-out template-twin witnesses
 Pre-promotion and post-promotion idempotence:
 - Looks up live spans in the registry. Eight retired partial matches use their
   archived compiler inputs and the same masked-source SHA-256 checks.
+- A row replaced by a later packet supplies its compiler input from the prior
+  candidate it keeps; the replacement is compared with the target in phase 2.
 - Masks the predicted relocation slots to `0x00000000` and checks `masked_source_sha256`
   before writing the witness-derived `disp32` values, guaranteeing 100% bit-identical
   rebuilds both before and after Wave 10 sharded registration.
@@ -36,6 +38,8 @@ SPECS_PATH = PACKET_DIR / "specs.json"
 
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 import byte_progress  # noqa: E402
+sys.path.insert(0, str(REPO_ROOT / "tests"))
+from replaced_rows import ReplacedRows  # noqa: E402
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -104,6 +108,7 @@ RETIRED_INPUTS = {
 
 def run_once(elf: bytes, text_va: int, text_off: int, specs: dict[str, object]) -> tuple[dict[str, object], bytes]:
     reg = byte_progress.load_registry(REPO_ROOT)
+    replaced_rows = ReplacedRows(REPO_ROOT, reg)
     reg_by_span: dict[tuple[int, int], dict[str, object]] = {}
     for w in reg.get("windows", []):
         s = int(w["start"], 16) if isinstance(w["start"], str) else int(w["start"])
@@ -170,11 +175,16 @@ def run_once(elf: bytes, text_va: int, text_off: int, specs: dict[str, object]) 
                 win = {"source": {"path": path, "offset": offset}}
             if win is None:
                 raise RuntimeError(f"Target span [0x{start:x}, 0x{end:x}) missing from live registry")
-            raw_src = bytearray(read_source_bytes(win, length))
-            # Zero out predicted slots for pre-/post-promotion idempotence & verify masked_source_sha256
-            for ro, _rt, _ra, _tva in resolved_slots:
-                raw_src[ro : ro + 4] = b"\x00\x00\x00\x00"
-            if sha256_bytes(bytes(raw_src)) != t["masked_source_sha256"]:
+            replacements = []
+            for row in replaced_rows.chain(win):
+                raw_src = bytearray(read_source_bytes(row, length))
+                # Zero out predicted slots for pre-/post-promotion idempotence & verify masked_source_sha256
+                for ro, _rt, _ra, _tva in resolved_slots:
+                    raw_src[ro : ro + 4] = b"\x00\x00\x00\x00"
+                if sha256_bytes(bytes(raw_src)) == t["masked_source_sha256"]:
+                    break
+                replacements.append(row)
+            else:
                 raise RuntimeError(f"Masked source SHA-256 mismatch for 0x{start:x} ({t['id']})")
             # Write witness-derived disp32 strictly without reading target .text
             placed_buf = bytearray(raw_src)
@@ -186,6 +196,7 @@ def run_once(elf: bytes, text_va: int, text_off: int, specs: dict[str, object]) 
                     "spec": t,
                     "resolved_slots": resolved_slots,
                     "placed_bytes": bytes(placed_buf),
+                    "replacements": replacements,
                 }
             )
 
@@ -215,6 +226,10 @@ def run_once(elf: bytes, text_va: int, text_off: int, specs: dict[str, object]) 
 
         toff = text_off + (start - text_va)
         target_bytes = elf[toff : toff + length]
+
+        # A row that replaced the pinned input must itself pass the registry comparison.
+        for replacement in row["replacements"]:
+            replaced_rows.compare(replacement)
 
         # Assert every placed relocation matches target bytes 100%
         for ro, _rt, _ra, tva in resolved_slots:
