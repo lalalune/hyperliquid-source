@@ -1,0 +1,119 @@
+$ python3 research/work-items/RE-001-i3912-evm-bytes-content-reader/verify.py --write
+RE-001-i3912-evm-bytes-content-reader a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean RUSTFLAGS='-Csymbol-mangling-version=v0 -Clink-arg=-Wl,--emit-relocs' cargo +1.95.0 build --release --offline --locked --quiet
+clean RUSTFLAGS='-Csymbol-mangling-version=v0 -Clink-arg=-Wl,--emit-relocs' cargo +1.95.0 build --release --offline --locked --quiet
+direct calls 0x3b54430: 8, 0x3b54b10: 8
+rejected opcode +0 - difference outside relocation fields at [0]
+rejected target +100 - difference outside relocation fields at [100]
+rejected target +3 - difference outside relocation fields at [3]
+rejected short - extent
+rejected body against the preceding function - difference outside relocation fields at [0, 1, 2, 3]
+rejected missing relocations - difference outside relocation fields at [51, 52, 53, 54]
+rejected wrong addend - relocation kind at +146
+0x3b54430 1760 B: 1587 raw equal, 1560/1560 outside 50 relocation fields equal
+   +51 type 2 .rodata+27408 -> 0x7adc8c (.rodata)
+   +146 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3efa7d0
+   +167 type 4 <alloc::vec::into_iter::IntoIter<serde_core::private::content::Content> as core::ops::drop::Drop>::drop -> 0x3d63760
+   +208 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3ee93f0
+   +231 type 9 _rjem_je_malloc -> GOT 0x64df480 -> 0x6355830
+   +258 type 9 memcpy -> GOT 0x64df508 -> import memcpy
+   +297 type 9 bytes::bytes::PROMOTABLE_EVEN_VTABLE -> GOT 0x64df8c0 -> 0x64040e8
+   +356 type 9 bytes::bytes::PROMOTABLE_EVEN_VTABLE -> GOT 0x64df8c0 -> 0x64040e8
+   +413 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3ee8850
+   +439 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3efaeb0
+   +462 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +544 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3eeaac0
+   +568 type 4 <alloc::vec::into_iter::IntoIter<(serde_core::private::content::Content, serde_core::private::content::Content)> as core -> 0x3d62070
+   +599 type 2 anon.d82cc621c8f990c191dc82bffc05a6ef.3.llvm.10382844337079421412 -> 0x6403fc0 (.data.rel.ro)
+   +615 type 9 _rjem_je_malloc -> GOT 0x64df480 -> 0x6355830
+   +661 type 2 bytes::bytes::SHARED_VTABLE -> 0x6404008 (.data.rel.ro)
+   +783 type 4 <alloc::vec::into_iter::IntoIter<serde_core::private::content::Content> as core::ops::drop::Drop>::drop -> 0x3d63760
+   +878 type 4 .text+2555920 -> 0x3b67620
+   +1040 type 9 bytes::bytes::PROMOTABLE_ODD_VTABLE -> GOT 0x64df8c8 -> 0x64040c0
+   +1106 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3efaeb0
+   +1169 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3ee83d0
+   +1184 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3eeb840
+   +1200 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3ee9c40
+   +1214 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3eeb230
+   +1226 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3eeb670
+   +1238 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3eea700
+   +1256 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3ee8190
+   +1274 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3ee9b40
+   +1292 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3ee9850
+   +1309 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3eea400
+   +1329 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3eea180
+   +1347 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3eea960
+   +1362 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3ee8910
+   +1383 type 9 alloc::alloc::handle_alloc_error -> GOT 0x64df490 -> 0x141e251
+   +1413 type 2 .data.rel.ro+25368 -> 0x6473b80 (.data.rel.ro)
+   +1434 type 4 <rmp_serde::decode::Error as serde_core::de::Error>::invalid_length -> 0x2f7fe90
+   +1538 type 9 alloc::raw_vec::handle_error -> GOT 0x64df498 -> 0x141e264
+   +1545 type 2 .data.rel.ro+25344 -> 0x6473b68 (.data.rel.ro)
+   +1551 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +1640 type 4 .text+78960 -> 0x3b65110
+   +1648 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+   +1670 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1678 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +1699 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1707 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +1720 type 4 <alloc::vec::into_iter::IntoIter<serde_core::private::content::Content> as core::ops::drop::Drop>::drop -> 0x3d63760
+   +1728 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+   +1742 type 4 core::ptr::drop_in_place::<bytes::bytes::Shared> -> 0x161bbf0
+   +1750 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +1756 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+0x3b54b10 1444 B: 1295 raw equal, 1284/1284 outside 40 relocation fields equal
+   +50 type 2 .rodata+27496 -> 0x7adce4 (.rodata)
+   +145 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3efa2d0
+   +243 type 4 <alloc::vec::into_iter::IntoIter<serde_core::private::content::Content> as core::ops::drop::Drop>::drop -> 0x3d63760
+   +280 type 2 .data.rel.ro+25368 -> 0x6473b80 (.data.rel.ro)
+   +296 type 4 <serde_json::error::Error as serde_core::de::Error>::invalid_length -> 0x45a8f80
+   +384 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3ee90d0
+   +407 type 9 _rjem_je_malloc -> GOT 0x64df480 -> 0x6355830
+   +434 type 9 memcpy -> GOT 0x64df508 -> import memcpy
+   +468 type 9 bytes::bytes::PROMOTABLE_EVEN_VTABLE -> GOT 0x64df8c0 -> 0x64040e8
+   +525 type 9 bytes::bytes::PROMOTABLE_EVEN_VTABLE -> GOT 0x64df8c0 -> 0x64040e8
+   +580 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3ee85d0
+   +606 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3efad70
+   +629 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +690 type 2 anon.0ea20d829cfe6913834a6e987b855a23.567.llvm.16891148305887934597 -> 0x647af20 (.data.rel.ro)
+   +709 type 9 <serde_json::error::Error as serde_core::de::Error>::invalid_type -> GOT 0x64e0900 -> 0x5c54bd0
+   +727 type 4 <alloc::vec::into_iter::IntoIter<(serde_core::private::content::Content, serde_core::private::content::Content)> as core -> 0x3d62070
+   +747 type 2 anon.d82cc621c8f990c191dc82bffc05a6ef.3.llvm.10382844337079421412 -> 0x6403fc0 (.data.rel.ro)
+   +769 type 9 _rjem_je_malloc -> GOT 0x64df480 -> 0x6355830
+   +810 type 2 bytes::bytes::SHARED_VTABLE -> 0x6404008 (.data.rel.ro)
+   +863 type 4 <alloc::vec::into_iter::IntoIter<serde_core::private::content::Content> as core::ops::drop::Drop>::drop -> 0x3d63760
+   +885 type 9 bytes::bytes::PROMOTABLE_ODD_VTABLE -> GOT 0x64df8c8 -> 0x64040c0
+   +950 type 9 bytes::bytes::PROMOTABLE_ODD_VTABLE -> GOT 0x64df8c8 -> 0x64040c0
+   +1006 type 4 <<deps_requests::types::HexData as serde_core::de::Deserialize>::deserialize::DataVisitor as serde_core::de::Visitor>::v -> 0x3efad70
+   +1181 type 2 anon.0ea20d829cfe6913834a6e987b855a23.567.llvm.16891148305887934597 -> 0x647af20 (.data.rel.ro)
+   +1197 type 9 <serde_json::error::Error as serde_core::de::Error>::invalid_type -> GOT 0x64e0900 -> 0x5c54bd0
+   +1240 type 9 alloc::alloc::handle_alloc_error -> GOT 0x64df490 -> 0x141e251
+   +1256 type 9 alloc::raw_vec::handle_error -> GOT 0x64df498 -> 0x141e264
+   +1263 type 2 .data.rel.ro+25344 -> 0x6473b68 (.data.rel.ro)
+   +1269 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +1324 type 4 .text+78960 -> 0x3b65110
+   +1332 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+   +1354 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1362 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +1383 type 9 _rjem_je_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1391 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +1404 type 4 <alloc::vec::into_iter::IntoIter<serde_core::private::content::Content> as core::ops::drop::Drop>::drop -> 0x3d63760
+   +1412 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+   +1426 type 4 core::ptr::drop_in_place::<bytes::bytes::Shared> -> 0x161bbf0
+   +1434 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +1440 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+ok 2 windows 3204 bytes
+
+$ codegen-units sweep of RE-002-node115-deps-wave-requests built in place with --features shared (sizes of the two EvmBytes visit_newtype_struct instances; scratch, script TMPDIR/t/dsw.sh)
+N=2 1548 1972
+N=4 1444 1760
+N=5 1444 1760
+N=6 1760 1444
+N=12 1444 1760
+N=16 1444 1760
+N=24 1760 1444
+N=32 1444 1760
+$ same probe, u8s build (codegen-units 8, shared): rmp instance 1737 B, instruction diff vs 0x3b54430: default visit_u8/u16/u32/f32 forwarders inlined
+
+$ overlaps.py
+174257 windows 0 overlaps
