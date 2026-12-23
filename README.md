@@ -76,7 +76,7 @@ masking linked addresses. Another 4.8 MB is not yet assigned to a module or a ma
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **84%** | 702 of 741 | 833 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **84%** | 683 of 708 | 1,137 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **83%** | 594 of 631 | 1,216 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **80%** | 2,374 of 2,443 | 1,309 KB |
+| [Block execution and state](docs/COMPONENTS.md#abci) | **80%** | 2,374 of 2,441 | 1,307 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **80%** | 232 of 245 | 156 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **78%** | 922 of 1,001 | 851 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **77%** | 1,562 of 1,689 | 2,520 KB |
@@ -85,7 +85,7 @@ masking linked addresses. Another 4.8 MB is not yet assigned to a module or a ma
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **66%** | 169 of 186 | 290 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **57%** | 1,111 of 1,378 | 3,045 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **50%** | 715 of 782 | 633 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **37%** | 749 of 940 | 1,264 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **38%** | 759 of 950 | 1,287 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.

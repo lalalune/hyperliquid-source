@@ -13,7 +13,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 95,495 | 126 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 124,304 | 232 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 315,282 | 715 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 472,608 | 751 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 495,403 | 761 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,049,122 | 2,374 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,630,153 | 4,575 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 701,211 | 702 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **71/92**.
 
-**400 active Rust implementation areas · 399 top-level Cargo manifests · 15174 #115 research work items.**
+**400 active Rust implementation areas · 399 top-level Cargo manifests · 15176 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 75,122,877/83,719,936 | 89.73117% |
-| Target .text bytes raw-equal | 71,880,497/83,719,936 | 85.85828% |
-| Target .text bytes relocation-qualified | 75,050,256/83,719,936 | 89.64443% |
+| Target .text bytes compared | 75,158,529/83,719,936 | 89.77375% |
+| Target .text bytes raw-equal | 71,913,319/83,719,936 | 85.89748% |
+| Target .text bytes relocation-qualified | 75,085,908/83,719,936 | 89.68701% |
 | Non-.text file-backed bytes compared | 12,380,459/22,176,096 | 55.82795% |
 | Non-.text file-backed bytes raw-equal | 12,380,459/22,176,096 | 55.82795% |
-| Whole-ELF bytes compared | 87,503,336/105,896,032 | 82.63136% |
-| Whole-ELF bytes raw-equal | 84,260,956/105,896,032 | 79.56951% |
-| First-party .text bytes compared | 22,711,256/83,719,936 | 27.12766% |
-| Indexed unwind starts with a comparison window at the same address | 132,263/135,313 | 97.74597% |
+| Whole-ELF bytes compared | 87,538,988/105,896,032 | 82.66503% |
+| Whole-ELF bytes raw-equal | 84,293,778/105,896,032 | 79.60051% |
+| First-party .text bytes compared | 22,734,051/83,719,936 | 27.15488% |
+| Indexed unwind starts with a comparison window at the same address | 132,284/135,313 | 97.76149% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 400/400 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,046/15,174 | 99.16% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 15,048/15,176 | 99.16% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,579,947/7,820,755 (96.92%) | 10,043/20,987 (47.85%) | 20,987/20,987 (100.00%) |
 | node115 | rust-std | 511,321/531,617 (96.18%) | 567/1,256 (45.14%) | 1,256/1,256 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 28,115,978/29,616,314 (94.93%) | 36,907/61,756 (59.76%) | 61,735/61,756 (99.97%) |
+| node115 | vendored-crates | 28,127,981/29,629,171 (94.93%) | 36,907/61,767 (59.75%) | 61,746/61,767 (99.97%) |
 
 ### Unmatched candidates with different extents
 
@@ -186,11 +186,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 75,122,877/83,719,936 bytes (89.73117%). Raw-equal positions: 71,880,497/83,719,936 (85.85828%). Whole ELF reproduced: no.
+Compared .text: 75,158,529/83,719,936 bytes (89.77375%). Raw-equal positions: 71,913,319/83,719,936 (85.89748%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 12,380,459/22,176,096 bytes (55.82795%). Raw-equal positions: 12,380,459/22,176,096 (55.82795%).
 
-Of 135,313 node #115 unwind-index entries, 132,263 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 132,284 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -127259,6 +127259,27 @@ Of 135,313 node #115 unwind-index entries, 132,263 start at the address of a com
 | [<json_records::records::UserEvmState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut a (0x55fdc10)](../research/work-items/RE-002-node115-json-record-writers/records.json) | `0x55fdc10..0x55fe055` | Independent Rust 1.95.0 probe | 1,011/1,093 (92.50%) |
 | [<json_records::records::StateCounts as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut al (0x55fe4c0)](../research/work-items/RE-002-node115-json-record-writers/records.json) | `0x55fe4c0..0x55fea8d` | Independent Rust 1.95.0 probe | 1,355/1,485 (91.25%) |
 | [<json_records::records::LendPool as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc (0x5a0a6a0)](../research/work-items/RE-002-node115-json-record-writers/records.json) | `0x5a0a6a0..0x5a0a923` | Independent Rust 1.95.0 probe | 585/643 (90.98%) |
+| [<rayon_core::job::StackJob<rayon_core::latch::SpinLatch, rayon_core::join::join_context::call_b<core::result::Result<(), (0x54456c0)](../research/work-items/RE-002-node115-timeout-verify-jobs/records.json) | `0x54456c0..0x5445858` | Independent Rust 1.95.0 probe | 364/408 (89.22%) |
+| [<rayon_core::job::StackJob<rayon_core::latch::SpinLatch, rayon_core::join::join_context::call_b<core::result::Result<(), (0x54468a0)](../research/work-items/RE-002-node115-timeout-verify-jobs/records.json) | `0x54468a0..0x5446a40` | Independent Rust 1.95.0 probe | 372/416 (89.42%) |
+| [<rayon_core::job::StackJob<rayon_core::latch::SpinLatch, rayon_core::join::join_context::call_b<core::result::Result<(), (0x5447ff0)](../research/work-items/RE-002-node115-timeout-verify-jobs/records.json) | `0x5447ff0..0x54481a8` | Independent Rust 1.95.0 probe | 397/440 (90.23%) |
+| [rayon_core::join::join_context::<rayon_core::join::join::call<core::result::Result<(), node115_timeout_verify_jobs::Faul (0x544b280)](../research/work-items/RE-002-node115-timeout-verify-jobs/records.json) | `0x544b280..0x544b8ba` | Independent Rust 1.95.0 probe | 1,466/1,594 (91.97%) |
+| [rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::slice::IterProducer<([u6 (0x54517c0)](../research/work-items/RE-002-node115-timeout-verify-jobs/records.json) | `0x54517c0..0x5451de9` | Independent Rust 1.95.0 probe | 1,459/1,577 (92.52%) |
+| [rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::vec::DrainProducer<(&[u6 (0x54532c0)](../research/work-items/RE-002-node115-timeout-verify-jobs/records.json) | `0x54532c0..0x5453847` | Independent Rust 1.95.0 probe | 1,302/1,415 (92.01%) |
+| [rayon_core::join::join_context::<rayon_core::join::join::call<core::result::Result<(), node115_timeout_verify_jobs::Faul (0x59defb0)](../research/work-items/RE-002-node115-timeout-verify-jobs/records.json) | `0x59defb0..0x59df570` | Independent Rust 1.95.0 probe | 1,364/1,472 (92.66%) |
+| [rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::slice::IterProducer<([u6 (0x59e4d50)](../research/work-items/RE-002-node115-timeout-verify-jobs/records.json) | `0x59e4d50..0x59e52c4` | Independent Rust 1.95.0 probe | 1,298/1,396 (92.98%) |
+| [rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::vec::DrainProducer<(&[u6 (0x59e6a90)](../research/work-items/RE-002-node115-timeout-verify-jobs/records.json) | `0x59e6a90..0x59e7004` | Independent Rust 1.95.0 probe | 1,298/1,396 (92.98%) |
+| [rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<([u64; 3], [u64; 10])>, rayon::iter (0x5b37b70)](../research/work-items/RE-002-node115-timeout-verify-jobs/records.json) | `0x5b37b70..0x5b38114` | Independent Rust 1.95.0 probe | 1,414/1,444 (97.92%) |
+| [rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::vec::DrainProducer<(&[u64; 3], &[u64; 10])>, rayon::ite (0x5b3bd10)](../research/work-items/RE-002-node115-timeout-verify-jobs/records.json) | `0x5b3bd10..0x5b3c223` | Independent Rust 1.95.0 probe | 1,269/1,299 (97.69%) |
+| [<serde_json::map::Map<alloc::string::String, serde_json::value::Value> as serde_core::de::Deserializer>::deserialize_any (0x1578650)](../research/work-items/RE-008-node115-artifact-map-readers/records.json) | `0x1578650..0x1578db6` | Independent Rust 1.95.0 probe | 1,727/1,894 (91.18%) |
+| [<serde_json::map::Map<alloc::string::String, serde_json::value::Value> as serde_core::de::Deserializer>::deserialize_any (0x1578dc0)](../research/work-items/RE-008-node115-artifact-map-readers/records.json) | `0x1578dc0..0x157931b` | Independent Rust 1.95.0 probe | 1,253/1,371 (91.39%) |
+| [<serde_json::map::Map<alloc::string::String, serde_json::value::Value> as serde_core::de::Deserializer>::deserialize_any (0x15794e0)](../research/work-items/RE-008-node115-artifact-map-readers/records.json) | `0x15794e0..0x1579f08` | Independent Rust 1.95.0 probe | 2,382/2,600 (91.62%) |
+| [<serde_json::map::Map<alloc::string::String, serde_json::value::Value> as serde_core::de::Deserializer>::deserialize_any (0x157a6a0)](../research/work-items/RE-008-node115-artifact-map-readers/records.json) | `0x157a6a0..0x157af2e` | Independent Rust 1.95.0 probe | 2,005/2,190 (91.55%) |
+| [<serde_json::map::Map<alloc::string::String, serde_json::value::Value> as serde_core::de::Deserializer>::deserialize_any (0x4e26290)](../research/work-items/RE-008-node115-artifact-map-readers/records.json) | `0x4e26290..0x4e26cb8` | Independent Rust 1.95.0 probe | 2,384/2,600 (91.69%) |
+| [<serde_json::map::Map<alloc::string::String, serde_json::value::Value> as serde_core::de::Deserializer>::deserialize_any (0x4e26cc0)](../research/work-items/RE-008-node115-artifact-map-readers/records.json) | `0x4e26cc0..0x4e27555` | Independent Rust 1.95.0 probe | 1,996/2,197 (90.85%) |
+| [<serde_json::map::Map<alloc::string::String, serde_json::value::Value> as serde_core::de::Deserializer>::deserialize_any (0x4e27560)](../research/work-items/RE-008-node115-artifact-map-readers/records.json) | `0x4e27560..0x4e284b4` | Independent Rust 1.95.0 probe | 3,573/3,924 (91.06%) |
+| [<serde_json::map::Map<alloc::string::String, serde_json::value::Value> as serde_core::de::Deserializer>::deserialize_any (0x4e28680)](../research/work-items/RE-008-node115-artifact-map-readers/records.json) | `0x4e28680..0x4e28bdb` | Independent Rust 1.95.0 probe | 1,255/1,371 (91.54%) |
+| [<serde_json::map::Map<alloc::string::String, serde_json::value::Value> as serde_core::de::Deserializer>::deserialize_any (0x4e28be0)](../research/work-items/RE-008-node115-artifact-map-readers/records.json) | `0x4e28be0..0x4e296a2` | Independent Rust 1.95.0 probe | 2,514/2,754 (91.29%) |
+| [<serde_json::map::Map<alloc::string::String, serde_json::value::Value> as serde_core::de::Deserializer>::deserialize_any (0x4e296b0)](../research/work-items/RE-008-node115-artifact-map-readers/records.json) | `0x4e296b0..0x4e29e16` | Independent Rust 1.95.0 probe | 1,730/1,894 (91.34%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
