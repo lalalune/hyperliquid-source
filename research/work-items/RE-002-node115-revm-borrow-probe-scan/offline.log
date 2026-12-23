@@ -54,3 +54,9 @@ $ python3 census.py --operands
   +0x3cd _ZN4core3ptr181drop_in_place$LT$revm_context..context..Context$LT$revm_context..block..Blo | 0x4f31150 function of 309 B
   +0x3d5 _Unwind_Resume | 0x63f0a50 .plt b'\xff%"\xd7\x0f\x00h\x01\x00\x00\x00\xe9\xd0\xff\xff\xff\xff%\x1a\xd7\x0f\x00h\x02'
   +0x3db _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup | 0x64df4c0 .got -> 0x1680cab
+
+== 2026-12-23: 0x2972200 removed (registered first by RE-002-i11389-revm-rand on main); bodies.bin, windows.json, specs.json rewritten without it
+$ python3 research/work-items/RE-002-node115-revm-borrow-probe-scan/census.py --verify
+0x4f00a90   415 B raw-equal   382 relocations   9 assets [vendored-crates]: REVM 41.0.0 revm-context Context::with_db (borrowed-database probe instance)
+0x4f00f10   991 B raw-equal   879 relocations  29 assets [vendored-crates]: REVM 41.0.0 revm-handler MainBuilder::build_mainnet for Context (borrowed-database probe instance)
+functions 2, bytes 1406, raw-equal 1261, differences outside relocation fields 0

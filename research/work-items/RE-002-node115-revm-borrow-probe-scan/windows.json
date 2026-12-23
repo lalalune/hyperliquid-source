@@ -2,34 +2,8 @@
  "schema_version": 1,
  "work_item": "RE-002-node115-revm-borrow-probe-scan",
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "bodies_sha256": "b9c670b079eb34749a11c8826a8dc04dce90d61fe0982ce1670a3b55161b32c7",
+ "bodies_sha256": "f5f523bf148bee4448cbcd2cda2eb360915436f9f077c41bb4c3235c38039d8b",
  "windows": [
-  {
-   "id": "node115-revm-borrow-probe-2972200",
-   "label": "REVM 41.0.0 revm-context JournalInner::eip7708_emit_burn_remaining_balance_logs (borrowed-database probe instance) (0x2972200)",
-   "component": "evm",
-   "target": "node115",
-   "start": 43459072,
-   "end": 43459470,
-   "target_body_sha256": "fffc4224b6087497e30016b34a71af45f6e244251effa427b578ae27ed65c33b",
-   "source": {
-    "path": "research/work-items/RE-002-node115-revm-borrow-probe-scan/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "body_sha256": "4d77242ed2d221308be50686be8e5f1410906f31356ca2430a443273cf3d5359"
-   },
-   "source_kind": "independent Rust rebuild",
-   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
-   "evidence": "research/work-items/RE-002-node115-revm-borrow-probe-scan/windows.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-node115-revm-borrow-probe-scan/windows.json",
-    "pointer": [
-     "relocations",
-     0
-    ]
-   },
-   "dependency": "vendored-crates"
-  },
   {
    "id": "node115-revm-borrow-probe-4f00a90",
    "label": "REVM 41.0.0 revm-context Context::with_db (borrowed-database probe instance) (0x4f00a90)",
@@ -41,7 +15,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-revm-borrow-probe-scan/bodies.bin",
     "encoding": "binary",
-    "offset": 398,
+    "offset": 0,
     "body_sha256": "bdc298669996adc05b45484c53d11a2cfaff1028470a8d8993a8ad7b57a23150"
    },
    "source_kind": "independent Rust rebuild",
@@ -67,7 +41,7 @@
    "source": {
     "path": "research/work-items/RE-002-node115-revm-borrow-probe-scan/bodies.bin",
     "encoding": "binary",
-    "offset": 813,
+    "offset": 415,
     "body_sha256": "ab1e0044cb36d6258899803cf917377aa573749d47a8ea74c9a3ac598f9be979"
    },
    "source_kind": "independent Rust rebuild",
@@ -84,57 +58,6 @@
   }
  ],
  "relocations": [
-  [
-   {
-    "offset": 109,
-    "kind": 4,
-    "addend": -4,
-    "width": 4,
-    "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hfdbd844245aad558E"
-   },
-   {
-    "offset": 238,
-    "kind": 4,
-    "addend": -4,
-    "width": 4,
-    "symbol": ".text._ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$16eip7708_burn_log17hd05dcbcac33c4d4eE"
-   },
-   {
-    "offset": 269,
-    "kind": 9,
-    "addend": -4,
-    "width": 4,
-    "symbol": "_rjem_sdallocx"
-   },
-   {
-    "offset": 314,
-    "kind": 4,
-    "addend": -4,
-    "width": 4,
-    "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hda036753ae53ed98E"
-   },
-   {
-    "offset": 344,
-    "kind": 9,
-    "addend": -4,
-    "width": 4,
-    "symbol": "_ZN4core5slice4sort6stable14driftsort_main17hdc7010432ddc8dc3E"
-   },
-   {
-    "offset": 386,
-    "kind": 9,
-    "addend": -4,
-    "width": 4,
-    "symbol": "_rjem_sdallocx"
-   },
-   {
-    "offset": 394,
-    "kind": 4,
-    "addend": -4,
-    "width": 4,
-    "symbol": "_Unwind_Resume"
-   }
-  ],
   [
    {
     "offset": 29,

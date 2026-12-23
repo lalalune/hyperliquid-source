@@ -1,4 +1,4 @@
-"""Controls for the REVM 41.0.0 borrowed-database probe windows (node 115 0x2972200, 0x4f00a90, 0x4f00f10; issue 11389)."""
+"""Controls for the REVM 41.0.0 borrowed-database probe windows (node 115 0x4f00a90, 0x4f00f10; issue 11389)."""
 import copy
 import json
 from pathlib import Path
@@ -23,12 +23,12 @@ class RevmBorrowProbeTests(unittest.TestCase):
             self.m["verify"](doc, self.blob if blob is None else blob, quiet=True)
 
     def test_comparison(self):
-        self.assertEqual(self.m["verify"](self.doc, self.blob, quiet=True), (3, 1804, 1631))
+        self.assertEqual(self.m["verify"](self.doc, self.blob, quiet=True), (2, 1406, 1261))
 
     def test_tampering_is_rejected(self):
         self.rejects(lambda d: d["relocations"][0].pop(3))
         self.rejects(lambda d: d["windows"][1].update(component="foundation"))
-        self.rejects(lambda d: d["windows"][2].update(end=d["windows"][2]["end"] + 1))
+        self.rejects(lambda d: d["windows"][1].update(end=d["windows"][1]["end"] + 1))
         flipped = bytearray(self.blob)
         flipped[0x20] ^= 1
         self.rejects(lambda d: None, bytes(flipped))
@@ -37,8 +37,7 @@ class RevmBorrowProbeTests(unittest.TestCase):
         shard = json.loads((ROOT / "research/byte-windows/dep-revm-borrow-probe.json").read_bytes())
         self.assertEqual(shard["windows"], self.doc["windows"])
         self.assertEqual([(w["start"], w["component"], w.get("dependency")) for w in shard["windows"]],
-                         [(0x2972200, "evm", "vendored-crates"), (0x4F00A90, "assets", "vendored-crates"),
-                          (0x4F00F10, "assets", "vendored-crates")])
+                         [(0x4F00A90, "assets", "vendored-crates"), (0x4F00F10, "assets", "vendored-crates")])
 
 
 if __name__ == "__main__":
