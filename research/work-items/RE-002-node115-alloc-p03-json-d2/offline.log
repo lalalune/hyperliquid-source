@@ -1,0 +1,23 @@
+builds: bash research/work-items/RE-002-node115-alloc-p03-json-d2/build.sh BUILD ; bash research/work-items/RE-002-node115-alloc-p03-json-d2/build.sh BUILD2   (two clean --offline --locked builds, 16 codegen units)
+write: python3 research/work-items/RE-010-alt-trading-state-json-decoders/census.py --packet research/work-items/RE-002-node115-alloc-p03-json-d2 --write BUILD/objects  ->  (foundation, rust-alloc) 1 731; windows 1 bytes 731 already registered 46872
+
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ (cd BUILD/objects; sha256sum *alt_state_decode* | sha256sum)
+a43e28344ac867abc814bb34a9a97d7b2425cc41d5926bf922e06a6abe305dd9  -
+
+$ (cd BUILD2/objects; sha256sum *alt_state_decode* | sha256sum)
+a43e28344ac867abc814bb34a9a97d7b2425cc41d5926bf922e06a6abe305dd9  -
+
+$ python3 research/work-items/RE-010-alt-trading-state-json-decoders/census.py --packet research/work-items/RE-002-node115-alloc-p03-json-d2 --verify --rebuild BUILD/objects
+verified 1 windows 731 bytes 707 raw-equal
+
+$ python3 research/work-items/RE-010-alt-trading-state-json-decoders/census.py --packet research/work-items/RE-002-node115-alloc-p03-json-d2 --verify --rebuild BUILD2/objects
+verified 1 windows 731 bytes 707 raw-equal
+
+$ overlaps.py
+
