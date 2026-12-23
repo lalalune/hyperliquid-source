@@ -67,3 +67,11 @@ produced 21-byte methods. ThinLTO produced 25 and a fresh build reproduced
 all three output files. make doctor passed. make verify initially reported
 tools/elf_index.py at bf0aa9064, then passed after main advanced to fb70a31a1
 before packet staging. No shared fixes made.
+
+## Owner update (2026-12-23, risk lead)
+
+The 25 Expected vtables of `OutcomeSideSpec`, `OutcomeSpec`, `OutcomeTracker`, `SettledOutcomeHistory` and
+`SettledOutcomeSpec` (five each) are registered under `exchange`: the reviewed RE-001 `type-owners.tsv` gives those
+types to exchange, and their serializers and visitors moved there earlier. `replay.py` takes the component from
+`EXCHANGE_TYPES`; ids, bytes and relocations are unchanged. The replay output is in
+[RE-007-i3916-risk-table-owners/offline.log](../RE-007-i3916-risk-table-owners/offline.log).
