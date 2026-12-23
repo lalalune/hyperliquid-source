@@ -7,6 +7,7 @@ import argparse
 import csv
 import hashlib
 import json
+import mmap
 from pathlib import Path
 import struct
 import sys
@@ -507,8 +508,9 @@ def mapping(secs, va, size):
 
 
 def read_va(data, secs, va, size):
-    _require_fields('mapping')
-    if type(data) not in (bytes, bytearray):
+    _require_fields('mapping', 'mmap')
+    # The corruption controls damage a copy-on-write map of the target.
+    if type(data) not in (bytes, bytearray, mmap.mmap):
         raise ValueError('invalid input bytes')
     _, off = mapping(secs, va, size)
     out = data[off:off + size]
@@ -637,8 +639,8 @@ def edges_table(data, secs):
 
 
 def selected_relocations(data, secs):
-    _require_fields('LOCATIONS', 'RELOCATIONS', 'struct', 'unique_section')
-    if type(data) not in (bytes, bytearray):
+    _require_fields('LOCATIONS', 'RELOCATIONS', 'mmap', 'struct', 'unique_section')
+    if type(data) not in (bytes, bytearray, mmap.mmap):
         raise ValueError('invalid input bytes')
     sec = unique_section(secs, '.rela.dyn')
     if sec['size'] % 24 or sec['offset'] + sec['size'] > len(data):
