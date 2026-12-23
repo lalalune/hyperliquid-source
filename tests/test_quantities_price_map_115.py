@@ -255,5 +255,40 @@ class ImageOffsetGuard(unittest.TestCase):
                 img.offset(va)
 
 
+
+class Surrogate1645Test(unittest.TestCase):
+    def test_refuses_malformed_input_1645(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(tool.EvidenceError, "build"):
+            tool.build(pathlib.Path('\ud800'), (1,), 1)
+        with self.assertRaisesRegex(tool.EvidenceError, "build"):
+            tool.build(pathlib.Path(''), (1,), 1)
+        with self.assertRaisesRegex(tool.EvidenceError, "build"):
+            tool.build(pathlib.Path('unused'), ('\ud800',), 1)
+        with self.assertRaisesRegex(tool.EvidenceError, "build"):
+            tool.build(pathlib.Path('unused'), (True,), 1)
+        with self.assertRaisesRegex(tool.EvidenceError, "build"):
+            tool.build(pathlib.Path('unused'), (-1,), 1)
+        with self.assertRaisesRegex(tool.EvidenceError, "build"):
+            tool.build(pathlib.Path('unused'), '\ud800', 1)
+        with self.assertRaisesRegex(tool.EvidenceError, "build"):
+            tool.build(pathlib.Path('unused'), (1,), '\ud800')
+        with self.assertRaisesRegex(tool.EvidenceError, "build"):
+            tool.build(pathlib.Path('unused'), (1,), True)
+        with self.assertRaisesRegex(tool.EvidenceError, "build"):
+            tool.build(pathlib.Path('unused'), (1,), 0)
+        with self.assertRaisesRegex(tool.EvidenceError, "main"):
+            tool.main(['\ud800'])
+        with self.assertRaisesRegex(tool.EvidenceError, "main"):
+            tool.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(tool.EvidenceError, "main"):
+            tool.main(['--out', ''])
+        with self.assertRaisesRegex(tool.EvidenceError, "main"):
+            tool.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            tool.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()
