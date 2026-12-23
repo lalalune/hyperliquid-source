@@ -33,9 +33,9 @@ class AssetsSpotQuoteLookupTest(unittest.TestCase):
 
     def test_verifier_passes(self):
         n, total, raw = self.census.verify(quiet=True)
-        self.assertEqual(n, 2)
-        self.assertEqual(total, 786)
-        self.assertEqual(raw, 747)
+        self.assertEqual(n, 3)
+        self.assertEqual(total, 1038)
+        self.assertEqual(raw, 971)
         self.assertEqual(n, self.doc['summary']['windows'])
         self.assertEqual(total, self.doc['summary']['bytes'])
         self.assertEqual(raw, self.doc['summary']['raw_equal_bytes'])
@@ -93,7 +93,8 @@ class AssetsSpotQuoteLookupTest(unittest.TestCase):
 
     def test_extent_and_relocations(self):
         got = [(w['start'], w['end'], len(r)) for w, r in zip(self.doc['windows'], self.doc['relocations'])]
-        self.assertEqual(got, [(0x420e860, 0x420ea91, 7), (0x420eaa0, 0x420eb81, 3)])
+        self.assertEqual(got, [(0x420e760, 0x420e85c, 7), (0x420e860, 0x420ea91, 7),
+                               (0x420eaa0, 0x420eb81, 3)])
 
     def test_shifted_fde_bounds_fail(self):
         doc = json.loads(json.dumps(self.doc))
