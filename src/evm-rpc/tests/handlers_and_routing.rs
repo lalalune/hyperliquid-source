@@ -470,6 +470,11 @@ fn system_transaction_objects() {
         second.hash = [0xd2; 32];
         block.system_transactions.push(second);
         block.system_transactions.reverse();
+        // The second #115 system row has its own fee inputs and no block base fee.
+        block.system_transactions[1].dynamic_fee = Some(evm_rpc::DynamicFee {
+            max_fee_per_gas: (1 << 64) + 7,
+            max_priority_fee_per_gas: (1 << 64) + 1,
+        });
         let body = format!(
             r#"{{"jsonrpc":"2.0","id":4,"method":"eth_getSystemTxsByBlock{kind}","params":["{selector}"]}}"#
         );
@@ -478,6 +483,15 @@ fn system_transaction_objects() {
         let value = parse_json(&reply).unwrap();
         let rows = value.get_field("result").unwrap().as_array().unwrap();
         assert_eq!(rows.len(), 2);
+        assert!(rows[0].get_field("maxFeePerGas").is_none());
+        assert!(rows[0].get_field("maxPriorityFeePerGas").is_none());
+        for (key, expected) in [
+            ("maxFeePerGas", "0x10000000000000007"),
+            ("maxPriorityFeePerGas", "0x10000000000000001"),
+            ("gasPrice", "0x10000000000000007"),
+        ] {
+            assert_eq!(rows[1].get_field(key).and_then(|v| v.as_str()), Some(expected));
+        }
         for (row, byte, index) in [(&rows[0], "d2", "0x0"), (&rows[1], "d1", "0x1")] {
             let hash = format!("0x{}", byte.repeat(32));
             for (name, expected) in [
@@ -670,4 +684,112 @@ fn receipt_field_order_both_methods() {
             .collect::<Vec<_>>()
     });
     assert_eq!(orders, [expected, expected]);
+}
+
+#[test]
+fn transaction_fee_fields_follow_the_stored_envelope() {
+    use evm_rpc::{parse_json, DynamicFee, JsonVal};
+
+    // #115 0x29898ed, 0x2989d35 and 0x2989680 write both caps, even zero.
+    // 0x2961ff4 and 0x298a1bd put gasPrice between nonce and gas instead.
+    let block = format!("0x{}", "b1".repeat(32));
+    let hash = format!("0x{}", "c1".repeat(32));
+    // The ordinary base is 0xbebc200. Include a cap below it (the receipt
+    // price differs), a binding cap, zero priority and upper-limb carries.
+    let cases = [
+        (0, 0, "0x0", "0x0", "0xbebc200"),
+        (200_000_003, 9, "0xbebc203", "0x9", "0xbebc203"),
+        (1 << 64, 0, "0x10000000000000000", "0x0", "0xbebc200"),
+        (u128::MAX, (1 << 64) + 10, "0xffffffffffffffffffffffffffffffff",
+            "0x1000000000000000a", "0x1000000000bebc20a"),
+        (u128::MAX, u128::MAX, "0xffffffffffffffffffffffffffffffff",
+            "0xffffffffffffffffffffffffffffffff", "0xffffffffffffffffffffffffffffffff"),
+    ];
+    for caps in cases.into_iter().map(Some).chain([None]) {
+        for (method, params) in [
+            ("eth_getTransactionByHash", format!(r#""{hash}""#)),
+            ("eth_getTransactionByBlockNumberAndIndex", r#""0x1","0x0""#.into()),
+            ("eth_getTransactionByBlockHashAndIndex", format!(r#""{block}","0x0""#)),
+            ("eth_getBlockByNumber", r#""0x1",true"#.into()),
+            ("eth_getBlockByHash", format!(r#""{block}",true"#)),
+            ("eth_getSystemTxsByBlockNumber", r#""0x1""#.into()),
+            ("eth_getSystemTxsByBlockHash", format!(r#""{block}""#)),
+            ("eth_getBlockByNumber", r#""0x1",false"#.into()),
+            ("eth_getBlockByHash", format!(r#""{block}",false"#)),
+        ] {
+            let mut server = seeded_server();
+            let backend = &mut server.backend;
+            let fee = caps.map(|(max_fee_per_gas, max_priority_fee_per_gas, _, _, _)| DynamicFee {
+                max_fee_per_gas,
+                max_priority_fee_per_gas,
+            });
+            backend.transactions.get_mut(&[0xc1; 32]).unwrap().dynamic_fee = fee;
+            backend.blocks_by_number.get_mut(&1).unwrap().system_transactions[0].dynamic_fee = fee;
+            let body = format!(
+                r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":[{params}]}}"#
+            );
+            let (status, reply) = server.handle_http_body(body.as_bytes());
+            assert_eq!(status, 200);
+            let value = parse_json(&reply).unwrap();
+            let result = value.get_field("result").unwrap();
+            let tx = match result {
+                JsonVal::Array(rows) => &rows[0],
+                _ => match result.get_field("transactions") {
+                    Some(rows) => &rows.as_array().unwrap()[0],
+                    None => result,
+                },
+            };
+            if params.ends_with(",false") {
+                assert_eq!(tx.as_str(), Some(hash.as_str()));
+                assert!(!reply.contains("maxFeePerGas") && !reply.contains("maxPriorityFeePerGas"));
+                continue;
+            }
+            let price = match caps {
+                Some((_, _, cap, _, _)) if method.starts_with("eth_getSystem") => cap,
+                Some((_, _, _, _, ordinary)) => ordinary,
+                None => "0x5f5e100",
+            };
+            assert_eq!(tx.get_field("gasPrice").and_then(JsonVal::as_str), Some(price), "{method}");
+            if caps.is_some() {
+                let sender = "11".repeat(20);
+                assert!(reply.contains(&format!(r#""from":"0x{sender}","gasPrice":"{price}""#)));
+            }
+            assert_eq!(reply.matches(r#""gasPrice":"#).count(), 1);
+            for key in ["maxFeePerGas", "maxPriorityFeePerGas"] {
+                assert_eq!(reply.matches(key).count(), usize::from(caps.is_some()), "{method}: {reply}");
+            }
+            let group = match caps {
+                Some((_, _, max, tip, _)) => format!(
+                    r#""nonce":"0x6","gas":"0x5208","maxFeePerGas":"{max}","maxPriorityFeePerGas":"{tip}","to":"#
+                ),
+                None => r#""nonce":"0x6","gasPrice":"0x5f5e100","gas":"0x5208","to":"#.to_owned(),
+            };
+            assert!(reply.contains(&group), "{method}: {reply}");
+        }
+    }
+}
+
+#[test]
+fn transaction_price_uses_the_constructor_even_above_the_cap() {
+    use evm_rpc::{handlers::format_tx_json, parse_json, receipt_price, DynamicFee, JsonVal};
+
+    // #115 constructor 0x16ef450, projected through the outer 0x22e0590 writer.
+    let mut server = seeded_server();
+    let row = server.backend.transactions.get_mut(&[0xc1; 32]).unwrap();
+    for (cap, tip, base, price) in [
+        (40, 3, None, "0x28"),
+        (40, 3, Some(0), "0x3"),
+        (40, 3, Some(10), "0xd"),
+        (40, 3, Some(38), "0x28"),
+        (40, 3, Some(40), "0x28"),
+        (40, 3, Some(41), "0x29"),
+        (1 << 64, 1, Some(u64::MAX), "0x10000000000000000"),
+    ] {
+        row.dynamic_fee = Some(DynamicFee { max_fee_per_gas: cap, max_priority_fee_per_gas: tip });
+        let reply = parse_json(&format_tx_json(row, base)).unwrap();
+        assert_eq!(reply.get_field("gasPrice").and_then(JsonVal::as_str), Some(price));
+        if base == Some(41) {
+            assert_eq!(receipt_price(row, base), 40);
+        }
+    }
 }

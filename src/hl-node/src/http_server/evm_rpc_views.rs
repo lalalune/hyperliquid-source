@@ -14,7 +14,7 @@
 //! - Fee history rows, weighted rewards, and next-block tail: `evm_rpc::fee_history_block`
 //!   (`0x2a1fd20`, `0x22e0850`).
 
-use std::fmt::{self, Write as _};
+use std::fmt;
 
 use evm_rpc::fee_history_block::{
     BaseFeeParams, RewardTxFields, block_fee_entry, block_reward_percentiles, next_block_fees,
@@ -34,7 +34,7 @@ use serde::Deserialize;
 use serde::de::{self, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::Value;
 
-use crate::engine::{NodeEngine, format_hex_20, format_hex_32};
+use crate::engine::{NodeEngine, format_hex_32};
 use crate::evm_blocks::{StoredEvmBlock, StoredEvmTx};
 
 use super::rpc_params::RpcError;
@@ -871,35 +871,10 @@ pub(super) fn parse_tx_by_hash_and_index(
     }
 }
 
-fn encode_0x_bytes(bytes: &[u8]) -> String {
-    let mut out = String::with_capacity(2 + bytes.len() * 2);
-    out.push_str("0x");
-    for &b in bytes {
-        let _ = write!(out, "{b:02x}");
-    }
-    out
-}
-
-/// Format an executed EVM transaction matching `evm_rpc::handlers::format_tx_at` byte-for-byte.
+/// Project an ordinary transaction using its enclosing block coordinates and base fee.
 pub(super) fn format_tx_json(block: &StoredEvmBlock, tx_index: usize, tx: &StoredEvmTx) -> String {
-    let to_json = match tx.to {
-        Some(addr) => format!("\"{}\"", format_hex_20(&addr)),
-        None => "null".to_string(),
-    };
-    format!(
-        r#"{{"hash":"{}","blockHash":"{}","blockNumber":"{:#x}","transactionIndex":"{:#x}","from":"{}","to":{},"value":"{:#x}","gas":"{:#x}","gasPrice":"{:#x}","nonce":"{:#x}","input":"{}"}}"#,
-        format_hex_32(&tx.hash),
-        format_hex_32(&block.hash),
-        block.number,
-        tx_index,
-        format_hex_20(&tx.from),
-        to_json,
-        tx.value,
-        tx.gas,
-        tx.gas_price,
-        tx.nonce,
-        encode_0x_bytes(&tx.input),
-    )
+    let row = tx.to_rpc(block.hash, block.number, tx_index as u64);
+    evm_rpc::handlers::format_tx_json(&row, Some(block.base_fee_per_gas))
 }
 
 /// Format a block's system transactions matching `#115` `0x232dff0` -> `0x255bc60`
@@ -911,7 +886,8 @@ pub(super) fn format_system_transactions_json(block: &StoredEvmBlock) -> String 
         if idx != 0 {
             out.push(',');
         }
-        out.push_str(&format_tx_json(block, idx, tx));
+        let row = tx.to_rpc(block.hash, block.number, idx as u64);
+        out.push_str(&evm_rpc::handlers::format_tx_json(&row, None));
     }
     out.push(']');
     out
@@ -1163,4 +1139,33 @@ fn restored_block_has_empty_uncles_in_both_transaction_views() {
         assert_eq!(result.get_field("uncles"), Some(&JsonVal::Array(vec![])));
         assert!(view.contains(r#""uncles":[],"transactions":"#));
     }
+}
+
+#[test]
+fn restored_transaction_prices_use_caps_and_block_context() {
+    use crate::evm_blocks::EvmBlockStore;
+    use evm_rpc::DynamicFee;
+
+    let mut block = EvmBlockStore::sample().block_by_number(1).unwrap().clone();
+    let system = &mut block.system_transactions[0];
+    system.tx_type = 2;
+    system.dynamic_fee = Some(DynamicFee {
+        max_fee_per_gas: (1 << 64) + 15,
+        max_priority_fee_per_gas: 0,
+    });
+    block.transactions[0].gas_price = 17;
+    let mut archive = EvmBlockStore::default();
+    archive.insert_block(block).unwrap();
+    let restored = EvmBlockStore::decode_canonical(&archive.encode()).unwrap();
+    let block = restored.block_by_number(1).unwrap();
+    let full = format_block_json(block, true);
+    let tx = format_tx_json(block, 0, &block.transactions[0]);
+    assert!(full.contains(&tx));
+    assert!(tx.contains(r#""maxFeePerGas":"0xbebc200","maxPriorityFeePerGas":"0x2faf080""#));
+    assert!(tx.contains(r#""gasPrice":"0x8f0d180""#));
+    assert!(!format_block_json(block, false).contains("maxFeePerGas"));
+    let system = format_system_transactions_json(block);
+    assert!(system.contains(r#""maxFeePerGas":"0x1000000000000000f","maxPriorityFeePerGas":"0x0""#));
+    assert!(system.contains(r#""gasPrice":"0x1000000000000000f""#));
+    assert!(system.contains(r#""transactionIndex":"0x0""#));
 }

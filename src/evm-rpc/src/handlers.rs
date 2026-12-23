@@ -876,7 +876,12 @@ impl EvmRpcServer {
             "eth_getTransactionByHash" => {
                 let hash = parse_single_hash_param(params.first())?;
                 Ok(match self.backend.transactions.get(&hash) {
-                    Some(tx) => format_tx_json(tx),
+                    Some(tx) => {
+                        let base = self.backend.blocks_by_number.get(&tx.block_number)
+                            .filter(|b| b.hash == tx.block_hash)
+                            .map(|b| b.base_fee_per_gas);
+                        format_tx_json(tx, base)
+                    }
                     None => "null".to_string(),
                 })
             }
@@ -895,7 +900,7 @@ impl EvmRpcServer {
                     .and_then(|b| b.tx_hashes.get(idx))
                     .and_then(|h| self.backend.transactions.get(h));
                 Ok(match tx {
-                    Some(t) => format_tx_json(t),
+                    Some(t) => format_tx_json(t, block.map(|b| b.base_fee_per_gas)),
                     None => "null".to_string(),
                 })
             }
@@ -906,13 +911,12 @@ impl EvmRpcServer {
                     .and_then(JsonVal::as_u64_strict)
                     .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?
                     as usize;
-                let tx = self
-                    .backend
-                    .block_by_hash_115(&hash)?
+                let block = self.backend.block_by_hash_115(&hash)?;
+                let tx = block
                     .and_then(|b| b.tx_hashes.get(idx))
                     .and_then(|h| self.backend.transactions.get(h));
                 Ok(match tx {
-                    Some(t) => format_tx_json(t),
+                    Some(t) => format_tx_json(t, block.map(|b| b.base_fee_per_gas)),
                     None => "null".to_string(),
                 })
             }
@@ -1212,7 +1216,7 @@ impl EvmRpcServer {
                     if s.len() > 1 {
                         s.push(',');
                     }
-                    s.push_str(&format_tx_json(tx));
+                    s.push_str(&format_tx_json(tx, Some(b.base_fee_per_gas)));
                 }
             }
             s.push(']');
@@ -1390,35 +1394,69 @@ fn format_system_transactions(block: &RpcBlock) -> String {
         if index != 0 {
             out.push(',');
         }
-        out.push_str(&format_tx_at(tx, &block.hash, block.number, index as u64));
+        out.push_str(&format_tx_at(tx, &block.hash, block.number, index as u64, None));
     }
     out.push(']');
     out
 }
 
-fn format_tx_json(tx: &RpcTransaction) -> String {
-    format_tx_at(tx, &tx.block_hash, tx.block_number, tx.tx_index)
+/// Stored transaction projection shared with the node's archive replies.
+/// Ordinary hits carry the header base fee. System rows omit it at 0x232e462.
+pub fn format_tx_json(tx: &RpcTransaction, base_fee: Option<u64>) -> String {
+    format_tx_at(tx, &tx.block_hash, tx.block_number, tx.tx_index, base_fee)
 }
 
-fn format_tx_at(tx: &RpcTransaction, hash: &[u8; 32], number: u64, index: u64) -> String {
+fn format_tx_at(
+    tx: &RpcTransaction,
+    hash: &[u8; 32],
+    number: u64,
+    index: u64,
+    base_fee: Option<u64>,
+) -> String {
     let to_json = match tx.to {
         Some(addr) => json_quote(&encode_0x_bytes(&addr)),
         None => "null".to_string(),
     };
-    format!(
-        r#"{{"hash":"{}","blockHash":"{}","blockNumber":"{:#x}","transactionIndex":"{:#x}","from":"{}","to":{},"value":"{:#x}","gas":"{:#x}","gasPrice":"{:#x}","nonce":"{:#x}","input":"{}"}}"#,
+    // #115 0x2961ff4 / 0x298a1bd write gasPrice inside the legacy fee group.
+    // 0x29898ed, 0x2989d35 and 0x2989680 write two independent u128 caps.
+    // The outer writer at 0x22e06e4 emits the constructor price for these rows.
+    let mut out = String::with_capacity(416);
+    let _ = write!(out, r#"{{"nonce":"{:#x}","#, tx.nonce);
+    let _ = match tx.dynamic_fee {
+        None => write!(out, r#""gasPrice":"{:#x}","gas":"{:#x}""#, tx.gas_price, tx.gas),
+        Some(fee) => write!(
+            out,
+            r#""gas":"{:#x}","maxFeePerGas":"{:#x}","maxPriorityFeePerGas":"{:#x}""#,
+            tx.gas, fee.max_fee_per_gas, fee.max_priority_fee_per_gas,
+        ),
+    };
+    let _ = write!(
+        out,
+        r#","to":{},"value":"{:#x}","input":"{}","hash":"{}","blockHash":"{}","blockNumber":"{:#x}","transactionIndex":"{:#x}","from":"{}""#,
+        to_json,
+        tx.value,
+        encode_0x_bytes(&tx.input),
         encode_0x_bytes(&tx.hash),
         encode_0x_bytes(hash),
         number,
         index,
         encode_0x_bytes(&tx.from),
-        to_json,
-        tx.value,
-        tx.gas,
-        tx.gas_price,
-        tx.nonce,
-        encode_0x_bytes(&tx.input),
-    )
+    );
+    if let Some(fee) = tx.dynamic_fee {
+        // Constructor 0x16ef450, including the base-above-cap arm at
+        // 0x16ef50e. The receipt builder returns the cap on that arm.
+        let price = match base_fee {
+            None => fee.max_fee_per_gas,
+            Some(base) => {
+                let base = u128::from(base);
+                let room = fee.max_fee_per_gas.saturating_sub(base);
+                base + room.min(fee.max_priority_fee_per_gas)
+            }
+        };
+        let _ = write!(out, r#","gasPrice":"{price:#x}""#);
+    }
+    out.push('}');
+    out
 }
 
 /// One `Log` as the #115 writer `0x299e070` emits it (RE-011-i3922-log-json): keys `address`,

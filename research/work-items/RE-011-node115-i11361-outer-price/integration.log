@@ -1,0 +1,445 @@
+RE-011 #11361 / #3922   Linux x86-64 node #115   a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Offline Rust 1.95.0 tests. Cargo jobs 1, no incremental compilation, test and dev debug info disabled.
+Rust sources under test (sha256)
+394aac795b280a584859a4e2ecf5df401fab806922f5aab5a38ca87ef034cd79  src/evm-rpc/src/handlers.rs
+407dbb9ad26f51254dd9373b44a0764af4434c37469c41161957783c1195bda2  src/evm-rpc/tests/handlers_and_routing.rs
+f5062f2f218f2f0e936592f3fc0f523529acf56604eaf836c82dded018807cff  src/hl-node/src/http_server/evm_rpc_views.rs
+
+--- Original RPC formatter, zero limits absent ---
+running 1 test
+test transaction_fee_fields_follow_the_stored_envelope ... FAILED
+
+failures:
+
+---- transaction_fee_fields_follow_the_stored_envelope stdout ----
+
+thread 'transaction_fee_fields_follow_the_stored_envelope' (217130) panicked at tests/handlers_and_routing.rs:731:17:
+assertion `left == right` failed: eth_getTransactionByHash: {"jsonrpc":"2.0","id":1,"result":{"hash":"0xc1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1","blockHash":"0xb1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1","blockNumber":"0x1","transactionIndex":"0x0","from":"0x1111111111111111111111111111111111111111","to":"0x2222222222222222222222222222222222222222","value":"0x2a","gas":"0x5208","gasPrice":"0x5f5e100","nonce":"0x6","input":"0x0102"}}
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    transaction_fee_fields_follow_the_stored_envelope
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test handlers_and_routing`
+
+--- Intermediate formatter with limits and unchanged stored price, cap below base ---
+running 1 test
+test transaction_fee_fields_follow_the_stored_envelope ... FAILED
+
+failures:
+
+---- transaction_fee_fields_follow_the_stored_envelope stdout ----
+
+thread 'transaction_fee_fields_follow_the_stored_envelope' (307019) panicked at tests/handlers_and_routing.rs:738:13:
+assertion `left == right` failed: eth_getTransactionByHash
+  left: Some("0x5f5e100")
+ right: Some("0xbebc200")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    transaction_fee_fields_follow_the_stored_envelope
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test handlers_and_routing`
+
+--- Before node integration, RPC formatter already emits limits ---
+running 7 tests
+test http_server::evm_rpc_views::restored_transaction_fee_limits_are_distinct_from_the_stored_price ... FAILED
+test http_server::evm_rpc_views::restored_block_has_empty_uncles_in_both_transaction_views ... FAILED
+test engine::leading_vaults_tests::restored_leading_vaults_filter_by_leader_and_closed_flag_in_key_order ... ok
+test engine::user_vault_equities_tests::restored_user_vault_equities_apply_follower_weight_and_lockup ... ok
+test engine::vault_summaries_tests::restored_vault_summaries_filter_by_leader_or_cutoff_and_fail_closed ... ok
+test engine::user_role_tests::restored_user_roles_resolve_agents_then_vaults_then_sub_accounts ... ok
+test trades::perp_dex_status_tests::restored_perp_dex_status_reads_the_signed_aggregate ... ok
+
+failures:
+
+---- http_server::evm_rpc_views::restored_transaction_fee_limits_are_distinct_from_the_stored_price stdout ----
+
+thread 'http_server::evm_rpc_views::restored_transaction_fee_limits_are_distinct_from_the_stored_price' (255399) panicked at src/http_server/evm_rpc_views.rs:1187:5:
+assertion failed: tx.contains(r#""maxFeePerGas":"0xbebc200","maxPriorityFeePerGas":"0x2faf080""#)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- http_server::evm_rpc_views::restored_block_has_empty_uncles_in_both_transaction_views stdout ----
+
+thread 'http_server::evm_rpc_views::restored_block_has_empty_uncles_in_both_transaction_views' (255398) panicked at src/http_server/evm_rpc_views.rs:1161:9:
+assertion `left == right` failed
+  left: Object([("number", Str("0x1")), ("hash", Str("0x9191919191919191919191919191919191919191919191919191919191919191")), ("parentHash", Str("0x0000000000000000000000000000000000000000000000000000000000000000")), ("timestamp", Str("0x6553f101")), ("gasLimit", Str("0x2dc6c0")), ("gasUsed", Str("0x5208")), ("baseFeePerGas", Str("0x5f5e100")), ("uncles", Array([])), ("transactions", Array([Object([("nonce", Str("0x0")), ("gas", Str("0x5208")), ("maxFeePerGas", Str("0xbebc200")), ("maxPriorityFeePerGas", Str("0x2faf080")), ("to", Str("0x9494949494949494949494949494949494949494")), ("value", Str("0x3e8")), ("input", Str("0xaabb")), ("hash", Str("0x9292929292929292929292929292929292929292929292929292929292929292")), ("blockHash", Str("0x9191919191919191919191919191919191919191919191919191919191919191")), ("blockNumber", Str("0x1")), ("transactionIndex", Str("0x0")), ("from", Str("0x9393939393939393939393939393939393939393")), ("gasPrice", Str("0x8f0d180"))])]))])
+ right: Object([("number", Str("0x1")), ("hash", Str("0x9191919191919191919191919191919191919191919191919191919191919191")), ("parentHash", Str("0x0000000000000000000000000000000000000000000000000000000000000000")), ("timestamp", Str("0x6553f101")), ("gasLimit", Str("0x2dc6c0")), ("gasUsed", Str("0x5208")), ("baseFeePerGas", Str("0x5f5e100")), ("uncles", Array([])), ("transactions", Array([Object([("hash", Str("0x9292929292929292929292929292929292929292929292929292929292929292")), ("blockHash", Str("0x9191919191919191919191919191919191919191919191919191919191919191")), ("blockNumber", Str("0x1")), ("transactionIndex", Str("0x0")), ("from", Str("0x9393939393939393939393939393939393939393")), ("to", Str("0x9494949494949494949494949494949494949494")), ("value", Str("0x3e8")), ("gas", Str("0x5208")), ("gasPrice", Str("0x8f0d180")), ("nonce", Str("0x0")), ("input", Str("0xaabb"))])]))])
+
+
+failures:
+    http_server::evm_rpc_views::restored_block_has_empty_uncles_in_both_transaction_views
+    http_server::evm_rpc_views::restored_transaction_fee_limits_are_distinct_from_the_stored_price
+
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 280 filtered out; finished in 16.00s
+
+error: test failed, to rerun pass `--lib`
+
+--- After integration and price calculation, restored block and engine tests ---
+running 7 tests
+test http_server::evm_rpc_views::restored_transaction_prices_use_caps_and_block_context ... ok
+test http_server::evm_rpc_views::restored_block_has_empty_uncles_in_both_transaction_views ... ok
+test engine::leading_vaults_tests::restored_leading_vaults_filter_by_leader_and_closed_flag_in_key_order ... ok
+test engine::user_role_tests::restored_user_roles_resolve_agents_then_vaults_then_sub_accounts ... ok
+test engine::user_vault_equities_tests::restored_user_vault_equities_apply_follower_weight_and_lockup ... ok
+test trades::perp_dex_status_tests::restored_perp_dex_status_reads_the_signed_aggregate ... ok
+test engine::vault_summaries_tests::restored_vault_summaries_filter_by_leader_or_cutoff_and_fail_closed ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 280 filtered out; finished in 32.05s
+
+--- Final RPC crate, all test targets including mixed system rows ---
+running 12 tests
+test fee_history::tests::earliest_resolves_to_the_tip_like_latest ... ok
+test fee_history::tests::latest_pending_and_numeric_ranges_are_unchanged ... ok
+test gas_price::tests::zero_target_minimum_increase_wide_product_and_checked_add ... ok
+test gas_price::tests::empty_equal_below_and_above_target ... ok
+test param_sequence::tests::a_missing_bracket_is_reported_and_leaves_the_text ... ok
+test handlers::unknown_method_tests::unknown_method_with_object_or_scalar_params_returns_method_not_found ... ok
+test get_block_full_txs_tests::get_block_rejects_non_bool_full_txs_param ... ok
+test param_sequence::tests::reads_values_in_order_then_reports_the_end ... ok
+test permit_pools::tests::clipped_counts_and_independent_timeout_selection ... ok
+test permit_pools::tests::reload_updates_both_slots_before_cloning_and_preserves_old_handles ... ok
+test param_sequence::tests::optional_values_may_be_null_or_absent ... ok
+test param_sequence::tests::a_bad_value_ends_the_sequence ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/base_fee_params_native.rs (work/i11361-feecaps-target/debug/deps/base_fee_params_native-ffd6d07f49b5db55)
+
+running 3 tests
+test every_chain_uses_the_built_constant_kind ... ok
+test lookup_matches_every_native_vector ... ok
+test near_miss_lookups_are_rejected ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/behavior_emulation_115.rs (work/i11361-feecaps-target/debug/deps/behavior_emulation_115-0a1fd0ca999344eb)
+
+running 2 tests
+test all_29_registered_methods_dispatch_end_to_end ... ok
+test matches_all_153_emulated_node115_evm_rpc_vectors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_array_commas.rs (work/i11361-feecaps-target/debug/deps/block_array_commas-f4ff122afbb71cb4)
+
+running 2 tests
+test missing_first_tx_does_not_emit_leading_comma_in_block_or_receipts_json ... ok
+test admitted_blocks_have_an_empty_uncle_array_in_both_transaction_views ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_hash_missing_115.rs (work/i11361-feecaps-target/debug/deps/block_hash_missing_115-b2b3fc40fe23f352)
+
+running 3 tests
+test index_is_decoded_before_the_lookup ... ok
+test known_hash_without_block_replies_the_interpreted_error ... ok
+test unknown_hash_is_null_and_known_block_replies ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_id_text.rs (work/i11361-feecaps-target/debug/deps/block_id_text-6572357dcca2d912)
+
+running 3 tests
+test hash_width_is_checked_before_its_digits ... ok
+test padded_hash_is_distinct_from_the_same_numeric_height ... ok
+test fixed_hash_keeps_wire_byte_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_number_missing_115.rs (work/i11361-feecaps-target/debug/deps/block_number_missing_115-d19e014ab9a03329)
+
+running 5 tests
+test above_head_is_not_null ... ok
+test receipts_by_hash ... ok
+test named_tags_read_their_height ... ok
+test pending_is_null ... ok
+test missing_height_replies_the_interpreted_error ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/block_number_siblings_115.rs (work/i11361-feecaps-target/debug/deps/block_number_siblings_115-75a5b11c580ae611)
+
+running 10 tests
+test index_is_decoded_before_the_read ... ok
+test named_number_rejections ... ok
+test named_number_visitors ... ok
+test missing_height_replies_the_interpreted_error ... ok
+test hash_array_order_and_width ... ok
+test named_hash_visitors ... ok
+test hash_array_probe_cursor ... ok
+test hash_array_rejections ... ok
+test named_hash_rejections ... ok
+test named_tags_and_pending ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/block_query.rs (work/i11361-feecaps-target/debug/deps/block_query-5022205c05c9eb47)
+
+running 3 tests
+test ready_keeps_the_projection_inputs_across_suspension ... ok
+test missing_block_bypasses_conversions_and_errors_propagate ... ok
+test canceled_after_first_poll_releases_each_read ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_read.rs (work/i11361-feecaps-target/debug/deps/block_read-80ac38b5ebb8ecbc)
+
+running 3 tests
+test pending_selector_bypasses_read_and_failure_preserves_payload ... ok
+test cancel_drops_reader ... ok
+test selector_jump_table_and_resume ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fee_history_block_native.rs (work/i11361-feecaps-target/debug/deps/fee_history_block_native-2093d2449ddeecad)
+
+running 5 tests
+test near_miss_models_are_rejected ... ok
+test tail_entries_match_every_native_vector ... ok
+test block_rewards_match_the_reward_window_vectors ... ok
+test helper_matches_every_native_vector ... ok
+test body_entries_match_every_native_vector ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/fee_history_future_native.rs (work/i11361-feecaps-target/debug/deps/fee_history_future_native-ca67c968603bbab5)
+
+running 1 test
+test whole_fee_history_values_equal_the_driven_future ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fee_history_handler.rs (work/i11361-feecaps-target/debug/deps/fee_history_handler-11f69ba9b565ebcc)
+
+running 19 tests
+test next_base_fee_uses_the_parameters_active_at_the_last_block ... ok
+test percentile_order_is_checked_before_the_range_read ... ok
+test a_block_missing_from_the_range_rejects_the_request ... ok
+test per_block_entries_and_next_block_tail_follow_the_native_vectors ... ok
+test positional_count_rejects_invalid_digits_and_overflow_before_capping ... ok
+test positional_count_selects_rows_before_reward_encoding ... ok
+test positional_newest_folds_tags_before_pending_adjustment ... ok
+test positional_newest_folds_hex_prefix_before_explicit_height_lookup ... ok
+test positional_count_zero_skips_bad_pairs_and_omits_reward ... ok
+test next_base_fee_overflow_is_not_a_result ... ok
+test rewards_follow_the_native_reward_window ... ok
+test reward_option_omitted_or_null_skips_the_field ... ok
+test complete_ranges_ignore_neighbouring_blocks ... ok
+test percentile_pairs_gate_weighted_rewards ... ok
+test missing_block_precedes_reward_underflow ... ok
+test positional_newest_still_rejects_bad_selectors_before_zero_shortcut ... ok
+test reward_option_null_still_counts_as_seen_before_zero_shortcut ... ok
+test reward_option_present_keeps_one_row_per_block ... ok
+test rewards_subtract_the_block_base_fee ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/fee_history_native.rs (work/i11361-feecaps-target/debug/deps/fee_history_native-ee760d50a114a4a7)
+
+running 1 test
+test selection_matches_native_rows_total_and_rewards ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fee_history_result.rs (work/i11361-feecaps-target/debug/deps/fee_history_result-3ca8be4a73a68c78)
+
+running 5 tests
+test encodes_the_existing_range_and_reward_selection_results ... ok
+test finite_ratios_follow_the_fixed_decimal_window_on_both_arrays ... ok
+test nonfinite_ratio_values_emit_json_null ... ok
+test optional_blob_fields_are_independent ... ok
+test empty_required_fields_and_explicitly_requested_empty_rewards ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fee_history_zero_count.rs (work/i11361-feecaps-target/debug/deps/fee_history_zero_count-1ce3bbf6dfe8de9a)
+
+running 3 tests
+test zero_omits_rewards_even_when_requested ... ok
+test zero_still_requires_typed_parameters ... ok
+test zero_skips_semantic_checks_that_reject_one_block ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/forward_params.rs (work/i11361-feecaps-target/debug/deps/forward_params-bfb7ff3342d424fe)
+
+running 8 tests
+test argument_type_errors_keep_the_first_value_and_map_cleanup_position ... ok
+test missing_data_tracks_only_the_outer_request_in_a_batch ... ok
+test named_missing_position_is_relative_to_params_and_includes_brace ... ok
+test integer_position_precedes_array_cleanup_and_duplicate_keys ... ok
+test invalid_hex_reports_decoded_text_at_raw_end_before_duplicate_or_poll ... ok
+test byte_type_errors_consume_only_scalars ... ok
+test duplicate_position_stops_before_colon_only_after_a_valid_first_value ... ok
+test named_and_positional_values_share_the_forward_poll ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/forward_response.rs (work/i11361-feecaps-target/debug/deps/forward_response-ba8c9bf0772f6b31)
+
+running 2 tests
+test poll_distinguishes_peer_errors_from_invalid_responses ... ok
+test only_admitted_forwards_consume_completions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/get_logs_limits_115.rs (work/i11361-feecaps-target/debug/deps/get_logs_limits_115-d06b2a53a28f1607)
+
+running 1 test
+test get_logs_matches_the_interpreted_poll ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
+
+     Running tests/get_logs_scan_115.rs (work/i11361-feecaps-target/debug/deps/get_logs_scan_115-60060e3c7e39077a)
+
+running 1 test
+test get_logs_results_match_the_interpreted_scan ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/handlers_and_routing.rs (work/i11361-feecaps-target/debug/deps/handlers_and_routing-f25e532da1acf1de)
+
+running 12 tests
+test all_29_node115_methods_registered_and_exercised ... ok
+test block_number_archive_routes ... ok
+test system_transaction_objects ... ok
+test transaction_number_archive_routes ... ok
+test adversarial_jsonrpc_errors_batch_limits_and_limiter_throttling ... ok
+test receipt_field_order_both_methods ... ok
+test transaction_price_uses_the_constructor_even_above_the_cap ... ok
+test system_archive_presence ... ok
+test receipt_blob_gas_price_follows_inner_receipt ... ok
+test receipt_blob_gas_price ... ok
+test block_blob_gas_used ... ok
+test transaction_fee_fields_follow_the_stored_envelope ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/hex_u64_strict.rs (work/i11361-feecaps-target/debug/deps/hex_u64_strict-02a131dd6acf7d18)
+
+running 1 test
+test parse_hex_u64_rejects_leading_plus_sign ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/i11361-feecaps-target/debug/deps/integration-1fa2706ce9efdde4)
+
+running 5 tests
+test evm_rpc_boundary_and_corruption_behaviors ... ok
+test all_29_methods_register_and_reject_duplicates ... ok
+test fee_history_and_store_key_codecs ... ok
+test permit_limiter_and_filter_bounds ... ok
+test raw_tx_forwarder_selector_and_strict_hex_rules ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/json_string_rfc8259.rs (work/i11361-feecaps-target/debug/deps/json_string_rfc8259-8837c1e481cd8982)
+
+running 1 test
+test parse_str_enforces_rfc8259_escapes_surrogates_and_linear_utf8 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/log_json_115.rs (work/i11361-feecaps-target/debug/deps/log_json_115-65c3006450f62358)
+
+running 2 tests
+test get_logs_reply_carries_the_header_timestamp_and_removed_false ... ok
+test log_json_matches_the_interpreted_writer ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/permit_refresh.rs (work/i11361-feecaps-target/debug/deps/permit_refresh-04cce6cc31a35c02)
+
+running 1 test
+test late_release_targets_the_acquired_pool_even_when_its_limit_returns ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/receipt_block_read_115.rs (work/i11361-feecaps-target/debug/deps/receipt_block_read_115-63839a9be5449e38)
+
+running 2 tests
+test missing_block_replies_the_interpreted_error ... ok
+test the_block_is_read_by_height_alone ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/receipt_effective_price_115.rs (work/i11361-feecaps-target/debug/deps/receipt_effective_price_115-ac9fa6626f4ab543)
+
+running 3 tests
+test effective_price_rule_edges ... ok
+test receipt_replies_carry_the_derived_price ... ok
+test receipt_price_matches_every_interpreted_arm ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/receipt_logs_115.rs (work/i11361-feecaps-target/debug/deps/receipt_logs_115-48e59f471487ffb2)
+
+running 5 tests
+test blob_gas_used_follows_the_builder_shift_and_overflow_test ... ok
+test blob_gas_used_is_derived_from_the_stored_transaction ... ok
+test block_receipts_take_the_block_locator_and_position ... ok
+test receipt_replies_follow_the_interpreted_builder ... ok
+test receipt_logs_and_gas_match_the_interpreted_builder ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/registration.rs (work/i11361-feecaps-target/debug/deps/registration-34ef4c5228de9b4a)
+
+running 2 tests
+test independent_futures_hold_the_server_until_completion_or_cancellation ... ok
+test all_26_registrations_survive_insertion_errors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/request_future.rs (work/i11361-feecaps-target/debug/deps/request_future-a777361167c3754d)
+
+running 5 tests
+test cancelled_handler_releases_request_state_in_frame_order ... ok
+test simulations_do_not_retain_extensions_while_pending ... ok
+test completion_releases_the_handler_state_before_encoding ... ok
+test unpolled_request_releases_every_capture_once ... ok
+test rejected_parameters_answer_without_a_handler ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/request_poll.rs (work/i11361-feecaps-target/debug/deps/request_poll-83cdedf7e6d85a5a)
+
+running 3 tests
+test object_arguments_are_read_together ... ok
+test first_bad_positional_argument_answers_without_a_handler ... ok
+test positional_arguments_follow_declaration_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/system_tx_builder_115.rs (work/i11361-feecaps-target/debug/deps/system_tx_builder_115-717e87c7eb9036d5)
+
+running 3 tests
+test high_level_hype_and_erc20_constructors_match_node115_vectors ... ok
+test block_query_system_bridges_to_system_tx_builder_client ... ok
+test replays_all_25_native_node115_vectors_byte_for_byte ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/transaction.rs (work/i11361-feecaps-target/debug/deps/transaction-7b40481b3b2feda1)
+
+running 3 tests
+test acquisition_error_and_absent_keys_skip_inner_poll ... ok
+test cancellation_releases_once_without_resolving_again ... ok
+test resume_in_place_and_release_after_ready ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+   Doc-tests evm_rpc
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
