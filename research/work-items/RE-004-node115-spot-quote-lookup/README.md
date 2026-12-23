@@ -1,4 +1,4 @@
-# RE-004: node 115 spot quote lookup 0x420e860 (561 B, relocation-qualified match)
+# RE-004: node 115 spot quote lookup 0x420e860 (561 B) and book reset 0x420eaa0 (225 B), relocation-qualified matches
 
 Issue: 3908 (assets / fixed-point quantities, RE-004). Target: Linux x86-64 node 115
 (SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301).
@@ -8,6 +8,7 @@ Issue: 3908 (assets / fixed-point quantities, RE-004). Target: Linux x86-64 node
 | FDE | size | raw-equal | relocation-qualified |
 |-----|------|-----------|----------------------|
 | 0x420e860..0x420ea91 | 561 B | 534 B | yes (0 non-relocation difference bytes, 140 = 140 instructions) |
+| 0x420eaa0..0x420eb81 | 225 B | 213 B | yes (0 non-relocation difference bytes; added 2026-12-22) |
 
 One **new window** `node115-re004-spotql-assets-420e860`; census.py refuses extents that overlap the registry or
 shards, and overlaps.py printed nothing after registration. This is a relocation-qualified match, not a
@@ -15,7 +16,17 @@ byte-for-byte one: the 27 differing bytes all lie inside the 7 relocation fields
 binary_search_by monomorph 0x4551e90, three Location loads, the GOT unwrap_failed call and two GOT
 panic_bounds_check calls).
 
-Twin scan (checks.py twins): of the 42 561-byte .text FDEs only 0x420e860 is relocation-qualified against bodies.bin.
+Second window `node115-re004-spotql-assets-420eaa0` (added 2026-12-22): `reset(book: &mut Book)`, i.e.
+`*book = Book::Small(VecDeque::new())` for the same hybrid book. Observed: the cap niche (i64::MIN) selects the
+B-tree, which is drained in place through `dying_next` (0x3906cb0) with no per-value drop; otherwise the deque
+buffer (cap * 0x50 bytes) is freed through `sdallocx`; then cap 0, dangling pointer 8, head 0 and len 0 are
+stored. It has three callers through GOT slot 0x64e6b30 (0x28d00b7, 0x538f64e, 0x539a46e, large dex-registry lead
+functions); it is kept under assets with the lookup because it is code of the same Book type. Inferred: the
+`BTreeMap` drop is inlined only when a second never-inlined consumer of `BTreeMap<u64, Val>` exists
+(`drain_large` in sl.rs, a stand-in); without it the reset is 102 B (negative control 2 in offline.log).
+
+Twin scan (checks.py twins): of the 42 561-byte .text FDEs only 0x420e860, and of the 112 225-byte FDEs only
+0x420eaa0, is relocation-qualified against its committed body.
 
 The callee 0x4551e90 is already registered (`node115-foundation-map-search-4551e90`, rust-alloc dependency) and is
 not credited here; nothing beyond this one FDE is credited.
@@ -52,6 +63,7 @@ not credited here; nothing beyond this one FDE is credited.
     python3 RE/census.py --verify --rebuild
     python3 RE/compare.py DEPS_DIR
     python3 RE/checks.py twins
+    python3 RE/checks.py neg DEPS_DIR
 
 (RE = research/work-items/RE-004-node115-spot-quote-lookup.) Toolchain: rustc 1.95.0, opt-level=3,
 overflow-checks, lto=thin, codegen-units=256 for hl_sl_l1; only external crate tikv-jemallocator =0.6.0 (global
