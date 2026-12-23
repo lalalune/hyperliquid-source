@@ -16,7 +16,7 @@ pub struct VSpec { pub name: String, pub sz: u8, pub wei: u8 }
 pub struct Annotation { pub category: UString, pub description: UString, pub display_name: Option<UString>, pub keywords: Vec<UString> }
 impl Clone for Annotation {
     #[inline(never)]
-    fn clone(&self) -> Self { black_box(self); unsafe { std::mem::zeroed() } }
+    fn clone(&self) -> Self { black_box(self); black_box(Annotation { category: UString(String::new()), description: UString(String::new()), display_name: None, keywords: Vec::new() }) }
 }
 pub struct SideMap(pub [u64; 2]);
 pub enum SpotDeployAction {
@@ -74,8 +74,8 @@ stub!(fee_sweep(ex: &mut Exchange, f: bool) -> () = ());
 impl Exchange {
     #[inline(always)] fn token(&self, t: u64) -> Result<u64, ActionError> { if t < self.tokens_len { Ok(t) } else { Err(ActionError::Token(t)) } }
 }
-#[inline(always)] fn short(s: &UString) -> Result<&UString, ActionError> { if s.0.len().min(101) == 101 { Err(ActionError::TooLong(s as *const UString as usize)) } else { Ok(s) } }
-#[inline(always)] fn few<T>(v: &Vec<T>) -> Result<&Vec<T>, ActionError> { if v.len() <= 10_000 { Ok(v) } else { Err(ActionError::TooLong(v as *const Vec<T> as usize)) } }
+#[inline(always)] fn short(s: &UString) -> Result<&UString, ActionError> { if s.0.len().min(101) == 101 { Err(ActionError::TooLong) } else { Ok(s) } }
+#[inline(always)] fn few<T>(v: &Vec<T>) -> Result<&Vec<T>, ActionError> { if v.len() <= 10_000 { Ok(v) } else { Err(ActionError::TooLong) } }
 #[inline(always)] fn num(v: u64) -> Result<u64, ActionError> { if v < 0x0ccc_cccc_cccc_cccc { Ok(v) } else { Err(ActionError::Range(v)) } }
 #[inline(always)]
 fn gate(ex: &mut Exchange, user: &User, a: &SpotDeployAction) -> Check {
@@ -99,17 +99,20 @@ pub fn spot_deploy(a: &SpotDeployAction, user: User, ex: &mut Exchange) -> Out {
         }
         RegisterToken2 { spec, max_gas, full_name } => Ok(Success::A8(register_token2(ex, &user, spec, *max_gas, full_name.as_ref())?)),
         UserGenesis { token, user_and_wei, existing_token_and_wei, blacklist_users } => {
-            let t = ex.meta.validate_token(*token)?;
+            let token = *token;
+            let t = ex.meta.validate_token(token)?;
             if blacklist_users.is_some() && ex.mode == 3 { return Err(ActionError::Mode); }
-            let uw = few(user_and_wei)?;
-            let ew = few(existing_token_and_wei)?;
+            if user_and_wei.len() > 10_000 { return Err(ActionError::TooLong); }
+            let uw = user_and_wei.as_slice();
+            let ew = few(existing_token_and_wei)?.as_slice();
             let bl = match blacklist_users { None => None, Some(v) => Some(few(v)?) };
             user_genesis(ex, &user, t, uw, ew, bl)?;
             Ok(Success::Unit)
         }
         Genesis { token, max_supply, no_hyperliquidity } => {
+            let token = *token;
             let nh = *no_hyperliquidity;
-            let t = ex.meta.validate_token(*token)?;
+            let t = ex.meta.validate_token(token)?;
             let ms = short(max_supply)?;
             genesis(ex, mode, t, &ms.0, nh)?;
             Ok(Success::Unit)
