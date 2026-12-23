@@ -642,12 +642,24 @@ class Rng:
 
 
 def bsl_reserve(cap, ln, add, bad=None):
-    """Vec<u8>::reserve growth: max(2*cap, len+add, 8)."""
+    """Vec<u8>::reserve growth: max(2*cap, len+add, 8).
+
+    cap/ln/add are native usize (u64) words in the #115 bodies, so reject
+    bool/int-subclass, negative and wider-than-u64 inputs, and a growth
+    result that would overflow u64, instead of silently widening them.
+    """
+    for v in (cap, ln, add):
+        if type(v) is not int or not 0 <= v <= MASK:
+            raise Reject('reserve argument is not an exact u64: %r' % (v,))
     if bad == 'reserve_min4':
-        return max(2 * cap, ln + add, 4)
-    if bad == 'reserve_nodouble':
-        return max(ln + add, 8)
-    return max(2 * cap, ln + add, 8)
+        out = max(2 * cap, ln + add, 4)
+    elif bad == 'reserve_nodouble':
+        out = max(ln + add, 8)
+    else:
+        out = max(2 * cap, ln + add, 8)
+    if out > MASK:
+        raise Reject('reserve growth overflows u64: %r' % (out,))
+    return out
 
 
 
