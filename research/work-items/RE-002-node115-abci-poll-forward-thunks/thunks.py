@@ -2,7 +2,9 @@
 
 build OBJECT   extract the compiled <Outer as Future>::poll thunk from the object made by build.sh and run the census
 register       write the windows of records.json into the abci-p01 shard and pin records.json and bodies.bin
-verify         rerun the census and recheck bodies.bin, records.json and the shard rows against the authenticated node
+verify         recheck every committed record (destination, vtable slot, no other window on its extent), bodies.bin,
+               records.json and the shard rows against the authenticated node; the census stats are those of the build
+               run and change as other windows are registered, so verify does not rerun the census
 
 Census: every 5-byte .eh_frame FDE in .text whose extent no registered node115 window (outside this packet) covers.
 A candidate is selected only when
@@ -214,10 +216,13 @@ def verify():
     data = (HERE / "records.json").read_bytes()
     doc = json.loads(data)
     assert doc["target_sha256"] == TARGET and doc["bodies_sha256"] == sha(body) and body[0] == 0xE9 and len(body) == 5
-    recs, rej, st = census(n)
+    ws = windows()
+    by_start = {w["start"]: w for w in ws}
     keys = ("start", "end", "dest", "dest_id", "slot", "vtable", "size", "align")
-    assert [[r[k] for k in keys] for r in recs] == [[r[k] for k in keys] for r in doc["records"]], "census changed"
-    assert rej == doc["rejected"] and dict(st) == doc["stats"], "census stats changed"
+    for r in doc["records"]:
+        rec, why = examine(n, by_start, r["start"])
+        assert rec is not None and [rec[k] for k in keys] == [r[k] for k in keys], (hex(r["start"]), why)
+        assert not any(w["start"] < r["end"] and r["start"] < w["end"] for w in ws), "covered by another window %#x" % r["start"]
     for r in doc["records"]:
         t = n.code(r["start"], 5)
         assert t[0] == body[0] and sha(t) == r["target_body_sha256"] and r["source_body_sha256"] == sha(body)
