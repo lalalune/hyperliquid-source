@@ -1,0 +1,15 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ (cd research/work-items/RE-015-node115-info-api-collect-builder && python3 rebuild.py)   # replay from bodies.bin
+{"functions": 1, "windows": 1, "bytes": 479, "relocation_fields": 7, "build": {"windows": 1, "bytes": 479}}
+$ (cd research/work-items/RE-015-node115-info-api-collect-builder && python3 rebuild.py --build $TMPDIR/ibt2)   # fresh cargo build, compared and checked against records.json/bodies.bin
+    Finished `release` profile [optimized] target(s) in 7.00s
+{"functions": 1, "windows": 1, "bytes": 479, "relocation_fields": 7, "build": {"windows": 1, "bytes": 479}}
+$ python3 -m unittest tests.test_node115_info_api_collect_builder
+Ran 5 tests in 9.350s
+
+OK
+$ overlaps.py   # all node115 code and data windows
+164195 windows 0 overlaps
