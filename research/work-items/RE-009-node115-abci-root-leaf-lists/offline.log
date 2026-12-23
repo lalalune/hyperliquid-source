@@ -1,0 +1,29 @@
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/leaves.py --scan
+0x648e1f0 vtable code refs 27 in 27 windows, owners [('abci', None)] ; .rela.dyn words naming it ['0x648e5e0', '0x648e5f0']
+0x648e5d8 one code refs 66 in 66 windows, owners [('abci', None)] ; .rela.dyn words naming it []
+0x648e5e8 zero code refs 66 in 66 windows, owners [('abci', None)] ; .rela.dyn words naming it []
+objects with a referrer outside untagged abci windows: 0
+rc=0
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/leaves.py --build $TMPDIR/rlb
+rustc 1.95.0 (59807616e 2026-04-14)
+rc=0
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/leaves.py --objects $TMPDIR/rlb
+large {'vtable': (40, '392ca66ed5d372bb'), 'one': (16, '374708fff7719dd5'), 'zero': (16, '374708fff7719dd5')}
+small build: no record (u64 descriptor sections: 0)
+probe objects 3 72 B
+rc=0
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/leaves.py --verify
+  slot +0x18 -> 0x14199b0 (visit, window node115-fp-abci-low-root-14199b0)
+  slot +0x20 -> 0x14196d0 (children, window node115-abci-leaf-constructor-14196d0)
+0x648e1f0 40 B raw_equal True vtable
+  slot +0x0 -> 0x459280 (.rodata u64 1), slot +0x8 -> 0x648e1f0
+0x648e5d8 16 B raw_equal True one
+  slot +0x0 -> 0x459348 (.rodata u64 0), slot +0x8 -> 0x648e1f0
+0x648e5e8 16 B raw_equal True zero
+3 of 3 objects raw-equal, 72 B
+rc=0
+$ python3 research/work-items/RE-009-node115-abci-root-leaf-lists/leaves.py --register
+not registered (no byte outside relocation words): 0x648e5d8 one
+not registered (no byte outside relocation words): 0x648e5e8 zero
+registered 1 data windows 40 B
+rc=0

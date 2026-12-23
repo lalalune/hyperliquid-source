@@ -1,0 +1,53 @@
+"""RE-009 issue 3923: u64 leaf descriptor and one-leaf lists of the abci state-root visitors."""
+import hashlib
+import json
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research/work-items/RE-009-node115-abci-root-leaf-lists"
+sys.path[:0] = [str(PACKET), str(ROOT / "tools")]
+import leaves  # noqa: E402
+import byte_progress  # noqa: E402
+
+
+class AbciRootLeafLists115(unittest.TestCase):
+    def test_manifest(self):
+        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+            digest, name = line.split(None, 1)
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
+
+    def test_records_against_target(self):
+        leaves.verify()
+        doc = json.loads((PACKET / "records.json").read_text())
+        self.assertEqual([r["address"] for r in doc["records"]], ["0x648e1f0", "0x648e5d8", "0x648e5e8"])
+        self.assertEqual(sum(len(r["relocations"]) for r in doc["records"]), 6)
+
+    def test_owner_rule_snapshot(self):
+        windows = {}
+        for path in sorted((ROOT / "research/byte-windows").glob("*.json")):
+            for w in json.loads(path.read_text()).get("windows", []):
+                if w.get("target") == "node115":
+                    windows.setdefault(w["id"], (w["component"], w.get("dependency")))
+        refs = {r["address"]: r for r in json.loads((PACKET / "target.json").read_text())["records"]}
+        self.assertEqual({a: r["code_references"] for a, r in refs.items()},
+                         {"0x648e1f0": 27, "0x648e5d8": 66, "0x648e5e8": 66})
+        for r in refs.values():
+            self.assertEqual(len(r["windows"]), r["code_references"])
+            for w in r["windows"]:
+                self.assertEqual(windows.get(w), ("abci", None), w)
+
+    def test_data_windows(self):
+        components = json.loads((ROOT / "research/components.json").read_text())["components"]
+        coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
+        mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-abci-root-leaf-")]
+        self.assertEqual(len(mine), 1)
+        self.assertEqual(sum(r["bytes"] for r in mine), 40)
+        self.assertTrue(all(r["raw_equal"] and r["component"] == "abci" and not r.get("dependency")
+                            and r["section"] == ".data.rel.ro" for r in mine))
+        self.assertEqual(sum(r["relocation_bytes"] for r in mine), 8 * 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
