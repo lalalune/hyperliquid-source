@@ -67,6 +67,20 @@ class RegisterCensusDeltaValidationTests(unittest.TestCase):
         self.assertEqual(registry['evidence_sha256'],
                          {'packet/bodies.bin': digest})
 
+    def test_shared_prefix_keeps_other_packet_rows(self):
+        shard = 'research/byte-windows/s1.json'
+        other = dict(window('pkt-writer', 500, 600),
+                     evidence='research/work-items/OTHER/census.json')
+        mine = dict(window('pkt-stale', 700, 800),
+                    evidence='research/work-items/packet/census.json')
+        (self.root / shard).write_text(json.dumps({'windows': [other, mine]}))
+        self.write_registry([], [shard])
+        register_census_delta.register(self.packet)
+        sharded = json.loads((self.root / shard).read_text())
+        self.assertEqual([w['id'] for w in sharded['windows']], ['pkt-writer'])
+        registry = json.loads(self.registry_bytes())
+        self.assertEqual([w['id'] for w in registry['windows']], ['pkt-a'])
+
     def test_malformed_registry_is_refused_before_any_write(self):
         shard = 'research/byte-windows/s1.json'
         (self.root / shard).write_text(json.dumps(
