@@ -11,8 +11,10 @@ hold 688 `.data.rel.ro` input sections. 1,051 target addresses hold a byte-equal
 accepted. 21 of those are ambiguous (two rlib sections that name different symbols fit) and get no credit. 808 are
 already registered, all with the same extent, which independently confirms those windows (703
 `node115-lib-deplocation-*`, 63 `node115-core-dyn-debug-vtable-*`, 20 storage relro, 19 foundation locations,
-3 others). The remaining 222 objects, 6,128 B, are registered as data windows in
-`research/data-windows/dep-sysroot-data-sections.json`: 212 `rust-std` (libstd 120, rustc-demangle 50, miniz_oxide 36,
+3 others). One remaining object (0x64c3cb8, 24 B) consists only of
+pointer slots, so no byte lies outside relocation fields; it is logged as `all-pointer` and not registered.
+The remaining 221 objects, 6,104 B, are registered as data windows in
+`research/data-windows/dep-sysroot-data-sections.json`: 211 `rust-std` (libstd 119, rustc-demangle 50, miniz_oxide 36,
 gimli 3, addr2line 2, hashbrown 1; crates built into the std distribution carry the `rust-std` tag, as their registered
 code windows do) and 10 `rust-core`.
 

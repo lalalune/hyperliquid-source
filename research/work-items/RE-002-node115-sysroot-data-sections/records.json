@@ -52133,59 +52133,6 @@
    ]
   },
   {
-   "address": "0x64c3cb8",
-   "component": "foundation",
-   "dependency": "rust-std",
-   "lib": "std",
-   "relocations": [
-    {
-     "addend": 97178192,
-     "kind": 8,
-     "offset": 0,
-     "width": 8
-    },
-    {
-     "addend": 97178240,
-     "kind": 8,
-     "offset": 8,
-     "width": 8
-    },
-    {
-     "addend": 97131824,
-     "kind": 8,
-     "offset": 16,
-     "width": 8
-    }
-   ],
-   "section": ".data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.505",
-   "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
-   "size": 24,
-   "slots": [
-    {
-     "addend": "0x5cad250",
-     "basis": "sym",
-     "offset": 0,
-     "symbol": "_RNvYNCNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys6thread4unix7cgroups8quota_v10INtNtNtCsgEmfK2I1SDS_4core3ops8function6FnOnceTRNtNtBe_4path4PathEE9call_onceBe_"
-    },
-    {
-     "addend": "0x5cad280",
-     "basis": "sym",
-     "offset": 8,
-     "symbol": "_RNvYNCNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys6thread4unix7cgroups8quota_v1s_0INtNtNtCsgEmfK2I1SDS_4core3ops8function6FnOnceTRNtNtBe_4path4PathEE9call_onceBe_"
-    },
-    {
-     "addend": "0x5ca1d30",
-     "basis": "sym",
-     "offset": 16,
-     "symbol": "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys6thread4unix7cgroups15find_mountpoint"
-    }
-   ],
-   "source_offset": 6064,
-   "users": [
-    "0x5c9de10"
-   ]
-  },
-  {
    "address": "0x64c3e20",
    "component": "foundation",
    "dependency": "rust-std",
@@ -52513,13 +52460,14 @@
   }
  ],
  "summary": {
+  "all_pointer_not_registered": 1,
   "already_registered": 808,
   "already_registered_same_extent": 808,
   "ambiguous": 21,
   "matched_addresses": 1051,
   "new_by_component": {
    "abci": 1,
-   "foundation": 209,
+   "foundation": 208,
    "node-runtime": 3,
    "orderbook": 5,
    "storage": 1,
@@ -52527,10 +52475,10 @@
   },
   "new_by_dependency": {
    "rust-core": 10,
-   "rust-std": 212
+   "rust-std": 211
   },
-  "new_bytes": 6128,
-  "new_windows": 222
+  "new_bytes": 6104,
+  "new_windows": 221
  },
  "target": {
   "path": "artifacts/node/115/hl-node",

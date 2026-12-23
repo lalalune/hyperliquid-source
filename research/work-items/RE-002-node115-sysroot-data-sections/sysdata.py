@@ -243,7 +243,7 @@ def render():
     sigs = dict()
     for f in found:
         sigs.setdefault(f["address"], set()).add(f["signature"])
-    log, new, same, ambiguous, seen = [], [], [], set(), set()
+    log, new, same, allptr, ambiguous, seen = [], [], [], [], set(), set()
     for f in sorted(found, key=lambda f: (f["address"], f["source_offset"])):
         a = f["address"]
         if len(sigs[a]) > 1:
@@ -265,6 +265,10 @@ def render():
             f["registered_extent_equal"] = c[0] == a and c[1] == a + f["size"]
             same.append(f)
             continue
+        if 8 * len(f["slots"]) >= f["size"]:
+            allptr.append(f)
+            log.append("all-pointer %s %d B: no byte outside relocation fields, not registered" % (f["address"], f["size"]))
+            continue
         new.append(f)
         log.append("match %s %d B %s %s slots %s" % (f["address"], f["size"], f["lib"], f["section"],
                    " ".join("%d=%s[%s]" % (s["offset"], s["addend"], s["basis"]) for s in f["slots"])))
@@ -272,7 +276,7 @@ def render():
         log.append("already registered %s %d B as %s (same extent: %s)" % (f["address"], f["size"], f["registered_as"], f["registered_extent_equal"]))
     summary = dict(matched_addresses=len(sigs), ambiguous=len(ambiguous), already_registered=len(same),
                    already_registered_same_extent=sum(f["registered_extent_equal"] for f in same),
-                   new_windows=len(new), new_bytes=sum(f["size"] for f in new),
+                   all_pointer_not_registered=len(allptr), new_windows=len(new), new_bytes=sum(f["size"] for f in new),
                    new_by_dependency={d: sum(f["dependency"] == d for f in new) for d in sorted({f["dependency"] for f in new})},
                    new_by_component={c: sum(f["component"] == c for f in new) for c in sorted({f["component"] for f in new})})
     log.append("summary " + json.dumps(summary, sort_keys=True))

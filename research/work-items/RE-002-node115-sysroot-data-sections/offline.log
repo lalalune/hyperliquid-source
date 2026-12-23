@@ -227,7 +227,7 @@ match 0x64c3b08 24 B std .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.45
 match 0x64c3bb0 24 B std .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.469 slots 0=0x949e3e[bytes 67]
 match 0x64c3c88 24 B std .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.497 slots 0=0x4519f0[bytes 16]
 match 0x64c3ca0 24 B std .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.500 slots 0=0x949f99[bytes 46]
-match 0x64c3cb8 24 B std .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.505 slots 0=0x5cad250[sym] 8=0x5cad280[sym] 16=0x5ca1d30[sym]
+all-pointer 0x64c3cb8 24 B: no byte outside relocation fields, not registered
 match 0x64c3e20 32 B std .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.591 slots 24=0x5ca55f0[sym]
 match 0x64c3e40 32 B std .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.592 slots 24=0x5ca5600[sym]
 ambiguous 0x64c3ef0 32 B: 2 rlib sections with different symbols
@@ -1049,4 +1049,4 @@ already registered 0x64c7c68 24 B as node115-lib-deplocation-64c7c68 (same exten
 already registered 0x64c7ea8 24 B as node115-lib-deplocation-64c7ea8 (same extent: True)
 already registered 0x64c7ec0 24 B as node115-lib-deplocation-64c7ec0 (same extent: True)
 already registered 0x64c7f10 24 B as node115-lib-deplocation-64c7f10 (same extent: True)
-summary {"already_registered": 808, "already_registered_same_extent": 808, "ambiguous": 21, "matched_addresses": 1051, "new_by_component": {"abci": 1, "foundation": 209, "node-runtime": 3, "orderbook": 5, "storage": 1, "transport": 3}, "new_by_dependency": {"rust-core": 10, "rust-std": 212}, "new_bytes": 6128, "new_windows": 222}
+summary {"all_pointer_not_registered": 1, "already_registered": 808, "already_registered_same_extent": 808, "ambiguous": 21, "matched_addresses": 1051, "new_by_component": {"abci": 1, "foundation": 208, "node-runtime": 3, "orderbook": 5, "storage": 1, "transport": 3}, "new_by_dependency": {"rust-core": 10, "rust-std": 211}, "new_bytes": 6104, "new_windows": 221}
