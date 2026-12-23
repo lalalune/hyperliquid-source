@@ -4,6 +4,7 @@ The class of a row depends on the image and on frontier.tsv and registered.tsv, 
 registry state at --write time. Later registrations are reported, not treated as errors.
 """
 import argparse
+import bisect
 import csv
 import gzip
 import hashlib
@@ -23,7 +24,7 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 OWN = "node/src/consensus/"
 SHARED = ("base/src/", "net_utils/src/", "global_constants/src/", "bincode_fork/src/", "db/src/")
 FIRST = re.compile(r"(?:^|/)((?:l1|node|base|net_utils|info_server|evm_rpc|db|bincode_fork|global_constants)/src/.+\.rs)$")
-BACKED = ("registered", "source-path", "type-strings", "emulated-entry")  # inventory.tsv; tools/catalogue.py counts it as module scope
+BACKED = ("registered", "source-path", "type-strings", "emulated-entry", "pool-literal")  # inventory.tsv; tools/catalogue.py counts it as module scope
 UNDECIDED = ("caller-only", "lead", "library-instance", "lead-library")
 COVER = 0.9  # share of a consensus type's variant names, or of its field names, a function must reference
 COLUMNS = ["start", "end", "size", "class", "sources", "consensus_callers", "other_callers"]
@@ -112,7 +113,34 @@ def proved_elsewhere():
                 if r["class"] == "proved" and r["owner"] != "component:consensus"}
 
 
-def classify(g, registered, frontier, leads, types=None, generics=None, proved=None, entries=None):
+def pool_literals(g, rows):
+    """Undecided rows with a .rodata literal no other function takes, whose nearest literals on both sides (skipping
+    the row's own) are taken only by backed consensus rows: the literal sits inside a consensus string pool."""
+    users = dict()
+    for src, targets in g.ro_users.items():
+        for t in targets:
+            users.setdefault(t, set()).add(src)
+    keys = sorted(users)
+    backed = {s for s, c in rows.items() if c in BACKED}
+    out = dict()
+    for s in sorted(r for r, c in rows.items() if c in ("caller-only", "lead")):
+        mine = {s}
+        for t in sorted(g.ro_users.get(s, ())):
+            if users[t] != mine:
+                continue
+            i = bisect.bisect_left(keys, t)
+            lo, hi = i - 1, i + 1
+            while lo >= 0 and users[keys[lo]] <= mine:
+                lo -= 1
+            while hi < len(keys) and users[keys[hi]] <= mine:
+                hi += 1
+            if lo >= 0 and hi < len(keys) and users[keys[lo]] <= backed and users[keys[hi]] <= backed:
+                out[s] = (t, keys[lo], keys[hi])
+                break
+    return out
+
+
+def classify(g, registered, frontier, leads, types=None, generics=None, proved=None, entries=None, pools=True):
     """registered: consensus windows. frontier: other registered starts. leads: extra rows to place."""
     users = sorted({s for t in g.data_users if t in g.rel for s in g.data_users[t]})
     source = {s for s in users if any(p.startswith(OWN) for p in paths(g, s)[0])}
@@ -158,6 +186,8 @@ def classify(g, registered, frontier, leads, types=None, generics=None, proved=N
     proved = proved_elsewhere() if proved is None else proved
     for s in [s for s, c in rows.items() if c in ("caller-only", "lead") and s in proved]:
         rows[s] = "owner-table"
+    for s in pool_literals(g, rows) if pools else ():
+        rows[s] = "pool-literal"
     return rows
 
 
@@ -209,6 +239,7 @@ def controls(g, registered, frontier, leads, rows):
     yield "lead caller unregistered", classify(g, registered, frontier - {min(g.callers_of[lead])}, leads).get(lead) != rows[lead]
     yield "owner table withheld", classify(g, registered, frontier, leads, proved={}) != rows
     yield "emulation list withheld", classify(g, registered, frontier, leads, entries={}) != rows
+    yield "pool literals withheld", classify(g, registered, frontier, leads, pools=False) != rows
 
 
 def column(name):

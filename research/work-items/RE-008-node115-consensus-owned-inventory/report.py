@@ -1,5 +1,5 @@
 """Print the per-row evidence behind the owner-table, inlined-into-other, callers-elsewhere and emulated-entry
-classes (live registry for caller owners; output changes as windows land). See README.md."""
+pool-literal classes (live registry for caller owners; output changes as windows land). See README.md."""
 import csv
 import gzip
 import sys
@@ -48,3 +48,16 @@ entries = inventory.emulated(g)
 for s in of("emulated-entry"):
     print(hex(s), rows[s]["end"], rows[s]["size"], entries[s], "callers",
           ",".join(f"{c:#x}={rows.get(c, {}).get('class', '-')}" for c in sorted(g.callers_of.get(s, ()))))
+print("section: pool-literal rows: the exclusive .rodata literal, its nearest literals on both sides and their users")
+pool = inventory.pool_literals(g, {s: r["class"] for s, r in rows.items()} | {s: "caller-only" for s in of("pool-literal")})
+users = dict()
+for src, targets in g.ro_users.items():
+    for t in targets:
+        users.setdefault(t, set()).add(src)
+for s in of("pool-literal"):
+    t, lo, hi = pool[s]
+    text = g.read(t, 32).split(b"\0")[0][:24]
+    print(hex(s), rows[s]["size"], "literal", hex(t), repr(text), "callers",
+          ",".join(f"{c:#x}={rows.get(c, dict()).get('class', '-')}" for c in sorted(g.callers_of.get(s, ()))))
+    for side, n in (("before", lo), ("after", hi)):
+        print("  ", side, hex(n), repr(g.read(n, 24)), ",".join(f"{u:#x}={rows[u]['class']}" for u in sorted(users[n])))
