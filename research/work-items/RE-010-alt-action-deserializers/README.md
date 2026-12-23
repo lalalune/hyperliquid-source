@@ -9,22 +9,22 @@ original ELF virtual addresses. The captured node was only read, never executed.
 The node reads its `Action` enum from JSON and MessagePack. The enum is tagged by `type`, so serde
 buffers the input and decodes each payload from the buffer. Votes also occur in the state without such a tag
 and are then read directly. One independent Rust description of the
-payload types, `src/node115-alt-trading-action-deserialize`, compiles to bodies equal to 9,523 whole
-`.text` functions (9,294,401 bytes) outside their relocation fields.
+payload types, `src/node115-alt-trading-action-deserialize`, compiles to bodies equal to 9,568 whole
+`.text` functions (9,311,113 bytes) outside their relocation fields.
 
 | Source of the body | Functions | Bytes |
 | --- | ---: | ---: |
-| `Deserialize` of a type written here | 3,268 | 1,147,593 |
+| `Deserialize` of a type written here | 3,296 | 1,158,007 |
 | serde generic that refers to the name of one of these types | 1,060 | 4,145,314 |
-| other generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 5,178 | 3,978,667 |
+| other generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 5,212 | 4,007,792 |
 
-Raw equality is 8,587,475 of 9,294,401 bytes. Other packets already hold many of these functions. This packet
-registers the 1,027 that no other packet holds, 1,280,034 bytes. Of these, 505 windows (308,205 B) are
+Raw equality is 8,602,406 of 9,311,113 bytes. Other packets already hold many of these functions. This packet
+registers the 1,030 that no other packet holds, 1,281,667 bytes. Of these, 505 windows (308,205 B) are
 `Deserialize` bodies of types written here. The others are library code with `dependency: vendored-crates`:
-345 (837,412 B) name an Action type or are called by such a decoder, and 177 (134,417 B) have no
+345 (837,412 B) name an Action type or are called by such a decoder, and 180 (136,050 B) have no
 established caller and are registered neutrally under foundation.
 
-9,523 records rest on 2,035 compiled bodies. Equal bodies at several addresses are separate target functions;
+9,568 records rest on 2,044 compiled bodies. Equal bodies at several addresses are separate target functions;
 windows that reuse a body say so in `source_kind`.
 
 ## What counts as a match
@@ -51,8 +51,8 @@ One compiled body may stand for several target functions only if they call the s
 [audit](../RE-005-node115-reuse-callee-audit/README.md)). `other_callees()` compares each copy with the lowest copy of the
 same compiled function, call by call, with the audit's own comparison. It also covers library records and calls
 through the GOT, which the audit's table does not. A callee must have the same address, the same body, or the same body outside
-displacements. 1,988 of the 9,523 records fail (281 decoders of this crate, 99,269 B; 1,707 library generics,
-2,706,225 B). They stay in `comparison.json` as matches of the code, but are not registered. Seven library windows (18,202 B) of the first record are withdrawn for this. Accepted callees that differ
+displacements. 1,996 of the 9,568 records fail (287 decoders of this crate, 103,082 B; 1,709 library generics,
+2,707,507 B). They stay in `comparison.json` as matches of the code, but are not registered. Seven library windows (18,202 B) of the first record are withdrawn for this. Accepted callees that differ
 only in displacements are not followed further.
 
 ### Correction of the first record
@@ -146,6 +146,21 @@ Against the registry it adds those two windows (3,283 B) and withdraws three dro
 longer equal, and 0x3b627f0 and 0x3b62920 (129 B each) are now copies with other callees of newly recorded bodies, which
 `register()` leaves to the copy job. The other four lost records (0x207bec0, 0x3967b70, 0x39690c0, 0x39ed2e0) stay
 registered by [RE-002-node115-deps-wave-content](../RE-002-node115-deps-wave-content/).
+
+### `QuorumStatus<VoteGlobalAction>` read directly (2026-12-23, fifth step)
+
+In the state, a vote quorum status holding a `VoteGlobalAction` is read without a buffer. The #115 enum readers of
+`QuorumStatus` (0x17b9fd0, 0x478ede0, 0x2f367f0; held by other packets) call a 351 B `visit_enum` (0x288a160,
+0x535af40, 0x3669b70) that reads the variant and, for `Q`, calls the MessagePack enum reader of `VoteGlobalAction`
+(0x478ea40 and its copies) with the name `VoteGlobalAction` (16 B at 0x454da0) and 114 variants. The `direct` bin now
+declares `enum QuorumStatus<V> { Q(V), N }` (the variant letters of
+[RE-008-node115-vendored-p02-decoders](../RE-008-node115-vendored-p02-decoders/harness/l/src/lib.rs)) and keeps its
+decoders for `V = VoteGlobalAction`. The record gains 45 functions and loses none (9,523 to 9,568); 34 of them are
+already registered by other packets. Against the registry it adds three windows (1,633 B): 0x288a160 and 0x535af40 (351 B
+each) and `QuorumStatus::deserialize` 0x289be20 (931 B). Eight call other bodies than their first copy and are left to
+the copy job: 0x3669b70 and 0x3678140 (they call 0x2f36630, the `VoteGlobalAction` enum reader of another packet) and
+six drop-glue copies of outcome arguments. The enum is a state
+type; its windows are registered neutrally (`foundation`, `vendored-crates`).
 
 ## Other findings
 
