@@ -14,12 +14,12 @@ ELF, and checks that every slot target is a registered window.
 
 | Measure | Count |
 | --- | ---: |
-| vtables listed and re-derived from the ELF | 648 |
-| relocated slots (drop + methods) | 697 (24 drop, 673 method) |
-| distinct slot targets | 187 |
+| vtables listed and re-derived from the ELF | 649 |
+| relocated slots (drop + methods) | 699 (25 drop, 674 method) |
+| distinct slot targets | 189 |
 | slot targets without a registered window | 0 |
 
-Slot targets by registered component: foundation 649, foundation/rust-core 9, foundation/vendored-crates 2,
+Slot targets by registered component: foundation 650, foundation/rust-core 10, foundation/vendored-crates 2,
 foundation/rust-alloc 1, abci 30, abci/rust-core 6. The abci slots sit in vtables that also hold a foundation method.
 
 568 of the vtables are `size 0, align 1` with no drop function and one method. The two most shared targets,
@@ -28,12 +28,13 @@ foundation/rust-alloc 1, abci 30, abci/rust-core 6. The abci slots sit in vtable
 They are the `&dyn Expected` vtables of the zero-sized map visitor of RE-002-node115-elf-json-small-map, one per
 instance.
 
-Negative check: all 145 first-party foundation windows that any `.data.rel.ro` relocation points at lie in a listed
+Negative check: all 146 first-party foundation windows that any `.data.rel.ro` relocation points at lie in a listed
 vtable (none is referenced from `.data.rel.ro` outside one).
 
-Open: two functions that RE-001-node115-function-owners leads to foundation are slot targets in `.data.rel.ro` and have
-no window: `0x1565360` (255 B, slots `0x63fe5d8`, `0x63fe5e0`) and `0x15d5b00` (430 B, `production.rs:125`, slot
-`0x6401300`). Their vtables hold no registered foundation window, so they are not in the list above.
+Open: one function that RE-001-node115-function-owners leads to foundation is a slot target in `.data.rel.ro` and has
+no window: `0x1565360` (255 B, slots `0x63fe5d8`, `0x63fe5e0`). Its vtables hold no registered foundation window, so they
+are not in the list above. `0x15d5b00` (430 B, `production.rs:125`) is now registered
+(node115-foundation-production-periodic-15d5b00), and its vtable 0x64012e8 [drop 0x15e04b0, 160, 8, 0x15d5b00] is listed.
 
 ## What this does not show
 
@@ -75,3 +76,5 @@ The reseed moves 28 listed vtables 24 bytes back (most to [0, size, align, fmt] 
 method, and adds 0x643b648, 0x649ce70 and 0x64bcc40: 648 vtables, 697 slots (24 drop, down from 53 of which 29 were
 methods), 145 first-party foundation windows referenced, none outside a listed vtable, every slot target registered.
 The new drop targets 0x2776be0, 0x4de8a80 (vendored-crates) and 0x5b29190 (rust-core) are registered.
+Second reseed the same day, after main registered 0x15d5b00: 649 vtables, 699 slots, 146 first-party windows, none
+outside a listed vtable, every slot target registered.
