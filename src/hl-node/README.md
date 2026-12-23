@@ -47,7 +47,8 @@ Release profile sets `overflow-checks = true` per `RE-002-node115-private-forks-
 The image runs the offline node by default and reports health from `GET /health`. Like #115, the program installs no SIGTERM handler, so the image stops with SIGKILL and relies on the checkpoint rules above.
 
 ```sh
-git ls-files -z -- src rust-toolchain.toml | tar -cf work/context.tar --null -T -
+mkdir -p work
+git ls-files -z -- LICENSE src rust-toolchain.toml | tar -cf work/context.tar --null -T -
 docker build --platform linux/amd64 --network none -t hl-node115 -f src/hl-node/Dockerfile - < work/context.tar
 docker run --network none -v hl-data:/home/hluser/hl/data hl-node115
 ```
