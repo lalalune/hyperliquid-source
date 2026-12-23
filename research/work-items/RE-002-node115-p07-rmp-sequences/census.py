@@ -21,6 +21,7 @@ WINDOW_PREFIX = "node115-p07-rmp-seq-"
 SHARD = "research/byte-windows/p07-rmp-sequences.json"
 # start: (component, what it writes); the component is that of the caller, the code is a published-crate (rmp-serde) instance
 OWNERS = {
+    0x22055B0: ("l1-shared", "rmp-serde 1.3.0 collect_seq of ValueState field hvs, sequence of (B20 hash newtype, ()), in UniqueKeyState<VoteGlobalAction, _, B20, ()>"),
     0x223DBE0: ("abci", "rmp-serde 1.3.0 collect_seq of spot deploy token_name_to_canonical_deployer, sequence of (TokenName, User)"),
 }
 
