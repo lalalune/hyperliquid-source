@@ -318,6 +318,18 @@ def chain_destroy(head):
             callback(arg1, arg2)
 
 
+def _source_field(source, name):
+    # The source is the modelled produce object carrying the
+    # slot/chain fields: a malformed operand (None, a lone
+    # surrogate string, a bare object) died raw with
+    # AttributeError instead of refusing the operand itself.
+    try:
+        return getattr(source, name)
+    except AttributeError:
+        raise ValueError(
+            "produce source must carry an exact %s field" % name)
+
+
 def call_slot_f0(source):
     """Call a source's slot 0xf0. When the slot is the canonical
     forwarder 0x5d2d0e0 it calls *(source+0x8)'s slot 0xf0 with
@@ -327,14 +339,15 @@ def call_slot_f0(source):
         if id(source) in seen:
             raise ValueError("cyclic slot-0xf0 forwarder chain")
         seen.add(id(source))
-        slot = source.slot_f0
+        slot = _source_field(source, "slot_f0")
         if callable(slot):
             return slot()
         if _exact(slot, "slot 0xf0") != CANONICAL_PRODUCE_F0:
             raise ValueError("slot 0xf0 must be callable or canonical")
-        if source.next_source is None:
+        next_source = _source_field(source, "next_source")
+        if next_source is None:
             raise ValueError("canonical forwarder has no next source")
-        source = source.next_source
+        source = next_source
 
 
 def default_produce(source):
@@ -349,12 +362,12 @@ def default_produce(source):
     for _ in range(3):
         if hop is None:
             raise ValueError("produce chain ends before a custom slot")
-        slot = hop.slot_f0
+        slot = _source_field(hop, "slot_f0")
         if callable(slot):
             return call_slot_f0(hop)
         if _exact(slot, "slot 0xf0") != CANONICAL_PRODUCE_F0:
             raise ValueError("slot 0xf0 must be callable or canonical")
-        hop = hop.next_source
+        hop = _source_field(hop, "next_source")
     if hop is None:
         raise ValueError("produce chain ends before the fourth hop")
     return call_slot_f0(hop)
@@ -369,8 +382,9 @@ def fetch(mode, source):
     key, error = select_key(mode)
     if error is not None:
         return error, None
-    if produce_path(source.slot_e8) == "custom":
-        result = source.slot_e8()
+    slot_e8 = _source_field(source, "slot_e8")
+    if produce_path(slot_e8) == "custom":
+        result = slot_e8()
     else:
         result = default_produce(source)
     if type(result) is not ProduceResult:
