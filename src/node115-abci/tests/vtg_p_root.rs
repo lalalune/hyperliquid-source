@@ -178,9 +178,14 @@ fn variant_table_matches_the_derived_arms() {
             );
             let kind = kinds.iter().find(|(name, _)| *name == parts[2]).unwrap().1;
             // The original table fixes all child indices and widths. The
-            // later small-field and map replays bind previously unknown
+            // later VTG replays bind previously unknown
             // descriptors to their visit and create methods.
             let kind = match (parts[1], kind) {
+                ("0x6493c18", PFieldKind::Unmapped) => PFieldKind::NamedPairs,
+                ("0x6491580", PFieldKind::Unmapped) => PFieldKind::Dwords,
+                ("0x6493d30", PFieldKind::Unmapped) => PFieldKind::Words,
+                ("0x6493e20", PFieldKind::Unmapped) => PFieldKind::Addresses,
+
                 ("0x6493bf0", PFieldKind::Unmapped) => PFieldKind::MapBytesU64,
                 ("0x6493c40", PFieldKind::Unmapped) => PFieldKind::MapBytesRaw4,
                 ("0x6493c68", PFieldKind::Unmapped) => PFieldKind::MapBytesU8,
@@ -509,4 +514,39 @@ fn controls_change_the_root() {
     assert_ne!(some, none);
     assert_ne!(some, keyed);
     assert_ne!(none, keyed);
+}
+
+#[test]
+fn sequence_kinds_require_typed_elements() {
+    for (tag, kind) in [
+        (0x06, PField::NamedPairs(vec![], vec![])),
+        (0x0a, PField::Dwords(vec![])),
+        (0x16, PField::Words(vec![])),
+    ] {
+        assert!(VtgP::new(tag, vec![kind]).is_ok());
+        for wrong in [PField::Value(vec![]), PField::Addresses(vec![])] {
+            assert_eq!(
+                VtgP::new(tag, vec![wrong]),
+                Err(VtgPError::FieldShape {
+                    variant: tag,
+                    field: 0
+                })
+            );
+        }
+    }
+    let pair = vec![
+        PField::Value(vec![0; 8]),
+        PField::Addresses(vec![]),
+        PField::Addresses(vec![]),
+    ];
+    assert!(VtgP::new(0x24, pair.clone()).is_ok());
+    let mut wrong = pair;
+    wrong[2] = PField::Value(vec![0; 20]);
+    assert_eq!(
+        VtgP::new(0x24, wrong),
+        Err(VtgPError::FieldShape {
+            variant: 0x24,
+            field: 2
+        })
+    );
 }
