@@ -1946,8 +1946,11 @@ def main():
             data, sections)
         confirmed = []
         for site in raw_e8:
+            # Exactly the five-byte call: a longer window ends inside a
+            # later instruction, which objdump prints as bare prefixes
+            # ("rex.RB" at 0x63b7d9a) that are not instructions.
             for addr, mnemonic, operands in parse_insns(
-                    objdump_range(site, site + 16)):
+                    objdump_range(site, site + 5)):
                 if addr == site and mnemonic == "call" \
                         and operands.split(" ", 1)[0] == "63d8e70":
                     confirmed.append(site)
