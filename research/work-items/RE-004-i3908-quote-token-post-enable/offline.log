@@ -1,0 +1,45 @@
+$ python3 research/work-items/RE-004-i3908-quote-token-post-enable/emulate.py --verify
+verify: ok
+$ python3 research/work-items/RE-004-i3908-quote-token-post-enable/emulate.py --self-test
+cases.tsv: 1088 rows re-derived
+patch 0x2c53173=0x84 (0x3c47ae0 answer inverted (jne -> je at 0x2c53172)): changes 816 rows
+patch 0x2c531a4=0x84 (0x420e860 Some test inverted (jne -> je at 0x2c531a3)): changes 392 rows
+patch 0x2c531df=0x84 (0x420e760 Ok test inverted (jne -> je at 0x2c531de)): changes 129 rows
+patch 0x2c53397=0x84 (registration tag test inverted (jne -> je at 0x2c53396)): changes 612 rows
+patch 0x2c533ff=0x85 (copy tag test inverted (je -> jne at 0x2c533fe)): changes 387 rows
+patch 0x420e7bd=0x5d (maxsd floor 10.0 -> minsd (0x420e7bb)): changes 114 rows
+patch 0x420ea13=0x03 (quantity / 100 shift 2 -> 3 (0x420ea13)): changes 114 rows
+patch 0x420e8d6=0x01 (USDC test of 0x420e860 against 1 (0x420e8d6)): changes 129 rows
+$ python3 -m unittest tests.test_assets_quote_token_post_enable_115 -v
+test_committed_rows_rederive (tests.test_assets_quote_token_post_enable_115.QuoteTokenPostEnable115.test_committed_rows_rederive) ... ok
+test_listed_pair_is_not_registered (tests.test_assets_quote_token_post_enable_115.QuoteTokenPostEnable115.test_listed_pair_is_not_registered) ... ok
+test_manifest (tests.test_assets_quote_token_post_enable_115.QuoteTokenPostEnable115.test_manifest) ... ok
+test_no_usdc_pair_registers_at_two (tests.test_assets_quote_token_post_enable_115.QuoteTokenPostEnable115.test_no_usdc_pair_registers_at_two) ... ok
+test_panics (tests.test_assets_quote_token_post_enable_115.QuoteTokenPostEnable115.test_panics) ... ok
+test_registers_at_the_usdc_price_then_copies (tests.test_assets_quote_token_post_enable_115.QuoteTokenPostEnable115.test_registers_at_the_usdc_price_then_copies) ... ok
+test_registration_refusal_is_returned (tests.test_assets_quote_token_post_enable_115.QuoteTokenPostEnable115.test_registration_refusal_is_returned) ... ok
+test_small_tree_becomes_a_deque_on_insert (tests.test_assets_quote_token_post_enable_115.QuoteTokenPostEnable115.test_small_tree_becomes_a_deque_on_insert) ... ok
+test_value_floor_and_quantity (tests.test_assets_quote_token_post_enable_115.QuoteTokenPostEnable115.test_value_floor_and_quantity) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 5.148s
+
+OK
+verify: ok
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib quote_tokens
+test quote_tokens::tests::enable_arm_checks_as_0x2c52d30 ... ok
+test quote_tokens::tests::quote_token_status_is_written_as_0x3c497c0_and_0x2c53550 ... ok
+test quote_tokens::tests::post_enable_runs_as_0x2c5315d ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 198 filtered out; finished in 0.04s
+$ bash mutations.sh
+mutation: listed pair ignored (always register): detected (test fails)
+mutation: price 1.0 without a USDC pair: detected (test fails)
+mutation: scale from the quote token's sz decimals: detected (test fails)
+mutation: floor 1.0: detected (test fails)
+mutation: f64::max for maxsd (NaN): detected (test fails)
+mutation: quantity not rounded to 100: detected (test fails)
+mutation: x * 100 saturating instead of the u64::MAX / 10000 test: detected (test fails)
+mutation: +0x40 copied from +0x10: detected (test fails)
+mutation: stored under the USDC pair: detected (test fails)
+mutation: an existing value kept: detected (test fails)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 198 filtered out; finished in 0.16s
