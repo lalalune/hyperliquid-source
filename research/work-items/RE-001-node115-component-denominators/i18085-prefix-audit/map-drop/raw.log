@@ -1,0 +1,97 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 visitor replay OK caller comparisons replayed dispatch replayed caller cleanup replayed
+node115-deps-wave-newtypes-21dc080 rmp_serde 1.3.0 _ZN4core3ptr97drop_in_place$LT$serde..private..de..content..MapDeserializer$LT$rmp_serde..decode..Error$GT$$GT$17h2bacc09eb5935ce7E 0x10dc768 467dfbb31d686d19855da70ce4583371f3fe0e1cdb7f1f3891aa44cf42e7f6f7
+0x21dc080 4156 push r14
+0x21dc082 53 push rbx
+0x21dc083 50 push rax
+0x21dc084 4889fb mov rbx, rdi
+0x21dc087 4883c720 add rdi, 0x20
+0x21dc08b e890786400 call 0x2823920
+0x21dc090 803b16 cmp byte ptr [rbx], 0x16
+0x21dc093 7508 jne 0x21dc09d
+0x21dc095 4883c408 add rsp, 8
+0x21dc099 5b pop rbx
+0x21dc09a 415e pop r14
+0x21dc09c c3 ret -
+0x21dc09d 4889df mov rdi, rbx
+0x21dc0a0 4883c408 add rsp, 8
+0x21dc0a4 5b pop rbx
+0x21dc0a5 415e pop r14
+0x21dc0a7 e904ceffff jmp 0x21d8eb0
+0x21dc0ac 4989c6 mov r14, rax
+0x21dc0af 803b16 cmp byte ptr [rbx], 0x16
+0x21dc0b2 7408 je 0x21dc0bc
+0x21dc0b4 4889df mov rdi, rbx
+0x21dc0b7 e8f4cdffff call 0x21d8eb0
+0x21dc0bc 4c89f7 mov rdi, r14
+0x21dc0bf e88c492104 call 0x63f0a50
+0x21dc0c4 ff15f6333004 call qword ptr [rip + 0x43033f6]
+_ZN4core3ptr97drop_in_place$LT$serde..private..de..content..MapDeserializer$LT$rmp_serde..decode..Error$GT$$GT$17h2bacc09eb5935ce7E 6fc27ddf7177df0a9107892c3f1c549d522d5dc95558847cc5372d07efd5f023 [{'offset': 12, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 40, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 56, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 64, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 70, 'width': 4, 'kind': 9, 'addend': -4}] {'bytes': 74, 'raw_equal_bytes': 55, 'relocation_bytes': 20, 'non_relocation_bytes': 54, 'equal_non_relocation_bytes': 54, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [12, 13, 14, 40, 41, 42, 43, 56, 57, 58, 59, 64, 65, 66, 67, 70, 71, 72, 73], 'non_relocation_difference_offsets': []}
+callee 0x2823920 0x28239ec alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (one of 4 identical bodies) c325c857ce47a0cbd48e59eaaceb2df214dc7d2f6052ab268cefba1ab3cfda64
+callee 0x21d8eb0 0x21d906d serde_core 1.0.229 _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$17hc37c92e88f975ff8E 9fcdf1acb01753119ae5d9e41b3ccb1354827912ed040cd481e1b83952b46892
+callee 0x1680cab 0x1680cbf rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7
+LSDA 0x200188 {'header': {'lpstart_encoding': 255, 'lpstart_value': None, 'ttype_encoding': 155, 'ttype_offset': 21, 'call_site_encoding': 1, 'call_site_table_length': 16, 'call_site_table_length_offset': 4, 'call_site_table_offset': 5, 'header_bytes_hex': 'ff9b150110'}, 'call_site_table_bytes_hex': '0b052c0010240000340844013c0e0000', 'call_sites': [{'index': 0, 'start_offset': 11, 'byte_length': 5, 'landing_pad': '0x2c', 'action': 0}, {'index': 1, 'start_offset': 16, 'byte_length': 36, 'landing_pad': '0x0', 'action': 0}, {'index': 2, 'start_offset': 52, 'byte_length': 8, 'landing_pad': '0x44', 'action': 1}, {'index': 3, 'start_offset': 60, 'byte_length': 14, 'landing_pad': '0x0', 'action': 0}]}
+caller 962 0x2024932 488dbc24a0000000 lea rdi, [rsp + 0xa0]
+caller 970 0x202493a 4c897b08 mov qword ptr [rbx + 8], r15
+caller 974 0x202493e 48c70302000000 mov qword ptr [rbx], 2
+caller 981 0x2024945 e8d6ef7f00 call 0x2823920
+caller 986 0x202494a 80bc248000000016 cmp byte ptr [rsp + 0x80], 0x16
+caller 994 0x2024952 740d je 0x2024961
+caller 996 0x2024954 488dbc2480000000 lea rdi, [rsp + 0x80]
+caller 1004 0x202495c e84f451b00 call 0x21d8eb0
+masked +55 redirects to valid FDE 0x2823920 instead of 0x21d8eb0
+unmasked +50 JE -> JNE rejected
+caller unwind 1749 0x2024c45 4889c3 mov rbx, rax
+caller unwind 1752 0x2024c48 80bc248000000016 cmp byte ptr [rsp + 0x80], 0x16
+caller unwind 1760 0x2024c50 743c je 0x2024c8e
+caller unwind 1762 0x2024c52 488dbc2480000000 lea rdi, [rsp + 0x80]
+caller unwind 1770 0x2024c5a e851421b00 call 0x21d8eb0
+caller unwind 1775 0x2024c5f eb2d jmp 0x2024c8e
+caller unwind 1777 0x2024c61 ff1559a84b04 call qword ptr [rip + 0x44ba859]
+node115-deps-wave-newtypes-3b65110 rmp_serde 1.3.0 _ZN4core3ptr97drop_in_place$LT$serde..private..de..content..MapDeserializer$LT$rmp_serde..decode..Error$GT$$GT$17h2bacc09eb5935ce7E 0x123c4b0 dbc6f3ff4cab41f64eb268604eec5a3518fcfadab5f2063e93493a32da0a98d5
+0x3b65110 4156 push r14
+0x3b65112 53 push rbx
+0x3b65113 50 push rax
+0x3b65114 4889fb mov rbx, rdi
+0x3b65117 4883c720 add rdi, 0x20
+0x3b6511b e850cf1f00 call 0x3d62070
+0x3b65120 803b16 cmp byte ptr [rbx], 0x16
+0x3b65123 7508 jne 0x3b6512d
+0x3b65125 4883c408 add rsp, 8
+0x3b65129 5b pop rbx
+0x3b6512a 415e pop r14
+0x3b6512c c3 ret -
+0x3b6512d 4889df mov rdi, rbx
+0x3b65130 4883c408 add rsp, 8
+0x3b65134 5b pop rbx
+0x3b65135 415e pop r14
+0x3b65137 e9f4d4ffff jmp 0x3b62630
+0x3b6513c 4989c6 mov r14, rax
+0x3b6513f 803b16 cmp byte ptr [rbx], 0x16
+0x3b65142 7408 je 0x3b6514c
+0x3b65144 4889df mov rdi, rbx
+0x3b65147 e8e4d4ffff call 0x3b62630
+0x3b6514c 4c89f7 mov rdi, r14
+0x3b6514f e8fcb88802 call 0x63f0a50
+0x3b65154 ff1566a39702 call qword ptr [rip + 0x297a366]
+_ZN4core3ptr97drop_in_place$LT$serde..private..de..content..MapDeserializer$LT$rmp_serde..decode..Error$GT$$GT$17h2bacc09eb5935ce7E 6fc27ddf7177df0a9107892c3f1c549d522d5dc95558847cc5372d07efd5f023 [{'offset': 12, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 40, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 56, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 64, 'width': 4, 'kind': 4, 'addend': -4}, {'offset': 70, 'width': 4, 'kind': 9, 'addend': -4}] {'bytes': 74, 'raw_equal_bytes': 55, 'relocation_bytes': 20, 'non_relocation_bytes': 54, 'equal_non_relocation_bytes': 54, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [12, 13, 14, 40, 41, 42, 43, 56, 57, 58, 59, 64, 65, 66, 67, 70, 71, 72, 73], 'non_relocation_difference_offsets': []}
+callee 0x3d62070 0x3d6213c alloc (rustc-1.95.0-sysroot) _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (one of 4 identical bodies) d12a3e4afde54b683f4f6bae0d42a4a66621cea58c191347c2efd968f8a7b8c2
+callee 0x3b62630 0x3b627ed serde_core 1.0.229 _ZN4core3ptr58drop_in_place$LT$serde_core..private..content..Content$GT$17hc37c92e88f975ff8E 006887bce411358da1d17f82cdbe848d416b2bc9744755571542ac77b584ec66
+callee 0x1680cab 0x1680cbf rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7
+LSDA 0x2f26b0 {'header': {'lpstart_encoding': 255, 'lpstart_value': None, 'ttype_encoding': 155, 'ttype_offset': 21, 'call_site_encoding': 1, 'call_site_table_length': 16, 'call_site_table_length_offset': 4, 'call_site_table_offset': 5, 'header_bytes_hex': 'ff9b150110'}, 'call_site_table_bytes_hex': '0b052c0010240000340844013c0e0000', 'call_sites': [{'index': 0, 'start_offset': 11, 'byte_length': 5, 'landing_pad': '0x2c', 'action': 0}, {'index': 1, 'start_offset': 16, 'byte_length': 36, 'landing_pad': '0x0', 'action': 0}, {'index': 2, 'start_offset': 52, 'byte_length': 8, 'landing_pad': '0x44', 'action': 1}, {'index': 3, 'start_offset': 60, 'byte_length': 14, 'landing_pad': '0x0', 'action': 0}]}
+caller 962 0x3a7d492 488dbc24a0000000 lea rdi, [rsp + 0xa0]
+caller 970 0x3a7d49a 4c897b08 mov qword ptr [rbx + 8], r15
+caller 974 0x3a7d49e 48c70302000000 mov qword ptr [rbx], 2
+caller 981 0x3a7d4a5 e8c64b2e00 call 0x3d62070
+caller 986 0x3a7d4aa 80bc248000000016 cmp byte ptr [rsp + 0x80], 0x16
+caller 994 0x3a7d4b2 740d je 0x3a7d4c1
+caller 996 0x3a7d4b4 488dbc2480000000 lea rdi, [rsp + 0x80]
+caller 1004 0x3a7d4bc e86f510e00 call 0x3b62630
+masked +55 redirects to valid FDE 0x3d62070 instead of 0x3b62630
+unmasked +50 JE -> JNE rejected
+caller unwind 1749 0x3a7d7a5 4889c3 mov rbx, rax
+caller unwind 1752 0x3a7d7a8 80bc248000000016 cmp byte ptr [rsp + 0x80], 0x16
+caller unwind 1760 0x3a7d7b0 743c je 0x3a7d7ee
+caller unwind 1762 0x3a7d7b2 488dbc2480000000 lea rdi, [rsp + 0x80]
+caller unwind 1770 0x3a7d7ba e8714e0e00 call 0x3b62630
+caller unwind 1775 0x3a7d7bf eb2d jmp 0x3a7d7ee
+caller unwind 1777 0x3a7d7c1 ff15f91ca602 call qword ptr [rip + 0x2a61cf9]
