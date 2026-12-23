@@ -192,3 +192,44 @@ def test_pinned_tables_are_read_only():
     assert option_type(0x6504C60) == 26
     assert lookup(0x6504C60, "target")["pack"] == 0x10000001A
     assert sorted(all_keys()) == ["clock", "file_system", "target"]
+
+
+
+def test_pinned_constants_refused_0415():
+    # MAPS rebound spelling the target map's pack as the
+    # file_system/clock pack made option_type return 22
+    # instead of 26 and lookup("target") miss on a
+    # rewritten key; a rewritten DIGEST/helper address
+    # was spelled as this binding. The read-only tables
+    # could not be mutated in place, but the module
+    # names could be rebound or deleted unchecked.
+    import composite_env_maps_115 as _mod0415
+    names = ('DIGEST', 'MAPS', 'INSERT_HELPER',
+             'MAP_DESTRUCTOR', 'INITIALIZER')
+    saved = {name: getattr(_mod0415, name) for name in names}
+    try:
+        for field in names:
+            setattr(_mod0415, field, 0)
+            try:
+                lookup(0x6504C60, "target")
+            except ValueError as exc:
+                assert "not the pinned value" in str(exc), exc
+            else:
+                raise AssertionError(
+                    "tampered %s accepted" % field)
+            finally:
+                setattr(_mod0415, field, saved[field])
+        del _mod0415.MAPS
+        try:
+            all_keys()
+        except ValueError as exc:
+            assert "not the pinned value" in str(exc), exc
+        else:
+            raise AssertionError("deleted MAPS accepted")
+    finally:
+        for name, value in saved.items():
+            setattr(_mod0415, name, value)
+    assert option_type(0x6504C60) == 26
+    assert verification(0x6504C60) == 1
+    assert lookup(0x6504C60, "target")["pack"] == 0x10000001A
+    assert sorted(all_keys()) == ["clock", "file_system", "target"]
