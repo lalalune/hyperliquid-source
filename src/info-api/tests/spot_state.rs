@@ -1,4 +1,8 @@
-use info_api::response::spot::{write_spot_state, Balance, EvmEscrow, SpotState, TokenValues};
+use info_api::response::spot::{
+    write_spot_state, Balance, BalanceReply, EvmEscrow, EvmEscrowReply, SpotState,
+    SpotStateReply, TokenValues,
+};
+use std::collections::BTreeMap;
 use std::io::{self, Write};
 
 fn json(state: &SpotState<'_>) -> String {
@@ -109,4 +113,42 @@ fn a_writer_failure_preserves_only_the_written_prefix() {
     let err = write_spot_state(&mut out, &SpotState::default()).unwrap_err();
     assert_eq!(err.kind(), io::ErrorKind::BrokenPipe);
     assert_eq!(out.0, &br#"{"balances":[]}"#[..11]);
+}
+
+#[test]
+fn without_portfolio_margin_drops_only_portfolio_margin_fields() {
+    let state = SpotStateReply {
+        portfolio_margin_enabled: true,
+        balances: vec![BalanceReply {
+            coin: "HYPE".into(),
+            token: Some(150),
+            total: "10.0".into(),
+            hold: "1.0".into(),
+            entry_ntl: "300.0".into(),
+            spot_hold: Some("0.5".into()),
+            ltv: Some("0.65".into()),
+            borrowed: Some("2.0".into()),
+            supplied: Some("3.0".into()),
+        }],
+        evm_escrows: vec![EvmEscrowReply {
+            coin: "HYPE".into(),
+            token: 150,
+            total: "1.0".into(),
+        }],
+        portfolio_margin_ratio: Some("0.4".into()),
+        token_to_portfolio_borrow_ratio: Some(BTreeMap::from([(150, "0.2".into())])),
+        token_to_portfolio_supply_ratio: Some(BTreeMap::from([(150, "0.3".into())])),
+        token_to_available_after_maintenance: Some(BTreeMap::from([(150, "9.0".into())])),
+    };
+    // ignorePortfolioMargin: true must not leak any portfolio-margin field,
+    // while the plain spot balance and escrow stay byte-identical.
+    assert_eq!(
+        state.without_portfolio_margin().to_json(),
+        concat!(
+            r#"{"balances":[{"coin":"HYPE","token":150,"total":"10.0","hold":"1.0","#,
+            r#""entryNtl":"300.0","spotHold":"0.5"}],"evmEscrows":[{"coin":"HYPE","token":150,"total":"1.0"}]}"#
+        )
+    );
+    // The unfiltered reply still carries them.
+    assert!(state.to_json().contains(r#""portfolioMarginEnabled":true"#));
 }
