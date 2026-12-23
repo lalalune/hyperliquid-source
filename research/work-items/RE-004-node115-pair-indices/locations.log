@@ -1,0 +1,6 @@
+== 2026-12-22 panic-location content
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-node115-pair-indices
+RE-004-node115-pair-indices first-party locations 1 without harness code 0
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-pair-indices/harness/Cargo.toml; python3 tools/operand_audit_115.py research/work-items/RE-004-node115-pair-indices $T/x86_64-unknown-linux-gnu/release/deps
+0x235feb0 403 node115-re004-pair-indices-235feb0 ok pair_indices 9
+windows 1 checked 1 mismatches 0 of which panic-location file only 0

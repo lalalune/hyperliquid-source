@@ -119,11 +119,11 @@ pub fn token<T>(token_infos: &Vec<T>, i: usize) -> &T {
         token_infos.get(i)     .unwrap()
 }
 
+#[inline]
+pub fn token_mut<T>(token_infos: &mut Vec<T>, i: usize) -> &mut T {
 
-
-
-
-
+        token_infos.get_mut(i)     .unwrap()
+}
 
 
 

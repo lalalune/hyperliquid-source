@@ -1,5 +1,7 @@
 #![forbid(unsafe_code)]
 //! Clean-room stand-ins for the l1 quantity types reached from the two-leg settle routine.
+//! This crate (hl_ws_qtys) has its manifest in l1/src/qtys so that its panic Locations carry the
+//! node 115 paths; the Wei subtraction macro is invoked at l1/src/qtys/impl_wei.rs:6:1 as in node 115.
 use std::hint::black_box;
 use std::panic::Location;
 
@@ -11,17 +13,23 @@ pub fn quantity_alert(kind: u32, location: &'static Location<'static>) {
 
 #[derive(Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Wei(pub u64);
-impl std::ops::SubAssign for Wei {
-    fn sub_assign(&mut self, rhs: Self) {
-        match self.0.checked_sub(rhs.0) {
-            Some(v) => self.0 = v,
-            None => {
-                quantity_alert(0, Location::caller());
-                self.0 = self.0.saturating_sub(rhs.0);
+macro_rules! checked_sub_assign {
+    ($t:ident) => {
+        impl std::ops::SubAssign for $t {
+            fn sub_assign(&mut self, rhs: Self) {
+                match self.0.checked_sub(rhs.0) {
+                    Some(v) => self.0 = v,
+                    None => {
+                        quantity_alert(0, Location::caller());
+                        self.0 = self.0.saturating_sub(rhs.0);
+                    }
+                }
             }
         }
-    }
+    };
 }
+
+mod impl_wei;
 
 pub struct Px(pub u64);
 pub struct Sz(pub u64);

@@ -53,3 +53,5 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests.test_assets_i3908_b5_pric
 ```
 
 Negative controls in the test module: a flipped non-relocation byte in each window, a shifted FDE bound and a foreign dependency tag must each fail verification. Output: [offline.log](offline.log).
+
+Follow-up (2026-12-22): tools/panic_locations_115.py reads every Location #115 loads; the operand audit had passed these windows while the harness named meta.rs. #115 loads l1/src/spot_meta.rs:119:33 (token lookup), :590:25 (spot index) and :1055:9 (price-decimals subtraction) in 0x2891af0 and 0x5a22ef0, and l1/src/perp_meta.rs:163:38 and :287:28 in 0x3be28a0. The lookups now sit on those lines and columns in harness l1/src/spot_meta.rs and perp_meta.rs (other lines not recovered). Census rebuild unchanged, 8 of 8 first-party locations covered (offline.log).

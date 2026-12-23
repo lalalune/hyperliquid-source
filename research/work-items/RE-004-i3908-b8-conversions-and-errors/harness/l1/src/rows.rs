@@ -15,7 +15,7 @@ pub struct Perp {
 
 impl Perp {
     pub fn asset(&self, index: usize) -> usize {
-        self.pdi * 10_000 + index
+        crate::asset::pdi::encode(self.pdi, index)
     }
 }
 
