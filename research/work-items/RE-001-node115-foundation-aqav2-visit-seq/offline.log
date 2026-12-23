@@ -1,0 +1,60 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+$ bash research/work-items/RE-001-node115-foundation-aqav2-visit-seq/build.sh $TMPDIR/aq/a 16   (run earlier, exit 0)
+$ bash research/work-items/RE-001-node115-foundation-aqav2-visit-seq/build.sh $TMPDIR/aq/b 16   (run earlier, exit 0)
+$ python3 -B research/work-items/RE-001-node115-foundation-aqav2-visit-seq/replay.py --write /home/user/tmp/foundation-p01/aq/a /home/user/tmp/foundation-p01/aq/b
+RE-001-node115-foundation-aqav2-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 3 windows 3 bytes 6618 distinct bodies 1 outside relocations 6318 raw equal 6344
+functions referred to 33 with the body of the compiled function 31 windows where all agree 1
+named by own text 3 by callers 0
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-aqav2-visit-seq/replay.py /home/user/tmp/foundation-p01/aq/a /home/user/tmp/foundation-p01/aq/b
+RE-001-node115-foundation-aqav2-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 3 windows 3 bytes 6618 distinct bodies 1 outside relocations 6318 raw equal 6344
+functions referred to 33 with the body of the compiled function 31 windows where all agree 1
+named by own text 3 by callers 0
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-aqav2-visit-seq/replay.py
+RE-001-node115-foundation-aqav2-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+candidates 3 windows 3 bytes 6618 distinct bodies 1 outside relocations 6318 raw equal 6344
+functions referred to 33 with the body of the compiled function 31 windows where all agree 1
+named by own text 3 by callers 0
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-aqav2-visit-seq/control.py /home/user/tmp/foundation-p01/aq/a
+<<Aqav2TokenInfo as Deserialize>::__Visitor as Visitor>::visit_seq::<SeqDeserializer<Copied<Iter<u8>>, Error>> 2206 target 2206 matches 0x180af90 0x2f8fd40 0x47e2760
+exit 0
+$ bash research/work-items/RE-001-node115-foundation-user-state-visit-seq/build.sh $TMPDIR/aq/ctl 16   (run earlier, exit 0; unchanged harness: AlloyAddress is an alias)
+$ python3 -B research/work-items/RE-001-node115-foundation-aqav2-visit-seq/control.py /home/user/tmp/foundation-p01/aq/ctl
+<<Aqav2TokenInfo as Deserialize>::__Visitor as Visitor>::visit_seq::<SeqDeserializer<Copied<Iter<u8>>, Error>> 1551 target 2206 matches none
+exit 0
+$ diff -r -x target research/work-items/RE-001-node115-foundation-user-state-visit-seq/harness research/work-items/RE-001-node115-foundation-aqav2-visit-seq/harness
+diff -r -x target research/work-items/RE-001-node115-foundation-user-state-visit-seq/harness/l/src/spot_evm.rs research/work-items/RE-001-node115-foundation-aqav2-visit-seq/harness/l/src/spot_evm.rs
+9c9
+< pub struct AlloyFixedBytes<const N: usize>(pub [u8; N]);
+---
+> #[repr(transparent)] pub struct AlloyFixedBytes<const N: usize>(pub [u8; N]);
+12c12,19
+< pub type AlloyAddress = AlloyFixedBytes<20>;
+---
+> #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default)] #[repr(transparent)]
+> pub struct AlloyAddress(pub AlloyFixedBytes<20>);
+> impl<'de> Deserialize<'de> for AlloyAddress {
+>     #[inline]
+>     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+>         Deserialize::deserialize(deserializer).map(Self)
+>     }
+> }
+exit 1
+$ cd research/work-items/RE-001-node115-foundation-aqav2-visit-seq && python3 -B register.py
+registered 3 in research/byte-windows/assets-aqav2-token-info-visit-seq.json
+exit 0
+$ overlaps.py
+147826 windows 0 overlaps
+exit 0
