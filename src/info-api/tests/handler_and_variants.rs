@@ -146,7 +146,7 @@ fn all_55_info_request_variants_dispatch_cleanly_with_guard_balance() {
         // deserialization, and unknown fields are ignored by the
         // variants that do not declare them.
         let req = format!(
-            r#"{{"type":"{}","user":"{}","builder":"{}","id":0,"token":0,"outcome":0,"question":0,"coin":"BTC","venue":"hl","request":{{"type":"referrerStates"}},"outPath":"snap.bin"}}"#,
+            r#"{{"type":"{}","user":"{}","builder":"{}","id":0,"token":0,"outcome":0,"question":0,"dex":"","coin":"BTC","venue":"hl","request":{{"type":"referrerStates"}},"outPath":"snap.bin"}}"#,
             kind.as_wire_name(),
             user_hex,
             builder_hex
