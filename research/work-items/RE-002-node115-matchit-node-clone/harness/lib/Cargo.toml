@@ -1,0 +1,8 @@
+[package]
+name = "mrlib"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+axum = { version = "=0.6.20", features = ["ws", "headers", "query", "json", "http1", "http2"] }
+tokio = { version = "=1.53.1", features = ["full"] }
