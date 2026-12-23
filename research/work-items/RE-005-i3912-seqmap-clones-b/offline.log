@@ -1,0 +1,36 @@
+$ readlink /tmp/node115-re005-i3912-seqmap-clones-b
+<checkout>
+$ (cd /tmp/node115-re005-i3912-seqmap-clones-b/research/work-items/RE-005-i3912-seqmap-clones-b/harness && cargo +1.95.0 build --release --offline --locked --config profile.release.package.family_c.codegen-units=6 --config profile.release.package.family_d.codegen-units=8)   (CARGO_INCREMENTAL=0, RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0", CARGO_TARGET_DIR=<scratch a>)
+   Compiling family_d v0.0.0 (<checkout>/research/work-items/RE-005-i3912-seqmap-clones-b/harness/d)
+error: linking with `cc` failed: exit status: 1
+  = note: rust-lld: error: undefined symbol: _rjem_malloc
+error: could not compile `family_b_bin` (bin "family_b_bin") due to 1 previous error
+(the final link of family_b_bin fails on the jemalloc symbols, as in the packet this harness is copied from; the compared post-ThinLTO objects are written before it)
+$ python3 research/work-items/RE-005-i3912-seqmap-clones-b/clones.py --write <scratch a>/release/deps --build dcgu8 --reset
+3 windows 1323 bytes 1190 raw-equal 3 bodies {'dcgu8': {'registered': 21, 'operand': 0, 'not clone code': 638, 'stored by an earlier build': 0}}
+  foundation vendored-crates dcgu8 3 windows 1323 bytes
+$ (same cargo command, fresh CARGO_TARGET_DIR=<scratch b>)
+   Compiling family_d v0.0.0 (<checkout>/research/work-items/RE-005-i3912-seqmap-clones-b/harness/d)
+error: could not compile `family_b_bin` (bin "family_b_bin") due to 1 previous error
+$ python3 research/work-items/RE-005-i3912-seqmap-clones-b/clones.py --verify --rebuild <scratch b>/release/deps --build dcgu8
+rebuild dcgu8 reproduces 3 windows
+3 windows 1323 bytes 1190 raw-equal 3 bodies {'dcgu8': {'registered': 21, 'operand': 0, 'not clone code': 638, 'stored by an earlier build': 0}}
+  foundation vendored-crates dcgu8 3 windows 1323 bytes
+
+Negative results (same fixed path, family_c 6 units). Scratch comparison: 441 B functions of the post-ThinLTO
+family objects against the three targets, differing bytes counted after masking rel32 call/jump and RIP displacements.
+- Unchanged RE-005-i3912-seqmap-clones family_d list, family_d 8 units: nearest bodies differ in 9 / 6 / 9 bytes
+  (0x4ed0440 / 0x4ed25d0 / 0x4ed3490; the bucket-size constants), 0x4ed0600 differs in 0 bytes.
+- The three new instances added as extra lines (32 instances), family_d 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 16 units:
+  no 441 B clone (at 8 units IndexMap::clone is a 35 B call of a 424 B out-of-line IndexMapCore::clone).
+- Any one of the three added as a 30th line, 8 units: no 441 B clone.
+- The three replacing the last three lines (Vec<SubAccount>, Vec<ExtraAgent>, UserData), 6, 8, 10, 12 units: no 441 B clone.
+- A separate crate family_e holding the three (with and without extra Vec clone instances), 1 to 10, 12, 16, 24, 32 units: at 6 units 441 B bodies differ in 3 bytes from
+  each target (cmp DWORD PTR [rsp+0x38],0x1 / jne after the first finish_grow call, where #115 has
+  cmp BYTE PTR [rsp+0x38],0x0 / je); the same 3 bytes differ for the control instance IndexMap<User, SpotUserState>
+  against 0x4ed0600; other unit counts: no 441 B clone.
+- Single replacements in family_d (8 units): Vec<SubAccount> -> [u8; 32], Vec<u64> gives 0x4ed25d0 with 0 bytes;
+  then User, String -> String, (String, u64, u64) gives 0x4ed3490 with 0 bytes (UserData -> the same also does,
+  Vec<ExtraAgent> -> the same gives no 441 B clone); User, u64 -> String, [u64; 9] gives 0x4ed0440 with 0 bytes
+  (FeeUserState -> the same gives no 441 B clone). The recipe combines the three working replacements.
+- 7, 9 and 6 family_d units with the first replacement: no 441 B clone.
