@@ -33,13 +33,19 @@ type names, not fees source paths, and would otherwise not be counted.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 415 | 426,078 | 411 (77 raw-equal), 414,934 B |
+| A registered | 417 | 426,530 | 411 (77 raw-equal), 414,934 B |
 | B own-location | 3 | 20,040 | 0 |
 | M owner-inventory | 0 | 0 | 0 |
-| **Counted** | **418** | **446,118** | **411** |
+| **Counted** | **420** | **446,570** | **411** |
 | library, only fees callers | 2 | 3,148 | not counted |
 
-`total_function_windows` for fees is 418 (77 raw-equal, 334 equal only outside relocations, 7 not compared). Run of
+`total_function_windows` for fees is 420 (77 raw-equal, 334 equal only outside relocations, 9 not compared). Run of
+2026-12-23 ~14:30Z: +2 A rows, 0x2d55e70 (219 B) and 0x2d56750 (233 B), serialize_field bodies with their key literal inlined
+(node115-fp-i3923-abci-l1map-w2-*). 257b88177c (abci lead) moved them to fees because their only reference is a call from
+0x28b7cf0 (FeeTracker SerializeStruct). They are key-specific, not the generic L1Map body that the foundation rule keeps;
+accepted. Neither is compared in the catalogue yet.
+
+Previous count 418 (77 raw-equal, 334 equal only outside relocations, 7 not compared). Run of
 2026-12-23 ~13:00Z: totals unchanged; 5 more A rows compared in the catalogue (406 -> 411, 405,387 -> 414,934 B), among them
 0x5499f70 DayParent, now matched outside relocations by 6ed4bf4c3b (RE-004-node115-agy-fees-day-parent, window
 node115-agy-fees-day-parent-5499f70, reviewed: own rustc build, 0 non-relocation diffs, test passes).
