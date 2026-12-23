@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(ROOT, "research/work-items/RE-001-node115-lu-context-reset")
@@ -121,6 +122,18 @@ class TestContextReset(unittest.TestCase):
                              0x63d8a00, site)
         self.assertEqual(REC["census"]["rela_dyn_entries"], 60723)
         self.assertEqual(REC["census"]["rela_dyn_addend_hits"], 0)
+
+    def test_census_needs_a_call_decoded_at_the_site(self):
+        window = verifier._objdump_range(0x63b9080 - 16, 0x63b9080 + 8)
+        call = next(l for l in window if l.split(":")[0].strip() == "63b9080")
+        for other in (call.replace("\tcall ", "\tjmp  "),
+                      call.replace("63b9080:", "63b9081:")):
+            self.assertNotEqual(other, call)
+            lines = [other if l == call else l for l in window]
+            with mock.patch.object(verifier, "_objdump_range",
+                                   return_value=lines):
+                with self.assertRaisesRegex(ValueError, r"census E8 \[\]"):
+                    verifier.check_census(RAW)
 
     def test_manifest_hashes(self):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as _f:
