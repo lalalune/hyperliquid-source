@@ -1,0 +1,24 @@
+target sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 OK
+rustc 1.95.0 (59807616e 2026-04-14)
+flags: --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=6 (rlib p) + bin m -Clto=thin
+mine: scan_meta size 560 B; target 564 B
+target 130 insns; mine 129 insns; 3 differing normalized lines
+  -setne  r8b
+  +setne  dl
+  -mov    dl,r8b
+unwind record (tools/unwind_compare_115.py):
+  symbol scan_meta
+  code outside relocation fields not checked (linked image)
+  range differs
+    compiled 560
+    target   564
+  cfa differs
+    compiled 0400000000420e10410e18470eb00183038e0203c8010e18410e10420e08410eb001000000000000
+    target   0400000000420e10410e18470eb00183038e0203cc010e18410e10420e08410eb0010000
+  cie equal
+  personality equal
+  lsda differs
+    compiled ff9b250121008803000088030c950400f0030b800400fb031d000098040aaa0401a2040e00007f0000
+    target   ff9b250121008c0300008c030c990400f4030b840400ff031d00009c040aae0401a6040e00007f0000
+  types equal
+  result range
