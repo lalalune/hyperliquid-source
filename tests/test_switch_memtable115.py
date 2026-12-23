@@ -341,5 +341,24 @@ class BindingsTests(unittest.TestCase):
         self.assertEqual(len(m.COLD_RELOCATIONS.split(";")), 13)
 
 
+
+class Surrogate1715Test(unittest.TestCase):
+    def test_refuses_malformed_input_1715(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "main"):
+            m.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            m.main([''])
+        with self.assertRaisesRegex(ValueError, "main"):
+            m.main(['--bogus'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            m.main('--live')
+        with self.assertRaisesRegex(ValueError, "main"):
+            m.main(['--live', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            m.main([True])
+        self.assertEqual(m.main([]), 2)
 if __name__ == "__main__":
     unittest.main()
