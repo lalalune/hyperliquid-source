@@ -273,7 +273,7 @@ def stats_copy_site(dst, src):
     if ctrl is not None:
         if type(ctrl) is not dict or any(
                 type(key) is not str for key in ctrl) or not (
-                set(ctrl) <= {"use_count"}):
+                set(ctrl) == {"use_count"}):
             raise ValueError("control must be an exact use_count dict")
         _exact(ctrl["use_count"], "use count", 0xFFFFFFFF)
     dst[0x530] = qword530

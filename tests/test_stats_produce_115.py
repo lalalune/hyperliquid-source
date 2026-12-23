@@ -288,7 +288,7 @@ def main():
     check("hist-line-neg-nan-200-omit", histogram_line("h" * (200 - neg_suffix), h_neg), "")
 
     # stats_copy_site validates control shape before mutating dst[0x530..0x540].
-    for bad_ctrl in (42, [], LyingDict(use_count=1), {"use_count": 1, "extra": 9}):
+    for bad_ctrl in (42, [], {}, LyingDict(use_count=1), {"use_count": 1, "extra": 9}):
         dst_atom = {}
         try:
             stats_copy_site(dst_atom, {0x2A0: 1, 0x2A8: 2, 0x2B0: 3, 0x2B8: 4, 0x2C0: bad_ctrl})
