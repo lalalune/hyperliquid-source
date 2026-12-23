@@ -562,4 +562,61 @@ eq(_w.serialize_options([], Env(wrapped=Env(tag="x")), None,
                         lambda e, o: "<%s>" % e.tag),
    "base-serializationtarget=<x>", "slot 12 exact operands still work")
 
+
+# Tampered pinned constants refused before any install,
+# release, append or forward: NAME_STRING spelled
+# another slot-14 name, TARGET_PREFIX another serialize
+# prefix, MASK32 masked counts at another width,
+# FRESH_COUNTS took/skipped the (1,1) release fast path
+# wrongly, FORWARDERS mutated in place flipped slot 45
+# call->jmp, and a rebound vtable was installed as the
+# wrapper's.
+import composite_env_wrapper_115 as _mod0415
+_names0415 = ('ENV_VTABLE', 'COMPOSITE_ENV_VTABLE',
+              'WRAPPER_VTABLE', 'CONFIGURABLE_VTABLE',
+              'NODE_VTABLE', 'FACTORY_CB_VTABLE',
+              'TSU_VTABLE', 'HOLDER_VTABLE', 'WRAPPER_SIZE',
+              'BASE_SIZE', 'FRESH_COUNTS', 'MASK32',
+              'TSU_OBJECT', 'NAME_STRING', 'TARGET_PREFIX',
+              'MUTEX_NAME', 'FORWARDERS', 'MOCK_DIFF_SLOTS')
+_saved0415 = {n: getattr(_mod0415, n) for n in _names0415}
+_w0415 = CompositeEnvWrapper()
+try:
+    for _field in _names0415:
+        setattr(_mod0415, _field, 0)
+        try:
+            _raises(lambda: _w0415.name(),
+                    "tampered %s refused" % _field)
+        finally:
+            setattr(_mod0415, _field, _saved0415[_field])
+    _mod0415.FORWARDERS[45] = (0x5FD4E80, "jmp")
+    try:
+        _raises(lambda: _w0415.forward(
+                    45, target=lambda w: "x"),
+                "in-place FORWARDERS flip refused")
+    finally:
+        _mod0415.FORWARDERS[45] = (0x5FD4E80, "call")
+    _mod0415.TARGET_PREFIX = "target:"
+    _out0415 = []
+    try:
+        _raises(lambda: _w0415.serialize_options(
+                    _out0415, Env(wrapped=Env()), None,
+                    lambda e, o: "x"),
+                "tampered TARGET_PREFIX refused")
+        eq(_out0415, [], "refused serialize leaves out untouched")
+    finally:
+        _mod0415.TARGET_PREFIX = _saved0415['TARGET_PREFIX']
+    del _mod0415.NAME_STRING
+    _raises(lambda: _w0415.name(), "deleted NAME_STRING refused")
+finally:
+    for _n, _v in _saved0415.items():
+        setattr(_mod0415, _n, _v)
+eq(_w0415.name(), "CompositeEnv", "intact name still spelled")
+eq(ControlBlock(1, 1).counts, 0x100000001,
+   "intact counts still packed")
+_w0415.wrapped = "wrapped-env"
+eq(_w0415.forward(46, target=lambda w: ("seen", w)),
+   ("jmp", ("seen", "wrapped-env")),
+   "intact forwarder still forwards")
+
 print("ALL CHECKS PASSED (%d checks)" % CHECKS)
