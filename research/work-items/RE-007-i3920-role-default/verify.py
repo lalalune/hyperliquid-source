@@ -94,8 +94,8 @@ def register(s, name, key, expected, context):
     records.append(dict(start=s, end=ends[s], source_offset=offset, symbol=name, relocations=rel,
                         key=key, comparison=result, edges=expected, context=context, branches=branches(dst),
                         source_body_sha256=sha(body), target_body_sha256=sha(dst)))
-    selected.append(dict(id=ident, target="node115", component="dex-registry",
-                         label=f"Pretty JSON field: {key}",
+    selected.append(dict(id=ident, target="node115", component="exchange",
+                         label=f"exchange Pretty JSON field: {key}",
                          source_kind="rustc 1.95.0 ThinLTO unplaced compiler section",
                          start=s, end=ends[s], target_body_sha256=sha(dst), evidence=str(evidence),
                          boundary_basis="Complete FDE and compiler function, checked caller and key",
