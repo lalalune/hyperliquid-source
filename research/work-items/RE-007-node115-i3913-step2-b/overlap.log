@@ -1,0 +1,12 @@
+base ad57256cb8bdb283786f717dc0d89eaaab1ae9a2
+checkout 7567116b5c963cc54b1dd307da9224746e5f5a35
+source research/byte-windows.json 1072 explicit shards
+fees including dependencies and unequal extents 515
+first party aligned 407
+fees mismatches [('0x3c1ae50', 1264, 1320), ('0x3c193d0', 3697, 3707), ('0x3c15ba0', 2757, 2773), ('0x3c16680', 3346, 3344), ('0x5499f70', 1211, 1207)]
+catalogue {'bytes': 405674, 'raw_equal_bytes': 378432, 'relocation_bytes': 29564, 'non_relocation_bytes': 376110, 'equal_non_relocation_bytes': 376110, 'windows': 407, 'raw_equal_windows': 77, 'relocation_qualified_windows': 407}
+overlap all components 1
+research/byte-windows/fp-fees.json
+{"boundary_basis": "Full .eh_frame FDE versus full STT_FUNC", "comparison_mode": "extent-mismatch", "component": "fees", "end": 63006325, "evidence": "research/work-items/RE-004-fees-perp-quote/census.json", "id": "node115-fees-perp-quote-3c15ba0", "label": "FeeTracker perpetual quote including trial, builder and referral", "source": {"body_sha256": "8b4c41210fe4e57d08702532cd3b0325d264e214c6e3b1630bcaea6073470dcf", "encoding": "binary", "length": 2757, "offset": 0, "path": "research/work-items/RE-004-fees-perp-quote/bodies.bin"}, "source_kind": "Rust 1.95.0 indexed fee tracker", "start": 63003552, "target": "node115", "target_body_sha256": "b0275edf64f53abdc324ad8c4fba79154245c891fa45fe3e9ea09b06ec48dab7"}
+same row as base True
+row sha256 compact sorted json d65623dffa6a75460b20904530cccc59994d524a6c90633c69a5d9c6bdcafef2
