@@ -121,8 +121,8 @@ class ExchangeOwnedInventory(unittest.TestCase):
 
     def test_caller_evidence_rule(self):
         rows = [r for r in self.rows if r["state"] == "owned-caller-evidence"]
-        self.assertEqual(len(rows), 133)
-        self.assertEqual(sum(int(r["bytes"]) for r in rows), 257971)
+        self.assertEqual(len(rows), 137)
+        self.assertEqual(sum(int(r["bytes"]) for r in rows), 280403)
         for row in rows:
             self.assertEqual(row["registry"], "uncompared", row["start"])
             self.assertTrue(row["type_owner_evidence"].startswith("caller-evidence: "), row["start"])
@@ -135,9 +135,9 @@ class ExchangeOwnedInventory(unittest.TestCase):
         decision = {r["start"]: r["decision"] for r in left}
         self.assertEqual(decision["0x2cac4d0"], "dependency-generic")
         self.assertEqual(decision["0x52a7fc0"], "dependency-generic")
-        self.assertEqual(set(decision.values()), {"dependency-generic", "dependency", "other-component"})
+        self.assertEqual(set(decision.values()), {"dependency-generic", "dependency", "other-component", "closure-of-caller"})
         generic = [r for r in left if r["decision"] == "dependency-generic"]
-        self.assertEqual((len(generic), sum(int(r["bytes"]) for r in generic)), (96, 91412))
+        self.assertEqual((len(generic), sum(int(r["bytes"]) for r in generic)), (99, 91887))
 
     def test_open_rows_by_callers(self):
         rows = [r for r in self.rows if r["state"] == "owned-open-callers"]
@@ -145,7 +145,24 @@ class ExchangeOwnedInventory(unittest.TestCase):
                          ["0x2c21ec0", "0x2c5bac0", "0x2c5d4b0", "0x55d7010", "0x55d8810"])
         for row in rows:
             self.assertTrue(row["exchange_locations"], row["start"])
-        self.assertEqual(sum(1 for r in self.rows if r["state"] == "open-location-shared-line"), 21)
+        self.assertEqual(sum(1 for r in self.rows if r["state"] == "open-location-shared-line"), 9)
+
+    def test_generic_instance_rule(self):
+        rows = [r for r in self.rows if r["state"] == "owned-generic-instance"]
+        self.assertEqual(len(rows), 12)
+        self.assertEqual(sum(int(r["bytes"]) for r in rows), 20804)
+        for row in rows:
+            self.assertEqual(row["exchange_locations"], "exchange/impl_abstraction.rs:279", row["start"])
+            self.assertIn("first call 0x2a8a770, after the line 0x2a88380, 14 instances, 23 callers",
+                          row["type_owner_evidence"], row["start"])
+        self.assertEqual(min(r["start"] for r in rows), "0x2c2cf50")
+        with (PACKET / "candidates.tsv").open() as f:
+            closures = [r for r in csv.DictReader(f, delimiter="	") if r["decision"] == "closure-of-caller"]
+        self.assertEqual(sorted(r["start"] for r in closures),
+                         ["0x2c36af0", "0x2c3cb80", "0x2c3cf30", "0x2c3e8b0", "0x2c3edb0", "0x2c41710",
+                          "0x2c91f80", "0x2c92600"])
+        state = {r["start"]: r["state"] for r in self.rows}
+        self.assertEqual(state["0x22e8390"], "owned-caller-evidence")
 
     def test_corrected_owners(self):
         windows = {w["start"]: w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"}

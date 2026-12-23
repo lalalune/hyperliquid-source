@@ -11,8 +11,11 @@ start	end	bytes	callers	location_owners	specific_location_owners	proved_owner	de
 0x22b2750	0x22b2a65	789	0x2c37ee0					dependency-generic
 0x22c0f80	0x22c1381	1025	0x2bf2ed0					dependency-generic
 0x22f14e0	0x22f1ff5	2837	0x2c20a90					dependency-generic
+0x231be40	0x231bf8d	333	0x2c22790					dependency-generic
 0x231e120	0x231e415	757	0x2bdf8f0	library				dependency-generic
 0x2321d00	0x2321e28	296	0x2cd8720					dependency-generic
+0x23222c0	0x232245a	410	0x2c22790					dependency-generic
+0x23233c0	0x2323681	705	0x2c22790					dependency-generic
 0x2345e90	0x234614d	701	0x2c5be90					dependency-generic
 0x23495e0	0x2349922	834	0x28b02b0					dependency-generic
 0x23516a0	0x2351957	695	0x27858c0					dependency-generic
@@ -20,21 +23,30 @@ start	end	bytes	callers	location_owners	specific_location_owners	proved_owner	de
 0x2354d60	0x235503c	732	0x2784cd0					dependency-generic
 0x235f5f0	0x235f91c	812	0x2cfb470					dependency-generic
 0x23616f0	0x23619f3	771	0x2c37ee0					dependency-generic
+0x236c710	0x236ca25	789	0x29add80					dependency-generic
 0x23788c0	0x2378d9f	1247	0x2bdf8f0					dependency-generic
 0x239dd10	0x239e386	1654	0x2c20a90	library				dependency-generic
 0x23cbca0	0x23cbfff	863	0x2bbe3a0					dependency-generic
 0x23e4c80	0x23e58e5	3173	0x2bdf8f0	library				dependency-generic
+0x24315b0	0x2431818	616	0x23e88a0					dependency-generic
 0x245c420	0x245c8b7	1175	0x2cd8720	library				dependency-generic
 0x2468590	0x2468a23	1171	0x2cd8720	library				dependency-generic
 0x262dae0	0x262dc90	432	0x2bdf8f0	library				dependency-generic
 0x269eb60	0x269ee1e	702	0x2bdf8f0	library				dependency-generic
 0x2828af0	0x2828c2e	318	0x2bf2ed0					dependency-generic
 0x29a6b90	0x29a9e57	12999	0x2c71250	evm	evm			other-component
+0x29e6de0	0x29e7048	616	0x29add80					dependency-generic
 0x2a890d0	0x2a892ea	538	0x2a8be00 0x2c31c70					dependency-generic
 0x2a8ccc0	0x2a8d335	1653	0x2bdf8f0	library				dependency-generic
-0x2c3e8b0	0x2c3eda8	1272	0x2c74e40					dependency-generic
+0x2c36af0	0x2c37edb	5099	0x2c343b0	assets library				closure-of-caller
+0x2c3cb80	0x2c3cf30	944	0x2c3a010	dex-registry orderbook				closure-of-caller
+0x2c3cf30	0x2c3d2d8	936	0x2c3c2b0	dex-registry orderbook				closure-of-caller
+0x2c3e8b0	0x2c3eda8	1272	0x2c74e40					closure-of-caller
+0x2c3edb0	0x2c3f38a	1498	0x2c3bd50	assets				closure-of-caller
+0x2c41710	0x2c4235d	3149	0x2c3adf0	assets dex-registry library				closure-of-caller
+0x2c91f80	0x2c91fa5	37	0x2c3a010					closure-of-caller
+0x2c92600	0x2c92625	37	0x2c3b470					closure-of-caller
 0x2cac4d0	0x2cac5cf	255	0x2c607e0 0x2c60f60	library				dependency-generic
-0x2ce61a0	0x2ce654b	939	0x2c343b0 0x2c36af0					dependency-generic
 0x2ceb900	0x2cebad6	470	0x2bdf8f0 0x2bf2ed0					dependency-generic
 0x2ff4420	0x2ff4779	857	0x334d170	library				dependency-generic
 0x3042030	0x30420b7	135	0x31050e0				vendored-crates rmp_serde SeqAccess::next_element	dependency
@@ -63,7 +75,6 @@ start	end	bytes	callers	location_owners	specific_location_owners	proved_owner	de
 0x3d97650	0x3d9788c	572	0x44da740					dependency-generic
 0x3d9f0a0	0x3d9fcfd	3165	0x3bf6950	library				dependency-generic
 0x3dabed0	0x3dac1e0	784	0x3698ee0	library				dependency-generic
-0x3ec4a00	0x3ec4d0f	783	0x3bf6950	library				dependency-generic
 0x3f862c0	0x3f8659f	735	0x3efb050 0x40908e0	library				dependency-generic
 0x3fbe720	0x3fbeae1	961	0x3feea40 0x40993a0	library				dependency-generic
 0x406a900	0x406ee5b	17755	0x4112920	library		component:risk (own-type)		other-component

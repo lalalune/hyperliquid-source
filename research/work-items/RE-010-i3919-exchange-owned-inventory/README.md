@@ -2,36 +2,43 @@
 
 Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
-Partial: 21 functions are undecided, and exchange functions whose callers are all outside exchange (for example the
+Partial: 9 functions are undecided, and exchange functions whose callers are all outside exchange (for example the
 order batch 0x5561980 / 0x55650b0 / 0x2c28f20, which the owner table leads to action-dispatch by its one caller) are not
 reached. So `total_function_windows` stays null and the identity gate stays false.
 
 ## Result
 
-Rerun on 2026-12-23 (after rules 12 and 13), main 338034bd7c:
+Rerun on 2026-12-23 (after rule 14), main b51c0db947:
 
 | State | Functions | Bytes | Already compared |
 | --- | ---: | ---: | ---: |
 | owned, own source Location | 35 | 390,091 | 0 |
-| owned, reviewed first-party window | 989 | 1,355,401 | 989 |
+| owned, reviewed first-party window | 993 | 1,358,631 | 993 |
 | owned, type proved by the owner table (rule 6) | 40 | 516,577 | 8 (48,002 B) |
 | owned, derived map visitor of `Exchange` (rule 8) | 5 | 338,954 | 0 |
 | owned, loads an exchange message no other code loads (rule 10) | 9 | 20,251 | 0 |
 | owned, loads its own question, outcome or template message (rule 11) | 11 | 18,712 | 0 |
-| owned, every caller owned and the body shows first-party code (rule 12) | 133 | 257,971 | 0 |
+| owned, every caller owned and the body shows first-party code (rule 12) | 137 | 280,403 | 0 |
 | owned, shared exchange line and every caller owned or an exchange generic (rule 13) | 5 | 21,621 | 0 |
-| **owned, total** | **1,227** | **2,919,578** | **997 (1,403,403 B)** |
-| open, only a source line that is inlined in many functions | 21 | 46,283 | 0 |
+| owned, instance of one generic exchange frame (rule 14) | 12 | 20,804 | 0 |
+| **owned, total** | **1,247** | **2,966,044** | **1,001 (1,406,633 B)** |
+| open, only a source line that is inlined in many functions | 9 | 25,479 | 0 |
 | not exchange: only shared exchange lines, plus specific Locations of one other component (rule 5) | 13 | 127,334 | 0 |
 
-[inventory.tsv](inventory.tsv) lists all 1,261 rows. 1,227 functions is a lower bound for the component.
+[inventory.tsv](inventory.tsv) lists all 1,269 rows. 1,247 functions is a lower bound for the component.
 "Reviewed window" counts every registry window with component exchange and no dependency tag, including
 exact and differing-callee copies (xcopy, dcopy), so it is larger than the catalogue component row.
-Of the 230 uncompared owned functions (1,516,175 B), 32 (468,575 B) are type-proved, mostly the exchange state decoders.
-[candidates.tsv](candidates.tsv) lists the 118 functions (274,245 B) whose every direct caller is owned and that no rule
-owns. Column decision says what each one is: other-component (19; rule 5 names another component in 10 of them and
-rule 7 proves another owner for 18, 169,429 B, so some rows have both), dependency (3, rule 9, 405 B) or
-dependency-generic (96, 91,412 B, rule 12). None of them is counted for exchange.
+Of the 246 uncompared owned functions (1,559,411 B), 32 (468,575 B) are type-proved, mostly the exchange state decoders.
+[candidates.tsv](candidates.tsv) lists the 129 functions (287,692 B) whose every direct caller is owned and that no rule
+owns. Column decision says what each one is: other-component (19, 182,428 B; rule 5 names another component in 10 of
+them and rule 7 proves another owner for 18, 169,429 B, so some rows have both), dependency (3, rule 9, 405 B),
+dependency-generic (99, 91,887 B, rule 12) or closure-of-caller (8, 12,972 B, rule 14). None of them is counted for
+exchange.
+
+Differences from the run before rule 14 (main 338034bd7c) other than rule 14 itself: four functions got exchange
+windows on main (0x2c00460, 0x3c0ad30, 0x54ec710, 0x54eca90); 0x3ec45a0 and 0x3ec4d10 (rule 12 before) are now
+registered to action-wire (node115-aw-imclone-3ec45a0, IndexMap<Question, QuestionSpec> clone), so this packet no
+longer lists them; 0x2c36af0 (5,099 B, rule 12 before) is now a closure-of-caller of 0x2c343b0.
 
 Before rules 12 and 13 (run of 2026-12-22, after rule 11) the packet had 1,053 owned (961 compared), 26 open and 178
 undecided candidates (281,995 B). Rule 12 decides every candidate; rule 13 moves five open rows to owned.
@@ -141,10 +148,35 @@ decoders of exchange types inside action payloads; this packet does not move the
 13. An open row (rule 3: its exchange Locations are all shared lines) whose every caller is owned, or is a registered
    exchange window with a dependency tag (a generic adapter that exchange code instantiated, such as 0x2706850,
    0x58683b0 and 0x5867d20), is owned. Five rows qualify: the outcome settlement bodies 0x2c5d4b0, 0x55d7010 and
-   0x55d8810 (6,134 B each), 0x2c21ec0 and 0x2c5bac0. The 21 left open have a caller in an action-dispatch, risk or
+   0x55d8810 (6,134 B each), 0x2c21ec0 and 0x2c5bac0. The 21 left open before rule 14 have a caller in an action-dispatch, risk or
    action-wire window (the 12 impl_abstraction handlers 0x2c2cf50 to 0x2c3c800, which orderbook part lists hold) or an
    unregistered caller that is not owned (the order batch 0x5561980 / 0x55650b0 / 0x2c28f20 and the JSON writers
    0x5af2180 / 0x5af3990).
+
+14. Holders of one shared exchange line (rule 3) form a generic frame when they begin with the same callee and call
+   the same callee right after the line, neither callee is a foundation window, and the group has at least three
+   functions with at least three different callers. Every function in such a group is an instance of one generic
+   exchange function, one per closure, and open rows in the group are owned (state owned-generic-instance). One
+   group qualifies: `impl_abstraction.rs:279`, first call `0x2a8a770` (fees, open-order row lookup), after the line
+   `0x2a88380` (the `#[track_caller]` callee that receives the Location, see the observations below). It has 14
+   members with 23 callers in all, and no two of the 12 open rows share a caller: the 12 open rows `0x2c2cf50` to `0x2c3c800` (20,804 B) and `0x2c343b0`,
+   `0x2c74e40`, which rule 1 already owns through `impl_abstraction.rs:276`. Each of the 12 calls the per-user rate
+   check `0x239e390` (exchange, compared) or the same three-call sequence in its place, then one callee of its own
+   (the closure), then line 279, then the dex-registry clearinghouse lookup (`clearinghouses.rs:11`). Inference: the
+   generic is defined in `l1/src/exchange/impl_abstraction.rs`, because line 279 is the only first-party Location
+   before the shared frame call and no member holds a Location of the calling component.
+   The closure that an instance calls (a callee called only by group members, by fewer than three of them) is the code
+   of the instance's caller: it is not owned and rule 12 does not reach through it. Eight candidates are decided
+   closure-of-caller this way (12,972 B): 0x2c36af0, 0x2c3cb80, 0x2c3cf30, 0x2c3e8b0, 0x2c3edb0, 0x2c41710,
+   0x2c91f80, 0x2c92600. 0x22e8390 (7,869 B), the closure of 0x2c3a5e0 and 0x2c3b470, is also called by the owned
+   0x2c31c70 (`impl_trading.rs:747`), so rule 12 owns it and its callees 0x22e6180, 0x23e88a0, 0x2415580, 0x29add80,
+   0x2c22790 and 0x2d3ab40. A first draft without the closure exclusion also owned the other eight closures through
+   rule 12.
+   Groups that do not qualify: `impl_trading.rs:401` (6 holders, first call 0x1562120 and after the line
+   0x1680c10, both foundation: two bodies, perp and spot, of three copies each), `impl_outcome.rs:355` (after the
+   line 0x4524e40, foundation, in all five groups), `exchange.rs:607` (the callee after the line is foundation in every
+   group, mostly 0x1680e60), `stake_requirement.rs:5`
+   (foundation after the line).
 
 Callers are taken from direct calls, jumps, address loads and GOT slots. Functions that a data pointer reaches are
 left out of the candidates, because their callers are not all visible. Address order is not used.
@@ -211,5 +243,7 @@ Callers come from the same graph as the candidates; owners of callers are from
    (14,115 / 14,115 / 13,643 B) is called once each from action-dispatch code, and the owner table leads it there.
    A rule that reads the type of the receiver (field offsets of `Exchange` used through the first argument) would
    decide such methods; until then the inventory cannot reach them, so `total_function_windows` stays null.
-2. Decide the 21 open shared-line rows from what their bodies do (handlers, trading, writers).
+2. Decide the 9 open shared-line rows: 0x2c6a640, 0x2c6b3b0, 0x55f7090, 0x55f7e00, 0x55f8b70, 0x55f9290
+   (`impl_trading.rs:401`, perp and spot bodies of three copies each, called from the order batches), 0x5af2180 and
+   0x5af3990 (`impl_outcome.rs:355`, JSON writers) and 0x4fcb590 (`exchange.rs:607`).
 3. Recheck the 96 dependency-generic rows that call only serde functions (limit (b) of rule 12).
