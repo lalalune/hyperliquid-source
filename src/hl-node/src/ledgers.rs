@@ -115,6 +115,7 @@ pub(crate) struct Ledgers {
     /// Per-quote fee credits, referrer rows and the independent code index.
     pub referrals: referral_code::State,
     pub referral_links: ReferralLinks,
+    pub claims: crate::block_actions::Claims,
     pub agents: Agents,
     /// Validators, and the stake that users gave them.
     pub delegations: DelegationState,
@@ -440,6 +441,7 @@ impl Ledgers {
             settings: AccountSettings::default(),
             referrals: referral_code::State::default(),
             referral_links: ReferralLinks::default(),
+            claims: Default::default(),
             agents: Agents::new(),
             delegations: DelegationState::default(),
             validators: ValidatorLifecycleState::default(),
@@ -576,6 +578,7 @@ impl Ledgers {
             bridge_ledger::encode_statistics(&self.bridge),
             encode_referrals(&self.referrals),
             self.referral_links.encode(),
+            self.claims.encode(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -754,6 +757,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.referral_links = ReferralLinks::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.claims = crate::block_actions::Claims::decode(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {

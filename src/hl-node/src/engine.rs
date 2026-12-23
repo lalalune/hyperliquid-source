@@ -597,6 +597,7 @@ pub struct NodeEngine {
     bucket_guard: BucketGuard,
     last_begin_block_phases: Vec<&'static str>,
     last_action_results: Vec<ActionResult>,
+    last_reward_claims: Vec<block_actions::ClaimEvent>,
     ledgers: Ledgers,
     evm_blocks: EvmBlockStore,
     abci_state_root: [u8; 32],
@@ -709,6 +710,7 @@ impl NodeEngine {
                     bucket_guard: BucketGuard::new(60_000),
                     last_begin_block_phases: Vec::new(),
                     last_action_results: Vec::new(),
+                    last_reward_claims: Vec::new(),
                     ledgers: Ledgers::new(chain),
                     evm_blocks: EvmBlockStore::new(),
                     abci_state_root: [0u8; 32],
@@ -956,6 +958,7 @@ impl NodeEngine {
             bucket_guard: BucketGuard::new(60_000),
             last_begin_block_phases: Vec::new(),
             last_action_results: Vec::new(),
+            last_reward_claims: Vec::new(),
             ledgers,
             evm_blocks,
             abci_state_root: [0u8; 32],
@@ -1743,6 +1746,17 @@ impl NodeEngine {
         LedgerMut { engine: self, get: |l| &l.withdraw_fee, get_mut: |l| &mut l.withdraw_fee }
     }
 
+    /// Ordered rewardsClaim records for the last committed block. Like
+    /// action results these start empty on checkpoint restore.
+    pub fn last_reward_claims(&self) -> &[block_actions::ClaimEvent] {
+        &self.last_reward_claims
+    }
+
+    /// Independent entry and valuation prices for nonzero spot tokens.
+    pub fn reward_prices_mut(&mut self) -> LedgerMut<'_, block_actions::RewardPrices> {
+        LedgerMut { engine: self, get: |l| &l.claims.prices, get_mut: |l| &mut l.claims.prices }
+    }
+
     /// Quota period and fee share from the local fee tracker.
     pub fn referral_terms_mut(&mut self) -> LedgerMut<'_, crate::trades::ReferralTerms> {
         LedgerMut { engine: self, get: |l| &l.referral_links.terms, get_mut: |l| &mut l.referral_links.terms }
@@ -2288,12 +2302,13 @@ impl NodeEngine {
 
         let plan = block_actions::plan(&block.tx_payload, self.chain, &self.ledgers)
             .map_err(EngineError::BlockActions)?;
+        let mut reward_claims = Vec::new();
         let action_results = match plan {
             Some(plan) => {
                 let mut before = Ledgers::decode(self.chain, &self.ledgers.encode())
                     .map_err(EngineError::BlockActions)?;
                 self.ledgers.epochs.begin_block(block.round);
-                let results = match plan.run(&mut self.ledgers, block.round) {
+                let results = match plan.run_with_claims(&mut self.ledgers, block.round, &mut reward_claims) {
                     Ok(results) => results,
                     Err(err) => {
                         // Actions do not reach the adapter, and a copy lacks its warm slots.
@@ -2323,6 +2338,7 @@ impl NodeEngine {
         };
 
         self.last_action_results = action_results;
+        self.last_reward_claims = reward_claims;
         // Execute node #115 `Exchange::begin_block` (`0x2bdf8f0`) 7 periodic phases in VA order.
         self.last_begin_block_phases = BeginBlockPhase::SCHEDULE_ORDER
             .iter()
@@ -3074,6 +3090,78 @@ mod evm_kv_atomicity_tests {
                 Ok(())
             }
         }
+    }
+
+    #[test]
+    fn claim_rewards_rolls_back_with_storage_and_only_committed_events_are_visible() {
+        use action_wire::user::{ContainerMode, L1Action, SignedAction};
+        use node115_fees::credit::FeeCell;
+        let dir = std::env::temp_dir().join(format!("hl-claim-{}-{}", std::process::id(),
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        std::fs::create_dir(&dir).unwrap();
+        let open = || NodeEngine::open_or_restore(ChainName::Testnet, &dir).unwrap();
+        let mut engine = open();
+        let body = L1Action::ClaimRewards {}.encode(ContainerMode::Map).unwrap();
+        let mut signature = [1; 65];
+        signature[64] = 27;
+        let now = 1_735_689_601_234;
+        let signed = SignedAction { signature, vault_address: None, action: &body,
+            is_frontend: false, nonce: now, expires_after: None };
+        let user = signed.recover_named_signer(action_wire::eip712::ChainSelector::Testnet,
+            &node115_consensus::verification_primitives().curve).unwrap();
+        let payload = block_actions::encode_payload(now, &[signed]).unwrap();
+        let block = |height| NodeBlock { height, round: height, proposer_id: 0,
+            tx_payload: payload.clone(), evm_kvs_writes: vec![] };
+        engine.register_spot_token(SpotTokenSpec { name: "USDC".into(), sz_decimals: 2, wei_decimals: 8 });
+        engine.credit_spot_user_balance(user, 0, 25).unwrap();
+        engine.ledgers.referral_links.fees.insert((user, 0),
+            FeeCell { credit: 125_000_000, primary_paid: 19, ..Default::default() });
+        engine.ledgers.referral_links.fees.insert((user, 1),
+            FeeCell { credit: 999_999, ..Default::default() });
+        engine.refresh_state_root();
+
+        // A valid token precedes an unknown key. Earlier writer mutations must
+        // disappear when the local engine refuses to commit that block.
+        let before = engine.ledgers.encode();
+        assert!(matches!(engine.apply_block(block(1)), Err(EngineError::BlockActions(reason))
+            if reason.contains("MissingMetadata")));
+        assert_eq!(engine.ledgers.encode(), before);
+        assert!(engine.last_reward_claims().is_empty());
+        engine.register_spot_token(SpotTokenSpec { name: "ABC".into(), sz_decimals: 3, wei_decimals: 6 });
+        engine.reward_prices_mut().entry.insert(1, 77);
+        let before = engine.ledgers.encode();
+        let store = engine.evm_kv_store.replace(Box::new(ToggleFailStore { fail: Arc::new(AtomicBool::new(true)) }));
+        assert!(engine.apply_block(block(1)).is_err());
+        assert_eq!(engine.ledgers.encode(), before);
+        assert_eq!(engine.latest_height(), 0);
+        assert!(engine.last_reward_claims().is_empty());
+        engine.evm_kv_store = store;
+
+        let root = engine.apply_block(block(1)).unwrap();
+        assert_eq!(engine.last_action_results(), [ActionResult::Applied]);
+        let [event] = engine.last_reward_claims() else { panic!("one paid token") };
+        assert_eq!(event.recipients, [user]);
+        assert_eq!(event.label, "USDC");
+        assert_eq!(event.quantity, 1.25);
+        assert_eq!(engine.ledgers.spot.user_states[&user][&0].total, 125_000_025);
+        assert_eq!(engine.ledgers.claims.values[&user], 125);
+        assert_eq!(engine.ledgers.claims.claimed[&(user, 0)], 125_000_000);
+        assert_eq!(engine.ledgers.referral_links.fees[&(user, 0)].primary_paid, 19);
+        assert_eq!(engine.ledgers.referral_links.fees[&(user, 0)].credit, 0);
+        assert_eq!(engine.ledgers.referral_links.fees[&(user, 1)].credit, 999_999);
+        let after = engine.ledgers.encode();
+        engine.persist_checkpoint().unwrap();
+        drop(engine);
+        let mut restored = open();
+        assert_eq!(restored.abci_state_root(), root);
+        assert_eq!(restored.ledgers.encode(), after);
+        assert!(restored.last_reward_claims().is_empty());
+        restored.apply_block(block(2)).unwrap();
+        assert_eq!(restored.last_action_results(), [ActionResult::Rejected(0xcd)]);
+        assert!(restored.last_reward_claims().is_empty());
+        assert_eq!(restored.ledgers.spot.user_states[&user][&0].total, 125_000_025);
+        drop(restored);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
