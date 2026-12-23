@@ -298,3 +298,23 @@ serves slot `0xc0`, not reset (see `reset_cleanup2.txt`).
   struct; which construction paths install a non-null delegate
   (beyond the factory host, which passes its own options through)
   is not traced here.
+
+## Evidence
+
+- `record_tick.txt` (`0x606fba0`):
+  - `606fbcf: 8b 4b 68       mov    0x68(%rbx),%ecx`
+  - `606fbd2: ba 01 00 00 00 mov    $0x1,%edx`
+  - `606fbd7: d3 e2          shl    %cl,%edx` (x86 32-bit shift masks `%cl` by `& 31`)
+  - `606fbd9: 8d 42 ff       lea    -0x1(%rdx),%eax`
+  - `606fbdc: 21 f0          and    %esi,%eax`
+- `set_core.txt` (`0x6070ac0`):
+  - `6070ad5: 8b 47 68       mov    0x68(%rdi),%eax`
+  - `6070ad8: 85 c0          test   %eax,%eax`
+  - `6070ada: 74 3e          je     6070b1a` (early return when 32-bit `shard_bits == 0`)
+  - `6070b12: 48 d3 e0       shl    %cl,%rax`
+
+## Model update
+
+- `StatisticsImpl._pick_shard()` in `tools/stats_write_side_115.py` now masks `shard_bits` mod 32 (`shl %cl, %edx`) and masks the shard selector at 32-bit width.
+- `StatisticsImpl._set_core()` now reads `shard_bits` at 32-bit width (`mov 0x68(%rdi), %eax`) and returns immediately when zero (`0x6070ad8..0x6070ada`).
+- `Status.ok()` now tests `self.code` at byte width (`& 0xFF`).

@@ -439,4 +439,34 @@ check(total_ticker(_s1745, 1) == 5
       and total_ticker(_s1745.delegate, 1) == 5,
       "exact write still records and forwards")
 
+
+# --- TDD checks: _pick_shard shl %cl,%edx (& 31), _set_core shard_bits==0 early exit, Status.ok byte width ---
+_s_shift = m.StatisticsImpl(shard_bits=2)
+_s_shift.shard_bits = 32  # 0x606fbd7: shl %cl,%edx masks shift count mod 32 -> 1<<0 == 1 -> mask 0
+check(_s_shift._pick_shard(cpu(5), None) == 0,
+      "_pick_shard masks shard_bits mod 32 (0x606fbd7)")
+_s_shift.shard_bits = 33  # 33 & 31 == 1 -> mask 1
+check(_s_shift._pick_shard(cpu(5), None) == 1,
+      "_pick_shard shard_bits=33 masks low 1 bit (0x606fbd7)")
+
+_s_zero = m.StatisticsImpl(shard_bits=2)
+_s_zero.shards[1].tickers[0] = 77
+_s_zero.shard_bits = 0  # 0x6070ad5..0x6070ada: mov 0x68(%rdi),%eax; test %eax,%eax; je ret
+_s_zero._set_core(0, 42)
+check(_s_zero.shards[0].tickers[0] == 42 and _s_zero.shards[1].tickers[0] == 77,
+      "_set_core exits early when shard_bits==0 without clearing shard 1 (0x6070ad8)")
+
+_s_zero2 = m.StatisticsImpl(shard_bits=2)
+_s_zero2.shards[1].tickers[0] = 88
+_s_zero2.shard_bits = 1 << 32  # 32-bit load mov 0x68(%rdi),%eax reads 0
+_s_zero2._set_core(0, 11)
+check(_s_zero2.shards[0].tickers[0] == 11 and _s_zero2.shards[1].tickers[0] == 88,
+      "_set_core reads shard_bits at 32-bit width (0x6070ad5)")
+
+_st_wide = m.Status(0)
+_st_wide.code = 0x100
+check(_st_wide.ok() is True, "Status.ok masks code to byte width")
+_st_wide.code = 0x101
+check(_st_wide.ok() is False, "Status.ok nonzero low byte is False")
+
 print("%d checks passed" % CHECKS)
