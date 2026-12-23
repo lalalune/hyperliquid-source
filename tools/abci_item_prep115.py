@@ -438,6 +438,8 @@ def section_named(secs, name):
     return found[0]
 
 
+# The corruption controls damage bytearray copies of the target bytes, so the
+# raw operand of the three checks below is an exact bytes or bytearray.
 def check_body(raw, expected_hash):
     if type(raw) not in (bytes, bytearray) or type(expected_hash) is not str:
         raise ValueError('check_body requires exact bytes raw and exact str expected_hash')

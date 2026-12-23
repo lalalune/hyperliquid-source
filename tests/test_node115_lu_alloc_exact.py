@@ -1,7 +1,7 @@
 """Exact-shape controls for read_at() in tools/node115_lu_alloc.py.
 
-The test used to AST-extract read_at() alone; read_at() now validates its
-image through module helpers (_data), so the module is imported.
+The verifier runs its checks only under __main__, so the test imports it
+and calls read_at() together with the module validators it uses.
 """
 import importlib.util
 import unittest
@@ -10,19 +10,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def load_tool():
-    """Import the verifier (main() runs only under __main__) so its
-    read helpers are the ones the function under test calls."""
+def load_read_at():
     spec = importlib.util.spec_from_file_location(
-        'node115_lu_alloc_under_test', ROOT / 'tools' / 'node115_lu_alloc.py')
+        'node115_lu_alloc', ROOT / 'tools' / 'node115_lu_alloc.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module
+    return module.read_at
 
 
 class ReadAtExactTests(unittest.TestCase):
     def test_read_at_exact_va_n_bounds(self):
-        read_at = load_tool().read_at
+        read_at = load_read_at()
         data = bytes(range(256)) * 32
         # va below 0x1000 sliced the tail and n<=0 returned bytes
         # before the fix; bool va/n aliased 1.

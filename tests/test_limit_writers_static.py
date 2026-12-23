@@ -211,6 +211,9 @@ class ReadExactTests(_ut.TestCase):
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["read"](*args)
         ns["read"](b"\x01\x02\x03\x04", 0, 2)
+        mapped = _mmap.mmap(-1, 4)
+        mapped[:] = b"\x01\x02\x03\x04"
+        self.assertEqual(ns["read"](mapped, 1, 2), (1, b"\x02\x03"))
 
 
 

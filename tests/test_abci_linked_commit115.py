@@ -470,8 +470,21 @@ class ExactSectionAndEncodingRowsTest(unittest.TestCase):
             packet.unique_section([self._sec(typ='8')], '.text')
         with self.assertRaises(ValueError):
             packet.unique_section([self._sec()], '.text', True)
-        with self.assertRaises(ValueError):
-            packet.authenticate(memoryview(b'abc'), hashlib.sha256(b'abc').hexdigest())
+        # LinkedCommitEvidenceTests damages one bytearray copy of the image in
+        # place: that copy authenticates and reads like the bytes it holds.
+        digest = hashlib.sha256(b'abc').hexdigest()
+        self.assertEqual(packet.authenticate(bytearray(b'abc'), digest), digest)
+        self.assertEqual(packet.read_va(bytearray(data), [self._sec()], 0x1004, 4), data[4:8])
+
+        class AliasBytes(bytes):
+            pass
+
+        for bad in (bytearray(b'abd'), AliasBytes(b'abc'), memoryview(b'abc')):
+            with self.subTest(bad=type(bad)), self.assertRaises(ValueError):
+                packet.authenticate(bad, digest)
+        for bad in (AliasBytes(data), memoryview(data)):
+            with self.subTest(bad=type(bad)), self.assertRaises(ValueError):
+                packet.read_va(bad, [self._sec()], 0x1004, 4)
 
     def test_relocations_symbols_and_targets(self):
         secs = [self._sec('.rela.dyn', 4, 2, 0x2000, 0, 24)]

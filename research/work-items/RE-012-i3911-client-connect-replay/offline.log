@@ -1,0 +1,22 @@
+# Offline checks for RE-012-i3911-client-connect-replay, 2026-12-23T08:37:27Z, base origin/main db07ba54a8 + this change; rustc 1.95.0 (59807616e 2026-04-14), Python 3.12.3
+# The captured executable was not run; 0x5ab2680 and 0x5ab3b90 were interpreted by tools/x86_115.py.
+
+## verify.py --self-test
+control timer_pending_inverted   changed 11/20 cases
+control connector_pending_tag    changed 18/20 cases
+control replace_test_skips_drop  changed 5/20 cases
+control result_tag_bound         changed 5/20 cases
+control v6_tag_test              changed 8/20 cases
+control so_error_name            changed 13/20 cases
+control so_error_zero_test       changed 8/20 cases
+control readiness_pending_tag    changed 11/20 cases
+0x5ab2680 executed 280/399 instructions
+0x5ab3b90 executed 289/428 instructions
+cases=20 controls=8 vectors_sha256=0e9e9c6f353ef41ed68dbb38fcb262bbf0a9757cf8c1a235e93dafafd52cb478
+
+## src/net-utils: cargo test --offline --all-features (rc=0)
+test tcp::client::tests::failed_replacement_preserves_first_stream_success_drops_it ... ok
+test tcp::client::tests::v6_validation_is_after_dial_and_disposes_successful_socket ... ok
+test tcp::deadline::tests::completion_wins_even_if_the_deadline_has_passed ... ok
+test tcp::client::connect_replay_115::connect_matches_the_115_replay ... ok
+30 test binaries, 303 passed, 0 failed

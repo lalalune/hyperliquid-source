@@ -393,6 +393,7 @@ def parse_captures(raw, start=0x4e34d06):
 
 def parse_descriptor_stores(raw, start=0x4e35173):
     """Decode the bounded unrolled stores of the same descriptor tag."""
+    # The corruption controls damage bytearray copies of the stores.
     if type(raw) not in (bytes, bytearray) or type(start) is not int:
         raise ValueError('descriptor stores must be exact bytes and int start')
     rows, pos = [], 0

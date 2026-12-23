@@ -30,8 +30,9 @@ _SHT_PROGBITS = 1
 _SHF_WRITE = 0x1
 _SHF_ALLOC = 0x2
 _SHF_EXECINSTR = 0x4
+# GNU objdump pads the byte column to seven bytes of "xx ", so a row with exactly
+# seven bytes has one space before the tab.
 _ROW = re.compile(r'^( *)([0-9a-f]+):(\t| )((?:[0-9a-f]{2} )*[0-9a-f]{2})'
-                  # GNU objdump ends a full seven-byte row with one space, then the tab.
                   r'(?:(?: {2,}[ \t]*| ?\t[ \t]*)(\S.*))?[ \t]*$')
 _MNEMONIC = re.compile(r'^\.?[a-z][a-z0-9]*(?:\.[a-z0-9]+)*$')
 _PREFIXES = frozenset(('lock', 'rep', 'repz', 'repne', 'repnz', 'data16',

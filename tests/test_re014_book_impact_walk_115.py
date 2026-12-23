@@ -70,6 +70,7 @@ class SpecTests(unittest.TestCase):
         del aliased[0x00]
         with self.assertRaises(KeyError):
             walk.spec_scale(aliased)
+        # Record keys are integer offsets, which dict(**...) refuses.
         negative = {**record, 0x60: -1}
         self.assertEqual(walk.spec_scale(negative),
                          {"panic": ("panic", walk.LOCATIONS["scale_mul"])})

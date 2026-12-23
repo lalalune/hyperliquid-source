@@ -37,6 +37,10 @@ pub(in crate::checkpoint_root) enum Collection {
     HashTags,
     AddressTags,
     WordTags,
+    Levels,
+    LevelPairs,
+    Accounts,
+    AccountOrders,
 }
 
 impl Collection {
@@ -85,6 +89,11 @@ impl Collection {
             Self::NameGroups => (72, 24, 24, (0x210, 0x218, 0, 48, 0x322, 0x328)), // 0x37cc510
             Self::TagGroups => (56, 8, 1, (0x210, 0x21c, 0, 48, 0x21a, 0x228)), // 0x37c96c0
             Self::Hashes => (32, 32, 32, (0x160, 0, 0x16c, 0, 0x16a, 0x170)),   // 0x513ba50
+            // Order books, slot 2 iterator then slot 1 iterator.
+            Self::Levels => (136, 8, 8, (0x580, 0x588, 0, 128, 0x5e2, 0x5e8)), // 0x5138500, 0x37c5dd0
+            Self::LevelPairs => (24, 16, 16, (0xb0, 0, 0xb8, 8, 0x112, 0x118)), // 0x513e5d0, 0x37c4eb0
+            Self::Accounts => (112, 24, 20, (0, 0x3d0, 8, 88, 0x4ae, 0x4b0)), // 0x5135280, 0x37c8560
+            Self::AccountOrders => (224, 8, 8, (0, 8, 0x60, 216, 0x9aa, 0x9b0)), // 0x513dd30, 0x37c8e10
         };
         let tree = if stride == 0 {
             field.get(..24)?

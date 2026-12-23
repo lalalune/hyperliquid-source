@@ -352,16 +352,19 @@ class ExactStoredFieldControls(unittest.TestCase):
         class DictCase(fc.Case):
             pass
 
+        # The subclasses add a __dict__, so their layout differs from
+        # the slotted Case: build them, __class__ cannot be assigned.
         def hand(cls=fc.Case):
             return cls(name="hand", ids=[], members=set(), height=0, chunks=[], stale=None,
-                           len_a=9, len_b=9, oracles=[], premium=7, cap=2, len0=0, total=0, mig=0,
-                           splits=0, minimum=0, nthreads=0, worker=0, left=None, right=None,
-                           lens=(0, 0), weird=False)
+                       len_a=9, len_b=9, oracles=[], premium=7, cap=2, len0=0, total=0, mig=0,
+                       splits=0, minimum=0, nthreads=0, worker=0, left=None, right=None,
+                       lens=(0, 0), weird=False)
 
         self.assertEqual(fc.model_fold(hand()), (("ok", 2, ()), []))
         self.assertEqual(fc.model_bridge(hand()), (("list", 0, 0, 0), []))
         case = hand(Shadow)
         del case.cap
+        self.assertEqual(case.cap, 2)
         with self.assertRaises(ValueError):
             fc.model_fold(case)
         case = hand(DictCase)

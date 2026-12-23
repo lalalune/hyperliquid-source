@@ -1,4 +1,4 @@
-"""Stored replay of two buffered struct readers of the Action decoders (RE-005 #3912)."""
+"""Stored replay of three buffered struct readers of the Action decoders (RE-005 #3912)."""
 import copy
 import json
 import os
@@ -10,7 +10,8 @@ from io import StringIO
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKETS = ('RE-005-i3912-buffered-deployer-fee', 'RE-005-i3912-buffered-vault-modification')
+PACKETS = ('RE-005-i3912-buffered-deployer-fee', 'RE-005-i3912-buffered-set-global',
+           'RE-005-i3912-buffered-vault-modification')
 
 
 @unittest.skipUnless((ROOT / 'artifacts/node/115/hl-node').stat().st_size > 1 << 20, 'node #115 is not checked out')

@@ -160,6 +160,9 @@ def raw_va_occurrences(data,expected_field_offset):
 
 
 def analyze(data):
+    # The corruption controls edit one mutable image; read() takes exact bytes.
+    if type(data) is bytearray:
+        data=bytes(data)
     _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
     if (OWNER[0],OWNER[1]) not in fdes:
         raise ValueError('shim FDE changed')

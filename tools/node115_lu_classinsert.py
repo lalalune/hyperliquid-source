@@ -255,7 +255,8 @@ def _json_value(value, what, exact, seen, depth):
         for key, item in value.items():
             if type(key) is not str:
                 raise ValueError("%s keys must be exact strings" % what)
-            _text(key, what + " key")
+            if exact:
+                _text(key, what + " key")
             _json_value(item, what, exact, seen, depth + 1)
     elif type(value) is list:
         if id(value) in seen:
@@ -264,8 +265,11 @@ def _json_value(value, what, exact, seen, depth):
         for item in value:
             _json_value(item, what, exact, seen, depth + 1)
     elif type(value) is str:
-        # Prior packets (exact=False) record strings with control bytes
-        # and integers wider than 64 bits.
+        # Only this packet's own facts are held to printable text and
+        # 64-bit integers.  Other packets record target bytes and wide
+        # values as they are: the 0x0d before "timer error: " in
+        # RE-001-node115-lu-tag-meaning, the 256-bit slots in
+        # RE-001-node115-wide-byte-select.
         if exact:
             _text(value, what + " string")
     elif type(value) is int:
@@ -1527,8 +1531,8 @@ def _neighbour_ranges(rec, what):
     The old glob scan silently skipped every record it could not
     parse, so a malformed claimed range hid an overlap instead of
     refusing.  Entries claiming no range are not exhibit ranges;
-    a claimed range must be exactly two hex spellings (or ints),
-    or one "0x..0x" string as the caller packets record it.
+    a claimed range must be exactly two hex spellings (or ints), or
+    one "0xLO..0xHI" string, the spelling of the LU caller packets.
     """
     if type(rec) is not dict:
         return []
@@ -1544,15 +1548,12 @@ def _neighbour_ranges(rec, what):
         if type(entry) is not dict or "range" not in entry:
             continue
         claimed = entry["range"]
-        if type(claimed) is str:
-            match = re.fullmatch(r"(0x[0-9a-f]+)\.\.(0x[0-9a-f]+)", claimed)
-            if match:
-                claimed = list(match.groups())
-        if type(claimed) is not list or len(claimed) != 2:
+        pair = claimed.split("..") if type(claimed) is str else claimed
+        if type(pair) is not list or len(pair) != 2:
             raise ValueError("%s claimed range is not exact: %r"
                              % (what, claimed))
         bounds = []
-        for bound in claimed:
+        for bound in pair:
             if type(bound) is int:
                 bounds.append(bound)
             elif type(bound) is str and re.fullmatch(

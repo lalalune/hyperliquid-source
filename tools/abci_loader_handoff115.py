@@ -508,7 +508,8 @@ def mapping(secs, va, size):
 
 
 def read_va(data, secs, va, size):
-    _require_fields('mapping')
+    _require_fields('mapping', 'mmap')
+    # The corruption controls damage a copy-on-write map of the target.
     if type(data) not in (bytes, bytearray, mmap.mmap):
         raise ValueError('invalid input bytes')
     _, off = mapping(secs, va, size)
@@ -638,7 +639,7 @@ def edges_table(data, secs):
 
 
 def selected_relocations(data, secs):
-    _require_fields('LOCATIONS', 'RELOCATIONS', 'struct', 'unique_section')
+    _require_fields('LOCATIONS', 'RELOCATIONS', 'mmap', 'struct', 'unique_section')
     if type(data) not in (bytes, bytearray, mmap.mmap):
         raise ValueError('invalid input bytes')
     sec = unique_section(secs, '.rela.dyn')

@@ -52,6 +52,28 @@ def _identified(name, text):
     return re.match(pattern, lines[0]) is not None
 
 
+def _version_line(name, text):
+    """The line carrying `name`'s version, for the report's version field.
+
+    llvm-objdump's banner ("LLVM (http://llvm.org/):") precedes its
+    version line, so reporting the first line attested to the banner,
+    not the version -- the same offset _identified already allows for.
+    Other tools spell their version on the first line; when no line
+    matches the identity pattern, that first line is still reported so
+    a rejected tool shows what it actually answered.
+    """
+    pattern = _version_pattern(name)
+    lines = [line for line in text.splitlines() if line.strip()]
+    if not lines:
+        return ''
+    if pattern is not None:
+        window = lines[:4] if name == 'llvm-objdump' else lines[:1]
+        for line in window:
+            if re.match(pattern, line.strip()):
+                return line.strip()
+    return lines[0]
+
+
 def _native_launcher(directory):
     """The analyzeHeadless spelling this host can actually launch.
 
@@ -134,10 +156,9 @@ def probe(name, command):
     try:
         p = subprocess.run(command, text=True, capture_output=True, timeout=10, encoding='utf-8', errors='replace')
         text = p.stdout + p.stderr
-        lines = [line for line in text.splitlines() if line.strip()]
         return {'name': name,
                 'available': p.returncode == 0 and _identified(name, text),
-                'version': lines[0] if lines else '', 'executable': command[0]}
+                'version': _version_line(name, text), 'executable': command[0]}
     except (OSError, subprocess.TimeoutExpired) as exc:
         return {'name': name, 'available': False, 'error': str(exc)}
 

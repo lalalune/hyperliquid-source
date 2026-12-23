@@ -155,10 +155,9 @@ _U64 = (1 << 64) - 1
 _RANGE_RE = re.compile(
     r"\s*(0x[0-9a-fA-F]+)\s*\.\.\s*(0x[0-9a-fA-F]+)"
     r"(?:\s*\((\d+) bytes\))?\s*\Z")
-# rex.R is a REX prefix cut off by the --stop-address of a census window.
 _INSN_RE = re.compile(
     r" *([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\t"
-    r"(\.byte|rex\.[WRXB]+|[a-z][a-z0-9]*(?:\.[a-z0-9]+)*)(?: +(\S(?:.*\S)?))?\Z")
+    r"(\.byte|[a-z][a-z0-9]*(?:\.[a-z0-9]+)*)(?: +(\S(?:.*\S)?))?\Z")
 _CONT_RE = re.compile(r" *([0-9a-f]+):\t[0-9a-f]{2}(?: [0-9a-f]{2})* \Z")
 _LABEL_RE = re.compile(r"[0-9a-f]+ <.+>:\Z")
 _DIGEST_RE = re.compile(r"[0-9a-f]{64}\Z")
@@ -260,6 +259,10 @@ def _range_pair(lo, hi, what="range"):
 
 
 def _json_value(value, what, exact, seen, depth):
+    # exact is this packet's own records.  Other packets record
+    # strings with control characters and integers above u64 as
+    # facts of their own; refusing those would stop the overlap
+    # check at a packet whose ranges it has to read.
     if depth > 100:
         raise ValueError("%s is nested too deeply" % what)
     if type(value) is dict:
@@ -269,7 +272,8 @@ def _json_value(value, what, exact, seen, depth):
         for key, item in value.items():
             if type(key) is not str:
                 raise ValueError("%s keys must be exact strings" % what)
-            _text(key, what + " key")
+            if exact:
+                _text(key, what + " key")
             _json_value(item, what, exact, seen, depth + 1)
     elif type(value) is list:
         if id(value) in seen:
@@ -278,8 +282,6 @@ def _json_value(value, what, exact, seen, depth):
         for item in value:
             _json_value(item, what, exact, seen, depth + 1)
     elif type(value) is str:
-        # Neighbour packets (exact=False) record binary literals with
-        # control bytes and integers wider than 64 bits.
         if exact:
             _text(value, what + " string")
     elif type(value) is int:
@@ -419,7 +421,7 @@ def parse_line(l):
 
 STRICT = re.compile(
     r"^ *([1-9a-f][0-9a-f]*):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\t"
-    r"(\.byte|rex\.[WRXB]+|[a-z][a-z0-9]*(?:\.[a-z0-9]+)*)(?: +(.*))?$")
+    r"(\.byte|[a-z][a-z0-9]*(?:\.[a-z0-9]+)*)(?: +(.*))?$")
 
 
 def _strict_tuples(lines):
@@ -1794,6 +1796,11 @@ def check_census(data):
     for site in e8:
         confirmed = []
         for line in _objdump_range(site - 16, site + 8):
+            # The window cuts the instruction after the call, so its
+            # last lines are prefix fragments (rex.R, data16): only the
+            # line at the site is parsed, as the original did.
+            if line.split(":", 1)[0].strip() != "%x" % site:
+                continue
             parsed = parse_line(line)
             if parsed is not None and int(parsed[0], 16) == site \
                     and parsed[2] == "call" \

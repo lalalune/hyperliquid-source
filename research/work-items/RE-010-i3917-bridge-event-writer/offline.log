@@ -1,0 +1,5 @@
+$ sh .../build.sh work/evo1 && python3 -B .../census.py --write work/evo1/objects     (first clean build)
+('bridge', '') 1 3870
+windows 1 bytes 3870 {'already registered': 509}
+$ sh .../build.sh work/evo2 && python3 -B .../census.py --verify --rebuild work/evo2/objects     (second clean build)
+verified 1 windows 3870 bytes 3514 raw-equal
