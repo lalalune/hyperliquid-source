@@ -1,0 +1,382 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-006-node115-orderbook-link4",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "window_prefix": "node115-re006-oblink4-",
+ "summary": {
+  "windows": 3,
+  "bytes": 3396,
+  "raw_equal_bytes": 3244,
+  "first_party_windows": 3,
+  "first_party_bytes": 3396,
+  "unique_bodies": 2,
+  "bodies_bin_sha256": "ca9e9993167bfca01c9f7ef47e3d4a0552bb9285ba94e1288b6875b0f7752db8"
+ },
+ "windows": [
+  {
+   "id": "node115-re006-oblink4-2c51ab0",
+   "label": "assets link of four addresses: version 0, a != b, check(a), check(b), first slot owner != d, c code hash and registry guards, L1Map<u64, Link> entry(0) insert or update (layout M, second copy); unmatched same-extent candidate, 5 bytes differ outside relocations (frame sub rsp 0x198 vs 0x1b8 and Entry tag test cmp dword 1/jne vs cmp byte 0/je) (0x2c51ab0)",
+   "component": "assets",
+   "target": "node115",
+   "start": 46471856,
+   "end": 46472988,
+   "target_body_sha256": "5ab84cad0edce422ced84bc57c7f239b5292d84d2cd00ece583b53330640244b",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-link4/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "9d569ae000e5a1dbd91913bdfc26b06dc18b722dfa0003054b42ea7b7e96c732"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 workspace-ThinLTO reconstruction (RE-006) of the same length with the same relocation fields; bytes that differ outside relocations are listed in windows.json records",
+   "evidence": "research/work-items/RE-006-node115-orderbook-link4/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-link4/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-re006-oblink4-55c1110",
+   "label": "assets link of four addresses: version 0, a != b, check(a), check(b), first slot owner != d, c code hash and registry guards, L1Map<u64, Link> entry(0) insert or update (layout M: registry +0x968, EVM state +0x1108); unmatched same-extent candidate, 5 bytes differ outside relocations (frame sub rsp 0x198 vs 0x1b8 and Entry tag test cmp dword 1/jne vs cmp byte 0/je) (0x55c1110)",
+   "component": "assets",
+   "target": "node115",
+   "start": 89919760,
+   "end": 89920892,
+   "target_body_sha256": "f0f39db1df58844716965e6283bfaa84d8e134301e00d91e4befbc0d23dd1234",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-link4/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "9d569ae000e5a1dbd91913bdfc26b06dc18b722dfa0003054b42ea7b7e96c732"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 workspace-ThinLTO reconstruction (RE-006) of the same length with the same relocation fields; bytes that differ outside relocations are listed in windows.json records",
+   "evidence": "research/work-items/RE-006-node115-orderbook-link4/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-link4/windows.json",
+    "pointer": [
+     "relocations",
+     1
+    ]
+   }
+  },
+  {
+   "id": "node115-re006-oblink4-55c1580",
+   "label": "assets link of four addresses: version 0, a != b, check(a), check(b), first slot owner != d, c code hash and registry guards, L1Map<u64, Link> entry(0) insert or update (layout L: registry +0x14d8, EVM state +0x1c78); unmatched same-extent candidate, 5 bytes differ outside relocations (frame sub rsp 0x198 vs 0x1b8 and Entry tag test cmp dword 1/jne vs cmp byte 0/je) (0x55c1580)",
+   "component": "assets",
+   "target": "node115",
+   "start": 89920896,
+   "end": 89922028,
+   "target_body_sha256": "4863717a11663ba4d7eb13535a51d7ca9d24571ae7d5469c3b3545cab71ea58a",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-link4/bodies.bin",
+    "encoding": "binary",
+    "offset": 1132,
+    "body_sha256": "3814ea9db9ce75790d19f9cbc6c61b2da87aa56753a36afaa592b1128bea1e1d"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 workspace-ThinLTO reconstruction (RE-006) of the same length with the same relocation fields; bytes that differ outside relocations are listed in windows.json records",
+   "evidence": "research/work-items/RE-006-node115-orderbook-link4/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-link4/windows.json",
+    "pointer": [
+     "relocations",
+     2
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 231,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 300,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 429,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 441,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 467,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 475,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 526,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 695,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 745,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1056,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1064,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1122,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1128,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   }
+  ],
+  [
+   {
+    "offset": 231,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 300,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 429,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 441,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 467,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 475,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 526,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 695,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 745,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1056,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1064,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1122,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1128,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   }
+  ],
+  [
+   {
+    "offset": 231,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 300,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 429,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 441,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 467,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 475,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 526,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 695,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 745,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1056,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1064,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 1122,
+    "width": 4,
+    "kind": 2,
+    "addend": -4
+   },
+   {
+    "offset": 1128,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   }
+  ]
+ ],
+ "records": [
+  {
+   "id": "node115-re006-oblink4-2c51ab0",
+   "compiled_symbol": "_ZN14hl_re006_ob_l15link45link417h244e2e6a2fdfafdbE",
+   "bytes": 1132,
+   "raw_equal_bytes": 1080,
+   "relocation_bytes": 52,
+   "non_relocation_difference_offsets": [
+    13,
+    645,
+    699,
+    706,
+    708
+   ]
+  },
+  {
+   "id": "node115-re006-oblink4-55c1110",
+   "compiled_symbol": "_ZN14hl_re006_ob_l15link45link417h244e2e6a2fdfafdbE",
+   "bytes": 1132,
+   "raw_equal_bytes": 1082,
+   "relocation_bytes": 52,
+   "non_relocation_difference_offsets": [
+    13,
+    645,
+    699,
+    706,
+    708
+   ]
+  },
+  {
+   "id": "node115-re006-oblink4-55c1580",
+   "compiled_symbol": "_ZN14hl_re006_ob_l16link4l7link4_l17h2cd939749fd991cbE",
+   "bytes": 1132,
+   "raw_equal_bytes": 1082,
+   "relocation_bytes": 52,
+   "non_relocation_difference_offsets": [
+    13,
+    645,
+    699,
+    706,
+    708
+   ]
+  }
+ ]
+}
