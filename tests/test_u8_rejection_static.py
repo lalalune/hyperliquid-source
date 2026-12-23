@@ -162,7 +162,7 @@ def _load_read():
 class ReadExactTests(_ut.TestCase):
     def test_read_exact(self):
         ns = _load_read()
-        for args in [(bytearray(b"\x01\x02\x03\x04"), 0, 2),
+        for args in [("\x01\x02\x03\x04", 0, 2),
                      (_B(b"\x01\x02\x03\x04"), 0, 2),
                      (b"\x01\x02\x03\x04", True, 2),
                      (b"\x01\x02\x03\x04", 0, True),
@@ -177,6 +177,7 @@ class ReadExactTests(_ut.TestCase):
         self.assertEqual(ns["read"](b"\x01\x02\x03\x04", 0, 2),
                          (0, b"\x01\x02"))
         self.assertEqual(ns["read"](b"\x01\x02\x03\x04", 2, 0), (2, b""))
+        ns["read"](bytearray(b"\x01\x02\x03\x04"), 0, 2)
 
     def test_has_path_qword_nodes(self):
         ns = _load_read()

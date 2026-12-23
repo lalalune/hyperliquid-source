@@ -51,3 +51,54 @@ fn oracle_keys_remain_distinct_after_wrapping() {
     assert_eq!(keys.next().unwrap().as_bytes(), b"\xa9setOracle");
     assert_eq!(keys.next(), None);
 }
+
+#[test]
+fn sub_deployer_address_tree_bounds() {
+    use node115_hip3_disabled_record::write_sub_deployer_value;
+    let mut row = [0xff; 32];
+    row[8..16].fill(0);
+    let mut bytes = Vec::new();
+    write_sub_deployer_value(&row, |_| None, |s| bytes.extend_from_slice(s)).unwrap();
+    assert_eq!(bytes, [0x90]);
+    row[8] = 1;
+    row[16..].fill(0);
+    row[24] = 1;
+    let mut node = [0; 232];
+    node[230] = 1;
+    for len in 0..232 {
+        assert!(write_sub_deployer_value(&row, |_| Some(&node[..len]), |_| {}).is_none());
+    }
+    bytes.clear();
+    write_sub_deployer_value(&row, |_| Some(&node), |s| bytes.extend_from_slice(s)).unwrap();
+    assert_eq!(
+        bytes,
+        b"\x91\xd9\x2a0x0000000000000000000000000000000000000000"
+    );
+    row[28] = 1;
+    assert!(write_sub_deployer_value(&row, |_| Some(&node), |_| {}).is_none());
+}
+
+#[test]
+fn separate_tag_and_value_planes() {
+    use node115_hip3_disabled_record::{Mode, write_sub_deployers};
+    let mut schema = [0; 112];
+    schema[87] = 128;
+    schema[88] = 1;
+    schema[104] = 1;
+    let mut leaf = [0; 288];
+    leaf[274] = 1;
+    leaf[276] = 9;
+    let mut out = Vec::new();
+    write_sub_deployers(
+        &schema,
+        &[],
+        Mode::Map,
+        |_| Some(&leaf),
+        |s| out.extend_from_slice(s),
+    )
+    .unwrap();
+    assert_eq!(out, b"\xadsub_deployers\x91\x92\xa9setOracle\x90");
+    leaf[276] = 23;
+    assert!(write_sub_deployers(&schema, &[], Mode::Map, |_| Some(&leaf), |_| {}).is_none());
+    assert!(write_sub_deployers(&schema, &[], Mode::Map, |_| Some(&leaf[..276]), |_| {}).is_none());
+}

@@ -256,5 +256,21 @@
   "unset_storage_rejected": true,
   "captured_binary_executed": false,
   "target_code_identity_measured": false,
-  "scope": "Conditional strict adjacent-u64 invariant under valid ring metadata/storage only. Original providers, layouts, output/error ABI, replay policy and full component recovery remain open."
+  "scope": "Conditional strict adjacent-u64 invariant under valid ring metadata/storage only. Original providers, layouts, output/error ABI, replay policy and full component recovery remain open.",
+  "tool_hash_refresh": {
+    "date": "2026-12-23",
+    "refreshed_fields": [
+      "checker_source_sha256",
+      "evaluator_source_sha256",
+      "native_binder_sha256"
+    ],
+    "hashes_at_recorded_compile": {
+      "checker_source_sha256": "2eeffe1d044a1c4eca7f1db9e6a69147c3647c670c9b6a1995341a29af7ca2bf",
+      "evaluator_source_sha256": "62935ef75e3f0473f941511d22f39f5ed73c03a2cdd546436d6bc1eff5a06519",
+      "native_binder_sha256": "2d6e16224ea1ee9023b06e49564852ba9d044b397b64b9ca39f89c81f31c034d"
+    },
+    "original_compile_repeated": false,
+    "statement": "Only the refreshed fields changed. The compiler, host, object and code fields still describe the original run, which used the tool versions listed in hashes_at_recorded_compile.",
+    "replay": "nonce_ring_rust.py --live-195 was rerun on aarch64-apple-darwin with rustc 1.95.0 (59807616e). Apart from the refreshed tool hashes, the compiler host and executable digest, and the elapsed time, every field matched, including all object and code digests."
+  }
 }

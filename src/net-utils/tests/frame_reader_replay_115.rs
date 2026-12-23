@@ -262,3 +262,46 @@ fn compare_polls(vectors: &str, count: usize, port: u16) {
     }
     assert_eq!(checked, count);
 }
+
+#[test]
+fn cancelling_owned_rpc_read_releases_socket_and_preserves_charges() {
+    // Exchange poll 0x5a6b78c, outer drop 0x5a44990. The mock socket's
+    // final Arc release is our observable boundary for the stream drop.
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap();
+    for (id, prefix, reads, charged) in [
+        (1, "00", vec![5, 4], 5),
+        (2, "000000090061", vec![5, 9, 8], 14),
+        (3, "000000090161", vec![5, 9, 8], 14),
+    ] {
+        let ip = Ipv4Addr::new(198, 18, 115, id);
+        let script = Arc::new(Mutex::new(Script {
+            events: [Event::Data(hex(prefix)), Event::Pending].into(),
+            ..Default::default()
+        }));
+        let observer = Stream::new((), ip, 41_152);
+        let mut stream = Stream::new(Socket(script.clone()), ip, 41_152);
+        rt.block_on(async {
+            let mut exchange = Box::pin(async move {
+                let desc = String::from("cancel");
+                stream.read_bytes(true, &desc, 9, |_| panic!("alert")).await
+            });
+            let result = poll_fn(|cx| Poll::Ready(exchange.as_mut().poll(cx))).await;
+            assert!(result.is_pending());
+            assert_eq!(Arc::strong_count(&script), 2);
+            assert_eq!(observer.totals(In).requested, charged);
+            drop(exchange);
+            assert_eq!(Arc::strong_count(&script), 1);
+            tokio::time::advance(Duration::from_secs(61)).await;
+        });
+        let socket = script.lock().unwrap();
+        assert!(socket.events.is_empty());
+        assert_eq!(socket.remaining, reads);
+        let totals = observer.totals(In);
+        assert_eq!(totals.requested, charged);
+        assert_eq!(totals.blocks, 0);
+    }
+}

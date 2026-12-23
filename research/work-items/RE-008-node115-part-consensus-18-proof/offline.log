@@ -1,0 +1,80 @@
+RE-008 #3926 rustc 1.95.0 (59807616e 2026-04-14) 5.0.7 0.32
+artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE e02a20 [36ca5b0,36ca93b) 231 instructions
+FDE 11375bc [2760bc0,27610ac) 260 instructions
+FDE e06c3c [37141b0,371438a) 126 instructions
+0x36daf64 jmp 0x36db3e0
+0x36dafb5 jmp 0x36db3e0
+0x36db021 jmp 0x36dfe60
+0x36db12f jmp 0x36dfe60
+FDE 11f3da0 [36dae30,36db17a) 235 instructions
+FDE ecfbd0 [4551810,455192b) 89 instructions
+RELATIVE 64e6478 -> 36ca5b0
+2760daa 488b742438 mov rsi, qword ptr [rsp + 0x38]
+2760daf 488b4e58 mov rcx, qword ptr [rsi + 0x58]
+2760db3 488d7c2460 lea rdi, [rsp + 0x60]
+2760db8 4889ea mov rdx, rbp
+2760dbb ff15b756d803 call qword ptr [rip + 0x3d856b7]
+2760dc1 66817c2460a201 cmp word ptr [rsp + 0x60], 0x1a2
+2760dc8 7522 jne 0x2760dec
+2760dca f30f6f442462 movdqu xmm0, xmmword ptr [rsp + 0x62]
+2760dd0 f30f6f4c2472 movdqu xmm1, xmmword ptr [rsp + 0x72]
+36ca5c3 4889fb mov rbx, rdi
+36ca5c6 48894c2408 mov qword ptr [rsp + 8], rcx
+36ca667 488d742408 lea rsi, [rsp + 8]
+36ca66c 4c89ff mov rdi, r15
+36ca66f e89c71e800 call 0x4551810
+36ca674 a801 test al, 1
+36ca676 7569 jne 0x36ca6e1
+36ca678 493b5718 cmp rdx, qword ptr [r15 + 0x18]
+36ca67c 7363 jae 0x36ca6e1
+36ca6e1 66c7039b00 mov word ptr [rbx], 0x9b
+36ca6e6 48c7430800000000 mov qword ptr [rbx + 8], 0
+36ca6ee e937020000 jmp 0x36ca92a
+36ca906 41f6c501 test r13b, 1
+36ca90a 7419 je 0x36ca925
+36ca90c 0f28442450 movaps xmm0, xmmword ptr [rsp + 0x50]
+36ca911 0f284c2460 movaps xmm1, xmmword ptr [rsp + 0x60]
+36ca916 0f114b12 movups xmmword ptr [rbx + 0x12], xmm1
+36ca91a 0f114302 movups xmmword ptr [rbx + 2], xmm0
+36ca91e 66c703a201 mov word ptr [rbx], 0x1a2
+36ca923 eb05 jmp 0x36ca92a
+36ca925 66c7032b00 mov word ptr [rbx], 0x2b
+36ca92a 4889d8 mov rax, rbx
+371426b e8a0d5e300 call 0x4551810
+3714270 a801 test al, 1
+3714272 7548 jne 0x37142bc
+3714274 493b5618 cmp rdx, qword ptr [r14 + 0x18]
+3714278 7342 jae 0x37142bc
+37142bc 66c74424209b00 mov word ptr [rsp + 0x20], 0x9b
+37142c3 488d7c2420 lea rdi, [rsp + 0x20]
+37142c8 e8636bfcff call 0x36dae30
+37142cd 31c0 xor eax, eax
+37142cf e9a4000000 jmp 0x3714378
+36dae30 4157 push r15
+36dae32 4156 push r14
+36dae34 53 push rbx
+36dae35 0fb707 movzx eax, word ptr [rdi]
+36dae38 3def000000 cmp eax, 0xef
+36dae3d 7f2c jg 0x36dae6b
+36dae3f 83c0c3 add eax, -0x3d
+36dae42 3d9b000000 cmp eax, 0x9b
+36dae47 0f879d010000 ja 0x36dafea
+36dae4d 488d0d6c0b0cfd lea rcx, [rip - 0x2f3f494]
+36dae54 48630481 movsxd rax, dword ptr [rcx + rax*4]
+36dae58 4801c8 add rax, rcx
+36dae5b ffe0 jmp rax
+36dafea 5b pop rbx
+36dafeb 415e pop r14
+36dafed 415f pop r15
+36dafef c3 ret
+table 79b9c0[94] -> 36dafea
+Rust matched stores for two fills x history miss/address miss/hit
+9b00a5a5a5a5a5a50000000000000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5
+2b00a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5
+a201000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+9b005a5a5a5a5a5a00000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a
+2b005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a
+a201000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+corrupt history zero-store offset rejected: result prefix mismatch
+ring trial bytes 285 native 283 identical False

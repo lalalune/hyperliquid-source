@@ -181,15 +181,23 @@ pub fn start(
         if text.len() > 100 {
             return Outcome::Status(0x158);
         }
-        let Some(value) = rate_decimal(text) else {
-            // 43099f0 retries the original bytes as binary64. Only a finite
-            // result reaches the unresolved binary-to-decimal conversion.
-            return match text.parse::<f64>() {
-                Ok(x) if x.is_finite() => Outcome::UnsupportedString { field },
-                _ => Outcome::Status(0xb0),
-            };
+        requested[field] = if let Some(value) = rate_decimal(text) {
+            value
+        } else {
+            // 43099f0 retries the original bytes as binary64.
+            // 2^96 takes the divide-by-five branch and restores as 2^96 - 6,
+            // which rounds back to 2^96. The next binary64 overflows.
+            match text.parse::<f64>() {
+                Ok(x) if x.is_finite() && x.abs() <= (1u128 << 96) as f64 => {
+                    if (x as i128) as f64 != x {
+                        return Outcome::UnsupportedString { field };
+                    }
+                    // Scale zero returns via signed integer conversion.
+                    (x as i128) as f64
+                }
+                _ => return Outcome::Status(0xb0),
+            }
         };
-        requested[field] = value;
     }
     let mut exact = false;
     let mut prefix = false;

@@ -319,17 +319,21 @@ class ExactStoredFieldControls(unittest.TestCase):
         class DictCase(T.Case):
             pass
 
+        def without_tag(cls):
+            # Subclasses add a __dict__, so __class__ cannot be reassigned.
+            source, case = T.fresh_case(default_fee=5), cls.__new__(cls)
+            for name in T.Case.__slots__:
+                if name != "tag":
+                    setattr(case, name, getattr(source, name))
+            return case
+
         case = T.fresh_case(default_fee=5)
         self.assertEqual(T.spec_gate(case, {}),
                          (("err", 0xB), [("fee", bytes(range(1, 21)).hex())]))
-        case = T.fresh_case(default_fee=5)
-        case.__class__ = Shadow
-        del case.tag
+        case = without_tag(Shadow)
         with self.assertRaises(ValueError):
             T.spec_gate(case, {})
-        case = T.fresh_case(default_fee=5)
-        case.__class__ = DictCase
-        del case.tag
+        case = without_tag(DictCase)
         case.__dict__["tag"] = 1
         with self.assertRaises(ValueError):
             T.spec_gate(case, {})

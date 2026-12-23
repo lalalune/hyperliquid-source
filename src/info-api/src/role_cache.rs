@@ -229,6 +229,21 @@ pub struct RoleCache {
     entries: std::sync::RwLock<Entries>,
 }
 
+/// Both #115 info handler initializers (0x2aed81a and 0x2cb8e3a)
+/// request this many users, independently of the backing table's slack.
+impl Default for RoleCache {
+    fn default() -> Self {
+        let capacity = std::num::NonZeroUsize::new(2_000_000).unwrap();
+        Self {
+            capacity,
+            entries: std::sync::RwLock::new(Entries {
+                by_user: std::collections::HashMap::with_capacity(capacity.get()),
+                ..Entries::default()
+            }),
+        }
+    }
+}
+
 impl RoleCache {
     pub fn new(capacity: std::num::NonZeroUsize) -> Self {
         Self {

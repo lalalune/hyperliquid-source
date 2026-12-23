@@ -1,0 +1,31 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+NEEDED libstdc++.so.6 libssl.so.3 libcrypto.so.3 libgcc_s.so.1 libm.so.6 libc.so.6 ld-linux-x86-64.so.2
+openssl 4 unversioned source paths
+openssl-sys 1 unversioned source paths
+comparison lock only {'openssl': '0.10.73', 'openssl-sys': '0.9.118', 'native-tls': '0.2.14', 'tokio-native-tls': '0.3.1'}
+crypto GLOB_DAT 28 BIO_clear_flags BIO_get_data BIO_meth_free BIO_meth_new BIO_meth_set_create BIO_meth_set_ctrl BIO_meth_set_destroy BIO_meth_set_puts BIO_meth_set_read BIO_meth_set_write BIO_new BIO_set_data BIO_set_flags BIO_set_init CRYPTO_get_ex_new_index ERR_get_error_all ERR_lib_error_string ERR_reason_error_string EVP_PKEY_free OpenSSL_version_num X509_STORE_add_cert X509_STORE_new X509_VERIFY_PARAM_set1_host X509_VERIFY_PARAM_set1_ip X509_VERIFY_PARAM_set_hostflags X509_free X509_up_ref X509_verify_cert_error_string
+SSL_free 0x64dfe68 libssl.so.3 OPENSSL_3.0.0
+BIO_meth_free 0x64dfe70 libcrypto.so.3 OPENSSL_3.0.0
+FDE 0x115b7cc 0x294f520 2216 d96c94a7204fb5d8306e52a5baa552bfa39b56ac52c860e41f166cdf10f8c784
+FDE 0x1168bc0 0x2a01b00 170 b9d641c5323733914f22c53f3ccfc8e1f2c2de0dda439b35e7323ee29f9a322c
+FDE 0x102d9c8 0x635de30 165 714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61
+node115-native-w3-tls-0320 raw 165 / 165
+FDE 0x116606c 0x29eca70 209 4cde172da789d3102d53410acbb14c23d84ff5f4155126ce35434cde01195c46
+node115-w20-unattributed-a-29eca70 raw 209 / 209
+peer io_drop 0x29eca70 allocator GOT 0x64df4a0 RELATIVE 0x635de30
+FDE 0x11654f8 0x29e9fb0 511 940bddbecbf74b285fdd4076a549604ac5bda71f6e8b4d1dda2e281a6fed6e23
+FDE 0xd77818 0x29f4b00 252 7f882b53b19ecaec6d44bb0d236cee9787bd8eb492e6a94b4249d2cdc6b4258b
+node115-i3922-tlssweep-29f4b00 raw 232 / 252
+node115-i3929-hse2-29e9fb0 raw 411 / 511
+parent unequal offsets 41 42 157 158 159 170 171 172 173 178 179 180 181 195 196 197 198 203 204 282 283 284 295 296 297 298 303 304 305 306 317 318 319 320 335 336 342 343 344 345 349 350 351 352 360 361 362 363 369 370 371 372 376 377 378 379 387 388 389 390 406 407 408 409 417 418 419 420 434 435 436 437 442 443 454 455 456 457 460 461 462 463 471 472 473 474 485 486 487 488 493 494 501 502 503 504 507 508 509 510
+0x29e9fd9 MidHandshake kind 4 to 0x29f4b00 expected=actual 23ab0000
+compiler section cg11/hl_hf_probe-251a7e915364d7f6.hl_hf_probe.2e458c4ac53be195-cgu.07.rcgu.o d9783286788e2d1f861a034f03e2c42992dfcbe49dd9530a0ba790e46f8b05a3
+4157415641554154534c8b3f48b802000000000000804939c70f84d30000004989fe488b7f20ff1500000000498b7e28ff150000000048b801000000000000804939c70f84a90000004c89f848f7d871154983c6084c89f75b415c415d415e415fe900000000498b5e084d8b76104d85f6745e4c8d63384c8b2d00000000eb094983c44849ffce7448498b7c24e0498b7424e8c607004885f6740531d241ffd5498b7c24f84885ff7411498b3424c607004885f6740531d241ffd5498b7424c84885f67ebb498b7c24d031d241ffd5ebaf4d85ff741c49c1e7034b8d34ff4889df31d25b415c415d415e415fff25000000005b415c415d415e415fc3
+0x29f4b28 SSL_free kind 9 to 0x64dfe68 expected=actual 3cb3ae03
+0x29f4b32 BIO_meth_free kind 9 to 0x64dfe70 expected=actual 3ab3ae03
+0x29f4b62 io::Error kind 4 to 0x29eca70 expected=actual 0a7fffff
+0x29f4b7a _rjem_sdallocx kind 9 to 0x64df4a0 expected=actual 22a9ae03
+0x29f4bee _rjem_sdallocx kind 9 to 0x64df4a0 expected=actual aea8ae03
+reachable instructions 79 state 4 SSL/BIO offsets 0x90 0x98
+rejected corrupt input 50 BIO_meth_free
+rejected corrupt input 195 branch

@@ -94,3 +94,40 @@ impl RefreshInputs {
         }
     }
 }
+
+use crate::UserAddress;
+use crate::daily_trial::DailyRecord;
+use crate::rate_selection_triplets::{
+    FeeSelectionContext, TripletOverflowSink, TripletSelectionError,
+};
+
+/// One nonempty group at 0x5b35a80. The owner can differ from the first
+/// record's user because changed sub-accounts precede their master.
+#[derive(Debug, PartialEq)]
+pub struct RefreshGroup {
+    pub owner: UserAddress,
+    pub records: Vec<DailyRecord>,
+}
+
+impl RefreshInputs {
+    /// Process a single unsplit slice from exchange +0x970 (0x5b359e0).
+    /// Only the address at +0x48 is decoded. Account data comes from the
+    /// same logical snapshot in context. No writes occur between users.
+    pub fn select_batch(
+        self,
+        rows: &[[u8; 96]],
+        context: &FeeSelectionContext,
+        sink: &mut impl TripletOverflowSink,
+    ) -> Result<Vec<RefreshGroup>, TripletSelectionError> {
+        let mut groups = Vec::new();
+        for row in rows {
+            let mut owner = [0; 20];
+            owner.copy_from_slice(&row[0x48..0x5c]);
+            let records = context.select_user_fee_records(&self.for_user(owner), sink)?;
+            if !records.is_empty() {
+                groups.push(RefreshGroup { owner, records });
+            }
+        }
+        Ok(groups)
+    }
+}

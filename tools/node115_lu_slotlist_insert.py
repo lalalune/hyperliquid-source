@@ -278,9 +278,12 @@ def _json_value(value, what, exact, seen, depth):
         for item in value:
             _json_value(item, what, exact, seen, depth + 1)
     elif type(value) is str:
-        _text(value, what + " string")
+        # Neighbour packets (exact=False) record binary literals with
+        # control bytes and integers wider than 64 bits.
+        if exact:
+            _text(value, what + " string")
     elif type(value) is int:
-        if not -(1 << 63) <= value <= _U64:
+        if exact and not -(1 << 63) <= value <= _U64:
             raise ValueError("%s int out of range: %r" % (what, value))
     elif exact:
         # This packet records no null/bool/float fact; those

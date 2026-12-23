@@ -1,0 +1,30 @@
+RE-002 #11391 node #115 Snappy source comparison
+c4db87ea0eec8e557ab3191dcd55b63777366089
+Linux x86_64
+Python 3.14.10
+g++ (GCC) 16.2.1 20260810
+GNU readelf (GNU Binutils) 2.47
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+python3 -B research/work-items/RE-002-node115-i11391-pair-a/verify.py > work/i11391-pair-a/run1.json
+cmp records.json + candidate.bin PASS
+2f0e10b9cc53716c9f31f234dea8f5f875e058fe406e0e01d176274631391835  work/i11391-pair-a/run1.json
+f1f7af5a2022ef4e121885969b26c356042f538619f10266eded764b78d84527  work/i11391-pair-a/candidate.bin
+python3 -B research/work-items/RE-002-node115-i11391-pair-a/verify.py > work/i11391-pair-a/run2.json
+cmp records.json + candidate.bin PASS
+2f0e10b9cc53716c9f31f234dea8f5f875e058fe406e0e01d176274631391835  work/i11391-pair-a/run2.json
+f1f7af5a2022ef4e121885969b26c356042f538619f10266eded764b78d84527  work/i11391-pair-a/candidate.bin
+independent build outputs identical
+gcc16                raw  5/13  59/280  differing relocation slots  5  _ZdlPv
+caller               raw  6/13 107/280  differing relocation slots  4  _ZdlPv
+shrink               raw 12/13 207/280  differing relocation slots  0  _ZdlPv
+cpp11                raw 13/13 280/280  differing relocation slots  0  _ZdlPv
+cpp11_sized          raw 11/13 236/280  differing relocation slots  0  _ZdlPvm
+cpp17                raw 11/13 236/280  differing relocation slots  0  _ZdlPvm
+cpp17_unsized        raw 13/13 280/280  differing relocation slots  0  _ZdlPv
+no_rtti_natural      raw 11/13 234/280  differing relocation slots 24  _ZdlPv
+no_rtti              raw 13/13 280/280  differing relocation slots 12  _ZdlPv
+safe                 raw 13/13 280/280  differing relocation slots  0  _ZdlPv
+all                  raw 10/13 230/280  differing relocation slots  2  _ZdlPv
+Rejected controls [['text', 274, 'xor 1'], ['relatives', 208, 'xor 1'], ['relro', 80, 'xor 1'], ['00000000064d9dc8', 'external RTTI addend 0x10 -> 0x18']]
+PASS
+Current catalogue overlaps (relro, relative, names) [0, 0, 1]

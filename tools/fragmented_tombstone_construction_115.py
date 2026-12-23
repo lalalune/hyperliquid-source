@@ -60,6 +60,7 @@ LIST_INDEX_HEADER = 0x58  # _Rb_tree header (sentinel); root at +0x60
 LIST_INDEX_COUNT = 0x78
 
 MAX_SEQNUM = 0xFFFFFFFFFFFFFFFF  # kMaxSequenceNumber: -1 as u64
+SPLIT_MAX_SEQNUM = 0x00FFFFFFFFFFFFFF  # kMaxSequenceNumber in SplitBySnapshot (0x5f339e1)
 MASK64 = (1 << 64) - 1
 
 
@@ -307,8 +308,9 @@ def ctor_cache(shared_cache, icmp, seq, upper_bound, arg6):
 def probe(frag_list, lower, snapshot):
     """List probe 0x5f31250(list, lower, snapshot): pthread_once over
     list+0x48 builds the index, then lower_bound(lower) over the
-    sorted seqnum set; returns True iff a key exists and it is >=
-    snapshot, i.e. iff NO indexed seqnum lies in [lower, snapshot)."""
+    sorted seqnum set; returns True iff a key exists and it is <=
+    snapshot (`cmp 0x20(%rsi), %r12; setae %al`), i.e. iff an indexed
+    seqnum lies in [lower, snapshot]."""
     # Validate the bounds before the once-initializer runs: a
     # malformed lower/snapshot used to build (and cache) the
     # seqnum index first and only then refuse, so a refused
@@ -326,30 +328,33 @@ def probe(frag_list, lower, snapshot):
             break
     if lo is None:
         return False
-    return lo >= snapshot
+    return lo <= snapshot
 
 
 def split_by_snapshot(frag_list, icmp, snapshots, upper_bound):
-    """SplitBySnapshot 0x5f33950: for each snapshot ascending, with
-    lower starting at 0 and then prev+1, probe(list, lower, snapshot);
-    when the probe is true, build an iterator via ctor A with (list,
-    icmp, seq = snapshot, slice = upper_bound, arg6 = lower) and
-    emplace it into the snapshot -> iterator map (first wins: a
-    duplicate snapshot key keeps the first iterator and the new one
-    is destroyed via D1). Returns the map, ascending by key."""
+    """SplitBySnapshot 0x5f33950: iterates snapshots ascending plus a
+    final trailing stripe with snapshot = 0x00ffffffffffffff
+    (`movabs $0xffffffffffffff, %rbx` at 0x5f339e1), with lower
+    starting at 0 and advancing to (prev + 1) & MASK64. For each
+    stripe, probe(list, lower, snapshot); when True, build an iterator
+    via ctor A with (list, icmp, seq = snapshot, slice = upper_bound,
+    arg6 = lower) and emplace it into the snapshot -> iterator map
+    (first wins: a duplicate snapshot key keeps the first iterator and
+    the new one is destroyed via D1). Returns the map."""
     # Validate the whole snapshot list (and icmp) before the
     # first probe: a malformed later snapshot used to surface
     # only after the index was built and earlier iterators
     # constructed, and a str/dict snapshots value iterated its
     # characters/keys as snapshot spellings.
-    _require_fields('MASK64', '_qword', 'ctor_a', 'probe')
+    _require_fields('MASK64', 'SPLIT_MAX_SEQNUM', '_qword', 'ctor_a', 'probe')
     if type(snapshots) not in (list, tuple):
         raise ValueError("snapshots must be an exact list/tuple")
     _qword(icmp, "icmp")
     snapshots = [_qword(raw, "snapshot") for raw in snapshots]
     result = {}
     lower = 0
-    for snapshot in snapshots:
+    for idx in range(len(snapshots) + 1):
+        snapshot = snapshots[idx] if idx < len(snapshots) else SPLIT_MAX_SEQNUM
         if probe(frag_list, lower, snapshot):
             if snapshot not in result:
                 result[snapshot] = ctor_a(

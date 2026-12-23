@@ -112,7 +112,11 @@ changed. placed.bin and comparison.json are unchanged.
 (a5450d53... to a74b0301...): codegen_units in all 28 records and
 bindings in record 2. Record 25 (0x169a8a0..0x169a921, source offset
 18816, body 3fa75d2d..., GOTPCREL fields at 32 and 115) differs only in
-codegen_units, and its pin follows. Hosted CI checks out a single
+codegen_units, and its pin follows. da4b3c5f89 rewrote it once more
+(a74b0301... to cd25dfb3...: codegen_units of records 1 and 2 only) and the
+loaded-evm-tables records.json (3b4b0348... to 12ff3e6f...: symbol strings
+only; record 0 keeps its relocations). Both pins follow, and placed.bin and
+comparison.json are unchanged. Hosted CI checks out a single
 commit, so every pin must match the tree. A commit that rewrites a
 pinned input re-pins selection.json in the same change, as the
 archive-admission README asks, and the test fails on any stale pin.

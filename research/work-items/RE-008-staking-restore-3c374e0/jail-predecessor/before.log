@@ -1,0 +1,57 @@
+   Compiling node115-staking v0.1.0 (<repo>/src/node115-staking)
+error[E0599]: no method named `jailed_at` found for struct `StakingHistories` in the current scope
+  --> tests/jail_predecessor.rs:47:26
+   |
+47 |             assert_eq!(h.jailed_at(100, clock), Ok(&[[index; 20]].into()));
+   |                          ^^^^^^^^^ method not found in `StakingHistories`
+
+error[E0599]: no method named `jailed_at` found for struct `StakingHistories` in the current scope
+  --> tests/jail_predecessor.rs:49:22
+   |
+49 |         assert_eq!(h.jailed_at(98, 777), Err(777));
+   |                      ^^^^^^^^^ method not found in `StakingHistories`
+
+error[E0599]: no method named `jailed_at` found for struct `StakingHistories` in the current scope
+  --> tests/jail_predecessor.rs:50:22
+   |
+50 |         assert_eq!(h.jailed_at(99, 777), Ok(&[[0; 20]].into()));
+   |                      ^^^^^^^^^ method not found in `StakingHistories`
+
+error[E0599]: no method named `jailed_at` found for struct `StakingHistories` in the current scope
+  --> tests/jail_predecessor.rs:51:38
+   |
+51 |         assert_eq!(sample(&[], tree).jailed_at(100, 2100), Err(2100));
+   |                                      ^^^^^^^^^ method not found in `StakingHistories`
+
+error[E0599]: no method named `jailed_at` found for struct `StakingHistories` in the current scope
+  --> tests/jail_predecessor.rs:54:25
+   |
+54 |         assert_eq!(edge.jailed_at(top - 201, top - 1), Ok(&[[0; 20]].into()));
+   |                         ^^^^^^^^^ method not found in `StakingHistories`
+
+error[E0599]: no method named `jailed_at` found for struct `StakingHistories` in the current scope
+  --> tests/jail_predecessor.rs:55:25
+   |
+55 |         assert_eq!(edge.jailed_at(top - 201, top), Ok(&[[1; 20]].into()));
+   |                         ^^^^^^^^^ method not found in `StakingHistories`
+
+error[E0599]: no method named `jailed_at` found for struct `StakingHistories` in the current scope
+  --> tests/jail_predecessor.rs:56:25
+   |
+56 |         assert_eq!(edge.jailed_at(top - 1, top), Ok(&[[2; 20]].into()));
+   |                         ^^^^^^^^^ method not found in `StakingHistories`
+
+error[E0599]: no method named `jailed_at` found for struct `StakingHistories` in the current scope
+  --> tests/jail_predecessor.rs:69:18
+   |
+69 |     assert_eq!(h.jailed_at(anchor, 2099), Ok(&BTreeSet::new()));
+   |                  ^^^^^^^^^ method not found in `StakingHistories`
+
+error[E0599]: no method named `jailed_at` found for struct `StakingHistories` in the current scope
+  --> tests/jail_predecessor.rs:70:18
+   |
+70 |     assert_eq!(h.jailed_at(anchor, 2100), Ok(&[[9; 20]].into()));
+   |                  ^^^^^^^^^ method not found in `StakingHistories`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-staking` (test "jail_predecessor") due to 9 previous errors

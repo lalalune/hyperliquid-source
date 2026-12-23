@@ -1,0 +1,83 @@
+RE-006 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0xd2c4ec 0x25e8bf0..0x25e8e7a 0b44ad178af9a96208cb61f619926addcdd0255815c49f1269f023d0724209ea
+FDE 0xd2b598 0x25da5c0..0x25da91f 01d082fedf0bcff00ea571e6a79dd210916a4442c204fa3296e246cf07312d95
+FDE 0xcff7d4 0x231e050..0x231e0de 7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484
+FDE 0xd2ecb8 0x260eef0..0x260ef7a c72337efa44f7a64752aeb45aba826a089aed3d1cf316a1dfcf92a4244fb2bb4
+FDE 0x11223f4 0x25ddf30..0x25de4a9 3bf3b68539cec1c85ee58e629ad1ac38cdda285fca3d4108eb727ee5ea5ca37a
+key 0x5f14a3 tif
+25ddf3e 4989d7 mov r15, rdx
+25ddf41 4989f6 mov r14, rsi
+25ddf44 4889fb mov rbx, rdi
+25ddf47 48bd0400000000000080 movabs rbp, 0x8000000000000004
+25de2e6 4d8d86a5000000 lea r8, [r14 + 0xa5]
+25de2ed 488d15af3101fe lea rdx, [rip - 0x1fece51]
+25de2f4 4889e7 mov rdi, rsp
+25de2f7 b903000000 mov ecx, 3
+25de2fc 4c89fe mov rsi, r15
+25de2ff e8ec0b0300 call 0x260eef0
+25de304 48392c24 cmp qword ptr [rsp], rbp
+25de308 7542 jne 0x25de34c
+260eef0 4157 push r15
+260eef2 4156 push r14
+260eef4 53 push rbx
+260eef5 4d89c6 mov r14, r8
+260eef8 4889f3 mov rbx, rsi
+260eefb 807e1b00 cmp byte ptr [rsi + 0x1b], 0
+260eeff 7414 je 0x260ef15
+260ef01 4989ff mov r15, rdi
+260ef04 4889df mov rdi, rbx
+260ef07 4889d6 mov rsi, rdx
+260ef0a 4889ca mov rdx, rcx
+260ef0d e8de9cfdff call 0x25e8bf0
+260ef12 4c89ff mov rdi, r15
+260ef15 41803e05 cmp byte ptr [r14], 5
+260ef19 752b jne 0x260ef46
+260ef1b 488b7310 mov rsi, qword ptr [rbx + 0x10]
+260ef1f 483933 cmp qword ptr [rbx], rsi
+260ef22 7432 je 0x260ef56
+260ef24 488b4308 mov rax, qword ptr [rbx + 8]
+260ef28 c60430c0 mov byte ptr [rax + rsi], 0xc0
+260ef2c 48ffc6 inc rsi
+260ef2f 48897310 mov qword ptr [rbx + 0x10], rsi
+260ef33 48b80400000000000080 movabs rax, 0x8000000000000004
+260ef3d 488907 mov qword ptr [rdi], rax
+260ef40 5b pop rbx
+260ef41 415e pop r14
+260ef43 415f pop r15
+260ef45 c3 ret
+260ef46 4c89f6 mov rsi, r14
+260ef49 4889da mov rdx, rbx
+260ef4c 5b pop rbx
+260ef4d 415e pop r14
+260ef4f 415f pop r15
+260ef51 e96ab6fcff jmp 0x25da5c0
+260ef56 ba01000000 mov edx, 1
+260ef5b b901000000 mov ecx, 1
+260ef60 41b801000000 mov r8d, 1
+260ef66 4989fe mov r14, rdi
+260ef69 4889df mov rdi, rbx
+260ef6c e8dff0d0ff call 0x231e050
+260ef71 4c89f7 mov rdi, r14
+260ef74 488b7310 mov rsi, qword ptr [rbx + 0x10]
+260ef78 ebaa jmp 0x260ef24
+wire None named=true [81, a3, 74, 69, 66, c0]
+wire None named=false [91, c0]
+wire Some(Alo) named=true [81, a3, 74, 69, 66, a3, 41, 6c, 6f]
+wire Some(Alo) named=false [91, a3, 41, 6c, 6f]
+wire Some(Ioc) named=true [81, a3, 74, 69, 66, a3, 49, 6f, 63]
+wire Some(Ioc) named=false [91, a3, 49, 6f, 63]
+wire Some(Gtc) named=true [81, a3, 74, 69, 66, a3, 47, 74, 63]
+wire Some(Gtc) named=false [91, a3, 47, 74, 63]
+wire Some(FrontendMarket) named=true [81, a3, 74, 69, 66, ae, 46, 72, 6f, 6e, 74, 65, 6e, 64, 4d, 61, 72, 6b, 65, 74]
+wire Some(FrontendMarket) named=false [91, ae, 46, 72, 6f, 6e, 74, 65, 6e, 64, 4d, 61, 72, 6b, 65, 74]
+wire Some(LiquidationMarket) named=true [81, a3, 74, 69, 66, b1, 4c, 69, 71, 75, 69, 64, 61, 74, 69, 6f, 6e, 4d, 61, 72, 6b, 65, 74]
+wire Some(LiquidationMarket) named=false [91, b1, 4c, 69, 71, 75, 69, 64, 61, 74, 69, 6f, 6e, 4d, 61, 72, 6b, 65, 74]
++0x1e R_X86_64_PLT32 .text._ZN3rmp6encode3str9write_str -4 local section bytes 643
++0x62 R_X86_64_PLT32 .text._ZN36node115_alt_trading_action_serialize5types1_105_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..Tif$GT$9serialize -4 local section bytes 110
++0x7d R_X86_64_PLT32 .text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle -4 local section bytes 127
+object 41574156534d89c64889f3807e1b0074144989ff4889df4889d64889cae8000000004c89ff41803e05752b488b73104839337432488b4308c60430c048ffc64889731048b804000000000000804889075b415e415fc34c89f64889da5b415e415fe900000000ba01000000b90100000041b8010000004989fe4889dfe8000000004c89f7488b7310ebaa
+target 41574156534d89c64889f3807e1b0074144989ff4889df4889d64889cae8de9cfdff4c89ff41803e05752b488b73104839337432488b4308c60430c048ffc64889731048b804000000000000804889075b415e415fc34c89f64889da5b415e415fe96ab6fcffba01000000b90100000041b8010000004989fe4889dfe8dff0d0ff4c89f7488b7310ebaa
+reachable 43 raw equal 126 diff offsets [30, 31, 32, 33, 98, 99, 100, 101, 125, 126, 127, 128]
+rejected +0x28 non-relocation mismatch
+rejected +0x62 wrong peer

@@ -15,6 +15,8 @@ name = "info-api"
 version = "0.1.0"
 dependencies = [
  "global-constants",
+ "node115-checkpoint-clock-text",
+ "node115-date-time-display",
  "node115-json-error-position",
  "node115-json-string-scanner",
  "node115-replica-response-json",
@@ -23,6 +25,18 @@ dependencies = [
 
 [[package]]
 name = "node115-chain-name-codec"
+version = "0.1.0"
+
+[[package]]
+name = "node115-checkpoint-clock-text"
+version = "0.1.0"
+dependencies = [
+ "node115-date-time-display",
+ "node115-time-producer",
+]
+
+[[package]]
+name = "node115-date-time-display"
 version = "0.1.0"
 
 [[package]]
@@ -43,4 +57,8 @@ version = "0.1.0"
 
 [[package]]
 name = "node115-spot-mark-codec"
+version = "0.1.0"
+
+[[package]]
+name = "node115-time-producer"
 version = "0.1.0"

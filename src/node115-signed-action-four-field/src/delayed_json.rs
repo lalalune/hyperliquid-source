@@ -1,5 +1,5 @@
 //! DelayedAction JSON framing at node #115 VA 0x1f5ab90.
-//! The caller supplies key and child readers.
+//! read_delayed decodes keys internally. The caller supplies child readers.
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Field {
@@ -26,17 +26,22 @@ const ORDER: [Field; 6] = [
 pub enum Syntax {
     EofInList = 2,
     EofInObject = 3,
+    EofInString = 4,
     EofInValue = 5,
     ExpectedColon = 6,
     ExpectedComma = 7,
     ExpectedObjectComma = 8,
     ExpectedIdent = 9,
     ExpectedValue = 10,
+    InvalidEscape = 12,
     InvalidNumber = 13,
     NumberOutOfRange = 14,
+    ControlInString = 16,
     KeyMustBeString = 0x11,
+    UnpairedSurrogate = 20,
     TrailingComma = 0x15,
     TrailingCharacters = 0x16,
+    ExpectedSurrogateEscape = 23,
     RecursionLimit = 0x18,
 }
 
@@ -582,7 +587,7 @@ fn number_prefix(input: &[u8], stage: Stage) -> Result<UnexpectedNumber, Syntax>
     for (index, &byte) in token.iter().enumerate().skip(start + 1) {
         match byte {
             b'.' if matches!(stage, Stage::Integer) => return Ok(Fraction(index)),
-            b'.' => return fraction(token, index, magnitude, stage),
+            b'.' => return fraction(token, index, magnitude, 0, stage),
             b'e' | b'E' if matches!(stage, Stage::Exponent) => {
                 return exponent(token, index, magnitude, 0)
             }
@@ -595,6 +600,9 @@ fn number_prefix(input: &[u8], stage: Stage) -> Result<UnexpectedNumber, Syntax>
                     .checked_mul(10)
                     .and_then(|n| n.checked_add(u64::from(byte - b'0')))
                 else {
+                    if matches!(stage, Stage::Exponent) {
+                        return long_integer(token, index, magnitude);
+                    }
                     return Ok(LongInteger(index));
                 };
                 magnitude = next;
@@ -636,23 +644,39 @@ pub fn read_decimal_payload(input: &[u8]) -> Result<UnexpectedNumber, Syntax> {
     number_prefix(input, Stage::Decimal)
 }
 
-/// Resolve NumberReader through exponent scaling. LongInteger indicates
-/// overflow before a decimal point or exponent and remains a handoff.
+/// Resolve NumberReader through integer overflow and exponent scaling.
+/// Returns the wrong-type payload or syntax error, without formatting it.
 pub fn read_number_payload(input: &[u8]) -> Result<UnexpectedNumber, Syntax> {
     number_prefix(input, Stage::Exponent)
+}
+
+fn long_integer(token: &[u8], index: usize, magnitude: u64) -> Result<UnexpectedNumber, Syntax> {
+    // 0x5c51b90 counts the first digit that would overflow too. Defer
+    // range checks until any explicit exponent has adjusted the scale.
+    let skipped = token[index..]
+        .iter()
+        .take_while(|b| b.is_ascii_digit())
+        .count();
+    let scale = i32::try_from(skipped).expect("integer scale overflow");
+    let end = index + skipped;
+    match token.get(end) {
+        Some(b'.') => fraction(token, end, magnitude, scale, Stage::Exponent),
+        Some(b'e' | b'E') => exponent(token, end, magnitude, scale),
+        _ => scaled_decimal(magnitude, scale, token[0] == b'-'),
+    }
 }
 
 fn fraction(
     token: &[u8],
     dot: usize,
     mut magnitude: u64,
+    mut scale: i32,
     stage: Stage,
 ) -> Result<UnexpectedNumber, Syntax> {
     let mut end = dot + 1;
     if !token.get(end).ok_or(Syntax::EofInValue)?.is_ascii_digit() {
         return Err(Syntax::InvalidNumber);
     }
-    let mut scale = 0i32;
     while let Some(&digit) = token.get(end).filter(|b| b.is_ascii_digit()) {
         let Some(next) = magnitude
             .checked_mul(10)
@@ -770,4 +794,229 @@ fn exponent_errors_and_signed_underflow() {
     assert_eq!(parse(b"-0e2147483648"), Ok(FloatBits(1 << 63)));
     assert_eq!(parse(b"-1.23e-2147483647"), Ok(FloatBits(1 << 63)));
     assert_eq!(parse(b"-1e-2147483648"), Ok(FloatBits(1 << 63)));
+}
+
+#[test]
+fn long_integer_suffix_precedes_range_check() {
+    use UnexpectedNumber::FloatBits;
+    let parse = read_number_payload;
+    assert_eq!(
+        parse(b"18446744073709551616"),
+        Ok(FloatBits(0x43f0000000000000))
+    );
+    assert_eq!(
+        parse(b"-100000000000000000000.9E-20]"),
+        Ok(FloatBits((-1.0f64).to_bits()))
+    );
+    let huge = format!("1{}", "0".repeat(400));
+    assert_eq!(parse(huge.as_bytes()), Err(Syntax::NumberOutOfRange));
+    assert_eq!(
+        parse(format!("{huge}.").as_bytes()),
+        Err(Syntax::EofInValue)
+    );
+    assert_eq!(
+        parse(format!("{huge}.e1").as_bytes()),
+        Err(Syntax::InvalidNumber)
+    );
+    assert_eq!(
+        parse(format!("{huge}e-400").as_bytes()),
+        Ok(FloatBits(1f64.to_bits()))
+    );
+}
+
+/// String result before wrong-type formatting. The width includes both quotes.
+/// Unicode points just past the escape marker, relative to the quoted token.
+#[derive(Debug, PartialEq, Eq)]
+pub enum StringPrefix<'a> {
+    Complete(std::borrow::Cow<'a, [u8]>, usize),
+    Unicode(Vec<u8>, usize),
+}
+
+/// Continue Unexpected::StringReader. Preserve raw bytes as in the slice reader
+/// at 0x5c56b60. Unescaped input needs no scratch copy.
+pub fn read_string_prefix(input: &[u8]) -> Result<StringPrefix<'_>, Syntax> {
+    string_payload(input, false)
+}
+
+fn string_payload(input: &[u8], unicode: bool) -> Result<StringPrefix<'_>, Syntax> {
+    use std::borrow::Cow;
+    let token = skip_space(input);
+    if token.first() != Some(&b'"') {
+        return Err(Syntax::ExpectedValue);
+    }
+    let mut start = 1;
+    let mut scratch = Vec::new();
+    loop {
+        let span = &token[start..];
+        let n = span
+            .iter()
+            .position(|&b| b < 32 || matches!(b, b'"' | b'\\'))
+            .ok_or(Syntax::EofInString)?;
+        let end = start + n;
+        match token[end] {
+            b'"' => {
+                let bytes = if scratch.is_empty() {
+                    Cow::Borrowed(&span[..n])
+                } else {
+                    scratch.extend_from_slice(&span[..n]);
+                    Cow::Owned(scratch)
+                };
+                return Ok(StringPrefix::Complete(bytes, end + 1));
+            }
+            b'\\' => {
+                scratch.extend_from_slice(&span[..n]);
+                start = end + 2;
+                scratch.push(match *token.get(end + 1).ok_or(Syntax::EofInString)? {
+                    b @ (b'"' | b'\\' | b'/') => b,
+                    b'b' => 8,
+                    b'f' => 12,
+                    b'n' => 10,
+                    b'r' => 13,
+                    b't' => 9,
+                    b'u' if unicode => {
+                        let scalar = unicode_escape(token, &mut start)?;
+                        scratch.extend_from_slice(scalar.encode_utf8(&mut [0; 4]).as_bytes());
+                        continue;
+                    }
+                    b'u' => return Ok(StringPrefix::Unicode(scratch, start)),
+                    _ => return Err(Syntax::InvalidEscape),
+                });
+            }
+            _ => return Err(Syntax::ControlInString),
+        }
+    }
+}
+
+#[test]
+fn wrong_string_escape_precedence() {
+    use std::borrow::Cow;
+    use StringPrefix::*;
+    assert!(matches!(
+        read_string_prefix(b" \"ab\"!"),
+        Ok(Complete(Cow::Borrowed(b"ab"), 4))
+    ));
+    assert_eq!(
+        read_string_prefix(b"\"a\\tb\"x"),
+        Ok(Complete(Cow::Owned(b"a\tb".to_vec()), 6))
+    );
+    assert_eq!(read_string_prefix(b"\"\\n\\u"), Ok(Unicode(vec![10], 5)));
+    assert_eq!(read_string_prefix(b"\"a\\"), Err(Syntax::EofInString));
+    assert_eq!(read_string_prefix(b"\"\\\n"), Err(Syntax::InvalidEscape));
+    assert_eq!(read_string_prefix(b"\"\n\\"), Err(Syntax::ControlInString));
+}
+
+/// Resolve StringReader through the closing quote, including strict Unicode
+/// escapes. Returns decoded bytes and width from the opening quote.
+pub fn read_string_payload(input: &[u8]) -> Result<(std::borrow::Cow<'_, [u8]>, usize), Syntax> {
+    match string_payload(input, true)? {
+        StringPrefix::Complete(bytes, width) => Ok((bytes, width)),
+        StringPrefix::Unicode(..) => unreachable!("Unicode decoding enabled"),
+    }
+}
+
+fn unicode_escape(token: &[u8], cursor: &mut usize) -> Result<char, Syntax> {
+    fn unit(token: &[u8], cursor: &mut usize) -> Result<u16, Syntax> {
+        // The four-byte availability test precedes even a bad first digit.
+        let digits = token.get(*cursor..*cursor + 4).ok_or(Syntax::EofInString)?;
+        *cursor += 4;
+        digits.iter().try_fold(0u16, |acc, &b| {
+            let digit = char::from(b).to_digit(16).ok_or(Syntax::InvalidEscape)?;
+            Ok((acc << 4) | digit as u16)
+        })
+    }
+    let first = unit(token, cursor)?;
+    if !(0xd800..=0xdbff).contains(&first) {
+        return char::from_u32(first.into()).ok_or(Syntax::UnpairedSurrogate);
+    }
+    for expected in br"\u" {
+        if token.get(*cursor).ok_or(Syntax::EofInString)? != expected {
+            return Err(Syntax::ExpectedSurrogateEscape);
+        }
+        *cursor += 1;
+    }
+    let second = unit(token, cursor)?;
+    char::decode_utf16([first, second])
+        .next()
+        .unwrap()
+        .map_err(|_| Syntax::UnpairedSurrogate)
+}
+
+#[test]
+fn string_surrogate_and_truncation_order() {
+    use Syntax::*;
+    let (bytes, n) = read_string_payload(br#""\uD83D\uDE80\n"!"#).unwrap();
+    assert_eq!(bytes.as_ref(), "🚀\n".as_bytes());
+    assert_eq!(n, 16);
+    for (s, err) in [
+        (r#""\uX00"#, EofInString),
+        (r#""\uX000"#, InvalidEscape),
+        (r#""\udfff"#, UnpairedSurrogate),
+        (r#""\ud800\"#, EofInString),
+        (r#""\ud800\n"#, ExpectedSurrogateEscape),
+        (r#""\ud800\u0000"#, UnpairedSurrogate),
+    ] {
+        assert_eq!(read_string_payload(s.as_bytes()), Err(err));
+    }
+}
+
+/// Decode DelayedAction keys with the slice reader shared by the wrong-type
+/// string branch. Dispatch on decoded bytes, advance by the encoded width.
+/// The caller still reads child values and skips unknown values (None).
+pub fn read_delayed<'a, E: From<Syntax>>(
+    input: &'a [u8],
+    depth: Depth,
+    value: impl FnMut(Option<Field>, &'a [u8], Depth) -> Result<usize, E>,
+) -> Result<&'a [u8], EnvelopeError<E, Unexpected>> {
+    read_detailed(
+        input,
+        depth,
+        |s| read_string_payload(s).map_err(E::from),
+        value,
+    )
+}
+
+#[test]
+fn decoded_key_error_order() {
+    let parse = |s| {
+        read_delayed(s, None, |field, _, _| {
+            assert_eq!(field, Some(Field::Id));
+            Ok::<_, Syntax>(1)
+        })
+    };
+    assert_eq!(
+        parse(br#"{"\u0069d":0,"i\u0064"}"#),
+        Err(EnvelopeError::Object(ObjectError::Duplicate(Field::Id)))
+    );
+    assert_eq!(
+        parse(br#"{"id":0,"id\uDC00"}"#),
+        Err(EnvelopeError::Object(ObjectError::Key(
+            Syntax::UnpairedSurrogate
+        )))
+    );
+}
+
+#[test]
+fn decoded_width_and_unknown_keys() {
+    let mut fields = Vec::new();
+    let rest = read_delayed(
+        br#"{"\uD800\uDC00":0,"i\u0064":0,"user":0,"action":0,"is_frontend":0,"broadcaster":0}tail"#,
+        None,
+        |field, bytes, _| {
+            fields.push(field);
+            assert_eq!(bytes[0], b'0');
+            Ok::<_, Syntax>(1)
+        },
+    );
+    assert_eq!(rest, Ok(&b"tail"[..]));
+    assert_eq!(
+        fields,
+        [
+            None,
+            Some(Field::Id),
+            Some(Field::User),
+            Some(Field::Action),
+            Some(Field::IsFrontend),
+            Some(Field::Broadcaster)
+        ]
+    );
 }

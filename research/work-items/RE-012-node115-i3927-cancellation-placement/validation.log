@@ -1,0 +1,18 @@
+$ python3 -B work/pair-integrity/proposed-3927/research/work-items/RE-012-node115-i3927-cancellation-placement/verify.py
+0x2aac810 0 97 4 1f4c098b4c64845310b448e717c1d16158d6eb9fa395d7232ae3fbfafe88b48d
+0x2aace80 97 97 4 4b729a25f31dc4b0fd5ac93002d6e386375dd7fc52f5dd8568a78ae04f9e59d7
+0x2aace10 194 97 4 d090947b021697a8ea7d8f167625046777908da81d24560465b6aff076d7852a
+0x2a9fee0 291 122 5 5575cfe32ae15676ab40909599e754596bae98118e4c765fd3256eeb2126ad68
+PASS #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+4 bodies, 413 placed bytes, 17 shifted and 17 omitted fields rejected, 3 invalid prior models rejected
+Separate static checks against historical Git snapshots
+snapshot e66749bc19166b3e5412517ffb857d91c98f686a 998 shards, intersections []
+base registry: inline and 998 shards, no overlaps
+snapshot 847db11145576bce72a6d590773ac9ff9b2f2e98 1045 shards, intersections ['node115-small-body-2a9fee0']
+historical overlap refusal as expected node115-small-body-2a9fee0
+Isolated prior and proposed byte_progress.load_coverage
+prior node115-small-body-2a9fee0 109/122
+rejected duplicate Duplicate comparison id
+rejected swapped offset Source body digest changed
+rejected truncated Target window digest/extent changed
+after 413/413, +291 new bytes, +304 raw equal, +3 ranges

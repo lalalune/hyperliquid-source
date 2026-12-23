@@ -109,10 +109,32 @@ pub fn drain_credits(
     pending: &mut u64,
     entries: &mut std::collections::VecDeque<(u32, u64)>,
     date_check: impl FnOnce(u32, i32) -> bool,
+    on_overflow: impl FnMut(),
+) -> Result<Option<(u64, u64)>, DateOverflow> {
+    drain_batch(
+        asset,
+        mode,
+        pending,
+        (entries.len(), entries.back().map(|pair| pair.0)),
+        || entries.pop_front().unwrap(),
+        date_check,
+        on_overflow,
+    )
+}
+
+// Snapshot the span and last date before mutation. A pop can change the
+// representation, so dispatch on the current queue for every removal.
+fn drain_batch(
+    asset: u64,
+    mode: u8,
+    pending: &mut u64,
+    (len, last): (usize, Option<u32>),
+    mut pop: impl FnMut() -> (u32, u64),
+    date_check: impl FnOnce(u32, i32) -> bool,
     mut on_overflow: impl FnMut(),
 ) -> Result<Option<(u64, u64)>, DateOverflow> {
-    if let Some(&(last, _)) = entries.back() {
-        let span = u32::try_from(entries.len() - 1).unwrap_or(0);
+    if let Some(last) = last {
+        let span = u32::try_from(len - 1).unwrap_or(0);
         if span > 1 << 31 || !date_check(last, span.wrapping_neg() as i32) {
             return Err(DateOverflow);
         }
@@ -120,9 +142,9 @@ pub fn drain_credits(
 
     let mut total = std::mem::take(pending);
     let (threshold, count) = if mode == 2 { (3, 2) } else { (38, 30) };
-    if entries.len() >= threshold {
+    if len >= threshold {
         for _ in 0..count {
-            let (date, value) = entries.pop_front().unwrap();
+            let (date, value) = pop();
             if date != 0 {
                 total = total.checked_add(value).unwrap_or_else(|| {
                     on_overflow();
@@ -184,7 +206,7 @@ pub fn drain_dated_credits(
 
 /// Logical variants of the dated credit queue at 0x2dcfda0 and 0x4de3d10.
 /// For valid packed dates, supply the tree in chronological (signed) order.
-/// The deque stores the same bits without interpreting them as a sort key.
+/// The deque must have unique dates in that same signed order.
 #[derive(Debug)]
 pub enum CreditQueue {
     Tree(std::collections::BTreeMap<i32, u64>),
@@ -208,5 +230,141 @@ impl CreditQueue {
             *self = Self::Ring(remaining);
         }
         first.map(|(date, value)| (date as u32, value))
+    }
+
+    /// Post-credit drain for either storage variant, given valid packed dates.
+    /// A short tree retains its representation until a pop actually runs.
+    pub fn drain(
+        &mut self,
+        asset: u64,
+        mode: u8,
+        pending: &mut u64,
+        on_overflow: impl FnMut(),
+    ) -> Result<Option<(u64, u64)>, DateOverflow> {
+        let snapshot = match self {
+            Self::Tree(tree) => (
+                tree.len(),
+                tree.last_key_value().map(|(&date, _)| date as u32),
+            ),
+            Self::Ring(ring) => (ring.len(), ring.back().map(|pair| pair.0)),
+        };
+        drain_batch(
+            asset,
+            mode,
+            pending,
+            snapshot,
+            || self.pop_credit().unwrap(),
+            |date, delta| shift_credit_date(date, delta).is_some(),
+            on_overflow,
+        )
+    }
+}
+
+impl CreditQueue {
+    // Entry selection at 0x2dbbe70 and 0x4dc7560. A large ring can stay
+    // a ring indefinitely on hits. Promote only before a missing insert.
+    fn date_slot(&mut self, date: u32) -> &mut u64 {
+        let key = date as i32;
+        if let Self::Tree(tree) = self {
+            if tree.len() < 32 {
+                *self = Self::Ring(
+                    std::mem::take(tree)
+                        .into_iter()
+                        .map(|(day, value)| (day as u32, value))
+                        .collect(),
+                );
+            }
+        }
+        let index = if let Self::Ring(ring) = self {
+            match ring.binary_search_by_key(&key, |pair| pair.0 as i32) {
+                Ok(i) => Some(i),
+                Err(i) if ring.len() < 64 => {
+                    ring.insert(i, (date, 0));
+                    Some(i)
+                }
+                Err(_) => {
+                    *self = Self::Tree(
+                        ring.drain(..)
+                            .map(|(day, value)| (day as i32, value))
+                            .collect(),
+                    );
+                    None
+                }
+            }
+        } else {
+            None
+        };
+        match self {
+            Self::Tree(tree) => tree.entry(key).or_default(),
+            Self::Ring(ring) => &mut ring[index.unwrap()].1,
+        }
+    }
+
+    /// Apply a published row to its packed date before testing the drain
+    /// threshold. Even a zero adjusted amount creates a missing date.
+    pub fn credit_date(&mut self, date: u32, row: ScaledRow, on_overflow: impl FnOnce()) -> bool {
+        row.credit(|| self.date_slot(date), on_overflow)
+    }
+}
+
+/// Shared setup for the asset loops at 0x2c736e0, 0x5488110 and 0x548b250.
+#[derive(Debug, Clone, Copy)]
+pub struct CreditPass {
+    date: u32,
+    mode: u8,
+    weight: f64,
+}
+
+/// Active fields of one iterator value. The queue starts at +0, the
+/// publication destination at +0x20 is supplied by the caller's hook.
+pub struct AssetCredit {
+    pub queue: CreditQueue,
+    pub pending: u64, // +0x40
+    pub flag: u8,     // +0x98
+}
+
+impl CreditPass {
+    /// Packed date fields +0x60 and +0x6c compare as signed words.
+    /// Only tag 1 supplies a rate. MAXSD selects positive zero on NaN.
+    pub fn new(date: u32, previous: u32, mode: u8, rate: Option<f64>) -> Option<Self> {
+        if previous as i32 >= date as i32 {
+            return None;
+        }
+        let weight = (rate.unwrap_or(0.0) - 0.000085).max(0.0).min(0.1);
+        Some(Self { date, mode, weight })
+    }
+
+    /// Process one iterator pair. The asset indexes the metadata table and
+    /// labels any output. Decode models 0x4345480 on the two address fields.
+    /// Publication and entry changes precede the fallible date check.
+    pub fn process(
+        &self,
+        asset: u64,
+        state: &mut AssetCredit,
+        metadata: &[[u8; 0x158]],
+        decode: impl FnOnce() -> Option<[u64; 4]>,
+        publish: impl FnOnce(u32, ScaledRow),
+        mut on_overflow: impl FnMut(),
+    ) -> Result<Option<(u64, u64)>, DateOverflow> {
+        let row = &metadata[asset as usize];
+        if row[0x12c] != 1 {
+            return Ok(None);
+        }
+        let Some(scaled) = scale_row(
+            row,
+            decode(),
+            self.weight / 365.25,
+            self.weight.to_bits(),
+            state.flag,
+        ) else {
+            return Ok(None);
+        };
+        publish(self.date, scaled);
+        if !state.queue.credit_date(self.date, scaled, &mut on_overflow) {
+            return Ok(None);
+        }
+        state
+            .queue
+            .drain(asset, self.mode, &mut state.pending, on_overflow)
     }
 }

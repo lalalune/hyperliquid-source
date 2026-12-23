@@ -16,6 +16,7 @@ that index. The occupied path never updates the index.
 import json
 import os
 import sys
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from hash_table_rehash_115 import (  # noqa: E402
@@ -193,23 +194,21 @@ def test_hash_code_read_once_and_snapshotted():
     # previously bucketed by the unvalidated second value (20 ->
     # bucket 4 below instead of 19 -> bucket 3), and a non-integer
     # second value crashed mid-loop with the chain already rewired.
-    class ChangingHashNode(Node):
-        @property
-        def hash_code(self):
-            self.reads += 1
-            return 19 if self.reads == 1 else 20
-
-        @hash_code.setter
-        def hash_code(self, value):
-            self.reads = 0
-
+    # The property sits on Node itself: rehash refuses subclasses.
     table, nodes = table_of([10, 0])
-    changing = ChangingHashNode(0)
-    changing.next = None
-    nodes[0].next = changing
-    nodes[1] = changing
-    rehash(table, 8)
-    assert changing.reads == 1
+    changing = nodes[1]
+    reads = []
+
+    def hash_code(node):
+        if node is not changing:
+            return node.__dict__["hash_code"]
+        reads.append(node)
+        return 19 if len(reads) == 1 else 20
+
+    with mock.patch.object(Node, "hash_code",
+                           property(hash_code), create=True):
+        rehash(table, 8)
+    assert len(reads) == 1
     assert table.head is changing
     assert changing.next is nodes[0]
     assert table.buckets[3] is HEAD

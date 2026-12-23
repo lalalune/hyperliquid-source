@@ -255,8 +255,9 @@ class Surrogate0315Test(unittest.TestCase):
             T.spec_cost({"take": True, "size": 2, "levels": [(0, 0, 3)]})
         with self.assertRaisesRegex(ValueError, "exact int level"):
             T.spec_cost({"take": 1, "size": 2, "levels": [(0, 0, '\ud800')]})
+        # spec_cost returns (outcome, trace) like the other spec_* rules.
         self.assertEqual(
             T.spec_cost({"take": 1, "size": 2, "levels": [(0, 0, 3)]}),
-            ("ok", 1, 6))
+            (("ok", 1, 6), []))
 if __name__ == "__main__":
     unittest.main()

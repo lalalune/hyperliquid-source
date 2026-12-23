@@ -1,0 +1,66 @@
+RE-001-node115-i3929-pair-a offline validation
++ git rev-parse HEAD
+847db11145576bce72a6d590773ac9ff9b2f2e98
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ uname -msr
+Linux 7.2.15-1-omarchy x86_64
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ python3 -V
+Python 3.14.10
++ python3 -B -c 'import capstone; print(capstone.__version__)'
+5.0.7
++ python3 -B research/work-items/RE-001-node115-i3929-pair-a/verify.py
+RE-001-node115-i3929-pair-a node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+reader 0x2b7c650 0x2b7c756 FDE 0x1186110 caller sites 0x2a4f6d1 0x2a4f80c
+six archived helper bodies verified, including placed fold. PLT JUMP_SLOT _Unwind_Resume
++ rustc +1.95.0 --edition=2015 -O -Ccodegen-units=1 reader.rs --crate-type=lib --emit=obj -o prior.o
+replayed prior 263 vs 262 extent mismatch d91fd9a60551f1383079fc3a4375d67e002514dad977379f0b91a67dde93514e
++ rustc +1.95.0 --edition=2015 -O -Ccodegen-units=1 reader.rs --crate-type=lib --emit=obj -o first.o
++ rustc +1.95.0 --edition=2015 -O -Ccodegen-units=1 reader.rs --crate-type=lib --emit=obj -o second.o
+two identical objects baae6d05625f8fe74209898f526d97f36176ef9d7ff3da7796fbe17759138a0c
++ rustc +1.95.0 --edition=2015 -O -Ccodegen-units=1 reader.rs --crate-type=lib --emit=obj -o control.o --cfg no_miss_hint
++ rustc +1.95.0 --edition=2015 -O -Ccodegen-units=1 reader.rs --test -o fixtures
++ ./fixtures --test-threads=1
+test first_oversized_allocation ... ok
+test seams::empty_hit ... ok
+test seams::hit ... ok
+test seams::miss ... ok
+test seams::null_allocation ... ok
+test seams::unwind ... ok
+0x2b7c668 get -> 0x4716a30
+0x2b7c68e fail -> 0x64df498
+0x2b7c6bf malloc -> 0x64df480
+0x2b7c6d5 fail -> 0x64df498
+0x2b7c71c fold -> 0x294a930
+0x2b7c749 cleanup -> 0x23124e0
+0x2b7c751 _Unwind_Resume -> 0x63f0a50
+raw 234 / 262 placed 262 / 262 no masks
+placed CIE 32/32, placed FDE 64/64, raw LSDA 20/20
+controls {'omit_miss_hint_placed_differences': 141, 'rejected_shifted_destinations': 7, 'rejected_bit_flips': ['0x20', '0x3a', '0x95'], 'rejected_unwind_changes': ['CFA offset', 'landing pad']}
+045fb0c39f59c166a34d1b607b73a73530b708474ad44ca4678d7b53f1e5f1b0 records.json
+ba05099c0aa52400814157353fbb4635977421184029ebda38fb8ad27d096da4 reader.bin
+PASS
+
+Replacement shard check in isolated scratch, same #115 and compiler as above
+$ python3 -B research/work-items/RE-001-node115-i3929-pair-a/verify.py
+unwind registry 68909f66fce05f60 64 20
+045fb0c39f59c166a34d1b607b73a73530b708474ad44ca4678d7b53f1e5f1b0 records.json
+ba05099c0aa52400814157353fbb4635977421184029ebda38fb8ad27d096da4 reader.bin
+b011b408b32f60ce6925e2502895704c6cb9b6e50ff345169ab0f2db49121c23 placed.bin
+01b48cd92c59daa0eff21ece7ecd4b0860f82916aa1e461eb04899cab810af12 candidate.json
+prior mismatch is registered, verified replacement available
+$ python3 -B research/work-items/RE-001-node115-i3929-pair-a/verify.py
+unwind registry 68909f66fce05f60 64 20
+045fb0c39f59c166a34d1b607b73a73530b708474ad44ca4678d7b53f1e5f1b0 records.json
+ba05099c0aa52400814157353fbb4635977421184029ebda38fb8ad27d096da4 reader.bin
+b011b408b32f60ce6925e2502895704c6cb9b6e50ff345169ab0f2db49121c23 placed.bin
+01b48cd92c59daa0eff21ece7ecd4b0860f82916aa1e461eb04899cab810af12 candidate.json
+active reader registration verified

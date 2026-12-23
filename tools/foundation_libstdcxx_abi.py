@@ -260,8 +260,11 @@ def read_version_need(data, sections, dynamic, dynstr):
     indices = {}
     files = set()
     pairs = set()
+    spans = []
+    # #115 lays out every record header first and all aux entries after them.
     for position in range(count):
         need(cursor + VERNEED.size <= limit, "version-need record %d is outside .gnu.version_r" % position)
+        spans.append((cursor, cursor + VERNEED.size))
         revision, entry_count, file_offset, aux_offset, next_offset = VERNEED.unpack_from(data, cursor)
         need(revision == 1, "version-need record %d revision is not 1" % position)
         need(entry_count >= 1, "version-need record %d has no entries" % position)
@@ -269,15 +272,13 @@ def read_version_need(data, sections, dynamic, dynstr):
         need(file_name != "", "version-need record %d has an empty file name" % position)
         need(file_name not in files, "duplicate version-need file %r" % file_name)
         files.add(file_name)
-        want_next = 0 if position == count - 1 else VERNEED.size * (1 + entry_count)
-        need(next_offset == want_next,
-             "version-need record %d does not tile the chain" % position)
-        need(aux_offset == VERNEED.size,
-             "version-need aux record does not follow its header")
+        need((next_offset == 0) == (position == count - 1),
+             "version-need record %d does not end the chain with its count" % position)
         aux = cursor + aux_offset
         entries = []
         for entry in range(entry_count):
             need(aux + VERNAUX.size <= limit, "version-need aux record is outside .gnu.version_r")
+            spans.append((aux, aux + VERNAUX.size))
             entry_hash, entry_flags, other, entry_name_offset, entry_next = VERNAUX.unpack_from(data, aux)
             need(entry_flags in (0, 2),
                  "version-need flags 0x%x are not plain or weak" % entry_flags)
@@ -299,8 +300,12 @@ def read_version_need(data, sections, dynamic, dynstr):
                  "version-need aux chain does not tile its record")
             aux += entry_next
         records.append({"file": file_name, "revision": revision, "entries": entries})
-        cursor += VERNEED.size * (1 + entry_count)
-    need(cursor == limit, ".gnu.version_r is not exactly tiled by its records")
+        cursor += next_offset
+    end = section["offset"]
+    for low, high in sorted(spans):
+        need(low == end, ".gnu.version_r is not exactly tiled by its records")
+        end = high
+    need(end == limit, ".gnu.version_r is not exactly tiled by its records")
     return {"addr": "0x%x" % addr, "count": count, "records": records, "indices": indices}
 
 

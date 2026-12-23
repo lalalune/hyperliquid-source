@@ -105,8 +105,10 @@ fn independent_schema_fixtures_all_variants_and_map_representations() {
         let expected = unhex(cols[2]);
         for modes in 0..4 {
             for head in 0..30 {
+                let value = input(cols[0], seed, modes, head);
+                assert_eq!(encoded_len(&value), Ok(expected.len()));
                 assert_eq!(
-                    encode(&input(cols[0], seed, modes, head)).unwrap(),
+                    encode(&value).unwrap(),
                     expected,
                     "{} seed={seed} modes={modes} head={head}",
                     cols[0]
@@ -176,5 +178,30 @@ fn recovery_byte_is_raw_and_not_validated_or_integer_encoded() {
         .unwrap();
         assert_eq!(out.len(), 79);
         assert_eq!(out[45], recovery);
+    }
+}
+
+#[test]
+fn kind1_all_width_crossings_and_allocation() {
+    let widths = [
+        (0, 1),
+        (250, 1),
+        (251, 3),
+        (65535, 3),
+        (65536, 5),
+        (u32::MAX as u64, 5),
+        (1 << 32, 9),
+        (u64::MAX, 9),
+    ];
+    for (at_18, a) in widths {
+        for (at_8, b) in widths {
+            for (at_10, c) in widths {
+                let value = Greeting::Kind1 { at_18, at_8, at_10 };
+                let size = 1 + a + b + c;
+                assert_eq!(encoded_len(&value), Ok(size));
+                let bytes = encode(&value).unwrap();
+                assert_eq!((bytes.len(), bytes.capacity()), (size, size));
+            }
+        }
     }
 }

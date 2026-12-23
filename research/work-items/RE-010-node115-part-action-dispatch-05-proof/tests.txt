@@ -1,0 +1,42 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+  "analysis_ready": true,
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10059 evidence-packet manifests and 72952 entries (2651 grandfathered rows reference no committed file).
+cargo +1.95.0 test -j2 --locked --offline --manifest-path src/node115-display-name-state/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test length_checks_precede_duplicate_scan ... ok
+test status_discriminants_match_node115_values ... ok
+test caller_own_existing_name_triggers_duplicate_and_case_is_exact ... ok
+test utf8_byte_length_boundaries_and_empty_removal ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test boundaries_and_own_duplicate ... ok
+test byte_length_and_replacement ... ok
+test list_based_reference_sequences ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+test nested_outputs_and_state ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test -j2 --locked --offline --manifest-path src/node115-display-name-state/Cargo.toml --release
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test status_discriminants_match_node115_values ... ok
+test caller_own_existing_name_triggers_duplicate_and_case_is_exact ... ok
+test length_checks_precede_duplicate_scan ... ok
+test utf8_byte_length_boundaries_and_empty_removal ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test byte_length_and_replacement ... ok
+test boundaries_and_own_duplicate ... ok
+test list_based_reference_sequences ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test nested_outputs_and_state ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ebb48d5aa79270f4dc5d27c325d129a7e97ac594610b31f6b6dd4b2ea3df9dc3  src/node115-display-name-state/lib.rs
+322f4bdf179ac5c2d218e3f753f2f2962b5d9adc4e1a88642820a3afc560cc07  src/node115-display-name-state/nested.rs
+f88bed6ba1890fc52bd738fdc33e94cd3a7ffab1255402a5db589e9321ee7fdf  src/node115-display-name-state/tests/nested.rs

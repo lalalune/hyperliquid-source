@@ -106,16 +106,16 @@ def scan_list(nodes, root):
 
     nodes: id -> {"next": id, "a": int, "b": int, "flag": int}.
     root: the sentinel id; nodes[root]["next"] is the first node.
-    Returns (mn, mx) over qualifying nodes, or None when no node
-    qualifies (empty list, all flagged, or all zero values).
+    Return (mn, mx) over the nonzero maxima of unflagged nodes.
+    Return None for the empty path, including an all-ones minimum.
     """
     _exact_dict(nodes, "nodes")
     root = _token(root, "root")
     start = _field(_node(nodes, root), "next")
     if _token_eq(start, root):
         return None
-    mn = None
-    mx = None
+    mn = MASK64
+    mx = 0
     cur = start
     seen = set()
     while True:
@@ -127,18 +127,21 @@ def scan_list(nodes, root):
         seen.add(canon)
         node = _node(nodes, cur)
         # Flag is the single byte at +0x3d; the pair at
-        # +0x658/+0x660 are qwords (unsigned minimum).
+        # +0x658/+0x660 are qwords (unsigned maximum:
+        # 0x5d523f7 cmp %rcx,%rdx; 0x5d523fa cmovb %rcx,%rdx).
         if _exact(_field(node, "flag"), "flag") & 0xFF == 0:
             a = _exact(_field(node, "a"), "a") & MASK64
             b = _exact(_field(node, "b"), "b") & MASK64
-            v = a if a < b else b
+            v = a if a > b else b
             if v != 0:
-                mn = v if mn is None or v < mn else mn
-                mx = v if mx is None or v > mx else mx
+                mn = min(mn, v)
+                mx = max(mx, v)
         cur = _field(node, "next")
         if _token_eq(cur, root):
             break
-    if mn is None:
+    # 0x5d5241d tests the final minimum. An all-ones node can
+    # still contribute to mx when another node lowers mn.
+    if mn == MASK64:
         return None
     return (mn, mx)
 

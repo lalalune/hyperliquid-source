@@ -74,12 +74,18 @@ class ExactOperandTests(unittest.TestCase):
         class SubBytes(bytes):
             pass
 
-        bad = [(bytearray(data), 0x1000, 4), (SubBytes(data), 0x1000, 4),
-               (data, True, 4), (data, 0x1000, True), (data, 0x1000, -1),
-               (data, 0x1000, 0), (data, 4096.0, 4), (data, 0x1000, 4.0)]
-        for args in bad:
+        # Inexact va/n types are TypeErrors, as in ReadExactTests above.
+        bad = [(ValueError, 'exact', (bytearray(data), 0x1000, 4)),
+               (ValueError, 'exact', (SubBytes(data), 0x1000, 4)),
+               (TypeError, 'exact', (data, True, 4)),
+               (TypeError, 'exact', (data, 0x1000, True)),
+               (ValueError, 'positive', (data, 0x1000, -1)),
+               (ValueError, 'positive', (data, 0x1000, 0)),
+               (TypeError, 'exact', (data, 4096.0, 4)),
+               (TypeError, 'exact', (data, 0x1000, 4.0))]
+        for error, message, args in bad:
             with self.subTest(args=args[1:]):
-                with self.assertRaisesRegex(ValueError, 'exact'):
+                with self.assertRaisesRegex(error, message):
                     read(*args)
         self.assertEqual(read(data, 0x1000, 4), bytes([0, 1, 2, 3]))
 

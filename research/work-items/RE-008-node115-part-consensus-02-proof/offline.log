@@ -1,0 +1,63 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 python 3.12.3
+FDE 0x422e280..0x422e403 insns=107 sha256=c7ab574649057fbb00d19e8c935ccaa2cff819f9a238eeb90547dc721d3acb90
+FDE 0x37c4430..0x37c4644 insns=126 sha256=451e2db21f3ff90c6238cf77f667b6ba8093f1ab6e2873c53991c7b3be743ca5
+FDE 0x1680c10..0x1680c29 insns=6 sha256=6c62896561a5c8454ceb1945a882a798dcaefe52e78852cbbfee08835a16a81e
+1680c10 55 push rbp
+1680c11 4889e5 mov rbp, rsp
+1680c14 4889fa mov rdx, rdi
+1680c17 488d3d74dddefe lea rdi, [rip - 0x121228c]
+1680c1e be2b000000 mov esi, 0x2b
+1680c23 ff1507ebe504 call qword ptr [rip + 0x4e5eb07]
+37c4483 4885d2 test rdx, rdx
+37c4486 7476 je 0x37c44fe
+37c4488 4889d6 mov rsi, rdx
+37c448b 4883e607 and rsi, 7
+37c448f 0f847f010000 je 0x37c4614
+37c4614 4889d6 mov rsi, rdx
+37c4617 4883fa08 cmp rdx, 8
+37c461b 0f839ffeffff jae 0x37c44c0
+37c4621 e9d8feffff jmp 0x37c44fe
+37c4626 488d3daba5ca02 lea rdi, [rip + 0x2caa5ab]
+37c462d ff15fdb1d102 call qword ptr [rip + 0x2d1b1fd]
+37c4633 0f0b ud2
+37c4635 488d3d2464ca02 lea rdi, [rip + 0x2ca6424]
+37c463c ff15eeb1d102 call qword ptr [rip + 0x2d1b1ee]
+37c4642 0f0b ud2
+422e290 e83b341200 call 0x43516d0
+422e295 4989c6 mov r14, rax
+422e298 4889d3 mov rbx, rdx
+422e29b 410f1007 movups xmm0, xmmword ptr [r15]
+422e29f 410f104f10 movups xmm1, xmmword ptr [r15 + 0x10]
+422e2a4 410f105720 movups xmm2, xmmword ptr [r15 + 0x20]
+422e2a9 410f105f30 movups xmm3, xmmword ptr [r15 + 0x30]
+422e2ae 0f290424 movaps xmmword ptr [rsp], xmm0
+422e2b2 498b4740 mov rax, qword ptr [r15 + 0x40]
+422e2b6 4889442440 mov qword ptr [rsp + 0x40], rax
+422e2bb 0f295c2430 movaps xmmword ptr [rsp + 0x30], xmm3
+422e2c0 0f29542420 movaps xmmword ptr [rsp + 0x20], xmm2
+422e2c5 0f294c2410 movaps xmmword ptr [rsp + 0x10], xmm1
+422e2ca 4c8d6c2408 lea r13, [rsp + 8]
+422e2cf 488b0424 mov rax, qword ptr [rsp]
+422e2d3 4883f802 cmp rax, 2
+422e2d7 7579 jne 0x422e352
+422e363 e8c86059ff call 0x37c4430
+422e3b1 4c0322 add r12, qword ptr [rdx]
+422e3b4 723d jb 0x422e3f3
+422e3cd 4983fe01 cmp r14, 1
+422e3ee 0f92c0 setb al
+4621 predecessor chain: no nonzero multiple of eight below eight
+0x646ebd8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47 -> 0x1680c10
+0x646aa60 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161:36 -> 0x1680c10
+called `Option::unwrap()` on a `None` value
+57 rows Counter({'false': 30, 'true': 11, 'TAG': 8, 'DEQUE': 5, 'PARENT': 3})
+(0, 4, 0, 18446744073709551615, 2, 3, 4) ('TAG', 1)
+(2, 4, 0, 18446744073709551615, 2, 3, 4) ('DEQUE', 0)
+(1, 4, 0, 18446744073709551615, 2, 3, 4) ('PARENT', 4)
+(4294967297, 4, 0, 18446744073709551615, 2, 3, 4) ('PARENT', 4)
+(4294967298, 4, 0, 18446744073709551615, 2, 3, 4) ('TAG', 1)
+(1, 4, 1, 18446744073709551615, 18446744073709551615, 1, 0) ('false', 2)
+(1, 4, 1, 18446744073709551615, 0, 18446744073709551615, 1) ('false', 3)
+(1, 4, 1, 18446744073709551615, 0, 18446744073709551615, 0) ('PARENT', 4)
+rejected 0x422e3ef 92->93: 21 different outcomes
+rejected 0x422e3b4 72->73: 14 different outcomes
+rejected 0x37c4445 85->84: 42 different outcomes

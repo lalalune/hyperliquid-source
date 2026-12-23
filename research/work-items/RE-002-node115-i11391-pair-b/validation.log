@@ -1,0 +1,160 @@
+RE-002 #11391 paired worker b. Offline Linux x86-64, repository root
+78c6921a92e7a019048e91da591d918cfe9e1784
+Linux 7.2.15-1-omarchy x86_64
+Python 3.14.10
+GNU nm (GNU Binutils) 2.47
+sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash -n research/work-items/RE-002-node115-i11391-pair-b/build.sh
+bash research/work-items/RE-002-node115-i11391-pair-b/build.sh A > work/i11391-pair-b/a.log
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+num-traits-0.2.19 071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841
+iana-time-zone-0.1.65 e31bc9ad994ba00e440a8aa5c9ef0ec67d5cb5e5cb0cc7f8b744a35b389cc470
+serde_core-1.0.229 67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48
+serde-1.0.229 4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba
+chrono-0.4.38 a21f936df1771bf62b77f047b726c4625ff2e8aa607c01ec06e5a05bd8463401
+linked 16
+linked 8
+linked 15
+linked 17
+linked bare16
+linked 1
+linked 2
+linked 4
+linked 12
+linked 14
+linked 18
+linked 24
+linked 32
+linked 64
+linked 256
+linked 3
+linked 5
+linked 6
+linked 7
+linked 9
+linked 10
+linked 11
+linked 13
+linked 19
+linked 20
+linked 21
+linked 22
+linked 23
+linked 25
+linked 26
+linked 27
+linked 28
+linked 29
+linked 30
+linked 31
+bash research/work-items/RE-002-node115-i11391-pair-b/build.sh B > work/i11391-pair-b/b.log
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+num-traits-0.2.19 071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841
+iana-time-zone-0.1.65 e31bc9ad994ba00e440a8aa5c9ef0ec67d5cb5e5cb0cc7f8b744a35b389cc470
+serde_core-1.0.229 67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48
+serde-1.0.229 4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba
+chrono-0.4.38 a21f936df1771bf62b77f047b726c4625ff2e8aa607c01ec06e5a05bd8463401
+linked 16
+linked 8
+linked 15
+linked 17
+linked bare16
+linked 1
+linked 2
+linked 4
+linked 12
+linked 14
+linked 18
+linked 24
+linked 32
+linked 64
+linked 256
+linked 3
+linked 5
+linked 6
+linked 7
+linked 9
+linked 10
+linked 11
+linked 13
+linked 19
+linked 20
+linked 21
+linked 22
+linked 23
+linked 25
+linked 26
+linked 27
+linked 28
+linked 29
+linked 30
+linked 31
+readelf -p .comment work/i11391-pair-b/A/16/probe
+
+String dump of section '.comment':
+  [     0]  rustc version 1.95.0 (59807616e 2026-04-14)
+  [    2c]  Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)
+  [    8b]  GCC: (GNU) 16.2.1 20260810
+
+python3 -B research/work-items/RE-002-node115-i11391-pair-b/verify.py A B --write
+RE-002-node115-i11391-pair-b a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Validated 87 Chrono FDEs plus log caller, registry hashes, 79 unique paths, calls [['0x1627430', '0x162777d', 'ff153d94eb04', '0x64e0bc0', '0x162ab10'], ['0x16297a0', '0x16297b2', 'ff15d871eb04', '0x64e0990', '0x1629690'], ['0x16233b0', '0x162340a', 'e871feffff', '0x0', '0x1623280'], ['0x15a6510', '0x15a6528', 'ff1562a4f304', '0x64e0990', '0x1629690'], ['0x15a6510', '0x15a653a', 'ff1578a5f304', '0x64e0ab8', '0x1629fb0']]
+Two builds agree on all 35 cases, linked .text hashes, symbols, IR positions and masks
+case modules IR_unique IR_inv matched raw_equal matched_bytes inv common common_inv ISO
+1 1 73 1288 45 21 11421 550 41 435 1
+2 2 73 1273 48 21 13332 628 41 435 1
+3 3 74 1165 48 21 18189 374 41 268 1
+4 4 75 1492 60 21 25560 949 41 412 1
+5 5 74 1142 59 21 26886 510 41 201 0
+6 6 78 1707 62 21 26860 1137 41 475 1
+7 7 76 903 62 21 28848 485 41 134 1
+8 8 76 636 60 21 26201 314 41 110 1
+9 9 76 587 61 21 27837 218 41 53 0
+10 10 78 422 63 21 28992 187 41 35 0
+11 11 76 289 63 21 28278 155 41 41 0
+12 12 77 340 65 21 29985 201 41 35 0
+13 13 77 328 65 21 31231 187 41 56 1
+14 14 77 256 67 21 31920 110 41 15 1
+15 15 76 162 66 21 31717 84 41 36 1
+16 16 77 0 67 21 31920 0 41 0 1
+17 17 77 54 66 21 30416 42 41 16 1
+18 18 77 63 66 21 31624 8 41 0 0
+19 19 77 75 67 21 31920 18 41 2 1
+20 20 77 71 65 21 31196 13 41 2 0
+21 21 77 72 65 21 31196 12 41 2 0
+22 22 77 78 65 21 31196 16 41 3 0
+23 23 77 79 64 21 30935 11 41 0 0
+24 24 77 77 64 21 30935 14 41 2 0
+25 25 77 81 65 21 31231 19 41 3 1
+26 26 77 80 64 21 30935 15 41 3 0
+27 27 77 76 64 21 30935 12 41 2 0
+28 28 77 81 64 21 30935 14 41 2 0
+29 29 77 80 64 21 30935 14 41 2 0
+30 30 77 81 64 21 30935 14 41 2 0
+31 31 77 80 64 21 30935 15 41 2 0
+32 32 77 79 64 21 30935 15 41 2 0
+64 64 77 82 64 21 30935 15 41 2 0
+256 73 77 82 64 21 30935 15 41 2 0
+bare16 16 77 12 66 21 30416 6 41 0 1
+First-byte controls rejected for every match, adjacent swap detected
+records.json 518978658d5da57c256de0768df27179ecd2bf7909f9e278201e92fd69ef58af
+results.txt 34bb11c2f024570033bccfb82345416cd44c19070c24b5a4c11f04a533784c86
+python3 -B research/work-items/RE-002-node115-i11391-pair-b/verify.py
+RE-002-node115-i11391-pair-b a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Validated 87 Chrono FDEs plus log caller, registry hashes, 79 unique paths, calls [['0x1627430', '0x162777d', 'ff153d94eb04', '0x64e0bc0', '0x162ab10'], ['0x16297a0', '0x16297b2', 'ff15d871eb04', '0x64e0990', '0x1629690'], ['0x16233b0', '0x162340a', 'e871feffff', '0x0', '0x1623280'], ['0x15a6510', '0x15a6528', 'ff1562a4f304', '0x64e0990', '0x1629690'], ['0x15a6510', '0x15a653a', 'ff1578a5f304', '0x64e0ab8', '0x1629fb0']]
+Replayed seven linked witness bodies, scores from 35 recorded comparisons and swap control
+git diff --exit-code --name-only c4db87ea0eec8e557ab3191dcd55b63777366089 78c6921a92e7a019048e91da591d918cfe9e1784 -- research/byte-windows/dep-vendored-crates-01.json research/byte-windows/foundation-log-handle.json tools/elf_index.py tools/fde_extents.py tools/reproduce.py artifacts/node/115/hl-node research/work-items/RE-002-node115-chrono-uint-wave18-census/harness/Cargo.lock
+exit 0, no paths changed

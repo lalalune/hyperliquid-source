@@ -89,7 +89,7 @@ def test_cleanup_delete_and_resume():
     assert events == [("delete_new", 0x58), ("release", "A"), ("destroy", "A"),
                       ("unwind_resume",)], events
     events = []
-    cleanup_resume(dest, events)
+    cleanup_resume(Dest(a1=Ref("A", owners=2), b1=None, owner=None), events)
     assert events == [("release", "A"), ("unwind_resume",)], events
 
 

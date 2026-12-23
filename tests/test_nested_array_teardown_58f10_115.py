@@ -3,6 +3,7 @@
 import importlib.util
 import os
 import sys
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from nested_array_teardown_58f10_115 import nested_array_teardown  # noqa: E402
@@ -131,17 +132,20 @@ def test_capacity_addition_wraps_and_inline_capacity_is_unread():
 
 
 def test_begin_reload_only_after_walk_and_null_skips_capacity():
-    class Inner(dict):
-        def __getitem__(self, key):
-            reads.append(key)
-            if key == "begin_nonnull":
-                return next(values)
-            return super().__getitem__(key)
+    # The holder must be an exact dict, so the begin load is traced at
+    # the model's reader. buffer_bytes is absent: reading it refuses.
+    def begin_nonnull(holder):
+        assert holder == {"elements": elements}
+        reads.append("begin_nonnull")
+        return next(values)
 
     for elements, sequence in (([], [False]), ([None], [True, False])):
         reads, values = [], iter(sequence)
-        assert nested_array_teardown(Inner(elements=elements)) == [("free_inner", 24)]
-        assert reads == ["elements"] + ["begin_nonnull"] * len(sequence)
+        with mock.patch.dict(nested_array_teardown.__globals__,
+                             {"_begin_nonnull": begin_nonnull}):
+            assert nested_array_teardown(
+                {"elements": elements}) == [("free_inner", 24)]
+        assert reads == ["begin_nonnull"] * len(sequence)
 
 
 def test_exact_shapes_refused():

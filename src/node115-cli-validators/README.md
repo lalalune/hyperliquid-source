@@ -5,6 +5,7 @@ This crate models input-acceptance predicates identified in
 node #115 SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`:
 
+- exact chain names with the diagnostic from [the chain callback](../../research/work-items/RE-012-node115-part-node-runtime-05-proof/README.md),
 - checked unsigned 64-bit decimal syntax, with optional leading `+`;
 - exact lowercase `true` / `false` syntax;
 - the complete IPv4 input for the `change-validator-profile` option `node-ip`.

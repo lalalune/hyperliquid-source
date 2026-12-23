@@ -249,8 +249,8 @@ class InlineTests(unittest.TestCase):
         st = bytes(T.ST_SIZE)
         ser = bytearray(0x20)
         ser[T.VFLAG_AT] = 1
-        base = {"body": 0x22f2c20, "family": "a", "k": 0, "st": st, "ser": ser, "flag": 1, "prefix": b"",
-                "extra": 0, "fault": -1, "plan": [], "okplan": []}
+        base = {"body": 0x22f2c20, "family": "a", "struct": "destination_call_vec", "k": 0,
+                "st": st, "ser": ser, "flag": 1, "prefix": b"", "extra": 0, "fault": -1, "plan": [], "okplan": []}
         # after the header byte and the 0xb5 marker the spare room is slack - 2; 21 bytes fit only if spare >= 21
         c = dict(base, cap=23)
         self.assertNotIn(("vec_reserve", 2, 21), T.inline_model(c)[0])

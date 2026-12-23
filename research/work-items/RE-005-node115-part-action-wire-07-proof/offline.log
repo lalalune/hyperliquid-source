@@ -1,0 +1,83 @@
+RE-005 #3912 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+0x14b3080 table=0x46151c call=0x14b3122 [0x64dff80] -> 0x14b7dc0 marker=0x63f8470 payload=0x63f8470 N=79
+0x1af3b70 table=0x562094 call=0x1af3c12 [0x64e3f30] -> 0x33fc5f0 marker=0x641ccb0 payload=0x64622f0 N=92
+1af3b70 55               push rbp
+1af3b71 4157             push r15
+1af3b73 4156             push r14
+1af3b75 53               push rbx
+1af3b76 4883ec58         sub rsp, 0x58
+1af3b7a 0fb64620         movzx eax, byte ptr [rsi + 0x20]
+1af3b7e 440fb64621       movzx r8d, byte ptr [rsi + 0x21]
+1af3b83 c6462001         mov byte ptr [rsi + 0x20], 1
+1af3b87 3c01             cmp al, 1
+1af3b89 7562             jne 0x1af3bed
+1af3b8b 488b4e18         mov rcx, qword ptr [rsi + 0x18]
+1af3b8f 4885c9           test rcx, rcx
+1af3b92 741f             je 0x1af3bb3
+1af3b94 4c8b4610         mov r8, qword ptr [rsi + 0x10]
+1af3b98 48ffc9           dec rcx
+1af3b9b 410fb600         movzx eax, byte ptr [r8]
+1af3b9f 49ffc0           inc r8
+1af3ba2 4c894610         mov qword ptr [rsi + 0x10], r8
+1af3ba6 48894e18         mov qword ptr [rsi + 0x18], rcx
+1af3baa 84c0             test al, al
+1af3bac 780d             js 0x1af3bbb
+1af3bae 4531c9           xor r9d, r9d
+1af3bb1 eb55             jmp 0x1af3c08
+1af3bb3 c60700           mov byte ptr [rdi], 0
+1af3bb6 e9b7020000       jmp 0x1af3e72
+1af3bbb 41b1e0           mov r9b, 0xe0
+1af3bbe 3cdf             cmp al, 0xdf
+1af3bc0 7746             ja 0x1af3c08
+1af3bc2 3c90             cmp al, 0x90
+1af3bc4 730a             jae 0x1af3bd0
+1af3bc6 240f             and al, 0xf
+1af3bc8 4189c0           mov r8d, eax
+1af3bcb e99b000000       jmp 0x1af3c6b
+1af3bd0 3ca0             cmp al, 0xa0
+1af3bd2 730a             jae 0x1af3bde
+1af3bd4 240f             and al, 0xf
+1af3bd6 4189c0           mov r8d, eax
+1af3bd9 e9ed000000       jmp 0x1af3ccb
+1af3bde 4189c0           mov r8d, eax
+1af3be1 4180e01f         and r8b, 0x1f
+1af3be5 3cc0             cmp al, 0xc0
+1af3be7 0f82e1010000     jb 0x1af3dce
+1af3bed 440fb6c8         movzx r9d, al
+1af3bf1 488d0d9ce4a6fe   lea rcx, [rip - 0x1591b64]
+1af3bf8 4e631489         movsxd r10, dword ptr [rcx + r9*4]
+1af3bfc 4901ca           add r10, rcx
+1af3bff 41ffe2           jmp r10
+1af3c02 4189c1           mov r9d, eax
+1af3c05 4489c0           mov eax, r8d
+1af3c08 410fb6d1         movzx edx, r9b
+1af3c0c 0fb6c8           movzx ecx, al
+1af3c0f 4889fb           mov rbx, rdi
+1af3c12 ff1518039f04     call qword ptr [rip + 0x49f0318]
+1af3c18 4889d8           mov rax, rbx
+1af3c1b e960040000       jmp 0x1af4080
+1af3e72 488d05378e9204   lea rax, [rip + 0x4928e37]
+1af3e79 48894708         mov qword ptr [rdi + 8], rax
+1af3e7d e9fb010000       jmp 0x1af407d
+1af407d 4889f8           mov rax, rdi
+1af4080 4883c458         add rsp, 0x58
+1af4084 5b               pop rbx
+1af4085 415e             pop r14
+1af4087 415f             pop r15
+1af4089 5d               pop rbp
+1af408a c3               ret
+rejected uint8 -> reserved mutation: scalar destinations changed
+0x328bc70 table=0x70c0c4 call=0x328bd12 [0x64e3f30] -> 0x33fc5f0 marker=0x64622f0 payload=0x64622f0 N=92
+0x48cccb0 table=0x80f248 call=0x48ccd52 [0x64e3f30] -> 0x33fc5f0 marker=0x6497718 payload=0x64622f0 N=92
+0x195c140 table=0x4e6794 call=0x195c1e2 [0x64e2ef0] -> 0x3408270 marker=0x641ccb0 payload=0x64622f0 N=16
+0x3098250 table=0x67a07c call=0x30982f2 [0x64e2ef0] -> 0x3408270 marker=0x64622f0 payload=0x64622f0 N=16
+0x4a3c450 table=0x87aa90 call=0x4a3c4f2 [0x64e2ef0] -> 0x3408270 marker=0x6497718 payload=0x64622f0 N=16
+0x1bfca70 table=0x5b0ec8 call=0x1bfcb12 [0x64e4998] -> 0x3408ab0 marker=0x641ccb0 payload=0x64622f0 N=114
+0x3149050 table=0x6ae7c8 call=0x31490f2 [0x64e4998] -> 0x3408ab0 marker=0x64622f0 payload=0x64622f0 N=114
+0x48e7970 table=0x8184d4 call=0x48e7a12 [0x64e4998] -> 0x3408ab0 marker=0x6497718 payload=0x64622f0 N=114
+0x1c2d2c0 table=0x5bcfc4 call=0x1c2d362 [0x64e4b20] -> 0x3486dd0 marker=0x641ccb0 payload=0x64622f0 N=18
+0x3343980 table=0x7432c8 call=0x3343a22 [0x64e4b20] -> 0x3486dd0 marker=0x64622f0 payload=0x64622f0 N=18
+0x49d1140 table=0x85dc20 call=0x49d11e2 [0x64e4b20] -> 0x3486dd0 marker=0x6497718 payload=0x64622f0 N=18
+rustc 1.95.0 (59807616e 2026-04-14)
+Rust cases 6747
+13 callers, 8 distinct marker vs payload EOF, 6747 matched, 0 mismatches

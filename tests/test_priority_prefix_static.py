@@ -157,7 +157,7 @@ def _load_read():
 class ReadExactTests(_ut.TestCase):
     def test_read_exact(self):
         ns = _load_read()
-        for args in [(bytearray(b"\x01\x02\x03\x04"), 0, 2),
+        for args in [(memoryview(b"\x01\x02\x03\x04"), 0, 2),
                      (_B(b"\x01\x02\x03\x04"), 0, 2),
                      (b"\x01\x02\x03\x04", True, 2),
                      (b"\x01\x02\x03\x04", 0, True)]:

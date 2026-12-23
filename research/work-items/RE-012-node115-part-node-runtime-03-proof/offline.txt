@@ -1,0 +1,83 @@
+RE-012 #3927 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 13aa93c [5a82670,5a89535) 28357
+FDE 13aa9f0 [5a897e0,5a8a1cc) 2540
+FDE 13a294c [5a3c400,5a3c554) 340
+owner instructions 4774
+5a828cd e9a21a0000           jmp 0x5a84374
+5a84329 4180fe44             cmp r14b, 0x44
+5a8432d 0f855d010000         jne 0x5a84490
+5a84333 488b83c8010000       mov rax, qword ptr [rbx + 0x1c8]
+5a8433a 4885c0               test rax, rax
+5a8433d 0f8435010000         je 0x5a84478
+5a84343 c6832102000000       mov byte ptr [rbx + 0x221], 0
+5a8434a 488b8bd0010000       mov rcx, qword ptr [rbx + 0x1d0]
+5a84351 488b93e8010000       mov rdx, qword ptr [rbx + 0x1e8]
+5a84358 48899330020000       mov qword ptr [rbx + 0x230], rdx
+5a8435f 48898338020000       mov qword ptr [rbx + 0x238], rax
+5a84366 48898b40020000       mov qword ptr [rbx + 0x240], rcx
+5a8436d c6835004000000       mov byte ptr [rbx + 0x450], 0
+5a84374 4c8da330020000       lea r12, [rbx + 0x230]
+5a8437b 488dbc2420140000     lea rdi, [rsp + 0x1420]
+5a84383 4c89e6               mov rsi, r12
+5a84386 488b1424             mov rdx, qword ptr [rsp]
+5a8438a e851540000           call 0x5a897e0
+5a8438f 440fb6b42420140000   movzx r14d, byte ptr [rsp + 0x1420]
+5a84398 4180fe45             cmp r14b, 0x45
+5a8439c 0f8495010000         je 0x5a84537
+5a843a2 8b842421140000       mov eax, dword ptr [rsp + 0x1421]
+5a843a9 8b8c2424140000       mov ecx, dword ptr [rsp + 0x1424]
+5a843b0 898c2403030000       mov dword ptr [rsp + 0x303], ecx
+5a843b7 89842400030000       mov dword ptr [rsp + 0x300], eax
+5a843be 4c8ba42428140000     mov r12, qword ptr [rsp + 0x1428]
+5a843c6 0f10842430140000     movups xmm0, xmmword ptr [rsp + 0x1430]
+5a843ce 0f29842480050000     movaps xmmword ptr [rsp + 0x580], xmm0
+5a843d6 0f10842440140000     movups xmm0, xmmword ptr [rsp + 0x1440]
+5a843de 0f29842480030000     movaps xmmword ptr [rsp + 0x380], xmm0
+5a843e6 f30f6f842450140000   movdqu xmm0, xmmword ptr [rsp + 0x1450]
+5a843ef 660f7f842490030000   movdqa xmmword ptr [rsp + 0x390], xmm0
+5a843f8 488b842460140000     mov rax, qword ptr [rsp + 0x1460]
+5a84400 48898424a0030000     mov qword ptr [rsp + 0x3a0], rax
+5a84408 0fb68350040000       movzx eax, byte ptr [rbx + 0x450]
+5a8440f 83f803               cmp eax, 3
+5a84412 743a                 je 0x5a8444e
+5a84414 85c0                 test eax, eax
+5a84416 7542                 jne 0x5a8445a
+5a84418 488b8338020000       mov rax, qword ptr [rbx + 0x238]
+5a8441f f048ff08             lock dec qword ptr [rax]
+5a84423 750d                 jne 0x5a84432
+5a84425 488dbb38020000       lea rdi, [rbx + 0x238]
+5a8442c ff15660ba600         call qword ptr [rip + 0xa60b66]
+5a84432 488b8340020000       mov rax, qword ptr [rbx + 0x240]
+5a84439 f048ff08             lock dec qword ptr [rax]
+5a8443d 751b                 jne 0x5a8445a
+5a8443f 488dbb40020000       lea rdi, [rbx + 0x240]
+5a84446 ff15540ba600         call qword ptr [rip + 0xa60b54]
+5a8444c eb0c                 jmp 0x5a8445a
+5a8444e 488dbbb0020000       lea rdi, [rbx + 0x2b0]
+5a84455 e8a67ffbff           call 0x5a3c400
+5a8445a 488d842480030000     lea rax, [rsp + 0x380]
+5a84462 488d8c2480050000     lea rcx, [rsp + 0x580]
+5a8446a 488d942400030000     lea rdx, [rsp + 0x300]
+5a84472 4180fe44             cmp r14b, 0x44
+5a84476 7518                 jne 0x5a84490
+5a84478 66c783200200000000   mov word ptr [rbx + 0x220], 0
+5a84481 c6832202000000       mov byte ptr [rbx + 0x222], 0
+5a84488 41b644               mov r14b, 0x44
+5a8448b e90e330000           jmp 0x5a8779e
+5a84537 b004                 mov al, 4
+5a84539 488b4c2410           mov rcx, qword ptr [rsp + 0x10]
+5a8453e 8801                 mov byte ptr [rcx], al
+5a84540 b001                 mov al, 1
+5a84542 40b505               mov bpl, 5
+5a84545 e970430000           jmp 0x5a888ba
+5a885db e9c9bcffff           jmp 0x5a842a9
+5a88649 e95bbcffff           jmp 0x5a842a9
+5a888ba 4088aba5010000       mov byte ptr [rbx + 0x1a5], bpl
+counts (1, 1) calls ['0x5a8442c', '0x5a84446']
+counts (1, 2) calls ['0x5a8442c']
+counts (2, 1) calls ['0x5a84446']
+counts (2, 2) calls []
+rustc 1.95.0 (59807616e 2026-04-14)
+dispatch 1024 worker 65536 mismatches 0 sha256 52c5cfca5a3b9516c60b04541366a1c3a1ed773edbc4048316228faad295b09f
+rejected immediate XOR 1 at 5a8439b 040000 -> 030145
+rejected immediate XOR 1 at 5a84411 020200 -> 020000

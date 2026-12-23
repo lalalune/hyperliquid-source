@@ -16,7 +16,7 @@ class DisplayNameEvidenceTests(unittest.TestCase):
     def setUpClass(cls):
         # The fixture is required. A missing target is a failure, not a skip.
         cls.data = bytearray(evidence.TARGET.read_bytes())
-        evidence.verify_digest(cls.data)
+        evidence.verify_digest(bytes(cls.data))
         cls.image = evidence.Image(cls.data)
         cls.frame_map = evidence.frames(cls.image)
         cls.relocs = evidence.relocations(cls.image)
@@ -37,8 +37,8 @@ class DisplayNameEvidenceTests(unittest.TestCase):
         offset = self.image.offset(0x2392218)
         with self.changed(offset, bytes([self.data[offset] ^ 1])):
             with self.assertRaisesRegex(ValueError, 'SHA-256 mismatch'):
-                evidence.verify_digest(self.data)
-        evidence.verify_digest(self.data)
+                evidence.verify_digest(bytes(self.data))
+        evidence.verify_digest(bytes(self.data))
 
     def test_fde_and_independent_formatter_binding(self):
         self.assertEqual(self.count, 92)
@@ -219,7 +219,7 @@ class DisplayNameEvidenceTests(unittest.TestCase):
                     'branch-vectors.tsv', 'summary.json'}
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
-            summary = evidence.generate(self.data, out)
+            summary = evidence.generate(bytes(self.data), out)
             self.assertEqual({path.name for path in out.iterdir()}, expected)
             self.assertEqual(summary['selected_tag'], 153)
             for name in sorted(expected):

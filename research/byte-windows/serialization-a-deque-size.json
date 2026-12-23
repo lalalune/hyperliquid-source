@@ -11,22 +11,42 @@
       "end": 38701688,
       "target_body_sha256": "6933d339cfa15f1f5760104389a8022789afadc27400ea97f59a9775dcb5b374",
       "source": {
-        "path": "research/work-items/RE-005-ser-a-deque-size/bodies.bin",
+        "path": "research/work-items/RE-005-node115-deque-disjoint-placement/linked.bin",
         "encoding": "binary",
         "offset": 0,
         "length": 536,
-        "body_sha256": "7af98a5a5c445c60c0c7fe9053ea3de9b241423d84db4ba7328802c67b0c0ee6"
+        "body_sha256": "6933d339cfa15f1f5760104389a8022789afadc27400ea97f59a9775dcb5b374"
       },
       "source_kind": "independent model of vendored-crate code (bincode-fork encoder)",
-      "boundary_basis": "Complete #115 FDE, rustc 1.95.0 ThinLTO, unlinked, three direct calls and two panic operands",
-      "evidence": "research/work-items/RE-005-ser-a-deque-size/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-005-ser-a-deque-size/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "boundary_basis": "Complete #115 .eh_frame FDE with matching CIE and CFI. Five Rust 1.95.0 ELF relocation fields placed from disjoint caller, sibling and tree xrefs before reading the measured function.",
+      "evidence": "research/work-items/RE-005-node115-deque-disjoint-placement/comparison.json",
+      "prior_candidate": {
+        "id": "node115-serialization-a-deque-size-24e8860",
+        "target": "node115",
+        "component": "serialization",
+        "dependency": "vendored-crates",
+        "label": "bincode-fork VecDeque<([u8; 20], signature)> size pass with two limb calls (0x24e8860)",
+        "start": 38701152,
+        "end": 38701688,
+        "target_body_sha256": "6933d339cfa15f1f5760104389a8022789afadc27400ea97f59a9775dcb5b374",
+        "source": {
+          "path": "research/work-items/RE-005-ser-a-deque-size/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 536,
+          "body_sha256": "7af98a5a5c445c60c0c7fe9053ea3de9b241423d84db4ba7328802c67b0c0ee6"
+        },
+        "source_kind": "independent model of vendored-crate code (bincode-fork encoder)",
+        "boundary_basis": "Complete #115 FDE, rustc 1.95.0 ThinLTO, unlinked, three direct calls and two panic operands",
+        "evidence": "research/work-items/RE-005-ser-a-deque-size/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-005-ser-a-deque-size/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     }
   ]

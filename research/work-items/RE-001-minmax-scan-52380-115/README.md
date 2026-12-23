@@ -26,15 +26,17 @@ itself, the list is empty.
 
 Per node, the routine reads the flag byte at `+0x3d` and the pair at
 `+0x658` / `+0x660`. A node is skipped when its flag byte is nonzero.
-Otherwise the node value is `v = min([node+0x658], [node+0x660])`
-(unsigned minimum); a zero value is skipped. Across the qualifying
+Otherwise the node value is `v = max([node+0x658], [node+0x660])`
+(unsigned maximum: `cmp %rcx,%rdx; cmovb %rcx,%rdx` at
+`0x5d523f7..0x5d523fa`); a zero value is skipped. Across the qualifying
 nodes the routine tracks `mn` (the running minimum, starting at -1)
 and `mx` (the running maximum, starting at 0).
 
 ### Emit and unlock
 
-- If no node qualified (`mn` still -1), the routine calls
-  `0x5f3c510(H+0x18c8, 0, 0)`.
+- If `mn` remains `UINT64_MAX`, the routine calls
+  `0x5f3c510(H+0x18c8, 0, 0)`. This also happens when every
+  nonzero maximum from an unflagged node is `UINT64_MAX`.
 - Otherwise it calls `0x5f3c510(H+0x18c8, mn, mx)`.
 
 It then unlocks the `H+0x700` slot with the unlock-shaped call
@@ -52,7 +54,7 @@ the constant `0x28f5c28f5c28f5c3` (`rbx >> 2`, multiply, `>> 64`,
 is not observably consumed anywhere else in this routine — no later
 instruction in the routine reads `r8` — so it is recorded as a
 computed-but-unconsumed value, not as an output. On 64-bit wrap
-(`mn` within 99 of 2^64, so `mn + 99` wraps to 98 or less) the
+(`2^64 - 99 <= mn <= 2^64 - 2`, so `mn + 99` wraps to 97 or less) the
 quotient is 0 and the chain walk below is skipped.
 
 ### Chain walk (non-empty case, `mn + 99 > 99`)
@@ -119,6 +121,31 @@ verify.py): exactly 3 direct calls + 0 tail jumps across 3 caller
 FDEs (see callers.tsv); 0 stored qwords, 0 RELATIVE relocations —
 reached only by code, never by data. Each caller site sets `rdi`
 to a record and `rsi` to a holder immediately before the call.
+
+## #18091 scan and sentinel replay
+
+The ELF initializes `rbx` to all ones at `0x5d5239a` and clears `r8d` at
+`0x5d523be`. The unsigned maximum of each unflagged pair feeds the
+nonzero check. The conditional moves at `0x5d52406` and `0x5d5240d`
+lower `rbx` and raise `r8`. The branch at `0x5d5241d..0x5d52427` tests
+`rbx` after the scan. Equality with all ones takes the same path as an
+empty list, clearing both arguments at `0x5d524ef..0x5d524f3` and
+skipping the addition at `0x5d5243c`. An all-ones value still sets
+the maximum in a mixed list with a smaller nonzero minimum.
+
+The [offline replay](scan.log) covers 1,728 combinations of qword
+pairs, byte flags and optional trailing nodes. Separate full-run tests
+distinguish all ones from one below it. Reproduce from the repository
+root with a copy of the pinned ELF in the ignored work directory.
+
+~~~sh
+mkdir -p work
+test -e work/hl-node-115.bin || install -m 0444 artifacts/node/115/hl-node work/hl-node-115.bin
+packet=research/work-items/RE-001-minmax-scan-52380-115
+sha256sum work/hl-node-115.bin > work/minmax-scan.log
+python3 -B "$packet/verify.py" >> work/minmax-scan.log
+cmp work/minmax-scan.log "$packet/scan.log"
+~~~
 
 ## Evidence
 

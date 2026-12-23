@@ -1,0 +1,87 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+682896d3f37ccc3a547bc06e9d26f34b7c470d69c5b50f271e3ede11d6a7175f  src/node115-event-context-id/ledger_append.rs
+RELOCATION RECORDS FOR [.text.unlikely._ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17he88538650deeadf0E]:
+OFFSET           TYPE              VALUE
+0000000000000036 R_X86_64_PLT32    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h2e6ac9d36ba2f23fE.llvm.9982125398793706571-0x0000000000000004
+0000000000000060 R_X86_64_GOTPCREL  _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x0000000000000004
+
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000051ca51f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb7df11>:
+ 51ca51f:	4c 8b b7 c0 00 00 00 	mov    r14,QWORD PTR [rdi+0xc0]
+ 51ca526:	49 39 c6             	cmp    r14,rax
+ 51ca529:	75 16                	jne    51ca541 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb7deef>
+ 51ca52b:	48 8d 87 b0 00 00 00 	lea    rax,[rdi+0xb0]
+ 51ca532:	49 89 ff             	mov    r15,rdi
+ 51ca535:	48 89 c7             	mov    rdi,rax
+ 51ca538:	ff 15 9a 16 32 01    	call   QWORD PTR [rip+0x132169a]        # 64ebbd8 <__register_atfork@plt+0xfa048>
+ 51ca53e:	4c 89 ff             	mov    rdi,r15
+ 51ca541:	49 69 c6 f8 00 00 00 	imul   rax,r14,0xf8
+ 51ca548:	48 03 87 b8 00 00 00 	add    rax,QWORD PTR [rdi+0xb8]
+ 51ca54f:	ba f8 00 00 00       	mov    edx,0xf8
+ 51ca554:	49 89 ff             	mov    r15,rdi
+ 51ca557:	48 89 c7             	mov    rdi,rax
+ 51ca55a:	48 89 de             	mov    rsi,rbx
+ 51ca55d:	ff 15 a5 4f 31 01    	call   QWORD PTR [rip+0x1314fa5]        # 64df508 <__register_atfork@plt+0xed978>
+ 51ca563:	49 ff c6             	inc    r14
+ 51ca566:	4d 89 b7 c0 00 00 00 	mov    QWORD PTR [r15+0xc0],r14
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005962a80 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3e59b0>:
+ 5962a80:	41 56                	push   r14
+ 5962a82:	53                   	push   rbx
+ 5962a83:	48 83 ec 18          	sub    rsp,0x18
+ 5962a87:	48 89 fb             	mov    rbx,rdi
+ 5962a8a:	48 8b 37             	mov    rsi,QWORD PTR [rdi]
+ 5962a8d:	48 8d 04 36          	lea    rax,[rsi+rsi*1]
+ 5962a91:	48 83 f8 05          	cmp    rax,0x5
+ 5962a95:	41 be 04 00 00 00    	mov    r14d,0x4
+ 5962a9b:	4c 0f 43 f0          	cmovae r14,rax
+ 5962a9f:	48 8b 57 08          	mov    rdx,QWORD PTR [rdi+0x8]
+ 5962aa3:	48 89 e7             	mov    rdi,rsp
+ 5962aa6:	41 b8 08 00 00 00    	mov    r8d,0x8
+ 5962aac:	41 b9 f8 00 00 00    	mov    r9d,0xf8
+ 5962ab2:	4c 89 f1             	mov    rcx,r14
+ 5962ab5:	e8 96 0b 00 00       	call   5963650 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3e4de0>
+ 5962aba:	83 3c 24 01          	cmp    DWORD PTR [rsp],0x1
+ 5962abe:	74 14                	je     5962ad4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3e595c>
+ 5962ac0:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 5962ac5:	48 89 43 08          	mov    QWORD PTR [rbx+0x8],rax
+ 5962ac9:	4c 89 33             	mov    QWORD PTR [rbx],r14
+ 5962acc:	48 83 c4 18          	add    rsp,0x18
+ 5962ad0:	5b                   	pop    rbx
+ 5962ad1:	41 5e                	pop    r14
+ 5962ad3:	c3                   	ret
+ 5962ad4:	48 8b 7c 24 08       	mov    rdi,QWORD PTR [rsp+0x8]
+ 5962ad9:	48 8b 74 24 10       	mov    rsi,QWORD PTR [rsp+0x10]
+ 5962ade:	ff 15 b4 c9 b7 00    	call   QWORD PTR [rip+0xb7c9b4]        # 64df498 <__register_atfork@plt+0xed908>
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+00000000064ee180  0000000700000007 R_X86_64_JUMP_SLOT     0000000000000000 memcpy@GLIBC_2.14 + 0
+00000000000530e8  0000000600000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+FDE 0x132dc48 6800000048062f0090c8e903e4020000 0x51ca4e0 740
+FDE 0xfbaef8 2800000024403100807b9a0464000000 0x5962a80 100
+FDE 0xfbb39c 34000000c8443100ac829a04e9000000 0x5963650 233
+append 0x13a00 41574156534889fb4c8b77104c3b37750f4889df4989f7ff15c3f603004c89fe4969fef800000048037b08baf8000000ff15b2f6030049ffc64c8973105b415e415fc3
+RELATIVE 0x64ebbd8 0x5962a80 0x530e0 0x13a50 8grow_one17
+0x51ca55d 0x64df508 memcpy
+0x13a30 0x530e8 memcpy
+8grow_one17 0xfbaef8 0x5962a80 0x13a50 100 raw 95 fields [54, 96] diff [54, 55, 96, 97, 98]
+4156534883ec184889fb488b37488d04364883f80541be040000004c0f43f0488b57084889e741b80800000041b9f80000004c89f1e8960b0000833c24017414488b442408488943084c89334883c4185b415ec3488b7c2408488b742410ff15b4c9b700 4156534883ec184889fb488b37488d04364883f80541be040000004c0f43f0488b57084889e741b80800000041b9f80000004c89f1e836000000833c24017414488b442408488943084c89334883c4185b415ec3488b7c2408488b742410ff153cf60300
+finish_grow ['0x5963650', '0x13ac0'] 233 175
+RELATIVE 0x64df498 0x141e264 0x530f0 0x4b351 12handle_error
+RELATIVE 0x64ebbd8 0x5962a80 0x530e0 0x13a51 8grow_one17
+redirect rejected
+RELATIVE 0x64df498 0x141e264 0x530f0 0x4b350 12handle_error
+redirect rejected
+PASS 92/92 outside fields, alignment, stride and branch corruptions distinguished
+PASS 1040 appends, capacity, pointer stability with spare capacity and all prior bytes

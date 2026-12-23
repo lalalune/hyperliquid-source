@@ -2,7 +2,8 @@
 
 Target: Linux x86-64 node #115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 
-This packet registers 5 previously uncompared #115 functions (29,660 B) under assets: readers of the spot token
+This packet compares 5 #115 functions (29,660 B) under assets and adds no registry credit: other packets hold
+the one registry row of each window (fp-assets.json and assets-bytes-visit-seq-perpmeta.json). They are readers of the spot token
 record TokenInfo and of the perp metadata record PerpMeta. Each is compared with a post-ThinLTO function of the
 same length compiled from source in harness/ (rustc 1.95.0, release, ThinLTO, codegen-units 16, vendored serde
 1.0.229 and rmp-serde 1.3.0). 27,820 B are raw-equal; the rest are relocation fields. census.py (adapted from

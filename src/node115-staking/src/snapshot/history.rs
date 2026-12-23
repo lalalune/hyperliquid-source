@@ -17,12 +17,18 @@ impl<V> StakeHistory<V> {
     /// At the saturated activation boundary the lagged clock can still be
     /// behind the anchor. Never search below that floor.
     pub fn resolve(&self, clock: u64) -> Option<(&u64, &V)> {
-        let cutoff = if clock < self.anchor.saturating_add(2_000) {
-            self.anchor
+        self.rows.predecessor(self.anchor, clock)
+    }
+}
+
+impl<V> HistoryRows<V> {
+    fn predecessor(&self, anchor: u64, clock: u64) -> Option<(&u64, &V)> {
+        let cutoff = if clock < anchor.saturating_add(2_000) {
+            anchor
         } else {
-            self.anchor.max(clock - 200)
+            anchor.max(clock - 200)
         };
-        match &self.rows {
+        match self {
             HistoryRows::Tree(rows) => rows.range(..=cutoff).next_back(),
             HistoryRows::Ring(rows) => {
                 let end = rows.partition_point(|(key, _)| *key <= cutoff);
@@ -117,8 +123,7 @@ impl<V> HistoryRows<V> {
 }
 
 /// History portion of end_block (0x3c3fb1f onwards). The jail tracker
-/// has its own interval and retention. No lookup meaning is assumed for
-/// the jail anchor at staking +0x170.
+/// has its own interval, retention and separately supplied anchor.
 pub struct StakingHistories {
     pub jailed: HistoryRows<std::collections::BTreeSet<crate::Address>>,
     pub jail_policy: super::membership::HistoryPolicy,
@@ -127,6 +132,20 @@ pub struct StakingHistories {
 }
 
 impl StakingHistories {
+    /// Project retained signer sets into the validator-set lookup at 0x595c53c.
+    /// Use the jail anchor from restore, even if the stake anchor differs.
+    /// A miss carries the requested round (tag 0x28), not the lagged cutoff.
+    pub fn jailed_at(
+        &self,
+        jail_anchor: u64,
+        committed_round: u64,
+    ) -> Result<&std::collections::BTreeSet<crate::Address>, u64> {
+        self.jailed
+            .predecessor(jail_anchor, committed_round)
+            .map(|(_, signers)| signers)
+            .ok_or(committed_round)
+    }
+
     pub fn tick(
         &mut self,
         state: &mut crate::ValidatorLifecycleState,

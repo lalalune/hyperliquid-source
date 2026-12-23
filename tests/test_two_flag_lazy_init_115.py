@@ -438,8 +438,10 @@ def test_respelled_field_keys_refuse_and_unread_arms_stay_unread():
     holders = []
     for name in ("flag10", "inner", "flag11", "cb_arg"):
         holders.append(respell(make_holder(flag10=1), name))
-    for name in ("first", "field20"):
-        holder = make_holder(flag10=1)
+    # field20 is loaded only when first is null.
+    for name, first in (("first", "obj"), ("field20", None)):
+        holder = make_holder(flag10=1, inner={
+            "first": first, "field20": 0, "field10": 100})
         respell(holder["inner"], name)
         holders.append(holder)
     for holder in holders:

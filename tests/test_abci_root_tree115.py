@@ -28,7 +28,7 @@ class ExactRootTreeTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             tree.exact(data, secs, 0x1000, memoryview(raw))
         with self.assertRaises(ValueError):
-            tree.decode_transfer(bytearray(data), secs, 0x1000)
+            tree.decode_transfer(memoryview(data), secs, 0x1000)
         with self.assertRaises(ValueError):
             tree.validate_transfer(data, secs, 0x1000, FakeInt(0x1006))
 

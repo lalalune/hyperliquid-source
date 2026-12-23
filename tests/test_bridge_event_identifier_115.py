@@ -137,7 +137,8 @@ class BehaviourTest(unittest.TestCase):
 
 class NegativeTest(unittest.TestCase):
     def sample(self):
-        names = [case(a, t, data=d, cap=3) for a, t in (('str', 13), ('bytes', 15), ('string', 12), ('bytebuf', 14))
+        # Only the owned arms carry an allocation, at least as large as the text.
+        names = [case(a, t, data=d, cap=len(d) + 3 if t in (12, 14) else 0) for a, t in (('str', 13), ('bytes', 15), ('string', 12), ('bytebuf', 14))
                  for d in (b'Deposit', b'deposit', b'Depositx', b'', b'FinalizedWithdrawal', b'RequestedWithdrawal',
                            b'InvalidatedWithdrawal', b'\xff', b'RequestedValidatorSetUpdateEvent')]
         ints = [case('int8', 1, value=v) for v in range(8)] + [case('int64', 4, value=v) for v in range(8)]

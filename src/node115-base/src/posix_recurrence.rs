@@ -328,11 +328,14 @@ fn skip_abbreviation(input: &mut &[u8]) -> Option<()> {
         *input = rest;
         name
     };
-    ((3..=7).contains(&name.len())
+    valid_abbreviation(name).then_some(())
+}
+
+fn valid_abbreviation(name: &[u8]) -> bool {
+    (3..=7).contains(&name.len())
         && name
             .iter()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-')))
-    .then_some(())
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-'))
 }
 
 impl PosixOffset {
@@ -402,5 +405,126 @@ impl PosixOffset {
         Self::parse(rule, extended)
             .map(Some)
             .ok_or(FooterError::Rule)
+    }
+}
+
+/// Selected TZif data after structural framing. Record contents and ordering
+/// are still unchecked. Version is the wire byte (NUL, '2' or '3').
+#[derive(Debug)]
+pub struct TzifBlock<'a> {
+    pub version: u8,
+    pub time_width: usize,
+    pub times: &'a [u8],
+    pub indices: &'a [u8],
+    pub types: &'a [u8],
+    pub names: &'a [u8],
+    pub leaps: &'a [u8],
+    pub standard: &'a [u8],
+    pub universal: &'a [u8],
+    pub footer: Option<&'a [u8]>,
+}
+
+impl<'a> TzifBlock<'a> {
+    /// Select the narrow block for v1, otherwise skip it and read the wide
+    /// block. Its version is checked independently of the first header.
+    pub fn select(bytes: &'a [u8]) -> Option<Self> {
+        let (first, rest) = Self::read(bytes, 4)?;
+        if first.version == 0 {
+            return rest.is_empty().then_some(first);
+        }
+        let (mut wide, tail) = Self::read(rest, 8)?;
+        wide.footer = Some(tail);
+        Some(wide)
+    }
+
+    fn read(bytes: &'a [u8], time_width: usize) -> Option<(Self, &'a [u8])> {
+        let (header, mut data) = bytes.split_at_checked(44)?;
+        let version = header[4];
+        if &header[..4] != b"TZif" || !matches!(version, 0 | b'2' | b'3') {
+            return None;
+        }
+        let mut counts = header[20..]
+            .chunks_exact(4)
+            .map(|word| u32::from_be_bytes(word.try_into().unwrap()) as usize);
+        let [utc, std, leap, time, kind, chars] = std::array::from_fn(|_| counts.next().unwrap());
+        if kind == 0 || chars == 0 || (utc != 0 && utc != kind) || (std != 0 && std != kind) {
+            return None;
+        }
+        let mut take = |count: usize, stride: usize| {
+            let (field, rest) = data.split_at_checked(count.checked_mul(stride)?)?;
+            data = rest;
+            Some(field)
+        };
+        let block = Self {
+            version,
+            time_width,
+            times: take(time, time_width)?,
+            indices: take(time, 1)?,
+            types: take(kind, 6)?,
+            names: take(chars, 1)?,
+            leaps: take(leap, time_width + 4)?,
+            standard: take(std, 1)?,
+            universal: take(utc, 1)?,
+            footer: None,
+        };
+        Some((block, data))
+    }
+
+    /// Parse the suffix without validating the transition table itself.
+    pub fn extra_rule(&self) -> Result<Option<PosixOffset>, FooterError> {
+        match self.footer {
+            None => Ok(None),
+            Some(bytes) => PosixOffset::from_tzif_footer(bytes, self.version == b'3'),
+        }
+    }
+}
+
+/// Decoded TZif type. The name can refer to a suffix of another designation.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct TzifType<'a> {
+    pub offset: i32,
+    pub daylight: bool,
+    pub name: Option<&'a [u8]>,
+}
+
+impl<'a> TzifBlock<'a> {
+    /// Validate the complete type and indicator tables independently of
+    /// transition ordering, leap corrections and the trailing rule.
+    pub fn local_types(&self) -> Option<Vec<TzifType<'a>>> {
+        let count = self.types.len() / 6;
+        if count == 0
+            || self.types.len() % 6 != 0
+            || [self.standard, self.universal]
+                .iter()
+                .any(|v| !v.is_empty() && v.len() != count)
+        {
+            return None;
+        }
+        self.types
+            .chunks_exact(6)
+            .enumerate()
+            .map(|(i, row)| {
+                let offset = i32::from_be_bytes(row[..4].try_into().ok()?);
+                if offset == i32::MIN || row[4] > 1 {
+                    return None;
+                }
+                // Missing indicators default to zero. Only this exact pair fails.
+                if self.standard.get(i).copied().unwrap_or(0) == 0
+                    && self.universal.get(i) == Some(&1)
+                {
+                    return None;
+                }
+                let tail = self.names.get(usize::from(row[5])..)?;
+                let bytes = tail.split_at(tail.iter().position(|&b| b == 0)?).0;
+                if !bytes.is_empty() && !valid_abbreviation(bytes) {
+                    return None;
+                }
+                Some(TzifType {
+                    offset,
+                    daylight: row[4] == 1,
+                    name: (!bytes.is_empty()).then_some(bytes),
+                })
+            })
+            .collect()
     }
 }

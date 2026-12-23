@@ -1,0 +1,102 @@
+RE-012 #3911 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0x1186074 0x2b7a290 0x2b7b523 CIE 1c00000000000000017a504c5200017810079b11244b051b1b0c0708
+RELATIVE 0x64dfdb8 -> 0x5ce86d0
+RELATIVE 0x64dfdc8 -> 0x5ce8da0
+RELATIVE 0x64e1358 -> 0x5ce94c0
+sender 914 instructions 2bf6ed624f7fb94712c9834aff1dabd860f718c380e11ab5812642eba3ce09cb
+2b7afc0 4885c9               test rcx, rcx
+2b7afc3 0f8483000000         je 0x2b7b04c
+2b7afc9 488bbb28020000       mov rdi, qword ptr [rbx + 0x228]
+2b7afd0 488b9330020000       mov rdx, qword ptr [rbx + 0x230]
+2b7afd7 4c89ee               mov rsi, r13
+2b7afda e8b14c1603           call 0x5cdfc90
+2b7afdf 4885c0               test rax, rax
+2b7afe2 7545                 jne 0x2b7b029
+2b7afe4 488b8330020000       mov rax, qword ptr [rbx + 0x230]
+2b7afeb 488b8b38020000       mov rcx, qword ptr [rbx + 0x238]
+2b7aff2 48c7833002000001000000 mov qword ptr [rbx + 0x230], 1
+2b7affd 48c7833802000000000000 mov qword ptr [rbx + 0x238], 0
+2b7b008 4829d1               sub rcx, rdx
+2b7b00b 0f8272030000         jb 0x2b7b383
+2b7b011 4801d0               add rax, rdx
+2b7b014 48898330020000       mov qword ptr [rbx + 0x230], rax
+2b7b01b 48898b38020000       mov qword ptr [rbx + 0x238], rcx
+2b7b022 4885d2               test rdx, rdx
+2b7b025 7599                 jne 0x2b7afc0
+2b7b027 eb16                 jmp 0x2b7b03f
+2b7b029 4989d6               mov r14, rdx
+2b7b02c 4883f802             cmp rax, 2
+2b7b030 750d                 jne 0x2b7b03f
+2b7b032 41c6042403           mov byte ptr [r12], 3
+2b7b037 41bc01000000         mov r12d, 1
+2b7b03d eb26                 jmp 0x2b7b065
+2b7b03f 4c89f7               mov rdi, r14
+2b7b042 e88976e8ff           call 0x2a026d0
+2b7b047 4989c6               mov r14, rax
+2b7b04a eb11                 jmp 0x2b7b05d
+2b7b04c 488b8318020000       mov rax, qword ptr [rbx + 0x218]
+2b7b053 48898328020000       mov qword ptr [rbx + 0x228], rax
+2b7b05a 4531f6               xor r14d, r14d
+2b7b05d 41c6042401           mov byte ptr [r12], 1
+2b7b062 4531e4               xor r12d, r12d
+2b7b065 438d0424             lea eax, [r12 + r12]
+2b7b069 fec0                 inc al
+2b7b06b 888340020000         mov byte ptr [rbx + 0x240], al
+2b7b071 4983fc01             cmp r12, 1
+2b7b075 757b                 jne 0x2b7b0f2
+2b7b077 410fb6ff             movzx edi, r15b
+2b7b07b 83e701               and edi, 1
+2b7b07e 488b742440           mov rsi, qword ptr [rsp + 0x40]
+2b7b083 4c89ea               mov rdx, r13
+2b7b086 ff15cc629603         call qword ptr [rip + 0x39662cc]
+2b7b08c 84c0                 test al, al
+2b7b08e 7462                 je 0x2b7b0f2
+2b7b090 488b442458           mov rax, qword ptr [rsp + 0x58]
+2b7b095 c60003               mov byte ptr [rax], 3
+2b7b098 41bf02000000         mov r15d, 2
+2b7b09e b003                 mov al, 3
+2b7b0a0 488b4c2450           mov rcx, qword ptr [rsp + 0x50]
+2b7b0a5 8801                 mov byte ptr [rcx], al
+2b7b0a7 4983ff02             cmp r15, 2
+2b7b0ab 0f854f010000         jne 0x2b7b200
+2b7b0b1 488b442470           mov rax, qword ptr [rsp + 0x70]
+2b7b0b6 c60003               mov byte ptr [rax], 3
+2b7b0b9 41bf01000000         mov r15d, 1
+2b7b0bf 41f6c701             test r15b, 1
+2b7b0c3 0f8527f6ffff         jne 0x2b7a6f0
+2b7b0c9 488bbc2480000000     mov rdi, qword ptr [rsp + 0x80]
+2b7b0d1 e84aa4f4ff           call 0x2ac5520
+2b7b0d6 c6831003000001       mov byte ptr [rbx + 0x310], 1
+2b7b0dd 4c89f8               mov rax, r15
+2b7b0e0 4c89f2               mov rdx, r14
+2b7b0e3 488d65d8             lea rsp, [rbp - 0x28]
+2b7b0e7 5b                   pop rbx
+2b7b0e8 415c                 pop r12
+2b7b0ea 415d                 pop r13
+2b7b0ec 415e                 pop r14
+2b7b0ee 415f                 pop r15
+2b7b0f0 5d                   pop rbp
+2b7b0f1 c3                   ret
+2b7b0f2 488dbb70010000       lea rdi, [rbx + 0x170]
+2b7b0f9 80bb6801000000       cmp byte ptr [rbx + 0x168], 0
+2b7b100 7411                 je 0x2b7b113
+2b7b102 488b07               mov rax, qword ptr [rdi]
+2b7b105 f048ff08             lock dec qword ptr [rax]
+2b7b109 7517                 jne 0x2b7b122
+2b7b10b ff15b74c9603         call qword ptr [rip + 0x3964cb7]
+2b7b111 eb0f                 jmp 0x2b7b122
+2b7b113 488b07               mov rax, qword ptr [rdi]
+2b7b116 f048ff08             lock dec qword ptr [rax]
+2b7b11a 7506                 jne 0x2b7b122
+2b7b11c ff15964c9603         call qword ptr [rip + 0x3964c96]
+2b7b122 488dbb78010000       lea rdi, [rbx + 0x178]
+2b7b129 e8b216f4ff           call 0x2abc7e0
+2b7b12e 41f6c401             test r12b, 1
+2b7b132 7459                 je 0x2b7b18d
+corrupt local JE->JNE at 0x2b7b08e changed rows 96
+Rust source sha256 cd229d95a87f19cdf55473c2b8560491aae07c1a0ef8c30027c64ff8f35f1eee
+compiled mutant False rows 576 mismatches 0
+compiled mutant True rows 576 mismatches 16
+witness 4 2 0 256 0 0 expected 3 18446744073709551615 0 PendingFallback got S

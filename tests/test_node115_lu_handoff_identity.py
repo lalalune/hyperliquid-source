@@ -424,7 +424,8 @@ class IdentityTests(unittest.TestCase):
             self.assertEqual(ins.failures, before + ["recorded failure"])
             for cond, msg in ((1, "x"), ("false", "x"), (True, 123),
                               (None, "x"), (True, None)):
-                with self.assertRaises(ValueError):
+                with self.assertRaisesRegex(
+                        TypeError, "exact bool condition and str message"):
                     ins.check(cond, msg)
             self.assertEqual(ins.failures, before + ["recorded failure"])
             for msg in (123, None, b"x", ["x"]):

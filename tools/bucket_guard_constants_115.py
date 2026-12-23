@@ -25,6 +25,7 @@ Addresses are ELF virtual addresses; FDE ends are exclusive.
 """
 import argparse
 import json
+import math
 import struct
 import sys
 from pathlib import Path
@@ -331,7 +332,7 @@ def render(result):
         if type(value) is float and measured.get(path) == value:
             return
         # Only the top-level dict was exact-checked, so fabricated
-        # nested values (floats, tuples, bytes, non-text keys,
+        # nested values (NaN, tuples, bytes, non-text keys,
         # subclass values) were emitted by json.dumps as if they
         # were the exact evidence bind produces, and a cyclic
         # exact dict/list reached the encoder instead of refusing
@@ -339,6 +340,9 @@ def render(result):
         # a shared acyclic sub-record still renders in each place
         # it appears.
         if type(value) in (str, int, bool, type(None)):
+            return
+        # The packet holds measured finite doubles.
+        if type(value) is float and math.isfinite(value):
             return
         if type(value) is list:
             if id(value) in active:

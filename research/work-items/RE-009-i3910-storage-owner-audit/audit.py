@@ -33,6 +33,8 @@ SPEC = importlib.util.spec_from_file_location(
 own = importlib.util.module_from_spec(SPEC)
 sys.modules["fde_ownership_115"] = own
 SPEC.loader.exec_module(own)
+sys.path.insert(0, str(ROOT / "research/work-items/RE-001-node115-function-owners"))
+from moved import restore  # noqa: E402
 
 LOW, HIGH = 0x14c2a40, 0x15ed290
 ABCI_HASH = "l1/src/abci/abci_hash.rs"
@@ -206,10 +208,13 @@ def main():
         print(state, len(part), "functions", sum(size.values()), "B")
         for key in sorted(count):
             print("  ", key[0], key[1], count[key], "functions", size[key], "B")
+    # A move recorded later in moved-windows.tsv is a reviewed owner change, not a disagreement.
+    before = dict((w["start"], w["component"]) for w in restore(list(registry.values())))
     wrong = []
     for r in rows:
         window = registry.get(int(r["start"], 16))
-        if r["owner"] and window and not window.get("dependency") and window["component"] != r["owner"]:
+        if r["owner"] and window and not window.get("dependency") \
+                and r["owner"] not in (window["component"], before[window["start"]]):
             wrong.append(" ".join([r["start"], "registered", window["component"], "owner", r["owner"], r["rule"]]))
     print("registry disagreements", len(wrong))
     for line in wrong:
