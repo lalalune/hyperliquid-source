@@ -1,0 +1,18 @@
+[package]
+name = "hl_ax_probe"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+axum = { version = "=0.6.20", default-features = false, features = ["http1", "http2", "json", "query", "tokio"] }
+hyper = { version = "=0.14.29", features = ["client", "server", "http1", "http2", "tcp", "runtime"] }
+h2 = "=0.3.26"
+serde_json = "=1.0.151"
+tracing = "=0.1.41"
+tracing-core = "=0.1.34"
+log = { version = "=0.4.35", features = ["max_level_off"] }
+tokio = { version = "=1.53.1", features = ["full"] }
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
