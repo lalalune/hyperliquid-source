@@ -81,7 +81,7 @@ windows had their relocation fields filled from #115 by
 | 1 | `0x46dd810`, the `&T` formatting forwarder in front of an action-wire `Display` | dependency `rust-core` |
 | 4 | Visitors of `LogFlattenDeserializer` and `LogUnflattenDeserializer`, private types of alloy-primitives 1.7.3 | dependency `vendored-crates` |
 | 6 | Visitors of `TransactionSignedWire` and `TransactionWire` | evm |
-| 6 | rmp-serde newtype forwarders: Round; BridgeEpoch; FpDecimal, Decibps; Oid, TwapId | consensus; bridge; l1-shared; orderbook |
+| 6 | rmp-serde newtype forwarders: Round; BridgeEpoch; FpDecimal, Decibps; Oid, TwapId | l1-shared; bridge; l1-shared; orderbook |
 
 For 20 of the 22 `core` bodies, other registered `rust-core` windows have the same bytes outside PC-relative
 fields. The other two (`Debug` for an array of four `u8` and for a slice of `u32`) are generic `core` code over
