@@ -42,3 +42,14 @@ Unknown
 
 Others: 0x2e5ef30 is under active work (b2fca1c40f); the hse/hse2 drop rows are being superseded in bulk
 (f91a926be1). Check origin/main before starting any row from this list.
+
+Correction (run 14, 2026-12-23)
+Observed (store_order.py, output in offline.log): 2 of the 7 operand-constant rows, 0x298d2f0 and 0x298e150
+(alloy_primitives FixedBytes deserialize via serde_json), have equal mnemonic sequences and equal non-relocation
+operands except one pair of adjacent stores: target writes the dword at [rsp+0x3b] before [rsp+0x38] (0x33 before
+0x30 in the second row); the candidate writes them in the other order. Both stores copy the same two overlapping
+dwords, so the two orders have the same effect.
+Inference: these two rows are an instruction-scheduling difference, not a wrong type size. The constants
+0x14 and 0x20 moved into r8d before the shared call suggest FixedBytes<20> and FixedBytes<32>; that is not proven.
+Above, read the operand-constant class as 5 rows plus these 2 store-order rows. classes.json is unchanged.
+Unknown: which build input (LLVM version, target-cpu, inlining context) reorders the stores.
