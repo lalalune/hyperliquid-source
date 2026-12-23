@@ -98,7 +98,7 @@ def register(s, name, key, expected, context):
                         key=key, comparison=result, edges=expected, context=context, branches=branches(dst),
                         source_body_sha256=sha(body), target_body_sha256=sha(dst)))
     selected.append(dict(id=ident, target="node115", component="foundation", dependency="vendored-crates",
-                         label=f"IndexMap clone, growth predicate differs: {key}",
+                         label=f"unmatched same-extent candidate: IndexMap clone, growth predicate differs: {key}",
                          source_kind="rustc 1.95.0 ThinLTO unplaced compiler section",
                          start=s, end=ends[s], target_body_sha256=sha(dst), evidence=str(evidence),
                          boundary_basis="Complete FDE and compiler function, capacity limit, allocation strides and clone delegate",
