@@ -1,4 +1,4 @@
-"""RE-009 #3912: block-read JoinHandle poll 0x2e4b3d0 (packet RE-009-i3912-block-read-join-poll)."""
+"""RE-009 #3912: JoinHandle polls 0x2e4b3d0 and 0x2e4b110 (packet RE-009-i3912-block-read-join-poll)."""
 import hashlib
 import importlib.util
 import json
@@ -9,7 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research" / "work-items" / "RE-009-i3912-block-read-join-poll"
 TARGET = ROOT / "artifacts" / "node" / "115" / "hl-node"
-START, END = 0x2e4b3d0, 0x2e4b532
+WINDOWS = {0x2e4b3d0: (0x2e4b532, "node115-i3912-block-read-join-2e4b3d0", "storage"),
+           0x2e4b110: (0x2e4b27c, "node115-i3912-evm-kvs-join-2e4b110", "node-runtime")}
 
 
 def sha(data):
@@ -50,28 +51,35 @@ class BlockReadJoinPoll(unittest.TestCase):
             self.assertEqual(sha((PACKET / name).read_bytes()), digest, name)
 
     def test_record_and_registry(self):
-        (row,) = self.doc["records"]
-        self.assertEqual((row["start"], row["end"], row["bytes"]), (START, END, len(self.body)))
-        self.assertEqual(sha(self.body), row["source_body_sha256"])
-        self.assertTrue(row["relocation_qualified"])
-        self.assertEqual(len(row["relocations"]), 13)
-        self.assertEqual(row["masked_matches"], [START])
+        rows = self.doc["records"]
+        self.assertEqual([r["start"] for r in rows], list(WINDOWS))
         shard = json.loads((ROOT / "research" / "byte-windows" / "dep-vendored-crates-06.json").read_text())
         windows = shard if isinstance(shard, list) else shard["windows"]
-        (w,) = [w for w in windows if w["id"] == "node115-i3912-block-read-join-2e4b3d0"]
-        self.assertEqual((w["start"], w["end"], w["component"], w["dependency"]), (START, END, "storage", "vendored-crates"))
-        self.assertEqual(w["source"]["body_sha256"], row["source_body_sha256"])
-        self.assertEqual(w["target_body_sha256"], row["target_body_sha256"])
+        for row in rows:
+            end, key, component = WINDOWS[row["start"]]
+            body = self.body[row["source_offset"]:row["source_offset"] + row["bytes"]]
+            self.assertEqual((row["end"], row["bytes"]), (end, end - row["start"]))
+            self.assertEqual(sha(body), row["source_body_sha256"])
+            self.assertTrue(row["relocation_qualified"])
+            self.assertEqual(len(row["relocations"]), 13)
+            self.assertEqual(row["masked_matches"], [row["start"]])
+            (w,) = [w for w in windows if w["id"] == key]
+            self.assertEqual((w["start"], w["end"], w["component"], w["dependency"]), (row["start"], end, component, "vendored-crates"))
+            self.assertEqual(w["source"]["body_sha256"], row["source_body_sha256"])
+            self.assertEqual(w["source"]["offset"], row["source_offset"])
+            self.assertEqual(w["target_body_sha256"], row["target_body_sha256"])
 
     @unittest.skipUnless(TARGET.exists(), "node 115 artifact not present")
     def test_placement_reproduces_target(self):
-        (row,) = self.doc["records"]
-        code = target_body(START, END - START)
-        self.assertEqual(sha(code), row["target_body_sha256"])
-        self.assertEqual(place(START, self.body, row["relocations"]), code)
-        bad = bytearray(self.body)
-        bad[1] ^= 1
-        self.assertNotEqual(place(START, bytes(bad), row["relocations"]), code)
+        for row in self.doc["records"]:
+            start = row["start"]
+            body = self.body[row["source_offset"]:row["source_offset"] + row["bytes"]]
+            code = target_body(start, row["bytes"])
+            self.assertEqual(sha(code), row["target_body_sha256"])
+            self.assertEqual(place(start, body, row["relocations"]), code)
+            bad = bytearray(body)
+            bad[1] ^= 1
+            self.assertNotEqual(place(start, bytes(bad), row["relocations"]), code)
 
 
 if __name__ == "__main__":
