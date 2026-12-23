@@ -883,8 +883,10 @@ def read_at(data, va, n):
     the image (which the old slice returned empty/truncated) and
     a non-bytes image (str/list slicing into a plausible-looking
     result) are now refused too."""
-    if type(va) is not int or type(n) is not int or n <= 0:
-        raise TypeError("read_at requires exact int va and positive int n")
+    if type(va) is not int or type(n) is not int:
+        raise TypeError("read_at requires exact int va and n")
+    if n <= 0:
+        raise ValueError("read_at requires positive int n")
     data = _data(data, "ELF image")
     off = va - 0x1000
     if off < 0 or off + n > len(data):

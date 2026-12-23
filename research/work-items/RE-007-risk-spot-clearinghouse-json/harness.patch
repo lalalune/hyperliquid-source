@@ -1,0 +1,294 @@
+--- a/l/src/exch.rs
++++ b/l/src/exch.rs
+@@ -14,7 +14,7 @@
+ #[derive(De, Clone, Copy, PartialEq, Eq, Hash)] pub struct Cloid(pub H128);
+ /// An insertion-ordered map stored as a sequence of pairs; a repeated key is an error.
+ pub struct SeqMap<K, V, S = std::hash::RandomState>(pub IndexMap<K, V, S>);
+-impl<K, V, S: Default> Default for SeqMap<K, V, S> { fn default() -> Self { SeqMap(IndexMap::with_hasher(S::default())) } }
++impl<K, V, S: Default> Default for SeqMap<K, V, S> { fn default() -> Self { SeqMap(IndexMap::default()) } }
+ /// The variant for small integer keys.
+ pub type FastSeqMap<K, V> = SeqMap<K, V, rustc_hash::FxBuildHasher>;
+ impl<'de, K: Deserialize<'de> + Eq + Hash, V: Deserialize<'de>, S: Default + BuildHasher> Deserialize<'de> for SeqMap<K, V, S> {
+--- a/l/src/lib.rs
++++ b/l/src/lib.rs
+@@ -142,8 +142,6 @@
+         impl<'de, K: Deserialize<'de> + Ord, V: Deserialize<'de>> Visitor<'de> for Rows<K, V> {
+             type Value = L1Map<K, V>;
+             fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+-                #[cfg(feature = "walk")]
+-                std::hint::black_box(walk::<K, V> as fn(BTreeMap<K, V>));
+                 f.write_str("a map or a sequence of tuples")
+             }
+             fn visit_seq<A: SeqAccess<'de>>(self, mut a: A) -> Result<L1Map<K, V>, A::Error> {
+@@ -416,6 +414,7 @@
+ pub mod bridge;
+ pub mod agents;
+ pub mod votes;
++pub mod risk;
+ pub mod records;
+ #[allow(non_snake_case)] pub mod exch;
+ #[allow(non_snake_case)] pub mod book;
+@@ -616,6 +615,7 @@
+     contexts::<Duration>(b);
+     walk::<User, Wei>(std::hint::black_box(Default::default()));
+     walk_set::<User>(std::hint::black_box(Default::default()));
++    risk::run(b);
+     walk::<Validator, staking::ValidatorState>(std::hint::black_box(Default::default()));
+     use_it::<L1Map<CValidator, CValidatorProfile>>(b);
+     use_it::<L1Map<CSigner, Time>>(b);
+--- a/l/src/oracle_hip3.rs
++++ b/l/src/oracle_hip3.rs
+@@ -98,6 +98,7 @@
+     pub pxs2: Vec<OracleKindMap<OraclePx>>,
+     #[serde(default)]
+     pub err_dur_guard: small::ErrDurGuard,
++    #[serde(alias = "r")]
+     pub ror: ReferenceOracle,
+     #[serde(default)]
+     pub lmpe: L1Map<exch::Perp, PxEmaTracker>,
+@@ -163,6 +164,11 @@
+ #[derive(De)]
+ pub struct UsdcNtlScaleSerde(pub f64, pub u64);
+ 
++#[derive(De)]
++#[serde(from = "UsdcNtlScaleSerde")]
++pub struct UsdcNtlScale(pub f64);
++impl From<UsdcNtlScaleSerde> for UsdcNtlScale { fn from(x: UsdcNtlScaleSerde) -> Self { Self(x.0) } }
++
+ #[derive(De, Clone, Copy)]
+ pub struct MaxLeverage(pub NonZeroU8);
+ 
+@@ -176,16 +182,16 @@
+     pub total_non_bridge_deposit: Ntl,
+     pub perform_auto_deleveraging: bool,
+     pub adl_shortfall_remaining: Ntl,
+-    #[serde(default)]
+-    pub daily_exchange_scaled_and_raw_vlms: book::DailyScaledVlms,
+     pub bridge2_withdraw_fee: UsdcNtl,
++    #[serde(default)]
++    pub daily_exchange_scaled_and_raw_vlms: L1Map<exch::Date, book::AddCrossScaledVlm>,
+     pub halted_assets: BTreeSet<exch::Perp>,
+     pub override_max_signed_distances_from_oracle: L1Map<exch::Perp, f64>,
+     pub max_withdraw_leverage: MaxLeverage,
+     pub last_set_global_time: Time,
+     #[serde(default)]
+     pub lnsgt: Time,
+-    pub usdc_ntl_scale: UsdcNtlScaleSerde,
++    pub usdc_ntl_scale: UsdcNtlScale,
+     pub isolated_external: L1Map<exch::Perp, f64>,
+     pub isolated_oracle: L1Map<exch::Perp, f64>,
+     pub moh: MainOrHip3,
+--- a/l/src/risk.rs
++++ b/l/src/risk.rs
+@@ -0,0 +1,166 @@
++//! Other users of the risk state's trees: by-value iteration makes rustc open up the drop of a tree map or set in the readers.
++use super::*;
++use std::collections::BTreeSet;
++macro_rules! walks { ($($k: ty => $v: ty),* $(,)?) => { $( std::hint::black_box(walk::<$k, $v> as fn(BTreeMap<$k, $v>)); )* } }
++#[cfg(not(feature = "walk"))]
++pub fn run(_b: &[u8]) {}
++#[cfg(feature = "walk")]
++pub fn run(_b: &[u8]) {
++    walk_set::<exch::Perp>(std::hint::black_box(Default::default()));
++    // Only the second reader band has these.
++    #[cfg(feature = "second")]
++    walks!(
++        exch::Perp => oracle_hip3::PxEmaTracker,
++        exch::Perp => small::DeterministicEma,
++        exch::Perp => exch::Spot,
++        oracle_hip3::ReferenceOracleKey => small::ErrDurGuard,
++        oracle_hip3::ReferenceOracleKey => oracle_hip3::MedianStreamTracker<Px>,
++        exch::Perp => Szi,
++        exch::Perp => Ntli,
++    );
++    // Only the first reader band has these.
++    #[cfg(not(feature = "second"))]
++    walks!(
++        exch::Perp => f64,
++    );
++    walks!(
++        AbciDigest => ValueState<CValidator, Validator, Signature>,
++        String => String,
++        String => bool,
++        String => Option<String>,
++        String => u32,
++        String => u64,
++        String => u8,
++        String => User,
++        String => votes::KeywordHint,
++        String => votes::UnvalidatedReferenceOracleConfigChange,
++        book::PriorityKey => book::BookOrderKey,
++        BridgeEpoch => staking::EpochState,
++        bridge::EthEventId => bridge::FinishedDeposit,
++        bridge::EthEventId => UniqueKeyState<UserUsd, Validator, CValidator, ()>,
++        CSigner => RetiredSigner,
++        CSigner => Time,
++        CValidator => (),
++        CValidator => bridge::DepositStats,
++        CValidator => CValidatorProfile,
++        CValidator => CValidatorState,
++        CValidator => Signature,
++        CValidator => small::LatestValue<f64>,
++        CValidator => small::LatestValue<Px>,
++        CValidator => Stake,
++        CValidator => Wei,
++        exch::BoleToken => exch::LegMap<exch::UserTokenLegState>,
++        exch::BoleToken => exch::Reserve,
++        exch::Date => book::AddCrossScaledVlm,
++        exch::Date => spot_evm::Aqav2DayHistory,
++        exch::Date => Wei,
++        exch::Perp => Vec<f64>,
++        exch::Perp => exch::Annotation,
++        exch::Perp => exch::Perp,
++        exch::Perp => exch::Position,
++        exch::Perp => Ntl,
++        exch::Perp => Px,
++        H160 => NRounds,
++        H160 => Signature,
++        H160 => Time,
++        H160 => UniqueKeyState<(), H160, NoVoter, Time>,
++        H160 => Wei,
++        Hash32 => bool,
++        Hash32 => NRounds,
++        Hash32 => UniqueKeyState<UserUsd, Validator, CValidator, ()>,
++        Hash32 => ValueState<Validator, NoVoter, ()>,
++        Hash32 => ValueState<Validator, NoVoter, Signature>,
++        Hash32 => Wei,
++        InnerTime => InnerTime,
++        L1Hash => ValueState<CValidator, Validator, Signature>,
++        NoVoter => (),
++        NoVoter => Signature,
++        NoVoter => Time,
++        Oid => book::TriggerOrder<book::PerpMarket>,
++        Oid => book::TriggerOrder<book::SpotMarket>,
++        Oid => book::UntriggeredOrder<book::PerpMarket>,
++        Oid => book::UntriggeredOrder<book::SpotMarket>,
++        oracle_hip3::ReferenceOracleKey => trackers::ReferenceOracleConfigChange,
++        Px => book::Level<book::PerpMarket>,
++        Round => BTreeSet<CSigner>,
++        Round => BTreeSet<H160>,
++        Round => BTreeSet<User>,
++        Round => CValidatorStakes,
++        spot_evm::TokenId => Token,
++        spot_qty::Px => book::Level<book::SpotMarket>,
++        Time => Vec<Withdrawal>,
++        Token => exch::TokenGenesis,
++        Token => exch::UserBalance,
++        Token => exch::UserTokenState,
++        Token => spot_evm::Aqav2TokenInfo,
++        Token => spot_evm::QuoteTokenStatus,
++        Token => Time,
++        Token => UsdcPx,
++        Token => Wei,
++        trackers::TokenName => User,
++        TwapId => book::TwapState<book::PerpMarket>,
++        TwapId => book::TwapState<book::SpotMarket>,
++        TwapId => book::WaitingTwap<book::PerpMarket>,
++        TwapId => book::WaitingTwap<book::SpotMarket>,
++        u64 => bool,
++        u64 => HeightTime,
++        u64 => UniqueKeyState<AbciDigest, CValidator, Validator, Signature>,
++        u64 => UniqueKeyState<L1Hash, CValidator, Validator, Signature>,
++        u64 => UniqueKeyState<(), Validator, NoVoter, ()>,
++        u64 => UniqueKeyState<(), Validator, NoVoter, Signature>,
++        () => UniqueKeyState<(), CValidator, CValidator, ()>,
++        User => agents::MultiSigSigners,
++        User => BTreeSet<Token>,
++        User => book::BookUserState<book::PerpMarket>,
++        User => book::BookUserState<book::SpotMarket>,
++        User => bool,
++        User => Option<oracle_hip3::StarUserState>,
++        User => EpochDelegation,
++        User => exch::ReferralState,
++        User => exch::ReferrerState,
++        User => f64,
++        User => H160,
++        User => L1Map<Token, Wei>,
++        User => L1Map<TwapId, book::TwapState<book::PerpMarket>>,
++        User => L1Map<TwapId, book::TwapState<book::SpotMarket>>,
++        User => L1Map<TwapId, book::WaitingTwap<book::PerpMarket>>,
++        User => L1Map<TwapId, book::WaitingTwap<book::SpotMarket>>,
++        User => L1Map<User, UserDelegation>,
++        UserNonce => Time,
++        UserNonce => UniqueKeyState<Hash32, Validator, NoVoter, ()>,
++        UserNonce => UniqueKeyState<Hash32, Validator, NoVoter, Signature>,
++        User => NRounds,
++        User => Ntl,
++        User => oracle_hip3::OutcomeDeployerState,
++        User => Proposal,
++        User => StakingUserState,
++        User => Sz,
++        User => Time,
++        User => TotalWithdrawal,
++        User => trackers::Vault,
++        User => trackers::VaultUserState,
++        User => u64,
++        User => UniqueKeyState<(), CValidator, CValidator, ()>,
++        User => UniqueKeyState<(), H160, NoVoter, Time>,
++        User => UniqueKeyState<Hash32, Validator, NoVoter, ()>,
++        User => UniqueKeyState<Hash32, Validator, NoVoter, Signature>,
++        User => UniqueKeyState<UserUsd, Validator, CValidator, ()>,
++        User => UsdcBigSpotNtl,
++        UserUsd => ValueState<Validator, CValidator, ()>,
++        User => UserDelegation,
++        User => ValidatorState,
++        User => Vote,
++        User => Wei,
++        Validator => (),
++        Validator => Signature,
++        Validator => staking::ValidatorState,
++        () => ValueState<CValidator, CValidator, ()>,
++        () => ValueState<H160, NoVoter, Time>,
++        () => ValueState<Validator, NoVoter, ()>,
++        () => ValueState<Validator, NoVoter, Signature>,
++        votes::MarginTableId => trackers::MarginTableSerde,
++        votes::OutcomeSubDeployerActionVariant => BTreeSet<User>,
++        votes::ReferenceOracleScalar => votes::UnvalidatedReferenceOracleConfigChange,
++        votes::TemplateId => oracle_hip3::Template,
++    );
++}
+--- a/l/src/small.rs
++++ b/l/src/small.rs
+@@ -10,7 +10,9 @@
+ /// Names a delayed action by the transaction that created it.
+ #[derive(De)] pub struct DelayedActionId { pub height: Round, pub tx_index: usize }
+ /// Limits how often a failing task may report.
+-#[derive(De, Default)] pub struct ErrDurGuard { pub err_duration: Duration, pub first_err_time: Option<Time>, pub last_err_time: Option<Time> }
++#[derive(De)] pub struct ErrDurGuard { pub err_duration: Duration, pub first_err_time: Option<Time>, pub last_err_time: Option<Time> }
++/// A missing guard waits 60 seconds.
++impl Default for ErrDurGuard { fn default() -> Self { Self { err_duration: Duration::new(60.0).unwrap(), first_err_time: None, last_err_time: None } } }
+ /// Wei locked until a time.
+ #[derive(De)] pub struct LockedWei { #[serde(rename = "t", alias = "locked_until")] pub t: Time, #[serde(rename = "w", alias = "wei")] pub w: Wei }
+ /// Newest value and when it was set.
+--- a/l/src/spot_evm.rs
++++ b/l/src/spot_evm.rs
+@@ -308,16 +308,15 @@
+     pub meta: SpotMeta,
+     pub user_states: exch::SeqMap<User, book::SpotUserState>,
+     #[serde(default)]
+-    pub daily_exchange_scaled_and_raw_vlms: book::DailyScaledVlms,
++    pub daily_exchange_scaled_and_raw_vlms: L1Map<exch::Date, book::AddCrossScaledVlm>,
+     pub token_to_genesis: L1Map<Token, exch::TokenGenesis>,
+     pub token_to_max_supply: L1Map<Token, Wei>,
+     pub token_fees_collected: L1Map<Token, Wei>,
+-    #[serde(default)]
+     pub native_token: Option<Token>,
+     pub spot_dusting_opted_out_users: BTreeSet<User>,
+     pub evm_transfer_escrows: L1Map<User, L1Map<Token, Wei>>,
+     #[serde(default)]
+-    pub eec: EvmEscrowCounter,
++    pub eec: exch::BucketCounter,
+     #[serde(default)]
+     pub eebl: Option<votes::EvmEscrowLimits>,
+     pub token_to_pending_evm_contract: L1Map<Token, small::EvmContract>,
+--- a/l/src/trackers.rs
++++ b/l/src/trackers.rs
+@@ -197,7 +197,7 @@
+     pub non_circulating_users: BTreeSet<User>,
+     pub deployer_trading_fee_share: records::Decibps,
+     #[serde(default)]
+-    pub frozen_users: BTreeSet<User>,
++    pub frozen_users: Option<BTreeSet<User>>,
+     #[serde(default)]
+     pub annotation: Option<exch::Annotation>,
+ }

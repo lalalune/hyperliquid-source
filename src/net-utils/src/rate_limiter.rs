@@ -5,7 +5,7 @@ use node115_base::bucket_guard::BucketGuard;
 use node115_base::time::NaiveDateTime;
 use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
-use std::net::{IpAddr, Ipv4Addr};
+use std::net::IpAddr;
 use std::time::{Duration, Instant};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -87,19 +87,6 @@ impl<K: Hash + Eq + Copy, C: LimitSource, O> RateBuckets<K, C, O> {
         source: Option<C>,
         observer: Option<O>,
     ) -> Self {
-        // A non-finite or non-positive alert threshold silently disables
-        // the alert (`amount > limit * NaN` is always false) or fires it
-        // on every charge (negative threshold); fall back to the default
-        // multiplier instead of trusting the configured value blindly.
-        let alert = alert.map(|mut config| {
-            if !config.bucket_limit_mult_threshold.is_finite()
-                || config.bucket_limit_mult_threshold <= 0.0
-            {
-                config.bucket_limit_mult_threshold =
-                    AlertConfig::default().bucket_limit_mult_threshold;
-            }
-            config
-        });
         // The constructor caps the interval before converting to milliseconds.
         let bucket_millis = seconds.get().min(0x2a300) * 1_000;
         Self {
@@ -207,117 +194,6 @@ impl<K: Hash + Eq + Copy, C: LimitSource, O: ExcessObserver<K>> RateBuckets<K, C
     }
 }
 
-/// Per-IP bucket key for the facade: the canonical form
-/// `IpAddr::to_canonical` gives for an IPv4-mapped address, plus the
-/// IPv6 spellings that embed the same IPv4 client, folded in the same
-/// order and with the same exclusions as `canonical_rate_limit_ip` in
-/// info-api's router so the two limiters agree. A client reaching the
-/// limiter through a translator or tunnel and directly over IPv4 would
-/// otherwise hold two buckets and twice the budget by alternating
-/// spellings. Other IPv6 clients keep their own bucket.
-pub(crate) fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
-    let ip = ip.to_canonical();
-    if let IpAddr::V6(v6) = ip {
-        let segments = v6.segments();
-        // The well-known NAT64 prefix (`64:ff9b::/96`, RFC 6052) and the
-        // IPv4-translated prefix (`::ffff:0:0/96`, RFC 2765 SIIT) embed
-        // the same IPv4 client in the last 32 bits.
-        if segments[..6] == [0x64, 0xff9b, 0, 0, 0, 0]
-            || segments[..6] == [0x64, 0xff9b, 1, 0, 0, 0]
-            || segments[..6] == [0, 0, 0, 0, 0xffff, 0]
-        {
-            return IpAddr::V4(Ipv4Addr::new(
-                (segments[6] >> 8) as u8,
-                segments[6] as u8,
-                (segments[7] >> 8) as u8,
-                segments[7] as u8,
-            ));
-        }
-
-        // The local-use NAT64 prefix (`64:ff9b:1::/48`, RFC 8215) embeds
-        // the IPv4 client split around the zero "u" octet (RFC 6052):
-        // octets 1-2 in bits 48..64, 3 in bits 72..80, 4 in bits 80..88.
-        // A non-zero "u" octet is not an embedded address.
-        if segments[..3] == [0x64, 0xff9b, 1]
-            && segments[4] >> 8 == 0
-            && (segments[5] & 0xff) == 0
-            && segments[6] == 0
-            && segments[7] == 0
-        {
-            return IpAddr::V4(Ipv4Addr::new(
-                (segments[3] >> 8) as u8,
-                segments[3] as u8,
-                segments[4] as u8,
-                (segments[5] >> 8) as u8,
-            ));
-        }
-
-        // A 6to4 address (`2002::/16`, RFC 3056) embeds the site's IPv4
-        // address in bits 16..48.
-        if segments[0] == 0x2002 {
-            return IpAddr::V4(Ipv4Addr::new(
-                (segments[1] >> 8) as u8,
-                segments[1] as u8,
-                (segments[2] >> 8) as u8,
-                segments[2] as u8,
-            ));
-        }
-
-        // A Teredo address (`2001:0000::/32`, RFC 4380) carries the
-        // client's external IPv4 address in the last 32 bits, XORed with
-        // all ones.
-        if segments[0] == 0x2001 && segments[1] == 0 {
-            return IpAddr::V4(Ipv4Addr::new(
-                !(segments[6] >> 8) as u8,
-                !segments[6] as u8,
-                !(segments[7] >> 8) as u8,
-                !segments[7] as u8,
-            ));
-        }
-
-        // An ISATAP interface identifier (`0000:5efe:a.b.c.d`, or
-        // `0200:5efe:a.b.c.d` for a public IPv4 address, RFC 5214) embeds
-        // the client's IPv4 address in the last 32 bits under any prefix.
-        // Checked after 6to4 and Teredo, as in the router.
-        if (segments[4] == 0 || segments[4] == 0x0200) && segments[5] == 0x5efe {
-            return IpAddr::V4(Ipv4Addr::new(
-                (segments[6] >> 8) as u8,
-                segments[6] as u8,
-                (segments[7] >> 8) as u8,
-                segments[7] as u8,
-            ));
-        }
-
-        // A 6over4 address (`fe80::a.b.c.d`, RFC 2529) embeds the client's
-        // IPv4 address in the low 32 bits of the link-local interface
-        // identifier. `fe80::` and `fe80::1` embed no IPv4 client.
-        if segments[0] == 0xfe80
-            && segments[1..6] == [0; 5]
-            && !(segments[6] == 0 && segments[7] <= 1)
-        {
-            return IpAddr::V4(Ipv4Addr::new(
-                (segments[6] >> 8) as u8,
-                segments[6] as u8,
-                (segments[7] >> 8) as u8,
-                segments[7] as u8,
-            ));
-        }
-
-        // The deprecated IPv4-compatible spelling (`::a.b.c.d`) names the
-        // same client. `::` and `::1` are not the IPv4 unspecified or
-        // loopback addresses and keep their own buckets.
-        if segments[..6] == [0; 6] && !(segments[6] == 0 && segments[7] <= 1) {
-            return IpAddr::V4(Ipv4Addr::new(
-                (segments[6] >> 8) as u8,
-                segments[6] as u8,
-                (segments[7] >> 8) as u8,
-                segments[7] as u8,
-            ));
-        }
-    }
-    ip
-}
-
 /// Compatibility facade with an Instant-based reset and a global byte budget.
 /// The additional global gate is specific to this Rust interface.
 #[derive(Debug)]
@@ -377,15 +253,6 @@ impl RateLimiter {
     }
 
     pub fn check_and_charge(&mut self, ip: IpAddr, bytes: u64, now: Instant) -> RateLimitDecision {
-        // An IPv4-mapped IPv6 address (`::ffff:203.0.113.7`, as a
-        // dual-stack socket or a proxy header spells it) is the same
-        // client as the plain IPv4 form, so keying the per-IP bucket
-        // on the raw `IpAddr` gives that client two buckets and twice
-        // the budget by alternating spellings — the split
-        // `canonical_rate_limit_ip` in info-api's router already
-        // closes for its limiter. Canonicalize the facade key the
-        // same way; plain IPv6 clients keep their own bucket.
-        let ip = canonical_rate_limit_ip(ip);
         self.maybe_reset(now);
         let next_global = self
             .global_bytes
@@ -413,16 +280,11 @@ impl RateLimiter {
     }
 
     pub fn ip_bytes(&self, ip: IpAddr) -> u64 {
-        self.buckets
-            .usage(&canonical_rate_limit_ip(ip))
-            .map_or(0, |row| row.amount)
+        self.buckets.usage(&ip).map_or(0, |row| row.amount)
     }
 
     pub fn ip_rejected_bytes(&self, ip: IpAddr) -> u64 {
-        self.ip_rejected_bytes
-            .get(&canonical_rate_limit_ip(ip))
-            .copied()
-            .unwrap_or(0)
+        self.ip_rejected_bytes.get(&ip).copied().unwrap_or(0)
     }
 
     pub fn global_bytes(&self) -> u64 {
@@ -499,56 +361,11 @@ mod tests {
         assert_eq!(limiter.ip_bytes(ip2), 0);
         assert_eq!(limiter.ip_rejected_bytes(ip2), 1);
     }
-
-    #[test]
-    fn local_nat64_slash96_suffix_and_isatap_match_rfc6052() {
-        let a_nat64: IpAddr = "64:ff9b:1::203.0.113.7".parse().unwrap();
-        let a_plain: IpAddr = "203.0.113.7".parse().unwrap();
-        let b_nat64: IpAddr = "64:ff9b:1::198.51.100.1".parse().unwrap();
-        let b_plain: IpAddr = "198.51.100.1".parse().unwrap();
-        assert_eq!(canonical_rate_limit_ip(a_nat64), a_plain);
-        assert_eq!(canonical_rate_limit_ip(b_nat64), b_plain);
-
-        let non_zero_suffix: IpAddr = "64:ff9b:1:cb00:71:700::1".parse().unwrap();
-        assert_eq!(canonical_rate_limit_ip(non_zero_suffix), non_zero_suffix);
-
-        let isatap: IpAddr = "64:ff9b:1::5efe:203.0.113.7".parse().unwrap();
-        assert_eq!(canonical_rate_limit_ip(isatap), a_plain);
-
-        let valid_slash48: IpAddr = "64:ff9b:1:cb00:71:700::".parse().unwrap();
-        assert_eq!(canonical_rate_limit_ip(valid_slash48), a_plain);
-    }
 }
 
 #[cfg(test)]
 mod alert_threshold_tests {
     use super::*;
-
-    fn buckets(threshold: f64) -> RateBuckets<IpAddr> {
-        RateBuckets::new(
-            String::new(),
-            std::num::NonZeroU64::new(60).unwrap(),
-            |_| false,
-            Some(AlertConfig {
-                bucket_limit_mult_threshold: threshold,
-            }),
-            None,
-            None,
-        )
-    }
-
-    #[test]
-    fn non_finite_or_negative_alert_threshold_falls_back_to_default() {
-        let ip: IpAddr = "203.0.113.7".parse().unwrap();
-        // NaN must not disable the alert: 25 > 10 * 2.0 (the default).
-        let mut nan = buckets(f64::NAN);
-        nan.exceeds(ip, 25, 10, 1_700_000_000_000);
-        assert_eq!(nan.alert_limit(&ip), Some(10));
-        // A negative threshold must not alert on a trivial charge.
-        let mut negative = buckets(-1.0);
-        negative.exceeds(ip, 1, 10, 1_700_000_000_000);
-        assert_eq!(negative.alert_limit(&ip), None);
-    }
 
     #[test]
     fn alert_and_multiplier_limits_take_the_latest_crossing_limit() {
