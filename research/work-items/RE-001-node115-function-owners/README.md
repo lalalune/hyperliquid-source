@@ -391,6 +391,11 @@ begin with the new one.
   moved-windows.tsv). abci_moves.py re-scans calls, jumps, rip-relative loads and RELATIVE addends for every start; output in
   abci-lead-moves.log. Not moved: 0x293c640 (copy-registration shard; its caller 0x2927020 is an assets copy) and 0x4daa060
   (called only from fees 0x56795d0, but RE-009-abci-map-value-writers pins it as abci).
+- Run 14 of the same review moved three more windows (1,719 B) to action-wire: the HeightTxIndex struct serializers 0x2756230,
+  0x3bef260 and 0x4d76070. Each is called once, from the action-wire DelayedAction JSON writer (0x2755630, 0x3beee80, 0x4d75560)
+  whose id field has that type. Not moved: the Hyperliquidity ensure_orders gate copies 0x5185200 and 0x5185480 (only caller is
+  the fees daily_fee_sweep pair, but the code is an Exchange-level Hyperliquidity step with a hyperliquidity_ensure_orders
+  profiling guard; l1-shared owns l1/src/hyperliquidity.rs; owner not proved).
 - node-runtime-lead review (issue 3927, 2026-12-18) applied the drop-glue convention to node-runtime: 123 windows (49,294 B) that
   this table proves to be drop glue (31 `drop-slot`, 92 `copy` of a drop slot or a `rust-core` drop window) keep component
   node-runtime and gain `dependency: rust-core`. Rows of `moved-windows.tsv`; see
