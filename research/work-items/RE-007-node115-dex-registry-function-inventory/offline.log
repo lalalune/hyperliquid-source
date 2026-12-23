@@ -1,69 +1,67 @@
-$ python3 verify.py --write   (main fc455d12b6)
-callers (other components)           261    797106
+$ python3 verify.py --write   (main 2c8072f821)
+callers (other components)           253    784434
 dependency                            16     22482
 registered:abci                        2       654
-registered:action-dispatch             1       314
 registered:action-dispatch/dependency     2       260
 registered:action-wire                64     60398
 registered:action-wire/dependency      3      6566
-registered:assets                     12      9776
-registered:dex-registry              574    686545
-registered:dex-registry/dependency   132     72051
+registered:assets                     13      9921
+registered:consensus/dependency        1       721
+registered:dex-registry              581    694828
+registered:dex-registry/dependency   134     72871
 registered:exchange                   36     31931
 registered:exchange/dependency        12      9147
 registered:foundation                 11     31111
-registered:foundation/dependency      62     48714
+registered:foundation/dependency      63     49101
 registered:info-api                   16      8559
 registered:info-api/dependency         3      1309
 registered:l1-shared                   1        66
-registered:orderbook                  17     13723
+registered:orderbook                  23     25287
 registered:orderbook/dependency        6      5322
 registered:risk                        3      1964
 registered:risk/dependency             4      2253
 registered:vaults                      1      2468
-registry                               5     35148
-registered_first_party 574
-open_registry 5
+registry                               4     34671
+registered_first_party 581
+open_registry 4
 undecided 0
-total_function_windows [579, 579]
+total_function_windows [585, 585]
 0x1c31270  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
 0x1e14ba0   8281 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
-0x23e6390    477 registry   copy of registered window 0x38cca40 (masked bytes, registry names and lea str bytes equal)
 0x3c48b40   1746 registry   scope-split reviewed: deploy checks: field name deployer; messages on deployer trading fee
 0x4ae7bd0  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
 wrote inventory.json
 $ python3 verify.py
-callers (other components)           261    797106
+callers (other components)           253    784434
 dependency                            16     22482
 registered:abci                        2       654
-registered:action-dispatch             1       314
 registered:action-dispatch/dependency     2       260
 registered:action-wire                64     60398
 registered:action-wire/dependency      3      6566
-registered:assets                     12      9776
-registered:dex-registry              574    686545
-registered:dex-registry/dependency   132     72051
+registered:assets                     13      9921
+registered:consensus/dependency        1       721
+registered:dex-registry              581    694828
+registered:dex-registry/dependency   134     72871
 registered:exchange                   36     31931
 registered:exchange/dependency        12      9147
 registered:foundation                 11     31111
-registered:foundation/dependency      62     48714
+registered:foundation/dependency      63     49101
 registered:info-api                   16      8559
 registered:info-api/dependency         3      1309
 registered:l1-shared                   1        66
-registered:orderbook                  17     13723
+registered:orderbook                  23     25287
 registered:orderbook/dependency        6      5322
 registered:risk                        3      1964
 registered:risk/dependency             4      2253
 registered:vaults                      1      2468
-registry                               5     35148
-registered_first_party 574
-open_registry 5
+registry                               4     34671
+registered_first_party 581
+open_registry 4
 undecided 0
-total_function_windows [579, 579]
+total_function_windows [585, 585]
 0x1c31270  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
 0x1e14ba0   8281 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
-0x23e6390    477 registry   copy of registered window 0x38cca40 (masked bytes, registry names and lea str bytes equal)
 0x3c48b40   1746 registry   scope-split reviewed: deploy checks: field name deployer; messages on deployer trading fee
 0x4ae7bd0  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
-pinned rows 1244, live rows 1244, decisions changed since pinning 0
+pinned rows 1252, live rows 1252, decisions changed since pinning 0
 PASS: inventory.json reproduces
