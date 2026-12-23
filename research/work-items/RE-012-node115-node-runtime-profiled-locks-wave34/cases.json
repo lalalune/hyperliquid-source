@@ -33,17 +33,30 @@
   "drop_in_placeINtNtB4_6option6Opt": "0x4f35b00",
   "drop_in_placeNCNvNtCsXavaX3qgv3_": "0x4f34390"
  },
- "case": {
-  "address": "0x4fcac10",
-  "end": "0x4fcb113",
-  "symbol": "lock10enter_into.*counted",
-  "component": "node-runtime",
-  "label": "profiled RwLock compute_write with call counter, rayon install job (scope closure body)"
- },
  "stand_ins": {
   "7counted7install": "rayon in_worker entry 0x59ec200 (job closure by pointer)",
   "7sampler6finish": "call counter 0x4770c90 (GOT 0x64eb1a8)",
   "drop_in_placeINtNtB4_6option6Opt": "drop of Option<Out> 0x4f35b00",
-  "drop_in_placeNCNvNtCsXavaX3qgv3_": "drop of the Job closure 0x4f34390"
- }
+  "drop_in_placeNCNvNtCsXavaX3qgv3_": "drop of the Job closure 0x4f34390",
+  "l1map10large_next": "out-of-line btree Iter::next instance 0x5135060 (L1Map crate)"
+ },
+ "cases": [
+  {
+   "address": "0x4fcac10",
+   "end": "0x4fcb113",
+   "symbol": "lock10enter_into.*counted",
+   "component": "node-runtime",
+   "label": "profiled RwLock compute_write with call counter, rayon install job (scope closure body)"
+  },
+  {
+   "address": "0x4fc4e60",
+   "end": "0x4fc577f",
+   "symbol": "^_RNCNvNtCs[A-Za-z0-9]+_14profiled_locks7l1reads9r_4fc4e60",
+   "component": "node-runtime",
+   "label": "profiled RwLock read: L1Map<[u8; 20]-sized key, u32> value search (iter().any) in a scope closure",
+   "bindings": {
+    "l1map10large_next": "0x5135060"
+   }
+  }
+ ]
 }
