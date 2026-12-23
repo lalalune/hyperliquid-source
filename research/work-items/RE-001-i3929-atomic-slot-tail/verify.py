@@ -164,8 +164,23 @@ for file in (archive, evidence):
 if str(shard) not in db["shards"]:
     db["shards"].append(str(shard))
 files[index] = encode(db)
+
+def unlinked(w):
+    # A later packet may own a window with a fully linked body. It keeps this row.
+    prior = w.get("prior_candidate")
+    if prior is None:
+        return w
+    check(w["relocations"] is None
+          and w["source"]["body_sha256"] == w["target_body_sha256"] == prior["target_body_sha256"]
+          and all(w[k] == prior[k] for k in ("id", "start", "end")), "superseding row")
+    return prior
+
 for file, data in files.items():
     if emit:
         file.write_bytes(data)
+    elif file == shard:
+        live = json.loads(file.read_bytes())
+        live["windows"] = [unlinked(w) for w in live["windows"]]
+        check(live == json.loads(data), file)
     else:
         check(file.read_bytes() == data, file)
