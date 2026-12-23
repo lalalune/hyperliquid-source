@@ -5,30 +5,37 @@ Read as data, never executed.
 
 ## Claim
 
-The published Rust 1.95.0 `libstd`, `libcore` and `liballoc` rlibs hold 511 `.data.rel.ro` input sections. 923 target
-addresses hold a byte-equal copy of one of them with every pointer accepted. 21 of those are ambiguous (two rlib
-sections that name different symbols fit) and get no credit. 772 are already registered, all with the same extent,
-which independently confirms those windows (671 `node115-lib-deplocation-*`, 63 `node115-core-dyn-debug-vtable-*`,
-19 foundation locations, 16 storage relro, 3 others). The remaining 130 objects, 3,832 B, are registered as data windows
-in `research/data-windows/dep-sysroot-data-sections.json`: 120 from libstd (`rust-std`), 10 from libcore (`rust-core`).
+The published Rust 1.95.0 `libstd`, `libcore` and `liballoc` rlibs and the eight crates precompiled into the std
+distribution (`addr2line`, `gimli`, `hashbrown`, `memchr`, `miniz_oxide`, `object`, `rustc-demangle`, `std_detect`)
+hold 688 `.data.rel.ro` input sections. 1,051 target addresses hold a byte-equal copy of one of them with every pointer
+accepted. 21 of those are ambiguous (two rlib sections that name different symbols fit) and get no credit. 808 are
+already registered, all with the same extent, which independently confirms those windows (703
+`node115-lib-deplocation-*`, 63 `node115-core-dyn-debug-vtable-*`, 20 storage relro, 19 foundation locations,
+3 others). The remaining 222 objects, 6,128 B, are registered as data windows in
+`research/data-windows/dep-sysroot-data-sections.json`: 212 `rust-std` (libstd 120, rustc-demangle 50, miniz_oxide 36,
+gimli 3, addr2line 2, hashbrown 1; crates built into the std distribution carry the `rust-std` tag, as their registered
+code windows do) and 10 `rust-core`.
 
-What they are: 66 are 24-byte objects with one pointer into `.rodata`, std `io::const_error!` `SimpleMessage`s
+What they are (libstd and libcore part): 66 are 24-byte objects with one pointer into `.rodata`, std `io::const_error!` `SimpleMessage`s
 ("failed to write whole buffer", ...) and `Location`s of crates built into libstd (`/rust/deps/addr2line-0.25.1`,
 `gimli-0.32.3`); 47 are 32-byte one-method vtables (`bool`, `io::ErrorKind`, `TryFromIntError`, `c_void`, `&T` Debug
 and Display); the rest are `Adapter<T>` fmt::Write vtables for `Cursor<&mut [u8]>`, `Vec<u8>`, `StdoutLock`,
 `StderrLock` and the raw stderr, core `DisplayBuffer` fmt::Write vtables, `Once` closure vtables and panic payload vtables.
+The other 92 come from the precompiled std dependencies: 81 `Location`s naming `/rust/deps/rustc-demangle-0.1.27`
+(39), `miniz_oxide-0.8.9` (36), `gimli-0.32.3` (3), `addr2line-0.25.1` (2) and `hashbrown-0.16.1` (1), and 11 one-method
+vtables in rustc-demangle (`ParseIntError` and `IntErrorKind` Debug, `&u8` Debug).
 
 ## Method
 
-- `--extract LIBDIR` reads the three rlibs (digests in [sections.json](sections.json)) and writes every `.data.rel.ro`
+- `--extract LIBDIR` reads the eleven rlibs (digests in [sections.json](sections.json)) and writes every `.data.rel.ro`
   section with its relocations, the first 256 bytes each relocation points at in the rlib, and the body and
   relocation offsets of every rlib function a section points at. [sections.bin](sections.bin) holds the section bytes.
 - `--write` (and the check run without flags) compares against the target: same length; dynamic relocations exactly at
   the section relocation offsets, all `R_X86_64_RELATIVE`; every byte equal, including the zero pointer words. Each
   pointer must be accepted, recorded per slot in [records.json](records.json):
-  - sym (96 slots): the addend starts a registered window whose label names the relocation symbol;
+  - sym (107 slots): the addend starts a registered window whose label names the relocation symbol;
   - body (3 slots): the addend holds the rlib function body outside its relocation fields, at least 32 unmasked bytes;
-  - bytes (66 slots): a pointer into rlib `.rodata`/`.data` whose target bytes equal the rlib bytes (at least 16).
+  - bytes (147 slots): a pointer into rlib `.rodata`/`.data` whose target bytes equal the rlib bytes (at least 16).
 - A first run that accepted short bodies matched one 32-byte vtable to five different `&T as Debug` sections (9-byte
   forwarders); the 32-byte floor and the ambiguity rule remove that. The log lists the 21 ambiguous addresses.
 
@@ -40,7 +47,7 @@ and Display); the rest are `Adapter<T>` fmt::Write vtables for `Cursor<&mut [u8]
 - Component: the component of the registered function whose RIP-relative LEA loads the object, `foundation` when users
   span components or none is registered. A default, not evidence.
 - The check run rereads the registry; a later registration that covers one of these objects changes the output.
-- Unknown: the 189 rlib sections (of 511; 322 have an accepted copy) with no accepted target copy (unused by the node, or pointers to unregistered code).
+- Unknown: the 256 rlib sections (of 688; 432 have an accepted copy) with no accepted target copy (unused by the node, or pointers to unregistered code).
 
 ## Reproduce
 

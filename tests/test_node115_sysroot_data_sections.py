@@ -31,7 +31,7 @@ class SysrootDataSections115(unittest.TestCase):
 
     def test_summary(self):
         s = self.rec["summary"]
-        self.assertEqual((s["new_windows"], s["new_bytes"]), (130, 3832))
+        self.assertEqual((s["new_windows"], s["new_bytes"]), (222, 6128))
         self.assertEqual(s["already_registered"], s["already_registered_same_extent"])
 
     def test_sections_digest(self):

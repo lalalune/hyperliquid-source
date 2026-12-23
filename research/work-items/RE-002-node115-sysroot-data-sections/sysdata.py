@@ -1,8 +1,10 @@
-"""Match the .data.rel.ro sections of the published Rust 1.95.0 libstd, libcore and liballoc rlibs to node #115.
+"""Match the .data.rel.ro sections of the published Rust 1.95.0 libstd, libcore and liballoc rlibs, and of the crates
+precompiled into the std distribution (addr2line, gimli, hashbrown, memchr, miniz_oxide, object, rustc-demangle,
+std_detect), to node #115.
 
 Static analysis only: the captured binary is read as data and never run.
 
-  sysdata.py --extract LIBDIR   read the three rlibs in LIBDIR, write sections.json and sections.bin
+  sysdata.py --extract LIBDIR   read the eleven rlibs in LIBDIR, write sections.json and sections.bin
   sysdata.py --write            match the committed sections against #115, write records.json, the shard and offline.log
   sysdata.py                    the same, checking that the committed outputs reproduce
 
@@ -23,7 +25,9 @@ REL = HERE.relative_to(ROOT).as_posix()
 NODE = ROOT / "artifacts/node/115/hl-node"
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 SHARD = "research/data-windows/dep-sysroot-data-sections.json"
-LIBS = (("std", "rust-std"), ("core", "rust-core"), ("alloc", "rust-alloc"))
+LIBS = (("std", "rust-std"), ("core", "rust-core"), ("alloc", "rust-alloc"),
+        ("addr2line", "rust-std"), ("gimli", "rust-std"), ("hashbrown", "rust-std"), ("memchr", "rust-std"),
+        ("miniz_oxide", "rust-std"), ("object", "rust-std"), ("rustc_demangle", "rust-std"), ("std_detect", "rust-std"))
 NL = chr(10)
 
 
