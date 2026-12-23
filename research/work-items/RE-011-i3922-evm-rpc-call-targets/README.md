@@ -49,8 +49,20 @@ only caller of a target, move a target by one byte, drop one GOT slot) are each 
 Observation: closing the call destinations of evm-rpc needs windows for those 30 targets (or a recorded reason why
 each is outside the scope of the component) and real matches for the three not-equal registered targets.
 Inference: most of them are dependency code (serde_json, jsonrpsee, std, alloc, http, tokio, keccak-asm) that
-should be registered with a `dependency` tag under the component that owns it, not counted as evm-rpc. Unknown:
-the owners of `0x26e6df0`, `0x1720370`, `0x171fb30` and `0x16bffa0` (no RE-001 owner).
+should be registered with a `dependency` tag under the component that owns it, not counted as evm-rpc.
+
+Four unregistered targets have no RE-001 owner. [leads.py](leads.py) prints the Locations and strings each one
+references (output in [offline.log](offline.log)); the owners below are leads, not proofs:
+
+- `0x26e6df0` (11,831 B; callers `0x1f66f60` eth_getLogs ParamsObject reader and `0x1d6bdb0` StreamDeserializer of
+  Filter): the strings `fromBlock`, `toBlock`, `address`, `topics`, `cannot specify both blockHash and
+  fromBlock/toBlock` and Locations `alloy-rpc-types-eth/src/filter.rs:1072:21` and serde_json `de.rs`/`read.rs`.
+  Lead: the serde_json deserializer of `alloy_rpc_types_eth::Filter` (dependency code).
+- `0x1720370` (4,625 B) and `0x171fb30` (2,097 B), reached only through `.got`: Locations in `alloy-rlp/src/encode.rs`
+  and `alloy-consensus/src/block/mod.rs` and `block/header.rs` (`0x1720370`); none in `0x171fb30`. Lead: alloy-consensus block or
+  header RLP code. Unknown: the concrete type.
+- `0x16bffa0` (1,526 B), reached only through `.got`: the string `Response is too big` and no Location. Lead:
+  jsonrpsee `MethodResponse` building code, next to the registered evm-rpc helper `0x16bff00`.
 
 ## Reproduce
 
