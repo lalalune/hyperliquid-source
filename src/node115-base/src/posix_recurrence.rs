@@ -328,11 +328,14 @@ fn skip_abbreviation(input: &mut &[u8]) -> Option<()> {
         *input = rest;
         name
     };
-    ((3..=7).contains(&name.len())
+    valid_abbreviation(name).then_some(())
+}
+
+fn valid_abbreviation(name: &[u8]) -> bool {
+    (3..=7).contains(&name.len())
         && name
             .iter()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-')))
-    .then_some(())
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-'))
 }
 
 impl PosixOffset {
@@ -473,5 +476,55 @@ impl<'a> TzifBlock<'a> {
             None => Ok(None),
             Some(bytes) => PosixOffset::from_tzif_footer(bytes, self.version == b'3'),
         }
+    }
+}
+
+/// Decoded TZif type. The name can refer to a suffix of another designation.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct TzifType<'a> {
+    pub offset: i32,
+    pub daylight: bool,
+    pub name: Option<&'a [u8]>,
+}
+
+impl<'a> TzifBlock<'a> {
+    /// Validate the complete type and indicator tables independently of
+    /// transition ordering, leap corrections and the trailing rule.
+    pub fn local_types(&self) -> Option<Vec<TzifType<'a>>> {
+        let count = self.types.len() / 6;
+        if count == 0
+            || self.types.len() % 6 != 0
+            || [self.standard, self.universal]
+                .iter()
+                .any(|v| !v.is_empty() && v.len() != count)
+        {
+            return None;
+        }
+        self.types
+            .chunks_exact(6)
+            .enumerate()
+            .map(|(i, row)| {
+                let offset = i32::from_be_bytes(row[..4].try_into().ok()?);
+                if offset == i32::MIN || row[4] > 1 {
+                    return None;
+                }
+                // Missing indicators default to zero. Only this exact pair fails.
+                if self.standard.get(i).copied().unwrap_or(0) == 0
+                    && self.universal.get(i) == Some(&1)
+                {
+                    return None;
+                }
+                let tail = self.names.get(usize::from(row[5])..)?;
+                let bytes = tail.split_at(tail.iter().position(|&b| b == 0)?).0;
+                if !bytes.is_empty() && !valid_abbreviation(bytes) {
+                    return None;
+                }
+                Some(TzifType {
+                    offset,
+                    daylight: row[4] == 1,
+                    name: (!bytes.is_empty()).then_some(bytes),
+                })
+            })
+            .collect()
     }
 }
