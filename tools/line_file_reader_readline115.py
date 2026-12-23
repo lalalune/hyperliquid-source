@@ -164,6 +164,12 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 ARTIFACT_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
 PACKET = Path(__file__).resolve().parents[1] / "research" / "work-items" / \
@@ -224,22 +230,27 @@ class IOStatus:
 
     @classmethod
     def ok(cls):
+        _require_fields('CODE_OK')
         return cls(CODE_OK)
 
     @classmethod
     def io_error(cls, message):
+        _require_fields('CODE_IO_ERROR')
         return cls(CODE_IO_ERROR, 0, message)
 
     def is_ok(self):
+        _require_fields('CODE_OK', '_field')
         return _field(self, "code") == CODE_OK
 
     def summary(self):
+        _require_fields('_field')
         return {"code": _field(self, "code"),
                 "subcode": _field(self, "subcode"),
                 "state": 1 if _field(self, "message") is not None else 0,
                 "message": self.message}
 
     def __eq__(self, other):
+        _require_fields('IOStatus')
         return isinstance(other, IOStatus) and \
             self.summary() == other.summary()
 
@@ -270,6 +281,7 @@ class FakeSequentialFile:
     def read(self, n):
         """SequentialFileReader::Read (oracle): returns
         (IOStatus, bytes)."""
+        _require_fields('IOStatus', '_field')
         for field in ("data", "offset", "script", "reads", "calls"):
             _field(self, field)
         self.calls.append({"op": "read", "n": n})
@@ -292,6 +304,7 @@ class RealSequentialFile:
     """A SequentialFile backed by a real file on disk (for --live)."""
 
     def __init__(self, path, script=None):
+        _require_fields('Path')
         self.path = Path(path)
         self.fh = open(self.path, "rb")
         self.script = script or {}
@@ -299,6 +312,7 @@ class RealSequentialFile:
         self.calls = []
 
     def read(self, n):
+        _require_fields('IOStatus')
         self.calls.append({"op": "read", "n": n})
         idx = self.reads
         self.reads += 1
@@ -321,6 +335,7 @@ class LineFileReader:
     embedded SequentialFileReader is the file oracle."""
 
     def __init__(self, seq_file):
+        _require_fields('IOStatus')
         self.seq_file = seq_file
         self.buf = b""          # buf_ contents (<= 8192 bytes)
         self.buf_begin = 0      # buf_begin_ index
@@ -334,6 +349,7 @@ class LineFileReader:
     def _append(self, out, chunk):
         """std::string::_M_append with the length guard (steps 4/5):
         throws LengthError when out + chunk would exceed max_size."""
+        _require_fields('LengthError', 'MAX_SIZE', '_field')
         value = _field(out, "value")
         if len(chunk) > MAX_SIZE - len(value):
             raise LengthError("basic_string::append")
@@ -345,6 +361,7 @@ class LineFileReader:
         (distinguish with get_status(), exactly as Parse does)."""
         # Every field the loop reads must be present before
         # out is cleared or the trace moves.
+        _require_fields('BUF_SIZE', '_field')
         for field in ("io_status", "trace", "buf", "buf_begin",
                       "buf_end", "at_eof", "seq_file",
                       "line_number", "iostats_bytes_read"):
@@ -427,14 +444,17 @@ class LineFileReader:
     def get_status(self):
         """GetStatus(): the reader's io_status_ (Parse reads it
         after the loop to tell EOF from an I/O error)."""
+        _require_fields('_field')
         return _field(self, "io_status")
 
     def get_line_number(self):
+        _require_fields('_field')
         return _field(self, "line_number")
 
 
 def make_reader(inputs):
     """Build a LineFileReader from a case inputs dict."""
+    _require_fields('CODE_IO_ERROR', 'FakeSequentialFile', 'IOStatus', 'LineFileReader')
     script = {}
     if inputs.get("fail_at_read") is not None:
         script["fail_at_read"] = inputs["fail_at_read"]
@@ -450,6 +470,7 @@ def run_case(inputs):
     """Run one case: loop ReadLine until it returns False (capped),
     reusing one out holder exactly as Parse does. Returns the
     expected-output dict."""
+    _require_fields('IO_TOTAL', 'OutStr', 'make_reader')
     reader = make_reader(inputs)
     out = OutStr(bytes.fromhex(inputs.get("initial_out", "")))
     calls = []
@@ -490,6 +511,7 @@ def _rand_lines(rng, n, max_len=60):
 
 
 def _gen_group(rng, group, n):
+    _require_fields('IO_TOTAL', '_rand_lines', 'run_case')
     rows = []
     for i in range(n):
         case_id = "%s-%03d" % (group, i)
@@ -571,6 +593,7 @@ def _gen_group(rng, group, n):
 
 
 def write_cases():
+    _require_fields('CASES', '_gen_group', 'json', 'random')
     all_rows = []
     for gi, group in enumerate(
             ["gate", "lines", "chunking", "bindings"]):
@@ -587,6 +610,7 @@ def write_cases():
 
 
 def verify_cases():
+    _require_fields('CASES', 'json', 'run_case')
     rows = []
     with open(CASES) as fh:
         header = fh.readline().rstrip("\n").split("\t")
@@ -613,6 +637,7 @@ def live_engine_check():
     """Drive real files through the model in a temp dir; the model
     output must equal the real file bytes split on '\\n' after every
     ReadLine. 9 legs."""
+    _require_fields('IOStatus', 'LineFileReader', 'OutStr', 'Path', 'RealSequentialFile', 'json', 'tempfile')
     report = {"ok": False, "legs": []}
     try:
         # Leg 1: plain file -- lines come back without '\\n', the

@@ -405,5 +405,18 @@ class RespelledFieldTests(unittest.TestCase):
         self.assertTrue(reader.read_line(out))
         self.assertEqual(out.value, b"a")
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('CODE_OK', lambda: m.IOStatus.ok()), ('CODE_IO_ERROR', lambda: m.IOStatus.io_error('x')), ('json', lambda: m.write_cases()), ('CASES', lambda: m.verify_cases())]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
 if __name__ == "__main__":
     unittest.main()
