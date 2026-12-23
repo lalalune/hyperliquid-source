@@ -1,0 +1,56 @@
+# RE-002 #11364 / #3908 · Assets unwind sweep (partial)
+
+- **Target**: Linux x86-64 `hl-node` #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Parsed statically, never executed.
+- **Toolchain**: `rustc 1.95.0 (59807616e 2026-04-14)`, through the build helpers of [unwind-sweep-w1](../RE-002-i11364-unwind-sweep-w1/README.md).
+- **Scope**: node #115 code windows registered to component `assets` without a `dependency` tag that had no equal unwind verdict in any committed ledger (364 at registry a6231c7da0). No byte window and no acceptance gate changes.
+
+## Question
+
+Do the harnesses of the packets that own those windows give the same `.eh_frame` record and LSDA as #115?
+
+## Method
+
+`verify.py` is a copy of [unwind-sweep-storage](../RE-002-i11364-unwind-sweep-storage/README.md) with the component
+filter set to `assets`. It compiles every standalone `.rs` file and Cargo harness of an owning packet, binds a compiled
+function to a #115 window only when its code equals the window outside relocation fields, then compares its FDE (call
+frame program, CIE, personality) and LSDA with `tools/unwind_compare_115.py` rules. Exact-copy windows take the packet of
+the window they copy (label `copy of node115-... (0x...)`).
+
+## Result
+
+(`summary.json`, `results.tsv`; every number below is in `offline.log`)
+
+| Group and verdict | Windows | FDE bytes | LSDA bytes |
+| --- | ---: | ---: | ---: |
+| open.equal (record equal) | 136 | 9,508 | 3,045 |
+| open.padding (equal apart from end-of-object DW_CFA_nop) | 17 | 1,288 | 365 |
+| open.call-site-ranges | 2 | 152 | 76 |
+| open.cfa-and-table | 1 | 76 | 38 |
+| total rows | 156 | 11,024 | 3,524 |
+
+The first --report run in offline.log listed 3 of the 136 equal rows as improved over a worse verdict in another
+ledger. Once this packet results.tsv exists, tools/unwind_registry.py merges the best verdict per window, so the
+second --report sees no prior for them and writes them as open.equal. The rows are the same.
+
+186 standalone files (47 compiled) and 78 Cargo crates were built. The non-equal compiled records are kept in
+`records.jsonl`, so `verify.py` rechecks all rows without a compiler. `tools/unwind_registry.py` imports
+`RE-002-i11364-unwind-sweep-*/results.tsv`, so these verdicts count in the #11364 summary.
+
+## Observations, inferences, unknowns
+
+- Observation: the three non-padding differences are all in RE-004-i3908-b15-token-credit-events (0x2c03090, 0x54f2dd0
+  call-site ranges; 0x54f3000 CFA and table).
+- Inference: padding rows say only where the function sits in its object file; the call frame programs are equal.
+- Unknown: about 208 assets windows stay without a verdict. Their packets build with bespoke replay scripts (thin LTO,
+  codegen units, path remaps) that the generic sweep flags do not reproduce, or their harness did not bind. This is not
+  an identity claim for the module.
+
+## Reproduce
+
+    P=research/work-items/RE-002-i11364-unwind-sweep-assets
+    python3 -B $P/verify.py
+    UNWIND_SWEEP_WORK=/path/to/scratch python3 -B $P/verify.py --rustc-open --cargo-open --jobs 2
+    UNWIND_SWEEP_WORK=/path/to/scratch python3 -B $P/verify.py --report
+    python3 tools/run_tests.py --only tests/test_unwind_sweep_assets_3908_115.py
+
+`verify.py` without options rechecks the 156 rows and 6 negative controls (all rejected) against #115.

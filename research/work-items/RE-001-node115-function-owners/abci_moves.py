@@ -38,6 +38,19 @@ MOVES = {   # window start: (new component, the only caller window)
     **{s: ('action-wire', c) for s, c in zip((0x2756230, 0x3bef260, 0x4d76070), DELAYED)},   # HeightTxIndex (DelayedAction.id)
     0x4daa060: ('fees', 0x56795d0),   # FeeTracker.code_to_referrer L1Map value writer (RE-009-abci-map-value-writers)
 }
+SPOT_CH = (0x22e6790, 0x5aefeb0)   # SpotClearinghouse rmp_serde SerializeStruct, CGU-1 and CGU-2
+MOVES.update({
+    **{s: ('risk', SPOT_CH[0]) for s in (0x2221430, 0x2d56030, 0x2d57b80, 0x233b250, 0x233a1b0, 0x2339e20, 0x233aba0,
+                                       0x233a750, 0x2339870, 0x2339b60, 0x2339f50, 0x2339c80)},
+    **{s: ('risk', SPOT_CH[1]) for s in (0x528bf30, 0x4da94e0, 0x4da9cc0, 0x5b6b9f0, 0x5b6b750, 0x5b6b090, 0x5b68aa0,
+                                       0x5b6bc90, 0x5b69960)},
+    0x2926290: ('assets', SPOT_CH[0]), 0x5a28380: ('assets', SPOT_CH[1]),   # SpotMeta SerializeStruct, field of SpotClearinghouse
+    SPOT_CH[0]: ('risk', 0x2a8b860), SPOT_CH[1]: ('risk', 0x5480950),   # first caller; type rule below (0x5aefeb0 also 0x5481900)
+})
+TYPE_MOVES = {   # window start: (new component, the type whose own SerializeStruct body it is; owner from type-owners.tsv)
+    SPOT_CH[0]: ('risk', 'SpotClearinghouse'), SPOT_CH[1]: ('risk', 'SpotClearinghouse'),
+    0x2926290: ('assets', 'SpotMeta'), 0x5a28380: ('assets', 'SpotMeta'),
+}
 
 
 def references(elf, starts):
@@ -83,19 +96,27 @@ def main():
         return node[k] if k >= 0 and node[k]['start'] <= a < node[k]['end'] else None
 
     refs = references(elf, MOVES)
+    global TYPE_OWNERS
+    TYPE_OWNERS = {r.split('\t')[0]: r.split('\t')[1] for r in (HERE / 'type-owners.tsv').read_text().splitlines()[1:]}
     want, total = {}, 0
     for s, (owner, caller) in sorted(MOVES.items()):
         w, c = window(s), window(caller)
         assert w and w['start'] == s and c and c['start'] == caller, hex(s)
-        assert c['component'] == owner and not c.get('dependency'), (hex(caller), c['component'])
+        planned = (TYPE_MOVES[caller][0], '') if caller in TYPE_MOVES else (c['component'], c.get('dependency', ''))
+        if s in TYPE_MOVES:   # the body is the type's own serializer: owner from type-owners.tsv, label names the type
+            assert TYPE_MOVES[s][0] == owner and TYPE_OWNERS[TYPE_MOVES[s][1]] == 'component:' + owner, hex(s)
+            assert f'{TYPE_MOVES[s][1]} rmp_serde SerializeStruct' in w['label'], (hex(s), w['label'])
+        else:
+            assert planned == (owner, ''), (hex(caller), planned)
         got = refs[s]
-        assert got and all(kind in ('call', 'jmp') and (window(a) or {}).get('start') == caller for a, kind in got), (hex(s), got)
+        callers = {caller, 0x5481900} if s == SPOT_CH[1] else {caller}
+        assert got and all(kind in ('call', 'jmp') and (window(a) or {}).get('start') in callers for a, kind in got), (hex(s), got)
         size = w['end'] - w['start']
         total += size
         want[w['id']] = (w, owner)
-        print(f"{s:#x} {size} {w['id']} refs={len(got)} all {'/'.join(sorted({k for _, k in got}))} from {caller:#x} "
+        print(f"{s:#x} {size} {w['id']} refs={len(got)} all {'/'.join(sorted({k for _, k in got}))} from {'/'.join(f'{x:#x}' for x in sorted(callers))} "
               f"({c['id']}, {c['component']}): '{c['label'][:70]}' was={w['component']}/{w.get('dependency', '')} -> {owner}")
-    print(f'{len(want)} windows {total} bytes; every reference to each start is a call or jump inside its one caller window')
+    print(f'{len(want)} windows {total} bytes; every reference to each start is a call or jump inside its one caller window (0x5aefeb0: its two Exchange writers)')
     if not args.apply:
         return
     todo = {i for i, (w, owner) in want.items() if (w['component'], w.get('dependency', '')) != (owner, '')}
