@@ -1,6 +1,7 @@
 #!/bin/bash
 # build.sh OUT [KEY...]: build existing harnesses at the codegen-unit count that plan.tsv gives
-# for their own package and keep the objects of its library and binaries in OUT/KEY. Nothing is run.
+# for their own package and keep the objects of its library and binaries in OUT/KEY. rustc shortens
+# a long object name at its front, so the crate name may follow a hash. Nothing is run.
 set -eu
 out=$1; shift
 here=$(dirname "$0")
@@ -21,12 +22,12 @@ while IFS=$'\t' read -r key harness units; do
     m=research/work-items/$harness/Cargo.toml
     { read -r package; read -r crates; } < <(names "$m")
     mkdir -p "$out/$key" "$deps"
-    for c in $crates; do rm -f "$deps/$c"-*.o; done
+    find "$deps" -name '*.rcgu.o' -delete
     rm -rf "$CARGO_TARGET_DIR/release/.fingerprint/$package"-*
     cargo +1.95.0 build -q --manifest-path "$m" --locked --offline --release -j4 \
         --config "profile.release.package.\"$package\".codegen-units=$units"
     for c in $crates; do
-        find "$deps" -name "$c-*.rcgu.o" -exec mv -t "$out/$key" {} +
+        find "$deps" \( -name "$c-*.rcgu.o" -o -name "*-*.$c-*.rcgu.o" \) -exec mv -t "$out/$key" {} +
     done
     find "$deps" -name '*.bc' -delete
 done < "$here/plan.tsv"
