@@ -470,7 +470,14 @@ def _exact_json_value(value, active=()):
     # exact dict/list refuses with ValueError instead of
     # recursing until RecursionError; a shared acyclic
     # sub-record still renders in each place it appears.
-    if type(value) in (str, int, bool, type(None)):
+    if type(value) is str:
+        # A lone surrogate is not a Unicode scalar value: with
+        # ensure_ascii it renders as a \udXXX escape that no
+        # strict JSON reader can decode back to text.
+        if any(0xD800 <= ord(char) <= 0xDFFF for char in value):
+            raise ValueError('JSON evidence requires scalar text')
+        return value
+    if type(value) in (int, bool, type(None)):
         return value
     if type(value) is list:
         if id(value) in active:
@@ -484,6 +491,7 @@ def _exact_json_value(value, active=()):
         for key, item in value.items():
             if type(key) is not str:
                 raise ValueError('JSON evidence requires exact text keys')
+            _exact_json_value(key, active + (id(value),))
             _exact_json_value(item, active + (id(value),))
         return value
     raise ValueError('JSON evidence requires exact values')
