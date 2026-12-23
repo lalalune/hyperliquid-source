@@ -275,6 +275,26 @@ def main():
     # 0x607046e..0x6070471: shl %cl,%rax masks shard_bits mod 64 (0x3f).
     check("sum-shard-bits-mod64", ticker_sum([{5: 13}], 64, 5), 13)
 
+
+    # Lone-surrogate name/producer operands refuse with ValueError
+    # naming the operand instead of dying raw in encode() or
+    # returning text that cannot be written as UTF-8.
+    _hdata = histogram_data(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0, 0.0)
+    for _make in (lambda: ticker_line("\ud800", 1),
+                  lambda: ticker_line(123, 1),
+                  lambda: histogram_line("\ud800", _hdata),
+                  lambda: stats_emit("\ud800"),
+                  lambda: stats_emit("ok", file="\ud800"),
+                  lambda: stats_emit(123)):
+        try:
+            _make()
+            check("surrogate-name-refusal", False, True)
+        except ValueError:
+            check("surrogate-name-refusal", True, True)
+    check("surrogate-valid-line", ticker_line("ok", 1), "ok COUNT : 1\n")
+    check("surrogate-valid-emit", stats_emit("body"),
+          "[db/db_impl/db_impl.cc:774] STATISTICS:\n body")
+    check("surrogate-null-producer", stats_emit(None), None)
     print("%d checks, %d failed" % (CHECKS, FAILED))
     return 1 if FAILED else 0
 
