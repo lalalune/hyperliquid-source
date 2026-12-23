@@ -245,6 +245,14 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         # comparisons. Check their full residuals independently of the risk
         # candidates above. An unlisted failure still fails the census.
         other_partials = {
+            # Four 775-byte sweep specializations have the same 51 residuals.
+            **{a: ('orderbook', 775, 676, 56, 51,
+                   '47a7f7864cbacf412f6ef14a3fcb02c145818514c82d30ab6a51512f8293866e')
+               for a in (0x58f9f90, 0x58fa2a0, 0x58fa5b0, 0x58fa8c0)},
+            0x5aed4a0: ('orderbook', 554, 546, 8, 2,
+                        '79e29ad18361a7ea51a94d57f7d7049b0733abbe8738337006570f9e5ba2c24d'),
+            0x4487fa0: ('risk', 525, 468, 52, 7,
+                        'bfb9fa8a4f1bade2811894bed2e29dde3a30bd7dd3b16446af879a75d95375e7'),
             # The asset price lookup differs at the equivalent unsigned
             # comparisons > 9999 and >= 10000 (offsets 103 and 107).
             0x366c160: ('assets', 571, 508, 64, 2,
