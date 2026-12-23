@@ -46,6 +46,7 @@ start_va	end_va	owner	grade	reason	anchors
 0x2c75620	0x2c7637b	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x2c7c7e0	0x2c7c908	l1-shared	named-string	compared Debug formatter (node115-fp-w5-l1-shared-2c7c7e0); passes the type name Decibps (7 bytes) to the Formatter debug helper; type-owners.tsv gives Decibps to l1-shared (reviewed)	S:Decibps
 0x2c7c910	0x2c7ca38	l1-shared	named-string	compared Debug formatter (node115-fp-w5-l1-shared-2c7c910); passes the type name Nonce (5 bytes) to the Formatter debug helper; type-owners.tsv gives Nonce to l1-shared (reviewed)	S:Nonce
+0x2d1fb90	0x2d1fe35	l1-shared	field-names	Hyperliquidity struct serializer (sixth pass): loads the field keys spot_to_range and ensure_order_bucket_guard, the two fields of struct Hyperliquidity with 2 elements, as 0x38bd690 does	S:spot_to_range S:ensure_order_bucket_guard
 0x2d22840	0x2d22a09	unresolved	field-names	four-field record slab, order_ntl, max_px, ema; defining type not established	S:order_ntl S:max_px S:ema
 0x2d22a10	0x2d22d7d	unresolved	field-names	array form of a record ending in ema; same body shape in three code units	S:ema
 0x2e21fb0	0x2e220d5	l1-shared	named-string	compared Debug formatter (node115-fp-w5-l1-shared-2e21fb0); passes the type name Decibps (7 bytes) to the Formatter debug helper; type-owners.tsv gives Decibps to l1-shared (reviewed)	S:Decibps
@@ -71,6 +72,7 @@ start_va	end_va	owner	grade	reason	anchors
 0x38bcaa0	0x38bcb74	l1-shared	sole-caller-in-file	market-cap band used only by the hyperliquidity.rs seeding check	CL:0x38bc000:l1/src/hyperliquidity.rs
 0x38bcb80	0x38bcbee	l1-shared	sole-caller-owned	only referrer is 0x38bc000 (no window, residual-ownership own-location)	O:0x38bc000
 0x38bd690	0x38bd89c	l1-shared	field-names	Hyperliquidity state serializer: spot_to_range, ensure_order_bucket_guard	S:spot_to_range S:ensure_order_bucket_guard C:0x3d33c60
+0x38bd8a0	0x38bdb45	l1-shared	field-names	Hyperliquidity struct serializer (sixth pass): loads the field keys spot_to_range and ensure_order_bucket_guard, the two fields of struct Hyperliquidity with 2 elements, as 0x38bd690 does	S:spot_to_range S:ensure_order_bucket_guard
 0x38bdbe0	0x38bddee	assets	own-location	spot_meta.rs source line	L:l1/src/spot_meta.rs:590
 0x38bddf0	0x38be029	l1-shared	sole-caller-owned	only referrer is 0x38bc000 (no window, residual-ownership own-location)	O:0x38bc000
 0x38d3310	0x38d348c	l1-shared	named-string	l1 utils abi_decode: its caller passes the context string utils::abi_decode	SC:0x4345480:utils::abi_decode C:0x4345480 T:0x452a890 T:0x1560a40 T:0x5bb19f0 B:0x38d3100:0x38d7f20:l1/src/utils.rs
@@ -138,6 +140,7 @@ start_va	end_va	owner	grade	reason	anchors
 0x4e37a10	0x4e37e5c	dependency	library-location	indexmap over hashbrown 0.15.2 insert instance; only indexmap and hashbrown Locations; callers reference book/level.rs	L:/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core.rs:59 CL:0x58e1400:l1/src/book/level.rs
 0x4e55ff0	0x4e56693	dependency	library-location	Iterator::eq_by over an L1Map BTreeMap; only alloc Locations; already registered as rust-core	L:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161 C:0x4e079e0
 0x50d8a20	0x50d8b48	node-runtime	named-string	compared Debug formatter (node115-fp-w5-l1-shared-50d8a20); passes the type name PriorityRate (12 bytes) to the Formatter debug helper; type-owners.tsv gives PriorityRate to node-runtime (reviewed)	S:PriorityRate
+0x5188a60	0x5188d05	l1-shared	field-names	Hyperliquidity struct serializer (sixth pass): loads the field keys spot_to_range and ensure_order_bucket_guard, the two fields of struct Hyperliquidity with 2 elements, as 0x38bd690 does	S:spot_to_range S:ensure_order_bucket_guard
 0x51f57d0	0x51f583e	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
 0x51f5840	0x51f5965	node-runtime	named-string	compared Debug formatter (node115-fp-w5-l1-shared-51f5840); passes the type name PriorityRate (12 bytes) to the Formatter debug helper; type-owners.tsv gives PriorityRate to node-runtime (reviewed)	S:PriorityRate
 0x51f5970	0x51f6cbe	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
