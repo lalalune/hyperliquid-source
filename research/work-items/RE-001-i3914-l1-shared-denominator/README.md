@@ -48,20 +48,25 @@ registered-claim-moved-out and leaves the first-party bounds.
 | proved-uncompared: owner proved l1-shared, no window | 14 | 78,706 |
 | packet-proved-compared: not proved by the owner table, an ownership packet ties it here, window registered | 225 | 152,534 |
 | packet-proved-uncompared: same, no window | 0 | 0 |
-| lead-compared: owner is a lead, window registered | 76 | 54,229 |
+| lead-compared: owner is a lead, window registered | 74 | 53,279 |
 | lead-uncompared: owner is a lead, no window | 3 | 3,348 |
 | owned-here-registered-elsewhere | 10 | 16,439 |
-| registered-claim-moved-out (not counted) | 25 | 13,467 |
+| registered-claim-moved-out (not counted) | 27 | 14,417 |
 | reviewed-owned-elsewhere: residual-ownership verdict names another owner (not counted) | 15 | 9,167 |
 | registered-here-owned-elsewhere (not counted) | 42 | 30,051 |
 | registered-with-dependency-tag (not first-party credit) | 104 | 94,157 |
 
 First-party bounds: lower 473 functions (831,278 B: owner proved, or packet-proved);
-upper 562 functions (905,294 B: plus open leads); open leads 89 functions (74,016 B).
+upper 560 functions (904,344 B: plus open leads); open leads 87 functions (73,066 B).
 
 Packet evidence used: RE-008 type family UniqueKeyState 62 (48,255 B), RE-008 type family ValueState 53 (36,592 B), RawSignatureTracker writer 58 (35,073 B), residual-ownership prior-packet 8 (7,853 B), copies of RE-008 type family UniqueKeyState 5 (5,278 B), residual-ownership sole-caller-owned 10 (4,738 B), copies of RE-008 type family ValueState 4 (2,855 B), RE-008 type family HardQuorumPolicy 3 (2,262 B), residual-ownership field-names 3 (2,031 B), residual-ownership named-string 6 (1,854 B), residual-ownership own-location 1 (1,811 B), RE-008 type family VoteTrackerItem 3 (1,719 B), RE-008 type family ConsensusTxHash 5 (1,471 B), RE-008 type family UserUsd 1 (335 B), residual-ownership sole-caller-in-file 1 (212 B), residual-ownership value-constants 1 (178 B), RE-008 type family NRounds 1 (17 B).
 
-Open leads: 89 functions (74,016 B).
+Open leads: 87 functions (73,066 B).
+
+The two serde_json serializers 0x2d22660 and 0x58de770, labelled SpotHyperliquidityRange, load exactly the field keys
+of ReserveAccumulator (exchange in type-owners.tsv) and moved to exchange in the same commit
+(RE-001-node115-function-owners, l1_shared_moves.py check_fields); they are now registered-claim-moved-out. Before
+that move the bounds were 473 lower, 562 upper, 89 open leads (offline.log).
 
 Refresh of 2026-12-23, evening (l1-shared-lead): the residual-ownership sixth pass grades the Hyperliquidity
 struct serializers 0x2d1fb90, 0x38bd8a0 and 0x5188a60 field-names (they load spot_to_range and
