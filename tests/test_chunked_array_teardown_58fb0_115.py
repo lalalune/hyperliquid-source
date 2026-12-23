@@ -116,3 +116,41 @@ def test_holder_and_slots_must_be_exact_shapes():
         except ValueError:
             continue
         raise AssertionError("malformed holder accepted: %r" % (bad,))
+
+
+
+def test_pinned_constants_refused_0315():
+    # CHUNK_SIZE=0 freed every chunk at size 0 instead of
+    # the routine's exact 0x200 sized delete; MASK64=255
+    # read holder 0x100 as the null inner and freed
+    # nothing, and wrapped the inner tail size at byte
+    # width. Deleted, either crashed raw with NameError.
+    import chunked_array_teardown_58fb0_115 as tool0315
+    names = ('CHUNK_SIZE', 'MASK64')
+    saved = {name: getattr(tool0315, name) for name in names}
+    try:
+        for field, bad in (('CHUNK_SIZE', 0), ('MASK64', 255)):
+            setattr(tool0315, field, bad)
+            try:
+                chunked_array_teardown(
+                    {"inner_count": 1, "slots": ["a"]})
+            except ValueError as exc:
+                assert 'not the pinned value' in str(exc), field
+            else:
+                raise AssertionError('tampered %s accepted' % field)
+            finally:
+                setattr(tool0315, field, saved[field])
+        del tool0315.CHUNK_SIZE
+        try:
+            chunked_array_teardown(None)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc)
+        else:
+            raise AssertionError('deleted CHUNK_SIZE accepted')
+    finally:
+        for name, value in saved.items():
+            setattr(tool0315, name, value)
+    assert chunked_array_teardown(
+        {"inner_count": 1, "slots": ["a"]}) == [
+        ("free_chunk", 0x200), ("free_inner", 8)]
+    assert chunked_array_teardown(None) == []
