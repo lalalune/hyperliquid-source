@@ -55,7 +55,7 @@ REVIEWED = {
 
 NEWTYPE = {
     'Oid': 'orderbook', 'BridgeEpoch': 'bridge', 'TokenName': 'assets', 'ScaledVlm': 'fees', 'RawVlm': 'fees',
-    'FpDecimal': 'l1-shared', 'Pdi': 'assets', 'Round': 'consensus', 'NRounds': 'consensus', 'CSigner': 'staking',
+    'FpDecimal': 'l1-shared', 'Pdi': 'assets', 'Round': 'l1-shared', 'NRounds': 'l1-shared', 'CSigner': 'staking',
     'MaxLeverage': 'risk', 'RawLeverage': 'risk'}
 H2 = ('foundation', 'vendored-crates')
 NAMED_DOC = '''start: (component, dependency or None, kind, name). newtype: the copy loads the type name it passes to
