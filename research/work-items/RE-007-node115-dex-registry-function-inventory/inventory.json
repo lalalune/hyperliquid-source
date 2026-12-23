@@ -35,8 +35,8 @@
     721
    ],
    "registered:dex-registry": [
-    582,
-    695533
+    580,
+    695063
    ],
    "registered:dex-registry/dependency": [
     134,
@@ -91,16 +91,16 @@
     2468
    ],
    "registry": [
-    10,
-    41852
+    8,
+    40442
    ]
   },
-  "registered_first_party": 582,
-  "open_registry": 10,
+  "registered_first_party": 580,
+  "open_registry": 8,
   "undecided": 0,
   "total_function_windows": [
-   592,
-   592
+   588,
+   588
   ]
  },
  "rows": [
@@ -2574,13 +2574,6 @@
    "decision": "registered:dex-registry",
    "why": "l1/dex_registry Exchange(+0x7c8)::check_hip3_clearinghouse_asset copy 1 (0x2bee5",
    "owners": "lead:registered-claim"
-  },
-  {
-   "start": 46065264,
-   "end": 46065499,
-   "decision": "registered:dex-registry",
-   "why": "freeze height range check (LazyLock + saturating_add(50_000)), pending at +0x10e",
-   "owners": "lead:library-location"
   },
   {
    "start": 46065504,
@@ -7154,13 +7147,6 @@
    "owners": "lead:registered-claim"
   },
   {
-   "start": 88906384,
-   "end": 88906619,
-   "decision": "registered:dex-registry",
-   "why": "freeze height range check (LazyLock + saturating_add(50_000)), pending at +0x10e",
-   "owners": "lead:library-location"
-  },
-  {
    "start": 88909488,
    "end": 88911478,
    "decision": "callers:exchange",
@@ -7511,20 +7497,6 @@
    "owners": "lead:inlined-location"
   },
   {
-   "start": 89686944,
-   "end": 89687649,
-   "decision": "registry",
-   "why": "copy of registered window 0x2a88380 (masked bytes, registry names and lea str bytes equal)",
-   "owners": "unknown:none"
-  },
-  {
-   "start": 89687664,
-   "end": 89688369,
-   "decision": "registry",
-   "why": "copy of registered window 0x2a88380 (masked bytes, registry names and lea str bytes equal)",
-   "owners": "unknown:none"
-  },
-  {
    "start": 89688384,
    "end": 89689476,
    "decision": "callers:abci+action-dispatch+action-wire+assets+exchange+foundation+node-runtime+risk",
@@ -7639,7 +7611,7 @@
   {
    "start": 89724464,
    "end": 89726163,
-   "decision": "callers:node-runtime",
+   "decision": "callers:exchange+node-runtime",
    "why": "callers 0x555f0d0 0x55f7e00",
    "owners": "lead:inlined-location"
   },
@@ -7702,7 +7674,7 @@
   {
    "start": 89772304,
    "end": 89773248,
-   "decision": "callers:node-runtime",
+   "decision": "callers:exchange+node-runtime",
    "why": "callers 0x5591630",
    "owners": "lead:callers-first-party"
   },

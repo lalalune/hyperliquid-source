@@ -32,9 +32,13 @@ dependencies). The std path is remapped to `/rustc/<commit>` as `RE-004-i3908-qt
 `Location` file name compares. rustc merges identical functions, so the probe defines one function. Both node
 copies are compared against that one body; the node holds two copies with the same bytes and destinations.
 
-The windows are registered under `dex-registry`, the owner of their callers in the owner table. The basis is
-the callers' inlined panic locations, not a location inside these functions. Batch-25 registered 0x54c9b80
-under `bridge`; that attribution is not changed here.
+The windows were first registered under `dex-registry`, the owner of their callers in the owner table (the
+callers' inlined panic locations, not a location inside these functions). They are now registered under
+`bridge`, like 0x54c9b80 from batch 25: all three are the same source function (`probe.rs` is the batch-25
+source with only the state padding changed), and a function's owner follows its definition, not its callers.
+[RE-007-i3920-dex-ownership-review](../RE-007-i3920-dex-ownership-review/README.md) also places the three
+callers in `exchange` (`action/vote_global.rs` Locations, global vote callers), so no DEX owner remains.
+The move is recorded in `RE-001-node115-function-owners/moved-windows.tsv`.
 
 ## Unknowns
 

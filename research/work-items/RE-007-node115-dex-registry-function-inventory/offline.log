@@ -1,4 +1,4 @@
-$ python3 verify.py --write   (main d7f95feefa)
+$ python3 verify.py --write   (main af0d887de6 + freeze-height move)
 dependency                            16     22482
 registered:abci                        2       654
 registered:action-dispatch/dependency     2       260
@@ -6,7 +6,7 @@ registered:action-wire                64     60398
 registered:action-wire/dependency      3      6566
 registered:assets                     13      9921
 registered:consensus/dependency        1       721
-registered:dex-registry              582    695533
+registered:dex-registry              580    695063
 registered:dex-registry/dependency   134     72871
 registered:exchange                   36     31931
 registered:exchange/dependency        12      9147
@@ -20,11 +20,11 @@ registered:orderbook/dependency        6      5322
 registered:risk                        3      1964
 registered:risk/dependency             4      2253
 registered:vaults                      1      2468
-registry                              10     41852
-registered_first_party 582
-open_registry 10
+registry                               8     40442
+registered_first_party 580
+open_registry 8
 undecided 0
-total_function_windows [592, 592]
+total_function_windows [588, 588]
 0x1c31270  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
 0x1e14ba0   8281 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
 0x3c48b40   1746 registry   scope-split reviewed: deploy checks: field name deployer; messages on deployer trading fee
@@ -33,8 +33,6 @@ total_function_windows [592, 592]
 0x45294a0    260 registry   indirect-slot op (RE-007-i3920-dex-ownership-review): reserve admission check (Main-row re
 0x469e2e0   2196 registry   indirect-slot op (RE-007-i3920-dex-ownership-review): sub-deployer change loop: deployer, 
 0x4ae7bd0  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
-0x55883a0    705 registry   copy of registered window 0x2a88380 (masked bytes, registry names and lea str bytes equal)
-0x5588670    705 registry   copy of registered window 0x2a88380 (masked bytes, registry names and lea str bytes equal)
 wrote inventory.json
 $ python3 verify.py
 callers (other components)           253    784434
@@ -45,7 +43,7 @@ registered:action-wire                64     60398
 registered:action-wire/dependency      3      6566
 registered:assets                     13      9921
 registered:consensus/dependency        1       721
-registered:dex-registry              582    695533
+registered:dex-registry              580    695063
 registered:dex-registry/dependency   134     72871
 registered:exchange                   36     31931
 registered:exchange/dependency        12      9147
@@ -59,11 +57,11 @@ registered:orderbook/dependency        6      5322
 registered:risk                        3      1964
 registered:risk/dependency             4      2253
 registered:vaults                      1      2468
-registry                              10     41852
-registered_first_party 582
-open_registry 10
+registry                               8     40442
+registered_first_party 580
+open_registry 8
 undecided 0
-total_function_windows [592, 592]
+total_function_windows [588, 588]
 0x1c31270  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
 0x1e14ba0   8281 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
 0x3c48b40   1746 registry   scope-split reviewed: deploy checks: field name deployer; messages on deployer trading fee
@@ -72,7 +70,5 @@ total_function_windows [592, 592]
 0x45294a0    260 registry   indirect-slot op (RE-007-i3920-dex-ownership-review): reserve admission check (Main-row re
 0x469e2e0   2196 registry   indirect-slot op (RE-007-i3920-dex-ownership-review): sub-deployer change loop: deployer, 
 0x4ae7bd0  12322 registry   RE-001 owners proved own-type MainOrHip3 (reviewed)
-0x55883a0    705 registry   copy of registered window 0x2a88380 (masked bytes, registry names and lea str bytes equal)
-0x5588670    705 registry   copy of registered window 0x2a88380 (masked bytes, registry names and lea str bytes equal)
-pinned rows 1259, live rows 1259, decisions changed since pinning 0
+pinned rows 1255, live rows 1255, decisions changed since pinning 0
 PASS: inventory.json reproduces
