@@ -54,6 +54,13 @@ Unregistered functions that reach the most unequal info-api object bytes:
   implied by source, not a comparison with a compiled object, so it is kept apart from the RE-002 `equal
   ` count (summary key `unequal_bytes_source_implied = 1320`).
 
+- Vtable slots (2026-12-23, `vtable_slots` in observations.json): the 160 info-api Rust vtables (5,128 B) hold 278
+  `.rela.dyn` pointer slots and 363 plain words. 276 pointer slots point at the start of a registered window, 1 at an
+  unmatched same-extent candidate (`0x29624c0`, vtable `0x64411d8`) and 1 at an unregistered function (`0x2cfe100`, vtable
+  `0x6450450`, the vtable-slot row of the mapped inventory). The plain words are 43 null drop slots (+0x0), 160 sizes (+0x8)
+  and 160 alignments (+0x10). A bound pointer slot is a relocation that lands on a compared function, not a compared data
+  byte; the sizes and alignments need the rebuilt types and are not shown equal here.
+
 ## Inferences
 
 - The equal counts come from the RE-002 run at registry commit `b4586c2bbd`. Objects whose code users
