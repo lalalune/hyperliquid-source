@@ -10,6 +10,9 @@ Rows: registered first-party dex-registry windows labelled Fam33 or SubDeployerA
      (branch, call and rip-relative displacements masked) is first-party and belongs to one component,
      and the body's calls reach an E row of this packet.  The owner is that component and the label
      follows those twins.
+  G. otherwise, walk up at most four levels of direct callers (rel32 call/jmp, FDE extents from tools/fde_extents.py);
+     the first level that reaches registered first-party windows decides when every caller at that level is such a
+     window and all belong to one component.
 Run: python3 verify.py [--write | --apply]
 """
 import bisect, collections, json, re, struct, sys
@@ -222,6 +225,49 @@ for r in rows:
         r.update(method="S", owner=owner, type=enum,
                  evidence="twins %s; enum callee %s; keys [%s]" % (", ".join(r["twins"]), ", ".join(enum), ", ".join(r["names"])))
         r["twin_label"] = twins[0][1]["label"]
+left = [r for r in rows if not r["method"]]
+if left:
+    import numpy as np
+    sys.path.insert(0, str(ROOT / "tools"))
+    import fde_extents  # noqa: E402
+    _, fdes, _ = fde_extents.fde_extents(NODE.read_bytes())
+    FX = sorted((f["start"], f["end"]) for f in fdes if f["section"] == ".text")
+    FS = np.array([a for a, _ in FX], dtype=np.int64)
+    FE = np.array([b for _, b in FX], dtype=np.int64)
+    tb = np.frombuffer(TB, dtype=np.uint8)
+    pos = np.nonzero((tb[:-4] == 0xe8) | (tb[:-4] == 0xe9))[0].astype(np.int64)
+    rel = (tb[pos + 1].astype(np.int64) | (tb[pos + 2].astype(np.int64) << 8) | (tb[pos + 3].astype(np.int64) << 16)
+           | (tb[pos + 4].astype(np.int64) << 24))
+    rel = np.where(rel >= 1 << 31, rel - (1 << 32), rel)
+    tgt = T0 + pos + 5 + rel
+    ok = np.isin(tgt, FS)
+    site, tgt = T0 + pos[ok], tgt[ok]
+    k = np.searchsorted(FS, site, side="right") - 1
+    inside = (k >= 0) & (site < FE[np.maximum(k, 0)])
+    graph = collections.defaultdict(set)
+    for c, x in zip(FS[k[inside]].tolist(), tgt[inside].tolist()):
+        graph[x].add(c)
+    fp = {w["start"]: w for _, w in REG if not w.get("dependency")}
+    for r in left:
+        seen, level, path = {r["start"]}, {r["start"]}, []
+        for depth in range(1, 5):
+            nxt = {c for x in level for c in graph[x]} - seen
+            seen |= nxt
+            hit = sorted(c for c in nxt if c in fp)
+            path.append(len(nxt))
+            if hit:
+                comps = {fp[c]["component"] for c in hit}
+                r["walk"] = ["%#x:%s" % (c, fp[c]["component"]) for c in hit]
+                if len(comps) == 1 and nxt == set(hit):
+                    r.update(method="G", owner=comps.pop(),
+                             evidence="caller walk: level %d reaches %s through %s non-first-party caller(s)" % (
+                                 depth, ", ".join(r["walk"]), "+".join(str(n) for n in path[:-1]) or "0"))
+                    if r["names"] == ["allowed", "user", "variant"]:
+                        r["twin_label"] = "outcome SetSubDeployerInput JSON serialize, keys variant user allowed"
+                break
+            level = nxt
+            if not level:
+                break
 for r in rows:
     if r["owner"]:
         r["decision"] = "move" if r["owner"] != "dex-registry" else "keep"
@@ -239,6 +285,8 @@ def new_label(r):
     a = "(%#x)" % r["start"]
     if r["method"] in ("E", "E2"):
         return "%s %s enum serialize %s" % (r["owner"], r["type"][0], a)
+    if "twin_label" not in r:
+        return "%s %s %s" % (r["owner"], re.sub(r"^dex-registry ", "", re.sub(r"\s*\(0x[0-9a-f]+\)", "", r["label"])), a)
     base = re.sub(r"\s*\(0x[0-9a-f]+\)", "", r["twin_label"])
     return "%s %s %s" % (r["owner"], base, a)
 

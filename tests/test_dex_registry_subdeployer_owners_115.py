@@ -15,7 +15,7 @@ class DexRegistrySubdeployerOwners115Test(unittest.TestCase):
     def test_moves_registered(self):
         rows = json.loads((PKT / "decisions.json").read_text())["rows"]
         want = {r["id"]: r["owner"] for r in rows if r["decision"] == "move"}
-        self.assertEqual(len(want), 14)
+        self.assertEqual(len(want), 17)
         self.assertEqual(sorted(want.values()).count("exchange"), 12)
         seen = {}
         for fn in (ROOT / "research/byte-windows").glob("*.json"):
