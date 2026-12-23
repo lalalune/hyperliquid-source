@@ -413,3 +413,19 @@ def test_exact_obj_pair_link_and_callee_shapes():
     out, framed = tag3_query(_obj(flags18=0x02), (b"A", 1))
     assert framed is None and out == {"u32": 0, "u16": 0, "qword": 0}
 
+
+
+def test_append_room_lengths_must_be_exact_nonnegative():
+    from tools.tag3_tag4_queries_1af0_1e40_115 import check_append_room
+    # Bool/float/negative length spellings passed the guard and a
+    # string crashed raw; exact lengths keep the pinned boundary.
+    for bad in ((True, 8), (0, True), (1.5, 8), (0, 8.0),
+                (-1, 8), (0, -1), ("0", 8), (0, "8")):
+        try:
+            check_append_room(*bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed append length accepted: %r" % (bad,))
+    check_append_room(0, 8)
+    check_append_room(0, 0)
