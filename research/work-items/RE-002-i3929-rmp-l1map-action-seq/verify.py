@@ -56,11 +56,14 @@ LAYOUT = [  # (file, text in the shared crate, text in the build copy), each tex
      "liquidator_to_assets: Option<L1Map<Address, crate::unvalidated::UnvalidatedCollection<BTreeSet<Asset>>>>,"),
     ("vote_global.rs", "s: UnvalidatedMap<Index, UnvalidatedReferenceOracleConfigChange>,",
      "s: UnvalidatedMap<ScalarKind, UnvalidatedReferenceOracleConfigChange>,"),
+    ("deploy.rs", "SetMarginModes(UnvalidatedVec<(Coin, MarginMode)>),",
+     "SetMarginModes(crate::unvalidated::UnvalidatedMap<Coin, MarginMode>),"),
 ]
+VARIANTS = {"a": 2, "b": 3}  # LAYOUT corrections per build; the third moves functions between codegen units
 SCALAR_KIND = (HERE / "scalar_kind.rs").read_text()
 
 
-def prepare(directory, control):
+def prepare(directory, control, corrections):
     """Copy the harness and the action crate below DIR; repository-relative paths become absolute."""
     import shutil
     shutil.copytree(HERE / "harness", directory / "harness")
@@ -71,7 +74,7 @@ def prepare(directory, control):
     top = directory / "harness/Cargo.toml"
     top.write_text(top.read_text().replace('"../../../../src/', '"' + str(ROOT / "src") + "/"))
     if control != "no-layout":
-        for name, old, new in LAYOUT:
+        for name, old, new in LAYOUT[:corrections]:
             path = directory / COPY / "src" / name
             text = path.read_text()
             require(text.count(old) == 1, "layout anchor moved: " + old)
@@ -87,10 +90,15 @@ def prepare(directory, control):
 
 
 def build(directory, control=None):
+    """Compiled functions of both VARIANTS, each resolved against its own objects."""
     require(not directory.exists() or not any(directory.iterdir()), f"{directory} must be new or empty")
+    return [f for name, corrections in VARIANTS.items() for f in build_one(directory / name, control, corrections)]
+
+
+def build_one(directory, control, corrections):
     directory.mkdir(parents=True, exist_ok=True)
     directory = directory.resolve()
-    prepare(directory, control)
+    prepare(directory, control, corrections)
     env = dict(os.environ, RUSTFLAGS="-C save-temps", CARGO_TARGET_DIR=str(directory / "target"))
     flags, units = CONTROLS.get(control, ("", None))
     env["RUSTFLAGS"] = " ".join(["-C save-temps", flags]).strip()

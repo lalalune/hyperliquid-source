@@ -1,0 +1,29 @@
+$ python3 -B research/work-items/RE-001-node115-row-clones-result-rows/rebuild.py --build BUILD_DIR --write --discover   (first run, BUILD_DIR=$TMPDIR/rc/t3)
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+{"functions": 7, "windows": 8, "bytes": 2576, "relocation_fields": 58, "call_mut": {"windows": 8, "bytes": 2576}}
+
+$ python3 -B research/work-items/RE-001-node115-row-clones-result-rows/rebuild.py --build BUILD_DIR   (fresh target dir; fails if a stored body changes)
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+    Finished `release` profile [optimized] target(s) in 50.04s
+{"functions": 7, "windows": 8, "bytes": 2576, "relocation_fields": 58, "call_mut": {"windows": 8, "bytes": 2576}}
+
+$ python3 -B research/work-items/RE-001-node115-row-clones-result-rows/rebuild.py
+{"functions": 7, "windows": 8, "bytes": 2576, "relocation_fields": 58, "call_mut": {"windows": 8, "bytes": 2576}}
+
+$ python3 tools/run_tests.py --only tests/test_node115_row_clones_result_rows.py
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+$ overlaps.py (repository overlap check)
+148449 windows 0 overlaps

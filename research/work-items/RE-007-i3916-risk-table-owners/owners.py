@@ -1,4 +1,4 @@
-"""Give each RE-001 jump-table data window the owner of the one function that uses it (risk side only).
+"""Give each RE-001 jump-table or literal data window the owner of the one function that uses it (risk side only).
 
 The four RE-001 .rodata packets took a table's component from its consumer's code window when they were
 registered. Code windows moved later; this script finds tables whose consumer now has another owner, where
@@ -23,6 +23,8 @@ PACKETS = {
     'RE-001-node115-rust-dispatch-rodata': 'rust-dispatch',
     'RE-001-node115-rust-vendor-switch-rodata': 'rust-wave',
     'RE-001-node115-decoder-switch-rodata': 'decoder-switch',
+    'RE-001-node115-rust-literal-rodata': 'rust-literal',
+    'RE-001-node115-decoder-literal-rodata': 'decoder-literal',
 }
 
 
