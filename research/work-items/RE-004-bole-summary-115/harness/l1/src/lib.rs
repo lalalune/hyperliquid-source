@@ -34,11 +34,7 @@ impl Meta{
 pub fn convert(amount:u64,token:u64,price:u64,up:bool,meta:&Meta)->Option<u64>{scale::value(amount,token as usize,price,up,|t|meta.decimals(t))}
 #[derive(Clone,Copy,Debug,Default,PartialEq,PartialOrd,Eq,Ord)]
 pub struct Usd(pub u64);
-impl std::ops::AddAssign for Usd{
-    #[inline]
-    fn add_assign(&mut self,o:Usd){ self.0=add(self.0,o.0) }
-}
-#[inline]
-pub fn add(a:u64,b:u64)->u64{ a.checked_add(b).unwrap_or_else(||{overflow_event(0);a.saturating_add(b)}) }
+mod qtys;
+pub use qtys::add;
 #[inline]
 pub fn value(amount:u64,token:u64,price:u64,up:bool,meta:&Meta)->Option<Usd>{convert(amount,token,price,up,meta).map(Usd)}
