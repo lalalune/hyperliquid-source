@@ -134,6 +134,28 @@ pub mod t44df440 {
     pub fn run() { super::keep(core::ptr::drop_in_place::<Option<S>> as unsafe fn(*mut Option<S>)); }
 }
 
+/// 0x45339a0 (180 B): the LinkedList<Vec<X>> pop-and-drop loop (0x28-byte nodes), X = ([u8; 20], L1Map-shaped
+/// Map<u64, u64>), 0x38 bytes, the element type of the registered <Vec<X> as Drop>::drop at 0x3da66a0 that it calls.
+/// Build device: the address set of RE-001-node115-foundation-nested-row-cleanup (drop_in_place of Vec<X>, X and
+/// btree_map::IntoIter<u64, u64>, and mem::drop::<Vec<X>>), which reproduces 0x3da66a0 there. Here that callee compiles
+/// to 934 B and is a declared stand-in. The matching body is the drop of the DropGuard of LinkedList::drop (same loop).
+pub mod t45339a0 {
+    use std::collections::LinkedList;
+    pub enum Map { Small(std::collections::VecDeque<(u64, u64)>), Large(std::collections::BTreeMap<u64, u64>) }
+    pub type X = ([u8; 20], Map);
+    pub type LL = LinkedList<Vec<X>>;
+    const _: () = assert!(std::mem::size_of::<X>() == 0x38);
+    pub fn run() {
+        super::keep(core::ptr::drop_in_place::<LL> as unsafe fn(*mut LL));
+        std::hint::black_box([
+            core::ptr::drop_in_place::<Vec<X>> as *const (),
+            std::mem::drop::<Vec<X>> as *const (),
+            core::ptr::drop_in_place::<X> as *const (),
+            core::ptr::drop_in_place::<std::collections::btree_map::IntoIter<u64, u64>> as *const (),
+        ]);
+    }
+}
+
 fn main() {
     t4f31440::run();
     t4f2e3b0::run();
@@ -142,4 +164,5 @@ fn main() {
     t46dc8b0::run();
     t43565a0::run();
     t44df440::run();
+    t45339a0::run();
 }
