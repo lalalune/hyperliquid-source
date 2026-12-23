@@ -18,7 +18,7 @@ def stable(path):
 class SerializationCallTargetClosure115Tests(unittest.TestCase):
     def test_manifest(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
-        self.assertEqual(len(lines), 7)
+        self.assertEqual(len(lines), 9)
         for line in lines:
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
@@ -32,6 +32,15 @@ class SerializationCallTargetClosure115Tests(unittest.TestCase):
             self.assertIn('"distinct_targets": 333', out.stdout)
             self.assertEqual((Path(tmp) / "got.tsv").read_text(), (PACKET / "got.tsv").read_text())
             self.assertEqual(stable(Path(tmp) / "targets.tsv"), stable(PACKET / "targets.tsv"))
+
+    def test_vtable_slots_reproduce(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = subprocess.run([sys.executable, "-B", str(PACKET / "vtables.py"), "--out", tmp],
+                                 cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(out.returncode, 0, out.stderr[-2000:])
+            self.assertIn("data objects 16, code-pointer slots 18, distinct targets 17", out.stdout)
+            self.assertEqual([l.split("\t")[:5] for l in (Path(tmp) / "vtable-targets.tsv").read_text().splitlines()],
+                             [l.split("\t")[:5] for l in (PACKET / "vtable-targets.tsv").read_text().splitlines()])
 
     def test_objdump_readelf_agree(self):
         out = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT, capture_output=True, text=True)

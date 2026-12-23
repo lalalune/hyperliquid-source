@@ -38,3 +38,8 @@ $ python3: targets that are not raw-equal, by component
   transport/rust-core                   1     166
   total 62 19504
   states ['relocation-only']
+
+$ python3 -B research/work-items/RE-005-node115-serialization-call-target-closure/vtables.py   (2026-12-22)
+data objects 16, code-pointer slots 18, distinct targets 17, data-pointer slots {'.rodata': 25}
+targets by class {'registered': 14, 'counted': 3}
+targets by compare state {'raw-equal': 17}
