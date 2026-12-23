@@ -1,0 +1,190 @@
+{
+ "work_item": "RE-004-i3916-assets-token-genesis-ser-mod",
+ "task": "RE-004",
+ "component": "assets",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-assets-token-genesis-ser-mod",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--offline",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0",
+   "-A",
+   "warnings"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": 16
+  },
+  "locked": {
+   "serde": "1.0.229",
+   "serde_core": "1.0.229",
+   "serde_json": "1.0.154",
+   "rmp": "0.8.14",
+   "rmp-serde": "1.3.0",
+   "tikv-jemallocator": "0.6.0"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 1083,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 1039,
+  "relocation_bytes": 44,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-assets-tokgen-2759150",
+   "function": "<tokgen::TokenGenesis as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
+   "component": "assets",
+   "role": "<tokgen::TokenGenesis as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
+   "attribution": "Strings this body loads: user_balances, existing_token_balances, blacklist_users (inline immediates and one .rodata slice).",
+   "dependency": null,
+   "start": 41259344,
+   "end": 41260427,
+   "start_hex": "0x2759150",
+   "end_hex": "0x275958b",
+   "target_fde_bytes": 1083,
+   "built_bytes": 1083,
+   "source_offset": 0,
+   "source_body_sha256": "1f39a9c849f56adb5a739828ad42550bbb666583f75cf5d99534fb07c90d35a6",
+   "target_body_sha256": "3d7abb8655854847e748014f22c06f68a98cceb6e0c16d313f5fd66b2cf5c4db",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 353,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer11collect_seqINtNtNtCslFGdQeMntmg_17token_genesis_ser6tokgen3l1m4RowsINtB2v_6EitherINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtNtB10_11collections9vec_deque4iter4IterTNtB2x_4UserNtB2x_3WeiEENCNvMs0_B2v_INtB2v_5L1MapB59_B5k_E4iter0EINtNtNtB4v_5btree3map4IterB59_B5k_EEEEB2z_",
+     "data": null,
+     "resolved": "0x2268590"
+    },
+    {
+     "offset": 422,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.cc9d3e248c770252c33fd6d878503105.6.llvm.13988917696164652146",
+     "data": [
+      "6578697374696e675f746f6b656e5f62616c616e636573",
+      []
+     ],
+     "resolved": "0x5f6f35",
+     "content": "'existing_token_balances'"
+    },
+    {
+     "offset": 645,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer11collect_seqINtNtNtCslFGdQeMntmg_17token_genesis_ser6tokgen3l1m4RowsINtB2v_6EitherINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtNtB10_11collections9vec_deque4iter4IterTNtB2x_5TokenNtB2x_3WeiEENCNvMs0_B2v_INtB2v_5L1MapB59_B5l_E4iter0EINtNtNtB4v_5btree3map4IterB59_B5l_EEEEB2z_",
+     "data": null,
+     "resolved": "0x22384b0"
+    },
+    {
+     "offset": 760,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvXsi_NtCshEyb4saXVS_9rmp_serde6encodeQINtB6_10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEENtNtCs3RhTuUXlPMy_10serde_core3ser10Serializer11collect_seqRINtNtNtNtB10_11collections5btree3set8BTreeSetNtNtCslFGdQeMntmg_17token_genesis_ser6tokgen4UserEEB3g_",
+     "data": null,
+     "resolved": "0x2228ba0"
+    },
+    {
+     "offset": 847,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser",
+     "data": null,
+     "resolved": "0x231e050"
+    },
+    {
+     "offset": 880,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser",
+     "data": null,
+     "resolved": "0x231e050"
+    },
+    {
+     "offset": 920,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser",
+     "data": null,
+     "resolved": "0x231e050"
+    },
+    {
+     "offset": 957,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser",
+     "data": null,
+     "resolved": "0x231e050"
+    },
+    {
+     "offset": 993,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser",
+     "data": null,
+     "resolved": "0x231e050"
+    },
+    {
+     "offset": 1030,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser",
+     "data": null,
+     "resolved": "0x231e050"
+    },
+    {
+     "offset": 1066,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECslFGdQeMntmg_17token_genesis_ser",
+     "data": null,
+     "resolved": "0x231e050"
+    }
+   ],
+   "bytes": 1083,
+   "raw_equal_bytes": 1039,
+   "relocation_bytes": 44,
+   "non_relocation_bytes": 1039,
+   "equal_non_relocation_bytes": 1039,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

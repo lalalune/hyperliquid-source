@@ -1,0 +1,24 @@
+{
+ "task": "RE-004",
+ "component": "assets",
+ "crate": "src/node115-assets-token-genesis-ser-mod",
+ "locked": {
+  "serde": "1.0.229",
+  "serde_core": "1.0.229",
+  "serde_json": "1.0.154",
+  "rmp": "0.8.14",
+  "rmp-serde": "1.3.0",
+  "tikv-jemallocator": "0.6.0"
+ },
+ "windows": [
+  {
+   "id": "node115-assets-tokgen-2759150",
+   "function": "<tokgen::TokenGenesis as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
+   "symbol": "_RINvXNvNtCs_17token_genesis_ser6tokgens3_1__NtB5_12TokenGenesisNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_9rmp_serde6encode10SerializerINtNtCs_5alloc3vec3VechEEEB7_",
+   "start": "0x2759150",
+   "component": "assets",
+   "role": "<tokgen::TokenGenesis as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
+   "attribution": "Strings this body loads: user_balances, existing_token_balances, blacklist_users (inline immediates and one .rodata slice)."
+  }
+ ]
+}
