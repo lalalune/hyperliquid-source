@@ -183,23 +183,41 @@ def dst_reg(line):
 
 
 def parse_int(v):
-    # int(v) coerced bool to 1 and truncated float bounds, so a
-    # malformed bound entered the range list as a plausible int.
-    # Require an exact int or a hex str instead.
-    if type(v) is str:
-        return int(v, 16)
-    if type(v) is int:
+    # int(v) coerced bool to 1, truncated float bounds and accepted
+    # signed/underscored/whitespace hex, so a malformed bound entered
+    # the range list as a plausible int. Require an exact
+    # non-negative int or an exact 0x hex str instead.
+    if type(v) is int and v >= 0:
         return v
-    raise ValueError("range bound requires exact int or hex str")
+    if type(v) is str and re.fullmatch(r"0x[0-9a-fA-F]+", v):
+        return int(v, 16)
+    raise ValueError("range bound requires exact int or 0x hex str")
 
 
 def parse_range(v):
-    if isinstance(v, str) and ".." in v:
-        a, b = v.split("..")
-        return (int(a, 16), int(b, 16))
-    if isinstance(v, list) and len(v) == 2:
-        return (parse_int(v[0]), parse_int(v[1]))
-    return None
+    # The bare split/int parse crashed collect_ranges on malformed
+    # "a..b" text (no try at the caller) and silently collected
+    # reversed, signed, underscored or subclass ranges. Require the
+    # exact recorded form -- forward 0x lo..hi with an optional
+    # validated "(N bytes)" annotation, or a 2-list of exact bounds --
+    # and raise ValueError otherwise so the caller can skip it.
+    if type(v) is str:
+        m = re.fullmatch(
+            r"\s*(0x[0-9a-fA-F]+)\s*\.\.\s*(0x[0-9a-fA-F]+)"
+            r"(?:\s*\(([0-9]+) bytes\))?\s*", v)
+        if not m:
+            raise ValueError("range requires exact 0x lo..hi hex str")
+        lo, hi = int(m.group(1), 16), int(m.group(2), 16)
+        if m.group(3) is not None and int(m.group(3)) != hi - lo:
+            raise ValueError("range byte annotation mismatch")
+    elif type(v) is list and len(v) == 2:
+        lo, hi = parse_int(v[0]), parse_int(v[1])
+    else:
+        raise ValueError(
+            "range requires exact 0x lo..hi hex str or 2-list")
+    if hi <= lo:
+        raise ValueError("range must be non-empty and forward")
+    return (lo, hi)
 
 
 SKIP_KEYS = ("census", "cited", "survey", "callers", "largest_caller_fde",
@@ -225,9 +243,10 @@ def collect_ranges(obj, out, skipped):
                         continue
                     for rk in ("range", "fde_range", "address_range"):
                         if rk in e:
-                            r = parse_range(e[rk])
-                            if r is not None:
-                                out.append(r)
+                            try:
+                                out.append(parse_range(e[rk]))
+                            except ValueError:
+                                skipped.append((rk, "bad-range"))
                     for a, b in PAIR_KEYS:
                         if a in e and b in e:
                             try:
