@@ -45,3 +45,7 @@ registered functions, bytes: 175 113453
 $ python3 -B research/work-items/RE-002-node115-trading-state-encoders/rebuild.py
 {"by_code": 130, "by_literals": 46, "bytes": 113915, "checked_operands": 243, "distinct_bodies": 44, "first-party bytes": 47773, "first-party functions": 48, "functions": 176, "raw_equal": 106657, "recorded_operands": 1825, "vendored-crates bytes": 66142, "vendored-crates functions": 128}
 rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+$ python3 -B research/work-items/RE-002-node115-trading-state-encoders/rebuild.py --build $TMPDIR/full5 --write   (2026-12-22: UserStateSerde without skips, serde(into); cargo output omitted)
+{"by_code": 132, "by_literals": 46, "bytes": 117877, "checked_operands": 243, "distinct_bodies": 45, "first-party bytes": 51735, "first-party functions": 50, "functions": 178, "raw_equal": 110387, "recorded_operands": 1893, "vendored-crates bytes": 66142, "vendored-crates functions": 128}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+registered functions, bytes: 178 117877
