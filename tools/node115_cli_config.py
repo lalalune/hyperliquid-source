@@ -45,6 +45,13 @@ def unique(pairs):
 _MISSING = object()
 
 
+def _require_va(value, name):
+    # Native VAs/slots are exact u64; bool/int-subclass must not alias
+    # address 1 (True == 1) or a relocation slot key.
+    require(type(value) is int and 0 <= value <= 0xffffffffffffffff,
+            name + ' must be exact u64')
+
+
 def _require_fields(obj, *names):
     # A field deleted after construction used to crash the read
     # path with a raw AttributeError instead of a clean refusal.
@@ -81,6 +88,7 @@ class Image:
 
     def offset(self, va, length):
         _require_fields(self, "sections")
+        _require_va(va, 'va')
         require(type(length) is int and length > 0, 'nonpositive read')
         hits = [s['offset'] + va - s['address'] for s in self.sections
                 if s['type'] != 8 and s['address'] <= va and va + length <= s['address'] + s['size']]
@@ -93,6 +101,7 @@ class Image:
         return self.data[off:off + length]
 
     def owner(self, va):
+        _require_va(va, 'va')
         _require_fields(self, "starts", "fdes")
         index = bisect.bisect_right(self.starts, va) - 1
         if index >= 0 and va < self.fdes[index]['end']:
@@ -100,6 +109,8 @@ class Image:
         return None
 
     def decode(self, start, end):
+        _require_va(start, 'start')
+        _require_va(end, 'end')
         _require_fields(self, "data", "sections", "md")
         raw = self.read(start, end - start)
         decoded = list(self.md.disasm(raw, start))
@@ -112,6 +123,7 @@ class Image:
         return decoded
 
     def binding(self, slot):
+        _require_va(slot, 'slot')
         _require_fields(self, "data", "by_name", "relocations", "starts", "fdes")
         row = self.relocations.get(slot)
         if row is None:
