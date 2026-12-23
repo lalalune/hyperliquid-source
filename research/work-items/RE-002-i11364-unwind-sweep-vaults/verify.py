@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""RE-002 #11364 / #3925: unwind sweep restricted to node #115 windows registered to component vaults.
+
+Reuses the build and binding machinery of RE-002-i11364-unwind-sweep-w1/verify.py (which uses the reader
+and relocation-qualified code binding of RE-002-node115-unwind-comparison/compare.py). Only packets that
+own a vaults window with no equal unwind verdict in any committed ledger are compiled, and only vaults
+windows are reported. A compiled function is bound to a #115 window only when its code equals the window
+outside relocation fields; its .eh_frame record and LSDA are then compared with the #115 record.
+
+  verify.py                            recheck results.tsv against #115 (offline, no compiler)
+  verify.py --open                     list open vaults windows per owning packet
+  verify.py --rustc-open --cargo-open  compile standalone .rs probes and Cargo harnesses of open vaults packets
+  verify.py --report                   write results.tsv, records.jsonl, harnesses.tsv, summary.json
+
+Build output goes to UNWIND_SWEEP_WORK (default work/unwind-sweep-vaults). The captured #115 binary is
+parsed statically, never executed. Compiled harnesses are never linked or run.
+"""
+import argparse
+from collections import Counter, defaultdict
+import importlib.util
+import json
+import os
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+W1 = ROOT / 'research/work-items/RE-002-i11364-unwind-sweep-w1'
+spec = importlib.util.spec_from_file_location('unwind_sweep_w1_base', W1 / 'verify.py')
+base = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(base)
+compare, unwind = base.compare, base.unwind
+base.WORK = Path(os.environ.get('UNWIND_SWEEP_WORK', ROOT / 'work/unwind-sweep-vaults'))
+sys.path.insert(0, str(ROOT / 'tools'))
+import byte_progress  # noqa: E402
+import unwind_registry  # noqa: E402
+
+RANK = ('equal', 'padding', 'call-site-ranges', 'cfa-and-table')
+
+
+def vaults_starts():
+    return {w['start'] for w in byte_progress.load_registry(ROOT)['windows']
+            if w.get('target', 'node115') == 'node115' and w.get('component') == 'vaults'}
+
+
+def committed_prior(target):
+    """Best verdict per window over every committed ledger except this packet."""
+    mine = str(HERE.relative_to(ROOT))
+    return {va: rec['result'] for va, rec in unwind_registry.import_ledgers(target, ROOT).items()
+            if not rec.get('evidence', '').startswith(mine)}
+
+
+def install_filter(vaults):
+    def discover(ledger, prior, owners):
+        counts = Counter()
+        for start in ledger.windows:
+            if start not in vaults or prior.get(start) == 'equal':
+                continue
+            row = ledger.rows.get(start)
+            if row and compare.verdict(row) == 'equal':
+                continue
+            counts[owners.get(start, '-')] += 1
+        return counts
+    base.discover_open_packets = discover
+
+
+def report(ledger, target, prior, owners, vaults):
+    names = [h['name'] for h in ledger.harnesses]
+    rows = ['start\tpacket\tprior\tresult\trecord\tseen\tliteral\tbuild\tsymbol']
+    records, totals = [], defaultdict(Counter)
+    for start, row in sorted(ledger.rows.items()):
+        if start not in ledger.windows or start not in vaults:
+            continue
+        result = compare.verdict(row)
+        before = prior.get(start, '-')
+        better = result in RANK and (before not in RANK or RANK.index(result) < RANK.index(before))
+        if before != '-' and not better:
+            continue
+        ident, (_, harness, symbol, literal) = next((k, v) for k, v in row.items() if v[0] == result)
+        rows.append('\t'.join([f'{start:x}', owners.get(start, '-'), before, result, ident, str(len(row)),
+                               str(literal), names[harness], symbol]))
+        fde, lsda = compare.record_bytes(target, start)
+        group = 'open' if before == '-' else 'improved'
+        totals[f'{group}.{result}'].update(windows=1, fde_bytes=fde, lsda_bytes=lsda,
+                                           under_8_literal_bytes=int(literal < compare.WEAK))
+        if result != 'equal':
+            records.append(dict(start=f'{start:x}', result=result, record=ident, harness=names[harness],
+                                symbol=symbol, **base.compiled_record(ledger, start, ident)))
+    (HERE / 'results.tsv').write_text('\n'.join(rows) + '\n')
+    (HERE / 'records.jsonl').write_text(''.join(json.dumps(r, sort_keys=True) + '\n' for r in records))
+    hkeys = ('name', 'functions', 'bound', 'new_windows', 'new_equal', 'note')
+    clean = lambda v: str(v).replace('\t', ' ').replace('\n', ' ')
+    (HERE / 'harnesses.tsv').write_text('id\t' + '\t'.join(hkeys) + '\n' + ''.join(
+        f'{i}\t' + '\t'.join(clean(h[k]) for k in hkeys) + '\n' for i, h in enumerate(ledger.harnesses)))
+    out = {'target_sha256': unwind.SHA256, 'rustc': '1.95.0 (59807616e 2026-04-14)',
+           'harnesses_attempted': len(ledger.harnesses),
+           'harnesses_with_functions': sum(1 for h in ledger.harnesses if h['functions'] > 0),
+           'totals': {k: dict(v) for k, v in sorted(totals.items())}}
+    (HERE / 'summary.json').write_text(json.dumps(out, indent=1) + '\n')
+    return out
+
+
+def check(target, rows=None, records=None):
+    """Recheck every row against #115 without a compiler."""
+    vaults = vaults_starts()
+    if rows is None:
+        rows = [line.split('\t') for line in (HERE / 'results.tsv').read_text().splitlines()[1:]]
+    if records is None:
+        records = [json.loads(l) for l in (HERE / 'records.jsonl').read_text().splitlines() if l.strip()]
+    kept = {r['start']: r for r in records}
+    totals, dropped, seen = defaultdict(Counter), 0, set()
+    for start, packet, before, result, ident, nseen, literal, build, symbol in rows:
+        va = int(start, 16)
+        unwind.require(va not in seen, f'{start}: duplicate row')
+        seen.add(va)
+        unwind.require(result in RANK, f'{start}: unknown verdict {result}')
+        unwind.require(before == '-' or (before in RANK and RANK.index(result) < RANK.index(before)),
+                       f'{start}: prior {before} is not worse than {result}')
+        if va not in vaults:
+            dropped += 1
+        frame = target.frame(va)
+        unwind.require((compare.digest(frame) == ident) == (result == 'equal'), f'{start}: verdict {result}')
+        if result == 'padding':
+            cfa = bytes.fromhex(kept[start]['cfa'])
+            unwind.require(cfa != frame['cfa'] and unwind.trimmed(cfa) == unwind.trimmed(frame['cfa']),
+                           f'{start}: padding mismatch')
+        elif result != 'equal':
+            unwind.require(start in kept, f'{start}: missing compiled record')
+        fde, lsda = compare.record_bytes(target, va)
+        group = 'open' if before == '-' else 'improved'
+        totals[f'{group}.{result}'].update(windows=1, fde_bytes=fde, lsda_bytes=lsda,
+                                           under_8_literal_bytes=int(int(literal) < compare.WEAK))
+    saved = json.loads((HERE / 'summary.json').read_text())
+    unwind.require({k: dict(v) for k, v in sorted(totals.items())} == saved['totals'], 'totals mismatch')
+    return len(rows), dropped, saved['totals']
+
+
+def controls(target):
+    rows = [line.split('\t') for line in (HERE / 'results.tsv').read_text().splitlines()[1:]]
+    records = [json.loads(l) for l in (HERE / 'records.jsonl').read_text().splitlines() if l.strip()]
+    equal = next(i for i, r in enumerate(rows) if r[3] == 'equal')
+    cases = []
+    bad = [list(r) for r in rows]
+    bad[equal][4] = ('0' if bad[equal][4][0] != '0' else '1') + bad[equal][4][1:]
+    cases.append(('equal record digest altered', bad, records))
+    bad = [list(r) for r in rows]
+    bad[equal][3] = 'padding'
+    cases.append(('equal window relabelled padding', bad, records))
+    bad = [list(r) for r in rows]
+    bad[equal][2] = 'equal'
+    cases.append(('prior already equal', bad, records))
+    bad = [list(r) for r in rows]
+    del bad[equal]
+    cases.append(('one equal window dropped', bad, records))
+    cases.append(('duplicate window row', [list(r) for r in rows] + [list(rows[equal])], records))
+    other = next((i for i, r in enumerate(rows) if r[3] != 'equal'), None)
+    if other is not None:
+        bad = [list(r) for r in rows]
+        bad[other][4] = compare.digest(target.frame(int(bad[other][0], 16)))
+        cases.append(('differing window claimed equal', bad, records))
+    out = []
+    for name, case_rows, case_records in cases:
+        try:
+            check(target, case_rows, case_records)
+            out.append((name, 'ACCEPTED'))
+        except Exception:
+            out.append((name, 'rejected'))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--rustc-open', action='store_true')
+    ap.add_argument('--cargo-open', action='store_true')
+    ap.add_argument('--max-files', type=int, default=0)
+    ap.add_argument('--max-crates', type=int, default=0)
+    ap.add_argument('--jobs', type=int, default=4)
+    ap.add_argument('--report', action='store_true')
+    ap.add_argument('--open', action='store_true')
+    args = ap.parse_args()
+    target = unwind.load_target()
+    if args.rustc_open or args.cargo_open or args.report or args.open:
+        vaults = vaults_starts()
+        prior = committed_prior(target)
+        owners = base.window_owners()
+        ledger = base.make_filtered_ledger(target, prior)
+        install_filter(vaults)
+        if args.open:
+            counts = base.discover_open_packets(ledger, prior, owners)
+            print(sum(counts.values()), 'open vaults windows')
+            for pkt, n in counts.most_common():
+                print(n, pkt)
+        if args.rustc_open:
+            base.run_rustc_open(ledger, prior, owners, args.jobs, args.max_files)
+        if args.cargo_open:
+            base.run_cargo_open(ledger, prior, owners, args.jobs, args.max_crates, 1, False)
+        if args.report:
+            out = report(ledger, target, prior, owners, vaults)
+            print('REPORT:', json.dumps(out['totals'], indent=1), flush=True)
+        return
+    rows, dropped, totals = check(target)
+    print(f'{rows} windows rechecked against #115 ({dropped} no longer registered vaults)')
+    print(json.dumps(totals, indent=1))
+    ctrl = controls(target)
+    for name, outcome in ctrl:
+        print(f'control: {name}: {outcome}')
+    unwind.require(all(o == 'rejected' for _, o in ctrl), 'a negative control was accepted')
+
+
+if __name__ == '__main__':
+    main()

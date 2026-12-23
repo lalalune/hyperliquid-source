@@ -1,11 +1,14 @@
 $ git rev-parse HEAD
-bbc50d54a8cf3736401b036511f1724d7bbe64c2
+bd44d206e0760d35de884c7320c6427254fee8a7
 $ rustc +1.95.0 --version
 rustc 1.95.0 (59807616e 2026-04-14)
 Objects: the build recipe of each consumers.json entry; agent-seq and hyperliquidity were built from a tree whose top-level entries link to this checkout (work/ under $TMPDIR).
-BUILD-OK
 2556f24d045caa65a1caf5a5006dae61f6337fd707780c87d6bf6c68a6511bc5  OBJDIR/agent-seq/seq_bin.libseq.seq.9e20c91a94c6815f-cgu.0.rcgu.o.rcgu.o
 b6def29e4b3eb84d86a46aa96f8ee684cd4edd7a7e342c1439b2a0540b2a0731  OBJDIR/hyperliquidity/hyp_bin.libhyp.hyp.50286411bec988a0-cgu.00.rcgu.o.rcgu.o
+805ed1265e512c7f3c8667966bd76aaf5f7a264e7dc550d2194392ea9d02304c  OBJDIR/p02/alt_state_decode_bin-786c639c66f2c79e.alt_state_decode-d72606f740645f89.alt_state_decode.8a90843415935fcc-cgu.00.rcgu.o.rcgu.o
+ce31e8d6c736467ef89aee5e3d87ac4c995f9af1150dfcdee886a74915f4455a  OBJDIR/p07/p05_json_bin-ed7df3a5beb16798.p05_json-abca275c69d70ec1.p05_json.e34094b822048be5-cgu.00.rcgu.o.rcgu.o
+987d3d1e71b881fe80a670f4175e4a037fb58e1c51661de26ec14a97bfff7601  OBJDIR/p07/p05_json_bin-ed7df3a5beb16798.p05_json-abca275c69d70ec1.p05_json.e34094b822048be5-cgu.02.rcgu.o.rcgu.o
+3d4d334afa14975ededd2c236c23ac98458b0c5f986e69cb8be796cf98619bef  OBJDIR/p07/p05_json_bin-ed7df3a5beb16798.p05_json-abca275c69d70ec1.p05_json.e34094b822048be5-cgu.13.rcgu.o.rcgu.o
 be93db0ca59feae54eb6387d9415f9dfb5b15ac68cb2d9939db29866712f3bf2  OBJDIR/std-logic/std_logic.action_logic_std.5e690b67c3c10109-cgu.0.rcgu.o
 b8b87869494dbd7ca72459e122c9fda9a7a1d41015048678d53a194da91ad4f4  OBJDIR/stream-e2/e2.o
 caa5c26f2ce14c32c8257be8c693b88a8bb549699c4ff86b9d8bc6437429e1a3  OBJDIR/vote/search.round.dd4953e604b3bb6c-cgu.1.rcgu.o
@@ -20,7 +23,12 @@ $ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py OBJDI
 0x57c3c90 _ZN36node115_stream_e2_logic_byte_matches31l1_shared_node_ro lea 17 table 0x935158 cells 22 equal True consumer non-reloc diffs 0
 0x57d5580 _ZN5round6locate28_$u7b$$u7b$closure$u7d$$u7d$17h706feb7015d lea 62 table 0x935244 cells 113 equal True consumer non-reloc diffs 0
 0x24a8b30 _ZN5round6locate28_$u7b$$u7b$closure$u7d$$u7d$17h706feb7015d lea 62 table 0x5ee50c cells 113 equal True consumer non-reloc diffs 0
-tables 10 equal 10 bytes 8696
+0x17f5f80 _RINvXsj_NtCs2hmRfj2XdxQ_9rmp_serde6decodeQINtB6_12Deseriali lea 316 table 0x4aa480 cells 266 equal True consumer non-reloc diffs 0
+0x2f7b110 _RINvXsj_NtCs2hmRfj2XdxQ_9rmp_serde6decodeQINtB6_12Deseriali lea 316 table 0x653994 cells 266 equal True consumer non-reloc diffs 0
+0x47cbfd0 _RINvXsj_NtCs2hmRfj2XdxQ_9rmp_serde6decodeQINtB6_12Deseriali lea 316 table 0x7efee4 cells 266 equal True consumer non-reloc diffs 0
+0x3fe4f20 _RINvXs5_NtCsiiBtqrWs06_10serde_json2deQINtB6_12Deserializer lea 444 table 0x7bfd64 cells 5 equal True consumer non-reloc diffs 0
+0x40f88e0 _RINvXs5_NtCsiiBtqrWs06_10serde_json2deQINtB6_12Deserializer lea 444 table 0x7c153c cells 5 equal True consumer non-reloc diffs 0
+tables 15 equal 15 bytes 11928
 $ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py
 0x534534 cells 492 placed from case offsets equals #115 True
 0x53547c cells 468 placed from case offsets equals #115 True
@@ -32,4 +40,9 @@ $ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py
 0x935158 cells 22 placed from case offsets equals #115 True
 0x935244 cells 113 placed from case offsets equals #115 True
 0x5ee50c cells 113 placed from case offsets equals #115 True
-tables 10 bytes 8696
+0x4aa480 cells 266 placed from case offsets equals #115 True
+0x653994 cells 266 placed from case offsets equals #115 True
+0x7efee4 cells 266 placed from case offsets equals #115 True
+0x7bfd64 cells 5 placed from case offsets equals #115 True
+0x7c153c cells 5 placed from case offsets equals #115 True
+tables 15 bytes 11928
