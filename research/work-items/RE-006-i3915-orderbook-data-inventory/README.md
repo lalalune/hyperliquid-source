@@ -60,13 +60,16 @@ is a snapshot and later registry changes are counted on stderr only. Output: [co
 
 | Section and kind | Covered by a data window | Addresses |
 | --- | ---: | ---: |
-| `.rodata` constant or text | 857 | 1,671 |
-| `.data.rel.ro` vtable | 240 | 336 |
+| `.rodata` constant or text | 874 | 1,671 |
+| `.data.rel.ro` vtable | 247 | 336 |
 | `.data.rel.ro` pointer table | 204 | 210 |
 | `.data.rel.ro` panic `Location` | 145 | 172 |
 | `.data` other | 0 | 4 |
 
-Snapshot of 2026-12-23 (run 13), the numbers in the table above: covering window components as printed in [coverage.log](coverage.log) (orderbook 951, library code under foundation 271, action-wire 86, library code under action-wire 33, library code under orderbook 32, foundation 15, assets 11, library code under serialization 8, exchange 7, evm 6, risk 6, library code under storage 6, dex-registry 5, consensus 2, fees 2, serialization 2, bridge 1, l1-shared 1, vaults library 1). Between the run 12 and run 13 snapshots 359 addresses changed covering window, mostly data windows registered by other lanes; the run 12 table read 611, 203, 153 and 135.
+Snapshot of 2026-12-23 (run 14), the numbers in the table above: 7 more vtables (the `<Option<Cloid> as Debug>`
+vtables of RE-006-i3915-orderbook-expected-vtables) and 17 more constants (other lanes) are covered; covering window
+components in [coverage.log](coverage.log) are orderbook 958, library code under foundation 281, action-wire 86, exchange 8,
+abci 6, the rest as in run 13. Earlier snapshot of 2026-12-23 (run 13): covering window components as printed in [coverage.log](coverage.log) (orderbook 951, library code under foundation 271, action-wire 86, library code under action-wire 33, library code under orderbook 32, foundation 15, assets 11, library code under serialization 8, exchange 7, evm 6, risk 6, library code under storage 6, dex-registry 5, consensus 2, fees 2, serialization 2, bridge 1, l1-shared 1, vaults library 1). Between the run 12 and run 13 snapshots 359 addresses changed covering window, mostly data windows registered by other lanes; the run 12 table read 611, 203, 153 and 135.
 
 Earlier snapshot of 2026-12-23 (run 12): covering window components as printed in [coverage.log](coverage.log)
 (orderbook 862, library code under foundation 175, library code under orderbook 24, action-wire 13, library code under
