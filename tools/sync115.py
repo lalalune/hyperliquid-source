@@ -398,7 +398,26 @@ class BadAlloc(Exception):
 
 
 class StackCheckFailed(Exception):
-    """The canary check failed (__stack_chk_fail)."""
+    """The canary check failed (__stack_chk_fail).
+
+    Carries the writer state as it stood when the canary was
+    checked: the check runs before every return (and in the
+    .cold cleanup), i.e. after Flush/SyncInternal have run and
+    after seen_error was set / pending_sync was cleared on the
+    paths that do so. Without it run_case reported the entry
+    state and flush_called/sync_internal_called False even when
+    both callees had already run.
+    """
+
+    def __init__(self, message, seen_error=None, pending_sync=None,
+                 effective=None, flush_called=False,
+                 sync_internal_called=False):
+        super().__init__(message)
+        self.seen_error = seen_error
+        self.pending_sync = pending_sync
+        self.effective = effective
+        self.flush_called = flush_called
+        self.sync_internal_called = sync_internal_called
 
 
 def _ok_status():
@@ -487,10 +506,14 @@ def sync(writer, use_fsync, flush_result=None, sync_result=None,
     if seen_error:
         if new_throws == "prev_error":
             if not canary_ok:
-                raise StackCheckFailed("cold canary")
+                raise StackCheckFailed(
+                    "cold canary", seen_error=True,
+                    pending_sync=pending_sync)
             raise BadAlloc("prev_error new[]")
         if not canary_ok:
-            raise StackCheckFailed("return canary")
+            raise StackCheckFailed(
+                "return canary", seen_error=True,
+                pending_sync=pending_sync)
         return {"status": _fresh_error(5, PREV_ERROR_MSG),
                 "seen_error": True, "pending_sync": pending_sync,
                 "effective": None, "flush_called": False,
@@ -500,7 +523,9 @@ def sync(writer, use_fsync, flush_result=None, sync_result=None,
     s = flush_result
     if s["code"] != 0:
         if not canary_ok:
-            raise StackCheckFailed("return canary")
+            raise StackCheckFailed(
+                "return canary", seen_error=True,
+                pending_sync=pending_sync, flush_called=True)
         return {"status": _copy_status(s),
                 "seen_error": True, "pending_sync": pending_sync,
                 "effective": None, "flush_called": True,
@@ -513,34 +538,52 @@ def sync(writer, use_fsync, flush_result=None, sync_result=None,
         raise ValueError("fs_tracer is null (unreachable state)")
     if use_direct_io_throws:
         if not canary_ok:
-            raise StackCheckFailed("cold canary")
+            raise StackCheckFailed(
+                "cold canary", seen_error=False,
+                pending_sync=pending_sync, effective=effective,
+                flush_called=True)
         raise UseDirectIoThrew()
     if f["use_direct_io"]:
         if not canary_ok:
-            raise StackCheckFailed("return canary")
+            raise StackCheckFailed(
+                "return canary", seen_error=False,
+                pending_sync=False, effective=effective,
+                flush_called=True)
         return {"status": _ok_status(), "seen_error": False,
                 "pending_sync": False, "effective": effective,
                 "flush_called": True, "sync_internal_called": False}
     if not pending_sync:
         if not canary_ok:
-            raise StackCheckFailed("return canary")
+            raise StackCheckFailed(
+                "return canary", seen_error=False,
+                pending_sync=False, effective=effective,
+                flush_called=True)
         return {"status": _ok_status(), "seen_error": False,
                 "pending_sync": False, "effective": effective,
                 "flush_called": True, "sync_internal_called": False}
     if sync_throws:
         if not canary_ok:
-            raise StackCheckFailed("cold canary")
+            raise StackCheckFailed(
+                "cold canary", seen_error=False,
+                pending_sync=pending_sync, effective=effective,
+                flush_called=True, sync_internal_called=True)
         raise SyncInternalThrew()
     local = _move_status(sync_result)
     if local["code"] != 0:
         if not canary_ok:
-            raise StackCheckFailed("return canary")
+            raise StackCheckFailed(
+                "return canary", seen_error=True,
+                pending_sync=pending_sync, effective=effective,
+                flush_called=True, sync_internal_called=True)
         return {"status": _copy_status(local),
                 "seen_error": True, "pending_sync": pending_sync,
                 "effective": effective, "flush_called": True,
                 "sync_internal_called": True}
     if not canary_ok:
-        raise StackCheckFailed("return canary")
+        raise StackCheckFailed(
+            "return canary", seen_error=False, pending_sync=False,
+            effective=effective, flush_called=True,
+            sync_internal_called=True)
     return {"status": _ok_status(), "seen_error": False,
             "pending_sync": False, "effective": effective,
             "flush_called": True, "sync_internal_called": True}
@@ -595,12 +638,20 @@ def run_case(inputs):
                "pending_sync": writer["pending_sync"],
                "effective": None, "flush_called": False,
                "sync_internal_called": False}
-    except StackCheckFailed:
+    except StackCheckFailed as exc:
+        # The canary is checked after the callees ran and after
+        # seen_error/pending_sync were updated, so report the
+        # state carried by the exception, not the entry state.
         out = {"outcome": "stack_check_failed",
-               "seen_error": writer["seen_error"],
-               "pending_sync": writer["pending_sync"],
-               "effective": None, "flush_called": False,
-               "sync_internal_called": False}
+               "seen_error": (writer["seen_error"]
+                              if exc.seen_error is None
+                              else exc.seen_error),
+               "pending_sync": (writer["pending_sync"]
+                                if exc.pending_sync is None
+                                else exc.pending_sync),
+               "effective": exc.effective,
+               "flush_called": exc.flush_called,
+               "sync_internal_called": exc.sync_internal_called}
     if "invariant" in inputs:
         out["invariant"] = inputs["invariant"]
         out["invariant_expected"] = invariant_value(inputs["invariant"])
