@@ -1,0 +1,43 @@
+$ python3 -B research/work-items/RE-008-i3928-staking-type-owner-chains-115/verify.py
+0x1b9b820 MessagePack visitor 0x182ac30 thunk 0x18b9370 <- 0x19123b0  elf-rmp-action-readers-1b9b820 -
+0x334ed60 MessagePack visitor 0x2fb0a00 thunk 0x3041b60 <- 0x31db850  node115-alt-decode2-334ed60 -
+0x4936050 MessagePack visitor 0x48045b0 thunk 0x488d9f0 <- 0x49e3700  elf-rmp-action-readers-4936050 -
+0x1ea05e0 JSON        visitor 0x1d793e0 thunk 0x1d718d0 <- 0x1e91e20  node115-staking-pending-json-1ea05e0 vendored-crates
+0x404eaa0 JSON        visitor 0x3ef45b0 thunk 0x3eec6a0 <- 0x4004910  node115-p07-json2-404eaa0 vendored-crates
+5 readers, 33471 B, all reached only from CStaking readers
+negative controls rejected: foreign visitor, non-reader start, foreign thunk caller
+0x18639e0 PendingWithdrawals     roots 0x19123b0
+0x1b9b820 PendingWithdrawals     roots 0x19123b0
+0x1c23560 ActionTracker          roots 0x1b8fc60
+0x1ea05e0 PendingWithdrawals     roots 0x1e91e20
+0x2fc8920 ActionTracker          roots 0x30bf1b0
+0x2fead60 PendingWithdrawals     roots 0x31db850
+0x32379c0 ActionTracker          roots 0x30bf1b0
+0x334ed60 PendingWithdrawals     roots 0x31db850
+0x404eaa0 PendingWithdrawals     roots 0x4004910
+0x4837b60 PendingWithdrawals     roots 0x49e3700
+0x4936050 PendingWithdrawals     roots 0x49e3700
+0x4982ab0 ActionTracker          roots 0x4985220
+0x53d4ab0 Decibps                roots 0x4bcfb20
+13 functions settled by 35 edges and 9 staking own-type roots
+negative graph controls rejected: missing edge, missing root, foreign caller added
+0x2fc8920 label names ActionTracker, the struct text it loads
+graph node 0x18b9370   153 B foundation dep:vendored-crates node115-alt-decode5-18b9370
+graph node 0x196bf00  3081 B foundation dep:vendored-crates node115-p02-decode-196bf00
+graph node 0x19e68f0  2073 B foundation dep:vendored-crates node115-rmp-anyinner-19e68f0
+graph node 0x1d718d0   126 B foundation dep:vendored-crates alt-trading-json-1d718d0
+graph node 0x27c65a0  1437 B foundation node115-foundation-vote-map-27c65a0
+graph node 0x28023d0  1181 B foundation node115-foundation-vote-tracker-map-28023d0
+graph node 0x3041b60   153 B foundation dep:vendored-crates node115-alt-decode5-3041b60
+graph node 0x31baf10  2073 B foundation dep:vendored-crates node115-rmp-anyinner-31baf10
+graph node 0x32d1b20  3081 B foundation dep:vendored-crates node115-p02-decode-32d1b20
+graph node 0x3746f50  1313 B foundation node115-p02-decode-3746f50
+graph node 0x376b250  1059 B foundation node115-p02-decode-376b250
+graph node 0x3eec6a0   126 B foundation dep:vendored-crates alt-trading-json-3eec6a0
+graph node 0x3ef45b0 23658 B unregistered
+graph node 0x48045b0 21490 B unregistered
+graph node 0x488d9f0   153 B foundation dep:vendored-crates node115-alt-decode5-488d9f0
+graph node 0x4ae4600  3081 B foundation dep:vendored-crates node115-p02-decode-4ae4600
+graph node 0x4bff3f0  2073 B foundation dep:vendored-crates node115-rmp-anyinner-4bff3f0
+graph node 0x597a430  1309 B unregistered
+graph node 0x59a2590  1055 B unregistered
