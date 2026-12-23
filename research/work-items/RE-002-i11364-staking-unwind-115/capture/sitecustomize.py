@@ -1,5 +1,5 @@
 """Loaded by packet build commands that capture.py runs: after every rustc or cargo subprocess, copy the new
-x86-64 relocatable objects it left in its working, output or target directories into UNWIND_CAPTURE."""
+x86-64 relocatable objects and rlib archives it left in its working, output or target directories into UNWIND_CAPTURE."""
 import os
 import shutil
 import subprocess
@@ -45,7 +45,7 @@ def _collect(words, kwargs, began):
         if folder in STOP or not folder.is_dir() or folder in seen:
             continue
         seen.add(folder)
-        for path in folder.rglob('*.o'):
+        for path in [*folder.rglob('*.o'), *folder.rglob('*.rlib')]:
             try:
                 if path.stat().st_mtime < began - 1:
                     continue
@@ -53,7 +53,7 @@ def _collect(words, kwargs, began):
                     head = f.read(20)
             except OSError:
                 continue
-            if head[:4] == b'\x7fELF' and head[16:20] == b'\x01\x00\x3e\x00':
+            if head[:4] == b'\x7fELF' and head[16:20] == b'\x01\x00\x3e\x00' or head[:8] == b'!<arch>\n':
                 n = len(os.listdir(DEST)) if os.path.isdir(DEST) else 0
                 os.makedirs(DEST, exist_ok=True)
                 shutil.copyfile(path, os.path.join(DEST, f'{n:06d}-{path.name}'))
