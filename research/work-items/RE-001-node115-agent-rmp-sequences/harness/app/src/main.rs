@@ -102,13 +102,22 @@ pub struct Tracker3 {
     timed_ids: Vec<(u64, Time)>,
     timed_names: Vec<(String, Time)>,
     timed_pairs: Vec<(u32, Time)>,
+    #[cfg(feature = "agent-elements")]
+    agent_ids: Vec<(Agent, u64)>,
+    #[cfg(feature = "agent-elements")]
+    agent_flags: Vec<(Agent, bool)>,
 }
 #[inline(never)]
 fn save_tracker3(g: &Tracker3, p: &str) -> anyhow::Result<()> {
     fu::write_value(g, p)
 }
 
+#[cfg(feature = "epochs")]
+mod epochs;
+
 fn main() {
+    #[cfg(feature = "epochs")]
+    black_box(epochs::save_epochs as fn(&epochs::Epochs, &str) -> anyhow::Result<()>);
     black_box(save_tracker2 as fn(&Tracker2, &str) -> anyhow::Result<()>);
     black_box(save_tracker3 as fn(&Tracker3, &str) -> anyhow::Result<()>);
     black_box(save_tracker as fn(&Tracker, &str) -> anyhow::Result<()>);
