@@ -53,6 +53,13 @@ class ShortProjectionExactTests(unittest.TestCase):
    with self.assertRaisesRegex(ValueError,'exact u8'):t.short_projection(self.Image(),b'a',initial,[])
   for actions in ('x',None,[(0,1)],[(0,1,256)],[(True,0,0)],[(0,1,-1)],[(0,1,Sub(2))],'abc'):
    with self.assertRaises(ValueError):t.short_projection(self.Image(),b'a',0,actions)
+  class LyingMeta(type):
+   def __eq__(cls,other):return True
+   __hash__=type.__hash__
+  class LyingActions(list,metaclass=LyingMeta):pass
+  class LyingAction(tuple,metaclass=LyingMeta):pass
+  with self.assertRaisesRegex(ValueError,'exact list or tuple'):t.short_projection(self.Image(),b'a',0,LyingActions([(0,1,255)]))
+  with self.assertRaisesRegex(ValueError,'exact 3-item'):t.short_projection(self.Image(),b'a',0,[LyingAction((0,1,255))])
   self.assertEqual(t.short_projection(self.Image(),b'a\n',1,[(0,1,255)]),[0,1,2,[1,0x20202020,4,1],[0,0,2,1]])
   self.assertEqual(t.short_projection(self.Image(),b'',255,[]),[0,255,0])
 class RequireExactTests(unittest.TestCase):
