@@ -138,6 +138,12 @@ def operands(T, O, w, rel):
 
 def compile_(src, tmp):
     """Compile every crate in order. The object of the last one, after ThinLTO, is compared."""
+    # With the rust-src component installed, rustc names inlined std code by its local path;
+    # map it back to /rustc/<commit> as in node 115 (no effect without rust-src).
+    vv = subprocess.run(["rustc", "+1.95.0", "-vV"], capture_output=True, text=True, check=True).stdout
+    commit = next(l.split()[1] for l in vv.splitlines() if l.startswith("commit-hash:"))
+    sysroot = subprocess.run(["rustc", "+1.95.0", "--print", "sysroot"], capture_output=True, text=True, check=True).stdout.strip()
+    remap = ["--remap-path-prefix", f"{sysroot}/lib/rustlib/src/rust=/rustc/{commit}"]
     for c in CFG["crates"]:
         text = (src / c["source"]).read_text()
         for mark, line in c.get("place_at_line", {}).items():
@@ -146,7 +152,7 @@ def compile_(src, tmp):
         f = Path(tmp) / c["path"]
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(text)
-        cmd = ["rustc", "+1.95.0", "--edition=2021", "--crate-name", c["name"], *CFG["flags"], *c["flags"], "-L", ".", c["path"]]
+        cmd = ["rustc", "+1.95.0", "--edition=2021", "--crate-name", c["name"], *CFG["flags"], *remap, *c["flags"], "-L", ".", c["path"]]
         p = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True)
         if p.returncode:
             raise SystemExit(" ".join(cmd) + "\n" + p.stderr[-3000:])

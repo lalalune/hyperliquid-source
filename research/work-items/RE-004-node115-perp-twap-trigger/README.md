@@ -145,6 +145,18 @@ raw-equal bodies. No twin credit,
 component denominator or gate change. The allocator, memcpy binding at
 runtime, round implementation, panic helpers, personality and unwind
 runtime remain outside this source comparison. Panic source locations
-differ. No vtable operand occurs locally. Check the caller at 0x2d32de0
+now agree (see below). No vtable operand occurs locally. Check the caller at 0x2d32de0
 next for transfer of the owned name into the event. Full metadata layout,
 linked data placement and whole-ELF identity remain open.
+
+## Panic locations (2026-12-23)
+
+Node 115 loads two Location records here: l1/src/perp_meta.rs:163:38 (asset lookup unwrap) and
+l1/src/perp_meta.rs:287:28 (the 6 - sz_decimals subtraction). The harness crate root is now
+harness/l1/src/lib.rs ([lib] path in Cargo.toml), and the rows and prices modules sit in
+harness/l1/src/perp_meta.rs on those lines and columns (set by padding; the other lines of that node
+file are not recovered). bodies.bin is unchanged. census.json and running.json were regenerated with
+--generate: only the source_location triples (now [19, 163, 38] and [19, 287, 28]) and LLVM anon symbol
+names changed, the metrics are the same (937 raw-equal bytes, 0 differences outside relocations; running
+body 935 raw-equal positions). tools/panic_locations_115.py reports no location missing from harness code.
+Log: offline.log, 2026-12-23 section.
