@@ -47,10 +47,24 @@ def storage_starts():
 
 
 def committed_prior(target):
-    """Best verdict per window over every committed ledger except this packet."""
+    """Best verdict per window over every committed ledger except this packet.
+
+    import_ledgers keeps one best record per window, so where this packet already holds the best record the other
+    ledgers' verdict is hidden; the prior recorded in this packet's results.tsv (taken before the row existed) is used.
+    """
     mine = str(HERE.relative_to(ROOT))
-    return {va: rec['result'] for va, rec in unwind_registry.import_ledgers(target, ROOT).items()
-            if not rec.get('evidence', '').startswith(mine)}
+    recorded = {}
+    if (HERE / 'results.tsv').exists():
+        for line in (HERE / 'results.tsv').read_text().splitlines()[1:]:
+            p = line.split('	')
+            recorded[int(p[0], 16)] = p[2]
+    out = {}
+    for va, rec in unwind_registry.import_ledgers(target, ROOT).items():
+        if not rec.get('evidence', '').startswith(mine):
+            out[va] = rec['result']
+        elif recorded.get(va, '-') != '-':
+            out[va] = recorded[va]
+    return out
 
 
 def upstream_owners(owners):
@@ -89,6 +103,13 @@ def install_filter(storage):
     base.discover_open_packets = discover
 
 
+# Scripts that take fixed arguments instead of an output path; each list is run in order, as the packet README does.
+INVOCATIONS = {
+    'RE-009-i3910-home-scan': (['a', 'scan'], ['a', 'exact']),
+    'RE-009-i3910-owned-open': (['a'],),
+}
+
+
 def run_build_sh(ledger, prior, owners, max_scripts=0, timeout=3600):
     """Run the build.sh of each open storage packet into a fresh work/ folder and ingest every ELF object it leaves.
 
@@ -117,15 +138,15 @@ def run_build_sh(ledger, prior, owners, max_scripts=0, timeout=3600):
             began = time.time()
             before = set(work.iterdir())
             note = ''
-            for arg in (f'work/uws-{idx}-{os.getpid()}', f'uws{idx}x{os.getpid()}'):
+            for args in INVOCATIONS.get(pkt, ([f'work/uws-{idx}-{os.getpid()}'], [f'uws{idx}x{os.getpid()}'])):
                 try:
-                    run = subprocess.run(['bash', str(script), arg], cwd=ROOT, capture_output=True, text=True,
+                    run = subprocess.run(['bash', str(script), *args], cwd=ROOT, capture_output=True, text=True,
                                          timeout=timeout, stdin=subprocess.DEVNULL)
                     errs = [l for l in (run.stderr or '').splitlines() if l.strip()]
                     note = '' if run.returncode == 0 else f'exit {run.returncode}: ' + (errs[-1] if errs else '')[:120]
                 except subprocess.TimeoutExpired:
                     note = 'timeout'
-                if set(work.iterdir()) - before:
+                if pkt not in INVOCATIONS and set(work.iterdir()) - before:
                     break
             new = sorted(set(work.iterdir()) - before)
             blobs = []
