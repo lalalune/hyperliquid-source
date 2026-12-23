@@ -627,9 +627,9 @@ impl InfoApiServer {
                 body: crate::response::max_market_order_ntls_json(),
             },
             InfoRequestKind::Meta => {
-                // `meta` declares the same optional `dex` as
-                // `perpDexLimits`: a mistyped value is a deserialize
-                // failure, not the empty dex answered with a 200.
+                // `meta` declares an optional `dex`: a mistyped
+                // value is a deserialize failure, not the empty dex
+                // answered with a 200.
                 let dex = match extract_optional_string_field(body, "dex") {
                     Ok(dex) => dex.unwrap_or_default(),
                     Err(resp) => return resp,
@@ -1106,8 +1106,12 @@ impl InfoApiServer {
                 }
             }
             InfoRequestKind::PerpDexLimits => {
-                let dex = match extract_optional_string_field(body, "dex") {
-                    Ok(dex) => dex.unwrap_or_default(),
+                // `dex` is a required string here (unlike `meta`):
+                // node #115 refuses a body without it at
+                // deserialization, so defaulting to the empty dex
+                // answered a refused request with a 200 `null`.
+                let dex = match extract_required_string_field(body, "dex") {
+                    Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
                 InfoHttpResponse {
@@ -1151,8 +1155,11 @@ impl InfoApiServer {
                 }
             }
             InfoRequestKind::PerpDexStatus => {
-                let dex = match extract_optional_string_field(body, "dex") {
-                    Ok(dex) => dex.unwrap_or_default(),
+                // Required `dex`, as in `perpDexLimits` above:
+                // a missing or null value is a deserialize
+                // failure, not the empty dex's default status.
+                let dex = match extract_required_string_field(body, "dex") {
+                    Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
                 let st = self
@@ -1509,8 +1516,11 @@ pub(crate) fn validate_request_fields(
         | ApprovedBuilders
         | BorrowLendUserState
         | UserStarState => extract_required_user_address(body).map(|_| ()),
-        Meta | PerpsAtOpenInterestCap | PerpDexLimits | PerpDexStatus => {
+        Meta | PerpsAtOpenInterestCap => {
             extract_optional_string_field(body, "dex").map(|_| ())
+        }
+        PerpDexLimits | PerpDexStatus => {
+            extract_required_string_field(body, "dex").map(|_| ())
         }
         SpotMeta => extract_optional_bool_field(body, "includeDebugDetails").map(|_| ()),
         VaultSummaries => match top_level_value(body, "leader") {
@@ -1695,7 +1705,8 @@ fn extract_required_address_field(body: &[u8], field: &str) -> Result<[u8; 20], 
     })
 }
 
-/// Extract a required top-level JSON string field (`coin`, `venue`).
+/// Extract a required top-level JSON string field (`coin`, `venue`,
+/// and the `dex` of `perpDexLimits`/`perpDexStatus`).
 /// These variants declare the field as a plain string, so a missing or
 /// non-string value is a deserialize failure like a missing `user` or
 /// `token`; defaulting to `""` would silently answer a query for the
@@ -2041,17 +2052,15 @@ mod optional_field_tests {
         }
         // Absent and null keep the default; a string is read as before.
         assert_eq!(
-            extract_optional_string_field(br#"{"type":"perpDexLimits"}"#, "dex").unwrap(),
+            extract_optional_string_field(br#"{"type":"meta"}"#, "dex").unwrap(),
             None
         );
         assert_eq!(
-            extract_optional_string_field(br#"{"type":"perpDexLimits","dex":null}"#, "dex")
-                .unwrap(),
+            extract_optional_string_field(br#"{"type":"meta","dex":null}"#, "dex").unwrap(),
             None
         );
         assert_eq!(
-            extract_optional_string_field(br#"{"type":"perpDexLimits","dex":"perp"}"#, "dex")
-                .unwrap(),
+            extract_optional_string_field(br#"{"type":"meta","dex":"perp"}"#, "dex").unwrap(),
             Some("perp".to_string())
         );
     }
@@ -2060,8 +2069,8 @@ mod optional_field_tests {
     fn mistyped_dex_on_the_remaining_dex_kinds_is_a_deserialize_error() {
         // `meta`, `clearinghouseState`, `openOrders`,
         // `frontendOpenOrders`, `subAccounts`, and
-        // `perpsAtOpenInterestCap` declare the same optional `dex`
-        // as `perpDexLimits`, but their dispatch arms never read it,
+        // `perpsAtOpenInterestCap` declare an optional `dex`,
+        // but their dispatch arms never read it,
         // so a mistyped value was answered for the empty dex with a
         // 200 instead of failing deserialization.
         for body in [
@@ -2206,6 +2215,42 @@ mod file_snapshot_field_tests {
                 "{}",
                 String::from_utf8_lossy(body)
             );
+        }
+    }
+}
+
+#[cfg(test)]
+mod perp_dex_required_dex_tests {
+    use super::*;
+
+    #[test]
+    fn missing_or_null_dex_on_perp_dex_limits_and_status_is_a_deserialize_error() {
+        // Node #115 declares `dex: String` (no default) for both
+        // kinds -- see `src/hl-node/src/info_request.rs` and its
+        // required-members table -- so a body without `dex`, or
+        // with `dex: null`, never reaches the handler. Treating it
+        // as the optional `dex` of `meta` answered both with a
+        // 200 for the empty dex instead.
+        for (kind, body) in [
+            (InfoRequestKind::PerpDexLimits, &br#"{"type":"perpDexLimits"}"#[..]),
+            (InfoRequestKind::PerpDexLimits, br#"{"type":"perpDexLimits","dex":null}"#),
+            (InfoRequestKind::PerpDexStatus, br#"{"type":"perpDexStatus"}"#),
+            (InfoRequestKind::PerpDexStatus, br#"{"type":"perpDexStatus","dex":null}"#),
+        ] {
+            let err = validate_request_fields(kind, body).unwrap_err();
+            assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
+            assert_eq!(
+                err.body,
+                "Failed to deserialize the JSON body into the target type"
+            );
+        }
+        // A present string -- including the empty main-DEX name --
+        // still validates exactly as before.
+        for (kind, body) in [
+            (InfoRequestKind::PerpDexLimits, &br#"{"type":"perpDexLimits","dex":""}"#[..]),
+            (InfoRequestKind::PerpDexStatus, br#"{"type":"perpDexStatus","dex":"hip3"}"#),
+        ] {
+            assert!(validate_request_fields(kind, body).is_ok());
         }
     }
 }
