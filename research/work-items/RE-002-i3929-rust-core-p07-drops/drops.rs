@@ -5,6 +5,7 @@ extern "C" {
     fn _rjem_sdallocx(ptr: *mut u8, size: usize, flags: i32);
     fn _rjem_malloc(size: usize) -> *mut u8;
 }
+extern "C-unwind" { fn opaque(kind: usize, ptr: *mut u8); }
 struct Jemalloc;
 unsafe impl GlobalAlloc for Jemalloc {
     #[inline] unsafe fn alloc(&self, l: Layout) -> *mut u8 { _rjem_malloc(l.size()) }
@@ -38,6 +39,17 @@ pub mod t4f31440 {
     pub fn run() { only::run(); keep_e::run(); }
 }
 
+/// 0x4f2e3b0 0x51b4b00 0x5b0fee0 (225 B): drop_in_place::<Vec<Row>> for a 0xf8-byte row: 8 bytes without drop,
+/// a byte buffer at 0x8, a 0xb0-byte field at 0x20 dropped out of line (in #115 a copy of the rolling record Writer
+/// drop, 0x5b1f1c0), 0x28 bytes without drop. Callers: driftsort_main and Vec from_iter over 248-byte L1Map rows.
+pub mod t4f2e3b0 {
+    pub struct W(pub [u64; 22]);
+    impl Drop for W { #[inline(never)] fn drop(&mut self) { unsafe { super::opaque(0x4f2e3b0, self as *mut Self as *mut u8) } } }
+    #[repr(C)] pub struct Row { pub a: u64, pub s: Vec<u8>, pub w: W, pub rest: [u64; 5] }
+    pub fn run() { super::keep(core::ptr::drop_in_place::<Vec<Row>> as unsafe fn(*mut Vec<Row>)); }
+}
+
 fn main() {
     t4f31440::run();
+    t4f2e3b0::run();
 }

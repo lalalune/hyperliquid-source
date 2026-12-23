@@ -1,6 +1,9 @@
 """Match the build.sh objects against node 115 and write bodies.bin, bodies.json, windows.json and the shard.
 pack.py OBJDIR   (run from the repository root). select.json names, for each #115 start to register, the compiled
-body that must match it (a substring of the demangled symbol) and the window label."""
+body that must match it (a substring of the demangled symbol), the window label and, optionally, stand_in_callees:
+callees whose compiled body is a declared stand-in. A relocation to such a callee may differ from the #115 callee
+body (relmatch outcome "differs") only if its #115 destination starts a complete FDE; every other relocation must
+resolve equal or unverified."""
 import collections, glob, hashlib, json, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[2]
@@ -22,7 +25,13 @@ def main(objdir):
     for va in sorted(sel):
         if any(w["start"] < va + 1 and va < w["end"] for w in taken):
             rejected.append({"start": hex(va), "why": "already registered by another packet"}); continue
-        h = [x for x in best.get(va, []) if sel[va]["body"] in x["demangled"] and not x["differs"]]
+        stand = sel[va].get("stand_in_callees", [])
+        def ok(x):
+            for r in x["resolution"]:
+                if r["outcome"] == "differs" and not (any(c in r["detail"] for c in stand) and r["field_target"] in node.fde):
+                    return False
+            return True
+        h = [x for x in best.get(va, []) if sel[va]["body"] in x["demangled"] and ok(x)]
         if not h:
             rejected.append({"start": hex(va), "why": "no relocation-qualified body of the selected type"}); continue
         x = h[0]; body = bytes.fromhex(x["body"]); tgt = node.at(va, len(body))
@@ -39,7 +48,7 @@ def main(objdir):
         b = bodies[x["symbol"]]
         dests = [{"offset": r["offset"], "symbol": r["symbol"], "field_target": hex(r["field_target"]), "fde_start": r["field_target"] in node.fde,
                   "relmatch": r["outcome"], "detail": r["detail"][:200]} for r in x["resolution"]]
-        recs.append({"id": PREFIX + "%x" % va, "start": va, "end": va + len(body), "body": x["symbol"], "demangled": x["demangled"], "label": sel[va]["label"],
+        recs.append({"stand_in_callees": stand, "id": PREFIX + "%x" % va, "start": va, "end": va + len(body), "body": x["symbol"], "demangled": x["demangled"], "label": sel[va]["label"],
                      "source_offset": b["offset"], "source_body_sha256": b["body_sha256"], "target_body_sha256": sha(tgt),
                      "comparison": res, "relocations": x["relocations"], "relocation_destinations": dests})
     return blob, list(bodies.values()), recs, rejected

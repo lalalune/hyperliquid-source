@@ -81,6 +81,8 @@ class P07Drops(unittest.TestCase):
                 d = by_off[x["offset"]]
                 self.assertEqual(int(d["field_target"], 16), dest)
                 self.assertEqual(d["fde_start"], dest in self.fdes)
+                if d["relmatch"] == "differs":
+                    self.assertTrue(d["fde_start"] and any(c in d["detail"] for c in r["stand_in_callees"]), (r["id"], x["offset"]))
                 if x["kind"] == 4:
                     self.assertTrue(d["fde_start"] or (d["symbol"], dest) == ("_Unwind_Resume", 0x63F0A50), (r["id"], x["offset"]))
 
