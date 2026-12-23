@@ -896,11 +896,19 @@ impl EvmRpcServer {
                     .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?
                     as usize;
                 let block = self.backend.archive_block(blk_param)?;
-                let tx = block
-                    .and_then(|b| b.tx_hashes.get(idx))
-                    .and_then(|h| self.backend.transactions.get(h));
+                let tx = block.and_then(|b| {
+                    b.tx_hashes
+                        .get(idx)
+                        .and_then(|h| self.backend.transactions.get(h))
+                        .map(|t| (b, t))
+                });
                 Ok(match tx {
-                    Some(t) => format_tx_json(t, block.map(|b| b.base_fee_per_gas)),
+                    // The queried block and index locate the transaction, as in the
+                    // system-transaction and block-receipt projections; the stored
+                    // record's locator fields are not used here.
+                    Some((b, t)) => {
+                        format_tx_at(t, &b.hash, b.number, idx as u64, Some(b.base_fee_per_gas))
+                    }
                     None => "null".to_string(),
                 })
             }
@@ -912,11 +920,19 @@ impl EvmRpcServer {
                     .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?
                     as usize;
                 let block = self.backend.block_by_hash_115(&hash)?;
-                let tx = block
-                    .and_then(|b| b.tx_hashes.get(idx))
-                    .and_then(|h| self.backend.transactions.get(h));
+                let tx = block.and_then(|b| {
+                    b.tx_hashes
+                        .get(idx)
+                        .and_then(|h| self.backend.transactions.get(h))
+                        .map(|t| (b, t))
+                });
                 Ok(match tx {
-                    Some(t) => format_tx_json(t, block.map(|b| b.base_fee_per_gas)),
+                    // The queried block and index locate the transaction, as in the
+                    // system-transaction and block-receipt projections; the stored
+                    // record's locator fields are not used here.
+                    Some((b, t)) => {
+                        format_tx_at(t, &b.hash, b.number, idx as u64, Some(b.base_fee_per_gas))
+                    }
                     None => "null".to_string(),
                 })
             }
@@ -1211,12 +1227,20 @@ impl EvmRpcServer {
     fn format_block_json(&self, b: &RpcBlock, full_txs: bool) -> String {
         let txs_json = if full_txs {
             let mut s = String::from("[");
-            for h in &b.tx_hashes {
+            for (index, h) in b.tx_hashes.iter().enumerate() {
                 if let Some(tx) = self.backend.transactions.get(h) {
                     if s.len() > 1 {
                         s.push(',');
                     }
-                    s.push_str(&format_tx_json(tx, Some(b.base_fee_per_gas)));
+                    // Locate each transaction by this block and its position in it,
+                    // matching the system-transaction projection.
+                    s.push_str(&format_tx_at(
+                        tx,
+                        &b.hash,
+                        b.number,
+                        index as u64,
+                        Some(b.base_fee_per_gas),
+                    ));
                 }
             }
             s.push(']');
