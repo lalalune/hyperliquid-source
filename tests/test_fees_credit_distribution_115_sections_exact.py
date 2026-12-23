@@ -24,7 +24,7 @@ def load_sections():
     namespace = {'struct': struct, 'EvidenceError': EvidenceError}
     exec(compile(ast.Module(body=body, type_ignores=[]),
                  'fees_credit_distribution_115.py', 'exec'), namespace)
-    return namespace['sections']
+    return namespace["sections"], EvidenceError
 
 
 def synthetic_elf():
@@ -41,7 +41,7 @@ def synthetic_elf():
 
 class SectionsExactTests(unittest.TestCase):
     def test_sections_requires_exact_bytes(self):
-        sections = load_sections()
+        sections, evidence_error = load_sections()
         data = synthetic_elf()
 
         class SubBytes(bytes):
@@ -49,7 +49,7 @@ class SectionsExactTests(unittest.TestCase):
 
         for image in (bytearray(data), SubBytes(data), memoryview(data)):
             with self.subTest(image=type(image).__name__):
-                with self.assertRaisesRegex(ValueError, 'exact bytes'):
+                with self.assertRaisesRegex(evidence_error, "exact bytes"):
                     sections(image)
         self.assertEqual(sorted(sections(data).keys()), ['', '.shstrtab'])
 
