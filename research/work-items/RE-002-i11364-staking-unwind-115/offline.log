@@ -310,3 +310,24 @@ $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
 
 $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
 check ok 767 rows; 334 mutated-record controls rejected; {"-:no-compiled-binding": 21, "-:not-a-compared-complete-fde-window": 22, "bulk:equal": 454, "bulk:padding": 4, "bulk-open:not-built": 51, "this-packet:call-site-ranges": 1, "this-packet:equal": 167, "this-packet:padding": 16, "variants:equal": 31}
+
+=== third pass 2026-12-23T01:58:17Z, checkout d1cb3655036313dcae7a18a9be65a83a1c490341: capture also copies rlib archives (members read by compare.archive)
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/capture/capture.py $TMPDIR/wt RE-008-node115-staking-identity-batch-25 RE-008-alt-serializer-abi
+{"name": "capture:RE-008-node115-staking-identity-batch-25 (retry)", "functions": 2185, "bound": 618, "new_windows": 40, "new_equal": 40, "seconds": 11, "note": "exit 0; 176 objects"}
+{"name": "capture:RE-008-alt-serializer-abi (retry)", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 4, "note": "exit 0; 0 objects"}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
+{
+ "-:no-compiled-binding": 21,
+ "-:not-a-compared-complete-fde-window": 22,
+ "bulk:equal": 454,
+ "bulk:padding": 4,
+ "bulk-open:not-built": 42,
+ "this-packet:call-site-ranges": 1,
+ "this-packet:equal": 176,
+ "this-packet:padding": 16,
+ "variants:equal": 31
+}
+
+$ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
+check ok 767 rows; 352 mutated-record controls rejected; {"-:no-compiled-binding": 21, "-:not-a-compared-complete-fde-window": 22, "bulk:equal": 454, "bulk:padding": 4, "bulk-open:not-built": 42, "this-packet:call-site-ranges": 1, "this-packet:equal": 176, "this-packet:padding": 16, "variants:equal": 31}

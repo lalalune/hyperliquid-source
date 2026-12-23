@@ -55,6 +55,8 @@ def main():
             except subprocess.TimeoutExpired:
                 notes.append('timeout')
         blobs = list(compare.objects(objs)) + list(compare.objects(out))
+        for rlib in sorted(objs.glob('*.rlib')):
+            blobs += list(compare.archive(rlib))
         if (tree / 'work').is_dir():
             blobs += [p.read_bytes() for p in (tree / 'work').rglob('*.o')
                       if p.stat().st_mtime >= began - 1 and p.read_bytes()[:4] == b'\x7fELF']
