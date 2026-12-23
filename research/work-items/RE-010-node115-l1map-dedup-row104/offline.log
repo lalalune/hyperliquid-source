@@ -1,0 +1,11 @@
+$ python3 -B research/work-items/RE-010-node115-l1map-dedup-row104/verify.py --rebuild --self-test --alt-value
+rebuild: 1 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x2319890
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x23198a0
+control rejected: duplicate window: duplicate window
+alt value [u32; 24]: 1 dedup_by bodies equal 0x2319890 (value element type not determined)
+1 windows, 569 bytes, 569 raw-equal, 0 differences outside relocation fields
+calls: 0, of which 0 reach a callee this build also reproduces
+callees not reproduced here: 
+exit 0
