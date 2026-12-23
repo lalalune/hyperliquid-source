@@ -294,9 +294,16 @@ class Allocator:
                     result = self.slow_allocate(size)
                 else:
                     result, self.cur_end, self.cur_remaining = carved
-                self.snap_remaining = self.cur_remaining
-                self.snap_940 = member_940
-                self.snap_counter = member_counter
+                # 0x5f11e3e / 0x5f11dbc..0x5f11dd8: reload +0x930/+0x940/+0x918
+                # AFTER slow_allocate / top-carve completes.
+                snap_remaining = _exact(_slot(self, "cur_remaining"),
+                                        "cur remaining")
+                snap_940 = _exact(_slot(self, "member_940"), "member +0x940")
+                snap_counter = _exact(_slot(self, "member_counter"),
+                                      "member counter")
+                self.snap_remaining = snap_remaining
+                self.snap_940 = snap_940
+                self.snap_counter = snap_counter
             finally:
                 self.global_locked = False
             return result
@@ -356,10 +363,17 @@ class Allocator:
             grow = grow_size(snapshot["field40"],
                              snapshot["snap_remaining"])
             block = self.arena_allocate(grow)
+            # 0x5f11f17..0x5f11f3a: reload +0x930/+0x940/+0x918 AFTER
+            # 0x605d7b0 AllocateAligned returns.
+            snap_remaining = _exact(_slot(self, "cur_remaining"),
+                                    "cur remaining")
+            snap_940 = _exact(_slot(self, "member_940"), "member +0x940")
+            snap_counter = _exact(_slot(self, "member_counter"),
+                                  "member counter")
             shard.cursor = block
-            self.snap_remaining = snapshot["cur_remaining"]
-            self.snap_940 = snapshot["member_940"]
-            self.snap_counter = snapshot["member_counter"]
+            self.snap_remaining = snap_remaining
+            self.snap_940 = snap_940
+            self.snap_counter = snap_counter
             bumped = shard_bump(shard.cursor, grow, size)
             if bumped is None:
                 raise ValueError("grow block smaller than the allocation size")
