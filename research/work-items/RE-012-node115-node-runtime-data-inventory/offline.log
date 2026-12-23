@@ -1,74 +1,73 @@
 $ git rev-parse origin/main
-d901485bf680c605e160a7f784897afa8590f051
-(working tree: function inventory refreshed to 877 functions in the same commit)
-$ ls -l work/RE-002-node115-data-objects/refs.pickle (rebuilt by RE-002 scan.py 4 on 2026-12-19)
+e9d823c5cba58ecfcce97dae2c3fd9411441d547
+(working tree: jump-table window mode tables-windows.json added in the same commit)
+$ ls -l work/RE-002-node115-data-objects/refs.pickle (rebuilt by RE-002 scan.py 4 on 2026-12-22)
 40230938
 $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_inventory.py
 {
  "exclusive": {
-  "bytes": 79255,
+  "bytes": 79157,
   "differs_by_link_packets_bytes": 0,
   "equal_by_link_packets_bytes": 0,
-  "equal_bytes": 37133,
-  "equal_objects": 116,
-  "objects": 1762,
+  "equal_bytes": 37525,
+  "equal_objects": 127,
+  "objects": 1757,
   "open_by_kind": {
    "Rust vtable": 3536,
    "binary data, referenced": 5565,
-   "constant loaded by code": 980,
+   "constant loaded by code": 976,
    "function pointer table": 16,
-   "jump table": 7356,
+   "jump table": 6948,
    "panic location": 10776,
    "plain words, type undecided": 8,
    "relative string table": 44,
    "string pointer table": 64,
    "string slices": 976,
    "text, length from a slice": 67,
-   "text, referenced": 12598,
-   "tokio task table": 80,
+   "text, referenced": 12600,
    "zero bytes, referenced": 24,
    "zero words, referenced": 32
   },
-  "open_bytes": 42122,
-  "open_bytes_all_users_compared": 11883,
-  "open_bytes_some_user_uncompared": 30239,
+  "open_bytes": 41632,
+  "open_bytes_all_users_compared": 11518,
+  "open_bytes_some_user_uncompared": 30114,
   "open_text_in_source": {
-   "bytes": 5999,
-   "objects": 343
+   "bytes": 6071,
+   "objects": 345
   },
   "open_text_not_in_source": {
-   "bytes": 6666,
-   "objects": 205
+   "bytes": 6596,
+   "objects": 201
   }
  },
  "shared": {
-  "bytes": 11856,
+  "bytes": 11809,
   "differs_by_link_packets_bytes": 0,
   "equal_by_link_packets_bytes": 55,
-  "equal_bytes": 4970,
-  "equal_objects": 237,
-  "objects": 528,
+  "equal_bytes": 4916,
+  "equal_objects": 232,
+  "objects": 525,
   "open_by_kind": {
    "Rust vtable": 1576,
    "binary data, referenced": 612,
    "bytes smaller than a word": 1,
-   "constant loaded by code": 304,
+   "constant loaded by code": 308,
    "function pointer table": 72,
    "panic location": 1536,
    "plain words, type undecided": 32,
    "string pointer table": 8,
    "string slices": 560,
    "text, length from a slice": 32,
-   "text, referenced": 2113,
+   "text, referenced": 2116,
    "zero bytes, referenced": 16,
    "zero words, referenced": 24
   },
-  "open_bytes": 6886,
-  "open_bytes_all_users_compared": 895,
-  "open_bytes_some_user_uncompared": 5991,
+  "open_bytes": 6893,
+  "open_bytes_all_users_compared": 896,
+  "open_bytes_some_user_uncompared": 5997,
   "open_text_in_source": {
-   "bytes": 1245,
-   "objects": 74
+   "bytes": 1248,
+   "objects": 75
   },
   "open_text_not_in_source": {
    "bytes": 900,
@@ -76,6 +75,7 @@ $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_in
   }
  }
 }
+
 
 $ python3 research/work-items/RE-012-node115-node-runtime-data-inventory/data_inventory.py --check
 check equal
