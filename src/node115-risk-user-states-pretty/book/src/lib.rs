@@ -446,3 +446,24 @@ pub fn write_reserve_vec(v: &Vec<reserve::ReserveAccumulator>) -> String {
 pub fn write_meta_company(v: &meta::MetaCompanion) -> String {
     serde_json::to_string_pretty(v).unwrap()
 }
+
+pub mod qids {
+    //! Element writer of a pretty JSON u64 deque (node 115 0x3d53640 and 0x3d534c0, the
+    //! collect_seq closure of serde_core, 382 bytes, the 382-byte siblings named in
+    //! RE-001-node115-pretty-deque-ids). Observed: the element is one u64 written through an
+    //! out-of-line, argument-promoted serialize_u64 (0x37be790 with the writer and the value).
+    //! Qid, Qid2 and QHist are stand-ins: the element newtype and the deque owner are not
+    //! established; Qid2 gives the unit's serialize_u64 copy a second caller.
+    use serde::Serialize;
+    use std::collections::VecDeque;
+    #[derive(Serialize, Clone, Copy)]
+    pub struct Qid(pub u64);
+    #[derive(Serialize, Clone, Copy)]
+    pub struct Qid2(pub u64);
+    #[derive(Serialize)]
+    pub struct QHist { pub sqp: VecDeque<Qid>, pub a: Qid2, pub b: Qid2 }
+}
+#[inline(never)]
+pub fn write_qhist(v: &qids::QHist) -> String {
+    serde_json::to_string_pretty(v).unwrap()
+}
