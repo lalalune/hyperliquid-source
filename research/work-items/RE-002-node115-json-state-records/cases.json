@@ -1,0 +1,153 @@
+{
+ "builds": {
+  "two": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "flags": [
+    "--cfg=cent",
+    "--cfg=lev"
+   ]
+  },
+  "base": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "flags": []
+  }
+ },
+ "auto_readme": {
+  "title": "Pretty JSON writers of the clearinghouse, bridge, funding and position records",
+  "issues": [
+   3929,
+   3916,
+   3917,
+   11389
+  ],
+  "notes": "## What the functions do\n\nNine functions write one record each as an object through serde_json 1.0.154's `PrettyFormatter` into a `Vec<u8>`; 0x5ab7510 is the\nlibrary method `serialize_struct_variant` that two of them call. All of them sit in one code region (0x5ab7510 to 0x5b06d30) and call the\nsame separate `PrettyFormatter::end_object` (0x5b56530).\n\nObserved in the node (keys, order, offsets, callees):\n\n| Function | Bytes | Fields: key at offset |\n| --- | ---: | --- |\n| 0x5aebca0 | 1357 | meta 0, user_states 0x60 (0x5aeb660), oracle 0x148, total_net_deposit 0x4a8, total_non_bridge_deposit 0x4b0, perform_auto_deleveraging 0x508, adl_shortfall_remaining 0x4b8, bridge2_withdraw_fee 0x4c0, daily_exchange_scaled_and_raw_vlms 0x2f8, halted_assets 0x4c8, override_max_signed_distances_from_oracle 0x318, max_withdraw_leverage 0x509, last_set_global_time 0x4f0, lnsgt 0x4fc, usdc_ntl_scale 0x4e0, isolated_external 0x338, isolated_oracle 0x358, moh 0x378, znfn 0x4e8 |\n| 0x5aeb660 | 625 | user_to_state 0, users_with_positions 0xb0, check_all_users_for_liquidatables 0xe0, asset_to_oi_szi 0x90, open_order_tracker 0x48, ar 0xc8 |\n| 0x5afb5a0 | 932 | eth_id_to_deposit_votes 0x18, finished_deposits_data 0x160, dvp 0x60, dvpd 0x1c0, dvs 0x180, lfd optional time at 0x1d8, withdrawal_signatures 0x80, withdrawal_finalized_votes 0xb8, finished_withdrawal_to_time 0x1a0, validator_set_signatures 0xf0, validator_set_finalized_votes 0x128, bal 0x1c8, last_pruned_deposit_block_number 0x1d0, oaw 0x1e4, r 0 (0x5afd280) |\n| 0x5b00ae0 | 730 | asset_to_premiums 0x120, override_impact_usd 0, default_clamp 0x140, default_impact_usd 0x148, hl_only_perps 0x150, use_binance_formula 0x168, perp_to_funding_multiplier 0x48, perp_to_funding_interest_rate 0x90, perp_to_funding_clamp 0xd8 |\n| 0x5b06d30 | 390 | t time at 8, w u64 at 0; value of the staking delegation rows |\n| 0x5afd280 | 427 | `\"b\"` or `{\"c\": {\"i\": u64 at 8, \"a\": u64 at 0x10}}` |\n| 0x5aee110 | 995 | `{\"C\": x}` or `{\"I\": {\"l\": x, \"u\": raw}}` |\n| 0x5aef3a0 | 968 | s i64 at 0x10, l at 0 (0x5aee110), M u32 at 0x38, f at 0x18 (0x5aef7f0), e u64 at 0x30, each left out at its default |\n| 0x5aef7f0 | 657 | a, o, c i64 at 0, 8, 0x10, each left out when zero |\n\nInferred: the type names, and the types of the fields whose writers are separate functions. Those are stand-ins (`Far`, `Seq`, `List`) with\nthe size of the gap in the node's record; only the addresses of their writers are tied to the node. The first four records are\n`repr(C)` in the node's memory order with a writer in the node's key order in the form of `derive(Serialize)`; the others are derived.\n\n## What decided the match\n\n- 2 codegen units.\n- A field type with two users is written by a call of `serialize_entry`; a field type with one user is written by a call of its own\n  `serialize_field` instance with the key folded in (daily_exchange_scaled_and_raw_vlms, moh, dvs ..). `Others` and `Others2` are the second users\n  that the node has elsewhere. `ar` is a newtype around the type of users_with_positions for the same reason.\n- `close` calls `PrettyFormatter::end_object` directly, which keeps it a separate function.\n- `Delta` (total_net_deposit and the raw USD of a leverage) calls `serialize_i64(self.0)` itself; a derived newtype loads the output\n  before the value.\n- The tables of single types in `main.rs` (with `cent` and `lev` in the build `two` only) were found by a search over optional users of library\n  functions. They say nothing about the node's own calls.\n"
+ },
+ "bindings": {
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_10json_state(\\.llvm\\.\\d+)?$": "0x5963a10",
+  "^_RINvNtCs[0-9A-Za-z]+_10serde_json3ser27format_escaped_str_contentsQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB2_15PrettyFormatterECs[0-9A-Za-z]+_10json_state(\\.llvm\\.\\d+)?$": "0x50a3510",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap13serialize_keyeECs[0-9A-Za-z]+_10json_state(\\.llvm\\.\\d+)?$": "0x510d230",
+  "^_RINvNtCs[0-9A-Za-z]+_10json_state5parts8sequenceQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtBN_15PrettyFormatterEKj9_Km4_EB4_(\\.llvm\\.\\d+)?$": "0x505f9b0",
+  "^_RINvNtCs[0-9A-Za-z]+_10json_state5parts8sequenceQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtBN_15PrettyFormatterEKj3_Km7_EB4_(\\.llvm\\.\\d+)?$": "0x5062510",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryebECs[0-9A-Za-z]+_10json_state(\\.llvm\\.\\d+)?$": "0x5072220",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_10json_state5parts4ListKj4_Km6_EEB2R_(\\.llvm\\.\\d+)?$": "0x506f370",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_10json_state5parts3FarKj9_Km5_EEB2Z_(\\.llvm\\.\\d+)?$": "0x5b66240",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNtCs[0-9A-Za-z]+_10json_state4risk7ReturnsEB2Y_(\\.llvm\\.\\d+)?$": "0x5b664e0",
+  "^_RINvXse_NtCs[0-9A-Za-z]+_10serde_json3serNtB6_15PrettyFormatterNtB6_9Formatter10end_objectQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_10json_state(\\.llvm\\.\\d+)?$": "0x5b56530",
+  "^_ZN10serde_json5error5Error6syntax17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c54800",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RINvXNtCs[0-9A-Za-z]+_10json_state5partsINtB3_3FarKjc_Km1_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1Q_15PrettyFormatterEEB5_(\\.llvm\\.\\d+)?$": "0x5a26740",
+  "^_RINvXsr_NtCs[0-9A-Za-z]+_10json_state4riskNtB6_10UserStatesNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1Q_15PrettyFormatterEEB8_(\\.llvm\\.\\d+)?$": "0x5aeb660",
+  "^_RINvXNtCs[0-9A-Za-z]+_10json_state5partsINtB3_3FarKj36_Km2_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1R_15PrettyFormatterEEB5_(\\.llvm\\.\\d+)?$": "0x5180740",
+  "^_RNvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB5_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer13serialize_i64Cs[0-9A-Za-z]+_10json_state(\\.llvm\\.\\d+)?$": "0x51325f0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeNtNtCs[0-9A-Za-z]+_10json_state7numbers3NtlEB2Q_(\\.llvm\\.\\d+)?$": "0x5093e30",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_10json_state5parts4ListKj4_Km1_EEB2Z_(\\.llvm\\.\\d+)?$": "0x5b669a0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_10json_state5parts4ListKj3_Km3_EEB2R_(\\.llvm\\.\\d+)?$": "0x506a590",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_10json_state5parts4ListKj4_Km2_EEB2R_(\\.llvm\\.\\d+)?$": "0x509a6f0",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNtCs[0-9A-Za-z]+_10json_state4risk5LimitEB2Y_(\\.llvm\\.\\d+)?$": "0x5b664a0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeNtNtCs[0-9A-Za-z]+_10json_state4risk4TimeEB2Q_(\\.llvm\\.\\d+)?$": "0x508f390",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNtCs[0-9A-Za-z]+_10json_state4risk5ScaleEB2Y_(\\.llvm\\.\\d+)?$": "0x5b66b70",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_10json_state5parts3FarKj26_Km3_EEB2Z_(\\.llvm\\.\\d+)?$": "0x5b66c30",
+  "^_RNvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB5_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_struct_variantCs[0-9A-Za-z]+_10json_state(\\.llvm\\.\\d+)?$": "0x5ab7510",
+  "^_ZN4itoa55_\\$LT\\$impl\\$u20\\$itoa\\.\\.private\\.\\.Sealed\\$u20\\$for\\$u20\\$u32\\$GT\\$5write17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x50fbec0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeNtNtCs[0-9A-Za-z]+_10json_state7numbers6FactorEB2Q_(\\.llvm\\.\\d+)?$": "0x5086250",
+  "^_RINvXNvNtCs[0-9A-Za-z]+_10json_state4risks6_1__NtB5_6MarginNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1Q_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$": "0x5aee110",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeNtNtCs[0-9A-Za-z]+_10json_state7numbers5TableEB2Q_(\\.llvm\\.\\d+)?$": "0x5086250",
+  "^_RINvXNvNtCs[0-9A-Za-z]+_10json_state4risks7_1__NtB5_7FundingNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1R_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$": "0x5aef7f0",
+  "^_RINvXNtCs[0-9A-Za-z]+_10json_state5partsINtB3_3FarKj9_Km8_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1Q_15PrettyFormatterEEB5_(\\.llvm\\.\\d+)?$": "0x5372020",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_10json_state5parts4ListKj4_Kme_EEB2R_(\\.llvm\\.\\d+)?$": "0x50a0b30",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_10json_state5parts4ListKj4_Km9_EEB2R_(\\.llvm\\.\\d+)?$": "0x50885a0",
+  "^_RINvXNtCs[0-9A-Za-z]+_10json_state5partsINtB3_3FarKj1_Km14_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1R_15PrettyFormatterEEB5_(\\.llvm\\.\\d+)?$": "0x5495080",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_10json_state5parts4ListKj4_Kmf_EEB2Z_(\\.llvm\\.\\d+)?$": "0x5b670b0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtCs[0-9A-Za-z]+_10json_state4risk4TimeEEB3s_(\\.llvm\\.\\d+)?$": "0x5069810",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_10json_state5parts3FarKj7_Kma_EEB2Z_(\\.llvm\\.\\d+)?$": "0x5b67870",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_10json_state5parts3FarKj7_Kmb_EEB2Z_(\\.llvm\\.\\d+)?$": "0x5b66d80",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_10json_state5parts4ListKj4_Km10_EEB2Z_(\\.llvm\\.\\d+)?$": "0x5b66130",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_10json_state5parts3FarKj7_Kmc_EEB2Z_(\\.llvm\\.\\d+)?$": "0x5b670f0",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_10json_state5parts3FarKj7_Kmd_EEB2Z_(\\.llvm\\.\\d+)?$": "0x5b67350",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeyECs[0-9A-Za-z]+_10json_state(\\.llvm\\.\\d+)?$": "0x507d670",
+  "^_RINvXs7_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNtCs[0-9A-Za-z]+_10json_state4risk7ReleaseEB2Y_(\\.llvm\\.\\d+)?$": "0x5b67530",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_10json_state5parts4ListKj4_Km13_EEB2R_(\\.llvm\\.\\d+)?$": "0x5098e10",
+  "^_RINvNtCs[0-9A-Za-z]+_10json_state5parts8sequenceQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtBN_15PrettyFormatterEKj9_Km11_EB4_(\\.llvm\\.\\d+)?$": "0x4ffbce0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeNtNtCs[0-9A-Za-z]+_10json_state4risk5ClampEB2Q_(\\.llvm\\.\\d+)?$": "0x509f0d0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_10json_state5parts4ListKj9_Km12_EEB2R_(\\.llvm\\.\\d+)?$": "0x50996f0",
+  "^_RINvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB6_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_strINtNvXNtNtNtCs[0-9A-Za-z]+_6chrono5naive8datetime5serdeNtB2X_13NaiveDateTimeNtB1U_9Serialize9serialize13FormatWrappedRB3H_EECs[0-9A-Za-z]+_10json_state(\\.llvm\\.\\d+)?$": "0x4fcd720",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeNtNtCs[0-9A-Za-z]+_10json_state7numbers3WeiEB2Q_(\\.llvm\\.\\d+)?$": "0x507d0f0"
+ },
+ "cases": [
+  {
+   "address": "0x5ab7510",
+   "build": "two",
+   "symbol": "^_RNvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB5_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_struct_variantCs[0-9A-Za-z]+_10json_state(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::serialize_struct_variant",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x5aeb660",
+   "build": "two",
+   "symbol": "^_RINvXsr_NtCs[0-9A-Za-z]+_10json_state4riskNtB6_10UserStatesNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1Q_15PrettyFormatterEEB8_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "<json_state::risk::UserStates as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> [probe names]"
+  },
+  {
+   "address": "0x5aebca0",
+   "build": "two",
+   "symbol": "^_RINvXsq_NtCs[0-9A-Za-z]+_10json_state4riskNtB6_13ClearinghouseNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1T_15PrettyFormatterEEB8_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "<json_state::risk::Clearinghouse as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> [probe names]"
+  },
+  {
+   "address": "0x5aee110",
+   "build": "base",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_10json_state4risks6_1__NtB5_6MarginNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1Q_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "<json_state::risk::Margin as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> [probe names]"
+  },
+  {
+   "address": "0x5aef3a0",
+   "build": "two",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_10json_state4risks8_1__NtB5_8PositionNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1S_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "<json_state::risk::Position as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> [probe names]"
+  },
+  {
+   "address": "0x5aef7f0",
+   "build": "two",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_10json_state4risks7_1__NtB5_7FundingNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1R_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "<json_state::risk::Funding as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> [probe names]"
+  },
+  {
+   "address": "0x5afb5a0",
+   "build": "two",
+   "symbol": "^_RINvXss_NtCs[0-9A-Za-z]+_10json_state4riskNtB6_6BridgeNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1L_15PrettyFormatterEEB8_(\\.llvm\\.\\d+)?$",
+   "component": "bridge",
+   "label": "<json_state::risk::Bridge as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> [probe names]"
+  },
+  {
+   "address": "0x5afd280",
+   "build": "two",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_10json_state4risks5_1__NtB5_7ReleaseNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1R_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "bridge",
+   "label": "<json_state::risk::Release as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> [probe names]"
+  },
+  {
+   "address": "0x5b00ae0",
+   "build": "two",
+   "symbol": "^_RINvXst_NtCs[0-9A-Za-z]+_10json_state4riskNtB6_12FundingRatesNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1S_15PrettyFormatterEEB8_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "<json_state::risk::FundingRates as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> [probe names]"
+  },
+  {
+   "address": "0x5b06d30",
+   "build": "two",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_10json_state4risks4_1__NtB5_5SinceNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1P_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "staking",
+   "label": "<json_state::risk::Since as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> [probe names]"
+  }
+ ]
+}
