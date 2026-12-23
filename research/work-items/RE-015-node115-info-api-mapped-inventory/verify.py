@@ -18,10 +18,11 @@ Linux x86-64 node #115 (SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f
   4. All `#115` FDEs cited across the 4 declared `info-api` `implementation_paths` plus the
      3 path-dependency crates (`node115-replica-response-json`, `node115-json-string-scanner`,
      `node115-json-error-position`)
-  5. All strictly `info-api`-bracketed residual `.eh_frame` FDEs + static `E8` call-graph xrefs.
+  5. All strictly `info-api`-bracketed residual `.eh_frame` FDEs that an info-api E8 chain reaches + static `E8` call-graph xrefs.
 
 Cleanly separates any FDEs already owned by sibling components into `registered_elsewhere`
-(zero-inflation ownership split; `total_function_windows` for `identity` stays `null`).
+(zero-inflation ownership split). `total_function_windows_for_identity` = owned + callee-only FDEs
+(unregistered FDEs that only this set calls; see _callee_only).
 Verifies every FDE extent, Location, variant table, jump table, literal, and anchor directly
 against `artifacts/node/115/hl-node`, and runs 7 negative corruption controls.
 """
@@ -50,6 +51,7 @@ INFO_CLOSURE = ROOT / "research/work-items/RE-015-node115-info-api-closure/recor
 DISPATCHER_MAP = ROOT / "research/work-items/RE-015-node115-info-api-dispatcher-map/dispatcher-map.json"
 QUERY_MAP = ROOT / "research/work-items/RE-015-node115-info-api-query-map/query-map.json"
 COMPONENTS_JSON = ROOT / "research/components.json"
+OWNERS_TSV = ROOT / "research/work-items/RE-001-node115-function-owners/owners.tsv.gz"
 OWNERSHIP_PY = ROOT / "research/work-items/RE-001-node115-fde-component-ownership/ownership.py"
 
 EXTRA_PATH_DEP_CRATES = [
@@ -68,6 +70,14 @@ JUMP_TABLES: list[dict] = [
 ]
 
 # Key named entrypoints spanning all 7 info_server/*.rs files + request/response/router layers
+# Owner decisions in RE-015-node115-info-api-core-owners (README, Inferences): these FDEs carry inlined
+# info_server Locations but are another component's functions, so no source here may make them owned.
+OWNER_MOVED: dict[int, str] = {
+    0x2AEAEF0: "node-runtime",  # node start-up; info Locations inlined from abci_state_info_handler.rs
+    0x2CB6500: "node-runtime",  # twin instantiation of the same start-up code
+    0x29837A0: "evm",  # revm inspector/frame code, revm Locations only
+}
+
 KEY_ENTRYPOINTS: dict[int, str] = {
     0x273BF30: "InfoRequest_serialize",
     0x2744200: "InfoRequest_deserialize_visit_str",
@@ -117,6 +127,126 @@ def _scan_e8_calls(image, start: int, end: int, fde_starts: set[int]) -> list[in
                 callees.add(tgt)
         i += 1
     return sorted(callees)
+
+
+def _scan_got_calls(image, start: int, end: int, fde_starts: set[int], rela: dict[int, int]) -> list[int]:
+    """FDE starts called through `call/jmp [rip+disp32]` (FF 15 / FF 25) whose slot holds an R_X86_64_RELATIVE pointer."""
+    off = image.offset(start)
+    code = image.data[off : off + (end - start)]
+    callees: set[int] = set()
+    for i in range(len(code) - 5):
+        if code[i] == 0xFF and code[i + 1] in (0x15, 0x25):
+            slot = start + i + 6 + struct.unpack_from("<i", code, i + 2)[0]
+            tgt = rela.get(slot)
+            if tgt in fde_starts:
+                callees.add(tgt)
+    return sorted(callees)
+
+
+def _reach_from(image, strong, pending, fde_map, va_to_comp, rela=None):
+    """FDEs in pending that a direct E8 call chain from strong reaches; one foundation hop allowed.
+
+    With rela, calls through a GOT/data slot (FF 15 / FF 25 with a RELATIVE relocation) count as calls too."""
+    fde_starts_all = set(fde_map)
+    reached = set()
+    passed = set()
+    hop = {va: 0 for va in strong}
+    frontier = set(strong)
+    while frontier:
+        nxt = set()
+        for va in frontier:
+            calls = _scan_e8_calls(image, va, fde_map[va], fde_starts_all)
+            if rela is not None:
+                calls = sorted(set(calls) | set(_scan_got_calls(image, va, fde_map[va], fde_starts_all, rela)))
+            for c in calls:
+                if c in pending and c not in reached:
+                    reached.add(c)
+                    hop[c] = 0
+                    nxt.add(c)
+                elif (va_to_comp.get(c) == "foundation" and hop.get(va, 0) == 0
+                      and c not in passed and c not in strong):
+                    passed.add(c)
+                    hop[c] = 1
+                    nxt.add(c)
+        frontier = nxt
+    return reached
+
+
+def _global_callers(image, fde_map: dict[int, int], rela: dict[int, int]) -> dict[int, set[int]]:
+    "Every .text E8 call and FF 15 / FF 25 GOT call whose target is an .eh_frame FDE start: target -> caller FDE starts."
+    import bisect
+    import numpy as np
+
+    text = next(x for x in image.sections if x["name"] == ".text")
+    b = np.frombuffer(image.data, dtype=np.uint8, offset=text["offset"], count=text["size"])
+    n = len(b) - 6
+
+    def r32(o):
+        x = (b[o : o + n].astype(np.int64) | (b[o + 1 : o + 1 + n].astype(np.int64) << 8)
+             | (b[o + 2 : o + 2 + n].astype(np.int64) << 16) | (b[o + 3 : o + 3 + n].astype(np.int64) << 24))
+        return np.where(x >= 1 << 31, x - (1 << 32), x)
+
+    va = np.arange(n, dtype=np.int64) + text["address"]
+    starts = sorted(fde_map)
+    fsa = np.array(starts, dtype=np.int64)
+    out: dict[int, set[int]] = collections.defaultdict(set)
+
+    def owner(site: int) -> int:
+        return starts[bisect.bisect_right(starts, site) - 1]
+
+    t8 = va + 5 + r32(1)
+    for i in np.nonzero((b[:n] == 0xE8) & np.isin(t8, fsa))[0]:
+        out[int(t8[i])].add(owner(int(va[i])))
+    slot = va + 6 + r32(2)
+    for i in np.nonzero((b[:n] == 0xFF) & ((b[1 : n + 1] == 0x15) | (b[1 : n + 1] == 0x25)))[0]:
+        tgt = rela.get(int(slot[i]))
+        if tgt in fde_map:
+            out[tgt].add(owner(int(va[i])))
+    return out
+
+
+def _owner_leads() -> dict[int, str]:
+    "RE-001 function-owners table: FDE start -> named owner (empty when the class is unknown)."
+    import gzip
+
+    leads: dict[int, str] = {}
+    with gzip.open(OWNERS_TSV, "rt") as fh:
+        for line in fh:
+            f = line.rstrip("\n").split("\t")
+            if f[0].startswith("0x"):
+                leads[int(f[0], 16)] = f[5]
+    return leads
+
+
+def _callee_only(owned: set[int], va_to_comp: dict[int, str], callers, leads) -> list[int]:
+    (
+        "Unregistered FDEs that the info-api set calls and that nothing else calls (identity scope, not ownership). "
+        "Fixed point over direct E8 and GOT calls: a callee is kept when it starts no registered window, every "
+        "caller FDE is already in the scope, and the RE-001 owners table names no owner other than info-api "
+        "(unknown is allowed). Generic monomorphs (collect, drop glue, serde_json Value writers) pass: they are "
+        "compiled into info-api code, so they stay in the denominator and get a dependency tag when registered."
+    )
+    calls: dict[int, set[int]] = collections.defaultdict(set)
+    for tgt, cs in callers.items():
+        for c in cs:
+            calls[c].add(tgt)
+    scope = set(owned)
+    added: set[int] = set()
+    changed = True
+    while changed:
+        changed = False
+        for va in sorted(scope):
+            for c in sorted(calls.get(va, ())):
+                if c in scope or c in va_to_comp:
+                    continue
+                if leads.get(c, "") not in ("", "component:info-api"):
+                    continue
+                if not callers[c] <= scope:
+                    continue
+                scope.add(c)
+                added.add(c)
+                changed = True
+    return sorted(added)
 
 
 def _read_rela_dyn(image) -> dict[int, int]:
@@ -275,6 +405,29 @@ def _collect_sources(image, fde_map: dict[int, int]):
         if va in fde_map:
             src_cited[va].add(f"key_entrypoint:{role}")
 
+    # A source-comment citation is not owner evidence on its own (lead review 2026-12-22): keep a
+    # src-cited FDE only when a direct E8 call from the binary-backed info-api set (closure, registered,
+    # dispatcher, query chain, state readers, response serializers, key entrypoints) reaches it,
+    # directly or through other kept src-cited FDEs. The rest are reported as src_cited_unreached.
+    moved = {va for va in OWNER_MOVED if va in fde_map and va not in reg_info}
+    for va in moved:
+        closure_fdes.pop(va, None)
+        src_cited.pop(va, None)
+    dispatcher_fdes = set(dispatcher_fdes) - moved
+    query_chain_fdes = set(query_chain_fdes) - moved
+    state_reader_fdes = set(state_reader_fdes) - moved
+    resp_all = set(resp_all) - moved
+    strong = (set(closure_fdes) | set(reg_info) | dispatcher_fdes | query_chain_fdes
+              | state_reader_fdes | resp_all | {va for va in KEY_ENTRYPOINTS if va in fde_map})
+    strong = {va for va in strong if va in fde_map}
+    pending = {va for va in src_cited if va not in strong}
+    # One pass-through hop over a foundation-registered window is allowed: generic serde_json field
+    # writers are registered under foundation and sit between an info serializer and its inner type.
+    # Calls through a GOT slot (FF 15 / FF 25 with an R_X86_64_RELATIVE relocation) count as calls.
+    rela_all = _read_rela_dyn(image)
+    reached = _reach_from(image, strong, pending, fde_map, va_to_comp, rela_all)
+    src_unreached = {va: src_cited.pop(va) for va in sorted(pending - reached)}
+
     # Combine candidate universe and cleanly partition owned vs registered_elsewhere
     candidate_vas = (
         set(closure_fdes.keys())
@@ -308,6 +461,16 @@ def _collect_sources(image, fde_map: dict[int, int]):
                 bracketed.add(sorted_fdes[k])
         i = j
 
+    # Address adjacency is not owner evidence on its own (lead review 2026-12-22): 10 of 22 bracketed
+    # FDEs were evm-rpc, consensus and node-runtime lock-scope closures. Keep a bracketed FDE only when
+    # a direct E8 call chain from the other info-api-owned FDEs reaches it (one foundation hop allowed,
+    # the same rule as for src-cited FDEs). The rest are reported as bracketed_unreached.
+    base_owned = {va for va in owned_seed if va in fde_map}
+    bracketed -= moved
+    bracketed_kept = _reach_from(image, base_owned, bracketed, fde_map, va_to_comp, rela_all)
+    bracketed_unreached = sorted(bracketed - bracketed_kept)
+    bracketed = bracketed_kept
+
     unified_all = sorted(candidate_vas | bracketed)
     owned_vas = sorted(va for va in unified_all if va not in va_to_comp or va_to_comp[va] == "info-api")
     elsewhere_vas = sorted(va for va in unified_all if va in va_to_comp and va_to_comp[va] != "info-api")
@@ -324,7 +487,10 @@ def _collect_sources(image, fde_map: dict[int, int]):
         "resp_inners": resp_inners,
         "resp_entries": resp_entries,
         "src_cited": src_cited,
+        "src_unreached": src_unreached,
         "bracketed": bracketed,
+        "bracketed_unreached": bracketed_unreached,
+        "owner_moved": sorted(moved),
         "owned_vas": owned_vas,
         "elsewhere_vas": elsewhere_vas,
         "all_crate_paths": all_crate_paths,
@@ -440,6 +606,10 @@ def _build_inventory():
     owned_set = set(src["owned_vas"])
     elsewhere_set = set(src["elsewhere_vas"])
     va_to_comp = src["va_to_comp"]
+    callers = _global_callers(image, fde_map, _read_rela_dyn(image))
+    leads = _owner_leads()
+    callee_only = set(_callee_only(owned_set, va_to_comp, callers, leads))
+    scope = owned_set | callee_only
 
     # Check every registered info-api window against .eh_frame exact extent
     extent_mismatches = 0
@@ -455,11 +625,14 @@ def _build_inventory():
     outbound_by_comp: collections.Counter[str] = collections.Counter()
     outbound_uncompared: set[int] = set()
 
-    for va in sorted(owned_set | elsewhere_set):
+    for va in sorted(owned_set | elsewhere_set | callee_only):
         end = fde_map[va]
         size = end - va
-        is_owned = va in owned_set
-        ownership_class = "info_api_owned" if is_owned else f"registered_elsewhere:{va_to_comp[va]}"
+        is_owned = va in scope
+        if va in callee_only:
+            ownership_class = "info_api_callee_only"
+        else:
+            ownership_class = "info_api_owned" if va in owned_set else f"registered_elsewhere:{va_to_comp[va]}"
         sources: list[str] = []
         if va in src["closure_fdes"]:
             sources.append("closure")
@@ -481,13 +654,15 @@ def _build_inventory():
             sources.append("src_cited")
         if va in src["bracketed"]:
             sources.append("bracketed_residual")
+        if va in callee_only:
+            sources.append("callee_only:" + (leads.get(va) or "unknown"))
 
         callees = _scan_e8_calls(image, va, end, fde_starts) if is_owned else []
         int_c = 0
         ext_c = 0
         if is_owned:
             for c in callees:
-                if c in owned_set:
+                if c in scope:
                     int_c += 1
                     internal_edges += 1
                 else:
@@ -517,6 +692,7 @@ def _build_inventory():
     elsewhere_bytes = sum(fde_map[va] - va for va in elsewhere_set)
     reg_bytes = sum(fde_map[va] - va for va in src["reg_info"])
     nonpanic_owned = sum(1 for va in owned_set if va not in src["closure_fdes"])
+    callee_only_bytes = sum(fde_map[va] - va for va in callee_only)
 
     summary = {
         "schema_version": 1,
@@ -524,7 +700,7 @@ def _build_inventory():
         "component": "info-api",
         "issue": 3921,
         "target": {"path": TARGET_REL, "sha256": TARGET_SHA256},
-        "total_function_windows_for_identity": None,
+        "total_function_windows_for_identity": len(scope),
         "source_counts": {
             "closure_location_fdes": len(src["closure_fdes"]),
             "registered_info_api_windows": len(src["reg_info"]),
@@ -536,10 +712,21 @@ def _build_inventory():
             "response_wrapper_fdes": len(src["resp_wrappers"]),
             "response_serializer_fdes": len(src["resp_inners"]),
             "src_cited_fdes": len(src["src_cited"]),
+            "src_cited_unreached_fdes": len(src["src_unreached"]),
+            "src_cited_unreached": [hex(va) for va in src["src_unreached"]],
             "bracketed_residual_fdes": len(src["bracketed"]),
+            "bracketed_unreached_fdes": len(src["bracketed_unreached"]),
+            "bracketed_unreached": [hex(va) for va in src["bracketed_unreached"]],
+            "owner_moved_fdes": len(src["owner_moved"]),
+            "owner_moved": {hex(va): OWNER_MOVED[va] for va in src["owner_moved"]},
             "unified_owned_fdes": len(owned_set),
             "unified_owned_bytes": owned_bytes,
             "owned_nonpanic_fdes": nonpanic_owned,
+            "callee_only_fdes": len(callee_only),
+            "callee_only_bytes": callee_only_bytes,
+            "callee_only_by_owner_lead": dict(sorted(collections.Counter(leads.get(va) or "unknown" for va in callee_only).items())),
+            "identity_scope_fdes": len(scope),
+            "identity_scope_bytes": owned_bytes + callee_only_bytes,
             "registered_elsewhere_fdes": len(elsewhere_set),
             "registered_elsewhere_bytes": elsewhere_bytes,
             "registered_elsewhere_by_component": dict(sorted(elsewhere_by_comp.items())),
@@ -583,8 +770,11 @@ def _write_outputs(summary: dict, rows: list[dict]) -> None:
 def _verify_committed(rec: dict, tsv_rows: list[dict], live_summary: dict, live_rows: list[dict], fde_map: dict[int, int]):
     if rec.get("target", {}).get("sha256") != TARGET_SHA256:
         raise AssertionError("target sha256 mismatch in records.json")
-    if rec.get("total_function_windows_for_identity") is not None:
-        raise AssertionError("total_function_windows_for_identity must remain null")
+    sc0 = rec["source_counts"]
+    if rec.get("total_function_windows_for_identity") != sc0["unified_owned_fdes"] + sc0["callee_only_fdes"]:
+        raise AssertionError("total_function_windows_for_identity must equal owned + callee-only FDEs")
+    if sc0["identity_scope_fdes"] != rec["total_function_windows_for_identity"]:
+        raise AssertionError("identity_scope_fdes mismatch")
     # Every committed TSV row must match an exact .eh_frame FDE extent
     seen: set[int] = set()
     owned_count = 0
@@ -601,6 +791,8 @@ def _verify_committed(rec: dict, tsv_rows: list[dict], live_summary: dict, live_
             owned_count += 1
     if owned_count != rec["source_counts"]["unified_owned_fdes"]:
         raise AssertionError("owned FDE count mismatch between records.json and inventory.tsv")
+    if sum(r["ownership_class"] == "info_api_callee_only" for r in tsv_rows) != rec["source_counts"]["callee_only_fdes"]:
+        raise AssertionError("callee-only FDE count mismatch between records.json and inventory.tsv")
     if len(tsv_rows) != rec["source_counts"]["total_inventory_rows"]:
         raise AssertionError("row count mismatch between records.json and inventory.tsv")
     # Every registered info-api window at snapshot must be present in owned set
@@ -626,7 +818,8 @@ def _verify_committed(rec: dict, tsv_rows: list[dict], live_summary: dict, live_
         if x not in fde_map:
             raise AssertionError("registered info-api window %s is not an .eh_frame FDE start" % hex(x))
     live_elsewhere = {int(r["start"], 16) for r in live_rows if r["ownership_class"].startswith("registered_elsewhere:")}
-    leaked = owned_vas & live_elsewhere
+    committed_callee_only = {int(r["start"], 16) for r in tsv_rows if r["ownership_class"] == "info_api_callee_only"}
+    leaked = (owned_vas | committed_callee_only) & live_elsewhere
     if leaked:
         raise AssertionError(f"sibling-owned FDEs leaked into info_api_owned: {[hex(x) for x in sorted(leaked)[:5]]}")
     return sorted(missing_from_committed)
@@ -661,7 +854,7 @@ def _run_negative_controls(rec: dict, tsv_rows: list[dict], live_summary: dict, 
 
     # 4. Inflated identity denominator (non-null total_function_windows_for_identity)
     r4 = copy.deepcopy(rec)
-    r4["total_function_windows_for_identity"] = r4["source_counts"]["unified_owned_fdes"]
+    r4["total_function_windows_for_identity"] += 1
     passed += must_reject("inflated_identity_denominator", r4, tsv_rows)
 
     # 5. Tampered jump table count
@@ -716,7 +909,9 @@ def main() -> int:
         f"nonpanic={sc['owned_nonpanic_fdes']}), elsewhere={sc['registered_elsewhere_fdes']} FDEs "
         f"({sc['registered_elsewhere_bytes']} B), registered={sc['registered_info_api_windows']}, "
         f"locs={ba['locations_verified']}/43, variants={ba['info_request_variants_verified']}/55, "
-        f"jts={len(ba['jump_tables'])}/5{ctrl_str}" + " registered_after_snapshot=%d" % len(late)
+        f"jts={len(ba['jump_tables'])}/5{ctrl_str}"
+        f" callee_only={sc['callee_only_fdes']} ({sc['callee_only_bytes']} B)"
+        f" total_function_windows_for_identity={rec['total_function_windows_for_identity']}" + " registered_after_snapshot=%d" % len(late)
     )
     return 0
 

@@ -1,0 +1,28 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-alloc-p04-tree-remove/rebuild.py --build DIR/probe
+{"functions": 1, "windows": 2, "bytes": 1260, "relocation_fields": 14, "remove": {"windows": 2, "bytes": 1260}}
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-alloc-p04-tree-remove/rebuild.py
+{"functions": 1, "windows": 2, "bytes": 1260, "relocation_fields": 14, "remove": {"windows": 2, "bytes": 1260}}
+exit 0
+
+$ python3 -B -m unittest tests.test_node115_alloc_p04_tree_remove
+----------------------------------------------------------------------
+Ran 5 tests in 7.771s
+OK
+exit 0
+
+== codegen-unit sweep: length of BTreeMap::remove for this row (node 630 bytes at 0x51d5130 and 0x51d5d20)
+codegen-units 1 BTreeMap::remove inlined
+codegen-units 2 BTreeMap::remove 263
+codegen-units 3 BTreeMap::remove 263
+codegen-units 4 BTreeMap::remove 654
+codegen-units 5 BTreeMap::remove 654
+codegen-units 6 BTreeMap::remove 630
+codegen-units 7 BTreeMap::remove 630
+codegen-units 8 BTreeMap::remove 654
+codegen-units 16 BTreeMap::remove 654

@@ -1,0 +1,117 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "1.95.0",
+ "operands": [
+  {
+   "offset": 17,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_rjem_malloc"
+  },
+  {
+   "offset": 122,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+  },
+  {
+   "offset": 135,
+   "kind": 4,
+   "addend": -4,
+   "symbol": ".text._ZN4core3ptr32drop_in_place$LT$errs..Error$GT$17h<hash>E"
+  },
+  {
+   "offset": 143,
+   "kind": 4,
+   "addend": -4,
+   "symbol": "_Unwind_Resume"
+  },
+  {
+   "offset": 149,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+  }
+ ],
+ "records": [
+  {
+   "start": 69258144,
+   "end": 69258297,
+   "component": "action-dispatch",
+   "name": "4errs3one",
+   "label": "vec![error] for the shared 0x70-byte Error: never-inlined helper from another crate, called through the GOT slot 0x64e7b10 by the action-dispatch function 0x2c28f20",
+   "source_offset": 0,
+   "source_body_sha256": "9b8fc90f31c5892389bbc8e139875acbdf49d1ee51063385764ab78f5f732603",
+   "target_body_sha256": "4a49937c9da637be35431f06bb6d3242fcea1e53a6733119bd66e3bf245d7af4",
+   "bytes": 153,
+   "equal_outside_operands": 133,
+   "raw_difference_offsets": [
+    17,
+    18,
+    19,
+    20,
+    122,
+    123,
+    124,
+    125,
+    135,
+    136,
+    137,
+    143,
+    144,
+    145,
+    146,
+    149,
+    150,
+    151,
+    152
+   ],
+   "relocations": [
+    {
+     "offset": 17,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df480",
+     "role": "GOT slot -> 0x6355830"
+    },
+    {
+     "offset": 122,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df490",
+     "role": "GOT slot -> 0x141e251"
+    },
+    {
+     "offset": 135,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x42320d0",
+     "role": "callee"
+    },
+    {
+     "offset": 143,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x63f0a50",
+     "role": "callee"
+    },
+    {
+     "offset": 149,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4c0",
+     "role": "GOT slot -> 0x1680cab"
+    }
+   ]
+  }
+ ],
+ "controls": {
+  "byte_flips_rejected": 153,
+  "omitted_operands_rejected": 5
+ }
+}

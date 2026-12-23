@@ -8,7 +8,7 @@ use crate::types::{Address, DecimalString, Index, L1Map, Text};
 use crate::unvalidated::{
     Unvalidated, UnvalidatedCollection, UnvalidatedMap, UnvalidatedString, UnvalidatedVec,
 };
-use crate::validator::{CSigner, CValidator, CValidatorAction, NodeIp};
+use crate::validator::{CSigner, CValidator, CValidatorAction};
 use serde::Serialize;
 use std::collections::BTreeSet;
 use std::num::NonZeroU64;
@@ -346,18 +346,32 @@ pub struct BoleAmount {
     pub amount: Option<DecimalString>,
 }
 
+/// Payloads of ten 8-byte and one 1-byte `VoteGlobalAction` variants. #115 clones each of them in its own arm
+/// (copy of the field, constant tag), as for a type that is `Clone` but not `Copy`; a plain `u64`, `NonZeroU64` or
+/// `u8` payload makes rustc fold the arm into the copy of the whole value (VoteGlobalAction::clone at 0x5b5a120).
+/// The names are stand-ins: what the values mean is unknown.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+#[serde(transparent)]
+pub struct ClonedU64(pub u64);
+#[derive(Serialize, Clone, Debug, PartialEq)]
+#[serde(transparent)]
+pub struct ClonedNonZeroU64(pub NonZeroU64);
+#[derive(Serialize, Clone, Debug, PartialEq)]
+#[serde(transparent)]
+pub struct ClonedU8(pub u8);
+
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub enum VoteGlobalAction {
     #[serde(rename = "a")]
     A_(Title),
     #[serde(rename = "b")]
-    B_(u64),
+    B_(ClonedU64),
     #[serde(rename = "c")]
     C_(L1Map<Text, u64>),
     #[serde(rename = "d")]
     D_(Text),
     #[serde(rename = "e")]
-    E_(u64),
+    E_(ClonedU64),
     #[serde(rename = "f")]
     F_(Text),
     #[serde(rename = "g")]
@@ -371,15 +385,15 @@ pub enum VoteGlobalAction {
     #[serde(rename = "l")]
     L_(BTreeSet<u32>),
     #[serde(rename = "m")]
-    M_(u64),
+    M_(ClonedU64),
     #[serde(rename = "n")]
     N_(L1Map<Text, bool>),
     #[serde(rename = "o")]
-    O_(NonZeroU64),
+    O_(ClonedNonZeroU64),
     #[serde(rename = "p")]
     P_(L1Map<Text, bool>),
     #[serde(rename = "q")]
-    Q_(u64),
+    Q_(ClonedU64),
     #[serde(rename = "r")]
     R_(L1Map<Hash, bool>),
     #[serde(rename = "s")]
@@ -393,7 +407,8 @@ pub enum VoteGlobalAction {
     #[serde(rename = "w")]
     W_(L1Map<Text, Text>),
     #[serde(rename = "x")]
-    X_(Vec<Index>),
+    /// #115 calls the slice copy of an 8-byte element directly (0x5b6ced0), as for `UnvalidatedVec`.
+    X_(UnvalidatedVec<Index>),
     #[serde(rename = "y")]
     Y_(bool),
     #[serde(rename = "z")]
@@ -404,7 +419,7 @@ pub enum VoteGlobalAction {
     D(User, bool),
     E(bool),
     F(GasAuctionName, GasAuctionChange),
-    G(u64),
+    G(ClonedU64),
     H(VaultChange),
     I {
         a: AssetWire,
@@ -423,15 +438,16 @@ pub enum VoteGlobalAction {
     },
     M(Broadcaster, bool),
     N {
-        s: Option<Unvalidated<u32>>,
-        j: Option<Unvalidated<u32>>,
+        /// #115 copies these two fields as one 16-byte block.
+        s: Option<u32>,
+        j: Option<u32>,
     },
     O {
         a: CValidatorAction,
         c: CValidator,
     },
     P,
-    Q(Option<u64>),
+    Q(Option<ClonedU64>),
     R {
         o: Unvalidated<u64>,
         d: Decimal,
@@ -442,15 +458,16 @@ pub enum VoteGlobalAction {
     },
     T(Quantity),
     W(Index),
-    X(u64),
+    X(ClonedU64),
     Y(bool),
     Z(CValidator, bool),
     #[serde(rename = "aa")]
-    Aa_(NodeIp, bool),
+    /// #115 folds this arm into the whole-value copy, as for plain `Copy` fields; `NodeIp` does not give that.
+    Aa_(std::net::Ipv4Addr, bool),
     #[serde(rename = "bb")]
-    Bb_(NonZeroU64),
+    Bb_(ClonedNonZeroU64),
     #[serde(rename = "cc")]
-    Cc_(u64),
+    Cc_(ClonedU64),
     #[serde(rename = "dd")]
     Dd_(Unvalidated<PerpCoin>, Count),
     #[serde(rename = "ee")]
@@ -464,13 +481,14 @@ pub enum VoteGlobalAction {
     },
     #[serde(rename = "hh")]
     Hh_ {
-        a: Address,
+        /// #115 folds this arm into the whole-value copy; the `Address` newtype does not give that.
+        a: [u8; 20],
         e: bool,
     },
     #[serde(rename = "ii")]
     Ii_(bool),
     #[serde(rename = "jj")]
-    Jj_(u8),
+    Jj_(ClonedU8),
     #[serde(rename = "kk")]
     Kk_(Quantity),
     #[serde(rename = "mm")]
@@ -605,7 +623,7 @@ pub enum VoteGlobalAction {
     #[serde(rename = "nnn")]
     Nnn_(Option<Quantity>),
     #[serde(rename = "ooo")]
-    Ooo_(NonZeroU64),
+    Ooo_(ClonedNonZeroU64),
     #[serde(rename = "ppp")]
     Ppp_(L1Map<PerpCoin, Option<Text>>),
     #[serde(rename = "qqq")]

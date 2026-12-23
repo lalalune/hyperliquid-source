@@ -5,3 +5,6 @@ PASS PARTIAL: 2 target FDEs, 297 B each; candidate 293 B; extent_match=False; re
 opt-level=3 negative control
     Finished `release` profile [optimized] target(s) in 0.01s
 0000000000014d40 0000000000000125 T _ZN24l1_shared_decimal_w2_lib17decimal_scaler_w217h94b304f6694cc20cE
+
+$ python3 -B research/work-items/RE-010-node115-decimal-w2-partial/verify.py   (2026-12-22: require() shim passes bool(ok), byte_progress.require takes an exact bool since bad2042874)
+PASS PARTIAL: 2 target FDEs, 297 B each; candidate 293 B; extent_match=False; relocation_qualified=False; twins 285/285 non-relocation bytes equal; 288 controls rejected; unregistered

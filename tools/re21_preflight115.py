@@ -12,6 +12,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elf_index import sections, unwind_index
 from fde_extents import eh_frame_records, uleb
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 SHA115 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -315,6 +321,7 @@ IMMEDIATES = (
 
 
 def check_digest(data, expected):
+    _require_fields('hashlib')
     if hashlib.sha256(data).hexdigest() != expected:
         raise ValueError('input SHA-256 mismatch')
 
@@ -334,10 +341,12 @@ def mapped(data, secs, va, size):
 
 
 def take(data, secs, va, size):
+    _require_fields('mapped')
     return mapped(data, secs, va, size)[0]
 
 
 def checked_windows(data, secs, pins=PINS):
+    _require_fields('PINS', 'mapped')
     rows = []
     names = set()
     for name, va, encoded in pins:
@@ -354,6 +363,7 @@ def checked_windows(data, secs, pins=PINS):
 
 
 def branch(data, secs, site):
+    _require_fields('mapped', 'take')
     op = take(data, secs, site, 1)[0]
     if op in (0xe8, 0xe9):
         n, displacement = 5, 1
@@ -371,6 +381,7 @@ def branch(data, secs, site):
 
 
 def edge_rows(data, secs, edges=EDGES):
+    _require_fields('EDGES', 'branch')
     rows = []
     for name, site, expected in edges:
         target, raw, off = branch(data, secs, site)
@@ -382,6 +393,7 @@ def edge_rows(data, secs, edges=EDGES):
 
 
 def rip_target(data, secs, site, prefix, length, displacement):
+    _require_fields('mapped', 'struct')
     raw, off, section = mapped(data, secs, site, length)
     if section != '.text' or not raw.startswith(bytes.fromhex(prefix)) or displacement + 4 != length:
         raise ValueError('RIP-relative instruction mismatch')
@@ -389,6 +401,7 @@ def rip_target(data, secs, site, prefix, length, displacement):
 
 
 def rip_rows(data, secs, specs=RIPS):
+    _require_fields('RIPS', 'rip_target')
     rows = []
     for name, site, prefix, length, offset, expected in specs:
         target, raw, off = rip_target(data, secs, site, prefix, length, offset)
@@ -400,6 +413,7 @@ def rip_rows(data, secs, specs=RIPS):
 
 
 def immediate_rows(data, secs, specs=IMMEDIATES):
+    _require_fields('IMMEDIATES', 'mapped')
     rows = []
     for name, site, prefix, size, expected in specs:
         pattern = bytes.fromhex(prefix)
@@ -415,6 +429,7 @@ def immediate_rows(data, secs, specs=IMMEDIATES):
 
 
 def relocations(data, secs, wanted):
+    _require_fields('struct')
     relas = [s for s in secs if s['name'] == '.rela.dyn' and s['type'] != 8]
     if len(relas) != 1 or relas[0]['size'] % 24:
         raise ValueError('missing or invalid RELA section')
@@ -435,6 +450,7 @@ def relocations(data, secs, wanted):
 
 
 def record_bytes(data, secs, va):
+    _require_fields('struct', 'take')
     n = struct.unpack('<I', take(data, secs, va, 4))[0]
     if n in (0, 0xffffffff):
         raise ValueError('unsupported unwind record length')
@@ -442,6 +458,7 @@ def record_bytes(data, secs, va):
 
 
 def selected_functions(data, secs):
+    _require_fields('FUNCTIONS', 'eh_frame_records', 'hashlib', 'mapped', 'record_bytes', 'unwind_index')
     _, records = eh_frame_records(data, secs)
     _, index = unwind_index(data)
     by_start = {}
@@ -472,6 +489,7 @@ def selected_functions(data, secs):
 
 
 def parse_lsda(blob, start, end):
+    _require_fields('uleb')
     if not 0 <= start < end or len(blob) < 4 or blob[0] != 0xff or blob[1] not in (0xff, 0x9b):
         raise ValueError('unsupported LSDA header')
     p, type_end = 2, None
@@ -504,6 +522,7 @@ def parse_lsda(blob, start, end):
 
 
 def exception_rows(data, secs, by_start):
+    _require_fields('FUNCTIONS', 'mapped', 'parse_lsda')
     sec = [s for s in secs if s['name'] == '.gcc_except_table' and s['type'] != 8]
     if len(sec) != 1:
         raise ValueError('exception section missing')
@@ -527,6 +546,7 @@ def exception_rows(data, secs, by_start):
 def schedule(data, secs):
     # The mode-13 arm and stores are fixed-byte pinned above. The numeric values
     # below are read from the selected immediates and RIP-relative data objects.
+    _require_fields('struct', 'take')
     def imm(va, offset, size):
         return int.from_bytes(take(data, secs, va + offset, size), 'little')
     def pair(va):
@@ -564,6 +584,7 @@ def schedule(data, secs):
 
 
 def gate_table(data, secs):
+    _require_fields('mapped', 'struct', 'take')
     base = 0x60735c
     expected = (0x2b92cea, 0x2b92ce1, 0x2b92de1, 0x2b92e9e, 0x2b92d65)
     rows = []
@@ -590,6 +611,7 @@ def gate_table(data, secs):
 
 def displacement(data, secs, va, prefix):
     """Extract an explicitly recognized x86 disp32 instruction operand."""
+    _require_fields('struct', 'take')
     pattern = bytes.fromhex(prefix)
     raw = take(data, secs, va, len(pattern) + 4)
     if not raw.startswith(pattern):
@@ -598,6 +620,7 @@ def displacement(data, secs, va, prefix):
 
 
 def flow_lineage(data, secs):
+    _require_fields('displacement', 'take')
     context = displacement(data, secs, 0x29a12be, '488dbc24')
     tx = displacement(data, secs, 0x29a1b94, '4c8dbc24')
     if take(data, secs, 0x29a1c50, 3) != bytes.fromhex('4c89fe'):
@@ -644,6 +667,7 @@ def flow_lineage(data, secs):
 
 
 def source_locations(data, secs):
+    _require_fields('RELATIVE_SLOTS', 'SOURCE_SLOTS', 'mapped', 'struct', 'take')
     rows = []
     for slot in SOURCE_SLOTS:
         raw, off, section = mapped(data, secs, slot, 24)
@@ -665,6 +689,7 @@ def source_locations(data, secs):
 
 
 def identity_anchor(data, secs):
+    _require_fields('mapped')
     record, off, section = mapped(data, secs, 0x64c0730, 56)
     key = record[32:52]
     if key != bytes(19) + b'\x09':
@@ -676,6 +701,7 @@ def identity_anchor(data, secs):
 
 
 def code_digest_literals(data, secs):
+    _require_fields('mapped')
     def literal(va, size):
         raw, off, name = mapped(data, secs, va, size)
         return {'va': hex(va), 'file_offset': hex(off), 'section': name,
@@ -691,6 +717,7 @@ def code_digest_literals(data, secs):
 
 
 def membership_layout(data, secs):
+    _require_fields('struct', 'take')
     key = take(data, secs, 0x64c0750, 20)
     compare = take(data, secs, 0x5bdf986, 5)
     first_byte = take(data, secs, 0x5bdf96c, 5)
@@ -723,6 +750,7 @@ def membership_layout(data, secs):
 
 
 def checked_u64(n):
+    _require_fields('U64')
     if type(n) is not int or not 0 <= n <= U64:
         raise ValueError('expected unsigned 64-bit integer')
     return n
@@ -730,6 +758,7 @@ def checked_u64(n):
 
 def _u64_word(n):
     """Read a qword operand at native width (exact int, masked)."""
+    _require_fields('U64')
     if type(n) is not int:
         raise ValueError('expected unsigned 64-bit integer')
     return n & U64
@@ -744,6 +773,7 @@ def _byte_word(n):
 
 def account_hash_model(key, seed, secret):
     """Unsigned arithmetic in the selected account-map hash; inputs are synthetic."""
+    _require_fields('U64', '_u64_word', 'struct')
     if not isinstance(key, bytes) or len(key) != 20:
         raise ValueError('expected 20-byte key')
     seed = _u64_word(seed)
@@ -756,6 +786,7 @@ def account_hash_model(key, seed, secret):
 
 def account_probe_model(key, seed, secret, controls, keys):
     """Logical 16-wide probes; mirrored physical control storage is not modeled."""
+    _require_fields('account_hash_model')
     hashed = account_hash_model(key, seed, secret)
     if not isinstance(controls, bytes) or not isinstance(keys, list):
         raise ValueError('invalid map')
@@ -783,6 +814,7 @@ def account_probe_model(key, seed, secret, controls, keys):
 
 def membership_compact_model(key, tagged_pointer, packed_length, words):
     """Synthetic compact-arm bit access, after the earlier policy tests miss."""
+    _require_fields('_u64_word')
     if not isinstance(key, bytes) or len(key) != 20 or key[:18] != bytes(18):
         raise ValueError('not a compact key')
     suffix = int.from_bytes(key[18:], 'big')
@@ -804,6 +836,7 @@ def membership_compact_model(key, tagged_pointer, packed_length, words):
 
 def loader_miss_model(mode, membership):
     """Selected boolean policy gate and new-entry journal decision."""
+    _require_fields('_byte_word')
     mode = _byte_word(mode)
     membership = _byte_word(membership)
     if mode not in (0, 1):
@@ -817,6 +850,7 @@ def loader_miss_model(mode, membership):
 
 def cost_model(payload, address_count, slot_count, auth_count, create, fields):
     """A synthetic normal-return model for the observed mode-13 schedule only."""
+    _require_fields('U64', 'checked_u64')
     if not isinstance(payload, bytes) or type(create) is not bool:
         raise ValueError('invalid payload or create flag')
     address_count, slot_count, auth_count = map(checked_u64, (address_count, slot_count, auth_count))
@@ -846,6 +880,7 @@ def cost_model(payload, address_count, slot_count, auth_count, create, fields):
 
 def admission_model(initial, floor, limit, mode, extra_enabled=False, ceiling=U64):
     """Selected admission predicates; no target instructions are executed."""
+    _require_fields('U64', 'checked_u64')
     for x in (initial, floor, limit, ceiling):
         checked_u64(x)
     if type(mode) is not int or not 0 <= mode <= 255 or type(extra_enabled) is not bool:
@@ -861,6 +896,7 @@ def admission_model(initial, floor, limit, mode, extra_enabled=False, ceiling=U6
 
 def payment_model(balance, gas, cap, value):
     """Kind below two, no auxiliary charge; exposes the observed u128 bound."""
+    _require_fields('U128', 'U256', 'U64')
     if any(type(v) is not int or v < 0 for v in (balance, gas, cap, value)):
         raise ValueError('invalid payment argument')
     if balance > U256 or value > U256 or gas > U64 or cap > U128:
@@ -876,6 +912,7 @@ def payment_model(balance, gas, cap, value):
 def payment_extended_model(balance, gas, cap, value, kind, adjusted, base, tip,
                            item_count, auxiliary_cap, auxiliary_enabled, auxiliary_price):
     """Synthetic model of selected price and auxiliary arithmetic, not native code."""
+    _require_fields('U128', 'U256', 'U64')
     if any(type(v) is not int or v < 0 for v in
            (balance, gas, cap, value, kind, base, tip, item_count, auxiliary_cap, auxiliary_price)):
         raise ValueError('invalid payment argument')
@@ -911,6 +948,7 @@ def payment_extended_model(balance, gas, cap, value, kind, adjusted, base, tip,
 
 
 def prefix_model(mode, flag, word0, word1):
+    _require_fields('_byte_word', '_u64_word')
     mode = _byte_word(mode)
     # flag is read only past the mode > 8 gate, and the two
     # qwords only past mode > 10; unread operands are unchecked.
@@ -923,6 +961,7 @@ def prefix_model(mode, flag, word0, word1):
 
 def type_fee_model(kind, price, other, minimum, compare_enabled, minimum_disabled):
     """Selected type-dispatch comparisons for canonical boolean flags."""
+    _require_fields('U128', 'checked_u64')
     if type(kind) is not int or kind not in (0, 1, 2, 3, 4):
         raise ValueError('invalid selected type')
     if type(price) is not int or type(other) is not int or not 0 <= price <= U128 or not 0 <= other <= U128:
@@ -939,6 +978,7 @@ def type_fee_model(kind, price, other, minimum, compare_enabled, minimum_disable
 
 def type3_list_model(records, limit_enabled, limit):
     """Selected type-3 list checks, for materializable fixed-size records."""
+    _require_fields('checked_u64')
     if not isinstance(records, list) or type(limit_enabled) is not bool:
         raise ValueError('invalid list or flag')
     checked_u64(limit)
@@ -954,6 +994,7 @@ def type3_list_model(records, limit_enabled, limit):
 
 
 def json_output(value):
+    _require_fields('json')
     return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n').encode('ascii')
 
 
@@ -968,6 +1009,7 @@ def tsv_output(rows, columns):
 
 
 def generate(data):
+    _require_fields('RELATIVE_SLOTS', 'SHA115', 'check_digest', 'checked_windows', 'code_digest_literals', 'edge_rows', 'exception_rows', 'flow_lineage', 'gate_table', 'identity_anchor', 'immediate_rows', 'json_output', 'membership_layout', 'relocations', 'rip_rows', 'schedule', 'sections', 'selected_functions', 'source_locations', 'tsv_output')
     check_digest(data, SHA115)
     secs = sections(data)
     functions, by_start = selected_functions(data, secs)
@@ -1013,6 +1055,7 @@ def generate(data):
 
 
 def legacy_check(data):
+    _require_fields('SHA94', 'check_digest', 'eh_frame_records', 'mapped', 'relocations', 'sections', 'take')
     check_digest(data, SHA94)
     secs = sections(data)
     old_key, key_off, _ = mapped(data, secs, 0x574f0c0, 20)

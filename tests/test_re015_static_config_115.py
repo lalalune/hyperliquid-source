@@ -394,5 +394,17 @@ class RequireExactTests(_ut.TestCase):
         self.assertEqual(ns['require'](b'ab', [], 0x1000, b'a'), b'a')
 
 
+
+class Surrogate0115Test(unittest.TestCase):
+    def test_refuses_surrogate_text_0115(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the outcome carried text that cannot be
+        # written as UTF-8 instead of refusing the text itself.
+        from tools import re015_static_config_115 as _mod0115
+        import hashlib as _hashlib0115
+        with self.assertRaisesRegex(ValueError, "UTF-8"):
+            _mod0115.authenticate(b'', '\ud800')
+        self.assertIsNone(_mod0115.authenticate(
+            b'', _hashlib0115.sha256(b'').hexdigest()))
 if __name__ == '__main__':
     unittest.main()

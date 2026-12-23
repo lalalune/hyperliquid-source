@@ -37,3 +37,11 @@ Ran 3 tests in 4.234s
 
 FAILED (failures=2)
 Unittest child exited with status 1
+
+$ python3 research/work-items/RE-001-node115-l1shared-high-float-unwind/verify.py --write   (2026-12-22: tools/byte_progress.py and tools/elf_index.py changed on main; only inputs_sha256 changes)
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two identical complete ELFs and records; immediate code references revalidated
+0x44db400..0x44db528: CIE and CFI exact; FDE exact outside bound address fields; header bound
+0x46dc810..0x46dc88f: CIE and CFI exact; FDE exact outside bound address fields; header bound
+Rejected 16 unwind mutations and 28 code/reference mutations
+No captured or rebuilt executable run; no new window or gate credit

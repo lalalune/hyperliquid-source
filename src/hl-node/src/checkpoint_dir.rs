@@ -30,12 +30,19 @@ pub(crate) fn publish(checkpoint: &Path, files: &[(&str, &[u8])]) -> io::Result<
     recover(parent)?;
     let staging = parent.join(format!("{STAGING}{name}"));
     fs::create_dir(&staging)?;
-    for (file_name, bytes) in files {
-        let mut file = File::create(staging.join(file_name))?;
-        file.write_all(bytes)?;
-        file.sync_all()?;
+    let write_result: io::Result<()> = (|| {
+        for (file_name, bytes) in files {
+            let mut file = File::create(staging.join(file_name))?;
+            file.write_all(bytes)?;
+            file.sync_all()?;
+        }
+        sync_dir(&staging)
+    })();
+    if let Err(error) = write_result {
+        // Free staging bytes immediately on ENOSPC/EFBIG so a full disk is not clogged.
+        let _ = fs::remove_dir_all(&staging);
+        return Err(error);
     }
-    sync_dir(&staging)?;
     let replaced = parent.join(format!("{REPLACED}{name}"));
     match fs::rename(checkpoint, &replaced) {
         Ok(()) => {}

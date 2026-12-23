@@ -372,7 +372,11 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
 
     registry = _load_sharded_registry(REPO_ROOT, registry_path)
     pinned = registry["evidence_sha256"]
-    wins = registry["windows"]
+    # Windows moved out of l1-shared after this packet was built keep the owner they had then
+    # (RE-001-node115-function-owners/moved.py), so witnesses and baseline stay the same.
+    sys.path.insert(0, str(REPO_ROOT / "research/work-items/RE-001-node115-function-owners"))
+    import moved  # noqa: E402
+    wins = moved.restore(registry["windows"])
 
     json_cache: dict[str, dict] = {}
     bin_cache: dict[str, bytes] = {}

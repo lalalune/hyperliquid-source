@@ -21,6 +21,7 @@ import pathlib
 import re
 import struct
 import sys
+import types
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -82,6 +83,7 @@ class Case:
 
 
 def initial_state(case):
+    _require_fields(case, *Case.__slots__)
     st = bytearray(INITIAL)
     for offset, raw in case.pre:
         st[offset:offset + len(raw)] = raw
@@ -101,6 +103,46 @@ class Stop(Exception):
 
 
 # ---------------------------------------------------------------- the written rule list
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name in the
+    # instance dict, a class attribute shadowing a deleted
+    # slot, or a value parked in a subclass __dict__ beside an
+    # unset slot was read through attribute lookup as if it
+    # were the documented field, and a deleted field crashed
+    # raw with AttributeError instead of the ValueError every
+    # other malformed state gets. Preflight the exact stored
+    # fields before any rule reads them; exact objects behave
+    # the same.
+    for name in names:
+        entry = _MISSING
+        entry_key = None
+        for klass in type(obj).__mro__:
+            for key, value in vars(klass).items():
+                if key == name:
+                    entry, entry_key = value, key
+                    break
+            if entry is not _MISSING:
+                break
+        if entry is not _MISSING:
+            if type(entry_key) is not str or type(entry) is not types.MemberDescriptorType:
+                raise ValueError("state is missing field %r" % name)
+            try:
+                entry.__get__(obj)
+            except (AttributeError, TypeError):
+                raise ValueError("state is missing field %r" % name)
+            continue
+        try:
+            state = object.__getattribute__(obj, "__dict__")
+        except AttributeError:
+            state = None
+        if type(state) is not dict or not any(type(key) is str and key == name for key in state):
+            raise ValueError("state is missing field %r" % name)
+
 
 class Spec:
     """chrono's RFC 2822 rules. `mutants` names deliberate mistakes; the empty set is the claim under test."""
@@ -451,6 +493,7 @@ class Spec:
         return ("ok", p)
 
     def run(self, case):
+        _require_fields(case, *Case.__slots__)
         kind, d = case.kind, case.data
         st = initial_state(case)
         try:

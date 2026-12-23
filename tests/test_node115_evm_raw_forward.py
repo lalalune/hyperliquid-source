@@ -345,5 +345,23 @@ class StaticForwardEvidenceTests(unittest.TestCase):
             self.assertEqual(selectors[3]['selected_case'], 'mainnet_endpoint')
 
 
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        return m.Image(b"abcd", [section("code", 0x1000, 0, 4, flags=6)])
+
+    def test_deleted_image_fields_refused(self):
+        img = self._image()
+        self.assertEqual(img.read(0x1000, 4, required_flags=6), b"abcd")
+        self.assertEqual(img.resolve(0x1000, 4, required_flags=6)[1], 0)
+        for field, call in (("data", lambda i: i.read(0x1000, 4, required_flags=6)),
+                            ("sections", lambda i: i.read(0x1000, 4, required_flags=6)),
+                            ("data", lambda i: i.resolve(0x1000, 4, required_flags=6)),
+                            ("sections", lambda i: i.resolve(0x1000, 4, required_flags=6))):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
 if __name__ == '__main__':
     unittest.main()

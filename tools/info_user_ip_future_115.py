@@ -234,7 +234,15 @@ def jump_table(data, base, count):
         raise ValueError('base and count must be exact ints')
     if count <= 0 or not 0 <= base or base + 4 * count > 1 << 64:
         raise ValueError('base and count must span a qword address range')
-    return [base + v for v in struct.unpack('<%di' % count, read_va(data, base, 4 * count))]
+    targets = [base + v for v in struct.unpack('<%di' % count, read_va(data, base, 4 * count))]
+    # Entries are signed disp32 offsets from the table base, so a
+    # mutated entry can land below zero (or past the qword top):
+    # that is not an address the native jump can take, and bind()
+    # rendered it into the evidence as a negative hex target.
+    # rip_target already refuses non-qword targets the same way.
+    if any(not 0 <= target < 1 << 64 for target in targets):
+        raise ValueError('jump table entries must be qword addresses')
+    return targets
 
 
 def flag_byte_census(data, lo, hi):
@@ -369,7 +377,28 @@ def bind(data, fdes):
     }
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # and TSV cells could not be written as UTF-8.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('render requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _refuse_surrogate_text(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

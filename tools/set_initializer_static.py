@@ -131,6 +131,8 @@ PANIC_LITERAL = 0x49bd80
 
 
 def read(data, va, n):
+    if type(data) is not bytes or type(va) is not int or type(n) is not int or n <= 0:
+        raise ValueError('read requires exact bytes data, exact int va and positive exact int n')
     for s in sections(data):
         if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
@@ -156,6 +158,11 @@ def _pins(data, table, role):
 
 
 def _slot_call(data, site, slot, label):
+    # Bool site/slot, a bytearray/subclass data or a non-str
+    # label passed unchecked, so the slot pin could match
+    # the wrong call site or record a malformed label.
+    if type(data) is not bytes or type(site) is not int or type(slot) is not int or type(label) is not str:
+        raise ValueError('_slot_call requires exact bytes data, int site/slot and str label')
     raw = read(data, site, 6)[1]
     require(raw[:2] in (b'\xff\x15', b'\xff%'),
             f'{label} is not a slot call')

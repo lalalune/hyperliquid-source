@@ -2,7 +2,7 @@
 //! instances have different visitor addresses in #115. The shared
 //! projections are checked separately in RE-009-i11359-compact-perp-dexs.
 use super::{
-    Stream, group, signature_trackers::Reader, spot_books::book_values, with_unit, word_leaf,
+    Stream, group, signature_trackers::Reader, spot_books::{book_values, u64_set_rows}, with_unit, word_leaf,
 };
 use node115_abci::abci_hash::{ReductionNode, ReductionRow};
 use std::collections::{BTreeMap, BTreeSet};
@@ -103,30 +103,7 @@ fn dense(reader: &mut Reader<'_>, rows: &[&[u8]], at: usize, unit: bool) -> Chil
 }
 
 fn set(rows: &[&[u8]], inputs: &BTreeMap<u64, &[u8]>) -> Child {
-    let mut members = Stream::new();
-    let mut seen = BTreeSet::new();
-    for b in rows {
-        let count = usize::try_from(word(b, 352)).ok()?;
-        if count == 0 {
-            continue;
-        }
-        let id = word(b, 336);
-        if id == 0 || !seen.insert(id) || word(b, 344) != 0 || count > 11 {
-            return None;
-        }
-        let node = inputs.get(&id)?.get(..0x68)?;
-        if word(node, 0) != 0 || node[0x62..0x64] != (count as u16).to_le_bytes() {
-            return None;
-        }
-        let mut keys = BTreeSet::new();
-        for key in node[8..8 + 8 * count].chunks_exact(8) {
-            if !keys.insert(key) {
-                return None;
-            }
-            members.append(key);
-        }
-    }
-    Some(group([members.finish(), column(rows, 352, 8)]))
+    u64_set_rows(rows, 336, inputs)
 }
 
 fn parameters(reader: &mut Reader<'_>, inputs: &BTreeMap<u64, &[u8]>, rows: &[&[u8]]) -> Child {

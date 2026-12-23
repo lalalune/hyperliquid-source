@@ -36,6 +36,8 @@ class TradingStateEncoders(unittest.TestCase):
 
     def test_windows_are_the_records(self):
         shard = json.loads((ROOT / packet.SHARD).read_text())["windows"]
+        # prior_candidate archives a copy entry a compiled window replaced (registry rule); it is not derived from the records.
+        shard = [{k: v for k, v in w.items() if k != 'prior_candidate'} for w in shard]
         self.assertEqual(shard, packet.windows(self.image, self.records))
         for window in shard:
             self.assertEqual("dependency" in window, packet.CRATE not in window["label"] and "generic" in window["label"])

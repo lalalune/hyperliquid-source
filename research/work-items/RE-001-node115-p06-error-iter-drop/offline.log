@@ -1,0 +1,15 @@
+$ bash build.sh SCRATCH
+    Finished `release` profile [optimized] target(s) in 30.54s
+136
+$ python3 -B tools/packet.py PACKET --write --objects SCRATCH/objects --lib SCRATCH/lib
+objects 136 functions 482; free FDEs 1; hits 1 / 225 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+wrote 1 windows; superseded 0 ; matched but not taken: []
+$ python3 -B tools/packet.py PACKET --rebuild --objects SCRATCH/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B tools/packet.py PACKET --check
+    1 functions    225 bytes  <alloc::vec::IntoIter<Option<Error>> as Drop>::drop: remaining 0x70-byte elements skip tag 0x1a2 (None niche of the 418-variant shared Error) and call the shared Error drop, then the buffer is freed with cap * 0x70 (Option<Error> and Result<(), Error> compile to the same body)
+check: 1 functions, 225 bytes, 201 raw-equal, 0 differences outside 6 relocation fields
+operands: {'registered': 2, 'equal': 4} ; controls: 12 one-bit changes and 1 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+$ overlaps.py (node115 overlapping windows, empty = none)
+148535 windows 0 overlaps

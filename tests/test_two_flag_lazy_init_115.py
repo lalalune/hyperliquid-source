@@ -7,6 +7,8 @@ prints ALL TESTS PASSED when every check passes.
 """
 
 import json
+from decimal import Decimal
+from fractions import Fraction
 import sys
 from pathlib import Path
 
@@ -479,6 +481,40 @@ def test_callee_respelling_flag11_refuses_store():
     else:
         raise AssertionError("respelled flag11 store accepted")
     assert [type(k) for k in holder if k == "flag11"] == [Resp]
+
+
+def test_pointer_slots_refuse_decimal_fraction_spellings():
+    # Decimal/Fraction spellings compare/hash as the qword they
+    # equal but are not pointer tokens: Decimal(0) as [inner]
+    # read as live, so the callback subtracted from field10 and
+    # the variant invoked the callback on a null slot, exactly
+    # the arm 0.0 is already refused on.
+    for bad in (Decimal(0), Decimal(1), Fraction(0, 1),
+                Fraction(1, 1)):
+        obj = {"first": bad, "field20": 0, "field10": 100}
+        seen = []
+        try:
+            callback(obj, 5, lambda o: seen.append("170"),
+                     lambda o: seen.append("delegate"))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Decimal/Fraction first accepted: %r"
+                                 % (bad,))
+        assert obj["field10"] == 100 and seen == []
+        holder = make_holder(flag10=1, flag11=0,
+                             inner={"first": bad, "field20": 0,
+                                    "field10": 100})
+        calls = []
+        try:
+            variant_init(holder, lazy_init_stub(calls),
+                         lambda inner, arg: calls.append(arg))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Decimal/Fraction first accepted: %r"
+                                 % (bad,))
+        assert calls == [] and holder["flag11"] == 0
 
 
 TESTS = [v for k, v in sorted(globals().items())

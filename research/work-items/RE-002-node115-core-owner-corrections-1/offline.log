@@ -1,0 +1,13 @@
+$ python3 research/work-items/RE-002-node115-core-owner-corrections-1/correct.py --scan  (before)
+research/byte-windows/dep-rust-core-01.json	node115-w2-thinlto-5c4f000	0x5c4f000	0x5c4f0fa	250	serde	_ZN128_$LT$$LT$serde..de..WithDecimalPoint$u20$as$u20$core..
+research/byte-windows/dep-rust-core-01.json	node115-w4-thinlto-rust-core-1df18c0	0x1df18c0	0x1df19eb	299	serde	_ZN81_$LT$core..marker..PhantomData$LT$T$GT$$u20$as$u20$serde..
+research/byte-windows/dep-rust-core-01.json	node115-w4-thinlto-rust-core-3f84cb0	0x3f84cb0	0x3f84ddb	299	serde	_ZN81_$LT$core..marker..PhantomData$LT$T$GT$$u20$as$u20$serde..
+research/byte-windows/exchange-signer-error-drop.json	node115-signer-error-drop-3f41600	0x3f41600	0x3f416a6	166	probe	_ZN56_$LT$probe..Payload$u20$as$u20$core..
+$ python3 research/work-items/RE-002-node115-core-owner-corrections-1/correct.py  (before, check only)
+ValueError: node115-w2-thinlto-5c4f000: registered owner is rust-core
+$ python3 research/work-items/RE-002-node115-core-owner-corrections-1/correct.py --apply
+corrections=3 bytes=848 changed=3
+$ python3 research/work-items/RE-002-node115-core-owner-corrections-1/correct.py  (after)
+corrections=3 bytes=848 changed=0
+$ python3 research/work-items/RE-002-node115-core-owner-corrections-1/correct.py --scan  (after)
+research/byte-windows/exchange-signer-error-drop.json	node115-signer-error-drop-3f41600	0x3f41600	0x3f416a6	166	probe	_ZN56_$LT$probe..Payload$u20$as$u20$core..

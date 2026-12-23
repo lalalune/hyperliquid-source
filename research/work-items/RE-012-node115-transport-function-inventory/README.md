@@ -7,7 +7,7 @@
 - Question: how many functions make up `transport`, so that `total_function_windows` in `research/progress.json`
   is a count with a list behind it?
 - Claim status: the list is an observation of the registry and the owner table at the commit in [offline.log](offline.log).
-  The 12 lead rows are inferences of the owner table and are provisional.
+  The 3 lead rows are inferences of the owner table and are provisional.
 
 ## Rule
 
@@ -28,45 +28,65 @@ counted; they are listed in [excluded.tsv](excluded.tsv) with the registered own
 
 | State | Functions | Bytes |
 | --- | ---: | ---: |
-| Compared, raw-equal | 92 | 48,430 |
-| Compared, equal outside relocation fields | 148 | 85,970 |
+| Compared, raw-equal | 85 | 48,741 |
+| Compared, equal outside relocation fields | 147 | 71,346 |
 | Extent mismatch | 5 | 17,796 |
-| Uncompared, owner proved | 3 | 6,634 |
-| Uncompared, owner lead | 12 | 7,217 |
-| **Total** | **260** | **166,047** |
+| Uncompared, owner proved | 1 | 2,760 |
+| Uncompared, owner lead | 3 | 1,371 |
+| **Total** | **241** | **142,014** |
 
-37 owner-table rows (55,928 B) are registered under another component or as dependency code and are excluded.
-7 more owner-table leads (17,859 B) were reviewed and reassigned; they are listed in [reassigned.tsv](reassigned.tsv)
-and excluded (see below).
+61 owner-table rows (80,640 B) are registered under another component or as dependency code and are excluded.
+They include the 24 `GossipPriorityGasAuction`
+and `GossipPriorityGasAuctionChange` windows that
+[RE-012-node115-transport-owner-corrections](../RE-012-node115-transport-owner-corrections/README.md) moved to orderbook
+and action-wire. 13 more owner-table rows (24,970 B) were reviewed and reassigned; they are listed in
+[reassigned.tsv](reassigned.tsv) and excluded (see below).
+
+The exact copies `0x422eac0` and `0x422ecc0` (278 B) are counted above because the registry now places them in
+`transport`, but that placement is wrong: they are node115-base `read_from_file` error closures
+(`src/node115-base/src/file_read.rs`) called only by `0x422e410` (foundation, `read_from_file<AbciStateDe>`) and
+`0x422e730` (evm, `read_from_file<LtHashes>`). The copy registration falls back to its source window's owner when
+callers disagree. They are left for that registration to re-place (see review_refs.py output in offline.log).
 
 The five extent mismatches are `0x5ab4390`, `0x2b788e0`, `0x5ab2e60`, `0x5ab2680` and `0x4772530`. The proved
-uncompared functions are `0x5649680` (`net_utils/src/rw_lock.rs:110`), `0x5a35480` (`net_utils/src/channel.rs:117`)
-and `0x3f95240` (`GossipPriorityGasAuctionChange`, reviewed type owner).
+uncompared function is `0x5a35480` (`net_utils/src/channel.rs:117`). `0x3f95240`, a `GossipPriorityGasAuctionChange` JSON
+decoder whose sole callers are action-wire windows, is reassigned to action-wire.
 
 ## Lead review
 
-All 19 owner-table leads were checked against their callers, callees and referenced strings
+All 19 owner-table leads and the proved row `0x5649680` were checked against their callers, callees and referenced strings
 ([review_refs.py](review_refs.py), [review_windows.py](review_windows.py); raw output in [offline.log](offline.log)).
 Observations and the inference drawn from them:
+- `0x26b0c40` (907 B) is called only by `limited_decode` `0x27005e0` (3 sites). It switches on a niche discriminant
+  through a jump table, decrements an Arc and tail-calls core/alloc drops only: compiler drop glue for the decoded
+  enum. `0x477cb30` (1,788 B), sole caller the writer delay table `0x476be20`, scans hashbrown control groups
+  (`pmovmskb`, 48-byte buckets) and grows a Vec through `RawVec::reserve`: a std collect or extend instance.
+  Both are reassigned as dependency code (rust-core, rust-alloc) and are not first-party transport
+  ([review_shape.py](review_shape.py)). Inference from shape and callers; no rebuild.
 
 - `0x2b67e50`, `0x2b69d20` and `0x5a6a640` reference `node` crate strings ("could not establish abci stream from",
   "abci_stream send tcp greeting", "send gossip rpc request") and are called only by node-runtime functions. The
   `net_utils` Locations in them come from inlined code. Reassigned to node-runtime. `0x5a48720` and `0x5a48950`
   are drop glue whose only caller is `0x5a6a640` and whose callees are node-runtime drops; reassigned with it (lead).
+- `0x5649680` was a proved row (own Location `net_utils/src/rw_lock.rs:110`). It is the slow ABCI engine runner
+  builder, reached through slot `0x64ebc98` from `0x5a6bfb0`, and references "SlowAbciThreadPool::new" and
+  "compute_write/spawn_slow_abci_driver_apply_block"
+  ([RE-008-slow-abci-engine-115](../RE-008-slow-abci-engine-115/README.md)); the lock Location is inlined. Reassigned to
+  abci, with `0x4d54eb0` and `0x56419c0`, whose only direct caller it is (lead).
 - `0x2aa96b0` and `0x2aac510` are the drop glue of the two consensus connection futures (spawn paths `0x2b13a30`
   and `0x2b13c40`, `node/src/consensus/server.rs:605`), as established by
   [RE-001-node115-connection-reader-drops](../RE-001-node115-connection-reader-drops/README.md). Reassigned to consensus.
-- Kept as transport leads: `0x232b9b0` (only caller the TCP write encode wrapper `0x27013e0`), `0x26a8070` and
+- Kept as transport leads: `0x232b9b0` (since registered by transport-p01; only caller the TCP write encode wrapper `0x27013e0`), `0x26a8070` and
   `0x26b0c40` (only callers `limited_decode` instances), `0x25ec850` and `0x50e9340` (only callers report-line
-  copies), `0x477cb30` (delay table), `0x4d54eb0`, `0x56419c0` (rw-lock `0x5649680`), `0x5626340`
-  (`with_tracking`), and `0x2ceda40`, `0x2cedc50`, `0x2cedf60` (between registered `net_utils` channel sends,
+  copies), `0x477cb30` (delay table), `0x5626340`
+  (`with_tracking`; since registered as `node115-fp-transport-lock-drop-5626340`), and `0x2ceda40`, `0x2cedc50`, `0x2cedf60` (between registered `net_utils` channel sends,
   called from consensus). These remain inferences: several are drop glue of types owned elsewhere instantiated in
   `net_utils` generics.
 
 ## Limits
 
 - The owner table assigns only functions with some evidence. A transport function whose owner is `unknown` there is
-  missing from this list, so 260 is not proven to be closed. Generic `net_utils` code instantiated with another
+  missing from this list, so 241 is not proven to be closed. Generic `net_utils` code instantiated with another
   crate's types is counted only when the registry or the owner table puts it here.
 - Direct-call check of that gap ([unknown_callers.py](unknown_callers.py), output in [offline.log](offline.log)): of the
   owner-table functions with owner `unknown` and no window, 6 (4,854 B) have any direct caller owned by transport, and
@@ -75,7 +95,7 @@ Observations and the inference drawn from them:
   `0x57e44e0` (148 B drop glue called by `maybe_block_in_place` `0x4e49490` and by the dependency-tagged decode cleanup
   `0x57d8f30`). None is added. Functions reached only through vtables or function pointers are not covered by this check.
 - Before review, 11 of the 19 leads rested on the rule "all first-party callers are transport". A
-  [hold-out test](../RE-001-node115-fde-component-ownership/README.md) found that rule weak; the review above moved 7 leads. Counting the remaining leads keeps the denominator on the
+  [hold-out test](../RE-001-node115-fde-component-ownership/README.md) found that rule weak; the review above moved 9 of them. Counting the remaining leads keeps the denominator on the
   larger side.
 - Counts move as windows land. Rerun `python3 inventory.py`; `--check` reports whether the committed files are current.
 

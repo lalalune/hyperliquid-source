@@ -1,0 +1,25 @@
+$ sh rebuild.sh <empty target dir>
+rustc 1.95.0 (59807616e 2026-04-14)
+2
+    Finished `release` profile [optimized] target(s) in 10.59s
+verified 1 windows 558 bytes 535 raw-equal; 526 one-bit changes rejected
+rebuild gives the same 1 bodies
+
+$ packet.py --write (objects of that build)
+0x4e0c590 558 raw 535 split 0 {'function differs': 1, 'function equal': 7}
+    0xf1 _ZN3rmp6encode4uint10write_uint 0x57cfd20 function differs (926 bytes here, 901 in target)
+windows 1 bytes 558 raw-equal 535
+
+$ packet.py --verify
+verified 1 windows 558 bytes 535 raw-equal; 526 one-bit changes rejected
+
+$ sh control.sh <empty target dir>
+control: the data writer takes the struct compound by value, as the borrowed probe writer does
+218:fn delayed_owned(mut s: OwnedFields<'_>, v: &Delayed) -> Result<(), rmp_serde::encode::Error> {
+    Finished `release` profile [optimized] target(s) in 9.79s
+558 _ZN13borrow_fields13delayed_owned
+FAIL 0x4e0c590 no body
+AssertionError: packet incomplete
+
+$ python3 callers.py 0x4e0c590   (direct e8/e9 rel32 callers in .text)
+0x4e0c590 1 ['0x4d8f3d4']

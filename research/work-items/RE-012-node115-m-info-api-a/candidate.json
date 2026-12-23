@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-info-extra-agents-reader-2b7c650",
+      "component": "info-api",
+      "target": "node115",
+      "label": "extraAgents response vector reader",
+      "start": 45598288,
+      "end": 45598550,
+      "target_body_sha256": "b011b408b32f60ce6925e2502895704c6cb9b6e50ff345169ab0f2db49121c23",
+      "comparison_mode": "extent-mismatch",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .text FDE and rustc 1.95.0 reader STT_FUNC",
+      "source": {
+        "path": "research/work-items/RE-012-node115-m-info-api-a/reader.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 263,
+        "body_sha256": "d91fd9a60551f1383079fc3a4375d67e002514dad977379f0b91a67dde93514e"
+      },
+      "evidence": "research/work-items/RE-012-node115-m-info-api-a/offline.log"
+    }
+  ]
+}

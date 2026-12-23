@@ -33,6 +33,10 @@ ANCHORS = {0x5aac6bb: '3c12', 0x5aac6c7: '83f801', 0x5aac6cc: '83f802',
            0x5822700: '4889f8c6070340887701885702c3'}
 
 def need(ok, message):
+    # A non-bool condition (1, 'false') passed unchecked, and a
+    # non-str message was accepted as the failure text.
+    if type(ok) is not bool or type(message) is not str:
+        raise ValueError('need requires exact bool condition and str message')
     if not ok:
         raise ValueError(message)
 

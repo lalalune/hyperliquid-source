@@ -1,0 +1,71 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "note": "bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
+ "records": [
+  {
+   "start": 23180464,
+   "end": 23180494,
+   "start_va": "0x161b4b0",
+   "label": "std (rustc 1.95.0) <std::sync::mpmc::Receiver<T> as Drop>::drop, instantiated by blst 0.3.17 multi-scalar multiplication (sync_channel in pippenger mult); flavor tag 0/1/2 tail-calls counter::Receiver::release of the array (383 B), list (130 B) and zero (230 B) channels (0x161b4b0)",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shard": "research/byte-windows/dep-rust-std.json",
+   "context": "callers 0x1616e90 <[blst_p1_affine] as blst MultiScalar>::mult and 0x1618070 (blst_p2_affine) (registered, RE-002-node115-thinlto-constant-references)",
+   "call_sites": [],
+   "source_symbol": "_ZN76_$LT$std..sync..mpmc..Receiver$LT$T$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17he8cb42563f63bc1dE",
+   "source_offset": 0,
+   "source_body_sha256": "f7bd77f5bee5146951eb580e69276e55eb79054e545ef1a2cdf8a23ff3f3cf27",
+   "target_body_sha256": "a07941575e55531ff0edc305bce6f2f44a11809b4f2d9798ce9573a0e165c576",
+   "comparison": {
+    "bytes": 30,
+    "raw_equal_bytes": 18,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 18,
+    "equal_non_relocation_bytes": 18,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0xc code _ZN3std4sync4mpmc7counter17Receiver$LT$C$GT$7release17hded53b700fc22033E -> 0x1619880 (383 B)",
+    "+0x15 code _ZN3std4sync4mpmc7counter17Receiver$LT$C$GT$7release17hb41b3658748da52dE -> 0x1619700 (130 B)",
+    "+0x1a code _ZN3std4sync4mpmc7counter17Receiver$LT$C$GT$7release17h2af68509b698901bE -> 0x1619790 (230 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 12,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN3std4sync4mpmc7counter17Receiver$LT$C$GT$7release17hded53b700fc22033E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 21,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN3std4sync4mpmc7counter17Receiver$LT$C$GT$7release17hb41b3658748da52dE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 26,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN3std4sync4mpmc7counter17Receiver$LT$C$GT$7release17h2af68509b698901bE",
+      "addend": -4
+     }
+    }
+   ]
+  }
+ ]
+}

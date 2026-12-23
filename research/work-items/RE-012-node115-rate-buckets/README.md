@@ -100,6 +100,12 @@ Full component code and data identity remains open. No gate requested.
 
 ## Reproduce
 
+The build compiles [net_utils/src/rate_limiter.rs](net_utils/src/rate_limiter.rs), a copy of
+`src/net-utils/src/rate_limiter.rs` as of 86ce0279c2. Later edits to the shared file (d2df247734, efabef0e88,
+bc80089d0f) move its lines, so the panic Location `rate_limiter.rs:131:20` no longer matches when the packet builds from
+it; with the copy the replay output is the same as [validation.txt](validation.txt). The Cargo.lock was refreshed so the
+locked offline build resolves again.
+
 Run from the checkout root on Linux x86-64 with Rust and Cargo 1.95.0
 (rustc 59807616e, LLVM 22.1.2), GNU binutils 2.47 and Python 3.14.10.
 Use the locked offline packages, release ThinLTO, overflow checks and
@@ -112,7 +118,7 @@ export RUSTDOC="$(rustup which --toolchain 1.95.0 rustdoc)"
 for d in work/transport115/a work/transport115/admit-b; do
   CARGO_TARGET_DIR="$d" RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc \
     --manifest-path "$p/Cargo.toml" --offline --locked --release --bin rate-buckets -- \
-    --remap-path-prefix=src/../../../../src/net-utils=net_utils
+    --remap-path-prefix=src/../net_utils=net_utils
   python3 -B "$p/replay.py" "$d"
 done
 export CARGO_TARGET_DIR=work/transport115/check

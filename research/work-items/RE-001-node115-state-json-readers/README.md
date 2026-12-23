@@ -67,7 +67,7 @@ raw-equal bytes is what the unlinked object happens to share with the target.
   Signature>`, foundation) and 19 drop glue bodies of `ValueState` and
   `HashHardQuorum` layouts (rust-core). Packet total: 49 windows, 67,142
   bytes, 61,845 raw-equal. The `HashSignatureTracker` readers (0x1ef3000,
-  0x1f8c2f0, 9,838 bytes) are not matched by this build.
+  0x1f8c2f0, 9,838 bytes) are not matched by this build (see the fifth change).
 * 2026-12-18, third change (#3906, foundation-p03): `book::OpenOrderTracker`
   loses its serde rename `u` / alias `user_to_data`. The #115 JSON reader
   0x1ee9dc0 (called twice from the `UserStates` reader 0x1e6eae0) compares
@@ -79,6 +79,30 @@ raw-equal bytes is what the unlinked object happens to share with the target.
   (3,044 bytes, orderbook). Packet total: 50 windows, 70,186 bytes, 64,598
   raw-equal (see `offline.log`). The `UserStates` reader 0x1e6eae0 is not
   matched (similarity 0.32).
+* 2026-12-22, fourth change (#3906, foundation-p03): `unsigned_qty!(WeiPriv,
+  Wei)` is declared in `exch.rs` next to `Share` (lib.rs re-exports it);
+  nothing else changes. The new build reproduces every earlier target and the #115
+  JSON reader of `UserTokenLegState` (fields `b`/`basis` and `s`/`share`)
+  0x1f56fa0 (1,857 bytes, 1,684 raw-equal, assets), which deserialize_tuple
+  0x1e409f0 calls twice. Packet total: 51 windows, 72,043 bytes, 66,282
+  raw-equal (see `offline.log`, two clean builds). Why the move changes the
+  reader (codegen-unit split) is an inference, not measured.
+* 2026-12-22, fifth change (#3906, foundation-p03): `exercise_all` also
+  walks a `BTreeMap<u64, HeightTime>` by value (the rule above: in #115
+  `drop_in_place::<HashSignatureTracker<_>>` 0x1d98f40 and both readers call
+  the out-of-line `IntoIter::dying_next` 0x2447f90 for the `htm` map).
+  Without it the harness inlines `dying_next` into an 845-byte
+  `BTreeMap::drop`, and the readers are 9,528 bytes (similarity 0.868). The
+  new build reproduces every earlier target and the two #115 JSON readers of
+  `HashSignatureTracker<_>` 0x1ef3000 and 0x1f8c2f0 (9,838 bytes each, 9,263
+  and 9,262 raw-equal, abci). #115 calls them from the 77 KB JSON reader
+  0x1d7f620 (it holds the field names of `Locus`) and from
+  `SeqAccess::next_element` 0x1d72fd0 and 0x1d700e0. Which one is the
+  `L1Hash` and which the `AbciDigest` instance is not established (the
+  harness bodies are equal outside relocations). The 383-byte drop 0x1d98f40
+  also matches this build but is already registered (exact-copy packet) and
+  is not registered again here. Packet total: 53 windows, 91,719 bytes,
+  84,807 raw-equal (see `offline.log`, two clean builds).
 * Near misses (for example `Level` 6,281 against 6,283
   bytes, and `AbstractionCounters` with two stack slots swapped) are not
   registered.

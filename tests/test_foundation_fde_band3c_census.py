@@ -47,5 +47,21 @@ class PacketControls(unittest.TestCase):
                 census.verify_manifest(packet)
 
 
+
+class FoundationFdeTruncatedRecordTest(unittest.TestCase):
+    def test_record_bytes_refuses_data_shorter_than_section(self):
+        # Bounds were checked only against the declared section
+        # size, so truncated data returned a silently short
+        # record (or a raw struct.error on the header).
+        section = {'offset': 0, 'address': 0x1000, 'size': 16}
+        self.assertEqual(
+            census.record_bytes(b'\x04\x00\x00\x00abcd', section, 0x1000),
+            b'\x04\x00\x00\x00abcd')
+        with self.assertRaises(AssertionError):
+            census.record_bytes(b'\x08\x00\x00\x00\x01\x02', section, 0x1000)
+        with self.assertRaises(AssertionError):
+            census.record_bytes(b'\x04\x00', section, 0x1000)
+
+
 if __name__ == '__main__':
     unittest.main()

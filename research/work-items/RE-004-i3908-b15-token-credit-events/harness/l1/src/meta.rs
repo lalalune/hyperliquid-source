@@ -19,9 +19,3 @@ pub struct SpotMeta {
     pub token_infos: Vec<TokenInfo>, // +0x18
 }
 
-impl SpotMeta {
-    #[inline]
-    pub fn token(&self, token: usize) -> &TokenInfo {
-        self.token_infos.get(token).unwrap()
-    }
-}

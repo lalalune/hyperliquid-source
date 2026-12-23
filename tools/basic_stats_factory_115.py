@@ -232,67 +232,64 @@ class CountedPtr:
 def submatch(mode, pattern, query, pos):
     """Sub-pattern matcher 0x61f8280.
 
-    Consumes one token from ``query`` starting at ``pos`` and
-    returns the position after it, or -1 on failure. ``pattern``
-    is the 0x28-byte record's string field; ``mode`` is its +0x20
-    field: 2 = literal substring, 3 = integer, 4 = float, any
-    other value = find the pattern text first.
+    ``mode`` is the mode handed in by the helper loop (the
+    previous record's +0x20 field, initially 2); ``pattern`` is
+    the current 0x28-byte record's string field. Returns the
+    position after the consumed text, or -1 on failure.
+
+    Mode 2 matches the record text literally at ``pos``. Every
+    other mode finds the record text at or after ``pos + 1``
+    (the token before it is at least one character) and
+    validates the token ``query[pos:found]``: mode 3 requires
+    an integer (optional '-' then digits), mode 4 a float
+    (optional '-', digits with at most one '.'), any other
+    mode accepts the token unchecked. The return value is the
+    position just after the record text.
     """
     mode = _exact(mode, "sub-pattern mode", 0xFFFFFFFF)
     pattern = _text(pattern, "pattern")
     query = _text(query, "query")
     if type(pos) is not int or pos < 0:
         raise ValueError("pos must be an exact count")
-    if pos > len(query):
+    if pos + len(pattern) > len(query):
         return -1
     if mode == 2:
-        # Literal: the query text at pos must start with pattern,
-        # and the whole remaining query must be consumed exactly.
+        # Literal: the query text at pos must start with pattern
+        # (0x61f83b8); no end-of-query requirement here.
         if query[pos:pos + len(pattern)] != pattern:
             return -1
-        end = pos + len(pattern)
-        if end != len(query):
+        return pos + len(pattern)
+    # Find the record text at or after pos + 1 (0x61f8380); an
+    # empty record text "finds" at pos + 1 (0x61f82af).
+    if pattern:
+        found = query.find(pattern, pos + 1)
+        if found == -1:
             return -1
-        return end
-    if mode == 3:
-        # Integer: optional '-' then at least one digit.
+    else:
+        found = pos + 1
+    if mode == 3 or mode == 4:
+        # Validate the token before the record text
+        # (0x61f8330 integer / 0x61f82d9 float): optional '-'
+        # then at least one digit, every character consumed.
         i = pos
         if i < len(query) and query[i] == "-":
             i += 1
-        start = i
-        while i < len(query) and query[i].isascii() \
-                and query[i].isdigit():
-            i += 1
-        if i == start:
+        if i >= found or found > len(query):
             return -1
-        return i
-    if mode == 4:
-        # Float: optional '-' then digits with at most one '.',
-        # at least one digit overall.
-        i = pos
-        if i < len(query) and query[i] == "-":
-            i += 1
         digits = 0
         seen_dot = False
-        while i < len(query):
+        while i < found:
             ch = query[i]
             if ch.isascii() and ch.isdigit():
                 digits += 1
-                i += 1
-            elif ch == "." and not seen_dot:
+            elif mode == 4 and ch == "." and not seen_dot:
                 seen_dot = True
-                i += 1
             else:
-                break
+                return -1
+            i += 1
         if digits == 0:
             return -1
-        return i
-    # Other modes: find the pattern text at or after pos, then
-    # fall through to the digit scan of mode 3/4.
-    found = query.find(pattern, pos)
-    if found == -1:
-        return -1
-    return submatch(3, pattern, query, found + len(pattern))
+    return found + len(pattern)
 
 
 class PatternEntry:
@@ -355,14 +352,48 @@ class PatternEntry:
         if len(pattern) != prefix_len or not query.startswith(pattern):
             return False
         pos = prefix_len
+        # The loop (0x61f84d3) hands each record the previous
+        # record's mode, starting from mode 2; the record's own
+        # mode is loaded only after its submatch call
+        # (0x61f84f6) and validates the final token in the
+        # tail (0x61f8598).
+        mode = 2
         for entry in sub_patterns:
             if type(entry) not in (list, tuple) or len(entry) != 2:
                 raise ValueError("sub-pattern entries must be exact pairs")
-            mode, text = entry
+            record_mode, text = entry
             pos = submatch(mode, text, query, pos)
             if pos == -1:
                 return False
-        return pos == len(query)
+            mode = _exact(record_mode, "sub-pattern mode", 0xFFFFFFFF)
+        if mode == 2:
+            return pos == len(query)
+        if pos > len(query):
+            return False
+        if mode != 0 and pos == len(query):
+            return False
+        if mode == 3 or mode == 4:
+            # Tail token (0x61f85c8 integer / 0x61f8623 float):
+            # optional '-' then at least one digit, consuming
+            # the rest of the query.
+            i = pos
+            if i < len(query) and query[i] == "-":
+                i += 1
+            if i >= len(query):
+                return False
+            digits = 0
+            seen_dot = False
+            while i < len(query):
+                ch = query[i]
+                if ch.isascii() and ch.isdigit():
+                    digits += 1
+                elif mode == 4 and ch == "." and not seen_dot:
+                    seen_dot = True
+                else:
+                    return False
+                i += 1
+            return digits > 0
+        return True
 
     def matches(self, query):
         """Slot 2 (0x61f8670): own name, then each extra pattern."""

@@ -1,0 +1,56 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 37899664,
+      "end": 37899892,
+      "fde": {
+        "fde": 13683020,
+        "cie": 13266648,
+        "start": 37899664,
+        "end": 37899892,
+        "lsda": null
+      },
+      "symbol": "install",
+      "source_offset": 0,
+      "source_body_sha256": "f63710067e8d504a2dd4a72cdd600e15508c1b49dc6fa2f6ae3f30df6e6fe5b0",
+      "target_body_sha256": "34dd0d549c05d8846ab34625c5204ed653e1ba6d4450cee54f0155d2cf0aa5fe",
+      "comparison": {
+        "bytes": 228,
+        "raw_equal_bytes": 222,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 220,
+        "equal_non_relocation_bytes": 220,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          80,
+          81,
+          82,
+          189,
+          190,
+          191
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 80,
+          "width": 4,
+          "type": 4,
+          "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h7e9261f943375f9dE",
+          "addend": -4,
+          "endpoint": "0x26d7800"
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "type": 4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h233131cd7407a473E",
+          "addend": -4,
+          "endpoint": "0x24be210"
+        }
+      ]
+    }
+  ]
+}

@@ -50,6 +50,42 @@ SEQ_NEW = 's.collect_seq(&self.0) } }'
 SEQMAPS = ('collect_seq::<&indexmap::map::IndexMap<trading_state_encoders_one::User, trading_state_encoders_one::User>>',
            'collect_seq::<&indexmap::map::IndexMap<trading_state_encoders_one::Address, trading_state_encoders_one::User>>',
            'collect_seq::<&indexmap::map::IndexMap<trading_state_encoders_one::exch::Cloid, trading_state_encoders_one::Oid>>')
+# ReferenceOracle maps keyed by ReferenceOracleKey (kto, ktm, pxdg). In #115 the key goes through an out-of-line
+# Compound::serialize_element with the key match inlined into it; that happens when the key Serialize impl is a
+# hand-written #[inline] fn (rustc then emits a local copy in the serde_json unit). The derive gives a shared out-of-line
+# key serialize and an inlined element: 1851 bytes against 1864 in #115.
+ORACLE = 'collect_seq::<trading_state_encoders_one::l1_map::Iter<trading_state_encoders_one::oracle_hip3::ReferenceOracleKey, '
+ORACLE_STARTS = 0x2533cd0, 0x503d570, 0x2546240, 0x258c8b0
+ROK_OLD = '''#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum ReferenceOracleKey {
+    #[serde(rename = "s")]
+    Special(SpecialRefOracleKey),
+    #[serde(rename = "p")]
+    Perp(exch::Perp, OracleKind),
+}
+'''
+ROK_NEW = '''#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum ReferenceOracleKey {
+    Special(SpecialRefOracleKey),
+    Perp(exch::Perp, OracleKind),
+}
+
+impl serde::Serialize for ReferenceOracleKey {
+    #[inline]
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeTupleVariant;
+        match *self {
+            ReferenceOracleKey::Special(ref k) => s.serialize_newtype_variant("ReferenceOracleKey", 0u32, "s", k),
+            ReferenceOracleKey::Perp(ref p, ref k) => {
+                let mut t = s.serialize_tuple_variant("ReferenceOracleKey", 1u32, "p", 2)?;
+                t.serialize_field(p)?;
+                t.serialize_field(k)?;
+                t.end()
+            }
+        }
+    }
+}
+'''
 ZMIJ_WRITE = '<f64 as zmij::private::Sealed>::write_to_zmij_buffer'
 ARM = 'Entries::Large(e) => e.next()'
 TREE = '''
@@ -59,11 +95,15 @@ fn tree_next<'a, K, V>(iter: &mut btree_map::Iter<'a, K, V>) -> Option<(&'a K, &
     iter.next()
 }
 '''
-PAYLOAD = re.compile(r'^$')
+# Key and value writers called by the ORACLE writers: bound to an FDE start only (not compared with a compiled body).
+PAYLOAD = re.compile(re.escape('<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeTuple>::serialize_element::<&trading_state_encoders_one::oracle_hip3::ReferenceOracleKey>') + '$|<trading_state_encoders_one::(trackers::ReferenceOracleConfigChange|oracle_hip3::MedianStreamTracker<trading_state_encoders_one::Px>|small::ErrDurGuard) as serde_core::ser::Serialize>::serialize::<' + re.escape('&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>') + '$')
 COPIES = ('node115-xcopy-', 'node115-dcopy-')
 COPY_SHARDS = ('research/byte-windows/exact-copies.json', 'research/byte-windows/exact-copies-differing-callees.json')
 PANICS = {'core::panicking::panic_const::panic_const_add_overflow': 0x1681da0,
-          'core::panicking::panic_const::panic_const_sub_overflow': 0x1681e40}
+          'core::panicking::panic_const::panic_const_sub_overflow': 0x1681e40,
+          'core::panicking::panic': 0x1680e60}
+# Message of the unreachable!() arm in serde_json Compound (the RawValue state); its 40-byte length is an immediate in the code.
+UNREACHABLE = b'internal error: entered unreachable code'
 
 
 def require(ok, what):
@@ -146,7 +186,7 @@ def harness_digest():
     return h.hexdigest()
 
 
-def prepare(copy, zmij=True):
+def prepare(copy, zmij=True, key_inline=True):
     """Copy the harness, point its relative path dependencies at this checkout and add the tree_next wrapper."""
     shutil.copytree(HARNESS, copy, ignore=shutil.ignore_patterns('target'))
     for m in copy.rglob('Cargo.toml'):
@@ -164,11 +204,16 @@ def prepare(copy, zmij=True):
     text = it.read_text()
     require(text.count(ARM) == 1, 'L1Map iterator arm')
     it.write_text(text.replace(ARM, 'Entries::Large(e) => tree_next(e)') + TREE)
+    oh = copy / 'l/src/oracle_hip3.rs'
+    text = oh.read_text()
+    require(text.count(ROK_OLD) == 1, 'ReferenceOracleKey derive')
+    if key_inline:
+        oh.write_text(text.replace(ROK_OLD, ROK_NEW))
 
 
-def build(out, zmij=True):
+def build(out, zmij=True, key_inline=True):
     require(not out.exists(), 'build directory must not exist')
-    prepare(out / 'harness', zmij)
+    prepare(out / 'harness', zmij, key_inline)
     env = dict(os.environ, CARGO_TARGET_DIR=str(out / 'target'), CARGO_INCREMENTAL='0', CARGO_PROFILE_RELEASE_CODEGEN_UNITS=UNITS,
                RUSTFLAGS='-Csave-temps -Csymbol-mangling-version=v0')
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--target', 'x86_64-unknown-linux-gnu',
@@ -187,7 +232,7 @@ def build(out, zmij=True):
                             locs[s] = loc
                             break
     dem = demangle(set(funcs) | {r[3] for _, rels in funcs.values() for r in rels})
-    top = [n for n in funcs if any('PrettyFormatter> as serde_core::ser::Serializer>::' + w in dem[n] for w in (NESTED, PREMIUMS) + SEQMAPS)]
+    top = [n for n in funcs if any('PrettyFormatter> as serde_core::ser::Serializer>::' + w in dem[n] for w in (NESTED, PREMIUMS, ORACLE) + SEQMAPS)]
     # A wrapper that is only a jump to another function stands for that function.
     final = {}
     for n, (body, rels) in funcs.items():
@@ -290,6 +335,9 @@ def bind(t, start, body, code, index, registered):
         elif r['kind'] == 2 and 'location' in r:
             bound = t.location(d)
             ok = bool(bound) and 'serde_json' in bound[0] and bound[0].endswith('/src/ser.rs') and bound[1:] == r['location'][1:]
+        elif r['kind'] == 2 and sym == 'anonymous constant':
+            ok = t.read(d, len(UNREACHABLE)) == UNREACHABLE
+            bound = 'unreachable!() message' if ok else None
         elif r['kind'] == 4 and PAYLOAD.match(sym):
             ok = d in t.fde
             bound = 'payload writer (not identified)'
@@ -378,6 +426,8 @@ def short(name):
 
 
 def shape(name):
+    if ORACLE in name:
+        return 'ReferenceOracleKey map, key Serialize #[inline]'
     return 'nested L1Map' if NESTED in name else 'L1Map of f64 vectors' if PREMIUMS in name else 'SeqMap by reference'
 
 
@@ -418,6 +468,7 @@ def main():
     cli.add_argument('--build', type=Path)
     cli.add_argument('--check', type=Path)
     cli.add_argument('--probe-default-zmij', type=Path, help='negative control: build without the zmij profile entry')
+    cli.add_argument('--probe-derive-key', type=Path, help='negative control: build with the derived ReferenceOracleKey Serialize')
     cli.add_argument('--match', action='store_true')
     cli.add_argument('--register', action='store_true')
     a = cli.parse_args()
@@ -444,6 +495,14 @@ def main():
                     print('default zmij split: %#x target %d bytes, compiled %d bytes, relocation_qualified %s, equal outside relocations %d of %d' % (
                         start, t.fde[start] - start, len(body), res['relocation_qualified'], res['equal_non_relocation_bytes'], res['non_relocation_bytes']))
                 print('zmij callees:', sorted({r['symbol'] for r in c['relocations'] if 'zmij' in r['symbol']}))
+    if a.probe_derive_key:
+        blob, meta = build(a.probe_derive_key.resolve(), key_inline=False)
+        t = Target()
+        for c in json.loads(meta)['bodies']:
+            if c['writer'] and ORACLE in c['name']:
+                body = blob[c['offset']:c['offset'] + c['length']]
+                hits = [s for s in ORACLE_STARTS if t.fde[s] - s == len(body) and compare(body, t.read(s, len(body)), strip(c))['relocation_qualified']]
+                print('derived key: %s compiled %d bytes, targets 1864, equal outside relocations at %s' % (short(c['name']), len(body), [hex(h) for h in hits]))
     if a.match or a.register:
         records, blob = match()
         if a.register:

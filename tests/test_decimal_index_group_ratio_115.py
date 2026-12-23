@@ -235,6 +235,36 @@ def test_element_fields_must_be_exact_ints():
     assert group_ratio(((10, 3, 2),)) == 0.5
 
 
+def test_element_fields_must_be_signed_64_bit_values():
+    # Each element field is a signed 64-bit value. Out-of-range
+    # values used to alias through the wrapping sums onto honest
+    # in-range fields: f10 = 2**64 read as a zero divisor (the
+    # -1.0 sentinel), f10 = 2**64 + 4 as 4, f90 = 2**64 + 5 as 5,
+    # f98 = -2**63 - 1 as 2**63 - 1, f10 = 2**63 as -2**63.
+    _assert_raises(ValueError, group_ratio, [(1 << 64, 5, 5)])
+    _assert_raises(ValueError, group_ratio, [((1 << 64) + 4, 3, 2)])
+    _assert_raises(ValueError, group_ratio, [(10, (1 << 64) + 5, 0)])
+    _assert_raises(ValueError, group_ratio, [(1, 0, -(1 << 63) - 1)])
+    _assert_raises(ValueError, group_ratio, [(1 << 63, 1, 0)])
+    _assert_raises(ValueError, group_ratio, [(1, (1 << 64) + (1 << 63), 0)])
+    _assert_raises(
+        ValueError, indexed_group_ratio, b"0", 1,
+        [[((1 << 64) + 4, 3, 2)]],
+    )
+    # The signed 64-bit boundaries themselves still compute, and
+    # in-range sums still wrap at 64 bits.
+    assert group_ratio([((1 << 63) - 1, 1, 0)]) == 2.0 ** -63
+    assert group_ratio([(-(1 << 63), 1, 0)]) == 2.0 ** -63
+    assert group_ratio([(1, (1 << 63) - 1, 1)]) == 2.0 ** 63
+    assert group_ratio([(-1, 5, 5), (1, 7, 7)]) == -1.0
+    # An unselected group's fields stay unread, as do all fields
+    # on the parse and bound failure paths.
+    groups = [[(10, 3, 2)], [(1 << 64, 5, 5)]]
+    assert indexed_group_ratio(b"0", 2, groups) == (True, 0.5)
+    assert indexed_group_ratio(b"x", 2, groups) == (False, None)
+    assert indexed_group_ratio(b"2", 2, groups) == (False, None)
+
+
 def test_packet_checks():
     packet = Path(__file__).resolve().parents[1] / "research" / \
         "work-items" / "RE-001-decimal-index-group-ratio-115"

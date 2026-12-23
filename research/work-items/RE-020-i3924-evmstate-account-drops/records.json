@@ -1,0 +1,247 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 37466976,
+   "end": 37467222,
+   "symbol": "_ZN136_$LT$std..collections..hash..map..HashMap$LT$K$C$V$C$S$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hc4889eedf09efb72E",
+   "source_offset": 0,
+   "source_body_sha256": "a177c6656b4087cf59f4ed3bfe04c21803018dcb4b156b6ed47763a87dab1ec5",
+   "target_body_sha256": "45c2366f8055a76010e116e85944dd2fbc8874932bff6022d0fe179152ea9872",
+   "unproven": 5,
+   "relocations": [
+    {
+     "offset": 35,
+     "width": 4,
+     "kind": 23,
+     "addend": 0,
+     "destination": "-0x578",
+     "operand": "tls",
+     "rebuilt": "thread-pointer offset -0x68 (R_X86_64_TPOFF32, local exec)",
+     "proof": null
+    },
+    {
+     "offset": 55,
+     "width": 4,
+     "kind": 23,
+     "addend": 0,
+     "destination": "-0x578",
+     "operand": "tls",
+     "rebuilt": "thread-pointer offset -0x68 (R_X86_64_TPOFF32, local exec)",
+     "proof": null
+    },
+    {
+     "offset": 81,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64dfa78",
+     "operand": "mov",
+     "rebuilt": "GOT data pointer",
+     "proof": null
+    },
+    {
+     "offset": 99,
+     "width": 4,
+     "kind": 2,
+     "addend": 12,
+     "destination": "0x642edc0",
+     "operand": "movups",
+     "rebuilt": "anon.f2b9610b5f76cab7738ca92d57dd9a99.1.llvm.6358619623204026886",
+     "proof": "data-equal:16"
+    },
+    {
+     "offset": 111,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": "0x642edb0",
+     "operand": "movups",
+     "rebuilt": "constant",
+     "proof": null
+    },
+    {
+     "offset": 142,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df508",
+     "operand": "call",
+     "rebuilt": "memcpy",
+     "proof": "import-name-equal"
+    },
+    {
+     "offset": 153,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x296de00",
+     "operand": "call",
+     "rebuilt": "_ZN121_$LT$hashbrown..map..HashMap$LT$K$C$V$C$S$C$A$GT$$u20$as$u20$core..iter..traits..collect..Extend$LT$$LP$K$C$V$RP$$GT$$GT$6extend17hd430c072fa3f6ae0E",
+     "proof": null
+    },
+    {
+     "offset": 202,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64e22e8",
+     "operand": "call",
+     "rebuilt": "_ZN8foldhash4seed6global10GlobalSeed9init_slow17h77ab1f518a296054E",
+     "proof": "got-callee-body-equal"
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x243aa10",
+     "operand": "call",
+     "rebuilt": "_ZN4core3ptr91drop_in_place$LT$$LP$alloy_primitives..bits..address..Address$C$revm_state..Account$RP$$GT$17h9806ffc8ba67e1efE.llvm.6358619623204026886",
+     "proof": "callee-body-equal"
+    },
+    {
+     "offset": 228,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x2a03b50",
+     "operand": "call",
+     "rebuilt": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hffbc3f006fcea0f1E",
+     "proof": "callee-body-equal"
+    },
+    {
+     "offset": 236,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x63f0a50",
+     "operand": "call",
+     "rebuilt": "_Unwind_Resume",
+     "proof": "import-name-equal"
+    },
+    {
+     "offset": 242,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df4c0",
+     "operand": "call",
+     "rebuilt": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "proof": "got-callee-body-equal"
+    }
+   ]
+  },
+  {
+   "start": 37988880,
+   "end": 37989106,
+   "symbol": "_ZN4core3ptr91drop_in_place$LT$$LP$alloy_primitives..bits..address..Address$C$revm_state..Account$RP$$GT$17h9806ffc8ba67e1efE.llvm.6358619623204026886",
+   "source_offset": 246,
+   "source_body_sha256": "b07c4f2c84276edc74eec3b59419a37c5ce4ca347cf44f0113651bd6ce63e266",
+   "target_body_sha256": "8ae5d552c362e63aeeb5f46366e59f8f4831b59e2c4b913a210075ce69df37ca",
+   "unproven": 2,
+   "relocations": [
+    {
+     "offset": 39,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64e4fa8",
+     "operand": "call",
+     "rebuilt": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha0690d7a878287f7E",
+     "proof": null
+    },
+    {
+     "offset": 94,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df4a0",
+     "operand": "call",
+     "rebuilt": "_rjem_sdallocx",
+     "proof": "got-callee-named-by-registered-window:node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 131,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64e4fa8",
+     "operand": "call",
+     "rebuilt": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17ha0690d7a878287f7E",
+     "proof": null
+    },
+    {
+     "offset": 152,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df4a0",
+     "operand": "jmp",
+     "rebuilt": "_rjem_sdallocx",
+     "proof": "got-callee-named-by-registered-window:node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 177,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df4a0",
+     "operand": "call",
+     "rebuilt": "_rjem_sdallocx",
+     "proof": "got-callee-named-by-registered-window:node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 185,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x63f0a50",
+     "operand": "call",
+     "rebuilt": "_Unwind_Resume",
+     "proof": "import-name-equal"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x2a03d40",
+     "operand": "call",
+     "rebuilt": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h495082c759432c7cE",
+     "proof": "callee-body-equal"
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x2429800",
+     "operand": "call",
+     "rebuilt": "_ZN4core3ptr111drop_in_place$LT$core..option..Option$LT$alloc..boxed..Box$LT$revm_state..account_info..AccountInfo$GT$$GT$$GT$17h9b386b25535ab5a1E.llvm.6358619623204026886",
+     "proof": "callee-body-equal"
+    },
+    {
+     "offset": 216,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x63f0a50",
+     "operand": "call",
+     "rebuilt": "_Unwind_Resume",
+     "proof": "import-name-equal"
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df4c0",
+     "operand": "call",
+     "rebuilt": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "proof": "got-callee-body-equal"
+    }
+   ]
+  }
+ ]
+}

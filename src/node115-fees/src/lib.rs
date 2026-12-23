@@ -19,6 +19,7 @@ pub mod owned_scaling;
 pub mod perp_summary;
 mod rate_error;
 pub mod rate_map;
+pub mod rate_selection_triplets;
 pub mod referral_total;
 pub mod referral_volume;
 pub mod referrer_entry;

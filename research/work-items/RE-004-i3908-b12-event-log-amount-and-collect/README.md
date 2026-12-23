@@ -65,3 +65,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests.test_assets_i3908_b12_eve
 The rebuild compiles the vendored jemalloc C source, so it needs `make` and a C compiler.
 
 Negative controls in the test module: a flipped non-relocation byte in each window, a shifted FDE bound and a foreign dependency tag must each fail verification. Output: [offline.log](offline.log).
+
+## Operand content (2026-12-19)
+
+The windows are byte-equal outside relocation fields. The operand-content audit (tools/operand_audit_115.py) compares the constants, strings, statics and panic locations behind each relocation with what node 115 loads. 0x2427190 reported the spot index at spend.rs:46:51 and 0x3c4a730 the token lookup at parse.rs:58:48, while node 115 reports l1/src/spot_meta.rs:590:25 and :119:33. harness/l1/src/spot_meta.rs now holds SpotMeta::spot and Meta::token on those lines (as in batches 2, 3 and 8), and both functions call them. No function body changed. After the change all 5 windows pass the audit, and census.py --verify --rebuild reproduces every committed body. The log is at the end of offline.log. Byte counts are unchanged.
+

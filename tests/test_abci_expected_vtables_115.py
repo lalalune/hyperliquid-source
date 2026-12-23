@@ -1,0 +1,45 @@
+"""RE-009 #3923: abci dyn Expected vtables equal their rebuilt ones; altered bytes are refused."""
+import hashlib
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research/work-items/RE-009-node115-abci-expected-vtables"
+sys.path.insert(0, str(ROOT / "tools"))
+import byte_progress  # noqa: E402
+
+
+class AbciExpectedVtables115(unittest.TestCase):
+    def test_manifest(self):
+        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+            digest, name = line.split(None, 1)
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
+
+    def test_replay(self):
+        done = subprocess.run([sys.executable, str(PACKET / "vtables.py")], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(done.stdout, (PACKET / "offline.log").read_text().split("\n", 1)[1])
+
+    def test_controls(self):
+        records = json.loads((PACKET / "records.json").read_text())
+        blob = (PACKET / "vtables.bin").read_bytes()
+        row = records["vtables"][0]
+        va, relocs = int(row["address"], 16), row["relocations"]
+        node = bytes(16) + (1).to_bytes(8, "little") + bytes(8)
+        dynamic = {va + 24: (8, int(row["slot_target"], 16))}
+        source = blob[row["source_offset"]:row["source_offset"] + 32]
+        self.assertTrue(byte_progress.compare_data(source, node, relocs, dynamic, va)["raw_equal"])
+        bad = bytearray(source)
+        bad[16] = 8
+        self.assertFalse(byte_progress.compare_data(bytes(bad), node, relocs, dynamic, va)["relocation_qualified"])
+        with self.assertRaises(Exception):
+            byte_progress.compare_data(source, node, relocs, {va + 24: (8, 0x1234)}, va)
+        with self.assertRaises(Exception):
+            byte_progress.compare_data(source, node, [], dynamic, va)
+
+
+if __name__ == "__main__":
+    unittest.main()

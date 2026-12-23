@@ -1,0 +1,30 @@
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 caller 0x447ad3a FDE 0x366cc80 0x366ce1c 412
+rustc 1.95.0 (59807616e 2026-04-14)
+
+running 3 tests
+test clear_twice ... ok
+test layout::tests::display_labels_match_the_target_literals ... ok
+test layout::tests::owner_prefix_matches_the_observed_offsets ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0xbe 9 _ZN60_$LT$clear..layout..Source$u20$as$u20$core..fmt..Display$GT$3fmt17h99a4bee4097cda28E 0x64e8c68 0x35c2d20
+0xd4 9 _RNvXs8_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impmNtB9_7Display3fmt 0x64e8090 0x46f3b70
+0xea 9 _ZN64_$LT$clear..layout..OracleKind$u20$as$u20$core..fmt..Display$GT$3fmt17h8caeb4a28e4c6a3eE 0x64e8098 0x3d66320
+0xfb 2 .Lanon.86636648237118e954e77c4a8626d12d.5 0x43af28 direct
+0x106 9 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner 0x64df6e8 0x141e3a0
+0x11e 9 _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecNtNtB7_6string6StringE8grow_oneCsjrHSEGnQ3l9_3std 0x64e0c10 0x5c8b150
+0x146 9 sdallocx 0x64df4a0 0x635de30
+0x16f 9 sdallocx 0x64df4a0 0x635de30
+0x190 9 sdallocx 0x64df4a0 0x635de30
+0x198 4 _Unwind_Resume 0x63f0a50 direct
+raw equal 370 of 412 relocation bytes 40 residual (offset,target,built) [(143, 15, 16), (147, 119, 115)]
+[('cmp', 'rax, 0x270f'), ('ja', '0x366cd20')]
+[('cmp', 'rax, 0x2710'), ('jae', '0x366cd20')]
+rejected 0
+rejected 143
+rejected 147
+rejected 295
+rejected 407
+rejected truncation
+body cdc2b673327c2564eaf5bf9cf24e72955ca1f9abe1558e6b5cc85c5eae908d3a

@@ -247,6 +247,11 @@ def dynamic_symbol_name(data, index):
 def frame(fdes, va):
     if type(va) is not int:
         raise ValueError('frame lookup requires an exact int va')
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame lookup requires exact list fdes and int va')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame lookup requires exact dict FDE entries')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -270,6 +275,8 @@ def direct_callers(data, target):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     rel, glob = relocations(data)
     for slot, target in ((ALLOC_SLOT, 0x6355830), (FREE_SLOT, 0x635de30), (GATE_SLOT, FLUSH_GATE[0]),
                          (COLD_WRITE_SLOT, COLD_WRITE), (RYU_SLOT, 0x5d0e4c0), (FMT_WRITE_SLOT, 0x1680500),
@@ -369,9 +376,58 @@ def bind(data, fdes):
     }
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # instead of refusing.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('JSON requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('JSON requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _refuse_surrogate_text(result)
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+
+    def check(value, active=()):
+        # Only the top-level dict was exact-checked, so fabricated
+        # nested values (floats, tuples, bytes, non-text keys,
+        # subclass values) were emitted as if they were evidence,
+        # and a cyclic exact dict/list reached json.dumps instead
+        # of refusing here. Require exact acyclic evidence values
+        # throughout; a shared acyclic sub-record still renders in
+        # each place it appears.
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires an exact dict result')
+            for item in value:
+                check(item, active + (id(value),))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires an exact dict result')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires an exact dict result')
+                check(item, active + (id(value),))
+            return
+        raise ValueError('render requires an exact dict result')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

@@ -1,25 +1,25 @@
 rustc 1.95.0 (59807616e 2026-04-14)
 $ python3 research/work-items/RE-002-i3929-rmp-owned-writer/verify.py --build DIR/b/1 --write
-built 1693 functions; 41 target functions agree
-replay {"bytes": 30374, "direct_calls": 242, "direct_calls_same_callee_size": 27, "distinct_bodies": 12, "functions": 41, "raw_equal": 28653}
-controls rejected {"dropped_relocation": 41, "flipped_byte": 123, "shifted_start": 41}
+built 1693 functions; 61 target functions agree
+replay {"bytes": 40726, "direct_calls": 353, "direct_calls_same_callee_size": 55, "distinct_bodies": 16, "functions": 61, "raw_equal": 38282}
+controls rejected {"dropped_relocation": 61, "flipped_byte": 183, "shifted_start": 61}
 $ python3 research/work-items/RE-002-i3929-rmp-owned-writer/verify.py --build DIR/b/2
-built 1693 functions; 41 target functions agree
-stored records reproduced by this build: 41 of 41
-replay {"bytes": 30374, "direct_calls": 242, "direct_calls_same_callee_size": 27, "distinct_bodies": 12, "functions": 41, "raw_equal": 28653}
-controls rejected {"dropped_relocation": 41, "flipped_byte": 123, "shifted_start": 41}
+built 1693 functions; 61 target functions agree
+stored records reproduced by this build: 61 of 61
+replay {"bytes": 40726, "direct_calls": 353, "direct_calls_same_callee_size": 55, "distinct_bodies": 16, "functions": 61, "raw_equal": 38282}
+controls rejected {"dropped_relocation": 61, "flipped_byte": 183, "shifted_start": 61}
 $ python3 research/work-items/RE-002-i3929-rmp-owned-writer/verify.py --build DIR/b/one-unit --control one-unit
 built 830 functions; 0 target functions agree
-control one-unit reproduces 0 of 41 stored records
+control one-unit reproduces 0 of 61 stored records
 (same packet copied below another root)
 $ python3 research/work-items/RE-002-i3929-rmp-owned-writer/verify.py --build DIR/b/3
-built 1693 functions; 41 target functions agree
-stored records reproduced by this build: 41 of 41
-replay {"bytes": 30374, "direct_calls": 242, "direct_calls_same_callee_size": 27, "distinct_bodies": 12, "functions": 41, "raw_equal": 28653}
-controls rejected {"dropped_relocation": 41, "flipped_byte": 123, "shifted_start": 41}
+built 1693 functions; 61 target functions agree
+stored records reproduced by this build: 61 of 61
+replay {"bytes": 40726, "direct_calls": 353, "direct_calls_same_callee_size": 55, "distinct_bodies": 16, "functions": 61, "raw_equal": 38282}
+controls rejected {"dropped_relocation": 61, "flipped_byte": 183, "shifted_start": 61}
 $ python3 research/work-items/RE-002-i3929-rmp-owned-writer/verify.py --register
-replay {"bytes": 30374, "direct_calls": 242, "direct_calls_same_callee_size": 27, "distinct_bodies": 12, "functions": 41, "raw_equal": 28653}
-controls rejected {"dropped_relocation": 41, "flipped_byte": 123, "shifted_start": 41}
-registered: 41 windows, 30374 bytes; 0 records already registered by other packets
+replay {"bytes": 40726, "direct_calls": 353, "direct_calls_same_callee_size": 55, "distinct_bodies": 16, "functions": 61, "raw_equal": 38282}
+controls rejected {"dropped_relocation": 61, "flipped_byte": 183, "shifted_start": 61}
+registered: 61 windows, 40726 bytes; 0 records already registered by other packets; 20 automatic copy entries replaced ( 10352 bytes )
 $ overlaps.py
 (no output: no overlapping windows)

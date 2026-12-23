@@ -145,6 +145,8 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        if type(va) is not int:
+            raise ValueError('Image.offset requires exact int va')
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
@@ -918,6 +920,8 @@ def user_id(number):
 
 
 def signed32(value):
+    if type(value) is not int:
+        raise ValueError('signed32 requires exact int value')
     value &= MASK[4]
     return value - (1 << 32) if value & SIGN[4] else value
 
@@ -954,6 +958,8 @@ def unix_millis(moment):
 
 def saturate(value):
     """f64 to u64: NaN and infinities give 0, negatives 0, values above the top u64::MAX."""
+    if type(value) is not float:
+        raise ValueError('saturate requires exact float value')
     if value != value or value in (math.inf, -math.inf) or value <= 0.0:
         return 0
     return MASK[8] if value >= 18446744073709551616.0 else int(value)
@@ -968,6 +974,8 @@ def duration_steps(duration):
 
 
 def round_half_away(value):
+    if type(value) is not float:
+        raise ValueError('round_half_away requires exact float value')
     whole = float(math.floor(abs(value))) if abs(value) < 4503599627370496.0 else abs(value)
     if abs(value) - whole >= 0.5:
         whole += 1.0
@@ -975,11 +983,15 @@ def round_half_away(value):
 
 
 def fused(left, right, extra):
+    if type(left) is not float or type(right) is not float or type(extra) is not float:
+        raise ValueError('fused requires exact float operands')
     exact = fractions.Fraction(left) * fractions.Fraction(right) + fractions.Fraction(extra)
     return float(exact) if exact else 0.0
 
 
 def five_figures(size):
+    if type(size) is not int or not 0 <= size <= MASK[8]:
+        raise ValueError('five_figures requires exact int u64 size')
     unit = 1
     while size >= unit * 10 ** SIG_FIGS:
         unit *= 10
@@ -996,6 +1008,8 @@ def duration_steps(duration):
 
 
 def ceil_div(left, right):
+    if type(left) is not int or type(right) is not int or not 0 <= left <= MASK[8] or not 1 <= right <= MASK[8]:
+        raise ValueError('ceil_div requires exact int u64 operands with a positive divisor')
     return (left + right - 1) // right
 
 

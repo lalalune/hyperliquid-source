@@ -97,11 +97,15 @@ FIXED = MappingProxyType({
 
 
 def fixed(data, va, expect):
+    if type(data) is not bytes or type(va) is not int or type(expect) is not str:
+        raise ValueError('fixed requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def call_census(data, targets):
+    if type(data) is not bytes or type(targets) not in (list, tuple) or any(type(t) is not int for t in targets):
+        raise ValueError('call_census requires exact bytes data and int targets')
     base, code = text(data)
     out = {t: [] for t in targets}
     for m in re.finditer(rb'\xe8', code):
@@ -114,6 +118,8 @@ def call_census(data, targets):
 
 
 def twin_diff(data, fdes):
+    if type(data) is not bytes or type(fdes) not in (list, tuple):
+        raise ValueError('twin_diff requires exact bytes data and list/tuple fdes')
     ends = {f['start']: f['end'] for f in fdes}
     a, b = read_va(data, UPDATE_A, ends[UPDATE_A] - UPDATE_A), read_va(data, UPDATE_B, ends[UPDATE_B] - UPDATE_B)
     if len(a) != len(b):
@@ -220,6 +226,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

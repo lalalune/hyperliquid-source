@@ -211,6 +211,11 @@ class Status:
     """A rocksdb::Status value: code + message (empty when OK)."""
 
     def __init__(self, code=K_OK, message=b""):
+        # Exact int code only: a bool/float/str or int subclass
+        # would be stored as-is, so ok()/eq/repr would spell a
+        # code the caller never supplied as a plain int.
+        if type(code) is not int:
+            raise ValueError("code must be an exact int")
         self.code = code
         self.message = _checked_bytes(message, "message")
 
@@ -234,6 +239,14 @@ class Trace:
     """A rocksdb::Trace value: ts u64, type u8, payload_map u64, payload."""
 
     def __init__(self, timestamp=0, type_=0, payload_map=0, payload=b""):
+        # Exact int fields only: a bool masks to 1 and an int
+        # subclass masks through its own __and__ (spelling 5 can
+        # store 0), while a float/str crashes raw in the mask.
+        for _name, _value in (("timestamp", timestamp),
+                              ("type_", type_),
+                              ("payload_map", payload_map)):
+            if type(_value) is not int:
+                raise ValueError("%s must be an exact int" % _name)
         self.timestamp = timestamp & 0xFFFFFFFFFFFFFFFF
         self.type = type_ & 0xFF
         self.payload_map = payload_map & 0xFFFFFFFFFFFFFFFF
@@ -371,6 +384,13 @@ def build_multiget_payload(cf_ids, keys):
     cfids_payload = b""
     keys_payload = b""
     for cf_id, key in zip(cf_ids, keys):
+        # Exact int cf_id only, as with the key buffers below:
+        # put_fixed32 masks with &, so a bool spells cf 1 and an
+        # int subclass can mask its own value away through
+        # __and__, serializing a column family nobody named;
+        # a str crashes raw inside the mask.
+        if type(cf_id) is not int:
+            raise ValueError("cf_id must be an exact int")
         cfids_payload = put_fixed32(cfids_payload, cf_id)
         keys_payload = put_length_prefixed_slice(keys_payload, key)
     payload_map, _c1 = set_payload_map(0, K_MULTIGET_SIZE)

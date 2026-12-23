@@ -73,6 +73,8 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        if type(va) is not int:
+            raise ValueError('Image.offset requires exact int va')
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
@@ -1231,7 +1233,9 @@ SLOT_NAMES = {SLOT_C1: "slot-c1", SLOT_D_CHECK: "d-check", SLOT_D_RECORD: "d-rec
 
 
 def lcg(seed):
-    state = seed & M64
+    if type(seed) is not int or not 0 <= seed <= M64:
+        raise ValueError('lcg requires exact int seed in u64 range')
+    state = seed
     while True:
         state = (state * 6364136223846793005 + 1442695040888963407) & M64
         yield state >> 16
@@ -1242,6 +1246,8 @@ class Draw:
         self.stream = lcg(seed)
 
     def u(self, bound):
+        if type(bound) is not int or bound <= 0:
+            raise ValueError('Draw.u requires exact int bound > 0')
         return next(self.stream) % bound
 
     def u64(self):

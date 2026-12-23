@@ -306,12 +306,24 @@ REFERENCE_SPECS = (
 )
 
 
+def _respelled(record, names):
+    # Only an exact str key is the documented field: a
+    # str-subclass key hash-equal to a field name was found by
+    # record.get(name) / name in record / record[name], so the
+    # record read a key that is not the documented field.
+    # Respelled keys for fields a given arm never reads, and
+    # unrelated extra keys, stay unread.
+    return any(type(key) is not str and isinstance(key, str)
+               and key in names for key in record)
+
 
 def _exact_section_rows(rows):
     if type(rows) not in (list, tuple):
         raise ValueError('invalid section rows')
     for row in rows:
-        if type(row) is not dict or type(row.get('name')) is not str:
+        if type(row) is not dict or _respelled(
+                row, ('name', 'type', 'flags', 'address', 'offset', 'size')) \
+                or type(row.get('name')) is not str:
             raise ValueError('invalid section rows')
         for key in ('type', 'flags', 'address', 'offset', 'size'):
             if type(row.get(key)) is not int or row[key] < 0:
@@ -555,7 +567,9 @@ def location_row(data, sec_rows, relocs, loc=0x642d310, expected_line=460, expec
 def lsda_rows(data, sec_rows, fde):
     """Decode bounded ULEB call-site rows, retaining uninterpreted action IDs."""
     _exact_data(data)
-    if type(fde) is not dict or 'lsda' not in fde or type(fde.get('role')) is not str:
+    if type(fde) is not dict or _respelled(
+            fde, ('lsda', 'role', 'start', 'end')) \
+            or 'lsda' not in fde or type(fde.get('role')) is not str:
         raise ValueError('invalid FDE record')
     if fde['lsda'] is not None and (type(fde['lsda']) is not int or fde['lsda'] < 0):
         raise ValueError('invalid FDE record')

@@ -1,0 +1,12 @@
+[workspace]
+members = ["l", "m"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+
+[profile.release.package.l]
+codegen-units = 3

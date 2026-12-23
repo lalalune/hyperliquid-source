@@ -76,7 +76,10 @@ def parse_block_size(spec: str) -> int:
     # the colon (defaulting N to 32) or spell a different suffix
     # through slicing than the spec it holds.
     if type(spec) is not str:
-        raise SpecError("spec must be an exact string: %r" % (spec,))
+        # Static refusal: %r on the rejected spec invoked its
+        # __repr__, so a raising repr replaced this SpecError
+        # with its own exception on the refusal path itself.
+        raise SpecError("spec must be an exact string")
     idx = spec.find(":")
     if idx < 0:
         return DEFAULT_BLOCK_SIZE

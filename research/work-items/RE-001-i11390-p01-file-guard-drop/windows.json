@@ -1,0 +1,114 @@
+{
+ "schema_version": 1,
+ "work_item": "research/work-items/RE-001-i11390-p01-file-guard-drop",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "id": "node115-p01guard-15ab1f0",
+   "start": 22721008,
+   "end": 22721124,
+   "symbol": "_ZN4core3ptr38drop_in_place$LT$app..RemoveOnDrop$GT$17hd6262308804ed2d2E",
+   "demangled": "core::ptr::drop_in_place<app::RemoveOnDrop>",
+   "source_offset": 0,
+   "source_body_sha256": "1f7198fbbf0f5b0e5f51a70c78c6e5c2a4b7f0f8ba4631ac5fdeee840d2bcd14",
+   "target_body_sha256": "5f8814453ed0f3ffdab440bd68484899859a80ad158976a0d3ae168f3e711d0e",
+   "comparison": {
+    "bytes": 116,
+    "raw_equal_bytes": 100,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 100,
+    "equal_non_relocation_bytes": 100,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     28,
+     29,
+     30,
+     31,
+     72,
+     73,
+     74,
+     75,
+     104,
+     105,
+     106,
+     107,
+     112,
+     113,
+     114,
+     115
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 28,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 72,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 104,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 112,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 28,
+     "outcome": "equal",
+     "detail": "callee base::fu::remove_file_if_exists",
+     "symbol": "_ZN4base2fu21remove_file_if_exists17h67f4a7a80417c358E",
+     "field_target": 105777704
+    },
+    {
+     "offset": 72,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 104,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 112,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ]
+  }
+ ],
+ "negative_controls": [
+  {
+   "symbol": "_ZN4core3ptr40drop_in_place$LT$app..ControlDiscard$GT$17h9e0e1f1232375102E",
+   "length": 116,
+   "relocation_qualified": false,
+   "non_relocation_difference_offsets": [
+    35,
+    36
+   ]
+  }
+ ],
+ "captured_binary_executed": false
+}

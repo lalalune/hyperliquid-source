@@ -143,5 +143,33 @@ class Regeneration(unittest.TestCase):
         self.assertEqual(summary['binary_sha256'], tool.SHA256)
 
 
+
+class DeletedImageFieldTests(unittest.TestCase):
+    def make_image(self):
+        img = object.__new__(tool.Image)
+        img.data = bytes(256)
+        img.secs = [dict(type=1, address=0x1000, size=256, offset=0, name='.text')]
+        img.by_name = {'.text': img.secs[0]}
+        img.relative = {}
+        img.fde = {0x1000: [dict(start=0x1000, end=0x1100)]}
+        return img
+
+    def test_deleted_image_fields_refused(self):
+        img = self.make_image()
+        self.assertEqual(img.off(0x1000, 4), 0)
+        self.assertEqual(img.read(0x1000, 4), bytes(4))
+        self.assertEqual(img.table(0x1000, 1), [0x1000])
+        self.assertEqual(img.extent(0x1000), 0x1100)
+        for field, call in (
+                ('secs', lambda i: i.off(0x1000, 4)),
+                ('secs', lambda i: i.read(0x1000, 4)),
+                ('data', lambda i: i.read(0x1000, 4)),
+                ('data', lambda i: i.str_at(0x1000, 4)),
+                ('fde', lambda i: i.extent(0x1000))):
+            img = self.make_image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == '__main__':
     unittest.main()

@@ -89,6 +89,8 @@ LIMITS=('Out-buffer ownership for the RE-015 flag-group chain '
 
 
 def read(data,va,n):
+    if type(data) is not bytes or type(va) is not int or type(n) is not int or n <= 0:
+        raise ValueError('read requires exact bytes data, exact int va and positive exact int n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -165,6 +167,11 @@ def store_into_entry(old,new):
 
 
 def _pin(body,base,va,hexbytes,what):
+    # Malformed operands (bool address/offset, subclass
+    # body/hex, non-str label) passed unchecked, so the pin
+    # could match the wrong bytes or record a bad label.
+    if type(body) not in (bytes, bytearray) or type(base) is not int or type(va) is not int or type(hexbytes) is not str or type(what) is not str:
+        raise ValueError('_pin requires exact body/base/va/hexbytes/what')
     off=va-base;want=bytes.fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'{what} changed')

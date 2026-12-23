@@ -1,0 +1,34 @@
+offline log: commands and outputs for research/work-items/RE-001-node115-foundation-p07-fam-a-bytes-rows (node 115 a6e2897c...5301). No captured code was run. $TMPDIR is a private scratch directory.
+== bash research/work-items/RE-001-node115-foundation-p07-fam-a-bytes-rows/build.sh $TMPDIR/fb   (rustc 1.95.0, fam-a state harness of RE-008-fam-a-order-decoders, feature second, v0 symbols)
+$TMPDIR/fb/x86_64-unknown-linux-gnu/release/deps
+== python3 -B research/work-items/RE-001-node115-foundation-p07-fam-a-bytes-rows/census.py --write $TMPDIR/fb/x86_64-unknown-linux-gnu/release/deps
+('foundation', '') 2 2206
+windows 2 bytes 2206 {'already registered': 40211}
+== --names $TMPDIR/fb/x86_64-unknown-linux-gnu/release/deps
+named 2 of 2
+== --register
+registered research/byte-windows/foundation-p07-fam-a-bytes-rows.json 2 windows
+== --verify --rebuild $TMPDIR/fb/x86_64-unknown-linux-gnu/release/deps
+verified 2 windows 2206 bytes 2074 raw-equal
+== python3 tools/unwind_compare_115.py <object holding the PerpMarket instance> <its v0 symbol> 0x59c80f0
+code outside relocation fields True
+range equal
+cfa equal
+cie equal
+personality equal
+lsda equal
+types equal
+result equal
+== python3 tools/unwind_compare_115.py <object holding the PerpMarket instance> <its v0 symbol> 0x59c87e0
+code outside relocation fields True
+range equal
+cfa equal
+cie equal
+personality equal
+lsda equal
+types equal
+result equal
+== why the K/V is not established: compiled STT_FUNC of 1103 B in this build whose body sha256 equals the selected body (Rows<K, V> visit_seq over the byte SeqDeserializer), counted per K/V
+2 distinct symbols share the body
+== overlaps.py
+148553 windows 0 overlaps

@@ -1,0 +1,246 @@
+$ python3 research/work-items/RE-007-i3916-outcome-fee-preview/verify.py
+RE-007-i3916-outcome-fee-preview a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+clean cargo +1.95.0 build --release --offline --locked
+rejected outcome_fee_preview opcode +0 - difference outside relocation fields
+rejected outcome_fee_preview target +100 - difference outside relocation fields
+rejected outcome_fee_preview target end - difference outside relocation fields
+rejected outcome_fee_preview short - extent
+rejected outcome_fee_preview placed - unplaced field at +163
+rejected outcome_fee_preview missing relocation - difference outside relocation fields
+rejected outcome_fee_preview other callee - call at +163
+rejected outcome_fee_preview other GOT symbol - GOT slot 64df508
+rejected outcome_fee_preview other line - location fields at +631
+rejected outcome_fee_preview other file - location file at +631
+outcome_fee_preview object 554157415641554154534881ecf80000004d89c44889f54889fb488bb42438010000488bbc2430010000f20f1095700100004c894424704c8bbda00000004d85ff0f84260100004189d0488d85900000004983ff014c894c2418488944242075184c8bad980000004d3ba5980000000f85f800000031d2eb7748893c24488bbdc80000004889742410488bb5d00000004c89e24989de4489c3f20f115424084989cde800000000488d542470488dbd900000004889c6e800000000488b3c24f20f105424084189d84c89f3488b742410a8010f84950000004c39fa0f83930100004c89e94c8bad980000004d85ed747d488d049248c1e005f2410f104405708b4110894424680f10090f114c245848897c2448c644246c0148c744245000000000448844246d48c744242801000000f20f11442430f20f1154243866c74424400002488d7c2470488d542428e8000000004c896424284983ff01752e4d3ba5980000000f85be00000031d2eb52c643080448c703020000004881c4f80000005b415c415d415e415f5dc3488bbdc8000000488bb5d00000004c89e2e800000000488d542428488b7c24204889c6e800000000a80174714c39fa0f83cb000000488d049248c1e005450fb6740578410fb66c05794180fe0274514901c5418b85890000008983a1000000410f10457a0f118392000000488d742470ba880000004889dfff1500000000488b442418488983880000004488b3900000004088ab91000000e951ffffff40b50440886b0848c70302000000488bb424980000004889f048f7d80f802fffffff0f8329ffffff488bbc24a000000048c1e60531d24881c4f80000005b415c415d415e415f5dff2500000000488d05000000004889d74c89fe4889c2ff1500000000488d05000000004889d74c89fe4889c2ff15000000000f0b4889c3488bb424980000004885f67e14488bbc24a000000048c1e60531d2ff15000000004889dfe800000000
+outcome_fee_preview target 554157415641554154534881ecf80000004d89c44889f54889fb488bb42438010000488bbc2430010000f20f1095700100004c894424704c8bbda00000004d85ff0f84260100004189d0488d85900000004983ff014c894c2418488944242075184c8bad980000004d3ba5980000000f85f800000031d2eb7748893c24488bbdc80000004889742410488bb5d00000004c89e24989de4489c3f20f115424084989cde81969b100488d542470488dbd900000004889c6e8c5182d00488b3c24f20f105424084189d84c89f3488b742410a8010f84950000004c39fa0f83930100004c89e94c8bad980000004d85ed747d488d049248c1e005f2410f104405708b4110894424680f10090f114c245848897c2448c644246c0148c744245000000000448844246d48c744242801000000f20f11442430f20f1154243866c74424400002488d7c2470488d542428e82f5c01004c896424284983ff01752e4d3ba5980000000f85be00000031d2eb52c643080448c703020000004881c4f80000005b415c415d415e415f5dc3488bbdc8000000488bb5d00000004c89e2e82068b100488d542428488b7c24204889c6e8ce172d00a80174714c39fa0f83cb000000488d049248c1e005450fb6740578410fb66c05794180fe0274514901c5418b85890000008983a1000000410f10457a0f118392000000488d742470ba880000004889dfff1500ea8d02488b442418488983880000004488b3900000004088ab91000000e951ffffff40b50440886b0848c70302000000488bb424980000004889f048f7d80f802fffffff0f8329ffffff488bbc24a000000048c1e60531d24881c4f80000005b415c415d415e415f5dff252ce98d02488d05b52f89024889d74c89fe4889c2ff1596ea8d02488d059f2f89024889d74c89fe4889c2ff1580ea8d020f0b4889c3488bb424980000004885f67e14488bbc24a000000048c1e60531d2ff15dae88d024889dfe882fe7e02
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "outcome_fee_preview",
+      "component": "risk",
+      "start": 62916864,
+      "end": 62917582,
+      "symbol": "<outcome_fee::State>::outcome_fee_preview",
+      "source_sha256": "c51e1477822f5b81979dbea5ec0b331da8a889f9d40b65038ac91bca76d9f4d4",
+      "target_body_sha256": "66e7612795a7d0e386f7e404efdc544d276d7fcd551bc4057bb7df619554b16c",
+      "raw_equal": 672,
+      "non_relocation_equal": 666,
+      "differing_offsets": [
+        163,
+        164,
+        165,
+        183,
+        184,
+        185,
+        333,
+        334,
+        335,
+        412,
+        413,
+        414,
+        430,
+        431,
+        432,
+        517,
+        518,
+        519,
+        624,
+        625,
+        626,
+        627,
+        631,
+        632,
+        633,
+        634,
+        646,
+        647,
+        648,
+        649,
+        653,
+        654,
+        655,
+        656,
+        668,
+        669,
+        670,
+        671,
+        706,
+        707,
+        708,
+        709,
+        714,
+        715,
+        716,
+        717
+      ],
+      "callers": [
+        62923466,
+        62925422
+      ],
+      "caller_fdes": [
+        [
+          62923152,
+          62924249
+        ],
+        [
+          62924768,
+          62926129
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 163,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 412,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 430,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 516,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 624,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 631,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 646,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 653,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 668,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 706,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 714,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 163,
+          "source": "<indexmap::map::IndexMap<u64, outcome_fee::Outcome>>::hash::<u64>",
+          "target": "direct call to FDE 47172c0..4717433"
+        },
+        {
+          "offset": 183,
+          "source": "<indexmap::map::core::IndexMapCore<u64, outcome_fee::Outcome>>::get_index_of::<u64>",
+          "target": "direct call to FDE 3ed2280..3ed2374"
+        },
+        {
+          "offset": 333,
+          "source": "<outcome_fee::SpotFeeTracker>::spot_fee_breakdown",
+          "target": "direct call to FDE 3c16680..3c17390"
+        },
+        {
+          "offset": 412,
+          "source": "<indexmap::map::IndexMap<u64, outcome_fee::Outcome>>::hash::<u64>",
+          "target": "direct call to FDE 47172c0..4717433"
+        },
+        {
+          "offset": 430,
+          "source": "<indexmap::map::core::IndexMapCore<u64, outcome_fee::Outcome>>::get_index_of::<u64>",
+          "target": "direct call to FDE 3ed2280..3ed2374"
+        },
+        {
+          "offset": 516,
+          "source": "memcpy",
+          "target": "GOT 64df508 -> GLOB_DAT memcpy"
+        },
+        {
+          "offset": 624,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 631,
+          "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+          "target": "Location 6493b30: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26"
+        },
+        {
+          "offset": 646,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 64df620 -> RELATIVE 1680cbf (FDE start)"
+        },
+        {
+          "offset": 653,
+          "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+          "target": "Location 6493b30: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26"
+        },
+        {
+          "offset": 668,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 64df620 -> RELATIVE 1680cbf (FDE start)"
+        },
+        {
+          "offset": 706,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 714,
+          "source": "_Unwind_Resume",
+          "target": "PLT stub 63f0a50 -> GOT 64ee178 JUMP_SLOT _Unwind_Resume"
+        }
+      ],
+      "data_hex": {
+        "631": "3900000000000000fa0200001a000000",
+        "653": "3900000000000000fa0200001a000000"
+      }
+    }
+  ]
+}
+outcome_fee_preview: 672/718 raw equal, 666/666 outside 13 relocation fields

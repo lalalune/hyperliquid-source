@@ -1,0 +1,48 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ diff -r research/work-items/RE-005-i3912-action-clone/harness research/work-items/RE-005-node115-action-clone-local/harness   (harness changes against RE-005-i3912-action-clone)
+diff -r research/work-items/RE-005-i3912-action-clone/harness/Cargo.toml research/work-items/RE-005-node115-action-clone-local/harness/Cargo.toml
+18c18
+< codegen-units = 16
+---
+> codegen-units = 2
+diff -r research/work-items/RE-005-i3912-action-clone/harness/src/main.rs research/work-items/RE-005-node115-action-clone-local/harness/src/main.rs
+16a17,26
+> fn traits_direct<T: Clone + fmt::Debug + PartialEq>() {
+>     black_box(<Vec<T> as Clone>::clone as fn(&Vec<T>) -> Vec<T>);
+>     black_box(<Option<T> as Clone>::clone as fn(&Option<T>) -> Option<T>);
+>     black_box(<T as fmt::Debug>::fmt as fn(&T, &mut fmt::Formatter<'_>) -> fmt::Result);
+>     black_box(<T as PartialEq>::eq as fn(&T, &T) -> bool);
+>     black_box(core::ptr::drop_in_place::<T> as unsafe fn(*mut T));
+>     black_box(<Vec<T> as fmt::Debug>::fmt as fn(&Vec<T>, &mut fmt::Formatter<'_>) -> fmt::Result);
+>     black_box(<Option<T> as fmt::Debug>::fmt as fn(&Option<T>, &mut fmt::Formatter<'_>) -> fmt::Result);
+>     black_box(core::ptr::drop_in_place::<Vec<T>> as unsafe fn(*mut Vec<T>));
+> }
+36c46
+<     traits::<A::Action>();
+---
+>     traits_direct::<A::Action>();
+
+$ (cd research/work-items/RE-005-node115-action-clone-local/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=<scratch1> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked)
+$ python3 research/work-items/RE-005-node115-action-clone-local/clones.py --write <scratch1>/release/deps --build cgu2 --reset
+1 windows 4942 bytes 4769 raw-equal 1 bodies {'cgu2': {'registered': 97, 'operand': 0, 'not clone code': 2167, 'stored by an earlier build': 0}}
+  action-wire first-party cgu2 1 windows 4942 bytes
+
+$ (cd research/work-items/RE-005-node115-action-clone-local/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=<scratch2> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked)
+$ python3 research/work-items/RE-005-node115-action-clone-local/clones.py --verify --rebuild <scratch2>/release/deps --build cgu2
+rebuild cgu2 reproduces 1 windows
+1 windows 4942 bytes 4769 raw-equal 1 bodies {'cgu2': {'registered': 97, 'operand': 0, 'not clone code': 2167, 'stored by an earlier build': 0}}
+  action-wire first-party cgu2 1 windows 4942 bytes
+
+$ python3 research/work-items/RE-005-node115-action-clone-local/clones.py --register
+registered 1 in research/byte-windows/action-wire-action-clone-local.json
+
+Sizes of the <Action as Clone>::clone symbols in a build of the UNCHANGED RE-005-i3912-action-clone harness (it takes the address of Action::clone), by codegen-units (nm -S, hex):
+cgu 1: 00000000000012e7 
+cgu 2: 0000000000001351 0000000000001322 
+cgu 4: 0000000000001322 00000000000013b2 
+cgu 8: 0000000000001322 00000000000013b2 
+cgu 32: 0000000000001322 00000000000013b2 
+cgu 64: 0000000000001322 00000000000013b2 
+(0x1322 = 4,898 B, the registered 0x5b3ea20; 0x1351 = 4,945 B: the local copy, 3 bytes longer than 0x51f5970 because one arm ends with mov rax,rbx)

@@ -14,6 +14,8 @@ pinned. The stack canary check before the return is not
 modelled: it cannot change the observable semantics on the
 non-fault path.
 """
+from decimal import Decimal
+from fractions import Fraction
 from types import MappingProxyType
 
 NODE_SIZE = 0x70
@@ -44,7 +46,11 @@ def _exact_qword(value, name):
     """
     if type(value) is int:
         return value & _MASK64
-    if isinstance(value, int):
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque token: 0.0 and Decimal(0)
+    # hash/compare as qword 0 (1.0 as qword 1) yet were stored
+    # verbatim at +0x10/+0x18. Refuse them before allocating.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)):
         raise ValueError("%s must be an exact integer" % name)
     return value
 
@@ -55,7 +61,10 @@ def _is_null_pointer(value, name):
         return True
     if type(value) is int:
         return value & _MASK64 == 0
-    if isinstance(value, int):
+    # Same inexact spellings as _exact_qword: 0.0/Decimal(0)
+    # compare as the null qword yet read as a live old node and
+    # were released through the vtable. Refuse, do not release.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)):
         raise ValueError("%s pointer must be an exact integer" % name)
     return False
 

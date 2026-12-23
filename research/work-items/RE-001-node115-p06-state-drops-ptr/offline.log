@@ -1,0 +1,23 @@
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ diff -r research/work-items/RE-001-node115-state-type-drop-glue/harness research/work-items/RE-001-node115-p06-state-drops-ptr/harness (the only source change)
+diff -r research/work-items/RE-001-node115-state-type-drop-glue/harness/k/src/lib.rs research/work-items/RE-001-node115-p06-state-drops-ptr/harness/k/src/lib.rs
+8a9
+>     black_box(drop_in_place::<std::io::Error> as *const ());
++ CARGO_INCREMENTAL=0 sh research/work-items/RE-001-node115-p06-state-drops-ptr/build.sh $TMPDIR/stp (the link step fails by design, see build.sh)
+63
++ python3 research/work-items/RE-001-node115-p06-state-drops-ptr/census.py --packet research/work-items/RE-001-node115-p06-state-drops-ptr --write $TMPDIR/stp/objects
+('foundation', 'rust-alloc') 3 1178
+('foundation', 'rust-core') 16 4231
+windows 19 bytes 5409 {}
++ python3 research/work-items/RE-001-node115-p06-state-drops-ptr/census.py --packet research/work-items/RE-001-node115-p06-state-drops-ptr --register
+registered research/byte-windows/p06-state-drops-ptr.json 19 windows
++ python3 research/work-items/RE-001-node115-p06-state-drops-ptr/census.py --packet research/work-items/RE-001-node115-p06-state-drops-ptr --verify --rebuild $TMPDIR/stp/objects
+verified 19 windows 5409 bytes 4913 raw-equal
++ overlaps.py (must print nothing)

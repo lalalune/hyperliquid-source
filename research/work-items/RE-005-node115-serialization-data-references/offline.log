@@ -24,3 +24,10 @@ $ python3 -B research/work-items/RE-005-node115-serialization-data-references/re
   .rodata        covered      30
   .rodata        not covered  83
   .text          not covered  21
+
+$ python3 -B research/work-items/RE-005-node115-serialization-data-references/refs.py   (check compares every column except covered_by, 2026-12-22)
+192 windows, 205 distinct RIP-relative destinations
+  .data.rel.ro   covered      27
+  .got           not covered  44
+  .rodata        covered      113
+  .text          not covered  21

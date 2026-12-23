@@ -1,0 +1,155 @@
+main: a4347e77d7
+$ python3 research/work-items/RE-010-node115-action-wire-function-inventory/inventory.py --write
+{
+ "by_rule": {
+  "A registered": {
+   "functions": 4378,
+   "bytes": 4185399,
+   "compared": 4378,
+   "raw_equal": 950,
+   "compared_bytes": 4185399
+  },
+  "B own-location": {
+   "functions": 2,
+   "bytes": 2130,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "C private-callee": {
+   "functions": 48,
+   "bytes": 80528,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "M owner-inventory": {
+   "functions": 43,
+   "bytes": 276711,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "library only-action-wire-callers": {
+   "functions": 49,
+   "bytes": 71582,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "open location-minority": {
+   "functions": 3,
+   "bytes": 135006,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "open only-action-wire-callers": {
+   "functions": 3,
+   "bytes": 8551,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 4471,
+  "bytes": 4544768,
+  "compared": 4378,
+  "raw_equal": 950,
+  "normalized_only": 3427,
+  "differs_outside_relocations": 1,
+  "compared_bytes": 4185399
+ }
+}
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-function-inventory/verify.py
+{
+ "rows": 4526,
+ "counted": {
+  "functions": 4471,
+  "bytes": 4544768
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_seed_breaks_C": true,
+  "shift_C_start_rejected": true
+ }
+}
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-function-inventory/checks.py
+issue 3912 items
+  0x3b58cc0 A registered | registered action-wire
+  0x3b57270 A registered | registered action-wire
+  0x50cd9b0 C private-callee;call | unregistered
+  0x50cee10 library only-action-wire-callers;call | unregistered
+  0x50d0cc0 C private-callee;call | unregistered
+  0x50d20a0 library only-action-wire-callers;call | unregistered
+  0x46d0470 C private-callee;call | unregistered
+  0x46cde00 C private-callee;call | unregistered
+  0x46d1dd0 library only-action-wire-callers;call | unregistered
+  0x2bd34f0 A registered | registered action-wire
+  0x36bf4f0 A registered | registered action-wire
+  0x2bd6140 A registered | registered action-wire
+  0x4d8bd80 A registered | registered action-wire
+  0x36b6980 A registered | registered action-wire
+  0x36baef0 A registered | registered action-wire
+  0x36bd1f0 A registered | registered action-wire
+  0x36b8c90 A registered | registered action-wire
+  0x2bd8480 A registered | registered action-wire
+  0x28e7450 A registered | registered action-wire
+  0x46bae40 C private-callee;call | unregistered
+  0x46c3d40 C private-callee;call | unregistered
+  0x46bd4e0 C private-callee;call | unregistered
+  0x50c35b0 A registered | registered action-wire
+  0x50c5a90 A registered | registered action-wire
+  0x28926d0 A registered | registered action-wire
+  0x5b58140 open only-action-wire-callers;call | unregistered
+  0x5430950 A registered | registered action-wire
+  0x5b5ce60 A registered | registered action-wire
+  0x5b6ee00 not in inventory | registered abci:rust-alloc
+  0x3b3a5a0 M owner-inventory | unregistered
+  0x3b2db30 M owner-inventory | unregistered
+  0x3b49960 A registered | registered action-wire
+  0x579ea40 A registered | registered action-wire
+  0x3b4d880 A registered | registered action-wire
+  0x28cd7a0 open location-minority | unregistered
+  0x538cd30 open location-minority | unregistered
+  0x5397b50 open location-minority | unregistered
+  0x433e7a0 not in inventory | unregistered
+  0x14cfa80 not in inventory | unregistered
+  0x4c0e870 not in inventory | registered risk:vendored-crates
+  0x309de10 not in inventory | registered exchange
+  0x30a0690 not in inventory | unregistered
+  0x30cd250 not in inventory | registered orderbook
+  0x184b270 not in inventory | registered risk
+  0x2fd1aa0 not in inventory | registered risk
+  0x4822800 not in inventory | registered risk
+A windows whose owners.tsv owner is not action-wire 474 545465
+  82 36678 ('lead', 'component:staking')
+  67 88768 ('unknown', '')
+  37 16639 ('proved', 'sysroot:core')
+  26 52402 ('lead', 'component:exchange')
+  24 28528 ('lead', 'crate:serde')
+  23 12663 ('lead', 'component:vaults')
+  23 54603 ('lead', 'crate:serde_json')
+  21 28979 ('lead', 'component:risk')
+  20 9775 ('lead', 'component:fees')
+  20 7056 ('lead', 'component:bridge')
+  18 9256 ('lead', 'crate:rmp_serde')
+  15 93906 ('lead', 'component:node-runtime')
+  14 11571 ('lead', 'component:l1-shared')
+  12 18905 ('lead', 'sysroot:core')
+  11 24394 ('lead', 'sysroot:alloc')
+  10 3139 ('lead', 'component:foundation')
+  9 15165 ('proved', 'component:transport')
+  8 19077 ('lead', 'component:dex-registry')
+  8 4777 ('lead', 'component:orderbook')
+  5 1715 ('lead', 'crate:serde_core')
+  5 1299 ('proved', 'component:orderbook')
+  5 2145 ('proved', 'component:foundation')
+  3 816 ('lead', 'component:assets')
+  3 1960 ('lead', 'component:abci')
+  2 94 ('lead', 'component:serialization')
+exit 0

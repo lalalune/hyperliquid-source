@@ -6,6 +6,7 @@ import csv
 import hashlib
 import io
 import json
+import mmap
 import os
 from pathlib import Path
 import re
@@ -411,9 +412,15 @@ def _data(value, what='data', exact=False):
     if exact:
         if type(value) is not bytes:
             raise ValueError('expected exact bytes %s' % what)
-    elif type(value) not in (bytes, bytearray):
-        raise ValueError('expected exact bytes or bytearray %s' % what)
-    return value
+        return value
+    # Tests mutate bytearray copies and mmap the pinned image; a buffer
+    # view of the same bytes is the same input, so normalise exact
+    # buffer types to bytes (subclasses stay refused).
+    if type(value) in (bytes, bytearray, mmap.mmap):
+        return bytes(value)
+    if type(value) is memoryview:
+        return value.tobytes()
+    raise ValueError('expected exact bytes or bytearray %s' % what)
 
 
 def _printable(value, what, allow_empty=False):
@@ -535,7 +542,7 @@ def _validate_tables():
 
 
 def verify_digest(data, expected=SHA256):
-    _data(data, 'image', exact=True)
+    data = _data(data, 'image')
     _digest(expected)
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != expected:
         raise ValueError('node-115 size or SHA-256 mismatch')
@@ -596,6 +603,10 @@ def contained_in_window(owner, site, size):
 
 def decode_transfer(site, raw):
     _int(site, 'u64 transfer site', 0, U64_MAX)
+    if type(raw) in (bytearray, mmap.mmap):
+        raw = bytes(raw)
+    elif type(raw) is memoryview:
+        raw = raw.tobytes()
     if type(raw) is not bytes or not raw:
         raise ValueError('expected exact non-empty transfer bytes')
     if site + len(raw) > (1 << 64):
@@ -973,6 +984,7 @@ def dump_json(path, value):
 
 
 def generate(data, out):
+    data = _data(data, 'image')
     verify_digest(data)  # Fail before creating the output directory.
     out = _path(out, 'output directory')
     _validate_tables()

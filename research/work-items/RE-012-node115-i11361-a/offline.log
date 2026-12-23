@@ -1,0 +1,62 @@
+RE-012 #11361 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 -B research/work-items/RE-012-node115-i11361-a/replay.py
+FDE 0x2a55500..0x2a55b19
+2a55634 e877771200 call 0x2b7cdb0
+2a557c6 e8e5751200 call 0x2b7cdb0
+FDE 0x5481900..0x548263c
+5481b43 488d352c784afb lea rsi, [rip - 0x4b587d4]
+5481b61 498d97d8140000 lea rdx, [r15 + 0x14d8]
+FDE 0x46a4900..0x46a4b8f
+46a49d0 488b4f10 mov rcx, qword ptr [rdi + 0x10]
+46a49e7 4c8b6f08 mov r13, qword ptr [rdi + 8]
+46a49f3 4983c548 add r13, 0x48
+46a4a31 4983c560 add r13, 0x60
+FDE 0x2b7cdb0..0x2b7d096
+2b7cfde 488b9de8140000 mov rbx, qword ptr [rbp + 0x14e8]
+2b7cfe8 0f848b000000 je 0x2b7d079
+2b7cff4 488b85e0140000 mov rax, qword ptr [rbp + 0x14e0]
+2b7d000 f30f6f4848 movdqu xmm1, xmmword ptr [rax + 0x48]
+2b7d00f 660f6e5058 movd xmm2, dword ptr [rax + 0x58]
+2b7d025 7552 jne 0x2b7d079
+2b7d027 b101 mov cl, 1
+2b7d079 31c9 xor ecx, ecx
+2b7cdfc 41880e mov byte ptr [r14], cl
+FDE 0x2ee27b0..0x2ee2b1f
+2ee27bc 488d0d49fb75fd lea rcx, [rip - 0x28a04b7]
+2ee27fe 488d0dc3ea5703 lea rcx, [rip + 0x357eac3]
+2ee29b9 488d0d30e95703 lea rcx, [rip + 0x357e930]
+2ee29ca e8d1a6fdff call 0x2ebd0a0
+2ee29fb c604307d mov byte ptr [rax + rsi], 0x7d
+empty steps 385 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+present steps 370 tag 1 target {"role":"user"} rust 200 {"role":"user"}
+value-change steps 370 tag 1 target {"role":"user"} rust 200 {"role":"user"}
+value-decoy steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-0 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-1 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-2 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-3 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-4 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-5 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-6 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-7 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-8 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-9 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-10 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-11 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-12 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-13 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-14 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-15 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-16 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-17 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-18 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+flip-19 steps 398 tag 0 target {"role":"missing"} rust 200 {"role":"missing"}
+truncated unavailable
+bad-id unavailable
+stale unavailable
+indexed unavailable
+oversize unavailable
+mutant 0x2b7d004 0 {"role":"missing"} mismatch
+mutant 0x2b7d013 0 {"role":"missing"} mismatch
+mutant 0x2b7d025 0 {"role":"missing"} mismatch
+24 exact body matches, 5 admission controls, 3 detected instruction mutations

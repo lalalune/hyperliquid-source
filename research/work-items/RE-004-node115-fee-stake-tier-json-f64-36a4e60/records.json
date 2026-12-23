@@ -1,0 +1,276 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "harness": "harness/src/main.rs",
+  "harness_sha256": "1b69e9c46268e9d52112491e9316611ad1e92251c4cd0141973871208e08514b",
+  "toolchain": "rustc 1.95.0, opt-level=3, overflow-checks, lto=thin, codegen objects via -C save-temps",
+  "crates": "serde 1.0.229, serde_json 1.0.145 (raw_value), rmp-serde 1.3.0, tikv-jemallocator 0.6.0 (harness/Cargo.lock)",
+  "rebuilt_bin": "rebuilt.bin holds the bodies concatenated in record order (source_offset)",
+  "negative_control": {
+    "change": "serde_json built without the raw_value feature",
+    "sizes": {
+      "StakeDiscountTier": [
+        3,
+        261,
+        594,
+        771
+      ]
+    }
+  },
+  "records": [
+    {
+      "id": "node115-fees-stake-discount-tier-json-pretty-f64-36a4e60",
+      "type": "StakeDiscountTier",
+      "start": 57298528,
+      "end": 57299189,
+      "source_offset": 0,
+      "target_body_sha256": "d163b2856e0b603284fa2c74123192656113ae84cc518576ced6061da5ca6274",
+      "source_body_sha256": "f400c02e18d33cf0789234413f73945f969ac80180accf29330b9211e09168c1",
+      "relocations": [
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "data",
+          "data_hex": "626f6d73",
+          "symbol_va": 4562672
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "serialize_entry",
+          "symbol_va": 73678544
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "data",
+          "data_hex": "646973636f756e74",
+          "symbol_va": 4559984
+        },
+        {
+          "offset": 142,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "serialize_key",
+          "symbol_va": 74529696
+        },
+        {
+          "offset": 213,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "Frac",
+          "symbol_va": 57294960
+        },
+        {
+          "offset": 306,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "label": "memcpy",
+          "symbol_va": 105772296
+        },
+        {
+          "offset": 381,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 71031056
+        },
+        {
+          "offset": 457,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "label": "Error6syntax",
+          "got_target": 96815104,
+          "symbol_va": 105777928
+        },
+        {
+          "offset": 489,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 71031056
+        },
+        {
+          "offset": 508,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "data",
+          "data_hex": "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465",
+          "symbol_va": 8239334
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "location",
+          "line_col_hex": "980200002a000000",
+          "symbol_va": 105462480
+        },
+        {
+          "offset": 526,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "label": "panicking5panic",
+          "got_target": 23596640,
+          "symbol_va": 105772848
+        },
+        {
+          "offset": 550,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 71031056
+        },
+        {
+          "offset": 586,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 71031056
+        },
+        {
+          "offset": 622,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 71031056
+        },
+        {
+          "offset": 638,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "location",
+          "line_col_hex": "e607000009000000",
+          "symbol_va": 105292176
+        },
+        {
+          "offset": 644,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "label": "panic_const_add_overflow",
+          "got_target": 23600544,
+          "symbol_va": 105772320
+        },
+        {
+          "offset": 651,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "location",
+          "line_col_hex": "f007000009000000",
+          "symbol_va": 105292128
+        },
+        {
+          "offset": 657,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "label": "panic_const_sub_overflow",
+          "got_target": 23600704,
+          "symbol_va": 105773128
+        }
+      ],
+      "comparison": {
+        "bytes": 661,
+        "raw_equal_bytes": 591,
+        "relocation_bytes": 76,
+        "non_relocation_bytes": 585,
+        "equal_non_relocation_bytes": 585,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          87,
+          88,
+          89,
+          90,
+          103,
+          104,
+          105,
+          129,
+          130,
+          131,
+          132,
+          142,
+          143,
+          144,
+          145,
+          213,
+          214,
+          215,
+          216,
+          306,
+          307,
+          308,
+          309,
+          381,
+          382,
+          383,
+          457,
+          458,
+          459,
+          460,
+          489,
+          490,
+          491,
+          508,
+          509,
+          510,
+          511,
+          515,
+          516,
+          517,
+          518,
+          526,
+          527,
+          528,
+          529,
+          550,
+          551,
+          552,
+          586,
+          587,
+          588,
+          622,
+          623,
+          624,
+          638,
+          639,
+          640,
+          641,
+          644,
+          645,
+          646,
+          647,
+          651,
+          652,
+          653,
+          654,
+          657,
+          658,
+          659,
+          660
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

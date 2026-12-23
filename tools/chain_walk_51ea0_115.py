@@ -43,6 +43,12 @@ null head node, or a null link on a chain that has not yet
 diverged raises, matching the binary's unconditional reads.
 """
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 GATE_OFFSETS = (0x418, 0x420)
 SETUP_FIELD_OFFSET = 0x330
 HEAD_OFFSET = 0x318
@@ -63,6 +69,7 @@ class TempString:
     """A 32-byte string-shaped temp: pointer, capacity, inline flag."""
 
     def __init__(self, pointer, capacity, inline):
+        _require_fields('MASK64', '_exact')
         self.pointer = pointer
         self.capacity = _exact(capacity, "capacity") & MASK64
         # The SSO disposal arm is a native pointer comparison
@@ -104,6 +111,7 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
     Returns "returned" on every normal path; the event list and
     the destination bytes are what distinguish the paths.
     """
+    _require_fields('MASK64', 'MAX_NODES', 'TempString', '_exact')
     if source is None:
         raise ValueError("null source pointer")
     if dest is None:

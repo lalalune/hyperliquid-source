@@ -44,3 +44,17 @@ warning: unexpected `cfg` condition value: `powerpc64le`
 warning: `tikv-jemallocator` (lib) generated 2 warnings
    Compiling hl_i3908_b12_bin v0.0.0 (research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/harness/bin)
     Finished `release` profile [optimized] target(s) in 40.11s
+
+== 2026-12-19 operand-content audit (spot_meta.rs:119:33 token lookup, :590:25 spot index)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b12-event-log-amount-and-collect $T/x86_64-unknown-linux-gnu/release/deps
+0x2427190 445 node115-fp-i3908-b12-assets-2427190 ok _ZN15hl_i3908_b12_l15spend15collect_242719017h1b84cdbdd59f0cf6E 15
+0x3c4a730 398 node115-fp-i3908-b12-assets-3c4a730 ok _ZN15hl_i3908_b12_l15parse20parse_amount_3c4a73017h22846db52a841365E 6
+0x51fbe10 344 node115-fp-i3908-b12-assets-51fbe10 ok _ZN15hl_i3908_b12_l16events11log_51fbe1017hbcdf2b2faffc595bE 8
+0x51fc5d0 378 node115-fp-i3908-b12-assets-51fc5d0 ok _ZN15hl_i3908_b12_l16events11log_51fc5d017hbf4ec85ab9ad1e77E 8
+0x51fc750 405 node115-fp-i3908-b12-assets-51fc750 ok _ZN15hl_i3908_b12_l16events11log_51fc75017hfa0071164f9a4ebbE 8
+path prefix differs: /usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sync/once.rs -> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs
+windows 5 checked 5 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/census.py --verify --rebuild
+Verified 5 complete FDEs, 5 first-party (1970 B, raw_equal=1791 B / 90.91%)

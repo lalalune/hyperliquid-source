@@ -1,0 +1,287 @@
+target sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+slot 0x64e25d8 -> 0x34861d0; vtable 0x646c050 +0x18 -> 0x38dbaa0 writes 'a nonzero u32'
+rmp Cross 0x17e4bb0 reaches 0x64e25d8 at 0x17e4cdd
+rmp Isolated 0x1a0ea30 reaches 0x64e25d8 at 0x1a0f37b 0x1a0fb5e
+json Cross 0x420aa40 reaches 0x3ef32a0 at 0x420ab48
+json Isolated 0x3fa6100 reaches 0x3ef32a0 at 0x3fa6292 0x3fa659d
+rmp C fixpos 0 81a14300 => refuse found(tag=1,value=0) expected=0x646c050
+rmp I fixpos 0 81a14982a16c00a17507 => refuse found(tag=1,value=0) expected=0x646c050
+rmp C u8 0 81a143cc00 => refuse found(tag=1,value=0) expected=0x646c050
+rmp I u8 0 81a14982a16ccc00a17507 => refuse found(tag=1,value=0) expected=0x646c050
+rmp C u16 0 81a143cd0000 => refuse found(tag=1,value=0) expected=0x646c050
+rmp I u16 0 81a14982a16ccd0000a17507 => refuse found(tag=1,value=0) expected=0x646c050
+rmp C u32 0 81a143ce00000000 => refuse found(tag=1,value=0) expected=0x646c050
+rmp I u32 0 81a14982a16cce00000000a17507 => refuse found(tag=1,value=0) expected=0x646c050
+rmp C u64 0 81a143cf0000000000000000 => refuse found(tag=1,value=0) expected=0x646c050
+rmp I u64 0 81a14982a16ccf0000000000000000a17507 => refuse found(tag=1,value=0) expected=0x646c050
+rmp C i8 0 81a143d000 => refuse found(tag=2,value=0) expected=0x646c050
+rmp I i8 0 81a14982a16cd000a17507 => refuse found(tag=2,value=0) expected=0x646c050
+rmp C i16 0 81a143d10000 => refuse found(tag=2,value=0) expected=0x646c050
+rmp I i16 0 81a14982a16cd10000a17507 => refuse found(tag=2,value=0) expected=0x646c050
+rmp C i32 0 81a143d200000000 => refuse found(tag=2,value=0) expected=0x646c050
+rmp I i32 0 81a14982a16cd200000000a17507 => refuse found(tag=2,value=0) expected=0x646c050
+rmp C i64 0 81a143d30000000000000000 => refuse found(tag=2,value=0) expected=0x646c050
+rmp I i64 0 81a14982a16cd30000000000000000a17507 => refuse found(tag=2,value=0) expected=0x646c050
+json C dec 0 7b2243223a307d => refuse found(tag=1,value=0) expected=0x646c050
+json I dec 0 7b2249223a7b226c223a302c2275223a377d7d => refuse found(tag=1,value=0) expected=0x646c050
+json I long 0 7b2249223a7b226c65766572616765223a302c227261775f757364223a377d7d => refuse found(tag=1,value=0) expected=0x646c050
+rmp C fixpos 1 81a14301 => ok C leverage=1
+rmp I fixpos 1 81a14982a16c01a17507 => ok I leverage=1 raw_usd=7
+rmp C u8 1 81a143cc01 => ok C leverage=1
+rmp I u8 1 81a14982a16ccc01a17507 => ok I leverage=1 raw_usd=7
+rmp C u16 1 81a143cd0001 => ok C leverage=1
+rmp I u16 1 81a14982a16ccd0001a17507 => ok I leverage=1 raw_usd=7
+rmp C u32 1 81a143ce00000001 => ok C leverage=1
+rmp I u32 1 81a14982a16cce00000001a17507 => ok I leverage=1 raw_usd=7
+rmp C u64 1 81a143cf0000000000000001 => ok C leverage=1
+rmp I u64 1 81a14982a16ccf0000000000000001a17507 => ok I leverage=1 raw_usd=7
+rmp C i8 1 81a143d001 => ok C leverage=1
+rmp I i8 1 81a14982a16cd001a17507 => ok I leverage=1 raw_usd=7
+rmp C i16 1 81a143d10001 => ok C leverage=1
+rmp I i16 1 81a14982a16cd10001a17507 => ok I leverage=1 raw_usd=7
+rmp C i32 1 81a143d200000001 => ok C leverage=1
+rmp I i32 1 81a14982a16cd200000001a17507 => ok I leverage=1 raw_usd=7
+rmp C i64 1 81a143d30000000000000001 => ok C leverage=1
+rmp I i64 1 81a14982a16cd30000000000000001a17507 => ok I leverage=1 raw_usd=7
+json C dec 1 7b2243223a317d => ok C leverage=1
+json I dec 1 7b2249223a7b226c223a312c2275223a377d7d => ok I leverage=1 raw_usd=7
+json I long 1 7b2249223a7b226c65766572616765223a312c227261775f757364223a377d7d => ok I leverage=1 raw_usd=7
+rmp C fixpos 2 81a14302 => ok C leverage=2
+rmp I fixpos 2 81a14982a16c02a17507 => ok I leverage=2 raw_usd=7
+rmp C u8 2 81a143cc02 => ok C leverage=2
+rmp I u8 2 81a14982a16ccc02a17507 => ok I leverage=2 raw_usd=7
+rmp C u16 2 81a143cd0002 => ok C leverage=2
+rmp I u16 2 81a14982a16ccd0002a17507 => ok I leverage=2 raw_usd=7
+rmp C u32 2 81a143ce00000002 => ok C leverage=2
+rmp I u32 2 81a14982a16cce00000002a17507 => ok I leverage=2 raw_usd=7
+rmp C u64 2 81a143cf0000000000000002 => ok C leverage=2
+rmp I u64 2 81a14982a16ccf0000000000000002a17507 => ok I leverage=2 raw_usd=7
+rmp C i8 2 81a143d002 => ok C leverage=2
+rmp I i8 2 81a14982a16cd002a17507 => ok I leverage=2 raw_usd=7
+rmp C i16 2 81a143d10002 => ok C leverage=2
+rmp I i16 2 81a14982a16cd10002a17507 => ok I leverage=2 raw_usd=7
+rmp C i32 2 81a143d200000002 => ok C leverage=2
+rmp I i32 2 81a14982a16cd200000002a17507 => ok I leverage=2 raw_usd=7
+rmp C i64 2 81a143d30000000000000002 => ok C leverage=2
+rmp I i64 2 81a14982a16cd30000000000000002a17507 => ok I leverage=2 raw_usd=7
+json C dec 2 7b2243223a327d => ok C leverage=2
+json I dec 2 7b2249223a7b226c223a322c2275223a377d7d => ok I leverage=2 raw_usd=7
+json I long 2 7b2249223a7b226c65766572616765223a322c227261775f757364223a377d7d => ok I leverage=2 raw_usd=7
+rmp C fixpos 19 81a14313 => ok C leverage=19
+rmp I fixpos 19 81a14982a16c13a17507 => ok I leverage=19 raw_usd=7
+rmp C u8 19 81a143cc13 => ok C leverage=19
+rmp I u8 19 81a14982a16ccc13a17507 => ok I leverage=19 raw_usd=7
+rmp C u16 19 81a143cd0013 => ok C leverage=19
+rmp I u16 19 81a14982a16ccd0013a17507 => ok I leverage=19 raw_usd=7
+rmp C u32 19 81a143ce00000013 => ok C leverage=19
+rmp I u32 19 81a14982a16cce00000013a17507 => ok I leverage=19 raw_usd=7
+rmp C u64 19 81a143cf0000000000000013 => ok C leverage=19
+rmp I u64 19 81a14982a16ccf0000000000000013a17507 => ok I leverage=19 raw_usd=7
+rmp C i8 19 81a143d013 => ok C leverage=19
+rmp I i8 19 81a14982a16cd013a17507 => ok I leverage=19 raw_usd=7
+rmp C i16 19 81a143d10013 => ok C leverage=19
+rmp I i16 19 81a14982a16cd10013a17507 => ok I leverage=19 raw_usd=7
+rmp C i32 19 81a143d200000013 => ok C leverage=19
+rmp I i32 19 81a14982a16cd200000013a17507 => ok I leverage=19 raw_usd=7
+rmp C i64 19 81a143d30000000000000013 => ok C leverage=19
+rmp I i64 19 81a14982a16cd30000000000000013a17507 => ok I leverage=19 raw_usd=7
+json C dec 19 7b2243223a31397d => ok C leverage=19
+json I dec 19 7b2249223a7b226c223a31392c2275223a377d7d => ok I leverage=19 raw_usd=7
+json I long 19 7b2249223a7b226c65766572616765223a31392c227261775f757364223a377d7d => ok I leverage=19 raw_usd=7
+rmp C fixpos 20 81a14314 => ok C leverage=20
+rmp I fixpos 20 81a14982a16c14a17507 => ok I leverage=20 raw_usd=7
+rmp C u8 20 81a143cc14 => ok C leverage=20
+rmp I u8 20 81a14982a16ccc14a17507 => ok I leverage=20 raw_usd=7
+rmp C u16 20 81a143cd0014 => ok C leverage=20
+rmp I u16 20 81a14982a16ccd0014a17507 => ok I leverage=20 raw_usd=7
+rmp C u32 20 81a143ce00000014 => ok C leverage=20
+rmp I u32 20 81a14982a16cce00000014a17507 => ok I leverage=20 raw_usd=7
+rmp C u64 20 81a143cf0000000000000014 => ok C leverage=20
+rmp I u64 20 81a14982a16ccf0000000000000014a17507 => ok I leverage=20 raw_usd=7
+rmp C i8 20 81a143d014 => ok C leverage=20
+rmp I i8 20 81a14982a16cd014a17507 => ok I leverage=20 raw_usd=7
+rmp C i16 20 81a143d10014 => ok C leverage=20
+rmp I i16 20 81a14982a16cd10014a17507 => ok I leverage=20 raw_usd=7
+rmp C i32 20 81a143d200000014 => ok C leverage=20
+rmp I i32 20 81a14982a16cd200000014a17507 => ok I leverage=20 raw_usd=7
+rmp C i64 20 81a143d30000000000000014 => ok C leverage=20
+rmp I i64 20 81a14982a16cd30000000000000014a17507 => ok I leverage=20 raw_usd=7
+json C dec 20 7b2243223a32307d => ok C leverage=20
+json I dec 20 7b2249223a7b226c223a32302c2275223a377d7d => ok I leverage=20 raw_usd=7
+json I long 20 7b2249223a7b226c65766572616765223a32302c227261775f757364223a377d7d => ok I leverage=20 raw_usd=7
+rmp C fixpos 21 81a14315 => ok C leverage=21
+rmp I fixpos 21 81a14982a16c15a17507 => ok I leverage=21 raw_usd=7
+rmp C u8 21 81a143cc15 => ok C leverage=21
+rmp I u8 21 81a14982a16ccc15a17507 => ok I leverage=21 raw_usd=7
+rmp C u16 21 81a143cd0015 => ok C leverage=21
+rmp I u16 21 81a14982a16ccd0015a17507 => ok I leverage=21 raw_usd=7
+rmp C u32 21 81a143ce00000015 => ok C leverage=21
+rmp I u32 21 81a14982a16cce00000015a17507 => ok I leverage=21 raw_usd=7
+rmp C u64 21 81a143cf0000000000000015 => ok C leverage=21
+rmp I u64 21 81a14982a16ccf0000000000000015a17507 => ok I leverage=21 raw_usd=7
+rmp C i8 21 81a143d015 => ok C leverage=21
+rmp I i8 21 81a14982a16cd015a17507 => ok I leverage=21 raw_usd=7
+rmp C i16 21 81a143d10015 => ok C leverage=21
+rmp I i16 21 81a14982a16cd10015a17507 => ok I leverage=21 raw_usd=7
+rmp C i32 21 81a143d200000015 => ok C leverage=21
+rmp I i32 21 81a14982a16cd200000015a17507 => ok I leverage=21 raw_usd=7
+rmp C i64 21 81a143d30000000000000015 => ok C leverage=21
+rmp I i64 21 81a14982a16cd30000000000000015a17507 => ok I leverage=21 raw_usd=7
+json C dec 21 7b2243223a32317d => ok C leverage=21
+json I dec 21 7b2249223a7b226c223a32312c2275223a377d7d => ok I leverage=21 raw_usd=7
+json I long 21 7b2249223a7b226c65766572616765223a32312c227261775f757364223a377d7d => ok I leverage=21 raw_usd=7
+rmp C fixpos 127 81a1437f => ok C leverage=127
+rmp I fixpos 127 81a14982a16c7fa17507 => ok I leverage=127 raw_usd=7
+rmp C u8 127 81a143cc7f => ok C leverage=127
+rmp I u8 127 81a14982a16ccc7fa17507 => ok I leverage=127 raw_usd=7
+rmp C u16 127 81a143cd007f => ok C leverage=127
+rmp I u16 127 81a14982a16ccd007fa17507 => ok I leverage=127 raw_usd=7
+rmp C u32 127 81a143ce0000007f => ok C leverage=127
+rmp I u32 127 81a14982a16cce0000007fa17507 => ok I leverage=127 raw_usd=7
+rmp C u64 127 81a143cf000000000000007f => ok C leverage=127
+rmp I u64 127 81a14982a16ccf000000000000007fa17507 => ok I leverage=127 raw_usd=7
+rmp C i8 127 81a143d07f => ok C leverage=127
+rmp I i8 127 81a14982a16cd07fa17507 => ok I leverage=127 raw_usd=7
+rmp C i16 127 81a143d1007f => ok C leverage=127
+rmp I i16 127 81a14982a16cd1007fa17507 => ok I leverage=127 raw_usd=7
+rmp C i32 127 81a143d20000007f => ok C leverage=127
+rmp I i32 127 81a14982a16cd20000007fa17507 => ok I leverage=127 raw_usd=7
+rmp C i64 127 81a143d3000000000000007f => ok C leverage=127
+rmp I i64 127 81a14982a16cd3000000000000007fa17507 => ok I leverage=127 raw_usd=7
+json C dec 127 7b2243223a3132377d => ok C leverage=127
+json I dec 127 7b2249223a7b226c223a3132372c2275223a377d7d => ok I leverage=127 raw_usd=7
+json I long 127 7b2249223a7b226c65766572616765223a3132372c227261775f757364223a377d7d => ok I leverage=127 raw_usd=7
+rmp C u8 128 81a143cc80 => ok C leverage=128
+rmp I u8 128 81a14982a16ccc80a17507 => ok I leverage=128 raw_usd=7
+rmp C u16 128 81a143cd0080 => ok C leverage=128
+rmp I u16 128 81a14982a16ccd0080a17507 => ok I leverage=128 raw_usd=7
+rmp C u32 128 81a143ce00000080 => ok C leverage=128
+rmp I u32 128 81a14982a16cce00000080a17507 => ok I leverage=128 raw_usd=7
+rmp C u64 128 81a143cf0000000000000080 => ok C leverage=128
+rmp I u64 128 81a14982a16ccf0000000000000080a17507 => ok I leverage=128 raw_usd=7
+rmp C i16 128 81a143d10080 => ok C leverage=128
+rmp I i16 128 81a14982a16cd10080a17507 => ok I leverage=128 raw_usd=7
+rmp C i32 128 81a143d200000080 => ok C leverage=128
+rmp I i32 128 81a14982a16cd200000080a17507 => ok I leverage=128 raw_usd=7
+rmp C i64 128 81a143d30000000000000080 => ok C leverage=128
+rmp I i64 128 81a14982a16cd30000000000000080a17507 => ok I leverage=128 raw_usd=7
+json C dec 128 7b2243223a3132387d => ok C leverage=128
+json I dec 128 7b2249223a7b226c223a3132382c2275223a377d7d => ok I leverage=128 raw_usd=7
+json I long 128 7b2249223a7b226c65766572616765223a3132382c227261775f757364223a377d7d => ok I leverage=128 raw_usd=7
+rmp C u8 255 81a143ccff => ok C leverage=255
+rmp I u8 255 81a14982a16cccffa17507 => ok I leverage=255 raw_usd=7
+rmp C u16 255 81a143cd00ff => ok C leverage=255
+rmp I u16 255 81a14982a16ccd00ffa17507 => ok I leverage=255 raw_usd=7
+rmp C u32 255 81a143ce000000ff => ok C leverage=255
+rmp I u32 255 81a14982a16cce000000ffa17507 => ok I leverage=255 raw_usd=7
+rmp C u64 255 81a143cf00000000000000ff => ok C leverage=255
+rmp I u64 255 81a14982a16ccf00000000000000ffa17507 => ok I leverage=255 raw_usd=7
+rmp C i16 255 81a143d100ff => ok C leverage=255
+rmp I i16 255 81a14982a16cd100ffa17507 => ok I leverage=255 raw_usd=7
+rmp C i32 255 81a143d2000000ff => ok C leverage=255
+rmp I i32 255 81a14982a16cd2000000ffa17507 => ok I leverage=255 raw_usd=7
+rmp C i64 255 81a143d300000000000000ff => ok C leverage=255
+rmp I i64 255 81a14982a16cd300000000000000ffa17507 => ok I leverage=255 raw_usd=7
+json C dec 255 7b2243223a3235357d => ok C leverage=255
+json I dec 255 7b2249223a7b226c223a3235352c2275223a377d7d => ok I leverage=255 raw_usd=7
+json I long 255 7b2249223a7b226c65766572616765223a3235352c227261775f757364223a377d7d => ok I leverage=255 raw_usd=7
+rmp C u16 256 81a143cd0100 => ok C leverage=256
+rmp I u16 256 81a14982a16ccd0100a17507 => ok I leverage=256 raw_usd=7
+rmp C u32 256 81a143ce00000100 => ok C leverage=256
+rmp I u32 256 81a14982a16cce00000100a17507 => ok I leverage=256 raw_usd=7
+rmp C u64 256 81a143cf0000000000000100 => ok C leverage=256
+rmp I u64 256 81a14982a16ccf0000000000000100a17507 => ok I leverage=256 raw_usd=7
+rmp C i16 256 81a143d10100 => ok C leverage=256
+rmp I i16 256 81a14982a16cd10100a17507 => ok I leverage=256 raw_usd=7
+rmp C i32 256 81a143d200000100 => ok C leverage=256
+rmp I i32 256 81a14982a16cd200000100a17507 => ok I leverage=256 raw_usd=7
+rmp C i64 256 81a143d30000000000000100 => ok C leverage=256
+rmp I i64 256 81a14982a16cd30000000000000100a17507 => ok I leverage=256 raw_usd=7
+json C dec 256 7b2243223a3235367d => ok C leverage=256
+json I dec 256 7b2249223a7b226c223a3235362c2275223a377d7d => ok I leverage=256 raw_usd=7
+json I long 256 7b2249223a7b226c65766572616765223a3235362c227261775f757364223a377d7d => ok I leverage=256 raw_usd=7
+rmp C u16 65535 81a143cdffff => ok C leverage=65535
+rmp I u16 65535 81a14982a16ccdffffa17507 => ok I leverage=65535 raw_usd=7
+rmp C u32 65535 81a143ce0000ffff => ok C leverage=65535
+rmp I u32 65535 81a14982a16cce0000ffffa17507 => ok I leverage=65535 raw_usd=7
+rmp C u64 65535 81a143cf000000000000ffff => ok C leverage=65535
+rmp I u64 65535 81a14982a16ccf000000000000ffffa17507 => ok I leverage=65535 raw_usd=7
+rmp C i32 65535 81a143d20000ffff => ok C leverage=65535
+rmp I i32 65535 81a14982a16cd20000ffffa17507 => ok I leverage=65535 raw_usd=7
+rmp C i64 65535 81a143d3000000000000ffff => ok C leverage=65535
+rmp I i64 65535 81a14982a16cd3000000000000ffffa17507 => ok I leverage=65535 raw_usd=7
+json C dec 65535 7b2243223a36353533357d => ok C leverage=65535
+json I dec 65535 7b2249223a7b226c223a36353533352c2275223a377d7d => ok I leverage=65535 raw_usd=7
+json I long 65535 7b2249223a7b226c65766572616765223a36353533352c227261775f757364223a377d7d => ok I leverage=65535 raw_usd=7
+rmp C u32 65536 81a143ce00010000 => ok C leverage=65536
+rmp I u32 65536 81a14982a16cce00010000a17507 => ok I leverage=65536 raw_usd=7
+rmp C u64 65536 81a143cf0000000000010000 => ok C leverage=65536
+rmp I u64 65536 81a14982a16ccf0000000000010000a17507 => ok I leverage=65536 raw_usd=7
+rmp C i32 65536 81a143d200010000 => ok C leverage=65536
+rmp I i32 65536 81a14982a16cd200010000a17507 => ok I leverage=65536 raw_usd=7
+rmp C i64 65536 81a143d30000000000010000 => ok C leverage=65536
+rmp I i64 65536 81a14982a16cd30000000000010000a17507 => ok I leverage=65536 raw_usd=7
+json C dec 65536 7b2243223a36353533367d => ok C leverage=65536
+json I dec 65536 7b2249223a7b226c223a36353533362c2275223a377d7d => ok I leverage=65536 raw_usd=7
+json I long 65536 7b2249223a7b226c65766572616765223a36353533362c227261775f757364223a377d7d => ok I leverage=65536 raw_usd=7
+rmp C u32 2147483647 81a143ce7fffffff => ok C leverage=2147483647
+rmp I u32 2147483647 81a14982a16cce7fffffffa17507 => ok I leverage=2147483647 raw_usd=7
+rmp C u64 2147483647 81a143cf000000007fffffff => ok C leverage=2147483647
+rmp I u64 2147483647 81a14982a16ccf000000007fffffffa17507 => ok I leverage=2147483647 raw_usd=7
+rmp C i32 2147483647 81a143d27fffffff => ok C leverage=2147483647
+rmp I i32 2147483647 81a14982a16cd27fffffffa17507 => ok I leverage=2147483647 raw_usd=7
+rmp C i64 2147483647 81a143d3000000007fffffff => ok C leverage=2147483647
+rmp I i64 2147483647 81a14982a16cd3000000007fffffffa17507 => ok I leverage=2147483647 raw_usd=7
+json C dec 2147483647 7b2243223a323134373438333634377d => ok C leverage=2147483647
+json I dec 2147483647 7b2249223a7b226c223a323134373438333634372c2275223a377d7d => ok I leverage=2147483647 raw_usd=7
+json I long 2147483647 7b2249223a7b226c65766572616765223a323134373438333634372c227261775f757364223a377d7d => ok I leverage=2147483647 raw_usd=7
+rmp C u32 2147483648 81a143ce80000000 => ok C leverage=2147483648
+rmp I u32 2147483648 81a14982a16cce80000000a17507 => ok I leverage=2147483648 raw_usd=7
+rmp C u64 2147483648 81a143cf0000000080000000 => ok C leverage=2147483648
+rmp I u64 2147483648 81a14982a16ccf0000000080000000a17507 => ok I leverage=2147483648 raw_usd=7
+rmp C i64 2147483648 81a143d30000000080000000 => ok C leverage=2147483648
+rmp I i64 2147483648 81a14982a16cd30000000080000000a17507 => ok I leverage=2147483648 raw_usd=7
+json C dec 2147483648 7b2243223a323134373438333634387d => ok C leverage=2147483648
+json I dec 2147483648 7b2249223a7b226c223a323134373438333634382c2275223a377d7d => ok I leverage=2147483648 raw_usd=7
+json I long 2147483648 7b2249223a7b226c65766572616765223a323134373438333634382c227261775f757364223a377d7d => ok I leverage=2147483648 raw_usd=7
+rmp C u32 4294967295 81a143ceffffffff => ok C leverage=4294967295
+rmp I u32 4294967295 81a14982a16cceffffffffa17507 => ok I leverage=4294967295 raw_usd=7
+rmp C u64 4294967295 81a143cf00000000ffffffff => ok C leverage=4294967295
+rmp I u64 4294967295 81a14982a16ccf00000000ffffffffa17507 => ok I leverage=4294967295 raw_usd=7
+rmp C i64 4294967295 81a143d300000000ffffffff => ok C leverage=4294967295
+rmp I i64 4294967295 81a14982a16cd300000000ffffffffa17507 => ok I leverage=4294967295 raw_usd=7
+json C dec 4294967295 7b2243223a343239343936373239357d => ok C leverage=4294967295
+json I dec 4294967295 7b2249223a7b226c223a343239343936373239352c2275223a377d7d => ok I leverage=4294967295 raw_usd=7
+json I long 4294967295 7b2249223a7b226c65766572616765223a343239343936373239352c227261775f757364223a377d7d => ok I leverage=4294967295 raw_usd=7
+rmp C u64 4294967296 81a143cf0000000100000000 => refuse found(tag=1,value=4294967296) expected=0x646c050
+rmp I u64 4294967296 81a14982a16ccf0000000100000000a17507 => refuse found(tag=1,value=4294967296) expected=0x646c050
+rmp C i64 4294967296 81a143d30000000100000000 => refuse found(tag=2,value=4294967296) expected=0x646c050
+rmp I i64 4294967296 81a14982a16cd30000000100000000a17507 => refuse found(tag=2,value=4294967296) expected=0x646c050
+json C dec 4294967296 7b2243223a343239343936373239367d => refuse found(tag=1,value=4294967296) expected=0x646c050
+json I dec 4294967296 7b2249223a7b226c223a343239343936373239362c2275223a377d7d => refuse found(tag=1,value=4294967296) expected=0x646c050
+json I long 4294967296 7b2249223a7b226c65766572616765223a343239343936373239362c227261775f757364223a377d7d => refuse found(tag=1,value=4294967296) expected=0x646c050
+rmp C u64 9223372036854775808 81a143cf8000000000000000 => refuse found(tag=1,value=9223372036854775808) expected=0x646c050
+rmp I u64 9223372036854775808 81a14982a16ccf8000000000000000a17507 => refuse found(tag=1,value=9223372036854775808) expected=0x646c050
+json C dec 9223372036854775808 7b2243223a393232333337323033363835343737353830387d => refuse found(tag=1,value=9223372036854775808) expected=0x646c050
+json I dec 9223372036854775808 7b2249223a7b226c223a393232333337323033363835343737353830382c2275223a377d7d => refuse found(tag=1,value=9223372036854775808) expected=0x646c050
+json I long 9223372036854775808 7b2249223a7b226c65766572616765223a393232333337323033363835343737353830382c227261775f757364223a377d7d => refuse found(tag=1,value=9223372036854775808) expected=0x646c050
+rmp C u64 18446744073709551615 81a143cfffffffffffffffff => refuse found(tag=1,value=18446744073709551615) expected=0x646c050
+rmp I u64 18446744073709551615 81a14982a16ccfffffffffffffffffa17507 => refuse found(tag=1,value=18446744073709551615) expected=0x646c050
+json C dec 18446744073709551615 7b2243223a31383434363734343037333730393535313631357d => refuse found(tag=1,value=18446744073709551615) expected=0x646c050
+json I dec 18446744073709551615 7b2249223a7b226c223a31383434363734343037333730393535313631352c2275223a377d7d => refuse found(tag=1,value=18446744073709551615) expected=0x646c050
+json I long 18446744073709551615 7b2249223a7b226c65766572616765223a31383434363734343037333730393535313631352c227261775f757364223a377d7d => refuse found(tag=1,value=18446744073709551615) expected=0x646c050
+rmp I array 0 81a149920007 => refuse found(tag=1,value=0) expected=0x646c050
+rmp I array 1 81a149920107 => ok I leverage=1 raw_usd=7
+rmp I array 20 81a149921407 => ok I leverage=20 raw_usd=7
+rmp C fixneg -1 81a143ff => refuse found(tag=2,value=18446744073709551615) expected=0x646c050
+rmp C i8 -1 81a143d0ff => refuse found(tag=2,value=18446744073709551615) expected=0x646c050
+json C dec -1 7b2243223a2d317d => refuse found(tag=2,value=18446744073709551615) expected=0x646c050
+vectors 272 accepted 230 refused 42; zero is refused in every form
+mutation jcc 0x3486237 inverted: 17 rows change
+mutation jcc 0x34862e0 inverted: 18 rows change
+mutation jcc 0x3486358 inverted: 22 rows change
+mutation jcc 0x34862ac inverted: 30 rows change
+mutation jcc 0x348645c inverted: 36 rows change
+mutation jcc 0x34863b1 inverted: 15 rows change
+mutation jcc 0x3ef33d9 inverted: 54 rows change
+mutations 7/7 detected

@@ -121,6 +121,16 @@ class Recorder(Machine):
         self.targets = {}
 
     def put_mem(self, at, value, n=8):
+        # A bool/int-subclass at, value or n (True writes at
+        # address 1 / writes value 1 / writes one byte) passed
+        # unchecked, so a malformed operand could seed the
+        # wrong bytes (and a str value crashed with a raw
+        # AttributeError). A value too wide for n still raises
+        # OverflowError from to_bytes, as before.
+        if type(at) is not int or at < 0 or type(value) is not int \
+                or type(n) is not int or n < 0:
+            raise ValueError(
+                'put_mem requires exact int at, value and n')
         for i, b in enumerate(value.to_bytes(n, "little")):
             self.mem[at + i] = b
 
@@ -172,6 +182,13 @@ class Recorder(Machine):
         super().step()
 
     def read_mem(self, at, n):
+        # Same operand rule as put_mem: a bool/int-subclass at
+        # or n (True reads at address 1 / reads one byte) and a
+        # negative n (reads as 0) passed unchecked, so a
+        # malformed operand could pin the wrong bytes (and a
+        # str at crashed with a raw TypeError).
+        if type(at) is not int or at < 0 or type(n) is not int or n < 0:
+            raise ValueError('read_mem requires exact int at and n')
         return int.from_bytes(bytes(self.mem[at + i] for i in range(n)), "little")
 
     def clobber(self):

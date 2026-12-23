@@ -91,3 +91,7 @@ Rust tests check the second word, range endpoints, no hits, capacity
 4 and growth through 19 hits, and both bounds paths. These are source
 checks only. To regenerate run census.py --generate, register.py and
 make catalogue in that order.
+
+## Panic-location content (2026-12-22)
+
+The window loads one first-party Location, l1/src/spot_meta.rs:590:25 (the pair index). The harness named ti.rs; the index now sits in harness l1/src/spot_meta.rs on that line and column (set by padding; the other lines of that file are not recovered). census.py --generate changed only an LLVM anonymous symbol name in census.json; census.py output is unchanged (cmp with offline.log). locations.log holds tools/panic_locations_115.py and the operand audit.

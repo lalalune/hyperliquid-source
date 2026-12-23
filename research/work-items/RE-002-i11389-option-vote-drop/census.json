@@ -1,0 +1,47 @@
+{
+ "schema_version": 1,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "window_count": 1,
+ "total_bytes": 20,
+ "raw_equal_bytes": 18,
+ "unique_bodies": 1,
+ "bodies_sha256": "9cb7a72d4d46bff1486dc8e34cd2bf91cb131b6dfae8ed41000b4b81a7352ed1",
+ "callee_rows": {
+  "equal outside relocations": 1
+ },
+ "records": [
+  {
+   "id": "node115-i11389-option-vote-drop-46e91d0",
+   "start": 74355152,
+   "end": 74355172,
+   "bytes": 20,
+   "target_body_sha256": "c6210367eb39d59dcc5c8bf4447424ad9f831a82bc58fb40d697919f1eaf779b",
+   "harness_crate": "hl_i11389_option_vote_drop",
+   "source_symbol": "_ZN4core3ptr123drop_in_place$LT$core..option..Option$LT$node115_alt_trading_action_deserialize..vote_global..ValidatorL1VoteAction$GT$$GT$17hfd9e13ea59c177fcE",
+   "source_body_sha256": "9cb7a72d4d46bff1486dc8e34cd2bf91cb131b6dfae8ed41000b4b81a7352ed1",
+   "source_offset": 0,
+   "raw_equal_bytes": 18,
+   "locations": [],
+   "calls": [
+    {
+     "callee": "_ZN4core3ptr95drop_in_place$LT$node115_alt_trading_action_deserialize..vote_global..ValidatorL1VoteAction$GT$",
+     "destination": 74376720,
+     "body": "equal outside relocations",
+     "sites": [
+      15
+     ]
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 15,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}

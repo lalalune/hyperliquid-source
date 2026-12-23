@@ -1,0 +1,201 @@
+{
+ "work_item": "RE-001-node115-foundation-l1map-remove-nested",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0",
+ "totals": {
+  "functions": 2,
+  "windows": 2,
+  "bytes": 751,
+  "relocation_fields": 8
+ },
+ "kinds": {
+  "map_remove": {
+   "windows": 1,
+   "bytes": 433
+  },
+  "remove": {
+   "windows": 1,
+   "bytes": 318
+  }
+ },
+ "functions": [
+  {
+   "symbol": "_RINvMsi_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB6_8BTreeMapINtNt20l1map_operations_k327layouts5BytesKj20_EINtB1b_4PairINtNtBc_3vec3VechEINtB1b_5WordsKj2c_EEE6removeB18_EB1d_",
+   "kind": "remove",
+   "length": 318,
+   "source_offset": 0,
+   "exception_table": "",
+   "relocations": [
+    {
+     "offset": 58,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcmp"
+    },
+    {
+     "offset": 232,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs7_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB5_13OccupiedEntryINtNt20l1map_operations_k327layouts5BytesKj20_EINtB1o_4PairINtNtBd_3vec3VechEINtB1o_5WordsKj2c_EEE9remove_kvB1q_"
+    },
+    {
+     "offset": 293,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    }
+   ]
+  },
+  {
+   "symbol": "_RNvMs_Nt20l1map_operations_pod6l1_mapINtB4_5L1MapNtB6_4UnitINtNtB6_7layouts4PairNtB6_6Tag135INtB1c_5WordsKj21_EEE6removeB6_",
+   "kind": "map_remove",
+   "length": 433,
+   "source_offset": 318,
+   "exception_table": "",
+   "relocations": [
+    {
+     "offset": 41,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvMsi_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB6_8BTreeMapNt20l1map_operations_pod4UnitINtNtB1a_7layouts4PairNtB1a_6Tag135INtB1S_5WordsKj21_EEE6removeB18_EB1a_"
+    },
+    {
+     "offset": 212,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 324,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs1_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB5_8VecDequeTNt20l1map_operations_pod4UnitINtNtB18_7layouts4PairNtB18_6Tag135INtB1Q_5WordsKj21_EEEE9wrap_copyB18_"
+    },
+    {
+     "offset": 389,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 408,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    }
+   ]
+  }
+ ],
+ "records": [
+  {
+   "start": 38002032,
+   "end": 38002350,
+   "function": 0,
+   "source_offset": 0,
+   "target_body_sha256": "47f5ca521748f72db0a365960a2f4772e188c105d655c4173b913ebc4861007c",
+   "source_body_sha256": "cbb4efddbd357db714c2a075e9e05574a54f14f8ee95dbac2e0f9e5817139dc9",
+   "relocations": [
+    {
+     "offset": 58,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 232,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 293,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "operands": [
+    {
+     "offset": 58,
+     "slot": "0x64dfb50",
+     "imported": "memcmp"
+    },
+    {
+     "offset": 232,
+     "destination": "0x26e0f10"
+    },
+    {
+     "offset": 293,
+     "slot": "0x64df508",
+     "imported": "memcpy"
+    }
+   ]
+  },
+  {
+   "start": 81651680,
+   "end": 81652113,
+   "function": 1,
+   "source_offset": 318,
+   "target_body_sha256": "caa9aa5fdd353f1c400f24e3d0d60cdc7e756a4b242308beb21793575fadd4c1",
+   "source_body_sha256": "99e019f44fb86dc9dfe425263fd9e35e5024df91c0bd04cddb4c912a9a5f985c",
+   "relocations": [
+    {
+     "offset": 41,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 212,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 324,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 389,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 408,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "operands": [
+    {
+     "offset": 41,
+     "destination": "0x51d58b0"
+    },
+    {
+     "offset": 212,
+     "slot": "0x64df508",
+     "imported": "memcpy"
+    },
+    {
+     "offset": 324,
+     "destination": "0x5814250"
+    },
+    {
+     "offset": 389,
+     "slot": "0x64df508",
+     "imported": "memcpy"
+    },
+    {
+     "offset": 408,
+     "slot": "0x64df508",
+     "imported": "memcpy"
+    }
+   ]
+  }
+ ]
+}

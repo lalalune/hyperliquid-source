@@ -64,6 +64,16 @@ const FP_P_PLUS_1_DIV_4: [u64; 6] = [
     0x0680_447a_8e5f_f9a6,
 ];
 
+/// `(p - 1) / 2` (threshold for Zcash / EIP-4844 compressed-point lexicographical sign bit).
+const FP_P_MINUS_1_DIV_2: [u64; 6] = [
+    0xdcff_7fff_ffff_d555,
+    0x0f55_ffff_58a9_ffff,
+    0xb398_6950_7b58_7b12,
+    0xb23b_a5c2_79c2_895f,
+    0x258d_d3db_21a5_d66b,
+    0x0d00_88f5_1cbf_f34d,
+];
+
 /// Element of `F_p` stored in canonical Montgomery form (`[0, p)`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) struct Fp(pub(crate) [u64; 6]);
@@ -124,6 +134,12 @@ impl Fp {
     #[inline]
     pub(crate) fn sgn0(self) -> bool {
         (self.to_limbs()[0] & 1) != 0
+    }
+
+    /// Zcash / EIP-4844 lexicographical sign bit: `true` iff canonical `self > (p - 1) / 2`.
+    #[inline]
+    pub(crate) fn is_lexicographically_largest(self) -> bool {
+        gt(&self.to_limbs(), &FP_P_MINUS_1_DIV_2)
     }
 
     #[inline]
@@ -264,6 +280,36 @@ impl Fp2 {
         }
     }
 
+    /// Zcash compressed G2 lexicographical sign bit: checks `c1` first, falling back to `c0`
+    /// when `c1 == 0`.
+    #[inline]
+    pub(crate) fn is_lexicographically_largest(self) -> bool {
+        if !self.c1.is_zero() {
+            self.c1.is_lexicographically_largest()
+        } else {
+            self.c0.is_lexicographically_largest()
+        }
+    }
+
+    /// Multiply by the quadratic/cubic non-residue `1 + u` in `F_{p^2}`:
+    /// `(c0 + c1 * u) * (1 + u) = (c0 - c1) + (c0 + c1) * u`.
+    #[inline]
+    pub(crate) fn mul_by_nonresidue(self) -> Self {
+        Self {
+            c0: self.c0.sub(self.c1),
+            c1: self.c0.add(self.c1),
+        }
+    }
+
+    /// Multiply `c0 + c1 * u` by a base-field scalar `k in F_p`.
+    #[inline]
+    pub(crate) fn mul_by_fp(self, k: Fp) -> Self {
+        Self {
+            c0: self.c0.mul(k),
+            c1: self.c1.mul(k),
+        }
+    }
+
     #[inline]
     pub(crate) fn add(self, rhs: Self) -> Self {
         Self {
@@ -399,6 +445,18 @@ fn ge(a: &[u64; 6], b: &[u64; 6]) -> bool {
         }
     }
     true
+}
+
+#[inline]
+fn gt(a: &[u64; 6], b: &[u64; 6]) -> bool {
+    let mut i = 6;
+    while i > 0 {
+        i -= 1;
+        if a[i] != b[i] {
+            return a[i] > b[i];
+        }
+    }
+    false
 }
 
 #[inline]

@@ -1,0 +1,37 @@
+offline log: commands and outputs for research/work-items/RE-001-node115-foundation-p07-json-newtype-maps (node #115 a6e2897c...5301). No captured code was run. $TMPDIR is a private scratch directory.
+== bash research/work-items/RE-001-node115-foundation-p07-json-newtype-maps/build.sh $TMPDIR/nm ; bash research/work-items/RE-001-node115-foundation-p07-json-newtype-maps/build.sh $TMPDIR/nmv v0   (rustc 1.95.0, feature second)
+    Finished `release` profile [optimized] target(s) in 1m 14s
+    Finished `release` profile [optimized] target(s) in 1m 10s
+== control: unchanged p05 harness ($TMPDIR/pc, built by research/work-items/RE-001-node115-foundation-p07-json-second-band/build.sh) against this packet build ($TMPDIR/nm): #115 start, target bytes, lengths of compiled bodies whose mnemonic sequence equals the target
+pc 0x4013a70 3933 [3945]
+pc 0x4102fb0 5888 [5760, 5760]
+pc 0x40fa5e0 3661 [3685]
+pc 0x40f74a0 5177 []
+pc 0x40b3d90 7568 [7568]
+nm 0x4013a70 3933 [3933]
+nm 0x4102fb0 5888 [5760, 5888]
+nm 0x40fa5e0 3661 [3661]
+nm 0x40f74a0 5177 [5177]
+nm 0x40b3d90 7568 [7568]
+== scope: the first census selected 5 (also 0x40b3d90, 0x40f74a0, 0x40fa5e0); those three were registered meanwhile by RE-005-i3912-json-outcome-readers (overlaps.py after rebase) and were dropped from scope.tsv and plan.json
+== python3 -B research/work-items/RE-001-node115-foundation-p07-json-newtype-maps/census.py --write $TMPDIR/nm/release/deps
+('foundation', 'vendored-crates') 2 9821
+windows 2 bytes 9821 {'already registered': 12345}
+== --names $TMPDIR/nmv/release/deps
+named 2 of 2
+== --attribute
+0x4013a70 ['Standing'] owner ('L1VoteStakes', 'staking', 'proved') -> foundation vendored-crates
+0x4102fb0 ['OutcomeDeployerState'] owner ('DeployerState', 'dex-registry', 'lead') -> foundation vendored-crates
+== --register
+registered research/byte-windows/foundation-p07-json-newtype-maps.json 2 windows
+== --verify --rebuild $TMPDIR/nm/release/deps
+verified 2 windows 9821 bytes 9062 raw-equal
+== unwind and code check: python3 tools/unwind_compare_115.py OBJ SYMHASH START
+0x4013a70 h3b5feee69f797811 code outside relocation fields True result equal 
+0x4102fb0 h347f90b817e7ebee code outside relocation fields True result equal 
+0x40b3d90 hdec725d9c55d8b1b code outside relocation fields True result equal 
+0x40f74a0 h8e6f825aaed4aa35 code outside relocation fields True result equal 
+0x40fa5e0 ha0923f5bee096447 code outside relocation fields True result equal 
+== overlaps.py (prints nothing when no node115 windows overlap)
+== tests
+Isolated unittest discovery: 1 files attempted; 0 failed.

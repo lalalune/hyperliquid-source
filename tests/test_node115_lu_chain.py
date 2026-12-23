@@ -104,7 +104,7 @@ class TestChain(unittest.TestCase):
         for line in manifest:
             digest, _, path = line.partition("  ")
             entries[path] = digest
-        self.assertEqual(len(entries), 15)
+        self.assertEqual(len(entries), 16)
         for path, digest in entries.items():
             target = (PACKET / path).resolve()
             self.assertEqual(hashlib.sha256(target.read_bytes()).hexdigest(),

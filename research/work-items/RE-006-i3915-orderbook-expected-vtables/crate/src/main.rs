@@ -2,6 +2,56 @@
 use core::fmt;
 use serde_core::de::{Expected, Visitor};
 
+/// Global allocator shim with the call shape of a jemalloc GlobalAlloc: requests whose
+/// alignment is at most 16 and at most the size go to malloc, others to mallocx with the
+/// alignment flag; deallocation is sized (sdallocx). The symbols stay unresolved (the bin is linked with
+/// --unresolved-symbols=ignore-all and never run). Copied from RE-006-node115-orderbook-fde-rebuild/lib_jem.rs.
+pub mod jemalloc_shim {
+    use core::alloc::{GlobalAlloc, Layout};
+
+    // The symbols carry the tikv-jemalloc-sys prefix. LLVM models a plain malloc declaration as
+    // the C allocator, which cannot touch caller memory, and then sinks field copies across it;
+    // the prefixed symbols are opaque, so copies are made before the call as in node 115
+    // (observed in 0x22eea60, which reads the order user bytes before its first malloc).
+    unsafe extern "C" {
+        #[link_name = "_rjem_malloc"]
+        fn malloc(size: usize) -> *mut u8;
+        #[link_name = "_rjem_mallocx"]
+        fn mallocx(size: usize, flags: i32) -> *mut u8;
+        #[link_name = "_rjem_sdallocx"]
+        fn sdallocx(ptr: *mut u8, size: usize, flags: i32);
+    }
+
+    const MIN_ALIGN: usize = 16;
+
+    #[inline]
+    fn flags(align: usize, size: usize) -> i32 {
+        if align <= MIN_ALIGN && align <= size { 0 } else { align.trailing_zeros() as i32 }
+    }
+
+    pub struct Jemalloc;
+
+    // SAFETY: forwards to the C allocator ABI; the build only inspects code, nothing runs.
+    unsafe impl GlobalAlloc for Jemalloc {
+        #[inline]
+        unsafe fn alloc(&self, l: Layout) -> *mut u8 {
+            match flags(l.align(), l.size()) {
+                0 => unsafe { malloc(l.size()) },
+                f => unsafe { mallocx(l.size(), f) },
+            }
+        }
+
+        #[inline]
+        unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
+            unsafe { sdallocx(p, l.size(), flags(l.align(), l.size())) }
+        }
+    }
+
+    #[global_allocator]
+    static ALLOC: Jemalloc = Jemalloc;
+}
+
+
 macro_rules! visitor {
     ($t:ident, $s:literal, $f:ident) => {
         pub struct $t;
@@ -31,6 +81,19 @@ visitor!(LevelVisitor, "struct Level", expected_10);
 visitor!(OpenOrderTrackerVisitor, "struct OpenOrderTracker", expected_11);
 visitor!(SlabVisitor, "struct Slab", expected_12);
 visitor!(CloidTrackerVisitor, "struct CloidTracker", expected_13);
+visitor!(HalfVisitor, "struct Half", expected_14);
+visitor!(TriggerVisitor, "struct Trigger", expected_15);
+visitor!(OrderBuilderInfoVisitor, "struct OrderBuilderInfo", expected_16);
+visitor!(TwapTrackerVisitor, "struct TwapTracker", expected_17);
+visitor!(CancelVisitor, "struct Cancel", expected_18);
+visitor!(TriggerWireSerdeVisitor, "struct TriggerWireSerde", expected_19);
+visitor!(TwapTriggerWireVisitor, "struct TwapTriggerWire", expected_20);
+visitor!(TwapDetailsWireVisitor, "struct TwapDetailsWire", expected_21);
+visitor!(CancelByCloidVisitor, "struct CancelByCloid", expected_22);
+visitor!(UserDataVisitor, "struct UserData", expected_23);
+visitor!(PerpDataVisitor, "struct PerpData", expected_24);
+visitor!(SideMapVisitor, "tuple struct SideMap", expected_25);
+visitor!(SpotVisitor, "tuple struct Spot", expected_26);
 
 #[derive(Debug)]
 pub enum Side {
@@ -43,13 +106,143 @@ pub fn debug_side() -> &'static dyn fmt::Debug {
     &Side::Ask
 }
 
+
+#[derive(Debug)]
+pub enum Tpsl {
+    Tp,
+    Sl,
+}
+
+#[derive(Debug)]
+pub struct Px(pub core::num::NonZeroU64);
+
+#[derive(Debug)]
+pub struct Sz(pub u64);
+
+#[derive(Debug)]
+pub struct Oid(pub u64);
+
+#[derive(Debug)]
+pub struct TwapId(pub u64);
+
+#[derive(Debug)]
+pub struct Trigger {
+    pub is_market: bool,
+    pub trigger_px: Px,
+    pub tpsl: Tpsl,
+}
+
+#[derive(Debug)]
+pub struct LevelSummary {
+    pub sz: Sz,
+    pub n_orders: usize,
+}
+
+#[derive(Debug)]
+pub struct PriorityKey {
+    pub priority_rate: u32,
+    pub oid: Oid,
+}
+
+#[derive(Debug)]
+pub enum OrderDescription {
+    Limit,
+    Market,
+    TakeProfitMarket,
+    TakeProfitLimit,
+    StopMarket,
+    StopLimit,
+    CloseForVaultWithdrawal,
+    SpotDustConversion,
+    BoleLiquidation,
+    TwapSlice(TwapId),
+    TrailingStopMarket,
+}
+
+#[inline(never)]
+pub fn debug_refs(k: usize) -> &'static dyn fmt::Debug {
+    match k {
+        0 => &&Oid(7),
+        1 => &&LevelSummary { sz: Sz(1), n_orders: 2 },
+        2 => &&PriorityKey { priority_rate: 3, oid: Oid(4) },
+        3 => &&Trigger { is_market: true, trigger_px: Px(core::num::NonZeroU64::MIN), tpsl: Tpsl::Sl },
+        _ => &OrderDescription::TwapSlice(TwapId(5)),
+    }
+}
+
+#[derive(Debug)]
+pub struct Time(pub u64);
+
+#[derive(Debug)]
+pub struct User(pub [u8; 20]);
+
+#[derive(Debug)]
+pub struct SubBuilder {
+    pub builder: User,
+    pub share: u64,
+}
+
+#[derive(Debug)]
+pub struct OrderBuilderInfo {
+    pub builder: User,
+    pub fee_rate: u64,
+    pub sub_builders: Vec<SubBuilder>,
+}
+
+#[derive(Debug)]
+pub struct Relationships {
+    pub children: Vec<Oid>,
+    pub parent: Option<Oid>,
+    pub sibling: Option<Oid>,
+}
+
+#[derive(Debug)]
+pub struct OrderCore {
+    pub timestamp: Time,
+    pub sz: Option<Sz>,
+    pub reduce_only: bool,
+    pub relationships: Relationships,
+    pub description: OrderDescription,
+    pub cloid: Option<[u8; 16]>,
+    pub builder: Option<OrderBuilderInfo>,
+    pub side: Side,
+    pub limit_px: Px,
+}
+
+/// dyn Debug of owned values with drop glue: the vtable carries drop_in_place::<T> (the derived Debug of a
+/// containing struct coerces each non-last field to &dyn Debug this way).
+#[inline(never)]
+pub fn debug_owned(k: usize, core: &OrderCore) -> &dyn fmt::Debug {
+    match k {
+        0 => core,
+        _ => &core.relationships,
+    }
+}
+
 fn main() {
-    let all: [fn() -> &'static dyn Expected; 14] = [expected_0, expected_1, expected_2, expected_3, expected_4, expected_5, expected_6, expected_7, expected_8, expected_9, expected_10, expected_11, expected_12, expected_13];
+    let all: [fn() -> &'static dyn Expected; 27] = [expected_0, expected_1, expected_2, expected_3, expected_4, expected_5, expected_6, expected_7, expected_8, expected_9, expected_10, expected_11, expected_12, expected_13, expected_14, expected_15, expected_16, expected_17, expected_18, expected_19, expected_20, expected_21, expected_22, expected_23, expected_24, expected_25, expected_26];
     for f in all {
         let e = std::hint::black_box(f)();
         println!("{}", format_args!("{}", Wrap(e)));
     }
     println!("{:?}", std::hint::black_box(debug_side)());
+    for k in 0..5 {
+        println!("{:?}", std::hint::black_box(debug_refs)(std::hint::black_box(k)));
+    }
+    let core = OrderCore {
+        timestamp: Time(1),
+        sz: std::hint::black_box(Some(Sz(2))),
+        reduce_only: false,
+        relationships: Relationships { children: std::hint::black_box(vec![Oid(3)]), parent: None, sibling: Some(Oid(4)) },
+        description: OrderDescription::Limit,
+        cloid: None,
+        builder: std::hint::black_box(Some(OrderBuilderInfo { builder: User([5; 20]), fee_rate: 6, sub_builders: Vec::new() })),
+        side: Side::Bid,
+        limit_px: Px(core::num::NonZeroU64::MIN),
+    };
+    for k in 0..2 {
+        println!("{:?}", std::hint::black_box(debug_owned)(std::hint::black_box(k), &core));
+    }
 }
 
 struct Wrap(&'static dyn Expected);

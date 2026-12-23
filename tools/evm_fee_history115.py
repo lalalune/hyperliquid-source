@@ -434,25 +434,43 @@ def frozen(actual, expected):
         raise ValueError('frozen instruction window differs')
 
 
+def _decode_operands(va, raw):
+    # Exact qword VA and exact bytes only: bool/float/int subclasses spell
+    # a VA (True decodes at VA 1, 256.0 yields a float target) and
+    # bytearray/bytes subclasses spell the captured window.
+    if type(va) is not int or not 0 <= va < (1 << 64) or type(raw) is not bytes:
+        raise ValueError('instruction decode requires exact qword VA and exact bytes')
+
+
+def _decode_target(target):
+    if not 0 <= target < (1 << 64):
+        raise ValueError('decoded target outside qword VA range')
+    return target
+
+
 def decode_rel32(va, raw):
+    _decode_operands(va, raw)
     if len(raw) != 5 or raw[0] != 0xe8:
         raise ValueError('not a selected rel32 CALL')
-    return va + len(raw) + struct.unpack_from('<i', raw, 1)[0]
+    return _decode_target(va + len(raw) + struct.unpack_from('<i', raw, 1)[0])
 
 
 def decode_indirect_slot(va, raw):
+    _decode_operands(va, raw)
     if len(raw) != 6 or raw[:2] != bytes.fromhex('ff15'):
         raise ValueError('not a RIP-relative indirect call')
-    return va + 6 + struct.unpack_from('<i', raw, 2)[0]
+    return _decode_target(va + 6 + struct.unpack_from('<i', raw, 2)[0])
 
 
 def decode_lea(va, raw):
+    _decode_operands(va, raw)
     if len(raw) != 7 or not 0x48 <= raw[0] <= 0x4f or raw[1] != 0x8d or raw[2] & 0xc7 != 5:
         raise ValueError('not a selected RIP-relative LEA')
-    return va + len(raw) + struct.unpack_from('<i', raw, 3)[0]
+    return _decode_target(va + len(raw) + struct.unpack_from('<i', raw, 3)[0])
 
 
 def decode_branch(va, raw):
+    _decode_operands(va, raw)
     names = {0: 'jo', 2: 'jb', 3: 'jae', 4: 'je', 5: 'jne', 6: 'jbe', 7: 'ja'}
     if len(raw) == 2 and 0x70 <= raw[0] <= 0x7f:
         kind, disp = raw[0] & 15, struct.unpack_from('<b', raw, 1)[0]
@@ -462,7 +480,7 @@ def decode_branch(va, raw):
         raise ValueError('not a selected x86 conditional branch')
     if kind not in names:
         raise ValueError('unsupported branch condition')
-    return names[kind], va + len(raw) + disp
+    return names[kind], _decode_target(va + len(raw) + disp)
 
 
 def compare_f64(a, b):
@@ -569,6 +587,18 @@ def model_reward_selection(percentiles, rows, total):
     return result
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data, *, require_digest=True):
         self.data = data
@@ -597,9 +627,11 @@ class Image:
         self.relocs = self.read_relocations()
 
     def offset(self, va, size=1):
+        _require_fields(self, "secs")
         return file_offset(self.secs, va, size)
 
     def read(self, va, size, *, executable=False):
+        _require_fields(self, "data", "secs")
         off = self.offset(va, size)
         if executable:
             matches = [s for s in self.secs if s['type'] != 8 and s['flags'] & 4
@@ -612,6 +644,7 @@ class Image:
         return result
 
     def owner(self, va, size=1):
+        _require_fields(self, "ordered", "selected")
         i = bisect.bisect_right(self.ordered, va) - 1
         if i < 0:
             raise ValueError('site outside selected FDEs')
@@ -632,6 +665,7 @@ class Image:
         return raw
 
     def read_relocations(self):
+        _require_fields(self, "data", "secs")
         sec = read_unique_section(self.secs, '.rela.dyn')
         if sec['size'] % 24:
             raise ValueError('truncated relocation section')

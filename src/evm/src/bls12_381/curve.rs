@@ -61,6 +61,68 @@ const PSI_Y: Fp2 = Fp2::new(
     ]),
 );
 
+/// Standard BLS12-381 `G1` generator in Montgomery form.
+const G1_GENERATOR: G1Affine = G1Affine {
+    x: Fp([
+        0x5cb3_8790_fd53_0c16,
+        0x7817_fc67_9976_fff5,
+        0x154f_95c7_143b_a1c1,
+        0xf0ae_6acd_f3d0_e747,
+        0xedce_6ecc_21db_f440,
+        0x1201_7741_9e0b_fb75,
+    ]),
+    y: Fp([
+        0xbaac_93d5_0ce7_2271,
+        0x8c22_631a_7918_fd8e,
+        0xdd59_5f13_5707_25ce,
+        0x51ac_5829_5040_5194,
+        0x0e1c_8c3f_ad00_59c0,
+        0x0bbc_3efc_5008_a26a,
+    ]),
+    infinity: false,
+};
+
+/// Standard BLS12-381 `G2` generator in Montgomery form.
+const G2_GENERATOR: G2Affine = G2Affine {
+    x: Fp2::new(
+        Fp([
+            0xf5f2_8fa2_0294_0a10,
+            0xb3f5_fb26_87b4_961a,
+            0xa1a8_93b5_3e2a_e580,
+            0x9894_999d_1a3c_aee9,
+            0x6f67_b763_1863_366b,
+            0x0581_9192_4350_bcd7,
+        ]),
+        Fp([
+            0xa5a9_c075_9e23_f606,
+            0xaaa0_c59d_bccd_60c3,
+            0x3bb1_7e18_e286_7806,
+            0x1b1a_b6cc_8541_b367,
+            0xc2b6_ed0e_f215_8547,
+            0x1192_2a09_7360_edf3,
+        ]),
+    ),
+    y: Fp2::new(
+        Fp([
+            0x4c73_0af8_6049_4c4a,
+            0x597c_fa1f_5e36_9c5a,
+            0xe7e6_856c_aa0a_635a,
+            0xbbef_b5e9_6e0d_495f,
+            0x07d3_a975_f0ef_25a2,
+            0x0083_fd8e_7e80_dae5,
+        ]),
+        Fp([
+            0xadc0_fc92_df64_b05d,
+            0x18aa_270a_2b14_61dc,
+            0x86ad_ac6a_3be4_eba0,
+            0x7949_5c4e_c93d_a33a,
+            0xe717_5850_a43c_caed,
+            0x0b2b_c2a1_63de_1bf2,
+        ]),
+    ),
+    infinity: false,
+};
+
 /// Affine point on BLS12-381 `E1: y^2 = x^3 + 4`.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) struct G1Affine {
@@ -75,6 +137,11 @@ impl G1Affine {
         y: Fp::ZERO,
         infinity: true,
     };
+
+    #[inline]
+    pub(crate) const fn generator() -> Self {
+        G1_GENERATOR
+    }
 
     #[inline]
     pub(crate) const fn new(x: Fp, y: Fp) -> Self {
@@ -123,6 +190,19 @@ impl G1Point {
     #[inline]
     pub(crate) const fn from_affine(x: Fp, y: Fp) -> Self {
         Self { x, y, z: Fp::ONE }
+    }
+
+    #[inline]
+    pub(crate) fn neg(&self) -> Self {
+        if self.is_infinity() {
+            Self::INFINITY
+        } else {
+            Self {
+                x: self.x,
+                y: self.y.neg(),
+                z: self.z,
+            }
+        }
     }
 
     /// Projective equality check (`X1 * Z2^2 == X2 * Z1^2 && Y1 * Z2^3 == Y2 * Z1^3`).
@@ -273,6 +353,47 @@ impl G1Point {
     }
 }
 
+/// Decode a Zcash / EIP-4844 48-byte compressed BLS12-381 G1 point (`#115` `blst_p1_uncompress`).
+///
+/// Enforces:
+/// - compression flag (bit 7 = `0x80`) MUST be set;
+/// - infinity flag (bit 6 = `0x40`) requires bit 5 (`0x20`) and all remaining bits to be zero;
+/// - canonical `x < p`, quadratic residue `x^3 + 4`, lexicographical sign bit 5 (`0x20`),
+///   and optional `G1[r]` subgroup membership.
+pub(crate) fn decode_g1_compressed(bytes: &[u8; 48], subgroup_check: bool) -> Option<G1Affine> {
+    let flags = bytes[0];
+    let c_flag = (flags & 0x80) != 0;
+    let b_flag = (flags & 0x40) != 0;
+    let a_flag = (flags & 0x20) != 0;
+
+    if !c_flag {
+        return None;
+    }
+    if b_flag {
+        if (flags & 0x3f) != 0 || bytes[1..].iter().any(|&b| b != 0) {
+            return None;
+        }
+        return Some(G1Affine::INFINITY);
+    }
+
+    let mut x_bytes = *bytes;
+    x_bytes[0] &= 0x1f;
+    let x = Fp::from_be_bytes_48_strict(&x_bytes)?;
+    let rhs = x.square().mul(x).add(Fp::from_u64(4));
+    let mut y = rhs.sqrt()?;
+    if y.is_zero() && a_flag {
+        return None;
+    }
+    if y.is_lexicographically_largest() != a_flag {
+        y = y.neg();
+    }
+    let pt = G1Affine::new(x, y);
+    if subgroup_check && !pt.to_jacobian().is_in_subgroup() {
+        return None;
+    }
+    Some(pt)
+}
+
 /// Decode a 128-byte EIP-2537 G1 point (`x[64] || y[64]`), enforcing zero top-16 padding,
 /// canonical `< p`, on-curve (treating all-zero `(0, 0)` as infinity), and optional `G1[r]`
 /// subgroup membership (`#115` `0x5c0b7b0`, `0x5c38d60`).
@@ -373,6 +494,20 @@ impl G2Affine {
         y: Fp2::ZERO,
         infinity: true,
     };
+
+    #[inline]
+    pub(crate) const fn generator() -> Self {
+        G2_GENERATOR
+    }
+
+    #[inline]
+    pub(crate) fn neg(self) -> Self {
+        if self.infinity {
+            Self::INFINITY
+        } else {
+            Self::new(self.x, self.y.neg())
+        }
+    }
 
     #[inline]
     pub(crate) const fn new(x: Fp2, y: Fp2) -> Self {
@@ -598,6 +733,49 @@ impl G2Point {
         let z_inv3 = z_inv2.mul(z_inv);
         G2Affine::new(self.x.mul(z_inv2), self.y.mul(z_inv3))
     }
+}
+
+/// Decode a Zcash / EIP-4844 96-byte compressed BLS12-381 G2 point (`x_c1[48] || x_c0[48]`,
+/// `#115` `0x5bee426` `blst_p2_uncompress`).
+pub(crate) fn decode_g2_compressed(bytes: &[u8; 96], subgroup_check: bool) -> Option<G2Affine> {
+    let flags = bytes[0];
+    let c_flag = (flags & 0x80) != 0;
+    let b_flag = (flags & 0x40) != 0;
+    let a_flag = (flags & 0x20) != 0;
+
+    if !c_flag {
+        return None;
+    }
+    if b_flag {
+        if (flags & 0x3f) != 0 || bytes[1..].iter().any(|&b| b != 0) {
+            return None;
+        }
+        return Some(G2Affine::INFINITY);
+    }
+
+    let mut x1_bytes = [0u8; 48];
+    let mut x0_bytes = [0u8; 48];
+    x1_bytes.copy_from_slice(&bytes[0..48]);
+    x0_bytes.copy_from_slice(&bytes[48..96]);
+    x1_bytes[0] &= 0x1f;
+
+    let x0 = Fp::from_be_bytes_48_strict(&x0_bytes)?;
+    let x1 = Fp::from_be_bytes_48_strict(&x1_bytes)?;
+    let x = Fp2::new(x0, x1);
+    let four = Fp::from_u64(4);
+    let rhs = x.square().mul(x).add(Fp2::new(four, four));
+    let mut y = rhs.sqrt()?;
+    if y.is_zero() && a_flag {
+        return None;
+    }
+    if y.is_lexicographically_largest() != a_flag {
+        y = y.neg();
+    }
+    let pt = G2Affine::new(x, y);
+    if subgroup_check && !pt.to_jacobian().is_in_subgroup() {
+        return None;
+    }
+    Some(pt)
 }
 
 /// Decode a 256-byte EIP-2537 G2 point (`x_c0[64] || x_c1[64] || y_c0[64] || y_c1[64]`),

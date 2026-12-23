@@ -82,6 +82,8 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        if type(va) is not int:
+            raise ValueError('Image.offset requires exact int va')
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
@@ -1066,16 +1068,25 @@ def constant_bits(image):
 
 
 def scale_of(k, index):
+    if type(k) is not dict or type(index) is not int or not -6 <= index <= 6:
+        raise ValueError('scale_of requires exact dict constants and int index in -6..6')
     if index < 0:
         return 10.0 ** index
-    return to_float(int.from_bytes(k["scale_table"][8 * index:8 * index + 8], "little"))
+    table = k.get("scale_table")
+    if type(table) is not bytes or len(table) < 56:
+        raise ValueError('scale_of requires exact dict constants and int index in -6..6')
+    return to_float(int.from_bytes(table[8 * index:8 * index + 8], "little"))
 
 
 def one(k, name):
+    if type(k) is not dict or type(name) is not str or name not in k or type(k[name]) is not bytes or len(k[name]) < 8:
+        raise ValueError('one requires exact dict constants and a known constant name')
     return to_float(int.from_bytes(k[name][:8], "little"))
 
 
 def word(k, name):
+    if type(k) is not dict or type(name) is not str or name not in k or type(k[name]) is not bytes or len(k[name]) < 8:
+        raise ValueError('word requires exact dict constants and a known constant name')
     return int.from_bytes(k[name][:8], "little")
 
 
@@ -1197,6 +1208,8 @@ def spec_premium(case, k, flags=frozenset()):
 
 
 def clamp_value(value, low, high, off):
+    if type(value) is not float or type(low) is not float or type(high) is not float or type(off) is not bool:
+        raise ValueError('clamp_value requires exact float value/low/high and bool off')
     if off or value != value or abs(value) == math.inf:
         return value
     if low > value:

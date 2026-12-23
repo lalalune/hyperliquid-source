@@ -51,6 +51,8 @@ class Image:
                              key=lambda s: s["address"])
 
     def offset(self, va):
+        if type(va) is not int:
+            raise ValueError('Image.offset requires exact int va')
         for s in self.mapped:
             if s["address"] <= va < s["address"] + s["size"]:
                 return va - s["address"] + s["offset"]
@@ -61,7 +63,13 @@ class Image:
         return bytes(self.blob[base:base + (end - start)])
 
     def u64(self, va):
-        return struct.unpack_from("<Q", self.blob, self.offset(va))[0]
+        if type(va) is not int:
+            raise ValueError('Image.u64 requires exact int va')
+        for s in self.mapped:
+            if s["address"] <= va and va + 8 <= s["address"] + s["size"]:
+                return struct.unpack_from("<Q", self.blob,
+                                          va - s["address"] + s["offset"])[0]
+        raise EvidenceError("qword outside file-backed sections: %#x" % va)
 
 
 def load_image(path=BINARY, expected=SHA256):

@@ -86,6 +86,28 @@
     "0x420ce30": "0x36855e0",
     "0x58dcd30": "0x5370ba0"
    }
+  },
+  "NRoundsVisitor": {
+   "new_component": "l1-shared",
+   "keys": [
+    "tuple struct NRounds"
+   ],
+   "windows": 3
+  },
+  "NRounds": {
+   "new_component": "l1-shared",
+   "keys": [
+    "NRounds"
+   ],
+   "windows": 1
+  },
+  "BlsRSBytes": {
+   "new_component": "l1-shared",
+   "keys": [
+    "R_bytes",
+    "s_bytes"
+   ],
+   "windows": 5
   }
  },
  "type_paths": [
@@ -120,6 +142,10 @@
   {
    "text": "struct UniqueKeyState with 2 elements",
    "address": "0x5cd00e"
+  },
+  {
+   "text": "tuple struct NRounds",
+   "address": "0x7d3a30"
   }
  ],
  "chains": [

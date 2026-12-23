@@ -268,6 +268,10 @@ def dynamic_symbol_name(data, index):
 def frame(fdes, va):
     if type(va) is not int:
         raise ValueError('frame lookup requires an exact int va')
+    if type(fdes) not in (list, tuple) or type(va) is not int:
+        raise ValueError('frame lookup requires exact list/tuple fdes and int va')
+    if any(type(f) is not dict for f in fdes):
+        raise ValueError('frame lookup requires exact dict FDE entries')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -285,6 +289,8 @@ def rip_refs(data, lo, hi):
     """Instructions in .text with a mod=00 rm=101 (rip-relative) ModRM whose
     disp32 resolves into [lo, hi), for no immediate, imm8 or imm32 tails.
     Returns the ModRM addresses."""
+    if type(data) is not bytes or type(lo) is not int or type(hi) is not int:
+        raise ValueError('rip-ref census requires exact bytes data and int lo/hi')
     base, raw = text(data)
     out = set()
     unpack = struct.unpack_from
@@ -336,6 +342,8 @@ def state_copies(data):
 
 
 def location(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('location lookup requires exact bytes data and int va')
     _, raw = read_va(data, va, 24)
     rel, _ = relocations(data)
     if va not in rel:
@@ -356,6 +364,8 @@ def accepted(value):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) not in (list, tuple):
+        raise ValueError('bind requires exact bytes data and list/tuple fdes')
     rel, glob = relocations(data)
     for slot, target in SLOTS.items():
         if rel.get(slot) != target:
@@ -476,9 +486,58 @@ def bind(data, fdes):
     }
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # instead of refusing.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('JSON requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('JSON requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _refuse_surrogate_text(result)
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+
+    def check(value, active=()):
+        # Only the top-level dict was exact-checked, so fabricated
+        # nested values (floats, tuples, bytes, non-text keys,
+        # subclass values) were emitted as if they were evidence,
+        # and a cyclic exact dict/list reached json.dumps instead
+        # of refusing here. Require exact acyclic evidence values
+        # throughout; a shared acyclic sub-record still renders in
+        # each place it appears.
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires an exact dict result')
+            for item in value:
+                check(item, active + (id(value),))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires an exact dict result')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires an exact dict result')
+                check(item, active + (id(value),))
+            return
+        raise ValueError('render requires an exact dict result')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

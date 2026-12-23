@@ -197,7 +197,24 @@ def strip_header(text):
 
 
 
+import ast as _ast
+
+
+
 import unittest as _ut
+
+
+def _load_ok():
+    # Extract ok() by AST: importing the verifier may run it against
+    # the materialised hl-node artifact.
+    src = open(VERIFIER).read()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name in ("ok", "fail")]
+    assert len(nodes) == 2
+    ns = {"PASS": 0, "FAIL": 0, "passes": [], "FAILURES": []}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), VERIFIER, "exec"), ns)
+    return ns
 import importlib.util as _ilu
 from pathlib import Path as _Path
 _spec = _ilu.spec_from_file_location("node115_tls_state_continue", _Path(__file__).resolve().parents[1] / "tools" / "node115_tls_state_continue.py")
@@ -213,6 +230,21 @@ class FailExactTests(_ut.TestCase):
         before = len(TOOL_MOD.FAILURES)
         TOOL_MOD.fail("checked fact")
         self.assertEqual(TOOL_MOD.FAILURES[before:], ["checked fact"])
+
+
+class OkExactTests(_ut.TestCase):
+    def test_ok_exact(self):
+        ns = _load_ok()
+        for msg in (123, None, b"x", ["x"]):
+            with self.assertRaisesRegex(ValueError, "exact str message"):
+                ns["ok"](msg)
+        ns["ok"]("checked fact")
+        for msg in (123, None, b"x", ["x"]):
+            with self.assertRaisesRegex(ValueError, "exact str message"):
+                ns["fail"](msg)
+        self.assertEqual(ns["FAILURES"], [])
+        ns["fail"]("checked failure")
+        self.assertEqual(ns["FAILURES"], ["checked failure"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

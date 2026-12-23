@@ -151,5 +151,15 @@ class Evidence(unittest.TestCase):
                 self.assertEqual(p.read_bytes(), (WORK / p.name).read_bytes(), p.name)
 
 
+
+class Surrogate0145Test(unittest.TestCase):
+    def test_refuses_surrogate_text_0145(self):
+        # Malformed text/input passed unchecked, so the outcome
+        # carried text that cannot be written as UTF-8 (or died
+        # raw) instead of refusing the input itself.
+        import re009_state_export_nil_struct_115 as _mod0145
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            _mod0145.lower('\ud800')
+        self.assertEqual(_mod0145.lower(b'RMP'), b'rmp')
 if __name__ == "__main__":
     unittest.main()

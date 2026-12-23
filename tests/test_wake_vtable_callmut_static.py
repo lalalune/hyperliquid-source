@@ -160,6 +160,25 @@ class WakeVtableCallmutPacketTest(unittest.TestCase):
         self.assertGreaterEqual(raw['reg_form'],
                                 whole['reg_form']['sites'])
 
+class ElfReadGuard(unittest.TestCase):
+    def _elf(self):
+        elf = object.__new__(wv.Elf)
+        elf.data = bytes(range(16))
+        elf.segs = [(0x1000, 0, 16)]
+        return elf
+
+    def test_read_bounds_and_types(self):
+        elf = self._elf()
+        self.assertEqual(elf.read(0x1000, 8), bytes(range(8)))
+        self.assertEqual(elf.u64(0x1008),
+                         int.from_bytes(bytes(range(8, 16)), "little"))
+        for va, n in ((0x2000, 8), (0x100C, 8), (float(0x1000), 8),
+                      (0x1000, 8.0), (True, 8), (0x1000, -1)):
+            with self.assertRaises(ValueError):
+                elf.read(va, n)
+        with self.assertRaises(ValueError):
+            elf.u64(0x100C)
+
 
 if __name__ == '__main__':
     unittest.main()

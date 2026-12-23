@@ -1,0 +1,12 @@
+$ python3 verify.py --rebuild --self-test
+rebuild: 3 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x2c26b80
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x2c26b90
+control rejected: dropped relocation: bytes or extent differ at 0x2c26b80
+control rejected: wrong GOT slot: destination at 0x2c26bc3
+control rejected: wrong callee: destination at 0x2c26c50
+control rejected: duplicate window: duplicate window
+3 windows, 819 bytes, 719 raw-equal, 0 differences outside relocation fields
+calls: 9, of which 6 reach a callee this build also reproduces
+callees not reproduced here: 0x24722c0/730 0x5242f10/730

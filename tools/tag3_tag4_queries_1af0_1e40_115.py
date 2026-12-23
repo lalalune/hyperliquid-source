@@ -88,6 +88,14 @@ def check_append_room(size, needed):
     """The length guard every append in the queries and the frame
     builder applies: remaining capacity must exceed the needed
     length, else __throw_length_error("basic_string::append")."""
+    # size/needed are string lengths: bool/float spellings passed
+    # the arithmetic, a negative size or needed length passed the
+    # guard outright, and a string crashed raw on the subtraction.
+    # Every sibling operand in this module is exact-gated.
+    size = _exact(size, "append size")
+    needed = _exact(needed, "append needed length")
+    if size < 0 or needed < 0:
+        raise ValueError("append lengths must not be negative")
     if MAX_STRING - size <= needed:
         raise LengthError(LENGTH_ERROR)
 

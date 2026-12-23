@@ -437,6 +437,9 @@ REVIEWED_OWNERS = {
     0x23c1930: ('action-wire', 'Deserialize for GovCategory'),
     0x2416260: ('exchange', 'Deserialize for UserAbstraction'),
     0x268fe60: ('constants', 'Deserialize for Chain'),
+    0x21d2400: ('orderbook', 'Deserialize for Oid'),
+    0x3b2ce60: ('orderbook', 'Deserialize for Oid'),
+    0x579e240: ('orderbook', 'Deserialize for Oid'),
     0x2690710: ('exchange', 'Deserialize for BoleOperation'),
     0x3c2a060: ('exchange', 'Deserialize for UserAbstraction'),
 }

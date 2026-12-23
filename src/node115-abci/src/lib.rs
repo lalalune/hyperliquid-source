@@ -2,8 +2,9 @@
 //! Integrated node #115 `abci` library matching `l1/src/abci/{abci_hash,engine,hash_signature_tracker,state}.rs`.
 
 pub mod abci_hash;
-pub mod checkpoint_compression;
 pub mod actions;
+pub mod apply_block_115;
+pub mod checkpoint_compression;
 pub mod engine;
 pub mod hash_signature_tracker;
 pub mod lt_hash;

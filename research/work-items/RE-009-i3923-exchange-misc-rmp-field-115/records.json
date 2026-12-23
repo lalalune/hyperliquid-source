@@ -1,0 +1,741 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "build",
+  "--release",
+  "--offline",
+  "--locked",
+  "-q"
+ ],
+ "records": [
+  {
+   "name": "rmp_serde Compound::serialize_field::<ExchangeMisc> (key msc; 12 fields uta..aci), copy 1",
+   "component": "exchange",
+   "dependency": null,
+   "start": 47093824,
+   "end": 47094975,
+   "source_symbol": "_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "codegen_units": 16,
+   "source_offset": 0,
+   "source_body_sha256": "22e5d9dd1bbb789b3b9199f646906c608d32b6a1effab914baa8206e352188f4",
+   "target_body_sha256": "9d97f6863142afd19ddb2a53f4c9e901a824278a105a882258b89f4d6ba89933",
+   "comparison": {
+    "bytes": 1151,
+    "raw_equal_bytes": 1030,
+    "relocation_bytes": 124,
+    "non_relocation_bytes": 1027,
+    "equal_non_relocation_bytes": 1027,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     42,
+     43,
+     44,
+     45,
+     55,
+     56,
+     57,
+     58,
+     90,
+     91,
+     92,
+     93,
+     144,
+     145,
+     146,
+     147,
+     169,
+     170,
+     171,
+     172,
+     182,
+     183,
+     184,
+     185,
+     441,
+     442,
+     443,
+     444,
+     466,
+     467,
+     468,
+     469,
+     479,
+     480,
+     481,
+     482,
+     506,
+     507,
+     508,
+     509,
+     531,
+     532,
+     533,
+     534,
+     544,
+     545,
+     546,
+     547,
+     570,
+     571,
+     572,
+     573,
+     663,
+     664,
+     665,
+     666,
+     691,
+     692,
+     693,
+     694,
+     704,
+     705,
+     706,
+     707,
+     734,
+     735,
+     736,
+     737,
+     767,
+     768,
+     769,
+     770,
+     781,
+     782,
+     783,
+     807,
+     808,
+     809,
+     810,
+     833,
+     834,
+     835,
+     836,
+     851,
+     852,
+     853,
+     854,
+     882,
+     883,
+     884,
+     885,
+     907,
+     908,
+     909,
+     910,
+     925,
+     926,
+     950,
+     951,
+     952,
+     953,
+     968,
+     969,
+     970,
+     971,
+     993,
+     994,
+     995,
+     996,
+     1011,
+     1012,
+     1013,
+     1014,
+     1038,
+     1039,
+     1040,
+     1041,
+     1065,
+     1066,
+     1067,
+     1068
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "destinations": [
+    "+42 string 'msc'",
+    "+55 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]",
+    "+90 0x25e7670 body equal to _ZN3rmp6encode13write_map_len",
+    "+144 0x25e7940 body equal to _ZN3rmp6encode15write_array_len",
+    "+169 string 'uta'",
+    "+182 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]",
+    "+441 0x2269110 identified callee $RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq [body differs; serde collect_seq of the L1Map<User, (usize, UtaKind)> iterator for field uta (unregistered, 3348 B in #115; harness instance 2,020 B). Identified by its only role here: the call at the uta position receives the 9-word L1Map iterator built inline, and the body opens with the same exact-length computation (VecDeque stride 40 B, BTreeMap length at +0x40) and write_array_len as the harness instance. Entry serialization is inlined differently, so the body is NOT compiled equal]",
+    "+466 string 'mou'",
+    "+479 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]",
+    "+506 0x29a08e0 identified callee _ZN3ctx1_75_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ctx..OracleUpdates$GT$9serialize [body differs; registered window node115-fp-i3923-abci-w9-29a08e0 (abci <S353 as Serialize>::serialize (OracleKindMap/OracleKind, copy 1) (0x29a08e0)); the harness instance of the same function compiles differently]",
+    "+531 string 'sgd'",
+    "+544 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]",
+    "+570 0x25e85a0 identified callee _ZN3rmp6encode3dec9write_f64 [body differs; registered window node115-w20-rmp-serde-a-25e85a0 (rmp (0.8.14) _ZN3rmp6encode3dec9write_f6417h38c1c6714bcc6793E); the harness instance of the same function compiles differently]",
+    "+663 0x226a420 body equal to $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none",
+    "+691 string 'sog'",
+    "+704 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]",
+    "+734 0x2c7dd90 body equal to _ZN4base1_74_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$base..BucketGuard$GT$9serialize",
+    "+767 string 'tde'",
+    "+780 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]",
+    "+807 0x226a240 body equal to $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_bool",
+    "+833 string 'tce'",
+    "+851 0x2ce8da0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+    "+882 0x2ce8220 identified callee _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field [callee 0x226a6d0 / $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_some; registered window node115-fp-i3923-abci-w8-2ce8220 (abci Compound::serialize_field<Option<NicheBoolAt8Col>> key='i' (copy 1) (0x2ce8220)); the harness instance of the same function compiles differently]",
+    "+907 string 'mtpt'",
+    "+925 0x2cea770 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+    "+950 string 'pmc'",
+    "+968 0x2ce8ab0 identified callee _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field [body differs; registered window node115-i3929-spw1-2ce8ab0 (foundation node115-i3929-spw1-2ce8ab0 (0x2ce8ab0)); the harness instance of the same function compiles differently]",
+    "+993 string 'sre'",
+    "+1011 0x2ce6de0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+    "+1038 0x2ce67b0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+    "+1065 0x2ce8b10 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field"
+   ],
+   "relocations": [
+    {
+     "offset": 42,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 55,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 90,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 144,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 169,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 182,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 441,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 466,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 479,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 506,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 531,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 544,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 570,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 663,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 691,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 704,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 734,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 767,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 780,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 807,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 833,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 851,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 882,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 907,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 925,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 950,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 968,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 993,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 1011,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 1038,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 1065,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    }
+   ]
+  },
+  {
+   "name": "rmp_serde Compound::serialize_field::<ExchangeMisc> (key msc; 12 fields uta..aci), copy 2",
+   "component": "exchange",
+   "dependency": null,
+   "start": 90658896,
+   "end": 90660047,
+   "source_symbol": "_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "codegen_units": 16,
+   "source_offset": 1151,
+   "source_body_sha256": "22e5d9dd1bbb789b3b9199f646906c608d32b6a1effab914baa8206e352188f4",
+   "target_body_sha256": "c69d1ae9c3b5c8c7f468d27835bba286ad535da209ad29a2644b032012dfca00",
+   "comparison": {
+    "bytes": 1151,
+    "raw_equal_bytes": 1046,
+    "relocation_bytes": 124,
+    "non_relocation_bytes": 1027,
+    "equal_non_relocation_bytes": 1027,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     42,
+     43,
+     44,
+     45,
+     55,
+     56,
+     57,
+     90,
+     91,
+     92,
+     144,
+     145,
+     146,
+     169,
+     170,
+     171,
+     172,
+     182,
+     183,
+     184,
+     441,
+     442,
+     443,
+     444,
+     466,
+     467,
+     468,
+     469,
+     479,
+     480,
+     481,
+     506,
+     507,
+     508,
+     509,
+     531,
+     532,
+     533,
+     534,
+     544,
+     545,
+     546,
+     570,
+     571,
+     572,
+     573,
+     663,
+     664,
+     665,
+     666,
+     691,
+     692,
+     693,
+     694,
+     704,
+     705,
+     706,
+     734,
+     735,
+     736,
+     737,
+     767,
+     768,
+     769,
+     770,
+     781,
+     782,
+     807,
+     808,
+     809,
+     810,
+     833,
+     834,
+     835,
+     836,
+     851,
+     852,
+     882,
+     883,
+     884,
+     885,
+     907,
+     908,
+     909,
+     910,
+     925,
+     926,
+     927,
+     928,
+     950,
+     951,
+     952,
+     953,
+     968,
+     969,
+     993,
+     994,
+     995,
+     996,
+     1011,
+     1012,
+     1038,
+     1039,
+     1065,
+     1066
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "destinations": [
+    "+42 string 'msc'",
+    "+55 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]",
+    "+90 0x57ce100 identified callee _ZN3rmp6encode13write_map_len [body differs; rmp 0.8.14 write_map_len; #115 body registered as node115-rmp-encode-57ce100 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]",
+    "+144 0x57ceba0 identified callee _ZN3rmp6encode15write_array_len [body differs; rmp 0.8.14 write_array_len; #115 body registered as node115-rmp-encode-57ceba0 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]",
+    "+169 string 'uta'",
+    "+182 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]",
+    "+441 0x52b8430 identified callee $RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq [body differs; serde collect_seq of the L1Map<User, (usize, UtaKind)> iterator for field uta (unregistered, 3755 B in #115; harness instance 2,020 B). Identified by its only role here: the call at the uta position receives the 9-word L1Map iterator built inline, and the body opens with the same exact-length computation (VecDeque stride 40 B, BTreeMap length at +0x40) and write_array_len as the harness instance. Entry serialization is inlined differently, so the body is NOT compiled equal (second crate copy)]",
+    "+466 string 'mou'",
+    "+479 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]",
+    "+506 0x517ec20 identified callee _ZN3ctx1_75_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ctx..OracleUpdates$GT$9serialize [body differs; registered window node115-fp-i3923-abci-w9-517ec20 (abci <S353 as Serialize>::serialize (OracleKindMap/OracleKind, copy 2) (0x517ec20)); the harness instance of the same function compiles differently]",
+    "+531 string 'sgd'",
+    "+544 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]",
+    "+570 0x4e380c0 body equal to _ZN3rmp6encode3dec9write_f64",
+    "+663 0x52f0080 body equal to $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none",
+    "+691 string 'sog'",
+    "+704 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]",
+    "+734 0x5617020 body equal to _ZN4base1_74_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$base..BucketGuard$GT$9serialize",
+    "+767 string 'tde'",
+    "+780 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]",
+    "+807 0x52eff10 body equal to $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_bool",
+    "+833 string 'tce'",
+    "+851 0x56783a0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+    "+882 0x5674ef0 identified callee _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field [callee 0x52f01e0 / $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_some; registered window node115-fp-i3923-abci-w8-5674ef0 (abci Compound::serialize_field<Option<NicheBoolAt8Col>> key='i' (copy 2) (0x5674ef0)); the harness instance of the same function compiles differently]",
+    "+907 string 'mtpt'",
+    "+925 0x56736b0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+    "+950 string 'pmc'",
+    "+968 0x5676bd0 identified callee _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field [body differs; registered window node115-i3929-spw1-5676bd0 (foundation node115-i3929-spw1-5676bd0 (0x5676bd0)); the harness instance of the same function compiles differently]",
+    "+993 string 'sre'",
+    "+1011 0x5677400 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+    "+1038 0x56762d0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+    "+1065 0x5675d90 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field"
+   ],
+   "relocations": [
+    {
+     "offset": 42,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 55,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 90,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 144,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 169,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 182,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 441,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 466,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 479,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 506,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 531,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 544,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 570,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 663,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 691,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 704,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 734,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 767,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 780,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 807,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 833,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 851,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 882,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 907,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 925,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 950,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 968,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 993,
+     "type": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 1011,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 1038,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 1065,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    }
+   ]
+  }
+ ],
+ "harness_sha256": {
+  "harness/Cargo.lock": "04777f783e0cae5eede03d55cfbde2b1fe5594723bdc83af02dc129930c6c838",
+  "harness/Cargo.toml": "d5cde6fef82d048cf74bdbfc998c9364beeb6012ce85b66c9f228e3db49956c2",
+  "harness/app/Cargo.toml": "509ce6ff8ffc5983e3ee8b44de1e7820a128184eed3956b037e85cf7b9d13319",
+  "harness/app/build.rs": "1d99eb793ef7b8d779f22c15349d613393a1dd913e4906b5c85b85c5e5ba32ec",
+  "harness/app/src/main.rs": "4b87bd58f2d768295bcdcfb7714d3dc385947368062b43c14c255001bd686cbc",
+  "harness/base/Cargo.toml": "de92659bf4bb02ac3a9af516fe2ce7af430cd09f6eb83dc8a8e570b3bd3f0349",
+  "harness/base/src/lib.rs": "404e050edcacb03d855eb85148494cb806eded49c04ac43e34f708fc6494bdfd",
+  "harness/ctx/Cargo.toml": "2ccc9f53171e71bc53353396a06d64262e8dbe0e40f2321381859f49deae33bd",
+  "harness/ctx/src/lib.rs": "26d26bdffb40fa845fb524782449ce0ca0ccb570302a50675735de498ae42bd0"
+ }
+}

@@ -5,6 +5,7 @@ import bisect
 import csv
 import hashlib
 import json
+import mmap
 import os
 from pathlib import Path
 import struct
@@ -38,6 +39,12 @@ def _is_alloc_progbits(section):
 
 
 def sections(data):
+    # Callers mmap the pinned image; a buffer view of the same bytes is
+    # the same input, so normalise exact buffer types before parsing.
+    if type(data) in (bytearray, mmap.mmap):
+        data = bytes(data)
+    elif type(data) is memoryview:
+        data = data.tobytes()
     if type(data) is not bytes or data[:6] != b'\x7fELF\x02\x01' or len(data) < 64:
         raise ValueError('Expected ELF64 little-endian input')
     shoff = struct.unpack_from('<Q', data, 40)[0]

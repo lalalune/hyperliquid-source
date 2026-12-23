@@ -20,6 +20,12 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import elf_index  # noqa: E402
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / 'artifacts' / 'node' / '115' / 'hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -53,6 +59,7 @@ class Panic(Exception):
 
 # --------------------------------------------------------------------------- ELF access
 def load_binary(path=BINARY):
+    _require_fields('Fail', 'Path', 'SHA256', 'elf_index', 'hashlib')
     data = Path(path).read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
         raise Fail('input binary digest differs from node #115')
@@ -65,6 +72,7 @@ class Code:
         self.data, self.text = data, text
 
     def byte_at(self, va):
+        _require_fields('Fail')
         t = self.text
         if not t['address'] <= va < t['address'] + t['size']:
             raise Fail('fetch outside .text: %#x' % va)
@@ -105,6 +113,7 @@ class Machine:
 
     # registers
     def setr(self, i, size, v):
+        _require_fields('M64')
         if size == 8:
             self.r[i] = v & M64
         elif size == 4:
@@ -140,6 +149,7 @@ class Machine:
         return res
 
     def cond(self, cc):
+        _require_fields('Fail')
         f = self.f
         v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], 0,
              int(f['s'] != f['o']), f['z'] | int(f['s'] != f['o'])][cc >> 1]
@@ -190,6 +200,7 @@ class Machine:
         return mod, reg, ('m', base, index, scale, disp)
 
     def addr(self, op):
+        _require_fields('M64')
         if op[0] == 'rip':
             return (self.rip + op[1]) & M64
         _, base, index, scale, disp = op
@@ -206,15 +217,18 @@ class Machine:
             self.wr(self.addr(op), size, v)
 
     def push(self, v):
+        _require_fields('M64')
         self.r[4] = (self.r[4] - 8) & M64
         self.wr(self.r[4], 8, v)
 
     def pop(self):
+        _require_fields('M64')
         v = self.rd(self.r[4], 8)
         self.r[4] = (self.r[4] + 8) & M64
         return v
 
     def do_call(self, key):
+        _require_fields('Fail')
         stub = self.stubs.get(key)
         if stub is None:
             raise Fail('call to unmodelled target %#x' % key)
@@ -222,6 +236,7 @@ class Machine:
 
     # one instruction
     def step(self):
+        _require_fields('Fail', 'M64')
         self.steps += 1
         if self.steps > 20000:
             raise Fail('step budget exceeded')
@@ -354,6 +369,7 @@ class Machine:
         raise Fail('opcode %#x not modelled at %#x' % (b, self.rip - 1))
 
     def two_byte(self, rex, p66, pf3, size):
+        _require_fields('Fail', 'M64')
         b = self.fetch()
         if b == 0x1f:
             self.modrm(rex)
@@ -397,6 +413,7 @@ class Machine:
         return self.x[op[1]] if op[0] == 'r' else self.rd(self.addr(op), 16)
 
     def run(self, entry, args):
+        _require_fields('Fail', 'RET_MAGIC', 'STACK')
         self.r[4] = STACK
         self.push(RET_MAGIC)
         for i, v in zip((7, 6, 2, 1), args):
@@ -419,11 +436,13 @@ CAP = [11, 143, 1715]  # keys held by a B-tree of height 0, 1, 2 at most (11 key
 
 
 def rkey(rng):
+    _require_fields('KEY_LEN')
     return bytes(rng.randrange(256) for _ in range(KEY_LEN))
 
 
 def near(rng, k):
     """A key differing from k in one byte, so every byte position of the memcmp order is used."""
+    _require_fields('KEY_LEN')
     i = rng.randrange(KEY_LEN)
     return k[:i] + bytes([(k[i] + rng.choice((1, 255, 2, 254))) & 255]) + k[i + 1:]
 
@@ -434,6 +453,7 @@ class Node:
 
 
 def build(rng, keys, height):
+    _require_fields('CAP', 'Node', 'build')
     if height == 0:
         return Node(list(keys))
     n = len(keys)
@@ -462,6 +482,7 @@ def build(rng, keys, height):
 
 
 def all_keys(node):
+    _require_fields('all_keys')
     out = list(node.keys)
     for child in node.children or []:
         out += all_keys(child)
@@ -470,6 +491,7 @@ def all_keys(node):
 
 def lay_tree(m, node, cursor):
     """Write a node and its subtree: keys at +8, u16 count at +0xe6, child pointers at +0xe8."""
+    _require_fields('KEY_LEN', 'lay_tree')
     base = cursor[0]
     cursor[0] += 0x160
     for i, k in enumerate(node.keys):
@@ -481,6 +503,7 @@ def lay_tree(m, node, cursor):
 
 
 def make_state(rng):
+    _require_fields('CAP', 'build', 'near', 'rkey')
     nkeys = rng.choice((0, 1, 2, 5, 11, 12, 30, 90, 143, 200))
     keys = sorted({rkey(rng) for _ in range(nkeys)})
     height = 0
@@ -507,6 +530,7 @@ def make_state(rng):
 
 
 def set_state(m, st):
+    _require_fields('CTX', 'KEY', 'OUT', 'SENTINEL', 'lay_tree')
     m.put(OUT, bytes([SENTINEL]) * 0x80)
     m.put(KEY, st['key'])
     m.wr(CTX + 0x3cb0, 8, st['count'])
@@ -523,6 +547,7 @@ def set_state(m, st):
 
 
 def norm(v):
+    _require_fields('FRAME', 'OUT')
     if type(v) is not int:
         raise ValueError('norm requires exact int operand')
     if FRAME <= v < FRAME + 0x130:
@@ -542,6 +567,7 @@ def fail_bytes(st, name):
 
 
 def make_stubs(st, log, tail_target):
+    _require_fields('G_ABORT', 'G_MEMCMP', 'G_PANIC', 'KEY_LEN', 'M64', 'OK_CODE', 'Panic', 'T_CLEANUP', 'T_DROP', 'T_FIRST', 'T_HASH', 'T_LOOKUP', 'T_PROBE', 'T_SECOND', 'fail_bytes', 'norm')
     def rec(name, *vals):
         log.append((name,) + tuple(norm(v) if isinstance(v, int) else v for v in vals))
 
@@ -597,6 +623,7 @@ def cmp3(a, b):
 
 def tree_has(read, root, height, target, mut):
     """In-node linear search then descent, exactly the walk the template performs."""
+    _require_fields('KEY_LEN', 'cmp3')
     node = root
     while True:
         n = read(node + 0xe6, 2)
@@ -620,6 +647,7 @@ def tree_has(read, root, height, target, mut):
 
 def model(st, read, tail_target, mut=frozenset()):
     """Statement of the template's behaviour: (panicked, out bytes, call log)."""
+    _require_fields('CTX', 'KEY_LEN', 'REJECT_CODE', 'REJECT_TAG', 'SENTINEL', 'fail_bytes', 'tree_has')
     log, out = [], bytearray([SENTINEL]) * 0x80
     key = st['key']
     log.append(('lookup', 'sp+80'))
@@ -677,6 +705,7 @@ def model(st, read, tail_target, mut=frozenset()):
 
 def run_case(code, entry, tail_target, st, probe=None):
     """Interpret the real bytes: (panicked, out bytes, call log)."""
+    _require_fields('CTX', 'KEY', 'Machine', 'OUT', 'Panic', 'make_stubs', 'set_state')
     log = []
     m = Machine(code, make_stubs(st, log, tail_target))
     m.probe = probe
@@ -700,6 +729,7 @@ class PatchedCode(Code):
 
 
 def kind_of(panicked, out, log):
+    _require_fields('REJECT_CODE', 'REJECT_TAG')
     if type(panicked) is not bool or type(out) is not bytes or type(log) is not list:
         raise ValueError('kind_of requires exact bool panicked, bytes out and list log')
     if panicked:
@@ -713,6 +743,7 @@ def kind_of(panicked, out, log):
 
 
 def digest(panicked, out, log):
+    _require_fields('hashlib')
     if type(panicked) is not bool or type(out) is not bytes or type(log) is not list:
         raise ValueError('digest requires exact bool panicked, bytes out and list log')
     return hashlib.sha256(repr((panicked, out, log)).encode()).hexdigest()[:16]
@@ -720,6 +751,7 @@ def digest(panicked, out, log):
 
 def sink_of(code, entry):
     """Absolute target of the template's final call (the per-clone handler body)."""
+    _require_fields('Fail', 'TAIL_SITE', 'struct')
     if code.byte_at(entry + TAIL_SITE) != 0xe8:
         raise Fail('tail call opcode not found')
     rel = struct.unpack('<i', code.slice(entry + TAIL_SITE + 1, 4))[0]
@@ -727,6 +759,7 @@ def sink_of(code, entry):
 
 
 def reader_for(st):
+    _require_fields('Machine', 'set_state')
     probe = Machine(None, {})
     set_state(probe, st)
     return probe.rd
@@ -734,6 +767,7 @@ def reader_for(st):
 
 def evaluate(code, entry, sink, st):
     """Run the real bytes and the model; return (agree, emulator result, model result)."""
+    _require_fields('model', 'reader_for', 'run_case')
     real = run_case(code, entry, sink, st)
     mod = model(st, reader_for(st), sink)
     return real == mod[:3], real, mod
@@ -741,6 +775,7 @@ def evaluate(code, entry, sink, st):
 
 def semantic_ok(st, mod):
     """Valid-tree check: a reject happens exactly when the key or the effective value is a stored key."""
+    _require_fields('REJECT_CODE', 'REJECT_TAG')
     panicked, out, log, value = mod
     if panicked or st['tree'] is None:
         return True
@@ -773,6 +808,7 @@ def find(body, pattern):
 
 def rebase_report(code, fields):
     """Differences between each clone and the first, split into rel32/disp32 windows seen while decoding."""
+    _require_fields('COPIES', 'SIZE', 'hashlib', 'sink_of')
     base = code.slice(COPIES[0], SIZE)
     window = set()
     for f in fields:
@@ -789,6 +825,7 @@ def rebase_report(code, fields):
 
 
 def generate(data, text, cases_per_clone=CASES_PER_COPY):
+    _require_fields('CONTROL_CASES', 'COPIES', 'Code', 'digest', 'evaluate_with_marks', 'kind_of', 'make_state', 'random', 'semantic_ok', 'sink_of')
     code = Code(data, text)
     stats = dict(cases=0, mismatches=0, semantic=0, semantic_bad=0, kinds={}, steps_max=0)
     fields, jcc = set(), set()
@@ -818,6 +855,7 @@ CONTROL_CASES = 300
 
 
 def evaluate_with_marks(code, entry, sink, st, fields, jcc):
+    _require_fields('CTX', 'KEY', 'Machine', 'OUT', 'Panic', 'make_stubs', 'model', 'reader_for', 'set_state')
     log = []
     m = Machine(code, make_stubs(st, log, sink))
     set_state(m, st)
@@ -837,6 +875,7 @@ def evaluate_with_marks(code, entry, sink, st, fields, jcc):
 
 def controls(code, sinks, jcc, reference, data):
     """Each control must be detected: a changed model, damaged bytes or out-of-range input."""
+    _require_fields('BYTE_PATCHES', 'CONTROL_CASES', 'COPIES', 'Fail', 'MODEL_MUTANTS', 'PatchedCode', 'SIZE', 'TAIL_SITE', 'check_digest', 'find', 'make_state', 'model', 'random', 'reader_for', 'run_case', 'sink_of')
     entry, sink = COPIES[0], sinks[COPIES[0]]
     states = [make_state(random.Random(k)) for k in range(CONTROL_CASES)]
     rows = []
@@ -903,6 +942,7 @@ def controls(code, sinks, jcc, reference, data):
 
 
 def check_digest(data):
+    _require_fields('Fail', 'SHA256', 'hashlib')
     if type(data) is not bytes:
         raise ValueError('check_digest requires exact bytes data')
     if hashlib.sha256(data).hexdigest() != SHA256:
@@ -910,6 +950,7 @@ def check_digest(data):
 
 
 def write_outputs(out_dir, data, text):
+    _require_fields('CASES_PER_COPY', 'COPIES', 'Path', 'SHA256', 'SIZE', 'controls', 'generate', 'json', 'rebase_report')
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     code, stats, fields, jcc, sample, reference, sinks = generate(data, text)

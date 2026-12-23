@@ -14,13 +14,14 @@
 - The `exchangeStatus` and `perpDexs` extension uses `8f33706892fae5ac857ef2e940b6c8e40304b84a` as its base.
 - The `outcomeMeta`, `userStarState`, `leadingVaults` and `extraAgents` extension uses `b46ee89f9b3721e3a8367bbc5e477b2ced093480` as its base.
 - The `meta`, `allPerpMetas`, `spotMeta`, `perpConciseAnnotations` and `tokenConciseAnnotations` extension uses `894bac0ac4e597c3db623e52230d71c2e98ede13` as its base.
+- The `clearinghouseState`, `spotClearinghouseState`, `activeAssetData`, `vaultSummaries`, `subAccounts`, `subAccounts2` and `userFees` extension uses `0c92fbccbc3249b3ec854ad328a8f7c95b223d0a` as its base.
 - Claim status: observation for the interpreted replies and the instruction facts cited below;
   inference for reply names (from the selector packet's jump-table order); unresolved items listed
   at the end.
-- Scope included: the selector `0x2f00c30` for 46 of its 55 arms, the template collector
-  `0x2ee5920` and the Rust writers for 242 replies.
-- Scope excluded: the other 9 arms, the request handler and the state queries that build a reply,
-  every progress gate. No byte window is registered.
+- Scope included: the selector `0x2f00c30` for 53 of its 55 arms, the template collector
+  `0x2ee5920` and the Rust writers for 279 replies.
+- Scope excluded: the other 2 arms (`webData2`, `webData3`), the request handler and the state
+  queries that build a reply, every progress gate. No byte window is registered.
 
 ## Why
 
@@ -35,9 +36,9 @@ From the repository root, Python 3 and the 1.95.0 toolchain:
 
 ```sh
 packet=research/work-items/RE-015-i3921-info-reply-bytes-115
-python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 100 controls
+python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 128 controls
 (cd "$packet" && sha256sum -c MANIFEST.sha256)
-cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test extended_variants_and_router --test handler_and_variants --test outcome_fees --test behavior_emulation_115 --test perp_annotation_115 --test token_annotation_115 --test token_concise_annotations_115
+cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test extended_variants_and_router --test handler_and_variants --test outcome_fees --test behavior_emulation_115 --test perp_annotation_115 --test token_annotation_115 --test token_concise_annotations_115 --test active_asset_data_115 --test asset_positions_115 --test clearinghouse_positions --test spot_state --test sub_accounts_115 --test user_fees_115 --test vault_summaries
 ```
 
 `verify.py` reads the pinned ELF through `tools/x86_115.py` (SHA-256 checked; the binary is
@@ -69,9 +70,16 @@ Checks made on every run:
 | ---: | --- | --- | --- |
 | 6 | outcomeMeta | `0x2efecb0` | `Arc<OutcomeMeta>` (`ArcInner` `0x60` B: `strong=1` +0, `weak=1` +8, `OutcomeMeta` `0x50` B at +0x10: `outcomes` Vec of `0xa0`-B rows +0x00, `questions` Vec of `0x70`-B rows +0x18, `deployers` Vec of `0x50`-B rows +0x30, `f64` `feeScale` +0x48 skipped iff bits == `+0.0`; writer `0x2f16a00`, `Arc::drop_slow` `0x2ee4040` via GOT `0x64e5f88`) |
 | 7 | outcomeDeployerLimits | `0x2efd690` | u64, u64 |
+| 8 | clearinghouseState | `0x2efa180` | `0x70` B: `assetPositions` Vec of `0x90`-B `AssetPosition` rows +0x00 (`entryPx` Option<f64> +0x00, `liquidationPx` Option<f64> +0x10, `coin` String +0x20, `leverage` 16 B +0x38, `szi`/`positionValue`/`unrealizedPnl`/`returnOnEquity`/`marginUsed` 5 f64 +0x48, `cumFunding` 3 f64 +0x70, `maxLeverage` u8 +0x88; writer `0x2ec8ab0` -> `0x2f06b30` emits every row verbatim including `szi == 0.0`), `marginSummary` 4 f64 +0x18, `crossMarginSummary` 4 f64 +0x38, `crossMaintenanceMarginUsed` f64 +0x58, `withdrawable` f64 +0x60, `time` u64 +0x68 (writer `0x2f13fb0`, drop `0x2f038b0`) |
+| 9 | spotClearinghouseState | `0x2efe550` | `0xa8` B: `portfolioMarginRatio` Option<f64> +0x00 (skip None), `balances` Vec of `0x80`-B rows +0x10 (`token` Option<u64> +0x00, `spotHold`/`ltv`/`borrowed`/`supplied` 4 Option<f64> +0x10..+0x50, `coin` String +0x50, `total`/`hold`/`entryNtl` 3 f64 +0x68; writer `0x2f0e8c0`), `evmEscrows` Vec of `0x28`-B rows +0x28 (skip empty; `coin` +0x00, `token` u64 +0x18, `total` f64 +0x20; writer `0x2f0e770`), three `Option<L1Map<u64, f64>>` at +0x40/+0x60/+0x80 (absent niche `(1<<63)+1`; BTreeMap leaf `0xc0` B / internal `0x120` B or VecDeque stride `16` B; writer `0x2ec72d0` -> `0x2eac9e0`), `portfolioMarginEnabled` bool +0xa0 (skip false; writer `0x2f0eb30`, drop `0x2f03f70` -> `0x2f0d7c0`) |
+| 13 | activeAssetData | `0x2eff4f0` | `0x68` B: `coin` String +0x00, `leverage` 16 B +0x18 (`u8` 0=cross/1=isolated, `u32` value +4, `f64` rawUsd +8; writer `0x2f061b0`), `maxTradeSzs` `[f64; 2]` +0x28, `availableToTrade` `[f64; 2]` +0x38, `markPx` f64 +0x48, `user` `[u8; 20]` +0x50 (writer `0x2f13e00`, inline `coin` drop `0x2f01224`) |
+| 15 | vaultSummaries | `0x2ef7330` | Vec of `0x78`-B `VaultSummary` rows: `relationship` tag u64 +0x00 (`0=normal`, `1=child`, `2=parent`) + `BTreeSet<[u8; 20]>` +0x08 (parent only), `name` String +0x20, `tvl` f64 +0x38, `createTimeMillis` u64 +0x40, `vaultAddress` `[u8; 20]` +0x48, `leader` `[u8; 20]` +0x5c, `isClosed` bool +0x70 (vec writer `0x2eb9880` -> `0x2ed7b10`, drop `0x2f03ca0` -> `0x2f0c9d0`) |
 | 16 | userVaultEquities | `0x2ef8d60` | Vec of 40-B rows: f64 +0, u64 +8, [u8;20] +0x10 (row writer `0x2ed8510`) |
 | 17 | leadingVaults | `0x2efa530` | Vec of `0x30`-B rows: `name` String +0x00, `address` [u8;20] +0x18; emits `"address"`, `"name"` (vec writer `0x2eb4cf0`, row writer `0x2ed8b10`, drop `0x2f02ac0`) |
 | 18 | extraAgents | `0x2efb080` | Vec of `0x40`-B rows: `validUntil` Option<u64> +0x00 (tag u64 +0, val u64 +8), `name` String +0x10, `address` [u8;20] +0x28; emits `"name"`, `"address"`, `"validUntil"` (vec writer `0x2eb9ac0`, row writer `0x2ed7770`, drop `0x2f03930`) |
+| 19 | subAccounts | `0x2ef6040` | `Option<Vec<SubAccount>>` (None = `i64::MIN` in cap word -> `null`): `0x158`-B rows nesting `spotState` `0xa8` B +0x00, `name` String +0xa8, `clearinghouseState` `0x70` B +0xc0, `subAccountUser` `[u8; 20]` +0x130, `master` `[u8; 20]` +0x144 (vec writer `0x2eb4bb0` -> `0x2f135d0`, drop `0x2f02540` -> `0x2eeaa80` -> `0x2ee9c30`) |
+| 20 | subAccounts2 | `0x2efac90` | `Option<Vec<SubAccount2>>` (None = `i64::MIN` in cap word -> `null`): `0x110`-B rows nesting `spotState` `0xa8` B +0x00, `name` String +0xa8, `dexToClearinghouseState` `L1Map<String, ClearinghouseState>` +0xc0 (BTreeMap leaf `0x5e8` B / internal `0x648` B: 11 `0x70`-B values +0x00, parent +0x4d0, 11 String keys +0x4d8, `parent_idx` +0x5e0, `len` +0x5e2, edges +0x5e8; or VecDeque stride `0x88` B: String +0x00, CH +0x18; writer `0x2ec1920` -> `0x2eaefc0`), `subAccountUser` +0xe0, `master` +0xf4, `abstraction` u8 +0x108 (`0` omitted, `1..=4` via `0x2ede720`; writer `0x2eb17e0` -> `0x2f13750`, drop `0x2f025a0` -> `0x2f0e030` / `0x2ee1800`) |
+| 21 | userFees | `0x2ef9110` | `0x120` B starting at **reply +0** (first word `trial` tag `0`/`1` < 2 keeps arm 21 via `cmovae` at `0x2f00c4b`): `trial` Option<(4 f64, u64)> +0x00, `nextTrialAvailableTimestamp` Option<u64> +0x30, `dailyUserVlm` Vec<0x20 B> +0x40 (3 f64 + `NaiveDate` `0x1628bc0`), `vip` Vec<0x28 B> +0x58, `mm` Vec<0x10 B> +0x70, `stakingDiscountTiers` Vec<0x10 B> +0x88, `schedule` 5 f64 +0xa0, `user` 6 f64 +0xc8, `activeStakingDiscount` 2 f64 +0xf8, `stakingLink` u8 tag + `[u8; 20]` +0x108 (`3` = `null`; writer `0x2ed6f70`, drop `0x2f02a40`) |
 | 22 | userRateLimit | `0x2efe1a0` | f64, u64, u64, u64 |
 | 26 | votes | `0x2efcaa0` | Vec of 48-B rows: [u8;32] id +0, u64 amount +0x20, u8 choice +0x28 (row writer `0x2ed83c0`) |
 | 23 | spotDeployState | `0x2ef89b0` | Optional auction at +0, vector of 216-byte state rows at +56 |
@@ -113,7 +121,9 @@ Checks made on every run:
 | 36 | perpDexLimits | `0x2ef6430` | Option (None = `0x8000000000000001` at +0, `0x2ef648b`); coinToOiCap pairs +0 (32 B, below); f64 totalOiCap +0x20, oiSzCapPerPerp +0x28, maxTransferNtl +0x30 (writer `0x2f15410`) |
 
 `replies.tsv` records the kind, input (f64 as bit patterns, strings as hex), arm, status,
-header key, Content-Type and body for 242 replies. Its SHA-256 is
+header key, Content-Type and body for 279 replies. Its SHA-256 is
+`e22c51d46d380983c2a378fa742df0e401fe526dc8d3ced7bd34256e8d805f23`.
+The header and first 242 rows retain their original SHA-256 of
 `2f47451cf2691d88d3bc72d5768f7f0929de93c66924cebbacd7e37513457528`.
 The header and first 214 rows retain their original SHA-256 of
 `919ee85ee2bac597b8f19c6e469190e92f50a499067d02da2632fbe14effc7ec`.
@@ -1040,9 +1050,152 @@ passes `payload+8` (`L1Map<u64, ConciseAnnotation>`) to constructor `0x2eff060..
 These are synthetic writer inputs; the live exchange queries that populate `meta`, `allPerpMetas`,
 `spotMeta`, `perpConciseAnnotations` and `tokenConciseAnnotations` remain out of scope here.
 
+### Arm 8, clearinghouseState
+
+Jump-table slot `0x6425b8` (discriminant `10 = 8 + 2`, request 7) jumps to arm `0x2f0129e`, which
+copies the `0x70`-byte `ClearinghouseState` to the stack, calls constructor `0x2efa180..0x2efa52b`
+at `0x2f012ed`, and drops the payload via `0x2f038b0..0x2f0392f` at `0x2f012f5`.
+
+- **Layout (`0x2f13fb0..0x2f14148`).** Emits `marginSummary` (`+0x18`, `0x2ec59e0` -> `0x2f13cb0`),
+  `crossMarginSummary` (`+0x38`, `0x2f13cb0`), `crossMaintenanceMarginUsed` (`+0x58`),
+  `withdrawable` (`+0x60`), `assetPositions` (`+0x00`, `0x2f15e40` -> `0x2ec8ab0` -> `0x2ee20a0` ->
+  `0x2ec9e60` -> `0x2f06b30`, `0x90`-B rows with `entryPx` `+0x00`, `liquidationPx` `+0x10`, `coin`
+  `+0x20`, `leverage` `+0x38` [`0x2f061b0`], `szi`/`positionValue`/`unrealizedPnl`/`returnOnEquity`/
+  `marginUsed` `+0x48..+0x70`, `cumFunding` `+0x70` [`0x2f070e0` -> `0x2f182e0`], `maxLeverage` `u8`
+  `+0x88`), and `time` (`+0x68`). The reply serializer `0x2ec8ab0` writes every supplied row verbatim,
+  including `szi == 0.0` and `-0.0` rows.
+- **Rust addition (`src/info-api/src/response/extended.rs`).** Existing `clearinghouse_state_json`
+  folds the `0x2c7fd9d` producer flat-position filter (`szi == 0.0` skipped) and stays unchanged for
+  existing callers; added `clearinghouse_state_wire_json` matching `#115` `0x2f13fb0 -> 0x2ec8ab0`
+  verbatim across all rows including `szi == 0.0` / `-0.0`.
+- [Lines 244–248](replies.tsv#L244-L248) cover empty account, cross + isolated positions, verbatim
+  flat `szi == 0.0`/`-0.0` rows alongside a live position, `\b`/`\f`/UTF-8 `coin` escapes with
+  `u32::MAX` leverage and `u64::MAX` `time`, and `-0.0`/`2^70`/`NaN`/`±inf` floats.
+
+### Arm 9, spotClearinghouseState
+
+Jump-table slot `0x6425bc` (discriminant `11 = 9 + 2`, request 8) jumps to arm `0x2f00fc9`, which
+copies the `0xa8`-byte `SpotClearinghouseState` via `memcpy`, calls constructor
+`0x2efe550..0x2efe8fb` at `0x2f00fe7`, and drops the payload via `0x2f03f70..0x2f04118` at
+`0x2f00fef` (`BTreeMap` drop `0x2f0d7c0..0x2f0db0d`).
+
+- **Layout (`0x2f0eb30..0x2f0ed5c`).** Emits optional `portfolioMarginEnabled` (`+0xa0`, skipped
+  when `false`), `balances` (`+0x10`, `0x2ebe740` -> `0x2f0e8c0`, `0x80`-B rows: `token`
+  `Option<u64>` `+0x00`, `spotHold`/`ltv`/`borrowed`/`supplied` `Option<f64>` `+0x10..+0x50`, `coin`
+  `+0x50`, `total`/`hold`/`entryNtl` `+0x68..+0x80`), optional `evmEscrows` (`+0x28`, skipped when
+  empty; `0x2ec2310` -> `0x2f0e770`, `0x28`-B rows: `coin` `+0x00`, `token` `u64` `+0x18`, `total`
+  `f64` `+0x20`), optional `portfolioMarginRatio` (`+0x00`), and three optional
+  `L1Map<u64, f64>` maps at `+0x40`/`+0x60`/`+0x80` (`tokenToPortfolioBorrowRatio`,
+  `tokenToPortfolioSupplyRatio`, `tokenToAvailableAfterMaintenance`; absent niche `(1<<63)+1`;
+  `0x2ec72d0` -> `0x2eac9e0`: `BTreeMap` leaf `0xc0` B / internal `0x120` B with `u64` keys `+0x08`,
+  `f64` values `+0x60`, `parent_idx` `+0xb8`, `len` `+0xba`, edges `+0xc0`, or `VecDeque` ring of
+  16-B `(u64, f64)` rows preserving head-first order).
+- **Rust addition (`src/info-api/src/response/extended.rs`).** `spot.rs` (`SpotStateReply`, pinned
+  in `RE-012-node115-spot-state-json-schema`) stores those three maps in `BTreeMap<u64, String>` and
+  cannot preserve unsorted `VecDeque` ring order. Added `SpotStateWireReply` and
+  `spot_clearinghouse_state_wire_json` in `extended.rs` preserving caller `(u64, String)` order for
+  both ring and tree shapes without modifying `spot.rs`.
+- [Lines 249–254](replies.tsv#L249-L254) cover minimal empty state, all optional balance fields +
+  `u64::MAX` token, `evmEscrows` + present-empty ring/tree maps (`[]`) + `\b`/`\f` escapes, wrapped
+  unsorted `VecDeque` rings across all three maps, height-1 12/13-entry `BTreeMap`s, and
+  `-0.0`/`2^70`/`NaN`/`±inf` floats.
+
+### Arm 13, activeAssetData
+
+Jump-table slot `0x6425cc` (discriminant `15 = 13 + 2`, request 12) jumps to arm `0x2f011d5`, which
+copies the `0x68`-byte payload to the stack, calls constructor `0x2eff4f0..0x2eff89b` at `0x2f0121f`,
+and drops the `coin` `String` inline at `0x2f01224..0x2f0123b`.
+
+- **Layout (`0x2f13e00..0x2f13fab`).** Emits `user` (`+0x50`, `0x2ec45d0`), `coin` (`+0x00`),
+  `leverage` (`+0x18`, `0x2ec2ac0` -> `0x2f061b0`), `maxTradeSzs` (`+0x28`, `[f64; 2]` via
+  `0x2ebdee0`), `availableToTrade` (`+0x38`, `0x2ebdee0`), and `markPx` (`+0x48`).
+- `ActiveAssetDataSnapshot::to_json` and `InfoApiServer::handle_post` matched `#115` cleanly with
+  no Rust wire bug.
+- [Lines 255–259](replies.tsv#L255-L259) cover default cross, isolated with negative `rawUsd`,
+  `\b`/`\f`/UTF-8 `coin` with `u32::MAX` leverage and zero address, empty coin, and edge floats.
+
+### Arm 15, vaultSummaries
+
+Jump-table slot `0x6425d4` (discriminant `17 = 15 + 2`, request 14) jumps to arm `0x2f01059`, which
+passes `payload+8` (`Vec<VaultSummary>`) to constructor `0x2ef7330..0x2ef76db` at `0x2f01063` and
+drops it via `0x2f03ca0..0x2f03d7b` at `0x2f0106b` (`BTreeSet<[u8; 20]>` drop `0x2f0c9d0`).
+
+- **Layout (`0x2eb9880..0x2eb999d` -> `0x2ed7b10..0x2ed7cd6`).** Walks `0x78`-B rows emitting
+  `name` (`+0x20`), `vaultAddress` (`+0x48`), `leader` (`+0x5c`), `tvl` (`+0x38`), `isClosed`
+  (`+0x70`), `relationship` (`+0x00` tag `0=normal`, `1=child`, `2=parent` + `BTreeSet<[u8; 20]>` at
+  `+0x08` via `0x2ed9040` -> `0x2ec0590` -> `0x2ed8c30` -> `0x2ec9560` -> `0x2ed8660` ->
+  `0x2ec1b70`), and `createTimeMillis` (`+0x40`).
+- `write_vault_summaries` and `InfoApiServer::handle_post` matched `#115` cleanly with no Rust wire
+  bug.
+- [Lines 260–264](replies.tsv#L260-L264) cover `[]`, closed `normal` vault with `-0.0` `tvl` and
+  `u64::MAX` timestamp, `child`/`parent` (empty and 4 sorted children), 12-child height-1 `SET20`
+  parent with `\b`/`\f` name, and edge `tvl` floats.
+
+### Arm 19, subAccounts
+
+Jump-table slot `0x6425e4` (discriminant `21 = 19 + 2`, request 18) jumps to arm `0x2f013dd`, which
+passes `payload+8` (`Option<Vec<SubAccount>>`) to constructor `0x2ef6040..0x2ef6422` at `0x2f013e7`
+and drops it via `0x2f02540..0x2f0259e` at `0x2f013ef` (`0x2eeaa80` -> `0x2ee9c30`).
+
+- **Layout (`0x2eb4bb0..0x2eb4ce3` -> `0x2f135d0..0x2f13743`).** `None` (`i64::MIN` cap word at
+  `0x2ef608e`) writes literal `null` (`0x6c6c756e` at `0x2ef6097`). Each `0x158`-B row emits `name`
+  (`+0xa8`), `subAccountUser` (`+0x130`), `master` (`+0x144`), nested arm-8 `clearinghouseState`
+  (`+0xc0` via `0x2ec96e0` -> `0x2f13fb0`), and nested arm-9 `spotState` (`+0x00` via `0x2f16000` ->
+  `0x2ebd2c0` -> `0x2f0eb30`).
+- `sub_accounts_json` and `InfoApiServer::handle_post` matched `#115` cleanly with no Rust wire bug.
+- [Lines 265–269](replies.tsv#L265-L269) cover `null`, `[]`, fresh sub-account, multi-row nesting
+  populated positions + spot balances/escrows/maps, and `\b`/`\f` escapes + edge floats.
+
+### Arm 20, subAccounts2
+
+Jump-table slot `0x6425e8` (discriminant `22 = 20 + 2`, request 19) jumps to arm `0x2f01154`, which
+passes `payload+8` (`Option<Vec<SubAccount2>>`) to constructor `0x2efac90..0x2efb072` at `0x2f0115e`
+and drops it via `0x2f025a0..0x2f0266e` at `0x2f01166` (`BTreeMap` drop `0x2f0e030` -> `0x2f09600`,
+ring drop `0x2ee1800`).
+
+- **Layout (`0x2eb17e0..0x2eb1913` -> `0x2f13750..0x2f138e1`).** `None` (`i64::MIN` cap word at
+  `0x2efacde`) writes literal `null` (`0x6c6c756e` at `0x2eface7`). Each `0x110`-B row emits `name`
+  (`+0xa8`), `subAccountUser` (`+0xe0`), `master` (`+0xf4`), `dexToClearinghouseState` (`+0xc0`,
+  `L1Map<String, ClearinghouseState>` via `0x2ec1920` -> `0x2eaefc0`: `BTreeMap` leaf `0x5e8` B /
+  internal `0x648` B with 11 `0x70`-B values `+0x00`, parent `+0x4d0`, 11 `String` keys `+0x4d8`,
+  `parent_idx` `+0x5e0`, `len` `+0x5e2`, edges `+0x5e8`, or `VecDeque` ring stride `0x88` B with
+  `String` `+0x00` and `ClearinghouseState` `+0x18`), nested `spotState` (`+0x00`), and optional
+  `abstraction` (`+0x108`: byte `0` omitted at `0x2f13851`, tags `1..=4` via `0x2ec3d60` ->
+  `0x2ede720`).
+- `sub_accounts2_json` and `InfoApiServer::handle_post` matched `#115` cleanly with no Rust wire bug.
+- [Lines 270–275](replies.tsv#L270-L275) cover `null`, `[]`, empty-dex row with omitted `0`
+  abstraction, all 5 abstraction tags with wrapped unsorted `VecDeque` ring, `\b`/`\f` dex names,
+  and a 12-DEX height-1 `BTreeMap` nesting live positions.
+
+### Arm 21, userFees
+
+Jump-table slot `0x6425ec` (request 20) uses the selector's dataful niche rule: when the first word
+at `reply+0` (`trial` tag `0` or `1`) is below 2, `sub $2` at `0x2f00c42` sets `CF=1`, so `cmovae`
+at `0x2f00c4b` keeps `ecx = 0x15` (`21`). Arm `0x2f011a9` copies `0x120` bytes from **`reply+0`**
+via `memcpy`, calls constructor `0x2ef9110..0x2ef94bb` at `0x2f011c3`, and drops the payload via
+`0x2f02a40..0x2f02ab5` at `0x2f011cb`.
+
+- **Layout (`0x2ed6f70..0x2ed7202`).** Emits all 12 top-level keys unconditionally: `dailyUserVlm`
+  (`+0x40`, `0x2ec3ee0` -> `0x2ed7620` -> `0x2ec03f0` -> `0x2eac0b0` -> `0x2f018c0` -> `0x1628bc0`
+  `NaiveDate`), `feeSchedule` (`0x2ebae50` -> `0x2ed7210`, with `tiers` `0x2ed6cd0` -> `vip`
+  `0x2ed6b50` & `mm` `0x2ed6a30`, and `stakingDiscountTiers` `0x2ed6910`), five user rate fields,
+  `trial` (`+0x00`, `null` or `0x2ed6df0`), `feeTrialEscrow` (`+0xf0`),
+  `nextTrialAvailableTimestamp` (`+0x30`, `null` or `u64`), `stakingLink` (`+0x108`, tag `3 = null`
+  or `0`/`1`/`2` via `0x2ed73c0`), and `activeStakingDiscount` (`+0xf8`, `0x2ed6910`).
+- `UserFeesSnapshot::to_json` and `InfoApiServer::handle_post` matched `#115` cleanly with no Rust
+  wire bug.
+- [Lines 276–280](replies.tsv#L276-L280) cover minimal empty schedule (`trial: null`,
+  `nextTrialAvailableTimestamp: null`, `stakingLink: null`), populated leap-day `dailyUserVlm` +
+  VIP/MM/staking tiers + `requested` link, active `trial` (first word `1` at `reply+0`) with
+  `u64::MAX` `nextTrialAvailableTimestamp` + `tradingUser` link, `stakingUser` link + extreme
+  `NaiveDate`s (`-0001-12-31`, `1970-01-01`, `+10000-01-01`), and `-0.0`/`2^70`/`NaN`/`±inf` floats.
+
+These are synthetic writer inputs; the live exchange queries that populate these seven replies
+remain out of scope here.
+
 ## Implementation and comparison
 
-`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 242 inputs, writes it with the crate's
+`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 279 inputs, writes it with the crate's
 writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimitSnapshot`,
 `DelegatorSummary`, `MarginTableSnapshot`, `deploy_auction_status_json`, `votes_json`, `multisig_signers_json`, `delegations_json`,
 `user_vault_equities_json`, `perp_dex_limits_json`, `validator_l1_votes_json`, `UserRoleReply`,
@@ -1051,25 +1204,72 @@ writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimit
 `annotation_opt_json`, `open_orders_json`, `frontend_open_orders_json`, `exchange_status_json`,
 `perp_dexs_json`, `outcome_meta_json`, `user_star_state_json`, `leading_vaults_json`,
 `extra_agents_json`, `perp_meta_snapshot_json`, `all_perp_metas_json`, `SpotMetaSnapshot::to_json`,
-`perp_concise_annotations_json`, `token_concise_annotations_json`, and the handler for
+`perp_concise_annotations_json`, `token_concise_annotations_json`, `clearinghouse_state_wire_json`,
+`clearinghouse_state_json`, `spot_clearinghouse_state_wire_json`, `SpotStateReply::to_json`,
+`ActiveAssetDataSnapshot::to_json`, `write_vault_summaries`, `sub_accounts_json`,
+`sub_accounts2_json`, `UserFeesSnapshot::to_json`, and the handler for
 `spotDeployState`, `outcomeTemplates`, `aqav2InterestHistory`, `gossipPriorityAuctionStatus`,
 `settledOutcome`, `settledQuestion`, `borrowLendUserState`, `allBorrowLendReserveStates` (tree
 cases), `openOrders`, `frontendOpenOrders`, `exchangeStatus`, `perpDexs`, `outcomeMeta`,
 `userStarState`, `leadingVaults`, `extraAgents` (representable calendar timestamps + `None`),
 `meta`, `allPerpMetas`, `spotMeta` (both `includeDebugDetails: true` and default stripped),
 `perpConciseAnnotations` (tree cases), `tokenConciseAnnotations` (tree cases),
+`clearinghouseState` (non-flat cases), `spotClearinghouseState` (tree/empty-map cases),
+`activeAssetData`, `vaultSummaries`, `subAccounts`, `subAccounts2`, `userFees`,
 and the two abstraction replies).
 `maxBuilderFee` is the decimal text the server writes. The test requires the
 body to equal the #115 body byte for byte, plus status 200 and `application/json`. Additional tests
 pin the backspace/form-feed escape, `settledOutcome`/`settledQuestion` boundary cases,
 `borrowLendUserState`/`borrowLendReserveState`/`allBorrowLendReserveStates` edge cases,
 `openOrders`/`frontendOpenOrders` edge cases, `exchangeStatus`/`perpDexs` edge cases,
-`outcomeMeta`/`userStarState`/`leadingVaults`/`extraAgents` edge cases, and
-`meta`/`allPerpMetas`/`spotMeta`/`perpConciseAnnotations`/`tokenConciseAnnotations` edge cases.
+`outcomeMeta`/`userStarState`/`leadingVaults`/`extraAgents` edge cases,
+`meta`/`allPerpMetas`/`spotMeta`/`perpConciseAnnotations`/`tokenConciseAnnotations` edge cases, and
+`clearinghouseState`/`spotClearinghouseState`/`activeAssetData`/`vaultSummaries`/`subAccounts`/
+`subAccounts2`/`userFees` edge cases.
 
 Controls:
 
-- `verify.py --check` rejects 100 mutations over 242 cases. The twenty new arm-3, arm-4, arm-5,
+- `verify.py --check` rejects 128 mutations over 279 cases. The 28 new arm-8, arm-9, arm-13,
+  arm-15, arm-19, arm-20 and arm-21 controls are:
+  - arm 8 `marginSummary` key length `13 -> 12` at `0x2f13ff8` (11/279);
+  - arm 8 `crossMaintenanceMarginUsed` key length `26 -> 25` at `0x2f14054` (11/279);
+  - arm 8 `AssetPosition` `szi` key length `3 -> 2` at `0x2f06ba6` (8/279);
+  - arm 8 `cumFunding.sinceChange` key length `11 -> 10` at `0x2f18377` (8/279);
+  - arm 9 `portfolioMarginEnabled` key length `22 -> 21` at `0x2f0eb9d` (7/279);
+  - arm 9 `Balance.spotHold` key length `8 -> 7` at `0x2f0ea05` (5/279);
+  - arm 9 `EvmEscrow.token` key length `5 -> 4` at `0x2f0e7e1` (6/279);
+  - arm 9 `tokenToAvailableAfterMaintenance` key length `32 -> 31` at `0x2f0ecbe` (6/279);
+  - arm 9 `L1Map<u64, f64>` B-tree internal edge offset `0xc8 -> 0xc0` at `0x2ead0f5` (1/279);
+  - arm 13 `maxTradeSzs` key length `11 -> 10` at `0x2f13ed1` (5/279);
+  - arm 13 `availableToTrade` key length `16 -> 15` at `0x2f13efb` (5/279);
+  - shared `Leverage::Isolated` `rawUsd` key length `6 -> 5` at `0x2f06265` (11/279);
+  - arm 15 `vaultAddress` key length `12 -> 11` at `0x2ed7b86` (4/279);
+  - arm 15 `createTimeMillis` key length `16 -> 15` at `0x2ed7c4c` (4/279);
+  - arm 15 `VaultRelationship::Parent` `data` key length `4 -> 3` at `0x2ed8d7c` (2/279);
+  - arm 15 `childAddresses` key length `14 -> 13` at `0x2ed869d` (2/279);
+  - arm 19 `subAccounts` `null` literal `'n' -> 'x'` at `0x2ef6099` (1/279);
+  - arm 19 `subAccountUser` key length `14 -> 13` at `0x2f1364c` (3/279);
+  - arm 19 `clearinghouseState` key length `18 -> 17` at `0x2f136aa` (3/279);
+  - arm 20 `subAccounts2` `null` literal `'n' -> 'x'` at `0x2eface9` (1/279);
+  - arm 20 `dexToClearinghouseState` key length `23 -> 22` at `0x2f1382a` (4/279);
+  - arm 20 `abstraction` skip byte `0 -> 1` at `0x2f13853` (2/279);
+  - arm 20 `L1Map<String, ClearinghouseState>` B-tree internal edge offset `0x5f0 -> 0x5e8` at `0x2eaf5a8` (1/279);
+  - selector `userFees` niche fallback index `0x15 -> 0x14` at `0x2f00c47` (5/279);
+  - arm 21 `dailyUserVlm` key length `12 -> 11` at `0x2ed6fb8` (5/279);
+  - arm 21 `nextTrialAvailableTimestamp` key length `27 -> 26` at `0x2ed714c` (5/279);
+  - arm 21 `trial.perpCrossBaseRate` key length `17 -> 16` at `0x2ed6e34` (3/279);
+  - arm 21 `StakingLinkStatus` shared address key (`stakingUser`/`tradingUser`) length `11 -> 10` at `0x2ed750a` (4/279).
+  Sixteen separate scratch mutations in `src/info-api/src/response/{extended,vault_summaries}.rs`
+  (filtering `szi == 0.0` in `clearinghouse_state_wire_json`, swapping `marginSummary`/
+  `crossMarginSummary`, renaming `maxLeverage`, emitting `portfolioMarginEnabled:false`, emitting
+  empty `evmEscrows`, sorting `VecDeque` ring pairs in `write_u64_str_pairs`, omitting present empty
+  maps, omitting `rawUsd` in `ActiveLeverage::Isolated`, swapping `maxTradeSzs[0]/[1]`, omitting the
+  `data` wrapper or reversing `childAddresses` in `VaultRelationship::Parent`, emitting `[]` for
+  `sub_accounts_json(None)`, emitting `Default` abstraction or sorting `dexToClearinghouseState`
+  rings in `sub_accounts2_json`, omitting `trial:null`, and emitting `stakingUser` instead of
+  `tradingUser` for `StakingLinkStatus::StakingUser`) all failed `reply_bytes_115`; see
+  [offline.log](offline.log).
+- The previous 242-case run rejected 100 mutations. The twenty arm-3, arm-4, arm-5,
   arm-45 and arm-47 controls are:
   - arm 3/4 `universe` key length `8 -> 7` at `0x2f18957` (9/242, lines 216–222, 224 and 225);
   - arm 3/4 `marginTables` key length `12 -> 11` at `0x2f1898e` (7/242, lines 218–222, 224 and 225);
@@ -1261,19 +1461,16 @@ Controls:
 
 ## Results and limitations
 
-- All 242 reply bodies across 46 of 55 selector arms match the Rust test, including
-  the seven new `meta`, three new `allPerpMetas`, six new `spotMeta`, six new
-  `perpConciseAnnotations` and six new `tokenConciseAnnotations` cases. This comparison uses exact
-  bytes without masks.
-- Not covered: the other 9 arms (`1`, `2`, `8`, `9`, `13`, `15`, `19`, `20`, `21`), the request
+- All 279 reply bodies across 53 of 55 selector arms match the Rust test, including
+  the five new `clearinghouseState`, six new `spotClearinghouseState`, five new `activeAssetData`,
+  five new `vaultSummaries`, five new `subAccounts`, six new `subAccounts2` and five new `userFees`
+  cases. This comparison uses exact bytes without masks.
+- Not covered: the remaining 2 arms (`1` `webData2` and `2` `webData3`), the request
   handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
   the server's own choice of values (for example the empty margin-table description) is not tested
   here. Reply names are those of the selector packet and are inferred.
 - No gate change requested; `behavior` stays as recorded, `identity` false.
 
-Next question: arm 19 (subAccounts, writer `0x2f135d0`, which nests the clearinghouseState and
-spot writers), with the row layouts of `RE-012-i11361-sub-accounts` (merged in #12115); then arm 13
-(activeAssetData, which already runs) and the `O` (outcome deploy) action of validatorL1Votes, the dataful entry 5 of
-`0x64233c`, whose inner niche values up to `0x800000000000000c` select the outcome operations
-(the arm writes `O` and calls `0x2f10d70` at `0x2ee3588`); then the remaining arms whose payloads are Arc or
-nested maps.
+Next question: the final two selector arms `1` (`webData2`) and `2` (`webData3`), plus the `O`
+(outcome deploy) action of `validatorL1Votes` (dataful entry 5 of `0x64233c`, calling `0x2f10d70`
+at `0x2ee3588`).

@@ -94,7 +94,7 @@ class TestClassRemove(unittest.TestCase):
     def test_manifest(self):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             rows = [l.split() for l in f.read().splitlines() if l.strip()]
-        self.assertEqual(len(rows), 17)
+        self.assertEqual(len(rows), 18)
         for h, p in rows:
             full = os.path.normpath(os.path.join(PACKET, p))
             with open(full, "rb") as f:

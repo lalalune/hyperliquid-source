@@ -1,0 +1,55 @@
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+[exit 0]
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
++ bash research/work-items/RE-001-node115-rust-core-p02-drops/build.sh work/p02-a
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling cc v1.14.0
+   Compiling hl_core_p02_up v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-drops/crate/up)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl_core_p02 v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-drops/crate/bin)
+    Finished `release` profile [optimized] target(s) in 55.68s
+[exit 0]
++ bash research/work-items/RE-001-node115-rust-core-p02-drops/build.sh work/p02-b
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling hl_core_p02_up v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-drops/crate/up)
+   Compiling cc v1.14.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl_core_p02 v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-drops/crate/bin)
+    Finished `release` profile [optimized] target(s) in 1m 09s
+[exit 0]
++ python3 research/work-items/RE-001-node115-rust-core-p02-drops/census.py --packet research/work-items/RE-001-node115-rust-core-p02-drops --write work/p02-a/release/deps
+('foundation', 'rust-core') 2 166
+windows 2 bytes 166 {}
+[exit 0]
++ python3 research/work-items/RE-001-node115-rust-core-p02-drops/census.py --packet research/work-items/RE-001-node115-rust-core-p02-drops --verify --rebuild work/p02-b/release/deps
+verified 2 windows 166 bytes 128 raw-equal
+[exit 0]
++ sha256sum research/work-items/RE-001-node115-rust-core-p02-drops/bodies.bin research/work-items/RE-001-node115-rust-core-p02-drops/census.json
+f866ecbb52b08fe692aa4a4c595097ef866b048e95e10c7af04ee27f79827249  research/work-items/RE-001-node115-rust-core-p02-drops/bodies.bin
+9c9a69ca8c9c3370433b440b069293772f2d092b61d500f4e05ae157a695bed4  research/work-items/RE-001-node115-rust-core-p02-drops/census.json
+[exit 0]
++ census windows (start, bytes, raw-equal, operand classes)
+0x34abea0 83 64 {'function': 3, 'got-function': 1, 'plt-or-data': 1}
+0x4c325d0 83 64 {'function': 3, 'got-function': 1, 'plt-or-data': 1}
++ negative result: drop_in_place::<ArcRow<4,4>> / <ArcRow<6,4>> against 0x22fca20 / 0x2301050 (68 bytes)
+0000000000000000 00000000000000d3 t core::ptr::drop_in_place<hl_core_p02::ArcRow<4_usize,4_usize>>
+0000000000000000 00000000000000d3 T core::ptr::drop_in_place<hl_core_p02::ArcRow<4_usize,4_usize>>
+0000000000000000 00000000000000d3 t core::ptr::drop_in_place<hl_core_p02::ArcRow<6_usize,4_usize>>
+0000000000000000 00000000000000d3 T core::ptr::drop_in_place<hl_core_p02::ArcRow<6_usize,4_usize>>
+                 U core::ptr::drop_in_place<hl_core_p02::ArcRow<4_usize,4_usize>>
+                 U core::ptr::drop_in_place<hl_core_p02::ArcRow<6_usize,4_usize>>

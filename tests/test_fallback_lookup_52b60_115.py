@@ -10,6 +10,8 @@ the repository root:
 """
 
 import sys
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -302,6 +304,16 @@ def test_complex_spellings_refuse():
                                   "default_0xd08": 0j}, "q", 0, miss),
         lambda: fallback_lookup({"array_0xd10": ["x"],
                                   "default_0xd08": "d"}, 1 + 0j, 0,
+                                 lambda q, i: seen.append(q) or None),
+        lambda: fallback_lookup({"array_0xd10": ["x"],
+                                  "default_0xd08": "d"}, "q", 0,
+                                 lambda q, i: Decimal(0)),
+        lambda: fallback_lookup({"array_0xd10": [Fraction(1)],
+                                  "default_0xd08": "d"}, "q", 0, miss),
+        lambda: fallback_lookup({"array_0xd10": [None],
+                                  "default_0xd08": Decimal(0)}, "q", 0, miss),
+        lambda: fallback_lookup({"array_0xd10": ["x"],
+                                  "default_0xd08": "d"}, Fraction(1), 0,
                                  lambda q, i: seen.append(q) or None),
     ]:
         try:

@@ -1,0 +1,108 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "refused": [],
+ "records": [
+  {
+   "start": 24369296,
+   "end": 24369583,
+   "crate": "serde_core",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h03f602c4521d8dc7E",
+   "shard": "j1",
+   "operands": [
+    {
+     "offset": 67,
+     "destination": 24368480,
+     "role": "<&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::serialize_str"
+    },
+    {
+     "offset": 151,
+     "destination": 4719222,
+     "constant": "internal error: entered unreachable code"
+    },
+    {
+     "offset": 158,
+     "destination": 104917048,
+     "location": [
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+      641,
+      42
+     ]
+    },
+    {
+     "offset": 169,
+     "destination": 23596640,
+     "slot": 105772848,
+     "role": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+    },
+    {
+     "offset": 193,
+     "destination": 23989456,
+     "role": "alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle",
+     "label_role": "same"
+    },
+    {
+     "offset": 223,
+     "destination": 23989456,
+     "role": "alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle",
+     "label_role": "same"
+    },
+    {
+     "offset": 265,
+     "destination": 23989456,
+     "role": "alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle",
+     "label_role": "same"
+    }
+   ],
+   "function": "serde_core::ser::SerializeMap::serialize_entry",
+   "relocations": [
+    {
+     "offset": 67,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 151,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 158,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 169,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 193,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 223,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 265,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "source_offset": 0,
+   "source_body_sha256": "4143518a42fdaf6ca6c5a09e2a5983da53201fe111c2ecd8649052cb795b38ba",
+   "target_body_sha256": "d88ed3f3c7f53e729f3127d69af66f61d404fb0ac67ad2c5cdd7345ab33616ce",
+   "raw_equal_bytes": 259,
+   "relocation_bytes": 28
+  }
+ ]
+}

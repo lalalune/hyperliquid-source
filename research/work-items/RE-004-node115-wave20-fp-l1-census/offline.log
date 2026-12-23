@@ -1,0 +1,63 @@
+== 2026-12-22 offline rebuild from vendored crates
+The lockfile wanted registry indexmap 2.5.0, hashbrown 0.14.5 and equivalent 1.0.3 (not vendored), so --offline failed with: error: failed to download `hashbrown v0.14.5`.
+Vendored them under src/node115-assets/vendor (crates.io archives; sha256 equal to the lockfile checksums):
+indexmap-2.5.0.crate 68b900aa2f7301e21c36462b170ee99994de34dff39a4a6a528e80e7376d07e5
+hashbrown-0.14.5.crate e5274423e17b7c9fc20b6e7e208532f9b19825d82dfd615708b70edd83df41f1
+equivalent-1.0.3.crate 00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826
+The other registry crates are patched to the vendored copies b18 uses (cc 1.14.0 and find-msvc-tools 0.1.18 are build-script only).
+$ python3 research/work-items/RE-004-node115-wave20-fp-l1-census/census.py --verify --rebuild
+   Compiling hl_w20_fpl1_bin v0.0.0 (research/work-items/RE-004-node115-wave20-fp-l1-census/harness/bin)
+    Finished `release` profile [optimized] target(s) in 30.64s
+PASS: 16/16 complete-FDE windows relocation-qualified, 3991 B (3582/3991 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+
+== 2026-12-22 operand-content audit (4 assets windows)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-wave20-fp-l1-census/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-wave20-fp-l1-census $T/x86_64-unknown-linux-gnu/release/deps
+0x5acc8c0 312 node115-w20-fp-l1-assets-5acc8c0 ok _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h5d3627bcdf5472c7E 9
+0x294d730 380 node115-w20-fp-l1-orderbook-294d730 OPERAND MISMATCH _ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17h5572f4e57bedbc66E LOCATION file l1/src/notional.rs:(91, 1), #115 has l1/src/books.rs:(14, 16)
+0x543fb50 380 node115-w20-fp-l1-orderbook-543fb50 OPERAND MISMATCH _ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17hc68c5c4325fdba04E LOCATION file l1/src/notional.rs:(97, 1), #115 has l1/src/books.rs:(14, 16)
+0x5440250 380 node115-w20-fp-l1-orderbook-5440250 OPERAND MISMATCH _ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17h5572f4e57bedbc66E LOCATION file l1/src/notional.rs:(91, 1), #115 has l1/src/books.rs:(14, 16)
+0x29dfea0 94 node115-w20-fp-l1-assets-29dfea0 ok _ZN14hl_w20_fpl1_l13dex25total_user_ntl_t29dfea0_c28_$u7b$$u7b$closure$u7d$$u7d$17h30a229ac68b4cef6E 3
+0x3c49700 190 node115-w20-fp-l1-assets-3c49700 ok _ZN14hl_w20_fpl1_l124spot_token_name_t3c4970017hfeea29540bfee9e5E 7
+0x4482740 233 node115-w20-fp-l1-assets-4482740 ok _ZN14hl_w20_fpl1_l14xfer6Ledger20move_excess_t448274017ha9969bc3d39c831fE 8
+0x4482830 276 node115-w20-fp-l1-assets-4482830 ok _ZN14hl_w20_fpl1_l14xfer7LedgerB23release_excess_t448283017h52087efc943fc357E 9
+0x22e7590 138 node115-w20-fp-l1-orderbook-22e7590 OPERAND MISMATCH _ZN14hl_w20_fpl1_l123books_cursor_t22e7590_i17h0f92b5e4bb5c4635E LOCATION file l1/src/lib.rs:(133, 37), #115 has l1/src/books.rs:(19, 47)
+0x2c6ecb0 261 node115-w20-fp-l1-orderbook-2c6ecb0 OPERAND MISMATCH _ZN14hl_w20_fpl1_l13dex3ExA12ctx_t2c6ecb017hf7500520d34d40aaE LOCATION file l1/src/dex.rs:(71, 1), #115 has l1/src/books.rs:(14, 16)
+0x2c6edc0 261 node115-w20-fp-l1-orderbook-2c6edc0 OPERAND MISMATCH _ZN14hl_w20_fpl1_l13dex3ExB12ctx_t2c6edc017h37952eb98e93b482E LOCATION file l1/src/dex.rs:(72, 1), #115 has l1/src/books.rs:(14, 16)
+windows 11 checked 11 mismatches 6 of which panic-location file only 6
+$ python3 research/work-items/RE-004-node115-wave20-fp-l1-census/census.py --verify --rebuild
+   Compiling hl_w20_fpl1_bin v0.0.0 (research/work-items/RE-004-node115-wave20-fp-l1-census/harness/bin)
+    Finished `release` profile [optimized] target(s) in 36.50s
+PASS: 16/16 complete-FDE windows relocation-qualified, 3991 B (3582/3991 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+
+== 2026-12-22 operand-content audit (follow-up)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-wave20-fp-l1-census/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-wave20-fp-l1-census $T/x86_64-unknown-linux-gnu/release/deps
+0x5acc8c0 312 node115-w20-fp-l1-assets-5acc8c0 ok _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h5d3627bcdf5472c7E 9
+0x294d730 380 node115-w20-fp-l1-orderbook-294d730 OPERAND MISMATCH _ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17h5572f4e57bedbc66E LOCATION file l1/src/notional.rs:(91, 1), #115 has l1/src/books.rs:(14, 16)
+0x543fb50 380 node115-w20-fp-l1-orderbook-543fb50 OPERAND MISMATCH _ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17hc68c5c4325fdba04E LOCATION file l1/src/notional.rs:(97, 1), #115 has l1/src/books.rs:(14, 16)
+0x5440250 380 node115-w20-fp-l1-orderbook-5440250 OPERAND MISMATCH _ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17h5572f4e57bedbc66E LOCATION file l1/src/notional.rs:(91, 1), #115 has l1/src/books.rs:(14, 16)
+0x29dfea0 94 node115-w20-fp-l1-assets-29dfea0 ok _ZN14hl_w20_fpl1_l13dex25total_user_ntl_t29dfea0_c28_$u7b$$u7b$closure$u7d$$u7d$17h30a229ac68b4cef6E 3
+0x3c49700 190 node115-w20-fp-l1-assets-3c49700 ok _ZN14hl_w20_fpl1_l124spot_token_name_t3c4970017hfeea29540bfee9e5E 7
+0x4482740 233 node115-w20-fp-l1-assets-4482740 ok _ZN14hl_w20_fpl1_l14xfer6Ledger20move_excess_t448274017ha9969bc3d39c831fE 8
+0x4482830 276 node115-w20-fp-l1-assets-4482830 ok _ZN14hl_w20_fpl1_l14xfer7LedgerB23release_excess_t448283017h52087efc943fc357E 9
+0x22e7590 138 node115-w20-fp-l1-orderbook-22e7590 OPERAND MISMATCH _ZN14hl_w20_fpl1_l123books_cursor_t22e7590_i17h0f92b5e4bb5c4635E LOCATION file l1/src/lib.rs:(134, 37), #115 has l1/src/books.rs:(19, 47)
+0x2c6ecb0 261 node115-w20-fp-l1-orderbook-2c6ecb0 OPERAND MISMATCH _ZN14hl_w20_fpl1_l13dex3ExA12ctx_t2c6ecb017hf7500520d34d40aaE LOCATION file l1/src/dex.rs:(71, 1), #115 has l1/src/books.rs:(14, 16)
+0x2c6edc0 261 node115-w20-fp-l1-orderbook-2c6edc0 OPERAND MISMATCH _ZN14hl_w20_fpl1_l13dex3ExB12ctx_t2c6edc017h37952eb98e93b482E LOCATION file l1/src/dex.rs:(72, 1), #115 has l1/src/books.rs:(14, 16)
+windows 11 checked 11 mismatches 6 of which panic-location file only 6
+$ python3 research/work-items/RE-004-node115-wave20-fp-l1-census/census.py --verify --rebuild
+   Compiling hl_w20_fpl1_bin v0.0.0 (research/work-items/RE-004-node115-wave20-fp-l1-census/harness/bin)
+    Finished `release` profile [optimized] target(s) in 30.60s
+PASS: 16/16 complete-FDE windows relocation-qualified, 3991 B (3582/3991 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-node115-wave20-fp-l1-census
+RE-004-node115-wave20-fp-l1-census 0x294d730 MISSING l1/src/books.rs:14:16
+RE-004-node115-wave20-fp-l1-census 0x543fb50 MISSING l1/src/books.rs:14:16
+RE-004-node115-wave20-fp-l1-census 0x5440250 MISSING l1/src/books.rs:14:16
+RE-004-node115-wave20-fp-l1-census 0x22e7590 MISSING l1/src/books.rs:19:47
+RE-004-node115-wave20-fp-l1-census 0x2c6ecb0 MISSING l1/src/books.rs:14:16
+RE-004-node115-wave20-fp-l1-census 0x2c6ecb0 MISSING l1/src/dex_registry/clearinghouses.rs:11:29
+RE-004-node115-wave20-fp-l1-census 0x2c6edc0 MISSING l1/src/books.rs:14:16
+RE-004-node115-wave20-fp-l1-census 0x2c6edc0 MISSING l1/src/dex_registry/clearinghouses.rs:11:29
+RE-004-node115-wave20-fp-l1-census first-party locations 14 without harness code 8

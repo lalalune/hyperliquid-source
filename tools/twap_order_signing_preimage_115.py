@@ -47,9 +47,29 @@ class VerificationError(Exception):
 
 
 def require(condition: bool, message: str) -> None:
+    if type(condition) is not bool:
+        raise VerificationError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise VerificationError('requirement message must be exact str')
     if not condition:
         raise VerificationError(message)
 
+
+def _field(record, name):
+    # A str-subclass key hash/eq-matches the documented field name,
+    # so plain subscript would read the field from a key that is
+    # not the field name. Only an exact str key spells the field;
+    # a missing one keeps KeyError.
+    if not any(type(key) is str and key == name for key in record):
+        raise KeyError(name)
+    return record[name]
+
+
+def _check_store_key(record, name):
+    # A pre-existing respelled key would keep the store under that
+    # spelling (the exact-key store lands in the same slot).
+    if any(key == name and type(key) is not str for key in record):
+        raise ValueError("%s key is not an exact str" % name)
 
 def _exact_uint(row: dict, field: str, bits: int) -> int:
     """One vector field at its wire width.
@@ -60,7 +80,7 @@ def _exact_uint(row: dict, field: str, bits: int) -> int:
     malformed vector. Only an exact int inside the field width
     spells the signed quantity, asset, nonce or expiry.
     """
-    value = row[field]
+    value = _field(row, field)
     require(type(value) is int and 0 <= value < 1 << bits,
             f"{row.get('name')}: {field} must be an exact u{bits}")
     return value
@@ -70,14 +90,21 @@ def _exact_flag(row: dict, field: str) -> int:
     """One b/r/t flag: the vectors spell them as JSON booleans, so
     int() coercion of 1, 1.9 or "1" must not silently sign a flag
     the vector never stated."""
-    value = row[field]
+    value = _field(row, field)
     require(type(value) is bool,
             f"{row.get('name')}: {field} must be an exact bool")
     return int(value)
 
 
+def _exact_selector(row: dict) -> int:
+    """The selector lands in rdx, one native qword: a bool/float/str
+    spelling, a negative, or a value past 2**64-1 is not that qword
+    and must refuse before the emulator, like every other field."""
+    return _exact_uint(row, "selector", 64)
+
+
 def _exact_expiry(row: dict):
-    expiry = row["expiry"]
+    expiry = _field(row, "expiry")
     if expiry is None:
         return None
     return _exact_uint(row, "expiry", 64)
@@ -87,7 +114,7 @@ def _exact_vault(row: dict):
     """The vault address is 20 raw bytes spelled as 40 hex chars:
     bytes.fromhex alone also accepts embedded spaces, so a spaced
     spelling would sign an address the vector never wrote."""
-    address = row["vaultAddress"]
+    address = _field(row, "vaultAddress")
     if address is None:
         return None
     require(type(address) is str and len(address) == 40
@@ -132,6 +159,7 @@ def expected_suffix(row: dict) -> bytes:
 
 def run_case(rig: emu.Rig, row: dict) -> dict:
     action, suffix = encode_input(row)
+    selector = _exact_selector(row)
     machine, memory = rig.m, rig.m.memory
     rig.reset()
     memory.put_bytes(emu.ACT, action)
@@ -152,7 +180,7 @@ def run_case(rig: emu.Rig, row: dict) -> dict:
         machine.run(0x36AA9A0, {
             emu.RDI: emu.OUT,
             emu.RSI: emu.ACT,
-            emu.RDX: row["selector"],
+            emu.RDX: selector,
             emu.RCX: suffix_ptr,
         })
     finally:

@@ -352,5 +352,17 @@ class DeletedFieldControls(unittest.TestCase):
             image.section_of(0)
         self.assertEqual(self._image().read(4, 4), b"4567")
 
+
+class Surrogate2315Test(unittest.TestCase):
+    def test_refuses_surrogate_text_2315(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the text itself.
+        import re015_signed_action_rmp_115 as _mod2315
+        with self.assertRaises(ValueError):
+            _mod2315.fail('\ud800')
+        with self.assertRaises(_mod2315.ToolError):
+            _mod2315.fail('checked fact')
+
 if __name__ == "__main__":
     unittest.main()

@@ -261,6 +261,10 @@ def require(condition, message):
         raise ValueError('requirement condition must be exact bool')
     if type(message) is not str:
         raise ValueError('requirement message must be exact str')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('requirement message must be UTF-8 text') from None
     if not condition:
         raise ValueError(message)
 
@@ -280,6 +284,8 @@ def read(data, va, n):
 
 
 def raw_section_headers(data):
+    if type(data) is not bytes:
+        raise ValueError('raw_section_headers requires exact bytes data')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize, count = struct.unpack_from('<HH', data, 58)
     rows = []

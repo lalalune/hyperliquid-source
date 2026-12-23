@@ -1,0 +1,40 @@
+offline log: commands and outputs for research/work-items/RE-001-node115-foundation-p07-json-second-band-b (node #115 a6e2897c...5301). No captured code was run. $TMPDIR is a private scratch directory.
+== bash research/work-items/RE-001-node115-foundation-p07-json-second-band-b/build.sh $TMPDIR/pc   (rustc 1.95.0, feature second, -C save-temps)
+    Finished `release` profile [optimized] target(s) in 1m 31s
+== RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked --features second --manifest-path research/work-items/RE-001-node115-vendored-p05-json-access/harness/Cargo.toml --target-dir $TMPDIR/pv   (labels only)
+    Finished `release` profile [optimized] target(s) in 1m 13s
+== scope: first census found 10; 0x3fea760 and 0x409edc0 were registered meanwhile by dex-registry-p05-second-rematch.json (overlaps.py after rebase), so they were dropped from scope.tsv and plan.json
+== python3 -B research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.py --write $TMPDIR/pc/release/deps
+('foundation', 'vendored-crates') 8 35676
+windows 8 bytes 35676 {'already registered': 12330}
+== python3 -B research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.py --names $TMPDIR/pv/release/deps
+named 8 of 8
+== python3 -B research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.py --attribute
+0x3fe4f20 ['VoteTrackerInner<ColdHardQuorumPolicy, u64, (), Validator, NoVoter, ()>', 'VoteTrackerInner<ColdHardQuorumPolicy, u64, (), Validator, NoVoter, Signature>'] owner ('RawSignatureTracker', 'l1-shared', 'proved') -> foundation vendored-crates
+0x3fe72a0 ['MultiSigTracker'] owner ('MultiSigTracker', 'l1-shared', 'proved') -> l1-shared None
+0x4008df0 ['UniqueKeyState<(), CValidator, CValidator, ()>', 'UniqueKeyState<(), Validator, NoVoter, ()>', 'UniqueKeyState<(), Validator, NoVoter, Signature>'] owner ('UniqueKeyState', 'foundation', 'proved') -> foundation None
+0x402b240 ['UniqueKeyState<(), CValidator, CValidator, ()>', 'UniqueKeyState<(), Validator, NoVoter, ()>', 'UniqueKeyState<(), Validator, NoVoter, Signature>'] owner ('UniqueKeyState', 'foundation', 'proved') -> foundation None
+0x4032e70 ['SettledOutcomeHistory'] owner ('SettledOutcomeHistory', 'exchange', 'proved') -> exchange None
+0x40da1f0 ['UniqueKeyState<(), CValidator, CValidator, ()>', 'UniqueKeyState<(), Validator, NoVoter, ()>', 'UniqueKeyState<(), Validator, NoVoter, Signature>'] owner ('UniqueKeyState', 'foundation', 'proved') -> foundation None
+0x41077e0 ['ReferenceOracleConfigs'] owner ('ReferenceOracleConfigs', 'risk', 'lead') -> risk None
+0x411e5d0 ['ValueState<Validator, NoVoter, ()>'] owner ('ValueState', 'foundation', 'lead') -> foundation None
+== python3 -B research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.py --register
+registered research/byte-windows/foundation-p07-json-second-band-b.json 8 windows
+== python3 -B research/work-items/RE-001-node115-foundation-p07-json-second-band-b/census.py --verify --rebuild $TMPDIR/pc/release/deps
+verified 8 windows 35676 bytes 32850 raw-equal
+== unwind and code check per window: python3 tools/unwind_compare_115.py OBJ SYMHASH START (OBJ = the cgu.00 post-ThinLTO object of $TMPDIR/pc)
+0x3fe4f20 h0ed66662a0c87f78E code outside relocation fields True result equal 
+0x3fe72a0 hb8733ee71ab3c5f0E code outside relocation fields True result equal 
+0x4008df0 hff4d800a1beb48efE code outside relocation fields True result equal 
+0x402b240 hff4d800a1beb48efE code outside relocation fields True result equal 
+0x4032e70 hd7c9b8cd33303646E code outside relocation fields True result equal 
+0x40da1f0 hff4d800a1beb48efE code outside relocation fields True result equal 
+0x41077e0 h0be08d19e1959032E code outside relocation fields True result equal 
+0x411e5d0 hefbf7fb7d10675bfE code outside relocation fields True result equal 
+== negative: equal length and mnemonics but NOT equal outside relocations in this build (not registered)
+0x40b3d90 code outside relocation fields False
+0x40de060 code outside relocation fields False
+== overlaps.py (prints nothing when no node115 windows overlap)
+== python3 tools/run_tests.py --only tests/test_foundation_p07_json_second_band_b_115.py
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

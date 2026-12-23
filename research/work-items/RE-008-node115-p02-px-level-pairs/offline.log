@@ -1,0 +1,36 @@
+$ (cd research/work-items/RE-008-node115-p02-px-level-pairs/harness && RUSTFLAGS='-C link-arg=-Wl,--unresolved-symbols=ignore-all -C save-temps -C symbol-mangling-version=v0' CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/pl cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu)
+    Finished `release` profile [optimized] target(s) in 0.02s
+$ python3 research/work-items/RE-008-node115-p02-px-level-pairs/census.py --write $TMPDIR/pl/x86_64-unknown-linux-gnu/release/deps
+('foundation', 'vendored-crates') 12 20994
+windows 12 bytes 20994 {}
+$ python3 research/work-items/RE-008-node115-p02-px-level-pairs/census.py --verify --rebuild $TMPDIR/pl/x86_64-unknown-linux-gnu/release/deps
+verified 12 windows 20994 bytes 19722 raw-equal
+
+sizes in decimal of the (Px, Level<M>) TupleVisitor visit_seq over SeqDeserializer<bytes> and of any_inner::<TupleVisitor<Px, Level<M>>>; #115: visit_seq 551 (six), any_inner 2948 (six)
+packet build:
+2948    <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as Deserialize>::deserialize::TupleVisitor<Px, book::Level<book::PerpMarket>>>
+2948    <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as Deserialize>::deserialize::TupleVisitor<spot_qty::Px, book::Level<book::SpotMarket>>>
+551    <<(_, _) as Deserialize>::deserialize::TupleVisitor<Px, book::Level<book::PerpMarket>> as Visitor>::visit_seq::<value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::It
+551    <<(_, _) as Deserialize>::deserialize::TupleVisitor<spot_qty::Px, book::Level<book::SpotMarket>> as Visitor>::visit_seq::<value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice
+717    rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <(_, _) as Deserialize>::deserialize::TupleVisitor<Px, book::Level<book::PerpMarket>>>
+717    rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <(_, _) as Deserialize>::deserialize::TupleVisitor<spot_qty::Px, book::Level<book::SpotMarket>>>
+
+control 1: the RE-001-node115-foundation-l1-map-serde-visitors harness unchanged (Px read by a hand-written NonZeroU64 visitor)
+$ (cd research/work-items/RE-001-node115-foundation-l1-map-serde-visitors/harness && RUSTFLAGS='-C link-arg=-Wl,--unresolved-symbols=ignore-all -C save-temps -C symbol-mangling-version=v0' CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/pc1 cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu)
+    Finished `release` profile [optimized] target(s) in 1m 35s
+2778    <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as Deserialize>::deserialize::TupleVisitor<Px, book::Level<book::PerpMarket>>>
+2778    <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as Deserialize>::deserialize::TupleVisitor<spot_qty::Px, book::Level<book::SpotMarket>>>
+432    <<(_, _) as Deserialize>::deserialize::TupleVisitor<Px, book::Level<book::PerpMarket>> as Visitor>::visit_seq::<value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::It
+432    <<(_, _) as Deserialize>::deserialize::TupleVisitor<spot_qty::Px, book::Level<book::SpotMarket>> as Visitor>::visit_seq::<value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice
+717    rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <(_, _) as Deserialize>::deserialize::TupleVisitor<Px, book::Level<book::PerpMarket>>>
+717    rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <(_, _) as Deserialize>::deserialize::TupleVisitor<spot_qty::Px, book::Level<book::SpotMarket>>>
+
+control 2: the packet harness with std::num::NonZeroU64 instead of NonZeroI64 inside the transparent PxPriv (copy built outside the repository; vendor paths made absolute)
+2
+    Finished `release` profile [optimized] target(s) in 1m 37s
+2948    <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as Deserialize>::deserialize::TupleVisitor<Px, book::Level<book::PerpMarket>>>
+2948    <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as Deserialize>::deserialize::TupleVisitor<spot_qty::Px, book::Level<book::SpotMarket>>>
+555    <<(_, _) as Deserialize>::deserialize::TupleVisitor<Px, book::Level<book::PerpMarket>> as Visitor>::visit_seq::<value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::It
+555    <<(_, _) as Deserialize>::deserialize::TupleVisitor<spot_qty::Px, book::Level<book::SpotMarket>> as Visitor>::visit_seq::<value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice
+717    rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <(_, _) as Deserialize>::deserialize::TupleVisitor<Px, book::Level<book::PerpMarket>>>
+717    rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <(_, _) as Deserialize>::deserialize::TupleVisitor<spot_qty::Px, book::Level<book::SpotMarket>>>

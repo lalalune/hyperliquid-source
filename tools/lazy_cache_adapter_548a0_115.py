@@ -17,6 +17,9 @@ allocation at 0x61bcda6. Notifier failure jumps straight to 0x61bcdb5
 and keeps the published record. Both paths release and resume.
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 RECORD_SIZE = 0x30
 KEY_SIZE = 25
 MASK64 = (1 << 64) - 1
@@ -46,6 +49,16 @@ def _field(obj, name):
 def _is_null_pointer(value):
     """A pointer qword is null as None, 0, or 2**64 wrapping to 0;
     opaque non-integer tokens stay live."""
+    # A bool/int-subclass or float/complex/Decimal/Fraction
+    # spelling is not an opaque token: False, 0.0 and Decimal(0)
+    # hash/compare as the null qword (True/1.0 as qword 1) yet
+    # read as a live cached record, so the cached arm reported
+    # status 11 for a slot holding no record and never built,
+    # installed or notified one. Refuse them like the sibling
+    # lazy-init models, before either arm writes anything.
+    if isinstance(value, (int, float, complex, Decimal, Fraction)) \
+            and type(value) is not int:
+        raise ValueError("record is not a pointer value")
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 

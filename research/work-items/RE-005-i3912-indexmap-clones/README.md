@@ -30,7 +30,7 @@ In #115 `Vec::truncate` and the element loops are inlined into `clone_into`, whi
 instances with that of the indexmap `Bucket` instances and keeps `indexmap::map::core` apart. Which merge happens depends
 on the codegen-units count of `family_c` and on the crate hashes, which depend on the checkout path. Every build below
 therefore runs through the fixed path `/tmp/node115-re005-i3912-indexmap-clones` (a symlink to the checkout), as
-RE-002-i3929-p12-vote-action-pretty-json does. Three counts are used: 6, 9 and 3. Each window records the build that
+RE-002-i3929-p12-vote-action-pretty-json does. Four counts are used: 6, 9, 3 and 7. Each window records the build that
 produced it (`build` in `census.json`); a window found by an earlier build is not taken again.
 Inference, not proven: #115 built this code in a crate whose codegen-unit merge put these instances together in the
 same way; the counts used here are a means to reproduce that merge, not a claim about the original build settings.
@@ -43,10 +43,10 @@ same way; the counts used here are a means to reproduce that merge, not a claim 
 | exchange | first party: derived `OutcomeSpec::clone` (four copies) and `Template::clone` (two copies) | 6 | 4,014 |
 | foundation | rust-alloc: `clone_into`, `VecDeque` clone, BTreeMap `clone_subtree`, `Vec` extend | 21 | 21,841 |
 | foundation | rust-core: `Cloned` iterator methods | 7 | 4,494 |
-| foundation | vendored-crates: indexmap `Bucket::clone`, `IndexMapCore::clone` | 6 | 2,874 |
-| total | | 43 | 34,752 |
+| foundation | vendored-crates: indexmap `Bucket::clone`, `IndexMapCore::clone` | 9 | 4,733 |
+| total | | 46 | 36,611 |
 
-32,266 bytes are raw-equal; the rest are relocation fields, masked. 33 distinct compiled bodies. All 38 extents were
+32,266 bytes are raw-equal; the rest are relocation fields, masked. 33 distinct compiled bodies (first version; with the cgu7 follow-up below: 46 windows, 36,611 B, 33,973 raw-equal, 36 bodies). All 38 extents were
 unregistered when this packet was written. 14 windows (9,670 B) are on the action-wire part 5 list; the others are the
 same clone code on other lists. The dependency windows are not first-party credit.
 
@@ -59,6 +59,19 @@ exchange), so `plan.json` lists them and `clones.py --write <objdir> --build cgu
 extents were unregistered; the operand checks pass and the cgu6 rebuild reproduces their bodies (offline.log). Not taken:
 `PerpUserState::clone` (0x2cd7450, 0x44e8ae0, 0x5659c30, 0x5b56360), whose type has no reviewed owner yet. None of the 5
 is on the part 5 list; they sit on the storage and abci part lists and belong to the components named above.
+
+### Follow-up: build cgu7, three IndexMapCore clones with clone_into inlined (2026-12-23)
+
+A fourth build, family_c at 7 codegen units, compiles `IndexMapCore<K, V>::clone` with the `clone_into` loop
+inlined for three maps that the other builds left with an out-of-line `clone_into`: `Question` to `QuestionSpec`
+(0x3ec45a0, 573 B), `User` to `String` (0x3ec4a00, 783 B) and `Outcome` to `OutcomeSpec` (0x3ec4d10, 503 B).
+All three have the same single caller, 0x3bf6950 (10,761 B, not compared), and sit on the action-wire part 3 list;
+they are indexmap generics, so dependency vendored-crates, not first-party credit. `clones.py --write <scratch> --build cgu7`
+added exactly these 3 windows (1,859 B, all unregistered before); the operand checks pass, `--verify --rebuild`
+reproduces them and the overlap check exits 0 (`offline.log`, last section). In a scratch sweep of the family_c count
+(1, 2, 4, 5, 7, 8, 12, 16) only 7 and 8 inline the loop for these maps (unlogged scratch observation). The
+`QuestionSpec::clone` the first build also produces equals 0x3ed6a50, which main already holds as
+`node115-upper-twin-3ed6a50` under component risk; it is left there (not re-registered here).
 
 ## Checks
 
@@ -78,7 +91,7 @@ On the part 5 list: `0x5b518c0`, `0x5b51ac0`, `0x5b51ee0`, `0x5b528b0`, `0x5b53c
 P=research/work-items/RE-005-i3912-indexmap-clones
 F=/tmp/node115-re005-i3912-indexmap-clones; ln -s "$PWD" $F
 export CARGO_TARGET_DIR=$PWD/work/target-imclone RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0"
-for n in 6 9 3; do
+for n in 6 9 3 7; do
   rm -f $CARGO_TARGET_DIR/release/deps/*_bin-*.rcgu.o* $CARGO_TARGET_DIR/release/deps/*family_c*
   (cd $F/$P/harness && cargo +1.95.0 build --release --offline --locked --config profile.release.package.family_c.codegen-units=$n) || true
   python3 $P/clones.py --verify --rebuild $CARGO_TARGET_DIR/release/deps --build cgu$n

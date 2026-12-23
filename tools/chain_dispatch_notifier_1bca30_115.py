@@ -59,6 +59,12 @@ Caller (FDE 0x61bcde0..0x61bcee4, sole call site 0x61bcebd):
   exactly once and afterwards calls 0x60d52f0 on (rsi + 0x20).
 """
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 MAX_STRING = 0x3FFFFFFFFFFFFFFF
 EXPECTED_SLOT = 0x5D4D490
 TAG_GLOBAL = 0x6508800
@@ -71,6 +77,7 @@ class LengthError_(ValueError):
 
 
 def _qword(value, name):
+    _require_fields('MASK64')
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value & MASK64
@@ -82,6 +89,7 @@ def append_checked(size, add):
     # size/add are size_t qwords: read at native width so a negative
     # spelling wraps huge and trips the guard instead of returning a
     # negative size; bool/float/subclass spellings refuse outright.
+    _require_fields('LengthError_', 'MAX_STRING', '_qword')
     size = _qword(size, "append size")
     add = _qword(add, "append length")
     if add > MAX_STRING - size:
@@ -133,6 +141,7 @@ def _bytes_like(value, name):
 def build_message(tag):
     """0x61bca30 message phase: varint(len(tag)) || tag ||
     LE32(8) || LE32(1), with a length guard before each append."""
+    _require_fields('_bytes_like', 'append_checked', 'uleb128_encode')
     tag = _bytes_like(tag, "tag")
     size = 0
     parts = []
@@ -154,6 +163,7 @@ def build_frame(value, flag, message):
     """0x61b1260: raw 8 bytes of value || one flag byte ||
     LE32(len(message)) || message, with a length guard before
     each append."""
+    _require_fields('_bytes_like', '_qword', 'append_checked')
     message = _bytes_like(message, "message")
     value = _qword(value, "frame value")
     if type(flag) is not int:
@@ -183,6 +193,7 @@ def _select(slots, expected, comparisons):
     # __getitem__/__len__ (selecting a link its stored slots never
     # held); the exact containers and the pinned lazy indexable
     # (a plain object with __len__/__getitem__) stay accepted.
+    _require_fields('_qword')
     if isinstance(slots, (str, bytes, bytearray, memoryview, dict, set, frozenset)) \
             or (isinstance(slots, (list, tuple))
                 and type(slots) is not list
@@ -204,11 +215,13 @@ def _select(slots, expected, comparisons):
 
 def walk_chain(slots, expected=EXPECTED_SLOT):
     """0x61bca30 compares up to four slots starting at the head."""
+    _require_fields('_select')
     return _select(slots, expected, 4)[0]
 
 
 def walk_expected(slots, expected=EXPECTED_SLOT):
     """0x5d4d490 compares up to eight slots starting after the head."""
+    _require_fields('_select')
     return _select(slots, expected, 8)[0]
 
 
@@ -218,6 +231,7 @@ def dispatch(chain_slots, tag, value, owner, target, flag=1,
     link, build the message, frame the handler's return value, and
     record the delivery.  The slot-0x98 handler itself is virtual,
     so its return value is supplied as `value`."""
+    _require_fields('_select', 'build_frame', 'build_message')
     trace = []
     selected, slot = _select(chain_slots, expected, 4)
     trace.append(("select", selected, slot))
@@ -238,6 +252,7 @@ def caller_once(slot_present, chain_slots, tag, value, owner, target):
     with the slot present it writes the header and skips the
     notify; with the slot null it builds the subobject and then
     runs the dispatch above."""
+    _require_fields('dispatch')
     if type(slot_present) is not bool:
         raise ValueError("slot_present must be an exact bool")
     if slot_present:

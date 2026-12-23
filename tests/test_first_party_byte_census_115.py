@@ -241,10 +241,40 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
             self.assertEqual(row['evidence'], f'research/work-items/{evidence}')
             record = json.loads((ROOT / row['evidence']).read_bytes())
             self.assertEqual(row['non_relocation_difference_offsets'], residual(record))
+        # The action and pair-set packets retain equal-length negative
+        # comparisons. Check their full residuals independently of the risk
+        # candidates above. An unlisted failure still fails the census.
+        other_partials = {
+            # The asset price lookup differs at the equivalent unsigned
+            # comparisons > 9999 and >= 10000 (offsets 103 and 107).
+            0x366c160: ('assets', 571, 508, 64, 2,
+                        '93e3254b7aa42d9dc1c6bd2b68e52fe402dc996abd38dcdf58c517d648ac34ee'),
+            # The foundation wait-spec probe has a different order for
+            # four stores. Keep all fourteen byte differences visible.
+            0x154a8a0: ('foundation', 343, 283, 48, 14,
+                        '94c03b7f99285c6363c987bc6beab81395205da5dfd12b5b3081048366bba7d2'),
+            0x46d4190: ('action-wire', 2667, 1534, 0, 1133,
+                        '1a99a7fdf50b278b67a8cbf4139a662d142c2ecf09044bc7f7a0df7a9158eb54'),
+            0x2bf2a60: ('dex-registry', 525, 434, 32, 59,
+                        'eb98ca0b70cba0b2d2c9a0e6ea459701bc8b2cc76d0d609b8ae45c1387d19a1d'),
+            0x54cf1b0: ('dex-registry', 525, 436, 32, 59,
+                        'eb98ca0b70cba0b2d2c9a0e6ea459701bc8b2cc76d0d609b8ae45c1387d19a1d'),
+            0x2c76380: ('action-dispatch', 860, 784, 40, 38,
+                        'd634189081e2eadbab522a16b09ae04214cac43c5e8780143a067ea72fbe3b2c'),
+        }
+        for address, (component, size, raw, fields, count, digest) in other_partials.items():
+            row, = [r for r in fp_rows if r['start'] == address]
+            self.assertEqual((row['component'], row['bytes']), (component, size))
+            if row['relocation_qualified']:
+                continue
+            residual = row['non_relocation_difference_offsets']
+            self.assertEqual((row['raw_equal_bytes'], row['relocation_bytes'], len(residual)),
+                             (raw, fields, count))
+            self.assertEqual(byte_progress.digest(json.dumps(residual).encode()), digest)
         self.assertTrue(all(r['relocation_qualified'] for r in fp_rows
                             if r is not greeting and r['start'] not in ip_failures
                             and r['start'] not in near_misses and r['start'] not in risk_candidates
-                            and r['start'] not in later_partials))
+                            and r['start'] not in later_partials and r['start'] not in other_partials))
         self.assertEqual((greeting['component'], greeting['end']), ('transport', 0x2ce172e))
         self.assertEqual(greeting['target_body_sha256'],
                          'a155458d93d8ec171c7d59ac155a452c50d29827c423acaf0233fd5c26c75bfb')
