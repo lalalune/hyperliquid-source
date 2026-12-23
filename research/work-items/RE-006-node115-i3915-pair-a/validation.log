@@ -1,0 +1,27 @@
++ git rev-parse HEAD
+95f2a97a7eb4d7f7f2ed0d966e6ad16a3bcc0d88
++ uname -sm
+Linux x86_64
++ python3 --version
+Python 3.14.10
++ python3 -B -c 'import capstone; print(capstone.__version__)'
+5.0.7
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ python3 -B research/work-items/RE-006-node115-i3915-pair-a/verify.py
+RE-006-node115-i3915-pair-a a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS two builds daa744f05c6db06ee3b62946eb251b1c9aac6b38877ca29563e8721f0c79ed9c three caller tests, unique risk match 0x4488820
+GOT {'check_cross': '0x64e5a90', 'memcmp': '0x64dfb50'} {'wrong_cutoffs': [9999, 10001], 'check_cross_plus_8': [252, 473, 477], 'memcmp_plus_8': [318, 473, 477], 'one_bit_rejected': 554}
+1 unmatched FDE 554 bytes, raw 546 placed 552 diff [473, 477]
++ sha256sum research/work-items/RE-006-node115-i3915-pair-a/records.json
+49ef4658887a185e5bbf8d60f57dd2cb3a8a420e5accd12f0924be6e29044024  research/work-items/RE-006-node115-i3915-pair-a/records.json
+git show c6a201f3d92 vs 95f2a97a7eb fp-orderbook.json 0x5aed4a0 same complete registry row
+git show c6a201f3d92 vs 95f2a97a7eb fp-risk.json 0x4488820 same complete registry row

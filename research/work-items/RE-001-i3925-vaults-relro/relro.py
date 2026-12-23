@@ -208,17 +208,24 @@ def verify():
     require(doc['target_sha256'] == scan.SHA256, 'target')
     data = (ROOT / SOURCE).read_bytes()
     index = json.loads((ROOT / INDEX).read_bytes())
-    rows = {}
+    rows, others = {}, set()
     for path in index['shards']:
-        if path.endswith('-vaults-relro.json'):
-            for w in bp.load_registry(ROOT, path)['data_windows']:
+        for w in bp.load_registry(ROOT, path)['data_windows']:
+            if path.endswith('-vaults-relro.json'):
                 rows[w['id']] = w
-    require(len(rows) == len(doc['sections']), 'rows')
+            else:
+                others.add((w['address'], w['size']))
+    require(set(rows) <= {PREFIX + format(int(r['va'], 16), 'x') for r in doc['sections']}, 'rows')
     off = 0
     for r in doc['sections']:
         a, n = int(r['va'], 16), r['size']
-        row = rows[PREFIX + format(a, 'x')]
-        require(data[off:off + n] == node.read(a, n) and row['address'] == a and row['size'] == n, r['va'])
+        row = rows.get(PREFIX + format(a, 'x'))
+        require(data[off:off + n] == node.read(a, n), r['va'])
+        if row is None:  # another packet registered the same extent first
+            require((a, n) in others, 'unregistered ' + r['va'])
+        else:
+            require(row['address'] == a and row['size'] == n, r['va'])
+            require(row['component'] == r['component'] and row.get('dependency') == r['dependency'], 'owner ' + r['va'])
         require({x - a for x in rel if a <= x < a + n} == {s['offset'] for s in r['slots']}, 'slots ' + r['va'])
         for s in r['slots']:
             require(rel[a + s['offset']][0] == 8 and rel[a + s['offset']][2] == s['addend'], 'addend ' + r['va'])
@@ -229,10 +236,9 @@ def verify():
         require(node.read(ins, len(raw)) == raw, 'instruction ' + r['instruction'])
         disp = struct.unpack_from('<i', raw, len(raw) - 4)[0]
         require(ins + len(raw) + disp == a + r['symbol_offset'] + r['addend'] + 4, 'pc32 ' + r['va'])
-        require(row['component'] == r['component'] and row.get('dependency') == r['dependency'], 'owner ' + r['va'])
         off += n
     require(off == len(data), 'length')
-    return len(rows), off
+    return len(doc['sections']), off
 
 
 if __name__ == '__main__':

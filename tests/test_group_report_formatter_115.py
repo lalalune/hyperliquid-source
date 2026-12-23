@@ -346,6 +346,46 @@ def test_metaclass_eq_lie_cannot_alias_exact_shapes():
             "base level 0 level multiplier 2.00 max bytes base 7 ")
 
 
+def test_snprintf_1000_byte_cap_and_group_loop_break():
+    # The binary uses a 1000-byte (0x3e8) NUL-terminated buffer (999 visible
+    # bytes). At 0x5f6c3d5..0x5f6c3d8 (cmp %r15d,%eax; jge 5f6c3e6), a group
+    # "%d " line with len >= 1000 - ebp breaks out without advancing ebp;
+    # ebp -= 1 then drops the prior trailing space and "] max score %.2f"
+    # is truncated into the remaining 1000 - ebp bytes.
+    groups200 = [(0, 10000 * 8)] * 200  # each renders as "10000 " (6 bytes)
+    out = format_group_report(_obj(count=200, max_score=1.5), groups200)
+    # 6 ("files[") + 165 * 6 = 996; 166th group has len 6 >= rem 4 -> break,
+    # ebp -= 1 -> 995, "] max score 1.50" writes 4 chars (rem 5 - 1) = "] ma".
+    assert len(out) == 999
+    assert out == "files[" + "10000 " * 164 + "10000] ma"
+
+    # Compaction suffix truncated cleanly at 999 bytes when edi < 1000:
+    # 6 + 161 * 6 = 972 -> strip -> 971; "] max score 1.50" (16) -> edi = 987;
+    # rem = 13 -> 12 bytes of " (5 files need compaction)" = " (5 files ne".
+    groups161 = [(0, 10000 * 8)] * 161
+    out2 = format_group_report(_obj(count=161, max_score=1.5, b38=5), groups161)
+    assert len(out2) == 999
+    assert out2 == "files[" + "10000 " * 160 + "10000] max score 1.50 (5 files ne"
+
+    # Exact boundary: ebp (971 after strip) + score_len (29) == 1000 ->
+    # remaining size 0 is a legal no-write __snprintf_chk(buf + 1000, 0, ...)
+    # call, leaving the 999-byte truncated buffer intact instead of raising.
+    exact_out = format_group_report(
+        _obj(count=161, max_score=12345678901234.5, b38=5), groups161
+    )
+    assert len(exact_out) == 999
+    assert exact_out == "files[" + "10000 " * 160 + "10000] max score 12345678901234.5"
+
+    # When need != 0 and ebp + len(max_score_line) > 1000, the native
+    # sub %rdi,%rbx at 0x5f6c474 underflows size_t -> refused with ValueError.
+    try:
+        format_group_report(_obj(count=200, max_score=1.5, b38=5), groups200)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError on compaction buffer underflow")
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:

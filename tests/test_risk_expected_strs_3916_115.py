@@ -43,9 +43,14 @@ class RiskExpectedStrs115(unittest.TestCase):
     def test_data_windows(self):
         components = json.loads((ROOT / "research/components.json").read_text())["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
+        # Another packet may have registered the same extent first; every record is still compared exactly once.
+        wanted = {int(r["address"], 16) for r in json.loads((PACKET / "records.json").read_text())["records"]}
+        covering = [r for r in coverage["data_windows"] if r["start"] in wanted]
+        self.assertEqual((len(wanted), len(covering)), (30, 30))
+        self.assertEqual(sum(r["bytes"] for r in covering), 480)
+        self.assertTrue(all(r["raw_equal"] for r in covering))
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-risk-expected-str-")]
-        self.assertEqual(len(mine), 30)
-        self.assertEqual(sum(r["bytes"] for r in mine), 480)
+        self.assertLessEqual({r["start"] for r in mine}, wanted)
         self.assertTrue(all(r["raw_equal"] and r["relocation_bytes"] == 8 and r["component"] == "risk"
                             and not r.get("dependency") and r["section"] == ".data.rel.ro" for r in mine))
 

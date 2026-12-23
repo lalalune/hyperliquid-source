@@ -33,10 +33,16 @@ class EvmRpcHarnessData115Test(unittest.TestCase):
         for path in SHARDS:
             self.assertIn(path, index["shards"])
             windows += json.loads((ROOT / path).read_text())["data_windows"]
-        self.assertEqual(len(windows), len(records))
         by = dict((w["address"], w) for w in windows)
+        self.assertEqual(len(by), len(windows))
+        self.assertLessEqual(set(by), {int(r["va"], 16) for r in records})
+        others = [(w["address"], w["size"]) for path in index["shards"] if path not in SHARDS
+                  for w in json.loads((ROOT / path).read_text()).get("data_windows", [])]
         for i, r in enumerate(records):
-            w = by[int(r["va"], 16)]
+            w = by.get(int(r["va"], 16))
+            if w is None:  # another packet registered the same extent first
+                self.assertEqual(others.count((int(r["va"], 16), r["size"])), 1, r["va"])
+                continue
             self.assertEqual((w["size"], w["section"], w["component"], w.get("dependency")),
                              (r["size"], r["section"], r["component"], r["dependency"]))
             if r["relocations"]:

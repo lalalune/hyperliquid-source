@@ -77,6 +77,10 @@ pub fn workspace_health(chain: ChainName) -> WorkspaceHealth {
         ),
     };
 
+    // Verify the OpenSSL-backed outgoing HTTPS/TLS connector initializes offline (RE-002 #11387).
+    #[cfg(target_os = "linux")]
+    crate::tls_client::init_default_connector().expect("default OpenSSL native-tls connector");
+
     // Exercise node115-base time conversion
     let epoch = split_unix_day_seconds(0, 0).expect("unix epoch valid");
 

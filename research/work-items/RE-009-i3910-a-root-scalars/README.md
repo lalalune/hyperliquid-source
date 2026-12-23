@@ -38,8 +38,8 @@ five relocations. That FDE was already registered and is excluded here.
 
 ## Accounting and controls
 
-The three visitors contribute 512 storage bytes and the 432-byte
-fallback is attributed to rust-std. All four are relocation-qualified.
+The three visitors span 512 bytes now registered by ABCI. The storage
+shard retains the 432-byte rust-std fallback. All four are relocation-qualified.
 [records.json](records.json) retains raw differences, the 39 four-byte
 fields from the independent linked ELF, and each target operand, GOT
 pointee, import or data value. The fallback includes the two BLAKE3 update
@@ -59,6 +59,37 @@ Cargo symbol hashes and linked addresses. The verifier checks the pinned
 archive and the fresh build separately against the node, including
 the source relocations of the fresh build and all target destinations.
 
+## Which probe owns the three visitors?
+
+At fb4f397ddf1f5141c760ade4036d4f99407dc2b3 the original verifier still
+expected the four historical windows and stopped with `ValueError: shard`.
+The test skipped ranges with any other registration of the same extent
+and target hash. It did not check the new source or the owner.
+Both tracker packets pin the original verifier as an input. Its digest
+is preserved. Use [replay_owners.py](replay_owners.py) for the current
+registry. It calls the original Rust build and comparison routines.
+
+[ABCI root writers](../RE-009-node115-abci-low-root-writers/records.json)
+and the storage archive contain distinct Rust excerpts for each of these
+#115 ELF virtual addresses. The [offline replay](owner-replay.log) checks
+the sole owner, source slice, relocation pointer, target FDE and body
+hash, then decodes all 24 four-byte operands in the ABCI bodies and the
+node. Each has the same offset, kind and target as the storage probe.
+The independently rebuilt ABCI verifier also checks compiled symbols,
+GOT destinations, imports and the diagnostic literal.
+
+| #115 start | ABCI record | Incoming RELATIVE pointers | Raw equal between probes | Equal outside operands |
+| --- | ---: | ---: | ---: | ---: |
+| 0x1419900 | 15 | 12 | 160/172 | 140/140 |
+| 0x14199b0 | 7 | 36 | 157/169 | 137/137 |
+| 0x1419d40 | 1 | 17 | 154/171 | 139/139 |
+
+All 41 differing bytes between the archived probes lie in the resolved
+fields. The 65 incoming pointers include other tables beyond the nine
+known root slots. No new window or milestone is claimed. The next question
+is which additional descriptors use the same writers and what values
+they encode.
+
 ## Reproduce offline
 
 Use rustc 1.95.0, edition 2021, ThinLTO, opt-level 3, 16 codegen units,
@@ -75,7 +106,8 @@ export CARGO_HOME=$PWD/work/storage-a/empty CARGO_TARGET_DIR=$PWD/work/storage-a
 for c in src/node115-db "$p"; do
   cargo +1.95.0 test --offline --locked --manifest-path "$c/Cargo.toml" -j4 -- --test-threads=1
 done
-python3 -B "$p/verify_scalars.py"
+python3 -B research/work-items/RE-009-node115-abci-low-root-writers/verify.py
+python3 -B "$p/replay_owners.py"
 python3 -B -m unittest discover -s tests -p 'test_storage_a_*115.py' -v
 python3 tools/byte_window_overlaps.py
 ```

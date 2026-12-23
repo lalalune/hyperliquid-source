@@ -50,6 +50,16 @@ class CatalogueTests(unittest.TestCase):
         row['source_kind'] = kinds[row['id']]
         self.assertEqual(restored, original)
 
+    def test_generated_files_fit_github_and_data_rows_have_their_own_file(self):
+        code = json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text())
+        data = json.loads((ROOT / 'research/catalogue/data-coverage.json').read_text())
+        self.assertNotIn('data_windows', code)
+        self.assertEqual(set(data), {'data_windows'})
+        self.assertEqual(sum(t['windows'] for t in code['data_totals'].values()), len(data['data_windows']))
+        for name in ('research/catalogue/byte-coverage.json', 'research/catalogue/data-coverage.json',
+                     'docs/PROGRESS.md'):
+            self.assertLess((ROOT / name).stat().st_size, 100 * 1024 * 1024, name)
+
     def test_all_scope_is_node115_with_no_unearned_gates(self):
         self.assertEqual(len(self.components), 23)
         self.assertEqual({c['artifact'] for c in self.components}, {'node115'})

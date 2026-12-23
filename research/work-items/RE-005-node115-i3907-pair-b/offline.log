@@ -1,0 +1,90 @@
+RE-005-node115-i3907-pair-b | serialization | offline x86-64 Linux | no target execution
+$ git rev-parse HEAD origin/main
+fb4f397ddf1f5141c760ade4036d4f99407dc2b3
+4777e4091375cc1917d6a0fa6e9704853f30d3d7
+$ uname -srm
+Linux 7.2.15-1-omarchy x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -V
+Python 3.14.10
+$ rustc -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ readelf --version | head -1
+GNU readelf (GNU Binutils) 2.47
+$ objdump --version | head -1
+GNU objdump (GNU Binutils) 2.47
+p=research/work-items/RE-005-node115-i3907-pair-b
+$ python3 -B "$p/verify.py" --emit > work/i3907-pair-b/run1.json
+$ cp work/i3907-pair-b/run1.json "$p/records.json"
+$ python3 -B "$p/verify.py"
+node115-re005-proof-block-282daa0 {'raw_code_equal': 948, 'outside_fields_equal': 944, 'raw_fde_equal': 73, 'raw_cie_equal': 28, 'placed_code': 1000, 'placed_fde': 84, 'cfa': 63, 'placed_cie': 32, 'exception_section': 40}
+Rejected padded baseline and 13 bit flips
+node115-re005-signed-bundle-5b56660 {'raw_code_equal': 712, 'outside_fields_equal': 708, 'raw_fde_equal': 73, 'raw_cie_equal': 28, 'placed_code': 748, 'placed_fde': 84, 'cfa': 63, 'placed_cie': 32, 'exception_section': 40}
+Rejected padded baseline and 13 bit flips
+PASS: both builds per decoder reproduced records.json d50e4329ce177f2d6a6f84ebacafcc19f385a2cb567edbef0cf98725837080eb
+$ sha256sum "$p"/{records.json,verify.py}
+d50e4329ce177f2d6a6f84ebacafcc19f385a2cb567edbef0cf98725837080eb  research/work-items/RE-005-node115-i3907-pair-b/records.json
+d51adadd522d19ba6f82f93bc1318721dfdb6d395af2a9326e76900de8381899  research/work-items/RE-005-node115-i3907-pair-b/verify.py
+$ git rev-parse HEAD
+fb4f397ddf1f5141c760ade4036d4f99407dc2b3
+$ git diff --name-only dc3762c37f HEAD -- research/work-items/RE-005-node115-serialization-{unwind-records,signed-bundle,proof-block,rpc-response,codec-wave6,addr20-u64-decode,vote-triples} research/byte-windows/fp-serialization.json
+$ grep -E "^0x(282daa0|5b56660)" research/work-items/RE-005-node115-serialization-unwind-records/results.tsv
+0x282daa0	1000	padding	RE-005-node115-serialization-proof-block	b64d0b78c81896e2	_RINvXs3_NtNtCs6qLrfgYOrCK_4node9consensus12client_blockNtB6_9BlockWireNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtB18_11DecoderImplNtB18_11SliceReaderNtB18_13ConfigurationEEBa_
+0x5b56660	748	padding	RE-005-node115-serialization-signed-bundle	1c7d3193a906d907	_RINvXs2_NtNtCs6qLrfgYOrCK_4node9consensus12client_blockNtB6_6BundleNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtB15_11DecoderImplNtB15_11SliceReaderNtB15_13ConfigurationEEBa_
+$ readelf -rW artifacts/node/115/hl-node | grep 064efa28
+00000000064efa28  0000000000000008 R_X86_64_RELATIVE                         5cad7b0
+$ objdump -dw --start-address=0x27073ff --stop-address=0x2707404 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000027073ff <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3641031>:
+ 27073ff:	e8 9c 66 12 00       	call   282daa0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x351a990>
+$ objdump -dw --start-address=0x4e05081 --stop-address=0x4e05092 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004e05081 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xf433af>:
+ 4e05081:	48 8d 15 d8 15 d5 00 	lea    0xd515d8(%rip),%rdx        # 5b56660 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1f1dd0>
+ 4e05088:	48 8d 7c 24 20       	lea    0x20(%rsp),%rdi
+ 4e0508d:	e8 de f4 a1 00       	call   5824570 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x523ec0>
+$ objdump -dw --start-address=0x282de6a --stop-address=0x282de88 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000282de6a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x351a5c6>:
+ 282de6a:	48 89 c3             	mov    %rax,%rbx
+ 282de6d:	48 8d bc 24 88 02 00 00 	lea    0x288(%rsp),%rdi
+ 282de75:	e8 a6 5e f5 ff       	call   2783d20 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35c4710>
+ 282de7a:	48 89 df             	mov    %rbx,%rdi
+ 282de7d:	e8 ce 2b bc 03       	call   63f0a50 <_Unwind_Resume@plt>
+ 282de82:	ff 15 38 16 cb 03    	call   *0x3cb1638(%rip)        # 64df4c0 <__register_atfork@plt+0xed930>
+$ objdump -dw --start-address=0x5b5692e --stop-address=0x5b5694c artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005b5692e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1f1b02>:
+ 5b5692e:	48 89 c3             	mov    %rax,%rbx
+ 5b56931:	48 8d bc 24 60 03 00 00 	lea    0x360(%rsp),%rdi
+ 5b56939:	e8 b2 a3 fb ff       	call   5b10cf0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x237740>
+ 5b5693e:	48 89 df             	mov    %rbx,%rdi
+ 5b56941:	e8 0a a1 89 00       	call   63f0a50 <_Unwind_Resume@plt>
+ 5b56946:	ff 15 74 8b 98 00    	call   *0x988b74(%rip)        # 64df4c0 <__register_atfork@plt+0xed930>

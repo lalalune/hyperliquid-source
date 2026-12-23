@@ -1,40 +1,21 @@
 """Static bindings and relocation-negative controls for storage root scalars."""
 import importlib.util
 import json
-import sys
 from pathlib import Path
 import unittest
 from unittest.mock import patch
 
 PACKET = Path(__file__).resolve().parents[1] / "research/work-items/RE-009-i3910-a-root-scalars"
-spec = importlib.util.spec_from_file_location("root_scalars", PACKET / "verify_scalars.py")
-r = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(r)
-
-
-ROOT_DIR = Path(__file__).resolve().parents[1]
-
-
-def registered_elsewhere(packet):
-    """(start, end, target body) of windows another packet registered."""
-    sys.path.insert(0, str(ROOT_DIR / "tools"))
-    from byte_progress import load_registry
-    own = str(packet.relative_to(ROOT_DIR)) + "/"
-    return {(w["start"], w["end"], w.get("target_body_sha256")) for w in load_registry(ROOT_DIR)["windows"]
-            if not str(w.get("evidence", "")).startswith(own)}
-
-
-def unshared(shard, packet):
-    """The packet's shard without windows whose exact extent and body another packet registered
-    first (RE-009-node115-abci-low-root-writers holds several of these root writers)."""
-    elsewhere = registered_elsewhere(packet)
-    return dict(shard, windows=[w for w in shard["windows"]
-                                if (w["start"], w["end"], w["target_body_sha256"]) not in elsewhere])
+spec = importlib.util.spec_from_file_location("scalar_owners", PACKET / "replay_owners.py")
+live = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(live)
+r = live.r
 
 
 class ScalarVisitors(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls.registry = live.load_registry(r.ROOT)
         cls.target = r.v.Image(r.ROOT / "artifacts/node/115/hl-node", target=True)
         cls.report = json.loads((PACKET / "records.json").read_bytes())
         cls.rows = cls.report["records"]
@@ -54,7 +35,11 @@ class ScalarVisitors(unittest.TestCase):
             self.assertEqual(r.v.sha((r.ROOT / path).read_bytes()), digest, path)
         self.assertEqual(self.report["target_sha256"], r.v.SHA)
         self.assertEqual(len(self.excerpts), 944)
-        self.assertEqual(unshared(r.shard(self.rows), PACKET), json.loads(r.SHARD.read_bytes()))
+        matches = live.verify_owners(self.target, self.rows, self.registry)
+        self.assertEqual([(hex(start), len(record["references"]), pair["raw_equal_bytes"],
+                           pair["equal_non_relocation_bytes"]) for start, _, record, pair in matches],
+                         [("0x1419900", 12, 160, 140), ("0x14199b0", 36, 157, 137),
+                          ("0x1419d40", 17, 154, 139)])
         self.assertEqual([x["start"] for x in self.rows if x["credited"]],
                          [0x1419900, 0x14199B0, 0x1419D40, 0x141ADB0])
         dispatch = json.loads(r.DISPATCH.read_bytes())["rows"]
@@ -65,6 +50,39 @@ class ScalarVisitors(unittest.TestCase):
             slots = [item["slot"] for item in dispatch
                      if self.target.got[item["table"] + 24] == row["start"]]
             self.assertEqual(row["slots"], slots)
+
+    def test_owner_substitution_rejected(self):
+        # Exercise the full registry above. Mutate only the four relevant entries here.
+        windows = [w for w in self.registry["windows"] if w["target"] == "node115"
+                   and w["start"] in (*live.VISITORS, 0x141ADB0)]
+        registry = {**self.registry, "windows": windows}
+        for start in live.VISITORS:
+            owner, = [w for w in windows if w["target"] == "node115" and w["start"] == start]
+            for key, value in (("id", "other"), ("component", "storage"), ("end", owner["end"] - 1),
+                               ("relocations", {**owner["relocations"], "pointer": ["records", 0, "relocations"]}),
+                               ("source", {**owner["source"], "offset": owner["source"]["offset"] + 1}),
+                               ("target_body_sha256", "0" * 64)):
+                with self.subTest(start=hex(start), key=key), patch.dict(owner, {key: value}):
+                    with self.assertRaises(ValueError):
+                        live.verify_owners(self.target, self.rows, registry)
+            for changed in (windows + [owner], [w for w in windows if w is not owner]):
+                with self.subTest(start=hex(start)), self.assertRaisesRegex(ValueError, "owner count"):
+                    live.verify_owners(self.target, self.rows, {**registry, "windows": changed})
+            pointer = next(addr for addr, dest in self.target.got.items() if dest == start)
+            with patch.dict(self.target.got, {pointer: 0}), self.assertRaisesRegex(ValueError, "ABCI references"):
+                live.verify_owners(self.target, self.rows, registry)
+            row, = [row for row in self.rows if row["start"] == start]
+            for field in row["relocations"]:
+                with self.subTest(start=hex(start), field=field["offset"]), patch.dict(field, {"target_address": 0}):
+                    with self.assertRaisesRegex(ValueError, "ABCI reference"):
+                        live.verify_owners(self.target, self.rows, registry)
+        writer, = [w for w in windows if w["start"] == 0x141ADB0]
+        with patch.dict(writer, {"dependency": "other"}), self.assertRaisesRegex(ValueError, "storage writer"):
+            live.verify_owners(self.target, self.rows, registry)
+        for name in ("bodies.bin", "records.json"):
+            with patch.dict(registry["evidence_sha256"], {live.ABCI + "/" + name: "0" * 64}):
+                with self.assertRaisesRegex(ValueError, "owner evidence"):
+                    live.verify_owners(self.target, self.rows, registry)
 
     def test_corrupt_each_operand_and_instruction(self):
         for row in self.rows:

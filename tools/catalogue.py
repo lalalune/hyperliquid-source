@@ -623,8 +623,12 @@ def generate(root=ROOT):
     questions_json, questions_md = render_question_catalogue(root)
     questions = json.loads(questions_json, object_pairs_hook=_unique_object).get('questions', [])
     accepted, total = progress_totals(components, progress)
+    # One file with both kinds of window passed GitHub's 100 MiB per-file limit, so data rows have their own.
+    published = published_coverage(coverage)
+    data_rows = published.pop('data_windows', [])
     result = {'research/catalogue/components.json': json.dumps(output, indent=2)+'\n',
-              'research/catalogue/byte-coverage.json': json.dumps(published_coverage(coverage), separators=(',', ':'))+'\n',
+              'research/catalogue/byte-coverage.json': json.dumps(published, separators=(',', ':'))+'\n',
+              'research/catalogue/data-coverage.json': json.dumps({'data_windows': data_rows}, separators=(',', ':'))+'\n',
               'research/catalogue/seed-candidates.json': json.dumps({'binary_sha256': hashlib.sha256(data).hexdigest(), 'status': 'No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.', 'items': []}, indent=2)+'\n',
               'README.md': update_readme_progress((root/'README.md').read_text(), render_readme_progress(components, progress, coverage, module_code(root, components, coverage), _load_json(root / SCORECARD)['release_requirements'])),
               'docs/assets/research-progress.svg': render_progress_banner(inventory, coverage),

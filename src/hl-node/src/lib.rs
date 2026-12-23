@@ -44,6 +44,7 @@ mod signers;
 mod spot_send;
 pub mod spot_state;
 pub mod sub_accounts;
+pub mod tls_client;
 pub mod trades;
 pub mod user_fees;
 mod usd;
