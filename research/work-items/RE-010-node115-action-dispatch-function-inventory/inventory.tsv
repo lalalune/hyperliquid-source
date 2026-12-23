@@ -265,11 +265,17 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x2cfe960	0x2cfec20	704	A	registered	node115-l1-direct-link-2cfe960	component:action-dispatch	lead	inventory
 0x2d55bf0	0x2d55d2a	314	A	registered	node115-reassess-central-2d55bf0	component:assets	lead	callers-first-party
 0x2e41890	0x2e41ad9	585	A	registered	node115-fp-action-dispatch-order-batch-and-vote-orders-direct-2e41890	component:action-dispatch	lead	registered-claim
+0x36c3030	0x36c30f0	192	C	private-callee;call	3becda0	component:action-wire	lead	registered-claim
 0x36c30f0	0x36c3175	133	A	registered	node115-fp-action-dispatch-classify-36c30f0	component:action-dispatch	lead	registered-claim
 0x36c8a10	0x36c93b5	2469	M	owner-inventory	router-entry		unknown	none
+0x36c93c0	0x36ca5a8	4584	open	only-action-dispatch-callers;got	sysroot Locations only: generic library code or inlined; component:staking	component:staking	lead	inventory
+0x3becda0	0x3bed895	2805	C	private-callee;got	2c69220 55f4760 55f4d60		unknown	none
+0x3c09c90	0x3c0a17b	1259	C	private-callee;got	283c2d0 4fe9d90 4fea170		unknown	none
 0x3c48920	0x3c48b31	529	A	registered	node115-fp-action-dispatch-freeze-pair-3c48920	component:action-dispatch	lead	registered-claim
+0x3d29510	0x3d29791	641	C	private-callee;got	36c3030	component:abci	lead	inventory
 0x3d4f490	0x3d4f57f	239	A	registered	node115-p06-millis-error-3d4f490		unknown	none
 0x3d9e6a0	0x3d9e818	376	library	only-action-dispatch-callers;call	bs58	crate:bs58	lead	library-location
+0x3ddbe40	0x3ddc57e	1854	C	private-callee;got	262aa00 523d6b0 523e710		unknown	none
 0x3fbb2a0	0x3fbb420	384	A	registered	node115-fp-action-dispatch-vote-event-record-log-3fbb2a0	component:action-dispatch	lead	registered-claim
 0x41d5c40	0x41d5ca4	100	A	registered	node115-i3924-order-batch-weight-41d5c40		unknown	none
 0x41d5cb0	0x41d5d0b	91	A	registered	node115-fp-action-dispatch-batch_reduction_flag-41d5cb0	component:action-dispatch	lead	registered-claim
@@ -278,13 +284,20 @@ start_va	end_va	size	set	rule	note	owners_owner	owners_class	owners_rule
 0x4200a50	0x4200d89	825	A	registered	node115-fp-action-dispatch-special_keys-4200a50	component:action-dispatch	lead	registered-claim
 0x4200d90	0x4200e89	249	A	registered	node115-fp-ad-range-endpoints-4200d90	component:node-runtime	lead	inventory
 0x420cba0	0x420cc39	153	A	registered	node115-i3917-action-dispatch-error-vec-420cba0		unknown	none
+0x420e150	0x420e465	789	C	private-callee;call	3c09c90	component:exchange	lead	inventory
 0x4210fa0	0x42114d1	1329	C	private-callee;call	2a1dd50 4fb7b60 4fb8990	component:action-dispatch	lead	callers-first-party
+0x421e240	0x421e4dd	669	C	private-callee;got	2398cc0 285d440 2948700 2c0b030		unknown	none
 0x44b6f90	0x44b7012	130	A	registered	node115-i3912-agent-name-trim-44b6f90	component:action-wire	lead	inventory
+0x44b7020	0x44b76d8	1720	C	private-callee;got	2cf0c40 532ef40 532f3a0	component:action-wire	lead	inventory
+0x44d6400	0x44d667c	636	C	private-callee;got	283cc50 285eb90 5869820 5869b50	component:bridge	lead	inventory
+0x44d69f0	0x44d7210	2080	open	only-action-dispatch-callers;got	sysroot Locations only: generic library code or inlined; component:bridge	component:bridge	lead	inventory
 0x44d7210	0x44d7860	1616	M	owner-inventory	router-entry		unknown	none
 0x44daf80	0x44db1c4	580	A	registered	node115-action-dispatch-hash32-parse-44daf80		unknown	none
 0x44e4e10	0x44e4e31	33	A	registered	node115-dcopy-44e4e10	component:action-dispatch	lead	registered-claim
 0x44e67b0	0x44e6975	453	C	private-callee;call	36c8a10		unknown	none
+0x469dfb0	0x469e162	434	C	private-callee;call	3c09c90		unknown	none
 0x469fa60	0x469fe8d	1069	A	registered	node115-fp-ad-link-request-469fa60		unknown	none
+0x469fe90	0x46a02ea	1114	C	private-callee;got	2c1d070 2cf8e00 54f56c0 552bfd0		unknown	none
 0x46ea3e0	0x46ea401	33	A	registered	node115-dcopy-46ea3e0	component:action-dispatch	lead	registered-claim
 0x4d52680	0x4d527b2	306	A	registered	node115-fp-action-dispatch-request-wrapper-sub_account_modify-timed-4d52680	component:action-dispatch	lead	registered-claim
 0x4d527c0	0x4d528f2	306	A	registered	node115-fp-action-dispatch-recording-sub_account_modify-recording-4d527c0	component:action-dispatch	lead	registered-claim
