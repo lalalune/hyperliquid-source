@@ -1,0 +1,39 @@
+{
+ "auto_readme": {
+  "title": "RE-002 #11389 #3929: functions of node #115 from the rayon-nested-for-each-helper harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "scan_bridge_probe-u1": {
+   "manifest": "../RE-002-node115-rayon-nested-for-each-helper/probe/Cargo.toml",
+   "package": "scan-bridge-probe",
+   "target": "scan_bridge_probe",
+   "cargo": [
+    "--bin",
+    "scan_bridge_probe"
+   ],
+   "units": 1
+  }
+ },
+ "bindings": {
+  "^_ZN4core3ops8function6FnOnce9call_once17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbd780",
+  "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice15IterMutProducerINtCs[0-9A-Za-z]+_8indexmap6BucketAhj14_NtNtCs[0-9A-Za-z]+_17scan_bridge_probe5sweep5KeyedEEINtNtB6_3map11MapConsumerINtNtB6_8for_each15ForEachConsumerNCNvB2n_10mark_keyed0ENvMs0_B1L_B1I_7ref_mutEEB2p_(\\.llvm\\.\\d+)?$": "0x3ec0880",
+  "^_ZN10rayon_core8registry15global_registry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbc210",
+  "^_ZN10rayon_core8registry19WORKER_THREAD_STATE29_\\$u7b\\$\\$u7b\\$constant\\$u7d\\$\\$u7d\\$28_\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$23__RUST_STD_INTERNAL_VAL17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "tls:-1160",
+  "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB10_5slice15IterMutProducerNtNtCs[0-9A-Za-z]+_17scan_bridge_probe4nest5OuterEINtNtBY_8for_each15ForEachConsumerNCNvB2D_6nest_a0EE0NCBR_s_0uuE0B2F_(\\.llvm\\.\\d+)?$": "0x2955f80",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80",
+  "^_RINvMs4_NtCs[0-9A-Za-z]+_10rayon_core8registryNtB6_8Registry14in_worker_coldNCINvNtB8_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1P_5slice15IterMutProducerNtNtCs[0-9A-Za-z]+_17scan_bridge_probe4nest5OuterEINtNtB1N_8for_each15ForEachConsumerNCNvB3s_6nest_a0EE0NCB1G_s_0uuE0TuuEEB3u_(\\.llvm\\.\\d+)?$": "0x295ac50",
+  "^_RINvMs4_NtCs[0-9A-Za-z]+_10rayon_core8registryNtB6_8Registry15in_worker_crossNCINvNtB8_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1Q_5slice15IterMutProducerNtNtCs[0-9A-Za-z]+_17scan_bridge_probe4nest5OuterEINtNtB1O_8for_each15ForEachConsumerNCNvB3t_6nest_a0EE0NCB1H_s_0uuE0TuuEEB3v_(\\.llvm\\.\\d+)?$": "0x295f2e0"
+ },
+ "cases": [
+  {
+   "address": "0x29f90f0",
+   "build": "scan_bridge_probe-u1",
+   "symbol": "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice15IterMutProducerNtNtCs[0-9A-Za-z]+_17scan_bridge_probe4nest5OuterEINtNtB6_8for_each15ForEachConsumerNCNvB1K_6nest_a0EEB1M_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterMutProducer<scan_bridge_probe [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  }
+ ]
+}
