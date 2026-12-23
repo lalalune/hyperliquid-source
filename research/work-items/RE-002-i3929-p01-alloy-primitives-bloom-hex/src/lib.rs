@@ -110,3 +110,4 @@ pub fn addr_dyn_debug(a: &Address) -> String { let d: &dyn core::fmt::Debug = a;
 pub fn bytes_dyn_debug(b: &Bytes) -> String { let d: &dyn core::fmt::Debug = b; format!("{:?}", d) }
 pub fn b256_dyn_debug(b: &B256) -> String { let d: &dyn core::fmt::Debug = b; format!("{:?}", d) }
 pub fn panic_display(p: &alloy_sol_types::Panic) -> String { let d: &dyn core::fmt::Display = p; format!("{}", d) }
+pub fn blockid_dyn_debug(b: &alloy_eips::BlockId) -> String { let d: &dyn core::fmt::Debug = b; format!("{:?}", d) }
