@@ -24,7 +24,11 @@ impl Ord for P2 { fn cmp(&self, _: &Self) -> Ordering { Ordering::Equal } }
 #[derive(Clone)]
 pub struct V40 { b: bool, a: L1Map<P2, ()> }
 #[inline(never)] pub fn oc(m: &BTreeMap<u64, V40>) -> BTreeMap<u64, V40> { m.clone() }
+#[derive(Clone)]
+pub struct V72 { o: Result<[u8; 32], ()>, a: L1Map<P2, [u64; 4]> }
+#[inline(never)] pub fn oc72(m: &BTreeMap<u64, V72>) -> BTreeMap<u64, V72> { m.clone() }
 fn main() {
+    black_box(oc72(black_box(&BTreeMap::new())));
     black_box(oc(black_box(&BTreeMap::new())));
     black_box(mc(black_box(&BTreeMap::new())));
     black_box(sc(black_box(&BTreeSet::new())));
