@@ -95,13 +95,21 @@ class Target:
         return {path for path, _ in self.locs(start)}
 
     def has_text(self, start, text):
+        """The function loads text: a rip-relative reference to .rodata, or to a relocated &str slot, starts with it.
+
+        Derive strings such as struct T with n elements are reached through a relocated &str slot. An
+        earlier form also accepted text that only followed the referenced bytes within 256 bytes; that
+        matched by adjacency and is gone (sixth pass).
+        """
         want = text.replace('_', ' ').encode()
         for ref in self.row(start)[3]:
-            if self.image.within(ref, '.rodata'):
-                at = self.image.offset(ref)
-                got = self.image.data[at:at + 256].replace(b'_', b' ')
-                if got.startswith(want) or (want.startswith(b'struct ') and want in got):
-                    return True
+            if not self.image.within(ref, '.rodata'):
+                ref = self.image.relative.get(ref)
+                if ref is None or not self.image.within(ref, '.rodata'):
+                    continue
+            at = self.image.offset(ref)
+            if self.image.data[at:at + len(want)].replace(b'_', b' ') == want:
+                return True
         return False
 
     def calls(self, caller, start):
@@ -255,6 +263,8 @@ def controls(target, rows):
         changed('0x368acd0', anchors=''),
         changed('0x2214ca0', anchors='O:0x289efe0'),
         changed('0x2214ca0', start_va='0x412c4c0', end_va='0x412c6b9', anchors='O:0x367b220'),
+        changed('0x1ed1180', anchors='S:struct_AgentTracker_with_9_elements'),
+        changed('0x38bd690', start_va='0x3be97d0', end_va='0x3be99aa', anchors='S:struct_ExtraAgent'),
     ]
     rejected = 0
     for case in cases:
@@ -290,7 +300,7 @@ def main():
     for row in live.get('file_bracket_holdout', ()):
         print(f"  hold-out, Locations used <= {row['location_used_at_most']}: "
               f"{row['same_file']} same file, {row['other_file']} other")
-    print(f'Negative controls rejected ({controls(target, rows)}/11).')
+    print(f'Negative controls rejected ({controls(target, rows)}/13).')
 
 
 if __name__ == '__main__':

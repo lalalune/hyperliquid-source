@@ -37,7 +37,7 @@
 The [data inventory](../RE-006-i3915-orderbook-data-inventory/README.md) found 336 vtables used by orderbook functions (255 before its 2026-12-22 regeneration)
 and no `.data.rel.ro` item compared. Can a family of them be compared with vtables rustc emits from source?
 
-## Result: 174 vtables equal
+## Result: 209 vtables equal
 
 [vtables.py](vtables.py) reads every single-method vtable of ours.elf whose slot is an `Expected::fmt` or
 `Debug::fmt` of the [crate](crate/src/main.rs), and every vtable of `data.tsv` with a null drop word and one method.
@@ -156,6 +156,45 @@ bodies write `UserState` with the fields `book_order_keys` (vtable 0x64b6bc0, si
 `reduce_only_oids` (0x64b6be0) and `untriggered_orders` (0x64b6c20, an `&L1Map` Debug): inference, `reduce_only_oids` is
 a `VecDeque<Oid>`. vtables.py lists it in `EXTRA` and pairs it like the others; it is registered under `orderbook`
 (`rust-std`), the owner of its slot window. Unknown: whether `UserState` itself is orderbook or exchange code.
+
+## Option<BookOrderKey> and Option<PriorityRate> (run 16)
+
+Nine open single-method vtables of the data inventory have a 344-byte `<Option<T> as Debug>::fmt` slot (registered
+`foundation` windows, `rust-core`) whose only outside call is a 296-byte `<&T as Debug>::fmt`. That callee writes the
+tuple-struct name (the text passed with its length in `edx`) and one field through a core integer Debug:
+
+| T (from the callee text) | field (callee of the callee) | vtable size, align | vtables |
+|---|---|---|---|
+| `BookOrderKey` (callee 0x241ec10) | `&u64` (0x24a6610) | 16, 8 | 0x642d9a0, 0x642fd38, 0x6433628, 0x64a1b38, 0x64a3878 |
+| `PriorityRate` (callee 0x241ea90) | `&u32` (0x24a69a0) | 8, 4 | 0x642d9e0, 0x6433688, 0x64a1b98, 0x64a3998 |
+
+The crate now has `#[derive(Debug)] pub struct BookOrderKey(pub u64)` and `pub struct PriorityRate(pub u32)`, reached
+as `&dyn Debug` of `Option<_>` fields (`Keys`, `debug_keys`). Rebuilt, the Option fmt is 344 bytes and the `&T` fmt
+296 bytes, and all nine pair (slot, callee bytes outside relocation fields and texts equal). They are registered under
+the slot owner `foundation` with the slot `rust-core` tag: library code, not orderbook credit. ours.elf rebuilt as
+ea07d5a5..., the same sha256 as a fresh copy ([rebuild.log](rebuild.log)). The names come from texts in the binary;
+the field widths are inferred from the size/align words and the integer Debug callees. Still open in the same
+family: `Option<T>` with an assets `&Sz` callee (0x2320b00, 0x2320850, 0x2453d00, 0x2453ba0 and copies), which would
+need the hand-written Sz Debug body of the assets lane in the crate.
+
+## Market quantity Px and Sz Debug vtables (run 17)
+
+26 open single-method vtables of the data inventory (size 8, align 8, null drop) have slots that the assets lane
+matched in [RE-001-node115-market-quantity-debug](../RE-001-node115-market-quantity-debug/README.md): the 196-byte
+direct `Px<M>` / `Sz<M>` Debug bodies and the 199-byte `&Px<M>` reference bodies, with copies. The crate now holds
+that packet's `qty.rs` types in a module `mkt` (MIT, copied), reached as `&dyn Debug` of the four quantities and of
+`&Px<M>` (`debug_qtys`, `debug_px_refs`). The Spot and Perp bodies have equal code and differ only in the `&str`
+object (`"Spot"` or `"Perp"`, from `M::NAME`) they address, so for these rows vtables.py also compares the texts
+of the `&str` objects the slot body addresses (`referenced_str_texts_equal`). All 26 pair: 2 `Px`, 10 `Sz` and 14
+`&Px` vtables, registered under the slot owner `assets` (first-party, no dependency tag): assets credit, not
+orderbook. ours.elf rebuilt as 6cb2ed1c..., the same sha256 as a fresh copy ([rebuild.log](rebuild.log)). Note for the
+assets lane: the 199-byte windows 0x57d13a0 and 0x57d1470, labelled `Spot Px Debug` / `Perp Px Debug`, pair as the
+`&Px<M>` reference form here.
+
+Tried and not kept: the 14 `Option<Sz<M>>` Debug vtables. The node's 344-byte `<Option<Sz<M>> as Debug>::fmt`
+calls the 199-byte `&Sz` body out of line at two sites; trial builds with the same `Sz` source (in the main crate or
+a separate path crate) inlined it into a larger Option body, and attribute changes on `Sz::fmt` did not give 344
+bytes either. Those trial builds are not part of this packet (no log); the 14 stay open.
 
 ## Limits
 

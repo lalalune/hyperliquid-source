@@ -1,5 +1,13 @@
 $ python3 verify.py --double-build --write
-  --> /home/user/w/node-runtime-p01/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   Compiling shlex v2.0.1 (./src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (./src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling libc v0.2.191 (./src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.14.0 (./src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling dep v0.1.0 (./research/work-items/RE-012-node115-node-runtime-p01-probes/harness/dep)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> ./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
    |
 48 |     target_arch = "mipsel",
    |     ^^^^^^^^^^^^^^--------
@@ -10,7 +18,8 @@ $ python3 verify.py --double-build --write
    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
    = note: `#[warn(unexpected_cfgs)]` on by default
 
-  --> /home/user/w/node-runtime-p01/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> ./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
    |
 57 |     target_arch = "powerpc64le",
    |     ^^^^^^^^^^^^^^-------------
@@ -20,6 +29,9 @@ $ python3 verify.py --double-build --write
    = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
 
+   Compiling node-runtime-p01-probes v0.1.0 (./research/work-items/RE-012-node115-node-runtime-p01-probes/harness)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+warning: unused imports: `Leaf` and `leaf`
    --> src/lib.rs:190:23
     |
 190 |     use super::a280::{leaf, Leaf, Unw};
@@ -27,6 +39,7 @@ $ python3 verify.py --double-build --write
     |
     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
+warning: variable does not need to be mutable
    --> src/lib.rs:230:13
     |
 230 |         let mut n: Option<Box<str>>;
@@ -36,6 +49,7 @@ $ python3 verify.py --double-build --write
     |
     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
 
+warning: value assigned to `b` is never read
   --> src/lib.rs:55:31
    |
 55 |         if black_box(false) { b = None; }
@@ -44,6 +58,7 @@ $ python3 verify.py --double-build --write
    = help: maybe it is overwritten before being read?
    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
 
+warning: value assigned to `a` is never read
    --> src/lib.rs:247:40
     |
 247 |         if black_box(false) { drop(a); a = black_box(Arc::new(dep::P0([0; 4]))); }
@@ -51,7 +66,17 @@ $ python3 verify.py --double-build --write
     |
     = help: maybe it is overwritten before being read?
 
-  --> /home/user/w/node-runtime-p01/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+warning: `node-runtime-p01-probes` (lib) generated 4 warnings (run `cargo fix --lib -p node-runtime-p01-probes` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 28.25s
+   Compiling shlex v2.0.1 (./src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (./src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling libc v0.2.191 (./src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.14.0 (./src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling dep v0.1.0 (./research/work-items/RE-012-node115-node-runtime-p01-probes/harness/dep)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> ./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
    |
 48 |     target_arch = "mipsel",
    |     ^^^^^^^^^^^^^^--------
@@ -62,7 +87,8 @@ $ python3 verify.py --double-build --write
    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
    = note: `#[warn(unexpected_cfgs)]` on by default
 
-  --> /home/user/w/node-runtime-p01/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> ./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
    |
 57 |     target_arch = "powerpc64le",
    |     ^^^^^^^^^^^^^^-------------
@@ -72,6 +98,9 @@ $ python3 verify.py --double-build --write
    = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
 
+   Compiling node-runtime-p01-probes v0.1.0 (./research/work-items/RE-012-node115-node-runtime-p01-probes/harness)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+warning: unused imports: `Leaf` and `leaf`
    --> src/lib.rs:190:23
     |
 190 |     use super::a280::{leaf, Leaf, Unw};
@@ -79,6 +108,7 @@ $ python3 verify.py --double-build --write
     |
     = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
+warning: variable does not need to be mutable
    --> src/lib.rs:230:13
     |
 230 |         let mut n: Option<Box<str>>;
@@ -88,6 +118,7 @@ $ python3 verify.py --double-build --write
     |
     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
 
+warning: value assigned to `b` is never read
   --> src/lib.rs:55:31
    |
 55 |         if black_box(false) { b = None; }
@@ -96,6 +127,7 @@ $ python3 verify.py --double-build --write
    = help: maybe it is overwritten before being read?
    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
 
+warning: value assigned to `a` is never read
    --> src/lib.rs:247:40
     |
 247 |         if black_box(false) { drop(a); a = black_box(Arc::new(dep::P0([0; 4]))); }
@@ -103,6 +135,8 @@ $ python3 verify.py --double-build --write
     |
     = help: maybe it is overwritten before being read?
 
+warning: `node-runtime-p01-probes` (lib) generated 4 warnings (run `cargo fix --lib -p node-runtime-p01-probes` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 27.29s
 double build: identical bodies
 callee: 2ca1b80: direct callees are opaque stand-ins, not compared
 callee: 2ac6e40: direct callees are opaque stand-ins, not compared
@@ -117,6 +151,10 @@ callee: 2c8f290: direct callees are opaque stand-ins, not compared
 callee: 2abfa20: direct callees are opaque stand-ins, not compared
 callee: 29ede50: direct callees are opaque stand-ins, not compared
 callee: 5637fd0: direct callees are opaque stand-ins, not compared
+callee: 2a9f4a0: direct callees are opaque stand-ins, not compared
+callee: 2ac67f0: direct callees are opaque stand-ins, not compared
+callee: 2ca8ff0: direct callees are opaque stand-ins, not compared
+callee: 2a973a0: direct callees are opaque stand-ins, not compared
 2c8eb50   94 foundation   rust-core  1/1 destinations are registered windows  core drop_in_place::<core::array::Guard<Vec<T>>> (array clone unwind guard; T a 16-byte Copy stand-in) (0x2c8eb50)
 562a3a0   94 foundation   rust-core  1/1 destinations are registered windows  core drop_in_place::<core::array::Guard<Vec<T>>> (array clone unwind guard; T a 16-byte Copy stand-in) (0x562a3a0)
 2ca1b80  280 node-runtime -          5/8 destinations are registered windows  drop_in_place of an async fn state machine (nested async fn inlined; layout stand-in) (0x2ca1b80)
@@ -124,33 +162,36 @@ callee: 5637fd0: direct callees are opaque stand-ins, not compared
 2ac6d10  297 node-runtime -          13/14 destinations are registered windows  drop_in_place of an async fn future holding rocksdb options, a path and a DB (layout stand-in) (0x2ac6d10)
 2ca9d90  297 node-runtime -          13/14 destinations are registered windows  drop_in_place of an async fn future holding rocksdb options, a path and a DB (layout stand-in) (0x2ca9d90)
 5a5a3e0  297 node-runtime -          13/14 destinations are registered windows  drop_in_place of an async fn future holding rocksdb options, a path and a DB (layout stand-in) (0x5a5a3e0)
-2ac8ac0  113 node-runtime -          1/4 destinations are registered windows  drop_in_place of four nested async fn futures (layout stand-in) (0x2ac8ac0)
+2ac8ac0  113 node-runtime -          3/4 destinations are registered windows  drop_in_place of four nested async fn futures (layout stand-in) (0x2ac8ac0)
 2cab890  113 node-runtime -          1/4 destinations are registered windows  drop_in_place of four nested async fn futures (layout stand-in) (0x2cab890)
-5a5bd80  113 node-runtime -          1/4 destinations are registered windows  drop_in_place of four nested async fn futures (layout stand-in) (0x5a5bd80)
-2aa3e30  338 node-runtime -          5/7 destinations are registered windows  drop_in_place of an async fn future awaiting the d113 future, holding a Vec-or-BTreeMap enum (layout stand-in) (0x2aa3e30)
+5a5bd80  113 node-runtime -          3/4 destinations are registered windows  drop_in_place of four nested async fn futures (layout stand-in) (0x5a5bd80)
+2aa3e30  338 node-runtime -          6/7 destinations are registered windows  drop_in_place of an async fn future awaiting the d113 future, holding a Vec-or-BTreeMap enum (layout stand-in) (0x2aa3e30)
 2c8f290  338 node-runtime -          5/7 destinations are registered windows  drop_in_place of an async fn future awaiting the d113 future, holding a Vec-or-BTreeMap enum (layout stand-in) (0x2c8f290)
-2abfa20  438 node-runtime -          9/13 destinations are registered windows  drop_in_place of an async fn future awaiting a join-handle async block and two inner futures (layout stand-in) (0x2abfa20)
+2abfa20  438 node-runtime -          11/13 destinations are registered windows  drop_in_place of an async fn future awaiting a join-handle async block and two inner futures (layout stand-in) (0x2abfa20)
 29ede50  419 evm          -          9/12 destinations are registered windows  drop_in_place of a struct holding a Vec-or-BTreeMap enum and two Vecs (layout stand-in) (0x29ede50)
 5637fd0  419 node-runtime -          9/12 destinations are registered windows  drop_in_place of a struct holding a Vec-or-BTreeMap enum and two Vecs (layout stand-in) (0x5637fd0)
-{"window_count": 15, "total_bytes": 3930, "bytes_by_owner": {"foundation/rust-core": 188, "node-runtime": 3323, "evm": 419}, "relocation_bytes": 496, "non_relocation_diffs": 0} {"accepts_true_window": true, "rejects_bitflip": true, "rejects_moved_relocation": true, "rejects_shifted_start": true, "rejects_bad_kind": true, "rejects_truncation": true}
-exit 0
+2a9f4a0  788 foundation   rust-core  34/38 destinations are registered windows  core drop_in_place of an async fn future with one suspend point (eight params, their copies, two Box<X>, an Option<BTreeMap>; layout stand-in) (0x2a9f4a0)
+2ac67f0 1058 node-runtime -          27/38 destinations are registered windows  drop_in_place of an async fn future with two suspend points (a boxed future, then an inner async fn; 13 saved locals promoted to the prefix, 17 drop flags; layout stand-in) (0x2ac67f0)
+2ca8ff0 1058 node-runtime -          27/38 destinations are registered windows  drop_in_place of an async fn future with two suspend points (a boxed future, then an inner async fn; 13 saved locals promoted to the prefix, 17 drop flags; layout stand-in) (0x2ca8ff0)
+2a973a0  913 node-runtime -          25/33 destinations are registered windows  drop_in_place of an async fn future with three suspend points (two nested spawn-and-join futures, a future owning both Arc copies; layout stand-in) (0x2a973a0)
+{"window_count": 19, "total_bytes": 7747, "bytes_by_owner": {"foundation/rust-core": 976, "node-runtime": 6352, "evm": 419}, "relocation_bytes": 1084, "non_relocation_diffs": 0} {"accepts_true_window": true, "rejects_bitflip": true, "rejects_moved_relocation": true, "rejects_shifted_start": true, "rejects_bad_kind": true, "rejects_truncation": true}
 $ python3 verify.py --self-test
 {
  "work_item": "RE-012-node115-node-runtime-p01-probes",
  "issue": 3927,
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "bodies_sha256": "09c44c0ab30e1039dc5047005bc6f0f665dafc7ffd12e03e24cff429b6ae2534",
- "placed_sha256": "69f7f900d88292480c7903f864b8b3a3d91dd0b2109718e0412e08930a608a84",
+ "bodies_sha256": "431aa2bc4d02bee3b733973ab9ad9a190072c8f6c20c159b6dc1f4c0d6553537",
+ "placed_sha256": "41ea039a1c4123b5e68f44ae3a7f1dd846d2b3a523f886c4887f4459bd7b10d8",
  "destination_source": "read from node #115 operands",
  "summary": {
-  "window_count": 15,
-  "total_bytes": 3930,
+  "window_count": 19,
+  "total_bytes": 7747,
   "bytes_by_owner": {
-   "foundation/rust-core": 188,
-   "node-runtime": 3323,
+   "foundation/rust-core": 976,
+   "node-runtime": 6352,
    "evm": 419
   },
-  "relocation_bytes": 496,
+  "relocation_bytes": 1084,
   "non_relocation_diffs": 0
  },
  "negative_controls": {
@@ -162,4 +203,3 @@ $ python3 verify.py --self-test
   "rejects_truncation": true
  }
 }
-exit 0

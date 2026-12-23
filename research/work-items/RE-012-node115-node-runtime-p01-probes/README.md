@@ -17,6 +17,7 @@ Relocation fields of `placed.bin` hold destinations decoded from #115 operands (
 | `e338` | `0x2aa3e30`, `0x2c8f290` | 338 | node-runtime | `drop_in_place` of an async fn future awaiting the d113 future, holding a Vec-or-BTreeMap enum (layout stand-in) |
 | `g438` | `0x2abfa20` | 438 | node-runtime | `drop_in_place` of an async fn future awaiting a join-handle async block and two inner futures (layout stand-in) |
 | `i419`, `i419b` | `0x29ede50`, `0x5637fd0` | 419 | evm, node-runtime | `drop_in_place` of a struct holding a Vec-or-BTreeMap enum and two Vecs (layout stand-in) |
+| `m788` | `0x2a9f4a0` | 788 | foundation / rust-core | `drop_in_place` of an async fn future with one suspend point (layout stand-in) |
 
 ## g94: array clone unwind guard
 - Observation: `0x2c8eb50` is called once, from the landing pad of `0x2ceb900`, which clones three `Vec`s of 16-byte
@@ -157,3 +158,77 @@ Relocation fields of `placed.bin` hold destinations decoded from #115 operands (
   makes the map drop inline, as in #115. Rustc places the fields as #115 does without any `repr`.
 - Inference: stand-in types only (element types, map key and value, `T`). Callees are stand-ins, so `verify.py` does
   not compare them (`STANDIN_CALLEES`).
+
+## m788: async fn future with one suspend point
+- Observation: `0x2a9f4a0` (788 bytes, one FDE) switches on the state byte at `+0x1aca` (the future is 0x1ad0 bytes;
+  callers `0x2a9118d` in the base/lu.rs boxed spawn `0x2a910c0`, whose label gives a 0x1ad0-byte future, and
+  `0x2af3d15`). State 0 drops the captured parameters in order: `+0` (glue `0x2a95520`), then six 32-byte values at
+  `+0xbd8` to `+0xc78` (glues `0x2ac1e10`, `0x2a93d90`, `0x2ac6260`, `0x2a96b10`, `0x2ab9630`, tail call `0x2ac23e0`).
+  State 3 frees two boxes at `+0x19a0` and `+0x1998` (inlined: variant 1 of the 0xe8-byte box contents calls
+  `0x2a95c40`, then the 0xe8-byte free), drains an `Option<BTreeMap>` at `+0x1940` with the `IntoIter::dying_next` loop
+  `0x2447f90` (nothing dropped per entry), then drops the parameter copies at `+0x1918` to `+0x1878` and `+0xca0` in
+  reverse order. The landing pads call `0x2aad8a0` (the Box glue) with the box pointer itself. owners.tsv gives
+  `sysroot:core` (drop slot of a vtable), so the window is registered as foundation / rust-core.
+- Compiled: `probes::m788::f`, `async fn f(p0, q1, ..., q6, r: u64)` with an `Unw` stand-in of 0xbd8 bytes and six of
+  32 bytes, keeping across one await an `Option<BTreeMap<u64, u64>>`, `[u64; 7]`, two `Box<X>` (`X` a `repr(u32)` enum
+  of 0xe8 bytes whose variant 1 has out-of-line glue) and a `u16`, and awaiting a 0x120-byte future without drop glue.
+  The `u64` parameter and its copy give the 8-byte gaps before `+0xca0` and `+0x1940`; the `u16` puts the state byte
+  at `+0x1aca`. Two build devices: the glue of variant 1 is pinned (otherwise it inlines into the Box glue), and the Box
+  glue is not address-taken (otherwise LLVM keeps its by-reference argument; #115 passes the box by value).
+- Result (offline.log): 788 bytes, equal to `0x2a9f4a0` outside the relocation fields; double build identical.
+- Inference: stand-in types only (parameter types, map key and value, box contents, the awaited future). Callees are
+  stand-ins, so `verify.py` does not compare them (`STANDIN_CALLEES`).
+
+## k1058: async fn future with two suspend points (two copies)
+- Observation: `0x2ac67f0` and `0x2ca8ff0` (1058 bytes each, one FDE each) are the same code apart from branch and
+  call displacements; the callees differ (`0x2a97d80`/`0x2c86020`, `0x2a973a0`/`0x2c85400`, ...), so they are glue of two
+  instances of one future shape. Callers: `0x2abd40b`, `0x2ac08d5`, `0x2aec1f6`, `0x2af3539`, `0x2af4591` (first) and
+  `0x2ca12ab`, `0x2ca4565`, `0x2cb7816`, `0x2cbeb89`, `0x2cbfbf0` (second). owners.tsv: `0x2ca8ff0` lead node-runtime (all
+  callers first-party), `0x2ac67f0` unknown (mixed callers); both are registered under node-runtime.
+  The state byte is `+0x52d`. State 0 drops two captured `Arc`s (`+0x10`, `+0x18`). State 3 frees a 0x1158-byte box at
+  `+0x540` (its glue `0x2a973a0`, then the free), drops the `Arc` at `+0x30` and, under flags `+0x52f`/`+0x530`, the
+  `Arc`s at `+0x28`/`+0x20`. State 4 drops an inner future at `+0x540` (its own state byte `+0x12c0`: 0 drops a 0x2b0-byte
+  value at `+0x540` through `0x2a97d80`, 3 drops `+0x7f8` through `0x2aa1170`), then the locals at `+0x4f0`, `+0x4c8`,
+  `+0x4c0` (Arc), `+0x1e0`, `+0x1d8` (Arc), `+0x88` (Arc), `+0x68`, an `Option` at `+0x40` (niche in the capacity at `+0x40`;
+  inline: `Arc` at `+0x60`, then a byte buffer), a box passed by value at `+0x38` (`0x2ac3a80`), then the shared tail.
+  Fourteen drop flags `+0x531`..`+0x53e` are cleared along that path; `+0x52e` is not touched.
+- Compiled: `probes::k1058::f`, `async fn f(x: Duration, mut p: Arc<P0>, mut q: Arc<P1>, n: u32, b: bool)`. What the
+  build needed (found by comparing each variant with the listing):
+  * all state-4 locals sit in the coroutine prefix. They get there because they conflict with a drop-free, non-`Copy`
+    local that is live across the first await and moved after they are created (rustc makes the local with more
+    storage conflicts ineligible for overlap). The first await is a plain `Box::pin(..).await`, so state 3 joins the
+    drop chain only at `+0x30`, as in #115. Promoted locals are `MaybeUninit`, so no niche reorders them: they keep
+    source order.
+  * `x` (16 bytes with a niche) keeps the start niche bias, so the state byte comes first among the one-byte fields;
+    `n: u32` and `b: bool` fill the five bytes before it; a saved `bool` gives `+0x52e`.
+  * the flag numbers follow from rustc creating flags in block order: `q` and `p` are reassigned after a
+    conditional drop (their flags come first), the inner future is a named local awaited inside `if`, six `Arc` locals
+    are moved inside that `if` before the await (their flags are only reset in the glue) and seven locals are moved
+    conditionally after it.
+  * each `Arc` site has its own payload type (`dep::P0`..`P6`), one per distinct `drop_slow` GOT slot in #115.
+- Result (offline.log): 1058 bytes, equal to both windows outside the relocation fields; double build identical; the
+  bodies of the earlier probes are unchanged.
+- Inference: stand-in types and control flow only. The real future, its parameter types and why its source moves the
+  locals this way are unknown. Callees are stand-ins, so `verify.py` does not compare them (`STANDIN_CALLEES`).
+
+## y913: async fn future with three suspend points
+- Observation: `0x2a973a0` (913 bytes, one FDE) is the glue of the 0x1158-byte box that k1058 frees in its state 3
+  (callers `0x2aa29c7`, `0x2ac683d` in k1058, `0x2af0ac5`, `0x2af44ef`; owners.tsv: unknown, mixed callers; registered
+  under node-runtime with k1058). State byte `+0x21`, drop flags `+0x22`/`+0x23`. State 0 drops two captured `Arc`s
+  (`+0x10`, `+0x18`). State 3 drops a nested future at `+0x90` (outer state `+0xe8`; inner state `+0xe0`: 0 frees a
+  string at `+0xa0`, 3 drops a tokio-style join handle at `+0xd8` with the `0xcc -> 0x84` compare-exchange fast path),
+  three byte buffers at `+0x78`, `+0x60`, `+0x48` and a box passed by value at `+0x40` (`0x2ac3a80`, the box glue k1058
+  calls too). State 4 drops a future at `+0x28` (`0x2a98740`). State 5 is state 3's shape shifted (nested future at
+  `+0x88`, buffers `+0x70`, `+0x58`, an `Option` at `+0x30` whose payload is k1058's `S`, box at `+0x28`). All three join
+  a tail that drops the `Arc`s at `+0x30` and `+0x28` under the flags. The landing pad of state 5 calls the `S` glue
+  `0x2abaac0` after an inline niche test. `0x2c85400` (the glue k1058's second copy calls) is a different shape.
+- Compiled: `probes::y913::y(x: Duration, p: Arc<P0>, q: Arc<P1>, b: bool)`: a block keeping a `u64`, a `Box<Big>` and three
+  `String`s across `w(..).await`; then `f1(p, q).await` (`f1` owns both parameter copies, glue pinned); then a block
+  keeping a `Box<Big>`, an `Option<S>` and two `String`s across `w(..).await`. `w(k, j)` uses its parameters before
+  awaiting `inner(String)`; `inner` passes its string to `black_box` first (otherwise rustc adds a drop flag), keeps a
+  `[u64; 4]` and awaits a join-handle stand-in. The parameter copies are moved into `f1`, so rustc gives them flags
+  and tests them in the shared tail, as #115 does. Pinning `drop_in_place::<S>` in this unit makes the landing pad
+  call the `S` glue as #115 does.
+- Result (offline.log): 913 bytes, equal to `0x2a973a0` outside the relocation fields; double build identical; the
+  bodies of the earlier probes are unchanged.
+- Inference: stand-in types only. Callees are stand-ins, so `verify.py` does not compare them (`STANDIN_CALLEES`).

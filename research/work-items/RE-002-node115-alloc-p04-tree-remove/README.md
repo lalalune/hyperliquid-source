@@ -1,10 +1,10 @@
-# RE-002 node #115: BTreeMap::remove for three rows, built with six codegen units
+# RE-002 node #115: BTreeMap::remove and pop_first for four rows, built with six codegen units
 
 Issue #11390 (rust-alloc part p04). Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** Three functions compiled with Rust 1.95.0 (ThinLTO, `codegen-units = 6`) equal four complete `.eh_frame` FDEs
-of node #115, 2,102 bytes. Every byte outside the 40 relocation fields is equal, the exception tables are equal, and
-every relocation field resolves consistently (`offline.log`). All four windows are code of Rust `alloc`
+**Result.** Four functions compiled with Rust 1.95.0 (ThinLTO, `codegen-units = 6`) equal five complete `.eh_frame` FDEs
+of node #115, 2,591 bytes. Every byte outside the 50 relocation fields is equal, the exception tables are equal, and
+every relocation field resolves consistently (`offline.log`). All five windows are code of Rust `alloc`
 (`dependency: rust-alloc`) called from foundation code; component `foundation`, no first-party credit and no gate.
 
 | Window | Bytes | Function |
@@ -13,6 +13,7 @@ every relocation field resolves consistently (`offline.log`). All four windows a
 | `0x51d58b0` | 398 | `BTreeMap<(), V>::remove`, 272-byte value (caller: the registered foundation `L1Map::remove` at `0x4dde7e0`) |
 | `0x51d5d20` | 630 | the same body, a second copy (caller `0x4ddfa30`) |
 | `0x51d6870` | 444 | `BTreeMap<u64, V>::remove`, 168-byte value (single caller in the unregistered foundation `L1Map::remove` at `0x4ddc860`) |
+| `0x51d9e00` | 489 | `BTreeMap<u64, V>::pop_first`, 56-byte value (single caller in unregistered foundation L1Map code at `0x4de3f20`) |
 
 ## Source
 
@@ -30,6 +31,11 @@ words whose destructor is never inlined, standing in for fields that the node dr
 `src/bin/l1map_operations_u272.rs` is the third row: `() => Pair<Tag, Pair<Vec<Words<4>>, Pair<OutOfLine<2>,
 Pair<OutOfLine<2>, OutOfLine<26>>>>>`, where `Tag` is an 8-byte enum with 135 values. Also a layout stand-in: 272 bytes,
 the tag first (its free value 135 encodes `None`), then a `Vec` and out-of-line fields.
+
+`src/bin/l1map_operations_w64.rs` is the fourth row: `u64 => Pair<Option<Vec<Words<4>>>, Pair<OutOfLine<2>,
+Pair<OutOfLine<1>, OutOfLine<1>>>>`, 56 bytes. Its compared function is `BTreeMap::pop_first`: rustc inlines it into the
+probe wrapper `tree_pop_first`, so the recorded symbol is that wrapper (family `pop_first` in `rebuild.py`); the body
+is the node's `BTreeMap::pop_first`, not a wrapper of the node's.
 
 ## Observations (node bytes)
 
@@ -51,6 +57,12 @@ the tag first (its free value 135 encodes `None`), then a `Vec` and out-of-line 
   unwind, the value drop `0x51ba980`, and the body ends with a call through the GOT slot `0x64df4c0` (inferred: the panic-in-cleanup pad, so that drop may unwind). A stand-in
   without the `Vec` (only out-of-line words after the tag) has a drop that cannot unwind and gives 392 bytes without that
   call (scratch trial, not in this packet).
+- `0x51d9e00` (56-byte row): descends edge 0 (`+0x2d0`) with an eight-way unrolled loop, checks the leaf length at
+  `+0x2ca`, calls `remove_kv_tracking` at `0x4d370d0` (registered by another packet), returns the 64-byte pair in four
+  vector moves and writes `0x8000000000000001` at pair offset 8 for `None`: the value starts with a field that already
+  uses the first free capacity value (an `Option<Vec<_>>` fits). On unwind it drops the value by calling `0x51c68d0`.
+  Stand-ins `Pair<Option<Vec<u64>>, Pair<OutOfLine<2>, OutOfLine<2>>>` and `Pair<Option<Vec<u8>>, OutOfLine<4>>` gave
+  483 bytes (scratch trials, not in this packet).
 
 ## Codegen units (from the sweep in offline.log)
 
@@ -68,9 +80,11 @@ the `Vec` gave 438 bytes at six units (scratch trials, not in this packet).
 For the 272-byte row: one unit inlined, two and three 389 bytes, four, five and sixteen 170 bytes, six, seven and
 eight 398 bytes (the node length).
 
+For the 56-byte row (pop_first) see the "w64" lines of offline.log; the node length is 489 bytes.
+
 ## Unknowns
 
-- The real value types of all three rows: the bytes fix only their size, alignment, niche and which fields are dropped out
+- The real value types of all four rows: the bytes fix only their size, alignment, niche and which fields are dropped out
   of line.
 
 ## Reproduce

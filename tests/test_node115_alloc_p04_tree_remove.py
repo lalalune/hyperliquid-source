@@ -31,7 +31,7 @@ class AllocP04TreeRemove(unittest.TestCase):
         report, code = ops.run()
         self.assertEqual(report, self.report)
         self.assertEqual(code, self.code)
-        self.assertEqual(report['totals'], dict(functions=3, windows=4, bytes=2102, relocation_fields=40))
+        self.assertEqual(report['totals'], dict(functions=4, windows=5, bytes=2591, relocation_fields=50))
 
     def test_one_changed_byte_is_rejected(self):
         for record in self.report['records']:
@@ -45,7 +45,7 @@ class AllocP04TreeRemove(unittest.TestCase):
 
     def test_both_copies_use_one_function(self):
         names = {r['start']: self.report['functions'][r['function']]['symbol'] for r in self.report['records']}
-        self.assertEqual(set(names), {0x51d5130, 0x51d58b0, 0x51d5d20, 0x51d6870})
+        self.assertEqual(set(names), {0x51d5130, 0x51d58b0, 0x51d5d20, 0x51d6870, 0x51d9e00})
         self.assertEqual(names[0x51d5130], names[0x51d5d20])
         self.assertIn('8BTreeMapy', names[0x51d5130])
         self.assertTrue(names[0x51d5130].split('E6remove')[0].endswith('tbEEAyj8_E'))
@@ -63,6 +63,12 @@ class AllocP04TreeRemove(unittest.TestCase):
         self.assertIn('8BTreeMapu', names[0x51d58b0])
         self.assertIn('E6remove', names[0x51d58b0])
         self.assertIn('Tag', names[0x51d58b0])
+
+    def test_pop_first_row(self):
+        rows = {r['start']: self.report['functions'][r['function']] for r in self.report['records']}
+        self.assertEqual(rows[0x51d9e00]['kind'], 'pop_first')
+        self.assertIn('14tree_pop_first', rows[0x51d9e00]['symbol'])
+        self.assertEqual(rows[0x51d9e00]['length'], 489)
 
     def test_profile_uses_six_codegen_units(self):
         self.assertIn('codegen-units = 6', (PACKET/'Cargo.toml').read_text())

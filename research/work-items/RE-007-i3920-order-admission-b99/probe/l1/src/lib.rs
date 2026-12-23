@@ -51,7 +51,21 @@ pub struct Clearinghouse {
 }
 
 /// Internal asset id to the u32 shown in errors: main dex as is, HIP-3 assets + 100000, else u32::MAX.
-#[cfg(not(plain_wire))]
+/// The range match (blocks laid out main arm first) gives node's cmp 0x270f / ja once LLVM inlines it.
+#[cfg(not(any(plain_wire, old_wire)))]
+pub fn wire(asset: u64) -> u32 {
+    match asset {
+        ..10_000 => asset as u32,
+        10_000..99_900_000 => {
+            std::hint::cold_path();
+            asset as u32 + 100_000
+        }
+        _ => u32::MAX,
+    }
+}
+
+/// Control: the earlier if/else spelling (cmp 0x2710 / jae at +473, the former 2-byte miss).
+#[cfg(old_wire)]
 pub fn wire(asset: u64) -> u32 {
     if asset < 10_000 || asset > 99_899_999 {
         if asset < 10_000 {
@@ -98,6 +112,10 @@ impl Clearinghouse {
             let mode = st.mode;
             match risk::check_cross(self, *user, asset, reduce_only, mode) {
                 Status::Passed => {}
+                #[cfg(not(direct_cross))]
+                e => return Err(cross(asset, e)),
+                // Control: building the error inline MIR-inlines wire and flips the compare to jae 0x2710.
+                #[cfg(direct_cross)]
                 e => return Err(L1Error::Cross(wire(asset), e)),
             }
             if self.users.len() >= hip3.max_users && !self.users.contains(user) {
@@ -106,6 +124,10 @@ impl Clearinghouse {
         }
         Ok(())
     }
+}
+
+fn cross(asset: u64, e: Status) -> L1Error {
+    L1Error::Cross(wire(asset), e)
 }
 
 /// Stand-in for 0x4488820 (registered by RE-007-node115-position-queries). It takes the user by value

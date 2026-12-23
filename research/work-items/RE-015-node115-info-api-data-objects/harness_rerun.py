@@ -23,10 +23,22 @@ RANK = {'equal': 3, 'open': 2, 'callee': 1, 'different': 0}
 OUT = PKT / 'harness_rerun.json'
 
 
+CAP_LINTS = {'ia-b10'}  # its vendored http path dependency has deny lints; batch-10 verify.py passes --cap-lints=allow too
+
+
 def build():
     import build as b
+    real_run = b.subprocess.run
     for tag, manifest in HARNESSES:
-        print(tag, manifest, b.build(manifest, tag), flush=True)
+        def run(cmd, *a, env=None, **k):
+            if tag in CAP_LINTS and env and 'CARGO_ENCODED_RUSTFLAGS' in env:
+                env = dict(env, CARGO_ENCODED_RUSTFLAGS=env['CARGO_ENCODED_RUSTFLAGS'] + '\x1f--cap-lints=allow')
+            return real_run(cmd, *a, env=env, **k)
+        b.subprocess.run = run
+        try:
+            print(tag, manifest, '--cap-lints=allow' if tag in CAP_LINTS else '', b.build(manifest, tag), flush=True)
+        finally:
+            b.subprocess.run = real_run
 
 
 def collect():
