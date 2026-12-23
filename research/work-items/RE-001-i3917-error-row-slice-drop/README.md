@@ -1,0 +1,45 @@
+# RE-001 #3917 · slice drop of 112-byte error rows in node #115 (0x36d3e10)
+
+Linux x86-64 `artifacts/node/115/hl-node`, SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+
+One complete #115 function, 320 bytes, newly registered: `core::ptr::drop_in_place::<[Vec<Row>]>` where a row is
+112 bytes and holds the node's shared error type. The compiled body is relocation-qualified: all 288 bytes outside
+the 8 operands equal #115, every one of the 320 single-byte flips and the omission of each operand is rejected
+(`offline.log`).
+
+| start | bytes | equal outside operands | operands |
+|---|---:|---:|---|
+| 0x36d3e10 | 320 | 288 | error drop 0x3d8d370 (twice), row-vector drop 0x36cf2f0 (unwind path), `_rjem_sdallocx` GOT 0x635de30 (twice), `_Unwind_Resume` PLT stub 0x63f0a50, `panic_in_cleanup` GOT 0x1680cab (twice) |
+
+## Source
+`probe/` is the error model of `RE-005-node115-error-drop-glue` (same Cargo manifest and lock as
+`RE-010-node115-error-drop-copies`, all crates from vendor directories in this repository) plus
+`v::drop_vecs`, the slice drop of `Vec<Option<Error>>`. rustc 1.95.0, opt-level 3, overflow checks, ThinLTO,
+`codegen-units = 16`, `CARGO_INCREMENTAL=0`, empty `CARGO_HOME`.
+
+Changes against the RE-005 model:
+- `E0` holds `[u64; 13]` instead of `[u64; 11]`. The RE-005 model error is 96 bytes; #115 strides rows by 0x70
+  and RE-010 reads the error as 112 bytes. The error drop compiled from the changed model is still 842 bytes
+  (it is compared by RE-010, not here).
+- `drop_errvec` (drop of `Vec<Error>`) sits beside the slice drop. It is a build device, not a claim about the node:
+  without a second user of the error drop in that codegen unit, the error drop is inlined into the row drop,
+  the row drop stays out of line (a scratch build, not logged here).
+
+## Observations, inferences, unknowns
+- Observed: the loop tests `word [row] == 0x1a2` and calls the error drop 0x3d8d370 otherwise; 0x1a2 is one past
+  the error's last tag (417). The row-vector drop 0x36cf2f0 is called only on the unwind path for the remaining
+  vectors. All seven direct call sites (0x35c8ca5, 0x35c8cc7, 0x36580ef, 0x36580fa, 0x36dac59, 0x3713690,
+  0x37136b8) are in rayon / rayon_core leads.
+- Scratch builds (not logged here) with rustc 1.97.1 placed the same niche below the first tag instead of at 0x1a2,
+  so the build must use `cargo +1.95.0`.
+- Inferred: a row is `Option<Error>` or `Result<T, Error>` with a drop-free `T` of at most 104 bytes; both give
+  the same code. The probe uses `Option<Error>`.
+- Unknown: the row's real type and the first-party code that collects it through rayon. The window is registered
+  under action-wire, like the error drop copies of RE-010, because the error type is shared by all components and
+  the owner table has no owner for 0x36d3e10. This is a reasoned attribution, not a proved owner.
+
+## Replay
+- `python3 research/work-items/RE-001-i3917-error-row-slice-drop/verify.py` (committed body against #115)
+- `python3 research/work-items/RE-001-i3917-error-row-slice-drop/verify.py --build` (compiles twice, requires the committed output)
+- `python3 tools/run_tests.py --only tests/test_i3917_error_row_slice_drop_115.py`
