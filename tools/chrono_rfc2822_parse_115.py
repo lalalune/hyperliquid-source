@@ -93,7 +93,14 @@ def initial_state(case):
 def word(flag, value):
     if type(flag) is not int or type(value) is not int:
         raise ValueError('word requires exact int flag/value')
-    return struct.pack("<II", flag & 0xFFFFFFFF, value & 0xFFFFFFFF)
+    # The record holds a u32 present flag and an i32 value word
+    # (a negative zone offset is stored as its i32 bits).
+    # Masking silently aliased out-of-width inputs onto a
+    # different field: flag 1 + 2**32 read back as present,
+    # value 5 + 2**32 as 5. Refuse instead of wrapping.
+    if not 0 <= flag <= 0xFFFFFFFF or not -0x80000000 <= value <= 0x7FFFFFFF:
+        raise ValueError('word requires u32 flag and i32 value')
+    return struct.pack("<II", flag, value & 0xFFFFFFFF)
 
 
 class Stop(Exception):
