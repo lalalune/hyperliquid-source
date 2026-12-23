@@ -217,10 +217,12 @@ class FragmentedRangeTombstoneIterator:
         self.arg6 = arg6
         self.cache_ptr = cache_ptr
         self.second_ptr = second_ptr
-        # Ctor A (raw list): frag = frag end, seq = seq base.
-        # Ctor B (cache): frag = frag end, seq = seq end.
+        # Both Ctor A (0x5f31444..0x5f31459: movdqu 0x18(%r12),%xmm0;
+        # movlpd 0x8(%r12),%xmm0) and Ctor B (0x5f3167e..0x5f31699)
+        # initialize (frag_end, seq_end) in both +0x88/+0x90 and the
+        # +0x98/+0xa0 shadow.
         self.frag = None
-        self.seq_idx = len(frag_list.seqnums) if from_cache else 0
+        self.seq_idx = len(frag_list.seqnums)
         self.shadow_frag = self.frag
         self.shadow_seq_idx = self.seq_idx
         self.cached_key = b""
@@ -333,7 +335,7 @@ class FragmentedRangeTombstoneIterator:
         clamping. Returns False when the end position is reached."""
         self.frag += 1
         if self.frag >= len(self.frag_list.fragments):
-            self._set_end(len(self.frag_list.seqnums))
+            self._set_end(len(self.frag_list.seqnums), update_shadow=True)
             return False
         self._search_and_clamp(self.frag)
         return True
@@ -343,7 +345,7 @@ class FragmentedRangeTombstoneIterator:
         and clamping. Returns False when the end position is reached
         (at the first fragment)."""
         if self.frag == 0:
-            self._set_end(len(self.frag_list.seqnums))
+            self._set_end(len(self.frag_list.seqnums), update_shadow=True)
             return False
         self.frag -= 1
         self._search_and_clamp(self.frag)
@@ -385,13 +387,15 @@ class FragmentedRangeTombstoneIterator:
     def seek_for_prev_to_covering_tombstone(self, key):
         frags = self.frag_list.fragments
         if len(frags) == 0:
-            self._set_end(len(self.frag_list.seqnums))
+            self._set_end(len(self.frag_list.seqnums), update_shadow=True)
             return
         j = self._first_frag_start_gt(key)
         if j == 0:
-            # No fragment starts at or before the key: the end
-            # position with the seq_base variant.
-            self._set_end(0)
+            # 0x5f31b20..0x5f31b3a: movdqu 0x18(%rdi),%xmm0 loads
+            # (seq_base, seq_end) and movlpd 0x8(%rdi),%xmm0 replaces
+            # the low qword with frag_end, leaving (frag_end, seq_end)
+            # stored to both +0x88 and the +0x98 shadow.
+            self._set_end(len(self.frag_list.seqnums), update_shadow=True)
             return
         self.frag = j - 1
         self._search_and_clamp(j - 1)
@@ -426,7 +430,7 @@ class FragmentedRangeTombstoneIterator:
 
     def seek_to_top_first(self):
         if len(self.frag_list.fragments) == 0:
-            self._set_end(len(self.frag_list.seqnums))
+            self._set_end(len(self.frag_list.seqnums), update_shadow=True)
             return
         self.frag = 0
         self._search_and_clamp(0)
@@ -435,7 +439,7 @@ class FragmentedRangeTombstoneIterator:
     def seek_to_top_last(self):
         frags = self.frag_list.fragments
         if len(frags) == 0:
-            self._set_end(len(self.frag_list.seqnums))
+            self._set_end(len(self.frag_list.seqnums), update_shadow=True)
             return
         self.frag = len(frags) - 1
         self._search_and_clamp(len(frags) - 1)
@@ -443,14 +447,14 @@ class FragmentedRangeTombstoneIterator:
 
     def seek(self, key):
         if len(self.frag_list.fragments) == 0:
-            self._set_end(len(self.frag_list.seqnums))
+            self._set_end(len(self.frag_list.seqnums), update_shadow=True)
             return
         self.seek_to_covering_tombstone(key)
         self.scan_forward_to_visible_tombstone()
 
     def seek_for_prev(self, key):
         if len(self.frag_list.fragments) == 0:
-            self._set_end(len(self.frag_list.seqnums))
+            self._set_end(len(self.frag_list.seqnums), update_shadow=True)
             return
         self.seek_for_prev_to_covering_tombstone(key)
         self.scan_backward_to_visible_tombstone()
@@ -470,9 +474,10 @@ class FragmentedRangeTombstoneIterator:
         if self.frag is None:
             return
         if self.frag == 0:
-            # The end position with the seq_base variant (differs
-            # from Prev's seq_end variant).
-            self._set_end(0)
+            # 0x5f327e8..0x5f32800: movdqu 0x18(%rdi),%xmm0;
+            # movlpd 0x8(%rdi),%xmm0 -> (frag_end, seq_end) stored to
+            # both +0x88 and the +0x98 shadow.
+            self._set_end(len(self.frag_list.seqnums), update_shadow=True)
             return
         self.frag -= 1
         self._search_and_clamp(self.frag)
