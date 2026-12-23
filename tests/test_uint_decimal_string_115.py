@@ -131,6 +131,26 @@ def main():
                       "digit count domain %r" % (bad,))
     check(_digit_count(0) == 1, "digit count zero")
     check(_digit_count((1 << 64) - 1) == 20, "digit count u64 max")
+    # A rebound digit-pair table spelled digits the routine
+    # never writes, and a deleted mask crashed raw: both refuse,
+    # and the intact module formats exactly as before.
+    import uint_decimal_string_115 as subject
+
+    _saved_table = subject._PAIR_TABLE
+    subject._PAIR_TABLE = "xx" * 100
+    try:
+        expect_raises(ValueError, lambda: format_uint(42),
+                      "tampered pair table rejected")
+    finally:
+        subject._PAIR_TABLE = _saved_table
+    _saved_mask = subject._UINT64_MAX
+    del subject._UINT64_MAX
+    try:
+        expect_raises(ValueError, lambda: format_uint(42),
+                      "deleted mask rejected")
+    finally:
+        subject._UINT64_MAX = _saved_mask
+    check(format_uint(42) == "42", "intact module still formats")
     print("%d checks pass" % CHECKS[0])
 
 
