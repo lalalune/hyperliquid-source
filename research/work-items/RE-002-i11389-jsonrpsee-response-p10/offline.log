@@ -1,0 +1,36 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum ../../../artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ grep -A1 -E name.=.(jsonrpsee-core|jsonrpsee-types|serde_json|serde_core|itoa|ruint|alloy-primitives). harness/Cargo.lock
+name = "alloy-primitives"
+version = "1.7.3"
+name = "itoa"
+version = "1.0.11"
+name = "jsonrpsee-core"
+version = "0.26.1"
+name = "jsonrpsee-types"
+version = "0.26.1"
+name = "ruint"
+version = "1.18.0"
+name = "serde_core"
+version = "1.0.229"
+name = "serde_json"
+version = "1.0.152"
+
+$ python3 rebuild.py --build NEW_DIR
+targets refused by the operand check: []
+reasons: {}
+rebuild equals the stored record
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 1 bytes 648 distinct bodies 1 raw-equal bytes 512
+operands {'got': 3, 'bytes': 13, 'data': 1, 'callee': 17}
+compared callees with equal code 6 with other code 11
+controls {'flipped bits refused': 2, 'shifted starts refused': 2, 'omitted relocations refused': 34}
+
+$ python3 rebuild.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 1 bytes 648 distinct bodies 1 raw-equal bytes 512
+operands {'got': 3, 'bytes': 13, 'data': 1, 'callee': 17}
+compared callees with equal code 6 with other code 11
+controls {'flipped bits refused': 2, 'shifted starts refused': 2, 'omitted relocations refused': 34}
