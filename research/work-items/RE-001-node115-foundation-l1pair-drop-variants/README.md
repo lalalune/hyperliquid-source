@@ -1,7 +1,7 @@
 RE-001: node 115 drops of pairs of capacity-niche `Result<VecDeque<E>, BTreeMap<K, V>>` values for more element sizes
 =====================================================================================================================
 
-- Component ID: foundation, dependency `rust-alloc` (generic drop glue)
+- Component ID: foundation, dependency `rust-core` (was `rust-alloc`; retagged by [RE-002-node115-core-owner-corrections-3](../RE-002-node115-core-owner-corrections-3): drop_in_place glue is core) (generic drop glue)
 - Target release and full SHA-256: Linux x86-64 hl-node 115, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - Claim status: observation (byte comparison against independently compiled bodies) plus explicit unknowns
 - Registry: 51 new windows, 18,462 bytes, in the shard `research/byte-windows/foundation-l1pair-drop-variants.json` (ids `node115-l1pair-variant-*`). None overlaps a window registered before this packet.
@@ -50,7 +50,7 @@ Unknowns and limitations
 ------------------------
 
 - The original types and the identity of the 56 direct callees are not established. Those fields count as relocation-qualified bytes only.
-- Caller-based ownership is not established. The windows carry the foundation component with the `rust-alloc` dependency tag; a matching generic library body is not foundation completion.
+- Caller-based ownership is not established. The windows carry the foundation component with the `rust-core` dependency tag; a matching generic library body is not foundation completion.
 - No gate is requested. The foundation `identity` gate remains false.
 
 Reproduce
