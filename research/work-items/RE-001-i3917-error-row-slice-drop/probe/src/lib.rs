@@ -41,3 +41,19 @@ pub enum JobResult<T> { None, Ok(T), Panic(Box<dyn Any + Send>) }
 pub unsafe fn drop_job(p: *mut JobResult<CollectResult<Vec<Row>>>) { core::ptr::drop_in_place(p) }
 #[no_mangle]
 pub unsafe fn drop_errvec3(e: *mut Vec<Error>) { core::ptr::drop_in_place(e) } }
+// 0x420ca80 (one caller, 0x3d72280): an order status result becomes a reply status, and an error becomes the
+// Error variant with its reply text. The error converter is out of line (0x46de430 in the node; here describe(),
+// which calls an external stand-in). Field and type names are stand-ins; the layout is read from the node:
+// tag byte, Option<[u8; 16]> at +1, u64 at +0x18, f64 at +0x20, u64 at +0x28, String at +8 in variant 4.
+pub mod r { use super::*;
+unsafe extern "Rust" { fn ext_describe(e: &Error, flag: bool) -> String; }
+#[inline(never)]
+pub fn describe(e: &Error, flag: bool) -> String { unsafe { ext_describe(e, flag) } }
+pub enum Status { Filled { cloid: Option<[u8; 16]>, oid: u64, avg_px: f64, sz: u64 }, Resting { cloid: Option<[u8; 16]>, oid: u64 }, Waiting, Triggering }
+pub enum Reply { Filled { cloid: Option<[u8; 16]>, oid: u64, avg_px: f64, sz: u64 }, Resting { cloid: Option<[u8; 16]>, oid: u64 }, Waiting, Triggering, Error(String) }
+#[no_mangle]
+pub fn reply(flag: bool, r: Result<Status, Error>) -> Reply { match r {
+    Ok(s) => match s { Status::Filled { cloid, oid, avg_px, sz } => Reply::Filled { cloid, oid, avg_px, sz },
+    Status::Resting { cloid, oid } => Reply::Resting { cloid, oid }, Status::Waiting => Reply::Waiting, Status::Triggering => Reply::Triggering },
+    Err(e) => { let m = describe(&e, flag); Reply::Error(m) } } }
+}

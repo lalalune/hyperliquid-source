@@ -49,7 +49,8 @@ VisorTimeLock=node/src/visor_time_lock.rs VoteGlobalAction=l1/src/action/vote_gl
 PATHS = {'NoVoter': 'l1::hard_quorum_policy::NoVoter', 'Round': 'l1::node_types::round::Round', 'Validator': 'node::consensus::validator::Validator'}
 # No `expecting` window; every registered first-party decoder that names the type carries this component.
 DECODERS = {'DecimalString': 'action-wire', 'NodeInfoRequest': 'info-api', 'OutcomeDeployOperation': 'action-wire', 'SetBole': 'action-wire',
-            'JsonRpcResult': 'evm-rpc', 'VaultRelationship': 'vaults'}
+            'JsonRpcResult': 'evm-rpc', 'VaultRelationship': 'vaults',
+            'NRounds': 'l1-shared'}  # newtype over l1::node_types::round::Round (RE-008 owner corrections, 2026-12-23)
 PAYLOADS = set('SetGossipPriority SetUsdcEvmContract SetUsdcRouting LiquidateRequest Hip3StarOperation Hip3StarProxyOperation FinalizeEvmContractInput OrderTypeWire'.split())
 # `UserState` has 2 or 4 fields, and l1/src has bole/user_state.rs and clearinghouse/user_state.rs.
 AMBIGUOUS = {'Range', 'Point', 'UserState', 'UserStates', 'UserStateSerde'}
