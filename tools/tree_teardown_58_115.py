@@ -17,7 +17,10 @@ whole child chain first, then tear down its nested tree, then
 delete the node itself with size 0x58. The binary unrolls the
 first six child-chain levels inline and recurses (site
 0x5d4d2e8) for deeper levels; the observable order is the same
-post-order either way, so the model is a plain recursion. A null
+post-order either way. The model walks with an explicit stack
+instead of Python recursion, so child-chain depth is bounded by
+the heap, not Python's recursion limit (the binary descends on
+its native stack), as in the sibling teardown models. A null
 head destroys nothing. The binary has no cycle guard; the model
 raises on a revisited node instead of looping, and cyclic
 behavior is not claimed.
@@ -112,17 +115,35 @@ def destroy(head, events=None):
 
 
 def _destroy_chain(head, events, seen):
-    node = head
-    while not _is_null_pointer(node, "next"):
+    # Explicit stack of ("visit", node) chain entries and
+    # ("emit", name, nested) node teardowns, so a child chain
+    # deeper than Python's recursion limit still destroys in
+    # the recursive formulation's order exactly: the whole
+    # child chain, then the nested tree, then the node, then
+    # its sibling. Nodes are marked seen at visit time, as in
+    # the recursive walk, so a cycle through child or next is
+    # refused before any event is appended by destroy().
+    stack = [("visit", head)]
+    while stack:
+        task = stack.pop()
+        if task[0] == "emit":
+            _, name, nested = task
+            if not _is_null_pointer(nested, "nested"):
+                events.append(("nested", name))
+            events.append(("delete", name, _NODE_SIZE))
+            continue
+        node = task[1]
+        if _is_null_pointer(node, "next"):
+            continue
         if type(node) is int:
             raise ValueError("dangling node pointer")
         name, child, next_node, nested = _snapshot(node)
         if id(node) in seen:
             raise ValueError("cycle: node revisited")
         seen.add(id(node))
+        # Sibling runs last, this node's emit before it, and
+        # the child chain first (stack is last-in, first-out).
+        stack.append(("visit", next_node))
+        stack.append(("emit", name, nested))
         if not _is_null_pointer(child, "child"):
-            _destroy_chain(child, events, seen)
-        if not _is_null_pointer(nested, "nested"):
-            events.append(("nested", name))
-        events.append(("delete", name, _NODE_SIZE))
-        node = next_node
+            stack.append(("visit", child))
