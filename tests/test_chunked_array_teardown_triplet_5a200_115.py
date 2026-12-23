@@ -196,3 +196,60 @@ def test_slot_range_and_holders_shapes_refused():
         ("free_chunk", 0x200), ("free_inner", 8)]
     assert owner_sequence_teardown(
         {routine: None for routine in OWNER_SEQUENCE}) == []
+
+
+
+def test_pinned_constants_refused_0315():
+    # ROUTINES mutated in place freed the middle routine
+    # at 0x200 instead of its 0x1f8; OWNER_SEQUENCE
+    # reversed in place ran the owners 0x5d5a200 first;
+    # MASK64=255 read holder 0x100 as the null inner.
+    # Deleted, any of them crashed raw with NameError.
+    import chunked_array_teardown_triplet_5a200_115 as tool0315
+    holders = {routine: {"inner_count": 1, "slots": ["a"]}
+               for routine in (0x5D5A2E0, 0x5D5A270, 0x5D5A200)}
+    saved_routines = dict(tool0315.ROUTINES)
+    saved_sequence = list(tool0315.OWNER_SEQUENCE)
+    saved_mask = tool0315.MASK64
+    try:
+        tool0315.ROUTINES[0x5D5A270] = 0x200
+        try:
+            owner_sequence_teardown(holders)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc)
+        else:
+            raise AssertionError('mutated ROUTINES accepted')
+        tool0315.ROUTINES.clear()
+        tool0315.ROUTINES.update(saved_routines)
+        tool0315.OWNER_SEQUENCE.reverse()
+        try:
+            owner_sequence_teardown(holders)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc)
+        else:
+            raise AssertionError('reversed OWNER_SEQUENCE accepted')
+        tool0315.OWNER_SEQUENCE[:] = saved_sequence
+        tool0315.MASK64 = 255
+        try:
+            chunked_array_teardown(
+                {"inner_count": 1, "slots": ["a"]}, 0x200)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc)
+        else:
+            raise AssertionError('tampered MASK64 accepted')
+        tool0315.MASK64 = saved_mask
+        del tool0315.ROUTINES
+        try:
+            owner_sequence_teardown(holders)
+        except ValueError as exc:
+            assert 'not the pinned value' in str(exc)
+        else:
+            raise AssertionError('deleted ROUTINES accepted')
+    finally:
+        tool0315.ROUTINES = saved_routines
+        tool0315.OWNER_SEQUENCE = saved_sequence
+        tool0315.MASK64 = saved_mask
+    assert owner_sequence_teardown(holders) == [
+        ("free_chunk", 0x200), ("free_inner", 8),
+        ("free_chunk", 0x1F8), ("free_inner", 8),
+        ("free_chunk", 0x200), ("free_inner", 8)]
