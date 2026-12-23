@@ -144,3 +144,37 @@ no recursive identity credit. A next check is to retain the matched parent
 while reproducing the latter helper in the same build. No node or visor ran.
 No remote checks, submission, shared registrations or source edits. The
 coordinator handles repository-wide validation.
+
+## Independent placement check
+
+After the main replay, run the additional check from the repository root.
+
+```sh
+python3 -B "$p/placement.py"
+```
+
+[placement.py](placement.py) rebuilds the Rust split, verifies the target
+digest, then blanks all 1,594 target bytes in memory before selecting
+destinations. Sixteen fields follow the
+[outlined split](../RE-009-node115-abci-history-split-off/README.md)
+at 0x4de5ad0. For the two collector calls, the distinct
+[40-byte insertion](../RE-001-node115-alt-l1map-insert/README.md)
+at 0x4dce8b0 selects 0x5b9b710 via the call at 0x4dce979. Its target
+is one of three complete functions matching the compiler collector
+outside its RELAs and using the sibling's iterator at all five calls.
+
+The last field calls the map destructor. Of 603 indexed 171-byte functions,
+63 match the compiler destructor outside the two fields. Ten also call
+the same iterator. Nine have a direct caller elsewhere in the node, with
+each witness decoded from its own FDE start. This leaves 0x4dfc890.
+Selection assumes the otherwise unreferenced copy belongs to this split
+and that the insertion and split use the same collector specialization.
+This is specific to the observed #115 layout. Whole-link prediction and
+helper equivalence remain open.
+
+[placement.log](placement.log) records the predicted body hash before the
+target is read back. All 1,594 bytes agree, including the 19 fields.
+The nine other destructor choices and both alternative collectors at
+each site fail. The [optional placed candidate](placed-candidate.json)
+retains the original unplaced row as its prior candidate. Count one
+foundation interval only. This adds no helper or ABCI coverage.
