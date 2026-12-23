@@ -16,6 +16,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import decimal_scaled_u64 as cpu  # noqa: E402
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 TARGET = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SLOT = 0x64e6468
@@ -50,6 +56,7 @@ class Error(Exception):
 
 
 def lcg(seed):
+    _require_fields('cpu')
     state = seed & cpu.U64
     while True:
         state = (state * 6364136223846793005 + 1442695040888963407) & cpu.U64
@@ -79,6 +86,7 @@ def _exact_word(value, name, bits=None):
     mantissa limbs are u32) would leak into the neighbouring
     limb or past the sign/scale bits, so it is refused too.
     """
+    _require_fields('Error')
     if type(value) is not int or value < 0:
         raise Error("%s must be an exact non-negative integer" % name)
     if bits is not None and value >> bits:
@@ -87,12 +95,14 @@ def _exact_word(value, name, bits=None):
 
 
 def _exact_digits(value):
+    _require_fields('Error')
     if type(value) is not int or value < 0:
         raise Error("digits must be an exact non-negative integer")
     return value
 
 def scaler_model(flags, lo, mid, hi, mode, digits):
     """Decimal (flags, 96-bit mantissa) * 10**digits rounded by mode 2 -> ('ok', n) or ('err',)."""
+    _require_fields('BOUND', 'Error', '_exact_digits', '_exact_word')
     flags = _exact_word(flags, 'flags', 32)
     lo = _exact_word(lo, 'lo', 32)
     mid = _exact_word(mid, 'mid', 32)
@@ -121,6 +131,7 @@ def scaler_model(flags, lo, mid, hi, mode, digits):
 
 
 def wrap_model(result, collapse_zero):
+    _require_fields('BOUND', 'Error', 'OK', 'SCALE_ERR', 'WRAP_ERR')
     if type(result) is not tuple or result[:1] not in [('ok',), ('err',)]:
         raise Error('result must be an exact scaler result tuple')
     if type(collapse_zero) is not bool:
@@ -150,6 +161,7 @@ def _field(case, name):
     # sizes, so the wrapper spec read a key that is not the
     # documented field name. A field on an arm that never
     # reads it stays unread.
+    _require_fields('Error')
     for key in case:
         if type(key) is str and key == name:
             return case[key]
@@ -157,6 +169,7 @@ def _field(case, name):
 
 
 def _sequence(case, name):
+    _require_fields('Error', '_field')
     value = _field(case, name)
     if type(value) not in (list, tuple):
         raise Error("%s must be an exact sequence" % name)
@@ -164,6 +177,7 @@ def _sequence(case, name):
 
 
 def _pair_at(seq, index, name, bits=None):
+    _require_fields('Error', '_exact_word')
     if index >= len(seq):
         raise Error("case is missing its reached %s record" % name)
     entry = seq[index]
@@ -175,6 +189,7 @@ def _pair_at(seq, index, name, bits=None):
 
 def model(kind, case, mut=None):
     """Expected (tag, value) or 'panic' for one case of a wrapper class."""
+    _require_fields('ARRAY_LEN', 'DEX_NUMBER', 'Error', 'OK', 'SCALE_ERR', 'TABLE_LEN', '_KINDS', '_MUTS', '_exact_word', '_field', '_pair_at', '_sequence', 'half_up', 'scaler_model', 'wrap_model')
     if type(kind) is not str or kind not in _KINDS:
         raise Error('kind must be an exact wrapper kind')
     if mut is not None and (type(mut) is not str or mut not in _MUTS):
@@ -246,6 +261,7 @@ def model(kind, case, mut=None):
 
 
 def half_up(flags, lo, mid, hi, digits):
+    _require_fields('BOUND', 'Error', '_exact_digits', '_exact_word')
     flags = _exact_word(flags, 'flags', 32)
     lo = _exact_word(lo, 'lo', 32)
     mid = _exact_word(mid, 'mid', 32)
@@ -267,6 +283,7 @@ def half_up(flags, lo, mid, hi, digits):
 # ---- execution ----------------------------------------------------------------------
 
 def make_machine(image, kind, case):
+    _require_fields('ARRAY_LEN', 'CTX', 'DEC', 'DEX_NUMBER', 'OUT', 'PAIRS', 'PANIC_SLOTS', 'REC', 'STRIDE', 'TABLE', 'TABLE_LEN', 'cpu', 'put', 'zero')
     m = cpu.Machine(image)
     image.panic_targets = {image.slots[s] for s in PANIC_SLOTS}
     sp = cpu.STACK + 0x800
@@ -325,6 +342,7 @@ def make_machine(image, kind, case):
 
 
 def execute(image, entry, kind, case):
+    _require_fields('Error', 'cpu', 'make_machine', 'read_result')
     m = make_machine(image, kind, case)
     try:
         m.run(entry)
@@ -338,6 +356,7 @@ def execute(image, entry, kind, case):
 # ---- case generation ----------------------------------------------------------------
 
 def make_decimal(rng, digits):
+    _require_fields('BOUND')
     pick = next(rng) % 12
     scale = next(rng) % 10 if pick < 9 else next(rng) % 29
     if pick == 0:
@@ -362,6 +381,7 @@ def make_decimal(rng, digits):
 
 
 def make_case(kind, seed):
+    _require_fields('ARRAY_LEN', 'DEX_NUMBER', 'TABLE_LEN', 'lcg', 'make_decimal')
     rng = lcg(seed)
     case = {}
     sizes = [next(rng) % 9 for _ in range(ARRAY_LEN)]
@@ -389,11 +409,13 @@ def make_case(kind, seed):
 
 
 def cases(kind, count, base):
+    _require_fields('make_case')
     for i in range(count):
         yield make_case(kind, base + i * 7919)
 
 
 def battery(kind, count=24):
+    _require_fields('make_case')
     return [make_case(kind, 424242 + 31 * i) for i in range(count)]
 
 
@@ -409,6 +431,7 @@ def text_offset(image, va):
 
 def byte_mutants(image):
     """(label, entry, kind, [(va, old, new)]) patch lists drawn from fixed byte patterns."""
+    _require_fields('Error', 'WRAPPERS', 'text_offset')
     rows = []
     d = image.data
 
@@ -451,6 +474,7 @@ def byte_mutants(image):
 # ---- driver -------------------------------------------------------------------------
 
 def run(out_dir):
+    _require_fields('Error', 'MODEL_MUTANTS', 'OK', 'Path', 'SHA', 'SLOT', 'TARGET', 'WRAPPERS', 'battery', 'byte_mutants', 'cases', 'cpu', 'execute', 'execute_counted', 'hashlib', 'json', 'model', 'patch_bytes', 'range_controls', 'sample_row')
     data = TARGET.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA:
         raise Error('target digest differs')
@@ -543,6 +567,7 @@ def run(out_dir):
 
 
 def sample_row(name, n, kind, case, got, steps):
+    _require_fields('ARRAY_LEN', 'TABLE_LEN')
     flags, lo, mid, hi = case['dec']
     if kind == 'const6':
         inputs = '-'
@@ -564,6 +589,7 @@ def sample_row(name, n, kind, case, got, steps):
 
 
 def read_result(m, kind, case):
+    _require_fields('Error', 'OK', 'OUT')
     tag = m.load(OUT, 2)
     if kind == 'assetrec':
         # ok keeps the asset id at +8 and the value at +16; on tag 0xad the +8 word is the
@@ -575,6 +601,7 @@ def read_result(m, kind, case):
 
 
 def execute_counted(image, entry, kind, case, box):
+    _require_fields('Error', 'cpu', 'make_machine', 'read_result')
     m = make_machine(image, kind, case)
     try:
         m.run(entry)
@@ -587,6 +614,7 @@ def execute_counted(image, entry, kind, case, box):
 
 
 def patch_bytes(data, image, edits):
+    _require_fields('Error', 'text_offset')
     buf = bytearray(data)
     for va, old, new in edits:
         off = text_offset(image, va)
@@ -597,6 +625,7 @@ def patch_bytes(data, image, edits):
 
 
 def range_controls():
+    _require_fields('Error', 'scaler_model')
     rows = []
     for label, args in (('scale29', (29 << 16, 1, 0, 0)), ('reserved_bits', (0x00000001, 1, 0, 0)),
                         ('scale_neg', (0xff << 16, 1, 0, 0)), ('flags32', (1 << 32, 1, 0, 0)),
